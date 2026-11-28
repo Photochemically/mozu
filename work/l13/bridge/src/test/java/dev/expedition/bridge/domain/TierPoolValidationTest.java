@@ -26,6 +26,11 @@ class TierPoolValidationTest {
         assertDoesNotThrow(()->nativeRoom("test:a", List.of(), Map.of(2,List.of("hostile_only"))));
     }
 
+    @Test void enabledCatalogCannotBeEmpty() {
+        assertThrows(IllegalArgumentException.class,()->new DungeonCatalog(true,List.of(),List.of(1,1,1,1,1)));
+        assertDoesNotThrow(DungeonCatalog::disabled);
+    }
+
     @Test void enablingNeedsEveryMapDeliverableInAllFiveTiersWithPositiveWeights() {
         var missingTier4 = new DungeonSpec("test:gap", DungeonSpec.Provider.NATIVE, "dimdoors:dungeon/test",
                 Set.of(1,2,3,5), 1, null, 0);

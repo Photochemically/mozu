@@ -70,8 +70,16 @@ final class IslandPlacementRegion extends WorldGenRegion {
                 throw new IllegalStateException("Template passenger escaped reserved space at "+p);
         });
         if(afterAdded==null && entityFilter==null){target.addFreshEntityWithPassengers(entity);return;}
-        entity.getSelfAndPassengers().forEach(part -> {
-            if(entityFilter!=null && !entityFilter.test(part)){part.discard();return;}
+        var parts=entity.getSelfAndPassengers().toList();
+        var kept=entityFilter==null?parts:parts.stream().filter(entityFilter).toList();
+        if(entityFilter!=null) {
+            // Removing a vehicle detaches its riders. Decide the entire group before changing it.
+            var surviving=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Entity,Boolean>());
+            surviving.addAll(kept);
+            for(var part:parts)if(!surviving.contains(part))part.discard();
+        }
+        kept.forEach(part -> {
+
             if(!target.addFreshEntity(part))throw new IllegalStateException("Server rejected a template entity");
             if(afterAdded!=null)afterAdded.accept(part);
         });

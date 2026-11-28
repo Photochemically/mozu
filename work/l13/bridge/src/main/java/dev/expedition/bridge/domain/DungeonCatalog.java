@@ -20,6 +20,7 @@ public final class DungeonCatalog {
                 || unstableWeights.stream().mapToLong(Integer::longValue).sum()==0))throw new IllegalArgumentException("Need five nonnegative unstable weights");
         if(enabled && unstableWeights.isEmpty())throw new IllegalArgumentException("Explicit unstable tier weights required before enabling the catalog");
         // Every deliverable map keeps a positive weight in every tier: per-map-per-tier, not just per-tier coverage.
+        if(enabled && this.entries.isEmpty())throw new IllegalArgumentException("Enabled catalog needs at least one candidate");
         if(enabled)for(var entry:this.entries){
             if(!entry.tiers().containsAll(List.of(1,2,3,4,5)))
                 throw new IllegalArgumentException("Content "+entry.id()+" must be deliverable in all five tiers");
