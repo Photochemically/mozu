@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-11-28 成就数据纠错：中期单个事件同时检查稳定织物及暗金属锭；后期五条成就条件分别必需，可累计。初期加工及后期固定奖励分别用两个必出池。v0.2.2 重建 74 文件，9 项静态检查及 4 项生成数据定向核对通过。未安装未实机。
+
 2026-11-28 机关回归修正：重型机关档案保存实际组件原点，运行时转换活塞底座坐标；旧记录缺原点仍可读取但不授予重型机关运动许可。removeBlock 只为通过现有位置、时限和原版活塞调用来源校验的写入放行。35 项定向测试通过，含非零偏移回归，Gradle 编译与打包成功。JAR SHA-256 744C4EE5FD5F02735B71C1914749206F3AAD9BD4D13BF2AE05BD2859A69196F9。未安装，实际活塞回缩和跨重载留待小测。
 
 2026-11-28 恢复审查：管理操作限权限 4；仅已确认分配前三次失败可管理员重试；分配不明继续隔离。重新指派前核对并保存旧原生口袋，WDA 清单按实例和口袋编号分别保存。14 项定向测试通过，含中断且无目的地的回归；编译与打包成功，JAR 指纹 E1500FE5A31E0B1FFF65032D7ECA49ADBE2890EBDB89C65ED502C6B30A3B2C65。新产物未安装，恢复命令与旧空间保留仍待实机。
@@ -49,6 +51,7 @@ Codex 与 DS 共用仓库接力。[跨模组固有属性统合](CROSS_MOD_PROPER
 | 静态审查证据、版本与构建回执 | `work/l13/audit/`；历史失败记录不是最新结果，最新入口为 `build-summary.json` |
 | 阶段性及最终实机验收 | 小批测试流程见 [开发约定](AGENTS.md)；[验收方案](outputs/L12-L13集中验收方案.md)、[开发验收夹具](work/l13/ACCEPTANCE_FIXTURES.md) |
 | 终局材料方向 | [水中合成设计](outputs/终局目标-水中合成设计.md) |
+| 跨侧工艺与成就（成就表、工艺样例） | [静态设计](work/l13/CROSS_MOD_ACHIEVEMENT_DESIGN.md)，统合总纲见 [CROSS_MOD_PROPERTIES.md](CROSS_MOD_PROPERTIES.md) |
 
 `work/build-integration.cjs`、`integration-model.json`、`install-integration.ps1` 和 `prepare-stage2-source.cjs` 是第一阶段/迁移历史，不能代替现行模块化源码。`work/install-stage2.ps1` 是本地升级工具，执行前必须审查目标与版本。下载源码、反编译输出、原始模组资源和发布包可重新生成，未随仓库上传。
 

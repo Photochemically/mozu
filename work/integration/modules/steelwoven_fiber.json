@@ -1,0 +1,186 @@
+{
+  "id": "steelwoven_fiber",
+  "title": "钢织星线复合部件",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "dimdoors",
+    "silentgear"
+  ],
+  "dependsOn": [
+    "astral_fiber"
+  ],
+  "items": [
+    {
+      "id": "expedition_steelwoven_fiber",
+      "name": "钢织星线",
+      "texture": "expedition:item/steelwoven_fiber"
+    }
+  ],
+  "binaryResources": {
+    "kubejs/assets/expedition/textures/item/steelwoven_fiber.png": "assets/items/steelwoven_fiber.png"
+  },
+  "recipes": {
+    "steelwoven_fiber_mixing": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "kubejs:expedition_astral_fiber"
+        },
+        {
+          "item": "kubejs:expedition_astral_fiber"
+        },
+        {
+          "tag": "forge:plates/steel"
+        }
+      ],
+      "results": [
+        {
+          "item": "kubejs:expedition_steelwoven_fiber",
+          "count": 2
+        }
+      ]
+    },
+    "steelwoven_fiber_weaving": {
+      "type": "dimdoors:shaped_tesselating",
+      "pattern": [
+        "APA"
+      ],
+      "key": {
+        "A": {
+          "item": "kubejs:expedition_astral_fiber"
+        },
+        "P": {
+          "tag": "forge:plates/steel"
+        }
+      },
+      "result": {
+        "item": "kubejs:expedition_steelwoven_fiber",
+        "count": 2
+      },
+      "weavingtime": 600
+    }
+  },
+  "materials": {
+    "steelwoven_fiber": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:iron",
+      "availability": {
+        "tier": 3,
+        "categories": [
+          "organic",
+          "fiber"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": true
+      },
+      "crafting_items": {
+        "main": {
+          "item": "kubejs:expedition_steelwoven_fiber"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.steelwoven_fiber"
+      },
+      "stats": {
+        "cord": {
+          "durability": {
+            "mul1": 0.15
+          },
+          "ranged_speed": {
+            "add": 0.12
+          },
+          "ranged_damage": {
+            "mul1": 0.06
+          }
+        },
+        "binding": {
+          "durability": {
+            "mul1": 0.18
+          },
+          "magic_armor": {
+            "add": 2
+          }
+        }
+      },
+      "traits": {
+        "binding": [
+          {
+            "name": "silentgear:flexible",
+            "level": 4
+          }
+        ],
+        "cord": [
+          {
+            "name": "silentgear:flexible",
+            "level": 2
+          },
+          {
+            "name": "silentgear:sturdy",
+            "level": 1
+          }
+        ]
+      },
+      "model": {
+        "binding/all": [
+          {
+            "texture": "silentgear:binding_generic",
+            "color": "#8FA8C8"
+          }
+        ],
+        "binding/part": [
+          {
+            "texture": "silentgear:binding",
+            "color": "#8FA8C8"
+          }
+        ],
+        "cord/all": [
+          {
+            "texture": "silentgear:bowstring_string",
+            "color": "#8FA8C8"
+          },
+          {
+            "texture": "silentgear:arrow",
+            "color": "#8FA8C8"
+          }
+        ],
+        "cord/part": [
+          {
+            "texture": "silentgear:bowstring",
+            "color": "#8FA8C8"
+          }
+        ],
+        "main/fragment": [
+          {
+            "texture": "silentgear:cloth",
+            "color": "#8FA8C8"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.steelwoven_fiber": "钢织星线"
+    },
+    "en_us": {
+      "material.expedition.steelwoven_fiber": "Steelwoven Fiber"
+    }
+  },
+  "tooltips": {
+    "kubejs:expedition_steelwoven_fiber": [
+      "2 星纤维 + 1 钢板 → 2 钢织星线。",
+      "加热搅拌或维度织造；用于寂静装备绑带、弓弦。"
+    ],
+    "immersiveengineering:plate_steel": [
+      "远征联动：可与星纤维织成钢织星线。"
+    ]
+  },
+  "guidePages": [
+    "钢织星线\n\n2 个星纤维与 1 个钢板织成 2 个钢织星线。\n\n可在机械动力工作盆加热搅拌，或在维度门织造设备中按“星纤维—钢板—星纤维”排成一行。\n\n星尘来自末地城，钢板来自沉浸工程金属压床，是后期跨侧产物。",
+    "钢织星线的取舍\n\n钢织星线用于寂静装备绑带、弓弦。\n\n弓弦兼顾射速、伤害与耐久；绑带偏耐久和魔法护甲。相对纯星纤维全面更强，但需要末地星尘与钢产线。\n\n钢锭与钢板仍有原生用途。"
+  ]
+}

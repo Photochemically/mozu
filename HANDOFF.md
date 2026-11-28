@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-11-28 本轮（DS 侧）：失败门恢复静态交付完成；重型机关房 jungle_riddle_fixed 与 telecommunication 机械档案静态交付完成（定义策略 107/125）；五级池与 NPC 难度设计提案归档待用户定案。下一批候选与用户待定项见 [NEXT_TASK.md](NEXT_TASK.md)。
+2026-11-28 本轮（DS 侧）：桥接侧 early_expedition 进度授予静态交付（ProgressionGrants + ManagedTransit 挂接，幂等、包缺失容错、非金门限定；全量 437 项测试与打包通过，未安装未实机）。此前：progression 成就模块与钢织星线模块（贴图待美术总监、复核待审核总监）、跨侧成就静态设计、失败门恢复与重型机关房机械档案静态交付、五级池与 NPC 难度设计提案归档。下一批候选与用户待定项见 [NEXT_TASK.md](NEXT_TASK.md)。
 
 B1 单人小测已收尾：商人营地 READY、进出、标记石头返回后重进保留、新旧门立即回头返回均已确认。后续批次再验证完整重启、多人、其他 WDA 地图及 labfinal/Create/裂隙保护。
 

@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-28",
+  "scope": "Bridge-side early-expedition progression grant: idempotent, pack-optional award on non-gold managed destination entry; contract test pins the node id and criterion against the progression module of the integration pack.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full test suite 437 passed, 0 failures, 0 errors, 0 skipped; 3 new in ProgressionGrantContractTest) jar reobfJar",
+  "jar": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "sha256": "3ADD2AED6E34BBAF92968F8C162958D3E227362555CE447CCBB679FB2A8D2455",
+    "bytes": 853829,
+    "installed": false
+  },
+  "runtimeEvidence": "none; not installed, not runtime tested",
+  "notes": "Grant fires in ManagedTransit.finish() entering branch when portal kind != GOLD (LIMBO diversions, living-space travel and gold reward rooms are excluded). Node expedition:progression/early_expedition criterion 'entered' ships with integration pack 0.2.2; missing node is ignored, completed node is never re-awarded."
+}

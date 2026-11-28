@@ -1,0 +1,438 @@
+{
+  "id": "progression",
+  "title": "跨侧阶段成就",
+  "requires": [
+    "create",
+    "apotheosis",
+    "tacz",
+    "dimdoors",
+    "born_in_chaos_v1",
+    "immersiveengineering"
+  ],
+  "dependsOn": [
+    "ammunition",
+    "apotheosis_support",
+    "resource_processing",
+    "astral_fiber"
+  ],
+  "resources": {
+    "kubejs/data/expedition/advancements/progression/root.json": {
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.root.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.root.desc"
+        },
+        "icon": {
+          "item": "dimdoors:item_ag_dim_minecraft_iron_door"
+        },
+        "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
+        "show_toast": false,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "tick": {
+          "trigger": "minecraft:tick"
+        }
+      },
+      "requirements": [
+        [
+          "tick"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/progression/early_crafting.json": {
+      "parent": "expedition:progression/root",
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.early_crafting.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.early_crafting.desc"
+        },
+        "icon": {
+          "item": "kubejs:expedition_sigil_blank"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "crafted_any": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "kubejs:expedition_sigil_blank"
+                ]
+              },
+              {
+                "items": [
+                  "kubejs:expedition_pistol_casing_batch"
+                ]
+              },
+              {
+                "items": [
+                  "kubejs:expedition_rifle_casing_batch"
+                ]
+              },
+              {
+                "items": [
+                  "born_in_chaos_v1:pileof_dark_metal"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "requirements": [
+        [
+          "crafted_any"
+        ]
+      ],
+      "rewards": {
+        "loot": [
+          "expedition:rewards/early_crafting"
+        ]
+      }
+    },
+    "kubejs/data/expedition/advancements/progression/early_expedition.json": {
+      "parent": "expedition:progression/root",
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.early_expedition.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.early_expedition.desc"
+        },
+        "icon": {
+          "item": "dimdoors:item_ag_dim_dimdoors_quartz_door"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "entered": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "entered"
+        ]
+      ],
+      "rewards": {
+        "loot": [
+          "expedition:rewards/early_expedition"
+        ]
+      }
+    },
+    "kubejs/data/expedition/advancements/progression/mid_processing.json": {
+      "parent": "expedition:progression/root",
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.mid_processing.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.mid_processing.desc"
+        },
+        "icon": {
+          "item": "born_in_chaos_v1:dark_metal_ingot"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "materials": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "dimdoors:stable_fabric"
+                ],
+                "count": {
+                  "min": 4
+                }
+              },
+              {
+                "items": [
+                  "born_in_chaos_v1:dark_metal_ingot"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "requirements": [
+        [
+          "materials"
+        ]
+      ],
+      "rewards": {
+        "loot": [
+          "expedition:rewards/mid_processing"
+        ]
+      }
+    },
+    "kubejs/data/expedition/advancements/progression/late_tech.json": {
+      "parent": "expedition:progression/root",
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.late_tech.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.late_tech.desc"
+        },
+        "icon": {
+          "item": "tacz:ammo"
+        },
+        "frame": "challenge",
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "ammo9": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "tacz:ammo"
+                ],
+                "nbt": "{AmmoId:\"tacz:9mm\"}",
+                "count": {
+                  "min": 30
+                }
+              }
+            ]
+          }
+        },
+        "ammo556": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "tacz:ammo"
+                ],
+                "nbt": "{AmmoId:\"tacz:556x45\"}",
+                "count": {
+                  "min": 18
+                }
+              }
+            ]
+          }
+        },
+        "rebirth": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "apotheosis:sigil_of_rebirth"
+                ],
+                "count": {
+                  "min": 7
+                }
+              }
+            ]
+          }
+        },
+        "unnaming": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "apotheosis:sigil_of_unnaming"
+                ],
+                "count": {
+                  "min": 7
+                }
+              }
+            ]
+          }
+        },
+        "dark": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "born_in_chaos_v1:dark_metal_ingot"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "requirements": [
+        [
+          "ammo9"
+        ],
+        [
+          "ammo556"
+        ],
+        [
+          "rebirth"
+        ],
+        [
+          "unnaming"
+        ],
+        [
+          "dark"
+        ]
+      ],
+      "rewards": {
+        "loot": [
+          "expedition:rewards/late_tech"
+        ]
+      }
+    },
+    "kubejs/data/expedition/loot_tables/rewards/early_crafting.json": {
+      "type": "minecraft:generic",
+      "pools": [
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:gunpowder",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "kubejs:expedition_sigil_blank",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "kubejs/data/expedition/loot_tables/rewards/early_expedition.json": {
+      "type": "minecraft:generic",
+      "pools": [
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "born_in_chaos_v1:pieceofdarkmetal",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "kubejs/data/expedition/loot_tables/rewards/mid_processing.json": {
+      "type": "minecraft:generic",
+      "pools": [
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "born_in_chaos_v1:dark_metal_ingot",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "kubejs/data/expedition/loot_tables/rewards/late_tech.json": {
+      "type": "minecraft:generic",
+      "pools": [
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "kubejs:expedition_astral_fiber",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "immersiveengineering:ingot_steel",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "advancement.expedition.progression.root.title": "远征进度",
+      "advancement.expedition.progression.root.desc": "跨侧成长节点总览",
+      "advancement.expedition.progression.early_crafting.title": "初次工业加工",
+      "advancement.expedition.progression.early_crafting.desc": "产出第一件跨侧工件",
+      "advancement.expedition.progression.early_expedition.title": "初入异境",
+      "advancement.expedition.progression.early_expedition.desc": "首次进入受管探索空间",
+      "advancement.expedition.progression.mid_processing.title": "成熟产线",
+      "advancement.expedition.progression.mid_processing.desc": "稳定织物与暗金属锭双线在手",
+      "advancement.expedition.progression.late_tech.title": "工业巅峰",
+      "advancement.expedition.progression.late_tech.desc": "弹药、符石与暗金属全线贯通"
+    },
+    "en_us": {
+      "advancement.expedition.progression.root.title": "Expedition Progression",
+      "advancement.expedition.progression.root.desc": "Cross-mod growth milestones",
+      "advancement.expedition.progression.early_crafting.title": "First Industrial Processing",
+      "advancement.expedition.progression.early_crafting.desc": "Produce your first cross-mod workpiece",
+      "advancement.expedition.progression.early_expedition.title": "First Expedition",
+      "advancement.expedition.progression.early_expedition.desc": "Enter a managed expedition for the first time",
+      "advancement.expedition.progression.mid_processing.title": "Mature Production",
+      "advancement.expedition.progression.mid_processing.desc": "Hold stable fabric and a dark metal ingot",
+      "advancement.expedition.progression.late_tech.title": "Industrial Apex",
+      "advancement.expedition.progression.late_tech.desc": "Ammo, sigils and dark metal in full production"
+    }
+  },
+  "guidePages": [
+    "跨侧阶段成就\n\n进度界面新增远征进度分支，分初期、中期、后期三档。\n\n初期：首次产出符石坯片、弹壳批次或暗金属堆之一，或首次进入受管探索空间。\n\n中期：同时持有 4 个稳定织物与 1 个暗金属锭。\n\n后期：弹药、新生／除名符石与暗金属锭全线贯通。",
+    "成就奖励\n\n每档一次，随玩家进度数据永久保存，重载不复发。\n\n初期加工奖励火药与符石坯片；初期探索奖励 9 个暗金属碎片；中期奖励 2 个暗金属锭；后期奖励 2 个星纤维与 2 个钢锭。\n\n所有奖励物品都有正常获取路线，成就不解锁配方，也不限制制作。"
+  ]
+}

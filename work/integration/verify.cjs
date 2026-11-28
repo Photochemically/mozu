@@ -72,10 +72,10 @@ test('新增配方和材料的物品引用在本地模组资源中有依据；�
   function tags(v){if(v&&typeof v==='object')for(const[k,x]of Object.entries(v)){if(k==='tag')assert(knownTags.has(x),x);else tags(x);}}
   // The cache contains mod JARs, not Forge's base copper tags. Unchanged v0.1
   // recipes are covered by the migration hash check; inspect new recipes here.
-  for (const mod of built.modules.filter(m=>['resource_processing','astral_fiber','apotheosis_support'].includes(m.id))) tags(mod.recipes);
+  for (const mod of built.modules.filter(m=>['resource_processing','astral_fiber','apotheosis_support','steelwoven_fiber'].includes(m.id))) tags(mod.recipes);
 });
 test('新增配方沿用原生格式；数量、加热条件、模具与织造参数有效',()=>{
-  const stage2=built.modules.filter(m=>['resource_processing','astral_fiber','apotheosis_support'].includes(m.id));
+  const stage2=built.modules.filter(m=>['resource_processing','astral_fiber','apotheosis_support','steelwoven_fiber'].includes(m.id));
   for(const mod of stage2)for(const[id,r]of Object.entries(mod.recipes)){
     const outputs=r.results || [r.result];
     assert(outputs.every(v=>v?.item && Number.isInteger(v.count??1)&&(v.count??1)>0&&(v.count??1)<=64),id);
@@ -132,14 +132,21 @@ test('两种星纤维加工消耗一致；神化增产保留核心材料成本�
   }
   const newOutputs=Object.values(apo).flatMap(outputs).map(i=>i.item);
   assert(!newOutputs.includes('apotheosis:gem_dust')&&!newOutputs.includes('apotheosis:gem_fused_slate'));
+  const woven=built.modules.find(m=>m.id==='steelwoven_fiber');
+  if(woven){
+    assert.deepEqual(quantities(inputs(woven.recipes.steelwoven_fiber_weaving)),quantities(inputs(woven.recipes.steelwoven_fiber_mixing)));
+    assert.deepEqual(outputs(woven.recipes.steelwoven_fiber_weaving),outputs(woven.recipes.steelwoven_fiber_mixing));
+    assert.equal(woven.recipes.steelwoven_fiber_weaving.weavingtime>0,true);
+  }
 });
 test('新材料限定部件种类；特性与属性来自已有材料系统；输入没有现成材料冲突',()=>{
   const existing=sourceData.filter(([p])=>p.includes('/silentgear_materials/')).map(([,v])=>v);
   const traits=new Set(existing.flatMap(m=>Object.values(m.traits||{}).flat().map(t=>t.name)));
   const stats=new Set(existing.flatMap(m=>Object.values(m.stats||{}).flatMap(s=>Object.keys(s))));
   const textures=new Set(existing.flatMap(m=>Object.values(m.model||{}).flat().map(t=>t.texture)));
-  for(const name of ['astral_fiber','mutant_bone']){
+  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber']){
     const m=built.materials[name];
+    if(!m)continue;
     for(const key of Object.values(m.stats).flatMap(s=>Object.keys(s)))assert(stats.has(key),key);
     for(const trait of Object.values(m.traits).flat())assert(traits.has(trait.name),trait.name);
     for(const layer of Object.values(m.model).flat())assert(textures.has(layer.texture),layer.texture);
@@ -149,11 +156,22 @@ test('新材料限定部件种类；特性与属性来自已有材料系统；�
   assert.deepEqual(Object.keys(built.materials.mutant_bone.stats),['rod']);
   assert.equal(built.materials.mutant_bone.crafting_items.main,undefined);
   assert.deepEqual(Object.keys(built.materials.mutant_bone.crafting_items.subs),['rod']);
+  if(built.materials.steelwoven_fiber)assert.deepEqual(Object.keys(built.materials.steelwoven_fiber.stats).sort(),['binding','cord']);
 });
 test('逐个关闭模块后仍可组装且没有缺失自定义物品；指南只收录启用模块页面',()=>{
+  const moduleDefs=new Map(Object.keys(config.modules).map(id=>[id,JSON.parse(fs.readFileSync(path.join(__dirname,'modules',id+'.json'),'utf8'))]));
   for(const id of Object.keys(config.modules)){
-    const c={...config,modules:{...config.modules,[id]:false}};
-    const variant=assemble(c);assert(!variant.modules.some(m=>m.id===id));
+    const off=new Set([id]);
+    let grown=true;
+    while(grown){
+      grown=false;
+      for(const m of Object.keys(config.modules)){
+        if(!off.has(m)&&(moduleDefs.get(m).dependsOn||[]).some(d=>off.has(d))){off.add(m);grown=true;}
+      }
+    }
+    const c={...config,modules:{...config.modules}};
+    for(const m of off)c.modules[m]=false;
+    const variant=assemble(c);assert(!variant.modules.some(m=>off.has(m.id)));
     for(const ref of allItemRefs({recipes:variant.recipes,materials:variant.materials}))if(ref.startsWith('kubejs:'))assert(variant.items.has(ref.slice(7)),ref);
     if(id==='field_guide')assert.equal(variant.book,null);
     else assert.equal(variant.book.pages.length,2+variant.modules.reduce((n,m)=>n+(m.guidePages||[]).length,0));

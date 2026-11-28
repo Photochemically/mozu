@@ -97,7 +97,12 @@ public final class ManagedTransit {
         portal.bindReturnAnchor(player.getUUID(),op.anchor());portal.livingVisit(player.getUUID(),false);
         if(op.route().living())throw new IllegalArgumentException("Living-space travel uses native connected positions");
         if(op.outcome()==TravelOperation.Outcome.LIMBO)portal.visits().entered(player.getUUID());
-        else if(op.route().entering())portal.entered(player.getUUID());
+        else if(op.route().entering()){
+            portal.entered(player.getUUID());
+            // First real landing in a managed exploration instance confirms the early-expedition node.
+            // Gold reward rooms are not exploration instances; the grant is idempotent and pack-optional.
+            if(portal.kind()!=PortalKind.GOLD)ProgressionGrants.grantEarlyExpedition(player);
+        }
         else if(portal.visits().hasParticipant(player.getUUID()))portal.visits().confirmedSafeExit(player.getUUID());
         op.landed(player.server.overworld().getGameTime());ExpeditionSavedData.get(player.server).setDirty();
     }
