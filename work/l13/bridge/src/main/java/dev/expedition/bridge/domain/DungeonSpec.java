@@ -4,7 +4,10 @@ import java.util.*;
 
 /** Immutable configuration snapshot pinned to one instance before allocation. No implicit tier assignments. */
 public record DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,
-                          Environment environment,int exits) {
+                          Environment environment,int exits,List<Integer> tierWeights,Map<Integer,List<String>> encounters) {
+    public DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,Environment environment,int exits) {
+        this(id,provider,target,tiers,weight,environment,exits,List.of(),Map.of());
+    }
     public enum Provider { WDA, NATIVE }
     public enum EntryMode {
         PERIMETER, START_ROOM, START_DECK, START_LADDER, START_MINE, START_WELL, SHORE_DIVE;
@@ -45,6 +48,17 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         tiers=Set.copyOf(tiers);
         if(tiers.isEmpty() || tiers.stream().anyMatch(t->t<1 || t>5) || weight<1 || weight>1_000_000)
             throw new IllegalArgumentException("Invalid tiers or weight");
+        tierWeights=List.copyOf(tierWeights);
+        if(!tierWeights.isEmpty() && (tierWeights.size()!=5 || tierWeights.stream().anyMatch(w->w<1 || w>1_000_000)))
+            throw new IllegalArgumentException("Tier weights need five positive values");
+        var roster=new LinkedHashMap<Integer,List<String>>();
+        for(var entry:encounters.entrySet()) {
+            if(entry.getKey()==null || entry.getKey()<1 || entry.getKey()>5 || entry.getValue()==null || entry.getValue().isEmpty()
+                    || entry.getValue().stream().anyMatch(token->!EncounterPolicy.knownToken(token)))
+                throw new IllegalArgumentException("Invalid encounter override for tier "+entry.getKey());
+            roster.put(entry.getKey(),List.copyOf(entry.getValue()));
+        }
+        encounters=Map.copyOf(roster);
         if(provider==Provider.WDA && (!target.startsWith("dungeons_arise:") || environment==null || exits<1 || exits>4))
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
         if(provider==Provider.NATIVE && (!target.startsWith("dimdoors:") || environment!=null || exits!=0))
@@ -54,5 +68,10 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         if(provider==Provider.WDA && environment.entryMode()==EntryMode.START_MINE)MushroomMineLayout.validateMode(target,environment.entryMode());
         if(provider==Provider.WDA && environment.entryMode()==EntryMode.START_WELL)ScorchedWellLayout.validateMode(target,environment.entryMode());
         if(provider==Provider.WDA && environment.entryMode()==EntryMode.SHORE_DIVE)TyphonDiveLayout.validateMode(target,environment.entryMode());
+    }
+    /** Per-tier positive weight; a single legacy weight applies to every tier until tier weights are provided. */
+    public int tierWeight(int tier) {
+        if(tier<1 || tier>5)throw new IllegalArgumentException("Invalid tier "+tier);
+        return tierWeights.isEmpty()?weight:tierWeights.get(tier-1);
     }
 }

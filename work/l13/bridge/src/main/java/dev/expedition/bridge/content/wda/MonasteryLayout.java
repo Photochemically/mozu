@@ -87,7 +87,11 @@ record MonasteryLayout(BlockPos origin,Landing stairRoom,List<Cell> approaches,L
         return new MonasteryLayout(pieces.get(0).origin(),stairRoom,List.copyOf(approaches),List.copyOf(features),List.copyOf(inhabitants));
     }
     int groundY(){return origin.getY()+4;}
-    boolean matchesEntities(List<Spawn> actual){return actual.size()==inhabitants.size()&&new HashSet<>(actual).equals(new HashSet<>(inhabitants));}
+    boolean matchesEntities(List<Spawn> actual){ return matchesEntities(actual,null); }
+    boolean matchesEntities(List<Spawn> actual,java.util.function.Predicate<String> keep){
+        var expected=keep==null?new HashSet<>(inhabitants):new HashSet<>(inhabitants.stream().filter(s->keep.test(s.type())).toList());
+        return actual.size()==expected.size()&&new HashSet<>(actual).equals(expected);
+    }
     @Override public MonasteryLayout move(int x,int y,int z){return new MonasteryLayout(origin.offset(x,y,z),new Landing(stairRoom.origin().offset(x,y,z),stairRoom.rotation()),
             approaches.stream().map(p->p.move(x,y,z)).toList(),features.stream().map(f->new Feature(f.pos().move(x,y,z),f.block(),f.loot(),f.waterLevel())).toList(),
             inhabitants.stream().map(s->new Spawn(s.pos().offset(x,y,z),s.type())).toList());}

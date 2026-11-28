@@ -139,7 +139,11 @@ record BanditLayout(int groundY,Cell center,List<Plot> plots,List<Feature> featu
         return new BanditLayout(env.firstFreeY(),new Cell(center.getX(),env.firstFreeY(),center.getZ()),
                 List.copyOf(plots),List.copyOf(features),List.copyOf(inhabitants));
     }
-    boolean matchesEntities(List<Spawn> actual) {return actual.size()==inhabitants.size()&&new HashSet<>(actual).equals(new HashSet<>(inhabitants));}
+    boolean matchesEntities(List<Spawn> actual) { return matchesEntities(actual,null); }
+    boolean matchesEntities(List<Spawn> actual,java.util.function.Predicate<String> keep) {
+        var expected=keep==null?new HashSet<>(inhabitants):new HashSet<>(inhabitants.stream().filter(s->keep.test(s.type())).toList());
+        return actual.size()==expected.size()&&new HashSet<>(actual).equals(expected);
+    }
     @Override public BanditLayout move(int x,int y,int z) {
         return new BanditLayout(groundY+y,center.move(x,y,z),plots.stream().map(p->new Plot(p.id(),p.origin().offset(x,y,z),p.rotation())).toList(),
                 features.stream().map(f->new Feature(f.pos().move(x,y,z),f.block(),f.loot(),f.source())).toList(),

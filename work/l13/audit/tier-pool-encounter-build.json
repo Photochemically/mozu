@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-28",
+  "scope": "B3 test-configuration tier pool and encounter selection: per-map-per-tier positive weights (tier_weights), tier-level encounter rosters (hostile_only), in-memory first-generation entity filter, pinned-selection persistence; formal pool and natural entrances remain closed.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full test suite 456 passed, 0 failures, 0 errors, 0 skipped; 19 new across TierPoolValidationTest, EncounterPolicyTest, TierPoolSelectionTest, EncounterSelectionPersistenceTest) jar reobfJar",
+  "jar": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "sha256": "C5959F6FAE23B6CDE3B08C49D7C96A567733B7A5CF43CDFCDC005466E1BDE7B0",
+    "bytes": 860991,
+    "installed": false
+  },
+  "runtimeEvidence": "none; not installed, not runtime tested; in-game verification merged into the next batch",
+  "notes": "Enabled catalogs now require every deliverable map to cover tiers 1..5 with positive per-tier weights. Encounter rosters are pinned with the selection snapshot: re-entry and reload never re-roll. Filtering happens at IslandPlacementRegion entity intake only (first-generation template entities); spawner block data is untouched, later re-spawning stays with L12/L13 partition rules, and unknown entity ids are kept on doubt. Test fixture catalog lives in src/test/resources/expedition_dungeons_test; the shipped expedition_dungeons/settings.json remains enabled=false."
+}

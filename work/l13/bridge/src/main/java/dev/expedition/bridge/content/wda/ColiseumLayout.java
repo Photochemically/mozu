@@ -55,7 +55,11 @@ record ColiseumLayout(BlockPos origin,Rotation rotation,List<Spawn> inhabitants,
     Cell at(int x,int y,int z){var p=at(origin,rotation,new int[]{x,y,z});return new Cell(p.getX(),p.getY(),p.getZ());}
     Cell arch(int side,int along){return switch(side){case 0->at(along,2,31);case 1->at(63-along,2,31);case 2->at(31,2,along);default->at(31,2,63-along);};}
     int groundY(){return origin.getY()+2;}
-    boolean matchesEntities(List<Spawn> actual){return actual.size()==inhabitants.size()&&new HashSet<>(actual).equals(new HashSet<>(inhabitants));}
+    boolean matchesEntities(List<Spawn> actual){ return matchesEntities(actual,null); }
+    boolean matchesEntities(List<Spawn> actual,java.util.function.Predicate<String> keep){
+        var expected=keep==null?new HashSet<>(inhabitants):new HashSet<>(inhabitants.stream().filter(s->keep.test(s.type())).toList());
+        return actual.size()==expected.size()&&new HashSet<>(actual).equals(expected);
+    }
     @Override public ColiseumLayout move(int x,int y,int z){return new ColiseumLayout(origin.offset(x,y,z),rotation,
             inhabitants.stream().map(s->new Spawn(s.pos().offset(x,y,z),s.type())).toList(),
             new Device(spawner.pos().move(x,y,z),spawner.spawnData().copy(),spawner.potentials().copy()));}

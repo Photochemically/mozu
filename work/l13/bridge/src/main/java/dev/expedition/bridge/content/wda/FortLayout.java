@@ -82,7 +82,11 @@ record FortLayout(BlockPos origin, Rotation rotation, List<Feature> features, Li
     Cell at(int x,int y,int z) {var p=new BlockPos(x,y,z).rotate(rotation).offset(origin);return new Cell(p.getX(),p.getY(),p.getZ());}
     Cell side(int side,int x,int y,int z) {return at(side==0?x:54-x,y,z);}
     int groundY(){return origin.getY()+8;}
-    boolean matchesEntities(List<Spawn> actual){return actual.size()==inhabitants.size() && new HashSet<>(actual).equals(new HashSet<>(inhabitants));}
+    boolean matchesEntities(List<Spawn> actual){ return matchesEntities(actual,null); }
+    boolean matchesEntities(List<Spawn> actual,java.util.function.Predicate<String> keep){
+        var expected=keep==null?new HashSet<>(inhabitants):new HashSet<>(inhabitants.stream().filter(s->keep.test(s.type())).toList());
+        return actual.size()==expected.size() && new HashSet<>(actual).equals(expected);
+    }
     @Override public FortLayout move(int x,int y,int z){return new FortLayout(origin.offset(x,y,z),rotation,
             features.stream().map(f->new Feature(f.pos().move(x,y,z),f.block(),f.loot())).toList(),
             inhabitants.stream().map(s->new Spawn(s.pos().offset(x,y,z),s.type())).toList());}

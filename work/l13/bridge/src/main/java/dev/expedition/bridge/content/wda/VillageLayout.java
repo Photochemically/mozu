@@ -92,7 +92,11 @@ record VillageLayout(BlockPos origin,Rotation rotation,List<House> houses) imple
     List<BlockPos> turtles() {return houses.stream().filter(h->h.variant()==7).map(h->{
         var p=h.at(4,1,6);return new BlockPos(p.x(),p.y(),p.z());
     }).toList();}
-    boolean matchesTurtles(List<BlockPos> actual) {return actual.size()==turtles().size() && new HashSet<>(actual).equals(new HashSet<>(turtles()));}
+    boolean matchesTurtles(List<BlockPos> actual) { return actual.size()==turtles().size() && new HashSet<>(actual).equals(new HashSet<>(turtles())); }
+    boolean matchesTurtles(List<BlockPos> actual,java.util.function.Predicate<String> keep) {
+        if(keep!=null && !keep.test("minecraft:turtle"))return actual.isEmpty();
+        return matchesTurtles(actual);
+    }
     @Override public VillageLayout move(int x,int y,int z) {
         return new VillageLayout(origin.offset(x,y,z),rotation,houses.stream().map(h->new House(h.variant(),h.origin().offset(x,y,z),h.rotation())).toList());
     }

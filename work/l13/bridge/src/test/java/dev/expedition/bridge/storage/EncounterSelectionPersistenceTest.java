@@ -1,0 +1,68 @@
+package dev.expedition.bridge.storage;
+
+import com.google.gson.JsonParser;
+import dev.expedition.bridge.content.DungeonSpecJson;
+import dev.expedition.bridge.domain.*;
+import net.minecraft.nbt.CompoundTag;
+import org.junit.jupiter.api.Test;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Pinned selections with tier weights and encounter rosters must survive save/reload without re-rolling. */
+class EncounterSelectionPersistenceTest {
+    private static DungeonSpec camp() {
+        var roster = new LinkedHashMap<Integer,List<String>>();
+        for (int tier=2;tier<=5;tier++) roster.put(tier, List.of(EncounterPolicy.HOSTILE_ONLY));
+        return new DungeonSpec("test:camp", DungeonSpec.Provider.WDA, "dungeons_arise:merchant_campsite",
+                Set.of(1,2,3,4,5), 10, new DungeonSpec.Environment(72,8,6,24,IslandPlan.Surface.GRASS), 2,
+                List.of(12,10,8,6,4), roster);
+    }
+    private static PortalRecord portal() {
+        return new PortalRecord(UUID.randomUUID(), PortalKind.EXPLORATION, 2,
+                new PortalRecord.Site("minecraft:overworld",0,70,0), 42);
+    }
+
+    @Test void newFieldsRoundTripExactlyThroughTheSharedJsonCodec() {
+        var spec = camp();
+        var json = DungeonSpecJson.write(spec);
+        assertEquals(spec, DungeonSpecJson.read(spec.id(), json));
+        assertEquals(List.of(12,10,8,6,4), json.getAsJsonArray("tier_weights").asList().stream()
+                .map(v->v.getAsInt()).toList());
+        assertEquals(List.of("hostile_only"), json.getAsJsonObject("encounters").getAsJsonArray("2").asList().stream()
+                .map(v->v.getAsString()).toList());
+    }
+
+    @Test void legacyJsonWithoutNewFieldsFallsBackToTheSingleWeightAndOriginalRoster() {
+        var legacy = JsonParser.parseString("""
+                {"schema":1,"provider":"wda","target":"dungeons_arise:merchant_campsite",
+                 "tiers":[1,2,3,4,5],"weight":7,"exits":2,
+                 "environment":{"first_free_y":72,"padding":8,"rim":6,"foundation_depth":24,"surface":"grass"}}
+                """).getAsJsonObject();
+        var spec = DungeonSpecJson.read("test:legacy", legacy);
+        assertTrue(spec.tierWeights().isEmpty());
+        assertTrue(spec.encounters().isEmpty());
+        for (int tier=1;tier<=5;tier++) assertEquals(7, spec.tierWeight(tier));
+        assertTrue(EncounterPolicy.keepsTemplateEntity(spec, 2, "minecraft:villager"));
+    }
+
+    @Test void pinnedSelectionWithEncounterRosterSurvivesSaveAndReloadWithoutReRolling() {
+        var portal = portal();
+        portal.selectContent(new DungeonCatalog.Choice(2, camp()));
+        var data = new ExpeditionSavedData(); data.add(portal);
+        var loaded = ExpeditionSavedData.load(data.save(new CompoundTag())).get(portal.id());
+        assertEquals(portal.selection(), loaded.selection());
+        assertEquals(2, loaded.effectiveTier());
+        assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY), loaded.selection().content().encounters().get(2));
+        assertFalse(EncounterPolicy.keepsTemplateEntity(loaded.selection().content(), 2, "minecraft:villager"));
+    }
+
+    @Test void unknownEncounterTokensAreRejectedWhenReadingNewConfigurations() {
+        var bad = JsonParser.parseString("""
+                {"schema":1,"provider":"wda","target":"dungeons_arise:merchant_campsite",
+                 "tiers":[1,2,3,4,5],"weight":7,"exits":2,
+                 "environment":{"first_free_y":72,"padding":8,"rim":6,"foundation_depth":24,"surface":"grass"},
+                 "encounters":{"2":["peaceful_only"]}}
+                """).getAsJsonObject();
+        assertThrows(IllegalArgumentException.class, ()->DungeonSpecJson.read("test:bad", bad));
+    }
+}

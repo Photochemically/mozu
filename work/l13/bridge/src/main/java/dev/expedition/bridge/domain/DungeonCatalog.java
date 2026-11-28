@@ -19,7 +19,13 @@ public final class DungeonCatalog {
         if(!unstableWeights.isEmpty() && (unstableWeights.size()!=5 || unstableWeights.stream().anyMatch(w->w<0 || w>1_000_000)
                 || unstableWeights.stream().mapToLong(Integer::longValue).sum()==0))throw new IllegalArgumentException("Need five nonnegative unstable weights");
         if(enabled && unstableWeights.isEmpty())throw new IllegalArgumentException("Explicit unstable tier weights required before enabling the catalog");
-        if(enabled)for(int tier=1;tier<=5;tier++)if(forTier(tier).isEmpty())throw new IllegalArgumentException("Missing candidates for tier "+tier);
+        // Every deliverable map keeps a positive weight in every tier: per-map-per-tier, not just per-tier coverage.
+        if(enabled)for(var entry:this.entries){
+            if(!entry.tiers().containsAll(List.of(1,2,3,4,5)))
+                throw new IllegalArgumentException("Content "+entry.id()+" must be deliverable in all five tiers");
+            for(int tier=1;tier<=5;tier++)if(entry.tierWeight(tier)<=0)
+                throw new IllegalArgumentException("Content "+entry.id()+" needs a positive tier "+tier+" weight");
+        }
     }
     public static DungeonCatalog disabled(){return new DungeonCatalog(false,List.of(),List.of());}
     public boolean enabled(){return enabled;}
@@ -35,7 +41,8 @@ public final class DungeonCatalog {
         }
         var pool=forTier(tier);
         if(pool.isEmpty())throw new IllegalStateException("No eligible content for tier "+tier);
-        var weights=pool.stream().map(DungeonSpec::weight).toList();
+        final int selectedTier=tier;
+        var weights=pool.stream().map(spec->spec.tierWeight(selectedTier)).toList();
         return new Choice(tier,pool.get(weighted(weights,random.nextLong(weights.stream().mapToLong(Integer::longValue).sum()))));
     }
     static int weighted(List<Integer> weights,long sample) {

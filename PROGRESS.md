@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-11-28 B3 候选池与遭遇选择（本批，静态交付）：可配置五级候选池与遭遇选择逻辑落地，数值为测试配置，正式池与自然入口继续关闭。DungeonSpec 新增可选 tier_weights（五级正值数组，缺省单 weight 兑底）与 encounters（按等级名册，仅 hostile_only token，未知 token 拒绝）；enabled 目录升级为逐图逐级校验（每图覆盖 1..5 且每级正权重），选择按 per-tier 权重。EncounterPolicy 首次生成实体过滤挂接 IslandPlacementRegion 实体入口：hostile_only 移除友好/中立/被动清单内实体，未知实体 ID 保守保留，非生物不受影响；刷怪笼数据、后续补刷、原模板文件均不动；各 Layout 实体核对加按策略过滤期望的重载。测试配置夹具 expedition_dungeons_test（商人营地 I 级保留原遭遇/II+ hostile_only、渔屋 12→4、繁花之宫 4→12、原生均权）。新增 19 项定向测试（逐图逐级覆盖、S/X 相对权重方向、商人营地 I/II 级 NPC 差异、新字段往返、旧 JSON 兼容、选择快照重载不重抽），全量 456 项测试通过（0 失败 0 错误），编译/jar/reobfJar 成功。JAR SHA-256 C5959F6FAE23B6CDE3B08C49D7C96A567733B7A5CF43CDFCDC005466E1BDE7B0（860991 字节）。未安装、未实机，实机随下一轮小测合并。回执 [tier-pool-encounter-build.json](work/l13/audit/tier-pool-encounter-build.json)，例外影响清单与待定项见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。
+
 2026-11-28 成就数据纠错：中期单个事件同时检查稳定织物及暗金属锭；后期五条成就条件分别必需，可累计。初期加工及后期固定奖励分别用两个必出池。v0.2.2 重建 74 文件，9 项静态检查及 4 项生成数据定向核对通过。未安装未实机。
 
 2026-11-28 桥接侧早期探索进度授予（本批）：新增 ProgressionGrants（幂等、数据包缺失容错、稳定 ID expedition:progression/early_expedition + criterion entered），挂接在 ManagedTransit.finish() 进入分支，仅非金门探索实例实际落地时授予（LIMBO 分流、生活空间、金门奖励房均排除）；重复提交不重复授予。新增 3 项契约测试（决策真值表、节点 ID 与集成包 progression 模块同步、金门排除条件），全量 437 项测试通过（0 失败 0 错误），Gradle 编译、jar 与 reobfJar 成功。JAR SHA-256 3ADD2AED6E34BBAF92968F8C162958D3E227362555CE447CCBB679FB2A8D2455。未安装、未实机。回执见 [progression-grant-build.json](work/l13/audit/progression-grant-build.json)。

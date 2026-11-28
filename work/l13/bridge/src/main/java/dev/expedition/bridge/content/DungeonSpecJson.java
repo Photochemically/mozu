@@ -20,12 +20,42 @@ public final class DungeonSpecJson {
                     e.has("water_depth")?integer(e,"water_depth"):0,optionalBoolean(e,"boarding"),
                     e.has("entry_mode")?DungeonSpec.EntryMode.valueOf(e.get("entry_mode").getAsString().toUpperCase(Locale.ROOT)):DungeonSpec.EntryMode.PERIMETER);
         }
-        return new DungeonSpec(id,provider,json.get("target").getAsString(),tiers,integer(json,"weight"),environment,integer(json,"exits"));
+        List<Integer> tierWeights=List.of();
+        if(json.has("tier_weights")) {
+            var values=new ArrayList<Integer>();
+            for(var value:json.getAsJsonArray("tier_weights"))values.add(value.getAsBigDecimal().intValueExact());
+            tierWeights=values;
+        }
+        Map<Integer,List<String>> encounters=Map.of();
+        if(json.has("encounters")) {
+            var byTier=new LinkedHashMap<Integer,List<String>>();
+            var root=json.getAsJsonObject("encounters");
+            for(var key:root.keySet()) {
+                int tier;
+                try { tier=Integer.parseInt(key); } catch(NumberFormatException failure) { throw new IllegalArgumentException("Invalid encounter tier key "+key); }
+                var roster=new ArrayList<String>();
+                for(var token:root.getAsJsonArray(key))roster.add(token.getAsString());
+                byTier.put(tier,roster);
+            }
+            encounters=byTier;
+        }
+        return new DungeonSpec(id,provider,json.get("target").getAsString(),tiers,integer(json,"weight"),environment,integer(json,"exits"),tierWeights,encounters);
     }
     public static JsonObject write(DungeonSpec spec) {
         var j=new JsonObject();j.addProperty("schema",1);j.addProperty("provider",spec.provider().name().toLowerCase(Locale.ROOT));
         j.addProperty("target",spec.target());var tiers=new JsonArray();spec.tiers().stream().sorted().forEach(tiers::add);j.add("tiers",tiers);
         j.addProperty("weight",spec.weight());j.addProperty("exits",spec.exits());
+        if(!spec.tierWeights().isEmpty()) {
+            var weights=new JsonArray();spec.tierWeights().forEach(weights::add);j.add("tier_weights",weights);
+        }
+        if(!spec.encounters().isEmpty()) {
+            var byTier=new JsonObject();
+            spec.encounters().keySet().stream().sorted().forEach(tier->{
+                var roster=new JsonArray();spec.encounters().get(tier).forEach(roster::add);
+                byTier.add(tier.toString(),roster);
+            });
+            j.add("encounters",byTier);
+        }
         if(spec.environment()!=null) {
             var e=spec.environment();var env=new JsonObject();env.addProperty("first_free_y",e.firstFreeY());env.addProperty("padding",e.padding());
             env.addProperty("rim",e.rim());env.addProperty("foundation_depth",e.foundationDepth());env.addProperty("surface",e.surface().name().toLowerCase(Locale.ROOT));j.add("environment",env);

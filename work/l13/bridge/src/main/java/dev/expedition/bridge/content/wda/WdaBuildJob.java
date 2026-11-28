@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 /** Cooperative server-thread job. A native template/chunk call is indivisible, so the time budget is a soft limit. */
 final class WdaBuildJob {
@@ -47,10 +48,23 @@ final class WdaBuildJob {
     private Stage stage=Stage.ISLAND;
     private final StructureIndexGrid indexGrid;
     private final Set<StructureIndexGrid.Anchor> indexed=new HashSet<>();
+    private final Predicate<Entity> keepEntity;
+    private final Predicate<String> keepType;
+    private int filteredEntities;
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
 
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan) {
         this.world=world;this.portal=portal;this.plan=plan;island=new IslandCursor(plan.island());
+        var selection=portal.selection();
+        if(selection==null)throw new IllegalStateException("WDA build requires a pinned selection");
+        var spec=selection.content();var tier=selection.tier();
+        // Encounter rosters are pinned with the selection: re-entry and reload never re-roll them.
+        keepType=id->EncounterPolicy.keepsTemplateEntity(spec,tier,id);
+        keepEntity=entity->{
+            var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+            if(keepType.test(id))return true;
+            filteredEntities++;return false;
+        };
         water=new IslandCursor(plan.island(),true);
         fluidTicks=new ConstructionFluidBuffer(portal.destination().bounds(),plan.island().waterDepth()>0 || plan.well()!=null || plan.plague()!=null || plan.perimeterLayout() instanceof ShirazLayout || WindmillLayout.TARGET.equals(plan.id().toString())
                 || plan.perimeterLayout() instanceof MonasteryLayout || plan.perimeterLayout() instanceof BanditLayout || plan.perimeterLayout() instanceof VillageLayout || plan.perimeterLayout() instanceof BathhouseLayout || plan.perimeterLayout() instanceof WishingWellLayout,plan.well()!=null || plan.perimeterLayout() instanceof ShirazLayout);
@@ -150,26 +164,30 @@ final class WdaBuildJob {
                                 : plan.perimeterLayout() instanceof BanditLayout ? this::recordBanditEntity
                                 : plan.perimeterLayout() instanceof MonasteryLayout ? this::recordMonasteryEntity
                                 : plan.perimeterLayout() instanceof ColiseumLayout ? this::recordColiseumEntity
-                                : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null);
+                                : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
+                        keepEntity);
                 // Keep native block entities, entities, processors, jigsaw replacement and afterPlace behavior.
                 plan.start().placeInChunk(region,world.structureManager(),world.getChunkSource().getGenerator(),
                         RandomSource.create(portal.seed() ^ chunk.toLong()),clip,chunk);
                 chunkPlacements++;
                 if(!advance()) {
+                    if(filteredEntities>0)dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
+                            "Instance {} tier {}: encounter roster removed {} friendly/neutral template entities",
+                            portal.id(),portal.selection().tier(),filteredEntities);
                     // A remote pocket can accept entities before they become visible to a spatial query.
                     if (plan.perimeterLayout() instanceof WishingWellLayout well && !well.matchesClouds(wellClouds))
                         throw new IllegalStateException("Original wishing well effect chamber changed");
-                    if (plan.perimeterLayout() instanceof TreeHouseLayout tree && !tree.matchesEntities(treeInhabitants))
+                    if (plan.perimeterLayout() instanceof TreeHouseLayout tree && !tree.matchesEntities(treeInhabitants,keepType))
                         throw new IllegalStateException("Original tree house inhabitants missing or misplaced");
-                    if (plan.perimeterLayout() instanceof BanditLayout bandit && !bandit.matchesEntities(banditInhabitants))
+                    if (plan.perimeterLayout() instanceof BanditLayout bandit && !bandit.matchesEntities(banditInhabitants,keepType))
                         throw new IllegalStateException("Original bandit inhabitants missing or misplaced");
-                    if (plan.perimeterLayout() instanceof MonasteryLayout monastery && !monastery.matchesEntities(monasteryInhabitants))
+                    if (plan.perimeterLayout() instanceof MonasteryLayout monastery && !monastery.matchesEntities(monasteryInhabitants,keepType))
                         throw new IllegalStateException("Original monastery inhabitants were not placed exactly");
-                    if (plan.perimeterLayout() instanceof ColiseumLayout arena && !arena.matchesEntities(coliseumInhabitants))
+                    if (plan.perimeterLayout() instanceof ColiseumLayout arena && !arena.matchesEntities(coliseumInhabitants,keepType))
                         throw new IllegalStateException("Original coliseum inhabitants were not placed exactly");
-                    if (plan.perimeterLayout() instanceof FortLayout fort && !fort.matchesEntities(fortInhabitants))
+                    if (plan.perimeterLayout() instanceof FortLayout fort && !fort.matchesEntities(fortInhabitants,keepType))
                         throw new IllegalStateException("Original fort inhabitants missing or misplaced");
-                    if (plan.perimeterLayout() instanceof VillageLayout village && !village.matchesTurtles(villageTurtles))
+                    if (plan.perimeterLayout() instanceof VillageLayout village && !village.matchesTurtles(villageTurtles,keepType))
                         throw new IllegalStateException("Original village turtles missing or misplaced");
                     stage = Stage.INDEX;
                     if (plan.plague() != null) {

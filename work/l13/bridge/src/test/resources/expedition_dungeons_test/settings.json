@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "enabled": true,
+  "unstable_tier_weights": [10, 25, 35, 20, 10]
+}

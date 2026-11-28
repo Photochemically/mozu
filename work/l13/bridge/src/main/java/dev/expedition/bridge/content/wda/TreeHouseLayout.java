@@ -64,7 +64,11 @@ record TreeHouseLayout(BlockPos origin, Rotation rotation, List<Spawn> inhabitan
     }
 
     boolean matchesEntities(List<Spawn> actual) {
-        return actual.size()==inhabitants.size() && new HashSet<>(actual).equals(new HashSet<>(inhabitants));
+        return matchesEntities(actual,null);
+    }
+    boolean matchesEntities(List<Spawn> actual,java.util.function.Predicate<String> keep) {
+        var expected=keep==null?new HashSet<>(inhabitants):new HashSet<>(inhabitants.stream().filter(s->keep.test(s.type())).toList());
+        return actual.size()==expected.size() && new HashSet<>(actual).equals(expected);
     }
     int groundY() { return Math.addExact(origin.getY(),6); }
     BlockPos pos(BlockPos local) { return local.rotate(rotation).offset(origin); }
