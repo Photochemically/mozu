@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-29",
+  "scope": "Instance-wide monster environment protection (fixed gameplay boundary 'monsters must not destroy terrain') plus protected fluid-pickup guards; classic-pointer content review; no gameplay activation changes, catalog and natural entrances stay disabled.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 865699,
+  "sha256": "570270e8e57ce3b99ea158de8ca5c3589edeb4a2878f3442d388bd1bb85e0e49",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 466,
+  "testClasses": 105,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 9,
+  "newTestClasses": [
+    "EnvironmentDestructionPolicyTest (4)",
+    "EnvironmentProtectionContractTest (2)",
+    "FluidPickupGuardContractTest (3)"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "environmentProtection": {
+    "layers": [
+      "EntityMobGriefingEvent -> DENY for non-player griefers inside bridged pockets (enderman pickup, creeper block damage, wither getMobGriefingEvent consumers)",
+      "ExplosionEvent.Detonate -> affectedBlocks cleared when the direct source is not player-attributed (player entity or player-primed TNT); entity damage and knockback untouched",
+      "LivingDestroyBlockEvent -> canceled for non-player living entities inside bridged pockets (wither/dragon block breaking, zombie door breaking, modded equivalents)"
+    ],
+    "pocketScope": "DUNGEON dimension pockets carrying PocketIdentity addon only; living spaces and the rest of the dungeon dimension untouched; overworld untouched",
+    "playerFreedom": "Player-attributed explosions (player or player-primed TNT) keep full block damage inside pockets; unattributed TNT keeps vanilla behaviour by design so player redstone devices stay functional",
+    "runtimeUntested": true
+  },
+  "fluidPickupGuard": {
+    "bucketPath": "FillBucketEvent canceled at protected positions (prevents bucket item grant while the chunk write is refused)",
+    "fluidUtilPath": "FluidPickupGuardMixin returns FluidActionResult.FAILURE at protected positions for every FluidUtil.tryPickUpFluid consumer",
+    "mixinRegistered": true,
+    "runtimeUntested": true
+  },
+  "classicPointerReview": "classic-pointer-review.json: simple_small_t/small_maze/transfer_tunnel own schematics differ entirely from the generator targets and are never referenced by any generator; keeping disabled by design, definition policy stays 107/125.",
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Prior runtime evidence: runtime-smoke-20261122-summary.json."
+}

@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-29",
+  "scope": "Classic pocket definitions whose generators point at another room's schematic: content-level review of whether the three pending_adapter definitions can be adapted without replacing native content",
+  "sourceJar": "dimdoors-5.4.4.jar",
+  "schematicBase": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins",
+  "generatorBase": "resourcepacks/classic/data/dimdoors/pockets/generators/classic/ruins",
+  "virtualDefinition": "resourcepacks/classic/data/dimdoors/pockets/virtual/dungeon/classic.json",
+  "reviewed": [
+    {
+      "definition": "classic/ruins/simple_small_t",
+      "generatorSchematicId": "classic/ruins/heart_of_disorder",
+      "ownSchematic": {"file": "simple_small_t.schem", "dims": "16x4x9", "nonAir": 184, "paletteSize": 9, "sha256": "c01bfeb2faab545dfdf9ec3e4253ef2ecaa8ba088553dc5aa14f3f898371586c"},
+      "targetSchematic": {"file": "heart_of_disorder.schem", "dims": "65x38x65", "nonAir": 160548, "paletteSize": 46, "sha256": "3d11f230d4444371c441b1edb018bd7950ea214517a13d5e76e473090377097d"},
+      "sameContent": false,
+      "ownSchematicReferencedByAnyGenerator": false
+    },
+    {
+      "definition": "classic/ruins/small_maze",
+      "generatorSchematicId": "classic/ruins/hot_suspense",
+      "ownSchematic": {"file": "small_maze.schem", "dims": "29x11x29", "nonAir": 915, "paletteSize": 9, "sha256": "b89e54d239f04dbda325d720645db1b8831001f0337ec6f1f94bab0a9e112622"},
+      "targetSchematic": {"file": "hot_suspense.schem", "dims": "39x39x39", "nonAir": 50654, "paletteSize": 21, "sha256": "2e04366fbe805c480a33217bc8a6bbcee50855007db805a6de842b256d8e8781"},
+      "sameContent": false,
+      "ownSchematicReferencedByAnyGenerator": false
+    },
+    {
+      "definition": "classic/ruins/transfer_tunnel",
+      "generatorSchematicId": "classic/ruins/spiral_hallway",
+      "ownSchematic": {"file": "transfer_tunnel.schem", "dims": "23x6x23", "nonAir": 922, "paletteSize": 24, "sha256": "487330f24e505467e3948b52252c0043c0b149c03d2a8c26e59eab3fb507e6c6"},
+      "targetSchematic": {"file": "spiral_hallway.schem", "dims": "23x8x34", "nonAir": 294, "paletteSize": 19, "sha256": "a1ad336f1419b0056f864684a4e6f065532e021cd8572a1557fa18650ba310e0"},
+      "sameContent": false,
+      "ownSchematicReferencedByAnyGenerator": false
+    }
+  ],
+  "virtualDefinitionNote": "All three definitions are ordinary dimdoors:id candidates in the classic virtual pool; opening such a door in vanilla DD builds the target room's schematic, not the definition's own file.",
+  "decision": "Keep the three definitions disabled (not_enabled). Their own schematic files are upstream leftovers never referenced by any generator, and their content differs entirely from the schematics the generators actually use. Rewriting the bridge copy to point at the own template would replace the effective native content; keeping the original pointer would give one building two identities. Both violate the native-content preservation and exact-direct-reference rules.",
+  "runtimeAcceptancePassed": false,
+  "definitionPolicyPassesUnchanged": 107,
+  "definitionPolicyTotal": 125
+}

@@ -1,0 +1,77 @@
+package dev.expedition.bridge.portal;
+
+import dev.expedition.bridge.content.PocketIdentity;
+import dev.expedition.bridge.domain.EnvironmentDestructionPolicy;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.EntityMobGriefingEvent;
+import net.minecraftforge.event.entity.living.LivingDestroyBlockEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import org.dimdev.dimdoors.world.ModDimensions;
+import org.dimdev.dimdoors.world.level.registry.DimensionalRegistry;
+
+/**
+ * Instance-wide monster environment protection: inside bridged expedition pockets
+ * (WDA instances and native rooms), monsters must not destroy terrain. Players keep
+ * normal build/destroy freedom, and exact device positions stay guarded by
+ * {@link ManagedDoorProtection}. Living spaces carry no PocketIdentity and are untouched.
+ *
+ * <p>Event-driven only; no mixins. The three layers cover the griefing paths that
+ * bypass ordinary block events:</p>
+ * <ul>
+ *   <li>{@link EntityMobGriefingEvent} — enderman pickup, creeper block damage and
+ *       other {@code getMobGriefingEvent} consumers (creeper damage is downgraded to
+ *       entity-only, pickup is skipped).</li>
+ *   <li>{@link ExplosionEvent.Detonate} — strip affected blocks from explosions whose
+ *       direct source is not player-attributed (wither skulls, modded monster
+ *       explosions). Entity damage and knockback are preserved.</li>
+ *   <li>{@link LivingDestroyBlockEvent} — wither/ender dragon block breaking, zombie
+ *       door breaking and modded equivalents.</li>
+ * </ul>
+ */
+public final class EnvironmentProtectionEvents {
+    @SubscribeEvent(priority=EventPriority.HIGHEST)
+    public void mobGriefing(EntityMobGriefingEvent event) {
+        var entity=event.getEntity();
+        if(entity.level() instanceof ServerLevel level
+                && !EnvironmentDestructionPolicy.mobGriefingAllowed(inExpeditionPocket(level,entity.blockPosition()),entity instanceof Player))
+            event.setResult(Event.Result.DENY);
+    }
+
+    @SubscribeEvent(priority=EventPriority.HIGHEST)
+    public void explosionDetonate(ExplosionEvent.Detonate event) {
+        if(!(event.getLevel() instanceof ServerLevel level))return;
+        var explosion=event.getExplosion();
+        var source=explosion.getExploder();
+        if(EnvironmentDestructionPolicy.explosionMayBreakBlocks(
+                inExpeditionPocket(level,BlockPos.containing(explosion.getPosition())),playerAttributed(source)))return;
+        event.getAffectedBlocks().clear();
+    }
+
+    @SubscribeEvent(priority=EventPriority.HIGHEST)
+    public void livingDestroy(LivingDestroyBlockEvent event) {
+        var entity=event.getEntity();
+        if(entity.level() instanceof ServerLevel level
+                && !EnvironmentDestructionPolicy.livingDestructionAllowed(inExpeditionPocket(level,event.getPos()),entity instanceof Player))
+            event.setCanceled(true);
+    }
+
+    /** Direct explosion source attribution: a player entity, or TNT primed by a player. */
+    private static boolean playerAttributed(Entity source) {
+        if(source instanceof Player)return true;
+        return source instanceof PrimedTnt tnt && tnt.getOwner() instanceof Player;
+    }
+
+    /** True when the position lies inside a bridged expedition pocket (PocketIdentity addon). */
+    public static boolean inExpeditionPocket(ServerLevel level,BlockPos pos) {
+        if(!level.dimension().equals(ModDimensions.DUNGEON))return false;
+        var pocket=DimensionalRegistry.getPocketDirectory(ModDimensions.DUNGEON).getPocketAt(pos);
+        return pocket!=null && pocket.hasAddon(PocketIdentity.ID);
+    }
+}

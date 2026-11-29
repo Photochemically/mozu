@@ -9,6 +9,8 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.level.PistonEvent;
 import net.minecraftforge.event.entity.living.LivingDestroyBlockEvent;
+import net.minecraftforge.event.entity.player.FillBucketEvent;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import java.util.List;
@@ -76,6 +78,13 @@ public final class ManagedDoorProtection {
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void mobDestroy(LivingDestroyBlockEvent event) {
         if(event.getEntity().level() instanceof ServerLevel level && protectedAt(level,event.getPos()))event.setCanceled(true);
+    }
+    @SubscribeEvent(priority=EventPriority.HIGHEST)
+    public void bucketUse(FillBucketEvent event) {
+        // The chunk write would be refused but the filled bucket would still be granted,
+        // duplicating sources at protected cells. Cancel the whole interaction up front.
+        if(event.getLevel() instanceof ServerLevel level && event.getTarget() instanceof BlockHitResult hit
+                && protectedAt(level,hit.getBlockPos()))event.setCanceled(true);
     }
     public static boolean protectedAt(ServerLevel level, BlockPos pos) {
         if(recordedAt(level,pos))return true;

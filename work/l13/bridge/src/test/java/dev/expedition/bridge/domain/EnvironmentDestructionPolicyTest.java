@@ -1,0 +1,44 @@
+package dev.expedition.bridge.domain;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Decision tables for the fixed "monsters must not destroy terrain" boundary. */
+class EnvironmentDestructionPolicyTest {
+    @Test void explosionBreakingFollowsPocketAndAttribution() {
+        assertTrue(EnvironmentDestructionPolicy.explosionMayBreakBlocks(false,false),
+                "outside pockets even unattributed explosions keep vanilla behaviour");
+        assertTrue(EnvironmentDestructionPolicy.explosionMayBreakBlocks(false,true));
+        assertFalse(EnvironmentDestructionPolicy.explosionMayBreakBlocks(true,false),
+                "monster/modded explosions must not break terrain inside pockets");
+        assertTrue(EnvironmentDestructionPolicy.explosionMayBreakBlocks(true,true),
+                "player-attributed explosions (player or player-primed TNT) stay allowed");
+    }
+
+    @Test void mobGriefingDeniedOnlyInsidePocketsForNonPlayers() {
+        assertTrue(EnvironmentDestructionPolicy.mobGriefingAllowed(false,false));
+        assertTrue(EnvironmentDestructionPolicy.mobGriefingAllowed(false,true));
+        assertFalse(EnvironmentDestructionPolicy.mobGriefingAllowed(true,false),
+                "enderman pickup/creeper damage/wither breaking denied inside pockets");
+        assertTrue(EnvironmentDestructionPolicy.mobGriefingAllowed(true,true),
+                "hypothetical player-passing caller stays untouched");
+    }
+
+    @Test void livingDestructionDeniedOnlyInsidePocketsForNonPlayers() {
+        assertTrue(EnvironmentDestructionPolicy.livingDestructionAllowed(false,false));
+        assertTrue(EnvironmentDestructionPolicy.livingDestructionAllowed(false,true));
+        assertFalse(EnvironmentDestructionPolicy.livingDestructionAllowed(true,false),
+                "wither/dragon/zombie-door breaking denied inside pockets");
+        assertTrue(EnvironmentDestructionPolicy.livingDestructionAllowed(true,true));
+    }
+
+    @Test void playerFreedomOutsidePocketsIsNeverReduced() {
+        // Cross-check every flag combination outside a pocket: always allowed.
+        for(boolean a:new boolean[]{false,true})
+            for(boolean b:new boolean[]{false,true}) {
+                assertTrue(EnvironmentDestructionPolicy.explosionMayBreakBlocks(false,a));
+                assertTrue(EnvironmentDestructionPolicy.mobGriefingAllowed(false,b));
+                assertTrue(EnvironmentDestructionPolicy.livingDestructionAllowed(false,b));
+            }
+    }
+}
