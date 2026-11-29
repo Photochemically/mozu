@@ -30,7 +30,9 @@ import org.dimdev.dimdoors.world.level.registry.DimensionalRegistry;
  *       entity-only, pickup is skipped).</li>
  *   <li>{@link ExplosionEvent.Detonate} — strip affected blocks from explosions whose
  *       direct source is not player-attributed (wither skulls, modded monster
- *       explosions). Entity damage and knockback are preserved.</li>
+ *       explosions). A center-inside detonation strips everything; a center-outside
+ *       detonation (edge or under-island) still strips the blocks that fall inside a
+ *       pocket. Entity damage and knockback are preserved.</li>
  *   <li>{@link LivingDestroyBlockEvent} — wither/ender dragon block breaking, zombie
  *       door breaking and modded equivalents.</li>
  * </ul>
@@ -49,9 +51,18 @@ public final class EnvironmentProtectionEvents {
         if(!(event.getLevel() instanceof ServerLevel level))return;
         var explosion=event.getExplosion();
         var source=explosion.getExploder();
-        if(EnvironmentDestructionPolicy.explosionMayBreakBlocks(
-                inExpeditionPocket(level,BlockPos.containing(explosion.getPosition())),mayPreserveExplosionTerrainDamage(source)))return;
-        event.getAffectedBlocks().clear();
+        boolean sourcePermitted=mayPreserveExplosionTerrainDamage(source);
+        boolean centerInPocket=inExpeditionPocket(level,BlockPos.containing(explosion.getPosition()));
+        if(EnvironmentDestructionPolicy.explosionMayBreakBlocks(centerInPocket,sourcePermitted))return;
+        // Monster explosion. Center inside a pocket strips everything; center outside must still
+        // strip the blocks that fall inside a pocket (edge/under-island detonations).
+        var affected=event.getAffectedBlocks();
+        if(centerInPocket){affected.clear();return;}
+        var kept=new java.util.ArrayList<BlockPos>();
+        for(var pos:affected)
+            if(EnvironmentDestructionPolicy.explosionBlockAllowed(centerInPocket,inExpeditionPocket(level,pos),sourcePermitted))
+                kept.add(pos);
+        affected.clear();affected.addAll(kept);
     }
 
     @SubscribeEvent(priority=EventPriority.HIGHEST)

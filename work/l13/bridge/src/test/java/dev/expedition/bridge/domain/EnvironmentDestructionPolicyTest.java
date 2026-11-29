@@ -41,4 +41,18 @@ class EnvironmentDestructionPolicyTest {
                 assertTrue(EnvironmentDestructionPolicy.livingDestructionAllowed(false,b));
             }
     }
+
+    @Test void monsterExplosionPerBlockDecisionClosesTheBoundaryGap() {
+        // Permitted sources always keep every block, wherever it lies.
+        for(boolean center:new boolean[]{false,true})
+            for(boolean block:new boolean[]{false,true})
+                assertTrue(EnvironmentDestructionPolicy.explosionBlockAllowed(center,block,true));
+        // Monster explosion, center inside the pocket: no block survives.
+        assertFalse(EnvironmentDestructionPolicy.explosionBlockAllowed(true,true,false));
+        assertFalse(EnvironmentDestructionPolicy.explosionBlockAllowed(true,false,false));
+        // Monster explosion, center outside: blocks inside a pocket are stripped (edge/under-island detonation).
+        assertFalse(EnvironmentDestructionPolicy.explosionBlockAllowed(false,true,false));
+        assertTrue(EnvironmentDestructionPolicy.explosionBlockAllowed(false,false,false),
+                "blocks outside every pocket keep vanilla behaviour");
+    }
 }

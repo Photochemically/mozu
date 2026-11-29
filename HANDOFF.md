@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-11-29 本轮（DS 侧）：崩溃窗口孤儿口袋对账静态交付——OrphanPocketLedger 纯分类 + `/expedition admin pockets`（只读）与 `release <id> confirm`（双重确认、先存盘、绝不自动删除、旧区块保留）；审计快照新增 orphanPockets；同日修复怪物爆炸边界跨越（中心在袋外时逐块剥除袋内受影响方块，玩家与无主 TNT 不受影响）。新增 11 项测试，全量 485 项通过，编译与打包成功，未安装未实机，正式池与自然入口继续关闭。剩余旁路审查见 [ENVIRONMENT_DESTRUCTION_REVIEW.md](work/l13/ENVIRONMENT_DESTRUCTION_REVIEW.md)，回执 [orphan-pocket-ledger-build.json](work/l13/audit/orphan-pocket-ledger-build.json)。下一批候选与用户待定项见 [NEXT_TASK.md](NEXT_TASK.md)。
+
 2026-11-29 本轮（DS 侧）：怪物环境破坏保护静态交付——桥接口袋内非玩家来源三层拦截（EntityMobGriefingEvent 拒绝、非玩家归属爆炸清空方块破坏、LivingDestroyBlockEvent 取消），玩家与玩家点燃 TNT 不受影响；受保护位置流体拾取收口（FillBucketEvent + FluidPickupGuardMixin）；classic 三份定义内容级审查维持不启用（107/125）。全量 466 项测试与打包通过，未安装未实机，正式池与自然入口继续关闭。下一批候选与用户待定项见 [NEXT_TASK.md](NEXT_TASK.md)。
 
 2026-11-28 本轮（DS 侧）：B3 测试配置候选池与遭遇选择静态交付——tier_weights/encounters 格式、逐图逐级正权重校验、商人营地 I 级保留 NPC / II+ hostile_only 对照、首次生成实体内存过滤、选择快照重载不重抽；全量 456 项测试与打包通过，未安装未实机，正式池与自然入口继续关闭。此前：early_expedition 进度授予静态交付、progression 成就与钢织星线模块（贴图待美术总监、复核待审核总监）、失败门恢复与重型机关房机械档案、五级池与 NPC 难度设计提案。下一批候选与用户待定项见 [NEXT_TASK.md](NEXT_TASK.md)。

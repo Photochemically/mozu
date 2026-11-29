@@ -22,6 +22,17 @@ public final class EnvironmentDestructionPolicy {
     }
 
     /**
+     * Per-block decision for monster explosions. A monster detonating at an island edge or under a
+     * platform has its center outside the pocket while some affected blocks fall inside it; the
+     * center-only rule would let those blocks be destroyed. Only blocks that are both outside the
+     * pocket and part of a center-outside explosion survive the strip.
+     */
+    public static boolean explosionBlockAllowed(boolean centerInPocket, boolean blockInPocket, boolean permittedSource) {
+        if (permittedSource) return true;
+        return !centerInPocket && !blockInPocket;
+    }
+
+    /**
      * Whether this mob-griefing action (enderman pickup, creeper damage, wither
      * block breaking and other {@code getMobGriefingEvent} consumers) is allowed.
      * Players are never griefers through this event, but the flag is kept explicit

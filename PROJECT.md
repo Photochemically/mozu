@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-11-29 崩溃窗口孤儿口袋对账与爆炸边界跨越修复静态交付：新增 OrphanPocketLedger 纯分类（被账本引用的口袋永不判孤儿）、DD 目录扫描与管理员命令 `/expedition admin pockets`（只读列表）与 `release <id> confirm`（双重确认，先保存世界再移除，旧区块保留，绝不自动删除），审计快照新增 orphanPockets 字段。同时修复怪物爆炸边界跨越：中心在袋外时逐块剥除袋内受影响方块（岛缘/岛下引爆场景），玩家与无主 TNT 不受影响。新增 11 项测试，全量 485 项通过，编译与打包成功。JAR 884640 字节，SHA-256 c9fa76ce65bd1df46bffb92327530425cbcb90924d90be49db8883b206918abc。未安装未实机。回执 [orphan-pocket-ledger-build.json](work/l13/audit/orphan-pocket-ledger-build.json)，旁路审查见 [环境保护旁路审查](work/l13/ENVIRONMENT_DESTRUCTION_REVIEW.md)。
+
 2026-11-29 环境保护复核：允许无主红石 TNT 和玩家归属 TNT 按原版破坏普通方块，怪物归属 TNT 保持拦截，关键设备仍受专用保护。环境保护及补刷相关 24 项定向测试通过，编译和打包成功。未安装、待合并实测。
 
 2026-11-29 自然补刷守卫复核：respawn_roster 仅过滤明确列出的口袋等级或边狱，缺省维持原行为，显式空名单禁止该范围自然补刷。加载时拒绝未知实体；口袋需匹配当前实例的原生口袋编号与边界，金门与无归属空间不套用等级名单。仅过滤 NATURAL 已有候选，不新增刷怪条目。边狱保留 monolith 的候选配置待实际配置与验收。20 项定向测试、编译及打包通过。JAR SHA-256 0B0157ACF9694325BF450FF4220083C6658EF2D3BD08BB897C69B5D3768E115E，未安装未实机。
