@@ -1,6 +1,8 @@
 # 开发交接入口
 
-2026-11-29 用户恢复隔离实验，条件成熟可提出合并测试，无需等待另一次总开关授权。当前收尾：正式配置 31 条（29 WDA + 2 原生：chain_t、cage_monolithless），重算档内均权且精确保持各级 S/M/L/X 概率，目录测试校验两个提供者。20 项定向测试、编译及打包通过。JAR SHA-256 2A79C9C5AF302204E4C9375952B9B98AC0BB8392AFC8CD17E89D18CEA43FD9D2，未安装未实机，正式池和自然入口关闭。四图当前只过滤 NPC，敌对替代仍待实现。
+2026-11-29 本轮（DS 侧）：商人营地敌对替代样例静态交付——`hostile_replace` 令牌 + `encounter_replacements` 名册；商人营地 II 级在原友好/中立 NPC 位置 1:1 生成持久僵尸，I 级保留原 NPC，III～V 仍只过滤；替代只在首次生成执行，重进不重复；位置/确定性/快照往返均有测试。新增 EncounterPolicyTest 5 项（原 4 项保留），全量 494 项通过，编译与打包成功，未安装未实机，正式池与自然入口继续关闭。回执 [hostile-replacement-example-build.json](work/l13/audit/hostile-replacement-example-build.json)，批次说明见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。实机对照并入下轮合并小测；样例通过后再扩展其他图与等级。下一批候选见 [NEXT_TASK.md](NEXT_TASK.md)。
+
+2026-11-29 用户恢复隔离实验，条件成熟可提出合并测试，无需等待另一次总开关授权。当前收尾：正式配置 31 条（29 WDA + 2 原生：chain_t、cage_monolithless），重算档内均权且精确保持各级 S/M/L/X 概率，目录测试校验两个提供者。20 项定向测试、编译及打包通过。JAR SHA-256 2A79C9C5AF302204E4C9375952B9B98AC0BB8392AFC8CD17E89D18CEA43FD9D2，未安装未实机，正式池和自然入口关闭。四图当前只过滤 NPC，敌对替代已实现商人营地样例（见上条），其余图与等级待扩展。
 
 2026-11-29 本轮（DS 侧）：首版五级权重基线落地——Codex 档概率按档内均分写入 29 座可交付地图候选条目与竹门 `unstable_tier_weights [15,25,30,20,10]`；正式池与自然入口关闭；10 座待验地图留候选清单；四座 NPC 建筑 II～V hostile_only（通关/机关 NPC 例外单列于 FORMAL_TIERS.md）。新增 FormalTierBaselineTest，全量 489 项测试与打包通过，未安装未实机。同日孤儿口袋对账收成纯只读（移除 release 分支，孤儿保持注册不被重新分配）；钢织星线模块复核启用（贴图结构、双配方、钢板标签、Silent Gear 定义核实；0.2.2 重建 78 文件，verify.cjs 9 项全通过）。回执 [formal-tier-baseline-build.json](work/l13/audit/formal-tier-baseline-build.json)。下一批候选见 [NEXT_TASK.md](NEXT_TASK.md)。
 

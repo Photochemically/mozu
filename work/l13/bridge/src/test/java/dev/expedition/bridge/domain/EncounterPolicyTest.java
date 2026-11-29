@@ -54,4 +54,67 @@ class EncounterPolicyTest {
         assertFalse(tier2.test("minecraft:villager"));
         assertTrue(tier2.test("minecraft:zombie"));
     }
+
+    // ---- Hostile replacement (2026-11-29 merchant camp tier II example) ----
+
+    private static DungeonSpec replacementSpec(Map<Integer,List<String>> encounters,Map<Integer,List<String>> replacements) {
+        return new DungeonSpec("test:camp",DungeonSpec.Provider.WDA,"dungeons_arise:merchant_campsite",
+                Set.of(1,2,3,4,5),10,new DungeonSpec.Environment(96,8,6,16,IslandPlan.Surface.GRASS),2,
+                List.of(),encounters,replacements);
+    }
+
+    @Test void replaceFlagOnlyFollowsTheConfiguredTier() {
+        var replaced=replacementSpec(Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),
+                Map.of(2,List.of("minecraft:zombie")));
+        assertTrue(EncounterPolicy.replacesDroppedEntities(replaced,2));
+        for(int tier:new int[]{1,3,4,5})assertFalse(EncounterPolicy.replacesDroppedEntities(replaced,tier));
+        var dropOnly=replacementSpec(Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of());
+        assertFalse(EncounterPolicy.replacesDroppedEntities(dropOnly,2));
+    }
+
+    @Test void replacementRosterIsEmptyWithoutConfiguration() {
+        var dropOnly=replacementSpec(Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of());
+        assertTrue(EncounterPolicy.replacementRoster(dropOnly,2).isEmpty());
+        var replaced=replacementSpec(Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),
+                Map.of(2,List.of("minecraft:zombie","minecraft:skeleton")));
+        assertEquals(List.of("minecraft:zombie","minecraft:skeleton"),EncounterPolicy.replacementRoster(replaced,2));
+        assertTrue(EncounterPolicy.replacementRoster(replaced,3).isEmpty());
+    }
+
+    @Test void replacementIndexIsDeterministicAndInRange() {
+        var roster=List.of("minecraft:zombie","minecraft:skeleton","minecraft:spider");
+        for(int i=0;i<200;i++) {
+            int x=(i*7)-100,y=i%5-2,z=(i*13)%11-5;
+            assertEquals(EncounterPolicy.replacementIndex(roster,42,x,y,z),
+                    EncounterPolicy.replacementIndex(roster,42,x,y,z),"same position and seed never re-roll");
+            int index=EncounterPolicy.replacementIndex(roster,42,x,y,z);
+            assertTrue(index>=0 && index<roster.size());
+        }
+        // Different seeds spread across the roster.
+        var seen=new HashSet<Integer>();
+        for(int seed=1;seed<=40;seed++)seen.add(EncounterPolicy.replacementIndex(roster,seed,1,2,3));
+        assertTrue(seen.size()>1,"seed must influence the pick");
+    }
+
+    @Test void singleEntryRosterAndNegativeCoordinatesStayValid() {
+        var single=List.of("minecraft:zombie");
+        assertEquals(0,EncounterPolicy.replacementIndex(single,42,-30000000,-64,-30000000));
+        assertThrows(IllegalArgumentException.class,()->EncounterPolicy.replacementIndex(List.of(),42,0,0,0));
+        assertThrows(IllegalArgumentException.class,()->EncounterPolicy.replacementIndex(null,42,0,0,0));
+    }
+
+    @Test void configRejectsReplacementWithoutHostileOnlyOrRoster() {
+        assertThrows(IllegalArgumentException.class,()->replacementSpec(
+                Map.of(2,List.of(EncounterPolicy.HOSTILE_REPLACE)),Map.of(2,List.of("minecraft:zombie"))));
+        assertThrows(IllegalArgumentException.class,()->replacementSpec(
+                Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),Map.of()));
+        assertThrows(IllegalArgumentException.class,()->replacementSpec(
+                Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(2,List.of("minecraft:zombie"))));
+        assertThrows(IllegalArgumentException.class,()->replacementSpec(
+                Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),
+                Map.of(2,List.of())));
+        assertThrows(IllegalArgumentException.class,()->replacementSpec(
+                Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),
+                Map.of(2,List.of("not-an-entity-id"))));
+    }
 }

@@ -27,7 +27,8 @@
   },
   "encounters": {
     "2": [
-      "hostile_only"
+      "hostile_only",
+      "hostile_replace"
     ],
     "3": [
       "hostile_only"
@@ -37,6 +38,11 @@
     ],
     "5": [
       "hostile_only"
+    ]
+  },
+  "encounter_replacements": {
+    "2": [
+      "minecraft:zombie"
     ]
   }
 }

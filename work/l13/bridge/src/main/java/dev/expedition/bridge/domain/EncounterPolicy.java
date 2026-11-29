@@ -19,7 +19,9 @@ import java.util.function.Predicate;
 public final class EncounterPolicy {
     /** Tier override roster: keep only hostile template entities, drop friendly/neutral/passive ones. */
     public static final String HOSTILE_ONLY = "hostile_only";
-    private static final Set<String> KNOWN_TOKENS = Set.of(HOSTILE_ONLY);
+    /** Replace each dropped template entity with one hostile mob at the same verified position. */
+    public static final String HOSTILE_REPLACE = "hostile_replace";
+    private static final Set<String> KNOWN_TOKENS = Set.of(HOSTILE_ONLY,HOSTILE_REPLACE);
     /**
      * Shipped roster of non-hostile entity ids. Unknown ids are KEPT: modded spawns are
      * predominantly hostile, and an outdated roster must never delete original content.
@@ -49,5 +51,25 @@ public final class EncounterPolicy {
 
     public static Predicate<String> keepFor(DungeonSpec spec, int tier) {
         return id -> keepsTemplateEntity(spec, tier, id);
+    }
+
+    /** Whether this tier replaces dropped template entities with hostile mobs at their original positions. */
+    public static boolean replacesDroppedEntities(DungeonSpec spec, int tier) {
+        return spec.encounters().getOrDefault(tier, List.of()).contains(HOSTILE_REPLACE);
+    }
+
+    /** Hostile roster used for replacement at the given tier; empty when the tier does not replace. */
+    public static List<String> replacementRoster(DungeonSpec spec, int tier) {
+        return spec.encounterReplacements().getOrDefault(tier, List.of());
+    }
+
+    /**
+     * Deterministic per-position roster pick: the same position and seed always choose the same
+     * mob, so re-entry, reload and re-audit can never re-roll replacement content.
+     */
+    public static int replacementIndex(List<String> roster, long seed, int x, int y, int z) {
+        if (roster == null || roster.isEmpty()) throw new IllegalArgumentException("Empty replacement roster");
+        long h = seed ^ (x * 0x9E3779B97F4A7C15L) ^ (y * 0xC2B2AE3D27D4EB4FL) ^ (z * 0x165667B19E3779F9L);
+        return Math.floorMod(h, roster.size());
     }
 }

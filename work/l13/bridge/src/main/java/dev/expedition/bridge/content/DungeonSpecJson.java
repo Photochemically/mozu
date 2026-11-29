@@ -39,7 +39,20 @@ public final class DungeonSpecJson {
             }
             encounters=byTier;
         }
-        return new DungeonSpec(id,provider,json.get("target").getAsString(),tiers,integer(json,"weight"),environment,integer(json,"exits"),tierWeights,encounters);
+        Map<Integer,List<String>> replacements=Map.of();
+        if(json.has("encounter_replacements")) {
+            var byTier=new LinkedHashMap<Integer,List<String>>();
+            var root=json.getAsJsonObject("encounter_replacements");
+            for(var key:root.keySet()) {
+                int tier;
+                try { tier=Integer.parseInt(key); } catch(NumberFormatException failure) { throw new IllegalArgumentException("Invalid replacement tier key "+key); }
+                var roster=new ArrayList<String>();
+                for(var token:root.getAsJsonArray(key))roster.add(token.getAsString());
+                byTier.put(tier,roster);
+            }
+            replacements=byTier;
+        }
+        return new DungeonSpec(id,provider,json.get("target").getAsString(),tiers,integer(json,"weight"),environment,integer(json,"exits"),tierWeights,encounters,replacements);
     }
     public static JsonObject write(DungeonSpec spec) {
         var j=new JsonObject();j.addProperty("schema",1);j.addProperty("provider",spec.provider().name().toLowerCase(Locale.ROOT));
@@ -55,6 +68,14 @@ public final class DungeonSpecJson {
                 byTier.add(tier.toString(),roster);
             });
             j.add("encounters",byTier);
+        }
+        if(!spec.encounterReplacements().isEmpty()) {
+            var byTier=new JsonObject();
+            spec.encounterReplacements().keySet().stream().sorted().forEach(tier->{
+                var roster=new JsonArray();spec.encounterReplacements().get(tier).forEach(roster::add);
+                byTier.add(tier.toString(),roster);
+            });
+            j.add("encounter_replacements",byTier);
         }
         if(spec.environment()!=null) {
             var e=spec.environment();var env=new JsonObject();env.addProperty("first_free_y",e.firstFreeY());env.addProperty("padding",e.padding());

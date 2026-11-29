@@ -4,9 +4,14 @@ import java.util.*;
 
 /** Immutable configuration snapshot pinned to one instance before allocation. No implicit tier assignments. */
 public record DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,
-                          Environment environment,int exits,List<Integer> tierWeights,Map<Integer,List<String>> encounters) {
+                          Environment environment,int exits,List<Integer> tierWeights,Map<Integer,List<String>> encounters,
+                          Map<Integer,List<String>> encounterReplacements) {
     public DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,Environment environment,int exits) {
-        this(id,provider,target,tiers,weight,environment,exits,List.of(),Map.of());
+        this(id,provider,target,tiers,weight,environment,exits,List.of(),Map.of(),Map.of());
+    }
+    public DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,Environment environment,int exits,
+                       List<Integer> tierWeights,Map<Integer,List<String>> encounters) {
+        this(id,provider,target,tiers,weight,environment,exits,tierWeights,encounters,Map.of());
     }
     public enum Provider { WDA, NATIVE }
     public enum EntryMode {
@@ -59,6 +64,22 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
             roster.put(entry.getKey(),List.copyOf(entry.getValue()));
         }
         encounters=Map.copyOf(roster);
+        var replacements=new LinkedHashMap<Integer,List<String>>();
+        for(var entry:encounterReplacements.entrySet()) {
+            if(entry.getKey()==null || entry.getKey()<1 || entry.getKey()>5 || entry.getValue()==null || entry.getValue().isEmpty()
+                    || entry.getValue().stream().anyMatch(entityId->entityId==null || !entityId.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")))
+                throw new IllegalArgumentException("Invalid hostile replacement roster for tier "+entry.getKey());
+            // Replacement only makes sense where the roster actually drops entities.
+            if(!roster.getOrDefault(entry.getKey(),List.of()).contains(EncounterPolicy.HOSTILE_ONLY))
+                throw new IllegalArgumentException("Tier "+entry.getKey()+" replaces dropped entities without hostile_only");
+            if(!roster.getOrDefault(entry.getKey(),List.of()).contains(EncounterPolicy.HOSTILE_REPLACE))
+                throw new IllegalArgumentException("Tier "+entry.getKey()+" has a replacement roster without hostile_replace");
+            replacements.put(entry.getKey(),List.copyOf(entry.getValue()));
+        }
+        encounterReplacements=Map.copyOf(replacements);
+        for(var entry:roster.entrySet())
+            if(entry.getValue().contains(EncounterPolicy.HOSTILE_REPLACE) && !replacements.containsKey(entry.getKey()))
+                throw new IllegalArgumentException("Tier "+entry.getKey()+" uses hostile_replace without a replacement roster");
         if(provider==Provider.WDA && (!target.startsWith("dungeons_arise:") || environment==null || exits<1 || exits>4))
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
         if(provider==Provider.NATIVE && (!target.startsWith("dimdoors:") || environment!=null || exits!=0))

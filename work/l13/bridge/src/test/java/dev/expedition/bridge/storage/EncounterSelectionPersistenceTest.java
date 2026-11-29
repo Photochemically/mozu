@@ -13,9 +13,12 @@ class EncounterSelectionPersistenceTest {
     private static DungeonSpec camp() {
         var roster = new LinkedHashMap<Integer,List<String>>();
         for (int tier=2;tier<=5;tier++) roster.put(tier, List.of(EncounterPolicy.HOSTILE_ONLY));
+        roster.put(2, List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE));
+        var replacements=new LinkedHashMap<Integer,List<String>>();
+        replacements.put(2, List.of("minecraft:zombie"));
         return new DungeonSpec("test:camp", DungeonSpec.Provider.WDA, "dungeons_arise:merchant_campsite",
                 Set.of(1,2,3,4,5), 10, new DungeonSpec.Environment(72,8,6,24,IslandPlan.Surface.GRASS), 2,
-                List.of(12,10,8,6,4), roster);
+                List.of(12,10,8,6,4), roster, replacements);
     }
     private static PortalRecord portal() {
         return new PortalRecord(UUID.randomUUID(), PortalKind.EXPLORATION, 2,
@@ -28,7 +31,9 @@ class EncounterSelectionPersistenceTest {
         assertEquals(spec, DungeonSpecJson.read(spec.id(), json));
         assertEquals(List.of(12,10,8,6,4), json.getAsJsonArray("tier_weights").asList().stream()
                 .map(v->v.getAsInt()).toList());
-        assertEquals(List.of("hostile_only"), json.getAsJsonObject("encounters").getAsJsonArray("2").asList().stream()
+        assertEquals(List.of("hostile_only","hostile_replace"), json.getAsJsonObject("encounters").getAsJsonArray("2").asList().stream()
+                .map(v->v.getAsString()).toList());
+        assertEquals(List.of("minecraft:zombie"), json.getAsJsonObject("encounter_replacements").getAsJsonArray("2").asList().stream()
                 .map(v->v.getAsString()).toList());
     }
 
@@ -41,6 +46,7 @@ class EncounterSelectionPersistenceTest {
         var spec = DungeonSpecJson.read("test:legacy", legacy);
         assertTrue(spec.tierWeights().isEmpty());
         assertTrue(spec.encounters().isEmpty());
+        assertTrue(spec.encounterReplacements().isEmpty());
         for (int tier=1;tier<=5;tier++) assertEquals(7, spec.tierWeight(tier));
         assertTrue(EncounterPolicy.keepsTemplateEntity(spec, 2, "minecraft:villager"));
     }
@@ -52,7 +58,11 @@ class EncounterSelectionPersistenceTest {
         var loaded = ExpeditionSavedData.load(data.save(new CompoundTag())).get(portal.id());
         assertEquals(portal.selection(), loaded.selection());
         assertEquals(2, loaded.effectiveTier());
-        assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY), loaded.selection().content().encounters().get(2));
+        assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),
+                loaded.selection().content().encounters().get(2));
+        assertEquals(List.of("minecraft:zombie"),loaded.selection().content().encounterReplacements().get(2));
+        assertTrue(EncounterPolicy.replacesDroppedEntities(loaded.selection().content(),2));
+        assertFalse(EncounterPolicy.replacesDroppedEntities(loaded.selection().content(),3));
         assertFalse(EncounterPolicy.keepsTemplateEntity(loaded.selection().content(), 2, "minecraft:villager"));
     }
 

@@ -50,7 +50,11 @@ final class WdaBuildJob {
     private final Set<StructureIndexGrid.Anchor> indexed=new HashSet<>();
     private final Predicate<Entity> keepEntity;
     private final Predicate<String> keepType;
+    private final List<String> replacementRoster;
+    private final boolean replaceHostiles;
+    private final List<BlockPos> replacedSpawns=new ArrayList<>();
     private int filteredEntities;
+    private int spawnedReplacements;
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
 
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan) {
@@ -60,10 +64,16 @@ final class WdaBuildJob {
         var spec=selection.content();var tier=selection.tier();
         // Encounter rosters are pinned with the selection: re-entry and reload never re-roll them.
         keepType=id->EncounterPolicy.keepsTemplateEntity(spec,tier,id);
+        replaceHostiles=EncounterPolicy.replacesDroppedEntities(spec,tier);
+        replacementRoster=EncounterPolicy.replacementRoster(spec,tier);
+        if(replaceHostiles && replacementRoster.isEmpty())
+            throw new IllegalStateException("Hostile replacement needs a pinned roster");
         keepEntity=entity->{
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
             if(keepType.test(id))return true;
-            filteredEntities++;return false;
+            filteredEntities++;
+            if(replaceHostiles)replacedSpawns.add(entity.blockPosition().immutable());
+            return false;
         };
         water=new IslandCursor(plan.island(),true);
         fluidTicks=new ConstructionFluidBuffer(portal.destination().bounds(),plan.island().waterDepth()>0 || plan.well()!=null || plan.plague()!=null || plan.perimeterLayout() instanceof ShirazLayout || WindmillLayout.TARGET.equals(plan.id().toString())
@@ -174,6 +184,7 @@ final class WdaBuildJob {
                     if(filteredEntities>0)dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                             "Instance {} tier {}: encounter roster removed {} friendly/neutral template entities",
                             portal.id(),portal.selection().tier(),filteredEntities);
+                    spawnReplacements();
                     // A remote pocket can accept entities before they become visible to a spatial query.
                     if (plan.perimeterLayout() instanceof WishingWellLayout well && !well.matchesClouds(wellClouds))
                         throw new IllegalStateException("Original wishing well effect chamber changed");
@@ -292,6 +303,36 @@ final class WdaBuildJob {
             case STONE -> Blocks.STONE.defaultBlockState();
             case WATER -> Blocks.WATER.defaultBlockState();
         };
+    }
+    /**
+     * Spawns the pinned hostile replacements at the exact positions of the dropped template
+     * entities, after the whole structure is placed. Positions were verified by the template
+     * itself (the original NPC stood there); replacements are persistent like the original
+     * inhabitants, and nothing re-runs on re-entry, so counts can never duplicate.
+     */
+    private void spawnReplacements() {
+        if(replacedSpawns.isEmpty())return;
+        var roster=replacementRoster;
+        for(var pos:replacedSpawns) {
+            if(!world.getBlockState(pos).isAir() || !world.getBlockState(pos.above()).isAir()
+                    || !world.getFluidState(pos).isEmpty() || !world.getFluidState(pos.above()).isEmpty())
+                throw new IllegalStateException("Hostile replacement position is obstructed at "+pos);
+            int index=EncounterPolicy.replacementIndex(roster,portal.seed(),pos.getX(),pos.getY(),pos.getZ());
+            var id=net.minecraft.resources.ResourceLocation.parse(roster.get(index));
+            var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id);
+            if(type==null)throw new IllegalStateException("Replacement roster entity is not registered: "+id);
+            var mob=type.create(world);
+            if(!(mob instanceof net.minecraft.world.entity.Mob hostile))
+                throw new IllegalStateException("Replacement roster entity is not a mob: "+id);
+            long h=portal.seed() ^ (pos.getX()*0x9E3779B97F4A7C15L) ^ (pos.getY()*0xC2B2AE3D27D4EB4FL) ^ (pos.getZ()*0x165667B19E3779F9L);
+            hostile.moveTo(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5,Math.floorMod(h,360),0.0f);
+            hostile.setPersistenceRequired();
+            if(!world.addFreshEntity(hostile))throw new IllegalStateException("Server rejected hostile replacement at "+pos);
+            spawnedReplacements++;
+        }
+        dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
+                "Instance {} tier {}: replaced {} filtered template entities with {} persistent hostile encounters",
+                portal.id(),portal.selection().tier(),replacedSpawns.size(),spawnedReplacements);
     }
     private void rewind() { chunkX=minChunkX;chunkZ=minChunkZ; }
     private boolean advance() {

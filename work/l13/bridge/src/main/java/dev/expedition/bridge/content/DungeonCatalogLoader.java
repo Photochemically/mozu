@@ -32,6 +32,8 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         var roster=InstanceRespawnRoster.read(root);
         roster.pocketByTier().values().forEach(DungeonCatalogLoader::validateEntityIds);
         if(roster.filtersLimbo())validateEntityIds(roster.limbo());
+        for(var entry:entries)entry.encounterReplacements().values().forEach(ids->
+                DungeonCatalogLoader.validateEntityIds(ids.stream().map(net.minecraft.resources.ResourceLocation::parse).toList()));
         var candidate=new DungeonCatalog(enabled,entries,weights,roster); // Validate completely before replacing the previous snapshot.
         current=candidate;
         ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,entries.size(),candidate.respawnRoster().pocketByTier().size());

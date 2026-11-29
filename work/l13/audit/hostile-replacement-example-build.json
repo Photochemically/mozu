@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-29",
+  "scope": "Hostile replacement example: merchant campsite tier II replaces filtered friendly/neutral template entities 1:1 with persistent melee zombies at their original verified positions; pool and natural entrances stay disabled. No gameplay activation changes.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 899504,
+  "sha256": "1f564d250d8359341d0c03c160ba940bde34ec63a202636adc1e347eff073f86",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 494,
+  "testClasses": 109,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 5,
+  "newTestClasses": [
+    "EncounterPolicyTest (+5 hostile replacement decision tables; the four original filtering tables are preserved)"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "hostileReplacement": {
+    "tokens": "hostile_replace requires hostile_only in the same tier and a non-empty encounter_replacements roster for that tier; roster ids are registered-entity validated at catalog load and must be Mob at spawn",
+    "config": "merchant_campsite tier 2 = [hostile_only, hostile_replace] + encounter_replacements.2 = [minecraft:zombie]; tiers 3..5 keep hostile_only drop-only; tier 1 keeps original NPCs",
+    "positions": "exact block position of each dropped template entity, verified by the template itself; two-block air and no fluid checked before spawning, obstruction quarantines the instance",
+    "determinism": "per-position pick from seed xor position hash (EncounterPolicy.replacementIndex); re-entry, reload and re-audit never re-roll",
+    "persistence": "replacement mobs are persistence-required like the original inhabitants; placement runs only at first generation, so re-entry can never duplicate spawns",
+    "selectionSnapshot": "DungeonSpecJson round-trips encounter_replacements; legacy snapshots without the field read as empty and keep drop-only behavior",
+    "extension": "same mechanism per map by adding token + roster; per-tier hostile compositions, elite probabilities and combat caps stay with the B3 follow-up"
+  },
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Prior runtime evidence: runtime-smoke-20261122-summary.json. Next merged batch should compare tier I and tier II merchant camps, verify counts/positions, building/map-chest/passage preservation, and re-entry without duplicate spawns."
+}

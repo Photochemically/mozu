@@ -118,9 +118,20 @@ class FormalTierBaselineTest {
             var overrides=spec.encounters();
             if(!NPC_FILTERED.contains(name)) {
                 assertTrue(overrides.isEmpty(),name+" keeps its original encounters");
+                assertTrue(spec.encounterReplacements().isEmpty(),name+" must not replace encounters");
             } else {
                 assertEquals(Set.of(2,3,4,5),overrides.keySet(),name+" uses hostile_only at II..V only");
-                for(int tier=2;tier<=5;tier++)assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),overrides.get(tier));
+                for(int tier=2;tier<=5;tier++) {
+                    var tokens=overrides.get(tier);
+                    if(name.equals("merchant_campsite") && tier==2)
+                        assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),tokens,
+                                "the hostile replacement example is tier II of the merchant camp");
+                    else assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),tokens);
+                }
+                if(name.equals("merchant_campsite")) {
+                    assertEquals(Map.of(2,List.of("minecraft:zombie")),spec.encounterReplacements(),
+                            "tier II replacements use plain melee zombies only");
+                } else assertTrue(spec.encounterReplacements().isEmpty(),name+" has no replacement roster yet");
             }
         }
     }
