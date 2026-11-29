@@ -30,7 +30,7 @@
 125 份模板现有 **107 份定义策略通过**（原 98 + 即时适配 6 + labfinal 1 + 重型机关房桥接生成器 2），剩余：
 
 - 15 份没有同路径生成器：8 份 blank、7 份 classic/ruins/unused 按设计不启用。
-- 3 份生成器指向另一真实模板：simple_small_t → heart_of_disorder，small_maze → hot_suspense，transfer_tunnel → spiral_hallway（均位于 classic/ruins）。不把不同房间当作别名替换。
+- 3 份生成器指向另一真实模板：simple_small_t → heart_of_disorder，small_maze → hot_suspense，transfer_tunnel → spiral_hallway（均位于 classic/ruins）。2026-11-29 内容级审查确认：三份自有 `.schem` 文件与生成器实际使用的模板尺寸/调色板/内容完全不同，且自有文件从未被任何生成器引用（上游遗留文件）。桥接副本若改指自有模板会替换原版实际生成内容，保留原指向则与目标房间本体重复身份，两条路均违反原生内容保留与精确直接引用原则，维持不启用。证据见 [审查报告](audit/classic-pointer-review.json)。
 - `dungeon/jungle_riddle_fixed`（42 黏性活塞+7 活塞+21 头+39 中继器）与 `lab/telecommunication`（48 黏性活塞+48 观察者+48 校音幽匿传感器）已于 2026-11-28 交付 labfinal 同级机械档案与桥接生成器定义，定义策略通过；实机验收未完成。见 [重型机关房](HEAVY_MACHINE_ROOMS.md)。
 - `lab/labfinal` 已适配（2026-11-24）：原 `prevent_block_modification` 确实由 DimensionalDoors 的 BREAK/PLACE 事件检查执行；现仅限桥接副本中剥除该附加组件，由验证过的局部机械档案（25 组件+支撑、受信任自有活塞运动）替代。生成时机械验证失败即拒绝该房间；实机运动与机关行为仍待验收。详见 [局部设备保护](LOCAL_DEVICE_PROTECTION.md)。
 

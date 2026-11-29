@@ -1,5 +1,9 @@
 # 实际开发进度
 
+2026-11-29 怪物环境破坏保护静态交付（本批）：探索实例内非玩家来源的怪物破坏三层拦截——EntityMobGriefingEvent 拒绝（末影人搬运/苦力怕破坏/凋灵等 getMobGriefingEvent 消费）、ExplosionEvent.Detonate 清空非玩家归属爆炸的方块破坏（保留实体伤害与击退）、LivingDestroyBlockEvent 取消非玩家实体破坏（凋灵/末影龙/僵尸拆门及模组等价物）。范围仅限带 PocketIdentity 的桥接口袋；玩家与玩家点燃的 TNT 不受影响，无主 TNT 保持原版行为。受保护位置流体旁路收口：FillBucketEvent 拦桶装、FluidPickupGuardMixin 让 FluidUtil.tryPickUpFluid 在受保护位置直接失败，堵住“写被拒但物品照发”的复制路径。新增 9 项测试（EnvironmentDestructionPolicyTest 4 决策表、EnvironmentProtectionContractTest 2 契约、FluidPickupGuardContractTest 3 契约），全量 466 项测试通过（0 失败 0 错误），Gradle 编译、jar 与 reobfJar 成功。JAR 865699 字节，SHA-256 `570270E8E57CE3B99EA158DE8CA5C3589EDEB4A2878F3442D388BD1BB85E0E49`。未安装、未实机。回执 [environment-protection-build.json](work/l13/audit/environment-protection-build.json)。
+
+2026-11-29 classic 三份定义内容级审查：simple_small_t / small_maze / transfer_tunnel 自有 `.schem` 与生成器实际指向的模板（heart_of_disorder / hot_suspense / spiral_hallway）尺寸、调色板与内容完全不同，且自有模板从未被任何生成器引用（上游遗留文件）。桥接副本改指自有模板会替换原版实际生成内容，保留原指向则与目标房间本体重复身份，两条路均违反原生内容保留与精确直接引用原则，维持不启用。定义策略仍 **107/125**。证据见 [classic-pointer-review.json](work/l13/audit/classic-pointer-review.json)。
+
 2026-11-28 B3 补丁：启用的候选目录拒绝空池，关闭状态仍支持空目录。模板骑乘组先确定全部保留成员，再剔除其余实体；敌对替代名册与实机骑乘验证仍待处理。37 项定向测试、Gradle 编译和打包通过。JAR SHA-256 65300C09375D60C47CEC29DBB4C5FC98F8288C3CBBA30455D7E1898093F00578。未安装。
 
 2026-11-28 B3 候选池与遭遇选择（本批，静态交付）：可配置五级候选池与遭遇选择逻辑落地，数值为测试配置，正式池与自然入口继续关闭。DungeonSpec 新增可选 tier_weights（五级正值数组，缺省单 weight 兑底）与 encounters（按等级名册，仅 hostile_only token，未知 token 拒绝）；enabled 目录升级为逐图逐级校验（每图覆盖 1..5 且每级正权重），选择按 per-tier 权重。EncounterPolicy 首次生成实体过滤挂接 IslandPlacementRegion 实体入口：hostile_only 移除友好/中立/被动清单内实体，未知实体 ID 保守保留，非生物不受影响；刷怪笼数据、后续补刷、原模板文件均不动；各 Layout 实体核对加按策略过滤期望的重载。测试配置夹具 expedition_dungeons_test（商人营地 I 级保留原遭遇/II+ hostile_only、渔屋 12→4、繁花之宫 4→12、原生均权）。新增 19 项定向测试（逐图逐级覆盖、S/X 相对权重方向、商人营地 I/II 级 NPC 差异、新字段往返、旧 JSON 兼容、选择快照重载不重抽），全量 456 项测试通过（0 失败 0 错误），编译/jar/reobfJar 成功。JAR SHA-256 C5959F6FAE23B6CDE3B08C49D7C96A567733B7A5CF43CDFCDC005466E1BDE7B0（860991 字节）。未安装、未实机，实机随下一轮小测合并。回执 [tier-pool-encounter-build.json](work/l13/audit/tier-pool-encounter-build.json)，例外影响清单与待定项见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。
@@ -59,9 +63,11 @@
 | 失败门恢复 | 分配前限次重试（3 次）、分配后/中断隔离、管理员 retry/reassign 命令与受管入口核对；13 项新测试 | 实机行为、崩溃窗口孤儿预留清理、命令持久性待验收 |
 | WDA 结构与空间 | 原生结构规划、搬迁、空间预留、分批施工和持久化；39 座建筑、819 模板、159 池审查 | 完整随机拼装、实际性能、跨空间隔离及持久化验收 |
 | WDA 资源缺口 | 4 项别名修复+2 项用户批准替代，已知缺失引用 6→0；原件优先、指纹锁定 | 缺失原件并未恢复；替代后真实拼装/战斗尚未验收 |
-| 原生房间 | 预留外壳、生成挂接、内部路线与外部出口改接；新增六份原生即时定义副本适配，125 模板中 107 通过定义策略检查（含两间重型机关房的桥接生成器定义）；labfinal 由验证过的局部机械档案替代整房间禁建 | 18 份缺口（8 blank、7 classic/ruins/unused 按设计不启用、3 指向别处）；107 不是实机验证/正式纳入数 |
+| 原生房间 | 预留外壳、生成挂接、内部路线与外部出口改接；新增六份原生即时定义副本适配，125 模板中 107 通过定义策略检查（含两间重型机关房的桥接生成器定义）；labfinal 由验证过的局部机械档案替代整房间禁建；三份 classic 指向别处的定义已完成内容级审查并维持不启用 | 18 份缺口（8 blank、7 classic/ruins/unused 按设计不启用、3 指向别处已内容级审查）；107 不是实机验证/正式纳入数 |
 | 重型机关房 | jungle_riddle_fixed 与 telecommunication 的机械档案（模板指纹、稳定组件几何验证、易变单元容忍）、受信任运动策略与桥接生成器定义 | 实机几何验证、谜题可解性、PocketLoader 合并与真实运动窗口待验收 |
-| 局部设备保护 | 精确位置持久化、端点/支撑登记、Forge 事件，新增区块替换及标准销毁/流体掉落前拦截、一次性入口写入许可、回缩完成位置检查、静默移除（removeBlock）拦截；labfinal 机械档案（25 组件+支撑验证、受信任自有活塞运动窗口）；Create 6.0.8 组装/拆卸两侧守卫；DD 配置工具改写受管裂隙目标拦截；格式 6 | 直接方块实体修改其余路径、区块分区直写与任意内存直写按设计不拦截；完整怪物环境保护、labfinal 实机运动与机关行为、Create 移动中装置/actor 写入未验收 |
+| 局部设备保护 | 精确位置持久化、端点/支撑登记、Forge 事件，新增区块替换及标准销毁/流体掉落前拦截、一次性入口写入许可、回缩完成位置检查、静默移除（removeBlock）拦截；labfinal 机械档案（25 组件+支撑验证、受信任自有活塞运动窗口）；Create 6.0.8 组装/拆卸两侧守卫；DD 配置工具改写受管裂隙目标拦截；格式 6 | 直接方块实体修改其余路径、区块分区直写与任意内存直写按设计不拦截；labfinal 实机运动与机关行为、Create 移动中装置/actor 写入未验收 |
+| 怪物环境破坏保护 | 桥接口袋内非玩家来源三层拦截：EntityMobGriefingEvent 拒绝、非玩家归属爆炸清空方块破坏（保留实体伤害）、LivingDestroyBlockEvent 取消；玩家与玩家点燃 TNT 不受影响；9 项新测试 | 特殊火焰/怪物破坏旁路与模组事件兼容待审查，实机行为未验收 |
+| 受保护位置流体拾取 | FillBucketEvent 拦桶装；FluidPickupGuardMixin 让 FluidUtil.tryPickUpFluid 在受保护位置直接失败，堵住“写被拒但物品照发”复制路径 | 模组流体容器直接拾取、特殊流体行为待实机对照 |
 | 水域/登船 | 实体岸底、水线与海床、施工期间水流暂存、原甲板与登船路线；12 船体旋转样例 | 随机完整拼装、流体/船/玩家碰撞实测 |
 | 地下入口 | 厚岩层边界、起始房间、分散出口与原铁路保留；20 静态旋转样例 | 完整地下路线、特殊矿井适配、运行验收 |
 | 空中入口 | 可选无填土环境、原平台连通性、固定到达位置；原起始组件44例可选址；机械巢穴实际连接桥96组合中84例可选址、12例短桥拒绝 | 完整随机生成、原闸门交互、额外出口、多人与重启实机验收 |
