@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-11-29 新玩法方向：地牢内外生成宝箱统一按获取难度、奖励强度与稀有度平衡，纳入 B4。现阶段为设计，见 [宝箱奖励方案](work/l13/FORMAL_TIERS.md#2026-11-29-正式方向全整合包宝箱奖励平衡)。
+
 2026-11-29 刷怪来源与强化叠加审查（只读，本批）：主世界/城市/探索实例/边狱四维度来源清单与叠加证据归档。关键发现：BiC 43 个 forge:any 注入进入探索实例补刷表与边狱（实例补刷非空）；Apotheosis 精英结构无维度限制（边狱生成待实机核对）；WDA 原箱子受词缀/宝石战利品注入且地牢维度未列入稀有度表（可用全部稀有度，成长曲线风险）；主世界难度=原版+BiC+Apotheosis 结构/词缀+突变稀释+地区难度叠加。SM-03/SM-04 证据链闭合，B3 参数建议四条已列。未改代码与配置，正式参数仍待用户定案。报告 [SPAWN_SCALING_REVIEW.md](work/l13/SPAWN_SCALING_REVIEW.md)，证据 [spawn-sources-review.json](work/l13/audit/spawn-sources-review.json)。
 
 2026-11-29 怪物环境破坏保护静态交付（本批）：探索实例内非玩家来源的怪物破坏三层拦截——EntityMobGriefingEvent 拒绝（末影人搬运/苦力怕破坏/凋灵等 getMobGriefingEvent 消费）、ExplosionEvent.Detonate 清空非玩家归属爆炸的方块破坏（保留实体伤害与击退）、LivingDestroyBlockEvent 取消非玩家实体破坏（凋灵/末影龙/僵尸拆门及模组等价物）。范围仅限带 PocketIdentity 的桥接口袋；玩家与玩家点燃的 TNT 不受影响，无主 TNT 保持原版行为。受保护位置流体旁路收口：FillBucketEvent 拦桶装、FluidPickupGuardMixin 让 FluidUtil.tryPickUpFluid 在受保护位置直接失败，堵住“写被拒但物品照发”的复制路径。新增 9 项测试（EnvironmentDestructionPolicyTest 4 决策表、EnvironmentProtectionContractTest 2 契约、FluidPickupGuardContractTest 3 契约），全量 466 项测试通过（0 失败 0 错误），Gradle 编译、jar 与 reobfJar 成功。JAR 865699 字节，SHA-256 `570270E8E57CE3B99EA158DE8CA5C3589EDEB4A2878F3442D388BD1BB85E0E49`。未安装、未实机。回执 [environment-protection-build.json](work/l13/audit/environment-protection-build.json)。
