@@ -1,0 +1,165 @@
+package dev.expedition.bridge.domain;
+
+import com.google.gson.JsonParser;
+import dev.expedition.bridge.content.DungeonSpecJson;
+import org.junit.jupiter.api.Test;
+import java.io.File;
+import java.io.InputStreamReader;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Pins the 2026-11-29 Codex tier-weight baseline to the shipped catalog resources:
+ * class probabilities split evenly across the maps of each class, converted to positive
+ * integer per-map weights, with every map draftable at all five tiers. The production
+ * settings stay disabled; this test forces an enabled catalog to exercise the full
+ * per-map-per-tier validation.
+ */
+class FormalTierBaselineTest {
+    private static final List<Integer> UNSTABLE = List.of(15,25,30,20,10);
+    private static final Map<Integer,int[]> CLASS_PERCENT = Map.of(
+            1,new int[]{55,30,12,3},2,new int[]{45,34,16,5},3,new int[]{35,35,22,8},
+            4,new int[]{27,36,26,11},5,new int[]{20,35,30,15});
+    private static final Map<String,Character> CLASS_OF = new LinkedHashMap<>();
+    static {
+        for(String id:List.of("merchant_campsite","illager_campsite","fishing_hut","wishing_well","small_prairie_house",
+                "mushroom_house","giant_mushroom","illager_windmill","lighthouse","jungle_tree_house","small_blimp"))
+            CLASS_OF.put(id,'S');
+        for(String id:List.of("bathhouse","abandoned_temple","greenwood_pub","mushroom_village","bandit_village","illager_fort",
+                "bandit_towers","coliseum","monastery","mushroom_mines","scorched_mines","typhon","mechanical_nest"))
+            CLASS_OF.put(id,'M');
+        for(String id:List.of("infested_temple","plague_asylum","ceryneian_hind"))CLASS_OF.put(id,'L');
+        for(String id:List.of("shiraz_palace","thornborn_towers"))CLASS_OF.put(id,'X');
+    }
+    /** Validated geometry/space/machinery candidates still waiting; must stay out of the weighted pool. */
+    private static final Set<String> CANDIDATE_ONLY = Set.of(
+            "aviary","heavenly_challenger","heavenly_conqueror","heavenly_rider","illager_corsair",
+            "illager_galley","undead_pirate_ship","foundry","mining_system","keep_kayra");
+    private static final Set<String> NPC_FILTERED = Set.of("merchant_campsite","greenwood_pub","mushroom_village","monastery");
+
+    private record Loaded(boolean enabled,List<Integer> unstable,Map<String,DungeonSpec> entries) {}
+
+    private Loaded load() throws Exception {
+        var loader=getClass().getClassLoader();
+        var urls=Collections.list(loader.getResources("data/expedition_bridge/expedition_dungeons"));
+        assertFalse(urls.isEmpty(),"production catalog resources must be on the test classpath");
+        boolean enabled=false;List<Integer> unstable=List.of();
+        var entries=new LinkedHashMap<String,DungeonSpec>();
+        for(URL url:urls) {
+            var dir=new File(url.toURI());
+            for(var file:Objects.requireNonNull(dir.listFiles((d,n)->n.endsWith(".json")))) {
+                try(var reader=new InputStreamReader(file.toURI().toURL().openStream(),StandardCharsets.UTF_8)) {
+                    var json=JsonParser.parseReader(reader).getAsJsonObject();
+                    if(file.getName().equals("settings.json")) {
+                        assertEquals(1,DungeonSpecJson.integer(json,"schema"));
+                        enabled=json.get("enabled").getAsBoolean();
+                        var w=new ArrayList<Integer>();
+                        for(var v:json.getAsJsonArray("unstable_tier_weights"))w.add(v.getAsBigDecimal().intValueExact());
+                        unstable=w;
+                    } else {
+                        var id="expedition_bridge:"+file.getName().substring(0,file.getName().length()-5);
+                        entries.put(id,DungeonSpecJson.read(id,json));
+                    }
+                }
+            }
+        }
+        return new Loaded(enabled,unstable,entries);
+    }
+
+    @Test void productionCatalogLoadsAndValidatesAsAnEnabledPool() throws Exception {
+        var loaded=load();
+        assertFalse(loaded.enabled(),"formal pool stays disabled until runtime acceptance");
+        assertEquals(UNSTABLE,loaded.unstable(),"bamboo unstable door baseline is I..V = 15/25/30/20/10");
+        assertEquals(CLASS_OF.size(),loaded.entries().size(),"exactly the 29 validated deliverable maps");
+        assertEquals(CLASS_OF.keySet(),new TreeSet<>(loaded.entries().keySet().stream()
+                .map(id->id.substring("expedition_bridge:".length())).toList()),
+                "entry set must match the class table exactly");
+        for(var id:CANDIDATE_ONLY)
+            assertFalse(loaded.entries().containsKey("expedition_bridge:"+id),id+" must stay a candidate, not a weighted pool entry");
+        // Forcing enabled exercises the per-map five-tier positive-weight validation without touching runtime state.
+        var catalog=new DungeonCatalog(true,loaded.entries().values(),loaded.unstable());
+        assertEquals(loaded.entries().size(),catalog.entries().size());
+        for(var spec:catalog.entries()) {
+            for(int tier=1;tier<=5;tier++)assertTrue(spec.tierWeight(tier)>0,spec.id()+" must be draftable at tier "+tier);
+        }
+    }
+
+    @Test void perMapWeightsReproduceTheClassProbabilitiesExactly() throws Exception {
+        var loaded=load();
+        for(int tier=1;tier<=5;tier++) {
+            int[] pct=CLASS_PERCENT.get(tier);
+            final int t=tier;
+            long[] classTotal=new long[4];long grand=0;
+            for(var spec:loaded.entries().values()) {
+                char cls=CLASS_OF.get(spec.target().substring("dungeons_arise:".length()));
+                classTotal["SMLX".indexOf(cls)]+=spec.tierWeight(tier);grand+=spec.tierWeight(tier);
+            }
+            for(int i=0;i<4;i++)
+                assertEquals((long)pct[i]*grand/100,classTotal[i],
+                        "tier "+tier+" class "+(char)('S'+i)+" share must match the Codex baseline");
+            // Within a class every map carries the identical even split.
+            for(char cls:"SMLX".toCharArray()) {
+                var values=loaded.entries().values().stream()
+                        .filter(s->CLASS_OF.get(s.target().substring("dungeons_arise:".length()))==cls)
+                        .map(s->s.tierWeight(t)).distinct().toList();
+                assertEquals(1,values.size(),"tier "+tier+" class "+cls+" must be split evenly");
+            }
+        }
+    }
+
+    @Test void encounterOverridesAreLimitedToTheFourNpcBuildings() throws Exception {
+        var loaded=load();
+        for(var spec:loaded.entries().values()) {
+            var name=spec.target().substring("dungeons_arise:".length());
+            var overrides=spec.encounters();
+            if(!NPC_FILTERED.contains(name)) {
+                assertTrue(overrides.isEmpty(),name+" keeps its original encounters");
+            } else {
+                assertEquals(Set.of(2,3,4,5),overrides.keySet(),name+" uses hostile_only at II..V only");
+                for(int tier=2;tier<=5;tier++)assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),overrides.get(tier));
+            }
+        }
+    }
+
+    @Test void environmentsMatchTheDocumentedModesAndDevBaseline() throws Exception {
+        var loaded=load();
+        for(var spec:loaded.entries().values()) {
+            var name=spec.target().substring("dungeons_arise:".length());
+            var e=spec.environment();
+            switch(name) {
+                case "typhon" -> {
+                    assertEquals(IslandPlan.Surface.WATER,e.surface());assertEquals(DungeonSpec.EntryMode.SHORE_DIVE,e.entryMode());
+                    assertTrue(e.waterDepth()>=4&&e.waterDepth()<=64);assertFalse(e.boarding());
+                }
+                case "scorched_mines" -> {
+                    assertEquals(IslandPlan.Surface.ROCK,e.surface());assertEquals(DungeonSpec.EntryMode.START_WELL,e.entryMode());
+                }
+                case "plague_asylum" -> {
+                    assertEquals(IslandPlan.Surface.ROCK,e.surface());assertEquals(DungeonSpec.EntryMode.START_ROOM,e.entryMode());
+                }
+                case "mushroom_mines" -> assertEquals(DungeonSpec.EntryMode.START_MINE,e.entryMode());
+                case "small_blimp" -> assertEquals(DungeonSpec.EntryMode.START_LADDER,e.entryMode());
+                case "mechanical_nest" -> {
+                    assertEquals(IslandPlan.Surface.VOID,e.surface());assertEquals(DungeonSpec.EntryMode.START_DECK,e.entryMode());
+                }
+                default -> {
+                    assertEquals(IslandPlan.Surface.GRASS,e.surface(),name);
+                    assertEquals(DungeonSpec.EntryMode.PERIMETER,e.entryMode(),name);
+                }
+            }
+            assertEquals(96,e.firstFreeY(),name+" nominal planning surface");
+            assertEquals(8,e.padding());assertEquals(6,e.rim());
+            assertEquals("illager_windmill".equals(name)?24:16,e.foundationDepth(),name);
+            int exits=spec.exits();
+            char cls=CLASS_OF.get(name);
+            assertTrue(exits>=1&&exits<=4);
+            if(cls=='L'&&!name.equals("ceryneian_hind"))assertEquals(3,exits,name);
+            if(cls=='X')assertEquals(4,exits,name);
+            if(cls=='S')assertEquals(2,exits,name);
+        }
+        assertEquals(3,loaded.entries().get("expedition_bridge:illager_fort").exits(),"fort keeps three exits");
+        assertEquals(2,loaded.entries().get("expedition_bridge:ceryneian_hind").exits(),"the fossil keeps two exits: one per exposed segment side");
+    }
+}

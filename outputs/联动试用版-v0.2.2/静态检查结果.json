@@ -13,11 +13,11 @@
     "指南页格式、长度与更新标记有效；发布包不含运行探针"
   ],
   "counts": {
-    "files": 74,
-    "modules": 11,
-    "recipeJsons": 12,
-    "materials": 5,
-    "guidePages": 19
+    "files": 78,
+    "modules": 12,
+    "recipeJsons": 14,
+    "materials": 6,
+    "guidePages": 21
   },
   "limitation": "Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v0.2.2."
 }

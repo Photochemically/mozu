@@ -2,6 +2,8 @@
 
 2026-11-06。格式已编译，尚无已批准并启用的建筑分级／权重配置，未做游戏加载验收。当前随 JAR 提供的唯一目录资源是 `enabled=false` 的设置；不是可玩地牢池。
 
+2026-11-29 更新：Codex 首版五级权重基线已按本格式写入 29 座可交付地图的候选条目与竹门 `unstable_tier_weights [15,25,30,20,10]`，10 座待验地图留候选清单；`enabled` 仍为 false，自然入口关闭。数值与依据见 [FORMAL_TIERS.md](FORMAL_TIERS.md#2026-11-29-实现批次首版基线写入候选配置静态交付)，校验由 FormalTierBaselineTest 以强制 enabled 构造逐图逐级断言。
+
 ## 资源位置
 
 - 全局设置：`data/expedition_bridge/expedition_dungeons/settings.json`。

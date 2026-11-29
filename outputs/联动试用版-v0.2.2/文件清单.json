@@ -3,24 +3,26 @@
   "files": [
     {
       "path": "kubejs/assets/expedition/lang/en_us.json",
-      "sha256": "c5ba3615eb0e0c0a97423df0329ea26bd41e62e99d396f4ac068047126f7dfa7",
+      "sha256": "4a0e05877970c91aa859345928b94a7de3377f37754df9ea7932efa77cf4f04e",
       "modules": [
         "monster_materials",
         "dimension_materials",
         "astral_fiber",
         "mutant_parts",
-        "progression"
+        "progression",
+        "steelwoven_fiber"
       ]
     },
     {
       "path": "kubejs/assets/expedition/lang/zh_cn.json",
-      "sha256": "d9855b22a90252fe585fe6504b14a36534b0345360f22257418fd12454e041b7",
+      "sha256": "46260a5583b296a7d5c690fb3333f874e694430e19b214b7ce7fb5f50ada462b",
       "modules": [
         "monster_materials",
         "dimension_materials",
         "astral_fiber",
         "mutant_parts",
-        "progression"
+        "progression",
+        "steelwoven_fiber"
       ]
     },
     {
@@ -59,8 +61,15 @@
       ]
     },
     {
+      "path": "kubejs/assets/expedition/textures/item/steelwoven_fiber.png",
+      "sha256": "ccec9f78ae1dabcf6124cfcd14ca10bdfe61ef6d1626fe7b75547f073b3a86da",
+      "modules": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
       "path": "kubejs/client_scripts/expedition_tooltips.js",
-      "sha256": "cfe181d51a14e3d8dc469950fbf32dca667a515279a6f3809b170573e03043e2",
+      "sha256": "96588303d32af3471e161218ed2a0c161e93bd2ccb574adf33dec8f90f1bfed6",
       "modules": [
         "ammunition",
         "monster_materials",
@@ -69,7 +78,8 @@
         "astral_fiber",
         "apotheosis_support",
         "mutant_parts",
-        "field_guide"
+        "field_guide",
+        "steelwoven_fiber"
       ]
     },
     {
@@ -479,6 +489,20 @@
       ]
     },
     {
+      "path": "kubejs/data/expedition/recipes/steelwoven_fiber_mixing.json",
+      "sha256": "e6147b76c80b104b36f0c5fa78331f7535ca3dfe67967dec98abd2fe09f4f857",
+      "modules": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/steelwoven_fiber_weaving.json",
+      "sha256": "5b15acb642589490be0292f1d58a1d21220b9a084d05e0ee8e3054257c34471f",
+      "modules": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
       "path": "kubejs/data/expedition/silentgear_materials/astral_fiber.json",
       "sha256": "45941e112b1b956e146b78985d959bd26dd7dd2dccd7cdf8c34499644f2a4ed2",
       "modules": [
@@ -514,6 +538,13 @@
       ]
     },
     {
+      "path": "kubejs/data/expedition/silentgear_materials/steelwoven_fiber.json",
+      "sha256": "f513e4066780effcc94d4282f82c9e70f07e9c1409242d7e1e298598f8a0031e",
+      "modules": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
       "path": "kubejs/data/lostcities/lostcities/conditions/chestloot.json",
       "sha256": "1fa7bacd031d9481d7e80c21e2d54bef227c26fa88fcb3b4e384f63dc6b098a2",
       "modules": [
@@ -522,7 +553,7 @@
     },
     {
       "path": "kubejs/server_scripts/expedition_guide.js",
-      "sha256": "f9ad11c675d56d270c683f40de997116ab11f8fec69c4fe65e47e093b2ada62e",
+      "sha256": "5662ab37299ec3ec382406e31600a45a60fc74c6dbdc44d7488238877b86f363",
       "modules": [
         "ammunition",
         "monster_materials",
@@ -533,16 +564,18 @@
         "apotheosis_support",
         "mutant_parts",
         "field_guide",
-        "progression"
+        "progression",
+        "steelwoven_fiber"
       ]
     },
     {
       "path": "kubejs/startup_scripts/expedition_items.js",
-      "sha256": "1f8033754554a7d11c2903e76b7a187014b41ac308dc36ed72561e37892e0086",
+      "sha256": "200c3c82b6cc935bda83f27814413cce142b1b53a79ec94781c6e3fd09367e4c",
       "modules": [
         "ammunition",
         "astral_fiber",
-        "apotheosis_support"
+        "apotheosis_support",
+        "steelwoven_fiber"
       ]
     }
   ]

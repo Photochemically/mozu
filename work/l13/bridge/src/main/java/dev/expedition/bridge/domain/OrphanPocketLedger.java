@@ -15,15 +15,14 @@ import java.util.UUID;
  * window after {@code PocketDirectory.newPocket} and before the journal checkpoint can leave a
  * native pocket that carries a {@link dev.expedition.bridge.content.PocketIdentity} but is not
  * journaled by any {@link PortalRecord}. Such pockets are unreachable residue: no entrance leads
- * to them, no record owns them, and no future allocation can reuse their id while they stay
- * registered. The same holds for old spaces retained after {@link PortalRecord#adminReassign()}:
- * the old pocket keeps its identity addon while the record journals a newer pocket.</p>
+ * to them, no record owns them, and they stay registered forever. Keeping them registered is
+ * deliberate: the pocket directory grid never hands out an occupied position again, so an
+ * orphan pocket can never be reallocated or overwritten by a later instance. The same holds for
+ * old spaces retained after {@link PortalRecord#adminReassign()}.</p>
  *
- * <p>This class only classifies; it never mutates the DD registry or the journal. A pocket that
- * any record journals can never be an orphan, even when its identity addon is stale. Release
- * stays an explicit, double-confirmed admin action (see the admin commands), and
- * {@link #releasable(Result, Collection, int)} is the only gate that can ever permit it.
- * Journaled instances — including quarantined ones with a destination — are never orphans.</p>
+ * <p>This class only classifies; it never mutates the DD registry or the journal, and there is
+ * no release path. The audit command and the state snapshot surface the findings; journaled
+ * instances — including quarantined ones with a destination — are never orphans.</p>
  *
  * <p>All functions are pure so they can be verified with decision-table tests without
  * bootstrapping a Minecraft world.</p>
@@ -40,8 +39,9 @@ public final class OrphanPocketLedger {
     }
 
     /**
-     * Why a pocket needs attention. Only {@code ORPHAN_*} kinds may ever be released;
-     * {@code WARN_*} kinds are informational and block release.
+     * Why a pocket needs attention. {@code ORPHAN_*} kinds are unreachable crash residue;
+     * {@code WARN_*} kinds are informational. Neither kind is ever removed by the bridge:
+     * pockets stay registered so the DD grid can never reallocate their positions.
      */
     public enum Kind {
         /** Identity addon present, no journal record for that portal exists at all. */
@@ -116,19 +116,5 @@ public final class OrphanPocketLedger {
         findings.sort(Comparator.comparingInt(Finding::pocketId));
         orphanIds.sort(Integer::compareTo);
         return new Result(findings, orphanIds);
-    }
-
-    /**
-     * The single gate for the release command: the pocket must be classified orphan by a fresh
-     * reconcile AND no journal may reference its id. The second check is deliberately repeated
-     * against the live records so a stale result can never permit removal.
-     */
-    public static boolean releasable(Result result, Collection<PortalRecord> records, int pocketId) {
-        if (!result.classifiedOrphan(pocketId)) return false;
-        for (var record : records) {
-            var destination = record.destination();
-            if (destination != null && destination.nativePocketId() == pocketId) return false;
-        }
-        return true;
     }
 }

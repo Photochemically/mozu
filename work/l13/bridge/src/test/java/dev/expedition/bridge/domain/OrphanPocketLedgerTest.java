@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Decision tables for crash-window pocket reconciliation: only unjournaled residue may ever be released. */
+/** Decision tables for crash-window pocket reconciliation: classification only, no removal path. */
 class OrphanPocketLedgerTest {
     private static final PortalRecord.Site ENTRANCE=new PortalRecord.Site("minecraft:overworld",10,70,10);
     private static PortalRecord.Destination destination(int pocketId) {
@@ -27,7 +27,6 @@ class OrphanPocketLedgerTest {
         var result=OrphanPocketLedger.reconcile(List.of(new OrphanPocketLedger.PocketRef(7,id)),List.of(journaled(id,7)));
         assertTrue(result.findings().isEmpty());
         assertFalse(result.classifiedOrphan(7));
-        assertFalse(OrphanPocketLedger.releasable(result,List.of(journaled(id,7)),7));
     }
 
     @Test void identityWithoutAnyRecordIsOrphanResidue() {
@@ -35,7 +34,6 @@ class OrphanPocketLedgerTest {
         var result=OrphanPocketLedger.reconcile(List.of(new OrphanPocketLedger.PocketRef(3,lost)),List.of());
         assertEquals(List.of(new OrphanPocketLedger.Finding(3,lost,OrphanPocketLedger.Kind.ORPHAN_NO_RECORD)),result.findings());
         assertTrue(result.classifiedOrphan(3));
-        assertTrue(OrphanPocketLedger.releasable(result,List.of(),3));
     }
 
     @Test void crashWindowBetweenAllocationAndCheckpointIsDetachedResidue() {
@@ -44,8 +42,6 @@ class OrphanPocketLedgerTest {
         var result=OrphanPocketLedger.reconcile(List.of(new OrphanPocketLedger.PocketRef(5,id)),List.of(record));
         assertEquals(List.of(new OrphanPocketLedger.Finding(5,id,OrphanPocketLedger.Kind.ORPHAN_DETACHED)),result.findings());
         assertTrue(result.classifiedOrphan(5));
-        assertTrue(OrphanPocketLedger.releasable(result,List.of(record),5),
-                "the quarantined record has no destination, so the residue pocket is releasable");
     }
 
     @Test void oldSpaceAfterReassignKeepsStaleIdentityAndIsResidue() {
@@ -57,17 +53,14 @@ class OrphanPocketLedgerTest {
         assertEquals(List.of(new OrphanPocketLedger.Finding(4,id,OrphanPocketLedger.Kind.ORPHAN_STALE_IDENTITY)),result.findings());
         assertTrue(result.classifiedOrphan(4));
         assertFalse(result.classifiedOrphan(9));
-        assertTrue(OrphanPocketLedger.releasable(result,List.of(record),4));
-        assertFalse(OrphanPocketLedger.releasable(result,List.of(record),9));
     }
 
-    @Test void journaledPocketWithoutIdentityIsAWarningAndNeverReleasable() {
+    @Test void journaledPocketWithoutIdentityIsAWarning() {
         var id=UUID.randomUUID();
         var record=journaled(id,8);
         var result=OrphanPocketLedger.reconcile(List.of(new OrphanPocketLedger.PocketRef(8,null)),List.of(record));
         assertEquals(List.of(new OrphanPocketLedger.Finding(8,id,OrphanPocketLedger.Kind.WARN_UNIDENTIFIED)),result.findings());
         assertFalse(result.classifiedOrphan(8));
-        assertFalse(OrphanPocketLedger.releasable(result,List.of(record),8));
     }
 
     @Test void journaledPocketMissingFromDirectoryIsAWarning() {
@@ -76,7 +69,6 @@ class OrphanPocketLedgerTest {
         var result=OrphanPocketLedger.reconcile(List.of(),List.of(record));
         assertEquals(List.of(new OrphanPocketLedger.Finding(11,id,OrphanPocketLedger.Kind.WARN_MISSING_POCKET)),result.findings());
         assertFalse(result.classifiedOrphan(11));
-        assertFalse(OrphanPocketLedger.releasable(result,List.of(record),11));
     }
 
     @Test void journaledPocketWithForeignIdentityIsAWarningNotAnOrphan() {
@@ -84,24 +76,17 @@ class OrphanPocketLedgerTest {
         var record=journaled(owner,6);
         var result=OrphanPocketLedger.reconcile(List.of(new OrphanPocketLedger.PocketRef(6,foreign)),List.of(record));
         assertEquals(List.of(new OrphanPocketLedger.Finding(6,owner,OrphanPocketLedger.Kind.WARN_IDENTITY_MISMATCH)),result.findings());
-        assertFalse(result.classifiedOrphan(6));
-        assertFalse(OrphanPocketLedger.releasable(result,List.of(record),6),
-                "a journaled pocket can never be released, whatever its addon says");
+        assertFalse(result.classifiedOrphan(6),
+                "a journaled pocket can never be classified orphan, whatever its addon says");
     }
 
-    @Test void anotherRecordsDestinationBlocksReleaseEvenForStaleResults() {
-        var staleOwner=UUID.randomUUID();var otherOwner=UUID.randomUUID();
-        var stale=detached(staleOwner);
-        var other=journaled(otherOwner,3); // a different portal journals pocket 3
-        // A result computed before the other journal existed classifies pocket 3 as orphan residue.
-        var staleResult=OrphanPocketLedger.reconcile(List.of(new OrphanPocketLedger.PocketRef(3,staleOwner)),List.of(stale));
-        assertTrue(staleResult.classifiedOrphan(3));
-        assertFalse(OrphanPocketLedger.releasable(staleResult,List.of(stale,other),3),
-                "a live journal reference always vetoes release even against a stale classification");
-        // A fresh reconcile never classifies the journaled pocket as orphan at all.
-        var fresh=OrphanPocketLedger.reconcile(List.of(new OrphanPocketLedger.PocketRef(3,staleOwner)),List.of(stale,other));
-        assertFalse(fresh.classifiedOrphan(3));
-        assertEquals(OrphanPocketLedger.Kind.WARN_IDENTITY_MISMATCH,fresh.findings().get(0).kind());
+    @Test void classificationHasNoRemovalSemantics() {
+        // Every classification is informational: orphans stay registered so the DD grid can
+        // never hand out their positions again. Nothing here depends on removal being possible.
+        var id=UUID.randomUUID();
+        var result=OrphanPocketLedger.reconcile(List.of(new OrphanPocketLedger.PocketRef(2,id)),List.of());
+        assertEquals(1,result.orphanPocketIds().size());
+        assertEquals(OrphanPocketLedger.Kind.ORPHAN_NO_RECORD,result.findings().get(0).kind());
     }
 
     @Test void reconciliationIsTotalOnDuplicateInputs() {

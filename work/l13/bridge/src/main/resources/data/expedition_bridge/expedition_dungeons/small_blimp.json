@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "provider": "wda",
+ "target": "dungeons_arise:small_blimp",
+ "tiers": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "weight": 130,
+ "tier_weights": [
+  130,
+  3510,
+  1365,
+  2106,
+  104
+ ],
+ "exits": 2,
+ "environment": {
+  "first_free_y": 96,
+  "padding": 8,
+  "rim": 6,
+  "foundation_depth": 16,
+  "surface": "grass",
+  "entry_mode": "start_ladder"
+ }
+}

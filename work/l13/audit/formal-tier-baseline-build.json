@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-29",
+  "scope": "Adopt the Codex first-baseline tier weights into the candidate catalog (pool and natural entrances stay disabled), make orphan pocket reconciliation read-only, and enable the steelwoven fiber module. No gameplay activation changes.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 895509,
+  "sha256": "2d877192fd7fa46200a2e12ba4b14dd21f6470afbe224bd698bf50cbdc0fa1ea",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 489,
+  "testClasses": 109,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 4,
+  "newTestClasses": [
+    "FormalTierBaselineTest (4): forced-enabled per-map five-tier validation, exact class-probability arithmetic, encounter overrides limited to the four NPC buildings, environment/exit dev baseline"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "tierBaseline": {
+    "authority": "FORMAL_TIERS.md 2026-11-29 parameter baseline (user-delegated to Codex)",
+    "classProbabilities": {
+      "I": [55, 30, 12, 3],
+      "II": [45, 34, 16, 5],
+      "III": [35, 35, 22, 8],
+      "IV": [27, 36, 26, 11],
+      "V": [20, 35, 30, 15]
+    },
+    "classSizes": { "S": 11, "M": 13, "L": 3, "X": 2 },
+    "perMapWeights": {
+      "I": { "S": 130, "M": 60, "L": 104, "X": 39 },
+      "II": { "S": 3510, "M": 2244, "L": 4576, "X": 2145 },
+      "III": { "S": 1365, "M": 1155, "L": 3146, "X": 1716 },
+      "IV": { "S": 2106, "M": 2376, "L": 7436, "X": 4719 },
+      "V": { "S": 104, "M": 154, "L": 572, "X": 429 }
+    },
+    "distribution": "class probability split evenly across the maps of the class, converted to positive integers (x858 then reduced); exact per-tier class totals asserted in FormalTierBaselineTest",
+    "entriesShipped": 29,
+    "candidateOnly": ["aviary", "heavenly_challenger", "heavenly_conqueror", "heavenly_rider", "illager_corsair", "illager_galley", "undead_pirate_ship", "foundry", "mining_system", "keep_kayra"],
+    "unstableTierWeights": [15, 25, 30, 20, 10],
+    "poolEnabled": false,
+    "environmentBaseline": "grass/perimeter/first_free_y 96/padding 8/rim 6/foundation 16 for surface buildings (windmill 24); special modes per entry docs (start_ladder/start_mine/start_well/start_room/start_deck/shore_dive); exits S=2, M=2 (fort 3), L=3 (hind 2), X=4. Dev baseline, tunable after the merged runtime batch.",
+    "encounters": "hostile_only at II..V for merchant_campsite, greenwood_pub, mushroom_village, monastery; tier I keeps original NPCs. No passage-critical NPC exceptions known for these maps (doors/stairs/redstone only); unknown entity ids are always kept."
+  },
+  "orphanReconciliation": {
+    "readOnly": true,
+    "command": "/expedition admin pockets (read-only listing)",
+    "releaseRemoved": true,
+    "noReallocation": "Orphan pockets stay registered in the DD pocket directory, so the directory grid can never hand out their positions again; old space chunks remain untouched.",
+    "auditSnapshot": "orphanPockets array retained in the state audit snapshot"
+  },
+  "steelwovenFiber": {
+    "moduleEnabled": true,
+    "integrationVersion": "0.2.2",
+    "builtFiles": 78,
+    "modules": 12,
+    "texture": "work/integration/assets/items/steelwoven_fiber.png -> kubejs/assets/expedition/textures/item/steelwoven_fiber.png; 16x16 RGBA, 93 non-transparent pixels, non-blank; structural verification only, artistic review stays with the review director",
+    "recipes": "create:mixing (heated; 2x astral fiber + forge:plates/steel -> 2x steelwoven fiber) and dimdoors:shaped_tesselating (APA pattern, weavingtime 600, identical inputs/outputs)",
+    "steelPlateTag": "forge:plates/steel present in ImmersiveEngineering 1.20.1-10.2.0-183 local cache",
+    "silentGear": "silentgear:standard material, tier 3, parts cord+binding, traits flexible/sturdy (present in silent-gear 1.20.1-3.6.7 cache), crafting item kubejs:expedition_steelwoven_fiber",
+    "verify": "node work/integration/verify.cjs: 9 static checks passed, status static_checks_passed"
+  },
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Prior runtime evidence: runtime-smoke-20261122-summary.json."
+}

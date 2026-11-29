@@ -125,6 +125,20 @@
         "resource_processing",
         "astral_fiber"
       ]
+    },
+    {
+      "id": "steelwoven_fiber",
+      "title": "钢织星线复合部件",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "dimdoors",
+        "silentgear"
+      ],
+      "dependsOn": [
+        "astral_fiber"
+      ]
     }
   ]
 }

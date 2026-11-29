@@ -4,9 +4,13 @@ import java.util.*;
 import java.util.function.Predicate;
 
 /**
- * Test-configuration encounter rules for the five-tier pool. Formal rosters remain pending
- * user confirmation (FORMAL_TIERS.md); the token set and the non-hostile roster below are
- * test values, never shipped as the formal pool.
+ * Encounter rules for the five-tier pool. The 2026-11-29 Codex baseline is adopted
+ * (FORMAL_TIERS.md); the token set and the non-hostile roster below are the shipped
+ * conservative roster. Unknown entity ids are KEPT: modded spawns are predominantly
+ * hostile, and an outdated roster must never delete original content. Passage-critical
+ * NPC exceptions are listed in FORMAL_TIERS.md; none are known for the current filtered
+ * maps. Per-tier hostile compositions, elite probabilities and combat caps stay with the
+ * B3 follow-up and B4 work — this interface only filters NPCs and does not replace them.
  *
  * Rules for first-generation template entities only. Spawners keep their original data,
  * later re-spawning stays with the L12/L13 partition rules, and no original template file
@@ -17,7 +21,7 @@ public final class EncounterPolicy {
     public static final String HOSTILE_ONLY = "hostile_only";
     private static final Set<String> KNOWN_TOKENS = Set.of(HOSTILE_ONLY);
     /**
-     * Test roster of non-hostile entity ids. Unknown ids are KEPT: modded spawns are
+     * Shipped roster of non-hostile entity ids. Unknown ids are KEPT: modded spawns are
      * predominantly hostile, and an outdated roster must never delete original content.
      * Non-living entities (armor stands, frames, clouds) are outside the roster and kept.
      */

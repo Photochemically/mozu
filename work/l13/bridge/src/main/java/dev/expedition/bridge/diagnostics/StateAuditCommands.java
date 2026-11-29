@@ -5,13 +5,11 @@ import dev.expedition.bridge.ExpeditionBridge;
 import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.content.OrphanPocketScanner;
 import dev.expedition.bridge.content.wda.WdaBuildQueue;
-import dev.expedition.bridge.domain.OrphanPocketLedger;
 import dev.expedition.bridge.domain.PortalRecord;
 import dev.expedition.bridge.portal.ManagedEntranceTarget;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import dev.expedition.bridge.storage.PortalCheckpoint;
 import dev.expedition.bridge.worldgen.NaturalEntryConfig;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.*;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.core.BlockPos;
@@ -36,13 +34,9 @@ public final class StateAuditCommands {
                                 .executes(c->recover(c.getSource(),UuidArgument.getUuid(c,"portal"),null))
                                 .then(Commands.literal("retry").executes(c->recover(c.getSource(),UuidArgument.getUuid(c,"portal"),true)))
                                 .then(Commands.literal("reassign").executes(c->recover(c.getSource(),UuidArgument.getUuid(c,"portal"),false)))))
-                        .then(Commands.literal("pockets")
-                                .executes(c->pockets(c.getSource()))
-                                .then(Commands.literal("release")
-                                        .then(Commands.argument("pocket",IntegerArgumentType.integer(0))
-                                                .then(Commands.literal("confirm").executes(c->release(c.getSource(),IntegerArgumentType.getInteger(c,"pocket")))))))));
+                        .then(Commands.literal("pockets").executes(c->pockets(c.getSource())))));
     }
-    /** Reconciles the native pocket directory against the journal; read-only. */
+    /** Reconciles the native pocket directory against the journal; read-only, no removal path exists. */
     private int pockets(CommandSourceStack source) {
         var server=source.getServer();
         try {
@@ -54,32 +48,13 @@ public final class StateAuditCommands {
             long orphans=result.findings().stream().filter(f->f.kind().name().startsWith("ORPHAN_")).count();
             for(var finding:result.findings()) {
                 source.sendSuccess(()->Component.literal("口袋 "+finding.pocketId()+" 身份="+finding.portal()+" 分类="+finding.kind()+
-                        (finding.kind().name().startsWith("ORPHAN_")?"（可 release confirm 释放）":"（仅告警，不可释放）")),false);
+                        (finding.kind().name().startsWith("ORPHAN_")?"（崩溃残留，保持注册不重分配）":"（仅告警）")),false);
             }
-            source.sendSuccess(()->Component.literal("共 "+result.findings().size()+" 条：孤儿 "+orphans+" 条、告警 "+(result.findings().size()-orphans)+" 条。释放前请核对实体与账本。"),false);
+            source.sendSuccess(()->Component.literal("共 "+result.findings().size()+" 条：孤儿 "+orphans+" 条、告警 "+(result.findings().size()-orphans)+" 条。口袋保持注册，网格位置不会被重新分配。"),false);
             return 1;
         } catch(Exception error) {
             ExpeditionBridge.LOGGER.error("Cannot reconcile native pockets",error);
             source.sendFailure(Component.literal("对账失败："+error.getMessage()));return 0;
-        }
-    }
-    /** Releases one orphan pocket from the DD directory; never journaled spaces. */
-    private int release(CommandSourceStack source,int pocketId) {
-        var server=source.getServer();
-        try {
-            if(WdaBuildQueue.INSTANCE.busy(server))throw new IllegalStateException("另一处空间正在生成，稍后再操作");
-            var data=ExpeditionSavedData.get(server);
-            var result=OrphanPocketScanner.scan(server);
-            if(!OrphanPocketLedger.releasable(result,data.records(),pocketId))
-                throw new IllegalStateException("口袋 "+pocketId+" 不是可释放的孤儿：仍被账本引用或分类不符，拒绝操作");
-            if(!server.saveEverything(true,true,true))
-                throw new IOException("未能先保存世界，拒绝释放口袋");
-            OrphanPocketScanner.release(server,pocketId);
-            source.sendSuccess(()->Component.literal("已从原生口袋目录释放孤儿口袋 "+pocketId+"。区块数据保留在存档中，未来分配可重新使用该区域；账本与正式实例不受影响。"),false);
-            return 1;
-        } catch(Exception error) {
-            ExpeditionBridge.LOGGER.error("Cannot release orphan pocket {}",pocketId,error);
-            source.sendFailure(Component.literal("释放失败："+error.getMessage()));return 0;
         }
     }
     /** Admin recovery for failed exploration instances. Never deletes old spaces or resets visits/rewards. */
