@@ -29,8 +29,15 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         if(root.has("unstable_tier_weights"))for(var v:root.getAsJsonArray("unstable_tier_weights"))weights.add(v.getAsBigDecimal().intValueExact());
         var entries=new ArrayList<DungeonSpec>();
         resources.forEach((id,value)->{if(!id.toString().equals("expedition_bridge:settings"))entries.add(DungeonSpecJson.read(id.toString(),value.getAsJsonObject()));});
-        var candidate=new DungeonCatalog(enabled,entries,weights); // Validate completely before replacing the previous snapshot.
+        var roster=InstanceRespawnRoster.read(root);
+        roster.pocketByTier().values().forEach(DungeonCatalogLoader::validateEntityIds);
+        if(roster.filtersLimbo())validateEntityIds(roster.limbo());
+        var candidate=new DungeonCatalog(enabled,entries,weights,roster); // Validate completely before replacing the previous snapshot.
         current=candidate;
-        ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}; existing instance selections retained",enabled,entries.size());
+        ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,entries.size(),candidate.respawnRoster().pocketByTier().size());
+    }
+    private static void validateEntityIds(Iterable<net.minecraft.resources.ResourceLocation> ids) {
+        for(var id:ids)if(!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id))
+            throw new IllegalArgumentException("Unknown respawn roster entity: "+id);
     }
 }

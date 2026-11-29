@@ -12,9 +12,14 @@ public final class DungeonCatalog {
     private final boolean enabled;
     private final List<DungeonSpec> entries;
     private final List<Integer> unstableWeights;
+    private final InstanceRespawnRoster respawnRoster;
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights) {
+        this(enabled,entries,unstableWeights,InstanceRespawnRoster.defaults());
+    }
+    public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster) {
         this.enabled=enabled;this.entries=entries.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
         this.unstableWeights=List.copyOf(unstableWeights);
+        this.respawnRoster=Objects.requireNonNull(respawnRoster);
         if(this.entries.stream().map(DungeonSpec::id).distinct().count()!=this.entries.size())throw new IllegalArgumentException("Duplicate content ID");
         if(!unstableWeights.isEmpty() && (unstableWeights.size()!=5 || unstableWeights.stream().anyMatch(w->w<0 || w>1_000_000)
                 || unstableWeights.stream().mapToLong(Integer::longValue).sum()==0))throw new IllegalArgumentException("Need five nonnegative unstable weights");
@@ -31,6 +36,7 @@ public final class DungeonCatalog {
     public static DungeonCatalog disabled(){return new DungeonCatalog(false,List.of(),List.of());}
     public boolean enabled(){return enabled;}
     public List<DungeonSpec> entries(){return entries;}
+    public InstanceRespawnRoster respawnRoster(){return respawnRoster;}
     private List<DungeonSpec> forTier(int tier){return entries.stream().filter(e->e.tiers().contains(tier)).toList();}
     public Choice select(PortalKind kind,int fixedTier,long seed) {
         if(!enabled || kind==PortalKind.GOLD)throw new IllegalStateException("Exploration catalog unavailable for this entrance");

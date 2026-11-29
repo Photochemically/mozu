@@ -8,6 +8,7 @@ import dev.expedition.bridge.portal.ManagedEntranceTarget;
 import dev.expedition.bridge.portal.PortalVisitEvents;
 import dev.expedition.bridge.portal.ManagedDoorProtection;
 import dev.expedition.bridge.portal.EnvironmentProtectionEvents;
+import dev.expedition.bridge.portal.InstanceSpawnGuard;
 import net.minecraftforge.common.MinecraftForge;
 import dev.expedition.bridge.content.wda.WdaBuildQueue;
 import dev.expedition.bridge.portal.ManagedExitTarget;
@@ -46,6 +47,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new AcceptanceCommands());
         MinecraftForge.EVENT_BUS.register(new ManagedDoorProtection());
         MinecraftForge.EVENT_BUS.register(new EnvironmentProtectionEvents());
+        MinecraftForge.EVENT_BUS.register(new InstanceSpawnGuard());
         MinecraftForge.EVENT_BUS.register(WdaBuildQueue.INSTANCE);
         CreateMovementGuard.register();
         LOGGER.info("Expedition bridge development build; gameplay activation requires a reviewed dungeon catalog.");

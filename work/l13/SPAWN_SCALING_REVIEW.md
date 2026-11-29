@@ -1,5 +1,7 @@
 # 刷怪来源与强化叠加审查（SM-03 / SM-04 与 B3 输入）
 
+2026-11-29 自然补刷守卫复核：respawn_roster 仅过滤明确列出的口袋等级或边狱，缺省维持原行为，显式空名单禁止该范围自然补刷。加载时拒绝未知实体；口袋需匹配当前实例的原生口袋编号与边界，金门与无归属空间不套用等级名单。仅过滤 NATURAL 已有候选，不新增刷怪条目。边狱保留 monolith 的候选配置待实际配置与验收。20 项定向测试、编译及打包通过。JAR SHA-256 0B0157ACF9694325BF450FF4220083C6658EF2D3BD08BB897C69B5D3768E115E，未安装未实机。
+
 2026-11-29 · 只读审查。来源：work/mod-audit 提取缓存（锁定版本 JAR 内数据文件）与隔离实例 config 目录实际配置。未启动游戏、未改配置、不锁定任何正式参数。代码内部机制（召唤 AI、实体替换条件等）以配置表面与已知行为为准，标注为待核对项。
 
 版本：Born in Chaos 1.7.5、Mutant Monsters 8.0.8、Apotheosis 7.4.8、In Control 9.5.1、Lost Cities 7.5.7、Dimensional Doors 5.4.4。证据见 [spawn-sources-review.json](audit/spawn-sources-review.json)。

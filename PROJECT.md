@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-11-29 自然补刷守卫复核：respawn_roster 仅过滤明确列出的口袋等级或边狱，缺省维持原行为，显式空名单禁止该范围自然补刷。加载时拒绝未知实体；口袋需匹配当前实例的原生口袋编号与边界，金门与无归属空间不套用等级名单。仅过滤 NATURAL 已有候选，不新增刷怪条目。边狱保留 monolith 的候选配置待实际配置与验收。20 项定向测试、编译及打包通过。JAR SHA-256 0B0157ACF9694325BF450FF4220083C6658EF2D3BD08BB897C69B5D3768E115E，未安装未实机。
+
 2026-11-29 新玩法方向：地牢内外生成宝箱统一按获取难度、奖励强度与稀有度平衡，纳入 B4。现阶段为设计，见 [宝箱奖励方案](work/l13/FORMAL_TIERS.md#2026-11-29-正式方向全整合包宝箱奖励平衡)。
 
 2026-11-29 怪物环境破坏保护静态交付：桥接探索实例（带 PocketIdentity 的口袋）内，非玩家来源的怪物破坏三层拦截——EntityMobGriefingEvent 拒绝（末影人搬运、苦力怕破坏、凋灵等 getMobGriefingEvent 消费）、ExplosionEvent.Detonate 清空非玩家归属爆炸的方块破坏（保留实体伤害与击退）、LivingDestroyBlockEvent 取消非玩家实体破坏（凋灵/末影龙/僵尸拆门及模组等价物）。玩家与玩家点燃的 TNT 不受影响；无主 TNT 保持原版行为（玩家红石设备不受影响）。受保护位置流体旁路收口：FillBucketEvent 拦桶装、FluidPickupGuardMixin 让 FluidUtil.tryPickUpFluid 直接失败，堵住“写被拒但物品照发”的复制路径。新增 9 项测试（决策表+契约），全量 466 项通过，编译与打包成功。JAR 865699 字节，SHA-256 570270E8E57CE3B99EA158DE8CA5C3589EDEB4A2878F3442D388BD1BB85E0E49。未安装未实机。同日完成 classic 三份定义内容级审查（simple_small_t/small_maze/transfer_tunnel 自有模板与生成器实际指向的模板完全不同且从未被任何生成器引用），维持不启用，定义策略仍 107/125。回执 [environment-protection-build.json](work/l13/audit/environment-protection-build.json)，审查证据 [classic-pointer-review.json](work/l13/audit/classic-pointer-review.json)。
