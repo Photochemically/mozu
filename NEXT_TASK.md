@@ -1,5 +1,7 @@
 # 下一任务：B3 测试配置候选池已静态交付，待正式参数定案
 
+2026-11-29 刷怪来源与强化叠加审查交付（只读）：四维度来源清单与叠加证据归档（[报告](work/l13/SPAWN_SCALING_REVIEW.md)、[证据](work/l13/audit/spawn-sources-review.json)），SM-03/SM-04 证据链闭合。关键发现：探索实例补刷表已被 BiC 注入（非空）；Apotheosis 精英结构在边狱无维度限制（待实机）；WDA 原箱子受词缀/宝石注入且地牢维度可用全部稀有度。B3 参数建议四条随 FORMAL_TIERS 一并定案。
+
 2026-11-29 怪物环境破坏保护与流体拾取守卫静态交付（未安装未实机）：桥接口袋内非玩家来源三层拦截（EntityMobGriefingEvent / ExplosionEvent.Detonate / LivingDestroyBlockEvent），玩家与玩家点燃 TNT 不受影响；FillBucketEvent + FluidPickupGuardMixin 堵住受保护位置流体复制旁路；全量 466 项测试与打包通过。实机对照（末影人/火焰/苦力怕/凋灵及模组怪、桶与 FluidUtil 拾取）并入下一轮小测。同日 classic 三份定义内容级审查完成，维持不启用（定义策略 107/125）。
 
 2026-11-28 B3 补丁：启用的候选目录拒绝空池，关闭状态仍支持空目录。模板骑乘组先确定全部保留成员，再剔除其余实体；敌对替代名册与实机骑乘验证仍待处理。37 项定向测试、Gradle 编译和打包通过。JAR SHA-256 65300C09375D60C47CEC29DBB4C5FC98F8288C3CBBA30455D7E1898093F00578。未安装。

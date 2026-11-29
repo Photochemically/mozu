@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-29",
+  "scope": "Spawn sources and scaling stacking review for SM-03/SM-04 and B3 inputs; read-only, no parameters locked",
+  "method": "Extracted data files from pinned mod JARs (work/mod-audit cache) and the isolated instance config directory; no game launch, no config changes",
+  "versions": {
+    "born_in_chaos": "1.7.5",
+    "mutant_monsters": "8.0.8",
+    "apotheosis": "7.4.8",
+    "incontrol": "9.5.1",
+    "lostcities": "7.5.7",
+    "dimdoors": "5.4.4"
+  },
+  "bornInChaosSpawnModifiers": {
+    "totalAddSpawns": 43,
+    "anyBiome": 40,
+    "scoped": ["bone_imp(basalt_deltas,nether_wastes)", "firelight(crimson_forest,nether_wastes)", "seared_spirit(plains,sunflower_plains)"],
+    "weightRange": [1, 30],
+    "lowWeightElites": ["supreme_bonescaller(1)", "krampus(2)", "glutton_fish(2)", "lifestealer(3)", "dire_hound_leader(4)", "missioner(4)", "nightmare_stalker(4)", "sir_pumpkinhead(4)", "fallen_chaos_knight(5)", "seared_spirit(5)"],
+    "configFiles": "none (data-driven only)"
+  },
+  "dungeonPocketBiome": {
+    "biome": "dimdoors:dangerous_black_void",
+    "nativeSpawners": "all empty (monster: [])",
+    "bicInjection": "forge:any add_spawns apply to all registered biomes including this one -> 43 BiC mobs enter pocket natural respawn tables",
+    "apotheosisStructures": "not placed (dimdoors:blank generator places no features)",
+    "apotheosisBossSpawns": "dimension list excludes dungeon pockets"
+  },
+  "limboBiome": {
+    "biome": "dimdoors:limbo",
+    "nativeMonsterSpawns": ["dimdoors:monolith weight 100 count 1-10"],
+    "bicInjection": "applies (forge:any)",
+    "apotheosisStructures": "boss_dungeon/rogue_spawner have no dimension condition; limbo biome not in blacklist -> attempted placement along limbo noise generator; runtime confirmation pending",
+    "instanceConfig": {"dangerousLimboMonoliths": false, "monolithTeleportation": true}
+  },
+  "lostCitiesDimension": {
+    "dimension": "lostcities:lostcity",
+    "generator": "minecraft:noise with multi_noise overworld preset -> vanilla overworld biomes under cities",
+    "instanceProfile": "biosphere",
+    "nativeSpawnTables": "none found in JAR data (citystyle only controls buildings)",
+    "inherits": "vanilla biome spawns + BiC any-biome injection + Apotheosis structures + mutant dilution + regional difficulty"
+  },
+  "apotheosisInstanceConfig": {
+    "allModulesEnabled": true,
+    "bossNaturalSpawnChance": {"overworld": 0.018, "the_nether": 0.025, "the_end": 0.018},
+    "randomAffixChance": 0.075,
+    "gemDropChance": 0.045,
+    "affixItemLootRules": ["minecraft:chests.*|0.35", ".*chests.*|0.3"],
+    "gemLootRules": ["minecraft:chests.*|0.25", ".*chests.*|0.20"],
+    "affixConvertLootRules": [".*blocks.*|0", ".*|0.35"],
+    "affixConvertRarities": "dimension not listed uses ALL rarities (common..mythic) -> dungeon_pockets chests can yield mythic affix gear",
+    "structurePlacementAttempts": {"boss_dungeon": 6, "boss_dungeon_2_deep": 8, "rogue_spawner": 65, "rogue_spawner_deep": 85},
+    "structureBiomeRule": "apotheosis:blacklist (ocean family + deep_dark only)"
+  },
+  "mutantMonstersInstanceConfig": {
+    "spawnWeightPercent": 0.05,
+    "mechanism": "mutants dilute vanilla counterpart spawn weights (zombie/skeleton/creeper/enderman); no biome modifier data files",
+    "inPockets": "essentially absent: pocket biome has no vanilla counterpart weights and BiC entities are not vanilla counterparts"
+  },
+  "inControlInstanceConfig": "all rule files empty arrays -> no overrides active",
+  "dimdoorsInstanceConfig": {
+    "endermanSpawnChance": 5e-5,
+    "endermanAggressiveChance": 0.5,
+    "dangerousLimboMonoliths": false
+  },
+  "risks": [
+    "WDA original chests match apotheosis affix/gem loot rules -> injected affix gear and gems with full rarity range in pockets (growth-curve risk vs 'preserve WDA loot, III+ growth materials only')",
+    "limbo may receive Apotheosis elite structures (no dimension condition)",
+    "overworld difficulty stacks: vanilla + 43 BiC spawns + apotheosis structures/affixes + mutant dilution + regional difficulty + DD endermen",
+    "pocket respawn tables are not empty: BiC injection applies to dangerous_black_void"
+  ],
+  "pendingRuntimeChecks": [
+    "limbo terrain spot check for apotheosis structures",
+    "pocket natural respawn observation under valid light/distance conditions",
+    "mutant replacement scope (BiC entities / DD endermen)",
+    "apotheosis affix/gem injection on WDA chests",
+    "lost cities building spawner contents",
+    "regional difficulty under two players (B5)"
+  ],
+  "runtimeAcceptancePassed": false
+}
