@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-11-29 用户恢复隔离实验，条件成熟可提出合并测试，无需等待另一次总开关授权。当前收尾：正式配置 31 条（29 WDA + 2 原生：chain_t、cage_monolithless），重算档内均权且精确保持各级 S/M/L/X 概率，目录测试校验两个提供者。20 项定向测试、编译及打包通过。JAR SHA-256 2A79C9C5AF302204E4C9375952B9B98AC0BB8392AFC8CD17E89D18CEA43FD9D2，未安装未实机，正式池和自然入口关闭。四图当前只过滤 NPC，敌对替代仍待实现。
+
 2026-11-29 本轮（DS 侧）：首版五级权重基线落地——Codex 档概率按档内均分写入 29 座可交付地图候选条目与竹门 `unstable_tier_weights [15,25,30,20,10]`；正式池与自然入口关闭；10 座待验地图留候选清单；四座 NPC 建筑 II～V hostile_only（通关/机关 NPC 例外单列于 FORMAL_TIERS.md）。新增 FormalTierBaselineTest，全量 489 项测试与打包通过，未安装未实机。同日孤儿口袋对账收成纯只读（移除 release 分支，孤儿保持注册不被重新分配）；钢织星线模块复核启用（贴图结构、双配方、钢板标签、Silent Gear 定义核实；0.2.2 重建 78 文件，verify.cjs 9 项全通过）。回执 [formal-tier-baseline-build.json](work/l13/audit/formal-tier-baseline-build.json)。下一批候选见 [NEXT_TASK.md](NEXT_TASK.md)。
 
 2026-11-29 本轮（DS 侧）：崩溃窗口孤儿口袋对账静态交付——OrphanPocketLedger 纯分类 + `/expedition admin pockets`（只读）与 `release <id> confirm`（双重确认、先存盘、绝不自动删除、旧区块保留）；审计快照新增 orphanPockets；同日修复怪物爆炸边界跨越（中心在袋外时逐块剥除袋内受影响方块，玩家与无主 TNT 不受影响）。新增 11 项测试，全量 485 项通过，编译与打包成功，未安装未实机，正式池与自然入口继续关闭。剩余旁路审查见 [ENVIRONMENT_DESTRUCTION_REVIEW.md](work/l13/ENVIRONMENT_DESTRUCTION_REVIEW.md)，回执 [orphan-pocket-ledger-build.json](work/l13/audit/orphan-pocket-ledger-build.json)。下一批候选与用户待定项见 [NEXT_TASK.md](NEXT_TASK.md)。

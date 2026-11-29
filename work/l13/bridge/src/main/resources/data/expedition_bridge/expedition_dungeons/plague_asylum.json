@@ -1,29 +1,29 @@
 {
- "schema": 1,
- "provider": "wda",
- "target": "dungeons_arise:plague_asylum",
- "tiers": [
-  1,
-  2,
-  3,
-  4,
-  5
- ],
- "weight": 104,
- "tier_weights": [
-  104,
-  4576,
-  3146,
-  7436,
-  572
- ],
- "exits": 3,
- "environment": {
-  "first_free_y": 96,
-  "padding": 8,
-  "rim": 6,
-  "foundation_depth": 16,
-  "surface": "rock",
-  "entry_mode": "start_room"
- }
+  "schema": 1,
+  "provider": "wda",
+  "target": "dungeons_arise:plague_asylum",
+  "tiers": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "weight": 104,
+  "tier_weights": [
+    1352,
+    59488,
+    40898,
+    96668,
+    7436
+  ],
+  "exits": 3,
+  "environment": {
+    "first_free_y": 96,
+    "padding": 8,
+    "rim": 6,
+    "foundation_depth": 16,
+    "surface": "rock",
+    "entry_mode": "start_room"
+  }
 }

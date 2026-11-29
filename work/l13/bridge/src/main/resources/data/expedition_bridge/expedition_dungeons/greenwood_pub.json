@@ -1,42 +1,42 @@
 {
- "schema": 1,
- "provider": "wda",
- "target": "dungeons_arise:greenwood_pub",
- "tiers": [
-  1,
-  2,
-  3,
-  4,
-  5
- ],
- "weight": 60,
- "tier_weights": [
-  60,
-  2244,
-  1155,
-  2376,
-  154
- ],
- "exits": 2,
- "environment": {
-  "first_free_y": 96,
-  "padding": 8,
-  "rim": 6,
-  "foundation_depth": 16,
-  "surface": "grass"
- },
- "encounters": {
-  "2": [
-   "hostile_only"
+  "schema": 1,
+  "provider": "wda",
+  "target": "dungeons_arise:greenwood_pub",
+  "tiers": [
+    1,
+    2,
+    3,
+    4,
+    5
   ],
-  "3": [
-   "hostile_only"
+  "weight": 60,
+  "tier_weights": [
+    780,
+    29172,
+    15015,
+    30888,
+    2002
   ],
-  "4": [
-   "hostile_only"
-  ],
-  "5": [
-   "hostile_only"
-  ]
- }
+  "exits": 2,
+  "environment": {
+    "first_free_y": 96,
+    "padding": 8,
+    "rim": 6,
+    "foundation_depth": 16,
+    "surface": "grass"
+  },
+  "encounters": {
+    "2": [
+      "hostile_only"
+    ],
+    "3": [
+      "hostile_only"
+    ],
+    "4": [
+      "hostile_only"
+    ],
+    "5": [
+      "hostile_only"
+    ]
+  }
 }

@@ -25,7 +25,7 @@ class FormalTierBaselineTest {
     private static final Map<String,Character> CLASS_OF = new LinkedHashMap<>();
     static {
         for(String id:List.of("merchant_campsite","illager_campsite","fishing_hut","wishing_well","small_prairie_house",
-                "mushroom_house","giant_mushroom","illager_windmill","lighthouse","jungle_tree_house","small_blimp"))
+                "mushroom_house","giant_mushroom","illager_windmill","lighthouse","jungle_tree_house","small_blimp","native_chain_t","native_cage_monolithless"))
             CLASS_OF.put(id,'S');
         for(String id:List.of("bathhouse","abandoned_temple","greenwood_pub","mushroom_village","bandit_village","illager_fort",
                 "bandit_towers","coliseum","monastery","mushroom_mines","scorched_mines","typhon","mechanical_nest"))
@@ -72,7 +72,7 @@ class FormalTierBaselineTest {
         var loaded=load();
         assertFalse(loaded.enabled(),"formal pool stays disabled until runtime acceptance");
         assertEquals(UNSTABLE,loaded.unstable(),"bamboo unstable door baseline is I..V = 15/25/30/20/10");
-        assertEquals(CLASS_OF.size(),loaded.entries().size(),"exactly the 29 validated deliverable maps");
+        assertEquals(CLASS_OF.size(),loaded.entries().size(),"catalog contains every map in the audited baseline");
         assertEquals(CLASS_OF.keySet(),new TreeSet<>(loaded.entries().keySet().stream()
                 .map(id->id.substring("expedition_bridge:".length())).toList()),
                 "entry set must match the class table exactly");
@@ -80,6 +80,8 @@ class FormalTierBaselineTest {
             assertFalse(loaded.entries().containsKey("expedition_bridge:"+id),id+" must stay a candidate, not a weighted pool entry");
         // Forcing enabled exercises the per-map five-tier positive-weight validation without touching runtime state.
         var catalog=new DungeonCatalog(true,loaded.entries().values(),loaded.unstable());
+        assertEquals(Set.of(DungeonSpec.Provider.WDA,DungeonSpec.Provider.NATIVE),
+                catalog.entries().stream().map(DungeonSpec::provider).collect(java.util.stream.Collectors.toSet()));
         assertEquals(loaded.entries().size(),catalog.entries().size());
         for(var spec:catalog.entries()) {
             for(int tier=1;tier<=5;tier++)assertTrue(spec.tierWeight(tier)>0,spec.id()+" must be draftable at tier "+tier);
@@ -93,16 +95,16 @@ class FormalTierBaselineTest {
             final int t=tier;
             long[] classTotal=new long[4];long grand=0;
             for(var spec:loaded.entries().values()) {
-                char cls=CLASS_OF.get(spec.target().substring("dungeons_arise:".length()));
+                char cls=CLASS_OF.get(spec.id().substring("expedition_bridge:".length()));
                 classTotal["SMLX".indexOf(cls)]+=spec.tierWeight(tier);grand+=spec.tierWeight(tier);
             }
             for(int i=0;i<4;i++)
-                assertEquals((long)pct[i]*grand/100,classTotal[i],
+                assertEquals((long)pct[i]*grand,classTotal[i]*100,
                         "tier "+tier+" class "+(char)('S'+i)+" share must match the Codex baseline");
             // Within a class every map carries the identical even split.
             for(char cls:"SMLX".toCharArray()) {
                 var values=loaded.entries().values().stream()
-                        .filter(s->CLASS_OF.get(s.target().substring("dungeons_arise:".length()))==cls)
+                        .filter(s->CLASS_OF.get(s.id().substring("expedition_bridge:".length()))==cls)
                         .map(s->s.tierWeight(t)).distinct().toList();
                 assertEquals(1,values.size(),"tier "+tier+" class "+cls+" must be split evenly");
             }
@@ -112,7 +114,7 @@ class FormalTierBaselineTest {
     @Test void encounterOverridesAreLimitedToTheFourNpcBuildings() throws Exception {
         var loaded=load();
         for(var spec:loaded.entries().values()) {
-            var name=spec.target().substring("dungeons_arise:".length());
+            var name=spec.id().substring("expedition_bridge:".length());
             var overrides=spec.encounters();
             if(!NPC_FILTERED.contains(name)) {
                 assertTrue(overrides.isEmpty(),name+" keeps its original encounters");
@@ -126,8 +128,11 @@ class FormalTierBaselineTest {
     @Test void environmentsMatchTheDocumentedModesAndDevBaseline() throws Exception {
         var loaded=load();
         for(var spec:loaded.entries().values()) {
-            var name=spec.target().substring("dungeons_arise:".length());
+            var name=spec.id().substring("expedition_bridge:".length());
             var e=spec.environment();
+            if(spec.provider()==DungeonSpec.Provider.NATIVE) {
+                assertNull(e);assertEquals(0,spec.exits());continue;
+            }
             switch(name) {
                 case "typhon" -> {
                     assertEquals(IslandPlan.Surface.WATER,e.surface());assertEquals(DungeonSpec.EntryMode.SHORE_DIVE,e.entryMode());

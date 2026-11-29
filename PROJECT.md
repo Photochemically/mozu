@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-11-29 用户恢复隔离实验，条件成熟可提出合并测试，无需等待另一次总开关授权。当前收尾：正式配置 31 条（29 WDA + 2 原生：chain_t、cage_monolithless），重算档内均权且精确保持各级 S/M/L/X 概率，目录测试校验两个提供者。20 项定向测试、编译及打包通过。JAR SHA-256 2A79C9C5AF302204E4C9375952B9B98AC0BB8392AFC8CD17E89D18CEA43FD9D2，未安装未实机，正式池和自然入口关闭。四图当前只过滤 NPC，敌对替代仍待实现。
+
 2026-11-29 首版五级权重基线落地（本批）：Codex 定案的档概率（I～V 的 S/M/L/X）按档内地图均分换算正整数权重，写入 29 座可交付地图的正式候选条目；竹门 `unstable_tier_weights [15,25,30,20,10]` 入 settings；正式池与自然入口保持关闭。10 座待验地图（空中/舰船/地下/keep_kayra）留候选清单。敌对替代名册基线沿用保守清单并挂接四座 NPC 建筑（II～V hostile_only），涉及通关/机关的 NPC 例外暂无（四图通路均为方块机关，见 FORMAL_TIERS.md）。FormalTierBaselineTest 以强制 enabled 构造逐图逐级校验并断言档概率精确比例；全量 489 项测试通过，编译与打包成功。JAR 895509 字节，SHA-256 2d877192fd7fa46200a2e12ba4b14dd21f6470afbe224bd698bf50cbdc0fa1ea。同日孤儿口袋对账收成纯只读（移除 release 分支，孤儿保持注册不被重新分配）；钢织星线模块复核通过并启用（贴图 16×16 非空白、双配方/钢板标签/Silent Gear cord+binding 核实，集成包 0.2.2 重建 78 文件，9 项静态检查通过）。未安装未实机。回执 [formal-tier-baseline-build.json](work/l13/audit/formal-tier-baseline-build.json)，基线细节见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。
 
 2026-11-29 崩溃窗口孤儿口袋对账与爆炸边界跨越修复静态交付：新增 OrphanPocketLedger 纯分类（被账本引用的口袋永不判孤儿）、DD 目录扫描与管理员命令 `/expedition admin pockets`（只读列表），审计快照新增 orphanPockets 字段。同日按用户决定收成纯只读：移除 release 分支，孤儿口袋保持注册，DD 网格不会重新分配这些位置。同时修复怪物爆炸边界跨越：中心在袋外时逐块剥除袋内受影响方块（岛缘/岛下引爆场景），玩家与无主 TNT 不受影响。新增 11 项测试，全量 485 项通过，编译与打包成功。JAR 884640 字节，SHA-256 c9fa76ce65bd1df46bffb92327530425cbcb90924d90be49db8883b206918abc。未安装未实机。回执 [orphan-pocket-ledger-build.json](work/l13/audit/orphan-pocket-ledger-build.json)，旁路审查见 [环境保护旁路审查](work/l13/ENVIRONMENT_DESTRUCTION_REVIEW.md)。
