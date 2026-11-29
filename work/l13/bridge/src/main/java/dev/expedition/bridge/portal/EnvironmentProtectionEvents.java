@@ -50,7 +50,7 @@ public final class EnvironmentProtectionEvents {
         var explosion=event.getExplosion();
         var source=explosion.getExploder();
         if(EnvironmentDestructionPolicy.explosionMayBreakBlocks(
-                inExpeditionPocket(level,BlockPos.containing(explosion.getPosition())),playerAttributed(source)))return;
+                inExpeditionPocket(level,BlockPos.containing(explosion.getPosition())),mayPreserveExplosionTerrainDamage(source)))return;
         event.getAffectedBlocks().clear();
     }
 
@@ -62,10 +62,10 @@ public final class EnvironmentProtectionEvents {
             event.setCanceled(true);
     }
 
-    /** Direct explosion source attribution: a player entity, or TNT primed by a player. */
-    private static boolean playerAttributed(Entity source) {
+    /** Keep player explosions and ordinary ownerless redstone TNT eligible for terrain damage. */
+    private static boolean mayPreserveExplosionTerrainDamage(Entity source) {
         if(source instanceof Player)return true;
-        return source instanceof PrimedTnt tnt && tnt.getOwner() instanceof Player;
+        return source instanceof PrimedTnt tnt && (tnt.getOwner()==null || tnt.getOwner() instanceof Player);
     }
 
     /** True when the position lies inside a bridged expedition pocket (PocketIdentity addon). */

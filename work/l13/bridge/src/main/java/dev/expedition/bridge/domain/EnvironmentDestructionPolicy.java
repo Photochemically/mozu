@@ -14,11 +14,11 @@ public final class EnvironmentDestructionPolicy {
 
     /**
      * Whether an explosion may damage terrain. Inside an expedition pocket only
-     * player-attributed explosions (player entity or TNT primed by a player) may
+     * player-attributed explosions and ordinary ownerless TNT may
      * break blocks; entity damage and knockback are never touched by this decision.
      */
-    public static boolean explosionMayBreakBlocks(boolean insideExpeditionPocket, boolean playerAttributed) {
-        return !insideExpeditionPocket || playerAttributed;
+    public static boolean explosionMayBreakBlocks(boolean insideExpeditionPocket, boolean permittedSource) {
+        return !insideExpeditionPocket || permittedSource;
     }
 
     /**
