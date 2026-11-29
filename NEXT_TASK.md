@@ -1,5 +1,7 @@
 # 下一任务：B3 测试配置候选池已静态交付，待正式参数定案
 
+2026-11-29 用户委托 Codex 负责正式参数与美术。五级规模及不稳定门权重已定首版基线，见 FORMAL_TIERS.md，尚未写入运行目录。钢织星线 16×16 RGBA 贴图已落源文件，待合并复核后启用模块。
+
 2026-11-29 崩溃窗口孤儿口袋对账与爆炸边界跨越修复静态交付：`/expedition admin pockets`（只读列表）与 `release <id> confirm`（双重确认、先存盘、不自动删除），审计快照新增 orphanPockets；怪物爆炸中心在袋外时逐块剥除袋内受影响方块。新增 11 项测试，全量 485 项通过，编译与打包成功。JAR SHA-256 c9fa76ce65bd1df46bffb92327530425cbcb90924d90be49db8883b206918abc，未安装未实机。见 [orphan-pocket-ledger-build.json](work/l13/audit/orphan-pocket-ledger-build.json) 与 [环境保护旁路审查](work/l13/ENVIRONMENT_DESTRUCTION_REVIEW.md)。
 
 2026-11-29 环境保护复核：允许无主红石 TNT 和玩家归属 TNT 按原版破坏普通方块，怪物归属 TNT 保持拦截，关键设备仍受专用保护。环境保护及补刷相关 24 项定向测试通过，编译和打包成功。未安装、待合并实测。

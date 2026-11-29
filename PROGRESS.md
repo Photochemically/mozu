@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-11-29 用户委托 Codex 负责正式参数与美术。五级规模及不稳定门权重已定首版基线，见 FORMAL_TIERS.md，尚未写入运行目录。钢织星线 16×16 RGBA 贴图已落源文件，待合并复核后启用模块。
+
 2026-11-29 崩溃窗口孤儿口袋对账静态交付（本批）：DD 口袋目录与桥接账本分属不同存档，`newPocket` 到账本检查点之间的崩溃会留下带 PocketIdentity 但无人记账的孤儿口袋。新增 OrphanPocketLedger 纯分类（NO_RECORD/DETACHED/STALE_IDENTITY 三类孤儿 + 未识别/身份不匹配/口袋缺失三类告警；被任何账本引用的口袋永不判孤儿）、OrphanPocketScanner 目录扫描，以及权限 4 命令 `/expedition admin pockets`（只读）与 `/expedition admin pockets release <id> confirm`（新对账+活账本复检+无生成在途+先保存世界，才移除；旧区块保留，区域可被未来分配复用；绝不自动删除）。审计快照新增 orphanPockets 字段。同日修复怪物爆炸边界跨越：中心在袋外（岛缘/岛下引爆）时逐块剥除袋内受影响方块，玩家与无主 TNT 不受影响。新增 11 项测试（OrphanPocketLedgerTest 10 + 爆炸决策表 1），全量 485 项通过、0 失败 0 错误，Gradle 编译与打包成功。JAR 884640 字节，SHA-256 `c9fa76ce65bd1df46bffb92327530425cbcb90924d90be49db8883b206918abc`。未安装、未实机。回执 [orphan-pocket-ledger-build.json](work/l13/audit/orphan-pocket-ledger-build.json)，剩余旁路审查见 [ENVIRONMENT_DESTRUCTION_REVIEW.md](work/l13/ENVIRONMENT_DESTRUCTION_REVIEW.md)。
 
 2026-11-29 环境保护复核：允许无主红石 TNT 和玩家归属 TNT 按原版破坏普通方块，怪物归属 TNT 保持拦截，关键设备仍受专用保护。环境保护及补刷相关 24 项定向测试通过，编译和打包成功。未安装、待合并实测。
