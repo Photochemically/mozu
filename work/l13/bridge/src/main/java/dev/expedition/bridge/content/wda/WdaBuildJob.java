@@ -306,14 +306,24 @@ final class WdaBuildJob {
     }
     /**
      * Spawns the pinned hostile replacements at the exact positions of the dropped template
-     * entities, after the whole structure is placed. Positions were verified by the template
-     * itself (the original NPC stood there); replacements are persistent like the original
-     * inhabitants, and nothing re-runs on re-entry, so counts can never duplicate.
+     * entities, after the whole structure is placed. The entire batch is validated before any
+     * world write: reservation bounds, solid footing, two clear blocks, no fluids, real collision
+     * body fit and no overlap between replacements. A single unsafe spot quarantines the instance
+     * (same seed reproduces the same spot); a mid-batch registration failure rolls the already
+     * spawned mobs back and records the reason. Nothing re-runs on re-entry, so counts can never
+     * duplicate.
      */
     private void spawnReplacements() {
         if(replacedSpawns.isEmpty())return;
         var roster=replacementRoster;
+        var bounds=portal.destination().bounds();
+        var candidates=new ArrayList<net.minecraft.world.entity.Mob>();
+        // 1) Whole-batch pre-validation: no world writes before every spot is verified.
         for(var pos:replacedSpawns) {
+            if(!bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
+                throw new IllegalStateException("Replacement position outside reserved space at "+pos);
+            if(!world.getBlockState(pos.below()).isFaceSturdy(world,pos.below(),Direction.UP))
+                throw new IllegalStateException("Replacement footing is not solid at "+pos);
             if(!world.getBlockState(pos).isAir() || !world.getBlockState(pos.above()).isAir()
                     || !world.getFluidState(pos).isEmpty() || !world.getFluidState(pos.above()).isEmpty())
                 throw new IllegalStateException("Hostile replacement position is obstructed at "+pos);
@@ -321,15 +331,40 @@ final class WdaBuildJob {
             var id=net.minecraft.resources.ResourceLocation.parse(roster.get(index));
             var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id);
             if(type==null)throw new IllegalStateException("Replacement roster entity is not registered: "+id);
-            var mob=type.create(world);
-            if(!(mob instanceof net.minecraft.world.entity.Mob hostile))
+            var created=type.create(world);
+            if(!(created instanceof net.minecraft.world.entity.Mob mob))
                 throw new IllegalStateException("Replacement roster entity is not a mob: "+id);
             long h=portal.seed() ^ (pos.getX()*0x9E3779B97F4A7C15L) ^ (pos.getY()*0xC2B2AE3D27D4EB4FL) ^ (pos.getZ()*0x165667B19E3779F9L);
-            hostile.moveTo(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5,Math.floorMod(h,360),0.0f);
-            hostile.setPersistenceRequired();
-            if(!world.addFreshEntity(hostile))throw new IllegalStateException("Server rejected hostile replacement at "+pos);
-            spawnedReplacements++;
+            mob.moveTo(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5,Math.floorMod(h,360),0.0f);
+            var body=mob.getBoundingBox();
+            for(var p:BlockPos.betweenClosed(BlockPos.containing(body.minX,body.minY,body.minZ),
+                    BlockPos.containing(body.maxX,body.maxY,body.maxZ))) {
+                var shape=world.getBlockState(p).getCollisionShape(world,p);
+                if(!shape.isEmpty() && net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(shape,
+                        net.minecraft.world.phys.shapes.Shapes.create(body),net.minecraft.world.phys.shapes.BooleanOp.AND))
+                    throw new IllegalStateException("Replacement collides with world geometry at "+p+" for "+pos);
+                if(!world.getFluidState(p).isEmpty())
+                    throw new IllegalStateException("Replacement would start inside fluid at "+p+" for "+pos);
+            }
+            for(var other:candidates)
+                if(other.getBoundingBox().intersects(body))
+                    throw new IllegalStateException("Replacement entities overlap between "+other.blockPosition()+" and "+pos);
+            candidates.add(mob);
         }
+        // 2) All spots verified; spawn the batch with rollback on any mid-batch failure.
+        var spawned=new ArrayList<Entity>();
+        try {
+            for(var mob:candidates) {
+                mob.setPersistenceRequired();
+                if(!world.addFreshEntity(mob))throw new IllegalStateException("Server rejected hostile replacement at "+mob.blockPosition());
+                spawned.add(mob);
+            }
+        } catch(RuntimeException failure) {
+            for(var mob:spawned)mob.discard();
+            throw new IllegalStateException("Hostile replacement batch failed after "+spawned.size()+" of "
+                    +candidates.size()+" placements; the "+spawned.size()+" already spawned were rolled back: "+failure.getMessage(),failure);
+        }
+        spawnedReplacements=candidates.size();
         dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                 "Instance {} tier {}: replaced {} filtered template entities with {} persistent hostile encounters",
                 portal.id(),portal.selection().tier(),replacedSpawns.size(),spawnedReplacements);

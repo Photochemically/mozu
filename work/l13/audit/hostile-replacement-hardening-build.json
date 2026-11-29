@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-29",
+  "scope": "Harden the merchant-camp hostile replacement example after user review: review-gate replacement types at catalog load, whole-batch spawn-point pre-validation with rollback, and new camp_i/camp_ii comparison gates pinned to the production entry and one shared structure seed. Pool and natural entrances stay disabled.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 902132,
+  "sha256": "dc45581d2cf45bcacffda5db2f5f2176fe6cddf07017f7167ad75bda6608abf2",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 496,
+  "testClasses": 109,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 2,
+  "newTestClasses": [
+    "EncounterPolicyTest (+1 review-gate decision table)",
+    "AcceptanceFixturesTest (+1 comparison-gate pinning: shared seed, production entry, tier I no override, tier II replacement roster, whitelist)"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "hardening": {
+    "rosterReviewGate": "EncounterPolicy.reviewedReplacement whitelist (first batch: minecraft:zombie only); DungeonCatalogLoader rejects unreviewed replacement types at config load, before any generation; defensive registered-entity and Mob checks remain at spawn",
+    "batchPreValidation": "all replacement spots are checked before any world write: reservation bounds, face-sturdy footing, two clear air blocks, no fluids, real collision-body fit via Shapes.joinIsNotEmpty(AND) against block collision shapes, and no overlap between replacement entities; one unsafe spot quarantines the instance deterministically (same seed reproduces it)",
+    "rollback": "a mid-batch entity registration failure discards the already-spawned replacements of this batch and rethrows with the reason; partial replacement never survives",
+    "comparisonGates": "camp_i (cherry, tier I) and camp_ii (oak, tier II) pin the production catalog entry expedition_bridge:merchant_campsite and share DEFAULT_SEED 20261104, so the same structure graph generates in both and only the tier encounter treatment differs; old oak_camp remains the legacy test assignment and cannot verify the new roster",
+    "testDoc": "commands and success conditions for the comparison (tier I keeps NPCs, tier II replacement count/positions, map chest and passage intact, re-entry does not resurrect killed replacements, restart keeps survivors) are recorded in WDA_RUNTIME_BATCH1.md"
+  },
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Prior runtime evidence: runtime-smoke-20261122-summary.json. The camp_i/camp_ii comparison is scheduled for the next merged isolated test batch."
+}

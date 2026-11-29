@@ -23,6 +23,12 @@ public final class EncounterPolicy {
     public static final String HOSTILE_REPLACE = "hostile_replace";
     private static final Set<String> KNOWN_TOKENS = Set.of(HOSTILE_ONLY,HOSTILE_REPLACE);
     /**
+     * Reviewed replacement types for the first batch. Catalog loading rejects anything else, so
+     * an unreviewed mob — friendly or not — can never reach generation. Grow this set only after
+     * the corresponding template-position audit (FORMAL_TIERS.md).
+     */
+    private static final Set<String> REVIEWED_REPLACEMENTS = Set.of("minecraft:zombie");
+    /**
      * Shipped roster of non-hostile entity ids. Unknown ids are KEPT: modded spawns are
      * predominantly hostile, and an outdated roster must never delete original content.
      * Non-living entities (armor stands, frames, clouds) are outside the roster and kept.
@@ -40,6 +46,9 @@ public final class EncounterPolicy {
     private EncounterPolicy() {}
 
     public static boolean knownToken(String token) { return KNOWN_TOKENS.contains(token); }
+
+    /** Whether this replacement type passed the position audit and may be configured at all. */
+    public static boolean reviewedReplacement(String entityId) { return REVIEWED_REPLACEMENTS.contains(entityId); }
 
     /** Empty or absent roster keeps the original template encounter unchanged. */
     public static boolean keepsTemplateEntity(DungeonSpec spec, int tier, String entityTypeId) {

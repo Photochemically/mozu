@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-11-29 敌对替代样例加固（本批，按用户复核）：替代类型审核门前移到目录加载（白名单首版仅僵尸，未审核 ID 配置期拒绝，生成期保留防御校验）；替代生成改为整组落点预检（边界/脚下支撑/两格空气/流体/实际碰撞体/替代实体重叠，全部通过才写世界，中途失败回滚已放出替代怪并记录原因，不安全站位确定性隔离）；新增 `camp_i`/`camp_ii` I/II 固定对照门，铆定生产候选条目与同一结构种子 20261104，验收命令与成功条件写入 B1 小测文档。全量 496 项测试通过、0 失败 0 错误，编译与打包成功。JAR 902132 字节，SHA-256 dc45581d2cf45bcacffda5db2f5f2176fe6cddf07017f7167ad75bda6608abf2。未安装未实机，正式池与自然入口关闭。回执 [hostile-replacement-hardening-build.json](work/l13/audit/hostile-replacement-hardening-build.json)，批次说明见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)，对照步骤见 [B1 小测](work/l13/WDA_RUNTIME_BATCH1.md)。
+
 2026-11-29 商人营地敌对替代样例静态交付（本批）：`hostile_replace` 令牌与 `encounter_replacements` 名册落地——商人营地 II 级在原友好/中立 NPC 位置 1:1 生成持久僵尸（近战基线），III～V 仍只过滤不替代，I 级保留原 NPC。替代位置为被过滤模板实体原位（模板自证可站立），生成前核对两格空气与无流体；每位置用种子⊕坐标确定选怪与朝向，重进/重载不重抽；替代只在首次生成执行，重进不重复生成。配置校验：令牌必须与同层 hostile_only 成对且有名册，名册实体已注册且必须是 Mob。新增 EncounterPolicyTest 5 项（原 4 项过滤表保留），持久化与基线测试更新；全量 494 项通过、0 失败 0 错误，编译与打包成功。JAR 899504 字节，SHA-256 1f564d250d8359341d0c03c160ba940bde34ec63a202636adc1e347eff073f86。未安装未实机。回执 [hostile-replacement-example-build.json](work/l13/audit/hostile-replacement-example-build.json)，批次说明见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。
 
 2026-11-29 用户恢复隔离实验，条件成熟可提出合并测试，无需等待另一次总开关授权。当前收尾：正式配置 31 条（29 WDA + 2 原生：chain_t、cage_monolithless），重算档内均权且精确保持各级 S/M/L/X 概率，目录测试校验两个提供者。20 项定向测试、编译及打包通过。JAR SHA-256 2A79C9C5AF302204E4C9375952B9B98AC0BB8392AFC8CD17E89D18CEA43FD9D2，未安装未实机，正式池和自然入口关闭。四图当前只过滤 NPC，敌对替代已实现商人营地样例（见上条），其余图与等级待扩展。

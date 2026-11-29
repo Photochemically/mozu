@@ -1,6 +1,9 @@
 package dev.expedition.bridge.diagnostics;
 
+import com.google.gson.JsonParser;
+import dev.expedition.bridge.content.DungeonSpecJson;
 import dev.expedition.bridge.domain.*;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -25,7 +28,9 @@ public final class AcceptanceFixtures {
             new Fixture("gold_reward",NaturalEntryPlan.Type.GOLD,null,256,"专用原生奖励房、多人离开与关闭"),
             nativeRoom("bamboo_unstable",NaturalEntryPlan.Type.UNSTABLE,3,"dungeon/chain_t","竹门外观、固定测试等级III与多人关闭"),
             nativeRoom("jungle_riddle",NaturalEntryPlan.Type.DARK_OAK,3,"dungeon/jungle_riddle_fixed","42 黏性活塞谜题房、机械档案验证与受信任运动"),
-            nativeRoom("telecom_lab",NaturalEntryPlan.Type.OAK,2,"lab/telecommunication","48 活塞/观察者/校音传感器通信机关、四裂隙与内部连接"));
+            nativeRoom("telecom_lab",NaturalEntryPlan.Type.OAK,2,"lab/telecommunication","48 活塞/观察者/校音传感器通信机关、四裂隙与内部连接"),
+            wdaCatalogEntry("camp_i",NaturalEntryPlan.Type.CHERRY,1,"merchant_campsite","I级对照：本轮候选配置、原友好/中立NPC、地图箱与通路"),
+            wdaCatalogEntry("camp_ii",NaturalEntryPlan.Type.OAK,2,"merchant_campsite","II级对照：同结构种子下NPC被替代为核对位置的僵尸"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {
@@ -36,5 +41,23 @@ public final class AcceptanceFixtures {
         var spec=new DungeonSpec("expedition_bridge:acceptance/"+id,DungeonSpec.Provider.WDA,"dungeons_arise:"+target,Set.of(type.tier),1,
                 new DungeonSpec.Environment(firstFreeY,8,6,depth,surface),exits);
         return new Fixture(id,type,new DungeonCatalog.Choice(type.tier,spec),height,purpose);
+    }
+    /**
+     * Pins the current production catalog entry for this building: the fixture then exercises
+     * the exact candidate configuration (weights, encounters and replacements) of this round.
+     * Both comparison gates share {@link #DEFAULT_SEED}, so the same structure graph generates
+     * in both and only the tier-dependent encounter treatment differs.
+     */
+    private static Fixture wdaCatalogEntry(String id,NaturalEntryPlan.Type type,int tier,String entryFile,String purpose) {
+        DungeonSpec spec;
+        try(var in=AcceptanceFixtures.class.getResourceAsStream("/data/expedition_bridge/expedition_dungeons/"+entryFile+".json")) {
+            if(in==null)throw new IllegalStateException("Missing catalog entry for fixture "+id+": "+entryFile);
+            spec=DungeonSpecJson.read("expedition_bridge:"+entryFile,
+                    JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject());
+        } catch(java.io.IOException failure) {
+            throw new IllegalStateException("Cannot read catalog entry for fixture "+id+": "+entryFile,failure);
+        }
+        if(!spec.tiers().contains(tier))throw new IllegalStateException("Fixture tier "+tier+" is not in the catalog entry "+entryFile);
+        return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec),256,purpose);
     }
 }

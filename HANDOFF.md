@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-11-29 本轮（DS 侧，按用户复核收口）：敌对替代样例加固——替代类型白名单（首版仅 minecraft:zombie）前移到目录加载；替代生成改整组落点预检（边界/脚下支撑/空气/流体/实际碰撞体/相互重叠）与中途失败回滚；新增 `camp_i`/`camp_ii` I/II 固定对照门（同结构种子 20261104、铆定生产候选条目），对照命令与成功条件写入 [B1 小测](work/l13/WDA_RUNTIME_BATCH1.md)。全量 496 项测试与打包通过，未安装未实机，正式池与自然入口继续关闭。回执 [hostile-replacement-hardening-build.json](work/l13/audit/hostile-replacement-hardening-build.json)，批次说明见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。下一批候选见 [NEXT_TASK.md](NEXT_TASK.md)。
+
 2026-11-29 本轮（DS 侧）：商人营地敌对替代样例静态交付——`hostile_replace` 令牌 + `encounter_replacements` 名册；商人营地 II 级在原友好/中立 NPC 位置 1:1 生成持久僵尸，I 级保留原 NPC，III～V 仍只过滤；替代只在首次生成执行，重进不重复；位置/确定性/快照往返均有测试。新增 EncounterPolicyTest 5 项（原 4 项保留），全量 494 项通过，编译与打包成功，未安装未实机，正式池与自然入口继续关闭。回执 [hostile-replacement-example-build.json](work/l13/audit/hostile-replacement-example-build.json)，批次说明见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。实机对照并入下轮合并小测；样例通过后再扩展其他图与等级。下一批候选见 [NEXT_TASK.md](NEXT_TASK.md)。
 
 2026-11-29 用户恢复隔离实验，条件成熟可提出合并测试，无需等待另一次总开关授权。当前收尾：正式配置 31 条（29 WDA + 2 原生：chain_t、cage_monolithless），重算档内均权且精确保持各级 S/M/L/X 概率，目录测试校验两个提供者。20 项定向测试、编译及打包通过。JAR SHA-256 2A79C9C5AF302204E4C9375952B9B98AC0BB8392AFC8CD17E89D18CEA43FD9D2，未安装未实机，正式池和自然入口关闭。四图当前只过滤 NPC，敌对替代已实现商人营地样例（见上条），其余图与等级待扩展。

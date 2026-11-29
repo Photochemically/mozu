@@ -117,4 +117,11 @@ class EncounterPolicyTest {
                 Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),
                 Map.of(2,List.of("not-an-entity-id"))));
     }
+
+    @Test void replacementTypesAreReviewGatedToTheAuditedMeleeRoster() {
+        assertTrue(EncounterPolicy.reviewedReplacement("minecraft:zombie"));
+        for(var id:List.of("minecraft:skeleton","minecraft:creeper","minecraft:husk","minecraft:zombified_piglin",
+                "minecraft:villager","minecraft:iron_golem","born_in_chaos_v1:nightmare_stalker"))
+            assertFalse(EncounterPolicy.reviewedReplacement(id),id+" has no position audit yet");
+    }
 }

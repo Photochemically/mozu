@@ -51,6 +51,12 @@
 | crimson_keep | V绯红 | `dungeons_arise:keep_kayra` | 超高完整城堡、岩岛、4出口及首次生成负载 |
 | gold_reward | 金门 | 原专用 `dimdoors:dungeon/upwards_t_treasure` | 原奖励房、多人参与记录与全员离开后关闭 |
 | bamboo_unstable | 竹门 | 固定测试等级III、`dimdoors:dungeon/chain_t` | 竹门外观、不稳定进出概率及多人关闭 |
+| jungle_riddle | III深色橡木 | `dimdoors:dungeon/jungle_riddle_fixed` | 42 黏性活塞谜题房、机械档案验证与受信任运动 |
+| telecom_lab | II橡木 | `dimdoors:lab/telecommunication` | 48 活塞/观察者/校音传感器通信机关、四裂隙与内部连接 |
+| camp_i | I樱花 | 生产候选条目 `expedition_bridge:merchant_campsite` I 级 | I 级对照：原友好/中立 NPC 保留、地图箱与通路 |
+| camp_ii | II橡木 | 生产候选条目 `expedition_bridge:merchant_campsite` II 级 | II 级对照：同结构种子下 NPC 被替代为核对位置的僵尸 |
+
+`camp_i` 与 `camp_ii` 铆定本轮生产候选条目（不是 acceptance/ 测试配置）：两者用同一默认种子 `20261104`，生成同一结构图，只有等级遭遇处理不同。验收命令与成功条件见 [B1 小测](WDA_RUNTIME_BATCH1.md) 的「商人营地 I/II 级敌对替代对照」；旧 `oak_camp` 仍是旧测试配置，不能代替新名册的验收。
 
 原生案例取自DD默认房间包，需该包实际启用。原静态目录记录小房间1处裂隙、chain_t三处裂隙；不把模板上的裂隙数量视为已验证可达路线。金门不进入普通候选池。
 

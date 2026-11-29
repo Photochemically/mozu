@@ -19,7 +19,11 @@ class AcceptanceFixturesTest {
             var record=f.record(new PortalRecord.Site("minecraft:overworld",x,70,4),AcceptanceFixtures.DEFAULT_SEED);x+=16;
             assertNull(record.destination());assertEquals(PortalRecord.Phase.NEW,record.phase());assertTrue(record.visits().snapshot().isEmpty());
             if(record.kind()==PortalKind.GOLD)assertNull(record.selection());
-            else {assertEquals(f.choice(),record.selection());assertTrue(record.selection().content().id().startsWith("expedition_bridge:acceptance/"));}
+            else {assertEquals(f.choice(),record.selection());
+                if(f.id().equals("camp_i")||f.id().equals("camp_ii"))
+                    assertEquals("expedition_bridge:merchant_campsite",record.selection().content().id(),
+                            "comparison gates pin the current production catalog entry");
+                else assertTrue(record.selection().content().id().startsWith("expedition_bridge:acceptance/"));}
             data.add(record);
         }
         var restored=ExpeditionSavedData.load(data.save(new CompoundTag()));
@@ -67,6 +71,29 @@ class AcceptanceFixturesTest {
         var unstable=AcceptanceFixtures.all().stream().filter(f->f.door()==NaturalEntryPlan.Type.UNSTABLE).findFirst().orElseThrow();
         assertEquals(3,unstable.choice().tier());assertTrue(unstable.door().block.endsWith("minecraft_bamboo_door"));
     }
+    @Test void merchantCampComparisonGatesShareStructureSeedAndThisRoundsConfig() {
+        var tierI=AcceptanceFixtures.all().stream().filter(f->f.id().equals("camp_i")).findFirst().orElseThrow();
+        var tierII=AcceptanceFixtures.all().stream().filter(f->f.id().equals("camp_ii")).findFirst().orElseThrow();
+        assertEquals(NaturalEntryPlan.Type.CHERRY,tierI.door());assertEquals(NaturalEntryPlan.Type.OAK,tierII.door());
+        assertEquals(1,tierI.choice().tier());assertEquals(2,tierII.choice().tier());
+        assertEquals(tierI.choice().content(),tierII.choice().content(),"both gates pin the same production entry");
+        // Same structure seed through the default; the same structure graph must generate in both.
+        var p1=tierI.record(new PortalRecord.Site("minecraft:overworld",100,70,100),AcceptanceFixtures.DEFAULT_SEED);
+        var p2=tierII.record(new PortalRecord.Site("minecraft:overworld",200,70,200),AcceptanceFixtures.DEFAULT_SEED);
+        assertEquals(p1.seed(),p2.seed());
+        assertEquals(p1.selection().content().target(),p2.selection().content().target());
+        // Tier I keeps the original NPCs; tier II filters and replaces with the audited melee roster.
+        var spec=tierII.choice().content();
+        assertTrue(spec.encounters().get(1)==null || spec.encounters().get(1).isEmpty(),"tier I has no encounter override");
+        assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),spec.encounters().get(2));
+        assertEquals(List.of("minecraft:zombie"),spec.encounterReplacements().get(2));
+        assertTrue(EncounterPolicy.reviewedReplacement("minecraft:zombie"));
+        assertFalse(EncounterPolicy.reviewedReplacement("minecraft:skeleton"),"the first batch only opens the audited zombie");
+        assertFalse(EncounterPolicy.reviewedReplacement("minecraft:cow"),"friendly mobs are never reviewed replacements");
+        for(int tier=3;tier<=5;tier++)
+            assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(tier),"higher tiers stay drop-only for now");
+    }
+
     @Test void keepTestTerrainAlignsWithOriginalLowFloorWithoutCroppingTheTallTemplate() throws Exception {
         var fixture=AcceptanceFixtures.all().stream().filter(f->f.id().equals("crimson_keep")).findFirst().orElseThrow();
         var e=fixture.choice().content().environment();
