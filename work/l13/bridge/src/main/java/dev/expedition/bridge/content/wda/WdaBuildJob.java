@@ -328,7 +328,10 @@ final class WdaBuildJob {
                     || !world.getFluidState(pos).isEmpty() || !world.getFluidState(pos.above()).isEmpty())
                 throw new IllegalStateException("Hostile replacement position is obstructed at "+pos);
             int index=EncounterPolicy.replacementIndex(roster,portal.seed(),pos.getX(),pos.getY(),pos.getZ());
-            var id=net.minecraft.resources.ResourceLocation.parse(roster.get(index));
+            var selected=roster.get(index);
+            if(!EncounterPolicy.reviewedReplacement(selected))
+                throw new IllegalStateException("Unreviewed replacement in saved encounter roster: "+selected);
+            var id=net.minecraft.resources.ResourceLocation.parse(selected);
             var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id);
             if(type==null)throw new IllegalStateException("Replacement roster entity is not registered: "+id);
             var created=type.create(world);
@@ -337,15 +340,15 @@ final class WdaBuildJob {
             long h=portal.seed() ^ (pos.getX()*0x9E3779B97F4A7C15L) ^ (pos.getY()*0xC2B2AE3D27D4EB4FL) ^ (pos.getZ()*0x165667B19E3779F9L);
             mob.moveTo(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5,Math.floorMod(h,360),0.0f);
             var body=mob.getBoundingBox();
-            for(var p:BlockPos.betweenClosed(BlockPos.containing(body.minX,body.minY,body.minZ),
-                    BlockPos.containing(body.maxX,body.maxY,body.maxZ))) {
-                var shape=world.getBlockState(p).getCollisionShape(world,p);
-                if(!shape.isEmpty() && net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(shape,
-                        net.minecraft.world.phys.shapes.Shapes.create(body),net.minecraft.world.phys.shapes.BooleanOp.AND))
-                    throw new IllegalStateException("Replacement collides with world geometry at "+p+" for "+pos);
+            var min=BlockPos.containing(body.minX,body.minY,body.minZ);
+            var max=BlockPos.containing(Math.nextDown(body.maxX),Math.nextDown(body.maxY),Math.nextDown(body.maxZ));
+            if(!bounds.contains(min.getX(),min.getY(),min.getZ()) || !bounds.contains(max.getX(),max.getY(),max.getZ()))
+                throw new IllegalStateException("Replacement body extends outside reserved space at "+pos);
+            if(!world.noCollision(mob,body))
+                throw new IllegalStateException("Replacement body is obstructed at "+pos);
+            for(var p:BlockPos.betweenClosed(min,max))
                 if(!world.getFluidState(p).isEmpty())
                     throw new IllegalStateException("Replacement would start inside fluid at "+p+" for "+pos);
-            }
             for(var other:candidates)
                 if(other.getBoundingBox().intersects(body))
                     throw new IllegalStateException("Replacement entities overlap between "+other.blockPosition()+" and "+pos);
