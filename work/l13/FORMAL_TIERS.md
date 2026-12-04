@@ -78,7 +78,7 @@ B3 点数预算机制落地（机制先行，正式数值待样例验证后定�
 
 - **预算与角色池**：`encounter_budget` 可选字段按等级配置点数预算与角色池——角色限定 {melee, ranged, elite}，每条角色含点数成本、抽取权重、数量上限与实体选择（仅允许已审查替代类型）；预算与普通 1:1 名册同层互斥，且必须与 hostile_only 同层成对。目录加载时校验角色实体已注册。
 - **确定性选队**：`EncounterBudget.select` 纯函数——同种子/同输入选同一小队；角色带权抽取、逐角色上限、位置数裁剪；预算余量买不起任何可抽角色或全部角色到上限时允许少刷（under-fill），绝不为用完点数越界或堆怪。
-- **原有威胁折减**：放置阶段统计被保留的敌对模板实体，选队前每只按 melee 角色成本折减预算；无 melee 角色则不折减。刷怪笼产物与自然补刷仍不进入预算（来源分离见 SPAWN_SCALING_REVIEW.md）。
+- **原有威胁折减**：放置阶段统计被保留的敌对模板实体，选队前每只按 melee 角色成本折减预算；无 melee 角色时按最便宜角色的点数折减。已有威胁达到预算时，剩余点数归零。刷怪笼产物与自然补刷仍不进入预算（来源分离见 SPAWN_SCALING_REVIEW.md）。
 - **管线接入**：WdaBuildJob 在预算路径下把过滤位置按 (x,y,z) 确定性排序，小队按序落位；沿用整组落点预检、中途失败回滚与不安全站位确定性隔离；骷髅补弓装备同样适用。重进/重载不重抽（小队只用于首次生成，实体持久存活）。
 - **生产状态**：正式目录条目继续保持已实机验收的普通名册，暂不写预算数值（FormalTierBaselineTest 锁定“生产无预算”）；样例预算只在测试夹具 `expedition_dungeons_test/merchant_campsite.json` III 级（预算 10：melee 僵尸 成本1/权重3/上限6，ranged 骷髅 成本2/权重2/上限2）。正式点数、角色构成与权重待实机样例验证后再写入生产条目。
 - **验证**：新增 EncounterBudgetTest 11 项（确定性/预算与上限边界/位置裁剪/两类少刷/威胁折减/无 melee 不折减/角色确定性/配置顺序无关/校验拒绝）、TierPoolSelectionTest +1（夹具样例铆定）、EncounterSelectionPersistenceTest +1（预算经 JSON 与存档快照往返）；全量 513 项通过（0 失败 0 错误 0 跳过，原 500 + 本批 13），编译与打包成功。JAR 912688 字节，SHA-256 `BEF4887B46D985ABFF966BE2776E19AA8720DF9EC51F1217E3D7AADCC3431DD2`。未安装、未实机。回执 [b3-encounter-budget-build.json](audit/b3-encounter-budget-build.json)。
@@ -111,6 +111,8 @@ B3 小批扩展第一步落地（不建点数预算，预算池为后续批次�
 - `camp_iii`：同种子 III 级营地，替代数量 = 过滤模板实体数；僵尸与骷髅混合且位置确定；骷髅能远程攻击且不穿墙；I/II 级门结果不受影响；重进不刷新、跨重启保留。步骤与成功条件见 [B1 小测](WDA_RUNTIME_BATCH1.md#商人营地-iii-级与修道院-ii-级替代扩展2026-12-04-新增案例待合并实测)。
 - `monastery_ii`：村民与铁傀儡位全部被替代为僵尸，建筑/农园水位/通路/容器保留，`matchesEntities` 核对通过；I 级门保留原 NPC。
 - 同步核对实体来源、落点、精英数量与神化叠加（静态结论见 [SPAWN_SCALING_REVIEW.md](SPAWN_SCALING_REVIEW.md) 2026-12-04 条目与 [b3-replacement-spawn-audit.json](audit/b3-replacement-spawn-audit.json)）。
+
+后续审查修正。预算模式按固定顺序跳过不安全站位，候选耗尽时允许少刷。保留敌对模板实体按 Enemy 分类计数，扣点上限为总预算。刷怪笼尚未接入预算，地图启用预算前仍需核查笼内威胁。
 
 ## 2026-11-29 实现批次：商人营地敌对替代样例（静态交付）
 

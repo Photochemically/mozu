@@ -1,5 +1,7 @@
 # 实际开发进度
 
+B3 预算审查修复。危险站位跳过并顺序尝试其余候选点，候选不足允许少刷。保留敌对模板实体按近战成本折减，无近战时取最低角色成本。扣点封顶，角色权重合计使用长整型。全量 514 项通过，0 失败、0 错误、0 跳过。编译与打包通过。SHA-256 38DE34BD3A7C209B3777CCFD5B534FA2D1088783584AEA4FE86EB2E99BEAFD06。独立预算测试门、刷怪笼威胁和实机验证仍待后续。
+
 2026-12-04 B3 点数预算与候选池机制静态交付（本批）：`encounter_budget` 可选字段（角色池 melee/ranged/elite，每角色成本/权重/上限/实体选择，仅限已审查替代类型）；同层须与 hostile_only 成对且与普通 1:1 名册互斥；确定性选队（同种子同输入同小队），被保留敌对模板实体按 melee 成本先折减预算，逐角色上限与位置数裁剪，预算不足或角色全到上限允许少刷；WdaBuildJob 按 (x,y,z) 排序落位并沿用整组落点预检、失败回滚与骷髅补弓。生产目录暂不写预算数值（待样例验证，FormalTierBaselineTest 锁定），样例预算仅在测试夹具营地 III 级。新增 EncounterBudgetTest 11 项与持久化/夹具断言 2 项，全量 513 项测试通过（0 失败、0 错误、0 跳过，原 500 + 本批 13），编译、jar、reobfJar 成功。JAR 912688 字节，SHA-256 BEF4887B46D985ABFF966BE2776E19AA8720DF9EC51F1217E3D7AADCC3431DD2。未安装、未实机，正式候选池与自然入口继续关闭。回执 [b3-encounter-budget-build.json](work/l13/audit/b3-encounter-budget-build.json)，批次说明见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。
 
 B3 骷髅装备修正。直接加入世界前为替代骷髅设置主手普通弓并将该装备掉落率设为 0。原生 WDA 骷髅与实体战利品表沿用原路径。全量 500 项，0 失败、0 错误、0 跳过，编译与打包通过。SHA-256 1861E7FFE74C3F18C8F162B56B5D6BC8FA1D4DE0E5AB8AAB8E92BAA11F3F2623。实机射箭与掉落随下一轮隔离验收。

@@ -44,7 +44,7 @@ public final class EncounterBudget {
     }
 
     /** Selected squad: points used, threats folded in and the deterministic mob list in placement order. */
-    public record Plan(int budget,int usedBudget,int threatsDeducted,List<String> squad,Map<String,Integer> byRole) {}
+    public record Plan(int budget,int usedBudget,int pointsDeducted,List<String> squad,Map<String,Integer> byRole) {}
 
     private EncounterBudget(){}
 
@@ -54,7 +54,7 @@ public final class EncounterBudget {
     /**
      * Deterministic squad composition within the point budget. Kept hostile template mobs each
      * consume the melee-role cost before any draw (existing threats are folded into the budget;
-     * without a melee role there is no deduction). Draws are weighted among roles that still
+     * the cheapest role is the fallback when melee is absent). Draws are weighted among roles that still
      * have cap room and an affordable cost; the loop under-fills when the budget runs out,
      * every affordable role is capped, or the position count is reached. Same seed, same
      * deduction input and same position count always yield the same squad.
@@ -63,18 +63,15 @@ public final class EncounterBudget {
         if(keptHostileThreats<0)throw new IllegalArgumentException("Negative hostile threat count");
         if(positionCount<0)throw new IllegalArgumentException("Negative position count");
         var melee=cfg.role("melee");
-        int deducted=0;
-        int remaining=cfg.budget();
-        if(melee!=null && keptHostileThreats>0) {
-            deducted=Math.min(keptHostileThreats,remaining/melee.cost());
-            remaining-=deducted*melee.cost();
-        }
+        int threatCost=melee!=null ? melee.cost() : cfg.roles().values().stream().mapToInt(Role::cost).min().orElseThrow();
+        int deducted=(int)Math.min(cfg.budget(),(long)keptHostileThreats*threatCost);
+        int remaining=cfg.budget()-deducted;
         var squad=new ArrayList<String>();
         var counts=new TreeMap<String,Integer>();
         int draw=0;
         while(squad.size()<positionCount && remaining>0) {
             var affordable=new ArrayList<Role>();
-            int totalWeight=0;
+            long totalWeight=0;
             var names=new TreeSet<>(cfg.roles().keySet()); // deterministic role order regardless of map ordering
             for(var name:names) {
                 var role=cfg.roles().get(name);
@@ -84,7 +81,7 @@ public final class EncounterBudget {
             }
             if(affordable.isEmpty())break; // under-fill: budget too small or every role capped
             long h=seed ^ (draw*0x9E3779B97F4A7C15L) ^ 0x5DEECE66DL;
-            int pick=Math.floorMod(h,totalWeight);
+            long pick=Math.floorMod(h,totalWeight);
             Role chosen=null;
             for(var role:affordable) {
                 if(pick<role.weight()){chosen=role;break;}

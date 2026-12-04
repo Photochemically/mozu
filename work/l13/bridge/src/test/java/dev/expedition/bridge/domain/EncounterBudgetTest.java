@@ -69,22 +69,31 @@ class EncounterBudgetTest {
         var cfg=new EncounterBudget.Config(10,Map.of("melee",
                 new EncounterBudget.Role("melee",2,1,5,List.of("minecraft:zombie"))));
         var plan=EncounterBudget.select(cfg,42,2,10);
-        assertEquals(2,plan.threatsDeducted(),"two kept hostile template mobs consume the melee cost each");
+        assertEquals(4,plan.pointsDeducted(),"two kept hostile template mobs consume the melee cost each");
         assertEquals(3,plan.squad().size(),"remaining six points buy exactly three zombies");
         assertEquals(List.of("minecraft:zombie","minecraft:zombie","minecraft:zombie"),plan.squad());
         assertEquals(10,plan.usedBudget(),"deduction plus draws consume the whole budget");
         var capped=EncounterBudget.select(cfg,42,9,10);
-        assertEquals(5,capped.threatsDeducted(),"nine threats saturate the ten-point budget");
+        assertEquals(10,capped.pointsDeducted(),"nine threats saturate the ten-point budget");
         assertTrue(capped.squad().isEmpty(),"nothing is left to draw");
         assertEquals(10,capped.usedBudget());
     }
 
-    @Test void withoutMeleeRoleNoThreatDeductionHappens() {
+    @Test void withoutMeleeRoleUsesCheapestRoleCost() {
         var cfg=new EncounterBudget.Config(4,Map.of("ranged",
                 new EncounterBudget.Role("ranged",2,1,3,List.of("minecraft:skeleton"))));
         var plan=EncounterBudget.select(cfg,42,5,10);
-        assertEquals(0,plan.threatsDeducted());
-        assertEquals(2,plan.squad().size());
+        assertEquals(4,plan.pointsDeducted());
+        assertTrue(plan.squad().isEmpty());
+    }
+
+    @Test void threatCostConsumesPartialRemainderWithoutOverflow() {
+        var cfg=new EncounterBudget.Config(5,Map.of(
+                "melee",new EncounterBudget.Role("melee",2,1,5,List.of("minecraft:zombie")),
+                "ranged",new EncounterBudget.Role("ranged",1,Integer.MAX_VALUE,5,List.of("minecraft:skeleton"))));
+        assertTrue(EncounterBudget.select(cfg,42,3,10).squad().isEmpty());
+        assertEquals(5,EncounterBudget.select(cfg,42,Integer.MAX_VALUE,10).pointsDeducted());
+        assertFalse(EncounterBudget.select(cfg,42,0,10).squad().isEmpty());
     }
 
     @Test void rolePickIsDeterministicPerDraw() {
