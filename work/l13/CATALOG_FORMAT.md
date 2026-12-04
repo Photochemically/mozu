@@ -29,6 +29,8 @@
 | weight | 1～1000000整数 | 在每个兼容等级内的相对权重，不是百分比 |
 | exits | WDA为1～4，原生为0 | WDA的perimeter模式按东、西、北、南选择岛缘出口，start_room／start_deck模式从起始房间和其他原房间选择，start_ladder使用梯脚主入口及其他原船体出口，start_mine使用已验证步行路线的地面入口及其他原组件出口，start_well使用原熔岩井沿外的地面入口及其他原地下房间出口，shore_dive按要求使用1～4处原建筑外干岸出口；原生0表示自动审查原裂隙：保留有效内部连接、改接外部出口，不是无出口 |
 | environment | WDA必填，原生不允许 | 见下表；原生保留自带空间 |
+| encounters | 可选；按等级 1～5 键控的 token 数组，每层非空，token 目前仅 `hostile_only` 与 `hostile_replace` | 等级遭遇覆盖：`hostile_only` 在首次生成时移除友好/中立/被动清单内实体（未知 ID 保留，刷怪笼与后续补刷不动）；`hostile_replace` 必须在同层与 `hostile_only` 成对且同层有 `encounter_replacements` 名册，表示在被移除实体位置 1:1 生成名册怪 |
+| encounter_replacements | 可选；按等级键控的实体 ID 数组，每层非空 | 替代名册：每位置用 种子⊕坐标 确定性抽怪，整批落点预检（边界/脚下支撑/实际碰撞/无流体/互不重叠）全部通过才写世界，失败回滚并隔离实例；只允许已审查类型（当前 zombie/skeleton），名册随选择快照持久化，重进不重复生成 |
 
 | environment字段 | 约束 | 含义 |
 |---|---|---|

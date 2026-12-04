@@ -10,7 +10,8 @@ import java.util.function.Predicate;
  * hostile, and an outdated roster must never delete original content. Passage-critical
  * NPC exceptions are listed in FORMAL_TIERS.md; none are known for the current filtered
  * maps. Per-tier hostile compositions, elite probabilities and combat caps stay with the
- * B3 follow-up and B4 work — this interface only filters NPCs and does not replace them.
+ * B3 follow-up and B4 work — this interface filters first-generation NPCs and, where a
+ * tier configures hostile_replace, replaces the dropped entities at their verified positions.
  *
  * Rules for first-generation template entities only. Spawners keep their original data,
  * later re-spawning stays with the L12/L13 partition rules, and no original template file
@@ -23,11 +24,13 @@ public final class EncounterPolicy {
     public static final String HOSTILE_REPLACE = "hostile_replace";
     private static final Set<String> KNOWN_TOKENS = Set.of(HOSTILE_ONLY,HOSTILE_REPLACE);
     /**
-     * Reviewed replacement types for the first batch. Catalog loading rejects anything else, so
-     * an unreviewed mob — friendly or not — can never reach generation. Grow this set only after
-     * the corresponding template-position audit (FORMAL_TIERS.md).
+     * Reviewed replacement types. Catalog loading rejects anything else, so an unreviewed mob —
+     * friendly or not — can never reach generation. Grow this set only after the corresponding
+     * template-position audit (FORMAL_TIERS.md). Zombie is the audited melee baseline (camp II
+     * runtime-verified 2026-12-04); skeleton is the audited ranged companion: identical footprint
+     * at the audited NPC positions, no terrain griefing, pocket fabric keeps it out of daylight.
      */
-    private static final Set<String> REVIEWED_REPLACEMENTS = Set.of("minecraft:zombie");
+    private static final Set<String> REVIEWED_REPLACEMENTS = Set.of("minecraft:zombie","minecraft:skeleton");
     /**
      * Shipped roster of non-hostile entity ids. Unknown ids are KEPT: modded spawns are
      * predominantly hostile, and an outdated roster must never delete original content.

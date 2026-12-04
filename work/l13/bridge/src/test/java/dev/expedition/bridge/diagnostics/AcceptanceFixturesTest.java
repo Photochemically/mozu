@@ -20,9 +20,12 @@ class AcceptanceFixturesTest {
             assertNull(record.destination());assertEquals(PortalRecord.Phase.NEW,record.phase());assertTrue(record.visits().snapshot().isEmpty());
             if(record.kind()==PortalKind.GOLD)assertNull(record.selection());
             else {assertEquals(f.choice(),record.selection());
-                if(f.id().equals("camp_i")||f.id().equals("camp_ii"))
+                if(Set.of("camp_i","camp_ii","camp_iii").contains(f.id()))
                     assertEquals("expedition_bridge:merchant_campsite",record.selection().content().id(),
                             "comparison gates pin the current production catalog entry");
+                else if(f.id().equals("monastery_ii"))
+                    assertEquals("expedition_bridge:monastery",record.selection().content().id(),
+                            "the reuse gate pins the current production monastery entry");
                 else assertTrue(record.selection().content().id().startsWith("expedition_bridge:acceptance/"));}
             data.add(record);
         }
@@ -74,24 +77,54 @@ class AcceptanceFixturesTest {
     @Test void merchantCampComparisonGatesShareStructureSeedAndThisRoundsConfig() {
         var tierI=AcceptanceFixtures.all().stream().filter(f->f.id().equals("camp_i")).findFirst().orElseThrow();
         var tierII=AcceptanceFixtures.all().stream().filter(f->f.id().equals("camp_ii")).findFirst().orElseThrow();
+        var tierIII=AcceptanceFixtures.all().stream().filter(f->f.id().equals("camp_iii")).findFirst().orElseThrow();
         assertEquals(NaturalEntryPlan.Type.CHERRY,tierI.door());assertEquals(NaturalEntryPlan.Type.OAK,tierII.door());
-        assertEquals(1,tierI.choice().tier());assertEquals(2,tierII.choice().tier());
-        assertEquals(tierI.choice().content(),tierII.choice().content(),"both gates pin the same production entry");
-        // Same structure seed through the default; the same structure graph must generate in both.
+        assertEquals(NaturalEntryPlan.Type.DARK_OAK,tierIII.door());
+        assertEquals(1,tierI.choice().tier());assertEquals(2,tierII.choice().tier());assertEquals(3,tierIII.choice().tier());
+        assertEquals(tierI.choice().content(),tierII.choice().content(),"all camp gates pin the same production entry");
+        assertEquals(tierII.choice().content(),tierIII.choice().content());
+        // Same structure seed through the default; the same structure graph must generate in all three.
         var p1=tierI.record(new PortalRecord.Site("minecraft:overworld",100,70,100),AcceptanceFixtures.DEFAULT_SEED);
         var p2=tierII.record(new PortalRecord.Site("minecraft:overworld",200,70,200),AcceptanceFixtures.DEFAULT_SEED);
-        assertEquals(p1.seed(),p2.seed());
+        var p3=tierIII.record(new PortalRecord.Site("minecraft:overworld",300,70,300),AcceptanceFixtures.DEFAULT_SEED);
+        assertEquals(p1.seed(),p2.seed());assertEquals(p2.seed(),p3.seed());
         assertEquals(p1.selection().content().target(),p2.selection().content().target());
-        // Tier I keeps the original NPCs; tier II filters and replaces with the audited melee roster.
+        assertEquals(p2.selection().content().target(),p3.selection().content().target());
+        // Tier I keeps the original NPCs; tier II filters and replaces with the audited melee roster;
+        // tier III keeps the same filter and adds the audited ranged companion to the mix.
         var spec=tierII.choice().content();
         assertTrue(spec.encounters().get(1)==null || spec.encounters().get(1).isEmpty(),"tier I has no encounter override");
         assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),spec.encounters().get(2));
         assertEquals(List.of("minecraft:zombie"),spec.encounterReplacements().get(2));
+        assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),spec.encounters().get(3));
+        assertEquals(List.of("minecraft:zombie","minecraft:skeleton"),spec.encounterReplacements().get(3));
         assertTrue(EncounterPolicy.reviewedReplacement("minecraft:zombie"));
-        assertFalse(EncounterPolicy.reviewedReplacement("minecraft:skeleton"),"the first batch only opens the audited zombie");
+        assertTrue(EncounterPolicy.reviewedReplacement("minecraft:skeleton"),"the audited ranged companion is open for the III-tier mix");
         assertFalse(EncounterPolicy.reviewedReplacement("minecraft:cow"),"friendly mobs are never reviewed replacements");
+        for(int tier=4;tier<=5;tier++)
+            assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(tier),"tiers IV/V stay drop-only for now");
+    }
+
+    @Test void monasteryReusesTheAuditedReplacementRulesAtTierTwo() {
+        var gate=AcceptanceFixtures.all().stream().filter(f->f.id().equals("monastery_ii")).findFirst().orElseThrow();
+        assertEquals(NaturalEntryPlan.Type.OAK,gate.door());assertEquals(2,gate.choice().tier());
+        var spec=gate.choice().content();
+        assertEquals("expedition_bridge:monastery",spec.id());
+        assertEquals("dungeons_arise:monastery",spec.target());
+        assertTrue(spec.encounters().get(1)==null || spec.encounters().get(1).isEmpty(),"tier I keeps the original monastery NPCs");
+        assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),spec.encounters().get(2));
+        assertEquals(List.of("minecraft:zombie"),spec.encounterReplacements().get(2));
         for(int tier=3;tier<=5;tier++)
-            assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(tier),"higher tiers stay drop-only for now");
+            assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(tier),"monastery III..V stay drop-only for now");
+        assertFalse(EncounterPolicy.keepsTemplateEntity(spec,2,"minecraft:villager"),"villagers are filtered at tier II");
+        assertFalse(EncounterPolicy.keepsTemplateEntity(spec,2,"minecraft:iron_golem"),"neutral golems are filtered at tier II");
+        assertTrue(EncounterPolicy.keepsTemplateEntity(spec,2,"minecraft:zombie"));
+        // Same generic pipeline as the camp: pinned roster + deterministic pick + whole-batch footing check.
+        assertTrue(EncounterPolicy.replacesDroppedEntities(spec,2));
+        assertEquals(List.of("minecraft:zombie"),EncounterPolicy.replacementRoster(spec,2));
+        assertTrue(EncounterPolicy.reviewedReplacement(EncounterPolicy.replacementRoster(spec,2).get(0)));
+        var record=gate.record(new PortalRecord.Site("minecraft:overworld",400,70,400),AcceptanceFixtures.DEFAULT_SEED);
+        assertEquals(AcceptanceFixtures.DEFAULT_SEED,record.seed());
     }
 
     @Test void keepTestTerrainAlignsWithOriginalLowFloorWithoutCroppingTheTallTemplate() throws Exception {

@@ -1,5 +1,7 @@
 # 下一任务：首版五级权重已入候选配置（池关闭），待 B3 后续/B4 与合并实测
 
+2026-12-04 B3 小批扩展静态交付：商人营地 III 级混合替代（僵尸+骷髅，远程/小队配合）+ 修道院 II 级复用已验证僵尸替代规则；替代白名单扩展为 {zombie, skeleton}；新增 camp_iii / monastery_ii 固定对照门（同种子 20261104）。只读核对归档：模板实体/刷怪笼/自然补刷三来源分离，替代怪直写路径不与神化精英/词缀叠加（SPAWN_SCALING_REVIEW.md 2026-12-04、b3-replacement-spawn-audit.json）。全量 500 项测试与打包通过，未安装未实机。下一步候选（等用户安排，不并行擅改）：(1) 把 camp_iii / monastery_ii 与多人、自然入口等待验事项攒成一轮隔离小测（步骤与成功条件见 [B1 小测新案例](work/l13/WDA_RUNTIME_BATCH1.md)）；(2) 继续 B3 点数预算与候选池实现（依据 [B3 后续规划](work/l13/FORMAL_TIERS.md#b3-后续规划怪物点数预算与候选池)）、IV 精英 / V 高威胁精英或首领名册、10 座候选清单地图验证。正式候选池和自然入口继续关闭。
+
 2026-12-04 camp_i / camp_ii 单人隔离对照通过。本轮全量 Gradle 回归已通过。接力从 B3 [怪物点数预算与候选池](work/l13/FORMAL_TIERS.md#b3-后续规划怪物点数预算与候选池) 开始，先做 III 级商人营地，再挑一张模板带友好或中立实体的地图验证规则复用。先核对实体来源、落点、精英上限及神化叠加。正式候选池和自然入口继续关闭。将新案例与多人、自然入口等待验事项分批安排。
 
 2026-11-29 敌对替代样例加固（本批，按用户复核）：替代类型白名单（仅僵尸）前移到目录加载；整组落点预检+失败回滚；新增 camp_i/camp_ii I/II 固定对照门（同结构种子 20261104、铆定生产候选条目），对照命令与成功条件已写入 [B1 小测](work/l13/WDA_RUNTIME_BATCH1.md)。全量 496 项通过、0 失败 0 错误，编译与打包成功。JAR SHA-256 dc45581d2cf45bcacffda5db2f5f2176fe6cddf07017f7167ad75bda6608abf2，未安装未实机。回执 [hostile-replacement-hardening-build.json](work/l13/audit/hostile-replacement-hardening-build.json)。

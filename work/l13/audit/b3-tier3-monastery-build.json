@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-04",
+  "scope": "B3 small extension: merchant camp tier III gains a mixed melee/ranged replacement roster (zombie+skeleton) reusing the runtime-verified whole-batch footing pre-check and rollback; monastery tier II reuses the validated zombie replacement rules on villagers and iron golems. Read-only spawn-source audit confirms template entities, spawners and natural respawn stay separate and replacements do not stack with Apotheosis elites/affixes. Pool and natural entrances stay disabled.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 902643,
+  "sha256": "48E13BE5EA5B2B17EF2EEE9B937DA1C96D1C257D705A24F557A03CD290BE4B64",
+  "baseCommit": "a88450b494fe29bb5ec03c6b7099943fcdda0141",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 500,
+  "testClasses": 109,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 4,
+  "newTestClasses": [
+    "EncounterPolicyTest (+2: tier-III mixed roster decision table and deterministic spread; review-gate table now zombie+skeleton)",
+    "EncounterSelectionPersistenceTest (+1: mixed tier-III roster round-trips through JSON codec and the saved selection snapshot)",
+    "AcceptanceFixturesTest (+1: monastery tier-II reuse gate; comparison-gate test extended to camp_iii with tier-III roster and whitelist assertions)",
+    "FormalTierBaselineTest (assertions updated, no new methods: camp II/III replacements, monastery II replacement)"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "changes": {
+    "merchantCampTierIII": "encounters.3 = hostile_only+hostile_replace, encounter_replacements.3 = [minecraft:zombie, minecraft:skeleton]; uniform deterministic per-position pick, one mob per filtered template entity, melee+ranged squad without any new pipeline code",
+    "skeletonWhitelist": "EncounterPolicy.REVIEWED_REPLACEMENTS extended to {zombie, skeleton} after the position audit (same 0.6x1.99 footprint at the runtime-verified camp NPC spots, no griefing, no pocket skylight, no passage/machinery involvement); catalog loader message updated",
+    "monasteryReuse": "monastery encounters.2 = hostile_only+hostile_replace with [minecraft:zombie], mirroring the runtime-verified camp II pattern; MonasteryLayout.matchesEntities already runs with the same keepType filter",
+    "fixtures": "camp_iii (dark oak, tier III, production merchant_campsite entry) and monastery_ii (oak, tier II, production monastery entry) added; both use DEFAULT_SEED 20261104",
+    "audit": "b3-replacement-spawn-audit.json + SPAWN_SCALING_REVIEW.md 2026-12-04 entry: replacements bypass the natural-spawn pipeline (EntityType.create + Level.addFreshEntity), so Apotheosis elite/boss conversion and affix rolls do not apply; spawner NBT untouched; natural respawn roster separate; elite contribution from replacements = 0",
+    "testDoc": "commands and success conditions for camp_iii and monastery_ii recorded in WDA_RUNTIME_BATCH1.md; catalog format doc now documents encounters/encounter_replacements"
+  },
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Prior runtime evidence: camp_i/camp_ii single-player comparison passed 2026-12-04 (10 zombies, re-entry and restart preserved). camp_iii and monastery_ii are scheduled for the next merged isolated test batch; pool and natural entrances remain closed."
+}

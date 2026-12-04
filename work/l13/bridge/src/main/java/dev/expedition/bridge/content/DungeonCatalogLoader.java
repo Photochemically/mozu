@@ -34,7 +34,7 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         if(roster.filtersLimbo())validateEntityIds(roster.limbo());
         for(var entry:entries)for(var ids:entry.encounterReplacements().values())for(var id:ids) {
             if(!EncounterPolicy.reviewedReplacement(id))
-                throw new IllegalArgumentException("Unreviewed hostile replacement entity "+id+" in "+entry.id()+"; the first batch only allows the audited melee roster");
+                throw new IllegalArgumentException("Unreviewed hostile replacement entity "+id+" in "+entry.id()+"; only the audited replacement roster (melee zombie / ranged skeleton) is allowed");
             DungeonCatalogLoader.validateEntityIds(List.of(net.minecraft.resources.ResourceLocation.parse(id)));
         }
         var candidate=new DungeonCatalog(enabled,entries,weights,roster); // Validate completely before replacing the previous snapshot.

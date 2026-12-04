@@ -72,6 +72,35 @@
 - 先验证 III 级商人营地能形成远程与近战配合，同时保留 I 级原 NPC 和 II 级已验收的替代样例。随后选一张模板内有友好或中立实体的地图，验证预算和名册可复用，正式候选池和自然入口保持关闭。
 - 验证覆盖同种子结果、预算和角色上限、无可用候选或安全站位时的行为、原有威胁的扣减，以及重进和重载后不重复生成。
 
+## 2026-12-04 实现批次：III 级营地遭遇与修道院复用（静态交付）
+
+B3 小批扩展第一步落地（不建点数预算，预算池为后续批次）：在同一营地补 III 级遭遇，并把已验证的替代规则复用到第二张带友好/中立实体的图。正式候选池与自然入口继续关闭。
+
+### 商人营地 III 级：远程与近战小队配合
+
+- 配置：`merchant_campsite` III 级 encounters 增加 `hostile_replace`，`encounter_replacements.3 = [minecraft:zombie, minecraft:skeleton]`；II 级名册不变（纯近战僵尸，已实机验收），I 级继续保留原 NPC，IV～V 保持 hostile_only 只过滤。
+- 名册语义：每位置仍 1:1 生成一只，用现有 `种子⊕坐标` 确定性从名册抽怪——营地内自然形成近战+远程混合小队；精确的远程占比与角色上限属点数预算批次，不在本批锁定。
+- 骷髅位置审查（白名单扩展依据）：骷髅与僵尸同体积（0.6×1.99），在已实机验收的营地 NPC 站位（两格空气+稳固支撑）同样成立；无地形破坏行为；口袋无直射天光（僵尸持久性已实机验证，日晒条件同样不适用）；远程 AI 在开阔营地可用；不参与通路或机关。据此 `EncounterPolicy.REVIEWED_REPLACEMENTS` 扩展为 {zombie, skeleton}；其余未审核类型（苦力怕、尸壳、猪灵等）继续在目录加载时拒绝。
+- 沿用全部既有护栏：整组落点预检（边界/脚下支撑/两格空气/无流体/实际碰撞体/互不重叠）、中途失败回滚、不安全站位确定性隔离、替代只在首次生成执行、重进/重载不重复。
+
+### 修道院 II 级：替代规则复用验证
+
+- 选图依据：`monastery` 同时含友好村民与中立铁傀儡两类模板实体（NON_HOSTILE 覆盖两类的过滤），且 WdaBuildJob 已有 keepType 感知的 `matchesEntities` 精确核对，是最强的复用验证对象；其他候选（绿林酒馆无实体核对、蘑菇村庄仅海龟）留待后续扩展。
+- 配置：`monastery` II 级 = hostile_only+hostile_replace，名册 `[minecraft:zombie]`（镜像已实机验收的营地 II 级规则）；I 级保留原 NPC，III～V 保持 hostile_only。
+- 复用证明：替代管线（WdaBuildJob.spawnReplacements）与策略函数（EncounterPolicy）为全图通用，修道院无需任何新代码路径；同目录校验、白名单、整组预检与回滚自动适用。铁傀儡位（2.7 高实体）替换 1.99 高僵尸空间富余，村民位与营地 NPC 位同构。
+
+### 验收夹具与测试
+
+- 新增 `camp_iii`（III 级深色橡木门）与 `monastery_ii`（II 级橡木门）两个固定对照门，均铆定生产候选条目与默认结构种子 20261104：camp_i/ii/iii 同种子同图仅遭遇处理不同；monastery_ii 与营地门同种子验证规则可移植。
+- 测试：EncounterPolicyTest 更新白名单决策表并新增 III 级混合名册两项；EncounterSelectionPersistenceTest 新增混合名册 JSON/存档往返；FormalTierBaselineTest 更新四图遭遇断言（营地 II/III 替代、修道院 II 替代）；AcceptanceFixturesTest 扩展三营地门对照与修道院复用断言。
+- 全量 500 项测试通过、0 失败 0 错误 0 跳过（原 496 + 本批 4），编译、jar、reobfJar 成功。JAR 902643 字节，SHA-256 `48E13BE5EA5B2B17EF2EEE9B937DA1C96D1C257D705A24F557A03CD290BE4B64`。未安装、未实机。回执 [b3-tier3-monastery-build.json](audit/b3-tier3-monastery-build.json)。
+
+### 实机安排（并入下一轮合并小测，不在本批执行）
+
+- `camp_iii`：同种子 III 级营地，替代数量 = 过滤模板实体数；僵尸与骷髅混合且位置确定；骷髅能远程攻击且不穿墙；I/II 级门结果不受影响；重进不刷新、跨重启保留。步骤与成功条件见 [B1 小测](WDA_RUNTIME_BATCH1.md#商人营地-iii-级与修道院-ii-级替代扩展2026-12-04-新增案例待合并实测)。
+- `monastery_ii`：村民与铁傀儡位全部被替代为僵尸，建筑/农园水位/通路/容器保留，`matchesEntities` 核对通过；I 级门保留原 NPC。
+- 同步核对实体来源、落点、精英数量与神化叠加（静态结论见 [SPAWN_SCALING_REVIEW.md](SPAWN_SCALING_REVIEW.md) 2026-12-04 条目与 [b3-replacement-spawn-audit.json](audit/b3-replacement-spawn-audit.json)）。
+
 ## 2026-11-29 实现批次：商人营地敌对替代样例（静态交付）
 
 首个替代样例落地（先验一张图，再扩展）：商人营地 II 级在原友好/中立 NPC 位置 1:1 生成敌对怪，替代普通近战基线。

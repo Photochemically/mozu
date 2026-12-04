@@ -66,6 +66,31 @@ class EncounterSelectionPersistenceTest {
         assertFalse(EncounterPolicy.keepsTemplateEntity(loaded.selection().content(), 2, "minecraft:villager"));
     }
 
+    @Test void mixedTierThreeRosterRoundTripsAndKeepsItsPick() {
+        var spec = new DungeonSpec("test:camp", DungeonSpec.Provider.WDA, "dungeons_arise:merchant_campsite",
+                Set.of(1,2,3,4,5), 10, new DungeonSpec.Environment(96,8,6,16,IslandPlan.Surface.GRASS), 2,
+                List.of(),
+                Map.of(3,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),
+                Map.of(3,List.of("minecraft:zombie","minecraft:skeleton")));
+        var json=DungeonSpecJson.write(spec);
+        var read=DungeonSpecJson.read(spec.id(),json);
+        assertEquals(spec,read);
+        assertEquals(List.of("minecraft:zombie","minecraft:skeleton"),read.encounterReplacements().get(3));
+        assertEquals(List.of("hostile_only","hostile_replace"),
+                json.getAsJsonObject("encounters").getAsJsonArray("3").asList().stream().map(v->v.getAsString()).toList());
+        // A tier-III pinned selection survives save/reload with the mixed roster intact.
+        var portal=new PortalRecord(UUID.randomUUID(),PortalKind.EXPLORATION,3,
+                new PortalRecord.Site("minecraft:overworld",0,70,0),42);
+        portal.selectContent(new DungeonCatalog.Choice(3,spec));
+        var data=new ExpeditionSavedData();data.add(portal);
+        var loaded=ExpeditionSavedData.load(data.save(new CompoundTag())).get(portal.id());
+        assertEquals(3,loaded.effectiveTier());
+        assertTrue(EncounterPolicy.replacesDroppedEntities(loaded.selection().content(),3));
+        assertEquals(List.of("minecraft:zombie","minecraft:skeleton"),
+                loaded.selection().content().encounterReplacements().get(3));
+        assertFalse(EncounterPolicy.replacesDroppedEntities(loaded.selection().content(),2));
+    }
+
     @Test void unknownEncounterTokensAreRejectedWhenReadingNewConfigurations() {
         var bad = JsonParser.parseString("""
                 {"schema":1,"provider":"wda","target":"dungeons_arise:merchant_campsite",

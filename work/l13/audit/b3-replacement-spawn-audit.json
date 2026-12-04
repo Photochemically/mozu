@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-04",
+  "scope": "B3 small extension, read-only spawn-source audit: template entities vs spawners vs natural respawn for the hostile replacement pipeline, and elite count / Apotheosis stacking around replacement spawns. No world writes, no gameplay changes.",
+  "batch": "merchant_campsite tier III mixed roster [zombie, skeleton]; monastery tier II roster [zombie] reuse",
+  "codeReferences": {
+    "replacementPipeline": "work/l13/bridge/src/main/java/dev/expedition/bridge/content/wda/WdaBuildJob.java#spawnReplacements",
+    "templateEntityFilter": "work/l13/bridge/src/main/java/dev/expedition/bridge/content/wda/IslandPlacementRegion.java#addFreshEntity/addFreshEntityWithPassengers",
+    "policy": "work/l13/bridge/src/main/java/dev/expedition/bridge/domain/EncounterPolicy.java",
+    "catalogValidation": "work/l13/bridge/src/main/java/dev/expedition/bridge/content/DungeonCatalogLoader.java",
+    "respawnGuard": "work/l13/bridge/src/main/java/dev/expedition/bridge/domain/InstanceRespawnRoster.java",
+    "priorReview": "work/l13/SPAWN_SCALING_REVIEW.md",
+    "priorEvidence": "work/l13/audit/spawn-sources-review.json"
+  },
+  "conclusions": {
+    "templateEntities": {
+      "path": "WDA template NBT entities are placed through IslandPlacementRegion.addFreshEntity / addFreshEntityWithPassengers. The keepEntity predicate (EncounterPolicy.keepsTemplateEntity) drops friendly/neutral/passive ids at hostile_only tiers and records their block positions. Filtering is in-memory at placement time; original template files and spawner block entity data are untouched.",
+      "replacement": "After the whole structure is placed, spawnReplacements() picks one reviewed mob per recorded position with seed^coordinate determinism, pre-validates the ENTIRE batch (reservation bounds, sturdy footing, real collision body, no fluids, no overlap) before any world write, and rolls already-spawned mobs back if a mid-batch registration fails. Unsafe footing searches the deterministic +/-2 Manhattan neighborhood first at the original cell.",
+      "eliteImpact": "Replacement mobs are created via EntityType.create and added with Level.addFreshEntity: they bypass the natural-spawn pipeline (no MobSpawnType.NATURAL finalize/special spawn). Apotheosis elite/boss conversion and affix rolls hook natural spawns; the replacements therefore stay plain, persistent, unaffixed zombies/skeletons. Elite contribution from replacements = 0."
+    },
+    "spawners": {
+      "path": "Spawner data lives in block entities (minecraft:mob_spawner), not in the entity path the filter covers. EncounterPolicy never reads or rewrites spawner NBT; the B3 pipeline leaves spawner candidates and their data exactly as placed by the original template.",
+      "eliteImpact": "Spawner output is not part of the replacement budget. Apotheosis rogue spawners cannot generate inside pockets (blank generator places no features, per spawn-sources-review.json)."
+    },
+    "naturalRespawn": {
+      "path": "Instance natural spawning is a separate path guarded by InstanceRespawnRoster (respawn_roster filters NATURAL candidates per pocket tier / limbo only). Replacement mobs are not inserted into any natural spawn list and do not participate in later respawn rolls.",
+      "eliteImpact": "The instance respawn table is non-empty because Born in Chaos injects 43 forge:any biome entries that match dangerous_black_void (spawn-sources-review.json). Apotheosis boss natural spawn dimension table excludes dungeon_pockets; elite structures do not generate in pockets. Net static conclusion: inside a managed pocket, Apotheosis elites can only arise from natural respawn rolls if a future dimension table entry or injection changes — currently none is evidenced."
+    },
+    "stacking": {
+      "statement": "Replacement spawns do not stack with Apotheosis affixes or elite/boss conversion; they are plain mobs with persistence. No BiC / Mutant / InControl modification applies to the addFreshEntity path (InControl rules are empty in the instance; Mutant replacement is weight-based on natural spawn tables)."
+    },
+    "eliteCounts": {
+      "statement": "There is no bridge-side elite budget yet (point-budget pool is the next B3 follow-up). Current replacement count is 1:1 with filtered template entities and is therefore bounded by the template; the tier III camp roster does not add extra budget or caps. Runtime verification of Apotheosis behavior in-pocket (natural respawn elite occurrence, if any) stays on the merged small-test list."
+    },
+    "pendingRuntime": [
+      "Whether any mod listens to EntityJoinLevelEvent for arbitrary-entity reinforcement (bytecode-level; config-surface evidence says none of BiC/Mutant/Apotheosis/InControl do).",
+      "Observed count of zombies vs skeletons in camp_iii (deterministic per seed+coordinates, verified in-game by region counting).",
+      "Monastery tier II placement with villagers and iron golems filtered and replaced (matchesEntities check runs with the same keepType)."
+    ]
+  }
+}

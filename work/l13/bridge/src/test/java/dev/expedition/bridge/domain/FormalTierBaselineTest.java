@@ -123,14 +123,20 @@ class FormalTierBaselineTest {
                 assertEquals(Set.of(2,3,4,5),overrides.keySet(),name+" uses hostile_only at II..V only");
                 for(int tier=2;tier<=5;tier++) {
                     var tokens=overrides.get(tier);
-                    if(name.equals("merchant_campsite") && tier==2)
+                    boolean replaces=(name.equals("merchant_campsite") && (tier==2||tier==3))
+                            || (name.equals("monastery") && tier==2);
+                    if(replaces)
                         assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),tokens,
-                                "the hostile replacement example is tier II of the merchant camp");
-                    else assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),tokens);
+                                name+" tier "+tier+" filters and replaces dropped NPCs");
+                    else assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),tokens,name+" tier "+tier);
                 }
                 if(name.equals("merchant_campsite")) {
+                    assertEquals(Map.of(2,List.of("minecraft:zombie"),
+                                    3,List.of("minecraft:zombie","minecraft:skeleton")),spec.encounterReplacements(),
+                            "camp tier II uses plain melee zombies; tier III adds the audited ranged mix");
+                } else if(name.equals("monastery")) {
                     assertEquals(Map.of(2,List.of("minecraft:zombie")),spec.encounterReplacements(),
-                            "tier II replacements use plain melee zombies only");
+                            "monastery tier II reuses the runtime-verified zombie replacement roster");
                 } else assertTrue(spec.encounterReplacements().isEmpty(),name+" has no replacement roster yet");
             }
         }

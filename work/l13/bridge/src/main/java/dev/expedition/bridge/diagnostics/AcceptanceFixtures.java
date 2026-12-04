@@ -30,7 +30,9 @@ public final class AcceptanceFixtures {
             nativeRoom("jungle_riddle",NaturalEntryPlan.Type.DARK_OAK,3,"dungeon/jungle_riddle_fixed","42 黏性活塞谜题房、机械档案验证与受信任运动"),
             nativeRoom("telecom_lab",NaturalEntryPlan.Type.OAK,2,"lab/telecommunication","48 活塞/观察者/校音传感器通信机关、四裂隙与内部连接"),
             wdaCatalogEntry("camp_i",NaturalEntryPlan.Type.CHERRY,1,"merchant_campsite","I级对照：本轮候选配置、原友好/中立NPC、地图箱与通路"),
-            wdaCatalogEntry("camp_ii",NaturalEntryPlan.Type.OAK,2,"merchant_campsite","II级对照：同结构种子下NPC被替代为核对位置的僵尸"));
+            wdaCatalogEntry("camp_ii",NaturalEntryPlan.Type.OAK,2,"merchant_campsite","II级对照：同结构种子下NPC被替代为核对位置的僵尸"),
+            wdaCatalogEntry("camp_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite","III级对照：同种子营地补远程/小队混合替代（僵尸+骷髅），I/II 样例不变"),
+            wdaCatalogEntry("monastery_ii",NaturalEntryPlan.Type.OAK,2,"monastery","复用验证：修道院II级沿用已验收僵尸替代规则（村民/铁傀儡位），I级保留原NPC"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {

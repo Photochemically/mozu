@@ -118,10 +118,38 @@ class EncounterPolicyTest {
                 Map.of(2,List.of("not-an-entity-id"))));
     }
 
-    @Test void replacementTypesAreReviewGatedToTheAuditedMeleeRoster() {
+    @Test void replacementTypesAreReviewGatedToTheAuditedRoster() {
         assertTrue(EncounterPolicy.reviewedReplacement("minecraft:zombie"));
-        for(var id:List.of("minecraft:skeleton","minecraft:creeper","minecraft:husk","minecraft:zombified_piglin",
+        assertTrue(EncounterPolicy.reviewedReplacement("minecraft:skeleton"));
+        for(var id:List.of("minecraft:creeper","minecraft:husk","minecraft:zombified_piglin","minecraft:spider",
                 "minecraft:villager","minecraft:iron_golem","born_in_chaos_v1:nightmare_stalker"))
             assertFalse(EncounterPolicy.reviewedReplacement(id),id+" has no position audit yet");
+    }
+
+    @Test void tierThreeMixedRosterCombinesMeleeAndRangedWithoutTouchingOtherTiers() {
+        var mixed=replacementSpec(
+                Map.of(3,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),
+                Map.of(3,List.of("minecraft:zombie","minecraft:skeleton")));
+        assertTrue(EncounterPolicy.replacesDroppedEntities(mixed,3));
+        for(int tier:new int[]{1,2,4,5})assertFalse(EncounterPolicy.replacesDroppedEntities(mixed,tier));
+        assertEquals(List.of("minecraft:zombie","minecraft:skeleton"),EncounterPolicy.replacementRoster(mixed,3));
+        assertTrue(EncounterPolicy.replacementRoster(mixed,2).isEmpty());
+        assertFalse(EncounterPolicy.keepsTemplateEntity(mixed,3,"minecraft:villager"));
+        assertTrue(EncounterPolicy.keepsTemplateEntity(mixed,3,"minecraft:skeleton"));
+    }
+
+    @Test void mixedRosterSpreadsDeterministicallyAcrossPositions() {
+        var roster=List.of("minecraft:zombie","minecraft:skeleton");
+        var seen=new HashSet<String>();
+        for(int i=0;i<200;i++) {
+            int x=(i*7)-100,y=i%5-2,z=(i*13)%11-5;
+            int index=EncounterPolicy.replacementIndex(roster,20261104L,x,y,z);
+            assertEquals(index,EncounterPolicy.replacementIndex(roster,20261104L,x,y,z),
+                    "same position and seed never re-roll");
+            assertTrue(index>=0 && index<roster.size());
+            seen.add(roster.get(index));
+        }
+        assertEquals(Set.of("minecraft:zombie","minecraft:skeleton"),seen,
+                "the mixed roster must produce both melee and ranged over template positions");
     }
 }

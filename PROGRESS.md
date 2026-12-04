@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-12-04 B3 小批扩展静态交付（本批）：商人营地 III 级加入远程/小队混合替代（`encounter_replacements.3 = [minecraft:zombie, minecraft:skeleton]`，每位置用 种子⊕坐标 确定性抽怪，沿用整组落点预检与失败回滚）；替代白名单按位置审查扩展为 {zombie, skeleton}；修道院 II 级复用已验证僵尸替代规则（村民/铁傀儡位，`matchesEntities` 同 keepType 核对）；新增 `camp_iii`（III 级深色橡木门）与 `monastery_ii`（II 级橡木门）固定对照门（同种子 20261104、铆定生产条目）。只读核对归档：模板实体/刷怪笼/自然补刷三来源互不干涉，替代怪经 `EntityType.create + addFreshEntity` 直写、不经自然生成管线，神化精英/词缀不叠加，精英贡献为 0（见 [SPAWN_SCALING_REVIEW.md](work/l13/SPAWN_SCALING_REVIEW.md) 2026-12-04 条目与 [b3-replacement-spawn-audit.json](work/l13/audit/b3-replacement-spawn-audit.json)）。全量 500 项测试通过（0 失败、0 错误、0 跳过，原 496 + 本批 4），编译、jar、reobfJar 成功。JAR 902643 字节，SHA-256 48E13BE5EA5B2B17EF2EEE9B937DA1C96D1C257D705A24F557A03CD290BE4B64。未安装、未实机，正式候选池与自然入口继续关闭。回执 [b3-tier3-monastery-build.json](work/l13/audit/b3-tier3-monastery-build.json)，批次说明见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。
+
 2026-12-04 营地修复善后回归。源提交 16d8d24，全量 Gradle 测试 496 项，0 失败、0 错误、0 跳过，jar 与 reobfJar 通过。JAR 902382 字节，SHA-256 0528C5BBBF9AE32C1C977CAA27092419DA8A6705BC2DBC5F2B92B4201985D262。本项为构建验证。隔离实测结果见下。
 
 2026-12-04 隔离小测。玩家报告 camp_i 正常。camp_ii 两次均在完成 90/90 结构区块后因模板实体脚下缺少稳固支撑而进入 FAILED。已增加确定性的就近落点检查。40 项定向测试、编译与打包通过。SHA-256 0528C5BBBF9AE32C1C977CAA27092419DA8A6705BC2DBC5F2B92B4201985D262。修复版在同种子新实例 0fe36415-256c-3c67-89e5-c6908a30346b 达到 READY。日志确认过滤 10 个模板实体并生成 10 只持久僵尸。玩家确认通路和返回正常。击杀 2 只后重进，用区域命令计数为 8，退出游戏并重载后仍为 8。两个失败实例保留。
