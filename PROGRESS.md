@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-12-04 隔离小测。玩家报告 camp_i 正常。camp_ii 两次均在完成 90/90 结构区块后因模板实体脚下缺少稳固支撑而进入 FAILED。已增加确定性的就近落点检查。40 项定向测试、编译与打包通过。SHA-256 0528C5BBBF9AE32C1C977CAA27092419DA8A6705BC2DBC5F2B92B4201985D262。修复待实机复测，失败实例保留。
+
 2026-12-02：修复方块局部形状与世界坐标混用，并在读取已保存名册生成实体前复查所选类型。定向测试 40 项通过，编译、jar、reobfJar 成功。SHA-256 3B71B6099F5A7495E2A14D0B3B03735F5E23F9C846639532D11D6B86EA2B3F3C。未安装或实机验证。
 
 2026-11-29 敌对替代样例加固（本批，按用户复核）：(1) 名册校验前移——`EncounterPolicy.reviewedReplacement` 白名单（首版仅 minecraft:zombie）在 DungeonCatalogLoader 配置加载阶段拒绝未审核替代类型（含友好生物），生成期保留已注册+Mob 防御校验。(2) 整组落点预检——全部替代位置先验边界/face-sturdy 脚下支撑/两格空气/无流体/实际碰撞体（Shapes.joinIsNotEmpty AND）/替代实体互不重叠，全过才写世界；注册中途失败 discard 回滚本批并记录原因；不安全站位确定性隔离。(3) 新增 camp_i/camp_ii I/II 固定对照门——铆定生产候选条目 merchant_campsite 与同一结构种子 20261104，I 级无覆盖保留原 NPC、II 级替代僵尸；对照命令与成功条件（数量/位置/地图箱/通路/重进不刷新/跨重启保留）写入 WDA_RUNTIME_BATCH1.md。新增 EncounterPolicyTest 白名单决策表与 AcceptanceFixturesTest 对照门铆定断言；全量 496 项通过、0 失败 0 错误，编译与打包成功。JAR 902132 字节，SHA-256 `dc45581d2cf45bcacffda5db2f5f2176fe6cddf07017f7167ad75bda6608abf2`。未安装、未实机，实机并入下轮合并小测。回执 [hostile-replacement-hardening-build.json](work/l13/audit/hostile-replacement-hardening-build.json)。

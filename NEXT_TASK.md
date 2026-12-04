@@ -1,5 +1,7 @@
 # 下一任务：首版五级权重已入候选配置（池关闭），待 B3 后续/B4 与合并实测
 
+2026-12-04 同批复测从新的 camp_ii 橡木门开始，沿用默认种子 20261104。樱花门已由玩家验证。保留两个失败实例，新门通过后再检查击杀、重进和重载。
+
 2026-12-02：下轮使用 12 月 2 日构建，在隔离世界一次完成 camp_i / camp_ii 对照。记录相对站位、存活数与死亡原因，再测重入及重启。
 
 2026-11-29 敌对替代样例加固（本批，按用户复核）：替代类型白名单（仅僵尸）前移到目录加载；整组落点预检+失败回滚；新增 camp_i/camp_ii I/II 固定对照门（同结构种子 20261104、铆定生产候选条目），对照命令与成功条件已写入 [B1 小测](work/l13/WDA_RUNTIME_BATCH1.md)。全量 496 项通过、0 失败 0 错误，编译与打包成功。JAR SHA-256 dc45581d2cf45bcacffda5db2f5f2176fe6cddf07017f7167ad75bda6608abf2，未安装未实机。回执 [hostile-replacement-hardening-build.json](work/l13/audit/hostile-replacement-hardening-build.json)。

@@ -305,9 +305,9 @@ final class WdaBuildJob {
         };
     }
     /**
-     * Spawns the pinned hostile replacements at the exact positions of the dropped template
+     * Spawns the pinned hostile replacements near the positions of the dropped template
      * entities, after the whole structure is placed. The entire batch is validated before any
-     * world write: reservation bounds, solid footing, two clear blocks, no fluids, real collision
+     * world write: reservation bounds, solid footing, no fluids, real collision
      * body fit and no overlap between replacements. A single unsafe spot quarantines the instance
      * (same seed reproduces the same spot); a mid-batch registration failure rolls the already
      * spawned mobs back and records the reason. Nothing re-runs on re-entry, so counts can never
@@ -322,11 +322,6 @@ final class WdaBuildJob {
         for(var pos:replacedSpawns) {
             if(!bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
                 throw new IllegalStateException("Replacement position outside reserved space at "+pos);
-            if(!world.getBlockState(pos.below()).isFaceSturdy(world,pos.below(),Direction.UP))
-                throw new IllegalStateException("Replacement footing is not solid at "+pos);
-            if(!world.getBlockState(pos).isAir() || !world.getBlockState(pos.above()).isAir()
-                    || !world.getFluidState(pos).isEmpty() || !world.getFluidState(pos.above()).isEmpty())
-                throw new IllegalStateException("Hostile replacement position is obstructed at "+pos);
             int index=EncounterPolicy.replacementIndex(roster,portal.seed(),pos.getX(),pos.getY(),pos.getZ());
             var selected=roster.get(index);
             if(!EncounterPolicy.reviewedReplacement(selected))
@@ -338,20 +333,8 @@ final class WdaBuildJob {
             if(!(created instanceof net.minecraft.world.entity.Mob mob))
                 throw new IllegalStateException("Replacement roster entity is not a mob: "+id);
             long h=portal.seed() ^ (pos.getX()*0x9E3779B97F4A7C15L) ^ (pos.getY()*0xC2B2AE3D27D4EB4FL) ^ (pos.getZ()*0x165667B19E3779F9L);
-            mob.moveTo(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5,Math.floorMod(h,360),0.0f);
-            var body=mob.getBoundingBox();
-            var min=BlockPos.containing(body.minX,body.minY,body.minZ);
-            var max=BlockPos.containing(Math.nextDown(body.maxX),Math.nextDown(body.maxY),Math.nextDown(body.maxZ));
-            if(!bounds.contains(min.getX(),min.getY(),min.getZ()) || !bounds.contains(max.getX(),max.getY(),max.getZ()))
-                throw new IllegalStateException("Replacement body extends outside reserved space at "+pos);
-            if(!world.noCollision(mob,body))
-                throw new IllegalStateException("Replacement body is obstructed at "+pos);
-            for(var p:BlockPos.betweenClosed(min,max))
-                if(!world.getFluidState(p).isEmpty())
-                    throw new IllegalStateException("Replacement would start inside fluid at "+p+" for "+pos);
-            for(var other:candidates)
-                if(other.getBoundingBox().intersects(body))
-                    throw new IllegalStateException("Replacement entities overlap between "+other.blockPosition()+" and "+pos);
+            if(!findReplacementFooting(mob,pos,Math.floorMod(h,360),candidates))
+                throw new IllegalStateException("No safe replacement footing within two blocks of "+pos);
             candidates.add(mob);
         }
         // 2) All spots verified; spawn the batch with rollback on any mid-batch failure.
@@ -371,6 +354,35 @@ final class WdaBuildJob {
         dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                 "Instance {} tier {}: replaced {} filtered template entities with {} persistent hostile encounters",
                 portal.id(),portal.selection().tier(),replacedSpawns.size(),spawnedReplacements);
+    }
+    private boolean findReplacementFooting(net.minecraft.world.entity.Mob mob, BlockPos origin, float yaw,
+                                           List<net.minecraft.world.entity.Mob> candidates) {
+        var bounds=portal.destination().bounds();
+        // Template entities can have fractional feet positions or lack full-block support.
+        // Try the original cell first, then search a small deterministic neighborhood.
+        for(var pos:BlockPos.withinManhattan(origin,2,2,2)) {
+            if(!bounds.contains(pos.getX(),pos.getY()-1,pos.getZ())
+                    || !bounds.contains(pos.getX(),pos.getY()+1,pos.getZ()))continue;
+            var footing=pos.below();
+            if(!world.getBlockState(footing).isFaceSturdy(world,footing,Direction.UP))continue;
+            mob.moveTo(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5,yaw,0.0f);
+            var body=mob.getBoundingBox();
+            var min=BlockPos.containing(body.minX,body.minY,body.minZ);
+            var max=BlockPos.containing(Math.nextDown(body.maxX),Math.nextDown(body.maxY),Math.nextDown(body.maxZ));
+            if(!bounds.contains(min.getX(),min.getY(),min.getZ())
+                    || !bounds.contains(max.getX(),max.getY(),max.getZ())
+                    || !world.noCollision(mob,body)
+                    || candidates.stream().anyMatch(other->other.getBoundingBox().intersects(body)))continue;
+            boolean dry=true;
+            for(var cell:BlockPos.betweenClosed(min,max)) {
+                if(!world.getFluidState(cell).isEmpty()) {
+                    dry=false;
+                    break;
+                }
+            }
+            if(dry)return true;
+        }
+        return false;
     }
     private void rewind() { chunkX=minChunkX;chunkZ=minChunkZ; }
     private boolean advance() {
