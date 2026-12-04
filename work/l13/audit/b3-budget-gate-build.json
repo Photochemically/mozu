@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-04",
+  "scope": "B3 budget follow-up: independent camp_budget comparison gate (acceptance namespace, same structure seed 20261104 and same target building as the camp gates) exercising the point-budget sample (10 pts: melee zombie cost1/weight3/cap6, ranged skeleton cost2/weight2/cap2) while camp_iii keeps the plain runtime-validated roster; read-only spawner-threat audit shows both pilot maps have zero spawner blocks in their reachable templates. Production catalog stays budget-free. Pool and natural entrances stay disabled.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 913686,
+  "sha256": "A4F94FF7B53FD986450BDEBC9F1EA05A5CC801B44213B19590A9951101896E69",
+  "baseCommit": "9a4989318a3a32fdb683ef194353c6aa768e6456",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 515,
+  "testClasses": 110,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 1,
+  "newTestClasses": [
+    "AcceptanceFixturesTest (+1: camp_budget gate pins the budget sample, no plain roster, same seed and target as the camp comparison gates, and the production camp entry stays budget-free)"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "changes": {
+    "campBudgetGate": "AcceptanceFixtures.CAMP_BUDGET_SAMPLE + budgetGate helper: mirrors the production merchant_campsite target/environment/weights under expedition_bridge:acceptance/camp_budget with tier III hostile_only + encounter_budget, keeping the production catalog free of budget numbers",
+    "spawnerThreatAudit": "content-catalog-audit.json: merchant_campsite and monastery reachable templates have spawners=0, spawnerTypes=[], naturalSpawnOverrides={}; embedded entities villager only (camp) and villager+iron_golem (monastery); containers 4 and 6. Same-area spawner threat is zero; only replacement squad and BiC-injected natural respawn remain (SPAWN_SCALING_REVIEW.md 2026-12-04, b3-replacement-spawn-audit.json spawnerThreatForBudgetPilots)",
+    "testDoc": "WDA_RUNTIME_BATCH1.md adds the camp_budget case: squad caps (melee<=6, ranged<=2, <=filtered positions), unsafe spots skipped in fixed order with under-fill, no re-entry re-roll, spawner observation recorded without difficulty tuning",
+    "reviewAdopted": "commit 9a49893 review fixes stay in place (budget path skips unsafe spots instead of quarantining, Enemy-based hostile counting, pointsDeducted semantics, long weight totals)"
+  },
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Prior runtime evidence: camp_i/camp_ii comparison passed 2026-12-04. camp_iii, monastery_ii and camp_budget are queued for the next merged isolated test batch; pool and natural entrances remain closed."
+}

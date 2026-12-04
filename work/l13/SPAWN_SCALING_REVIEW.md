@@ -3,7 +3,7 @@
 2026-12-04 · 只读补充：替代怪来源与精英/神化叠加核对（B3 小批扩展）。逐路径结论与代码引用见 [b3-replacement-spawn-audit.json](audit/b3-replacement-spawn-audit.json)。
 
 - **模板实体（首次生成）**：过滤只在放置期于内存执行（IslandPlacementRegion 实体入口 + EncounterPolicy），原模板文件与刷怪笼方块实体数据不碰。替代怪在整座建筑完成后按被过滤位置 1:1 生成，每位置用 种子⊕坐标 确定性抽怪，整批预检（边界/脚下支撑/实际碰撞/无流体/互不重叠）全部通过才写世界，中途注册失败回滚本批。
-- **刷怪笼**：EncounterPolicy 不读写刷怪笼 NBT；刷怪笼产物不进入替代预算。神化 rogue spawner 无法在口袋内生成（blank 生成器不放置 feature，既有证据）。
+- **刷怪笼**：EncounterPolicy 不读写刷怪笼 NBT；刷怪笼产物不进入替代预算。神化 rogue spawner 无法在口袋内生成（blank 生成器不放置 feature，既有证据）。两个试点图（merchant_campsite / monastery）可达模板内刷怪笼数量为 0（content-catalog-audit.json：spawners=0、spawnerTypes=[]、naturalSpawnOverrides={}）——同区域无刷怪笼威胁；仅存威胁为替代小队与自然补刷（BiC 注入，既有结论）。
 - **自然补刷**：替代怪不加入任何自然生成表；实例补刷表仍含 BiC 43 种 forge:any 注入（既有结论）。respawn_roster 只过滤 NATURAL 候选，与替代管线互不干涉。
 - **精英数量**：替代怪走 `EntityType.create` + `Level.addFreshEntity` 直写路径，不经自然生成管线（无 NATURAL finalize/special spawn）→ 神化精英/首领转换与词缀掷不作用于替代怪，替代怪为无词缀普通怪，精英贡献为 0。替代数量 1:1 受模板实体数约束，无桥接侧点数预算（点数预算属 B3 后续）。
 - **神化叠加**：静态结论为替代怪不与神化强化叠加；口袋内神化精英的唯一潜在来源是自然补刷（当前无证据：boss 自然生成维度表不含 dungeon_pockets，精英结构不在口袋放置）。字节码级“任意 EntityJoinLevelEvent 强化监听”与实机观察留待合并小测。

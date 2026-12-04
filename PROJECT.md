@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-04 B3 预算对照门 camp_budget 就绪（点数预算样例，生产数值仍待验）；两个试点图刷怪笼威胁静态核对为 0；camp_iii / monastery_ii / camp_budget 三个新案例待合并小测。正式候选池与自然入口关闭。
+
 2026-12-04 B3 点数预算与候选池机制落地（`encounter_budget` 角色池/成本/权重/上限/折减/少刷，生产数值待样例验证）；替代白名单 {zombie, skeleton}；camp_iii / monastery_ii 对照门就绪；替代怪来源与神化叠加已归档。正式候选池与自然入口关闭。
 
 2026-12-04 B3 小批扩展：商人营地 III 级混合替代名册（僵尸+骷髅，远程/小队配合），修道院 II 级复用已验证僵尸替代规则；替代白名单扩展为 {zombie, skeleton}；camp_iii / monastery_ii 固定对照门就绪；模板实体/刷怪笼/自然补刷来源与神化叠加已归档。正式候选池与自然入口关闭。

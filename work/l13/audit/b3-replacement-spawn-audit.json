@@ -21,6 +21,9 @@
       "path": "Spawner data lives in block entities (minecraft:mob_spawner), not in the entity path the filter covers. EncounterPolicy never reads or rewrites spawner NBT; the B3 pipeline leaves spawner candidates and their data exactly as placed by the original template.",
       "eliteImpact": "Spawner output is not part of the replacement budget. Apotheosis rogue spawners cannot generate inside pockets (blank generator places no features, per spawn-sources-review.json)."
     },
+    "spawnerThreatForBudgetPilots": {
+      "statement": "Neither budget/roster pilot map carries any spawner threat in the same area: content-catalog-audit.json reachableTemplateTotals for merchant_campsite and monastery are spawners=0, spawnerTypes=[], naturalSpawnOverrides={}; embedded template entities are villagers only (camp) and villagers+iron golems (monastery); containers 4 and 6. Static conclusion: the only non-replacement threats in these instances are natural respawns (BiC injections) — runtime observation still records whatever actually spawns, without tuning difficulty."
+    },
     "naturalRespawn": {
       "path": "Instance natural spawning is a separate path guarded by InstanceRespawnRoster (respawn_roster filters NATURAL candidates per pocket tier / limbo only). Replacement mobs are not inserted into any natural spawn list and do not participate in later respawn rolls.",
       "eliteImpact": "The instance respawn table is non-empty because Born in Chaos injects 43 forge:any biome entries that match dangerous_black_void (spawn-sources-review.json). Apotheosis boss natural spawn dimension table excludes dungeon_pockets; elite structures do not generate in pockets. Net static conclusion: inside a managed pocket, Apotheosis elites can only arise from natural respawn rolls if a future dimension table entry or injection changes — currently none is evidenced."

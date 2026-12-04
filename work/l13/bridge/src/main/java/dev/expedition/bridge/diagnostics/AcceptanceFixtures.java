@@ -10,6 +10,10 @@ import java.util.*;
 /** Engineering cases, NOT the production catalog or approved difficulty assignments. */
 public final class AcceptanceFixtures {
     public static final long DEFAULT_SEED=20261104L;
+    /** B3 point-budget sample for the camp comparison; production numbers stay undecided. */
+    public static final EncounterBudget.Config CAMP_BUDGET_SAMPLE=new EncounterBudget.Config(10,Map.of(
+            "melee",new EncounterBudget.Role("melee",1,3,6,List.of("minecraft:zombie")),
+            "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))));
     public record Fixture(String id,NaturalEntryPlan.Type door,DungeonCatalog.Choice choice,int minimumPocketHeight,String purpose) {
         public PortalRecord record(PortalRecord.Site entrance,long seed) {
             if(!entrance.dimension().equals("minecraft:overworld"))throw new IllegalArgumentException("Test entrance must be in overworld");
@@ -32,7 +36,9 @@ public final class AcceptanceFixtures {
             wdaCatalogEntry("camp_i",NaturalEntryPlan.Type.CHERRY,1,"merchant_campsite","I级对照：本轮候选配置、原友好/中立NPC、地图箱与通路"),
             wdaCatalogEntry("camp_ii",NaturalEntryPlan.Type.OAK,2,"merchant_campsite","II级对照：同结构种子下NPC被替代为核对位置的僵尸"),
             wdaCatalogEntry("camp_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite","III级对照：同种子营地补远程/小队混合替代（僵尸+骷髅），I/II 样例不变"),
-            wdaCatalogEntry("monastery_ii",NaturalEntryPlan.Type.OAK,2,"monastery","复用验证：修道院II级沿用已验收僵尸替代规则（村民/铁傀儡位），I级保留原NPC"));
+            wdaCatalogEntry("monastery_ii",NaturalEntryPlan.Type.OAK,2,"monastery","复用验证：修道院II级沿用已验收僵尸替代规则（村民/铁傀儡位），I级保留原NPC"),
+            budgetGate("camp_budget",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_BUDGET_SAMPLE,
+                    "III级预算对照：同种子营地走点数预算样例（僵尸/骷髅角色池+上限），camp_iii 普通名册保持不变"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {
@@ -60,6 +66,28 @@ public final class AcceptanceFixtures {
             throw new IllegalStateException("Cannot read catalog entry for fixture "+id+": "+entryFile,failure);
         }
         if(!spec.tiers().contains(tier))throw new IllegalStateException("Fixture tier "+tier+" is not in the catalog entry "+entryFile);
+        return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec),256,purpose);
+    }
+    /**
+     * Budget comparison gate: same production structure entry as the camp gates, but the tier
+     * exercises the B3 point-budget sample instead of the plain 1:1 roster. The production
+     * catalog keeps no budget numbers until the sample is validated, so the spec lives under
+     * the acceptance namespace while target/environment/weights mirror the production entry.
+     */
+    private static Fixture budgetGate(String id,NaturalEntryPlan.Type type,int tier,String entryFile,
+                                      EncounterBudget.Config budget,String purpose) {
+        DungeonSpec base;
+        try(var in=AcceptanceFixtures.class.getResourceAsStream("/data/expedition_bridge/expedition_dungeons/"+entryFile+".json")) {
+            if(in==null)throw new IllegalStateException("Missing catalog entry for fixture "+id+": "+entryFile);
+            base=DungeonSpecJson.read("expedition_bridge:"+entryFile,
+                    JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject());
+        } catch(java.io.IOException failure) {
+            throw new IllegalStateException("Cannot read catalog entry for fixture "+id+": "+entryFile,failure);
+        }
+        if(!base.tiers().contains(tier))throw new IllegalStateException("Fixture tier "+tier+" is not in the catalog entry "+entryFile);
+        var spec=new DungeonSpec("expedition_bridge:acceptance/"+id,base.provider(),base.target(),base.tiers(),base.weight(),
+                base.environment(),base.exits(),base.tierWeights(),
+                Map.of(tier,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),Map.of(tier,budget));
         return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec),256,purpose);
     }
 }

@@ -127,6 +127,32 @@ class AcceptanceFixturesTest {
         assertEquals(AcceptanceFixtures.DEFAULT_SEED,record.seed());
     }
 
+    @Test void campBudgetGatePinsTheBudgetSampleWithoutTouchingProductionRosters() {
+        var gate=AcceptanceFixtures.all().stream().filter(f->f.id().equals("camp_budget")).findFirst().orElseThrow();
+        assertEquals(NaturalEntryPlan.Type.DARK_OAK,gate.door());assertEquals(3,gate.choice().tier());
+        var spec=gate.choice().content();
+        assertTrue(spec.id().startsWith("expedition_bridge:acceptance/"),
+                "the budget sample is an engineering case, not a production entry");
+        assertEquals("dungeons_arise:merchant_campsite",spec.target());
+        assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(3));
+        assertTrue(spec.encounterReplacements().isEmpty(),"the budget path carries no plain roster");
+        assertFalse(EncounterPolicy.replacesDroppedEntities(spec,3));
+        var cfg=EncounterBudget.configFor(spec,3);
+        assertEquals(AcceptanceFixtures.CAMP_BUDGET_SAMPLE,cfg);
+        assertEquals(10,cfg.budget());
+        assertEquals(Set.of("melee","ranged"),cfg.roles().keySet());
+        assertEquals(1,cfg.role("melee").cost());assertEquals(6,cfg.role("melee").cap());
+        assertEquals(2,cfg.role("ranged").cost());assertEquals(2,cfg.role("ranged").cap());
+        // Same structure seed as the camp comparison gates: the same graph generates.
+        var record=gate.record(new PortalRecord.Site("minecraft:overworld",500,70,500),AcceptanceFixtures.DEFAULT_SEED);
+        assertEquals(AcceptanceFixtures.DEFAULT_SEED,record.seed());
+        var camp=AcceptanceFixtures.all().stream().filter(f->f.id().equals("camp_iii")).findFirst().orElseThrow();
+        assertEquals(record.selection().content().target(),camp.choice().content().target());
+        // camp_iii keeps the plain runtime-validated roster and no budget.
+        assertTrue(camp.choice().content().encounterBudget().isEmpty(),"production camp entry stays budget-free until sample validation");
+        assertTrue(EncounterPolicy.replacesDroppedEntities(camp.choice().content(),3));
+    }
+
     @Test void keepTestTerrainAlignsWithOriginalLowFloorWithoutCroppingTheTallTemplate() throws Exception {
         var fixture=AcceptanceFixtures.all().stream().filter(f->f.id().equals("crimson_keep")).findFirst().orElseThrow();
         var e=fixture.choice().content().environment();
