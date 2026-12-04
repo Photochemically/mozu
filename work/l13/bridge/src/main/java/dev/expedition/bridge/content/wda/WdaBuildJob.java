@@ -19,6 +19,10 @@ import java.util.List;
 import java.util.ArrayList;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
@@ -341,6 +345,11 @@ final class WdaBuildJob {
         var spawned=new ArrayList<Entity>();
         try {
             for(var mob:candidates) {
+                // Direct creation skips the vanilla equipment initialization.
+                if(mob instanceof Skeleton skeleton) {
+                    skeleton.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.BOW));
+                    skeleton.setDropChance(EquipmentSlot.MAINHAND,0.0f);
+                }
                 mob.setPersistenceRequired();
                 if(!world.addFreshEntity(mob))throw new IllegalStateException("Server rejected hostile replacement at "+mob.blockPosition());
                 spawned.add(mob);
