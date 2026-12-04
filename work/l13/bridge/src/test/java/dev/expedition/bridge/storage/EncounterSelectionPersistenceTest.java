@@ -91,6 +91,28 @@ class EncounterSelectionPersistenceTest {
         assertFalse(EncounterPolicy.replacesDroppedEntities(loaded.selection().content(),2));
     }
 
+    @Test void encounterBudgetRoundTripsAndStaysPinned() {
+        var cfg=new EncounterBudget.Config(10,Map.of(
+                "melee",new EncounterBudget.Role("melee",1,3,6,List.of("minecraft:zombie")),
+                "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))));
+        var spec=new DungeonSpec("test:camp",DungeonSpec.Provider.WDA,"dungeons_arise:merchant_campsite",
+                Set.of(1,2,3,4,5),10,new DungeonSpec.Environment(96,8,6,16,IslandPlan.Surface.GRASS),2,
+                List.of(),Map.of(3,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),Map.of(3,cfg));
+        var json=DungeonSpecJson.write(spec);
+        var read=DungeonSpecJson.read(spec.id(),json);
+        assertEquals(spec,read);
+        assertEquals(cfg,read.encounterBudget().get(3));
+        assertEquals(10,json.getAsJsonObject("encounter_budget").getAsJsonObject("3").get("budget").getAsInt());
+        // A tier-III pinned selection survives save/reload with the budget intact.
+        var portal=new PortalRecord(UUID.randomUUID(),PortalKind.EXPLORATION,3,
+                new PortalRecord.Site("minecraft:overworld",0,70,0),42);
+        portal.selectContent(new DungeonCatalog.Choice(3,spec));
+        var data=new ExpeditionSavedData();data.add(portal);
+        var loaded=ExpeditionSavedData.load(data.save(new CompoundTag())).get(portal.id());
+        assertEquals(spec,loaded.selection().content());
+        assertEquals(cfg,EncounterBudget.configFor(loaded.selection().content(),3));
+    }
+
     @Test void unknownEncounterTokensAreRejectedWhenReadingNewConfigurations() {
         var bad = JsonParser.parseString("""
                 {"schema":1,"provider":"wda","target":"dungeons_arise:merchant_campsite",

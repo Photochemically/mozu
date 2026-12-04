@@ -76,6 +76,25 @@ class TierPoolSelectionTest {
         }
     }
 
+    @Test void merchantCampTierThreeCarriesTheBudgetSample() throws Exception {
+        var camp = camp();
+        var cfg=EncounterBudget.configFor(camp,3);
+        assertNotNull(cfg,"the fixture demonstrates the B3 point-budget pool at tier III");
+        assertEquals(10,cfg.budget());
+        assertEquals(Set.of("melee","ranged"),cfg.roles().keySet());
+        assertEquals(1,cfg.role("melee").cost());assertEquals(6,cfg.role("melee").cap());
+        assertEquals(List.of("minecraft:zombie"),cfg.role("melee").entities());
+        assertEquals(2,cfg.role("ranged").cost());assertEquals(2,cfg.role("ranged").cap());
+        assertEquals(List.of("minecraft:skeleton"),cfg.role("ranged").entities());
+        assertNull(EncounterBudget.configFor(camp,1));assertNull(EncounterBudget.configFor(camp,2));
+        assertNull(EncounterBudget.configFor(camp,4));assertNull(EncounterBudget.configFor(camp,5));
+        var plan=EncounterBudget.select(cfg,20261104L,0,10);
+        assertEquals(plan,EncounterBudget.select(cfg,20261104L,0,10),"same seed selects the same squad");
+        assertTrue(plan.squad().size()<=8);
+        assertTrue(plan.byRole().getOrDefault("melee",0)<=6);
+        assertTrue(plan.byRole().getOrDefault("ranged",0)<=2);
+    }
+
     @Test void selectionIsDeterministicAcrossResourceOrderAndSeeds() throws Exception {
         var catalog = fixtureCatalog();
         var one = catalog.select(PortalKind.EXPLORATION, 3, 4242);

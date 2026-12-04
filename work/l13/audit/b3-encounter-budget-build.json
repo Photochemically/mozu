@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-04",
+  "scope": "B3 point-budget pool mechanism (static): per-map-per-tier encounter budgets with role pools (cost/weight/cap, melee/ranged/elite), deterministic seed-based squad selection that folds kept hostile template mobs into the budget, under-fills when the remainder cannot afford any role or every role is capped, and maps the squad onto sorted filtered NPC positions. Plain 1:1 rosters and budgets are mutually exclusive per tier. Production entries keep the runtime-validated plain rosters; the budget sample ships in the test fixture only. Pool and natural entrances stay disabled.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 912688,
+  "sha256": "BEF4887B46D985ABFF966BE2776E19AA8720DF9EC51F1217E3D7AADCC3431DD2",
+  "baseCommit": "4854403a94c37c28470000e88a8dfac143dba335",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 513,
+  "testClasses": 110,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 13,
+  "newTestClasses": [
+    "EncounterBudgetTest (11: determinism, budget/cap bounds, position trim, under-fill on unaffordable remainder, under-fill on capped roles, threat deduction, no-deduction without melee role, per-draw role pick determinism, config-order independence, role/config validation, spec validation)",
+    "TierPoolSelectionTest (+1: fixture tier-III budget sample pins budget/roles/caps and deterministic selection)",
+    "EncounterSelectionPersistenceTest (+1: budget round-trips through the JSON codec and the saved selection snapshot)"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "changes": {
+    "budgetDomain": "new EncounterBudget: fixed roles {melee, ranged, elite}; Role = cost + draw weight + quantity cap + reviewed entity choices; Config = total points + named roles; select() is a pure deterministic function (same seed/inputs -> same squad) with weighted role draws, per-role caps, position trimming and explicit under-fill",
+    "schema": "DungeonSpec gains encounterBudget (Map<Integer,EncounterBudget.Config>); JSON field encounter_budget { tier: { budget, roles: { name: { cost, weight, cap, entities[] } } } }; budget requires hostile_only at the same tier and is mutually exclusive with the plain encounter_replacements roster; role entities must be reviewed replacements and registered (catalog load)",
+    "pipeline": "WdaBuildJob counts kept hostile template mobs during placement, sorts filtered positions deterministically, selects the budget squad once and validates every spot with the same whole-batch footing pre-check and rollback; skeleton bow equipment still applies to squad members",
+    "productionState": "production catalog entries keep the runtime-validated plain rosters and carry no encounter_budget yet (FormalTierBaselineTest pins this); the point values stay undecided until the sample is validated, per FORMAL_TIERS B3 follow-up",
+    "sampleFixture": "expedition_dungeons_test/merchant_campsite.json tier III: budget 10, melee zombie cost 1 weight 3 cap 6, ranged skeleton cost 2 weight 2 cap 2",
+    "docs": "FORMAL_TIERS.md implementation batch section; CATALOG_FORMAT.md documents the encounter_budget field"
+  },
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Prior runtime evidence: camp_i/camp_ii comparison passed 2026-12-04; the camp_iii/monastery_ii cases (bow shooting, equipment drop, monastery replacement) are scheduled for the next merged isolated test batch. The budget mechanism itself stays out of production until sample validation."
+}

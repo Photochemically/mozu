@@ -20,11 +20,13 @@ import java.util.ArrayList;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.Comparator;
 
 /** Cooperative server-thread job. A native template/chunk call is indivisible, so the time budget is a soft limit. */
 final class WdaBuildJob {
@@ -56,8 +58,10 @@ final class WdaBuildJob {
     private final Predicate<String> keepType;
     private final List<String> replacementRoster;
     private final boolean replaceHostiles;
+    private final EncounterBudget.Config budgetConfig;
     private final List<BlockPos> replacedSpawns=new ArrayList<>();
     private int filteredEntities;
+    private int keptHostiles;
     private int spawnedReplacements;
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
 
@@ -66,17 +70,22 @@ final class WdaBuildJob {
         var selection=portal.selection();
         if(selection==null)throw new IllegalStateException("WDA build requires a pinned selection");
         var spec=selection.content();var tier=selection.tier();
-        // Encounter rosters are pinned with the selection: re-entry and reload never re-roll them.
+        // Encounter rosters and budgets are pinned with the selection: re-entry and reload never re-roll them.
         keepType=id->EncounterPolicy.keepsTemplateEntity(spec,tier,id);
         replaceHostiles=EncounterPolicy.replacesDroppedEntities(spec,tier);
         replacementRoster=EncounterPolicy.replacementRoster(spec,tier);
         if(replaceHostiles && replacementRoster.isEmpty())
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
+        budgetConfig=EncounterBudget.configFor(spec,tier);
         keepEntity=entity->{
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-            if(keepType.test(id))return true;
+            if(keepType.test(id)) {
+                // Kept hostile template mobs are existing threats: the budget folds them in before any draw.
+                if(budgetConfig!=null && entity instanceof Monster)keptHostiles++;
+                return true;
+            }
             filteredEntities++;
-            if(replaceHostiles)replacedSpawns.add(entity.blockPosition().immutable());
+            if(replaceHostiles||budgetConfig!=null)replacedSpawns.add(entity.blockPosition().immutable());
             return false;
         };
         water=new IslandCursor(plan.island(),true);
@@ -319,27 +328,31 @@ final class WdaBuildJob {
      */
     private void spawnReplacements() {
         if(replacedSpawns.isEmpty())return;
-        var roster=replacementRoster;
         var bounds=portal.destination().bounds();
         var candidates=new ArrayList<net.minecraft.world.entity.Mob>();
         // 1) Whole-batch pre-validation: no world writes before every spot is verified.
-        for(var pos:replacedSpawns) {
-            if(!bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
-                throw new IllegalStateException("Replacement position outside reserved space at "+pos);
-            int index=EncounterPolicy.replacementIndex(roster,portal.seed(),pos.getX(),pos.getY(),pos.getZ());
-            var selected=roster.get(index);
-            if(!EncounterPolicy.reviewedReplacement(selected))
-                throw new IllegalStateException("Unreviewed replacement in saved encounter roster: "+selected);
-            var id=net.minecraft.resources.ResourceLocation.parse(selected);
-            var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id);
-            if(type==null)throw new IllegalStateException("Replacement roster entity is not registered: "+id);
-            var created=type.create(world);
-            if(!(created instanceof net.minecraft.world.entity.Mob mob))
-                throw new IllegalStateException("Replacement roster entity is not a mob: "+id);
-            long h=portal.seed() ^ (pos.getX()*0x9E3779B97F4A7C15L) ^ (pos.getY()*0xC2B2AE3D27D4EB4FL) ^ (pos.getZ()*0x165667B19E3779F9L);
-            if(!findReplacementFooting(mob,pos,Math.floorMod(h,360),candidates))
-                throw new IllegalStateException("No safe replacement footing within two blocks of "+pos);
-            candidates.add(mob);
+        if(budgetConfig!=null) {
+            // Budget path: deterministic squad from the role pool, mapped onto sorted filtered
+            // positions; fewer squad members than positions is an allowed under-fill.
+            var positions=new ArrayList<>(replacedSpawns);
+            positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
+            var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size());
+            dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
+                    "Instance {} tier {}: encounter budget {} used {} points ({} hostile template mobs folded in), squad {} over {} filtered positions",
+                    portal.id(),portal.selection().tier(),plan.budget(),plan.usedBudget(),plan.threatsDeducted(),plan.byRole(),positions.size());
+            for(int i=0;i<plan.squad().size();i++) {
+                var pos=positions.get(i);
+                if(!bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
+                    throw new IllegalStateException("Replacement position outside reserved space at "+pos);
+                validateReplacementSpot(candidates,pos,plan.squad().get(i));
+            }
+        } else {
+            for(var pos:replacedSpawns) {
+                if(!bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
+                    throw new IllegalStateException("Replacement position outside reserved space at "+pos);
+                int index=EncounterPolicy.replacementIndex(replacementRoster,portal.seed(),pos.getX(),pos.getY(),pos.getZ());
+                validateReplacementSpot(candidates,pos,replacementRoster.get(index));
+            }
         }
         // 2) All spots verified; spawn the batch with rollback on any mid-batch failure.
         var spawned=new ArrayList<Entity>();
@@ -363,6 +376,20 @@ final class WdaBuildJob {
         dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                 "Instance {} tier {}: replaced {} filtered template entities with {} persistent hostile encounters",
                 portal.id(),portal.selection().tier(),replacedSpawns.size(),spawnedReplacements);
+    }
+    private void validateReplacementSpot(List<net.minecraft.world.entity.Mob> candidates,BlockPos pos,String selected) {
+        if(!EncounterPolicy.reviewedReplacement(selected))
+            throw new IllegalStateException("Unreviewed replacement in saved encounter roster: "+selected);
+        var id=net.minecraft.resources.ResourceLocation.parse(selected);
+        var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id);
+        if(type==null)throw new IllegalStateException("Replacement roster entity is not registered: "+id);
+        var created=type.create(world);
+        if(!(created instanceof net.minecraft.world.entity.Mob mob))
+            throw new IllegalStateException("Replacement roster entity is not a mob: "+id);
+        long h=portal.seed() ^ (pos.getX()*0x9E3779B97F4A7C15L) ^ (pos.getY()*0xC2B2AE3D27D4EB4FL) ^ (pos.getZ()*0x165667B19E3779F9L);
+        if(!findReplacementFooting(mob,pos,Math.floorMod(h,360),candidates))
+            throw new IllegalStateException("No safe replacement footing within two blocks of "+pos);
+        candidates.add(mob);
     }
     private boolean findReplacementFooting(net.minecraft.world.entity.Mob mob, BlockPos origin, float yaw,
                                            List<net.minecraft.world.entity.Mob> candidates) {

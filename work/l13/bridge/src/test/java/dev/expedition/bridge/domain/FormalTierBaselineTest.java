@@ -138,6 +138,8 @@ class FormalTierBaselineTest {
                     assertEquals(Map.of(2,List.of("minecraft:zombie")),spec.encounterReplacements(),
                             "monastery tier II reuses the runtime-verified zombie replacement roster");
                 } else assertTrue(spec.encounterReplacements().isEmpty(),name+" has no replacement roster yet");
+                assertTrue(spec.encounterBudget().isEmpty(),
+                        name+" has no production point budget until the sample is validated");
             }
         }
     }

@@ -18,5 +18,14 @@
     "3": ["hostile_only"],
     "4": ["hostile_only"],
     "5": ["hostile_only"]
+  },
+  "encounter_budget": {
+    "3": {
+      "budget": 10,
+      "roles": {
+        "melee": { "cost": 1, "weight": 3, "cap": 6, "entities": ["minecraft:zombie"] },
+        "ranged": { "cost": 2, "weight": 2, "cap": 2, "entities": ["minecraft:skeleton"] }
+      }
+    }
   }
 }

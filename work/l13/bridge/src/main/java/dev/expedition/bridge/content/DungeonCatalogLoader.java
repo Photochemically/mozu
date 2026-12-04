@@ -37,6 +37,9 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
                 throw new IllegalArgumentException("Unreviewed hostile replacement entity "+id+" in "+entry.id()+"; only the audited replacement roster (melee zombie / ranged skeleton) is allowed");
             DungeonCatalogLoader.validateEntityIds(List.of(net.minecraft.resources.ResourceLocation.parse(id)));
         }
+        for(var candidate:entries)for(var budget:candidate.encounterBudget().values())
+            for(var role:budget.roles().values())for(var id:role.entities())
+                DungeonCatalogLoader.validateEntityIds(List.of(net.minecraft.resources.ResourceLocation.parse(id)));
         var candidate=new DungeonCatalog(enabled,entries,weights,roster); // Validate completely before replacing the previous snapshot.
         current=candidate;
         ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,entries.size(),candidate.respawnRoster().pocketByTier().size());

@@ -1,0 +1,139 @@
+package dev.expedition.bridge.domain;
+
+import org.junit.jupiter.api.Test;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Point-budget squad selection for the B3 follow-up pool (FORMAL_TIERS.md). */
+class EncounterBudgetTest {
+    private static EncounterBudget.Config sample() {
+        var roles=new LinkedHashMap<String,EncounterBudget.Role>();
+        roles.put("melee",new EncounterBudget.Role("melee",1,3,6,List.of("minecraft:zombie")));
+        roles.put("ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton")));
+        return new EncounterBudget.Config(10,roles);
+    }
+
+    private static DungeonSpec budgetSpec(Map<Integer,List<String>> encounters,
+                                          Map<Integer,List<String>> replacements,
+                                          Map<Integer,EncounterBudget.Config> budgets) {
+        return new DungeonSpec("test:camp",DungeonSpec.Provider.WDA,"dungeons_arise:merchant_campsite",
+                Set.of(1,2,3,4,5),10,new DungeonSpec.Environment(96,8,6,16,IslandPlan.Surface.GRASS),2,
+                List.of(),encounters,replacements,budgets);
+    }
+
+    @Test void sameSeedAndInputsSelectTheIdenticalSquad() {
+        var plan=EncounterBudget.select(sample(),20261104L,0,10);
+        assertEquals(plan,EncounterBudget.select(sample(),20261104L,0,10),"same seed never re-rolls");
+        var seen=new HashSet<EncounterBudget.Plan>();
+        for(long seed=1;seed<=24;seed++)seen.add(EncounterBudget.select(sample(),seed,0,10));
+        assertTrue(seen.size()>1,"different seeds spread across squad compositions");
+    }
+
+    @Test void budgetAndRoleCapsBoundTheSquad() {
+        for(long seed=1;seed<=50;seed++) {
+            var plan=EncounterBudget.select(sample(),seed,0,10);
+            assertTrue(plan.usedBudget()<=plan.budget());
+            assertTrue(plan.squad().size()<=8,"melee cap 6 + ranged cap 2 is the hard ceiling");
+            assertTrue(plan.byRole().getOrDefault("melee",0)<=6);
+            assertTrue(plan.byRole().getOrDefault("ranged",0)<=2);
+            assertFalse(plan.squad().isEmpty(),"the sample budget always affords at least one draw");
+        }
+    }
+
+    @Test void positionCountTrimsTheSquadWithoutOverfilling() {
+        var plan=EncounterBudget.select(sample(),20261104L,0,3);
+        assertTrue(plan.squad().size()<=3);
+        assertTrue(plan.usedBudget()<=plan.budget());
+        assertTrue(EncounterBudget.select(sample(),20261104L,0,0).squad().isEmpty(),"no positions, no squad");
+    }
+
+    @Test void underFillWhenTheRemainderCannotAffordAnyRole() {
+        var cfg=new EncounterBudget.Config(1,Map.of("melee",
+                new EncounterBudget.Role("melee",2,1,5,List.of("minecraft:zombie"))));
+        var plan=EncounterBudget.select(cfg,7,0,10);
+        assertTrue(plan.squad().isEmpty(),"one point below the cheapest cost must under-fill");
+        assertEquals(0,plan.usedBudget());
+    }
+
+    @Test void underFillWhenEveryRoleIsCapped() {
+        var cfg=new EncounterBudget.Config(100,Map.of(
+                "melee",new EncounterBudget.Role("melee",1,1,1,List.of("minecraft:zombie")),
+                "ranged",new EncounterBudget.Role("ranged",2,1,1,List.of("minecraft:skeleton"))));
+        var plan=EncounterBudget.select(cfg,7,0,10);
+        assertEquals(2,plan.squad().size(),"caps stop the squad long before the budget or positions");
+        assertEquals(1,plan.byRole().getOrDefault("melee",0));
+        assertEquals(1,plan.byRole().getOrDefault("ranged",0));
+    }
+
+    @Test void keptHostileThreatsFoldIntoTheBudgetThroughTheMeleeCost() {
+        var cfg=new EncounterBudget.Config(10,Map.of("melee",
+                new EncounterBudget.Role("melee",2,1,5,List.of("minecraft:zombie"))));
+        var plan=EncounterBudget.select(cfg,42,2,10);
+        assertEquals(2,plan.threatsDeducted(),"two kept hostile template mobs consume the melee cost each");
+        assertEquals(3,plan.squad().size(),"remaining six points buy exactly three zombies");
+        assertEquals(List.of("minecraft:zombie","minecraft:zombie","minecraft:zombie"),plan.squad());
+        assertEquals(10,plan.usedBudget(),"deduction plus draws consume the whole budget");
+        var capped=EncounterBudget.select(cfg,42,9,10);
+        assertEquals(5,capped.threatsDeducted(),"nine threats saturate the ten-point budget");
+        assertTrue(capped.squad().isEmpty(),"nothing is left to draw");
+        assertEquals(10,capped.usedBudget());
+    }
+
+    @Test void withoutMeleeRoleNoThreatDeductionHappens() {
+        var cfg=new EncounterBudget.Config(4,Map.of("ranged",
+                new EncounterBudget.Role("ranged",2,1,3,List.of("minecraft:skeleton"))));
+        var plan=EncounterBudget.select(cfg,42,5,10);
+        assertEquals(0,plan.threatsDeducted());
+        assertEquals(2,plan.squad().size());
+    }
+
+    @Test void rolePickIsDeterministicPerDraw() {
+        var role=new EncounterBudget.Role("ranged",2,1,3,List.of("minecraft:skeleton","minecraft:zombie"));
+        var seen=new HashSet<String>();
+        for(int draw=0;draw<40;draw++) {
+            var pick=role.pick(20261104L,draw);
+            assertEquals(pick,role.pick(20261104L,draw),"same draw index never re-rolls");
+            assertTrue(List.of("minecraft:skeleton","minecraft:zombie").contains(pick));
+            seen.add(pick);
+        }
+        assertTrue(seen.size()>1,"draws spread across the role entities");
+    }
+
+    @Test void roleOrderInTheConfigCannotChangeTheSelection() {
+        var a=new EncounterBudget.Config(10,Map.of(
+                "melee",new EncounterBudget.Role("melee",1,3,6,List.of("minecraft:zombie")),
+                "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))));
+        var b=new EncounterBudget.Config(10,Map.of(
+                "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton")),
+                "melee",new EncounterBudget.Role("melee",1,3,6,List.of("minecraft:zombie"))));
+        assertEquals(EncounterBudget.select(a,42,0,10),EncounterBudget.select(b,42,0,10));
+    }
+
+    @Test void roleAndConfigValidationRejectsUnsafePools() {
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Role("archer",1,1,1,List.of("minecraft:zombie")));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Role("melee",0,1,1,List.of("minecraft:zombie")));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Role("melee",1,0,1,List.of("minecraft:zombie")));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Role("melee",1,1,0,List.of("minecraft:zombie")));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Role("melee",1,1,1,List.of()));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Role("melee",1,1,1,List.of("minecraft:creeper")),
+                "unreviewed types can never enter a role");
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Role("melee",1,1,1,List.of("minecraft:villager")));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Config(0,Map.of("melee",
+                new EncounterBudget.Role("melee",1,1,1,List.of("minecraft:zombie")))));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Config(5,Map.of()));
+        assertThrows(IllegalArgumentException.class,()->EncounterBudget.select(sample(),1,0,-1));
+        assertThrows(IllegalArgumentException.class,()->EncounterBudget.select(sample(),1,-1,10));
+    }
+
+    @Test void specValidationRequiresHostileOnlyAndRejectsRosterMixing() {
+        assertDoesNotThrow(()->budgetSpec(Map.of(3,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),Map.of(3,sample())));
+        assertThrows(IllegalArgumentException.class,()->budgetSpec(Map.of(),Map.of(),Map.of(3,sample())),
+                "a budget without hostile_only has nothing to replace");
+        assertThrows(IllegalArgumentException.class,()->budgetSpec(
+                Map.of(3,List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE)),
+                Map.of(3,List.of("minecraft:zombie")),Map.of(3,sample())),
+                "a plain roster and a budget at the same tier would be ambiguous");
+        assertThrows(IllegalArgumentException.class,()->budgetSpec(Map.of(0,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),Map.of(0,sample())));
+        assertThrows(IllegalArgumentException.class,()->budgetSpec(Map.of(6,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),Map.of(6,sample())));
+    }
+}

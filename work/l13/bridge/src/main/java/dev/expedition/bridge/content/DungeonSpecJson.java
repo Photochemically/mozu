@@ -52,7 +52,28 @@ public final class DungeonSpecJson {
             }
             replacements=byTier;
         }
-        return new DungeonSpec(id,provider,json.get("target").getAsString(),tiers,integer(json,"weight"),environment,integer(json,"exits"),tierWeights,encounters,replacements);
+        Map<Integer,EncounterBudget.Config> budgets=Map.of();
+        if(json.has("encounter_budget")) {
+            var byTier=new LinkedHashMap<Integer,EncounterBudget.Config>();
+            var root=json.getAsJsonObject("encounter_budget");
+            for(var key:root.keySet()) {
+                int tier;
+                try { tier=Integer.parseInt(key); } catch(NumberFormatException failure) { throw new IllegalArgumentException("Invalid budget tier key "+key); }
+                var cfg=root.getAsJsonObject(key);
+                int points=integer(cfg,"budget");
+                var rolesObj=cfg.getAsJsonObject("roles");
+                var roles=new LinkedHashMap<String,EncounterBudget.Role>();
+                for(var roleName:rolesObj.keySet()) {
+                    var r=rolesObj.getAsJsonObject(roleName);
+                    var entities=new ArrayList<String>();
+                    for(var v:r.getAsJsonArray("entities"))entities.add(v.getAsString());
+                    roles.put(roleName,new EncounterBudget.Role(roleName,integer(r,"cost"),integer(r,"weight"),integer(r,"cap"),entities));
+                }
+                byTier.put(tier,new EncounterBudget.Config(points,roles));
+            }
+            budgets=byTier;
+        }
+        return new DungeonSpec(id,provider,json.get("target").getAsString(),tiers,integer(json,"weight"),environment,integer(json,"exits"),tierWeights,encounters,replacements,budgets);
     }
     public static JsonObject write(DungeonSpec spec) {
         var j=new JsonObject();j.addProperty("schema",1);j.addProperty("provider",spec.provider().name().toLowerCase(Locale.ROOT));
@@ -76,6 +97,24 @@ public final class DungeonSpecJson {
                 byTier.add(tier.toString(),roster);
             });
             j.add("encounter_replacements",byTier);
+        }
+        if(!spec.encounterBudget().isEmpty()) {
+            var byTier=new JsonObject();
+            spec.encounterBudget().keySet().stream().sorted().forEach(tier->{
+                var cfg=spec.encounterBudget().get(tier);
+                var c=new JsonObject();c.addProperty("budget",cfg.budget());
+                var roles=new JsonObject();
+                cfg.roles().keySet().stream().sorted().forEach(name->{
+                    var role=cfg.roles().get(name);
+                    var r=new JsonObject();r.addProperty("cost",role.cost());r.addProperty("weight",role.weight());r.addProperty("cap",role.cap());
+                    var entities=new JsonArray();role.entities().forEach(entities::add);
+                    r.add("entities",entities);
+                    roles.add(name,r);
+                });
+                c.add("roles",roles);
+                byTier.add(tier.toString(),c);
+            });
+            j.add("encounter_budget",byTier);
         }
         if(spec.environment()!=null) {
             var e=spec.environment();var env=new JsonObject();env.addProperty("first_free_y",e.firstFreeY());env.addProperty("padding",e.padding());

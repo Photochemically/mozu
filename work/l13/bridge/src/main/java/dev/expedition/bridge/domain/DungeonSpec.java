@@ -5,13 +5,17 @@ import java.util.*;
 /** Immutable configuration snapshot pinned to one instance before allocation. No implicit tier assignments. */
 public record DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,
                           Environment environment,int exits,List<Integer> tierWeights,Map<Integer,List<String>> encounters,
-                          Map<Integer,List<String>> encounterReplacements) {
+                          Map<Integer,List<String>> encounterReplacements,Map<Integer,EncounterBudget.Config> encounterBudget) {
     public DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,Environment environment,int exits) {
         this(id,provider,target,tiers,weight,environment,exits,List.of(),Map.of(),Map.of());
     }
     public DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,Environment environment,int exits,
                        List<Integer> tierWeights,Map<Integer,List<String>> encounters) {
         this(id,provider,target,tiers,weight,environment,exits,tierWeights,encounters,Map.of());
+    }
+    public DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,Environment environment,int exits,
+                       List<Integer> tierWeights,Map<Integer,List<String>> encounters,Map<Integer,List<String>> encounterReplacements) {
+        this(id,provider,target,tiers,weight,environment,exits,tierWeights,encounters,encounterReplacements,Map.of());
     }
     public enum Provider { WDA, NATIVE }
     public enum EntryMode {
@@ -80,6 +84,18 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         for(var entry:roster.entrySet())
             if(entry.getValue().contains(EncounterPolicy.HOSTILE_REPLACE) && !replacements.containsKey(entry.getKey()))
                 throw new IllegalArgumentException("Tier "+entry.getKey()+" uses hostile_replace without a replacement roster");
+        var budgets=new LinkedHashMap<Integer,EncounterBudget.Config>();
+        for(var entry:encounterBudget.entrySet()) {
+            if(entry.getKey()==null || entry.getKey()<1 || entry.getKey()>5 || entry.getValue()==null)
+                throw new IllegalArgumentException("Invalid encounter budget for tier "+entry.getKey());
+            // Budgets govern replacements of dropped NPCs; a plain 1:1 roster at the same tier would be ambiguous.
+            if(!roster.getOrDefault(entry.getKey(),List.of()).contains(EncounterPolicy.HOSTILE_ONLY))
+                throw new IllegalArgumentException("Tier "+entry.getKey()+" has an encounter budget without hostile_only");
+            if(replacements.containsKey(entry.getKey()))
+                throw new IllegalArgumentException("Tier "+entry.getKey()+" mixes an encounter budget with a plain replacement roster");
+            budgets.put(entry.getKey(),entry.getValue());
+        }
+        encounterBudget=Map.copyOf(budgets);
         if(provider==Provider.WDA && (!target.startsWith("dungeons_arise:") || environment==null || exits<1 || exits>4))
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
         if(provider==Provider.NATIVE && (!target.startsWith("dimdoors:") || environment!=null || exits!=0))
