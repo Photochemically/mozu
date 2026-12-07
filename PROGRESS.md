@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-12-07 仓库筛查。178 个跟踪 JSON 均可解析，根目录 Markdown 的 226 个相对文件链接目标存在。修正一份历史构建回执的重复逗号和依赖文档的版本说明。0.2.2 整合包 9 组静态校验通过，资源审计 3 项通过。Gradle 打包成功，test 任务复用最新结果（515 项，0 错误、失败和跳过）。三扇新测试门仍待隔离实测。
+
 2026-12-04 B3 预算对照门与刷怪笼威胁核对静态交付（本批）：新增独立对照门 `camp_budget`（III 级深色橡木、工程案例 `expedition_bridge:acceptance/camp_budget`，同种子 20261104、同目标建筑）走点数预算样例（预算 10：melee 僵尸 成本1/权重3/上限6 + ranged 骷髅 成本2/权重2/上限2），camp_iii 普通名册样例不变；只读核对确认两个试点图（merchant_campsite / monastery）可达模板刷怪笼数量为 0（spawners=0、spawnerTypes=[]、naturalSpawnOverrides={}），同区域无刷怪笼附加威胁（见 [SPAWN_SCALING_REVIEW.md](work/l13/SPAWN_SCALING_REVIEW.md) 与 [b3-replacement-spawn-audit.json](work/l13/audit/b3-replacement-spawn-audit.json)）。全量 515 项测试通过（0 失败、0 错误、0 跳过），编译、jar、reobfJar 成功。JAR 913686 字节，SHA-256 A4F94FF7B53FD986450BDEBC9F1EA05A5CC801B44213B19590A9951101896E69。未安装、未实机，正式候选池与自然入口继续关闭。回执 [b3-budget-gate-build.json](work/l13/audit/b3-budget-gate-build.json)。
 
 B3 预算审查修复。危险站位跳过并顺序尝试其余候选点，候选不足允许少刷。保留敌对模板实体按近战成本折减，无近战时取最低角色成本。扣点封顶，角色权重合计使用长整型。全量 514 项通过，0 失败、0 错误、0 跳过。编译与打包通过。SHA-256 38DE34BD3A7C209B3777CCFD5B534FA2D1088783584AEA4FE86EB2E99BEAFD06。独立预算测试门、刷怪笼威胁和实机验证仍待后续。

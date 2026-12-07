@@ -22,7 +22,7 @@
   "installed": false,
   "catalogEnabled": false,
   "naturalEntrancesEnabled": false,
-  "scopeOfChange": "ProtectedBlockRemovalMixin guards Level.removeBlock for protected positions; mixin config updated; LOCAL_DEVICE_PROTECTION.md documents the full remaining-bypass review; AcceptanceFixtures adds jungle_riddle and telecom_lab native cases; MACHINE_ROOM_RUNTIME_BATCH.md prepares the isolated acceptance steps.",,
+  "scopeOfChange": "ProtectedBlockRemovalMixin guards Level.removeBlock for protected positions; mixin config updated; LOCAL_DEVICE_PROTECTION.md documents the full remaining-bypass review; AcceptanceFixtures adds jungle_riddle and telecom_lab native cases; MACHINE_ROOM_RUNTIME_BATCH.md prepares the isolated acceptance steps.",
   "reviewConclusion": "Remaining documented gaps: direct block-entity data writes other than rift destinations (machine lecterns are puzzle interactions), chunk-section direct writes and arbitrary mod memory writes are out of scope by design; machine-room templates contain zero entities; labfinal entities remain acceptance items.",
   "runtimeAcceptance": "NOT_RUNTIME_TESTED. Enderman/fire silent-removal contrast, torch burnout recovery and real piston/Create comparisons still need isolated acceptance."
 }
