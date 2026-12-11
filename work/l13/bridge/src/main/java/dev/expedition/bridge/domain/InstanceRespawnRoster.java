@@ -55,7 +55,8 @@ public final class InstanceRespawnRoster {
     /**
      * Parses an optional {@code respawn_roster} settings section. A missing section yields
      * the defaults. Malformed tiers, entity IDs or unknown tokens are rejected, never
-     * silently dropped.
+     * silently dropped. Tier 0 addresses unowned dungeon pockets (native DD pockets and
+     * gold reward rooms without a bridged identity); tiers 1..5 are exploration tiers.
      */
     public static InstanceRespawnRoster read(JsonObject root) {
         if(root==null || !root.has("respawn_roster"))return defaults();
@@ -67,7 +68,7 @@ public final class InstanceRespawnRoster {
                 int tier;
                 try { tier=Integer.parseInt(entry.getKey()); }
                 catch(NumberFormatException e) { throw new IllegalArgumentException("Invalid roster tier: "+entry.getKey()); }
-                if(tier<1 || tier>5)throw new IllegalArgumentException("Roster tier outside 1..5: "+entry.getKey());
+                if(tier<0 || tier>5)throw new IllegalArgumentException("Roster tier outside 0..5: "+entry.getKey());
                 pocketByTier.put(tier,readIds(entry.getValue(),"pocket_by_tier."+entry.getKey()));
             }
         }

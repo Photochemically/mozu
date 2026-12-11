@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-12-11 口袋自然补刷首批名册静态交付（本批）：(1) 候选审查——原版怪谓词字节码级核查（audit-spawn-placement-map.cjs）：zombie/skeleton/creeper/spider/cave_spider/witch/enderman 共用 Monster.checkMonsterSpawnRules（无维度/群系/水/天空要求，口袋可满足；creeper 已有实机证据）；drowned/guardian/slime/husk/stray/phantom/silverfish/劫掠类/结构专属怪排除；BiC 41 候选维持排除（进预算遭遇建议清单，保留原维度限制）。(2) 可加载配置——七个 forge:add_spawns 注入 dangerous_black_void（zombie 100/1-2、skeleton 70/1-2、spider 40/1、cave_spider 25/1-2、creeper 12/1、witch 8/1、enderman 4/1）＋ settings 名册 0..5（0/1 空、II 僵尸+骷髅、III +蜘蛛、IV +女巫+苦力怕、V +末影人；tier 0 护住 DD 原生口袋/金门）。(3) 机制缺口标注：名册只过滤、无 per-tier 权重执行、无全局上限、无 per-map 调节。全量 540 项测试通过（116 类，0 失败 0 错误；新增 PocketRespawnConfigTest 3 + 名册 tier 0 语义），编译与打包成功。JAR 940741 字节，SHA-256 c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4。未安装、未实机。回执 [pocket-respawn-roster-build.json](work/l13/audit/pocket-respawn-roster-build.json)，清单与缺口见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。正式候选池与自然入口关闭。下轮一次启动：首批口袋候选观察＋下界/末地基线。
+
 2026-12-11 二级营地苦力怕自然补刷对照通过。两份快照来自同一实例、同一物种和相同群系权重。拒绝组有 561 次符合自身条件且被名册拦下的尝试，实际入场 0 次。允许组实际入场 293 次，留存的最近 32 个 UUID 均不同。桥接仅安装于隔离实例，正式数值、模组怪和其他维度仍待验证。见[实测记录 §7.3](work/l13/OVERWORLD_SPAWN_GUARD.md)和[该版 536 项测试的构建回执](work/l13/audit/scoped-pocket-spawn-build.json)。
 
 2026-12-11 主世界已观测到 189 次模组敌怪自然生成被拒绝，神化强化原版怪保留。口袋正例桶装僵尸自身要求主世界，零计数不足以判定口袋守卫行为。下界、末地尚未实测。

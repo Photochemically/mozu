@@ -1,5 +1,15 @@
 {
   "schema": 1,
   "enabled": false,
-  "unstable_tier_weights": [15, 25, 30, 20, 10]
+  "unstable_tier_weights": [15, 25, 30, 20, 10],
+  "respawn_roster": {
+    "pocket_by_tier": {
+      "0": [],
+      "1": [],
+      "2": ["minecraft:zombie", "minecraft:skeleton"],
+      "3": ["minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:cave_spider"],
+      "4": ["minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:cave_spider", "minecraft:witch", "minecraft:creeper"],
+      "5": ["minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:cave_spider", "minecraft:witch", "minecraft:creeper", "minecraft:enderman"]
+    }
+  }
 }

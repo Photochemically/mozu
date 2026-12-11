@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-11 口袋自然补刷首批名册静态交付（本批，代码端）：候选审查（原版怪谓词字节码级核查；BiC 41 候选排除并转入预算遭遇建议）＋七个桥接注入 modifier＋五级名册（0/1 安静，II 近战+远程，III 小队，IV 控制/爆发，V 高威胁；tier 0 护住 DD 原生口袋/金门）。机制缺口明确标注：名册只过滤，无 per-tier 权重、全局上限与 per-map 调节的执行机制。全量 540 项测试通过，JAR SHA-256 c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4。未安装、未实机；清单见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。正式候选池与自然入口关闭。
+
 2026-12-11 三门隔离小测已收尾，逐案例结果见 [B1 实测记录](work/l13/WDA_RUNTIME_BATCH1.md)。新方向为主世界原版敌怪、扩展口袋建筑来源和简中补译，范围见 [路线图](ROADMAP.md)。
 
 2026-12-11 主世界环境刷怪守卫静态交付（本批，代码端）：`OverworldSpawnPolicy` + `OverworldSpawnGuard` 落地——主世界 NATURAL 环境刷怪只出原版敌怪，非原版敌对怪（BiC 全群系注入、突变怪等）在 `MobSpawnEvent.PositionCheck` 被拒；结构内置/刷怪笼/袭击/转化/命令等非环境路径、友好 NPC/动物/已有实体、探索口袋（继续分级池）与 lostcity（L12 后置）均不受影响。来源盘点归档：BiC 44 个 add_spawns（41 forge:any）+ 27 份结构 NBT（12 刷怪笼、32 预置实体）+ 无夜间 tick 直接生成证据；MM 程序化注入；神化强化与结构内置怪单列观察项。全量 524 项测试通过（原 515 + 本批 9）。JAR 916099 字节，SHA-256 e3107eeed243dbb3a560f85ca622589b6bd35c911b399fbe91dc1b87f7bef50d。未安装、未实机；同一晚主世界+探索口袋隔离对照步骤见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md)。正式候选池与自然入口关闭。

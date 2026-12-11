@@ -103,6 +103,44 @@
 - **涉及通关或关键机关的 NPC 例外：当前四图的模板 NPC（村民/流浪商人/铁傀儡/海龟）均不参与通路或机关**——通路为原门/台阶/半砖，机关为红石与刷怪设施，移除这些 NPC 不阻断通关。因此例外清单暂为空；若后续地图出现依赖 NPC 的机制（如商人开门、村民拉杆），该实体列入例外并改回保留，同时在本文件登记。刷怪笼数据与后续补刷不随名册过滤。
 - 逐级敌对组成（II 近战、III 远程/小队、IV 精英、V 高威胁精英/首领）与精英概率、战斗上限仍属 B3 后续与 B4，当前接口只做 NPC 过滤，不冒充替代已完成。
 
+## 口袋自然补刷名册：候选审查与首批配置（2026-12-11 静态交付）
+
+实测链路已通：二级营地苦力怕同实例对照（拒绝组 561 次满足自身条件的尝试被名册拦、入场 0；允许组累计入场 293 次；观察窗口/逐尝试证据见 PocketSpawnWatch/PocketSpawnTrace，隔离包权重 1000 仅用于取样）。正式配置按下表静态交付；**未安装、未实机，正式池与自然入口保持关闭**。
+
+### 候选审查（实际安装版本，字节码级）
+
+- **进表方式**：桥接自带 `forge:add_spawns` biome modifier 注入 `dimdoors:dangerous_black_void`（唯一可加载、不改任何原模组的正例来源）。`public_pockets` 用 black_void、私人口袋在个人维度，均不受影响。
+- **原版怪谓词**（工具 [audit-spawn-placement-map.cjs](audit-spawn-placement-map.cjs)，joined 字节码）：zombie/skeleton/creeper/spider/cave_spider/witch/enderman 共用 `Monster.checkMonsterSpawnRules`（非和平 + 方块光≤0 + 天空光≤7，无维度/群系/水/天空可见要求）→ 口袋可满足；creeper 已有实机证据，其余六种为静态通过。
+- **排除**（不进自然补刷）：drowned/guardian（要求水）、slime（沼泽群系）、husk（canSeeSky）、stray（雪面/天空）、phantom（PhantomSpawner 独立驱动不经表）、silverfish（TRIGGER 路径）、evoker/vindicator/ravager/vex/pillager（结构/袭击专属无自然表）、wither_skeleton/blaze（结构专属）、ghast/magma_cube/hoglin/piglin/zombified_piglin/strider（下界语义或谓词未全确认，首批不纳入）。
+- **BiC 41 个全群系候选**：自身谓词全部拒绝口袋（OVERWORLD_SPAWN_GUARD.md §7.1）→ 不进自然补刷，适合的进首次生成预算遭遇，**保留原维度限制**。
+
+### 首批配置（已写入可加载）
+
+注入表（weight 为全局基线，双人探索待实测调校；minCount/maxCount 为每生成组大小）：
+
+| 实体 ID | 等级 | 战斗定位 | 候选来源 | 建议权重 | 每组数量 |
+| --- | --- | --- | --- | --- | --- |
+| minecraft:zombie | II～V | 近战基线 | 桥接注入（谓词静态通过） | 100 | 1～2 |
+| minecraft:skeleton | II～V | 远程基线 | 桥接注入（谓词静态通过） | 70 | 1～2 |
+| minecraft:spider | III～V | 机动/攀爬 | 桥接注入（谓词静态通过） | 40 | 1 |
+| minecraft:cave_spider | III～V | 小型/毒 | 桥接注入（谓词静态通过） | 25 | 1～2 |
+| minecraft:witch | IV～V | 控制/远程精英 | 桥接注入（谓词静态通过） | 8 | 1 |
+| minecraft:creeper | IV～V | 近战爆发（口袋内地形破坏被环境保护拦截） | 桥接注入（**实机已验证**） | 12 | 1 |
+| minecraft:enderman | V | 高威胁精英 | 桥接注入（谓词静态通过） | 4 | 1 |
+
+名册（settings `respawn_roster.pocket_by_tier`）：**0=[], 1=[], 2=[zombie,skeleton], 3=[zombie,skeleton,spider,cave_spider], 4=[+witch,creeper], 5=[+enderman]**。tier 0 = 无归属空间（DD 原生地牢口袋/金门奖励房）空名册，保持原生无自然补刷；一级安静（保留 NPC 图不受补刷干扰）；高级靠组合与少量精英提高难度。预置怪、刷怪笼与首次遭遇（替代/预算）不进入名册统计，权重取保守值避免重复堆怪；重预置图（掠夺者堡垒、斗兽场等）实机观察后再议。
+
+### 机制缺口（明确标注）
+
+1. **名册只负责过滤**：per-tier 权重无执行机制——同一注入权重全等级共享，等级差异仅由允许集合体现；如需按等级调权重，需在守卫按 tier 对候选重加权（新机制）。
+2. **无全局/并发数量上限**：minCount/maxCount 是每生成组大小；“每实例并发上限/每类上限”无执行机制。
+3. **无 per-map 调节**：无法对预置怪重的单图单独抑制补刷，也无法联动抑制首次遭遇与自然补刷的叠加。
+4. **BiC 预算遭遇待审查**：白名单 `REVIEWED_REPLACEMENTS` 现仅 {zombie, skeleton}；IV/V 预算候选建议（zombie_bruiser、decrepit_skeleton、siamese_skeletons、skeleton_demoman、phantom_creeper、door_knight、fallen_chaos_knight、supreme_bonescaller）需逐一审查破坏/复活/强化机制后扩展，本批不写配置。
+
+### 验证状态
+
+静态审查 + 定向测试 + 编译通过：全量 **540 项测试 0 失败**（116 类；新增 PocketRespawnConfigTest 3 项、InstanceRespawnRosterTest tier 0 语义；tier 解析放宽到 0..5）。JAR 940741 字节，SHA-256 `c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4`。**未安装、未实机**。下轮一次启动合并：首批口袋候选观察（PocketSpawnWatch 命令）+ 下界/末地刷怪基线。
+
 ## B3 后续规划：怪物点数预算与候选池
 
 已纳入开发规划，具体点数、怪物名册和权重通过样例验证后再定。首个试点为 III 级商人营地。

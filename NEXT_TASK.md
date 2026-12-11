@@ -1,5 +1,7 @@
 # 下一任务：首版五级权重已入候选配置（池关闭），待 B3 后续/B4 与合并实测
 
+2026-12-11 口袋自然补刷首批名册静态交付（本批）：候选审查（原版怪谓词字节码级核查；BiC 41 候选全部排除进预算遭遇建议）＋七个桥接注入 modifier（dangerous_black_void）＋五级名册（0/1 级安静，II 近战+远程，III 小队，IV 控制/爆发，V 高威胁）；机制缺口已标注（名册只过滤、无 per-tier 权重与全局上限执行、无 per-map 调节）。全量 540 项测试通过，JAR SHA-256 `c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4`。未安装未实机。下轮一次启动合并：首批口袋候选观察（PocketSpawnWatch）＋下界/末地刷怪基线。详见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md) 口袋自然补刷节与回执 [pocket-respawn-roster-build.json](work/l13/audit/pocket-respawn-roster-build.json)。正式候选池和自然入口继续关闭。
+
 2026-12-11 二级营地苦力怕自然补刷的同实例对照已通过，见[实测记录 §7.3](work/l13/OVERWORLD_SPAWN_GUARD.md)。下一步先审查正式分级补刷候选的群系来源及生成谓词，再安排下界、末地基线。隔离测试包的权重 1000 仅用于获得对照样本。
 
 跨维度探索门已定案，见 [三维度入口与来源锚点](work/l13/FORMAL_TIERS.md)。实施前审查硬编码的主世界入口与返回假设，先验证旧档和安全回退，再接入两种专属门。

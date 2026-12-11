@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "dimdoors:dangerous_black_void",
+  "spawners": {
+    "type": "minecraft:enderman",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

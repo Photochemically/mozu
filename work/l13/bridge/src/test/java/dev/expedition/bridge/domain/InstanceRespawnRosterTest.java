@@ -58,10 +58,22 @@ class InstanceRespawnRosterTest {
         assertFalse(roster.allowsLimboRespawn(InstanceRespawnRoster.MONOLITH),"explicit empty limbo list disables the default monolith");
     }
 
+    @Test void tierZeroAddressesUnownedPocketsAndStrictBoundsHold() {
+        var root=JsonParser.parseString("{\"respawn_roster\":{\"pocket_by_tier\":{\"0\":[],\"2\":[\"minecraft:zombie\"]}}}").getAsJsonObject();
+        var roster=InstanceRespawnRoster.read(root);
+        assertTrue(roster.filtersPocket(0),"tier 0 must be configurable for unowned dungeon pockets");
+        assertFalse(roster.allowsPocketRespawn(0,ResourceLocation.parse("minecraft:zombie")),
+                "empty tier 0 roster keeps native DD pockets and gold rooms free of natural respawns");
+        assertTrue(roster.allowsPocketRespawn(2,ResourceLocation.parse("minecraft:zombie")));
+    }
+
     @Test void malformedInputsAreRejected() {
         assertThrows(IllegalArgumentException.class,()->InstanceRespawnRoster.read(JsonParser.parseString(
-                "{\"respawn_roster\":{\"pocket_by_tier\":{\"7\":[\"minecraft:zombie\"]}}}").getAsJsonObject()),
-                "tier outside 1..5 must be rejected");
+                "{\"respawn_roster\":{\"pocket_by_tier\":{\"6\":[\"minecraft:zombie\"]}}}").getAsJsonObject()),
+                "tier outside 0..5 must be rejected");
+        assertThrows(IllegalArgumentException.class,()->InstanceRespawnRoster.read(JsonParser.parseString(
+                "{\"respawn_roster\":{\"pocket_by_tier\":{\"-1\":[\"minecraft:zombie\"]}}}").getAsJsonObject()),
+                "negative tier must be rejected");
         assertThrows(IllegalArgumentException.class,()->InstanceRespawnRoster.read(JsonParser.parseString(
                 "{\"respawn_roster\":{\"pocket_by_tier\":{\"abc\":[]}}}").getAsJsonObject()),
                 "non-numeric tier must be rejected");
