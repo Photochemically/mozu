@@ -105,7 +105,7 @@
 
 ## 口袋自然补刷名册：候选审查与首批配置（2026-12-11 静态交付）
 
-实测链路已通：二级营地苦力怕同实例对照（拒绝组 561 次满足自身条件的尝试被名册拦、入场 0；允许组累计入场 293 次；观察窗口/逐尝试证据见 PocketSpawnWatch/PocketSpawnTrace，隔离包权重 1000 仅用于取样）。正式配置按下表静态交付；**未安装、未实机，正式池与自然入口保持关闭**。
+实测链路已通：二级营地苦力怕同实例对照（拒绝组 561 次满足自身条件的尝试被名册拦、入场 0；允许组累计入场 293 次；观察窗口/逐尝试证据见 PocketSpawnWatch/PocketSpawnTrace，隔离包权重 1000 仅用于取样）。正式配置见下表。二级营地僵尸已在隔离实例验证，正式池与自然入口保持关闭。
 
 ### 候选审查（实际安装版本，字节码级）
 
@@ -139,7 +139,7 @@
 
 ### 验证状态
 
-静态审查 + 定向测试 + 编译通过：全量 **540 项测试 0 失败**（116 类；新增 PocketRespawnConfigTest 3 项、InstanceRespawnRosterTest tier 0 语义；tier 解析放宽到 0..5）。JAR 940741 字节，SHA-256 `c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4`。**未安装、未实机**。下次按[隔离小测步骤](OVERWORLD_SPAWN_GUARD.md#formal-roster-preflight)恢复正式名册后，再观察首批候选并记录下界、末地基线。
+静态审查 + 定向测试 + 编译通过：全量 **540 项测试 0 失败**（116 类；新增 PocketRespawnConfigTest 3 项、InstanceRespawnRosterTest tier 0 语义；tier 解析放宽到 0..5）。JAR 940741 字节，SHA-256 `c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4`。本版已安装至隔离实例，二级营地僵尸与两个维度的首批样区结果见[实测记录](OVERWORLD_SPAWN_GUARD.md#roster-field-batch)。其他等级与正式数值继续待验。
 
 ## B3 后续规划：怪物点数预算与候选池
 

@@ -1,10 +1,12 @@
 # 实际开发进度
 
-2026-12-11 口袋自然补刷首批名册静态交付（本批）：(1) 候选审查——原版怪谓词字节码级核查（audit-spawn-placement-map.cjs）：zombie/skeleton/creeper/spider/cave_spider/witch/enderman 共用 Monster.checkMonsterSpawnRules（口袋可满足其维度光照规则，仍需检查落点与后续事件；creeper 已有实机证据）；drowned/guardian/slime/husk/stray/phantom/silverfish/劫掠类/结构专属怪排除；BiC 41 候选维持排除（进预算遭遇建议清单，保留原维度限制）。(2) 可加载配置——七个 forge:add_spawns 注入 dangerous_black_void（zombie 100/1-2、skeleton 70/1-2、spider 40/1、cave_spider 25/1-2、creeper 12/1、witch 8/1、enderman 4/1）＋ settings 名册 0..5（0/1 空、II 僵尸+骷髅、III +蜘蛛、IV +女巫+苦力怕、V +末影人；tier 0 护住 DD 原生口袋/金门）。(3) 机制缺口标注：名册只过滤、无 per-tier 权重执行、无全局上限、无 per-map 调节。全量 540 项测试通过（116 类，0 失败 0 错误；新增 PocketRespawnConfigTest 3 + 名册 tier 0 语义），编译与打包成功。JAR 940741 字节，SHA-256 c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4。未安装、未实机。回执 [pocket-respawn-roster-build.json](work/l13/audit/pocket-respawn-roster-build.json)，清单与缺口见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。复核时重编测试、打包并执行全套 540 项桥接测试，0 失败、0 错误、0 跳过。0～5 级名册逐级校验完整实体集合，含金门对应的空集。另跑 4 项字节码审查工具回归，验证真实锁定输入、缺少 JAR、无效映射与缺少必需候选。本轮未启动游戏。下次按[预检步骤](work/l13/OVERWORLD_SPAWN_GUARD.md#formal-roster-preflight)停用旧包后合测口袋、下界和末地。
+2026-12-11 五级名册首轮隔离实测完成。二级营地僵尸 ALLOW / 100，83 次自然入场。下界诡异森林和末地外岛均记录到 NATURAL 来源的幻影苦力怕，详细计数、时段与证据限制见[本轮实测结果](work/l13/OVERWORLD_SPAWN_GUARD.md#roster-field-batch)。本轮使用前序通过 540 项桥接测试与 4 项审查工具回归的同一产物。其余等级、正式池、多人和整体刷怪平衡待验。
+
+2026-12-11 口袋自然补刷首批名册静态交付（本轮实测之前）：(1) 候选审查——原版怪谓词字节码级核查（audit-spawn-placement-map.cjs）：zombie/skeleton/creeper/spider/cave_spider/witch/enderman 共用 Monster.checkMonsterSpawnRules（口袋可满足其维度光照规则，仍需检查落点与后续事件；creeper 已有实机证据）；drowned/guardian/slime/husk/stray/phantom/silverfish/劫掠类/结构专属怪排除；BiC 41 候选维持排除（进预算遭遇建议清单，保留原维度限制）。(2) 可加载配置——七个 forge:add_spawns 注入 dangerous_black_void（zombie 100/1-2、skeleton 70/1-2、spider 40/1、cave_spider 25/1-2、creeper 12/1、witch 8/1、enderman 4/1）＋ settings 名册 0..5（0/1 空、II 僵尸+骷髅、III +蜘蛛、IV +女巫+苦力怕、V +末影人；tier 0 护住 DD 原生口袋/金门）。(3) 机制缺口标注：名册只过滤、无 per-tier 权重执行、无全局上限、无 per-map 调节。全量 540 项测试通过（116 类，0 失败 0 错误；新增 PocketRespawnConfigTest 3 + 名册 tier 0 语义），编译与打包成功。JAR 940741 字节，SHA-256 c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4。该次静态构建见[构建回执](work/l13/audit/pocket-respawn-roster-build.json)，后续实测见上条。
 
 2026-12-11 二级营地苦力怕自然补刷对照通过。两份快照来自同一实例、同一物种和相同群系权重。拒绝组有 561 次符合自身条件且被名册拦下的尝试，实际入场 0 次。允许组实际入场 293 次，留存的最近 32 个 UUID 均不同。桥接仅安装于隔离实例，正式数值、模组怪和其他维度仍待验证。见[实测记录 §7.3](work/l13/OVERWORLD_SPAWN_GUARD.md)和[该版 536 项测试的构建回执](work/l13/audit/scoped-pocket-spawn-build.json)。
 
-2026-12-11 主世界已观测到 189 次模组敌怪自然生成被拒绝，神化强化原版怪保留。口袋正例桶装僵尸自身要求主世界，零计数不足以判定口袋守卫行为。下界、末地尚未实测。
+2026-12-11 主世界已观测到 189 次模组敌怪自然生成被拒绝，神化强化原版怪保留。口袋正例桶装僵尸自身要求主世界，零计数不足以判定口袋守卫行为。下界、末地首轮样区记录见 §7.6。
 
 2026-12-11 刷怪审查收尾。补记 BiC 定时预兆与季节入场事件，移除全实体清场步骤，增加口袋自然补刷正反例和无有效尝试时的判定。守卫仍待隔离实测。猩红门全主世界预兆广播进入规划。
 

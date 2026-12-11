@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-11 本轮（代码端）：口袋自然补刷首批名册——候选谓词审查 + 七个桥接注入（dangerous_black_void）+ 五级名册（0/1 安静，高级组合+少量精英），机制缺口标注（只过滤、无 per-tier 权重/全局上限/per-map 调节）。全量 540 项测试通过，JAR 940741 字节、SHA-256 `c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4`。未安装、未实机，正式池与自然入口关闭。清单见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)，回执 [pocket-respawn-roster-build.json](work/l13/audit/pocket-respawn-roster-build.json)。已完成静态复核，下轮按[小测预检](work/l13/OVERWORLD_SPAWN_GUARD.md#formal-roster-preflight)恢复名册，再一起观察口袋与下界、末地。
+2026-12-11 二级营地正式僵尸补刷通过，两个维度的首批样区已取得单人存档证据。参见[本轮实测结果](work/l13/OVERWORLD_SPAWN_GUARD.md#roster-field-batch)和[下一任务](NEXT_TASK.md)。
 
 2026-12-11 二级营地苦力怕单人隔离对照已完成。两组快照摘要见[刷怪实测记录 §7.3](work/l13/OVERWORLD_SPAWN_GUARD.md)，下一批见 [NEXT_TASK.md](NEXT_TASK.md)。
 

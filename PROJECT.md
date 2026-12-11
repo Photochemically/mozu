@@ -1,6 +1,6 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-2026-12-11 口袋自然补刷首批名册静态交付（本批，代码端）：候选审查（按锁定版本字节码核对，工具缺少候选证据时返回失败；BiC 41 候选排除并转入预算遭遇建议）＋七个桥接注入 modifier＋五级名册（0/1 安静，II 近战+远程，III 小队，IV 控制/爆发，V 高威胁；tier 0 护住 DD 原生口袋/金门）。机制缺口明确标注：名册只过滤，无 per-tier 权重、全局上限与 per-map 调节的执行机制。全量 540 项测试通过，JAR SHA-256 c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4。未安装、未实机；清单见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。正式候选池与自然入口关闭。
+2026-12-11 首批五级口袋补刷名册已安装到单人隔离实例。二级营地僵尸自然入场通过，下界诡异森林和末地外岛已完成首轮采样。每级权重、并发上限与逐图调节仍待设计。正式候选池与自然入口关闭。参见[名册设计](work/l13/FORMAL_TIERS.md)和[本轮实测结果](work/l13/OVERWORLD_SPAWN_GUARD.md#roster-field-batch)。
 
 2026-12-11 三门隔离小测已收尾，逐案例结果见 [B1 实测记录](work/l13/WDA_RUNTIME_BATCH1.md)。新方向为主世界原版敌怪、扩展口袋建筑来源和简中补译，范围见 [路线图](ROADMAP.md)。
 
