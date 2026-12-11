@@ -8,6 +8,7 @@ import dev.expedition.bridge.portal.ManagedEntrancePlacement;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import net.minecraft.commands.*;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,10 @@ public final class AcceptanceCommands {
     @SubscribeEvent public void register(RegisterCommandsEvent event) {
         var test=Commands.literal("test").requires(source->source.hasPermission(4));
         test.then(Commands.literal("list").executes(c->list(c.getSource())));
+        test.then(Commands.literal("respawn")
+                .then(Commands.literal("start").then(Commands.argument("type",ResourceLocationArgument.id())
+                        .executes(c->observe(c.getSource(),ResourceLocationArgument.getId(c,"type")))))
+                .then(Commands.literal("stop").executes(c->observe(c.getSource(),null))));
         var entrance=Commands.literal("entrance");
         for(var fixture:AcceptanceFixtures.all())entrance.then(Commands.literal(fixture.id())
                 .then(Commands.argument("pos",BlockPosArgument.blockPos())
@@ -36,6 +41,17 @@ public final class AcceptanceCommands {
         // Also check execution, not only Brigadier discovery/parse. No command can enable this marker.
         if(!source.hasPermission(4))throw new IllegalStateException("需要4级管理员权限");
         DevelopmentWorldGate.require(source.getServer().getWorldPath(LevelResource.ROOT));
+    }
+    private int observe(CommandSourceStack source, ResourceLocation type) {
+        try {
+            require(source);
+            String message = type == null ? PocketSpawnWatch.stop(source.getServer()) : PocketSpawnWatch.start(source,type);
+            source.sendSuccess(() -> Component.literal(message),false);
+            return 1;
+        } catch (Exception error) {
+            source.sendFailure(Component.literal(String.valueOf(error.getMessage())));
+            return 0;
+        }
     }
     private int list(CommandSourceStack source) {
         try {

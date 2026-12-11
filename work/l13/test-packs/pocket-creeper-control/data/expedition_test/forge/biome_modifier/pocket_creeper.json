@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "dimdoors:dangerous_black_void",
+  "spawners": {
+    "type": "minecraft:creeper",
+    "weight": 1000,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

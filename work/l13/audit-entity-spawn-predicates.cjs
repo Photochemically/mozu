@@ -1,78 +1,50 @@
-// Read-only entity spawn predicate audit: for each entity class in a JAR this script
-// prints whether the entity registers a SpawnPlacements rule, which MCreator procedure the
-// spawn predicate delegates to, and the condition features referenced by that predicate
-// (dimension, time of day, light, biome tags, game rules, fluids). Never executes mod code.
-//
-// Usage: node audit-entity-spawn-predicates.cjs <jarPath> [--ids a,b,c]
-// Without --ids it audits every entity class that registers SpawnPlacements.
-const {execFileSync}=require('node:child_process');
-const {archive}=require('./audit-lib.cjs');
-
-const jarPath=process.argv[2];
-if(!jarPath){console.error('usage: node audit-entity-spawn-predicates.cjs <jarPath> [--ids a,b,c]');process.exit(2);}
-const idsArg=process.argv.indexOf('--ids');
-const onlyIds=idsArg>=0?new Set(process.argv[idsArg+1].split(',')):null;
-
-const jar=archive(jarPath);
-const classes=jar.names.filter(n=>n.endsWith('.class')&&!n.includes('$'));
-const entityClasses=classes.filter(n=>/\/entity\//.test(n));
-const procedureClasses=classes.filter(n=>/\/procedures\//.test(n));
-
-function clsName(entry){return entry.replace(/\//g,'.').replace(/\.class$/,'');}
-function javap(cls){
-  try{return execFileSync('javap',['-p','-c','-cp',jarPath,cls],{encoding:'utf8',maxBuffer:128*1024*1024,stdio:['ignore','pipe','ignore']});}
-  catch(e){return '';}
+// BiC 1.7.5 read-only audit. Print the registered spawn modifiers and the predicate invoked
+// by each entity's placement lambda. --branches prints the procedure bytecode for manual
+// review of AND/OR/negation; mentioning a dimension alone does not make it mandatory.
+const {execFileSync} = require('node:child_process');
+const {archive} = require('./audit-lib.cjs');
+const [jarPath, ...args] = process.argv.slice(2);
+if (!jarPath) throw Error('usage: node audit-entity-spawn-predicates.cjs <jar> [--ids a,b] [--branches]');
+const jar = archive(jarPath);
+const modifiers = new Map();
+for (const path of jar.names.filter(name => name.includes('/forge/biome_modifier/') && name.endsWith('.json'))) {
+  const mod = JSON.parse(jar.read(path));
+  if (mod.type !== 'forge:add_spawns') continue;
+  for (const spawn of [].concat(mod.spawners)) modifiers.set(spawn.type, mod.biomes);
 }
-function pascal(id){return id.split('_').map(s=>s[0].toUpperCase()+s.slice(1)).join('');}
-function entityClassFor(id){
-  const want=pascal(id)+'Entity';
-  const hit=entityClasses.find(e=>clsName(e).endsWith('.'+want)||clsName(e).split('.').pop().toLowerCase()===want.toLowerCase());
-  return hit?clsName(hit):null;
-}
-function features(text){
-  const f=[];
-  if(/f_46428_/.test(text))f.push('DIM_OVERWORLD');
-  if(/f_46429_/.test(text))f.push('DIM_NETHER');
-  if(/f_46430_/.test(text))f.push('DIM_END');
-  if(/m_46461_/.test(text))f.push('isDay');
-  if(/m_46468_/.test(text))f.push('dayTime');
-  if(/m_45524_|m_45517_/.test(text))f.push('light');
-  const biomes=[...new Set([...text.matchAll(/\/\/ String (minecraft:is_[a-z_]+|minecraft:has_structure\/[a-z_]+|minecraft:[a-z_]+)/g)].map(m=>m[1]))];
-  if(biomes.length)f.push('biomeTags='+biomes.join('|'));
-  if(/GameRules/.test(text))f.push('gameRule');
-  if(/m_46801_|FluidState|LavaFluid|WaterFluid/.test(text))f.push('fluid');
-  if(/m_8055_|BlockState/.test(text))f.push('blockState');
-  return f;
+const stem = 'net/mcreator/borninchaosv/';
+const entityClasses = jar.names.filter(name => name.startsWith(stem + 'entity/') && name.endsWith('Entity.class'));
+const selected = args.includes('--ids') ? args[args.indexOf('--ids') + 1].split(',').map(
+  id => id.includes(':') ? id : 'born_in_chaos_v1:' + id) : [...modifiers.keys()].sort();
+
+function disassemble(classes) {
+  const output = execFileSync('javap', ['-p', '-c', '-cp', jarPath, ...classes], {encoding:'utf8', maxBuffer:64*1024*1024});
+  return new Map(output.split(/(?=Compiled from ")/).filter(Boolean).map(text => {
+    const name = text.match(/\bclass ([\w.$]+)/);
+    if (!name) throw Error('unrecognized javap output');
+    return [name[1], text];
+  }));
 }
 
-const ids=onlyIds?[...onlyIds]:null;
-const rows=[];
-for(const entry of ids?[]:entityClasses){
-  const cls=clsName(entry);
-  const text=javap(cls);
-  if(!text)continue;
-  if(!/SpawnPlacements\.m_21754_/.test(text))continue;
-  const procRefs=[...new Set([...text.matchAll(/invokestatic\s+#\d+\s+\/\/ Method net\/mcreator\/borninchaosv\/procedures\/([A-Za-z0-9_$]+)\.execute/g)].map(m=>m[1]))];
-  const clsFeatures=features(text);
-  rows.push({id:'class:'+cls.split('.').pop(),cls,proc:procRefs,features:clsFeatures,procFeatures:procRefs.map(p=>features(javap('net.mcreator.borninchaosv.procedures.'+p)))});
+const targets = selected.map(id => {
+  if (!modifiers.has(id)) throw Error('No biome modifier for ' + id);
+  const expected = id.split(':')[1].replaceAll('_', '') + 'entity.class';
+  const path = entityClasses.find(name => name.split('/').pop().toLowerCase() === expected);
+  if (!path) throw Error('Unresolved entity class for ' + id);
+  return [id, path.slice(0, -6).replaceAll('/', '.')];
+});
+const entities = disassemble(targets.map(([,cls]) => cls));
+const procedures = new Set();
+for (const [id, cls] of targets) {
+  const text = entities.get(cls);
+  const lambda = text?.match(/private static boolean lambda\$init\$\d+\(net\.minecraft\.world\.entity\.EntityType[^\n]*\r?\n([\s\S]+?)(?:\r?\n\s*\r?\n|\r?\n})/);
+  const delegate = lambda?.[1].match(/procedures\/(\w+)\.execute:[^\n]*\)Z\s+\d+: ireturn/);
+  if (!text?.includes('SpawnPlacements.m_21754_') || !delegate) throw Error('Inspect unsupported placement implementation for ' + id);
+  const procedure = 'net.mcreator.borninchaosv.procedures.' + delegate[1];
+  procedures.add(procedure);
+  console.log(id, JSON.stringify(modifiers.get(id)), '=>', delegate[1]);
 }
-if(ids)for(const id of ids){
-  const cls=entityClassFor(id);
-  if(!cls){console.log(id+' => NO_CLASS');continue;}
-  const text=javap(cls);
-  const procRefs=[...new Set([...text.matchAll(/invokestatic\s+#\d+\s+\/\/ Method net\/mcreator\/borninchaosv\/procedures\/([A-Za-z0-9_$]+)\.execute/g)].map(m=>m[1]))];
-  rows.push({id,cls,spawnPlacements:/SpawnPlacements\.m_21754_/.test(text),proc:procRefs,features:features(text),procFeatures:procRefs.map(p=>features(javap('net.mcreator.borninchaosv.procedures.'+p)))});
+if (args.includes('--branches')) {
+  for (const text of disassemble([...procedures]).values()) console.log(text);
 }
-
-for(const r of rows){
-  if(r.id&&r.id.startsWith('class:'))continue;
-  const line=[
-    r.id||r.cls.split('.').pop(),
-    'SP='+(r.spawnPlacements===false?'NO':(r.spawnPlacements?'YES':'n/a')),
-    'proc='+(r.proc.join(',')||'-'),
-    'clsF=['+r.features.join(',')+']',
-    ...r.procFeatures.map((pf,i)=>'proc'+i+'F=['+pf.join(',')+']')
-  ].join('  ');
-  console.log(line);
-}
-if(!ids)console.log('TOTAL with SpawnPlacements: '+rows.length);
+console.log(selected.length + ' entity IDs; ' + procedures.size + ' distinct placement procedures');

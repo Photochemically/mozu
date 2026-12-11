@@ -2,9 +2,9 @@
 
 2026-12-11 三门隔离小测已收尾，逐案例结果见 [B1 实测记录](work/l13/WDA_RUNTIME_BATCH1.md)。新方向为主世界原版敌怪、扩展口袋建筑来源和简中补译，范围见 [路线图](ROADMAP.md)。
 
-2026-12-11 主世界环境刷怪守卫静态交付（本批，代码端）：`OverworldSpawnPolicy` + `OverworldSpawnGuard` 落地——主世界 NATURAL 环境刷怪只出原版敌怪，非原版敌对怪（BiC 全群系注入、突变怪等）在 `MobSpawnEvent.PositionCheck` 被拒；结构内置/刷怪笼/袭击/转化/命令等非环境路径、友好 NPC/动物/已有实体、探索口袋（继续分级池）与 lostcity（L12 后置）均不受影响。来源盘点归档：BiC 44 个 add_spawns（40 forge:any）+ 27 份结构 NBT（12 刷怪笼、32 预置实体）+ 无夜间 tick 直接生成证据；MM 程序化注入；神化强化与结构内置怪单列观察项。全量 524 项测试通过（原 515 + 本批 9）。JAR 916099 字节，SHA-256 e3107eeed243dbb3a560f85ca622589b6bd35c911b399fbe91dc1b87f7bef50d。未安装、未实机；同一晚主世界+探索口袋隔离对照步骤见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md)。正式候选池与自然入口关闭。
+2026-12-11 主世界环境刷怪守卫静态交付（本批，代码端）：`OverworldSpawnPolicy` + `OverworldSpawnGuard` 落地——主世界 NATURAL 环境刷怪只出原版敌怪，非原版敌对怪（BiC 全群系注入、突变怪等）在 `MobSpawnEvent.PositionCheck` 被拒；结构内置/刷怪笼/袭击/转化/命令等非环境路径、友好 NPC/动物/已有实体、探索口袋（继续分级池）与 lostcity（L12 后置）均不受影响。来源盘点归档：BiC 44 个 add_spawns（41 forge:any）+ 27 份结构 NBT（12 刷怪笼、32 预置实体）+ 无夜间 tick 直接生成证据；MM 程序化注入；神化强化与结构内置怪单列观察项。全量 524 项测试通过（原 515 + 本批 9）。JAR 916099 字节，SHA-256 e3107eeed243dbb3a560f85ca622589b6bd35c911b399fbe91dc1b87f7bef50d。未安装、未实机；同一晚主世界+探索口袋隔离对照步骤见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md)。正式候选池与自然入口关闭。
 
-2026-12-11 口袋自然补刷验证准备（本批，代码端）：逐实体谓词审计确认 BiC 41 个 forge:any 注入怪全部被自身生成谓词排除出探索口袋（无正例，不改原模组限制）；三态可区分记录（SpawnGuardCounters 入审计快照 spawnGuard 节 + 名册拒绝 DEBUG 日志）；下界/末地基线与边狱 monolith 对照步骤就绪；三维度门主世界硬编码改动点清单入 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)。全量 528 项测试通过（原 524 + 本批 4）。JAR 917702 字节，SHA-256 53493d56a0d28927a25bee8b46b2af6e42cd882780327fad5aab5c02e53da69d。未安装、未实机。详见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md) §7 与回执 [pocket-respawn-verification-build.json](work/l13/audit/pocket-respawn-verification-build.json)。
+2026-12-11 口袋补刷诊断在原版自然刷怪器选中类型、位置检查返回及服务器写入返回处采集记录。隔离世界按实例、物种、窗口导出拒绝证据与新增 UUID。分级名册继续使用原规则。两个独立测试包供二级营地苦力怕对照。正式池和自然入口关闭；待实机。三维度入口设计见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)，验证见[刷怪审核与对照步骤](work/l13/OVERWORLD_SPAWN_GUARD.md)。
 
 2026-12-04 B3 预算对照门 camp_budget 就绪（点数预算样例，生产数值仍待验）；两个试点图刷怪笼威胁静态核对为 0；camp_iii / monastery_ii / camp_budget 三个新案例待合并小测。正式候选池与自然入口关闭。
 

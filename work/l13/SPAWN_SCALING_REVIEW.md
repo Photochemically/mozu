@@ -4,7 +4,7 @@
 
 - **模板实体（首次生成）**：过滤只在放置期于内存执行（IslandPlacementRegion 实体入口 + EncounterPolicy），原模板文件与刷怪笼方块实体数据不碰。替代怪在整座建筑完成后按被过滤位置 1:1 生成，每位置用 种子⊕坐标 确定性抽怪，整批预检（边界/脚下支撑/实际碰撞/无流体/互不重叠）全部通过才写世界，中途注册失败回滚本批。
 - **刷怪笼**：EncounterPolicy 不读写刷怪笼 NBT；刷怪笼产物不进入替代预算。神化 rogue spawner 无法在口袋内生成（blank 生成器不放置 feature，既有证据）。两个试点图（merchant_campsite / monastery）可达模板内刷怪笼数量为 0（content-catalog-audit.json：spawners=0、spawnerTypes=[]、naturalSpawnOverrides={}）——同区域无刷怪笼威胁；仅存威胁为替代小队与自然补刷（BiC 注入，既有结论）。
-- **自然补刷**：替代怪不加入任何自然生成表；实例补刷表仍含 BiC 43 种 forge:any 注入（既有结论）。respawn_roster 只过滤 NATURAL 候选，与替代管线互不干涉。
+- **自然补刷**：替代怪不加入任何自然生成表；实例补刷表仍含 BiC 41 种 forge:any 注入（既有结论）。respawn_roster 只过滤 NATURAL 候选，与替代管线互不干涉。
 - **精英数量**：替代怪走 `EntityType.create` + `Level.addFreshEntity` 直写路径，不经自然生成管线（无 NATURAL finalize/special spawn）→ 神化精英/首领转换与词缀掷不作用于替代怪，替代怪为无词缀普通怪，精英贡献为 0。替代数量 1:1 受模板实体数约束，无桥接侧点数预算（点数预算属 B3 后续）。
 - **神化叠加**：静态结论为替代怪不与神化强化叠加；口袋内神化精英的唯一潜在来源是自然补刷（当前无证据：boss 自然生成维度表不含 dungeon_pockets，精英结构不在口袋放置）。字节码级“任意 EntityJoinLevelEvent 强化监听”与实机观察留待合并小测。
 - 未改配置、未启动游戏、不锁定正式参数。
@@ -22,7 +22,7 @@
 | 来源 | 机制 | 证据 |
 | --- | --- | --- |
 | 原版刷怪表 | 生物群系自然生成，地区难度（停留时间/人数）叠加 | 原版机制 |
-| Born in Chaos | 43 个 `forge:add_spawns`，其中 40 个 `forge:any`（全部生物群系），权重 1～30；bone_imp/firelight 限下界、seared_spirit 限平原 | JAR data/forge/biome_modifier/* |
+| Born in Chaos | 44 个 `forge:add_spawns`，其中 41 个 `forge:any`（全部生物群系），权重 1～30；bone_imp/firelight 限下界、seared_spirit 限平原 | JAR data/forge/biome_modifier/* |
 | Apotheosis 精英结构 | `boss_dungeon` 每区域 6 次尝试（地表）、`boss_dungeon_2_deep` 8 次（深层）、`rogue_spawner` 65 次（地表）/ 85 次（深层）；按生物群系 blacklist（仅海洋/deep_dark 排除）应用 | JAR placed_feature + biome_modifier |
 | Apotheosis boss 自然生成 | overworld 1.8%（NEEDS_SKY）、the_nether 2.5%、the_end 1.8% | 实例 config/apotheosis/adventure.cfg |
 | Apotheosis 词缀怪 | 自然生成怪 7.5% 概率带词缀装备（Random Affix Chance） | 同上 |
@@ -31,7 +31,7 @@
 | 原版事件 | 袭击、巡逻队、僵尸增援 | 原版机制 |
 | In Control | 实例规则文件全为空数组 → 无任何覆盖 | 实例 config/incontrol/*.json |
 
-SM-03（主世界入口附近怪物太难）的构成：原版 + BiC 43 种注入 + Apotheosis 精英结构/词缀 + 突变怪稀释 + 地区难度，全部叠加在同一区域。
+SM-03（主世界入口附近怪物太难）的构成：原版 + BiC 41 种注入 + Apotheosis 精英结构/词缀 + 突变怪稀释 + 地区难度，全部叠加在同一区域。
 
 ### 1.2 城市维度（lostcities:lostcity）
 
@@ -43,7 +43,7 @@ SM-03（主世界入口附近怪物太难）的构成：原版 + BiC 43 种注�
 ### 1.3 探索实例（dungeon_pockets 内的桥接口袋）
 
 - 口袋生物群系 `dimdoors:dangerous_black_void`：原版 spawners **全空**（monster: []）。
-- **关键发现：BiC 的 `forge:any` 注入对全部注册生物群系生效，包括 dangerous_black_void → 43 种 BiC 怪进入探索实例的自然补刷表。** 实例"后续补刷"不是空的；是否实际刷出取决于光照（monster_spawn_block_light_limit 0、light 0~7）、可刷怪方块与玩家距离。
+- 危险虚空群系可抽中 41 个 BiC 全群系候选。锁定版本中这些候选的自身谓词在此口袋均不能通过。实际记录应分开统计选中、桥接或其他原因拒绝、成功写入；见 [逐维审核](OVERWORLD_SPAWN_GUARD.md) §7。
 - Mutant 替换：突变权重挂在原版僵尸/骷髅/苦力怕/末影人的生成权重上；dangerous_black_void 原版权重为空，BiC 注入的是自有实体 → 实例内突变替换基本不触发（待字节码核对替换条件）。
 - Apotheosis：boss 自然生成维度表不含 dungeon_pockets；精英结构因口袋维度 `dimdoors:blank` 生成器不放置 feature → 不生成。
 - SM-04 解释（证据级）：地牢实例"未见怪物"不等于"没有生成表"——生成表已被 BiC 注入；未见可能与生成周期、建筑内光照、玩家距离及观察时长有关。边狱解释见下。
@@ -62,7 +62,7 @@ SM-03（主世界入口附近怪物太难）的构成：原版 + BiC 43 种注�
 | Apotheosis 词缀装备 | 自然生成怪 7.5% 带词缀；boss 额外属性（+20～40 血、移速、伤害乘区） | 全模块启用 |
 | Apotheosis 战利品注入 | `Affix Item Loot Rules`（`.*chests.*|0.3`）、`Gem Loot Rules`（`.*chests.*|0.20`）、`Affix Convert`（`.*|0.35`） | 默认值 |
 | 地区难度 | 原版，随停留时间与在线人数上升 | 原版 |
-| BiC 注入密度 | 全生物群系 43 种（含 boss 级：supreme_bonescaller、fallen_chaos_knight、nightmare_stalker、krampus 等低权重精英） | 数据驱动，无配置开关 |
+| BiC 注入密度 | 全生物群系 41 种（含 boss 级：supreme_bonescaller、fallen_chaos_knight、nightmare_stalker、krampus 等低权重精英） | 数据驱动，无配置开关 |
 | 突变怪 | 原版怪 0.05% 稀释替换 | 默认值 |
 
 **战利品风险（B3/B4 输入）**：`.*chests.*` 与 `.*` 规则匹配 WDA 原战利品表 → **探索实例内的原宝箱会被注入词缀装备（30%+35% 转换）与宝石（20%）**。Apotheosis 的维度稀有度表未列出 dungeon_pockets → 地牢内装备使用**全部稀有度（common～mythic）**，存在低级门开出神话装备、绕过成长门槛的风险，与"保留 WDA 原战利品、III+ 才产中期成长材料"的既定边界直接相关，需在 B4 前决定处置方式。

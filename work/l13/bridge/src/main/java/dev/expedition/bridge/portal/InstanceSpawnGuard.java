@@ -3,6 +3,7 @@ package dev.expedition.bridge.portal;
 import com.mojang.logging.LogUtils;
 import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.content.PocketIdentity;
+import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
 import dev.expedition.bridge.domain.PortalKind;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import net.minecraft.core.BlockPos;
@@ -51,10 +52,13 @@ public final class InstanceSpawnGuard {
                     LOGGER.debug("Limbo natural respawn denied by roster: {} at {}",type,pos);
                 }
             }
-        } else if(level.dimension().equals(ModDimensions.DUNGEON) && !roster.pocketByTier().isEmpty()) {
-            int tier=tierAt(level,pos);
-            if(roster.filtersPocket(tier)) {
-                if(roster.allowsPocketRespawn(tier,type)) {
+        } else if(level.dimension().equals(ModDimensions.DUNGEON)) {
+            int tier=roster.pocketByTier().isEmpty() ? 0 : tierAt(level,pos);
+            boolean filters=roster.filtersPocket(tier);
+            boolean allows=filters && roster.allowsPocketRespawn(tier,type);
+            PocketSpawnWatch.placement(event,filters,allows);
+            if(filters) {
+                if(allows) {
                     SpawnGuardCounters.POCKET_ROSTER_ALLOWED.incrementAndGet();
                 } else {
                     event.setResult(Event.Result.DENY);

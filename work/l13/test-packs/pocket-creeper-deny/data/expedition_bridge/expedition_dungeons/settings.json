@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "unstable_tier_weights": [
+    15,
+    25,
+    30,
+    20,
+    10
+  ],
+  "respawn_roster": {
+    "pocket_by_tier": {
+      "2": []
+    }
+  }
+}

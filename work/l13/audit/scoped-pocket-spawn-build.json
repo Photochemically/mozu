@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-11",
+  "forge": "1.20.1-47.4.10",
+  "build": "offline Gradle build (compile, test, jar, reobfJar)",
+  "tests": 536,
+  "testClasses": 115,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "jarBytes": 937707,
+  "sha256": "09609b91e56edfbc154d34ceab34451fb7b766cba6ed64c5e103da8be928b734",
+  "testPackEntriesInJar": 0,
+  "isolatedControl": [
+    "pocket-creeper-control",
+    "pocket-creeper-deny"
+  ],
+  "verifiedStatically": [
+    "NaturalSpawner candidate/site hooks and ServerLevel.addEntity target descriptors in development and production mappings",
+    "Independent native predicate, final Forge vote, qualified roster denials, explicit UUID success, bounded samples",
+    "BiC 1.7.5: 44 biome modifiers, 41 any-biome entities with 31 shared predicates; separate warped_forest/end_midlands and soul_sand_valley branches"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "formalCatalogEnabled": false,
+  "naturalEntrancesEnabled": false
+}

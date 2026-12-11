@@ -11,8 +11,8 @@
     "dimdoors": "5.4.4"
   },
   "bornInChaosSpawnModifiers": {
-    "totalAddSpawns": 43,
-    "anyBiome": 40,
+    "totalAddSpawns": 44,
+    "anyBiome": 41,
     "scoped": ["bone_imp(basalt_deltas,nether_wastes)", "firelight(crimson_forest,nether_wastes)", "seared_spirit(plains,sunflower_plains)"],
     "weightRange": [1, 30],
     "lowWeightElites": ["supreme_bonescaller(1)", "krampus(2)", "glutton_fish(2)", "lifestealer(3)", "dire_hound_leader(4)", "missioner(4)", "nightmare_stalker(4)", "sir_pumpkinhead(4)", "fallen_chaos_knight(5)", "seared_spirit(5)"],
@@ -21,7 +21,7 @@
   "dungeonPocketBiome": {
     "biome": "dimdoors:dangerous_black_void",
     "nativeSpawners": "all empty (monster: [])",
-    "bicInjection": "forge:any add_spawns apply to all registered biomes including this one -> 43 BiC mobs enter pocket natural respawn tables",
+    "bicInjection": "forge:any add_spawns apply to all registered biomes including this one -> 41 BiC candidates; none passes its native placement predicate in the current dungeon pocket biome",
     "apotheosisStructures": "not placed (dimdoors:blank generator places no features)",
     "apotheosisBossSpawns": "dimension list excludes dungeon pockets"
   },
@@ -65,7 +65,7 @@
   "risks": [
     "WDA original chests match apotheosis affix/gem loot rules -> injected affix gear and gems with full rarity range in pockets (growth-curve risk vs 'preserve WDA loot, III+ growth materials only')",
     "limbo may receive Apotheosis elite structures (no dimension condition)",
-    "overworld difficulty stacks: vanilla + 43 BiC spawns + apotheosis structures/affixes + mutant dilution + regional difficulty + DD endermen",
+    "overworld difficulty stacks: vanilla + BiC candidate injections + apotheosis structures/affixes + mutant dilution + regional difficulty + DD endermen",
     "pocket respawn tables are not empty: BiC injection applies to dangerous_black_void"
   ],
   "pendingRuntimeChecks": [
