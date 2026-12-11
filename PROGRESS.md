@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-12-11 刷怪审查收尾。补记 BiC 定时预兆与季节入场事件，移除全实体清场步骤，增加口袋自然补刷正反例和无有效尝试时的判定。守卫仍待隔离实测。猩红门全主世界预兆广播进入规划。
+
 2026-12-11 已完成本轮三门单人小测。III 级营地骷髅实机持弓射箭，修道院替代与返回正常，预算营地按 10 点生成 6 只僵尸和 2 只骷髅并正常返回。三个报告均为 READY。[现场证据与未覆盖分支](work/l13/WDA_RUNTIME_BATCH1.md)。新增建筑、刷怪与汉化本轮完成资源核查和规划。
 
 2026-12-11 主世界环境刷怪守卫静态交付（本批）：盘点锁定版本实际生成来源（BiC 1.7.5：44 个 add_spawns biome modifier 其中 40 个 forge:any、27 份结构 NBT 含 12 刷怪笼与 32 预置实体、主类仅含 workQueue 无夜间直接生成；Mutant Monsters 8.0.8 程序化 addSpawn 稀释；Apotheosis 7.4.8 无新实体类型；In Control 空规则；DD 裂隙末影人为原版实体），实现 `OverworldSpawnPolicy` + `OverworldSpawnGuard`（MobSpawnEvent.PositionCheck、LOWEST、主世界 NATURAL 非原版敌对拒绝；结构/刷怪笼/袭击/巡逻/转化/增援/命令/刷怪蛋、友好 NPC/动物、已有实体、口袋/lostcity 均不受影响），新增 9 项测试（6 决策表 + 3 契约），全量 524 项测试通过、0 失败 0 错误 0 跳过，jar/reobfJar 成功。JAR 916099 字节，SHA-256 e3107eeed243dbb3a560f85ca622589b6bd35c911b399fbe91dc1b87f7bef50d。未安装、未实机。同一晚主世界+探索口袋隔离对照步骤与单列观察项（神化强化原版怪/原版事件/BiC 结构内置/非 NATURAL 直接生成/MM 替换旁路）见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md)，回执 [overworld-spawn-guard-build.json](work/l13/audit/overworld-spawn-guard-build.json)。
