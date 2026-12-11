@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-11 本轮（代码端）：主世界环境刷怪守卫静态交付——盘点 BiC/MM/神化实际生成来源，`PositionCheck` 拦截主世界 NATURAL 非原版敌对怪，友好实体/结构内容/口袋/lostcity 不受影响；全量 524 项测试通过（原 515 + 9），JAR 916099 字节、SHA-256 `e3107eeed243dbb3a560f85ca622589b6bd35c911b399fbe91dc1b87f7bef50d`。未安装、未实机，正式池与自然入口关闭。设计、边界与同一晚隔离对照步骤见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md)，回执 [overworld-spawn-guard-build.json](work/l13/audit/overworld-spawn-guard-build.json)。待 Codex 复核；下一批候选见 NEXT_TASK.md。
+
 2026-12-11 接力入口见 [下一任务](NEXT_TASK.md) 和 [三门单人验收](work/l13/WDA_RUNTIME_BATCH1.md)。本轮三个实例均已生成并进入，预算门成功返回。三项新需求已列入路线图。
 
 2026-12-04 本轮（代码端，B3 预算对照门与刷怪笼威胁核对静态交付）：新增独立对照门 `camp_budget`（工程案例 expedition_bridge:acceptance/camp_budget，同种子 20261104、同目标建筑）走点数预算样例（预算 10：melee 僵尸 成本1/权重3/上限6 + ranged 骷髅 成本2/权重2/上限2），camp_iii 普通名册不变；两个试点图可达模板刷怪笼数量为 0，同区域无刷怪笼附加威胁（SPAWN_SCALING_REVIEW.md、b3-replacement-spawn-audit.json）。预算审查修复（9a49893：预算路径跳过危险站位、Enemy 计数、pointsDeducted 语义、长整型权重）已复核采纳。全量 515 项测试通过、0 失败；JAR 913686 字节，SHA-256 `A4F94FF7B53FD986450BDEBC9F1EA05A5CC801B44213B19590A9951101896E69`。未安装、未实机，正式池与自然入口关闭。回执 [b3-budget-gate-build.json](work/l13/audit/b3-budget-gate-build.json)。下一批候选见 NEXT_TASK.md。

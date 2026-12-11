@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-11",
+  "scope": "Overworld environmental spawn guard: nightly natural spawns in the overworld may only produce vanilla hostiles. Born in Chaos any-biome injections, Mutant Monsters diluted mutant types and any non-vanilla hostile natural spawn are denied via MobSpawnEvent.PositionCheck (NATURAL + overworld + MONSTER-category/Monster-subclass + non-vanilla namespace). Structure placement, spawners, raids, patrols, conversions, commands, non-hostile mobs, pockets, limbo, nether, end and the Lost Cities dimension are untouched. Source audit: BiC 44 add_spawns biome modifiers (40 forge:any), 27 structure NBTs (12 spawners + 32 preplaced entities), no night-tick direct spawn evidence; MM injects mutants programmatically via PuzzlesLib addSpawn; Apotheosis adds no entity types (affix/boss/structure effects recorded separately).",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 916099,
+  "sha256": "e3107eeed243dbb3a560f85ca622589b6bd35c911b399fbe91dc1b87f7bef50d",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 524,
+  "testClasses": 112,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 9,
+  "newTestClasses": [
+    "OverworldSpawnPolicyTest (6: deny non-vanilla hostiles in overworld NATURAL, keep vanilla hostiles, non-hostile always allowed, non-NATURAL always allowed, overworld-only, all three conditions must hold)",
+    "OverworldSpawnGuardContractTest (3: Forge PositionCheck HasResult/getSpawnType event surface, listener classification path + policy delegation, pocket independence)"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "changes": {
+    "overworldSpawnPolicy": "domain/OverworldSpawnPolicy: pure decision table denyOverworldEnvironmentalSpawn(overworld, natural, hostile, namespace)",
+    "overworldSpawnGuard": "portal/OverworldSpawnGuard: MobSpawnEvent.PositionCheck listener at LOWEST priority, DENY + DEBUG log for non-vanilla hostile overworld NATURAL spawns; registered in ExpeditionBridge",
+    "sourceAudit": "Born in Chaos 1.7.5: 44 forge:add_spawns (40 forge:any), entities extend Monster (incl. spirit_guide), 27 structure NBTs with 12 spawners and 32 preplaced entities, no night-tick direct spawn evidence in BornInChaosV1Mod; Mutant Monsters 8.0.8: programmatic PuzzlesLib addSpawn dilution, no biome modifier, mutants extend Monster; Apotheosis 7.4.8: no add_spawns, elite structures + boss conversion + 7.5% affix recorded separately; In Control empty; DD rift endermen vanilla + own path",
+    "testDoc": "OVERWORLD_SPAWN_GUARD.md: rule table, boundaries (pockets keep tier pool, NPCs/animals/existing entities preserved), separately-recorded items (affix/boss, vanilla events, BiC structure mobs, non-NATURAL direct spawns, MM finalize replacement) and same-night overworld+pocket isolated comparison steps"
+  },
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Isolated same-night comparison steps prepared in OVERWORLD_SPAWN_GUARD.md section 5; formal pool and natural entrances remain closed."
+}
