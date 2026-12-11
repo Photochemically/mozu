@@ -4,7 +4,7 @@
 
 2026-12-11 主世界环境刷怪守卫静态交付（本批，代码端）：`OverworldSpawnPolicy` + `OverworldSpawnGuard` 落地——主世界 NATURAL 环境刷怪只出原版敌怪，非原版敌对怪（BiC 全群系注入、突变怪等）在 `MobSpawnEvent.PositionCheck` 被拒；结构内置/刷怪笼/袭击/转化/命令等非环境路径、友好 NPC/动物/已有实体、探索口袋（继续分级池）与 lostcity（L12 后置）均不受影响。来源盘点归档：BiC 44 个 add_spawns（41 forge:any）+ 27 份结构 NBT（12 刷怪笼、32 预置实体）+ 无夜间 tick 直接生成证据；MM 程序化注入；神化强化与结构内置怪单列观察项。全量 524 项测试通过（原 515 + 本批 9）。JAR 916099 字节，SHA-256 e3107eeed243dbb3a560f85ca622589b6bd35c911b399fbe91dc1b87f7bef50d。未安装、未实机；同一晚主世界+探索口袋隔离对照步骤见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md)。正式候选池与自然入口关闭。
 
-2026-12-11 口袋补刷诊断在原版自然刷怪器选中类型、位置检查返回及服务器写入返回处采集记录。隔离世界按实例、物种、窗口导出拒绝证据与新增 UUID。分级名册继续使用原规则。两个独立测试包供二级营地苦力怕对照。正式池和自然入口关闭；待实机。三维度入口设计见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)，验证见[刷怪审核与对照步骤](work/l13/OVERWORLD_SPAWN_GUARD.md)。
+2026-12-11 口袋补刷诊断按探索实例、实体类型和观察时段，记录原版自然刷怪器选中候选、放置判定和最终写入结果。二级营地的苦力怕拒绝与允许两组已在同一单人隔离实例通过。正式池与自然入口继续关闭。三维度入口设计见 [FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md)，证据见[刷怪实测记录](work/l13/OVERWORLD_SPAWN_GUARD.md)。
 
 2026-12-04 B3 预算对照门 camp_budget 就绪（点数预算样例，生产数值仍待验）；两个试点图刷怪笼威胁静态核对为 0；camp_iii / monastery_ii / camp_budget 三个新案例待合并小测。正式候选池与自然入口关闭。
 
