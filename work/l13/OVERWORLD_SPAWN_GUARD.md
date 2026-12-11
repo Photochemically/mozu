@@ -68,7 +68,7 @@
 
 ## 5. 隔离对照步骤：同一晚主世界 + 探索口袋
 
-主世界沿用当轮隔离对照。口袋采用 §7.3 两个测试包及本轮构建。正式池与自然入口保持关闭。
+本节记录已完成的主世界与旧苦力怕隔离对照。当轮口袋使用 §7.3 的两份测试包。下次检验正式名册请使用 [§7.5](#formal-roster-preflight)。
 
 1. 在隔离世界选择远离结构和刷怪笼的空旷样区。先记录维度、区间、现有实体 UUID 与注册 ID，保留现场。设置夜晚后观察新增 UUID，记录来源和生成原因；已有实体走入样区需排除。
 2. 主世界正例为实际新增的原版自然敌怪，反例为非原版敌怪的 NATURAL 尝试被拒绝。另记结构、特殊事件、神化强化及季节装备。模组敌怪若确有环境事件生成，记录为玩法缺口并追踪来源。观察期无候选尝试只能记“未覆盖”。F3 总数仅供参考。
@@ -127,7 +127,7 @@
 
 拒绝组最近一次合格样本位于暗室内 `808 63 -282`，原始谓词通过，桥接前的事件票为 DEFAULT，最终票为 DENY。允许组名册拒绝数为 0，服务器确认成功写入的最后一个样本 UUID 为 `e96006aa-50bf-4b52-8dec-9030a2e31465`。293 是这段观察期内的累计入场次数。正式补刷密度、BiC 自然补刷、多人以及下界和末地基线仍待验证。
 
-**复测步骤**
+**复现旧苦力怕对照的步骤**（仅用于复现 §7.3。下次测五级名册请直接用 [§7.5](#formal-roster-preflight)。）
 
 1. 下次启动前将 [pocket-creeper-control](test-packs/pocket-creeper-control) 和 [pocket-creeper-deny](test-packs/pocket-creeper-deny) 两个目录放进隔离存档的 `datapacks/`，保留原有高度包。停用旧 `l13-natural-respawn-test` 名册覆盖。基础包需在载入世界时生效以安装群系修改器。两个包都保持正式池关闭。注入覆盖此测试存档的危险虚空群系。
 2. 选同一座 `camp_ii` 和同一处暗室，实心地板、至少两格净空、方块光为 0，遮住天空光。非和平难度，开启自然刷怪，玩家用创造或生存模式距暗室约 32 格。记录等级、实例、位置、距离、亮度与开始/结束 tick，保留原有实体。
@@ -144,3 +144,12 @@
 | 末地主岛、外岛中型岛屿 | 主岛记录末影人和龙状态。外岛须核实实际群系为 `minecraft:end_midlands`，`phantom_creeper` 的独立分支接受它。末地城潜影贝单列结构来源。 |
 
 每个选中样区统一观察 10 分钟，记录群系 ID、环境、规则、玩家距离、已有/新增实体与来源。可先配对抽查诡异森林与末地中型岛屿。表内为群系注入和谓词路径，实际出怪仍受后续条件约束。口袋观察窗口的计数不用于下界或末地。
+
+<a id="formal-roster-preflight"></a>
+
+### 7.5 下次隔离小测 · 五级名册
+
+1. 使用装有本批桥接的隔离实例和存档 `L13小测-2`。先执行 `/datapack list enabled`。上次离开时 `file/pocket-creeper-control` 仍启用。对启用列表中实际存在的旧包，分别执行 `/datapack disable "file/pocket-creeper-deny"`、`/datapack disable "file/pocket-creeper-control"`。若更早的 `file/l13-natural-respawn-test` 也在列表，同样停用。保留原有维度高度配置。
+2. 等数据包加载完成，保存并退回主菜单，再进同一存档，让 Forge 重新加载群系修改器。再次运行 `/datapack list enabled`，确认上述旧包都已停用。
+3. 在同一座 READY 二级商人营地，依次执行 `/expedition test respawn start minecraft:creeper` 和 `/expedition test respawn start minecraft:zombie`。每次开始后记下实例、实体、名册和权重，用 `/expedition test respawn stop` 结束当前窗口，再开下一项。苦力怕须为 **DENY / 12**，僵尸须为 **ALLOW / 100**。任何一项不符就先排查残留覆盖包或桥接版本，暂缓采样。
+4. 用 §7.3 的暗室和距离条件正式观察二级僵尸。开始窗口后等待，停止并执行 `/expedition audit snapshot <实例UUID>` 导出。按 §7.2 判读候选、拒绝和实际入场。零次尝试记为未覆盖。之后可在同一次游戏启动中接做 §7.4 的下界、末地基线。

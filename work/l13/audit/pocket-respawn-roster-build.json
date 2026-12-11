@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "scope": "First tiered pocket natural respawn roster with bridge-injected candidates. Predicate-level review (audit-spawn-placement-map.cjs on joined bytecode): zombie/skeleton/creeper/spider/cave_spider/witch/enderman share Monster.checkMonsterSpawnRules (non-peaceful, block light<=0, sky light<=7; no dimension/biome/water/sky-visibility requirements) and can satisfy pocket conditions; creeper already runtime-validated by the tier II comparison (561 roster-denied attempts / 0 entries, 293 cumulative entries when allowed, weight 1000 sampling only). Excluded with reasons: drowned/guardian (water), slime (swamp), husk (canSeeSky), stray (snow/sky), phantom (PhantomSpawner-driven), silverfish (TRIGGER), evoker/vindicator/ravager/vex/pillager (structure/raid only), wither_skeleton/blaze (structure only), nether-semantic mobs (ghast/magma_cube/hoglin/piglin/zombified_piglin/strider). BiC 41 all-biome candidates stay excluded from natural respawns (own predicates) and are suggested for first-generation budget encounters pending per-entity review. Shipped config: seven forge:add_spawns modifiers targeting dimdoors:dangerous_black_void (zombie 100/1-2, skeleton 70/1-2, spider 40/1, cave_spider 25/1-2, creeper 12/1, witch 8/1, enderman 4/1) plus settings respawn_roster tiers 0..5 (0 and 1 empty, higher tiers only widen). Tier 0 roster parsing allowed for unowned pockets. Mechanism gaps recorded: roster filters only (no per-tier weight execution, no global/concurrent caps beyond group size, no per-map adjustment).",
+  "scope": "First tiered pocket natural respawn roster with bridge-injected candidates. Predicate-level review (audit-spawn-placement-map.cjs on joined bytecode): zombie/skeleton/creeper/spider/cave_spider/witch/enderman share Monster.checkMonsterSpawnRules (non-peaceful; sky light tested against nextInt(32); pocket block light limit 0; local brightness tested against a separate dimension-defined uniform 0..7 sample) and can satisfy pocket conditions; creeper already runtime-validated by the tier II comparison (561 roster-denied attempts / 0 entries, 293 cumulative entries when allowed, weight 1000 sampling only). Excluded with reasons: drowned/guardian (water), slime (swamp and below-Y40 slime-chunk branches, excluded by design), husk (canSeeSky), stray (sky visibility, scanning through powder snow), phantom (PhantomSpawner-driven), silverfish (registered checkSilverfishSpawnRules with a nearby-player check, retained for spawners and infested blocks by design), evoker/vindicator/ravager/vex/pillager (retain their structure, raid, patrol or summon sources), wither_skeleton/blaze (retain fortress sources), nether-semantic mobs (ghast/magma_cube/hoglin/piglin/zombified_piglin/strider). BiC 41 all-biome candidates stay excluded from natural respawns (own predicates) and are suggested for first-generation budget encounters pending per-entity review. Shipped config: seven forge:add_spawns modifiers targeting dimdoors:dangerous_black_void (zombie 100/1-2, skeleton 70/1-2, spider 40/1, cave_spider 25/1-2, creeper 12/1, witch 8/1, enderman 4/1) plus settings respawn_roster tiers 0..5 (0 and 1 empty, higher tiers only widen). Tier 0 roster parsing allowed for unowned pockets. Mechanism gaps recorded: roster filters only (no per-tier weight execution, no global/concurrent caps beyond group size, no per-map adjustment).",
   "gradle": "8.8",
   "forge": "1.20.1-47.4.10",
   "java": 17,
@@ -16,7 +16,7 @@
   "errors": 0,
   "newTests": 4,
   "newTestClasses": [
-    "PocketRespawnConfigTest (3: injected modifiers target dangerous_black_void with shipped vanilla entities and valid groups; shipped settings parse with quiet tier 0/1; higher tiers only widen within the injection)",
+    "PocketRespawnConfigTest (3: named injection IDs and biome, shipped settings and quiet tiers, exact roster membership for tiers 0..5)",
     "InstanceRespawnRosterTest +1 (tier 0 addresses unowned pockets; bounds now 0..5)"
   ],
   "runtimeTested": false,
@@ -30,5 +30,10 @@
     "vanillaPredicateAudit": "audit-spawn-placement-map.cjs resolves each EntityType field in SpawnPlacements' static registration to its predicate method and reports condition families; exclusion reasons recorded in FORMAL_TIERS",
     "tierDoc": "FORMAL_TIERS.md: candidate table (entity, tiers, role, source, weight, group size), exclusion list, BiC budget-encounter suggestions, four mechanism gaps (filter-only roster, no per-tier weights, no global caps, no per-map adjustment)"
   },
-  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Next merged launch: pocket natural respawn observation via PocketSpawnWatch plus Nether/End spawn baselines. Formal pool and natural entrances remain closed."
+  "runtimeAcceptance": "NOT_RUNTIME_TESTED for the shipped five-tier roster. Follow OVERWORLD_SPAWN_GUARD.md section 7.5: disable old controls, reopen the world, verify tier II creeper DENY / 12 and zombie ALLOW / 100 before sampling. Nether/End baselines remain pending.",
+  "auditToolTests": {
+    "command": "node --test work/l13/audit-spawn-placement-map.test.cjs",
+    "passed": 4,
+    "failed": 0
+  }
 }

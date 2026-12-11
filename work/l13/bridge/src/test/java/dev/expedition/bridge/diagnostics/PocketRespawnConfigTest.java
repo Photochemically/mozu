@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -33,14 +34,14 @@ class PocketRespawnConfigTest {
             var name=id.substring("minecraft:".length());
             var json=JsonParser.parseString(resource("data/expedition_bridge/forge/biome_modifier/pocket_natural_"+name+".json")).getAsJsonObject();
             assertEquals("forge:add_spawns",json.get("type").getAsString(),name);
-            assertTrue(json.get("biomes").getAsString().equals("dimdoors:dangerous_black_void"),
+            assertEquals("dimdoors:dangerous_black_void", json.get("biomes").getAsString(),
                     name+" must only target dangerous_black_void");
             var spawner=json.getAsJsonObject("spawners");
             var type=spawner.get("type").getAsString();
             // Registry lookup needs a bootstrapped game, so unit tests pin the shipped
             // vanilla ID set instead; DungeonCatalogLoader re-validates against the live
             // registry when the server loads the catalog.
-            assertTrue(ENTITIES.contains(type),type+" must be a shipped vanilla entity");
+            assertEquals(id, type, "modifier must inject its named candidate");
             assertTrue(spawner.get("weight").getAsInt()>0,type+" weight must be positive");
             int min=spawner.get("minCount").getAsInt(),max=spawner.get("maxCount").getAsInt();
             assertTrue(min>=1 && max>=min,type+" group sizes must be valid");
@@ -62,29 +63,20 @@ class PocketRespawnConfigTest {
                 "tier 1 stays quiet");
     }
 
-    @Test void higherTiersOnlyWidenTheAllowedSetWithinTheInjection() throws IOException {
-        var root=JsonParser.parseString(resource("data/expedition_bridge/expedition_dungeons/settings.json")).getAsJsonObject();
-        var roster=InstanceRespawnRoster.read(root);
-        var previous=new LinkedHashSet<String>();
-        for(int tier=2;tier<=5;tier++) {
-            assertTrue(roster.filtersPocket(tier),"tier "+tier+" must be configured");
-            var allowed=new LinkedHashSet<String>();
-            for(var id:ENTITIES)if(roster.allowsPocketRespawn(tier,ResourceLocation.parse(id)))allowed.add(id);
-            assertFalse(allowed.isEmpty(),"tier "+tier+" must allow something");
-            assertTrue(allowed.containsAll(previous),"tier "+tier+" must widen, never narrow");
-            previous=allowed;
-        }
-        // Tier composition goals: melee baseline from tier 2, swarms at tier 3, control and burst at tier 4,
-        // high threat at tier 5.
-        assertTrue(roster.allowsPocketRespawn(2,ResourceLocation.parse("minecraft:zombie")));
-        assertTrue(roster.allowsPocketRespawn(2,ResourceLocation.parse("minecraft:skeleton")));
-        assertFalse(roster.allowsPocketRespawn(2,ResourceLocation.parse("minecraft:enderman")));
-        assertTrue(roster.allowsPocketRespawn(3,ResourceLocation.parse("minecraft:spider")));
-        assertTrue(roster.allowsPocketRespawn(3,ResourceLocation.parse("minecraft:cave_spider")));
-        assertTrue(roster.allowsPocketRespawn(4,ResourceLocation.parse("minecraft:witch")));
-        assertTrue(roster.allowsPocketRespawn(4,ResourceLocation.parse("minecraft:creeper")));
-        assertTrue(roster.allowsPocketRespawn(5,ResourceLocation.parse("minecraft:enderman")));
-        assertFalse(roster.allowsPocketRespawn(5,ResourceLocation.parse("born_in_chaos_v1:zombie_lumberjack")),
-                "modded mobs stay out of the natural roster");
+    @Test void everyShippedTierMatchesItsCompleteRoster() throws IOException {
+        var root = JsonParser.parseString(resource("data/expedition_bridge/expedition_dungeons/settings.json")).getAsJsonObject();
+        var actual = InstanceRespawnRoster.read(root).pocketByTier();
+        Map<Integer, Set<String>> expected = Map.of(
+                0, Set.of(), // Gold rooms and unowned dungeon pockets.
+                1, Set.of(),
+                2, Set.of("zombie", "skeleton"),
+                3, Set.of("zombie", "skeleton", "spider", "cave_spider"),
+                4, Set.of("zombie", "skeleton", "spider", "cave_spider", "witch", "creeper"),
+                5, Set.of("zombie", "skeleton", "spider", "cave_spider", "witch", "creeper", "enderman"));
+        assertEquals(expected.keySet(), actual.keySet(), "missing or extra roster tier");
+        expected.forEach((tier, names) -> {
+            var ids = names.stream().map(name -> ResourceLocation.parse("minecraft:" + name)).collect(Collectors.toSet());
+            assertEquals(ids, actual.get(tier), "tier " + tier);
+        });
     }
 }

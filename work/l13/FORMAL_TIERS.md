@@ -110,8 +110,8 @@
 ### 候选审查（实际安装版本，字节码级）
 
 - **进表方式**：桥接自带 `forge:add_spawns` biome modifier 注入 `dimdoors:dangerous_black_void`（唯一可加载、不改任何原模组的正例来源）。`public_pockets` 用 black_void、私人口袋在个人维度，均不受影响。
-- **原版怪谓词**（工具 [audit-spawn-placement-map.cjs](audit-spawn-placement-map.cjs)，joined 字节码）：zombie/skeleton/creeper/spider/cave_spider/witch/enderman 共用 `Monster.checkMonsterSpawnRules`（非和平 + 方块光≤0 + 天空光≤7，无维度/群系/水/天空可见要求）→ 口袋可满足；creeper 已有实机证据，其余六种为静态通过。
-- **排除**（不进自然补刷）：drowned/guardian（要求水）、slime（沼泽群系）、husk（canSeeSky）、stray（雪面/天空）、phantom（PhantomSpawner 独立驱动不经表）、silverfish（TRIGGER 路径）、evoker/vindicator/ravager/vex/pillager（结构/袭击专属无自然表）、wither_skeleton/blaze（结构专属）、ghast/magma_cube/hoglin/piglin/zombified_piglin/strider（下界语义或谓词未全确认，首批不纳入）。
+- **原版怪谓词**（工具 [audit-spawn-placement-map.cjs](audit-spawn-placement-map.cjs)，joined 字节码）：zombie/skeleton/creeper/spider/cave_spider/witch/enderman 共用 `Monster.checkMonsterSpawnRules`。此谓词要求非和平难度，先将天空光与 0～31 的一次随机值比较，再按维度类型检查方块光上限和局部亮度。锁定的口袋维度与隔离高度包均要求方块光为 0，局部亮度须小于或等于另一次均匀抽取的 0～7 阈值。七种候选共用该判定，实际入场还受地面、实体净空和后续刷怪检查影响；creeper 已有实机证据，其余六种为静态通过。
+- **排除**（不进自然补刷）：drowned/guardian（要求水）、slime（同时有沼泽分支和 Y<40 的史莱姆区块分支，首批不引入地形特化刷怪）、husk（canSeeSky）、stray（自然生成检查天空可见性，向上探测时会穿过细雪）、phantom（PhantomSpawner 独立驱动不经表）、silverfish（注册了 checkSilverfishSpawnRules，检查非和平难度、通用落点条件与五格内玩家；本批将其保留给原有刷怪笼和虫蚀方块遭遇）、evoker/vindicator/ravager/vex/pillager（保留其原有结构、袭击、巡逻或召唤来源）、wither_skeleton/blaze（保留下界要塞来源）、ghast/magma_cube/hoglin/piglin/zombified_piglin/strider（下界语义或谓词未全确认，首批不纳入）。
 - **BiC 41 个全群系候选**：自身谓词全部拒绝口袋（OVERWORLD_SPAWN_GUARD.md §7.1）→ 不进自然补刷，适合的进首次生成预算遭遇，**保留原维度限制**。
 
 ### 首批配置（已写入可加载）
@@ -139,7 +139,7 @@
 
 ### 验证状态
 
-静态审查 + 定向测试 + 编译通过：全量 **540 项测试 0 失败**（116 类；新增 PocketRespawnConfigTest 3 项、InstanceRespawnRosterTest tier 0 语义；tier 解析放宽到 0..5）。JAR 940741 字节，SHA-256 `c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4`。**未安装、未实机**。下轮一次启动合并：首批口袋候选观察（PocketSpawnWatch 命令）+ 下界/末地刷怪基线。
+静态审查 + 定向测试 + 编译通过：全量 **540 项测试 0 失败**（116 类；新增 PocketRespawnConfigTest 3 项、InstanceRespawnRosterTest tier 0 语义；tier 解析放宽到 0..5）。JAR 940741 字节，SHA-256 `c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4`。**未安装、未实机**。下次按[隔离小测步骤](OVERWORLD_SPAWN_GUARD.md#formal-roster-preflight)恢复正式名册后，再观察首批候选并记录下界、末地基线。
 
 ## B3 后续规划：怪物点数预算与候选池
 
