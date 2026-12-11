@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-11",
+  "scope": "Pocket respawn verification preparation: per-entity spawn predicate audit of Born in Chaos 1.7.5 concludes all 41 forge:any injected mobs are excluded from dangerous_black_void pockets by their own spawn predicates (35 require Level.OVERWORLD, 6 require overworld-only biome tags; all also require per-entity game rules, default true). No modded hostile in the installed set can produce a NATURAL spawn attempt in expedition pockets; recorded per instruction, no mod spawn limits modified. Spawn guard decisions are now observable: SpawnGuardCounters (overworld/pocket/limbo denied+allowed) exposed in the audit snapshot spawnGuard section plus DEBUG denial logs, so runtime batches can tell no-attempt vs roster-denied vs allowed apart. Nether (nether_wastes/basalt_deltas/crimson_forest incl. BiC bone_imp/firelight injections) and End (main island / outer island) baseline observation steps prepared. Overworld hardcoding inventory for the approved three-dimension entrances (entry allocation, per-player source anchors, old-save reading, safe return) listed in FORMAL_TIERS.md.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "build": "SUCCESS",
+  "buildTask": "build (full suite: test + jar + reobfJar)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 917702,
+  "sha256": "53493d56a0d28927a25bee8b46b2af6e42cd882780327fad5aab5c02e53da69d",
+  "saveSchema": 6,
+  "testsRunForThisBuild": 528,
+  "testClasses": 113,
+  "failures": 0,
+  "errors": 0,
+  "newTests": 4,
+  "newTestClasses": [
+    "SpawnGuardCountersTest (2: snapshot exposes all decision kinds; increments visible in next snapshot)",
+    "InstanceSpawnGuardContractTest +1 (guard must count each roster decision kind)",
+    "OverworldSpawnGuardContractTest +1 (listener must count overworld denials)",
+    "StateAuditSnapshotTest +1 (snapshot exposes spawnGuard counters)"
+  ],
+  "runtimeTested": false,
+  "installed": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "changes": {
+    "spawnGuardCounters": "portal/SpawnGuardCounters: session counters overworldNaturalDenied / pocketRosterDenied / pocketRosterAllowed / limboRosterDenied / limboRosterAllowed, exposed via StateAuditSnapshot spawnGuard section",
+    "instanceSpawnGuard": "counts allowed and denied roster decisions for pockets and limbo, DEBUG logs each denial with tier/type/position",
+    "overworldSpawnGuard": "counts overworld natural denials alongside the existing DEBUG log",
+    "entityPredicateAudit": "work/l13/audit-entity-spawn-predicates.cjs (read-only javap-based tool) + OVERWORLD_SPAWN_GUARD.md 7.1: 41/41 BiC forge:any mobs excluded from pockets by predicate (dimension or overworld biome tags), per-entity game rules default true, light/ground/time not blockers; MM adds mutants only where vanilla counterparts exist (none in dangerous_black_void); Apotheosis adds no spawns",
+    "testDoc": "OVERWORLD_SPAWN_GUARD.md 7.2-7.4: three-outcome recording, no-positive-case comparison variants (limbo monolith roster control, pocket zero-attempt baseline, deferred real comparison pending user decision on injected positive), Nether and End baseline steps (main island vs outer island)",
+    "dimensionAudit": "FORMAL_TIERS.md: overworld hardcoding change list A-D (natural entry allocation/placement, per-player source anchors and return, old-save reading, safe return and instance allocation) with implementation order"
+  },
+  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Same-night overworld+pocket steps and Nether/End baselines prepared in OVERWORLD_SPAWN_GUARD.md 5/7; formal pool and natural entrances remain closed. Pocket roster positive case pending user decision on a bridge-injected candidate or keeping pockets free of natural respawns."
+}

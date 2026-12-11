@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-11 本轮（代码端）：口袋补刷验证准备——41/41 BiC 注入怪被自身谓词排除出探索口袋（无正例，原因与证据归档）；三态可区分记录（SpawnGuardCounters 入快照 + 拒绝日志）；下界/末地基线与边狱 monolith 对照步骤就绪；三维度门主世界硬编码改动点清单（A～D 共 17 项）入 FORMAL_TIERS。全量 528 项测试通过（原 524 + 4），JAR 917702 字节、SHA-256 `53493d56a0d28927a25bee8b46b2af6e42cd882780327fad5aab5c02e53da69d`。未安装、未实机，正式池与自然入口关闭。详见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md) §7、[FORMAL_TIERS.md](work/l13/FORMAL_TIERS.md) 与回执 [pocket-respawn-verification-build.json](work/l13/audit/pocket-respawn-verification-build.json)。待用户定案口袋正例来源；下一批候选见 NEXT_TASK.md。
+
 2026-12-11 本轮（代码端）：主世界环境刷怪守卫静态交付——盘点 BiC/MM/神化实际生成来源，`PositionCheck` 拦截主世界 NATURAL 非原版敌对怪，友好实体/结构内容/口袋/lostcity 不受影响；全量 524 项测试通过（原 515 + 9），JAR 916099 字节、SHA-256 `e3107eeed243dbb3a560f85ca622589b6bd35c911b399fbe91dc1b87f7bef50d`。未安装、未实机，正式池与自然入口关闭。设计、边界与同一晚隔离对照步骤见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md)，回执 [overworld-spawn-guard-build.json](work/l13/audit/overworld-spawn-guard-build.json)。待 Codex 复核；下一批候选见 NEXT_TASK.md。
 
 2026-12-11 接力入口见 [下一任务](NEXT_TASK.md) 和 [三门单人验收](work/l13/WDA_RUNTIME_BATCH1.md)。本轮三个实例均已生成并进入，预算门成功返回。三项新需求已列入路线图。

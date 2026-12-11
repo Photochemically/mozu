@@ -91,3 +91,42 @@
 2. 对明确限制主世界的实体，另评估一次性预算遭遇的落点、AI 和掉落；保留原模组全局生成约束。首次结构放置、事件或刷怪笼生成单列，不能用作自然补刷证据。
 3. 口袋复测先选通过维度、群系及实体谓词审查的候选，在相同环境对照名册允许与拒绝。记录实际尝试、维度、实体类型、放行或拒绝结果及新增 UUID。检查固定时间、天空光、地面和玩家距离。无有效尝试记未覆盖。
 4. 下界与末地均待独立基线测试。先核对各自原版刷怪来源及模组的实际注入与限制；分别选代表性群系和可刷地面，记录难度、玩家距离、观察时长、原版与模组怪构成及新增数量，区分自然生成、结构、刷怪笼和事件。末地分别取主岛和外岛样区。检查主世界守卫未跨维拦截，同时排查模组额外注入带来的密度或强度异常。先测现状，再依据结果决定是否调整维度规则。
+
+### 7.1 执行结果：口袋自然补刷正例筛选（41/41 排除，2026-12-11）
+
+逐实体谓词审计已完成（工具 [audit-entity-spawn-predicates.cjs](audit-entity-spawn-predicates.cjs)，证据方式：JAR 内 `data/*/forge/biome_modifier` + 实体类与谓词 procedure 字节码 javap）。结论：**实际安装的模组中没有任何敌怪能在探索口袋（dimdoors:blank 维度、dangerous_black_void 群系）产生 NATURAL 生成尝试，41 个候选全部被实体自身生成谓词排除**。
+
+- **注入层**：BiC 44 个 `forge:add_spawns`（41 forge:any + bone_imp/firelight 限下界群系 + seared_spirit 限平原），全部已注册 `SpawnPlacements`（ON_GROUND / MOTION_BLOCKING_NO_LEAVES），运行时确实写入 dangerous_black_void 的 monster 表（该群系原版表为空，DD 数据包无其它注入）。
+- **谓词层（阻挡点）**：41 个实体的生成谓词 lambda 全部委托给 MCreator procedure，字节码逐份确认语义为“要求式”（不满足即 false）：
+  - 35 个要求 `Level.OVERWORLD`（含 barrel_zombie，其 procedure 还要求 is_ocean/is_river/is_beach/has_structure/swamp_hut 之一；zombie_lumberjack 另要求 is_forest/is_taiga 之一）；
+  - 6 个不检查维度但要求主世界特定群系：corpse_fish（is_river/is_swamp/is_beach/海洋废墟/沉船/更频繁溺尸）、glutton_fish（海洋废墟/沉船/海底神殿）、thornshell_crab（is_river|mangrove_swamp|stony_shore|beach）、zombie_fisherman（is_river/has_structure/swamp_hut/is_beach/is_swamp）、spirit_guide 与 spirit_guide_assistant（sandy|hot|dry|is_savanna|is_nether|has_structure/mineshaft_mesa 之一）。dangerous_black_void 不属于上述任何标签（DD 仅注册 enclosed_* 网关标签）。
+  - 所有谓词还要求对应 BiC 自定义 gameRule 为 true（默认 true，SPAWNING 分类，非阻挡因素）。
+- **非阻挡因素（已核对）**：光照（口袋 monster 生成方块光 0～7，建筑暗处可满足）、地面（建筑内可站立地面充足）、时段（41 个谓词均无 isDay/dayTime 检查）、游戏规则（默认开启）。
+- **其他模组**：Mutant Monsters 的 PuzzlesLib `addSpawn` 只在原版对应怪存在的群系注入突变怪，dangerous_black_void 原版 monster 表为空 → 不注入；Apotheosis 无 add_spawns，boss 自然生成维度表不含 dungeon；DD 原版表为空（limbo 的 monolith 属边狱路径）。
+
+**结论与要求**：按“候选都被排除则记录原因、不修改原模组生成限制”的要求，本批不制造测试正例。口袋自然补刷的“名册放行→实体入场”分支当前**无实机可验证对象**；名册管控链路的 deny 分支可用边狱 monolith 对照（limbo 名册默认 {monolith}）或未来注入的正例验证。正例来源建议并入 B3 正式分级池批次由用户定案：桥接数据驱动为 dangerous_black_void 注入分级候选（整合包侧配置，不改任何原模组），或保留“口袋无自然补刷、遭遇全部来自首次生成与刷怪笼”的现状。
+
+### 7.2 三态可区分记录（本批代码，静态交付）
+
+验收时从记录区分三种情况的机制已落地：
+
+- **计数器**（`SpawnGuardCounters`，会话单调、不持久化）：`overworldNaturalDenied` / `pocketRosterDenied` / `pocketRosterAllowed` / `limboRosterDenied` / `limboRosterAllowed`，随 `/expedition audit snapshot` 的 `spawnGuard` 节输出。
+- **日志**：`OverworldSpawnGuard` 与 `InstanceSpawnGuard` 对每次 DENY 记 DEBUG 日志（含实体 ID、tier、坐标）；DEBUG 日志在隔离实例可读（上轮 189 次拒绝的读取路径相同）。
+- **三分判定**：无尝试＝相关计数为 0 且无 DENY 日志；尝试被名册拒绝＝`pocketRosterDenied` 为正 + DENY 日志；实体成功入场＝`pocketRosterAllowed` 为正且现场出现实体（allowed 不代表最终入场：光照/地面/谓词仍可能拒绝，两者区分即诊断价值所在）。
+- 首次生成的地牢怪与刷怪笼产物不经 NATURAL 管线，不进入这些计数（SPAWNER/STRUCTURE 原因单列观察）。
+
+### 7.3 口袋两组对照（当前无正例时的执行方式）
+
+原计划“同一种正例怪 × 二级名册允许/拒绝”暂无法执行（§7.1 全排除）。可在下轮一次启动中执行的可选变体（不造正例、不改原模组）：
+
+1. **边狱 monolith 名册对照**（验证 deny 链路）：临时名册 `limbo: []` 与 `limbo: ["dimdoors:monolith"]` 各一轮，观察 `limboRosterDenied`/`limboRosterAllowed` 计数与实体出现，确认三态记录可用。monolith 是 DD 自有实体，不是口袋正例，结论不冒充口袋验证。
+2. **口袋零尝试基线**：camp_ii/camp_iii 固定门内固定观察窗（同 §7.4 记录格式），确认 `pocketRosterDenied`/`pocketRosterAllowed` 均保持 0——与“41/41 谓词排除”的静态结论互证。
+3. 正例定案后（§7.1 备选路径）再按 §7.1 原计划执行真正的两组对照。
+
+### 7.4 下界与末地自然刷怪基线（一次启动步骤）
+
+同一晚主世界步骤不变（§5）。追加两组基线，各 15 分钟固定观察窗，非和平难度，玩家距样区中心 24～32 格，创造旁观记录：
+
+- **下界**：两个样区各 10 分钟——(a) 下界荒地/玄武岩三角洲（bone_imp 注入群系，原版岩浆怪/僵尸猪灵/恶魂/炽足兽）、(b) 绯红森林（firelight 注入群系，原版猪灵/疣猪兽）。记录：原版构成与数量、BiC bone_imp/firelight 出现与否及数量（其谓词另要求对应 gameRule，默认开启）、结构内置（堡垒/要塞方向）与刷怪笼产物单列、`spawnGuard` 计数不受影响（主世界守卫不跨维）。
+- **末地**：主岛与外岛各 10 分钟——主岛样区取中央岛平原（原版末影人；末地龙存活状态照实记录）；外岛样区取远离折跃门的连续地面（末影人+潜影贝，潜影贝属结构生成单列）。记录原版构成、神化词缀/精英出现（神化在末地的实际注入待实机核对）、任何模组怪（当前无末地注入的静态证据）。
+- **记录格式**：难度/观察时长/样区坐标/距离、实体类型与数量变化、NATURAL 与其他原因区分、spawnGuard 快照值。拿到数据后再决定是否调整维度规则；不预先调密度。

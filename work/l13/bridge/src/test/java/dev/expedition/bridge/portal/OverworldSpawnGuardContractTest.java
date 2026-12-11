@@ -86,6 +86,14 @@ class OverworldSpawnGuardContractTest {
             if(insn instanceof MethodInsnNode call&&call.owner.equals("dev/expedition/bridge/domain/OverworldSpawnPolicy")
                     &&call.name.equals("denyOverworldEnvironmentalSpawn"))callsPolicy=true;
         assertTrue(callsPolicy,"listener must delegate to OverworldSpawnPolicy");
+
+        // Denials must be observable through the session counters used by the audit snapshot.
+        boolean countsDenied=false;
+        for(var m:listener.methods)for(var insn:m.instructions)
+            if(insn instanceof FieldInsnNode field
+                    &&field.owner.equals("dev/expedition/bridge/portal/SpawnGuardCounters")
+                    &&field.name.equals("OVERWORLD_NATURAL_DENIED"))countsDenied=true;
+        assertTrue(countsDenied,"listener must count overworld denials in SpawnGuardCounters");
     }
 
     @Test void overworldGuardStaysPocketIndependent() throws Exception {

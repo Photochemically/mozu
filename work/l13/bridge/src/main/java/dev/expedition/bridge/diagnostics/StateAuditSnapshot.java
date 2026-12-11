@@ -2,6 +2,7 @@ package dev.expedition.bridge.diagnostics;
 
 import com.google.gson.*;
 import dev.expedition.bridge.domain.*;
+import dev.expedition.bridge.portal.SpawnGuardCounters;
 import java.util.*;
 
 /** Explicit immutable JSON observation, never a repair command or a statement that gameplay passed. */
@@ -10,6 +11,7 @@ public final class StateAuditSnapshot {
     public static JsonObject capture(Collection<PortalRecord> portals,Collection<TravelOperation> operations) {
         var root=new JsonObject();root.addProperty("reportSchema",1);root.addProperty("runtimeAcceptancePassed",false);
         root.addProperty("source","current_server_memory");
+        root.add("spawnGuard",SpawnGuardCounters.snapshot());
         var limits=new JsonArray();
         for(var value:List.of("No chest inventory or reward refresh inspection","Boss IDs are recorded state, not proof of final-death handling",
                 "No live block, rift target or destination safety inspection","No chunk loading or teleport performed"))limits.add(value);

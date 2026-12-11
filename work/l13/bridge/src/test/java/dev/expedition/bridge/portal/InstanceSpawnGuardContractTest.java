@@ -57,4 +57,16 @@ class InstanceSpawnGuardContractTest {
                     &&call.name.equals("current"))readsCatalog=true;
         assertTrue(readsCatalog,"guard must read the roster from DungeonCatalogLoader.current()");
     }
+
+    @Test void pinnedDecisionCountersAndDenyLogging() throws Exception {
+        // Every roster decision must be observable: denied and allowed attempts are counted
+        // separately for pockets and limbo, so runtime batches can tell the three outcomes apart.
+        var guard=read("dev/expedition/bridge/portal/InstanceSpawnGuard");
+        var counters=Set.of("LIMBO_ROSTER_ALLOWED","LIMBO_ROSTER_DENIED","POCKET_ROSTER_ALLOWED","POCKET_ROSTER_DENIED");
+        var seen=new HashSet<String>();
+        for(var m:guard.methods)for(var insn:m.instructions)
+            if(insn instanceof FieldInsnNode field&&field.owner.equals("dev/expedition/bridge/portal/SpawnGuardCounters"))
+                seen.add(field.name);
+        assertEquals(counters,seen,"guard must count each roster decision kind");
+    }
 }

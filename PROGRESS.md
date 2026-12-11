@@ -1,5 +1,7 @@
 # 实际开发进度
 
+2026-12-11 口袋自然补刷验证准备（本批）：(1) 逐实体谓词审计——BiC 1.7.5 的 41 个 forge:any 注入怪全部被自身生成谓词排除出探索口袋（35 个要求主世界维度、6 个要求主世界专属群系标签；逐份 procedure 字节码确认要求式语义；per-entity 规则默认 true；光照/地面/时段已核对非阻挡），MM 不注入口袋、神化无 add_spawns——**实际安装模组中无口袋自然补刷正例**，按约定记录原因不修改原模组限制（[OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md) §7.1，工具 [audit-entity-spawn-predicates.cjs](work/l13/audit-entity-spawn-predicates.cjs)）。(2) 三态可区分记录静态交付：SpawnGuardCounters（主世界/口袋/边狱的拒绝与放行计数）入 `/expedition audit snapshot` 的 spawnGuard 节，口袋与边狱名册拒绝记 DEBUG 日志。(3) 下界（下界荒地/玄武岩三角洲/绯红森林，含 bone_imp/firelight 注入）与末地（主岛/外岛）自然刷怪基线步骤、边狱 monolith 名册对照与口袋零尝试基线准备完毕。(4) 三维度门主世界硬编码改动点清单（入口分配、每位玩家来源锚点、旧档读取、安全返回，共 17 项 A～D）写入 FORMAL_TIERS。全量 528 项测试通过（113 类，0 失败 0 错误 0 跳过；原 524 + 本批 4），编译与打包成功。JAR 917702 字节，SHA-256 53493d56a0d28927a25bee8b46b2af6e42cd882780327fad5aab5c02e53da69d。未安装、未实机。回执 [pocket-respawn-verification-build.json](work/l13/audit/pocket-respawn-verification-build.json)。正式候选池与自然入口关闭。待用户定案口袋正例来源；三维度门实施待旧档/安全回退先验。
+
 2026-12-11 主世界已观测到 189 次模组敌怪自然生成被拒绝，神化强化原版怪保留。口袋正例桶装僵尸自身要求主世界，零计数不足以判定口袋守卫行为。下界、末地尚未实测。
 
 2026-12-11 刷怪审查收尾。补记 BiC 定时预兆与季节入场事件，移除全实体清场步骤，增加口袋自然补刷正反例和无有效尝试时的判定。守卫仍待隔离实测。猩红门全主世界预兆广播进入规划。

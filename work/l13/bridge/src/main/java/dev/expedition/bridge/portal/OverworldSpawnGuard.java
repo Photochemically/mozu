@@ -45,6 +45,7 @@ public final class OverworldSpawnGuard {
                 event.getSpawnType()==MobSpawnType.NATURAL,
                 hostile,namespace)) {
             event.setResult(Event.Result.DENY);
+            SpawnGuardCounters.OVERWORLD_NATURAL_DENIED.incrementAndGet();
             LOGGER.debug("Overworld environmental spawn denied: {}/{} at {}",
                     namespace,entity.getType(),event.getEntity().blockPosition());
         }

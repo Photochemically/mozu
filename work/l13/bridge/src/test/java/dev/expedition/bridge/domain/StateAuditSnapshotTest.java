@@ -47,4 +47,12 @@ class StateAuditSnapshotTest {
         assertEquals(1,row.getAsJsonArray("exits").size());assertEquals(1,row.getAsJsonArray("internalLinks").size());
         assertEquals(1,p.internalLinks().size());
     }
+
+    @Test void spawnGuardCountersAreExposedForRosterVerification() {
+        var json=StateAuditSnapshot.capture(List.of(ready(PortalKind.EXPLORATION)),List.of());
+        var guard=json.getAsJsonObject("spawnGuard");
+        for(var key:new String[]{"overworldNaturalDenied","pocketRosterDenied","pocketRosterAllowed",
+                "limboRosterDenied","limboRosterAllowed"})
+            assertTrue(guard.has(key),"snapshot must expose "+key);
+    }
 }

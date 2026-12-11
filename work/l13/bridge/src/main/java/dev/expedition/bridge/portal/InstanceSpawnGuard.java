@@ -1,5 +1,6 @@
 package dev.expedition.bridge.portal;
 
+import com.mojang.logging.LogUtils;
 import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.content.PocketIdentity;
 import dev.expedition.bridge.domain.PortalKind;
@@ -15,6 +16,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.dimdev.dimdoors.world.ModDimensions;
 import org.dimdev.dimdoors.world.level.registry.DimensionalRegistry;
+import org.slf4j.Logger;
 
 /**
  * Natural respawn filtering for bridged expedition pockets and limbo (user-approved
@@ -24,8 +26,14 @@ import org.dimdev.dimdoors.world.level.registry.DimensionalRegistry;
  * <p>Only {@link MobSpawnType#NATURAL} spawns are consulted, so spawner data, structure
  * placement, commands and every non-natural path stay untouched. The overworld and
  * player living spaces (pockets without PocketIdentity) are never filtered.</p>
+ *
+ * <p>Every roster decision is recorded in {@link SpawnGuardCounters} and denied attempts
+ * are logged, so runtime batches can tell "no attempt reached the roster" apart from
+ * "attempt denied" and "attempt allowed" (see OVERWORLD_SPAWN_GUARD.md).</p>
  */
 public final class InstanceSpawnGuard {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public void spawnPlacement(MobSpawnEvent.SpawnPlacementCheck event) {
         if(event.getSpawnType()!=MobSpawnType.NATURAL)return;
@@ -34,10 +42,26 @@ public final class InstanceSpawnGuard {
         var roster=DungeonCatalogLoader.current().respawnRoster();
         var pos=event.getPos();
         if(level.dimension().equals(ModDimensions.LIMBO)) {
-            if(roster.filtersLimbo() && !roster.allowsLimboRespawn(type))event.setResult(Event.Result.DENY);
+            if(roster.filtersLimbo()) {
+                if(roster.allowsLimboRespawn(type)) {
+                    SpawnGuardCounters.LIMBO_ROSTER_ALLOWED.incrementAndGet();
+                } else {
+                    event.setResult(Event.Result.DENY);
+                    SpawnGuardCounters.LIMBO_ROSTER_DENIED.incrementAndGet();
+                    LOGGER.debug("Limbo natural respawn denied by roster: {} at {}",type,pos);
+                }
+            }
         } else if(level.dimension().equals(ModDimensions.DUNGEON) && !roster.pocketByTier().isEmpty()) {
             int tier=tierAt(level,pos);
-            if(roster.filtersPocket(tier) && !roster.allowsPocketRespawn(tier,type))event.setResult(Event.Result.DENY);
+            if(roster.filtersPocket(tier)) {
+                if(roster.allowsPocketRespawn(tier,type)) {
+                    SpawnGuardCounters.POCKET_ROSTER_ALLOWED.incrementAndGet();
+                } else {
+                    event.setResult(Event.Result.DENY);
+                    SpawnGuardCounters.POCKET_ROSTER_DENIED.incrementAndGet();
+                    LOGGER.debug("Pocket tier {} natural respawn denied by roster: {} at {}",tier,type,pos);
+                }
+            }
         }
     }
 

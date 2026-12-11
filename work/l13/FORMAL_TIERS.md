@@ -10,6 +10,37 @@
 
 探索实例的正常返回按玩家保存来源维度和入口位置，在该入口周围 3×3 区块搜索安全落点；失败时在来源维度安全回退。旧档中已知仅来自主世界的旧锚点按主世界解释。验收覆盖两名玩家分别绑定、跨重启、熔岩和虚空回退，以及旧实例。边狱抽取、金门关闭和玩家自建空间按既有特殊规则处理。实现前复核自然入口规划、维度白名单、口袋分配、出口和恢复流程中的主世界假设。
 
+### 实施前审查：主世界硬编码改动点（2026-12-11 静态梳理）
+
+以下为主世界假设的完整清单，实施三维度门时逐项处理；未列出的路径已无维度假设（如生活空间返回走 DD 原生连接、原生房 origin 仍为主世界入口）。
+
+**A. 入口分配与放置**
+1. `NaturalEntryEvents`（worldgen）：`ChunkEvent.Load` 只接受 `Level.OVERWORLD`，`observed/queues/initialized` 以 server 为键——改为按维度监听与分队列；`tick` 用 `server.overworld()` 取等级与种子。
+2. `NaturalEntryPlan`（domain）：候选网格/间距/数量（每 12×12 区块 1～2 扇、水平间距 48）以主世界种子推导——下界/末地各需 per-dimension 计划（末地仅外岛、连续地面并排除岛缘/折跃门）。
+3. `NaturalEntranceSite.find/safe`（worldgen）：地形规则是主世界保守版（无水/无岩浆块/无结构引用）——下界需门体、支撑、进出站位、熔岩净距与大片安全地面规则；末地需连续地面与危险落点排除（FORMAL_TIERS 已定案，阈值待样例调校）。
+4. `NaturalEntranceFactory.place`（portal）：固定写入 `minecraft:overworld` site——改为按目标维度构造 site。
+5. `NaturalEntryConfig`（worldgen，COMMON 配置）：七门权重/策略为主世界——加 per-dimension 门型配置（下界无樱花门+余烬门；末地回响门；主世界原权重不变）。
+6. `ManagedEntrancePlacement`（portal）：拒绝非 OVERWORLD 写入且校验 overworld site——专属门放置许可按维度扩展（写许可与保护登记复用）。
+7. `NaturalGenerationRules`（domain）：`dimension.equals("minecraft:overworld")`——按维度白名单。金门奖励房入口维持主世界不变。
+
+**B. 每位玩家的来源锚点与返回**
+8. `PortalRecord.bindReturnAnchor`/`returnAnchor`（domain，:134 校验 "Invalid overworld anchor"）：允许任意来源维度（site 已带 dimension 字段，序列化无需变更）；旧档锚点缺字段/主世界按主世界解释。
+9. `TravelOperation` 构造校验（"Exploration anchor must be overworld"）与 `validateLanding`（返回落点硬编码 "minecraft:overworld"）：按来源维度校验返回落点。
+10. `ManagedTransit.leave`：`SafeLanding.overworld(...)` 固定主世界落点——改为按锚点维度调对应落点搜索（下界熔岩规避/末地虚空规避）；主世界出生点回退是主世界特有，下界/末地回退=来源维度安全点。
+11. `ManagedTransit.divert`：`setOverworldRift(server.overworld(),...)` 边狱返回裂隙——按来源维度写。
+12. `SafeLanding`（portal）：新增 nether/end 落点搜索或泛化（现有 `hazardous` 已覆盖岩浆块/仙人掌/火/折跃门等，需叠加熔岩净距、岛缘与虚空检查）。
+13. `StateAuditSnapshot`：participant 字段名 "overworldAnchor"——改 "sourceAnchor" 并保留旧字段名兼容（只读诊断，reportSchema 可升）。
+
+**C. 旧档读取**
+14. `ExpeditionSavedData`/`PortalNbt`/`TravelNbt`（storage）：schema 6 不校验维度；`Site` 已存 dimension 字符串，旧档主世界锚点按主世界解释（已定案），新锚点按存值解释；`TravelOperation` 构造与落点校验放宽后旧旅行账本记录照常恢复。
+
+**D. 安全返回与实例分配**
+15. `WdaBuildQueue`（content.wda，:73-74 "Exploration anchor must be overworld" + `VirtualLocation.fromLocation(server.overworld())`）：口袋虚拟网格 origin 固定主世界——需核对 DD VirtualLocation 跨维度语义（同网格不同维度还是各维度独立），确定下界/末地门分配口袋的虚拟位置基准。
+16. `ManagedBlockWrites`（portal）：门写入许可只认主世界（`!level.dimension().equals(Level.OVERWORLD)`）——下界/末地门放置/关闭写许可扩展。
+17. 诊断与验收：`AcceptanceCommands`/`AcceptanceFixtures` 测试门限主世界（可扩展 per-dimension 测试门，可选）；`StateAuditCommands` 取游戏时间用 `server.overworld().getGameTime()`（主世界时间即服务器时间，保持）。
+
+实施顺序建议：先 C（旧档兼容与锚点维度化，含 8/9/13/14），再 B（返回链路 10/11/12），最后 A（入口 1～7 与 D 的 15/16），每步先静态+定向测试，实机验证旧档回退与两名玩家分别绑定。
+
 2026-11-29 用户恢复隔离实验，条件成熟可提出合并测试，无需等待另一次总开关授权。当前收尾：正式配置 31 条（29 WDA + 2 原生：chain_t、cage_monolithless），重算档内均权且精确保持各级 S/M/L/X 概率，目录测试校验两个提供者。20 项定向测试、编译及打包通过。JAR SHA-256 2A79C9C5AF302204E4C9375952B9B98AC0BB8392AFC8CD17E89D18CEA43FD9D2，未安装未实机，正式池和自然入口关闭。四图当前只过滤 NPC，敌对替代仍待实现。
 
 下方 29 图档内权重表为原 WDA 单来源快照；以当前 JSON 为准，S 档现为 13 图，M/L/X 仍 13/3/2。
