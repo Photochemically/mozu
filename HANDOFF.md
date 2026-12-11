@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-11 接力入口见 [下一任务](NEXT_TASK.md) 和 [三门单人验收](work/l13/WDA_RUNTIME_BATCH1.md)。本轮三个实例均已生成并进入，预算门成功返回。三项新需求已列入路线图。
+
 2026-12-04 本轮（代码端，B3 预算对照门与刷怪笼威胁核对静态交付）：新增独立对照门 `camp_budget`（工程案例 expedition_bridge:acceptance/camp_budget，同种子 20261104、同目标建筑）走点数预算样例（预算 10：melee 僵尸 成本1/权重3/上限6 + ranged 骷髅 成本2/权重2/上限2），camp_iii 普通名册不变；两个试点图可达模板刷怪笼数量为 0，同区域无刷怪笼附加威胁（SPAWN_SCALING_REVIEW.md、b3-replacement-spawn-audit.json）。预算审查修复（9a49893：预算路径跳过危险站位、Enemy 计数、pointsDeducted 语义、长整型权重）已复核采纳。全量 515 项测试通过、0 失败；JAR 913686 字节，SHA-256 `A4F94FF7B53FD986450BDEBC9F1EA05A5CC801B44213B19590A9951101896E69`。未安装、未实机，正式池与自然入口关闭。回执 [b3-budget-gate-build.json](work/l13/audit/b3-budget-gate-build.json)。下一批候选见 NEXT_TASK.md。
 
 2026-12-04 本轮（代码端，B3 点数预算与候选池机制静态交付）：`encounter_budget` 角色池（melee/ranged/elite，成本/权重/上限，仅已审查替代类型），同层与 hostile_only 成对、与普通名册互斥；确定性选队 + 被保留敌对模板实体按 melee 成本折减 + 预算不足/角色到上限允许少刷；WdaBuildJob 按序落位、沿用整组预检/回滚/骷髅补弓。生产目录暂不写预算数值（FormalTierBaselineTest 锁定），样例预算在测试夹具营地 III 级。全量 513 项测试通过、0 失败；JAR 912688 字节，SHA-256 `BEF4887B46D985ABFF966BE2776E19AA8720DF9EC51F1217E3D7AADCC3431DD2`。未安装、未实机，正式池与自然入口关闭。回执 [b3-encounter-budget-build.json](work/l13/audit/b3-encounter-budget-build.json)。下一批候选见 NEXT_TASK.md。

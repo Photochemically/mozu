@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-11 三门隔离小测已收尾，逐案例结果见 [B1 实测记录](work/l13/WDA_RUNTIME_BATCH1.md)。新方向为主世界原版敌怪、扩展口袋建筑来源和简中补译，范围见 [路线图](ROADMAP.md)。
+
 2026-12-04 B3 预算对照门 camp_budget 就绪（点数预算样例，生产数值仍待验）；两个试点图刷怪笼威胁静态核对为 0；camp_iii / monastery_ii / camp_budget 三个新案例待合并小测。正式候选池与自然入口关闭。
 
 2026-12-04 B3 点数预算与候选池机制落地（`encounter_budget` 角色池/成本/权重/上限/折减/少刷，生产数值待样例验证）；替代白名单 {zombie, skeleton}；camp_iii / monastery_ii 对照门就绪；替代怪来源与神化叠加已归档。正式候选池与自然入口关闭。
