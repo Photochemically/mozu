@@ -1,8 +1,12 @@
 # 实际开发进度
 
-## 2026-12-12 五级地牢怪物生态（静态交付，未安装未实机）
+## 2026-12-12 五级地牢怪物生态复验（离线，未安装）
 
-补刷、首次遭遇与点数预算整合为可配置的五级生态：`pocket_weights_by_tier` 相对权重（放行率=权重÷层内最大，确定性位置哈希，最高权实体全速）；`respawn_cap` 每实例并发上限（max_per_instance/per_tier/per_entity，计数=口袋内名册名单类型敌对实体，预算小队与同类型刷怪笼产物共享额度；按口袋计数与玩家数无关）；`by_door` 余烬/回响字段级覆盖（ember 偏近战重装、echo 偏远程机动）。光照结论：不修改任何光照判定——照明区天然安全、暗区持续威胁（二级营地暗室 8 僵尸实证），符合既有玩法边界。预算角色扩为 melee/ranged/mobile/control/elite/boss + 环境适配（default/water/void/interior，不匹配少刷不硬塞）+ 首领 cap=1 强制；白名单分层：1:1 替代仍 {zombie,skeleton}，预算池新增 13 种 BiC 审查候选（zombie_bruiser/decrepit_skeleton/siamese_skeletons/skeleton_demoman/phantom_creeper/door_knight/fallen_chaos_knight/supreme_bonescaller/bone_imp/firelight/nightmare_stalker/skeleton_thrasher/restless_spirit；拆门/爆炸均被桥接口袋环境保护拦截，无复活/召唤，demoman 死亡仅授成就）；MM 突变四怪（召唤/分身/地震波）待口袋实机后审，不入白名单。首领机制：boss 角色实体打持久标签（BossEncounter），BossDefeatEvents 将最终死亡幂等写入 defeatedBosses（随存档持久化）；一次性奖励属 B4 不实现。BiC 入侵预警排查：BadFeelingactivationProcedure 由 bad_feeling 效果 tick 触发（规则+时间窗 60500~60700），零实体生成，仅 roar 音效+消息，无需处置，与猩红门广播分开记录。跨维度补充：灵魂沙峡谷 8 候选中 6 种已入白名单、绯红森林火光已入、末地城 shulker 属结构表范围外。新增 13 项测试，全量 **645 项通过、0 失败**，jar/reobfJar 成功。JAR 1073862 字节，SHA-256 b9b7ec3b951e4bf8657947cab4a508cd5c4eea629da9435ef8ec236bae7ed641。回执 [monster-ecosystem-build.json](work/l13/audit/monster-ecosystem-build.json)（随批写入），批次说明 [DUNGEON_MONSTER_ECOSYSTEM.md](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md)，审查证据 [monster-ecosystem-review.json](work/l13/audit/monster-ecosystem-review.json)。
+以 DS 1c2fba2 为基础复查。原 645 项中新增的两个测试类实际为 7 和 6 项。已修复偶数候选池偏差、群系重复加权、门型上限继承、补刷诊断和首次生成与召唤物的数量控制。4 万次等权复测得到僵尸 10,000、骷髅 9,940、蜘蛛 10,118、洞穴蜘蛛 9,942。按活跃口袋每刻延迟统计，入场与离开更新同刻缓存。大图耗时尚未测试。
+
+复审 BiC 1.7.5 行为程序后保留 7 种预算候选，6 种隔离。召骨首领转阶段传递归属，最终 KILLED 移除才登记完成。新增 camp_respawn、camp_elite、camp_boss。修订天空光和 BAD_FEELING 预警两窗口记录。详见[生态方案及隔离步骤](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md)。
+
+Gradle 离线构建与测试通过，共 657 项，134 类，失败、错误、跳过均为 0。额外打包复验获得相同的 SHA-256，见[构建回执](work/l13/audit/ecosystem-corrections-build.json)。未启动游戏或更新实例。Forge 注入、真实转阶段、召唤上限、双人和重启仍待隔离验证。正式池与自然入口保持关闭。
 
 ## 2026-12-12 专属门和猩红预兆（离线构建，未安装）
 

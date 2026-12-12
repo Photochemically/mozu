@@ -23,6 +23,7 @@
     },
     "respawn_cap": {
       "max_per_instance": 16,
+      "max_summons": 4,
       "per_tier": {"2": 10, "3": 14, "4": 16, "5": 20},
       "per_entity": {"minecraft:creeper": 4, "minecraft:witch": 2, "minecraft:enderman": 2}
     },

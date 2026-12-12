@@ -8,6 +8,12 @@ import java.util.*;
 public final class DungeonSpecJson {
     private DungeonSpecJson(){}
     public static DungeonSpec read(String id,JsonObject json) {
+        var spec=readSnapshot(id,json);
+        spec.encounterBudget().values().forEach(EncounterPolicy::validateBudget);
+        return spec;
+    }
+    /** A retired spawn candidate must never prevent a previously built world from opening. */
+    public static DungeonSpec readSnapshot(String id,JsonObject json) {
         if(integer(json,"schema")!=1)throw new IllegalArgumentException("Unsupported dungeon entry schema");
         var provider=DungeonSpec.Provider.valueOf(json.get("provider").getAsString().toUpperCase(Locale.ROOT));
         var tiers=new LinkedHashSet<Integer>();for(var value:json.getAsJsonArray("tiers")) {

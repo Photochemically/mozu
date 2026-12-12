@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-12",
+  "baseCommit": "1c2fba2",
+  "previousRemote": "82c330d",
+  "scope": "Dungeon encounter and respawn review corrections; offline only",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "buildTask": "--offline --no-daemon build",
+  "build": "SUCCESS",
+  "testsRunForThisBuild": 657,
+  "testClasses": 134,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "newTests": 12,
+  "addedCases": {
+    "EcosystemRegressionTest": 5,
+    "PocketLimitsTest": 5,
+    "PocketSpawnTraceTest": 1,
+    "BonescallerPhaseContractTest": 1
+  },
+  "bicContract": "MOZU_BIC_JAR set to locked 1.7.5; bytecode inspection, not Mixin application",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1098304,
+  "sha256": "3d0f63678d2f4af249ba6bd86d1b5762ddd0a0eaeeaa2f6c8df878ad9155c213",
+  "repeatPackaging": "jar --rerun reobfJar --rerun produced identical SHA-256",
+  "independentChecks": {
+    "seeds": [
+      0,
+      9999
+    ],
+    "membersPerSeed": 4,
+    "counts": {
+      "zombie": 10000,
+      "skeleton": 9940,
+      "spider": 10118,
+      "cave_spider": 9942
+    },
+    "singleTypeCapsForEachDoor": {
+      "creeper": 4,
+      "witch": 2,
+      "enderman": 2
+    },
+    "tierVDefaultProposalCorrection": "1.0 across all seven injected types"
+  },
+  "fixtures": [
+    "camp_respawn",
+    "camp_elite",
+    "camp_boss"
+  ],
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "installed": false,
+  "runtimeTested": false,
+  "runtimeAcceptance": "NOT_RUNTIME_TESTED",
+  "pending": "Forge injection, transfer and final death, loaded caps and summons, lighting, multiplayer, reload and worst-case tick cost"
+}

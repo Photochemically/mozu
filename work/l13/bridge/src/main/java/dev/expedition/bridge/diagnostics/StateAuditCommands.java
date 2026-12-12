@@ -116,6 +116,7 @@ public final class StateAuditCommands {
             var operations=data.travel().operations().stream().filter(o->id==null||o.portal().equals(id)).toList();
             if(operations.size()>10000)throw new IllegalArgumentException("传送记录超过10000，请指定实例UUID导出");
             var report=StateAuditSnapshot.capture(portals,operations);
+            if(id!=null)report.add("pocketPopulation",dev.expedition.bridge.portal.PocketCensus.snapshot(server,data.get(id)));
             report.add("pocketSpawnWindow",PocketSpawnWatch.snapshot(server,id));
             report.addProperty("capturedAtUtc",java.time.Instant.now().toString());report.addProperty("gameTime",server.overworld().getGameTime());
             report.addProperty("saveSchema",data.saveSchema());report.addProperty("scope",id==null?"all_instances":id.toString());

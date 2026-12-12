@@ -10,15 +10,13 @@ import java.util.*;
  * in limbo. Only {@code MobSpawnType.NATURAL} spawns consult this roster; spawner, structure
  * and command spawns stay untouched by design.
  *
- * <p>Layers, applied in order by {@link #decidePocketRespawn}:
+ * <p>Layers, applied in order by the placement guard:
  * <ol>
  *   <li>Filtering: an explicit tier roster (or a door override) is the allow-list. Missing
  *       scopes do not filter; an explicit empty roster disables natural spawns for that scope.</li>
  *   <li>Relative weights: {@code pocket_weights_by_tier} gives each allowed entity a weight;
- *       the guard admits an entity with probability {@code weight/maxWeight}, so the top-weight
- *       entity keeps full pacing and lower weights scale down. Missing weights are treated as
- *       all-equal (full pacing).</li>
- *   <li>Concurrency caps: {@code respawn_cap} bounds live roster-typed enemies inside one
+ *       divide by the live biome draw weight before normalizing. No target means native pacing.</li>
+ *   <li>Concurrency caps: {@code respawn_cap} bounds loaded living enemies inside one
  *       instance. Caps are per pocket, so two players never double the population.</li>
  * </ol>
  *
@@ -27,9 +25,13 @@ import java.util.*;
  */
 public final class InstanceRespawnRoster {
     public static final ResourceLocation MONOLITH = ResourceLocation.parse("dimdoors:monolith");
-    /** Per-instance concurrency limits for roster-typed enemies inside one pocket. */
-    public record Caps(int maxPerInstance,Map<Integer,Integer> perTier,Map<ResourceLocation,Integer> perEntity) {
+    /** Per-instance concurrency limits for loaded enemies inside one pocket. */
+    public record Caps(int maxPerInstance,Map<Integer,Integer> perTier,Map<ResourceLocation,Integer> perEntity,int maxSummons) {
+        public Caps(int maxPerInstance,Map<Integer,Integer> perTier,Map<ResourceLocation,Integer> perEntity) {
+            this(maxPerInstance,perTier,perEntity,4);
+        }
         public Caps {
+            if(maxSummons<1)throw new IllegalArgumentException("Summon limit must be positive");
             if(maxPerInstance<1)throw new IllegalArgumentException("Respawn cap needs a positive instance limit");
             perTier=Map.copyOf(perTier);
             perEntity=Map.copyOf(perEntity);
@@ -72,6 +74,8 @@ public final class InstanceRespawnRoster {
     }
 
     private void validate() {
+        if(!pocketByTier.keySet().containsAll(pocketWeightsByTier.keySet()))
+            throw new IllegalArgumentException("Weights require a configured tier");
         for(var entry:pocketByTier.entrySet()) {
             int tier=entry.getKey();
             if(tier<0 || tier>5)throw new IllegalArgumentException("Roster tier outside 0..5: "+tier);
@@ -98,7 +102,7 @@ public final class InstanceRespawnRoster {
             for(var entry:r.weights().entrySet()) {
                 // Weight overrides without a filter override fall back to the plain tier filter.
                 var effective=r.filter().containsKey(entry.getKey())?r.filter().get(entry.getKey()):pocketByTier.get(entry.getKey());
-                if(effective==null || !effective.equals(entry.getValue().keySet()))
+                if(effective==null || !effective.equals(entry.getValue().keySet()) || entry.getValue().values().stream().anyMatch(v->v<1))
                     throw new IllegalArgumentException("Door "+door.getKey()+" weights must match the effective filter set for tier "+entry.getKey());
             }
         }
@@ -130,32 +134,56 @@ public final class InstanceRespawnRoster {
     public boolean filtersPocket(int tier) { return filtersPocket(tier,null); }
     public boolean filtersPocket(int tier,String door) { return doorFilter(tier,door)!=null; }
 
-    /** Relative admission weight for the entity; equal weights mean full pacing for everyone. */
+    /** Zero when no explicit target is configured. */
+    public int targetWeight(int tier,String door,ResourceLocation type) {
+        var weights=doorWeights(tier,door);
+        return weights==null || !allowsPocketRespawn(tier,door,type)?0:weights.getOrDefault(type,0);
+    }
+
     public int respawnWeight(int tier,String door,ResourceLocation type) {
         var weights=doorWeights(tier,door);
         if(weights==null)return 1;
         return weights.getOrDefault(type,1);
     }
 
-    /** The highest weight in this tier: the entity at full pacing under the relative-weight rule. */
+    /** Maximum configured target for a simulation with uniform proposals. */
     public int maxRespawnWeight(int tier,String door) {
         var weights=doorWeights(tier,door);
         if(weights==null || weights.isEmpty())return 1;
         return weights.values().stream().mapToInt(Integer::intValue).max().orElse(1);
     }
 
-    /**
-     * Deterministic weighted admission: probability {@code weight/maxWeight}, hashed from the
-     * position and entity type so the same spot and mob never flip between audits or reloads.
-     * Top-weight entities always pass.
-     */
+    /** Vanilla already picked by biome weight. Correct the proposal distribution once.
+     * Absent candidates cannot spawn and must not slow down candidates that do exist. */
+    public Map<ResourceLocation,Double> admissionRates(int tier,String door,Map<ResourceLocation,Integer> biome) {
+        var weights=doorWeights(tier,door);
+        if(weights==null || weights.isEmpty())return Map.of();
+        var rates=new HashMap<ResourceLocation,Double>();
+        double peak=0;
+        for(var type:countedTypes(tier,door)) {
+            int ticket=biome.getOrDefault(type,0);
+            if(ticket<=0)continue;
+            double relative=(double)weights.getOrDefault(type,ticket)/ticket;
+            peak=Math.max(peak,relative);
+            rates.put(type,relative);
+        }
+        final double divisor=peak;
+        rates.replaceAll((id,rate)->rate/divisor);
+        return Map.copyOf(rates);
+    }
+
+    public static boolean passesRate(double rate,ResourceLocation type,int x,int y,int z) {
+        if(rate>=1)return true;
+        long h=(long)x*0x9E3779B97F4A7C15L ^ (long)z*0xC2B2AE3D27D4EB4FL
+                ^ (long)y*0x165667B19E3779F9L ^ (long)type.hashCode()*0x27D4EB2F165667C5L;
+        h=(h^(h>>>30))*0xBF58476D1CE4E5B9L;
+        h=(h^(h>>>27))*0x94D049BB133111EBL;
+        return ((h^(h>>>31))>>>11)*0x1.0p-53<rate;
+    }
+
+    /** Uniform proposal distribution, used by isolated simulations. */
     public boolean passesWeight(int tier,String door,ResourceLocation type,int x,int y,int z) {
-        int weight=respawnWeight(tier,door,type);
-        int max=maxRespawnWeight(tier,door);
-        if(weight>=max)return true;
-        long h=Math.floorMod((long)x*0x9E3779B97F4A7C15L ^ (long)z*0xC2B2AE3D27D4EB4FL
-                ^ (long)y*0x165667B19E3779F9L ^ (long)type.toString().hashCode()*0x27D4EB2F165667C5L,1_000_000_007L);
-        return Math.floorMod(h,max)<weight;
+        return passesRate((double)respawnWeight(tier,door,type)/maxRespawnWeight(tier,door),type,x,y,z);
     }
 
     public Caps capsFor(String door) {
@@ -166,7 +194,7 @@ public final class InstanceRespawnRoster {
         return caps;
     }
 
-    /** The entities that count towards a tier's concurrency cap (filter set of that tier/door). */
+    /** Eligible natural candidates. Other enemies can still occupy concurrent slots. */
     public Set<ResourceLocation> countedTypes(int tier,String door) {
         var filter=doorFilter(tier,door);
         return filter==null ? Set.of() : filter;
@@ -225,14 +253,14 @@ public final class InstanceRespawnRoster {
                     var id=ResourceLocation.tryParse(item.getKey());
                     if(id==null)throw new IllegalArgumentException("Malformed weight entity ID in pocket_weights_by_tier."+tier+": "+item.getKey());
                     if(!item.getValue().isJsonPrimitive())throw new IllegalArgumentException("Weight must be an integer: "+item.getKey());
-                    int value=item.getValue().getAsInt();
+                    int value=positive(item.getValue());
                     if(value<1)throw new IllegalArgumentException("Roster weights need positive values: "+item.getKey());
                     w.put(id,value);
                 }
                 weights.put(tier,w);
             }
         }
-        var caps=readCaps(section);
+        var caps=readCaps(section,new Caps(16,Map.of(),Map.of()));
         var byDoor=new HashMap<String,DoorRoster>();
         if(section.has("by_door")) {
             if(!section.get("by_door").isJsonObject())throw new IllegalArgumentException("by_door must be an object");
@@ -253,34 +281,47 @@ public final class InstanceRespawnRoster {
                         var w=new LinkedHashMap<ResourceLocation,Integer>();
                         for(var item:tierEntry.getValue().getAsJsonObject().entrySet()) {
                             var id=ResourceLocation.tryParse(item.getKey());
-                            if(id==null || !item.getValue().isJsonPrimitive() || item.getValue().getAsInt()<1)
+                            if(id==null || !item.getValue().isJsonPrimitive())
                                 throw new IllegalArgumentException("Invalid door weight entry: "+item.getKey());
-                            w.put(id,item.getValue().getAsInt());
+                            w.put(id,positive(item.getValue()));
                         }
                         doorWeights.put(tier,w);
                     }
                 }
-                byDoor.put(entry.getKey(),new DoorRoster(filter,doorWeights,door.has("respawn_cap")?readCaps(door):null));
+                byDoor.put(entry.getKey(),new DoorRoster(filter,doorWeights,door.has("respawn_cap")?readCaps(door,caps):null));
             }
         }
         var limbo=section.has("limbo")?readIds(section.get("limbo"),"limbo"):Set.of(MONOLITH);
         return new InstanceRespawnRoster(pocketByTier,weights,caps,byDoor,limbo,section.has("limbo"));
     }
 
-    private static Caps readCaps(JsonObject section) {
-        if(!section.has("respawn_cap"))return new Caps(16,Map.of(),Map.of());
+    private static int positive(JsonElement value) {
+        if(!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber())
+            throw new IllegalArgumentException("Expected positive integer");
+        try {
+            int n=value.getAsBigDecimal().intValueExact();
+            if(n>0)return n;
+        } catch(ArithmeticException invalid) {
+            throw new IllegalArgumentException("Invalid integral limit or weight",invalid);
+        }
+        throw new IllegalArgumentException("Expected positive integer");
+    }
+
+    private static Caps readCaps(JsonObject section,Caps base) {
+        if(!section.has("respawn_cap"))return base;
         var cap=section.getAsJsonObject("respawn_cap");
-        int max=cap.has("max_per_instance")?cap.get("max_per_instance").getAsInt():16;
-        var perTier=new HashMap<Integer,Integer>();
+        int max=cap.has("max_per_instance")?positive(cap.get("max_per_instance")):base.maxPerInstance();
+        int summons=cap.has("max_summons")?positive(cap.get("max_summons")):base.maxSummons();
+        var perTier=new HashMap<>(base.perTier());
         if(cap.has("per_tier"))for(var entry:cap.getAsJsonObject("per_tier").entrySet())
-            perTier.put(readTier(entry.getKey()),entry.getValue().getAsInt());
-        var perEntity=new LinkedHashMap<ResourceLocation,Integer>();
+            perTier.put(readTier(entry.getKey()),positive(entry.getValue()));
+        var perEntity=new LinkedHashMap<>(base.perEntity());
         if(cap.has("per_entity"))for(var entry:cap.getAsJsonObject("per_entity").entrySet()) {
             var id=ResourceLocation.tryParse(entry.getKey());
-            if(id==null || !entry.getValue().isJsonPrimitive())throw new IllegalArgumentException("Invalid per-entity cap entry: "+entry.getKey());
-            perEntity.put(id,entry.getValue().getAsInt());
+            if(id==null)throw new IllegalArgumentException("Invalid per-entity cap entry: "+entry.getKey());
+            perEntity.put(id,positive(entry.getValue()));
         }
-        return new Caps(max,perTier,perEntity);
+        return new Caps(max,perTier,perEntity,summons);
     }
 
     private static int readTier(String key) {

@@ -5,11 +5,12 @@ import com.google.gson.JsonObject;
 import java.util.ArrayDeque;
 import java.util.EnumMap;
 import java.util.UUID;
+import dev.expedition.bridge.domain.PocketPopulation.Vote;
 
 /** Terminal results are exclusive. Predicate and roster votes remain independent evidence. */
 final class PocketSpawnTrace {
     enum Outcome {
-        BEFORE_PLACEMENT, NATIVE_PREDICATE, ROSTER, OTHER_PLACEMENT_DENIAL,
+        BEFORE_PLACEMENT, NATIVE_PREDICATE, ROSTER, WEIGHT, TOTAL_CAP, TYPE_CAP, OTHER_PLACEMENT_DENIAL,
         AFTER_PLACEMENT, BEFORE_POSITION, POSITION_RULES, OTHER_POSITION_DENIAL,
         FINALIZE_CANCELLED, JOIN_CANCELLED, ADD_FAILED, ADD_UNCONFIRMED, ADDED_OUTSIDE, SPAWNED
     }
@@ -30,6 +31,20 @@ final class PocketSpawnTrace {
         }
         if ("DEFAULT".equals(finalVote) && !predicate) return Outcome.NATIVE_PREDICATE;
         return Outcome.AFTER_PLACEMENT;
+    }
+
+    static Outcome failedTypeCheck(boolean reached,boolean predicate,String finalVote,Roster roster,Vote decision) {
+        if(reached && "DENY".equals(finalVote)) {
+            return switch(decision) {
+                case PRIOR_DENIAL -> Outcome.OTHER_PLACEMENT_DENIAL;
+                case NATIVE_PREDICATE -> Outcome.NATIVE_PREDICATE;
+                case WEIGHT -> Outcome.WEIGHT;
+                case TOTAL_CAP -> Outcome.TOTAL_CAP;
+                case TYPE_CAP -> Outcome.TYPE_CAP;
+                default -> failedTypeCheck(true,predicate,finalVote,roster);
+            };
+        }
+        return failedTypeCheck(reached,predicate,finalVote,roster);
     }
 
     long begin() { return ++attempts; }

@@ -37,6 +37,9 @@ tasks.named('test', Test) {
     dependsOn 'createMcpToSrg'
 }
 tasks.named('jar', Jar) {
+    // The same sources and dependencies should produce the same handoff fingerprint.
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
     manifest.attributes(['Specification-Title':'Expedition Dimensional Doors Bridge',
                          'Implementation-Version':project.version,
                          'MixinConfigs':'expedition_bridge.mixins.json'])

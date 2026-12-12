@@ -50,13 +50,13 @@ class EncounterEcosystemTest {
     @Test void environmentRestrictionsExcludeRolesDeterministically() {
         var cfg=new EncounterBudget.Config(12,Map.of(
                 "melee",role("melee",1,1,6,"minecraft:zombie"),
-                "control",roleEnv("control",1,1,2,Set.of("water"),"born_in_chaos_v1:firelight")));
+                "control",roleEnv("control",1,1,2,Set.of("water"),"born_in_chaos_v1:bone_imp")));
         var dry=EncounterBudget.select(cfg,42,0,8,"default");
-        assertFalse(dry.squad().contains("born_in_chaos_v1:firelight"),"water-only role stays out of dry ground");
+        assertFalse(dry.squad().contains("born_in_chaos_v1:bone_imp"),"water-only role stays out of dry ground");
         var wet=EncounterBudget.select(cfg,42,0,8,"water");
-        assertTrue(wet.squad().contains("born_in_chaos_v1:firelight"),"water environment admits the aquatic role");
+        assertTrue(wet.squad().contains("born_in_chaos_v1:bone_imp"),"water environment admits the test role");
         var waterOnly=new EncounterBudget.Config(4,Map.of(
-                "control",roleEnv("control",2,1,2,Set.of("water"),"born_in_chaos_v1:firelight")));
+                "control",roleEnv("control",2,1,2,Set.of("water"),"born_in_chaos_v1:bone_imp")));
         assertTrue(EncounterBudget.select(waterOnly,42,0,8,"default").squad().isEmpty(),
                 "environment exclusion can under-fill to an empty squad instead of forcing a mismatch");
     }

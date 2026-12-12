@@ -77,6 +77,7 @@ final class WdaBuildJob {
         if(replaceHostiles && replacementRoster.isEmpty())
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
         budgetConfig=EncounterBudget.configFor(spec,tier);
+        if(budgetConfig!=null)EncounterPolicy.validateBudget(budgetConfig);
         keepEntity=entity->{
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
             if(keepType.test(id)) {
@@ -383,7 +384,7 @@ final class WdaBuildJob {
         if(role==null) {
             if(!EncounterPolicy.reviewedReplacement(selected))
                 throw new IllegalStateException("Unreviewed replacement in saved encounter roster: "+selected);
-        } else if(!EncounterPolicy.reviewedBudgetMob(selected)) {
+        } else if(!EncounterPolicy.reviewedRole(role,selected)) {
             throw new IllegalStateException("Unreviewed budget mob in saved encounter roster: "+selected);
         }
         var id=net.minecraft.resources.ResourceLocation.parse(selected);
@@ -394,7 +395,7 @@ final class WdaBuildJob {
             throw new IllegalStateException("Replacement roster entity is not a mob: "+id);
         if("boss".equals(role)) {
             // Final-death attribution for the persisted encounter completion; rewards stay with B4.
-            mob.addTag(BossEncounter.tagFor(candidates.size()));
+            dev.expedition.bridge.portal.BossDefeatEvents.bind(mob,portal,candidates.size(),selected);
         }
         long h=portal.seed() ^ (pos.getX()*0x9E3779B97F4A7C15L) ^ (pos.getY()*0xC2B2AE3D27D4EB4FL) ^ (pos.getZ()*0x165667B19E3779F9L);
         if(!findReplacementFooting(mob,pos,Math.floorMod(h,360),candidates))

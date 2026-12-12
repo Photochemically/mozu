@@ -33,6 +33,7 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         roster.pocketByTier().values().forEach(DungeonCatalogLoader::validateEntityIds);
         roster.pocketWeightsByTier().values().forEach(tierWeights->validateEntityIds(tierWeights.keySet()));
         roster.byDoor().values().forEach(door->{
+            if(door.caps()!=null)validateEntityIds(door.caps().perEntity().keySet());
             door.filter().values().forEach(DungeonCatalogLoader::validateEntityIds);
             door.weights().values().forEach(doorWeights->validateEntityIds(doorWeights.keySet()));
         });
@@ -43,15 +44,21 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
                 throw new IllegalArgumentException("Unreviewed hostile replacement entity "+id+" in "+entry.id()+"; only the audited replacement roster (melee zombie / ranged skeleton) is allowed");
             DungeonCatalogLoader.validateEntityIds(List.of(net.minecraft.resources.ResourceLocation.parse(id)));
         }
-        for(var candidate:entries)for(var budget:candidate.encounterBudget().values())
-            for(var role:budget.roles().values())for(var id:role.entities())
-                DungeonCatalogLoader.validateEntityIds(List.of(net.minecraft.resources.ResourceLocation.parse(id)));
+        for(var candidate:entries)candidate.encounterBudget().values().forEach(DungeonCatalogLoader::validateBudgetEntities);
         var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root)); // Validate completely before replacing the previous snapshot.
         if(dev.expedition.bridge.worldgen.NaturalEntryConfig.enabled() && (!enabled || !candidate.hasExclusivePools()))
             throw new IllegalArgumentException("Natural entrances require an enabled catalog and both exclusive pools");
         current=candidate;
         ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,entries.size(),candidate.respawnRoster().pocketByTier().size());
     }
+    public static void validateBudgetEntities(EncounterBudget.Config budget) {
+        EncounterPolicy.validateBudget(budget);
+        for(var role:budget.roles().values())for(var id:role.entities()) {
+            validateEntityIds(List.of(ResourceLocation.parse(id)));
+            if(BossEncounter.CALLER.equals(id))validateEntityIds(List.of(ResourceLocation.parse(BossEncounter.STAGE_TWO)));
+        }
+    }
+
     private static void validateEntityIds(Iterable<net.minecraft.resources.ResourceLocation> ids) {
         for(var id:ids)if(!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id))
             throw new IllegalArgumentException("Unknown respawn roster entity: "+id);

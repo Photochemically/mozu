@@ -147,14 +147,13 @@
 | minecraft:creeper | IV～V | 近战爆发（口袋内地形破坏被环境保护拦截） | 桥接注入（**实机已验证**） | 12 | 1 |
 | minecraft:enderman | V | 高威胁精英 | 桥接注入（谓词静态通过） | 4 | 1 |
 
-名册（settings `respawn_roster.pocket_by_tier`）：**0=[], 1=[], 2=[zombie,skeleton], 3=[zombie,skeleton,spider,cave_spider], 4=[+witch,creeper], 5=[+enderman]**。tier 0 = 无归属空间（DD 原生地牢口袋/金门奖励房）空名册，保持原生无自然补刷；一级安静（保留 NPC 图不受补刷干扰）；高级靠组合与少量精英提高难度。预置怪、刷怪笼与首次遭遇（替代/预算）不进入名册统计，权重取保守值避免重复堆怪；重预置图（掠夺者堡垒、斗兽场等）实机观察后再议。
+名册（settings `respawn_roster.pocket_by_tier`）：**0=[], 1=[], 2=[zombie,skeleton], 3=[zombie,skeleton,spider,cave_spider], 4=[+witch,creeper], 5=[+enderman]**。tier 0 = 无归属空间（DD 原生地牢口袋/金门奖励房）空名册，保持原生无自然补刷；一级安静（保留 NPC 图不受补刷干扰）；高级靠组合与少量精英提高难度。预置怪、刷怪笼与首次遭遇不经自然名册筛选，已加载的敌人占用后续补刷额度；重预置图（掠夺者堡垒、斗兽场等）实机观察后再议。
 
-### 机制缺口（2026-12-12 生态批次后状态）
+### 生态复审（2026-12-12）
 
-1. **名册只负责过滤**：~~per-tier 权重无执行机制~~ **已落地**——`pocket_weights_by_tier` 相对权重（放行率=权重÷层内最大，确定性位置哈希）；缺省=全速。守卫在过滤后按 tier/door 权重概率放行。
-2. **无全局/并发数量上限**：~~无执行机制~~ **已落地**——`respawn_cap`：每实例上限（`max_per_instance`+`per_tier` 覆盖）+ `per_entity` 单类上限；计数=口袋内名册名单类型敌对实体（预算小队/同类型刷怪笼产物/补刷共享额度），按口袋计数与玩家数无关（双人不翻倍）。
-3. **无 per-map 调节**：仍待设计。已提供 `by_door`（ember/echo 字段级覆盖）作为门型维度调节；单图调节另议。首次遭遇与补刷的联动抑制由共享并发额度部分缓解。
-4. **BiC 预算遭遇待审查**：~~需逐一审查~~ **已落地**——13 种 BiC 候选字节码级审查完毕（破坏/召唤/复活/死亡覆写），白名单分层：`REVIEWED_REPLACEMENTS`（1:1 位置替代仍 {zombie, skeleton}）与 `REVIEWED_BUDGET_MOBS`（预算池）。MM 突变四怪待口袋内实机核对，暂不入白名单。证据 [monster-ecosystem-review.json](audit/monster-ecosystem-review.json)，详见 [DUNGEON_MONSTER_ECOSYSTEM.md](DUNGEON_MONSTER_ECOSYSTEM.md)。
+1. 群系已按候选权重抽取。按目标权重与群系票数的比值归一化放行，未配置目标时保持原节奏。普通门默认不重复压低稀有怪。
+2. 活跃实例内按已加载存活敌人统计，并发限制按实例、等级、单类和受控召唤物分别检查。余烬、回响只覆盖显式字段。上限约束新增自然补刷和两种受控召唤，不删除已有实体。单图调节仍待设计。
+3. 本批复核 13 种 BiC，7 种可参与预算，6 种隔离，MM 突变四怪继续待验。见[行为证据](audit/monster-ecosystem-review.json)及[首领和补刷验证方案](DUNGEON_MONSTER_ECOSYSTEM.md)。生产地图不写预算，样例仅作隔离测试。
 
 ### 验证状态
 
@@ -162,7 +161,7 @@
 
 ## B3 后续规划：怪物点数预算与候选池（2026-12-12 生态批次已接入扩展）
 
-角色扩展为 melee/ranged/mobile/control/elite/boss，支持环境适配（default/water/void/interior）、首领唯一上限与完成持久化、审查白名单（13 种 BiC 候选）。详见 [DUNGEON_MONSTER_ECOSYSTEM.md](DUNGEON_MONSTER_ECOSYSTEM.md)。
+角色扩展为 melee/ranged/mobile/control/elite/boss，支持环境适配（default/water/void/interior）、首领唯一上限与完成持久化、分级审查（13 种 BiC 中 7 种允许、6 种暂缓）。详见 [DUNGEON_MONSTER_ECOSYSTEM.md](DUNGEON_MONSTER_ECOSYSTEM.md)。
 
 已纳入开发规划，具体点数、怪物名册和权重通过样例验证后再定。首个试点为 III 级商人营地。
 
@@ -176,11 +175,11 @@
 
 B3 点数预算机制落地（机制先行，正式数值待样例验证后定）：
 
-- **预算与角色池**：`encounter_budget` 可选字段按等级配置点数预算与角色池——角色限定 {melee, ranged, elite}，每条角色含点数成本、抽取权重、数量上限与实体选择（仅允许已审查替代类型）；预算与普通 1:1 名册同层互斥，且必须与 hostile_only 同层成对。目录加载时校验角色实体已注册。
+- **预算与角色池**：`encounter_budget` 可选字段按等级配置点数预算与角色池——当前角色为 {melee, ranged, mobile, control, elite, boss}，每条角色含点数成本、抽取权重、数量上限与实体选择（仅允许已审查替代类型）；预算与普通 1:1 名册同层互斥，且必须与 hostile_only 同层成对。目录加载时校验角色实体已注册。
 - **确定性选队**：`EncounterBudget.select` 纯函数——同种子/同输入选同一小队；角色带权抽取、逐角色上限、位置数裁剪；预算余量买不起任何可抽角色或全部角色到上限时允许少刷（under-fill），绝不为用完点数越界或堆怪。
 - **原有威胁折减**：放置阶段统计被保留的敌对模板实体，选队前每只按 melee 角色成本折减预算；无 melee 角色时按最便宜角色的点数折减。已有威胁达到预算时，剩余点数归零。刷怪笼产物与自然补刷仍不进入预算（来源分离见 SPAWN_SCALING_REVIEW.md）。
 - **管线接入**：WdaBuildJob 在预算路径下把过滤位置按 (x,y,z) 确定性排序，小队按序落位；沿用整组落点预检、失败回滚与骷髅补弓。预算路径对不安全站位按固定顺序跳过并顺序尝试其余候选点（候选耗尽允许少刷），普通名册路径仍保持不安全站位确定性隔离（已实机验收语义）。重进/重载不重抽（小队只用于首次生成，实体持久存活）。
-- **生产状态**：正式目录条目继续保持已实机验收的普通名册，暂不写预算数值（FormalTierBaselineTest 锁定“生产无预算”）；样例预算只在测试夹具 `expedition_dungeons_test/merchant_campsite.json` III 级（预算 10：melee 僵尸 成本1/权重3/上限6，ranged 骷髅 成本2/权重2/上限2），并新增独立对照门 `camp_budget`（工程案例 `expedition_bridge:acceptance/camp_budget`，同种子 20261104、同目标建筑）供隔离小测对照，camp_iii 普通名册样例保持不变。正式点数、角色构成与权重待实机样例验证后再写入生产条目。
+- **生产状态**：正式目录条目继续保持已实机验收的普通名册，暂不写预算数值（FormalTierBaselineTest 锁定“生产无预算”）；初版样例预算在测试夹具 `expedition_dungeons_test/merchant_campsite.json` III 级（预算 10：melee 僵尸 成本1/权重3/上限6，ranged 骷髅 成本2/权重2/上限2），并新增独立对照门 `camp_budget`（工程案例 `expedition_bridge:acceptance/camp_budget`，同种子 20261104、同目标建筑）供隔离小测对照，camp_iii 普通名册样例保持不变。正式点数、角色构成与权重待实机样例验证后再写入生产条目。
 - **刷怪笼威胁核对（只读）**：两个试点图可达模板刷怪笼数量均为 0（content-catalog-audit.json：merchant_campsite / monastery spawners=0、spawnerTypes=[]、naturalSpawnOverrides={}），同区域不存在刷怪笼附加威胁；仅存威胁为替代小队与自然补刷（BiC 注入，见 SPAWN_SCALING_REVIEW.md）。
 - **验证**：预算机制批次新增 EncounterBudgetTest 11 项、TierPoolSelectionTest +1、EncounterSelectionPersistenceTest +1（全量 513 项）；审查修正批次新增威胁折减/长整型权重测试 1 项（全量 514 项，提交 9a49893）；本批新增 AcceptanceFixturesTest camp_budget 铆定 1 项（全量 515 项）。全量 515 项通过（0 失败 0 错误 0 跳过），编译、jar、reobfJar 成功。JAR 913686 字节，SHA-256 `A4F94FF7B53FD986450BDEBC9F1EA05A5CC801B44213B19590A9951101896E69`。未安装、未实机。回执 [b3-budget-gate-build.json](audit/b3-budget-gate-build.json)。
 

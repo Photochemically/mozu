@@ -44,6 +44,16 @@ public final class AcceptanceFixtures {
             wdaCatalogEntry("monastery_ii",NaturalEntryPlan.Type.OAK,2,"monastery","复用验证：修道院II级沿用已验收僵尸替代规则（村民/铁傀儡位），I级保留原NPC"),
             wdaCatalogEntry("ember_fort",NaturalEntryPlan.Type.EMBER,3,"illager_fort","下界余烬门、四态渐亮与返回下界"),
             wdaCatalogEntry("echo_towers",NaturalEntryPlan.Type.ECHO,4,"bandit_towers","末地外岛回响门、开眼特效与返回末地"),
+            budgetGate("camp_respawn",NaturalEntryPlan.Type.OAK,2,"merchant_campsite",null,
+                    "II级补刷基线：过滤模板NPC，不预置替代怪，保留自然补刷"),
+            budgetGate("camp_elite",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",
+                    new EncounterBudget.Config(8,Map.of("elite",new EncounterBudget.Role("elite",4,1,2,
+                            List.of("born_in_chaos_v1:skeleton_thrasher")))),
+                    "IV级双精英：两只骨骼重装精英，核对并发额度与持久化"),
+            budgetGate("camp_boss",NaturalEntryPlan.Type.CRIMSON,5,"merchant_campsite",
+                    new EncounterBudget.Config(10,Map.of("boss",new EncounterBudget.Role("boss",10,1,1,
+                            List.of(BossEncounter.CALLER)))),
+                    "V级召骨首领：阶段继承、召唤上限、最终击败与重载"),
             budgetGate("camp_budget",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_BUDGET_SAMPLE,
                     "III级预算对照：同种子营地走点数预算样例（僵尸/骷髅角色池+上限），camp_iii 普通名册保持不变"));
     private AcceptanceFixtures(){}
@@ -92,9 +102,10 @@ public final class AcceptanceFixtures {
             throw new IllegalStateException("Cannot read catalog entry for fixture "+id+": "+entryFile,failure);
         }
         if(!base.tiers().contains(tier))throw new IllegalStateException("Fixture tier "+tier+" is not in the catalog entry "+entryFile);
+        if(budget!=null)EncounterPolicy.validateBudget(budget);
         var spec=new DungeonSpec("expedition_bridge:acceptance/"+id,base.provider(),base.target(),base.tiers(),base.weight(),
                 base.environment(),base.exits(),base.tierWeights(),
-                Map.of(tier,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),Map.of(tier,budget));
+                Map.of(tier,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),budget==null?Map.of():Map.of(tier,budget));
         return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec),256,purpose);
     }
 }

@@ -2,11 +2,26 @@ package dev.expedition.bridge.diagnostics;
 
 import com.google.gson.JsonObject;
 import java.util.UUID;
+import dev.expedition.bridge.domain.PocketPopulation.Vote;
 import org.junit.jupiter.api.Test;
 import static dev.expedition.bridge.diagnostics.PocketSpawnTrace.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PocketSpawnTraceTest {
+    @Test void distinctBridgeVotesCannotInflateQualifiedRosterDenials() {
+        var trace=new PocketSpawnTrace();
+        for(var vote:java.util.List.of(Vote.PRIOR_DENIAL,Vote.NATIVE_PREDICATE,Vote.ROSTER,Vote.WEIGHT,Vote.TOTAL_CAP,Vote.TYPE_CAP)) {
+            boolean predicate=vote!=Vote.NATIVE_PREDICATE;
+            var result=failedTypeCheck(true,predicate,"DENY",vote==Vote.ROSTER?Roster.DENY:Roster.ALLOW,vote);
+            trace.begin();
+            trace.finish(result,denial(predicate,vote==Vote.PRIOR_DENIAL?"DENY":"DEFAULT"),null);
+        }
+        var json=trace.snapshot();
+        assertEquals(1,json.get("qualifiedRosterDenials").getAsInt());
+        for(String key:java.util.List.of("OTHER_PLACEMENT_DENIAL","NATIVE_PREDICATE","ROSTER","WEIGHT","TOTAL_CAP","TYPE_CAP"))
+            assertEquals(1,json.getAsJsonObject("outcomes").get(key).getAsInt(),key);
+    }
+
     @Test void resolveActualVoteAndNativePredicateIndependently() {
         assertEquals(Outcome.BEFORE_PLACEMENT, failedTypeCheck(false, false, "UNREACHED", Roster.UNCONFIGURED));
         assertEquals(Outcome.NATIVE_PREDICATE, failedTypeCheck(true, false, "DEFAULT", Roster.ALLOW));

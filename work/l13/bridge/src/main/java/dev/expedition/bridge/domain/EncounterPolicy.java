@@ -31,15 +31,9 @@ public final class EncounterPolicy {
      * at the audited NPC positions, no terrain griefing, pocket fabric keeps it out of daylight.
      */
     private static final Set<String> REVIEWED_REPLACEMENTS = Set.of("minecraft:zombie","minecraft:skeleton");
-    /**
-     * Reviewed encounter-budget mobs (B3 ecosystem batch, 2026-12-12). Broader than the plain
-     * replacement roster: budget squads are placed through the whole-batch preflight at audited
-     * or adjacent positions, so footprint audits are less strict, but every entry still needs the
-     * mechanism review in DUNGEON_MONSTER_ECOSYSTEM.md — no terrain griefing that bypasses the
-     * pocket environment protection, no resurrections, no uncontrolled summons, and the mob is a
-     * Monster. Unknown ids stay rejected: an unreviewed modded mob can never reach generation.
-     */
-    private static final Set<String> REVIEWED_BUDGET_MOBS = Set.of(
+    // Decode all identities from the first ecosystem build, even those now quarantined.
+    // New catalogs and the final placement boundary both apply the narrower policy below.
+    private static final Set<String> SNAPSHOT_MOBS = Set.of(
             "minecraft:zombie","minecraft:skeleton","minecraft:spider","minecraft:cave_spider",
             "born_in_chaos_v1:zombie_bruiser","born_in_chaos_v1:decrepit_skeleton","born_in_chaos_v1:siamese_skeletons",
             "born_in_chaos_v1:skeleton_demoman","born_in_chaos_v1:phantom_creeper","born_in_chaos_v1:door_knight",
@@ -69,7 +63,30 @@ public final class EncounterPolicy {
     public static boolean reviewedReplacement(String entityId) { return REVIEWED_REPLACEMENTS.contains(entityId); }
 
     /** Whether this mob passed the encounter-budget mechanism review and may enter a budget role pool. */
-    public static boolean reviewedBudgetMob(String entityId) { return REVIEWED_BUDGET_MOBS.contains(entityId); }
+    public static boolean reviewedBudgetMob(String id) {
+        return knownSnapshotMob(id) && !QUARANTINED.contains(id);
+    }
+
+    private static final Set<String> QUARANTINED=Set.of(
+            "born_in_chaos_v1:siamese_skeletons","born_in_chaos_v1:phantom_creeper",
+            "born_in_chaos_v1:nightmare_stalker","born_in_chaos_v1:restless_spirit",
+            "born_in_chaos_v1:skeleton_demoman","born_in_chaos_v1:firelight");
+    static boolean knownSnapshotMob(String id) { return SNAPSHOT_MOBS.contains(id); }
+
+    public static boolean reviewedRole(String role,String id) {
+        if(role==null || !EncounterBudget.ROLES.contains(role))return false;
+        if(!reviewedBudgetMob(id))return false;
+        if(BossEncounter.CALLER.equals(id))return "boss".equals(role);
+        return !"boss".equals(role) || id.startsWith("minecraft:")
+                || "born_in_chaos_v1:fallen_chaos_knight".equals(id)
+                || "born_in_chaos_v1:skeleton_thrasher".equals(id);
+    }
+
+    public static void validateBudget(EncounterBudget.Config budget) {
+        for(var role:budget.roles().values())for(String id:role.entities())
+            if(!reviewedRole(role.name(),id))
+                throw new IllegalArgumentException("Unsupported encounter role "+role.name()+" for "+id);
+    }
 
     /** Empty or absent roster keeps the original template encounter unchanged. */
     public static boolean keepsTemplateEntity(DungeonSpec spec, int tier, String entityTypeId) {

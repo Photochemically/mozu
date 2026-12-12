@@ -14,6 +14,7 @@ public abstract class SpawnAdditionObservationMixin {
     @Inject(method = {"addEntity(Lnet/minecraft/world/entity/Entity;)Z", "m_8872_(Lnet/minecraft/world/entity/Entity;)Z"},
             at = @At("RETURN"), remap = false)
     private void expedition$added(Entity entity, CallbackInfoReturnable<Boolean> result) {
+        if(result.getReturnValueZ())dev.expedition.bridge.portal.PocketCensus.admitted((ServerLevel)(Object)this,entity);
         PocketSpawnWatch.addition((ServerLevel)(Object)this, entity, result.getReturnValueZ());
         DimensionSpawnWatch.addition((ServerLevel)(Object)this, entity, result.getReturnValueZ());
     }

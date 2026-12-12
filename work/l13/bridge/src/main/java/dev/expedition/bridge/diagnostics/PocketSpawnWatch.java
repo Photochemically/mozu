@@ -6,6 +6,9 @@ import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.domain.PortalRecord;
 import dev.expedition.bridge.domain.PortalKind;
 import dev.expedition.bridge.domain.BlockBounds;
+import dev.expedition.bridge.domain.PocketPopulation;
+import dev.expedition.bridge.domain.InstanceRespawnRoster;
+import dev.expedition.bridge.portal.InstanceSpawnGuard;
 import dev.expedition.bridge.portal.GoldPortalService;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import java.util.UUID;
@@ -46,6 +49,9 @@ public final class PocketSpawnWatch {
     private final long startTick;
     private final String initialRoster;
     private final int biomeWeight;
+    private final int targetWeight;
+    private final String door;
+    private final int totalCap, typeCap;
     private Long endTick;
     private String stopReason;
     private Attempt current;
@@ -57,6 +63,7 @@ public final class PocketSpawnWatch {
         MobSpawnEvent.PositionCheck position;
         EntityJoinLevelEvent join;
         Roster roster = Roster.UNCONFIGURED;
+        PocketPopulation.Vote decision=PocketPopulation.Vote.UNCONFIGURED;
         Mob mob;
         boolean passedType, passedPosition;
 
@@ -78,8 +85,12 @@ public final class PocketSpawnWatch {
         startTick = level.getGameTime();
         var roster = DungeonCatalogLoader.current().respawnRoster();
         int tier = portal.effectiveTier();
-        initialRoster = !roster.filtersPocket(tier) ? "UNCONFIGURED" :
-                roster.allowsPocketRespawn(tier, BuiltInRegistries.ENTITY_TYPE.getKey(type)) ? "ALLOW" : "DENY";
+        door=InstanceSpawnGuard.doorKey(portal);
+        initialRoster = !roster.filtersPocket(tier,door) ? "UNCONFIGURED" :
+                roster.allowsPocketRespawn(tier,door,scope.entityType()) ? "ALLOW" : "DENY";
+        targetWeight=roster.targetWeight(tier,door,scope.entityType());
+        totalCap=roster.capsFor(door).tierLimit(tier);
+        typeCap=roster.capsFor(door).entityLimit(scope.entityType());
         biomeWeight = level.getBiome(sample).value().getMobSettings().getMobs(type.getCategory()).unwrap().stream()
                 .filter(entry -> entry.type == type).mapToInt(entry -> entry.getWeight().asInt()).sum();
     }
@@ -117,6 +128,10 @@ public final class PocketSpawnWatch {
         json.addProperty("entityType", w.scope.entityType().toString());
         json.addProperty("rosterAtStart", w.initialRoster);
         json.addProperty("biomeWeightAtStart", w.biomeWeight);
+        json.addProperty("doorOverride",w.door);
+        json.addProperty("targetWeight",w.targetWeight);
+        json.addProperty("totalCap",w.totalCap);
+        json.addProperty("typeCap",w.typeCap);
         json.addProperty("startTick", w.startTick);
         json.addProperty("throughTick", w.endTick == null ? w.level.getGameTime() : w.endTick);
         json.addProperty("active", w.endTick == null);
@@ -143,11 +158,23 @@ public final class PocketSpawnWatch {
     }
 
     /** Called by the actual roster listener, before its DENY write. Read the final event vote after dispatch. */
-    public static void placement(MobSpawnEvent.SpawnPlacementCheck event, boolean filters, boolean allows) {
+    public static void placement(MobSpawnEvent.SpawnPlacementCheck event, boolean filters, boolean allows,
+                                 PocketPopulation.Vote decision,double rate,PocketPopulation.Count count,
+                                 InstanceRespawnRoster.Caps caps,int tier,ResourceLocation type) {
         if (window == null) return;
         var a = at(event.getLevel().getLevel(), event.getEntityType(), event.getPos());
         if (a == null || a.passedType) return;
         a.placement = event;
+        a.decision=decision;
+        a.evidence.addProperty("bridgeDecision",decision.name());
+        if(Double.isFinite(rate))a.evidence.addProperty("admissionRate",rate);
+        if(count!=null) {
+            a.evidence.addProperty("liveTotal",count.total());
+            a.evidence.addProperty("liveOfType",count.type());
+            a.evidence.addProperty("liveSummons",count.summons());
+            a.evidence.addProperty("totalCap",caps.tierLimit(tier));
+            a.evidence.addProperty("typeCap",caps.entityLimit(type));
+        }
         a.roster = !filters ? Roster.UNCONFIGURED : allows ? Roster.ALLOW : Roster.DENY;
         a.evidence.addProperty("voteBeforeRoster", event.getResult().name());
         a.evidence.addProperty("roster", a.roster.name());
@@ -161,7 +188,7 @@ public final class PocketSpawnWatch {
         String vote = event == null ? "UNREACHED" : event.getResult().name();
         a.evidence.addProperty("finalPlacementVote", vote);
         if (passed) a.passedType = true;
-        else window.finish(PocketSpawnTrace.failedTypeCheck(event != null, event != null && event.getDefaultResult(), vote, a.roster));
+        else window.finish(PocketSpawnTrace.failedTypeCheck(event != null, event != null && event.getDefaultResult(), vote, a.roster,a.decision));
     }
 
     public static void checkingMob(ServerLevel level, Mob mob) {

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "scope": "Five-tier dungeon monster ecosystem: per-tier respawn weights with deterministic admission, per-instance concurrency caps (pocket-scoped, player-count independent), ember/echo field-level door overrides; encounter budgets extended to six roles with environment eligibility, boss cap=1 and reviewed BiC budget mobs; boss final-death persistence; BiC bad-feeling warning chain and cross-dimension additions reviewed. Lighting rules untouched so illuminated safe areas keep working.",
+  "scope": "Historical DS build 1c2fba2. Superseded by ecosystem-corrections-build.json. Test results do not certify behavior.",
   "gradle": "8.8",
   "forge": "1.20.1-47.4.10",
   "java": 17,
@@ -18,24 +18,15 @@
   "skipped": 0,
   "newTests": 13,
   "newTestClasses": [
-    "RespawnEcosystemRulesTest (5: top-weight full pacing and scaled admission rates, full pacing without weights, door field-level overrides with fallback, cap semantics, strict config validation)",
-    "EncounterEcosystemTest (5: stable boss identity and tag recovery, new roles, boss cap=1, reviewed budget-mob gate, environment eligibility and under-fill, squad roles follow the draw order, environment key derivation)",
-    "InstanceRespawnRosterTest (+1 strict parsing extension) and existing roster/settings tests updated for the new fields"
+    "RespawnEcosystemRulesTest (6)",
+    "EncounterEcosystemTest (7)"
   ],
   "runtimeTested": false,
   "installed": false,
   "catalogEnabled": false,
   "naturalEntrancesEnabled": false,
   "changes": {
-    "respawnWeights": "InstanceRespawnRoster.pocket_weights_by_tier: admission probability weight/maxWeight, deterministic position/type hash; missing weights keep full pacing (legacy behavior)",
-    "respawnCaps": "InstanceRespawnRoster.respawn_cap: max_per_instance with per_tier overrides and per_entity limits; InstanceSpawnGuard counts live roster-typed enemies inside the pocket bounds, so first-generation squads, same-type spawner products and respawns share one budget and two players never double it",
-    "doorOverrides": "respawn_roster.by_door ember/echo field-level overrides (filter/weights/cap) with plain-tier fallback; guard resolves door from PortalRecord.door()",
-    "lighting": "No lighting rule changes; vanilla light predicate still gates every admission, illuminated safe areas stay safe, dark rooms keep respawning (documented in DUNGEON_MONSTER_ECOSYSTEM.md)",
-    "budgetRoles": "EncounterBudget roles now melee/ranged/mobile/control/elite/boss with per-role environment eligibility (default/water/void/interior); environment mismatch under-fills instead of forcing unsuitable mobs",
-    "bossMechanics": "boss roles cap=1; boss mobs carry persistent BossEncounter tags; BossDefeatEvents records final death into PortalRecord.defeatedBosses (idempotent, persisted); rewards stay with B4",
-    "reviewedBudgetMobs": "EncounterPolicy.REVIEWED_BUDGET_MOBS adds 13 BiC candidates after bytecode review (no unblocked griefing, no summons, no resurrections); plain 1:1 replacements keep {zombie,skeleton}; MM mutants deferred pending in-pocket runtime checks",
-    "reviewEvidence": "audit/monster-ecosystem-review.json documents BiC candidates, MM verdicts, Apotheosis unchanged, the BiC bad-feeling warning chain (zero entity spawns) and cross-dimension additions",
-    "settings": "settings.json ships tier III-V weights aligned with injection weights, caps 10/14/16/20 plus per-entity limits, and ember/echo overrides (initial values, sample-tunable)"
+    "historical": "First implementation. The review identified incorrect eligibility, phase, light, cap, weight and observation assumptions. See DUNGEON_MONSTER_ECOSYSTEM.md for the corrected design."
   },
-  "runtimeAcceptance": "Current artifact NOT_RUNTIME_TESTED. Formal pool and natural entrances remain closed. Next merged batch: weighted admission rates in the camp II dark room, instance caps under real respawn pacing including two players, boss defeat persistence across reload, ember/echo overrides, lighting safe-area confirmation, and the BiC warning trigger path."
+  "runtimeAcceptance": "NOT_RUNTIME_TESTED. Do not install this superseded build."
 }

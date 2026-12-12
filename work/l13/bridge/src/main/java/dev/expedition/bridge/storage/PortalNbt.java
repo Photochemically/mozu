@@ -68,7 +68,7 @@ public final class PortalNbt {
         if(tag.contains("MachineOrigin",Tag.TAG_COMPOUND))record.restoreMachineOrigin(readSite(tag.getCompound("MachineOrigin")));
         if(tag.contains("Selection",Tag.TAG_COMPOUND)) {
             var s=tag.getCompound("Selection");record.restoreSelection(new DungeonCatalog.Choice(s.getInt("Tier"),
-                    DungeonSpecJson.read(s.getString("Id"),JsonParser.parseString(s.getString("Snapshot")).getAsJsonObject())));
+                    DungeonSpecJson.readSnapshot(s.getString("Id"),JsonParser.parseString(s.getString("Snapshot")).getAsJsonObject())));
         }
         for(Tag child:tag.getList("ReturnAnchors",Tag.TAG_COMPOUND)) {
             var a=(CompoundTag)child;var player=a.getUUID("Player");

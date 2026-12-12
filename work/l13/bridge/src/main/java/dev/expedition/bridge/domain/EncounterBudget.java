@@ -15,7 +15,7 @@ import java.util.*;
  * boss. Boss roles are capped at one per instance and their entities carry a persistent encounter
  * tag so the bridge can record the final-death completion. Roles may declare environment
  * eligibility ({@code default}, {@code water}, {@code void}, {@code interior}); undeclared roles
- * are eligible everywhere. Budget mobs come from {@link EncounterPolicy#reviewedBudgetMob},
+ * are eligible everywhere. Budget mobs must pass {@link EncounterPolicy#reviewedRole},
  * which is broader than the strict 1:1 replacement roster but still mechanism-reviewed.</p>
  */
 public final class EncounterBudget {
@@ -34,8 +34,8 @@ public final class EncounterBudget {
             if(cost<1 || weight<1 || cap<1)throw new IllegalArgumentException("Role cost/weight/cap need positive values: "+name);
             if(name.equals("boss") && cap!=1)throw new IllegalArgumentException("Boss roles need exactly one member per instance");
             entities=List.copyOf(entities);
-            if(entities.isEmpty() || entities.stream().anyMatch(e->e==null || !EncounterPolicy.reviewedBudgetMob(e)))
-                throw new IllegalArgumentException("Role entities must be non-empty reviewed budget mobs: "+name);
+            if(entities.isEmpty() || entities.stream().anyMatch(e->e==null || !EncounterPolicy.knownSnapshotMob(e)))
+                throw new IllegalArgumentException("Role entities must be non-empty known budget mobs: "+name);
             environments=Set.copyOf(environments);
             if(environments.stream().anyMatch(e->!ENVIRONMENTS.contains(e)))
                 throw new IllegalArgumentException("Unknown environment restriction in role "+name);
@@ -46,8 +46,7 @@ public final class EncounterBudget {
         }
         /** Deterministic per-draw entity choice inside the role. */
         public String pick(long seed,int draw) {
-            long h=seed ^ (draw*0x9E3779B97F4A7C15L);
-            return entities.get(Math.floorMod(h,entities.size()));
+            return entities.get(stream(seed,draw,0xD1B54A32D192ED03L).nextInt(entities.size()));
         }
     }
 
@@ -57,6 +56,8 @@ public final class EncounterBudget {
             if(budget<1)throw new IllegalArgumentException("Encounter budget needs a positive point budget");
             roles=Map.copyOf(roles);
             if(roles.isEmpty())throw new IllegalArgumentException("Encounter budget needs at least one role");
+            if(roles.entrySet().stream().anyMatch(e->!e.getKey().equals(e.getValue().name())))
+                throw new IllegalArgumentException("Encounter role and pool key must match");
             if(!ROLES.containsAll(roles.keySet()))throw new IllegalArgumentException("Encounter budget contains an unknown role");
         }
         public Role role(String name){return roles.get(name);}
@@ -66,6 +67,12 @@ public final class EncounterBudget {
     public record Plan(int budget,int usedBudget,int pointsDeducted,List<String> squad,List<String> squadRoles,Map<String,Integer> byRole) {}
 
     private EncounterBudget(){}
+
+    // Separate, mixed streams: sharing low seed bits across both modulo operations
+    // makes half the candidates unreachable in two even-sized pools.
+    private static SplittableRandom stream(long seed,int draw,long salt) {
+        return new SplittableRandom((seed ^ salt) + 0x9E3779B97F4A7C15L * draw);
+    }
 
     /** Budget config for the tier, or null when the tier keeps the plain roster behavior. */
     public static Config configFor(DungeonSpec spec,int tier){return spec.encounterBudget().getOrDefault(tier,null);}
@@ -94,6 +101,7 @@ public final class EncounterBudget {
     }
 
     public static Plan select(Config cfg,long seed,int keptHostileThreats,int positionCount,String environment) {
+        EncounterPolicy.validateBudget(cfg);
         if(keptHostileThreats<0)throw new IllegalArgumentException("Negative hostile threat count");
         if(positionCount<0)throw new IllegalArgumentException("Negative position count");
         if(environment==null || !ENVIRONMENTS.contains(environment))throw new IllegalArgumentException("Unknown environment "+environment);
@@ -116,8 +124,7 @@ public final class EncounterBudget {
                 }
             }
             if(affordable.isEmpty())break; // under-fill: budget too small, environment excluded or every role capped
-            long h=seed ^ (draw*0x9E3779B97F4A7C15L) ^ 0x5DEECE66DL;
-            long pick=Math.floorMod(h,totalWeight);
+            long pick=stream(seed,draw,0x94D049BB133111EBL).nextLong(totalWeight);
             Role chosen=null;
             for(var role:affordable) {
                 if(pick<role.weight()){chosen=role;break;}

@@ -1,13 +1,15 @@
 package dev.expedition.bridge.domain;
 
-/**
- * Boss encounter identity for budget squads (B3 ecosystem batch, 2026-12-12). Boss-role mobs
- * carry a persistent entity tag so the final-death listener can attribute the kill to the owning
- * instance; the same draw index always names the same encounter, so re-entry and reload cannot
- * re-roll the completion state. Completion is recorded once per encounter id in
- * {@link PortalRecord#recordBossDefeat}, which is already persisted; reward tables stay with B4.
- */
+/** Stable per-instance budget draw id. Entity, portal, native pocket and root are bound in Forge data. */
 public final class BossEncounter {
+    public static final String CALLER="born_in_chaos_v1:supreme_bonescaller";
+    public static final String STAGE_TWO="born_in_chaos_v1:supreme_bonescaller_stage_2";
+
+    public static boolean terminal(String root,String current,boolean killed,boolean dead) {
+        if(!killed || !dead || !EncounterPolicy.reviewedRole("boss",root))return false;
+        return (CALLER.equals(root) ? STAGE_TWO : root).equals(current);
+    }
+
     public static final String TAG_PREFIX = "expedition_bridge:boss_";
 
     private BossEncounter() {}
@@ -28,7 +30,10 @@ public final class BossEncounter {
         if(tag==null || !tag.startsWith(TAG_PREFIX))return null;
         var id=tag.substring(TAG_PREFIX.length());
         if(!id.startsWith("budget_boss_"))return null;
-        try { Integer.parseInt(id.substring("budget_boss_".length())); } catch(NumberFormatException e) { return null; }
+        try {
+            int index=Integer.parseInt(id.substring("budget_boss_".length()));
+            if(index<0 || !id.equals(encounterId(index)))return null;
+        } catch(NumberFormatException e) { return null; }
         return id;
     }
 }
