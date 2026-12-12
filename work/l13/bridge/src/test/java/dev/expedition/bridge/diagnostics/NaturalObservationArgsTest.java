@@ -44,6 +44,11 @@ class NaturalObservationArgsTest {
         assertThrows(IllegalArgumentException.class, () -> NaturalObservationArgs.parse("minecraft:the_end --entity"));
     }
 
+    @Test void rejectsAnotherFlagAsValue() {
+        assertThrows(IllegalArgumentException.class, () -> NaturalObservationArgs.parse("--biome --entity minecraft:enderman"));
+        assertThrows(IllegalArgumentException.class, () -> NaturalObservationArgs.parse("--entity --biome minecraft:the_end"));
+    }
+
     @Test void rejectsMalformedId() {
         assertThrows(Exception.class, () -> NaturalObservationArgs.parse("bad:path:with:colons"));
     }

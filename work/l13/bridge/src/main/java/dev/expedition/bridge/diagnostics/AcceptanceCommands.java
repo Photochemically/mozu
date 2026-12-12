@@ -77,7 +77,8 @@ public final class AcceptanceCommands {
     private int naturalStop(CommandSourceStack source) {
         try {
             require(source);
-            source.sendSuccess(()->Component.literal(DimensionSpawnWatch.stop(source.getServer())),false);
+            String message=DimensionSpawnWatch.stop(source.getServer());
+            source.sendSuccess(()->Component.literal(message),false);
             return 1;
         } catch(Exception error) {
             source.sendFailure(Component.literal("自然刷怪观察未停止："+error.getMessage()));
@@ -96,7 +97,8 @@ public final class AcceptanceCommands {
             source.sendSuccess(()->Component.literal("类型检查 "+json.get("totalTypeChecks").getAsLong()
                     +" 次，成功生成 "+json.get("totalSpawned").getAsLong()
                     +" 次；服务端刻 "+json.get("startServerTick")+"→"+json.get("throughServerTick")
-                    +"。完整统计用 /expedition test natural export。"),false);
+                    +(json.get("truncated").getAsBoolean()?"。有统计截断，不能据此判定未生成。":"。")
+                    +"完整统计用 /expedition test natural export。"),false);
             return 1;
         } catch(Exception error) {
             source.sendFailure(Component.literal("状态查询失败："+error.getMessage()));

@@ -34,7 +34,11 @@ class PocketSpawnHookTest {
                 var names = (List<?>) inject.values.get(key+1);
                 String mcp = names.get(0).toString().split("\\(")[0];
                 String srg = names.get(1).toString().split("\\(")[0];
-                var real = target.methods.stream().filter(m -> m.name.equals(mcp)).findFirst().orElseThrow();
+                var candidates = target.methods.stream().filter(m -> m.name.equals(mcp)
+                        && (!names.get(0).toString().contains("(") || names.get(0).toString().equals(m.name + m.desc))).toList();
+                assertEquals(1, candidates.size(), method.name + " must identify exactly one overload");
+                var real = candidates.get(0);
+                if (names.get(0).toString().contains("(")) assertEquals(srg + real.desc, names.get(1).toString());
                 String args = real.desc.substring(0, real.desc.indexOf(')'));
                 String callback = real.desc.endsWith(")V")
                         ? "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;"

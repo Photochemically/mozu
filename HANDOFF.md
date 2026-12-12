@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-12 下界与末地自然刷怪观测系统静态交付（代码端）：候选表/抽中/谓词/事件拒绝/终局全链路分桶，按维度×群系×实体×来源×时段统计，默认关闭只读；全量 565 项测试通过，JAR SHA-256 fae370001e55b7a808e0b98cb1d9bcceacc87833c9afb9be32ab5db54baaab01，未安装未实机。口径、限制与下一轮实测方案见 [DIMENSION_SPAWN_OBSERVATION.md](work/l13/DIMENSION_SPAWN_OBSERVATION.md)。
+2026-12-12 接力请先读[本批验证结果](PROGRESS.md)和[下一步](NEXT_TASK.md)。[自然刷怪报告 v2](work/l13/DIMENSION_SPAWN_OBSERVATION.md)待隔离合测。[三维度权重与专属门资源](work/l13/FORMAL_TIERS.md)已入库，放置和来源维度返回待接入。
 
 下界与末地刷怪交接见[修订审查与后续方案](work/l13/NETHER_END_SPAWN_REVIEW.md)、[隔离样本](work/l13/OVERWORLD_SPAWN_GUARD.md#roster-field-batch)和 [NEXT_TASK.md](NEXT_TASK.md)。
 

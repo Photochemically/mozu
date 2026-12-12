@@ -12,7 +12,7 @@ public final class NaturalEntryPlan {
                     || weights.stream().anyMatch(w->w<0 || w>1_000_000) || weights.stream().mapToLong(Integer::longValue).sum()==0)
                 throw new IllegalArgumentException("Invalid natural entrance policy");
         }
-        public static Policy defaults(){return new Policy(12,1,2,48,List.of(150,300,300,150,50,25,25));}
+        public static Policy defaults(){return new Policy(12,1,2,48,DimensionDoorProfile.OVERWORLD.weights());}
     }
     public enum Type {
         CHERRY(PortalKind.EXPLORATION,1,"minecraft_cherry"), OAK(PortalKind.EXPLORATION,2,"minecraft_oak"),
@@ -67,9 +67,7 @@ public final class NaturalEntryPlan {
         return Math.abs(dx)<distance && Math.abs(dz)<distance && dx*dx+dz*dz<(long)distance*distance;
     }
     static Type choose(List<Integer> weights,long sample) {
-        if(sample<0)throw new IllegalArgumentException("Negative weight sample");
-        for(int i=0;i<weights.size();i++){sample-=weights.get(i);if(sample<0)return Type.values()[i];}
-        throw new IllegalArgumentException("Sample outside weights");
+        return Type.values()[DimensionDoorProfile.slot(weights,sample)];
     }
     private static long mix(long value) {
         value=(value^(value>>>30))*0xbf58476d1ce4e5b9L;value=(value^(value>>>27))*0x94d049bb133111ebL;return value^(value>>>31);

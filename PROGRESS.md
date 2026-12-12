@@ -1,6 +1,8 @@
 # 实际开发进度
 
-2026-12-12 下界与末地自然刷怪观测系统静态交付（本批，代码端）：DimensionSpawnWatch/DimensionSpawnTrace 复用口袋观测管线并新增抽取前表面——类别尝试、候选表快照（真实权重）、抽中/空抽、选择缺口与按来源的非 NATURAL 位置检查计数；逐次尝试按维度×群系×实体×类别分桶，证据含亮度/天空/玩家距离/谓词与事件票/终局。命令 /expedition test natural start/stop/status/export（默认下界+末地，可选 --biome/--entity，仅显式开发存档 4 级可用），默认关闭零开销、监听全部只读（契约测试钉扎）。扩展 NaturalSpawnObservationMixin（3 参 spawnCategoryForPosition m_151612_ 入口 + getRandomSpawnMobAt m_220429_ 返回）与 SpawnAdditionObservationMixin。全量 565 项测试 0 失败 0 错误 0 跳过（原 540 + 25），编译/打包成功。JAR 976291 字节，SHA-256 fae370001e55b7a808e0b98cb1d9bcceacc87833c9afb9be32ab5db54baaab01。未安装、未实机；正式池与自然入口关闭；未改任何平衡参数。统计口径、归因限制与下一轮样区方案见 [DIMENSION_SPAWN_OBSERVATION.md](work/l13/DIMENSION_SPAWN_OBSERVATION.md)。
+2026-12-12 修正下界与末地自然刷怪观测。普通区块刷怪调用六参数 `m_47038_`。改在这条路径上直接记录无抽取的搜索，只统计抽取时 `mobsAt` 返回的最终表，分开抽取点与落点群系，保留重复条目与组大小。修复过滤、分组截断提示和关闭聊天回显时 stop 可能不执行的问题。非自然位置检查另列，成功样本保留 UUID。详见[观测报告 v2](work/l13/DIMENSION_SPAWN_OBSERVATION.md)。
+
+[三维度择门](work/l13/FORMAL_TIERS.md)通过各 1000 个抽样值的穷举检查，主世界旧策略保持不变。两扇专属门各四个状态、上下半门共 16 张 PNG 已逐张核对打包内容。未接入两维度实际放置、返回或动效。正式池与自然入口关闭。2026-12-12 复核 `b6fc271`（原 565 项）并修正后，JDK 17 离线定向测试 61 项通过。全量 Gradle `build` 含编译、测试、`jar` 和 `reobfJar` 成功，120 个测试类共 572 项，失败、错误、跳过均为 0。当前 JAR 993939 字节，SHA-256 `c2c9acee53464c57f5c7bb230a0a7e9e66e7f1ddb80ff2d4b5ace9453c316b42`。未安装、未启动游戏。
 
 2026-12-12 修订 `0ce30a5` 的下界与末地刷怪审查。44 个 BiC 实体涉及 34 个生成过程，41 条全群系注入中 38 条为敌怪，权重合计 482。修正群系与维度判定、候选权重口径、末地光照、突变末影人随机检查、神化首领冷却和采样范围。撤回全局清空方案。详见[报告及复现](work/l13/NETHER_END_SPAWN_REVIEW.md)。Node 20 项通过（含真实 JAR 复算对照），Gradle 离线增量编译通过，8 类 32 项刷怪相关 Java 测试通过，均无失败或跳过。未跑全量 Java 测试，未改运行代码或配置，未安装、未新增实测。
 

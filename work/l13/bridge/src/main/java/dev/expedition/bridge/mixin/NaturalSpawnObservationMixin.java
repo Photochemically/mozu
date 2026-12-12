@@ -3,6 +3,10 @@ package dev.expedition.bridge.mixin;
 import dev.expedition.bridge.diagnostics.DimensionSpawnWatch;
 import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
@@ -28,11 +32,37 @@ import java.util.Optional;
 @Mixin(value = NaturalSpawner.class, remap = false)
 public abstract class NaturalSpawnObservationMixin {
     @Inject(method = {
-            "spawnCategoryForPosition(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V",
-            "m_151612_(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V"},
+            "spawnCategoryForPosition(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V",
+            "m_47038_(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V"},
             at = @At("HEAD"), remap = false)
-    private static void expedition$categoryAttempt(MobCategory category, ServerLevel level, BlockPos pos, CallbackInfo ci) {
+    private static void expedition$categoryAttempt(MobCategory category, ServerLevel level, ChunkAccess chunk,
+            BlockPos pos, NaturalSpawner.SpawnPredicate predicate, NaturalSpawner.AfterSpawnCallback callback, CallbackInfo ci) {
         DimensionSpawnWatch.categoryAttempt(level, category, pos);
+    }
+
+    @Inject(method = {
+            "spawnCategoryForPosition(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V",
+            "m_47038_(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V"},
+            at = @At("RETURN"), remap = false)
+    private static void expedition$categoryEnd(MobCategory category, ServerLevel level, ChunkAccess chunk,
+            BlockPos pos, NaturalSpawner.SpawnPredicate predicate, NaturalSpawner.AfterSpawnCallback callback, CallbackInfo ci) {
+        DimensionSpawnWatch.categoryEnd(level);
+    }
+
+    @Inject(method = {"getRandomSpawnMobAt", "m_220429_"}, at = @At("HEAD"), remap = false)
+    private static void expedition$beforeSelection(ServerLevel level, StructureManager structures, ChunkGenerator generator,
+            MobCategory category, RandomSource random, BlockPos pos,
+            CallbackInfoReturnable<Optional<MobSpawnSettings.SpawnerData>> result) {
+        DimensionSpawnWatch.beforeSelection(level, category, pos);
+    }
+
+    // Only the call nested inside getRandomSpawnMobAt supplies the draw. canSpawnMobAt
+    // queries the list again to validate a group member, potentially at another position.
+    @Inject(method = {"mobsAt", "m_220443_"}, at = @At("RETURN"), remap = false)
+    private static void expedition$drawTable(ServerLevel level, StructureManager structures, ChunkGenerator generator,
+            MobCategory category, BlockPos pos, Holder<Biome> biome,
+            CallbackInfoReturnable<WeightedRandomList<MobSpawnSettings.SpawnerData>> result) {
+        DimensionSpawnWatch.drawTable(level, category, pos, result.getReturnValue());
     }
 
     @Inject(method = {"getRandomSpawnMobAt", "m_220429_"}, at = @At("RETURN"), remap = false)
@@ -47,7 +77,7 @@ public abstract class NaturalSpawnObservationMixin {
             ChunkGenerator generator, MobSpawnSettings.SpawnerData candidate, BlockPos.MutableBlockPos pos,
             double distance, CallbackInfoReturnable<Boolean> result) {
         PocketSpawnWatch.candidate(level, candidate.type, pos);
-        DimensionSpawnWatch.candidate(level, candidate.type, pos);
+        DimensionSpawnWatch.candidate(level, category, candidate.type, pos, distance);
     }
 
     @Inject(method = {"isValidSpawnPostitionForType", "m_220421_"}, at = @At("RETURN"), remap = false)

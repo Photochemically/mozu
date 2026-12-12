@@ -2,11 +2,8 @@ package dev.expedition.bridge.diagnostics;
 
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
-import org.objectweb.asm.tree.MethodNode;
 import java.util.List;
 import java.util.Objects;
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,9 +58,19 @@ class DimensionSpawnHookContractTest {
 
     @Test void pinnedNaturalSpawnerTargetsForTheMixin() throws Exception {
         var spawner = read("net/minecraft/world/level/NaturalSpawner");
-        assertTrue(hasMethod(spawner, "spawnCategoryForPosition",
-                        "(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V"),
-                "3-arg spawnCategoryForPosition must exist (category-attempt hook)");
+        var chunk = spawner.methods.stream().filter(m -> m.name.equals("spawnCategoryForChunk")).findFirst().orElseThrow();
+        var calls = java.util.stream.StreamSupport.stream(chunk.instructions.spliterator(), false)
+                .filter(MethodInsnNode.class::isInstance).map(MethodInsnNode.class::cast)
+                .filter(c -> c.name.equals("spawnCategoryForPosition")).toList();
+        assertEquals(1, calls.size());
+        var descriptor = calls.get(0).desc;
+        assertEquals(6, org.objectweb.asm.Type.getArgumentTypes(descriptor).length);
+        var mixin = read("dev/expedition/bridge/mixin/NaturalSpawnObservationMixin");
+        for (String name : List.of("expedition$categoryAttempt", "expedition$categoryEnd")) {
+            var hook = mixin.methods.stream().filter(m -> m.name.equals(name)).findFirst().orElseThrow();
+            var annotation = hook.visibleAnnotations.stream().filter(a -> a.desc.endsWith("/Inject;")).findFirst().orElseThrow();
+            assertTrue(annotation.values.toString().contains("spawnCategoryForPosition" + descriptor));
+        }
         assertTrue(hasMethod(spawner, "getRandomSpawnMobAt",
                         "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/StructureManager;"
                                 + "Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/entity/MobCategory;"
@@ -91,34 +98,42 @@ class DimensionSpawnHookContractTest {
                 "LevelReader.getBiome must exist");
     }
 
-    @Test void potentialSpawnsListenerNeverMutatesTheListOrVotes() throws Exception {
-        var events = read("dev/expedition/bridge/diagnostics/DimensionSpawnWatch$Events");
-        var handler = events.methods.stream()
-                .filter(m -> m.name.equals("potentialSpawns")
-                        && m.desc.equals("(Lnet/minecraftforge/event/level/LevelEvent$PotentialSpawns;)V"))
-                .findFirst().orElseThrow();
-        var forbidden = List.of("addSpawnerData", "removeSpawnerData", "setResult");
-        for (var insn : handler.instructions) {
-            if (insn instanceof MethodInsnNode call) {
-                assertFalse(forbidden.contains(call.name),
-                        "observation listener must not mutate spawn lists or event votes: " + call.owner + "." + call.name);
+    @Test void finalTableIsQueriedForBothDrawingAndValidation() throws Exception {
+        var spawner = read("net/minecraft/world/level/NaturalSpawner");
+        for (String name : List.of("getRandomSpawnMobAt", "canSpawnMobAt", "mobsAt")) {
+            var method = spawner.methods.stream().filter(m -> m.name.equals(name)).findFirst().orElseThrow();
+            var calls = new java.util.ArrayList<String>();
+            for (var insn : method.instructions) if (insn instanceof MethodInsnNode call) calls.add(call.name);
+            if (name.equals("mobsAt")) assertTrue(calls.contains("getPotentialSpawns"));
+            else {
+                assertTrue(calls.contains("mobsAt"));
+                assertTrue(calls.indexOf("mobsAt") < calls.indexOf(name.equals("canSpawnMobAt") ? "contains" : "getRandom"));
             }
         }
-        assertTrue(handler.visibleAnnotations.stream().anyMatch(a -> a.desc.equals("Lnet/minecraftforge/eventbus/api/SubscribeEvent;")),
-                "potentialSpawns handler must be subscribed");
+    }
+
+    @Test void observationDoesNotModifyListsVotesOrDrawAgain() throws Exception {
+        for (var type : List.of("DimensionSpawnWatch", "DimensionSpawnWatch$Events")) {
+            var node = read("dev/expedition/bridge/diagnostics/" + type);
+            for (var method : node.methods) for (var insn : method.instructions) {
+                if (insn instanceof MethodInsnNode call)
+                    assertFalse(List.of("addSpawnerData", "removeSpawnerData", "setResult", "setCanceled",
+                            "setSpawnCancelled", "getRandom", "getPotentialSpawns").contains(call.name), call.name);
+            }
+        }
     }
 
     @Test void mixinInjectsPinTheObservationPoints() throws Exception {
         var mixin = read("dev/expedition/bridge/mixin/NaturalSpawnObservationMixin");
         var injected = mixin.methods.stream().filter(m -> m.name.startsWith("expedition$")).toList();
-        assertEquals(6, injected.size(), "six observation points: categoryAttempt, selected, candidate, typeResult, mob, positionResult");
+        assertEquals(9, injected.size());
         for (var method : injected) {
             var inject = method.visibleAnnotations.stream()
                     .filter(a -> a.desc.equals("Lorg/spongepowered/asm/mixin/injection/Inject;")).findFirst();
             assertTrue(inject.isPresent(), method.name + " must carry @Inject");
         }
         var names = injected.stream().map(m -> m.name).toList();
-        assertTrue(names.containsAll(List.of("expedition$categoryAttempt", "expedition$selected")),
+        assertTrue(names.containsAll(List.of("expedition$categoryAttempt", "expedition$categoryEnd", "expedition$beforeSelection", "expedition$drawTable", "expedition$selected")),
                 "new category-attempt and selection injects must exist");
     }
 }

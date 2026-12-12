@@ -3,7 +3,9 @@ package dev.expedition.bridge.diagnostics;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonNull;
-import dev.expedition.bridge.ExpeditionBridge;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -14,12 +16,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
-import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -29,7 +29,6 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -45,9 +44,8 @@ import static dev.expedition.bridge.diagnostics.PocketSpawnTrace.Roster;
  * weights, selection events and empty rolls.
  *
  * <p>The window is always inactive unless started by a level-4 operator in an explicitly
- * marked development world. Every hook exits on one null check when no window is active, and
- * no listener ever mutates an event result or a spawn list, so observed runs behave exactly
- * like unobserved runs.</p>
+ * marked development world. Inactive hooks return before reading world data.
+ * No listener mutates event results or spawn tables.</p>
  */
 public final class DimensionSpawnWatch {
     private static DimensionSpawnWatch window;
@@ -71,8 +69,8 @@ public final class DimensionSpawnWatch {
 
     private final MinecraftServer server;
     private final Scope scope;
-    private final DimensionSpawnTrace trace = new DimensionSpawnTrace();
-    private final DimensionSpawnTrace.ObservationDedupe listDedupe = new DimensionSpawnTrace.ObservationDedupe();
+    private final DimensionSpawnTrace trace;
+    private Draw draw;
     private final long startTick;
     private Long endTick;
     private String stopReason;
@@ -117,6 +115,7 @@ public final class DimensionSpawnWatch {
     private DimensionSpawnWatch(MinecraftServer server, Scope scope) {
         this.server = server;
         this.scope = scope;
+        this.trace = new DimensionSpawnTrace(scope.entity() == null ? null : scope.entity().toString());
         this.startTick = server.getTickCount();
     }
 
@@ -125,7 +124,7 @@ public final class DimensionSpawnWatch {
     static String start(MinecraftServer server, Set<ResourceLocation> dimensions,
                         ResourceLocation biome, ResourceLocation entity) {
         if (window != null && window.endTick == null)
-            throw new IllegalStateException("已有进行中的自然刷怪观察窗口，请先 stop 或 export");
+            throw new IllegalStateException("已有进行中的自然刷怪观察窗口，请先 stop，导出不会停止观察");
         var dims = dimensions.isEmpty() ? DEFAULT_DIMENSIONS : List.copyOf(dimensions);
         for (var dim : dims) {
             if (server.getLevel(net.minecraft.resources.ResourceKey.create(Registries.DIMENSION, dim)) == null)
@@ -166,15 +165,9 @@ public final class DimensionSpawnWatch {
         if (w.scope.entity() == null) scope.add("entity", JsonNull.INSTANCE);
         else scope.addProperty("entity", w.scope.entity().toString());
         json.add("scope", scope);
-        var totals = w.trace.snapshot().getAsJsonArray("entities");
-        long typeChecks = 0, spawned = 0;
-        for (var element : totals) {
-            var row = element.getAsJsonObject();
-            typeChecks += row.get("typeChecks").getAsLong();
-            spawned += row.getAsJsonObject("outcomes").get("SPAWNED").getAsLong();
-        }
-        json.addProperty("totalTypeChecks", typeChecks);
-        json.addProperty("totalSpawned", spawned);
+        json.addProperty("totalTypeChecks", w.trace.typeChecks());
+        json.addProperty("totalSpawned", w.trace.spawned());
+        json.addProperty("truncated", w.trace.truncated());
         return json;
     }
 
@@ -188,7 +181,7 @@ public final class DimensionSpawnWatch {
         var target = dir.resolve("natural-spawn-" + UUID.randomUUID() + ".json");
         var temp = Files.createTempFile(dir, ".natural-spawn-", ".tmp");
         try {
-            Files.writeString(temp, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(report),
+            Files.writeString(temp, new com.google.gson.GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(report),
                     StandardCharsets.UTF_8);
             try { Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE); }
             catch (AtomicMoveNotSupportedException unavailable) { Files.move(temp, target); }
@@ -210,63 +203,114 @@ public final class DimensionSpawnWatch {
         return BuiltInRegistries.ENTITY_TYPE.getKey(type);
     }
 
+    private boolean acceptsDimension(ServerLevel level) {
+        return accepting(level) && scope.dimensions().contains(level.dimension().location());
+    }
+
     private boolean matchesAttempt(ServerLevel level, EntityType<?> type, BlockPos pos) {
-        var w = window;
-        if (w == null || !w.accepting(level)) return false;
-        return w.current != null && w.current.pos.equals(pos)
-                && w.current.entity.equals(entityId(type).toString());
+        return current != null && accepting(level)
+                && current.dimension.equals(level.dimension().location().toString())
+                && current.pos.equals(pos) && current.entity.equals(entityId(type).toString());
     }
 
-    public static void categoryAttempt(ServerLevel level, net.minecraft.world.entity.MobCategory category, BlockPos pos) {
+    public static void categoryAttempt(ServerLevel level, MobCategory category, BlockPos pos) {
         var w = window;
-        if (w == null || !w.accepting(level)) return;
+        if (w == null || !w.acceptsDimension(level)) return;
         var dim = level.dimension().location();
         var biome = biomeAt(level, pos);
-        if (biome == null || !w.scope.includesDimensionBiome(dim, biome)) return;
-        w.trace.categoryAttempt(dim.toString(), biome.toString(), category.getName());
+        if (biome != null && w.scope.includesDimensionBiome(dim, biome))
+            w.trace.categoryAttempt(dim.toString(), biome.toString(), category.getName());
     }
 
-    public static void selection(ServerLevel level, net.minecraft.world.entity.MobCategory category, BlockPos pos,
-                                 Optional<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> selected) {
+    public static void categoryEnd(ServerLevel level) {
         var w = window;
-        if (w == null || !w.accepting(level)) return;
-        var dim = level.dimension().location();
-        var biome = biomeAt(level, pos);
-        if (biome == null || !w.scope.includesDimensionBiome(dim, biome)) return;
-        if (selected.isEmpty()) {
-            if (w.scope.entity() == null) w.trace.emptySelection(dim.toString(), biome.toString(), category.getName());
-            return;
+        if (w == null || !w.acceptsDimension(level)) return;
+        w.trace.categoryEnd();
+        w.finishPending();
+        w.draw = null;
+    }
+
+    private static final class Draw {
+        final ServerLevel level;
+        final MobCategory category;
+        final BlockPos pos;
+        final DimensionSpawnTrace.AttemptKey key;
+        WeightedRandomList<MobSpawnSettings.SpawnerData> table;
+
+        Draw(ServerLevel level, MobCategory category, BlockPos pos, ResourceLocation biome) {
+            this.level = level;
+            this.category = category;
+            this.pos = pos.immutable();
+            key = new DimensionSpawnTrace.AttemptKey(level.dimension().location().toString(),
+                    biome.toString(), category.getName());
         }
-        var data = selected.get();
-        var id = entityId(data.type);
-        if (!w.scope.includes(dim, biome, id)) return;
-        w.trace.selected(dim.toString(), biome.toString(), id.toString(), category.getName(),
+
+        boolean matches(ServerLevel level, MobCategory category, BlockPos pos) {
+            return this.level == level && this.category == category && this.pos.equals(pos);
+        }
+    }
+
+    public static void beforeSelection(ServerLevel level, MobCategory category, BlockPos pos) {
+        var w = window;
+        if (w == null || !w.acceptsDimension(level)) return;
+        w.trace.reachedSelection();
+        var biome = biomeAt(level, pos);
+        w.draw = biome != null && w.scope.includesDimensionBiome(level.dimension().location(), biome)
+                ? new Draw(level, category, pos, biome) : null;
+    }
+
+    // mobsAt returns the final Forge list. Never call the spawner again or consume RNG.
+    public static void drawTable(ServerLevel level, MobCategory category, BlockPos pos,
+                                 WeightedRandomList<MobSpawnSettings.SpawnerData> table) {
+        var w = window;
+        if (w != null && w.draw != null && w.accepting(level) && w.draw.matches(level, category, pos))
+            w.draw.table = table;
+    }
+
+    private static DimensionSpawnTrace.ListEntry entry(MobSpawnSettings.SpawnerData data) {
+        return new DimensionSpawnTrace.ListEntry(entityId(data.type).toString(),
                 data.getWeight().asInt(), data.minCount, data.maxCount);
     }
 
-    public static void candidate(ServerLevel level, EntityType<?> type, BlockPos pos) {
+    public static void selection(ServerLevel level, MobCategory category, BlockPos pos,
+                                 Optional<MobSpawnSettings.SpawnerData> selected) {
         var w = window;
-        if (w == null || !w.accepting(level)) return;
-        var dim = level.dimension().location();
-        var biome = biomeAt(level, pos);
-        var id = entityId(type);
-        if (biome == null || !w.scope.includes(dim, biome, id)) return;
+        if (w == null || w.draw == null || !w.accepting(level)) return;
+        var draw = w.draw;
+        if (!draw.matches(level, category, pos)) return;
+        w.draw = null;
+        if (draw.table != null) {
+            var entries = draw.table.unwrap().stream().map(DimensionSpawnWatch::entry).toList();
+            w.trace.listSnapshot(draw.key, entries);
+        }
+        w.trace.selection(draw.key, selected.map(DimensionSpawnWatch::entry).orElse(null), draw.table != null);
+    }
+
+    public static void candidate(ServerLevel level, MobCategory category, EntityType<?> type, BlockPos pos,
+                                 double distanceToPlayerSquared) {
+        var w = window;
+        if (w == null || !w.acceptsDimension(level)) return;
         w.finishPending();
+        var dim = level.dimension().location();
+        var id = entityId(type);
+        if (!w.trace.includes(id.toString())) return;
+        var biome = biomeAt(level, pos);
+        if (biome == null || !w.scope.includes(dim, biome, id)) return;
         w.current = new Attempt(pos, ++w.attemptNumber, level.getGameTime(), dim.toString(), biome.toString(),
-                type.getCategory().getName(), id.toString(),
+                category.getName(), id.toString(),
                 level.getMaxLocalRawBrightness(pos), level.canSeeSkyFromBelowWater(pos.above()));
-        w.trace.typeCheck(dim.toString(), biome.toString(), id.toString(), type.getCategory().getName());
+        w.current.evidence.addProperty("distanceToPlayerSquared", distanceToPlayerSquared);
+        w.trace.typeCheck(dim.toString(), biome.toString(), id.toString(), category.getName());
     }
 
     /** SpawnPlacementCheck carries the entity's own placement-predicate result as its default. */
     public static void placement(MobSpawnEvent.SpawnPlacementCheck event) {
         var w = window;
-        if (w == null) return;
+        if (w == null || w.current == null || event.getSpawnType() != MobSpawnType.NATURAL) return;
         var level = event.getLevel().getLevel();
-        if (!w.accepting(level)) return;
+        if (!w.matchesAttempt(level, event.getEntityType(), event.getPos())) return;
         var a = w.current;
-        if (a == null || a.passedType || !a.pos.equals(event.getPos()) || !a.entity.equals(entityId(event.getEntityType()).toString()))
-            return;
+        if (a.passedType || a.placement != null) return;
         a.placement = event;
         a.evidence.addProperty("placementDefault", event.getDefaultResult());
         a.evidence.addProperty("placementSpawnType", event.getSpawnType().name());
@@ -289,8 +333,7 @@ public final class DimensionSpawnWatch {
         var w = window;
         if (w == null || !w.accepting(level)) return;
         var a = w.current;
-        if (a != null && a.passedType && a.mob == null && a.pos.equals(mob.blockPosition())
-                && a.entity.equals(entityId(mob.getType()).toString())) {
+        if (a != null && a.passedType && a.mob == null && w.matchesAttempt(level, mob.getType(), mob.blockPosition())) {
             a.mob = mob;
             a.evidence.addProperty("uuid", mob.getUUID().toString());
             a.evidence.addProperty("distanceToPlayerSquared", distanceToPlayerSquared);
@@ -313,7 +356,8 @@ public final class DimensionSpawnWatch {
         if (w == null || !w.accepting(level) || w.current == null || w.current.mob != entity || !w.current.passedPosition)
             return;
         var a = w.current;
-        if (added) w.finish(a.pos.equals(entity.blockPosition()) ? Outcome.SPAWNED : Outcome.ADDED_OUTSIDE);
+        if (added) w.finish(a.dimension.equals(level.dimension().location().toString())
+                && a.pos.equals(entity.blockPosition()) ? Outcome.SPAWNED : Outcome.ADDED_OUTSIDE);
         else if (a.join != null && a.join.isCanceled()) w.finish(Outcome.JOIN_CANCELLED);
         else w.finish(a.mob.isSpawnCancelled() ? Outcome.FINALIZE_CANCELLED : Outcome.ADD_FAILED);
     }
@@ -333,13 +377,15 @@ public final class DimensionSpawnWatch {
     private void close(String reason) {
         if (endTick != null) return;
         finishPending();
+        draw = null;
+        trace.categoryEnd();
         stopReason = reason;
         endTick = (long) server.getTickCount();
     }
 
     private JsonObject snapshot(MinecraftServer server) {
         var json = trace.snapshot();
-        json.addProperty("reportSchema", 1);
+        json.addProperty("reportSchema", 2);
         json.addProperty("active", endTick == null);
         json.addProperty("startServerTick", startTick);
         json.addProperty("throughServerTick", endTick == null ? server.getTickCount() : endTick);
@@ -355,17 +401,11 @@ public final class DimensionSpawnWatch {
         scope.add("entity", this.scope.entity() == null ? JsonNull.INSTANCE : new com.google.gson.JsonPrimitive(this.scope.entity().toString()));
         json.add("scope", scope);
         var limitations = new JsonArray();
-        limitations.add("Selection gap counts attempts that died before the candidate-list roll; the vanilla position search, "
-                + "local energy budget, mob cap, absent player, distance and natural-spawning rules are not separable without deeper hooks");
-        limitations.add("candidateLists count distinct (tick, position, category) list lookups; mobsAt runs twice per selection and once for "
-                + "chunk-generation structure spawns, deduplicated per tick+position+category; a capped dedupe may rarely drop a distinct list");
-        limitations.add("list snapshots and weights are the table at observation time; they are not spawn probabilities");
-        limitations.add("POSITION_RULES covers the despawn-distance and obstruction fallbacks that run after the position event vote; "
-                + "OTHER_PLACEMENT_DENIAL / OTHER_POSITION_DENIAL cannot attribute the denying listener");
-        limitations.add("With an --entity filter, list/selection/outcome stats cover only that entity and empty rolls are not counted, "
-                + "so selectionGap is an upper bound for the gap before the filtered entity could be chosen");
-        limitations.add("nonNaturalPositionChecks counts position checks with other spawn reasons (spawners, structures, raids, "
-                + "conversions, commands) seen in watched dimensions; only NATURAL attempts receive per-attempt evidence");
+        limitations.add("Searches use the origin biome. Selection calls and type checks use their own positions. One search can make multiple draws and one group can cross biomes.");
+        limitations.add("A search without a selection call cannot identify the exact cause. Empty selections include early returns without a list.");
+        limitations.add("Candidate lists are final draw tables, not probabilities. With an entity filter they retain the full context. Other selections and empty selections are counted separately.");
+        limitations.add("Non-natural position events are partial observations, not proof of addition. Event DENY cannot identify the denying listener.");
+        limitations.add("If truncated, missing rows cannot prove absence. Totals still include attempts beyond the bucket limits.");
         limitations.add("Light is sampled once at the type-check hook; the entity predicate runs on the same tick and position but "
                 + "its exact reads are not observed");
         json.add("limitations", limitations);
@@ -373,30 +413,6 @@ public final class DimensionSpawnWatch {
     }
 
     public static final class Events {
-        @SubscribeEvent public void potentialSpawns(LevelEvent.PotentialSpawns event) {
-            var w = window;
-            if (w == null) return;
-            if (!(event.getLevel() instanceof ServerLevel level) || !w.accepting(level)) return;
-            var dim = level.dimension().location();
-            var pos = event.getPos();
-            var biome = biomeAt(level, pos);
-            if (biome == null || !w.scope.includesDimensionBiome(dim, biome)) return;
-            var category = event.getMobCategory().getName();
-            var entries = new java.util.ArrayList<DimensionSpawnTrace.ListEntry>();
-            var signature = new StringBuilder();
-            var sorted = event.getSpawnerDataList().stream()
-                    .sorted(Comparator.comparing(d -> entityId(d.type).toString())).toList();
-            for (var data : sorted) {
-                var id = entityId(data.type).toString();
-                entries.add(new DimensionSpawnTrace.ListEntry(id, data.getWeight().asInt(), data.minCount, data.maxCount));
-                if (signature.length() > 0) signature.append(';');
-                signature.append(id).append(':').append(data.getWeight().asInt());
-            }
-            String key = dim + "|" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "|" + category;
-            if (!w.listDedupe.mark(level.getGameTime(), key)) return;
-            w.trace.listSnapshot(dim.toString(), biome.toString(), category, entries, signature.toString());
-        }
-
         @SubscribeEvent public void placement(MobSpawnEvent.SpawnPlacementCheck event) {
             DimensionSpawnWatch.placement(event);
         }
@@ -411,8 +427,13 @@ public final class DimensionSpawnWatch {
             if (event.getSpawnType() == MobSpawnType.NATURAL) {
                 if (w.current != null && w.current.mob == event.getEntity()) w.current.position = event;
             } else {
-                w.trace.nonNaturalPosition(dim.toString(), entityId(event.getEntity().getType()).toString(),
-                        event.getSpawnType().name());
+                var id = entityId(event.getEntity().getType());
+                if (!w.trace.includes(id.toString())) return;
+                var pos = event.getEntity().blockPosition();
+                if (!level.hasChunkAt(pos)) return;
+                var biome = biomeAt(level, pos);
+                if (biome != null && w.scope.includes(dim, biome, id))
+                    w.trace.nonNaturalPosition(dim.toString(), biome.toString(), id.toString(), event.getSpawnType().name());
             }
         }
 
@@ -425,7 +446,12 @@ public final class DimensionSpawnWatch {
         }
 
         @SubscribeEvent public void tick(TickEvent.ServerTickEvent event) {
-            if (window != null && event.phase == TickEvent.Phase.END) window.finishPending();
+            var w = window;
+            if (w != null && w.endTick == null && event.phase == TickEvent.Phase.END && event.getServer() == w.server) {
+                w.finishPending();
+                w.trace.categoryEnd();
+                w.draw = null;
+            }
         }
 
         @SubscribeEvent public void reload(OnDatapackSyncEvent event) {

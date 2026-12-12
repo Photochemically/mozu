@@ -23,12 +23,12 @@ final class NaturalObservationArgs {
                 switch (token) {
                     case "--biome" -> {
                         if (biome != null) throw new IllegalArgumentException("--biome 只能出现一次");
-                        if (i + 1 >= tokens.length) throw new IllegalArgumentException("--biome 需要群系 ID");
+                        if (i + 1 >= tokens.length || tokens[i + 1].startsWith("--")) throw new IllegalArgumentException("--biome 需要群系 ID");
                         biome = ResourceLocation.parse(tokens[++i]);
                     }
                     case "--entity" -> {
                         if (entity != null) throw new IllegalArgumentException("--entity 只能出现一次");
-                        if (i + 1 >= tokens.length) throw new IllegalArgumentException("--entity 需要实体 ID");
+                        if (i + 1 >= tokens.length || tokens[i + 1].startsWith("--")) throw new IllegalArgumentException("--entity 需要实体 ID");
                         entity = ResourceLocation.parse(tokens[++i]);
                     }
                     default -> {

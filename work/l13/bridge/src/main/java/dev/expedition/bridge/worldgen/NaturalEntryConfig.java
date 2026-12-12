@@ -18,7 +18,7 @@ public final class NaturalEntryConfig {
         MIN=b.defineInRange("min_attempts",1,1,4);MAX=b.defineInRange("max_attempts",2,1,4);
         DISTANCE=b.defineInRange("minimum_distance_blocks",48,16,256);
         WEIGHTS=b.comment("Relative weights: cherry, oak, dark oak, warped, crimson, gold, unstable.")
-                .defineList("door_weights",List.of(150,300,300,150,50,25,25),v->v instanceof Integer i && i>=0 && i<=1_000_000);
+                .defineList("door_weights",NaturalEntryPlan.Policy.defaults().weights(),v->v instanceof Integer i && i>=0 && i<=1_000_000);
         b.pop();SPEC=b.build();
     }
     private NaturalEntryConfig(){}

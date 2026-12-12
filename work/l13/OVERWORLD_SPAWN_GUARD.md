@@ -137,7 +137,7 @@
 
 ### 7.4 下界与末地基线（采样方案，首批结果见 §7.6）
 
-2026-12-12 修订见[下界与末地审查](NETHER_END_SPAWN_REVIEW.md)。抽取前候选、维度及群系相容性、实测入场分开统计。同日两维度自然刷怪观测系统静态交付（/expedition test natural start/stop/status/export），统计口径、归因限制与下一轮样区方案见 [DIMENSION_SPAWN_OBSERVATION.md](DIMENSION_SPAWN_OBSERVATION.md)。下表沿用原采样方案，首批存档样本与范围见 §7.6。
+2026-12-12 修订见[下界与末地审查](NETHER_END_SPAWN_REVIEW.md)。[自然刷怪报告 v2](DIMENSION_SPAWN_OBSERVATION.md)按搜索起点、抽取点和检查落点各自的群系统计。下表沿用原采样方案，首批存档样本与范围见 §7.6。下一轮判据以报告说明 §6 为准。
 
 | 样区 | 需要观察的路径 |
 | --- | --- |
