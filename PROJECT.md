@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-12 五级地牢怪物生态静态交付（本批，代码端）：补刷名册接入 per-tier 相对权重（确定性位置哈希放行）、每实例并发上限（按口袋计数，双人不翻倍、照明与清怪安全区保留、不修改光照判定）、余烬/回响门字段级覆盖；点数预算扩展为六类角色（melee/ranged/mobile/control/elite/boss）+ 环境适配 + 首领唯一上限，白名单分层并完成 13 种 BiC 候选字节码级审查（破坏/召唤/复活/死亡覆写），MM 突变四怪待实机后审；首领生成打持久标签、最终死亡写入 defeatedBosses（幂等）；BiC 原生入侵预警排查结论=午夜氛围链零实体生成，无需处置；灵魂沙峡谷/绯红森林/末地城跨维度审查归档。全量 645 项测试通过（原 632 + 13）。未安装、未实机，正式池与自然入口关闭。详见 [怪物生态](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md)。
+
 2026-12-12 单人隔离合测已收尾。修复 Forge 观测监听器冲突后，旧档加载、自然刷怪与口袋观测、正常退档和重进均完成。下界与末地外岛的固定验收门可返回来源维度，schema 6 升级到 7 后旧记录保留。见[跨维度实测](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)与[刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)。
 
 [三维度入口](work/l13/FORMAL_TIERS.md)已接入余烬、回响两种 DD 门、独立候选池、四态模型、粒子及音效。[猩红门预兆](ROADMAP.md)只在主世界由玩家开门时广播。已完成离线验证，新构建未安装、未实机。正式候选池与自然入口仍关闭。首次加入专属门记录后才启用 [schema 8](work/l13/CROSS_DIMENSION_ENTRIES.md#exclusive-doors)，未加入时仍写 schema 7。

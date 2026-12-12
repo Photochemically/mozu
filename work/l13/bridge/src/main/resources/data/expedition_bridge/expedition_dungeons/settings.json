@@ -14,6 +14,39 @@
       "3": ["minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:cave_spider"],
       "4": ["minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:cave_spider", "minecraft:witch", "minecraft:creeper"],
       "5": ["minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:cave_spider", "minecraft:witch", "minecraft:creeper", "minecraft:enderman"]
+    },
+    "pocket_weights_by_tier": {
+      "2": {"minecraft:zombie": 100, "minecraft:skeleton": 70},
+      "3": {"minecraft:zombie": 100, "minecraft:skeleton": 70, "minecraft:spider": 40, "minecraft:cave_spider": 25},
+      "4": {"minecraft:zombie": 100, "minecraft:skeleton": 70, "minecraft:spider": 40, "minecraft:cave_spider": 25, "minecraft:witch": 8, "minecraft:creeper": 12},
+      "5": {"minecraft:zombie": 100, "minecraft:skeleton": 70, "minecraft:spider": 40, "minecraft:cave_spider": 25, "minecraft:witch": 8, "minecraft:creeper": 12, "minecraft:enderman": 4}
+    },
+    "respawn_cap": {
+      "max_per_instance": 16,
+      "per_tier": {"2": 10, "3": 14, "4": 16, "5": 20},
+      "per_entity": {"minecraft:creeper": 4, "minecraft:witch": 2, "minecraft:enderman": 2}
+    },
+    "by_door": {
+      "ember": {
+        "pocket_weights_by_tier": {
+          "3": {"minecraft:zombie": 120, "minecraft:skeleton": 50, "minecraft:spider": 40, "minecraft:cave_spider": 25},
+          "4": {"minecraft:zombie": 120, "minecraft:skeleton": 60, "minecraft:spider": 40, "minecraft:cave_spider": 25, "minecraft:witch": 6, "minecraft:creeper": 10}
+        },
+        "respawn_cap": {
+          "max_per_instance": 14,
+          "per_tier": {"3": 12, "4": 14}
+        }
+      },
+      "echo": {
+        "pocket_weights_by_tier": {
+          "4": {"minecraft:zombie": 60, "minecraft:skeleton": 120, "minecraft:spider": 40, "minecraft:cave_spider": 25, "minecraft:witch": 10, "minecraft:creeper": 14},
+          "5": {"minecraft:zombie": 50, "minecraft:skeleton": 120, "minecraft:spider": 40, "minecraft:cave_spider": 25, "minecraft:witch": 10, "minecraft:creeper": 14, "minecraft:enderman": 8}
+        },
+        "respawn_cap": {
+          "max_per_instance": 16,
+          "per_tier": {"4": 16, "5": 20}
+        }
+      }
     }
   }
 }

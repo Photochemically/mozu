@@ -336,11 +336,12 @@ final class WdaBuildJob {
             // positions; fewer squad members than positions is an allowed under-fill.
             var positions=new ArrayList<>(replacedSpawns);
             positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
-            var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size());
+            var environment=EncounterBudget.environmentKey(portal.selection().content());
+            var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size(),environment);
             for(var pos:positions) {
                 if(candidates.size()==plan.squad().size())break;
                 if(bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
-                    tryReplacementSpot(candidates,pos,plan.squad().get(candidates.size()));
+                    tryReplacementSpot(candidates,pos,plan.squad().get(candidates.size()),plan.squadRoles().get(candidates.size()));
             }
             dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                     "Instance {} tier {}: encounter budget {} planned {} points ({} deducted for retained hostiles), roles {}, {} of {} members placed in preflight",
@@ -351,7 +352,7 @@ final class WdaBuildJob {
                 if(!bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
                     throw new IllegalStateException("Replacement position outside reserved space at "+pos);
                 int index=EncounterPolicy.replacementIndex(replacementRoster,portal.seed(),pos.getX(),pos.getY(),pos.getZ());
-                if(!tryReplacementSpot(candidates,pos,replacementRoster.get(index)))
+                if(!tryReplacementSpot(candidates,pos,replacementRoster.get(index),null))
                     throw new IllegalStateException("No safe replacement footing within two blocks of "+pos);
             }
         }
@@ -378,15 +379,23 @@ final class WdaBuildJob {
                 "Instance {} tier {}: replaced {} filtered template entities with {} persistent hostile encounters",
                 portal.id(),portal.selection().tier(),replacedSpawns.size(),spawnedReplacements);
     }
-    private boolean tryReplacementSpot(List<net.minecraft.world.entity.Mob> candidates,BlockPos pos,String selected) {
-        if(!EncounterPolicy.reviewedReplacement(selected))
-            throw new IllegalStateException("Unreviewed replacement in saved encounter roster: "+selected);
+    private boolean tryReplacementSpot(List<net.minecraft.world.entity.Mob> candidates,BlockPos pos,String selected,String role) {
+        if(role==null) {
+            if(!EncounterPolicy.reviewedReplacement(selected))
+                throw new IllegalStateException("Unreviewed replacement in saved encounter roster: "+selected);
+        } else if(!EncounterPolicy.reviewedBudgetMob(selected)) {
+            throw new IllegalStateException("Unreviewed budget mob in saved encounter roster: "+selected);
+        }
         var id=net.minecraft.resources.ResourceLocation.parse(selected);
         var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id);
         if(type==null)throw new IllegalStateException("Replacement roster entity is not registered: "+id);
         var created=type.create(world);
         if(!(created instanceof net.minecraft.world.entity.Mob mob))
             throw new IllegalStateException("Replacement roster entity is not a mob: "+id);
+        if("boss".equals(role)) {
+            // Final-death attribution for the persisted encounter completion; rewards stay with B4.
+            mob.addTag(BossEncounter.tagFor(candidates.size()));
+        }
         long h=portal.seed() ^ (pos.getX()*0x9E3779B97F4A7C15L) ^ (pos.getY()*0xC2B2AE3D27D4EB4FL) ^ (pos.getZ()*0x165667B19E3779F9L);
         if(!findReplacementFooting(mob,pos,Math.floorMod(h,360),candidates))
             return false;

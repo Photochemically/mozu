@@ -67,7 +67,9 @@ public final class DungeonSpecJson {
                     var r=rolesObj.getAsJsonObject(roleName);
                     var entities=new ArrayList<String>();
                     for(var v:r.getAsJsonArray("entities"))entities.add(v.getAsString());
-                    roles.put(roleName,new EncounterBudget.Role(roleName,integer(r,"cost"),integer(r,"weight"),integer(r,"cap"),entities));
+                    var environments=new LinkedHashSet<String>();
+                    if(r.has("environments"))for(var v:r.getAsJsonArray("environments"))environments.add(v.getAsString());
+                    roles.put(roleName,new EncounterBudget.Role(roleName,integer(r,"cost"),integer(r,"weight"),integer(r,"cap"),entities,environments));
                 }
                 byTier.put(tier,new EncounterBudget.Config(points,roles));
             }
@@ -109,6 +111,10 @@ public final class DungeonSpecJson {
                     var r=new JsonObject();r.addProperty("cost",role.cost());r.addProperty("weight",role.weight());r.addProperty("cap",role.cap());
                     var entities=new JsonArray();role.entities().forEach(entities::add);
                     r.add("entities",entities);
+                    if(!role.environments().isEmpty()) {
+                        var environments=new JsonArray();role.environments().stream().sorted().forEach(environments::add);
+                        r.add("environments",environments);
+                    }
                     roles.add(name,r);
                 });
                 c.add("roles",roles);

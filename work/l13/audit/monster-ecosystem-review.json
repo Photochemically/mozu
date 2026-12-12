@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-12",
+  "scope": "Read-only mechanism review for the five-tier dungeon monster ecosystem: BiC 1.7.5 budget candidates, Mutant Monsters 8.0.8 mutants, and the BiC bad-feeling warning chain. Verified with JDK 17 javap against the locked JARs.",
+  "jars": {
+    "born_in_chaos": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+    "mutant_monsters": "MutantMonsters-v8.0.8-1.20.1-Forge.jar"
+  },
+  "bicCandidates": [
+    {"entity": "born_in_chaos_v1:zombie_bruiser", "class": "PumpkinBruiserEntity", "parent": "Monster", "role": "elite/melee",
+     "grief": false, "summons": false, "resurrects": false, "notes": "Heavy melee; no block-breaking, summoning or death overrides", "budget": true},
+    {"entity": "born_in_chaos_v1:decrepit_skeleton", "class": "DecrepitSkeletonEntity", "parent": "Monster", "role": "ranged",
+     "grief": false, "summons": false, "resurrects": false, "notes": "Plain ranged skeleton variant", "budget": true},
+    {"entity": "born_in_chaos_v1:siamese_skeletons", "class": "SiameseSkeletonsEntity", "parent": "Monster", "role": "ranged",
+     "grief": false, "summons": false, "resurrects": false, "notes": "hurt override only immunizes one damage type; left/right twins are separate entities, no summoning", "budget": true},
+    {"entity": "born_in_chaos_v1:skeleton_demoman", "class": "SkeletonDemomanEntity", "parent": "Monster", "role": "control",
+     "grief": "explosives, blocked by pocket environment protection", "summons": false, "resurrects": false,
+     "notes": "die override grants a BiC advancement to the killer only, no death explosion", "budget": true},
+    {"entity": "born_in_chaos_v1:phantom_creeper", "class": "PhantomCreeperEntity", "parent": "Creeper", "role": "mobile/control",
+     "grief": "explosion, blocked by pocket environment protection", "summons": false, "resurrects": false,
+     "notes": "inherits Creeper swell; no summoning", "budget": true},
+    {"entity": "born_in_chaos_v1:door_knight", "class": "DoorKnightEntity", "parent": "Monster", "role": "elite/melee",
+     "grief": "BreakDoorGoal, blocked by pocket environment protection", "summons": false, "resurrects": false,
+     "notes": "door-breaking degrades to melee inside bridged pockets", "budget": true},
+    {"entity": "born_in_chaos_v1:fallen_chaos_knight", "class": "FallenChaosKnightEntity", "parent": "Monster", "role": "boss",
+     "grief": "BreakDoorGoal, blocked by pocket environment protection", "summons": false, "resurrects": false,
+     "notes": "die override only drops loot; no phase/resurrection logic found", "budget": true},
+    {"entity": "born_in_chaos_v1:supreme_bonescaller", "class": "SupremeBonescallerEntity", "parent": "Monster+RangedAttackMob", "role": "boss/ranged",
+     "grief": false, "summons": false, "resurrects": false,
+     "notes": "ranged attack is a magic-arrow projectile (StaffofMagicArrows2ProjectileEntity), no skeleton summoning despite the name", "budget": true},
+    {"entity": "born_in_chaos_v1:bone_imp", "class": "BoneImpEntity", "parent": "Monster", "role": "mobile",
+     "grief": false, "summons": false, "resurrects": false, "notes": "BoneImpMinion is a separate entity type", "budget": true},
+    {"entity": "born_in_chaos_v1:firelight", "class": "FirelightEntity", "parent": "Monster", "role": "mobile",
+     "grief": false, "summons": false, "resurrects": false, "notes": "flying melee (FloatGoal)", "budget": true},
+    {"entity": "born_in_chaos_v1:nightmare_stalker", "class": "NightmareStalkerEntity", "parent": "Monster", "role": "elite/boss",
+     "grief": "BreakDoorGoal, blocked by pocket environment protection", "summons": false, "resurrects": false,
+     "notes": "high attributes, no teleport or summoning", "budget": true},
+    {"entity": "born_in_chaos_v1:skeleton_thrasher", "class": "SkeletonThrasherEntity", "parent": "Monster", "role": "melee",
+     "grief": false, "summons": false, "resurrects": false, "notes": "plain melee", "budget": true},
+    {"entity": "born_in_chaos_v1:restless_spirit", "class": "RestlessSpiritEntity", "parent": "Monster", "role": "mobile",
+     "grief": false, "summons": false, "resurrects": false, "notes": "floating melee", "budget": true}
+  ],
+  "excludedBic": [
+    {"entity": "born_in_chaos_v1:krampus", "reason": "not reviewed this batch"},
+    {"entity": "born_in_chaos_v1:spiritof_chaos", "reason": "not reviewed this batch"},
+    {"entity": "born_in_chaos_v1:barrel_zombie", "reason": "runtime evidence removed it from pocket positive examples (OVERWORLD_SPAWN_GUARD.md); not a budget candidate"}
+  ],
+  "mutantMonsters": [
+    {"entity": "mutantmonsters:mutant_zombie", "verdict": "deferred", "reason": "large body, seismic-wave griefing and complex mechanics; needs in-pocket runtime checks before review"},
+    {"entity": "mutantmonsters:mutant_skeleton", "verdict": "deferred", "reason": "multi-part body and multi-arm shooting; runtime checks needed"},
+    {"entity": "mutantmonsters:mutant_creeper", "verdict": "deferred", "reason": "spawns CreeperMinion, mass explosion; summons bypass the budget's first-squad scope"},
+    {"entity": "mutantmonsters:mutant_enderman", "verdict": "deferred", "reason": "teleport and EndersoulClone summons; runtime checks needed"}
+  ],
+  "apotheosis": {
+    "verdict": "unchanged",
+    "notes": "Budget squad writes bypass the natural pipeline, so no affix/boss conversion (existing evidence). Natural pocket respawns of vanilla types may still receive affix gear; pocket dimension is not in the natural boss table. Kept as a separate observation item."
+  },
+  "badFeelingChain": {
+    "trigger": "BadFeelingMobEffect.applyEffectTick -> BadFeelingactivationProcedure",
+    "conditions": ["BiC game rule theappearanceofthenightmarestalker enabled", "world time in [60500, 60700]", "player has the bad_feeling effect"],
+    "actions": ["plays born_in_chaos_v1:stalker_roar_distant", "sends entity.born_in_chaos_v1.stalkerwarning / minibosseswarning message"],
+    "spawns": 0,
+    "appliers": ["WarningSoundProcedure is the only class that adds the effect; no class in the locked JAR references it, so the live trigger path still needs a runtime check"],
+    "disposition": "atmosphere-only warning; no bridge changes; record separately from the crimson-door broadcast"
+  },
+  "crossDimensionAdditions": {
+    "soul_sand_valley": "8 BiC spatial candidates (NETHER_END_SPAWN_REVIEW.md); 6 of them are now reviewed budget mobs",
+    "crimson_forest": "firelight is the only BiC spatial candidate; reviewed as mobile",
+    "end_city": "shulker spawns come from the structure's own tables (out of scope for NATURAL guards)",
+    "end_main_island": "72 vanilla-condition rejections, 0 entries for phantom creeper (existing runtime evidence)"
+  }
+}

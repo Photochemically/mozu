@@ -32,6 +32,21 @@ public final class EncounterPolicy {
      */
     private static final Set<String> REVIEWED_REPLACEMENTS = Set.of("minecraft:zombie","minecraft:skeleton");
     /**
+     * Reviewed encounter-budget mobs (B3 ecosystem batch, 2026-12-12). Broader than the plain
+     * replacement roster: budget squads are placed through the whole-batch preflight at audited
+     * or adjacent positions, so footprint audits are less strict, but every entry still needs the
+     * mechanism review in DUNGEON_MONSTER_ECOSYSTEM.md — no terrain griefing that bypasses the
+     * pocket environment protection, no resurrections, no uncontrolled summons, and the mob is a
+     * Monster. Unknown ids stay rejected: an unreviewed modded mob can never reach generation.
+     */
+    private static final Set<String> REVIEWED_BUDGET_MOBS = Set.of(
+            "minecraft:zombie","minecraft:skeleton","minecraft:spider","minecraft:cave_spider",
+            "born_in_chaos_v1:zombie_bruiser","born_in_chaos_v1:decrepit_skeleton","born_in_chaos_v1:siamese_skeletons",
+            "born_in_chaos_v1:skeleton_demoman","born_in_chaos_v1:phantom_creeper","born_in_chaos_v1:door_knight",
+            "born_in_chaos_v1:fallen_chaos_knight","born_in_chaos_v1:supreme_bonescaller","born_in_chaos_v1:bone_imp",
+            "born_in_chaos_v1:firelight","born_in_chaos_v1:nightmare_stalker","born_in_chaos_v1:skeleton_thrasher",
+            "born_in_chaos_v1:restless_spirit");
+    /**
      * Shipped roster of non-hostile entity ids. Unknown ids are KEPT: modded spawns are
      * predominantly hostile, and an outdated roster must never delete original content.
      * Non-living entities (armor stands, frames, clouds) are outside the roster and kept.
@@ -52,6 +67,9 @@ public final class EncounterPolicy {
 
     /** Whether this replacement type passed the position audit and may be configured at all. */
     public static boolean reviewedReplacement(String entityId) { return REVIEWED_REPLACEMENTS.contains(entityId); }
+
+    /** Whether this mob passed the encounter-budget mechanism review and may enter a budget role pool. */
+    public static boolean reviewedBudgetMob(String entityId) { return REVIEWED_BUDGET_MOBS.contains(entityId); }
 
     /** Empty or absent roster keeps the original template encounter unchanged. */
     public static boolean keepsTemplateEntity(DungeonSpec spec, int tier, String entityTypeId) {

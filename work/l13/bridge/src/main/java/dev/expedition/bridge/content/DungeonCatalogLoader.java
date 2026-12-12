@@ -31,6 +31,12 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         resources.forEach((id,value)->{if(!id.toString().equals("expedition_bridge:settings"))entries.add(DungeonSpecJson.read(id.toString(),value.getAsJsonObject()));});
         var roster=InstanceRespawnRoster.read(root);
         roster.pocketByTier().values().forEach(DungeonCatalogLoader::validateEntityIds);
+        roster.pocketWeightsByTier().values().forEach(tierWeights->validateEntityIds(tierWeights.keySet()));
+        roster.byDoor().values().forEach(door->{
+            door.filter().values().forEach(DungeonCatalogLoader::validateEntityIds);
+            door.weights().values().forEach(doorWeights->validateEntityIds(doorWeights.keySet()));
+        });
+        validateEntityIds(roster.caps().perEntity().keySet());
         if(roster.filtersLimbo())validateEntityIds(roster.limbo());
         for(var entry:entries)for(var ids:entry.encounterReplacements().values())for(var id:ids) {
             if(!EncounterPolicy.reviewedReplacement(id))

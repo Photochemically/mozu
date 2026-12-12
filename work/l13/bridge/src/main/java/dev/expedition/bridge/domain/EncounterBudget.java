@@ -6,24 +6,43 @@ import java.util.*;
  * Per-map-per-tier encounter point budget and role pool (B3 follow-up, FORMAL_TIERS.md).
  * The budget governs the replacement squad at tiers that drop friendly/neutral template NPCs:
  * one budget may compose different hostile squads, entries carry point cost, draw weight and a
- * combat role, and melee/ranged/elite roles have independent quantity caps. Existing hostile
- * template mobs are folded into the budget first, safe-position shortfalls under-fill, and the
- * same seed always selects the same squad. Plain 1:1 rosters (encounter_replacements) and
- * budgets are mutually exclusive at a tier, and only reviewed replacement types may appear in
- * a role so no unaudited mob can ever reach generation through this path.
+ * combat role, and roles have independent quantity caps. Existing hostile template mobs are
+ * folded into the budget first, safe-position shortfalls under-fill, and the same seed always
+ * selects the same squad. Plain 1:1 rosters (encounter_replacements) and budgets are mutually
+ * exclusive at a tier.
+ *
+ * <p>B3 ecosystem batch (2026-12-12): roles now cover melee / ranged / mobile / control / elite /
+ * boss. Boss roles are capped at one per instance and their entities carry a persistent encounter
+ * tag so the bridge can record the final-death completion. Roles may declare environment
+ * eligibility ({@code default}, {@code water}, {@code void}, {@code interior}); undeclared roles
+ * are eligible everywhere. Budget mobs come from {@link EncounterPolicy#reviewedBudgetMob},
+ * which is broader than the strict 1:1 replacement roster but still mechanism-reviewed.</p>
  */
 public final class EncounterBudget {
     /** Fixed combat roles; unknown names are rejected at configuration time. */
-    public static final Set<String> ROLES = Set.of("melee","ranged","elite");
+    public static final Set<String> ROLES = Set.of("melee","ranged","mobile","control","elite","boss");
+    /** Environment keys a role may restrict itself to; undeclared roles are eligible everywhere. */
+    public static final Set<String> ENVIRONMENTS = Set.of("default","water","void","interior");
 
-    /** One role of the pool: cost, draw weight, quantity cap and the reviewed entity choices. */
-    public record Role(String name,int cost,int weight,int cap,List<String> entities) {
+    /** One role of the pool: cost, draw weight, quantity cap, environment eligibility and entity choices. */
+    public record Role(String name,int cost,int weight,int cap,List<String> entities,Set<String> environments) {
+        public Role(String name,int cost,int weight,int cap,List<String> entities) {
+            this(name,cost,weight,cap,entities,Set.of());
+        }
         public Role {
             if(name==null || !ROLES.contains(name))throw new IllegalArgumentException("Unknown encounter role: "+name);
             if(cost<1 || weight<1 || cap<1)throw new IllegalArgumentException("Role cost/weight/cap need positive values: "+name);
+            if(name.equals("boss") && cap!=1)throw new IllegalArgumentException("Boss roles need exactly one member per instance");
             entities=List.copyOf(entities);
-            if(entities.isEmpty() || entities.stream().anyMatch(e->e==null || !EncounterPolicy.reviewedReplacement(e)))
-                throw new IllegalArgumentException("Role entities must be non-empty reviewed replacements: "+name);
+            if(entities.isEmpty() || entities.stream().anyMatch(e->e==null || !EncounterPolicy.reviewedBudgetMob(e)))
+                throw new IllegalArgumentException("Role entities must be non-empty reviewed budget mobs: "+name);
+            environments=Set.copyOf(environments);
+            if(environments.stream().anyMatch(e->!ENVIRONMENTS.contains(e)))
+                throw new IllegalArgumentException("Unknown environment restriction in role "+name);
+        }
+        /** Whether this role participates in the given environment. */
+        public boolean eligibleFor(String environment) {
+            return environments.isEmpty() || environments.contains(environment);
         }
         /** Deterministic per-draw entity choice inside the role. */
         public String pick(long seed,int draw) {
@@ -43,30 +62,47 @@ public final class EncounterBudget {
         public Role role(String name){return roles.get(name);}
     }
 
-    /** Selected squad: points used, threats folded in and the deterministic mob list in placement order. */
-    public record Plan(int budget,int usedBudget,int pointsDeducted,List<String> squad,Map<String,Integer> byRole) {}
+    /** Selected squad: points used, threats folded in, the deterministic mob list and its role per draw. */
+    public record Plan(int budget,int usedBudget,int pointsDeducted,List<String> squad,List<String> squadRoles,Map<String,Integer> byRole) {}
 
     private EncounterBudget(){}
 
     /** Budget config for the tier, or null when the tier keeps the plain roster behavior. */
     public static Config configFor(DungeonSpec spec,int tier){return spec.encounterBudget().getOrDefault(tier,null);}
 
+    /** Environment key for an island plan: water/void/interior surfaces restrict aquatic, aerial and indoor picks. */
+    public static String environmentKey(DungeonSpec spec) {
+        var e=spec.environment();
+        if(e==null)return "default";
+        if(e.surface()==IslandPlan.Surface.WATER)return "water";
+        if(e.surface()==IslandPlan.Surface.VOID)return "void";
+        if(e.entryMode().interior())return "interior";
+        return "default";
+    }
+
     /**
      * Deterministic squad composition within the point budget. Kept hostile template mobs each
      * consume the melee-role cost before any draw (existing threats are folded into the budget;
-     * the cheapest role is the fallback when melee is absent). Draws are weighted among roles that still
-     * have cap room and an affordable cost; the loop under-fills when the budget runs out,
-     * every affordable role is capped, or the position count is reached. Same seed, same
-     * deduction input and same position count always yield the same squad.
+     * the cheapest role is the fallback when melee is absent). Draws are weighted among roles that
+     * are eligible for the environment, still have cap room and an affordable cost; the loop
+     * under-fills when the budget runs out, every affordable role is capped, or the position
+     * count is reached. Same seed, same deduction input, environment and position count always
+     * yield the same squad.
      */
     public static Plan select(Config cfg,long seed,int keptHostileThreats,int positionCount) {
+        return select(cfg,seed,keptHostileThreats,positionCount,"default");
+    }
+
+    public static Plan select(Config cfg,long seed,int keptHostileThreats,int positionCount,String environment) {
         if(keptHostileThreats<0)throw new IllegalArgumentException("Negative hostile threat count");
         if(positionCount<0)throw new IllegalArgumentException("Negative position count");
+        if(environment==null || !ENVIRONMENTS.contains(environment))throw new IllegalArgumentException("Unknown environment "+environment);
         var melee=cfg.role("melee");
         int threatCost=melee!=null ? melee.cost() : cfg.roles().values().stream().mapToInt(Role::cost).min().orElseThrow();
         int deducted=(int)Math.min(cfg.budget(),(long)keptHostileThreats*threatCost);
         int remaining=cfg.budget()-deducted;
         var squad=new ArrayList<String>();
+        var squadRoles=new ArrayList<String>();
         var counts=new TreeMap<String,Integer>();
         int draw=0;
         while(squad.size()<positionCount && remaining>0) {
@@ -75,11 +111,11 @@ public final class EncounterBudget {
             var names=new TreeSet<>(cfg.roles().keySet()); // deterministic role order regardless of map ordering
             for(var name:names) {
                 var role=cfg.roles().get(name);
-                if(role.cost()<=remaining && counts.getOrDefault(name,0)<role.cap()) {
+                if(role.eligibleFor(environment) && role.cost()<=remaining && counts.getOrDefault(name,0)<role.cap()) {
                     affordable.add(role);totalWeight+=role.weight();
                 }
             }
-            if(affordable.isEmpty())break; // under-fill: budget too small or every role capped
+            if(affordable.isEmpty())break; // under-fill: budget too small, environment excluded or every role capped
             long h=seed ^ (draw*0x9E3779B97F4A7C15L) ^ 0x5DEECE66DL;
             long pick=Math.floorMod(h,totalWeight);
             Role chosen=null;
@@ -88,10 +124,11 @@ public final class EncounterBudget {
                 pick-=role.weight();
             }
             squad.add(chosen.pick(seed,draw));
+            squadRoles.add(chosen.name());
             counts.merge(chosen.name(),1,Integer::sum);
             remaining-=chosen.cost();
             draw++;
         }
-        return new Plan(cfg.budget(),cfg.budget()-remaining,deducted,List.copyOf(squad),Map.copyOf(counts));
+        return new Plan(cfg.budget(),cfg.budget()-remaining,deducted,List.copyOf(squad),List.copyOf(squadRoles),Map.copyOf(counts));
     }
 }

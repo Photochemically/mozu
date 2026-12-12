@@ -1,5 +1,9 @@
 # 实际开发进度
 
+## 2026-12-12 五级地牢怪物生态（静态交付，未安装未实机）
+
+补刷、首次遭遇与点数预算整合为可配置的五级生态：`pocket_weights_by_tier` 相对权重（放行率=权重÷层内最大，确定性位置哈希，最高权实体全速）；`respawn_cap` 每实例并发上限（max_per_instance/per_tier/per_entity，计数=口袋内名册名单类型敌对实体，预算小队与同类型刷怪笼产物共享额度；按口袋计数与玩家数无关）；`by_door` 余烬/回响字段级覆盖（ember 偏近战重装、echo 偏远程机动）。光照结论：不修改任何光照判定——照明区天然安全、暗区持续威胁（二级营地暗室 8 僵尸实证），符合既有玩法边界。预算角色扩为 melee/ranged/mobile/control/elite/boss + 环境适配（default/water/void/interior，不匹配少刷不硬塞）+ 首领 cap=1 强制；白名单分层：1:1 替代仍 {zombie,skeleton}，预算池新增 13 种 BiC 审查候选（zombie_bruiser/decrepit_skeleton/siamese_skeletons/skeleton_demoman/phantom_creeper/door_knight/fallen_chaos_knight/supreme_bonescaller/bone_imp/firelight/nightmare_stalker/skeleton_thrasher/restless_spirit；拆门/爆炸均被桥接口袋环境保护拦截，无复活/召唤，demoman 死亡仅授成就）；MM 突变四怪（召唤/分身/地震波）待口袋实机后审，不入白名单。首领机制：boss 角色实体打持久标签（BossEncounter），BossDefeatEvents 将最终死亡幂等写入 defeatedBosses（随存档持久化）；一次性奖励属 B4 不实现。BiC 入侵预警排查：BadFeelingactivationProcedure 由 bad_feeling 效果 tick 触发（规则+时间窗 60500~60700），零实体生成，仅 roar 音效+消息，无需处置，与猩红门广播分开记录。跨维度补充：灵魂沙峡谷 8 候选中 6 种已入白名单、绯红森林火光已入、末地城 shulker 属结构表范围外。新增 13 项测试，全量 **645 项通过、0 失败**，jar/reobfJar 成功。JAR 1073862 字节，SHA-256 b9b7ec3b951e4bf8657947cab4a508cd5c4eea629da9435ef8ec236bae7ed641。回执 [monster-ecosystem-build.json](work/l13/audit/monster-ecosystem-build.json)（随批写入），批次说明 [DUNGEON_MONSTER_ECOSYSTEM.md](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md)，审查证据 [monster-ecosystem-review.json](work/l13/audit/monster-ecosystem-review.json)。
+
 ## 2026-12-12 专属门和猩红预兆（离线构建，未安装）
 
 余烬和回响已接入方块注册、DD 原生裂隙及周期更新、种子定级、独立地图子池、首次进入选择、门型存档和入口保护。加入四态模型、粒子、音效、简中与英文名称、固定验收门及选址拒绝提示。主世界受管猩红门只在玩家开门后广播 BiC 预兆音效。保留原内容和两个关闭的正式开关。

@@ -149,18 +149,20 @@
 
 名册（settings `respawn_roster.pocket_by_tier`）：**0=[], 1=[], 2=[zombie,skeleton], 3=[zombie,skeleton,spider,cave_spider], 4=[+witch,creeper], 5=[+enderman]**。tier 0 = 无归属空间（DD 原生地牢口袋/金门奖励房）空名册，保持原生无自然补刷；一级安静（保留 NPC 图不受补刷干扰）；高级靠组合与少量精英提高难度。预置怪、刷怪笼与首次遭遇（替代/预算）不进入名册统计，权重取保守值避免重复堆怪；重预置图（掠夺者堡垒、斗兽场等）实机观察后再议。
 
-### 机制缺口（明确标注）
+### 机制缺口（2026-12-12 生态批次后状态）
 
-1. **名册只负责过滤**：per-tier 权重无执行机制——同一注入权重全等级共享，等级差异仅由允许集合体现；如需按等级调权重，需在守卫按 tier 对候选重加权（新机制）。
-2. **无全局/并发数量上限**：minCount/maxCount 是每生成组大小；“每实例并发上限/每类上限”无执行机制。
-3. **无 per-map 调节**：无法对预置怪重的单图单独抑制补刷，也无法联动抑制首次遭遇与自然补刷的叠加。
-4. **BiC 预算遭遇待审查**：白名单 `REVIEWED_REPLACEMENTS` 现仅 {zombie, skeleton}；IV/V 预算候选建议（zombie_bruiser、decrepit_skeleton、siamese_skeletons、skeleton_demoman、phantom_creeper、door_knight、fallen_chaos_knight、supreme_bonescaller）需逐一审查破坏/复活/强化机制后扩展，本批不写配置。
+1. **名册只负责过滤**：~~per-tier 权重无执行机制~~ **已落地**——`pocket_weights_by_tier` 相对权重（放行率=权重÷层内最大，确定性位置哈希）；缺省=全速。守卫在过滤后按 tier/door 权重概率放行。
+2. **无全局/并发数量上限**：~~无执行机制~~ **已落地**——`respawn_cap`：每实例上限（`max_per_instance`+`per_tier` 覆盖）+ `per_entity` 单类上限；计数=口袋内名册名单类型敌对实体（预算小队/同类型刷怪笼产物/补刷共享额度），按口袋计数与玩家数无关（双人不翻倍）。
+3. **无 per-map 调节**：仍待设计。已提供 `by_door`（ember/echo 字段级覆盖）作为门型维度调节；单图调节另议。首次遭遇与补刷的联动抑制由共享并发额度部分缓解。
+4. **BiC 预算遭遇待审查**：~~需逐一审查~~ **已落地**——13 种 BiC 候选字节码级审查完毕（破坏/召唤/复活/死亡覆写），白名单分层：`REVIEWED_REPLACEMENTS`（1:1 位置替代仍 {zombie, skeleton}）与 `REVIEWED_BUDGET_MOBS`（预算池）。MM 突变四怪待口袋内实机核对，暂不入白名单。证据 [monster-ecosystem-review.json](audit/monster-ecosystem-review.json)，详见 [DUNGEON_MONSTER_ECOSYSTEM.md](DUNGEON_MONSTER_ECOSYSTEM.md)。
 
 ### 验证状态
 
 静态审查 + 定向测试 + 编译通过：全量 **540 项测试 0 失败**（116 类；新增 PocketRespawnConfigTest 3 项、InstanceRespawnRosterTest tier 0 语义；tier 解析放宽到 0..5）。JAR 940741 字节，SHA-256 `c0cba20caabdfd81ce6873ede28ef0f35324fa48dbf2121a1030696bdb63c7a4`。本版已安装至隔离实例，二级营地僵尸与两个维度的首批样区结果见[实测记录](OVERWORLD_SPAWN_GUARD.md#roster-field-batch)。其他等级与正式数值继续待验。
 
-## B3 后续规划：怪物点数预算与候选池
+## B3 后续规划：怪物点数预算与候选池（2026-12-12 生态批次已接入扩展）
+
+角色扩展为 melee/ranged/mobile/control/elite/boss，支持环境适配（default/water/void/interior）、首领唯一上限与完成持久化、审查白名单（13 种 BiC 候选）。详见 [DUNGEON_MONSTER_ECOSYSTEM.md](DUNGEON_MONSTER_ECOSYSTEM.md)。
 
 已纳入开发规划，具体点数、怪物名册和权重通过样例验证后再定。首个试点为 III 级商人营地。
 

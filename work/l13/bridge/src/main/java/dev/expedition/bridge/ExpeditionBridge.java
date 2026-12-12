@@ -9,6 +9,7 @@ import dev.expedition.bridge.portal.PortalVisitEvents;
 import dev.expedition.bridge.portal.ManagedDoorProtection;
 import dev.expedition.bridge.portal.EnvironmentProtectionEvents;
 import dev.expedition.bridge.portal.InstanceSpawnGuard;
+import dev.expedition.bridge.portal.BossDefeatEvents;
 import dev.expedition.bridge.portal.OverworldSpawnGuard;
 import net.minecraftforge.common.MinecraftForge;
 import dev.expedition.bridge.content.wda.WdaBuildQueue;
@@ -55,6 +56,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.CrimsonDoorEvents());
         MinecraftForge.EVENT_BUS.register(new EnvironmentProtectionEvents());
         MinecraftForge.EVENT_BUS.register(new InstanceSpawnGuard());
+        MinecraftForge.EVENT_BUS.register(new BossDefeatEvents());
         MinecraftForge.EVENT_BUS.register(new OverworldSpawnGuard());
         MinecraftForge.EVENT_BUS.register(WdaBuildQueue.INSTANCE);
         CreateMovementGuard.register();
