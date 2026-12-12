@@ -36,7 +36,10 @@ class PocketSpawnHookTest {
                 String srg = names.get(1).toString().split("\\(")[0];
                 var real = target.methods.stream().filter(m -> m.name.equals(mcp)).findFirst().orElseThrow();
                 String args = real.desc.substring(0, real.desc.indexOf(')'));
-                assertEquals(args + "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V", method.desc);
+                String callback = real.desc.endsWith(")V")
+                        ? "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;"
+                        : "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;";
+                assertEquals(args + callback + ")V", method.desc);
                 assertTrue(mappings.contains("\t" + mcp + " " + real.desc + " " + srg));
             }
         }

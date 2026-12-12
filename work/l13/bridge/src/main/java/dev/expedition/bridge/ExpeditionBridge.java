@@ -46,6 +46,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new PlanningAuditCommands());
         MinecraftForge.EVENT_BUS.register(new StateAuditCommands());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.diagnostics.PocketSpawnWatch.Events());
+        MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.diagnostics.DimensionSpawnWatch.Events());
         MinecraftForge.EVENT_BUS.register(new AcceptanceCommands());
         MinecraftForge.EVENT_BUS.register(new ManagedDoorProtection());
         MinecraftForge.EVENT_BUS.register(new EnvironmentProtectionEvents());

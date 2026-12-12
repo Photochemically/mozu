@@ -1,0 +1,124 @@
+package dev.expedition.bridge.diagnostics;
+
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AnnotationNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import java.util.List;
+import java.util.Objects;
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Pins the Forge and vanilla surfaces the dimension spawn observation relies on, without
+ * bootstrapping a world: the PotentialSpawns and SpawnPlacementCheck event shapes, the
+ * NaturalSpawner methods the mixin targets, the light readers used for evidence, and the
+ * observation listener's read-only behavior.
+ */
+class DimensionSpawnHookContractTest {
+    private ClassNode read(String owner) throws Exception {
+        var node = new ClassNode();
+        try (var in = Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream(owner + ".class"), owner)) {
+            new ClassReader(in).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        }
+        return node;
+    }
+
+    private static boolean hasMethod(ClassNode node, String name, String desc) {
+        return node.methods.stream().anyMatch(m -> m.name.equals(name) && m.desc.equals(desc));
+    }
+
+    @Test void pinnedPotentialSpawnsSurface() throws Exception {
+        var potential = read("net/minecraftforge/event/level/LevelEvent$PotentialSpawns");
+        assertTrue(hasMethod(potential, "getMobCategory", "()Lnet/minecraft/world/entity/MobCategory;"),
+                "PotentialSpawns.getMobCategory() must exist");
+        assertTrue(hasMethod(potential, "getPos", "()Lnet/minecraft/core/BlockPos;"),
+                "PotentialSpawns.getPos() must exist");
+        assertTrue(hasMethod(potential, "getSpawnerDataList",
+                        "()Ljava/util/List;"),
+                "PotentialSpawns.getSpawnerDataList() must exist");
+        var levelEvent = read("net/minecraftforge/event/level/LevelEvent");
+        assertTrue(hasMethod(levelEvent, "getLevel", "()Lnet/minecraft/world/level/LevelAccessor;"),
+                "LevelEvent.getLevel() must exist");
+    }
+
+    @Test void pinnedSpawnPlacementCheckSurface() throws Exception {
+        var check = read("net/minecraftforge/event/entity/living/MobSpawnEvent$SpawnPlacementCheck");
+        assertTrue(check.visibleAnnotations != null && check.visibleAnnotations.stream()
+                        .anyMatch(a -> a.desc.equals("Lnet/minecraftforge/eventbus/api/Event$HasResult;")),
+                "SpawnPlacementCheck must stay a HasResult event");
+        assertTrue(hasMethod(check, "getDefaultResult", "()Z"),
+                "SpawnPlacementCheck.getDefaultResult() must return the predicate result as boolean");
+        assertTrue(hasMethod(check, "getSpawnType", "()Lnet/minecraft/world/entity/MobSpawnType;"),
+                "SpawnPlacementCheck.getSpawnType() must exist");
+        assertTrue(hasMethod(check, "getEntityType", "()Lnet/minecraft/world/entity/EntityType;"),
+                "SpawnPlacementCheck.getEntityType() must exist");
+        assertTrue(hasMethod(check, "getPos", "()Lnet/minecraft/core/BlockPos;"),
+                "SpawnPlacementCheck.getPos() must exist");
+    }
+
+    @Test void pinnedNaturalSpawnerTargetsForTheMixin() throws Exception {
+        var spawner = read("net/minecraft/world/level/NaturalSpawner");
+        assertTrue(hasMethod(spawner, "spawnCategoryForPosition",
+                        "(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V"),
+                "3-arg spawnCategoryForPosition must exist (category-attempt hook)");
+        assertTrue(hasMethod(spawner, "getRandomSpawnMobAt",
+                        "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/StructureManager;"
+                                + "Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/entity/MobCategory;"
+                                + "Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;)Ljava/util/Optional;"),
+                "getRandomSpawnMobAt must exist (selection hook)");
+        assertTrue(hasMethod(spawner, "isValidSpawnPostitionForType",
+                        "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/MobCategory;"
+                                + "Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkGenerator;"
+                                + "Lnet/minecraft/world/level/biome/MobSpawnSettings$SpawnerData;"
+                                + "Lnet/minecraft/core/BlockPos$MutableBlockPos;D)Z"),
+                "isValidSpawnPostitionForType must keep the candidate-stage signature");
+        assertTrue(hasMethod(spawner, "isValidPositionForMob",
+                        "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Mob;D)Z"),
+                "isValidPositionForMob must keep the mob-stage signature");
+    }
+
+    @Test void pinnedLightReadersForEvidence() throws Exception {
+        var access = read("net/minecraft/world/level/LevelReader");
+        assertTrue(hasMethod(access, "getMaxLocalRawBrightness", "(Lnet/minecraft/core/BlockPos;)I"),
+                "LevelReader.getMaxLocalRawBrightness must exist");
+        assertTrue(hasMethod(access, "canSeeSkyFromBelowWater", "(Lnet/minecraft/core/BlockPos;)Z"),
+                "LevelReader.canSeeSkyFromBelowWater must exist");
+        assertTrue(hasMethod(access, "getBiome",
+                "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/Holder;"),
+                "LevelReader.getBiome must exist");
+    }
+
+    @Test void potentialSpawnsListenerNeverMutatesTheListOrVotes() throws Exception {
+        var events = read("dev/expedition/bridge/diagnostics/DimensionSpawnWatch$Events");
+        var handler = events.methods.stream()
+                .filter(m -> m.name.equals("potentialSpawns")
+                        && m.desc.equals("(Lnet/minecraftforge/event/level/LevelEvent$PotentialSpawns;)V"))
+                .findFirst().orElseThrow();
+        var forbidden = List.of("addSpawnerData", "removeSpawnerData", "setResult");
+        for (var insn : handler.instructions) {
+            if (insn instanceof MethodInsnNode call) {
+                assertFalse(forbidden.contains(call.name),
+                        "observation listener must not mutate spawn lists or event votes: " + call.owner + "." + call.name);
+            }
+        }
+        assertTrue(handler.visibleAnnotations.stream().anyMatch(a -> a.desc.equals("Lnet/minecraftforge/eventbus/api/SubscribeEvent;")),
+                "potentialSpawns handler must be subscribed");
+    }
+
+    @Test void mixinInjectsPinTheObservationPoints() throws Exception {
+        var mixin = read("dev/expedition/bridge/mixin/NaturalSpawnObservationMixin");
+        var injected = mixin.methods.stream().filter(m -> m.name.startsWith("expedition$")).toList();
+        assertEquals(6, injected.size(), "six observation points: categoryAttempt, selected, candidate, typeResult, mob, positionResult");
+        for (var method : injected) {
+            var inject = method.visibleAnnotations.stream()
+                    .filter(a -> a.desc.equals("Lorg/spongepowered/asm/mixin/injection/Inject;")).findFirst();
+            assertTrue(inject.isPresent(), method.name + " must carry @Inject");
+        }
+        var names = injected.stream().map(m -> m.name).toList();
+        assertTrue(names.containsAll(List.of("expedition$categoryAttempt", "expedition$selected")),
+                "new category-attempt and selection injects must exist");
+    }
+}

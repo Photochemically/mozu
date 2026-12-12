@@ -1,8 +1,10 @@
 package dev.expedition.bridge.mixin;
 
+import dev.expedition.bridge.diagnostics.DimensionSpawnWatch;
 import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
@@ -12,16 +14,40 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Observe a selected natural candidate before ground checks, and the actual vanilla results after Forge listeners. */
+import java.util.Optional;
+
+/**
+ * Observes the natural spawner without changing any decision: a category attempt entering
+ * the position search, the candidate-list roll (selected entity or empty roll), a selected
+ * natural candidate before ground checks, and the actual vanilla results after Forge
+ * listeners. Both watches exit on their own null-window check.
+ */
 @Mixin(value = NaturalSpawner.class, remap = false)
 public abstract class NaturalSpawnObservationMixin {
+    @Inject(method = {
+            "spawnCategoryForPosition(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V",
+            "m_151612_(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V"},
+            at = @At("HEAD"), remap = false)
+    private static void expedition$categoryAttempt(MobCategory category, ServerLevel level, BlockPos pos, CallbackInfo ci) {
+        DimensionSpawnWatch.categoryAttempt(level, category, pos);
+    }
+
+    @Inject(method = {"getRandomSpawnMobAt", "m_220429_"}, at = @At("RETURN"), remap = false)
+    private static void expedition$selected(ServerLevel level, StructureManager structures, ChunkGenerator generator,
+            MobCategory category, RandomSource random, BlockPos pos,
+            CallbackInfoReturnable<Optional<MobSpawnSettings.SpawnerData>> result) {
+        DimensionSpawnWatch.selection(level, category, pos, result.getReturnValue());
+    }
+
     @Inject(method = {"isValidSpawnPostitionForType", "m_220421_"}, at = @At("HEAD"), remap = false)
     private static void expedition$candidate(ServerLevel level, MobCategory category, StructureManager structures,
             ChunkGenerator generator, MobSpawnSettings.SpawnerData candidate, BlockPos.MutableBlockPos pos,
             double distance, CallbackInfoReturnable<Boolean> result) {
         PocketSpawnWatch.candidate(level, candidate.type, pos);
+        DimensionSpawnWatch.candidate(level, candidate.type, pos);
     }
 
     @Inject(method = {"isValidSpawnPostitionForType", "m_220421_"}, at = @At("RETURN"), remap = false)
@@ -29,15 +55,18 @@ public abstract class NaturalSpawnObservationMixin {
             ChunkGenerator generator, MobSpawnSettings.SpawnerData candidate, BlockPos.MutableBlockPos pos,
             double distance, CallbackInfoReturnable<Boolean> result) {
         PocketSpawnWatch.typeResult(level, candidate.type, pos, result.getReturnValueZ());
+        DimensionSpawnWatch.typeResult(level, candidate.type, pos, result.getReturnValueZ());
     }
 
     @Inject(method = {"isValidPositionForMob", "m_46991_"}, at = @At("HEAD"), remap = false)
     private static void expedition$mob(ServerLevel level, Mob mob, double distance, CallbackInfoReturnable<Boolean> result) {
         PocketSpawnWatch.checkingMob(level, mob);
+        DimensionSpawnWatch.checkingMob(level, mob, distance);
     }
 
     @Inject(method = {"isValidPositionForMob", "m_46991_"}, at = @At("RETURN"), remap = false)
     private static void expedition$positionResult(ServerLevel level, Mob mob, double distance, CallbackInfoReturnable<Boolean> result) {
         PocketSpawnWatch.positionResult(level, mob, result.getReturnValueZ());
+        DimensionSpawnWatch.positionResult(level, mob, result.getReturnValueZ());
     }
 }

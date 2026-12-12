@@ -1,6 +1,7 @@
 package dev.expedition.bridge.diagnostics;
 
 import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.expedition.bridge.ExpeditionBridge;
 import dev.expedition.bridge.content.*;
 import dev.expedition.bridge.domain.*;
@@ -28,6 +29,14 @@ public final class AcceptanceCommands {
                 .then(Commands.literal("start").then(Commands.argument("type",ResourceLocationArgument.id())
                         .executes(c->observe(c.getSource(),ResourceLocationArgument.getId(c,"type")))))
                 .then(Commands.literal("stop").executes(c->observe(c.getSource(),null))));
+        var natural=Commands.literal("natural");
+        natural.then(Commands.literal("start").executes(c->naturalStart(c.getSource(),""))
+                .then(Commands.argument("args",StringArgumentType.greedyString())
+                        .executes(c->naturalStart(c.getSource(),StringArgumentType.getString(c,"args")))));
+        natural.then(Commands.literal("stop").executes(c->naturalStop(c.getSource())));
+        natural.then(Commands.literal("status").executes(c->naturalStatus(c.getSource())));
+        natural.then(Commands.literal("export").executes(c->naturalExport(c.getSource())));
+        test.then(natural);
         var entrance=Commands.literal("entrance");
         for(var fixture:AcceptanceFixtures.all())entrance.then(Commands.literal(fixture.id())
                 .then(Commands.argument("pos",BlockPosArgument.blockPos())
@@ -50,6 +59,58 @@ public final class AcceptanceCommands {
             return 1;
         } catch (Exception error) {
             source.sendFailure(Component.literal(String.valueOf(error.getMessage())));
+            return 0;
+        }
+    }
+    private int naturalStart(CommandSourceStack source,String tail) {
+        try {
+            require(source);
+            var parsed=NaturalObservationArgs.parse(tail);
+            String message=DimensionSpawnWatch.start(source.getServer(),parsed.dimensions(),parsed.biome(),parsed.entity());
+            source.sendSuccess(()->Component.literal(message),false);
+            return 1;
+        } catch(Exception error) {
+            source.sendFailure(Component.literal("自然刷怪观察未开始："+error.getMessage()));
+            return 0;
+        }
+    }
+    private int naturalStop(CommandSourceStack source) {
+        try {
+            require(source);
+            source.sendSuccess(()->Component.literal(DimensionSpawnWatch.stop(source.getServer())),false);
+            return 1;
+        } catch(Exception error) {
+            source.sendFailure(Component.literal("自然刷怪观察未停止："+error.getMessage()));
+            return 0;
+        }
+    }
+    private int naturalStatus(CommandSourceStack source) {
+        try {
+            require(source);
+            var status=DimensionSpawnWatch.status(source.getServer());
+            if(status==null || status.isJsonNull())throw new IllegalStateException("没有进行中的自然刷怪观察窗口");
+            var json=status.getAsJsonObject();
+            var scope=json.getAsJsonObject("scope");
+            source.sendSuccess(()->Component.literal("自然刷怪观察"+(json.get("active").getAsBoolean()?"进行中":"已结束")
+                    +"：维度="+scope.get("dimensions")+"，群系="+scope.get("biome")+"，实体="+scope.get("entity")),false);
+            source.sendSuccess(()->Component.literal("类型检查 "+json.get("totalTypeChecks").getAsLong()
+                    +" 次，成功生成 "+json.get("totalSpawned").getAsLong()
+                    +" 次；服务端刻 "+json.get("startServerTick")+"→"+json.get("throughServerTick")
+                    +"。完整统计用 /expedition test natural export。"),false);
+            return 1;
+        } catch(Exception error) {
+            source.sendFailure(Component.literal("状态查询失败："+error.getMessage()));
+            return 0;
+        }
+    }
+    private int naturalExport(CommandSourceStack source) {
+        try {
+            require(source);
+            var path=DimensionSpawnWatch.export(source.getServer());
+            source.sendSuccess(()->Component.literal("已导出自然刷怪观察报告："+path+"。这是诊断报告，不是验收通过证明。"),false);
+            return 1;
+        } catch(Exception error) {
+            source.sendFailure(Component.literal("导出失败："+error.getMessage()));
             return 0;
         }
     }

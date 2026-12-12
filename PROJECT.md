@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-12 下界与末地自然刷怪观测系统静态交付（代码端）：DimensionSpawnWatch/Trace 复用口袋观测管线，覆盖候选表/抽中/谓词/事件拒绝/终局并新增抽取前表面与非 NATURAL 来源计数；命令 /expedition test natural start/stop/status/export；默认关闭只读，全量 565 项测试通过。未安装、未实机，未改平衡参数。正式候选池与自然入口关闭。详见 [观测系统](work/l13/DIMENSION_SPAWN_OBSERVATION.md)。
+
 2026-12-12 下界与末地自然刷怪审查已修订。[审查工具与证据](work/l13/NETHER_END_SPAWN_REVIEW.md)分列抽取前静态权重、BiC 空间相容子集和既有实测。保留全群系注入，后续先按维度采集拒绝与成功入场证据。没有修改玩法，正式候选池与自然入口保持关闭。
 
 2026-12-11 首批五级口袋补刷名册已安装到单人隔离实例。二级营地僵尸自然入场通过，下界诡异森林和末地外岛已完成首轮采样。每级权重、并发上限与逐图调节仍待设计。正式候选池与自然入口关闭。参见[名册设计](work/l13/FORMAL_TIERS.md)和[本轮实测结果](work/l13/OVERWORLD_SPAWN_GUARD.md#roster-field-batch)。

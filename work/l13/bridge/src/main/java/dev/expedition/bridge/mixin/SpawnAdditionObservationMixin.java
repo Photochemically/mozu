@@ -1,5 +1,6 @@
 package dev.expedition.bridge.mixin;
 
+import dev.expedition.bridge.diagnostics.DimensionSpawnWatch;
 import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -14,5 +15,6 @@ public abstract class SpawnAdditionObservationMixin {
             at = @At("RETURN"), remap = false)
     private void expedition$added(Entity entity, CallbackInfoReturnable<Boolean> result) {
         PocketSpawnWatch.addition((ServerLevel)(Object)this, entity, result.getReturnValueZ());
+        DimensionSpawnWatch.addition((ServerLevel)(Object)this, entity, result.getReturnValueZ());
     }
 }
