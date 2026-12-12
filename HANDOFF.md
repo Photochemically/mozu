@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-12 下界与末地刷怪审查完成（代码端，只读）：44 注入实体维度地图与每群系权重份额已重建（幻影苦力怕 end_midlands w8 / 诡异森林 w8；灵魂沙峡谷 BiC 合计 w113；火光/骨妖无光照门；MM 突变稀释与神化首领参数核实）。分层调整方案、边界兼容论证与四项待决策见 [NETHER_END_SPAWN_REVIEW.md](work/l13/NETHER_END_SPAWN_REVIEW.md)，工具与证据 [audit-dimension-spawn-map.cjs](work/l13/audit-dimension-spawn-map.cjs) / [dimension-spawn-map.json](work/l13/audit/dimension-spawn-map.json)。未改平衡参数、未安装、未实机；正式池与自然入口关闭。
+下界与末地刷怪交接见[修订审查与后续方案](work/l13/NETHER_END_SPAWN_REVIEW.md)、[隔离样本](work/l13/OVERWORLD_SPAWN_GUARD.md#roster-field-batch)和 [NEXT_TASK.md](NEXT_TASK.md)。
 
 2026-12-11 二级营地正式僵尸补刷通过，两个维度的首批样区已取得单人存档证据。参见[本轮实测结果](work/l13/OVERWORLD_SPAWN_GUARD.md#roster-field-batch)和[下一任务](NEXT_TASK.md)。
 

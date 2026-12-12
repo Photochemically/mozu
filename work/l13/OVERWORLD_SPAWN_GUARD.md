@@ -137,7 +137,7 @@
 
 ### 7.4 下界与末地基线（采样方案，首批结果见 §7.6）
 
-2026-12-12 更新：下界/末地模组敌怪自然生成的全量维度地图、每群系权重份额与分层调整方案已交付，见 [NETHER_END_SPAWN_REVIEW.md](NETHER_END_SPAWN_REVIEW.md)（工具 audit-dimension-spawn-map.cjs，证据 audit/dimension-spawn-map.json）。下表样区照旧。
+2026-12-12 修订见[下界与末地审查](NETHER_END_SPAWN_REVIEW.md)。抽取前候选、维度及群系相容性、实测入场分开统计。下表沿用原采样方案，首批存档样本与范围见 §7.6。
 
 | 样区 | 需要观察的路径 |
 | --- | --- |

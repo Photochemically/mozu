@@ -1,6 +1,6 @@
 # 路线图入口
 
-三维度日常遇敌以各自原版体验为目标。下界与末地外岛的专属探索门、生成权重和按来源维度返回已确认，见 [入口与锚点设计](work/l13/FORMAL_TIERS.md)。下界/末地模组敌怪自然生成的全量来源审查与分层调整方案见 [NETHER_END_SPAWN_REVIEW.md](work/l13/NETHER_END_SPAWN_REVIEW.md)（2026-12-12，只读，待用户定案）。
+三维度日常遇敌以各自原版体验为目标。下界与末地外岛的专属探索门、生成权重和按来源维度返回已确认，见 [入口与锚点设计](work/l13/FORMAL_TIERS.md)。模组敌怪自然生成先分维度观察再定数值，见[候选表与实测口径](work/l13/NETHER_END_SPAWN_REVIEW.md)。
 
 ## V 级猩红探索门与 Born in Chaos 的 BAD_FEELING 联动（规划）
 
