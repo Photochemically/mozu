@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -129,16 +128,17 @@ public final class AcceptanceCommands {
         try {
             require(source);
             var server=source.getServer();var level=source.getLevel();
-            if(!server.isSameThread() || !level.dimension().equals(Level.OVERWORLD))throw new IllegalStateException("请在主世界执行");
+            var dimension=level.dimension().location().toString();
+            if(!server.isSameThread() || !SourceDimensions.isManagedEntrance(dimension))throw new IllegalStateException("请在主世界、下界或末地执行");
             var data=ExpeditionSavedData.get(server);
-            var record=fixture.record(new PortalRecord.Site("minecraft:overworld",pos.getX(),pos.getY(),pos.getZ()),seed);
+            var record=fixture.record(new PortalRecord.Site(dimension,pos.getX(),pos.getY(),pos.getZ()),seed);
             var existing=data.get(record.id());
             if(existing!=null) {
                 source.sendSuccess(()->Component.literal("已有案例 "+fixture.id()+"，实例="+existing.id()+"，状态="+existing.phase()
                         +"；未重建门或刷新内容。可用 /expedition audit snapshot "+existing.id()+" 检查。"),false);return 1;
             }
             if(data.records().size()>=32)throw new IllegalStateException("快速验收世界最多32个实例，请另建测试世界执行批量验收");
-            if(data.records().stream().anyMatch(p->p.entrance().dimension().equals("minecraft:overworld")
+            if(data.records().stream().anyMatch(p->p.entrance().dimension().equals(dimension)
                     && NaturalEntryPlan.tooClose(pos.getX(),pos.getZ(),p.entrance().x(),p.entrance().z(),8)))
                 throw new IllegalArgumentException("距已有入口不足8格；不会替换旧入口或重放已关闭案例");
             var world=server.getLevel(ModDimensions.DUNGEON);
@@ -152,7 +152,7 @@ public final class AcceptanceCommands {
             ManagedEntrancePlacement.place(level,pos,fixture.door(),0,record);
             ExpeditionBridge.LOGGER.info("Acceptance entrance {} id={} source={} seed={} selection={}; lazy generation retained",
                     fixture.id(),record.id(),record.entrance(),seed,record.selection());
-            source.sendSuccess(()->Component.literal("已放置验收门 "+fixture.id()+"，实例="+record.id()+"，位置="+pos.toShortString()
+            source.sendSuccess(()->Component.literal("已放置验收门 "+fixture.id()+"，实例="+record.id()+"，维度="+dimension+"，位置="+pos.toShortString()
                     +"，种子="+seed+"。尚未生成地牢；首次实际进入才生成，原边狱概率仍生效。"),false);return 1;
         } catch(Exception error){return failure(source,error);}
     }

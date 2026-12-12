@@ -61,4 +61,39 @@ class TravelPersistenceTest {
         assertTrue(restored.travel().operations().isEmpty());assertTrue(restored.get(portal.id()).exits().isEmpty());
         assertEquals(7,restored.save(new CompoundTag()).getInt("Schema"));
     }
+    @Test void twoPlayersKeepDistinctSourceDimensionsAndPreparedExitAcrossNbtReload() {
+        var p=portal();var other=UUID.randomUUID();
+        var nether=new PortalRecord.Site(SourceDimensions.NETHER,-31,45,17);
+        var end=new PortalRecord.Site(SourceDimensions.END,1350,65,-1810);
+        p.bindReturnAnchor(player,nether);p.bindReturnAnchor(other,end);p.entered(player);p.entered(other);
+        p.visits().disconnected(other);
+        var data=new ExpeditionSavedData();data.add(p);
+        var source=p.destination().arrival();
+        var op=data.travel().begin(player,p.id(),TravelRoute.EXPLORATION_EXIT,source,nether,()->9999);
+        op.bindLanding(nether);
+        var loaded=ExpeditionSavedData.load(data.save(new CompoundTag()));
+        assertEquals(end,loaded.get(p.id()).returnAnchor(other));
+        assertEquals(nether,loaded.get(p.id()).returnAnchor(player));
+        var retry=loaded.travel().begin(player,p.id(),op.route(),source,nether,()->fail("rerolled on reload"));
+        assertEquals(op.id(),retry.id());assertEquals(nether,retry.anchor());assertEquals(nether,retry.landing());
+        assertThrows(IllegalArgumentException.class,()->retry.bindLanding(end));
+    }
+
+    @Test void onlyKnownLegacyOverworldAnchorsCanOmitDimension() {
+        var p=portal();p.bindReturnAnchor(player,p.entrance());
+        var data=new ExpeditionSavedData();data.add(p);
+        data.travel().begin(player,p.id(),TravelRoute.GOLD_EXIT,p.destination().arrival(),p.entrance(),()->0);
+        var tag=data.save(new CompoundTag());
+        var site=tag.getList("Portals",10).getCompound(0).getList("ReturnAnchors",10).getCompound(0).getCompound("Site");
+        var anchor=tag.getList("Travel",10).getCompound(0).getCompound("Anchor");
+        site.remove("Dimension");anchor.remove("Dimension");
+        assertThrows(IllegalArgumentException.class,()->ExpeditionSavedData.load(tag));
+        tag.putInt("Schema",6);
+        var loaded=ExpeditionSavedData.load(tag);
+        assertEquals(p.entrance(),loaded.get(p.id()).returnAnchor(player));
+        assertEquals(p.entrance(),loaded.travel().operations().iterator().next().anchor());
+        assertEquals(p.entrance(),ExpeditionSavedData.load(loaded.save(new CompoundTag())).get(p.id()).returnAnchor(player));
+        anchor.remove("X");
+        assertThrows(IllegalArgumentException.class,()->ExpeditionSavedData.load(tag));
+    }
 }

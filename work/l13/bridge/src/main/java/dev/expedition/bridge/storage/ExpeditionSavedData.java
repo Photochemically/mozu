@@ -43,6 +43,11 @@ public final class ExpeditionSavedData extends SavedData {
         if(!server.isSameThread())throw new IllegalStateException("Portal state accessed off the server thread");
         return server.overworld().getDataStorage().computeIfAbsent(ExpeditionSavedData::load,ExpeditionSavedData::new,"expedition_bridge");
     }
+    private static void checkList(CompoundTag tag,String key) {
+        if(tag.contains(key) && (!(tag.get(key) instanceof ListTag list)
+                || (!list.isEmpty() && list.getElementType()!=Tag.TAG_COMPOUND)))
+            throw new IllegalArgumentException("Invalid saved "+key+" list");
+    }
     public static ExpeditionSavedData load(CompoundTag tag) {
         int schema=tag.getInt("Schema");
         if(schema<1 || schema>SCHEMA)throw new IllegalStateException("Unsupported expedition save schema; refusing to discard portal state");
@@ -50,37 +55,42 @@ public final class ExpeditionSavedData extends SavedData {
         for(Tag child:tag.getList("Portals",Tag.TAG_COMPOUND)) {
             if(schema>=6 && !((CompoundTag)child).contains("ProtectedBlocks"))
                 throw new IllegalArgumentException("Missing saved block protection; refusing to discard it");
-            PortalRecord record=PortalNbt.read((CompoundTag)child);
+            PortalRecord record=PortalNbt.read((CompoundTag)child,schema<7);
             record.recoverInterruptedGeneration(); data.add(record);
         }
         if(schema>=2)for(Tag child:tag.getList("Travel",Tag.TAG_COMPOUND)) {
-            var op=TravelNbt.read((CompoundTag)child);
-            if(data.get(op.portal())==null)throw new IllegalArgumentException("Transit references missing portal");
+            var trip=(CompoundTag)child;
+            var portal=data.get(trip.getUUID("Portal"));
+            if(portal==null)throw new IllegalArgumentException("Transit references missing portal");
+            var op=TravelNbt.read(trip,schema<7 && SourceDimensions.OVERWORLD.equals(portal.entrance().dimension()));
             data.travel.restore(op);
         }
         if(schema>=7) {
+            checkList(tag,"NaturalPolicies");
             if(tag.contains("NaturalPolicies",Tag.TAG_LIST)) {
                 for(Tag child:tag.getList("NaturalPolicies",Tag.TAG_COMPOUND)) {
                     var policy=(CompoundTag)child;
                     String dimension=policy.getString("Dimension");
-                    if(dimension.isBlank() || data.naturalPolicies.putIfAbsent(dimension,NaturalEntryNbt.read(policy.getCompound("Policy")))!=null)
+                    if(!SourceDimensions.isManagedEntrance(dimension) || data.naturalPolicies.putIfAbsent(dimension,NaturalEntryNbt.read(policy.getCompound("Policy")))!=null)
                         throw new IllegalArgumentException("Duplicate or invalid saved natural policy");
                 }
             }
         } else if(schema>=4 && tag.contains("NaturalPolicy",Tag.TAG_COMPOUND)) {
             data.naturalPolicies.put(SourceDimensions.OVERWORLD,NaturalEntryNbt.read(tag.getCompound("NaturalPolicy")));
         }
+        if(schema>=4)checkList(tag,"NaturalAttempts");
         if(schema>=4)for(Tag child:tag.getList("NaturalAttempts",Tag.TAG_COMPOUND)) {
             UUID id=((CompoundTag)child).getUUID("Id");
             if(!data.naturalAttempts.add(id))throw new IllegalArgumentException("Duplicate natural entry attempt");
         }
         if(!data.naturalAttempts.isEmpty() && data.naturalPolicies.isEmpty())throw new IllegalArgumentException("Natural attempts without pinned policy");
         if(schema>=7) {
+            checkList(tag,"PendingChunks");
             if(tag.contains("PendingChunks",Tag.TAG_LIST)) {
                 for(Tag child:tag.getList("PendingChunks",Tag.TAG_COMPOUND)) {
                     var pending=(CompoundTag)child;
                     String dimension=pending.getString("Dimension");
-                    if(dimension.isBlank() || !data.pendingNaturalChunks.add(new PendingChunk(dimension,pending.getLong("Chunk"))))
+                    if(!pending.contains("Chunk",Tag.TAG_LONG) || !SourceDimensions.isManagedEntrance(dimension) || !data.pendingNaturalChunks.add(new PendingChunk(dimension,pending.getLong("Chunk"))))
                         throw new IllegalArgumentException("Duplicate or invalid saved pending chunk");
                 }
             }

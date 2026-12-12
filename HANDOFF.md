@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-12 跨维度安全返回与自然入口选址静态交付（代码端）：返回锚点按玩家记录来源维度、落点按锚点维度分派（下界熔岩净距/末地 3×3 地面，来源维度扩大搜索回退）、边狱返回裂隙按锚点维度写；自然入口三维度分治（独立计划/队列/策略 pin/待处理区块，主世界布局不变，余烬/回响槽保留）；下界/末地选址规则落地；口袋虚拟位置按入口维度；存档 schema 6→7 旧档兼容；诊断锚点字段改 sourceAnchor 并保留旧名。全量 601 项测试通过，JAR SHA-256 188f4c96ebea930a4d40c21afa78275a1ca95fb3106417951ead2bd2a51a50ed，未安装、未实机，正式池与自然入口关闭。见 [批次说明](work/l13/CROSS_DIMENSION_ENTRIES.md) 与 [回执](work/l13/audit/cross-dimension-entries-build.json)。下一批见 [NEXT_TASK.md](NEXT_TASK.md)。
+2026-12-12 请先读 [PROJECT.md](PROJECT.md)、[PROGRESS.md](PROGRESS.md) 和 [NEXT_TASK.md](NEXT_TASK.md)。三维度返回与选址修复已通过离线验证，待[隔离合测](work/l13/CROSS_DIMENSION_ENTRIES.md)。性能专项列入[路线图](ROADMAP.md)。
 
 2026-12-12 接力请先读[本批验证结果](PROGRESS.md)和[下一步](NEXT_TASK.md)。[自然刷怪报告 v2](work/l13/DIMENSION_SPAWN_OBSERVATION.md)待隔离合测。[三维度权重与专属门资源](work/l13/FORMAL_TIERS.md)已入库，三维度放置与来源维度返回已静态接入（未实机）。
 

@@ -41,7 +41,8 @@ public final class PortalNbt {
         ListTag bosses=new ListTag(); record.defeatedBosses().forEach(id->bosses.add(StringTag.valueOf(id)));tag.put("DefeatedBosses",bosses);
         return tag;
     }
-    public static PortalRecord read(CompoundTag tag) {
+    public static PortalRecord read(CompoundTag tag) {return read(tag,false);}
+    static PortalRecord read(CompoundTag tag,boolean legacy) {
         PortalRecord.Destination destination=null;
         if(tag.contains("Destination",Tag.TAG_COMPOUND)) {
             var d=tag.getCompound("Destination");int[] b=d.getIntArray("Bounds");
@@ -66,7 +67,8 @@ public final class PortalNbt {
         for(Tag child:tag.getList("ReturnAnchors",Tag.TAG_COMPOUND)) {
             var a=(CompoundTag)child;var player=a.getUUID("Player");
             if(record.returnAnchor(player)!=null)throw new IllegalArgumentException("Duplicate return anchor");
-            record.bindReturnAnchor(player,readSite(a.getCompound("Site")));
+            record.bindReturnAnchor(player,readAnchor(a.getCompound("Site"),
+                    legacy && SourceDimensions.OVERWORLD.equals(record.entrance().dimension())));
             if(a.getBoolean("InLivingSpace"))record.livingVisit(player,true);
         }
         for(Tag child:tag.getList("Exits",Tag.TAG_COMPOUND))record.registerExit(readSite((CompoundTag)child));
@@ -93,6 +95,15 @@ public final class PortalNbt {
     }
     static CompoundTag site(PortalRecord.Site site) {
         var tag=new CompoundTag();tag.putString("Dimension",site.dimension());tag.putInt("X",site.x());tag.putInt("Y",site.y());tag.putInt("Z",site.z());return tag;
+    }
+    // Only a pre-7 return anchor for a known overworld entrance can omit its dimension.
+    // Never infer a missing site, travel source, landing or destination from its coordinates.
+    static PortalRecord.Site readAnchor(CompoundTag tag,boolean legacyOverworld) {
+        if(!tag.contains("X",Tag.TAG_INT) || !tag.contains("Y",Tag.TAG_INT) || !tag.contains("Z",Tag.TAG_INT))
+            throw new IllegalArgumentException("Missing return anchor coordinates");
+        if(legacyOverworld && !tag.contains("Dimension"))
+            return new PortalRecord.Site(SourceDimensions.OVERWORLD,tag.getInt("X"),tag.getInt("Y"),tag.getInt("Z"));
+        return readSite(tag);
     }
     static PortalRecord.Site readSite(CompoundTag tag) {
         if(!tag.contains("Dimension",Tag.TAG_STRING)||tag.getString("Dimension").isBlank())throw new IllegalArgumentException("Missing saved dimension");

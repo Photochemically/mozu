@@ -1,65 +1,38 @@
-# 跨维度安全返回与自然入口选址（2026-12-12 实现批次，静态交付）
+# 跨维度安全返回与自然入口选址
 
-依据 FORMAL_TIERS.md「实施前审查：主世界硬编码改动点」的 17 项清单，按先 C（旧档与锚点）→ B（返回链路）→ A（入口放置）→ D（分配与保护）的顺序实现。三维度门型权重复用 Codex 已入库的 `DimensionDoorProfile`，未重新设计；余烬/回响门方块未注册，其候选位置本轮跳过放置并保留尝试记录，待 Codex 注册后接入。
+2026-12-12。原批次 `88f2d2b` 及本轮复核均仅在开发环境离线验证。未安装，未启动游戏。正式候选池和自然入口保持关闭。[原构建记录](audit/cross-dimension-entries-build.json)与[修复后回执](audit/cross-dimension-review-build.json)分开保存。
 
-## 第一阶段：跨维度安全返回
+## 来源锚点和旧档
 
-### 来源锚点（per-player）
+- 玩家 UUID 分别绑定来源维度及入口坐标。进入探索地牢的落点仍限定在地牢口袋，正常离开时校验锚点维度。已准备的传送保留原结果，返回失败可以重试，不重新判定边狱。金门、竹门的参与者记录与关闭条件、玩家自建空间的原生连接均沿用原规则。
+- 通过 `ManagedTransit.divert` 传送边狱时，写入 DD 的裂隙指针包含原维度。指针记录不保证所有 DD 原生边狱离开手段都回到入口。分开验证边狱分流、普通出口和模组原生离开方式。
+- schema 7 分维度保存 `NaturalPolicies` 和 `PendingChunks`。schema 4～6 的单一策略与待处理区块归主世界。只有 schema 7 之前、确认入口在主世界且坐标完整的旧返回锚点可补缺失维度，含非自建空间旅行中的锚点。新档缺维度、缺坐标、无区块编号或错误列表类型须拒读。快照 v2 的 `sourceAnchor` 与旧名 `overworldAnchor` 均携带真实来源。
+- WDA、原生口袋使用来源维度创建 DD 虚拟位置。WDA 仍在同一个 `dimdoors:dungeon_pockets` 物理目录分配，不能因来源维度不同复用已占用空间。
 
-- `PortalRecord.bindReturnAnchor` 允许任意非空维度的锚点（Site 已携带 dimension，序列化格式不变）。旧档主世界锚点按主世界解释，重载无需迁移。
-- `TravelOperation` 移除"锚点必须主世界"的构造校验；返回方向（非 entering、非 living）的落点必须位于**锚点维度**，进图方向仍必须落在 `dimdoors:dungeon_pockets`，边狱落点仍为 `dimdoors:limbo`。
-- 多人隔离：锚点本就按玩家 UUID 分记（`returnAnchors`），两名玩家可分别绑定不同来源维度与入口；死亡、断线、重启时旅程账本（TravelLedger）按既有语义保留 PREPARED 操作，重试不重抽结果。
+## 返回安全和加载上限
 
-### 返回落点与回退
+主世界仍用 3×3 区块与安全出生点回退。下界和末地先检查入口所在的 3×3 区块，再查外围 16 个区块。原实现扩大后仍遍历固定 48×48 格，已改为按实际边界打乱，完整加载时覆盖 80×80 格且不重复内圈。
 
-- `ManagedTransit.leave` 改调 `SafeLanding.source(player, anchor, seed)`，按锚点维度分派：
-  - 主世界：原行为完全保留（3×3 区块搜索 + 出生点 5 格半径回退）。
-  - 下界：3×3 区块搜索，落点额外要求**熔岩净距**（脚下一格、脚部与头部一格内、下方两格内无熔岩）；失败后扩大到 5×5 区块再搜（来源维度内安全回退），仍无则保留传送记录、允许稍后重试（玩家原地不动）。
-  - 末地：3×3 区块搜索，落点额外要求**3×3 实心地面**（防止落在岛缘孤块上坠入虚空）；失败后同样扩大搜索再回退。
-  - 未知维度：保守拒绝，保留记录。
-- 边狱分流 `ManagedTransit.divert` 按锚点维度写 DD 的玩家 rift 指针（`setOverworldRift` 接收完整 Location，DD 5.4.4 中该字段的唯一公开消费方是管理命令，无主世界假设——已反编译核对）；边狱落点、边狱概率（3%/2%、5%/3%）、金门零概率与关闭机制、玩家自建空间规则均未改动。
+- **下界**按逻辑高度排除顶层，优先搜索入口高度附近的可站立洞层。检查两格站位、熔岩净距、3×3 稳固支撑和可迈出的方向。原版 1.20.1 下界建造高度 256、逻辑高度 128，地表高度图不能用来确定可达洞层。
+- **末地**要求 3×3 稳固地面，远离岛缘和周围 5 格、相对高度 −1 到 +3 的折跃门。支撑检查使用真实坐标。
+- 下界和末地返回时恢复入口区块，先查已加载范围。单次调用额外请求至多一个未加载的候选区块，优先内圈，缺少邻区块的落点跳过。不持有长期区块票。无安全落点时保持原地和传送记录，后续可再试。这个限额只约束桥接直接请求，不保证引擎不会一并加载其他区块。极端地形和冷区块重试耗时仍待测量。
 
-### 存档兼容
+## 自然选址
 
-- `ExpeditionSavedData` schema 6 → **7**：
-  - 新键 `NaturalPolicies`（按维度保存 pin 的策略列表）与 `PendingChunks`（按维度保存待处理区块，避免不同维度同坐标区块键碰撞）。
-  - 读旧档：schema 4～6 的 `NaturalPolicy` 与 `PendingNaturalChunks` 按主世界解释；schema 1～3 无自然入口数据。旧档保存后即以 schema 7 新格式写出。
-  - attempts 集合仍全局（候选 UUID 跨维度唯一），校验放宽为"有 attempts 必有至少一份 pin 策略"。
-- 诊断快照 `StateAuditSnapshot` reportSchema 1 → 2：participant 锚点字段改 `sourceAnchor`，同时保留 `overworldAnchor` 旧字段名（值相同），旧解析器不破。
+- 主世界保留原布局，另两个维度用独立种子偏移派生候选。尝试记录共用 UUID 集合，队列和保存的策略按维度分开。三维度使用存档中的门型权重，首次初始化时下界与末地使用 [DimensionDoorProfile](FORMAL_TIERS.md) 的默认值。余烬、回响尚未注册，抽中后跳过并消耗该候选，不补抽或重放。正式门型占比暂不能验收。
+- 下界从海平面上方 32 格附近向上下找洞层，门位要求 5×5 平台、无熔岩、至少一个方向平走 8 格可到 3×3 开阔地面。沿途脚部和头部都需净空。单格细路尽头、封墙、孤柱和熔岩海小平台均不合格。
+- 末地按水平距离大于 1024 格排除中心区，保留对角外岛，要求 5×5 稳固地面及折跃门净距。距离、水平通路和平台尺寸均为保守初值，待样区调校。
+- 每维度每刻最多处理一个候选区块。自然生成时只检查已加载地形。探测范围不齐时保留待处理记录，邻区块真正加载后再排队，不提前消耗候选。正式池与自然生成开关仍关闭。
 
-## 第二阶段：跨维度自然入口与安全选址
+## 下一轮隔离合测
 
-### 计划与队列（三维度分别管理）
+仅在已有开发标记的隔离测试世界、4 级管理员权限下操作。用备份副本验证旧档升级。无需启用正式池或自然入口。下列坐标为相对脚下向东 3 格，执行前确认该处平坦、有净空，且同维度 8 格内无旧验收门。
 
-- 新增 `SourceDimensions`（维度字符串、白名单、计划盐）。
-- `NaturalEntryPlan` 构造新增维度参数；**主世界盐为 0，候选布局逐字节不变**（既有 pending/attempt 与已放门兼容，由测试锁定）；下界/末地使用各自盐从同一世界种子推导独立布局，不与主世界共享候选。
-- 门型：主世界继续从配置权重抽样（行为不变）；下界/末地从 `DimensionDoorProfile` 权重抽样，槽 0 为余烬/回响专属门——候选 `type=null`、`door=EMBER/ECHO`，放置时跳过（attempt 已消耗、位置保留），不进入未注册方块路径。
-- `NaturalEntryEvents`：observed/queues/pin 标记改为 (server, dimension) 键，三个受管维度的 ChunkEvent 分别监听、分别入队；每 tick 每维度至多处理一个候选区块，主世界节奏不变；间距检查与"已放门过近"检查均限同维度。
-- `NaturalEntryConfig`：`policy(dimension)` 按维度构造——主世界用配置权重，下界/末地用 profile 权重（region/min/max/distance 仍共用配置）；各维度策略在存档中独立 pin，不互相覆写。
+1. 在下界顶层以下的开阔实地运行 `/expedition test entrance dark_oak_exits ~3 ~ ~`。记录实例 ID 与入口坐标。进入后正常离开，检查回到下界且位于可走洞层，避免熔岩、孤柱和基岩顶。重复进入应回到同一实例。若触发边狱，另记为分流样本。
+2. 在末地外岛平地运行 `/expedition test entrance camp_ii ~3 ~ ~`。核对进入 WDA 营地与返回原外岛，检查落脚点、岛缘和折跃门。末地主岛、下界封墙平台或熔岩孤块上的同类命令应拒绝放置。樱花门仅供主世界。
+3. 用 `/expedition audit snapshot <实例UUID>` 导出，核对锚点、入口维度、实例和玩家。通过正常退出与重进验证旧门、新门及修改仍在。两位玩家分别通过不同维度的门往返，核对独立记录。多人、断线、冷区块重试和特殊门关闭未实测前单列待验。
+4. 合并[两维度刷怪观察](DIMENSION_SPAWN_OBSERVATION.md)并记录首次生成和返回等待。固定验收门只复用最终选址与放置检查，不证明自然队列、候选密度、自动找层或正式概率。另在获准启用的隔离新世界验证自然生成与队列恢复，保留完整发布验收。
 
-### 选址规则
+## 静态验证
 
-- `NaturalEntranceSite.safeForDimension(level,pos,dimension)`：共同保守检查（3×3 实心地面、三格空气、无岩浆块/仙人掌/细雪/营火、无结构引用、世界边界与已加载区块）不变；下界/末地追加：
-  - **下界**：5×5 实心平台（门体+进出站位）；门柱 0..3 层与平台下方第二格无熔岩；至少一个主方向连续 8 格可步行实心地面（`NETHER_OPEN_GROUND_HORIZON`），熔岩海上的孤块、细柱与孤立小平台不满足。
-  - **末地**：仅外岛（|x|>1024 或 |z|>1024，`END_MAIN_ISLAND_RADIUS`）；5×5 实心平台（远离岛缘）；门周围 5 格半径、-1..3 层内无折跃门方块。
-  - 纯判定核心（`netherClearAt`/`endClearAt`）泛型化并参数化危险判定，活动世界适配层与测试夹具共用同一逻辑；检查只读已加载区块，不强制加载、不留区块加载票。
-- `NaturalEntranceFactory`/`ManagedEntrancePlacement`：入口 Site 按实际维度记录；放置校验改三维度白名单 + 按维度地形检查；入口写许可与保护登记复用既有 `ManagedBlockWrites`/`EntranceWritePolicy`。
-- `ManagedBlockWrites.protectedPosition` 白名单扩为三主维度 + 地牢维度；`NaturalGenerationRules.suppress` 扩为三主维度（enabled 时同时抑制三处的 DD gateway 与 WDA 自然结构）。
-
-### 分配与恢复
-
-- `WdaBuildQueue` 与 `NativeRoomProvider` 的口袋虚拟位置基准改按入口维度取源世界（DD 虚拟网格按源世界分区，已反编译核对 `VirtualLocation` 携带 world 字段、`DimensionalRegistry.pocketRegistry` 按世界分目录），深度 +1 语义与主世界平行；门入口在哪个维度，其口袋 rift 链就指回哪个维度。
-- `StateAuditCommands` 的入口核对按入口维度取对应 ServerLevel（`server.overworld().getGameTime()` 仍是服务器时间，保持）。
-
-## 验证
-
-- 新增测试：SourceDimensionsTest（3）、CrossDimensionAnchorsTest（7）、NaturalEntranceSiteRulesTest（7）、SafeLandingRulesTest（2）、NaturalEntryPlanTest +5、NaturalEntryPersistenceTest +4、NaturalGenerationRulesTest +1、StateAuditSnapshotTest +1；schema 断言 6→7 的既有测试同步更新。
-- 全量 **601 项测试通过，0 失败、0 错误、0 跳过**（原 572 + 本批净增 29），Gradle 编译、jar、reobfJar 成功。
-- 未安装、未启动游戏、未启用正式候选池与自然入口。余烬/回响门方块注册、模型、动画、粒子与贴图归 Codex；本批仅保留候选槽位与跳过语义。
-
-## 已知限制
-
-- 下界开阔地面步数（8）与末地主岛半径（1024）为保守初值，待样例调校。
-- 返回落点的下界/末地扩大搜索为 5×5 区块（80×80），阈值待实机观察。
-- 专属门候选跳过=位置保留；若正式接入时希望立即补齐历史位置，需要迁移（本轮不做，避免改变已 pin 布局）。
-- 诊断验收门（AcceptanceCommands/AcceptanceFixtures/GoldEntranceFactory）仍限主世界，跨维度诊断门待需要时扩展。
+JDK 17、Forge 47.4.10、Gradle 8.8 离线构建。基线 601 项通过，修复中 7 类 54 项定向测试通过，最终全量 124 类 615 项通过，失败、错误和跳过均为 0。新增 14 项覆盖逻辑高度、通路阻塞、末地边界、回退几何、持久化和开发门身份。编译、打包和重混淆成功。 复编基线与 DS 原回执的 JAR 字节数相同、哈希不同，未证明二进制相同。修复后产物指纹见本轮回执。没有实测 TPS 或加载耗时。

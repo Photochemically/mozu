@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import java.io.IOException;
 
-/** Records identity before touching blocks. Makes only an overworld entrance, never a destination pocket. */
+/** Records identity before touching blocks. Makes only a source entrance, never a destination pocket. */
 public final class NaturalEntranceFactory {
     private NaturalEntranceFactory(){}
     public static void validateBlocks() {

@@ -104,7 +104,7 @@ class NaturalEntryPlanTest {
         assertTrue(ember>0,"ember candidates appear");assertTrue(echo>0,"echo candidates appear");
         assertTrue(total>0);
     }
-    @Test void perDimensionSpacingRejectsWithinItsOwnPlanAndAcceptsForeignCandidates() {
+    @Test void perDimensionSpacingIsDeterministicAndRejectsForeignCandidates() {
         var policy=NaturalEntryPlan.Policy.defaults();
         var plan=new NaturalEntryPlan(51,policy,"minecraft:the_nether");
         var foreign=new NaturalEntryPlan(51,policy);
@@ -113,5 +113,11 @@ class NaturalEntryPlanTest {
         assertEquals(plan.survivesSpacing(candidate),new NaturalEntryPlan(51,policy,"minecraft:the_nether").survivesSpacing(candidate));
         var foreignCandidate=foreign.region(0,0).get(0);
         assertThrows(IllegalArgumentException.class,()->plan.survivesSpacing(foreignCandidate));
+    }
+    @Test void pinnedWeightsAlsoControlNonOverworldDraws() {
+        for(var dimension:List.of(SourceDimensions.NETHER,SourceDimensions.END)) {
+            var onlyGold=new NaturalEntryPlan(9,new NaturalEntryPlan.Policy(12,1,2,48,List.of(0,0,0,0,0,1,0)),dimension);
+            for(int x=-4;x<=4;x++)for(var c:onlyGold.region(x,1))assertEquals(NaturalEntryPlan.Type.GOLD,c.type());
+        }
     }
 }

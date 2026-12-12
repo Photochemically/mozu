@@ -1,6 +1,9 @@
 package dev.expedition.bridge.portal;
 
 import dev.expedition.bridge.domain.*;
+import dev.expedition.bridge.worldgen.NetherTerrain;
+import dev.expedition.bridge.worldgen.NaturalEntranceSite;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.core.*;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.BlockTags;
@@ -45,26 +48,78 @@ public final class SafeLanding {
     public static Optional<PortalRecord.Site> nether(ServerPlayer player,PortalRecord.Site anchor,long seed) {
         var world=player.server.getLevel(net.minecraft.world.level.Level.NETHER);
         if(world==null)return Optional.empty();
-        var area=ReturnArea.around(anchor);
-        var primary=searchArea(player,world,area,seed,p->clearOfLava(world::getBlockState,SafeLanding::isLava,p));
-        if(primary.isPresent())return primary;
-        // Source-dimension fallback: a wider deterministic search around the same anchor.
-        return searchArea(player,world,expand(area),seed,p->clearOfLava(world::getBlockState,SafeLanding::isLava,p));
+        return searchSource(player,world,anchor,seed,true);
     }
 
     /** The void has no floor: the end landing needs a solid 3x3 footing away from the island rim. */
     public static Optional<PortalRecord.Site> end(ServerPlayer player,PortalRecord.Site anchor,long seed) {
         var world=player.server.getLevel(net.minecraft.world.level.Level.END);
         if(world==null)return Optional.empty();
-        var area=ReturnArea.around(anchor);
-        var solid=worldSolidGround(world);
-        var primary=searchArea(player,world,area,seed,p->solidEndFooting(world::getBlockState,solid,p));
-        if(primary.isPresent())return primary;
-        return searchArea(player,world,expand(area),seed,p->solidEndFooting(world::getBlockState,solid,p));
+        return searchSource(player,world,anchor,seed,false);
     }
 
-    private static java.util.function.Predicate<BlockPos> worldSolidGround(ServerLevel world) {
-        return p->solidGround(world,world.getBlockState(p));
+    // Restore the actual entrance chunk even after a long visit or a restart. Prefer loaded
+    // terrain; if it is all unsafe, inspect at most one additional cold chunk per retry.
+    // This avoids synchronously generating a 5x5 area or retaining a permanent ticket.
+    private static Optional<PortalRecord.Site> searchSource(ServerPlayer player,ServerLevel world,PortalRecord.Site anchor,
+                                                            long seed,boolean nether) {
+        if(!world.getWorldBorder().isWithinBounds(new BlockPos(anchor.x(),anchor.y(),anchor.z())))return Optional.empty();
+        world.getChunk(anchor.x()>>4,anchor.z()>>4);
+        var primary=ReturnArea.around(anchor);
+        var outer=primary.expanded();
+        var missing=new LinkedHashSet<ChunkPos>();
+        int margin=Math.max(1,(int)Math.ceil(Math.max(player.getDimensions(Pose.STANDING).width,player.getBbWidth())/2.0));
+        if(!nether)margin=Math.max(margin,5);
+        final int clearance=margin;
+        java.util.function.BiFunction<Integer,Integer,Optional<PortalRecord.Site>> probe=(x,z)->{
+            var column=new BlockPos(x,anchor.y(),z);
+            if(!world.getWorldBorder().isWithinBounds(column))return Optional.empty();
+            var chunk=world.getChunkSource().getChunkNow(x>>4,z>>4);
+            if(chunk==null) {
+                missing.add(new ChunkPos(x>>4,z>>4));
+                return Optional.empty();
+            }
+            for(int cx=(x-clearance)>>4;cx<=(x+clearance)>>4;cx++)for(int cz=(z-clearance)>>4;cz<=(z+clearance)>>4;cz++)
+                if(world.getChunkSource().getChunkNow(cx,cz)==null)return Optional.empty();
+            if(!nether)return surface(player,world,x,z,p->solidEndFooting(world::getBlockState,
+                    q->solidGround(world,q),p) && NaturalEntranceSite.awayFromGateway(world,p));
+            var y=NetherTerrain.floor(world.getMinBuildHeight(),NetherTerrain.ceiling(world),anchor.y(),2,feet->{
+                var p=new BlockPos(x,feet,z);
+                if(!chunk.getBlockState(p).isAir() || !chunk.getBlockState(p.above()).isAir()
+                        || chunk.getBlockState(p.below()).isAir())return false;
+                return safe(player,world,p) && clearOfLava(world::getBlockState,SafeLanding::isLava,p)
+                        && hasOpenStep(world,p)
+                        && solidEndFooting(world::getBlockState,q->solidGround(world,q),p);
+            });
+            return y.isPresent()?Optional.of(new PortalRecord.Site(anchor.dimension(),x,y.getAsInt(),z)):Optional.empty();
+        };
+        var hit=primary.search(seed,null,probe);
+        if(hit.isPresent())return hit;
+        boolean restoredNeighbor=!missing.isEmpty();
+        if(restoredNeighbor) {
+            hit=probeOneChunk(world,seed,missing,probe);
+            if(hit.isPresent())return hit;
+        }
+        hit=outer.search(seed,primary,probe);
+        if(hit.isPresent() || restoredNeighbor || missing.isEmpty())return hit;
+        return probeOneChunk(world,seed,missing,probe);
+    }
+
+    private static Optional<PortalRecord.Site> probeOneChunk(ServerLevel world,long seed,Set<ChunkPos> missing,
+            java.util.function.BiFunction<Integer,Integer,Optional<PortalRecord.Site>> probe) {
+        // Rotate which missing chunk is inspected on a later retry without changing the travel outcome.
+        var cold=missing.stream().skip(Math.floorMod(world.getGameTime(),missing.size())).findFirst().orElseThrow();
+        world.getChunk(cold.x,cold.z);
+        return new ReturnArea(cold.getMinBlockX(),cold.getMinBlockZ(),cold.getMaxBlockX(),cold.getMaxBlockZ())
+                .search(seed,null,probe);
+    }
+
+    private static boolean hasOpenStep(ServerLevel world,BlockPos feet) {
+        for(var direction:Direction.Plane.HORIZONTAL) {
+            var step=feet.relative(direction);
+            if(world.getBlockState(step).isAir() && world.getBlockState(step.above()).isAir())return true;
+        }
+        return false;
     }
 
     public static Optional<PortalRecord.Site> limbo(ServerPlayer player,PortalRecord.Site anchor,long seed) {
@@ -81,7 +136,7 @@ public final class SafeLanding {
         return true;
     }
     private static boolean isLava(BlockState state) {
-        return state!=null && state.getBlock()==Blocks.LAVA;
+        return state!=null && state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA);
     }
 
     /** A full 3x3 sturdy floor under the landing: nowhere to fall into the void from the first step. */
@@ -93,28 +148,16 @@ public final class SafeLanding {
         return true;
     }
 
-    private static boolean solidGround(ServerLevel world,BlockState state) {
-        return state!=null && state.isFaceSturdy(world,BlockPos.ZERO,Direction.UP)
-                && Block.isShapeFullBlock(state.getCollisionShape(world,BlockPos.ZERO))
+    private static boolean solidGround(ServerLevel world,BlockPos pos) {
+        var state=world.getBlockState(pos);
+        return state.isFaceSturdy(world,pos,Direction.UP) && state.isCollisionShapeFullBlock(world,pos)
                 && !(state.getBlock() instanceof FallingBlock) && !state.is(BlockTags.LEAVES)
-                && state.getFluidState().isEmpty();
-    }
-
-    private static ReturnArea expand(ReturnArea area) {
-        return new ReturnArea(area.minX()-16,area.minZ()-16,area.maxX()+16,area.maxZ()+16);
+                && !state.is(Blocks.BEDROCK) && !hazardous(state) && state.getFluidState().isEmpty();
     }
 
     private static Optional<PortalRecord.Site> searchArea(ServerPlayer player,ServerLevel world,ReturnArea area,long seed,
                                                           java.util.function.Predicate<BlockPos> extra) {
-        int[] columns=new int[48*48];for(int i=0;i<columns.length;i++)columns[i]=i;
-        var random=new Random(seed);
-        for(int i=columns.length-1;i>0;i--){int j=random.nextInt(i+1),v=columns[i];columns[i]=columns[j];columns[j]=v;}
-        for(int column:columns) {
-            int x=area.minX()+column%48,z=area.minZ()+column/48;
-            var found=surface(player,world,x,z,extra);
-            if(found.isPresent())return found;
-        }
-        return Optional.empty(); // Caller keeps the player in place and the same pending operation.
+        return area.search(seed,null,(x,z)->surface(player,world,x,z,extra));
     }
 
     public static Optional<PortalRecord.Site> nearConnection(ServerPlayer player,ServerLevel world,BlockPos door,BlockBounds allowed) {

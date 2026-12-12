@@ -83,4 +83,23 @@ class NaturalEntryPersistenceTest {
         assertEquals(NaturalEntryPlan.Policy.defaults(),data.naturalPolicy("minecraft:overworld"));
         assertEquals(netherAlternative,data.naturalPolicy("minecraft:the_nether"));
     }
+    @Test void invalidDimensionListsAndMissingChunkIdsDoNotBecomeEmptyOrChunkZero() {
+        var data=new ExpeditionSavedData();
+        data.initializeNaturalPolicy(NaturalEntryPlan.Policy.defaults());data.naturalPending(1234,true);
+        var valid=data.save(new CompoundTag());
+        for(String key:List.of("NaturalPolicies","PendingChunks","NaturalAttempts")) {
+            var corrupt=valid.copy();corrupt.putString(key,"damaged");
+            assertThrows(IllegalArgumentException.class,()->ExpeditionSavedData.load(corrupt));
+        }
+        valid.getList("PendingChunks",10).getCompound(0).remove("Chunk");
+        assertThrows(IllegalArgumentException.class,()->ExpeditionSavedData.load(valid));
+    }
+    @Test void savedEndProfileIsUsedForRealDrawsAfterReconfiguration() {
+        var data=new ExpeditionSavedData();var dim="minecraft:the_end";
+        data.initializeNaturalPolicy(dim,new NaturalEntryPlan.Policy(12,1,2,48,List.of(0,0,0,0,0,0,1)));
+        var loaded=ExpeditionSavedData.load(data.save(new CompoundTag()));
+        var pinned=loaded.initializeNaturalPolicy(dim,NaturalEntryPlan.Policy.defaults());
+        for(var candidate:new NaturalEntryPlan(3,pinned,dim).region(10,10))
+            assertEquals(NaturalEntryPlan.Type.UNSTABLE,candidate.type());
+    }
 }

@@ -172,4 +172,18 @@ class AcceptanceFixturesTest {
         assertEquals(feet,shifted.firstFreeY()-shifted.building().minY());
         assertTrue(shifted.completeBounds().contains(shifted.entryX(),shifted.firstFreeY()+1,shifted.entryZ()));
     }
+    @Test void isolatedFixturesUseDimensionSpecificIdsAndKeepCherryInTheOverworld() {
+        var nether=new PortalRecord.Site("minecraft:the_nether",site.x(),site.y(),site.z());
+        var end=new PortalRecord.Site("minecraft:the_end",site.x(),site.y(),site.z());
+        for(var fixture:AcceptanceFixtures.all()) {
+            if(fixture.door()==NaturalEntryPlan.Type.CHERRY) {
+                assertThrows(IllegalArgumentException.class,()->fixture.record(nether,42));
+                assertThrows(IllegalArgumentException.class,()->fixture.record(end,42));
+            } else {
+                var a=fixture.record(nether,42);var b=fixture.record(end,42);
+                assertNotEquals(fixture.record(site,42).id(),a.id());assertNotEquals(a.id(),b.id());
+                assertEquals(nether,a.entrance());assertEquals(end,b.entrance());
+            }
+        }
+    }
 }

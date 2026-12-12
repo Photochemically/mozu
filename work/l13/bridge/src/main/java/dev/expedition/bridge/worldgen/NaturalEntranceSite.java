@@ -18,21 +18,47 @@ public final class NaturalEntranceSite {
     /** Nether platforms must reach open ground this many blocks in at least one cardinal direction. */
     public static final int NETHER_OPEN_GROUND_HORIZON=8;
 
+    // A missing neighbor is not a failed placement. Wait for a real load event; never
+    // ask the generator for a chunk merely to check a route or an end gateway.
+    static boolean probeReady(String dimension,int x,int z,java.util.function.BiPredicate<Integer,Integer> loaded) {
+        int radius=switch(dimension) {
+            case SourceDimensions.NETHER -> NETHER_OPEN_GROUND_HORIZON+1;
+            case SourceDimensions.END -> 5;
+            default -> 1;
+        };
+        for(int cx=(x-radius)>>4;cx<=(x+radius)>>4;cx++)
+            for(int cz=(z-radius)>>4;cz<=(z+radius)>>4;cz++)
+                if(!loaded.test(cx,cz))return false;
+        return true;
+    }
+
     /** Overworld-only entry preserved for the main-world layout and its callers. */
     public static Optional<BlockPos> find(ServerLevel level,int x,int z) {
         return findForDimension(level,x,z,SourceDimensions.OVERWORLD);
     }
 
     public static Optional<BlockPos> findForDimension(ServerLevel level,int x,int z,String dimension) {
-        if(level.getChunkSource().getChunkNow(Math.floorDiv(x,16),Math.floorDiv(z,16))==null)return Optional.empty();
+        if(!level.dimension().location().toString().equals(dimension))return Optional.empty();
+        var chunk=level.getChunkSource().getChunkNow(Math.floorDiv(x,16),Math.floorDiv(z,16));
+        if(chunk==null)return Optional.empty();
+        if(SourceDimensions.NETHER.equals(dimension)) {
+            // Find a real cavity below the roof. Do cheap checks first, before probing the platform.
+            var y=NetherTerrain.floor(level.getMinBuildHeight(),NetherTerrain.ceiling(level),level.getSeaLevel()+32,4,feet->{
+                var p=new BlockPos(x,feet,z);
+                return chunk.getBlockState(p).isAir() && !chunk.getBlockState(p.below()).isAir()
+                        && safeForDimension(level,p,dimension);
+            });
+            return y.isPresent()?Optional.of(new BlockPos(x,y.getAsInt(),z)):Optional.empty();
+        }
         int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z);
         var pos=new BlockPos(x,y,z);return safeForDimension(level,pos,dimension)?Optional.of(pos):Optional.empty();
     }
 
     public static boolean safeForDimension(ServerLevel level,BlockPos pos,String dimension) {
-        if(!SourceDimensions.isManagedEntrance(dimension) || !safe(level,pos))return false;
+        if(!SourceDimensions.isManagedEntrance(dimension) || !level.dimension().location().toString().equals(dimension)
+                || !safe(level,pos))return false;
         return switch(dimension) {
-            case SourceDimensions.NETHER -> netherClearAt(level,pos);
+            case SourceDimensions.NETHER -> pos.getY()+3<NetherTerrain.ceiling(level) && netherClearAt(level,pos);
             case SourceDimensions.END -> endClearAt(level,pos);
             default -> true;
         };
@@ -63,12 +89,12 @@ public final class NaturalEntranceSite {
         return netherClearAt(level::getBlockState,
                 p->{var s=level.getBlockState(p);return solidFloor(s) && s.isFaceSturdy(level,p,Direction.UP) && s.isCollisionShapeFullBlock(level,p);},
                 p->level.getWorldBorder().isWithinBounds(p) && level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4)!=null,
-                NaturalEntranceSite::isLava,pos);
+                NaturalEntranceSite::isLava,BlockState::isAir,pos);
     }
 
     /** Pure decision core; {@code solid}, {@code available} and {@code lava} adapt it to a live level or a test fixture. */
     static <T> boolean netherClearAt(Function<BlockPos,T> block,java.util.function.Predicate<BlockPos> solid,
-                                     java.util.function.Predicate<BlockPos> available,java.util.function.Predicate<T> lava,BlockPos pos) {
+                                     java.util.function.Predicate<BlockPos> available,java.util.function.Predicate<T> lava,java.util.function.Predicate<T> clear,BlockPos pos) {
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++) {
             var column=pos.offset(dx,0,dz);
             if(!available.test(column) || !solid.test(column.below()))return false;
@@ -79,9 +105,22 @@ public final class NaturalEntranceSite {
             boolean open=true;
             for(int step=1;step<=NETHER_OPEN_GROUND_HORIZON;step++) {
                 var at=pos.offset(d[0]*step,0,d[1]*step);
-                if(!available.test(at) || !solid.test(at.below()) || lava.test(block.apply(at)) || lava.test(block.apply(at.above()))){open=false;break;}
+                if(!available.test(at) || !solid.test(at.below())
+                        || !clear.test(block.apply(at)) || !clear.test(block.apply(at.above()))
+                        || lava.test(block.apply(at.below(2)))){open=false;break;}
             }
-            if(open)return true;
+            // A single-file spur ending over a lava sea is not a route to open ground.
+            if(open) {
+                var end=pos.offset(d[0]*NETHER_OPEN_GROUND_HORIZON,0,d[1]*NETHER_OPEN_GROUND_HORIZON);
+                for(int dx=-1;dx<=1 && open;dx++)for(int dz=-1;dz<=1;dz++) {
+                    var at=end.offset(dx,0,dz);
+                    if(!available.test(at) || !solid.test(at.below()) || !clear.test(block.apply(at))
+                            || !clear.test(block.apply(at.above())) || lava.test(block.apply(at.below(2)))) {
+                        open=false;break;
+                    }
+                }
+                if(open)return true;
+            }
         }
         return false;
     }
@@ -99,22 +138,37 @@ public final class NaturalEntranceSite {
 
     static <T> boolean endClearAt(Function<BlockPos,T> block,java.util.function.Predicate<BlockPos> solid,
                                    java.util.function.Predicate<BlockPos> available,java.util.function.Predicate<T> gateway,BlockPos pos) {
-        if(Math.abs(pos.getX())<=END_MAIN_ISLAND_RADIUS && Math.abs(pos.getZ())<=END_MAIN_ISLAND_RADIUS)return false;
+        if((long)pos.getX()*pos.getX()+(long)pos.getZ()*pos.getZ()<=(long)END_MAIN_ISLAND_RADIUS*END_MAIN_ISLAND_RADIUS)return false;
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++) {
             var column=pos.offset(dx,0,dz);
             if(!available.test(column) || !solid.test(column.below()))return false;
         }
-        for(int dx=-5;dx<=5;dx++)for(int dz=-5;dz<=5;dz++)for(int dy=-1;dy<=3;dy++)
-            if(gateway.test(block.apply(pos.offset(dx,dy,dz))))return false;
+        return awayFromGateway(block,available,gateway,pos);
+    }
+
+    public static boolean awayFromGateway(ServerLevel world,BlockPos pos) {
+        return awayFromGateway(world::getBlockState,p->world.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4)!=null,
+                s->s.is(Blocks.END_GATEWAY),pos);
+    }
+
+    private static <T> boolean awayFromGateway(Function<BlockPos,T> block,java.util.function.Predicate<BlockPos> available,
+                                               java.util.function.Predicate<T> gateway,BlockPos pos) {
+        for(int dx=-5;dx<=5;dx++)for(int dz=-5;dz<=5;dz++) {
+            var column=pos.offset(dx,0,dz);
+            if(!available.test(column))return false;
+            for(int dy=-1;dy<=3;dy++)if(gateway.test(block.apply(column.above(dy))))return false;
+        }
         return true;
     }
 
     private static boolean solidFloor(BlockState state) {
         return state!=null && !(state.getBlock() instanceof FallingBlock) && !state.is(BlockTags.LEAVES)
-                && state.getFluidState().isEmpty() && !isLava(state);
+                && state.getFluidState().isEmpty() && !isLava(state) && !state.is(Blocks.BEDROCK)
+                && !state.is(Blocks.MAGMA_BLOCK) && !state.is(Blocks.CACTUS) && !state.is(Blocks.POWDER_SNOW)
+                && !(state.getBlock() instanceof CampfireBlock);
     }
 
     private static boolean isLava(BlockState state) {
-        return state!=null && state.getBlock()==Blocks.LAVA;
+        return state!=null && state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA);
     }
 }

@@ -47,8 +47,8 @@ public final class NaturalEntryPlan {
         this.salt=SourceDimensions.planSalt(dimension);
         var profile=SourceDimensions.profile(dimension);
         this.firstDoor=profile.first();
-        // The overworld keeps sampling from its configurable policy; other dimensions reuse the approved profiles.
-        this.typeWeights=dimension.equals(SourceDimensions.OVERWORLD)?policy.weights():profile.weights();
+        // Profiles supply defaults when a world is initialized. Never bypass its saved weights.
+        this.typeWeights=policy.weights();
     }
     public String dimension(){return dimension;}
     public List<Candidate> region(int x,int z) {
@@ -56,7 +56,7 @@ public final class NaturalEntryPlan {
         var random=new Random(cell);int count=policy.minAttempts()+random.nextInt(policy.maxAttempts()-policy.minAttempts()+1);
         var out=new ArrayList<Candidate>();
         for(int i=0;i<count;i++) {
-            // Keep the entire safety footprint inside one chunk, without favoring any door type.
+            // Keep the 5x5 platform inside the chunk. Longer safety probes must check neighbor availability.
             int px=Math.toIntExact(((long)x*policy.regionChunks()+random.nextInt(policy.regionChunks()))*16+2+random.nextInt(12));
             int pz=Math.toIntExact(((long)z*policy.regionChunks()+random.nextInt(policy.regionChunks()))*16+2+random.nextInt(12));
             long key=mix(cell^mix(i+1));var typeRandom=new Random(mix(key^0x54595045L));

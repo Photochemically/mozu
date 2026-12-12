@@ -16,7 +16,10 @@ public final class AcceptanceFixtures {
             "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))));
     public record Fixture(String id,NaturalEntryPlan.Type door,DungeonCatalog.Choice choice,int minimumPocketHeight,String purpose) {
         public PortalRecord record(PortalRecord.Site entrance,long seed) {
-            if(!entrance.dimension().equals("minecraft:overworld"))throw new IllegalArgumentException("Test entrance must be in overworld");
+            if(!SourceDimensions.isManagedEntrance(entrance.dimension()))
+                throw new IllegalArgumentException("验收门仅供主世界、下界或末地");
+            if(door==NaturalEntryPlan.Type.CHERRY && !SourceDimensions.OVERWORLD.equals(entrance.dimension()))
+                throw new IllegalArgumentException("樱花门仅在主世界测试");
             var key="expedition-acceptance-v1|"+id+"|"+entrance.key()+"|"+seed;
             var record=new PortalRecord(UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)),door.kind,door.tier,entrance,seed);
             if(choice!=null)record.selectContent(choice);

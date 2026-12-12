@@ -66,9 +66,16 @@ public final class NaturalEntryEvents {
         var dimensionQueues=queues.computeIfAbsent(server,s->new LinkedHashMap<>());
         if(incoming!=null)for(int i=0;i<64;i++) {
             var load=incoming.poll();if(load==null)break;
-            if(plan.chunk(ChunkPos.getX(load.chunk()),ChunkPos.getZ(load.chunk())).isEmpty())continue;
-            if(load.fresh())data.naturalPending(dimension,load.chunk(),true);
-            if(data.naturalPending(dimension,load.chunk()))dimensionQueues.computeIfAbsent(dimension,d->new LinkedHashSet<>()).add(load.chunk());
+            int x=ChunkPos.getX(load.chunk()),z=ChunkPos.getZ(load.chunk());
+            if(load.fresh() && !plan.chunk(x,z).isEmpty())data.naturalPending(dimension,load.chunk(),true);
+            // A newly available neighbor can complete a deferred probe. Only already
+            // journaled chunks may be retried, never an old unexplored proposal.
+            int reach=dimension.equals(SourceDimensions.OVERWORLD)?0:1;
+            for(int dx=-reach;dx<=reach;dx++)for(int dz=-reach;dz<=reach;dz++) {
+                var pending=ChunkPos.asLong(x+dx,z+dz);
+                if(data.naturalPending(dimension,pending))
+                    dimensionQueues.computeIfAbsent(dimension,d->new LinkedHashSet<>()).add(pending);
+            }
         }
         var queue=dimensionQueues.get(dimension);if(queue==null || queue.isEmpty())return true;
         // One candidate chunk per tick per dimension; no getChunk/force-load calls for abandoned work.
@@ -76,8 +83,14 @@ public final class NaturalEntryEvents {
         var chunk=level.getChunkSource().getChunkNow(ChunkPos.getX(key),ChunkPos.getZ(key));if(chunk==null)return true;
         try {
             if(!DungeonCatalogLoader.current().enabled())return true; // Keep pending metadata for a later load; never select an alternative pool.
+            boolean deferred=false;
             for(var candidate:plan.chunk(chunk.getPos().x,chunk.getPos().z)) {
                 if(data.naturalAttempted(candidate.id()))continue;
+                if(candidate.type()!=null && !NaturalEntranceSite.probeReady(dimension,candidate.x(),candidate.z(),
+                        (x,z)->level.getChunkSource().getChunkNow(x,z)!=null)) {
+                    deferred=true;
+                    continue;
+                }
                 data.recordNaturalAttempt(candidate.id());PortalCheckpoint.write(server,data);
                 if(!plan.survivesSpacing(candidate))continue;
                 boolean nearby=data.records().stream().anyMatch(p->p.entrance().dimension().equals(dimension)
@@ -92,7 +105,7 @@ public final class NaturalEntryEvents {
                 var site=NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension);if(site.isEmpty())continue;
                 NaturalEntranceFactory.place(level,site.get(),candidate);
             }
-            data.naturalPending(dimension,key,false);
+            if(!deferred)data.naturalPending(dimension,key,false);
         } catch(Exception failure) {
             // Consumed attempt and any allocated identity stay intact; never replay a partially written entrance.
             ExpeditionBridge.LOGGER.error("Natural entrance chunk {} in {} failed; retained attempt journal, no automatic rebuild",chunk.getPos(),dimension,failure);

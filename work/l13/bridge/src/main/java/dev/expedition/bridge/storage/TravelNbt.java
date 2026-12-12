@@ -11,9 +11,11 @@ final class TravelNbt {
         if(op.landing()!=null)tag.put("Landing",PortalNbt.site(op.landing()));
         return tag;
     }
-    static TravelOperation read(CompoundTag tag) {
-        return new TravelOperation(tag.getUUID("Id"),tag.getUUID("Player"),tag.getUUID("Portal"),TravelRoute.valueOf(tag.getString("Route")),
-                PortalNbt.readSite(tag.getCompound("Source")),PortalNbt.readSite(tag.getCompound("Anchor")),
+    static TravelOperation read(CompoundTag tag) {return read(tag,false);}
+    static TravelOperation read(CompoundTag tag,boolean legacyOverworld) {
+        var route=TravelRoute.valueOf(tag.getString("Route"));
+        return new TravelOperation(tag.getUUID("Id"),tag.getUUID("Player"),tag.getUUID("Portal"),route,
+                PortalNbt.readSite(tag.getCompound("Source")),PortalNbt.readAnchor(tag.getCompound("Anchor"),legacyOverworld && !route.living()),
                 TravelOperation.Outcome.valueOf(tag.getString("Outcome")),TravelOperation.State.valueOf(tag.getString("State")),
                 tag.contains("Landing",Tag.TAG_COMPOUND)?PortalNbt.readSite(tag.getCompound("Landing")):null,tag.getLong("ReleaseAfter"));
     }

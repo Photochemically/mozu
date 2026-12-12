@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-12",
+  "baseCommit": "88f2d2bc68d0a3764d783d9e2986d9e489641d5d",
+  "scope": "Source-dimension review, Nether logical ceiling, End gateway and island checks, chunk readiness, complete fallback geometry, saved weights, legacy anchors and isolated fixtures",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "baseRebuild": {
+    "tests": 601,
+    "classes": 124,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "bytes": 1005517,
+    "sha256": "8274438c2077f45de49c835e873f024e16fec0425e0526a41f7ab5dfce1d3803",
+    "note": "Rebuilt artifact differs in hash from the original receipt. Original binary equivalence not established."
+  },
+  "targeted": {
+    "tests": 54,
+    "classes": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "build": "SUCCESS",
+  "buildTask": "offline build (compileJava, compileTestJava, test, jar, reobfJar)",
+  "testsRunForThisBuild": 615,
+  "testClasses": 124,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "newTests": 14,
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1011908,
+  "sha256": "608199b672a2e94096c29871f1f717f9a682f1aa7a8433db3571429ea18e02ab",
+  "saveSchema": 7,
+  "installed": false,
+  "runtimeTested": false,
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false
+}
