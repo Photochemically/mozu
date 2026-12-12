@@ -1,6 +1,13 @@
 # 下界与末地自然刷怪观测
 
-2026-12-12 修订，导出格式 `reportSchema: 2`。只在标记为开发世界的隔离存档中使用。经过静态审查和离线测试，仍待实际加载 Mixin、自然生成和导出验证。未改 BiC、神化、主世界守卫、口袋名册或生成权重。
+2026-12-12 修订，导出格式 `reportSchema: 2`。仅在已标记的隔离开发世界中使用。未改 BiC、神化、主世界守卫、口袋名册或生成权重。
+
+## 进档崩溃及复测
+
+- **复现**　9c9e94d 在主世界加载已保存实体时，Forge 事件总线尝试把 DimensionSpawnWatch 的监听器强制转换为 PocketSpawnWatch 的监听器。无需执行观测命令即可触发，停服回调也报错。
+- **原因**　EventBus 6.0.5 生成的包装类名只使用包名、监听类短名、方法名和事件短名。两个同包嵌套类都叫 Events，导致 joining、position、reload、stopped 同名。两个 tick 的事件类型不同。
+- **修复**　改用 PocketSpawnEvents 和 DimensionSpawnEvents。SpawnWatchListenerTest 使用实际 Forge 命名函数复现冲突，再创建并调用两组未开启窗口的监听器。新旧 JAR 对照均有 15 个监听类、44 项订阅，冲突从 4 降至 0。离线调用未覆盖完整 ModLauncher 和真实事件对象。
+- **下一次启动**　进入原隔离测试存档，先确认主世界实体正常加载。执行下方 start、status，完成样区观测、stop 和 export，再按原计划复测营地。退回主菜单后检查停服日志，重进确认 schema 7 持久化。未完成前不判通过。
 
 ## 1. 用途与操作
 

@@ -1,6 +1,6 @@
 # 下一任务：三维度安全返回与刷怪合测，专属门接入
 
-2026-12-12 已复核 `88f2d2b`，修复下界基岩顶、回退漏区、通道与邻区块检查、存档策略和旧返回锚点。见[跨维度说明与隔离合测](work/l13/CROSS_DIMENSION_ENTRIES.md)及[本轮回执](work/l13/audit/cross-dimension-review-build.json)。未安装、未实机，正式池与自然入口关闭。
+2026-12-12 先复测隔离存档加载和事件派发。9c9e94d 在实体加载时因两组同名监听器崩溃，修复版已安装至隔离实例，尚未实机复验。先确认可进主世界、开关自然观测窗口和正常退档，再继续[跨维度合测](work/l13/CROSS_DIMENSION_ENTRIES.md)及[刷怪观测](work/l13/DIMENSION_SPAWN_OBSERVATION.md)。正式池和自然入口保持关闭。
 
 后续按以下顺序安排。
 1. 合并[跨维度返回](work/l13/CROSS_DIMENSION_ENTRIES.md)和[自然刷怪观察](work/l13/DIMENSION_SPAWN_OBSERVATION.md)。先用下界 `dark_oak_exits`、末地外岛 `camp_ii` 对照，记录拒绝位置、成功落点、存档重载和返回耗时。多人、冷区块及真实自然生成分别验收。

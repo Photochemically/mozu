@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-12",
+  "baseCommit": "9c9e94db13b20cd5f449bc4ba89c474421192bd1",
+  "scope": "Resolve nested listener class name collisions in Forge EventBus 6.0.5 during saved-entity loading and server shutdown",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "build": "SUCCESS",
+  "buildTask": "offline build (test, jar, reobfJar)",
+  "testClasses": 125,
+  "testsRunForThisBuild": 617,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "newTests": 2,
+  "offlineVerification": {
+    "listenerClasses": 15,
+    "subscribers": 44,
+    "conflictingWrappersBefore": [
+      "position",
+      "joining",
+      "reload",
+      "stopped"
+    ],
+    "conflictingWrappersAfter": [],
+    "watchCallbacksInvokedWithoutWorld": 11
+  },
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1011987,
+  "sha256": "20d80852e7d886c977a701fa6bace8396d5498de68575642f6895b9e422d5f35",
+  "isolatedInstallVerified": true,
+  "productionInstalled": false,
+  "runtimeTested": false,
+  "acceptance": "Original build crashed at world load. Fixed artifact pending world re-entry, natural spawn observation and clean shutdown.",
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false
+}

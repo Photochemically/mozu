@@ -210,7 +210,7 @@ public final class PocketSpawnWatch {
         endTick = level.getGameTime();
     }
 
-    public static final class Events {
+    public static final class PocketSpawnEvents {
         @SubscribeEvent public void position(MobSpawnEvent.PositionCheck event) {
             var w = window;
             if (w != null && w.current != null && w.current.mob == event.getEntity() && event.getSpawnType() == MobSpawnType.NATURAL)

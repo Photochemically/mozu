@@ -113,7 +113,7 @@ class DimensionSpawnHookContractTest {
     }
 
     @Test void observationDoesNotModifyListsVotesOrDrawAgain() throws Exception {
-        for (var type : List.of("DimensionSpawnWatch", "DimensionSpawnWatch$Events")) {
+        for (var type : List.of("DimensionSpawnWatch", "DimensionSpawnWatch$DimensionSpawnEvents")) {
             var node = read("dev/expedition/bridge/diagnostics/" + type);
             for (var method : node.methods) for (var insn : method.instructions) {
                 if (insn instanceof MethodInsnNode call)

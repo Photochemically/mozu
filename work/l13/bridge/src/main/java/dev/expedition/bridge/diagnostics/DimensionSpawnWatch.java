@@ -412,7 +412,7 @@ public final class DimensionSpawnWatch {
         return json;
     }
 
-    public static final class Events {
+    public static final class DimensionSpawnEvents {
         @SubscribeEvent public void placement(MobSpawnEvent.SpawnPlacementCheck event) {
             DimensionSpawnWatch.placement(event);
         }

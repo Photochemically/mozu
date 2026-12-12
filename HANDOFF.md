@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-12 请先读 [PROJECT.md](PROJECT.md)、[PROGRESS.md](PROGRESS.md) 和 [NEXT_TASK.md](NEXT_TASK.md)。三维度返回与选址修复已通过离线验证，待[隔离合测](work/l13/CROSS_DIMENSION_ENTRIES.md)。性能专项列入[路线图](ROADMAP.md)。
+2026-12-12 先读 [PROJECT.md](PROJECT.md)、[PROGRESS.md](PROGRESS.md) 和 [NEXT_TASK.md](NEXT_TASK.md)。当前先验证[进档崩溃修复](work/l13/DIMENSION_SPAWN_OBSERVATION.md)，再继续[跨维度隔离合测](work/l13/CROSS_DIMENSION_ENTRIES.md)。性能专项见[路线图](ROADMAP.md)。
 
 2026-12-12 接力请先读[本批验证结果](PROGRESS.md)和[下一步](NEXT_TASK.md)。[自然刷怪报告 v2](work/l13/DIMENSION_SPAWN_OBSERVATION.md)待隔离合测。[三维度权重与专属门资源](work/l13/FORMAL_TIERS.md)已入库，三维度放置与来源维度返回已静态接入（未实机）。
 
