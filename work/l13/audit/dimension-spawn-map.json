@@ -1,0 +1,1624 @@
+{
+  "jar": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+  "generatedAt": "2026-12-12T07:25:15.708Z",
+  "entities": [
+    {
+      "entity": "born_in_chaos_v1:baby_skeleton",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/baby_skeleton_biome_modifier.json",
+      "weight": 25,
+      "minCount": 1,
+      "maxCount": 2,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "BabySkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "BABYSKELETONSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "soul_sand_valley",
+        "plains"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "soul_sand_valley"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:baby_spider",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/baby_spider_biome_modifier.json",
+      "weight": 16,
+      "minCount": 3,
+      "maxCount": 5,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "BabySpiderSpawnProProcedure",
+      "gamerule": "BABY_SPIDER_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:barrel_zombie",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/barrel_zombie_biome_modifier.json",
+      "weight": 25,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "ZombiesinaBarrelNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "ZOMBIESINABARRELSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [],
+      "acceptanceTags": [
+        "minecraft:is_ocean",
+        "minecraft:is_river",
+        "minecraft:has_structure/swamp_hut",
+        "minecraft:is_beach"
+      ],
+      "acceptanceBiomes": [
+        "beach",
+        "river",
+        "mangrove_swamp"
+      ],
+      "overworld": false,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:bloody_gadfly",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/bloody_gadfly_biome_modifier.json",
+      "weight": 15,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "GadflyPriProcedure",
+      "gamerule": "BLOODY_GADFLY_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [],
+      "acceptanceTags": [
+        "minecraft:is_river",
+        "minecraft:has_structure/swamp_hut",
+        "minecraft:is_beach",
+        "minecraft:is_swamp"
+      ],
+      "acceptanceBiomes": [
+        "beach",
+        "river",
+        "mangrove_swamp"
+      ],
+      "overworld": false,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:bone_imp",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/bone_imp_biome_modifier.json",
+      "weight": 25,
+      "minCount": 1,
+      "maxCount": 2,
+      "modifierBiomes": [
+        "basalt_deltas",
+        "nether_wastes"
+      ],
+      "procedure": "BoneImpNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "BONEIMPSPAWN",
+      "lightRule": "none",
+      "exclusionBiomes": [],
+      "acceptanceTags": [],
+      "acceptanceBiomes": [],
+      "overworld": false,
+      "overworldViaTags": false,
+      "netherBiomes": [
+        "basalt_deltas",
+        "nether_wastes"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:bonescaller",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/bonescaller_biome_modifier.json",
+      "weight": 11,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "BonescallerNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "BONESCALLERSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "soul_sand_valley"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "soul_sand_valley"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:corpse_fish",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/corpse_fish_biome_modifier.json",
+      "weight": 7,
+      "minCount": 3,
+      "maxCount": 5,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "CorpseFishPriProcedure",
+      "gamerule": "CORPSE_FISH_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [],
+      "acceptanceTags": [
+        "minecraft:is_river",
+        "minecraft:is_swamp",
+        "minecraft:is_beach",
+        "minecraft:has_structure/ocean_ruin_cold",
+        "minecraft:has_structure/ocean_ruin_warm",
+        "minecraft:has_structure/shipwreck",
+        "minecraft:more_frequent_drowned_spawns"
+      ],
+      "acceptanceBiomes": [
+        "plains",
+        "beach",
+        "river"
+      ],
+      "overworld": true,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:corpse_fly",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/corpse_fly_biome_modifier.json",
+      "weight": 12,
+      "minCount": 1,
+      "maxCount": 3,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "CorpseflyPriProcedure",
+      "gamerule": "CORPSE_FLY_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes",
+        "alexscaves:forlorn_hollows"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:dark_vortex",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/dark_vortex_biome_modifier.json",
+      "weight": 14,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "DarkVortexSProcedure",
+      "gamerule": "DARKVORTEXSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:decaying_zombie",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/decaying_zombie_biome_modifier.json",
+      "weight": 30,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "DecayingZombieNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "DECAYINGZOMBIESPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes",
+        "alexscaves:toxic_caves"
+      ],
+      "acceptanceBiomes": [
+        "plains"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:decrepit_skeleton",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/decrepit_skeleton_biome_modifier.json",
+      "weight": 20,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "DecrepitSkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "DECREPITSKELETONSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "soul_sand_valley",
+        "plains"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "soul_sand_valley"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:dire_hound_leader",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/dire_hound_leader_biome_modifier.json",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "DreadHoundSpProcedure",
+      "gamerule": "DREADHOUNDSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:door_knight",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/door_knight_biome_modifier.json",
+      "weight": 13,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "ZombieswithDoorNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "DOORKNIGHTSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes",
+        "alexscaves:toxic_caves"
+      ],
+      "acceptanceBiomes": [
+        "plains"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:dread_hound",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/dread_hound_biome_modifier.json",
+      "weight": 15,
+      "minCount": 3,
+      "maxCount": 5,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "DreadHoundSpProcedure",
+      "gamerule": "DREADHOUNDSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:fallen_chaos_knight",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/fallen_chaos_knight_biome_modifier.json",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "FallenChaosKnightSProcedure",
+      "gamerule": "FALLENCHAOSKNIGHTSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:firelight",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/firelight_biome_modifier.json",
+      "weight": 15,
+      "minCount": 1,
+      "maxCount": 3,
+      "modifierBiomes": [
+        "crimson_forest",
+        "nether_wastes"
+      ],
+      "procedure": "FirelightNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "FIRELIGHTSPAWN",
+      "lightRule": "none",
+      "exclusionBiomes": [],
+      "acceptanceTags": [],
+      "acceptanceBiomes": [],
+      "overworld": false,
+      "overworldViaTags": false,
+      "netherBiomes": [
+        "crimson_forest",
+        "nether_wastes"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:glutton_fish",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/glutton_fish_biome_modifier.json",
+      "weight": 2,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "GluttonFishPriProcedure",
+      "gamerule": "GLUTTON_FISH_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [],
+      "acceptanceTags": [
+        "minecraft:has_structure/ocean_ruin_cold",
+        "minecraft:has_structure/ocean_ruin_warm",
+        "minecraft:has_structure/shipwreck",
+        "minecraft:has_structure/ocean_monument",
+        "alexscaves:abyssal_chasm"
+      ],
+      "acceptanceBiomes": [
+        "deep_ocean"
+      ],
+      "overworld": true,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:krampus",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/krampus_biome_modifier.json",
+      "weight": 2,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "KrampusSpawnProProcedure",
+      "gamerule": "KRAMPUS_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:krampus_henchman",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/krampus_henchman_biome_modifier.json",
+      "weight": 9,
+      "minCount": 2,
+      "maxCount": 3,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "KrampusSpawnProProcedure",
+      "gamerule": "KRAMPUS_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:lifestealer",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/lifestealer_biome_modifier.json",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "LifestealerSpawnProProcedure",
+      "gamerule": "LIFESTEALER_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:missioner",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/missioner_biome_modifier.json",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "MissionarySpawnProProcedure",
+      "gamerule": "MISSIONARY_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:mother_spider",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/mother_spider_biome_modifier.json",
+      "weight": 15,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "MotherSpiderSpawnProProcedure",
+      "gamerule": "MOTHER_SPIDER_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:mr_pumpkin",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/mr_pumpkin_biome_modifier.json",
+      "weight": 15,
+      "minCount": 1,
+      "maxCount": 3,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SerPumpkinheadSpavnProcedure",
+      "gamerule": "SERPUMPKINHEADSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:mrs_pumpkin",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/mrs_pumpkin_biome_modifier.json",
+      "weight": 13,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SerPumpkinheadSpavnProcedure",
+      "gamerule": "SERPUMPKINHEADSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:nightmare_stalker",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/nightmare_stalker_biome_modifier.json",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "NightmareStalkerNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "THEAPPEARANCEOFTHENIGHTMARESTALKER",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:phantom_creeper",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/phantom_creeper_biome_modifier.json",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "PhantomCreeperNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "PHANTOMCREEPERSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "end_midlands",
+        "warped_forest",
+        "plains"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "warped_forest"
+      ],
+      "endBiomes": [
+        "end_midlands"
+      ]
+    },
+    {
+      "entity": "born_in_chaos_v1:pumpkin_bruiser",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/pumpkin_bruiser_biome_modifier.json",
+      "weight": 10,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SerPumpkinheadSpavnProcedure",
+      "gamerule": "SERPUMPKINHEADSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:restless_spirit",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/restless_spirit_biome_modifier.json",
+      "weight": 20,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "RestlessSpiritNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "RESTLESSSPIRITSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "soul_sand_valley"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "soul_sand_valley"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:seared_spirit",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/seared_spirit_biome_modifier.json",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": [
+        "plains",
+        "sunflower_plains"
+      ],
+      "procedure": "SearedSpiritNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": null,
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:has_structure/village_plains"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:senor_pumpkin",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/senor_pumpkin_biome_modifier.json",
+      "weight": 10,
+      "minCount": 1,
+      "maxCount": 2,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SerPumpkinheadSpavnProcedure",
+      "gamerule": "SERPUMPKINHEADSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:siamese_skeletons",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/siamese_skeletons_biome_modifier.json",
+      "weight": 16,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "BabySkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "BABYSKELETONSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "soul_sand_valley",
+        "plains"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "soul_sand_valley"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:sir_pumpkinhead",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/sir_pumpkinhead_biome_modifier.json",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SerPumpkinheadSpavnProcedure",
+      "gamerule": "SERPUMPKINHEADSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:skeleton_demoman",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/skeleton_demoman_biome_modifier.json",
+      "weight": 12,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SkeletonBombNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "SKELETONBOMBSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "soul_sand_valley",
+        "plains"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "soul_sand_valley"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:skeleton_thrasher",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/skeleton_thrasher_biome_modifier.json",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SkeletonThrasherNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "SKELETONTHRASHERSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "soul_sand_valley"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "soul_sand_valley"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:spirit_guide",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/spirit_guide_biome_modifier.json",
+      "weight": 16,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SpiritGuideSProcedure",
+      "gamerule": "SPIRITGUIDESPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:has_structure/mineshaft_mesa",
+        "minecraft:sandy",
+        "minecraft:hot",
+        "minecraft:is_nether",
+        "minecraft:dry",
+        "minecraft:is_savanna"
+      ],
+      "acceptanceBiomes": [
+        "desert",
+        "badlands",
+        "savanna"
+      ],
+      "overworld": true,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:spirit_guide_assistant",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/spirit_guide_assistant_biome_modifier.json",
+      "weight": 9,
+      "minCount": 2,
+      "maxCount": 2,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SpiritGuideSProcedure",
+      "gamerule": "SPIRITGUIDESPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:has_structure/mineshaft_mesa",
+        "minecraft:sandy",
+        "minecraft:hot",
+        "minecraft:is_nether",
+        "minecraft:dry",
+        "minecraft:is_savanna"
+      ],
+      "acceptanceBiomes": [
+        "desert",
+        "badlands",
+        "savanna"
+      ],
+      "overworld": true,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:spiritof_chaos",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/spiritof_chaos_biome_modifier.json",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "SpiritofChaosSpawnProProcedure",
+      "gamerule": "SPIRIT_OF_CHAOS_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:supreme_bonescaller",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/supreme_bonescaller_biome_modifier.json",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "BonescallerNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "gamerule": "BONESCALLERSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [
+        "soul_sand_valley"
+      ],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [
+        "soul_sand_valley"
+      ],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:swarmer",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/swarmer_biome_modifier.json",
+      "weight": 11,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "CorpseflyPriProcedure",
+      "gamerule": "CORPSE_FLY_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes",
+        "alexscaves:forlorn_hollows"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:thornshell_crab",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/thornshell_crab_biome_modifier.json",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "ThornshellCrabpriProcedure",
+      "gamerule": "THORNSHELL_CRAB_SPAWN",
+      "lightRule": "none",
+      "exclusionBiomes": [],
+      "acceptanceTags": [
+        "minecraft:is_river"
+      ],
+      "acceptanceBiomes": [
+        "mangrove_swamp",
+        "stony_shore",
+        "beach"
+      ],
+      "overworld": true,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:zombie_bruiser",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/zombie_bruiser_biome_modifier.json",
+      "weight": 16,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "ZombieBruiserPriProcedure",
+      "gamerule": "ZOMBIE_BRUISER_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:zombie_clown",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/zombie_clown_biome_modifier.json",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "ZombieClownNaturalSpavnProcedure",
+      "gamerule": "ZOMBIECLOWNSPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_overworld",
+        "terralith:all_terralith_biomes"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": true,
+      "overworldViaTags": true,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:zombie_fisherman",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/zombie_fisherman_biome_modifier.json",
+      "weight": 30,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "ZombieFishermanPriProcedure",
+      "gamerule": "ZOMBIE_FISHERMAN_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [],
+      "acceptanceTags": [
+        "minecraft:is_river",
+        "minecraft:has_structure/swamp_hut",
+        "minecraft:is_beach",
+        "minecraft:is_swamp"
+      ],
+      "acceptanceBiomes": [
+        "beach",
+        "river",
+        "stony_shore",
+        "mangrove_swamp"
+      ],
+      "overworld": true,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    },
+    {
+      "entity": "born_in_chaos_v1:zombie_lumberjack",
+      "modifierFile": "data/born_in_chaos_v1/forge/biome_modifier/zombie_lumberjack_biome_modifier.json",
+      "weight": 25,
+      "minCount": 1,
+      "maxCount": 1,
+      "modifierBiomes": {
+        "type": "forge:any"
+      },
+      "procedure": "ZombielumberjackpriProcedure",
+      "gamerule": "ZOMBIE_LUMBERJACK_SPAWN",
+      "lightRule": "darkness",
+      "exclusionBiomes": [
+        "deep_dark",
+        "mushroom_fields"
+      ],
+      "acceptanceTags": [
+        "minecraft:is_forest",
+        "minecraft:is_taiga"
+      ],
+      "acceptanceBiomes": [],
+      "overworld": false,
+      "overworldViaTags": false,
+      "netherBiomes": [],
+      "endBiomes": []
+    }
+  ],
+  "biomeWeightSummary": {
+    "the_end": {
+      "vanilla": [
+        {
+          "entity": "minecraft:enderman",
+          "weight": 10,
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 10,
+      "bicSpawns": [],
+      "bicWeight": 0,
+      "mutantMonsters": [
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "mutantMonstersWeight": 1,
+      "totalWeight": 11,
+      "nonVanillaEventShare": 0.0909
+    },
+    "end_barrens": {
+      "vanilla": [
+        {
+          "entity": "minecraft:enderman",
+          "weight": 10,
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 10,
+      "bicSpawns": [],
+      "bicWeight": 0,
+      "mutantMonsters": [
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "mutantMonstersWeight": 1,
+      "totalWeight": 11,
+      "nonVanillaEventShare": 0.0909
+    },
+    "end_midlands": {
+      "vanilla": [
+        {
+          "entity": "minecraft:enderman",
+          "weight": 10,
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 10,
+      "bicSpawns": [
+        {
+          "entity": "born_in_chaos_v1:phantom_creeper",
+          "weight": 8,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        }
+      ],
+      "bicWeight": 8,
+      "mutantMonsters": [
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "mutantMonstersWeight": 1,
+      "totalWeight": 19,
+      "nonVanillaEventShare": 0.4737
+    },
+    "end_highlands": {
+      "vanilla": [
+        {
+          "entity": "minecraft:enderman",
+          "weight": 10,
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 10,
+      "bicSpawns": [],
+      "bicWeight": 0,
+      "mutantMonsters": [
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "mutantMonstersWeight": 1,
+      "totalWeight": 11,
+      "nonVanillaEventShare": 0.0909
+    },
+    "small_end_islands": {
+      "vanilla": [
+        {
+          "entity": "minecraft:enderman",
+          "weight": 10,
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 10,
+      "bicSpawns": [],
+      "bicWeight": 0,
+      "mutantMonsters": [
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "mutantMonstersWeight": 1,
+      "totalWeight": 11,
+      "nonVanillaEventShare": 0.0909
+    },
+    "nether_wastes": {
+      "vanilla": [
+        {
+          "entity": "minecraft:ghast",
+          "weight": 50,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "entity": "minecraft:zombified_piglin",
+          "weight": 100,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "entity": "minecraft:magma_cube",
+          "weight": 2,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "entity": "minecraft:enderman",
+          "weight": 1,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "entity": "minecraft:piglin",
+          "weight": 15,
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 168,
+      "bicSpawns": [
+        {
+          "entity": "born_in_chaos_v1:bone_imp",
+          "weight": 25,
+          "minCount": 1,
+          "maxCount": 2,
+          "lightRule": "none"
+        },
+        {
+          "entity": "born_in_chaos_v1:firelight",
+          "weight": 15,
+          "minCount": 1,
+          "maxCount": 3,
+          "lightRule": "none"
+        }
+      ],
+      "bicWeight": 40,
+      "mutantMonsters": [
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "mutantMonstersWeight": 1,
+      "totalWeight": 209,
+      "nonVanillaEventShare": 0.1962
+    },
+    "soul_sand_valley": {
+      "vanilla": [
+        {
+          "entity": "minecraft:skeleton",
+          "weight": 20,
+          "min": 5,
+          "max": 5
+        },
+        {
+          "entity": "minecraft:ghast",
+          "weight": 50,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "entity": "minecraft:enderman",
+          "weight": 1,
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 71,
+      "bicSpawns": [
+        {
+          "entity": "born_in_chaos_v1:baby_skeleton",
+          "weight": 25,
+          "minCount": 1,
+          "maxCount": 2,
+          "lightRule": "darkness"
+        },
+        {
+          "entity": "born_in_chaos_v1:bonescaller",
+          "weight": 11,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        },
+        {
+          "entity": "born_in_chaos_v1:decrepit_skeleton",
+          "weight": 20,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        },
+        {
+          "entity": "born_in_chaos_v1:restless_spirit",
+          "weight": 20,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        },
+        {
+          "entity": "born_in_chaos_v1:siamese_skeletons",
+          "weight": 16,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        },
+        {
+          "entity": "born_in_chaos_v1:skeleton_demoman",
+          "weight": 12,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        },
+        {
+          "entity": "born_in_chaos_v1:skeleton_thrasher",
+          "weight": 8,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        },
+        {
+          "entity": "born_in_chaos_v1:supreme_bonescaller",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        }
+      ],
+      "bicWeight": 113,
+      "mutantMonsters": [
+        {
+          "entity": "mutantmonsters:mutant_skeleton",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        },
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "mutantMonstersWeight": 2,
+      "totalWeight": 186,
+      "nonVanillaEventShare": 0.6183
+    },
+    "warped_forest": {
+      "vanilla": [
+        {
+          "entity": "minecraft:enderman",
+          "weight": 1,
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 1,
+      "bicSpawns": [
+        {
+          "entity": "born_in_chaos_v1:phantom_creeper",
+          "weight": 8,
+          "minCount": 1,
+          "maxCount": 1,
+          "lightRule": "darkness"
+        }
+      ],
+      "bicWeight": 8,
+      "mutantMonsters": [
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ],
+      "mutantMonstersWeight": 1,
+      "totalWeight": 10,
+      "nonVanillaEventShare": 0.9
+    },
+    "crimson_forest": {
+      "vanilla": [
+        {
+          "entity": "minecraft:zombified_piglin",
+          "weight": 1,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "entity": "minecraft:hoglin",
+          "weight": 9,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "entity": "minecraft:piglin",
+          "weight": 5,
+          "min": 3,
+          "max": 4
+        }
+      ],
+      "vanillaWeight": 15,
+      "bicSpawns": [
+        {
+          "entity": "born_in_chaos_v1:firelight",
+          "weight": 15,
+          "minCount": 1,
+          "maxCount": 3,
+          "lightRule": "none"
+        }
+      ],
+      "bicWeight": 15,
+      "mutantMonsters": [],
+      "mutantMonstersWeight": 0,
+      "totalWeight": 30,
+      "nonVanillaEventShare": 0.5
+    },
+    "basalt_deltas": {
+      "vanilla": [
+        {
+          "entity": "minecraft:ghast",
+          "weight": 40,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "entity": "minecraft:magma_cube",
+          "weight": 100,
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "vanillaWeight": 140,
+      "bicSpawns": [
+        {
+          "entity": "born_in_chaos_v1:bone_imp",
+          "weight": 25,
+          "minCount": 1,
+          "maxCount": 2,
+          "lightRule": "none"
+        }
+      ],
+      "bicWeight": 25,
+      "mutantMonsters": [],
+      "mutantMonstersWeight": 0,
+      "totalWeight": 165,
+      "nonVanillaEventShare": 0.1515
+    }
+  }
+}

@@ -137,6 +137,8 @@
 
 ### 7.4 下界与末地基线（采样方案，首批结果见 §7.6）
 
+2026-12-12 更新：下界/末地模组敌怪自然生成的全量维度地图、每群系权重份额与分层调整方案已交付，见 [NETHER_END_SPAWN_REVIEW.md](NETHER_END_SPAWN_REVIEW.md)（工具 audit-dimension-spawn-map.cjs，证据 audit/dimension-spawn-map.json）。下表样区照旧。
+
 | 样区 | 需要观察的路径 |
 | --- | --- |
 | 下界荒地、玄武岩三角洲、绯红森林 | `bone_imp` 注入荒地和三角洲；`firelight` 注入绯红森林和荒地。各有专用刷怪游戏规则。 |
