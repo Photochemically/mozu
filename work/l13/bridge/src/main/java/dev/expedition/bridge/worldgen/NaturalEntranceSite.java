@@ -54,30 +54,55 @@ public final class NaturalEntranceSite {
         var pos=new BlockPos(x,y,z);return safeForDimension(level,pos,dimension)?Optional.of(pos):Optional.empty();
     }
 
-    public static boolean safeForDimension(ServerLevel level,BlockPos pos,String dimension) {
-        if(!SourceDimensions.isManagedEntrance(dimension) || !level.dimension().location().toString().equals(dimension)
-                || !safe(level,pos))return false;
-        return switch(dimension) {
-            case SourceDimensions.NETHER -> pos.getY()+3<NetherTerrain.ceiling(level) && netherClearAt(level,pos);
-            case SourceDimensions.END -> endClearAt(level,pos);
-            default -> true;
-        };
+    public enum Check {
+        OK("可放置"), DIMENSION("入口来源维度不匹配"), HEIGHT("高度超出可放置范围"),
+        MAIN_ISLAND("末地主岛及中心半径 1024 格内不允许放门，请前往外岛"),
+        ROOF("过于接近下界基岩顶，请选更低的开放地面"),
+        UNLOADED("选址所需的相邻区块尚未加载，请靠近并稍后重试"),
+        BORDER("位置过于接近世界边界"), FLOOR("需要连续、安全、完整的 3×3 地面"),
+        SPACE("门周围 3×3 范围需要连续三格高的空气"),
+        STRUCTURE("该区块已有结构引用，请避开建筑和设备"),
+        NETHER_ROUTE("下界需要远离熔岩的 5×5 平台和至少一条通向开阔地的 8 格通路"),
+        END_PLATFORM("末地需要完整的 5×5 平台，请远离岛缘和折跃门");
+        public final String message;
+        Check(String message){this.message=message;}
     }
+    static boolean mainIsland(BlockPos pos){
+        return (long)pos.getX()*pos.getX()+(long)pos.getZ()*pos.getZ()<=(long)END_MAIN_ISLAND_RADIUS*END_MAIN_ISLAND_RADIUS;
+    }
+    public static boolean safeForDimension(ServerLevel level,BlockPos pos,String dimension) {
+        return check(level,pos,dimension)==Check.OK;
+    }
+    public static Check check(ServerLevel level,BlockPos pos,String dimension) {
+        if(!SourceDimensions.isManagedEntrance(dimension) || !level.dimension().location().toString().equals(dimension))
+            return Check.DIMENSION;
+        if(SourceDimensions.END.equals(dimension) && mainIsland(pos))return Check.MAIN_ISLAND;
+        if(SourceDimensions.NETHER.equals(dimension) && pos.getY()+3>=NetherTerrain.ceiling(level))return Check.ROOF;
+        if(!probeReady(dimension,pos.getX(),pos.getZ(),(x,z)->level.getChunkSource().getChunkNow(x,z)!=null))
+            return Check.UNLOADED;
+        var basic=baseCheck(level,pos);
+        if(basic!=Check.OK)return basic;
+        if(SourceDimensions.NETHER.equals(dimension) && !netherClearAt(level,pos))return Check.NETHER_ROUTE;
+        if(SourceDimensions.END.equals(dimension) && !endClearAt(level,pos))return Check.END_PLATFORM;
+        return Check.OK;
+    }
+    public static boolean safe(ServerLevel level,BlockPos pos) {return baseCheck(level,pos)==Check.OK;}
 
-    public static boolean safe(ServerLevel level,BlockPos pos) {
-        if(pos.getY()<=level.getMinBuildHeight() || pos.getY()+2>=level.getMaxBuildHeight())return false;
+    private static Check baseCheck(ServerLevel level,BlockPos pos) {
+        if(pos.getY()<=level.getMinBuildHeight() || pos.getY()+2>=level.getMaxBuildHeight())return Check.HEIGHT;
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++) {
             var p=pos.offset(dx,0,dz);
-            if(!level.getWorldBorder().isWithinBounds(p) || level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4)==null)return false;
+            if(!level.getWorldBorder().isWithinBounds(p))return Check.BORDER;
+            if(level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4)==null)return Check.UNLOADED;
             var floor=level.getBlockState(p.below());
             if(!floor.isFaceSturdy(level,p.below(),Direction.UP) || !floor.isCollisionShapeFullBlock(level,p.below())
                     || !floor.getFluidState().isEmpty() || floor.getBlock() instanceof FallingBlock || floor.is(BlockTags.LEAVES)
                     || floor.is(Blocks.MAGMA_BLOCK) || floor.is(Blocks.CACTUS) || floor.is(Blocks.POWDER_SNOW)
-                    || floor.is(Blocks.CAMPFIRE) || floor.is(Blocks.SOUL_CAMPFIRE))return false;
-            for(int dy=0;dy<3;dy++)if(!level.getBlockState(p.above(dy)).isAir())return false;
+                    || floor.is(Blocks.CAMPFIRE) || floor.is(Blocks.SOUL_CAMPFIRE))return Check.FLOOR;
+            for(int dy=0;dy<3;dy++)if(!level.getBlockState(p.above(dy)).isAir())return Check.SPACE;
         }
         // Existing structure references in this already-loaded chunk make the site ineligible, avoiding entrances on roofs or machinery.
-        return level.structureManager().getAllStructuresAt(pos).isEmpty();
+        return level.structureManager().getAllStructuresAt(pos).isEmpty()?Check.OK:Check.STRUCTURE;
     }
 
     /**
@@ -138,7 +163,7 @@ public final class NaturalEntranceSite {
 
     static <T> boolean endClearAt(Function<BlockPos,T> block,java.util.function.Predicate<BlockPos> solid,
                                    java.util.function.Predicate<BlockPos> available,java.util.function.Predicate<T> gateway,BlockPos pos) {
-        if((long)pos.getX()*pos.getX()+(long)pos.getZ()*pos.getZ()<=(long)END_MAIN_ISLAND_RADIUS*END_MAIN_ISLAND_RADIUS)return false;
+        if(mainIsland(pos))return false;
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++) {
             var column=pos.offset(dx,0,dz);
             if(!available.test(column) || !solid.test(column.below()))return false;

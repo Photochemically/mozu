@@ -19,10 +19,11 @@ public final class ManagedEntrancePlacement {
         var dimension=level.dimension().location().toString();
         if(!level.getServer().isSameThread() || !SourceDimensions.isManagedEntrance(dimension) || facing<0 || facing>3
                 || portal.phase()!=PortalRecord.Phase.NEW || portal.destination()!=null
-                || portal.kind()!=type.kind || portal.tier()!=type.tier
-                || !portal.entrance().equals(new PortalRecord.Site(dimension,pos.getX(),pos.getY(),pos.getZ()))
-                || !NaturalEntranceSite.safeForDimension(level,pos,dimension))
-            throw new IllegalArgumentException("Entrance requires a new record and safe loaded terrain in a managed dimension");
+                || portal.door()!=type || !type.allowedIn(dimension)
+                || !portal.entrance().equals(new PortalRecord.Site(dimension,pos.getX(),pos.getY(),pos.getZ())))
+            throw new IllegalArgumentException("新入口记录、门型、来源维度或坐标不匹配");
+        var check=NaturalEntranceSite.check(level,pos,dimension);
+        if(check!=NaturalEntranceSite.Check.OK)throw new IllegalArgumentException(check.message);
         var block=BuiltInRegistries.BLOCK.get(ResourceLocation.parse(type.block));
         if(!(block instanceof org.dimdev.dimdoors.block.door.DimensionalDoorBlock))throw new IllegalStateException("Required native door unavailable: "+type.block);
         var data=ExpeditionSavedData.get(level.getServer());data.add(portal);

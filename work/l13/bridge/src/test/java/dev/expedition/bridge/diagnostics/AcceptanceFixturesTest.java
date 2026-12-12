@@ -12,11 +12,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AcceptanceFixturesTest {
     private final PortalRecord.Site site=new PortalRecord.Site("minecraft:overworld",4,70,4);
-    @Test void sevenTypesPinOnlyTestSelectionsWithoutAllocationsOrNaturalStateAndSurviveReload() {
+    private static PortalRecord.Site sample(NaturalEntryPlan.Type door,int x) {
+        return new PortalRecord.Site(switch(door){
+            case EMBER -> SourceDimensions.NETHER;
+            case ECHO -> SourceDimensions.END;
+            default -> SourceDimensions.OVERWORLD;
+        },x,70,4);
+    }
+    @Test void nineTypesPinOnlyTestSelectionsWithoutAllocationsOrNaturalStateAndSurviveReload() {
         assertEquals(Set.of(NaturalEntryPlan.Type.values()),AcceptanceFixtures.all().stream().map(AcceptanceFixtures.Fixture::door).collect(Collectors.toSet()));
         var data=new ExpeditionSavedData();int x=4;
         for(var f:AcceptanceFixtures.all()) {
-            var record=f.record(new PortalRecord.Site("minecraft:overworld",x,70,4),AcceptanceFixtures.DEFAULT_SEED);x+=16;
+            var record=f.record(sample(f.door(),x),AcceptanceFixtures.DEFAULT_SEED);x+=16;
             assertNull(record.destination());assertEquals(PortalRecord.Phase.NEW,record.phase());assertTrue(record.visits().snapshot().isEmpty());
             if(record.kind()==PortalKind.GOLD)assertNull(record.selection());
             else {assertEquals(f.choice(),record.selection());
@@ -26,26 +33,28 @@ class AcceptanceFixturesTest {
                 else if(f.id().equals("monastery_ii"))
                     assertEquals("expedition_bridge:monastery",record.selection().content().id(),
                             "the reuse gate pins the current production monastery entry");
+                else if(f.door().exclusive())assertEquals("expedition_bridge:"+(f.door()==NaturalEntryPlan.Type.EMBER?"illager_fort":"bandit_towers"),record.selection().content().id());
                 else assertTrue(record.selection().content().id().startsWith("expedition_bridge:acceptance/"));}
             data.add(record);
         }
         var restored=ExpeditionSavedData.load(data.save(new CompoundTag()));
         assertEquals(AcceptanceFixtures.all().size(),restored.records().size());assertNull(restored.naturalPolicy());assertTrue(restored.travel().operations().isEmpty());
         for(var p:data.records()) {
-            var copy=restored.get(p.id());assertEquals(p.selection(),copy.selection());assertEquals(p.entrance(),copy.entrance());
+            var copy=restored.get(p.id());assertEquals(p.door(),copy.door());assertEquals(p.selection(),copy.selection());assertEquals(p.entrance(),copy.entrance());
             assertEquals(PortalRecord.Phase.NEW,copy.phase());assertNull(copy.destination());assertFalse(restored.naturalAttempted(p.id()));
         }
         assertFalse(DungeonCatalog.disabled().enabled());assertTrue(DungeonCatalog.disabled().entries().isEmpty());
     }
     @Test void repeatedProvisioningHasStableIdentityAndCannotReplaceSavedRecords() {
         for(var f:AcceptanceFixtures.all()) {
+            var site=sample(f.door(),4);
             var p=f.record(site,42);var data=new ExpeditionSavedData();data.add(p);
             p.quarantine("simulated interrupted placement");
             var restored=ExpeditionSavedData.load(data.save(new CompoundTag()));var retry=f.record(site,42);
             assertEquals(p.id(),retry.id());assertThrows(IllegalArgumentException.class,()->restored.add(retry));
             assertEquals(PortalRecord.Phase.FAILED,restored.get(retry.id()).phase());
             assertNotEquals(p.id(),f.record(site,43).id());
-            assertNotEquals(p.id(),f.record(new PortalRecord.Site("minecraft:overworld",12,70,4),42).id());
+            assertNotEquals(p.id(),f.record(sample(f.door(),12),42).id());
             assertThrows(IllegalArgumentException.class,()->f.record(new PortalRecord.Site("dimdoors:dungeon_pockets",4,70,4),42));
         }
     }
@@ -176,7 +185,12 @@ class AcceptanceFixturesTest {
         var nether=new PortalRecord.Site("minecraft:the_nether",site.x(),site.y(),site.z());
         var end=new PortalRecord.Site("minecraft:the_end",site.x(),site.y(),site.z());
         for(var fixture:AcceptanceFixtures.all()) {
-            if(fixture.door()==NaturalEntryPlan.Type.CHERRY) {
+            if(fixture.door().exclusive()) {
+                assertThrows(IllegalArgumentException.class,()->fixture.record(site,42));
+                var wrong=fixture.door()==NaturalEntryPlan.Type.EMBER?end:nether;
+                assertThrows(IllegalArgumentException.class,()->fixture.record(wrong,42));
+                assertEquals(fixture.door(),fixture.record(sample(fixture.door(),4),42).door());
+            } else if(fixture.door()==NaturalEntryPlan.Type.CHERRY) {
                 assertThrows(IllegalArgumentException.class,()->fixture.record(nether,42));
                 assertThrows(IllegalArgumentException.class,()->fixture.record(end,42));
             } else {

@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * Approved type distribution for an otherwise valid entrance site. The profile
  * describes the first slot explicitly so an exclusive door can never be
- * mistaken for a tier-I cherry door. Only the overworld has a placement path.
+ * mistaken for a tier-I cherry door. All profiles use exactly seven saved slots.
  */
 public enum DimensionDoorProfile {
     OVERWORLD("minecraft:overworld", Door.CHERRY, List.of(150,300,300,150,50,25,25)),
@@ -36,7 +36,7 @@ public enum DimensionDoorProfile {
 
     public List<Integer> weights() { return weights; }
 
-    /** Pure proposal only. Preserves the stored overworld policy and its sampling intervals. */
+    /** Default profile sampling. Preserves the stored overworld policy and its sampling intervals. */
     public Door choose(long sample) { return slots.get(slot(weights, sample)); }
 
     static int slot(List<Integer> weights, long sample) {

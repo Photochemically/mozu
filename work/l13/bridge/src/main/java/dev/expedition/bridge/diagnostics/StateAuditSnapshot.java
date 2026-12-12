@@ -19,7 +19,7 @@ public final class StateAuditSnapshot {
         var rows=new JsonArray();var ids=new HashSet<UUID>();
         portals.stream().sorted(Comparator.comparing(p->p.id().toString())).forEach(p->{
             ids.add(p.id());var row=new JsonObject();row.addProperty("id",p.id().toString());row.addProperty("kind",p.kind().name());
-            row.addProperty("phase",p.phase().name());row.addProperty("configuredTier",p.tier());row.addProperty("effectiveTier",p.effectiveTier());
+            row.addProperty("doorType",p.door().name());row.addProperty("phase",p.phase().name());row.addProperty("configuredTier",p.tier());row.addProperty("effectiveTier",p.effectiveTier());
             row.addProperty("seed",p.seed());row.addProperty("structure",p.structureId());row.addProperty("failure",p.failure());
             row.add("entrance",site(p.entrance()));
             if(p.destination()!=null) {

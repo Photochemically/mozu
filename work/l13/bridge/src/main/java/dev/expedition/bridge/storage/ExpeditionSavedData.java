@@ -10,7 +10,10 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
 public final class ExpeditionSavedData extends SavedData {
-    public static final int SCHEMA=7;
+    public static final int SCHEMA=8;
+    // Keep existing worlds on v7 until a distinct door would otherwise be mistaken for its tier.
+    private boolean typedDoors;
+    public int saveSchema(){return typedDoors?SCHEMA:7;}
     private final Map<UUID,PortalRecord> records=new LinkedHashMap<>();
     private final Map<String,UUID> entrances=new HashMap<>();
     private final TravelLedger travel=new TravelLedger();
@@ -52,7 +55,11 @@ public final class ExpeditionSavedData extends SavedData {
         int schema=tag.getInt("Schema");
         if(schema<1 || schema>SCHEMA)throw new IllegalStateException("Unsupported expedition save schema; refusing to discard portal state");
         var data=new ExpeditionSavedData();
+        data.typedDoors=schema>=8;
+        checkList(tag,"Portals");
         for(Tag child:tag.getList("Portals",Tag.TAG_COMPOUND)) {
+            if(data.typedDoors!=((CompoundTag)child).contains("DoorType"))
+                throw new IllegalArgumentException("Missing or unexpected saved door type");
             if(schema>=6 && !((CompoundTag)child).contains("ProtectedBlocks"))
                 throw new IllegalArgumentException("Missing saved block protection; refusing to discard it");
             PortalRecord record=PortalNbt.read((CompoundTag)child,schema<7);
@@ -103,7 +110,7 @@ public final class ExpeditionSavedData extends SavedData {
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag) {
-        tag.putInt("Schema",SCHEMA);ListTag list=new ListTag();records.values().forEach(r->list.add(PortalNbt.write(r)));tag.put("Portals",list);
+        tag.putInt("Schema",saveSchema());ListTag list=new ListTag();records.values().forEach(r->list.add(PortalNbt.write(r,typedDoors)));tag.put("Portals",list);
         ListTag operations=new ListTag();travel.operations().forEach(op->operations.add(TravelNbt.write(op)));tag.put("Travel",operations);
         ListTag policies=new ListTag();naturalPolicies.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry->{
             var t=new CompoundTag();t.putString("Dimension",entry.getKey());t.put("Policy",NaturalEntryNbt.write(entry.getValue()));policies.add(t);
@@ -117,6 +124,7 @@ public final class ExpeditionSavedData extends SavedData {
     }
     public void add(PortalRecord record) {
         if(records.containsKey(record.id())||entrances.containsKey(record.entrance().key()))throw new IllegalArgumentException("Duplicate portal identity or entrance");
+        if(record.door().exclusive())typedDoors=true;
         records.put(record.id(),record);entrances.put(record.entrance().key(),record.id());setDirty();
     }
     public PortalRecord get(UUID id) { return records.get(id); }

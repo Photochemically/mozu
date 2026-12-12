@@ -85,7 +85,7 @@ class NaturalEntryPlanTest {
             assertTrue(c.dimension().equals("minecraft:the_nether")||c.dimension().equals("minecraft:the_end"));
         }
     }
-    @Test void exclusiveDoorsOccupyOnlyWeightSlotZeroAndStayUnregistered() {
+    @Test void exclusiveDoorsOccupyOnlyWeightSlotZeroWithTheirRegisteredTypes() {
         var policy=NaturalEntryPlan.Policy.defaults();
         var nether=new NaturalEntryPlan(51,policy,"minecraft:the_nether");
         var end=new NaturalEntryPlan(51,policy,"minecraft:the_end");
@@ -93,11 +93,11 @@ class NaturalEntryPlanTest {
         for(int x=-20;x<=20;x++)for(int z=-20;z<=20;z++) {
             for(var c:nether.region(x,z)) {
                 total++;
-                if(c.door()==DimensionDoorProfile.Door.EMBER){ember++;assertNull(c.type());}
+                if(c.door()==DimensionDoorProfile.Door.EMBER){ember++;assertEquals(NaturalEntryPlan.Type.EMBER,c.type());}
                 else assertNotNull(c.type());
             }
             for(var c:end.region(x,z)) {
-                if(c.door()==DimensionDoorProfile.Door.ECHO){echo++;assertNull(c.type());}
+                if(c.door()==DimensionDoorProfile.Door.ECHO){echo++;assertEquals(NaturalEntryPlan.Type.ECHO,c.type());}
                 else assertNotNull(c.type());
             }
         }

@@ -20,8 +20,10 @@ public final class AcceptanceFixtures {
                 throw new IllegalArgumentException("验收门仅供主世界、下界或末地");
             if(door==NaturalEntryPlan.Type.CHERRY && !SourceDimensions.OVERWORLD.equals(entrance.dimension()))
                 throw new IllegalArgumentException("樱花门仅在主世界测试");
+            if(!door.allowedIn(entrance.dimension()))
+                throw new IllegalArgumentException(door==NaturalEntryPlan.Type.EMBER?"余烬门仅供下界验收":"回响门仅供末地外岛验收");
             var key="expedition-acceptance-v1|"+id+"|"+entrance.key()+"|"+seed;
-            var record=new PortalRecord(UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)),door.kind,door.tier,entrance,seed);
+            var record=new PortalRecord(UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)),door,door.tier,entrance,seed);
             if(choice!=null)record.selectContent(choice);
             return record;
         }
@@ -40,6 +42,8 @@ public final class AcceptanceFixtures {
             wdaCatalogEntry("camp_ii",NaturalEntryPlan.Type.OAK,2,"merchant_campsite","II级对照：同结构种子下NPC被替代为核对位置的僵尸"),
             wdaCatalogEntry("camp_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite","III级对照：同种子营地补远程/小队混合替代（僵尸+骷髅），I/II 样例不变"),
             wdaCatalogEntry("monastery_ii",NaturalEntryPlan.Type.OAK,2,"monastery","复用验证：修道院II级沿用已验收僵尸替代规则（村民/铁傀儡位），I级保留原NPC"),
+            wdaCatalogEntry("ember_fort",NaturalEntryPlan.Type.EMBER,3,"illager_fort","下界余烬门、四态渐亮与返回下界"),
+            wdaCatalogEntry("echo_towers",NaturalEntryPlan.Type.ECHO,4,"bandit_towers","末地外岛回响门、开眼特效与返回末地"),
             budgetGate("camp_budget",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_BUDGET_SAMPLE,
                     "III级预算对照：同种子营地走点数预算样例（僵尸/骷髅角色池+上限），camp_iii 普通名册保持不变"));
     private AcceptanceFixtures(){}

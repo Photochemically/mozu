@@ -1,0 +1,40 @@
+import groovy.json.JsonOutput
+
+// Vanilla parents keep the hinge, facing and open state aligned with the collision shape.
+// Generate only JSON. Every stage uses its existing two 16x16 textures.
+def makeDoorModels = tasks.register('generateExpeditionDoorModels') {
+    def root = layout.buildDirectory.dir('generated/expeditionDoors')
+    inputs.file('src/door-models.gradle')
+    outputs.dir(root)
+    doLast {
+        def assets = new File(root.get().asFile, 'assets/expedition_bridge')
+        def emit = { String relative, Map value ->
+            def file = new File(assets, relative + '.json')
+            file.parentFile.mkdirs()
+            file.setText(JsonOutput.toJson(value) + '\n', 'UTF-8')
+        }
+        ['ember','echo'].each { style ->
+            def variants = [:]
+            (0..3).each { stage ->
+                def frame = "expedition_bridge:block/expedition_doors/${style}_${stage}"
+                ['lower':'bottom','upper':'top'].each { half, piece ->
+                    ['left','right'].each { hinge ->
+                        [false,true].each { open ->
+                            def form = "${piece}_${hinge}" + (open ? '_open' : '')
+                            def path = "block/expedition_doors/${style}_${stage}_${form}"
+                            emit("models/${path}", [parent:"minecraft:block/door_${form}", render_type:'minecraft:cutout',
+                                textures:[bottom:frame+'_bottom',top:frame+'_top']])
+                            ['east','south','west','north'].eachWithIndex { facing, quarter ->
+                                int turn = open ? (hinge == 'left' ? 1 : 3) : 0
+                                String key = "expedition_stage=${stage},facing=${facing},half=${half},hinge=${hinge},open=${open}"
+                                variants[key] = [model:"expedition_bridge:${path}",y:90*((quarter+turn)%4)]
+                            }
+                        }
+                    }
+                }
+            }
+            emit("blockstates/${style}_door", [variants:variants])
+        }
+    }
+}
+tasks.named('processResources') { from(makeDoorModels) }

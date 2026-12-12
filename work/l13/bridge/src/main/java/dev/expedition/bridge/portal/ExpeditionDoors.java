@@ -1,0 +1,35 @@
+package dev.expedition.bridge.portal;
+
+import dev.expedition.bridge.ExpeditionBridge;
+import dev.expedition.bridge.domain.NaturalEntryPlan.Type;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.registries.*;
+import org.dimdev.dimdoors.block.entity.ModBlockEntityTypes;
+
+public final class ExpeditionDoors {
+    private static final DeferredRegister<Block> BLOCKS=DeferredRegister.create(ForgeRegistries.BLOCKS,ExpeditionBridge.MOD_ID);
+    private ExpeditionDoors(){}
+
+    // No BlockItem: only the managed placement service installs these doors and binds their rifts.
+    public static void register(IEventBus bus) {
+        for(var type:Type.values())if(type.exclusive())
+            BLOCKS.register(ResourceLocation.parse(type.block).getPath(),()->new ExpeditionDoorBlock(type));
+        BLOCKS.register(bus);
+        bus.addListener(ExpeditionDoors::attachRifts);
+    }
+
+    private static void attachRifts(FMLCommonSetupEvent event) {
+        event.enqueueWork(()->{
+            var rifts=ModBlockEntityTypes.ENTRANCE_RIFT.get();
+            for(var type:Type.values())if(type.exclusive()) {
+                var block=ForgeRegistries.BLOCKS.getValue(ResourceLocation.parse(type.block));
+                if(!(block instanceof ExpeditionDoorBlock))throw new IllegalStateException("Missing expedition door: "+type);
+                rifts.addBlock(block);
+                if(!rifts.isValid(block.defaultBlockState()))throw new IllegalStateException("Invalid DD rift host: "+type);
+            }
+        });
+    }
+}

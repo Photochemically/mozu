@@ -40,7 +40,9 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         for(var candidate:entries)for(var budget:candidate.encounterBudget().values())
             for(var role:budget.roles().values())for(var id:role.entities())
                 DungeonCatalogLoader.validateEntityIds(List.of(net.minecraft.resources.ResourceLocation.parse(id)));
-        var candidate=new DungeonCatalog(enabled,entries,weights,roster); // Validate completely before replacing the previous snapshot.
+        var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root)); // Validate completely before replacing the previous snapshot.
+        if(dev.expedition.bridge.worldgen.NaturalEntryConfig.enabled() && (!enabled || !candidate.hasExclusivePools()))
+            throw new IllegalArgumentException("Natural entrances require an enabled catalog and both exclusive pools");
         current=candidate;
         ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,entries.size(),candidate.respawnRoster().pocketByTier().size());
     }

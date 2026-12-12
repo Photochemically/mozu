@@ -2,6 +2,10 @@
   "schema": 1,
   "enabled": false,
   "unstable_tier_weights": [15, 25, 30, 20, 10],
+  "exclusive_pools": {
+    "ember": ["expedition_bridge:illager_fort", "expedition_bridge:scorched_mines"],
+    "echo": ["expedition_bridge:bandit_towers", "expedition_bridge:thornborn_towers"]
+  },
   "respawn_roster": {
     "pocket_by_tier": {
       "0": [],

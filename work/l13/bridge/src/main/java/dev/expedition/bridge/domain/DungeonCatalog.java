@@ -13,10 +13,15 @@ public final class DungeonCatalog {
     private final List<DungeonSpec> entries;
     private final List<Integer> unstableWeights;
     private final InstanceRespawnRoster respawnRoster;
+    private final Map<NaturalEntryPlan.Type,List<DungeonSpec>> exclusive;
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights) {
         this(enabled,entries,unstableWeights,InstanceRespawnRoster.defaults());
     }
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster) {
+        this(enabled,entries,unstableWeights,respawnRoster,Map.of());
+    }
+    public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
+                          Map<NaturalEntryPlan.Type,List<String>> themes) {
         this.enabled=enabled;this.entries=entries.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
         this.unstableWeights=List.copyOf(unstableWeights);
         this.respawnRoster=Objects.requireNonNull(respawnRoster);
@@ -32,6 +37,27 @@ public final class DungeonCatalog {
             for(int tier=1;tier<=5;tier++)if(entry.tierWeight(tier)<=0)
                 throw new IllegalArgumentException("Content "+entry.id()+" needs a positive tier "+tier+" weight");
         }
+        var pools=new EnumMap<NaturalEntryPlan.Type,List<DungeonSpec>>(NaturalEntryPlan.Type.class);
+        themes.forEach((type,ids)->{
+            if(!type.exclusive() || ids.isEmpty() || ids.size()!=new HashSet<>(ids).size())
+                throw new IllegalArgumentException("Invalid exclusive pool "+type);
+            var candidates=this.entries.stream().filter(e->ids.contains(e.id())).toList();
+            if(candidates.size()!=ids.size())throw new IllegalArgumentException("Unknown dungeon in "+type+" pool");
+            for(var spec:candidates)for(int tier=type.tier;tier<=type.tier+1;tier++)
+                if(!spec.tiers().contains(tier)||spec.tierWeight(tier)<=0)
+                    throw new IllegalArgumentException("Missing "+type+" tier "+tier+" in "+spec.id());
+            pools.put(type,candidates);
+        });
+        exclusive=Map.copyOf(pools);
+    }
+    public boolean hasExclusivePools(){
+        return exclusive.containsKey(NaturalEntryPlan.Type.EMBER) && exclusive.containsKey(NaturalEntryPlan.Type.ECHO);
+    }
+    public Choice select(PortalRecord portal) {
+        if(!portal.door().exclusive())return select(portal.kind(),portal.tier(),portal.seed());
+        var pool=exclusive.get(portal.door());
+        if(!enabled || pool==null)throw new IllegalStateException("Exclusive pool unavailable: "+portal.door());
+        return draw(pool,portal.tier(),new Random(portal.seed()^0x504f434b45544cL));
     }
     public static DungeonCatalog disabled(){return new DungeonCatalog(false,List.of(),List.of());}
     public boolean enabled(){return enabled;}
@@ -48,8 +74,10 @@ public final class DungeonCatalog {
         }
         var pool=forTier(tier);
         if(pool.isEmpty())throw new IllegalStateException("No eligible content for tier "+tier);
-        final int selectedTier=tier;
-        var weights=pool.stream().map(spec->spec.tierWeight(selectedTier)).toList();
+        return draw(pool,tier,random);
+    }
+    private static Choice draw(List<DungeonSpec> pool,int tier,Random random) {
+        var weights=pool.stream().map(spec->spec.tierWeight(tier)).toList();
         return new Choice(tier,pool.get(weighted(weights,random.nextLong(weights.stream().mapToLong(Integer::longValue).sum()))));
     }
     static int weighted(List<Integer> weights,long sample) {

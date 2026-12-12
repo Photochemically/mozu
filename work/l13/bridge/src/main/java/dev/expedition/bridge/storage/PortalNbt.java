@@ -8,9 +8,11 @@ import dev.expedition.bridge.content.DungeonSpecJson;
 
 public final class PortalNbt {
     private PortalNbt() {}
-    public static CompoundTag write(PortalRecord record) {
+    public static CompoundTag write(PortalRecord record) {return write(record,record.door().exclusive());}
+    static CompoundTag write(PortalRecord record,boolean typed) {
         CompoundTag tag=new CompoundTag();
         tag.putUUID("Id",record.id()); tag.putString("Kind",record.kind().name()); tag.putInt("Tier",record.tier());
+        if(typed)tag.putString("DoorType",record.door().name());
         tag.put("Entrance",site(record.entrance())); tag.putLong("Seed",record.seed());
         tag.putString("Phase",record.phase().name()); tag.putString("Structure",record.structureId()); tag.putString("Failure",record.failure());
         tag.putInt("Attempts",record.generationAttempts());
@@ -56,7 +58,11 @@ public final class PortalNbt {
                 throw new IllegalArgumentException("Duplicate saved participant");
         }
         Set<String> bosses=new LinkedHashSet<>();for(Tag child:tag.getList("DefeatedBosses",Tag.TAG_STRING))bosses.add(child.getAsString());
-        var record=new PortalRecord(tag.getUUID("Id"),PortalKind.valueOf(tag.getString("Kind")),tag.getInt("Tier"),readSite(tag.getCompound("Entrance")),
+        var kind=PortalKind.valueOf(tag.getString("Kind"));
+        int tier=tag.getInt("Tier");
+        var door=tag.contains("DoorType")?NaturalEntryPlan.Type.valueOf(tag.getString("DoorType")):NaturalEntryPlan.Type.standard(kind,tier);
+        if(door.kind!=kind)throw new IllegalArgumentException("Saved door kind mismatch");
+        var record=new PortalRecord(tag.getUUID("Id"),door,tier,readSite(tag.getCompound("Entrance")),
                 tag.getLong("Seed"),PortalRecord.Phase.valueOf(tag.getString("Phase")),destination,tag.getString("Structure"),new VisitLedger(visits,tag.getBoolean("HasArrived")),bosses,tag.getString("Failure"));
         record.restoreAttempts(tag.getInt("Attempts"));
         if(tag.contains("MachineOrigin",Tag.TAG_COMPOUND))record.restoreMachineOrigin(readSite(tag.getCompound("MachineOrigin")));

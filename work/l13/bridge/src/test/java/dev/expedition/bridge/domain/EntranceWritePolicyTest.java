@@ -7,10 +7,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class EntranceWritePolicyTest {
     private final PortalRecord.Site entrance=new PortalRecord.Site("minecraft:overworld",7,64,-8);
     private PortalRecord record(NaturalEntryPlan.Type type,PortalRecord.Phase phase) {
-        return new PortalRecord(UUID.randomUUID(),type.kind,type.tier,entrance,1,phase,null,"",new VisitLedger(),Set.of(),"");
+        return new PortalRecord(UUID.randomUUID(),type,type.tier,site(type),1,phase,null,"",new VisitLedger(),Set.of(),"");
     }
-    @Test void allSevenEntrancesMayInstallOnlyTheirExactTwoHalvesOnEmptyTerrain() {
+    private PortalRecord.Site site(NaturalEntryPlan.Type type){
+        return type.exclusive()?new PortalRecord.Site(type==NaturalEntryPlan.Type.EMBER?SourceDimensions.NETHER:SourceDimensions.END,7,64,-8):entrance;
+    }
+    @Test void allNineEntrancesMayInstallOnlyTheirExactTwoHalvesOnEmptyTerrain() {
         for(var type:NaturalEntryPlan.Type.values()) {
+            var entrance=site(type);
             var portal=record(type,PortalRecord.Phase.NEW);
             for(String air:List.of("minecraft:air","minecraft:cave_air","minecraft:void_air")) {
                 assertTrue(EntranceWritePolicy.allows(portal,entrance,air,type.block));
@@ -28,6 +32,7 @@ class EntranceWritePolicyTest {
     }
     @Test void onlyClosingSpecialEntrancesMayBeRemoved() {
         for(var type:NaturalEntryPlan.Type.values()) {
+            var entrance=site(type);
             var portal=record(type,PortalRecord.Phase.CLOSING);
             assertEquals(type.kind.closesAfterVisit(),EntranceWritePolicy.allows(portal,entrance,type.block,"minecraft:air"));
             assertFalse(EntranceWritePolicy.allows(portal,entrance,"minecraft:stone","minecraft:air"));

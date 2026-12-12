@@ -21,8 +21,7 @@ public final class NaturalEntranceFactory {
         var data=ExpeditionSavedData.get(level.getServer());
         if(!data.naturalAttempted(candidate.id()))throw new IllegalStateException("Natural attempt not journaled");
         var type=candidate.type();
-        if(type==null)throw new IllegalArgumentException("Exclusive door "+candidate.door()+" is not registered; placement stays deferred");
-        var portal=new PortalRecord(candidate.id(),type.kind,type.tier,
+        var portal=new PortalRecord(candidate.id(),type,type.naturalTier(candidate.contentSeed()),
                 new PortalRecord.Site(level.dimension().location().toString(),pos.getX(),pos.getY(),pos.getZ()),candidate.contentSeed());
         return ManagedEntrancePlacement.place(level,pos,type,candidate.facing(),portal);
     }

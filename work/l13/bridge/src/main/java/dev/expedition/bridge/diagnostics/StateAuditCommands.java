@@ -118,7 +118,7 @@ public final class StateAuditCommands {
             var report=StateAuditSnapshot.capture(portals,operations);
             report.add("pocketSpawnWindow",PocketSpawnWatch.snapshot(server,id));
             report.addProperty("capturedAtUtc",java.time.Instant.now().toString());report.addProperty("gameTime",server.overworld().getGameTime());
-            report.addProperty("saveSchema",ExpeditionSavedData.SCHEMA);report.addProperty("scope",id==null?"all_instances":id.toString());
+            report.addProperty("saveSchema",data.saveSchema());report.addProperty("scope",id==null?"all_instances":id.toString());
             report.addProperty("catalogEnabled",DungeonCatalogLoader.current().enabled());
             report.addProperty("naturalEntrancesEnabled",NaturalEntryConfig.ENABLED.get());
             report.add("activeWdaBuild",WdaBuildQueue.INSTANCE.activeReport(server,id));

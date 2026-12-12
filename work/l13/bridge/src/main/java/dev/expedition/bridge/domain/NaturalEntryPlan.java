@@ -18,24 +18,41 @@ public final class NaturalEntryPlan {
         CHERRY(PortalKind.EXPLORATION,1,"minecraft_cherry"), OAK(PortalKind.EXPLORATION,2,"minecraft_oak"),
         DARK_OAK(PortalKind.EXPLORATION,3,"minecraft_dark_oak"), WARPED(PortalKind.EXPLORATION,4,"minecraft_warped"),
         CRIMSON(PortalKind.EXPLORATION,5,"minecraft_crimson"), GOLD(PortalKind.GOLD,0,"dimdoors_gold"),
-        UNSTABLE(PortalKind.UNSTABLE,0,"minecraft_bamboo");
-        public final PortalKind kind;public final int tier;public final String block;
-        Type(PortalKind kind,int tier,String wood){this.kind=kind;this.tier=tier;this.block="dimdoors:block_ag_dim_"+wood+"_door";}
+        UNSTABLE(PortalKind.UNSTABLE,0,"minecraft_bamboo"),
+        EMBER(PortalKind.EXPLORATION,3,"expedition_bridge:ember_door"),
+        ECHO(PortalKind.EXPLORATION,4,"expedition_bridge:echo_door");
+
+        public final PortalKind kind;
+        /** Fixed tier for ordinary doors, lower bound for the two dimension-specific doors. */
+        public final int tier;
+        public final String block;
+        Type(PortalKind kind,int tier,String id) {
+            this.kind=kind; this.tier=tier;
+            block=id.contains(":")?id:"dimdoors:block_ag_dim_"+id+"_door";
+        }
+        public boolean exclusive(){return this==EMBER || this==ECHO;}
+        public boolean allowedIn(String source) {
+            return switch(this) {
+                case EMBER -> SourceDimensions.NETHER.equals(source);
+                case ECHO -> SourceDimensions.END.equals(source);
+                case CHERRY -> SourceDimensions.OVERWORLD.equals(source);
+                default -> SourceDimensions.isManagedEntrance(source);
+            };
+        }
+        public int naturalTier(long seed){return exclusive()?tier+(int)(mix(seed^0x54494552L)&1):tier;}
+        public boolean accepts(int value){return value==tier || (exclusive() && value==tier+1);}
+        public static Type standard(PortalKind kind,int tier) {
+            for(var t:values())if(!t.exclusive() && t.kind==kind && t.tier==tier)return t;
+            throw new IllegalArgumentException("Invalid standard entrance");
+        }
     }
-    /**
-     * A deterministic proposal. {@code type} is null only for the exclusive nether/end doors,
-     * whose blocks are not registered yet; such candidates stay deferred instead of placing
-     * the wrong door or entering an unregistered block into the placement path.
-     */
+    /** Immutable proposal, including the door identity independently of its challenge tier. */
     public record Candidate(int regionX,int regionZ,int slot,int x,int z,long priority,long contentSeed,Type type,int facing,UUID id,
                             String dimension,DimensionDoorProfile.Door door) {
         public Candidate {
             Objects.requireNonNull(id);Objects.requireNonNull(dimension);Objects.requireNonNull(door);
-            if(type==null) {
-                if(dimension.equals(SourceDimensions.OVERWORLD) || (door!=DimensionDoorProfile.Door.EMBER && door!=DimensionDoorProfile.Door.ECHO))
-                    throw new IllegalArgumentException("Only exclusive nether/end doors may defer placement");
-            } else if(door!=DimensionDoorProfile.Door.values()[type.ordinal()])
-                throw new IllegalArgumentException("Standard door does not match placement type");
+            if(!Objects.requireNonNull(type).allowedIn(dimension) || !door.name().equals(type.name()))
+                throw new IllegalArgumentException("Door does not match source or placement type");
         }
         public int chunkX(){return Math.floorDiv(x,16);} public int chunkZ(){return Math.floorDiv(z,16);}
     }
@@ -61,14 +78,9 @@ public final class NaturalEntryPlan {
             int pz=Math.toIntExact(((long)z*policy.regionChunks()+random.nextInt(policy.regionChunks()))*16+2+random.nextInt(12));
             long key=mix(cell^mix(i+1));var typeRandom=new Random(mix(key^0x54595045L));
             long sample=typeRandom.nextLong(typeWeights.stream().mapToLong(Integer::longValue).sum());
-            Type type;DimensionDoorProfile.Door door;
-            if(dimension.equals(SourceDimensions.OVERWORLD)) {
-                type=choose(typeWeights,sample);door=DimensionDoorProfile.Door.values()[type.ordinal()];
-            } else {
-                int slot=DimensionDoorProfile.slot(typeWeights,sample);
-                if(slot==0){type=null;door=firstDoor;}
-                else {type=Type.values()[slot];door=DimensionDoorProfile.Door.values()[slot];}
-            }
+            int slot=DimensionDoorProfile.slot(typeWeights,sample);
+            var door=slot==0?firstDoor:DimensionDoorProfile.Door.values()[slot];
+            var type=Type.valueOf(door.name());
             out.add(new Candidate(x,z,i,px,pz,mix(key^0x5052494fL),mix(key^0x434f4e54454e54L),type,
                     (int)(mix(key^0x46414345L)&3),new UUID(mix(key^0x5555494431L),mix(key^0x5555494432L)),dimension,door));
         }

@@ -42,3 +42,5 @@ tasks.named('jar', Jar) {
                          'MixinConfigs':'expedition_bridge.mixins.json'])
     finalizedBy 'reobfJar'
 }
+
+apply from: 'src/door-models.gradle'

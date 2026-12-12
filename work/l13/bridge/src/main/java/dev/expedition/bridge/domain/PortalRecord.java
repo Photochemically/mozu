@@ -24,6 +24,7 @@ public final class PortalRecord {
 
     private final UUID id;
     private final PortalKind kind;
+    private final NaturalEntryPlan.Type door;
     private final int tier;
     private final Site entrance;
     private final long seed;
@@ -50,6 +51,17 @@ public final class PortalRecord {
     }
     public PortalRecord(UUID id, PortalKind kind, int tier, Site entrance, long seed, Phase phase,
                         Destination destination, String structureId, VisitLedger visits, Set<String> defeatedBosses, String failure) {
+        this(id,NaturalEntryPlan.Type.standard(kind,tier),tier,entrance,seed,phase,destination,structureId,visits,defeatedBosses,failure);
+    }
+    public PortalRecord(UUID id,NaturalEntryPlan.Type door,int tier,Site entrance,long seed) {
+        this(id,door,tier,entrance,seed,Phase.NEW,null,"",new VisitLedger(),Set.of(),"");
+    }
+    public PortalRecord(UUID id,NaturalEntryPlan.Type door,int tier,Site entrance,long seed,Phase phase,
+                        Destination destination,String structureId,VisitLedger visits,Set<String> defeatedBosses,String failure) {
+        if(!door.accepts(tier) || (door.exclusive() && !door.allowedIn(entrance.dimension())))
+            throw new IllegalArgumentException("Invalid source or tier for "+door);
+        this.door=door;
+        var kind=door.kind;
         this.id=Objects.requireNonNull(id); this.kind=Objects.requireNonNull(kind); kind.validateTier(tier); this.tier=tier;
         this.entrance=Objects.requireNonNull(entrance); this.seed=seed; this.phase=Objects.requireNonNull(phase);
         this.destination=destination; this.structureId=Objects.requireNonNull(structureId);
@@ -61,6 +73,7 @@ public final class PortalRecord {
     public UUID id() { return id; }
     public PortalKind kind() { return kind; }
     public int tier() { return tier; }
+    public NaturalEntryPlan.Type door() { return door; }
     public Site entrance() { return entrance; }
     public long seed() { return seed; }
     public Phase phase() { return phase; }

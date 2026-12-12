@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-12 先读 [PROJECT.md](PROJECT.md)、[PROGRESS.md](PROGRESS.md) 和 [NEXT_TASK.md](NEXT_TASK.md)。单人隔离合测已收尾，详见[跨维度与存档](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)及[刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)。后续推进[专属门](work/l13/FORMAL_TIERS.md)与剩余验收。性能专项见[路线图](ROADMAP.md)。
+2026-12-12 先读 [PROJECT.md](PROJECT.md)、[PROGRESS.md](PROGRESS.md) 和 [NEXT_TASK.md](NEXT_TASK.md)。单人隔离合测已收尾，详见[跨维度与存档](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)及[刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)。后续[专属门批次](work/l13/CROSS_DIMENSION_ENTRIES.md#exclusive-doors)已离线构建，尚未安装，不能沿用上次普通门的实测结论。性能专项见[路线图](ROADMAP.md)。
 
 下界与末地刷怪交接见[修订审查与后续方案](work/l13/NETHER_END_SPAWN_REVIEW.md)、[隔离样本](work/l13/OVERWORLD_SPAWN_GUARD.md#roster-field-batch)和 [NEXT_TASK.md](NEXT_TASK.md)。
 

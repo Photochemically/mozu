@@ -41,7 +41,7 @@ public final class FirstVisitService {
             if(portal.phase()==PortalRecord.Phase.READY)return ManagedTransit.enterResolved(player,portal,operation);
             if(portal.phase()==PortalRecord.Phase.NEW) {
                 if(portal.selection()==null) {
-                    portal.selectContent(DungeonCatalogLoader.current().select(portal.kind(),portal.tier(),portal.seed()));
+                    portal.selectContent(DungeonCatalogLoader.current().select(portal));
                     data.setDirty();PortalCheckpoint.write(server,data);
                 }
                 if(active.containsKey(server) || WdaBuildQueue.INSTANCE.busy(server)) {

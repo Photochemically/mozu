@@ -33,7 +33,9 @@ public final class ExpeditionBridge {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ExpeditionBridge() {
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(WdaAliasPacks::register);
+        var bus=FMLJavaModLoadingContext.get().getModEventBus();
+        bus.addListener(WdaAliasPacks::register);
+        dev.expedition.bridge.portal.ExpeditionDoors.register(bus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON,NaturalEntryConfig.SPEC,"expedition-bridge-common.toml");
         PocketIdentity.registerType();
         ManagedEntranceTarget.registerType();
@@ -50,6 +52,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.diagnostics.DimensionSpawnWatch.DimensionSpawnEvents());
         MinecraftForge.EVENT_BUS.register(new AcceptanceCommands());
         MinecraftForge.EVENT_BUS.register(new ManagedDoorProtection());
+        MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.CrimsonDoorEvents());
         MinecraftForge.EVENT_BUS.register(new EnvironmentProtectionEvents());
         MinecraftForge.EVENT_BUS.register(new InstanceSpawnGuard());
         MinecraftForge.EVENT_BUS.register(new OverworldSpawnGuard());

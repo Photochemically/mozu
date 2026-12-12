@@ -2,7 +2,7 @@
 
 2026-12-12 单人隔离合测已收尾。修复 Forge 观测监听器冲突后，旧档加载、自然刷怪与口袋观测、正常退档和重进均完成。下界与末地外岛的固定验收门可返回来源维度，schema 6 升级到 7 后旧记录保留。见[跨维度实测](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)与[刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)。
 
-[三维度入口方案](work/l13/FORMAL_TIERS.md)包含分维度权重与余烬、回响四态贴图。专属门方块及效果尚未接入。正式候选池和自然入口保持关闭，真实自然选址、多人和正式发布仍待验收。
+[三维度入口](work/l13/FORMAL_TIERS.md)已接入余烬、回响两种 DD 门、独立候选池、四态模型、粒子及音效。[猩红门预兆](ROADMAP.md)只在主世界由玩家开门时广播。已完成离线验证，新构建未安装、未实机。正式候选池与自然入口仍关闭。首次加入专属门记录后才启用 [schema 8](work/l13/CROSS_DIMENSION_ENTRIES.md#exclusive-doors)，未加入时仍写 schema 7。
 
 2026-12-12 下界与末地自然刷怪审查已修订。[审查工具与证据](work/l13/NETHER_END_SPAWN_REVIEW.md)分列抽取前静态权重、BiC 空间相容子集和既有实测。保留全群系注入，后续先按维度采集拒绝与成功入场证据。没有修改玩法，正式候选池与自然入口保持关闭。
 

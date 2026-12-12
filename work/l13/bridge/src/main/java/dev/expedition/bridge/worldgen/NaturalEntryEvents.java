@@ -35,7 +35,7 @@ public final class NaturalEntryEvents {
     @SubscribeEvent public void starting(ServerAboutToStartEvent event) {
         if(!NaturalEntryConfig.enabled())return;
         NaturalEntryConfig.policy();NaturalEntranceFactory.validateBlocks();
-        if(!DungeonCatalogLoader.current().enabled())throw new IllegalStateException("Natural entrances require a complete enabled dungeon catalog; refusing a partially enabled world");
+        if(!DungeonCatalogLoader.current().enabled() || !DungeonCatalogLoader.current().hasExclusivePools())throw new IllegalStateException("Natural entrances require a complete enabled dungeon catalog with ember and echo pools; refusing a partially enabled world");
     }
     @SubscribeEvent public void loaded(ChunkEvent.Load event) {
         if(!NaturalEntryConfig.enabled() || !(event.getLevel() instanceof ServerLevel level)
@@ -86,7 +86,7 @@ public final class NaturalEntryEvents {
             boolean deferred=false;
             for(var candidate:plan.chunk(chunk.getPos().x,chunk.getPos().z)) {
                 if(data.naturalAttempted(candidate.id()))continue;
-                if(candidate.type()!=null && !NaturalEntranceSite.probeReady(dimension,candidate.x(),candidate.z(),
+                if(!NaturalEntranceSite.probeReady(dimension,candidate.x(),candidate.z(),
                         (x,z)->level.getChunkSource().getChunkNow(x,z)!=null)) {
                     deferred=true;
                     continue;
@@ -96,12 +96,6 @@ public final class NaturalEntryEvents {
                 boolean nearby=data.records().stream().anyMatch(p->p.entrance().dimension().equals(dimension)
                         && NaturalEntryPlan.tooClose(candidate.x(),candidate.z(),p.entrance().x(),p.entrance().z(),policy.minDistance()));
                 if(nearby)continue; // Includes closed/failed entrances; closing does not open a refill slot.
-                if(candidate.type()==null) {
-                    // Exclusive ember/echo doors are approved but not registered yet; the attempt stays consumed
-                    // and the position stays reserved so future registration does not double-place doors.
-                    ExpeditionBridge.LOGGER.info("Exclusive {} door candidate {} in {} deferred; block not registered",candidate.door(),candidate.id(),dimension);
-                    continue;
-                }
                 var site=NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension);if(site.isEmpty())continue;
                 NaturalEntranceFactory.place(level,site.get(),candidate);
             }
