@@ -15,11 +15,13 @@ public enum DimensionDoorProfile {
     public enum Door { CHERRY, OAK, DARK_OAK, WARPED, CRIMSON, GOLD, UNSTABLE, EMBER, ECHO }
 
     public final String dimension;
+    private final Door first;
     private final List<Door> slots;
     private final List<Integer> weights;
 
     DimensionDoorProfile(String dimension, Door first, List<Integer> weights) {
         this.dimension = dimension;
+        this.first = first;
         this.slots = List.of(first, Door.OAK, Door.DARK_OAK, Door.WARPED, Door.CRIMSON, Door.GOLD, Door.UNSTABLE);
         this.weights = weights;
     }
@@ -28,6 +30,9 @@ public enum DimensionDoorProfile {
         for (var profile : values()) if (profile.dimension.equals(dimension)) return profile;
         throw new IllegalArgumentException("No entrance profile for " + dimension);
     }
+
+    /** The door occupying weight slot zero; exclusive doors are not interchangeable with tier-I cherry doors. */
+    public Door first() { return first; }
 
     public List<Integer> weights() { return weights; }
 

@@ -19,7 +19,6 @@ public final class TravelOperation {
         this.id=Objects.requireNonNull(id);this.player=Objects.requireNonNull(player);this.portal=Objects.requireNonNull(portal);
         this.route=Objects.requireNonNull(route);this.source=Objects.requireNonNull(source);this.anchor=Objects.requireNonNull(anchor);
         this.outcome=Objects.requireNonNull(outcome);this.state=Objects.requireNonNull(state);this.landing=landing;this.releaseAfter=releaseAfter;
-        if(!anchor.dimension().equals("minecraft:overworld"))throw new IllegalArgumentException("Exploration anchor must be overworld");
         if(outcome==Outcome.LIMBO && route.limboBasisPoints()==0)throw new IllegalArgumentException("Risk-free route cannot select Limbo");
         if(state==State.LANDED && landing==null)throw new IllegalArgumentException("Completed transit missing destination");
         if(landing!=null)validateLanding(landing);
@@ -39,7 +38,8 @@ public final class TravelOperation {
         if((outcome==Outcome.LIMBO)!=landing.dimension().equals("dimdoors:limbo"))
             throw new IllegalArgumentException("Landing contradicts persisted outcome");
         if(outcome==Outcome.DESTINATION && !route.living()) {
-            String expected=route.entering()?"dimdoors:dungeon_pockets":"minecraft:overworld";
+            // A managed exit must return to the player's own source dimension, recorded on the anchor.
+            String expected=route.entering()?"dimdoors:dungeon_pockets":anchor.dimension();
             if(!landing.dimension().equals(expected))throw new IllegalArgumentException("Landing violates route direction");
         }
     }

@@ -13,7 +13,10 @@ import dev.expedition.bridge.worldgen.NaturalEntryConfig;
 import net.minecraft.commands.*;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -79,7 +82,9 @@ public final class StateAuditCommands {
                 return 1;
             }
             // Reassign keeps the old space untouched but requires the physical entrance to still be managed.
-            var e=portal.entrance();var level=server.overworld();
+            var e=portal.entrance();
+            var level=server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(e.dimension())));
+            if(level==null)throw new IllegalStateException("入口维度未加载，无法核对入口状态");
             var chunk=level.getChunkSource().getChunkNow(e.x()>>4,e.z()>>4);
             if(chunk==null)throw new IllegalStateException("入口区块未加载，无法核对入口状态；请先加载该区域");
             var blockEntity=level.getBlockEntity(new BlockPos(e.x(),e.y(),e.z()));

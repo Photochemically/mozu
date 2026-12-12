@@ -1,6 +1,6 @@
 # 路线图入口
 
-三维度日常遇敌以各自原版体验为目标。先用[自然刷怪观测](work/l13/DIMENSION_SPAWN_OBSERVATION.md)核对[候选表与实测口径](work/l13/NETHER_END_SPAWN_REVIEW.md)，再调整数值。[下界与末地外岛入口](work/l13/FORMAL_TIERS.md)已加入权重规则和四态贴图，后续推进来源维度返回、选址和专属门接入。
+三维度日常遇敌以各自原版体验为目标。先用[自然刷怪观测](work/l13/DIMENSION_SPAWN_OBSERVATION.md)核对[候选表与实测口径](work/l13/NETHER_END_SPAWN_REVIEW.md)，再调整数值。[下界与末地外岛入口](work/l13/FORMAL_TIERS.md)已加入权重规则和四态贴图。**2026-12-12 来源维度返回、下界/末地选址与三维度入口分治已静态实施**（[批次说明](work/l13/CROSS_DIMENSION_ENTRIES.md)，未实机），后续推进专属门注册接入（Codex）与实机验收。
 
 ## V 级猩红探索门与 Born in Chaos 的 BAD_FEELING 联动（规划）
 

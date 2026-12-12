@@ -18,7 +18,7 @@ class ProtectedBlocksPersistenceTest {
         var p=portal();var original=List.of(site(2,1,2),site(2,2,2),site(2,3,2),site(15,15,15));
         p.installProtectedBlocks(original);p.registerExit(site(2,2,2));p.registerInternalLink(site(5,5,5),site(9,5,9));
         p.recordBossDefeat("test:boss");p.generationComplete();var data=new ExpeditionSavedData();data.add(p);
-        var saved=data.save(new CompoundTag());assertEquals(6,saved.getInt("Schema"));
+        var saved=data.save(new CompoundTag());assertEquals(7,saved.getInt("Schema"));
         var restored=ExpeditionSavedData.load(saved).get(p.id());assertEquals(Set.copyOf(original),restored.protectedBlocks());
         assertEquals(p.internalLinks(),restored.internalLinks());assertEquals(p.exits(),restored.exits());assertEquals(p.defeatedBosses(),restored.defeatedBosses());
         assertEquals(p.phase(),restored.phase());assertEquals(p.destination(),restored.destination());
@@ -37,7 +37,7 @@ class ProtectedBlocksPersistenceTest {
             var p=portal();p.generationComplete();var data=new ExpeditionSavedData();data.add(p);
             var saved=data.save(new CompoundTag());saved.putInt("Schema",schema);saved.getList("Portals",10).getCompound(0).remove("ProtectedBlocks");
             var restored=ExpeditionSavedData.load(saved);assertTrue(restored.get(p.id()).protectedBlocks().isEmpty());
-            assertEquals(6,restored.save(new CompoundTag()).getInt("Schema"));
+            assertEquals(7,restored.save(new CompoundTag()).getInt("Schema"));
         }
         var data=new ExpeditionSavedData();data.add(portal());var saved=data.save(new CompoundTag());
         saved.getList("Portals",10).getCompound(0).remove("ProtectedBlocks");

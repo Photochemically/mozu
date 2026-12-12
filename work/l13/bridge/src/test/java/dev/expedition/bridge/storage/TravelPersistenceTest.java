@@ -52,13 +52,13 @@ class TravelPersistenceTest {
         data.travel().restore(old);var loaded=ExpeditionSavedData.load(data.save(new CompoundTag()));
         assertFalse(loaded.travel().releaseIfClear(player,true,519));
         assertTrue(loaded.travel().releaseIfClear(player,true,520));
-        assertEquals(6,loaded.save(new CompoundTag()).getInt("Schema"));
+        assertEquals(7,loaded.save(new CompoundTag()).getInt("Schema"));
     }
     @Test void schemaOneMigratesWithoutInventingHistoryOrExits() {
         var data=new ExpeditionSavedData();var portal=portal();data.add(portal);
         var old=data.save(new CompoundTag());old.putInt("Schema",1);old.remove("Travel");
         var restored=ExpeditionSavedData.load(old);
         assertTrue(restored.travel().operations().isEmpty());assertTrue(restored.get(portal.id()).exits().isEmpty());
-        assertEquals(6,restored.save(new CompoundTag()).getInt("Schema"));
+        assertEquals(7,restored.save(new CompoundTag()).getInt("Schema"));
     }
 }

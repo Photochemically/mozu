@@ -55,7 +55,7 @@ public final class ManagedTransit {
             if(op.state()==TravelOperation.State.LANDED)return true;
             data.setDirty();PortalCheckpoint.write(player.server,data);
             if(op.outcome()==TravelOperation.Outcome.LIMBO)return divert(player,portal,op);
-            var landing=SafeLanding.overworld(player,op.anchor(),op.id().getMostSignificantBits()^op.id().getLeastSignificantBits());
+            var landing=SafeLanding.source(player,op.anchor(),op.id().getMostSignificantBits()^op.id().getLeastSignificantBits());
             if(landing.isEmpty()){unavailable(player);return false;}
             return perform(player,portal,op,landing.get());
         } catch(TravelLedger.ArrivalNotClearedException waiting) {
@@ -69,7 +69,10 @@ public final class ManagedTransit {
         var landing=SafeLanding.limbo(player,op.anchor(),op.id().getMostSignificantBits()^op.id().getLeastSignificantBits());
         if(landing.isEmpty()){unavailable(player);return false;}
         var a=op.anchor();
-        DimensionalRegistry.getRiftRegistry().setOverworldRift(player.getUUID(),new Location(player.server.overworld(),new BlockPos(a.x(),a.y(),a.z())));
+        // The Limbo escape pointer carries its own world; write it in the player's recorded source dimension.
+        var sourceWorld=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(a.dimension())));
+        if(sourceWorld==null){unavailable(player);return false;}
+        DimensionalRegistry.getRiftRegistry().setOverworldRift(player.getUUID(),new Location(sourceWorld,new BlockPos(a.x(),a.y(),a.z())));
         return perform(player,portal,op,landing.get());
     }
     private static boolean perform(ServerPlayer player,PortalRecord portal,TravelOperation op,PortalRecord.Site landing) throws IOException {

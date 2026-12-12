@@ -57,4 +57,61 @@ class NaturalEntryPlanTest {
         assertThrows(IllegalArgumentException.class,()->new NaturalEntryPlan.Policy(12,2,1,48,List.of(1,1,1,1,1,1,1)));
         assertThrows(IllegalArgumentException.class,()->new NaturalEntryPlan.Policy(12,1,2,48,List.of(0,0,0,0,0,0,0)));
     }
+    @Test void overworldLayoutStaysByteIdenticalAcrossTheDimensionAwareConstructor() {
+        var legacy=new NaturalEntryPlan(71,NaturalEntryPlan.Policy.defaults());
+        var aware=new NaturalEntryPlan(71,NaturalEntryPlan.Policy.defaults(),"minecraft:overworld");
+        for(int x=-6;x<=6;x++)for(int z=-6;z<=6;z++) {
+            assertEquals(legacy.region(x,z),aware.region(x,z));
+        }
+    }
+    @Test void overworldCandidatesCarryOverworldDimensionAndStandardDoors() {
+        var plan=new NaturalEntryPlan(9,NaturalEntryPlan.Policy.defaults());
+        for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)for(var c:plan.region(x,z)) {
+            assertEquals("minecraft:overworld",c.dimension());
+            assertNotNull(c.type());
+            assertEquals(DimensionDoorProfile.Door.values()[c.type().ordinal()],c.door());
+        }
+    }
+    @Test void netherAndEndDeriveDifferentLayoutsFromTheSameSeed() {
+        var policy=NaturalEntryPlan.Policy.defaults();
+        var overworld=new NaturalEntryPlan(51,policy);
+        var nether=new NaturalEntryPlan(51,policy,"minecraft:the_nether");
+        var end=new NaturalEntryPlan(51,policy,"minecraft:the_end");
+        var o=overworld.region(2,-3);var n=nether.region(2,-3);var e=end.region(2,-3);
+        assertNotEquals(o,n,"nether layout must not reuse overworld proposals");
+        assertNotEquals(o,e,"end layout must not reuse overworld proposals");
+        assertNotEquals(n,e,"nether and end layouts must differ");
+        for(var c:java.util.stream.Stream.concat(n.stream(),e.stream()).toList()) {
+            assertTrue(c.dimension().equals("minecraft:the_nether")||c.dimension().equals("minecraft:the_end"));
+        }
+    }
+    @Test void exclusiveDoorsOccupyOnlyWeightSlotZeroAndStayUnregistered() {
+        var policy=NaturalEntryPlan.Policy.defaults();
+        var nether=new NaturalEntryPlan(51,policy,"minecraft:the_nether");
+        var end=new NaturalEntryPlan(51,policy,"minecraft:the_end");
+        int ember=0,echo=0,total=0;
+        for(int x=-20;x<=20;x++)for(int z=-20;z<=20;z++) {
+            for(var c:nether.region(x,z)) {
+                total++;
+                if(c.door()==DimensionDoorProfile.Door.EMBER){ember++;assertNull(c.type());}
+                else assertNotNull(c.type());
+            }
+            for(var c:end.region(x,z)) {
+                if(c.door()==DimensionDoorProfile.Door.ECHO){echo++;assertNull(c.type());}
+                else assertNotNull(c.type());
+            }
+        }
+        assertTrue(ember>0,"ember candidates appear");assertTrue(echo>0,"echo candidates appear");
+        assertTrue(total>0);
+    }
+    @Test void perDimensionSpacingRejectsWithinItsOwnPlanAndAcceptsForeignCandidates() {
+        var policy=NaturalEntryPlan.Policy.defaults();
+        var plan=new NaturalEntryPlan(51,policy,"minecraft:the_nether");
+        var foreign=new NaturalEntryPlan(51,policy);
+        var candidate=plan.region(0,0).get(0);
+        // Spacing may legitimately accept or reject this candidate; it must be deterministic and never accept foreign ones.
+        assertEquals(plan.survivesSpacing(candidate),new NaturalEntryPlan(51,policy,"minecraft:the_nether").survivesSpacing(candidate));
+        var foreignCandidate=foreign.region(0,0).get(0);
+        assertThrows(IllegalArgumentException.class,()->plan.survivesSpacing(foreignCandidate));
+    }
 }

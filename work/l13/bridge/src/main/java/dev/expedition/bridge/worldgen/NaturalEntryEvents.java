@@ -5,6 +5,9 @@ import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.domain.*;
 import dev.expedition.bridge.portal.NaturalEntranceFactory;
 import dev.expedition.bridge.storage.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.*;
@@ -16,57 +19,88 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** New full chunks only; pending candidates survive unload, consumed attempts never regenerate after restart. */
+/**
+ * New full chunks only; pending candidates survive unload, consumed attempts never regenerate after restart.
+ * The overworld keeps its original per-tick pacing; nether and end run their own per-dimension queues,
+ * plans and pinned policies with the same rules.
+ */
 public final class NaturalEntryEvents {
     private record Observed(long chunk,boolean fresh){}
-    private final Map<MinecraftServer,ConcurrentLinkedQueue<Observed>> observed=new ConcurrentHashMap<>();
-    private final Map<MinecraftServer,LinkedHashSet<Long>> queues=new IdentityHashMap<>();
-    private final Set<MinecraftServer> initialized=Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final List<String> DIMENSIONS=List.of(SourceDimensions.OVERWORLD,SourceDimensions.NETHER,SourceDimensions.END);
+    private final Map<MinecraftServer,Map<String,ConcurrentLinkedQueue<Observed>>> observed=new ConcurrentHashMap<>();
+    private final Map<MinecraftServer,Map<String,LinkedHashSet<Long>>> queues=new IdentityHashMap<>();
+    private final Set<Key> initialized=new HashSet<>();
+    private record Key(MinecraftServer server,String dimension){}
+
     @SubscribeEvent public void starting(ServerAboutToStartEvent event) {
         if(!NaturalEntryConfig.enabled())return;
         NaturalEntryConfig.policy();NaturalEntranceFactory.validateBlocks();
         if(!DungeonCatalogLoader.current().enabled())throw new IllegalStateException("Natural entrances require a complete enabled dungeon catalog; refusing a partially enabled world");
     }
     @SubscribeEvent public void loaded(ChunkEvent.Load event) {
-        if(!NaturalEntryConfig.enabled() || !(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(Level.OVERWORLD)
+        if(!NaturalEntryConfig.enabled() || !(event.getLevel() instanceof ServerLevel level)
                 || !(event.getChunk() instanceof LevelChunk chunk))return;
+        var dimension=level.dimension().location().toString();
+        if(!SourceDimensions.isManagedEntrance(dimension))return;
         // Forge warns that chunks may not be FULL here. No world queries, SavedData access, writes or chunk references retained.
-        observed.computeIfAbsent(level.getServer(),s->new ConcurrentLinkedQueue<>()).add(new Observed(chunk.getPos().toLong(),event.isNewChunk()));
+        observed.computeIfAbsent(level.getServer(),s->new ConcurrentHashMap<>())
+                .computeIfAbsent(dimension,d->new ConcurrentLinkedQueue<>())
+                .add(new Observed(chunk.getPos().toLong(),event.isNewChunk()));
     }
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event) {
         if(event.phase!=TickEvent.Phase.END || !NaturalEntryConfig.enabled())return;
-        var server=event.getServer();var level=server.overworld();var data=ExpeditionSavedData.get(server);
-        var policy=data.initializeNaturalPolicy(NaturalEntryConfig.policy());var plan=new NaturalEntryPlan(level.getSeed(),policy);
-        if(initialized.add(server) && !policy.equals(NaturalEntryConfig.policy()))
-            ExpeditionBridge.LOGGER.warn("This save keeps its pinned natural entrance layout; changed config applies to fresh worlds only");
-        var incoming=observed.get(server);
+        var server=event.getServer();
+        for(var dimension:DIMENSIONS) {
+            if(!process(server,dimension))return;
+        }
+    }
+    private boolean process(MinecraftServer server,String dimension) {
+        var level=server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(dimension)));
+        if(level==null)return true;
+        var data=ExpeditionSavedData.get(server);
+        var policy=data.initializeNaturalPolicy(dimension,NaturalEntryConfig.policy(dimension));
+        var plan=new NaturalEntryPlan(level.getSeed(),policy,dimension);
+        if(initialized.add(new Key(server,dimension)) && !policy.equals(NaturalEntryConfig.policy(dimension)))
+            ExpeditionBridge.LOGGER.warn("This save keeps its pinned natural entrance layout for {}; changed config applies to fresh worlds only",dimension);
+        var incoming=observed.getOrDefault(server,Map.of()).get(dimension);
+        var dimensionQueues=queues.computeIfAbsent(server,s->new LinkedHashMap<>());
         if(incoming!=null)for(int i=0;i<64;i++) {
             var load=incoming.poll();if(load==null)break;
             if(plan.chunk(ChunkPos.getX(load.chunk()),ChunkPos.getZ(load.chunk())).isEmpty())continue;
-            if(load.fresh())data.naturalPending(load.chunk(),true);
-            if(data.naturalPending(load.chunk()))queues.computeIfAbsent(server,s->new LinkedHashSet<>()).add(load.chunk());
+            if(load.fresh())data.naturalPending(dimension,load.chunk(),true);
+            if(data.naturalPending(dimension,load.chunk()))dimensionQueues.computeIfAbsent(dimension,d->new LinkedHashSet<>()).add(load.chunk());
         }
-        var queue=queues.get(server);if(queue==null || queue.isEmpty())return;
-        // One candidate chunk per tick; no getChunk/force-load calls for abandoned work.
+        var queue=dimensionQueues.get(dimension);if(queue==null || queue.isEmpty())return true;
+        // One candidate chunk per tick per dimension; no getChunk/force-load calls for abandoned work.
         var iterator=queue.iterator();long key=iterator.next();iterator.remove();
-        var chunk=level.getChunkSource().getChunkNow(ChunkPos.getX(key),ChunkPos.getZ(key));if(chunk==null)return;
+        var chunk=level.getChunkSource().getChunkNow(ChunkPos.getX(key),ChunkPos.getZ(key));if(chunk==null)return true;
         try {
-            if(!DungeonCatalogLoader.current().enabled())return; // Keep pending metadata for a later load; never select an alternative pool.
+            if(!DungeonCatalogLoader.current().enabled())return true; // Keep pending metadata for a later load; never select an alternative pool.
             for(var candidate:plan.chunk(chunk.getPos().x,chunk.getPos().z)) {
                 if(data.naturalAttempted(candidate.id()))continue;
                 data.recordNaturalAttempt(candidate.id());PortalCheckpoint.write(server,data);
                 if(!plan.survivesSpacing(candidate))continue;
-                boolean nearby=data.records().stream().anyMatch(p->p.entrance().dimension().equals("minecraft:overworld")
+                boolean nearby=data.records().stream().anyMatch(p->p.entrance().dimension().equals(dimension)
                         && NaturalEntryPlan.tooClose(candidate.x(),candidate.z(),p.entrance().x(),p.entrance().z(),policy.minDistance()));
                 if(nearby)continue; // Includes closed/failed entrances; closing does not open a refill slot.
-                var site=NaturalEntranceSite.find(level,candidate.x(),candidate.z());if(site.isEmpty())continue;
+                if(candidate.type()==null) {
+                    // Exclusive ember/echo doors are approved but not registered yet; the attempt stays consumed
+                    // and the position stays reserved so future registration does not double-place doors.
+                    ExpeditionBridge.LOGGER.info("Exclusive {} door candidate {} in {} deferred; block not registered",candidate.door(),candidate.id(),dimension);
+                    continue;
+                }
+                var site=NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension);if(site.isEmpty())continue;
                 NaturalEntranceFactory.place(level,site.get(),candidate);
             }
-            data.naturalPending(key,false);
+            data.naturalPending(dimension,key,false);
         } catch(Exception failure) {
             // Consumed attempt and any allocated identity stay intact; never replay a partially written entrance.
-            ExpeditionBridge.LOGGER.error("Natural entrance chunk {} failed; retained attempt journal, no automatic rebuild",chunk.getPos(),failure);
+            ExpeditionBridge.LOGGER.error("Natural entrance chunk {} in {} failed; retained attempt journal, no automatic rebuild",chunk.getPos(),dimension,failure);
         }
+        return true;
     }
-    @SubscribeEvent public void stopped(ServerStoppedEvent event){observed.remove(event.getServer());queues.remove(event.getServer());initialized.remove(event.getServer());}
+    @SubscribeEvent public void stopped(ServerStoppedEvent event){
+        observed.remove(event.getServer());queues.remove(event.getServer());
+        initialized.removeIf(key->key.server()==event.getServer());
+    }
 }

@@ -55,4 +55,17 @@ class StateAuditSnapshotTest {
                 "limboRosterDenied","limboRosterAllowed"})
             assertTrue(guard.has(key),"snapshot must expose "+key);
     }
+    @Test void participantsReportSourceAnchorAndKeepTheLegacyFieldName() {
+        var p=ready(PortalKind.EXPLORATION);var player=UUID.randomUUID();
+        var anchor=new PortalRecord.Site("minecraft:the_nether",120,40,-80);
+        p.bindReturnAnchor(player,anchor);p.entered(player);
+        var json=StateAuditSnapshot.capture(List.of(p),List.of());
+        var participant=json.getAsJsonArray("portals").get(0).getAsJsonObject().getAsJsonArray("participants").get(0).getAsJsonObject();
+        assertEquals(anchor,new PortalRecord.Site(participant.getAsJsonObject("sourceAnchor").get("dimension").getAsString(),
+                participant.getAsJsonObject("sourceAnchor").get("x").getAsInt(),
+                participant.getAsJsonObject("sourceAnchor").get("y").getAsInt(),
+                participant.getAsJsonObject("sourceAnchor").get("z").getAsInt()));
+        assertEquals(participant.get("sourceAnchor"),participant.get("overworldAnchor"));
+        assertEquals(2,json.get("reportSchema").getAsInt());
+    }
 }

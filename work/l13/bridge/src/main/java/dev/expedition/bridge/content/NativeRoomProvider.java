@@ -2,7 +2,9 @@ package dev.expedition.bridge.content;
 
 import dev.expedition.bridge.domain.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import org.dimdev.dimdoors.api.util.*;
@@ -29,7 +31,10 @@ public final class NativeRoomProvider {
             throw new IllegalStateException("Native room must be selected and journaled before allocation");
         validate(spec);var id=ResourceLocation.parse(spec.target());
         var world=server.getLevel(ModDimensions.DUNGEON);if(world==null)throw new IllegalStateException("Dungeon dimension unavailable");
-        var e=portal.entrance();var origin=new Location(server.overworld(),new BlockPos(e.x(),e.y(),e.z()));
+        var e=portal.entrance();
+        var entranceWorld=server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(e.dimension())));
+        if(entranceWorld==null)throw new IllegalStateException("Entrance dimension unavailable");
+        var origin=new Location(entranceWorld,new BlockPos(e.x(),e.y(),e.z()));
         var virtual=VirtualLocation.fromLocation(origin);virtual=new VirtualLocation(virtual.getWorld(),virtual.getX(),virtual.getZ(),virtual.getDepth()+1);
         var tag=new CompoundTag();tag.putString("id",id.getPath());
         var reference=new IdReference();reference.fromNbt(tag,server.getResourceManager());

@@ -131,7 +131,7 @@ public final class PortalRecord {
     public Map<UUID,Site> returnAnchors() { return Map.copyOf(returnAnchors); }
     public Site returnAnchor(UUID player) { return returnAnchors.get(player); }
     public void bindReturnAnchor(UUID player,Site site) {
-        if(!site.dimension().equals("minecraft:overworld"))throw new IllegalArgumentException("Invalid overworld anchor");
+        if(site==null || site.dimension()==null || site.dimension().isBlank())throw new IllegalArgumentException("Invalid return anchor");
         returnAnchors.put(Objects.requireNonNull(player),site);
     }
     public Set<UUID> livingVisitors(){return Set.copyOf(livingVisitors);}

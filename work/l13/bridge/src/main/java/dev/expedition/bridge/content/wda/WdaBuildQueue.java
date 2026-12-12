@@ -8,7 +8,9 @@ import dev.expedition.bridge.diagnostics.WdaBuildReport;
 import dev.expedition.bridge.diagnostics.WdaBuildReportWriter;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -70,8 +72,10 @@ public final class WdaBuildQueue {
                     portal.id(),plan.start().getPieces().size(),(System.nanoTime()-planningStarted)/1_000_000.0,plan.island().completeBounds());
             var world=Objects.requireNonNull(server.getLevel(ModDimensions.DUNGEON));
             var e=portal.entrance();
-            if(!e.dimension().equals("minecraft:overworld"))throw new IllegalArgumentException("Exploration anchor must be overworld");
-            var virtual=VirtualLocation.fromLocation(new Location(server.overworld(),new BlockPos(e.x(),e.y(),e.z())));
+            // The DD virtual grid is per source world; the pocket anchor must live in the entrance's own dimension.
+            var sourceWorld=server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(e.dimension())));
+            if(sourceWorld==null)throw new IllegalArgumentException("Entrance dimension unavailable: "+e.dimension());
+            var virtual=VirtualLocation.fromLocation(new Location(sourceWorld,new BlockPos(e.x(),e.y(),e.z())));
             virtual=new VirtualLocation(virtual.getWorld(),virtual.getX(),virtual.getZ(),virtual.getDepth()+1);
             // From here on the allocator mutates DD registry state: any failure must quarantine, not retry.
             allocationCommitted=true;

@@ -17,11 +17,13 @@ public final class NaturalEntranceFactory {
     }
     public static PortalRecord place(ServerLevel level,BlockPos pos,NaturalEntryPlan.Candidate candidate) throws IOException {
         if(pos.getX()!=candidate.x() || pos.getZ()!=candidate.z())throw new IllegalArgumentException("Position does not match natural proposal");
+        if(!level.dimension().location().toString().equals(candidate.dimension()))throw new IllegalArgumentException("Dimension does not match natural proposal");
         var data=ExpeditionSavedData.get(level.getServer());
         if(!data.naturalAttempted(candidate.id()))throw new IllegalStateException("Natural attempt not journaled");
         var type=candidate.type();
+        if(type==null)throw new IllegalArgumentException("Exclusive door "+candidate.door()+" is not registered; placement stays deferred");
         var portal=new PortalRecord(candidate.id(),type.kind,type.tier,
-                new PortalRecord.Site("minecraft:overworld",pos.getX(),pos.getY(),pos.getZ()),candidate.contentSeed());
+                new PortalRecord.Site(level.dimension().location().toString(),pos.getX(),pos.getY(),pos.getZ()),candidate.contentSeed());
         return ManagedEntrancePlacement.place(level,pos,type,candidate.facing(),portal);
     }
 }

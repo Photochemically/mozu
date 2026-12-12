@@ -9,7 +9,7 @@ import java.util.*;
 public final class StateAuditSnapshot {
     private StateAuditSnapshot(){}
     public static JsonObject capture(Collection<PortalRecord> portals,Collection<TravelOperation> operations) {
-        var root=new JsonObject();root.addProperty("reportSchema",1);root.addProperty("runtimeAcceptancePassed",false);
+        var root=new JsonObject();root.addProperty("reportSchema",2);root.addProperty("runtimeAcceptancePassed",false);
         root.addProperty("source","current_server_memory");
         root.add("spawnGuard",SpawnGuardCounters.snapshot());
         var limits=new JsonArray();
@@ -36,7 +36,11 @@ public final class StateAuditSnapshot {
             var participants=new JsonArray();p.visits().snapshot().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e->{
                 var participant=new JsonObject();participant.addProperty("player",e.getKey().toString());participant.addProperty("presence",e.getValue().name());
                 participant.addProperty("temporarilyInLivingSpace",p.livingVisitors().contains(e.getKey()));
-                var anchor=p.returnAnchor(e.getKey());if(anchor!=null)participant.add("overworldAnchor",site(anchor));participants.add(participant);
+                var anchor=p.returnAnchor(e.getKey());if(anchor!=null) {
+                    participant.add("sourceAnchor",site(anchor));
+                    // Legacy field name retained for existing readers; same value as sourceAnchor.
+                    participant.add("overworldAnchor",site(anchor));
+                }participants.add(participant);
             });row.add("participants",participants);
             // Include anchors even when participation has not yet been registered (e.g. an interrupted entry).
             var anchors=new JsonObject();p.returnAnchors().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e->anchors.add(e.getKey().toString(),site(e.getValue())));

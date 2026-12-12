@@ -1,6 +1,7 @@
 package dev.expedition.bridge.storage;
 
 import dev.expedition.bridge.domain.PortalRecord;
+import dev.expedition.bridge.domain.SourceDimensions;
 import dev.expedition.bridge.domain.TravelLedger;
 import dev.expedition.bridge.domain.NaturalEntryPlan;
 import net.minecraft.nbt.*;
@@ -9,23 +10,33 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
 public final class ExpeditionSavedData extends SavedData {
-    public static final int SCHEMA=6;
+    public static final int SCHEMA=7;
     private final Map<UUID,PortalRecord> records=new LinkedHashMap<>();
     private final Map<String,UUID> entrances=new HashMap<>();
     private final TravelLedger travel=new TravelLedger();
-    private NaturalEntryPlan.Policy naturalPolicy;
+    private final Map<String,NaturalEntryPlan.Policy> naturalPolicies=new LinkedHashMap<>();
     private final Set<UUID> naturalAttempts=new LinkedHashSet<>();
-    private final Set<Long> pendingNaturalChunks=new LinkedHashSet<>();
+    /** Pending natural-entrance chunks, keyed per dimension so identical chunk positions never collide. */
+    public record PendingChunk(String dimension,long chunk) {}
+    private final Set<PendingChunk> pendingNaturalChunks=new LinkedHashSet<>();
     public TravelLedger travel(){return travel;}
-    public NaturalEntryPlan.Policy naturalPolicy(){return naturalPolicy;}
+    public NaturalEntryPlan.Policy naturalPolicy(){return naturalPolicy(SourceDimensions.OVERWORLD);}
+    public NaturalEntryPlan.Policy naturalPolicy(String dimension){return naturalPolicies.get(dimension);}
     public NaturalEntryPlan.Policy initializeNaturalPolicy(NaturalEntryPlan.Policy configured) {
-        if(naturalPolicy==null){naturalPolicy=Objects.requireNonNull(configured);setDirty();}return naturalPolicy;
+        return initializeNaturalPolicy(SourceDimensions.OVERWORLD,configured);
+    }
+    public NaturalEntryPlan.Policy initializeNaturalPolicy(String dimension,NaturalEntryPlan.Policy configured) {
+        var pinned=naturalPolicies.get(dimension);
+        if(pinned==null){naturalPolicies.put(dimension,Objects.requireNonNull(configured));setDirty();}
+        return naturalPolicies.get(dimension);
     }
     public boolean naturalAttempted(UUID id){return naturalAttempts.contains(id);}
     public void recordNaturalAttempt(UUID id){if(naturalAttempts.add(Objects.requireNonNull(id)))setDirty();}
-    public boolean naturalPending(long chunk){return pendingNaturalChunks.contains(chunk);}
-    public void naturalPending(long chunk,boolean pending) {
-        if(pending?pendingNaturalChunks.add(chunk):pendingNaturalChunks.remove(chunk))setDirty();
+    public boolean naturalPending(long chunk){return naturalPending(SourceDimensions.OVERWORLD,chunk);}
+    public boolean naturalPending(String dimension,long chunk){return pendingNaturalChunks.contains(new PendingChunk(dimension,chunk));}
+    public void naturalPending(long chunk,boolean pending){naturalPending(SourceDimensions.OVERWORLD,chunk,pending);}
+    public void naturalPending(String dimension,long chunk,boolean pending) {
+        if(pending?pendingNaturalChunks.add(new PendingChunk(dimension,chunk)):pendingNaturalChunks.remove(new PendingChunk(dimension,chunk)))setDirty();
     }
 
     public static ExpeditionSavedData get(MinecraftServer server) {
@@ -47,22 +58,52 @@ public final class ExpeditionSavedData extends SavedData {
             if(data.get(op.portal())==null)throw new IllegalArgumentException("Transit references missing portal");
             data.travel.restore(op);
         }
-        if(schema>=4 && tag.contains("NaturalPolicy",Tag.TAG_COMPOUND))data.naturalPolicy=NaturalEntryNbt.read(tag.getCompound("NaturalPolicy"));
+        if(schema>=7) {
+            if(tag.contains("NaturalPolicies",Tag.TAG_LIST)) {
+                for(Tag child:tag.getList("NaturalPolicies",Tag.TAG_COMPOUND)) {
+                    var policy=(CompoundTag)child;
+                    String dimension=policy.getString("Dimension");
+                    if(dimension.isBlank() || data.naturalPolicies.putIfAbsent(dimension,NaturalEntryNbt.read(policy.getCompound("Policy")))!=null)
+                        throw new IllegalArgumentException("Duplicate or invalid saved natural policy");
+                }
+            }
+        } else if(schema>=4 && tag.contains("NaturalPolicy",Tag.TAG_COMPOUND)) {
+            data.naturalPolicies.put(SourceDimensions.OVERWORLD,NaturalEntryNbt.read(tag.getCompound("NaturalPolicy")));
+        }
         if(schema>=4)for(Tag child:tag.getList("NaturalAttempts",Tag.TAG_COMPOUND)) {
             UUID id=((CompoundTag)child).getUUID("Id");
             if(!data.naturalAttempts.add(id))throw new IllegalArgumentException("Duplicate natural entry attempt");
         }
-        if(!data.naturalAttempts.isEmpty() && data.naturalPolicy==null)throw new IllegalArgumentException("Natural attempts without pinned policy");
-        if(schema>=4)for(long chunk:tag.getLongArray("PendingNaturalChunks"))data.pendingNaturalChunks.add(chunk);
-        if(!data.pendingNaturalChunks.isEmpty() && data.naturalPolicy==null)throw new IllegalArgumentException("Pending natural chunks without pinned policy");
+        if(!data.naturalAttempts.isEmpty() && data.naturalPolicies.isEmpty())throw new IllegalArgumentException("Natural attempts without pinned policy");
+        if(schema>=7) {
+            if(tag.contains("PendingChunks",Tag.TAG_LIST)) {
+                for(Tag child:tag.getList("PendingChunks",Tag.TAG_COMPOUND)) {
+                    var pending=(CompoundTag)child;
+                    String dimension=pending.getString("Dimension");
+                    if(dimension.isBlank() || !data.pendingNaturalChunks.add(new PendingChunk(dimension,pending.getLong("Chunk"))))
+                        throw new IllegalArgumentException("Duplicate or invalid saved pending chunk");
+                }
+            }
+        } else if(schema>=4) {
+            // Legacy single-dimension pending list is interpreted as overworld chunks.
+            for(long chunk:tag.getLongArray("PendingNaturalChunks"))data.pendingNaturalChunks.add(new PendingChunk(SourceDimensions.OVERWORLD,chunk));
+        }
+        for(var pending:data.pendingNaturalChunks)
+            if(data.naturalPolicies.get(pending.dimension())==null)throw new IllegalArgumentException("Pending natural chunks without pinned policy for "+pending.dimension());
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag) {
         tag.putInt("Schema",SCHEMA);ListTag list=new ListTag();records.values().forEach(r->list.add(PortalNbt.write(r)));tag.put("Portals",list);
         ListTag operations=new ListTag();travel.operations().forEach(op->operations.add(TravelNbt.write(op)));tag.put("Travel",operations);
-        if(naturalPolicy!=null)tag.put("NaturalPolicy",NaturalEntryNbt.write(naturalPolicy));
+        ListTag policies=new ListTag();naturalPolicies.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry->{
+            var t=new CompoundTag();t.putString("Dimension",entry.getKey());t.put("Policy",NaturalEntryNbt.write(entry.getValue()));policies.add(t);
+        });
+        tag.put("NaturalPolicies",policies);
         ListTag attempts=new ListTag();naturalAttempts.forEach(id->{var t=new CompoundTag();t.putUUID("Id",id);attempts.add(t);});
-        tag.put("NaturalAttempts",attempts);tag.putLongArray("PendingNaturalChunks",pendingNaturalChunks.stream().mapToLong(Long::longValue).toArray());return tag;
+        tag.put("NaturalAttempts",attempts);
+        ListTag pending=new ListTag();pendingNaturalChunks.stream().sorted(Comparator.comparing(PendingChunk::dimension).thenComparingLong(PendingChunk::chunk))
+                .forEach(entry->{var t=new CompoundTag();t.putString("Dimension",entry.dimension());t.putLong("Chunk",entry.chunk());pending.add(t);});
+        tag.put("PendingChunks",pending);return tag;
     }
     public void add(PortalRecord record) {
         if(records.containsKey(record.id())||entrances.containsKey(record.entrance().key()))throw new IllegalArgumentException("Duplicate portal identity or entrance");

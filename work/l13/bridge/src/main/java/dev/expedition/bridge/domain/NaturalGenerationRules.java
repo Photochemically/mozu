@@ -8,7 +8,7 @@ public final class NaturalGenerationRules {
             "enclosed_prismarine_gateway","enclosed_quartz_gateway","enclosed_red_sandstone_gateway","enclosed_sandstone_gateway");
     private NaturalGenerationRules(){}
     public static boolean suppress(boolean enabled,String dimension,String namespace,String path) {
-        return enabled && dimension.equals("minecraft:overworld")
+        return enabled && SourceDimensions.isManagedEntrance(dimension)
                 && (namespace.equals("dungeons_arise") || (namespace.equals("dimdoors") && DD_GATEWAYS.contains(path)));
     }
 }

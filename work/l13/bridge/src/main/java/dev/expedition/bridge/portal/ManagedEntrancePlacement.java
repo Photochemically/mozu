@@ -7,7 +7,6 @@ import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.dimdev.dimdoors.block.entity.EntranceRiftBlockEntity;
@@ -17,11 +16,13 @@ import java.io.IOException;
 public final class ManagedEntrancePlacement {
     private ManagedEntrancePlacement(){}
     public static PortalRecord place(ServerLevel level,BlockPos pos,NaturalEntryPlan.Type type,int facing,PortalRecord portal) throws IOException {
-        if(!level.getServer().isSameThread() || !level.dimension().equals(Level.OVERWORLD) || facing<0 || facing>3
+        var dimension=level.dimension().location().toString();
+        if(!level.getServer().isSameThread() || !SourceDimensions.isManagedEntrance(dimension) || facing<0 || facing>3
                 || portal.phase()!=PortalRecord.Phase.NEW || portal.destination()!=null
                 || portal.kind()!=type.kind || portal.tier()!=type.tier
-                || !portal.entrance().equals(new PortalRecord.Site("minecraft:overworld",pos.getX(),pos.getY(),pos.getZ()))
-                || !NaturalEntranceSite.safe(level,pos))throw new IllegalArgumentException("Entrance requires a new record and safe loaded overworld terrain");
+                || !portal.entrance().equals(new PortalRecord.Site(dimension,pos.getX(),pos.getY(),pos.getZ()))
+                || !NaturalEntranceSite.safeForDimension(level,pos,dimension))
+            throw new IllegalArgumentException("Entrance requires a new record and safe loaded terrain in a managed dimension");
         var block=BuiltInRegistries.BLOCK.get(ResourceLocation.parse(type.block));
         if(!(block instanceof org.dimdev.dimdoors.block.door.DimensionalDoorBlock))throw new IllegalStateException("Required native door unavailable: "+type.block);
         var data=ExpeditionSavedData.get(level.getServer());data.add(portal);

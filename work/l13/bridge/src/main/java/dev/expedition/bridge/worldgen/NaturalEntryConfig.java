@@ -13,15 +13,22 @@ public final class NaturalEntryConfig {
     static {
         var b=new ForgeConfigSpec.Builder();b.push("natural_entrances");
         ENABLED=b.comment("Development gate: requires a complete enabled dungeon catalog. Restart required. No retro-generation.",
-                "Also suppresses native DD gateways and WDA natural structure starts ONLY in the overworld.").define("enabled",false);
+                "Suppresses native DD gateways and WDA natural structure starts in all three managed dimensions.").define("enabled",false);
         REGION=b.comment("Layout settings are pinned on first use in each save. Use a fresh test world to tune them.").defineInRange("region_chunks",12,4,64);
         MIN=b.defineInRange("min_attempts",1,1,4);MAX=b.defineInRange("max_attempts",2,1,4);
         DISTANCE=b.defineInRange("minimum_distance_blocks",48,16,256);
-        WEIGHTS=b.comment("Relative weights: cherry, oak, dark oak, warped, crimson, gold, unstable.")
+        WEIGHTS=b.comment("Overworld relative weights: cherry, oak, dark oak, warped, crimson, gold, unstable.",
+                "Nether and end weights come from the approved DimensionDoorProfile and are not configurable here.")
                 .defineList("door_weights",NaturalEntryPlan.Policy.defaults().weights(),v->v instanceof Integer i && i>=0 && i<=1_000_000);
         b.pop();SPEC=b.build();
     }
     private NaturalEntryConfig(){}
     public static boolean enabled(){return ENABLED.get();}
-    public static NaturalEntryPlan.Policy policy(){return new NaturalEntryPlan.Policy(REGION.get(),MIN.get(),MAX.get(),DISTANCE.get(),new ArrayList<>(WEIGHTS.get()));}
+    /** Overworld weights come from this config file; other dimensions reuse their approved profiles. */
+    public static NaturalEntryPlan.Policy policy(){return policy(dev.expedition.bridge.domain.SourceDimensions.OVERWORLD);}
+    public static NaturalEntryPlan.Policy policy(String dimension) {
+        var weights=dev.expedition.bridge.domain.SourceDimensions.OVERWORLD.equals(dimension)
+                ?WEIGHTS.get():dev.expedition.bridge.domain.DimensionDoorProfile.forSource(dimension).weights();
+        return new NaturalEntryPlan.Policy(REGION.get(),MIN.get(),MAX.get(),DISTANCE.get(),new ArrayList<>(weights));
+    }
 }

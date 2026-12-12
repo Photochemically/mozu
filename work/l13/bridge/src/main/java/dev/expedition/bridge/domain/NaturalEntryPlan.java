@@ -22,13 +22,37 @@ public final class NaturalEntryPlan {
         public final PortalKind kind;public final int tier;public final String block;
         Type(PortalKind kind,int tier,String wood){this.kind=kind;this.tier=tier;this.block="dimdoors:block_ag_dim_"+wood+"_door";}
     }
-    public record Candidate(int regionX,int regionZ,int slot,int x,int z,long priority,long contentSeed,Type type,int facing,UUID id) {
+    /**
+     * A deterministic proposal. {@code type} is null only for the exclusive nether/end doors,
+     * whose blocks are not registered yet; such candidates stay deferred instead of placing
+     * the wrong door or entering an unregistered block into the placement path.
+     */
+    public record Candidate(int regionX,int regionZ,int slot,int x,int z,long priority,long contentSeed,Type type,int facing,UUID id,
+                            String dimension,DimensionDoorProfile.Door door) {
+        public Candidate {
+            Objects.requireNonNull(id);Objects.requireNonNull(dimension);Objects.requireNonNull(door);
+            if(type==null) {
+                if(dimension.equals(SourceDimensions.OVERWORLD) || (door!=DimensionDoorProfile.Door.EMBER && door!=DimensionDoorProfile.Door.ECHO))
+                    throw new IllegalArgumentException("Only exclusive nether/end doors may defer placement");
+            } else if(door!=DimensionDoorProfile.Door.values()[type.ordinal()])
+                throw new IllegalArgumentException("Standard door does not match placement type");
+        }
         public int chunkX(){return Math.floorDiv(x,16);} public int chunkZ(){return Math.floorDiv(z,16);}
     }
-    private final long seed;private final Policy policy;
-    public NaturalEntryPlan(long seed,Policy policy){this.seed=seed;this.policy=Objects.requireNonNull(policy);}
+    private final long seed;private final Policy policy;private final String dimension;private final long salt;
+    private final List<Integer> typeWeights;private final DimensionDoorProfile.Door firstDoor;
+    public NaturalEntryPlan(long seed,Policy policy){this(seed,policy,SourceDimensions.OVERWORLD);}
+    public NaturalEntryPlan(long seed,Policy policy,String dimension) {
+        this.seed=seed;this.policy=Objects.requireNonNull(policy);this.dimension=Objects.requireNonNull(dimension);
+        this.salt=SourceDimensions.planSalt(dimension);
+        var profile=SourceDimensions.profile(dimension);
+        this.firstDoor=profile.first();
+        // The overworld keeps sampling from its configurable policy; other dimensions reuse the approved profiles.
+        this.typeWeights=dimension.equals(SourceDimensions.OVERWORLD)?policy.weights():profile.weights();
+    }
+    public String dimension(){return dimension;}
     public List<Candidate> region(int x,int z) {
-        long cell=mix(seed^mix(x)^Long.rotateLeft(mix(z),32)^0x454e545259L);
+        long cell=mix(seed^salt^mix(x)^Long.rotateLeft(mix(z),32)^0x454e545259L);
         var random=new Random(cell);int count=policy.minAttempts()+random.nextInt(policy.maxAttempts()-policy.minAttempts()+1);
         var out=new ArrayList<Candidate>();
         for(int i=0;i<count;i++) {
@@ -36,9 +60,17 @@ public final class NaturalEntryPlan {
             int px=Math.toIntExact(((long)x*policy.regionChunks()+random.nextInt(policy.regionChunks()))*16+2+random.nextInt(12));
             int pz=Math.toIntExact(((long)z*policy.regionChunks()+random.nextInt(policy.regionChunks()))*16+2+random.nextInt(12));
             long key=mix(cell^mix(i+1));var typeRandom=new Random(mix(key^0x54595045L));
-            Type type=choose(policy.weights(),typeRandom.nextLong(policy.weights().stream().mapToLong(Integer::longValue).sum()));
+            long sample=typeRandom.nextLong(typeWeights.stream().mapToLong(Integer::longValue).sum());
+            Type type;DimensionDoorProfile.Door door;
+            if(dimension.equals(SourceDimensions.OVERWORLD)) {
+                type=choose(typeWeights,sample);door=DimensionDoorProfile.Door.values()[type.ordinal()];
+            } else {
+                int slot=DimensionDoorProfile.slot(typeWeights,sample);
+                if(slot==0){type=null;door=firstDoor;}
+                else {type=Type.values()[slot];door=DimensionDoorProfile.Door.values()[slot];}
+            }
             out.add(new Candidate(x,z,i,px,pz,mix(key^0x5052494fL),mix(key^0x434f4e54454e54L),type,
-                    (int)(mix(key^0x46414345L)&3),new UUID(mix(key^0x5555494431L),mix(key^0x5555494432L))));
+                    (int)(mix(key^0x46414345L)&3),new UUID(mix(key^0x5555494431L),mix(key^0x5555494432L)),dimension,door));
         }
         return List.copyOf(out);
     }
@@ -47,6 +79,7 @@ public final class NaturalEntryPlan {
                 .filter(c->c.chunkX()==x && c.chunkZ()==z).toList();
     }
     public boolean survivesSpacing(Candidate candidate) {
+        if(!candidate.dimension().equals(dimension))throw new IllegalArgumentException("Candidate from another dimension");
         int reach=(policy.minDistance()+policy.regionChunks()*16-1)/(policy.regionChunks()*16);
         for(int dx=-reach;dx<=reach;dx++)for(int dz=-reach;dz<=reach;dz++)
             for(var other:region(candidate.regionX()+dx,candidate.regionZ()+dz)) {

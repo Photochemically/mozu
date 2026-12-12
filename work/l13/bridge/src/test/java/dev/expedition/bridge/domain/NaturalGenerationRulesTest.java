@@ -10,13 +10,20 @@ class NaturalGenerationRulesTest {
                 "enclosed_quartz_gateway","enclosed_red_sandstone_gateway","enclosed_sandstone_gateway"})
             assertTrue(NaturalGenerationRules.suppress(true,"minecraft:overworld","dimdoors",name));
     }
-    @Test void preservesOtherDimensionsModsNativeFeaturesAndDisabledMode() {
-        for(String dim:new String[]{"minecraft:the_nether","minecraft:the_end","dimdoors:dungeon_pockets","other:overworld"}) {
+    @Test void preservesDungeonAndUnknownDimensionsModsNativeFeaturesAndDisabledMode() {
+        for(String dim:new String[]{"dimdoors:dungeon_pockets","other:overworld"}) {
             assertFalse(NaturalGenerationRules.suppress(true,dim,"dungeons_arise","keep_kayra"));
             assertFalse(NaturalGenerationRules.suppress(true,dim,"dimdoors","enclosed_gateway"));
         }
         assertFalse(NaturalGenerationRules.suppress(true,"minecraft:overworld","minecraft","village_plains"));
         assertFalse(NaturalGenerationRules.suppress(true,"minecraft:overworld","dimdoors","unrelated_structure"));
         assertFalse(NaturalGenerationRules.suppress(false,"minecraft:overworld","dungeons_arise","keep_kayra"));
+    }
+    @Test void suppressesWdaAndGatewaysInNetherAndEndAsManagedEntranceDimensions() {
+        for(String dim:new String[]{"minecraft:the_nether","minecraft:the_end"}) {
+            assertTrue(NaturalGenerationRules.suppress(true,dim,"dungeons_arise","keep_kayra"));
+            assertTrue(NaturalGenerationRules.suppress(true,dim,"dimdoors","enclosed_gateway"));
+        }
+        assertFalse(NaturalGenerationRules.suppress(false,"minecraft:the_nether","dungeons_arise","keep_kayra"));
     }
 }
