@@ -1,18 +1,25 @@
 {
   "date": "2026-12-13",
-  "scope": "Guardian fallback, dual coverage, timed repathing, per-ally legacy link recovery, consistent damage and snapshot state, dual-target monastery fixture. Offline only.",
-  "batchReceipt": "guardian-follow-repair-build.json",
-  "baseCommit": "b3baced",
+  "scope": "Client combat indicators for the five paid mechanics and an optional tracking-only server channel. Offline only.",
+  "batchReceipt": "combat-cues-build.json",
+  "baseCommit": "22658c6",
   "gradle": "8.8",
   "forge": "1.20.1-47.4.10",
   "java": 17,
   "build": "SUCCESS",
   "buildTask": "test jar reobfJar build (offline full suite)",
   "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
-  "bytes": 1170822,
-  "sha256": "b80c6bb1f5e7be0221ee36d59088b1c0d9825c65de9dfc636ade4a25684f5c02",
+  "bytes": 1206486,
+  "sha256": "b6a9e1e87db66de1ccd719bd53bc52a6f8a81f68746b2b2346864a6f986e0af2",
   "saveSchema": 7,
   "suites": [
+    {
+      "name": "dev.expedition.bridge.client.CueTimelineTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
     {
       "name": "dev.expedition.bridge.content.NativeContentPolicyAuditTest",
       "tests": 1,
@@ -835,6 +842,20 @@
     {
       "name": "dev.expedition.bridge.portal.BossLifecycleTest",
       "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "dev.expedition.bridge.portal.CombatCueContractTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "dev.expedition.bridge.portal.CombatCueTest",
+      "tests": 8,
       "failures": 0,
       "errors": 0,
       "skipped": 0

@@ -3,7 +3,7 @@
 
 ## 开发接力入口
 
-这是 Minecraft 1.20.1 Forge 联动源码仓库。桥接 0.3.0-dev 已完成四门机制单人对照，后续[守护跟随修复与双目标验收门](PROGRESS.md#guardian-follow-20261213)仅完成离线验证，尚未安装。完整验收待进行。
+这是 Minecraft 1.20.1 Forge 联动源码仓库。桥接 0.3.0-dev 已完成四门机制单人对照。后续的[守护跟随](PROGRESS.md#guardian-follow-20261213)和[五种战斗提示](PROGRESS.md#combat-cues-20261213)仍待隔离安装与实机验收。
 
 - [项目与玩法基线](PROJECT.md)
 - [实际进度与最新构建](PROGRESS.md)

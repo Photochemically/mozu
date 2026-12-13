@@ -1,4 +1,16 @@
 {
   "block.expedition_bridge.ember_door": "余烬之门",
-  "block.expedition_bridge.echo_door": "回响之门"
+  "block.expedition_bridge.echo_door": "回响之门",
+  "cue.expedition_bridge.guardian": "守护",
+  "cue.expedition_bridge.projecting": "守护中",
+  "cue.expedition_bridge.guarded": "受护",
+  "cue.expedition_bridge.severed": "守护断开",
+  "cue.expedition_bridge.armor": "护甲 %s%%",
+  "cue.expedition_bridge.tough": "坚韧",
+  "cue.expedition_bridge.frenzy": "狂乱",
+  "cue.expedition_bridge.warning": "狂乱预警",
+  "cue.expedition_bridge.raging": "狂乱爆发",
+  "cue.expedition_bridge.strong": "强壮",
+  "cue.expedition_bridge.charging": "强壮蓄力",
+  "cue.expedition_bridge.armed": "强壮就绪"
 }

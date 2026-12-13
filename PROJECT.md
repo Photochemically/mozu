@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-13 [战斗提示](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)由服务端把 `MechanicView` 转成精简状态，向 32 格内的追踪玩家按变化发送。客户端独立绘制徽记、短标签、守护连线和破甲动画。不改变预算与存档，不强制全局发光。详见[离线验证](PROGRESS.md#combat-cues-20261213)，尚未安装或实测。
+
 2026-12-13 [守护跟随与状态接口](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)修订。`GuardFollowPlan` 按服务器时间决策，`GuardFollowGoal` 调用原生寻路。两人已受护时停止追赶，否则优先尝试共同站位。已保存的受护关系可分批恢复。`MechanicView` 与实际减伤共用距离和绑定判定。新增[双目标修道院门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。[验证范围](PROGRESS.md#guardian-follow-20261213)限离线，未更新实例。正式开关关闭。
 
 2026-12-13 [地牢战斗机制](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)已接入选队、WDA 实放、存档及 Forge 伤害事件。按站位、名额和距离结算，只在同实例同批队友间建立守护。预置威胁、角色、机制共用预算，计划与实放分开记账。隔离实例版本 `a635386` 已完成[四门单人对照](PROGRESS.md#mechanic-field-20261213)，生产预算、玩家受击和多人仍待验。

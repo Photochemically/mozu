@@ -1,4 +1,16 @@
 {
   "block.expedition_bridge.ember_door": "Ember Door",
-  "block.expedition_bridge.echo_door": "Echo Door"
+  "block.expedition_bridge.echo_door": "Echo Door",
+  "cue.expedition_bridge.guardian": "Guardian",
+  "cue.expedition_bridge.projecting": "Guarding",
+  "cue.expedition_bridge.guarded": "Guarded",
+  "cue.expedition_bridge.severed": "Out of range",
+  "cue.expedition_bridge.armor": "Armor %s%%",
+  "cue.expedition_bridge.tough": "Tough",
+  "cue.expedition_bridge.frenzy": "Frenzy",
+  "cue.expedition_bridge.warning": "Frenzy warning",
+  "cue.expedition_bridge.raging": "Enraged",
+  "cue.expedition_bridge.strong": "Strong",
+  "cue.expedition_bridge.charging": "Charging",
+  "cue.expedition_bridge.armed": "Strike ready"
 }

@@ -73,6 +73,7 @@ public final class MechanicEvents {
         var level=p.level;
         if(p.attacker!=null) {
             state(p.attacker).remove("StrikeTarget");
+            CombatCueSync.INSTANCE.pulse(p.attacker,CombatCue.STRIKE);
             particles(level,victim,ParticleTypes.CRIT,3);
         }
         if(p.guardian!=null && soundReady(level,p.guardian)) {
@@ -82,7 +83,9 @@ public final class MechanicEvents {
         }
         if(!(victim instanceof Mob mob))return;
         if(p.hit.absorbed()>0 && p.hit.commitArmor(p.event,state(mob))>0) {
-            if(MechanicState.armorBroken(mob)) {
+            boolean broken=MechanicState.armorBroken(mob);
+            CombatCueSync.INSTANCE.pulse(mob,broken?CombatCue.BREAK:CombatCue.ABSORB);
+            if(broken) {
                 level.playSound(null,mob.blockPosition(),SoundEvents.SHIELD_BREAK,SoundSource.HOSTILE,0.8f,0.9f);
                 particles(level,mob,ParticleTypes.CRIT,8);
             } else if(soundReady(level,mob))particles(level,mob,ParticleTypes.CRIT,2);

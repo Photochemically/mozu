@@ -1,0 +1,81 @@
+{
+  "title": "Pre-combat identification and combat feedback",
+  "date": "2026-12-13",
+  "bridge_version": "0.3.0-dev",
+  "base_commit": "22658c6",
+  "installed": false,
+  "formal_switches": "closed",
+  "tests": {
+    "total_classes": 153,
+    "total_tests": 784,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted": [
+    {
+      "classes": 5,
+      "tests": 30,
+      "failures": 0
+    },
+    {
+      "classes": 1,
+      "tests": 4,
+      "failures": 0
+    }
+  ],
+  "added_suites": [
+    {
+      "name": "dev.expedition.bridge.client.CueTimelineTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "dev.expedition.bridge.portal.CombatCueContractTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "dev.expedition.bridge.portal.CombatCueTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "jar": {
+    "path": "build/libs/expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 1206486,
+    "sha256": "b6a9e1e87db66de1ccd719bd53bc52a6f8a81f68746b2b2346864a6f986e0af2"
+  },
+  "presentation": {
+    "tracking_radius_blocks": 32,
+    "channel": "expedition_bridge:combat_cues",
+    "version": "1",
+    "direction": "PLAY_TO_CLIENT",
+    "locales": [
+      "zh_cn",
+      "en_us"
+    ],
+    "badge_icons": 7,
+    "auxiliary_images": 2,
+    "armor_break_ticks": 16
+  },
+  "checks": [
+    "Status projection and observer deltas",
+    "Wire round-trip for all stages and removal",
+    "Impact expiry and no replays on initial state",
+    "Language key coverage and RGBA pixels",
+    "Client isolation and event wiring by bytecode inspection"
+  ],
+  "pending": [
+    "Dedicated and integrated startup, two independent clients and dimension change",
+    "Nameplate and shader compatibility, occlusion, minimal particles and visibility",
+    "Frenzy cues with overlapping external effects",
+    "Guardian follow and actual dual-target WDA placement"
+  ]
+}

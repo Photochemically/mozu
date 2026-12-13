@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-13 [守护跟随修复](PROGRESS.md#guardian-follow-20261213)已加入[双目标修道院验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。先读[下一任务](NEXT_TASK.md)和[战前辨识规划](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)。新桥接仅做[离线验证](work/l13/audit/guardian-follow-repair-build.json)，尚未安装。隔离实例仍为 `a635386`，上次[四门结果](work/l13/audit/four-gate-mechanics-20261213.json)不涵盖跟随。
+2026-12-13 [战斗提示](PROGRESS.md#combat-cues-20261213)与[守护跟随修复](PROGRESS.md#guardian-follow-20261213)均只完成离线验证。隔离实例仍为 `a635386`，上次[四门单人小测](work/l13/audit/four-gate-mechanics-20261213.json)未覆盖这两批。见[下一任务](NEXT_TASK.md)、[合并小测步骤](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#cue-check)和[本轮构建回执](work/l13/audit/combat-cues-build.json)。
 
 ## 历史批次（安装状态以页首为准）
 
