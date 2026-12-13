@@ -1,14 +1,27 @@
 # 实际开发进度
 
+<a id="review-e389b5b"></a>
+
+## 2026-12-13 正式预算复核与战斗机制规划
+
+复核本地 e389b5b 相对 182a6e5 的 22 个文件。核对 DS 既有 138 类 680 项 XML 及构建回执。另行离线重编译、打包、重映射，通过 13 类 83 项定向测试，JAR 与回执 SHA-256 一致。此次定向测试包含在原有测试集内。没有启动游戏或替换实例。以下发现尚未修复。
+
+1. 召唤统计。InstanceSpawnGuard 在 HIGH 优先级的实体加入事件内以本次判定代替最终结果，joined 和 allowed 在现有调用中必然相同。后续监听器取消或世界添加失败仍会被多计。需在实际添加返回处关联实例与实体，区分额度拒绝、外部取消、添加失败、未确认和真正入场。账本仅本次服务运行有效。
+2. 兼容。旧版允许按首领角色分配普通僵尸等已审原版实体或重装骷髅。BossEncounter.terminal 现在依赖收紧后的新角色表，旧实例若已绑定这些首领可能永远不登记完成。应根据已保存且身份核对通过的遭遇结算。旧门有快照但尚未生成时，若组合不再合法，应在分配 DD 空间前拒绝。当前 WdaBuildJob 的重验晚于 reserve。没有证据表明用户存档已受影响。
+3. 数值。直接调用本次编译的 DungeonSpecJson 和 EncounterBudget.select，逐表枚举种子 1～10,000，保留敌人为零。营地按 10 个替代位，IV 每次都抽出 4 近战加 2 精英，用 12/14 点。修道院按旧样例 8 位，III 用 10～14/20 点，IV 用 11～15/26 点，其中 988 次无精英。即使站位充足，三表的角色上限分别只允许花 12、18、17 点。留余量合法，但当前营地 IV 的权重只改变顺序。两张 V 级表只有首领角色，模拟保留 1 个敌人时，预扣最低角色价恰好耗尽全部点数，均未抽出首领。这是条件测试，不代表建筑实际自带该敌人。
+4. 测试边界。BossPhaseGateTest 验证血量阈值与 20 刻重试算式，未触发致命事件、真实拒绝或恢复入场。现有验收门里的固定预算和新生产条目要分开验证。保留旧对照，补按生产条目直接读取的固定入口。
+
+新增[地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)规划。明确共用生成预算，定价和分级举例待调校，未实现机制计费或新战斗行为。
+
 ## 2026-12-13 地牢怪物预算正式化与候选池复审（离线，未安装）
 
 地牢怪物预算与角色池机制已写入首批正式配置：商人营地 IV 级 14 点（僵尸近战 + 重装骷髅精英）、V 级 10 点（召骨首领）；修道院 III 级 20 点（近战+远程+机动混合）、IV 级 26 点（近战+远程+僵尸劫徒精英）、V 级 12 点（召骨首领）。营地 I～III 与修道院 I～II 保留已实机验收的普通名册与替代，固定测试门 camp_i/ii/iii、monastery_ii、camp_respawn/elite/boss/budget 均不变。
 
-候选池收敛为逐实体的角色资格表（EncounterPolicy.ROLE_ELIGIBILITY）：僵尸/巫妖骷髅/门骑士/重装骷髅任近战（后三者兼精英）、骷髅只任远程、蜘蛛/洞蜘蛛/骨妖只任机动、混沌堕骑任精英或首领、召骨首领仅首领；control 暂无已审实体。未审核或隔离实体配置期即拒绝。
+新预算角色以 EncounterPolicy.ROLE_ELIGIBILITY 为准。僵尸和 decrepit_skeleton 仅近战，zombie_bruiser、door_knight 和 skeleton_thrasher 可任近战或精英，骷髅仅远程，蜘蛛、洞穴蜘蛛与 bone_imp 仅机动。fallen_chaos_knight 可任精英或首领，supreme_bonescaller 仅首领。control 暂无已审实体。
 
 六种 BiC 暂缓实体经字节码复审继续隔离并补全证据：爆破工幻影炸弹爆炸源为 null（无主 TNT 语义，绕过非玩家爆炸拦截）；Firelight 死亡直写火焰；孪生骷髅分裂子体与共享召唤额度冲突（父体无条件丢弃，额度满时子体被拒即丢失遭遇）；幻影苦力怕复制后丢弃父体；夜魇与游魂存在主动 discard。MM 四种突变怪继续延后实机（震波直写方块、多部件连射、变异爆炸走 Forge 起爆钩但仆从无账本、末影人位置劫持）。证据见 [monster-candidate-review-20261213.json](work/l13/audit/monster-candidate-review-20261213.json)。
 
-新增按实例召唤额度账本（SummonQuotaLedger）：真实召唤、额度拒绝（TOTAL/TYPE/SUMMON_CAP）与最终入场分列，审计快照门户行导出 summonQuota；决策管线由 SummonQuotaLedgerTest 独立验证。首领转阶段判定抽为 BossPhaseGate 纯函数，首阶段致命伤保留、20 刻重试窗口与恢复调度由 BossPhaseGateTest 回归覆盖。
+当前每个实例的 summonQuota 统计受管子体到达处理器的次数、三类额度拒绝及放行。joined 目前与 allowed 同步递增，不能证明实体最终入场。计数随服务停止清空。已加载的存活子体看 liveSummons，不能据此反推累计成功次数。BossPhaseGateTest 已覆盖转阶段阈值和 20 刻重试时间计算。致命事件保留、真实入场被拒后重试与恢复尚需联动测试。
 
 全量 Gradle 离线构建通过：138 类 680 项，失败、错误、跳过均为 0（含 MOZU_BIC_JAR 真实字节码契约核查）。JAR 1110885 字节，SHA-256 `954072DA607AE7BA0D089C635FAEF43FAAD3BBF615B29D91A8B82B0010D8F851`。见[构建回执](work/l13/audit/production-budget-build.json)。未安装、未启动游戏；正式候选池与自然入口保持关闭。生产预算数值均为初定、可配置，待下一轮隔离实测按体验调参；Codex 的地牢生成性能调度（182a6e5）未改动。
 

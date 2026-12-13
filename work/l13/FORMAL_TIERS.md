@@ -173,13 +173,13 @@
 
 ## 2026-12-13 实现批次：正式预算写入两座样板与候选池复审（静态交付）
 
-已在 III 级营地样例实机验证通过后，把点数预算正式化到商人营地与修道院，并把候选池复审收敛到按角色的实体资格表。正式候选池与自然入口继续关闭。
+商人营地与修道院已有首批角色预算配置，尚未实机验证这些组合。后续[战斗机制](DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)也会占用同一预算。当前调校限制见[复核](../../PROGRESS.md#review-e389b5b)。正式候选池与自然入口继续关闭。
 
-- **角色资格表**：`EncounterPolicy.ROLE_ELIGIBILITY` 逐实体限定角色——僵尸/巫妖骷髅/门骑士/重装骷髅任近战（后三者兼精英），骷髅只任远程，蜘蛛/洞蜘蛛/骨妖只任机动，混沌堕骑任精英或首领，召骨首领仅首领；control 暂无已审实体。未审核或隔离实体不在表内，目录加载即拒绝。
-- **商人营地**：I～III 保留已实机验收语义（I 原 NPC、II 纯近战替代、III 混合替代）；IV 级预算 14 点（melee 僵尸 成本1/权重2/上限4 + elite 重装骷髅 成本4/权重1/上限2），V 级预算 10 点（boss 召骨首领 成本10/权重1/上限1，保证恰好一只）。
+- 新预算角色以 EncounterPolicy.ROLE_ELIGIBILITY 为准。僵尸和 decrepit_skeleton 仅近战，zombie_bruiser、door_knight 和 skeleton_thrasher 可任近战或精英，骷髅仅远程，蜘蛛、洞穴蜘蛛与 bone_imp 仅机动。fallen_chaos_knight 可任精英或首领，supreme_bonescaller 仅首领。control 暂无已审实体。
+- **商人营地**：I～III 保留已实机验收语义（I 原 NPC、II 纯近战替代、III 混合替代）；IV 级预算 14 点（melee 僵尸 成本1/权重2/上限4 + elite 重装骷髅 成本4/权重1/上限2），V 级预算 10 点（boss 召骨首领 成本10/权重1/上限1，未预扣且有安全站位时可生成一只）。
 - **修道院**：I～II 保留已实机验收语义；III 级预算 20 点（melee 僵尸 成本1/权重3/上限6 + ranged 骷髅 成本2/权重2/上限4 + mobile 蜘蛛 成本2/权重1/上限2），IV 级预算 26 点（melee 僵尸 成本1/权重2/上限5 + ranged 骷髅 成本2/权重2/上限3 + elite 僵尸劫徒 成本3/权重1/上限2），V 级预算 12 点（boss 召骨首领 成本12/权重1/上限1）。
 - **复审结论**：六种 BiC 暂缓实体继续隔离并补全证据（爆破工炸弹无主源爆炸、萤火直写火焰、孪生骷髅分裂子体额度冲突、幻影苦力怕父体丢弃、夜魇/游魂自移除）；MM 四种突变怪继续延后实机（震波直写、多部件、变异爆炸与仆从、末影人劫持）。见 [monster-candidate-review-20261213.json](audit/monster-candidate-review-20261213.json)。
-- **召唤额度与首领回归**：新增按实例召唤额度账本（真实召唤/额度拒绝/最终入场分列，审计快照门户行导出 summonQuota）；首领转阶段判定抽为 BossPhaseGate 纯函数，首阶段致命伤、20 刻重试窗口与恢复调度由 BossPhaseGateTest 覆盖。
+- 当前每个实例的 summonQuota 统计受管子体到达处理器的次数、三类额度拒绝及放行。joined 目前与 allowed 同步递增，不能证明实体最终入场。计数随服务停止清空。已加载的存活子体看 liveSummons，不能据此反推累计成功次数。BossPhaseGateTest 已覆盖转阶段阈值和 20 刻重试时间计算。致命事件保留、真实入场被拒后重试与恢复尚需联动测试。
 - **数值定位**：预算与权重按建筑规模、NPC 站位与五级定位（I 安全、II 基础、III 混合、IV 精英、V 首领）初定，保留可配置性，待隔离实机按体验调参；营地与修道院之外的图仍不写预算。固定测试门 camp_i/ii/iii、monastery_ii、camp_respawn/elite/boss/budget 全部保留。
 
 ## 2026-12-04 实现批次：点数预算与候选池机制（静态交付）

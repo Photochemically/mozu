@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-13 怪物预算正式化与候选池复审批次已离线交付（代码端）：商人营地 IV/V 与修道院 III/IV/V 写入生产预算，角色资格表收敛候选池，召唤额度账本与首领转阶段门落地；138 类 680 项全量通过，未安装未实机，正式开关不变。详见 [实际进度](PROGRESS.md)、[下一任务](NEXT_TASK.md)、[生态文档](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md)、[复审证据](work/l13/audit/monster-candidate-review-20261213.json) 与 [构建回执](work/l13/audit/production-budget-build.json)。Codex 的地牢生成调度（182a6e5）保持不动。
+2026-12-13 首批角色预算已离线构建。先看[e389b5b 复核](PROGRESS.md#review-e389b5b)、[下一任务](NEXT_TASK.md)和[地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)。正式开关仍关闭，隔离实例未更新。
 
 2026-12-13 地牢生态[单人合测](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#field-20261213)已收尾。随后完成[WDA 首次生成优化](work/l13/WDA_RUNTIME_BATCH1.md#pacing-20261213)的离线验证，隔离实例仍用 7c8a35c。详见 [实际进度](PROGRESS.md) 和 [下一任务](NEXT_TASK.md)。
 

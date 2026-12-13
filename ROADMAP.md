@@ -2,6 +2,10 @@
 
 三维度日常遇敌以各自原版体验为目标。结合[自然刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)和[候选表审查](work/l13/NETHER_END_SPAWN_REVIEW.md)再调数值。[下界与末地外岛入口](work/l13/FORMAL_TIERS.md)已有权重规则和四态贴图。2026-12-12 [固定验收门往返及旧档重载](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)完成单人验证。[专属门](work/l13/CROSS_DIMENSION_ENTRIES.md#exclusive-doors)已经完成首批静态开发，另验自然队列、危险地形和多人。
 
+## L13 战斗与怪物协同（规划）
+
+[地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)纳入 B3 遭遇与 B4 首领工作。特殊机制和怪物使用同一生成预算。先处理[e389b5b 复核](PROGRESS.md#review-e389b5b)列出的兼容与统计问题，再以守护、狂乱做同预算对照。
+
 ## 性能与稳定性专项（计划，尚无性能验收结果）
 
 参考环境为 i5-13500H、16 GB 笔记本单独运行双人服务器。先记录固定种子、硬件、JVM 堆、视距和模拟距离，再对比相同站位与路线。每项分开记录首次加载、缓存后重访和无人停留三种情况。下面是调优目标，均待实测确认。
