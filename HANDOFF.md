@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-12 地牢生态修订与三扇隔离验收门已准备。先看 [实际进度](PROGRESS.md)、[下一任务](NEXT_TASK.md) 和 [隔离步骤](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#下次隔离小测)。初版 645 项回执已被[复验构建](work/l13/audit/ecosystem-corrections-build.json)取代。未安装、未实机，不要用旧 camp_ii 代替空场补刷对照。
+2026-12-13 地牢生态[单人合测](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#field-20261213)已收尾。下一项为 WDA 首次生成优化。详见 [实际进度](PROGRESS.md) 和 [下一任务](NEXT_TASK.md)。
 
 2026-12-12 先读 [PROJECT.md](PROJECT.md)、[PROGRESS.md](PROGRESS.md) 和 [NEXT_TASK.md](NEXT_TASK.md)。单人隔离合测已收尾，详见[跨维度与存档](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)及[刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)。后续[专属门批次](work/l13/CROSS_DIMENSION_ENTRIES.md#exclusive-doors)已离线构建，尚未安装，不能沿用上次普通门的实测结论。性能专项见[路线图](ROADMAP.md)。
 
