@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-13 [守护者主动跟随与机制状态接口](PROGRESS.md#guardian-follow-20261213)已离线交付（未安装）。先读[交接任务](NEXT_TASK.md)与[跟随与战前辨识计划](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)：Codex 接手 `MechanicView` 的客户端表现；实机复测计划见 NEXT_TASK 与[四门复测](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。AI 审查证据 [guardian-ai-review-20261213.json](work/l13/audit/guardian-ai-review-20261213.json)，构建回执 [guardian-follow-build.json](work/l13/audit/guardian-follow-build.json)。已安装版本仍为 `a635386`（[回执](work/l13/audit/mechanic-repair-build.json)），四门实测见[脱敏记录](work/l13/audit/four-gate-mechanics-20261213.json)。
+2026-12-13 [守护跟随修复](PROGRESS.md#guardian-follow-20261213)已加入[双目标修道院验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。先读[下一任务](NEXT_TASK.md)和[战前辨识规划](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)。新桥接仅做[离线验证](work/l13/audit/guardian-follow-repair-build.json)，尚未安装。隔离实例仍为 `a635386`，上次[四门结果](work/l13/audit/four-gate-mechanics-20261213.json)不涵盖跟随。
 
 ## 历史批次（安装状态以页首为准）
 

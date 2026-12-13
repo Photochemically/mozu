@@ -99,6 +99,7 @@ public final class MechanicEvents {
         if(!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)
                 || !level.dimension().equals(ModDimensions.DUNGEON) || !mob.isAlive())return;
         long now=level.getGameTime();
+        MechanicState.repairMirror(level,mob,now);
         if(GuardFollowGoal.needsFollow(mob))GuardFollowGoal.attach(mob);
         if(MechanicState.has(mob,MechanicState.FRENZY) && MechanicDamage.frenzyDue(state(mob),now)) {
             mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,MechanicState.FRENZY_TICKS,1,false,true));

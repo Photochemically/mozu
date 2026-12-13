@@ -72,7 +72,7 @@ class MechanicSettlementTest {
 
     @Test void everyPrefixPaysOnlyRetainedAndActuallyBoundMembersIncludingRollback() {
         int guarded=0,charged=0;
-        for(var id:List.of("camp_iv","monastery_iii","monastery_iv","monastery_mech_iv")) {
+        for(var id:List.of("camp_iv","monastery_iii","monastery_iv","monastery_mech_iv","monastery_guard_pair_iv")) {
             var cfg=config(id);
             for(int seed=1;seed<=80;seed++) {
                 int kept=seed%3;

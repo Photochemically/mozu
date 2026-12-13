@@ -2,16 +2,15 @@
 
 <a id="guardian-follow-20261213"></a>
 
-## 2026-12-13 守护者主动跟随与机制状态接口（离线交付，未安装）
+## 2026-12-13 守护跟随修复与双目标验收门（离线）
 
-基于 `b552d66` 开发，未启动游戏、未替换实例。正式池与自然入口关闭。
+基于 `b3baced`。上一版[构建回执](work/l13/audit/guardian-follow-build.json)共 150 类 756 项。经 XML 复核，原跟随逻辑、跟随契约和视图分别为 10、7、7 项，已更正此前两处子项误计。独立复现了当前目标失败仍被优先选中、两侧队友本可同时受护却触发移动、复用 NBT 留下旧 UUID。旧代码只在启动时选目标，回调次数与服务器刻不等价，已加载一名队友后还可能漏掉旧档另一名。
 
-- **AI 审查**：BiC 1.7.5 字节码核查确认 `ZombieBruiserEntity` 目标为 Float(0)、近战(1)、避日(4)、巡游(5)、环视(6)，目标选择为玩家(2)/受击(3)/村民(7)，默认地面寻路，移速 0.26、跟随范围 60；`SkeletonThrasherEntity` 结构相同（近战 1、巡游 5）。GoalSelector 替换语义为“候选优先级数字更小才可替换运行中目标”，跟随目标选优先级 3：战斗优先、避日/巡游让位。见 [guardian-ai-review-20261213.json](work/l13/audit/guardian-ai-review-20261213.json)。
-- **跟随实现**：`GuardFollowGoal` 仅跟随同实例已绑定存活队友；6.5 格启程、4 格内圈停步（滞回防抖动）、24 格失联上限；当前队友 12 格内保持，寻路失败 160 刻内让位另一队友；每 10 刻重估队友、每 20 刻或队友移动超过 4 格才重算路径；只走已加载实体，不传送、不强载区块、不破坏地形。重载由 Tick 懒挂接恢复；旧档无镜像时在 24 格内从已加载队友自愈。
-- **持久化**：守护链接在首代生成绑定后把受护名单镜像写入守护者存档（`GuardedUnits`，上限 2、幂等、仅付费守护记录），重载保留；受护侧 `Guardian` 绑定不变，`protects()`/`activeGuardian()` 统一查询，伤害路径复用。
-- **状态接口**：`MechanicView` 只读快照覆盖守护关系与生效状态（含守护者侧各受护单位是否加载/在范围）、护甲剩余与上限、狂乱预警/待触发/已触发、强壮锁定目标与蓄力窗口、坚韧倍率；快照可经 NBT 往返供 Codex 同步。不改变预算、两项上限、召唤额度或生成规则。
-- **测试与构建**：新增 `GuardFollowLogicTest`（跟随带/目标选择/镜像 10 项）、`GuardFollowContractTest`（字节码契约 8 项：优先级 3、无战斗目标才跟随、冷却门控、两端加载检查、无强载调用、仅 MOVE+LOOK 旗、Tick 懒挂接、镜像在全部绑定之后、状态接口只读）、`MechanicViewTest`（8 项，含 NBT 往返与 schema 拒读）；`MechanicEventsContractTest` 跟随 `activeGuardian` 重构更新。全量 150 类 756 项通过，0 失败 0 错误 0 跳过；jar/reobfJar 成功。JAR 1165159 字节，SHA-256 `b8885f299bfe87c9f420b2dfded5e170923e0f5d1fb652ac2ce8bfdae09aa040`。回执 [guardian-follow-build.json](work/l13/audit/guardian-follow-build.json)。
-- 实机待验：自然游荡下的跟随与滞回、玩家拉远/地形隔断、双目标换选、击杀一侧解除绑定、重载恢复；战前辨识表现由 Codex 接手 `MechanicView`。
+- 已将运行中复选与路径更新改用游戏时间。两人都在 8 格内时停步，需移动时先尝试共同站位。核验路径终点，失败时让位给另一人，持续卡住也重新选择。原攻击优先级、守护 4 点费用和单怪两项上限不变。详见[行为与参数](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)和[修订后的 AI 审查](work/l13/audit/guardian-ai-review-20261213.json)。
+- 旧档按受护方已存绑定逐个补回守护名单，无须附近扫描或改绑。两端的显示状态与伤害共用有效守护判定。复用 NBT 会清除旧守护者和强壮目标，快照与调用方传入的可变列表隔离。
+- 新增 [monastery_guard_pair_iv](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)，种子 `20266881`。零预置、未调整落脚点的 27 种模板变体全部绑定两人，18/18 点中机制费 7 点，守护只计一次 4 点。原 `monastery_mech_iv` 仍是单目标对照。
+- 先跑 7 类 53 项定向测试，再加入卡住重选用例。含 BiC 1.7.5 的完整回归 150 类 768 项通过，零错误、零失败、零跳过。Gradle 离线编译、打包与重映射成功，产物 1,170,822 字节，保留既有弃用警告。见[本轮回执](work/l13/audit/guardian-follow-repair-build.json)与[各类计数](work/l13/audit/build-summary.json)。
+- 未安装、未启动游戏、未改存档和正式开关。原生寻路、地形碰撞、分批加载、实际站位和双人表现仍需验证。客户端特效尚未实现，建议完成后合并小测。
 
 <a id="mechanic-field-20261213"></a>
 

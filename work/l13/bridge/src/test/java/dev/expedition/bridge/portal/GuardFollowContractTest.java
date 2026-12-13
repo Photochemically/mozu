@@ -51,14 +51,6 @@ class GuardFollowContractTest {
         return -1;
     }
 
-    private static int indexOfField(List<? extends AbstractInsnNode> list,String name) {
-        for(int i=0;i<list.size();i++) {
-            var insn=list.get(i);
-            if(insn instanceof FieldInsnNode field && field.name.equals(name))return i;
-        }
-        return -1;
-    }
-
     @Test void attachAddsTheFollowGoalAtPriorityThreeAndOnlyForPaidGuards() throws Exception {
         var goal=read(FOLLOW);
         var attach=method(goal,"attach");
@@ -78,39 +70,51 @@ class GuardFollowContractTest {
 
     @Test void followNeverTracksCombatTargetsAndNeverRepathsFromCanUse() throws Exception {
         var goal=read(FOLLOW);
-        var canUse=method(goal,"canUse");
-        var canUseCalls=calls(canUse);
-        assertTrue(canUseCalls.stream().anyMatch(c->c.name.equals("getTarget")),
-                "combat takes precedence: canUse must check the current attack target");
-        assertTrue(canUseCalls.stream().anyMatch(c->c.name.equals("isLeashed")),
-                "leashed guardians keep their leash behavior");
-        assertTrue(canUseCalls.stream().anyMatch(c->c.name.equals("isPassenger"))
-                && canUseCalls.stream().anyMatch(c->c.name.equals("getVehicle")),
-                "ridden guardians keep their ride");
-        assertTrue(canUseCalls.stream().noneMatch(c->c.name.equals("moveTo")),
-                "no pathfinding happens before the goal starts");
+        var gates=calls(method(goal,"freeToFollow"));
+        for(var name:List.of("getTarget","isLeashed","isPassenger","has"))
+            assertTrue(gates.stream().anyMatch(c->c.name.equals(name)),name);
+        for(var name:List.of("canUse","canContinueToUse")) {
+            var checks=calls(method(goal,name));
+            assertTrue(checks.stream().anyMatch(c->c.name.equals("freeToFollow")));
+            assertFalse(checks.stream().anyMatch(c->c.name.equals("moveTo")||c.name.equals("createPath")));
+        }
+        var canUse=calls(method(goal,"canUse"));
+        assertTrue(canUse.stream().anyMatch(c->c.name.equals("scanDue")));
     }
 
-    @Test void tickRecomputesPathsOnCooldownAndNeverForcesChunkLoading() throws Exception {
+    @Test void tickReevaluatesRunningGoalsAndChecksTheActualPathEndBeforeMoving() throws Exception {
         var goal=read(FOLLOW);
+        assertTrue(insns(method(goal,"requiresUpdateEveryTick")).stream().anyMatch(i->i.getOpcode()==Opcodes.ICONST_1));
         var tick=method(goal,"tick");
-        var tickCalls=calls(tick);
-        assertEquals(1,tickCalls.stream().filter(c->c.name.equals("moveTo")).count(),
-                "exactly one path recompute per tick pass");
         var list=insns(tick);
-        int decrement=indexOfField(list,"pathCooldown");
-        int moveTo=indexOfName(list,"moveTo");
-        assertTrue(decrement>=0 && moveTo>decrement,"the cooldown gate precedes every recompute");
-        assertEquals(2,tickCalls.stream().filter(c->c.name.equals("hasChunkAt")).count(),
-                "both endpoints are confirmed loaded before any pathfinder call");
-        var banned=Set.of("setChunkForced","forceLoad","addRegionTicket","registerTickingChunk","addFreshEntity");
-        for(var name:ticksFor(goal))
-            for(var insn:calls(method(goal,name)))
-                assertFalse(banned.contains(insn.name),"follow must not force chunk loads");
+        int before=-1;
+        for(var name:List.of("getGameTime","scanDue","select","pathDue","hasChunkAt","createPath",
+                "getEntityPosAtNode","reached","moveTo")) {
+            int at=indexOfName(list,name);
+            assertTrue(at>before,name);
+            before=at;
+        }
+        assertTrue(calls(tick).stream().anyMatch(c->c.name.equals("fail")));
+        assertTrue(calls(method(goal,"fail")).stream().anyMatch(c->c.name.equals("failed")));
+        assertEquals(1,calls(tick).stream().filter(c->c.name.equals("moveTo")).count());
+        assertEquals(4,calls(tick).stream().filter(c->c.name.equals("hasChunkAt")).count());
+        var banned=Set.of("setChunkForced","forceLoad","addRegionTicket","registerTickingChunk",
+                "getEntitiesOfClass","getChunk","teleportTo","addFreshEntity");
+        for(var m:goal.methods)for(var call:calls(m))assertFalse(banned.contains(call.name),call.name);
     }
 
-    private static List<String> ticksFor(ClassNode goal) {
-        return goal.methods.stream().map(m->m.name).filter(n->n.equals("tick")).toList();
+    @Test void loadedAlliesRepairTheirOwnLinksEvenWithOneEntryAlreadyPresent() throws Exception {
+        var tick=insns(method(read(EVENTS),"tick"));
+        assertTrue(indexOfName(tick,"repairMirror")>=0);
+        var state=read(STATE);
+        var repair=insns(method(state,"repairMirror"));
+        assertTrue(indexOfName(repair,"loadedGuardian")>=0);
+        assertTrue(indexOfName(repair,"addGuardedUnit")>indexOfName(repair,"loadedGuardian"));
+        assertEquals(-1,indexOfName(repair,"guardedUnits"));
+        assertTrue(calls(method(state,"loadedGuardian")).stream().anyMatch(c->c.name.equals("protects")));
+        assertTrue(calls(method(state,"activeGuardian")).stream().anyMatch(c->c.name.equals("loadedGuardian")));
+        assertEquals(2,calls(method(read(BRIDGE+"portal/MechanicView"),"of")).stream()
+                .filter(c->c.owner.equals(STATE)&&c.name.equals("activeGuardian")).count());
     }
 
     @Test void followFlagsMoveAndLookOnly() throws Exception {

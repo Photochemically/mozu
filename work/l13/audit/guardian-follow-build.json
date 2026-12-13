@@ -7,12 +7,12 @@
   "installed": false,
   "formal_switches": "closed",
   "changes": [
-    "GuardFollowGoal: active guardian follow at goal priority 3 (below BiC melee 1, above sun/stroll 4/5); 6.5 start / 4.0 stop hysteresis inside the 8-block band, 24 engage radius, 10-tick ally scan and 20-tick path recompute; loaded entities only, no teleport, no forced chunk loading",
+    "GuardFollowGoal: initial priority 3 follow implementation with distance bands and callback counters. Superseded by guardian-follow-repair-build.json after timing, fallback and dual coverage review.",
     "MechanicState: guardian-side GuardedUnits mirror (tag-level core + mob wrapper), protects() and activeGuardian() link queries",
     "MechanicEvents: lazy follow attachment on mob tick; damage path reuses activeGuardian",
     "WdaBuildJob: mirrors settled guard links after every squad member binds",
     "MechanicView: read-only Snapshot and GuardedUnit records with NBT round-trip for guard link/reach, armor pool, frenzy stage, strong charge window and toughness",
-    "Old saves without the mirror self-heal from loaded allies in a bounded scan"
+    "Initial bounded scan for legacy links missed partially restored pairs. Replaced in the repair batch."
   ],
   "tests": {
     "total_classes": 150,

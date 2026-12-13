@@ -6,6 +6,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import org.junit.jupiter.api.Test;
+import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,37 +39,122 @@ class GuardFollowLogicTest {
         assertTrue(GuardFollowGoal.withinFollowBand(GuardFollowGoal.START_DISTANCE_SQUARED));
     }
 
-    // --- target choice ------------------------------------------------------
+    // Exercise the actual policy used at idle and during a running goal.
+    private static GuardFollowPlan.Ally at(double x) {
+        return new GuardFollowPlan.Ally(UUID.randomUUID(),new Vec3(x,0,0));
+    }
 
     @Test void nobodyOutsideTheStartEdgeNeedsFollowing() {
-        double inside=GuardFollowGoal.START_DISTANCE_SQUARED/2;
-        assertEquals(-1,GuardFollowGoal.pickFollowTarget(new double[]{inside,inside,0},-1,-1,0,0));
-        assertEquals(-1,GuardFollowGoal.pickFollowTarget(new double[0],-1,-1,0,0));
+        var plan=new GuardFollowPlan();
+        assertNull(plan.choose(Vec3.ZERO,List.of(at(6.5)),false,0));
+        assertNull(plan.choose(Vec3.ZERO,List.of(),false,10));
     }
 
-    @Test void nearestNeedyAllyWinsAndTheCurrentOneStaysWhileCloseEnough() {
-        double needy=GuardFollowGoal.START_DISTANCE_SQUARED+1;
-        double far=needy*2;
-        assertEquals(1,GuardFollowGoal.pickFollowTarget(new double[]{far,needy},-1,-1,0,0));
-        // A current ally inside the keep radius is kept even if another ally is nearer.
-        assertEquals(0,GuardFollowGoal.pickFollowTarget(new double[]{needy,needy+2},0,-1,0,0));
-        // Beyond the keep radius the current ally loses its preference.
-        double keep=GuardFollowGoal.KEEP_DISTANCE_SQUARED;
-        assertEquals(1,GuardFollowGoal.pickFollowTarget(new double[]{keep+1,needy},0,-1,0,0));
+    @Test void aRunningFollowUsesTheInnerStopBand() {
+        var plan=new GuardFollowPlan();
+        var a=at(7);
+        assertNotNull(plan.choose(Vec3.ZERO,List.of(a),false,0));
+        assertNotNull(plan.choose(new Vec3(2,0,0),List.of(a),true,10));
+        assertNull(plan.choose(new Vec3(3,0,0),List.of(a),true,20));
+        assertNull(plan.choose(new Vec3(2,0,0),List.of(a),false,30));
     }
 
-    @Test void anUnreachableNearestAllyIsSkippedForTheAlternativeAndRetriedLater() {
-        double needy=GuardFollowGoal.START_DISTANCE_SQUARED+1;
-        long now=1000;
-        long failedAt=now-40;
-        assertEquals(1,GuardFollowGoal.pickFollowTarget(new double[]{needy,needy+2},-1,0,failedAt,now));
-        // No alternative: the failed ally is still followed rather than standing still.
-        assertEquals(0,GuardFollowGoal.pickFollowTarget(new double[]{needy},-1,0,failedAt,now));
-        // After the retry window the failed ally becomes eligible again.
-        assertEquals(0,GuardFollowGoal.pickFollowTarget(new double[]{needy,needy+2},-1,0,
-                failedAt-GuardFollowGoal.UNREACHABLE_RETRY,now));
-        // Current-ally stability applies before the failure penalty.
-        assertEquals(1,GuardFollowGoal.pickFollowTarget(new double[]{needy+2,needy},1,0,failedAt,now));
+    @Test void alreadyCoveringTwoDoesNotWalkOutOfRangeToFollowTheFartherOne() {
+        var plan=new GuardFollowPlan();
+        var both=List.of(at(-6),at(7));
+        for(int tick=0;tick<=200;tick+=10)
+            assertNull(plan.choose(Vec3.ZERO,both,false,tick));
+        assertNull(plan.choose(Vec3.ZERO,List.of(at(-8),at(8)),true,210));
+    }
+
+    @Test void sharedDestinationRequiresBothAlliesToBeInReachAtTheActualPathEnd() {
+        var plan=new GuardFollowPlan();
+        var pair=List.of(at(-4),at(10));
+        var aim=plan.choose(Vec3.ZERO,pair,false,0);
+        assertTrue(aim.shared());
+        assertEquals(new Vec3(3,0,0),aim.destination());
+        assertFalse(aim.reached(new Vec3(1,0,0)));
+        assertTrue(aim.reached(aim.destination()));
+        assertNull(plan.choose(aim.destination(),pair,true,10));
+        assertTrue(plan.choose(Vec3.ZERO,List.of(at(-5),at(11)),false,20).shared());
+    }
+
+    @Test void aBlockedCurrentAllyLosesPriorityEvenInsideTheKeepBand() {
+        var plan=new GuardFollowPlan();
+        var a=at(7);
+        var b=at(9);
+        var first=plan.choose(Vec3.ZERO,List.of(a),false,0);
+        plan.failed(first,1);
+        assertTrue(plan.scanDue(2));
+        var next=plan.choose(Vec3.ZERO,List.of(a,b),true,2);
+        assertEquals(b,next.first());
+        assertFalse(next.shared());
+        assertFalse(next.reached(new Vec3(3,0,0)));
+        assertTrue(next.reached(new Vec3(5,0,0)));
+        assertEquals(b,plan.choose(Vec3.ZERO,List.of(a,b),true,160).first());
+        assertTrue(plan.choose(Vec3.ZERO,List.of(a,b),true,161).shared());
+    }
+
+    @Test void failedMidpointFallsBackToAnAllyWithoutRepeatedMidpointAttempts() {
+        var plan=new GuardFollowPlan();
+        var a=at(10);
+        var b=at(15);
+        var pair=List.of(a,b);
+        var shared=plan.choose(Vec3.ZERO,pair,false,0);
+        plan.failed(shared,0);
+        var fallback=plan.choose(Vec3.ZERO,pair,false,2);
+        assertFalse(fallback.shared());
+        assertEquals(a,fallback.first());
+        plan.failed(fallback,4);
+        var alt=plan.choose(Vec3.ZERO,pair,false,6);
+        assertEquals(b,alt.first());
+        plan.failed(alt,6);
+        assertNull(plan.choose(Vec3.ZERO,pair,false,8));
+        assertTrue(plan.choose(Vec3.ZERO,pair,false,166).shared());
+    }
+
+    @Test void separatedTargetsStayStableAndUnloadOrDeathReleasesTheChoice() {
+        var plan=new GuardFollowPlan();
+        var a=at(-10);
+        var b=at(11);
+        assertEquals(a,plan.choose(Vec3.ZERO,List.of(a,b),false,0).first());
+        assertEquals(a,plan.choose(new Vec3(1,0,0),List.of(b,a),true,10).first());
+        assertEquals(b,plan.choose(Vec3.ZERO,List.of(b),true,20).first());
+        assertNull(plan.choose(Vec3.ZERO,List.of(),true,30));
+        assertNull(plan.choose(Vec3.ZERO,List.of(at(-3),at(20)),false,40));
+    }
+
+    @Test void serverTimeControlsScansAndEarlyRepathRatherThanSelectorCallCount() {
+        var plan=new GuardFollowPlan();
+        var ally=at(9);
+        plan.choose(Vec3.ZERO,List.of(ally),false,100);
+        assertTrue(plan.pathDue(ally.pos(),100));
+        plan.requested(ally.pos(),100);
+        for(long tick=101;tick<110;tick++)assertFalse(plan.scanDue(tick));
+        assertTrue(plan.scanDue(110));
+        assertFalse(plan.pathDue(ally.pos(),119));
+        assertTrue(plan.pathDue(ally.pos(),120));
+        assertFalse(plan.pathDue(new Vec3(14,0,0),103));
+        assertFalse(plan.pathDue(new Vec3(13,0,0),104));
+        assertTrue(plan.pathDue(new Vec3(14,0,0),104));
+        plan.requested(ally.pos(),120);
+        var single=plan.choose(Vec3.ZERO,List.of(ally),true,120);
+        plan.failed(single,120);
+        assertNull(plan.choose(Vec3.ZERO,List.of(ally),false,122));
+        assertNotNull(plan.choose(Vec3.ZERO,List.of(ally),false,140));
+    }
+
+    @Test void acceptedButStalledRouteCannotLockMovementForever() {
+        var plan=new GuardFollowPlan();
+        for(int i=0;i<60;i++) {
+            if(i%20==0)plan.requested(new Vec3(11,0,0),i);
+            assertFalse(plan.stalled(Vec3.ZERO,i));
+        }
+        assertTrue(plan.stalled(Vec3.ZERO,60));
+        plan.invalidatePath();
+        assertFalse(plan.stalled(Vec3.ZERO,61));
+        assertFalse(plan.stalled(new Vec3(1,0,0),120));
+        assertFalse(plan.stalled(new Vec3(1,0,0),121));
     }
 
     @Test void cadenceAndPriorityConstantsKeepTheGoalOutOfTheWay() {
@@ -138,6 +224,33 @@ class GuardFollowLogicTest {
         // The victim-side binding alone is enough for the tag-level link predicate.
         assertTrue(MechanicState.linked(guardianState,allyState));
         assertEquals(guardianId,allyState.getUUID("Guardian"));
+    }
+
+    @Test void oldSaveRecoversSecondReturningAllyWithoutReplacingTheFirstOrAddingSlots() {
+        var self=UUID.randomUUID();
+        var a=UUID.randomUUID();
+        var b=UUID.randomUUID();
+        var saved=boundGuardianState(self,UUID.randomUUID(),List.of(MechanicState.GUARD),1);
+        assertTrue(MechanicState.addGuardedUnit(saved,self,a));
+        var afterReload=saved.copy();
+        assertFalse(MechanicState.addGuardedUnit(afterReload,self,a));
+        assertTrue(MechanicState.addGuardedUnit(afterReload,self,b));
+        assertEquals(List.of(a,b),MechanicState.guardedUnits(afterReload));
+        assertEquals(2,MechanicState.slots(afterReload));
+        assertFalse(MechanicState.addGuardedUnit(afterReload,self,UUID.randomUUID()));
+    }
+
+    @Test void invalidMirrorEntriesCannotCrashOrExceedThePaidLimit() {
+        var self=UUID.randomUUID();
+        var a=UUID.randomUUID();
+        var b=UUID.randomUUID();
+        var state=boundGuardianState(self,UUID.randomUUID(),List.of(MechanicState.GUARD),1);
+        var stale=new ListTag();
+        stale.add(new net.minecraft.nbt.IntArrayTag(new int[]{1}));
+        for(var id:List.of(self,a,a,b,UUID.randomUUID()))stale.add(NbtUtils.createUUID(id));
+        state.put("GuardedUnits",stale);
+        assertEquals(List.of(a,b),MechanicState.guardedUnits(state));
+        assertFalse(MechanicState.addGuardedUnit(state,UUID.randomUUID(),a));
     }
 
     @Test void nbtRoundTripKeepsTheMirrorListShape() {

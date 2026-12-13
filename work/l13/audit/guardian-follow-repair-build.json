@@ -1,0 +1,64 @@
+{
+  "title": "Guardian follow fixes and dual-target monastery control",
+  "date": "2026-12-13",
+  "bridge_version": "0.3.0-dev",
+  "base_commit": "b3baced",
+  "installed": false,
+  "formal_switches": "closed",
+  "tests": {
+    "total_classes": 150,
+    "total_tests": 768,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "first_pass": {
+    "classes": 7,
+    "tests": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "scope": "Targeted checks before adding the stalled path case"
+  },
+  "suite_counts_before_after": {
+    "MonasteryAuditTest": [
+      8,
+      9
+    ],
+    "GuardFollowContractTest": [
+      7,
+      8
+    ],
+    "GuardFollowLogicTest": [
+      10,
+      18
+    ],
+    "MechanicViewTest": [
+      7,
+      9
+    ]
+  },
+  "jar": {
+    "path": "build/libs/expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 1170822,
+    "sha256": "b80c6bb1f5e7be0221ee36d59088b1c0d9825c65de9dfc636ade4a25684f5c02"
+  },
+  "fixture": {
+    "name": "monastery_guard_pair_iv",
+    "seed": 20266881,
+    "scope": "Raw WDA template positions with no retained threats before runtime footing correction",
+    "variants": 27,
+    "variants_with_two_allies": 27,
+    "guard_cost": 4,
+    "mechanic_points": 7,
+    "used": 18,
+    "budget": 18
+  },
+  "evidence": "guardian-ai-review-20261213.json",
+  "pending": [
+    "Live pathfinding, collision and pulling a guard away",
+    "Legacy staggered loads, death, reload and multiplayer",
+    "Check guardedMembers after actual WDA placement",
+    "Client visual cues and low-particle feedback"
+  ]
+}

@@ -14,10 +14,34 @@ import static org.junit.jupiter.api.Assertions.*;
 class MechanicViewTest {
 
     @Test void guardReductionIsActiveOnlyWhenTheGuardianIsAliveAndInRange() {
-        assertTrue(MechanicView.guardActive(true,true));
-        assertFalse(MechanicView.guardActive(false,true),"a dead guardian stops protecting");
-        assertFalse(MechanicView.guardActive(true,false),"out of band stops protecting");
-        assertFalse(MechanicView.guardActive(false,false));
+        assertTrue(MechanicState.guardApplies(true,false,false,64));
+        assertFalse(MechanicState.guardApplies(false,false,false,1));
+        assertFalse(MechanicState.guardApplies(true,false,false,Math.nextUp(64.0)));
+        assertFalse(MechanicState.guardApplies(true,true,false,1));
+        assertFalse(MechanicState.guardApplies(true,false,true,1));
+    }
+
+    @Test void reusedBufferDropsBothPreviousReferencesAndDoesNotAlterUnrelatedFields() {
+        var active=new MechanicView.Snapshot(List.of("strong"),true,UUID.randomUUID(),true,
+                List.of(),List.of(),false,false,0,0,false,false,false,0,true,true,UUID.randomUUID(),10,1);
+        var empty=new MechanicView.Snapshot(List.of(),false,null,false,List.of(),List.of(),
+                false,false,0,0,false,false,false,0,false,false,null,0,1);
+        var buffer=active.write(new CompoundTag());
+        buffer.putInt("Unrelated",42);
+        assertEquals(active,MechanicView.Snapshot.read(buffer));
+        assertEquals(empty,MechanicView.Snapshot.read(empty.write(buffer)));
+        assertFalse(buffer.contains("Guardian"));
+        assertFalse(buffer.contains("StrongTarget"));
+        assertEquals(42,buffer.getInt("Unrelated"));
+    }
+
+    @Test void snapshotDoesNotShareMutableInputs() {
+        var ids=new java.util.ArrayList<>(List.of("guard"));
+        var snapshot=new MechanicView.Snapshot(ids,false,null,false,List.of(),List.of(),
+                false,false,0,0,false,false,false,0,false,false,null,0,1);
+        ids.clear();
+        assertEquals(List.of("guard"),snapshot.assigned());
+        assertThrows(UnsupportedOperationException.class,()->snapshot.assigned().add("armor"));
     }
 
     @Test void strongWindowOpensOnlyForTheChargedTargetInsideTheWindow() {

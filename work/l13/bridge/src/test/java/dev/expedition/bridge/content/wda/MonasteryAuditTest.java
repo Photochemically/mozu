@@ -103,6 +103,41 @@ class MonasteryAuditTest {
         }
     }
 
+    @Test void pairGateBindsTwoAlliesAndPaysOnceAcrossAllRoomVariantsBeforeFootingAdjustments() throws Exception {
+        var gate=dev.expedition.bridge.diagnostics.AcceptanceFixtures.all().stream()
+                .filter(f->f.id().equals("monastery_guard_pair_iv")).findFirst().orElseThrow();
+        assertEquals(20266881L,gate.defaultSeed());
+        var spec=gate.choice().content();
+        var cfg=spec.encounterBudget().get(gate.choice().tier());
+        var random=new net.minecraft.world.level.levelgen.WorldgenRandom(
+                new net.minecraft.world.level.levelgen.LegacyRandomSource(0));
+        random.setLargeFeatureSeed(gate.defaultSeed(),0,0);
+        var rotation=Rotation.getRandom(random);
+        var templates=templates("monastery");
+        var variants=new HashMap<List<Integer>,Integer>();
+        for(int v=0;v<27;v++) {
+            var positions=entities(assemble(templates,rotation,v)).stream().map(MonasteryLayout.Spawn::pos)
+                    .sorted(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY)
+                            .thenComparingInt(BlockPos::getZ)).toList();
+            var plan=EncounterBudget.select(cfg,gate.defaultSeed(),0,positions.size(),
+                    EncounterBudget.environmentKey(spec),gate.choice().snapshot());
+            var actual=plan.placed(cfg,plan.squad().size(),(a,b)->positions.get(a).distSqr(positions.get(b))
+                    <=dev.expedition.bridge.portal.MechanicState.GUARD_RADIUS_SQUARED);
+            variants.merge(actual.guards(),1,Integer::sum);
+            assertEquals(2,Collections.frequency(actual.guards(),2));
+            assertEquals(List.of("guard"),actual.squadMechanics().get(2));
+            assertEquals(4,actual.memberFees().get(2));
+            assertEquals(7,actual.mechanicPoints());
+            assertEquals(18,actual.usedBudget());
+            for(int i=0;i<actual.squad().size();i++) {
+                int slots=actual.registry().nativeCount(actual.squad().get(i))
+                        +actual.squadMechanics().get(i).size()+(actual.guards().get(i)>=0?1:0);
+                assertTrue(slots<=MechanicRegistry.MAX_ACTIVE);
+            }
+        }
+        assertEquals(Map.of(List.of(-1,-1,-1,2,2),18,List.of(-1,2,-1,2,-1),9),variants);
+    }
+
     private static class Model extends Terrain implements MonasteryRoute.Probe {
         final MonasteryLayout layout;
         final IslandPlan reserved;

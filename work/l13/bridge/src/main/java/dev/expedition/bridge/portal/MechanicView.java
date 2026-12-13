@@ -43,6 +43,11 @@ public final class MechanicView {
             boolean frenzyWarned,boolean frenzyTriggered,boolean frenzyPending,long frenzyReadyAt,
             boolean strongCharged,boolean strongWindowOpen,UUID strongTarget,long strongReadyAt,
             double toughMultiplier) {
+        public Snapshot {
+            assigned=List.copyOf(assigned);
+            guardedUnits=List.copyOf(guardedUnits);
+            guardedUnitStates=List.copyOf(guardedUnitStates);
+        }
 
         public CompoundTag write(CompoundTag tag) {
             tag.putInt("Schema",SCHEMA);
@@ -50,7 +55,7 @@ public final class MechanicView {
             for(var id:assigned)ids.add(StringTag.valueOf(id));
             tag.put("Ids",ids);
             tag.putBoolean("Guarded",guarded);
-            if(guardian!=null)tag.putUUID("Guardian",guardian);
+            if(guardian!=null)tag.putUUID("Guardian",guardian); else tag.remove("Guardian");
             tag.putBoolean("GuardActive",guardActive);
             var units=new ListTag();
             for(var id:guardedUnits)units.add(NbtUtils.createUUID(id));
@@ -68,7 +73,7 @@ public final class MechanicView {
             tag.putLong("FrenzyReadyAt",frenzyReadyAt);
             tag.putBoolean("StrongCharged",strongCharged);
             tag.putBoolean("StrongWindowOpen",strongWindowOpen);
-            if(strongTarget!=null)tag.putUUID("StrongTarget",strongTarget);
+            if(strongTarget!=null)tag.putUUID("StrongTarget",strongTarget); else tag.remove("StrongTarget");
             tag.putLong("StrongReadyAt",strongReadyAt);
             tag.putDouble("ToughMultiplier",toughMultiplier);
             return tag;
@@ -100,11 +105,6 @@ public final class MechanicView {
         }
     }
 
-    /** Guard reduction is active exactly when the bound guardian is alive and inside the band. */
-    public static boolean guardActive(boolean guardianAlive,boolean inRange) {
-        return guardianAlive && inRange;
-    }
-
     /** Whether the strong charge window is open right now, tag-level and testable. */
     public static boolean strongWindowOpen(CompoundTag state,UUID target,long now) {
         return state.hasUUID("StrikeTarget") && target!=null
@@ -115,47 +115,36 @@ public final class MechanicView {
     /** The read-only snapshot of a mob's paid mechanics; safe for mobs without any mechanic. */
     public static Snapshot of(Mob mob) {
         var state=mob.getPersistentData().getCompound(MechanicState.KEY);
-        var ids=MechanicState.assigned(mob);
-        boolean owned=MechanicState.owned(mob);
-        boolean guarded=owned && state.hasUUID("Guardian") && !ids.contains(MechanicState.GUARD);
+        var ids=MechanicState.assigned(mob).stream().filter(id->MechanicState.has(mob,id)).toList();
+        boolean guarded=MechanicState.boundAlly(mob);
         UUID guardianId=guarded?state.getUUID("Guardian"):null;
-        boolean guardActive=false;
-        // Entity lookups need the server's UUID index; a non-server level reports inactive links.
-        if(mob.level() instanceof net.minecraft.server.level.ServerLevel level) {
-            if(guarded && guardianId!=null && level.getEntity(guardianId) instanceof Mob guardian
-                    && MechanicState.protects(guardian,mob))
-                guardActive=mob.distanceToSqr(guardian)<=MechanicState.GUARD_RADIUS_SQUARED;
-        }
-        List<UUID> units=List.of();
-        List<GuardedUnit> unitStates=List.of();
-        if(ids.contains(MechanicState.GUARD) && owned) {
-            units=MechanicState.guardedUnits(mob);
-            var states=new ArrayList<GuardedUnit>(units.size());
-            for(var id:units) {
-                boolean aliveAndLoaded=mob.level() instanceof net.minecraft.server.level.ServerLevel level
-                        && level.getEntity(id) instanceof Mob unit
-                        && unit.isAlive() && MechanicState.protects(mob,unit);
-                boolean inRange=aliveAndLoaded
-                        && mob.distanceToSqr(((net.minecraft.server.level.ServerLevel)mob.level()).getEntity(id))<=MechanicState.GUARD_RADIUS_SQUARED;
-                states.add(new GuardedUnit(id,aliveAndLoaded,inRange));
-            }
-            unitStates=List.copyOf(states);
+        var level=mob.level() instanceof net.minecraft.server.level.ServerLevel server?server:null;
+        boolean guardActive=guarded && level!=null && MechanicState.activeGuardian(level,mob)!=null;
+        var units=ids.contains(MechanicState.GUARD)?MechanicState.guardedUnits(mob):List.<UUID>of();
+        var unitStates=new ArrayList<GuardedUnit>(units.size());
+        for(var id:units) {
+            if(level!=null && level.getEntity(id) instanceof Mob unit && MechanicState.protects(mob,unit))
+                unitStates.add(new GuardedUnit(id,true,MechanicState.activeGuardian(level,unit)==mob));
+            else unitStates.add(new GuardedUnit(id,false,false));
         }
         boolean armor=ids.contains(MechanicState.ARMOR);
-        double pool=state.getDouble("ArmorPool");
+        double pool=armor?state.getDouble("ArmorPool"):0;
         boolean frenzy=ids.contains(MechanicState.FRENZY);
         boolean strong=ids.contains(MechanicState.STRONG);
         long now=mob.level().getGameTime();
         UUID strikeTarget=strong && state.hasUUID("StrikeTarget")?state.getUUID("StrikeTarget"):null;
-        long strikeReady=state.getLong("StrikeReady");
-        boolean window=strong && strikeTarget!=null && MechanicDamage.strikeReady(state,strikeTarget,now);
+        if(strikeTarget!=null && (mob.getTarget()==null || !mob.getTarget().isAlive()
+                || !strikeTarget.equals(mob.getTarget().getUUID())
+                || now>=state.getLong("StrikeReady")+MechanicDamage.STRIKE_WINDOW))strikeTarget=null;
+        long strikeReady=strikeTarget==null?0:state.getLong("StrikeReady");
+        boolean window=strongWindowOpen(state,strikeTarget,now);
         double tough=ids.contains(MechanicState.TOUGH_RARE)?MechanicState.TOUGH_RARE_MULTIPLIER
                 :ids.contains(MechanicState.TOUGH)?MechanicState.TOUGH_MULTIPLIER:1.0;
         return new Snapshot(
                 ids,guarded,guardianId,guardActive,units,unitStates,
-                armor,armor&&pool<=0,pool,mob.getMaxHealth()*MechanicState.ARMOR_RATIO,
+                armor,armor&&pool<=0,pool,armor?mob.getMaxHealth()*MechanicState.ARMOR_RATIO:0,
                 frenzy&&state.getBoolean("FrenzyWarned"),frenzy&&state.getBoolean("FrenzyTriggered"),
-                frenzy&&state.getBoolean("FrenzyPending"),state.getLong("FrenzyReady"),
+                frenzy&&state.getBoolean("FrenzyPending"),frenzy?state.getLong("FrenzyReady"):0,
                 strikeTarget!=null,window,strikeTarget,strikeReady,tough);
     }
 }
