@@ -96,6 +96,34 @@ class EncounterBudgetTest {
         assertFalse(EncounterBudget.select(cfg,42,0,10).squad().isEmpty());
     }
 
+    @Test void leaderConsumesOneNormalSlotAndNeverBypassesPriceOrEnvironment() {
+        var roles=Map.of(
+                "elite",new EncounterBudget.Role("elite",4,1,1,List.of("born_in_chaos_v1:skeleton_thrasher"),Set.of("interior")),
+                "melee",new EncounterBudget.Role("melee",1,1000,6,List.of("minecraft:zombie")));
+        var cfg=new EncounterBudget.Config(6,roles,2,"elite");
+        for(int seed=0;seed<100;seed++) {
+            var plan=EncounterBudget.select(cfg,seed,1,8,"interior");
+            assertEquals(List.of("elite"),plan.squadRoles());
+            assertEquals(6,plan.usedBudget());
+            assertEquals(2,plan.pointsDeducted());
+            assertEquals(List.of("melee","melee"),EncounterBudget.select(cfg,seed,2,8,"interior").squadRoles());
+            assertEquals(List.of("melee"),EncounterBudget.select(cfg,seed,0,1,"water").squadRoles());
+            assertTrue(EncounterBudget.select(cfg,seed,0,0,"interior").squad().isEmpty());
+            assertTrue(EncounterBudget.select(cfg,seed,Integer.MAX_VALUE,8,"interior").squad().isEmpty());
+        }
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Config(6,roles,0,null));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Config(6,roles,1,"bad"));
+        assertThrows(IllegalArgumentException.class,()->new EncounterBudget.Config(3,roles,1,"elite"));
+    }
+
+    @Test void ordinaryThreatDoesNotInheritTheBossPriceInAnOldBossOnlyConfig() {
+        var cfg=new EncounterBudget.Config(11,Map.of("boss",new EncounterBudget.Role("boss",10,1,1,List.of(BossEncounter.CALLER))));
+        var result=EncounterBudget.select(cfg,42,1,1);
+        assertEquals(1,result.pointsDeducted());
+        assertEquals(List.of(BossEncounter.CALLER),result.squad());
+        assertEquals(11,result.usedBudget());
+    }
+
     @Test void rolePickIsDeterministicPerDraw() {
         var role=new EncounterBudget.Role("melee",1,1,3,List.of("minecraft:zombie","born_in_chaos_v1:zombie_bruiser"));
         var seen=new HashSet<String>();

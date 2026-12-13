@@ -68,6 +68,7 @@ final class WdaBuildJob {
     private int filteredEntities;
     private int keptHostiles;
     private int spawnedReplacements;
+    private EncounterBudget.Plan encounterPlan;
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
 
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan) {
@@ -133,6 +134,10 @@ final class WdaBuildJob {
     long maxUnitNanos() { return maxUnitNanos; }
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
+        if(encounterPlan!=null) {
+            report.encounter(budgetConfig,encounterPlan,keptHostiles,replacedSpawns.size(),spawnedReplacements);
+            encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
+        }
         report.progress(stage.name(),blocks,chunkPlacements,
                 ((long)maxChunkX-minChunkX+1)*((long)maxChunkZ-minChunkZ+1),indexedChunks,fluidTicks.remaining());
     }
@@ -364,7 +369,7 @@ final class WdaBuildJob {
      * duplicate.
      */
     private void spawnReplacements() {
-        if(replacedSpawns.isEmpty())return;
+        if(replacedSpawns.isEmpty() && budgetConfig==null)return;
         var bounds=portal.destination().bounds();
         var candidates=new ArrayList<net.minecraft.world.entity.Mob>();
         // 1) Whole-batch pre-validation: no world writes before every spot is verified.
@@ -375,6 +380,7 @@ final class WdaBuildJob {
             positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
             var environment=EncounterBudget.environmentKey(portal.selection().content());
             var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size(),environment);
+            encounterPlan=plan;
             for(var pos:positions) {
                 if(candidates.size()==plan.squad().size())break;
                 if(bounds.contains(pos.getX(),pos.getY(),pos.getZ()))

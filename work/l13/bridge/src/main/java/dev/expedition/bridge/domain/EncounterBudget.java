@@ -51,10 +51,21 @@ public final class EncounterBudget {
     }
 
     /** Budget for one tier: total points plus the named role pool. */
-    public record Config(int budget,Map<String,Role> roles) {
+    public record Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole) {
+        public Config(int budget,Map<String,Role> roles) {
+            this(budget,roles,defaultRetainedCost(roles),null);
+        }
+        /** An ordinary template enemy should never be valued as a boss. */
+        public static int defaultRetainedCost(Map<String,Role> roles) {
+            if(roles.containsKey("melee"))return roles.get("melee").cost();
+            return roles.values().stream().filter(r->!r.name().equals("boss")).mapToInt(Role::cost).min().orElse(1);
+        }
         public Config {
             if(budget<1)throw new IllegalArgumentException("Encounter budget needs a positive point budget");
+            if(retainedCost<1)throw new IllegalArgumentException("Retained threat cost must be positive");
             roles=Map.copyOf(roles);
+            if(leadRole!=null && (!roles.containsKey(leadRole) || roles.get(leadRole).cost()>budget))
+                throw new IllegalArgumentException("Missing or unaffordable lead role: "+leadRole);
             if(roles.isEmpty())throw new IllegalArgumentException("Encounter budget needs at least one role");
             if(roles.entrySet().stream().anyMatch(e->!e.getKey().equals(e.getValue().name())))
                 throw new IllegalArgumentException("Encounter role and pool key must match");
@@ -74,6 +85,14 @@ public final class EncounterBudget {
         return new SplittableRandom((seed ^ salt) + 0x9E3779B97F4A7C15L * draw);
     }
 
+    private static Role weightedRole(List<Role> affordable,long pick) {
+        for(var role:affordable) {
+            if(pick<role.weight())return role;
+            pick-=role.weight();
+        }
+        throw new IllegalStateException("Weighted role draw outside the affordable pool");
+    }
+
     /** Budget config for the tier, or null when the tier keeps the plain roster behavior. */
     public static Config configFor(DungeonSpec spec,int tier){return spec.encounterBudget().getOrDefault(tier,null);}
 
@@ -89,8 +108,8 @@ public final class EncounterBudget {
 
     /**
      * Deterministic squad composition within the point budget. Kept hostile template mobs each
-     * consume the melee-role cost before any draw (existing threats are folded into the budget;
-     * the cheapest role is the fallback when melee is absent). Draws are weighted among roles that
+     * consume the configured retained cost before any draw. An optional leader takes the
+     * first slot only if eligible and affordable. Subsequent draws are weighted among roles that
      * are eligible for the environment, still have cap room and an affordable cost; the loop
      * under-fills when the budget runs out, every affordable role is capped, or the position
      * count is reached. Same seed, same deduction input, environment and position count always
@@ -105,9 +124,7 @@ public final class EncounterBudget {
         if(keptHostileThreats<0)throw new IllegalArgumentException("Negative hostile threat count");
         if(positionCount<0)throw new IllegalArgumentException("Negative position count");
         if(environment==null || !ENVIRONMENTS.contains(environment))throw new IllegalArgumentException("Unknown environment "+environment);
-        var melee=cfg.role("melee");
-        int threatCost=melee!=null ? melee.cost() : cfg.roles().values().stream().mapToInt(Role::cost).min().orElseThrow();
-        int deducted=(int)Math.min(cfg.budget(),(long)keptHostileThreats*threatCost);
+        int deducted=(int)Math.min(cfg.budget(),(long)keptHostileThreats*cfg.retainedCost());
         int remaining=cfg.budget()-deducted;
         var squad=new ArrayList<String>();
         var squadRoles=new ArrayList<String>();
@@ -124,11 +141,9 @@ public final class EncounterBudget {
                 }
             }
             if(affordable.isEmpty())break; // under-fill: budget too small, environment excluded or every role capped
-            long pick=stream(seed,draw,0x94D049BB133111EBL).nextLong(totalWeight);
-            Role chosen=null;
-            for(var role:affordable) {
-                if(pick<role.weight()){chosen=role;break;}
-                pick-=role.weight();
+            Role chosen=draw==0 && cfg.leadRole()!=null ? cfg.role(cfg.leadRole()) : null;
+            if(chosen==null || !affordable.contains(chosen)) {
+                chosen=weightedRole(affordable,stream(seed,draw,0x94D049BB133111EBL).nextLong(totalWeight));
             }
             squad.add(chosen.pick(seed,draw));
             squadRoles.add(chosen.name());

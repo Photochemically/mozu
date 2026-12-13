@@ -2,6 +2,7 @@ package dev.expedition.bridge.diagnostics;
 
 import com.google.gson.*;
 import dev.expedition.bridge.domain.BlockBounds;
+import dev.expedition.bridge.domain.EncounterBudget;
 import java.time.Instant;
 import java.util.*;
 
@@ -81,6 +82,34 @@ public final class WdaBuildReport {
         identity.addProperty("plannedPieceCount",pieces);identity.add("buildingBounds",new Gson().toJsonTree(building));
         identity.add("reservedBounds",new Gson().toJsonTree(reserved));
     }
+    /** Safe-position filtering places a prefix of the planned squad. A rolled-back batch commits zero. */
+    public void encounter(EncounterBudget.Config cfg,EncounterBudget.Plan plan,int retained,int positions,int placed) {
+        var data=new JsonObject();
+        data.addProperty("budget",plan.budget());
+        data.addProperty("retainedHostiles",retained);
+        data.addProperty("retainedCost",cfg.retainedCost());
+        data.addProperty("deducted",plan.pointsDeducted());
+        data.addProperty("positions",positions);
+        data.addProperty("plannedPoints",plan.usedBudget());
+        data.addProperty("plannedMembers",plan.squad().size());
+        data.addProperty("placedMembers",placed);
+        var plannedRoles=new JsonObject();
+        plan.byRole().forEach(plannedRoles::addProperty);
+        data.add("plannedRoles",plannedRoles);
+        var actual=new TreeMap<String,Integer>();
+        int used=plan.pointsDeducted();
+        for(int i=0;i<placed;i++) {
+            String role=plan.squadRoles().get(i);
+            actual.merge(role,1,Integer::sum);
+            used+=cfg.role(role).cost();
+        }
+        var placedRoles=new JsonObject();
+        actual.forEach(placedRoles::addProperty);
+        data.add("placedRoles",placedRoles);
+        data.addProperty("usedPoints",used);
+        identity.add("encounterBudget",data);
+    }
+
     public void progress(String stage,long blocks,long placements,long totalChunks,long indexed,long fluids) {
         this.stage=stage;progress=new JsonObject();
         progress.addProperty("terrainBlocksWritten",blocks);progress.addProperty("structureChunksPlaced",placements);

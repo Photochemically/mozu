@@ -1,48 +1,68 @@
 package dev.expedition.bridge.portal;
 
 import com.google.gson.JsonObject;
-import dev.expedition.bridge.domain.PocketPopulation;
-import java.util.EnumMap;
+import dev.expedition.bridge.domain.PocketPopulation.Vote;
+import java.util.*;
+import java.util.function.BooleanSupplier;
 
-/**
- * Per-instance ledger for the shared summon quota. One entry per admitted managed-child
- * decision: real summon attempts are the recorded decisions, quota rejections are the
- * TOTAL_CAP / TYPE_CAP / SUMMON_CAP votes, and final entries are ALLOW decisions that were
- * not cancelled (the mob actually joined the level). The live loaded count stays with
- * {@link dev.expedition.bridge.domain.PocketPopulation.Count#summons()} in census snapshots:
- * this ledger counts admissions, the census counts currently loaded individuals.
- */
+/** Server-thread only. Decisions and final addEntity outcomes are independent counters. */
 public final class SummonQuotaLedger {
-    private final EnumMap<PocketPopulation.Vote,Long> decisions=new EnumMap<>(PocketPopulation.Vote.class);
-    private long joined;
+    private final EnumMap<Vote,Long> decisions=new EnumMap<>(Vote.class);
+    private long joined,externalCancelled,addFailed,quotaDenied,overridden;
 
-    /** Record one managed-child admission decision; {@code cancelled} marks quota rejections. */
-    public synchronized void record(PocketPopulation.Vote decision,boolean cancelled) {
-        decisions.merge(decision,1L,Long::sum);
-        if(decision==PocketPopulation.Vote.ALLOW && !cancelled)joined++;
+    /** Keep the exact object, not just its UUID (duplicate UUIDs can fail independently).
+     * A pending event lives at most until the end of this dungeon tick. */
+    static final class Tracker<E> {
+        private record Attempt(SummonQuotaLedger ledger,Vote vote,BooleanSupplier cancelled) {}
+        private final Map<UUID,SummonQuotaLedger> instances=new HashMap<>();
+        private final Map<E,Attempt> pending=new IdentityHashMap<>();
+
+        void begin(UUID portal,E entity,Vote vote,BooleanSupplier cancelled) {
+            var ledger=instances.computeIfAbsent(portal,id->new SummonQuotaLedger());
+            ledger.decisions.merge(vote,1L,Long::sum);
+            pending.put(entity,new Attempt(ledger,vote,cancelled));
+        }
+
+        void finish(E entity,boolean added) {
+            var attempt=pending.remove(entity);
+            if(attempt==null)return;
+            var ledger=attempt.ledger();
+            var vote=attempt.vote();
+            if(added) {
+                ledger.joined++;
+                if(vote!=Vote.ALLOW)ledger.overridden++;
+            } else if(!attempt.cancelled().getAsBoolean())ledger.addFailed++;
+            else if(vote==Vote.ALLOW || vote==Vote.PRIOR_DENIAL)ledger.externalCancelled++;
+            else ledger.quotaDenied++;
+        }
+
+        JsonObject snapshot(UUID portal) {
+            var ledger=instances.get(portal);
+            return ledger==null ? empty() : ledger.snapshot();
+        }
+
+        void endTick(){pending.clear();}
+        void reset(){endTick();instances.clear();}
     }
 
-    public synchronized long attempts() {
-        return decisions.values().stream().mapToLong(Long::longValue).sum();
-    }
-
-    public synchronized long joined() {
-        return joined;
-    }
-
-    /** Immutable JSON export for audit snapshots; zeroes for an untouched ledger. */
-    public synchronized JsonObject snapshot() {
+    private JsonObject snapshot() {
         var json=new JsonObject();
-        json.addProperty("attempts",attempts());
+        long attempts=decisions.values().stream().mapToLong(Long::longValue).sum();
+        json.addProperty("attempts",attempts);
+        json.addProperty("allowed",decisions.getOrDefault(Vote.ALLOW,0L));
+        json.addProperty("priorDenial",decisions.getOrDefault(Vote.PRIOR_DENIAL,0L));
+        json.addProperty("rejectedTotalCap",decisions.getOrDefault(Vote.TOTAL_CAP,0L));
+        json.addProperty("rejectedTypeCap",decisions.getOrDefault(Vote.TYPE_CAP,0L));
+        json.addProperty("rejectedSummonCap",decisions.getOrDefault(Vote.SUMMON_CAP,0L));
         json.addProperty("joined",joined);
-        json.addProperty("allowed",decisions.getOrDefault(PocketPopulation.Vote.ALLOW,0L));
-        json.addProperty("rejectedTotalCap",decisions.getOrDefault(PocketPopulation.Vote.TOTAL_CAP,0L));
-        json.addProperty("rejectedTypeCap",decisions.getOrDefault(PocketPopulation.Vote.TYPE_CAP,0L));
-        json.addProperty("rejectedSummonCap",decisions.getOrDefault(PocketPopulation.Vote.SUMMON_CAP,0L));
+        json.addProperty("quotaDenied",quotaDenied);
+        json.addProperty("externalCancelled",externalCancelled);
+        json.addProperty("addFailed",addFailed);
+        json.addProperty("unconfirmed",attempts-joined-quotaDenied-externalCancelled-addFailed);
+        json.addProperty("joinedAfterDenial",overridden);
         return json;
     }
 
-    /** Zeroed snapshot for instances that never saw a managed-child admission. */
     public static JsonObject empty() {
         return new SummonQuotaLedger().snapshot();
     }

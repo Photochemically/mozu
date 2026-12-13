@@ -161,10 +161,11 @@ class FormalTierBaselineTest {
             assertFalse(iv.squad().isEmpty());
             assertTrue(iv.usedBudget()<=14);
             assertTrue(iv.byRole().getOrDefault("melee",0)<=4);
+            assertTrue(iv.byRole().getOrDefault("ranged",0)<=2);
             assertTrue(iv.byRole().getOrDefault("elite",0)<=2);
             assertEquals(List.of(BossEncounter.CALLER),
                     EncounterBudget.select(camp.encounterBudget().get(5),seed,0,10).squad(),
-                    "the V-tier budget always fields exactly the staged boss");
+                    "camp V with free positions and no retained enemies selects one staged boss");
         }
         for(long seed=1;seed<=40;seed++) {
             var iii=EncounterBudget.select(monastery.encounterBudget().get(3),seed,0,20);
@@ -179,7 +180,7 @@ class FormalTierBaselineTest {
             assertTrue(iv.byRole().getOrDefault("elite",0)<=2);
             assertEquals(List.of(BossEncounter.CALLER),
                     EncounterBudget.select(monastery.encounterBudget().get(5),seed,0,20).squad(),
-                    "the monastery V-tier budget always fields exactly the staged boss");
+                    "monastery V with free positions and no retained enemies selects one staged boss");
         }
         // Same seed and inputs never re-roll the production squads.
         var a=EncounterBudget.select(camp.encounterBudget().get(4),20261104L,0,10);

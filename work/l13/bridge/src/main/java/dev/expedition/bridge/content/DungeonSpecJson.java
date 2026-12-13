@@ -77,7 +77,9 @@ public final class DungeonSpecJson {
                     if(r.has("environments"))for(var v:r.getAsJsonArray("environments"))environments.add(v.getAsString());
                     roles.put(roleName,new EncounterBudget.Role(roleName,integer(r,"cost"),integer(r,"weight"),integer(r,"cap"),entities,environments));
                 }
-                byTier.put(tier,new EncounterBudget.Config(points,roles));
+                int retained=cfg.has("retained_cost") ? integer(cfg,"retained_cost") : EncounterBudget.Config.defaultRetainedCost(roles);
+                String lead=cfg.has("lead_role") ? cfg.get("lead_role").getAsString() : null;
+                byTier.put(tier,new EncounterBudget.Config(points,roles,retained,lead));
             }
             budgets=byTier;
         }
@@ -111,6 +113,8 @@ public final class DungeonSpecJson {
             spec.encounterBudget().keySet().stream().sorted().forEach(tier->{
                 var cfg=spec.encounterBudget().get(tier);
                 var c=new JsonObject();c.addProperty("budget",cfg.budget());
+                c.addProperty("retained_cost",cfg.retainedCost());
+                if(cfg.leadRole()!=null)c.addProperty("lead_role",cfg.leadRole());
                 var roles=new JsonObject();
                 cfg.roles().keySet().stream().sorted().forEach(name->{
                     var role=cfg.roles().get(name);

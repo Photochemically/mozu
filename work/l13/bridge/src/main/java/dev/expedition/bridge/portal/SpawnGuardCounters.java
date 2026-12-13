@@ -38,7 +38,7 @@ public final class SpawnGuardCounters {
             limits.addProperty(vote.name(),throttled.get(vote).get());
         json.add("pocketThrottled",limits);
         var children=new JsonObject();
-        for(var vote:new Vote[]{Vote.ALLOW,Vote.TYPE_CAP,Vote.TOTAL_CAP,Vote.SUMMON_CAP})
+        for(var vote:new Vote[]{Vote.ALLOW,Vote.PRIOR_DENIAL,Vote.TYPE_CAP,Vote.TOTAL_CAP,Vote.SUMMON_CAP})
             children.addProperty(vote.name(),summons.get(vote).get());
         json.add("pocketSummonVotes",children);
         return json;

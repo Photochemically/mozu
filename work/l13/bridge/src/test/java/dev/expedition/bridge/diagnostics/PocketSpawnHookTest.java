@@ -54,6 +54,12 @@ class PocketSpawnHookTest {
                 .filter(m -> m.name.equals("addEntity") && m.desc.equals("(Lnet/minecraft/world/entity/Entity;)Z")).findFirst().orElseThrow();
         var calls = new ArrayList<String>();
         for (var insn : method.instructions) if (insn instanceof MethodInsnNode call) calls.add(call.name);
+        var hook=read("dev/expedition/bridge/mixin/SpawnAdditionObservationMixin").methods.stream()
+                .filter(m->m.name.equals("expedition$added")).findFirst().orElseThrow();
+        var callsInHook=new ArrayList<String>();
+        for(var insn:hook.instructions)if(insn instanceof MethodInsnNode m)callsInHook.add(m.name);
+        assertTrue(callsInHook.contains("summonAdded"));
+        assertEquals("getReturnValueZ",callsInHook.get(callsInHook.indexOf("summonAdded")-1));
         assertTrue(calls.contains("addNewEntity"));
         assertTrue(calls.indexOf("onAddedToWorld") > calls.indexOf("addNewEntity"));
     }

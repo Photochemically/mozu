@@ -4,7 +4,7 @@
 
 ## L13 战斗与怪物协同（规划）
 
-[地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)纳入 B3 遭遇与 B4 首领工作。特殊机制和怪物使用同一生成预算。先处理[e389b5b 复核](PROGRESS.md#review-e389b5b)列出的兼容与统计问题，再以守护、狂乱做同预算对照。
+[地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)纳入 B3 遭遇与 B4 首领工作。特殊机制和怪物使用同一生成预算。两图的角色预算已有[专用验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)。下一步以守护、狂乱做同预算对照，评估[机制特效与护甲、坚韧、强壮](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)，尚未实装新机制。
 
 ## 性能与稳定性专项（计划，尚无性能验收结果）
 

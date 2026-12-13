@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-13",
+  "baseCommit": "0a0c45c",
+  "reviewedCommit": "e389b5b",
+  "scope": "Summon outcomes, pinned boss compatibility, WDA preflight, encounter budgets and five catalog-entry gates",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "buildTask": "--offline --no-daemon --console=plain build",
+  "build": "SUCCESS",
+  "testClasses": 141,
+  "testsRunForThisBuild": 696,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "bicContract": "1.7.5 (MOZU_BIC_JAR)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1118809,
+  "sha256": "320F10CFCA72C19A5D7C624DB71EC58F96BF910CB8A3B09ABEA9BF7AEB6ABFF8",
+  "postBuildChecks": [
+    "Packaged maps and settings byte-identical to source",
+    "Reobfuscated summon callback, phase handlers, saved boss terminal check and pre-allocation call order",
+    "All five fixture names present in artifact"
+  ],
+  "offlineDraws": {
+    "seedRangeInclusive": [
+      1,
+      10000
+    ],
+    "retained": 0,
+    "slots": {
+      "merchant_campsite": 10,
+      "monastery": 8
+    },
+    "method": "EncounterBudget.select using bundled JSON; role counts, not order or actual placement",
+    "gates": {
+      "camp_iv": {
+        "mixes": 3,
+        "used": [
+          12,
+          14
+        ],
+        "withoutElite": 0
+      },
+      "camp_v": {
+        "mixes": 1,
+        "used": [
+          10,
+          10
+        ]
+      },
+      "monastery_iii": {
+        "mixes": 12,
+        "used": [
+          10,
+          12
+        ]
+      },
+      "monastery_iv": {
+        "mixes": 5,
+        "used": [
+          12,
+          14
+        ],
+        "withoutElite": 0
+      },
+      "monastery_v": {
+        "mixes": 1,
+        "used": [
+          12,
+          12
+        ]
+      }
+    },
+    "bossHeadroom": "At seed 42 and 8 slots each V configuration admits one caller with 0..2 retained enemies, none with 3; neither may overspend."
+  },
+  "runtime": {
+    "installed": false,
+    "gameStarted": false,
+    "acceptancePassed": false,
+    "productionCatalogEnabled": false,
+    "naturalEntriesEnabled": false
+  },
+  "limits": [
+    "Offline Forge event objects and simulated world lookup; no live cancellation or multiplayer validation",
+    "No live position or difficulty checks for production configurations",
+    "Trait effects and mechanic pricing remain proposals"
+  ]
+}

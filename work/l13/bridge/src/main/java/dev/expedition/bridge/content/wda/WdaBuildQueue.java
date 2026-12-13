@@ -47,6 +47,15 @@ public final class WdaBuildQueue {
         return item!=null && item.job.world==world && item.job.deferFluidTick(pos,state);
     }
 
+    // A persisted choice may predate the current role or registry rules. Validate only
+    // the selected tier, before planning and before touching the non-rollback DD directory.
+    static void validateBeforeAllocation(DungeonCatalog.Choice choice,String target) {
+        if(choice==null || choice.content().provider()!=DungeonSpec.Provider.WDA || !choice.content().target().equals(target))
+            throw new IllegalArgumentException("Missing or mismatched pinned WDA selection");
+        var cfg=EncounterBudget.configFor(choice.content(),choice.tier());
+        if(cfg!=null)DungeonCatalogLoader.validateBudgetEntities(cfg);
+    }
+
     /**
      * Completes after terrain/structure/index creation, NOT after gameplay activation.
      * Caller must install/validate protected entrances/exits and persist native pocket/chunk data before READY.
@@ -63,6 +72,7 @@ public final class WdaBuildQueue {
         boolean allocationCommitted=false;
         try {
             report.begin("PREPARATION",System.nanoTime(),0);
+            validateBeforeAllocation(portal.selection(),structure.toString());
             portal.preparationStarted(structure.toString());PortalCheckpoint.write(server,data);
             report.end(System.nanoTime());report.begin("PLANNING",System.nanoTime(),0);
             long planningStarted=System.nanoTime();

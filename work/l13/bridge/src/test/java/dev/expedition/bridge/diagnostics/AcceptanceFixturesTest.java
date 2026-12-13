@@ -27,10 +27,10 @@ class AcceptanceFixturesTest {
             assertNull(record.destination());assertEquals(PortalRecord.Phase.NEW,record.phase());assertTrue(record.visits().snapshot().isEmpty());
             if(record.kind()==PortalKind.GOLD)assertNull(record.selection());
             else {assertEquals(f.choice(),record.selection());
-                if(Set.of("camp_i","camp_ii","camp_iii").contains(f.id()))
+                if(Set.of("camp_i","camp_ii","camp_iii","camp_iv","camp_v").contains(f.id()))
                     assertEquals("expedition_bridge:merchant_campsite",record.selection().content().id(),
                             "comparison gates pin the current production catalog entry");
-                else if(f.id().equals("monastery_ii"))
+                else if(Set.of("monastery_ii","monastery_iii","monastery_iv","monastery_v").contains(f.id()))
                     assertEquals("expedition_bridge:monastery",record.selection().content().id(),
                             "the reuse gate pins the current production monastery entry");
                 else if(f.door().exclusive())assertEquals("expedition_bridge:"+(f.door()==NaturalEntryPlan.Type.EMBER?"illager_fort":"bandit_towers"),record.selection().content().id());
@@ -111,7 +111,7 @@ class AcceptanceFixturesTest {
         assertTrue(EncounterPolicy.reviewedReplacement("minecraft:skeleton"),"the audited ranged companion is open for the III-tier mix");
         assertFalse(EncounterPolicy.reviewedReplacement("minecraft:cow"),"friendly mobs are never reviewed replacements");
         for(int tier=4;tier<=5;tier++)
-            assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(tier),"tiers IV/V stay drop-only for now");
+            assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(tier),"tiers IV/V use budget replacements, never plain 1:1 rosters");
     }
 
     @Test void monasteryReusesTheAuditedReplacementRulesAtTierTwo() {
@@ -124,7 +124,7 @@ class AcceptanceFixturesTest {
         assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),spec.encounters().get(2));
         assertEquals(List.of("minecraft:zombie"),spec.encounterReplacements().get(2));
         for(int tier=3;tier<=5;tier++)
-            assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(tier),"monastery III..V stay drop-only for now");
+            assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY),spec.encounters().get(tier),"the budget replaces filtered slots without enabling plain 1:1 replacement");
         assertFalse(EncounterPolicy.keepsTemplateEntity(spec,2,"minecraft:villager"),"villagers are filtered at tier II");
         assertFalse(EncounterPolicy.keepsTemplateEntity(spec,2,"minecraft:iron_golem"),"neutral golems are filtered at tier II");
         assertTrue(EncounterPolicy.keepsTemplateEntity(spec,2,"minecraft:zombie"));

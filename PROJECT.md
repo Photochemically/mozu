@@ -1,6 +1,6 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-2026-12-13 [地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)已列入 L13。个体、群体、环境和首领机制与首发阵容共用点数，现有角色预算还没有机制计费和协同绑定。先处理[e389b5b 复核](PROGRESS.md#review-e389b5b)中的问题。
+2026-12-13 [两图生产预算](work/l13/FORMAL_TIERS.md#production-costs)支持配置预置敌人成本和优先角色。WDA 分配前复核选定等级，旧首领按所属实例的已保存名册结算。受控召唤分开记录放行、最终入场与失败结果。已补[五扇配置验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)。正式开关关闭，隔离实例未更新。[战斗机制与怪物协同](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)仍在规划，特殊能力与阵容共用生成预算，护甲、坚韧、强壮和视觉反馈均为候选。
 
 2026-12-13 [WDA 首次生成优化](work/l13/WDA_RUNTIME_BATCH1.md#pacing-20261213)已完成第一轮离线验证。按每刻可用时间追加同阶段工作，滚动预取最多三个固体地形区块，写世界仍由服务器主线程负责。存档和正式开关未变。优化构建未安装。
 

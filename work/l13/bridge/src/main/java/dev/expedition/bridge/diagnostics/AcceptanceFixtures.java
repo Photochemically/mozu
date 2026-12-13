@@ -10,7 +10,7 @@ import java.util.*;
 /** Engineering cases, NOT the production catalog or approved difficulty assignments. */
 public final class AcceptanceFixtures {
     public static final long DEFAULT_SEED=20261104L;
-    /** B3 point-budget sample for the camp comparison; production numbers stay undecided. */
+    /** B3 frozen sample, independent of the packaged encounter budgets. */
     public static final EncounterBudget.Config CAMP_BUDGET_SAMPLE=new EncounterBudget.Config(10,Map.of(
             "melee",new EncounterBudget.Role("melee",1,3,6,List.of("minecraft:zombie")),
             "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))));
@@ -44,6 +44,11 @@ public final class AcceptanceFixtures {
             wdaCatalogEntry("monastery_ii",NaturalEntryPlan.Type.OAK,2,"monastery","复用验证：修道院II级沿用已验收僵尸替代规则（村民/铁傀儡位），I级保留原NPC"),
             wdaCatalogEntry("ember_fort",NaturalEntryPlan.Type.EMBER,3,"illager_fort","下界余烬门、四态渐亮与返回下界"),
             wdaCatalogEntry("echo_towers",NaturalEntryPlan.Type.ECHO,4,"bandit_towers","末地外岛回响门、开眼特效与返回末地"),
+            wdaCatalogEntry("camp_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite","营地 IV 正式预算，精英领队与远近组合"),
+            wdaCatalogEntry("camp_v",NaturalEntryPlan.Type.CRIMSON,5,"merchant_campsite","营地 V 正式预算，预置敌人与转阶段首领"),
+            wdaCatalogEntry("monastery_iii",NaturalEntryPlan.Type.DARK_OAK,3,"monastery","修道院 III 正式预算，近战、远程与机动"),
+            wdaCatalogEntry("monastery_iv",NaturalEntryPlan.Type.WARPED,4,"monastery","修道院 IV 正式预算，劫徒领队与召唤额度"),
+            wdaCatalogEntry("monastery_v",NaturalEntryPlan.Type.CRIMSON,5,"monastery","修道院 V 正式预算，首领与召唤额度"),
             budgetGate("camp_respawn",NaturalEntryPlan.Type.OAK,2,"merchant_campsite",null,
                     "II级补刷基线：过滤模板NPC，不预置替代怪，保留自然补刷"),
             budgetGate("camp_elite",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",
@@ -87,9 +92,8 @@ public final class AcceptanceFixtures {
     }
     /**
      * Budget comparison gate: same production structure entry as the camp gates, but the tier
-     * exercises the B3 point-budget sample instead of the plain 1:1 roster. The production
-     * catalog keeps no budget numbers until the sample is validated, so the spec lives under
-     * the acceptance namespace while target/environment/weights mirror the production entry.
+     * exercises a frozen comparison roster under the acceptance namespace. The new
+     * catalog-entry fixtures above load the packaged budgets without these overrides.
      */
     private static Fixture budgetGate(String id,NaturalEntryPlan.Type type,int tier,String entryFile,
                                       EncounterBudget.Config budget,String purpose) {

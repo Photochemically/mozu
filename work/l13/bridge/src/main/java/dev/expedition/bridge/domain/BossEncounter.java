@@ -6,8 +6,23 @@ public final class BossEncounter {
     public static final String STAGE_TWO="born_in_chaos_v1:supreme_bonescaller_stage_2";
 
     public static boolean terminal(String root,String current,boolean killed,boolean dead) {
-        if(!killed || !dead || !EncounterPolicy.reviewedRole("boss",root))return false;
-        return (CALLER.equals(root) ? STAGE_TWO : root).equals(current);
+        return EncounterPolicy.reviewedRole("boss",root) && finalDeath(root,current,killed,dead);
+    }
+
+    // Already-built encounters retain exactly the former boss identities. This exception
+    // must NEVER grant permission to select or spawn a new boss from a stale snapshot.
+    private static final java.util.Set<String> LEGACY_BOSSES=java.util.Set.of(
+            "minecraft:zombie","minecraft:skeleton","minecraft:spider","minecraft:cave_spider",
+            "born_in_chaos_v1:skeleton_thrasher");
+
+    public static boolean pinnedTerminal(EncounterBudget.Config cfg,String root,String current,boolean killed,boolean dead) {
+        if(root==null || cfg==null || cfg.role("boss")==null || !cfg.role("boss").entities().contains(root))return false;
+        return terminal(root,current,killed,dead)
+                || (LEGACY_BOSSES.contains(root) && finalDeath(root,current,killed,dead));
+    }
+
+    private static boolean finalDeath(String root,String current,boolean killed,boolean dead) {
+        return killed && dead && (CALLER.equals(root) ? STAGE_TWO : root).equals(current);
     }
 
     public static final String TAG_PREFIX = "expedition_bridge:boss_";

@@ -5,6 +5,8 @@ import dev.expedition.bridge.storage.ExpeditionSavedData;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import java.util.function.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -52,7 +54,7 @@ public final class BossDefeatEvents {
 
     private static PortalRecord owner(ServerLevel level,Mob mob,CompoundTag tag) {
         if(!tag.hasUUID("Portal") || !tag.hasUUID("Entity") || !tag.getUUID("Entity").equals(mob.getUUID())
-                || !tag.contains("Index") || tag.getInt("Index")<0
+                || !tag.contains("Pocket",Tag.TAG_INT) || !tag.contains("Index",Tag.TAG_INT) || tag.getInt("Index")<0
                 || !mob.getTags().contains(BossEncounter.tagFor(tag.getInt("Index"))))return null;
         var p=ExpeditionSavedData.get(level.getServer()).get(tag.getUUID("Portal"));
         if(p==null || p.kind()==PortalKind.GOLD || p.selection()==null || p.destination()==null
@@ -71,11 +73,14 @@ public final class BossDefeatEvents {
     // The pure gate is the same decision BossPhaseGate.trackedCaller: the owner must also resolve.
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void preventSkippedPhase(LivingDeathEvent event) {
-        if(event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level && trackedCaller(mob)
-                && owner(level,mob,mob.getPersistentData().getCompound(KEY))!=null) {
-            event.setCanceled(true);
-            mob.setHealth(1);
-        }
+        if(event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level && trackedCaller(mob))
+            interceptDeath(event,owner(level,mob,mob.getPersistentData().getCompound(KEY))!=null,mob::setHealth);
+    }
+
+    static void interceptDeath(LivingDeathEvent event,boolean owned,Consumer<Float> health) {
+        if(!owned || event.isCanceled())return;
+        event.setCanceled(true);
+        health.accept(1f);
     }
 
     /** Hook the actual 1.7.5 transformation, never guess a parent from proximity or time. */
@@ -86,11 +91,29 @@ public final class BossDefeatEvents {
         var tag=mob.getPersistentData().getCompound(KEY);
         var p=owner(level,mob,tag);
         if(p==null)return true; // Never spawn an unbound successor if the directory cannot be resolved.
-        if(BossPhaseGate.retryBlocked(tag.getLong("RetryAfter"),level.getGameTime()))return true;
-        tag.putLong("RetryAfter",BossPhaseGate.nextRetry(level.getGameTime()));
+        if(replace(tag,level.getGameTime(),()->spawnSuccessor(level,mob,tag,p),
+                child->level.getEntity(child.getUUID()),Entity::isAlive,mob::discard)) {
+            level.playSound(null,mob.blockPosition(),SoundEvents.TOTEM_USE,SoundSource.HOSTILE,1,0.3f);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE,mob.getX(),mob.getY(),mob.getZ(),15,0.5,0.5,0.5,0.1);
+        }
+        return true;
+    }
+
+    // Set the retry window before the spawn callback. A cancelled insertion can still
+    // return an entity, so compare the world lookup by reference before retiring stage one.
+    static <T> boolean replace(CompoundTag tag,long now,Supplier<T> spawn,Function<T,T> lookup,
+                               Predicate<T> alive,Runnable retire) {
+        if(BossPhaseGate.retryBlocked(tag.getLong("RetryAfter"),now))return false;
+        tag.putLong("RetryAfter",BossPhaseGate.nextRetry(now));
+        T child=spawn.get();
+        if(child==null || lookup.apply(child)!=child || !alive.test(child))return false;
+        retire.run();
+        return true;
+    }
+
+    private static Entity spawnSuccessor(ServerLevel level,Mob mob,CompoundTag tag,PortalRecord p) {
         var next=BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(BossEncounter.STAGE_TWO));
-        if(next.isEmpty())return true;
-        var pos=mob.blockPosition();
+        if(next.isEmpty())return null;
         var successor=next.get().spawn(level,null,child->{
             if(child instanceof Mob replacement) {
                 bind(replacement,p,tag.getInt("Index"),BossEncounter.CALLER);
@@ -98,14 +121,8 @@ public final class BossDefeatEvents {
                 replacement.setYHeadRot(mob.getYHeadRot());
                 replacement.setTarget(mob.getTarget());
             }
-        },pos,MobSpawnType.MOB_SUMMONED,false,false);
-        // Forge admission can be cancelled. Keep the original until the exact successor is present.
-        if(successor instanceof Mob child && level.getEntity(child.getUUID())==child && child.isAlive()) {
-            mob.discard();
-            level.playSound(null,pos,SoundEvents.TOTEM_USE,SoundSource.HOSTILE,1,0.3f);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE,mob.getX(),mob.getY(),mob.getZ(),15,0.5,0.5,0.5,0.1);
-        }
-        return true;
+        },mob.blockPosition(),MobSpawnType.MOB_SUMMONED,false,false);
+        return successor instanceof Mob ? successor : null;
     }
 
     // KILLED occurs at the end of the death sequence. Cancellation, unload, dimension change,
@@ -116,9 +133,11 @@ public final class BossDefeatEvents {
                 || !(event.getEntity() instanceof Mob mob) || mob.getRemovalReason()!=Entity.RemovalReason.KILLED
                 || !mob.getPersistentData().contains(KEY))return;
         var tag=mob.getPersistentData().getCompound(KEY);
-        if(!BossEncounter.terminal(tag.getString("Root"),type(mob),true,mob.isDeadOrDying()))return;
         var p=owner(level,mob,tag);
-        if(p!=null && p.recordBossDefeat(BossEncounter.encounterId(tag.getInt("Index"))))
+        if(p==null)return;
+        var cfg=EncounterBudget.configFor(p.selection().content(),p.effectiveTier());
+        if(BossEncounter.pinnedTerminal(cfg,tag.getString("Root"),type(mob),true,mob.isDeadOrDying())
+                && p.recordBossDefeat(BossEncounter.encounterId(tag.getInt("Index"))))
             ExpeditionSavedData.get(level.getServer()).setDirty();
     }
 }

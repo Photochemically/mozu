@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Mob;
@@ -110,12 +111,15 @@ public final class InstanceSpawnGuard {
     @SubscribeEvent
     public void end(TickEvent.LevelTickEvent event) {
         if(event.phase==TickEvent.Phase.END && event.level instanceof ServerLevel level
-                && level.dimension().equals(ModDimensions.DUNGEON))PocketCensus.reset();
+                && level.dimension().equals(ModDimensions.DUNGEON)) {
+            PocketCensus.reset();
+            summons.endTick();
+        }
     }
 
     @SubscribeEvent
     public void stopped(ServerStoppedEvent event) {
-        rates.clear();cachedRoster=null;PocketCensus.reset();summonLedgers.clear();
+        rates.clear();cachedRoster=null;PocketCensus.reset();summons.reset();
     }
 
     @SubscribeEvent
@@ -125,7 +129,7 @@ public final class InstanceSpawnGuard {
             PocketCensus.removed(mob.getUUID());
     }
 
-    @SubscribeEvent(priority=EventPriority.HIGH)
+    @SubscribeEvent(priority=EventPriority.HIGH,receiveCanceled=true)
     public void summon(EntityJoinLevelEvent event) {
         if(event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
                 || !level.dimension().equals(ModDimensions.DUNGEON) || !(event.getEntity() instanceof Mob mob)
@@ -138,18 +142,22 @@ public final class InstanceSpawnGuard {
         int tier=portal.effectiveTier();
         String door=doorKey(portal);
         if(!roster.filtersPocket(tier,door))return;
-        var counts=PocketCensus.get(level,portal).count(id);
-        var decision=PocketPopulation.limit(counts,roster.capsFor(door),tier,id,true);
+        var decision=event.isCanceled() ? Vote.PRIOR_DENIAL
+                : PocketPopulation.limit(PocketCensus.get(level,portal).count(id),roster.capsFor(door),tier,id,true);
         SpawnGuardCounters.summon(decision);
-        summonLedgers.computeIfAbsent(portal.id(),key->new SummonQuotaLedger()).record(decision,decision!=Vote.ALLOW);
-        if(decision!=Vote.ALLOW)event.setCanceled(true);
+        summons.begin(portal.id(),mob,decision,event::isCanceled);
+        if(decision!=Vote.ALLOW && decision!=Vote.PRIOR_DENIAL)event.setCanceled(true);
     }
 
     /** Per-instance shared-summon admission ledger for audit snapshots; empty when untouched. */
-    private static final Map<UUID,SummonQuotaLedger> summonLedgers=new HashMap<>();
+    private static final SummonQuotaLedger.Tracker<Entity> summons=new SummonQuotaLedger.Tracker<>();
     public static JsonObject summonLedger(UUID portalId) {
-        var ledger=summonLedgers.get(portalId);
-        return ledger==null ? SummonQuotaLedger.empty() : ledger.snapshot();
+        return summons.snapshot(portalId);
+    }
+
+    public static void summonAdded(ServerLevel level,Entity entity,boolean added) {
+        if(entity instanceof Mob && level.dimension().equals(ModDimensions.DUNGEON) && level.getServer().isSameThread())
+            summons.finish(entity,added);
     }
 
     public static String doorKey(PortalRecord owner) {
