@@ -72,7 +72,7 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
     /** Mechanic draw pools must reference mechanics that exist in the shared registry. */
     public static void validateBudgetMechanics(EncounterBudget.Config budget,MechanicRegistry registry) {
         for(var id:budget.mechanics())
-            if(registry.def(id)==null)
+            if(registry==null || registry.def(id)==null)
                 throw new IllegalArgumentException("Budget mechanic pool references unknown mechanic "+id);
     }
 

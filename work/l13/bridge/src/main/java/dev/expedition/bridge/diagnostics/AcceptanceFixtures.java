@@ -15,6 +15,12 @@ public final class AcceptanceFixtures {
             "melee",new EncounterBudget.Role("melee",1,3,6,List.of("minecraft:zombie")),
             "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))));
     public record Fixture(String id,NaturalEntryPlan.Type door,DungeonCatalog.Choice choice,int minimumPocketHeight,String purpose) {
+        public long defaultSeed() {
+            return switch(id) {
+                case "monastery_plain_iv","monastery_mech_iv" -> 20266816L;
+                default -> DEFAULT_SEED;
+            };
+        }
         public PortalRecord record(PortalRecord.Site entrance,long seed) {
             if(!SourceDimensions.isManagedEntrance(entrance.dimension()))
                 throw new IllegalArgumentException("验收门仅供主世界、下界或末地");
@@ -27,6 +33,24 @@ public final class AcceptanceFixtures {
             if(choice!=null)record.selectContent(choice);
             return record;
         }
+    }
+    private static final MechanicRegistry BUNDLED=loadMechanics();
+    private static MechanicRegistry loadMechanics() {
+        try(var in=AcceptanceFixtures.class.getResourceAsStream("/data/expedition_bridge/expedition_dungeons/mechanics.json")) {
+            return MechanicRegistry.read(JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8)).getAsJsonObject());
+        } catch(java.io.IOException failure){throw new IllegalStateException("Cannot read fixture mechanics",failure);}
+    }
+    private static final EncounterBudget.Config CAMP_MECH=new EncounterBudget.Config(12,Map.of(
+            "melee",new EncounterBudget.Role("melee",1,2,5,List.of("minecraft:zombie")),
+            "ranged",new EncounterBudget.Role("ranged",2,2,3,List.of("minecraft:skeleton"))),
+            1,null,List.of("armor","tough"),6);
+    private static final EncounterBudget.Config MONASTERY_MECH=new EncounterBudget.Config(18,Map.of(
+            "melee",new EncounterBudget.Role("melee",1,2,4,List.of("minecraft:zombie")),
+            "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton")),
+            "elite",new EncounterBudget.Role("elite",3,1,2,List.of("born_in_chaos_v1:zombie_bruiser"))),
+            1,"elite",List.of("armor","tough","frenzy","guard","strong"),8);
+    private static EncounterBudget.Config plain(EncounterBudget.Config c) {
+        return new EncounterBudget.Config(c.budget(),c.roles(),c.retainedCost(),c.leadRole());
     }
     private static final List<Fixture> ALL=List.of(
             nativeRoom("cherry_native",NaturalEntryPlan.Type.CHERRY,1,"dungeon/cage_monolithless","小房间、原生宝箱与重入"),
@@ -61,19 +85,14 @@ public final class AcceptanceFixtures {
                     "V级召骨首领：阶段继承、召唤上限、最终击败与重载"),
             budgetGate("camp_budget",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_BUDGET_SAMPLE,
                     "III级预算对照：同种子营地走点数预算样例（僵尸/骷髅角色池+上限），camp_iii 普通名册保持不变"),
-            mechanicGate("camp_mech_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",
-                    new EncounterBudget.Config(12,Map.of(
-                            "melee",new EncounterBudget.Role("melee",1,2,5,List.of("minecraft:zombie")),
-                            "ranged",new EncounterBudget.Role("ranged",2,2,3,List.of("minecraft:skeleton"))),
-                            1,null,List.of("armor","tough"),6),
-                    "III级机制对照：护甲/坚韧与无机制成员混编，核对破甲与重载不叠加"),
-            mechanicGate("monastery_mech_iv",NaturalEntryPlan.Type.WARPED,4,"monastery",
-                    new EncounterBudget.Config(18,Map.of(
-                            "melee",new EncounterBudget.Role("melee",1,2,4,List.of("minecraft:zombie")),
-                            "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton")),
-                            "elite",new EncounterBudget.Role("elite",3,1,2,List.of("born_in_chaos_v1:zombie_bruiser"))),
-                            1,"elite",List.of("armor","tough","frenzy","guard","strong"),8),
-                    "IV级机制对照：守护精英与狂乱近战、强壮协同加价与互斥"));
+            budgetGate("camp_plain_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",plain(CAMP_MECH),
+                    "III级同预算对照：无附加机制"),
+            budgetGate("camp_mech_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_MECH,
+                    "III级机制对照：护甲、坚韧与重载"),
+            budgetGate("monastery_plain_iv",NaturalEntryPlan.Type.WARPED,4,"monastery",plain(MONASTERY_MECH),
+                    "IV级同预算对照：无附加机制，种子 20266816"),
+            budgetGate("monastery_mech_iv",NaturalEntryPlan.Type.WARPED,4,"monastery",MONASTERY_MECH,
+                    "IV级机制对照：守护、强壮、狂乱分属不同成员，种子 20266816"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {
@@ -101,7 +120,7 @@ public final class AcceptanceFixtures {
             throw new IllegalStateException("Cannot read catalog entry for fixture "+id+": "+entryFile,failure);
         }
         if(!spec.tiers().contains(tier))throw new IllegalStateException("Fixture tier "+tier+" is not in the catalog entry "+entryFile);
-        return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec),256,purpose);
+        return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec).pin(BUNDLED),256,purpose);
     }
     /**
      * Budget comparison gate: same production structure entry as the camp gates, but the tier
@@ -111,12 +130,6 @@ public final class AcceptanceFixtures {
     private static Fixture budgetGate(String id,NaturalEntryPlan.Type type,int tier,String entryFile,
                                       EncounterBudget.Config budget,String purpose) {
         return budgetGate(id,type,tier,entryFile,budget,purpose,budget==null?Map.of():Map.of(tier,budget));
-    }
-
-    /** Mechanic engineering gate: same frozen-budget path plus a configured mechanic draw pool. */
-    private static Fixture mechanicGate(String id,NaturalEntryPlan.Type type,int tier,String entryFile,
-                                        EncounterBudget.Config budget,String purpose) {
-        return budgetGate(id,type,tier,entryFile,budget,purpose,Map.of(tier,budget));
     }
 
     private static Fixture budgetGate(String id,NaturalEntryPlan.Type type,int tier,String entryFile,
@@ -134,6 +147,6 @@ public final class AcceptanceFixtures {
         var spec=new DungeonSpec("expedition_bridge:acceptance/"+id,base.provider(),base.target(),base.tiers(),base.weight(),
                 base.environment(),base.exits(),base.tierWeights(),
                 Map.of(tier,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),budgets);
-        return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec),256,purpose);
+        return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec).pin(BUNDLED),256,purpose);
     }
 }

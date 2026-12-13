@@ -53,7 +53,13 @@ public final class WdaBuildQueue {
         if(choice==null || choice.content().provider()!=DungeonSpec.Provider.WDA || !choice.content().target().equals(target))
             throw new IllegalArgumentException("Missing or mismatched pinned WDA selection");
         var cfg=EncounterBudget.configFor(choice.content(),choice.tier());
-        if(cfg!=null)DungeonCatalogLoader.validateBudgetEntities(cfg);
+        if(cfg!=null) {
+            DungeonCatalogLoader.validateBudgetEntities(cfg);
+            if(!cfg.mechanics().isEmpty()) {
+                if(choice.snapshot()==null)throw new IllegalArgumentException("Missing pinned mechanic registry");
+                DungeonCatalogLoader.validateBudgetMechanics(cfg,choice.snapshot());
+            }
+        }
     }
 
     /**
@@ -72,6 +78,7 @@ public final class WdaBuildQueue {
         boolean allocationCommitted=false;
         try {
             report.begin("PREPARATION",System.nanoTime(),0);
+            portal.pinMechanics(DungeonCatalogLoader.current().mechanics());
             validateBeforeAllocation(portal.selection(),structure.toString());
             portal.preparationStarted(structure.toString());PortalCheckpoint.write(server,data);
             report.end(System.nanoTime());report.begin("PLANNING",System.nanoTime(),0);

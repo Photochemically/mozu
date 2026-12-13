@@ -13,14 +13,25 @@ import java.util.*;
  * Budgets stay usable without the file: {@link #EMPTY} assigns no mechanics.
  */
 public final class MechanicRegistry {
+    // Data packs can raise a reviewed native count but never erase an inherent ability.
+    private static final Map<String,Integer> NATIVE_FLOOR=Map.of(
+            "born_in_chaos_v1:skeleton_thrasher",1,"born_in_chaos_v1:zombie_bruiser",1,
+            "born_in_chaos_v1:door_knight",2,"born_in_chaos_v1:fallen_chaos_knight",2,
+            "born_in_chaos_v1:supreme_bonescaller",2);
+    private static final Set<String> SUPPORTED=Set.of("guard","frenzy","armor","tough","tough_rare","strong");
+    private static final Set<String> STATS=Set.of("armor","tough","tough_rare","strong");
+    public static final int MAX_ACTIVE=2;
+
     /** One mechanic definition: cost, draw weight, allowed roles and explicit conflicts. */
     public record Def(String id,int cost,int weight,Set<String> roles,Set<String> conflicts) {
         public Def {
-            if(id==null || !id.matches("[a-z0-9_]+"))throw new IllegalArgumentException("Invalid mechanic id: "+id);
+            if(id==null || !SUPPORTED.contains(id))throw new IllegalArgumentException("Invalid mechanic id: "+id);
             if(cost<1 || weight<1)throw new IllegalArgumentException("Mechanic cost/weight need positive values: "+id);
             roles=Set.copyOf(roles);
             if(roles.isEmpty() || roles.stream().anyMatch(r->!EncounterBudget.ROLES.contains(r)))
                 throw new IllegalArgumentException("Mechanic "+id+" needs non-empty reviewed roles");
+            if(roles.contains("boss") || ((id.equals("guard") || id.equals("strong")) && !roles.equals(Set.of("elite"))))
+                throw new IllegalArgumentException("Unsupported mechanic role for "+id);
             conflicts=Set.copyOf(conflicts);
             if(conflicts.contains(id))throw new IllegalArgumentException("Mechanic "+id+" conflicts with itself");
         }
@@ -33,8 +44,9 @@ public final class MechanicRegistry {
             if(a==null || b==null || a.equals(b))throw new IllegalArgumentException("Synergy needs two different mechanics");
             if(cost<1)throw new IllegalArgumentException("Synergy cost must be positive");
         }
-        boolean involves(String id){return a.equals(id)||b.equals(id);}
-        int extraFor(String candidate,String partner){return involves(candidate) && involves(partner) ? cost : 0;}
+        int extraFor(String candidate,String partner) {
+            return (a.equals(candidate) && b.equals(partner)) || (b.equals(candidate) && a.equals(partner)) ? cost : 0;
+        }
     }
 
     public static final int DEFAULT_NONE_WEIGHT = 5;
@@ -51,9 +63,22 @@ public final class MechanicRegistry {
         this.nativeAbilities=Map.copyOf(nativeAbilities);
         this.synergies=List.copyOf(synergies);
         this.noneWeight=noneWeight;
+        defs.forEach((id,def)->{
+            if(!id.equals(def.id()) || !defs.keySet().containsAll(def.conflicts()))
+                throw new IllegalArgumentException("Invalid mechanic key or conflict: "+id);
+        });
+        nativeAbilities.forEach((id,count)->{
+            if(count<1 || count>MAX_ACTIVE || count<NATIVE_FLOOR.getOrDefault(id,0))
+                throw new IllegalArgumentException("Invalid native count for "+id);
+        });
+        var pairs=new HashSet<Set<String>>();
         for(var synergy:synergies) {
+            if(!pairs.add(Set.of(synergy.a(),synergy.b())))
+                throw new IllegalArgumentException("Duplicate synergy pair");
             if(!defs.containsKey(synergy.a()) || !defs.containsKey(synergy.b()))
                 throw new IllegalArgumentException("Synergy references an unknown mechanic: "+synergy.a()+" + "+synergy.b());
+            if((long)defs.get(synergy.a()).cost()+defs.get(synergy.b()).cost()+synergy.cost()>Integer.MAX_VALUE)
+                throw new IllegalArgumentException("Mechanic price overflow");
         }
     }
 
@@ -61,13 +86,53 @@ public final class MechanicRegistry {
     public Set<String> ids(){return defs.keySet();}
     public Set<String> nativeIds(){return nativeAbilities.keySet();}
     /** Inherent special abilities of a reviewed mod mob, already priced into its base cost. */
-    public int nativeCount(String entityId){return nativeAbilities.getOrDefault(entityId,0);}
+    public int nativeCount(String entityId){return nativeAbilities.getOrDefault(entityId,NATIVE_FLOOR.getOrDefault(entityId,0));}
     /** Extra points when both mechanics are assigned to the same mob. */
     public int synergyCost(String candidate,String partner) {
         int total=0;
         for(var synergy:synergies)total+=synergy.extraFor(candidate,partner);
         return total;
     }
+    public boolean conflicts(String a,String b) {
+        return a.equals(b) || STATS.contains(a) && STATS.contains(b)
+                || a.equals("guard") && b.equals("frenzy") || a.equals("frenzy") && b.equals("guard")
+                || defs.get(a).conflicts().contains(b) || defs.get(b).conflicts().contains(a);
+    }
+
+    /** Full marginal price including the only possible earlier slot. */
+    long price(String id,List<String> assigned) {
+        var def=Objects.requireNonNull(defs.get(id));
+        if(assigned.size()>=MAX_ACTIVE || (!assigned.isEmpty() && conflicts(id,assigned.get(0))))
+            return Long.MAX_VALUE;
+        return (long)def.cost()+(assigned.isEmpty()?0:synergyCost(id,assigned.get(0)));
+    }
+
+    public JsonObject snapshot() {
+        var json=new JsonObject();
+        json.addProperty("schema",1);
+        json.addProperty("none_weight",noneWeight);
+        var definitions=new JsonObject();
+        var gson=new com.google.gson.Gson();
+        new TreeMap<>(defs).forEach((id,d)->{
+            var row=new JsonObject();
+            row.addProperty("cost",d.cost());
+            row.addProperty("weight",d.weight());
+            row.add("roles",gson.toJsonTree(new TreeSet<>(d.roles())));
+            row.add("conflicts",gson.toJsonTree(new TreeSet<>(d.conflicts())));
+            definitions.add(id,row);
+        });
+        json.add("mechanics",definitions);
+        json.add("native_abilities",gson.toJsonTree(new TreeMap<>(nativeAbilities)));
+        json.add("synergy_costs",gson.toJsonTree(synergies));
+        return json;
+    }
+
+    @Override public boolean equals(Object o) {
+        return o instanceof MechanicRegistry m && defs.equals(m.defs) && nativeAbilities.equals(m.nativeAbilities)
+                && synergies.equals(m.synergies) && noneWeight==m.noneWeight;
+    }
+    @Override public int hashCode(){return Objects.hash(defs,nativeAbilities,synergies,noneWeight);}
+
     /** Weight of the "no mechanic" outcome in each mechanic draw. */
     public int noneWeight(){return noneWeight;}
 
@@ -105,10 +170,6 @@ public final class MechanicRegistry {
                         pair.get("cost").getAsBigDecimal().intValueExact()));
             }
         }
-        var registry=new MechanicRegistry(defs,nativeAbilities,synergies,noneWeight);
-        // Conflicts must point at existing mechanics, in both directions.
-        for(var def:defs.values())for(var conflict:def.conflicts())
-            if(!defs.containsKey(conflict))throw new IllegalArgumentException("Mechanic "+def.id()+" conflicts with unknown "+conflict);
-        return registry;
+        return new MechanicRegistry(defs,nativeAbilities,synergies,noneWeight);
     }
 }

@@ -68,7 +68,7 @@ final class WdaBuildJob {
     private int filteredEntities;
     private int keptHostiles;
     private int spawnedReplacements;
-    private EncounterBudget.Plan encounterPlan;
+    private EncounterBudget.Plan encounterPlan,placedPlan;
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
 
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan) {
@@ -135,7 +135,9 @@ final class WdaBuildJob {
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
         if(encounterPlan!=null) {
-            report.encounter(budgetConfig,encounterPlan,keptHostiles,replacedSpawns.size(),spawnedReplacements);
+            report.encounter(budgetConfig,encounterPlan,keptHostiles,replacedSpawns.size(),
+                    placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false) : placedPlan);
+            placedPlan=null;
             encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
         }
         report.progress(stage.name(),blocks,chunkPlacements,
@@ -380,7 +382,7 @@ final class WdaBuildJob {
             positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
             var environment=EncounterBudget.environmentKey(portal.selection().content());
             var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size(),environment,
-                    dev.expedition.bridge.content.DungeonCatalogLoader.current().mechanics());
+                    portal.selection().snapshot());
             encounterPlan=plan;
             for(var pos:positions) {
                 if(candidates.size()==plan.squad().size())break;
@@ -401,12 +403,19 @@ final class WdaBuildJob {
             }
         }
         // 2) All spots verified; spawn the batch with rollback on any mid-batch failure.
+        var actual=encounterPlan==null ? null : encounterPlan.placed(budgetConfig,candidates.size(),
+                (guard,ally)->candidates.get(guard).distanceToSqr(candidates.get(ally))
+                        <=dev.expedition.bridge.portal.MechanicState.GUARD_RADIUS_SQUARED);
         var spawned=new ArrayList<Entity>();
         try {
             for(int i=0;i<candidates.size();i++) {
                 var mob=candidates.get(i);
                 // Mechanics bind once at first generation; reloads and re-entries never re-apply.
-                if(encounterPlan!=null)dev.expedition.bridge.portal.MechanicState.apply(mob,encounterPlan.squadMechanics().get(i));
+                if(actual!=null) {
+                    int guard=actual.guards().get(i);
+                    dev.expedition.bridge.portal.MechanicState.bind(mob,portal.id(),actual,i,
+                            guard<0 ? null : candidates.get(guard).getUUID());
+                }
                 // Direct creation skips the vanilla equipment initialization.
                 if(mob instanceof Skeleton skeleton) {
                     skeleton.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.BOW));
@@ -421,6 +430,7 @@ final class WdaBuildJob {
             throw new IllegalStateException("Hostile replacement batch failed after "+spawned.size()+" of "
                     +candidates.size()+" placements; the "+spawned.size()+" already spawned were rolled back: "+failure.getMessage(),failure);
         }
+        placedPlan=actual;
         spawnedReplacements=candidates.size();
         dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                 "Instance {} tier {}: replaced {} filtered template entities with {} persistent hostile encounters",

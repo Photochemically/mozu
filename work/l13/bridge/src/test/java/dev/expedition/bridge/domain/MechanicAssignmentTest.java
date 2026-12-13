@@ -85,28 +85,36 @@ class MechanicAssignmentTest {
                    "strong":{"cost":3,"weight":2,"roles":["elite"]}}}""").getAsJsonObject());
     }
 
-    @Test void synergySurchargesAreChargedOncePerPair() {
-        // The pair can only co-occur on an elite with no counted native abilities; production
-        // elites currently carry one, so this exercises the future-proofed surcharge directly.
-        var config=new EncounterBudget.Config(30,Map.of(
-                "melee",new EncounterBudget.Role("melee",1,2,6,List.of("minecraft:zombie")),
-                "elite",new EncounterBudget.Role("elite",4,1,2,List.of("born_in_chaos_v1:skeleton_thrasher"))),
-                1,null,List.of("frenzy","strong"),5);
+    @Test void synergySurchargesAreChargedOncePerDistinctPair() {
         var registry=registryNoNatives();
-        boolean foundSynergy=false;
-        for(long seed=1;seed<=400 && !foundSynergy;seed++) {
-            var plan=EncounterBudget.select(config,seed,0,12,"default",registry);
-            // Recompute the exact charged points from the registry and compare with the plan total.
-            int expected=0;
-            for(var mechanics:plan.squadMechanics()) {
-                if(mechanics.contains("frenzy") && mechanics.contains("strong"))foundSynergy=true;
-                for(String m:mechanics)expected+=registry.def(m).cost();
-                for(int i=0;i<mechanics.size();i++)for(int j=i+1;j<mechanics.size();j++)
-                    expected+=registry.synergyCost(mechanics.get(i),mechanics.get(j));
-            }
-            assertEquals(expected,plan.mechanicPoints(),"charged mechanic points always match the registry");
+        // Test the actual slot price without pretending a real Thrasher has no native ability.
+        assertEquals(3,registry.price("frenzy",List.of()));
+        assertEquals(4,registry.price("strong",List.of("frenzy")));
+        assertEquals(4,registry.price("frenzy",List.of("strong")));
+        assertEquals(0,registry.synergyCost("strong","strong"));
+        assertEquals(Long.MAX_VALUE,registry.price("frenzy",List.of("frenzy")));
+        assertEquals(1,registry.nativeCount("born_in_chaos_v1:skeleton_thrasher"));
+        var pool=new EncounterBudget.Config(12,Map.of("elite",new EncounterBudget.Role("elite",4,1,1,
+                List.of("born_in_chaos_v1:skeleton_thrasher"))),1,"elite",List.of("frenzy","strong"),5);
+        for(int seed=1;seed<=400;seed++) {
+            var plan=EncounterBudget.select(pool,seed,0,1,"default",registry);
+            assertTrue(plan.squadMechanics().get(0).size()<=1);
+            assertEquals(plan.squadMechanics().get(0).size()*3,plan.mechanicPoints());
         }
-        assertTrue(foundSynergy,"the sweep must hit the synergy pair at least once");
+    }
+
+    @Test void placedPrefixPricesSyntheticDualTraitsOnceAndRefundsBothOnRollback() {
+        // A synthetic member exercises the future two-paid-slot case without changing live eligibility.
+        var registry=registryNoNatives();
+        var cfg=new EncounterBudget.Config(12,Map.of("elite",new EncounterBudget.Role("elite",4,1,1,
+                List.of("minecraft:zombie"))),1,"elite",List.of("strong","frenzy"),5);
+        // The zombie is only a zero-native accounting fixture. It may not spawn as an elite.
+        assertThrows(IllegalArgumentException.class,()->EncounterPolicy.validateBudget(cfg));
+        var plan=new EncounterBudget.Plan(12,12,1,List.of("minecraft:zombie"),List.of("elite"),
+                Map.of("elite",1),List.of(List.of("strong","frenzy")),Map.of("strong",1,"frenzy",1),
+                7,List.of(7),List.of(-1),registry);
+        assertEquals(plan,plan.placed(cfg,1,(g,i)->true));
+        assertEquals(1,plan.placed(cfg,0,(g,i)->false).usedBudget());
     }
 
     @Test void noneWeightKeepsZeroMechanicMobsCommonAndBudgetShortfallsDropMechanics() {

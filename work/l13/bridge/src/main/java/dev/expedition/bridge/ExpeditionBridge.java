@@ -57,6 +57,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new EnvironmentProtectionEvents());
         MinecraftForge.EVENT_BUS.register(new InstanceSpawnGuard());
         MinecraftForge.EVENT_BUS.register(new BossDefeatEvents());
+        MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.MechanicEvents());
         MinecraftForge.EVENT_BUS.register(new OverworldSpawnGuard());
         MinecraftForge.EVENT_BUS.register(WdaBuildQueue.INSTANCE);
         CreateMovementGuard.register();

@@ -4,7 +4,14 @@ import java.util.*;
 
 /** Deterministic weighted choice; resource iteration order cannot change a seeded selection. */
 public final class DungeonCatalog {
-    public record Choice(int tier,DungeonSpec content) {
+    public record Choice(int tier,DungeonSpec content,MechanicRegistry snapshot) {
+        public Choice(int tier,DungeonSpec content){this(tier,content,null);}
+        /** Older unbuilt choices acquire a registry exactly once before allocation. */
+        public Choice pin(MechanicRegistry registry) {
+            var cfg=content.encounterBudget().get(tier);
+            if(snapshot!=null || cfg==null || cfg.mechanics().isEmpty())return this;
+            return new Choice(tier,content,Objects.requireNonNull(registry));
+        }
         public Choice {
             if(tier<1 || tier>5 || !content.tiers().contains(tier))throw new IllegalArgumentException("Content is not eligible for tier");
         }
@@ -84,9 +91,9 @@ public final class DungeonCatalog {
         if(pool.isEmpty())throw new IllegalStateException("No eligible content for tier "+tier);
         return draw(pool,tier,random);
     }
-    private static Choice draw(List<DungeonSpec> pool,int tier,Random random) {
+    private Choice draw(List<DungeonSpec> pool,int tier,Random random) {
         var weights=pool.stream().map(spec->spec.tierWeight(tier)).toList();
-        return new Choice(tier,pool.get(weighted(weights,random.nextLong(weights.stream().mapToLong(Integer::longValue).sum()))));
+        return new Choice(tier,pool.get(weighted(weights,random.nextLong(weights.stream().mapToLong(Integer::longValue).sum())))).pin(mechanics);
     }
     static int weighted(List<Integer> weights,long sample) {
         if(sample<0)throw new IllegalArgumentException("Invalid weighted sample");

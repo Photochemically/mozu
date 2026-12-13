@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-13 [地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)首批批次已离线交付（代码端）：守护/狂乱/护甲/坚韧/强壮五种机制、数据驱动注册表、共预算确定性分配、数量上限与互斥、事件驱动运行时与特效反馈；145 类 716 项全量通过，未安装未实机，正式开关不变。见 [实际进度](PROGRESS.md#combat-mechanics)、[下一任务](NEXT_TASK.md) 与 [构建回执](work/l13/audit/combat-mechanics-build.json)。Codex 的预算/召唤/旧首领修复（2cd6505）保持不动。
+2026-12-13 [地牢战斗机制复审修复](PROGRESS.md#combat-mechanics)已离线验证。接力看[四门对照](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)、[最新构建回执](work/l13/audit/mechanic-repair-build.json)与[下一任务](NEXT_TASK.md)。尚未安装和实机验收，正式开关保持关闭。
 
 2026-12-13 查阅[本轮修复与验证范围](PROGRESS.md#encounter-fixes)、[下一任务](NEXT_TASK.md)、[新增验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)和[机制特效提案](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)。正式开关关闭，未安装、未实机。
 

@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-13",
+  "baseCommit": "23362dced1a5ff0488fd7da44c236946af75134b",
+  "scope": "Forge combat hook, paid slot and guard accounting, selection persistence, damage settlement and paired fixtures",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "offline": true,
+  "fullBuildBeforeMonasteryFixtureSeedChange": {
+    "task": "build",
+    "result": "SUCCESS",
+    "tests": 731,
+    "classes": 147,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "realBiCContract": "1.7.5",
+    "note": "The initial synthetic subject was rejected as unknown. Replaced only the accounting sample and asserted that the elite spawn remains invalid."
+  },
+  "finalBuild": {
+    "tasks": "test (filtered), jar, reobfJar",
+    "result": "SUCCESS",
+    "tests": 32,
+    "classes": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filters": [
+      "*MechanicSettlementTest",
+      "*AcceptanceFixturesTest",
+      "*MonasteryAuditTest.guardGate*",
+      "*ProductionBudgetGatesTest",
+      "*MechanicAssignmentTest",
+      "*MechanicEventsContractTest"
+    ],
+    "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 1151703,
+    "sha256": "4C304608119FA7D18CCB23742817D5AB6A8F6DBF3022E7BEF405AAB28BF3A8C9",
+    "forgeBusRegistrationsInJar": 1
+  },
+  "independentRecalculation": {
+    "fixtures": [
+      "camp_iv",
+      "camp_v",
+      "monastery_iii",
+      "monastery_iv",
+      "monastery_v",
+      "camp_mech_iii",
+      "monastery_mech_iv"
+    ],
+    "seedRangeInclusive": [
+      1,
+      10000
+    ],
+    "cases": [
+      "retained=0, slots=10 for camp and 8 for monastery",
+      "retained=seed%5, slots=floor(seed/5)%(maxSlots+1)"
+    ],
+    "plans": 140000,
+    "plansWithFees": 86394,
+    "members": 472585,
+    "feeErrors": 0,
+    "overspent": 0,
+    "moreThanTwoIncludingRegisteredNativeAndIncomingGuard": 0,
+    "duplicates": 0,
+    "conflicts": 0,
+    "changedPlansWithLocalNoneWeight1000000": 48783,
+    "weightComparisons": 70000,
+    "defaultSeedPrefixReports": 34,
+    "mismatchedReports": 0
+  },
+  "pairedFixtures": {
+    "camp": {
+      "ids": [
+        "camp_plain_iii",
+        "camp_mech_iii"
+      ],
+      "seed": 20261104,
+      "points": 12,
+      "mechanicPointsAtFullPlacement": 4
+    },
+    "monastery": {
+      "ids": [
+        "monastery_plain_iv",
+        "monastery_mech_iv"
+      ],
+      "seed": 20266816,
+      "points": 18,
+      "mechanicPointsAtFullPlacement": 10,
+      "variantsInInitialRange": 27,
+      "auditedVariants": 27,
+      "guardRefundIfNoEligibleAlly": 4
+    }
+  },
+  "limits": [
+    "No actual footing changes, external runtime modifiers, player combat, two-player timing, FX or in-game reload verified",
+    "Measured budget examples assume sufficient positions and no retained enemies"
+  ],
+  "installed": false,
+  "minecraftStarted": false,
+  "productionSwitchesChanged": false
+}

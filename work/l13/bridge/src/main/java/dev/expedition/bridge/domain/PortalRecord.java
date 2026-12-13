@@ -134,6 +134,10 @@ public final class PortalRecord {
         if(selection==null && phase!=Phase.NEW)throw new IllegalStateException("Cannot assign content after generation started");
         selection=Objects.requireNonNull(choice);
     }
+    public void pinMechanics(MechanicRegistry registry) {
+        if(selection==null || phase!=Phase.NEW || destination!=null)throw new IllegalStateException("Not an unbuilt selection");
+        selection=selection.pin(registry);
+    }
     public void restoreSelection(DungeonCatalog.Choice choice) {
         if(selection!=null || kind==PortalKind.GOLD || (kind==PortalKind.EXPLORATION && tier!=choice.tier()))
             throw new IllegalArgumentException("Invalid saved content selection");

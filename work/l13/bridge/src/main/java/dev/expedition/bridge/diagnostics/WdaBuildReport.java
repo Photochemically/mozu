@@ -84,38 +84,34 @@ public final class WdaBuildReport {
     }
     /** Safe-position filtering places a prefix of the planned squad. A rolled-back batch commits zero. */
     public void encounter(EncounterBudget.Config cfg,EncounterBudget.Plan plan,int retained,int positions,int placed) {
+        encounter(cfg,plan,retained,positions,plan.placed(cfg,placed,(g,i)->true));
+    }
+    public void encounter(EncounterBudget.Config cfg,EncounterBudget.Plan plan,int retained,int positions,EncounterBudget.Plan actual) {
         var data=new JsonObject();
-        data.addProperty("budget",plan.budget());
+        data.addProperty("budget",cfg.budget());
         data.addProperty("retainedHostiles",retained);
         data.addProperty("retainedCost",cfg.retainedCost());
         data.addProperty("deducted",plan.pointsDeducted());
         data.addProperty("positions",positions);
         data.addProperty("plannedPoints",plan.usedBudget());
         data.addProperty("plannedMembers",plan.squad().size());
-        data.addProperty("placedMembers",placed);
+        data.addProperty("placedMembers",actual.squad().size());
         var plannedRoles=new JsonObject();
         plan.byRole().forEach(plannedRoles::addProperty);
         data.add("plannedRoles",plannedRoles);
-        var actual=new TreeMap<String,Integer>();
-        int used=plan.pointsDeducted();
-        for(int i=0;i<placed;i++) {
-            String role=plan.squadRoles().get(i);
-            actual.merge(role,1,Integer::sum);
-            used+=cfg.role(role).cost();
-        }
         var placedRoles=new JsonObject();
-        actual.forEach(placedRoles::addProperty);
+        actual.byRole().forEach(placedRoles::addProperty);
         data.add("placedRoles",placedRoles);
-        data.addProperty("usedPoints",used);
+        data.addProperty("usedPoints",actual.usedBudget());
+        data.addProperty("placedMechanicPoints",actual.mechanicPoints());
+        data.addProperty("guardedMembers",actual.guards().stream().filter(g->g>=0).count());
         // Mechanic totals: planned assignments and points, then the placed prefix.
         var plannedMechanics=new JsonObject();
         plan.byMechanic().forEach(plannedMechanics::addProperty);
         data.add("plannedMechanics",plannedMechanics);
         data.addProperty("plannedMechanicPoints",plan.mechanicPoints());
-        var placedMechanics=new TreeMap<String,Integer>();
-        for(int i=0;i<placed;i++)for(String mechanic:plan.squadMechanics().get(i))placedMechanics.merge(mechanic,1,Integer::sum);
         var placedMechanicsJson=new JsonObject();
-        placedMechanics.forEach(placedMechanicsJson::addProperty);
+        actual.byMechanic().forEach(placedMechanicsJson::addProperty);
         data.add("placedMechanics",placedMechanicsJson);
         identity.add("encounterBudget",data);
     }

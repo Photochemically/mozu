@@ -1,5 +1,7 @@
 package dev.expedition.bridge.portal;
 
+import dev.expedition.bridge.domain.EncounterBudget;
+import dev.expedition.bridge.domain.MechanicRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -30,6 +32,8 @@ public final class MechanicState {
     public static final double STRONG_MULTIPLIER=1.5;
     public static final double GUARD_REDUCTION=0.5;
     public static final double GUARD_RADIUS=8.0;
+    public static final double GUARD_RADIUS_SQUARED=GUARD_RADIUS*GUARD_RADIUS;
+    static final String GUARDED="expedition_bridge:guarded";
     public static final double FRENZY_TRIGGER_RATIO=0.5;
     public static final double FRENZY_WARN_RATIO=0.75;
     public static final int FRENZY_TICKS=160;
@@ -38,7 +42,27 @@ public final class MechanicState {
 
     public static String tag(String id){return TAG_PREFIX+id;}
 
-    public static boolean has(Mob mob,String id){return mob.getTags().contains(tag(id));}
+    public static boolean has(Mob mob,String id) {
+        if(!mob.getTags().contains(tag(id)) || !owned(mob))return false;
+        // Scoreboard tags are a fast filter. Only the paid, saved assignment grants a trait.
+        var state=mob.getPersistentData().getCompound(KEY);
+        return slots(state)<=MechanicRegistry.MAX_ACTIVE && state.getList("Ids",Tag.TAG_STRING).contains(StringTag.valueOf(id));
+    }
+
+    static boolean owned(Mob mob) {
+        var data=mob.getPersistentData().getCompound(KEY);
+        return data.hasUUID("Portal") && data.hasUUID("Unit") && mob.getUUID().equals(data.getUUID("Unit"));
+    }
+
+    static int slots(CompoundTag state) {
+        return state.getInt("Native")+state.getList("Ids",Tag.TAG_STRING).size();
+    }
+
+    static boolean linked(CompoundTag guard,CompoundTag ally) {
+        return guard.hasUUID("Portal") && ally.hasUUID("Portal") && guard.getUUID("Portal").equals(ally.getUUID("Portal"))
+                && guard.hasUUID("Unit") && ally.hasUUID("Guardian") && guard.getUUID("Unit").equals(ally.getUUID("Guardian"))
+                && slots(ally)<MechanicRegistry.MAX_ACTIVE;
+    }
 
     public static boolean hasAny(Mob mob) {
         return mob.getTags().stream().anyMatch(t->t.startsWith(TAG_PREFIX));
@@ -58,15 +82,29 @@ public final class MechanicState {
      * re-entry, double callback) is left untouched, so health multipliers never stack and the
      * armor pool never resets.
      */
-    public static void apply(Mob mob,List<String> mechanics) {
-        if(mechanics==null || mechanics.isEmpty())return;
+    public static void bind(Mob mob,UUID portal,EncounterBudget.Plan plan,int index,UUID guardian) {
+        var mechanics=plan.squadMechanics().get(index);
+        if((plan.guards().get(index)>=0)!=(guardian!=null))
+            throw new IllegalArgumentException("Guardian link does not match settled squad");
+        if(mechanics.isEmpty() && guardian==null)return;
         if(mob.getPersistentData().contains(KEY))return;
+        int nativeSlots=plan.registry().nativeCount(plan.squad().get(index));
+        if(nativeSlots+mechanics.size()+(guardian==null?0:1)>MechanicRegistry.MAX_ACTIVE
+                || (guardian!=null && (guardian.equals(mob.getUUID()) || mechanics.contains(GUARD))))
+            throw new IllegalArgumentException("Incompatible mechanic assignment");
         var ids=new ListTag();
         for(String id:mechanics) {
             if(!mob.addTag(tag(id)))throw new IllegalStateException("Cannot bind mechanic "+id);
             ids.add(StringTag.valueOf(id));
         }
         var state=new CompoundTag();
+        state.putUUID("Portal",portal);
+        state.putUUID("Unit",mob.getUUID());
+        state.putInt("Native",nativeSlots);
+        if(guardian!=null) {
+            state.putUUID("Guardian",guardian);
+            if(!mob.addTag(GUARDED))throw new IllegalStateException("Cannot bind guardian");
+        }
         state.put("Ids",ids);
         if(mechanics.contains(ARMOR))state.putDouble("ArmorPool",mob.getMaxHealth()*ARMOR_RATIO);
         if(mechanics.contains(FRENZY)) {
@@ -88,8 +126,14 @@ public final class MechanicState {
      */
     public static void transfer(Mob from,Mob to) {
         var ids=assigned(from);
-        if(ids.isEmpty())return;
+        if(ids.isEmpty() || !owned(from) || to.getPersistentData().contains(KEY))return;
+        // A successor cannot inherit traits beyond its own native allowance.
+        int nativeSlots=MechanicRegistry.EMPTY.nativeCount(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(to.getType()).toString());
+        if(nativeSlots+ids.size()>MechanicRegistry.MAX_ACTIVE)return;
         var state=from.getPersistentData().getCompound(KEY).copy();
+        state.putUUID("Unit",to.getUUID());
+        state.putInt("Native",nativeSlots);
+        state.remove("Guardian");
         for(String id:ids)to.addTag(tag(id));
         to.getPersistentData().put(KEY,state);
         if(ids.contains(TOUGH) || ids.contains(TOUGH_RARE)) {
@@ -111,9 +155,13 @@ public final class MechanicState {
         if(amount<=0)return amount;
         double pool=state.getDouble("ArmorPool");
         if(pool<=0)return amount;
-        double absorbed=Math.min(pool,amount*ARMOR_RATIO);
+        double absorbed=armorShare(pool,amount);
         state.putDouble("ArmorPool",pool-absorbed);
         return amount-absorbed;
+    }
+
+    static double armorShare(double pool,double damage) {
+        return Math.min(Math.max(0,pool),damage*ARMOR_RATIO);
     }
 
     /** Whether an armor mechanic exists and its pool is exhausted. */
@@ -128,7 +176,7 @@ public final class MechanicState {
 
     // Pure gates, testable without entities.
 
-    /** The two-pulse warning fires once when a surviving mob first drops into the warning band. */
+    /** The warning fires once when a surviving mob first drops into the warning band. */
     public static boolean frenzyWarnGate(float health,float amount,float max,boolean triggered,boolean warned) {
         return !triggered && !warned && amount<health && health-amount<=max*FRENZY_WARN_RATIO;
     }

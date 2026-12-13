@@ -39,7 +39,7 @@ public final class AcceptanceCommands {
         var entrance=Commands.literal("entrance");
         for(var fixture:AcceptanceFixtures.all())entrance.then(Commands.literal(fixture.id())
                 .then(Commands.argument("pos",BlockPosArgument.blockPos())
-                        .executes(c->place(c.getSource(),fixture,BlockPosArgument.getBlockPos(c,"pos"),AcceptanceFixtures.DEFAULT_SEED))
+                        .executes(c->place(c.getSource(),fixture,BlockPosArgument.getBlockPos(c,"pos"),fixture.defaultSeed()))
                         .then(Commands.argument("seed",LongArgumentType.longArg())
                                 .executes(c->place(c.getSource(),fixture,BlockPosArgument.getBlockPos(c,"pos"),LongArgumentType.getLong(c,"seed"))))));
         test.then(entrance);
@@ -150,6 +150,11 @@ public final class AcceptanceCommands {
                 throw new IllegalArgumentException("所需WDA结构未注册："+fixture.choice().content().target());
             if(fixture.choice()!=null)fixture.choice().content().encounterBudget().values()
                     .forEach(dev.expedition.bridge.content.DungeonCatalogLoader::validateBudgetEntities);
+            if(fixture.choice()!=null) {
+                var choice=fixture.choice();
+                var budget=EncounterBudget.configFor(choice.content(),choice.tier());
+                if(budget!=null)DungeonCatalogLoader.validateBudgetMechanics(budget,choice.snapshot());
+            }
             // No natural attempt/policy is recorded, and no production catalog is enabled or replaced.
             ManagedEntrancePlacement.place(level,pos,fixture.door(),0,record);
             ExpeditionBridge.LOGGER.info("Acceptance entrance {} id={} source={} seed={} selection={}; lazy generation retained",

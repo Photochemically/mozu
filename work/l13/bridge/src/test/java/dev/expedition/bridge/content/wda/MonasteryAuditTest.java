@@ -79,6 +79,30 @@ class MonasteryAuditTest {
                     .add(p.origin().getX(),p.origin().getY(),p.origin().getZ());result.add(new MonasteryLayout.Spawn(BlockPos.containing(point),n.getCompound("nbt").getString("id")));
         }return result;
     }
+    @Test void guardGateHasAnAllyInRangeOnAllAuditedRoomVariantsBeforeFootingAdjustments() throws Exception {
+        var gate=dev.expedition.bridge.diagnostics.AcceptanceFixtures.all().stream()
+                .filter(f->f.id().equals("monastery_mech_iv")).findFirst().orElseThrow();
+        var spec=gate.choice().content();
+        var cfg=spec.encounterBudget().get(gate.choice().tier());
+        // WDA uses jigsaw with a constant start height. Planner requests chunk (0,0).
+        var random=new net.minecraft.world.level.levelgen.WorldgenRandom(
+                new net.minecraft.world.level.levelgen.LegacyRandomSource(0));
+        random.setLargeFeatureSeed(gate.defaultSeed(),0,0);
+        var rotation=Rotation.getRandom(random);
+        var templates=templates("monastery");
+        for(int v=0;v<27;v++) {
+            var positions=entities(assemble(templates,rotation,v)).stream().map(MonasteryLayout.Spawn::pos)
+                    .sorted(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY)
+                            .thenComparingInt(BlockPos::getZ)).toList();
+            var plan=EncounterBudget.select(cfg,gate.defaultSeed(),0,positions.size(),
+                    EncounterBudget.environmentKey(spec),gate.choice().snapshot());
+            var actual=plan.placed(cfg,plan.squad().size(),(a,b)->positions.get(a).distSqr(positions.get(b))
+                    <=dev.expedition.bridge.portal.MechanicState.GUARD_RADIUS_SQUARED);
+            assertEquals(List.of(-1,-1,-1,2),actual.guards(),rotation+" variant "+v);
+            assertEquals(18,actual.usedBudget());
+        }
+    }
+
     private static class Model extends Terrain implements MonasteryRoute.Probe {
         final MonasteryLayout layout;
         final IslandPlan reserved;
