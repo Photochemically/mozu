@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-13 [守护者主动跟随与机制状态接口](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)已离线交付：`GuardFollowGoal` 以优先级 3 挂入守护者原 AI（近战优先、避日/巡游让位），6.5/4.0 格滞回内圈停步、24 格失联上限、10/20 刻限频、不传送不强载区块；守护链接在首代生成时镜像写入守护者存档，旧档运行时自愈恢复。`MechanicView` 提供守护关系/护甲/狂乱/强壮/坚韧只读快照供 Codex 战前辨识。全量 150 类 756 项测试通过，未安装未实机。AI 审查证据 [guardian-ai-review-20261213.json](work/l13/audit/guardian-ai-review-20261213.json)，构建回执 [guardian-follow-build.json](work/l13/audit/guardian-follow-build.json)。正式开关关闭。
+
 2026-12-13 [地牢战斗机制](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)已接入选队、WDA 实放、存档及 Forge 伤害事件。选择时固定定义，按站位、名额与距离结算。守护关系只在同实例同批队友间建立。预置威胁、角色、机制共用预算，计划和实放分开记账。隔离实例已安装 `a635386` 并完成[四门单人对照](PROGRESS.md#mechanic-field-20261213)。生产地图预算、玩家受击和多人仍待验。正式开关关闭。下批优先[守护跟随与战前辨识](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)。
 
 2026-12-13 [两图生产预算](work/l13/FORMAL_TIERS.md#production-costs)支持配置预置敌人成本和优先角色。WDA 分配前复核选定等级，旧首领按所属实例的已保存名册结算。受控召唤分开记录放行、最终入场与失败结果。已补[五扇配置验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)。

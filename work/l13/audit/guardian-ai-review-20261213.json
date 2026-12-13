@@ -1,0 +1,62 @@
+{
+  "title": "BiC 1.7.5 guardian-candidate AI review for the active guardian follow",
+  "date": "2026-12-13",
+  "bridge_version": "0.3.0-dev",
+  "scope": "Verify existing AI, pathfinding and attack priority of the budget mobs that can carry the paid guard mechanic, so the follow goal slots in without overriding combat or wandering behavior.",
+  "sources": [
+    "C:/mods/born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+    "net/mcreator/borninchaosv/entity/ZombieBruiserEntity.class",
+    "net/mcreator/borninchaosv/entity/ZombieBruiserEntity$1.class",
+    "net/mcreator/borninchaosv/entity/SkeletonThrasherEntity.class"
+  ],
+  "goal_selector_semantics": {
+    "note": "Verified against the joined 1.20.1 GoalSelector bytecode: a candidate goal can replace a running goal only when its priority number is strictly lower (more important). A follow goal at priority 3 therefore yields to BiC melee goals at priority 1 and overrides sun/stroll goals at 4/5.",
+    "evidence": "WrappedGoal.canBeReplacedBy returns isInterruptable() && other.priority < this.priority"
+  },
+  "entities": [
+    {
+      "id": "born_in_chaos_v1:zombie_bruiser",
+      "class": "net.mcreator.borninchaosv.entity.ZombieBruiserEntity",
+      "extends": "net.minecraft.world.entity.monster.Monster",
+      "goal_selector": [
+        { "priority": 0, "goal": "FloatGoal", "source": "Monster.registerGoals" },
+        { "priority": 1, "goal": "MeleeAttackGoal (anonymous subclass)", "speed": 1.1, "reach_squared": 2.56, "follows_target_even_if_not_seen": false },
+        { "priority": 4, "goal": "RestrictSunGoal" },
+        { "priority": 5, "goal": "RandomStrollGoal", "speed": 0.6 },
+        { "priority": 6, "goal": "RandomLookAroundGoal" }
+      ],
+      "target_selector": [
+        { "priority": 2, "goal": "NearestAttackableTargetGoal(Player)", "must_see": false, "must_reach": false },
+        { "priority": 3, "goal": "HurtByTargetGoal", "ignored": [] },
+        { "priority": 7, "goal": "NearestAttackableTargetGoal(Villager)", "must_see": false, "must_reach": false }
+      ],
+      "attributes": {
+        "follow_range": 60.0,
+        "movement_speed": 0.26,
+        "attack_damage": 2.0,
+        "armor": 6.0,
+        "max_health": 30.0,
+        "knockback_resistance": 0.6,
+        "attack_knockback": 3.6
+      },
+      "navigation": "PathfinderMob default GroundPathNavigation; no custom pathfinding, no door breaking, no teleport",
+      "other": "Overrides tickDeath to remove the corpse 30 ticks into the death animation and run its death procedure; irrelevant to the follow goal."
+    },
+    {
+      "id": "born_in_chaos_v1:skeleton_thrasher",
+      "class": "net.mcreator.borninchaosv.entity.SkeletonThrasherEntity",
+      "goal_selector": [
+        { "priority": 1, "goal": "MeleeAttackGoal (anonymous subclass)" },
+        { "priority": 4, "goal": "second action goal (anonymous subclass)" },
+        { "priority": 5, "goal": "RandomStrollGoal" },
+        { "priority": 6, "goal": "RandomLookAroundGoal" }
+      ],
+      "target_selector": [
+        { "priority": 2, "goal": "NearestAttackableTargetGoal(Player)" },
+        { "priority": 3, "goal": "HurtByTargetGoal" }
+      ],
+      "navigation": "default ground pathfinding, no teleport"
+    }
+  ],
+  "conclusion": "Both eligible guardian carriers keep their attack goal at priority 1 and their wander goals at 5/6. The bridge follow goal attaches at priority 3: combat always wins while a target exists (players can still pull the guardian away), and following replaces sun avoidance and wandering. No mixin is needed; the goal uses the mob's own navigation and never teleports or holds chunk tickets."
+}

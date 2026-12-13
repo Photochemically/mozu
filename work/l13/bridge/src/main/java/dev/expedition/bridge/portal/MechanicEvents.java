@@ -56,7 +56,7 @@ public final class MechanicEvents {
         if(victim instanceof Mob mob) {
             if(!source.is(DamageTypeTags.BYPASSES_ARMOR) && MechanicState.has(mob,MechanicState.ARMOR))
                 armor=state(mob).getDouble("ArmorPool");
-            if(!source.is(DamageTypeTags.BYPASSES_RESISTANCE))guard=guardian(level,mob);
+            if(!source.is(DamageTypeTags.BYPASSES_RESISTANCE))guard=MechanicState.activeGuardian(level,mob);
             frenzy=MechanicState.has(mob,MechanicState.FRENZY);
         }
         if(strong==null && guard==null && armor<=0 && !frenzy)return;
@@ -99,6 +99,7 @@ public final class MechanicEvents {
         if(!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)
                 || !level.dimension().equals(ModDimensions.DUNGEON) || !mob.isAlive())return;
         long now=level.getGameTime();
+        if(GuardFollowGoal.needsFollow(mob))GuardFollowGoal.attach(mob);
         if(MechanicState.has(mob,MechanicState.FRENZY) && MechanicDamage.frenzyDue(state(mob),now)) {
             mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,MechanicState.FRENZY_TICKS,1,false,true));
             mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,MechanicState.FRENZY_TICKS,0,false,true));
@@ -114,16 +115,6 @@ public final class MechanicEvents {
                 particles(level,mob,ParticleTypes.FLAME,6);
             }
         }
-    }
-
-    private static Mob guardian(ServerLevel level,Mob victim) {
-        if(!victim.getTags().contains(MechanicState.GUARDED) || !MechanicState.owned(victim)
-                || MechanicState.has(victim,MechanicState.GUARD))return null;
-        var data=state(victim);
-        if(data.hasUUID("Guardian") && level.getEntity(data.getUUID("Guardian")) instanceof Mob guard
-                && MechanicState.has(guard,MechanicState.GUARD) && MechanicState.linked(state(guard),data)
-                && MechanicState.guardApplies(guard.isAlive(),guard==victim,false,victim.distanceToSqr(guard)))return guard;
-        return null;
     }
 
     private static void particles(ServerLevel level,LivingEntity entity,net.minecraft.core.particles.SimpleParticleType kind,int n) {

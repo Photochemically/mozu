@@ -49,7 +49,7 @@ class MechanicEventsContractTest {
                     int ready=-1, mobCheck=-1;
                     for(var i:m.instructions) {
                         if(i instanceof MethodInsnNode call && call.name.equals("strikeReady"))ready=m.instructions.indexOf(i);
-                        if(i instanceof MethodInsnNode call && call.name.equals("guardian"))mobCheck=m.instructions.indexOf(i);
+                        if(i instanceof MethodInsnNode call && call.name.equals("activeGuardian"))mobCheck=m.instructions.indexOf(i);
                     }
                     assertTrue(ready>=0 && mobCheck>ready,"player strikes must be processed before mob-only defenses");
                 }

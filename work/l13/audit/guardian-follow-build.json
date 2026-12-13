@@ -1,0 +1,40 @@
+{
+  "title": "Guardian active follow and read-only mechanic state interface",
+  "date": "2026-12-13",
+  "batch": "guardian-follow",
+  "bridge_version": "0.3.0-dev",
+  "base_commit": "b552d66",
+  "installed": false,
+  "formal_switches": "closed",
+  "changes": [
+    "GuardFollowGoal: active guardian follow at goal priority 3 (below BiC melee 1, above sun/stroll 4/5); 6.5 start / 4.0 stop hysteresis inside the 8-block band, 24 engage radius, 10-tick ally scan and 20-tick path recompute; loaded entities only, no teleport, no forced chunk loading",
+    "MechanicState: guardian-side GuardedUnits mirror (tag-level core + mob wrapper), protects() and activeGuardian() link queries",
+    "MechanicEvents: lazy follow attachment on mob tick; damage path reuses activeGuardian",
+    "WdaBuildJob: mirrors settled guard links after every squad member binds",
+    "MechanicView: read-only Snapshot and GuardedUnit records with NBT round-trip for guard link/reach, armor pool, frenzy stage, strong charge window and toughness",
+    "Old saves without the mirror self-heal from loaded allies in a bounded scan"
+  ],
+  "tests": {
+    "total_classes": 150,
+    "total_tests": 756,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_classes": [
+      "GuardFollowLogicTest",
+      "GuardFollowContractTest",
+      "MechanicViewTest"
+    ]
+  },
+  "jar": {
+    "path": "build/libs/expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 1165159,
+    "sha256": "b8885f299bfe87c9f420b2dfded5e170923e0f5d1fb652ac2ce8bfdae09aa040"
+  },
+  "not_done": [
+    "runtime verification of follow behavior, hysteresis and separation",
+    "client presentation of the MechanicView snapshot (Codex side)",
+    "budget numbers, two-mechanic cap and summon quotas stay untouched"
+  ],
+  "evidence": "guardian-ai-review-20261213.json"
+}

@@ -425,6 +425,15 @@ final class WdaBuildJob {
                 if(!world.addFreshEntity(mob))throw new IllegalStateException("Server rejected hostile replacement at "+mob.blockPosition());
                 spawned.add(mob);
             }
+            // Guardian-side mirror of the settled links, after every squad member is bound.
+            // The guardian follow goal and the read-only state view read this mirror.
+            if(actual!=null) {
+                for(int i=0;i<candidates.size();i++) {
+                    int guard=actual.guards().get(i);
+                    if(guard>=0)dev.expedition.bridge.portal.MechanicState.addGuardedUnit(
+                            candidates.get(guard),candidates.get(i).getUUID());
+                }
+            }
         } catch(RuntimeException failure) {
             for(var mob:spawned)mob.discard();
             throw new IllegalStateException("Hostile replacement batch failed after "+spawned.size()+" of "

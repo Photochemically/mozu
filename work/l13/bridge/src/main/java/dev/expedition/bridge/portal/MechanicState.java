@@ -34,6 +34,10 @@ public final class MechanicState {
     public static final double GUARD_RADIUS=8.0;
     public static final double GUARD_RADIUS_SQUARED=GUARD_RADIUS*GUARD_RADIUS;
     static final String GUARDED="expedition_bridge:guarded";
+    /** Guardian-side mirror of the settled links: the ally UUIDs this guardian protects. */
+    static final String GUARDED_UNITS="GuardedUnits";
+    /** A guardian protects at most two settled allies; the mirror never grows beyond that. */
+    static final int MAX_GUARDED_UNITS=2;
     public static final double FRENZY_TRIGGER_RATIO=0.5;
     public static final double FRENZY_WARN_RATIO=0.75;
     public static final int FRENZY_TICKS=160;
@@ -189,5 +193,76 @@ public final class MechanicState {
     /** A guardian projects protection only onto other, unguarded, living mobs inside its radius. */
     public static boolean guardApplies(boolean guardianAlive,boolean sameEntity,boolean victimGuarded,double distSq) {
         return guardianAlive && !sameEntity && !victimGuarded && distSq<=GUARD_RADIUS*GUARD_RADIUS;
+    }
+
+    /**
+     * Whether {@code guardian} currently protects {@code ally}: the guardian carries the paid guard
+     * mechanic, the ally is owned, alive and bound to this guardian inside the same instance. No
+     * world writes and no chunk loads; only the ally's saved binding is read.
+     */
+    public static boolean protects(Mob guardian,Mob ally) {
+        if(guardian==ally || !guardian.isAlive() || !ally.isAlive() || !has(guardian,GUARD)
+                || !owned(guardian) || !owned(ally))return false;
+        var data=ally.getPersistentData().getCompound(KEY);
+        return data.hasUUID("Guardian") && data.getUUID("Guardian").equals(guardian.getUUID())
+                && linked(guardian.getPersistentData().getCompound(KEY),data);
+    }
+
+    /**
+     * The guardian that currently projects its reduction onto {@code victim}, or null. Loaded
+     * entities only: an unloaded guardian simply does not protect until its chunks come back.
+     */
+    public static Mob activeGuardian(net.minecraft.server.level.ServerLevel level,Mob victim) {
+        if(!victim.getTags().contains(GUARDED) || !owned(victim) || has(victim,GUARD))return null;
+        var data=victim.getPersistentData().getCompound(KEY);
+        if(data.hasUUID("Guardian") && level.getEntity(data.getUUID("Guardian")) instanceof Mob guard
+                && has(guard,GUARD) && linked(guard.getPersistentData().getCompound(KEY),data)
+                && guardApplies(guard.isAlive(),guard==victim,false,victim.distanceToSqr(guard)))return guard;
+        return null;
+    }
+
+    /**
+     * Settled ally UUIDs mirrored onto the guardian, in link order; empty for mobs without a
+     * guard mechanic and for links settled before the mirror existed (recovered lazily at
+     * runtime). Idempotent, read-only.
+     */
+    public static List<UUID> guardedUnits(Mob guardian) {
+        return guardedUnits(guardian.getPersistentData().getCompound(KEY));
+    }
+
+    /** Tag-level mirror read, testable without a live entity. */
+    public static List<UUID> guardedUnits(CompoundTag state) {
+        var list=state.getList(GUARDED_UNITS,Tag.TAG_INT_ARRAY);
+        var ids=new ArrayList<UUID>(Math.min(list.size(),MAX_GUARDED_UNITS));
+        for(int i=0;i<list.size();i++)ids.add(net.minecraft.nbt.NbtUtils.loadUUID(list.get(i)));
+        return List.copyOf(ids);
+    }
+
+    /**
+     * Mirrors a settled link onto the guardian after all squad members are bound. Tag-level core:
+     * only a paid guard assignment records links, self-links and duplicates are refused and the
+     * list is capped at the settled two-ally limit. Returns whether the unit was recorded.
+     */
+    public static boolean addGuardedUnit(CompoundTag state,UUID self,UUID unit) {
+        if(unit==null || unit.equals(self))return false;
+        var ids=state.getList("Ids",Tag.TAG_STRING);
+        if(!ids.contains(StringTag.valueOf(GUARD)))return false;
+        var list=state.getList(GUARDED_UNITS,Tag.TAG_INT_ARRAY);
+        for(int i=0;i<list.size();i++)if(net.minecraft.nbt.NbtUtils.loadUUID(list.get(i)).equals(unit))return false;
+        if(list.size()>=MAX_GUARDED_UNITS)return false;
+        list.add(net.minecraft.nbt.NbtUtils.createUUID(unit));
+        state.put(GUARDED_UNITS,list);
+        return true;
+    }
+
+    /**
+     * Mob-facing mirror write used by the first-generation batch and the runtime self-heal. Only
+     * a properly bound guardian records links.
+     */
+    public static void addGuardedUnit(Mob guardian,UUID unit) {
+        if(!has(guardian,GUARD) || !owned(guardian))return;
+        var data=guardian.getPersistentData();
+        var state=data.getCompound(KEY);
+        if(addGuardedUnit(state,guardian.getUUID(),unit))data.put(KEY,state);
     }
 }
