@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-13",
+  "scope": "Isolated single-player, four fixed engineering gates, not production acceptance",
+  "commit": "a63538671e30228679a599d4190bd19779f4745b",
+  "installedJarSha256": "4C304608119FA7D18CCB23742817D5AB6A8F6DBF3022E7BEF405AAB28BF3A8C9",
+  "source": "Paired WDA reports, scoped snapshots, in-session command outputs, saved entity states and final world ledger. Counts at snapshot may include later spawns.",
+  "catalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "gates": [
+    {
+      "fixture": "camp_plain_iii",
+      "seed": 20261104,
+      "structure": "dungeons_arise:merchant_campsite",
+      "elapsedMs": 48091,
+      "structureChunksPlaced": 90,
+      "terrainBlocks": 675332,
+      "placementSlots": 10,
+      "spawned": 8,
+      "roles": {
+        "melee": 5,
+        "ranged": 3
+      },
+      "roleCost": 11,
+      "retainedCostCharged": 0,
+      "mechanics": {},
+      "mechanicCost": 0,
+      "guarded": 0,
+      "spent": 11,
+      "budget": 12,
+      "firstSnapshotLive": 8,
+      "firstSnapshotByType": {
+        "minecraft:skeleton": 3,
+        "minecraft:zombie": 5
+      }
+    },
+    {
+      "fixture": "camp_mech_iii",
+      "seed": 20261104,
+      "structure": "dungeons_arise:merchant_campsite",
+      "elapsedMs": 29593,
+      "structureChunksPlaced": 90,
+      "terrainBlocks": 675332,
+      "placementSlots": 10,
+      "spawned": 6,
+      "roles": {
+        "melee": 4,
+        "ranged": 2
+      },
+      "roleCost": 8,
+      "retainedCostCharged": 0,
+      "mechanics": {
+        "tough": 1,
+        "armor": 1
+      },
+      "mechanicCost": 4,
+      "guarded": 0,
+      "spent": 12,
+      "budget": 12,
+      "firstSnapshotLive": 6,
+      "firstSnapshotByType": {
+        "minecraft:skeleton": 2,
+        "minecraft:zombie": 4
+      }
+    },
+    {
+      "fixture": "monastery_plain_iv",
+      "seed": 20266816,
+      "structure": "dungeons_arise:monastery",
+      "elapsedMs": 26947,
+      "structureChunksPlaced": 50,
+      "terrainBlocks": 405124,
+      "placementSlots": 8,
+      "spawned": 8,
+      "roles": {
+        "elite": 2,
+        "melee": 4,
+        "ranged": 2
+      },
+      "roleCost": 14,
+      "retainedCostCharged": 0,
+      "mechanics": {},
+      "mechanicCost": 0,
+      "guarded": 0,
+      "spent": 14,
+      "budget": 18,
+      "firstSnapshotLive": 9,
+      "firstSnapshotByType": {
+        "minecraft:spider": 1,
+        "minecraft:zombie": 4,
+        "minecraft:skeleton": 2,
+        "born_in_chaos_v1:zombie_bruiser": 2
+      }
+    },
+    {
+      "fixture": "monastery_mech_iv",
+      "seed": 20266816,
+      "structure": "dungeons_arise:monastery",
+      "elapsedMs": 26955,
+      "structureChunksPlaced": 50,
+      "terrainBlocks": 405124,
+      "placementSlots": 8,
+      "spawned": 4,
+      "roles": {
+        "melee": 2,
+        "elite": 2
+      },
+      "roleCost": 8,
+      "retainedCostCharged": 0,
+      "mechanics": {
+        "frenzy": 1,
+        "guard": 1,
+        "strong": 1
+      },
+      "mechanicCost": 10,
+      "guarded": 1,
+      "spent": 18,
+      "budget": 18,
+      "firstSnapshotLive": 4,
+      "firstSnapshotByType": {
+        "born_in_chaos_v1:zombie_bruiser": 2,
+        "minecraft:zombie": 2
+      }
+    }
+  ],
+  "checks": {
+    "armor": {
+      "firstHit": 8,
+      "afterHitAndReload": {
+        "health": 16,
+        "pool": 6
+      },
+      "later": {
+        "health": 1.5,
+        "pool": 0
+      },
+      "overflow": "inconclusive; intervening damage uncontrolled"
+    },
+    "tough": {
+      "regularMax": 20,
+      "boostedMax": 30,
+      "afterReloadMax": 30
+    },
+    "guard": {
+      "hit": 8,
+      "healthBefore": 20,
+      "healthInRange": 16,
+      "healthAfterSeparation": 8,
+      "observedFreeRoamSeparationBlocks": 13.81
+    },
+    "frenzy": {
+      "hit": 12,
+      "remaining": 8,
+      "warned": true,
+      "triggered": true,
+      "speedLevel": 2,
+      "strengthLevel": 1,
+      "bothExpired": true
+    },
+    "strong": {
+      "mode": "command mob_attack attributed to locked bruiser against stationary test villager",
+      "base": 6,
+      "targetMax": 100,
+      "remaining": 91,
+      "observedMultiplier": 1.5
+    }
+  },
+  "closure": {
+    "allFourGatesReady": true,
+    "exitsPerInstance": 2,
+    "allFourSingleVisitorsExited": true,
+    "pendingTravelForFour": 0,
+    "playerDimension": "minecraft:overworld",
+    "allDimensionsSaved": true,
+    "testVillagerRemoved": true,
+    "strongSlownessCleared": true,
+    "remainingTemporarySlownessTicksAtSave": {
+      "guardian": 691,
+      "protectedZombie": 741
+    }
+  },
+  "outstanding": [
+    "Armor break overflow under controlled hits",
+    "Autonomous melee and player as target",
+    "Two-player concurrency",
+    "Pre-combat indicators, visibility at low particle settings, guard follow behavior",
+    "Production tier budgets and spawn balance",
+    "Comparable generation performance under controlled conditions"
+  ]
+}

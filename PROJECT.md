@@ -1,10 +1,10 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-2026-12-13 [地牢战斗机制](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)已接入选队、WDA 实放、存档及 Forge 伤害事件。选定有机制的地牢时固定定义，放置时按站位、名额与距离结算。守护关系只在同实例同批队友间建立。预置威胁、角色、机制共用预算，实放与计划分别记账。首批守护、狂乱、护甲、坚韧、强壮待[四门对照](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。正式开关关闭，隔离实例未更新。
+2026-12-13 [地牢战斗机制](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)已接入选队、WDA 实放、存档及 Forge 伤害事件。选择时固定定义，按站位、名额与距离结算。守护关系只在同实例同批队友间建立。预置威胁、角色、机制共用预算，计划和实放分开记账。隔离实例已安装 `a635386` 并完成[四门单人对照](PROGRESS.md#mechanic-field-20261213)。生产地图预算、玩家受击和多人仍待验。正式开关关闭。下批优先[守护跟随与战前辨识](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)。
 
 2026-12-13 [两图生产预算](work/l13/FORMAL_TIERS.md#production-costs)支持配置预置敌人成本和优先角色。WDA 分配前复核选定等级，旧首领按所属实例的已保存名册结算。受控召唤分开记录放行、最终入场与失败结果。已补[五扇配置验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)。
 
-2026-12-13 [WDA 首次生成优化](work/l13/WDA_RUNTIME_BATCH1.md#pacing-20261213)已完成第一轮离线验证。按每刻可用时间追加同阶段工作，滚动预取最多三个固体地形区块，写世界仍由服务器主线程负责。存档和正式开关未变。优化构建未安装。
+2026-12-13 [WDA 首次生成优化](work/l13/WDA_RUNTIME_BATCH1.md#pacing-20261213)按每刻可用时间追加同阶段工作，滚动预取最多三个固体地形区块，写世界仍由服务器主线程负责。包含该优化的桥接已用于[四门小测](PROGRESS.md#mechanic-field-20261213)，相同条件的前后性能对照待做。
 
 2026-12-13 [地牢怪物生态复审](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md)已分开管理首次预算、自然补刷、受控召唤与最终击败。角色和实体独立抽取，补刷按实际群系权重校正。余烬、回响继承单类上限。BiC 1.7.5 的 13 个候选中 7 个可配置，6 个暂缓新生成。首领身份随实体保存，完成集合沿用原格式。固定营地已完成[单人合测](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#field-20261213)，覆盖二级补刷和照明、四级精英及五级首领转阶段、重入和重载。共享召唤上限与多人待验。后续 e389b5b 已为商人营地和修道院写入角色预算，尚未实机验证。正式池与自然入口关闭。
 

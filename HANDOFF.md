@@ -1,10 +1,12 @@
 # 开发交接入口
 
-2026-12-13 [地牢战斗机制复审修复](PROGRESS.md#combat-mechanics)已离线验证。接力看[四门对照](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)、[最新构建回执](work/l13/audit/mechanic-repair-build.json)与[下一任务](NEXT_TASK.md)。尚未安装和实机验收，正式开关保持关闭。
+2026-12-13 [四门隔离小测](PROGRESS.md#mechanic-field-20261213)已结束，玩家已回主世界，正式开关关闭。下一批先读[交接任务](NEXT_TASK.md)和[守护跟随与战前辨识计划](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)。已安装版本见[构建回执](work/l13/audit/mechanic-repair-build.json)，实测范围见[脱敏记录](work/l13/audit/four-gate-mechanics-20261213.json)。
 
-2026-12-13 查阅[本轮修复与验证范围](PROGRESS.md#encounter-fixes)、[下一任务](NEXT_TASK.md)、[新增验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)和[机制特效提案](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)。正式开关关闭，未安装、未实机。
+## 历史批次（安装状态以页首为准）
 
-2026-12-13 地牢生态[单人合测](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#field-20261213)已收尾。随后完成[WDA 首次生成优化](work/l13/WDA_RUNTIME_BATCH1.md#pacing-20261213)的离线验证，隔离实例仍用 7c8a35c。详见 [实际进度](PROGRESS.md) 和 [下一任务](NEXT_TASK.md)。
+2026-12-13 [两图预算与召唤修复](PROGRESS.md#encounter-fixes)已完成离线验证。[五扇生产配置验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)仍待另测。
+
+2026-12-13 地牢生态[单人合测](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#field-20261213)使用 `7c8a35c`。随后完成[WDA 首次生成优化](work/l13/WDA_RUNTIME_BATCH1.md#pacing-20261213)的离线验证，同条件性能对照仍待安排。
 
 2026-12-12 先读 [PROJECT.md](PROJECT.md)、[PROGRESS.md](PROGRESS.md) 和 [NEXT_TASK.md](NEXT_TASK.md)。单人隔离合测已收尾，详见[跨维度与存档](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)及[刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)。后续[专属门批次](work/l13/CROSS_DIMENSION_ENTRIES.md#exclusive-doors)已离线构建，尚未安装，不能沿用上次普通门的实测结论。性能专项见[路线图](ROADMAP.md)。
 

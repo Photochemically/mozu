@@ -4,7 +4,7 @@
 
 ## L13 战斗与怪物协同
 
-[地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)首批已完成离线修复。先做[同预算四门对照](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)，再核对[正式地图预算](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)，根据实测调整费用、预警和协同。复杂视觉及后续机制仍在规划。
+[地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)完成首轮[四门单人对照](PROGRESS.md#mechanic-field-20261213)。下批优先[守护者主动跟随、战前常驻提示与破甲反馈](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)，再集中复测并核对[正式地图预算](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)。
 
 ## 性能与稳定性专项（计划，尚无性能验收结果）
 
