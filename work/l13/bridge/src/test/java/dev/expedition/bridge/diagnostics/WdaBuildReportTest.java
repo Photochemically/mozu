@@ -62,4 +62,23 @@ class WdaBuildReportTest {
         assertThrows(IllegalStateException.class,()->r.begin("STRUCTURE",300,4));
         assertThrows(IllegalStateException.class,()->r.finish("READY",null,300));
     }
+    @Test void queueHistogramCountsTicksNotSlicesAndKeepsExtremeSpikes() {
+        var r=report();
+        for(int i=0;i<19;i++)r.queueTick(4,15_000_001);
+        r.queueTick(1,1_358_000_000);
+        r.terrainWindow(5,true);
+        var q=r.snapshot(0).getAsJsonObject("queueWork");
+        assertEquals(20,q.get("ticks").getAsInt());
+        assertEquals(5,q.get("terrainWaitTicks").getAsInt());
+        assertTrue(q.get("terrainSynchronousFallback").getAsBoolean());
+        assertEquals(77,q.get("steps").getAsInt());
+        assertEquals(19,q.get("multiStepTicks").getAsInt());
+        assertEquals(16,q.get("p95UpperMilliseconds").getAsInt());
+        assertEquals(1358,q.get("maxMilliseconds").getAsDouble());
+        assertEquals(1,q.get("over50Milliseconds").getAsInt());
+        r.queueTick(1,150_000_000);
+        var next=r.snapshot(0).getAsJsonObject("queueWork");
+        assertTrue(next.get("p95Above100Milliseconds").getAsBoolean());
+        assertFalse(next.has("p95UpperMilliseconds"));
+    }
 }

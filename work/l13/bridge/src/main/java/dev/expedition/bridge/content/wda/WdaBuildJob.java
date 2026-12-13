@@ -4,6 +4,7 @@ import dev.expedition.bridge.domain.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -34,6 +35,10 @@ final class WdaBuildJob {
     final PortalRecord portal;
     final WdaStructurePlan plan;
     final ServerLevel world;
+    // Radius zero requests FULL without ticking the pocket. Separate type, explicit removal, finite TTL.
+    private static final TicketType<ChunkPos> TERRAIN_TICKET = TicketType.create(
+            "expedition_bridge_terrain", Comparator.comparingLong((ChunkPos p)->p.toLong()), TerrainChunkWindow.TICKET_TIMEOUT);
+    private final TerrainChunkWindow terrain;
     private final IslandCursor island;
     private final IslandCursor water;
     private final ConstructionFluidBuffer fluidTicks;
@@ -67,6 +72,19 @@ final class WdaBuildJob {
 
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan) {
         this.world=world;this.portal=portal;this.plan=plan;island=new IslandCursor(plan.island());
+        terrain=new TerrainChunkWindow(plan.island(),new TerrainChunkWindow.Access() {
+            public void request(IslandCursor.Chunk chunk) {
+                var pos=new ChunkPos(chunk.x(),chunk.z());
+                world.getChunkSource().addRegionTicket(TERRAIN_TICKET,pos,0,pos);
+            }
+            public boolean loaded(IslandCursor.Chunk chunk) {
+                return world.getChunkSource().getChunkNow(chunk.x(),chunk.z())!=null;
+            }
+            public void release(IslandCursor.Chunk chunk) {
+                var pos=new ChunkPos(chunk.x(),chunk.z());
+                world.getChunkSource().removeRegionTicket(TERRAIN_TICKET,pos,0,pos);
+            }
+        });
         var selection=portal.selection();
         if(selection==null)throw new IllegalStateException("WDA build requires a pinned selection");
         var spec=selection.content();var tier=selection.tier();
@@ -99,10 +117,22 @@ final class WdaBuildJob {
         rewind();
     }
     Stage stage() { return stage; }
+    // Never batch native structure placement, fluid release or a transition between stages.
+    boolean canBatch() {
+        if(stage==Stage.ISLAND)return terrain.canBatch();
+        if(stage==Stage.PERIMETER_ROUTE)return true;
+        if(stage!=Stage.INDEX)return false;
+        var source=world.getChunkSource();
+        var anchor=indexGrid.anchorFor(chunkX,chunkZ);
+        return source.getChunkNow(chunkX,chunkZ)!=null
+                && (indexed.contains(anchor) || source.getChunkNow(anchor.x(),anchor.z())!=null);
+    }
+    void releaseTerrain() { terrain.close(); }
     long blocks() { return blocks; }
     long chunkPlacements() { return chunkPlacements; }
     long maxUnitNanos() { return maxUnitNanos; }
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
+        report.terrainWindow(terrain.waitTicks(),terrain.fallback());
         report.progress(stage.name(),blocks,chunkPlacements,
                 ((long)maxChunkX-minChunkX+1)*((long)maxChunkZ-minChunkZ+1),indexedChunks,fluidTicks.remaining());
     }
@@ -154,8 +184,13 @@ final class WdaBuildJob {
         try {
             if(stage==Stage.ISLAND || stage==Stage.WATER) {
                 var cursor=stage==Stage.ISLAND?island:water;
+                var chunk=stage==Stage.ISLAND && cursor.hasNext()?cursor.peekChunk():null;
+                if(chunk!=null && !terrain.ready(chunk,world.getServer().getTickCount()))return;
                 int written=0;
                 while(written<maxBlocks && (written==0 || System.nanoTime()-started<budgetNanos) && cursor.hasNext()) {
+                    // Stop before the next chunk. A cold target must never be synchronously loaded
+                    // by a speculative extra step. On timeout use the original write loop.
+                    if(chunk!=null && !terrain.fallback() && !chunk.equals(cursor.peekChunk()))break;
                     var c=cursor.next();var pos=new BlockPos(c.x(),c.y(),c.z());
                     var state=material(c);
                     // Earlier water sources may fill later cells through fluid ticks. Never replace another fluid/block.
@@ -171,6 +206,7 @@ final class WdaBuildJob {
                     written++;blocks++;
                 }
                 if(!cursor.hasNext()) {
+                    if(stage==Stage.ISLAND)releaseTerrain();
                     stage=stage==Stage.ISLAND && plan.island().waterDepth()>0?Stage.WATER:Stage.STRUCTURE;
                     rewind();
                 }

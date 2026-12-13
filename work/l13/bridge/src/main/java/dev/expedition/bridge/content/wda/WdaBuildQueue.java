@@ -33,7 +33,7 @@ public final class WdaBuildQueue {
     public record ContentResult(PortalRecord.Destination destination,IslandPlan island,List<PortalRecord.Site> interiorSites,long islandBlocks,long placementChunks,long slowestStepNanos) {
         public ContentResult {interiorSites=List.copyOf(interiorSites);}
     }
-    private record Pending(WdaBuildJob job,CompletableFuture<ContentResult> result,WdaBuildReport report) {}
+    private record Pending(WdaBuildJob job,CompletableFuture<ContentResult> result,WdaBuildReport report,WdaTickPacer pacer) {}
     private final Map<MinecraftServer,Pending> pending=new IdentityHashMap<>();
     private WdaBuildQueue() {}
     public boolean busy(MinecraftServer server){return pending.containsKey(server);}
@@ -92,7 +92,7 @@ public final class WdaBuildQueue {
             var job=new WdaBuildJob(world,portal,plan);
             report.planned(plan.start().getPieces().size(),plan.island().building(),reservation.allocation());
             report.end(System.nanoTime());job.describeProgress(report);
-            pending.put(server,new Pending(job,result,report));
+            pending.put(server,new Pending(job,result,report,new WdaTickPacer()));
             return result;
         } catch(IOException|RuntimeException failure) {
             report.end(System.nanoTime());fail(server,portal,failure,allocationCommitted);finishReport(server,portal,report);
@@ -101,13 +101,20 @@ public final class WdaBuildQueue {
     }
 
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event) {
-        if(event.phase!=TickEvent.Phase.END)return;
         var server=event.getServer();var item=pending.get(server);if(item==null)return;
+        if(event.phase==TickEvent.Phase.START) {
+            item.pacer.start(System.nanoTime());
+            return;
+        }
         try {
-            // Provisional technical work budget, independent of unapproved gameplay weights/difficulty.
-            item.report.begin(item.job.stage().name(),System.nanoTime(),4_000_000);
-            try { item.job.step(8192,4_000_000); }
-            finally { item.report.end(System.nanoTime());item.job.describeProgress(item.report); }
+            var batch=item.pacer.run(System::nanoTime,event::haveTime,()->{
+                var stage=item.job.stage();
+                item.report.begin(stage.name(),System.nanoTime(),WdaTickPacer.STEP_NANOS);
+                try { item.job.step(8192,WdaTickPacer.STEP_NANOS); }
+                finally { item.report.end(System.nanoTime());item.job.describeProgress(item.report); }
+                return stage==item.job.stage() && item.job.canBatch();
+            });
+            item.report.queueTick(batch.steps(),batch.nanos());
             if(item.job.stage()==WdaBuildJob.Stage.CONTENT_READY) {
                 pending.remove(server);
                 var job=item.job;
@@ -119,15 +126,22 @@ public final class WdaBuildQueue {
                 item.report.end(System.nanoTime());finishReport(server,job.portal,item.report);
             }
         } catch(RuntimeException failure) {
-            pending.remove(server);fail(server,item.job.portal,failure,true);item.result.completeExceptionally(failure);
+            pending.remove(server);
+            releaseAfterFailure(item,failure);
+            fail(server,item.job.portal,failure,true);item.result.completeExceptionally(failure);
             finishReport(server,item.job.portal,item.report);
         }
     }
     @SubscribeEvent public void stopping(ServerStoppingEvent event) {
         var item=pending.remove(event.getServer());if(item==null)return;
         var failure=new IllegalStateException("Server stopped during generation; reserved content retained, automatic replay disabled");
+        releaseAfterFailure(item,failure);
         fail(event.getServer(),item.job.portal,failure,true);item.result.completeExceptionally(failure);
         finishReport(event.getServer(),item.job.portal,item.report);
+    }
+    private static void releaseAfterFailure(Pending item,RuntimeException failure) {
+        try { item.job.releaseTerrain(); }
+        catch(RuntimeException cleanup) { failure.addSuppressed(cleanup); }
     }
     private void finishReport(MinecraftServer server,PortalRecord portal,WdaBuildReport report) {
         try {

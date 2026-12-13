@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-13",
+  "baseCommit": "1040d84",
+  "scope": "WDA first generation pacing and limited FULL terrain tickets, offline",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "buildTask": "--offline --no-daemon build",
+  "build": "SUCCESS",
+  "testsRunForThisBuild": 669,
+  "testClasses": 136,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "newTests": 12,
+  "addedCases": {
+    "WdaTickPacerTest": 6,
+    "TerrainChunkWindowTest": 5,
+    "WdaBuildReportTest": 1
+  },
+  "bicContract": "BiC 1.7.5 bytecode check included",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1107289,
+  "sha256": "8dc403800653f363427cfee749a10669dd316daec6fe75ed056ecef0b8587ba5",
+  "syntheticTerrainReplay": {
+    "fixture": "merchant_campsite solid island, same shape translated by whole chunks",
+    "verifiedCellSequence": true,
+    "terrainBlocks": 675332,
+    "nonemptyTerrainChunks": 110,
+    "simulatedNanosPerCell": 5495,
+    "cellsPerFullStep": 728,
+    "simulatedServerWorkBeforeQueueMilliseconds": 6,
+    "allChunksReady": true,
+    "forgeTimeAvailable": true,
+    "baselineOneStepTicks": 928,
+    "pacedTicks": 232,
+    "excludes": [
+      "native chunk loading and ticking",
+      "structure placement and indexing",
+      "validation, persistence and teleport",
+      "real server scheduling and load"
+    ]
+  },
+  "runtime": {
+    "installed": false,
+    "gameStarted": false,
+    "speedupMeasured": false,
+    "formalCatalog": false,
+    "naturalEntrances": false
+  }
+}

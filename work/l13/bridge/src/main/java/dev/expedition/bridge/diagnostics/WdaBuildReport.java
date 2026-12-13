@@ -16,6 +16,43 @@ public final class WdaBuildReport {
     private final Map<String,Timing> timings=new LinkedHashMap<>();
     private final long started;
     private Long finished;
+    // Fixed histogram: ceil to whole ms. Bucket 101 is the open overflow interval.
+    private final long[] queueMillis=new long[102];
+    private long queueTicks,queueSteps,multiStepTicks,maxQueueNanos,over50;
+    public void queueTick(int steps,long nanos) {
+        if(finished!=null || steps<=0 || nanos<0)throw new IllegalArgumentException("Invalid queue measurement");
+        queueTicks++;queueSteps+=steps;
+        if(steps>1)multiStepTicks++;
+        if(nanos>50_000_000L)over50++;
+        maxQueueNanos=Math.max(maxQueueNanos,nanos);
+        int bucket=nanos>100_000_000L?101:(int)((nanos+999_999L)/1_000_000L);
+        queueMillis[bucket]++;
+    }
+    private int waitTicks;
+    private boolean synchronousFallback;
+    public void terrainWindow(int waits, boolean fallback) {
+        waitTicks=waits;
+        synchronousFallback=fallback;
+    }
+    private JsonObject queueSummary() {
+        var q=new JsonObject();
+        q.addProperty("terrainWaitTicks",waitTicks);
+        q.addProperty("terrainSynchronousFallback",synchronousFallback);
+        q.addProperty("ticks",queueTicks);q.addProperty("steps",queueSteps);
+        q.addProperty("multiStepTicks",multiStepTicks);
+        q.addProperty("maxMilliseconds",maxQueueNanos/1_000_000.0);
+        q.addProperty("over50Milliseconds",over50);
+        long rank=queueTicks-queueTicks/20;
+        for(int i=0;i<queueMillis.length;i++) {
+            rank-=queueMillis[i];
+            if(rank<=0) {
+                if(i<=100)q.addProperty("p95UpperMilliseconds",i);
+                else q.addProperty("p95Above100Milliseconds",true);
+                break;
+            }
+        }
+        return q;
+    }
     private Slice slice;
     private String state="RUNNING",stage="PREPARATION",portalPhase="NEW",failure;
     private JsonObject progress=new JsonObject();
@@ -60,6 +97,7 @@ public final class WdaBuildReport {
         if(finished!=null)root.addProperty("portalPhaseAtFinish",portalPhase);
         root.addProperty("elapsedMilliseconds",((finished==null?now:finished)-started)/1_000_000.0);
         if(failure!=null)root.addProperty("failure",failure);root.add("progress",progress.deepCopy());
+        if(queueTicks>0)root.add("queueWork",queueSummary());
         var stages=new JsonArray();
         timings.forEach((name,t)->{
             var row=new JsonObject();row.addProperty("stage",name);row.addProperty("samples",t.samples);
@@ -70,6 +108,7 @@ public final class WdaBuildReport {
         var limits=new JsonArray();
         for(var limit:List.of("Stage counters are not proof of full building, traversal, entity or loot correctness",
                 "No hard tick-time guarantee: native planning, chunk placement and final save can block",
+                "queueWork measures build steps per tick only, excluding planning, finalization and other server work",
                 "Measured slices exclude report I/O; finalization includes exits, save barrier and waiting-player transit",
                 "Process crash may leave no terminal report; never resume or regenerate from diagnostics",
                 "No live block scan, chunk loading, gameplay mutation or RNG draw by snapshot"))limits.add(limit);
