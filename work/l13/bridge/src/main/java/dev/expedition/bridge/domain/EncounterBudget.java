@@ -50,10 +50,14 @@ public final class EncounterBudget {
         }
     }
 
-    /** Budget for one tier: total points plus the named role pool. */
-    public record Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole) {
+    /** Budget for one tier: total points, the named role pool and the mechanic draw pool. */
+    public record Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
+                         List<String> mechanics,int mechanicNoneWeight) {
         public Config(int budget,Map<String,Role> roles) {
-            this(budget,roles,defaultRetainedCost(roles),null);
+            this(budget,roles,defaultRetainedCost(roles),null,List.of(),MechanicRegistry.DEFAULT_NONE_WEIGHT);
+        }
+        public Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole) {
+            this(budget,roles,retainedCost,leadRole,List.of(),MechanicRegistry.DEFAULT_NONE_WEIGHT);
         }
         /** An ordinary template enemy should never be valued as a boss. */
         public static int defaultRetainedCost(Map<String,Role> roles) {
@@ -70,12 +74,22 @@ public final class EncounterBudget {
             if(roles.entrySet().stream().anyMatch(e->!e.getKey().equals(e.getValue().name())))
                 throw new IllegalArgumentException("Encounter role and pool key must match");
             if(!ROLES.containsAll(roles.keySet()))throw new IllegalArgumentException("Encounter budget contains an unknown role");
+            mechanics=List.copyOf(mechanics);
+            if(mechanics.stream().anyMatch(m->m==null || !m.matches("[a-z0-9_]+"))
+                    || mechanics.size()!=new HashSet<>(mechanics).size())
+                throw new IllegalArgumentException("Mechanic draw pool needs unique mechanic ids");
+            if(mechanicNoneWeight<1)throw new IllegalArgumentException("Mechanic none-weight must be positive");
         }
         public Role role(String name){return roles.get(name);}
     }
 
-    /** Selected squad: points used, threats folded in, the deterministic mob list and its role per draw. */
-    public record Plan(int budget,int usedBudget,int pointsDeducted,List<String> squad,List<String> squadRoles,Map<String,Integer> byRole) {}
+    /**
+     * Selected squad: points used, threats folded in, the deterministic mob list, its role per
+     * draw, the mechanic ids per squad member, the mechanic totals and the points spent on them.
+     */
+    public record Plan(int budget,int usedBudget,int pointsDeducted,List<String> squad,List<String> squadRoles,
+                       Map<String,Integer> byRole,List<List<String>> squadMechanics,Map<String,Integer> byMechanic,
+                       int mechanicPoints) {}
 
     private EncounterBudget(){}
 
@@ -114,13 +128,25 @@ public final class EncounterBudget {
      * under-fills when the budget runs out, every affordable role is capped, or the position
      * count is reached. Same seed, same deduction input, environment and position count always
      * yield the same squad.
+     * <p>Mechanic assignment happens in the same stage and the same budget: after a member is
+     * drawn, up to two mechanic slots (one for ordinary roles, two for elites, minus the mob's
+     * counted native abilities) are filled by weighted draws that include a "none" outcome.
+     * Every mechanic pays its registry cost, conflicts are respected and synergy surcharges are
+     * charged when both partners land on the same mob. Same seed and registry yield the same
+     * assignment.</p>
      */
     public static Plan select(Config cfg,long seed,int keptHostileThreats,int positionCount) {
         return select(cfg,seed,keptHostileThreats,positionCount,"default");
     }
 
     public static Plan select(Config cfg,long seed,int keptHostileThreats,int positionCount,String environment) {
+        return select(cfg,seed,keptHostileThreats,positionCount,environment,MechanicRegistry.EMPTY);
+    }
+
+    public static Plan select(Config cfg,long seed,int keptHostileThreats,int positionCount,String environment,
+                              MechanicRegistry registry) {
         EncounterPolicy.validateBudget(cfg);
+        if(registry==null)registry=MechanicRegistry.EMPTY;
         if(keptHostileThreats<0)throw new IllegalArgumentException("Negative hostile threat count");
         if(positionCount<0)throw new IllegalArgumentException("Negative position count");
         if(environment==null || !ENVIRONMENTS.contains(environment))throw new IllegalArgumentException("Unknown environment "+environment);
@@ -128,7 +154,10 @@ public final class EncounterBudget {
         int remaining=cfg.budget()-deducted;
         var squad=new ArrayList<String>();
         var squadRoles=new ArrayList<String>();
+        var squadMechanics=new ArrayList<List<String>>();
         var counts=new TreeMap<String,Integer>();
+        var byMechanic=new TreeMap<String,Integer>();
+        int mechanicPoints=0;
         int draw=0;
         while(squad.size()<positionCount && remaining>0) {
             var affordable=new ArrayList<Role>();
@@ -145,12 +174,50 @@ public final class EncounterBudget {
             if(chosen==null || !affordable.contains(chosen)) {
                 chosen=weightedRole(affordable,stream(seed,draw,0x94D049BB133111EBL).nextLong(totalWeight));
             }
-            squad.add(chosen.pick(seed,draw));
+            String entity=chosen.pick(seed,draw);
+            squad.add(entity);
             squadRoles.add(chosen.name());
             counts.merge(chosen.name(),1,Integer::sum);
             remaining-=chosen.cost();
+            // Mechanic assignment for this member: shared budget, deterministic, capped per role.
+            int mechanicCap=Math.max(0,(chosen.name().equals("elite")?2:1)-registry.nativeCount(entity));
+            var assigned=new ArrayList<String>();
+            for(int slot=0;slot<mechanicCap && remaining>0;slot++) {
+                var candidates=new ArrayList<MechanicRegistry.Def>();
+                for(var id:cfg.mechanics()) {
+                    var def=registry.def(id);
+                    if(def==null || !def.allowedFor(chosen.name()))continue;
+                    boolean conflict=false;
+                    for(var partner:assigned)
+                        if(def.conflicts().contains(partner) || registry.def(partner).conflicts().contains(id)) {conflict=true;break;}
+                    if(conflict)continue;
+                    int extra=0;
+                    for(var partner:assigned)extra+=registry.synergyCost(id,partner);
+                    if(def.cost()+extra<=remaining)candidates.add(def);
+                }
+                if(candidates.isEmpty())break;
+                long total=registry.noneWeight();
+                for(var def:candidates)total+=def.weight();
+                long pick=stream(seed,draw,0x6A09E667F3BCC909L+0x9E3779B97F4A7C15L*slot).nextLong(total);
+                if(pick<registry.noneWeight())break; // zero-mechanic outcome keeps plain mobs common
+                pick-=registry.noneWeight();
+                MechanicRegistry.Def mechanic=null;
+                for(var def:candidates) {
+                    if(pick<def.weight()){mechanic=def;break;}
+                    pick-=def.weight();
+                }
+                if(mechanic==null)break;
+                int extra=0;
+                for(var partner:assigned)extra+=registry.synergyCost(mechanic.id(),partner);
+                assigned.add(mechanic.id());
+                byMechanic.merge(mechanic.id(),1,Integer::sum);
+                mechanicPoints+=mechanic.cost()+extra;
+                remaining-=mechanic.cost()+extra;
+            }
+            squadMechanics.add(List.copyOf(assigned));
             draw++;
         }
-        return new Plan(cfg.budget(),cfg.budget()-remaining,deducted,List.copyOf(squad),List.copyOf(squadRoles),Map.copyOf(counts));
+        return new Plan(cfg.budget(),cfg.budget()-remaining,deducted,List.copyOf(squad),List.copyOf(squadRoles),
+                Map.copyOf(counts),List.copyOf(squadMechanics),Map.copyOf(byMechanic),mechanicPoints);
     }
 }

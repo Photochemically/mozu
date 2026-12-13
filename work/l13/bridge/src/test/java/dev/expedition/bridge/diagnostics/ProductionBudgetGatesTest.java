@@ -20,6 +20,15 @@ class ProductionBudgetGatesTest {
         var choice=fixture(id).choice();
         return EncounterBudget.configFor(choice.content(),choice.tier());
     }
+    /** The production registry is what real generation draws from; gates must exercise it too. */
+    private static MechanicRegistry productionRegistry() {
+        try {
+            return MechanicRegistry.read(JsonParser.parseString(Files.readString(
+                    Path.of("src/main/resources/data/expedition_bridge/expedition_dungeons/mechanics.json"))).getAsJsonObject());
+        } catch(java.io.IOException failure) {
+            throw new IllegalStateException("Missing production mechanic registry",failure);
+        }
+    }
 
     @Test void fiveGatesPinTheActualBundledCatalogAndLeaveOldControlsAlone() throws Exception {
         for(var id:TIERS.keySet()) {
@@ -54,21 +63,52 @@ class ProductionBudgetGatesTest {
     }
 
     @Test void practicalSlotCountsReachBudgetWithMultipleCompositionsAndAnEliteLeadAtIV() {
+        var registry=productionRegistry();
         for(var id:List.of("camp_iv","monastery_iii","monastery_iv")) {
             var cfg=config(id);
             int slots=id.startsWith("camp_")?10:8;
             var combinations=new HashSet<Map<String,Integer>>();
+            var mechanicDraws=new HashSet<Map<String,Integer>>();
             int max=0;
             for(long seed=1;seed<=10_000;seed++) {
-                var plan=EncounterBudget.select(cfg,seed,0,slots);
+                var plan=EncounterBudget.select(cfg,seed,0,slots,"default",registry);
                 combinations.add(plan.byRole());
+                mechanicDraws.add(plan.byMechanic());
                 max=Math.max(max,plan.usedBudget());
                 assertTrue(plan.usedBudget()<=cfg.budget() && plan.squad().size()<=slots);
                 if(TIERS.get(id)==4)assertEquals("elite",plan.squadRoles().get(0));
                 plan.byRole().forEach((role,count)->assertTrue(count<=cfg.role(role).cap()));
+                // Mechanic draws respect the per-mob caps and the shared budget.
+                for(int i=0;i<plan.squad().size();i++) {
+                    String role=plan.squadRoles().get(i);
+                    String entity=plan.squad().get(i);
+                    int cap=(role.equals("elite")?2:1)-registry.nativeCount(entity);
+                    assertTrue(plan.squadMechanics().get(i).size()<=cap);
+                }
             }
-            assertEquals(cfg.budget(),max,id);
+            assertEquals(cfg.budget(),max,id+" stays fully usable with mechanics");
             assertTrue(combinations.size()>1,id);
+            assertTrue(mechanicDraws.size()>1,id+" mechanic assignment spreads across seeds");
+        }
+    }
+
+    @Test void productionMechanicsFollowTheRegistryAndBossTiersStayMechanicFree() {
+        var registry=productionRegistry();
+        assertEquals(List.of("armor","tough","frenzy"),config("camp_iv").mechanics());
+        assertEquals(List.of("armor","tough"),config("monastery_iii").mechanics());
+        assertEquals(List.of("armor","tough","frenzy","guard"),config("monastery_iv").mechanics());
+        for(var id:List.of("camp_v","monastery_v")) {
+            assertTrue(config(id).mechanics().isEmpty(),id+" keeps the staged boss free of budget mechanics");
+            for(long seed=1;seed<=40;seed++) {
+                var plan=EncounterBudget.select(config(id),seed,0,8,"default",registry);
+                assertEquals(List.of(BossEncounter.CALLER),plan.squad());
+                assertTrue(plan.squadMechanics().get(0).isEmpty());
+            }
+        }
+        for(var id:List.of("camp_iv","monastery_iii","monastery_iv")) {
+            var plan=EncounterBudget.select(config(id),20261104L,0,id.startsWith("camp_")?10:8,"default",registry);
+            assertEquals(plan,EncounterBudget.select(config(id),20261104L,0,id.startsWith("camp_")?10:8,"default",registry),
+                    id+" same seed and registry never re-roll mechanics");
         }
     }
 

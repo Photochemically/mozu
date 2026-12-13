@@ -379,7 +379,8 @@ final class WdaBuildJob {
             var positions=new ArrayList<>(replacedSpawns);
             positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
             var environment=EncounterBudget.environmentKey(portal.selection().content());
-            var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size(),environment);
+            var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size(),environment,
+                    dev.expedition.bridge.content.DungeonCatalogLoader.current().mechanics());
             encounterPlan=plan;
             for(var pos:positions) {
                 if(candidates.size()==plan.squad().size())break;
@@ -387,9 +388,9 @@ final class WdaBuildJob {
                     tryReplacementSpot(candidates,pos,plan.squad().get(candidates.size()),plan.squadRoles().get(candidates.size()));
             }
             dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
-                    "Instance {} tier {}: encounter budget {} planned {} points ({} deducted for retained hostiles), roles {}, {} of {} members placed in preflight",
+                    "Instance {} tier {}: encounter budget {} planned {} points ({} deducted for retained hostiles), roles {}, mechanics {}, {} of {} members placed in preflight",
                     portal.id(),portal.selection().tier(),plan.budget(),plan.usedBudget(),plan.pointsDeducted(),
-                    plan.byRole(),candidates.size(),plan.squad().size());
+                    plan.byRole(),plan.byMechanic(),candidates.size(),plan.squad().size());
         } else {
             for(var pos:replacedSpawns) {
                 if(!bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
@@ -402,7 +403,10 @@ final class WdaBuildJob {
         // 2) All spots verified; spawn the batch with rollback on any mid-batch failure.
         var spawned=new ArrayList<Entity>();
         try {
-            for(var mob:candidates) {
+            for(int i=0;i<candidates.size();i++) {
+                var mob=candidates.get(i);
+                // Mechanics bind once at first generation; reloads and re-entries never re-apply.
+                if(encounterPlan!=null)dev.expedition.bridge.portal.MechanicState.apply(mob,encounterPlan.squadMechanics().get(i));
                 // Direct creation skips the vanilla equipment initialization.
                 if(mob instanceof Skeleton skeleton) {
                     skeleton.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.BOW));

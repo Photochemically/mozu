@@ -28,7 +28,13 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         var weights=new ArrayList<Integer>();
         if(root.has("unstable_tier_weights"))for(var v:root.getAsJsonArray("unstable_tier_weights"))weights.add(v.getAsBigDecimal().intValueExact());
         var entries=new ArrayList<DungeonSpec>();
-        resources.forEach((id,value)->{if(!id.toString().equals("expedition_bridge:settings"))entries.add(DungeonSpecJson.read(id.toString(),value.getAsJsonObject()));});
+        var mechanicsResource=resources.get(ResourceLocation.parse("expedition_bridge:mechanics"));
+        MechanicRegistry mechanics=mechanicsResource==null ? MechanicRegistry.EMPTY
+                : MechanicRegistry.read(mechanicsResource.getAsJsonObject());
+        resources.forEach((id,value)->{
+            if(!id.toString().equals("expedition_bridge:settings") && !id.toString().equals("expedition_bridge:mechanics"))
+                entries.add(DungeonSpecJson.read(id.toString(),value.getAsJsonObject()));
+        });
         var roster=InstanceRespawnRoster.read(root);
         roster.pocketByTier().values().forEach(DungeonCatalogLoader::validateEntityIds);
         roster.pocketWeightsByTier().values().forEach(tierWeights->validateEntityIds(tierWeights.keySet()));
@@ -44,8 +50,12 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
                 throw new IllegalArgumentException("Unreviewed hostile replacement entity "+id+" in "+entry.id()+"; only the audited replacement roster (melee zombie / ranged skeleton) is allowed");
             DungeonCatalogLoader.validateEntityIds(List.of(net.minecraft.resources.ResourceLocation.parse(id)));
         }
-        for(var candidate:entries)candidate.encounterBudget().values().forEach(DungeonCatalogLoader::validateBudgetEntities);
-        var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root)); // Validate completely before replacing the previous snapshot.
+        for(var candidate:entries)candidate.encounterBudget().values().forEach(cfg->{
+            DungeonCatalogLoader.validateBudgetEntities(cfg);
+            validateBudgetMechanics(cfg,mechanics);
+        });
+        validateEntityIds(mechanics.nativeIds().stream().map(ResourceLocation::parse).toList());
+        var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root),mechanics); // Validate completely before replacing the previous snapshot.
         if(dev.expedition.bridge.worldgen.NaturalEntryConfig.enabled() && (!enabled || !candidate.hasExclusivePools()))
             throw new IllegalArgumentException("Natural entrances require an enabled catalog and both exclusive pools");
         current=candidate;
@@ -57,6 +67,13 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
             validateEntityIds(List.of(ResourceLocation.parse(id)));
             if(BossEncounter.CALLER.equals(id))validateEntityIds(List.of(ResourceLocation.parse(BossEncounter.STAGE_TWO)));
         }
+    }
+
+    /** Mechanic draw pools must reference mechanics that exist in the shared registry. */
+    public static void validateBudgetMechanics(EncounterBudget.Config budget,MechanicRegistry registry) {
+        for(var id:budget.mechanics())
+            if(registry.def(id)==null)
+                throw new IllegalArgumentException("Budget mechanic pool references unknown mechanic "+id);
     }
 
     private static void validateEntityIds(Iterable<net.minecraft.resources.ResourceLocation> ids) {

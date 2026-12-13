@@ -107,6 +107,16 @@ public final class WdaBuildReport {
         actual.forEach(placedRoles::addProperty);
         data.add("placedRoles",placedRoles);
         data.addProperty("usedPoints",used);
+        // Mechanic totals: planned assignments and points, then the placed prefix.
+        var plannedMechanics=new JsonObject();
+        plan.byMechanic().forEach(plannedMechanics::addProperty);
+        data.add("plannedMechanics",plannedMechanics);
+        data.addProperty("plannedMechanicPoints",plan.mechanicPoints());
+        var placedMechanics=new TreeMap<String,Integer>();
+        for(int i=0;i<placed;i++)for(String mechanic:plan.squadMechanics().get(i))placedMechanics.merge(mechanic,1,Integer::sum);
+        var placedMechanicsJson=new JsonObject();
+        placedMechanics.forEach(placedMechanicsJson::addProperty);
+        data.add("placedMechanics",placedMechanicsJson);
         identity.add("encounterBudget",data);
     }
 

@@ -1,14 +1,14 @@
 # 下一任务 · 两图预算实测、生成测速与地牢战斗机制
 
-2026-12-13 [预算与旧档复核修复](PROGRESS.md#encounter-fixes)已补离线回归。隔离实例仍用 7c8a35c，最后停在已通关的五级营地。保持正式池和自然入口关闭。
-
-下次继续[地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)。守护、狂乱做同图同预算对照。先验证触发条件、费用、状态持久化和清晰的特效反馈。新增的[护甲、坚韧、强壮](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)为候选，倍率与互斥尚未定案，不给旧实例追加。
+2026-12-13 [战斗机制框架与首批五种机制](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)已离线交付（见 [构建回执](work/l13/audit/combat-mechanics-build.json)）：机制与怪物共预算、确定性分配、数量上限与互斥、事件驱动运行时与特效反馈均未实机。隔离实例仍用 7c8a35c，最后停在已通关的五级营地。保持正式池和自然入口关闭。
 
 下轮隔离小测待用户启动，优先合并以下项目。
-1. 按[五扇新验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)检查开发标记、入口名额，备份后仅在游戏关闭且用户要求时更新隔离实例。复用旧门只验重入。先测 monastery_iv、camp_iv、camp_v，对比报告中的预扣、计划和实际落位，再按需补 monastery_iii、monastery_v。
-2. 修道院 IV 观察劫徒死亡后的蛆虫，营地 V 观察首领仆从。触发前后各导出同一实例，核对 summonQuota 的 attempts、allowed、joined 和各项拒绝及未确认值，核对 liveSummons。多人共享额度、实际取消转阶段后重试和旧档重载待实测。
-3. 依据实际体验调预算点数、角色权重与精英上限（生产数值均为初定、可配置）。孪生骷髅等六种 BiC 隔离实体与 MM 四种突变怪维持隔离/延后，待后续专测或运行观察后再定。
+1. 机制对照：用 camp_mech_iii（护甲/坚韧）与 monastery_mech_iv（守护/狂乱/强壮协同）做同图同预算有无机制对照，验收破甲溢出、重入不重复乘算、狂乱两段预警、守护解除（击杀/分离）与互保禁止；双人同时攻击与低粒子设置另验。
+2. 按[五扇验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)核对生产预算（monastery_iv、camp_iv、camp_v 优先），对比报告中的机制计划/实放与预扣、计划与实际落位。修道院 IV 验劫徒蛆虫召唤与守护协同，营地 V 验首领仆从与 summonQuota 差值。
+3. 依据实际体验调机制价格、权重、无机制权重与预算点数（均为初定、可配置）。共生、寄生、分裂、复活、镜像、领域、仪式与首领专属机制留待后续批次；六种 BiC 隔离实体与 MM 四怪维持隔离/延后。
 4. 与 camp_respawn 生成测速、余烬/回响专属门、自然刷怪观测 v2 合并安排，尽量一次启动完成同批项目。
+
+## 历史接力（2026-12-13 生态批次前）
 
 ## 历史接力（2026-12-13 生态批次前）
 

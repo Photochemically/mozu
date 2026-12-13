@@ -55,6 +55,8 @@
       "budget": 14,
       "retained_cost": 1,
       "lead_role": "elite",
+      "mechanics": ["armor", "tough", "frenzy"],
+      "mechanic_none_weight": 6,
       "roles": {
         "melee": { "cost": 1, "weight": 2, "cap": 4, "entities": ["minecraft:zombie"] },
         "ranged": { "cost": 2, "weight": 1, "cap": 2, "entities": ["minecraft:skeleton"] },

@@ -79,7 +79,10 @@ public final class DungeonSpecJson {
                 }
                 int retained=cfg.has("retained_cost") ? integer(cfg,"retained_cost") : EncounterBudget.Config.defaultRetainedCost(roles);
                 String lead=cfg.has("lead_role") ? cfg.get("lead_role").getAsString() : null;
-                byTier.put(tier,new EncounterBudget.Config(points,roles,retained,lead));
+                var mechanics=new ArrayList<String>();
+                if(cfg.has("mechanics"))for(var v:cfg.getAsJsonArray("mechanics"))mechanics.add(v.getAsString());
+                int noneWeight=cfg.has("mechanic_none_weight") ? integer(cfg,"mechanic_none_weight") : MechanicRegistry.DEFAULT_NONE_WEIGHT;
+                byTier.put(tier,new EncounterBudget.Config(points,roles,retained,lead,mechanics,noneWeight));
             }
             budgets=byTier;
         }
@@ -115,6 +118,11 @@ public final class DungeonSpecJson {
                 var c=new JsonObject();c.addProperty("budget",cfg.budget());
                 c.addProperty("retained_cost",cfg.retainedCost());
                 if(cfg.leadRole()!=null)c.addProperty("lead_role",cfg.leadRole());
+                if(!cfg.mechanics().isEmpty()) {
+                    var mechanics=new JsonArray();cfg.mechanics().forEach(mechanics::add);
+                    c.add("mechanics",mechanics);
+                    c.addProperty("mechanic_none_weight",cfg.mechanicNoneWeight());
+                }
                 var roles=new JsonObject();
                 cfg.roles().keySet().stream().sorted().forEach(name->{
                     var role=cfg.roles().get(name);

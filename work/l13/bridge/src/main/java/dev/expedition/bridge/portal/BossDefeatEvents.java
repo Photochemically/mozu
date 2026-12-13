@@ -117,6 +117,7 @@ public final class BossDefeatEvents {
         var successor=next.get().spawn(level,null,child->{
             if(child instanceof Mob replacement) {
                 bind(replacement,p,tag.getInt("Index"),BossEncounter.CALLER);
+                MechanicState.transfer(mob,replacement); // Inherit paid mechanics, never grant new ones.
                 replacement.moveTo(mob.getX(),mob.getY(),mob.getZ(),mob.getYRot(),mob.getXRot());
                 replacement.setYHeadRot(mob.getYHeadRot());
                 replacement.setTarget(mob.getTarget());

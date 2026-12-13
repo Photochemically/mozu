@@ -14,6 +14,7 @@ public final class DungeonCatalog {
     private final List<Integer> unstableWeights;
     private final InstanceRespawnRoster respawnRoster;
     private final Map<NaturalEntryPlan.Type,List<DungeonSpec>> exclusive;
+    private final MechanicRegistry mechanics;
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights) {
         this(enabled,entries,unstableWeights,InstanceRespawnRoster.defaults());
     }
@@ -22,9 +23,14 @@ public final class DungeonCatalog {
     }
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
                           Map<NaturalEntryPlan.Type,List<String>> themes) {
+        this(enabled,entries,unstableWeights,respawnRoster,themes,MechanicRegistry.EMPTY);
+    }
+    public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
+                          Map<NaturalEntryPlan.Type,List<String>> themes,MechanicRegistry mechanics) {
         this.enabled=enabled;this.entries=entries.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
         this.unstableWeights=List.copyOf(unstableWeights);
         this.respawnRoster=Objects.requireNonNull(respawnRoster);
+        this.mechanics=Objects.requireNonNull(mechanics);
         if(this.entries.stream().map(DungeonSpec::id).distinct().count()!=this.entries.size())throw new IllegalArgumentException("Duplicate content ID");
         if(!unstableWeights.isEmpty() && (unstableWeights.size()!=5 || unstableWeights.stream().anyMatch(w->w<0 || w>1_000_000)
                 || unstableWeights.stream().mapToLong(Integer::longValue).sum()==0))throw new IllegalArgumentException("Need five nonnegative unstable weights");
@@ -63,6 +69,8 @@ public final class DungeonCatalog {
     public boolean enabled(){return enabled;}
     public List<DungeonSpec> entries(){return entries;}
     public InstanceRespawnRoster respawnRoster(){return respawnRoster;}
+    /** Shared combat-mechanic registry for budget squads; empty when no registry is configured. */
+    public MechanicRegistry mechanics(){return mechanics;}
     private List<DungeonSpec> forTier(int tier){return entries.stream().filter(e->e.tiers().contains(tier)).toList();}
     public Choice select(PortalKind kind,int fixedTier,long seed) {
         if(!enabled || kind==PortalKind.GOLD)throw new IllegalStateException("Exploration catalog unavailable for this entrance");

@@ -77,7 +77,8 @@ class ExclusiveDoorTest {
         var entries=new ArrayList<DungeonSpec>();
         try(var files=Files.list(DIR)){
             for(var path:files.toList()) {
-                var name=path.getFileName().toString();if(!name.endsWith(".json")||name.equals("settings.json"))continue;
+                var name=path.getFileName().toString();
+                if(!name.endsWith(".json")||name.equals("settings.json")||name.equals("mechanics.json"))continue;
                 entries.add(DungeonSpecJson.read("expedition_bridge:"+name.substring(0,name.length()-5),
                         JsonParser.parseString(Files.readString(path)).getAsJsonObject()));
             }

@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-13",
+  "baseCommit": "2cd6505",
+  "scope": "Data-driven combat mechanics and coordination: registry, shared-budget assignment, guard/frenzy/armor/tough/strong runtime, persistence and feedback",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "buildTask": "--offline --no-daemon build",
+  "build": "SUCCESS",
+  "testsRunForThisBuild": 716,
+  "testClasses": 145,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "bicContract": "BiC 1.7.5 bytecode check included (MOZU_BIC_JAR)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1138142,
+  "sha256": "5B4B513F7327CA42D472A26F2AD22476D52E9ACF3EA61050E6AAB3471C5780FC",
+  "mechanics": {
+    "registry": "data/expedition_bridge/expedition_dungeons/mechanics.json",
+    "definitions": {
+      "guard": "cost 4, weight 1, elite only, conflicts frenzy",
+      "frenzy": "cost 3, weight 2, melee+elite, conflicts guard",
+      "armor": "cost 2, weight 3, melee+ranged+elite, conflicts tough/tough_rare/strong",
+      "tough": "cost 2, weight 3, melee+elite, conflicts armor/tough_rare/strong",
+      "tough_rare": "cost 4, weight 1, melee+elite, conflicts armor/tough/strong",
+      "strong": "cost 3, weight 2, elite only, conflicts armor/tough/tough_rare"
+    },
+    "noneWeight": 5,
+    "synergy": [{"pair": "strong+frenzy", "cost": 1}],
+    "nativeAbilities": {
+      "skeleton_thrasher": 1,
+      "zombie_bruiser": 1,
+      "door_knight": 2,
+      "fallen_chaos_knight": 2,
+      "supreme_bonescaller": 2
+    },
+    "perMobCaps": "elite 2 minus native count; other roles 1; boss tiers stay mechanic-free",
+    "runtime": {
+      "armor": "pool = base max health x 0.5; absorbs min(pool, hit/2); overflow drains health; break feedback once",
+      "tough": "max health x 1.5 at first spawn only; tough_rare x 2",
+      "strong": "final damage x 1.5 with a pre-attack pulse",
+      "frenzy": "warning pulse <=75% max, one-shot timed speed+damage boost <=50% max",
+      "guard": "50% damage reduction to other unguarded mobs within 8 blocks; no self-shield, no guard rings"
+    }
+  },
+  "productionBudgets": {
+    "merchant_campsite": {
+      "4": "mechanics [armor, tough, frenzy], none weight 6"
+    },
+    "monastery": {
+      "3": "mechanics [armor, tough], none weight 6",
+      "4": "mechanics [armor, tough, frenzy, guard], none weight 6"
+    },
+    "bossTiers": "camp V and monastery V keep no budget mechanics; stage-two successors inherit paid mechanics only"
+  },
+  "acceptanceGates": ["camp_mech_iii", "monastery_mech_iv"],
+  "diagnostics": "WdaBuildReport.encounterBudget now exports plannedMechanics, plannedMechanicPoints and placedMechanics",
+  "runtime": {
+    "installed": false,
+    "gameStarted": false,
+    "formalCatalog": false,
+    "naturalEntrances": false
+  }
+}

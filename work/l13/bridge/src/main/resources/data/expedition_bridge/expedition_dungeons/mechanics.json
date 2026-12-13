@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "none_weight": 5,
+  "synergy_costs": [
+    { "a": "strong", "b": "frenzy", "cost": 1 }
+  ],
+  "native_abilities": {
+    "born_in_chaos_v1:skeleton_thrasher": 1,
+    "born_in_chaos_v1:zombie_bruiser": 1,
+    "born_in_chaos_v1:door_knight": 2,
+    "born_in_chaos_v1:fallen_chaos_knight": 2,
+    "born_in_chaos_v1:supreme_bonescaller": 2
+  },
+  "mechanics": {
+    "guard": {
+      "cost": 4,
+      "weight": 1,
+      "roles": ["elite"],
+      "conflicts": ["frenzy"]
+    },
+    "frenzy": {
+      "cost": 3,
+      "weight": 2,
+      "roles": ["melee", "elite"],
+      "conflicts": ["guard"]
+    },
+    "armor": {
+      "cost": 2,
+      "weight": 3,
+      "roles": ["melee", "ranged", "elite"],
+      "conflicts": ["tough", "tough_rare", "strong"]
+    },
+    "tough": {
+      "cost": 2,
+      "weight": 3,
+      "roles": ["melee", "elite"],
+      "conflicts": ["armor", "tough_rare", "strong"]
+    },
+    "tough_rare": {
+      "cost": 4,
+      "weight": 1,
+      "roles": ["melee", "elite"],
+      "conflicts": ["armor", "tough", "strong"]
+    },
+    "strong": {
+      "cost": 3,
+      "weight": 2,
+      "roles": ["elite"],
+      "conflicts": ["armor", "tough", "tough_rare"]
+    }
+  }
+}

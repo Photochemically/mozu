@@ -50,6 +50,7 @@ class FormalTierBaselineTest {
         for(URL url:urls) {
             var dir=new File(url.toURI());
             for(var file:Objects.requireNonNull(dir.listFiles((d,n)->n.endsWith(".json")))) {
+                if(file.getName().equals("mechanics.json"))continue; // the mechanic registry is not a dungeon entry
                 try(var reader=new InputStreamReader(file.toURI().toURL().openStream(),StandardCharsets.UTF_8)) {
                     var json=JsonParser.parseReader(reader).getAsJsonObject();
                     if(file.getName().equals("settings.json")) {
@@ -187,6 +188,39 @@ class FormalTierBaselineTest {
         assertEquals(a,EncounterBudget.select(camp.encounterBudget().get(4),20261104L,0,10));
         var b=EncounterBudget.select(monastery.encounterBudget().get(3),20261104L,0,20);
         assertEquals(b,EncounterBudget.select(monastery.encounterBudget().get(3),20261104L,0,20));
+    }
+
+    @Test void productionMechanicPoolsReferenceTheSharedRegistryAndRespectTheTierIdentity() throws Exception {
+        var registry=MechanicRegistry.read(JsonParser.parseString(java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/data/expedition_bridge/expedition_dungeons/mechanics.json"))).getAsJsonObject());
+        var loaded=load();
+        var camp=loaded.entries().get("expedition_bridge:merchant_campsite");
+        var monastery=loaded.entries().get("expedition_bridge:monastery");
+        assertEquals(List.of("armor","tough","frenzy"),camp.encounterBudget().get(4).mechanics(),
+                "camp IV introduces easily readable stat and frenzy mechanics");
+        assertEquals(List.of("armor","tough"),monastery.encounterBudget().get(3).mechanics(),
+                "monastery III starts with the two readable stat mechanics");
+        assertEquals(List.of("armor","tough","frenzy","guard"),monastery.encounterBudget().get(4).mechanics(),
+                "monastery IV adds the first coordination pair (guard + frenzy)");
+        assertTrue(camp.encounterBudget().get(5).mechanics().isEmpty(),"the staged boss tier stays mechanic-free");
+        assertTrue(monastery.encounterBudget().get(5).mechanics().isEmpty());
+        for(var spec:loaded.entries().values())
+            for(var budget:spec.encounterBudget().values()) {
+                for(var id:budget.mechanics())assertNotNull(registry.def(id),spec.id()+" references unknown mechanic "+id);
+                if(!budget.mechanics().isEmpty())
+                    assertEquals(6,budget.mechanicNoneWeight(),spec.id()+" keeps plain mobs common");
+            }
+        // Production mechanic draws stay deterministic and capped with the real registry.
+        for(long seed=1;seed<=60;seed++) {
+            for(var budget:List.of(camp.encounterBudget().get(4),monastery.encounterBudget().get(3),monastery.encounterBudget().get(4))) {
+                var plan=EncounterBudget.select(budget,seed,0,10,"default",registry);
+                assertEquals(plan,EncounterBudget.select(budget,seed,0,10,"default",registry));
+                for(int i=0;i<plan.squad().size();i++) {
+                    int cap=(plan.squadRoles().get(i).equals("elite")?2:1)-registry.nativeCount(plan.squad().get(i));
+                    assertTrue(plan.squadMechanics().get(i).size()<=cap);
+                }
+            }
+        }
     }
 
     @Test void environmentsMatchTheDocumentedModesAndDevBaseline() throws Exception {
