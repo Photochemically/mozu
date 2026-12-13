@@ -50,15 +50,40 @@ class EncounterEcosystemTest {
     @Test void environmentRestrictionsExcludeRolesDeterministically() {
         var cfg=new EncounterBudget.Config(12,Map.of(
                 "melee",role("melee",1,1,6,"minecraft:zombie"),
-                "control",roleEnv("control",1,1,2,Set.of("water"),"born_in_chaos_v1:bone_imp")));
+                "mobile",roleEnv("mobile",1,1,2,Set.of("water"),"born_in_chaos_v1:bone_imp")));
         var dry=EncounterBudget.select(cfg,42,0,8,"default");
         assertFalse(dry.squad().contains("born_in_chaos_v1:bone_imp"),"water-only role stays out of dry ground");
         var wet=EncounterBudget.select(cfg,42,0,8,"water");
         assertTrue(wet.squad().contains("born_in_chaos_v1:bone_imp"),"water environment admits the test role");
         var waterOnly=new EncounterBudget.Config(4,Map.of(
-                "control",roleEnv("control",2,1,2,Set.of("water"),"born_in_chaos_v1:bone_imp")));
+                "mobile",roleEnv("mobile",2,1,2,Set.of("water"),"born_in_chaos_v1:bone_imp")));
         assertTrue(EncounterBudget.select(waterOnly,42,0,8,"default").squad().isEmpty(),
                 "environment exclusion can under-fill to an empty squad instead of forcing a mismatch");
+    }
+
+    @Test void roleEligibilityMatchesTheReviewedMechanisms() {
+        assertTrue(EncounterPolicy.reviewedRole("melee","minecraft:zombie"));
+        assertTrue(EncounterPolicy.reviewedRole("ranged","minecraft:skeleton"));
+        assertTrue(EncounterPolicy.reviewedRole("mobile","minecraft:spider"));
+        assertTrue(EncounterPolicy.reviewedRole("mobile","born_in_chaos_v1:bone_imp"));
+        assertTrue(EncounterPolicy.reviewedRole("melee","born_in_chaos_v1:decrepit_skeleton"));
+        assertTrue(EncounterPolicy.reviewedRole("elite","born_in_chaos_v1:zombie_bruiser"));
+        assertTrue(EncounterPolicy.reviewedRole("elite","born_in_chaos_v1:door_knight"));
+        assertTrue(EncounterPolicy.reviewedRole("elite","born_in_chaos_v1:fallen_chaos_knight"));
+        assertTrue(EncounterPolicy.reviewedRole("boss","born_in_chaos_v1:fallen_chaos_knight"));
+        assertTrue(EncounterPolicy.reviewedRole("boss",BossEncounter.CALLER));
+        assertTrue(EncounterPolicy.reviewedRole("melee","born_in_chaos_v1:skeleton_thrasher"));
+        assertTrue(EncounterPolicy.reviewedRole("elite","born_in_chaos_v1:skeleton_thrasher"));
+        assertFalse(EncounterPolicy.reviewedRole("ranged","minecraft:zombie"),"zombies never hold ranged posts");
+        assertFalse(EncounterPolicy.reviewedRole("ranged","born_in_chaos_v1:decrepit_skeleton"),
+                "the scythe skeleton is not ranged-only reviewed");
+        assertFalse(EncounterPolicy.reviewedRole("ranged","minecraft:spider"),"spiders climb, they do not shoot");
+        assertFalse(EncounterPolicy.reviewedRole("elite","born_in_chaos_v1:bone_imp"),"bone imp stays a mobile pick");
+        assertFalse(EncounterPolicy.reviewedRole("boss","minecraft:zombie"),"vanilla mobs never head a boss role");
+        assertFalse(EncounterPolicy.reviewedRole("boss","born_in_chaos_v1:skeleton_thrasher"),"thrashers are elites, not bosses");
+        assertFalse(EncounterPolicy.reviewedRole("elite",BossEncounter.CALLER),"the staged caller is boss-only");
+        assertFalse(EncounterPolicy.reviewedRole("melee","born_in_chaos_v1:siamese_skeletons"),"held entities stay out");
+        assertFalse(EncounterPolicy.reviewedRole("control","minecraft:zombie"),"control stays empty until a control mob is reviewed");
     }
 
     @Test void squadRolesFollowTheDrawOrderForBossTagging() {

@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-13",
+  "scope": "2026-12-13 third pass. Bytecode re-review of the six held BiC entities and the four Mutant Monsters mutants against the pinned local jars; decisions feed the production budgets and the role-eligibility table. Not in-game acceptance.",
+  "jars": {
+    "born_in_chaos": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+    "bicSha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+    "mutant_monsters": "MutantMonsters-v8.0.8-1.20.1-Forge.jar",
+    "mmSha256": "9a1835dd388a04c37acb1384e7c39650804103b3dd9d4b3910fd49022d18a4bf"
+  },
+  "heldBic": [
+    {
+      "entity": "born_in_chaos_v1:siamese_skeletons",
+      "verdict": "held",
+      "evidence": "SiameseskeletonsticProcedure splits at <=10 HP: EntityType.m_262496_ creates SIAMESE_SKELETONSLEFT and SIAMESE_SKELETONSRIGHT with MobSpawnType.MOB_SUMMONED, then the parent is discarded (m_146870_) and possibly ignited/killed.",
+      "reason": "The two split children are MOB_SUMMONED but outside any quota ledger. Routing them through the shared summon cap (bone_imp_minion/maggot) could starve the split when boss minions hold the quota: the parent discards unconditionally, so denied children lose the encounter. Needs a dedicated split-family ledger or isolated runtime observation before admission."
+    },
+    {
+      "entity": "born_in_chaos_v1:skeleton_demoman",
+      "verdict": "held",
+      "evidence": "PhantomBombEntityPriObnovlieniiTikaSushchnostiProcedure and PhantomBombProjectileKoghdaSnariadPopadaietVBlokProcedure both call Level.m_254849_ with aconst_null (no source entity), float 4.0f radius, ExplosionInteraction.TNT.",
+      "reason": "The bomb explosion has a null source, so it takes the ownerless-TNT semantics: the bridge keeps ownerless explosions vanilla for redstone contraptions, and the pocket environment protection only clears non-player-owned explosions. These bombs therefore destroy terrain inside pockets. Never admit while this holds."
+    },
+    {
+      "entity": "born_in_chaos_v1:firelight",
+      "verdict": "held",
+      "evidence": "FirelightDeathTimeIsReachedProcedure checks the block below (m_8055_/m_60815_) and calls LevelAccessor.m_7731_ with Blocks.f_50083_ (FIRE).",
+      "reason": "A direct block write, not an explosion, griefing event or destroy path. All three environment-protection layers are bypassed; fire can spread inside pockets."
+    },
+    {
+      "entity": "born_in_chaos_v1:phantom_creeper",
+      "verdict": "held",
+      "evidence": "PhantomCreeperKoghdaSushchnostRanienaProcedure can create PHANTOM_CREEPER_COPY twice (EntityType.m_262496_, MobSpawnType.MOB_SUMMONED) and discards the parent (m_146870_).",
+      "reason": "The first-generation squad member replaces itself with untagged copies: the pinned-squad identity is lost and the copies are not persistence-required. The stealth explosion balance also lacks runtime observation. Copies stay un-ledgered because the parent never enters."
+    },
+    {
+      "entity": "born_in_chaos_v1:nightmare_stalker",
+      "verdict": "held",
+      "evidence": "NightmareStalkerGonProcedure ends with Entity.m_146870_ (discard); NightmareStalkerDamProcedure carries further removal logic.",
+      "reason": "Active self-removal paths with no safe terminal identity: a budget slot can vanish without a death, losing points and confusing persistence. Keep held."
+    },
+    {
+      "entity": "born_in_chaos_v1:restless_spirit",
+      "verdict": "held",
+      "evidence": "SpiritGonProcedure ends with Entity.m_146870_ (discard).",
+      "reason": "Self-discard path; same persistence hazard as nightmare_stalker. Keep held."
+    }
+  ],
+  "mutantMonsters": [
+    {
+      "entity": "mutantmonsters:mutant_zombie",
+      "verdict": "deferred",
+      "evidence": "SeismicWave.affectBlocks calls Level.m_46597_ (setBlock) and Level.m_46961_ (destroyBlock) directly, outside any Explosion; ZombieResurrection.update raises zombies with MobSpawnType.MOB_SUMMONED via Zombie.finalizeSpawn.",
+      "reason": "The seismic wave rewrites blocks outside the explosion guard, and resurrections add un-ledgered summons beyond the budget. Runtime-only verdict."
+    },
+    {
+      "entity": "mutantmonsters:mutant_skeleton",
+      "verdict": "deferred",
+      "evidence": "Registers MutantSkeletonBodyPart multipart parts (non-Mob part entities) and multi-arm shooting.",
+      "reason": "Parts bypass the hostile census (not Mobs) and multi-arm volleys need in-pocket combat observation. Runtime-only verdict."
+    },
+    {
+      "entity": "mutantmonsters:mutant_creeper",
+      "verdict": "deferred",
+      "evidence": "MutatedExplosion extends net.minecraft.world.level.Explosion and calls CommonAbstractions.onExplosionDetonate (the Forge detonate hook); the creeper also throws CreeperMinionEgg entities that add CreeperMinion via Level.m_7967_ (addFreshEntity).",
+      "reason": "Terrain damage is interceptable by the bridge guard because the mutated explosion fires the Forge detonate event, but minion spawns bypass the shared summon ledger and the mass-explosion scale is unverified. Conditional candidate for a later runtime batch, not this round."
+    },
+    {
+      "entity": "mutantmonsters:mutant_enderman",
+      "verdict": "deferred",
+      "evidence": "teleportByChance/teleportToEntity/teleportRandomly and teleportAttack (moves the target) plus EndersoulFragment spawns that can become EndersoulClone.",
+      "reason": "Player-position hijack and un-ledgered clone summons need runtime checks inside pockets. Runtime-only verdict."
+    }
+  ],
+  "admittedBicForBudgets": [
+    "born_in_chaos_v1:zombie_bruiser",
+    "born_in_chaos_v1:decrepit_skeleton",
+    "born_in_chaos_v1:door_knight",
+    "born_in_chaos_v1:fallen_chaos_knight",
+    "born_in_chaos_v1:supreme_bonescaller",
+    "born_in_chaos_v1:bone_imp",
+    "born_in_chaos_v1:skeleton_thrasher"
+  ],
+  "roleEligibility": {
+    "minecraft:zombie": ["melee"],
+    "minecraft:skeleton": ["ranged"],
+    "minecraft:spider": ["mobile"],
+    "minecraft:cave_spider": ["mobile"],
+    "born_in_chaos_v1:zombie_bruiser": ["melee", "elite"],
+    "born_in_chaos_v1:decrepit_skeleton": ["melee"],
+    "born_in_chaos_v1:door_knight": ["melee", "elite"],
+    "born_in_chaos_v1:fallen_chaos_knight": ["elite", "boss"],
+    "born_in_chaos_v1:supreme_bonescaller": ["boss"],
+    "born_in_chaos_v1:bone_imp": ["mobile"],
+    "born_in_chaos_v1:skeleton_thrasher": ["melee", "elite"]
+  }
+}

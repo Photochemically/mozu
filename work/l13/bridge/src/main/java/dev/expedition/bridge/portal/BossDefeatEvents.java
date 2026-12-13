@@ -63,11 +63,12 @@ public final class BossDefeatEvents {
     }
 
     private static boolean trackedCaller(Mob mob) {
-        return mob.level().dimension().equals(ModDimensions.DUNGEON) && BossEncounter.CALLER.equals(type(mob))
-                && BossEncounter.CALLER.equals(mob.getPersistentData().getCompound(KEY).getString("Root"));
+        return BossPhaseGate.trackedCaller(mob.level().dimension().equals(ModDimensions.DUNGEON),
+                type(mob),mob.getPersistentData().getCompound(KEY).getString("Root"));
     }
 
     // Lethal overkill must still allow stage two. Never cancel the final stage's death.
+    // The pure gate is the same decision BossPhaseGate.trackedCaller: the owner must also resolve.
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void preventSkippedPhase(LivingDeathEvent event) {
         if(event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level && trackedCaller(mob)
@@ -80,13 +81,13 @@ public final class BossDefeatEvents {
     /** Hook the actual 1.7.5 transformation, never guess a parent from proximity or time. */
     public static boolean transition(Entity entity) {
         if(!(entity instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)
-                || !trackedCaller(mob) || mob.getHealth()>15)return false;
+                || !trackedCaller(mob) || !BossPhaseGate.transitionEligible(mob.getHealth()))return false;
         if(!mob.isAlive())return true;
         var tag=mob.getPersistentData().getCompound(KEY);
         var p=owner(level,mob,tag);
         if(p==null)return true; // Never spawn an unbound successor if the directory cannot be resolved.
-        if(tag.getLong("RetryAfter")>level.getGameTime())return true;
-        tag.putLong("RetryAfter",level.getGameTime()+20);
+        if(BossPhaseGate.retryBlocked(tag.getLong("RetryAfter"),level.getGameTime()))return true;
+        tag.putLong("RetryAfter",BossPhaseGate.nextRetry(level.getGameTime()));
         var next=BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(BossEncounter.STAGE_TWO));
         if(next.isEmpty())return true;
         var pos=mob.blockPosition();

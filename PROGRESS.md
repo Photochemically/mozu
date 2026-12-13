@@ -1,5 +1,17 @@
 # 实际开发进度
 
+## 2026-12-13 地牢怪物预算正式化与候选池复审（离线，未安装）
+
+地牢怪物预算与角色池机制已写入首批正式配置：商人营地 IV 级 14 点（僵尸近战 + 重装骷髅精英）、V 级 10 点（召骨首领）；修道院 III 级 20 点（近战+远程+机动混合）、IV 级 26 点（近战+远程+僵尸劫徒精英）、V 级 12 点（召骨首领）。营地 I～III 与修道院 I～II 保留已实机验收的普通名册与替代，固定测试门 camp_i/ii/iii、monastery_ii、camp_respawn/elite/boss/budget 均不变。
+
+候选池收敛为逐实体的角色资格表（EncounterPolicy.ROLE_ELIGIBILITY）：僵尸/巫妖骷髅/门骑士/重装骷髅任近战（后三者兼精英）、骷髅只任远程、蜘蛛/洞蜘蛛/骨妖只任机动、混沌堕骑任精英或首领、召骨首领仅首领；control 暂无已审实体。未审核或隔离实体配置期即拒绝。
+
+六种 BiC 暂缓实体经字节码复审继续隔离并补全证据：爆破工幻影炸弹爆炸源为 null（无主 TNT 语义，绕过非玩家爆炸拦截）；Firelight 死亡直写火焰；孪生骷髅分裂子体与共享召唤额度冲突（父体无条件丢弃，额度满时子体被拒即丢失遭遇）；幻影苦力怕复制后丢弃父体；夜魇与游魂存在主动 discard。MM 四种突变怪继续延后实机（震波直写方块、多部件连射、变异爆炸走 Forge 起爆钩但仆从无账本、末影人位置劫持）。证据见 [monster-candidate-review-20261213.json](work/l13/audit/monster-candidate-review-20261213.json)。
+
+新增按实例召唤额度账本（SummonQuotaLedger）：真实召唤、额度拒绝（TOTAL/TYPE/SUMMON_CAP）与最终入场分列，审计快照门户行导出 summonQuota；决策管线由 SummonQuotaLedgerTest 独立验证。首领转阶段判定抽为 BossPhaseGate 纯函数，首阶段致命伤保留、20 刻重试窗口与恢复调度由 BossPhaseGateTest 回归覆盖。
+
+全量 Gradle 离线构建通过：138 类 680 项，失败、错误、跳过均为 0（含 MOZU_BIC_JAR 真实字节码契约核查）。JAR 1110885 字节，SHA-256 `954072DA607AE7BA0D089C635FAEF43FAAD3BBF615B29D91A8B82B0010D8F851`。见[构建回执](work/l13/audit/production-budget-build.json)。未安装、未启动游戏；正式候选池与自然入口保持关闭。生产预算数值均为初定、可配置，待下一轮隔离实测按体验调参；Codex 的地牢生成性能调度（182a6e5）未改动。
+
 ## 2026-12-13 WDA 首次生成优化（离线）
 
 [WDA 首次生成优化](work/l13/WDA_RUNTIME_BATCH1.md#pacing-20261213)已接入空闲时间调度、限量预取和队列耗时统计。先跑 17 项定向测试，再完成带 BiC 合约检查的 Gradle 离线构建、打包和重映射。136 类 669 项，新增 12 项，失败、错误、跳过均为 0。见[构建回执](work/l13/audit/wda-generation-pacing-build.json)。

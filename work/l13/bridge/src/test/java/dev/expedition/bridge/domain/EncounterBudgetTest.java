@@ -97,12 +97,12 @@ class EncounterBudgetTest {
     }
 
     @Test void rolePickIsDeterministicPerDraw() {
-        var role=new EncounterBudget.Role("ranged",2,1,3,List.of("minecraft:skeleton","minecraft:zombie"));
+        var role=new EncounterBudget.Role("melee",1,1,3,List.of("minecraft:zombie","born_in_chaos_v1:zombie_bruiser"));
         var seen=new HashSet<String>();
         for(int draw=0;draw<40;draw++) {
             var pick=role.pick(20261104L,draw);
             assertEquals(pick,role.pick(20261104L,draw),"same draw index never re-rolls");
-            assertTrue(List.of("minecraft:skeleton","minecraft:zombie").contains(pick));
+            assertTrue(List.of("minecraft:zombie","born_in_chaos_v1:zombie_bruiser").contains(pick));
             seen.add(pick);
         }
         assertTrue(seen.size()>1,"draws spread across the role entities");

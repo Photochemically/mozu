@@ -73,13 +73,31 @@ public final class EncounterPolicy {
             "born_in_chaos_v1:skeleton_demoman","born_in_chaos_v1:firelight");
     static boolean knownSnapshotMob(String id) { return SNAPSHOT_MOBS.contains(id); }
 
+    /**
+     * Reviewed budget mobs per combat role (2026-12-13 production batch). Only reviewed mobs can
+     * enter budget pools, and each mob is restricted to the roles its mechanisms support:
+     * plain spiders climb instead of holding ranged posts, the scythe skeleton is not a
+     * ranged-only pick, the bruiser/knight/thrasher are melee elites, the knight family may head
+     * a boss role, and the staged Bonescaller is boss-only. Unknown or quarantined ids have no
+     * entries and can never pass. Control roles stay empty until a reviewed control mob exists.
+     */
+    private static final Map<String,Set<String>> ROLE_ELIGIBILITY=Map.ofEntries(
+            Map.entry("minecraft:zombie",Set.of("melee")),
+            Map.entry("minecraft:skeleton",Set.of("ranged")),
+            Map.entry("minecraft:spider",Set.of("mobile")),
+            Map.entry("minecraft:cave_spider",Set.of("mobile")),
+            Map.entry("born_in_chaos_v1:zombie_bruiser",Set.of("melee","elite")),
+            Map.entry("born_in_chaos_v1:decrepit_skeleton",Set.of("melee")),
+            Map.entry("born_in_chaos_v1:door_knight",Set.of("melee","elite")),
+            Map.entry("born_in_chaos_v1:fallen_chaos_knight",Set.of("elite","boss")),
+            Map.entry("born_in_chaos_v1:supreme_bonescaller",Set.of("boss")),
+            Map.entry("born_in_chaos_v1:bone_imp",Set.of("mobile")),
+            Map.entry("born_in_chaos_v1:skeleton_thrasher",Set.of("melee","elite")));
+
     public static boolean reviewedRole(String role,String id) {
-        if(role==null || !EncounterBudget.ROLES.contains(role))return false;
-        if(!reviewedBudgetMob(id))return false;
-        if(BossEncounter.CALLER.equals(id))return "boss".equals(role);
-        return !"boss".equals(role) || id.startsWith("minecraft:")
-                || "born_in_chaos_v1:fallen_chaos_knight".equals(id)
-                || "born_in_chaos_v1:skeleton_thrasher".equals(id);
+        if(role==null || id==null || !EncounterBudget.ROLES.contains(role))return false;
+        var allowed=ROLE_ELIGIBILITY.get(id);
+        return allowed!=null && allowed.contains(role) && reviewedBudgetMob(id);
     }
 
     public static void validateBudget(EncounterBudget.Config budget) {

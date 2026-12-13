@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class EcosystemRegressionTest {
     @Test void evenRoleAndEntityPoolsDoNotShareParity() {
         var cfg=new EncounterBudget.Config(4,Map.of(
-                "melee",new EncounterBudget.Role("melee",1,1,4,List.of("minecraft:zombie","minecraft:spider")),
-                "ranged",new EncounterBudget.Role("ranged",1,1,4,List.of("minecraft:skeleton","minecraft:cave_spider"))));
+                "melee",new EncounterBudget.Role("melee",1,1,4,List.of("minecraft:zombie","born_in_chaos_v1:zombie_bruiser")),
+                "mobile",new EncounterBudget.Role("mobile",1,1,4,List.of("minecraft:spider","minecraft:cave_spider"))));
         var counts=new TreeMap<String,Integer>();
         for(int seed=0;seed<10000;seed++)for(String id:EncounterBudget.select(cfg,seed,0,4).squad())
             counts.merge(id,1,Integer::sum);
@@ -77,7 +77,8 @@ class EcosystemRegressionTest {
         assertFalse(BossEncounter.terminal(root,last,true,false));
         assertFalse(BossEncounter.terminal(root,"minecraft:zombie",true,true));
         assertTrue(BossEncounter.terminal(root,last,true,true));
-        assertTrue(BossEncounter.terminal("minecraft:zombie","minecraft:zombie",true,true));
+        assertTrue(BossEncounter.terminal("born_in_chaos_v1:fallen_chaos_knight",
+                "born_in_chaos_v1:fallen_chaos_knight",true,true));
         assertNull(BossEncounter.encounterIdFromTag(BossEncounter.TAG_PREFIX+"budget_boss_-1"));
     }
 }

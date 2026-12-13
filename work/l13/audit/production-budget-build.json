@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-13",
+  "baseCommit": "182a6e5",
+  "scope": "Formal encounter budgets for merchant_campsite and monastery, role-eligibility table, summon quota ledger and boss phase gates",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "buildTask": "--offline --no-daemon build",
+  "build": "SUCCESS",
+  "testsRunForThisBuild": 680,
+  "testClasses": 138,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "bicContract": "BiC 1.7.5 bytecode check included (MOZU_BIC_JAR)",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1110885,
+  "sha256": "954072DA607AE7BA0D089C635FAEF43FAAD3BBF615B29D91A8B82B0010D8F851",
+  "productionBudgets": {
+    "merchant_campsite": {
+      "4": "budget 14: melee zombie cost1/weight2/cap4 + elite skeleton_thrasher cost4/weight1/cap2",
+      "5": "budget 10: boss supreme_bonescaller cost10/weight1/cap1"
+    },
+    "monastery": {
+      "3": "budget 20: melee zombie cost1/weight3/cap6 + ranged skeleton cost2/weight2/cap4 + mobile spider cost2/weight1/cap2",
+      "4": "budget 26: melee zombie cost1/weight2/cap5 + ranged skeleton cost2/weight2/cap3 + elite zombie_bruiser cost3/weight1/cap2",
+      "5": "budget 12: boss supreme_bonescaller cost12/weight1/cap1"
+    },
+    "tierIdentity": "I safe, II basic combat, III mixed combat, IV elites, V staged boss; camp I..III and monastery I..II keep the runtime-verified plain rosters"
+  },
+  "roleEligibility": "per-entity role table in EncounterPolicy.ROLE_ELIGIBILITY; quarantined and unreviewed ids have no entries",
+  "candidateReview": "audit/monster-candidate-review-20261213.json (six held BiC stay held with new bytecode evidence; four MM stay deferred)",
+  "summonQuota": {
+    "ledger": "SummonQuotaLedger per managed pocket, exported as portal row summonQuota in audit snapshots",
+    "distinguishes": "attempts, joined (final entries), allowed, rejectedTotalCap, rejectedTypeCap, rejectedSummonCap"
+  },
+  "bossPhase": {
+    "gates": "BossPhaseGate pure functions used by BossDefeatEvents",
+    "regressions": "first-phase lethal preservation, 20-tick retry window, recovery schedule and terminal matrix in BossPhaseGateTest"
+  },
+  "runtime": {
+    "installed": false,
+    "gameStarted": false,
+    "formalCatalog": false,
+    "naturalEntrances": false
+  }
+}

@@ -138,10 +138,54 @@ class FormalTierBaselineTest {
                     assertEquals(Map.of(2,List.of("minecraft:zombie")),spec.encounterReplacements(),
                             "monastery tier II reuses the runtime-verified zombie replacement roster");
                 } else assertTrue(spec.encounterReplacements().isEmpty(),name+" has no replacement roster yet");
-                assertTrue(spec.encounterBudget().isEmpty(),
-                        name+" has no production point budget until the sample is validated");
+                // 2026-12-13 production budgets: camp IV/V and monastery III/IV/V; the other NPC
+                // buildings stay drop-only until their budgets are designed.
+                var budgets=spec.encounterBudget();
+                if(name.equals("merchant_campsite"))
+                    assertEquals(Set.of(4,5),budgets.keySet(),"camp keeps the runtime-verified I..III rosters, budgets start at IV");
+                else if(name.equals("monastery"))
+                    assertEquals(Set.of(3,4,5),budgets.keySet(),"monastery budgets cover mixed III, elite IV and boss V");
+                else assertTrue(budgets.isEmpty(),name+" has no production point budget yet");
+                budgets.values().forEach(EncounterPolicy::validateBudget);
             }
         }
+    }
+
+    @Test void productionBudgetsFollowTheTierIdentityAndStayDeterministic() throws Exception {
+        var loaded=load();
+        var camp=loaded.entries().get("expedition_bridge:merchant_campsite");
+        var monastery=loaded.entries().get("expedition_bridge:monastery");
+        // IV introduces elites without exceeding the caps; the boss budget is exactly one staged caller.
+        for(long seed=1;seed<=40;seed++) {
+            var iv=EncounterBudget.select(camp.encounterBudget().get(4),seed,0,10);
+            assertFalse(iv.squad().isEmpty());
+            assertTrue(iv.usedBudget()<=14);
+            assertTrue(iv.byRole().getOrDefault("melee",0)<=4);
+            assertTrue(iv.byRole().getOrDefault("elite",0)<=2);
+            assertEquals(List.of(BossEncounter.CALLER),
+                    EncounterBudget.select(camp.encounterBudget().get(5),seed,0,10).squad(),
+                    "the V-tier budget always fields exactly the staged boss");
+        }
+        for(long seed=1;seed<=40;seed++) {
+            var iii=EncounterBudget.select(monastery.encounterBudget().get(3),seed,0,20);
+            assertFalse(iii.squad().isEmpty());
+            assertTrue(iii.byRole().getOrDefault("melee",0)<=6);
+            assertTrue(iii.byRole().getOrDefault("ranged",0)<=4);
+            assertTrue(iii.byRole().getOrDefault("mobile",0)<=2);
+            var iv=EncounterBudget.select(monastery.encounterBudget().get(4),seed,0,20);
+            assertFalse(iv.squad().isEmpty());
+            assertTrue(iv.byRole().getOrDefault("melee",0)<=5);
+            assertTrue(iv.byRole().getOrDefault("ranged",0)<=3);
+            assertTrue(iv.byRole().getOrDefault("elite",0)<=2);
+            assertEquals(List.of(BossEncounter.CALLER),
+                    EncounterBudget.select(monastery.encounterBudget().get(5),seed,0,20).squad(),
+                    "the monastery V-tier budget always fields exactly the staged boss");
+        }
+        // Same seed and inputs never re-roll the production squads.
+        var a=EncounterBudget.select(camp.encounterBudget().get(4),20261104L,0,10);
+        assertEquals(a,EncounterBudget.select(camp.encounterBudget().get(4),20261104L,0,10));
+        var b=EncounterBudget.select(monastery.encounterBudget().get(3),20261104L,0,20);
+        assertEquals(b,EncounterBudget.select(monastery.encounterBudget().get(3),20261104L,0,20));
     }
 
     @Test void environmentsMatchTheDocumentedModesAndDevBaseline() throws Exception {

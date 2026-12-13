@@ -157,8 +157,12 @@ class AcceptanceFixturesTest {
         assertEquals(AcceptanceFixtures.DEFAULT_SEED,record.seed());
         var camp=AcceptanceFixtures.all().stream().filter(f->f.id().equals("camp_iii")).findFirst().orElseThrow();
         assertEquals(record.selection().content().target(),camp.choice().content().target());
-        // camp_iii keeps the plain runtime-validated roster and no budget.
-        assertTrue(camp.choice().content().encounterBudget().isEmpty(),"production camp entry stays budget-free until sample validation");
+        // camp_iii keeps the plain runtime-validated roster and no budget at tier III;
+        // the production entry formalizes budgets at IV (elite) and V (boss) only.
+        assertNull(camp.choice().content().encounterBudget().get(3),
+                "tier III keeps the plain runtime-validated roster for the camp_iii regression gate");
+        assertNotNull(camp.choice().content().encounterBudget().get(4),"production camp IV carries the elite budget");
+        assertNotNull(camp.choice().content().encounterBudget().get(5),"production camp V carries the boss budget");
         assertTrue(EncounterPolicy.replacesDroppedEntities(camp.choice().content(),3));
     }
 

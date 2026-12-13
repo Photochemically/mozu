@@ -49,5 +49,20 @@
       "minecraft:zombie",
       "minecraft:skeleton"
     ]
+  },
+  "encounter_budget": {
+    "4": {
+      "budget": 14,
+      "roles": {
+        "melee": { "cost": 1, "weight": 2, "cap": 4, "entities": ["minecraft:zombie"] },
+        "elite": { "cost": 4, "weight": 1, "cap": 2, "entities": ["born_in_chaos_v1:skeleton_thrasher"] }
+      }
+    },
+    "5": {
+      "budget": 10,
+      "roles": {
+        "boss": { "cost": 10, "weight": 1, "cap": 1, "entities": ["born_in_chaos_v1:supreme_bonescaller"] }
+      }
+    }
   }
 }

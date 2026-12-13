@@ -1,6 +1,7 @@
 package dev.expedition.bridge.portal;
 
 import com.mojang.logging.LogUtils;
+import com.google.gson.JsonObject;
 import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.content.PocketIdentity;
 import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
@@ -114,7 +115,7 @@ public final class InstanceSpawnGuard {
 
     @SubscribeEvent
     public void stopped(ServerStoppedEvent event) {
-        rates.clear();cachedRoster=null;PocketCensus.reset();
+        rates.clear();cachedRoster=null;PocketCensus.reset();summonLedgers.clear();
     }
 
     @SubscribeEvent
@@ -140,7 +141,15 @@ public final class InstanceSpawnGuard {
         var counts=PocketCensus.get(level,portal).count(id);
         var decision=PocketPopulation.limit(counts,roster.capsFor(door),tier,id,true);
         SpawnGuardCounters.summon(decision);
+        summonLedgers.computeIfAbsent(portal.id(),key->new SummonQuotaLedger()).record(decision,decision!=Vote.ALLOW);
         if(decision!=Vote.ALLOW)event.setCanceled(true);
+    }
+
+    /** Per-instance shared-summon admission ledger for audit snapshots; empty when untouched. */
+    private static final Map<UUID,SummonQuotaLedger> summonLedgers=new HashMap<>();
+    public static JsonObject summonLedger(UUID portalId) {
+        var ledger=summonLedgers.get(portalId);
+        return ledger==null ? SummonQuotaLedger.empty() : ledger.snapshot();
     }
 
     public static String doorKey(PortalRecord owner) {

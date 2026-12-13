@@ -48,6 +48,7 @@ public final class StateAuditSnapshot {
             var visitors=new JsonArray();p.livingVisitors().stream().sorted().forEach(id->visitors.add(id.toString()));row.add("livingVisitors",visitors);
             var exits=new JsonArray();p.exits().stream().sorted(Comparator.comparing(PortalRecord.Site::key)).forEach(s->exits.add(site(s)));row.add("exits",exits);
             var bosses=new JsonArray();p.defeatedBosses().stream().sorted().forEach(bosses::add);row.add("recordedDefeatedBossIds",bosses);
+            row.add("summonQuota",dev.expedition.bridge.portal.InstanceSpawnGuard.summonLedger(p.id()));
             row.addProperty("hasConfirmedArrival",p.visits().enteredBefore());row.addProperty("allParticipantsSafelyExited",p.visits().allSafelyExited());
             var links=new JsonArray();p.internalLinks().entrySet().stream().sorted(Comparator.comparing(e->e.getKey().key())).forEach(e->{
                 var link=new JsonObject();link.add("source",site(e.getKey()));link.add("target",site(e.getValue()));links.add(link);
