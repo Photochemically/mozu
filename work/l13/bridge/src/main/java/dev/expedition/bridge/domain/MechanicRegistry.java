@@ -21,6 +21,8 @@ public final class MechanicRegistry {
     private static final Set<String> SUPPORTED=Set.of("guard","frenzy","armor","tough","tough_rare","strong");
     private static final Set<String> STATS=Set.of("armor","tough","tough_rare","strong");
     public static final int MAX_ACTIVE=2;
+    public static final int MAX_GUARDED_UNITS=3;
+    public static final int THIRD_LINK_COST=1;
 
     /** One mechanic definition: cost, draw weight, allowed roles and explicit conflicts. */
     public record Def(String id,int cost,int weight,Set<String> roles,Set<String> conflicts) {

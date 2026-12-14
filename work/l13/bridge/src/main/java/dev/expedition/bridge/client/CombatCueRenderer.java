@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.expedition.bridge.ExpeditionBridge;
 import dev.expedition.bridge.portal.CombatCue;
+import dev.expedition.bridge.portal.MechanicState;
 import dev.expedition.bridge.portal.CombatCueChannel;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -125,7 +126,7 @@ public final class CombatCueRenderer {
             for(var v:visible.values()) {
                 UUID id=v.timeline.cue().activeGuard();
                 var guard=id==null?null:visible.get(id);
-                if(guard!=null && guard.timeline.cue().guard() && v.feet.distanceToSqr(guard.feet)<=64)
+                if(guard!=null && guard.timeline.cue().guard() && v.feet.distanceToSqr(guard.feet)<=MechanicState.GUARD_RADIUS_SQUARED)
                     link(stack,camera,v,guard,time);
                 badges(stack,camera,mc.font,v,focus==v.mob,time);
             }

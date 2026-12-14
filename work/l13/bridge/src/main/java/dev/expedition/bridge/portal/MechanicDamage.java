@@ -11,7 +11,11 @@ final class MechanicDamage {
 
     record Hit(float damage,double absorbed) {
         boolean accepted(LivingDamageEvent event) {
-            return !event.isCanceled() && event.getAmount()>0 && Float.isFinite(event.getAmount());
+            // A zero deliberately quoted by this mechanic must spend the last armor.
+            // Cancellation or an unrelated listener zeroing a normal hit still vetoes it.
+            float actual=event.getAmount();
+            return !event.isCanceled() && Float.isFinite(actual)
+                    && (actual>0 || (actual==0 && damage==0 && absorbed>0));
         }
         double commitArmor(LivingDamageEvent event,CompoundTag state) {
             if(!accepted(event) || absorbed<=0)return 0;
@@ -27,7 +31,8 @@ final class MechanicDamage {
         double value=strong?incoming*MechanicState.STRONG_MULTIPLIER:incoming;
         if(guard)value*=1-MechanicState.GUARD_REDUCTION;
         double absorbed=MechanicState.armorShare(armor,value);
-        return new Hit((float)Math.min(Float.MAX_VALUE,value-absorbed),absorbed);
+        double health=MechanicState.armorHealthDamage(armor,value,absorbed);
+        return new Hit((float)Math.min(Float.MAX_VALUE,health),absorbed);
     }
 
     // If a single hit crosses both thresholds, still give the player a visible warning.

@@ -19,6 +19,7 @@ public final class AcceptanceFixtures {
             return switch(id) {
                 case "monastery_plain_iv","monastery_mech_iv" -> 20266816L;
                 case "monastery_guard_pair_iv" -> 20266881L;
+                case "monastery_guard_trio_iv" -> 20267168L;
                 default -> DEFAULT_SEED;
             };
         }
@@ -95,7 +96,9 @@ public final class AcceptanceFixtures {
             budgetGate("monastery_mech_iv",NaturalEntryPlan.Type.WARPED,4,"monastery",MONASTERY_MECH,
                     "IV级机制对照：守护、强壮、狂乱分属不同成员，种子 20266816"),
             budgetGate("monastery_guard_pair_iv",NaturalEntryPlan.Type.WARPED,4,"monastery",MONASTERY_MECH,
-                    "IV级守护跟随：一名守护者及两名受护队友，种子 20266881，以实放报告为准"));
+                    "IV级守护跟随：一名守护者及两名受护队友，种子 20266881，以实放报告为准"),
+            budgetGate("monastery_guard_trio_iv",NaturalEntryPlan.Type.WARPED,4,"monastery",MONASTERY_MECH,
+                    "IV级守护跟随：三名受护队友、第三人加价，种子 20267168，以实放报告为准"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {

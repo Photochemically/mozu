@@ -6,24 +6,50 @@ import java.util.*;
 /** Decisions use server game time, never the number of calls made by GoalSelector. */
 final class GuardFollowPlan {
     record Ally(UUID id, Vec3 pos) {}
-    record Aim(Ally first, Ally second) {
+    record Aim(Ally first, Ally second, Ally third) {
+        Aim(Ally first,Ally second) { this(first,second,null); }
         boolean shared() { return second!=null; }
-        Vec3 destination() { return destination(first.pos(),shared()?second.pos():null); }
-        static Vec3 destination(Vec3 a,Vec3 b) { return b==null?a:a.lerp(b,0.5); }
+        Set<UUID> group() {
+            return third==null?Set.of(first.id(),second.id()):Set.of(first.id(),second.id(),third.id());
+        }
+        Vec3 destination() {
+            if(second==null)return first.pos();
+            var a=first.pos();
+            var b=second.pos();
+            if(third==null)return a.lerp(b,0.5);
+            return center(a,b,third.pos());
+        }
+
+        // Smallest enclosing circle in the allies' plane. For a flat or obtuse triangle
+        // the longest side is a diameter. Acute triangles need the circumcenter.
+        private static Vec3 center(Vec3 a,Vec3 b,Vec3 c) {
+            var u=b.subtract(a);
+            var v=c.subtract(a);
+            if(u.dot(v)<=0)return b.lerp(c,0.5);
+            if(b.subtract(c).dot(u)<=0)return a.lerp(c,0.5);
+            if(c.subtract(b).dot(v)<=0)return a.lerp(b,0.5);
+            var normal=u.cross(v);
+            if(normal.lengthSqr()==0)return a.lerp(b,0.5);
+            var offset=v.cross(normal).scale(u.lengthSqr()).add(normal.cross(u).scale(v.lengthSqr()));
+            return a.add(offset.scale(0.5/normal.lengthSqr()));
+        }
         boolean reached(Vec3 pos) {
             return shared()?covered(pos,first.pos()) && covered(pos,second.pos())
+                    && (third==null || covered(pos,third.pos()))
                     :pos.distanceToSqr(first.pos())<=GuardFollowGoal.STOP_DISTANCE_SQUARED;
         }
         boolean sameTargets(Aim other) {
-            return other!=null && first.id().equals(other.first.id()) && shared()==other.shared()
-                    && (!shared() || second.id().equals(other.second.id()));
+            return other!=null && first.id().equals(other.first.id())
+                    && Objects.equals(id(second),id(other.second)) && Objects.equals(id(third),id(other.third));
         }
+        private static UUID id(Ally ally) { return ally==null?null:ally.id(); }
     }
 
     private static final double RANGE_SQ=MechanicState.GUARD_RADIUS_SQUARED;
     private static final int FAST_REPATH=4;
     private final Map<UUID,Long> failedUntil=new HashMap<>(2);
-    private long sharedRetry, nextScan, nextPath, fastPath;
+    private final Map<Set<UUID>,Long> groupRetry=new HashMap<>();
+    private long nextScan, nextPath, fastPath;
     private Vec3 lastDestination, progressOrigin;
     private long lastProgress;
     private UUID preferred;
@@ -31,26 +57,51 @@ final class GuardFollowPlan {
     private static boolean covered(Vec3 a,Vec3 b) { return a.distanceToSqr(b)<=RANGE_SQ; }
     boolean scanDue(long now) { return now>=nextScan; }
 
-    /** Inputs are the (at most two) living, loaded, still-bound allies within 24 blocks. */
+    /** Only currently loaded allies with existing paid links. Never search nearby mobs. */
     Aim choose(Vec3 origin,List<Ally> allies,boolean running,long now) {
         nextScan=now+GuardFollowGoal.SCAN_INTERVAL;
         failedUntil.values().removeIf(expiry->expiry<=now);
+        groupRetry.values().removeIf(expiry->expiry<=now);
         if(allies.isEmpty())return null;
-        Ally a=allies.get(0);
-        if(allies.size()==2) {
-            Ally b=allies.get(1);
-            // Once both are safe, never chase one out of the overlap.
-            if(covered(origin,a.pos()) && covered(origin,b.pos()))return null;
-            boolean failA=failedUntil.containsKey(a.id()),failB=failedUntil.containsKey(b.id());
-            if(!failA && !failB && now>=sharedRetry && a.pos().distanceToSqr(b.pos())<=4*RANGE_SQ)
-                return new Aim(a,b);
-            // Failed paths outrank preference. If both failed, release MOVE until a retry is due.
-            if(failA && failB)return null;
-            double da=origin.distanceToSqr(a.pos()),db=origin.distanceToSqr(b.pos());
-            if(failA || (!failB && preferSecond(a,b,da,db)))a=b;
-        } else if(failedUntil.containsKey(a.id()) && now<nextPath) {
-            return null;
+        if(allies.size()==1) {
+            var only=allies.get(0);
+            if(failedUntil.containsKey(only.id()) && now<nextPath)return null;
+            return single(origin,only,running);
         }
+        int safe=0;
+        for(var ally:allies)if(covered(origin,ally.pos()))safe++;
+        if(safe==allies.size())return null;
+        if(allies.size()==3 && failedUntil.isEmpty()) {
+            var triple=new Aim(allies.get(0),allies.get(1),allies.get(2));
+            if(viable(triple))return triple;
+        }
+        // Keep two safe allies rather than swapping one for another. A failed group
+        // backs off independently so a wall doesn't prevent trying a different pair.
+        if(safe>=2)return null;
+        Aim best=null;
+        double nearest=Double.POSITIVE_INFINITY;
+        Ally solo=null;
+        for(int i=0;i<allies.size();i++) {
+            var a=allies.get(i);
+            if(failedUntil.containsKey(a.id()))continue;
+            if(solo==null || preferSecond(solo,a,origin.distanceToSqr(solo.pos()),origin.distanceToSqr(a.pos())))solo=a;
+            for(int j=i+1;j<allies.size();j++) {
+                var b=allies.get(j);
+                if(failedUntil.containsKey(b.id()))continue;
+                var pair=new Aim(a,b);
+                if(!viable(pair))continue;
+                double distance=origin.distanceToSqr(pair.destination());
+                if(distance<nearest) { best=pair; nearest=distance; }
+            }
+        }
+        return best!=null?best:solo==null?null:single(origin,solo,running);
+    }
+
+    private boolean viable(Aim group) {
+        return !groupRetry.containsKey(group.group()) && group.reached(group.destination());
+    }
+
+    private Aim single(Vec3 origin,Ally a,boolean running) {
         double d=origin.distanceToSqr(a.pos());
         boolean continuing=running && a.id().equals(preferred);
         preferred=a.id();
@@ -65,7 +116,7 @@ final class GuardFollowPlan {
     }
 
     void failed(Aim aim,long now) {
-        if(aim.shared())sharedRetry=now+GuardFollowGoal.UNREACHABLE_RETRY;
+        if(aim.shared())groupRetry.put(aim.group(),now+GuardFollowGoal.UNREACHABLE_RETRY);
         else failedUntil.put(aim.first().id(),now+GuardFollowGoal.UNREACHABLE_RETRY);
         nextScan=now;
     }

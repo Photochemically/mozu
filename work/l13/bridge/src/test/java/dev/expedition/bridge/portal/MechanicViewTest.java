@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class MechanicViewTest {
 
     @Test void guardReductionIsActiveOnlyWhenTheGuardianIsAliveAndInRange() {
-        assertTrue(MechanicState.guardApplies(true,false,false,64));
+        assertTrue(MechanicState.guardApplies(true,false,false,100));
         assertFalse(MechanicState.guardApplies(false,false,false,1));
-        assertFalse(MechanicState.guardApplies(true,false,false,Math.nextUp(64.0)));
+        assertFalse(MechanicState.guardApplies(true,false,false,Math.nextUp(100.0)));
         assertFalse(MechanicState.guardApplies(true,true,false,1));
         assertFalse(MechanicState.guardApplies(true,false,true,1));
     }

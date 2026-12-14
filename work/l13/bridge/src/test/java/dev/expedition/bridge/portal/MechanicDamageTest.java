@@ -24,7 +24,38 @@ class MechanicDamageTest {
         event.setAmount(4);
         assertEquals(4,hit.commitArmor(event,state));
         assertEquals(1,state.getDouble("ArmorPool"));
-        assertEquals(7f,MechanicDamage.quote(8,false,false,1).damage());
+        assertEquals(0f,MechanicDamage.quote(8,false,false,1).damage());
+    }
+
+    @Test void breakBlocksExactlyOneHitAndCancellationPreservesThePool() {
+        for(float amount:new float[]{4,6,20,200}) {
+            var state=new CompoundTag();
+            state.putDouble("ArmorPool",2);
+            var hit=MechanicDamage.quote(amount,false,false,2);
+            assertEquals(0f,hit.damage());
+            assertEquals(2,hit.absorbed());
+            var event=new LivingDamageEvent(null,null,hit.damage()){
+                @Override public boolean isCancelable(){return true;}
+            };
+            event.setCanceled(true);
+            assertEquals(0,hit.commitArmor(event,state));
+            assertEquals(2,state.getDouble("ArmorPool"));
+            event.setCanceled(false);
+            assertTrue(hit.accepted(event));
+            assertEquals(2,hit.commitArmor(event,state));
+            assertEquals(0,state.getDouble("ArmorPool"));
+            assertEquals(0,hit.commitArmor(event,state));
+            assertEquals(amount,MechanicDamage.quote(amount,false,false,state.copy().getDouble("ArmorPool")).damage());
+        }
+    }
+
+    @Test void reductionComesBeforeTheBreakThreshold() {
+        var normal=MechanicDamage.quote(8,false,false,6);
+        assertEquals(4,normal.damage());
+        assertEquals(4,normal.absorbed());
+        assertEquals(2,MechanicDamage.quote(8,false,true,3).damage());
+        assertEquals(0,MechanicDamage.quote(8,true,true,3).damage());
+        assertEquals(0,MechanicDamage.quote(0,false,false,2).absorbed());
     }
 
     @Test void strongThenSingleGuardThenArmorUseFinalDamage() {

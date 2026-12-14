@@ -24,7 +24,7 @@ public final class GuardFollowGoal extends Goal {
     private final PathNavigation navigation;
     private final GuardFollowPlan plan=new GuardFollowPlan();
     private GuardFollowPlan.Aim aim;
-    private Mob first,second;
+    private Mob first,second,third;
 
     public GuardFollowGoal(Mob guardian) {
         this.guardian=guardian;
@@ -65,7 +65,7 @@ public final class GuardFollowGoal extends Goal {
 
     private void select(long now) {
         var level=(ServerLevel)guardian.level();
-        var options=new ArrayList<GuardFollowPlan.Ally>(2);
+        var options=new ArrayList<GuardFollowPlan.Ally>(MechanicState.MAX_GUARDED_UNITS);
         for(var id:MechanicState.guardedUnits(guardian)) {
             if(level.getEntity(id) instanceof Mob m && valid(m))options.add(ally(m));
         }
@@ -77,6 +77,7 @@ public final class GuardFollowGoal extends Goal {
         aim=next;
         first=aim==null?null:(Mob)level.getEntity(aim.first().id());
         second=aim==null || !aim.shared()?null:(Mob)level.getEntity(aim.second().id());
+        third=aim==null || aim.third()==null?null:(Mob)level.getEntity(aim.third().id());
     }
 
     @Override public boolean canUse() {
@@ -88,20 +89,21 @@ public final class GuardFollowGoal extends Goal {
 
     @Override public boolean canContinueToUse() {
         return aim!=null && freeToFollow() && valid(first) && (!aim.shared() || valid(second))
-                && !atDestination();
+                && (aim.third()==null || valid(third)) && !atDestination();
     }
 
     private boolean atDestination() {
         return second==null?guardian.distanceToSqr(first)<=STOP_DISTANCE_SQUARED
                 :guardian.distanceToSqr(first)<=MechanicState.GUARD_RADIUS_SQUARED
-                 && guardian.distanceToSqr(second)<=MechanicState.GUARD_RADIUS_SQUARED;
+                 && guardian.distanceToSqr(second)<=MechanicState.GUARD_RADIUS_SQUARED
+                 && (third==null || guardian.distanceToSqr(third)<=MechanicState.GUARD_RADIUS_SQUARED);
     }
 
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
     private void release() {
         aim=null;
-        first=second=null;
+        first=second=third=null;
         plan.invalidatePath();
     }
 
@@ -114,19 +116,24 @@ public final class GuardFollowGoal extends Goal {
         // Mob skips selector cleanup on alternate ticks. Stop as soon as a link or combat state changes.
         if(!canContinueToUse()) { stop(); return; }
         long now=guardian.level().getGameTime();
-        if(plan.scanDue(now))select(now);
-        if(aim==null)return;
+        if(plan.scanDue(now)) {
+            select(now);
+            if(!canContinueToUse()) { stop(); return; }
+        }
         guardian.getLookControl().setLookAt(first,10.0f,guardian.getMaxHeadXRot());
         if(plan.stalled(guardian.position(),now)) { fail(now); return; }
-        Vec3 destination=GuardFollowPlan.Aim.destination(first.position(),second==null?null:second.position());
+        // Re-evaluate moving targets between scans, including a third ally leaving the overlap.
+        aim=new GuardFollowPlan.Aim(ally(first),second==null?null:ally(second),third==null?null:ally(third));
+        Vec3 destination=aim.destination();
+        if(aim.shared() && !aim.reached(destination)) { stop(); return; }
         if(!plan.pathDue(destination,now))return;
         plan.requested(destination,now);
         // Use the live positions even when the 4-block displacement triggered an early path update.
-        aim=new GuardFollowPlan.Aim(ally(first),second==null?null:ally(second));
         var level=guardian.level();
         var target=BlockPos.containing(destination);
         if(!level.hasChunkAt(guardian.blockPosition()) || !level.hasChunkAt(first.blockPosition())
-                || (second!=null && !level.hasChunkAt(second.blockPosition())) || !level.hasChunkAt(target)) {
+                || (second!=null && !level.hasChunkAt(second.blockPosition()))
+                || (third!=null && !level.hasChunkAt(third.blockPosition())) || !level.hasChunkAt(target)) {
             fail(now);
             return;
         }

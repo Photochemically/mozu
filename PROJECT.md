@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-14 [战斗机制](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)扩展守护至半径 10 格、同队最多三人，第三人从小队预算另付 1 点。服务端伤害与客户端连线使用同一距离，跟随优先保护更多队友。护甲沿用对半分摊，耗尽护甲的有效一击不扣生命。已有实例沿用保存的阵容和绑定，无需改写存档。隔离小测仍使用 `421b4ba`，新规则待实机。门框加载进度为[后续提案](work/l13/WDA_RUNTIME_BATCH1.md)。
+
 2026-12-13 [战斗提示](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)由服务端把 `MechanicView` 转成精简状态，向 32 格内的追踪玩家按变化发送。客户端独立绘制徽记、短标签、守护连线和破甲动画。不改变预算与存档，不强制全局发光。详见[离线验证](PROGRESS.md#combat-cues-20261213)，尚未安装或实测。
 
 2026-12-13 [守护跟随与状态接口](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)修订。`GuardFollowPlan` 按服务器时间决策，`GuardFollowGoal` 调用原生寻路。两人已受护时停止追赶，否则优先尝试共同站位。已保存的受护关系可分批恢复。`MechanicView` 与实际减伤共用距离和绑定判定。新增[双目标修道院门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。[验证范围](PROGRESS.md#guardian-follow-20261213)限离线，未更新实例。正式开关关闭。

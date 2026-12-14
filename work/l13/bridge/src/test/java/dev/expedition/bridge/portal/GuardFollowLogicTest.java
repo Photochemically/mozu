@@ -69,7 +69,7 @@ class GuardFollowLogicTest {
 
     @Test void sharedDestinationRequiresBothAlliesToBeInReachAtTheActualPathEnd() {
         var plan=new GuardFollowPlan();
-        var pair=List.of(at(-4),at(10));
+        var pair=List.of(at(-6),at(12));
         var aim=plan.choose(Vec3.ZERO,pair,false,0);
         assertTrue(aim.shared());
         assertEquals(new Vec3(3,0,0),aim.destination());
@@ -82,7 +82,7 @@ class GuardFollowLogicTest {
     @Test void aBlockedCurrentAllyLosesPriorityEvenInsideTheKeepBand() {
         var plan=new GuardFollowPlan();
         var a=at(7);
-        var b=at(9);
+        var b=at(11);
         var first=plan.choose(Vec3.ZERO,List.of(a),false,0);
         plan.failed(first,1);
         assertTrue(plan.scanDue(2));
@@ -90,7 +90,7 @@ class GuardFollowLogicTest {
         assertEquals(b,next.first());
         assertFalse(next.shared());
         assertFalse(next.reached(new Vec3(3,0,0)));
-        assertTrue(next.reached(new Vec3(5,0,0)));
+        assertTrue(next.reached(new Vec3(7,0,0)));
         assertEquals(b,plan.choose(Vec3.ZERO,List.of(a,b),true,160).first());
         assertTrue(plan.choose(Vec3.ZERO,List.of(a,b),true,161).shared());
     }
@@ -115,8 +115,8 @@ class GuardFollowLogicTest {
 
     @Test void separatedTargetsStayStableAndUnloadOrDeathReleasesTheChoice() {
         var plan=new GuardFollowPlan();
-        var a=at(-10);
-        var b=at(11);
+        var a=at(-11);
+        var b=at(12);
         assertEquals(a,plan.choose(Vec3.ZERO,List.of(a,b),false,0).first());
         assertEquals(a,plan.choose(new Vec3(1,0,0),List.of(b,a),true,10).first());
         assertEquals(b,plan.choose(Vec3.ZERO,List.of(b),true,20).first());
@@ -168,6 +168,52 @@ class GuardFollowLogicTest {
                 "the follow radius extends beyond the protection band so reunions happen");
     }
 
+    @Test void coversAnAcuteTriangleAndDoesNotChaseWhenAllThreeAreSafe() {
+        var plan=new GuardFollowPlan();
+        var a=at(-8);
+        var b=at(8);
+        var c=new GuardFollowPlan.Ally(UUID.randomUUID(),new Vec3(0,0,14));
+        var team=List.of(a,b,c);
+        var aim=plan.choose(Vec3.ZERO,team,false,0);
+        assertEquals(c,aim.third());
+        assertTrue(aim.reached(aim.destination()));
+        assertFalse(aim.reached(Vec3.ZERO));
+        assertTrue(aim.sameTargets(plan.choose(Vec3.ZERO,team,true,10)));
+        assertNull(plan.choose(aim.destination(),team,true,20));
+        assertFalse(aim.sameTargets(new GuardFollowPlan.Aim(a,b)));
+    }
+
+    @Test void collinearGroupDegradesToStablePairsAndNeverOscillatesForAThird() {
+        var plan=new GuardFollowPlan();
+        var group=List.of(at(1),at(8),at(21));
+        var aim=plan.choose(Vec3.ZERO,group,false,0);
+        assertEquals(new Vec3(11,0,0),aim.destination());
+        assertTrue(aim.reached(aim.destination()));
+        plan.failed(aim,1);
+        assertNull(plan.choose(Vec3.ZERO,group,false,2),"keep the two already in range");
+        var blocked=List.of(at(-8),at(8),at(23));
+        assertNull(plan.choose(Vec3.ZERO,blocked,false,10));
+        var regained=plan.choose(Vec3.ZERO,group,false,161);
+        assertNotNull(regained.third());
+    }
+
+    @Test void blockedTripleThenPairBacksOffIndependentlyAndLosesUnloadedTargets() {
+        var plan=new GuardFollowPlan();
+        var group=List.of(at(11),at(14),at(18));
+        var triple=plan.choose(Vec3.ZERO,group,false,0);
+        assertNotNull(triple.third());
+        plan.failed(triple,1);
+        var nearby=plan.choose(Vec3.ZERO,group,false,2);
+        assertTrue(nearby.shared());
+        assertNull(nearby.third());
+        plan.failed(nearby,3);
+        var alternative=plan.choose(Vec3.ZERO,group,false,4);
+        assertTrue(alternative.shared());
+        assertFalse(nearby.sameTargets(alternative));
+        assertEquals(group.get(1),plan.choose(Vec3.ZERO,List.of(group.get(1)),false,14).first());
+        assertNotNull(plan.choose(Vec3.ZERO,group,false,161).third());
+    }
+
     // --- guardian-side mirror ------------------------------------------------
 
     private static CompoundTag boundGuardianState(UUID unit,UUID portal,List<String> ids,int nativeSlots) {
@@ -181,7 +227,7 @@ class GuardFollowLogicTest {
         return state;
     }
 
-    @Test void guardianMirrorRecordsEachAllyOnceAndCapsAtTwo() {
+    @Test void guardianMirrorRecordsEachAllyOnceAndCapsAtThree() {
         var guardianId=UUID.randomUUID();
         var allyA=UUID.randomUUID();
         var allyB=UUID.randomUUID();
@@ -193,11 +239,12 @@ class GuardFollowLogicTest {
         assertEquals(List.of(allyA),MechanicState.guardedUnits(state));
         assertTrue(MechanicState.addGuardedUnit(state,guardianId,allyB));
         assertEquals(List.of(allyA,allyB),MechanicState.guardedUnits(state));
-        assertFalse(MechanicState.addGuardedUnit(state,guardianId,allyC));
-        assertEquals(2,MechanicState.guardedUnits(state).size(),"a guardian protects at most two allies");
+        assertTrue(MechanicState.addGuardedUnit(state,guardianId,allyC));
+        assertFalse(MechanicState.addGuardedUnit(state,guardianId,UUID.randomUUID()));
+        assertEquals(3,MechanicState.guardedUnits(state).size());
         // Reload round-trip keeps the mirror.
         var reloaded=state.copy();
-        assertEquals(List.of(allyA,allyB),MechanicState.guardedUnits(reloaded));
+        assertEquals(List.of(allyA,allyB,allyC),MechanicState.guardedUnits(reloaded));
     }
 
     @Test void mirrorRefusesSelfLinksAndMechanicFreeGuardians() {
@@ -237,6 +284,10 @@ class GuardFollowLogicTest {
         assertTrue(MechanicState.addGuardedUnit(afterReload,self,b));
         assertEquals(List.of(a,b),MechanicState.guardedUnits(afterReload));
         assertEquals(2,MechanicState.slots(afterReload));
+        var c=UUID.randomUUID();
+        assertTrue(MechanicState.addGuardedUnit(afterReload,self,c));
+        assertEquals(List.of(a,b,c),MechanicState.guardedUnits(afterReload.copy()));
+        assertEquals(2,MechanicState.slots(afterReload));
         assertFalse(MechanicState.addGuardedUnit(afterReload,self,UUID.randomUUID()));
     }
 
@@ -247,9 +298,10 @@ class GuardFollowLogicTest {
         var state=boundGuardianState(self,UUID.randomUUID(),List.of(MechanicState.GUARD),1);
         var stale=new ListTag();
         stale.add(new net.minecraft.nbt.IntArrayTag(new int[]{1}));
-        for(var id:List.of(self,a,a,b,UUID.randomUUID()))stale.add(NbtUtils.createUUID(id));
+        var c=UUID.randomUUID();
+        for(var id:List.of(self,a,a,b,c,UUID.randomUUID()))stale.add(NbtUtils.createUUID(id));
         state.put("GuardedUnits",stale);
-        assertEquals(List.of(a,b),MechanicState.guardedUnits(state));
+        assertEquals(List.of(a,b,c),MechanicState.guardedUnits(state));
         assertFalse(MechanicState.addGuardedUnit(state,UUID.randomUUID(),a));
     }
 

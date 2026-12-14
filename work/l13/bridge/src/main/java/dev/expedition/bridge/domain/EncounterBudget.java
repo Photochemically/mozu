@@ -96,14 +96,18 @@ public final class EncounterBudget {
         /** Placement only commits a prefix. A guardian without any legal nearby ally loses its
          * guard ability and cost. Never replace the failed draw with a new one. */
         public Plan placed(Config cfg,int size,java.util.function.BiPredicate<Integer,Integer> inRange) {
+            // Placement can refund, but never turns a missing member into a free upgrade.
+            int extras=0;
+            int[] linked=new int[guards.size()];
+            for(int g:guards)if(g>=0 && ++linked[g]==MechanicRegistry.MAX_GUARDED_UNITS)extras++;
             return settle(cfg,pointsDeducted,squad.subList(0,size),squadRoles.subList(0,size),
-                    squadMechanics.subList(0,size),registry,inRange);
+                    squadMechanics.subList(0,size),registry,inRange,extras);
         }
     }
 
     private static Plan settle(Config cfg,int deducted,List<String> squad,List<String> roles,
                                List<List<String>> assigned,MechanicRegistry registry,
-                               java.util.function.BiPredicate<Integer,Integer> inRange) {
+                               java.util.function.BiPredicate<Integer,Integer> inRange,int extras) {
         int size=squad.size();
         var links=new ArrayList<>(Collections.nCopies(size,-1));
         var eligible=new ArrayList<Integer>();
@@ -114,14 +118,15 @@ public final class EncounterBudget {
             else if(registry.nativeCount(squad.get(i))+ids.size()<MechanicRegistry.MAX_ACTIVE
                     && !roles.get(i).equals("boss"))eligible.add(i);
         }
-        // One ally per guardian before granting a second. One incoming link per ally.
+        // Round-robin coverage. The third pass may only use points reserved during selection.
         var targets=new int[size];
-        for(int pass=0;pass<2;pass++)for(int g:guardians) {
+        for(int pass=0;pass<MechanicRegistry.MAX_GUARDED_UNITS;pass++)for(int g:guardians) {
+            if(targets[g]!=pass || (pass+1==MechanicRegistry.MAX_GUARDED_UNITS && extras==0))continue;
             for(int i:eligible) {
                 if(links.get(i)>=0 || !inRange.test(g,i))continue;
-                if(assigned.get(i).stream().anyMatch(id->registry.conflicts("guard",id)))continue;
+                if(!canReceiveGuard(registry,assigned.get(i)))continue;
                 links.set(i,g);
-                targets[g]++;
+                if(++targets[g]==MechanicRegistry.MAX_GUARDED_UNITS)extras--;
                 break;
             }
         }
@@ -133,7 +138,7 @@ public final class EncounterBudget {
         for(int i=0;i<size;i++) {
             var ids=assigned.get(i);
             if(ids.contains("guard") && targets[i]==0)ids=ids.stream().filter(id->!id.equals("guard")).toList();
-            int fee=0;
+            int fee=targets[i]==MechanicRegistry.MAX_GUARDED_UNITS?MechanicRegistry.THIRD_LINK_COST:0;
             for(int slot=0;slot<ids.size();slot++) {
                 String id=ids.get(slot);
                 fee=Math.addExact(fee,Math.toIntExact(registry.price(id,ids.subList(0,slot))));
@@ -148,6 +153,10 @@ public final class EncounterBudget {
         if(total>cfg.budget())throw new IllegalStateException("Encounter exceeded shared budget");
         return new Plan(cfg.budget(),total,deducted,List.copyOf(squad),List.copyOf(roles),Map.copyOf(counts),
                 List.copyOf(finalIds),Map.copyOf(byMechanic),mechanicPoints,List.copyOf(fees),List.copyOf(links),registry);
+    }
+
+    private static boolean canReceiveGuard(MechanicRegistry registry,List<String> assigned) {
+        return registry.def("guard")!=null && assigned.stream().noneMatch(id->registry.conflicts("guard",id));
     }
 
     private EncounterBudget(){}
@@ -217,6 +226,7 @@ public final class EncounterBudget {
         var counts=new TreeMap<String,Integer>();
         int noneWeight=cfg.noneWeight(registry);
         int draw=0;
+        int guardCount=0,linkCandidates=0,extras=0;
         while(squad.size()<positionCount && remaining>0) {
             var affordable=new ArrayList<Role>();
             long totalWeight=0;
@@ -268,8 +278,17 @@ public final class EncounterBudget {
                 assigned.add(mechanic.id());
             }
             squadMechanics.add(List.copyOf(assigned));
+            if(assigned.contains("guard"))guardCount++;
+            else if(!chosen.name().equals("boss") && registry.nativeCount(entity)+assigned.size()<MechanicRegistry.MAX_ACTIVE
+                    && canReceiveGuard(registry,assigned))linkCandidates++;
+            // Reserve before drawing another mob. A second guardian gets first coverage
+            // before a third link, so release a reservation if the squad changes.
+            int available=remaining+extras*MechanicRegistry.THIRD_LINK_COST;
+            int wanted=Math.min(guardCount,Math.max(0,linkCandidates-2*guardCount));
+            extras=Math.min(wanted,available/MechanicRegistry.THIRD_LINK_COST);
+            remaining=available-extras*MechanicRegistry.THIRD_LINK_COST;
             draw++;
         }
-        return settle(cfg,deducted,squad,squadRoles,squadMechanics,registry,(g,i)->true);
+        return settle(cfg,deducted,squad,squadRoles,squadMechanics,registry,(g,i)->true,extras);
     }
 }

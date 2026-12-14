@@ -103,6 +103,54 @@ class MonasteryAuditTest {
         }
     }
 
+    @Test void tripleGatePaysForAllThreeAcrossAllRotatedRoomVariantsBeforeFootingAdjustments() throws Exception {
+        var gate=dev.expedition.bridge.diagnostics.AcceptanceFixtures.all().stream()
+                .filter(f->f.id().equals("monastery_guard_trio_iv")).findFirst().orElseThrow();
+        assertEquals(20267168L,gate.defaultSeed());
+        var spec=gate.choice().content();
+        var cfg=spec.encounterBudget().get(gate.choice().tier());
+        var random=new net.minecraft.world.level.levelgen.WorldgenRandom(
+                new net.minecraft.world.level.levelgen.LegacyRandomSource(0));
+        random.setLargeFeatureSeed(gate.defaultSeed(),0,0);
+        var rotation=Rotation.getRandom(random);
+        var templates=templates("monastery");
+        var distribution=new HashMap<List<Integer>,Integer>();
+        for(int v=0;v<27;v++) {
+            var positions=entities(assemble(templates,rotation,v)).stream().map(MonasteryLayout.Spawn::pos)
+                    .sorted(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY)
+                            .thenComparingInt(BlockPos::getZ)).toList();
+            var plan=EncounterBudget.select(cfg,gate.defaultSeed(),0,positions.size(),
+                    EncounterBudget.environmentKey(spec),gate.choice().snapshot());
+            var actual=plan.placed(cfg,plan.squad().size(),(a,b)->positions.get(a).distSqr(positions.get(b))
+                    <=dev.expedition.bridge.portal.MechanicState.GUARD_RADIUS_SQUARED);
+            // The draw has no coordinates. Placement binds only the first three eligible
+            // allies in range, which can differ between room variants even with the same seed.
+            // One room set has only six positions. No seventh member can be billed there.
+            int count=Math.min(7,positions.size());
+            assertEquals(List.of(4,4,4,-1,-1,-1,-1).subList(0,count),plan.guards(),"pre-placement");
+            assertEquals(Map.of("guard",1),plan.byMechanic());
+            var expected=new ArrayList<>(Collections.nCopies(count,-1));
+            int bound=0;
+            for(int i=0;i<count && bound<3;i++) {
+                if(i==4 || positions.get(4).distSqr(positions.get(i))>100)continue;
+                assertTrue(plan.registry().nativeCount(plan.squad().get(i))<2);
+                expected.set(i,4);
+                bound++;
+            }
+            assertEquals(3,bound,"room variant "+v);
+            assertEquals(expected,actual.guards(),"room variant "+v);
+            assertEquals(List.of("guard"),actual.squadMechanics().get(4));
+            assertEquals(5,actual.memberFees().get(4));
+            assertEquals(5,actual.mechanicPoints());
+            assertEquals(count==6?17:18,actual.usedBudget());
+            assertEquals(plan.usedBudget(),actual.usedBudget());
+            distribution.merge(actual.guards(),1,Integer::sum);
+        }
+        assertEquals(Map.of(List.of(-1,-1,4,4,-1,4),1,
+                List.of(-1,-1,4,4,-1,4,-1),13,
+                List.of(-1,4,-1,4,-1,4,-1),13),distribution);
+    }
+
     @Test void pairGateBindsTwoAlliesAndPaysOnceAcrossAllRoomVariantsBeforeFootingAdjustments() throws Exception {
         var gate=dev.expedition.bridge.diagnostics.AcceptanceFixtures.all().stream()
                 .filter(f->f.id().equals("monastery_guard_pair_iv")).findFirst().orElseThrow();

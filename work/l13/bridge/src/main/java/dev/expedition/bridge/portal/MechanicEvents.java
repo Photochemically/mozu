@@ -66,7 +66,7 @@ public final class MechanicEvents {
     }
 
     // An equal-priority listener can still cancel the event. Defer spending, effects and
-    // one-shot flags until dispatch has finished. Keep only touched entities, at most one tick.
+    // one-shot flags until dispatch has finished. A break can settle even at zero health damage.
     private void settle(LivingEntity victim) {
         var p=pending.remove(victim);
         if(p==null || !p.hit.accepted(p.event))return;

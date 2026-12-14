@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-14",
+  "base_commit": "421b4ba",
+  "tests": {
+    "total_classes": 153,
+    "total_tests": 791,
+    "verification": "combined: 781 unaffected tests plus 10 rerun tests",
+    "full_run": {
+      "tests": 791,
+      "failures": 1,
+      "failure": "MonasteryAuditTest.tripleGatePaysForAllThreeAcrossAllRotatedRoomVariantsBeforeFootingAdjustments expected seven members in a six-position variant"
+    },
+    "corrected_suite": {
+      "tests": 10,
+      "failures": 0,
+      "scope": "test expectation only; same production jar",
+      "name": "MonasteryAuditTest"
+    },
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "tasks": [
+    "test",
+    "jar",
+    "reobfJar"
+  ],
+  "jar": {
+    "path": "build/libs/expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 1208747,
+    "sha256": "83357773c9e6287a040fe933874f2cd65a475e4c9b2949856e29a252c6b650e8"
+  },
+  "fixture": {
+    "id": "monastery_guard_trio_iv",
+    "seed": 20267168,
+    "template_variants": 27,
+    "guarded_members": 3,
+    "mechanic_points": 5,
+    "distribution": [
+      {
+        "used_points": 18,
+        "members": 7,
+        "variants": 26
+      },
+      {
+        "used_points": 17,
+        "members": 6,
+        "variants": 1
+      }
+    ],
+    "stage": "template positions before in-game footing adjustments"
+  },
+  "installed": false,
+  "runtimeAcceptancePassed": false,
+  "isolated_instance_commit": "421b4ba",
+  "pending": [
+    "In-game triple placement and 10-block protection boundary",
+    "Follow behavior during partial unloads and path failure",
+    "Armor break zero health damage and next hit",
+    "Two-client feedback and reload"
+  ]
+}

@@ -44,6 +44,31 @@ class MechanicSettlementTest {
         }
     }
 
+    @Test void thirdLinkNeedsItsOwnPointAndRefundsOnlyTheSurchargeWhenOutOfReach() {
+        var registry=gate("monastery_mech_iv").choice().snapshot();
+        var roles=Map.of(
+                "elite",new EncounterBudget.Role("elite",3,1,1,List.of("born_in_chaos_v1:zombie_bruiser")),
+                "melee",new EncounterBudget.Role("melee",1,1,4,List.of("minecraft:zombie")));
+        for(int budget:List.of(10,11)) {
+            var cfg=new EncounterBudget.Config(budget,roles,1,"elite",List.of("guard"),1);
+            var plan=java.util.stream.LongStream.range(0,128)
+                    .mapToObj(seed->EncounterBudget.select(cfg,seed,0,5,"default",registry))
+                    .filter(a->a.byMechanic().containsKey("guard")).findFirst().orElseThrow();
+            assertEquals(budget,plan.usedBudget());
+            assertEquals(4,plan.squad().size());
+            assertEquals(budget==11?3:2,Collections.frequency(plan.guards(),0));
+            assertEquals(budget-6,plan.memberFees().get(0));
+            var two=plan.placed(cfg,4,(g,i)->i!=1);
+            assertEquals(List.of(-1,-1,0,0),two.guards());
+            assertEquals(4,two.mechanicPoints());
+            assertEquals(10,two.usedBudget());
+            var none=plan.placed(cfg,4,(g,i)->false);
+            assertEquals(0,none.mechanicPoints());
+            assertEquals(6,none.usedBudget());
+            assertEquals(0,Collections.frequency(none.guards(),0));
+        }
+    }
+
     @Test void noTargetOrNoRangeRefundsGuardAndUpdatesActualReport() {
         String id="monastery_mech_iv";
         long seed=gate(id).defaultSeed();
@@ -72,7 +97,7 @@ class MechanicSettlementTest {
 
     @Test void everyPrefixPaysOnlyRetainedAndActuallyBoundMembersIncludingRollback() {
         int guarded=0,charged=0;
-        for(var id:List.of("camp_iv","monastery_iii","monastery_iv","monastery_mech_iv","monastery_guard_pair_iv")) {
+        for(var id:List.of("camp_iv","monastery_iii","monastery_iv","monastery_mech_iv","monastery_guard_pair_iv","monastery_guard_trio_iv")) {
             var cfg=config(id);
             for(int seed=1;seed<=80;seed++) {
                 int kept=seed%3;
@@ -85,6 +110,7 @@ class MechanicSettlementTest {
                         var ids=p.squadMechanics().get(i);
                         int fee=ids.stream().mapToInt(m->p.registry().def(m).cost()).sum();
                         if(ids.size()==2)fee+=p.registry().synergyCost(ids.get(0),ids.get(1));
+                        if(Collections.frequency(p.guards(),i)==3)fee+=1;
                         assertEquals(fee,p.memberFees().get(i));
                         fees+=fee;
                         cost+=cfg.role(p.squadRoles().get(i)).cost();
@@ -95,7 +121,7 @@ class MechanicSettlementTest {
                             assertNotEquals(i,g);
                             assertTrue(Math.abs(i-g)<=2);
                             assertTrue(p.squadMechanics().get(g).contains("guard"));
-                            assertTrue(Collections.frequency(p.guards(),g)<=2);
+                            assertTrue(Collections.frequency(p.guards(),g)<=3);
                             assertFalse(ids.contains("guard") || ids.contains("frenzy"));
                         }
                         if(ids.contains("guard"))assertTrue(p.guards().contains(i));

@@ -31,13 +31,13 @@ public final class MechanicState {
     public static final double TOUGH_RARE_MULTIPLIER=2.0;
     public static final double STRONG_MULTIPLIER=1.5;
     public static final double GUARD_REDUCTION=0.5;
-    public static final double GUARD_RADIUS=8.0;
+    public static final double GUARD_RADIUS=10.0;
     public static final double GUARD_RADIUS_SQUARED=GUARD_RADIUS*GUARD_RADIUS;
     static final String GUARDED="expedition_bridge:guarded";
     /** Guardian-side mirror of the settled links: the ally UUIDs this guardian protects. */
     static final String GUARDED_UNITS="GuardedUnits";
-    /** A guardian protects at most two settled allies; the mirror never grows beyond that. */
-    static final int MAX_GUARDED_UNITS=2;
+    /** A guardian protects at most three settled allies; the mirror never grows beyond that. */
+    static final int MAX_GUARDED_UNITS=MechanicRegistry.MAX_GUARDED_UNITS;
     public static final double FRENZY_TRIGGER_RATIO=0.5;
     public static final double FRENZY_WARN_RATIO=0.75;
     public static final int FRENZY_TICKS=160;
@@ -146,10 +146,7 @@ public final class MechanicState {
         }
     }
 
-    /**
-     * Armor split for one hit: the pool absorbs min(pool, amount/2) and health carries the rest;
-     * overflow beyond the pool drains life normally. Returns the damage that reaches health.
-     */
+    /** Normal hits split evenly. Exhausting a positive pool blocks all health loss for that hit. */
     public static double absorbArmor(Mob mob,double amount) {
         return absorbArmor(mob.getPersistentData().getCompound(KEY),amount);
     }
@@ -161,7 +158,11 @@ public final class MechanicState {
         if(pool<=0)return amount;
         double absorbed=armorShare(pool,amount);
         state.putDouble("ArmorPool",pool-absorbed);
-        return amount-absorbed;
+        return armorHealthDamage(pool,amount,absorbed);
+    }
+
+    static double armorHealthDamage(double pool,double amount,double absorbed) {
+        return pool>0 && absorbed>=pool?0:amount-absorbed;
     }
 
     static double armorShare(double pool,double damage) {
@@ -192,7 +193,7 @@ public final class MechanicState {
 
     /** A guardian projects protection only onto other, unguarded, living mobs inside its radius. */
     public static boolean guardApplies(boolean guardianAlive,boolean sameEntity,boolean victimGuarded,double distSq) {
-        return guardianAlive && !sameEntity && !victimGuarded && distSq<=GUARD_RADIUS*GUARD_RADIUS;
+        return guardianAlive && !sameEntity && !victimGuarded && distSq<=GUARD_RADIUS_SQUARED;
     }
 
     /** Reverse index is only a cache. The paid assignment on the original ally is authoritative. */

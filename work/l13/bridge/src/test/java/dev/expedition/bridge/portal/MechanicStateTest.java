@@ -11,25 +11,26 @@ class MechanicStateTest {
         state.putDouble("ArmorPool",10.0); // a 20-health mob
         assertEquals(6.0,MechanicState.absorbArmor(state,12.0),"armor takes min(pool, 6) of a 12 hit");
         assertEquals(4.0,state.getDouble("ArmorPool"));
-        assertEquals(6.0,MechanicState.absorbArmor(state,10.0),"the remaining pool of 4 is smaller than half of 10");
+        assertEquals(0.0,MechanicState.absorbArmor(state,10.0),"the breaking hit cannot spill into health");
         assertEquals(0.0,state.getDouble("ArmorPool"));
     }
 
-    @Test void overflowBeyondThePoolDrainsHealthNormally() {
+    @Test void overflowDoesNotReachHealthUntilTheNextHit() {
         var state=new CompoundTag();
         state.putDouble("ArmorPool",3.0);
-        assertEquals(7.0,MechanicState.absorbArmor(state,10.0),"3 absorbed, 7 reaches health");
+        assertEquals(0.0,MechanicState.absorbArmor(state,10.0),"3 consumed, the remaining damage is discarded");
         assertEquals(0.0,state.getDouble("ArmorPool"));
         assertEquals(8.0,MechanicState.absorbArmor(state,8.0),"an empty pool passes everything through");
         assertEquals(0.0,MechanicState.absorbArmor(state,0.0),"zero damage never touches the pool");
         assertEquals(-2.0,MechanicState.absorbArmor(state,-2.0),"non-positive damage passes through untouched");
     }
 
-    @Test void theLastHitAbsorbsOnlyWhatThePoolStillHolds() {
+    @Test void theArmorHalfMustReachTheRemainingPool() {
         var state=new CompoundTag();
-        state.putDouble("ArmorPool",4.0);
-        assertEquals(6.0,MechanicState.absorbArmor(state,10.0),
-                "the pool holds 4, half of 10 is 5: only 4 is absorbed");
+        state.putDouble("ArmorPool",6.0);
+        assertEquals(4.0,MechanicState.absorbArmor(state,8.0));
+        assertEquals(2.0,state.getDouble("ArmorPool"));
+        assertEquals(0.0,MechanicState.absorbArmor(state,4.0));
         assertEquals(0.0,state.getDouble("ArmorPool"));
     }
 

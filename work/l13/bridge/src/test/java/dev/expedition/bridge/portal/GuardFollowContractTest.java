@@ -88,16 +88,17 @@ class GuardFollowContractTest {
         var tick=method(goal,"tick");
         var list=insns(tick);
         int before=-1;
-        for(var name:List.of("getGameTime","scanDue","select","pathDue","hasChunkAt","createPath",
+        for(var name:List.of("getGameTime","scanDue","select","reached","pathDue","hasChunkAt","createPath",
                 "getEntityPosAtNode","reached","moveTo")) {
-            int at=indexOfName(list,name);
-            assertTrue(at>before,name);
-            before=at;
+            // Both the computed overlap and the navigation endpoint must be checked.
+            int offset=indexOfName(list.subList(before+1,list.size()),name);
+            assertTrue(offset>=0,name);
+            before+=offset+1;
         }
         assertTrue(calls(tick).stream().anyMatch(c->c.name.equals("fail")));
         assertTrue(calls(method(goal,"fail")).stream().anyMatch(c->c.name.equals("failed")));
         assertEquals(1,calls(tick).stream().filter(c->c.name.equals("moveTo")).count());
-        assertEquals(4,calls(tick).stream().filter(c->c.name.equals("hasChunkAt")).count());
+        assertEquals(5,calls(tick).stream().filter(c->c.name.equals("hasChunkAt")).count());
         var banned=Set.of("setChunkForced","forceLoad","addRegionTicket","registerTickingChunk",
                 "getEntitiesOfClass","getChunk","teleportTo","addFreshEntity");
         for(var m:goal.methods)for(var call:calls(m))assertFalse(banned.contains(call.name),call.name);
