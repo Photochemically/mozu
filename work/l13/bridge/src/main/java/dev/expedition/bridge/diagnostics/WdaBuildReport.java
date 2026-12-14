@@ -109,6 +109,8 @@ public final class WdaBuildReport {
         data.addProperty("usedPoints",actual.usedBudget());
         data.addProperty("placedMechanicPoints",actual.mechanicPoints());
         data.addProperty("guardedMembers",actual.guards().stream().filter(g->g>=0).count());
+        data.addProperty("plannedPairs",plan.symbionts().stream().filter(i->i>=0).count()/2);
+        data.addProperty("placedPairs",actual.symbionts().stream().filter(i->i>=0).count()/2);
         // Mechanic totals: planned assignments and points, then the placed prefix.
         var plannedMechanics=new JsonObject();
         plan.byMechanic().forEach(plannedMechanics::addProperty);

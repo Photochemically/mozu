@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-14 [共生与适应](PROGRESS.md#symbiosis-adaptation-20261214)已离线交付（未安装）。先读[交接任务](NEXT_TASK.md)与[共生/适应设计及验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)：Codex 接手 `MechanicView` 新字段（共生连线、适应抗性条）的客户端表现；实机复测计划见 NEXT_TASK 与[四门复测](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。构建回执 [symbiosis-adaptation-build.json](work/l13/audit/symbiosis-adaptation-build.json)，叠加审查 [symbiosis-adaptation-stacking-review.json](work/l13/audit/symbiosis-adaptation-stacking-review.json)。已安装版本仍为 `9949769`（[回执](work/l13/audit/trio-armor-build.json)）。寄生/分裂/复活/镜像可行性评估见生态文档，暂不实施。
+2026-12-14 [共生与适应](PROGRESS.md#symbiosis-adaptation-20261214)的结算修复、客户端和自动化测试已完成，未安装、未实机。见[本轮构建回执](work/l13/audit/symbiosis-feedback-build.json)、[下一任务](NEXT_TASK.md)与两扇新[验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。上次隔离安装为 `9949769`（[构建记录](work/l13/audit/guard-trio-armor-build.json)）。沿用低频合测，正式池与自然入口继续关闭。
 
 ## 历史批次（安装状态以页首为准）
 

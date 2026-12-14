@@ -24,7 +24,7 @@ class MerchantCampAuditTest {
     private static final String POOLS = "data/dungeons_arise/worldgen/template_pool/campsites/merchant_campsite/";
     private static final String STREET = "street_4_main";
     private static final WdaStructurePlanner.Environment ENV = new WdaStructurePlanner.Environment(Y,8,6,16,IslandPlan.Surface.GRASS);
-    private static List<Placed> assembly(Map<String,Template> t,int street,int tent,Rotation rot) {
+    static List<Placed> assembly(Map<String,Template> t,int street,int tent,Rotation rot) {
         var root=new Placed(t.get(STREET),new BlockPos(-75,Y-1,219),rot);
         var road=connect(root,root.template().joint("campsite_street",Direction.EAST),t.get("street_"+street),Direction.WEST);
         var pieces=new ArrayList<>(List.of(root,road));

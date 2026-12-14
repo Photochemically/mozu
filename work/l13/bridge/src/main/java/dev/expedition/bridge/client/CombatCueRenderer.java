@@ -128,6 +128,13 @@ public final class CombatCueRenderer {
                 var guard=id==null?null:visible.get(id);
                 if(guard!=null && guard.timeline.cue().guard() && v.feet.distanceToSqr(guard.feet)<=MechanicState.GUARD_RADIUS_SQUARED)
                     link(stack,camera,v,guard,time);
+                UUID other=v.timeline.cue().activePartner();
+                if(other!=null && v.mob.getUUID().compareTo(other)<0) {
+                    var partner=visible.get(other);
+                    if(partner!=null && v.mob.getUUID().equals(partner.timeline.cue().activePartner())
+                            && v.feet.distanceToSqr(partner.feet)<=MechanicState.SYMBIOSIS_RADIUS_SQUARED)
+                        bond(stack,camera,v,partner,time);
+                }
                 badges(stack,camera,mc.font,v,focus==v.mob,time);
             }
         } finally { BATCH.endBatch(); }
@@ -159,6 +166,37 @@ public final class CombatCueRenderer {
         }
     }
 
+    /** A single rose arc per visible pair. Pulses travel independently, including simultaneous hits. */
+    private static void bond(PoseStack stack,Camera camera,Visible a,Visible b,double t) {
+        var start=a.feet.add(0,a.mob.getBbHeight()*0.62,0);
+        var end=b.feet.add(0,b.mob.getBbHeight()*0.62,0);
+        int n=Math.min(16,Math.max(4,(int)(start.distanceTo(end)*2)));
+        for(int i=1;i<n;i++) {
+            float size=(float)(8+2*Math.cos(t*0.32-i*0.7));
+            bead(stack,camera,start,end,(double)i/n,size,(i&1)==0?0xff6ab3:0xffb1dc);
+        }
+        float forward=a.timeline.transfer(t),back=b.timeline.transfer(t);
+        if(forward<1)bead(stack,camera,start,end,forward,23,0xfff3e4);
+        if(back<1)bead(stack,camera,start,end,1-back,23,0xfff3e4);
+    }
+
+    private static void bead(PoseStack stack,Camera camera,Vec3 a,Vec3 b,double u,float size,int tint) {
+        billboard(stack,camera,a.lerp(b,u).add(0,-0.30*Math.sin(Math.PI*u),0),0.01f);
+        try { spark(stack,0,0,size,tint); }
+        finally { stack.popPose(); }
+    }
+
+    private static int schoolColor(CombatCue.School school) {
+        return switch(school) {
+            case MELEE -> 0xffcf86;
+            case PROJECTILE -> 0x82f7bd;
+            case EXPLOSION -> 0xff984d;
+            case FIRE -> 0xff7272;
+            case MAGIC -> 0xd69cff;
+            case OTHER -> 0x90eaff;
+        };
+    }
+
     private static void badges(PoseStack stack,Camera camera,Font font,Visible v,boolean focus,double t) {
         CueTimeline fx=v.timeline;
         var list=fx.badges();
@@ -179,11 +217,22 @@ public final class CombatCueRenderer {
                 if(badge.icon()==Icon.TOUGH)extra+=5*fx.heart(t);
                 if(badge.icon()==Icon.STRONG)extra+=6*fx.strike(t);
                 if(badge.icon()==Icon.ARMOR)extra+=4*fx.flash(t);
+                if(badge.icon()==Icon.ADAPTATION)extra+=4*fx.crystal(t);
+                if(badge.icon()==Icon.SYMBIOSIS && fx.transfer(t)<1)extra+=3*(1-fx.transfer(t));
                 float size=16+extra;
                 quad(stack,badge.icon(),x-size/2,-size/2,size,size,0,0,1,1,0xffffff);
                 if(badge.icon()==Icon.ARMOR) {
                     int lit=(fx.cue().armor()+19)/20;
                     for(int k=0;k<5;k++)rect(stack,x-7+k*3,9,2.5f,2,k<lit?(fx.flash(t)>0?0xffffff:0x82d8ff):0x38415a);
+                }
+                if(badge.icon()==Icon.ADAPTATION) {
+                    int row=0;
+                    for(var r:fx.cue().highest()) {
+                        float y=9+row++*2;
+                        rect(stack,x-8,y,16,1.5f,0x3a315d);
+                        rect(stack,x-8,y,Math.max(1,16*r.percent()/100f),1.5f,schoolColor(r.school()));
+                    }
+                    if(fx.crystal(t)>0)burst(stack,x,fx.crystal(t),0xc6aeff);
                 }
                 if(warning) {
                     rect(stack,x-1,-15,2,4,color);
@@ -203,6 +252,11 @@ public final class CombatCueRenderer {
                     var label=badge.icon()==Icon.ARMOR?Component.translatable("cue.expedition_bridge.armor",fx.cue().armor())
                             :Component.translatable("cue.expedition_bridge."+badge.label());
                     text.append(label.withStyle(style->style.withColor(badge.color())));
+                    if(badge.icon()==Icon.ADAPTATION)for(var r:fx.cue().highest()) {
+                        String key="cue.expedition_bridge.resist."+r.school().name().toLowerCase(Locale.ROOT);
+                        text.append(" ").append(Component.translatable(key,r.percent())
+                                .withStyle(style->style.withColor(schoolColor(r.school()))));
+                    }
                 }
                 font.drawInBatch(text,-font.width(text)/2f,-27,0xffffffff,false,stack.last().pose(),BATCH,
                         Font.DisplayMode.NORMAL,0x960a101c,LightTexture.FULL_BRIGHT);

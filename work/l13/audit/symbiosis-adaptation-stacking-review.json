@@ -3,11 +3,11 @@
   "date": "2026-12-14",
   "bridge_version": "0.3.0-dev",
   "scope": "Review stacking between the two new mechanics and guard, frenzy, armor, tough, strong, plus Apotheosis external buffs, and record the resulting conflict rules.",
-  "pipeline": "LivingDamageEvent LOWEST, after vanilla armor/magic/absorption: strong (attacker) -> guard (victim, halved) -> armor pool (victim) -> symbiosis split (partner share = half of the post-armor remainder) -> per-side adaptation resistance -> health. The partner share is applied through the partner's own full pipeline (its guardian, armor, adaptation, frenzy), but a transferred share never re-splits (marker set, bytecode contract locked).",
+  "pipeline": "LivingDamageEvent LOWEST quotes the full local loss after strong, guard, armor and adaptation. At ForgeHooks.onLivingDamage return the accepted post-armor amount is split before each side applies its own adaptation. A refused transfer keeps the full local loss. Check external event ordering in game.",
   "rules": [
     {
       "pair": "symbiosis x guard",
-      "decision": "explicit conflict in the registry, both directions. Structurally a mob with native 1 + symbiosis + guarded link would already exceed the two-slot cap; the conflict and the bind check make it impossible regardless of future zero-native elites."
+      "decision": "Hard conflict in both directions even if omitted by a datapack. Structurally a mob with native 1 + symbiosis + guarded link would already exceed the two-slot cap; the conflict and the bind check make it impossible regardless of future zero-native elites."
     },
     {
       "pair": "symbiosis x frenzy / strong / armor / tough",
@@ -19,11 +19,11 @@
     },
     {
       "pair": "apotheosis affixes and boss/elite buffs",
-      "decision": "Apotheosis 7.4.8 modifiers land earlier in the Forge chain; the bridge applies exactly one split and one resistance to the final value and adds no third multiplier. No mechanic grants Apotheosis-like buffs. Apotheosis-empowered vanilla mobs remain a separate observation item under OVERWORLD_SPAWN_GUARD."
+      "decision": "Apotheosis 7.4.8 remains enabled. Verify event order and external modifiers in game. The bridge does not add another affix multiplier."
     },
     {
       "pair": "damage recursion",
-      "decision": "each hit splits at most once; the partner side is a plain hurt() under a no-resplit marker that wraps exactly that call, so nested damage events cannot re-split, recurse or settle the same damage twice. Odd squad draws and out-of-range partners are dropped at settlement with a full refund, never re-rolled."
+      "decision": "The secondary hurt call uses a receipt to prevent re-splitting and restores lastHurt and invulnerableTime in finally. A binding out of range at placement is refunded. A temporary separation in play suspends sharing without a refund."
     }
   ],
   "config": {
@@ -32,7 +32,7 @@
       "cost": 2, "weight": 3, "roles": ["melee", "ranged", "mobile", "elite"], "conflicts": [],
       "cap": 0.35, "step": 0.05, "decay_seconds": 30,
       "categories": ["melee", "projectile", "explosion", "fire", "magic", "other"],
-      "classification": "damage type tags (fire > explosion > projectile) then type id for melee/magic; unknown ids fall into other"
+      "classification": "damage type tags (fire > explosion > projectile) then namespaced Minecraft damage keys for melee/magic; unknown ids fall into other"
     }
   },
   "production_catalog": "mechanics.json carries the two definitions and the adaptation parameters, but no production encounter budget references them yet; III-V placement stays a proposal until sample validation."

@@ -1,10 +1,10 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-2026-12-14 [共生与适应](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)已离线交付：共生两名成员 1:1 配对（各付 3 点、成对 6 点、未配对退费），护甲池结算后把剩余伤害对半分，搭档份额走自身防御但同一击绝不二次分摊；适应按六类伤害累积抗性（每击 +0.05、上限 0.35、30 秒线性衰减），永不免疫。叠加互斥已审查归档（共生×守护互斥，与强壮/护甲/坚韧/狂乱/神化顺序固定不重复乘算）。新增固定种子验收门 `camp_symbiosis_iii`/`camp_adaptation_iii`（种子 20260000）。全量 159 类 820 项测试通过，未安装未实机，生产目录未引用两机制。回执 [symbiosis-adaptation-build.json](work/l13/audit/symbiosis-adaptation-build.json)，叠加审查 [symbiosis-adaptation-stacking-review.json](work/l13/audit/symbiosis-adaptation-stacking-review.json)。正式开关关闭。
+2026-12-14 [共生与适应](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)完成离线修复和客户端开发。共生每对 6 点，双方各占一个名额。Forge 伤害事件结束后复核分摊，搭档拒收时保留原目标伤害。适应首击按注册键及标签开始积累，六类独立衰减。守护与共生强制互斥。可选通道 `combat_cues_v2` 同步有效搭档及最高两类抗性，客户端绘制双环、断环、晶体与分摊方向。两扇固定营地门仅供隔离验收，生产目录未投放。未安装、未启动。见[本轮构建回执](work/l13/audit/symbiosis-feedback-build.json)。
 
 2026-12-14 [首次生成显示与铺岛优化](work/l13/WDA_RUNTIME_BATCH1.md#loading-20261214)将 WDA 的列和区块、原生口袋的区块计数交给 `BuildProgress`。服务端按入口向附近玩家发送进度，客户端绘制门框刻度、近距离简条及星芒。金门沿用同步生成。完成信号在出口和保存验证之后发送。固体铺岛按列复用材质判定，服务器平稳且有余量时追加工作。无存档格式或正式开关变更。
 
-2026-12-14 [战斗机制](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)扩展守护至半径 10 格、同队最多三人，第三人从小队预算另付 1 点。服务端伤害与客户端连线使用同一距离，跟随优先保护更多队友。护甲沿用对半分摊，耗尽护甲的有效一击不扣生命。已有实例沿用保存的阵容和绑定，无需改写存档。`421b4ba` 的单人小测已收尾。隔离实例已安装 `9949769`，尚未启动新版。后续按[集中验收安排](NEXT_TASK.md)合并手测，开发可继续。门框加载进度为[后续提案](work/l13/WDA_RUNTIME_BATCH1.md)。
+2026-12-14 [战斗机制](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)扩展守护至半径 10 格、同队最多三人，第三人从小队预算另付 1 点。服务端伤害与客户端连线使用同一距离，跟随优先保护更多队友。护甲沿用对半分摊，耗尽护甲的有效一击不扣生命。已有实例沿用保存的阵容和绑定，无需改写存档。`421b4ba` 的单人小测已收尾。隔离实例已安装 `9949769`，尚未启动新版。后续按[集中验收安排](NEXT_TASK.md)合并手测，开发可继续。
 
 2026-12-13 [战斗提示](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-feedback)由服务端把 `MechanicView` 转成精简状态，向 32 格内的追踪玩家按变化发送。客户端独立绘制徽记、短标签、守护连线和破甲动画。不改变预算与存档，不强制全局发光。详见[离线验证](PROGRESS.md#combat-cues-20261213)，尚未安装或实测。
 

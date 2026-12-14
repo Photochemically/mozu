@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,11 +26,11 @@ import java.util.*;
 /** Final post-mitigation damage only. No world scans or chunk loads. */
 public final class MechanicEvents {
     private record Pending(ServerLevel level,LivingDamageEvent event,MechanicDamage.Hit hit,
-                           float before,Mob attacker,Mob guardian,Mob symbiont,double partnerDamage,int category) {}
-    private final Map<LivingEntity,Pending> pending=new IdentityHashMap<>();
+                           float before,Mob attacker,Mob guardian,Mob symbiont,float quoted,int category) {}
+    private static final Map<LivingEntity,Pending> pending=new IdentityHashMap<>();
     private final Map<UUID,Long> sounds=new HashMap<>();
     /** A transferred symbiosis share still goes through the partner's own defenses, but never re-splits. */
-    private static final Set<LivingEntity> NO_RESPLIT=java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    private static SharedDamage.Receipt transfer;
 
     private static CompoundTag state(Mob mob) {
         return mob.getPersistentData().getCompound(MechanicState.KEY);
@@ -63,7 +64,7 @@ public final class MechanicEvents {
                 armor=state(mob).getDouble("ArmorPool");
             if(!source.is(DamageTypeTags.BYPASSES_RESISTANCE)) {
                 guard=MechanicState.activeGuardian(level,mob);
-                if(!NO_RESPLIT.contains(victim) && MechanicState.has(mob,MechanicState.SYMBIOSIS))
+                if(transfer==null && MechanicState.has(mob,MechanicState.SYMBIOSIS))
                     symbiont=MechanicState.activeSymbiont(level,mob);
                 if(MechanicState.has(mob,MechanicState.ADAPTATION)) {
                     category=MechanicDamage.category(source);
@@ -72,11 +73,40 @@ public final class MechanicEvents {
             }
             frenzy=MechanicState.has(mob,MechanicState.FRENZY);
         }
-        if(strong==null && guard==null && armor<=0 && !frenzy && symbiont==null && adaptResist<=0)return;
+        if(!MechanicDamage.needsSettlement(strong!=null || guard!=null || armor>0 || frenzy || symbiont!=null,category))return;
         var hit=MechanicDamage.quote(event.getAmount(),strong!=null,guard!=null,armor,symbiont!=null,adaptResist);
-        event.setAmount(hit.damage());
+        // Quote the full local loss until a secondary hit is actually accepted. Cancellation
+        // and refusal must never leave the victim with an unearned half-price hit.
+        float full=hit.partner()>0 ? MechanicDamage.quote(event.getAmount(),strong!=null,guard!=null,armor,false,adaptResist).damage()
+                : hit.damage();
+        event.setAmount(full);
         pending.put(victim,new Pending(level,event,hit,victim.getHealth(),strong,guard,symbiont,
-                hit.partner(),category));
+                full,category));
+    }
+
+    /** Called at ForgeHooks.onLivingDamage RETURN, before vanilla subtracts health. */
+    public static float afterDispatch(LivingEntity victim,DamageSource source,float full) {
+        if(!(victim instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)
+                || !level.getServer().isSameThread())return full;
+        var p=pending.get(mob);
+        boolean matches=p!=null && p.event.getSource()==source && p.level==level;
+        if(transfer!=null) {
+            if(transfer.mob==mob && transfer.source==source)
+                transfer.result(full,matches && p.hit.damage()==0 && p.hit.absorbed()>0 && p.hit.accepted(p.event));
+            return full;
+        }
+        if(!matches || p.symbiont==null || !p.hit.accepted(p.event) || !(full>0)
+                || MechanicState.activeSymbiont(level,mob)!=p.symbiont)return full;
+        float loss=SharedDamage.settle(full,p.quoted,p.hit.partner(),amount->{
+            transfer=new SharedDamage.Receipt(p.symbiont,source);
+            try { return SharedDamage.deliver(transfer,(float)amount); }
+            finally { transfer=null; }
+        });
+        if(loss<full) {
+            p.event.setAmount(loss);
+            CombatCueSync.INSTANCE.pulse(mob,CombatCue.SHARE);
+        }
+        return loss;
     }
 
     // An equal-priority listener can still cancel the event. Defer spending, effects and
@@ -106,21 +136,9 @@ public final class MechanicEvents {
         }
         // Adaptation builds only from effective health damage; the shared half also counts for
         // the victim, while the partner builds its own stacks through its own settlement.
-        if(p.category>=0 && p.event.getAmount()>0 && MechanicState.has(mob,MechanicState.ADAPTATION)) {
-            var adapt=state(mob).getCompound(MechanicState.ADAPT);
-            MechanicDamage.build(state(mob),p.category,
-                    adapt.getDouble("Step"),adapt.getDouble("Cap"));
-        }
-        // The symbiosis share is a real hit through the partner's own defenses (guard, armor,
-        // adaptation, frenzy), but a transferred share never re-splits.
-        if(p.symbiont!=null && p.partnerDamage>0 && p.symbiont.isAlive()) {
-            NO_RESPLIT.add(p.symbiont);
-            try {
-                p.symbiont.hurt(p.event.getSource(),(float)Math.min(Float.MAX_VALUE,p.partnerDamage));
-            } finally {
-                NO_RESPLIT.remove(p.symbiont);
-            }
-        }
+        if(p.category>=0 && MechanicState.has(mob,MechanicState.ADAPTATION)
+                && MechanicDamage.recordHit(state(mob),p.category,p.event.getAmount())>0)
+            CombatCueSync.INSTANCE.pulse(mob,CombatCue.ADAPT);
         if(mob.isAlive() && MechanicState.has(mob,MechanicState.FRENZY)
                 && MechanicDamage.frenzyHit(state(mob),p.before,p.event.getAmount(),mob.getMaxHealth(),level.getGameTime())) {
             level.playSound(null,mob.blockPosition(),SoundEvents.NOTE_BLOCK_BELL.get(),SoundSource.HOSTILE,0.7f,0.6f);
@@ -181,5 +199,5 @@ public final class MechanicEvents {
                 && event.getEntity() instanceof LivingEntity living)settle(living);
     }
     @SubscribeEvent public void stopping(ServerStoppingEvent event){flush();}
-    @SubscribeEvent public void stopped(ServerStoppedEvent event){pending.clear();sounds.clear();NO_RESPLIT.clear();}
+    @SubscribeEvent public void stopped(ServerStoppedEvent event){pending.clear();sounds.clear();transfer=null;}
 }

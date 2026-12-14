@@ -102,6 +102,39 @@ class SymbiosisAdaptationGateTest {
         }
     }
 
+    @Test void customPackCannotGrantGuardToSymbionts() {
+        var custom=json();
+        custom.getAsJsonObject("mechanics").getAsJsonObject("symbiosis").add("conflicts",new com.google.gson.JsonArray());
+        var registry=MechanicRegistry.read(custom);
+        assertTrue(registry.conflicts("symbiosis","guard"));
+        assertTrue(registry.conflicts("guard","symbiosis"));
+        var cfg=new EncounterBudget.Config(35,Map.of(
+                "elite",new EncounterBudget.Role("elite",3,1,2,List.of("born_in_chaos_v1:zombie_bruiser")),
+                "melee",new EncounterBudget.Role("melee",1,2,6,List.of("minecraft:zombie"))),
+                1,"elite",List.of("guard","symbiosis"),1);
+        for(int seed=0;seed<2000;seed++) {
+            var plan=EncounterBudget.select(cfg,seed,0,10,"default",registry);
+            assertTrue(plan.usedBudget()<=35);
+            for(int i=0;i<plan.squad().size();i++) {
+                var ids=plan.squadMechanics().get(i);
+                int links=plan.guards().get(i)<0?0:1;
+                assertTrue(registry.nativeCount(plan.squad().get(i))+ids.size()+links<=2);
+                if(ids.contains("symbiosis"))assertTrue(links==0 && !ids.contains("guard"));
+            }
+        }
+    }
+
+    @Test void pinnedParametersArePartOfSnapshotIdentity() {
+        var original=MechanicRegistry.read(json());
+        var copy=MechanicRegistry.read(original.snapshot());
+        assertEquals(original,copy);
+        assertEquals(original.hashCode(),copy.hashCode());
+        for(var pair:Map.of("adaptation_cap",0.75,"adaptation_step",0.07,"adaptation_decay_seconds",20).entrySet()) {
+            var modified=original.snapshot();modified.addProperty(pair.getKey(),pair.getValue());
+            assertNotEquals(original,MechanicRegistry.read(modified));
+        }
+    }
+
     @Test void adaptationParametersLoadFromTheRegistryAndRejectInvalidValues() {
         var registry=gate("camp_adaptation_iii").choice().snapshot();
         assertEquals(0.35,registry.adaptationCap());

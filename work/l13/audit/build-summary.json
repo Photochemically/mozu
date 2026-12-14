@@ -1,16 +1,16 @@
 {
   "date": "2026-12-14",
-  "scope": "Symbiosis damage sharing (1:1 pair billing, post-armor split, no resplit marker) and adaptation resistance (six categories, capped, linear decay); stacking review and two fixed-seed acceptance gates.",
-  "batchReceipt": "symbiosis-adaptation-build.json",
-  "baseCommit": "a1caddc",
+  "scope": "Symbiosis damage delivery, controlled placement and adaptation fixes with localized client feedback and regression coverage.",
+  "batchReceipt": "symbiosis-feedback-build.json",
+  "baseCommit": "ba8da2b",
   "gradle": "8.8",
   "forge": "1.20.1-47.4.10",
   "java": 17,
   "build": "SUCCESS",
-  "buildTask": "test jar reobfJar (full suite)",
+  "buildTask": "build --offline (compileJava, test, jar, reobfJar)",
   "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
-  "bytes": 1241899,
-  "sha256": "07045233e377020b6402654caa8cfd7c54f26e1bea53eec6211160be6f70fef8",
+  "bytes": 1258610,
+  "sha256": "a0c3504a1b59bf2586b55dd2a83b3bbc6dae9f24546f1a0d7be9e02e1d72d4eb",
   "saveSchema": 7,
   "suites": [
     {
@@ -22,7 +22,7 @@
     },
     {
       "name": "dev.expedition.bridge.client.CueTimelineTest",
-      "tests": 4,
+      "tests": 5,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -238,6 +238,13 @@
       "skipped": 0
     },
     {
+      "name": "dev.expedition.bridge.content.wda.SymbiosisSitesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
       "name": "dev.expedition.bridge.content.wda.TempleAuditTest",
       "tests": 6,
       "failures": 0,
@@ -414,7 +421,7 @@
     },
     {
       "name": "dev.expedition.bridge.diagnostics.SymbiosisAdaptationGateTest",
-      "tests": 6,
+      "tests": 8,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -883,7 +890,7 @@
     },
     {
       "name": "dev.expedition.bridge.portal.CombatCueTest",
-      "tests": 8,
+      "tests": 11,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -1015,6 +1022,13 @@
       "skipped": 0
     },
     {
+      "name": "dev.expedition.bridge.portal.SharedDamageTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
       "name": "dev.expedition.bridge.portal.SpawnGuardCountersTest",
       "tests": 2,
       "failures": 0,
@@ -1030,7 +1044,7 @@
     },
     {
       "name": "dev.expedition.bridge.portal.SymbiosisAdaptationContractTest",
-      "tests": 4,
+      "tests": 5,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -1126,5 +1140,9 @@
       "errors": 0,
       "skipped": 0
     }
-  ]
+  ],
+  "validationMode": "offline",
+  "installed": false,
+  "runtimeTested": false,
+  "runtimeAcceptance": "pending"
 }

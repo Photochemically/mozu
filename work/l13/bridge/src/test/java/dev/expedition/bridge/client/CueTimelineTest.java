@@ -56,6 +56,32 @@ class CueTimelineTest {
         assertTrue(fx.finished(16));
     }
 
+    private static CombatCue pair(UUID id) {
+        return new CombatCue(false,false,false,null,0,Stage.NONE,Stage.NONE,false,false,true,id,true,List.of());
+    }
+    @Test void transferRequiresAnEstablishedPairAndClearsOnSeparationOrRelink() {
+        var fx=new CueTimeline();
+        var both=pair(UUID.randomUUID());
+        fx.update(both,SHARE|ADAPT,1);
+        assertEquals(1f,fx.transfer(1));
+        assertEquals(0f,fx.crystal(1));
+        assertEquals(List.of("symbiosis","adaptation"),fx.badges().stream().map(CueTimeline.Badge::label).toList());
+        fx.update(both,SHARE|ADAPT,2);
+        assertEquals(.5f,fx.transfer(7));
+        assertEquals(.5f,fx.crystal(7));
+        fx.update(pair(null),SHARE,8);
+        assertEquals("unlinked",fx.badges().get(0).label());
+        assertEquals(1f,fx.transfer(8));
+        fx.update(both,SHARE,9);
+        assertEquals(1f,fx.transfer(9));
+        fx.update(both,SHARE,10);
+        fx.update(pair(UUID.randomUUID()),SHARE,11);
+        assertEquals(1f,fx.transfer(11));
+        fx.update(EMPTY,0,12);
+        assertTrue(fx.finished(12));
+        assertEquals(0f,fx.crystal(12));
+    }
+
     @Test void eachBadgeHasBothTranslationsAndAllImagesUseTheExpectedPixelGrid() throws Exception {
         var labels=new HashSet<String>();
         var fx=new CueTimeline();
@@ -63,10 +89,18 @@ class CueTimelineTest {
             fx.update(new CombatCue(true,active,true,active?UUID.randomUUID():null,50,stage,stage,true,false),0,0);
             for(var b:fx.badges())labels.add(b.label());
         }
-        assertEquals(12,labels.size());
+        for(var cue:List.of(pair(null),pair(UUID.randomUUID()))) {
+            fx.update(cue,0,1);
+            for(var b:fx.badges())labels.add(b.label());
+        }
+        assertEquals(15,labels.size());
         for(String lang:List.of("en_us","zh_cn")) {
             try(var r=new InputStreamReader(resource("lang/"+lang+".json"),StandardCharsets.UTF_8)) {
                 var dict=JsonParser.parseReader(r).getAsJsonObject();
+                for(var s:School.values()) {
+                    var k="cue.expedition_bridge.resist."+s.name().toLowerCase(Locale.ROOT);
+                    assertTrue(dict.get(k).getAsString().endsWith(" %s%%"));
+                }
                 for(String l:labels) {
                     String text=dict.get("cue.expedition_bridge."+l).getAsString();
                     assertFalse(text.isBlank());

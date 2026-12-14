@@ -90,12 +90,53 @@ class CombatCueTest {
         }
         verify(EMPTY,0);
     }
-    private static void verify(CombatCue cue,int pulse) {
+    private static CombatCue pair(boolean linked,List<Double> resistances) {
+        return from(new MechanicView.Snapshot(List.of("symbiosis","adaptation"),false,null,false,
+                List.of(),List.of(),false,false,0,0,false,false,false,0,false,false,null,0,1,
+                true,GUARD,linked,true,resistances,0.35),false,false,false);
+    }
+    @Test void orderMatchesTheSavedSchoolsAndOnlyTwoActualResistancesAreShown() {
+        assertEquals(School.MELEE.ordinal(),MechanicDamage.MELEE);
+        assertEquals(School.PROJECTILE.ordinal(),MechanicDamage.PROJECTILE);
+        assertEquals(School.EXPLOSION.ordinal(),MechanicDamage.EXPLOSION);
+        assertEquals(School.FIRE.ordinal(),MechanicDamage.FIRE);
+        assertEquals(School.MAGIC.ordinal(),MechanicDamage.MAGIC);
+        assertEquals(School.OTHER.ordinal(),MechanicDamage.OTHER);
+        assertEquals(List.of(new Resistance(School.FIRE,35),new Resistance(School.PROJECTILE,12)),
+                strongest(List.of(.10,.124,.01,.35,.123,.124)));
+        assertEquals(List.of(new Resistance(School.OTHER,1)),
+                strongest(List.of(0.,0.,Double.NaN,-.1,0.,.001,1.)));
+        assertTrue(strongest(List.of()).isEmpty());
+    }
+    @Test void sharedAndUnlinkedAndUnchargedPacketsRoundTrip() {
+        var active=pair(true,List.of(.20,.13,.03));
+        var separated=pair(false,List.of());
+        assertEquals(GUARD,active.activePartner());
+        assertTrue(separated.symbiont() && separated.adapting());
+        assertNull(separated.activePartner());
+        assertTrue(separated.highest().isEmpty());
+        assertTrue(shouldSend(active,separated,0));
+        assertFalse(shouldSend(active,pair(true,List.of(.199,.129,.04)),0));
+        verify(active,SHARE|ADAPT,46);
+        verify(separated,0,25);
+        verify(pair(true,List.of()),0,41);
+    }
+    @Test void malformedPercentAndOversizeListAreRejected() {
+        assertThrows(IllegalArgumentException.class,()->new Resistance(School.FIRE,100));
+        var out=new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            new CombatCueChannel.Update(2,GUARD,pair(false,List.of()),0).encode(out);
+            out.setByte(out.writerIndex()-1,3);
+            assertThrows(IllegalArgumentException.class,()->CombatCueChannel.Update.decode(out));
+        } finally { out.release(); }
+    }
+    private static void verify(CombatCue cue,int pulse) { verify(cue,pulse,42); }
+    private static void verify(CombatCue cue,int pulse,int max) {
         var update=new CombatCueChannel.Update(15000,UUID.randomUUID(),cue,pulse);
         var out=new FriendlyByteBuf(Unpooled.buffer());
         try {
             update.encode(out);
-            assertTrue(out.readableBytes()<=42);
+            assertTrue(out.readableBytes()<=max);
             assertEquals(update,CombatCueChannel.Update.decode(out));
             assertEquals(0,out.readableBytes());
         } finally { out.release(); }

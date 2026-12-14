@@ -397,10 +397,27 @@ final class WdaBuildJob {
             var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size(),environment,
                     portal.selection().snapshot());
             encounterPlan=plan;
+            boolean pairFixture=SymbiosisSites.fixture(portal.selection().content().id(),plan);
             for(var pos:positions) {
-                if(candidates.size()==plan.squad().size())break;
+                int slot=candidates.size();
+                if(slot==plan.squad().size() && !pairFixture)break;
+                if(pairFixture)slot=0; // Only identical zombies, including surplus preflight sites.
                 if(bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
-                    tryReplacementSpot(candidates,pos,plan.squad().get(candidates.size()),plan.squadRoles().get(candidates.size()));
+                    tryReplacementSpot(candidates,pos,plan.squad().get(slot),plan.squadRoles().get(slot));
+            }
+            if(pairFixture) {
+                java.util.function.BiPredicate<net.minecraft.world.entity.Mob,net.minecraft.world.entity.Mob> close=
+                        (a,b)->a.distanceToSqr(b)<=dev.expedition.bridge.portal.MechanicState.SYMBIOSIS_RADIUS_SQUARED;
+                if(!SymbiosisSites.prefer(candidates,close)) {
+                    // Isolated tents: validate a second footing near an existing one. Never
+                    // place an extra mob, replace a block or skip the normal safety checks.
+                    for(var anchor:List.copyOf(candidates)) {
+                        if(tryReplacementSpot(candidates,anchor.blockPosition(),plan.squad().get(1),"melee"))break;
+                    }
+                    if(!SymbiosisSites.prefer(candidates,close))
+                        dev.expedition.bridge.ExpeditionBridge.LOGGER.warn("No safe pair in symbiosis fixture {}, refunding",portal.id());
+                }
+                if(candidates.size()>plan.squad().size())candidates.subList(plan.squad().size(),candidates.size()).clear();
             }
             dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                     "Instance {} tier {}: encounter budget {} planned {} points ({} deducted for retained hostiles), roles {}, mechanics {}, {} of {} members placed in preflight",

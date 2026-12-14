@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-14",
+  "baseCommit": "ba8da2b",
+  "scope": "Symbiosis damage delivery, controlled placement and adaptation fixes with localized client feedback and regression coverage.",
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "task": "build --offline (compileJava, test, jar, reobfJar)",
+  "result": "SUCCESS",
+  "tests": {
+    "targetedBeforeVisuals": 81,
+    "full": {
+      "suites": 161,
+      "tests": 833,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "previous": 820
+  },
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1258610,
+  "sha256": "a0c3504a1b59bf2586b55dd2a83b3bbc6dae9f24546f1a0d7be9e02e1d72d4eb",
+  "saveSchema": 7,
+  "changes": [
+    "Allow a zero-stack adaptation hit to enter settlement. Only effective damage earns resistance.",
+    "Use damage registry keys after tag checks, preserving namespaces.",
+    "Commit symbiosis only after event acceptance, isolate cooldowns, restore full local loss on refusal.",
+    "Prefer a verified nearby pair only for camp_symbiosis_iii. Include plannedPairs and placedPairs in reports.",
+    "Hard-exclude guard and symbiosis even without a declared conflict.",
+    "Compare adaptation cap, step and decay in registry equality and hashing.",
+    "Add optional combat_cues_v2, linked and separated rings, a directional transfer pulse, crystal, top-two localized resistance readout."
+  ],
+  "fixture": {
+    "fiveSiteSamples": 8,
+    "originalOrderMisses": 4,
+    "pairedAfterReorder": 8,
+    "placedMechanicPoints": 6,
+    "usedPoints": 11,
+    "worldGenerated": false
+  },
+  "installed": false,
+  "runtimeTested": false,
+  "productionRosterChanged": false,
+  "formalSwitches": "closed",
+  "pending": [
+    "Forge mixin application in the modpack and third-party cancellation",
+    "Simultaneous hits in multiplayer, saved links and resistance decay",
+    "Visibility, rendering and localization on matching clients"
+  ]
+}

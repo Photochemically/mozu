@@ -5,7 +5,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import java.util.UUID;
 
@@ -17,7 +17,6 @@ final class MechanicDamage {
     /** Damage categories the adaptation mechanic tracks. Order is part of the saved format. */
     static final int MELEE=0, PROJECTILE=1, EXPLOSION=2, FIRE=3, MAGIC=4, OTHER=5;
     static final int ADAPT_CATEGORIES=6;
-    /** Unknown categories still fall through to OTHER; the list stays closed for old saves. */
 
     record Hit(float damage,double absorbed,double partner) {
         boolean accepted(LivingDamageEvent event) {
@@ -71,15 +70,32 @@ final class MechanicDamage {
         if(projectileTag)return PROJECTILE;
         switch(typeId) {
             case "mob_attack","mob_attack_no_aggro","player_attack","mace_smash","sting" -> {return MELEE;}
-            case "magic","indirect_magic","dragon_breath","wither","sonic_boom","drown" -> {return MAGIC;}
+            case "magic","indirect_magic","dragon_breath","wither","sonic_boom" -> {return MAGIC;}
             default -> {return OTHER;}
         }
     }
 
     /** Damage-category classification for a live damage source. */
     static int category(DamageSource source) {
-        return classify(source.type().msgId(),source.is(DamageTypeTags.IS_FIRE),
+        var key=source.typeHolder().unwrapKey().map(k->k.location()).orElse(null);
+        return classifyKey(key,source.is(DamageTypeTags.IS_FIRE),
                 source.is(DamageTypeTags.IS_PROJECTILE),source.is(DamageTypeTags.IS_EXPLOSION));
+    }
+
+    static int classifyKey(ResourceLocation key,boolean fire,boolean projectile,boolean explosion) {
+        String id=key!=null && key.getNamespace().equals("minecraft") ? key.getPath() : "";
+        return classify(id,fire,projectile,explosion);
+    }
+
+    // A zero stack is a valid first hit, not an opt-out. A bypass has category -1.
+    static boolean needsSettlement(boolean otherEffects,int category) {
+        return otherEffects || category>=0;
+    }
+
+    static double recordHit(CompoundTag state,int category,float effective) {
+        if(category<0 || category>=ADAPT_CATEGORIES || !(effective>0) || !Float.isFinite(effective))return 0;
+        var cfg=state.getCompound(MechanicState.ADAPT);
+        return build(state,category,cfg.getDouble("Step"),cfg.getDouble("Cap"));
     }
 
     /** Current resistance of one category; missing state means zero. */

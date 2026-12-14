@@ -38,8 +38,7 @@ public final class MechanicRegistry {
             roles=Set.copyOf(roles);
             if(roles.isEmpty() || roles.stream().anyMatch(r->!EncounterBudget.ROLES.contains(r)))
                 throw new IllegalArgumentException("Mechanic "+id+" needs non-empty reviewed roles");
-            if(roles.contains("boss") || ((id.equals("guard") || id.equals("strong")) && !roles.equals(Set.of("elite")))
-                    || (id.equals("symbiosis") && roles.contains("boss")))
+            if(roles.contains("boss") || ((id.equals("guard") || id.equals("strong")) && !roles.equals(Set.of("elite"))))
                 throw new IllegalArgumentException("Unsupported mechanic role for "+id);
             conflicts=Set.copyOf(conflicts);
             if(conflicts.contains(id))throw new IllegalArgumentException("Mechanic "+id+" conflicts with itself");
@@ -121,7 +120,8 @@ public final class MechanicRegistry {
     }
     public boolean conflicts(String a,String b) {
         return a.equals(b) || STATS.contains(a) && STATS.contains(b)
-                || a.equals("guard") && b.equals("frenzy") || a.equals("frenzy") && b.equals("guard")
+                || a.equals("guard") && (b.equals("frenzy") || b.equals("symbiosis"))
+                || b.equals("guard") && (a.equals("frenzy") || a.equals("symbiosis"))
                 || defs.get(a).conflicts().contains(b) || defs.get(b).conflicts().contains(a);
     }
 
@@ -158,9 +158,11 @@ public final class MechanicRegistry {
 
     @Override public boolean equals(Object o) {
         return o instanceof MechanicRegistry m && defs.equals(m.defs) && nativeAbilities.equals(m.nativeAbilities)
-                && synergies.equals(m.synergies) && noneWeight==m.noneWeight;
+                && synergies.equals(m.synergies) && noneWeight==m.noneWeight
+                && Double.compare(adaptationCap,m.adaptationCap)==0 && Double.compare(adaptationStep,m.adaptationStep)==0
+                && adaptationDecaySeconds==m.adaptationDecaySeconds;
     }
-    @Override public int hashCode(){return Objects.hash(defs,nativeAbilities,synergies,noneWeight);}
+    @Override public int hashCode(){return Objects.hash(defs,nativeAbilities,synergies,noneWeight,adaptationCap,adaptationStep,adaptationDecaySeconds);}
 
     /** Weight of the "no mechanic" outcome in each mechanic draw. */
     public int noneWeight(){return noneWeight;}

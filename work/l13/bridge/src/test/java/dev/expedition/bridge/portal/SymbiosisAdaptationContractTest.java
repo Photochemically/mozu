@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Bytecode contracts for the second mechanic batch: transferred symbiosis shares never re-split,
- * the partner damage settles after armor and adaptation commit, adaptation decay stays gated,
+ * only confirmed transfers reduce local damage, adaptation decay stays gated,
  * and the bind rejects guardian/symbiont overlaps.
  */
 class SymbiosisAdaptationContractTest {
@@ -53,24 +53,42 @@ class SymbiosisAdaptationContractTest {
     @Test void transferredSharesAreMarkedBeforeSplittingAndNeverResplit() throws Exception {
         var events=read(EVENTS);
         var damage=insns(method(events,"damage"));
-        int noResplit=indexOfField(damage,"NO_RESPLIT");
+        int noResplit=indexOfField(damage,"transfer");
         int activeSymbiont=indexOfCall(damage,"activeSymbiont");
         assertTrue(noResplit>=0 && activeSymbiont>noResplit,
                 "a transferred share must check the marker before ever splitting again");
+        assertTrue(indexOfCall(damage,"needsSettlement")>activeSymbiont);
         var settle=insns(method(events,"settle"));
-        int add=indexOfCall(settle,"add");
-        int hurt=indexOfCall(settle,"hurt");
-        int remove=-1;
-        for(int i=settle.size()-1;i>=0;i--) {
-            if(settle.get(i) instanceof MethodInsnNode call && call.name.equals("remove")){remove=i;break;}
-        }
-        assertTrue(hurt>=0,"the partner share is applied as a real hit");
-        assertTrue(add>=0 && add<hurt && remove>hurt,
-                "the marker wraps exactly the partner hit so nested events cannot re-split");
-        int commit=indexOfCall(settle,"commitArmor");
-        int build=indexOfCall(settle,"build");
-        assertTrue(commit>=0 && build>commit && hurt>build,
-                "armor commits and adaptation builds before the partner share is applied");
+        assertTrue(indexOfCall(settle,"recordHit")>indexOfCall(settle,"commitArmor"));
+        assertEquals(-1,indexOfCall(settle,"hurt"),"the tick flush must never inflict a delayed second hit");
+        var dispatch=insns(method(events,"afterDispatch"));
+        assertTrue(indexOfCall(dispatch,"settle")>indexOfCall(dispatch,"accepted"));
+        assertTrue(indexOfCall(dispatch,"setAmount")>indexOfCall(dispatch,"settle"));
+        var scoped=events.methods.stream().filter(m->m.name.startsWith("lambda$afterDispatch")).findFirst().orElseThrow();
+        var calls=insns(scoped);
+        assertTrue(indexOfField(calls,"transfer")>=0 && indexOfCall(calls,"deliver")>indexOfField(calls,"transfer"));
+        assertFalse(scoped.tryCatchBlocks.isEmpty(),"release transfer marker in finally");
+        var deliver=insns(method(read(BRIDGE+"portal/SharedDamage"),"deliver"));
+        assertTrue(indexOfCall(deliver,"hurt")>indexOfCall(deliver,"getFloat"));
+        assertTrue(indexOfCall(deliver,"setFloat")>indexOfCall(deliver,"hurt"));
+    }
+
+    @Test void finalHookTargetsOnlyOnePostEventReturnAndUsesMappedCooldownField() throws Exception {
+        var hooks=read("net/minecraftforge/common/ForgeHooks");
+        var handler=method(hooks,"onLivingDamage");
+        var hook=insns(handler);
+        assertEquals(1,hook.stream().filter(i->i.getOpcode()==org.objectweb.asm.Opcodes.FRETURN).count());
+        assertTrue(indexOfCall(hook,"post")>=0 && indexOfCall(hook,"getAmount")>indexOfCall(hook,"post"));
+        var mixin=read(BRIDGE+"mixin/SharedDamageMixin");
+        var callback=method(mixin,"expedition$share");
+        assertTrue(indexOfCall(insns(callback),"afterDispatch")>=0);
+        assertTrue(callback.visibleAnnotations.stream().anyMatch(a->a.desc.endsWith("/Inject;")
+                && a.values.toString().contains(handler.name+handler.desc)));
+        assertTrue(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/expedition_bridge.mixins.json")).contains("SharedDamageMixin"));
+        assertTrue(java.nio.file.Files.readString(java.nio.file.Path.of("build/createMcpToSrg/output.tsrg")).contains("lastHurt f_20898_"));
+        var category=insns(method(read(DAMAGE),"category"));
+        assertTrue(indexOfCall(category,"typeHolder")>=0 && indexOfCall(category,"unwrapKey")>=0);
+        assertEquals(-1,indexOfCall(category,"msgId"));
     }
 
     @Test void adaptationDecayIsGatedOnThePaidMechanicInTheTickHandler() throws Exception {

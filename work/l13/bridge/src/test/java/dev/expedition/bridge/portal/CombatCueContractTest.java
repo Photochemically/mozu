@@ -95,6 +95,9 @@ class CombatCueContractTest {
         var renderer=read("client/CombatCueRenderer");
         var draw=calls(renderer,"render");
         ordered(draw,"AFTER_ENTITIES","hideGui","getEntity","getUUID","isAlive","isInvisibleTo","hasLineOfSight","link","badges");
+        ordered(draw,"hasLineOfSight","activePartner","compareTo","get","activePartner","equals","distanceToSqr","bond","badges");
+        ordered(calls(renderer,"bond"),"transfer","transfer","bead","bead");
+        ordered(calls(read("portal/MechanicEvents"),"settle"),"recordHit","pulse");
         assertTrue(calls(renderer,"quad").contains("text"));
         for(var m:renderer.methods) {
             var names=calls(renderer,m.name);
