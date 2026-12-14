@@ -166,19 +166,33 @@ class SeismicWaveContractTest {
         var jar = Path.of("libs/mutantmonsters-8.0.8.jar").toString();
         var cloneGoal = read(jar, "fuzs/mutantmonsters/world/entity/mutant/MutantEnderman$CloneGoal");
         var createClone = method(cloneGoal, "createClone");
-        assertEquals("(DDD)V", createClone.desc, "createClone takes the two clone destinations");
-        redirect("EndersoulCloneFamilyMixin", createClone, "setCloner", 1);
-        redirect("EndersoulCloneFamilyMixin", createClone, "m_7967_", 1);
-        var util = read(jar, "fuzs/mutantmonsters/util/EntityUtil");
-        var teleport = method(util, "teleportTo");
-        assertEquals("(Lnet/minecraft/world/entity/Mob;DDD)Z", teleport.desc,
-                "one utility funnels every enderman and clone teleport");
-        var guard = readOwn("EndermanTeleportGuardMixin");
-        assertTrue(guard.methods.stream().filter(m -> m.visibleAnnotations != null)
-                        .flatMap(m -> m.visibleAnnotations.stream()).filter(a -> a.desc.endsWith("/ModifyVariable;"))
-                        .count() == 4, "capture plus three per-axis clamps");
-        assertTrue(java.nio.file.Files.readString(Path.of("src/main/resources/expedition_bridge.mixins.json"))
-                .contains("\"EndermanTeleportGuardMixin\""));
+        assertEquals("(DDD)V", createClone.desc);
+        var names=calls(createClone).stream().map(m->m.name).toList();
+        assertTrue(names.indexOf("setCloner")>=0 && names.indexOf("setCloner")<names.indexOf("add"));
+        assertTrue(names.indexOf("add")<names.indexOf("teleportTo") && names.indexOf("teleportTo")<names.indexOf("m_20359_")
+                && names.indexOf("m_20359_")<names.indexOf("m_7967_"));
+        inject("EndersoulCloneFamilyMixin",createClone,"add",1);
+        var start=method(cloneGoal,"m_8056_");
+        assertEquals(2,calls(start).stream().filter(c->c.name.equals("createClone")).count());
+        assertTrue(Arrays.stream(start.instructions.toArray()).anyMatch(i->i instanceof IntInsnNode n
+                && n.operand==7 && n.getNext().getOpcode()==Opcodes.IF_ICMPGE));
+        var util=method(read(jar,"fuzs/mutantmonsters/util/EntityUtil"),"teleportTo");
+        assertEquals("(Lnet/minecraft/world/entity/Mob;DDD)Z",util.desc);
+        assertTrue(method(readOwn("EndermanTeleportGuardMixin"),"expedition$teleport").desc
+                .endsWith("DDDLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V"));
+        var root=read(jar,"fuzs/mutantmonsters/world/entity/mutant/MutantEnderman");
+        assertFalse(root.methods.stream().anyMatch(m->m.name.equals("m_6095_")),"no getType morph");
+        var move=calls(method(root,"teleportToPosition")).stream().map(m->m.name).toList();
+        assertTrue(move.containsAll(List.of("isClone","teleportTo","setTeleportPosition")));
+        var goal=read(jar,root.name+"$TeleportGoal");
+        assertTrue(calls(method(goal,"lambda$start$0")).stream().anyMatch(m->m.name.equals("m_6034_")));
+        assertTrue(calls(method(goal,"lambda$stop$1")).stream().anyMatch(m->m.name.equals("m_6021_")));
+        redirect("EndermanGoalMixin",method(goal,"m_8056_"),"m_6034_",1);
+        redirect("EndermanSmashMixin",method(read(jar,root.name+"$TeleSmashGoal"),"m_8037_"),"m_6021_",1);
+        var clone=read(jar,"fuzs/mutantmonsters/world/entity/EndersoulClone");
+        assertTrue(calls(method(clone,"teleportToEntity")).stream().anyMatch(m->m.name.equals("teleportTo")));
+        assertTrue(Arrays.stream(method(clone,"m_20086_").instructions.toArray()).anyMatch(i->
+                i instanceof FieldInsnNode n && n.name.equals("cloner") && n.getNext().getOpcode()==Opcodes.IFNONNULL));
     }
 
     @Test void pinnedBicSpiritVanishAndBurnProcedures() throws Exception {

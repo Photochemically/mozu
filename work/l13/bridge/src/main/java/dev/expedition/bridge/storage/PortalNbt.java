@@ -50,7 +50,7 @@ public final class PortalNbt {
                 row.putString("Root",f.root());
                 var members=new ListTag();
                 // List order carries the heir identity. Never sort this list by UUID.
-                f.members().forEach(unit->members.add(StringTag.valueOf(unit.toString())));
+                f.savedMembers().forEach(unit->members.add(StringTag.valueOf(unit.toString())));
                 row.put("Members",members);
                 f.outcomes().forEach((result,n)->row.putInt(result.name(),n));
                 rows.add(row);

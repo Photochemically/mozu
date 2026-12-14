@@ -12,7 +12,7 @@
 - BiC 1.7.5 已复核 13 种实体，现有 7 种可进入受控预算（Zombie Bruiser、Decrepit Skeleton、Door Knight、Fallen Chaos Knight、Bone Imp、Skeleton Thrasher、首领专用 Supreme Bonescaller）。逐项证据见 [monster-ecosystem-review.json](audit/monster-ecosystem-review.json) 与 [2026-12-13 字节码复审](audit/monster-candidate-review-20261213.json)。
 - 另 6 种继续不进预算，本轮新证据：爆破工的幻影炸弹爆炸源为 null（无主 TNT 语义，绕过非玩家爆炸拦截，会破坏袋内地形）；Firelight 死亡时直接 setBlock 火焰（直接写绕过三层拦截）；孪生骷髅分裂的子体为 MOB_SUMMONED 但不在任何额度账本中，纳入共享召唤额度会在首领仆从占满额度时饿死分裂（父体无条件丢弃）；幻影苦力怕生成复制体后丢弃父体、复制体无持久化标记；夜魇与游魂存在主动 discard 路径。不删除其注册，不调整原世界掉落或其他维度的自然生成。MM 四种突变怪继续延后：突变僵尸震波直接 setBlock/destroyBlock 绕过爆炸守卫且复活额外召唤、突变骷髅多部件连射、突变苦力怕的变异爆炸走 Forge 起爆钩（地形可拦）但仆从不经额度账本、突变末影人劫持玩家位置并召唤末影魂体。详细证据见 [monster-candidate-review-20261213.json](audit/monster-candidate-review-20261213.json)。没有增加神化强化或人数乘数。
 
-补充核对 Mutant Monsters 8.0.8。突变末影人的 `CloneGoal` 直接创建 `EndersoulClone`，绑定本体后加入世界。复审表所述 `EndersoulFragment` 转化路径未获字节码支持。后续须从 `CloneGoal` 验证分身身份、生成额度和退场，仍暂缓入池。
+补充核对 Mutant Monsters 8.0.8。突变末影人的 `CloneGoal` 直接创建 `EndersoulClone`，绑定本体后加入世界。复审表所述 `EndersoulFragment` 转化路径未获字节码支持。上述为早期审查。当前进度以以下分批表为准。
 
 <a id="special-mob-compat"></a>
 
@@ -28,7 +28,7 @@
 | P1 | 突变僵尸 `mutant_zombie` | 区分倒地、复活及最终死亡，验证震波直接改块的保护和额外召唤上限 | **2026-12-14 已离线实施**：单次 KILLED、复活按母体持久限 3、仅限怪物震波改块；待实机 |
 | P2 | 夜魇追踪者 `nightmare_stalker` | 区分主动消失、卸载与击败，评估是否仅适合游荡遭遇 | **2026-12-14 已离线实施**：袋内根体抑制白昼消失，评估为受控小队成员；待实机 |
 | P2 | 不安之魂 `restless_spirit` | 核实主动退场后的额度清理，避免误计击杀或留下永久未完成记录 | **2026-12-14 已离线实施**：抑制白昼消失与燃烧，无关联实体；待实机 |
-| P2 | 突变末影人 `mutant_enderman` | 从 `CloneGoal` 创建的 `EndersoulClone` 追踪分身，检查强制位移的口袋边界、站立空间和多人返回锚点 | **2026-12-14 已离线实施**：真实母体绑定、克隆限 4、全传送钳制口袋边界；待实机 |
+| P2 | 突变末影人 `mutant_enderman` | 从 `CloneGoal` 创建的 `EndersoulClone` 追踪分身，检查强制位移的口袋边界、站立空间和多人返回锚点 | **2026-12-14 已离线实施**：保留真实母体绑定，每家族限四只临时分身，分别审查普通和化身传送、分身落点与玩家抛高；待实机 |
 | P3 | 骷髅爆破工 `skeleton_demoman` | 检查特殊爆炸来源缺失时的环境保护，同时保留玩家操作和建筑机关 | 继续隔离 |
 | P3 | 萤火 `firelight` | 验证死亡直接写入火焰的路径，核对地牢、门与设备保护范围 | 继续隔离 |
 | P3 | 突变苦力怕 `mutant_creeper` | 检查特殊爆炸的地形保护、仆从额度、跨区影响及重载后的归属 | 继续暂缓 |

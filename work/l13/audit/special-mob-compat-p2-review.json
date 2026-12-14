@@ -2,10 +2,12 @@
   "date": "2026-12-14",
   "scope": "L13 P2 special-mob compatibility: nightmare stalker and restless spirit leave quarantine as daylight-vanish melee roots, mutant enderman joins as a heavy elite with capped clone summons and pocket-contained teleports",
   "batch": "SPECIAL_MOB_COMPAT.md",
-  "baseCommit": "d0ba720",
+  "baseCommit": "b17bfe9",
   "jars": {
     "born_in_chaos": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
     "bicSha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+    "puzzleslib": "PuzzlesLib-v8.1.36-1.20.1-Forge.jar",
+    "puzzlesSha256": "103f1d46c16023e346802a9b2024db885cf8dc3a43ee5106bcd5ed8165073efd",
     "mutant_monsters": "MutantMonsters-v8.0.8-1.20.1-Forge.jar",
     "mmSha256": "9a1835dd388a04c37acb1384e7c39650804103b3dd9d4b3910fd49022d18a4bf"
   },
@@ -32,8 +34,8 @@
     {
       "entity": "mutantmonsters:mutant_enderman",
       "verdict": "admitted-elite",
-      "evidence": "CloneGoal.canUse fires on anger at a player target; CloneGoal.createClone creates an EndersoulClone (EntityType.create), binds the cloner via setCloner immediately before addFreshEntity (result ignored) and teleports it next to the requested offsets; two clones per action. The clone has a transient cloner field and its own private teleportToEntity. All self-teleports (teleportByChance -> teleportRandomly / teleportToEntity -> teleportToPosition) funnel through EntityUtil.teleportTo(Mob, DDD) with +/-24 random offsets; teleportAttack is damage+blindness+velocity, not a position hijack. Block pickup is gated by CommonAbstractions.getMobGriefingEvent before Level.removeBlock, so the existing pocket mob-griefing denial already blocks carrying; placement never happens without a held block. die() calls the superclass first (LivingDeathEvent fires), tickDeath spawns cosmetic EndersoulFragment entities (non-Mob, self-discard, no clone conversion - confirmed absent) and falls through to the standard KILLED removal. The enderman morphs its reported type to endersoul_clone during clone mode.",
-      "compatibility": "EndersoulCloneFamilyMixin carries the true cloner into SpecialMobEvents.cloneJoin; clones are family summons capped at 4 per family (release on genuine destruction). EndermanTeleportGuardMixin clamps every EntityUtil.teleportTo destination into the pocket bounds for tracked family members, so teleports can never reach the void, another pocket or a protected device cell. isRootBody keeps the root identity during the clone morph.",
+      "evidence": "CloneGoal.start attempts seven offsets plus one previous position. createClone calls setCloner, List.add, EntityUtil.teleportTo, copyPosition fallback and Level.addFreshEntity in that order. Bound clones return false from saveAsPassenger. setClone only changes synced state. Normal roots use teleportToPosition and the TeleportGoal start/stop lambdas. Morphed roots and later clone movement use EntityUtil.teleportTo. TeleSmashGoal.tick calls LivingEntity.teleportTo on a separate path. Block carrying and death effects still require gameplay verification.",
+      "compatibility": "Retain native cloner and intercept before List.add. Apply a four-live-clone cap, require confirmed world membership, release transient seats on unload and exclude them from saves. Validate real destination and full standing volume, smash drop column and membership. Non-managed goals keep native behavior. Per-record observations are scoped to the current server load.",
       "roles": ["elite"],
       "nativeSlots": 2,
       "minimumCost": 9
@@ -47,7 +49,8 @@
   "acceptanceGates": [
     {"id": "camp_nightmare_iii", "tier": 3, "seed": 20261011, "budget": 12, "waves": 0},
     {"id": "camp_spirit_iii", "tier": 3, "seed": 20261012, "budget": 12, "waves": 0},
-    {"id": "camp_mutant_enderman_iv", "tier": 4, "seed": 20261013, "budget": 17, "waves": 1}
+    {"id": "camp_mutant_enderman_iv", "tier": 4, "seed": 20261013, "budget": 17, "waves": 1},
+    {"id": "camp_mutant_pair_iv", "tier": 4, "seed": 20261014, "budget": 24, "waves": 0}
   ],
   "production": "No production catalog references the three mobs; formal pools and natural entries stay closed. Pricing and weights are fixture-only suggestions pending runtime acceptance.",
   "notInGameVerified": true

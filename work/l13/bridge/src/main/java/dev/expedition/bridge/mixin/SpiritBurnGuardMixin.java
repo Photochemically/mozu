@@ -23,7 +23,7 @@ public abstract class SpiritBurnGuardMixin {
             @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setSecondsOnFire(I)V")},
             cancellable = true, require = 1, allow = 1, remap = false)
     private static void expedition$keepSpiritCool(LevelAccessor world, double x, double y, double z, Entity entity, CallbackInfo ci) {
-        if (SpecialMobEvents.keepWandering(entity)) {
+        if (SpecialMobEvents.keepWandering(world,entity,true)) {
             SpawnGuardCounters.SPECIAL_BURN_KEPT.incrementAndGet();
             ci.cancel();
         }

@@ -30,6 +30,8 @@ public final class PortalRecord {
     private final long seed;
     private final VisitLedger visits;
     private final Set<String> defeatedBosses;
+    private final PocketMovement.Window movement=new PocketMovement.Window();
+    public PocketMovement.Window movement(){return movement;}
     private final SpecialFamilyLedger specialFamilies=new SpecialFamilyLedger();
     public SpecialFamilyLedger specialFamilies(){return specialFamilies;}
     private final ReinforcementLedger reinforcements=new ReinforcementLedger();

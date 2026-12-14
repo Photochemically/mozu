@@ -66,12 +66,7 @@ public final class SpecialMobCompat {
      */
     public static final int MUTANT_ZOMBIE_RESURRECTION_CAP = 3;
 
-    /**
-     * Concurrent EndersoulClone cap per mutant-enderman family. The CloneGoal raises two
-     * clones per clone action and cleans its own list only when clones burn out or leave;
-     * the family cap bounds the concurrent un-ledgered bodies without touching the shared
-     * summon quota. Genuine destruction releases a seat.
-     */
+    /** Seven offsets plus the previous position. Only four live, native transient clones per root. */
     public static final int MUTANT_ENDERMAN_CLONE_CAP = 4;
 
     private static final Set<String> PORTABLE=Set.of("armor","tough","tough_rare","strong");
@@ -155,12 +150,8 @@ public final class SpecialMobCompat {
             RESTLESS_SPIRIT, 1,
             MUTANT_ENDERMAN, 2);
 
-    /**
-     * The mutant enderman morphs into clone mode during its CloneGoal, which switches its
-     * reported entity type to the clone type while it keeps the root identity. Family checks
-     * accept either type for that root.
-     */
+    /** setClone changes a synced flag, never the registered entity type or family role. */
     public static boolean isRootBody(String rootId, String currentId) {
-        return rootId.equals(currentId) || (MUTANT_ENDERMAN.equals(rootId) && ENDERSOUL_CLONE.equals(currentId));
+        return rootId.equals(currentId);
     }
 }

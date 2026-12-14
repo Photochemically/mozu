@@ -3,7 +3,7 @@ package dev.expedition.bridge.domain;
 import java.util.*;
 import java.util.function.Supplier;
 
-/** Owned by one PortalRecord. A split slot never refills. Only a destroyed summon frees a slot. */
+/** Owned by one PortalRecord. A split slot never refills. Bound endersoul clones are transient, resurrected zombies durable. */
 public final class SpecialFamilyLedger {
     public enum Result { ADMITTED, CAP, UNSAFE, REJECTED, REENTRANT }
     public record Addition(UUID unit,Result result) {
@@ -30,6 +30,9 @@ public final class SpecialFamilyLedger {
         public UUID heir(){return split() && !members.isEmpty()?members.iterator().next():null;}
         public List<UUID> members(){return List.copyOf(members);}
         public Map<Result,Integer> outcomes(){return Map.copyOf(outcomes);}
+        public boolean transientClones(){return SpecialMobCompat.MUTANT_ENDERMAN.equals(root);}
+        public boolean ownsClone(UUID unit){return transientClones() && members.contains(unit);}
+        public List<UUID> savedMembers(){return transientClones()?List.of():members();}
         public boolean release(UUID unit){return !split() && members.remove(unit);}
 
         /** The supplier must confirm actual world membership after Forge listeners have finished. */
@@ -65,6 +68,9 @@ public final class SpecialFamilyLedger {
                 || outcomes.values().stream().anyMatch(n->n<0) || successes<units.size()
                 || (family.split() && successes!=units.size()) || families.containsKey(id))
             throw new IllegalArgumentException("Invalid saved special family "+id);
+        // Bound clones return false from saveAsPassenger. Validate older rows before
+        // dropping stale reservations. Never forget a resurrected zombie or a split child.
+        if(family.transientClones())family.members.clear();
         family.outcomes.putAll(outcomes);
         families.put(id,family);
     }

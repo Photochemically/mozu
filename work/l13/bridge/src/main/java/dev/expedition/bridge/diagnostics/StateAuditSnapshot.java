@@ -81,6 +81,10 @@ public final class StateAuditSnapshot {
                 families.add(family);
             });
             row.add("specialFamilies",families);
+            var window=new JsonObject();
+            var counts=p.movement().snapshot();
+            for(var signal:PocketMovement.Signal.values())window.addProperty(signal.name(),counts.getOrDefault(signal,0L));
+            row.add("specialMobWindow",window);
             row.add("summonQuota",dev.expedition.bridge.portal.InstanceSpawnGuard.summonLedger(p.id()));
             row.addProperty("hasConfirmedArrival",p.visits().enteredBefore());row.addProperty("allParticipantsSafelyExited",p.visits().allSafelyExited());
             var links=new JsonArray();p.internalLinks().entrySet().stream().sorted(Comparator.comparing(e->e.getKey().key())).forEach(e->{

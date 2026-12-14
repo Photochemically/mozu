@@ -47,3 +47,29 @@ tasks.named('jar', Jar) {
 }
 
 apply from: 'src/door-models.gradle'
+
+// Deliberately separate from the game and test JVMs. Use the actual reobfuscated
+// archive, never build/classes or mocks. Missing fixtures must fail this check.
+sourceSets {
+    weave {
+        compileClasspath = configurations.testRuntimeClasspath
+    }
+}
+tasks.register('verifyP2Mixins', JavaExec) {
+    dependsOn 'reobfJar', 'weaveClasses'
+    def mm = file('libs/mutantmonsters-8.0.8.jar')
+    def bic = file(System.getenv('MOZU_BIC_JAR') ?: 'libs/born-in-chaos-1.7.5.jar')
+    def puzzles = file(System.getenv('MOZU_PUZZLES_JAR') ?: new File(bic.parentFile, 'PuzzlesLib-v8.1.36-1.20.1-Forge.jar'))
+    mainClass = 'verify.P2Weave'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    classpath = files(sourceSets.weave.output, tasks.named('jar').flatMap { it.archiveFile },
+                      mm, bic, puzzles, configurations.testRuntimeClasspath)
+    doFirst {
+        def pins = new groovy.json.JsonSlurper().parse(file('../audit/special-mob-compat-p2-review.json')).jars
+        [[mm,pins.mmSha256],[bic,pins.bicSha256],[puzzles,pins.puzzlesSha256]].each { fixture ->
+            if (!fixture[0].isFile() || java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(fixture[0].bytes).encodeHex().toString() != fixture[1])
+                throw new GradleException("Missing or mismatched P2 fixture: " + fixture[0].name + " (check libs, MOZU_BIC_JAR and MOZU_PUZZLES_JAR)")
+        }
+    }
+}

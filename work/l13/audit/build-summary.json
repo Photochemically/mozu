@@ -1,19 +1,41 @@
 {
  "date": "2026-12-14",
- "scope": "L13 P2 special-mob compatibility: nightmare stalker and restless spirit join as daylight-vanish melee roots with pocket vanish/burn guards, mutant enderman joins as a heavy elite with capped EndersoulClone family summons and pocket-contained teleports, three frozen acceptance gates",
- "batchReceipt": "special-mob-compat-p2-build.json",
- "baseCommit": "d0ba720",
+ "scope": "P2 follow-up. Native binding, transient quotas, pocket movement, safe victim displacement, scoped observations and four controlled gates. Offline only.",
+ "batchReceipt": "special-mob-compat-p2-fix-build.json",
+ "baseCommit": "b17bfe9",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
- "buildTask": "build --offline (compileJava, test, jar, reobfJar)",
+ "buildTask": "build verifyP2Mixins --offline --no-daemon",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1339666,
- "sha256": "255c518b7804d705ca8e40d636e088d61bc04067bb454351a4115a5451c17773",
+ "bytes": 1355677,
+ "sha256": "9a2622c73899edc70a950680424c41e1b8c790aaa9606953b4f3b235b97dc680",
  "saveSchema": 7,
  "environment": {
-  "MOZU_BIC_JAR": null
+  "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
+  "mutantMonsters": "8.0.8",
+  "puzzlesLib": "8.1.36",
+  "pins": "special-mob-compat-p2-review.json"
+ },
+ "injection": {
+  "mixin": "0.8.5",
+  "input": "reobfuscated bridge jar and pinned mod bytecode",
+  "config": "expedition_bridge.mixins.json",
+  "targets": 8,
+  "calls": 14,
+  "verified": true,
+  "gameStarted": false
+ },
+ "acceptance": {
+  "gates": [
+   "camp_nightmare_iii",
+   "camp_spirit_iii",
+   "camp_mutant_enderman_iv",
+   "camp_mutant_pair_iv"
+  ],
+  "installed": false,
+  "runtimeVerified": false
  },
  "suites": [
   {
@@ -438,7 +460,7 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.SpecialMobGateTest",
-   "tests": 11,
+   "tests": 12,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -640,6 +662,13 @@
    "skipped": 0
   },
   {
+   "name": "dev.expedition.bridge.domain.MechanicalBridgeSiteSearchTest",
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
    "name": "dev.expedition.bridge.domain.MechanicAssignmentTest",
    "tests": 8,
    "failures": 0,
@@ -649,13 +678,6 @@
   {
    "name": "dev.expedition.bridge.domain.MechanicRegistryTest",
    "tests": 4,
-   "failures": 0,
-   "errors": 0,
-   "skipped": 0
-  },
-  {
-   "name": "dev.expedition.bridge.domain.MechanicalBridgeSiteSearchTest",
-   "tests": 6,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -712,6 +734,13 @@
   {
    "name": "dev.expedition.bridge.domain.PocketLimitsTest",
    "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
+   "name": "dev.expedition.bridge.domain.PocketMovementTest",
+   "tests": 9,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -1201,8 +1230,8 @@
   }
  ],
  "totals": {
-  "classes": 169,
-  "tests": 907,
+  "classes": 170,
+  "tests": 917,
   "failures": 0,
   "errors": 0,
   "skipped": 0

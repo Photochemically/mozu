@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-14 [P2 特殊怪物兼容](work/l13/SPECIAL_MOB_COMPAT.md#p2-第二批)（夜魇追踪者、不安之魂、突变末影人）已完成离线验证。详见[本轮进度](PROGRESS.md#special-mob-p2-20261214)、[构建回执](work/l13/audit/special-mob-compat-p2-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
+2026-12-14 [P2 特殊怪物兼容](work/l13/SPECIAL_MOB_COMPAT.md#p2-第二批)（夜魇追踪者、不安之魂、突变末影人）已完成六组修复和离线注入验证，四扇工程门待合测。详见[本轮进度](PROGRESS.md#special-mob-p2-20261214)、[构建回执](work/l13/audit/special-mob-compat-p2-fix-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
 
 ## 历史批次（安装状态以页首为准）
 

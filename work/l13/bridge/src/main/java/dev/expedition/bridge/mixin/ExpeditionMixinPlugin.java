@@ -18,7 +18,10 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
     private static final String MUTANT_ENDERMAN = "fuzs.mutantmonsters.world.entity.mutant.MutantEnderman";
     private static final Set<String> MM_P2_GUARDS = Set.of(
             "dev.expedition.bridge.mixin.EndersoulCloneFamilyMixin",
-            "dev.expedition.bridge.mixin.EndermanTeleportGuardMixin");
+            "dev.expedition.bridge.mixin.EndermanTeleportGuardMixin",
+            "dev.expedition.bridge.mixin.EndermanRequestMixin",
+            "dev.expedition.bridge.mixin.EndermanGoalMixin",
+            "dev.expedition.bridge.mixin.EndermanSmashMixin");
 
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }

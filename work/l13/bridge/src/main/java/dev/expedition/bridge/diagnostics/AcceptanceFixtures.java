@@ -29,6 +29,7 @@ public final class AcceptanceFixtures {
                 case "camp_nightmare_iii" -> 20261011L;
                 case "camp_spirit_iii" -> 20261012L;
                 case "camp_mutant_enderman_iv" -> 20261013L;
+                case "camp_mutant_pair_iv" -> 20261014L;
                 case "camp_siamese_iv" -> 20261005L;
                 case "camp_phantom_iv" -> 20261006L;
                 default -> DEFAULT_SEED;
@@ -89,6 +90,11 @@ public final class AcceptanceFixtures {
             "melee",new EncounterBudget.Role("melee",1,3,4,List.of("minecraft:zombie")),
             "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))),
             1,"elite",List.of(),null,0,1);
+    // Two independently capped roots and two ordinary candidates competing for paid armor.
+    private static final EncounterBudget.Config CAMP_MUTANT_PAIR=new EncounterBudget.Config(24,Map.of(
+            "elite",new EncounterBudget.Role("elite",9,2,2,List.of(SpecialMobCompat.MUTANT_ENDERMAN)),
+            "melee",new EncounterBudget.Role("melee",1,1,2,List.of("minecraft:zombie"))),
+            1,"elite",List.of("armor","guard"),1);
     // Identical paid draw for all four. The native floor leaves one slot for a split
     // elite and none for a mutant. Reserve support still costs exactly 1 + 2.
     private static EncounterBudget.Config specialElite(String mob) {
@@ -196,7 +202,9 @@ public final class AcceptanceFixtures {
             budgetGate("camp_spirit_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_SPIRIT,
                     "III级不安之魂：白昼消失与燃烧抑制、药水/云免疫与单次结算，种子 20261012"),
             budgetGate("camp_mutant_enderman_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_ENDERMAN,
-                    "IV级突变末影人：末影魂体克隆限额、传送口袋边界与单次援军进度，种子 20261013"));
+                    "IV级突变末影人：末影魂体克隆限额、传送口袋边界与单次援军进度，种子 20261013"),
+            budgetGate("camp_mutant_pair_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_PAIR,
+                    "IV级双突变末影人：独立分身名额、双槽排斥付费机制、普通成员护甲对照，种子 20261014"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {

@@ -177,7 +177,33 @@ class SpecialMobGateTest {
                 SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_ENDERMAN));
     }
 
-    @Test void gatesPassTheSameTierAndCatalogChecksAsFreshContent() {        int checked=0;
+    @Test void twoEndermenInAPaidPoolStayIndependentAndSaturated() {
+        var gate=fixture("camp_mutant_pair_iv");
+        var cfg=config(gate.id());
+        assertEquals(20261014L,gate.defaultSeed());
+        assertEquals(0,cfg.reservePoints());
+        assertEquals(List.of("armor","guard"),cfg.mechanics());
+        var plan=EncounterBudget.select(cfg,gate.defaultSeed(),0,10,"default",gate.choice().snapshot());
+        assertEquals(2,Collections.frequency(plan.squad(),SpecialMobCompat.MUTANT_ENDERMAN));
+        assertEquals(2,Collections.frequency(plan.squad(),"minecraft:zombie"));
+        int paid=0;
+        for(int i=0;i<plan.squad().size();i++) {
+            if(SpecialMobCompat.MUTANT_ENDERMAN.equals(plan.squad().get(i))) {
+                assertTrue(plan.squadMechanics().get(i).isEmpty());
+                assertEquals(0,plan.memberFees().get(i));
+                assertEquals(-1,plan.guards().get(i));
+            } else if(plan.squadMechanics().get(i).contains("armor")) {
+                assertEquals(2,plan.memberFees().get(i));
+                paid++;
+            }
+        }
+        assertTrue(paid>0,"positive control for paid mechanics");
+        assertEquals(20+2*paid,plan.usedBudget());
+        assertTrue(plan.usedBudget()<=24);
+    }
+
+    @Test void gatesPassTheSameTierAndCatalogChecksAsFreshContent() {
+        int checked=0;
         for(var f:AcceptanceFixtures.all()) {
             var c=f.choice();
             if(c==null)continue;
@@ -193,7 +219,7 @@ class SpecialMobGateTest {
             }
             checked++;
         }
-        assertEquals(9,checked);
+        assertEquals(10,checked);
     }
 
     @Test void rejectDiscountsBeforeBothSelectionAndTierValidation() {
@@ -212,7 +238,7 @@ class SpecialMobGateTest {
 
     @Test void crossCheckPaidRolesAndSupportLinksOverManySeeds() {
         var registry=productionRegistry();
-        for(String id:List.of("camp_siamese_iv","camp_phantom_iv","camp_mutant_skeleton_iv","camp_mutant_zombie_iv")) {
+        for(String id:List.of("camp_siamese_iv","camp_phantom_iv","camp_mutant_skeleton_iv","camp_mutant_zombie_iv","camp_mutant_enderman_iv")) {
             var original=config(id);
             var roles=new HashMap<>(original.roles());
             var elite=roles.get("elite");

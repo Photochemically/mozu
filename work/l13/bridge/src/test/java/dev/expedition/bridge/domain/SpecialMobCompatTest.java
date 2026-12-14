@@ -72,8 +72,8 @@ class SpecialMobCompatTest {
                 SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_ENDERMAN));
         assertEquals(0, SpecialMobCompat.familySummonCap(SpecialMobCompat.NIGHTMARE_STALKER),
                 "spirits raise no family summons");
-        assertTrue(SpecialMobCompat.isRootBody(SpecialMobCompat.MUTANT_ENDERMAN, SpecialMobCompat.ENDERSOUL_CLONE),
-                "the clone morph keeps the root identity");
+        assertFalse(SpecialMobCompat.isRootBody(SpecialMobCompat.MUTANT_ENDERMAN, SpecialMobCompat.ENDERSOUL_CLONE),
+                "a real clone can never present as its parent");
         assertTrue(SpecialMobCompat.isRootBody(SpecialMobCompat.MUTANT_ENDERMAN, SpecialMobCompat.MUTANT_ENDERMAN));
         assertFalse(SpecialMobCompat.isRootBody(SpecialMobCompat.MUTANT_ZOMBIE, SpecialMobCompat.ENDERSOUL_CLONE));
         assertTrue(SpecialMobCompat.isDaylightVanishMob(SpecialMobCompat.NIGHTMARE_STALKER));

@@ -24,7 +24,7 @@ public abstract class NightmareVanishGuardMixin {
             @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;discard()V")},
             cancellable = true, require = 1, allow = 1, remap = false)
     private static void expedition$keepStalker(LevelAccessor world, double x, double y, double z, Entity entity, CallbackInfo ci) {
-        if (SpecialMobEvents.keepWandering(entity)) {
+        if (SpecialMobEvents.keepWandering(world,entity,false)) {
             SpawnGuardCounters.SPECIAL_VANISH_KEPT.incrementAndGet();
             ci.cancel();
         }

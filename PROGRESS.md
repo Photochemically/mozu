@@ -2,16 +2,15 @@
 
 <a id="special-mob-p2-20261214"></a>
 
-## 2026-12-14 P2 特殊怪物兼容第二批（离线通过，未安装）
+## 2026-12-14 P2 特殊怪物兼容第二批与六组复核修正（离线通过，未安装）
 
-基于 `d0ba720`，三种怪物按[专项设计](work/l13/SPECIAL_MOB_COMPAT.md#p2-第二批)接入受控预算：夜魇追踪者与不安之魂以白昼消失近战解禁（袋内根体抑制消失/燃烧，袋外原生保留），突变末影人以重型精英入池（克隆家族限 4、全传送钳制口袋边界、化身态根身份保持）。字节码复核与兼容结论见[审查回执](work/l13/audit/special-mob-compat-p2-review.json)，原始 javap 导出仅本地保留。
+DS 初版 `b17bfe9` 的[历史回执](work/l13/audit/special-mob-compat-p2-build.json)记录 907 项测试。随后在 MM 8.0.8 的实际类上复现了布尔方法错误使用 `CallbackInfo` 的致命注入失败。旧版禁止部署。当前行为以[专项设计及四门步骤](work/l13/SPECIAL_MOB_COMPAT.md#p2-第二批)和[修订审查](work/l13/audit/special-mob-compat-p2-review.json)为准。
 
-- **夜魇追踪者**（melee，原生 1，III+ 3 点）：Gon 过程在白天 + 消失规则（默认开）时自我 discard，非太阳直射判定；`NightmareVanishGuardMixin` 对袋内预算根取消丢弃；评估为受控小队成员而非游荡遭遇（消失按时间而非光照，游荡池同样会漏额度）。
-- **不安之魂**（melee，原生 1，III+ 3 点）：同一消失规则 + 白天点燃；`SpiritVanishGuardMixin` 与 `SpiritBurnGuardMixin` 同时抑制，避免根体无击杀死于火；无关联实体（字节码确认）。
-- **突变末影人**（elite，原生 2，IV+ 9 点）：`CloneGoal.createClone` 先绑定母体再入场；`EndersoulCloneFamilyMixin` 携带真实母体按家族限克隆 4 只（销毁释放、不占援军进度）；`EndermanTeleportGuardMixin` 在 `EntityUtil.teleportTo` 统一入口钳制受管家族传送落点到口袋边界内；搬运拾取受既有 `EntityMobGriefingEvent` 拦截；玩家位置不被劫持（`teleportAttack` 仅伤害/失明/速度）。
-- 原生能力 1/1/2 入 `NATIVE_FLOOR` 与打包 `mechanics.json`；III 级实体准入为两种魂体开放（`isDaylightVanishMob`）。
-- 新增三扇固定验收门 `camp_nightmare_iii`（20261011）、`camp_spirit_iii`（20261012）、`camp_mutant_enderman_iv`（20261013，一波援军）；生产目录未引用，正式池与自然入口关闭。
-- 全量 169 类 907 项测试通过，0 失败、0 错误、0 跳过（新增 7 项；`MOZU_BIC_JAR` 指向 BiC 1.7.5 时同时核验两个魂体过程与既有分裂/变身过程）。JAR 1,339,666 字节，SHA-256 `255c518b7804d705ca8e40d636e088d61bc04067bb454351a4115a5451c17773`。见[本轮回执](work/l13/audit/special-mob-compat-p2-build.json)。未安装、未实机；袋内时间行为、克隆满额与传送钳制的实际效果待合并小测。
+- 取消按局部变量索引逐轴钳制。受管本体、化身、临时分身、动画复位和结束分别核对实例及落点。检查站立和恢复体型、设备、门距、支撑及危险物。抛高另查同实例参与者和整段下落空间，不改返回锚点。
+- 保留原生母体绑定及原生非受管路径。每轮七加一次尝试，每家族同时最多四只。只有成功入场的分身才写入 AI 列表。分身不随世界保存，重载保留尝试统计。复活僵尸的持久名额不变。
+- 夜魇追踪者和不安之魂仅在各自有效口袋内抑制白昼退场。观察窗口按实例区分。原三门外新增 `camp_mutant_pair_iv` 双母体及付费机制对照。P2 保留 III 级两种近战各 3 点、IV 级突变末影人 9 点的工程试价，原生名额分别为 1、1、2。
+- [修复构建回执](work/l13/audit/special-mob-compat-p2-fix-build.json)记录全量 170 类 917 项，0 失败、错误、跳过。启用 BiC 字节码检查。重混淆包通过 Sponge Mixin 0.8.5 离线转换，核验 8 类 14 处调用及 ASM 栈。JAR 1,355,677 字节，SHA-256 `9a2622c73899edc70a950680424c41e1b8c790aaa9606953b4f3b235b97dc680`。
+- 未启动游戏，未安装。正式池和自然入口关闭。合测仍须确认真实加载顺序、白昼事件、克隆退场、重载、双人抛高与返回、搬块及死亡效果。
 
 <a id="special-mob-p1-20261214"></a>
 
