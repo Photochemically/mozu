@@ -42,6 +42,10 @@ public final class EnvironmentDestructionPolicy {
         return !insideExpeditionPocket || grieferIsPlayer;
     }
 
+    public static boolean blockMonsterWave(boolean mob,boolean groundInside,boolean aboveInside) {
+        return mob && (groundInside || aboveInside);
+    }
+
     /**
      * Whether a living entity may destroy a block (ender dragon/wither block breaking,
      * zombie door breaking, modded equivalents). Inside an expedition pocket only

@@ -44,7 +44,10 @@ public final class ReinforcementEvents {
      */
     static void adoptReceipt(Mob parent,Mob child) {
         if(!parent.getPersistentData().contains(KEY,Tag.TAG_COMPOUND))return;
-        child.getPersistentData().put(KEY,adoptReceiptTag(parent.getPersistentData().getCompound(KEY),child.getUUID()));
+        var tag=adoptReceiptTag(parent.getPersistentData().getCompound(KEY),child.getUUID());
+        if(tag==null)return;
+        child.getPersistentData().put(KEY,tag);
+        parent.getPersistentData().remove(KEY);
     }
 
     /** Pure receipt rebind: same portal and pocket, new unit UUID; null without a receipt. */
@@ -52,8 +55,15 @@ public final class ReinforcementEvents {
         if(parent==null || !parent.hasUUID("Portal") || !parent.hasUUID("Unit")
                 || !parent.contains("Pocket",Tag.TAG_INT))return null;
         var tag=parent.copy();
+        tag.putUUID("Opening",creditId(parent));
         tag.putUUID("Unit",childUnit);
         return tag;
+    }
+
+    // Unit validates the physical holder. Opening is stable across a split, even
+    // when a recovery presents a stale parent receipt as well as the successor.
+    static UUID creditId(CompoundTag receipt) {
+        return receipt.getUUID(receipt.hasUUID("Opening")?"Opening":"Unit");
     }
 
     static boolean owns(PortalRecord p,int pocket,BlockPos pos) {
@@ -80,7 +90,12 @@ public final class ReinforcementEvents {
         int pocket=tag.getInt("Pocket");
         if(!owns(p,pocket,mob.blockPosition()) || !participant(level,p,player)
                 || !GoldPortalService.nativeIdentityMatches(server,p))return;
-        int wave=p.reinforcements().defeat(mob.getUUID(),p.effectiveTier(),p.reinforcementLimit());
+        UUID opening=creditId(tag);
+        if(!opening.equals(mob.getUUID())) {
+            var family=p.specialFamilies().all().get(opening);
+            if(family==null || !mob.getUUID().equals(family.heir()) || !opening.equals(SpecialMobFamily.familyOf(mob)))return;
+        }
+        int wave=p.reinforcements().defeat(opening,p.effectiveTier(),p.reinforcementLimit());
         if(wave<0)return;
         data.setDirty();
         if(wave>0)pending.computeIfAbsent(server,key->new ArrayList<>()).add(

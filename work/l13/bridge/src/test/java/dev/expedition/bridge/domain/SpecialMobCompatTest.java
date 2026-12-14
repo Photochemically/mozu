@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SpecialMobCompatTest {
 
     @Test void familyRootsAndChildrenArePinned() {
-        assertEquals(List.of("born_in_chaos_v1:siamese_skeletonsleft", "born_in_chaos_v1:siamese_skeletonsright"),
+        assertEquals(List.of("born_in_chaos_v1:siamese_skeletonsright", "born_in_chaos_v1:siamese_skeletonsleft"),
                 SpecialMobCompat.familyChildren(SpecialMobCompat.SIAMESE), "siamese split order");
         assertEquals(List.of("born_in_chaos_v1:phantom_creeper_copy", "born_in_chaos_v1:phantom_creeper_copy"),
                 SpecialMobCompat.familyChildren(SpecialMobCompat.PHANTOM_CREEPER), "phantom copies spawn twice");
@@ -86,7 +86,8 @@ class SpecialMobCompatTest {
         assertTrue(EncounterPolicy.reviewedRole("melee", SpecialMobCompat.PHANTOM_CREEPER));
         assertTrue(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.MUTANT_ZOMBIE));
         assertTrue(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.MUTANT_SKELETON));
-        assertFalse(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.SIAMESE), "family melee stays melee");
+        assertTrue(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.SIAMESE), "IV premium family slot");
+        assertFalse(EncounterPolicy.reviewedRole("boss", SpecialMobCompat.SIAMESE));
         assertFalse(EncounterPolicy.reviewedRole("boss", SpecialMobCompat.MUTANT_ZOMBIE), "mutants are not bosses");
         assertFalse(EncounterPolicy.reviewedRole("ranged", SpecialMobCompat.MUTANT_SKELETON), "volleys do not make a ranged post");
     }

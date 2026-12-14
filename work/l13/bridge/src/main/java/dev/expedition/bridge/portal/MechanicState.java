@@ -154,19 +154,27 @@ public final class MechanicState {
         // A successor cannot inherit traits beyond its own native allowance.
         int nativeSlots=MechanicRegistry.EMPTY.nativeCount(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(to.getType()).toString());
         if(nativeSlots+ids.size()>MechanicRegistry.MAX_ACTIVE)return;
-        var state=from.getPersistentData().getCompound(KEY).copy();
-        state.putUUID("Unit",to.getUUID());
-        state.putInt("Native",nativeSlots);
-        state.remove("Guardian");
-        state.remove("Symbiont");
-        state.remove(ADAPT);
-        state.remove(ADAPT_RESISTANCE);
+        var state=successorState(from.getPersistentData().getCompound(KEY),to.getUUID(),nativeSlots);
         for(String id:ids)to.addTag(tag(id));
         to.getPersistentData().put(KEY,state);
         if(ids.contains(TOUGH) || ids.contains(TOUGH_RARE)) {
             var attribute=to.getAttribute(Attributes.MAX_HEALTH);
             attribute.setBaseValue(attribute.getBaseValue()*(ids.contains(TOUGH_RARE)?TOUGH_RARE_MULTIPLIER:TOUGH_MULTIPLIER));
+            if(SpecialMobFamily.isChild(to))to.setHealth(to.getMaxHealth());
         }
+    }
+
+    /** Copy the paid balance (including a partly depleted shield), never a second roll or a stale link. */
+    static CompoundTag successorState(CompoundTag source,UUID successor,int nativeSlots) {
+        var state=source.copy();
+        state.putUUID("Unit",successor);
+        state.putInt("Native",nativeSlots);
+        state.remove("Guardian");
+        state.remove("Symbiont");
+        state.remove(GUARDED_UNITS);
+        state.remove(ADAPT);
+        state.remove(ADAPT_RESISTANCE);
+        return state;
     }
 
     /** Normal hits split evenly. Exhausting a positive pool blocks all health loss for that hit. */

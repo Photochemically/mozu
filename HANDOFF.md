@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-14 [P1 特殊怪物兼容](work/l13/SPECIAL_MOB_COMPAT.md)（孪生骷髅、幻影苦力怕、突变僵尸、突变骷髅）已完成离线验证。详见[本轮进度](PROGRESS.md#special-mob-p1-20261214)、[构建回执](work/l13/audit/special-mob-compat-p1-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
+2026-12-14 [P1 特殊怪物兼容](work/l13/SPECIAL_MOB_COMPAT.md)（孪生骷髅、幻影苦力怕、突变僵尸、突变骷髅）已完成六组修复及离线验证，六扇工程门待合测。详见[本轮进度](PROGRESS.md#special-mob-p1-20261214)、[构建回执](work/l13/audit/special-mob-compat-p1-fix-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
 
 ## 历史批次（安装状态以页首为准）
 

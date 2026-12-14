@@ -42,6 +42,21 @@ public final class PortalNbt {
         ListTag protection=new ListTag();record.protectedBlocks().stream().sorted(java.util.Comparator.comparing(PortalRecord.Site::key))
                 .forEach(pos->protection.add(site(pos)));tag.put("ProtectedBlocks",protection);
         tag.putBoolean("HasArrived",record.visits().enteredBefore());
+        if(!record.specialFamilies().all().isEmpty()) {
+            var rows=new ListTag();
+            record.specialFamilies().all().forEach((id,f)->{
+                var row=new CompoundTag();
+                row.putUUID("Family",id);
+                row.putString("Root",f.root());
+                var members=new ListTag();
+                // List order carries the heir identity. Never sort this list by UUID.
+                f.members().forEach(unit->members.add(StringTag.valueOf(unit.toString())));
+                row.put("Members",members);
+                f.outcomes().forEach((result,n)->row.putInt(result.name(),n));
+                rows.add(row);
+            });
+            tag.put("SpecialFamilies",rows);
+        }
         var support=record.reinforcements();
         if(!support.defeated().isEmpty()) {
             var history=new CompoundTag();
@@ -82,6 +97,23 @@ public final class PortalNbt {
             var s=tag.getCompound("Selection");record.restoreSelection(new DungeonCatalog.Choice(s.getInt("Tier"),
                     DungeonSpecJson.readSnapshot(s.getString("Id"),JsonParser.parseString(s.getString("Snapshot")).getAsJsonObject()),
                     s.contains("Mechanics",Tag.TAG_STRING) ? MechanicRegistry.read(JsonParser.parseString(s.getString("Mechanics")).getAsJsonObject()) : null));
+        }
+        if(tag.contains("SpecialFamilies")) {
+            if(!(tag.get("SpecialFamilies") instanceof ListTag rows) || rows.getElementType()!=Tag.TAG_COMPOUND)
+                throw new IllegalArgumentException("Malformed special families");
+            for(Tag entry:rows) {
+                var row=(CompoundTag)entry;
+                if(!(row.get("Members") instanceof ListTag members)
+                        || (!members.isEmpty() && members.getElementType()!=Tag.TAG_STRING))
+                    throw new IllegalArgumentException("Malformed special family members");
+                var counts=new EnumMap<SpecialFamilyLedger.Result,Integer>(SpecialFamilyLedger.Result.class);
+                for(var r:SpecialFamilyLedger.Result.values())if(row.contains(r.name())) {
+                    if(!row.contains(r.name(),Tag.TAG_INT))throw new IllegalArgumentException("Invalid family counter");
+                    counts.put(r,row.getInt(r.name()));
+                }
+                record.specialFamilies().restore(row.getUUID("Family"),row.getString("Root"),
+                        members.stream().map(x->UUID.fromString(x.getAsString())).toList(),counts);
+            }
         }
         if(tag.contains("Reinforcements")) {
             var history=tag.getCompound("Reinforcements");

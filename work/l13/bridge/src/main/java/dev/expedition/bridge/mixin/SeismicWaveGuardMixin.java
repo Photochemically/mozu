@@ -2,31 +2,38 @@ package dev.expedition.bridge.mixin;
 
 import dev.expedition.bridge.portal.EnvironmentProtectionEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.*;
 
-/**
- * P1 special-mob terrain guard (SPECIAL_MOB_COMPAT.md): the mutant zombie's seismic wave
- * rewrites blocks through {@code Level.setBlock}/{@code destroyBlock}/{@code removeBlock}
- * directly, outside any explosion or griefing event, so the three standard environment
- * protection layers never see it. Inside bridged expedition pockets the wave keeps its
- * entity damage, knockback, sound and particles but loses all block effects, exactly like
- * every other monster terrain path in a pocket.
- *
- * <p>Applied only when Mutant Monsters 8.0.8 is present (see ExpeditionMixinPlugin); the
- * pinned signature is re-verified by SeismicWaveContractTest against the locked JAR.</p>
- */
-@Mixin(targets = "fuzs.mutantmonsters.core.SeismicWave", remap = false)
+/** Deny the native mobGriefing branch, not the entire wave. Bell, fluid and impact
+ * feedback remain native. Redstone ore's stepOn runs outside that branch. */
+@Mixin(targets="fuzs.mutantmonsters.core.SeismicWave",remap=false)
 public abstract class SeismicWaveGuardMixin {
-    @Inject(method = "affectBlocks", at = @At("HEAD"), cancellable = true, remap = false, require = 1, allow = 1)
-    private void expedition$keepPocketTerrain(Level level, Entity source, CallbackInfo ci) {
-        if (level instanceof ServerLevel server
-                && EnvironmentProtectionEvents.inExpeditionPocket(server, (BlockPos) (Object) this))
-            ci.cancel();
+    @Group(name="expedition$waveRule",min=1,max=1)
+    @Redirect(method="affectBlocks",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/GameRules;m_46207_(Lnet/minecraft/world/level/GameRules$Key;)Z"),require=0,allow=1,remap=false)
+    private boolean expedition$waveRule0(GameRules rules,GameRules.Key<GameRules.BooleanValue> key,Level level,Entity source) {
+        return rules.getBoolean(key) && !EnvironmentProtectionEvents.guardWave(level,(BlockPos)(Object)this,source);
+    }
+
+    @Group(name="expedition$waveRule",min=1,max=1)
+    @Redirect(method="affectBlocks",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"),require=0,allow=1,remap=false)
+    private boolean expedition$waveRule1(GameRules rules,GameRules.Key<GameRules.BooleanValue> key,Level level,Entity source) {
+        return rules.getBoolean(key) && !EnvironmentProtectionEvents.guardWave(level,(BlockPos)(Object)this,source);
+    }
+
+    @Group(name="expedition$waveOre",min=1,max=1)
+    @Redirect(method="affectBlocks",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/block/Block;m_141947_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V"),require=0,allow=1,remap=false)
+    private void expedition$waveOre0(Block block,Level level,BlockPos pos,BlockState state,Entity source) {
+        if(!EnvironmentProtectionEvents.guardWave(level,pos,source))block.stepOn(level,pos,state,source);
+    }
+
+    @Group(name="expedition$waveOre",min=1,max=1)
+    @Redirect(method="affectBlocks",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/block/Block;stepOn(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V"),require=0,allow=1,remap=false)
+    private void expedition$waveOre1(Block block,Level level,BlockPos pos,BlockState state,Entity source) {
+        if(!EnvironmentProtectionEvents.guardWave(level,pos,source))block.stepOn(level,pos,state,source);
     }
 }

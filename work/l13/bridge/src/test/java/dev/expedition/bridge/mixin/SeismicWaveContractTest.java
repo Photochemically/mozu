@@ -3,7 +3,9 @@ package dev.expedition.bridge.mixin;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.*;
+import java.util.*;
+import dev.expedition.bridge.domain.EnvironmentDestructionPolicy;
 import java.nio.file.Path;
 import java.util.zip.ZipFile;
 
@@ -29,6 +31,90 @@ class SeismicWaveContractTest {
         }
     }
 
+    private static MethodNode method(ClassNode owner,String name) {
+        return owner.methods.stream().filter(m->m.name.equals(name)).findFirst().orElseThrow();
+    }
+    private static List<MethodInsnNode> calls(MethodNode method) {
+        return Arrays.stream(method.instructions.toArray()).filter(MethodInsnNode.class::isInstance)
+                .map(MethodInsnNode.class::cast).toList();
+    }
+
+    // Verify the production SRG hook against the exact owner, method and descriptor. Also
+    // pin the number of injection sites so an added native spawn cannot silently escape.
+    private static void redirect(String hook,MethodNode target,String name,int count) throws Exception {
+        var m=calls(target).stream().filter(call->call.name.equals(name)).toList();
+        assertEquals(count,m.size(),name);
+        String site="L"+m.get(0).owner+";"+name+m.get(0).desc;
+        assertTrue(m.stream().allMatch(i->site.equals("L"+i.owner+";"+i.name+i.desc)));
+        var node=new ClassNode();
+        try(var in=SeismicWaveContractTest.class.getResourceAsStream(hook+".class")) {
+            new ClassReader(Objects.requireNonNull(in)).accept(node,0);
+        }
+        var redirects=node.methods.stream().filter(h->h.visibleAnnotations!=null)
+                .flatMap(h->h.visibleAnnotations.stream()).filter(a->a.desc.endsWith("/Redirect;")).toList();
+        assertTrue(redirects.stream().anyMatch(a->{
+            var at=(AnnotationNode)a.values.get(a.values.indexOf("at")+1);
+            return at.values.contains(site);
+        }),hook+" missing "+site);
+        assertTrue(java.nio.file.Files.readString(Path.of("src/main/resources/expedition_bridge.mixins.json")).contains("\""+hook+"\""));
+    }
+
+    @Test void seismicLeavesPlayersVanillaAndGuardsBothTouchedCells() {
+        for(boolean below:List.of(false,true))for(boolean above:List.of(false,true)) {
+            assertFalse(EnvironmentDestructionPolicy.blockMonsterWave(false,below,above));
+            assertEquals(below||above,EnvironmentDestructionPolicy.blockMonsterWave(true,below,above));
+        }
+    }
+
+    @Test void protectWritesButRetainTheParticlePath() throws Exception {
+        var jar="libs/mutantmonsters-8.0.8.jar";
+        var method=method(read(jar,"fuzs/mutantmonsters/core/SeismicWave"),"affectBlocks");
+        redirect("SeismicWaveGuardMixin",method,"m_46207_",1);
+        redirect("SeismicWaveGuardMixin",method,"m_141947_",1);
+        var all=calls(method);
+        var rule=all.stream().filter(i->i.name.equals("m_46207_")).findFirst().orElseThrow();
+        var branch=rule.getNext();
+        assertEquals(Opcodes.IFEQ,branch.getOpcode());
+        var end=((JumpInsnNode)branch).label;
+        var writes=Set.of("m_46597_","m_46961_","m_7471_","onBlockCaughtFire");
+        var guarded=all.stream().filter(i->writes.contains(i.name)).toList();
+        assertEquals(4,guarded.size());
+        assertTrue(guarded.stream().allMatch(i->method.instructions.indexOf(i)>method.instructions.indexOf(branch)
+                && method.instructions.indexOf(i)<method.instructions.indexOf(end)));
+        assertTrue(all.stream().anyMatch(i->i.owner.endsWith("S2CSeismicWaveFluidParticlesMessage")
+                && method.instructions.indexOf(i)>method.instructions.indexOf(end)));
+        redirect("ResurrectionFamilyMixin",method(read(jar,"fuzs/mutantmonsters/core/ZombieResurrection"),
+                "update"),"m_7967_",1);
+    }
+
+    @Test void pinnedDeathHasEighteenAttemptsAndInteractiveDamagingParts() throws Exception {
+        var jar="libs/mutantmonsters-8.0.8.jar";
+        var death=method(read(jar,"fuzs/mutantmonsters/world/entity/mutant/MutantSkeleton"),"m_6667_");
+        assertTrue(Arrays.stream(death.instructions.toArray()).anyMatch(i->i instanceof IntInsnNode n
+                && n.operand==18 && i.getNext().getOpcode()==Opcodes.IF_ICMPGE));
+        assertTrue(calls(death).stream().anyMatch(i->i.name.equals("m_7967_")));
+        var parts=read(jar,"fuzs/mutantmonsters/world/entity/MutantSkeletonBodyPart");
+        assertTrue(calls(method(parts,"m_8119_")).stream().anyMatch(i->i.name.equals("m_6469_")));
+        assertTrue(calls(method(parts,"m_6096_")).stream().anyMatch(i->i.name.equals("getItemPartLootTableId")));
+        assertTrue(calls(method(parts,"m_6096_")).stream().anyMatch(i->i.name.equals("m_19983_")));
+    }
+
+    @Test void pinnedBicProceduresUseTheParentParameterForBothCallsAndDiscard() throws Exception {
+        String jar=System.getenv("MOZU_BIC_JAR");
+        if(jar==null || jar.isBlank())return; // same optional bytecode fixture as BonescallerPhaseContractTest
+        for(boolean phantom:List.of(true,false)) {
+            String proc=phantom?"PhantomCreeperKoghdaSushchnostRanienaProcedure":"SiameseskeletonsticProcedure";
+            var execute=method(read(jar,"net/mcreator/borninchaosv/procedures/"+proc),"execute");
+            assertEquals("(Lnet/minecraft/world/level/LevelAccessor;DDDLnet/minecraft/world/entity/Entity;"
+                    +(phantom?"Lnet/minecraft/world/entity/Entity;":"")+")V",execute.desc);
+            redirect((phantom?"Phantom":"Siamese")+"FamilyMixin",execute,"m_262496_",2);
+            var discard=calls(execute).stream().filter(c->c.name.equals("m_146870_")).findFirst().orElseThrow();
+            assertEquals(7,((VarInsnNode)discard.getPrevious()).var);
+            assertEquals(2,calls(execute).stream().filter(c->c.name.equals("m_262496_")
+                    && execute.instructions.indexOf(c)<execute.instructions.indexOf(discard)).count());
+        }
+    }
+
     @Test void pinnedSeismicWaveShapeForTheTerrainGuard() throws Exception {
         var jar = Path.of("libs/mutantmonsters-8.0.8.jar").toString();
         var wave = read(jar, "fuzs/mutantmonsters/core/SeismicWave");
@@ -51,6 +137,6 @@ class SeismicWaveContractTest {
         var skeleton = read(jar, "fuzs/mutantmonsters/world/entity/mutant/MutantSkeleton");
         assertTrue(skeleton.methods.stream().anyMatch(m -> m.name.equals("m_6667_")
                         && m.desc.equals("(Lnet/minecraft/world/damagesource/DamageSource;)V")),
-                "die override spawns the cosmetic body parts");
+                "die override spawns hazardous body parts");
     }
 }

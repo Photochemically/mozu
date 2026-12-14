@@ -54,6 +54,9 @@ public enum EncounterScale {
 
     /** A larger venue can buy more eligible members but never unlock a higher tier's pool. */
     public static void validatePool(int tier,EncounterBudget.Config cfg) {
+        EncounterPolicy.validateBudget(cfg);
+        if(tier<1 || tier>5 || cfg.reinforcementWaves()>maxWaves(tier))
+            throw new IllegalArgumentException("Invalid encounter tier or wave count");
         for(var role:cfg.roles().values()) {
             int minimum=switch(role.name()) {
                 case "melee" -> 2;
@@ -64,9 +67,8 @@ public enum EncounterScale {
             };
             if(tier<minimum)throw new IllegalArgumentException("Role "+role.name()+" outside tier "+tier);
             for(String id:role.entities()) {
-                if(!EncounterPolicy.reviewedRole(role.name(),id)
-                        || (tier==2 && !id.equals("minecraft:zombie"))
-                        || (tier==3 && !Set.of("minecraft:zombie","minecraft:skeleton","minecraft:spider").contains(id)))
+                if((tier==2 && !id.equals("minecraft:zombie"))
+                        || (tier==3 && !SpecialMobCompat.isFamilyRoot(id) && !Set.of("minecraft:zombie","minecraft:skeleton","minecraft:spider").contains(id)))
                     throw new IllegalArgumentException("Entity "+id+" outside tier "+tier);
             }
         }

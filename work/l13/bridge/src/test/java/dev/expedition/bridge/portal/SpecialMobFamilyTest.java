@@ -47,6 +47,7 @@ class SpecialMobFamilyTest {
         assertFalse(SpecialMobFamily.hasHeir(root));
         var heir = UUID.randomUUID();
         SpecialMobFamily.recordHeir(root, heir);
+        SpecialMobFamily.recordHeir(root,UUID.randomUUID());
         assertTrue(SpecialMobFamily.hasHeir(root));
         assertEquals(heir, root.getUUID("Heir"));
     }
@@ -82,6 +83,28 @@ class SpecialMobFamilyTest {
         assertFalse(SpecialMobFamily.isChildState(summon));
     }
 
+    @Test void successorCarriesThePaidShieldBalanceAndNoOldLinks() {
+        var original=new CompoundTag();
+        var old=UUID.randomUUID();
+        var next=UUID.randomUUID();
+        original.putUUID("Unit",old);
+        original.putUUID("Guardian",UUID.randomUUID());
+        original.putUUID("Symbiont",UUID.randomUUID());
+        original.putInt("Native",1);
+        original.putDouble("ArmorPool",2.5);
+        var ids=new net.minecraft.nbt.ListTag();
+        ids.add(net.minecraft.nbt.StringTag.valueOf("armor"));
+        original.put("Ids",ids);
+        var inherited=MechanicState.successorState(original,next,0);
+        assertEquals(2.5,inherited.getDouble("ArmorPool"));
+        assertEquals(next,inherited.getUUID("Unit"));
+        assertEquals(1,MechanicState.slots(inherited));
+        assertFalse(inherited.contains("Guardian") || inherited.contains("Symbiont"));
+        assertEquals(0,MechanicState.absorbArmor(inherited,20));
+        assertEquals(2.5,original.getDouble("ArmorPool"));
+        assertEquals(old,original.getUUID("Unit"));
+    }
+
     @Test void receiptAdoptionRebindsTheUnitOnly() {
         var parent = new CompoundTag();
         var portal = UUID.randomUUID();
@@ -96,6 +119,12 @@ class SpecialMobFamilyTest {
         assertEquals(pocket, child.getInt("Pocket"));
         assertEquals(childUnit, child.getUUID("Unit"), "the heir carries its own unit id");
         assertNotEquals(parentUnit, child.getUUID("Unit"));
+        assertEquals(parentUnit,ReinforcementEvents.creditId(child));
+        var ledger=new dev.expedition.bridge.domain.ReinforcementLedger();
+        assertEquals(0,ledger.defeat(ReinforcementEvents.creditId(child),4,1));
+        assertEquals(-1,ledger.defeat(ReinforcementEvents.creditId(parent),4,1));
+        assertEquals(0,ledger.claimed());
+        assertEquals(1,ledger.defeat(UUID.randomUUID(),4,1));
         assertNull(ReinforcementEvents.adoptReceiptTag(new CompoundTag(), childUnit), "no receipt means no adoption");
         assertFalse(child.contains("Extra"), "adoption copies nothing beyond the receipt");
     }

@@ -79,7 +79,13 @@ public final class EnvironmentProtectionEvents {
         return source instanceof PrimedTnt tnt && (tnt.getOwner()==null || tnt.getOwner() instanceof Player);
     }
 
-    /** True when the position lies inside a bridged expedition pocket (PocketIdentity addon). */
+    /** A seismic wave writes both the terrain cell and its upper neighbor. */
+    public static boolean guardWave(net.minecraft.world.level.Level level,BlockPos ground,Entity source) {
+        if(!(level instanceof ServerLevel server) || !server.dimension().equals(ModDimensions.DUNGEON))return false;
+        return EnvironmentDestructionPolicy.blockMonsterWave(source instanceof net.minecraft.world.entity.Mob,
+                inExpeditionPocket(server,ground),inExpeditionPocket(server,ground.above()));
+    }
+
     public static boolean inExpeditionPocket(ServerLevel level,BlockPos pos) {
         if(!level.dimension().equals(ModDimensions.DUNGEON))return false;
         var pocket=DimensionalRegistry.getPocketDirectory(ModDimensions.DUNGEON).getPocketAt(pos);

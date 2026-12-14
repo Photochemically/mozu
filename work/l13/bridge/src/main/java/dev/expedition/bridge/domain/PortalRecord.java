@@ -30,6 +30,8 @@ public final class PortalRecord {
     private final long seed;
     private final VisitLedger visits;
     private final Set<String> defeatedBosses;
+    private final SpecialFamilyLedger specialFamilies=new SpecialFamilyLedger();
+    public SpecialFamilyLedger specialFamilies(){return specialFamilies;}
     private final ReinforcementLedger reinforcements=new ReinforcementLedger();
     private final Map<UUID,Site> returnAnchors=new LinkedHashMap<>();
     private final Set<UUID> livingVisitors=new LinkedHashSet<>();

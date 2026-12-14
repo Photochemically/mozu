@@ -97,7 +97,11 @@ final class WdaBuildJob {
         if(replaceHostiles && replacementRoster.isEmpty())
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
         budgetConfig=EncounterBudget.configFor(spec,tier);
-        if(budgetConfig!=null)EncounterPolicy.validateBudget(budgetConfig);
+        if(budgetConfig!=null) {
+            EncounterPolicy.validateBudget(budgetConfig);
+            if(dev.expedition.bridge.domain.SpecialMobCompat.in(budgetConfig))
+                dev.expedition.bridge.domain.EncounterScale.validatePool(tier,budgetConfig);
+        }
         keepEntity=entity->{
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
             if(keepType.test(id)) {
@@ -498,6 +502,9 @@ final class WdaBuildJob {
             throw new IllegalStateException("Hostile replacement batch failed after "+spawned.size()+" of "
                     +candidates.size()+" placements; the "+spawned.size()+" already spawned were rolled back: "+failure.getMessage(),failure);
         }
+        // Initialize only after the whole batch succeeded. Zero attempts is an observable state.
+        if(actual!=null)for(var mob:candidates)
+            dev.expedition.bridge.portal.SpecialMobFamily.registerOpening(mob,portal);
         placedPlan=actual;
         spawnedReplacements=candidates.size();
         dev.expedition.bridge.ExpeditionBridge.LOGGER.info(

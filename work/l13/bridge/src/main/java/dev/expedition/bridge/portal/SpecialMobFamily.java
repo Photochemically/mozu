@@ -11,16 +11,14 @@ import java.util.UUID;
 /**
  * Split/copy/summon family bookkeeping for the four P1 special mobs (SPECIAL_MOB_COMPAT.md).
  *
- * <p>Everything that can be decided from tags lives here as pure functions, so the adoption
- * and settlement rules are unit-testable without a live world. The event handler
- * ({@link SpecialMobEvents}) only performs the world lookups (nearest parent, live family
- * counts) and cancels joins.</p>
+ * <p>Native procedure redirects carry the true parent. Only confirmed additions are bound.
+ * The portal owns the durable capacity and settlement identities.</p>
  *
  * <p>Family roles: {@code root} (the budget-drawn opening member), {@code heir} (the single
  * child that inherits the reinforcement receipt and the paid mechanics), {@code sibling}
  * (any other split/copy body, plain) and {@code summon} (a capped resurrected zombie raised
  * by a mutant zombie family). Roots are discarded without death by their own mods, so no
- * removal path ever awards the family a kill; only a child/summon KILLED with the heir
+ * removal path ever awards the family a kill; only a child KILLED with the heir
  * receipt counts toward reinforcement waves, exactly once per family.</p>
  */
 public final class SpecialMobFamily {
@@ -51,6 +49,13 @@ public final class SpecialMobFamily {
         if (cap > 0) state.putInt("Cap", cap);
         mob.getPersistentData().put(KEY, state);
         if (!mob.addTag(ROOT_TAG)) throw new IllegalStateException("Cannot mark special-mob family root " + rootId);
+    }
+
+    public static void registerOpening(Mob mob,PortalRecord portal) {
+        if(!isRoot(mob))return;
+        String type=state(mob).getString("Root");
+        if(SpecialMobCompat.isFamilyRoot(type) || SpecialMobCompat.familySummonCap(type)>0)
+            portal.specialFamilies().forRoot(mob.getUUID(),type);
     }
 
     /** Family state on an entity, or null when it carries none. */
@@ -98,7 +103,7 @@ public final class SpecialMobFamily {
 
     /** Records the heir on the root state during adoption (first child wins). */
     public static void recordHeir(CompoundTag rootState, UUID heir) {
-        if (rootState != null) rootState.putUUID("Heir", heir);
+        if (rootState != null && !hasHeir(rootState)) rootState.putUUID("Heir", heir);
     }
 
     /** Whether the root state already designated an heir. */

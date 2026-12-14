@@ -24,9 +24,9 @@ import java.util.*;
  *       {@code SeismicWave.affectBlocks} setBlock/destroyBlock/removeBlock calls. The family
  *       caps concurrent resurrected zombies; the seismic terrain writes are refused inside
  *       expedition pockets by {@code SeismicWaveGuardMixin}.</li>
- *   <li>{@code mutant_skeleton} fires multi-arrow volleys, spawns cosmetic non-Mob body parts
- *       on death and detonates a short-range armor-bypassing burst. Parts bypass the hostile
- *       census by design and despawn on their own; only the body counts as one encounter.</li>
+ *   <li>{@code mutant_skeleton} fires multi-arrow volleys, attempts 18 non-Mob body parts
+ *       on death and detonates a short-range armor-bypassing burst. Parts may inflict damage and yield loot.
+ *       They cost no extra AI slots or wave credits, but the encounter price includes them.</li>
  * </ul>
  *
  * <p>All ids are pinned to Born in Chaos 1.7.5
@@ -50,9 +50,9 @@ public final class SpecialMobCompat {
     private static final Set<String> RESURRECTED_ZOMBIES = Set.of(
             "minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager");
 
-    /** Parent type -> family children in spawn order. The first child becomes the heir. */
+    /** Parent type -> family children in spawn order. The first confirmed child becomes the heir. */
     private static final Map<String, List<String>> FAMILY_CHILDREN = Map.of(
-            SIAMESE, List.of(SIAMESE_LEFT, SIAMESE_RIGHT),
+            SIAMESE, List.of(SIAMESE_RIGHT, SIAMESE_LEFT),
             PHANTOM_CREEPER, List.of(PHANTOM_CREEPER_COPY, PHANTOM_CREEPER_COPY));
 
     /**
@@ -62,9 +62,20 @@ public final class SpecialMobCompat {
      */
     public static final int MUTANT_ZOMBIE_RESURRECTION_CAP = 3;
 
-    /** Radius for attributing a MOB_SUMMONED child/copy/resurrection to its parent (blocks). */
-    public static final double FAMILY_ATTRIBUTION_RANGE = 2.0;
-    public static final double RESURRECTION_ATTRIBUTION_RANGE = 12.0;
+    private static final Set<String> PORTABLE=Set.of("armor","tough","tough_rare","strong");
+    public static boolean transferable(String mechanic){return PORTABLE.contains(mechanic);}
+
+    /** Minimum cost for a single opening slot, before any paid abilities. */
+    public static int minimumCost(String role,String id) {
+        if(isFamilyRoot(id))return "elite".equals(role)?5:3;
+        if(MUTANT_ZOMBIE.equals(id))return 7;
+        if(MUTANT_SKELETON.equals(id))return 8;
+        return 1;
+    }
+
+    public static boolean in(EncounterBudget.Config config) {
+        return config.roles().values().stream().flatMap(r->r.entities().stream()).anyMatch(SpecialMobCompat::isSpecialMob);
+    }
 
     /** Whether this id can head a special-mob family (binds at placement). */
     public static boolean isFamilyRoot(String entityId) {

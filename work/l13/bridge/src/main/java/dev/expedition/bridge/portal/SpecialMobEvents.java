@@ -1,141 +1,152 @@
 package dev.expedition.bridge.portal;
 
-import com.mojang.logging.LogUtils;
-import dev.expedition.bridge.domain.SpecialMobCompat;
-import net.minecraft.core.BlockPos;
+import dev.expedition.bridge.domain.*;
+import dev.expedition.bridge.domain.SpecialFamilyLedger.*;
+import dev.expedition.bridge.storage.ExpeditionSavedData;
+import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.dimdev.dimdoors.world.ModDimensions;
-import org.slf4j.Logger;
 
-import java.util.function.Predicate;
-
-/**
- * Runtime adoption of the P1 special-mob families inside expedition pockets
- * (SPECIAL_MOB_COMPAT.md).
- *
- * <p>Split/copy children enter the world through {@code EntityType.spawn(..., MOB_SUMMONED)}
- * while the budget-drawn parent is still alive in the same tick; the handler finds that
- * parent by type and position, adopts the child into the family and designates the first
- * child as heir (receipt + paid mechanics). The mutant zombie's resurrected zombies are
- * attributed by proximity and capped per family; surplus joins are cancelled, which the
- * mod tolerates because it ignores the addFreshEntity result.</p>
- *
- * <p>Children and roots persist their tags, so reloaded entities need no re-adoption and a
- * family interrupted by a save keeps its identity. Non-family MOB_SUMMONED mobs, other
- * dimensions, living spaces and disc-loaded joins are never touched.</p>
- */
+/** Synchronous adapters at the three native creation calls. Never guess parentage from a radius. */
 public final class SpecialMobEvents {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    private static String id(EntityType<?> type){return BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();}
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
-    public void join(EntityJoinLevelEvent event) {
-        if (event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
-                || !level.dimension().equals(ModDimensions.DUNGEON) || !level.getServer().isSameThread()
-                || !(event.getEntity() instanceof Mob mob) || mob.getSpawnType() != MobSpawnType.MOB_SUMMONED)
-            return;
-        var id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
-        if (SpecialMobCompat.isFamilyChild(id)) adoptChild(level, mob, id, event);
-        else if (SpecialMobCompat.isResurrectedZombie(id)) attributeResurrection(level, mob, event);
+    private static PortalRecord owner(ServerLevel level,Mob root,CompoundTag tag) {
+        if(!level.dimension().equals(ModDimensions.DUNGEON) || !level.getServer().isSameThread()
+                || root.level()!=level || root.isRemoved() || !tag.hasUUID("Portal")
+                || !tag.contains("Pocket",Tag.TAG_INT) || !root.getUUID().equals(SpecialMobFamily.familyOfState(tag))
+                || !id(root.getType()).equals(tag.getString("Root")))return null;
+        var portal=ExpeditionSavedData.get(level.getServer()).get(tag.getUUID("Portal"));
+        if(portal==null || portal.phase()!=PortalRecord.Phase.READY || portal.destination()==null
+                || portal.destination().nativePocketId()!=tag.getInt("Pocket")
+                || !inside(portal,root.blockPosition())
+                || !GoldPortalService.nativeIdentityMatches(level.getServer(),portal))return null;
+        return portal;
     }
 
-    /** Finds the still-alive family root the child split from and adopts the child. */
-    private void adoptChild(ServerLevel level, Mob child, String childId, EntityJoinLevelEvent event) {
-        // Pre-filter by root type so an adjacent other family can never claim the child;
-        // children spawn at their own parent's cell, so the true root is also the nearest one.
-        var root = nearest(level, child.blockPosition(), SpecialMobCompat.FAMILY_ATTRIBUTION_RANGE,
-                mob -> SpecialMobFamily.isRoot(mob)
-                        && SpecialMobCompat.familyChildren(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString())
-                        .contains(childId));
-        if (root == null) return; // native child outside a tracked family stays untouched
-        var rootState = SpecialMobFamily.state(root);
-        if (rootState == null) return;
-        var expected = SpecialMobCompat.familyChildren(rootState.getString("Root"));
-        if (!expected.contains(childId)) return; // defensive: only the pinned child set adopts
-        int adopted = liveChildren(level, rootState, root.blockPosition(),
-                SpecialMobCompat.FAMILY_ATTRIBUTION_RANGE * 2.0);
-        if (adopted >= expected.size()) {
-            // The pinned split/copy always yields exactly the listed children; anything beyond
-            // the family capacity must not become an unpaid extra body.
-            event.setCanceled(true);
-            SpawnGuardCounters.SPECIAL_CHILD_DENIED.incrementAndGet();
-            LOGGER.warn("Special-mob family {} refused surplus child {} beyond capacity {}",
-                    rootState.getUUID("Family"), childId, expected.size());
-            return;
+    private static boolean inside(PortalRecord p,BlockPos pos) {
+        return p.destination().bounds().contains(pos.getX(),pos.getY(),pos.getZ());
+    }
+
+    // Preserve native spawn/finalize and rotation. A veto can still return a non-null object.
+    public static Entity split(EntityType<?> type,ServerLevel level,BlockPos requested,MobSpawnType reason,Entity source) {
+        if(!(source instanceof Mob root) || !SpecialMobFamily.isRoot(root))
+            return type.spawn(level,requested,reason);
+        var state=SpecialMobFamily.state(root);
+        var portal=owner(level,root,state);
+        String rootId=id(root.getType()), childId=id(type);
+        if(portal==null || reason!=MobSpawnType.MOB_SUMMONED
+                || !SpecialMobCompat.familyChildren(rootId).contains(childId))return null;
+        var family=portal.specialFamilies().forRoot(root.getUUID(),rootId);
+        var result=family.attempt(()->{
+            var pos=landing(level,portal,root,type,requested);
+            if(pos==null)return Addition.failed(Result.UNSAFE);
+            // Mirror EntityType.spawn(...,false,false). Prepare *only* the new mob before
+            // add so StartTracking sees its paid cue. A rejected object owns no receipt.
+            var created=type.create(level,null,null,pos,reason,false,false);
+            if(!(created instanceof Mob child) || !child.addTag(SpecialMobFamily.CHILD_TAG))
+                return Addition.failed(Result.REJECTED);
+            boolean heir=family.heir()==null;
+            child.getPersistentData().put(SpecialMobFamily.KEY,SpecialMobFamily.childState(state,childId,heir));
+            child.setPersistenceRequired();
+            if(heir)MechanicState.transfer(root,child);
+            level.addFreshEntityWithPassengers(child);
+            if(!present(level,child))return Addition.failed(Result.REJECTED);
+            if(!inside(portal,child.blockPosition()) || !SpecialMobFamily.isChild(child)) {
+                child.discard();
+                return Addition.failed(Result.REJECTED);
+            }
+            if(heir) {
+                SpecialMobFamily.recordHeir(state,child.getUUID());
+                ReinforcementEvents.adoptReceipt(root,child);
+            }
+            return Addition.accepted(child.getUUID());
+        });
+        observe(level,result,true);
+        if(result!=Result.ADMITTED)return null;
+        var units=family.members();
+        return level.getEntity(units.get(units.size()-1));
+    }
+
+    /** Both native procedures otherwise discard the root unconditionally, even on two vetoes. */
+    public static boolean keepRoot(Entity entity) {
+        return entity instanceof Mob mob && SpecialMobFamily.isRoot(mob)
+                && !SpecialMobFamily.hasHeir(SpecialMobFamily.state(mob));
+    }
+
+    /** Only the zombie created by this exact update(summoner) consumes that summoner's slots. */
+    public static boolean resurrect(Level world,Entity entity,Object source) {
+        if(!(source instanceof Mob root) || !SpecialMobFamily.isRoot(root))return world.addFreshEntity(entity);
+        if(!(world instanceof ServerLevel level) || !(entity instanceof Mob child)
+                || !SpecialMobCompat.MUTANT_ZOMBIE.equals(id(root.getType())))return false;
+        var state=SpecialMobFamily.state(root);
+        var portal=owner(level,root,state);
+        if(portal==null)return false;
+        var family=portal.specialFamilies().forRoot(root.getUUID(),SpecialMobCompat.MUTANT_ZOMBIE);
+        var result=family.attempt(()->{
+            if(!SpecialMobCompat.isResurrectedZombie(id(child.getType()))
+                    || !inside(portal,child.blockPosition()) || !ReinforcementEvents.awayFromDoors(portal,child.blockPosition()))
+                return Addition.failed(Result.UNSAFE);
+            if(!level.addFreshEntity(child) || !present(level,child))return Addition.failed(Result.REJECTED);
+            if(!inside(portal,child.blockPosition()) || !child.addTag(SpecialMobFamily.SUMMON_TAG)) {
+                child.discard();
+                return Addition.failed(Result.REJECTED);
+            }
+            child.getPersistentData().put(SpecialMobFamily.KEY,SpecialMobFamily.summonState(state));
+            return Addition.accepted(child.getUUID());
+        });
+        observe(level,result,false);
+        return result==Result.ADMITTED;
+    }
+
+    private static boolean present(ServerLevel level,Mob child) {
+        return level.getEntity(child.getUUID())==child && child.isAlive() && !child.isRemoved();
+    }
+
+    private static void observe(ServerLevel level,Result result,boolean split) {
+        ExpeditionSavedData.get(level.getServer()).setDirty();
+        boolean ok=result==Result.ADMITTED;
+        if(split)(ok?SpawnGuardCounters.SPECIAL_CHILD_ADOPTED:SpawnGuardCounters.SPECIAL_CHILD_DENIED).incrementAndGet();
+        else (ok?SpawnGuardCounters.SPECIAL_SUMMON_ADOPTED:SpawnGuardCounters.SPECIAL_SUMMON_DENIED).incrementAndGet();
+    }
+
+    /** Only genuine destruction releases a seat. Distance, dimension travel and chunk unload do not. */
+    @SubscribeEvent public void left(EntityLeaveLevelEvent event) {
+        if(!(event.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()
+                || !(event.getEntity() instanceof Mob mob) || mob.getRemovalReason()==null
+                || !mob.getRemovalReason().shouldDestroy() || !SpecialMobFamily.isSummon(mob))return;
+        var state=SpecialMobFamily.state(mob);
+        if(!state.hasUUID("Portal") || !state.hasUUID("Family"))return;
+        var data=ExpeditionSavedData.get(level.getServer());
+        var p=data.get(state.getUUID("Portal"));
+        if(p==null || p.destination()==null || p.destination().nativePocketId()!=state.getInt("Pocket"))return;
+        var family=p.specialFamilies().all().get(state.getUUID("Family"));
+        if(family!=null && family.release(mob.getUUID()))data.setDirty();
+    }
+
+    // Try the native cell first, then its immediate neighbors. Never load a chunk or move the player.
+    private static BlockPos landing(ServerLevel level,PortalRecord p,Mob root,EntityType<?> type,BlockPos at) {
+        for(var cell:BlockPos.withinManhattan(at,1,0,1)) {
+            if(!inside(p,cell.below()) || !inside(p,cell.above()) || !ReinforcementEvents.awayFromDoors(p,cell)
+                    || !level.hasChunksAt(cell.offset(-1,-1,-1),cell.offset(1,3,1)))continue;
+            var floor=level.getBlockState(cell.below());
+            if(!floor.isFaceSturdy(level,cell.below(),Direction.UP) || floor.getBlock() instanceof FallingBlock
+                    || !floor.getFluidState().isEmpty() || SafeLanding.hazardous(floor))continue;
+            AABB box=type.getAABB(cell.getX()+0.5,cell.getY(),cell.getZ()+0.5);
+            if(!level.getWorldBorder().isWithinBounds(box) || !level.noCollision(root,box)
+                    || level.containsAnyLiquid(box) || SafeLanding.hazardous(level.getBlockState(cell))
+                    || SafeLanding.hazardous(level.getBlockState(cell.above())))continue;
+            if(level.getEntitiesOfClass(LivingEntity.class,box,e->e!=root && e.isAlive()).isEmpty())
+                return cell.immutable();
         }
-        boolean heir = !SpecialMobFamily.hasHeir(rootState);
-        var childState = SpecialMobFamily.childState(rootState, childId, heir);
-        if (childState == null) return;
-        if (heir) {
-            SpecialMobFamily.recordHeir(rootState, child.getUUID());
-            ReinforcementEvents.adoptReceipt(root, child);
-            MechanicState.transfer(root, child);
-        }
-        child.getPersistentData().put(SpecialMobFamily.KEY, childState);
-        if (!child.addTag(SpecialMobFamily.CHILD_TAG))
-            throw new IllegalStateException("Cannot mark adopted family child " + childId);
-        child.setPersistenceRequired();
-        SpawnGuardCounters.SPECIAL_CHILD_ADOPTED.incrementAndGet();
-    }
-
-    /** Attributes a MOB_SUMMONED zombie to the nearest mutant zombie family and caps the family summons. */
-    private void attributeResurrection(ServerLevel level, Mob zombie, EntityJoinLevelEvent event) {
-        var root = nearest(level, zombie.blockPosition(), SpecialMobCompat.RESURRECTION_ATTRIBUTION_RANGE,
-                mob -> SpecialMobFamily.isRoot(mob) && SpecialMobCompat.MUTANT_ZOMBIE.equals(
-                        BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString()));
-        if (root == null) return; // ordinary modded summon outside a tracked mutant zombie
-        var rootState = SpecialMobFamily.state(root);
-        if (rootState == null) return;
-        int cap = rootState.contains("Cap") ? rootState.getInt("Cap")
-                : SpecialMobCompat.familySummonCap(rootState.getString("Root"));
-        if (cap <= 0) return;
-        int live = liveSummons(level, rootState, root.blockPosition(),
-                SpecialMobCompat.RESURRECTION_ATTRIBUTION_RANGE);
-        if (live >= cap) {
-            event.setCanceled(true);
-            SpawnGuardCounters.SPECIAL_SUMMON_DENIED.incrementAndGet();
-            return;
-        }
-        var summonState = SpecialMobFamily.summonState(rootState);
-        if (summonState == null) return;
-        zombie.getPersistentData().put(SpecialMobFamily.KEY, summonState);
-        if (!zombie.addTag(SpecialMobFamily.SUMMON_TAG))
-            throw new IllegalStateException("Cannot mark resurrected family zombie");
-        SpawnGuardCounters.SPECIAL_SUMMON_ADOPTED.incrementAndGet();
-    }
-
-    private static Mob nearest(ServerLevel level, BlockPos pos, double range, Predicate<Mob> filter) {
-        Mob best = null;
-        double bestDist = range * range;
-        var box = new AABB(pos).inflate(range);
-        for (var mob : level.getEntitiesOfClass(Mob.class, box, filter)) {
-            double dist = mob.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-            if (dist <= bestDist) { bestDist = dist; best = mob; }
-        }
-        return best;
-    }
-
-    private static int liveChildren(ServerLevel level, net.minecraft.nbt.CompoundTag rootState, BlockPos pos, double range) {
-        var family = rootState.getUUID("Family");
-        int count = 0;
-        var box = new AABB(pos).inflate(range);
-        for (var mob : level.getEntitiesOfClass(Mob.class, box, SpecialMobFamily::isChild))
-            if (family.equals(SpecialMobFamily.familyOf(mob))) count++;
-        return count;
-    }
-
-    private static int liveSummons(ServerLevel level, net.minecraft.nbt.CompoundTag rootState, BlockPos pos, double range) {
-        var family = rootState.getUUID("Family");
-        int count = 0;
-        var box = new AABB(pos).inflate(range);
-        for (var mob : level.getEntitiesOfClass(Mob.class, box, SpecialMobFamily::isSummon))
-            if (family.equals(SpecialMobFamily.familyOf(mob))) count++;
-        return count;
+        return null;
     }
 }

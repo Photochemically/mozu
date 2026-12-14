@@ -99,8 +99,8 @@ public final class EncounterPolicy {
             Map.entry("born_in_chaos_v1:supreme_bonescaller",Set.of("boss")),
             Map.entry("born_in_chaos_v1:bone_imp",Set.of("mobile")),
             Map.entry("born_in_chaos_v1:skeleton_thrasher",Set.of("melee","elite")),
-            Map.entry("born_in_chaos_v1:siamese_skeletons",Set.of("melee")),
-            Map.entry("born_in_chaos_v1:phantom_creeper",Set.of("melee")),
+            Map.entry("born_in_chaos_v1:siamese_skeletons",Set.of("melee","elite")),
+            Map.entry("born_in_chaos_v1:phantom_creeper",Set.of("melee","elite")),
             Map.entry("mutantmonsters:mutant_zombie",Set.of("elite")),
             Map.entry("mutantmonsters:mutant_skeleton",Set.of("elite")));
 
@@ -112,8 +112,8 @@ public final class EncounterPolicy {
 
     public static void validateBudget(EncounterBudget.Config budget) {
         for(var role:budget.roles().values())for(String id:role.entities())
-            if(!reviewedRole(role.name(),id))
-                throw new IllegalArgumentException("Unsupported encounter role "+role.name()+" for "+id);
+            if(!reviewedRole(role.name(),id) || role.cost()<SpecialMobCompat.minimumCost(role.name(),id))
+                throw new IllegalArgumentException("Unsupported or underpriced encounter role "+role.name()+" for "+id);
     }
 
     /** Empty or absent roster keeps the original template encounter unchanged. */

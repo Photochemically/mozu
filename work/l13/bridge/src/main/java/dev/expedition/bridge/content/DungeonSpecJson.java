@@ -11,7 +11,7 @@ public final class DungeonSpecJson {
         var spec=readSnapshot(id,json);
         spec.encounterBudget().forEach((tier,cfg)->{
             EncounterPolicy.validateBudget(cfg);
-            if(json.has("encounter_size") || cfg.reinforcementWaves()>0 || cfg.sizeBonus()>0)
+            if(SpecialMobCompat.in(cfg) || json.has("encounter_size") || cfg.reinforcementWaves()>0 || cfg.sizeBonus()>0)
                 EncounterScale.validatePool(tier,cfg);
         });
         return spec;

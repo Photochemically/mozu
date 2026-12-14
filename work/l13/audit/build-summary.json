@@ -1,16 +1,16 @@
 {
  "date": "2026-12-14",
- "scope": "L13 P1 special-mob compatibility: siamese skeletons and phantom creepers join under the split/copy family model, mutant zombie and mutant skeleton join as native-two-slot elites, capped resurrections, pocket seismic terrain guard and four frozen acceptance gates",
- "batchReceipt": "special-mob-compat-p1-build.json",
- "baseCommit": "4516790",
+ "scope": "P1 follow-up: confirmed native split and summon ownership, persistent family quotas and unique credits, terrain guard, pricing and six controlled gates. Offline only.",
+ "batchReceipt": "special-mob-compat-p1-fix-build.json",
+ "baseCommit": "d5a9822",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build --offline (compileJava, test, jar, reobfJar)",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1313723,
- "sha256": "7f6f234f16a618d51840199239536f589edffd44ebc4b113646ae5299840b9ba",
+ "bytes": 1330925,
+ "sha256": "6800b71195f43396477ce85f2bdf311ae191e72330cdfaec776beb065553cd8d",
  "saveSchema": 7,
  "suites": [
   {
@@ -435,7 +435,7 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.SpecialMobGateTest",
-   "tests": 4,
+   "tests": 8,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -763,6 +763,13 @@
    "skipped": 0
   },
   {
+   "name": "dev.expedition.bridge.domain.SpecialFamilyLedgerTest",
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
    "name": "dev.expedition.bridge.domain.SpecialMobCompatTest",
    "tests": 6,
    "failures": 0,
@@ -876,7 +883,7 @@
   },
   {
    "name": "dev.expedition.bridge.mixin.SeismicWaveContractTest",
-   "tests": 2,
+   "tests": 6,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -1079,7 +1086,7 @@
   },
   {
    "name": "dev.expedition.bridge.portal.SpecialMobFamilyTest",
-   "tests": 6,
+   "tests": 7,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -1191,10 +1198,27 @@
   }
  ],
  "totals": {
-  "classes": 168,
-  "tests": 884,
+  "classes": 169,
+  "tests": 900,
   "failures": 0,
   "errors": 0,
   "skipped": 0
- }
+ },
+ "typedDoorSaveSchema": 8,
+ "optionalPortalField": "SpecialFamilies",
+ "offlineChecks": {
+  "bicJarProvided": true,
+  "catalogResourcesIdentical": 33,
+  "productionSpecialEntries": 0,
+  "packagedMixinWeave": {
+   "environment": "Sponge Mixin 0.8.5, isolated offline ASM harness on four pinned production targets, verifier on injected methods",
+   "siamese": 3,
+   "phantom": 3,
+   "resurrection": 1,
+   "seismic": 2
+  }
+ },
+ "installed": false,
+ "gameStarted": false,
+ "runtimeAcceptancePassed": false
 }

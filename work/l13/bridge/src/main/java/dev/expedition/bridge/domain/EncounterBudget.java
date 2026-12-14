@@ -356,6 +356,8 @@ public final class EncounterBudget {
                 for(var id:cfg.mechanics()) {
                     var def=registry.def(id);
                     if(def==null || !def.allowedFor(chosen.name()))continue;
+                    // Do not charge a split parent for transient effects or links that cannot migrate.
+                    if(SpecialMobCompat.isFamilyRoot(entity) && !SpecialMobCompat.transferable(id))continue;
                     if(registry.price(id,assigned)<=remaining-reserved)candidates.add(def);
                 }
                 if(candidates.isEmpty())break;

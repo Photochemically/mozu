@@ -63,6 +63,24 @@ public final class StateAuditSnapshot {
                 reserve.addProperty("pointsSpent",history.spent());
                 row.add("reinforcements",reserve);
             }
+            var families=new JsonArray();
+            p.specialFamilies().all().forEach((uuid,f)->{
+                var family=new JsonObject();
+                family.addProperty("family",uuid.toString());
+                family.addProperty("root",f.root());
+                family.addProperty("capacity",f.capacity());
+                if(f.heir()!=null)family.addProperty("heir",f.heir().toString());
+                var units=new JsonArray();
+                f.members().forEach(id->units.add(id.toString()));
+                family.add(f.split()?"adoptedChildren":"outstandingSummons",units);
+                var outcomes=new JsonObject();
+                for(var result:SpecialFamilyLedger.Result.values())
+                    outcomes.addProperty(result.name(),f.outcomes().getOrDefault(result,0));
+                family.add("outcomes",outcomes);
+                family.addProperty("credited",p.reinforcements().defeated().contains(uuid));
+                families.add(family);
+            });
+            row.add("specialFamilies",families);
             row.add("summonQuota",dev.expedition.bridge.portal.InstanceSpawnGuard.summonLedger(p.id()));
             row.addProperty("hasConfirmedArrival",p.visits().enteredBefore());row.addProperty("allParticipantsSafelyExited",p.visits().allSafelyExited());
             var links=new JsonArray();p.internalLinks().entrySet().stream().sorted(Comparator.comparing(e->e.getKey().key())).forEach(e->{

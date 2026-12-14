@@ -26,6 +26,8 @@ public final class AcceptanceFixtures {
                 case "camp_phantom_iii" -> 20261002L;
                 case "camp_mutant_zombie_iv" -> 20261003L;
                 case "camp_mutant_skeleton_iv" -> 20261004L;
+                case "camp_siamese_iv" -> 20261005L;
+                case "camp_phantom_iv" -> 20261006L;
                 default -> DEFAULT_SEED;
             };
         }
@@ -55,7 +57,7 @@ public final class AcceptanceFixtures {
             1,null,List.of("adaptation"),1);
     /**
      * P1 special-mob frozen rosters (SPECIAL_MOB_COMPAT.md). Role costs price the native
-     * family bodies: the siamese twin and the phantom copy pair cost one extra point over a
+     * family bodies: the siamese twin and the phantom copy pair cost two extra points over a
      * plain melee member (the split/copy premium), and the two mutants are priced as heavy
      * elites whose native abilities occupy both mechanic slots. These are engineering cases,
      * not production weights.
@@ -68,16 +70,16 @@ public final class AcceptanceFixtures {
             "melee",new EncounterBudget.Role("melee",3,2,2,List.of("born_in_chaos_v1:phantom_creeper")),
             "ranged",new EncounterBudget.Role("ranged",2,2,3,List.of("minecraft:skeleton"))),
             1,"melee");
-    private static final EncounterBudget.Config CAMP_MUTANT_ZOMBIE=new EncounterBudget.Config(15,Map.of(
-            "elite",new EncounterBudget.Role("elite",7,2,1,List.of("mutantmonsters:mutant_zombie")),
-            "melee",new EncounterBudget.Role("melee",1,3,4,List.of("minecraft:zombie")),
-            "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))),
-            1,"elite",List.of(),null,0,1);
-    private static final EncounterBudget.Config CAMP_MUTANT_SKELETON=new EncounterBudget.Config(15,Map.of(
-            "elite",new EncounterBudget.Role("elite",7,2,1,List.of("mutantmonsters:mutant_skeleton")),
-            "melee",new EncounterBudget.Role("melee",1,3,4,List.of("minecraft:zombie")),
-            "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))),
-            1,"elite",List.of(),null,0,1);
+    // Identical paid draw for all four. The native floor leaves one slot for a split
+    // elite and none for a mutant. Reserve support still costs exactly 1 + 2.
+    private static EncounterBudget.Config specialElite(String mob) {
+        int price=SpecialMobCompat.minimumCost("elite",mob);
+        return new EncounterBudget.Config(price+10,Map.of(
+                "elite",new EncounterBudget.Role("elite",price,2,1,List.of(mob)),
+                "melee",new EncounterBudget.Role("melee",1,3,4,List.of("minecraft:zombie")),
+                "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))),
+                1,"elite",List.of("armor"),1,0,1);
+    }
     private static MechanicRegistry loadMechanics() {
         try(var in=AcceptanceFixtures.class.getResourceAsStream("/data/expedition_bridge/expedition_dungeons/mechanics.json")) {
             return MechanicRegistry.read(JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8)).getAsJsonObject());
@@ -161,10 +163,14 @@ public final class AcceptanceFixtures {
             budgetGate("camp_siamese_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_SIAMESE,
                     "III级孪生骷髅：分裂家族、双子继承人、共享召唤额度不介入，种子 20261001"),
             budgetGate("camp_phantom_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_PHANTOM,
-                    "III级幻影苦力怕：首击替换双副本、家族身份继承与不重复援军进度，种子 20261002"),
-            budgetGate("camp_mutant_zombie_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_ZOMBIE,
+                    "III级幻影苦力怕：首击替换双副本、家族身份继承、无援军对照，种子 20261002"),
+            budgetGate("camp_siamese_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.SIAMESE),
+                    "IV级孪生骷髅：付费护甲继承、同一家族只贡献一次援军进度"),
+            budgetGate("camp_phantom_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.PHANTOM_CREEPER),
+                    "IV级幻影苦力怕：付费护甲继承、同一家族只贡献一次援军进度"),
+            budgetGate("camp_mutant_zombie_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.MUTANT_ZOMBIE),
                     "IV级突变僵尸：倒地/复活循环、复活僵尸上限、震波地形保护与单次结算，种子 20261003"),
-            budgetGate("camp_mutant_skeleton_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_SKELETON,
+            budgetGate("camp_mutant_skeleton_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.MUTANT_SKELETON),
                     "IV级突变骷髅：多臂连射压力、部件退场与单体结算，种子 20261004"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
@@ -216,7 +222,10 @@ public final class AcceptanceFixtures {
             throw new IllegalStateException("Cannot read catalog entry for fixture "+id+": "+entryFile,failure);
         }
         if(!base.tiers().contains(tier))throw new IllegalStateException("Fixture tier "+tier+" is not in the catalog entry "+entryFile);
-        if(budget!=null)EncounterPolicy.validateBudget(budget);
+        if(budget!=null) {
+            EncounterPolicy.validateBudget(budget);
+            if(SpecialMobCompat.in(budget))EncounterScale.validatePool(tier,budget);
+        }
         var spec=new DungeonSpec("expedition_bridge:acceptance/"+id,base.provider(),base.target(),base.tiers(),base.weight(),
                 base.environment(),base.exits(),base.tierWeights(),
                 Map.of(tier,List.of(EncounterPolicy.HOSTILE_ONLY)),Map.of(),budgets);

@@ -2,7 +2,7 @@
   "date": "2026-12-14",
   "scope": "L13 P1 special-mob compatibility: siamese skeletons and phantom creepers leave quarantine under a split/copy family model; mutant zombie and mutant skeleton join as native-two-slot elites with capped resurrections and a pocket seismic terrain guard",
   "batch": "SPECIAL_MOB_COMPAT.md",
-  "baseCommit": "4516790",
+  "baseCommit": "d5a9822",
   "jars": {
     "born_in_chaos": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
     "bicSha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
@@ -14,48 +14,124 @@
     {
       "entity": "born_in_chaos_v1:siamese_skeletons",
       "verdict": "admitted-family",
-      "children": ["born_in_chaos_v1:siamese_skeletonsleft", "born_in_chaos_v1:siamese_skeletonsright"],
-      "evidence": "SiameseskeletonsticProcedure splits at <=10 HP: EntityType.m_262496_ (=spawn, official mappings verified) spawns LEFT and RIGHT with MOB_SUMMONED at the parent cell, copies rotation, then discards the parent server-side and optionally ignites it. Children carry no health/equipment/identity and never split again.",
-      "compatibility": "Family ledger with a single heir (reinforcement receipt + MechanicState.transfer) and a family capacity equal to the pinned child list. Family bodies never compete with the shared bone-imp/maggot summon cap, so a full boss-minion quota cannot starve the split.",
-      "roles": ["melee"],
-      "nativeSlots": 1
+      "children": [
+        "born_in_chaos_v1:siamese_skeletonsright",
+        "born_in_chaos_v1:siamese_skeletonsleft"
+      ],
+      "evidence": "SiameseskeletonsticProcedure splits at <=10 HP: EntityType.m_262496_ (=spawn, official mappings verified) spawns RIGHT and LEFT with MOB_SUMMONED at the parent cell, copies rotation, then discards the parent server-side and optionally ignites it. Children carry no health/equipment/identity and never split again.",
+      "compatibility": "Bind directly from the native parent. Check the position and confirm admission before transferring the sole opening credit. Keep parent on zero accepted children. Save ordered member IDs and per-family outcomes.",
+      "roles": [
+        "melee",
+        "elite"
+      ],
+      "nativeSlots": 1,
+      "minimumCost": {
+        "melee": 3,
+        "elite": 5
+      }
     },
     {
       "entity": "born_in_chaos_v1:phantom_creeper",
       "verdict": "admitted-family",
-      "children": ["born_in_chaos_v1:phantom_creeper_copy", "born_in_chaos_v1:phantom_creeper_copy"],
-      "evidence": "PhantomCreeperEntity.m_6469_ (hurt) invokes PhantomCreeperKoghdaSushchnostRanienaProcedure BEFORE damage application; the procedure spawns two full-health PHANTOM_CREEPER_COPY mobs with MOB_SUMMONED at +/-0.5 offsets and discards the parent. PhantomCreeperCopyEntity.m_6469_ has no copy path, so the duplication is single-generation.",
-      "compatibility": "Same family model as the siamese twins. The copy's creeper explosion stays on the vanilla Creeper path and is already covered by the pocket EntityMobGriefingEvent denial.",
-      "roles": ["melee"],
-      "nativeSlots": 1
+      "children": [
+        "born_in_chaos_v1:phantom_creeper_copy",
+        "born_in_chaos_v1:phantom_creeper_copy"
+      ],
+      "evidence": "PhantomCreeperEntity.m_6469_ (hurt) invokes PhantomCreeperKoghdaSushchnostRanienaProcedure BEFORE damage application; the procedure spawns two full-health PHANTOM_CREEPER_COPY mobs with MOB_SUMMONED at (-0.5,0,+0.5) and (+1,0,+0.5) offsets and discards the parent. PhantomCreeperCopyEntity.m_6469_ has no copy path, so the duplication is single-generation.",
+      "compatibility": "Bind directly from the native parent. Check the position and confirm admission before transferring the sole opening credit. Keep parent on zero accepted children. Save ordered member IDs and per-family outcomes.",
+      "roles": [
+        "melee",
+        "elite"
+      ],
+      "nativeSlots": 1,
+      "minimumCost": {
+        "melee": 3,
+        "elite": 5
+      }
     },
     {
       "entity": "mutantmonsters:mutant_zombie",
       "verdict": "admitted-elite",
-      "evidence": "LIVES synced data starts at 3; die() is an empty override (no LivingDeathEvent during downs). die(DamageSource) records deathCause and adds 140 to deathTime, fire sets lives 0 permanently. tickDeath revives at 25% max health per downed cycle; at vanishTime 100 it calls the superclass die (LivingDeathEvent fires once) and the default tickDeath removes the entity with KILLED. ZombieResurrection.update raises biome zombies via EntityType.create + Zombie.finalizeSpawn(MOB_SUMMONED) + addFreshEntity with a TrackSummonerGoal; the addFreshEntity result is ignored. SeismicWave.affectBlocks rewrites blocks with Level.setBlock/destroyBlock/removeBlock outside any explosion or griefing event.",
-      "compatibility": "Concurrent resurrected zombies capped at 3 per family by cancelling surplus EntityJoinLevelEvent admissions; seismic terrain writes are cancelled inside expedition pockets by SeismicWaveGuardMixin while entity damage, knockback, sound and particles stay native. Exactly one KILLED removal settles the family slot.",
-      "roles": ["elite"],
-      "nativeSlots": 2
+      "evidence": "LIVES synced data starts at 3; die() is an empty override (no LivingDeathEvent during downs). die(DamageSource) records deathCause and adds 140 to lastHurtByPlayerTime, fire sets lives 0 permanently. tickDeath revives at 25% max health per downed cycle; at vanishTime 100 it calls the superclass die (LivingDeathEvent fires once) and the default tickDeath removes the entity with KILLED. ZombieResurrection.update raises biome zombies via EntityType.create + Zombie.finalizeSpawn(MOB_SUMMONED) + addFreshEntity with a TrackSummonerGoal; the addFreshEntity result is ignored. SeismicWave.affectBlocks rewrites blocks with Level.setBlock/destroyBlock/removeBlock outside any explosion or griefing event.",
+      "compatibility": "Direct summoner from update. Three persistent UUID seats, released on destruction. Guard monster griefing and ore activation inside expedition pockets, keeping player and effect paths.",
+      "roles": [
+        "elite"
+      ],
+      "nativeSlots": 2,
+      "minimumCost": {
+        "elite": 7
+      }
     },
     {
       "entity": "mutantmonsters:mutant_skeleton",
       "verdict": "admitted-elite",
-      "evidence": "ShootGoal and MultiShotGoal (priority 0) provide single and multi-arrow volleys. die() calls the superclass first (LivingDeathEvent fires), then damages all living entities in a 3x2x3 box for 7 armor-bypassing damage and spawns four MutantSkeletonBodyPart entities. The parts extend Entity (not Mob): they bypass the hostile census, cannot be killed for credit and despawn on their own timer.",
-      "compatibility": "One body is one encounter slot; parts need no quota. Collision space is handled by the existing whole-batch footing preflight against the real hitbox. Native volley plus death burst occupy both mechanic slots.",
-      "roles": ["elite"],
-      "nativeSlots": 2
+      "evidence": "die() applies a nearby damage burst then attempts 18 body parts. Part tick can damage entities, interaction runs a loot table, and part state has NBT read/write methods.",
+      "compatibility": "Parts are non-Mob hazards with potential rewards, no extra AI seats or kill credit. Verify collision, hazard duration, pickup and reload in game.",
+      "roles": [
+        "elite"
+      ],
+      "nativeSlots": 2,
+      "minimumCost": {
+        "elite": 8
+      }
     }
   ],
   "stillHeld": {
-    "bic": ["born_in_chaos_v1:nightmare_stalker", "born_in_chaos_v1:restless_spirit", "born_in_chaos_v1:skeleton_demoman", "born_in_chaos_v1:firelight"],
-    "mutant_monsters": ["mutantmonsters:mutant_creeper", "mutantmonsters:mutant_enderman"],
+    "bic": [
+      "born_in_chaos_v1:nightmare_stalker",
+      "born_in_chaos_v1:restless_spirit",
+      "born_in_chaos_v1:skeleton_demoman",
+      "born_in_chaos_v1:firelight"
+    ],
+    "mutant_monsters": [
+      "mutantmonsters:mutant_creeper",
+      "mutantmonsters:mutant_enderman"
+    ],
     "reason": "P2/P3 scope: active discard paths, null-source explosions, direct fire writes, un-ledgered minion eggs and player-position hijack still need their own runtime or contract work (see DUNGEON_MONSTER_ECOSYSTEM.md special-mob-compat table)."
   },
   "acceptanceGates": [
-    {"id": "camp_siamese_iii", "tier": 3, "seed": 20261001, "budget": 12, "waves": 0},
-    {"id": "camp_phantom_iii", "tier": 3, "seed": 20261002, "budget": 12, "waves": 0},
-    {"id": "camp_mutant_zombie_iv", "tier": 4, "seed": 20261003, "budget": 15, "waves": 1},
-    {"id": "camp_mutant_skeleton_iv", "tier": 4, "seed": 20261004, "budget": 15, "waves": 1}
+    {
+      "id": "camp_siamese_iii",
+      "tier": 3,
+      "seed": 20261001,
+      "budget": 12,
+      "waves": 0
+    },
+    {
+      "id": "camp_phantom_iii",
+      "tier": 3,
+      "seed": 20261002,
+      "budget": 12,
+      "waves": 0
+    },
+    {
+      "id": "camp_mutant_zombie_iv",
+      "tier": 4,
+      "seed": 20261003,
+      "budget": 17,
+      "waves": 1
+    },
+    {
+      "id": "camp_mutant_skeleton_iv",
+      "tier": 4,
+      "seed": 20261004,
+      "budget": 18,
+      "waves": 1
+    },
+    {
+      "id": "camp_siamese_iv",
+      "tier": 4,
+      "seed": 20261005,
+      "budget": 15,
+      "waves": 1
+    },
+    {
+      "id": "camp_phantom_iv",
+      "tier": 4,
+      "seed": 20261006,
+      "budget": 15,
+      "waves": 1
+    }
   ],
   "production": "No production catalog references the four mobs; formal pools and natural entries stay closed. Pricing and weights are fixture-only suggestions pending runtime acceptance.",
   "notInGameVerified": true

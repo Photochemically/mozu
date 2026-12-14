@@ -1,6 +1,8 @@
 package dev.expedition.bridge.diagnostics;
 
 import dev.expedition.bridge.domain.EncounterBudget;
+import dev.expedition.bridge.domain.EncounterScale;
+import dev.expedition.bridge.content.DungeonSpecJson;
 import dev.expedition.bridge.domain.MechanicRegistry;
 import dev.expedition.bridge.domain.SpecialMobCompat;
 import com.google.gson.JsonParser;
@@ -11,7 +13,7 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The four P1 special-mob acceptance gates (SPECIAL_MOB_COMPAT.md): frozen rosters, pinned
+ * The six P1 special-mob acceptance gates (SPECIAL_MOB_COMPAT.md): frozen rosters, pinned
  * seeds, native-ability slots and the IV reinforcement reserve. These gates stay engineering
  * cases; the production catalogs keep their current rosters until runtime acceptance.
  */
@@ -36,7 +38,7 @@ class SpecialMobGateTest {
         }
     }
 
-    @Test void fourP1GatesPinTheirBudgetsSeedsAndTiers() {
+    @Test void originalGatesPinTheirBudgetsSeedsAndTiers() {
         assertEquals(Map.of("camp_siamese_iii", 3, "camp_phantom_iii", 3,
                 "camp_mutant_zombie_iv", 4, "camp_mutant_skeleton_iv", 4),
                 Map.of("camp_siamese_iii", fixture("camp_siamese_iii").choice().tier(),
@@ -49,8 +51,8 @@ class SpecialMobGateTest {
         assertEquals(20261004L, fixture("camp_mutant_skeleton_iv").defaultSeed());
         assertEquals(12, config("camp_siamese_iii").budget());
         assertEquals(12, config("camp_phantom_iii").budget());
-        assertEquals(15, config("camp_mutant_zombie_iv").budget());
-        assertEquals(15, config("camp_mutant_skeleton_iv").budget());
+        assertEquals(17, config("camp_mutant_zombie_iv").budget());
+        assertEquals(18, config("camp_mutant_skeleton_iv").budget());
         assertEquals(0, config("camp_siamese_iii").reinforcementWaves(), "III has no reinforcements");
         assertEquals(1, config("camp_mutant_zombie_iv").reinforcementWaves(), "IV keeps one wave");
         assertEquals(1, config("camp_mutant_skeleton_iv").reinforcementWaves(), "IV keeps one wave");
@@ -94,7 +96,7 @@ class SpecialMobGateTest {
                     assertEquals(2, registry.nativeCount(plan.squad().get(i)));
                     assertTrue(plan.squadMechanics().get(i).isEmpty(),
                             "two native abilities leave no paid mechanic slot");
-                    assertFalse(plan.guards().contains(i), "a full-slot mutant can never be guarded");
+                    assertEquals(-1,plan.guards().get(i), "a full-slot mutant can never be guarded");
                 } else {
                     assertTrue(plan.guards().get(i) < 0, "plain members of this frozen gate carry no guard");
                 }
@@ -102,10 +104,89 @@ class SpecialMobGateTest {
         }
     }
 
+    @Test void eliteSplitControlsPayArmorAndCarryAWave() {
+        for(String id:List.of("camp_siamese_iv","camp_phantom_iv")) {
+            var f=fixture(id);
+            var cfg=config(id);
+            assertEquals(1,cfg.reinforcementWaves());
+            assertEquals(4,f.choice().tier());
+            assertNotNull(f.choice().snapshot());
+            var plan=EncounterBudget.select(cfg,f.defaultSeed(),0,10,"default",f.choice().snapshot());
+            assertTrue(SpecialMobCompat.isFamilyRoot(plan.squad().get(0)));
+            assertEquals(List.of("armor"),plan.squadMechanics().get(0),id);
+            assertEquals(2,plan.memberFees().get(0));
+            assertEquals(1,plan.registry().nativeCount(plan.squad().get(0)));
+            assertEquals(-1,plan.guards().get(0));
+            assertTrue(plan.usedBudget()+3<=cfg.battlePoints());
+        }
+    }
+
+    @Test void gatesPassTheSameTierAndCatalogChecksAsFreshContent() {
+        int checked=0;
+        for(var f:AcceptanceFixtures.all()) {
+            var c=f.choice();
+            if(c==null)continue;
+            var cfg=config(f.id());
+            if(cfg==null || !SpecialMobCompat.in(cfg))continue;
+            EncounterScale.validatePool(c.tier(),cfg);
+            var json=DungeonSpecJson.write(c.content());
+            DungeonSpecJson.read(c.content().id(),json);
+            if(c.tier()==3) {
+                var tiers=json.getAsJsonObject("encounter_budget");
+                tiers.add("2",tiers.remove("3"));
+                assertThrows(IllegalArgumentException.class,()->DungeonSpecJson.read(c.content().id(),json));
+            }
+            checked++;
+        }
+        assertEquals(6,checked);
+    }
+
+    @Test void rejectDiscountsBeforeBothSelectionAndTierValidation() {
+        for(String id:SpecialMobCompat.NATIVE_ABILITIES.keySet()) {
+            for(String role:SpecialMobCompat.isFamilyRoot(id)?List.of("elite","melee"):List.of("elite")) {
+                int floor=SpecialMobCompat.minimumCost(role,id);
+                for(int price:List.of(1,floor-1)) {
+                    var cfg=new EncounterBudget.Config(price,Map.of(role,
+                            new EncounterBudget.Role(role,price,1,1,List.of(id))));
+                    assertThrows(IllegalArgumentException.class,()->EncounterScale.validatePool(4,cfg));
+                    assertThrows(IllegalArgumentException.class,()->EncounterBudget.select(cfg,1,0,1));
+                }
+            }
+        }
+    }
+
+    @Test void crossCheckPaidRolesAndSupportLinksOverManySeeds() {
+        var registry=productionRegistry();
+        for(String id:List.of("camp_siamese_iv","camp_phantom_iv","camp_mutant_skeleton_iv","camp_mutant_zombie_iv")) {
+            var original=config(id);
+            var roles=new HashMap<>(original.roles());
+            var elite=roles.get("elite");
+            roles.put("elite",new EncounterBudget.Role("elite",elite.cost(),5,2,List.of(
+                    elite.entities().get(0),"born_in_chaos_v1:zombie_bruiser")));
+            var cfg=new EncounterBudget.Config(32,roles,1,"elite",List.of(
+                    "guard","symbiosis","adaptation","armor","tough","frenzy","strong"),1,0,1);
+            boolean sawSpecial=false, sawGuard=false;
+            for(long seed=0;seed<128;seed++) {
+                var plan=EncounterBudget.select(cfg,seed,0,10,"default",registry);
+                assertTrue(plan.usedBudget()<=32);
+                for(int i=0;i<plan.squad().size();i++) {
+                    var mob=plan.squad().get(i);
+                    var assigned=plan.squadMechanics().get(i);
+                    if(assigned.contains("guard"))sawGuard=true;
+                    if(!SpecialMobCompat.isSpecialMob(mob))continue;
+                    sawSpecial=true;
+                    assertTrue(assigned.stream().allMatch(SpecialMobCompat::transferable));
+                    assertTrue(registry.nativeCount(mob)+assigned.size()+(plan.guards().get(i)>=0?1:0)<=2);
+                }
+            }
+            assertTrue(sawSpecial && sawGuard,id);
+        }
+    }
+
     @Test void mutantFamiliesRaiseCappedResurrectionsOnly() {
         assertEquals(SpecialMobCompat.MUTANT_ZOMBIE_RESURRECTION_CAP,
                 SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_ZOMBIE));
         assertEquals(0, SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_SKELETON),
-                "skeleton body parts are cosmetic entities, not capped summons");
+                "skeleton body parts are hazards, not capped summons");
     }
 }

@@ -1,8 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-2026-12-14 [P1 特殊怪物兼容](work/l13/SPECIAL_MOB_COMPAT.md)已离线交付：孪生骷髅、幻影苦力怕以家族模型解禁（唯一继承人收据/机制继承、家族账本与共享召唤额度分离），突变僵尸与突变骷髅作为双原生名额精英入池（复活僵尸限 3、袋内震波地形拒绝、单次 KILLED 结算），四扇固定验收门就绪，生产目录未引用。等待合并小测。[特殊怪物兼容](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)剩 P2/P3 六种待后续批次。
+2026-12-14 [P1 特殊怪物兼容](work/l13/SPECIAL_MOB_COMPAT.md)已完成首版复核与离线修正。通过原生调用绑定母体，实例账本按家族保存子体、复活名额和结算凭据，配置及工程门共用准入与成本检查。两扇 III 级、四扇 IV 级固定门待合并验收。生产名册未引入这四种怪物，P2/P3 六种继续隔离或暂缓。
 
-2026-12-14 [三图投放修复](PROGRESS.md#large-fix-20261214)已离线通过。按真实房间或楼层分区，收容所先确定门位，塔楼按连接配对。首发队序可随条目保存，结算按实际落位编号回算。等待合并小测。[特殊怪物兼容](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)已列为后续专项，尚未解禁。
+2026-12-14 [三图投放修复](PROGRESS.md#large-fix-20261214)已离线通过。按真实房间或楼层分区，收容所先确定门位，塔楼按连接配对。首发队序可随条目保存，结算按实际落位编号回算。等待合并小测。[特殊怪物兼容](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)进度见上。
 
 2026-12-14 [三大地图怪物投放](PROGRESS.md#large-three-20261214)接续生态批次：感染神殿四层分区（蜘蛛/洞穴蜘蛛机动补充）、瘟疫收容所从已拼装房间派生分区（近距压力）和荆棘塔分层驻守（远程权重提高）均接入分档预算、有限援军与机制计费，新增六扇验收门。八张图共 19 个预算档、2,000 种子扫描全部预算内。正式池和自然入口仍关闭，新版未安装。见[设计](work/l13/ECOSYSTEM_EXTENSION.md)、[回执](work/l13/audit/large-three-budget-build.json)与[合测安排](NEXT_TASK.md)。
 
