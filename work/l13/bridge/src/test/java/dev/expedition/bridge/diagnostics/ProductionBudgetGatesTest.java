@@ -47,18 +47,48 @@ class ProductionBudgetGatesTest {
         assertNull(config("camp_respawn"));
     }
 
-    @Test void twoRetainedEnemiesFitButAThirdCannotOverspendOrCreateADuplicateBoss() {
-        for(var id:List.of("camp_v","monastery_v")) {
+    @Test void stagedBossHasFirstClaimAndEscortsUseOnlyTheRemainingPoints() {
+        var registry=productionRegistry();
+        for(var id:List.of("camp_v","monastery_v","pub_v")) {
+            var gate=fixture(id);
             var cfg=config(id);
             assertEquals(1,cfg.retainedCost());
-            for(int retained=0;retained<=2;retained++) {
-                var plan=EncounterBudget.select(cfg,42,retained,8);
+            assertEquals("boss",cfg.leadRole());
+            assertEquals(id.equals("camp_v")?30:32,cfg.budget());
+            int cost=cfg.role("boss").cost();
+            for(int retained=0;retained<=cfg.budget();retained++) {
+                var plan=EncounterBudget.select(cfg,gate.defaultSeed(),retained,8,"default",registry);
                 assertEquals(retained,plan.pointsDeducted());
-                assertEquals(List.of(BossEncounter.CALLER),plan.squad());
-                assertEquals(cfg.role("boss").cost()+retained,plan.usedBudget());
+                assertTrue(plan.usedBudget()<=cfg.budget());
+                int spent=retained+plan.mechanicPoints();
+                for(var role:plan.squadRoles())spent+=cfg.role(role).cost();
+                assertEquals(spent,plan.usedBudget());
+                if(retained+cost<=cfg.budget()) {
+                    assertEquals(BossEncounter.CALLER,plan.squad().get(0));
+                    assertEquals(1,plan.byRole().get("boss"));
+                    assertEquals(retained+cost,plan.placed(cfg,1,(i,j)->false).usedBudget());
+                } else assertFalse(plan.byRole().containsKey("boss"));
             }
-            assertTrue(EncounterBudget.select(cfg,42,3,8).squad().isEmpty());
+            assertEquals(List.of(BossEncounter.CALLER),EncounterBudget.select(cfg,42,0,1).squad());
             assertTrue(EncounterBudget.select(cfg,42,0,0).squad().isEmpty());
+        }
+    }
+
+    @Test void bossDiagnosticsSeparateUnavailableSlotsPointsAndRollback() {
+        var cfg=config("pub_v");
+        var report=new WdaBuildReport(UUID.randomUUID(),"test:pub",42,0);
+        record Case(int retained,int slots,int placed,String status) {}
+        var registry=productionRegistry();
+        for(var row:List.of(new Case(0,0,0,"no_positions"),new Case(21,13,0,"insufficient_budget"),
+                new Case(2,13,0,"planned_not_committed"),new Case(2,13,1,"placed"))) {
+            int retained=row.retained(),slots=row.slots(),placed=row.placed();
+            var p=EncounterBudget.select(cfg,42,retained,slots,"default",registry);
+            report.encounter(cfg,p,retained,slots,placed);
+            var data=report.snapshot(1).getAsJsonObject("encounterBudget");
+            assertEquals(row.status(),data.get("bossStatus").getAsString());
+            assertEquals(p.squad().size()-placed,data.get("unplacedMembers").getAsInt());
+            assertEquals(cfg.budget(),data.get("unspentAtPlanning").getAsInt()+
+                    data.get("refundedPoints").getAsInt()+data.get("usedPoints").getAsInt());
         }
     }
 
@@ -92,18 +122,23 @@ class ProductionBudgetGatesTest {
         }
     }
 
-    @Test void productionMechanicsFollowTheRegistryAndBossTiersStayMechanicFree() {
+    @Test void productionMechanicsApplyOnlyToEscortsAndNeverTheBoss() {
         var registry=productionRegistry();
         assertEquals(List.of("armor","tough","frenzy"),config("camp_iv").mechanics());
         assertEquals(List.of("armor","tough"),config("monastery_iii").mechanics());
         assertEquals(List.of("armor","tough","frenzy","guard"),config("monastery_iv").mechanics());
-        for(var id:List.of("camp_v","monastery_v")) {
-            assertTrue(config(id).mechanics().isEmpty(),id+" keeps the staged boss free of budget mechanics");
+        for(var id:List.of("camp_v","monastery_v","pub_v")) {
+            boolean upgradedEscort=false;
             for(long seed=1;seed<=40;seed++) {
                 var plan=EncounterBudget.select(config(id),seed,0,8,"default",registry);
-                assertEquals(List.of(BossEncounter.CALLER),plan.squad());
+                assertEquals(BossEncounter.CALLER,plan.squad().get(0));
+                assertEquals(1,plan.byRole().get("boss"));
                 assertTrue(plan.squadMechanics().get(0).isEmpty());
+                assertEquals(-1,plan.guards().get(0));
+                assertTrue(plan.squad().size()>1 && plan.squad().size()<=7);
+                upgradedEscort|=plan.mechanicPoints()>0;
             }
+            assertTrue(upgradedEscort);
         }
         for(var id:List.of("camp_iv","monastery_iii","monastery_iv")) {
             var plan=EncounterBudget.select(config(id),20261104L,0,id.startsWith("camp_")?10:8,"default",registry);

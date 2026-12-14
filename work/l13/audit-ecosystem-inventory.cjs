@@ -7,10 +7,10 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {archive,readNbt}=require('./audit-lib.cjs');
 
-const BRIDGE='./bridge';
+const BRIDGE=path.join(__dirname,'bridge');
 const JAR=path.join(BRIDGE,'libs','DungeonsArise-1.20.x-2.1.58-release.jar');
-const CATALOG=path.join('.','audit','content-catalog-audit.json');
-const OUT=path.join('.','audit','ecosystem-template-inventory-20261214.json');
+const CATALOG=path.join(__dirname,'audit','content-catalog-audit.json');
+const OUT=path.join(__dirname,'audit','ecosystem-template-inventory-20261214.json');
 
 // Mirror of EncounterPolicy.NON_HOSTILE (Java): ids that hostile_only drops at II..V.
 // Unknown ids are KEPT by the bridge; the same conservative classification applies here.
@@ -37,7 +37,12 @@ const HOSTILE=new Set([
 const zip=archive(JAR);
 const catalog=JSON.parse(fs.readFileSync(CATALOG,'utf8'));
 const structures=new Map();
-for(const s of catalog.structures)structures.set(s.id,{spawnerTypes:s.spawnerTypes||[]});
+for(const s of catalog.structures){
+  if(!s.id.startsWith('dungeons_arise:'))continue;
+  if(structures.has(s.id)||!Array.isArray(s.spawnerTypes))throw new Error('Invalid or duplicate WDA catalog entry '+s.id);
+  structures.set(s.id,{spawnerTypes:s.spawnerTypes});
+}
+if(!structures.size)throw new Error('No WDA structures in catalog');
 const out={generated:'2026-12-14',schema:1,
   inputs:{wda:zip.sha256,catalog:'content-catalog-audit.json'},
   notes:[
@@ -68,9 +73,19 @@ for(const name of zip.names){
     else if(HOSTILE.has(id))node.hostileThreats[id]=(node.hostileThreats[id]||0)+count;
   }
 }
-for(const [id,meta] of structures){
-  if(out.structures[id])out.structures[id].spawnerTypes=meta.spawnerTypes;
+// Template directories are bare paths. Join by full ID, and reject partial evidence too.
+const matched=new Set();
+for(const [name,profile] of Object.entries(out.structures)){
+  const id='dungeons_arise:'+name;
+  const meta=structures.get(id);
+  if(!meta)continue; // Auxiliary template folders have no standalone structure ID.
+  profile.spawnerTypes=meta.spawnerTypes;
+  matched.add(id);
 }
+const missing=[...structures.keys()].filter(id=>!matched.has(id));
+if(missing.length)throw new Error('Missing WDA template folders: '+missing.join(', '));
+out.coverage={catalogStructures:matched.size,withSpawnerTypes:[...matched].filter(id=>structures.get(id).spawnerTypes.length).length};
+if(!out.coverage.withSpawnerTypes)throw new Error('Locked catalog has no spawner evidence');
 fs.writeFileSync(OUT,JSON.stringify(out,null,1));
 const slots=Object.entries(out.structures).filter(([,s])=>Object.keys(s.droppableSlots).length).map(([k,s])=>k+' '+JSON.stringify(s.droppableSlots));
 console.log('structures:',Object.keys(out.structures).length,'with droppable slots:',slots.length);

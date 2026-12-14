@@ -93,6 +93,10 @@ public final class WdaBuildReport {
     public void encounter(EncounterBudget.Config cfg,EncounterBudget.Plan plan,int retained,int positions,EncounterBudget.Plan actual) {
         var data=new JsonObject();
         data.addProperty("budget",cfg.budget());
+        data.addProperty("sizeBonus",cfg.sizeBonus());
+        data.addProperty("battlePoints",cfg.battlePoints());
+        data.addProperty("reservedPoints",cfg.reservePoints());
+        data.addProperty("reinforcementWaves",cfg.reinforcementWaves());
         data.addProperty("retainedHostiles",retained);
         data.addProperty("retainedCost",cfg.retainedCost());
         data.addProperty("deducted",plan.pointsDeducted());
@@ -100,6 +104,18 @@ public final class WdaBuildReport {
         data.addProperty("plannedPoints",plan.usedBudget());
         data.addProperty("plannedMembers",plan.squad().size());
         data.addProperty("placedMembers",actual.squad().size());
+        data.addProperty("unspentAtPlanning",cfg.budget()-plan.usedBudget());
+        data.addProperty("unplacedMembers",plan.squad().size()-actual.squad().size());
+        data.addProperty("refundedPoints",plan.usedBudget()-actual.usedBudget());
+        if(cfg.role("boss")!=null) {
+            String status;
+            if(actual.byRole().containsKey("boss"))status="placed";
+            else if(plan.byRole().containsKey("boss"))status="planned_not_committed";
+            else if(positions==0)status="no_positions";
+            else if(cfg.budget()-plan.pointsDeducted()<cfg.role("boss").cost())status="insufficient_budget";
+            else status="not_selected";
+            data.addProperty("bossStatus",status);
+        }
         var plannedRoles=new JsonObject();
         plan.byRole().forEach(plannedRoles::addProperty);
         data.add("plannedRoles",plannedRoles);

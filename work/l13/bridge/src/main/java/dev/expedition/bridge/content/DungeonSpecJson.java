@@ -9,7 +9,11 @@ public final class DungeonSpecJson {
     private DungeonSpecJson(){}
     public static DungeonSpec read(String id,JsonObject json) {
         var spec=readSnapshot(id,json);
-        spec.encounterBudget().values().forEach(EncounterPolicy::validateBudget);
+        spec.encounterBudget().forEach((tier,cfg)->{
+            EncounterPolicy.validateBudget(cfg);
+            if(json.has("encounter_size") || cfg.reinforcementWaves()>0 || cfg.sizeBonus()>0)
+                EncounterScale.validatePool(tier,cfg);
+        });
         return spec;
     }
     /** A retired spawn candidate must never prevent a previously built world from opening. */
@@ -66,7 +70,19 @@ public final class DungeonSpecJson {
                 int tier;
                 try { tier=Integer.parseInt(key); } catch(NumberFormatException failure) { throw new IllegalArgumentException("Invalid budget tier key "+key); }
                 var cfg=root.getAsJsonObject(key);
-                int points=integer(cfg,"budget");
+                int waves=cfg.has("reinforcement_waves")?integer(cfg,"reinforcement_waves"):0;
+                int points,bonus;
+                if(json.has("encounter_size")) {
+                    if(cfg.has("budget")||cfg.has("size_bonus")||!cfg.has("battle_points"))
+                        throw new IllegalArgumentException("Sized encounters require base battle_points only");
+                    var scale=EncounterScale.valueOf(json.get("encounter_size").getAsString());
+                    points=scale.opening(integer(cfg,"battle_points"),tier,waves);
+                    bonus=scale.bonus();
+                } else {
+                    if(cfg.has("battle_points"))throw new IllegalArgumentException("Missing encounter_size");
+                    points=integer(cfg,"budget");
+                    bonus=cfg.has("size_bonus")?integer(cfg,"size_bonus"):0;
+                }
                 var rolesObj=cfg.getAsJsonObject("roles");
                 var roles=new LinkedHashMap<String,EncounterBudget.Role>();
                 for(var roleName:rolesObj.keySet()) {
@@ -82,7 +98,7 @@ public final class DungeonSpecJson {
                 var mechanics=new ArrayList<String>();
                 if(cfg.has("mechanics"))for(var v:cfg.getAsJsonArray("mechanics"))mechanics.add(v.getAsString());
                 Integer noneWeight=cfg.has("mechanic_none_weight") ? integer(cfg,"mechanic_none_weight") : null;
-                byTier.put(tier,new EncounterBudget.Config(points,roles,retained,lead,mechanics,noneWeight));
+                byTier.put(tier,new EncounterBudget.Config(points,roles,retained,lead,mechanics,noneWeight,bonus,waves));
             }
             budgets=byTier;
         }
@@ -116,6 +132,8 @@ public final class DungeonSpecJson {
             spec.encounterBudget().keySet().stream().sorted().forEach(tier->{
                 var cfg=spec.encounterBudget().get(tier);
                 var c=new JsonObject();c.addProperty("budget",cfg.budget());
+                if(cfg.sizeBonus()!=0)c.addProperty("size_bonus",cfg.sizeBonus());
+                if(cfg.reinforcementWaves()!=0)c.addProperty("reinforcement_waves",cfg.reinforcementWaves());
                 c.addProperty("retained_cost",cfg.retainedCost());
                 if(cfg.leadRole()!=null)c.addProperty("lead_role",cfg.leadRole());
                 if(!cfg.mechanics().isEmpty()) {

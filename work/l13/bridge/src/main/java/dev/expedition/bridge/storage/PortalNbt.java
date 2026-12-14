@@ -42,6 +42,16 @@ public final class PortalNbt {
         ListTag protection=new ListTag();record.protectedBlocks().stream().sorted(java.util.Comparator.comparing(PortalRecord.Site::key))
                 .forEach(pos->protection.add(site(pos)));tag.put("ProtectedBlocks",protection);
         tag.putBoolean("HasArrived",record.visits().enteredBefore());
+        var support=record.reinforcements();
+        if(!support.defeated().isEmpty()) {
+            var history=new CompoundTag();
+            var ids=new ListTag();
+            support.defeated().stream().sorted().forEach(id->ids.add(StringTag.valueOf(id.toString())));
+            history.put("Defeated",ids);
+            history.putInt("Joined",support.joined());
+            history.putInt("Spent",support.spent());
+            tag.put("Reinforcements",history);
+        }
         ListTag bosses=new ListTag(); record.defeatedBosses().forEach(id->bosses.add(StringTag.valueOf(id)));tag.put("DefeatedBosses",bosses);
         return tag;
     }
@@ -72,6 +82,14 @@ public final class PortalNbt {
             var s=tag.getCompound("Selection");record.restoreSelection(new DungeonCatalog.Choice(s.getInt("Tier"),
                     DungeonSpecJson.readSnapshot(s.getString("Id"),JsonParser.parseString(s.getString("Snapshot")).getAsJsonObject()),
                     s.contains("Mechanics",Tag.TAG_STRING) ? MechanicRegistry.read(JsonParser.parseString(s.getString("Mechanics")).getAsJsonObject()) : null));
+        }
+        if(tag.contains("Reinforcements")) {
+            var history=tag.getCompound("Reinforcements");
+            var ids=history.getList("Defeated",Tag.TAG_STRING);
+            if(ids.isEmpty() || ids.size()>4 || !history.contains("Joined",Tag.TAG_INT) || !history.contains("Spent",Tag.TAG_INT))
+                throw new IllegalArgumentException("Incomplete reinforcement history");
+            record.reinforcements().restore(ids.stream().map(x->UUID.fromString(x.getAsString())).toList(),
+                    history.getInt("Joined"),history.getInt("Spent"),record.reinforcementLimit());
         }
         for(Tag child:tag.getList("ReturnAnchors",Tag.TAG_COMPOUND)) {
             var a=(CompoundTag)child;var player=a.getUUID("Player");

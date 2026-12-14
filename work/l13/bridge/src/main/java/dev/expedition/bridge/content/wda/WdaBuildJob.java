@@ -66,7 +66,8 @@ final class WdaBuildJob {
     private final EncounterBudget.Config budgetConfig;
     private final List<BlockPos> replacedSpawns=new ArrayList<>();
     private int filteredEntities;
-    private int keptHostiles;
+    private int keptHostiles,encounterPositions;
+    private boolean fixedSites;
     private int spawnedReplacements;
     private EncounterBudget.Plan encounterPlan,placedPlan;
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
@@ -147,7 +148,7 @@ final class WdaBuildJob {
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
         if(encounterPlan!=null) {
-            report.encounter(budgetConfig,encounterPlan,keptHostiles,replacedSpawns.size(),
+            report.encounter(budgetConfig,encounterPlan,keptHostiles,encounterPositions,
                     placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false,(a,b)->false) : placedPlan);
             placedPlan=null;
             encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
@@ -375,11 +376,10 @@ final class WdaBuildJob {
         };
     }
     /**
-     * Spawns the pinned hostile replacements near the positions of the dropped template
-     * entities, after the whole structure is placed. The entire batch is validated before any
+     * Spawns the pinned hostile replacements at inspected group sites or near dropped template NPCs, after the whole structure is placed. The entire batch is validated before any
      * world write: reservation bounds, solid footing, no fluids, real collision
-     * body fit and no overlap between replacements. A single unsafe spot quarantines the instance
-     * (same seed reproduces the same spot); a mid-batch registration failure rolls the already
+     * body fit and no overlap between replacements. Only strict 1:1 rosters require every spot.
+     * Budget squads can under-fill. A mid-batch registration failure rolls the already
      * spawned mobs back and records the reason. Nothing re-runs on re-entry, so counts can never
      * duplicate.
      */
@@ -391,14 +391,20 @@ final class WdaBuildJob {
         if(budgetConfig!=null) {
             // Budget path: deterministic squad from the role pool, mapped onto sorted filtered
             // positions; fewer squad members than positions is an allowed under-fill.
-            var positions=new ArrayList<>(replacedSpawns);
-            positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
+            var positions=LargeEncounterSites.forLayout(this.plan.perimeterLayout(),budgetConfig);
+            fixedSites=!positions.isEmpty();
+            if(!fixedSites)positions=new ArrayList<>(replacedSpawns);
+            encounterPositions=positions.size();
+            if(!fixedSites)positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
             var environment=EncounterBudget.environmentKey(portal.selection().content());
             var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size(),environment,
                     portal.selection().snapshot());
             encounterPlan=plan;
             boolean pairFixture=SymbiosisSites.fixture(portal.selection().content().id(),plan);
-            for(var pos:positions) {
+            if(fixedSites) {
+                LargeEncounterSites.place(positions,plan.squadRoles(),(slot,pos)->
+                        tryReplacementSpot(candidates,pos,plan.squad().get(slot),plan.squadRoles().get(slot)));
+            } else for(var pos:positions) {
                 int slot=candidates.size();
                 if(slot==plan.squad().size() && !pairFixture)break;
                 if(pairFixture)slot=0; // Only identical zombies, including surplus preflight sites.
@@ -444,6 +450,8 @@ final class WdaBuildJob {
                 var mob=candidates.get(i);
                 // Mechanics bind once at first generation; reloads and re-entries never re-apply.
                 if(actual!=null) {
+                    if(!actual.squadRoles().get(i).equals("boss") && portal.reinforcementLimit()>0)
+                        dev.expedition.bridge.portal.ReinforcementEvents.bind(mob,portal);
                     int guard=actual.guards().get(i);
                     int partner=actual.symbionts().get(i);
                     dev.expedition.bridge.portal.MechanicState.bind(mob,portal.id(),actual,i,
@@ -476,7 +484,7 @@ final class WdaBuildJob {
         placedPlan=actual;
         spawnedReplacements=candidates.size();
         dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
-                "Instance {} tier {}: replaced {} filtered template entities with {} persistent hostile encounters",
+                "Instance {} tier {}: {} filtered template entities, {} persistent hostile encounters",
                 portal.id(),portal.selection().tier(),replacedSpawns.size(),spawnedReplacements);
     }
     private boolean tryReplacementSpot(List<net.minecraft.world.entity.Mob> candidates,BlockPos pos,String selected,String role) {
@@ -507,7 +515,8 @@ final class WdaBuildJob {
         var bounds=portal.destination().bounds();
         // Template entities can have fractional feet positions or lack full-block support.
         // Try the original cell first, then search a small deterministic neighborhood.
-        for(var pos:BlockPos.withinManhattan(origin,2,2,2)) {
+        for(var pos:fixedSites ? List.of(origin) : BlockPos.withinManhattan(origin,2,2,2)) {
+            if(fixedSites && !clearSite(pos))continue;
             if(!bounds.contains(pos.getX(),pos.getY()-1,pos.getZ())
                     || !bounds.contains(pos.getX(),pos.getY()+1,pos.getZ()))continue;
             var footing=pos.below();
@@ -530,6 +539,17 @@ final class WdaBuildJob {
             if(dry)return true;
         }
         return false;
+    }
+    private boolean clearSite(BlockPos pos) {
+        var entry=portal.destination().arrival();
+        if(pos.distSqr(new BlockPos(entry.x(),entry.y(),entry.z()))<144)return false;
+        for(var cell:BlockPos.betweenClosed(pos.offset(-1,-1,-1),pos.offset(1,2,1))) {
+            if(!portal.destination().bounds().contains(cell.getX(),cell.getY(),cell.getZ()))return false;
+            var block=world.getBlockState(cell);
+            if(!block.getFluidState().isEmpty() || dev.expedition.bridge.portal.SafeLanding.hazardous(block))return false;
+            if(cell.getY()<pos.getY() && !block.isFaceSturdy(world,cell,Direction.UP))return false;
+        }
+        return true;
     }
     private void rewind() { chunkX=minChunkX;chunkZ=minChunkZ; }
     private boolean advance() {

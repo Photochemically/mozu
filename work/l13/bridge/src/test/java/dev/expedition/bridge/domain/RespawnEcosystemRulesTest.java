@@ -47,7 +47,8 @@ class RespawnEcosystemRulesTest {
               "respawn_cap":{"max_per_instance":16,"per_tier":{"3":14}},
               "by_door":{
                 "ember":{"pocket_weights_by_tier":{"3":{"minecraft:zombie":120,"minecraft:skeleton":50}}},
-                "echo":{"pocket_by_tier":{"3":["minecraft:zombie","minecraft:creeper"]}}
+                "echo":{"pocket_by_tier":{"3":["minecraft:zombie","minecraft:creeper"]},
+                        "pocket_weights_by_tier":{"3":{"minecraft:zombie":100,"minecraft:creeper":12}}}
               }
             }}""").getAsJsonObject();
         var roster=InstanceRespawnRoster.read(json);
@@ -61,8 +62,17 @@ class RespawnEcosystemRulesTest {
         assertTrue(roster.allowsPocketRespawn(3,"echo",CREEPER));
         assertFalse(roster.allowsPocketRespawn(3,"echo",SKELETON));
         assertFalse(roster.allowsPocketRespawn(3,null,CREEPER),"plain tier 3 keeps the original filter");
-        assertEquals(100,roster.maxRespawnWeight(3,"echo"),"echo tier 3 falls back to plain weights");
+        assertEquals(100,roster.maxRespawnWeight(3,"echo"),"echo tier 3 keeps a complete target table");
     }
+    @Test void mismatchedInheritedWeightsDoNotGiveAnAllowedMobAFallbackTicket() {
+        assertThrows(IllegalArgumentException.class,()->InstanceRespawnRoster.read(JsonParser.parseString("""
+            {"respawn_roster":{
+              "pocket_by_tier":{"3":["minecraft:zombie","minecraft:skeleton"]},
+              "pocket_weights_by_tier":{"3":{"minecraft:zombie":100,"minecraft:skeleton":70}},
+              "by_door":{"echo":{"pocket_by_tier":{"3":["minecraft:zombie","minecraft:creeper"]}}}
+            }}""").getAsJsonObject()));
+    }
+
     @Test void capsLimitPerTierAndPerEntityAndUnknownDoorsUsePlainCaps() {
         var roster=weighted();
         assertEquals(10,roster.caps().tierLimit(2));

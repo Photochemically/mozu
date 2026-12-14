@@ -31,7 +31,10 @@
 | environment | WDA必填，原生不允许 | 见下表；原生保留自带空间 |
 | encounters | 可选；按等级 1～5 键控的 token 数组，每层非空，token 目前仅 `hostile_only` 与 `hostile_replace` | 等级遭遇覆盖：`hostile_only` 在首次生成时移除友好/中立/被动清单内实体（未知 ID 保留，刷怪笼与后续补刷不动）；`hostile_replace` 必须在同层与 `hostile_only` 成对且同层有 `encounter_replacements` 名册，表示在被移除实体位置 1:1 生成名册怪 |
 | encounter_replacements | 可选；按等级键控的实体 ID 数组，每层非空 | 替代名册：每位置用 种子⊕坐标 确定性抽怪，整批落点预检（边界/脚下支撑/实际碰撞/无流体/互不重叠）全部通过才写世界，失败回滚并隔离实例；只允许已审查类型（当前 zombie/skeleton），名册随选择快照持久化，重进不重复生成 |
-| encounter_budget | 可选；按等级键控的对象 `{budget, roles}`，roles 名限 melee/ranged/elite，每角色 `{cost, weight, cap, entities[]}` | 点数预算与角色池：同层必须与 hostile_only 成对且不得与 encounter_replacements 同层混用；角色实体必须是已审查替代类型；每只被保留的敌对模板实体按 melee 成本折减预算，剩余预算按角色权重确定性抽小队（同种子同输入同结果），逐角色上限、位置数裁剪，预算不足或角色到上限时允许少刷 |
+| encounter_size | 可选，S/M/L/X | 按地图档位分别增加 0/2/6/10 点，只在读取目录时计算。分档与选图概率相互独立。L/X 的 IV、V 需要能负担固定近战、远程、双精英和 V 首领。只给已核对布局的遗骸与宫殿提供独立分区站位，其他图仍依赖可替换位置 |
+| encounter_budget | 按等级键控。分档条目使用 battle_points，旧格式使用 budget。潜在角色为 melee、ranged、mobile、elite、boss | 每级需 hostile_only 且不能混用固定替代。角色配置包括 cost、weight、cap、entities。等级限定可选角色和物种，实际名册可更窄。原生敌人按 retained_cost 先扣费 |
+| reinforcement_waves | 单个 encounter_budget 档内的可选整数，默认 0。I～III 只能为 0，IV 最多 1，V 最多 2 | 每波预留 3 点，要求该级有 1 点近战僵尸和 2 点远程骷髅。首发可用点数为 battle_points + 档位加成 − 预留。快照只写结算后的首发 budget、size_bonus 和波次数，不再次加点。详见[生态配置](ECOSYSTEM_EXTENSION.md) |
+| respawn_roster | 可选的目录条目补刷覆盖 | 仅用于自然补刷，过滤、权重和各上限独立继承，见[名册优先级](ECOSYSTEM_EXTENSION.md) |
 
 | environment字段 | 约束 | 含义 |
 |---|---|---|

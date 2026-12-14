@@ -50,24 +50,33 @@
       "minecraft:skeleton"
     ]
   },
+  "encounter_size": "S",
   "encounter_budget": {
     "4": {
-      "budget": 14,
+      "battle_points": 27,
+      "reinforcement_waves": 1,
       "retained_cost": 1,
       "lead_role": "elite",
       "mechanics": ["armor", "tough", "frenzy"],
-      "mechanic_none_weight": 6,
+      "mechanic_none_weight": 3,
       "roles": {
         "melee": { "cost": 1, "weight": 2, "cap": 4, "entities": ["minecraft:zombie"] },
         "ranged": { "cost": 2, "weight": 1, "cap": 2, "entities": ["minecraft:skeleton"] },
-        "elite": { "cost": 4, "weight": 1, "cap": 2, "entities": ["born_in_chaos_v1:skeleton_thrasher"] }
+        "elite": { "cost": 4, "weight": 2, "cap": 2, "entities": ["born_in_chaos_v1:skeleton_thrasher"] }
       }
     },
     "5": {
-      "budget": 12,
+      "battle_points": 36,
+      "reinforcement_waves": 2,
       "retained_cost": 1,
+      "lead_role": "boss",
+      "mechanics": ["armor", "tough", "frenzy", "strong"],
+      "mechanic_none_weight": 3,
       "roles": {
-        "boss": { "cost": 10, "weight": 1, "cap": 1, "entities": ["born_in_chaos_v1:supreme_bonescaller"] }
+        "boss": { "cost": 10, "weight": 1, "cap": 1, "entities": ["born_in_chaos_v1:supreme_bonescaller"] },
+        "elite": { "cost": 4, "weight": 3, "cap": 2, "entities": ["born_in_chaos_v1:skeleton_thrasher"] },
+        "ranged": { "cost": 2, "weight": 2, "cap": 2, "entities": ["minecraft:skeleton"] },
+        "melee": { "cost": 1, "weight": 1, "cap": 2, "entities": ["minecraft:zombie"] }
       }
     }
   }

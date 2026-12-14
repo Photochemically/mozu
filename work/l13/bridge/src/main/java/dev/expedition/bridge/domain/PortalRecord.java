@@ -30,6 +30,7 @@ public final class PortalRecord {
     private final long seed;
     private final VisitLedger visits;
     private final Set<String> defeatedBosses;
+    private final ReinforcementLedger reinforcements=new ReinforcementLedger();
     private final Map<UUID,Site> returnAnchors=new LinkedHashMap<>();
     private final Set<UUID> livingVisitors=new LinkedHashSet<>();
     private final Set<Site> exits=new LinkedHashSet<>();
@@ -144,6 +145,14 @@ public final class PortalRecord {
         selection=Objects.requireNonNull(choice);
     }
     public VisitLedger visits() { return visits; }
+    public ReinforcementLedger reinforcements(){return reinforcements;}
+    public EncounterBudget.Config encounterConfig() {
+        return selection==null?null:EncounterBudget.configFor(selection.content(),effectiveTier());
+    }
+    public int reinforcementLimit() {
+        var cfg=encounterConfig();
+        return cfg==null?0:Math.min(EncounterScale.maxWaves(effectiveTier()),cfg.reinforcementWaves());
+    }
     public Set<String> defeatedBosses() { return Set.copyOf(defeatedBosses); }
     public Map<UUID,Site> returnAnchors() { return Map.copyOf(returnAnchors); }
     public Site returnAnchor(UUID player) { return returnAnchors.get(player); }

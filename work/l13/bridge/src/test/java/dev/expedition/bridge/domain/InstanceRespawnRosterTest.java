@@ -117,7 +117,7 @@ class InstanceRespawnRosterTest {
                 roster.countedTypes(3,null,"expedition_bridge:bandit_towers"));
     }
 
-    @Test void contentWeightsMustMatchTheEffectiveFilterAndCapsLayOutAsBlocks() {
+    @Test void contentWeightsMustMatchTheEffectiveFilterAndCapsApplyToOneEntry() {
         var global=layered().withContent(Map.of());
         var wrong=Map.of(3,Map.of(ResourceLocation.parse("minecraft:zombie"),80));
         assertThrows(IllegalArgumentException.class,()->global.withContent(Map.of("expedition_bridge:x",
@@ -148,6 +148,79 @@ class InstanceRespawnRosterTest {
                 ResourceLocation.parse("minecraft:zombie")),"explicit empty content filter disables natural spawns for that entry");
         assertTrue(empty.allowsPocketRespawn(4,"echo","expedition_bridge:coliseum",
                 ResourceLocation.parse("minecraft:skeleton")),"other entries keep the door filter");
+    }
+
+    @Test void mapAndDoorMustAlsoBeValidOnOrdinaryEntrances() {
+        var z=ResourceLocation.parse("minecraft:zombie");
+        var sk=ResourceLocation.parse("minecraft:skeleton");
+        var base=new InstanceRespawnRoster(Map.of(3,Set.of(z,sk)),Map.of(),
+                new InstanceRespawnRoster.Caps(16,Map.of(),Map.of()),
+                Map.of("ember",new InstanceRespawnRoster.DoorRoster(Map.of(3,Set.of(z)),Map.of(),null)),Set.of(),false);
+        var valid=base.withContent(Map.of("x",new InstanceRespawnRoster.DoorRoster(
+                Map.of(3,Set.of(sk)),Map.of(3,Map.of(sk,50)),null)));
+        for(String door:new String[]{null,"ember"}) {
+            assertEquals(50,valid.targetWeight(3,door,"x",sk));
+            assertFalse(valid.allowsPocketRespawn(3,door,"x",z));
+            assertEquals(Map.of(sk,1.0),valid.admissionRates(3,door,"x",Map.of(sk,100,z,100)));
+        }
+        for(var table:List.of(Map.of(z,120),Map.of(z,120,sk,100)))
+            assertThrows(IllegalArgumentException.class,()->base.withContent(Map.of("x",
+                    new InstanceRespawnRoster.DoorRoster(Map.of(),Map.of(3,table),null))));
+        var empty=base.withContent(Map.of("x",new InstanceRespawnRoster.DoorRoster(Map.of(3,Set.of()),Map.of(),null)));
+        assertFalse(empty.allowsPocketRespawn(3,"ember","x",z));
+    }
+
+    @Test void sparseContentCapsInheritTheActualDoorEvenWhenExplicitValueEqualsGlobal() {
+        var base=InstanceRespawnRoster.read(JsonParser.parseString("""
+            {"respawn_roster":{"respawn_cap":{"per_tier":{"3":14},"max_summons":4},
+            "by_door":{"ember":{"respawn_cap":{"per_tier":{"3":12},"max_summons":3,
+            "per_entity":{"minecraft:witch":1}}}}}}""").getAsJsonObject());
+        for(int summons:new int[]{2,4}) {
+            var layer=InstanceRespawnRoster.readContentRoster(JsonParser.parseString("""
+                {"respawn_roster":{"respawn_cap":{"max_summons":%d}}}
+                """.formatted(summons)).getAsJsonObject(),base.caps());
+            var roster=base.withContent(Map.of("x",layer));
+            var eff=roster.effective(3,"ember","x");
+            assertEquals(12,roster.capsFor("ember","x").tierLimit(3));
+            assertEquals(14,roster.capsFor(null,"x").tierLimit(3));
+            assertEquals(summons,eff.caps().maxSummons());
+            assertEquals(3,roster.capsFor("ember","other").maxSummons());
+            assertEquals(1,eff.caps().entityLimit(ResourceLocation.parse("minecraft:witch")));
+            assertEquals("door",eff.totalCapSource());
+            assertEquals("content",eff.summonCapSource());
+            assertTrue(eff.usesContent());
+        }
+    }
+
+    @Test void shippedExclusiveWeightsWinAllEightCombinationsAndDiagnosticsNameRealSources() throws Exception {
+        var dir=java.nio.file.Path.of("src/main/resources/data/expedition_bridge/expedition_dungeons");
+        var settings=JsonParser.parseString(java.nio.file.Files.readString(dir.resolve("settings.json"))).getAsJsonObject();
+        var base=InstanceRespawnRoster.read(settings);
+        int combinations=0;
+        for(var entry:settings.getAsJsonObject("exclusive_pools").entrySet())for(var raw:entry.getValue().getAsJsonArray()) {
+            var id=raw.getAsString();
+            var door=entry.getKey();
+            var map=JsonParser.parseString(java.nio.file.Files.readString(dir.resolve(id.split(":")[1]+".json"))).getAsJsonObject();
+            var layer=InstanceRespawnRoster.readContentRoster(map,base.caps());
+            var roster=base.withContent(Map.of(id,layer));
+            for(var tier:base.byDoor().get(door).weights().keySet()) {
+                var profile=roster.effective(tier,door,id);
+                assertEquals(base.byDoor().get(door).weights().get(tier),profile.weights());
+                assertEquals(layer.weights().get(tier),roster.effective(tier,null,id).weights());
+                assertNotEquals(profile.weights(),roster.effective(tier,null,id).weights());
+                for(var type:profile.filter())assertEquals(profile.weights().get(type),roster.targetWeight(tier,door,id,type));
+                var json=new com.google.gson.JsonObject();
+                profile.describe(json,id);
+                assertEquals("door",json.get("weightSource").getAsString());
+                assertTrue(json.get("contentOverride").isJsonNull());
+                roster.effective(tier,null,id).describe(json,id);
+                assertEquals(id,json.get("contentOverride").getAsString());
+                assertEquals("content",json.get("weightSource").getAsString());
+                assertFalse(roster.effective(2,null,id).usesContent());
+                combinations++;
+            }
+        }
+        assertEquals(8,combinations);
     }
 
     @Test void entryRosterSectionParsesAndMissingSectionsStayNull() {

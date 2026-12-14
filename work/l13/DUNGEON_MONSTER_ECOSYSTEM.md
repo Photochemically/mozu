@@ -4,11 +4,11 @@
 
 ## 首次遭遇
 
-- 同图各级可有不同预算。只有被过滤的模板 NPC 提供替代站位。原生房间、普通刷怪笼和结构预置敌人保持各自来源。保留敌人按 `retained_cost` 预扣，省略时沿用近战价、最低非首领价、1 点的优先顺序。可用 `lead_role` 指定符合环境、点数和站位条件时先抽一个的角色，仍受数量上限约束。其余成员按权重选取。
+- 同图各级可有不同预算。营地、修道院和酒馆使用过滤 NPC 后的站位。巨鹿遗骸、希拉兹宫殿的 IV/V 使用已审查的分区坐标。原生房间、普通刷怪笼和结构预置敌人保持各自来源。保留敌人按 `retained_cost` 预扣，省略时沿用近战价、最低非首领价、1 点的优先顺序。可用 `lead_role` 指定符合环境、点数和站位条件时先抽一个的角色，仍受数量上限约束。大图先为固定构成留出费用，余位按权重选取。
 - 六类角色为 melee、ranged、mobile、control、elite、boss。角色按权重选择，角色内部从实体名单选择。两个抽取各用独立的确定性随机流。抽取顺序固定。同一存档已经生成的小队不重抽。角色环境可选 default、water、void、interior。环境限制由地图作者显式声明。
 - 新预算角色以 EncounterPolicy.ROLE_ELIGIBILITY 为准。僵尸和 decrepit_skeleton 仅近战，zombie_bruiser、door_knight 和 skeleton_thrasher 可任近战或精英，骷髅仅远程，蜘蛛、洞穴蜘蛛与 bone_imp 仅机动。fallen_chaos_knight 可任精英或首领，supreme_bonescaller 仅首领。control 暂无已审实体。
-- 两图生产预算已修订，单价、权重、上限见[正式配置说明](FORMAL_TIERS.md#production-costs)。营地 IV 为 14 点，修道院 III / IV 为 12 / 14 点。两张 V 为 12 / 14 点，分别保留 10 / 12 点的首领成本，余量允许预扣两个原生敌人。若预扣后点数不足或无安全站位，允许少刷。原营地 I～III、修道院 I～II 和固定样例继续保留。
-- 2026-12-14 [生态扩展批次](ECOSYSTEM_EXTENSION.md)新增绿色酒馆 II～V 预算（II 沿用已验证僵尸替代，III 14 点近战/远程/机动 + 护甲/坚韧，IV 16 点劫徒领队 + 护甲/坚韧/狂乱/守护，V 14 点折减两名原生卫道士后放转阶段首领），并落地逐图补刷名册层与量化审查工具，见下方专节。
+- 三图的[首发预算](FORMAL_TIERS.md#production-costs)已调高。酒馆 II 为 5 点。修道院和酒馆 III 均为 20 点。营地、修道院、酒馆 IV 为 24、26、26 点，V 为 30、32、32 点。V 先抽一名召骨首领，再为最多六名护卫分配角色与机制。首领不抽附加机制。
+- [生态复核](ECOSYSTEM_EXTENSION.md)列明首发计划、实放退款、补刷来源与刷怪笼的区别。新增遗骸 IV/V 首发 30/36 点、宫殿 IV/V 首发 34/40 点。五图新配置均待实机验收。
 - BiC 1.7.5 已复核 13 种实体，现有 7 种可进入受控预算（Zombie Bruiser、Decrepit Skeleton、Door Knight、Fallen Chaos Knight、Bone Imp、Skeleton Thrasher、首领专用 Supreme Bonescaller）。逐项证据见 [monster-ecosystem-review.json](audit/monster-ecosystem-review.json) 与 [2026-12-13 字节码复审](audit/monster-candidate-review-20261213.json)。
 - 另 6 种继续不进预算，本轮新证据：爆破工的幻影炸弹爆炸源为 null（无主 TNT 语义，绕过非玩家爆炸拦截，会破坏袋内地形）；Firelight 死亡时直接 setBlock 火焰（直接写绕过三层拦截）；孪生骷髅分裂的子体为 MOB_SUMMONED 但不在任何额度账本中，纳入共享召唤额度会在首领仆从占满额度时饿死分裂（父体无条件丢弃）；幻影苦力怕生成复制体后丢弃父体、复制体无持久化标记；夜魇与游魂存在主动 discard 路径。不删除其注册，不调整原世界掉落或其他维度的自然生成。MM 四种突变怪继续延后：突变僵尸震波直接 setBlock/destroyBlock 绕过爆炸守卫且复活额外召唤、突变骷髅多部件连射、突变苦力怕的变异爆炸走 Forge 起爆钩（地形可拦）但仆从不经额度账本、突变末影人劫持玩家位置并召唤末影魂体。详细证据见 [monster-candidate-review-20261213.json](audit/monster-candidate-review-20261213.json)。没有增加神化强化或人数乘数。
 
@@ -121,7 +121,7 @@ I 级保留友好探索，II 级以基础战斗为主，III 级开始评估易�
 2. 旧 `monastery_mech_iv` 先排除减速。观察单目标跟随、遮挡、离开 8 格后断连、复合、死亡或重载清理。旧狂乱已消耗，不应重亮。强壮分别观察锁定、就绪、命中和失去视线取消。
 3. 新 `monastery_guard_pair_iv` 先确认报告有两名受护者，观察两条连接、同时保护、墙后换人和重载。新狂乱观察预警、触发和结束。另验 32 格边界、换维度、重新追踪和双人各自可见性。记录门报告及异常截图，视觉效果不能仅用服务器快照判通过。
 
-规则建议如下。三种词缀都单独占用生成点数，实际价格随基础威胁、攻速和覆盖范围评估。试验期同一实体最多一种，不与神化精英、首领、复活或同类增益叠加。机制选择与小队同时结算，重入不刷新护甲、不重新乘算生命或伤害。
+以下为早期草案，破甲当击护甲耗尽且生命不扣的现行规则见页首。三种词缀都单独占用生成点数，实际价格随基础威胁、攻速和覆盖范围评估。试验期同一实体最多一种，不与神化精英、首领、复活或同类增益叠加。机制选择与小队同时结算，重入不刷新护甲、不重新乘算生命或伤害。
 
 | 词缀 | 试验规则和取舍 | 玩家反馈 |
 | --- | --- | --- |
@@ -145,9 +145,13 @@ boss 角色 cap 固定为 1。绑定内容包含原入口 UUID、原生口袋编
 
 ## 逐图补刷名册层与量化审查（2026-12-14）
 
-补刷名册查询链扩展为**内容 → 门型 → 全局**逐字段回退。目录条目可写可选 `respawn_roster` 段（pocket_by_tier / pocket_weights_by_tier / respawn_cap，形状同门型覆盖），校验同严：权重键必须恰好等于生效过滤集合、实体必须已注册。运行时守卫与观测按实例已选条目 id 查询，快照新增 `contentOverride` 字段；未配置条目行为不变。首批为九座敌对建筑配置差异化权重（塔楼远程、城堡均衡、矿井近战、地下控制、露天混合、巨构高塔压力），数值见 [ECOSYSTEM_EXTENSION.md](ECOSYSTEM_EXTENSION.md)。
+地图过滤优先。地图同时写出过滤名单和权重时成套使用。仅覆盖权重的地图，专属入口优先用门型明确给出的权重，普通入口优先用地图权重。上限按字段和键继承，具体示例见[逐图名册](ECOSYSTEM_EXTENSION.md)。观察窗口记录开始时的规则，人口快照为导出时的规则，核对两者时避免中途重载数据包。
 
-新增 [EcosystemSweepTest](bridge/src/test/java/dev/expedition/bridge/diagnostics/EcosystemSweepTest.java)：对每个有预算的生产条目 × 等级 × 种子 1..2000 用运行时同一套选择与注册表做规划层扫描，报告分 planning / templateStatic / tierShapes / tierInversions / candidates 五层，输出 `build/reports/ecosystem-sweep-20261214.json`。本批扫描无越界、无难度倒挂；共生/适应仍不进入生产目录，候选出率（适应约 0.95 只/队、共生约 0.16 对/队）仅作离线分析。纯规划、模板静态与实机生成三层严格区分。
+[扫描报告](audit/ecosystem-sweep-20261214.json)覆盖五图十三个预算档，分别记录剩余点数、候选位利用率及相邻档可比性。共生只按实际成对的两端计一次。共生和适应仍未加入正式阵容。
+
+## 高等级援军
+
+仅启用地图预算的 IV、V 级新实例有援军。IV 至多一波、V 至多两波。每波 3 点已从战斗总额预留，首发成员及其机制只能使用剩余预算。援军没有额外机制，不能继续触发援军。各门按实际抽到的难度读取上限。详见[地图分档与状态字段](ECOSYSTEM_EXTENSION.md)。
 
 ## 自然补刷和数量控制
 
@@ -232,9 +236,9 @@ BiC 的 WarningSoundProcedure 通过 Forge PlayerTickEvent 的 END 阶段在服�
 
 <a id="budget-gates"></a>
 
-### 两图正式配置对照
+### 五图正式配置对照
 
-先核对开发标记、可用入口名额和空地。每个快速验收世界最多 32 个实例，不清理旧档腾位置。下列五个案例从桥接内置的正式地图 JSON 读取配置，独立于外部数据包覆盖。按需分批，在平地同一站位执行，避开旧门。缺少名额时换隔离开发世界。若只做一次短测，优先修道院 IV、营地 IV、营地 V。
+先核对开发标记、可用入口名额和空地。每个快速验收世界最多 32 个实例，不清理旧档腾位置。下列十三个案例从桥接内置的正式地图 JSON 读取配置，独立于外部数据包覆盖。按需分批，在平地同一站位执行，避开旧门。缺少名额时换隔离开发世界。若只做一次短测，优先酒馆 II、IV、V。确认 II 击杀后无援军。IV、V 各先击败 1 名首发非首领并重载，第二名击败后检查第一波，第四名后仅 V 可触发第二波。保留首领至验完波数。检查新成员不会接力触发，双人合计符合上限。
 
 ```text
 /expedition test entrance monastery_iv ~ ~ ~4
@@ -242,9 +246,19 @@ BiC 的 WarningSoundProcedure 通过 Forge PlayerTickEvent 的 END 阶段在服�
 /expedition test entrance camp_v ~20 ~ ~4
 /expedition test entrance monastery_iii ~30 ~ ~4
 /expedition test entrance monastery_v ~40 ~ ~4
+/expedition test entrance pub_ii ~50 ~ ~4
+/expedition test entrance pub_iii ~60 ~ ~4
+/expedition test entrance pub_iv ~70 ~ ~4
+/expedition test entrance pub_v ~80 ~ ~4
+/expedition test entrance hind_iv ~90 ~ ~4
+/expedition test entrance hind_v ~100 ~ ~4
+/expedition test entrance palace_iv ~110 ~ ~4
+/expedition test entrance palace_v ~120 ~ ~4
 ```
 
-首次入场后保存门 UUID。WDA 生成报告的 `encounterBudget` 包含预置敌人及预扣、候选位数、计划与实际成员数、角色和点数。plannedPoints 与 usedPoints 均含预扣。安全站位不足时允许少刷。两张 IV 在环境、点数和站位允许时先安排精英。V 在有站位且预置敌人不超过 2 只时应选到一只召骨首领。未见首领先查预算和落位，不能登记为击败。修道院 IV 验劫徒死亡召唤，V 验首领仆从。触发前后各导出同一实例，比较 summonQuota 差值及 liveSummons。没有尝试就记录未覆盖。重入和重载时对照首发人数及首领阶段，重启后累计计数从零开始。
+只抽查大图时，优先 hind_iv 和 palace_v，分开在附近空地放置，可将横向相对坐标换成 ~ 和 ~10。对照[人数和分区表](ECOSYSTEM_EXTENSION.md)核实入口、局部怪群、原刷怪笼与路线。
+
+首次入场后保存门 UUID。WDA 生成报告的 `encounterBudget` 包含预置敌人及预扣、候选位数、计划与实际成员数、角色和点数。plannedPoints 与 usedPoints 均含预扣。安全站位不足时允许少刷。五图 IV 在环境、点数和站位允许时先安排精英。酒馆 IV 默认种子 20261106，比较 plannedMechanics 和 placedMechanics。营地、修道院和酒馆 V 在有候选位置且预置敌人不超过 20 只时应规划一只召骨首领，确认 bossStatus、实放护卫和退款。未见首领先查预算和落位，不能登记为击败。修道院 IV 验劫徒死亡召唤，V 验首领仆从。触发前后各导出同一实例，比较 summonQuota 差值及 liveSummons。没有尝试就记录未覆盖。重入和重载时对照首发人数及首领阶段，重启后累计计数从零开始。
 
 ### 旧对照与补刷测速（按需复用）
 

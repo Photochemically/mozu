@@ -27,8 +27,7 @@
   },
   "encounters": {
     "2": [
-      "hostile_only",
-      "hostile_replace"
+      "hostile_only"
     ],
     "3": [
       "hostile_only"
@@ -40,20 +39,23 @@
       "hostile_only"
     ]
   },
-  "encounter_replacements": {
-    "2": [
-      "minecraft:zombie"
-    ]
-  },
+  "encounter_size": "M",
   "encounter_budget": {
+    "2": {
+      "battle_points": 3,
+      "retained_cost": 1,
+      "roles": {
+        "melee": { "cost": 1, "weight": 1, "cap": 5, "entities": ["minecraft:zombie"] }
+      }
+    },
     "3": {
-      "budget": 14,
+      "battle_points": 18,
       "retained_cost": 1,
       "mechanics": [
         "armor",
         "tough"
       ],
-      "mechanic_none_weight": 6,
+      "mechanic_none_weight": 4,
       "roles": {
         "melee": { "cost": 1, "weight": 3, "cap": 7, "entities": ["minecraft:zombie"] },
         "ranged": { "cost": 2, "weight": 2, "cap": 4, "entities": ["minecraft:skeleton"] },
@@ -61,7 +63,8 @@
       }
     },
     "4": {
-      "budget": 16,
+      "battle_points": 27,
+      "reinforcement_waves": 1,
       "retained_cost": 1,
       "lead_role": "elite",
       "mechanics": [
@@ -70,18 +73,25 @@
         "frenzy",
         "guard"
       ],
-      "mechanic_none_weight": 6,
+      "mechanic_none_weight": 3,
       "roles": {
         "melee": { "cost": 1, "weight": 2, "cap": 5, "entities": ["minecraft:zombie"] },
         "ranged": { "cost": 2, "weight": 2, "cap": 4, "entities": ["minecraft:skeleton"] },
-        "elite": { "cost": 3, "weight": 1, "cap": 2, "entities": ["born_in_chaos_v1:zombie_bruiser"] }
+        "elite": { "cost": 3, "weight": 2, "cap": 2, "entities": ["born_in_chaos_v1:zombie_bruiser"] }
       }
     },
     "5": {
-      "budget": 14,
+      "battle_points": 36,
+      "reinforcement_waves": 2,
       "retained_cost": 1,
+      "lead_role": "boss",
+      "mechanics": ["armor", "tough", "frenzy", "strong"],
+      "mechanic_none_weight": 3,
       "roles": {
-        "boss": { "cost": 12, "weight": 1, "cap": 1, "entities": ["born_in_chaos_v1:supreme_bonescaller"] }
+        "boss": { "cost": 12, "weight": 1, "cap": 1, "entities": ["born_in_chaos_v1:supreme_bonescaller"] },
+        "elite": { "cost": 3, "weight": 3, "cap": 2, "entities": ["born_in_chaos_v1:zombie_bruiser"] },
+        "ranged": { "cost": 2, "weight": 2, "cap": 2, "entities": ["minecraft:skeleton"] },
+        "melee": { "cost": 1, "weight": 1, "cap": 2, "entities": ["minecraft:zombie"] }
       }
     }
   }

@@ -61,6 +61,9 @@ class FormalTierBaselineTest {
                         unstable=w;
                     } else {
                         var id="expedition_bridge:"+file.getName().substring(0,file.getName().length()-5);
+                        if(json.has("encounter_budget"))assertEquals(
+                                CLASS_OF.get(id.substring("expedition_bridge:".length())).toString(),
+                                json.get("encounter_size").getAsString(),id+" must use its formal size class");
                         entries.put(id,DungeonSpecJson.read(id,json));
                     }
                 }
@@ -117,7 +120,12 @@ class FormalTierBaselineTest {
         for(var spec:loaded.entries().values()) {
             var name=spec.id().substring("expedition_bridge:".length());
             var overrides=spec.encounters();
-            if(!NPC_FILTERED.contains(name)) {
+            if(Set.of("ceryneian_hind","shiraz_palace").contains(name)) {
+                assertEquals(Set.of(4,5),overrides.keySet());
+                assertEquals(Set.of(4,5),spec.encounterBudget().keySet());
+                assertTrue(spec.encounterReplacements().isEmpty());
+                for(int tier:List.of(4,5))assertEquals(List.of("hostile_only"),overrides.get(tier));
+            } else if(!NPC_FILTERED.contains(name)) {
                 assertTrue(overrides.isEmpty(),name+" keeps its original encounters");
                 assertTrue(spec.encounterReplacements().isEmpty(),name+" must not replace encounters");
             } else {
@@ -125,8 +133,7 @@ class FormalTierBaselineTest {
                 for(int tier=2;tier<=5;tier++) {
                     var tokens=overrides.get(tier);
                     boolean replaces=(name.equals("merchant_campsite") && (tier==2||tier==3))
-                            || (name.equals("monastery") && tier==2)
-                            || (name.equals("greenwood_pub") && tier==2);
+                            || (name.equals("monastery") && tier==2);
                     if(replaces)
                         assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),tokens,
                                 name+" tier "+tier+" filters and replaces dropped NPCs");
@@ -139,16 +146,15 @@ class FormalTierBaselineTest {
                 } else if(name.equals("monastery")) {
                     assertEquals(Map.of(2,List.of("minecraft:zombie")),spec.encounterReplacements(),
                             "monastery tier II reuses the runtime-verified zombie replacement roster");
-                } else if(name.equals("greenwood_pub")) {
-                    assertEquals(Map.of(2,List.of("minecraft:zombie")),spec.encounterReplacements(),
-                            "pub tier II mirrors the runtime-verified camp II zombie replacement");
                 } else assertTrue(spec.encounterReplacements().isEmpty(),name+" has no replacement roster yet");
-                // 2026-12-13/15 production budgets: camp IV/V, monastery III/IV/V and pub III/IV/V;
+                // Production budgets: camp IV/V, monastery III/IV/V and pub II/III/IV/V;
                 // mushroom village stays drop-only (its turtle slots sit inside pond water).
                 var budgets=spec.encounterBudget();
                 if(name.equals("merchant_campsite"))
                     assertEquals(Set.of(4,5),budgets.keySet(),"camp keeps the runtime-verified I..III rosters, budgets start at IV");
-                else if(name.equals("monastery") || name.equals("greenwood_pub"))
+                else if(name.equals("greenwood_pub"))
+                    assertEquals(Set.of(2,3,4,5),budgets.keySet(),"pub uses safe partial placement even at II");
+                else if(name.equals("monastery"))
                     assertEquals(Set.of(3,4,5),budgets.keySet(),name+" budgets cover mixed III, elite IV and boss V");
                 else assertTrue(budgets.isEmpty(),name+" has no production point budget yet");
                 budgets.values().forEach(EncounterPolicy::validateBudget);
@@ -161,17 +167,18 @@ class FormalTierBaselineTest {
         var camp=loaded.entries().get("expedition_bridge:merchant_campsite");
         var monastery=loaded.entries().get("expedition_bridge:monastery");
         var pub=loaded.entries().get("expedition_bridge:greenwood_pub");
-        // IV introduces elites without exceeding the caps; the boss budget is exactly one staged caller.
+        // IV introduces elites without exceeding the caps; V reserves one staged caller before spending points on escorts.
         for(long seed=1;seed<=40;seed++) {
             var iv=EncounterBudget.select(camp.encounterBudget().get(4),seed,0,10);
             assertFalse(iv.squad().isEmpty());
-            assertTrue(iv.usedBudget()<=14);
+            assertTrue(iv.usedBudget()<=24);
             assertTrue(iv.byRole().getOrDefault("melee",0)<=4);
             assertTrue(iv.byRole().getOrDefault("ranged",0)<=2);
             assertTrue(iv.byRole().getOrDefault("elite",0)<=2);
-            assertEquals(List.of(BossEncounter.CALLER),
-                    EncounterBudget.select(camp.encounterBudget().get(5),seed,0,10).squad(),
-                    "camp V with free positions and no retained enemies selects one staged boss");
+            var v=EncounterBudget.select(camp.encounterBudget().get(5),seed,0,10);
+            assertEquals(BossEncounter.CALLER,v.squad().get(0));
+            assertEquals(1,v.byRole().get("boss"));
+            assertTrue(v.squad().size()>1 && v.squad().size()<=7);
         }
         for(long seed=1;seed<=40;seed++) {
             var iii=EncounterBudget.select(monastery.encounterBudget().get(3),seed,0,20);
@@ -184,30 +191,32 @@ class FormalTierBaselineTest {
             assertTrue(iv.byRole().getOrDefault("melee",0)<=5);
             assertTrue(iv.byRole().getOrDefault("ranged",0)<=3);
             assertTrue(iv.byRole().getOrDefault("elite",0)<=2);
-            assertEquals(List.of(BossEncounter.CALLER),
-                    EncounterBudget.select(monastery.encounterBudget().get(5),seed,0,20).squad(),
-                    "monastery V with free positions and no retained enemies selects one staged boss");
+            var v=EncounterBudget.select(monastery.encounterBudget().get(5),seed,0,20);
+            assertEquals(BossEncounter.CALLER,v.squad().get(0));
+            assertEquals(1,v.byRole().get("boss"));
+            assertTrue(v.squad().size()>1 && v.squad().size()<=7);
         }
-        // 2026-12-14 pub budgets: the tavern keeps two native vindicators (retained threats),
+        // 2026-12-14 pub budgets: two retained threats are a scenario, not a fixed assembly,
         // III is a mixed interior squad, IV leads with a bruiser elite, V stages one boss.
         for(long seed=1;seed<=40;seed++) {
             var iii=EncounterBudget.select(pub.encounterBudget().get(3),seed,2,18);
             assertFalse(iii.squad().isEmpty());
             assertEquals(2,iii.pointsDeducted());
-            assertTrue(iii.usedBudget()<=14);
+            assertTrue(iii.usedBudget()<=20);
             assertTrue(iii.byRole().getOrDefault("melee",0)<=7);
             assertTrue(iii.byRole().getOrDefault("ranged",0)<=4);
             assertTrue(iii.byRole().getOrDefault("mobile",0)<=2);
             var iv=EncounterBudget.select(pub.encounterBudget().get(4),seed,2,18);
             assertFalse(iv.squad().isEmpty());
             assertEquals("elite",iv.squadRoles().get(0),"pub IV leads with the reviewed bruiser elite");
-            assertTrue(iv.usedBudget()<=16);
+            assertTrue(iv.usedBudget()<=26);
             assertTrue(iv.byRole().getOrDefault("melee",0)<=5);
             assertTrue(iv.byRole().getOrDefault("ranged",0)<=4);
             assertTrue(iv.byRole().getOrDefault("elite",0)<=2);
-            assertEquals(List.of(BossEncounter.CALLER),
-                    EncounterBudget.select(pub.encounterBudget().get(5),seed,2,18).squad(),
-                    "pub V folds the two vindicators and selects one staged boss");
+            var v=EncounterBudget.select(pub.encounterBudget().get(5),seed,2,18);
+            assertEquals(BossEncounter.CALLER,v.squad().get(0));
+            assertEquals(1,v.byRole().get("boss"));
+            assertTrue(v.squad().size()>1 && v.squad().size()<=7);
         }
         // Same seed and inputs never re-roll the production squads.
         var a=EncounterBudget.select(camp.encounterBudget().get(4),20261104L,0,10);
@@ -235,14 +244,17 @@ class FormalTierBaselineTest {
                 "pub III starts with the two readable stat mechanics like the monastery");
         assertEquals(List.of("armor","tough","frenzy","guard"),pub.encounterBudget().get(4).mechanics(),
                 "pub IV adds coordination mechanics for the interior bouncer squad");
-        assertTrue(camp.encounterBudget().get(5).mechanics().isEmpty(),"the staged boss tier stays mechanic-free");
-        assertTrue(monastery.encounterBudget().get(5).mechanics().isEmpty());
-        assertTrue(pub.encounterBudget().get(5).mechanics().isEmpty());
+        for(var spec:List.of(camp,monastery,pub)) {
+            var v=spec.encounterBudget().get(5);
+            assertEquals("boss",v.leadRole());
+            assertEquals(List.of("armor","tough","frenzy","strong"),v.mechanics());
+            assertEquals(1,v.role("boss").cap());
+        }
         for(var spec:loaded.entries().values())
             for(var budget:spec.encounterBudget().values()) {
                 for(var id:budget.mechanics())assertNotNull(registry.def(id),spec.id()+" references unknown mechanic "+id);
                 if(!budget.mechanics().isEmpty())
-                    assertEquals(6,budget.mechanicNoneWeight(),spec.id()+" keeps plain mobs common");
+                    assertEquals(budget.role("elite")==null?4:3,budget.mechanicNoneWeight(),spec.id()+" keeps a plain draw in the pool");
             }
         // Production mechanic draws stay deterministic and capped with the real registry.
         for(long seed=1;seed<=60;seed++) {

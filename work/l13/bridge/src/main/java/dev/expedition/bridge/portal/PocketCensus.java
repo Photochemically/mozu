@@ -53,13 +53,16 @@ public final class PocketCensus {
         }
         var door=InstanceSpawnGuard.doorKey(portal);
         var roster=DungeonCatalogLoader.current().respawnRoster();
-        var caps=roster.capsFor(door);
+        var content=InstanceSpawnGuard.contentKey(portal);
+        var policy=roster.effective(portal.effectiveTier(),door,content);
+        policy.describe(result,content);
+        var caps=policy.caps();
         var pop=get(level,portal);
         var byType=new JsonObject();
         var individualCaps=new JsonObject();
         var rates=new JsonObject();
-        var selected=roster.countedTypes(portal.effectiveTier(),door);
-        for(var type:selected)rates.addProperty(type.toString(),roster.targetWeight(portal.effectiveTier(),door,type));
+        var selected=roster.countedTypes(portal.effectiveTier(),door,content);
+        for(var type:selected)rates.addProperty(type.toString(),roster.targetWeight(portal.effectiveTier(),door,content,type));
         pop.byType().forEach((key,n)->byType.addProperty(key.toString(),n));
         caps.perEntity().forEach((key,n)->individualCaps.addProperty(key.toString(),n));
         result.addProperty("available",true);

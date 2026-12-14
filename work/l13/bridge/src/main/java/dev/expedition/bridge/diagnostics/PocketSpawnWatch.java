@@ -52,6 +52,7 @@ public final class PocketSpawnWatch {
     private final int targetWeight;
     private final String door;
     private final String content;
+    private final InstanceRespawnRoster.Effective initialPolicy;
     private final int totalCap, typeCap;
     private Long endTick;
     private String stopReason;
@@ -88,11 +89,12 @@ public final class PocketSpawnWatch {
         int tier = portal.effectiveTier();
         door=InstanceSpawnGuard.doorKey(portal);
         content=InstanceSpawnGuard.contentKey(portal);
+        initialPolicy=roster.effective(tier,door,content);
         initialRoster = !roster.filtersPocket(tier,door,content) ? "UNCONFIGURED" :
                 roster.allowsPocketRespawn(tier,door,content,scope.entityType()) ? "ALLOW" : "DENY";
         targetWeight=roster.targetWeight(tier,door,content,scope.entityType());
-        totalCap=roster.capsFor(door,content).tierLimit(tier);
-        typeCap=roster.capsFor(door,content).entityLimit(scope.entityType());
+        totalCap=initialPolicy.caps().tierLimit(tier);
+        typeCap=initialPolicy.caps().entityLimit(scope.entityType());
         biomeWeight = level.getBiome(sample).value().getMobSettings().getMobs(type.getCategory()).unwrap().stream()
                 .filter(entry -> entry.type == type).mapToInt(entry -> entry.getWeight().asInt()).sum();
     }
@@ -131,7 +133,7 @@ public final class PocketSpawnWatch {
         json.addProperty("rosterAtStart", w.initialRoster);
         json.addProperty("biomeWeightAtStart", w.biomeWeight);
         json.addProperty("doorOverride",w.door);
-        json.addProperty("contentOverride",w.content);
+        w.initialPolicy.describe(json,w.content);
         json.addProperty("targetWeight",w.targetWeight);
         json.addProperty("totalCap",w.totalCap);
         json.addProperty("typeCap",w.typeCap);

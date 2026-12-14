@@ -2,16 +2,19 @@
 
 <a id="ecosystem-extension-20261214"></a>
 
-## 2026-12-14 地牢生态扩展：酒馆预算、逐图补刷名册与量化审查（离线通过，未安装）
+## 2026-12-14 地牢生态复核、五图预算与高等级援军（离线通过，未安装）
 
-在 DS 的 `1374de7` 上完成。设计、分类与数值依据见 [ECOSYSTEM_EXTENSION.md](work/l13/ECOSYSTEM_EXTENSION.md)，量化报告见 [ecosystem-sweep-20261214.json](work/l13/audit/ecosystem-sweep-20261214.json)，模板清单证据见 [ecosystem-template-inventory-20261214.json](work/l13/audit/ecosystem-template-inventory-20261214.json)。本次未启动游戏、未替换实例、未开正式地牢池和自然入口。
+复核 `a41297b` 的七类问题，按玩家反馈调整中高等级预算。见[设计与边界](work/l13/ECOSYSTEM_EXTENSION.md)、[正式配置表](work/l13/FORMAL_TIERS.md#production-costs)及[合测安排](NEXT_TASK.md)。正式候选池和自然入口关闭，未替换实例或启动 Minecraft。共生、适应继续保留在独立对照中。
 
-- **绿色酒馆生产预算**：II 级 hostile_replace `[zombie]`（沿用营地 II 已验收语义，约 17～18 位）；III 级 14 点（僵尸 1/3/7、骷髅 2/2/4、蜘蛛 2/1/2，护甲/坚韧）；IV 级 16 点 lead elite（僵尸 1/2/5、骷髅 2/2/4、僵尸劫徒 3/1/2，护甲/坚韧/狂乱/守护）；V 级 14 点召骨首领，2 名原生卫道士折减后恰好放下。原生 1 骷髅+1 僵尸刷怪笼按来源分离不占预算。
-- **逐图补刷名册层**：`InstanceRespawnRoster` 新增内容覆盖层（内容 → 门型 → 全局，逐字段回退），目录条目可写 `respawn_roster` 段，校验同门型层（权重键必须恰好等于生效过滤集合、实体已注册）；`InstanceSpawnGuard`/`PocketSpawnWatch` 按已选条目 id 查询，快照新增 `contentOverride`。九座敌对建筑写入 III～V 差异化权重（塔楼远程、城堡均衡、矿井近战、地下控制、露天混合、巨构高塔压力），二级与未配置条目行为不变。
-- **量化审查工具**：新增 EcosystemSweepTest，对每个有预算的生产条目 × 等级 × 种子 1..2000 用运行时同一套 `EncounterBudget.select` 与生产机制注册表扫描，输出 planning / templateStatic / tierShapes / tierInversions / candidates 五层报告。本批结论：全部预算利用率 ≥99.8%（首领级 100%）、无越界、无难度倒挂；共生/适应仍不进生产目录，候选出率（适应约 0.95 只/队、共生约 0.16 对/队）仅作离线分析。
-- **分类结论**：蘑菇村庄（池塘海龟）与浴场（池中热带鱼）站位在水中，落位预检必然失败，维持 drop_only；无友好实体的敌对建筑保留原生遭遇，预算小队需要"额外站位"引擎（下一批设计，illager_fort 试点）。
-- **验收门**：新增 pub_iii / pub_iv / pub_v 三扇目录验收门（同种子铆定生产条目），可并入下次合并小测；逐图补刷权重用 PocketSpawnWatch 的 contentOverride 证据对照。
-- **回归**：新增逐图名册内容层单元测试 5 项、基线逐图名册一致性测试 1 项、量化审查扫描 1 项；更新 FormalTierBaselineTest（酒馆预算与机制池）、AcceptanceFixturesTest（酒馆门铆定）。全量 **162 类 839 项测试通过，0 失败 0 错误 0 跳过**；JAR 1262254 字节，SHA-256 `890e21672dd7176aeeae3418e39646195ec8b98a836674bd0a313bad73f0a98a`。见[构建回执](work/l13/audit/ecosystem-extension-build.json)与 [build-summary.json](work/l13/audit/build-summary.json)。
+- 酒馆 II 改为 5 点，预置敌人先扣点，重复或不安全位置允许少刷。新增 `pub_ii`，`pub_iv` 默认种子改为 20261106。模拟 0～4 名保留敌人时均规划守护，无法连线时退费。新增首领状态、计划剩余点数、未实放人数和退款字段。
+- 修道院、酒馆 III 均为 20 点。营地、修道院、酒馆 IV 为 24、26、26 点，V 为 30、32、32 点。V 先选一名召骨首领，余款购买至多六名护卫及其强化。首领自身不加机制。每怪计入原生能力与受护后仍最多两项。原营地 I～III 与修道院 I～II 保留。
+- 分档增加 0/2/6/10 点，等级约束怪物池。新增巨鹿遗骸 L 和希拉兹宫殿 X 的 IV/V 预算和四扇验收门。检查了 30 个原始结构分片的 28 个候选站位。遗骸三组、宫殿四组，基础分别 8、11 名普通角色，两名精英，V 加一名首领。余款可增加一名普通成员。不替换原刷怪笼。其他大型建筑待单独核查。
+- IV 预留 3 点一波，V 预留 6 点两波，I～III 禁止援军。两次首发非首领击杀消耗一波，同一实例合计，每波至多一只僵尸和一只骷髅。保存击杀 UUID、入场人数与花费，重入不补发。原快照不加点。下轮验证实际击杀归属、分区站位、旧档与多人共享。
+- 名册加载时校验普通门和专属门最终名单及权重。单独修改召唤上限保留门型其他限制。守卫、观察窗口与人口快照使用相同解析规则，8 组专属门权重重新生效。配置只改过滤名单且继承权重不匹配时会被拒绝，应提供配套权重。
+- [模板清单](work/l13/audit/ecosystem-template-inventory-20261214.json)按完整 ID 对齐 39 个目录记录，正式 29 图中 17 图有刷怪笼证据。[扫描](work/l13/audit/ecosystem-sweep-20261214.json)共 13 档 × 2,000 个种子，平均预算利用率 91.99%～100%，无越界。3 组相邻档可比较平均用点，5 组进入首领档，116 组缺预算。共生按对统计。站位利用率、剩余点数和实放损失分开报告。尚未验证实战难度、双人体验、实际拼装和重载。
+- 大图与名册定向 38 项通过。Gradle 离线 build、jar、reobfJar 通过，164 类 859 项，失败、错误、跳过均为 0。核对 502 个类路径和 33 个目录 JSON 的打包内容。JAR 1,290,407 字节，SHA-256 `d190b8c718e6b921c3e1d249eeaaf01c312ed6b508e41d415ba4ed2fc3142931`。见[本轮回执](work/l13/audit/ecosystem-rebalance-build.json)及[逐类结果](work/l13/audit/build-summary.json)。Forge 加载上下文有既有弃用告警。
+
+此前 `a41297b` 的[初版回执](work/l13/audit/ecosystem-extension-build.json)为 162 类 839 项，JAR 1,262,544 字节。其中名册测试净增 4 项，基线与扫描各 1 项。初版扫描的配对统计和难度结论已由本次复核更正。
 
 <a id="symbiosis-adaptation-20261214"></a>
 

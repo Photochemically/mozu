@@ -1,12 +1,10 @@
 # 开发交接入口
 
-2026-12-14 [地牢生态扩展](work/l13/ECOSYSTEM_EXTENSION.md)完成离线交付：绿色酒馆 II～V 预算、逐图补刷名册层（九座敌对建筑差异化权重）、量化审查工具与三扇酒馆验收门。全量 162 类 839 项测试通过，未安装、未实机。见[构建回执](work/l13/audit/ecosystem-extension-build.json)、[下一任务](NEXT_TASK.md)。隔离实例仍为 `9949769`，正式池与自然入口关闭。
+2026-12-14 [五图分档、有限援军与生态复核](work/l13/ECOSYSTEM_EXTENSION.md)已完成离线验证。详见[本轮进度](PROGRESS.md#ecosystem-extension-20261214)、[构建回执](work/l13/audit/ecosystem-rebalance-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
 
 ## 历史批次（安装状态以页首为准）
 
 2026-12-14 [共生与适应](PROGRESS.md#symbiosis-adaptation-20261214)的结算修复、客户端和自动化测试已完成，未安装、未实机。见[本轮构建回执](work/l13/audit/symbiosis-feedback-build.json)、[下一任务](NEXT_TASK.md)与两扇新[验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。上次隔离安装为 `9949769`（[构建记录](work/l13/audit/guard-trio-armor-build.json)）。沿用低频合测，正式池与自然入口继续关闭。
-
-## 历史批次（安装状态以页首为准）
 
 2026-12-14 [门框进度与铺岛优化](PROGRESS.md#door-loading-20261214)离线通过；[三人守护与破甲保护](PROGRESS.md#trio-armor-20261214)已装入隔离实例待实机。
 

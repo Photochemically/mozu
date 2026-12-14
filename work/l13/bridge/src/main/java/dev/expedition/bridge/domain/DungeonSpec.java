@@ -88,11 +88,13 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         for(var entry:encounterBudget.entrySet()) {
             if(entry.getKey()==null || entry.getKey()<1 || entry.getKey()>5 || entry.getValue()==null)
                 throw new IllegalArgumentException("Invalid encounter budget for tier "+entry.getKey());
-            // Budgets govern replacements of dropped NPCs; a plain 1:1 roster at the same tier would be ambiguous.
+            // Use either a budget squad (fixed sectors or filtered slots) or 1:1 replacement.
             if(!roster.getOrDefault(entry.getKey(),List.of()).contains(EncounterPolicy.HOSTILE_ONLY))
                 throw new IllegalArgumentException("Tier "+entry.getKey()+" has an encounter budget without hostile_only");
             if(replacements.containsKey(entry.getKey()))
                 throw new IllegalArgumentException("Tier "+entry.getKey()+" mixes an encounter budget with a plain replacement roster");
+            if(entry.getValue().reinforcementWaves()>EncounterScale.maxWaves(entry.getKey()))
+                throw new IllegalArgumentException("Reinforcements limited to tiers IV and V");
             budgets.put(entry.getKey(),entry.getValue());
         }
         encounterBudget=Map.copyOf(budgets);

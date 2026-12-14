@@ -18,6 +18,7 @@ public final class AcceptanceFixtures {
         public long defaultSeed() {
             return switch(id) {
                 case "monastery_plain_iv","monastery_mech_iv" -> 20266816L;
+                case "pub_iv" -> 20261106L;
                 case "monastery_guard_pair_iv" -> 20266881L;
                 case "monastery_guard_trio_iv" -> 20267168L;
                 case "camp_symbiosis_iii","camp_adaptation_iii" -> 20260000L;
@@ -82,13 +83,18 @@ public final class AcceptanceFixtures {
             wdaCatalogEntry("ember_fort",NaturalEntryPlan.Type.EMBER,3,"illager_fort","下界余烬门、四态渐亮与返回下界"),
             wdaCatalogEntry("echo_towers",NaturalEntryPlan.Type.ECHO,4,"bandit_towers","末地外岛回响门、开眼特效与返回末地"),
             wdaCatalogEntry("camp_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite","营地 IV 正式预算，精英领队与远近组合"),
-            wdaCatalogEntry("camp_v",NaturalEntryPlan.Type.CRIMSON,5,"merchant_campsite","营地 V 正式预算，预置敌人与转阶段首领"),
+            wdaCatalogEntry("camp_v",NaturalEntryPlan.Type.CRIMSON,5,"merchant_campsite","营地 V 正式预算，首领优先、护卫和预置敌人折减"),
             wdaCatalogEntry("monastery_iii",NaturalEntryPlan.Type.DARK_OAK,3,"monastery","修道院 III 正式预算，近战、远程与机动"),
             wdaCatalogEntry("monastery_iv",NaturalEntryPlan.Type.WARPED,4,"monastery","修道院 IV 正式预算，劫徒领队与召唤额度"),
-            wdaCatalogEntry("monastery_v",NaturalEntryPlan.Type.CRIMSON,5,"monastery","修道院 V 正式预算，首领与召唤额度"),
+            wdaCatalogEntry("monastery_v",NaturalEntryPlan.Type.CRIMSON,5,"monastery","修道院 V 正式预算，核对首领、预算护卫与召唤额度"),
+            wdaCatalogEntry("hind_iv",NaturalEntryPlan.Type.WARPED,4,"ceryneian_hind","大型遗骸 IV 分三处驻守，核对双精英与一波援军"),
+            wdaCatalogEntry("hind_v",NaturalEntryPlan.Type.CRIMSON,5,"ceryneian_hind","大型遗骸 V 分三处驻守，首领与两波援军"),
+            wdaCatalogEntry("palace_iv",NaturalEntryPlan.Type.WARPED,4,"shiraz_palace","巨型宫殿 IV 分四处驻守，保留原刷怪笼"),
+            wdaCatalogEntry("palace_v",NaturalEntryPlan.Type.CRIMSON,5,"shiraz_palace","巨型宫殿 V 分四处驻守，核对首领与原生压力"),
+            wdaCatalogEntry("pub_ii",NaturalEntryPlan.Type.OAK,2,"greenwood_pub","酒馆 II 正式预算：预置敌人扣点，最多五只僵尸，落点不足时少刷"),
             wdaCatalogEntry("pub_iii",NaturalEntryPlan.Type.DARK_OAK,3,"greenwood_pub","酒馆 III 正式预算：室内近战、远程与机动组合"),
             wdaCatalogEntry("pub_iv",NaturalEntryPlan.Type.WARPED,4,"greenwood_pub","酒馆 IV 正式预算：劫徒领队、室内协同与原生预置威胁折减"),
-            wdaCatalogEntry("pub_v",NaturalEntryPlan.Type.CRIMSON,5,"greenwood_pub","酒馆 V 正式预算：保留预置敌人与转阶段首领"),
+            wdaCatalogEntry("pub_v",NaturalEntryPlan.Type.CRIMSON,5,"greenwood_pub","酒馆 V 正式预算：优先检查转阶段首领，剩余点数分配给护卫"),
             budgetGate("camp_respawn",NaturalEntryPlan.Type.OAK,2,"merchant_campsite",null,
                     "II级补刷基线：过滤模板NPC，不预置替代怪，保留自然补刷"),
             budgetGate("camp_elite",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",

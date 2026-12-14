@@ -19,6 +19,56 @@ class AcceptanceFixturesTest {
             default -> SourceDimensions.OVERWORLD;
         },x,70,4);
     }
+    private static AcceptanceFixtures.Fixture pub(String tier) {
+        return AcceptanceFixtures.all().stream().filter(f->f.id().equals("pub_"+tier)).findFirst().orElseThrow();
+    }
+
+    private static EncounterBudget.Plan plan(AcceptanceFixtures.Fixture f,long seed,int retained,int slots) {
+        var choice=f.choice();
+        var spec=choice.content();
+        return EncounterBudget.select(spec.encounterBudget().get(choice.tier()),seed,retained,slots,
+                EncounterBudget.environmentKey(spec),choice.snapshot());
+    }
+
+    @Test void pubMeleeIsBoundedAndCanRefundEveryUnsafePosition() {
+        var gate=pub("ii");
+        var cfg=gate.choice().content().encounterBudget().get(2);
+        assertFalse(EncounterPolicy.replacesDroppedEntities(gate.choice().content(),2));
+        for(int kept=0;kept<=6;kept++)for(int slots:new int[]{0,1,13,17,18,40}) {
+            var plan=plan(gate,gate.defaultSeed(),kept,slots);
+            assertEquals(Collections.nCopies(Math.min(slots,Math.max(0,5-kept)),"minecraft:zombie"),plan.squad());
+            assertEquals(0,plan.mechanicPoints());
+            assertEquals(Math.min(kept,5),plan.placed(cfg,0,(i,j)->false).usedBudget());
+        }
+    }
+
+    @Test void pubBossPaysItsCostAfterVariableRetainedThreats() {
+        var gate=pub("v");
+        int limit=gate.choice().content().encounterBudget().get(5).budget()-12;
+        assertEquals(20,limit);
+        for(int retained=0;retained<=limit;retained++) {
+            var p=plan(gate,gate.defaultSeed(),retained,17);
+            assertEquals(BossEncounter.CALLER,p.squad().get(0));
+            assertEquals(1,p.byRole().get("boss"));
+            assertTrue(p.usedBudget()>=retained+12 && p.usedBudget()<=32);
+        }
+        assertFalse(plan(gate,gate.defaultSeed(),limit+1,17).byRole().containsKey("boss"));
+        assertTrue(plan(gate,gate.defaultSeed(),0,0).squad().isEmpty());
+    }
+
+    @Test void pubGuardSeedPlansALinkEvenWithVariableThreatDeductions() {
+        var gate=pub("iv");
+        assertEquals(20261106L,gate.defaultSeed());
+        var cfg=gate.choice().content().encounterBudget().get(4);
+        for(int kept=0;kept<=4;kept++)for(int slots:new int[]{13,17,18}) {
+            var p=plan(gate,gate.defaultSeed(),kept,slots);
+            assertEquals("elite",p.squadRoles().get(0));
+            assertTrue(p.guards().contains(0));
+            assertTrue(p.placed(cfg,p.squad().size(),(g,i)->true).guards().contains(0));
+            assertFalse(p.placed(cfg,p.squad().size(),(g,i)->false).byMechanic().containsKey("guard"));
+        }
+    }
+
     @Test void nineTypesPinOnlyTestSelectionsWithoutAllocationsOrNaturalStateAndSurviveReload() {
         assertEquals(Set.of(NaturalEntryPlan.Type.values()),AcceptanceFixtures.all().stream().map(AcceptanceFixtures.Fixture::door).collect(Collectors.toSet()));
         var data=new ExpeditionSavedData();int x=4;
@@ -33,9 +83,11 @@ class AcceptanceFixturesTest {
                 else if(Set.of("monastery_ii","monastery_iii","monastery_iv","monastery_v").contains(f.id()))
                     assertEquals("expedition_bridge:monastery",record.selection().content().id(),
                             "the reuse gate pins the current production monastery entry");
-                else if(Set.of("pub_iii","pub_iv","pub_v").contains(f.id()))
+                else if(Set.of("pub_ii","pub_iii","pub_iv","pub_v").contains(f.id()))
                     assertEquals("expedition_bridge:greenwood_pub",record.selection().content().id(),
                             "the tavern gates pin the current production pub entry");
+                else if(Set.of("hind_iv","hind_v","palace_iv","palace_v").contains(f.id()))
+                    assertEquals("expedition_bridge:"+(f.id().startsWith("hind")?"ceryneian_hind":"shiraz_palace"),record.selection().content().id());
                 else if(f.door().exclusive())assertEquals("expedition_bridge:"+(f.door()==NaturalEntryPlan.Type.EMBER?"illager_fort":"bandit_towers"),record.selection().content().id());
                 else assertTrue(record.selection().content().id().startsWith("expedition_bridge:acceptance/"));}
             data.add(record);

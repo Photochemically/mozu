@@ -206,7 +206,7 @@ public final class SafeLanding {
             if(hazardous(world.getBlockState(p)) || !world.getFluidState(p).isEmpty())return false;
         return true;
     }
-    private static boolean hazardous(BlockState state) {
+    public static boolean hazardous(BlockState state) {
         return state.is(BlockTags.FIRE) || state.getBlock() instanceof CampfireBlock || state.is(Blocks.MAGMA_BLOCK)
                 || state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.WITHER_ROSE)
                 || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_PORTAL)

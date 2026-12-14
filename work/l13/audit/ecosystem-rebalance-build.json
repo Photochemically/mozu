@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-14",
+ "baseCommit": "a41297b",
+ "scope": "L13 ecology corrections, exclusive door admission and census, pub fixtures, stronger tier III-V squads and paid boss escorts, S/M/L/X tiered encounters, three/four large-map sectors and finite shared IV/V reinforcements",
+ "gradle": "8.8",
+ "forge": "1.20.1-47.4.10",
+ "java": 17,
+ "task": "build --offline (compileJava, test, jar, reobfJar)",
+ "result": "SUCCESS",
+ "tests": {
+  "targetedLargeAndRoster": 38,
+  "full": {
+   "suites": 164,
+   "tests": 859,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+ "bytes": 1290407,
+ "sha256": "d190b8c718e6b921c3e1d249eeaaf01c312ed6b508e41d415ba4ed2fc3142931",
+ "saveSchema": 7,
+ "saveSchemaWithTypedDoors": 8,
+ "verification": {
+  "packagedClasses": 502,
+  "packagedCatalogJson": 33,
+  "weightOnlyProfiles": 25,
+  "exclusiveCombinations": 8,
+  "productionWdaWithSpawnerEvidence": 17,
+  "largeSectorSites": {
+   "hind": 12,
+   "palace": 16,
+   "templatePartsChecked": 30,
+   "worldPlacementTested": false
+  },
+  "sweep": {
+   "seedsPerTier": 2000,
+   "budgetTiers": 13,
+   "adjacentTiers": {
+    "missing_budget": 116,
+    "boss_transition": 5,
+    "compared_points": 3
+   },
+   "minimumMeanFillPct": 91.99,
+   "overBudget": 0
+  }
+ },
+ "installed": false,
+ "runtimeTested": false,
+ "worldGenerated": false,
+ "productionRosterChanged": true,
+ "formalSwitches": "closed",
+ "pending": [
+  "Verify IV/V kill credit, safe positions, shared cap and reload in isolation",
+  "Isolated playtest of actual footing, paths, boss escorts, stage transition, reload and two-player difficulty",
+  "Check exclusive versus ordinary door admission and watch/census sources in the same configuration",
+  "Symbiosis and adaptation stay out of production encounters"
+ ]
+}

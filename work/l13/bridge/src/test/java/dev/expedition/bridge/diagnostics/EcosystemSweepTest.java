@@ -28,19 +28,21 @@ import static org.junit.jupiter.api.Assertions.*;
  *       confirm real placement, assembly composition and natural respawn behavior.</li>
  * </ul>
  * The sweep writes {@code build/reports/ecosystem-sweep-20261214.json} and pins invariants:
- * no over-budget squads, caps respected, boss tiers stage exactly one caller, deterministic
- * re-rolls, and no tier inversion between adjacent configured non-boss tiers.
+ * no over-budget squads, affordable bosses with available slots, deterministic re-rolls
+ * and no major drop in mean points between comparable budget tiers. No placement is simulated.
  */
 class EcosystemSweepTest {
     private static final int SEEDS = 2000;
-    /** Documented typical replacement slots per production entry (see the sweep report notes). */
-    private static final Map<String,Integer> TYPICAL_POSITIONS = Map.of(
+    /** Planning scenario replacement slots per production entry (see the sweep report notes). */
+    private static final Map<String,Integer> SCENARIO_POSITIONS = Map.of(
+            "expedition_bridge:ceryneian_hind", 12,
+            "expedition_bridge:shiraz_palace", 16,
             "expedition_bridge:merchant_campsite", 10,   // camp_ii isolated field batch: 10 filtered NPCs
             "expedition_bridge:monastery", 8,             // ProductionBudgetGatesTest slot baseline
             "expedition_bridge:greenwood_pub", 18);       // 17 main-hall + 1 side-room villagers
-    /** Documented typical retained hostile template threats (assembly-level, where known). */
-    private static final Map<String,Integer> TYPICAL_RETAINED = Map.of(
-            "expedition_bridge:greenwood_pub", 2);        // two native vindicators in the tavern rooms
+    /** Held constant for comparison, never inferred from a sum of optional templates. */
+    private static final Map<String,Integer> SCENARIO_RETAINED = Map.of(
+            "expedition_bridge:greenwood_pub", 2);        // illustrative only, see pubScenarios
 
     private record Loaded(Map<String,DungeonSpec> entries,MechanicRegistry registry) {}
 
@@ -48,7 +50,7 @@ class EcosystemSweepTest {
         var loader=EcosystemSweepTest.class.getClassLoader();
         var urls=Collections.list(loader.getResources("data/expedition_bridge/expedition_dungeons"));
         assertFalse(urls.isEmpty());
-        var entries=new LinkedHashMap<String,DungeonSpec>();
+        var entries=new TreeMap<String,DungeonSpec>();
         JsonObject mechanics=null;
         for(URL url:urls) {
             var dir=new File(url.toURI());
@@ -76,7 +78,7 @@ class EcosystemSweepTest {
     private record Stat(int min,int max,double mean) {}
     private record TierStat(Stat squad,Stat used,double fillPct,int deducted,Map<String,Double> roles,
                             Map<String,Double> mechanics,double memberMechanicPct,double guards,double links,
-                            double underfillPct,int overBudget) {}
+                            double unspentPct,int overBudget) {}
 
     private static TierStat sweep(EncounterBudget.Config cfg,int retained,int positions,String environment) {
         int squadMin=Integer.MAX_VALUE,squadMax=0,usedMin=Integer.MAX_VALUE,usedMax=0,over=0,under=0;
@@ -89,13 +91,25 @@ class EcosystemSweepTest {
             assertTrue(plan.usedBudget()<=cfg.budget(),"over-budget squad for "+cfg);
             if(plan.usedBudget()>cfg.budget())over++;
             int size=plan.squad().size();
-            if(size<positions)under++;
+            if(plan.usedBudget()<cfg.budget())under++;
+            assertTrue(size<=positions);
+            plan.byRole().forEach((role,count)->assertTrue(count<=cfg.role(role).cap()));
+            if(cfg.role("boss")!=null && positions>0 && cfg.budget()-plan.pointsDeducted()>=cfg.role("boss").cost()) {
+                assertEquals(BossEncounter.CALLER,plan.squad().get(0));
+                assertEquals(1,plan.byRole().get("boss"));
+                assertTrue(plan.squadMechanics().get(0).isEmpty());
+                assertEquals(-1,plan.guards().get(0));
+                assertTrue(size<=(cfg.sizeBonus()==6?12:cfg.sizeBonus()==10?15:7));
+            }
             squadMin=Math.min(squadMin,size);squadMax=Math.max(squadMax,size);squadSum+=size;
             usedMin=Math.min(usedMin,plan.usedBudget());usedMax=Math.max(usedMax,plan.usedBudget());usedSum+=plan.usedBudget();
             plan.byRole().forEach((role,count)->roles.merge(role,(long)count,Long::sum));
             plan.byMechanic().forEach((mechanic,count)->mechanics.merge(mechanic,(long)count,Long::sum));
             for(int i=0;i<size;i++) {
                 members++;
+                int slots=plan.squadMechanics().get(i).size()+plan.registry().nativeCount(plan.squad().get(i));
+                if(plan.guards().get(i)>=0)slots++;
+                assertTrue(slots<=MechanicRegistry.MAX_ACTIVE);
                 if(!plan.squadMechanics().get(i).isEmpty())withMechanic++;
                 if(plan.squadMechanics().get(i).contains("guard"))guards++;
             }
@@ -124,24 +138,31 @@ class EcosystemSweepTest {
             var structures=inv.getAsJsonObject("structures");
             var report=new LinkedHashMap<String,Object>();
             report.put("date","2026-12-14");
+            report.put("schema",2);
             report.put("scope","Offline planning sweep over every production dungeon entry (seeds 1.."
                     +SEEDS+"), template static inventory and candidate symbiosis/adaptation analysis. No world generated, no runtime results.");
             report.put("boundaries",Map.of("worldGenerated",false,"runtimeTested",false,"installed",false,
                     "productionPoolEnabled",false));
             var notes=new ArrayList<String>();
-            notes.add("Position counts are documented typical replacement slots (dropped NPC positions); merchant camp 10 and monastery 8 come from prior batch baselines, pub 18 from the template inventory.");
-            notes.add("Retained threats are assembly-level estimates; pub keeps two native vindicators. Other buildings without budgets keep their native encounters at every tier.");
+            notes.add("Planning scenarios only: camp 10, monastery 8, pub 18, hind 12, palace 16 candidate positions. Positions are neither unique nor guaranteed safe.");
+            notes.add("Pub baseline uses two simulated retained enemies. Optional rooms can change this. See pubScenarios for thresholds. Spawners are separate.");
+            notes.add("Only adjacent non-boss budgets are compared for mean point drops greater than one. No gameplay difficulty verdict.");
+            notes.add("budget is the opening ceiling after reserving wave costs. Reinforcement admission depends on actual player kills and safe positions.");
             notes.add("Planning stats are pure planning; actual placement may under-fill on unsafe footing and guard/symbiosis refunds depend on real distances.");
             report.put("notes",notes);
 
             var planning=new TreeMap<String,Object>();
             var nativeProfiles=new TreeMap<String,Object>();
-            var tierShapes=new TreeMap<String,Object>();
+            var tierShapes=new TreeMap<String,Map<Integer,Shape>>();
+            var comparisons=new TreeMap<String,Map<String,String>>();
+            var flags=new ArrayList<String>();
             for(var entry:loaded.entries().entrySet()) {
                 String id=entry.getKey();
                 var spec=entry.getValue();
                 String name=id.substring("expedition_bridge:".length());
-                var inventoryNode=structures.has(name)?structures.getAsJsonObject(name):new JsonObject();
+                var folder=spec.target().substring(spec.target().indexOf(':')+1);
+                var inventoryNode=structures.has(folder)?structures.getAsJsonObject(folder):new JsonObject();
+                if(spec.provider()==DungeonSpec.Provider.WDA)assertTrue(structures.has(folder),spec.target());
                 // Template static profile: totals, droppable slots, hostile threats, spawner types.
                 var profile=new LinkedHashMap<String,Object>();
                 profile.put("droppableSlots",jsonObjectOrEmpty(inventoryNode,"droppableSlots"));
@@ -149,48 +170,68 @@ class EcosystemSweepTest {
                 profile.put("spawnerTypes",inventoryNode.has("spawnerTypes")?inventoryNode.get("spawnerTypes"):new com.google.gson.JsonArray());
                 nativeProfiles.put(name,profile);
                 var byTier=new TreeMap<String,Object>();
-                var shape=new TreeMap<String,Object>();
+                var shape=new TreeMap<Integer,Shape>();
                 for(int tier=1;tier<=5;tier++) {
                     var cfg=EncounterBudget.configFor(spec,tier);
                     if(cfg==null)continue;
-                    int positions=TYPICAL_POSITIONS.getOrDefault(id,0);
-                    int retained=TYPICAL_RETAINED.getOrDefault(id,0);
+                    int positions=SCENARIO_POSITIONS.getOrDefault(id,0);
+                    assertTrue(positions>0,"Missing placement scenario for "+id);
+                    int retained=SCENARIO_RETAINED.getOrDefault(id,0);
                     String environment=EncounterBudget.environmentKey(spec);
                     var stat=sweep(cfg,retained,positions,environment);
                     assertEquals(0,stat.overBudget(),id+" tier "+tier+" exceeded its budget in the sweep");
-                    // Role caps and mechanic caps are enforced by select(); spot-check the report.
-                    byTier.put(String.valueOf(tier),buildTierRow(stat,positions,retained));
-                    shape.put(String.valueOf(tier),Map.of("usedMean",round(stat.used().mean()),
-                            "mechanicPct",round(stat.memberMechanicPct()),"bossTier",cfg.role("boss")!=null));
+                    if(tier>=3)assertTrue(stat.fillPct()>90,id+" tier "+tier+" spends too little of its budget");
+                    if(tier==5)assertTrue(stat.squad().mean()>=4,id+" needs more than a lone boss on average");
+                    if(cfg.sizeBonus()>=6 && tier>=4) {
+                        int ordinary=cfg.sizeBonus()==6?8:11;
+                        int minimum=ordinary+2+(tier==5?1:0);
+                        assertTrue(stat.squad().min()>=minimum && stat.squad().max()<=minimum+1);
+                        assertEquals(2.0,stat.roles().get("elite"));
+                    }
+                    var row=buildTierRow(stat,positions,retained,cfg.budget());
+                    row.put("battlePoints",cfg.battlePoints());
+                    row.put("sizeBonus",cfg.sizeBonus());
+                    row.put("reinforcementWaves",cfg.reinforcementWaves());
+                    row.put("reservedPoints",cfg.reservePoints());
+                    assertTrue(cfg.reinforcementWaves()<=EncounterScale.maxWaves(tier));
+                    assertTrue(stat.used().max()+cfg.reservePoints()<=cfg.battlePoints());
+                    byTier.put(String.valueOf(tier),row);
+                    shape.put(tier,new Shape(round(stat.used().mean()),round(stat.memberMechanicPct()),cfg.role("boss")!=null));
                 }
+                var coverage=new TreeMap<String,String>();
+                for(int tier=2;tier<=5;tier++) {
+                    String step=(tier-1)+"->"+tier;
+                    String status=compare(shape.get(tier-1),shape.get(tier));
+                    coverage.put(step,status);
+                    if("point_drop".equals(status))flags.add(name+" "+step);
+                }
+                comparisons.put(name,coverage);
                 if(!byTier.isEmpty())planning.put(name,byTier);
                 if(!shape.isEmpty())tierShapes.put(name,shape);
             }
             report.put("planning",planning);
             report.put("templateStatic",nativeProfiles);
             report.put("tierShapes",tierShapes);
-            report.put("tierInversions",tierInversions(tierShapes));
+            report.put("adjacentTierCoverage",comparisons);
+            report.put("tierInversions",flags);
+            report.put("pubScenarios",pubScenarios());
             report.put("candidates",candidates(loaded.entries()));
             var gson=new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
             Files.createDirectories(Path.of("build/reports"));
             Files.writeString(Path.of("build/reports/ecosystem-sweep-20261214.json"),
                     gson.toJson(report),StandardCharsets.UTF_8);
+            assertTrue(flags.isEmpty(),()->"Mean points dropped by more than one: "+flags);
             // Invariants pinned across the whole sweep.
             for(var entry:loaded.entries().entrySet())for(int tier=1;tier<=5;tier++) {
                 var cfg=EncounterBudget.configFor(entry.getValue(),tier);
                 if(cfg==null)continue;
                 assertTrue(cfg.mechanics().stream().noneMatch(m->m.equals("symbiosis")||m.equals("adaptation")),
                         entry.getKey()+" keeps symbiosis/adaptation out of production until field verification");
-                var boss=EncounterBudget.select(cfg,42,TYPICAL_RETAINED.getOrDefault(entry.getKey(),0),
-                        TYPICAL_POSITIONS.getOrDefault(entry.getKey(),0));
-                assertEquals(boss,EncounterBudget.select(cfg,42,TYPICAL_RETAINED.getOrDefault(entry.getKey(),0),
-                        TYPICAL_POSITIONS.getOrDefault(entry.getKey(),0)),entry.getKey()+" tier "+tier+" re-rolls");
-                if(cfg.role("boss")!=null) {
-                    for(int r=0;r<=1;r++) {
-                        var plan=EncounterBudget.select(cfg,42,r,TYPICAL_POSITIONS.getOrDefault(entry.getKey(),0));
-                        if(!plan.squad().isEmpty())assertEquals(List.of(BossEncounter.CALLER),plan.squad());
-                    }
-                }
+                int kept=SCENARIO_RETAINED.getOrDefault(entry.getKey(),0);
+                int slots=SCENARIO_POSITIONS.get(entry.getKey());
+                String env=EncounterBudget.environmentKey(entry.getValue());
+                assertEquals(EncounterBudget.select(cfg,42,kept,slots,env,loaded.registry()),
+                        EncounterBudget.select(cfg,42,kept,slots,env,loaded.registry()),entry.getKey()+" tier "+tier+" re-rolls");
             }
         } finally {
             REGISTRY.remove();
@@ -215,21 +256,28 @@ class EcosystemSweepTest {
                 int pairs=0,singles=0,members=0,withMech=0,over=0;
                 var mechanicDraws=new TreeMap<String,Integer>();
                 for(long seed=1;seed<=SEEDS;seed++) {
-                    var plan=EncounterBudget.select(cfg,seed,retained,positions,"default",REGISTRY.get());
+                    var plan=EncounterBudget.select(cfg,seed,retained,positions,
+                            EncounterBudget.environmentKey(name.startsWith("pub")?pub:monastery),REGISTRY.get());
                     if(plan.usedBudget()>cfg.budget())over++;
                     for(int i=0;i<plan.squad().size();i++) {
                         members++;
                         if(plan.squadMechanics().get(i).contains("symbiosis")) {
                             singles++;
-                            if(plan.symbionts().get(i)>=0)pairs++;
+                            int partner=plan.symbionts().get(i);
+                            assertTrue(partner>=0 && partner!=i);
+                            assertEquals(i,plan.symbionts().get(partner));
+                            if(i<partner)pairs++;
                         }
                         if(!plan.squadMechanics().get(i).isEmpty())withMech++;
                         for(var m:plan.squadMechanics().get(i))mechanicDraws.merge(m,1,Integer::sum);
                     }
                 }
+                assertEquals(singles,pairs*2);
+                assertEquals(0,over);
                 out.put(name+"+"+String.join("+",mechanics),Map.of(
+                        "pairedEndpoints",singles,"plannedPairs",pairs,
                         "symbiosisSlotsPerSquad",round(singles/(double)SEEDS),
-                        "plannedPairsPerSquad",round(pairs/(double)SEEDS),
+                        "plannedPairsPerSquad",pairs/(double)SEEDS,
                         "memberMechanicPct",round(members==0?0:withMech/(double)members*100),
                         "overBudget",over,"mechanicDrawsPerSquad",roundCountMap(mechanicDraws)));
             }
@@ -237,22 +285,72 @@ class EcosystemSweepTest {
         return out;
     }
 
-    private static List<String> tierInversions(Map<String,Object> tierShapes) {
-        var flags=new ArrayList<String>();
-        for(var entry:tierShapes.entrySet()) {
-            var tiers=(Map<String,Object>)entry.getValue();
-            for(int tier=2;tier<=5;tier++) {
-                var lower=tiers.get(String.valueOf(tier-1));
-                var higher=tiers.get(String.valueOf(tier));
-                if(lower==null||higher==null)continue;
-                var lowerRow=(Map<String,Object>)lower;
-                var higherRow=(Map<String,Object>)higher;
-                if(Boolean.TRUE.equals(higherRow.get("bossTier")))continue; // boss tiers trade headcount for a staged boss
-                if((double)lowerRow.get("usedMean")>(double)higherRow.get("usedMean")+1)
-                    flags.add(entry.getKey()+" tier "+(tier-1)+"->"+tier+": "+lowerRow.get("usedMean")+" > "+higherRow.get("usedMean"));
+    private record Shape(double usedMean,double mechanicPct,boolean bossTier) {}
+    private static String compare(Shape lower,Shape higher) {
+        if(lower==null || higher==null)return "missing_budget";
+        if(lower.bossTier() || higher.bossTier())return "boss_transition";
+        return lower.usedMean()>higher.usedMean()+1 ? "point_drop":"compared_points";
+    }
+
+    @Test void originalPubCandidateCountsPairsOnceEvenAfterTuningProduction() throws Exception {
+        var loaded=load();
+        var spec=loaded.entries().get("expedition_bridge:greenwood_pub");
+        var control=new EncounterBudget.Config(14,spec.encounterBudget().get(3).roles(),1,null,
+                List.of("armor","tough","symbiosis"),6);
+        int endpoints=0,pairs=0;
+        for(int seed=1;seed<=SEEDS;seed++) {
+            var p=EncounterBudget.select(control,seed,2,18,EncounterBudget.environmentKey(spec),loaded.registry());
+            for(int i=0;i<p.symbionts().size();i++) {
+                if(p.symbionts().get(i)>=0)endpoints++;
+                if(i<p.symbionts().get(i))pairs++;
             }
         }
-        return flags;
+        assertEquals(318,endpoints);
+        assertEquals(159,pairs);
+    }
+
+    @Test void coverageDistinguishesIncomparableTiersFromActualDrops() {
+        var lower=new Shape(10,30,false);
+        assertEquals("missing_budget",compare(null,lower));
+        assertEquals("boss_transition",compare(lower,new Shape(5,0,true)));
+        assertEquals("point_drop",compare(lower,new Shape(8,40,false)));
+        assertEquals("compared_points",compare(lower,new Shape(10,50,false)));
+    }
+
+    private static Map<String,Object> pubScenarios() {
+        var rows=new TreeMap<String,Object>();
+        for(var gate:AcceptanceFixtures.all())if(gate.id().startsWith("pub_")) {
+            var spec=gate.choice().content();
+            var cfg=spec.encounterBudget().get(gate.choice().tier());
+            var cases=new TreeMap<Integer,Object>();
+            for(int kept=0;kept<=5;kept++) {
+                var p=EncounterBudget.select(cfg,gate.defaultSeed(),kept,17,EncounterBudget.environmentKey(spec),
+                        gate.choice().snapshot());
+                cases.put(kept,Map.of("points",p.usedBudget(),"roles",p.byRole(),"mechanics",p.byMechanic(),
+                        "remaining",cfg.budget()-p.usedBudget()));
+            }
+            rows.put(gate.id(),Map.of("seed",gate.defaultSeed(),"slots",17,"byRetainedThreats",cases));
+        }
+        return rows;
+    }
+
+    @Test void templateInventoryMatchesAllCatalogSpawnersIncludingPub() throws Exception {
+        var structures=inventory().getAsJsonObject("structures");
+        var catalog=JsonParser.parseString(Files.readString(Path.of("../audit/content-catalog-audit.json")))
+                .getAsJsonObject().getAsJsonArray("structures");
+        var ids=new HashSet<String>();
+        for(var raw:catalog) {
+            var entry=raw.getAsJsonObject();
+            var id=entry.get("id").getAsString();
+            if(!id.startsWith("dungeons_arise:"))continue;
+            var node=structures.getAsJsonObject(id.substring("dungeons_arise:".length()));
+            assertNotNull(node,id);
+            assertEquals(entry.get("spawnerTypes"),node.get("spawnerTypes"),id);
+            if(!node.getAsJsonArray("spawnerTypes").isEmpty())ids.add(id);
+        }
+        assertEquals(27,ids.size());
+        assertTrue(ids.contains("dungeons_arise:greenwood_pub"));
+        assertEquals(17,load().entries().values().stream().filter(spec->ids.contains(spec.target())).count());
     }
 
     private static Map<String,Double> roundMap(Map<String,? extends Number> in) {
@@ -268,8 +366,9 @@ class EcosystemSweepTest {
     }
 
     /** One tier row; LinkedHashMap because the row exceeds the ten-pair Map.of limit. */
-    private static Map<String,Object> buildTierRow(TierStat stat,int positions,int retained) {
+    private static Map<String,Object> buildTierRow(TierStat stat,int positions,int retained,int budget) {
         var row=new LinkedHashMap<String,Object>();
+        row.put("budget",budget);
         row.put("positions",positions);
         row.put("retained",retained);
         row.put("squad",Map.of("min",stat.squad().min(),"max",stat.squad().max(),"mean",round(stat.squad().mean())));
@@ -281,7 +380,9 @@ class EcosystemSweepTest {
         row.put("membersWithMechanicPct",round(stat.memberMechanicPct()));
         row.put("guardiansPerSquad",round(stat.guards()));
         row.put("guardLinksPerSquad",round(stat.links()));
-        row.put("underfillPct",round(stat.underfillPct()));
+        row.put("plansWithUnspentPointsPct",round(stat.unspentPct()));
+        row.put("plannedSlotUsePct",round(100.0*stat.squad().mean()/positions));
+        row.put("placementLoss","unmeasured");
         row.put("overBudget",stat.overBudget());
         return row;
     }

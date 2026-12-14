@@ -1,16 +1,16 @@
 {
  "date": "2026-12-14",
- "scope": "L13 dungeon ecosystem extension: greenwood pub production budgets (II replacement roster, III/IV/V point budgets with shared mechanics), per-content respawn roster overrides for nine hostile buildings, and the quantified offline ecosystem sweep (planning x template-static layers, symbiosis/adaptation candidate analysis).",
- "batchReceipt": "ecosystem-extension-build.json",
- "baseCommit": "1374de7",
+ "scope": "L13 ecology corrections, exclusive door admission and census, pub fixtures, stronger tier III-V squads and paid boss escorts, S/M/L/X tiered encounters, three/four large-map sectors and finite shared IV/V reinforcements",
+ "batchReceipt": "ecosystem-rebalance-build.json",
+ "baseCommit": "a41297b",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build --offline (compileJava, test, jar, reobfJar)",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1262544,
- "sha256": "890e21672dd7176aeeae3418e39646195ec8b98a836674bd0a313bad73f0a98a",
+ "bytes": 1290407,
+ "sha256": "d190b8c718e6b921c3e1d249eeaaf01c312ed6b508e41d415ba4ed2fc3142931",
  "saveSchema": 7,
  "suites": [
   {
@@ -156,6 +156,13 @@
   {
    "name": "dev.expedition.bridge.content.wda.InfestedAuditTest",
    "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.LargeEncounterSitesTest",
+   "tests": 3,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -323,7 +330,7 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.AcceptanceFixturesTest",
-   "tests": 8,
+   "tests": 11,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -351,7 +358,7 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.EcosystemSweepTest",
-   "tests": 1,
+   "tests": 4,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -414,7 +421,7 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.ProductionBudgetGatesTest",
-   "tests": 6,
+   "tests": 7,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -589,7 +596,7 @@
   },
   {
    "name": "dev.expedition.bridge.domain.InstanceRespawnRosterTest",
-   "tests": 11,
+   "tests": 14,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -722,7 +729,7 @@
   },
   {
    "name": "dev.expedition.bridge.domain.RespawnEcosystemRulesTest",
-   "tests": 6,
+   "tests": 7,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -1022,6 +1029,13 @@
    "skipped": 0
   },
   {
+   "name": "dev.expedition.bridge.portal.ReinforcementEventsTest",
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
    "name": "dev.expedition.bridge.portal.SafeLandingRulesTest",
    "tests": 2,
    "failures": 0,
@@ -1151,5 +1165,6 @@
  "validationMode": "offline",
  "installed": false,
  "runtimeTested": false,
- "runtimeAcceptance": "pending"
+ "runtimeAcceptance": "pending",
+ "saveSchemaWithTypedDoors": 8
 }

@@ -50,9 +50,15 @@ public final class EncounterBudget {
         }
     }
 
-    /** Budget for one tier: total points, the named role pool and the mechanic draw pool. */
+    /** budget is the opening ceiling after reserving all waves. Legacy entries have no reserve. */
     public record Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
-                         List<String> mechanics,Integer mechanicNoneWeight) {
+                         List<String> mechanics,Integer mechanicNoneWeight,int sizeBonus,int reinforcementWaves) {
+        public Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
+                      List<String> mechanics,Integer mechanicNoneWeight) {
+            this(budget,roles,retainedCost,leadRole,mechanics,mechanicNoneWeight,0,0);
+        }
+        public int reservePoints(){return EncounterScale.WAVE_COST*reinforcementWaves;}
+        public int battlePoints(){return Math.addExact(budget,reservePoints());}
         public Config(int budget,Map<String,Role> roles) {
             this(budget,roles,defaultRetainedCost(roles),null,List.of(),null);
         }
@@ -65,6 +71,9 @@ public final class EncounterBudget {
             return roles.values().stream().filter(r->!r.name().equals("boss")).mapToInt(Role::cost).min().orElse(1);
         }
         public Config {
+            if(sizeBonus<0 || sizeBonus>=budget || reinforcementWaves<0 || reinforcementWaves>2)
+                throw new IllegalArgumentException("Invalid encounter size bonus or reserve");
+            Math.addExact(budget,EncounterScale.WAVE_COST*reinforcementWaves);
             if(budget<1)throw new IllegalArgumentException("Encounter budget needs a positive point budget");
             if(retainedCost<1)throw new IllegalArgumentException("Retained threat cost must be positive");
             roles=Map.copyOf(roles);
@@ -254,6 +263,21 @@ public final class EncounterBudget {
         if(environment==null || !ENVIRONMENTS.contains(environment))throw new IllegalArgumentException("Unknown environment "+environment);
         int deducted=(int)Math.min(cfg.budget(),(long)keptHostileThreats*cfg.retainedCost());
         int remaining=cfg.budget()-deducted;
+        // Reserve the ordinary ranks before rolling any abilities. Keep one variable slot.
+        // Retained hostiles consume points AND capacity. Safe starts and leader priority win.
+        var ranks=EncounterScale.formation(cfg);
+        int reserved=0,required=0;
+        if(!ranks.isEmpty()) {
+            positionCount=Math.min(positionCount,Math.max(0,ranks.size()+1-keptHostileThreats));
+            var needed=new HashMap<String,Integer>();
+            for(String name:ranks) {
+                Role role=cfg.role(name);
+                if(required==positionCount || role==null || !role.eligibleFor(environment)
+                        || needed.merge(name,1,Integer::sum)>role.cap() || role.cost()>remaining-reserved)break;
+                required++;
+                reserved+=role.cost();
+            }
+        }
         var squad=new ArrayList<String>();
         var squadRoles=new ArrayList<String>();
         var squadMechanics=new ArrayList<List<String>>();
@@ -272,7 +296,9 @@ public final class EncounterBudget {
                 }
             }
             if(affordable.isEmpty())break; // under-fill: budget too small, environment excluded or every role capped
-            Role chosen=draw==0 && cfg.leadRole()!=null ? cfg.role(cfg.leadRole()) : null;
+            Role chosen=draw<required ? cfg.role(ranks.get(draw))
+                    : draw==0 && cfg.leadRole()!=null ? cfg.role(cfg.leadRole()) : null;
+            if(draw<required)reserved-=chosen.cost();
             if(chosen==null || !affordable.contains(chosen)) {
                 chosen=weightedRole(affordable,stream(seed,draw,0x94D049BB133111EBL).nextLong(totalWeight));
             }
@@ -294,7 +320,7 @@ public final class EncounterBudget {
                 for(var id:cfg.mechanics()) {
                     var def=registry.def(id);
                     if(def==null || !def.allowedFor(chosen.name()))continue;
-                    if(registry.price(id,assigned)<=remaining)candidates.add(def);
+                    if(registry.price(id,assigned)<=remaining-reserved)candidates.add(def);
                 }
                 if(candidates.isEmpty())break;
                 long total=noneWeight;
@@ -319,7 +345,7 @@ public final class EncounterBudget {
             // before a third link, so release a reservation if the squad changes.
             int available=remaining+extras*MechanicRegistry.THIRD_LINK_COST;
             int wanted=Math.min(guardCount,Math.max(0,linkCandidates-2*guardCount));
-            extras=Math.min(wanted,available/MechanicRegistry.THIRD_LINK_COST);
+            extras=Math.min(wanted,(available-reserved)/MechanicRegistry.THIRD_LINK_COST);
             remaining=available-extras*MechanicRegistry.THIRD_LINK_COST;
             draw++;
         }
