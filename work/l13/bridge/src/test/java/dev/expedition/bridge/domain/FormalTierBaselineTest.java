@@ -120,7 +120,7 @@ class FormalTierBaselineTest {
         for(var spec:loaded.entries().values()) {
             var name=spec.id().substring("expedition_bridge:".length());
             var overrides=spec.encounters();
-            if(Set.of("ceryneian_hind","shiraz_palace").contains(name)) {
+            if(Set.of("ceryneian_hind","shiraz_palace","infested_temple","plague_asylum","thornborn_towers").contains(name)) {
                 assertEquals(Set.of(4,5),overrides.keySet());
                 assertEquals(Set.of(4,5),spec.encounterBudget().keySet());
                 assertTrue(spec.encounterReplacements().isEmpty());
@@ -156,6 +156,8 @@ class FormalTierBaselineTest {
                     assertEquals(Set.of(2,3,4,5),budgets.keySet(),"pub uses safe partial placement even at II");
                 else if(name.equals("monastery"))
                     assertEquals(Set.of(3,4,5),budgets.keySet(),name+" budgets cover mixed III, elite IV and boss V");
+                else if(Set.of("ceryneian_hind","shiraz_palace","infested_temple","plague_asylum","thornborn_towers").contains(name))
+                    assertEquals(Set.of(4,5),budgets.keySet(),name+" large-map budgets start at elite IV and boss V");
                 else assertTrue(budgets.isEmpty(),name+" has no production point budget yet");
                 budgets.values().forEach(EncounterPolicy::validateBudget);
             }
@@ -253,8 +255,13 @@ class FormalTierBaselineTest {
         for(var spec:loaded.entries().values())
             for(var budget:spec.encounterBudget().values()) {
                 for(var id:budget.mechanics())assertNotNull(registry.def(id),spec.id()+" references unknown mechanic "+id);
-                if(!budget.mechanics().isEmpty())
-                    assertEquals(budget.role("elite")==null?4:3,budget.mechanicNoneWeight(),spec.id()+" keeps a plain draw in the pool");
+                if(!budget.mechanics().isEmpty()) {
+                    // A heavier plain draw keeps ordinary members common; the large-map entries
+                    // deliberately raise it to five so the sparse mobile supplement still shows up.
+                    int floor=budget.role("elite")==null?4:3;
+                    assertTrue(budget.mechanicNoneWeight()>=floor && budget.mechanicNoneWeight()<=5,
+                            spec.id()+" keeps a plain draw in the pool");
+                }
             }
         // Production mechanic draws stay deterministic and capped with the real registry.
         for(long seed=1;seed<=60;seed++) {

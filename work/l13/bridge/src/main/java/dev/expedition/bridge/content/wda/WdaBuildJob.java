@@ -392,6 +392,8 @@ final class WdaBuildJob {
             // Budget path: deterministic squad from the role pool, mapped onto sorted filtered
             // positions; fewer squad members than positions is an allowed under-fill.
             var positions=LargeEncounterSites.forLayout(this.plan.perimeterLayout(),budgetConfig);
+            if(positions.isEmpty()&&this.plan.plague()!=null)
+                positions=LargeEncounterSites.forPlague(this.plan.plague(),budgetConfig);
             fixedSites=!positions.isEmpty();
             if(!fixedSites)positions=new ArrayList<>(replacedSpawns);
             encounterPositions=positions.size();

@@ -9,8 +9,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProductionBudgetGatesTest {
-    private static final Map<String,Integer> TIERS=Map.of("camp_iv",4,"camp_v",5,
-            "monastery_iii",3,"monastery_iv",4,"monastery_v",5);
+    private static final Map<String,Integer> TIERS=Map.ofEntries(
+            Map.entry("camp_iv",4),Map.entry("camp_v",5),
+            Map.entry("monastery_iii",3),Map.entry("monastery_iv",4),Map.entry("monastery_v",5),
+            Map.entry("hind_iv",4),Map.entry("hind_v",5),Map.entry("palace_iv",4),Map.entry("palace_v",5),
+            Map.entry("infested_iv",4),Map.entry("infested_v",5),Map.entry("plague_iv",4),Map.entry("plague_v",5),
+            Map.entry("thornborn_iv",4),Map.entry("thornborn_v",5));
     private static AcceptanceFixtures.Fixture fixture(String id) {
         var gates=AcceptanceFixtures.all().stream().filter(f->f.id().equals(id)).toList();
         assertEquals(1,gates.size(),id);
@@ -33,7 +37,9 @@ class ProductionBudgetGatesTest {
     @Test void fiveGatesPinTheActualBundledCatalogAndLeaveOldControlsAlone() throws Exception {
         for(var id:TIERS.keySet()) {
             var gate=fixture(id);
-            String name=id.startsWith("camp_")?"merchant_campsite":"monastery";
+            String name=id.startsWith("camp_")?"merchant_campsite":id.startsWith("monastery_")?"monastery"
+                    :id.startsWith("hind_")?"ceryneian_hind":id.startsWith("palace_")?"shiraz_palace"
+                    :id.startsWith("infested_")?"infested_temple":id.startsWith("plague_")?"plague_asylum":"thornborn_towers";
             var file=Path.of("src/main/resources/data/expedition_bridge/expedition_dungeons/"+name+".json");
             var expected=DungeonSpecJson.read("expedition_bridge:"+name,JsonParser.parseString(Files.readString(file)).getAsJsonObject());
             assertEquals(expected,gate.choice().content());
@@ -145,6 +151,35 @@ class ProductionBudgetGatesTest {
             assertEquals(plan,EncounterBudget.select(config(id),20261104L,0,id.startsWith("camp_")?10:8,"default",registry),
                     id+" same seed and registry never re-roll mechanics");
         }
+    }
+
+    @Test void largeMapGatesKeepTheFormationIdentityAndTheReservedWaves() {
+        var registry=productionRegistry();
+        for(var id:List.of("infested_iv","infested_v","plague_iv","plague_v","thornborn_iv","thornborn_v")) {
+            var cfg=config(id);
+            int tier=TIERS.get(id);
+            assertTrue(cfg.sizeBonus()>=6,id+" keeps its large-map bonus");
+            assertEquals(tier==4?1:2,cfg.reinforcementWaves());
+            assertEquals(tier==4?"elite":"boss",cfg.leadRole());
+            assertEquals(2,cfg.role("elite").cap());
+            assertEquals(tier==5?1:0,cfg.role("boss")==null?0:1);
+            if(tier==5) {assertEquals(1,cfg.role("boss").cap());assertEquals(12,cfg.role("boss").cost());}
+            // Same seed and registry never re-roll; squads respect the caps and stay in budget.
+            var a=EncounterBudget.select(cfg,20261104L,0,16,"default",registry);
+            assertEquals(a,EncounterBudget.select(cfg,20261104L,0,16,"default",registry));
+            assertTrue(a.usedBudget()+cfg.reservePoints()<=cfg.battlePoints());
+            a.byRole().forEach((role,count)->assertTrue(count<=cfg.role(role).cap()));
+            if(!a.squad().isEmpty())assertEquals(tier==5?"boss":"elite",a.squadRoles().get(0));
+        }
+        // Spawner-dense infested and plague keep lower opening points than the clean hind.
+        // opening = battle_points - wave reserve + size bonus, so the L maps read
+        // 25-3+6=28 / 34-6+6=34 (infested), 24-3+6=27 / 33-6+6=33 (plague).
+        assertEquals(28,config("infested_iv").budget());
+        assertEquals(34,config("infested_v").budget());
+        assertEquals(27,config("plague_iv").budget());
+        assertEquals(33,config("plague_v").budget());
+        assertEquals(34,config("thornborn_iv").budget());
+        assertEquals(40,config("thornborn_v").budget());
     }
 
     @Test void savedThreatCostAndLeaderAreIndependentOfDefaultsAndNewConfig() {

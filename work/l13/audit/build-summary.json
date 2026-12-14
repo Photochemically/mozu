@@ -1,16 +1,16 @@
 {
  "date": "2026-12-14",
- "scope": "L13 ecology corrections, exclusive door admission and census, pub fixtures, stronger tier III-V squads and paid boss escorts, S/M/L/X tiered encounters, three/four large-map sectors and finite shared IV/V reinforcements",
- "batchReceipt": "ecosystem-rebalance-build.json",
- "baseCommit": "a41297b",
+ "scope": "L13 large-map ecology: infested temple, plague asylum and thornborn towers get elite IV and boss V sector squads with finite reinforcements, per-map role pools and fixed acceptance gates",
+ "batchReceipt": "large-three-budget-build.json",
+ "baseCommit": "7933c80",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build --offline (compileJava, test, jar, reobfJar)",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1290407,
- "sha256": "d190b8c718e6b921c3e1d249eeaaf01c312ed6b508e41d415ba4ed2fc3142931",
+ "bytes": 1296158,
+ "sha256": "d8157709067f0aff261c20256d6a397d5d84259a5594dd48f8a051efa4e926d4",
  "saveSchema": 7,
  "suites": [
   {
@@ -162,7 +162,7 @@
   },
   {
    "name": "dev.expedition.bridge.content.wda.LargeEncounterSitesTest",
-   "tests": 3,
+   "tests": 4,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -421,7 +421,7 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.ProductionBudgetGatesTest",
-   "tests": 7,
+   "tests": 8,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -1162,7 +1162,7 @@
    "skipped": 0
   }
  ],
- "validationMode": "offline",
+ "validationMode": "offline build, sweep and template checks; no installation",
  "installed": false,
  "runtimeTested": false,
  "runtimeAcceptance": "pending",

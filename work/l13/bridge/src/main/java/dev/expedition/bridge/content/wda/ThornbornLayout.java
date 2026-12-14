@@ -9,8 +9,10 @@ import net.minecraft.world.level.block.Rotation;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
-/** Native tower graph, including embedded rooms and the existing medium-terminator resource alias. */
-record ThornbornLayout(int groundY,List<Landing> landings,List<Feature> features) implements PerimeterLayout {
+/** Native tower graph, including embedded rooms and the existing medium-terminator resource alias.
+ * The tower frames keep the assembled origin and rotation of the rigid main/support/roof pieces,
+ * so encounter feet can be pinned to the verified halls without touching the optional branches. */
+record ThornbornLayout(int groundY,List<Landing> landings,List<Feature> features,Map<String,Landing> towers) implements PerimeterLayout {
     static final String TARGET="dungeons_arise:thornborn_towers",PREFIX=TARGET+"/thornborn_towers_",POOL="dungeons_arise:fortified/thornborn_towers/thornborn_towers_";
     static final Set<String> MAIN=Set.of("part_0_main","part_1_support","part_2_tower","roof_0","roof_1","bridge_0","bridge_1_broken");
     static final Set<String> HANGING=Set.of("hanging_big_0_main","hanging_big_0_tower","hanging_big_bottom","hanging_big_top","hanging_medium_0","hanging_medium_1","hanging_medium_2","hanging_small_0","hanging_small_1","hanging_small_2","hanging_bridge_0_small","hanging_bridge_1_small_terminator","hanging_bridge_2_medium_terminator");
@@ -23,6 +25,12 @@ record ThornbornLayout(int groundY,List<Landing> landings,List<Feature> features
         Cell column(){return broken?at(9,0,5):at(-1,0,0);}
         int feet(){return origin.getY()+(broken?12:2);}
         Cell approach(int ground){var c=column();var d=rotation.rotate(broken?Direction.NORTH:Direction.WEST);return new Cell(c.x()+d.getStepX(),ground,c.z()+d.getStepZ());}
+    }
+    /** Piece-local encounter foot resolved against the assembled rigid frame; roofs share one key. */
+    BlockPos at(String piece,int x,int y,int z) {
+        var frame=towers.get(piece);
+        if(frame==null)throw new IllegalArgumentException("Missing thornborn tower frame "+piece);
+        var c=frame.at(x,y,z);return new BlockPos(c.x(),c.y(),c.z());
     }
     static String key(WdaTemplatePiece p){if(!p.id().startsWith(PREFIX))throw new IllegalArgumentException("Foreign thornborn component");return p.id().substring(PREFIX.length());}
     static boolean accepts(String pool,String k){if(!pool.startsWith(POOL))return false;return switch(pool.substring(POOL.length())){
@@ -62,8 +70,16 @@ record ThornbornLayout(int groundY,List<Landing> landings,List<Feature> features
         if(seen.size()!=pieces.size()||landings.isEmpty())throw new IllegalArgumentException("Disconnected thornborn content or no original bridge landing");
         var cells=new HashSet<Cell>();for(var f:features)if(!cells.add(f.pos()))throw new IllegalArgumentException("Overlapping thornborn devices");
         if(features.stream().filter(f->f.block().equals("minecraft:spawner")).count()!=spawners)throw new IllegalArgumentException("Missing thornborn spawner content");
-        return new ThornbornLayout(ground,List.copyOf(landings),List.copyOf(features));
+        var towers=new LinkedHashMap<String,Landing>();
+        for(var p:pieces) {
+            var k=key(p);
+            if(k.equals("part_0_main")||k.equals("part_1_support")||k.equals("roof_0")||k.equals("roof_1"))
+                towers.put(k,new Landing(p.origin(),p.rotation(),false));
+        }
+        if(!towers.containsKey("part_0_main"))throw new IllegalArgumentException("Missing thornborn main tower frame");
+        towers.put("roof",towers.containsKey("roof_0")?towers.get("roof_0"):towers.get("roof_1"));
+        return new ThornbornLayout(ground,List.copyOf(landings),List.copyOf(features),Map.copyOf(towers));
     }
-    @Override public ThornbornLayout move(int x,int y,int z){return new ThornbornLayout(Math.addExact(groundY,y),landings.stream().map(l->new Landing(l.origin().offset(x,y,z),l.rotation(),l.broken())).toList(),features.stream().map(f->new Feature(f.pos().move(x,y,z),f.block(),f.data().copy())).toList());}
+    @Override public ThornbornLayout move(int x,int y,int z){return new ThornbornLayout(Math.addExact(groundY,y),landings.stream().map(l->new Landing(l.origin().offset(x,y,z),l.rotation(),l.broken())).toList(),features.stream().map(f->new Feature(f.pos().move(x,y,z),f.block(),f.data().copy())).toList(),towers.entrySet().stream().collect(LinkedHashMap::new,(m,e)->m.put(e.getKey(),new Landing(e.getValue().origin().offset(x,y,z),e.getValue().rotation(),false)),LinkedHashMap::putAll));}
     @Override public BooleanSupplier survey(ServerLevel world,IslandPlan island,int exits){return new ThornbornRoute(this,island,exits,new ThornbornProbe(world))::step;}
 }

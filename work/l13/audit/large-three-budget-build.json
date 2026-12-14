@@ -1,0 +1,54 @@
+{
+ "date": "2026-12-14",
+ "baseCommit": "7933c80",
+ "scope": "L13 large-map ecology: infested temple, plague asylum and thornborn towers get elite IV and boss V sector squads with finite reinforcements, per-map role pools and fixed acceptance gates",
+ "gradle": "8.8",
+ "forge": "1.20.1-47.4.10",
+ "java": 17,
+ "task": "build --offline (compileJava, test, jar, reobfJar)",
+ "result": "SUCCESS",
+ "tests": {
+  "full": {
+   "suites": 164,
+   "tests": 861,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+ "bytes": 1296158,
+ "sha256": "d8157709067f0aff261c20256d6a397d5d84259a5594dd48f8a051efa4e926d4",
+ "saveSchema": 7,
+ "saveSchemaWithTypedDoors": 8,
+ "verification": {
+  "packagedClasses": 503,
+  "packagedCatalogJson": 33,
+  "largeSectorSites": {
+   "hind": 12,
+   "palace": 16,
+   "infested": 16,
+   "thornborn": 16,
+   "plagueDerived": true,
+   "templatePartsChecked": 5,
+   "worldPlacementTested": false
+  },
+  "sweep": {
+   "seedsPerTier": 2000,
+   "budgetTiers": 19,
+   "overBudget": 0
+  },
+  "gatesAdded": [
+   "infested_iv",
+   "infested_v",
+   "plague_iv",
+   "plague_v",
+   "thornborn_iv",
+   "thornborn_v"
+  ]
+ },
+ "installed": false,
+ "runtimeTested": false,
+ "productionPoolEnabled": false,
+ "naturalEntrancesEnabled": false
+}

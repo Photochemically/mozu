@@ -37,6 +37,9 @@ class EcosystemSweepTest {
     private static final Map<String,Integer> SCENARIO_POSITIONS = Map.of(
             "expedition_bridge:ceryneian_hind", 12,
             "expedition_bridge:shiraz_palace", 16,
+            "expedition_bridge:infested_temple", 16,
+            "expedition_bridge:plague_asylum", 16,
+            "expedition_bridge:thornborn_towers", 16,
             "expedition_bridge:merchant_campsite", 10,   // camp_ii isolated field batch: 10 filtered NPCs
             "expedition_bridge:monastery", 8,             // ProductionBudgetGatesTest slot baseline
             "expedition_bridge:greenwood_pub", 18);       // 17 main-hall + 1 side-room villagers
@@ -144,7 +147,7 @@ class EcosystemSweepTest {
             report.put("boundaries",Map.of("worldGenerated",false,"runtimeTested",false,"installed",false,
                     "productionPoolEnabled",false));
             var notes=new ArrayList<String>();
-            notes.add("Planning scenarios only: camp 10, monastery 8, pub 18, hind 12, palace 16 candidate positions. Positions are neither unique nor guaranteed safe.");
+            notes.add("Planning scenarios only: camp 10, monastery 8, pub 18, hind 12, palace/infested/plague/thornborn 16 candidate positions. Positions are neither unique nor guaranteed safe.");
             notes.add("Pub baseline uses two simulated retained enemies. Optional rooms can change this. See pubScenarios for thresholds. Spawners are separate.");
             notes.add("Only adjacent non-boss budgets are compared for mean point drops greater than one. No gameplay difficulty verdict.");
             notes.add("budget is the opening ceiling after reserving wave costs. Reinforcement admission depends on actual player kills and safe positions.");

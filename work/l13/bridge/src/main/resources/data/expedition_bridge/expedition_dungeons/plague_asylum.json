@@ -17,6 +17,121 @@
     96668,
     7436
   ],
+  "encounters": {
+    "4": [
+      "hostile_only"
+    ],
+    "5": [
+      "hostile_only"
+    ]
+  },
+  "encounter_size": "L",
+  "encounter_budget": {
+    "4": {
+      "battle_points": 24,
+      "reinforcement_waves": 1,
+      "retained_cost": 1,
+      "lead_role": "elite",
+      "mechanics": [
+        "armor",
+        "tough",
+        "frenzy",
+        "guard"
+      ],
+      "mechanic_none_weight": 5,
+      "roles": {
+        "melee": {
+          "cost": 1,
+          "weight": 3,
+          "cap": 6,
+          "entities": [
+            "minecraft:zombie"
+          ]
+        },
+        "ranged": {
+          "cost": 2,
+          "weight": 1,
+          "cap": 4,
+          "entities": [
+            "minecraft:skeleton"
+          ]
+        },
+        "mobile": {
+          "cost": 2,
+          "weight": 2,
+          "cap": 4,
+          "entities": [
+            "minecraft:cave_spider",
+            "minecraft:spider"
+          ]
+        },
+        "elite": {
+          "cost": 3,
+          "weight": 2,
+          "cap": 2,
+          "entities": [
+            "born_in_chaos_v1:zombie_bruiser"
+          ]
+        }
+      }
+    },
+    "5": {
+      "battle_points": 33,
+      "reinforcement_waves": 2,
+      "retained_cost": 1,
+      "lead_role": "boss",
+      "mechanics": [
+        "armor",
+        "tough",
+        "frenzy",
+        "strong"
+      ],
+      "mechanic_none_weight": 5,
+      "roles": {
+        "boss": {
+          "cost": 12,
+          "weight": 1,
+          "cap": 1,
+          "entities": [
+            "born_in_chaos_v1:supreme_bonescaller"
+          ]
+        },
+        "elite": {
+          "cost": 3,
+          "weight": 3,
+          "cap": 2,
+          "entities": [
+            "born_in_chaos_v1:zombie_bruiser"
+          ]
+        },
+        "ranged": {
+          "cost": 2,
+          "weight": 1,
+          "cap": 4,
+          "entities": [
+            "minecraft:skeleton"
+          ]
+        },
+        "mobile": {
+          "cost": 2,
+          "weight": 2,
+          "cap": 4,
+          "entities": [
+            "minecraft:cave_spider",
+            "minecraft:spider"
+          ]
+        },
+        "melee": {
+          "cost": 1,
+          "weight": 3,
+          "cap": 6,
+          "entities": [
+            "minecraft:zombie"
+          ]
+        }
+      }
+    }
+  },
   "exits": 3,
   "environment": {
     "first_free_y": 96,
@@ -28,9 +143,29 @@
   },
   "respawn_roster": {
     "pocket_weights_by_tier": {
-      "3": {"minecraft:zombie": 100, "minecraft:skeleton": 90, "minecraft:spider": 40, "minecraft:cave_spider": 30},
-      "4": {"minecraft:zombie": 90, "minecraft:skeleton": 100, "minecraft:spider": 40, "minecraft:cave_spider": 30, "minecraft:witch": 12, "minecraft:creeper": 10},
-      "5": {"minecraft:zombie": 80, "minecraft:skeleton": 100, "minecraft:spider": 40, "minecraft:cave_spider": 30, "minecraft:witch": 12, "minecraft:creeper": 12, "minecraft:enderman": 8}
+      "3": {
+        "minecraft:zombie": 100,
+        "minecraft:skeleton": 90,
+        "minecraft:spider": 40,
+        "minecraft:cave_spider": 30
+      },
+      "4": {
+        "minecraft:zombie": 90,
+        "minecraft:skeleton": 100,
+        "minecraft:spider": 40,
+        "minecraft:cave_spider": 30,
+        "minecraft:witch": 12,
+        "minecraft:creeper": 10
+      },
+      "5": {
+        "minecraft:zombie": 80,
+        "minecraft:skeleton": 100,
+        "minecraft:spider": 40,
+        "minecraft:cave_spider": 30,
+        "minecraft:witch": 12,
+        "minecraft:creeper": 12,
+        "minecraft:enderman": 8
+      }
     }
   }
 }

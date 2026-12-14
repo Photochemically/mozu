@@ -8,7 +8,7 @@
 - 六类角色为 melee、ranged、mobile、control、elite、boss。角色按权重选择，角色内部从实体名单选择。两个抽取各用独立的确定性随机流。抽取顺序固定。同一存档已经生成的小队不重抽。角色环境可选 default、water、void、interior。环境限制由地图作者显式声明。
 - 新预算角色以 EncounterPolicy.ROLE_ELIGIBILITY 为准。僵尸和 decrepit_skeleton 仅近战，zombie_bruiser、door_knight 和 skeleton_thrasher 可任近战或精英，骷髅仅远程，蜘蛛、洞穴蜘蛛与 bone_imp 仅机动。fallen_chaos_knight 可任精英或首领，supreme_bonescaller 仅首领。control 暂无已审实体。
 - 三图的[首发预算](FORMAL_TIERS.md#production-costs)已调高。酒馆 II 为 5 点。修道院和酒馆 III 均为 20 点。营地、修道院、酒馆 IV 为 24、26、26 点，V 为 30、32、32 点。V 先抽一名召骨首领，再为最多六名护卫分配角色与机制。首领不抽附加机制。
-- [生态复核](ECOSYSTEM_EXTENSION.md)列明首发计划、实放退款、补刷来源与刷怪笼的区别。新增遗骸 IV/V 首发 30/36 点、宫殿 IV/V 首发 34/40 点。五图新配置均待实机验收。
+- [生态复核](ECOSYSTEM_EXTENSION.md)列明首发计划、实放退款、补刷来源与刷怪笼的区别。新增遗骸 IV/V 首发 30/36 点、宫殿 IV/V 首发 34/40 点，并接续感染神殿（28/34）、瘟疫收容所（27/33）和荆棘塔（34/40）。八张图的新配置均待实机验收。瘟疫收容所从已拼装房间派生分区站位，其余大图使用逐图审查的固定站位表。
 - BiC 1.7.5 已复核 13 种实体，现有 7 种可进入受控预算（Zombie Bruiser、Decrepit Skeleton、Door Knight、Fallen Chaos Knight、Bone Imp、Skeleton Thrasher、首领专用 Supreme Bonescaller）。逐项证据见 [monster-ecosystem-review.json](audit/monster-ecosystem-review.json) 与 [2026-12-13 字节码复审](audit/monster-candidate-review-20261213.json)。
 - 另 6 种继续不进预算，本轮新证据：爆破工的幻影炸弹爆炸源为 null（无主 TNT 语义，绕过非玩家爆炸拦截，会破坏袋内地形）；Firelight 死亡时直接 setBlock 火焰（直接写绕过三层拦截）；孪生骷髅分裂的子体为 MOB_SUMMONED 但不在任何额度账本中，纳入共享召唤额度会在首领仆从占满额度时饿死分裂（父体无条件丢弃）；幻影苦力怕生成复制体后丢弃父体、复制体无持久化标记；夜魇与游魂存在主动 discard 路径。不删除其注册，不调整原世界掉落或其他维度的自然生成。MM 四种突变怪继续延后：突变僵尸震波直接 setBlock/destroyBlock 绕过爆炸守卫且复活额外召唤、突变骷髅多部件连射、突变苦力怕的变异爆炸走 Forge 起爆钩（地形可拦）但仆从不经额度账本、突变末影人劫持玩家位置并召唤末影魂体。详细证据见 [monster-candidate-review-20261213.json](audit/monster-candidate-review-20261213.json)。没有增加神化强化或人数乘数。
 
@@ -254,9 +254,15 @@ BiC 的 WarningSoundProcedure 通过 Forge PlayerTickEvent 的 END 阶段在服�
 /expedition test entrance hind_v ~100 ~ ~4
 /expedition test entrance palace_iv ~110 ~ ~4
 /expedition test entrance palace_v ~120 ~ ~4
+/expedition test entrance infested_iv ~130 ~ ~4
+/expedition test entrance infested_v ~140 ~ ~4
+/expedition test entrance plague_iv ~150 ~ ~4
+/expedition test entrance plague_v ~160 ~ ~4
+/expedition test entrance thornborn_iv ~170 ~ ~4
+/expedition test entrance thornborn_v ~180 ~ ~4
 ```
 
-只抽查大图时，优先 hind_iv 和 palace_v，分开在附近空地放置，可将横向相对坐标换成 ~ 和 ~10。对照[人数和分区表](ECOSYSTEM_EXTENSION.md)核实入口、局部怪群、原刷怪笼与路线。
+只抽查大图时，优先 hind_iv 和 palace_v，分开在附近空地放置，可将横向相对坐标换成 ~ 和 ~10。三张新图各有重点：感染神殿看四层分区的实际楼层落点与原生刷怪笼叠加，瘟疫收容所看派生房间的堵门与狭窄走廊压力，荆棘塔看主塔高层桥口、梯道与屋顶室的高低位分布。对照[人数和分区表](ECOSYSTEM_EXTENSION.md)核实入口、局部怪群、原刷怪笼与路线。
 
 首次入场后保存门 UUID。WDA 生成报告的 `encounterBudget` 包含预置敌人及预扣、候选位数、计划与实际成员数、角色和点数。plannedPoints 与 usedPoints 均含预扣。安全站位不足时允许少刷。五图 IV 在环境、点数和站位允许时先安排精英。酒馆 IV 默认种子 20261106，比较 plannedMechanics 和 placedMechanics。营地、修道院和酒馆 V 在有候选位置且预置敌人不超过 20 只时应规划一只召骨首领，确认 bossStatus、实放护卫和退款。未见首领先查预算和落位，不能登记为击败。修道院 IV 验劫徒死亡召唤，V 验首领仆从。触发前后各导出同一实例，比较 summonQuota 差值及 liveSummons。没有尝试就记录未覆盖。重入和重载时对照首发人数及首领阶段，重启后累计计数从零开始。
 

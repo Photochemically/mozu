@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-14 [五图分档、有限援军与生态复核](work/l13/ECOSYSTEM_EXTENSION.md)已完成离线验证。详见[本轮进度](PROGRESS.md#ecosystem-extension-20261214)、[构建回执](work/l13/audit/ecosystem-rebalance-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
+2026-12-14 [三大地图怪物投放](work/l13/ECOSYSTEM_EXTENSION.md)（感染神殿、瘟疫收容所、荆棘塔）已完成离线验证。详见[本轮进度](PROGRESS.md#large-three-20261214)、[构建回执](work/l13/audit/large-three-budget-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
 
 ## 历史批次（安装状态以页首为准）
 
