@@ -84,4 +84,84 @@ class InstanceRespawnRosterTest {
                 "{\"respawn_roster\":{\"limbo\":\"minecraft:zombie\"}}").getAsJsonObject()),
                 "non-array roster must be rejected");
     }
+
+    // --- 2026-12-14 ecosystem extension: per-content roster overrides ---
+
+    private static InstanceRespawnRoster layered() {
+        var global=new InstanceRespawnRoster(Map.of(
+                3,Set.of(ResourceLocation.parse("minecraft:zombie"),ResourceLocation.parse("minecraft:skeleton"),
+                        ResourceLocation.parse("minecraft:spider"),ResourceLocation.parse("minecraft:cave_spider"))),
+                Map.of(3,Map.of(ResourceLocation.parse("minecraft:zombie"),100,ResourceLocation.parse("minecraft:skeleton"),70,
+                        ResourceLocation.parse("minecraft:spider"),40,ResourceLocation.parse("minecraft:cave_spider"),25)),
+                new InstanceRespawnRoster.Caps(16,Map.of(),Map.of()),
+                Map.of(),Set.of(InstanceRespawnRoster.MONOLITH),false);
+        var tower=Map.of(3,Map.of(ResourceLocation.parse("minecraft:zombie"),80,ResourceLocation.parse("minecraft:skeleton"),140,
+                ResourceLocation.parse("minecraft:spider"),40,ResourceLocation.parse("minecraft:cave_spider"),25));
+        return global.withContent(Map.of("expedition_bridge:bandit_towers",
+                new InstanceRespawnRoster.DoorRoster(Map.of(),tower,null)));
+    }
+
+    @Test void contentWeightsOverrideGlobalForTheConfiguredEntryOnly() {
+        var roster=layered();
+        var zombie=ResourceLocation.parse("minecraft:zombie");
+        var skeleton=ResourceLocation.parse("minecraft:skeleton");
+        assertEquals(140,roster.targetWeight(3,null,"expedition_bridge:bandit_towers",skeleton));
+        assertEquals(80,roster.targetWeight(3,null,"expedition_bridge:bandit_towers",zombie));
+        // Unconfigured entries and unconfigured scopes keep the plain tier weights.
+        assertEquals(70,roster.targetWeight(3,null,"expedition_bridge:coliseum",skeleton));
+        assertEquals(70,roster.targetWeight(3,null,null,skeleton));
+        assertTrue(roster.allowsPocketRespawn(3,null,"expedition_bridge:bandit_towers",skeleton));
+        assertFalse(roster.allowsPocketRespawn(3,null,"expedition_bridge:bandit_towers",
+                ResourceLocation.parse("minecraft:witch")),"content weights inherit the global tier filter");
+        assertEquals(Set.of(zombie,skeleton,ResourceLocation.parse("minecraft:spider"),ResourceLocation.parse("minecraft:cave_spider")),
+                roster.countedTypes(3,null,"expedition_bridge:bandit_towers"));
+    }
+
+    @Test void contentWeightsMustMatchTheEffectiveFilterAndCapsLayOutAsBlocks() {
+        var global=layered().withContent(Map.of());
+        var wrong=Map.of(3,Map.of(ResourceLocation.parse("minecraft:zombie"),80));
+        assertThrows(IllegalArgumentException.class,()->global.withContent(Map.of("expedition_bridge:x",
+                new InstanceRespawnRoster.DoorRoster(Map.of(),wrong,null))),
+                "content weights that drop filter members must be rejected");
+        var caps=new InstanceRespawnRoster.Caps(12,Map.of(3,9),Map.of(ResourceLocation.parse("minecraft:creeper"),3));
+        var roster=global.withContent(Map.of("expedition_bridge:coliseum",
+                new InstanceRespawnRoster.DoorRoster(Map.of(),Map.of(),caps)));
+        assertEquals(12,roster.capsFor(null,"expedition_bridge:coliseum").maxPerInstance());
+        assertEquals(9,roster.capsFor(null,"expedition_bridge:coliseum").tierLimit(3));
+        assertEquals(16,roster.capsFor(null,"expedition_bridge:other").maxPerInstance());
+        assertEquals(16,roster.capsFor(null,null).maxPerInstance());
+    }
+
+    @Test void contentFilterOverridesTheDoorAndGlobalFilters() {
+        var base=new InstanceRespawnRoster(Map.of(
+                4,Set.of(ResourceLocation.parse("minecraft:zombie"),ResourceLocation.parse("minecraft:skeleton"),
+                        ResourceLocation.parse("minecraft:spider"),ResourceLocation.parse("minecraft:cave_spider"),
+                        ResourceLocation.parse("minecraft:witch"),ResourceLocation.parse("minecraft:creeper"))),
+                Map.of(),new InstanceRespawnRoster.Caps(16,Map.of(),Map.of()),
+                Map.of("echo",new InstanceRespawnRoster.DoorRoster(Map.of(4,Set.of(ResourceLocation.parse("minecraft:skeleton"),
+                        ResourceLocation.parse("minecraft:zombie"))),Map.of(),null)),
+                Set.of(InstanceRespawnRoster.MONOLITH),false);
+        var empty=base.withContent(Map.of("expedition_bridge:bandit_towers",
+                new InstanceRespawnRoster.DoorRoster(Map.of(4,Set.of()),Map.of(),null)));
+        assertTrue(empty.filtersPocket(4,"echo","expedition_bridge:bandit_towers"));
+        assertFalse(empty.allowsPocketRespawn(4,"echo","expedition_bridge:bandit_towers",
+                ResourceLocation.parse("minecraft:zombie")),"explicit empty content filter disables natural spawns for that entry");
+        assertTrue(empty.allowsPocketRespawn(4,"echo","expedition_bridge:coliseum",
+                ResourceLocation.parse("minecraft:skeleton")),"other entries keep the door filter");
+    }
+
+    @Test void entryRosterSectionParsesAndMissingSectionsStayNull() {
+        var base=new InstanceRespawnRoster(Map.of(3,Set.of(ResourceLocation.parse("minecraft:zombie"),
+                        ResourceLocation.parse("minecraft:skeleton"))),
+                Set.of(InstanceRespawnRoster.MONOLITH));
+        var parsed=InstanceRespawnRoster.readContentRoster(JsonParser.parseString(
+                "{\"respawn_roster\":{\"pocket_weights_by_tier\":{\"3\":{\"minecraft:zombie\":80,\"minecraft:skeleton\":140}},\"respawn_cap\":{\"max_per_instance\":14}}}").getAsJsonObject(),base.caps());
+        assertNotNull(parsed);
+        assertEquals(140,parsed.weights().get(3).get(ResourceLocation.parse("minecraft:skeleton")));
+        assertEquals(14,parsed.caps().maxPerInstance());
+        assertNull(InstanceRespawnRoster.readContentRoster(new com.google.gson.JsonObject(),base.caps()));
+        assertNull(InstanceRespawnRoster.readContentRoster(null,base.caps()));
+        assertThrows(IllegalArgumentException.class,()->InstanceRespawnRoster.readContentRoster(JsonParser.parseString(
+                "{\"respawn_roster\":{\"pocket_weights_by_tier\":{\"9\":{}}}}").getAsJsonObject(),base.caps()));
+    }
 }

@@ -8,6 +8,7 @@
 - 六类角色为 melee、ranged、mobile、control、elite、boss。角色按权重选择，角色内部从实体名单选择。两个抽取各用独立的确定性随机流。抽取顺序固定。同一存档已经生成的小队不重抽。角色环境可选 default、water、void、interior。环境限制由地图作者显式声明。
 - 新预算角色以 EncounterPolicy.ROLE_ELIGIBILITY 为准。僵尸和 decrepit_skeleton 仅近战，zombie_bruiser、door_knight 和 skeleton_thrasher 可任近战或精英，骷髅仅远程，蜘蛛、洞穴蜘蛛与 bone_imp 仅机动。fallen_chaos_knight 可任精英或首领，supreme_bonescaller 仅首领。control 暂无已审实体。
 - 两图生产预算已修订，单价、权重、上限见[正式配置说明](FORMAL_TIERS.md#production-costs)。营地 IV 为 14 点，修道院 III / IV 为 12 / 14 点。两张 V 为 12 / 14 点，分别保留 10 / 12 点的首领成本，余量允许预扣两个原生敌人。若预扣后点数不足或无安全站位，允许少刷。原营地 I～III、修道院 I～II 和固定样例继续保留。
+- 2026-12-14 [生态扩展批次](ECOSYSTEM_EXTENSION.md)新增绿色酒馆 II～V 预算（II 沿用已验证僵尸替代，III 14 点近战/远程/机动 + 护甲/坚韧，IV 16 点劫徒领队 + 护甲/坚韧/狂乱/守护，V 14 点折减两名原生卫道士后放转阶段首领），并落地逐图补刷名册层与量化审查工具，见下方专节。
 - BiC 1.7.5 已复核 13 种实体，现有 7 种可进入受控预算（Zombie Bruiser、Decrepit Skeleton、Door Knight、Fallen Chaos Knight、Bone Imp、Skeleton Thrasher、首领专用 Supreme Bonescaller）。逐项证据见 [monster-ecosystem-review.json](audit/monster-ecosystem-review.json) 与 [2026-12-13 字节码复审](audit/monster-candidate-review-20261213.json)。
 - 另 6 种继续不进预算，本轮新证据：爆破工的幻影炸弹爆炸源为 null（无主 TNT 语义，绕过非玩家爆炸拦截，会破坏袋内地形）；Firelight 死亡时直接 setBlock 火焰（直接写绕过三层拦截）；孪生骷髅分裂的子体为 MOB_SUMMONED 但不在任何额度账本中，纳入共享召唤额度会在首领仆从占满额度时饿死分裂（父体无条件丢弃）；幻影苦力怕生成复制体后丢弃父体、复制体无持久化标记；夜魇与游魂存在主动 discard 路径。不删除其注册，不调整原世界掉落或其他维度的自然生成。MM 四种突变怪继续延后：突变僵尸震波直接 setBlock/destroyBlock 绕过爆炸守卫且复活额外召唤、突变骷髅多部件连射、突变苦力怕的变异爆炸走 Forge 起爆钩（地形可拦）但仆从不经额度账本、突变末影人劫持玩家位置并召唤末影魂体。详细证据见 [monster-candidate-review-20261213.json](audit/monster-candidate-review-20261213.json)。没有增加神化强化或人数乘数。
 
@@ -141,6 +142,12 @@ I 级保留友好探索，II 级以基础战斗为主，III 级开始评估易�
 boss 角色 cap 固定为 1。绑定内容包含原入口 UUID、原生口袋编号、抽取序号、当前实体 UUID 和起始类型，随实体 Forge 数据保存。死亡归属不依赖临死时最近的门。只在最终形态确实以 KILLED 移除、生命状态为死亡且身份匹配时写入既有 DefeatedBosses 集合。取消死亡、普通移除、卸载及转阶段均不结算。保持当前存档格式。一次性奖励表由 B4 负责。 旧档中此前合法的僵尸、骷髅、蜘蛛、洞穴蜘蛛和重装骷髅首领，仅在已保存的首领名册、实体与所属实例匹配时允许结算。未生成旧门先校验选定等级的配置与注册，再规划和分配 DD 空间。拒绝时保留原选择，走未分配失败流程。
 
 对受管 Supreme Bonescaller，1.7.5 的转阶段过程在生命值不高于 15 时由桥接接手。首阶段致命伤保留 1 点生命以进入转阶段。第二阶段继承同一实例与遭遇，保留目标及持久化标志。服务器确认新实体入场后才移除首阶段。入场被拒时原实体保留，间隔 20 刻重试。非受管个体仍执行原过程。该接点依赖锁定的 BiC 方法签名，更换版本前须重审。设置环境变量 MOZU_BIC_JAR 指向本机 BiC JAR 后运行 BonescallerPhaseContractTest 可附带核查真实字节码。已核对正常转阶段、第二阶段重载和最终结算。转阶段判定已抽为纯函数 [BossPhaseGate](bridge/src/main/java/dev/expedition/bridge/domain/BossPhaseGate.java)：BossPhaseGateTest 已覆盖转阶段阈值和 20 刻重试时间计算。BossLifecycleTest 使用 Forge 事件对象和模拟世界查找验证致命事件取消、入场被拒、重试间隔与恢复。第一阶段重载、真实事件链上的取消与恢复仍待实机复测。
+
+## 逐图补刷名册层与量化审查（2026-12-14）
+
+补刷名册查询链扩展为**内容 → 门型 → 全局**逐字段回退。目录条目可写可选 `respawn_roster` 段（pocket_by_tier / pocket_weights_by_tier / respawn_cap，形状同门型覆盖），校验同严：权重键必须恰好等于生效过滤集合、实体必须已注册。运行时守卫与观测按实例已选条目 id 查询，快照新增 `contentOverride` 字段；未配置条目行为不变。首批为九座敌对建筑配置差异化权重（塔楼远程、城堡均衡、矿井近战、地下控制、露天混合、巨构高塔压力），数值见 [ECOSYSTEM_EXTENSION.md](ECOSYSTEM_EXTENSION.md)。
+
+新增 [EcosystemSweepTest](bridge/src/test/java/dev/expedition/bridge/diagnostics/EcosystemSweepTest.java)：对每个有预算的生产条目 × 等级 × 种子 1..2000 用运行时同一套选择与注册表做规划层扫描，报告分 planning / templateStatic / tierShapes / tierInversions / candidates 五层，输出 `build/reports/ecosystem-sweep-20261214.json`。本批扫描无越界、无难度倒挂；共生/适应仍不进入生产目录，候选出率（适应约 0.95 只/队、共生约 0.16 对/队）仅作离线分析。纯规划、模板静态与实机生成三层严格区分。
 
 ## 自然补刷和数量控制
 

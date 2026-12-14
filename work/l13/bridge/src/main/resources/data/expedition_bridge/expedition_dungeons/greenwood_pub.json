@@ -27,7 +27,8 @@
   },
   "encounters": {
     "2": [
-      "hostile_only"
+      "hostile_only",
+      "hostile_replace"
     ],
     "3": [
       "hostile_only"
@@ -38,5 +39,50 @@
     "5": [
       "hostile_only"
     ]
+  },
+  "encounter_replacements": {
+    "2": [
+      "minecraft:zombie"
+    ]
+  },
+  "encounter_budget": {
+    "3": {
+      "budget": 14,
+      "retained_cost": 1,
+      "mechanics": [
+        "armor",
+        "tough"
+      ],
+      "mechanic_none_weight": 6,
+      "roles": {
+        "melee": { "cost": 1, "weight": 3, "cap": 7, "entities": ["minecraft:zombie"] },
+        "ranged": { "cost": 2, "weight": 2, "cap": 4, "entities": ["minecraft:skeleton"] },
+        "mobile": { "cost": 2, "weight": 1, "cap": 2, "entities": ["minecraft:spider"] }
+      }
+    },
+    "4": {
+      "budget": 16,
+      "retained_cost": 1,
+      "lead_role": "elite",
+      "mechanics": [
+        "armor",
+        "tough",
+        "frenzy",
+        "guard"
+      ],
+      "mechanic_none_weight": 6,
+      "roles": {
+        "melee": { "cost": 1, "weight": 2, "cap": 5, "entities": ["minecraft:zombie"] },
+        "ranged": { "cost": 2, "weight": 2, "cap": 4, "entities": ["minecraft:skeleton"] },
+        "elite": { "cost": 3, "weight": 1, "cap": 2, "entities": ["born_in_chaos_v1:zombie_bruiser"] }
+      }
+    },
+    "5": {
+      "budget": 14,
+      "retained_cost": 1,
+      "roles": {
+        "boss": { "cost": 12, "weight": 1, "cap": 1, "entities": ["born_in_chaos_v1:supreme_bonescaller"] }
+      }
+    }
   }
 }

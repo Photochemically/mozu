@@ -58,9 +58,10 @@ public final class InstanceSpawnGuard {
             var owner=ownerAt(level,pos);
             int tier=owner==null ? 0 : owner.effectiveTier();
             String door=doorKey(owner);
-            boolean filters=roster.filtersPocket(tier,door);
-            boolean listed=filters && roster.allowsPocketRespawn(tier,door,type);
-            var caps=roster.capsFor(door);
+            String content=contentKey(owner);
+            boolean filters=roster.filtersPocket(tier,door,content);
+            boolean listed=filters && roster.allowsPocketRespawn(tier,door,content,type);
+            var caps=roster.capsFor(door,content);
             PocketPopulation.Count count=null;
             double rate=Double.NaN;
             Vote vote;
@@ -70,7 +71,7 @@ public final class InstanceSpawnGuard {
             else if(!event.getDefaultResult() && event.getResult()!=Event.Result.ALLOW)vote=Vote.NATIVE_PREDICATE;
             else if(!listed)vote=Vote.ROSTER;
             else {
-                rate=rate(roster,level.getBiome(pos).value(),tier,door,type);
+                rate=rate(roster,level.getBiome(pos).value(),tier,door,content,type);
                 if(!InstanceRespawnRoster.passesRate(rate,type,pos.getX(),pos.getY(),pos.getZ()))vote=Vote.WEIGHT;
                 else if(owner==null)vote=Vote.ALLOW;
                 else {
@@ -94,17 +95,17 @@ public final class InstanceSpawnGuard {
     }
 
     // Recompute when a catalog reload replaces the roster. No Level is retained.
-    private record Scope(Biome biome,int tier,String door) {}
+    private record Scope(Biome biome,int tier,String door,String content) {}
     private final Map<Scope,Map<ResourceLocation,Double>> rates=new HashMap<>();
     private InstanceRespawnRoster cachedRoster;
 
-    private double rate(InstanceRespawnRoster roster,Biome biome,int tier,String door,ResourceLocation type) {
+    private double rate(InstanceRespawnRoster roster,Biome biome,int tier,String door,String content,ResourceLocation type) {
         if(cachedRoster!=roster) {rates.clear();cachedRoster=roster;}
-        return rates.computeIfAbsent(new Scope(biome,tier,door),key->{
+        return rates.computeIfAbsent(new Scope(biome,tier,door,content),key->{
             var tickets=new HashMap<ResourceLocation,Integer>();
             for(var entry:biome.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap())
                 tickets.merge(typeId(entry.type),entry.getWeight().asInt(),Integer::sum);
-            return roster.admissionRates(tier,door,tickets);
+            return roster.admissionRates(tier,door,content,tickets);
         }).getOrDefault(type,1.0);
     }
 
@@ -141,9 +142,10 @@ public final class InstanceSpawnGuard {
         var roster=DungeonCatalogLoader.current().respawnRoster();
         int tier=portal.effectiveTier();
         String door=doorKey(portal);
-        if(!roster.filtersPocket(tier,door))return;
+        String content=contentKey(portal);
+        if(!roster.filtersPocket(tier,door,content))return;
         var decision=event.isCanceled() ? Vote.PRIOR_DENIAL
-                : PocketPopulation.limit(PocketCensus.get(level,portal).count(id),roster.capsFor(door),tier,id,true);
+                : PocketPopulation.limit(PocketCensus.get(level,portal).count(id),roster.capsFor(door,content),tier,id,true);
         SpawnGuardCounters.summon(decision);
         summons.begin(portal.id(),mob,decision,event::isCanceled);
         if(decision!=Vote.ALLOW && decision!=Vote.PRIOR_DENIAL)event.setCanceled(true);
@@ -162,6 +164,12 @@ public final class InstanceSpawnGuard {
 
     public static String doorKey(PortalRecord owner) {
         return owner!=null && owner.door().exclusive()?owner.door().name().toLowerCase(Locale.ROOT):null;
+    }
+
+    /** Selected dungeon entry id for content-scoped roster overrides; gold rooms and unresolved selections return null. */
+    public static String contentKey(PortalRecord owner) {
+        if(owner==null || owner.selection()==null || owner.selection().content()==null)return null;
+        return owner.selection().content().id();
     }
 
     private static ResourceLocation typeId(EntityType<?> type) {

@@ -184,6 +184,16 @@
 - 召唤按实例分开记录决策、最终添加结果和未确认次数，详见[生态文档](DUNGEON_MONSTER_ECOSYSTEM.md)。[五扇新验收门](DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)固定读取随包发布的地图条目，原测试门继续作为对照。旧首领身份兼容、致命事件取消及拒绝后重试已补离线回归。服务器上的实际事件顺序仍需下轮小测。
 - **数值定位**：预算与权重按建筑规模、NPC 站位与五级定位（I 安全、II 基础、III 混合、IV 精英、V 首领）初定，保留可配置性，待隔离实机按体验调参；营地与修道院之外的图仍不写预算。固定测试门 camp_i/ii/iii、monastery_ii、camp_respawn/elite/boss/budget 全部保留。
 
+## 2026-12-14 生态扩展：酒馆接入、逐图名册与量化审查（离线）
+
+承接两座样板，完成第三座 NPC 建筑的生产预算并补齐全目录审查，详见 [ECOSYSTEM_EXTENSION.md](ECOSYSTEM_EXTENSION.md) 与 [sweep 报告](audit/ecosystem-sweep-20261214.json)。
+
+- **绿色酒馆**：II 级 hostile_only + hostile_replace `[zombie]`（沿用营地 II 已验证语义，约 17～18 个替换位）；III 级 14 点（僵尸 1/3/7、骷髅 2/2/4、蜘蛛 2/1/2，机制护甲/坚韧）；IV 级 16 点 lead elite（僵尸 1/2/5、骷髅 2/2/4、劫徒 3/1/2，机制护甲/坚韧/狂乱/守护）；V 级 14 点召骨首领，折减两名原生卫道士后恰好放下。原生 1 骷髅+1 僵尸刷怪笼为预算外威胁。
+- **逐图补刷名册层**：`InstanceRespawnRoster` 增加内容覆盖层（内容 → 门型 → 全局，逐字段回退），目录条目可写 `respawn_roster` 段；守卫与观测按已选条目查询，快照新增 `contentOverride`。九座敌对建筑（bandit_towers、thornborn_towers、illager_fort、scorched_mines、mushroom_mines、plague_asylum、coliseum、infested_temple、shiraz_palace）写入 III～V 差异化权重（塔楼远程压制、城堡守卫均衡、矿井近战伏击、地下控制、露天混合）。
+- **量化审查**：新增 EcosystemSweepTest（种子 1..2000，运行时同一套选择与注册表），报告分 planning / templateStatic / tierShapes / tierInversions / candidates；本批无越界、无难度倒挂。共生/适应仍不进入生产，候选出率仅离线分析。
+- **分类结论**：蘑菇村庄与浴场的海龟/热带鱼站位在水中，预检必然失败，维持 drop_only；无友好实体的敌对建筑保留原生遭遇，预算小队需要"额外站位"引擎（下一批设计，先在 illager_fort 试点）。
+- 验收门 pub_iii/pub_iv/pub_v 已就绪，可并入下次合测。全量 162 类 839 项测试通过、0 失败 0 错误 0 跳过；JAR 1262254 字节，SHA-256 `890e21672dd7176aeeae3418e39646195ec8b98a836674bd0a313bad73f0a98a`；回执 [ecosystem-extension-build.json](audit/ecosystem-extension-build.json)。未安装、未实机，正式池与自然入口关闭。
+
 ## 2026-12-13 实现批次：地牢战斗机制与怪物协同系统（静态交付）
 
 机制框架与首批五种机制已落地，机制与怪物共用同一份生成预算，选队阶段共同结算。正式候选池与自然入口继续关闭。详见 [DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics](DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)。

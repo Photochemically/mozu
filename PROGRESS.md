@@ -1,5 +1,18 @@
 # 实际开发进度
 
+<a id="ecosystem-extension-20261214"></a>
+
+## 2026-12-14 地牢生态扩展：酒馆预算、逐图补刷名册与量化审查（离线通过，未安装）
+
+在 DS 的 `1374de7` 上完成。设计、分类与数值依据见 [ECOSYSTEM_EXTENSION.md](work/l13/ECOSYSTEM_EXTENSION.md)，量化报告见 [ecosystem-sweep-20261214.json](work/l13/audit/ecosystem-sweep-20261214.json)，模板清单证据见 [ecosystem-template-inventory-20261214.json](work/l13/audit/ecosystem-template-inventory-20261214.json)。本次未启动游戏、未替换实例、未开正式地牢池和自然入口。
+
+- **绿色酒馆生产预算**：II 级 hostile_replace `[zombie]`（沿用营地 II 已验收语义，约 17～18 位）；III 级 14 点（僵尸 1/3/7、骷髅 2/2/4、蜘蛛 2/1/2，护甲/坚韧）；IV 级 16 点 lead elite（僵尸 1/2/5、骷髅 2/2/4、僵尸劫徒 3/1/2，护甲/坚韧/狂乱/守护）；V 级 14 点召骨首领，2 名原生卫道士折减后恰好放下。原生 1 骷髅+1 僵尸刷怪笼按来源分离不占预算。
+- **逐图补刷名册层**：`InstanceRespawnRoster` 新增内容覆盖层（内容 → 门型 → 全局，逐字段回退），目录条目可写 `respawn_roster` 段，校验同门型层（权重键必须恰好等于生效过滤集合、实体已注册）；`InstanceSpawnGuard`/`PocketSpawnWatch` 按已选条目 id 查询，快照新增 `contentOverride`。九座敌对建筑写入 III～V 差异化权重（塔楼远程、城堡均衡、矿井近战、地下控制、露天混合、巨构高塔压力），二级与未配置条目行为不变。
+- **量化审查工具**：新增 EcosystemSweepTest，对每个有预算的生产条目 × 等级 × 种子 1..2000 用运行时同一套 `EncounterBudget.select` 与生产机制注册表扫描，输出 planning / templateStatic / tierShapes / tierInversions / candidates 五层报告。本批结论：全部预算利用率 ≥99.8%（首领级 100%）、无越界、无难度倒挂；共生/适应仍不进生产目录，候选出率（适应约 0.95 只/队、共生约 0.16 对/队）仅作离线分析。
+- **分类结论**：蘑菇村庄（池塘海龟）与浴场（池中热带鱼）站位在水中，落位预检必然失败，维持 drop_only；无友好实体的敌对建筑保留原生遭遇，预算小队需要"额外站位"引擎（下一批设计，illager_fort 试点）。
+- **验收门**：新增 pub_iii / pub_iv / pub_v 三扇目录验收门（同种子铆定生产条目），可并入下次合并小测；逐图补刷权重用 PocketSpawnWatch 的 contentOverride 证据对照。
+- **回归**：新增逐图名册内容层单元测试 5 项、基线逐图名册一致性测试 1 项、量化审查扫描 1 项；更新 FormalTierBaselineTest（酒馆预算与机制池）、AcceptanceFixturesTest（酒馆门铆定）。全量 **162 类 839 项测试通过，0 失败 0 错误 0 跳过**；JAR 1262254 字节，SHA-256 `890e21672dd7176aeeae3418e39646195ec8b98a836674bd0a313bad73f0a98a`。见[构建回执](work/l13/audit/ecosystem-extension-build.json)与 [build-summary.json](work/l13/audit/build-summary.json)。
+
 <a id="symbiosis-adaptation-20261214"></a>
 
 ## 2026-12-14 共生与适应的结算修复与战斗提示（离线通过，未安装）

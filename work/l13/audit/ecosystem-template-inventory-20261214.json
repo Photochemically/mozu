@@ -1,0 +1,778 @@
+{
+ "generated": "2026-12-14",
+ "schema": 1,
+ "inputs": {
+  "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+  "catalog": "content-catalog-audit.json"
+ },
+ "notes": [
+  "Per-template counts: each template counted once across the whole structure folder, NOT per generated assembly. Assemblies repeat/omit templates.",
+  "Hostile/droppable classification approximates the runtime keepEntity predicate (NON_HOSTILE mirror + vanilla hostile set); unknown modded ids are kept by the bridge.",
+  "Spawner types come from the committed content catalog (unique types per structure, not per-assembly counts).",
+  "Planning sweep results are pure planning; runtime placement, assembly composition and natural respawn need the isolated field batches."
+ ],
+ "structures": {
+  "abandoned_temple": {
+   "templates": {
+    "illusioner_normal_0": {
+     "minecraft:illusioner": 1
+    },
+    "skeleton_armored_0": {
+     "minecraft:skeleton": 1
+    },
+    "skeleton_armored_1": {
+     "minecraft:skeleton": 1
+    }
+   },
+   "totals": {
+    "minecraft:illusioner": 1,
+    "minecraft:skeleton": 2
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:illusioner": 1,
+    "minecraft:skeleton": 2
+   },
+   "spawnerTypes": []
+  },
+  "aviary": {
+   "templates": {
+    "aviary_part_1": {
+     "minecraft:painting": 9
+    },
+    "aviary_part_10": {
+     "minecraft:end_crystal": 5
+    },
+    "aviary_part_11": {
+     "minecraft:end_crystal": 2
+    },
+    "aviary_part_12": {
+     "minecraft:end_crystal": 4
+    },
+    "aviary_part_13": {
+     "minecraft:end_crystal": 4
+    },
+    "aviary_part_15": {
+     "minecraft:turtle": 1
+    },
+    "aviary_part_3": {
+     "minecraft:painting": 7
+    },
+    "aviary_part_4": {
+     "minecraft:armor_stand": 8
+    }
+   },
+   "totals": {
+    "minecraft:painting": 16,
+    "minecraft:end_crystal": 15,
+    "minecraft:turtle": 1,
+    "minecraft:armor_stand": 8
+   },
+   "droppableSlots": {
+    "minecraft:turtle": 1
+   },
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "bandit_towers": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "bandit_village": {
+   "templates": {
+    "bandit_village_archer_0": {
+     "minecraft:skeleton": 1
+    },
+    "bandit_village_assassin_0": {
+     "minecraft:husk": 1
+    }
+   },
+   "totals": {
+    "minecraft:skeleton": 1,
+    "minecraft:husk": 1
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:skeleton": 1,
+    "minecraft:husk": 1
+   },
+   "spawnerTypes": []
+  },
+  "bathhouse": {
+   "templates": {
+    "bathhouse_base_3": {
+     "minecraft:painting": 4
+    },
+    "bathhouse_middle_0": {
+     "minecraft:item_frame": 3
+    },
+    "bathhouse_middle_1": {
+     "minecraft:item_frame": 5,
+     "minecraft:painting": 2
+    },
+    "bathhouse_middle_2": {
+     "minecraft:armor_stand": 6,
+     "minecraft:painting": 1,
+     "minecraft:item_frame": 4
+    },
+    "bathhouse_middle_3": {
+     "minecraft:item_frame": 19,
+     "minecraft:tropical_fish": 3,
+     "minecraft:painting": 1,
+     "minecraft:area_effect_cloud": 1,
+     "minecraft:armor_stand": 3
+    },
+    "bathhouse_top_1": {
+     "minecraft:item_frame": 3
+    },
+    "bathhouse_top_2": {
+     "minecraft:painting": 5,
+     "minecraft:item_frame": 1
+    },
+    "bathhouse_top_3": {
+     "minecraft:item_frame": 6
+    },
+    "bathhouse_top_6": {
+     "minecraft:item_frame": 2
+    }
+   },
+   "totals": {
+    "minecraft:painting": 13,
+    "minecraft:item_frame": 43,
+    "minecraft:armor_stand": 9,
+    "minecraft:tropical_fish": 3,
+    "minecraft:area_effect_cloud": 1
+   },
+   "droppableSlots": {
+    "minecraft:tropical_fish": 3
+   },
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "ceryneian_hind": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "coliseum": {
+   "templates": {
+    "coliseum_enemy_0": {
+     "minecraft:skeleton": 1
+    }
+   },
+   "totals": {
+    "minecraft:skeleton": 1
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:skeleton": 1
+   },
+   "spawnerTypes": []
+  },
+  "fishing_hut": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "foundry": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "giant_mushroom": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "greenwood_pub": {
+   "templates": {
+    "greenwood_pub_0": {
+     "minecraft:villager": 17,
+     "minecraft:item_frame": 2
+    },
+    "greenwood_pub_room_3": {
+     "minecraft:villager": 1,
+     "minecraft:vindicator": 1
+    },
+    "greenwood_pub_room_4": {
+     "minecraft:vindicator": 1
+    }
+   },
+   "totals": {
+    "minecraft:villager": 18,
+    "minecraft:item_frame": 2,
+    "minecraft:vindicator": 2
+   },
+   "droppableSlots": {
+    "minecraft:villager": 18
+   },
+   "hostileThreats": {
+    "minecraft:vindicator": 2
+   },
+   "spawnerTypes": []
+  },
+  "greenwood_towers": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "heavenly_challenger": {
+   "templates": {
+    "heavenly_challenger_skeleton_theater_2": {
+     "minecraft:wither_skeleton": 1
+    },
+    "heavenly_challenger_skeleton_theater_3_main": {
+     "minecraft:wither_skeleton": 1
+    }
+   },
+   "totals": {
+    "minecraft:wither_skeleton": 2
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:wither_skeleton": 2
+   },
+   "spawnerTypes": []
+  },
+  "heavenly_conqueror": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "heavenly_rider": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "illager_campsite": {
+   "templates": {
+    "illager_campsite_deco_0": {
+     "minecraft:zombie_villager": 1
+    },
+    "illager_campsite_pillager_multishot_0": {
+     "minecraft:pillager": 1
+    },
+    "illager_campsite_pillager_normal_0": {
+     "minecraft:pillager": 1
+    },
+    "illager_campsite_vindicator_normal_0": {
+     "minecraft:vindicator": 1
+    }
+   },
+   "totals": {
+    "minecraft:zombie_villager": 1,
+    "minecraft:pillager": 2,
+    "minecraft:vindicator": 1
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:zombie_villager": 1,
+    "minecraft:pillager": 2,
+    "minecraft:vindicator": 1
+   },
+   "spawnerTypes": []
+  },
+  "illager_castle": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "illager_corsair": {
+   "templates": {
+    "illager_corsair_evoker_0": {
+     "minecraft:evoker": 1
+    },
+    "illager_corsair_pillager_0": {
+     "minecraft:pillager": 1
+    }
+   },
+   "totals": {
+    "minecraft:evoker": 1,
+    "minecraft:pillager": 1
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:evoker": 1,
+    "minecraft:pillager": 1
+   },
+   "spawnerTypes": []
+  },
+  "illager_fort": {
+   "templates": {
+    "illager_fort_evoker_0": {
+     "minecraft:evoker": 1
+    },
+    "illager_fort_illusioner_0": {
+     "minecraft:illusioner": 1
+    },
+    "illager_fort_pillager_0": {
+     "minecraft:pillager": 1
+    },
+    "illager_fort_vindicator_0": {
+     "minecraft:vindicator": 1
+    }
+   },
+   "totals": {
+    "minecraft:evoker": 1,
+    "minecraft:illusioner": 1,
+    "minecraft:pillager": 1,
+    "minecraft:vindicator": 1
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:evoker": 1,
+    "minecraft:illusioner": 1,
+    "minecraft:pillager": 1,
+    "minecraft:vindicator": 1
+   },
+   "spawnerTypes": []
+  },
+  "illager_galley": {
+   "templates": {
+    "illager_galley_pillager_0": {
+     "minecraft:pillager": 1
+    }
+   },
+   "totals": {
+    "minecraft:pillager": 1
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:pillager": 1
+   },
+   "spawnerTypes": []
+  },
+  "illager_hall": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "illager_windmill": {
+   "templates": {
+    "illager_windmill_field_0": {
+     "minecraft:zombie_villager": 3
+    },
+    "illager_windmill_field_1": {
+     "minecraft:zombie_villager": 2
+    },
+    "illager_windmill_field_2": {
+     "minecraft:zombie_villager": 2
+    },
+    "illager_windmill_field_3": {
+     "minecraft:pillager": 1
+    },
+    "illager_windmill_field_4": {
+     "minecraft:zombie_villager": 3
+    },
+    "illager_windmill_pillager_0": {
+     "minecraft:pillager": 1
+    },
+    "illager_windmill_vindicator_1": {
+     "minecraft:vindicator": 1
+    },
+    "illager_windmill_witch_2": {
+     "minecraft:witch": 1
+    }
+   },
+   "totals": {
+    "minecraft:zombie_villager": 10,
+    "minecraft:pillager": 2,
+    "minecraft:vindicator": 1,
+    "minecraft:witch": 1
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:zombie_villager": 10,
+    "minecraft:pillager": 2,
+    "minecraft:vindicator": 1,
+    "minecraft:witch": 1
+   },
+   "spawnerTypes": []
+  },
+  "infested_temple": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "jungle_tree_house": {
+   "templates": {
+    "jungle_tree_house_husk_0": {
+     "minecraft:husk": 1
+    },
+    "jungle_tree_house_skeleton_0": {
+     "minecraft:skeleton": 1
+    }
+   },
+   "totals": {
+    "minecraft:husk": 1,
+    "minecraft:skeleton": 1
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:husk": 1,
+    "minecraft:skeleton": 1
+   },
+   "spawnerTypes": []
+  },
+  "keep_kayra": {
+   "templates": {
+    "keep_kayra_main_0": {
+     "minecraft:painting": 20,
+     "minecraft:frog": 24
+    }
+   },
+   "totals": {
+    "minecraft:painting": 20,
+    "minecraft:frog": 24
+   },
+   "droppableSlots": {
+    "minecraft:frog": 24
+   },
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "lighthouse": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "mechanical_nest": {
+   "templates": {
+    "mechanical_nest_bridge_10": {
+     "minecraft:area_effect_cloud": 4,
+     "minecraft:glow_item_frame": 4
+    },
+    "mechanical_nest_bridge_11_special": {
+     "minecraft:painting": 2,
+     "minecraft:item_frame": 9
+    },
+    "mechanical_nest_bridge_5": {
+     "minecraft:item_frame": 2
+    },
+    "mechanical_nest_bridge_8": {
+     "minecraft:item_frame": 2
+    },
+    "mechanical_nest_crossing_10": {
+     "minecraft:item_frame": 1
+    },
+    "mechanical_nest_crossing_2": {
+     "minecraft:item_frame": 14
+    },
+    "mechanical_nest_crossing_7": {
+     "minecraft:item_frame": 22
+    },
+    "mechanical_nest_crossing_9": {
+     "minecraft:item_frame": 7,
+     "minecraft:creeper": 8
+    },
+    "mechanical_nest_deco_garden_19": {
+     "minecraft:item_frame": 1
+    },
+    "mechanical_nest_deco_garden_4": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_deco_garden_5": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_deco_garden_6": {
+     "minecraft:armor_stand": 1
+    },
+    "mechanical_nest_deco_library_1": {
+     "minecraft:item_frame": 2
+    },
+    "mechanical_nest_deco_library_10": {
+     "minecraft:armor_stand": 1
+    },
+    "mechanical_nest_deco_library_9": {
+     "minecraft:item_frame": 1
+    },
+    "mechanical_nest_deco_machines_0": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_deco_machines_1": {
+     "minecraft:glow_item_frame": 1,
+     "minecraft:armor_stand": 1
+    },
+    "mechanical_nest_deco_machines_19": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_deco_machines_20": {
+     "minecraft:glow_item_frame": 2
+    },
+    "mechanical_nest_deco_machines_21": {
+     "minecraft:item_frame": 2
+    },
+    "mechanical_nest_mecha_10": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_mecha_14": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_mecha_15": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_mecha_16": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_mecha_17": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_mecha_19": {
+     "minecraft:item_frame": 1
+    },
+    "mechanical_nest_mecha_7": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_mecha_9": {
+     "minecraft:glow_item_frame": 1
+    },
+    "mechanical_nest_roof_1": {
+     "minecraft:item_frame": 6
+    },
+    "mechanical_nest_roof_2": {
+     "minecraft:item_frame": 6,
+     "minecraft:glow_squid": 3
+    },
+    "mechanical_nest_rooms_5": {
+     "minecraft:glow_item_frame": 3
+    },
+    "mechanical_nest_rooms_6": {
+     "minecraft:item_frame": 2
+    },
+    "mechanical_nest_rooms_8": {
+     "minecraft:glow_item_frame": 2
+    },
+    "mechanical_nest_towers_7_special": {
+     "minecraft:item_frame": 23
+    }
+   },
+   "totals": {
+    "minecraft:area_effect_cloud": 4,
+    "minecraft:glow_item_frame": 23,
+    "minecraft:painting": 2,
+    "minecraft:item_frame": 101,
+    "minecraft:creeper": 8,
+    "minecraft:armor_stand": 3,
+    "minecraft:glow_squid": 3
+   },
+   "droppableSlots": {
+    "minecraft:glow_squid": 3
+   },
+   "hostileThreats": {
+    "minecraft:creeper": 8
+   },
+   "spawnerTypes": []
+  },
+  "merchant_campsite": {
+   "templates": {
+    "merchant_campsite_villager_normal_0": {
+     "minecraft:villager": 1
+    }
+   },
+   "totals": {
+    "minecraft:villager": 1
+   },
+   "droppableSlots": {
+    "minecraft:villager": 1
+   },
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "mining_system": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "monastery": {
+   "templates": {
+    "iron_golem_normal_0": {
+     "minecraft:iron_golem": 1
+    },
+    "villager_normal_0": {
+     "minecraft:villager": 1
+    }
+   },
+   "totals": {
+    "minecraft:iron_golem": 1,
+    "minecraft:villager": 1
+   },
+   "droppableSlots": {
+    "minecraft:iron_golem": 1,
+    "minecraft:villager": 1
+   },
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "mushroom_house": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "mushroom_mines": {
+   "templates": {
+    "mushroom_mines_skeleton_ranged_0": {
+     "minecraft:skeleton": 1
+    },
+    "mushroom_mines_zombie_armored_0": {
+     "minecraft:zombie": 1
+    },
+    "mushroom_mines_zombie_armored_1": {
+     "minecraft:zombie": 1
+    }
+   },
+   "totals": {
+    "minecraft:skeleton": 1,
+    "minecraft:zombie": 2
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:skeleton": 1,
+    "minecraft:zombie": 2
+   },
+   "spawnerTypes": []
+  },
+  "mushroom_village": {
+   "templates": {
+    "mushroom_village_house_small_7": {
+     "minecraft:turtle": 1
+    }
+   },
+   "totals": {
+    "minecraft:turtle": 1
+   },
+   "droppableSlots": {
+    "minecraft:turtle": 1
+   },
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "mushroom_village_old": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "plague_asylum": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "scorched_mines": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "shiraz_palace": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "small_blimp": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "small_prairie_house": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "thornborn_towers": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "typhon": {
+   "templates": {},
+   "totals": {},
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  },
+  "undead_pirate_ship": {
+   "templates": {
+    "undead_pirate_ship_captain_0": {
+     "minecraft:skeleton": 1
+    },
+    "undead_pirate_ship_ranged_skeleton_0": {
+     "minecraft:skeleton": 1
+    }
+   },
+   "totals": {
+    "minecraft:skeleton": 2
+   },
+   "droppableSlots": {},
+   "hostileThreats": {
+    "minecraft:skeleton": 2
+   },
+   "spawnerTypes": []
+  },
+  "wishing_well": {
+   "templates": {
+    "wishing_well_effect_0_speed": {
+     "minecraft:area_effect_cloud": 1
+    },
+    "wishing_well_effect_1_regen": {
+     "minecraft:area_effect_cloud": 1
+    },
+    "wishing_well_effect_2_wither": {
+     "minecraft:area_effect_cloud": 1
+    },
+    "wishing_well_effect_3_resistance": {
+     "minecraft:area_effect_cloud": 1
+    },
+    "wishing_well_effect_4_haste": {
+     "minecraft:area_effect_cloud": 1
+    }
+   },
+   "totals": {
+    "minecraft:area_effect_cloud": 5
+   },
+   "droppableSlots": {},
+   "hostileThreats": {},
+   "spawnerTypes": []
+  }
+ }
+}

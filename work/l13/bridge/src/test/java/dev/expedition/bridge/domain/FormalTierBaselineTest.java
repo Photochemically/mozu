@@ -125,7 +125,8 @@ class FormalTierBaselineTest {
                 for(int tier=2;tier<=5;tier++) {
                     var tokens=overrides.get(tier);
                     boolean replaces=(name.equals("merchant_campsite") && (tier==2||tier==3))
-                            || (name.equals("monastery") && tier==2);
+                            || (name.equals("monastery") && tier==2)
+                            || (name.equals("greenwood_pub") && tier==2);
                     if(replaces)
                         assertEquals(List.of(EncounterPolicy.HOSTILE_ONLY,EncounterPolicy.HOSTILE_REPLACE),tokens,
                                 name+" tier "+tier+" filters and replaces dropped NPCs");
@@ -138,14 +139,17 @@ class FormalTierBaselineTest {
                 } else if(name.equals("monastery")) {
                     assertEquals(Map.of(2,List.of("minecraft:zombie")),spec.encounterReplacements(),
                             "monastery tier II reuses the runtime-verified zombie replacement roster");
+                } else if(name.equals("greenwood_pub")) {
+                    assertEquals(Map.of(2,List.of("minecraft:zombie")),spec.encounterReplacements(),
+                            "pub tier II mirrors the runtime-verified camp II zombie replacement");
                 } else assertTrue(spec.encounterReplacements().isEmpty(),name+" has no replacement roster yet");
-                // 2026-12-13 production budgets: camp IV/V and monastery III/IV/V; the other NPC
-                // buildings stay drop-only until their budgets are designed.
+                // 2026-12-13/15 production budgets: camp IV/V, monastery III/IV/V and pub III/IV/V;
+                // mushroom village stays drop-only (its turtle slots sit inside pond water).
                 var budgets=spec.encounterBudget();
                 if(name.equals("merchant_campsite"))
                     assertEquals(Set.of(4,5),budgets.keySet(),"camp keeps the runtime-verified I..III rosters, budgets start at IV");
-                else if(name.equals("monastery"))
-                    assertEquals(Set.of(3,4,5),budgets.keySet(),"monastery budgets cover mixed III, elite IV and boss V");
+                else if(name.equals("monastery") || name.equals("greenwood_pub"))
+                    assertEquals(Set.of(3,4,5),budgets.keySet(),name+" budgets cover mixed III, elite IV and boss V");
                 else assertTrue(budgets.isEmpty(),name+" has no production point budget yet");
                 budgets.values().forEach(EncounterPolicy::validateBudget);
             }
@@ -156,6 +160,7 @@ class FormalTierBaselineTest {
         var loaded=load();
         var camp=loaded.entries().get("expedition_bridge:merchant_campsite");
         var monastery=loaded.entries().get("expedition_bridge:monastery");
+        var pub=loaded.entries().get("expedition_bridge:greenwood_pub");
         // IV introduces elites without exceeding the caps; the boss budget is exactly one staged caller.
         for(long seed=1;seed<=40;seed++) {
             var iv=EncounterBudget.select(camp.encounterBudget().get(4),seed,0,10);
@@ -183,11 +188,34 @@ class FormalTierBaselineTest {
                     EncounterBudget.select(monastery.encounterBudget().get(5),seed,0,20).squad(),
                     "monastery V with free positions and no retained enemies selects one staged boss");
         }
+        // 2026-12-14 pub budgets: the tavern keeps two native vindicators (retained threats),
+        // III is a mixed interior squad, IV leads with a bruiser elite, V stages one boss.
+        for(long seed=1;seed<=40;seed++) {
+            var iii=EncounterBudget.select(pub.encounterBudget().get(3),seed,2,18);
+            assertFalse(iii.squad().isEmpty());
+            assertEquals(2,iii.pointsDeducted());
+            assertTrue(iii.usedBudget()<=14);
+            assertTrue(iii.byRole().getOrDefault("melee",0)<=7);
+            assertTrue(iii.byRole().getOrDefault("ranged",0)<=4);
+            assertTrue(iii.byRole().getOrDefault("mobile",0)<=2);
+            var iv=EncounterBudget.select(pub.encounterBudget().get(4),seed,2,18);
+            assertFalse(iv.squad().isEmpty());
+            assertEquals("elite",iv.squadRoles().get(0),"pub IV leads with the reviewed bruiser elite");
+            assertTrue(iv.usedBudget()<=16);
+            assertTrue(iv.byRole().getOrDefault("melee",0)<=5);
+            assertTrue(iv.byRole().getOrDefault("ranged",0)<=4);
+            assertTrue(iv.byRole().getOrDefault("elite",0)<=2);
+            assertEquals(List.of(BossEncounter.CALLER),
+                    EncounterBudget.select(pub.encounterBudget().get(5),seed,2,18).squad(),
+                    "pub V folds the two vindicators and selects one staged boss");
+        }
         // Same seed and inputs never re-roll the production squads.
         var a=EncounterBudget.select(camp.encounterBudget().get(4),20261104L,0,10);
         assertEquals(a,EncounterBudget.select(camp.encounterBudget().get(4),20261104L,0,10));
         var b=EncounterBudget.select(monastery.encounterBudget().get(3),20261104L,0,20);
         assertEquals(b,EncounterBudget.select(monastery.encounterBudget().get(3),20261104L,0,20));
+        var c=EncounterBudget.select(pub.encounterBudget().get(4),20261104L,2,18);
+        assertEquals(c,EncounterBudget.select(pub.encounterBudget().get(4),20261104L,2,18));
     }
 
     @Test void productionMechanicPoolsReferenceTheSharedRegistryAndRespectTheTierIdentity() throws Exception {
@@ -196,14 +224,20 @@ class FormalTierBaselineTest {
         var loaded=load();
         var camp=loaded.entries().get("expedition_bridge:merchant_campsite");
         var monastery=loaded.entries().get("expedition_bridge:monastery");
+        var pub=loaded.entries().get("expedition_bridge:greenwood_pub");
         assertEquals(List.of("armor","tough","frenzy"),camp.encounterBudget().get(4).mechanics(),
                 "camp IV introduces easily readable stat and frenzy mechanics");
         assertEquals(List.of("armor","tough"),monastery.encounterBudget().get(3).mechanics(),
                 "monastery III starts with the two readable stat mechanics");
         assertEquals(List.of("armor","tough","frenzy","guard"),monastery.encounterBudget().get(4).mechanics(),
                 "monastery IV adds the first coordination pair (guard + frenzy)");
+        assertEquals(List.of("armor","tough"),pub.encounterBudget().get(3).mechanics(),
+                "pub III starts with the two readable stat mechanics like the monastery");
+        assertEquals(List.of("armor","tough","frenzy","guard"),pub.encounterBudget().get(4).mechanics(),
+                "pub IV adds coordination mechanics for the interior bouncer squad");
         assertTrue(camp.encounterBudget().get(5).mechanics().isEmpty(),"the staged boss tier stays mechanic-free");
         assertTrue(monastery.encounterBudget().get(5).mechanics().isEmpty());
+        assertTrue(pub.encounterBudget().get(5).mechanics().isEmpty());
         for(var spec:loaded.entries().values())
             for(var budget:spec.encounterBudget().values()) {
                 for(var id:budget.mechanics())assertNotNull(registry.def(id),spec.id()+" references unknown mechanic "+id);
@@ -212,7 +246,8 @@ class FormalTierBaselineTest {
             }
         // Production mechanic draws stay deterministic and capped with the real registry.
         for(long seed=1;seed<=60;seed++) {
-            for(var budget:List.of(camp.encounterBudget().get(4),monastery.encounterBudget().get(3),monastery.encounterBudget().get(4))) {
+            for(var budget:List.of(camp.encounterBudget().get(4),monastery.encounterBudget().get(3),monastery.encounterBudget().get(4),
+                    pub.encounterBudget().get(3),pub.encounterBudget().get(4))) {
                 var plan=EncounterBudget.select(budget,seed,0,10,"default",registry);
                 assertEquals(plan,EncounterBudget.select(budget,seed,0,10,"default",registry));
                 for(int i=0;i<plan.squad().size();i++) {
@@ -221,6 +256,49 @@ class FormalTierBaselineTest {
                 }
             }
         }
+    }
+
+    /** 2026-12-14 ecosystem extension: per-entry respawn_roster overrides stay inside the
+     * reviewed tier rosters and only reweight the effective filter set. */
+    @Test void perContentRespawnRostersStayInsideTheReviewedTierRosters() throws Exception {
+        var loader=getClass().getClassLoader();
+        var urls=Collections.list(loader.getResources("data/expedition_bridge/expedition_dungeons"));
+        assertFalse(urls.isEmpty());
+        var dir=new File(urls.get(0).toURI());
+        var settingsFile=new File(dir,"settings.json");
+        var settings=JsonParser.parseReader(new InputStreamReader(settingsFile.toURI().toURL().openStream(),StandardCharsets.UTF_8)).getAsJsonObject();
+        var roster=InstanceRespawnRoster.read(settings);
+        var globalIds=new HashSet<net.minecraft.resources.ResourceLocation>();
+        roster.pocketByTier().values().forEach(globalIds::addAll);
+        assertFalse(globalIds.isEmpty());
+        Set<String> expected=Set.of("bandit_towers","thornborn_towers","illager_fort","scorched_mines",
+                "mushroom_mines","plague_asylum","coliseum","infested_temple","shiraz_palace");
+        var found=new TreeSet<String>();
+        for(URL url:urls) {
+            var entryDir=new File(url.toURI());
+            for(var file:Objects.requireNonNull(entryDir.listFiles((d,n)->n.endsWith(".json")&&!n.equals("settings.json")&&!n.equals("mechanics.json")))) {
+                var json=JsonParser.parseReader(new InputStreamReader(file.toURI().toURL().openStream(),StandardCharsets.UTF_8)).getAsJsonObject();
+                if(!json.has("respawn_roster"))continue;
+                String name=file.getName().substring(0,file.getName().length()-5);
+                found.add(name);
+                var override=InstanceRespawnRoster.readContentRoster(json,roster.caps());
+                assertNotNull(override);
+                assertTrue(override.filter().isEmpty(),name+" content roster only reweights the global filter in this batch");
+                for(var tier:override.weights().keySet()) {
+                    var effective=roster.pocketByTier().get(tier);
+                    assertNotNull(effective,name+" tier "+tier+" has no global filter to reweight");
+                    assertEquals(effective,override.weights().get(tier).keySet(),
+                            name+" tier "+tier+" must reweight the complete effective filter set");
+                }
+                override.weights().values().forEach(w->assertTrue(globalIds.containsAll(w.keySet())));
+                var merged=roster.withContent(Map.of("expedition_bridge:"+name,override));
+                for(var tier:override.weights().keySet()) {
+                    int peak=override.weights().get(tier).values().stream().mapToInt(Integer::intValue).max().orElse(0);
+                    assertEquals(peak,merged.maxRespawnWeight(tier,null,"expedition_bridge:"+name),name+" tier "+tier);
+                }
+            }
+        }
+        assertEquals(expected,found,"content rosters ship for the reviewed 2026-12-14 batch only");
     }
 
     @Test void environmentsMatchTheDocumentedModesAndDevBaseline() throws Exception {

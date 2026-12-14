@@ -24,5 +24,11 @@
     "rim": 6,
     "foundation_depth": 16,
     "surface": "grass"
+  },
+  "respawn_roster": {
+    "pocket_weights_by_tier": {
+      "4": {"minecraft:zombie": 100, "minecraft:skeleton": 110, "minecraft:spider": 40, "minecraft:cave_spider": 30, "minecraft:witch": 8, "minecraft:creeper": 10},
+      "5": {"minecraft:zombie": 90, "minecraft:skeleton": 120, "minecraft:spider": 40, "minecraft:cave_spider": 30, "minecraft:witch": 10, "minecraft:creeper": 12, "minecraft:enderman": 8}
+    }
   }
 }

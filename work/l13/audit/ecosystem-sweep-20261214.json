@@ -1,0 +1,574 @@
+{
+  "date": "2026-12-14",
+  "scope": "Offline planning sweep over every production dungeon entry (seeds 1..2000), template static inventory and candidate symbiosis/adaptation analysis. No world generated, no runtime results.",
+  "boundaries": {
+    "productionPoolEnabled": false,
+    "worldGenerated": false,
+    "runtimeTested": false,
+    "installed": false
+  },
+  "notes": [
+    "Position counts are documented typical replacement slots (dropped NPC positions); merchant camp 10 and monastery 8 come from prior batch baselines, pub 18 from the template inventory.",
+    "Retained threats are assembly-level estimates; pub keeps two native vindicators. Other buildings without budgets keep their native encounters at every tier.",
+    "Planning stats are pure planning; actual placement may under-fill on unsafe footing and guard/symbiosis refunds depend on real distances."
+  ],
+  "planning": {
+    "greenwood_pub": {
+      "3": {
+        "positions": 18,
+        "retained": 2,
+        "squad": {
+          "mean": 5.94,
+          "min": 3,
+          "max": 9
+        },
+        "usedPoints": {
+          "mean": 14.0,
+          "min": 13,
+          "max": 14
+        },
+        "budgetFillPct": 99.97,
+        "deducted": 2,
+        "roles": {
+          "melee": 3.31,
+          "mobile": 0.82,
+          "ranged": 1.8
+        },
+        "mechanics": {
+          "armor": 1.12,
+          "tough": 0.59
+        },
+        "membersWithMechanicPct": 28.87,
+        "guardiansPerSquad": 0.0,
+        "guardLinksPerSquad": 0.0,
+        "underfillPct": 100.0,
+        "overBudget": 0
+      },
+      "4": {
+        "positions": 18,
+        "retained": 2,
+        "squad": {
+          "mean": 5.03,
+          "min": 3,
+          "max": 9
+        },
+        "usedPoints": {
+          "mean": 16.0,
+          "min": 15,
+          "max": 16
+        },
+        "budgetFillPct": 99.99,
+        "deducted": 2,
+        "roles": {
+          "elite": 1.51,
+          "melee": 2.07,
+          "ranged": 1.44
+        },
+        "mechanics": {
+          "armor": 0.99,
+          "frenzy": 0.34,
+          "guard": 0.09,
+          "tough": 0.55
+        },
+        "membersWithMechanicPct": 39.4,
+        "guardiansPerSquad": 0.09,
+        "guardLinksPerSquad": 0.19,
+        "underfillPct": 100.0,
+        "overBudget": 0
+      },
+      "5": {
+        "positions": 18,
+        "retained": 2,
+        "squad": {
+          "mean": 1.0,
+          "min": 1,
+          "max": 1
+        },
+        "usedPoints": {
+          "mean": 14.0,
+          "min": 14,
+          "max": 14
+        },
+        "budgetFillPct": 100.0,
+        "deducted": 2,
+        "roles": {
+          "boss": 1.0
+        },
+        "mechanics": {},
+        "membersWithMechanicPct": 0.0,
+        "guardiansPerSquad": 0.0,
+        "guardLinksPerSquad": 0.0,
+        "underfillPct": 100.0,
+        "overBudget": 0
+      }
+    },
+    "merchant_campsite": {
+      "4": {
+        "positions": 10,
+        "retained": 0,
+        "squad": {
+          "mean": 4.61,
+          "min": 2,
+          "max": 7
+        },
+        "usedPoints": {
+          "mean": 13.97,
+          "min": 12,
+          "max": 14
+        },
+        "budgetFillPct": 99.81,
+        "deducted": 0,
+        "roles": {
+          "elite": 1.54,
+          "melee": 2.27,
+          "ranged": 0.81
+        },
+        "mechanics": {
+          "armor": 0.85,
+          "frenzy": 0.37,
+          "tough": 0.57
+        },
+        "membersWithMechanicPct": 38.81,
+        "guardiansPerSquad": 0.0,
+        "guardLinksPerSquad": 0.0,
+        "underfillPct": 100.0,
+        "overBudget": 0
+      },
+      "5": {
+        "positions": 10,
+        "retained": 0,
+        "squad": {
+          "mean": 1.0,
+          "min": 1,
+          "max": 1
+        },
+        "usedPoints": {
+          "mean": 10.0,
+          "min": 10,
+          "max": 10
+        },
+        "budgetFillPct": 83.33,
+        "deducted": 0,
+        "roles": {
+          "boss": 1.0
+        },
+        "mechanics": {},
+        "membersWithMechanicPct": 0.0,
+        "guardiansPerSquad": 0.0,
+        "guardLinksPerSquad": 0.0,
+        "underfillPct": 100.0,
+        "overBudget": 0
+      }
+    },
+    "monastery": {
+      "3": {
+        "positions": 8,
+        "retained": 0,
+        "squad": {
+          "mean": 5.93,
+          "min": 3,
+          "max": 8
+        },
+        "usedPoints": {
+          "mean": 11.99,
+          "min": 10,
+          "max": 12
+        },
+        "budgetFillPct": 99.92,
+        "deducted": 0,
+        "roles": {
+          "melee": 3.3,
+          "mobile": 0.82,
+          "ranged": 1.81
+        },
+        "mechanics": {
+          "armor": 1.12,
+          "tough": 0.59
+        },
+        "membersWithMechanicPct": 28.89,
+        "guardiansPerSquad": 0.0,
+        "guardLinksPerSquad": 0.0,
+        "underfillPct": 92.75,
+        "overBudget": 0
+      },
+      "4": {
+        "positions": 8,
+        "retained": 0,
+        "squad": {
+          "mean": 5.03,
+          "min": 3,
+          "max": 8
+        },
+        "usedPoints": {
+          "mean": 14.0,
+          "min": 13,
+          "max": 14
+        },
+        "budgetFillPct": 99.98,
+        "deducted": 0,
+        "roles": {
+          "elite": 1.51,
+          "melee": 2.11,
+          "ranged": 1.42
+        },
+        "mechanics": {
+          "armor": 0.99,
+          "frenzy": 0.34,
+          "guard": 0.09,
+          "tough": 0.56
+        },
+        "membersWithMechanicPct": 39.45,
+        "guardiansPerSquad": 0.09,
+        "guardLinksPerSquad": 0.19,
+        "underfillPct": 99.15,
+        "overBudget": 0
+      },
+      "5": {
+        "positions": 8,
+        "retained": 0,
+        "squad": {
+          "mean": 1.0,
+          "min": 1,
+          "max": 1
+        },
+        "usedPoints": {
+          "mean": 12.0,
+          "min": 12,
+          "max": 12
+        },
+        "budgetFillPct": 85.71,
+        "deducted": 0,
+        "roles": {
+          "boss": 1.0
+        },
+        "mechanics": {},
+        "membersWithMechanicPct": 0.0,
+        "guardiansPerSquad": 0.0,
+        "guardLinksPerSquad": 0.0,
+        "underfillPct": 100.0,
+        "overBudget": 0
+      }
+    }
+  },
+  "templateStatic": {
+    "abandoned_temple": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {
+        "minecraft:illusioner": 1,
+        "minecraft:skeleton": 2
+      },
+      "spawnerTypes": []
+    },
+    "bandit_towers": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "bandit_village": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {
+        "minecraft:husk": 1,
+        "minecraft:skeleton": 1
+      },
+      "spawnerTypes": []
+    },
+    "bathhouse": {
+      "droppableSlots": {
+        "minecraft:tropical_fish": 3
+      },
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "ceryneian_hind": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "coliseum": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {
+        "minecraft:skeleton": 1
+      },
+      "spawnerTypes": []
+    },
+    "fishing_hut": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "giant_mushroom": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "greenwood_pub": {
+      "droppableSlots": {
+        "minecraft:villager": 18
+      },
+      "hostileTemplateTotals": {
+        "minecraft:vindicator": 2
+      },
+      "spawnerTypes": []
+    },
+    "illager_campsite": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {
+        "minecraft:pillager": 2,
+        "minecraft:vindicator": 1,
+        "minecraft:zombie_villager": 1
+      },
+      "spawnerTypes": []
+    },
+    "illager_fort": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {
+        "minecraft:evoker": 1,
+        "minecraft:illusioner": 1,
+        "minecraft:pillager": 1,
+        "minecraft:vindicator": 1
+      },
+      "spawnerTypes": []
+    },
+    "illager_windmill": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {
+        "minecraft:pillager": 2,
+        "minecraft:vindicator": 1,
+        "minecraft:witch": 1,
+        "minecraft:zombie_villager": 10
+      },
+      "spawnerTypes": []
+    },
+    "infested_temple": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "jungle_tree_house": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {
+        "minecraft:husk": 1,
+        "minecraft:skeleton": 1
+      },
+      "spawnerTypes": []
+    },
+    "lighthouse": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "mechanical_nest": {
+      "droppableSlots": {
+        "minecraft:glow_squid": 3
+      },
+      "hostileTemplateTotals": {
+        "minecraft:creeper": 8
+      },
+      "spawnerTypes": []
+    },
+    "merchant_campsite": {
+      "droppableSlots": {
+        "minecraft:villager": 1
+      },
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "monastery": {
+      "droppableSlots": {
+        "minecraft:iron_golem": 1,
+        "minecraft:villager": 1
+      },
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "mushroom_house": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "mushroom_mines": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {
+        "minecraft:skeleton": 1,
+        "minecraft:zombie": 2
+      },
+      "spawnerTypes": []
+    },
+    "mushroom_village": {
+      "droppableSlots": {
+        "minecraft:turtle": 1
+      },
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "native_cage_monolithless": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "native_chain_t": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "plague_asylum": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "scorched_mines": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "shiraz_palace": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "small_blimp": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "small_prairie_house": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "thornborn_towers": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "typhon": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    },
+    "wishing_well": {
+      "droppableSlots": {},
+      "hostileTemplateTotals": {},
+      "spawnerTypes": []
+    }
+  },
+  "tierShapes": {
+    "greenwood_pub": {
+      "3": {
+        "mechanicPct": 28.87,
+        "bossTier": false,
+        "usedMean": 14.0
+      },
+      "4": {
+        "mechanicPct": 39.4,
+        "bossTier": false,
+        "usedMean": 16.0
+      },
+      "5": {
+        "mechanicPct": 0.0,
+        "bossTier": true,
+        "usedMean": 14.0
+      }
+    },
+    "merchant_campsite": {
+      "4": {
+        "mechanicPct": 38.81,
+        "bossTier": false,
+        "usedMean": 13.97
+      },
+      "5": {
+        "mechanicPct": 0.0,
+        "bossTier": true,
+        "usedMean": 10.0
+      }
+    },
+    "monastery": {
+      "3": {
+        "mechanicPct": 28.89,
+        "bossTier": false,
+        "usedMean": 11.99
+      },
+      "4": {
+        "mechanicPct": 39.45,
+        "bossTier": false,
+        "usedMean": 14.0
+      },
+      "5": {
+        "mechanicPct": 0.0,
+        "bossTier": true,
+        "usedMean": 12.0
+      }
+    }
+  },
+  "tierInversions": [],
+  "candidates": {
+    "monastery_iii+armor+tough+adaptation": {
+      "memberMechanicPct": 41.35,
+      "plannedPairsPerSquad": 0.0,
+      "symbiosisSlotsPerSquad": 0.0,
+      "overBudget": 0,
+      "mechanicDrawsPerSquad": {
+        "adaptation": 0.96,
+        "armor": 0.8,
+        "tough": 0.43
+      }
+    },
+    "monastery_iii+armor+tough+symbiosis": {
+      "memberMechanicPct": 27.91,
+      "plannedPairsPerSquad": 0.16,
+      "symbiosisSlotsPerSquad": 0.16,
+      "overBudget": 0,
+      "mechanicDrawsPerSquad": {
+        "armor": 0.84,
+        "symbiosis": 0.16,
+        "tough": 0.46
+      }
+    },
+    "monastery_iii+armor+tough+symbiosis+adaptation": {
+      "memberMechanicPct": 37.65,
+      "plannedPairsPerSquad": 0.1,
+      "symbiosisSlotsPerSquad": 0.1,
+      "overBudget": 0,
+      "mechanicDrawsPerSquad": {
+        "adaptation": 0.79,
+        "armor": 0.61,
+        "symbiosis": 0.1,
+        "tough": 0.35
+      }
+    },
+    "pub_iii+armor+tough+adaptation": {
+      "memberMechanicPct": 41.32,
+      "plannedPairsPerSquad": 0.0,
+      "symbiosisSlotsPerSquad": 0.0,
+      "overBudget": 0,
+      "mechanicDrawsPerSquad": {
+        "adaptation": 0.95,
+        "armor": 0.8,
+        "tough": 0.43
+      }
+    },
+    "pub_iii+armor+tough+symbiosis": {
+      "memberMechanicPct": 27.89,
+      "plannedPairsPerSquad": 0.16,
+      "symbiosisSlotsPerSquad": 0.16,
+      "overBudget": 0,
+      "mechanicDrawsPerSquad": {
+        "armor": 0.84,
+        "symbiosis": 0.16,
+        "tough": 0.46
+      }
+    },
+    "pub_iii+armor+tough+symbiosis+adaptation": {
+      "memberMechanicPct": 37.63,
+      "plannedPairsPerSquad": 0.1,
+      "symbiosisSlotsPerSquad": 0.1,
+      "overBudget": 0,
+      "mechanicDrawsPerSquad": {
+        "adaptation": 0.79,
+        "armor": 0.61,
+        "symbiosis": 0.1,
+        "tough": 0.35
+      }
+    }
+  }
+}

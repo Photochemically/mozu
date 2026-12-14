@@ -28,12 +28,15 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         var weights=new ArrayList<Integer>();
         if(root.has("unstable_tier_weights"))for(var v:root.getAsJsonArray("unstable_tier_weights"))weights.add(v.getAsBigDecimal().intValueExact());
         var entries=new ArrayList<DungeonSpec>();
+        var rawEntries=new LinkedHashMap<String,JsonObject>();
         var mechanicsResource=resources.get(ResourceLocation.parse("expedition_bridge:mechanics"));
         MechanicRegistry mechanics=mechanicsResource==null ? MechanicRegistry.EMPTY
                 : MechanicRegistry.read(mechanicsResource.getAsJsonObject());
         resources.forEach((id,value)->{
-            if(!id.toString().equals("expedition_bridge:settings") && !id.toString().equals("expedition_bridge:mechanics"))
+            if(!id.toString().equals("expedition_bridge:settings") && !id.toString().equals("expedition_bridge:mechanics")) {
+                rawEntries.put(id.toString(),value.getAsJsonObject());
                 entries.add(DungeonSpecJson.read(id.toString(),value.getAsJsonObject()));
+            }
         });
         var roster=InstanceRespawnRoster.read(root);
         roster.pocketByTier().values().forEach(DungeonCatalogLoader::validateEntityIds);
@@ -55,6 +58,19 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
             validateBudgetMechanics(cfg,mechanics);
         });
         validateEntityIds(mechanics.nativeIds().stream().map(ResourceLocation::parse).toList());
+        // Per-content respawn rosters (2026-12-14 ecosystem extension): optional entry-level
+        // filter/weights/caps sections parsed from the raw JSON, layered above door and global.
+        var contentRosters=new LinkedHashMap<String,InstanceRespawnRoster.DoorRoster>();
+        for(var raw:rawEntries.entrySet()) {
+            var contentRoster=InstanceRespawnRoster.readContentRoster(raw.getValue(),roster.caps());
+            if(contentRoster!=null) {
+                if(contentRoster.caps()!=null)validateEntityIds(contentRoster.caps().perEntity().keySet());
+                contentRoster.filter().values().forEach(DungeonCatalogLoader::validateEntityIds);
+                contentRoster.weights().values().forEach(contentWeights->validateEntityIds(contentWeights.keySet()));
+                contentRosters.put(raw.getKey(),contentRoster);
+            }
+        }
+        roster=roster.withContent(contentRosters);
         var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root),mechanics); // Validate completely before replacing the previous snapshot.
         if(dev.expedition.bridge.worldgen.NaturalEntryConfig.enabled() && (!enabled || !candidate.hasExclusivePools()))
             throw new IllegalArgumentException("Natural entrances require an enabled catalog and both exclusive pools");

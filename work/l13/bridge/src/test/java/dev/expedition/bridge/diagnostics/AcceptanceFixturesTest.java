@@ -33,6 +33,9 @@ class AcceptanceFixturesTest {
                 else if(Set.of("monastery_ii","monastery_iii","monastery_iv","monastery_v").contains(f.id()))
                     assertEquals("expedition_bridge:monastery",record.selection().content().id(),
                             "the reuse gate pins the current production monastery entry");
+                else if(Set.of("pub_iii","pub_iv","pub_v").contains(f.id()))
+                    assertEquals("expedition_bridge:greenwood_pub",record.selection().content().id(),
+                            "the tavern gates pin the current production pub entry");
                 else if(f.door().exclusive())assertEquals("expedition_bridge:"+(f.door()==NaturalEntryPlan.Type.EMBER?"illager_fort":"bandit_towers"),record.selection().content().id());
                 else assertTrue(record.selection().content().id().startsWith("expedition_bridge:acceptance/"));}
             data.add(record);

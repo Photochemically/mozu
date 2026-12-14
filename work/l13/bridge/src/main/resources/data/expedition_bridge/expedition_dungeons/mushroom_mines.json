@@ -25,5 +25,12 @@
     "foundation_depth": 16,
     "surface": "grass",
     "entry_mode": "start_mine"
+  },
+  "respawn_roster": {
+    "pocket_weights_by_tier": {
+      "3": {"minecraft:zombie": 120, "minecraft:skeleton": 80, "minecraft:spider": 40, "minecraft:cave_spider": 25},
+      "4": {"minecraft:zombie": 100, "minecraft:skeleton": 90, "minecraft:spider": 40, "minecraft:cave_spider": 30, "minecraft:witch": 8, "minecraft:creeper": 10},
+      "5": {"minecraft:zombie": 90, "minecraft:skeleton": 100, "minecraft:spider": 40, "minecraft:cave_spider": 30, "minecraft:witch": 10, "minecraft:creeper": 12, "minecraft:enderman": 6}
+    }
   }
 }

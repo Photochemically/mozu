@@ -51,6 +51,7 @@ public final class PocketSpawnWatch {
     private final int biomeWeight;
     private final int targetWeight;
     private final String door;
+    private final String content;
     private final int totalCap, typeCap;
     private Long endTick;
     private String stopReason;
@@ -86,11 +87,12 @@ public final class PocketSpawnWatch {
         var roster = DungeonCatalogLoader.current().respawnRoster();
         int tier = portal.effectiveTier();
         door=InstanceSpawnGuard.doorKey(portal);
-        initialRoster = !roster.filtersPocket(tier,door) ? "UNCONFIGURED" :
-                roster.allowsPocketRespawn(tier,door,scope.entityType()) ? "ALLOW" : "DENY";
-        targetWeight=roster.targetWeight(tier,door,scope.entityType());
-        totalCap=roster.capsFor(door).tierLimit(tier);
-        typeCap=roster.capsFor(door).entityLimit(scope.entityType());
+        content=InstanceSpawnGuard.contentKey(portal);
+        initialRoster = !roster.filtersPocket(tier,door,content) ? "UNCONFIGURED" :
+                roster.allowsPocketRespawn(tier,door,content,scope.entityType()) ? "ALLOW" : "DENY";
+        targetWeight=roster.targetWeight(tier,door,content,scope.entityType());
+        totalCap=roster.capsFor(door,content).tierLimit(tier);
+        typeCap=roster.capsFor(door,content).entityLimit(scope.entityType());
         biomeWeight = level.getBiome(sample).value().getMobSettings().getMobs(type.getCategory()).unwrap().stream()
                 .filter(entry -> entry.type == type).mapToInt(entry -> entry.getWeight().asInt()).sum();
     }
@@ -129,6 +131,7 @@ public final class PocketSpawnWatch {
         json.addProperty("rosterAtStart", w.initialRoster);
         json.addProperty("biomeWeightAtStart", w.biomeWeight);
         json.addProperty("doorOverride",w.door);
+        json.addProperty("contentOverride",w.content);
         json.addProperty("targetWeight",w.targetWeight);
         json.addProperty("totalCap",w.totalCap);
         json.addProperty("typeCap",w.typeCap);

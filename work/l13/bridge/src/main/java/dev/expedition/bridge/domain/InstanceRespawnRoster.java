@@ -21,7 +21,11 @@ import java.util.*;
  * </ol>
  *
  * <p>{@code by_door} overrides apply per field (filter/weights/cap) for the exclusive ember and
- * echo doors and fall back to the plain tiers for anything not overridden.</p>
+ * echo doors and fall back to the plain tiers for anything not overridden. {@code by_content}
+ * overrides are even more specific: a dungeon entry may declare its own per-tier weights,
+ * filters or caps through the optional {@code respawn_roster} section of its catalog JSON
+ * (2026-12-14 ecosystem extension). The lookup chain per field is
+ * content → door → global tier; unconfigured levels fall through unchanged.</p>
  */
 public final class InstanceRespawnRoster {
     public static final ResourceLocation MONOLITH = ResourceLocation.parse("dimdoors:monolith");
@@ -46,6 +50,7 @@ public final class InstanceRespawnRoster {
     private final Map<Integer,Map<ResourceLocation,Integer>> pocketWeightsByTier;
     private final Caps caps;
     private final Map<String,DoorRoster> byDoor;
+    private final Map<String,DoorRoster> byContent;
     private final Set<ResourceLocation> limbo;
     private final boolean limboConfigured;
 
@@ -58,12 +63,19 @@ public final class InstanceRespawnRoster {
 
     public InstanceRespawnRoster(Map<Integer,Set<ResourceLocation>> pocketByTier,Map<Integer,Map<ResourceLocation,Integer>> weights,
                                  Caps caps,Map<String,DoorRoster> byDoor,Set<ResourceLocation> limbo,boolean limboConfigured) {
+        this(pocketByTier,weights,caps,byDoor,Map.of(),limbo,limboConfigured);
+    }
+
+    public InstanceRespawnRoster(Map<Integer,Set<ResourceLocation>> pocketByTier,Map<Integer,Map<ResourceLocation,Integer>> weights,
+                                 Caps caps,Map<String,DoorRoster> byDoor,Map<String,DoorRoster> byContent,
+                                 Set<ResourceLocation> limbo,boolean limboConfigured) {
         var copied=new HashMap<Integer,Set<ResourceLocation>>();
         pocketByTier.forEach((tier,ids)->copied.put(tier,Set.copyOf(ids)));
         this.pocketByTier=Map.copyOf(copied);
         this.pocketWeightsByTier=copyWeights(weights);
         this.caps=Objects.requireNonNull(caps);
         this.byDoor=copyDoors(byDoor);
+        this.byContent=copyDoors(byContent);
         this.limboConfigured=limboConfigured;
         this.limbo=Set.copyOf(Objects.requireNonNull(limbo));
         validate();
@@ -89,21 +101,46 @@ public final class InstanceRespawnRoster {
         for(var door:byDoor.entrySet()) {
             if(!door.getKey().equals("ember") && !door.getKey().equals("echo"))
                 throw new IllegalArgumentException("Unknown respawn door override: "+door.getKey());
-            var r=door.getValue();
-            for(var entry:r.filter().entrySet()) {
-                int tier=entry.getKey();
-                if(tier<0 || tier>5)throw new IllegalArgumentException("Door roster tier outside 0..5: "+tier);
-                var w=r.weights().get(tier);
-                if(w!=null && !entry.getValue().equals(w.keySet()))
-                    throw new IllegalArgumentException("Door "+door.getKey()+" tier "+tier+" weights must match the roster entity set");
-                if(w!=null && w.values().stream().anyMatch(v->v<1))
-                    throw new IllegalArgumentException("Door "+door.getKey()+" tier "+tier+" needs positive weights");
-            }
-            for(var entry:r.weights().entrySet()) {
+            validateOverrides("Door "+door.getKey(),door.getValue());
+        }
+        for(var content:byContent.entrySet()) {
+            if(content.getKey()==null || content.getKey().isBlank())
+                throw new IllegalArgumentException("Content roster needs a dungeon entry id");
+            validateOverrides("Content "+content.getKey(),content.getValue(),true);
+        }
+    }
+
+    /** Shared per-scope validation: tiers in range, weights match the effective filter, values positive. */
+    private void validateOverrides(String scope,DoorRoster r) { validateOverrides(scope,r,false); }
+
+    private void validateOverrides(String scope,DoorRoster r,boolean contentScope) {
+        for(var entry:r.filter().entrySet()) {
+            int tier=entry.getKey();
+            if(tier<0 || tier>5)throw new IllegalArgumentException(scope+" roster tier outside 0..5: "+tier);
+            var w=r.weights().get(tier);
+            if(w!=null && !entry.getValue().equals(w.keySet()))
+                throw new IllegalArgumentException(scope+" tier "+tier+" weights must match the roster entity set");
+            if(w!=null && w.values().stream().anyMatch(v->v<1))
+                throw new IllegalArgumentException(scope+" tier "+tier+" needs positive weights");
+        }
+        for(var entry:r.weights().entrySet()) {
+            int tier=entry.getKey();
+            if(entry.getValue().values().stream().anyMatch(v->v<1))
+                throw new IllegalArgumentException(scope+" weights must be positive for tier "+tier);
+            if(contentScope) {
+                // A content override applies under any door: its weights must match every filter
+                // that can be effective for that tier (each door filter plus the global one).
+                var possible=new LinkedHashSet<Set<ResourceLocation>>();
+                for(var door:byDoor.values())if(door.filter().containsKey(tier))possible.add(door.filter().get(tier));
+                if(possible.isEmpty())possible.add(pocketByTier.get(tier));
+                for(var effective:possible)
+                    if(effective==null || !effective.equals(entry.getValue().keySet()))
+                        throw new IllegalArgumentException(scope+" weights must match every effective filter set for tier "+tier);
+            } else {
                 // Weight overrides without a filter override fall back to the plain tier filter.
-                var effective=r.filter().containsKey(entry.getKey())?r.filter().get(entry.getKey()):pocketByTier.get(entry.getKey());
-                if(effective==null || !effective.equals(entry.getValue().keySet()) || entry.getValue().values().stream().anyMatch(v->v<1))
-                    throw new IllegalArgumentException("Door "+door.getKey()+" weights must match the effective filter set for tier "+entry.getKey());
+                var effective=r.filter().containsKey(tier)?r.filter().get(tier):pocketByTier.get(tier);
+                if(effective==null || !effective.equals(entry.getValue().keySet()))
+                    throw new IllegalArgumentException(scope+" weights must match the effective filter set for tier "+tier);
             }
         }
     }
@@ -120,35 +157,53 @@ public final class InstanceRespawnRoster {
         return Map.copyOf(out);
     }
 
-    /** Filter check for a plain tier (no door override). */
+    /** Filter check for a plain tier (no door or content override). */
     public boolean allowsPocketRespawn(int tier,ResourceLocation type) {
-        return allowsPocketRespawn(tier,null,type);
+        return allowsPocketRespawn(tier,null,null,type);
     }
 
     /** Filter check with door overrides: the door filter replaces the plain one when present. */
     public boolean allowsPocketRespawn(int tier,String door,ResourceLocation type) {
-        var filter=doorFilter(tier,door);
+        return allowsPocketRespawn(tier,door,null,type);
+    }
+
+    /** Filter check with content and door overrides: content → door → global tier. */
+    public boolean allowsPocketRespawn(int tier,String door,String content,ResourceLocation type) {
+        var filter=scopedFilter(tier,door,content);
         return filter!=null && filter.contains(type);
     }
 
-    public boolean filtersPocket(int tier) { return filtersPocket(tier,null); }
-    public boolean filtersPocket(int tier,String door) { return doorFilter(tier,door)!=null; }
+    public boolean filtersPocket(int tier) { return filtersPocket(tier,null,null); }
+    public boolean filtersPocket(int tier,String door) { return filtersPocket(tier,door,null); }
+    public boolean filtersPocket(int tier,String door,String content) { return scopedFilter(tier,door,content)!=null; }
 
     /** Zero when no explicit target is configured. */
     public int targetWeight(int tier,String door,ResourceLocation type) {
-        var weights=doorWeights(tier,door);
-        return weights==null || !allowsPocketRespawn(tier,door,type)?0:weights.getOrDefault(type,0);
+        return targetWeight(tier,door,null,type);
+    }
+
+    public int targetWeight(int tier,String door,String content,ResourceLocation type) {
+        var weights=scopedWeights(tier,door,content);
+        return weights==null || !allowsPocketRespawn(tier,door,content,type)?0:weights.getOrDefault(type,0);
     }
 
     public int respawnWeight(int tier,String door,ResourceLocation type) {
-        var weights=doorWeights(tier,door);
+        return respawnWeight(tier,door,null,type);
+    }
+
+    public int respawnWeight(int tier,String door,String content,ResourceLocation type) {
+        var weights=scopedWeights(tier,door,content);
         if(weights==null)return 1;
         return weights.getOrDefault(type,1);
     }
 
     /** Maximum configured target for a simulation with uniform proposals. */
     public int maxRespawnWeight(int tier,String door) {
-        var weights=doorWeights(tier,door);
+        return maxRespawnWeight(tier,door,null);
+    }
+
+    public int maxRespawnWeight(int tier,String door,String content) {
+        var weights=scopedWeights(tier,door,content);
         if(weights==null || weights.isEmpty())return 1;
         return weights.values().stream().mapToInt(Integer::intValue).max().orElse(1);
     }
@@ -156,11 +211,15 @@ public final class InstanceRespawnRoster {
     /** Vanilla already picked by biome weight. Correct the proposal distribution once.
      * Absent candidates cannot spawn and must not slow down candidates that do exist. */
     public Map<ResourceLocation,Double> admissionRates(int tier,String door,Map<ResourceLocation,Integer> biome) {
-        var weights=doorWeights(tier,door);
+        return admissionRates(tier,door,null,biome);
+    }
+
+    public Map<ResourceLocation,Double> admissionRates(int tier,String door,String content,Map<ResourceLocation,Integer> biome) {
+        var weights=scopedWeights(tier,door,content);
         if(weights==null || weights.isEmpty())return Map.of();
         var rates=new HashMap<ResourceLocation,Double>();
         double peak=0;
-        for(var type:countedTypes(tier,door)) {
+        for(var type:countedTypes(tier,door,content)) {
             int ticket=biome.getOrDefault(type,0);
             if(ticket<=0)continue;
             double relative=(double)weights.getOrDefault(type,ticket)/ticket;
@@ -187,6 +246,14 @@ public final class InstanceRespawnRoster {
     }
 
     public Caps capsFor(String door) {
+        return capsFor(door,null);
+    }
+
+    public Caps capsFor(String door,String content) {
+        if(content!=null) {
+            var r=byContent.get(content);
+            if(r!=null && r.caps()!=null)return r.caps();
+        }
         if(door!=null) {
             var r=byDoor.get(door);
             if(r!=null && r.caps()!=null)return r.caps();
@@ -196,7 +263,11 @@ public final class InstanceRespawnRoster {
 
     /** Eligible natural candidates. Other enemies can still occupy concurrent slots. */
     public Set<ResourceLocation> countedTypes(int tier,String door) {
-        var filter=doorFilter(tier,door);
+        return countedTypes(tier,door,null);
+    }
+
+    public Set<ResourceLocation> countedTypes(int tier,String door,String content) {
+        var filter=scopedFilter(tier,door,content);
         return filter==null ? Set.of() : filter;
     }
 
@@ -210,9 +281,14 @@ public final class InstanceRespawnRoster {
     public Map<Integer,Map<ResourceLocation,Integer>> pocketWeightsByTier() { return pocketWeightsByTier; }
     public Caps caps() { return caps; }
     public Map<String,DoorRoster> byDoor() { return byDoor; }
+    public Map<String,DoorRoster> byContent() { return byContent; }
     public Set<ResourceLocation> limbo() { return limbo; }
 
-    private Set<ResourceLocation> doorFilter(int tier,String door) {
+    private Set<ResourceLocation> scopedFilter(int tier,String door,String content) {
+        if(content!=null) {
+            var r=byContent.get(content);
+            if(r!=null && r.filter().containsKey(tier))return r.filter().get(tier);
+        }
         if(door!=null) {
             var r=byDoor.get(door);
             if(r!=null && r.filter().containsKey(tier))return r.filter().get(tier);
@@ -220,12 +296,29 @@ public final class InstanceRespawnRoster {
         return pocketByTier.get(tier);
     }
 
-    private Map<ResourceLocation,Integer> doorWeights(int tier,String door) {
+    private Map<ResourceLocation,Integer> scopedWeights(int tier,String door,String content) {
+        if(content!=null) {
+            var r=byContent.get(content);
+            if(r!=null && r.weights().containsKey(tier))return r.weights().get(tier);
+        }
         if(door!=null) {
             var r=byDoor.get(door);
             if(r!=null && r.weights().containsKey(tier))return r.weights().get(tier);
         }
         return pocketWeightsByTier.get(tier);
+    }
+
+    /**
+     * Attaches per-content overrides parsed from the dungeon entry JSONs. Used by the catalog
+     * loader after settings-level parsing: entries may declare an optional {@code respawn_roster}
+     * section with the same shape as the door overrides. Content ids that do not match a loaded
+     * entry are still validated structurally but simply never consulted.
+     */
+    public InstanceRespawnRoster withContent(Map<String,DoorRoster> overrides) {
+        if(overrides==null || overrides.isEmpty())return this;
+        var merged=new HashMap<>(byContent);
+        merged.putAll(overrides);
+        return new InstanceRespawnRoster(pocketByTier,pocketWeightsByTier,caps,byDoor,merged,limbo,limboConfigured);
     }
 
     /**
@@ -343,5 +436,39 @@ public final class InstanceRespawnRoster {
             out.add(id);
         }
         return out;
+    }
+
+    /**
+     * Parses the optional {@code respawn_roster} section of one dungeon entry JSON (2026-12-14
+     * ecosystem extension). The shape matches the door overrides: optional per-tier filter,
+     * optional per-tier weights and an optional cap block. A missing section yields null and
+     * the entry keeps the door/global behavior. Malformed tiers, ids or weights are rejected.
+     */
+    public static DoorRoster readContentRoster(JsonObject entry,Caps base) {
+        if(entry==null || !entry.has("respawn_roster"))return null;
+        var section=entry.getAsJsonObject("respawn_roster");
+        var filter=new HashMap<Integer,Set<ResourceLocation>>();
+        if(section.has("pocket_by_tier")) {
+            for(var tierEntry:section.getAsJsonObject("pocket_by_tier").entrySet())
+                filter.put(readTier(tierEntry.getKey()),readIds(tierEntry.getValue(),"respawn_roster.pocket_by_tier."+tierEntry.getKey()));
+        }
+        var weights=new HashMap<Integer,Map<ResourceLocation,Integer>>();
+        if(section.has("pocket_weights_by_tier")) {
+            for(var tierEntry:section.getAsJsonObject("pocket_weights_by_tier").entrySet()) {
+                int tier=readTier(tierEntry.getKey());
+                if(!tierEntry.getValue().isJsonObject())throw new IllegalArgumentException("Content tier weights must be an object: "+tier);
+                var w=new LinkedHashMap<ResourceLocation,Integer>();
+                for(var item:tierEntry.getValue().getAsJsonObject().entrySet()) {
+                    var id=ResourceLocation.tryParse(item.getKey());
+                    if(id==null || !item.getValue().isJsonPrimitive())
+                        throw new IllegalArgumentException("Invalid content weight entry: "+item.getKey());
+                    w.put(id,positive(item.getValue()));
+                }
+                weights.put(tier,w);
+            }
+        }
+        Caps caps=null;
+        if(section.has("respawn_cap"))caps=readCaps(section,base);
+        return new DoorRoster(filter,weights,caps);
     }
 }

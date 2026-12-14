@@ -1,0 +1,45 @@
+{
+ "date": "2026-12-14",
+ "baseCommit": "1374de7",
+ "scope": "L13 dungeon ecosystem extension: greenwood pub production budgets (II replacement roster, III/IV/V point budgets with shared mechanics), per-content respawn roster overrides for nine hostile buildings, and the quantified offline ecosystem sweep (planning x template-static layers, symbiosis/adaptation candidate analysis).",
+ "gradle": "8.8",
+ "forge": "1.20.1-47.4.10",
+ "java": 17,
+ "task": "build --offline (compileJava, test, jar, reobfJar)",
+ "result": "SUCCESS",
+ "tests": {
+  "targetedBeforeSweep": 38,
+  "full": {
+   "suites": 162,
+   "tests": 839,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+ "bytes": 1262544,
+ "sha256": "890e21672dd7176aeeae3418e39646195ec8b98a836674bd0a313bad73f0a98a",
+ "saveSchema": 7,
+ "changes": [
+  "greenwood_pub: tier II hostile_replace [zombie]; tier III 14-point melee/ranged/mobile budget with armor+tough; tier IV 16-point elite-led budget with armor/tough/frenzy/guard; tier V 14-point staged boss folding the two native vindicators",
+  "InstanceRespawnRoster: per-content override layer (filter/weights/caps) with content -> door -> global lookup chain and strict weight-to-filter validation across every possible effective filter",
+  "DungeonCatalogLoader: parse and validate optional respawn_roster sections of dungeon entry JSONs",
+  "InstanceSpawnGuard/PocketSpawnWatch: thread the selected content id through natural respawn and summon-quota roster queries; watch snapshots record contentOverride",
+  "Content respawn weight profiles for bandit_towers, thornborn_towers, illager_fort, scorched_mines, mushroom_mines, plague_asylum, coliseum, infested_temple, shiraz_palace (tiers 3..5)",
+  "EcosystemSweepTest: quantified offline sweep (seeds 1..2000) over every production entry with budget, template static profiles, tier inversion flags and symbiosis/adaptation candidate simulation; writes build/reports/ecosystem-sweep-20261214.json",
+  "Acceptance fixtures pub_iii/pub_iv/pub_v pin the packaged pub entry",
+  "Committed template inventory audit-ecosystem-inventory.cjs + ecosystem-template-inventory-20261214.json"
+ ],
+ "installed": false,
+ "runtimeTested": false,
+ "worldGenerated": false,
+ "productionRosterChanged": true,
+ "formalSwitches": "closed",
+ "pending": [
+  "Pub II 17-18 zombie replacements and pub III/IV/V squads need the isolated field batch (positions, interiors, native vindicators and spawners)",
+  "Content respawn weight profiles change natural respawn composition only; runtime confirmation via PocketSpawnWatch evidence",
+  "Symbiosis/adaptation remain outside production configs; candidate rates recorded in the sweep report",
+  "Hostile buildings without droppable NPCs keep native encounters at every tier; extra squad sites are a separate design batch"
+ ]
+}
