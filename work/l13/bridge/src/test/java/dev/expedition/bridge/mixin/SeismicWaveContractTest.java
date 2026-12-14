@@ -46,10 +46,7 @@ class SeismicWaveContractTest {
         assertEquals(count,m.size(),name);
         String site="L"+m.get(0).owner+";"+name+m.get(0).desc;
         assertTrue(m.stream().allMatch(i->site.equals("L"+i.owner+";"+i.name+i.desc)));
-        var node=new ClassNode();
-        try(var in=SeismicWaveContractTest.class.getResourceAsStream(hook+".class")) {
-            new ClassReader(Objects.requireNonNull(in)).accept(node,0);
-        }
+        var node=readOwn(hook);
         var redirects=node.methods.stream().filter(h->h.visibleAnnotations!=null)
                 .flatMap(h->h.visibleAnnotations.stream()).filter(a->a.desc.endsWith("/Redirect;")).toList();
         assertTrue(redirects.stream().anyMatch(a->{
@@ -57,6 +54,31 @@ class SeismicWaveContractTest {
             return at.values.contains(site);
         }),hook+" missing "+site);
         assertTrue(java.nio.file.Files.readString(Path.of("src/main/resources/expedition_bridge.mixins.json")).contains("\""+hook+"\""));
+    }
+
+    /** Same pinning for the P2 cancel guards, which inject at the native removal calls. */
+    private static void inject(String hook,MethodNode target,String name,int count) throws Exception {
+        var m=calls(target).stream().filter(call->call.name.equals(name)).toList();
+        assertEquals(count,m.size(),name);
+        String site="L"+m.get(0).owner+";"+name+m.get(0).desc;
+        assertTrue(m.stream().allMatch(i->site.equals("L"+i.owner+";"+i.name+i.desc)));
+        var node=readOwn(hook);
+        var injects=node.methods.stream().filter(h->h.visibleAnnotations!=null)
+                .flatMap(h->h.visibleAnnotations.stream()).filter(a->a.desc.endsWith("/Inject;")).toList();
+        assertTrue(injects.stream().anyMatch(a->{
+            var at=a.values.get(a.values.indexOf("at")+1);
+            if(at instanceof List<?> list)return list.stream().anyMatch(e->((AnnotationNode)e).values.contains(site));
+            return ((AnnotationNode)at).values.contains(site);
+        }),hook+" missing "+site);
+        assertTrue(java.nio.file.Files.readString(Path.of("src/main/resources/expedition_bridge.mixins.json")).contains("\""+hook+"\""));
+    }
+
+    private static ClassNode readOwn(String hook) throws Exception {
+        var node=new ClassNode();
+        try(var in=SeismicWaveContractTest.class.getResourceAsStream("/dev/expedition/bridge/mixin/"+hook+".class")) {
+            new ClassReader(Objects.requireNonNull(in)).accept(node,0);
+        }
+        return node;
     }
 
     @Test void seismicLeavesPlayersVanillaAndGuardsBothTouchedCells() {
@@ -138,5 +160,35 @@ class SeismicWaveContractTest {
         assertTrue(skeleton.methods.stream().anyMatch(m -> m.name.equals("m_6667_")
                         && m.desc.equals("(Lnet/minecraft/world/damagesource/DamageSource;)V")),
                 "die override spawns hazardous body parts");
+    }
+
+    @Test void pinnedEndermanCloneAndTeleportShapesForTheP2Guards() throws Exception {
+        var jar = Path.of("libs/mutantmonsters-8.0.8.jar").toString();
+        var cloneGoal = read(jar, "fuzs/mutantmonsters/world/entity/mutant/MutantEnderman$CloneGoal");
+        var createClone = method(cloneGoal, "createClone");
+        assertEquals("(DDD)V", createClone.desc, "createClone takes the two clone destinations");
+        redirect("EndersoulCloneFamilyMixin", createClone, "setCloner", 1);
+        redirect("EndersoulCloneFamilyMixin", createClone, "m_7967_", 1);
+        var util = read(jar, "fuzs/mutantmonsters/util/EntityUtil");
+        var teleport = method(util, "teleportTo");
+        assertEquals("(Lnet/minecraft/world/entity/Mob;DDD)Z", teleport.desc,
+                "one utility funnels every enderman and clone teleport");
+        var guard = readOwn("EndermanTeleportGuardMixin");
+        assertTrue(guard.methods.stream().filter(m -> m.visibleAnnotations != null)
+                        .flatMap(m -> m.visibleAnnotations.stream()).filter(a -> a.desc.endsWith("/ModifyVariable;"))
+                        .count() == 4, "capture plus three per-axis clamps");
+        assertTrue(java.nio.file.Files.readString(Path.of("src/main/resources/expedition_bridge.mixins.json"))
+                .contains("\"EndermanTeleportGuardMixin\""));
+    }
+
+    @Test void pinnedBicSpiritVanishAndBurnProcedures() throws Exception {
+        String jar = System.getenv("MOZU_BIC_JAR");
+        if (jar == null || jar.isBlank()) return; // same optional bytecode fixture as BonescallerPhaseContractTest
+        var nightmare = method(read(jar, "net/mcreator/borninchaosv/procedures/NightmareStalkerGonProcedure"), "execute");
+        inject("NightmareVanishGuardMixin", nightmare, "m_146870_", 1);
+        var spirit = method(read(jar, "net/mcreator/borninchaosv/procedures/SpiritGonProcedure"), "execute");
+        inject("SpiritVanishGuardMixin", spirit, "m_146870_", 1);
+        var burn = method(read(jar, "net/mcreator/borninchaosv/procedures/RestlessSpiritPriObnovlieniiTaktaSushchnostiProcedure"), "execute");
+        inject("SpiritBurnGuardMixin", burn, "m_20254_", 1);
     }
 }

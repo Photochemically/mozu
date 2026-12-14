@@ -2,6 +2,32 @@
 
 2026-12-14 复核 DS 的 `d5a9822`。本批只改变桥接兼容、配置校验和工程门。四种怪物均未写入正式建筑名册，正式池与自然入口保持关闭。未安装，未实机。后续六种候选见[生态计划](DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)。
 
+## P2 第二批（2026-12-14，本批离线交付，未安装）
+
+基于 `d0ba720`，三种怪物接入受控预算，[审查回执](audit/special-mob-compat-p2-review.json)记录字节码结论，原始 javap 导出仅本地保留（`work/l13/audit/special-mob-p2-*.txt`）。
+
+### 投放和结算（P2 追加）
+
+| 怪物 | 可配置角色、等级和最低点数 | 原生名额 | 版本行为与兼容 |
+| --- | --- | --- | --- |
+| 夜魇追踪者 `nightmare_stalker` | III 起近战 3 | 1 | 每刻 Gon 过程在白天（`isDay`）且 `disappearanceofSpiritsUndertheSun`（默认开）时自我 `discard`，非太阳直射判定。袋内根体由 `NightmareVanishGuardMixin` 抑制消失；袋外自然生成保留原生行为 |
+| 不安之魂 `restless_spirit` | III 起近战 3 | 1 | 同一消失规则 + 白天点燃（独立 tick 过程）。`SpiritVanishGuardMixin`/`SpiritBurnGuardMixin` 同时抑制消失与燃烧，避免根体无击杀死于火；无关联实体（字节码确认无任何子体生成） |
+| 突变末影人 `mutant_enderman` | IV 起精英 9 | 2 | `CloneGoal.createClone` 先 `setCloner` 绑定母体再 `addFreshEntity`（结果被忽略）。`EndersoulCloneFamilyMixin` 携带真实母体，克隆按家族限同时在场 4 只（销毁释放）；`EndermanTeleportGuardMixin` 在 `EntityUtil.teleportTo` 统一入口把受管家族的传送目标钳制在口袋边界内（±24 随机位移无法落入虚空/邻袋/受保护格）。搬运方块的拾取经 `getMobGriefingEvent` 门控，袋内既有拦截已禁止。化身态（`isClone` 报告克隆类型）由 `isRootBody` 保持根身份 |
+
+### P2 规则
+
+- 魂体根不登记家族账本（无子体/召唤），`keepWandering` 只认带根标记的预算成员；消失与燃烧抑制计数入 `specialMobFamilies.vanishKept/burnKept`。
+- 克隆与复活僵尸同走家族召唤账本：尝试/结果（ADMITTED/CAP/UNSAFE/REJECTED/REENTRANT）随实例保存，`outstandingSummons` 在正常死亡或丢弃时释放，走远与区块卸载不释放。克隆不带援军收据，不可能重复贡献进度。
+- 突变末影人的传送钳制按轴收紧到口袋边界内 1 格；未受管实体与其它维度完全不经过钳制逻辑。玩家位置不被劫持（`teleportAttack` 仅为伤害+失明+速度）。
+
+### P2 固定验收门
+
+| ID | 等级/门型 | 种子 | 预算 | 成功条件 |
+| --- | --- | --- | ---: | --- |
+| `camp_nightmare_iii` | III 深色橡木 | 20261011 | 12 + 0 | 把时间设为白天：根体不消失（`vanishKept` 计数），袋外对照怪仍按原生消失；重载后根体保留 |
+| `camp_spirit_iii` | III 深色橡木 | 20261012 | 12 + 0 | 白天根体不消失不燃烧；药水/云免疫保留；击杀只计一次 |
+| `camp_mutant_enderman_iv` | IV 诡异 | 20261013 | 17 + 3 | 激怒后克隆至多 4 只同时在场，超出取消加入；所有传送落点均在口袋内；击败本体只贡献一次援军进度 |
+
 ## 原模组与验证边界
 
 - Born in Chaos 1.7.5：`born_in_chaos_[Forge]1.20.1_1.7.5.jar`，SHA-256 `9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d`

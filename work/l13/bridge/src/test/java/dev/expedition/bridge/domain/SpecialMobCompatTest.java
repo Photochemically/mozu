@@ -27,14 +27,18 @@ class SpecialMobCompatTest {
         assertFalse(SpecialMobCompat.isFamilyChild("born_in_chaos_v1:phantom_creeper"), "the parent is a root, not a child");
     }
 
-    @Test void specialMobSetIsExactlyTheFourRoots() {
+    @Test void specialMobSetIsExactlyTheReviewedRoots() {
         assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.SIAMESE));
         assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.PHANTOM_CREEPER));
         assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.MUTANT_ZOMBIE));
         assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.MUTANT_SKELETON));
+        assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.NIGHTMARE_STALKER));
+        assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.RESTLESS_SPIRIT));
+        assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.MUTANT_ENDERMAN));
         assertFalse(SpecialMobCompat.isSpecialMob("born_in_chaos_v1:siamese_skeletonsleft"), "children are not roots");
+        assertFalse(SpecialMobCompat.isSpecialMob("mutantmonsters:endersoul_clone"), "clones are family summons");
         assertFalse(SpecialMobCompat.isSpecialMob("minecraft:zombie"));
-        assertFalse(SpecialMobCompat.isSpecialMob("mutantmonsters:mutant_enderman"), "P2 stays out of the P1 set");
+        assertFalse(SpecialMobCompat.isSpecialMob("mutantmonsters:mutant_creeper"), "P3 stays out of the reviewed set");
     }
 
     @Test void resurrectionAttributionAndCapArePinned() {
@@ -53,11 +57,37 @@ class SpecialMobCompatTest {
         assertEquals(1, SpecialMobCompat.NATIVE_ABILITIES.get(SpecialMobCompat.PHANTOM_CREEPER));
         assertEquals(2, SpecialMobCompat.NATIVE_ABILITIES.get(SpecialMobCompat.MUTANT_ZOMBIE));
         assertEquals(2, SpecialMobCompat.NATIVE_ABILITIES.get(SpecialMobCompat.MUTANT_SKELETON));
+        assertEquals(1, SpecialMobCompat.NATIVE_ABILITIES.get(SpecialMobCompat.NIGHTMARE_STALKER));
+        assertEquals(1, SpecialMobCompat.NATIVE_ABILITIES.get(SpecialMobCompat.RESTLESS_SPIRIT));
+        assertEquals(2, SpecialMobCompat.NATIVE_ABILITIES.get(SpecialMobCompat.MUTANT_ENDERMAN));
         for (var entry : SpecialMobCompat.NATIVE_ABILITIES.entrySet()) {
             int floor = MechanicRegistry.EMPTY.nativeCount(entry.getKey());
             assertTrue(floor >= entry.getValue(),
                     "mechanic registry floor must never undercut the reviewed native count: " + entry.getKey());
         }
+    }
+
+    @Test void endermanCloneCapAndMorphIdentityArePinned() {
+        assertEquals(SpecialMobCompat.MUTANT_ENDERMAN_CLONE_CAP,
+                SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_ENDERMAN));
+        assertEquals(0, SpecialMobCompat.familySummonCap(SpecialMobCompat.NIGHTMARE_STALKER),
+                "spirits raise no family summons");
+        assertTrue(SpecialMobCompat.isRootBody(SpecialMobCompat.MUTANT_ENDERMAN, SpecialMobCompat.ENDERSOUL_CLONE),
+                "the clone morph keeps the root identity");
+        assertTrue(SpecialMobCompat.isRootBody(SpecialMobCompat.MUTANT_ENDERMAN, SpecialMobCompat.MUTANT_ENDERMAN));
+        assertFalse(SpecialMobCompat.isRootBody(SpecialMobCompat.MUTANT_ZOMBIE, SpecialMobCompat.ENDERSOUL_CLONE));
+        assertTrue(SpecialMobCompat.isDaylightVanishMob(SpecialMobCompat.NIGHTMARE_STALKER));
+        assertTrue(SpecialMobCompat.isDaylightVanishMob(SpecialMobCompat.RESTLESS_SPIRIT));
+        assertFalse(SpecialMobCompat.isDaylightVanishMob(SpecialMobCompat.SIAMESE));
+    }
+
+    @Test void minimumCostsReflectTheP2CombatValue() {
+        assertEquals(3, SpecialMobCompat.minimumCost("melee", SpecialMobCompat.NIGHTMARE_STALKER));
+        assertEquals(3, SpecialMobCompat.minimumCost("melee", SpecialMobCompat.RESTLESS_SPIRIT));
+        assertEquals(9, SpecialMobCompat.minimumCost("elite", SpecialMobCompat.MUTANT_ENDERMAN),
+                "teleport mobility and clone summons keep the enderman above the mutants");
+        assertTrue(SpecialMobCompat.minimumCost("elite", SpecialMobCompat.MUTANT_ENDERMAN)
+                > SpecialMobCompat.minimumCost("elite", SpecialMobCompat.MUTANT_SKELETON));
     }
 
     @Test void budgetsNeverExceedTheTwoSlotCapForP1Mobs() {
@@ -81,14 +111,20 @@ class SpecialMobCompatTest {
         }
     }
 
-    @Test void roleEligibilityIsPinnedForP1Mobs() {
+    @Test void roleEligibilityIsPinnedForReviewedMobs() {
         assertTrue(EncounterPolicy.reviewedRole("melee", SpecialMobCompat.SIAMESE));
         assertTrue(EncounterPolicy.reviewedRole("melee", SpecialMobCompat.PHANTOM_CREEPER));
         assertTrue(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.MUTANT_ZOMBIE));
         assertTrue(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.MUTANT_SKELETON));
         assertTrue(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.SIAMESE), "IV premium family slot");
+        assertTrue(EncounterPolicy.reviewedRole("melee", SpecialMobCompat.NIGHTMARE_STALKER));
+        assertTrue(EncounterPolicy.reviewedRole("melee", SpecialMobCompat.RESTLESS_SPIRIT));
+        assertTrue(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.MUTANT_ENDERMAN));
+        assertFalse(EncounterPolicy.reviewedRole("elite", SpecialMobCompat.NIGHTMARE_STALKER), "spirits stay melee");
+        assertFalse(EncounterPolicy.reviewedRole("melee", SpecialMobCompat.MUTANT_ENDERMAN), "the enderman is elite-only");
         assertFalse(EncounterPolicy.reviewedRole("boss", SpecialMobCompat.SIAMESE));
         assertFalse(EncounterPolicy.reviewedRole("boss", SpecialMobCompat.MUTANT_ZOMBIE), "mutants are not bosses");
+        assertFalse(EncounterPolicy.reviewedRole("boss", SpecialMobCompat.MUTANT_ENDERMAN));
         assertFalse(EncounterPolicy.reviewedRole("ranged", SpecialMobCompat.MUTANT_SKELETON), "volleys do not make a ranged post");
     }
 }

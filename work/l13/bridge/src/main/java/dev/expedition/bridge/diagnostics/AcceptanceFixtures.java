@@ -26,6 +26,9 @@ public final class AcceptanceFixtures {
                 case "camp_phantom_iii" -> 20261002L;
                 case "camp_mutant_zombie_iv" -> 20261003L;
                 case "camp_mutant_skeleton_iv" -> 20261004L;
+                case "camp_nightmare_iii" -> 20261011L;
+                case "camp_spirit_iii" -> 20261012L;
+                case "camp_mutant_enderman_iv" -> 20261013L;
                 case "camp_siamese_iv" -> 20261005L;
                 case "camp_phantom_iv" -> 20261006L;
                 default -> DEFAULT_SEED;
@@ -70,6 +73,22 @@ public final class AcceptanceFixtures {
             "melee",new EncounterBudget.Role("melee",3,2,2,List.of("born_in_chaos_v1:phantom_creeper")),
             "ranged",new EncounterBudget.Role("ranged",2,2,3,List.of("minecraft:skeleton"))),
             1,"melee");
+    // P2 frozen rosters (SPECIAL_MOB_COMPAT.md): the two spirits are daylight-vanish melee
+    // members priced at three points, the mutant enderman is a nine-point heavy elite whose
+    // teleport mobility and clone summons occupy both native slots.
+    private static final EncounterBudget.Config CAMP_NIGHTMARE=new EncounterBudget.Config(12,Map.of(
+            "melee",new EncounterBudget.Role("melee",3,2,2,List.of("born_in_chaos_v1:nightmare_stalker")),
+            "ranged",new EncounterBudget.Role("ranged",2,2,3,List.of("minecraft:skeleton"))),
+            1,"melee");
+    private static final EncounterBudget.Config CAMP_SPIRIT=new EncounterBudget.Config(12,Map.of(
+            "melee",new EncounterBudget.Role("melee",3,2,2,List.of("born_in_chaos_v1:restless_spirit")),
+            "ranged",new EncounterBudget.Role("ranged",2,2,3,List.of("minecraft:skeleton"))),
+            1,"melee");
+    private static final EncounterBudget.Config CAMP_MUTANT_ENDERMAN=new EncounterBudget.Config(17,Map.of(
+            "elite",new EncounterBudget.Role("elite",9,2,1,List.of("mutantmonsters:mutant_enderman")),
+            "melee",new EncounterBudget.Role("melee",1,3,4,List.of("minecraft:zombie")),
+            "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))),
+            1,"elite",List.of(),null,0,1);
     // Identical paid draw for all four. The native floor leaves one slot for a split
     // elite and none for a mutant. Reserve support still costs exactly 1 + 2.
     private static EncounterBudget.Config specialElite(String mob) {
@@ -171,7 +190,13 @@ public final class AcceptanceFixtures {
             budgetGate("camp_mutant_zombie_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.MUTANT_ZOMBIE),
                     "IV级突变僵尸：倒地/复活循环、复活僵尸上限、震波地形保护与单次结算，种子 20261003"),
             budgetGate("camp_mutant_skeleton_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.MUTANT_SKELETON),
-                    "IV级突变骷髅：多臂连射压力、部件退场与单体结算，种子 20261004"));
+                    "IV级突变骷髅：多臂连射压力、部件退场与单体结算，种子 20261004"),
+            budgetGate("camp_nightmare_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_NIGHTMARE,
+                    "III级夜魇追踪者：白昼消失抑制、口袋根体身份与重载，种子 20261011"),
+            budgetGate("camp_spirit_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_SPIRIT,
+                    "III级不安之魂：白昼消失与燃烧抑制、药水/云免疫与单次结算，种子 20261012"),
+            budgetGate("camp_mutant_enderman_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_ENDERMAN,
+                    "IV级突变末影人：末影魂体克隆限额、传送口袋边界与单次援军进度，种子 20261013"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {

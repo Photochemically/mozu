@@ -15,6 +15,10 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
     private static final String CREATE_GUARD = "dev.expedition.bridge.mixin.CreateDisassemblyGuardMixin";
     private static final String SEISMIC_WAVE = "fuzs.mutantmonsters.core.SeismicWave";
     private static final String SEISMIC_GUARD = "dev.expedition.bridge.mixin.SeismicWaveGuardMixin";
+    private static final String MUTANT_ENDERMAN = "fuzs.mutantmonsters.world.entity.mutant.MutantEnderman";
+    private static final Set<String> MM_P2_GUARDS = Set.of(
+            "dev.expedition.bridge.mixin.EndersoulCloneFamilyMixin",
+            "dev.expedition.bridge.mixin.EndermanTeleportGuardMixin");
 
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }
@@ -28,6 +32,11 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
             // The P1 mutant-zombie terrain guard only exists with Mutant Monsters present.
             return ExpeditionMixinPlugin.class.getClassLoader()
                     .getResource(SEISMIC_WAVE.replace('.', '/') + ".class") != null;
+        }
+        if (MM_P2_GUARDS.contains(mixinClassName)) {
+            // P2 clone admission and teleport containment only exist with Mutant Monsters present.
+            return ExpeditionMixinPlugin.class.getClassLoader()
+                    .getResource(MUTANT_ENDERMAN.replace('.', '/') + ".class") != null;
         }
         return true;
     }

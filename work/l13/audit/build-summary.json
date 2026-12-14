@@ -1,17 +1,20 @@
 {
  "date": "2026-12-14",
- "scope": "P1 follow-up: confirmed native split and summon ownership, persistent family quotas and unique credits, terrain guard, pricing and six controlled gates. Offline only.",
- "batchReceipt": "special-mob-compat-p1-fix-build.json",
- "baseCommit": "d5a9822",
+ "scope": "L13 P2 special-mob compatibility: nightmare stalker and restless spirit join as daylight-vanish melee roots with pocket vanish/burn guards, mutant enderman joins as a heavy elite with capped EndersoulClone family summons and pocket-contained teleports, three frozen acceptance gates",
+ "batchReceipt": "special-mob-compat-p2-build.json",
+ "baseCommit": "d0ba720",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build --offline (compileJava, test, jar, reobfJar)",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1330925,
- "sha256": "6800b71195f43396477ce85f2bdf311ae191e72330cdfaec776beb065553cd8d",
+ "bytes": 1339666,
+ "sha256": "255c518b7804d705ca8e40d636e088d61bc04067bb454351a4115a5451c17773",
  "saveSchema": 7,
+ "environment": {
+  "MOZU_BIC_JAR": null
+ },
  "suites": [
   {
    "name": "dev.expedition.bridge.client.BuildCueTimelineTest",
@@ -435,7 +438,7 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.SpecialMobGateTest",
-   "tests": 8,
+   "tests": 11,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -771,7 +774,7 @@
   },
   {
    "name": "dev.expedition.bridge.domain.SpecialMobCompatTest",
-   "tests": 6,
+   "tests": 8,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -883,7 +886,7 @@
   },
   {
    "name": "dev.expedition.bridge.mixin.SeismicWaveContractTest",
-   "tests": 6,
+   "tests": 8,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -1199,26 +1202,9 @@
  ],
  "totals": {
   "classes": 169,
-  "tests": 900,
+  "tests": 907,
   "failures": 0,
   "errors": 0,
   "skipped": 0
- },
- "typedDoorSaveSchema": 8,
- "optionalPortalField": "SpecialFamilies",
- "offlineChecks": {
-  "bicJarProvided": true,
-  "catalogResourcesIdentical": 33,
-  "productionSpecialEntries": 0,
-  "packagedMixinWeave": {
-   "environment": "Sponge Mixin 0.8.5, isolated offline ASM harness on four pinned production targets, verifier on injected methods",
-   "siamese": 3,
-   "phantom": 3,
-   "resurrection": 1,
-   "seismic": 2
-  }
- },
- "installed": false,
- "gameStarted": false,
- "runtimeAcceptancePassed": false
+ }
 }

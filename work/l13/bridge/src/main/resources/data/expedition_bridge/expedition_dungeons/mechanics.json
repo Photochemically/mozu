@@ -16,7 +16,10 @@
     "born_in_chaos_v1:siamese_skeletons": 1,
     "born_in_chaos_v1:phantom_creeper": 1,
     "mutantmonsters:mutant_zombie": 2,
-    "mutantmonsters:mutant_skeleton": 2
+    "mutantmonsters:mutant_skeleton": 2,
+    "born_in_chaos_v1:nightmare_stalker": 1,
+    "born_in_chaos_v1:restless_spirit": 1,
+    "mutantmonsters:mutant_enderman": 2
   },
   "mechanics": {
     "guard": {

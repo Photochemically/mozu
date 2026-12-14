@@ -14,12 +14,14 @@ import java.util.*;
  */
 public final class MechanicRegistry {
     // Data packs can raise a reviewed native count but never erase an inherent ability.
-    private static final Map<String,Integer> NATIVE_FLOOR=Map.of(
-            "born_in_chaos_v1:skeleton_thrasher",1,"born_in_chaos_v1:zombie_bruiser",1,
-            "born_in_chaos_v1:door_knight",2,"born_in_chaos_v1:fallen_chaos_knight",2,
-            "born_in_chaos_v1:supreme_bonescaller",2,
-            "born_in_chaos_v1:siamese_skeletons",1,"born_in_chaos_v1:phantom_creeper",1,
-            "mutantmonsters:mutant_zombie",2,"mutantmonsters:mutant_skeleton",2);
+    private static final Map<String,Integer> NATIVE_FLOOR=Map.ofEntries(
+            Map.entry("born_in_chaos_v1:skeleton_thrasher",1),Map.entry("born_in_chaos_v1:zombie_bruiser",1),
+            Map.entry("born_in_chaos_v1:door_knight",2),Map.entry("born_in_chaos_v1:fallen_chaos_knight",2),
+            Map.entry("born_in_chaos_v1:supreme_bonescaller",2),
+            Map.entry("born_in_chaos_v1:siamese_skeletons",1),Map.entry("born_in_chaos_v1:phantom_creeper",1),
+            Map.entry("mutantmonsters:mutant_zombie",2),Map.entry("mutantmonsters:mutant_skeleton",2),
+            Map.entry("born_in_chaos_v1:nightmare_stalker",1),Map.entry("born_in_chaos_v1:restless_spirit",1),
+            Map.entry("mutantmonsters:mutant_enderman",2));
     private static final Set<String> SUPPORTED=Set.of("guard","frenzy","armor","tough","tough_rare","strong",
             "symbiosis","adaptation");
     private static final Set<String> STATS=Set.of("armor","tough","tough_rare","strong");

@@ -21,6 +21,9 @@ public final class SpawnGuardCounters {
     public static final AtomicLong SPECIAL_CHILD_DENIED = new AtomicLong();
     public static final AtomicLong SPECIAL_SUMMON_ADOPTED = new AtomicLong();
     public static final AtomicLong SPECIAL_SUMMON_DENIED = new AtomicLong();
+    // P2 daylight-vanish suppression for budget-drawn spirit roots.
+    public static final AtomicLong SPECIAL_VANISH_KEPT = new AtomicLong();
+    public static final AtomicLong SPECIAL_BURN_KEPT = new AtomicLong();
 
     private static final EnumMap<Vote,AtomicLong> throttled=new EnumMap<>(Vote.class);
     private static final EnumMap<Vote,AtomicLong> summons=new EnumMap<>(Vote.class);
@@ -53,6 +56,8 @@ public final class SpawnGuardCounters {
         families.addProperty("childrenDenied",SPECIAL_CHILD_DENIED.get());
         families.addProperty("summonsAdopted",SPECIAL_SUMMON_ADOPTED.get());
         families.addProperty("summonsDenied",SPECIAL_SUMMON_DENIED.get());
+        families.addProperty("vanishKept",SPECIAL_VANISH_KEPT.get());
+        families.addProperty("burnKept",SPECIAL_BURN_KEPT.get());
         json.add("specialMobFamilies",families);
         return json;
     }

@@ -45,6 +45,10 @@ public final class SpecialMobCompat {
     public static final String PHANTOM_CREEPER_COPY = "born_in_chaos_v1:phantom_creeper_copy";
     public static final String MUTANT_ZOMBIE = "mutantmonsters:mutant_zombie";
     public static final String MUTANT_SKELETON = "mutantmonsters:mutant_skeleton";
+    public static final String NIGHTMARE_STALKER = "born_in_chaos_v1:nightmare_stalker";
+    public static final String RESTLESS_SPIRIT = "born_in_chaos_v1:restless_spirit";
+    public static final String MUTANT_ENDERMAN = "mutantmonsters:mutant_enderman";
+    public static final String ENDERSOUL_CLONE = "mutantmonsters:endersoul_clone";
 
     /** Zombie variants {@code ZombieResurrection.getZombieByLocation} can raise by biome. */
     private static final Set<String> RESURRECTED_ZOMBIES = Set.of(
@@ -62,6 +66,14 @@ public final class SpecialMobCompat {
      */
     public static final int MUTANT_ZOMBIE_RESURRECTION_CAP = 3;
 
+    /**
+     * Concurrent EndersoulClone cap per mutant-enderman family. The CloneGoal raises two
+     * clones per clone action and cleans its own list only when clones burn out or leave;
+     * the family cap bounds the concurrent un-ledgered bodies without touching the shared
+     * summon quota. Genuine destruction releases a seat.
+     */
+    public static final int MUTANT_ENDERMAN_CLONE_CAP = 4;
+
     private static final Set<String> PORTABLE=Set.of("armor","tough","tough_rare","strong");
     public static boolean transferable(String mechanic){return PORTABLE.contains(mechanic);}
 
@@ -70,6 +82,8 @@ public final class SpecialMobCompat {
         if(isFamilyRoot(id))return "elite".equals(role)?5:3;
         if(MUTANT_ZOMBIE.equals(id))return 7;
         if(MUTANT_SKELETON.equals(id))return 8;
+        if(MUTANT_ENDERMAN.equals(id))return 9;
+        if(NIGHTMARE_STALKER.equals(id) || RESTLESS_SPIRIT.equals(id))return 3;
         return 1;
     }
 
@@ -77,9 +91,18 @@ public final class SpecialMobCompat {
         return config.roles().values().stream().flatMap(r->r.entities().stream()).anyMatch(SpecialMobCompat::isSpecialMob);
     }
 
-    /** Whether this id can head a special-mob family (binds at placement). */
+    /** Whether this id is a family root whose split/copy children adopt at placement. */
     public static boolean isFamilyRoot(String entityId) {
         return FAMILY_CHILDREN.containsKey(entityId);
+    }
+
+    /**
+     * The two P2 spirits discard and/or burn themselves away at day through per-tick
+     * procedures; pocket roots keep their identity via the vanish guards. Outside pockets
+     * the native daylight behavior stays untouched.
+     */
+    public static boolean isDaylightVanishMob(String entityId) {
+        return NIGHTMARE_STALKER.equals(entityId) || RESTLESS_SPIRIT.equals(entityId);
     }
 
     /** Whether this id is a split/copy child that must be adopted by a family root. */
@@ -97,9 +120,11 @@ public final class SpecialMobCompat {
         return RESURRECTED_ZOMBIES.contains(entityId);
     }
 
-    /** Whether this id is one of the four P1 special mobs (root only). */
+    /** Whether this id is one of the reviewed special mobs (root only). */
     public static boolean isSpecialMob(String entityId) {
-        return isFamilyRoot(entityId) || MUTANT_ZOMBIE.equals(entityId) || MUTANT_SKELETON.equals(entityId);
+        return isFamilyRoot(entityId) || MUTANT_ZOMBIE.equals(entityId) || MUTANT_SKELETON.equals(entityId)
+                || NIGHTMARE_STALKER.equals(entityId) || RESTLESS_SPIRIT.equals(entityId)
+                || MUTANT_ENDERMAN.equals(entityId);
     }
 
     /**
@@ -108,7 +133,9 @@ public final class SpecialMobCompat {
      * own two children, which the adoption guard caps by the child list itself.
      */
     public static int familySummonCap(String rootId) {
-        return MUTANT_ZOMBIE.equals(rootId) ? MUTANT_ZOMBIE_RESURRECTION_CAP : 0;
+        if (MUTANT_ZOMBIE.equals(rootId)) return MUTANT_ZOMBIE_RESURRECTION_CAP;
+        if (MUTANT_ENDERMAN.equals(rootId)) return MUTANT_ENDERMAN_CLONE_CAP;
+        return 0;
     }
 
     /**
@@ -123,5 +150,17 @@ public final class SpecialMobCompat {
             SIAMESE, 1,
             PHANTOM_CREEPER, 1,
             MUTANT_ZOMBIE, 2,
-            MUTANT_SKELETON, 2);
+            MUTANT_SKELETON, 2,
+            NIGHTMARE_STALKER, 1,
+            RESTLESS_SPIRIT, 1,
+            MUTANT_ENDERMAN, 2);
+
+    /**
+     * The mutant enderman morphs into clone mode during its CloneGoal, which switches its
+     * reported entity type to the clone type while it keeps the root identity. Family checks
+     * accept either type for that root.
+     */
+    public static boolean isRootBody(String rootId, String currentId) {
+        return rootId.equals(currentId) || (MUTANT_ENDERMAN.equals(rootId) && ENDERSOUL_CLONE.equals(currentId));
+    }
 }

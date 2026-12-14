@@ -37,7 +37,7 @@ class EcosystemRegressionTest {
     @Test void savedHeldCandidatesDecodeButCannotEnterFreshGeneration() {
         var spec=camp("boss").content();
         // Still-quarantined BiC entities fail the budget review outright.
-        for(String suffix:List.of("nightmare_stalker","restless_spirit","skeleton_demoman","firelight")) {
+        for(String suffix:List.of("skeleton_demoman","firelight")) {
             String id="born_in_chaos_v1:"+suffix;
             assertRejectedEverywhere(spec,id);
         }
@@ -48,6 +48,14 @@ class EcosystemRegressionTest {
             assertRejectedEverywhere(spec,id);
             assertTrue(EncounterPolicy.reviewedRole("melee",id),"P1 family mob is melee-eligible: "+id);
             assertFalse(EncounterPolicy.reviewedRole("boss",id),"family mobs never head a boss role: "+id);
+        }
+        // P2 batch (2026-12-14): nightmare stalker and restless spirit left quarantine under
+        // the daylight-vanish guards; the boss pool still rejects them as melee-only mobs.
+        for(String suffix:List.of("nightmare_stalker","restless_spirit")) {
+            String id="born_in_chaos_v1:"+suffix;
+            assertRejectedEverywhere(spec,id);
+            assertTrue(EncounterPolicy.reviewedRole("melee",id),"P2 spirit is melee-eligible: "+id);
+            assertFalse(EncounterPolicy.reviewedRole("boss",id),"spirits never head a boss role: "+id);
         }
         assertFalse(EncounterPolicy.reviewedRole("ranged",BossEncounter.CALLER));
     }

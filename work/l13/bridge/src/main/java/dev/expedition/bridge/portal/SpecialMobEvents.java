@@ -23,7 +23,7 @@ public final class SpecialMobEvents {
         if(!level.dimension().equals(ModDimensions.DUNGEON) || !level.getServer().isSameThread()
                 || root.level()!=level || root.isRemoved() || !tag.hasUUID("Portal")
                 || !tag.contains("Pocket",Tag.TAG_INT) || !root.getUUID().equals(SpecialMobFamily.familyOfState(tag))
-                || !id(root.getType()).equals(tag.getString("Root")))return null;
+                || !SpecialMobCompat.isRootBody(tag.getString("Root"),id(root.getType())))return null;
         var portal=ExpeditionSavedData.get(level.getServer()).get(tag.getUUID("Portal"));
         if(portal==null || portal.phase()!=PortalRecord.Phase.READY || portal.destination()==null
                 || portal.destination().nativePocketId()!=tag.getInt("Pocket")
@@ -82,6 +82,19 @@ public final class SpecialMobEvents {
                 && !SpecialMobFamily.hasHeir(SpecialMobFamily.state(mob));
     }
 
+    /**
+     * P2 daylight-vanish guard (SPECIAL_MOB_COMPAT.md): the nightmare stalker and the
+     * restless spirit discard themselves (and the spirit burns) at day through per-tick
+     * procedures gated by the disappearance-of-spirits game rule. A budget-drawn pocket
+     * root must keep its slot: its vanish and burn are cancelled inside the expedition
+     * context, while natural spawns in other dimensions keep the native behavior.
+     */
+    public static boolean keepWandering(Entity entity) {
+        if(!(entity instanceof Mob mob) || !SpecialMobFamily.isRoot(mob))return false;
+        var state=SpecialMobFamily.state(mob);
+        return state!=null && SpecialMobCompat.isDaylightVanishMob(state.getString("Root"));
+    }
+
     /** Only the zombie created by this exact update(summoner) consumes that summoner's slots. */
     public static boolean resurrect(Level world,Entity entity,Object source) {
         if(!(source instanceof Mob root) || !SpecialMobFamily.isRoot(root))return world.addFreshEntity(entity);
@@ -109,6 +122,60 @@ public final class SpecialMobEvents {
 
     private static boolean present(ServerLevel level,Mob child) {
         return level.getEntity(child.getUUID())==child && child.isAlive() && !child.isRemoved();
+    }
+
+    /**
+     * P2 endersoul clone admission (SPECIAL_MOB_COMPAT.md): the CloneGoal's createClone
+     * binds the cloner onto the clone right before addFreshEntity; the mixin carries the
+     * true parent, never a proximity guess. Clones are family summons capped at four per
+     * mutant-enderman family; genuine destruction releases a seat.
+     */
+    public static boolean cloneJoin(Level world,Entity child,Object cloner) {
+        if(!(cloner instanceof Mob root) || !SpecialMobFamily.isRoot(root))return world.addFreshEntity(child);
+        if(!(world instanceof ServerLevel level) || !(child instanceof Mob clone)
+                || !SpecialMobCompat.MUTANT_ENDERMAN.equals(
+                        SpecialMobFamily.state(root)!=null?SpecialMobFamily.state(root).getString("Root"):"")
+                || !SpecialMobCompat.ENDERSOUL_CLONE.equals(id(clone.getType())))return false;
+        var state=SpecialMobFamily.state(root);
+        var portal=owner(level,root,state);
+        if(portal==null)return false;
+        var family=portal.specialFamilies().forRoot(root.getUUID(),SpecialMobCompat.MUTANT_ENDERMAN);
+        var result=family.attempt(()->{
+            if(!inside(portal,clone.blockPosition()) || !ReinforcementEvents.awayFromDoors(portal,clone.blockPosition()))
+                return Addition.failed(Result.UNSAFE);
+            if(!level.addFreshEntity(clone) || !present(level,clone))return Addition.failed(Result.REJECTED);
+            if(!inside(portal,clone.blockPosition()) || !clone.addTag(SpecialMobFamily.SUMMON_TAG)) {
+                clone.discard();
+                return Addition.failed(Result.REJECTED);
+            }
+            clone.getPersistentData().put(SpecialMobFamily.KEY,SpecialMobFamily.summonState(state));
+            return Addition.accepted(clone.getUUID());
+        });
+        observe(level,result,false);
+        return result==Result.ADMITTED;
+    }
+
+    /**
+     * P2 teleport containment (SPECIAL_MOB_COMPAT.md): the mutant enderman and its clones
+     * teleport through {@code EntityUtil.teleportTo}; for tracked family members inside an
+     * expedition pocket the destination is clamped into the pocket bounds so a teleport can
+     * never drop the mob into the void, another pocket or a protected device cell.
+     * axis 0/1/2 = x/y/z; returns the clamped value or the original when no clamp applies.
+     */
+    public static double clampTeleportAxis(Mob mob,int axis,double value) {
+        if(!(mob.level() instanceof ServerLevel level) || !level.getServer().isSameThread())return value;
+        var state=SpecialMobFamily.state(mob);
+        if(state==null || !state.hasUUID("Portal") || !state.contains("Pocket",Tag.TAG_INT))return value;
+        var portal=ExpeditionSavedData.get(level.getServer()).get(state.getUUID("Portal"));
+        if(portal==null || portal.destination()==null
+                || portal.destination().nativePocketId()!=state.getInt("Pocket"))return value;
+        var bounds=portal.destination().bounds();
+        return switch(axis) {
+            case 0 -> Math.max(bounds.minX()+1.0,Math.min(value,bounds.maxX()-1.0));
+            case 1 -> Math.max(bounds.minY()+1.0,Math.min(value,bounds.maxY()-1.0));
+            case 2 -> Math.max(bounds.minZ()+1.0,Math.min(value,bounds.maxZ()-1.0));
+            default -> value;
+        };
     }
 
     private static void observe(ServerLevel level,Result result,boolean split) {

@@ -40,7 +40,8 @@ public final class EncounterPolicy {
             "born_in_chaos_v1:fallen_chaos_knight","born_in_chaos_v1:supreme_bonescaller","born_in_chaos_v1:bone_imp",
             "born_in_chaos_v1:firelight","born_in_chaos_v1:nightmare_stalker","born_in_chaos_v1:skeleton_thrasher",
             "born_in_chaos_v1:restless_spirit",
-            "mutantmonsters:mutant_zombie","mutantmonsters:mutant_skeleton");
+            "mutantmonsters:mutant_zombie","mutantmonsters:mutant_skeleton",
+            "mutantmonsters:mutant_enderman");
     /**
      * Shipped roster of non-hostile entity ids. Unknown ids are KEPT: modded spawns are
      * predominantly hostile, and an outdated roster must never delete original content.
@@ -70,12 +71,13 @@ public final class EncounterPolicy {
 
     /**
      * P1 batch (2026-12-14): siamese_skeletons and phantom_creeper left quarantine under the
-     * family model (SPECIAL_MOB_COMPAT.md); the remaining four BiC holds keep their verdicts.
-     * Mutant Monsters ids enter SNAPSHOT_MOBS only after review: the two P1 mutants are in,
-     * mutant_creeper and mutant_enderman stay out until P2/P3.
+     * family model (SPECIAL_MOB_COMPAT.md). P2 batch: nightmare_stalker and restless_spirit
+     * join as daylight-vanish melee members whose pocket roots keep their identity; the
+     * remaining two BiC holds (skeleton_demoman, firelight) keep their verdicts.
+     * Mutant Monsters ids enter SNAPSHOT_MOBS only after review: the three reviewed mutants
+     * are in, mutant_creeper stays out until P3.
      */
     private static final Set<String> QUARANTINED=Set.of(
-            "born_in_chaos_v1:nightmare_stalker","born_in_chaos_v1:restless_spirit",
             "born_in_chaos_v1:skeleton_demoman","born_in_chaos_v1:firelight");
     static boolean knownSnapshotMob(String id) { return SNAPSHOT_MOBS.contains(id); }
 
@@ -102,7 +104,10 @@ public final class EncounterPolicy {
             Map.entry("born_in_chaos_v1:siamese_skeletons",Set.of("melee","elite")),
             Map.entry("born_in_chaos_v1:phantom_creeper",Set.of("melee","elite")),
             Map.entry("mutantmonsters:mutant_zombie",Set.of("elite")),
-            Map.entry("mutantmonsters:mutant_skeleton",Set.of("elite")));
+            Map.entry("mutantmonsters:mutant_skeleton",Set.of("elite")),
+            Map.entry("born_in_chaos_v1:nightmare_stalker",Set.of("melee")),
+            Map.entry("born_in_chaos_v1:restless_spirit",Set.of("melee")),
+            Map.entry("mutantmonsters:mutant_enderman",Set.of("elite")));
 
     public static boolean reviewedRole(String role,String id) {
         if(role==null || id==null || !EncounterBudget.ROLES.contains(role))return false;

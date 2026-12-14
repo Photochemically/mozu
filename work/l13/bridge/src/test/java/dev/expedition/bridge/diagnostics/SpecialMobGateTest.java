@@ -121,8 +121,63 @@ class SpecialMobGateTest {
         }
     }
 
-    @Test void gatesPassTheSameTierAndCatalogChecksAsFreshContent() {
-        int checked=0;
+    @Test void p2GatesPinTheirBudgetsSeedsAndTiers() {
+        assertEquals(Map.of("camp_nightmare_iii",3,"camp_spirit_iii",3,"camp_mutant_enderman_iv",4),
+                Map.of("camp_nightmare_iii",fixture("camp_nightmare_iii").choice().tier(),
+                        "camp_spirit_iii",fixture("camp_spirit_iii").choice().tier(),
+                        "camp_mutant_enderman_iv",fixture("camp_mutant_enderman_iv").choice().tier()));
+        assertEquals(20261011L,fixture("camp_nightmare_iii").defaultSeed());
+        assertEquals(20261012L,fixture("camp_spirit_iii").defaultSeed());
+        assertEquals(20261013L,fixture("camp_mutant_enderman_iv").defaultSeed());
+        assertEquals(12,config("camp_nightmare_iii").budget());
+        assertEquals(12,config("camp_spirit_iii").budget());
+        assertEquals(17,config("camp_mutant_enderman_iv").budget());
+        assertEquals(0,config("camp_nightmare_iii").reinforcementWaves(),"III has no reinforcements");
+        assertEquals(1,config("camp_mutant_enderman_iv").reinforcementWaves(),"IV keeps one wave");
+    }
+
+    @Test void p2SpiritsDrawAsDaylightVanishMeleeWithinBudget() {
+        var registry=productionRegistry();
+        for(var id:List.of("camp_nightmare_iii","camp_spirit_iii")) {
+            var cfg=config(id);
+            var gate=fixture(id);
+            for(int retained=0;retained<=4;retained++) {
+                var plan=EncounterBudget.select(cfg,gate.defaultSeed(),retained,10,"default",registry);
+                assertTrue(plan.usedBudget()<=cfg.budget(),id+" exceeds budget");
+                assertEquals(retained,plan.pointsDeducted());
+                for(int i=0;i<plan.squad().size();i++) {
+                    var entity=plan.squad().get(i);
+                    if(SpecialMobCompat.NIGHTMARE_STALKER.equals(entity)||SpecialMobCompat.RESTLESS_SPIRIT.equals(entity)) {
+                        assertEquals("melee",plan.squadRoles().get(i));
+                        assertEquals(1,registry.nativeCount(entity),"daylight vanish is one counted native ability");
+                        assertTrue(plan.squadMechanics().get(i).isEmpty(),
+                                "the native slot consumes the ordinary member's single mechanic slot");
+                    }
+                }
+            }
+        }
+    }
+
+    @Test void mutantEndermanLeadsWithBothSlotsReservedAndNoPaidMechanics() {
+        var registry=productionRegistry();
+        var cfg=config("camp_mutant_enderman_iv");
+        var gate=fixture("camp_mutant_enderman_iv");
+        var plan=EncounterBudget.select(cfg,gate.defaultSeed(),0,10,"default",registry);
+        assertTrue(plan.squad().contains(SpecialMobCompat.MUTANT_ENDERMAN),"the enderman must lead");
+        assertEquals("elite",plan.squadRoles().get(0),"the enderman leads the squad");
+        for(int i=0;i<plan.squad().size();i++) {
+            if(SpecialMobCompat.MUTANT_ENDERMAN.equals(plan.squad().get(i))) {
+                assertEquals(2,registry.nativeCount(plan.squad().get(i)),"teleport mobility and clones fill both slots");
+                assertTrue(plan.squadMechanics().get(i).isEmpty(),"no paid mechanic can stack");
+                assertEquals(-1,plan.guards().get(i),"a full-slot enderman can never be guarded");
+            }
+        }
+        assertTrue(plan.usedBudget()<=cfg.budget());
+        assertEquals(SpecialMobCompat.MUTANT_ENDERMAN_CLONE_CAP,
+                SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_ENDERMAN));
+    }
+
+    @Test void gatesPassTheSameTierAndCatalogChecksAsFreshContent() {        int checked=0;
         for(var f:AcceptanceFixtures.all()) {
             var c=f.choice();
             if(c==null)continue;
@@ -138,7 +193,7 @@ class SpecialMobGateTest {
             }
             checked++;
         }
-        assertEquals(6,checked);
+        assertEquals(9,checked);
     }
 
     @Test void rejectDiscountsBeforeBothSelectionAndTierValidation() {
