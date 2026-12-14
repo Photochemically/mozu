@@ -2,18 +2,18 @@
 
 <a id="special-mob-p3-20261214"></a>
 
-## 2026-12-14 P3 特殊怪物兼容第三批（离线通过，未安装）
+<a id="special-mob-p3-20261215"></a>
 
-基于 `048325d`。三种怪物按各自原生行为接入受控预算，[审查回执](work/l13/audit/special-mob-compat-p3-review.json)记录字节码结论，[构建回执](work/l13/audit/special-mob-compat-p3-build.json)记录全量结果。字节码导出仅本地保留（`work/l13/audit/special-mob-p3-*.txt`）。
+## 2026-12-15 P3 六组复核修正（离线通过，未安装）
 
-- **骷髅爆破工**：受伤 ≤15 血后 DETONATION 计时引爆 3.0 无源爆炸（mobGriefing 开时 TNT 交互）。无源爆炸在袋内已由既有 Detonate 守卫清空 toBlow，无需新增 Mixin；实体伤害、黑烟、引爆音效保留。玩家幻影炸弹在袋内同样失去地形破坏，实体伤害与视觉保留。
-- **萤火**：死亡时刻直接 `setBlock(FIRE)`（下方为空气时）绕过三层环境保护。`FirelightDeathFireGuardMixin` 对受管袋内根体取消写火并重放原生 FLAME 粒子；攻击者点燃 2 秒保留；`firelight_not_despawn` 不进名册。
-- **突变苦力怕**：MutatedExplosion 把实体伤害列表误投给 Forge 起爆钩子（`ExplosionEvent.Detonate` 收到 Entity 列表）。桥接 Detonate 处理现在识别实体列表并把清除策略应用到真实 toBlow，不再清空实体伤害，也消除边界引爆的 ClassCastException（对全部 MutatedExplosion 生效）。跳跃/死亡爆炸的 MOB 交互在袋内经 mobGriefing 事件归 KEEP，本就不破坏地形；仆从默认 NONE 交互同样不破坏地形。
-- 战斗期 `SpawnMinionsGoal` 仆从经 `CreeperMinionFamilyMixin` 入家族账本：每家最多四只、持久席位、死亡或退场释放、重载恢复；仆从不继承援军凭据。死亡时投掷的仆从蛋每只苦力怕一生至多一次，孵化的驯服仆从归玩家、不占名额。充能苦力怕的自击闪电在袋内抑制（`MutantCreeperLightningGuardMixin`），冲锋击退保留。
-- 新增六扇验收门 `camp_demoman_iii/iv`、`camp_firelight_iii/iv`、`camp_mutant_creeper_iv`、`camp_mutant_creeper_pair_iv`（种子 20261021～20261026）。隔离解除：爆破工、萤火移出 QUARANTINED，突变苦力怕进 SNAPSHOT_MOBS。
-- 新增 `verifyP3Mixins`：与 `verifyP2Mixins` 相同夹具钉（BiC/MM/PuzzlesLib SHA-256），用 Sponge Mixin 0.8.5 对三个 P3 Mixin 做真实注入，逐调用点检查栈与处理函数。
-- 全量 170 类 **923 项**，0 失败、0 错误、0 跳过。JAR 1,362,077 字节，SHA-256 `f4e98640c73d5e94a6e4b7b09b8792eda2c4635d413e1bebc749b6524be666f5`。
-- 未启动游戏，未安装。正式池和自然入口关闭。合测仍须确认真实加载顺序、无源爆炸的袋内对照、萤火死亡时序、仆从满额与退场、双母体独立名额、重载及双人性能。
+复核 DS 的 `26dd779`。12 月 14 日首版的 923 项为历史基线。本轮依据实际 [Forge 和模组调用](work/l13/audit/special-mob-compat-p3-review.json)修正以下行为。
+
+- 保留 Forge 的实体伤害列表，直接处理方块列表。修复袋外爆心提前返回，新增跨边界混合方块回归。玩家幻影炸弹仍因无源失去袋内地形破坏。
+- 萤火原生 LAVA 粒子与下方方块判定照常执行。仅在有 PocketIdentity 的口袋内阻止实际写火，补充实心地面与悬空两组验收。
+- 突变苦力怕保留原生充能和实体雷击，仅限制该雷的点火、避雷针及铜块变化。正式映射的注入复核曾发现普通雷回调指向开发方法名，已修正并加入两套映射的顺序检查。
+- 母体先保留归属，最终爆炸后在原生丢弃调用前签发一次性结算凭据。首发、玩家所在实例、波次及去重仍由现有账本约束。
+- 战斗仆从在 Forge 入场前后复核主人、空间、碰撞箱、首刻运动及门距。每个母体四个持久席位，跨维度旅行受限。奖励蛋孵化需确认玩家驯服及成功入场，失败保留并延迟 100 刻重试。
+- [构建回执](work/l13/audit/special-mob-compat-p3-build.json)记录全量 171 类 931 项。对比远端时发现旧的存档异常回归曾被覆盖，恢复原用例并补充五只仆从超额拒绝断言。重新编译测试，定向复跑该类 8 项，含 7 项重叠。合计 932 项不同用例，失败、错误、跳过均为 0。打包后的真实注入验证覆盖 P2 的 8 类 14 处、P3 的 6 类 13 处。另验开发环境闪电 3 处。未安装、未实机，未开启正式池或自然入口。待按[六扇工程门](work/l13/SPECIAL_MOB_COMPAT.md#p3-固定验收门)低频合测。
 
 <a id="special-mob-p2-20261214"></a>
 

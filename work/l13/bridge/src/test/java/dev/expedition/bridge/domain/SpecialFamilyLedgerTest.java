@@ -126,4 +126,22 @@ class SpecialFamilyLedgerTest {
         assertFalse(restored.transientClones(),"minion seats are durable across reload");
         assertNull(restored.heir());
     }
+
+    @Test void optionalSaveFieldRejectsDuplicateOrOverflowInsteadOfResettingQuota() {
+        var old=PortalNbt.write(portal());
+        assertFalse(old.contains("SpecialFamilies"));
+        assertTrue(PortalNbt.read(old).specialFamilies().all().isEmpty());
+        var ledger=new SpecialFamilyLedger();
+        var root=UUID.randomUUID();
+        var child=UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class,()->ledger.restore(root,SIAMESE,List.of(child,child),Map.of(ADMITTED,2)));
+        assertThrows(IllegalArgumentException.class,()->ledger.restore(root,MUTANT_ZOMBIE,
+                List.of(child,UUID.randomUUID(),UUID.randomUUID(),UUID.randomUUID()),Map.of(ADMITTED,4)));
+        assertThrows(IllegalArgumentException.class,()->ledger.restore(root,SIAMESE,List.of(root),Map.of(ADMITTED,1)));
+        assertThrows(IllegalArgumentException.class,()->ledger.restore(root,MUTANT_CREEPER,
+                List.of(child,UUID.randomUUID(),UUID.randomUUID(),UUID.randomUUID(),UUID.randomUUID()),Map.of(ADMITTED,5)));
+        assertTrue(ledger.all().isEmpty());
+        old.putString("SpecialFamilies","corrupt");
+        assertThrows(IllegalArgumentException.class,()->PortalNbt.read(old));
+    }
 }

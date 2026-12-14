@@ -1,28 +1,30 @@
 package dev.expedition.bridge.mixin;
 
 import dev.expedition.bridge.portal.SpecialMobEvents;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.*;
 
-/**
- * P3 firelight death-fire guard (SPECIAL_MOB_COMPAT.md): the death-time procedure writes a
- * FIRE block at the entity cell when the block below is air. That direct setBlock bypasses
- * the entity-griefing, explosion and living-destroy guards entirely. A managed pocket root
- * keeps the native FLAME particles but skips the fire write; natural firelights in other
- * dimensions keep the native death effect.
- */
+/** Both BiC firelight variants share this procedure. Preserve its particles and branch conditions. */
 @Pseudo
-@Mixin(targets = "net.mcreator.borninchaosv.entity.FirelightEntity", remap = false)
+@Mixin(targets="net.mcreator.borninchaosv.procedures.FirelightDeathTimeIsReachedProcedure",remap=false)
 public abstract class FirelightDeathFireGuardMixin {
-    @Inject(method = "m_6153_", at = @At(value = "INVOKE",
-            target = "Lnet/mcreator/borninchaosv/procedures/FirelightDeathTimeIsReachedProcedure;execute(Lnet/minecraft/world/level/LevelAccessor;DDD)V"),
-            cancellable = true, require = 1, allow = 1, remap = false)
-    private void expedition$deathFire(CallbackInfo ci) {
-        var self=(Entity)(Object)this;
-        if(SpecialMobEvents.firelightDeath(self.level(),self,self.getX(),self.getY(),self.getZ()))ci.cancel();
+    @Group(name="expedition$fire",min=1,max=1)
+    @Redirect(method="execute",at=@At(value="INVOKE",
+            target="Lnet/minecraft/world/level/LevelAccessor;m_7731_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"),
+            require=0,allow=1,remap=false)
+    private static boolean expedition$deathFire(LevelAccessor world,BlockPos pos,BlockState state,int flags) {
+        return SpecialMobEvents.firelightWrite(world,pos,state,flags);
+    }
+
+    @Group(name="expedition$fire",min=1,max=1)
+    @Redirect(method="execute",at=@At(value="INVOKE",
+            target="Lnet/minecraft/world/level/LevelAccessor;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"),
+            require=0,allow=1,remap=false)
+    private static boolean expedition$deathFireDev(LevelAccessor world,BlockPos pos,BlockState state,int flags) {
+        return SpecialMobEvents.firelightWrite(world,pos,state,flags);
     }
 }

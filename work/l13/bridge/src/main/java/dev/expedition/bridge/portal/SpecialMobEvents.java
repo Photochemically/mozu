@@ -4,14 +4,16 @@ import dev.expedition.bridge.domain.*;
 import dev.expedition.bridge.domain.SpecialFamilyLedger.*;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import net.minecraft.core.*;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.UUID;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
@@ -128,33 +130,60 @@ public final class SpecialMobEvents {
         return result==Result.ADMITTED;
     }
 
-    /**
-     * P3 mutant-creeper combat minions (SPECIAL_MOB_COMPAT.md): the native
-     * {@code SpawnMinionsGoal} raises 1-4 untamed minions per activation with no ledger at
-     * all. Managed roots route every minion through the family ledger under the per-root
-     * concurrent cap; unmanaged creepers keep the native unchecked path. Minion seats are
-     * durable: death or despawn releases them, chunk unload does not.
-     */
+    /** The native spawn goal launches live minions through the air, often inside the parent. */
+    static boolean safeMinionBox(PortalRecord portal,AABB box) {
+        // MM launches at most 32 * .15 + .05 blocks on an axis. Bound the scan even after mod callbacks.
+        var b=portal.destination().bounds();
+        if(!PocketMovement.contains(b,box.minX,box.minY,box.minZ,box.maxX,box.maxY,box.maxZ)
+                || box.getXsize()>8 || box.getYsize()>8 || box.getZsize()>8)return false;
+        for(var cell:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),
+                BlockPos.containing(Math.nextDown(box.maxX),Math.nextDown(box.maxY),Math.nextDown(box.maxZ))))
+            if(!ReinforcementEvents.awayFromDoors(portal,cell))return false;
+        return true;
+    }
+
+    static boolean ownedMinion(UUID root,UUID owner,boolean tamed) {
+        return !tamed && root.equals(owner);
+    }
+
+    private static boolean safeMinion(ServerLevel level,PortalRecord portal,Mob root,TamableAnimal minion) {
+        if(minion.level()!=level || !ownedMinion(root.getUUID(),minion.getOwnerUUID(),minion.isTame()))return false;
+        var box=minion.getBoundingBox();
+        // Check every occupied block, including the first movement, without demanding a floor.
+        var swept=box.expandTowards(minion.getDeltaMovement());
+        return safeMinionBox(portal,swept) && level.getWorldBorder().isWithinBounds(swept)
+                && level.hasChunksAt(BlockPos.containing(swept.minX-1,swept.minY-1,swept.minZ-1),
+                                     BlockPos.containing(swept.maxX+1,swept.maxY+1,swept.maxZ+1))
+                && !level.getBlockCollisions(minion,swept).iterator().hasNext()
+                && !level.containsAnyLiquid(swept);
+    }
+
+    /** One durable seat per confirmed summon. Native owner and bridge family must agree. */
     public static boolean admitMinion(Level level,Mob root,Entity child) {
         if(!SpecialMobFamily.isRoot(root))return level.addFreshEntity(child);
-        if(!(level instanceof ServerLevel server) || !(child instanceof Mob minion)
+        if(!(level instanceof ServerLevel server) || !(child instanceof TamableAnimal minion)
                 || !SpecialMobCompat.MUTANT_CREEPER.equals(id(root.getType())))return false;
         var state=SpecialMobFamily.state(root);
         var portal=owner(server,root,state);
         if(portal==null)return false;
         var family=portal.specialFamilies().forRoot(root.getUUID(),SpecialMobCompat.MUTANT_CREEPER);
         var result=family.attempt(()->{
-            if(!SpecialMobCompat.CREEPER_MINION.equals(id(minion.getType()))
-                    || !inside(portal,minion.blockPosition())
-                    || !ReinforcementEvents.awayFromDoors(portal,minion.blockPosition()))
+            if(!SpecialMobCompat.CREEPER_MINION.equals(id(minion.getType())) || !safeMinion(server,portal,root,minion))
                 return Addition.failed(Result.UNSAFE);
-            if(!level.addFreshEntity(minion) || !present(server,minion))return Addition.failed(Result.REJECTED);
-            if(!inside(portal,minion.blockPosition()) || !minion.addTag(SpecialMobFamily.SUMMON_TAG)) {
-                minion.discard();
+            var unit=minion.getUUID();
+            if(unit.equals(root.getUUID()) || family.members().contains(unit))return Addition.failed(Result.REJECTED);
+            // Mark before Forge listeners run, so a nested travel request already sees a combat summon.
+            var summon=SpecialMobFamily.summonState(state);
+            if(summon==null || !minion.addTag(SpecialMobFamily.SUMMON_TAG))return Addition.failed(Result.REJECTED);
+            minion.getPersistentData().put(SpecialMobFamily.KEY,summon.copy());
+            if(!server.addFreshEntity(minion))return Addition.failed(Result.REJECTED);
+            if(!present(server,minion) || !unit.equals(minion.getUUID()) || !SpecialMobFamily.isSummon(minion)
+                    || !summon.equals(SpecialMobFamily.state(minion))
+                    || owner(server,root,SpecialMobFamily.state(root))!=portal || !safeMinion(server,portal,root,minion)) {
+                if(!minion.isRemoved())minion.discard();
                 return Addition.failed(Result.REJECTED);
             }
-            minion.getPersistentData().put(SpecialMobFamily.KEY,SpecialMobFamily.summonState(state));
-            return Addition.accepted(minion.getUUID());
+            return Addition.accepted(unit);
         });
         portal.movement().record(result==Result.ADMITTED
                 ?PocketMovement.Signal.MINION_ADMITTED:PocketMovement.Signal.MINION_DENIED);
@@ -162,48 +191,35 @@ public final class SpecialMobEvents {
         return result==Result.ADMITTED;
     }
 
-    /**
-     * P3 charged-creeper lightning (SPECIAL_MOB_COMPAT.md): a charged mutant creeper summons
-     * a lightning bolt onto itself during its charge attack; the bolt ignites the ground and
-     * bypasses every environment-protection layer. Managed pocket roots keep the charge
-     * knockback and damage but skip the bolt. Charged state itself still requires an external
-     * lightning strike, so this only narrows a rare native edge.
-     */
-    public static boolean keepLightning(Level level,Mob root) {
-        if(!(level instanceof ServerLevel server) || !SpecialMobFamily.isRoot(root)
-                || !SpecialMobCompat.MUTANT_CREEPER.equals(id(root.getType())))return false;
-        var state=SpecialMobFamily.state(root);
-        var portal=owner(server,root,state);
-        if(portal==null)return false;
+    public static final String MANAGED_BOLT="expedition_bridge:creeper_bolt";
+
+    /** Keep the real strike, charge, damage and visuals. Only this bolt's terrain writes are vetoed. */
+    public static boolean addLightning(Level level,Mob root,Entity bolt) {
+        if(!(level instanceof ServerLevel server) || !(bolt instanceof LightningBolt)
+                || !SpecialMobFamily.isRoot(root) || !SpecialMobCompat.MUTANT_CREEPER.equals(id(root.getType())))
+            return level.addFreshEntity(bolt);
+        var portal=owner(server,root,SpecialMobFamily.state(root));
+        if(portal==null || !inside(portal,bolt.blockPosition()) || !bolt.addTag(MANAGED_BOLT))return false;
+        if(!server.addFreshEntity(bolt))return false;
+        if(server.getEntity(bolt.getUUID())!=bolt || bolt.isRemoved() || !bolt.getTags().contains(MANAGED_BOLT)
+                || !inside(portal,bolt.blockPosition()) || owner(server,root,SpecialMobFamily.state(root))!=portal) {
+            if(!bolt.isRemoved())bolt.discard();
+            return false;
+        }
         portal.movement().record(PocketMovement.Signal.LIGHTNING_KEPT);
         SpawnGuardCounters.SPECIAL_LIGHTNING_KEPT.incrementAndGet();
         return true;
     }
 
-    /**
-     * P3 firelight death fire (SPECIAL_MOB_COMPAT.md): the death-time procedure writes a FIRE
-     * block at the entity cell when the block below is air. That direct write bypasses the
-     * three environment-protection layers, so the guard replays the native FLAME particles and
-     * skips the fire for managed pocket roots. The entity is already removed (KILLED) here;
-     * identity comes from the persistent family state, not aliveness. Natural firelights in
-     * other dimensions keep the native death effect.
-     */
-    public static boolean firelightDeath(LevelAccessor world,Entity entity,double x,double y,double z) {
-        if(!(world instanceof ServerLevel level) || !(entity instanceof Mob mob)
-                || !SpecialMobFamily.isRoot(mob))return false;
-        var state=SpecialMobFamily.state(mob);
-        if(!SpecialMobCompat.FIRELIGHT.equals(state.getString("Root"))
-                || !state.hasUUID("Portal") || !state.contains("Pocket",Tag.TAG_INT))return false;
-        var data=ExpeditionSavedData.get(level.getServer());
-        var portal=data.get(state.getUUID("Portal"));
-        if(portal==null || !PocketMovement.matches(portal,state.getUUID("Portal"),state.getInt("Pocket"),
-                level.dimension().location().toString())
-                || !inside(portal,BlockPos.containing(x,y,z)))return false;
-        portal.movement().record(PocketMovement.Signal.FIRE_KEPT);
+    /** Called at the actual BiC write, after native LAVA particles and the canOcclude test. */
+    public static boolean firelightWrite(LevelAccessor world,BlockPos pos,
+                                         BlockState state,int flags) {
+        if(!(world instanceof ServerLevel level) || !state.is(Blocks.FIRE)
+                || !EnvironmentProtectionEvents.inExpeditionPocket(level,pos))return world.setBlock(pos,state,flags);
+        var portal=InstanceSpawnGuard.ownerAt(level,pos);
+        if(portal!=null)portal.movement().record(PocketMovement.Signal.FIRE_KEPT);
         SpawnGuardCounters.SPECIAL_FIRE_KEPT.incrementAndGet();
-        // Native visual replay: three flame particles with the same spread and speed.
-        level.sendParticles(ParticleTypes.FLAME,x,y,z,3,0.3,0.3,0.3,1.0);
-        return true;
+        return false;
     }
 
     private static void observeMinion(ServerLevel level,Result result) {
@@ -223,17 +239,26 @@ public final class SpecialMobEvents {
         else (ok?SpawnGuardCounters.SPECIAL_SUMMON_ADOPTED:SpawnGuardCounters.SPECIAL_SUMMON_DENIED).incrementAndGet();
     }
 
-    @SubscribeEvent public void travel(EntityTravelToDimensionEvent event) {
-        if(event.getEntity() instanceof Mob mob && EndermanMovement.managed(mob)
-                && !mob.level().dimension().equals(event.getDimension()))event.setCanceled(true);
+    static boolean combatMinion(CompoundTag state,String type) {
+        return state!=null && SpecialMobFamily.ROLE_SUMMON.equals(state.getString("Role"))
+                && SpecialMobCompat.MUTANT_CREEPER.equals(state.getString("Root"))
+                && SpecialMobCompat.CREEPER_MINION.equals(type);
     }
 
-    /** Bound clones do not survive chunk unload. Durable zombie summons keep their seats. */
+    @SubscribeEvent public void travel(EntityTravelToDimensionEvent event) {
+        if(event.getEntity() instanceof Mob mob && !mob.level().dimension().equals(event.getDimension())
+                && (EndermanMovement.managed(mob) || combatMinion(SpecialMobFamily.state(mob),id(mob.getType()))))
+            event.setCanceled(true);
+    }
+
+    /** Bound clones expire on unload. Durable summons keep their seats until actual destruction. */
     @SubscribeEvent public void left(EntityLeaveLevelEvent event) {
         if(!(event.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()
                 || !(event.getEntity() instanceof Mob mob) || mob.getRemovalReason()==null
-                || !level.dimension().equals(ModDimensions.DUNGEON) || !SpecialMobFamily.isSummon(mob))return;
+                || !SpecialMobFamily.isSummon(mob))return;
         var state=SpecialMobFamily.state(mob);
+        // If another mod forcibly moved a minion, a later real death still frees its seat.
+        if(!level.dimension().equals(ModDimensions.DUNGEON) && !combatMinion(state,id(mob.getType())))return;
         if(!state.hasUUID("Portal") || !state.hasUUID("Family") || !state.contains("Pocket",Tag.TAG_INT))return;
         var data=ExpeditionSavedData.get(level.getServer());
         var p=data.get(state.getUUID("Portal"));

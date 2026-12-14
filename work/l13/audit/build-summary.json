@@ -1,22 +1,24 @@
 {
- "date": "2026-12-14",
- "scope": "P3 special-mob compatibility: demoman null-source detonation chain, firelight death-fire suppression, mutant-creeper explosion/minion/lightning containment, detonate-handler fix for MutatedExplosion entity lists and six controlled gates. Offline only.",
+ "date": "2026-12-15",
+ "scope": "P3 review fixes: cross-boundary terrain filtering, native death receipt, parent and pet checks, guarded lightning terrain writes, actual fire suppression and SRG and named lightning verification. Offline only.",
  "batchReceipt": "special-mob-compat-p3-build.json",
- "baseCommit": "048325d",
+ "baseCommit": "26dd779",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
- "buildTask": "build verifyP2Mixins verifyP3Mixins --offline --no-daemon",
+ "buildTask": "build verifyP2Mixins verifyP3Mixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1362077,
- "sha256": "f4e98640c73d5e94a6e4b7b09b8792eda2c4635d413e1bebc749b6524be666f5",
+ "bytes": 1370241,
+ "sha256": "7dbb844af71365814590274342527e606572ee7f4bc0b4d5f5b1743a7304673a",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
   "mutantMonsters": "8.0.8",
   "puzzlesLib": "8.1.36",
-  "pins": "special-mob-compat-p3-review.json"
+  "pins": "special-mob-compat-p3-review.json",
+  "MOZU_GECKO_JAR": "GeckoLib Forge 4.8.4",
+  "forgeSrg": "1.20.1-47.4.10"
  },
  "injection": {
   "mixin": "0.8.5",
@@ -24,10 +26,11 @@
   "config": "expedition_bridge.mixins.json",
   "p2Targets": 8,
   "p2Calls": 14,
-  "p3Targets": 3,
-  "p3Calls": 5,
+  "p3Targets": 6,
+  "p3Calls": 13,
   "verified": true,
-  "gameStarted": false
+  "gameStarted": false,
+  "namedLightningCalls": 3
  },
  "acceptance": {
   "gates": [
@@ -42,10 +45,18 @@
   "runtimeVerified": false
  },
  "totals": {
-  "classes": 170,
-  "tests": 923,
+  "classes": 171,
+  "tests": 932,
   "failures": 0,
   "errors": 0,
   "skipped": 0
+ },
+ "validationRuns": {
+  "fullBuild": 931,
+  "restoredSuite": "dev.expedition.bridge.domain.SpecialFamilyLedgerTest",
+  "restoredSuiteTests": 8,
+  "overlap": 7,
+  "distinctPassed": 932,
+  "notes": "After the full build, restored a missing test and added a quota assertion. Recompiled tests and reran only the affected suite. No production changes. Reproduce with test --tests \"*SpecialFamilyLedgerTest\"."
  }
 }

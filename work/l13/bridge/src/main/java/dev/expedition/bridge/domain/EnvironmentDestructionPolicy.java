@@ -21,6 +21,14 @@ public final class EnvironmentDestructionPolicy {
         return !insideExpeditionPocket || permittedSource;
     }
 
+    /** The detonation event's entity list is independent of its terrain list. */
+    public static <T> void protectExplosion(java.util.List<T> blocks, boolean centerInside,
+                                            boolean permitted, java.util.function.Predicate<T> inside) {
+        if (permitted || blocks.isEmpty()) return;
+        if (!explosionMayBreakBlocks(centerInside, false)) blocks.clear();
+        else blocks.removeIf(pos -> !explosionBlockAllowed(false, inside.test(pos), false));
+    }
+
     /**
      * Per-block decision for monster explosions. A monster detonating at an island edge or under a
      * platform has its center outside the pocket while some affected blocks fall inside it; the

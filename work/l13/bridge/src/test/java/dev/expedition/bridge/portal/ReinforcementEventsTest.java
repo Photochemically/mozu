@@ -153,4 +153,16 @@ class ReinforcementEventsTest {
         p.recordBossDefeat(BossEncounter.encounterId(0));
         assertFalse(ReinforcementEvents.owns(p,12,inside));
     }
+
+    @Test void minionLaunchChecksTheWholeAirborneVolumeAndBothDoors() {
+        var portal=ready("camp_mutant_creeper_iv");
+        var open=new net.minecraft.world.phys.AABB(10.25,60.25,5.25,10.85,61.25,5.85);
+        assertTrue(SpecialMobEvents.safeMinionBox(portal,open));
+        assertTrue(SpecialMobEvents.safeMinionBox(portal,open.expandTowards(4.85,0,0)));
+        assertFalse(SpecialMobEvents.safeMinionBox(portal,open.expandTowards(-2,0,0)));
+        assertFalse(SpecialMobEvents.safeMinionBox(portal,open.move(30,0,34.5)));
+        assertFalse(SpecialMobEvents.safeMinionBox(portal,open.move(40.25,0,0)));
+        assertFalse(SpecialMobEvents.safeMinionBox(portal,open.move(0,50,0)));
+        assertFalse(SpecialMobEvents.safeMinionBox(portal,open.expandTowards(Double.NaN,0,0).move(Double.NaN,0,0)));
+    }
 }

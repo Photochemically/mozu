@@ -1,42 +1,44 @@
 # 三批特殊怪物兼容与合并验收
 
-2026-12-14 复核 P1 `d5a9822`、P2 `b17bfe9` 与 P3（基于 `048325d`）。十种特殊怪物只用于工程门，正式池与自然入口保持关闭。三批均未安装或实测。
+2026-12-15 复核 P1 `d5a9822`、P2 `b17bfe9` 与 P3 `26dd779`。十种特殊怪物只用于工程门，正式池与自然入口保持关闭。三批均未安装或实测。
 
 ## P3 第三批
 
-基于 `048325d`。三种怪物按各自原生行为接入受控预算，[审查回执](audit/special-mob-compat-p3-review.json)记录字节码结论，原始 javap 导出仅本地保留（`work/l13/audit/special-mob-p3-*.txt`）。
+复核 `26dd779` 后修正六组问题。三种怪物按各自原生行为接入受控预算，[审查回执](audit/special-mob-compat-p3-review.json)记录字节码结论，原始 javap 导出仅本地保留（`work/l13/audit/special-mob-p3-*.txt`）。
 
 ### 投放和结算（P3 追加）
 
 | 怪物 | 可配置角色、等级和最低点数 | 原生名额 | 版本行为与兼容 |
 | --- | --- | --- | --- |
 | 骷髅爆破工 `skeleton_demoman` | III 起近战 3，IV 起精英 5 | 1 | 纯近战 + 受伤 ≤15 血引爆：DETONATION 计时 80 刻，剩 ≤20 刻时 `Level.explode(null, 3.0, TNT/NONE)`（随 mobGriefing）。无源爆炸的地形破坏在袋内由既有 Detonate 守卫清除，实体伤害、黑烟、引爆音效保留 |
-| 萤火 `firelight` | III 起近战 3，IV 起精英 5 | 1 | 死亡时刻直接 `setBlock(FIRE)`（下方为空气时），绕过三层环境保护。`FirelightDeathFireGuardMixin` 对受管袋内根体取消写火并重放原生 FLAME 粒子；攻击者点燃 2 秒保留 |
-| 突变苦力怕 `mutant_creeper` | IV 起精英 9 | 2 | 跳跃落地爆炸（4/6 半径）与死亡爆炸（8/12 半径，MOB 交互经 mobGriefing 事件袋内归 KEEP）；战斗期 SpawnMinionsGoal 仆从入家族账本限 4；死亡投掷仆从蛋一次（孵化为玩家驯服仆从，原生保留）；充能自击闪电在袋内抑制 |
+| 萤火 `firelight` | III 起近战 3，IV 起精英 5 | 1 | 保留原生 LAVA 粒子和点燃攻击者 2 秒。受管空间只拦实际写火 |
+| 突变苦力怕 `mutant_creeper` | IV 起精英 9 | 2 | 保留跳跃、充能、自击闪电及死亡爆炸。战斗仆从每家上限 4，确认驯服的奖励宠物另计 |
 
 ### P3 规则
 
-- 爆破工无需新增 Mixin：其自爆走原版 `Explosion` 路径，`ExplosionEvent.Detonate` 对无源爆炸（非玩家、非无主 TNT）在袋内清空 toBlow，建筑、出入口与关键设备不受破坏；实体伤害、击退与全部视听反馈原生。玩家自用的幻影炸弹在袋内同样失去地形破坏（源为 null 无法归属），实体伤害与视觉保留。
-- 萤火死亡火焰为唯一地形写入（字节码确认实体 tick 无其他写方块路径）。抑制仅针对受管袋内根体；死亡计数、KILLED 移除与援军结算不受影响。`firelight_not_despawn` 是独立刷怪蛋实体，不进名册，保持原生。
-- MutatedExplosion 把实体伤害列表误投给 Forge 起爆钩子（ForgeAbstractions 直接投递 `ExplosionEvent.Detonate`，列表装的是 Entity）。桥接 Detonate 处理现在识别实体列表并把清除策略应用到爆炸真实的 toBlow 列表，不再清空实体伤害，也消除边界引爆时的 ClassCastException。该修复对所有 MutatedExplosion 生效。
-- 战斗期仆从经 `CreeperMinionFamilyMixin` 在 `addFreshEntity` 前入账：先审类型、袋内落点与门距，服务器确认加入后才登记；拒绝的仆从不进世界，目标循环继续剩余尝试。每家最多同时四只，名额为持久席位——死亡或退场释放，区块卸载不释放，重载恢复成员与结果，不扫描实体。仆从默认 `canDestroyBlocks=false`（钉定版本无人开启），爆炸交互为 NONE，本就不破坏地形。被拒绝或满额不合成死亡。
-- 仆从不继承援军计分凭据，不单独记击杀；击败进度只认首发名册成员。充能苦力怕的冲锋闪电（在自身位置落雷点火）在袋内抑制，冲锋击退与伤害保留；充能态本身需外部雷击，袋内罕见。
-- 死亡时投掷的仆从蛋每只苦力怕一生至多一次（tickDeath 单次执行），孵化的驯服仆从归属玩家并可随玩家离开口袋——保留原生行为，不占家族名额；诊断记录在实例窗口与全局计数器。
+- Forge 47.4.10 的 `getAffectedBlocks()` 返回爆炸的 `getToBlow()`，实体另存，MutatedExplosion 使用同一约定。对非玩家来源及无源爆炸，爆心在受管口袋内时清空地形列表，爆心在外时逐块排除袋内方块。保留实体伤害与击退。玩家本人、玩家点燃的 TNT 及普通无主 TNT 只受原有关键设备保护。玩家幻影炸弹同样缺失来源，在地牢内也失去地形破坏。
+- 萤火两个变体共用死亡过程。下方方块 `canOcclude()` 成立才会尝试写火，保留原生前置条件和粒子。在带 PocketIdentity 的空间按写入位置拦截。非消失变体未加入名册。实例 `specialMobWindow.FIRE_KEPT` 只记录实际阻止的写入，读档清零。
+- 突变苦力怕在未充能时可能尝试自击。保留原生落雷和实体受击，只拦这道雷的点火、避雷针激活和铜块清洗。窗口 `LIGHTNING_KEPT` 表示带保护标记的雷已入场，不能据此认定已成功充能。普通闪电不打标。
+- 战斗仆从通过原生目标构造器绑定母体。入场前后核对原生所有者、口袋、门距、碰撞箱和首刻移动范围，允许原生空中投放。拒绝不占位。每家同时最多四只，死亡或丢弃释放，卸载不释放。拦截 Forge 跨维度旅行。仆从无援军凭据。
+- 死亡动画开始时保留首发击杀来源，死亡爆炸及原生死亡处理后，在最终 `discard()` 前确认本体凭据。只有最终退场且玩家仍满足同实例条件才可贡献一次进度，沿用波次上限和去重。普通丢弃、卸载、仆从退场均无效。
+- `doMobLoot` 允许且存在近期玩家归属时可能掉落仆从蛋。标记奖励蛋，沿用原生孵化时间及主人距离条件。只放行已驯服且归属正确的宠物。驯服被取消、归属不符或服务器拒绝加入时保留蛋，等待 100 刻再试。普通蛋不受影响。
 
 ### P3 固定验收门
 
 | ID | 等级/门型 | 种子 | 预算 | 成功条件 |
 | --- | --- | --- | ---: | --- |
-| `camp_demoman_iii` | III 深色橡木 | 20261021 | 12 + 0 | 打至 ≤15 血观察引爆反馈与地形完好，DETONATION 效果链与单次结算 |
-| `camp_demoman_iv` | IV 诡异 | 20261022 | 15 + 3 | 付费护甲继承、自爆地形保护、援军单次进度 |
-| `camp_firelight_iii` | III 深色橡木 | 20261023 | 12 + 0 | 空中击杀不写火焰但见 FLAME 粒子；反击点燃与单次结算 |
-| `camp_firelight_iv` | IV 诡异 | 20261024 | 15 + 3 | 付费护甲、死亡火焰抑制与援军进度 |
-| `camp_mutant_creeper_iv` | IV 诡异 | 20261025 | 17 + 3 | 跳跃/死亡爆炸不破坏地形、仆从 ≤4、击败不计援军、最终死亡只计一次 |
-| `camp_mutant_creeper_pair_iv` | IV 诡异 | 20261026 | 24 + 0 | 双母体独立名额（每家 ≤4 只、无交叉），普通成员付费护甲对照，本体无附加机制 |
+| `camp_demoman_iii` | III 深色橡木 | 20261021 | 12 + 0 | 血量降至 ≤15 后观察引爆，验证实体伤害、音效、地形及门保护 |
+| `camp_demoman_iv` | IV 诡异 | 20261022 | 15 + 3 | 护甲与单次进度，另做爆心在外且范围触及受管方块的混合对照 |
+| `camp_firelight_iii` | III 深色橡木 | 20261023 | 12 + 0 | 下方为空气时可见 LAVA 粒子，写火拦截计数不增加 |
+| `camp_firelight_iv` | IV 诡异 | 20261024 | 15 + 3 | 紧贴完整石块上方死亡，计数增加且不留火。保留反击、护甲及单次进度 |
+| `camp_mutant_creeper_iv` | IV 诡异 | 20261025 | 17 + 3 | 先击败本体，动画中不计，最终爆炸后计一次，再击败一只合格首发触发一波。仆从不计 |
+| `camp_mutant_creeper_pair_iv` | IV 诡异 | 20261026 | 24 + 0 | 双母体各 ≤4，满额拒绝和释放互不影响，重载保留占位，双方本体无额外付费机制 |
+
+合测使用新工程实例。对比同一实例快照中的 `specialFamilies[].family/outstandingSummons/outcomes/credited`、`reinforcements.qualifyingDefeats/wavesClaimed` 与 `specialMobWindow`。第四级单母体先看仆从、门距、卸载重载，再测结算。奖励蛋检查真实主人、拒绝重试及正常宠物跨维度。雷击需看原生充能、地表和普通雷对照。没有遇到雷击、取消驯服或跨界爆炸时记为未覆盖，不据零计数判通过。
 
 ### 离线复现
 
-与 P2 相同环境执行 `./gradlew.bat --offline --no-daemon build verifyP2Mixins verifyP3Mixins`。`verifyP3Mixins` 核对三份外部 JAR 的 SHA-256（钉在 [P3 审查回执](audit/special-mob-compat-p3-review.json)），用 Sponge Mixin 0.8.5 把三个 P3 Mixin 应用到重混淆后的目标类（萤火 tickDeath、SpawnMinionsGoal 构造与 start、ChargeAttackGoal 构造与 stop）并逐调用点检查。缺依赖或缺注入均失败。未启动 Forge 游戏环境。
+在 `work/l13/bridge` 用 JDK 17 执行 `./gradlew.bat --offline --no-daemon build verifyP2Mixins verifyP3Mixins`。Mutant Monsters 使用本地 libs。设置 `MOZU_BIC_JAR`，同目录自动查找 PuzzlesLib 和 GeckoLib，也可指定 `MOZU_PUZZLES_JAR`、`MOZU_GECKO_JAR`。四份 SHA-256 见[审查回执](audit/special-mob-compat-p3-review.json)。ForgeGradle 缓存位置不同时设置 `MOZU_FORGE_SRG_JAR` 指向 1.20.1-47.4.10 的 SRG JAR。核对重混淆产物的 6 个目标、13 个调用点及顺序，另查开发映射的闪电处理。离线验证不启动游戏。
 
 ## P2 第二批
 

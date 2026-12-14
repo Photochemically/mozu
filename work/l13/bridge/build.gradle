@@ -74,23 +74,37 @@ tasks.register('verifyP2Mixins', JavaExec) {
     }
 }
 
-// P3 weave verification: the firelight death-fire guard and the two mutant-creeper guards
+// P3 weave verification: use real SRG vanilla targets and pinned dependency jars. All P3 guards
 // must really transform the pinned mod classes after reobfuscation. Same offline harness.
+def mm = file('libs/mutantmonsters-8.0.8.jar')
+def bic = file(System.getenv('MOZU_BIC_JAR') ?: 'libs/born-in-chaos-1.7.5.jar')
+def puzzles = file(System.getenv('MOZU_PUZZLES_JAR') ?: new File(bic.parentFile, 'PuzzlesLib-v8.1.36-1.20.1-Forge.jar'))
+def gecko = file(System.getenv('MOZU_GECKO_JAR') ?: new File(bic.parentFile, 'geckolib-forge-1.20.1-4.8.4.jar'))
+tasks.register('verifyP3NamedLightning', JavaExec) {
+    dependsOn 'classes', 'weaveClasses'
+    mainClass = 'verify.P3Weave'
+    args 'named-lightning'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    classpath = files(sourceSets.weave.output, sourceSets.main.output,
+                      mm, bic, puzzles, gecko, configurations.testRuntimeClasspath)
+}
+
 tasks.register('verifyP3Mixins', JavaExec) {
+    dependsOn 'verifyP3NamedLightning'
     dependsOn 'reobfJar', 'weaveClasses'
-    def mm = file('libs/mutantmonsters-8.0.8.jar')
-    def bic = file(System.getenv('MOZU_BIC_JAR') ?: 'libs/born-in-chaos-1.7.5.jar')
-    def puzzles = file(System.getenv('MOZU_PUZZLES_JAR') ?: new File(bic.parentFile, 'PuzzlesLib-v8.1.36-1.20.1-Forge.jar'))
+    def forgeSrg = file(System.getenv('MOZU_FORGE_SRG_JAR') ?: new File(gradle.gradleUserHomeDir,
+            'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar'))
     mainClass = 'verify.P3Weave'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
     classpath = files(sourceSets.weave.output, tasks.named('jar').flatMap { it.archiveFile },
-                      mm, bic, puzzles, configurations.testRuntimeClasspath)
+                      mm, bic, puzzles, gecko, forgeSrg, configurations.testRuntimeClasspath)
     doFirst {
+        if (!forgeSrg.isFile()) throw new GradleException("Missing Forge SRG fixture, check MOZU_FORGE_SRG_JAR")
         def pins = new groovy.json.JsonSlurper().parse(file('../audit/special-mob-compat-p3-review.json')).jars
-        [[mm,pins.mmSha256],[bic,pins.bicSha256],[puzzles,pins.puzzlesSha256]].each { fixture ->
+        [[mm,pins.mmSha256],[bic,pins.bicSha256],[puzzles,pins.puzzlesSha256],[gecko,pins.geckoSha256]].each { fixture ->
             if (!fixture[0].isFile() || java.security.MessageDigest.getInstance("SHA-256")
                     .digest(fixture[0].bytes).encodeHex().toString() != fixture[1])
-                throw new GradleException("Missing or mismatched P3 fixture: " + fixture[0].name + " (check libs, MOZU_BIC_JAR and MOZU_PUZZLES_JAR)")
+                throw new GradleException("Missing or mismatched P3 fixture: " + fixture[0].name + " (check libs, MOZU_BIC_JAR, MOZU_PUZZLES_JAR and MOZU_GECKO_JAR)")
         }
     }
 }

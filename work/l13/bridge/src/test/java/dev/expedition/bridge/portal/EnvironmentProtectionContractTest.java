@@ -83,21 +83,20 @@ class EnvironmentProtectionContractTest {
         assertFalse(readsPocketAddon,"pocket classification must not depend on PocketIdentity.portalId()");
     }
 
-    @Test void mutantExplosionEntityListIsDetectedAndNeverStripped() {
-        // Mutant Monsters' MutatedExplosion reuses the detonate hook for its entity-damage
-        // list. The handler must recognize that list and strip the explosion's real block
-        // list instead of clearing entity damage. The classifier is exercised through a
-        // class token so the test never needs a bootstrapped entity instance.
-        assertFalse(EnvironmentProtectionEvents.firstElementIs(List.of(),Object.class));
-        assertFalse(EnvironmentProtectionEvents.firstElementIs(List.of("plain"),Integer.class));
-        assertTrue(EnvironmentProtectionEvents.firstElementIs(List.of("plain"),String.class),
-                "an entity-carried list must be recognized without touching its entries");
-        assertFalse(EnvironmentProtectionEvents.firstElementIs(
-                List.of(net.minecraft.core.BlockPos.ZERO),String.class));
-        var mixed=new java.util.ArrayList<>(List.of("entity",net.minecraft.core.BlockPos.ZERO));
-        assertTrue(EnvironmentProtectionEvents.firstElementIs(mixed,String.class),"the first entry decides");
-        var withNull=new java.util.ArrayList<>();
-        withNull.add(null);
-        assertFalse(EnvironmentProtectionEvents.firstElementIs(withNull,String.class));
+    @Test void forgeDetonationKeepsEntityAndTerrainListsSeparate() throws Exception {
+        var forge=read("net/minecraftforge/event/level/ExplosionEvent$Detonate");
+        var blocks=forge.methods.stream().filter(m->m.name.equals("getAffectedBlocks")).findFirst().orElseThrow();
+        var entities=forge.methods.stream().filter(m->m.name.equals("getAffectedEntities")).findFirst().orElseThrow();
+        assertTrue(Arrays.stream(blocks.instructions.toArray()).anyMatch(i -> i instanceof MethodInsnNode call
+                && call.name.equals("getToBlow") && call.owner.equals("net/minecraft/world/level/Explosion")));
+        assertTrue(Arrays.stream(entities.instructions.toArray()).anyMatch(i -> i instanceof FieldInsnNode f
+                && f.getOpcode()==Opcodes.GETFIELD && f.name.equals("entityList")));
+        var listener=read("dev/expedition/bridge/portal/EnvironmentProtectionEvents");
+        var method=listener.methods.stream().filter(m->m.name.equals("explosionDetonate")).findFirst().orElseThrow();
+        var calls=Arrays.stream(method.instructions.toArray()).filter(MethodInsnNode.class::isInstance)
+                .map(i->((MethodInsnNode)i).name).toList();
+        assertTrue(calls.containsAll(List.of("getAffectedBlocks","protectExplosion")));
+        assertFalse(calls.contains("getAffectedEntities"));
+        assertFalse(calls.contains("explosionMayBreakBlocks"),"outside centers must reach per-block filtering");
     }
 }

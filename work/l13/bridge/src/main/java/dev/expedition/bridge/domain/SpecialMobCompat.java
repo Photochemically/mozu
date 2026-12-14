@@ -38,9 +38,8 @@ import java.util.*;
  * <p>P3 (2026-12-14): {@code skeleton_demoman} primes through its DETONATION effect at <=15 HP and
  * detonates a 3.0 null-source explosion (terrain inside pockets already stripped by the detonate
  * guard); {@code firelight} dies into a direct FIRE block write that the death-fire guard suppresses
- * for pocket roots; {@code mutant_creeper} jump/detonation explosions route through
- * {@code MutatedExplosion} (mob-griefing gated, entity damage preserved by the detonate-handler
- * fix) and its {@code SpawnMinionsGoal} minions join the family ledger under a per-root cap.
+ * inside managed pockets. {@code mutant_creeper} jump/death explosions keep native entity
+ * damage. Its combat minions are capped per parent, while confirmed reward pets have a player owner.
  * Bytecode evidence: {@code work/l13/audit/special-mob-p3-*.txt} (local javap exports).</p>
  */
 public final class SpecialMobCompat {

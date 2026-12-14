@@ -13,7 +13,6 @@ import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import java.util.List;
 import org.dimdev.dimdoors.world.ModDimensions;
 import org.dimdev.dimdoors.world.level.registry.DimensionalRegistry;
 
@@ -49,46 +48,12 @@ public final class EnvironmentProtectionEvents {
 
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void explosionDetonate(ExplosionEvent.Detonate event) {
-        if(!(event.getLevel() instanceof ServerLevel level))return;
+        if(!(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(ModDimensions.DUNGEON))return;
         var explosion=event.getExplosion();
-        var source=explosion.getExploder();
-        boolean sourcePermitted=mayPreserveExplosionTerrainDamage(source);
-        boolean centerInPocket=inExpeditionPocket(level,BlockPos.containing(explosion.getPosition()));
-        if(EnvironmentDestructionPolicy.explosionMayBreakBlocks(centerInPocket,sourcePermitted))return;
-        var carried=event.getAffectedBlocks();
-        // Mutant Monsters' MutatedExplosion reuses the Forge detonate hook for its
-        // entity-damage list, not the block list: the event then carries entities. Strip the
-        // explosion's real block list and leave the entity list untouched so entity damage and
-        // knockback stay native. Only reachable when the center sits inside a pocket.
-        if(carriesEntities(carried)) {
-            explosion.getToBlow().clear();
-            return;
-        }
-        // Monster explosion. Center inside a pocket strips everything; center outside must still
-        // strip the blocks that fall inside a pocket (edge/under-island detonations).
-        var affected=event.getAffectedBlocks();
-        if(centerInPocket){affected.clear();return;}
-        var kept=new java.util.ArrayList<BlockPos>();
-        for(var pos:affected)
-            if(EnvironmentDestructionPolicy.explosionBlockAllowed(centerInPocket,inExpeditionPocket(level,pos),sourcePermitted))
-                kept.add(pos);
-        affected.clear();affected.addAll(kept);
-    }
-
-    /**
-     * Whether a detonate event carries the Mutant Monsters entity-damage list instead of the
-     * affected block positions. Entity lists never contain {@link BlockPos} entries, so the
-     * first element decides without touching any entry.
-     */
-    static boolean carriesEntities(List<?> affected) {
-        return firstElementIs(affected,Entity.class);
-    }
-
-    /** Pure classifier kept separate so tests never need a bootstrapped entity instance. */
-    static boolean firstElementIs(List<?> affected,Class<?> kind) {
-        if(affected.isEmpty())return false;
-        var first=affected.get(0);
-        return first!=null && kind.isInstance(first);
+        // Forge uses getToBlow() for blocks and a distinct entity list, including MutatedExplosion.
+        EnvironmentDestructionPolicy.protectExplosion(event.getAffectedBlocks(),
+                inExpeditionPocket(level,BlockPos.containing(explosion.getPosition())),
+                mayPreserveExplosionTerrainDamage(explosion.getExploder()),pos -> inExpeditionPocket(level,pos));
     }
 
     @SubscribeEvent(priority=EventPriority.HIGHEST)

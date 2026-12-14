@@ -73,15 +73,48 @@ public final class ReinforcementEvents {
                 && p.destination().bounds().contains(pos.getX(),pos.getY(),pos.getZ());
     }
 
-    // Final removal avoids cancelled deaths and entity unloads. Never count an unmarked
-    // reinforcement, spawner mob, phase replacement or natural spawn towards another wave.
+    private static final String ATTACKER="CreeperAttacker", TERMINAL="CreeperTerminal";
+
+    // Persist attribution through the 100-tick animation. Never award progress here.
+    public static void rememberCreeperAttacker(Mob mob) {
+        if(!(mob.level() instanceof ServerLevel) || !SpecialMobFamily.isRoot(mob)
+                || !mob.getPersistentData().contains(KEY,Tag.TAG_COMPOUND))return;
+        var tag=mob.getPersistentData().getCompound(KEY);
+        tag.remove(TERMINAL);
+        tag.remove(ATTACKER);
+        if(mob.getKillCredit() instanceof ServerPlayer player)tag.putUUID(ATTACKER,player.getUUID());
+    }
+
+    // Only the precise post-explosion native call site can attest to this discard.
+    public static void completeCreeperDeath(Mob mob) {
+        if(!(mob.level() instanceof ServerLevel level) || !mob.getPersistentData().contains(KEY,Tag.TAG_COMPOUND)
+                || mob.deathTime<100 || !mob.isDeadOrDying() || !SpecialMobFamily.isRoot(mob))return;
+        var state=SpecialMobFamily.state(mob);
+        if(!SpecialMobCompat.MUTANT_CREEPER.equals(state.getString("Root"))
+                || SpecialMobEvents.owner(level,mob,state)==null)return;
+        mob.getPersistentData().getCompound(KEY).putUUID(TERMINAL,mob.getUUID());
+    }
+
+    static boolean countableRemoval(boolean creeper,Entity.RemovalReason reason,boolean dying,
+                                    CompoundTag receipt,UUID unit) {
+        if(!dying)return false;
+        if(!creeper)return reason==Entity.RemovalReason.KILLED;
+        return reason==Entity.RemovalReason.DISCARDED && receipt.hasUUID(TERMINAL)
+                && unit.equals(receipt.getUUID(TERMINAL));
+    }
+
     @SubscribeEvent public void killed(EntityLeaveLevelEvent event) {
         if(!(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(ModDimensions.DUNGEON)
                 || !level.getServer().isSameThread() || !(event.getEntity() instanceof Mob mob)
-                || mob.getRemovalReason()!=Entity.RemovalReason.KILLED || !mob.isDeadOrDying()
-                || !mob.getPersistentData().contains(KEY,Tag.TAG_COMPOUND)
-                || !(mob.getKillCredit() instanceof ServerPlayer player))return;
+                || !mob.getPersistentData().contains(KEY,Tag.TAG_COMPOUND))return;
         var tag=mob.getPersistentData().getCompound(KEY);
+        boolean creeper=SpecialMobCompat.MUTANT_CREEPER.equals(
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString());
+        if(!countableRemoval(creeper,mob.getRemovalReason(),mob.isDeadOrDying(),tag,mob.getUUID()))return;
+        ServerPlayer player=creeper && tag.hasUUID(ATTACKER)
+                ?level.getServer().getPlayerList().getPlayer(tag.getUUID(ATTACKER))
+                :mob.getKillCredit() instanceof ServerPlayer credited?credited:null;
+        if(player==null)return;
         if(!tag.hasUUID("Portal") || !tag.hasUUID("Unit") || !tag.getUUID("Unit").equals(mob.getUUID())
                 || !tag.contains("Pocket",Tag.TAG_INT))return;
         var server=level.getServer();

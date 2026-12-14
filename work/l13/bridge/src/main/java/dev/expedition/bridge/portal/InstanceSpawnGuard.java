@@ -177,7 +177,7 @@ public final class InstanceSpawnGuard {
     }
 
     /** Owning exploration portal for this pocket; gold rooms and unresolved identities return null. */
-    private static PortalRecord ownerAt(ServerLevel level,BlockPos pos) {
+    static PortalRecord ownerAt(ServerLevel level,BlockPos pos) {
         var pocket=DimensionalRegistry.getPocketDirectory(ModDimensions.DUNGEON).getPocketAt(pos);
         if(pocket!=null && pocket.hasAddon(PocketIdentity.ID)) {
             PocketIdentity identity=pocket.getAddon(PocketIdentity.ID);

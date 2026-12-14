@@ -9,15 +9,15 @@ import net.minecraft.world.entity.Mob;
 import java.util.UUID;
 
 /**
- * Split/copy/summon family bookkeeping for the four P1 special mobs (SPECIAL_MOB_COMPAT.md).
+ * Split/copy/summon family bookkeeping for managed special mobs (SPECIAL_MOB_COMPAT.md).
  *
  * <p>Native procedure redirects carry the true parent. Only confirmed additions are bound.
  * The portal owns the durable capacity and settlement identities.</p>
  *
  * <p>Family roles: {@code root} (the budget-drawn opening member), {@code heir} (the single
  * child that inherits the reinforcement receipt and the paid mechanics), {@code sibling}
- * (any other split/copy body, plain) and {@code summon} (a capped resurrected zombie raised
- * by a mutant zombie family). Roots are discarded without death by their own mods, so no
+ * (any other split/copy body, plain) and {@code summon} (a capped summon bound to its native
+ * parent). Split roots are discarded without death by their own mods, so no
  * removal path ever awards the family a kill; only a child KILLED with the heir
  * receipt counts toward reinforcement waves, exactly once per family.</p>
  */
@@ -30,7 +30,7 @@ public final class SpecialMobFamily {
     public static final String ROOT_TAG = "expedition_bridge:special_root";
     /** Entity tag marking an adopted split/copy child. */
     public static final String CHILD_TAG = "expedition_bridge:special_child";
-    /** Entity tag marking a capped resurrected zombie of a mutant zombie family. */
+    /** Entity tag marking a capped combat summon. */
     public static final String SUMMON_TAG = "expedition_bridge:special_summon";
 
     public static final String ROLE_ROOT = "root", ROLE_HEIR = "heir", ROLE_SIBLING = "sibling", ROLE_SUMMON = "summon";
@@ -88,7 +88,7 @@ public final class SpecialMobFamily {
         return state;
     }
 
-    /** Summon state for a resurrected zombie attributed to a mutant zombie family. */
+    /** Summon state copied from the native parent. */
     public static CompoundTag summonState(CompoundTag rootState) {
         if (rootState == null || !rootState.hasUUID("Family") || !rootState.hasUUID("Portal")
                 || !rootState.contains("Pocket", Tag.TAG_INT)) return null;
@@ -111,7 +111,7 @@ public final class SpecialMobFamily {
         return rootState != null && rootState.hasUUID("Heir");
     }
 
-    /** Whether the entity is a family summon (a capped resurrected zombie). */
+    /** Whether the entity is a family summon (a capped combat summon). */
     public static boolean isSummon(Mob mob) {
         var state = state(mob);
         return mob.getTags().contains(SUMMON_TAG) && state != null && ROLE_SUMMON.equals(state.getString("Role"));

@@ -1,9 +1,11 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "scope": "P3 special-mob compatibility review: skeleton_demoman, firelight and mutant_creeper against the pinned local jars. Bytecode evidence exported with javap to work/l13/audit/special-mob-p3-*.txt (local, reproducible). No game launch.",
   "batch": "P3",
-  "baseCommit": "048325d",
+  "baseCommit": "26dd779",
   "jars": {
+    "gecko": "geckolib-forge-1.20.1-4.8.4.jar",
+    "geckoSha256": "c04abba4fd354dd8c0e8a732f1f05f4dca893d2e1d962b2ab128bbd411478747",
     "born_in_chaos": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
     "bicSha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
     "puzzleslib": "PuzzlesLib-v8.1.36-1.20.1-Forge.jar",
@@ -43,41 +45,77 @@
       "entity": "born_in_chaos_v1:skeleton_demoman",
       "verdict": "admitted-under-gate",
       "evidence": "Pure melee (MeleeAttackGoal) plus a hurt-triggered detonation chain: SkeletonBombKoghdaSushchnostRanienaProcedure primes at <=15 HP (DETONATION 80 ticks, slowness V, primed sound); DetonationKazhdyiTikVoVriemiaEffiektaProcedure explodes when the effect has <=20 ticks left via Level.m_254849_(null, x, y, z, 3.0f, ExplosionInteraction.TNT or NONE by mobGriefing gamerule), then removes DETONATION and applies BLOCK_BREAK (item cooldown only). The death procedure only grants the good_demoman advancement. The phantom bomb entity and projectile belong to the player item PhantomBombItem, not to the demoman.",
-      "reason": "The null-source 3.0 explosion is a vanilla Explosion: its toBlow list passes through ExplosionEvent.Detonate and the bridge strips non-player-attributed block damage inside pockets (mayPreserveExplosionTerrainDamage(null) is false). No new mixin is required for terrain; the demoman joins as a three-point melee with one counted native ability.",
+      "reason": "Forge Detonate exposes Explosion.getToBlow() separately from getAffectedEntities(). The bridge clears affected terrain for non-permitted sources centered in a managed pocket and filters each affected block when centered outside. It leaves other dimensions, attributed players and ordinary ownerless TNT alone. Device protection remains independent.",
       "residual": "Null-source attribution keeps the native explosion damage source anonymous (death message has no attacker). Phantom bomb items used by players inside pockets lose their terrain damage because the explosion source is null; entity damage, sound and particles stay native."
     },
     {
       "entity": "born_in_chaos_v1:firelight",
       "verdict": "admitted-under-gate",
-      "evidence": "FirelightEntity.m_6153_ (tickDeath) removes the entity (KILLED), drops experience and then calls FirelightDeathTimeIsReachedProcedure.execute(level, x, y, z): FLAME particles, and if the block below is air the procedure writes Blocks.FIRE at the entity cell via LevelAccessor.m_7731_(pos, state, 3). FirelightDProcedure sets an attacking Player/Monster/Mob on fire for 2 seconds on LivingAttackEvent (entity-only, kept native). FirelightNotDespawnEntity is a separate spawn-egg entity outside the rosters.",
-      "reason": "The death fire is a direct setBlock that bypasses the mob-griefing, explosion and living-destroy guards and can spread inside pockets. FirelightDeathFireGuardMixin cancels the procedure call for managed pocket roots and replays the native FLAME particles; natural firelights keep the fire.",
-      "residual": "The 2-second attacker ignition stays native everywhere, including inside pockets (combat feature, no terrain write)."
+      "evidence": "FirelightEntity and FirelightNotDespawnEntity call FirelightDeathTimeIsReachedProcedure after removal. The server sends LAVA particles (f_123756_) and checks canOcclude() (m_60815_) one block below before setBlock(FIRE, 3). The separate retaliation still ignites an attacker for two seconds.",
+      "reason": "Redirect only the FIRE write inside a DD pocket carrying PocketIdentity. Native conditions and LAVA particles still execute. FIRE_KEPT increments on a blocked write attempt, not on every death.",
+      "residual": "Test air below as negative control and solid support as positive control. The separate non-despawning variant shares this guarded procedure but is not added to any roster."
     },
     {
       "entity": "mutantmonsters:mutant_creeper",
       "verdict": "admitted-under-gate",
-      "evidence": "Jump attack lands with MutatedExplosion.create(this, charged?6:4, false, MOB) from m_8119_; death (m_6153_) at deathTime>=100 detonates MutatedExplosion.create(this, charged?12:8, charged, MOB), dies, then (mobGriefing gamerule and a recent player attacker) throws one CreeperMinionEgg(this, player) via addFreshEntity. SpawnMinionsGoal.m_8056_ raises ceil(health/maxHealth*4) untamed CreeperMinion mobs per activation (0.6/0.9 percent per tick) with target and owner set, added via Level.m_7967_ with no ledger. ChargeAttackGoal.m_8041_ summons a LightningBolt onto the charged creeper (fire on the ground, bypasses all guards). CreeperMinion explosions use ExplosionInteraction.NONE unless the DestroysBlocks flag is set (nobody sets it in the pinned jar), radius 2 (+2 charged), source the minion.",
-      "reason": "MutatedExplosion gates its MOB block damage through CommonAbstractions.getMobGriefingEvent, which the bridge denies for mobs inside pockets (BlockInteraction.KEEP), so jump and death explosions do not destroy pocket terrain. MutatedExplosion reuses the Forge detonate hook for its entity-damage list (ForgeAbstractions.onExplosionDetonate posts ExplosionEvent.Detonate with List<Entity>); the bridge detonate handler now recognizes the entity list and strips the explosion's real toBlow list instead, preserving entity damage and avoiding ClassCastException. Combat minions join the family ledger under a per-root cap of four durable seats; the death egg is once-per-lifetime and stays native (hatches a minion tamed to the target player).",
-      "residual": "The tamed minion from the death egg persists as a player pet and may follow the player out of the pocket (native MM behavior, at most one per creeper death). A charged creeper is rare inside pockets (requires an external lightning strike); its self-strike bolt is suppressed for managed roots. Minion NONE-interaction explosions do not destroy terrain anywhere."
+      "evidence": "MM 8.0.8 raises ceil(4 * health/maxHealth) combat minions with parent owner UUID, separate from reward eggs. MOB jump explosions use radius 4 or 6. At deathTime >= 100 the body detonates with radius 8 or 12 and isOnFire() as the fire argument, invokes super.die and may create an egg under doMobLoot with recent player credit, then calls discard(). ChargeAttackGoal can choose a self-strike while uncharged. Native thunderHit sets charged.",
+      "reason": "Keep the native bolt and its entity strikes. Only the specifically marked bolt loses ignition, rod activation and copper cleaning. The actual Detonate terrain list is separate from the entity list. Only the native final discard attested after the explosion may settle a mutant-creeper opening member. Normal receipt, participation and instance checks remain. Combat admission checks the native owner, volume, launch movement and door distance before and after Forge callbacks. Four durable seats per family, no transfer through Forge dimension travel.",
+      "residual": "MM only attempts hatching with the owner nearby, but a tame veto can still reach addFreshEntity. For marked reward eggs require a confirmed tame owned by the expected player. On refusal keep the egg and defer retry 100 ticks. Runtime tests still needed for listener interactions, portal travel, hatching, charging and reload."
     }
   ],
   "mixins": [
     {
-      "target": "net.mcreator.borninchaosv.entity.FirelightEntity",
+      "target": "net.mcreator.borninchaosv.procedures.FirelightDeathTimeIsReachedProcedure",
       "mixin": "FirelightDeathFireGuardMixin",
-      "hooks": { "m_6153_": "deathFire" }
+      "hooks": {
+        "execute": "deathFire"
+      }
     },
     {
       "target": "fuzs.mutantmonsters.world.entity.mutant.MutantCreeper$SpawnMinionsGoal",
       "mixin": "CreeperMinionFamilyMixin",
-      "hooks": { "<init>": "owner", "m_8056_": "admit" }
+      "hooks": {
+        "<init>": "owner",
+        "m_8056_": "admit"
+      }
     },
     {
       "target": "fuzs.mutantmonsters.world.entity.mutant.MutantCreeper$ChargeAttackGoal",
       "mixin": "MutantCreeperLightningGuardMixin",
-      "hooks": { "<init>": "owner", "m_8041_": "keepLightning" }
+      "hooks": {
+        "<init>": "owner",
+        "m_8041_": "keepLightning"
+      }
+    },
+    {
+      "target": "fuzs.mutantmonsters.world.entity.mutant.MutantCreeper",
+      "mixin": "MutantCreeperDeathMixin",
+      "hooks": {
+        "m_6667_": "remember",
+        "m_6153_": "terminal"
+      }
+    },
+    {
+      "target": "fuzs.mutantmonsters.world.entity.CreeperMinionEgg",
+      "mixin": "CreeperRewardEggMixin",
+      "hooks": {
+        "<init>": "reward",
+        "hatch": [
+          "hatch",
+          "retry"
+        ]
+      }
+    },
+    {
+      "target": "net.minecraft.world.entity.LightningBolt",
+      "mixin": "ManagedLightningMixin",
+      "hooks": {
+        "m_8119_": "blockCopper",
+        "m_20870_": "blockFire",
+        "m_147161_": "blockRod"
+      }
     }
   ],
   "production": "The production catalog keeps its current rosters; the six P3 gates are engineering cases under the acceptance namespace.",
-  "notInGameVerified": "No game launch and no instance update. Forge joint loading, the real detonate-event list, minion admission under load, the firelight death timing and the charged-creeper edge remain for the merged runtime batch."
+  "notInGameVerified": "No game launch or instance update. Offline weaving cannot establish server event order, protection under other listener mutations, multiplayer behavior or save reload."
 }

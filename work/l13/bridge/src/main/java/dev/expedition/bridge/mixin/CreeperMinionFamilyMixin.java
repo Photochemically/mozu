@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Group;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -30,11 +31,19 @@ public abstract class CreeperMinionFamilyMixin {
         expedition$root = (Mob) root;
     }
 
+    @Group(name="expedition$minion",min=1,max=1)
+    @Redirect(method="start",at=@At(value="INVOKE",
+            target="Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"),
+            require=0,allow=1,remap=false)
+    private boolean expedition$admitDev(Level level,Entity child) {
+        return SpecialMobEvents.admitMinion(level,expedition$root,child);
+    }
+
+    @Group(name="expedition$minion",min=1,max=1)
     @Redirect(method = "m_8056_", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;m_7967_(Lnet/minecraft/world/entity/Entity;)Z"),
-            require = 1, allow = 1, remap = false)
+            require = 0, allow = 1, remap = false)
     private boolean expedition$admit(Level level, Entity child) {
-        if(expedition$root==null)return level.addFreshEntity(child);
         return SpecialMobEvents.admitMinion(level,expedition$root,child);
     }
 }

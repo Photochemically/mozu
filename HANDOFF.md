@@ -1,8 +1,10 @@
 # 开发交接入口
 
-2026-12-14 [P2 特殊怪物兼容](work/l13/SPECIAL_MOB_COMPAT.md#p2-第二批)（夜魇追踪者、不安之魂、突变末影人）已完成六组修复和离线注入验证，四扇工程门待合测。详见[本轮进度](PROGRESS.md#special-mob-p2-20261214)、[构建回执](work/l13/audit/special-mob-compat-p2-fix-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
+2026-12-15 [P3 六组修正](PROGRESS.md#special-mob-p3-20261215)已完成离线回归及双映射闪电验证。见[六扇验收门](work/l13/SPECIAL_MOB_COMPAT.md#p3-固定验收门)、[构建回执](work/l13/audit/special-mob-compat-p3-build.json)和[接力顺序](NEXT_TASK.md)。P1～P3 待合测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
 
 ## 历史批次（安装状态以页首为准）
+
+2026-12-14 [P2 特殊怪物兼容](work/l13/SPECIAL_MOB_COMPAT.md#p2-第二批)（夜魇追踪者、不安之魂、突变末影人）已完成六组修复和离线注入验证，四扇工程门待合测。详见[本轮进度](PROGRESS.md#special-mob-p2-20261214)、[构建回执](work/l13/audit/special-mob-compat-p2-fix-build.json)和[下一任务](NEXT_TASK.md)。未安装，未实测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。
 
 2026-12-14 [共生与适应](PROGRESS.md#symbiosis-adaptation-20261214)的结算修复、客户端和自动化测试已完成，未安装、未实机。见[本轮构建回执](work/l13/audit/symbiosis-feedback-build.json)、[下一任务](NEXT_TASK.md)与两扇新[验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。上次隔离安装为 `9949769`（[构建记录](work/l13/audit/guard-trio-armor-build.json)）。沿用低频合测，正式池与自然入口继续关闭。
 

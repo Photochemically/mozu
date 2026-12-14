@@ -55,4 +55,16 @@ class EnvironmentDestructionPolicyTest {
         assertTrue(EnvironmentDestructionPolicy.explosionBlockAllowed(false,false,false),
                 "blocks outside every pocket keep vanilla behaviour");
     }
+
+    @Test void realBlockFilterIncludesMixedBoundariesAndLeavesPermittedSourcesAlone() {
+        for(boolean center:java.util.List.of(true,false))for(boolean permitted:java.util.List.of(true,false)) {
+            var blocks=new java.util.ArrayList<>(java.util.List.of(1,2,3,4));
+            EnvironmentDestructionPolicy.protectExplosion(blocks,center,permitted,cell->{
+                assertFalse(center || permitted,"no scans for trusted sources or inside centers");
+                return cell%2==0;
+            });
+            assertEquals(permitted?java.util.List.of(1,2,3,4):center?java.util.List.of():java.util.List.of(1,3),blocks);
+        }
+        EnvironmentDestructionPolicy.protectExplosion(java.util.List.of(),false,false,i->{throw new AssertionError();});
+    }
 }

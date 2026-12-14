@@ -25,6 +25,9 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
     private static final String MUTANT_CREEPER = "fuzs.mutantmonsters.world.entity.mutant.MutantCreeper";
     private static final Set<String> MM_P3_GUARDS = Set.of(
             "dev.expedition.bridge.mixin.CreeperMinionFamilyMixin",
+            "dev.expedition.bridge.mixin.MutantCreeperDeathMixin",
+            "dev.expedition.bridge.mixin.CreeperRewardEggMixin",
+            "dev.expedition.bridge.mixin.ManagedLightningMixin",
             "dev.expedition.bridge.mixin.MutantCreeperLightningGuardMixin");
 
     @Override public void onLoad(String mixinPackage) {}

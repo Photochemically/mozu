@@ -66,15 +66,37 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         String bic="net.mcreator.borninchaosv.";
         String mm="fuzs.mutantmonsters.world.entity.mutant.";
         var checks=new LinkedHashMap<String,Map<String,String>>();
-        checks.put(bic+"entity.FirelightEntity",Map.of("m_6153_","deathFire"));
+        checks.put(bic+"procedures.FirelightDeathTimeIsReachedProcedure",Map.of("execute","deathFire"));
+        checks.put(mm+"MutantCreeper",Map.of("m_6667_","remember","m_6153_","terminal"));
+        checks.put("fuzs.mutantmonsters.world.entity.CreeperMinionEgg",Map.of("<init>","reward","hatch","hatch"));
+        checks.put("net.minecraft.world.entity.LightningBolt",Map.of(
+                "m_8119_","blockCopper","m_20870_","blockFire","m_147161_","blockRod"));
         checks.put(mm+"MutantCreeper$SpawnMinionsGoal",Map.of("<init>","owner","m_8056_","admit"));
         checks.put(mm+"MutantCreeper$ChargeAttackGoal",Map.of("<init>","owner","m_8041_","keepLightning"));
+        boolean named=args.length==1 && "named-lightning".equals(args[0]);
+        if(named) {
+            checks.clear();
+            checks.put("net.minecraft.world.entity.LightningBolt",Map.of(
+                    "tick","blockCopperDev","spawnFire","blockFire","powerLightningRod","blockRod"));
+        } else {
+            provider.getClassNode("software.bernie.geckolib.animatable.GeoEntity");
+            for(String variant:List.of("FirelightEntity","FirelightNotDespawnEntity")) {
+                var entity=provider.getClassNode(bic+"entity."+variant);
+                var tick=entity.methods.stream().filter(h->h.name.equals("m_6153_")).findFirst().orElseThrow();
+                if(Arrays.stream(tick.instructions.toArray()).noneMatch(i->i instanceof MethodInsnNode c
+                        && c.owner.endsWith("/FirelightDeathTimeIsReachedProcedure") && c.name.equals("execute")))
+                    throw new AssertionError("Missing native death procedure on "+variant);
+            }
+            var explosion=provider.getClassNode("fuzs.mutantmonsters.world.level.MutatedExplosion");
+            requireOrder(explosion,"m_46061_","m_46081_","onExplosionDetonate");
+        }
         int total=0;
         for(var item:checks.entrySet()){
             var cls=provider.getClassNode(item.getKey(),false);
             if(!tx.transformClass(env,item.getKey(),cls))throw new AssertionError("No transformation "+item.getKey());
             var pending=new HashSet<String>();
             item.getValue().forEach((method,hook)->pending.add(method+"#"+hook));
+            if(item.getKey().endsWith(".CreeperMinionEgg"))pending.add("hatch#retry");
             int expected=pending.size();
             for(MethodNode m:cls.methods){
                 if(m.name.contains("expedition$") || item.getValue().containsKey(m.name))
@@ -90,9 +112,41 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                     total++;
                 }
             }
+            if(item.getKey().endsWith(".LightningBolt")) {
+                var copper=named?"clearCopperOnLightningStrike":"m_147150_";
+                var hook=named?"expedition$blockCopperDev":"expedition$blockCopper";
+                requireOrder(cls,named?"tick":"m_8119_",hook,named?"thunderHit":"m_8038_");
+                requireOrder(cls,hook,"expedition$managed",copper);
+                if(cls.methods.stream().noneMatch(h->h.name.equals(copper)))
+                    throw new AssertionError("Unresolved lightning shadow "+copper);
+                requireOrder(cls,"expedition$blockFire","expedition$managed","cancel");
+                requireOrder(cls,"expedition$blockRod","expedition$managed","cancel");
+            } else if(item.getKey().endsWith(".MutantCreeper")) {
+                requireOrder(cls,"m_8038_","setCharged");
+                requireOrder(cls,"m_6153_","create","m_6667_","expedition$terminal","m_146870_");
+            } else if(item.getKey().endsWith(".CreeperMinionEgg")) {
+                requireOrder(cls,"hatch","onAnimalTame","m_21828_","expedition$hatch","expedition$retry","m_146870_");
+            } else if(item.getKey().endsWith("$SpawnMinionsGoal")) {
+                requireOrder(cls,"m_8056_","m_21816_","expedition$admit");
+            } else if(item.getKey().endsWith("$ChargeAttackGoal")) {
+                requireOrder(cls,"m_8056_","isCharged");
+                requireOrder(cls,"m_8041_","m_45527_","expedition$keepLightning");
+            } else if(item.getKey().endsWith(".FirelightDeathTimeIsReachedProcedure")) {
+                requireOrder(cls,"execute","m_8767_","m_60815_","expedition$deathFire");
+            }
             if(!pending.isEmpty())throw new AssertionError("Missing hooks "+item.getKey()+" "+pending);
             System.out.println("WOVEN "+item.getKey()+" calls="+expected);
         }
-        System.out.println("P3 verified "+checks.size()+" targets, "+total+" calls");
+        System.out.println((named?"P3 named lightning verified ":"P3 verified ")+checks.size()+" targets, "+total+" calls");
+    }
+
+    private static void requireOrder(ClassNode cls,String method,String... calls) {
+        for(var m:cls.methods)if(m.name.endsWith(method)) {
+            int index=0;
+            for(var i:m.instructions)if(i instanceof MethodInsnNode c && c.name.endsWith(calls[index])) {
+                if(++index==calls.length)return;
+            }
+        }
+        throw new AssertionError("Missing or reordered calls: "+cls.name+"."+method+" "+Arrays.toString(calls));
     }
 }
