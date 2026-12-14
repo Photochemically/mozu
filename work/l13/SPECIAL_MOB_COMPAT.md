@@ -1,6 +1,42 @@
-# 两批特殊怪物兼容与合并验收
+# 三批特殊怪物兼容与合并验收
 
-2026-12-14 复核 P1 `d5a9822` 与 P2 `b17bfe9`。七种特殊怪物只用于工程门，正式池与自然入口保持关闭。两批均未安装或实测。其余三种见[生态计划](DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)。
+2026-12-14 复核 P1 `d5a9822`、P2 `b17bfe9` 与 P3（基于 `048325d`）。十种特殊怪物只用于工程门，正式池与自然入口保持关闭。三批均未安装或实测。
+
+## P3 第三批
+
+基于 `048325d`。三种怪物按各自原生行为接入受控预算，[审查回执](audit/special-mob-compat-p3-review.json)记录字节码结论，原始 javap 导出仅本地保留（`work/l13/audit/special-mob-p3-*.txt`）。
+
+### 投放和结算（P3 追加）
+
+| 怪物 | 可配置角色、等级和最低点数 | 原生名额 | 版本行为与兼容 |
+| --- | --- | --- | --- |
+| 骷髅爆破工 `skeleton_demoman` | III 起近战 3，IV 起精英 5 | 1 | 纯近战 + 受伤 ≤15 血引爆：DETONATION 计时 80 刻，剩 ≤20 刻时 `Level.explode(null, 3.0, TNT/NONE)`（随 mobGriefing）。无源爆炸的地形破坏在袋内由既有 Detonate 守卫清除，实体伤害、黑烟、引爆音效保留 |
+| 萤火 `firelight` | III 起近战 3，IV 起精英 5 | 1 | 死亡时刻直接 `setBlock(FIRE)`（下方为空气时），绕过三层环境保护。`FirelightDeathFireGuardMixin` 对受管袋内根体取消写火并重放原生 FLAME 粒子；攻击者点燃 2 秒保留 |
+| 突变苦力怕 `mutant_creeper` | IV 起精英 9 | 2 | 跳跃落地爆炸（4/6 半径）与死亡爆炸（8/12 半径，MOB 交互经 mobGriefing 事件袋内归 KEEP）；战斗期 SpawnMinionsGoal 仆从入家族账本限 4；死亡投掷仆从蛋一次（孵化为玩家驯服仆从，原生保留）；充能自击闪电在袋内抑制 |
+
+### P3 规则
+
+- 爆破工无需新增 Mixin：其自爆走原版 `Explosion` 路径，`ExplosionEvent.Detonate` 对无源爆炸（非玩家、非无主 TNT）在袋内清空 toBlow，建筑、出入口与关键设备不受破坏；实体伤害、击退与全部视听反馈原生。玩家自用的幻影炸弹在袋内同样失去地形破坏（源为 null 无法归属），实体伤害与视觉保留。
+- 萤火死亡火焰为唯一地形写入（字节码确认实体 tick 无其他写方块路径）。抑制仅针对受管袋内根体；死亡计数、KILLED 移除与援军结算不受影响。`firelight_not_despawn` 是独立刷怪蛋实体，不进名册，保持原生。
+- MutatedExplosion 把实体伤害列表误投给 Forge 起爆钩子（ForgeAbstractions 直接投递 `ExplosionEvent.Detonate`，列表装的是 Entity）。桥接 Detonate 处理现在识别实体列表并把清除策略应用到爆炸真实的 toBlow 列表，不再清空实体伤害，也消除边界引爆时的 ClassCastException。该修复对所有 MutatedExplosion 生效。
+- 战斗期仆从经 `CreeperMinionFamilyMixin` 在 `addFreshEntity` 前入账：先审类型、袋内落点与门距，服务器确认加入后才登记；拒绝的仆从不进世界，目标循环继续剩余尝试。每家最多同时四只，名额为持久席位——死亡或退场释放，区块卸载不释放，重载恢复成员与结果，不扫描实体。仆从默认 `canDestroyBlocks=false`（钉定版本无人开启），爆炸交互为 NONE，本就不破坏地形。被拒绝或满额不合成死亡。
+- 仆从不继承援军计分凭据，不单独记击杀；击败进度只认首发名册成员。充能苦力怕的冲锋闪电（在自身位置落雷点火）在袋内抑制，冲锋击退与伤害保留；充能态本身需外部雷击，袋内罕见。
+- 死亡时投掷的仆从蛋每只苦力怕一生至多一次（tickDeath 单次执行），孵化的驯服仆从归属玩家并可随玩家离开口袋——保留原生行为，不占家族名额；诊断记录在实例窗口与全局计数器。
+
+### P3 固定验收门
+
+| ID | 等级/门型 | 种子 | 预算 | 成功条件 |
+| --- | --- | --- | ---: | --- |
+| `camp_demoman_iii` | III 深色橡木 | 20261021 | 12 + 0 | 打至 ≤15 血观察引爆反馈与地形完好，DETONATION 效果链与单次结算 |
+| `camp_demoman_iv` | IV 诡异 | 20261022 | 15 + 3 | 付费护甲继承、自爆地形保护、援军单次进度 |
+| `camp_firelight_iii` | III 深色橡木 | 20261023 | 12 + 0 | 空中击杀不写火焰但见 FLAME 粒子；反击点燃与单次结算 |
+| `camp_firelight_iv` | IV 诡异 | 20261024 | 15 + 3 | 付费护甲、死亡火焰抑制与援军进度 |
+| `camp_mutant_creeper_iv` | IV 诡异 | 20261025 | 17 + 3 | 跳跃/死亡爆炸不破坏地形、仆从 ≤4、击败不计援军、最终死亡只计一次 |
+| `camp_mutant_creeper_pair_iv` | IV 诡异 | 20261026 | 24 + 0 | 双母体独立名额（每家 ≤4 只、无交叉），普通成员付费护甲对照，本体无附加机制 |
+
+### 离线复现
+
+与 P2 相同环境执行 `./gradlew.bat --offline --no-daemon build verifyP2Mixins verifyP3Mixins`。`verifyP3Mixins` 核对三份外部 JAR 的 SHA-256（钉在 [P3 审查回执](audit/special-mob-compat-p3-review.json)），用 Sponge Mixin 0.8.5 把三个 P3 Mixin 应用到重混淆后的目标类（萤火 tickDeath、SpawnMinionsGoal 构造与 start、ChargeAttackGoal 构造与 stop）并逐调用点检查。缺依赖或缺注入均失败。未启动 Forge 游戏环境。
 
 ## P2 第二批
 

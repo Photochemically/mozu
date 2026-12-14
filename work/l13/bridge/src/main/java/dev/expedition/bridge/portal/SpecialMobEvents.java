@@ -4,6 +4,7 @@ import dev.expedition.bridge.domain.*;
 import dev.expedition.bridge.domain.SpecialFamilyLedger.*;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import net.minecraft.core.*;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
@@ -125,6 +126,90 @@ public final class SpecialMobEvents {
         });
         observe(level,result,false);
         return result==Result.ADMITTED;
+    }
+
+    /**
+     * P3 mutant-creeper combat minions (SPECIAL_MOB_COMPAT.md): the native
+     * {@code SpawnMinionsGoal} raises 1-4 untamed minions per activation with no ledger at
+     * all. Managed roots route every minion through the family ledger under the per-root
+     * concurrent cap; unmanaged creepers keep the native unchecked path. Minion seats are
+     * durable: death or despawn releases them, chunk unload does not.
+     */
+    public static boolean admitMinion(Level level,Mob root,Entity child) {
+        if(!SpecialMobFamily.isRoot(root))return level.addFreshEntity(child);
+        if(!(level instanceof ServerLevel server) || !(child instanceof Mob minion)
+                || !SpecialMobCompat.MUTANT_CREEPER.equals(id(root.getType())))return false;
+        var state=SpecialMobFamily.state(root);
+        var portal=owner(server,root,state);
+        if(portal==null)return false;
+        var family=portal.specialFamilies().forRoot(root.getUUID(),SpecialMobCompat.MUTANT_CREEPER);
+        var result=family.attempt(()->{
+            if(!SpecialMobCompat.CREEPER_MINION.equals(id(minion.getType()))
+                    || !inside(portal,minion.blockPosition())
+                    || !ReinforcementEvents.awayFromDoors(portal,minion.blockPosition()))
+                return Addition.failed(Result.UNSAFE);
+            if(!level.addFreshEntity(minion) || !present(server,minion))return Addition.failed(Result.REJECTED);
+            if(!inside(portal,minion.blockPosition()) || !minion.addTag(SpecialMobFamily.SUMMON_TAG)) {
+                minion.discard();
+                return Addition.failed(Result.REJECTED);
+            }
+            minion.getPersistentData().put(SpecialMobFamily.KEY,SpecialMobFamily.summonState(state));
+            return Addition.accepted(minion.getUUID());
+        });
+        portal.movement().record(result==Result.ADMITTED
+                ?PocketMovement.Signal.MINION_ADMITTED:PocketMovement.Signal.MINION_DENIED);
+        observeMinion(server,result);
+        return result==Result.ADMITTED;
+    }
+
+    /**
+     * P3 charged-creeper lightning (SPECIAL_MOB_COMPAT.md): a charged mutant creeper summons
+     * a lightning bolt onto itself during its charge attack; the bolt ignites the ground and
+     * bypasses every environment-protection layer. Managed pocket roots keep the charge
+     * knockback and damage but skip the bolt. Charged state itself still requires an external
+     * lightning strike, so this only narrows a rare native edge.
+     */
+    public static boolean keepLightning(Level level,Mob root) {
+        if(!(level instanceof ServerLevel server) || !SpecialMobFamily.isRoot(root)
+                || !SpecialMobCompat.MUTANT_CREEPER.equals(id(root.getType())))return false;
+        var state=SpecialMobFamily.state(root);
+        var portal=owner(server,root,state);
+        if(portal==null)return false;
+        portal.movement().record(PocketMovement.Signal.LIGHTNING_KEPT);
+        SpawnGuardCounters.SPECIAL_LIGHTNING_KEPT.incrementAndGet();
+        return true;
+    }
+
+    /**
+     * P3 firelight death fire (SPECIAL_MOB_COMPAT.md): the death-time procedure writes a FIRE
+     * block at the entity cell when the block below is air. That direct write bypasses the
+     * three environment-protection layers, so the guard replays the native FLAME particles and
+     * skips the fire for managed pocket roots. The entity is already removed (KILLED) here;
+     * identity comes from the persistent family state, not aliveness. Natural firelights in
+     * other dimensions keep the native death effect.
+     */
+    public static boolean firelightDeath(LevelAccessor world,Entity entity,double x,double y,double z) {
+        if(!(world instanceof ServerLevel level) || !(entity instanceof Mob mob)
+                || !SpecialMobFamily.isRoot(mob))return false;
+        var state=SpecialMobFamily.state(mob);
+        if(!SpecialMobCompat.FIRELIGHT.equals(state.getString("Root"))
+                || !state.hasUUID("Portal") || !state.contains("Pocket",Tag.TAG_INT))return false;
+        var data=ExpeditionSavedData.get(level.getServer());
+        var portal=data.get(state.getUUID("Portal"));
+        if(portal==null || !PocketMovement.matches(portal,state.getUUID("Portal"),state.getInt("Pocket"),
+                level.dimension().location().toString())
+                || !inside(portal,BlockPos.containing(x,y,z)))return false;
+        portal.movement().record(PocketMovement.Signal.FIRE_KEPT);
+        SpawnGuardCounters.SPECIAL_FIRE_KEPT.incrementAndGet();
+        // Native visual replay: three flame particles with the same spread and speed.
+        level.sendParticles(ParticleTypes.FLAME,x,y,z,3,0.3,0.3,0.3,1.0);
+        return true;
+    }
+
+    private static void observeMinion(ServerLevel level,Result result) {
+        ExpeditionSavedData.get(level.getServer()).setDirty();
+        (result==Result.ADMITTED?SpawnGuardCounters.SPECIAL_MINION_ADOPTED
+                :SpawnGuardCounters.SPECIAL_MINION_DENIED).incrementAndGet();
     }
 
     static boolean present(ServerLevel level,Mob child) {

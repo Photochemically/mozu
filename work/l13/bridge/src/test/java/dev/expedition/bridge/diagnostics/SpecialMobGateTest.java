@@ -219,7 +219,7 @@ class SpecialMobGateTest {
             }
             checked++;
         }
-        assertEquals(10,checked);
+        assertEquals(16,checked);
     }
 
     @Test void rejectDiscountsBeforeBothSelectionAndTierValidation() {
@@ -269,5 +269,111 @@ class SpecialMobGateTest {
                 SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_ZOMBIE));
         assertEquals(0, SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_SKELETON),
                 "skeleton body parts are hazards, not capped summons");
+        assertEquals(SpecialMobCompat.MUTANT_CREEPER_MINION_CAP,
+                SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_CREEPER),
+                "combat minions join the family ledger under the per-root cap");
+    }
+
+    @Test void p3GatesPinTheirBudgetsSeedsAndTiers() {
+        assertEquals(Map.of("camp_demoman_iii",3,"camp_firelight_iii",3,
+                        "camp_demoman_iv",4,"camp_firelight_iv",4,
+                        "camp_mutant_creeper_iv",4,"camp_mutant_creeper_pair_iv",4),
+                Map.of("camp_demoman_iii",fixture("camp_demoman_iii").choice().tier(),
+                        "camp_firelight_iii",fixture("camp_firelight_iii").choice().tier(),
+                        "camp_demoman_iv",fixture("camp_demoman_iv").choice().tier(),
+                        "camp_firelight_iv",fixture("camp_firelight_iv").choice().tier(),
+                        "camp_mutant_creeper_iv",fixture("camp_mutant_creeper_iv").choice().tier(),
+                        "camp_mutant_creeper_pair_iv",fixture("camp_mutant_creeper_pair_iv").choice().tier()));
+        assertEquals(20261021L,fixture("camp_demoman_iii").defaultSeed());
+        assertEquals(20261022L,fixture("camp_demoman_iv").defaultSeed());
+        assertEquals(20261023L,fixture("camp_firelight_iii").defaultSeed());
+        assertEquals(20261024L,fixture("camp_firelight_iv").defaultSeed());
+        assertEquals(20261025L,fixture("camp_mutant_creeper_iv").defaultSeed());
+        assertEquals(20261026L,fixture("camp_mutant_creeper_pair_iv").defaultSeed());
+        assertEquals(12,config("camp_demoman_iii").budget());
+        assertEquals(12,config("camp_firelight_iii").budget());
+        assertEquals(17,config("camp_mutant_creeper_iv").budget());
+        assertEquals(24,config("camp_mutant_creeper_pair_iv").budget());
+        assertEquals(0,config("camp_demoman_iii").reinforcementWaves(),"III has no reinforcements");
+        assertEquals(1,config("camp_mutant_creeper_iv").reinforcementWaves(),"IV keeps one wave");
+    }
+
+    @Test void demomanAndFirelightDrawAsThreePointMeleeWithinBudget() {
+        var registry=productionRegistry();
+        for(var id:List.of("camp_demoman_iii","camp_firelight_iii")) {
+            var cfg=config(id);
+            var gate=fixture(id);
+            for(int retained=0;retained<=4;retained++) {
+                var plan=EncounterBudget.select(cfg,gate.defaultSeed(),retained,10,"default",registry);
+                assertTrue(plan.usedBudget()<=cfg.budget(),id+" exceeds budget");
+                assertEquals(retained,plan.pointsDeducted());
+                for(int i=0;i<plan.squad().size();i++) {
+                    var entity=plan.squad().get(i);
+                    if(SpecialMobCompat.SKELETON_DEMOMAN.equals(entity)||SpecialMobCompat.FIRELIGHT.equals(entity)) {
+                        assertEquals("melee",plan.squadRoles().get(i));
+                        assertEquals(1,registry.nativeCount(entity),"detonation/death fire is one counted native ability");
+                        assertTrue(plan.squadMechanics().get(i).isEmpty(),
+                                "the native slot consumes the ordinary member's single mechanic slot");
+                    }
+                }
+            }
+        }
+    }
+
+    @Test void mutantCreeperLeadsWithBothSlotsReservedAndNoPaidMechanics() {
+        var registry=productionRegistry();
+        var cfg=config("camp_mutant_creeper_iv");
+        var gate=fixture("camp_mutant_creeper_iv");
+        var plan=EncounterBudget.select(cfg,gate.defaultSeed(),0,10,"default",registry);
+        assertTrue(plan.squad().contains(SpecialMobCompat.MUTANT_CREEPER),"the creeper must lead");
+        assertEquals("elite",plan.squadRoles().get(0),"the creeper leads the squad");
+        for(int i=0;i<plan.squad().size();i++) {
+            if(SpecialMobCompat.MUTANT_CREEPER.equals(plan.squad().get(i))) {
+                assertEquals(2,registry.nativeCount(plan.squad().get(i)),
+                        "jump/death explosions and minion spawning fill both slots");
+                assertTrue(plan.squadMechanics().get(i).isEmpty(),"no paid mechanic can stack");
+                assertEquals(-1,plan.guards().get(i),"a full-slot creeper can never be guarded");
+            }
+        }
+        assertTrue(plan.usedBudget()<=cfg.budget());
+        assertEquals(9,SpecialMobCompat.minimumCost("elite",SpecialMobCompat.MUTANT_CREEPER));
+    }
+
+    @Test void twoCreepersInAPaidPoolStayIndependentAndSaturated() {
+        var gate=fixture("camp_mutant_creeper_pair_iv");
+        var cfg=config(gate.id());
+        assertEquals(20261026L,gate.defaultSeed());
+        assertEquals(0,cfg.reservePoints());
+        assertEquals(List.of("armor","guard"),cfg.mechanics());
+        var plan=EncounterBudget.select(cfg,gate.defaultSeed(),0,10,"default",gate.choice().snapshot());
+        assertEquals(2,Collections.frequency(plan.squad(),SpecialMobCompat.MUTANT_CREEPER));
+        assertEquals(2,Collections.frequency(plan.squad(),"minecraft:zombie"));
+        int paid=0;
+        for(int i=0;i<plan.squad().size();i++) {
+            if(SpecialMobCompat.MUTANT_CREEPER.equals(plan.squad().get(i))) {
+                assertTrue(plan.squadMechanics().get(i).isEmpty());
+                assertEquals(0,plan.memberFees().get(i));
+                assertEquals(-1,plan.guards().get(i));
+            } else if(plan.squadMechanics().get(i).contains("armor")) {
+                assertEquals(2,plan.memberFees().get(i));
+                paid++;
+            }
+        }
+        assertTrue(paid>0,"positive control for paid mechanics");
+        assertEquals(20+2*paid,plan.usedBudget());
+        assertTrue(plan.usedBudget()<=24);
+    }
+
+    @Test void p3TierThreeAdmissionStaysReviewed() {
+        assertTrue(SpecialMobCompat.isReviewedTierThree(SpecialMobCompat.SKELETON_DEMOMAN));
+        assertTrue(SpecialMobCompat.isReviewedTierThree(SpecialMobCompat.FIRELIGHT));
+        assertTrue(SpecialMobCompat.isReviewedTierThree(SpecialMobCompat.SIAMESE));
+        assertTrue(SpecialMobCompat.isReviewedTierThree(SpecialMobCompat.NIGHTMARE_STALKER));
+        assertFalse(SpecialMobCompat.isReviewedTierThree(SpecialMobCompat.MUTANT_CREEPER),
+                "the mutant creeper stays elite-only");
+        assertFalse(SpecialMobCompat.isReviewedTierThree("born_in_chaos_v1:zombie_bruiser"),
+                "unreviewed III admission stays rejected");
+        EncounterScale.validatePool(3,config("camp_demoman_iii"));
+        EncounterScale.validatePool(3,config("camp_firelight_iii"));
     }
 }

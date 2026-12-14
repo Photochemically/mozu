@@ -34,6 +34,14 @@ import java.util.*;
  * 8.0.8 ({@code 9a1835dd388a04c37acb1384e7c39650804103b3dd9d4b3910fd49022d18a4bf}); bytecode
  * evidence is kept in {@code work/l13/audit/special-mob-p1-*.txt} (local, reproducible with
  * javap). The same string-based lookups make the runtime independent of both mod jars.</p>
+ *
+ * <p>P3 (2026-12-14): {@code skeleton_demoman} primes through its DETONATION effect at <=15 HP and
+ * detonates a 3.0 null-source explosion (terrain inside pockets already stripped by the detonate
+ * guard); {@code firelight} dies into a direct FIRE block write that the death-fire guard suppresses
+ * for pocket roots; {@code mutant_creeper} jump/detonation explosions route through
+ * {@code MutatedExplosion} (mob-griefing gated, entity damage preserved by the detonate-handler
+ * fix) and its {@code SpawnMinionsGoal} minions join the family ledger under a per-root cap.
+ * Bytecode evidence: {@code work/l13/audit/special-mob-p3-*.txt} (local javap exports).</p>
  */
 public final class SpecialMobCompat {
     private SpecialMobCompat() {}
@@ -49,6 +57,10 @@ public final class SpecialMobCompat {
     public static final String RESTLESS_SPIRIT = "born_in_chaos_v1:restless_spirit";
     public static final String MUTANT_ENDERMAN = "mutantmonsters:mutant_enderman";
     public static final String ENDERSOUL_CLONE = "mutantmonsters:endersoul_clone";
+    public static final String SKELETON_DEMOMAN = "born_in_chaos_v1:skeleton_demoman";
+    public static final String FIRELIGHT = "born_in_chaos_v1:firelight";
+    public static final String MUTANT_CREEPER = "mutantmonsters:mutant_creeper";
+    public static final String CREEPER_MINION = "mutantmonsters:creeper_minion";
 
     /** Zombie variants {@code ZombieResurrection.getZombieByLocation} can raise by biome. */
     private static final Set<String> RESURRECTED_ZOMBIES = Set.of(
@@ -69,6 +81,14 @@ public final class SpecialMobCompat {
     /** Seven offsets plus the previous position. Only four live, native transient clones per root. */
     public static final int MUTANT_ENDERMAN_CLONE_CAP = 4;
 
+    /**
+     * Concurrent combat-minion cap per mutant-creeper family (SPECIAL_MOB_COMPAT.md, P3).
+     * The native {@code SpawnMinionsGoal} raises 1-4 untamed minions per activation with no
+     * ledger; the family cap keeps the pocket population and the laptop-server load bounded.
+     * Minion seats are durable: death or despawn releases them, chunk unload does not.
+     */
+    public static final int MUTANT_CREEPER_MINION_CAP = 4;
+
     private static final Set<String> PORTABLE=Set.of("armor","tough","tough_rare","strong");
     public static boolean transferable(String mechanic){return PORTABLE.contains(mechanic);}
 
@@ -78,7 +98,9 @@ public final class SpecialMobCompat {
         if(MUTANT_ZOMBIE.equals(id))return 7;
         if(MUTANT_SKELETON.equals(id))return 8;
         if(MUTANT_ENDERMAN.equals(id))return 9;
+        if(MUTANT_CREEPER.equals(id))return 9;
         if(NIGHTMARE_STALKER.equals(id) || RESTLESS_SPIRIT.equals(id))return 3;
+        if(SKELETON_DEMOMAN.equals(id) || FIRELIGHT.equals(id))return "elite".equals(role)?5:3;
         return 1;
     }
 
@@ -119,17 +141,31 @@ public final class SpecialMobCompat {
     public static boolean isSpecialMob(String entityId) {
         return isFamilyRoot(entityId) || MUTANT_ZOMBIE.equals(entityId) || MUTANT_SKELETON.equals(entityId)
                 || NIGHTMARE_STALKER.equals(entityId) || RESTLESS_SPIRIT.equals(entityId)
-                || MUTANT_ENDERMAN.equals(entityId);
+                || MUTANT_ENDERMAN.equals(entityId)
+                || SKELETON_DEMOMAN.equals(entityId) || FIRELIGHT.equals(entityId)
+                || MUTANT_CREEPER.equals(entityId);
+    }
+
+    /**
+     * Whether this reviewed mob may appear in a III-tier roster. Split roots and daylight
+     * vanish spirits keep their P1/P2 admission; the demoman and the firelight join them as
+     * plain three-point melee members with one counted native ability each.
+     */
+    public static boolean isReviewedTierThree(String entityId) {
+        return isFamilyRoot(entityId) || isDaylightVanishMob(entityId)
+                || SKELETON_DEMOMAN.equals(entityId) || FIRELIGHT.equals(entityId);
     }
 
     /**
      * Concurrent summon cap for a family root; 0 means the family raises no capped summons.
      * Mutant zombies raise resurrected zombies; the two BiC families only ever produce their
-     * own two children, which the adoption guard caps by the child list itself.
+     * own two children, which the adoption guard caps by the child list itself. Mutant
+     * creepers raise combat minions through the same family ledger.
      */
     public static int familySummonCap(String rootId) {
         if (MUTANT_ZOMBIE.equals(rootId)) return MUTANT_ZOMBIE_RESURRECTION_CAP;
         if (MUTANT_ENDERMAN.equals(rootId)) return MUTANT_ENDERMAN_CLONE_CAP;
+        if (MUTANT_CREEPER.equals(rootId)) return MUTANT_CREEPER_MINION_CAP;
         return 0;
     }
 
@@ -148,7 +184,10 @@ public final class SpecialMobCompat {
             MUTANT_SKELETON, 2,
             NIGHTMARE_STALKER, 1,
             RESTLESS_SPIRIT, 1,
-            MUTANT_ENDERMAN, 2);
+            MUTANT_ENDERMAN, 2,
+            SKELETON_DEMOMAN, 1,
+            FIRELIGHT, 1,
+            MUTANT_CREEPER, 2);
 
     /** setClone changes a synced flag, never the registered entity type or family role. */
     public static boolean isRootBody(String rootId, String currentId) {

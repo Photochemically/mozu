@@ -30,6 +30,12 @@ public final class AcceptanceFixtures {
                 case "camp_spirit_iii" -> 20261012L;
                 case "camp_mutant_enderman_iv" -> 20261013L;
                 case "camp_mutant_pair_iv" -> 20261014L;
+                case "camp_demoman_iii" -> 20261021L;
+                case "camp_demoman_iv" -> 20261022L;
+                case "camp_firelight_iii" -> 20261023L;
+                case "camp_firelight_iv" -> 20261024L;
+                case "camp_mutant_creeper_iv" -> 20261025L;
+                case "camp_mutant_creeper_pair_iv" -> 20261026L;
                 case "camp_siamese_iv" -> 20261005L;
                 case "camp_phantom_iv" -> 20261006L;
                 default -> DEFAULT_SEED;
@@ -93,6 +99,27 @@ public final class AcceptanceFixtures {
     // Two independently capped roots and two ordinary candidates competing for paid armor.
     private static final EncounterBudget.Config CAMP_MUTANT_PAIR=new EncounterBudget.Config(24,Map.of(
             "elite",new EncounterBudget.Role("elite",9,2,2,List.of(SpecialMobCompat.MUTANT_ENDERMAN)),
+            "melee",new EncounterBudget.Role("melee",1,1,2,List.of("minecraft:zombie"))),
+            1,"elite",List.of("armor","guard"),1);
+    // P3 frozen rosters (SPECIAL_MOB_COMPAT.md): the demoman and the firelight are three-point
+    // melee members with one counted native ability each (hurt-triggered self-detonation /
+    // death-fire write); the mutant creeper is a nine-point heavy elite whose jump and death
+    // explosions plus combat minions occupy both native slots. Engineering cases only.
+    private static final EncounterBudget.Config CAMP_DEMOMAN=new EncounterBudget.Config(12,Map.of(
+            "melee",new EncounterBudget.Role("melee",3,2,2,List.of(SpecialMobCompat.SKELETON_DEMOMAN)),
+            "ranged",new EncounterBudget.Role("ranged",2,2,3,List.of("minecraft:skeleton"))),
+            1,"melee");
+    private static final EncounterBudget.Config CAMP_FIRELIGHT=new EncounterBudget.Config(12,Map.of(
+            "melee",new EncounterBudget.Role("melee",3,2,2,List.of(SpecialMobCompat.FIRELIGHT)),
+            "ranged",new EncounterBudget.Role("ranged",2,2,3,List.of("minecraft:skeleton"))),
+            1,"melee");
+    private static final EncounterBudget.Config CAMP_MUTANT_CREEPER=new EncounterBudget.Config(17,Map.of(
+            "elite",new EncounterBudget.Role("elite",9,2,1,List.of(SpecialMobCompat.MUTANT_CREEPER)),
+            "melee",new EncounterBudget.Role("melee",1,3,4,List.of("minecraft:zombie")),
+            "ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton"))),
+            1,"elite",List.of(),null,0,1);
+    private static final EncounterBudget.Config CAMP_MUTANT_CREEPER_PAIR=new EncounterBudget.Config(24,Map.of(
+            "elite",new EncounterBudget.Role("elite",9,2,2,List.of(SpecialMobCompat.MUTANT_CREEPER)),
             "melee",new EncounterBudget.Role("melee",1,1,2,List.of("minecraft:zombie"))),
             1,"elite",List.of("armor","guard"),1);
     // Identical paid draw for all four. The native floor leaves one slot for a split
@@ -204,7 +231,19 @@ public final class AcceptanceFixtures {
             budgetGate("camp_mutant_enderman_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_ENDERMAN,
                     "IV级突变末影人：末影魂体克隆限额、传送口袋边界与单次援军进度，种子 20261013"),
             budgetGate("camp_mutant_pair_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_PAIR,
-                    "IV级双突变末影人：独立分身名额、双槽排斥付费机制、普通成员护甲对照，种子 20261014"));
+                    "IV级双突变末影人：独立分身名额、双槽排斥付费机制、普通成员护甲对照，种子 20261014"),
+            budgetGate("camp_demoman_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_DEMOMAN,
+                    "III级骷髅爆破工：受伤自爆反馈、无源爆炸地形保护与单次结算，种子 20261021"),
+            budgetGate("camp_demoman_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.SKELETON_DEMOMAN),
+                    "IV级骷髅爆破工：付费护甲继承、自爆地形保护与援军进度，种子 20261022"),
+            budgetGate("camp_firelight_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_FIRELIGHT,
+                    "III级萤火：死亡不写火焰但保留粒子、反击点燃与单次结算，种子 20261023"),
+            budgetGate("camp_firelight_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.FIRELIGHT),
+                    "IV级萤火：付费护甲、死亡火焰抑制与援军进度，种子 20261024"),
+            budgetGate("camp_mutant_creeper_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_CREEPER,
+                    "IV级突变苦力怕：跳跃/死亡爆炸地形保护、仆从限额与单次援军进度，种子 20261025"),
+            budgetGate("camp_mutant_creeper_pair_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_CREEPER_PAIR,
+                    "IV级双突变苦力怕：独立仆从名额、双槽排斥付费机制、普通成员护甲对照，种子 20261026"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {

@@ -68,8 +68,7 @@ public enum EncounterScale {
             if(tier<minimum)throw new IllegalArgumentException("Role "+role.name()+" outside tier "+tier);
             for(String id:role.entities()) {
                 if((tier==2 && !id.equals("minecraft:zombie"))
-                        || (tier==3 && !SpecialMobCompat.isFamilyRoot(id)
-                                && !SpecialMobCompat.isDaylightVanishMob(id)
+                        || (tier==3 && !SpecialMobCompat.isReviewedTierThree(id)
                                 && !Set.of("minecraft:zombie","minecraft:skeleton","minecraft:spider").contains(id)))
                     throw new IllegalArgumentException("Entity "+id+" outside tier "+tier);
             }

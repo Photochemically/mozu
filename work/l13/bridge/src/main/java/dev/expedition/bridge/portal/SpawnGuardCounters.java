@@ -24,6 +24,12 @@ public final class SpawnGuardCounters {
     // P2 daylight-vanish suppression for budget-drawn spirit roots.
     public static final AtomicLong SPECIAL_VANISH_KEPT = new AtomicLong();
     public static final AtomicLong SPECIAL_BURN_KEPT = new AtomicLong();
+    // P3: mutant-creeper combat minions admitted to the family ledger, suppressed firelight
+    // death fire and suppressed charged-creeper lightning inside managed pockets.
+    public static final AtomicLong SPECIAL_MINION_ADOPTED = new AtomicLong();
+    public static final AtomicLong SPECIAL_MINION_DENIED = new AtomicLong();
+    public static final AtomicLong SPECIAL_FIRE_KEPT = new AtomicLong();
+    public static final AtomicLong SPECIAL_LIGHTNING_KEPT = new AtomicLong();
 
     private static final EnumMap<Vote,AtomicLong> throttled=new EnumMap<>(Vote.class);
     private static final EnumMap<Vote,AtomicLong> summons=new EnumMap<>(Vote.class);
@@ -58,6 +64,10 @@ public final class SpawnGuardCounters {
         families.addProperty("summonsDenied",SPECIAL_SUMMON_DENIED.get());
         families.addProperty("vanishKept",SPECIAL_VANISH_KEPT.get());
         families.addProperty("burnKept",SPECIAL_BURN_KEPT.get());
+        families.addProperty("minionsAdopted",SPECIAL_MINION_ADOPTED.get());
+        families.addProperty("minionsDenied",SPECIAL_MINION_DENIED.get());
+        families.addProperty("fireKept",SPECIAL_FIRE_KEPT.get());
+        families.addProperty("lightningKept",SPECIAL_LIGHTNING_KEPT.get());
         json.add("specialMobFamilies",families);
         return json;
     }

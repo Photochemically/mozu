@@ -9,7 +9,8 @@ public final class PocketMovement {
     private PocketMovement() {}
     public enum Signal {
         VANISH_KEPT, BURN_KEPT, ROOT_DENIED, ROOT_PREVIEW, ROOT_MOVED, ROOT_MISSED,
-        CLONE_MOVED, CLONE_DENIED, SMASH_MOVED, SMASH_DENIED, SMASH_MISSED
+        CLONE_MOVED, CLONE_DENIED, SMASH_MOVED, SMASH_DENIED, SMASH_MISSED,
+        FIRE_KEPT, LIGHTNING_KEPT, MINION_ADMITTED, MINION_DENIED
     }
 
     /** Lifetime is one loaded portal record. No saved references to worlds, players or mobs. */

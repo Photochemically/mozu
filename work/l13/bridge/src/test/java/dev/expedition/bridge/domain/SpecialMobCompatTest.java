@@ -35,10 +35,13 @@ class SpecialMobCompatTest {
         assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.NIGHTMARE_STALKER));
         assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.RESTLESS_SPIRIT));
         assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.MUTANT_ENDERMAN));
+        assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.SKELETON_DEMOMAN));
+        assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.FIRELIGHT));
+        assertTrue(SpecialMobCompat.isSpecialMob(SpecialMobCompat.MUTANT_CREEPER));
         assertFalse(SpecialMobCompat.isSpecialMob("born_in_chaos_v1:siamese_skeletonsleft"), "children are not roots");
         assertFalse(SpecialMobCompat.isSpecialMob("mutantmonsters:endersoul_clone"), "clones are family summons");
+        assertFalse(SpecialMobCompat.isSpecialMob("mutantmonsters:creeper_minion"), "minions are family summons");
         assertFalse(SpecialMobCompat.isSpecialMob("minecraft:zombie"));
-        assertFalse(SpecialMobCompat.isSpecialMob("mutantmonsters:mutant_creeper"), "P3 stays out of the reviewed set");
     }
 
     @Test void resurrectionAttributionAndCapArePinned() {
@@ -70,6 +73,9 @@ class SpecialMobCompatTest {
     @Test void endermanCloneCapAndMorphIdentityArePinned() {
         assertEquals(SpecialMobCompat.MUTANT_ENDERMAN_CLONE_CAP,
                 SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_ENDERMAN));
+        assertEquals(SpecialMobCompat.MUTANT_CREEPER_MINION_CAP,
+                SpecialMobCompat.familySummonCap(SpecialMobCompat.MUTANT_CREEPER),
+                "combat minions are capped family summons");
         assertEquals(0, SpecialMobCompat.familySummonCap(SpecialMobCompat.NIGHTMARE_STALKER),
                 "spirits raise no family summons");
         assertFalse(SpecialMobCompat.isRootBody(SpecialMobCompat.MUTANT_ENDERMAN, SpecialMobCompat.ENDERSOUL_CLONE),
@@ -88,6 +94,12 @@ class SpecialMobCompatTest {
                 "teleport mobility and clone summons keep the enderman above the mutants");
         assertTrue(SpecialMobCompat.minimumCost("elite", SpecialMobCompat.MUTANT_ENDERMAN)
                 > SpecialMobCompat.minimumCost("elite", SpecialMobCompat.MUTANT_SKELETON));
+        assertEquals(3, SpecialMobCompat.minimumCost("melee", SpecialMobCompat.SKELETON_DEMOMAN));
+        assertEquals(5, SpecialMobCompat.minimumCost("elite", SpecialMobCompat.SKELETON_DEMOMAN));
+        assertEquals(3, SpecialMobCompat.minimumCost("melee", SpecialMobCompat.FIRELIGHT));
+        assertEquals(5, SpecialMobCompat.minimumCost("elite", SpecialMobCompat.FIRELIGHT));
+        assertEquals(9, SpecialMobCompat.minimumCost("elite", SpecialMobCompat.MUTANT_CREEPER),
+                "jump/death explosions and minions keep the creeper on the enderman tier");
     }
 
     @Test void budgetsNeverExceedTheTwoSlotCapForP1Mobs() {

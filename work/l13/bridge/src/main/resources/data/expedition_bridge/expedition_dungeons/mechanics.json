@@ -19,7 +19,10 @@
     "mutantmonsters:mutant_skeleton": 2,
     "born_in_chaos_v1:nightmare_stalker": 1,
     "born_in_chaos_v1:restless_spirit": 1,
-    "mutantmonsters:mutant_enderman": 2
+    "mutantmonsters:mutant_enderman": 2,
+    "born_in_chaos_v1:skeleton_demoman": 1,
+    "born_in_chaos_v1:firelight": 1,
+    "mutantmonsters:mutant_creeper": 2
   },
   "mechanics": {
     "guard": {

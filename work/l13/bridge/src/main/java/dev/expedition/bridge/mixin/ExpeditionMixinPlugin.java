@@ -22,6 +22,10 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
             "dev.expedition.bridge.mixin.EndermanRequestMixin",
             "dev.expedition.bridge.mixin.EndermanGoalMixin",
             "dev.expedition.bridge.mixin.EndermanSmashMixin");
+    private static final String MUTANT_CREEPER = "fuzs.mutantmonsters.world.entity.mutant.MutantCreeper";
+    private static final Set<String> MM_P3_GUARDS = Set.of(
+            "dev.expedition.bridge.mixin.CreeperMinionFamilyMixin",
+            "dev.expedition.bridge.mixin.MutantCreeperLightningGuardMixin");
 
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }
@@ -40,6 +44,11 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
             // P2 clone admission and teleport containment only exist with Mutant Monsters present.
             return ExpeditionMixinPlugin.class.getClassLoader()
                     .getResource(MUTANT_ENDERMAN.replace('.', '/') + ".class") != null;
+        }
+        if (MM_P3_GUARDS.contains(mixinClassName)) {
+            // P3 minion ledger and charged-creeper lightning containment only exist with Mutant Monsters present.
+            return ExpeditionMixinPlugin.class.getClassLoader()
+                    .getResource(MUTANT_CREEPER.replace('.', '/') + ".class") != null;
         }
         return true;
     }

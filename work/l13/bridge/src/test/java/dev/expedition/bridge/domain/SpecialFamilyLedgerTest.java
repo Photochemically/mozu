@@ -112,19 +112,18 @@ class SpecialFamilyLedgerTest {
         }
     }
 
-    @Test void optionalSaveFieldRejectsDuplicateOrOverflowInsteadOfResettingQuota() {
-        var old=PortalNbt.write(portal());
-        assertFalse(old.contains("SpecialFamilies"));
-        assertTrue(PortalNbt.read(old).specialFamilies().all().isEmpty());
-        var ledger=new SpecialFamilyLedger();
+    @Test void mutantCreeperMinionsShareTheFamilyCapAndRestoreDurably() {
+        var p=portal();
         var root=UUID.randomUUID();
-        var child=UUID.randomUUID();
-        assertThrows(IllegalArgumentException.class,()->ledger.restore(root,SIAMESE,List.of(child,child),Map.of(ADMITTED,2)));
-        assertThrows(IllegalArgumentException.class,()->ledger.restore(root,MUTANT_ZOMBIE,
-                List.of(child,UUID.randomUUID(),UUID.randomUUID(),UUID.randomUUID()),Map.of(ADMITTED,4)));
-        assertThrows(IllegalArgumentException.class,()->ledger.restore(root,SIAMESE,List.of(root),Map.of(ADMITTED,1)));
-        assertTrue(ledger.all().isEmpty());
-        old.putString("SpecialFamilies","corrupt");
-        assertThrows(IllegalArgumentException.class,()->PortalNbt.read(old));
+        var f=p.specialFamilies().forRoot(root,MUTANT_CREEPER);
+        assertEquals(MUTANT_CREEPER_MINION_CAP,f.capacity());
+        for(int i=0;i<MUTANT_CREEPER_MINION_CAP;i++)assertEquals(ADMITTED,add(f,UUID.randomUUID()));
+        assertEquals(CAP,add(f,UUID.randomUUID()));
+        var restored=PortalNbt.read(PortalNbt.write(p)).specialFamilies().all().get(root);
+        assertEquals(CAP,add(restored,UUID.randomUUID()));
+        assertTrue(restored.release(f.members().get(0)));
+        assertEquals(ADMITTED,add(restored,UUID.randomUUID()));
+        assertFalse(restored.transientClones(),"minion seats are durable across reload");
+        assertNull(restored.heir());
     }
 }

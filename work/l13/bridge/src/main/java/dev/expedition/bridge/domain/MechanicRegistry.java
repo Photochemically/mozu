@@ -21,7 +21,9 @@ public final class MechanicRegistry {
             Map.entry("born_in_chaos_v1:siamese_skeletons",1),Map.entry("born_in_chaos_v1:phantom_creeper",1),
             Map.entry("mutantmonsters:mutant_zombie",2),Map.entry("mutantmonsters:mutant_skeleton",2),
             Map.entry("born_in_chaos_v1:nightmare_stalker",1),Map.entry("born_in_chaos_v1:restless_spirit",1),
-            Map.entry("mutantmonsters:mutant_enderman",2));
+            Map.entry("mutantmonsters:mutant_enderman",2),
+            Map.entry("born_in_chaos_v1:skeleton_demoman",1),Map.entry("born_in_chaos_v1:firelight",1),
+            Map.entry("mutantmonsters:mutant_creeper",2));
     private static final Set<String> SUPPORTED=Set.of("guard","frenzy","armor","tough","tough_rare","strong",
             "symbiosis","adaptation");
     private static final Set<String> STATS=Set.of("armor","tough","tough_rare","strong");
