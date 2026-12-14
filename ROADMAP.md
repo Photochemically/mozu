@@ -6,6 +6,10 @@
 
 [地牢战斗机制与怪物协同系统](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)已完成首轮[四门单人对照](PROGRESS.md#mechanic-field-20261213)。接下来合并验证[守护跟随、战前辨识和破甲反馈](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#cue-check)，再核对[正式地图预算](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)。
 
+### 特殊怪物兼容与分批解禁
+
+[十种候选与放行条件](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)已列入后续计划。先修正三图分区与入口安全，再逐种验证原生行为、预算、最终死亡、地形保护与存档。当前六种 BiC 继续隔离、四种突变怪暂缓入池。
+
 ## 性能与稳定性专项（计划，尚无性能验收结果）
 
 参考环境为 i5-13500H、16 GB 笔记本单独运行双人服务器。先记录固定种子、硬件、JVM 堆、视距和模拟距离，再对比相同站位与路线。每项分开记录首次加载、缓存后重访和无人停留三种情况。下面是调优目标，均待实测确认。
