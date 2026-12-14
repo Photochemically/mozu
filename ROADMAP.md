@@ -8,7 +8,7 @@
 
 ### 特殊怪物兼容与分批解禁
 
-[十种候选与放行条件](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)已列入后续计划。先修正三图分区与入口安全，再逐种验证原生行为、预算、最终死亡、地形保护与存档。当前六种 BiC 继续隔离、四种突变怪暂缓入池。
+[十种候选与放行条件](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)已列入后续计划。[三图分区与入口安全](PROGRESS.md#large-fix-20261214)已离线修复，待合测。后续逐种验证原生行为、预算、最终死亡、地形保护与存档。当前六种 BiC 继续隔离、四种突变怪暂缓入池。
 
 ## 性能与稳定性专项（计划，尚无性能验收结果）
 

@@ -32,6 +32,7 @@
       "reinforcement_waves": 1,
       "retained_cost": 1,
       "lead_role": "elite",
+      "opening_roles": ["elite", "mobile", "melee", "melee", "melee", "ranged", "elite", "mobile", "ranged", "melee"],
       "mechanics": [
         "armor",
         "tough",
@@ -80,6 +81,7 @@
       "reinforcement_waves": 2,
       "retained_cost": 1,
       "lead_role": "boss",
+      "opening_roles": ["boss", "elite", "mobile", "melee", "melee", "ranged", "elite", "mobile", "ranged", "melee", "melee"],
       "mechanics": [
         "armor",
         "tough",

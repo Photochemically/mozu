@@ -44,6 +44,7 @@ public enum EncounterScale {
             "melee","melee");
 
     static List<String> formation(EncounterBudget.Config cfg) {
+        if(!cfg.openingRoles().isEmpty())return cfg.openingRoles();
         if(cfg.role("elite")==null)return List.of();
         boolean boss=cfg.role("boss")!=null;
         if(cfg.sizeBonus()==L.bonus)return boss?L5:L4;

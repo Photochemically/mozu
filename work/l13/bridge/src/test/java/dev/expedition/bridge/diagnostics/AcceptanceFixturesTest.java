@@ -133,8 +133,12 @@ class AcceptanceFixturesTest {
                 // The original thornborn pool asks for hanging_bridge_2_medium_terminator while the
                 // released JAR ships the file as hanging_bridge_3_medium_terminator; the bridge keeps
                 // the reviewed resource alias instead of a substitute building (THORNBORN_TOWERS_ENTRY.md).
-                if(!spec.target().endsWith(":thornborn_towers"))
-                    assertTrue(item.getAsJsonObject("graph").getAsJsonArray("missing").isEmpty());
+                var expected=spec.target().equals("dungeons_arise:thornborn_towers")
+                        ? List.of("template:dungeons_arise:thornborn_towers/thornborn_towers_hanging_bridge_2_medium_terminator")
+                        : List.<String>of();
+                var missing=new ArrayList<String>();
+                item.getAsJsonObject("graph").getAsJsonArray("missing").forEach(e->missing.add(e.getAsString()));
+                assertEquals(expected,missing,spec.target());
                 assertTrue(item.getAsJsonObject("graph").getAsJsonArray("unsupported").isEmpty());
                 if(spec.target().endsWith(":keep_kayra")) {
                     assertEquals(250,item.getAsJsonArray("maxSingleTemplateDimensions").get(1).getAsInt());

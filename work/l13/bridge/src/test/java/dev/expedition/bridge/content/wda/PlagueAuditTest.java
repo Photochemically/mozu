@@ -92,6 +92,7 @@ class PlagueAuditTest {
             var parts=assemble(templates,r,variant);var m=new Model(parts);var before=new HashMap<>(m.placed);m.audit();
             for(int n=1;n<=4;n++) {
                 var sites=m.exits(n);assertEquals(n,sites.size());
+                if(n==3)LargeEncounterSitesTest.checkAsylum(m.layout,m,sites);
                 var first=sites.get(0);assertTrue(parts.get(0).bounds().contains(first.x(),first.y(),first.z()));
                 for(var s:sites)assertTrue(InteriorSiteSearch.clearPlatform(new Cell(s.x(),s.y(),s.z()),m::at));
                 for(int i=0;i<n;i++)for(int j=i+1;j<n;j++)assertTrue(InteriorSiteSearch.separated(new Cell(sites.get(i).x(),sites.get(i).y(),sites.get(i).z()),new Cell(sites.get(j).x(),sites.get(j).y(),sites.get(j).z())));

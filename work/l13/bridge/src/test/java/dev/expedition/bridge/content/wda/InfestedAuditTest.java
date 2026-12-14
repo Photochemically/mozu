@@ -83,7 +83,9 @@ class InfestedAuditTest {
     @Test void completeOriginalTowerFloorsRoomsAndEncountersPreserveLowerHallAccess() throws Exception {
         var templates=templates("infested_temple");var rows=new ArrayList<Map<String,Object>>();var seen=new TreeSet<String>();
         for(var r:Rotation.values())for(var surface:List.of(IslandPlan.Surface.GRASS,IslandPlan.Surface.ROCK))for(int variant=0;variant<3;variant++){
-            var parts=assemble(templates,r,variant);var m=new Model(parts,surface);var before=new HashMap<>(m.placed);
+            var parts=assemble(templates,r,variant);var m=new Model(parts,surface);
+            if(surface==IslandPlan.Surface.ROCK)LargeEncounterSitesTest.checkAssembled(m.layout,m);
+            var before=new HashMap<>(m.placed);
             for(int exits=1;exits<=4;exits++)m.survey(exits);
             assertEquals(before,m.placed);assertEquals(Y-10,m.reserved.firstFreeY());assertEquals(63,m.reserved.building().width());assertEquals(63,m.reserved.building().depth());assertEquals(128,m.reserved.building().height());
             assertEquals(12,parts.stream().filter(p->p.template().id().startsWith("level_")).count());assertEquals(32,parts.stream().filter(p->p.template().id().startsWith("room_")).count());

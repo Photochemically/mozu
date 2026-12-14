@@ -1,6 +1,6 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-2026-12-14 [三图复核](PROGRESS.md#large-review-b704473)发现实际分区、地下入口、塔楼组件和站位验证仍有缺口。优先修正再合测。[特殊怪物兼容](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)已列为后续专项，尚未解禁。
+2026-12-14 [三图投放修复](PROGRESS.md#large-fix-20261214)已离线通过。按真实房间或楼层分区，收容所先确定门位，塔楼按连接配对。首发队序可随条目保存，结算按实际落位编号回算。等待合并小测。[特殊怪物兼容](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#special-mob-compat)已列为后续专项，尚未解禁。
 
 2026-12-14 [三大地图怪物投放](PROGRESS.md#large-three-20261214)接续生态批次：感染神殿四层分区（蜘蛛/洞穴蜘蛛机动补充）、瘟疫收容所从已拼装房间派生分区（近距压力）和荆棘塔分层驻守（远程权重提高）均接入分档预算、有限援军与机制计费，新增六扇验收门。八张图共 19 个预算档、2,000 种子扫描全部预算内。正式池和自然入口仍关闭，新版未安装。见[设计](work/l13/ECOSYSTEM_EXTENSION.md)、[回执](work/l13/audit/large-three-budget-build.json)与[合测安排](NEXT_TASK.md)。
 

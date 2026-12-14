@@ -44,7 +44,7 @@ public final class EncounterBudget {
         public boolean eligibleFor(String environment) {
             return environments.isEmpty() || environments.contains(environment);
         }
-        /** Deterministic per-draw entity choice inside the role. */
+        /** Each list entry is one ticket. Repeating an ID gives it proportionally more weight. */
         public String pick(long seed,int draw) {
             return entities.get(stream(seed,draw,0xD1B54A32D192ED03L).nextInt(entities.size()));
         }
@@ -52,7 +52,12 @@ public final class EncounterBudget {
 
     /** budget is the opening ceiling after reserving all waves. Legacy entries have no reserve. */
     public record Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
-                         List<String> mechanics,Integer mechanicNoneWeight,int sizeBonus,int reinforcementWaves) {
+                         List<String> mechanics,Integer mechanicNoneWeight,int sizeBonus,int reinforcementWaves,
+                         List<String> openingRoles) {
+        public Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
+                      List<String> mechanics,Integer mechanicNoneWeight,int sizeBonus,int reinforcementWaves) {
+            this(budget,roles,retainedCost,leadRole,mechanics,mechanicNoneWeight,sizeBonus,reinforcementWaves,List.of());
+        }
         public Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
                       List<String> mechanics,Integer mechanicNoneWeight) {
             this(budget,roles,retainedCost,leadRole,mechanics,mechanicNoneWeight,0,0);
@@ -83,6 +88,25 @@ public final class EncounterBudget {
             if(roles.entrySet().stream().anyMatch(e->!e.getKey().equals(e.getValue().name())))
                 throw new IllegalArgumentException("Encounter role and pool key must match");
             if(!ROLES.containsAll(roles.keySet()))throw new IllegalArgumentException("Encounter budget contains an unknown role");
+            openingRoles=List.copyOf(openingRoles);
+            if(!openingRoles.isEmpty()) {
+                boolean boss=roles.containsKey("boss");
+                int base=sizeBonus==EncounterScale.L.bonus()?10:sizeBonus==EncounterScale.X.bonus()?13:0;
+                if(base==0 || openingRoles.size()!=base+(boss?1:0) || !openingRoles.get(0).equals(leadRole)
+                        || !openingRoles.get(0).equals(boss?"boss":"elite")
+                        || Collections.frequency(openingRoles,"boss")!=(boss?1:0)
+                        || Collections.frequency(openingRoles,"elite")!=2
+                        || !openingRoles.containsAll(List.of("melee","ranged")))
+                    throw new IllegalArgumentException("Invalid large opening ranks");
+                long cost=0;
+                for(var name:openingRoles) {
+                    var role=roles.get(name);
+                    if(role==null || !role.environments().isEmpty() || Collections.frequency(openingRoles,name)>role.cap())
+                        throw new IllegalArgumentException("Unavailable opening role "+name);
+                    cost+=role.cost();
+                }
+                if(cost>budget)throw new IllegalArgumentException("Unaffordable opening ranks");
+            }
             mechanics=List.copyOf(mechanics);
             if(mechanics.stream().anyMatch(m->m==null || !m.matches("[a-z0-9_]+"))
                     || mechanics.size()!=new HashSet<>(mechanics).size())
@@ -107,17 +131,29 @@ public final class EncounterBudget {
             return placed(cfg,size,inRange,inRange);
         }
 
-        /** Placement only commits a prefix. A guardian without any legal nearby ally loses its
+        /** Ordinary placement commits a prefix. Sector placement can skip blocked ranks. A guardian without any legal nearby ally loses its
          * guard ability and cost; a symbiont without an in-range partner loses its mechanic and
          * cost. Never replace the failed draw with a new one. */
         public Plan placed(Config cfg,int size,java.util.function.BiPredicate<Integer,Integer> guardRange,
                            java.util.function.BiPredicate<Integer,Integer> symbiosisRange) {
-            // Placement can refund, but never turns a missing member into a free upgrade.
+            if(size<0 || size>squad.size())throw new IllegalArgumentException("Invalid placed count "+size);
+            return placedSlots(cfg,java.util.stream.IntStream.range(0,size).boxed().toList(),guardRange,symbiosisRange);
+        }
+
+        /** Slots are in original draw order. Distance tests refer to the compacted live list. */
+        public Plan placedSlots(Config cfg,List<Integer> slots,java.util.function.BiPredicate<Integer,Integer> guardRange,
+                                java.util.function.BiPredicate<Integer,Integer> symbiosisRange) {
+            int previous=-1;
+            for(int i:slots) {
+                if(i<=previous || i>=squad.size())throw new IllegalArgumentException("Invalid placed slot "+i);
+                previous=i;
+            }
+            // Only a previously paid third link can be reused during settlement.
             int extras=0;
             int[] linked=new int[guards.size()];
             for(int g:guards)if(g>=0 && ++linked[g]==MechanicRegistry.MAX_GUARDED_UNITS)extras++;
-            return settle(cfg,pointsDeducted,squad.subList(0,size),squadRoles.subList(0,size),
-                    squadMechanics.subList(0,size),registry,guardRange,symbiosisRange,extras);
+            return settle(cfg,pointsDeducted,slots.stream().map(squad::get).toList(),
+                    slots.stream().map(squadRoles::get).toList(),slots.stream().map(squadMechanics::get).toList(),registry,guardRange,symbiosisRange,extras);
         }
     }
 

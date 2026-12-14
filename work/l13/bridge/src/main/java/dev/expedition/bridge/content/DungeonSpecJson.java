@@ -98,7 +98,12 @@ public final class DungeonSpecJson {
                 var mechanics=new ArrayList<String>();
                 if(cfg.has("mechanics"))for(var v:cfg.getAsJsonArray("mechanics"))mechanics.add(v.getAsString());
                 Integer noneWeight=cfg.has("mechanic_none_weight") ? integer(cfg,"mechanic_none_weight") : null;
-                byTier.put(tier,new EncounterBudget.Config(points,roles,retained,lead,mechanics,noneWeight,bonus,waves));
+                var opening=new ArrayList<String>();
+                if(cfg.has("opening_roles")) {
+                    for(var v:cfg.getAsJsonArray("opening_roles"))opening.add(v.getAsString());
+                    if(opening.isEmpty())throw new IllegalArgumentException("Empty opening_roles");
+                }
+                byTier.put(tier,new EncounterBudget.Config(points,roles,retained,lead,mechanics,noneWeight,bonus,waves,opening));
             }
             budgets=byTier;
         }
@@ -132,6 +137,11 @@ public final class DungeonSpecJson {
             spec.encounterBudget().keySet().stream().sorted().forEach(tier->{
                 var cfg=spec.encounterBudget().get(tier);
                 var c=new JsonObject();c.addProperty("budget",cfg.budget());
+                if(!cfg.openingRoles().isEmpty()) {
+                    var opening=new JsonArray();
+                    cfg.openingRoles().forEach(opening::add);
+                    c.add("opening_roles",opening);
+                }
                 if(cfg.sizeBonus()!=0)c.addProperty("size_bonus",cfg.sizeBonus());
                 if(cfg.reinforcementWaves()!=0)c.addProperty("reinforcement_waves",cfg.reinforcementWaves());
                 c.addProperty("retained_cost",cfg.retainedCost());

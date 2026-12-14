@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-14",
+  "baseCommit": "5532091",
+  "reviewedCommit": "b704473",
+  "scope": "Physical sectors, final asylum doors, paired tower frames, footing and slot settlement, themed openings.",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "task": "build --offline --no-daemon",
+  "result": "SUCCESS",
+  "tests": {
+    "full": {
+      "suites": 164,
+      "tests": 866,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1301796,
+  "sha256": "1ae0b2098070f21975dc0b32a54b66973fcd52382e2420c818dbea1704a4093f",
+  "verification": {
+    "packagedClasses": 505,
+    "catalogFilesIdentical": 33,
+    "originalAssemblies": {
+      "infested": 12,
+      "plague": 56,
+      "thornborn": 64,
+      "rotations": 4,
+      "method": "WDA test fixtures, not native world generation"
+    },
+    "sweep": {
+      "report": "ecosystem-sweep-20261214.json",
+      "tiers": 19,
+      "seedsPerTier": 2000,
+      "overBudget": 0,
+      "priorTiersUnchanged": 13,
+      "adjacent": {
+        "boss_transition": 8,
+        "compared_points": 3,
+        "missing_budget": 113
+      }
+    },
+    "additionalOfflineCheck": {
+      "runs": 12000,
+      "nonPrefix": 12000,
+      "scope": "Selected ranks suppressed plus simulated position failures. Checked original identity, guard links, mechanic caps and total fees. Separate from Gradle tests."
+    }
+  },
+  "installed": false,
+  "runtimeTested": false,
+  "productionPoolEnabled": false,
+  "naturalEntriesEnabled": false,
+  "pending": [
+    "Real hitboxes, NPC movement and access",
+    "Spawner and reinforcement pressure",
+    "Cooperative gameplay and restart checks"
+  ]
+}

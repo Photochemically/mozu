@@ -79,7 +79,7 @@ class EcosystemSweepTest {
     }
 
     private record Stat(int min,int max,double mean) {}
-    private record TierStat(Stat squad,Stat used,double fillPct,int deducted,Map<String,Double> roles,
+    private record TierStat(Stat squad,Stat used,double fillPct,int deducted,Map<String,Double> roles,Map<String,Long> mobileEntities,
                             Map<String,Double> mechanics,double memberMechanicPct,double guards,double links,
                             double unspentPct,int overBudget) {}
 
@@ -87,6 +87,7 @@ class EcosystemSweepTest {
         int squadMin=Integer.MAX_VALUE,squadMax=0,usedMin=Integer.MAX_VALUE,usedMax=0,over=0,under=0;
         long squadSum=0,usedSum=0;
         var roles=new TreeMap<String,Long>();
+        var mobileEntities=new TreeMap<String,Long>();
         var mechanics=new TreeMap<String,Long>();
         long withMechanic=0,members=0,guards=0,links=0;
         for(long seed=1;seed<=SEEDS;seed++) {
@@ -109,6 +110,7 @@ class EcosystemSweepTest {
             plan.byRole().forEach((role,count)->roles.merge(role,(long)count,Long::sum));
             plan.byMechanic().forEach((mechanic,count)->mechanics.merge(mechanic,(long)count,Long::sum));
             for(int i=0;i<size;i++) {
+                if(plan.squadRoles().get(i).equals("mobile"))mobileEntities.merge(plan.squad().get(i),1L,Long::sum);
                 members++;
                 int slots=plan.squadMechanics().get(i).size()+plan.registry().nativeCount(plan.squad().get(i));
                 if(plan.guards().get(i)>=0)slots++;
@@ -124,7 +126,7 @@ class EcosystemSweepTest {
         mechanics.forEach((mechanic,count)->mechanicMeans.put(mechanic,count/(double)SEEDS));
         return new TierStat(new Stat(squadMin,squadMax,squadSum/(double)SEEDS),
                 new Stat(usedMin,usedMax,usedSum/(double)SEEDS),usedSum/(double)(SEEDS*(long)cfg.budget())*100,
-                (int)Math.min(cfg.budget(),(long)retained*cfg.retainedCost()),roleMeans,mechanicMeans,
+                (int)Math.min(cfg.budget(),(long)retained*cfg.retainedCost()),roleMeans,mobileEntities,mechanicMeans,
                 members==0?0:withMechanic/(double)members*100,guards/(double)SEEDS,links/(double)SEEDS,
                 under/(double)SEEDS*100,over);
     }
@@ -191,6 +193,17 @@ class EcosystemSweepTest {
                         assertTrue(stat.squad().min()>=minimum && stat.squad().max()<=minimum+1);
                         assertEquals(2.0,stat.roles().get("elite"));
                     }
+                    if(Set.of("infested_temple","plague_asylum","thornborn_towers").contains(folder)) {
+                        int mobile=folder.equals("infested_temple")?2:1;
+                        assertEquals(mobile,Collections.frequency(cfg.openingRoles(),"mobile"));
+                        assertTrue(stat.roles().get("mobile")>=mobile);
+                        if(folder.equals("thornborn_towers"))assertTrue(stat.roles().get("ranged")>=4);
+                        if(folder.equals("plague_asylum")) {
+                            long cave=stat.mobileEntities().get("minecraft:cave_spider");
+                            long spider=stat.mobileEntities().get("minecraft:spider");
+                            assertTrue(cave>1.7*spider && cave<2.3*spider,"asylum tickets must favor cave spiders 2:1");
+                        }
+                    }
                     var row=buildTierRow(stat,positions,retained,cfg.budget());
                     row.put("battlePoints",cfg.battlePoints());
                     row.put("sizeBonus",cfg.sizeBonus());
@@ -216,7 +229,11 @@ class EcosystemSweepTest {
             report.put("templateStatic",nativeProfiles);
             report.put("tierShapes",tierShapes);
             report.put("adjacentTierCoverage",comparisons);
-            report.put("tierInversions",flags);
+            var totals=new TreeMap<String,Integer>();
+            comparisons.values().forEach(row->row.values().forEach(status->totals.merge(status,1,Integer::sum)));
+            assertEquals(4*comparisons.size(),totals.values().stream().mapToInt(Integer::intValue).sum());
+            report.put("adjacentCoverageCounts",totals);
+            report.put("comparableMeanPointDrops",flags);
             report.put("pubScenarios",pubScenarios());
             report.put("candidates",candidates(loaded.entries()));
             var gson=new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -379,6 +396,7 @@ class EcosystemSweepTest {
         row.put("budgetFillPct",round(stat.fillPct()));
         row.put("deducted",stat.deducted());
         row.put("roles",roundMap(stat.roles()));
+        if(!stat.mobileEntities().isEmpty())row.put("mobileEntityTotals",stat.mobileEntities());
         row.put("mechanics",roundMap(stat.mechanics()));
         row.put("membersWithMechanicPct",round(stat.memberMechanicPct()));
         row.put("guardiansPerSquad",round(stat.guards()));

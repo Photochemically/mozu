@@ -255,7 +255,8 @@ final class WdaBuildJob {
                     if(filteredEntities>0)dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                             "Instance {} tier {}: encounter roster removed {} friendly/neutral template entities",
                             portal.id(),portal.selection().tier(),filteredEntities);
-                    spawnReplacements();
+                    // Underground doors are not known until the interior search and index finish.
+                    if(plan.plague()==null)spawnReplacements();
                     // A remote pocket can accept entities before they become visible to a spatial query.
                     if (plan.perimeterLayout() instanceof WishingWellLayout well && !well.matchesClouds(wellClouds))
                         throw new IllegalStateException("Original wishing well effect chamber changed");
@@ -350,6 +351,7 @@ final class WdaBuildJob {
                             || !world.getBlockState(feet.below()).isFaceSturdy(world,feet.below(),Direction.UP)
                             || !world.getFluidState(feet.below()).isEmpty())
                         throw new IllegalStateException("Planned entry is obstructed; cannot release dungeon to transit");
+                    if(plan.plague()!=null)spawnReplacements();
                     fluidTicks.beginRelease();
                     stage=Stage.FLUID_RELEASE;
                 }
@@ -387,25 +389,33 @@ final class WdaBuildJob {
         if(replacedSpawns.isEmpty() && budgetConfig==null)return;
         var bounds=portal.destination().bounds();
         var candidates=new ArrayList<net.minecraft.world.entity.Mob>();
+        List<Integer> placedSlots=null;
         // 1) Whole-batch pre-validation: no world writes before every spot is verified.
         if(budgetConfig!=null) {
-            // Budget path: deterministic squad from the role pool, mapped onto sorted filtered
-            // positions; fewer squad members than positions is an allowed under-fill.
-            var positions=LargeEncounterSites.forLayout(this.plan.perimeterLayout(),budgetConfig);
-            if(positions.isEmpty()&&this.plan.plague()!=null)
-                positions=LargeEncounterSites.forPlague(this.plan.plague(),budgetConfig);
-            fixedSites=!positions.isEmpty();
-            if(!fixedSites)positions=new ArrayList<>(replacedSpawns);
-            encounterPositions=positions.size();
+            var sectors=LargeEncounterSites.forLayout(this.plan.perimeterLayout(),budgetConfig);
+            boolean asylum=this.plan.plague()!=null && budgetConfig.role("elite")!=null
+                    && budgetConfig.sizeBonus()==EncounterScale.L.bonus();
+            if(asylum) {
+                var doors=interiorSites();
+                if(doors.isEmpty() || !doors.get(0).equals(portal.destination().arrival()))
+                    throw new IllegalStateException("Asylum encounter requires the resolved interior arrival");
+                sectors=LargeEncounterSites.forPlague(this.plan.plague(),doors,this::clearSite);
+            }
+            // Even a completely obstructed asylum must not fall back to unchecked NPC coordinates.
+            fixedSites=asylum || !sectors.isEmpty();
+            var positions=new ArrayList<>(replacedSpawns);
+            encounterPositions=fixedSites?sectors.stream().mapToInt(area->area.feet().size()).sum():positions.size();
             if(!fixedSites)positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
             var environment=EncounterBudget.environmentKey(portal.selection().content());
-            var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,positions.size(),environment,
+            var plan=EncounterBudget.select(budgetConfig,portal.seed(),keptHostiles,encounterPositions,environment,
                     portal.selection().snapshot());
             encounterPlan=plan;
             boolean pairFixture=SymbiosisSites.fixture(portal.selection().content().id(),plan);
             if(fixedSites) {
-                LargeEncounterSites.place(positions,plan.squadRoles(),(slot,pos)->
-                        tryReplacementSpot(candidates,pos,plan.squad().get(slot),plan.squadRoles().get(slot)));
+                // A bad floor is bad for every rank. Body collisions, in contrast, are mob-specific.
+                var clear=new java.util.HashMap<BlockPos,Boolean>();
+                placedSlots=LargeEncounterSites.place(sectors,plan.squadRoles(),(slot,pos)->
+                        (asylum || clear.computeIfAbsent(pos,this::clearSite)) && tryReplacementSpot(candidates,pos,plan.squad().get(slot),plan.squadRoles().get(slot)));
             } else for(var pos:positions) {
                 int slot=candidates.size();
                 if(slot==plan.squad().size() && !pairFixture)break;
@@ -441,7 +451,8 @@ final class WdaBuildJob {
             }
         }
         // 2) All spots verified; spawn the batch with rollback on any mid-batch failure.
-        var actual=encounterPlan==null ? null : encounterPlan.placed(budgetConfig,candidates.size(),
+        if(placedSlots==null)placedSlots=java.util.stream.IntStream.range(0,candidates.size()).boxed().toList();
+        var actual=encounterPlan==null ? null : encounterPlan.placedSlots(budgetConfig,placedSlots,
                 (guard,ally)->candidates.get(guard).distanceToSqr(candidates.get(ally))
                         <=dev.expedition.bridge.portal.MechanicState.GUARD_RADIUS_SQUARED,
                 (a,b)->candidates.get(a).distanceToSqr(candidates.get(b))
@@ -518,7 +529,6 @@ final class WdaBuildJob {
         // Template entities can have fractional feet positions or lack full-block support.
         // Try the original cell first, then search a small deterministic neighborhood.
         for(var pos:fixedSites ? List.of(origin) : BlockPos.withinManhattan(origin,2,2,2)) {
-            if(fixedSites && !clearSite(pos))continue;
             if(!bounds.contains(pos.getX(),pos.getY()-1,pos.getZ())
                     || !bounds.contains(pos.getX(),pos.getY()+1,pos.getZ()))continue;
             var footing=pos.below();
@@ -545,13 +555,13 @@ final class WdaBuildJob {
     private boolean clearSite(BlockPos pos) {
         var entry=portal.destination().arrival();
         if(pos.distSqr(new BlockPos(entry.x(),entry.y(),entry.z()))<144)return false;
-        for(var cell:BlockPos.betweenClosed(pos.offset(-1,-1,-1),pos.offset(1,2,1))) {
+        return LargeEncounterSites.clearFootprint(pos,(cell,floor,body)->{
             if(!portal.destination().bounds().contains(cell.getX(),cell.getY(),cell.getZ()))return false;
             var block=world.getBlockState(cell);
             if(!block.getFluidState().isEmpty() || dev.expedition.bridge.portal.SafeLanding.hazardous(block))return false;
-            if(cell.getY()<pos.getY() && !block.isFaceSturdy(world,cell,Direction.UP))return false;
-        }
-        return true;
+            if(floor)return block.isFaceSturdy(world,cell,Direction.UP);
+            return !body || block.isAir();
+        });
     }
     private void rewind() { chunkX=minChunkX;chunkZ=minChunkZ; }
     private boolean advance() {

@@ -182,6 +182,36 @@ class ProductionBudgetGatesTest {
         assertEquals(40,config("thornborn_v").budget());
     }
 
+    @Test void openingRanksRoundTripAndOldSnapshotsKeepTheOldComposition() {
+        for(var id:List.of("infested_iv","plague_v","thornborn_v")) {
+            var spec=fixture(id).choice().content();
+            var json=DungeonSpecJson.write(spec);
+            assertEquals(spec,DungeonSpecJson.readSnapshot(spec.id(),json));
+            int tier=TIERS.get(id);
+            var node=json.getAsJsonObject("encounter_budget").getAsJsonObject(String.valueOf(tier));
+            var roles=node.remove("opening_roles").getAsJsonArray();
+            var legacy=DungeonSpecJson.readSnapshot(spec.id(),json).encounterBudget().get(tier);
+            assertTrue(legacy.openingRoles().isEmpty());
+            var plan=EncounterBudget.select(legacy,43,0,16);
+            assertFalse(plan.squadRoles().subList(0,roles.size()).contains("mobile"));
+            node.add("opening_roles",roles);
+            roles.set(0,new com.google.gson.JsonPrimitive("ranged"));
+            assertThrows(IllegalArgumentException.class,()->DungeonSpecJson.readSnapshot(spec.id(),json));
+        }
+    }
+
+    @Test void invalidOpeningCostsOrCapsAreRejected() {
+        var spec=fixture("plague_iv").choice().content();
+        var json=DungeonSpecJson.write(spec);
+        var node=json.getAsJsonObject("encounter_budget").getAsJsonObject("4");
+        var melee=node.getAsJsonObject("roles").getAsJsonObject("melee");
+        melee.addProperty("cost",100);
+        assertThrows(IllegalArgumentException.class,()->DungeonSpecJson.readSnapshot(spec.id(),json));
+        melee.addProperty("cost",1);
+        melee.addProperty("cap",1);
+        assertThrows(IllegalArgumentException.class,()->DungeonSpecJson.readSnapshot(spec.id(),json));
+    }
+
     @Test void savedThreatCostAndLeaderAreIndependentOfDefaultsAndNewConfig() {
         var spec=fixture("camp_iv").choice().content();
         var snapshot=DungeonSpecJson.write(spec);
