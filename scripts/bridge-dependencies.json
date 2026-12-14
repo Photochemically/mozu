@@ -26,6 +26,12 @@
       "target": "create-6.0.8.jar",
       "sha256": "6FBB910C367DBCE8E4FC7E5BF64B6EDD4DE980906ED00AF8E47E4AF843C0D9B0",
       "purpose": "compile and movement-check API contract tests"
+    },
+    {
+      "source": "MutantMonsters-v8.0.8-1.20.1-Forge.jar",
+      "target": "mutantmonsters-8.0.8.jar",
+      "sha256": "9A1835DD388A04C37ACB1384E7C39650804103B3DD9D4B3910FD49022D18A4BF",
+      "purpose": "pinned-jar contract tests for the special-mob compatibility batch (SeismicWave terrain guard)"
     }
   ]
 }

@@ -1,16 +1,16 @@
 {
  "date": "2026-12-14",
- "scope": "L13 large-map ecology: infested temple, plague asylum and thornborn towers get elite IV and boss V sector squads with finite reinforcements, per-map role pools and fixed acceptance gates",
- "batchReceipt": "large-three-budget-build.json",
- "baseCommit": "7933c80",
+ "scope": "L13 P1 special-mob compatibility: siamese skeletons and phantom creepers join under the split/copy family model, mutant zombie and mutant skeleton join as native-two-slot elites, capped resurrections, pocket seismic terrain guard and four frozen acceptance gates",
+ "batchReceipt": "special-mob-compat-p1-build.json",
+ "baseCommit": "4516790",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build --offline (compileJava, test, jar, reobfJar)",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1296158,
- "sha256": "d8157709067f0aff261c20256d6a397d5d84259a5594dd48f8a051efa4e926d4",
+ "bytes": 1313723,
+ "sha256": "7f6f234f16a618d51840199239536f589edffd44ebc4b113646ae5299840b9ba",
  "saveSchema": 7,
  "suites": [
   {
@@ -162,7 +162,7 @@
   },
   {
    "name": "dev.expedition.bridge.content.wda.LargeEncounterSitesTest",
-   "tests": 4,
+   "tests": 7,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -421,7 +421,7 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.ProductionBudgetGatesTest",
-   "tests": 8,
+   "tests": 10,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -429,6 +429,13 @@
   {
    "name": "dev.expedition.bridge.diagnostics.SpawnWatchListenerTest",
    "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.SpecialMobGateTest",
+   "tests": 4,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -756,6 +763,13 @@
    "skipped": 0
   },
   {
+   "name": "dev.expedition.bridge.domain.SpecialMobCompatTest",
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
    "name": "dev.expedition.bridge.domain.StateAuditSnapshotTest",
    "tests": 6,
    "failures": 0,
@@ -856,6 +870,13 @@
   {
    "name": "dev.expedition.bridge.mixin.FluidPickupGuardContractTest",
    "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
+   "name": "dev.expedition.bridge.mixin.SeismicWaveContractTest",
+   "tests": 2,
    "failures": 0,
    "errors": 0,
    "skipped": 0
@@ -1057,6 +1078,13 @@
    "skipped": 0
   },
   {
+   "name": "dev.expedition.bridge.portal.SpecialMobFamilyTest",
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  {
    "name": "dev.expedition.bridge.portal.SummonQuotaLedgerTest",
    "tests": 8,
    "failures": 0,
@@ -1162,9 +1190,11 @@
    "skipped": 0
   }
  ],
- "validationMode": "offline build, sweep and template checks; no installation",
- "installed": false,
- "runtimeTested": false,
- "runtimeAcceptance": "pending",
- "saveSchemaWithTypedDoors": 8
+ "totals": {
+  "classes": 168,
+  "tests": 884,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ }
 }

@@ -15,6 +15,13 @@ public final class SpawnGuardCounters {
     public static final AtomicLong LIMBO_ROSTER_DENIED = new AtomicLong();
     public static final AtomicLong LIMBO_ROSTER_ALLOWED = new AtomicLong();
 
+    // P1 special-mob family adoption (SPECIAL_MOB_COMPAT.md): children/copies adopted into a
+    // budget family, surplus children refused, mutant-zombie resurrections attributed and capped.
+    public static final AtomicLong SPECIAL_CHILD_ADOPTED = new AtomicLong();
+    public static final AtomicLong SPECIAL_CHILD_DENIED = new AtomicLong();
+    public static final AtomicLong SPECIAL_SUMMON_ADOPTED = new AtomicLong();
+    public static final AtomicLong SPECIAL_SUMMON_DENIED = new AtomicLong();
+
     private static final EnumMap<Vote,AtomicLong> throttled=new EnumMap<>(Vote.class);
     private static final EnumMap<Vote,AtomicLong> summons=new EnumMap<>(Vote.class);
     static {
@@ -41,6 +48,12 @@ public final class SpawnGuardCounters {
         for(var vote:new Vote[]{Vote.ALLOW,Vote.PRIOR_DENIAL,Vote.TYPE_CAP,Vote.TOTAL_CAP,Vote.SUMMON_CAP})
             children.addProperty(vote.name(),summons.get(vote).get());
         json.add("pocketSummonVotes",children);
+        var families=new JsonObject();
+        families.addProperty("childrenAdopted",SPECIAL_CHILD_ADOPTED.get());
+        families.addProperty("childrenDenied",SPECIAL_CHILD_DENIED.get());
+        families.addProperty("summonsAdopted",SPECIAL_SUMMON_ADOPTED.get());
+        families.addProperty("summonsDenied",SPECIAL_SUMMON_DENIED.get());
+        json.add("specialMobFamilies",families);
         return json;
     }
 }

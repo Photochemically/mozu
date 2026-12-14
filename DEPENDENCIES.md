@@ -4,7 +4,7 @@
 
 ## 最小桥接开发环境
 
-本地 JAR 名称、目标名称及 SHA-256 锁定在 [bridge-dependencies.json](scripts/bridge-dependencies.json)（DD、Architectury、WDA、Create 四份）。从现有实例的 `mods` 目录还原即可；以下命令在仓库根目录执行，替换示例路径：
+本地 JAR 名称、目标名称及 SHA-256 锁定在 [bridge-dependencies.json](scripts/bridge-dependencies.json)（DD、Architectury、WDA、Create、Mutant Monsters 五份）。从现有实例的 `mods` 目录还原即可；以下命令在仓库根目录执行，替换示例路径：
 
 ```powershell
 .\scripts\prepare-local-deps.ps1 -ModsPath 'D:\MinecraftInstance\mods' -ValidateOnly

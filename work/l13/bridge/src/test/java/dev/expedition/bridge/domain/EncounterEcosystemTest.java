@@ -82,7 +82,11 @@ class EncounterEcosystemTest {
         assertFalse(EncounterPolicy.reviewedRole("boss","minecraft:zombie"),"vanilla mobs never head a boss role");
         assertFalse(EncounterPolicy.reviewedRole("boss","born_in_chaos_v1:skeleton_thrasher"),"thrashers are elites, not bosses");
         assertFalse(EncounterPolicy.reviewedRole("elite",BossEncounter.CALLER),"the staged caller is boss-only");
-        assertFalse(EncounterPolicy.reviewedRole("melee","born_in_chaos_v1:siamese_skeletons"),"held entities stay out");
+        assertTrue(EncounterPolicy.reviewedRole("melee","born_in_chaos_v1:siamese_skeletons"),"siamese skeletons split into melee twins");
+        assertTrue(EncounterPolicy.reviewedRole("melee","born_in_chaos_v1:phantom_creeper"),"phantom creepers split into melee copies");
+        assertTrue(EncounterPolicy.reviewedRole("elite","mutantmonsters:mutant_zombie"),"mutant zombies are downed-revive elites");
+        assertTrue(EncounterPolicy.reviewedRole("elite","mutantmonsters:mutant_skeleton"),"mutant skeletons are volley elites");
+        assertFalse(EncounterPolicy.reviewedRole("melee","mutantmonsters:mutant_zombie"),"mutants are elite-only");
         assertFalse(EncounterPolicy.reviewedRole("control","minecraft:zombie"),"control stays empty until a control mob is reviewed");
     }
 

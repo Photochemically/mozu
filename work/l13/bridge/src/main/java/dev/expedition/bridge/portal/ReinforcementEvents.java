@@ -37,6 +37,25 @@ public final class ReinforcementEvents {
         mob.getPersistentData().put(KEY,tag);
     }
 
+    /**
+     * Family heir adoption (SPECIAL_MOB_COMPAT.md): the split/copy family keeps exactly one
+     * wave-countable receipt, so the two siamese halves or phantom copies never double the
+     * reinforcement progress of the single opening slot they replaced.
+     */
+    static void adoptReceipt(Mob parent,Mob child) {
+        if(!parent.getPersistentData().contains(KEY,Tag.TAG_COMPOUND))return;
+        child.getPersistentData().put(KEY,adoptReceiptTag(parent.getPersistentData().getCompound(KEY),child.getUUID()));
+    }
+
+    /** Pure receipt rebind: same portal and pocket, new unit UUID; null without a receipt. */
+    static CompoundTag adoptReceiptTag(CompoundTag parent,UUID childUnit) {
+        if(parent==null || !parent.hasUUID("Portal") || !parent.hasUUID("Unit")
+                || !parent.contains("Pocket",Tag.TAG_INT))return null;
+        var tag=parent.copy();
+        tag.putUUID("Unit",childUnit);
+        return tag;
+    }
+
     static boolean owns(PortalRecord p,int pocket,BlockPos pos) {
         return p!=null && p.phase()==PortalRecord.Phase.READY && p.reinforcementLimit()>0
                 && p.defeatedBosses().isEmpty() && p.destination()!=null

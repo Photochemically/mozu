@@ -13,6 +13,8 @@ import java.util.Set;
 public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
     private static final String CREATE_ENTITY = "com.simibubi.create.content.contraptions.AbstractContraptionEntity";
     private static final String CREATE_GUARD = "dev.expedition.bridge.mixin.CreateDisassemblyGuardMixin";
+    private static final String SEISMIC_WAVE = "fuzs.mutantmonsters.core.SeismicWave";
+    private static final String SEISMIC_GUARD = "dev.expedition.bridge.mixin.SeismicWaveGuardMixin";
 
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }
@@ -21,6 +23,11 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
             // Lookup only the class resource. Defining the class here loads Entity before Create can mix into it.
             return ExpeditionMixinPlugin.class.getClassLoader()
                     .getResource(CREATE_ENTITY.replace('.', '/') + ".class") != null;
+        }
+        if (SEISMIC_GUARD.equals(mixinClassName)) {
+            // The P1 mutant-zombie terrain guard only exists with Mutant Monsters present.
+            return ExpeditionMixinPlugin.class.getClassLoader()
+                    .getResource(SEISMIC_WAVE.replace('.', '/') + ".class") != null;
         }
         return true;
     }

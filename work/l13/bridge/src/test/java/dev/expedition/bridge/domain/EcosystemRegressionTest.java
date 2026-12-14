@@ -34,21 +34,34 @@ class EcosystemRegressionTest {
         assertEquals(List.of("boss"),boss.squadRoles());
     }
 
-    @Test void savedQuarantinedCandidatesDecodeButCannotEnterFreshGeneration() {
+    @Test void savedHeldCandidatesDecodeButCannotEnterFreshGeneration() {
         var spec=camp("boss").content();
-        for(String suffix:List.of("nightmare_stalker","restless_spirit","siamese_skeletons","phantom_creeper","skeleton_demoman","firelight")) {
+        // Still-quarantined BiC entities fail the budget review outright.
+        for(String suffix:List.of("nightmare_stalker","restless_spirit","skeleton_demoman","firelight")) {
             String id="born_in_chaos_v1:"+suffix;
-            var json=DungeonSpecJson.write(spec);
-            var pool=json.getAsJsonObject("encounter_budget").getAsJsonObject("5").getAsJsonObject("roles")
-                    .getAsJsonObject("boss").getAsJsonArray("entities");
-            pool.set(0,new com.google.gson.JsonPrimitive(id));
-            assertThrows(IllegalArgumentException.class,()->DungeonSpecJson.read(spec.id(),json));
-            var saved=DungeonSpecJson.readSnapshot(spec.id(),json);
-            assertEquals(List.of(id),saved.encounterBudget().get(5).role("boss").entities());
-            assertThrows(IllegalArgumentException.class,()->EncounterPolicy.validateBudget(saved.encounterBudget().get(5)));
-            assertThrows(IllegalArgumentException.class,()->EncounterBudget.select(saved.encounterBudget().get(5),42,0,5));
+            assertRejectedEverywhere(spec,id);
+        }
+        // P1 batch (2026-12-14): siamese and phantom creepers left quarantine under the family
+        // model, but the boss pool still rejects them because neither is boss-eligible.
+        for(String suffix:List.of("siamese_skeletons","phantom_creeper")) {
+            String id="born_in_chaos_v1:"+suffix;
+            assertRejectedEverywhere(spec,id);
+            assertTrue(EncounterPolicy.reviewedRole("melee",id),"P1 family mob is melee-eligible: "+id);
+            assertFalse(EncounterPolicy.reviewedRole("boss",id),"family mobs never head a boss role: "+id);
         }
         assertFalse(EncounterPolicy.reviewedRole("ranged",BossEncounter.CALLER));
+    }
+
+    private static void assertRejectedEverywhere(DungeonSpec spec,String id) {
+        var json=DungeonSpecJson.write(spec);
+        var pool=json.getAsJsonObject("encounter_budget").getAsJsonObject("5").getAsJsonObject("roles")
+                .getAsJsonObject("boss").getAsJsonArray("entities");
+        pool.set(0,new com.google.gson.JsonPrimitive(id));
+        assertThrows(IllegalArgumentException.class,()->DungeonSpecJson.read(spec.id(),json));
+        var saved=DungeonSpecJson.readSnapshot(spec.id(),json);
+        assertEquals(List.of(id),saved.encounterBudget().get(5).role("boss").entities());
+        assertThrows(IllegalArgumentException.class,()->EncounterPolicy.validateBudget(saved.encounterBudget().get(5)));
+        assertThrows(IllegalArgumentException.class,()->EncounterBudget.select(saved.encounterBudget().get(5),42,0,5));
     }
 
     @Test void completionPersistsOnceWithoutChangingTheSelection() {

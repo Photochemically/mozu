@@ -12,7 +12,11 @@
     "born_in_chaos_v1:zombie_bruiser": 1,
     "born_in_chaos_v1:door_knight": 2,
     "born_in_chaos_v1:fallen_chaos_knight": 2,
-    "born_in_chaos_v1:supreme_bonescaller": 2
+    "born_in_chaos_v1:supreme_bonescaller": 2,
+    "born_in_chaos_v1:siamese_skeletons": 1,
+    "born_in_chaos_v1:phantom_creeper": 1,
+    "mutantmonsters:mutant_zombie": 2,
+    "mutantmonsters:mutant_skeleton": 2
   },
   "mechanics": {
     "guard": {

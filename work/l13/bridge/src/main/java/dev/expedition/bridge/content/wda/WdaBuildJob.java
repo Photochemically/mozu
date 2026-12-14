@@ -470,6 +470,10 @@ final class WdaBuildJob {
                     dev.expedition.bridge.portal.MechanicState.bind(mob,portal.id(),actual,i,
                             guard<0 ? null : candidates.get(guard).getUUID(),
                             partner<0 ? null : candidates.get(partner).getUUID());
+                    // P1 special-mob families (SPECIAL_MOB_COMPAT.md): siamese skeletons,
+                    // phantom creepers and mutant zombies bind a family identity before their
+                    // native splits/copies/summons can fire.
+                    dev.expedition.bridge.portal.SpecialMobFamily.bindRoot(mob,portal);
                 }
                 // Direct creation skips the vanilla equipment initialization.
                 if(mob instanceof Skeleton skeleton) {
