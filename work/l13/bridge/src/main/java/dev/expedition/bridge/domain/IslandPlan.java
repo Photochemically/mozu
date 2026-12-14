@@ -78,7 +78,11 @@ public record IslandPlan(BlockBounds building, int firstFreeY, int padding, int 
     public Material material(int x,int y,int z) {
         var c=column(x,z);
         if(c==null || y<c.bottom() || y>c.top())throw new IllegalArgumentException("Terrain cell outside island");
-        if(inBasin(x,z) && y>=levels().solidFirstFreeY())return Material.WATER;
+        return layer(y,inBasin(x,z) && y>=levels().solidFirstFreeY());
+    }
+    // The writer has already checked the bounds, basin and taper once per column.
+    Material layer(int y,boolean fluid) {
+        if(fluid)return Material.WATER;
         if(surface==Surface.GRASS) {
             if(y==firstFreeY-1)return Material.GRASS;
             if(y>=firstFreeY-3)return Material.DIRT;

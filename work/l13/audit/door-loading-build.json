@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-14",
+  "base_commit": "ba22e23",
+  "scope": "first-visit display, adaptive WDA solid pass, local timing summaries",
+  "forge": "1.20.1-47.4.10",
+  "java": 17,
+  "gradle": "8.8",
+  "buildTask": "--offline --no-daemon build",
+  "build": "SUCCESS",
+  "tests": {
+    "total_classes": 156,
+    "total_tests": 803,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "focused_subset": 24,
+    "additional_summary_script_tests": 2
+  },
+  "jar": {
+    "path": "build/libs/expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 1235123,
+    "sha256": "531e1d8b97e7ef1d1c5d9af929d9253fe46972bb8caef67c5411443a2bc66be9",
+    "checked": [
+      "client and common classes",
+      "en_us and zh_cn",
+      "loading/filament.png",
+      "loading/keystone.png"
+    ]
+  },
+  "synthetic_solid_pass": {
+    "fixture": "merchant_campsite",
+    "blocks": 675332,
+    "nonempty_chunks": 110,
+    "compared": "coordinates, order, material and ticket balance",
+    "cost_per_cell_ns": 5495,
+    "max_cells_per_step": 728,
+    "tick_interval_ms": 50,
+    "other_work_before_queue_ms": 6,
+    "all_chunks_available": true,
+    "forge_allows_extra_steps": true,
+    "prior_paced_ticks": 232,
+    "adaptive_ticks": 155,
+    "excludes": "actual Minecraft writes, cold chunks, template placement, validation, save and transit"
+  },
+  "historical_paced_sample": {
+    "structure": "dungeons_arise:merchant_campsite",
+    "seed": 20261104,
+    "plannedPieces": 45,
+    "terrainBlocks": 675332,
+    "structureChunks": 90,
+    "samples": 3,
+    "medianElapsedMilliseconds": 48090.72,
+    "medianQueueTicks": 936,
+    "comment": "Historical reference only. Different sessions, load and encounter settings."
+  },
+  "installed": false,
+  "minecraft_started": false,
+  "runtime_acceptance_passed": false,
+  "production_switches_changed": false,
+  "remaining": [
+    "Door anchoring and labels at both viewing distances",
+    "Multiplayer catch-up, sound and cleanup",
+    "Native and gold fast completion",
+    "Wall time and server tick impact across representative worlds"
+  ]
+}

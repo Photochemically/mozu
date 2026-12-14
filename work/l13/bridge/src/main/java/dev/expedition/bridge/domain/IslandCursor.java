@@ -13,6 +13,13 @@ public final class IslandCursor implements Iterator<IslandCursor.Cell> {
     private final int minChunkX,maxChunkX,maxChunkZ;
     private int chunkX,chunkZ,column=256,x,y,z,top;
     private boolean active;
+    private final long totalColumns;
+    private long scanned;
+
+    // Read-only counters, never advance the cursor or count a partially written column.
+    public long totalColumns() { return totalColumns; }
+    public long completedColumns() { return scanned - (active && y<=top ? 1 : 0); }
+    public IslandPlan.Material material(Cell cell) { return plan.layer(cell.y(), fluids); }
     public IslandCursor(IslandPlan plan) {
         this(plan,false);
     }
@@ -20,6 +27,8 @@ public final class IslandCursor implements Iterator<IslandCursor.Cell> {
         this.plan=plan;this.fluids=fluids;var b=plan.terrainBounds();
         minChunkX=Math.floorDiv(b.minX(),16);maxChunkX=Math.floorDiv(b.maxX(),16);
         maxChunkZ=Math.floorDiv(b.maxZ(),16);chunkX=minChunkX-1;chunkZ=Math.floorDiv(b.minZ(),16);
+        totalColumns=plan.hasTerrain() && (!fluids || plan.waterDepth()>0)
+                ? ((long)maxChunkX-minChunkX+1)*((long)maxChunkZ-chunkZ+1)*256 : 0;
     }
     @Override public boolean hasNext() {
         if(!plan.hasTerrain())return false;
@@ -33,7 +42,7 @@ public final class IslandCursor implements Iterator<IslandCursor.Cell> {
                 column=0;
                 chunk=new Chunk(chunkX,chunkZ);
             }
-            x=chunkX*16+(column&15);z=chunkZ*16+(column>>>4);column++;
+            x=chunkX*16+(column&15);z=chunkZ*16+(column>>>4);column++;scanned++;
             var c=fluids?plan.fluidColumn(x,z):plan.solidColumn(x,z);
             if(c!=null){y=c.bottom();top=c.top();active=true;return true;}
         }
@@ -45,6 +54,7 @@ public final class IslandCursor implements Iterator<IslandCursor.Cell> {
     /** Only the look-ahead cursor skips cells. The writer consumes every cell with next(). */
     public Chunk skipChunk() {
         var next=peekChunk();
+        scanned+=256-column;
         active=false;
         column=256;
         return next;

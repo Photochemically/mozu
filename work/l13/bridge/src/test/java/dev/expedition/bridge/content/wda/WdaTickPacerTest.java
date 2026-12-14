@@ -55,6 +55,38 @@ class WdaTickPacerTest {
         }).steps());
     }
 
+    private int budget(long startMs,long beforeMs,boolean solid) {
+        pacer.start(startMs*MS);
+        clock.set((startMs+beforeMs)*MS);
+        return pacer.run(clock::get, () -> true, solid, work(4*MS)).steps();
+    }
+
+    @Test void spareTimeOnlyOnMeasuredStableSolidTerrainTicks() {
+        assertEquals(4,budget(0,5,true));
+        assertEquals(6,budget(50,5,true));
+        assertEquals(2,pacer.extraSteps());
+        assertEquals(4,budget(100,5,false));
+        assertEquals(0,pacer.extraSteps());
+        assertEquals(4,budget(150,11,true));
+        assertEquals(4,budget(221,3,true));
+        assertEquals(4,budget(250,1,true));
+        assertEquals(6,budget(300,10,true));
+    }
+
+    @Test void extraTerrainStillYieldsAtBackpressureSlowStepsAndTransitions() {
+        budget(0,5,true);
+        pacer.start(50*MS);
+        clock.set(52*MS);
+        assertEquals(4,pacer.run(clock::get, () -> clock.get()<68*MS, true, work(4*MS)).steps());
+        assertEquals(0,pacer.extraSteps());
+        pacer.start(100*MS);
+        clock.set(105*MS);
+        assertEquals(1,pacer.run(clock::get, () -> true, true, work(6*MS)).steps());
+        pacer.start(150*MS);
+        clock.set(151*MS);
+        assertEquals(1,pacer.run(clock::get, () -> true, true, () -> false).steps());
+    }
+
     @Test void failureIsPropagatedOnceForExistingQuarantineHandler() {
         pacer.start(0);
         assertThrows(IllegalStateException.class, () -> pacer.run(clock::get, () -> true, () -> {

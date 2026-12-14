@@ -34,6 +34,22 @@ class CombatCueContractTest {
         }
     }
 
+    @Test void buildCompletionFollowsSaveBarrierAndHasNoServerRendererDependency() throws Exception {
+        for(var name:List.of("portal/BuildCueSync","portal/BuildCueSync$Update","portal/BuildCueSync$Received")) {
+            try(var in=getClass().getResourceAsStream("/"+BASE+name+".class")) {
+                var pool=new String(Objects.requireNonNull(in).readAllBytes(),java.nio.charset.StandardCharsets.ISO_8859_1);
+                assertFalse(pool.contains("net/minecraft/client/") || pool.contains(BASE+"client/"),name);
+            }
+        }
+        ordered(calls(read("portal/BuildCueSync"),"register"),"PLAY_TO_CLIENT","consumerMainThread");
+        ordered(calls(read("portal/FirstVisitService"),"ready"),"activate","READY","publish","enterResolved");
+        ordered(calls(read("portal/FirstVisitService"),"failed"),"FAILED","publish");
+        ordered(calls(read("portal/GoldPortalService"),"enter"),"START","publish","activate","READY","publish","enterGold");
+        var send=calls(read("portal/BuildCueSync"),"publish");
+        ordered(send,"dimension","distanceToSqr","isRemotePresent","send");
+        assertFalse(send.contains("getChunk"));
+    }
+
     @Test void onlyClientSubscriberResolvesRendererAndTextureClasses() throws Exception {
         for(var name:List.of("ExpeditionBridge","portal/CombatCue","portal/CombatCueSync",
                 "portal/CombatCueChannel","portal/CombatCueChannel$Received","portal/CombatCueChannel$Update")) {

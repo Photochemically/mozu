@@ -12,5 +12,16 @@
   "cue.expedition_bridge.raging": "Enraged",
   "cue.expedition_bridge.strong": "Strong",
   "cue.expedition_bridge.charging": "Charging",
-  "cue.expedition_bridge.armed": "Strike ready"
+  "cue.expedition_bridge.armed": "Strike ready",
+  "build.expedition_bridge.preparing": "Opening rift",
+  "build.expedition_bridge.terrain": "Shaping island",
+  "build.expedition_bridge.water": "Filling basin",
+  "build.expedition_bridge.structure": "Building dungeon",
+  "build.expedition_bridge.routes": "Checking routes",
+  "build.expedition_bridge.index": "Indexing structure",
+  "build.expedition_bridge.fluid": "Settling fluids",
+  "build.expedition_bridge.native": "Forming pocket",
+  "build.expedition_bridge.finalizing": "Linking exits and saving",
+  "build.expedition_bridge.ready": "Passage ready",
+  "build.expedition_bridge.failed": "Generation failed"
 }

@@ -37,6 +37,10 @@ public final class WdaBuildQueue {
     private final Map<MinecraftServer,Pending> pending=new IdentityHashMap<>();
     private WdaBuildQueue() {}
     public boolean busy(MinecraftServer server){return pending.containsKey(server);}
+    public BuildProgress progress(MinecraftServer server,UUID portal) {
+        var item=pending.get(server);
+        return item!=null && item.job.portal.id().equals(portal) ? item.job.progress() : BuildProgress.START;
+    }
     public JsonObject activeReport(MinecraftServer server,UUID portal) {
         if(!server.isSameThread())throw new IllegalStateException("Build observation off server thread");
         var item=pending.get(server);
@@ -124,14 +128,14 @@ public final class WdaBuildQueue {
             return;
         }
         try {
-            var batch=item.pacer.run(System::nanoTime,event::haveTime,()->{
+            var batch=item.pacer.run(System::nanoTime,event::haveTime,item.job.stage()==WdaBuildJob.Stage.ISLAND,()->{
                 var stage=item.job.stage();
                 item.report.begin(stage.name(),System.nanoTime(),WdaTickPacer.STEP_NANOS);
                 try { item.job.step(8192,WdaTickPacer.STEP_NANOS); }
                 finally { item.report.end(System.nanoTime());item.job.describeProgress(item.report); }
                 return stage==item.job.stage() && item.job.canBatch();
             });
-            item.report.queueTick(batch.steps(),batch.nanos());
+            item.report.queueTick(batch.steps(),batch.nanos(),item.pacer.extraSteps());
             if(item.job.stage()==WdaBuildJob.Stage.CONTENT_READY) {
                 pending.remove(server);
                 var job=item.job;

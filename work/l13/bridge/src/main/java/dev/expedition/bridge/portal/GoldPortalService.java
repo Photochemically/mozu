@@ -32,8 +32,11 @@ public final class GoldPortalService {
         if(portal==null || portal.kind()!=PortalKind.GOLD || entrance==null
                 || !portal.entrance().equals(site(entrance)) || !nearSource(player,portal.entrance())) return false;
         boolean allocating=false;
+        BuildCueSync cue=null;
         try {
             if(portal.phase()==PortalRecord.Phase.NEW) {
+                cue=new BuildCueSync(portal);
+                cue.publish(server,BuildProgress.START);
                 REWARD.validate(server,portal);
                 allocating=true;
                 portal.preparationStarted(NativeRewardRoomProvider.TEMPLATE.toString());data.setDirty();
@@ -41,15 +44,19 @@ public final class GoldPortalService {
                 REWARD.generate(server,portal);
                 portal.generationStarted();
                 data.setDirty();PortalCheckpoint.write(server,data);
+                cue.publish(server,BuildProgress.SAVING);
                 NativeExitInstaller.rewardRoom(server,portal);
                 GenerationActivation.activate(server,portal);
                 allocating=false;
+                if(portal.phase()==PortalRecord.Phase.READY)cue.publish(server,BuildProgress.READY);
+                cue=null;
             }
             if(portal.exits().isEmpty())return false; // Legacy dev rooms require explicit migration; never leave their chain routes active.
             return ManagedTransit.enterGold(player,portal);
         } catch(TravelLedger.ArrivalNotClearedException waiting) {
             TransitNotice.waiting(player);return false;
         } catch(Exception failure) {
+            if(cue!=null)cue.publish(server,BuildProgress.FAILED);
             if(allocating) {
                 portal.quarantine(failure.toString());data.setDirty();
                 try { PortalCheckpoint.write(server,data); } catch(java.io.IOException checkpoint){failure.addSuppressed(checkpoint);}

@@ -16,12 +16,16 @@ public final class NativeRoomBuild {
     private final PortalRecord portal;
     private final int minX,maxX,maxZ;
     private int x,z;
+    private final long total;
+    private long complete;
+    public BuildProgress progress() { return generated ? BuildProgress.SAVING : BuildProgress.room(complete,total); }
     private final List<BlockPos> originalRifts=new ArrayList<>();
     private boolean generated;
     public NativeRoomBuild(MinecraftServer server,PortalRecord portal) {
         this.server=server;this.portal=portal;var b=portal.destination().bounds();
         minX=Math.floorDiv(b.minX(),16);maxX=Math.floorDiv(b.maxX(),16);maxZ=Math.floorDiv(b.maxZ(),16);
         x=minX;z=Math.floorDiv(b.minZ(),16);
+        total=((long)maxX-minX+1)*((long)maxZ-z+1);
     }
     public boolean step() {
         if(!server.isSameThread() || portal.phase()!=PortalRecord.Phase.GENERATING)throw new IllegalStateException("Native build no longer active");
@@ -30,6 +34,7 @@ public final class NativeRoomBuild {
         if(!generated) {
             var chunk=world.getChunk(x,z);if(pocket instanceof LazyGenerationPocket lazy)lazy.chunkLoaded(chunk);
             chunk.getBlockEntities().forEach((p,be)->{if(be instanceof RiftBlockEntity && b.contains(p.getX(),p.getY(),p.getZ()))originalRifts.add(p.immutable());});
+            complete++;
             if(++x>maxX){x=minX;z++;}
             if(z>maxZ) {
                 if(pocket instanceof LazyGenerationPocket lazy && !lazy.isDoneGenerating())throw new IllegalStateException("Native generator left unfinished chunks");

@@ -62,6 +62,15 @@ class WdaBuildReportTest {
         assertThrows(IllegalStateException.class,()->r.begin("STRUCTURE",300,4));
         assertThrows(IllegalStateException.class,()->r.finish("READY",null,300));
     }
+    @Test void onlyCountsExtraTerrainStepsThatActuallyRan() {
+        var r=report();
+        r.queueTick(6,24_000_000,2);
+        r.queueTick(4,16_000_000);
+        assertThrows(IllegalArgumentException.class,()->r.queueTick(1,10,1));
+        var q=r.snapshot(0).getAsJsonObject("queueWork");
+        assertEquals(2,q.get("idleTerrainSteps").getAsInt());
+        assertEquals(10,q.get("steps").getAsInt());
+    }
     @Test void queueHistogramCountsTicksNotSlicesAndKeepsExtremeSpikes() {
         var r=report();
         for(int i=0;i<19;i++)r.queueTick(4,15_000_001);

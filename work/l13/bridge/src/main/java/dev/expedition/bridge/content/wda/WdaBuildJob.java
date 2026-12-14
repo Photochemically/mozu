@@ -118,6 +118,18 @@ final class WdaBuildJob {
         rewind();
     }
     Stage stage() { return stage; }
+    private long structureChunks() { return ((long)maxChunkX-minChunkX+1)*((long)maxChunkZ-minChunkZ+1); }
+    BuildProgress progress() {
+        return switch(stage) {
+            case ISLAND -> BuildProgress.terrain(island,plan.island().waterDepth()>0,false);
+            case WATER -> BuildProgress.terrain(water,true,true);
+            case STRUCTURE -> BuildProgress.structure(plan.island().hasTerrain(),chunkPlacements,structureChunks());
+            case BOARDING, INTERIOR_SITES, DIVE_SITES, PERIMETER_ROUTE, PLAGUE_CONTENT -> BuildProgress.ROUTES;
+            case INDEX -> BuildProgress.index(indexedChunks,structureChunks());
+            case FLUID_RELEASE -> BuildProgress.FLUID;
+            case CONTENT_READY -> BuildProgress.SAVING;
+        };
+    }
     // Never batch native structure placement, fluid release or a transition between stages.
     boolean canBatch() {
         if(stage==Stage.ISLAND)return terrain.canBatch();
@@ -141,7 +153,7 @@ final class WdaBuildJob {
             encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
         }
         report.progress(stage.name(),blocks,chunkPlacements,
-                ((long)maxChunkX-minChunkX+1)*((long)maxChunkZ-minChunkZ+1),indexedChunks,fluidTicks.remaining());
+                structureChunks(),indexedChunks,fluidTicks.remaining());
     }
     List<PortalRecord.Site> interiorSites(){return dive!=null?dive.sites():interior==null?List.of():interior.sites();}
     boolean deferFluidTick(BlockPos pos,FluidState fluid) {
@@ -199,14 +211,15 @@ final class WdaBuildJob {
                     // by a speculative extra step. On timeout use the original write loop.
                     if(chunk!=null && !terrain.fallback() && !chunk.equals(cursor.peekChunk()))break;
                     var c=cursor.next();var pos=new BlockPos(c.x(),c.y(),c.z());
-                    var state=material(c);
+                    var state=material(cursor.material(c));
+                    var existing=world.getBlockState(pos);
                     // Earlier water sources may fill later cells through fluid ticks. Never replace another fluid/block.
-                    if(stage==Stage.WATER && world.getBlockState(pos).getBlock()==Blocks.WATER) {
-                        if(!world.getBlockState(pos).equals(state) && !world.setBlock(pos,state,2|16))
+                    if(stage==Stage.WATER && existing.getBlock()==Blocks.WATER) {
+                        if(!existing.equals(state) && !world.setBlock(pos,state,2|16))
                             throw new IllegalStateException("Failed to finish basin source at "+pos);
                         written++;continue;
                     }
-                    if(!world.getBlockState(pos).isAir())
+                    if(!existing.isAir())
                         throw new IllegalStateException("Allocated terrain is occupied; refusing overwrite at "+pos);
                     if(!world.setBlock(pos,state,2|16))
                         throw new IllegalStateException("Failed to place island terrain at "+pos);
@@ -353,8 +366,8 @@ final class WdaBuildJob {
             }
         } finally { maxUnitNanos=Math.max(maxUnitNanos,System.nanoTime()-started); }
     }
-    private BlockState material(IslandCursor.Cell cell) {
-        return switch(plan.island().material(cell.x(),cell.y(),cell.z())) {
+    private BlockState material(IslandPlan.Material layer) {
+        return switch(layer) {
             case GRASS -> Blocks.GRASS_BLOCK.defaultBlockState();
             case DIRT -> Blocks.DIRT.defaultBlockState();
             case STONE -> Blocks.STONE.defaultBlockState();

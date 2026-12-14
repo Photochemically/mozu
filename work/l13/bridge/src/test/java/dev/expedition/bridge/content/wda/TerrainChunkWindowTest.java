@@ -112,6 +112,13 @@ class TerrainChunkWindowTest {
     }
 
     @Test void campReplayPreservesAllCellsInOrderWithFewerSchedulerTicks() {
+        int baseline=replay(false);
+        int idle=replay(true);
+        assertTrue(idle<baseline);
+        System.out.println("Stable synthetic island ticks: "+baseline+" -> "+idle);
+    }
+
+    private int replay(boolean idle) {
         var src = new Source();
         var cells = new IslandCursor(CAMP);
         var reference = new IslandCursor(CAMP);
@@ -122,13 +129,16 @@ class TerrainChunkWindowTest {
         try (var window = new TerrainChunkWindow(CAMP, src)) {
             while (cells.hasNext()) {
                 int tick = ticks++;
+                time.set(50_000_000L*tick);
                 pacer.start(time.get());
                 time.addAndGet(6_000_000);
-                pacer.run(time::get, () -> true, () -> {
+                pacer.run(time::get, () -> true, idle, () -> {
                     var current = cells.peekChunk();
                     assertTrue(window.ready(current, tick));
                     for (int n = 0; n < 728 && cells.hasNext() && cells.peekChunk().equals(current); n++) {
-                        assertEquals(reference.next(), cells.next());
+                        var cell=cells.next();
+                        assertEquals(reference.next(),cell);
+                        assertEquals(CAMP.material(cell.x(),cell.y(),cell.z()),cells.material(cell));
                         time.addAndGet(5_495);
                     }
                     return cells.hasNext() && window.canBatch();
@@ -143,5 +153,6 @@ class TerrainChunkWindowTest {
         assertEquals(src.requested, src.removed);
         System.out.println("Synthetic camp: " + count + " cells, " + src.requested.size()
                 + " chunks, " + ((count + 727) / 728) + " baseline ticks, " + ticks + " paced ticks");
+        return ticks;
     }
 }

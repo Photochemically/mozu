@@ -12,5 +12,16 @@
   "cue.expedition_bridge.raging": "狂乱爆发",
   "cue.expedition_bridge.strong": "强壮",
   "cue.expedition_bridge.charging": "强壮蓄力",
-  "cue.expedition_bridge.armed": "强壮就绪"
+  "cue.expedition_bridge.armed": "强壮就绪",
+  "build.expedition_bridge.preparing": "唤醒裂隙",
+  "build.expedition_bridge.terrain": "凝聚浮岛",
+  "build.expedition_bridge.water": "引入水流",
+  "build.expedition_bridge.structure": "构筑地牢",
+  "build.expedition_bridge.routes": "检查通路",
+  "build.expedition_bridge.index": "记录结构",
+  "build.expedition_bridge.fluid": "稳定水流",
+  "build.expedition_bridge.native": "展开口袋",
+  "build.expedition_bridge.finalizing": "连接出口并保存",
+  "build.expedition_bridge.ready": "通道就绪",
+  "build.expedition_bridge.failed": "空间生成失败"
 }

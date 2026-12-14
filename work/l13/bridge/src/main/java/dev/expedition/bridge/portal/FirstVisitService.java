@@ -18,7 +18,7 @@ import java.util.*;
 /** One active build per server; visitors keep their own persisted operation while sharing one pinned instance. */
 public final class FirstVisitService {
     public static final FirstVisitService INSTANCE=new FirstVisitService();
-    private record Build(PortalRecord portal,NativeRoomBuild nativeRoom){}
+    private record Build(PortalRecord portal,NativeRoomBuild nativeRoom,BuildCueSync cue){}
     private final Map<MinecraftServer,Build> active=new IdentityHashMap<>();
     private FirstVisitService(){}
 
@@ -65,7 +65,9 @@ public final class FirstVisitService {
     private void start(MinecraftServer server,PortalRecord portal) throws Exception {
         var data=ExpeditionSavedData.get(server);var spec=portal.selection().content();
         portal.beginRetryAttempt();
-        active.put(server,new Build(portal,null));
+        var cue=new BuildCueSync(portal);
+        active.put(server,new Build(portal,null,cue));
+        cue.publish(server,BuildProgress.START);
         try {
             if(spec.provider()==DungeonSpec.Provider.NATIVE) {
                 // Validation runs while the instance is still NEW: a failure here is retryable, before any pocket work.
@@ -73,7 +75,7 @@ public final class FirstVisitService {
                 portal.preparationStarted(spec.target());data.setDirty();PortalCheckpoint.write(server,data);
                 new NativeRoomProvider().generate(server,portal,spec);
                 portal.generationStarted();data.setDirty();PortalCheckpoint.write(server,data);
-                active.put(server,new Build(portal,new NativeRoomBuild(server,portal)));
+                active.put(server,new Build(portal,new NativeRoomBuild(server,portal),cue));
             } else {
                 var e=spec.environment();
                 WdaBuildQueue.INSTANCE.enqueue(server,portal,ResourceLocation.parse(spec.target()),
@@ -81,6 +83,7 @@ public final class FirstVisitService {
                         .whenComplete((result,error)->{
                             if(error!=null){failed(server,portal,error);return;}
                             try {
+                                cue.publish(server,BuildProgress.SAVING);
                                 if(e.entryMode().interior())new WdaExitInstaller().installInterior(server,portal,result.interiorSites());
                                 else new WdaExitInstaller().install(server,portal,result.island(),spec.exits());
                                 ready(server,portal);
@@ -92,12 +95,19 @@ public final class FirstVisitService {
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event) {
         if(event.phase!=TickEvent.Phase.END)return;
         var server=event.getServer();var build=active.get(server);
-        if(build==null || build.nativeRoom()==null)return;
+        if(build==null)return;
+        build.cue().sample(server,()->build.nativeRoom()!=null ? build.nativeRoom().progress()
+                : WdaBuildQueue.INSTANCE.progress(server,build.portal().id()));
+        if(build.nativeRoom()==null)return;
         try { if(build.nativeRoom().step())ready(server,build.portal()); }
         catch(Exception failure){failed(server,build.portal(),failure);}
     }
     private void ready(MinecraftServer server,PortalRecord portal) throws Exception {
-        GenerationActivation.activate(server,portal);active.remove(server);
+        var build=active.get(server);
+        if(build!=null && build.nativeRoom()!=null)build.cue().publish(server,BuildProgress.SAVING);
+        GenerationActivation.activate(server,portal);
+        active.remove(server);
+        if(build!=null && portal.phase()==PortalRecord.Phase.READY)build.cue().publish(server,BuildProgress.READY);
         var data=ExpeditionSavedData.get(server);
         for(var op:data.travel().operations()) {
             if(!op.portal().equals(portal.id()) || !op.route().entering() || op.route().living()
@@ -109,7 +119,11 @@ public final class FirstVisitService {
         }
     }
     private void failed(MinecraftServer server,PortalRecord portal,Throwable failure) {
-        var build=active.get(server);if(build!=null && build.portal().id().equals(portal.id()))active.remove(server);
+        var build=active.get(server);
+        if(build!=null && build.portal().id().equals(portal.id())) {
+            active.remove(server);
+            build.cue().publish(server,BuildProgress.FAILED);
+        }
         var data=ExpeditionSavedData.get(server);
         if(portal.phase()!=PortalRecord.Phase.FAILED && portal.phase()!=PortalRecord.Phase.CLOSING && portal.phase()!=PortalRecord.Phase.CLOSED
                 && !(portal.phase()==PortalRecord.Phase.NEW && portal.destination()==null && !portal.failure().isBlank())) {

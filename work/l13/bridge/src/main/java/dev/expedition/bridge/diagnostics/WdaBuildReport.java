@@ -20,9 +20,12 @@ public final class WdaBuildReport {
     // Fixed histogram: ceil to whole ms. Bucket 101 is the open overflow interval.
     private final long[] queueMillis=new long[102];
     private long queueTicks,queueSteps,multiStepTicks,maxQueueNanos,over50;
-    public void queueTick(int steps,long nanos) {
+    private long idleTerrainSteps;
+    public void queueTick(int steps,long nanos) { queueTick(steps,nanos,0); }
+    public void queueTick(int steps,long nanos,int extraSteps) {
+        if(extraSteps<0 || extraSteps>=steps)throw new IllegalArgumentException("Invalid terrain step count");
         if(finished!=null || steps<=0 || nanos<0)throw new IllegalArgumentException("Invalid queue measurement");
-        queueTicks++;queueSteps+=steps;
+        queueTicks++;queueSteps+=steps;idleTerrainSteps+=extraSteps;
         if(steps>1)multiStepTicks++;
         if(nanos>50_000_000L)over50++;
         maxQueueNanos=Math.max(maxQueueNanos,nanos);
@@ -41,6 +44,7 @@ public final class WdaBuildReport {
         q.addProperty("terrainSynchronousFallback",synchronousFallback);
         q.addProperty("ticks",queueTicks);q.addProperty("steps",queueSteps);
         q.addProperty("multiStepTicks",multiStepTicks);
+        q.addProperty("idleTerrainSteps",idleTerrainSteps);
         q.addProperty("maxMilliseconds",maxQueueNanos/1_000_000.0);
         q.addProperty("over50Milliseconds",over50);
         long rank=queueTicks-queueTicks/20;
