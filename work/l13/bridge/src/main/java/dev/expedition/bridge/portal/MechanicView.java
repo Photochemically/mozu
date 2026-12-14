@@ -42,11 +42,14 @@ public final class MechanicView {
             boolean armor,boolean armorBroken,double armorPool,double armorMax,
             boolean frenzyWarned,boolean frenzyTriggered,boolean frenzyPending,long frenzyReadyAt,
             boolean strongCharged,boolean strongWindowOpen,UUID strongTarget,long strongReadyAt,
-            double toughMultiplier) {
+            double toughMultiplier,
+            boolean symbiont,UUID symbiontId,boolean symbiosisActive,
+            boolean adaptation,List<Double> resistances,double adaptCap) {
         public Snapshot {
             assigned=List.copyOf(assigned);
             guardedUnits=List.copyOf(guardedUnits);
             guardedUnitStates=List.copyOf(guardedUnitStates);
+            resistances=List.copyOf(resistances);
         }
 
         public CompoundTag write(CompoundTag tag) {
@@ -76,6 +79,14 @@ public final class MechanicView {
             if(strongTarget!=null)tag.putUUID("StrongTarget",strongTarget); else tag.remove("StrongTarget");
             tag.putLong("StrongReadyAt",strongReadyAt);
             tag.putDouble("ToughMultiplier",toughMultiplier);
+            tag.putBoolean("Symbiont",symbiont);
+            if(symbiontId!=null)tag.putUUID("SymbiontId",symbiontId); else tag.remove("SymbiontId");
+            tag.putBoolean("SymbiosisActive",symbiosisActive);
+            tag.putBoolean("Adaptation",adaptation);
+            var res=new ListTag();
+            for(var r:resistances)res.add(net.minecraft.nbt.DoubleTag.valueOf(r));
+            tag.put("Resistances",res);
+            tag.putDouble("AdaptCap",adaptCap);
             return tag;
         }
 
@@ -89,6 +100,8 @@ public final class MechanicView {
             var states=new ArrayList<GuardedUnit>();
             for(var raw:tag.getList("GuardedUnitStates",Tag.TAG_COMPOUND))
                 states.add(GuardedUnit.read((CompoundTag)raw));
+            var resistances=new ArrayList<Double>();
+            for(var raw:tag.getList("Resistances",Tag.TAG_DOUBLE))resistances.add(((net.minecraft.nbt.DoubleTag)raw).getAsDouble());
             return new Snapshot(
                     List.copyOf(ids),
                     tag.getBoolean("Guarded"),tag.hasUUID("Guardian")?tag.getUUID("Guardian"):null,
@@ -101,7 +114,10 @@ public final class MechanicView {
                     tag.getBoolean("StrongCharged"),tag.getBoolean("StrongWindowOpen"),
                     tag.hasUUID("StrongTarget")?tag.getUUID("StrongTarget"):null,
                     tag.getLong("StrongReadyAt"),
-                    tag.getDouble("ToughMultiplier"));
+                    tag.getDouble("ToughMultiplier"),
+                    tag.getBoolean("Symbiont"),tag.hasUUID("SymbiontId")?tag.getUUID("SymbiontId"):null,
+                    tag.getBoolean("SymbiosisActive"),
+                    tag.getBoolean("Adaptation"),List.copyOf(resistances),tag.getDouble("AdaptCap"));
         }
     }
 
@@ -140,11 +156,22 @@ public final class MechanicView {
         boolean window=strongWindowOpen(state,strikeTarget,now);
         double tough=ids.contains(MechanicState.TOUGH_RARE)?MechanicState.TOUGH_RARE_MULTIPLIER
                 :ids.contains(MechanicState.TOUGH)?MechanicState.TOUGH_MULTIPLIER:1.0;
+        boolean symbiont=MechanicState.boundSymbiont(mob);
+        UUID symbiontId=symbiont?state.getUUID("Symbiont"):null;
+        boolean symbiosisActive=symbiont && level!=null && MechanicState.activeSymbiont(level,mob)!=null;
+        boolean adaptation=ids.contains(MechanicState.ADAPTATION);
+        var resistances=new ArrayList<Double>();
+        if(adaptation) {
+            for(int i=0;i<MechanicDamage.ADAPT_CATEGORIES;i++)
+                resistances.add(MechanicDamage.resist(state,i));
+        }
+        double adaptCap=adaptation?state.getCompound(MechanicState.ADAPT).getDouble("Cap"):0;
         return new Snapshot(
                 ids,guarded,guardianId,guardActive,units,unitStates,
                 armor,armor&&pool<=0,pool,armor?mob.getMaxHealth()*MechanicState.ARMOR_RATIO:0,
                 frenzy&&state.getBoolean("FrenzyWarned"),frenzy&&state.getBoolean("FrenzyTriggered"),
                 frenzy&&state.getBoolean("FrenzyPending"),frenzy?state.getLong("FrenzyReady"):0,
-                strikeTarget!=null,window,strikeTarget,strikeReady,tough);
+                strikeTarget!=null,window,strikeTarget,strikeReady,tough,
+                symbiont,symbiontId,symbiosisActive,adaptation,List.copyOf(resistances),adaptCap);
     }
 }

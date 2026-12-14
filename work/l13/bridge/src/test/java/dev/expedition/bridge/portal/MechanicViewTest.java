@@ -23,9 +23,11 @@ class MechanicViewTest {
 
     @Test void reusedBufferDropsBothPreviousReferencesAndDoesNotAlterUnrelatedFields() {
         var active=new MechanicView.Snapshot(List.of("strong"),true,UUID.randomUUID(),true,
-                List.of(),List.of(),false,false,0,0,false,false,false,0,true,true,UUID.randomUUID(),10,1);
+                List.of(),List.of(),false,false,0,0,false,false,false,0,true,true,UUID.randomUUID(),10,1,
+                false,null,false,false,List.of(),0);
         var empty=new MechanicView.Snapshot(List.of(),false,null,false,List.of(),List.of(),
-                false,false,0,0,false,false,false,0,false,false,null,0,1);
+                false,false,0,0,false,false,false,0,false,false,null,0,1,
+                false,null,false,false,List.of(),0);
         var buffer=active.write(new CompoundTag());
         buffer.putInt("Unrelated",42);
         assertEquals(active,MechanicView.Snapshot.read(buffer));
@@ -38,7 +40,8 @@ class MechanicViewTest {
     @Test void snapshotDoesNotShareMutableInputs() {
         var ids=new java.util.ArrayList<>(List.of("guard"));
         var snapshot=new MechanicView.Snapshot(ids,false,null,false,List.of(),List.of(),
-                false,false,0,0,false,false,false,0,false,false,null,0,1);
+                false,false,0,0,false,false,false,0,false,false,null,0,1,
+                false,null,false,false,List.of(),0);
         ids.clear();
         assertEquals(List.of("guard"),snapshot.assigned());
         assertThrows(UnsupportedOperationException.class,()->snapshot.assigned().add("armor"));
@@ -68,7 +71,9 @@ class MechanicViewTest {
                 true,false,7.5,15.0,
                 true,false,true,456,
                 true,true,UUID.randomUUID(),321,
-                MechanicState.TOUGH_MULTIPLIER);
+                MechanicState.TOUGH_MULTIPLIER,
+                true,UUID.randomUUID(),true,
+                true,List.of(0.1,0.2,0.0,0.0,0.0,0.35),0.35);
         var tag=snapshot.write(new CompoundTag());
         var back=MechanicView.Snapshot.read(tag);
         assertEquals(snapshot,back);
@@ -76,7 +81,8 @@ class MechanicViewTest {
 
     @Test void snapshotReadRejectsUnknownSchemas() {
         var snapshot=new MechanicView.Snapshot(List.of(),false,null,false,List.of(),List.of(),
-                false,false,0,0,false,false,false,0,false,false,null,0,1.0);
+                false,false,0,0,false,false,false,0,false,false,null,0,1.0,
+                false,null,false,false,List.of(),0);
         var tag=snapshot.write(new CompoundTag());
         tag.putInt("Schema",2);
         assertThrows(IllegalArgumentException.class,()->MechanicView.Snapshot.read(tag));

@@ -92,41 +92,66 @@ public final class EncounterBudget {
      */
     public record Plan(int budget,int usedBudget,int pointsDeducted,List<String> squad,List<String> squadRoles,
                        Map<String,Integer> byRole,List<List<String>> squadMechanics,Map<String,Integer> byMechanic,
-                       int mechanicPoints,List<Integer> memberFees,List<Integer> guards,MechanicRegistry registry) {
-        /** Placement only commits a prefix. A guardian without any legal nearby ally loses its
-         * guard ability and cost. Never replace the failed draw with a new one. */
+                       int mechanicPoints,List<Integer> memberFees,List<Integer> guards,List<Integer> symbionts,
+                       MechanicRegistry registry) {
         public Plan placed(Config cfg,int size,java.util.function.BiPredicate<Integer,Integer> inRange) {
+            return placed(cfg,size,inRange,inRange);
+        }
+
+        /** Placement only commits a prefix. A guardian without any legal nearby ally loses its
+         * guard ability and cost; a symbiont without an in-range partner loses its mechanic and
+         * cost. Never replace the failed draw with a new one. */
+        public Plan placed(Config cfg,int size,java.util.function.BiPredicate<Integer,Integer> guardRange,
+                           java.util.function.BiPredicate<Integer,Integer> symbiosisRange) {
             // Placement can refund, but never turns a missing member into a free upgrade.
             int extras=0;
             int[] linked=new int[guards.size()];
             for(int g:guards)if(g>=0 && ++linked[g]==MechanicRegistry.MAX_GUARDED_UNITS)extras++;
             return settle(cfg,pointsDeducted,squad.subList(0,size),squadRoles.subList(0,size),
-                    squadMechanics.subList(0,size),registry,inRange,extras);
+                    squadMechanics.subList(0,size),registry,guardRange,symbiosisRange,extras);
         }
     }
 
     private static Plan settle(Config cfg,int deducted,List<String> squad,List<String> roles,
                                List<List<String>> assigned,MechanicRegistry registry,
-                               java.util.function.BiPredicate<Integer,Integer> inRange,int extras) {
+                               java.util.function.BiPredicate<Integer,Integer> guardRange,
+                               java.util.function.BiPredicate<Integer,Integer> symbiosisRange,int extras) {
         int size=squad.size();
         var links=new ArrayList<>(Collections.nCopies(size,-1));
         var eligible=new ArrayList<Integer>();
         var guardians=new ArrayList<Integer>();
+        var symbionts=new ArrayList<Integer>();
         for(int i=0;i<size;i++) {
             var ids=assigned.get(i);
             if(ids.contains("guard"))guardians.add(i);
             else if(registry.nativeCount(squad.get(i))+ids.size()<MechanicRegistry.MAX_ACTIVE
                     && !roles.get(i).equals("boss"))eligible.add(i);
+            if(ids.contains("symbiosis"))symbionts.add(i);
         }
         // Round-robin coverage. The third pass may only use points reserved during selection.
         var targets=new int[size];
         for(int pass=0;pass<MechanicRegistry.MAX_GUARDED_UNITS;pass++)for(int g:guardians) {
             if(targets[g]!=pass || (pass+1==MechanicRegistry.MAX_GUARDED_UNITS && extras==0))continue;
             for(int i:eligible) {
-                if(links.get(i)>=0 || !inRange.test(g,i))continue;
+                if(links.get(i)>=0 || !guardRange.test(g,i))continue;
                 if(!canReceiveGuard(registry,assigned.get(i)))continue;
                 links.set(i,g);
                 if(++targets[g]==MechanicRegistry.MAX_GUARDED_UNITS)extras--;
+                break;
+            }
+        }
+        // Symbiosis pairs are 1:1. Members pair in squad order with the first in-range partner;
+        // an unpaired symbiont loses the mechanic and its cost, exactly like a lonely guardian.
+        var partners=new int[size];
+        java.util.Arrays.fill(partners,-1);
+        for(int i=0;i<size;i++) {
+            if(!symbionts.contains(i) || partners[i]>=0)continue;
+            for(int j: symbionts) {
+                if(j<=i || partners[j]>=0)continue;
+                if(!symbiosisRange.test(i,j))continue;
+                if(!canReceiveSymbiosis(registry,assigned.get(i)) || !canReceiveSymbiosis(registry,assigned.get(j)))continue;
+                partners[i]=j;
+                partners[j]=i;
                 break;
             }
         }
@@ -138,6 +163,7 @@ public final class EncounterBudget {
         for(int i=0;i<size;i++) {
             var ids=assigned.get(i);
             if(ids.contains("guard") && targets[i]==0)ids=ids.stream().filter(id->!id.equals("guard")).toList();
+            if(ids.contains("symbiosis") && partners[i]<0)ids=ids.stream().filter(id->!id.equals("symbiosis")).toList();
             int fee=targets[i]==MechanicRegistry.MAX_GUARDED_UNITS?MechanicRegistry.THIRD_LINK_COST:0;
             for(int slot=0;slot<ids.size();slot++) {
                 String id=ids.get(slot);
@@ -151,12 +177,20 @@ public final class EncounterBudget {
             total=Math.addExact(total,Math.addExact(cfg.role(roles.get(i)).cost(),fee));
         }
         if(total>cfg.budget())throw new IllegalStateException("Encounter exceeded shared budget");
+        var partnerList=new ArrayList<Integer>(size);
+        for(int p:partners)partnerList.add(p);
         return new Plan(cfg.budget(),total,deducted,List.copyOf(squad),List.copyOf(roles),Map.copyOf(counts),
-                List.copyOf(finalIds),Map.copyOf(byMechanic),mechanicPoints,List.copyOf(fees),List.copyOf(links),registry);
+                List.copyOf(finalIds),Map.copyOf(byMechanic),mechanicPoints,List.copyOf(fees),List.copyOf(links),
+                List.copyOf(partnerList),registry);
     }
 
     private static boolean canReceiveGuard(MechanicRegistry registry,List<String> assigned) {
         return registry.def("guard")!=null && assigned.stream().noneMatch(id->registry.conflicts("guard",id));
+    }
+
+    private static boolean canReceiveSymbiosis(MechanicRegistry registry,List<String> assigned) {
+        return registry.def("symbiosis")!=null && assigned.contains("symbiosis")
+                && assigned.stream().noneMatch(id->!id.equals("symbiosis") && registry.conflicts("symbiosis",id));
     }
 
     private EncounterBudget(){}
@@ -289,6 +323,6 @@ public final class EncounterBudget {
             remaining=available-extras*MechanicRegistry.THIRD_LINK_COST;
             draw++;
         }
-        return settle(cfg,deducted,squad,squadRoles,squadMechanics,registry,(g,i)->true,extras);
+        return settle(cfg,deducted,squad,squadRoles,squadMechanics,registry,(g,i)->true,(g,i)->true,extras);
     }
 }

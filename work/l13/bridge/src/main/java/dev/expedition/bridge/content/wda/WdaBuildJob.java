@@ -148,7 +148,7 @@ final class WdaBuildJob {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
         if(encounterPlan!=null) {
             report.encounter(budgetConfig,encounterPlan,keptHostiles,replacedSpawns.size(),
-                    placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false) : placedPlan);
+                    placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false,(a,b)->false) : placedPlan);
             placedPlan=null;
             encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
         }
@@ -418,7 +418,9 @@ final class WdaBuildJob {
         // 2) All spots verified; spawn the batch with rollback on any mid-batch failure.
         var actual=encounterPlan==null ? null : encounterPlan.placed(budgetConfig,candidates.size(),
                 (guard,ally)->candidates.get(guard).distanceToSqr(candidates.get(ally))
-                        <=dev.expedition.bridge.portal.MechanicState.GUARD_RADIUS_SQUARED);
+                        <=dev.expedition.bridge.portal.MechanicState.GUARD_RADIUS_SQUARED,
+                (a,b)->candidates.get(a).distanceToSqr(candidates.get(b))
+                        <=dev.expedition.bridge.portal.MechanicState.SYMBIOSIS_RADIUS_SQUARED);
         var spawned=new ArrayList<Entity>();
         try {
             for(int i=0;i<candidates.size();i++) {
@@ -426,8 +428,10 @@ final class WdaBuildJob {
                 // Mechanics bind once at first generation; reloads and re-entries never re-apply.
                 if(actual!=null) {
                     int guard=actual.guards().get(i);
+                    int partner=actual.symbionts().get(i);
                     dev.expedition.bridge.portal.MechanicState.bind(mob,portal.id(),actual,i,
-                            guard<0 ? null : candidates.get(guard).getUUID());
+                            guard<0 ? null : candidates.get(guard).getUUID(),
+                            partner<0 ? null : candidates.get(partner).getUUID());
                 }
                 // Direct creation skips the vanilla equipment initialization.
                 if(mob instanceof Skeleton skeleton) {

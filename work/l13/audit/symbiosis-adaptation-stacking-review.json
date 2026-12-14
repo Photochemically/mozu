@@ -1,0 +1,39 @@
+{
+  "title": "Symbiosis and adaptation stacking review",
+  "date": "2026-12-14",
+  "bridge_version": "0.3.0-dev",
+  "scope": "Review stacking between the two new mechanics and guard, frenzy, armor, tough, strong, plus Apotheosis external buffs, and record the resulting conflict rules.",
+  "pipeline": "LivingDamageEvent LOWEST, after vanilla armor/magic/absorption: strong (attacker) -> guard (victim, halved) -> armor pool (victim) -> symbiosis split (partner share = half of the post-armor remainder) -> per-side adaptation resistance -> health. The partner share is applied through the partner's own full pipeline (its guardian, armor, adaptation, frenzy), but a transferred share never re-splits (marker set, bytecode contract locked).",
+  "rules": [
+    {
+      "pair": "symbiosis x guard",
+      "decision": "explicit conflict in the registry, both directions. Structurally a mob with native 1 + symbiosis + guarded link would already exceed the two-slot cap; the conflict and the bind check make it impossible regardless of future zero-native elites."
+    },
+    {
+      "pair": "symbiosis x frenzy / strong / armor / tough",
+      "decision": "compatible, fixed order. Strong multiplies once on the attacker side, armor spends the victim's pool before the split, tough multiplies base health once at spawn, frenzy reacts to each side's own settled share. No mechanic re-triggers another beyond its own share."
+    },
+    {
+      "pair": "adaptation x armor / tough / strong / frenzy",
+      "decision": "compatible, fixed order. Adaptation reduces only its owner's share after the split; it never reaches 1 so immunity is impossible; bypass-resistance damage skips it and never builds stacks."
+    },
+    {
+      "pair": "apotheosis affixes and boss/elite buffs",
+      "decision": "Apotheosis 7.4.8 modifiers land earlier in the Forge chain; the bridge applies exactly one split and one resistance to the final value and adds no third multiplier. No mechanic grants Apotheosis-like buffs. Apotheosis-empowered vanilla mobs remain a separate observation item under OVERWORLD_SPAWN_GUARD."
+    },
+    {
+      "pair": "damage recursion",
+      "decision": "each hit splits at most once; the partner side is a plain hurt() under a no-resplit marker that wraps exactly that call, so nested damage events cannot re-split, recurse or settle the same damage twice. Odd squad draws and out-of-range partners are dropped at settlement with a full refund, never re-rolled."
+    }
+  ],
+  "config": {
+    "symbiosis": { "cost": 3, "weight": 2, "roles": ["melee", "ranged", "mobile", "elite"], "conflicts": ["guard"], "radius": 8.0, "share": 0.5 },
+    "adaptation": {
+      "cost": 2, "weight": 3, "roles": ["melee", "ranged", "mobile", "elite"], "conflicts": [],
+      "cap": 0.35, "step": 0.05, "decay_seconds": 30,
+      "categories": ["melee", "projectile", "explosion", "fire", "magic", "other"],
+      "classification": "damage type tags (fire > explosion > projectile) then type id for melee/magic; unknown ids fall into other"
+    }
+  },
+  "production_catalog": "mechanics.json carries the two definitions and the adaptation parameters, but no production encounter budget references them yet; III-V placement stays a proposal until sample validation."
+}

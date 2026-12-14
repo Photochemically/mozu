@@ -1,6 +1,9 @@
 {
   "schema": 1,
   "none_weight": 5,
+  "adaptation_cap": 0.35,
+  "adaptation_step": 0.05,
+  "adaptation_decay_seconds": 30,
   "synergy_costs": [
     { "a": "strong", "b": "frenzy", "cost": 1 }
   ],
@@ -47,6 +50,18 @@
       "weight": 2,
       "roles": ["elite"],
       "conflicts": ["armor", "tough", "tough_rare"]
+    },
+    "symbiosis": {
+      "cost": 3,
+      "weight": 2,
+      "roles": ["melee", "ranged", "mobile", "elite"],
+      "conflicts": ["guard"]
+    },
+    "adaptation": {
+      "cost": 2,
+      "weight": 3,
+      "roles": ["melee", "ranged", "mobile", "elite"],
+      "conflicts": []
     }
   }
 }

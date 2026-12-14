@@ -15,7 +15,8 @@ class CombatCueTest {
         var units=protecting?List.of(new MechanicView.GuardedUnit(UUID.randomUUID(),true,active)):List.<MechanicView.GuardedUnit>of();
         return new MechanicView.Snapshot(id.isEmpty()?List.of():List.of(id),guarded,guarded?GUARD:null,guarded && active,
                 units.stream().map(MechanicView.GuardedUnit::id).toList(),units,id.equals("armor"),pool<=0,pool,10,
-                warned,fired,pending,100,locked,ready,locked?UUID.randomUUID():null,200,id.equals("tough")?1.5:1);
+                warned,fired,pending,100,locked,ready,locked?UUID.randomUUID():null,200,id.equals("tough")?1.5:1,
+                false,null,false,false,List.of(),0);
     }
     private static CombatCue armor(double pool) {
         return from(sample("armor",false,false,pool,false,false,false,false,false),false,false,false);

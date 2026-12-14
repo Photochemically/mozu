@@ -1,5 +1,19 @@
 # 实际开发进度
 
+<a id="symbiosis-adaptation-20261214"></a>
+
+## 2026-12-14 共生与适应（离线交付，未安装）
+
+基于 `a1caddc` 开发，未启动游戏、未替换实例。正式池与自然入口关闭。生产目录尚未引用两机制。
+
+- **共生**：两名预算成员在结算时 1:1 确定性配对（按成员顺序与范围内搭档，`Plan.symbionts`），每侧各付 3 点、占一个名额，成对计 6 点；奇数多出或范围内无搭档时退费，不重抽。绑定把搭档 UUID 写入双方存档，重载保留。伤害管线在受害侧护甲池之后对半分：受害侧扣一半，搭档份额以同一伤害源走自己的全部防御（其守护/护甲/适应/狂乱各自按自己份额结算），同一击绝不二次分摊（转移标记包裹搭档命中，契约测试锁定）。绕抗性伤害不参与。超过 8 格、搭档死亡/卸载/绑定丢失立即停止分摊；集中击杀搭档后另一侧恢复正常。
+- **适应**：六类伤害（近战/弹射/爆炸/火焰/魔法/其他，火＞爆炸＞弹射标签优先级，未知类型归其他）各自累积抗性：每有效一击 +0.05，上限 0.35，30 秒满值线性衰减，永不免疫。先分摊后各自减抗；绕抗性伤害不参与也不累积。参数（上限/增量/满衰减秒数）在注册表 JSON 可配置，绑定写入实体存档。
+- **叠加互斥**：共生×守护显式互斥且名额上限 2 双重保障；与强壮/护甲/坚韧/狂乱/神化按固定顺序结算、不重复乘算。详见 [symbiosis-adaptation-stacking-review.json](work/l13/audit/symbiosis-adaptation-stacking-review.json)。
+- **验收门**：新增 `camp_symbiosis_iii`（种子 20260000：五僵尸，成员 0/1 配对，费用 [3,3,0,0,0]，11/14 点）与 `camp_adaptation_iii`（种子 20260000：五僵尸，成员 0/2/4 适应，费用 [2,0,2,0,2]，11/12 点）。实机步骤见 [DUNGEON_MONSTER_ECOSYSTEM.md](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。
+- **测试与构建**：新增 `SymbiosisAdaptationGateTest`（固定种子/退费/奇数多出/互斥上限/参数校验 6 项）、`MechanicSymbiosisAdaptationTest`（分摊管线/破甲不共享/链接对称/分类表/抗性封顶与衰减/NBT 往返 8 项）、`SymbiosisAdaptationContractTest`（转移标记包裹搭档命中、衰减门控、绑定校验、旧重载委托 4 项）；全量 **159 类 820 项**通过，0 失败 0 错误 0 跳过；jar/reobfJar 成功。JAR 1241899 字节，SHA-256 `07045233e377020b6402654caa8cfd7c54f26e1bea53eec6211160be6f70fef8`。回执 [symbiosis-adaptation-build.json](work/l13/audit/symbiosis-adaptation-build.json)。
+- **后续机制评估**（暂不实施）：复活→寄生→分裂→镜像（或仅反射子集）的可行性排序与风险已写入 [DUNGEON_MONSTER_ECOSYSTEM.md](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)。
+- 实机待验：分摊与分离/集火反制、搭档死亡恢复、重载保留、多人同刻结算；适应累积/衰减曲线与换伤害类型反制。客户端徽记与连线由 Codex 接手 `MechanicView` 新字段。
+
 <a id="door-loading-20261214"></a>
 
 ## 2026-12-14 门框进度、像素美术与首次生成优化（离线通过，未安装）

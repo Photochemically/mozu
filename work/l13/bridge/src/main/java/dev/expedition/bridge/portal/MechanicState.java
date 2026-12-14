@@ -23,7 +23,7 @@ public final class MechanicState {
     public static final String KEY="expedition_bridge:mechanic_state";
     public static final String TAG_PREFIX="expedition_bridge:mechanic_";
     public static final String ARMOR="armor", TOUGH="tough", TOUGH_RARE="tough_rare", STRONG="strong",
-            FRENZY="frenzy", GUARD="guard";
+            FRENZY="frenzy", GUARD="guard", SYMBIOSIS="symbiosis", ADAPTATION="adaptation";
 
     /** Armor pool is half of the base max health and absorbs half of each hit until empty. */
     public static final double ARMOR_RATIO=0.5;
@@ -38,6 +38,12 @@ public final class MechanicState {
     static final String GUARDED_UNITS="GuardedUnits";
     /** A guardian protects at most three settled allies; the mirror never grows beyond that. */
     static final int MAX_GUARDED_UNITS=MechanicRegistry.MAX_GUARDED_UNITS;
+    /** Symbiosis share radius and split; separation beyond the radius breaks the pair. */
+    public static final double SYMBIOSIS_RADIUS=8.0;
+    public static final double SYMBIOSIS_RADIUS_SQUARED=SYMBIOSIS_RADIUS*SYMBIOSIS_RADIUS;
+    public static final double SYMBIOSIS_SHARE=0.5;
+    /** Adaptation per-mob state keys inside the mechanic compound. */
+    static final String ADAPT="Adapt", ADAPT_RESISTANCE="AdaptResistance";
     public static final double FRENZY_TRIGGER_RATIO=0.5;
     public static final double FRENZY_WARN_RATIO=0.75;
     public static final int FRENZY_TICKS=160;
@@ -84,17 +90,22 @@ public final class MechanicState {
     /**
      * Bind mechanics at first-generation spawn. Idempotent: an existing state compound (reload,
      * re-entry, double callback) is left untouched, so health multipliers never stack and the
-     * armor pool never resets.
+     * armor pool never resets. A symbiosis link stores its partner UUID; the paid mechanic id
+     * already occupies one of the two per-mob slots.
      */
-    public static void bind(Mob mob,UUID portal,EncounterBudget.Plan plan,int index,UUID guardian) {
+    public static void bind(Mob mob,UUID portal,EncounterBudget.Plan plan,int index,UUID guardian,UUID symbiont) {
         var mechanics=plan.squadMechanics().get(index);
         if((plan.guards().get(index)>=0)!=(guardian!=null))
             throw new IllegalArgumentException("Guardian link does not match settled squad");
-        if(mechanics.isEmpty() && guardian==null)return;
+        if((plan.symbionts().get(index)>=0)!=(symbiont!=null))
+            throw new IllegalArgumentException("Symbiosis link does not match settled squad");
+        if(mechanics.isEmpty() && guardian==null && symbiont==null)return;
         if(mob.getPersistentData().contains(KEY))return;
         int nativeSlots=plan.registry().nativeCount(plan.squad().get(index));
         if(nativeSlots+mechanics.size()+(guardian==null?0:1)>MechanicRegistry.MAX_ACTIVE
-                || (guardian!=null && (guardian.equals(mob.getUUID()) || mechanics.contains(GUARD))))
+                || (guardian!=null && (guardian.equals(mob.getUUID()) || mechanics.contains(GUARD)))
+                || (symbiont!=null && (symbiont.equals(mob.getUUID()) || !mechanics.contains(SYMBIOSIS)
+                        || mechanics.contains(GUARD) || guardian!=null)))
             throw new IllegalArgumentException("Incompatible mechanic assignment");
         var ids=new ListTag();
         for(String id:mechanics) {
@@ -109,11 +120,20 @@ public final class MechanicState {
             state.putUUID("Guardian",guardian);
             if(!mob.addTag(GUARDED))throw new IllegalStateException("Cannot bind guardian");
         }
+        if(symbiont!=null)state.putUUID("Symbiont",symbiont);
         state.put("Ids",ids);
         if(mechanics.contains(ARMOR))state.putDouble("ArmorPool",mob.getMaxHealth()*ARMOR_RATIO);
         if(mechanics.contains(FRENZY)) {
             state.putBoolean("FrenzyWarned",false);
             state.putBoolean("FrenzyTriggered",false);
+        }
+        if(mechanics.contains(ADAPTATION)) {
+            var adapt=new CompoundTag();
+            adapt.putDouble("Cap",plan.registry().adaptationCap());
+            adapt.putDouble("Step",plan.registry().adaptationStep());
+            adapt.putDouble("Decay",plan.registry().adaptationCap()/(plan.registry().adaptationDecaySeconds()*20.0));
+            state.put(ADAPT,adapt);
+            state.put(ADAPT_RESISTANCE,new ListTag());
         }
         if(mechanics.contains(TOUGH) || mechanics.contains(TOUGH_RARE)) {
             var attribute=mob.getAttribute(Attributes.MAX_HEALTH);
@@ -138,6 +158,9 @@ public final class MechanicState {
         state.putUUID("Unit",to.getUUID());
         state.putInt("Native",nativeSlots);
         state.remove("Guardian");
+        state.remove("Symbiont");
+        state.remove(ADAPT);
+        state.remove(ADAPT_RESISTANCE);
         for(String id:ids)to.addTag(tag(id));
         to.getPersistentData().put(KEY,state);
         if(ids.contains(TOUGH) || ids.contains(TOUGH_RARE)) {
@@ -218,6 +241,33 @@ public final class MechanicState {
     public static Mob activeGuardian(net.minecraft.server.level.ServerLevel level,Mob victim) {
         var guard=loadedGuardian(level,victim);
         return guard!=null && guardApplies(guard.isAlive(),guard==victim,false,victim.distanceToSqr(guard))?guard:null;
+    }
+
+    /** A paid symbiosis assignment with a saved partner UUID; the partner side is not checked. */
+    static boolean boundSymbiont(Mob mob) {
+        return has(mob,SYMBIOSIS) && owned(mob) && mob.getPersistentData().getCompound(KEY).hasUUID("Symbiont");
+    }
+
+    /** Tag-level mutual link check: same instance, opposite partner UUIDs, both slots intact. */
+    static boolean linkedSymbionts(CompoundTag a,CompoundTag b) {
+        return a.hasUUID("Portal") && b.hasUUID("Portal") && a.getUUID("Portal").equals(b.getUUID("Portal"))
+                && a.hasUUID("Unit") && b.hasUUID("Unit") && b.hasUUID("Symbiont") && a.hasUUID("Symbiont")
+                && a.getUUID("Unit").equals(b.getUUID("Symbiont")) && b.getUUID("Unit").equals(a.getUUID("Symbiont"))
+                && slots(a)<=MechanicRegistry.MAX_ACTIVE && slots(b)<=MechanicRegistry.MAX_ACTIVE;
+    }
+
+    /**
+     * The loaded, alive, in-range symbiont partner that currently shares damage with {@code mob},
+     * or null. Both sides must carry the paid mechanic and mutually reference each other; an
+     * unloaded or far partner simply stops sharing until it comes back.
+     */
+    public static Mob activeSymbiont(net.minecraft.server.level.ServerLevel level,Mob mob) {
+        if(mob.level()!=level || !boundSymbiont(mob))return null;
+        var id=mob.getPersistentData().getCompound(KEY).getUUID("Symbiont");
+        if(!(level.getEntity(id) instanceof Mob partner) || !partner.isAlive() || partner==mob)return null;
+        if(!boundSymbiont(partner) || mob.distanceToSqr(partner)>SYMBIOSIS_RADIUS_SQUARED)return null;
+        return linkedSymbionts(mob.getPersistentData().getCompound(KEY),partner.getPersistentData().getCompound(KEY))
+                ? partner : null;
     }
 
     /** Each returning ally independently repairs its own entry, even during combat or partial loads.

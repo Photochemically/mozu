@@ -88,7 +88,7 @@ public final class WdaBuildReport {
     }
     /** Safe-position filtering places a prefix of the planned squad. A rolled-back batch commits zero. */
     public void encounter(EncounterBudget.Config cfg,EncounterBudget.Plan plan,int retained,int positions,int placed) {
-        encounter(cfg,plan,retained,positions,plan.placed(cfg,placed,(g,i)->true));
+        encounter(cfg,plan,retained,positions,plan.placed(cfg,placed,(g,i)->true,(g,i)->true));
     }
     public void encounter(EncounterBudget.Config cfg,EncounterBudget.Plan plan,int retained,int positions,EncounterBudget.Plan actual) {
         var data=new JsonObject();

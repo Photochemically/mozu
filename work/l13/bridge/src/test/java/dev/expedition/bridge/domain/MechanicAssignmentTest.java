@@ -112,7 +112,7 @@ class MechanicAssignmentTest {
         assertThrows(IllegalArgumentException.class,()->EncounterPolicy.validateBudget(cfg));
         var plan=new EncounterBudget.Plan(12,12,1,List.of("minecraft:zombie"),List.of("elite"),
                 Map.of("elite",1),List.of(List.of("strong","frenzy")),Map.of("strong",1,"frenzy",1),
-                7,List.of(7),List.of(-1),registry);
+                7,List.of(7),List.of(-1),List.of(-1),registry);
         assertEquals(plan,plan.placed(cfg,1,(g,i)->true));
         assertEquals(1,plan.placed(cfg,0,(g,i)->false).usedBudget());
     }

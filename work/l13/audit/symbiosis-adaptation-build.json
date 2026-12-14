@@ -1,0 +1,41 @@
+{
+  "title": "Symbiosis damage sharing and adaptation resistance",
+  "date": "2026-12-14",
+  "batch": "symbiosis-adaptation",
+  "bridge_version": "0.3.0-dev",
+  "base_commit": "a1caddc",
+  "installed": false,
+  "formal_switches": "closed",
+  "changes": [
+    "MechanicRegistry: symbiosis and adaptation definitions plus configurable adaptation parameters (cap 0.35, step 0.05, decay 30s) with validation",
+    "EncounterBudget: 1:1 deterministic symbiosis pairing in the settlement, unpaired/odd surplus refunds, new Plan.symbionts field and a placement range predicate",
+    "MechanicState: symbiosis bind and mutual link queries (Symbiont UUID, activeSymbiont), adaptation state keys, transfer strips links and resistance",
+    "MechanicDamage: split arithmetic (strong -> guard -> armor -> share -> per-side adaptation), six damage categories, capped resistance build and linear decay",
+    "MechanicEvents: partner share applied as a real hit under a no-resplit marker, adaptation builds on effective damage and decays per tick",
+    "MechanicView: snapshot extended with symbiosis binding/activity and per-category resistances for the Codex side",
+    "Acceptance gates camp_symbiosis_iii and camp_adaptation_iii pinned to seed 20260000"
+  ],
+  "tests": {
+    "total_classes": 159,
+    "total_tests": 820,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_classes": [
+      "SymbiosisAdaptationGateTest",
+      "MechanicSymbiosisAdaptationTest",
+      "SymbiosisAdaptationContractTest"
+    ]
+  },
+  "jar": {
+    "path": "build/libs/expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 1241899,
+    "sha256": "07045233e377020b6402654caa8cfd7c54f26e1bea53eec6211160be6f70fef8"
+  },
+  "not_done": [
+    "runtime verification of sharing, separation counterplay and adaptation build/decay",
+    "client badges and link effects for the two mechanics (Codex side)",
+    "production encounter budgets still do not reference the two mechanics"
+  ],
+  "evidence": "symbiosis-adaptation-stacking-review.json"
+}

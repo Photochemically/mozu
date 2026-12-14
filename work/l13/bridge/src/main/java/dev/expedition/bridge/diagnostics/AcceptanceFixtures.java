@@ -20,6 +20,7 @@ public final class AcceptanceFixtures {
                 case "monastery_plain_iv","monastery_mech_iv" -> 20266816L;
                 case "monastery_guard_pair_iv" -> 20266881L;
                 case "monastery_guard_trio_iv" -> 20267168L;
+                case "camp_symbiosis_iii","camp_adaptation_iii" -> 20260000L;
                 default -> DEFAULT_SEED;
             };
         }
@@ -37,6 +38,16 @@ public final class AcceptanceFixtures {
         }
     }
     private static final MechanicRegistry BUNDLED=loadMechanics();
+    /** Fixed-seed gates for the second mechanic batch (symbiosis and adaptation), same idea as
+     * the first-batch comparison gates: the structure stays the production merchant camp entry,
+     * the tier runs a frozen encounter roster under the acceptance namespace. */
+    private static final EncounterBudget.Config CAMP_SYMBIOSIS=new EncounterBudget.Config(14,Map.of(
+            "melee",new EncounterBudget.Role("melee",1,2,6,List.of("minecraft:zombie"))),
+            1,null,List.of("symbiosis"),1);
+    private static final EncounterBudget.Config CAMP_ADAPTATION=new EncounterBudget.Config(12,Map.of(
+            "melee",new EncounterBudget.Role("melee",1,2,5,List.of("minecraft:zombie")),
+            "ranged",new EncounterBudget.Role("ranged",2,1,2,List.of("minecraft:skeleton"))),
+            1,null,List.of("adaptation"),1);
     private static MechanicRegistry loadMechanics() {
         try(var in=AcceptanceFixtures.class.getResourceAsStream("/data/expedition_bridge/expedition_dungeons/mechanics.json")) {
             return MechanicRegistry.read(JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8)).getAsJsonObject());
@@ -98,7 +109,11 @@ public final class AcceptanceFixtures {
             budgetGate("monastery_guard_pair_iv",NaturalEntryPlan.Type.WARPED,4,"monastery",MONASTERY_MECH,
                     "IV级守护跟随：一名守护者及两名受护队友，种子 20266881，以实放报告为准"),
             budgetGate("monastery_guard_trio_iv",NaturalEntryPlan.Type.WARPED,4,"monastery",MONASTERY_MECH,
-                    "IV级守护跟随：三名受护队友、第三人加价，种子 20267168，以实放报告为准"));
+                    "IV级守护跟随：三名受护队友、第三人加价，种子 20267168，以实放报告为准"),
+            budgetGate("camp_symbiosis_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_SYMBIOSIS,
+                    "III级共生对照：两只僵尸互为搭档分摊伤害，分离或集火反制，种子 20260000"),
+            budgetGate("camp_adaptation_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_ADAPTATION,
+                    "III级适应对照：三只僵尸按伤害类型累积抗性并衰减，换伤害类型反制，种子 20260000"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {

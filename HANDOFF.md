@@ -1,8 +1,10 @@
 # 开发交接入口
 
-2026-12-13 [战斗提示](PROGRESS.md#combat-cues-20261213)与[守护跟随修复](PROGRESS.md#guardian-follow-20261213)均只完成离线验证。隔离实例仍为 `a635386`，上次[四门单人小测](work/l13/audit/four-gate-mechanics-20261213.json)未覆盖这两批。见[下一任务](NEXT_TASK.md)、[合并小测步骤](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#cue-check)和[本轮构建回执](work/l13/audit/combat-cues-build.json)。
+2026-12-14 [共生与适应](PROGRESS.md#symbiosis-adaptation-20261214)已离线交付（未安装）。先读[交接任务](NEXT_TASK.md)与[共生/适应设计及验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#combat-mechanics)：Codex 接手 `MechanicView` 新字段（共生连线、适应抗性条）的客户端表现；实机复测计划见 NEXT_TASK 与[四门复测](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#mechanic-gates)。构建回执 [symbiosis-adaptation-build.json](work/l13/audit/symbiosis-adaptation-build.json)，叠加审查 [symbiosis-adaptation-stacking-review.json](work/l13/audit/symbiosis-adaptation-stacking-review.json)。已安装版本仍为 `9949769`（[回执](work/l13/audit/trio-armor-build.json)）。寄生/分裂/复活/镜像可行性评估见生态文档，暂不实施。
 
 ## 历史批次（安装状态以页首为准）
+
+2026-12-14 [门框进度与铺岛优化](PROGRESS.md#door-loading-20261214)离线通过；[三人守护与破甲保护](PROGRESS.md#trio-armor-20261214)已装入隔离实例待实机。
 
 2026-12-13 [两图预算与召唤修复](PROGRESS.md#encounter-fixes)已完成离线验证。[五扇生产配置验收门](work/l13/DUNGEON_MONSTER_ECOSYSTEM.md#budget-gates)仍待另测。
 

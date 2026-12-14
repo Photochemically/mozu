@@ -25,9 +25,11 @@ import java.util.*;
 /** Final post-mitigation damage only. No world scans or chunk loads. */
 public final class MechanicEvents {
     private record Pending(ServerLevel level,LivingDamageEvent event,MechanicDamage.Hit hit,
-                           float before,Mob attacker,Mob guardian) {}
+                           float before,Mob attacker,Mob guardian,Mob symbiont,double partnerDamage,int category) {}
     private final Map<LivingEntity,Pending> pending=new IdentityHashMap<>();
     private final Map<UUID,Long> sounds=new HashMap<>();
+    /** A transferred symbiosis share still goes through the partner's own defenses, but never re-splits. */
+    private static final Set<LivingEntity> NO_RESPLIT=java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
     private static CompoundTag state(Mob mob) {
         return mob.getPersistentData().getCompound(MechanicState.KEY);
@@ -51,18 +53,30 @@ public final class MechanicEvents {
                 && MechanicState.has(attacker,MechanicState.STRONG)
                 && MechanicDamage.strikeReady(state(attacker),victim.getUUID(),level.getGameTime()))strong=attacker;
         Mob guard=null;
+        Mob symbiont=null;
         double armor=0;
+        double adaptResist=0;
         boolean frenzy=false;
+        int category=-1;
         if(victim instanceof Mob mob) {
             if(!source.is(DamageTypeTags.BYPASSES_ARMOR) && MechanicState.has(mob,MechanicState.ARMOR))
                 armor=state(mob).getDouble("ArmorPool");
-            if(!source.is(DamageTypeTags.BYPASSES_RESISTANCE))guard=MechanicState.activeGuardian(level,mob);
+            if(!source.is(DamageTypeTags.BYPASSES_RESISTANCE)) {
+                guard=MechanicState.activeGuardian(level,mob);
+                if(!NO_RESPLIT.contains(victim) && MechanicState.has(mob,MechanicState.SYMBIOSIS))
+                    symbiont=MechanicState.activeSymbiont(level,mob);
+                if(MechanicState.has(mob,MechanicState.ADAPTATION)) {
+                    category=MechanicDamage.category(source);
+                    adaptResist=MechanicDamage.resist(state(mob),category);
+                }
+            }
             frenzy=MechanicState.has(mob,MechanicState.FRENZY);
         }
-        if(strong==null && guard==null && armor<=0 && !frenzy)return;
-        var hit=MechanicDamage.quote(event.getAmount(),strong!=null,guard!=null,armor);
+        if(strong==null && guard==null && armor<=0 && !frenzy && symbiont==null && adaptResist<=0)return;
+        var hit=MechanicDamage.quote(event.getAmount(),strong!=null,guard!=null,armor,symbiont!=null,adaptResist);
         event.setAmount(hit.damage());
-        pending.put(victim,new Pending(level,event,hit,victim.getHealth(),strong,guard));
+        pending.put(victim,new Pending(level,event,hit,victim.getHealth(),strong,guard,symbiont,
+                hit.partner(),category));
     }
 
     // An equal-priority listener can still cancel the event. Defer spending, effects and
@@ -89,6 +103,23 @@ public final class MechanicEvents {
                 level.playSound(null,mob.blockPosition(),SoundEvents.SHIELD_BREAK,SoundSource.HOSTILE,0.8f,0.9f);
                 particles(level,mob,ParticleTypes.CRIT,8);
             } else if(soundReady(level,mob))particles(level,mob,ParticleTypes.CRIT,2);
+        }
+        // Adaptation builds only from effective health damage; the shared half also counts for
+        // the victim, while the partner builds its own stacks through its own settlement.
+        if(p.category>=0 && p.event.getAmount()>0 && MechanicState.has(mob,MechanicState.ADAPTATION)) {
+            var adapt=state(mob).getCompound(MechanicState.ADAPT);
+            MechanicDamage.build(state(mob),p.category,
+                    adapt.getDouble("Step"),adapt.getDouble("Cap"));
+        }
+        // The symbiosis share is a real hit through the partner's own defenses (guard, armor,
+        // adaptation, frenzy), but a transferred share never re-splits.
+        if(p.symbiont!=null && p.partnerDamage>0 && p.symbiont.isAlive()) {
+            NO_RESPLIT.add(p.symbiont);
+            try {
+                p.symbiont.hurt(p.event.getSource(),(float)Math.min(Float.MAX_VALUE,p.partnerDamage));
+            } finally {
+                NO_RESPLIT.remove(p.symbiont);
+            }
         }
         if(mob.isAlive() && MechanicState.has(mob,MechanicState.FRENZY)
                 && MechanicDamage.frenzyHit(state(mob),p.before,p.event.getAmount(),mob.getMaxHealth(),level.getGameTime())) {
@@ -119,6 +150,11 @@ public final class MechanicEvents {
                 particles(level,mob,ParticleTypes.FLAME,6);
             }
         }
+        // Adaptation resistance decays while no matching damage arrives; never below zero.
+        if(MechanicState.has(mob,MechanicState.ADAPTATION)) {
+            var adapt=state(mob).getCompound(MechanicState.ADAPT);
+            MechanicDamage.decay(state(mob),adapt.getDouble("Decay"));
+        }
     }
 
     private static void particles(ServerLevel level,LivingEntity entity,net.minecraft.core.particles.SimpleParticleType kind,int n) {
@@ -145,5 +181,5 @@ public final class MechanicEvents {
                 && event.getEntity() instanceof LivingEntity living)settle(living);
     }
     @SubscribeEvent public void stopping(ServerStoppingEvent event){flush();}
-    @SubscribeEvent public void stopped(ServerStoppedEvent event){pending.clear();sounds.clear();}
+    @SubscribeEvent public void stopped(ServerStoppedEvent event){pending.clear();sounds.clear();NO_RESPLIT.clear();}
 }

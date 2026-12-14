@@ -17,7 +17,7 @@ class MechanicRegistryTest {
 
     @Test void productionRegistryLoadsWithReviewedDefinitions() throws Exception {
         var registry=production();
-        assertEquals(Set.of("guard","frenzy","armor","tough","tough_rare","strong"),registry.ids());
+        assertEquals(Set.of("guard","frenzy","armor","tough","tough_rare","strong","symbiosis","adaptation"),registry.ids());
         assertEquals(4,registry.def("guard").cost());
         assertTrue(registry.def("guard").allowedFor("elite"));
         assertFalse(registry.def("guard").allowedFor("melee"),"guardians stay an elite pick in the first batch");
@@ -28,6 +28,7 @@ class MechanicRegistryTest {
         assertEquals(1,registry.synergyCost("strong","frenzy"));
         assertEquals(1,registry.synergyCost("frenzy","strong"));
         assertEquals(0,registry.synergyCost("armor","frenzy"));
+        assertEquals(0,registry.synergyCost("symbiosis","guard"));
         assertEquals(5,registry.noneWeight());
     }
 
