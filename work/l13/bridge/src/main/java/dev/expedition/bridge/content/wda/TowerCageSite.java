@@ -3,8 +3,9 @@ package dev.expedition.bridge.content.wda;
 import dev.expedition.bridge.domain.*;
 import net.minecraft.nbt.*;
 
-/** Only pinned BiC tower fixtures. No inference from a nearby mob or a shared template. */
+/** Only pinned BiC fixtures. No inference from a nearby mob or a shared template. */
 enum TowerCageSite {
+    HOUND(BicPilot.HOUNDS,2,0,3,"dread_hound",null),
     LOWER(BicPilot.LOOKOUT,4,10,4,"restless_spirit",null),
     UPPER(BicPilot.LOOKOUT,3,31,6,"restless_spirit","minecraft:vex"),
     BABY(BicPilot.DARK_TOWER,14,2,12,"baby_skeleton",null),

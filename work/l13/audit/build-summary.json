@@ -1,16 +1,16 @@
 {
  "date": "2026-12-15",
- "scope": "Original BiC spawner adaptation on four first-build tower sites in isolated pilot fixtures. Independent non-portable ledger v1. Hound mound deferred. No production switch changes.",
- "batchReceipt": "tower-cage-compat-build.json",
- "baseCommit": "48df865",
+ "scope": "Isolated BiC hound mound with three original residents, sandstone shade and one scoped ordinary hound cage. No production switch changes.",
+ "batchReceipt": "hound-mound-build.json",
+ "baseCommit": "d4b27bf",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1491040,
- "sha256": "2bf6c5b3a0e827c437042fd96bb8fe57a31f2f490d614ed959844a7986320d8e",
+ "bytes": 1498213,
+ "sha256": "c8120c5d0438c88e103814ed8588d82476ef125f1de88a2001f7c6bd9dbfaef0",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
@@ -36,13 +36,12 @@
   "towerSummons": 7,
   "cageNamedTargets": 4,
   "cageNamedLinks": 10,
-  "cageSrgTargets": 8,
-  "cageSrgLinks": 18
+  "cageSrgTargets": 9,
+  "cageSrgLinks": 19
  },
  "acceptance": {
   "gates": [
-   "bic_lookout_iv",
-   "bic_dark_tower_v"
+   "bic_hounds_iii"
   ],
   "installed": false,
   "runtimeVerified": false
@@ -50,18 +49,21 @@
  "sourceAudit": {
   "report": "../structure-spawn-compat/REPORT.md",
   "manifest": "../structure-spawn-compat/structure-spawn-compat.json",
-  "manifestSha256": "4e658d3796214b4fbd8d482eb7d17f1b3535d234d5408163cb7cf2495987296c",
-  "nodeTests": 39,
+  "manifestSha256": "63d3a5227c1e8412b13350d6f81efcf0fe8c9d29b546bdf229db1a3cfb264146",
+  "nodeTests": 45,
+  "spawnReviewAndCompatTests": 39,
+  "structureAndNbtTests": 6,
   "baselineCages": 12,
   "blockedInitialPredicates": 5,
-  "isolatedSites": 4,
-  "deferred": 1,
+  "isolatedSites": 5,
+  "deferred": 0,
   "runtimeSpawnsObserved": false
  },
  "validationMode": "offline",
  "validationRuns": {
-  "fullBuild": 994,
-  "distinctPassed": 994
+  "targetedSubset": 28,
+  "fullBuild": 1000,
+  "distinctPassed": 1000
  },
  "buildLogLocalOnly": true,
  "packagedCatalogFilesChecked": 33,
@@ -69,8 +71,8 @@
  "installed": false,
  "runtimeTested": false,
  "totals": {
-  "classes": 180,
-  "tests": 994,
+  "classes": 181,
+  "tests": 1000,
   "failures": 0,
   "errors": 0,
   "skipped": 0
@@ -166,6 +168,10 @@
   },
   {
    "name": "dev.expedition.bridge.content.wda.HindAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.HoundPilotTest",
    "tests": 6
   },
   {
@@ -796,9 +802,5 @@
    "name": "dev.expedition.bridge.worldgen.NaturalEntranceSiteRulesTest",
    "tests": 12
   }
- ],
- "parents": [
-  "3595225",
-  "6057871"
  ]
 }

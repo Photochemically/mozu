@@ -10,10 +10,18 @@ const top='lookout_tower@3,31,6';
 const patch=id=>structuredClone(committed.cages.find(c=>c.id===id).patch);
 const blocked=(p,id=top)=>assert.ok(validatePatch(p,id).length>0);
 
-test('only four tower sites active and hound mound explicitly deferred',()=>{
+test('only four tower sites and the original isolated hound mound',()=>{
   assert.equal(committed.cages.length,5);
-  assert.equal(committed.cages.filter(c=>c.patch.action==='scoped_bic_geography').length,4);
-  assert.equal(patch('mound_of_hounds@2,0,3').action,'defer_no_fixture');
+  assert.equal(committed.cages.filter(c=>c.patch.action==='scoped_bic_geography').length,5);
+  const id='mound_of_hounds@2,0,3',h=patch(id);
+  assert.equal(h.gate,'bic_hounds_iii');
+  assert.equal(h.gamerule,'DREADHOUNDSPAWN');
+  blocked({...h,gate:'bic_lookout_iv'},id);
+  for(const name of ['dire_hound_leader','dread_hound_not_despawn']){
+    const wrong=patch(id);
+    wrong.contentMatch.original.SpawnData.entity.id='born_in_chaos_v1:'+name;
+    blocked(wrong,id);
+  }
   for(const c of committed.cages)assert.deepEqual(validatePatch(c.patch,c.id),[]);
 });
 test('missing site and mismatched source cannot pass',()=>{
@@ -91,7 +99,7 @@ test('first attempts, gamerules and default verdicts map to all five original si
     assert.equal(f.first[0].id,t.entity);
     assert.equal(f.initialDelay,0);
     assert.equal(baseline.entities[t.entity].condition.gamerule,t.rule);
-    assert.equal(f.first[0].verdict,t.gate?'rejected_biome':'rejected_dimension');
+    assert.equal(f.first[0].verdict,t.entity==='born_in_chaos_v1:dread_hound'?'rejected_dimension':'rejected_biome');
   }
 });
 test('missing verification inputs cannot yield recommendations',()=>{

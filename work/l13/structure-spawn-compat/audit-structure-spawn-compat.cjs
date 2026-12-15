@@ -8,7 +8,7 @@ const {verifyScopedCages}=require('../structure-spawn-review/verify-spawner-path
 const {readNbt}=require('../audit-lib.cjs');
 const REPORT=path.join(__dirname,'structure-spawn-compat.json');
 const TARGETS=[
-  ['mound_of_hounds',[2,0,3],'dread_hound',null,null,'DREADHOUNDSPAWN'],
+  ['mound_of_hounds',[2,0,3],'dread_hound',null,'bic_hounds_iii','DREADHOUNDSPAWN'],
   ['lookout_tower',[4,10,4],'restless_spirit',null,'bic_lookout_iv','RESTLESSSPIRITSPAWN'],
   ['lookout_tower',[3,31,6],'restless_spirit','minecraft:vex','bic_lookout_iv','RESTLESSSPIRITSPAWN'],
   ['dark_tower',[14,2,12],'baby_skeleton',null,'bic_dark_tower_v','BABYSKELETONSPAWN'],
@@ -63,7 +63,7 @@ function decide(t,nbt,facts,entity){
   assert.equal(entity?.condition?.defaultEnabled,true);
   assert.deepEqual(facts,prev.review(raw,{[t.entity]:entity}));
   assert.equal(facts.first.length,1);
-  assert.equal(facts.first[0].verdict,t.gate?'rejected_biome':'rejected_dimension');
+  assert.equal(facts.first[0].verdict,t.entity==='born_in_chaos_v1:dread_hound'?'rejected_dimension':'rejected_biome');
   const patch=plan(t);
   assert.deepEqual(validatePatch(patch,t.id),[]);
   return {id:t.id,originalVerdict:facts.first[0].verdict,patch,
@@ -94,6 +94,6 @@ if(require.main===module){
   const result=scan();
   if(args.length)fs.writeFileSync(REPORT,JSON.stringify(result,null,2)+'\n');
   else assert.deepEqual(result,JSON.parse(fs.readFileSync(REPORT,'utf8')));
-  console.log('Verified',result.cages.length,'cages. Tower pilot only, no runtime evidence.');
+  console.log('Verified',result.cages.length,'cages. Isolated BiC pilots only, no runtime evidence.');
 }
 module.exports={scan,validatePatch,afterAttempt,envelope,decide,TARGETS};

@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.phys.AABB;
 import org.dimdev.dimdoors.world.ModDimensions;
 
-/** The two rigid BiC fixtures are the sole issuers. No modification of SpawnData or the spawn pool. */
+/** The pinned BiC fixtures are the sole issuers. No modification of SpawnData or the spawn pool. */
 public final class TowerCages {
     private TowerCages(){}
 
@@ -22,7 +22,13 @@ public final class TowerCages {
         if(level.dimension()!=ModDimensions.DUNGEON || portal.destination()==null)return;
         for(var site:TowerCageSite.values()) {
             if(!site.matches(portal.selection()))continue;
-            if(site.pilot==BicPilot.LOOKOUT ? !(layout instanceof LookoutLayout) : !(layout instanceof DarkTowerLayout))continue;
+            boolean originalLayout=switch(site.pilot) {
+                case HOUNDS -> layout instanceof HoundLayout;
+                case LOOKOUT -> layout instanceof LookoutLayout;
+                case DARK_TOWER -> layout instanceof DarkTowerLayout;
+                case CARAVAN -> false;
+            };
+            if(!originalLayout)continue;
             var pos=layout.block(site.x,site.y,site.z);
             if(!inside(portal.destination().bounds(),pos) || !level.hasChunkAt(pos)
                     || !(level.getBlockEntity(pos) instanceof SpawnerBlockEntity cage)
