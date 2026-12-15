@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-15 [外部建筑试点](work/l13/EXTERNAL_STRUCTURES.md)用独立来源标识 `BIC` 复用现有结构队列、口袋预留、首次放置和外围返回流程。仅平原马戏商队验收门可用，正式目录拒绝此来源。WDA、原生房间、自然入口与主世界结构生成策略保持原状。
+
 2026-12-15 整合 [简中补译](work/integration/localization/HANDOFF.md) 和[堡垒双翼站位](work/l13/ECOSYSTEM_EXTENSION.md#fort-sites)。联动源码 0.2.2 已启用可关闭的 `localization_zh_cn`。三份语言增量资源随 KubeJS 组装。堡垒试点仍限独立验收门，正式地牢池与自然入口保持关闭。未安装，未实机。
 
 2026-12-15 [堡垒额外站位](work/l13/ECOSYSTEM_EXTENSION.md#fort-sites)已完成首轮离线验证。地牢条目可保存相对建筑锚点的分区脚位。首次生成时复用首发预算、原守军扣点、整组预检和按实际成员结算的流程。仅 `fort_sites_iv` 验收门使用，未改正式堡垒、余烬门或水域地图。未安装，待低频合测。

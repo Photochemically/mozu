@@ -124,6 +124,19 @@ class AcceptanceFixturesTest {
         for(var f:AcceptanceFixtures.all()) {
             if(f.choice()==null)continue;
             var spec=f.choice().content();assertNotEquals("dimdoors:dungeon/upwards_t_treasure",spec.target());
+            if(spec.provider()==DungeonSpec.Provider.BIC) {
+                var external=JsonParser.parseString(Files.readString(Path.of("../audit/bic-structures.json"))).getAsJsonObject();
+                var references=external.getAsJsonArray("structures").asList().stream().map(JsonElement::getAsJsonObject)
+                        .filter(item->spec.target().equals(item.get("id").getAsString())).toList();
+                assertEquals(1,references.size(),spec.target());
+                assertEquals(CaravanPilot.TEMPLATE,references.get(0).get("template").getAsString());
+                var templates=external.getAsJsonArray("templates").asList().stream().map(JsonElement::getAsJsonObject)
+                        .filter(item->CaravanPilot.TEMPLATE.equals(item.get("id").getAsString())).toList();
+                assertEquals(1,templates.size());
+                assertEquals(2,templates.get(0).getAsJsonObject("loot").get("minecraft:chests/shater").getAsInt());
+                assertEquals(CaravanPilot.spec(),spec);
+                continue;
+            }
             String group=spec.provider()==DungeonSpec.Provider.WDA?"structures":"native";
             var matches=new ArrayList<JsonObject>();for(var entry:audit.getAsJsonArray(group)) {
                 var item=entry.getAsJsonObject();if(spec.target().equals(item.get("id").getAsString()))matches.add(item);
