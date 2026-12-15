@@ -1,16 +1,16 @@
 {
  "date": "2026-12-15",
- "scope": "Isolated BiC plains lookout tower and shared checks for both pinned jigsaws. No production catalog, natural entry or worldgen changes.",
- "batchReceipt": "bic-lookout-build.json",
- "baseCommit": "6c3c66e",
+ "scope": "Isolated BiC plains dark tower, staged persistent Supreme Bonescaller and scoped summon checks. No production catalog, natural entry or worldgen changes.",
+ "batchReceipt": "bic-dark-tower-build.json",
+ "baseCommit": "acf8aa4",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build verifyP2Mixins verifyP3Mixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1408539,
- "sha256": "f41511321d8a14ddae0a623bf7d1e39ac674f1c292db46726f16e4714edf9137",
+ "bytes": 1427004,
+ "sha256": "662754abf538de4ab7112f457565a035e1a4a98916fc52eb0cbfad49773753bc",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
@@ -24,18 +24,21 @@
   "mixin": "0.8.5",
   "input": "reobfuscated bridge jar and pinned mod bytecode",
   "config": "expedition_bridge.mixins.json",
-  "p2Targets": 8,
-  "p2Calls": 14,
+  "p2Targets": 12,
+  "p2Calls": 22,
   "p3Targets": 6,
   "p3Calls": 13,
   "verified": true,
   "gameStarted": false,
-  "namedLightningCalls": 3
+  "namedLightningCalls": 3,
+  "towerPhase": 1,
+  "towerSummons": 7
  },
  "acceptance": {
   "gates": [
    "bic_caravan_i",
-   "bic_lookout_iv"
+   "bic_lookout_iv",
+   "bic_dark_tower_v"
   ],
   "installed": false,
   "runtimeVerified": false
@@ -47,20 +50,21 @@
   "templates": 26,
   "unreferenced": 1,
   "nodeTests": 6,
-  "template": "born_in_chaos_v1:lookout_tower",
+  "template": "born_in_chaos_v1:dark_tower",
   "rotations": 4,
-  "originalLootChests": 5,
-  "originalEntities": 4,
-  "stockedBarrels": 8,
-  "spawners": 3,
-  "spiralSlabs": 87,
+  "originalLootChests": 9,
+  "originalEntities": 11,
+  "stockedBarrels": 13,
+  "stockedBrewingStands": 1,
+  "spawners": 8,
+  "spiralSlabs": 62,
   "nativeGeneratorExecuted": false,
   "worldgenChanged": false
  },
  "validationMode": "offline",
  "validationRuns": {
-  "fullBuild": 951,
-  "distinctPassed": 951
+  "fullBuild": 964,
+  "distinctPassed": 964
  },
  "buildLogLocalOnly": true,
  "packagedCatalogFilesChecked": 33,
@@ -68,8 +72,8 @@
  "installed": false,
  "runtimeTested": false,
  "totals": {
-  "classes": 175,
-  "tests": 951,
+  "classes": 177,
+  "tests": 964,
   "failures": 0,
   "errors": 0,
   "skipped": 0
@@ -130,6 +134,10 @@
   {
    "name": "dev.expedition.bridge.content.wda.ColiseumAuditTest",
    "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.DarkTowerPilotTest",
+   "tests": 7
   },
   {
    "name": "dev.expedition.bridge.content.wda.EncounterSitesTest",
@@ -577,7 +585,7 @@
   },
   {
    "name": "dev.expedition.bridge.mixin.BonescallerPhaseContractTest",
-   "tests": 1
+   "tests": 2
   },
   {
    "name": "dev.expedition.bridge.mixin.CreateApiContractTest",
@@ -721,6 +729,10 @@
   },
   {
    "name": "dev.expedition.bridge.portal.SymbiosisAdaptationContractTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.portal.TowerSummonsTest",
    "tests": 5
   },
   {

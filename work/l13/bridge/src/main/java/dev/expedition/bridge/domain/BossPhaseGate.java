@@ -16,7 +16,7 @@ public final class BossPhaseGate {
 
     /** First-stage caller tracked for phase handling: dungeon pocket, caller type and root identity all match. */
     public static boolean trackedCaller(boolean inDungeon,String type,String root) {
-        return inDungeon && BossEncounter.CALLER.equals(type) && BossEncounter.CALLER.equals(root);
+        return inDungeon && (BossEncounter.CALLER.equals(type) || BossEncounter.TOWER_CALLER.equals(type)) && type.equals(root);
     }
 
     /** The original procedure swaps entities once health drops to the phase threshold or below. */

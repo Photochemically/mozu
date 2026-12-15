@@ -68,13 +68,18 @@ public class P2Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         checks.put(mm,Map.of("teleportToPosition","request"));
         checks.put(mm+"$TeleportGoal",Map.of("<init>","owner","lambda$start$0","preview","lambda$stop$1","finish","m_8056_","restore"));
         checks.put(mm+"$TeleSmashGoal",Map.of("<init>","owner","m_8037_","smash"));
+        checks.put(bic+"SupremeBonecallerPriObnovlieniiTaktaSushchnostiProcedure",Map.of("execute","transition"));
+        var callers=Map.of(bic+"BonecallerSupRanProcedure",2,bic+"BonecallProcedure",3,
+                bic+"BonescallerKoghdaSushchnostRanienaProcedure",2);
+        callers.keySet().forEach(name->checks.put(name,Map.of("execute","towerChild")));
         int total=0;
         for(var item:checks.entrySet()){
             var cls=s.getClassNode(item.getKey());
             if(!tx.transformClass(env,item.getKey(),cls))throw new AssertionError("No transformation "+item.getKey());
-            var pending=new HashSet<String>();
+            var pending=new ArrayList<String>();
             item.getValue().forEach((method,hook)->pending.add(method+"#"+hook));
             if(item.getKey().equals(mm+"$TeleportGoal"))pending.add("lambda$stop$1#arrived");
+            for(int n=1;n<callers.getOrDefault(item.getKey(),1);n++)pending.add("execute#towerChild");
             int expected=pending.size();
             for(MethodNode m:cls.methods){
                 if(m.name.contains("expedition$") || item.getValue().containsKey(m.name))

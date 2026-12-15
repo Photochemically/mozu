@@ -185,6 +185,7 @@ public final class WdaStructurePlanner {
         PerimeterLayout perimeterLayout = null;
         if (bic!=null) perimeterLayout = switch(bic) {
             case CARAVAN -> CaravanLayout.inspect(perimeterPieces,environment);
+            case DARK_TOWER -> DarkTowerLayout.inspect(perimeterPieces,environment);
             case LOOKOUT -> LookoutLayout.inspect(perimeterPieces,environment);
         };
         if (merchantCamp) perimeterLayout = MerchantCampLayout.inspect(perimeterPieces, environment);

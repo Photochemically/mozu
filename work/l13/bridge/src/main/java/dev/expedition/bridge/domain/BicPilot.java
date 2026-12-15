@@ -5,7 +5,8 @@ import java.util.Set;
 /** Fixed isolated fixtures only. Never inferred from a template name shared by several structures. */
 public enum BicPilot {
     CARAVAN("bic_caravan_i",1,"clown_caravan_plains","clown_caravan"),
-    LOOKOUT("bic_lookout_iv",4,"observation_tower_plains","lookout_tower");
+    LOOKOUT("bic_lookout_iv",4,"observation_tower_plains","lookout_tower"),
+    DARK_TOWER("bic_dark_tower_v",5,"dark_tower_plain","dark_tower");
 
     public static final DungeonSpec.Environment ENVIRONMENT =
             new DungeonSpec.Environment(64,8,6,8,IslandPlan.Surface.GRASS);

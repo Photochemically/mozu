@@ -6,6 +6,7 @@ import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.content.PocketIdentity;
 import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
 import dev.expedition.bridge.domain.PortalKind;
+import dev.expedition.bridge.domain.BossEncounter;
 import dev.expedition.bridge.domain.PortalRecord;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import net.minecraft.core.BlockPos;
@@ -32,7 +33,7 @@ import org.dimdev.dimdoors.world.ModDimensions;
 import org.dimdev.dimdoors.world.level.registry.DimensionalRegistry;
 import org.slf4j.Logger;
 
-/** Natural candidates use the loaded roster. Only two explicitly audited BiC child types
+/** Natural candidates use the loaded roster. Only explicitly audited BiC child types
  * have an additional summon check. Template, spawner and player space admissions stay native. */
 public final class InstanceSpawnGuard {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -134,11 +135,11 @@ public final class InstanceSpawnGuard {
     public void summon(EntityJoinLevelEvent event) {
         if(event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
                 || !level.dimension().equals(ModDimensions.DUNGEON) || !(event.getEntity() instanceof Mob mob)
-                || mob.getSpawnType()!=MobSpawnType.MOB_SUMMONED || !level.getServer().isSameThread())return;
+                || !TowerSummons.summoned(mob) || !level.getServer().isSameThread())return;
         var id=typeId(mob.getType());
-        if(!PocketPopulation.managedChild(id))return;
+        if(!PocketPopulation.managedChild(id,true))return;
         var portal=ownerAt(level,mob.blockPosition());
-        if(portal==null)return;
+        if(portal==null || !PocketPopulation.managedChild(id,BossEncounter.tower(portal)))return;
         var roster=DungeonCatalogLoader.current().respawnRoster();
         int tier=portal.effectiveTier();
         String door=doorKey(portal);

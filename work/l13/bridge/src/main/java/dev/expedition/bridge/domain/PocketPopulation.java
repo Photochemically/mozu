@@ -5,7 +5,17 @@ import net.minecraft.resources.ResourceLocation;
 
 /** One server tick's loaded hostile population. A successful add updates the same census. */
 public final class PocketPopulation {
-    private static final Set<String> CHILDREN=Set.of("born_in_chaos_v1:bone_imp_minion","born_in_chaos_v1:maggot");
+    public static final String IMP="born_in_chaos_v1:bone_imp_minion";
+    public static final String BABY="born_in_chaos_v1:baby_skeleton_minion";
+    private static final Set<String> CHILDREN=Set.of(IMP,"born_in_chaos_v1:maggot");
+    private final boolean tower;
+
+    public PocketPopulation(){this(false);}
+    public PocketPopulation(boolean tower){this.tower=tower;}
+
+    public static boolean managedChild(ResourceLocation id,boolean tower) {
+        return managedChild(id) || tower && BABY.equals(id.toString());
+    }
     private final Map<UUID,ResourceLocation> individuals=new HashMap<>();
     private final Map<ResourceLocation,Integer> types=new HashMap<>();
     private final Set<UUID> summons=new HashSet<>();
@@ -20,7 +30,7 @@ public final class PocketPopulation {
     public void add(UUID uuid,ResourceLocation id,boolean summoned) {
         if(individuals.putIfAbsent(uuid,id)!=null)return;
         types.merge(id,1,Integer::sum);
-        if(summoned && managedChild(id))summons.add(uuid);
+        if(summoned && managedChild(id,tower))summons.add(uuid);
     }
     public void remove(UUID uuid) {
         var type=individuals.remove(uuid);
