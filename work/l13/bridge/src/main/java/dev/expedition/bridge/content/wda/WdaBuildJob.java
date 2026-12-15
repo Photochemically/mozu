@@ -47,7 +47,7 @@ final class WdaBuildJob {
     private final List<BanditLayout.Spawn> banditInhabitants = new ArrayList<>();
     private final List<MonasteryLayout.Spawn> monasteryInhabitants = new ArrayList<>();
     private final List<ColiseumLayout.Spawn> coliseumInhabitants = new ArrayList<>();
-    private final List<CaravanLayout.Spawn> caravanInhabitants = new ArrayList<>();
+    private final List<BicLayout.Spawn> bicInhabitants = new ArrayList<>();
     private final List<FortLayout.Spawn> fortInhabitants = new ArrayList<>();
     private final List<BlockPos> villageTurtles = new ArrayList<>();
     private WdaBoardingJob boarding;
@@ -203,9 +203,9 @@ final class WdaBuildJob {
         coliseumInhabitants.add(new ColiseumLayout.Spawn(entity.blockPosition(),type));
     }
 
-    private void recordCaravanEntity(Entity entity) {
+    private void recordBicEntity(Entity entity) {
         var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-        caravanInhabitants.add(new CaravanLayout.Spawn(entity.blockPosition(),type));
+        bicInhabitants.add(new BicLayout.Spawn(entity.blockPosition(),type));
     }
 
     private void recordFortEntity(Entity entity) {
@@ -261,7 +261,7 @@ final class WdaBuildJob {
                                 : plan.perimeterLayout() instanceof BanditLayout ? this::recordBanditEntity
                                 : plan.perimeterLayout() instanceof MonasteryLayout ? this::recordMonasteryEntity
                                 : plan.perimeterLayout() instanceof ColiseumLayout ? this::recordColiseumEntity
-                                : plan.perimeterLayout() instanceof CaravanLayout ? this::recordCaravanEntity
+                                : plan.perimeterLayout() instanceof BicLayout ? this::recordBicEntity
                                 : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
                         keepEntity);
                 // Keep native block entities, entities, processors, jigsaw replacement and afterPlace behavior.
@@ -285,8 +285,8 @@ final class WdaBuildJob {
                         throw new IllegalStateException("Original monastery inhabitants were not placed exactly");
                     if (plan.perimeterLayout() instanceof ColiseumLayout arena && !arena.matchesEntities(coliseumInhabitants,keepType))
                         throw new IllegalStateException("Original coliseum inhabitants were not placed exactly");
-                    if (plan.perimeterLayout() instanceof CaravanLayout caravan && !caravan.matchesEntities(caravanInhabitants))
-                        throw new IllegalStateException("Original caravan inhabitants or item frame missing or misplaced");
+                    if (plan.perimeterLayout() instanceof BicLayout bic && !bic.matchesEntities(bicInhabitants))
+                        throw new IllegalStateException("Original BiC inhabitants or item frame missing or misplaced");
                     if (plan.perimeterLayout() instanceof FortLayout fort && !fort.matchesEntities(fortInhabitants,keepType))
                         throw new IllegalStateException("Original fort inhabitants missing or misplaced");
                     if (plan.perimeterLayout() instanceof VillageLayout village && !village.matchesTurtles(villageTurtles,keepType))

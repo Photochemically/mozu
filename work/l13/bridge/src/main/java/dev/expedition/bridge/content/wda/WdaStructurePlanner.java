@@ -59,9 +59,9 @@ public final class WdaStructurePlanner {
         if(!server.isSameThread())throw new IllegalStateException("Structure planning off server thread");
         // Match catalog bounds even when a diagnostic command supplies values directly.
         new DungeonSpec.Environment(environment.firstFreeY(),environment.padding(),environment.rim(),environment.foundationDepth(),environment.surface(),environment.waterDepth(),environment.boarding(),environment.entryMode());
-        boolean caravan=CaravanPilot.TARGET.equals(id.toString());
-        if(!caravan && !id.getNamespace().equals("dungeons_arise"))throw new IllegalArgumentException("Unsupported structure "+id);
-        if(caravan)CaravanResources.validate(server);
+        var bic=BicPilot.forTarget(id.toString());
+        if(bic==null && !id.getNamespace().equals("dungeons_arise"))throw new IllegalArgumentException("Unsupported structure "+id);
+        if(bic!=null)BicResources.forPilot(bic).validate(server);
         BlimpLadderLayout.validateMode(id.toString(),environment.entryMode());
         MushroomMineLayout.validateMode(id.toString(),environment.entryMode());
         ScorchedWellLayout.validateMode(id.toString(),environment.entryMode());
@@ -100,7 +100,7 @@ public final class WdaStructurePlanner {
         if(type==null || !(type.toString().equals("minecraft:jigsaw") || type.toString().equals("dungeons_arise:generic_structures")))
             throw new IllegalArgumentException("Unsupported structure generator "+type);
         boolean aerial=environment.surface()==IslandPlan.Surface.VOID;
-        if ((caravan || id.toString().equals(BathhouseLayout.TARGET) || fishingHut || wishingWell || giantMushroom || treeHouse || temple || pub || village || bandit || towers || coliseum || monastery || hind || infested || plague || shiraz || thornborn || fort) && !type.toString().equals("minecraft:jigsaw"))
+        if ((bic!=null || id.toString().equals(BathhouseLayout.TARGET) || fishingHut || wishingWell || giantMushroom || treeHouse || temple || pub || village || bandit || towers || coliseum || monastery || hind || infested || plague || shiraz || thornborn || fort) && !type.toString().equals("minecraft:jigsaw"))
             throw new IllegalArgumentException("Expected the original jigsaw generator for " + id);
         if (isLighthouse && !type.toString().equals("dungeons_arise:generic_structures")) {
             throw new IllegalArgumentException("Lighthouse requires the native custom height check");
@@ -143,9 +143,9 @@ public final class WdaStructurePlanner {
             if(!(piece instanceof PoolElementStructurePiece pool)
                     || (pool.getElement().getClass()!=SinglePoolElement.class && pool.getElement().getClass()!=LegacySinglePoolElement.class))
                 throw new IllegalStateException("Unsupported piece; refusing partial placement: "+piece.getClass().getName());
-            if(caravan) {
-                CaravanResources.validateElement(registries,pool.getElement());
-                perimeterPieces.add(new WdaTemplatePiece(CaravanPilot.TEMPLATE,pool.getPosition(),pool.getRotation(),
+            if(bic!=null) {
+                BicResources.forPilot(bic).validateElement(registries,pool.getElement());
+                perimeterPieces.add(new WdaTemplatePiece(bic.template,pool.getPosition(),pool.getRotation(),
                         WdaStructurePlan.bounds(pool.getBoundingBox()),false));
                 continue;
             }
@@ -183,7 +183,10 @@ public final class WdaStructurePlanner {
         }
         if (windmill) WindmillLayout.validate(perimeterPieces, environment);
         PerimeterLayout perimeterLayout = null;
-        if (caravan) perimeterLayout = CaravanLayout.inspect(perimeterPieces, environment);
+        if (bic!=null) perimeterLayout = switch(bic) {
+            case CARAVAN -> CaravanLayout.inspect(perimeterPieces,environment);
+            case LOOKOUT -> LookoutLayout.inspect(perimeterPieces,environment);
+        };
         if (merchantCamp) perimeterLayout = MerchantCampLayout.inspect(perimeterPieces, environment);
         if (illagerCamp) perimeterLayout = IllagerCampLayout.inspect(perimeterPieces, environment);
         if (groundHouse) perimeterLayout = GroundHouseLayout.inspect(id.toString(), perimeterPieces, environment);

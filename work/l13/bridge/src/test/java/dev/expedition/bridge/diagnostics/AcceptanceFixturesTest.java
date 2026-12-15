@@ -129,12 +129,19 @@ class AcceptanceFixturesTest {
                 var references=external.getAsJsonArray("structures").asList().stream().map(JsonElement::getAsJsonObject)
                         .filter(item->spec.target().equals(item.get("id").getAsString())).toList();
                 assertEquals(1,references.size(),spec.target());
-                assertEquals(CaravanPilot.TEMPLATE,references.get(0).get("template").getAsString());
+                var pilot=BicPilot.forTarget(spec.target());
+                assertNotNull(pilot);
+                assertEquals(pilot.template,references.get(0).get("template").getAsString());
                 var templates=external.getAsJsonArray("templates").asList().stream().map(JsonElement::getAsJsonObject)
-                        .filter(item->CaravanPilot.TEMPLATE.equals(item.get("id").getAsString())).toList();
+                        .filter(item->pilot.template.equals(item.get("id").getAsString())).toList();
                 assertEquals(1,templates.size());
-                assertEquals(2,templates.get(0).getAsJsonObject("loot").get("minecraft:chests/shater").getAsInt());
-                assertEquals(CaravanPilot.spec(),spec);
+                var loot=templates.get(0).getAsJsonObject("loot");
+                if(pilot==BicPilot.CARAVAN) assertEquals(2,loot.get("minecraft:chests/shater").getAsInt());
+                else {
+                    assertEquals(4,loot.get("minecraft:chests/basic_chest").getAsInt());
+                    assertEquals(1,loot.get("minecraft:chests/chest_level_1").getAsInt());
+                }
+                assertEquals(pilot.spec(),spec);
                 continue;
             }
             String group=spec.provider()==DungeonSpec.Provider.WDA?"structures":"native";

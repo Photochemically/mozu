@@ -114,10 +114,13 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         }
         if(provider==Provider.WDA && (!target.startsWith("dungeons_arise:") || environment==null || exits<1 || exits>4))
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
-        if(provider==Provider.BIC && (!id.equals(CaravanPilot.ID) || !target.equals(CaravanPilot.TARGET)
-                || !tiers.equals(Set.of(1)) || weight!=1 || !CaravanPilot.ENVIRONMENT.equals(environment) || exits!=1
-                || !tierWeights.isEmpty() || !encounters.isEmpty() || !encounterReplacements.isEmpty() || !encounterBudget.isEmpty()))
-            throw new IllegalArgumentException("Only the frozen BiC caravan acceptance fixture is supported");
+        if(provider==Provider.BIC) {
+            var pilot=BicPilot.forTarget(target);
+            if(pilot==null || !pilot.id.equals(id) || !tiers.equals(Set.of(pilot.tier)) || weight!=1
+                    || !BicPilot.ENVIRONMENT.equals(environment) || exits!=1 || !tierWeights.isEmpty()
+                    || !encounters.isEmpty() || !encounterReplacements.isEmpty() || !encounterBudget.isEmpty())
+                throw new IllegalArgumentException("Only frozen BiC acceptance fixtures are supported");
+        }
         if(provider==Provider.NATIVE && (!target.startsWith("dimdoors:") || environment!=null || exits!=0))
             throw new IllegalArgumentException("Native room retains all original exits and has no island");
         // Old selected snapshots must still decode; strict small-blimp mode enforcement belongs to NEW planning.

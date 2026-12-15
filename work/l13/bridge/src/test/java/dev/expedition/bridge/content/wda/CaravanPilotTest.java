@@ -8,11 +8,10 @@ import dev.expedition.bridge.domain.InteriorBlockRules.Type;
 import net.minecraft.core.*;
 import net.minecraft.nbt.*;
 import net.minecraft.world.level.block.Rotation;
-import org.junit.jupiter.api.Assumptions;
+import static dev.expedition.bridge.content.wda.BicTestSource.*;
 import org.junit.jupiter.api.Test;
 import java.io.*;
 import java.util.*;
-import java.util.jar.JarFile;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CaravanPilotTest {
@@ -20,11 +19,11 @@ class CaravanPilotTest {
             new WdaStructurePlanner.Environment(64,8,6,8,IslandPlan.Surface.GRASS);
 
     @Test void onlyTheExactFrozenFixtureCanEnterTheQueueAndItCannotEnterEitherCatalog() {
-        var spec=CaravanPilot.spec();
+        var spec=BicPilot.CARAVAN.spec();
         var gates=AcceptanceFixtures.all().stream().filter(f->f.choice()!=null
-                && f.choice().content().provider()==DungeonSpec.Provider.BIC).toList();
+                && f.choice().content().provider()==DungeonSpec.Provider.BIC && f.choice().content().target().equals(spec.target())).toList();
         assertEquals(1,gates.size());
-        assertEquals(CaravanPilot.GATE,gates.get(0).id());
+        assertEquals(BicPilot.CARAVAN.gate,gates.get(0).id());
         assertEquals(NaturalEntryPlan.Type.CHERRY,gates.get(0).door());
         assertEquals(spec,gates.get(0).choice().content());
         var json=DungeonSpecJson.write(spec);
@@ -44,7 +43,7 @@ class CaravanPilotTest {
     @Test void pilotDoesNotReplaceNativeStartsOrFilterCaravanInhabitants() {
         for(String variant:List.of("plains","savanna","taiga"))
             assertFalse(NaturalGenerationRules.suppress(true,"minecraft:overworld","born_in_chaos_v1","clown_caravan_"+variant));
-        var spec=CaravanPilot.spec();
+        var spec=BicPilot.CARAVAN.spec();
         for(String id:List.of("minecraft:panda","minecraft:zombie_horse","minecraft:item_frame","born_in_chaos_v1:zombie_clown_not_despawn"))
             assertTrue(EncounterPolicy.keepsTemplateEntity(spec,1,id),id);
         assertThrows(IllegalArgumentException.class,()->new DungeonSpec(spec.id(),spec.provider(),spec.target(),
@@ -55,21 +54,21 @@ class CaravanPilotTest {
 
     @Test void inlineProcessorIsNotAGeneralBypass() throws Exception {
         var element=TagParser.parseTag("{location:\"born_in_chaos_v1:clown_caravan\",processors:{processors:[{processor_type:\"minecraft:block_ignore\",blocks:[{Name:\"minecraft:structure_block\"}]}]}}");
-        assertTrue(CaravanResources.originalElement(element));
+        assertTrue(BicResources.CARAVAN.originalElement(element));
         var processors=element.getCompound("processors").getList("processors",Tag.TAG_COMPOUND);
         element.put("processors",processors);
-        assertTrue(CaravanResources.originalElement(element));
+        assertTrue(BicResources.CARAVAN.originalElement(element));
         processors.add(processors.getCompound(0).copy());
-        assertFalse(CaravanResources.originalElement(element));
+        assertFalse(BicResources.CARAVAN.originalElement(element));
         processors.remove(1);
         processors.getCompound(0).getList("blocks",Tag.TAG_COMPOUND).getCompound(0).putString("Name","minecraft:chest");
-        assertFalse(CaravanResources.originalElement(element));
+        assertFalse(BicResources.CARAVAN.originalElement(element));
     }
 
     private static WdaTemplatePiece piece(Rotation rotation) {
         var origin=new BlockPos(-3,63,9);
         var end=new BlockPos(30,10,31).rotate(rotation).offset(origin);
-        return new WdaTemplatePiece(CaravanPilot.TEMPLATE,origin,rotation,
+        return new WdaTemplatePiece(BicPilot.CARAVAN.template,origin,rotation,
                 new BlockBounds(Math.min(-3,end.getX()),63,Math.min(9,end.getZ()),
                         Math.max(-3,end.getX()),73,Math.max(9,end.getZ())),false);
     }
@@ -84,32 +83,17 @@ class CaravanPilotTest {
                 p.id(),p.origin(),p.rotation(),p.bounds().expand(1),false)),ENV));
     }
 
-    private static byte[] checked(JarFile jar,String path,String sha) throws IOException {
-        try(var stream=jar.getInputStream(jar.getJarEntry("data/"+path))) {
-            var data=stream.readAllBytes();
-            assertTrue(CaravanResources.matches(data,sha),path);
-            assertFalse(CaravanResources.matches(Arrays.copyOf(data,data.length-1),sha));
-            return data;
-        }
-    }
-
     @Test void pinnedSourceReachesBothChestsInAllRotationsAndRejectsContentLoss() throws Exception {
-        String file=System.getenv("MOZU_BIC_JAR");
-        Assumptions.assumeTrue(file!=null && !file.isBlank(),"Requires pinned local BiC jar");
-        try(var jar=new JarFile(file)) {
-            checked(jar,"born_in_chaos_v1/worldgen/structure/clown_caravan_plains.json",CaravanResources.STRUCTURE_SHA);
-            checked(jar,"born_in_chaos_v1/worldgen/template_pool/clown_caravan_plains.json",CaravanResources.POOL_SHA);
-            checked(jar,"minecraft/loot_tables/chests/shater.json",CaravanResources.LOOT_SHA);
-            var bytes=checked(jar,"born_in_chaos_v1/structures/clown_caravan.nbt",CaravanResources.TEMPLATE_SHA);
+        try(var jar=source()) {
+            checked(jar,"born_in_chaos_v1/worldgen/structure/clown_caravan_plains.json",BicResources.CARAVAN.structureSha());
+            checked(jar,"born_in_chaos_v1/worldgen/template_pool/clown_caravan_plains.json",BicResources.CARAVAN.poolSha());
+            checked(jar,"minecraft/loot_tables/chests/shater.json",BicResources.CARAVAN.loot().get("shater"));
+            var bytes=checked(jar,"born_in_chaos_v1/structures/clown_caravan.nbt",BicResources.CARAVAN.templateSha());
             var nbt=NbtIo.readCompressed(new ByteArrayInputStream(bytes));
+            BicResources.checkRegistrations(nbt,id->true,id->true);
             assertEquals(List.of(31,11,32),ints(nbt,"size"));
             for(var rot:Rotation.values())verify(nbt,rot);
         }
-    }
-
-    private static List<Integer> ints(CompoundTag tag,String key) {
-        var list=tag.getList(key,Tag.TAG_INT);
-        return List.of(list.getInt(0),list.getInt(1),list.getInt(2));
     }
 
     private static void verify(CompoundTag nbt,Rotation rot) {
