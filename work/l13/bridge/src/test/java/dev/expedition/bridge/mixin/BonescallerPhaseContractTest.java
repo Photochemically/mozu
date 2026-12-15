@@ -14,6 +14,64 @@ class BonescallerPhaseContractTest {
     private static final String ARGS="(Lnet/minecraft/world/level/LevelAccessor;DDDLnet/minecraft/world/entity/Entity;";
     private static final String METHOD="execute"+ARGS+")V";
 
+    private static ClassNode upstream(JarFile jar,String path) throws Exception {
+        var cls=new ClassNode();
+        try(var in=jar.getInputStream(jar.getJarEntry("net/mcreator/borninchaosv/"+path+".class"))) {
+            new ClassReader(in).accept(cls,0);
+        }
+        return cls;
+    }
+
+    // Line numbers, labels and stack frames are not JVM instructions.
+    private static AbstractInsnNode nextInstruction(AbstractInsnNode current) {
+        var next=current.getNext();
+        while(next!=null && next.getOpcode()<0)next=next.getNext();
+        return Objects.requireNonNull(next);
+    }
+
+    @Test void pinnedResidentsCallTheseExactProceduresWithTheDamagedEntityAndSummonedChild() throws Exception {
+        var path=System.getenv("MOZU_BIC_JAR");
+        org.junit.jupiter.api.Assumptions.assumeTrue(path!=null && !path.isBlank());
+        record Binding(String entity,String procedure,String field,int sites) {}
+        try(var jar=new JarFile(path)) {
+            for(var binding:List.of(
+                    new Binding("SupremeBonescallerNotDespawnEntity","BonecallerSupRanProcedure","BONE_IMP_MINION",2),
+                    new Binding("SupremeBonescallerStage2Entity","BonecallProcedure","BONE_IMP_MINION",3),
+                    new Binding("BonescallerNotDespawnEntity","BonescallerKoghdaSushchnostRanienaProcedure","BABY_SKELETON_MINION",2))) {
+                var entity=upstream(jar,"entity/"+binding.entity);
+                int hurt=0,phase=0;
+                for(var method:entity.methods)for(var i:method.instructions)if(i instanceof MethodInsnNode call) {
+                    if(call.owner.equals(TARGET.replace('.','/')) && (call.name+call.desc).equals(METHOD))phase++;
+                    if(call.owner.endsWith("/"+binding.procedure) && (call.name+call.desc).equals(METHOD)) {
+                        assertEquals("m_6469_",method.name);
+                        assertEquals(0,assertInstanceOf(VarInsnNode.class,call.getPrevious()).var);
+                        hurt++;
+                    }
+                }
+                assertEquals(1,hurt);
+                assertEquals(binding.entity.equals("SupremeBonescallerNotDespawnEntity")?1:0,phase);
+                var procedure=upstream(jar,"procedures/"+binding.procedure);
+                var run=procedure.methods.stream().filter(m->(m.name+m.desc).equals(METHOD)).findFirst().orElseThrow();
+                int spawns=0,types=0;
+                for(var i:run.instructions) {
+                    if(i instanceof FieldInsnNode f && f.name.equals(binding.field))types++;
+                    if(i instanceof MethodInsnNode call && call.name.equals("m_262496_")) {
+                        assertEquals("MOB_SUMMONED",assertInstanceOf(FieldInsnNode.class,call.getPrevious()).name);
+                        var store=assertInstanceOf(VarInsnNode.class,nextInstruction(call));
+                        var load=assertInstanceOf(VarInsnNode.class,nextInstruction(store));
+                        assertEquals(org.objectweb.asm.Opcodes.ASTORE,store.getOpcode());
+                        assertEquals(org.objectweb.asm.Opcodes.ALOAD,load.getOpcode());
+                        assertEquals(store.var,load.var);
+                        assertEquals(org.objectweb.asm.Opcodes.IFNULL,nextInstruction(load).getOpcode());
+                        spawns++;
+                    }
+                }
+                assertEquals(binding.sites,types);
+                assertEquals(binding.sites,spawns);
+            }
+        }
+    }
+
     @Test void optionalHookAndBoundariesMatchThePinnedProcedure() throws Exception {
         var config=JsonParser.parseString(Files.readString(Path.of("src/main/resources/expedition_bridge.mixins.json"))).getAsJsonObject();
         assertTrue(config.getAsJsonArray("mixins").asList().stream().anyMatch(s->s.getAsString().equals("BonescallerPhaseMixin")));

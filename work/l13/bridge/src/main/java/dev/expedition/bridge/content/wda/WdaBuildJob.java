@@ -205,7 +205,13 @@ final class WdaBuildJob {
 
     private void recordBicEntity(Entity entity) {
         var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-        bicInhabitants.add(new BicLayout.Spawn(entity.blockPosition(),type));
+        var spawn=new BicLayout.Spawn(entity.blockPosition(),type);
+        if(plan.perimeterLayout() instanceof DarkTowerLayout tower && tower.boss().equals(spawn)) {
+            if(!(entity instanceof net.minecraft.world.entity.Mob boss))
+                throw new IllegalStateException("Dark tower boss is not a mob");
+            dev.expedition.bridge.portal.BossDefeatEvents.bindTower(boss,portal);
+        }
+        bicInhabitants.add(spawn);
     }
 
     private void recordFortEntity(Entity entity) {

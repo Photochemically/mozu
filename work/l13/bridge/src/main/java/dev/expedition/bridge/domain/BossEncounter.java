@@ -3,7 +3,29 @@ package dev.expedition.bridge.domain;
 /** Stable per-instance budget draw id. Entity, portal, native pocket and root are bound in Forge data. */
 public final class BossEncounter {
     public static final String CALLER="born_in_chaos_v1:supreme_bonescaller";
+    public static final String TOWER_CALLER="born_in_chaos_v1:supreme_bonescaller_not_despawn";
+    public static final String TOWER_ID="bic_dark_tower_supreme";
     public static final String STAGE_TWO="born_in_chaos_v1:supreme_bonescaller_stage_2";
+
+    // A template resident is not a roll in the encounter budget. No role whitelist expansion.
+    public static boolean tower(PortalRecord portal) {
+        return portal!=null && portal.selection()!=null && portal.effectiveTier()==BicPilot.DARK_TOWER.tier
+                && portal.selection().content().provider()==DungeonSpec.Provider.BIC
+                && BicPilot.DARK_TOWER.id.equals(portal.selection().content().id())
+                && BicPilot.DARK_TOWER.target.equals(portal.selection().content().target());
+    }
+
+    public static boolean towerMember(PortalRecord portal,int index,String type) {
+        return index==0 && tower(portal) && (TOWER_CALLER.equals(type) || STAGE_TWO.equals(type));
+    }
+
+    public static boolean towerTerminal(String root,String current,boolean killed,boolean dead) {
+        return TOWER_CALLER.equals(root) && STAGE_TWO.equals(current) && killed && dead;
+    }
+
+    public static String idFor(String root,int index) {
+        return TOWER_CALLER.equals(root) && index==0 ? TOWER_ID : encounterId(index);
+    }
 
     public static boolean terminal(String root,String current,boolean killed,boolean dead) {
         return EncounterPolicy.reviewedRole("boss",root) && finalDeath(root,current,killed,dead);
@@ -44,6 +66,7 @@ public final class BossEncounter {
     public static String encounterIdFromTag(String tag) {
         if(tag==null || !tag.startsWith(TAG_PREFIX))return null;
         var id=tag.substring(TAG_PREFIX.length());
+        if(TOWER_ID.equals(id))return id;
         if(!id.startsWith("budget_boss_"))return null;
         try {
             int index=Integer.parseInt(id.substring("budget_boss_".length()));

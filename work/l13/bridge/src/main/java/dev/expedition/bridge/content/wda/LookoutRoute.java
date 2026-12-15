@@ -3,19 +3,11 @@ package dev.expedition.bridge.content.wda;
 import dev.expedition.bridge.domain.*;
 import dev.expedition.bridge.domain.BoardingRouteSearch.Cell;
 import dev.expedition.bridge.domain.InteriorBlockRules.Type;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 
 /** Follow the original spiral, one tread per work unit. No terrain writes or path carving. */
-final class LookoutRoute implements BooleanSupplier {
-    interface Probe extends InteriorSiteSearch.Probe {
-        boolean slab(Cell p, SlabType half);
-        CompoundTag saved(Cell p);
-    }
-
+final class LookoutRoute extends TowerRoute {
     // Feet and headroom in half blocks, relative to the bottom of the template.
     private record Step(int x,int height,int z) {}
     private static final int[][] RING={{6,7},{7,7},{7,6},{7,5},{6,5},{5,5},{5,6},{5,7}};
@@ -28,6 +20,7 @@ final class LookoutRoute implements BooleanSupplier {
     private int index,landings;
 
     LookoutRoute(LookoutLayout tower,IslandPlan island,int exits,Probe world) {
+        super(tower,world);
         this.tower=tower;
         this.world=world;
         ground=new DryPerimeterRoute(island,exits,world,List.of(tower.at(4,1,4)),List.of(tower.at(6,1,8)));
@@ -48,34 +41,6 @@ final class LookoutRoute implements BooleanSupplier {
         barrel(2,25,8,15);
         barrel(2,25,9,13);
         barrel(2,26,9,10);
-    }
-
-    private void chest(int x,int y,int z,String table) {
-        var p=tower.at(x,y,z);
-        var tag=world.saved(p);
-        if(!"minecraft:chest".equals(tag.getString("id")) || world.at(p.move(0,1,0))!=Type.AIR
-                || !("minecraft:chests/"+table).equals(tag.getString("LootTable")))
-            throw new IllegalStateException("Missing, obstructed or changed lookout chest at "+p);
-    }
-
-    private void barrel(int x,int y,int z,int slots) {
-        var p=tower.at(x,y,z);
-        var tag=world.saved(p);
-        if(!"minecraft:barrel".equals(tag.getString("id")) || tag.contains("LootTable")
-                || tag.getList("Items",Tag.TAG_COMPOUND).size()!=slots)
-            throw new IllegalStateException("Missing stocked lookout barrel or contents at "+p);
-    }
-
-    private void cage(int x,int y,int z,String current,String candidate) {
-        var p=tower.at(x,y,z);
-        var tag=world.saved(p);
-        var list=tag.getList("SpawnPotentials",Tag.TAG_COMPOUND);
-        if(!"minecraft:mob_spawner".equals(tag.getString("id"))
-                || !current.equals(tag.getCompound("SpawnData").getCompound("entity").getString("id"))
-                || list.size()!=(candidate==null?0:1)
-                || candidate!=null && (list.getCompound(0).getInt("weight")!=1 ||
-                    !candidate.equals(list.getCompound(0).getCompound("data").getCompound("entity").getString("id"))))
-            throw new IllegalStateException("Missing or changed lookout spawner at "+p);
     }
 
     @Override public boolean getAsBoolean() {

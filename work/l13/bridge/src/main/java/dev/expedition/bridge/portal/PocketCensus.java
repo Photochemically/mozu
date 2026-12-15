@@ -22,7 +22,7 @@ public final class PocketCensus {
             var pos=mob.blockPosition();
             if(mob.isAlive() && mob instanceof Enemy && bounds.contains(pos.getX(),pos.getY(),pos.getZ()))
                 population.add(mob.getUUID(),BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),
-                        mob.getSpawnType()==MobSpawnType.MOB_SUMMONED);
+                        TowerSummons.summoned(mob));
         }
     }
 
@@ -35,7 +35,7 @@ public final class PocketCensus {
         return cache.computeIfAbsent(portal.id(),id->{
             var bounds=portal.destination().bounds();
             var box=new AABB(bounds.minX(),bounds.minY(),bounds.minZ(),bounds.maxX()+1.0,bounds.maxY()+1.0,bounds.maxZ()+1.0);
-            var entry=new Entry(bounds,new PocketPopulation());
+            var entry=new Entry(bounds,new PocketPopulation(BossEncounter.tower(portal)));
             level.getEntitiesOfClass(Mob.class,box,m->m instanceof Enemy && m.isAlive()).forEach(entry::add);
             return entry;
         }).population();

@@ -28,10 +28,22 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             Map.of("basic_chest","caadcc1e005ee7d5bc4a8b817593f175126cbd2da526750b994dc27d103bcdf6",
                     "chest_level_1","475fb51bfa05f1cfbdc1e449dbe50b0cbb95be05aee5e4f8856bb59888183466"));
 
+    static final BicResources DARK_TOWER=new BicResources(BicPilot.DARK_TOWER,
+            "720c53dd543a9ba50b278afd0b830a50a1eae4a0cf9a94938b71a6f4be56fcc2",
+            "be352ca22590b287a642907f15f0e52af555cfa2395c7f0dc5977577735c98f9",
+            "49d5f6e53430d52a16f12b55ef99f1b7d9e1cc303d7e034fe2434d4e13bb2aa4",
+            Map.of("basic_chest","caadcc1e005ee7d5bc4a8b817593f175126cbd2da526750b994dc27d103bcdf6",
+                    "chest_level_1","475fb51bfa05f1cfbdc1e449dbe50b0cbb95be05aee5e4f8856bb59888183466",
+                    "chest_level_2","8b60d43f2f2ce8b93bcb1fb82f0942e49da712be7d47bb78e614fcad539e801a",
+                    "chest_level_3","0fe1d8c07e5e3550d42de3bd277a339be0fef4d1b8bd3a7c54f5d567ab2816c0"));
+    static final String STAGE_LOOT="born_in_chaos_v1:loot_tables/entities/supreme_bonescaller_stage_2.json";
+    static final String STAGE_SHA="7e6a526262450cd005e6a89ceb32e4d0ddf82ef91d0d56b0a73f8b02d5378c26";
+
     static BicResources forPilot(BicPilot pilot) {
         return switch(pilot) {
             case CARAVAN -> CARAVAN;
             case LOOKOUT -> LOOKOUT;
+            case DARK_TOWER -> DARK_TOWER;
         };
     }
 
@@ -42,6 +54,10 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             read(server,"born_in_chaos_v1:worldgen/template_pool/"+structure,poolSha);
             for(var entry:loot.entrySet())
                 read(server,"minecraft:loot_tables/chests/"+entry.getKey()+".json",entry.getValue());
+            if(pilot==BicPilot.DARK_TOWER) {
+                read(server,STAGE_LOOT,STAGE_SHA);
+                DarkTowerLayout.checkFamily(id->BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id)));
+            }
             String name=ResourceLocation.parse(pilot.template).getPath();
             byte[] bytes=read(server,"born_in_chaos_v1:structures/"+name+".nbt",templateSha);
             // A saved structure can shadow a pack resource. Compare both after the same vanilla load.

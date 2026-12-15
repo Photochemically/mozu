@@ -23,7 +23,7 @@ class LookoutPilotTest {
     @Test void onlyIsolatedPlainsFixtureRoundTripsAndBothOverworldVariantsStayNative() {
         var gates=AcceptanceFixtures.all().stream().filter(f->f.choice()!=null
                 && f.choice().content().provider()==DungeonSpec.Provider.BIC).toList();
-        assertEquals(2,gates.size());
+        assertEquals(BicPilot.values().length,gates.size());
         var f=gates.stream().filter(g->g.id().equals("bic_lookout_iv")).findFirst().orElseThrow();
         var spec=f.choice().content();
         assertEquals("born_in_chaos_v1:observation_tower_plains",spec.target());

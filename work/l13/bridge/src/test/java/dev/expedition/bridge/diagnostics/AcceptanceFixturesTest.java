@@ -137,7 +137,11 @@ class AcceptanceFixturesTest {
                 assertEquals(1,templates.size());
                 var loot=templates.get(0).getAsJsonObject("loot");
                 if(pilot==BicPilot.CARAVAN) assertEquals(2,loot.get("minecraft:chests/shater").getAsInt());
-                else {
+                else if(pilot==BicPilot.DARK_TOWER) {
+                    assertEquals(4,loot.size());
+                    assertEquals(2,loot.get("minecraft:chests/basic_chest").getAsInt());
+                    for(int i=1;i<=3;i++)assertEquals(i==1?3:2,loot.get("minecraft:chests/chest_level_"+i).getAsInt());
+                } else {
                     assertEquals(4,loot.get("minecraft:chests/basic_chest").getAsInt());
                     assertEquals(1,loot.get("minecraft:chests/chest_level_1").getAsInt());
                 }

@@ -22,6 +22,13 @@ import org.dimdev.dimdoors.world.ModDimensions;
 public final class BossDefeatEvents {
     private static final String KEY="expedition_bridge:encounter";
 
+    public static void bindTower(Mob mob,PortalRecord portal) {
+        if(!BossEncounter.tower(portal) || !BossEncounter.TOWER_CALLER.equals(type(mob))
+                || portal.defeatedBosses().contains(BossEncounter.TOWER_ID))
+            throw new IllegalStateException("Unexpected dark tower boss");
+        bind(mob,portal,0,BossEncounter.TOWER_CALLER);
+    }
+
     public static void bind(Mob mob,PortalRecord portal,int index,String root) {
         var tag=new CompoundTag();
         tag.putUUID("Portal",portal.id());
@@ -30,7 +37,7 @@ public final class BossDefeatEvents {
         tag.putInt("Index",index);
         tag.putString("Root",root);
         mob.getPersistentData().put(KEY,tag);
-        if(!mob.addTag(BossEncounter.tagFor(index)))throw new IllegalStateException("Cannot bind encounter");
+        if(!mob.addTag(BossEncounter.TAG_PREFIX+BossEncounter.idFor(root,index)))throw new IllegalStateException("Cannot bind encounter");
         mob.setPersistenceRequired();
     }
 
@@ -39,7 +46,7 @@ public final class BossDefeatEvents {
         var tag=mob.getPersistentData().getCompound(KEY);
         if(!tag.hasUUID("Portal") || !portal.id().equals(tag.getUUID("Portal")) || tag.getInt("Index")<0)return;
         var row=new com.google.gson.JsonObject();
-        row.addProperty("encounter",BossEncounter.encounterId(tag.getInt("Index")));
+        row.addProperty("encounter",BossEncounter.idFor(tag.getString("Root"),tag.getInt("Index")));
         row.addProperty("root",tag.getString("Root"));
         row.addProperty("type",type(mob));
         row.addProperty("uuid",mob.getUUID().toString());
@@ -55,13 +62,30 @@ public final class BossDefeatEvents {
     private static PortalRecord owner(ServerLevel level,Mob mob,CompoundTag tag) {
         if(!tag.hasUUID("Portal") || !tag.hasUUID("Entity") || !tag.getUUID("Entity").equals(mob.getUUID())
                 || !tag.contains("Pocket",Tag.TAG_INT) || !tag.contains("Index",Tag.TAG_INT) || tag.getInt("Index")<0
-                || !mob.getTags().contains(BossEncounter.tagFor(tag.getInt("Index"))))return null;
+                || !mob.getTags().contains(BossEncounter.TAG_PREFIX+BossEncounter.idFor(tag.getString("Root"),tag.getInt("Index"))))return null;
         var p=ExpeditionSavedData.get(level.getServer()).get(tag.getUUID("Portal"));
         if(p==null || p.kind()==PortalKind.GOLD || p.selection()==null || p.destination()==null
                 || p.destination().nativePocketId()!=tag.getInt("Pocket")
                 || !GoldPortalService.nativeIdentityMatches(level.getServer(),p))return null;
+        if(BossEncounter.TOWER_CALLER.equals(tag.getString("Root"))) {
+            var pos=mob.blockPosition();
+            return BossEncounter.towerMember(p,tag.getInt("Index"),type(mob))
+                    && p.destination().bounds().contains(pos.getX(),pos.getY(),pos.getZ()) ? p : null;
+        }
         var cfg=EncounterBudget.configFor(p.selection().content(),p.effectiveTier());
         return cfg!=null && cfg.role("boss")!=null && cfg.role("boss").entities().contains(tag.getString("Root")) ? p : null;
+    }
+
+    // A stale entity chunk must not pay out a second time after the ledger has been saved.
+    @SubscribeEvent
+    public void reloaded(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if(!event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
+                || !level.dimension().equals(ModDimensions.DUNGEON) || !(event.getEntity() instanceof Mob mob)
+                || !mob.getPersistentData().contains(KEY))return;
+        var tag=mob.getPersistentData().getCompound(KEY);
+        if(!BossEncounter.TOWER_CALLER.equals(tag.getString("Root")))return;
+        var p=owner(level,mob,tag);
+        if(p!=null && p.defeatedBosses().contains(BossEncounter.TOWER_ID))event.setCanceled(true);
     }
 
     private static boolean trackedCaller(Mob mob) {
@@ -116,7 +140,7 @@ public final class BossDefeatEvents {
         if(next.isEmpty())return null;
         var successor=next.get().spawn(level,null,child->{
             if(child instanceof Mob replacement) {
-                bind(replacement,p,tag.getInt("Index"),BossEncounter.CALLER);
+                bind(replacement,p,tag.getInt("Index"),tag.getString("Root"));
                 MechanicState.transfer(mob,replacement); // Inherit paid mechanics, never grant new ones.
                 replacement.moveTo(mob.getX(),mob.getY(),mob.getZ(),mob.getYRot(),mob.getXRot());
                 replacement.setYHeadRot(mob.getYHeadRot());
@@ -136,9 +160,12 @@ public final class BossDefeatEvents {
         var tag=mob.getPersistentData().getCompound(KEY);
         var p=owner(level,mob,tag);
         if(p==null)return;
-        var cfg=EncounterBudget.configFor(p.selection().content(),p.effectiveTier());
-        if(BossEncounter.pinnedTerminal(cfg,tag.getString("Root"),type(mob),true,mob.isDeadOrDying())
-                && p.recordBossDefeat(BossEncounter.encounterId(tag.getInt("Index"))))
+        var root=tag.getString("Root");
+        boolean terminal=BossEncounter.TOWER_CALLER.equals(root)
+                ? BossEncounter.towerTerminal(root,type(mob),true,mob.isDeadOrDying())
+                : BossEncounter.pinnedTerminal(EncounterBudget.configFor(p.selection().content(),p.effectiveTier()),
+                        root,type(mob),true,mob.isDeadOrDying());
+        if(terminal && p.recordBossDefeat(BossEncounter.idFor(root,tag.getInt("Index"))))
             ExpeditionSavedData.get(level.getServer()).setDirty();
     }
 }
