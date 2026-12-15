@@ -1,6 +1,6 @@
 {
   "id": "dimension_materials",
-  "title": "稳定构造装备",
+  "title": "稳定织物装备",
   "requires": [
     "dimdoors",
     "silentgear"
@@ -95,7 +95,7 @@
   },
   "lang": {
     "zh_cn": {
-      "material.expedition.stable_fabric": "稳定构造"
+      "material.expedition.stable_fabric": "稳定织物"
     },
     "en_us": {
       "material.expedition.stable_fabric": "Stable Fabric"
@@ -107,6 +107,6 @@
     ]
   },
   "guidePages": [
-    "维度纤维\n\n维度门的世界纤维可在原生织造设备中加工为稳定构造。\n\n稳定构造新增寂静装备绑带、弓弦用途。不会自动继承维度门原装备技能。"
+    "维度纤维\n\n维度门的世界纤维可在原生织造设备中加工为稳定织物。\n\n稳定织物新增寂静装备绑带、弓弦用途。不会自动继承维度门原装备技能。"
   ]
 }

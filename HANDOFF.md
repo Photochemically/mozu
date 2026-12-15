@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-15 [首批汉化与堡垒分支合入](PROGRESS.md#zh-review-20261215)。[复现命令与待验事项](work/integration/localization/HANDOFF.md)和[接力顺序](NEXT_TASK.md)。汉化已在 KubeJS 构建配置启用，堡垒仍限验收门。两项均未安装或实机验收。
+
 2026-12-15 [堡垒双翼站位](PROGRESS.md#fort-sites-20261215)已离线验证，未安装。参见[下次合测步骤](work/l13/ECOSYSTEM_EXTENSION.md#fort-sites)、[当前构建回执](work/l13/audit/build-summary.json)和[接力顺序](NEXT_TASK.md)。正式池与自然入口保持关闭，汉化单独交接。
 
 2026-12-15 [P3 六组修正](PROGRESS.md#special-mob-p3-20261215)已完成离线回归及双映射闪电验证。见[六扇验收门](work/l13/SPECIAL_MOB_COMPAT.md#p3-固定验收门)、[构建回执](work/l13/audit/special-mob-compat-p3-build.json)和[接力顺序](NEXT_TASK.md)。P1～P3 待合测。上次隔离安装记录为 `9949769`，正式池与自然入口关闭。

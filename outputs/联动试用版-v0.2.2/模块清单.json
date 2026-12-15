@@ -24,7 +24,7 @@
     },
     {
       "id": "dimension_materials",
-      "title": "稳定构造装备",
+      "title": "稳定织物装备",
       "requires": [
         "kubejs",
         "dimdoors",
@@ -139,6 +139,17 @@
       "dependsOn": [
         "astral_fiber"
       ]
+    },
+    {
+      "id": "localization_zh_cn",
+      "title": "简体中文补译（混沌诞生、维度门、地牢浮现）",
+      "requires": [
+        "kubejs",
+        "born_in_chaos_v1",
+        "dimdoors",
+        "dungeons_arise"
+      ],
+      "dependsOn": []
     }
   ]
 }

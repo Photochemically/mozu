@@ -2,6 +2,27 @@
   "version": "0.2.2",
   "files": [
     {
+      "path": "kubejs/assets/born_in_chaos_v1/lang/zh_cn.json",
+      "sha256": "91a0373ae9b17686c666270d3c296fe99bc4a1ffa5b834da10ca81fb5fc982b6",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/dimdoors/lang/zh_cn.json",
+      "sha256": "a900036652732f92ef48c51d78162137e00738f0247d8076b41fcf420d01e43f",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/dungeons_arise/lang/zh_cn.json",
+      "sha256": "45d40b7c43806bd539e0fe8d8afca8cb9e9c14735848f087cd2c0cfed9a26d03",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
       "path": "kubejs/assets/expedition/lang/en_us.json",
       "sha256": "4a0e05877970c91aa859345928b94a7de3377f37754df9ea7932efa77cf4f04e",
       "modules": [
@@ -15,7 +36,7 @@
     },
     {
       "path": "kubejs/assets/expedition/lang/zh_cn.json",
-      "sha256": "46260a5583b296a7d5c690fb3333f874e694430e19b214b7ce7fb5f50ada462b",
+      "sha256": "2e16b5b44515906eccd6fe1115884e382cad701585116cdb2d907aac4ad6c267",
       "modules": [
         "monster_materials",
         "dimension_materials",
@@ -69,7 +90,7 @@
     },
     {
       "path": "kubejs/client_scripts/expedition_tooltips.js",
-      "sha256": "96588303d32af3471e161218ed2a0c161e93bd2ccb574adf33dec8f90f1bfed6",
+      "sha256": "711b4755feb071450318326a109ea5eb6b7af15fc5385679fc1e22fc2c107bc5",
       "modules": [
         "ammunition",
         "monster_materials",
@@ -553,7 +574,7 @@
     },
     {
       "path": "kubejs/server_scripts/expedition_guide.js",
-      "sha256": "5662ab37299ec3ec382406e31600a45a60fc74c6dbdc44d7488238877b86f363",
+      "sha256": "da5ea3940f77e5552bb8b6f585176fe692f5cc26033483e393e1dba7cc117648",
       "modules": [
         "ammunition",
         "monster_materials",

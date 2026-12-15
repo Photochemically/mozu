@@ -1,0 +1,31 @@
+{
+ "namespaces": {
+  "born_in_chaos_v1": {
+   "file": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+   "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+   "englishKeys": 1022,
+   "sourceEmpty": 152,
+   "originalText": 3,
+   "inheritedChinese": 0,
+   "written": 867
+  },
+  "dimdoors": {
+   "file": "dimdoors-5.4.4-1.20.1-forge.jar",
+   "sha256": "ee8193a36d07827e52d540a81d07460e3b47a0bda6366adef1873d9b02a83b52",
+   "englishKeys": 506,
+   "sourceEmpty": 0,
+   "originalText": 4,
+   "inheritedChinese": 1,
+   "written": 501
+  },
+  "dungeons_arise": {
+   "file": "DungeonsArise-1.20.x-2.1.58-release.jar",
+   "sha256": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+   "englishKeys": 107,
+   "sourceEmpty": 0,
+   "originalText": 0,
+   "inheritedChinese": 105,
+   "written": 2
+  }
+ }
+}
