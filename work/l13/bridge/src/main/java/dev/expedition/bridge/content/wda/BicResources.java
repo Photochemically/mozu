@@ -21,6 +21,11 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             "aae671e25d88311630b261dbc151946b9cd09c26a1ab8f7ff47b3e8a181eec27",
             "f1e09d79c491550973a36a03053e4574da2e850d75755ac9417b8109d3411896",
             Map.of("shater","37c752d921273b29d0946c4f8cec795c7c4a90ecf72129af50b66b50705a42e0"));
+    static final BicResources HOUNDS=new BicResources(BicPilot.HOUNDS,
+            "d50d482f47859147a0df8ec71ec07e35c5815c965d544bad1d292073c4d8f762",
+            "218240fa1842debfd6215bf7d1ad22e142c586b2fd3b7775a94160c3051a19d5",
+            "673f01536ab51eff0638af30b5f4700761a1504e7ac2a99d3da748927e6d2d74",
+            Map.of());
     static final BicResources LOOKOUT=new BicResources(BicPilot.LOOKOUT,
             "69bd5f46eaa56de8fcad01102a19c9907f355ff2926fe467684f07d855c1da43",
             "aab67fb9cbb92bb1fc914d264eed6c31452d560490c609da4c12cf54d49b8b95",
@@ -42,6 +47,7 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
     static BicResources forPilot(BicPilot pilot) {
         return switch(pilot) {
             case CARAVAN -> CARAVAN;
+            case HOUNDS -> HOUNDS;
             case LOOKOUT -> LOOKOUT;
             case DARK_TOWER -> DARK_TOWER;
         };

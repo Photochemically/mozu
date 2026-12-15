@@ -30,6 +30,7 @@ final class CageWeave {
         if(!named)for(String type:List.of("RestlessSpirit","BabySkeleton","DecrepitSkeleton"))
             targets.put("net.mcreator.borninchaosv.procedures."+type+"NaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
                     List.of("execute#cageBiome"));
+        if(!named)targets.put("net.mcreator.borninchaosv.procedures.DreadHoundSpProcedure",List.of("execute#cageBiome"));
         var watch=provider.getClassNode(WATCH,false);
         var placement=watch.methods.stream().filter(h->h.name.equals("placement")).findFirst().orElseThrow();
         if(calls(placement,"dev/expedition/bridge/content/wda/CagePredicate","evaluate")!=2 ||
@@ -52,6 +53,13 @@ final class CageWeave {
                     var handler=cls.methods.stream().filter(h->h.name.equals(call.name) && h.desc.equals(call.desc))
                             .findFirst().orElseThrow();
                     if(key.endsWith("#cageBiome")){
+                        if(cls.name.endsWith("/DreadHoundSpProcedure")) {
+                            var ids=new ArrayList<String>();
+                            for(var insn:handler.instructions)
+                                if(insn instanceof LdcInsnNode ldc && ldc.cst instanceof String id && id.contains(":"))ids.add(id);
+                            if(!ids.equals(List.of("born_in_chaos_v1:dread_hound")))
+                                throw new AssertionError("Shared procedure must target the ordinary hound alone");
+                        }
                         if(calls(handler,"dev/expedition/bridge/content/wda/CagePredicate","adapt")!=1
                                 || !afterChecksBeforeDimension(m,call))throw new AssertionError("Unsafe BiC injection: "+cls.name);
                     }

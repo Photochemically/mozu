@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-15 [猎犬丘隔离门进度](PROGRESS.md#hound-mound-20261215)及[原笼明暗对照](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)已就绪。与两塔合测，未安装或实机。见[并行接力和验收顺序](NEXT_TASK.md)。
+
 2026-12-15 [两塔原笼兼容进度](PROGRESS.md#tower-cage-20261215)、[五处决策](work/l13/structure-spawn-compat/REPORT.md)及[下次合测](NEXT_TASK.md)。旧塔不登记，未安装或实机。
 
 2026-12-15 [按笼观测进度](PROGRESS.md#cage-watch-20261215)及[两塔操作与快照字段](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)。接力先看[下一任务](NEXT_TASK.md)，未安装或实机。

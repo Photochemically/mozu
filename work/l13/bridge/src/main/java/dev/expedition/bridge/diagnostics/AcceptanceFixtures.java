@@ -160,6 +160,8 @@ public final class AcceptanceFixtures {
             tower(ApoTowerPilot.SAND,"砂岩塔，注意陷阱箱"),
             new Fixture(BicPilot.CARAVAN.gate,NaturalEntryPlan.Type.CHERRY,new DungeonCatalog.Choice(1,BicPilot.CARAVAN.spec()),256,
                     "Born in Chaos · 平原马戏商队，原生小丑、两匹僵尸马、熊猫、两只战利品箱及返回"),
+            new Fixture(BicPilot.HOUNDS.gate,NaturalEntryPlan.Type.DARK_OAK,new DungeonCatalog.Choice(3,BicPilot.HOUNDS.spec()),256,
+                    "猎犬丘，三只常驻猎犬、原生猎犬笼及砂岩遮光回廊"),
             new Fixture(BicPilot.LOOKOUT.gate,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,BicPilot.LOOKOUT.spec()),256,
                     "Born in Chaos · 平原瞭望塔，螺旋楼梯、三处刷怪笼、五箱、四只预置怪及返回"),
             new Fixture(BicPilot.DARK_TOWER.gate,NaturalEntryPlan.Type.CRIMSON,new DungeonCatalog.Choice(5,BicPilot.DARK_TOWER.spec()),256,

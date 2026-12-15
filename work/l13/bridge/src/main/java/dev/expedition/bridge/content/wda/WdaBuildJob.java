@@ -211,6 +211,9 @@ final class WdaBuildJob {
                 throw new IllegalStateException("Dark tower boss is not a mob");
             dev.expedition.bridge.portal.BossDefeatEvents.bindTower(boss,portal);
         }
+        if(plan.perimeterLayout() instanceof HoundLayout
+                && (!(entity instanceof net.minecraft.world.entity.Mob resident) || !resident.isPersistenceRequired()))
+            throw new IllegalStateException("Hound resident lost persistence");
         bicInhabitants.add(spawn);
     }
 
@@ -275,6 +278,7 @@ final class WdaBuildJob {
                     tower.place(region,clip,RandomSource.create(portal.seed() ^ chunk.toLong()));
                 else plan.start().placeInChunk(region,world.structureManager(),world.getChunkSource().getGenerator(),
                         RandomSource.create(portal.seed() ^ chunk.toLong()),clip,chunk);
+                if(plan.perimeterLayout() instanceof HoundLayout hounds)hounds.place(region,clip);
                 chunkPlacements++;
                 if(!advance()) {
                     if(filteredEntities>0)dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
@@ -404,6 +408,8 @@ final class WdaBuildJob {
         } finally { maxUnitNanos=Math.max(maxUnitNanos,System.nanoTime()-started); }
     }
     private BlockState material(IslandPlan.Material layer) {
+        if(plan.perimeterLayout() instanceof HoundLayout && (layer==IslandPlan.Material.GRASS || layer==IslandPlan.Material.DIRT))
+            return Blocks.SANDSTONE.defaultBlockState();
         return switch(layer) {
             case GRASS -> Blocks.GRASS_BLOCK.defaultBlockState();
             case DIRT -> Blocks.DIRT.defaultBlockState();

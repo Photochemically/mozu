@@ -193,10 +193,12 @@ public final class WdaStructurePlanner {
         if (apo!=null) perimeterLayout=ApoTowerResources.pins(apo).prepare(apo,
                 ApoTowerLayout.root(apo,perimeterPieces,environment),target,seed);
         if (bic!=null) perimeterLayout = switch(bic) {
+            case HOUNDS -> HoundLayout.inspect(perimeterPieces,environment);
             case CARAVAN -> CaravanLayout.inspect(perimeterPieces,environment);
             case DARK_TOWER -> DarkTowerLayout.inspect(perimeterPieces,environment);
             case LOOKOUT -> LookoutLayout.inspect(perimeterPieces,environment);
         };
+        if (perimeterLayout instanceof HoundLayout hounds) complete=IslandPlan.union(complete,hounds.shelter());
         if (merchantCamp) perimeterLayout = MerchantCampLayout.inspect(perimeterPieces, environment);
         if (illagerCamp) perimeterLayout = IllagerCampLayout.inspect(perimeterPieces, environment);
         if (groundHouse) perimeterLayout = GroundHouseLayout.inspect(id.toString(), perimeterPieces, environment);

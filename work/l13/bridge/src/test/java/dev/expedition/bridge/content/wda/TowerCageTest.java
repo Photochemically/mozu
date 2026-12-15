@@ -69,8 +69,8 @@ class TowerCageTest {
         assertFalse(call());
     }
 
-    @Test void onlyTwoIsolatedPilotSelectionsAreIssuers(){
-        assertEquals(4,TowerCageSite.values().length);
+    @Test void onlyThreeIsolatedPilotSelectionsAreIssuers(){
+        assertEquals(5,TowerCageSite.values().length);
         for(var site:TowerCageSite.values()){
             assertFalse(site.matches(null));
             for(var pilot:BicPilot.values())
@@ -126,7 +126,7 @@ class TowerCageTest {
         throw new AssertionError(site);
     }
 
-    @Test void realFourCagesRefuseExtraNbtModifiedLightAndFasterDelays()throws Exception{
+    @Test void realFiveCagesRefuseExtraNbtModifiedLightAndFasterDelays()throws Exception{
         for(var site:TowerCageSite.values()){
             var tag=original(site);
             assertTrue(site.original(tag,true),site.name());

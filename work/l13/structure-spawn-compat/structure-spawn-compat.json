@@ -44,9 +44,14 @@
       "originalVerdict": "rejected_dimension",
       "patch": {
         "site": "mound_of_hounds@2,0,3",
-        "gate": null,
-        "action": "defer_no_fixture",
-        "scope": [],
+        "gate": "bic_hounds_iii",
+        "action": "scoped_bic_geography",
+        "scope": [
+          "first_build_binding",
+          "ready_original_tile",
+          "same_instance_candidate",
+          "one_spawner_call"
+        ],
         "contentMatch": {
           "template": "born_in_chaos_v1:mound_of_hounds",
           "pos": [
