@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-15 [第二批汉化与商队试点合入](PROGRESS.md#zh-caravan-20261215)。[语言复核及合测](work/integration/localization/HANDOFF.md)、[商队验收门](work/l13/EXTERNAL_STRUCTURES.md)和[接力顺序](NEXT_TASK.md)。简中补译默认启用，商队仅供隔离验收。未安装。
+
 2026-12-15 [首批汉化与堡垒分支合入](PROGRESS.md#zh-review-20261215)。[复现命令与待验事项](work/integration/localization/HANDOFF.md)和[接力顺序](NEXT_TASK.md)。汉化已在 KubeJS 构建配置启用，堡垒仍限验收门。两项均未安装或实机验收。
 
 2026-12-15 [堡垒双翼站位](PROGRESS.md#fort-sites-20261215)已离线验证，未安装。参见[下次合测步骤](work/l13/ECOSYSTEM_EXTENSION.md#fort-sites)、[当前构建回执](work/l13/audit/build-summary.json)和[接力顺序](NEXT_TASK.md)。正式池与自然入口保持关闭，汉化单独交接。

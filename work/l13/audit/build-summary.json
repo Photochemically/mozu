@@ -1,16 +1,16 @@
 {
  "date": "2026-12-15",
- "scope": "L13 explicit encounter_sites. Fort balcony audit, settlement, snapshot compatibility and aquatic source review. Acceptance-only pilot. No production roster or switch changes.",
- "batchReceipt": "fort-encounter-sites-build.json",
- "baseCommit": "ba57295",
+ "scope": "Isolated BiC plains clown caravan pilot and source inventory. No production catalog, spawn or switch changes.",
+ "batchReceipt": "bic-caravan-build.json",
+ "baseCommit": "e0c8125",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build verifyP2Mixins verifyP3Mixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1377721,
- "sha256": "98207dc093ff09a6a355bfb6040457df7b49c15461b103bcded731a4d36ec006",
+ "bytes": 1392431,
+ "sha256": "d9c5a11b45804f92977a7855a2ac74f3dd884bf04d40fb9ba6a6c914f709bef8",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
@@ -34,56 +34,38 @@
  },
  "acceptance": {
   "gates": [
-   "fort_sites_iv"
+   "bic_caravan_i"
   ],
   "installed": false,
   "runtimeVerified": false
  },
- "fort": {
-  "wdaSha256": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
-  "assembledSamples": 72,
+ "sourceAudit": {
+  "report": "bic-structures.json",
+  "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+  "sets": 31,
+  "templates": 26,
+  "unreferenced": 1,
+  "nodeTests": 6,
+  "template": "born_in_chaos_v1:clown_caravan",
   "rotations": 4,
-  "rootChoices": 4,
-  "roomCycles": 9,
-  "surfaces": [
-   "GRASS",
-   "ROCK"
-  ],
-  "exitCounts": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "reachableFeetPerSample": 6,
-  "retainedRange": [
-   111,
-   116
-  ],
-  "testBudget": 124,
-  "additionalCap": 4,
-  "nativeGeneratorExecuted": false
- },
- "aquatic": {
-  "scope": "Original template pieces only. Two cells each axis. Source, local feet, original block, single support candidates, clear 3x3 platforms.",
-  "rows": [
-   "bathhouse middle_3 minecraft:tropical_fish 21, 5, 6 minecraft:fire_coral 4 0",
-   "bathhouse middle_3 minecraft:tropical_fish 21, 5, 5 minecraft:tube_coral_fan 9 0",
-   "bathhouse middle_3 minecraft:tropical_fish 21, 5, 5 minecraft:tube_coral_fan 9 0",
-   "mushroom_village house_small_7 minecraft:turtle 4, 1, 6 minecraft:water 6 0"
-  ]
+  "originalLootChests": 2,
+  "originalEntitiesIncludingFrame": 5,
+  "nativeGeneratorExecuted": false,
+  "worldgenChanged": false
  },
  "validationMode": "offline",
  "validationRuns": {
-  "fullBuild": 939,
-  "distinctPassed": 939
+  "fullBuild": 944,
+  "distinctPassed": 944
  },
  "buildLogLocalOnly": true,
  "packagedCatalogFilesChecked": 33,
  "acceptanceResourceChecked": true,
+ "installed": false,
+ "runtimeTested": false,
  "totals": {
-  "classes": 173,
-  "tests": 939,
+  "classes": 174,
+  "tests": 944,
   "failures": 0,
   "errors": 0,
   "skipped": 0
@@ -136,6 +118,10 @@
   {
    "name": "dev.expedition.bridge.content.wda.BlimpLadderAuditTest",
    "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.CaravanPilotTest",
+   "tests": 5
   },
   {
    "name": "dev.expedition.bridge.content.wda.ColiseumAuditTest",

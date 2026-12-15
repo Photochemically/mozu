@@ -147,7 +147,7 @@ public final class AcceptanceCommands {
             if(fixture.choice()==null)new NativeRewardRoomProvider().validate(server,record);
             else if(fixture.choice().content().provider()==DungeonSpec.Provider.NATIVE)NativeRoomProvider.validate(fixture.choice().content());
             else if(!server.registryAccess().registryOrThrow(Registries.STRUCTURE).containsKey(ResourceLocation.parse(fixture.choice().content().target())))
-                throw new IllegalArgumentException("所需WDA结构未注册："+fixture.choice().content().target());
+                throw new IllegalArgumentException("所需地牢结构未注册："+fixture.choice().content().target());
             if(fixture.choice()!=null)fixture.choice().content().encounterBudget().values()
                     .forEach(dev.expedition.bridge.content.DungeonCatalogLoader::validateBudgetEntities);
             if(fixture.choice()!=null) {

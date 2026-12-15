@@ -1,0 +1,847 @@
+{
+  "schema": 1,
+  "source": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+  "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+  "structures": [
+    {
+      "set": "born_in_chaos_v1:clown_caravan_plains",
+      "id": "born_in_chaos_v1:clown_caravan_plains",
+      "pool": "born_in_chaos_v1:clown_caravan_plains",
+      "template": "born_in_chaos_v1:clown_caravan",
+      "biomes": "plains",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "aae671e25d88311630b261dbc151946b9cd09c26a1ab8f7ff47b3e8a181eec27",
+      "poolSha256": "f1e09d79c491550973a36a03053e4574da2e850d75755ac9417b8109d3411896"
+    },
+    {
+      "set": "born_in_chaos_v1:clown_caravan_savanna",
+      "id": "born_in_chaos_v1:clown_caravan_savanna",
+      "pool": "born_in_chaos_v1:clown_caravan_savanna",
+      "template": "born_in_chaos_v1:clown_caravan",
+      "biomes": "#is_savanna",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "2a585bf48b5a2357a38fb2a372cf33fbda453cdf4f657e0bae35c39cced36942",
+      "poolSha256": "3cc953b78a1a6970ef3d8376ca0f49052d1178c0a7fde4abd001549a0b116c4f"
+    },
+    {
+      "set": "born_in_chaos_v1:clown_caravan_taiga",
+      "id": "born_in_chaos_v1:clown_caravan_taiga",
+      "pool": "born_in_chaos_v1:clown_caravan_taiga",
+      "template": "born_in_chaos_v1:clown_caravan",
+      "biomes": "#is_taiga",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "3c280b4bbc021672d2819c4d4c56a0fbe0334a3c4a6e89ee7883ed9bdb38c8fc",
+      "poolSha256": "afaaec8b6cd7610d744885af32d0e3573cc8a1a80ddd686ca4318c0a16e131ae"
+    },
+    {
+      "set": "born_in_chaos_v1:dark_tower_forest",
+      "id": "born_in_chaos_v1:dark_tower_forest",
+      "pool": "born_in_chaos_v1:dark_tower_forest",
+      "template": "born_in_chaos_v1:dark_tower",
+      "biomes": "#is_forest",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "28ec18fc0733fda3e1b69321b3f8f4c36764191a10b11f14d9c9137c2c71fb47",
+      "poolSha256": "673e979bc3effe49d0b2fb407a7d0e579c7ec583c284953380873b5a608d68c1"
+    },
+    {
+      "set": "born_in_chaos_v1:dark_tower_plain",
+      "id": "born_in_chaos_v1:dark_tower_plain",
+      "pool": "born_in_chaos_v1:dark_tower_plain",
+      "template": "born_in_chaos_v1:dark_tower",
+      "biomes": [
+        "meadow",
+        "plains",
+        "snowy_plains",
+        "sunflower_plains"
+      ],
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "be352ca22590b287a642907f15f0e52af555cfa2395c7f0dc5977577735c98f9",
+      "poolSha256": "49d5f6e53430d52a16f12b55ef99f1b7d9e1cc303d7e034fe2434d4e13bb2aa4"
+    },
+    {
+      "set": "born_in_chaos_v1:dark_tower_taiga",
+      "id": "born_in_chaos_v1:dark_tower_taiga",
+      "pool": "born_in_chaos_v1:dark_tower_taiga",
+      "template": "born_in_chaos_v1:dark_tower",
+      "biomes": "#is_taiga",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "53a22f9cf6f89f2c5ead04ae26213df19d94773ccf2d1a1ec770aeaed003bb3a",
+      "poolSha256": "a8821d02a5ec4656cd03d82f888f01e729621af32668cab3c56c4729f30bc02f"
+    },
+    {
+      "set": "born_in_chaos_v1:farm",
+      "id": "born_in_chaos_v1:farm",
+      "pool": "born_in_chaos_v1:farm",
+      "template": "born_in_chaos_v1:mini_ferma",
+      "biomes": [
+        "meadow",
+        "plains",
+        "savanna",
+        "sunflower_plains"
+      ],
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "c8da903c33d4636cec546bdcd599781c3dfd71654bbd99f8968b2481382a112f",
+      "poolSha256": "4a2a12c520839b676818b90788067ff82a5c4cac74f9087c664c875b31176a63"
+    },
+    {
+      "set": "born_in_chaos_v1:firewell",
+      "id": "born_in_chaos_v1:firewell",
+      "pool": "born_in_chaos_v1:firewell",
+      "template": "born_in_chaos_v1:firewell",
+      "biomes": "#stronghold_biased_to",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "6ecf4bff1a10da3d4f15feecc5e92c0c18af3208f4614e43d5c25528bf2b1008",
+      "poolSha256": "d60c675fceeb39badea71a2ab057361d5324d7f5b0a626ae84044f1385908c15"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_2003wise",
+      "id": "born_in_chaos_v1:grave_2003wise",
+      "pool": "born_in_chaos_v1:grave_2003wise",
+      "template": "born_in_chaos_v1:tombstone_wise",
+      "biomes": "dark_forest",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "f9847710a9dc923ccaddf53e84f8258961f0a08056c67796c375f102f8c0768e",
+      "poolSha256": "08c60f10d72db121d6f3c02d3cdf6ad8fcc45d8a2dd7acaa340bfe99e6cf2ef3"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_2_dling",
+      "id": "born_in_chaos_v1:grave_2_dling",
+      "pool": "born_in_chaos_v1:grave_2_dling",
+      "template": "born_in_chaos_v1:tombstone_2d_ling",
+      "biomes": [
+        "badlands",
+        "eroded_badlands"
+      ],
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "474a0d32606960d749cecbd0d01ef609ac19722a48f9fc3cdc97d9b89b8a475b",
+      "poolSha256": "9e03307eac67d337971afee05c468783eb65f9cb29bb0b0afc0ca3d87ea29a28"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_d_4rk_devil_x",
+      "id": "born_in_chaos_v1:grave_d_4rk_devil_x",
+      "pool": "born_in_chaos_v1:grave_d_4rk_devil_x",
+      "template": "born_in_chaos_v1:tombstone_d4rkdevilx",
+      "biomes": "cherry_grove",
+      "heightmap": "WORLD_SURFACE_WG",
+      "structureSha256": "8baa4680f4fcd18a6b4e42c5dc724fe30b16f96f9755d5019f9864a0bb4e5a79",
+      "poolSha256": "b8736541d1e82c152143da1f644039828f3e875d95323f4f7d459a5ea448b2eb"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_darktitan",
+      "id": "born_in_chaos_v1:grave_darktitan",
+      "pool": "born_in_chaos_v1:grave_darktitan",
+      "template": "born_in_chaos_v1:tombstone_darktitan",
+      "biomes": [
+        "plains",
+        "meadow",
+        "sunflower_plains"
+      ],
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "bfcef39aad9be302e34ae5b54c226da8813eabf4bfe30c2191ac1ddce92194c1",
+      "poolSha256": "59807c4fbbbe751c975b58e469dae5ccc89ee03002aa1276024cca70e87bd661"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_derivas",
+      "id": "born_in_chaos_v1:grave_derivas",
+      "pool": "born_in_chaos_v1:grave_derivas",
+      "template": "born_in_chaos_v1:tombstone_derivas",
+      "biomes": "old_growth_pine_taiga",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "16d25ec1e2f960fe95f6648d31a6ad95a24b35f50261278bf0f9c5cfa55b7342",
+      "poolSha256": "29aed27b38b4173dbe9b0f04695bc1bf8df5c9bc7acc629dcbf8f8824c9ec5ec"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_euthymia",
+      "id": "born_in_chaos_v1:grave_euthymia",
+      "pool": "born_in_chaos_v1:grave_euthymia",
+      "template": "born_in_chaos_v1:tombstone_euthymia",
+      "biomes": "dark_forest",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "4c3f987c04c491a77e47647902b5b1b4c85622a2c69bb8b2798f4d66b9872046",
+      "poolSha256": "f43b3627b63a148ecef444bf72c4b2f2071ccc7d4820519338e5cb726f759c55"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_feral",
+      "id": "born_in_chaos_v1:grave_feral",
+      "pool": "born_in_chaos_v1:grave_feral",
+      "template": "born_in_chaos_v1:tombstone_feral",
+      "biomes": "old_growth_spruce_taiga",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "ff30b7a50391a816979cdd18e069d9cc09b2bb377e661077035a9916b79a52d2",
+      "poolSha256": "468a4d50c277cee22f8b5d0ca0352d1f8fcf92070cf86d571f8a25f114b185f5"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_fubuki_banzai",
+      "id": "born_in_chaos_v1:grave_fubuki_banzai",
+      "pool": "born_in_chaos_v1:grave_fubuki_banzai",
+      "template": "born_in_chaos_v1:tombstone_fubuki_banzaiw",
+      "biomes": "cherry_grove",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "4edad5e752b478abd65d692fe4a44a1d0d7403a3738bc69760403116d352cb87",
+      "poolSha256": "0620dd849fc892ab5eddcdfea295ad0ac3e1bf931eca2f2a01116a37f2ae3daa"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_memesus",
+      "id": "born_in_chaos_v1:grave_memesus",
+      "pool": "born_in_chaos_v1:grave_memesus",
+      "template": "born_in_chaos_v1:grave_memesus",
+      "biomes": [
+        "snowy_plains",
+        "snowy_slopes"
+      ],
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "5e8ac4b1bcd0bba7d201630818543e0f8478651b2ccd250ccf3aa849a930aadc",
+      "poolSha256": "d115a1fbcfe8c489f8fa9faa7bf6008d48b5225881975b8eb7728110a7f18e17"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_mike_and_rory",
+      "id": "born_in_chaos_v1:grave_mike_and_rory",
+      "pool": "born_in_chaos_v1:grave_mike_and_rory",
+      "template": "born_in_chaos_v1:tombstone_mike_rory",
+      "biomes": "flower_forest",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "3a9302b2c0e6c18d8e355243dd4616e8424868e7fc64f0f1ddad1d2c59c99964",
+      "poolSha256": "2bc05c1827036dcbd9b97b6ea4870b207fcde7aecb0f027071053d669112b41c"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_nino_4416",
+      "id": "born_in_chaos_v1:grave_nino_4416",
+      "pool": "born_in_chaos_v1:grave_nino_4416",
+      "template": "born_in_chaos_v1:tombstone_nino4416",
+      "biomes": "swamp",
+      "heightmap": "WORLD_SURFACE_WG",
+      "structureSha256": "51382141e098055e9998c3a81cf2d7376fadba562f5b30de59bd1d609509bbd5",
+      "poolSha256": "6ff89a9487d97c78ca66cb3f32cb217f0ee0873ccf0990bc619fd0fcf2ae1331"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_orion",
+      "id": "born_in_chaos_v1:grave_orion",
+      "pool": "born_in_chaos_v1:grave_orion",
+      "template": "born_in_chaos_v1:tombstone_orion",
+      "biomes": [
+        "birch_forest",
+        "old_growth_birch_forest"
+      ],
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "aca5fac88934233ff7ac0e511a40514e04470075c3d005435fa17bea9763e42b",
+      "poolSha256": "b1e8a239fe326379be0a625fa42d3e0f1b3cd9bde1270e8b0d150bddc6f40a51"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_petasi",
+      "id": "born_in_chaos_v1:grave_petasi",
+      "pool": "born_in_chaos_v1:grave_petasi",
+      "template": "born_in_chaos_v1:tombstone_petasi",
+      "biomes": [
+        "snowy_plains",
+        "snowy_taiga"
+      ],
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "78ad27398e555aaafa21ab20d1a70763962b46f7a5326909aebccf9a98ae86f1",
+      "poolSha256": "1c61a82b1e248a8dc1471951f380bb0c4711700ff3bb81d3992019cb552f90f7"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_plug",
+      "id": "born_in_chaos_v1:grave_plug",
+      "pool": "born_in_chaos_v1:grave_plug",
+      "template": "born_in_chaos_v1:grave_plug",
+      "biomes": "dark_forest",
+      "heightmap": "WORLD_SURFACE_WG",
+      "structureSha256": "b2b66907943f3e0a18c5ca8640cbe111db5fb73ac909e6240481f0da5ed3d2d4",
+      "poolSha256": "309a06ede3c2ab9f1dacfd6e3d854a3918ee5490266062112c5b485fa0ddb0bc"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_rotborne",
+      "id": "born_in_chaos_v1:grave_rotborne",
+      "pool": "born_in_chaos_v1:grave_rotborne",
+      "template": "born_in_chaos_v1:tombston_rotborne",
+      "biomes": "snowy_plains",
+      "heightmap": "WORLD_SURFACE_WG",
+      "structureSha256": "81c5e38f556f8624e3b17cfb8e9988f392e47d13789538357556fb1539dce232",
+      "poolSha256": "7b65f89397fe858e6e6b56b3240a3857115639d7bfdc2bf8cbc6fc704d0b78ce"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_somfunambulist",
+      "id": "born_in_chaos_v1:grave_somfunambulist",
+      "pool": "born_in_chaos_v1:grave_somfunambulist",
+      "template": "born_in_chaos_v1:tombstone_somfunambulist",
+      "biomes": "forest",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "2988fe469e2de9bcb09283bfb2741ab3378b9e1dbac5f9a7c8412a1e09520a9a",
+      "poolSha256": "3fbabc180dd6d7a4bc9bda6ec22c4e6baa4079099508167de8b980654aa2a41f"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_tem_187",
+      "id": "born_in_chaos_v1:grave_tem_187",
+      "pool": "born_in_chaos_v1:grave_tem_187",
+      "template": "born_in_chaos_v1:tombstone_tem187",
+      "biomes": [
+        "sparse_jungle",
+        "savanna"
+      ],
+      "heightmap": "WORLD_SURFACE_WG",
+      "structureSha256": "88eb31d0553b0f334c074a8361418bce8890f2d84f33a91d01d3600bb3e3cc79",
+      "poolSha256": "2a90cc372346fbfa9ea9ca5980b698f3b10b2bf6e27533b829ffae9a720c6d57"
+    },
+    {
+      "set": "born_in_chaos_v1:grave_the_gentleman_frog",
+      "id": "born_in_chaos_v1:grave_the_gentleman_frog",
+      "pool": "born_in_chaos_v1:grave_the_gentleman_frog",
+      "template": "born_in_chaos_v1:tombstone_the_gentleman_frog",
+      "biomes": "mangrove_swamp",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "e633de8304c85a431edd3ad464d39c1c59545b9ecc179c25b6e3841ec0b6bf36",
+      "poolSha256": "15f3e1ff9d5ec2682e53b52524e413b8f5178c23431fd172ccea4d65a96fcf88"
+    },
+    {
+      "set": "born_in_chaos_v1:gravecarrionexe",
+      "id": "born_in_chaos_v1:gravecarrionexe",
+      "pool": "born_in_chaos_v1:gravecarrionexe",
+      "template": "born_in_chaos_v1:tombstone_carrion_exe",
+      "biomes": "old_growth_spruce_taiga",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "143cb1804f576669b943f274a7c1893c5a2a7af07cf18f97a01bddd77aedfd5d",
+      "poolSha256": "4ad953100fac65e278ee5863a6ce355a534e482a5a5425a2d8272a12bb8deeae"
+    },
+    {
+      "set": "born_in_chaos_v1:infernal_pumpkin",
+      "id": "born_in_chaos_v1:infernal_pumpkin",
+      "pool": "born_in_chaos_v1:infernal_pumpkin",
+      "template": "born_in_chaos_v1:pumkin_evil",
+      "biomes": [
+        "birch_forest",
+        "dark_forest",
+        "forest",
+        "plains",
+        "savanna",
+        "savanna_plateau",
+        "snowy_plains",
+        "sunflower_plains",
+        "swamp",
+        "taiga"
+      ],
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "c480ccb97d426ad838ed505d17d9cd757b07b51bbea1b28c26f0f9e6d4d1a847",
+      "poolSha256": "ad9cdba1634f9c57046b35957d57d1ac23bac3782cc71c1c4e9f5510606849a9"
+    },
+    {
+      "set": "born_in_chaos_v1:mound_of_hounds",
+      "id": "born_in_chaos_v1:mound_of_hounds",
+      "pool": "born_in_chaos_v1:mound_of_hounds",
+      "template": "born_in_chaos_v1:mound_of_hounds",
+      "biomes": "desert",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "218240fa1842debfd6215bf7d1ad22e142c586b2fd3b7775a94160c3051a19d5",
+      "poolSha256": "673f01536ab51eff0638af30b5f4700761a1504e7ac2a99d3da748927e6d2d74"
+    },
+    {
+      "set": "born_in_chaos_v1:observation_tower_forest",
+      "id": "born_in_chaos_v1:observation_tower_forest",
+      "pool": "born_in_chaos_v1:observation_tower_forest",
+      "template": "born_in_chaos_v1:lookout_tower",
+      "biomes": "#is_forest",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "dd3170199aa1c87f6e0193edc02c139fb888f14a21e3d1dedc4db51036e93f61",
+      "poolSha256": "3572a837077f14415f9a4270a9e2d34861788d9ff0691a471077b2376463016f"
+    },
+    {
+      "set": "born_in_chaos_v1:observation_tower_plains",
+      "id": "born_in_chaos_v1:observation_tower_plains",
+      "pool": "born_in_chaos_v1:observation_tower_plains",
+      "template": "born_in_chaos_v1:lookout_tower",
+      "biomes": "plains",
+      "heightmap": "WORLD_SURFACE",
+      "structureSha256": "aab67fb9cbb92bb1fc914d264eed6c31452d560490c609da4c12cf54d49b8b95",
+      "poolSha256": "d23eab02b628691af3b78443919edfd52b1b5437dfa1f5b67cbc4873559c0a8c"
+    }
+  ],
+  "templates": [
+    {
+      "id": "born_in_chaos_v1:clown_caravan",
+      "sha256": "615e6e3bf70263beb440ac405727b5dc7aa58a2af9307885421f548677e7eb71",
+      "size": [
+        31,
+        11,
+        32
+      ],
+      "entities": {
+        "minecraft:item_frame": 1,
+        "born_in_chaos_v1:zombie_clown_not_despawn": 1,
+        "minecraft:zombie_horse": 2,
+        "minecraft:panda": 1
+      },
+      "spawners": [],
+      "loot": {
+        "minecraft:chests/shater": 2
+      },
+      "filledContainers": 19,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:dark_tower",
+      "sha256": "720c53dd543a9ba50b278afd0b830a50a1eae4a0cf9a94938b71a6f4be56fcc2",
+      "size": [
+        21,
+        48,
+        21
+      ],
+      "entities": {
+        "minecraft:cave_spider": 2,
+        "born_in_chaos_v1:skeleton_thrasher_not_despawn": 1,
+        "born_in_chaos_v1:bonescaller_not_despawn": 2,
+        "minecraft:spider": 2,
+        "minecraft:zombie": 1,
+        "born_in_chaos_v1:supreme_bonescaller_not_despawn": 1,
+        "minecraft:stray": 2
+      },
+      "spawners": [
+        {
+          "current": "born_in_chaos_v1:baby_skeleton",
+          "potentials": []
+        },
+        {
+          "current": "minecraft:zombie",
+          "potentials": [
+            "minecraft:zombie"
+          ]
+        },
+        {
+          "current": "born_in_chaos_v1:decrepit_skeleton",
+          "potentials": []
+        },
+        {
+          "current": "minecraft:spider",
+          "potentials": [
+            "minecraft:spider"
+          ]
+        },
+        {
+          "current": "minecraft:cave_spider",
+          "potentials": [
+            "minecraft:cave_spider"
+          ]
+        },
+        {
+          "current": "minecraft:stray",
+          "potentials": [
+            "minecraft:stray"
+          ]
+        },
+        {
+          "current": "minecraft:vex",
+          "potentials": [
+            "minecraft:vex"
+          ]
+        },
+        {
+          "current": "minecraft:spider",
+          "potentials": [
+            "minecraft:spider"
+          ]
+        }
+      ],
+      "loot": {
+        "minecraft:chests/basic_chest": 2,
+        "minecraft:chests/chest_level_1": 3,
+        "minecraft:chests/chest_level_2": 2,
+        "minecraft:chests/chest_level_3": 2
+      },
+      "filledContainers": 14,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:mini_ferma",
+      "sha256": "0350148f30ba94735785682d784747320ea39a7eafb1bde83add94e83e68a5b5",
+      "size": [
+        18,
+        10,
+        13
+      ],
+      "entities": {
+        "born_in_chaos_v1:pumpkin_spirit": 1,
+        "minecraft:villager": 1
+      },
+      "spawners": [],
+      "loot": {
+        "minecraft:chests/farm_drop": 1
+      },
+      "filledContainers": 0,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:firewell",
+      "sha256": "a568ceb58ceb66c8254a88f690cb7570ad0ff8ca63833cf1828049f4c89d5fe2",
+      "size": [
+        10,
+        8,
+        10
+      ],
+      "entities": {
+        "born_in_chaos_v1:firelight_not_despawn": 3
+      },
+      "spawners": [],
+      "loot": {
+        "minecraft:chests/firewell_d": 1
+      },
+      "filledContainers": 0,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_wise",
+      "sha256": "7f7566ee2bf6ad261571a7dca3da08bd9862b68457f5aec2f4506e56716694af",
+      "size": [
+        8,
+        4,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_2d_ling",
+      "sha256": "0cef8119fdcdd7f3613749f430ddbe2b20fd31571b45de3f4037838578e9f106",
+      "size": [
+        8,
+        5,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_d4rkdevilx",
+      "sha256": "412aa31363b977c26e6d44b95b4d31ce7044fdd7c4fe6693792efabcd00795e3",
+      "size": [
+        10,
+        11,
+        11
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 1
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_darktitan",
+      "sha256": "fa49f567833609c10743560746ba93606ecdddf4462d9215166591c85946caec",
+      "size": [
+        7,
+        9,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_derivas",
+      "sha256": "cdd9e6ae417e6ab0ef664370a5aa598de97b691fa6e101c55d975aa063b000ba",
+      "size": [
+        9,
+        6,
+        10
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_euthymia",
+      "sha256": "c779cc34aff7ba92e1f5e53a357dfb308b3b445ebe4fef5f189e387df0e30ce9",
+      "size": [
+        9,
+        13,
+        13
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_feral",
+      "sha256": "a79d251f7205c2cea363ce4ca13576d0ebf3a2122de303189f8fb6e97ac84725",
+      "size": [
+        12,
+        8,
+        10
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_fubuki_banzaiw",
+      "sha256": "cea053374f4a9441ccc3602ba26a70cade963acb2c87fe5fba5bfb1f04a76100",
+      "size": [
+        11,
+        12,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 1,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:grave_memesus",
+      "sha256": "758df7bf9729e6c154a2c24590451c5976f1166a0b5f4a52aa404587fb778fda",
+      "size": [
+        9,
+        8,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_mike_rory",
+      "sha256": "08490156f9e67b5196553bc1887fe437778d028284d0251479cbc021f34bf06e",
+      "size": [
+        10,
+        11,
+        9
+      ],
+      "entities": {
+        "minecraft:axolotl": 1,
+        "minecraft:bee": 1
+      },
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_nino4416",
+      "sha256": "2c04aa5164cc922c052b0aece8b64aaa2ecf7c93a55c40400e81c2ccf56cda44",
+      "size": [
+        9,
+        8,
+        9
+      ],
+      "entities": {
+        "minecraft:rabbit": 1
+      },
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_orion",
+      "sha256": "8f5d6dfd4e279b1cf62c2653c1d1d181fbcfc0daacb2531e13c1f70e9b0d3f9e",
+      "size": [
+        9,
+        13,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_petasi",
+      "sha256": "4beefe82c6d6f31700280bcf0e7c366f010471fcce888f4fcd4284911ec16733",
+      "size": [
+        7,
+        5,
+        8
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:grave_plug",
+      "sha256": "4a868262f66e15a81426394922e3360b126bc51452d868e3a0300d1c75a7dd29",
+      "size": [
+        13,
+        15,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombston_rotborne",
+      "sha256": "83329c292d913f2e287775c994c8a11340cf5fc7d7109e2884d7a7574fb63103",
+      "size": [
+        18,
+        8,
+        12
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_somfunambulist",
+      "sha256": "4553e3afacf934576b80c2a1083e1c25502204566c553689f5ca70b42aee4b71",
+      "size": [
+        7,
+        4,
+        7
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_tem187",
+      "sha256": "342cf1dfa42888d43a4d39022acd1b646f6ef013a5b7b84ad7d288d1e626de8b",
+      "size": [
+        9,
+        11,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_the_gentleman_frog",
+      "sha256": "095f56ef9e7dd56bbf6bc0ca67e948729ff000d93c778514d5c7dd93076474d5",
+      "size": [
+        10,
+        13,
+        9
+      ],
+      "entities": {
+        "minecraft:frog": 1
+      },
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 2,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:tombstone_carrion_exe",
+      "sha256": "7e3e4b489a578b82522aba75611227215e513aca6615407cfd43834d05d0830e",
+      "size": [
+        10,
+        7,
+        9
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 3,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:pumkin_evil",
+      "sha256": "7d7eb33361e372cbc1873e0befeb6c97ac5ab6b5246ef824001c5de83c494e4b",
+      "size": [
+        5,
+        3,
+        5
+      ],
+      "entities": {},
+      "spawners": [],
+      "loot": {},
+      "filledContainers": 0,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:mound_of_hounds",
+      "sha256": "d50d482f47859147a0df8ec71ec07e35c5815c965d544bad1d292073c4d8f762",
+      "size": [
+        5,
+        4,
+        5
+      ],
+      "entities": {
+        "born_in_chaos_v1:dread_hound_not_despawn": 3
+      },
+      "spawners": [
+        {
+          "current": "born_in_chaos_v1:dread_hound",
+          "potentials": []
+        }
+      ],
+      "loot": {},
+      "filledContainers": 0,
+      "structureBlocks": 0
+    },
+    {
+      "id": "born_in_chaos_v1:lookout_tower",
+      "sha256": "69bd5f46eaa56de8fcad01102a19c9907f355ff2926fe467684f07d855c1da43",
+      "size": [
+        13,
+        48,
+        13
+      ],
+      "entities": {
+        "born_in_chaos_v1:decaying_zombie_not_despawn": 2,
+        "born_in_chaos_v1:door_knight_not_despawn": 1,
+        "minecraft:spider": 1
+      },
+      "spawners": [
+        {
+          "current": "born_in_chaos_v1:restless_spirit",
+          "potentials": []
+        },
+        {
+          "current": "minecraft:spider",
+          "potentials": [
+            "minecraft:spider"
+          ]
+        },
+        {
+          "current": "born_in_chaos_v1:restless_spirit",
+          "potentials": [
+            "minecraft:vex"
+          ]
+        }
+      ],
+      "loot": {
+        "minecraft:chests/basic_chest": 4,
+        "minecraft:chests/chest_level_1": 1
+      },
+      "filledContainers": 8,
+      "structureBlocks": 0
+    }
+  ],
+  "unreferenced": [
+    "data/born_in_chaos_v1/structures/tombstone_memesus.nbt"
+  ],
+  "lootSha256": {
+    "minecraft:chests/basic_chest": "caadcc1e005ee7d5bc4a8b817593f175126cbd2da526750b994dc27d103bcdf6",
+    "minecraft:chests/chest_level_1": "475fb51bfa05f1cfbdc1e449dbe50b0cbb95be05aee5e4f8856bb59888183466",
+    "minecraft:chests/chest_level_2": "8b60d43f2f2ce8b93bcb1fb82f0942e49da712be7d47bb78e614fcad539e801a",
+    "minecraft:chests/chest_level_3": "0fe1d8c07e5e3550d42de3bd277a339be0fef4d1b8bd3a7c54f5d567ab2816c0",
+    "minecraft:chests/farm_drop": "22368e500c4d31c4e8bbcdded58e46e08b1a688fd0136ef15b2c9227b3aa488e",
+    "minecraft:chests/firewell_d": "99f7e4a601e346a354234ef164c29396cf37a1ca4eb6573a41cdf26e7a4a4582",
+    "minecraft:chests/shater": "37c752d921273b29d0946c4f8cec795c7c4a90ecf72129af50b66b50705a42e0"
+  }
+}
