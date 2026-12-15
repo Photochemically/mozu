@@ -7,7 +7,8 @@
    "sourceEmpty": 152,
    "originalText": 3,
    "inheritedChinese": 0,
-   "written": 867
+   "written": 867,
+   "fixedUpstream": 0
   },
   "dimdoors": {
    "file": "dimdoors-5.4.4-1.20.1-forge.jar",
@@ -16,7 +17,8 @@
    "sourceEmpty": 0,
    "originalText": 4,
    "inheritedChinese": 1,
-   "written": 501
+   "written": 501,
+   "fixedUpstream": 0
   },
   "dungeons_arise": {
    "file": "DungeonsArise-1.20.x-2.1.58-release.jar",
@@ -25,7 +27,44 @@
    "sourceEmpty": 0,
    "originalText": 0,
    "inheritedChinese": 105,
-   "written": 2
+   "written": 2,
+   "fixedUpstream": 0
+  },
+  "silentgear": {
+   "file": "silent-gear-1.20.1-3.6.7.jar",
+   "sha256": "0f438b1919544e6ba0b4e44ee4496d7dfab878f90c9ab02cca46507217e0dc5a",
+   "englishKeys": 963,
+   "sourceEmpty": 0,
+   "originalText": 21,
+   "inheritedChinese": 649,
+   "written": 293,
+   "fixedUpstream": 0,
+   "upstreamDuplicateKeys": {
+    "part.silentgear.type.cord": [
+     "Cord",
+     "Cord"
+    ]
+   }
+  },
+  "immersiveengineering": {
+   "file": "ImmersiveEngineering-1.20.1-10.2.0-183.jar",
+   "sha256": "061dd0e8e066dc39277736d5607a47a18fee4aff428de3363882f96e5c405aaa",
+   "englishKeys": 1405,
+   "sourceEmpty": 1,
+   "originalText": 60,
+   "inheritedChinese": 1283,
+   "written": 60,
+   "fixedUpstream": 1
+  },
+  "enigmaticlegacy": {
+   "file": "EnigmaticLegacy-2.30.1.jar",
+   "sha256": "cf8488350ccb03fdc5e1f3508a30137234b6dc85ea258b9ee37ceaa485f34024",
+   "englishKeys": 1496,
+   "sourceEmpty": 0,
+   "originalText": 47,
+   "inheritedChinese": 1418,
+   "written": 31,
+   "fixedUpstream": 0
   }
  }
 }

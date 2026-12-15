@@ -1,0 +1,20 @@
+{
+  "command.silentgear.stats.info.format": "%s: [%s] -> %s",
+  "command.silentgear.stats.info.formatPart": "    - %s: [%s]",
+  "item.silentgear.repair_kit.material": "- %s: %d",
+  "item.silentgear.blueprint.slingshot.desc": "Pew pew with pebbles",
+  "misc.silentgear.key": "[%s]",
+  "misc.silentgear.spaceBrackets": " (%s)",
+  "misc.silentgear.tooltip.material.keyHint": "%s/%s",
+  "stat.silentgear.armorFormat": "%1$s (%2$s)",
+  "stat.silentgear.displayFormat": "%1$s §r§8:§r %2$s",
+  "stat.silentgear.durabilityFormat": "%1$s / %2$s",
+  "stat.silentgear.grade.A": "A",
+  "stat.silentgear.grade.B": "B",
+  "stat.silentgear.grade.C": "C",
+  "stat.silentgear.grade.D": "D",
+  "stat.silentgear.grade.E": "E",
+  "stat.silentgear.grade.S": "S",
+  "stat.silentgear.grade.SS": "SS",
+  "trait.silentgear.displayFormat": "%1$s %2$s"
+}

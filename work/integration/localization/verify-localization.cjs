@@ -14,7 +14,8 @@ function verify(dir) {
   const build = enabled => assemble({...config, modules: {...config.modules, [moduleId]: enabled}});
   const disabled = build(false), enabled = build(true);
   const added = [...enabled.files.keys()].filter(key => !disabled.files.has(key));
-  const paths = ['born_in_chaos_v1','dimdoors','dungeons_arise'].map(ns => 'kubejs/assets/' + ns + '/lang/zh_cn.json');
+  const paths = ['born_in_chaos_v1','dimdoors','dungeons_arise','silentgear','immersiveengineering','enigmaticlegacy']
+    .map(ns => 'kubejs/assets/' + ns + '/lang/zh_cn.json');
   assert.deepEqual(added.sort(), paths.sort());
   for (const [key, value] of disabled.files) assert.deepEqual(enabled.files.get(key), value, key);
   for (const key of paths) {
@@ -25,6 +26,9 @@ function verify(dir) {
   const dd = definition.resources['kubejs/assets/dimdoors/lang/zh_cn.json'];
   const bic = definition.resources['kubejs/assets/born_in_chaos_v1/lang/zh_cn.json'];
   const wda = definition.resources['kubejs/assets/dungeons_arise/lang/zh_cn.json'];
+  const sg = definition.resources['kubejs/assets/silentgear/lang/zh_cn.json'];
+  const ie = definition.resources['kubejs/assets/immersiveengineering/lang/zh_cn.json'];
+  const el = definition.resources['kubejs/assets/enigmaticlegacy/lang/zh_cn.json'];
   assert.equal(Object.keys(wda).length, 2);
   assert.equal(dd['commands.pocket.placedSchem'], '已将结构 %s 放置在坐标 %s，所在世界为 %s。');
   assert.equal(dd['command.dimdoors.schematicv2.unknownSchematic'], '找不到结构“%s”，请检查命名空间“%s”。');
@@ -37,11 +41,31 @@ function verify(dir) {
     assert.ok(name && value.includes(name), id);
   }
   assert.equal(dd['item.dimdoors.stable_fabric'], '稳定织物');
+  // 第二批：寂静装备 / 沉浸工程 / 神秘遗物
+  assert.equal(sg['part.silentgear.type.cord'], '线绳');
+  assert.equal(sg['item.silentgear.cord'], '复合线绳');
+  assert.equal(sg['block.silentgear.gear_smithing_table'], '装备锻造台');
+  assert.equal(sg['trait.silentgear.void_ward'], '虚空守护');
+  assert.equal(sg['advancements.silentgear.kachink1.title'], '咔锵！一');
+  assert.equal(sg['item.silentgear.custom_gem'], undefined); // 纯占位符，不在补丁内
+  assert.equal(sg['item.silentgear.tyrian_steel_ingot'], '泰瑞恩钢锭');
+  assert.equal(ie['block.immersiveengineering.electromagnet'], '电磁铁');
+  assert.equal(ie['entity.immersiveengineering.fusilier'], '火枪手');
+  assert.equal(ie['item.immersiveengineering.shader.name.magnum'], undefined); // 涂装专名豁免，不进补丁
+  assert.equal(ie['desc.immersiveengineering.info.colour'], '颜色：');
+  assert.equal(ie['block.immersiveengineering.hempcrete_brick'], '麻凝土砖');
+  assert.equal(el['item.enigmaticlegacy.eldritch_pan'], '贪婪之锅');
+  assert.equal(el['effect.enigmaticlegacy.growing_hunger'], '渐增饥饿');
+  assert.equal(el['gui.enigmaticlegacy.blazing_core_bar_title'], '热量');
+  assert.equal(el['book.enigmaticlegacy.entry.lore_inscriber.page.13'], '&6&l地狱破坏者');
+  assert.equal(el['book.enigmaticlegacy.entry.astral_dust.heading.1'], undefined); // 梗标题豁免，不进补丁
+  assert.equal(el['tooltip.enigmaticlegacy.void'], undefined); // 上游留空分段，不进补丁
+  assert.equal(el['tooltip.enigmaticlegacy.eldritchPanKills1'], '§d独特击杀：%s');
   const pack = enabled.files.get('kubejs/assets/expedition/lang/zh_cn.json');
   if (pack && config.modules.dimension_materials) {
     assert.equal(JSON.parse(pack.content)['material.expedition.stable_fabric'], dd['item.dimdoors.stable_fabric']);
   }
-  console.log('Validated three pinned Chinese overlays, including build enabled and disabled.',
+  console.log('Validated six pinned Chinese overlays, including build enabled and disabled.',
     {defaultEnabled: config.modules[moduleId] === true, enabled: enabled.files.size, disabled: disabled.files.size});
 }
 

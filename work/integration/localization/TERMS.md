@@ -105,3 +105,54 @@
 
 - 颜色码和样式码按原顺序保留。保留参数位置、类型和次数，允许显式编号调整语序。未编号的占位符必须按传参顺序解释。
 - 原文空值不写入补丁。命令保留命令名，参数提示译为中文。翻译来源与实际生效范围见 [覆盖报告](COVERAGE.md)。
+
+## 七、第二批专有名词（寂静装备 / 沉浸工程 / 神秘遗物）
+
+### 寂静装备（silentgear 3.6.7，沿用上游 zh_cn 既有术语）
+
+| 英文 | 译名 | 备注 |
+| --- | --- | --- |
+| azure silver / crimson iron / crimson steel / blaze gold | 蔚蓝银 / 深红铁 / 深红钢 / 烈焰金 | 沿用上游 |
+| tyrian steel | 泰瑞恩钢 | 本批新译，待定案 |
+| bort | 波尔特金刚石 | 低品质工业金刚石，本批新译，待定案 |
+| dimerald | 黯淡绿宝石 | dim+emerald，本批新译，待定案 |
+| fluffy（植物/绳/织物系列） | 蓬蓬 | |
+| netherwood | 下界木 | 沿用上游 |
+| paxel / mattock / excavator | 镐尖斧 / 鹤嘴锄 / 开掘铲 | 沿用上游 |
+| cord / lining / grip / binding / rod / tip | 线绳 / 衬里 / 复合握把 / 复合绑定结 / 复合工具杆 / 复合镶嵌升级 | cord 本批新译（上游 en_us 该键重复两次、值均为 Cord，实际加载无歧义） |
+| gear smithing table | 装备锻造台 | |
+| starlight charger | 星光充能器 | |
+| grade A~SSS / MAX | 保留拉丁 | 评级体系专名，列入豁免 |
+| traits（bastion/void ward/vulcan 等） | 堡垒 / 虚空守护 / 火山 等 | 与上游既有 trait 译名（柔韧/坚固/幸运）风格一致 |
+
+### 沉浸工程（immersiveengineering 10.2.0-183）
+
+| 英文 | 译名 | 备注 |
+| --- | --- | --- |
+| fusilier / commando / bulwark | 火枪手 / 突击兵 / 壁垒兵 | 1.20 新增灾厄兵种，本批新译，待实机定名 |
+| slag / clinker | 矿渣 / 熟料 | 沿用上游 slag=矿渣 |
+| hempcrete / concrete | 麻凝土 / 混凝土 | 沿用上游 |
+| garden cloche | 园艺玻璃罩 | 沿用社区译名 |
+| grit sand | 粗砂 | |
+| shader 涂装名（Magnum/Vault-Tec/WAAAGH! 等 49 个） | 保留原文 | 专名/文化梗，列入豁免 |
+| 语言元数据与格式串（language/fluidStored 等 9 个） | 保留 | 上游已本地化，列入豁免 |
+| info.colour | 颜色： | **上游 zh 误带 %1$s，本批定点修正** |
+
+### 神秘遗物（enigmaticlegacy 2.30.1）
+
+| 英文 | 译名 | 备注 |
+| --- | --- | --- |
+| The Voracious Pan | 贪婪之锅 | |
+| Growing Hunger / Growing Bloodlust | 渐增饥饿 / 渐增嗜血 | |
+| Star Fabric | 星辰织物 | |
+| Heat（热力条标题） | 热量 | 本批修正上游未译项 |
+| Hellish Breaker | 地狱破坏者 | 本批修正上游未译项 |
+| 分段句柄（tooltip.* 片段、book.*.page.* 残段） | 保留上游 zh 空值/残段 | 上游中文包有意重构句式，列入豁免，不覆盖、不补译 |
+| 格式码/颜色码页/乱码页/Za Dusto | 保留原文 | 列入豁免 |
+
+## 八、第二批豁免与例外汇总（锁定指纹 + 锁定键）
+
+- 上游 en_us 重复键：`part.silentgear.type.cord`（值序列 ["Cord","Cord"]，取最后值，记录于回执 upstreamDuplicateKeys）。
+- 原文豁免（original）：SG 20 键（等级名/纯格式串/占位符模板）、IE 60 键（涂装专名/彩蛋/语言元数据/格式串）、EL 47 键（分段句柄/格式码/注释/梗）。
+- 上游缺陷定点修正（fixedUpstream）：IE `info.colour`（上游 zh 多带 %1$s）。
+- 校验分层：自写译文严格校验占位符与颜色序列；上游既有中文译文仅校验非空与含汉字（上游重构句式，颜色码数量/顺序不同，见 COVERAGE.md）。
