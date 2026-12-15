@@ -1,91 +1,64 @@
-# 非 WDA 建筑迁移审查（神化塔 / IE 村庄职业房 / BiC 猎犬丘、火井等）
+# 非 WDA 建筑迁移审查
 
-日期：2026-12-15。范围：只读核对 `work/mod-audit/manifest.json` 锁定的三个本地 JAR（SHA-256 全部一致），复用 `work/l13/audit-lib.cjs`。结论分三类：**建议迁入口袋 / 建议保留原地 / 暂缓待验证**。本轮不实施任何迁移、屏蔽或注册。
+2026-12-15 · [清单与证据](structure-migration-review.json) · [现有 BiC 隔离试点](../EXTERNAL_STRUCTURES.md)
 
-- 复跑：`MOZU_MODS_DIR=<锁定 mods 目录> node work/l13/structure-review/audit-structure-migration.cjs`（不带参数即与已提交清单逐字段比对）。
-- 测试：`MOZU_MODS_DIR=<同上> node --test work/l13/structure-review/audit-structure-migration.test.cjs`（24 项全过；缺 JAR 时 jar 用例跳过，纯逻辑反例照常）。
-- 机器可读清单：`structure-migration-review.json`（schema 1，28 条目：4 塔 + 25 间 IE 房合一条 + 23 个 BiC 结构集条目）。
+建议优先用神化针叶塔做单塔隔离对照。三座已开发的 BiC 建筑另行验收。本次没有新增生产条目，没有屏蔽任何原生生成，所有迁移决定仍须核对实际玩法。
 
-证据标注：**已核实**＝JAR 内数据/字节码常量池可复现；**推断**＝有依据但未逐条还原或需游戏内确认；**待实机**＝必须进游戏验证。
+| 建筑 | 建议 | 影响与下一步 |
+| --- | --- | --- |
+| 神化针叶塔 | 优先试点 | 普通箱、无 TNT。先验证展示框处理器、维度宝石池、原箱和重载 |
+| 神化繁茂塔 | 第二批候选 | 普通箱，复用同类处理器，核对不同布局 |
+| 神化主塔、沙塔 | 条件候选 | 陷阱箱、书架与 TNT 竖直相邻。先对照原塔开箱结果 |
+| IE 五职业村庄房 | 保留原地 | 25 间为村庄池注入件，保留原工作站、交易与礼物来源 |
+| BiC 猎犬丘 | 暂缓 | 笼生普通猎犬要求主世界。先做原生放置判定对照 |
+| BiC 火井 | 暂缓 | 等 P3 萤火写火拦截与熔岩对照通过 |
+| BiC 农场 | 保留原地 | 村民与工作站有用途，另审南瓜精灵着火转化 |
+| BiC 地狱南瓜 | 暂缓 | 挖掘触发首领，需核对重复触发、奖励与存档状态 |
+| BiC 墓碑 | 保留原地 | 19 组有固定物品、成就和腐土交互。单独入池收益有限 |
 
-## 一、优先项
+## 神化塔
 
-### 1. 神化塔（Apotheosis 7.4.8，4 结构集/4 模板）→ 建议迁入口袋，优先级 高
+Apotheosis 7.4.8 的四条结构链各指向一个刚性单件。结构集、结构、起始池和处理器列表均要求冒险模块。按各自群系标签划分并排除海洋。间距 26 区块，主塔分离值 15，其余为 20。高度图为 `WORLD_SURFACE_WG`，地形适配为 `beard_thin`。四个结构集未引用 `boss_1.nbt`，其他入口未在此核实。
 
-已核实：4 个结构集（tower_main/leaf/sand/spruce）各自单件刚性模板，无拼图扩展、无 `spawn_overrides`；`WORLD_SURFACE_WG` 高度图 + `beard_thin`，random_spread spacing 26、separation 15～20；群系经标签划分（main：森林/山地/平原，leaf：丛林/沼泽/繁茂，sand：恶地/热带草原/沙漠，spruce：针叶/雪地）且全部排除海洋；结构文件与处理器均带 `apotheosis:module=adventure` 条件（冒险模块关闭时原版同样不生成）。
+- 主塔 9×31×9、沙塔和繁茂塔 9×25×9、针叶塔 11×25×11。每塔有四个物品展示框、一只引用 `apotheosis:chests/tome_tower` 的箱子。原模板无刷怪笼、预置敌怪、拼图块或命令方块。
+- `ItemFrameGemsProcessor.processEntity` 经 `writeEntityNBT` 调用 `GemRegistry.createRandomGemStack`，用维度筛选并写入物品。箱表另有随机宝石、附魔书和词缀装备候选。表内词缀条目限定 uncommon 至 rare，这一限制不覆盖其他全局掉落修饰器。实际展示框内容和抽取结果待实机。
+- 主塔与沙塔各有四块 TNT。模板原坐标 (6,19,5) 为陷阱箱，正下 (6,18,5) 为书架，再下 (6,17,5) 为 TNT。1.20.1 的 `TrappedChestBlock.getDirectSignal`、`TrappedChestBlockEntity` 邻居更新与 `TntBlock` 信号检查表明，无额外红石线也存在引爆风险。按有陷阱设计对照，暂不判定实机是否引爆。
+- 试点应为神化单列受限处理器，并保留模块关闭时的拒绝路径。先比较原生针叶塔与口袋样本中四框内容、旋转、开箱、回程和重载，再考虑其他塔。屏蔽结构会减少主世界的宝石与词缀来源，需先核对成长路线。正式难度和分级奖励未定，不能仅据本表限制某一等级或移除四塔。
 
-模板事实（逐块统计）：塔身 9×25～31×9（spruce 11×25×11）；每塔 **4 个物品展示框 + 1 箱**（`apotheosis:chests/tome_tower`：钻石/绿宝石/金铁锭、随机附魔书、随机宝石、uncommon～rare 随机词缀装备）；**无刷怪笼、无预置敌怪、无事件触发方块**。tower_main 与 tower_sand 顶层为**陷阱箱 + 下方 4 块 TNT**，但两者之间隔一层书架，模板内无任何红石元件（红石通路不导通，推断陷阱不触发，待实机对照）；leaf/spruce 为普通箱，无 TNT。
+## 沉浸工程村庄职业房
 
-代码挂点（已核实）：处理器列表引用自定义处理器类型 `apotheosis:item_frame_gems`（`ItemFrameGemsProcessor` 的 `processEntity` 处理 `minecraft:item_frame`，注册于 Adventure 模块）——结构放置时向 4 个展示框注入随机宝石（宝石抽取规则细节为推断）。另有 `boss_1.nbt` 无任何结构集引用（代码用途，不在本次范围）。
+Immersive Engineering 10.2.0-183 的 `Villages.onTagsUpdated` 在 `SERVER_DATA_LOAD` 分支调用 `addToPool`，通过 `TemplatePoolAccess` 访问模板池。村庄池添加与 `Villages$Registers` 的 POI 及职业注册是两条路径。未核实运行时配置和其他模组对村庄池的最终影响。
 
-判定理由：纯战利品建筑、自洽小体积、无结构内置怪；正是神化冒险模块的主世界核心产出（宝石+词缀），适合口袋分级投放（建议 IV 级起）。
-潜在副作用：屏蔽 4 个结构集后主世界失去宝石/词缀塔产出，需口袋补齐；生成器需为 `apotheosis:item_frame_gems` 处理器建立白名单复核（现有 BiC 管线只允许 `block_ignore`）；神化词缀/宝石在口袋维度的掉落与稀有度约束待实机确认。
-最小验收：先以 tower_spruce（安全款，无 TNT）做单塔试点门，核对 4 展示框实际获得宝石、宝箱可开且内容符合同等级定位；tower_main 另验陷阱箱开箱后 TNT 是否引爆（对照原版行为）；通过后 4 塔复用同管线，再屏蔽对应 4 个结构集。
+五种村庄各有电工、工程师、枪匠、机械师、裁缝五间房。对应工作站依次为 circuit_table、turntable、workbench、craftingtable、shader_banner。每间有两只 IE 货箱，引用 `immersiveengineering:chests/engineers_house`，没有预置实体或刷怪笼。唯一拼图块的名称为 `minecraft:building_entrance`，平原和沙漠指向各自街道池，其余三个群系指向空池。取消注入可能减少自然工作站，无法由此断言五种职业绝迹。五份村庄英雄礼物表另有注册，建议保留整条村庄路径。
 
-### 2. 沉浸工程村庄职业房（IE 10.2.0-183，25 模板）→ 建议保留原地，优先级 keep
+## Born in Chaos 1.7.5
 
-已核实：25 份模板（desert/plains/savanna/snowy/taiga × electrician/engineer/gunsmith/machinist/outfitter），尺寸 8～11 格；每间 **1 个拼图块**（`minecraft:building_entrance`，plains/desert 指向本群系 streets 池，其余三群系指向 `minecraft:empty`）、**2 个箱子**（`immersiveengineering:chests/engineers_house`：处理过的木棍、铁/钢/铝棍等低值材料）、**各自职业的工作站方块**齐备（电工=circuit_table、工程师=turntable、枪匠=workbench、机械师=craftingtable、裁缝=shader_banner）；**无预置实体、无刷怪笼、无事件触发**。模板不是独立建筑，而是原版村庄房屋池的注入件。
+结合[全量结构集清单](../audit/bic-structures.json)排除商队、瞭望塔、黑暗塔共 8 个变体，其余 23 个结构集逐一核对。
 
-代码注入（已核实）：jar 内没有 `data/minecraft/worldgen` 覆盖，也没有 IE 自己的结构集 JSON；注入走 `Villages$Registers` + `TemplatePoolAccess` accessor mixin 在注册期改 `rawTemplates`（RIGID 投影）。IE 同时为五职业注册英雄礼（`gameplay/hero_of_the_village/*`）与自定义交易。jar 内未发现村庄房生成开关（推断为无条件注入）。
+### 猎犬丘
 
-判定理由：功能性建筑，无任何刷怪/触发内容；作为村庄拼图片单独迁入口袋价值低。**特别说明：屏蔽此处注入会移除五个职业的自然工作站 POI，自然村庄将不再出现这五种职业村民——职业交易与英雄礼随职业走，但野外获得这些职业的路径被切断（玩家自行放置工作站仍可培养，推断）。** 因此不屏蔽、不迁移，保留现状。
+沙漠 5×4×5，三只常驻 `dread_hound_not_despawn`，一个以普通 `dread_hound` 为当前实体的笼，后续候选为空，无战利品箱。以下三条路径分开验收。
 
-### 3. BiC 猎犬丘（mound_of_hounds）→ 建议迁入口袋，优先级 中
+1. 常驻猎犬由模板放置。本版实体类没有直接调用普通猎犬的放置谓词。是否能成功插入、重载保留须实测。
+2. 普通猎犬与领袖在放置注册的 `lambda$init$0` 中调用 `DreadHoundSpProcedure`。其返回值依赖游戏规则、亮度、主世界维度和群系等条件，见[维度审核](../audit/dimension-spawn-map.json)。该笼未提供自定义生成规则。1.20.1 `BaseSpawner.serverTick` 默认路径检查 `SpawnPlacements.checkSpawnRules`，静态预计口袋维度会被拒绝。应分开记录笼的激活、尝试、拒绝和实际入场。仅在确认阻断后评估实例内专门适配，保留其他维度原规则。
+3. 领袖的初始化和受击回调各有两处召普通猎犬的调用。调用点数量不代表每次必出两只。模板、笼与两种猎犬类没有提供受击或死亡会召来领袖的直接证据。若以后主动安排领袖，另计召唤预算和跨口袋归属。
 
-已核实：沙漠专属，5×4×5 微型土丘；**3 只 `dread_hound_not_despawn` + 1 个刷怪笼**（当前实体 dread_hound，无候选）；无战利品容器。代码挂点（已核实）：猎犬 tick 挂 `DreadHoundSpProcedure`，领袖实体挂 `DireHoundLeadercallProcedure`/`DirehoundleaderspawnProcedure`（MOB_SUMMONED 再召 dread_hound），即**击杀/受击会拉出领袖再补充猎犬的召唤链**；两类实体均只有普通攻击目标，**未发现放火、破坏方块等挂点**。
-判定理由：小体积、沙漠定点、笼+预置+代码补兵的自洽遭遇，适合 III 级口袋。
-潜在副作用：dread_hound 与 dire_hound_leader **不在已审预算候选名单**，迁入前须按既有流程做实体审查与定价；口袋内 MOB_SUMMONED 补兵与实例账本的计数/上限交互需验证；屏蔽原生成后沙漠失去该遭遇。
-最小验收：III 级试点门，核对 3 只预置猎犬、笼出怪、击杀后领袖召唤链实际触发、重进/重载不重复召唤且账本计数正确；对照确认无地形破坏。
+体量偏小，打通刷怪笼后优先考虑作为大型建筑的附属遭遇。暂不移除沙漠原生成。
 
-### 4. BiC 火井（firewell）→ 暂缓待验证，优先级 中
+### 火井、农场、南瓜和墓碑
 
-已核实：`#stronghold_biased_to` 群系（近要塞倾向标签），10×8×10 黑泥板砖井，**8 格熔岩** + 1 箱（`minecraft:chests/firewell_d`：暗金属碎片/堆、fire_dust、破碎头骨等 BiC 材料）；**3 只 `firelight_not_despawn`**，无刷怪笼。代码挂点（已核实）：萤火死亡执行 `FirelightDeathTimeIsReachedProcedure`（在死亡位置写火，与 P3 离线审查一致）；P3 补丁已在口袋内拦截实际写火，**尚未实机**。
-判定理由：萤火属于 P3 隔离实体（生产名册未放行），火井迁移意味着萤火先于 P3 实机结论进入生产口袋，时机不成熟；熔岩与暗金属固定产出在原世界无替代。
-潜在副作用：提前屏蔽会让主世界失去暗金属固定来源且无口袋替代；口袋内写火拦截与 LAVA 粒子表现需 P3 实机确认。
-最小验收（条件）：P3 六扇工程门中萤火完整石块/悬空对照实机通过后，再以火井做迁移试点，核对 3 萤火、熔岩、宝箱与重载。
+- 火井 10×8×10。群系引用 `#stronghold_biased_to`，未据此认定靠近要塞。8 格熔岩、3 只常驻萤火、1 只 `minecraft:chests/firewell_d` 箱。暗金属等为随机候选。萤火死亡过程有方块写入，P3 已做离线拦截。待测实际写火、粒子、熔岩和重载。
+- 农场 18×10×13，预置农夫、堆肥桶和南瓜精灵，箱表为 `minecraft:chests/farm_drop`。南瓜精灵继承 Animal，模板当前生命 60，类中基础最大生命 66。目标包含 Monster，另有受击反击。着火后服务端更新过程尝试召出 `seared_spirit_not_despawn` 并移除原实体。须先审此路径对村民、怪物限制与奖励的影响。
+- 地狱南瓜 5×3×5。触发方块旁有 8 格蜡烛。玩家破坏回调播放音效、发出灵魂火粒子并尝试召唤 Sir Pumpkinhead。检查的过程内没有直接放置灵魂火方块的调用。后续需验证首领自身行为及重复结算。
+- 19 组墓碑均有 1～2 个预装物品的箱子。`gravecarrionexe` 另有存货酿造台。3 组共含 4 种动物，蝾螈与蜜蜂在同一组。19 个墓碑类的玩家破坏回调引用毁墓进度过程。18 组含腐土，例外为 `grave_tem_187`。腐土破坏过程有随机召蛆和掉落路径。原地保留这些交互，未断言它们是材料或成就的唯一来源。
 
-## 二、次优项（有余力批次）
+## 离线复核
 
-### 5. BiC 农场（farm / mini_ferma）→ 建议保留原地，优先级 低
+使用 JDK 17，设置 `JAVA_HOME` 与 `MOZU_MODS_DIR` 指向本机 JDK 和符合 `work/mod-audit/manifest.json` 的模组目录。在仓库根目录运行以下两条命令。
 
-已核实：18×10×13；**1 个平原农夫村民（职业 farmer，等级 1）+ 堆肥桶 POI + 1 只 `pumpkin_spirit`（60 血，带近战攻击与仇恨目标）**；1 箱 `farm_drop`（小麦/苹果/金苹果等低值）。功能与敌怪混编；南瓜精灵不在已审候选名单。保留理由：功能性建筑（村民+工作站）、低威胁；若未来迁入，需先审 pumpkin_spirit 并入预算候选。
+```text
+node work/l13/structure-review/audit-structure-migration.cjs
+node --test work/l13/structure-review/audit-structure-migration.test.cjs
+```
 
-### 6. BiC 地狱南瓜（infernal_pumpkin / pumkin_evil）→ 暂缓待验证，优先级 低
-
-已核实：5×3×5 小祭坛，**1 块 `infernal_evil_pumpkin_s` + 8 蜡烛**，无实体无笼。代码挂点（已核实）：该方块 `onDestroyedByPlayer` 播放 wither.spawn 音效、放置灵魂火并 **MOB_SUMMONED 召唤 Sir Pumpkinhead（首领）**——典型方块触发式首领召唤。Sir Pumpkinhead 未审查、不在预算名单；迁移需首领账本适配（参照 P3 结算凭据方向）。暂缓，保持原地。
-
-### 7. BiC 墓碑（19 结构集/19 模板）→ 建议保留原地，优先级 低
-
-已核实：19 组小型纪念建筑（8～18 格），无刷怪笼；每组 1～2 个**固定物品容器**（预置 Items 而非战利品表：暗金属碎片/堆、混沌种子、夜魇爪、lifestealer 头骨等 BiC 材料，个别含防具与药剂）；四组含友好动物（蝾螈/蜜蜂/兔子/青蛙）；每组至少 1 块 `tombstone_*` 方块，多数地面为 `rotten_soil`。代码挂点（已核实）：破坏墓碑方块 → 授予成就 `grave_ravager`；玩家破坏 `rotten_soil` → 按概率 MOB_SUMMONED 生成 maggot 并掉落物品。
-判定理由：屏蔽会切断成就链路、maggot 触发遭遇与 BiC 固定材料来源；19 条结构集逐一迁移性价比低。若未来要迁，建议合并为单门“墓地合集”并单独定级固定宝箱。
-
-## 三、汇总
-
-| 建筑 | 结论 | 优先级 | 关键依据（已核实） | 首要风险/条件 |
-| --- | --- | --- | --- | --- |
-| 神化四塔 | 迁入口袋 | 高 | 无笼无怪、宝石/词缀箱、代码宝石处理器 | 处理器白名单；陷阱箱 TNT 实机对照 |
-| IE 五职业村庄房 | 保留原地 | keep | 村庄池代码注入、工作站 POI、无刷怪 | 屏蔽会破坏五职业自然生成 |
-| 猎犬丘 | 迁入口袋 | 中 | 3 犬+笼+领袖召唤链 | dread_hound 未审实体+账本交互 |
-| 火井 | 暂缓待验证 | 中 | 3 萤火（死亡写火）+熔岩+暗金属箱 | 等 P3 萤火实机结论 |
-| 农场 | 保留原地 | 低 | 农夫村民+堆肥桶+南瓜精灵 | pumpkin_spirit 未审 |
-| 地狱南瓜 | 暂缓待验证 | 低 | 破坏触发 Sir Pumpkinhead 召唤 | 首领账本适配 |
-| 墓碑 ×19 | 保留原地 | 低 | 固定材料箱、毁墓成就、腐土刷蛆 | 迁移性价比低 |
-
-**最值得先接入：神化塔（建议先 tower_spruce 安全款试点，再铺开四塔）**；其次猎犬丘（先补 dread_hound/dire_hound_leader 实体审查）；火井排在 P3 萤火实机之后。
-
-## 四、屏蔽原生成会破坏村民职业或其他机制的情况
-
-1. **IE 村庄职业房**：屏蔽＝移除村庄池注入，五职业工作站不再自然生成于村庄，**自然村庄不再出现这五种职业村民**（职业交易与英雄礼随职业仍存在，玩家可自行放置工作站培养——推断）。不建议屏蔽。
-2. **BiC 农场**：屏蔽会失去一个农夫村民+堆肥桶刷新点（影响小，村庄自身仍有农夫）。
-3. **BiC 墓碑**：屏蔽切断 `grave_ravager` 成就、腐土 maggot 触发遭遇与暗金属等固定材料来源。
-4. **BiC 火井/神化塔**：不涉及村民职业；屏蔽的主要损失是暗金属固定产出（火井）与宝石/词缀塔产出（神化塔），需口袋补齐后执行。
-5. 神化塔的 `adventure` 模块条件与原版一致——模块关闭时塔本来就不生成，迁移校验应保持同条件。
-
-## 五、未确认问题（待实机或待后续审查）
-
-- 神化塔：`item_frame_gems` 处理器在口袋生成管线中的行为；陷阱箱+TNT 是否真不引爆；词缀/宝石在口袋维度的稀有度与掉落约束。
-- 猎犬丘：dread_hound/dire_hound_leader 完整行为（召唤触发条件与频率、上限、跨重载），口袋账本对 MOB_SUMMONED 补兵的计数口径。
-- 火井：P3 萤火写火拦截与原生 LAVA 粒子的实机表现。
-- 地狱南瓜：Sir Pumpkinhead 的强度定位、首领结算与重载去重。
-- IE 职业房：注入是否受运行时配置开关影响（jar 内无证据，运行时配置未查）。
-- 全部屏蔽操作在实机验收通过前不执行；墓碑固定宝箱若未来迁移需单独定级。
+默认只读，显式指定 `--write` 才重建本目录的清单。schema 2 共 28 条，神化四塔逐条记录、IE 25 间合并一条、BiC 23 条。检查版本指纹、结构引用、NBT 和局部字节码调用。手工核对的分支条件与玩法判断仍需在模组升级后复审。缺少模组目录时原件测试跳过，不能视为完成。未运行 Minecraft。

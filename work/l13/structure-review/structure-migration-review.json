@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "scope": {
     "reviewed": [
       "apotheosis 塔（4 结构集/4 模板）",
@@ -11,7 +11,7 @@
       "born_in_chaos_v1 马戏商队（bic-caravan 试点）",
       "born_in_chaos_v1 瞭望塔（bic-lookout 试点）",
       "born_in_chaos_v1 黑暗塔与高阶唤骨者（Codex 工作树）",
-      "apotheosis boss_1（无结构集，代码用途）"
+      "apotheosis boss_1（四个结构集均未引用，其他用途待核）"
     ]
   },
   "sources": [
@@ -149,7 +149,9 @@
             "apotheosis:chests/tome_tower": 1
           },
           "filled": 0,
+          "stockedBlocks": {},
           "special": {
+            "bookshelf_over_tnt": 1,
             "tnt": 4,
             "trapped_chest": 1
           },
@@ -171,6 +173,7 @@
             "apotheosis:chests/tome_tower": 1
           },
           "filled": 0,
+          "stockedBlocks": {},
           "special": {},
           "villagers": [],
           "processors": "apotheosis:item_frame_gems"
@@ -190,7 +193,9 @@
             "apotheosis:chests/tome_tower": 1
           },
           "filled": 0,
+          "stockedBlocks": {},
           "special": {
+            "bookshelf_over_tnt": 1,
             "tnt": 4,
             "trapped_chest": 1
           },
@@ -212,6 +217,7 @@
             "apotheosis:chests/tome_tower": 1
           },
           "filled": 0,
+          "stockedBlocks": {},
           "special": {},
           "villagers": [],
           "processors": "apotheosis:item_frame_gems"
@@ -241,12 +247,27 @@
       "hooks": {
         "itemFrameGemsProcessor": {
           "processorType": "apotheosis:item_frame_gems",
-          "effect": "structure placement 时向模板内 minecraft:item_frame 注入随机宝石（processEntity）",
+          "effect": "展示框处理器调用随机宝石生成并写入物品，实际口袋抽取待实机。",
           "evidence": {
             "processorClass": "dev/shadowsoffire/apotheosis/adventure/gen/ItemFrameGemsProcessor.class",
-            "registeredBy": "dev/shadowsoffire/apotheosis/adventure/Adventure$Features.class"
+            "registeredBy": "dev/shadowsoffire/apotheosis/adventure/Adventure$Features.class",
+            "call": "processEntity → writeEntityNBT → GemRegistry.createRandomGemStack"
           },
-          "confidence": "inferred"
+          "confidence": "verified"
+        },
+        "tomeTowerLoot": {
+          "affix": {
+            "type": "apotheosis:random_affix_item",
+            "weight": 80,
+            "quality": 5,
+            "min_rarity": "uncommon",
+            "max_rarity": "rare"
+          },
+          "gem": {
+            "type": "apotheosis:random_gem",
+            "weight": 80,
+            "quality": 5
+          }
         }
       },
       "unreferencedTemplates": [
@@ -256,18 +277,19 @@
     "immersiveengineering": {
       "hooks": {
         "villagePoolInjection": {
-          "effect": "启动注册期向原版村庄房屋池（plains/desert/savanna/snowy/taiga × 5 职业 = 25 件）追加单件模板，RIGID 投影",
+          "effect": "服务端数据加载触发标签更新时向村庄房屋池追加 5 群系 × 5 职业模板，RIGID 投影",
           "evidence": {
-            "registers": "blusunrize/immersiveengineering/common/world/Villages$Registers.class",
+            "injection": "Villages.onTagsUpdated (SERVER_DATA_LOAD) → addToPool",
             "poolAccessMixin": "blusunrize/immersiveengineering/mixin/accessors/TemplatePoolAccess.class",
             "mixinJson": "immersiveengineering.mixins.json",
             "heroGifts": [
-              "gameplay/hero_of_the_village/engineer",
-              "gameplay/hero_of_the_village/machinist",
               "gameplay/hero_of_the_village/electrician",
-              "gameplay/hero_of_the_village/outfitter",
-              "gameplay/hero_of_the_village/gunsmith"
-            ]
+              "gameplay/hero_of_the_village/engineer",
+              "gameplay/hero_of_the_village/gunsmith",
+              "gameplay/hero_of_the_village/machinist",
+              "gameplay/hero_of_the_village/outfitter"
+            ],
+            "registers": "blusunrize/immersiveengineering/common/world/Villages$Registers.class"
           },
           "noDataPackWorldgen": true,
           "noConfigToggle": null,
@@ -284,75 +306,72 @@
     },
     "bornInChaos": {
       "hooks": {
-        "dreadHoundChainSummon": {
-          "effect": "猎犬 tick 走 DreadHoundSpProcedure，领袖实体挂 DireHoundLeadercallProcedure/DirehoundleaderspawnProcedure：领袖 MOB_SUMMONED 再召 dread_hound，构成召唤链",
-          "evidence": {
-            "houndTickCallers": [
-              "net/mcreator/borninchaosv/entity/DireHoundLeaderEntity.class",
-              "net/mcreator/borninchaosv/entity/DreadHoundEntity.class",
-              "net/mcreator/borninchaosv/procedures/DreadHoundSpProcedure.class"
-            ],
-            "leaderCallCallers": [
-              "net/mcreator/borninchaosv/entity/DireHoundLeaderEntity.class",
-              "net/mcreator/borninchaosv/procedures/DireHoundLeadercallProcedure.class"
-            ],
-            "leaderSpawnCallers": [
-              "net/mcreator/borninchaosv/entity/DireHoundLeaderEntity.class",
-              "net/mcreator/borninchaosv/procedures/DirehoundleaderspawnProcedure.class"
-            ],
-            "leaderDeathProcedure": "net/mcreator/borninchaosv/procedures/DireHoundLeaderPriGibieliSushchnostiProcedure.class"
-          },
-          "confidence": "verified"
+        "houndPlacement": {
+          "entities": [
+            "DreadHoundEntity",
+            "DireHoundLeaderEntity"
+          ],
+          "predicate": "DreadHoundSpProcedure",
+          "method": "lambda$init$0",
+          "overworldRequired": true,
+          "templateResidentUsesPredicate": false,
+          "resident": "DreadHoundNotDespawnEntity"
+        },
+        "leaderSummons": {
+          "parent": "DireHoundLeaderEntity",
+          "child": "born_in_chaos_v1:dread_hound",
+          "spawnSites": 2,
+          "hurtSites": 2,
+          "calls": [
+            "DirehoundleaderspawnProcedure",
+            "DireHoundLeadercallProcedure"
+          ],
+          "reverseChainVerified": false
         },
         "firelightDeathFire": {
-          "effect": "萤火死亡时在其位置写火焰方块（FirelightDeathTimeIsReachedProcedure）；口袋内由 P3 离线补丁拦截，待实机",
-          "evidence": {
-            "referencedBy": [
-              "net/mcreator/borninchaosv/entity/FirelightEntity.class",
-              "net/mcreator/borninchaosv/entity/FirelightNotDespawnEntity.class"
-            ],
-            "priorReview": "work/l13/audit/special-mob-compat-p3-review.json"
-          },
-          "confidence": "verified"
+          "referencedBy": [
+            "net/mcreator/borninchaosv/entity/FirelightEntity.class",
+            "net/mcreator/borninchaosv/entity/FirelightNotDespawnEntity.class"
+          ],
+          "procedure": "net/mcreator/borninchaosv/procedures/FirelightDeathTimeIsReachedProcedure.class"
         },
         "graveDestroyAdvancement": {
-          "effect": "玩家破坏墓碑方块时授予成就 born_in_chaos_v1:grave_ravager（GraveDestroyerProcedure）",
-          "evidence": {
-            "callers": [
-              "net/mcreator/borninchaosv/block/Tombstone2003wiseBlock.class",
-              "net/mcreator/borninchaosv/block/Tombstone2DlingBlock.class",
-              "net/mcreator/borninchaosv/block/TombstoneCarrionBlock.class",
-              "net/mcreator/borninchaosv/block/TombstoneD4rkdevilxBlock.class",
-              "net/mcreator/borninchaosv/block/TombstoneDarkTitan066Block.class",
-              "net/mcreator/borninchaosv/block/TombstoneDerivasBlock.class",
-              "net/mcreator/borninchaosv/block/TombstoneEuthymiaBlock.class",
-              "net/mcreator/borninchaosv/block/TombstoneFeralBlock.class"
-            ]
-          },
-          "confidence": "verified"
+          "callers": [
+            "net/mcreator/borninchaosv/block/Tombstone2003wiseBlock.class",
+            "net/mcreator/borninchaosv/block/Tombstone2DlingBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneCarrionBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneD4rkdevilxBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneDarkTitan066Block.class",
+            "net/mcreator/borninchaosv/block/TombstoneDerivasBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneEuthymiaBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneFeralBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneFubukiBanzaiBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneMemesusBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneMikeRoryBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneNino4416Block.class",
+            "net/mcreator/borninchaosv/block/TombstoneOrionBlock.class",
+            "net/mcreator/borninchaosv/block/TombstonePetasiBlock.class",
+            "net/mcreator/borninchaosv/block/TombstonePlugBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneRotborneBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneSomfunambulistBlock.class",
+            "net/mcreator/borninchaosv/block/TombstoneTEM187Block.class",
+            "net/mcreator/borninchaosv/block/TombstoneTheGentlemanFrogBlock.class"
+          ]
         },
         "rottenSoilMaggot": {
-          "effect": "玩家破坏 rotten_soil 时按概率 MOB_SUMMONED 生成 maggot，并掉落物品（RottenSoilPriRazrushieniiBlokaIghrokomProcedure）",
-          "evidence": {
-            "blockClass": "net/mcreator/borninchaosv/block/RottenSoilBlock.class",
-            "procedure": "net/mcreator/borninchaosv/procedures/RottenSoilPriRazrushieniiBlokaIghrokomProcedure.class"
-          },
-          "confidence": "verified"
+          "blockClass": "net/mcreator/borninchaosv/block/RottenSoilBlock.class",
+          "procedure": "net/mcreator/borninchaosv/procedures/RottenSoilPriRazrushieniiBlokaIghrokomProcedure.class"
         },
         "infernalPumpkinBoss": {
-          "effect": "玩家破坏 infernal_evil_pumpkin_s 时：播放 wither.spawn 音效、放置灵魂火、MOB_SUMMONED 召唤 Sir Pumpkinhead",
-          "evidence": {
-            "blockClass": "net/mcreator/borninchaosv/block/InfernalEvilPumpkinSBlock.class",
-            "procedure": "net/mcreator/borninchaosv/procedures/InfernalEvilPumpkinSKoghdaBlokRazrushienIghrokomProcedure.class"
-          },
-          "confidence": "verified"
+          "blockClass": "net/mcreator/borninchaosv/block/InfernalEvilPumpkinSBlock.class",
+          "procedure": "net/mcreator/borninchaosv/procedures/InfernalEvilPumpkinSKoghdaBlokRazrushienIghrokomProcedure.class",
+          "soulFireParticle": true,
+          "directBlockWrite": false
         },
-        "pumpkinSpiritHostile": {
-          "effect": "pumpkin_spirit（60 血）带攻击目标：HurtByTarget + NearestAttackableTarget + 近战攻击，WaterAvoidingRandomStroll 机动",
-          "evidence": {
-            "entityClass": "net/mcreator/borninchaosv/entity/PumpkinSpiritEntity.class"
-          },
-          "confidence": "verified"
+        "pumpkinSpirit": {
+          "targetClass": "net.minecraft.world.entity.monster.Monster",
+          "onFireSummon": "born_in_chaos_v1:seared_spirit_not_despawn",
+          "procedure": "net/mcreator/borninchaosv/procedures/PumpkinSpiritPriObnovlieniiTaktaSushchnostiProcedure.class"
         }
       }
     }
@@ -360,10 +379,13 @@
   "entries": [
     {
       "verdict": "recommend_pocket",
-      "priority": "high",
-      "summary": "丛林/沼泽/繁茂群系塔，无 TNT，普通箱。与主塔同管线。",
+      "priority": "medium",
+      "summary": "普通箱，无 TNT。先验证同处理器的针叶塔。",
       "id": "apotheosis:tower_leaf",
       "group": "apotheosis_towers",
+      "risks": [
+        "loot_table"
+      ],
       "facts": {
         "set": {
           "set": "apotheosis:tower_leaf",
@@ -405,6 +427,7 @@
             "apotheosis:chests/tome_tower": 1
           },
           "filled": 0,
+          "stockedBlocks": {},
           "special": {},
           "villagers": [],
           "processors": "apotheosis:item_frame_gems"
@@ -413,10 +436,15 @@
     },
     {
       "verdict": "recommend_pocket",
-      "priority": "high",
-      "summary": "神化塔：纯战利品塔，无刷怪笼/预置敌怪/事件触发；宝石展示框+词缀宝箱；陷阱箱下 4 块 TNT 被书架隔断（推断不导通，待实机）。建议作为下一个非 WDA 试点。",
+      "priority": "medium",
+      "summary": "主塔有陷阱箱，书架可能向下传递信号，须对照原生成。",
       "id": "apotheosis:tower_main",
       "group": "apotheosis_towers",
+      "risks": [
+        "loot_table",
+        "tnt",
+        "trapped_chest_signal_risk"
+      ],
       "facts": {
         "set": {
           "set": "apotheosis:tower_main",
@@ -458,7 +486,9 @@
             "apotheosis:chests/tome_tower": 1
           },
           "filled": 0,
+          "stockedBlocks": {},
           "special": {
+            "bookshelf_over_tnt": 1,
             "tnt": 4,
             "trapped_chest": 1
           },
@@ -469,10 +499,15 @@
     },
     {
       "verdict": "recommend_pocket",
-      "priority": "high",
-      "summary": "沙色塔，与主塔同布局含 TNT+陷阱箱。",
+      "priority": "medium",
+      "summary": "沙色塔同主塔，待验陷阱与结构损伤。",
       "id": "apotheosis:tower_sand",
       "group": "apotheosis_towers",
+      "risks": [
+        "loot_table",
+        "tnt",
+        "trapped_chest_signal_risk"
+      ],
       "facts": {
         "set": {
           "set": "apotheosis:tower_sand",
@@ -514,7 +549,9 @@
             "apotheosis:chests/tome_tower": 1
           },
           "filled": 0,
+          "stockedBlocks": {},
           "special": {
+            "bookshelf_over_tnt": 1,
             "tnt": 4,
             "trapped_chest": 1
           },
@@ -526,9 +563,12 @@
     {
       "verdict": "recommend_pocket",
       "priority": "high",
-      "summary": "针叶塔 11×25×11，无 TNT，普通箱+灵魂灯笼。建议最先试点的安全款。",
+      "summary": "优先做无 TNT 的单塔隔离试点，保留主世界原生成。",
       "id": "apotheosis:tower_spruce",
       "group": "apotheosis_towers",
+      "risks": [
+        "loot_table"
+      ],
       "facts": {
         "set": {
           "set": "apotheosis:tower_spruce",
@@ -570,6 +610,7 @@
             "apotheosis:chests/tome_tower": 1
           },
           "filled": 0,
+          "stockedBlocks": {},
           "special": {},
           "villagers": [],
           "processors": "apotheosis:item_frame_gems"
@@ -579,8 +620,15 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "农场：农夫村民+堆肥桶功能建筑；南瓜精灵 60 血敌怪；低值战利品。保留原地，迁移需先审 pumpkin_spirit。",
+      "summary": "保留农夫与堆肥桶。南瓜精灵主动目标包含 Monster，着火时有转化风险。",
       "id": "born_in_chaos_v1:farm",
+      "risks": [
+        "burning_transformation",
+        "loot_table",
+        "villager_poi",
+        "villager_present",
+        "workstation_poi"
+      ],
       "group": "bic_priority",
       "facts": {
         "set": {
@@ -617,6 +665,7 @@
               "minecraft:chests/farm_drop": 1
             },
             "filled": 0,
+            "stockedBlocks": {},
             "special": {
               "composter": 1
             },
@@ -635,8 +684,13 @@
     {
       "verdict": "defer",
       "priority": "medium",
-      "summary": "火井：3 只萤火（死亡写火，P3 离线拦截待实机）+熔岩+暗金属箱。等 P3 萤火工程门实机通过后迁入；此前保持原地。",
+      "summary": "3 只萤火、熔岩与随机战利品箱，等待 P3 实机对照。",
       "id": "born_in_chaos_v1:firewell",
+      "risks": [
+        "fire_on_death_risk",
+        "lava",
+        "loot_table"
+      ],
       "group": "bic_priority",
       "facts": {
         "set": {
@@ -667,6 +721,7 @@
               "minecraft:chests/firewell_d": 1
             },
             "filled": 0,
+            "stockedBlocks": {},
             "special": {
               "lava": 8
             },
@@ -678,8 +733,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_2003wise",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -706,6 +766,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 10,
               "tombstone_block": 1
@@ -718,8 +781,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_2_dling",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -749,6 +817,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 4,
               "tombstone_block": 1
@@ -761,8 +832,14 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_d_4rk_devil_x",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "lava",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -789,6 +866,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "lava": 3,
               "rotten_soil": 7,
@@ -802,8 +882,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_darktitan",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -834,6 +919,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 15,
               "tombstone_block": 1
@@ -846,8 +934,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_derivas",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -874,6 +967,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 10,
               "tombstone_block": 1
@@ -886,8 +982,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_euthymia",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -914,6 +1015,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 9,
               "tombstone_block": 1
@@ -926,8 +1030,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_feral",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -954,6 +1063,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 8,
               "tombstone_block": 1
@@ -966,8 +1078,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_fubuki_banzai",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -994,6 +1111,9 @@
             "spawners": [],
             "loot": {},
             "filled": 1,
+            "stockedBlocks": {
+              "minecraft:chest": 1
+            },
             "special": {
               "rotten_soil": 5,
               "tombstone_block": 1
@@ -1006,8 +1126,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_memesus",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1037,6 +1162,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 7,
               "tombstone_block": 1
@@ -1049,8 +1177,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_mike_and_rory",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1080,6 +1213,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 5,
               "tombstone_block": 1
@@ -1092,8 +1228,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_nino_4416",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1122,6 +1263,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 5,
               "tombstone_block": 1
@@ -1134,8 +1278,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_orion",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1165,6 +1314,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 9,
               "tombstone_block": 1
@@ -1177,8 +1329,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_petasi",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1208,6 +1365,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "candle": 6,
               "rotten_soil": 12,
@@ -1221,8 +1381,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_plug",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1249,6 +1414,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 11,
               "tombstone_block": 1
@@ -1261,8 +1429,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_rotborne",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1289,6 +1462,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 6,
               "tombstone_block": 1
@@ -1301,8 +1477,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_somfunambulist",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1329,6 +1510,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 4,
               "tombstone_block": 1
@@ -1341,8 +1525,12 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_tem_187",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1372,6 +1560,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "candle": 3,
               "tombstone_block": 1
@@ -1384,8 +1575,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:grave_the_gentleman_frog",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1414,6 +1610,9 @@
             "spawners": [],
             "loot": {},
             "filled": 2,
+            "stockedBlocks": {
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 4,
               "tombstone_block": 1
@@ -1426,8 +1625,13 @@
     {
       "verdict": "keep_overworld",
       "priority": "low",
-      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "summary": "19 组墓碑，保留固定物品、毁墓进度及腐土交互。",
       "id": "born_in_chaos_v1:gravecarrionexe",
+      "risks": [
+        "fixed_loot",
+        "grave_advancement",
+        "maggot_trigger"
+      ],
       "group": "bic_graves",
       "facts": {
         "set": {
@@ -1454,6 +1658,10 @@
             "spawners": [],
             "loot": {},
             "filled": 3,
+            "stockedBlocks": {
+              "minecraft:brewing_stand": 1,
+              "minecraft:chest": 2
+            },
             "special": {
               "rotten_soil": 2,
               "tombstone_block": 1
@@ -1466,8 +1674,11 @@
     {
       "verdict": "defer",
       "priority": "low",
-      "summary": "地狱南瓜：破坏触发 Sir Pumpkinhead 首领召唤+灵魂火。首领未审查未入预算名单，暂缓。",
+      "summary": "破坏触发首领召唤与灵魂火粒子，需专门处理结算。",
       "id": "born_in_chaos_v1:infernal_pumpkin",
+      "risks": [
+        "boss_summon_trigger"
+      ],
       "group": "bic_priority",
       "facts": {
         "set": {
@@ -1505,6 +1716,7 @@
             "spawners": [],
             "loot": {},
             "filled": 0,
+            "stockedBlocks": {},
             "special": {
               "candle": 8,
               "trigger_pumpkin": 1
@@ -1515,10 +1727,15 @@
       }
     },
     {
-      "verdict": "recommend_pocket",
+      "verdict": "defer",
       "priority": "medium",
-      "summary": "猎犬丘：沙漠小型遭遇，3 只不消失猎犬+1 笼；猎犬代码链式召唤（领袖）。无地形破坏证据。迁入前需先审 dread_hound/dire_hound_leader 实体与账本交互。",
+      "summary": "3 只常驻猎犬与 1 笼。普通猎犬放置谓词要求主世界，口袋笼出怪有阻断风险。未发现猎犬召领袖的直接证据。",
       "id": "born_in_chaos_v1:mound_of_hounds",
+      "risks": [
+        "overworld_placement_risk",
+        "persistent_hounds",
+        "spawner"
+      ],
       "group": "bic_priority",
       "facts": {
         "set": {
@@ -1546,12 +1763,14 @@
             },
             "spawners": [
               {
+                "customRules": null,
                 "current": "born_in_chaos_v1:dread_hound",
                 "potentials": []
               }
             ],
             "loot": {},
             "filled": 0,
+            "stockedBlocks": {},
             "special": {},
             "villagers": []
           }
@@ -1561,9 +1780,14 @@
     {
       "verdict": "keep_overworld",
       "priority": "keep",
-      "summary": "IE 五职业村庄房：功能性建筑（工作站 POI），无刷怪/事件；代码注入原版村庄池且无数据包覆盖；屏蔽会破坏五职业自然生成。",
+      "summary": "职业房由村庄池注入，保留工作站和交易入口。",
       "id": "immersiveengineering:village/houses",
       "group": "ie_villager_houses",
+      "risks": [
+        "village_pool",
+        "workstation_poi",
+        "loot_table"
+      ],
       "facts": {
         "houses": [
           {
@@ -1571,6 +1795,7 @@
             "biome": "desert",
             "profession": "electrician",
             "workstation": "immersiveengineering:circuit_table",
+            "sha256": "0e744a7d1a9260400e9fe9f5321a9c489292e1a3d2e812365efb30ddcb263d8b",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -1595,6 +1820,7 @@
             "biome": "desert",
             "profession": "engineer",
             "workstation": "immersiveengineering:turntable",
+            "sha256": "2d7290fb44080509b29d83f4063a334808b45f43cce9f344336419a699a1eff6",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1619,6 +1845,7 @@
             "biome": "desert",
             "profession": "gunsmith",
             "workstation": "immersiveengineering:workbench",
+            "sha256": "3c6c2149aa6f08e7cc6288bd71b7f3c626e3a8c3efbf3e305ba436b4a0cdef51",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -1643,6 +1870,7 @@
             "biome": "desert",
             "profession": "machinist",
             "workstation": "immersiveengineering:craftingtable",
+            "sha256": "9de41c513e4425427cfb78c8906752e09914fa3e28906bde6c71789f0cbbb368",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1667,6 +1895,7 @@
             "biome": "desert",
             "profession": "outfitter",
             "workstation": "immersiveengineering:shader_banner",
+            "sha256": "fb5ea5f11ce1c24d1cda0c2a70281354537842b84b2ceaf3fa3d20a8c18dabbb",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1691,6 +1920,7 @@
             "biome": "plains",
             "profession": "electrician",
             "workstation": "immersiveengineering:circuit_table",
+            "sha256": "726a8e503c74eab213536fc166840ec4f73bbf8ccf2ea520e2a12ca1c14e9829",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -1715,6 +1945,7 @@
             "biome": "plains",
             "profession": "engineer",
             "workstation": "immersiveengineering:turntable",
+            "sha256": "4c43062d2c241ce265013df59e69f04464fb5df98f1a4bb34e741f28e9c90afe",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1739,6 +1970,7 @@
             "biome": "plains",
             "profession": "gunsmith",
             "workstation": "immersiveengineering:workbench",
+            "sha256": "d012547e3250eca4beb9b409763a9fcdb7f33f51eac58ddad98b72a897a3da6d",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -1763,6 +1995,7 @@
             "biome": "plains",
             "profession": "machinist",
             "workstation": "immersiveengineering:craftingtable",
+            "sha256": "849f49ac31c56f172f93872c7174beb2b34b874b3d2aac5c9df97fca22c2d18c",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1787,6 +2020,7 @@
             "biome": "plains",
             "profession": "outfitter",
             "workstation": "immersiveengineering:shader_banner",
+            "sha256": "1f4dbb5ffa9787d40d329d68904c9504d2fde7f26d5f8514f80966b563df24ef",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1811,6 +2045,7 @@
             "biome": "savanna",
             "profession": "electrician",
             "workstation": "immersiveengineering:circuit_table",
+            "sha256": "2dfb65949dbab9989e9668b150be4abb4ff56c8937a47db28b26400db2163c6a",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -1835,6 +2070,7 @@
             "biome": "savanna",
             "profession": "engineer",
             "workstation": "immersiveengineering:turntable",
+            "sha256": "8b10cd87d7d25c85c52c91bac7f8f064682a6912ee888d70e91640252c5689ff",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1859,6 +2095,7 @@
             "biome": "savanna",
             "profession": "gunsmith",
             "workstation": "immersiveengineering:workbench",
+            "sha256": "1b6b1285bd6be05296766aa7ad19c22534ddf71b416dabc64b4a93394c730bda",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -1883,6 +2120,7 @@
             "biome": "savanna",
             "profession": "machinist",
             "workstation": "immersiveengineering:craftingtable",
+            "sha256": "10740e2e045e8a2ce44204548c8694864687e8a7886555cd8dbe13c4152af2b3",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1907,6 +2145,7 @@
             "biome": "savanna",
             "profession": "outfitter",
             "workstation": "immersiveengineering:shader_banner",
+            "sha256": "421c79e01a3f9b4ac6ecd40f65deb954c073216556989cd817e2e7eb1c890697",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1931,6 +2170,7 @@
             "biome": "snowy",
             "profession": "electrician",
             "workstation": "immersiveengineering:circuit_table",
+            "sha256": "426e0052d1ec3edbd4994bd2afe1886632d60dfe19a56ec677d54482609d7518",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -1955,6 +2195,7 @@
             "biome": "snowy",
             "profession": "engineer",
             "workstation": "immersiveengineering:turntable",
+            "sha256": "9dff6491fb3d45e1971aeadca4e7262cfb5a1647a3e86a9167dd63838b040e7e",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -1979,6 +2220,7 @@
             "biome": "snowy",
             "profession": "gunsmith",
             "workstation": "immersiveengineering:workbench",
+            "sha256": "f3e258db8230bc1acdd725eb25fbed9f38679e71672b1834bd2dac7a290f7a8e",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -2003,6 +2245,7 @@
             "biome": "snowy",
             "profession": "machinist",
             "workstation": "immersiveengineering:craftingtable",
+            "sha256": "ff06bf3c824affe05841c57d08a239d84b4d35fad6d96a8dccb6a92119438ea2",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -2027,6 +2270,7 @@
             "biome": "snowy",
             "profession": "outfitter",
             "workstation": "immersiveengineering:shader_banner",
+            "sha256": "481f92b187f742fe2843421a9b705f8684c37ef0a63e1aecc06adcc3da371dd9",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -2051,6 +2295,7 @@
             "biome": "taiga",
             "profession": "electrician",
             "workstation": "immersiveengineering:circuit_table",
+            "sha256": "a4a68dfd9fa518241de2895392037421bfccc72fa101a7d24967f6dd543dbe82",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -2075,6 +2320,7 @@
             "biome": "taiga",
             "profession": "engineer",
             "workstation": "immersiveengineering:turntable",
+            "sha256": "2603423a7a5abf730701a518b3ba8b45c0ac4fbd5437f35796cd46355fa487ae",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -2099,6 +2345,7 @@
             "biome": "taiga",
             "profession": "gunsmith",
             "workstation": "immersiveengineering:workbench",
+            "sha256": "d606ac80f54c7911444824c90b15b9899274309fe33c9401632af0baba023d78",
             "hasWorkstation": true,
             "workstationCount": 2,
             "size": [
@@ -2123,6 +2370,7 @@
             "biome": "taiga",
             "profession": "machinist",
             "workstation": "immersiveengineering:craftingtable",
+            "sha256": "d474e531e42f1872ec0e2d28367aa4a006b253417ef4c13d328a014f1e304eb0",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
@@ -2147,6 +2395,7 @@
             "biome": "taiga",
             "profession": "outfitter",
             "workstation": "immersiveengineering:shader_banner",
+            "sha256": "be637f768db994579fa223181ed334c80057f85ade72d2352a2b09dc02dd5264",
             "hasWorkstation": true,
             "workstationCount": 1,
             "size": [
