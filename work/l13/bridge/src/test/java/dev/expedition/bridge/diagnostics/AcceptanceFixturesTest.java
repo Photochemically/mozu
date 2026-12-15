@@ -124,6 +124,13 @@ class AcceptanceFixturesTest {
         for(var f:AcceptanceFixtures.all()) {
             if(f.choice()==null)continue;
             var spec=f.choice().content();assertNotEquals("dimdoors:dungeon/upwards_t_treasure",spec.target());
+            if(spec.provider()==DungeonSpec.Provider.APOTHEOSIS) {
+                var pilot=ApoTowerPilot.forTarget(spec.target());
+                assertNotNull(pilot);
+                assertEquals(pilot.spec(),spec); // Pinned NBT, processor and loot checked by ApoTowerPilotTest.
+                assertEquals(NaturalEntryPlan.Type.WARPED,f.door());
+                continue;
+            }
             if(spec.provider()==DungeonSpec.Provider.BIC) {
                 var external=JsonParser.parseString(Files.readString(Path.of("../audit/bic-structures.json"))).getAsJsonObject();
                 var references=external.getAsJsonArray("structures").asList().stream().map(JsonElement::getAsJsonObject)

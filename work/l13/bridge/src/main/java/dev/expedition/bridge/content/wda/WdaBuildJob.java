@@ -271,7 +271,9 @@ final class WdaBuildJob {
                                 : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
                         keepEntity);
                 // Keep native block entities, entities, processors, jigsaw replacement and afterPlace behavior.
-                plan.start().placeInChunk(region,world.structureManager(),world.getChunkSource().getGenerator(),
+                if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
+                    tower.place(region,clip,RandomSource.create(portal.seed() ^ chunk.toLong()));
+                else plan.start().placeInChunk(region,world.structureManager(),world.getChunkSource().getGenerator(),
                         RandomSource.create(portal.seed() ^ chunk.toLong()),clip,chunk);
                 chunkPlacements++;
                 if(!advance()) {
@@ -350,7 +352,13 @@ final class WdaBuildJob {
             }
             if (stage == Stage.PERIMETER_ROUTE) {
                 for (int n = 0; n < 256 && (n == 0 || System.nanoTime() - started < budgetNanos); n++) {
-                    if (perimeterStep.getAsBoolean()) { stage = Stage.INDEX; rewind(); break; }
+                    if (perimeterStep.getAsBoolean()) {
+                        if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
+                            ApoTowerFrames.attach(world,tower.frames(),tower.origin(),tower.rotation(),portal.destination().bounds());
+                        stage = Stage.INDEX;
+                        rewind();
+                        break;
+                    }
                 }
                 return;
             }

@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-15 [神化塔隔离开发](PROGRESS.md#apo-pilot-20261215)。复核并行的建筑刷怪审查后再合入。四扇神化门的[合测顺序](work/l13/EXTERNAL_STRUCTURES.md#神化塔合测)从针叶塔开始，尚未安装或实机。
+
 2026-12-15 [黑暗塔与建筑审查合入](PROGRESS.md#structure-merge-20261215)。查看[汉化合测](work/integration/localization/HANDOFF.md#合测)、[三座 BiC 建筑验收](work/l13/EXTERNAL_STRUCTURES.md#下次合测)和[接力顺序](NEXT_TASK.md)。未安装或实机，暂不开放正式地牢池和自然入口。
 
 2026-12-15 [第二批汉化与商队试点合入](PROGRESS.md#zh-caravan-20261215)。[语言复核及合测](work/integration/localization/HANDOFF.md)、[商队验收门](work/l13/EXTERNAL_STRUCTURES.md)和[接力顺序](NEXT_TASK.md)。简中补译默认启用，商队仅供隔离验收。未安装。

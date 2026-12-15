@@ -1,6 +1,8 @@
 # 非 WDA 建筑接入
 
-2026-12-15 Born in Chaos 1.7.5 的平原马戏商队、平原瞭望塔、平原黑暗塔仅开放给隔离验收门 `bic_caravan_i`、`bic_lookout_iv`、`bic_dark_tower_v`。没有注册生产条目，没有调整自然入口和主世界建筑生成，没有安装或启动游戏。
+2026-12-15 [神化四塔](#神化塔隔离试点)与三座 BiC 建筑仅供隔离开发世界使用。
+
+Born in Chaos 1.7.5 的平原马戏商队、平原瞭望塔、平原黑暗塔仅开放给隔离验收门 `bic_caravan_i`、`bic_lookout_iv`、`bic_dark_tower_v`。没有注册生产条目，没有调整自然入口和主世界建筑生成，没有安装或启动游戏。
 
 ## 来源和范围
 
@@ -39,7 +41,34 @@
 
 - 离线回归读取原 NBT，用旋转、平移后的方块和模板实体位置验证通路与缺失反例。尚未运行服务端原生拼图、实体回调、随机战利品结算和跨维度传送。特别关注展示框旋转、箱子开盖、原生小丑行为及其他模组拦截。初次读取和模板对照开销也待实测。
 
+## 神化塔隔离试点
+
+Apotheosis 7.4.8 的四种原塔各有一个固定四级诡异门。等级用于对照，正式难度、生成概率与收益尚未决定。每次只选择一座原塔，沿用草地岛、外围出口、边狱判定、失败隔离和重入机制。主世界生成不变。上游证据见[原件迁移审查](structure-review/REPORT.md#神化塔)。
+
+| 验收门 | 结构 | 体积范围 | 箱子局部坐标 | 观察重点 |
+| --- | --- | --- | --- | --- |
+| `apo_spruce_iv` | `apotheosis:tower_spruce` | 11×25×11 | 3,16,6 | 针叶塔。先试普通箱，再移开箱顶原书架对照 |
+| `apo_leaf_iv` | `apotheosis:tower_leaf` | 9×25×9 | 4,23,4 | 繁茂塔。藤蔓通道、登高路线和顶层普通箱 |
+| `apo_main_iv` | `apotheosis:tower_main` | 9×31×9 | 6,19,5 | 石砖主塔。先查陷阱箱下方的书架和四块 TNT |
+| `apo_sand_iv` | `apotheosis:tower_sand` | 9×25×9 | 6,19,5 | 沙塔。入口朝向与主塔相反，二号展示框背衬为倒置楼梯 |
+
+### 生成与奖励边界
+
+- 只允许来源 `APOTHEOSIS` 的四组固定实例。正式目录拒绝入选。沿用原生拼图规划，分配前核对已加载的结构、单件尺寸、刚性投影、原处理器引用与实现类，以及结构、起始池、模板、处理器列表和箱子战利品表的文件指纹。冒险模块缺失导致资源不可用时拒绝生成。原结构集负责自然生成，不作为手动验收门的前置条件。
+- Forge 在区块裁剪前遍历模板实体，神化处理器会写入传入展示框的物品与挂点。桥接只在副本上调用原处理器，传入实际地牢维度，按实例种子和模板局部挂点各抽一次。允许原世界缓存保留上次处理生成的宝石与挂点，其余数据要与原件一致。每次规划均从原件取材。未生成有效宝石会在预留前中止，禁止改用主世界池或手填替代品。
+- 自带的 21 份宝石中有 13 份核心定义不限制维度且权重为正。Placebo 的维度匹配允许空集合。其余八份指定其他维度。数据包、神化动态注册表、稀有度和模组事件的实际结果仍需观察。原箱保留 `apotheosis:chests/tome_tower`，不会额外发宝石或指定词缀。
+- 私有方块模板按区块切片，保留原箱和机关。通路检查覆盖外围出口至塔门及门内净空，未证明能走完全塔。所有方块就位后才按旋转后的挂点和朝向挂四框，检查背衬、空间边界和实际插入结果。失败撤回本次已挂的框，实例按现有流程隔离。成功后由世界保存实体、物品、箱子和方块状态。重入不补框、不补箱。
+
+### 神化塔合测
+
+1. 并入已有隔离合测，不为这批单启游戏。开发世界每座新塔需一个实例名额，注意 32 个实例的上限。主世界空地按下文间隔执行 `/expedition test entrance apo_spruce_iv ~ ~ ~4`。留存 UUID，先查进度显示、塔门、登塔路线和外围出口。
+2. 逐层确认四个展示框各有一颗可取的宝石，没有脱落、悬空、重叠或地面额外掉落。记下种类和稀有度，取走其中一颗。核对箱顶书架与原箱，取一件物品。返回后重进，再保存重载，已取物品应保持缺失，其他三框应保持原样。
+3. 另选空地换用表中其他门名。先看繁茂塔，再对照主塔与沙塔。先查原箱与机关，再在隔离世界观察开箱结果，记录是否触发及方块变化。不能从模板布局推断一定引爆。与原版模组世界对照时保持相同游戏规则。观察沙塔楼梯背衬在区块重载后是否仍可挂框。
+4. 出现缺框、丢宝石、门洞封死或生成失败时，先导出 `/expedition audit snapshot <实例UUID>`，保留实例和本机报告。快照用于核对来源、目标、状态和锚点。展示框内容、箱子和登塔路线需实地确认。
+
 ## 离线复现
+
+神化塔原件测试需把 `MOZU_APO_JAR` 指向清单锁定的 Apotheosis 7.4.8。更换本地 JAR 或环境变量后，确保 Gradle 实际执行用例，检查 XML 里的跳过数。未配置时仅跳过依赖该原件的用例。
 
 在仓库根目录将 `MOZU_BIC_JAR` 设为清单中的本地文件，指纹必须匹配。以下命令只核对已提交结果。变更上游版本需重新审查，显式 `--write` 才会更新结构清单。缺少 JAR 时对应原件用例跳过，不能据此宣称通过。
 
@@ -48,7 +77,7 @@ node work/l13/audit-bic-structures.cjs
 node --test work/l13/audit-bic-structures.test.cjs work/l13/audit-lib.test.cjs
 ```
 
-在 `work/l13/bridge` 下用项目既有 JDK 17 与 Gradle 缓存运行 `gradlew.bat --offline test --tests "*CaravanPilotTest" --tests "*LookoutPilotTest" --tests "*DarkTowerPilotTest" --tests "*TowerSummonsTest" --tests "*BonescallerPhaseContractTest" --tests "*AcceptanceFixturesTest" --tests "*DungeonCatalogTest" verifyP2Mixins`。
+在 `work/l13/bridge` 下用项目既有 JDK 17 与 Gradle 缓存运行 `gradlew.bat --offline test --tests "*ApoTowerPilotTest" --tests "*CaravanPilotTest" --tests "*LookoutPilotTest" --tests "*DarkTowerPilotTest" --tests "*TowerSummonsTest" --tests "*BonescallerPhaseContractTest" --tests "*AcceptanceFixturesTest" --tests "*DungeonCatalogTest" verifyP2Mixins`。
 
 ## 下次合测
 

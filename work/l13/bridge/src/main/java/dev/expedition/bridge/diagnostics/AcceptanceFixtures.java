@@ -149,7 +149,15 @@ public final class AcceptanceFixtures {
     private static EncounterBudget.Config plain(EncounterBudget.Config c) {
         return new EncounterBudget.Config(c.budget(),c.roles(),c.retainedCost(),c.leadRole());
     }
+    private static Fixture tower(ApoTowerPilot tower,String description) {
+        return new Fixture(tower.gate,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,tower.spec()),256,
+                "神化 · "+description+"，四处宝石展示框与原箱");
+    }
     private static final List<Fixture> ALL=List.of(
+            tower(ApoTowerPilot.SPRUCE,"云杉塔"),
+            tower(ApoTowerPilot.LEAF,"藤蔓塔"),
+            tower(ApoTowerPilot.MAIN,"石砖塔，注意陷阱箱"),
+            tower(ApoTowerPilot.SAND,"砂岩塔，注意陷阱箱"),
             new Fixture(BicPilot.CARAVAN.gate,NaturalEntryPlan.Type.CHERRY,new DungeonCatalog.Choice(1,BicPilot.CARAVAN.spec()),256,
                     "Born in Chaos · 平原马戏商队，原生小丑、两匹僵尸马、熊猫、两只战利品箱及返回"),
             new Fixture(BicPilot.LOOKOUT.gate,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,BicPilot.LOOKOUT.spec()),256,
