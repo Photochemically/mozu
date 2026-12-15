@@ -1,0 +1,968 @@
+{
+  "schema": 1,
+  "rotationModel": {
+    "load": [
+      "Delay→spawnDelay",
+      "SpawnData→nextSpawnData(当前项)",
+      "SpawnPotentials→候选池"
+    ],
+    "firstBatch": "BiC 模板 Delay=0 → 首次尝试=当前项；Delay=-1 才先重抽候选",
+    "resetTriggers": [
+      "成功一批(flag)",
+      "附近同类≥MaxNearbyEntities",
+      "实体类型缺失"
+    ],
+    "noResetOn": "放置谓词反复失败（不调用 delay）",
+    "poolDraw": "delay() 按 SpawnPotentials 加权重抽，空池保留当前项"
+  },
+  "pocket": {
+    "dimension": "dimdoors:dungeon_pockets",
+    "biome": "dimdoors:dangerous_black_void",
+    "generator": "dimdoors:blank",
+    "type": "dimdoors:pocket",
+    "fixedTime": 6000,
+    "skylight": true,
+    "monsterBlockLightLimit": 0
+  },
+  "verification": {
+    "apotheosis": {
+      "block": "minecraft:spawner",
+      "implementation": "dev.shadowsoffire.apotheosis.spawn.spawner.ApothSpawnerTile$SpawnerLogicExt",
+      "failedPlacementAdvancesPool": false,
+      "initialDelayMinusOneResets": true,
+      "flags": [
+        "ignore_conditions",
+        "ignore_light"
+      ]
+    },
+    "forge": {
+      "forge": "1.20.1-47.4.10",
+      "predicates": {
+        "minecraft:cave_spider": "Monster.checkMonsterSpawnRules",
+        "minecraft:spider": "Monster.checkMonsterSpawnRules",
+        "minecraft:stray": "Stray.checkStraySpawnRules",
+        "minecraft:vex": "Monster.checkMonsterSpawnRules",
+        "minecraft:zombie": "Monster.checkMonsterSpawnRules"
+      },
+      "placementEvent": true,
+      "positionEvent": true
+    },
+    "bic": {
+      "born_in_chaos_v1:dread_hound": {
+        "id": "born_in_chaos_v1:dread_hound",
+        "entityClass": "DreadHoundEntity",
+        "classFound": true,
+        "placementRegistered": true,
+        "procedure": "DreadHoundSpProcedure",
+        "condition": {
+          "gamerule": "DREADHOUNDSPAWN",
+          "defaultEnabled": true,
+          "dimensionCheck": true,
+          "skyLightCheck": true,
+          "nonOverworldBiomes": []
+        },
+        "summons": [],
+        "conversion": null
+      },
+      "born_in_chaos_v1:dread_hound_not_despawn": {
+        "id": "born_in_chaos_v1:dread_hound_not_despawn",
+        "entityClass": "DreadHoundNotDespawnEntity",
+        "classFound": true,
+        "placementRegistered": false,
+        "procedure": null,
+        "condition": null,
+        "summons": [],
+        "conversion": null
+      },
+      "born_in_chaos_v1:dire_hound_leader": {
+        "id": "born_in_chaos_v1:dire_hound_leader",
+        "entityClass": "DireHoundLeaderEntity",
+        "classFound": true,
+        "placementRegistered": true,
+        "procedure": "DreadHoundSpProcedure",
+        "condition": {
+          "gamerule": "DREADHOUNDSPAWN",
+          "defaultEnabled": true,
+          "dimensionCheck": true,
+          "skyLightCheck": true,
+          "nonOverworldBiomes": []
+        },
+        "summons": [
+          {
+            "hook": "DireHoundLeadercallProcedure",
+            "to": "born_in_chaos_v1:dread_hound"
+          },
+          {
+            "hook": "DirehoundleaderspawnProcedure",
+            "to": "born_in_chaos_v1:dread_hound"
+          }
+        ],
+        "conversion": null
+      },
+      "born_in_chaos_v1:restless_spirit": {
+        "id": "born_in_chaos_v1:restless_spirit",
+        "entityClass": "RestlessSpiritEntity",
+        "classFound": true,
+        "placementRegistered": true,
+        "procedure": "RestlessSpiritNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+        "condition": {
+          "gamerule": "RESTLESSSPIRITSPAWN",
+          "defaultEnabled": true,
+          "dimensionCheck": true,
+          "skyLightCheck": true,
+          "nonOverworldBiomes": [
+            "minecraft:soul_sand_valley"
+          ]
+        },
+        "summons": [],
+        "conversion": null
+      },
+      "born_in_chaos_v1:baby_skeleton": {
+        "id": "born_in_chaos_v1:baby_skeleton",
+        "entityClass": "BabySkeletonEntity",
+        "classFound": true,
+        "placementRegistered": true,
+        "procedure": "BabySkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+        "condition": {
+          "gamerule": "BABYSKELETONSPAWN",
+          "defaultEnabled": true,
+          "dimensionCheck": true,
+          "skyLightCheck": true,
+          "nonOverworldBiomes": [
+            "minecraft:soul_sand_valley",
+            "minecraft:plains"
+          ]
+        },
+        "summons": [],
+        "conversion": null
+      },
+      "born_in_chaos_v1:decrepit_skeleton": {
+        "id": "born_in_chaos_v1:decrepit_skeleton",
+        "entityClass": "DecrepitSkeletonEntity",
+        "classFound": true,
+        "placementRegistered": true,
+        "procedure": "DecrepitSkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+        "condition": {
+          "gamerule": "DECREPITSKELETONSPAWN",
+          "defaultEnabled": true,
+          "dimensionCheck": true,
+          "skyLightCheck": true,
+          "nonOverworldBiomes": [
+            "minecraft:soul_sand_valley",
+            "minecraft:plains"
+          ]
+        },
+        "summons": [],
+        "conversion": null
+      },
+      "born_in_chaos_v1:firelight": {
+        "id": "born_in_chaos_v1:firelight",
+        "entityClass": "FirelightEntity",
+        "classFound": true,
+        "placementRegistered": true,
+        "procedure": "FirelightNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+        "condition": {
+          "gamerule": "FIRELIGHTSPAWN",
+          "defaultEnabled": true,
+          "dimensionCheck": false,
+          "skyLightCheck": false,
+          "nonOverworldBiomes": []
+        },
+        "summons": [],
+        "conversion": null
+      },
+      "born_in_chaos_v1:firelight_not_despawn": {
+        "id": "born_in_chaos_v1:firelight_not_despawn",
+        "entityClass": "FirelightNotDespawnEntity",
+        "classFound": true,
+        "placementRegistered": false,
+        "procedure": null,
+        "condition": null,
+        "summons": [],
+        "conversion": null
+      },
+      "born_in_chaos_v1:pumpkin_spirit": {
+        "id": "born_in_chaos_v1:pumpkin_spirit",
+        "entityClass": "PumpkinSpiritEntity",
+        "classFound": true,
+        "placementRegistered": false,
+        "procedure": null,
+        "condition": null,
+        "summons": [],
+        "conversion": {
+          "hook": "PumpkinSpiritPriObnovlieniiTaktaSushchnostiProcedure",
+          "when": "on_fire",
+          "to": "born_in_chaos_v1:seared_spirit_not_despawn",
+          "reason": "MOB_SUMMONED"
+        }
+      }
+    }
+  },
+  "cages": [
+    {
+      "id": "mound_of_hounds@2,0,3",
+      "structure": "born_in_chaos_v1:mound_of_hounds",
+      "pos": [
+        2,
+        0,
+        3
+      ],
+      "templateFacts": {
+        "current": "born_in_chaos_v1:dread_hound",
+        "customSpawnRules": null,
+        "potentials": [],
+        "initialDelay": 0
+      },
+      "phases": {
+        "first": [
+          {
+            "id": "born_in_chaos_v1:dread_hound",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ],
+        "afterReset": [
+          {
+            "id": "born_in_chaos_v1:dread_hound",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ]
+      },
+      "light": {
+        "blockOver4": 0,
+        "blockOver0": 0,
+        "openToSky": 41,
+        "total": 49,
+        "lanterns": []
+      },
+      "verdictWithoutPatch": [
+        {
+          "id": "born_in_chaos_v1:dread_hound",
+          "verdict": "rejected_dimension"
+        }
+      ],
+      "approaches": {
+        "A": {
+          "feasible": false,
+          "note": "谓词要求维度==主世界；无法按实例适配维度，除非全局改谓词（违反最小范围）"
+        },
+        "B1": {
+          "feasible": false,
+          "note": "唯一可用变体 dread_hound_not_despawn 不随距离消失→累积；违背保留普通猎犬与正常消失"
+        },
+        "B2": {
+          "feasible": true,
+          "note": "当前项加 custom_spawn_rules：保留普通猎犬、原版距离消失与亮度语义"
+        },
+        "C": {
+          "feasible": true,
+          "fallback": true,
+          "note": "保留原笼+有限遭遇需要 dread_hound 先过预算实体审查；失去可再生笼"
+        }
+      },
+      "recommendation": "custom_spawn_rules",
+      "patch": {
+        "kind": "custom_spawn_rules_on_spawn_data",
+        "scope": [
+          "single_cage",
+          "generating_instance",
+          "first_generation_only"
+        ],
+        "entity": "born_in_chaos_v1:dread_hound",
+        "contentMatch": {
+          "structure": "mound_of_hounds",
+          "pos": [
+            2,
+            0,
+            3
+          ],
+          "expectCurrent": "born_in_chaos_v1:dread_hound",
+          "expectPotentials": []
+        },
+        "customSpawnRules": {
+          "block_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 0
+          },
+          "sky_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 4
+          }
+        },
+        "patchPotentials": false,
+        "global": null,
+        "dimension": null,
+        "biome": null,
+        "allowAll": null,
+        "guards": [
+          "content_match_before_patch",
+          "skip_if_custom_rules_present",
+          "skip_if_ignore_flags_present",
+          "no_reapply_on_rejoin",
+          "no_template_change",
+          "no_potentials_patch"
+        ]
+      },
+      "criteria": {
+        "apotheosis": "ApothSpawnerTile 读档走原版 load（nextSpawnData=当前项）；SpawnerLogicExt.checkSpawnRules 优先读 SpawnData.m_186574_（自定义规则→块光/天光区间）；原件无 ignore_conditions/ignore_light；silk 等级配置搬运笼保留 tile NBT",
+        "moveAndDuplicate": "silk-touch 搬运保留补丁 NBT；非 silk 破坏即销毁（无复制）；搬到主世界的笼保持保守区间（不会在原始谓词不允许的位置生成）",
+        "accumulation": "全部使用普通实体（无持久化覆写→原版距离消失）；MaxNearbyEntities=6 是单次尝试的 AABB 检查而非总限（已核实）→ 累积由距离消失约束；不使用任何常驻变体",
+        "lootFarming": "monster_skin / monster_flesh / gnawed_bones（低阶材料，无进度关键物）",
+        "reload": "custom_spawn_rules 是 SpawnData 编解码字段→随 tile 存档；补丁只在首次生成写入，重进不重放",
+        "modDenials": "自定义规则跳过 SpawnPlacements.checkSpawnRules（谓词+放置事件层），但 Forge checkSpawnPositionSpawner 仍在两条路径后触发（PositionCheck 事件+Mob.checkSpawnRules+checkSpawnObstruction，binpatched 字节码已核实）→ 其他模组保留否决权；和平检查在分支之前"
+      },
+      "conservativeFailure": "补丁前核对内容（当前项/候选/无已有自定义规则/无神化改造标志）；任何不匹配或版本漂移→跳过补丁→笼保持原状（即现状的惰性笼），不尝试重建或重写",
+      "inGame": [
+        "笼生普通猎犬实际出怪",
+        "远离后按原版距离消失（32/128 规则）",
+        "重载后规则保留",
+        "神化 tile 读取自定义规则",
+        "DREADHOUNDSPAWN 不再门控该笼（记录偏差）"
+      ]
+    },
+    {
+      "id": "lookout_tower@4,10,4",
+      "structure": "born_in_chaos_v1:lookout_tower",
+      "pos": [
+        4,
+        10,
+        4
+      ],
+      "templateFacts": {
+        "current": "born_in_chaos_v1:restless_spirit",
+        "customSpawnRules": null,
+        "potentials": [],
+        "initialDelay": 0
+      },
+      "phases": {
+        "first": [
+          {
+            "id": "born_in_chaos_v1:restless_spirit",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ],
+        "afterReset": [
+          {
+            "id": "born_in_chaos_v1:restless_spirit",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ]
+      },
+      "light": {
+        "blockOver4": 18,
+        "blockOver0": 34,
+        "openToSky": 13,
+        "total": 49,
+        "lanterns": [
+          [
+            1,
+            5,
+            6
+          ],
+          [
+            2,
+            21,
+            2
+          ],
+          [
+            2,
+            21,
+            10
+          ],
+          [
+            10,
+            21,
+            2
+          ],
+          [
+            10,
+            21,
+            10
+          ],
+          [
+            6,
+            36,
+            6
+          ]
+        ]
+      },
+      "verdictWithoutPatch": [
+        {
+          "id": "born_in_chaos_v1:restless_spirit",
+          "verdict": "rejected_biome"
+        }
+      ],
+      "approaches": {
+        "A": {
+          "feasible": false,
+          "note": "非主世界分支仅允许灵魂沙峡谷；改岛群系会破坏桥接名册注入目标 dangerous_black_void 并引入下界群系环境"
+        },
+        "B1": {
+          "feasible": false,
+          "note": "无同内容非消失变体；换恼鬼/蜘蛛改变建筑内容"
+        },
+        "B2": {
+          "feasible": true,
+          "note": "当前项加 custom_spawn_rules；黑暗候选格出怪（塔内灯笼照亮部分候选格，自动折减）"
+        },
+        "C": {
+          "feasible": true,
+          "fallback": true,
+          "note": "有限遭遇需先过 P2 不安之魂生产审查（当前隔离中）"
+        }
+      },
+      "recommendation": "custom_spawn_rules",
+      "patch": {
+        "kind": "custom_spawn_rules_on_spawn_data",
+        "scope": [
+          "single_cage",
+          "generating_instance",
+          "first_generation_only"
+        ],
+        "entity": "born_in_chaos_v1:restless_spirit",
+        "contentMatch": {
+          "structure": "lookout_tower",
+          "pos": [
+            4,
+            10,
+            4
+          ],
+          "expectCurrent": "born_in_chaos_v1:restless_spirit",
+          "expectPotentials": []
+        },
+        "customSpawnRules": {
+          "block_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 0
+          },
+          "sky_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 4
+          }
+        },
+        "patchPotentials": false,
+        "global": null,
+        "dimension": null,
+        "biome": null,
+        "allowAll": null,
+        "guards": [
+          "content_match_before_patch",
+          "skip_if_custom_rules_present",
+          "skip_if_ignore_flags_present",
+          "no_reapply_on_rejoin",
+          "no_template_change",
+          "no_potentials_patch"
+        ]
+      },
+      "criteria": {
+        "apotheosis": "ApothSpawnerTile 读档走原版 load（nextSpawnData=当前项）；SpawnerLogicExt.checkSpawnRules 优先读 SpawnData.m_186574_（自定义规则→块光/天光区间）；原件无 ignore_conditions/ignore_light；silk 等级配置搬运笼保留 tile NBT",
+        "moveAndDuplicate": "silk-touch 搬运保留补丁 NBT；非 silk 破坏即销毁（无复制）；搬到主世界的笼保持保守区间（不会在原始谓词不允许的位置生成）",
+        "accumulation": "全部使用普通实体（无持久化覆写→原版距离消失）；MaxNearbyEntities=6 是单次尝试的 AABB 检查而非总限（已核实）→ 累积由距离消失约束；不使用任何常驻变体",
+        "lootFarming": "chain + ethereal_spirit（中阶材料，标注刷取面）",
+        "reload": "custom_spawn_rules 是 SpawnData 编解码字段→随 tile 存档；补丁只在首次生成写入，重进不重放",
+        "modDenials": "自定义规则跳过 SpawnPlacements.checkSpawnRules（谓词+放置事件层），但 Forge checkSpawnPositionSpawner 仍在两条路径后触发（PositionCheck 事件+Mob.checkSpawnRules+checkSpawnObstruction，binpatched 字节码已核实）→ 其他模组保留否决权；和平检查在分支之前"
+      },
+      "conservativeFailure": "补丁前核对内容（当前项/候选/无已有自定义规则/无神化改造标志）；任何不匹配或版本漂移→跳过补丁→笼保持原状（即现状的惰性笼），不尝试重建或重写",
+      "inGame": [
+        "笼生不安之魂",
+        "永久白昼下白昼退场被 P2 守卫抑制（SpiritVanishGuardMixin，待实机）",
+        "距离消失",
+        "灯笼照亮区域的折减"
+      ]
+    },
+    {
+      "id": "lookout_tower@3,31,6",
+      "structure": "born_in_chaos_v1:lookout_tower",
+      "pos": [
+        3,
+        31,
+        6
+      ],
+      "templateFacts": {
+        "current": "born_in_chaos_v1:restless_spirit",
+        "customSpawnRules": null,
+        "potentials": [
+          {
+            "id": "minecraft:vex",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ],
+        "initialDelay": 0
+      },
+      "phases": {
+        "first": [
+          {
+            "id": "born_in_chaos_v1:restless_spirit",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ],
+        "afterReset": [
+          {
+            "id": "minecraft:vex",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ]
+      },
+      "light": {
+        "blockOver4": 25,
+        "blockOver0": 40,
+        "openToSky": 16,
+        "total": 49,
+        "lanterns": [
+          [
+            1,
+            5,
+            6
+          ],
+          [
+            2,
+            21,
+            2
+          ],
+          [
+            2,
+            21,
+            10
+          ],
+          [
+            10,
+            21,
+            2
+          ],
+          [
+            10,
+            21,
+            10
+          ],
+          [
+            6,
+            36,
+            6
+          ]
+        ]
+      },
+      "verdictWithoutPatch": [
+        {
+          "id": "born_in_chaos_v1:restless_spirit",
+          "verdict": "rejected_biome"
+        }
+      ],
+      "approaches": {
+        "A": {
+          "feasible": false,
+          "note": "同底笼：灵魂沙峡谷分支不可按实例适配"
+        },
+        "B1": {
+          "feasible": false,
+          "note": "把当前项换成恼鬼会丢不安之魂；不换则停在被拒的当前项（谓词失败不重置，字节码已核实）"
+        },
+        "B2": {
+          "feasible": true,
+          "note": "只给当前项加 custom_spawn_rules：首批（Delay=0）出不安之魂→成功后重置→恼鬼按原版黑暗规则参与；候选表不动"
+        },
+        "C": {
+          "feasible": true,
+          "fallback": true,
+          "note": "同底笼；有限遭遇需 P2 审查"
+        }
+      },
+      "recommendation": "custom_spawn_rules_current_only",
+      "patch": {
+        "kind": "custom_spawn_rules_on_spawn_data",
+        "scope": [
+          "single_cage",
+          "generating_instance",
+          "first_generation_only"
+        ],
+        "entity": "born_in_chaos_v1:restless_spirit",
+        "contentMatch": {
+          "structure": "lookout_tower",
+          "pos": [
+            3,
+            31,
+            6
+          ],
+          "expectCurrent": "born_in_chaos_v1:restless_spirit",
+          "expectPotentials": [
+            "minecraft:vex"
+          ]
+        },
+        "customSpawnRules": {
+          "block_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 0
+          },
+          "sky_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 4
+          }
+        },
+        "patchPotentials": false,
+        "global": null,
+        "dimension": null,
+        "biome": null,
+        "allowAll": null,
+        "guards": [
+          "content_match_before_patch",
+          "skip_if_custom_rules_present",
+          "skip_if_ignore_flags_present",
+          "no_reapply_on_rejoin",
+          "no_template_change",
+          "no_potentials_patch"
+        ]
+      },
+      "criteria": {
+        "apotheosis": "ApothSpawnerTile 读档走原版 load（nextSpawnData=当前项）；SpawnerLogicExt.checkSpawnRules 优先读 SpawnData.m_186574_（自定义规则→块光/天光区间）；原件无 ignore_conditions/ignore_light；silk 等级配置搬运笼保留 tile NBT",
+        "moveAndDuplicate": "silk-touch 搬运保留补丁 NBT；非 silk 破坏即销毁（无复制）；搬到主世界的笼保持保守区间（不会在原始谓词不允许的位置生成）",
+        "accumulation": "全部使用普通实体（无持久化覆写→原版距离消失）；MaxNearbyEntities=6 是单次尝试的 AABB 检查而非总限（已核实）→ 累积由距离消失约束；不使用任何常驻变体",
+        "lootFarming": "chain + ethereal_spirit",
+        "reload": "custom_spawn_rules 是 SpawnData 编解码字段→随 tile 存档；补丁只在首次生成写入，重进不重放",
+        "modDenials": "自定义规则跳过 SpawnPlacements.checkSpawnRules（谓词+放置事件层），但 Forge checkSpawnPositionSpawner 仍在两条路径后触发（PositionCheck 事件+Mob.checkSpawnRules+checkSpawnObstruction，binpatched 字节码已核实）→ 其他模组保留否决权；和平检查在分支之前"
+      },
+      "conservativeFailure": "补丁前核对内容（当前项/候选/无已有自定义规则/无神化改造标志）；任何不匹配或版本漂移→跳过补丁→笼保持原状（即现状的惰性笼），不尝试重建或重写",
+      "inGame": [
+        "首批确为不安之魂（Delay=0 语义）",
+        "成功后重置换恼鬼",
+        "恼鬼按黑暗规则在开窗区域折减",
+        "重载后当前项规则保留"
+      ]
+    },
+    {
+      "id": "dark_tower@14,2,12",
+      "structure": "born_in_chaos_v1:dark_tower",
+      "pos": [
+        14,
+        2,
+        12
+      ],
+      "templateFacts": {
+        "current": "born_in_chaos_v1:baby_skeleton",
+        "customSpawnRules": null,
+        "potentials": [],
+        "initialDelay": 0
+      },
+      "phases": {
+        "first": [
+          {
+            "id": "born_in_chaos_v1:baby_skeleton",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ],
+        "afterReset": [
+          {
+            "id": "born_in_chaos_v1:baby_skeleton",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ]
+      },
+      "light": {
+        "blockOver4": 0,
+        "blockOver0": 0,
+        "openToSky": 0,
+        "total": 49,
+        "lanterns": [
+          [
+            16,
+            23,
+            11
+          ],
+          [
+            7,
+            25,
+            15
+          ],
+          [
+            5,
+            26,
+            7
+          ],
+          [
+            3,
+            29,
+            10
+          ],
+          [
+            10,
+            29,
+            3
+          ],
+          [
+            11,
+            29,
+            17
+          ],
+          [
+            17,
+            29,
+            9
+          ]
+        ]
+      },
+      "verdictWithoutPatch": [
+        {
+          "id": "born_in_chaos_v1:baby_skeleton",
+          "verdict": "rejected_biome"
+        }
+      ],
+      "approaches": {
+        "A": {
+          "feasible": false,
+          "note": "非主世界回退含 plains；改岛群系破坏名册注入目标与自然补刷假设"
+        },
+        "B1": {
+          "feasible": false,
+          "note": "baby_skeleton_minion 是受管仆从 ID（共享额度），不能放笼；ControlledBabySkeleton 非同内容"
+        },
+        "B2": {
+          "feasible": true,
+          "note": "当前项加 custom_spawn_rules；塔内全封闭无光源（0/49 亮、0/49 露天）→干净出怪"
+        },
+        "C": {
+          "feasible": true,
+          "fallback": true,
+          "note": "塔已有预算+首领召唤链，可接受笼不产怪；B2 仅恢复内容对等"
+        }
+      },
+      "recommendation": "custom_spawn_rules",
+      "patch": {
+        "kind": "custom_spawn_rules_on_spawn_data",
+        "scope": [
+          "single_cage",
+          "generating_instance",
+          "first_generation_only"
+        ],
+        "entity": "born_in_chaos_v1:baby_skeleton",
+        "contentMatch": {
+          "structure": "dark_tower",
+          "pos": [
+            14,
+            2,
+            12
+          ],
+          "expectCurrent": "born_in_chaos_v1:baby_skeleton",
+          "expectPotentials": []
+        },
+        "customSpawnRules": {
+          "block_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 0
+          },
+          "sky_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 4
+          }
+        },
+        "patchPotentials": false,
+        "global": null,
+        "dimension": null,
+        "biome": null,
+        "allowAll": null,
+        "guards": [
+          "content_match_before_patch",
+          "skip_if_custom_rules_present",
+          "skip_if_ignore_flags_present",
+          "no_reapply_on_rejoin",
+          "no_template_change",
+          "no_potentials_patch"
+        ]
+      },
+      "criteria": {
+        "apotheosis": "ApothSpawnerTile 读档走原版 load（nextSpawnData=当前项）；SpawnerLogicExt.checkSpawnRules 优先读 SpawnData.m_186574_（自定义规则→块光/天光区间）；原件无 ignore_conditions/ignore_light；silk 等级配置搬运笼保留 tile NBT",
+        "moveAndDuplicate": "silk-touch 搬运保留补丁 NBT；非 silk 破坏即销毁（无复制）；搬到主世界的笼保持保守区间（不会在原始谓词不允许的位置生成）",
+        "accumulation": "全部使用普通实体（无持久化覆写→原版距离消失）；MaxNearbyEntities=6 是单次尝试的 AABB 检查而非总限（已核实）→ 累积由距离消失约束；不使用任何常驻变体",
+        "lootFarming": "无掉落表（零刷取风险）",
+        "reload": "custom_spawn_rules 是 SpawnData 编解码字段→随 tile 存档；补丁只在首次生成写入，重进不重放",
+        "modDenials": "自定义规则跳过 SpawnPlacements.checkSpawnRules（谓词+放置事件层），但 Forge checkSpawnPositionSpawner 仍在两条路径后触发（PositionCheck 事件+Mob.checkSpawnRules+checkSpawnObstruction，binpatched 字节码已核实）→ 其他模组保留否决权；和平检查在分支之前"
+      },
+      "conservativeFailure": "补丁前核对内容（当前项/候选/无已有自定义规则/无神化改造标志）；任何不匹配或版本漂移→跳过补丁→笼保持原状（即现状的惰性笼），不尝试重建或重写",
+      "inGame": [
+        "笼生幼年骷髅（与受管仆从 ID 不同，额度无关）",
+        "黑暗室内出怪率",
+        "重载后规则保留"
+      ]
+    },
+    {
+      "id": "dark_tower@6,9,8",
+      "structure": "born_in_chaos_v1:dark_tower",
+      "pos": [
+        6,
+        9,
+        8
+      ],
+      "templateFacts": {
+        "current": "born_in_chaos_v1:decrepit_skeleton",
+        "customSpawnRules": null,
+        "potentials": [],
+        "initialDelay": 0
+      },
+      "phases": {
+        "first": [
+          {
+            "id": "born_in_chaos_v1:decrepit_skeleton",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ],
+        "afterReset": [
+          {
+            "id": "born_in_chaos_v1:decrepit_skeleton",
+            "weight": 1,
+            "customSpawnRules": null
+          }
+        ]
+      },
+      "light": {
+        "blockOver4": 0,
+        "blockOver0": 0,
+        "openToSky": 0,
+        "total": 49,
+        "lanterns": [
+          [
+            16,
+            23,
+            11
+          ],
+          [
+            7,
+            25,
+            15
+          ],
+          [
+            5,
+            26,
+            7
+          ],
+          [
+            3,
+            29,
+            10
+          ],
+          [
+            10,
+            29,
+            3
+          ],
+          [
+            11,
+            29,
+            17
+          ],
+          [
+            17,
+            29,
+            9
+          ]
+        ]
+      },
+      "verdictWithoutPatch": [
+        {
+          "id": "born_in_chaos_v1:decrepit_skeleton",
+          "verdict": "rejected_biome"
+        }
+      ],
+      "approaches": {
+        "A": {
+          "feasible": false,
+          "note": "同幼年骷髅：plains 回退不可按实例适配"
+        },
+        "B1": {
+          "feasible": false,
+          "note": "无同内容变体"
+        },
+        "B2": {
+          "feasible": true,
+          "note": "当前项加 custom_spawn_rules；塔内全封闭黑暗→干净出怪"
+        },
+        "C": {
+          "feasible": true,
+          "fallback": true,
+          "note": "同上"
+        }
+      },
+      "recommendation": "custom_spawn_rules",
+      "patch": {
+        "kind": "custom_spawn_rules_on_spawn_data",
+        "scope": [
+          "single_cage",
+          "generating_instance",
+          "first_generation_only"
+        ],
+        "entity": "born_in_chaos_v1:decrepit_skeleton",
+        "contentMatch": {
+          "structure": "dark_tower",
+          "pos": [
+            6,
+            9,
+            8
+          ],
+          "expectCurrent": "born_in_chaos_v1:decrepit_skeleton",
+          "expectPotentials": []
+        },
+        "customSpawnRules": {
+          "block_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 0
+          },
+          "sky_light_limit": {
+            "min_inclusive": 0,
+            "max_inclusive": 4
+          }
+        },
+        "patchPotentials": false,
+        "global": null,
+        "dimension": null,
+        "biome": null,
+        "allowAll": null,
+        "guards": [
+          "content_match_before_patch",
+          "skip_if_custom_rules_present",
+          "skip_if_ignore_flags_present",
+          "no_reapply_on_rejoin",
+          "no_template_change",
+          "no_potentials_patch"
+        ]
+      },
+      "criteria": {
+        "apotheosis": "ApothSpawnerTile 读档走原版 load（nextSpawnData=当前项）；SpawnerLogicExt.checkSpawnRules 优先读 SpawnData.m_186574_（自定义规则→块光/天光区间）；原件无 ignore_conditions/ignore_light；silk 等级配置搬运笼保留 tile NBT",
+        "moveAndDuplicate": "silk-touch 搬运保留补丁 NBT；非 silk 破坏即销毁（无复制）；搬到主世界的笼保持保守区间（不会在原始谓词不允许的位置生成）",
+        "accumulation": "全部使用普通实体（无持久化覆写→原版距离消失）；MaxNearbyEntities=6 是单次尝试的 AABB 检查而非总限（已核实）→ 累积由距离消失约束；不使用任何常驻变体",
+        "lootFarming": "bone + shattered_skull（低阶，刷取风险低）",
+        "reload": "custom_spawn_rules 是 SpawnData 编解码字段→随 tile 存档；补丁只在首次生成写入，重进不重放",
+        "modDenials": "自定义规则跳过 SpawnPlacements.checkSpawnRules（谓词+放置事件层），但 Forge checkSpawnPositionSpawner 仍在两条路径后触发（PositionCheck 事件+Mob.checkSpawnRules+checkSpawnObstruction，binpatched 字节码已核实）→ 其他模组保留否决权；和平检查在分支之前"
+      },
+      "conservativeFailure": "补丁前核对内容（当前项/候选/无已有自定义规则/无神化改造标志）；任何不匹配或版本漂移→跳过补丁→笼保持原状（即现状的惰性笼），不尝试重建或重写",
+      "inGame": [
+        "笼生衰朽骷髅",
+        "重载后规则保留"
+      ]
+    }
+  ],
+  "policy": {
+    "ranges": {
+      "block_light_limit": {
+        "min_inclusive": 0,
+        "max_inclusive": 0
+      },
+      "sky_light_limit": {
+        "min_inclusive": 0,
+        "max_inclusive": 4
+      }
+    },
+    "guards": [
+      "content_match_before_patch",
+      "skip_if_custom_rules_present",
+      "skip_if_ignore_flags_present",
+      "no_reapply_on_rejoin",
+      "no_template_change",
+      "no_potentials_patch"
+    ]
+  }
+}
