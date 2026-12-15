@@ -1,7 +1,7 @@
 {
  "date": "2026-12-15",
- "scope": "Opt-in per-instance block spawner observation. No changes to entity choices, spawn policy, saves or production switches.",
- "batchReceipt": "cage-observation-build.json",
+ "scope": "Original BiC spawner adaptation on four first-build tower sites in isolated pilot fixtures. Independent non-portable ledger v1. Hound mound deferred. No production switch changes.",
+ "batchReceipt": "tower-cage-compat-build.json",
  "baseCommit": "48df865",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
@@ -9,8 +9,8 @@
  "build": "SUCCESS",
  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1474124,
- "sha256": "3ebcdfd81eb792b7caddd4beec5e3596be2d40ae01a91d031a8ddeab1dae01e4",
+ "bytes": 1491040,
+ "sha256": "2bf6c5b3a0e827c437042fd96bb8fe57a31f2f490d614ed959844a7986320d8e",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
@@ -34,10 +34,10 @@
   "namedLightningCalls": 3,
   "towerPhase": 1,
   "towerSummons": 7,
-  "cageNamedTargets": 3,
-  "cageNamedLinks": 8,
-  "cageSrgTargets": 4,
-  "cageSrgLinks": 13
+  "cageNamedTargets": 4,
+  "cageNamedLinks": 10,
+  "cageSrgTargets": 8,
+  "cageSrgLinks": 18
  },
  "acceptance": {
   "gates": [
@@ -48,18 +48,20 @@
   "runtimeVerified": false
  },
  "sourceAudit": {
-  "report": "../structure-spawn-review/REPORT.md",
-  "manifest": "../structure-spawn-review/structure-spawn-review.json",
-  "manifestSha256": "e969396abcbb1d73d46c61a6216e3d2716708cd0ca1cfa7d3f4729b7cc721338",
-  "nodeTests": 23,
-  "cages": 12,
+  "report": "../structure-spawn-compat/REPORT.md",
+  "manifest": "../structure-spawn-compat/structure-spawn-compat.json",
+  "manifestSha256": "4e658d3796214b4fbd8d482eb7d17f1b3535d234d5408163cb7cf2495987296c",
+  "nodeTests": 39,
+  "baselineCages": 12,
   "blockedInitialPredicates": 5,
+  "isolatedSites": 4,
+  "deferred": 1,
   "runtimeSpawnsObserved": false
  },
  "validationMode": "offline",
  "validationRuns": {
-  "fullBuild": 983,
-  "distinctPassed": 983
+  "fullBuild": 994,
+  "distinctPassed": 994
  },
  "buildLogLocalOnly": true,
  "packagedCatalogFilesChecked": 33,
@@ -67,8 +69,8 @@
  "installed": false,
  "runtimeTested": false,
  "totals": {
-  "classes": 179,
-  "tests": 983,
+  "classes": 180,
+  "tests": 994,
   "failures": 0,
   "errors": 0,
   "skipped": 0
@@ -245,6 +247,10 @@
   {
    "name": "dev.expedition.bridge.content.wda.ThornbornAuditTest",
    "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.TowerCageTest",
+   "tests": 11
   },
   {
    "name": "dev.expedition.bridge.content.wda.TreeHouseAuditTest",
@@ -790,5 +796,9 @@
    "name": "dev.expedition.bridge.worldgen.NaturalEntranceSiteRulesTest",
    "tests": 12
   }
+ ],
+ "parents": [
+  "3595225",
+  "6057871"
  ]
 }

@@ -1,0 +1,372 @@
+{
+  "schema": 2,
+  "sha256": {
+    "BIC": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+    "DD": "ee8193a36d07827e52d540a81d07460e3b47a0bda6366adef1873d9b02a83b52",
+    "APO": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da"
+  },
+  "pocket": {
+    "dimension": "dimdoors:dungeon_pockets",
+    "biome": "dimdoors:dangerous_black_void",
+    "generator": "dimdoors:blank",
+    "type": "dimdoors:pocket",
+    "fixedTime": 6000,
+    "skylight": true,
+    "monsterBlockLightLimit": 0
+  },
+  "branchChecks": {
+    "resetCallsPerImplementation": 6,
+    "customRulesSkipMobCheck": true,
+    "apothCustomRulesSkipObstruction": true,
+    "apotheosisCanCarryTile": true,
+    "fixedTimeIsDay": false,
+    "babySkeletonBaseXp": 3
+  },
+  "transitions": {
+    "resets": [
+      "initial_minus_one",
+      "missing_type",
+      "load_failed",
+      "nearby_cap",
+      "try_add_false",
+      "batch_flag"
+    ],
+    "retry": [
+      "collision",
+      "placement_denied",
+      "position_denied",
+      "custom_light_denied"
+    ]
+  },
+  "cages": [
+    {
+      "id": "mound_of_hounds@2,0,3",
+      "originalVerdict": "rejected_dimension",
+      "patch": {
+        "site": "mound_of_hounds@2,0,3",
+        "gate": null,
+        "action": "defer_no_fixture",
+        "scope": [],
+        "contentMatch": {
+          "template": "born_in_chaos_v1:mound_of_hounds",
+          "pos": [
+            2,
+            0,
+            3
+          ],
+          "original": {
+            "id": "minecraft:mob_spawner",
+            "Delay": 0,
+            "MinSpawnDelay": 200,
+            "MaxSpawnDelay": 800,
+            "SpawnCount": 4,
+            "MaxNearbyEntities": 6,
+            "RequiredPlayerRange": 16,
+            "SpawnRange": 4,
+            "SpawnData": {
+              "entity": {
+                "id": "born_in_chaos_v1:dread_hound"
+              }
+            },
+            "SpawnPotentials": []
+          }
+        },
+        "gamerule": "DREADHOUNDSPAWN",
+        "guards": [
+          "never_write_spawn_rules",
+          "retain_placement_event",
+          "reject_modified_tile",
+          "revoke_on_removal",
+          "ordinary_entity_only",
+          "no_claim_of_success_from_reset"
+        ]
+      },
+      "candidateSupport": {
+        "min": [
+          -2,
+          -1,
+          -1
+        ],
+        "max": [
+          6,
+          1,
+          7
+        ],
+        "blocks": 243,
+        "distribution": "triangular_xz_uniform_y",
+        "light": "measure_at_actual_attempt",
+        "collision": "runtime_only"
+      },
+      "observedInGame": false
+    },
+    {
+      "id": "lookout_tower@4,10,4",
+      "originalVerdict": "rejected_biome",
+      "patch": {
+        "site": "lookout_tower@4,10,4",
+        "gate": "bic_lookout_iv",
+        "action": "scoped_bic_geography",
+        "scope": [
+          "first_build_binding",
+          "ready_original_tile",
+          "same_instance_candidate",
+          "one_spawner_call"
+        ],
+        "contentMatch": {
+          "template": "born_in_chaos_v1:lookout_tower",
+          "pos": [
+            4,
+            10,
+            4
+          ],
+          "original": {
+            "id": "minecraft:mob_spawner",
+            "Delay": 0,
+            "MinSpawnDelay": 200,
+            "MaxSpawnDelay": 800,
+            "SpawnCount": 4,
+            "MaxNearbyEntities": 6,
+            "RequiredPlayerRange": 16,
+            "SpawnRange": 4,
+            "SpawnData": {
+              "entity": {
+                "id": "born_in_chaos_v1:restless_spirit"
+              }
+            },
+            "SpawnPotentials": []
+          }
+        },
+        "gamerule": "RESTLESSSPIRITSPAWN",
+        "guards": [
+          "never_write_spawn_rules",
+          "retain_placement_event",
+          "reject_modified_tile",
+          "revoke_on_removal",
+          "ordinary_entity_only",
+          "no_claim_of_success_from_reset"
+        ]
+      },
+      "candidateSupport": {
+        "min": [
+          0,
+          9,
+          0
+        ],
+        "max": [
+          8,
+          11,
+          8
+        ],
+        "blocks": 243,
+        "distribution": "triangular_xz_uniform_y",
+        "light": "measure_at_actual_attempt",
+        "collision": "runtime_only"
+      },
+      "observedInGame": false
+    },
+    {
+      "id": "lookout_tower@3,31,6",
+      "originalVerdict": "rejected_biome",
+      "patch": {
+        "site": "lookout_tower@3,31,6",
+        "gate": "bic_lookout_iv",
+        "action": "scoped_bic_geography",
+        "scope": [
+          "first_build_binding",
+          "ready_original_tile",
+          "same_instance_candidate",
+          "one_spawner_call"
+        ],
+        "contentMatch": {
+          "template": "born_in_chaos_v1:lookout_tower",
+          "pos": [
+            3,
+            31,
+            6
+          ],
+          "original": {
+            "id": "minecraft:mob_spawner",
+            "Delay": 0,
+            "MinSpawnDelay": 200,
+            "MaxSpawnDelay": 800,
+            "SpawnCount": 4,
+            "MaxNearbyEntities": 6,
+            "RequiredPlayerRange": 16,
+            "SpawnRange": 4,
+            "SpawnData": {
+              "entity": {
+                "id": "born_in_chaos_v1:restless_spirit"
+              }
+            },
+            "SpawnPotentials": [
+              {
+                "weight": 1,
+                "data": {
+                  "entity": {
+                    "id": "minecraft:vex"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "gamerule": "RESTLESSSPIRITSPAWN",
+        "guards": [
+          "never_write_spawn_rules",
+          "retain_placement_event",
+          "reject_modified_tile",
+          "revoke_on_removal",
+          "ordinary_entity_only",
+          "no_claim_of_success_from_reset"
+        ]
+      },
+      "candidateSupport": {
+        "min": [
+          -1,
+          30,
+          2
+        ],
+        "max": [
+          7,
+          32,
+          10
+        ],
+        "blocks": 243,
+        "distribution": "triangular_xz_uniform_y",
+        "light": "measure_at_actual_attempt",
+        "collision": "runtime_only"
+      },
+      "observedInGame": false
+    },
+    {
+      "id": "dark_tower@14,2,12",
+      "originalVerdict": "rejected_biome",
+      "patch": {
+        "site": "dark_tower@14,2,12",
+        "gate": "bic_dark_tower_v",
+        "action": "scoped_bic_geography",
+        "scope": [
+          "first_build_binding",
+          "ready_original_tile",
+          "same_instance_candidate",
+          "one_spawner_call"
+        ],
+        "contentMatch": {
+          "template": "born_in_chaos_v1:dark_tower",
+          "pos": [
+            14,
+            2,
+            12
+          ],
+          "original": {
+            "id": "minecraft:mob_spawner",
+            "Delay": 0,
+            "MinSpawnDelay": 200,
+            "MaxSpawnDelay": 800,
+            "SpawnCount": 4,
+            "MaxNearbyEntities": 6,
+            "RequiredPlayerRange": 16,
+            "SpawnRange": 4,
+            "SpawnData": {
+              "entity": {
+                "id": "born_in_chaos_v1:baby_skeleton"
+              }
+            },
+            "SpawnPotentials": []
+          }
+        },
+        "gamerule": "BABYSKELETONSPAWN",
+        "guards": [
+          "never_write_spawn_rules",
+          "retain_placement_event",
+          "reject_modified_tile",
+          "revoke_on_removal",
+          "ordinary_entity_only",
+          "no_claim_of_success_from_reset"
+        ]
+      },
+      "candidateSupport": {
+        "min": [
+          10,
+          1,
+          8
+        ],
+        "max": [
+          18,
+          3,
+          16
+        ],
+        "blocks": 243,
+        "distribution": "triangular_xz_uniform_y",
+        "light": "measure_at_actual_attempt",
+        "collision": "runtime_only"
+      },
+      "observedInGame": false
+    },
+    {
+      "id": "dark_tower@6,9,8",
+      "originalVerdict": "rejected_biome",
+      "patch": {
+        "site": "dark_tower@6,9,8",
+        "gate": "bic_dark_tower_v",
+        "action": "scoped_bic_geography",
+        "scope": [
+          "first_build_binding",
+          "ready_original_tile",
+          "same_instance_candidate",
+          "one_spawner_call"
+        ],
+        "contentMatch": {
+          "template": "born_in_chaos_v1:dark_tower",
+          "pos": [
+            6,
+            9,
+            8
+          ],
+          "original": {
+            "id": "minecraft:mob_spawner",
+            "Delay": 0,
+            "MinSpawnDelay": 200,
+            "MaxSpawnDelay": 800,
+            "SpawnCount": 4,
+            "MaxNearbyEntities": 6,
+            "RequiredPlayerRange": 16,
+            "SpawnRange": 4,
+            "SpawnData": {
+              "entity": {
+                "id": "born_in_chaos_v1:decrepit_skeleton"
+              }
+            },
+            "SpawnPotentials": []
+          }
+        },
+        "gamerule": "DECREPITSKELETONSPAWN",
+        "guards": [
+          "never_write_spawn_rules",
+          "retain_placement_event",
+          "reject_modified_tile",
+          "revoke_on_removal",
+          "ordinary_entity_only",
+          "no_claim_of_success_from_reset"
+        ]
+      },
+      "candidateSupport": {
+        "min": [
+          2,
+          8,
+          4
+        ],
+        "max": [
+          10,
+          10,
+          12
+        ],
+        "blocks": 243,
+        "distribution": "triangular_xz_uniform_y",
+        "light": "measure_at_actual_attempt",
+        "collision": "runtime_only"
+      },
+      "observedInGame": false
+    }
+  ]
+}

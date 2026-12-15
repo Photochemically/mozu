@@ -21,14 +21,20 @@ final class CageWeave {
                 (named?"getOrCreateNextSpawnData":"m_253144_")+"#cageCurrent",
                 (named?"setNextSpawnData":"m_142667_")+"#cageNext",
                 tick+"#cageAttempt",tick+(named?"#cageCheckDev":"#cageCheck"),delay+"#cageReset"));
-        targets.put("net.minecraftforge.event.ForgeEventFactory",List.of("checkSpawnPositionSpawner#cagePosition"));
+        targets.put("net.minecraftforge.event.ForgeEventFactory",List.of("checkSpawnPositionSpawner#cagePosition","checkSpawnPlacements#cageEndPredicate"));
         targets.put("net.minecraft.server.level.ServerLevel",List.of((named?"addEntity":"m_8872_")+"#added"));
         if(!named)targets.put("dev.shadowsoffire.apotheosis.spawn.spawner.ApothSpawnerTile$SpawnerLogicExt",
                 List.of("isActivated#cageActive",tick+"#cageAttempt",delay+"#cageReset",
                         "checkSpawnRules#cageCheck","checkSpawnPositionSpawner#cagePosition"));
+        targets.put("net.minecraft.world.level.chunk.LevelChunk",List.of((named?"setBlockState":"m_6978_")+"#cageRemoved"));
+        if(!named)for(String type:List.of("RestlessSpirit","BabySkeleton","DecrepitSkeleton"))
+            targets.put("net.mcreator.borninchaosv.procedures."+type+"NaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+                    List.of("execute#cageBiome"));
         var watch=provider.getClassNode(WATCH,false);
         var placement=watch.methods.stream().filter(h->h.name.equals("placement")).findFirst().orElseThrow();
-        if(calls(placement,"net/minecraft/world/entity/SpawnPlacements",named?"checkSpawnRules":"m_217074_")!=2)
+        if(calls(placement,"dev/expedition/bridge/content/wda/CagePredicate","evaluate")!=2 ||
+                watch.methods.stream().filter(h->h.name.startsWith("lambda$placement$")).mapToInt(h->
+                    calls(h,"net/minecraft/world/entity/SpawnPlacements",named?"checkSpawnRules":"m_217074_")).sum()!=2)
             throw new AssertionError("Expected one direct and one observed placement path");
         int links=0;
         for(var item:targets.entrySet()){
@@ -45,12 +51,16 @@ final class CageWeave {
                     if(!item.getValue().contains(key))throw new AssertionError("Unexpected injection "+key);
                     var handler=cls.methods.stream().filter(h->h.name.equals(call.name) && h.desc.equals(call.desc))
                             .findFirst().orElseThrow();
+                    if(key.endsWith("#cageBiome")){
+                        if(calls(handler,"dev/expedition/bridge/content/wda/CagePredicate","adapt")!=1
+                                || !afterChecksBeforeDimension(m,call))throw new AssertionError("Unsafe BiC injection: "+cls.name);
+                    }
                     if(key.endsWith("#added") && calls(handler,WATCH,"addition")!=1)
                         throw new AssertionError("Missing final admission observation");
                     if(key.contains("#cageCheck") && calls(handler,WATCH,"placement")!=1)
                         throw new AssertionError("Missing predicate delegation");
                     int count=found.merge(key,1,Integer::sum);
-                    if(count>1 && (key.endsWith("#cageAttempt") || key.contains("#cageCheck")))
+                    if(count>1 && (key.endsWith("#cageAttempt") || key.endsWith("#cageBiome") || key.contains("#cageCheck")))
                         throw new AssertionError("Duplicate injection "+key);
                 }
             }
@@ -59,6 +69,25 @@ final class CageWeave {
             links+=found.size();
         }
         System.out.println("Cage weave "+(named?"named":"SRG")+" verified "+targets.size()+" targets, "+links+" links");
+    }
+
+    private static boolean afterChecksBeforeDimension(MethodNode m,MethodInsnNode hook){
+        int sky=0,light=0,dimensions=0;
+        boolean gamerule=false,exclusion=false,seen=false;
+        for(var insn:m.instructions){
+            if(insn==hook) {
+                if(!gamerule || !exclusion || sky!=2 || light!=2 || dimensions!=0)return false;
+                seen=true;
+            }
+            if(insn instanceof LdcInsnNode ldc && "mushroom_fields".equals(ldc.cst))exclusion=true;
+            if(insn instanceof MethodInsnNode c){
+                if(c.name.equals("m_46207_"))gamerule=true;
+                if(c.name.equals("m_46861_"))sky++;
+                if(c.name.equals("m_46803_"))light++;
+                if(c.name.equals("m_46472_") && c.owner.equals("net/minecraft/world/level/Level"))dimensions++;
+            }
+        }
+        return seen && dimensions==1;
     }
 
     private static int calls(MethodNode method,String owner,String name){

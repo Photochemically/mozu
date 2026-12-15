@@ -169,4 +169,51 @@ function verifyBic(file) {
   return result;
 }
 
-module.exports={verifyForge,verifyApotheosis,verifyBic,predicateFor};
+
+// Validate the branch structure used by the scoped tower adapter. No disassembly is persisted.
+function verifyScopedCages({forge,mods}) {
+  const base='net.minecraft.world.level.BaseSpawner', factory='net.minecraftforge.event.ForgeEventFactory';
+  const level='net.minecraft.world.level.Level', server='net.minecraft.server.level.ServerLevel';
+  const mc=inspect(forge,[base,factory,level,server]);
+  const ext='dev.shadowsoffire.apotheosis.spawn.spawner.ApothSpawnerTile$SpawnerLogicExt';
+  const block='dev.shadowsoffire.apotheosis.spawn.spawner.ApothSpawnerBlock';
+  const apo=inspect(mods.APO.file,[ext,block]);
+  for(const [tick,load,add,delay] of [
+    [mc(base,'serverTick'),'loadEntityRecursive','tryAddFreshEntityWithPassengers','delay'],
+    [apo(ext,'m_151311_'),'m_20645_','m_8860_','m_151350_']
+  ]){
+    sequence(tick,load+':','ifnonnull',delay+':','return',delay+':',
+      add+':','ifne',delay+':','return','iconst_1','istore_3',delay+':');
+    assert.equal(tick.split('Method '+delay+':').length-1,6,'Unexpected timer reset path');
+  }
+  sequence(mc(server,'tryAddFreshEntityWithPassengers'),'Stream.anyMatch:','iconst_0','ireturn',
+    'addFreshEntityWithPassengers:','iconst_1','ireturn');
+  sequence(mc(base,'serverTick'),'RandomSource.nextDouble:','RandomSource.nextDouble:','dsub','spawnRange:',
+    'double 0.5','iconst_3','RandomSource.nextInt:','iconst_1','isub','spawnRange:','double 0.5');
+  sequence(mc(level,'isDay'),'DimensionType.hasFixedTime:','ifne','skyDarken','iconst_1','iconst_0','ireturn');
+  sequence(apo(block,'m_49635_'),'spawnerSilkLevel:','getEnchantmentLevel:','String BlockEntityTag','m_187482_:');
+  sequence(apo(block,'m_6402_'),'String BlockEntityTag','m_142466_:');
+  // A custom rule jumps over Mob.checkSpawnRules. Presence of a method reference is not execution.
+  for (const [method,check,obstruction] of [
+    [mc(factory,'checkSpawnPositionSpawner'),'checkSpawnRules','checkSpawnObstruction'],
+    [apo(ext,'checkSpawnPositionSpawner'),'m_5545_','m_6914_']
+  ]) {
+    const target=method.match(/Optional\.isPresent:[^\n]+\n\d+: ifne\s+(\d+)/)?.[1];
+    assert.ok(target);
+    sequence(method,'PositionCheck.getResult:','Optional.isPresent:','Mob.'+check+':');
+    // Forge retains obstruction. Apotheosis jumps directly to the success constant.
+    if(check==='checkSpawnRules')sequence(method,'Mob.'+check+':','\n'+target+': aload','Mob.'+obstruction+':');
+    else sequence(method,'Mob.'+obstruction+':','\n'+target+': iconst_1');
+  }
+  const baby='net.mcreator.borninchaosv.entity.BabySkeletonEntity';
+  const spirit='net.mcreator.borninchaosv.procedures.SpiritGonProcedure';
+  const burn='net.mcreator.borninchaosv.procedures.RestlessSpiritPriObnovlieniiTaktaSushchnostiProcedure';
+  const bic=inspect(mods.BIC.file,[baby,spirit,burn]);
+  assert.match(bic(baby),/iconst_3\n\d+: putfield[^\n]+f_21364_:I/);
+  sequence(bic(spirit,'execute'),'Level.m_46461_:','ifeq','Entity.m_146870_:');
+  sequence(bic(burn,'execute'),'Level.m_46461_:','ifeq','Entity.m_20254_:');
+  return {resetCallsPerImplementation:6,customRulesSkipMobCheck:true,apothCustomRulesSkipObstruction:true,apotheosisCanCarryTile:true,
+    fixedTimeIsDay:false,babySkeletonBaseXp:3};
+}
+
+module.exports={verifyScopedCages,verifyForge,verifyApotheosis,verifyBic,predicateFor};

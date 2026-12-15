@@ -130,10 +130,14 @@ tasks.register('verifyP3Mixins', JavaExec) {
         args(named ? 'cages-named' : 'cages-srg')
         javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
         classpath = files(sourceSets.weave.output, named ? sourceSets.main.output : tasks.named('jar').flatMap { it.archiveFile },
-                          named ? [] : [apo,forge], configurations.testRuntimeClasspath)
+                          named ? [] : [apo,bic,forge], configurations.testRuntimeClasspath)
         doFirst {
             if (!named) {
                 def pins = new groovy.json.JsonSlurper().parse(file('../../mod-audit/manifest.json'))
+                def bicPin = pins.find { it.file.startsWith('born_in_chaos_') }.sha256
+                if (!bic.isFile() || !bicPin.equalsIgnoreCase(
+                        java.security.MessageDigest.getInstance('SHA-256').digest(bic.bytes).encodeHex().toString()))
+                    throw new GradleException('Missing or mismatched Born in Chaos 1.7.5 cage fixture')
                 def expected = pins.find { it.file.startsWith('Apotheosis-') }.sha256
                 if (!forge.isFile() || !apo.isFile() || !expected.equalsIgnoreCase(
                         java.security.MessageDigest.getInstance('SHA-256').digest(apo.bytes).encodeHex().toString()))

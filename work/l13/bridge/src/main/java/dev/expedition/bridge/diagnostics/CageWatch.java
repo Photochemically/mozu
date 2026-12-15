@@ -2,6 +2,8 @@ package dev.expedition.bridge.diagnostics;
 
 import com.google.gson.*;
 import dev.expedition.bridge.domain.PortalRecord;
+import dev.expedition.bridge.content.wda.CagePredicate;
+import dev.expedition.bridge.content.wda.TowerCages;
 import dev.expedition.bridge.portal.GoldPortalService;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import net.minecraft.commands.CommandSourceStack;
@@ -109,17 +111,21 @@ public final class CageWatch {
     public static boolean placement(Object source,EntityType<?> type,ServerLevelAccessor world,MobSpawnType reason,
                                     BlockPos pos,RandomSource random) {
         var c=source(source);
-        if(c==null || reason!=MobSpawnType.SPAWNER)return SpawnPlacements.checkSpawnRules(type,world,reason,pos,random);
+        var scope=TowerCages.resolve(source,type,world,reason,pos);
+        if(c==null || reason!=MobSpawnType.SPAWNER)
+            return CagePredicate.evaluate(scope,()->SpawnPlacements.checkSpawnRules(type,world,reason,pos,random));
         var w=window;
         var prior=w.check;
         var observation=new PlacementCall(type,world,pos,random);
         w.check=observation;
         boolean allowed;
         try {
-            allowed=SpawnPlacements.checkSpawnRules(type,world,reason,pos,random);
+            allowed=CagePredicate.evaluate(scope,()->SpawnPlacements.checkSpawnRules(type,world,reason,pos,random));
         } finally {
             w.check=prior;
         }
+        if(scope!=null && scope.adapted())c.count(id(type),Result.BIOME_ADAPTED);
+        if(scope!=null && scope.full())c.count(id(type),Result.INSTANCE_LIMIT);
         // Read the real light only in an already-loaded chunk. A modified cage can test synthetic light.
         boolean loaded=w.level.hasChunkAt(pos);
         c.check(id(type),observation.original(),allowed,point(pos),

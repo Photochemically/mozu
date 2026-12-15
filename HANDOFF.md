@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-15 [两塔原笼兼容进度](PROGRESS.md#tower-cage-20261215)、[五处决策](work/l13/structure-spawn-compat/REPORT.md)及[下次合测](NEXT_TASK.md)。旧塔不登记，未安装或实机。
+
 2026-12-15 [按笼观测进度](PROGRESS.md#cage-watch-20261215)及[两塔操作与快照字段](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)。接力先看[下一任务](NEXT_TASK.md)，未安装或实机。
 
 2026-12-15 [神化塔和建筑刷怪审查合入](PROGRESS.md#spawn-merge-20261215)。先看[刷怪笼判定和限制](work/l13/structure-spawn-review/REPORT.md)和[下一步](NEXT_TASK.md)。[神化塔合测](work/l13/EXTERNAL_STRUCTURES.md#神化塔合测)从针叶塔开始，尚未安装或实机。

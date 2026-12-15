@@ -1,6 +1,6 @@
-# 下一任务 · 复核五处刷怪笼兼容方案，合并验证两塔
+# 下一任务 · 两塔原笼与神化四塔低频合测
 
-2026-12-15 [按笼观测](PROGRESS.md#cage-watch-20261215)已有离线实现。下一步复核 DeepSeek 并行研究的五处受阻笼方案，逐处对照[原件审查](work/l13/structure-spawn-review/REPORT.md)，保留游戏规则、亮度、上限和其他模组的否决。实机前不全局放宽条件，不把常驻怪作为无限补刷来源，猎犬丘继续暂缓。先收集两塔原笼的[观测快照](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)，与神化四塔合测。尚未安装，正式池与自然入口保持关闭。
+2026-12-15 [五笼复核及四处原笼兼容](PROGRESS.md#tower-cage-20261215)已完成离线验证。[合测步骤](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)要求两扇新建的隔离门。旧塔没有登记，仅作负对照。先查光照、BIOME_ADAPTED、事件改判和实际入场，再验重载与搬运失效。猎犬丘未接入，先不开放正式池或自然入口。此次没有单独启动游戏。
 
 2026-12-15 [汉化与合入状态](PROGRESS.md#zh-review-20261215)、[堡垒试点进度](PROGRESS.md#fort-sites-20261215)和[构建回执](work/l13/audit/fort-encounter-sites-build.json)。十种特殊怪物（P1 四种、P2 三种、P3 三种）均已离线接入受控预算，全部未安装。上次隔离安装记录为 `9949769`。正式池、自然入口均关闭，生产目录未引入十种特殊怪物。
 
