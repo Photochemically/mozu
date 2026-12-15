@@ -24,8 +24,8 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         this(id,provider,target,tiers,weight,environment,exits,tierWeights,encounters,encounterReplacements,Map.of());
     }
     public enum Provider {
-        WDA, NATIVE, BIC;
-        public boolean usesStructurePipeline() { return this==WDA || this==BIC; }
+        WDA, NATIVE, BIC, APOTHEOSIS;
+        public boolean usesStructurePipeline() { return this==WDA || this==BIC || this==APOTHEOSIS; }
     }
     public enum EntryMode {
         PERIMETER, START_ROOM, START_DECK, START_LADDER, START_MINE, START_WELL, SHORE_DIVE;
@@ -120,6 +120,13 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
                     || !BicPilot.ENVIRONMENT.equals(environment) || exits!=1 || !tierWeights.isEmpty()
                     || !encounters.isEmpty() || !encounterReplacements.isEmpty() || !encounterBudget.isEmpty())
                 throw new IllegalArgumentException("Only frozen BiC acceptance fixtures are supported");
+        }
+        if(provider==Provider.APOTHEOSIS) {
+            var pilot=ApoTowerPilot.forTarget(target);
+            if(pilot==null || !pilot.id.equals(id) || !tiers.equals(Set.of(4)) || weight!=1
+                    || !ApoTowerPilot.ENVIRONMENT.equals(environment) || exits!=1 || !tierWeights.isEmpty()
+                    || !encounters.isEmpty() || !encounterReplacements.isEmpty() || !encounterBudget.isEmpty())
+                throw new IllegalArgumentException("Only frozen Apotheosis tower fixtures are supported");
         }
         if(provider==Provider.NATIVE && (!target.startsWith("dimdoors:") || environment!=null || exits!=0))
             throw new IllegalArgumentException("Native room retains all original exits and has no island");

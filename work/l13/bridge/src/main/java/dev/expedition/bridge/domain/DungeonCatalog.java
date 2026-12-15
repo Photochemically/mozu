@@ -35,8 +35,8 @@ public final class DungeonCatalog {
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
                           Map<NaturalEntryPlan.Type,List<String>> themes,MechanicRegistry mechanics) {
         this.enabled=enabled;this.entries=entries.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
-        if(this.entries.stream().anyMatch(entry->entry.provider()==DungeonSpec.Provider.BIC))
-            throw new IllegalArgumentException("BiC pilot must stay out of the selectable dungeon catalog");
+        if(this.entries.stream().anyMatch(entry->entry.provider()==DungeonSpec.Provider.BIC || entry.provider()==DungeonSpec.Provider.APOTHEOSIS))
+            throw new IllegalArgumentException("External pilot must stay out of the selectable dungeon catalog");
         this.unstableWeights=List.copyOf(unstableWeights);
         this.respawnRoster=Objects.requireNonNull(respawnRoster);
         this.mechanics=Objects.requireNonNull(mechanics);

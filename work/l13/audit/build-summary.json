@@ -1,16 +1,16 @@
 {
  "date": "2026-12-15",
- "scope": "Isolated BiC plains dark tower, staged persistent Supreme Bonescaller and scoped summon checks. No production catalog, natural entry or worldgen changes.",
- "batchReceipt": "bic-dark-tower-build.json",
- "baseCommit": "acf8aa4",
+ "scope": "Four isolated Apotheosis tower fixtures with private per-frame processor results, clipped block placement and post-route attachment. No production catalog, natural entry or worldgen changes.",
+ "batchReceipt": "apotheosis-towers-build.json",
+ "baseCommit": "3846d46",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build verifyP2Mixins verifyP3Mixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1427004,
- "sha256": "662754abf538de4ab7112f457565a035e1a4a98916fc52eb0cbfad49773753bc",
+ "bytes": 1449121,
+ "sha256": "b052541e0341907b4e1a9d99758e9194e8c85ccb3fe01880eba18d2479f6d8e0",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
@@ -18,7 +18,8 @@
   "puzzlesLib": "8.1.36",
   "pins": "special-mob-compat-p3-review.json",
   "MOZU_GECKO_JAR": "GeckoLib Forge 4.8.4",
-  "forgeSrg": "1.20.1-47.4.10"
+  "forgeSrg": "1.20.1-47.4.10",
+  "MOZU_APO_JAR": "Apotheosis 7.4.8"
  },
  "injection": {
   "mixin": "0.8.5",
@@ -36,35 +37,33 @@
  },
  "acceptance": {
   "gates": [
-   "bic_caravan_i",
-   "bic_lookout_iv",
-   "bic_dark_tower_v"
+   "apo_spruce_iv",
+   "apo_leaf_iv",
+   "apo_main_iv",
+   "apo_sand_iv"
   ],
   "installed": false,
   "runtimeVerified": false
  },
  "sourceAudit": {
-  "report": "bic-structures.json",
-  "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
-  "sets": 31,
-  "templates": 26,
-  "unreferenced": 1,
-  "nodeTests": 6,
-  "template": "born_in_chaos_v1:dark_tower",
+  "report": "../structure-review/REPORT.md",
+  "sha256": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+  "nodeTests": 34,
+  "templates": 4,
   "rotations": 4,
-  "originalLootChests": 9,
-  "originalEntities": 11,
-  "stockedBarrels": 13,
-  "stockedBrewingStands": 1,
-  "spawners": 8,
-  "spiralSlabs": 62,
+  "frameAnchorsChecked": 64,
+  "gemDefinitions": 21,
+  "coreCandidates": 13,
+  "originalLootChests": 4,
+  "trappedChests": 2,
+  "actualGemRollExecuted": false,
   "nativeGeneratorExecuted": false,
   "worldgenChanged": false
  },
  "validationMode": "offline",
  "validationRuns": {
-  "fullBuild": 964,
-  "distinctPassed": 964
+  "fullBuild": 972,
+  "distinctPassed": 972
  },
  "buildLogLocalOnly": true,
  "packagedCatalogFilesChecked": 33,
@@ -72,8 +71,8 @@
  "installed": false,
  "runtimeTested": false,
  "totals": {
-  "classes": 177,
-  "tests": 964,
+  "classes": 178,
+  "tests": 972,
   "failures": 0,
   "errors": 0,
   "skipped": 0
@@ -110,6 +109,10 @@
   {
    "name": "dev.expedition.bridge.content.wda.AerialEntryAuditTest",
    "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.ApoTowerPilotTest",
+   "tests": 8
   },
   {
    "name": "dev.expedition.bridge.content.wda.BanditAuditTest",

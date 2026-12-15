@@ -33,6 +33,14 @@ tasks.withType(JavaCompile).configureEach {
 }
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // Changing or removing an optional original must invalidate an earlier green or skipped run.
+    ['MOZU_BIC_JAR', 'MOZU_APO_JAR'].each { key ->
+        def original = System.getenv(key)
+        inputs.property(key + '_provided', original != null && !original.isBlank())
+        if (original != null && !original.isBlank()) {
+            inputs.file(file(original)).withPropertyName(key).withPathSensitivity(PathSensitivity.NONE)
+        }
+    }
     // Contract tests inspect the same production method mappings as reobfJar, including fresh checkouts.
     dependsOn 'createMcpToSrg'
 }

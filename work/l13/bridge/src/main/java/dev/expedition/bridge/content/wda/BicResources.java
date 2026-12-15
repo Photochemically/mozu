@@ -77,7 +77,7 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
     // A missing mod block can decode as air in BOTH templates. Check raw names before decoding/reserving.
     static void checkRegistrations(CompoundTag template, Predicate<String> block, Predicate<String> entity) {
         var palette=template.getList("palette",Tag.TAG_COMPOUND);
-        if(palette.isEmpty())throw new IllegalArgumentException("Expected one pinned BiC palette");
+        if(palette.isEmpty())throw new IllegalArgumentException("Expected one pinned palette");
         for(Tag entry:palette)requireRegistered(block,((CompoundTag)entry).getString("Name"));
         for(Tag entry:template.getList("entities",Tag.TAG_COMPOUND))
             requireRegistered(entity,((CompoundTag)entry).getCompound("nbt").getString("id"));
@@ -93,14 +93,14 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
     }
 
     private static void requireRegistered(Predicate<String> registered,String id) {
-        if(id.isBlank() || !registered.test(id))throw new IllegalArgumentException("Missing BiC fixture dependency "+id);
+        if(id.isBlank() || !registered.test(id))throw new IllegalArgumentException("Missing fixture dependency "+id);
     }
 
-    private static byte[] read(MinecraftServer server,String path,String sha) throws IOException {
+    static byte[] read(MinecraftServer server,String path,String sha) throws IOException {
         var resource=server.getResourceManager().getResourceOrThrow(ResourceLocation.parse(path));
         try(var in=resource.open()) {
             byte[] bytes=in.readNBytes(1024*1024);
-            if(in.read()!=-1 || !matches(bytes,sha))throw new IllegalArgumentException("Changed BiC resource "+path);
+            if(in.read()!=-1 || !matches(bytes,sha))throw new IllegalArgumentException("Changed pinned structure resource "+path);
             return bytes;
         }
     }
