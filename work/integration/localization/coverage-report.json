@@ -1,0 +1,28 @@
+{
+ "namespaces": {
+  "born_in_chaos_v1": {
+   "enKeys": 1022,
+   "translated": 1022,
+   "missingCount": 0,
+   "missing": [],
+   "stale": [],
+   "problems": []
+  },
+  "dimdoors": {
+   "enKeys": 506,
+   "translated": 506,
+   "missingCount": 0,
+   "missing": [],
+   "stale": [],
+   "problems": []
+  },
+  "dungeons_arise": {
+   "enKeys": 107,
+   "translated": 107,
+   "missingCount": 0,
+   "missing": [],
+   "stale": [],
+   "problems": []
+  }
+ }
+}
