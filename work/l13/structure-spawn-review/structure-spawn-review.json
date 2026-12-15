@@ -1,0 +1,1267 @@
+{
+  "schema": 1,
+  "pocket": {
+    "dimension": "dimdoors:dungeon_pockets",
+    "biome": "dimdoors:dangerous_black_void",
+    "fixedTime": 6000,
+    "skylight": true
+  },
+  "ddEvidence": {
+    "pocketDimension": {
+      "biomeSource": {
+        "seed": 0,
+        "type": "minecraft:fixed",
+        "biome": "dimdoors:dangerous_black_void"
+      },
+      "generator": "dimdoors:blank"
+    },
+    "matchesExpectation": true
+  },
+  "structures": {
+    "mound_of_hounds": {
+      "size": [
+        5,
+        4,
+        5
+      ],
+      "entities": {
+        "born_in_chaos_v1:dread_hound_not_despawn": 3
+      },
+      "spawners": [
+        {
+          "pos": [
+            2,
+            0,
+            3
+          ],
+          "current": "born_in_chaos_v1:dread_hound",
+          "potentials": [],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        }
+      ],
+      "spawnerReview": [
+        {
+          "pos": [
+            2,
+            0,
+            3
+          ],
+          "current": "born_in_chaos_v1:dread_hound",
+          "potentials": [],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "born_in_chaos_v1:dread_hound",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "born_in_chaos_v1:dread_hound",
+              "verdict": "rejected_dimension",
+              "reason": "谓词要求维度=主世界，口袋维度确定不满足"
+            }
+          ],
+          "customRulesPath": null
+        }
+      ]
+    },
+    "lookout_tower": {
+      "size": [
+        13,
+        48,
+        13
+      ],
+      "entities": {
+        "born_in_chaos_v1:decaying_zombie_not_despawn": 2,
+        "born_in_chaos_v1:door_knight_not_despawn": 1,
+        "minecraft:spider": 1
+      },
+      "spawners": [
+        {
+          "pos": [
+            4,
+            10,
+            4
+          ],
+          "current": "born_in_chaos_v1:restless_spirit",
+          "potentials": [],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            10,
+            25,
+            3
+          ],
+          "current": "minecraft:spider",
+          "potentials": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            3,
+            31,
+            6
+          ],
+          "current": "born_in_chaos_v1:restless_spirit",
+          "potentials": [
+            {
+              "id": "minecraft:vex",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        }
+      ],
+      "spawnerReview": [
+        {
+          "pos": [
+            4,
+            10,
+            4
+          ],
+          "current": "born_in_chaos_v1:restless_spirit",
+          "potentials": [],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "born_in_chaos_v1:restless_spirit",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "born_in_chaos_v1:restless_spirit",
+              "verdict": "rejected_biome",
+              "reason": "非主世界分支要求群系∈[soul_sand_valley]，口袋群系=dimdoors:dangerous_black_void"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            10,
+            25,
+            3
+          ],
+          "current": "minecraft:spider",
+          "potentials": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "minecraft:spider",
+              "verdict": "light_dependent",
+              "reason": "原版放置谓词（Monster 亮度/任意亮度规则）"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            3,
+            31,
+            6
+          ],
+          "current": "born_in_chaos_v1:restless_spirit",
+          "potentials": [
+            {
+              "id": "minecraft:vex",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "minecraft:vex",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "minecraft:vex",
+              "verdict": "allowed_any_light",
+              "reason": "原版放置谓词（Monster 亮度/任意亮度规则）"
+            }
+          ],
+          "customRulesPath": null
+        }
+      ]
+    },
+    "dark_tower": {
+      "size": [
+        21,
+        48,
+        21
+      ],
+      "entities": {
+        "born_in_chaos_v1:bonescaller_not_despawn": 2,
+        "born_in_chaos_v1:skeleton_thrasher_not_despawn": 1,
+        "born_in_chaos_v1:supreme_bonescaller_not_despawn": 1,
+        "minecraft:cave_spider": 2,
+        "minecraft:spider": 2,
+        "minecraft:stray": 2,
+        "minecraft:zombie": 1
+      },
+      "spawners": [
+        {
+          "pos": [
+            14,
+            2,
+            12
+          ],
+          "current": "born_in_chaos_v1:baby_skeleton",
+          "potentials": [],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            13,
+            7,
+            6
+          ],
+          "current": "minecraft:zombie",
+          "potentials": [
+            {
+              "id": "minecraft:zombie",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            6,
+            9,
+            8
+          ],
+          "current": "born_in_chaos_v1:decrepit_skeleton",
+          "potentials": [],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            13,
+            12,
+            6
+          ],
+          "current": "minecraft:spider",
+          "potentials": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            9,
+            13,
+            14
+          ],
+          "current": "minecraft:cave_spider",
+          "potentials": [
+            {
+              "id": "minecraft:cave_spider",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            12,
+            17,
+            6
+          ],
+          "current": "minecraft:stray",
+          "potentials": [
+            {
+              "id": "minecraft:stray",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            6,
+            20,
+            10
+          ],
+          "current": "minecraft:vex",
+          "potentials": [
+            {
+              "id": "minecraft:vex",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        },
+        {
+          "pos": [
+            10,
+            35,
+            11
+          ],
+          "current": "minecraft:spider",
+          "potentials": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ]
+        }
+      ],
+      "spawnerReview": [
+        {
+          "pos": [
+            14,
+            2,
+            12
+          ],
+          "current": "born_in_chaos_v1:baby_skeleton",
+          "potentials": [],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "born_in_chaos_v1:baby_skeleton",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "born_in_chaos_v1:baby_skeleton",
+              "verdict": "rejected_biome",
+              "reason": "非主世界分支要求群系∈[soul_sand_valley,plains]，口袋群系=dimdoors:dangerous_black_void"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            13,
+            7,
+            6
+          ],
+          "current": "minecraft:zombie",
+          "potentials": [
+            {
+              "id": "minecraft:zombie",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "minecraft:zombie",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "minecraft:zombie",
+              "verdict": "light_dependent",
+              "reason": "原版放置谓词（Monster 亮度/任意亮度规则）"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            6,
+            9,
+            8
+          ],
+          "current": "born_in_chaos_v1:decrepit_skeleton",
+          "potentials": [],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "born_in_chaos_v1:decrepit_skeleton",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "born_in_chaos_v1:decrepit_skeleton",
+              "verdict": "rejected_biome",
+              "reason": "非主世界分支要求群系∈[soul_sand_valley,plains]，口袋群系=dimdoors:dangerous_black_void"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            13,
+            12,
+            6
+          ],
+          "current": "minecraft:spider",
+          "potentials": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "minecraft:spider",
+              "verdict": "light_dependent",
+              "reason": "原版放置谓词（Monster 亮度/任意亮度规则）"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            9,
+            13,
+            14
+          ],
+          "current": "minecraft:cave_spider",
+          "potentials": [
+            {
+              "id": "minecraft:cave_spider",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "minecraft:cave_spider",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "minecraft:cave_spider",
+              "verdict": "light_dependent",
+              "reason": "原版放置谓词（Monster 亮度/任意亮度规则）"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            12,
+            17,
+            6
+          ],
+          "current": "minecraft:stray",
+          "potentials": [
+            {
+              "id": "minecraft:stray",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "minecraft:stray",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "minecraft:stray",
+              "verdict": "light_dependent",
+              "reason": "原版放置谓词（Monster 亮度/任意亮度规则）"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            6,
+            20,
+            10
+          ],
+          "current": "minecraft:vex",
+          "potentials": [
+            {
+              "id": "minecraft:vex",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "minecraft:vex",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "minecraft:vex",
+              "verdict": "allowed_any_light",
+              "reason": "原版放置谓词（Monster 亮度/任意亮度规则）"
+            }
+          ],
+          "customRulesPath": null
+        },
+        {
+          "pos": [
+            10,
+            35,
+            11
+          ],
+          "current": "minecraft:spider",
+          "potentials": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "customSpawnRules": null,
+          "spawnCount": 4,
+          "maxNearbyEntities": 6,
+          "requiredPlayerRange": 16,
+          "delay": [
+            200,
+            800
+          ],
+          "effective": [
+            {
+              "id": "minecraft:spider",
+              "weight": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "id": "minecraft:spider",
+              "verdict": "light_dependent",
+              "reason": "原版放置谓词（Monster 亮度/任意亮度规则）"
+            }
+          ],
+          "customRulesPath": null
+        }
+      ]
+    },
+    "firewell": {
+      "size": [
+        10,
+        8,
+        10
+      ],
+      "entities": {
+        "born_in_chaos_v1:firelight_not_despawn": 3
+      },
+      "spawners": [],
+      "spawnerReview": []
+    },
+    "mini_ferma": {
+      "size": [
+        18,
+        10,
+        13
+      ],
+      "entities": {
+        "born_in_chaos_v1:pumpkin_spirit": 1,
+        "minecraft:villager": 1
+      },
+      "spawners": [],
+      "spawnerReview": []
+    }
+  },
+  "entities": {
+    "born_in_chaos_v1:dread_hound": {
+      "id": "born_in_chaos_v1:dread_hound",
+      "classFound": true,
+      "placementRegistered": true,
+      "procedure": "DreadHoundSpProcedure",
+      "condition": {
+        "procedureClass": "net/mcreator/borninchaosv/procedures/DreadHoundSpProcedure",
+        "missing": false,
+        "gamerule": "DREADHOUNDSPAWN",
+        "dimensionCheck": true,
+        "skyLightCheck": true,
+        "excludes": [
+          "deep_dark",
+          "mushroom_fields"
+        ],
+        "tags": [
+          "minecraft:is_overworld",
+          "terralith:all_terralith_biomes"
+        ],
+        "nonOverworldBiomes": []
+      },
+      "summons": [],
+      "conversion": null
+    },
+    "born_in_chaos_v1:dread_hound_not_despawn": {
+      "id": "born_in_chaos_v1:dread_hound_not_despawn",
+      "classFound": true,
+      "placementRegistered": false,
+      "procedure": null,
+      "condition": null,
+      "summons": [],
+      "conversion": null
+    },
+    "born_in_chaos_v1:dire_hound_leader": {
+      "id": "born_in_chaos_v1:dire_hound_leader",
+      "classFound": true,
+      "placementRegistered": true,
+      "procedure": "DreadHoundSpProcedure",
+      "condition": {
+        "procedureClass": "net/mcreator/borninchaosv/procedures/DreadHoundSpProcedure",
+        "missing": false,
+        "gamerule": "DREADHOUNDSPAWN",
+        "dimensionCheck": true,
+        "skyLightCheck": true,
+        "excludes": [
+          "deep_dark",
+          "mushroom_fields"
+        ],
+        "tags": [
+          "minecraft:is_overworld",
+          "terralith:all_terralith_biomes"
+        ],
+        "nonOverworldBiomes": []
+      },
+      "summons": [
+        "DireHoundLeadercallProcedure",
+        "DirehoundleaderspawnProcedure"
+      ],
+      "conversion": null
+    },
+    "born_in_chaos_v1:restless_spirit": {
+      "id": "born_in_chaos_v1:restless_spirit",
+      "classFound": true,
+      "placementRegistered": true,
+      "procedure": "RestlessSpiritNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "condition": {
+        "procedureClass": "net/mcreator/borninchaosv/procedures/RestlessSpiritNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+        "missing": false,
+        "gamerule": "RESTLESSSPIRITSPAWN",
+        "dimensionCheck": true,
+        "skyLightCheck": true,
+        "excludes": [
+          "deep_dark",
+          "mushroom_fields"
+        ],
+        "tags": [
+          "minecraft:is_overworld",
+          "terralith:all_terralith_biomes",
+          "soul_sand_valley"
+        ],
+        "nonOverworldBiomes": [
+          "soul_sand_valley"
+        ]
+      },
+      "summons": [],
+      "conversion": null
+    },
+    "born_in_chaos_v1:baby_skeleton": {
+      "id": "born_in_chaos_v1:baby_skeleton",
+      "classFound": true,
+      "placementRegistered": true,
+      "procedure": "BabySkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "condition": {
+        "procedureClass": "net/mcreator/borninchaosv/procedures/BabySkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+        "missing": false,
+        "gamerule": "BABYSKELETONSPAWN",
+        "dimensionCheck": true,
+        "skyLightCheck": true,
+        "excludes": [
+          "deep_dark",
+          "mushroom_fields"
+        ],
+        "tags": [
+          "minecraft:is_overworld",
+          "terralith:all_terralith_biomes",
+          "soul_sand_valley",
+          "plains"
+        ],
+        "nonOverworldBiomes": [
+          "soul_sand_valley",
+          "plains"
+        ]
+      },
+      "summons": [],
+      "conversion": null
+    },
+    "born_in_chaos_v1:decrepit_skeleton": {
+      "id": "born_in_chaos_v1:decrepit_skeleton",
+      "classFound": true,
+      "placementRegistered": true,
+      "procedure": "DecrepitSkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "condition": {
+        "procedureClass": "net/mcreator/borninchaosv/procedures/DecrepitSkeletonNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+        "missing": false,
+        "gamerule": "DECREPITSKELETONSPAWN",
+        "dimensionCheck": true,
+        "skyLightCheck": true,
+        "excludes": [
+          "deep_dark",
+          "mushroom_fields"
+        ],
+        "tags": [
+          "minecraft:is_overworld",
+          "terralith:all_terralith_biomes",
+          "soul_sand_valley",
+          "plains"
+        ],
+        "nonOverworldBiomes": [
+          "soul_sand_valley",
+          "plains"
+        ]
+      },
+      "summons": [],
+      "conversion": null
+    },
+    "born_in_chaos_v1:firelight": {
+      "id": "born_in_chaos_v1:firelight",
+      "classFound": true,
+      "placementRegistered": true,
+      "procedure": "FirelightNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+      "condition": {
+        "procedureClass": "net/mcreator/borninchaosv/procedures/FirelightNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure",
+        "missing": false,
+        "gamerule": "FIRELIGHTSPAWN",
+        "dimensionCheck": false,
+        "skyLightCheck": false,
+        "excludes": [],
+        "tags": [],
+        "nonOverworldBiomes": []
+      },
+      "summons": [],
+      "conversion": null
+    },
+    "born_in_chaos_v1:firelight_not_despawn": {
+      "id": "born_in_chaos_v1:firelight_not_despawn",
+      "classFound": true,
+      "placementRegistered": false,
+      "procedure": null,
+      "condition": null,
+      "summons": [],
+      "conversion": null
+    },
+    "born_in_chaos_v1:pumpkin_spirit": {
+      "id": "born_in_chaos_v1:pumpkin_spirit",
+      "classFound": true,
+      "placementRegistered": false,
+      "procedure": null,
+      "condition": null,
+      "summons": [],
+      "conversion": {
+        "from": "born_in_chaos_v1:pumpkin_spirit",
+        "to": "seared_spirit_not_despawn",
+        "hook": "net/mcreator/borninchaosv/procedures/PumpkinSpiritPriObnovlieniiTaktaSushchnostiProcedure",
+        "evidence": {
+          "fireCheck": true,
+          "discard": true
+        }
+      }
+    }
+  },
+  "addSpawns": [
+    {
+      "entity": "born_in_chaos_v1:baby_skeleton",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 25
+    },
+    {
+      "entity": "born_in_chaos_v1:baby_spider",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 16
+    },
+    {
+      "entity": "born_in_chaos_v1:barrel_zombie",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 25
+    },
+    {
+      "entity": "born_in_chaos_v1:bloody_gadfly",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 15
+    },
+    {
+      "entity": "born_in_chaos_v1:bone_imp",
+      "biomes": [
+        "basalt_deltas",
+        "nether_wastes"
+      ],
+      "weight": 25
+    },
+    {
+      "entity": "born_in_chaos_v1:bonescaller",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 11
+    },
+    {
+      "entity": "born_in_chaos_v1:corpse_fish",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 7
+    },
+    {
+      "entity": "born_in_chaos_v1:corpse_fly",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 12
+    },
+    {
+      "entity": "born_in_chaos_v1:dark_vortex",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 14
+    },
+    {
+      "entity": "born_in_chaos_v1:decaying_zombie",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 30
+    },
+    {
+      "entity": "born_in_chaos_v1:decrepit_skeleton",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 20
+    },
+    {
+      "entity": "born_in_chaos_v1:dire_hound_leader",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 4
+    },
+    {
+      "entity": "born_in_chaos_v1:door_knight",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 13
+    },
+    {
+      "entity": "born_in_chaos_v1:dread_hound",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 15
+    },
+    {
+      "entity": "born_in_chaos_v1:fallen_chaos_knight",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 5
+    },
+    {
+      "entity": "born_in_chaos_v1:firelight",
+      "biomes": [
+        "crimson_forest",
+        "nether_wastes"
+      ],
+      "weight": 15
+    },
+    {
+      "entity": "born_in_chaos_v1:glutton_fish",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 2
+    },
+    {
+      "entity": "born_in_chaos_v1:krampus",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 2
+    },
+    {
+      "entity": "born_in_chaos_v1:krampus_henchman",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 9
+    },
+    {
+      "entity": "born_in_chaos_v1:lifestealer",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 3
+    },
+    {
+      "entity": "born_in_chaos_v1:missioner",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 4
+    },
+    {
+      "entity": "born_in_chaos_v1:mother_spider",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 15
+    },
+    {
+      "entity": "born_in_chaos_v1:mr_pumpkin",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 15
+    },
+    {
+      "entity": "born_in_chaos_v1:mrs_pumpkin",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 13
+    },
+    {
+      "entity": "born_in_chaos_v1:nightmare_stalker",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 4
+    },
+    {
+      "entity": "born_in_chaos_v1:phantom_creeper",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 8
+    },
+    {
+      "entity": "born_in_chaos_v1:pumpkin_bruiser",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 10
+    },
+    {
+      "entity": "born_in_chaos_v1:restless_spirit",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 20
+    },
+    {
+      "entity": "born_in_chaos_v1:seared_spirit",
+      "biomes": [
+        "plains",
+        "sunflower_plains"
+      ],
+      "weight": 5
+    },
+    {
+      "entity": "born_in_chaos_v1:senor_pumpkin",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 10
+    },
+    {
+      "entity": "born_in_chaos_v1:siamese_skeletons",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 16
+    },
+    {
+      "entity": "born_in_chaos_v1:sir_pumpkinhead",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 4
+    },
+    {
+      "entity": "born_in_chaos_v1:skeleton_demoman",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 12
+    },
+    {
+      "entity": "born_in_chaos_v1:skeleton_thrasher",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 8
+    },
+    {
+      "entity": "born_in_chaos_v1:spirit_guide",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 16
+    },
+    {
+      "entity": "born_in_chaos_v1:spirit_guide_assistant",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 9
+    },
+    {
+      "entity": "born_in_chaos_v1:spiritof_chaos",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 8
+    },
+    {
+      "entity": "born_in_chaos_v1:supreme_bonescaller",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 1
+    },
+    {
+      "entity": "born_in_chaos_v1:swarmer",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 11
+    },
+    {
+      "entity": "born_in_chaos_v1:thornshell_crab",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 8
+    },
+    {
+      "entity": "born_in_chaos_v1:zombie_bruiser",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 16
+    },
+    {
+      "entity": "born_in_chaos_v1:zombie_clown",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 8
+    },
+    {
+      "entity": "born_in_chaos_v1:zombie_fisherman",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 30
+    },
+    {
+      "entity": "born_in_chaos_v1:zombie_lumberjack",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "weight": 25
+    }
+  ],
+  "vanillaSpawnerPath": {
+    "source": "joined-1.20.1-20230612.114412-srg.jar (ForgeGradle 缓存, 锁定 1.20.1)",
+    "facts": [
+      "BaseSpawner.m_151311_ 在无 custom_spawn_rules 时调用 SpawnPlacements.m_217074_(type,level,SPAWNER,pos,random)，即执行实体放置谓词",
+      "SpawnPlacements.m_217074_ 对无放置注册的实体直接返回 true",
+      "BaseSpawner.m_253144_/m_151350_ 候选表非空时只按候选加权抽取，current 仅作无候选回退",
+      "笼生路径不检查全局怪物上限；MaxNearbyEntities=6 按同类实体 AABB 计数；RequiredPlayerRange=16",
+      "和平难度下非友好类笼直接跳过（m_151311_ 内 peaceful 检查）"
+    ]
+  }
+}
