@@ -116,3 +116,30 @@ tasks.register('verifyP3Mixins', JavaExec) {
         }
     }
 }
+
+// The spawner module is optional. Exercise the base game alone in development names, then
+// both the inherited and replacement implementations using the pinned production classes.
+['Named','Srg'].each { mapping ->
+    tasks.register("verifyCages${mapping}", JavaExec) {
+        def named = mapping == 'Named'
+        dependsOn 'weaveClasses', (named ? 'classes' : 'reobfJar')
+        def forge = file(System.getenv('MOZU_FORGE_SRG_JAR') ?: new File(gradle.gradleUserHomeDir,
+                'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar'))
+        def apo = file(System.getenv('MOZU_APO_JAR') ?: 'libs/Apotheosis-1.20.1-7.4.8.jar')
+        mainClass = 'verify.P3Weave'
+        args(named ? 'cages-named' : 'cages-srg')
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+        classpath = files(sourceSets.weave.output, named ? sourceSets.main.output : tasks.named('jar').flatMap { it.archiveFile },
+                          named ? [] : [apo,forge], configurations.testRuntimeClasspath)
+        doFirst {
+            if (!named) {
+                def pins = new groovy.json.JsonSlurper().parse(file('../../mod-audit/manifest.json'))
+                def expected = pins.find { it.file.startsWith('Apotheosis-') }.sha256
+                if (!forge.isFile() || !apo.isFile() || !expected.equalsIgnoreCase(
+                        java.security.MessageDigest.getInstance('SHA-256').digest(apo.bytes).encodeHex().toString()))
+                    throw new GradleException('Missing Forge SRG or mismatched Apotheosis 7.4.8 spawner fixture')
+            }
+        }
+    }
+}
+tasks.register('verifyCageMixins') { dependsOn 'verifyCagesNamed','verifyCagesSrg' }

@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-15 [按笼观测进度](PROGRESS.md#cage-watch-20261215)及[两塔操作与快照字段](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)。接力先看[下一任务](NEXT_TASK.md)，未安装或实机。
+
 2026-12-15 [神化塔和建筑刷怪审查合入](PROGRESS.md#spawn-merge-20261215)。先看[刷怪笼判定和限制](work/l13/structure-spawn-review/REPORT.md)和[下一步](NEXT_TASK.md)。[神化塔合测](work/l13/EXTERNAL_STRUCTURES.md#神化塔合测)从针叶塔开始，尚未安装或实机。
 
 2026-12-15 [黑暗塔与建筑审查合入](PROGRESS.md#structure-merge-20261215)。查看[汉化合测](work/integration/localization/HANDOFF.md#合测)、[三座 BiC 建筑验收](work/l13/EXTERNAL_STRUCTURES.md#下次合测)和[接力顺序](NEXT_TASK.md)。未安装或实机，暂不开放正式地牢池和自然入口。

@@ -28,6 +28,10 @@ public final class AcceptanceCommands {
                 .then(Commands.literal("start").then(Commands.argument("type",ResourceLocationArgument.id())
                         .executes(c->observe(c.getSource(),ResourceLocationArgument.getId(c,"type")))))
                 .then(Commands.literal("stop").executes(c->observe(c.getSource(),null))));
+        var cages=Commands.literal("cages");
+        for(String action:java.util.List.of("start","status","stop"))
+            cages.then(Commands.literal(action).executes(c->cages(c.getSource(),action)));
+        test.then(cages);
         var natural=Commands.literal("natural");
         natural.then(Commands.literal("start").executes(c->naturalStart(c.getSource(),""))
                 .then(Commands.argument("args",StringArgumentType.greedyString())
@@ -57,6 +61,17 @@ public final class AcceptanceCommands {
             source.sendSuccess(() -> Component.literal(message),false);
             return 1;
         } catch (Exception error) {
+            source.sendFailure(Component.literal(String.valueOf(error.getMessage())));
+            return 0;
+        }
+    }
+    private int cages(CommandSourceStack source,String action) {
+        try {
+            require(source);
+            String message="start".equals(action)?CageWatch.start(source):CageWatch.status(source.getServer(),"stop".equals(action));
+            source.sendSuccess(()->Component.literal(message),false);
+            return 1;
+        } catch(Exception error) {
             source.sendFailure(Component.literal(String.valueOf(error.getMessage())));
             return 0;
         }

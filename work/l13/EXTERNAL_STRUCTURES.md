@@ -79,13 +79,33 @@ node --test work/l13/audit-bic-structures.test.cjs work/l13/audit-lib.test.cjs
 
 在 `work/l13/bridge` 下用项目既有 JDK 17 与 Gradle 缓存运行 `gradlew.bat --offline test --tests "*ApoTowerPilotTest" --tests "*CaravanPilotTest" --tests "*LookoutPilotTest" --tests "*DarkTowerPilotTest" --tests "*TowerSummonsTest" --tests "*BonescallerPhaseContractTest" --tests "*AcceptanceFixturesTest" --tests "*DungeonCatalogTest" verifyP2Mixins`。
 
+<a id="cage-watch"></a>
+
+## 按笼观测
+
+只在有开发标记的隔离世界由四级管理员使用。开始前记录难度、是否改造了笼、是否有其他玩家在附近。现有两塔都可用。猎犬丘还没有验收门，不为这次观测新增入口。
+
+1. 进入已就绪的 `bic_lookout_iv`，在靠近第一处笼前执行 `/expedition test cages start`，记住回显的实例 UUID。沿楼梯逐层靠近，尽量在每处原笼 16 格以内停留。观察时不要改造或搬走刷怪笼。
+2. 用 `/expedition test cages status` 检查总笼数和总尝试次数。三个高度可能同时激活，按快照中各笼的实际世界坐标分开核对。顶层重点看不安之魂是否反复被拒，出现恼鬼要查是否确实换怪、是否实际加入。可在观测过程中另导出一次。
+3. 执行 `/expedition test cages stop`，再执行 `/expedition audit snapshot <实例UUID>`。先导出本塔，再以相同方法进 `bic_dark_tower_v` 开新窗口。保留原光源观察首轮，另做明暗对照时记录改动。两座塔与神化塔同批验收，不单独开游戏。
+4. 一次只保留一个窗口。满 6000 个地牢游戏刻或重载数据包会停止，停止后仍可导出。另开窗口覆盖上次数据，关闭存档清除。若只看到少数笼，先查站位、区块是否有 tick 及观测时间，不补造其余笼的结果。
+
+### 阅读快照
+
+- 查顶层 `cageWatch`。按 UUID 导出其他实例不会带出本次数据。每行以受管范围内的方块刷怪笼世界坐标为键，`implementation` 标明实际逻辑类。它不证明原模板身份，移走后在相同位置重放会合并计数。矿车笼、预置怪、自然生成与召唤均不作方块笼生证据。
+- `observedTicks` 为观察到的激活检查刻数，`activeTicks` 按同刻最后一次结果计数，神化的距离检查和最终通电判断只算一次。激活后仍可能在等待。仅在读写到当前数据时记录 `firstObserved` 和 `lastObserved`，不追溯窗口开始前的轮次。`delayResets` 是重置次数，`switches` 只统计实际观察到的实体 ID 变化。
+- `attempts` 统计尝试循环，`placementChecks` 只统计实际经过普通放置谓词的次数。提前碰撞、神化忽略条件或自定义规则均可能使两者不等。`lastPlacement` 是最近一次普通检查的位置、默认与最终结果、实际方块光和天光，-1 表示未取样。神化模拟亮度可能不同。未采集附近同类计数，额外记录周围怪物与空间。
+- `byEntity` 分怪种统计阶段，同一只可以出现在多个阶段，不能把各列相加当出怪数。`ORIGINAL_DENY` 表示默认及最终均拒绝，无法排除其他模组也否决。`DEFAULT_ALLOW` 表示两者均通过。`EVENT_DENY` 和 `EVENT_ALLOW` 只表示结果被改判，不能点名某个监听器。未取得对应事件的默认值时用 `UNKNOWN_DENY` 或 `UNKNOWN_ALLOW`。
+- `POSITION_PASS` / `POSITION_REJECT` 记录后续位置检查。只有同一实体对象本刻经服务端实际接收且所在方块位于本实例时才计 `ADDED_INSIDE`。越界另计 `ADDED_OUTSIDE`。拒绝或缺少最终返回时查看 `JOIN_CANCELLED`、`FINALIZE_CANCELLED`、`ADD_FAILED`、`ADD_UNCONFIRMED`。加入成功不能证明之后一直存活。超过 32 个笼会标 `truncated`，每笼超过 16 个怪种会合并至 `other` 并标 `typesTruncated`。
+- 离线检查可在桥接目录执行 `gradlew.bat --offline verifyCageMixins`，设置清单锁定的 `MOZU_APO_JAR`，沿用 Forge SRG 缓存或指定 `MOZU_FORGE_SRG_JAR`。核对开发映射下的原版路径及重映射后的神化路径，不模拟真实游戏刻。
+
 ## 下次合测
 
 1. 使用带开发标记的隔离世界。确认距 32 个实例的上限至少还有三个名额。主世界选择离其他门至少 8 格的空地，在正 Z 方向 4 格处留出支撑和两格净空，执行 `/expedition test entrance bic_caravan_i ~ ~ ~4`。记录实例 UUID。无需开启正式池、自然入口或另装数据包。
 2. 首入后确认完整商队、熊猫、两匹僵尸马、小丑与展示框。检查外箱和楼梯进车后的内箱能正常打开，记录取走的一件物品。若生成失败，保留原实例，先导出快照，勿换种子反复建门。
 3. 从外围出口安全返回。重进、重载后确认同一建筑及箱子不刷新。用 `/expedition audit snapshot <实例UUID>` 对照 `selection.provider=BIC`、原始目标、状态和返回锚点。结合 `expedition_reports/wda-build-<实例UUID>-*.json` 查看生成耗时。不要提交原始存档或日志。
 4. 换到相距至少 8 格的空地，执行 `/expedition test entrance bic_lookout_iv ~ ~ ~4`，另记 UUID。首次进入先检查落脚点、建筑底座和原有守军。沿中央螺旋楼梯步行到顶层，确认五箱可开，取走一件物品。上层蜘蛛可能移动或坠落，区分放置记录和目视存活数。
-5. 对照表中三个高度分别观察刷怪笼。见[笼生审查](structure-spawn-review/REPORT.md)。顶笼初始延迟为 0，先尝试不安之魂，可能因谓词反复失败而不轮换至恼鬼。塔顶记录第一轮和后续轮次，注明难度、在场距离、等待及是否有适合生成的空间。未观测到就列待验，不把放置成功或自然补刷记成笼出怪。保留原笼便于复核。通过外围出口返回，重进、重载后核对没有重建、补箱或重置玩家修改，按第 3 步另导出该门快照。
+5. 启动[按笼观测](#cage-watch)，对照表中三个高度分别观察刷怪笼。见[笼生审查](structure-spawn-review/REPORT.md)。顶笼初始延迟为 0，先尝试不安之魂，可能因谓词反复失败而不轮换至恼鬼。塔顶记录第一轮和后续轮次，注明难度、在场距离、等待及是否有适合生成的空间。未观测到就列待验，不把放置成功或自然补刷记成笼出怪。保留原笼便于复核。通过外围出口返回，重进、重载后核对没有重建、补箱或重置玩家修改，按第 3 步另导出该门快照。
 6. 再换空地执行 `/expedition test entrance bic_dark_tower_v ~ ~ ~4`，沿原楼梯检查通行和塔顶围墙。保留阁楼、酿造台和蛛网的原始状态。幼年骷髅和衰朽骷髅的原始放置条件不匹配口袋群系，另六笼要验光。检查各层笼的实际出怪与战利品，记录一只取过物品的箱子。未激活或未看到的笼不记通过。
 7. 在普通唤骨者与首领附近分别观察受伤召唤。原地按第 3 步导出该实例，比较 `pocketPopulation.byType`、`liveSummons` 和实例的 `summonQuota`。只按已加载实体判断。若确有笼生幼年骷髅，单独验证不占仆从名额。未出现就保留待验。另验满额时不阻止首领转阶段。留意卡墙和邻袋串入。
 8. 首领转阶段前后和第二阶段重载后，对照 `pocketPopulation.activeBosses`。同一遭遇只保留一个活首领，类型变为 `supreme_bonescaller_stage_2`，此时尚未完成。最终击败后等死亡动画结束，再看 `recordedDefeatedBossIds`。从外围返回、重进和重启后，首领与已取物品不刷新。留待双人和异常停机专项验证掉落与存档的一致性。

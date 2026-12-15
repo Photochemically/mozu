@@ -51,6 +51,7 @@ public final class ExpeditionBridge {
         // Forge 6.0.5 names generated listeners by the simple class name, not the enclosing class.
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.diagnostics.PocketSpawnWatch.PocketSpawnEvents());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.diagnostics.DimensionSpawnWatch.DimensionSpawnEvents());
+        MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.diagnostics.CageWatch.CageSpawnEvents());
         MinecraftForge.EVENT_BUS.register(new AcceptanceCommands());
         MinecraftForge.EVENT_BUS.register(new ManagedDoorProtection());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.CrimsonDoorEvents());

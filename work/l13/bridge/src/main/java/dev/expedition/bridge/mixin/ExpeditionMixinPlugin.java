@@ -33,6 +33,10 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if ("dev.expedition.bridge.mixin.ApothCageObservationMixin".equals(mixinClassName)) {
+            return ExpeditionMixinPlugin.class.getClassLoader().getResource(
+                    "dev/shadowsoffire/apotheosis/spawn/spawner/ApothSpawnerTile$SpawnerLogicExt.class") != null;
+        }
         if (CREATE_GUARD.equals(mixinClassName)) {
             // Lookup only the class resource. Defining the class here loads Entity before Create can mix into it.
             return ExpeditionMixinPlugin.class.getClassLoader()

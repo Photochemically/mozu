@@ -1,16 +1,16 @@
 {
  "date": "2026-12-15",
- "scope": "Four isolated Apotheosis tower fixtures with private per-frame processor results, clipped block placement and post-route attachment. No production catalog, natural entry or worldgen changes.",
- "batchReceipt": "apotheosis-towers-build.json",
- "baseCommit": "3846d46",
+ "scope": "Opt-in per-instance block spawner observation. No changes to entity choices, spawn policy, saves or production switches.",
+ "batchReceipt": "cage-observation-build.json",
+ "baseCommit": "48df865",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
- "buildTask": "build verifyP2Mixins verifyP3Mixins --offline --no-daemon --console=plain --continue",
+ "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1449121,
- "sha256": "b052541e0341907b4e1a9d99758e9194e8c85ccb3fe01880eba18d2479f6d8e0",
+ "bytes": 1474124,
+ "sha256": "3ebcdfd81eb792b7caddd4beec5e3596be2d40ae01a91d031a8ddeab1dae01e4",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
@@ -33,37 +33,33 @@
   "gameStarted": false,
   "namedLightningCalls": 3,
   "towerPhase": 1,
-  "towerSummons": 7
+  "towerSummons": 7,
+  "cageNamedTargets": 3,
+  "cageNamedLinks": 8,
+  "cageSrgTargets": 4,
+  "cageSrgLinks": 13
  },
  "acceptance": {
   "gates": [
-   "apo_spruce_iv",
-   "apo_leaf_iv",
-   "apo_main_iv",
-   "apo_sand_iv"
+   "bic_lookout_iv",
+   "bic_dark_tower_v"
   ],
   "installed": false,
   "runtimeVerified": false
  },
  "sourceAudit": {
-  "report": "../structure-review/REPORT.md",
-  "sha256": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
-  "nodeTests": 34,
-  "templates": 4,
-  "rotations": 4,
-  "frameAnchorsChecked": 64,
-  "gemDefinitions": 21,
-  "coreCandidates": 13,
-  "originalLootChests": 4,
-  "trappedChests": 2,
-  "actualGemRollExecuted": false,
-  "nativeGeneratorExecuted": false,
-  "worldgenChanged": false
+  "report": "../structure-spawn-review/REPORT.md",
+  "manifest": "../structure-spawn-review/structure-spawn-review.json",
+  "manifestSha256": "e969396abcbb1d73d46c61a6216e3d2716708cd0ca1cfa7d3f4729b7cc721338",
+  "nodeTests": 23,
+  "cages": 12,
+  "blockedInitialPredicates": 5,
+  "runtimeSpawnsObserved": false
  },
  "validationMode": "offline",
  "validationRuns": {
-  "fullBuild": 972,
-  "distinctPassed": 972
+  "fullBuild": 983,
+  "distinctPassed": 983
  },
  "buildLogLocalOnly": true,
  "packagedCatalogFilesChecked": 33,
@@ -71,8 +67,8 @@
  "installed": false,
  "runtimeTested": false,
  "totals": {
-  "classes": 178,
-  "tests": 972,
+  "classes": 179,
+  "tests": 983,
   "failures": 0,
   "errors": 0,
   "skipped": 0
@@ -284,6 +280,10 @@
   },
   {
    "name": "dev.expedition.bridge.diagnostics.AcceptanceFixturesTest",
+   "tests": 11
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.CageTraceTest",
    "tests": 11
   },
   {

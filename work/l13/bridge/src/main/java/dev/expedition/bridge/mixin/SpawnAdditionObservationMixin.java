@@ -16,6 +16,7 @@ public abstract class SpawnAdditionObservationMixin {
     private void expedition$added(Entity entity, CallbackInfoReturnable<Boolean> result) {
         dev.expedition.bridge.portal.InstanceSpawnGuard.summonAdded((ServerLevel)(Object)this,entity,result.getReturnValueZ());
         if(result.getReturnValueZ())dev.expedition.bridge.portal.PocketCensus.admitted((ServerLevel)(Object)this,entity);
+        dev.expedition.bridge.diagnostics.CageWatch.addition((ServerLevel)(Object)this,entity,result.getReturnValueZ());
         PocketSpawnWatch.addition((ServerLevel)(Object)this, entity, result.getReturnValueZ());
         DimensionSpawnWatch.addition((ServerLevel)(Object)this, entity, result.getReturnValueZ());
     }
