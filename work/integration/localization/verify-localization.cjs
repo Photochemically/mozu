@@ -60,7 +60,29 @@ function verify(dir) {
   assert.equal(el['book.enigmaticlegacy.entry.lore_inscriber.page.13'], '&6&l地狱破坏者');
   assert.equal(el['book.enigmaticlegacy.entry.astral_dust.heading.1'], undefined); // 梗标题豁免，不进补丁
   assert.equal(el['tooltip.enigmaticlegacy.void'], undefined); // 上游留空分段，不进补丁
-  assert.equal(el['tooltip.enigmaticlegacy.eldritchPanKills1'], '§d独特击杀：%s');
+  assert.equal(el['tooltip.enigmaticlegacy.eldritchPanKills1'], '§d已击杀的生物种类：%s');
+  const expected = {
+    born_in_chaos_v1:[867,3,0],dimdoors:[501,4,0],dungeons_arise:[2,0,0],
+    silentgear:[293,21,0],immersiveengineering:[61,60,1],enigmaticlegacy:[44,46,13]
+  };
+  for (const [ns,[written, exemptions, fixes]] of Object.entries(expected)) {
+    const row = report.namespaces[ns];
+    assert.deepEqual([row.written + row.fixedUpstream, row.originalText, row.fixedUpstream], [written, exemptions, fixes], ns);
+    assert.equal(row.englishKeys, row.sourceEmpty + row.originalText + row.inheritedChinese + written, ns);
+    assert.equal(Object.keys(definition.resources['kubejs/assets/' + ns + '/lang/zh_cn.json']).length, written, ns);
+  }
+  assert.deepEqual(report.namespaces.silentgear.upstreamDuplicateKeys,{'part.silentgear.type.cord':['Cord','Cord']});
+  assert.equal(sg['material.silentgear.dimerald'], '钻翠石');
+  assert.equal(sg['trait.silentgear.venom.desc'], '攻击时使目标中毒');
+  assert.equal(sg['item.silentgear.hoe_head.nameProper'], '%s锄刃');
+  assert.equal(sg['item.silentgear.hoe.nameProper'], '%s锄头');
+  assert.equal(ie['subtitle.immersiveengineering.ore_dump'], '挖掘机：将矿石倒入漏斗');
+  const line = id => el['tooltip.enigmaticlegacy.' + id];
+  for (const id of ['theCube11','avariceScroll5','theInfinitum9'])
+    assert.deepEqual(line(id).match(/%\d+\$s/g),['%1$s'], id);
+  assert.deepEqual(line('cosmicScroll12').match(/%\d+\$s/g), ['%1$s','%2$s']);
+  for (const id of ['theCube13','cosmicScroll13','theInfinitum10','avariceScroll6'])
+    assert.doesNotMatch(line(id),/%\d+\$s/);
   const pack = enabled.files.get('kubejs/assets/expedition/lang/zh_cn.json');
   if (pack && config.modules.dimension_materials) {
     assert.equal(JSON.parse(pack.content)['material.expedition.stable_fabric'], dd['item.dimdoors.stable_fabric']);
@@ -71,6 +93,26 @@ function verify(dir) {
 
 // Regressions for silent JSON overwrites, partial loss of formatting and reversed format arguments.
 function negativeCases() {
+  // An upstream exception cannot exempt a whole language file or its nested objects.
+  const allowed = {'part.silentgear.type.cord':['Cord','Cord']};
+  const pair = '"part.silentgear.type.cord":"Cord","part.silentgear.type.cord":"Cord"';
+  const proof = {};
+  parseJson('{' + pair + '}', 'test', allowed, proof);
+  assert.deepEqual(proof, allowed);
+  assert.throws(() => parseJson('{' + pair + '}', 'test'), /duplicate key/);
+  assert.throws(() => parseJson('{' + pair + ',"a":"a","\\u0061":"b"}', 'test', allowed), /duplicate key/);
+  assert.throws(() => parseJson('{' + pair + ',"nested":{' + pair + '}}', 'test', allowed), /duplicate key/);
+  assert.throws(() => parseJson('{' + pair.replace('Cord','Changed') + '}', 'test', allowed), /mismatch/);
+  assert.throws(() => parseJson('{}', 'test', allowed), /mismatch/);
+  assert.throws(() => validate('test','!&5Caption','!&6标题'),/color/);
+  assert.throws(() => validate('test','!&5Caption','&5标题'),/layout/);
+  assert.throws(() => validate('test','A<br2/>B','甲乙'),/layout/);
+  assert.throws(() => validate('test','A\nB','甲乙'),/layout/);
+  assert.throws(() => overlay('enigmaticlegacy',{en:{a:'%1$s'},zh:{a:'固定为 85%'}},{}),/argument/);
+  assert.throws(() => overlay('enigmaticlegacy',{en:{a:'value'},zh:{a:'多余 %2$s'}},{}),/argument/);
+  assert.throws(() => overlay('silentgear',{en:{a:'§5text'},zh:{a:'内容'}},{}),/color/);
+  const key = 'tooltip.enigmaticlegacy.theInfinitum9';
+  assert.throws(() => overlay('enigmaticlegacy',{en:{[key]:'%1$s'},zh:{[key]:'固定为 85%'}},{}),/missing reviewed/);
   assert.throws(() => parseJson('{"nested":{"a":"一","\\u0061":"二"}}','test'),/duplicate key/);
   assert.deepEqual(parseJson('{"a":{"x":"{}"},"b":{"x":"x"}}', 'test'), {a:{x:'{}'},b:{x:'x'}});
   assert.throws(() => validate('test','word','  '),/empty/);

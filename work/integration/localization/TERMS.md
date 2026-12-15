@@ -1,7 +1,7 @@
-# 统一术语表（第一批汉化）
+# 简体中文补译术语表
 
 本表是 `localization_zh_cn` 模块第一批翻译的术语依据，供后续批次、其他模块与 Codex 审核复用。
-原则：优先沿用项目权威文档已有译名；模组原有可靠译文不覆盖；冲突单独列出待定案。
+优先沿用项目文档和模组原有的可靠译名。分歧单独记录。
 
 ## 一、项目核心术语（所有模组统一）
 
@@ -113,9 +113,12 @@
 | 英文 | 译名 | 备注 |
 | --- | --- | --- |
 | azure silver / crimson iron / crimson steel / blaze gold | 蔚蓝银 / 深红铁 / 深红钢 / 烈焰金 | 沿用上游 |
-| tyrian steel | 泰瑞恩钢 | 本批新译，待定案 |
-| bort | 波尔特金刚石 | 低品质工业金刚石，本批新译，待定案 |
-| dimerald | 黯淡绿宝石 | dim+emerald，本批新译，待定案 |
+| tyrian steel | 泰瑞恩钢 | 本批采用，材料与制品统一 |
+| bort | 波尔特金刚石 | 低品质工业金刚石，本批采用，材料与制品统一 |
+| dimerald | 钻翠石 | 本批采用。复合配方 custom_gem.dimerald 使用钻石与绿宝石 |
+| hoe / hoe head | 锄头 / 锄刃 | 区分成品和部件 |
+| venom / gold digger | 剧毒 / 淘金者 | 触发为攻击目标，采掘额外掉落采用 forge:nuggets |
+| metal alloyer | 合金机 | 设备和菜单使用同一名称 |
 | fluffy（植物/绳/织物系列） | 蓬蓬 | |
 | netherwood | 下界木 | 沿用上游 |
 | paxel / mattock / excavator | 镐尖斧 / 鹤嘴锄 / 开掘铲 | 沿用上游 |
@@ -129,13 +132,13 @@
 
 | 英文 | 译名 | 备注 |
 | --- | --- | --- |
-| fusilier / commando / bulwark | 火枪手 / 突击兵 / 壁垒兵 | 1.20 新增灾厄兵种，本批新译，待实机定名 |
+| fusilier / commando / bulwark | 火枪手 / 突击兵 / 壁垒兵 | 1.20 新增灾厄兵种，本批采用，合测核对显示 |
 | slag / clinker | 矿渣 / 熟料 | 沿用上游 slag=矿渣 |
 | hempcrete / concrete | 麻凝土 / 混凝土 | 沿用上游 |
 | garden cloche | 园艺玻璃罩 | 沿用社区译名 |
 | grit sand | 粗砂 | |
-| shader 涂装名（Magnum/Vault-Tec/WAAAGH! 等 49 个） | 保留原文 | 专名/文化梗，列入豁免 |
-| 语言元数据与格式串（language/fluidStored 等 9 个） | 保留 | 上游已本地化，列入豁免 |
+| shader 涂装名（Magnum/Vault-Tec/WAAAGH! 等 51 个） | 保留原文 | 专名/文化梗，列入豁免 |
+| 语言元数据、格式串和两项彩蛋（共 9 个） | 保留 | 上游已本地化，列入豁免 |
 | info.colour | 颜色： | **上游 zh 误带 %1$s，本批定点修正** |
 
 ### 神秘遗物（enigmaticlegacy 2.30.1）
@@ -147,12 +150,12 @@
 | Star Fabric | 星辰织物 | |
 | Heat（热力条标题） | 热量 | 本批修正上游未译项 |
 | Hellish Breaker | 地狱破坏者 | 本批修正上游未译项 |
-| 分段句柄（tooltip.* 片段、book.*.page.* 残段） | 保留上游 zh 空值/残段 | 上游中文包有意重构句式，列入豁免，不覆盖、不补译 |
+| 已重排的分行和手册页面 | 沿用简中 | 仅豁免登记项。涉及动态数值时逐行检查实际传参 |
 | 格式码/颜色码页/乱码页/Za Dusto | 保留原文 | 列入豁免 |
 
-## 八、第二批豁免与例外汇总（锁定指纹 + 锁定键）
+## 八、第二批豁免与例外
 
-- 上游 en_us 重复键：`part.silentgear.type.cord`（值序列 ["Cord","Cord"]，取最后值，记录于回执 upstreamDuplicateKeys）。
-- 原文豁免（original）：SG 20 键（等级名/纯格式串/占位符模板）、IE 60 键（涂装专名/彩蛋/语言元数据/格式串）、EL 47 键（分段句柄/格式码/注释/梗）。
-- 上游缺陷定点修正（fixedUpstream）：IE `info.colour`（上游 zh 多带 %1$s）。
-- 校验分层：自写译文严格校验占位符与颜色序列；上游既有中文译文仅校验非空与含汉字（上游重构句式，颜色码数量/顺序不同，见 COVERAGE.md）。
+- 只允许锁定的 Silent Gear 英文表在顶层两次出现 `part.silentgear.type.cord`，顺序和值必须为两次 Cord。其他键、嵌套对象、自写译源仍拒绝重复。
+- 寂静装备 21 项豁免，含评级、纯格式串和原拟声。沉浸工程 60 项，神秘遗物 46 项。首批 7 项保持不变。
+- 修正原简中共 14 项。沉浸工程颜色标签 1 项。神秘遗物 `theCube11–16`、`avariceScroll5–6`、`theInfinitum9–10` 和 `cosmicScroll12–14` 共 13 项。两项卷轴加成同时传入第 12 行，不能把击退参数移到没有实参的第 13 行。
+- 译文须逐键匹配参数、颜色码、书页标记与换行。原有神秘遗物译文允许局部颜色差异，动态参数仍按行校验。

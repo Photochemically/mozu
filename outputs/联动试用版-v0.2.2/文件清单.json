@@ -23,6 +23,13 @@
       ]
     },
     {
+      "path": "kubejs/assets/enigmaticlegacy/lang/zh_cn.json",
+      "sha256": "f4e5c446a2e011e2cf235a86cf386d4c832b0b8c557e91310dfbdf733235e61c",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
       "path": "kubejs/assets/expedition/lang/en_us.json",
       "sha256": "4a0e05877970c91aa859345928b94a7de3377f37754df9ea7932efa77cf4f04e",
       "modules": [
@@ -86,6 +93,20 @@
       "sha256": "ccec9f78ae1dabcf6124cfcd14ca10bdfe61ef6d1626fe7b75547f073b3a86da",
       "modules": [
         "steelwoven_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/assets/immersiveengineering/lang/zh_cn.json",
+      "sha256": "1d3af8d071e701d904ae1c2a9dc93128f6800ae1d8471f7551eb5435b3837a38",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/silentgear/lang/zh_cn.json",
+      "sha256": "a6e0b6604340f8167cebbc592d27555afb12feba5694ea1040a15ab031e8fbd1",
+      "modules": [
+        "localization_zh_cn"
       ]
     },
     {

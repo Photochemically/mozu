@@ -61,10 +61,10 @@
    "sha256": "cf8488350ccb03fdc5e1f3508a30137234b6dc85ea258b9ee37ceaa485f34024",
    "englishKeys": 1496,
    "sourceEmpty": 0,
-   "originalText": 47,
-   "inheritedChinese": 1418,
+   "originalText": 46,
+   "inheritedChinese": 1406,
    "written": 31,
-   "fixedUpstream": 0
+   "fixedUpstream": 13
   }
  }
 }

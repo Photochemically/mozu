@@ -79,7 +79,7 @@ const original = new Set([
   'tooltip.enigmaticlegacy.extradimensionalEyeX', 'tooltip.enigmaticlegacy.extradimensionalEyeY',
   'tooltip.enigmaticlegacy.extradimensionalEyeZ', 'tooltip.enigmaticlegacy.oceanStone3',
   'tooltip.enigmaticlegacy.voidPearl14', 'tooltip.enigmaticlegacy.etheriumArmorSetBonus6',
-  'tooltip.enigmaticlegacy.infernalShield11', 'tooltip.enigmaticlegacy.theInfinitum10',
+  'tooltip.enigmaticlegacy.infernalShield11',
   'tooltip.enigmaticlegacy.enderSlayer13', 'tooltip.enigmaticlegacy.enigmaticEye3',
   'tooltip.enigmaticlegacy.enigmaticElytra3', 'tooltip.enigmaticlegacy.quotePlayer3',
   'tooltip.enigmaticlegacy.endAnchor4',
@@ -94,13 +94,13 @@ const original = new Set([
   'book.enigmaticlegacy.entry.heaven_scroll.page.4', 'book.enigmaticlegacy.entry.sorrow_curse.page.3',
   'book.enigmaticlegacy.entry.the_infinitum.page.3'
 ]);
-// 上游 zh_cn 自带缺陷，本批定点修正（不批量覆盖其他原译）。
+// Keep related lines together. Each runtime call receives its own argument list.
 const fixUpstream = new Set([
-  'desc.immersiveengineering.info.colour' // 上游 zh 误带 %1$s，en 无占位符，会按字面量渲染
+  'desc.immersiveengineering.info.colour',
+  ...['theCube11', 'theCube12', 'theCube13', 'theCube14', 'theCube15', 'theCube16', 'avariceScroll5', 'avariceScroll6', 'theInfinitum9', 'theInfinitum10', 'cosmicScroll12', 'cosmicScroll13', 'cosmicScroll14']
+    .map(id => 'tooltip.enigmaticlegacy.' + id)
 ]);
 // 上游语言表重复键例外：锁定命名空间、锁定文件、锁定键与完整值序列。JSON 对象加载取最后值。
-// 离线已确认寂静装备 en_us 中 part.silentgear.type.cord 出现两次且值均为 "Cord"，无歧义。
-// 离线已确认寂静装备 en_us 中 part.silentgear.type.cord 出现两次且值均为 "Cord"，无歧义。
 const upstreamDupes = {
   silentgear: {
     'assets/silentgear/lang/en_us.json': {
@@ -109,22 +109,33 @@ const upstreamDupes = {
   }
 };
 
-function parseJson(text, label) {
+function parseJson(text, label, exceptions = {}, evidence = {}) {
   text = text.replace(/^\uFEFF/, '');
   const data = JSON.parse(text);
-  // JSON.parse silently keeps only the last key. Tokenize complete strings so escaped
-  // quotes, braces inside values and escaped spellings of an existing key are safe.
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error(label + ' expected an object');
+  // Decode escaped key names and track object scope. Only audited top-level strings
+  // may repeat, with every value and occurrence checked in source order.
   const stack = [];
-  for (const [token, string] of text.matchAll(/("(?:\\.|[^"\\])*")\s*:?|[{}]/g)) {
+  const occurrences = Object.create(null);
+  for (const match of text.matchAll(/("(?:\\.|[^"\\])*")\s*:?|[{}]/g)) {
+    const [token, string] = match;
     if (token === '{') stack.push(new Set());
     else if (token === '}') stack.pop();
     else if (token.endsWith(':')) {
       const key = JSON.parse(string);
-      if (stack.at(-1).has(key)) throw Error(label + ' duplicate key ' + key);
+      if (stack.length === 1 && Object.hasOwn(exceptions, key)) {
+        const value = text.slice(match.index + token.length).match(/^\s*("(?:\\.|[^"\\])*")/);
+        if (!value) throw Error(label + ' upstream duplicate value must be a string for ' + key);
+        (occurrences[key] ??= []).push(JSON.parse(value[1]));
+      } else if (stack.at(-1).has(key)) throw Error(label + ' duplicate key ' + key);
       stack.at(-1).add(key);
     }
   }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error(label + ' expected an object');
+  for (const [key, values] of Object.entries(exceptions)) {
+    if (JSON.stringify(occurrences[key]) !== JSON.stringify(values))
+      throw Error(label + ' upstream duplicate key mismatch for ' + key);
+    evidence[key] = occurrences[key];
+  }
   return data;
 }
 const read = file => parseJson(fs.readFileSync(file, 'utf8'), file);
@@ -139,94 +150,84 @@ function checkedJar(dir, pin) {
 }
 
 function languages(jar, ns) {
+  const dupeEvidence = {};
   const get = locale => {
     const key = 'assets/' + ns + '/lang/' + locale + '.json';
     if (locale === 'zh_cn' && !jar.names.includes(key)) return {};
-    return parseJson(new TextDecoder('utf-8', {fatal: true}).decode(jar.read(key)), key);
+    const exceptions = upstreamDupes[ns]?.[key];
+    if (exceptions && jar.sha256 !== manifest.find(p => p.file === groups[ns].jar)?.sha256.toLowerCase())
+      throw Error(ns + ' duplicate exception requires the pinned JAR');
+    return parseJson(new TextDecoder('utf-8', {fatal: true}).decode(jar.read(key)), key, exceptions, dupeEvidence);
   };
-  const enKey = 'assets/' + ns + '/lang/en_us.json';
-  const dupeEvidence = {};
-  if (upstreamDupes[ns] && upstreamDupes[ns][enKey]) {
-    // 宽容读取：先核对锁定文件中锁定键的完整值序列，再按 JSON 对象语义取最后值。
-    const text = new TextDecoder('utf-8', {fatal: true}).decode(jar.read(enKey)).replace(/^\uFEFF/, '');
-    for (const [key, expValues] of Object.entries(upstreamDupes[ns][enKey])) {
-      const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp('"' + escaped + '"\\s*:\\s*("(?:\\\\.|[^"\\\\])*")', 'g');
-      const actual = [...text.matchAll(re)].map(m => JSON.parse(m[1]));
-      if (actual.length !== expValues.length || actual.some((v, i) => v !== expValues[i]))
-        throw Error(ns + ' upstream duplicate key mismatch for ' + key);
-      dupeEvidence[key] = actual;
-    }
-    const en = JSON.parse(text);
-    return {en, zh: get('zh_cn'), dupeEvidence};
-  }
   return {en: get('en_us'), zh: get('zh_cn'), dupeEvidence};
 }
-
-function placeholders(value) {
-  // Implicit arguments consume their own counter. Explicit positions may be reordered.
+function placeholders(value, argumentsOnly = false) {
+  // Explicit argument positions can change order. Escaped percents consume no argument.
   let next = 1;
   const refs = [];
   for (const [, literal, index, kind] of value.matchAll(/%(?:(%)|(?:(\d+)\$)?([sdif])|)/g)) {
-    refs.push(literal ? '%%' : kind ? (index || next++) + ':' + kind : '%');
+    if (kind) refs.push((index || next++) + ':' + kind);
+    else if (!argumentsOnly) refs.push(literal ? '%%' : '%');
   }
   return refs.sort().join(',');
 }
-function validate(key, en, zh) {
-  if (typeof en !== 'string' || typeof zh !== 'string' || !zh.trim() || /[\u0000\uFFFD]/.test(zh))
+function validateText(key, value) {
+  if (typeof value !== 'string' || !value.trim() || /[\u0000\uFFFD]/.test(value))
     throw Error(key + ' empty, invalid or damaged translation');
-  if (!/\p{Script=Han}/u.test(zh)) throw Error(key + ' untranslated text');
-  if (placeholders(en) !== placeholders(zh)) throw Error(key + ' format argument mismatch');
-  const colors = value => (value.match(/§.?/gu) || []).join('');
-  if (colors(en) !== colors(zh)) throw Error(key + ' color or style sequence changed');
+  if (!/\p{Script=Han}/u.test(value)) throw Error(key + ' untranslated text');
 }
-// 上游既有译文（含汉字且非自写）：仅保证非空、无损坏且为中文，不比对占位符与颜色序列。
-// 上游中文包会重构句子并调整颜色码；自写译文仍走严格 validate。
-function validateInherited(key, zh) {
-  if (typeof zh !== 'string' || !zh.trim() || /[\u0000\uFFFD]/.test(zh))
-    throw Error(key + ' empty, invalid or damaged translation');
-  if (!/\p{Script=Han}/u.test(zh)) throw Error(key + ' untranslated text');
+function validate(key, en, zh) {
+  validateText(key, zh);
+  if (typeof en !== 'string' || placeholders(en) !== placeholders(zh))
+    throw Error(key + ' format argument mismatch');
+  const colors = value => (value.match(/§.?|&[0-9a-fklmnor]/giu) || []).join('');
+  if (colors(en) !== colors(zh)) throw Error(key + ' color or style sequence changed');
+  const layout = value => (value.match(/^!|<br\d?\/>|\r?\n/g) || []).join('|');
+  if (layout(en) !== layout(zh)) throw Error(key + ' layout marker changed');
+}
+function checkArguments(key, en, zh) {
+  // EL sometimes splits a translated paragraph differently. Only literal text and styling
+  // can move between calls. A dynamic argument is available only on its original key.
+  if (typeof zh !== 'string' || /[\u0000\uFFFD]/.test(zh) || placeholders(en,true) !== placeholders(zh,true))
+    throw Error(key + ' inherited argument or encoding mismatch');
 }
 function overlay(ns, {en, zh}, translations) {
   const delta = Object.create(null);
   const counts = {englishKeys: Object.keys(en).length, sourceEmpty: 0, originalText: 0, inheritedChinese: 0, written: 0, fixedUpstream: 0};
   for (const key of Object.keys(translations)) {
     if (!Object.hasOwn(en, key)) throw Error(ns + ' stale key ' + key);
-    // 豁免键允许原值为空格/格式码的原文（由下方 original 分支核对与 en 完全一致）
-    if (!original.has(key) && (typeof translations[key] !== 'string' || !translations[key].trim())) throw Error(key + ' empty translation');
-    // 豁免键保留上游 zh 值（含有意留空/分段），不视为覆盖；其原文一致性由下方 original 分支校验。
-    if (!original.has(key) && !fixUpstream.has(key) && Object.hasOwn(zh, key) && zh[key] !== en[key] && zh[key] !== translations[key])
+    if (!original.has(key) && !fixUpstream.has(key) && Object.hasOwn(zh,key)
+        && zh[key] !== en[key] && zh[key] !== translations[key])
       throw Error(key + ' overwrites a bundled translation');
   }
   for (const [key, source] of Object.entries(en)) {
+    const authored = Object.hasOwn(translations,key);
+    const inherited = Object.hasOwn(zh,key);
     if (source === '') {
-      if (Object.hasOwn(translations, key)) throw Error(key + ' authored empty key');
+      if (authored) throw Error(key + ' authored empty key');
       counts.sourceEmpty++;
-      continue;
-    }
-    if (original.has(key)) {
-      if (translations[key] !== source) throw Error(key + ' original credit or command changed');
+    } else if (original.has(key)) {
+      // Do not duplicate third-party book paragraphs just to keep the packaged Chinese page.
+      const book = ns === 'enigmaticlegacy' && key.startsWith('book.enigmaticlegacy.');
+      if (book ? (authored || !inherited) : translations[key] !== source)
+        throw Error(key + ' original credit, command or fragment changed');
+      if (inherited) checkArguments(key, source, zh[key]);
       counts.originalText++;
-      continue;
-    }
-    if (fixUpstream.has(key) && Object.hasOwn(translations, key)) {
+    } else if (fixUpstream.has(key)) {
+      if (!authored || !inherited || translations[key] === zh[key]) throw Error(key + ' missing reviewed upstream fix');
       validate(key, source, translations[key]);
       delta[key] = translations[key];
       counts.fixedUpstream++;
-      continue;
-    }
-    const translated = Object.hasOwn(translations, key) ? translations[key] : zh[key];
-    if (Object.hasOwn(translations, key)) {
-      validate(key, source, translated);
-    } else if (zh[key] === source) {
-      // 上游 zh 与 en 同为拉丁（未本地化）：必须显式豁免或提供译文，防止静默回退
-      validate(key, source, translated);
+    } else if (authored) {
+      validate(key, source, translations[key]);
+      if (zh[key] === translations[key]) counts.inheritedChinese++;
+      else { delta[key] = translations[key]; counts.written++; }
     } else {
-      // 上游既有中文译文：保留原样，仅基础校验
-      validateInherited(key, translated);
+      validateText(key, zh[key]);
+      if (ns === 'enigmaticlegacy') checkArguments(key, source, zh[key]);
+      else validate(key, source, zh[key]);
+      counts.inheritedChinese++;
     }
-    if (zh[key] === translated) counts.inheritedChinese++;
-    else { delta[key] = translated; counts.written++; }
   }
   return {delta, counts};
 }
@@ -252,7 +253,7 @@ function assembleModule(dir) {
     if (Object.keys(langs.dupeEvidence).length) row.upstreamDuplicateKeys = langs.dupeEvidence;
     report.namespaces[ns] = row;
   }
-  return {definition: {id: 'localization_zh_cn', title: '简体中文补译（混沌诞生、维度门、地牢浮现）',
+  return {definition: {id: 'localization_zh_cn', title: '简体中文补译（混沌诞生、维度门、地牢浮现、寂静装备、沉浸工程、神秘遗物）',
     requires: Object.keys(groups), dependsOn: [], resources, lang: {}}, report};
 }
 
