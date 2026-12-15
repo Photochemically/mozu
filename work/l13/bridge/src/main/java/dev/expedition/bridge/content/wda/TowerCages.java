@@ -26,7 +26,7 @@ public final class TowerCages {
                 case HOUNDS -> layout instanceof HoundLayout;
                 case LOOKOUT -> layout instanceof LookoutLayout;
                 case DARK_TOWER -> layout instanceof DarkTowerLayout;
-                case CARAVAN -> false;
+                case CARAVAN, PUMPKIN -> false;
             };
             if(!originalLayout)continue;
             var pos=layout.block(site.x,site.y,site.z);

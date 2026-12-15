@@ -7,7 +7,8 @@ public enum BicPilot {
     CARAVAN("bic_caravan_i",1,"clown_caravan_plains","clown_caravan"),
     HOUNDS("bic_hounds_iii",3,"mound_of_hounds","mound_of_hounds"),
     LOOKOUT("bic_lookout_iv",4,"observation_tower_plains","lookout_tower"),
-    DARK_TOWER("bic_dark_tower_v",5,"dark_tower_plain","dark_tower");
+    DARK_TOWER("bic_dark_tower_v",5,"dark_tower_plain","dark_tower"),
+    PUMPKIN("bic_pumpkin_v",5,"infernal_pumpkin","pumkin_evil");
 
     public static final DungeonSpec.Environment ENVIRONMENT =
             new DungeonSpec.Environment(64,8,6,8,IslandPlan.Surface.GRASS);

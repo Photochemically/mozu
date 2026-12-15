@@ -2,7 +2,7 @@
 
 2026-12-15 [猎犬丘原笼](PROGRESS.md#hound-mound-20261215)接续[两塔四处原笼兼容](PROGRESS.md#tower-cage-20261215)。[合测步骤](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)覆盖三扇新建的隔离门。旧塔没有登记，仅作负对照。先查光照、BIOME_ADAPTED、事件改判和实际入场，再验重载与搬运失效。[猎犬丘明暗对照](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)按普通猎犬判定，预置变种不计。未安装，未开游戏，正式池与自然入口继续关闭。
 
-[地狱南瓜审查](work/l13/pumpkin-review/REPORT.md)已合入。下一步先核对转化药剂召唤的 Lord Pumpkinhead 全链，再设计与爵士共用的一次性触发记录。纳入机械手、失败移除、先弃后召的中断窗口、伴生实体存活、伤害归属和死亡被取消。原掉落表有效，不增加补发。现阶段没有南瓜验收门，不加入本次实机操作。
+[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已实现首召互斥和快照。先复核 DS 独立目录 `work/l13/pumpkin-lord-review/` 的原件证据，再按爵士、领主各自的链路实现转阶段、分裂归属、残留坐骑与仆从限额、越界和地形保护。核对致命一击、取消死亡、死亡掉落与存档回退。不要按首召成功或玩家进度写击败、重放召唤或补发奖励。没有同一 UUID 的活体证据时 `CLAIMED` 保持锁定，自动解锁仍缺可靠判据。等后续保护与阶段管理齐备后再与原笼同批验收。
 
 2026-12-15 [汉化与合入状态](PROGRESS.md#zh-review-20261215)、[堡垒试点进度](PROGRESS.md#fort-sites-20261215)和[构建回执](work/l13/audit/fort-encounter-sites-build.json)。十种特殊怪物（P1 四种、P2 三种、P3 三种）均已离线接入受控预算，全部未安装。上次隔离安装记录为 `9949769`。正式池、自然入口均关闭，生产目录未引入十种特殊怪物。
 

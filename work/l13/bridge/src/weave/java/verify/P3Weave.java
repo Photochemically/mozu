@@ -83,6 +83,8 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             checks.put("net.minecraft.world.entity.LightningBolt",Map.of(
                     "tick","blockCopperDev","spawnFire","blockFire","powerLightningRod","blockRod"));
         } else {
+            checks.put(bic+"block.InfernalEvilPumpkinSBlock",Map.of("onDestroyedByPlayer","pumpkinBreak"));
+            checks.put(bic+"procedures.TransmutingElixirPriShchielchkiePKMPoBlokuProcedure",Map.of("execute","pumpkinElixir"));
             provider.getClassNode("software.bernie.geckolib.animatable.GeoEntity");
             for(String variant:List.of("FirelightEntity","FirelightNotDespawnEntity")) {
                 var entity=provider.getClassNode(bic+"entity."+variant);
@@ -125,6 +127,17 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                     throw new AssertionError("Unresolved lightning shadow "+copper);
                 requireOrder(cls,"expedition$blockFire","expedition$managed","cancel");
                 requireOrder(cls,"expedition$blockRod","expedition$managed","cancel");
+            } else if(item.getKey().endsWith(".InfernalEvilPumpkinSBlock")) {
+                requireOrder(cls,"onDestroyedByPlayer","expedition$pumpkinBreak","onDestroyedByPlayer","execute");
+                requireOrder(cls,"expedition$pumpkinBreak","managed","fire","setReturnValue");
+                boolean parent=cls.methods.stream().filter(m->m.name.contains("lambda$"))
+                        .anyMatch(m->Arrays.stream(m.instructions.toArray()).anyMatch(i->i instanceof MethodInsnNode call
+                                && call.getOpcode()==org.objectweb.asm.Opcodes.INVOKESPECIAL
+                                && call.owner.equals("net/minecraft/world/level/block/Block") && call.name.equals("onDestroyedByPlayer")));
+                if(!parent)throw new AssertionError("Missing non-recursive pumpkin removal callback");
+            } else if(item.getKey().endsWith(".TransmutingElixirPriShchielchkiePKMPoBlokuProcedure")) {
+                requireOrder(cls,"execute","expedition$pumpkinElixir","m_41774_","m_7731_","m_262496_");
+                requireOrder(cls,"expedition$pumpkinElixir","managed","cancel","elixir");
             } else if(item.getKey().endsWith(".MutantCreeper")) {
                 requireOrder(cls,"m_8038_","setCharged");
                 requireOrder(cls,"m_6153_","create","m_6667_","expedition$terminal","m_146870_");

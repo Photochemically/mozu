@@ -67,6 +67,17 @@ public final class PortalNbt {
             history.putInt("Spent",support.spent());
             tag.put("Reinforcements",history);
         }
+        var trigger=record.pumpkin();
+        if(trigger!=null) {
+            var t=site(trigger.site());
+            t.putInt("Pocket",trigger.pocket());
+            t.putString("State",trigger.state().name());
+            if(trigger.claim()!=null) {
+                t.putString("Branch",trigger.claim().branch().name());
+                t.putUUID("Entity",trigger.claim().entity());
+            }
+            tag.put("PumpkinTrigger",t);
+        }
         ListTag bosses=new ListTag(); record.defeatedBosses().forEach(id->bosses.add(StringTag.valueOf(id)));tag.put("DefeatedBosses",bosses);
         return tag;
     }
@@ -149,6 +160,16 @@ public final class PortalNbt {
                 positions.add(readSite(pos));
             }
             record.restoreProtectedBlocks(positions);
+        }
+        if(tag.contains("PumpkinTrigger")) {
+            var t=tag.getCompound("PumpkinTrigger");
+            if(!t.contains("Pocket",Tag.TAG_INT) || !t.contains("X",Tag.TAG_INT) || !t.contains("Y",Tag.TAG_INT)
+                    || !t.contains("Z",Tag.TAG_INT) || t.contains("Branch")!=t.contains("Entity")
+                    || (t.contains("Entity") && !t.hasUUID("Entity")))throw new IllegalArgumentException("Invalid pumpkin trigger");
+            var claim=t.hasUUID("Entity")?new PumpkinTrigger.Claim(PumpkinTrigger.Branch.valueOf(t.getString("Branch")),
+                    t.getUUID("Entity")):null;
+            record.bindPumpkin(new PumpkinTrigger(readSite(t),t.getInt("Pocket"),
+                    PumpkinTrigger.State.valueOf(t.getString("State")),claim));
         }
         return record;
     }

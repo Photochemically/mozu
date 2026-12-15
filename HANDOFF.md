@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-15 [双方合入进度](PROGRESS.md#pumpkin-review-20261215)和[地狱南瓜审查](work/l13/pumpkin-review/REPORT.md)。已确认爵士与领主两条不同触发路径，领主全链待审。南瓜没有实机入口。
+2026-12-15 [地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar)与[本轮离线结果](PROGRESS.md#pumpkin-trigger-20261215)接续[上轮双方合入](PROGRESS.md#pumpkin-review-20261215)。首召互斥已接入隔离门，领主全链证据待并行复核。未安装，不单独启动游戏。
 
 2026-12-15 [猎犬丘隔离门进度](PROGRESS.md#hound-mound-20261215)及[原笼明暗对照](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)已就绪。与两塔合测，未安装或实机。见[并行接力和验收顺序](NEXT_TASK.md)。
 
