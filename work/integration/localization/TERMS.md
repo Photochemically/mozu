@@ -160,33 +160,15 @@
 - 修正原简中共 14 项。沉浸工程颜色标签 1 项。神秘遗物 `theCube11–16`、`avariceScroll5–6`、`theInfinitum9–10` 和 `cosmicScroll12–14` 共 13 项。两项卷轴加成同时传入第 12 行，不能把击退参数移到没有实参的第 13 行。
 - 译文须逐键匹配参数、颜色码、书页标记与换行。原有神秘遗物译文允许局部颜色差异，动态参数仍按行校验。
 
-## 九、第三批专有名词与豁免（全包小模组）
+## 九、第三批用语和校验范围
 
-| 英文 | 译名/处理 | 备注 |
-| --- | --- | --- |
-| curios 栏位/装饰品 | 栏位 / 装饰品 | toggle.cosmetics=切换装饰品显示 |
-| apotheosis world tier | 世界层级 | 本版实际用维度成长体系，错误提示按原文直译 |
-| attributeslib modifier | 修饰项 | formula.base=基础、no_modifiers=无修饰项 |
-| create casing | 机壳 | 标签名 |
-| create 附魔等级/单位（RPM/ticks/罗马数字） | 保留原文 | 中文惯例同值，列入同值豁免 |
-| create 点阵/引号/格式串 | 保留上游本地化 | 列入纯格式串豁免 |
-| patchouli guide book | 指南书 | 上游 zh 键名错位（.name 后缀无效键），本批按 en 键名补译 |
-| placebo 赞助者功能/命令 | 切换赞助者尾迹/翅膀；命令输出直译 | toggle 键仅赞助者可见，命令为管理调试 |
-| cloth-config disabled tooltip | 已禁用（未满足要求） | |
-| caelus fall flying | 鞘翅飞行 | |
-| lost cities cavern | 失落洞窟 | L12 未实施，创建世界界面可能显示 |
-| tacz 覆盖备份提示 | 补译上游同值漏译 | message.tacz.pre 前缀保留 |
-| geckolib 示例内容 | 全部补译（31 键） | 字节码证据：受 -Dgeckolib.disable_examples 控制、默认注册；创造模式可见，生存不触达 |
+| 来源 | 中文或处理依据 |
+| --- | --- |
+| Curios | 统一用“栏位”。装饰品按钮切换所查看的栏位，区别于物品是否可见。增减栏位的实参顺序为数量、类型、玩家，设置数量则为类型、数量、玩家。 |
+| 神化与属性库 | 使用“世界层级”，说明本版按维度成长。公式沿用同一个属性面板的“基础值”“当前值”“调节器”。 |
+| 机械动力 | 信号模式提示保留“计算机”。原进度标题中的 99% 是文字，保留自带简中。 |
+| Patchouli | “指南书”沿用原简中叫法。补上不带 .name 的键。模拟页眉在编辑器中另验。 |
+| Placebo | 沿用模组名，区分按键分类、赞助者尾迹与翅膀、管理命令输出。 |
+| Cloth Config、Caelus | “已禁用（未满足要求）”是配置提示。“鞘翅飞行”是属性名。 |
 
-### 第三批豁免机制汇总（均锁定指纹/命名空间/键）
-
-- **上游重复键**：神化 comment_id（en 12 值含 "/Adventure Module" 等分节注释、zh 12 值）与
-  属性库 comment_id（2 值），值序列逐项锁定；comment_id 键不进补丁。
-- **同值拉丁豁免（upstreamLatin）**：en===zh 的单位/符号/罗马数字/命令字面量（神化 127、
-  机械动力 38、属性库 5、Patchouli 4、cloth-config 4、TaCZ 2），逐键记录证据。
-- **纯格式串豁免（upstreamFormat）**：上游 zh 已本地化的无汉字格式串（全角冒号/引号、点阵），
-  参数序列与 en 一致（checkArguments）。
-- **定点修正（fixUpstream）**：curios add/remove 占位符类型错位（运行时格式化会抛异常）、
-  create speed_controller 字面 % 误计。
-- **宽松继承（relaxedInherited）**：enigmaticlegacy 与 tacz 上游系统性重构句式/颜色码，
-  继承键仅校验参数与编码。
+重复键按模组指纹、文件、键名和完整值序列验证。神化和属性库的 comment_id 为分节标记，分别保存中、英文两份证据，禁止写入补丁。罗马数字等级只接受已核对的 0 与 11～127。中文格式串与同值单位分开统计。TaCZ 仅两条上游换色和一条换行说明允许改变样式，参数和编码仍检查。未进入补丁的键见[覆盖记录](COVERAGE.md#后续批次)。

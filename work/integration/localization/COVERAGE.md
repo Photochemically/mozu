@@ -62,52 +62,34 @@
 - 沉浸工程的 `info.colour` 多出一个参数。与模组实际名称对齐自动化工程师装配台，恢复挖掘机将矿石倒入漏斗的提示。
 - 神秘遗物原简中有六行动态参数与实际调用不符。核查 2.30.1 的 `TheCube`、`AvariceScroll`、`TheInfinitum`、`CosmicScroll` 传参，连同相邻的分行文字共修正 13 行。移除了原简中写死的 15% 和 85%，不改变游戏配置。原手册中跨页合并的中文保留，豁免依赖锁定 JAR 的键名，不复制对应的整段英文页面。
 - 两批六个命名空间合计 5,499 个英文键。原文空值 153，豁免 134，沿用 3,444，补丁 1,768。回执中 `written` 1,754 含补缺及同值英文改写，`fixedUpstream` 14 为原译修正。首批 1,370 条与上次合入逐键一致。
-- 自写译文严格检查中文、参数位置和类型、样式顺序、手册分页和换行。神秘遗物允许原有中文调整断句与颜色，各行动态参数仍须与其英文键一致。上游唯一获准的重复键、原文豁免和术语见[术语表](TERMS.md)。
+- 自写译文严格检查中文、参数位置和类型、样式顺序、手册分页和换行。神秘遗物允许原有中文调整断句与颜色，各行动态参数仍须与其英文键一致。第二批获准的重复键、原文豁免和术语见[术语表](TERMS.md)。
+
+## 第三批复核结果
+
+2026-12-15。剩余 19 个 JAR 的原始差集为 64 键。机械动力的 9 个空值不写入。55 个非空缺键中补 21 个，34 个暂缓。另修正 Curios 的 3 个原译，TaCZ 另有一条中英文同值的草稿暂缓。前两批 1,768 条没有变动，现有 14 个命名空间共 1,792 条补丁。合并后没有把暂缓项算成已发布。
+
+| 命名空间 | 补缺 | 修正 | 同值保留 | 格式串 | 暂缓 | 依据与待验条件 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| curios | 5 | 3 | 0 | 0 | 0 | CuriosCommand 的丢弃、全部丢弃、替换、增减和设置输出。CosmeticButton 读取 isViewingCosmetics，PageButton 传入当前页和总页数 |
+| apotheosis | 2 | 0 | 124 | 3 | 1 | AdventureKeys 的按键名和版本提示。另有分节注释键 |
+| attributeslib | 3 | 0 | 5 | 0 | 0 | AttributesGui 的公式与无调节器提示。另有分节注释键 |
+| create | 1 | 0 | 32 | 6 | 1 | SignalBlock 用 CreateLang 构造提示。speed_controller 的进度标题没有实参，保留原译 |
+| patchouli | 2 | 0 | 3 | 1 | 0 | ItemModBook 的默认书名与 GuiBookWriter 的模拟页眉按钮 |
+| placebo | 6 | 0 | 0 | 0 | 0 | TrailsManager、WingsManager 定义按键。序列化和未找到提示来自管理命令，需满足实际触发条件 |
+| cloth-config2 | 1 | 0 | 4 | 0 | 0 | TooltipListEntry 的禁用提示。资源目录与 Forge 模组 ID cloth_config 不同 |
+| caelus | 1 | 0 | 0 | 0 | 0 | CaelusApiImpl 创建的飞行属性，具体显示面板待验 |
+| lostcities | 0 | 0 | 0 | 0 | 1 | 尚未定位生成器名的调用 |
+| tacz | 0 | 0 | 1 | 1 | 1 | 同值英文的备份提示缺少显示证据 |
+| geckolib | 0 | 0 | 0 | 0 | 31 | 普通安装不注册示例 |
+
+上游神化和属性库的 comment_id 按语言文件分别保留完整的 12 次和 2 次出现记录。同值保留和格式串各有独立键清单。Curios 修正针对实际参数语义和语序，未以原译必然抛异常作为依据。仅做静态验证，界面显示和覆盖优先级仍待合测。
 
 ## 后续批次
 
-剩余 19 个 JAR 的中英文键差集共 64 条，扣除机械动力 9 个空值，剩 **55 个非空缺键**。GeckoLib 31、Placebo 6、Curios 5、神化及属性库各 3、机械动力与 Patchouli 各 2，Caelus、Cloth Config、失落的城市各 1。优先查游戏中可见的提示，特别是 GeckoLib 的示例内容是否能触达。另查神化和属性库的重复键。此数字不含同值英文、指南其他资源、硬编码文本或实机资源优先级问题。
+以下 35 条译源仍通过参数、样式与编码校验，组装时按精确清单从发布资源和依赖中排除。可在[逐键回执](coverage-report.json)的 deferredKeys 下查到。
 
-## 第三批结果（2026-12-15 全包小模组）
-
-复算其余 19 个 JAR 原始差集共 **64 键**：9 个机械动力空值（跳过）+ 55 个非空键。
-逐键分类后接入 11 个命名空间，补丁总键数 1,768 → **1,827**（新增 59 条）。
-
-| 模组 | 英文键 | 新增/修正 | 同值拉丁豁免 | 注释键 | 可见性结论 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| curios | 48 | 5 + 2 修正 | 0 | 0 | 命令输出 + GUI 按钮/页码，可见 |
-| apotheosis | 1014 | 3 | 127 | 1 | 提示/GUI 文本可见；罗马数字等级豁免 |
-| attributeslib | 130 | 3 | 5 | 1 | GUI 公式说明可见 |
-| create | 3646 | 2 + 1 修正 | 38 | 0 | 信号提示/标签可见；9 空值跳过 |
-| patchouli | 90 | 2 | 4 | 0 | 默认手册物品名（上游键名错位）+ 编辑器按钮 |
-| placebo | 6 | 6 | 0 | 0 | 按键分类可见；赞助者开关/调试命令低可见 |
-| cloth-config2 | 49 | 1 | 4 | 0 | 配置禁用提示可见 |
-| caelus | 1 | 1 | 0 | 0 | 鞘翅飞行提示可见（SG 背部槽位依赖） |
-| lostcities | 1 | 1 | 0 | 0 | 世界生成器名，L12 未实施，创建世界界面可能显示 |
-| tacz | 295 | 1 | 2 | 0 | 覆盖备份提示（上游同值漏译）可见 |
-| geckolib | 31 | 31 | 0 | 0 | 示例内容：字节码确认受 -Dgeckolib.disable_examples 控制、默认注册；创造模式可见、生存不触达 |
-
-### 可见性分类说明
-
-- **正常玩家可见**（已补）：curios 命令/GUI、神化提示与宝石返还、属性库公式、机械动力信号
-  与机壳标签、Patchouli 指南书、cloth-config 禁用提示、caelus 鞘翅提示、tacz 备份提示。
-- **示例/调试内容**（已补但标注）：GeckoLib 31 键（默认注册的示例实体/物品，仅创造模式触达）、
-  Placebo 赞助者开关与序列化命令（赞助者/管理调试触达）、Patchouli 模拟页眉（编辑器按钮）。
-- **暂无法确认**：lostcities 生成器名（L12 未实施，创建世界界面是否列出待实机确认）。
-- **不补写**：机械动力 9 个原文空值键；同值拉丁专名/单位/符号（逐键豁免并记录证据）。
-
-### 同值英文抽查结论
-
-- 机械动力：Boioioing!（拟声）、killtps/tickTime（命令字面量）、RPM/Ticks/su/mB/°（单位）、
-  Ctrl/Shift（按键）、翻板显示字符集与音名（符号串）——全部为专名/单位/符号，保留原文。
-- 神化：127 个无汉字键 = 附魔等级罗马数字（0、XI~CXXVII）+ 少数格式串/药水等级，中文惯例同值。
-- TaCZ：message.tacz.pre（聊天前缀）同值保留；reload.backup 为上游漏译，已补。
-- Patchouli：上游 zh 的 guide_book.name 键在 en 中不存在（键名错位），按 en 键名补译。
-- 错位提示修正：curios add/remove 占位符类型错位（%s/%d 颠倒，运行时格式化会异常）、
-  create speed_controller 字面 99% 被计为格式参数，均已定点修正。
-
-## 剩余缺口
-
-其余 8 个 JAR（architectury、Essential、incontrol、kubejs、PuzzlesLib、rhino、silent-lib、
-MutantMonsters）无 en_us 语言表或已完整，原始差集为零。全部 25 个 JAR 的非空英文键现已
-**全部覆盖或显式豁免**，无未处理缺键。
+- GeckoLib 4.8.4 的 GeckoLibMod.shouldRegisterExamples() 先判断 FMLEnvironment.production。只有非正式运行环境且 geckolib.disable_examples 未设为 true 才注册。官方启动器下切到创造模式不会改变此条件。31 条示例键不发布。
+- 神化 text.apotheosis.gems_returned 仅找到 AdventureJEIPlugin 的 WithdrawalExtension 引用。锁定的 25 个模组不含 JEI。
+- 机械动力有 create:casing 物品标签，尚未确认当前组合会读取 tag.item.create.casing。
+- 失落的城市 generator.lc_cavern 与 TaCZ commands.tacz.reload.backup 在所查类和非语言 JSON 中未找到直接引用。后者已经存在于上游中文表，仍与英文同值。动态拼键、实际提示及其他资源格式待查。
+- 其余 8 个 JAR 在本次标准路径下没有额外缺键。这不代表硬编码提示、嵌套资源或手册已全部汉化。

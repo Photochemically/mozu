@@ -142,7 +142,7 @@
     },
     {
       "id": "localization_zh_cn",
-      "title": "简体中文补译（混沌诞生、维度门、地牢浮现、寂静装备、沉浸工程、神秘遗物）",
+      "title": "简体中文补译（探索、装备、科技与界面）",
       "requires": [
         "kubejs",
         "born_in_chaos_v1",
@@ -150,7 +150,15 @@
         "dungeons_arise",
         "silentgear",
         "immersiveengineering",
-        "enigmaticlegacy"
+        "enigmaticlegacy",
+        "curios",
+        "apotheosis",
+        "attributeslib",
+        "create",
+        "patchouli",
+        "placebo",
+        "cloth_config",
+        "caelus"
       ],
       "dependsOn": []
     }

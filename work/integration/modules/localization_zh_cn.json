@@ -1,6 +1,6 @@
 {
  "id": "localization_zh_cn",
- "title": "简体中文补译（混沌诞生、维度门、地牢浮现、寂静装备、沉浸工程、神秘遗物及全包小模组）",
+ "title": "简体中文补译（探索、装备、科技与界面）",
  "requires": [
   "born_in_chaos_v1",
   "dimdoors",
@@ -14,11 +14,8 @@
   "create",
   "patchouli",
   "placebo",
-  "cloth-config2",
-  "caelus",
-  "lostcities",
-  "tacz",
-  "geckolib"
+  "cloth_config",
+  "caelus"
  ],
  "dependsOn": [],
  "resources": {
@@ -1803,35 +1800,33 @@
    "tooltip.enigmaticlegacy.cosmicScroll14": "§5会将其点燃。"
   },
   "kubejs/assets/curios/lang/zh_cn.json": {
-   "commands.curios.add.success": "已为 %3$s 添加 %1$d 个 %2$s 类型栏位",
-   "commands.curios.remove.success": "已从 %3$s 移除 %1$d 个 %2$s 类型栏位",
-   "commands.curios.drop.success": "已为 %2$s 丢弃槽位 %1$s 中的物品",
-   "commands.curios.dropAll.success": "已为 %s 丢弃所有槽位中的物品",
-   "commands.curios.replace.success": "已将 %2$s 的槽位 %1$s 替换为 %3$s",
-   "gui.curios.toggle.cosmetics": "切换装饰品显示",
+   "commands.curios.set.success": "已将 %3$s 的 %1$s 栏位数量设为 %2$d",
+   "commands.curios.add.success": "已为 %3$s 增加 %1$d 个 %2$s 栏位",
+   "commands.curios.remove.success": "已为 %3$s 移除 %1$d 个 %2$s 栏位",
+   "commands.curios.drop.success": "已将 %2$s 的 %1$s 栏位中的物品丢到地上",
+   "commands.curios.dropAll.success": "已将 %s 所有栏位中的物品丢到地上",
+   "commands.curios.replace.success": "已将 %2$s 的 %1$s 栏位中的物品替换为 %3$s",
+   "gui.curios.toggle.cosmetics": "切换装饰品栏",
    "gui.curios.page": "第 %d / %d 页"
   },
   "kubejs/assets/apotheosis/lang/zh_cn.json": {
-   "key.apotheosis.world_tiers_arent_real": "世界层级错误通知",
-   "message.apotheosis.world_tiers_arent_real": "世界层级仅在 Minecraft 1.21.1 及以上版本可用。此版本的 Apotheosis 改用基于维度的成长体系。",
-   "text.apotheosis.gems_returned": "合成时返还宝石"
+   "key.apotheosis.world_tiers_arent_real": "世界层级不可用提示",
+   "message.apotheosis.world_tiers_arent_real": "世界层级仅在 Minecraft 1.21.1 及以上版本可用。当前版本的神化按维度划分成长阶段。"
   },
   "kubejs/assets/attributeslib/lang/zh_cn.json": {
-   "attributeslib.gui.formula.base": "基础",
-   "attributeslib.gui.formula.value": "数值",
-   "attributeslib.gui.no_modifiers": "无修饰项"
+   "attributeslib.gui.formula.base": "基础值",
+   "attributeslib.gui.formula.value": "当前值",
+   "attributeslib.gui.no_modifiers": "无调节器"
   },
   "kubejs/assets/create/lang/zh_cn.json": {
-   "advancement.create.speed_controller": "工程师必备！胜过一切齿轮！",
-   "create.track_signal.mode_controlled_by_computer": "信号模式由计算机控制",
-   "tag.item.create.casing": "机壳"
+   "create.track_signal.mode_controlled_by_computer": "信号模式由计算机控制"
   },
   "kubejs/assets/patchouli/lang/zh_cn.json": {
    "item.patchouli.guide_book": "指南书",
    "patchouli.gui.lexicon.button.toggle_mock_header": "切换模拟页眉"
   },
   "kubejs/assets/placebo/lang/zh_cn.json": {
-   "key.categories.placebo": "安慰剂（Placebo）",
+   "key.categories.placebo": "Placebo 按键",
    "placebo.toggleTrails": "切换赞助者尾迹",
    "placebo.toggleWings": "切换赞助者翅膀",
    "placebo.cmd.serialize_success": "已将 %s 保存到 %s。",
@@ -1843,45 +1838,6 @@
   },
   "kubejs/assets/caelus/lang/zh_cn.json": {
    "caelus.fallFlying": "鞘翅飞行"
-  },
-  "kubejs/assets/lostcities/lang/zh_cn.json": {
-   "generator.lc_cavern": "失落洞窟"
-  },
-  "kubejs/assets/tacz/lang/zh_cn.json": {
-   "commands.tacz.reload.backup": "§a§l●§r 被覆盖的文件可以在 §c§nconfig/tacz/backup§r 文件夹中找到"
-  },
-  "kubejs/assets/geckolib/lang/zh_cn.json": {
-   "block.geckolib.fertilizer": "肥料",
-   "block.geckolib.fertilizer.tooltip": "开启降雨以查看肥料模型！",
-   "block.geckolib.gecko_habitat": "壁虎栖息地",
-   "entity.geckolib.bat": "蝙蝠",
-   "entity.geckolib.bike": "自行车",
-   "entity.geckolib.cool_kid": "酷小子",
-   "entity.geckolib.parasite": "寄生虫",
-   "entity.geckolib.race_car": "赛车",
-   "entity.geckolib.fake_glass": "假玻璃",
-   "entity.geckolib.mutant_zombie": "突变僵尸",
-   "entity.geckolib.gremlin": "小精灵",
-   "entity.geckolib.mutant_zombie.equip": "已将 %1$s 交给该实体",
-   "item.geckolib.bat_spawn_egg": "蝙蝠刷怪蛋",
-   "item.geckolib.bike_spawn_egg": "自行车刷怪蛋",
-   "item.geckolib.cool_kid_spawn_egg": "酷小子刷怪蛋",
-   "item.geckolib.jack_in_the_box": "玩偶匣",
-   "item.geckolib.jack_in_the_box.opening": "正在打开玩偶匣！",
-   "item.geckolib.parasite_spawn_egg": "寄生虫刷怪蛋",
-   "item.geckolib.gremlin_spawn_egg": "小精灵刷怪蛋",
-   "item.geckolib.race_car_spawn_egg": "赛车刷怪蛋",
-   "item.geckolib.fake_glass_spawn_egg": "假玻璃刷怪蛋",
-   "item.geckolib.mutant_zombie_spawn_egg": "突变僵尸刷怪蛋",
-   "item.geckolib.wolf_armor_boots": "狼护甲靴子",
-   "item.geckolib.wolf_armor_chestplate": "狼护甲胸甲",
-   "item.geckolib.wolf_armor_helmet": "狼护甲头盔",
-   "item.geckolib.wolf_armor_leggings": "狼护甲护腿",
-   "item.geckolib.gecko_armor_boots": "壁虎护甲靴子",
-   "item.geckolib.gecko_armor_chestplate": "壁虎护甲胸甲",
-   "item.geckolib.gecko_armor_helmet": "壁虎护甲头盔",
-   "item.geckolib.gecko_armor_leggings": "壁虎护甲护腿",
-   "itemGroup.geckolib.geckolib_examples": "Geckolib 示例"
   }
  },
  "lang": {}

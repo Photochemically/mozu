@@ -1,5 +1,5 @@
 {
-  "key.categories.placebo": "安慰剂（Placebo）",
+  "key.categories.placebo": "Placebo 按键",
   "placebo.toggleTrails": "切换赞助者尾迹",
   "placebo.toggleWings": "切换赞助者翅膀",
   "placebo.cmd.serialize_success": "已将 %s 保存到 %s。",

@@ -2,8 +2,50 @@
   "version": "0.2.2",
   "files": [
     {
+      "path": "kubejs/assets/apotheosis/lang/zh_cn.json",
+      "sha256": "b91d7d95ee71f9c6137192e667a2ba725d30252151ebd6ae6ad7e2af393bc0f6",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/attributeslib/lang/zh_cn.json",
+      "sha256": "11dea9380c0df422181c07b914cf1e53a30ff0c5a4ff1086303dfe3920791d78",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
       "path": "kubejs/assets/born_in_chaos_v1/lang/zh_cn.json",
       "sha256": "91a0373ae9b17686c666270d3c296fe99bc4a1ffa5b834da10ca81fb5fc982b6",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/caelus/lang/zh_cn.json",
+      "sha256": "8b163fcafa1e1050025c1212835f89e565a229bf91cfa939e4071843b9add027",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/cloth-config2/lang/zh_cn.json",
+      "sha256": "dcddf94b3a01df5d498271738b1bee128551fcd88e27b11f6094c4b60e879ee9",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/create/lang/zh_cn.json",
+      "sha256": "57dd9917d790a56f99e4685500f05d106fbaf6959b2479facef77e238cf0580b",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/curios/lang/zh_cn.json",
+      "sha256": "11f5a6d098bf219e9728c8aeb5af398f7a1bdbee74b493acf6c5b9ded65a457d",
       "modules": [
         "localization_zh_cn"
       ]
@@ -98,6 +140,20 @@
     {
       "path": "kubejs/assets/immersiveengineering/lang/zh_cn.json",
       "sha256": "1d3af8d071e701d904ae1c2a9dc93128f6800ae1d8471f7551eb5435b3837a38",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/patchouli/lang/zh_cn.json",
+      "sha256": "3a98b3b7dfb22dcf82b23e1b16bb4735c70c09117a92c5bfd65fc1da388fde27",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/placebo/lang/zh_cn.json",
+      "sha256": "845b2a2fec1ff2e5becad7ccfc5ecec2e47ee3f2f4b744cfabc33183c7b6d229",
       "modules": [
         "localization_zh_cn"
       ]
