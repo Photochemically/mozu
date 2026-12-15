@@ -1,0 +1,2173 @@
+{
+  "schema": 1,
+  "scope": {
+    "reviewed": [
+      "apotheosis 塔（4 结构集/4 模板）",
+      "immersiveengineering 村庄职业房（25 模板）",
+      "born_in_chaos_v1 猎犬丘/火井",
+      "born_in_chaos_v1 农场/地狱南瓜/墓碑（19 结构集）"
+    ],
+    "excluded": [
+      "born_in_chaos_v1 马戏商队（bic-caravan 试点）",
+      "born_in_chaos_v1 瞭望塔（bic-lookout 试点）",
+      "born_in_chaos_v1 黑暗塔与高阶唤骨者（Codex 工作树）",
+      "apotheosis boss_1（无结构集，代码用途）"
+    ]
+  },
+  "sources": [
+    {
+      "file": "Apotheosis-1.20.1-7.4.8.jar",
+      "sha256": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da"
+    },
+    {
+      "file": "ImmersiveEngineering-1.20.1-10.2.0-183.jar",
+      "sha256": "061dd0e8e066dc39277736d5607a47a18fee4aff428de3363882f96e5c405aaa"
+    },
+    {
+      "file": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+      "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d"
+    }
+  ],
+  "evidence": {
+    "apotheosis": {
+      "namespace": "apotheosis",
+      "sets": [
+        {
+          "set": "apotheosis:tower_main",
+          "template": "apotheosis:tower_main",
+          "sharedTemplate": false,
+          "biomes": {
+            "type": "forge:and",
+            "values": [
+              "#apotheosis:tower_main",
+              {
+                "type": "forge:not",
+                "value": "#minecraft:is_ocean"
+              }
+            ]
+          },
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 26,
+            "separation": 15,
+            "salt": 12121818
+          },
+          "moduleGate": "adventure",
+          "processors": "apotheosis:item_frame_gems"
+        },
+        {
+          "set": "apotheosis:tower_leaf",
+          "template": "apotheosis:tower_leaf",
+          "sharedTemplate": false,
+          "biomes": {
+            "type": "forge:and",
+            "values": [
+              "#apotheosis:tower_leaf",
+              {
+                "type": "forge:not",
+                "value": "#minecraft:is_ocean"
+              }
+            ]
+          },
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 26,
+            "separation": 20,
+            "salt": 11114412
+          },
+          "moduleGate": "adventure",
+          "processors": "apotheosis:item_frame_gems"
+        },
+        {
+          "set": "apotheosis:tower_sand",
+          "template": "apotheosis:tower_sand",
+          "sharedTemplate": false,
+          "biomes": {
+            "type": "forge:and",
+            "values": [
+              "#apotheosis:tower_sand",
+              {
+                "type": "forge:not",
+                "value": "#minecraft:is_ocean"
+              }
+            ]
+          },
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 26,
+            "separation": 20,
+            "salt": 15192020
+          },
+          "moduleGate": "adventure",
+          "processors": "apotheosis:item_frame_gems"
+        },
+        {
+          "set": "apotheosis:tower_spruce",
+          "template": "apotheosis:tower_spruce",
+          "sharedTemplate": false,
+          "biomes": {
+            "type": "forge:and",
+            "values": [
+              "#apotheosis:tower_spruce",
+              {
+                "type": "forge:not",
+                "value": "#minecraft:is_ocean"
+              }
+            ]
+          },
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 26,
+            "separation": 20,
+            "salt": 89021723
+          },
+          "moduleGate": "adventure",
+          "processors": "apotheosis:item_frame_gems"
+        }
+      ],
+      "templates": {
+        "tower_main": {
+          "sha256": "e389698d7bdcc17d378bb018d8d930db871982f344ea14ca8993882fda891d6b",
+          "size": [
+            9,
+            31,
+            9
+          ],
+          "entities": {
+            "minecraft:item_frame": 4
+          },
+          "spawners": [],
+          "loot": {
+            "apotheosis:chests/tome_tower": 1
+          },
+          "filled": 0,
+          "special": {
+            "tnt": 4,
+            "trapped_chest": 1
+          },
+          "villagers": [],
+          "processors": "apotheosis:item_frame_gems"
+        },
+        "tower_leaf": {
+          "sha256": "38f64271eabbdd0534b9caadb9282adb40fa6f672927450e045c5bd2a0a1b803",
+          "size": [
+            9,
+            25,
+            9
+          ],
+          "entities": {
+            "minecraft:item_frame": 4
+          },
+          "spawners": [],
+          "loot": {
+            "apotheosis:chests/tome_tower": 1
+          },
+          "filled": 0,
+          "special": {},
+          "villagers": [],
+          "processors": "apotheosis:item_frame_gems"
+        },
+        "tower_sand": {
+          "sha256": "90c20e21ef2f3d25f12700aa4fdfc8a895af7bf67f9f7dcad7272b777f50fd71",
+          "size": [
+            9,
+            25,
+            9
+          ],
+          "entities": {
+            "minecraft:item_frame": 4
+          },
+          "spawners": [],
+          "loot": {
+            "apotheosis:chests/tome_tower": 1
+          },
+          "filled": 0,
+          "special": {
+            "tnt": 4,
+            "trapped_chest": 1
+          },
+          "villagers": [],
+          "processors": "apotheosis:item_frame_gems"
+        },
+        "tower_spruce": {
+          "sha256": "deca62d14d28294db3ac4c5ebd12b0a6cc8978b6500b768cf773f7f1f102fb68",
+          "size": [
+            11,
+            25,
+            11
+          ],
+          "entities": {
+            "minecraft:item_frame": 4
+          },
+          "spawners": [],
+          "loot": {
+            "apotheosis:chests/tome_tower": 1
+          },
+          "filled": 0,
+          "special": {},
+          "villagers": [],
+          "processors": "apotheosis:item_frame_gems"
+        }
+      },
+      "tags": {
+        "tower_main": [
+          "#is_forest",
+          "#is_mountain",
+          "#forge:is_plains"
+        ],
+        "tower_leaf": [
+          "#is_jungle",
+          "#forge:is_swamp",
+          "#forge:is_lush"
+        ],
+        "tower_sand": [
+          "#is_badlands",
+          "#is_savanna",
+          "#forge:is_desert"
+        ],
+        "tower_spruce": [
+          "#is_taiga",
+          "#forge:is_snowy"
+        ]
+      },
+      "hooks": {
+        "itemFrameGemsProcessor": {
+          "processorType": "apotheosis:item_frame_gems",
+          "effect": "structure placement 时向模板内 minecraft:item_frame 注入随机宝石（processEntity）",
+          "evidence": {
+            "processorClass": "dev/shadowsoffire/apotheosis/adventure/gen/ItemFrameGemsProcessor.class",
+            "registeredBy": "dev/shadowsoffire/apotheosis/adventure/Adventure$Features.class"
+          },
+          "confidence": "inferred"
+        }
+      },
+      "unreferencedTemplates": [
+        "boss_1"
+      ]
+    },
+    "immersiveengineering": {
+      "hooks": {
+        "villagePoolInjection": {
+          "effect": "启动注册期向原版村庄房屋池（plains/desert/savanna/snowy/taiga × 5 职业 = 25 件）追加单件模板，RIGID 投影",
+          "evidence": {
+            "registers": "blusunrize/immersiveengineering/common/world/Villages$Registers.class",
+            "poolAccessMixin": "blusunrize/immersiveengineering/mixin/accessors/TemplatePoolAccess.class",
+            "mixinJson": "immersiveengineering.mixins.json",
+            "heroGifts": [
+              "gameplay/hero_of_the_village/engineer",
+              "gameplay/hero_of_the_village/machinist",
+              "gameplay/hero_of_the_village/electrician",
+              "gameplay/hero_of_the_village/outfitter",
+              "gameplay/hero_of_the_village/gunsmith"
+            ]
+          },
+          "noDataPackWorldgen": true,
+          "noConfigToggle": null,
+          "confidence": "verified"
+        }
+      },
+      "professionWorkstations": {
+        "electrician": "immersiveengineering:circuit_table",
+        "engineer": "immersiveengineering:turntable",
+        "gunsmith": "immersiveengineering:workbench",
+        "machinist": "immersiveengineering:craftingtable",
+        "outfitter": "immersiveengineering:shader_banner"
+      }
+    },
+    "bornInChaos": {
+      "hooks": {
+        "dreadHoundChainSummon": {
+          "effect": "猎犬 tick 走 DreadHoundSpProcedure，领袖实体挂 DireHoundLeadercallProcedure/DirehoundleaderspawnProcedure：领袖 MOB_SUMMONED 再召 dread_hound，构成召唤链",
+          "evidence": {
+            "houndTickCallers": [
+              "net/mcreator/borninchaosv/entity/DireHoundLeaderEntity.class",
+              "net/mcreator/borninchaosv/entity/DreadHoundEntity.class",
+              "net/mcreator/borninchaosv/procedures/DreadHoundSpProcedure.class"
+            ],
+            "leaderCallCallers": [
+              "net/mcreator/borninchaosv/entity/DireHoundLeaderEntity.class",
+              "net/mcreator/borninchaosv/procedures/DireHoundLeadercallProcedure.class"
+            ],
+            "leaderSpawnCallers": [
+              "net/mcreator/borninchaosv/entity/DireHoundLeaderEntity.class",
+              "net/mcreator/borninchaosv/procedures/DirehoundleaderspawnProcedure.class"
+            ],
+            "leaderDeathProcedure": "net/mcreator/borninchaosv/procedures/DireHoundLeaderPriGibieliSushchnostiProcedure.class"
+          },
+          "confidence": "verified"
+        },
+        "firelightDeathFire": {
+          "effect": "萤火死亡时在其位置写火焰方块（FirelightDeathTimeIsReachedProcedure）；口袋内由 P3 离线补丁拦截，待实机",
+          "evidence": {
+            "referencedBy": [
+              "net/mcreator/borninchaosv/entity/FirelightEntity.class",
+              "net/mcreator/borninchaosv/entity/FirelightNotDespawnEntity.class"
+            ],
+            "priorReview": "work/l13/audit/special-mob-compat-p3-review.json"
+          },
+          "confidence": "verified"
+        },
+        "graveDestroyAdvancement": {
+          "effect": "玩家破坏墓碑方块时授予成就 born_in_chaos_v1:grave_ravager（GraveDestroyerProcedure）",
+          "evidence": {
+            "callers": [
+              "net/mcreator/borninchaosv/block/Tombstone2003wiseBlock.class",
+              "net/mcreator/borninchaosv/block/Tombstone2DlingBlock.class",
+              "net/mcreator/borninchaosv/block/TombstoneCarrionBlock.class",
+              "net/mcreator/borninchaosv/block/TombstoneD4rkdevilxBlock.class",
+              "net/mcreator/borninchaosv/block/TombstoneDarkTitan066Block.class",
+              "net/mcreator/borninchaosv/block/TombstoneDerivasBlock.class",
+              "net/mcreator/borninchaosv/block/TombstoneEuthymiaBlock.class",
+              "net/mcreator/borninchaosv/block/TombstoneFeralBlock.class"
+            ]
+          },
+          "confidence": "verified"
+        },
+        "rottenSoilMaggot": {
+          "effect": "玩家破坏 rotten_soil 时按概率 MOB_SUMMONED 生成 maggot，并掉落物品（RottenSoilPriRazrushieniiBlokaIghrokomProcedure）",
+          "evidence": {
+            "blockClass": "net/mcreator/borninchaosv/block/RottenSoilBlock.class",
+            "procedure": "net/mcreator/borninchaosv/procedures/RottenSoilPriRazrushieniiBlokaIghrokomProcedure.class"
+          },
+          "confidence": "verified"
+        },
+        "infernalPumpkinBoss": {
+          "effect": "玩家破坏 infernal_evil_pumpkin_s 时：播放 wither.spawn 音效、放置灵魂火、MOB_SUMMONED 召唤 Sir Pumpkinhead",
+          "evidence": {
+            "blockClass": "net/mcreator/borninchaosv/block/InfernalEvilPumpkinSBlock.class",
+            "procedure": "net/mcreator/borninchaosv/procedures/InfernalEvilPumpkinSKoghdaBlokRazrushienIghrokomProcedure.class"
+          },
+          "confidence": "verified"
+        },
+        "pumpkinSpiritHostile": {
+          "effect": "pumpkin_spirit（60 血）带攻击目标：HurtByTarget + NearestAttackableTarget + 近战攻击，WaterAvoidingRandomStroll 机动",
+          "evidence": {
+            "entityClass": "net/mcreator/borninchaosv/entity/PumpkinSpiritEntity.class"
+          },
+          "confidence": "verified"
+        }
+      }
+    }
+  },
+  "entries": [
+    {
+      "verdict": "recommend_pocket",
+      "priority": "high",
+      "summary": "丛林/沼泽/繁茂群系塔，无 TNT，普通箱。与主塔同管线。",
+      "id": "apotheosis:tower_leaf",
+      "group": "apotheosis_towers",
+      "facts": {
+        "set": {
+          "set": "apotheosis:tower_leaf",
+          "template": "apotheosis:tower_leaf",
+          "sharedTemplate": false,
+          "biomes": {
+            "type": "forge:and",
+            "values": [
+              "#apotheosis:tower_leaf",
+              {
+                "type": "forge:not",
+                "value": "#minecraft:is_ocean"
+              }
+            ]
+          },
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 26,
+            "separation": 20,
+            "salt": 11114412
+          },
+          "moduleGate": "adventure",
+          "processors": "apotheosis:item_frame_gems"
+        },
+        "template": {
+          "sha256": "38f64271eabbdd0534b9caadb9282adb40fa6f672927450e045c5bd2a0a1b803",
+          "size": [
+            9,
+            25,
+            9
+          ],
+          "entities": {
+            "minecraft:item_frame": 4
+          },
+          "spawners": [],
+          "loot": {
+            "apotheosis:chests/tome_tower": 1
+          },
+          "filled": 0,
+          "special": {},
+          "villagers": [],
+          "processors": "apotheosis:item_frame_gems"
+        }
+      }
+    },
+    {
+      "verdict": "recommend_pocket",
+      "priority": "high",
+      "summary": "神化塔：纯战利品塔，无刷怪笼/预置敌怪/事件触发；宝石展示框+词缀宝箱；陷阱箱下 4 块 TNT 被书架隔断（推断不导通，待实机）。建议作为下一个非 WDA 试点。",
+      "id": "apotheosis:tower_main",
+      "group": "apotheosis_towers",
+      "facts": {
+        "set": {
+          "set": "apotheosis:tower_main",
+          "template": "apotheosis:tower_main",
+          "sharedTemplate": false,
+          "biomes": {
+            "type": "forge:and",
+            "values": [
+              "#apotheosis:tower_main",
+              {
+                "type": "forge:not",
+                "value": "#minecraft:is_ocean"
+              }
+            ]
+          },
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 26,
+            "separation": 15,
+            "salt": 12121818
+          },
+          "moduleGate": "adventure",
+          "processors": "apotheosis:item_frame_gems"
+        },
+        "template": {
+          "sha256": "e389698d7bdcc17d378bb018d8d930db871982f344ea14ca8993882fda891d6b",
+          "size": [
+            9,
+            31,
+            9
+          ],
+          "entities": {
+            "minecraft:item_frame": 4
+          },
+          "spawners": [],
+          "loot": {
+            "apotheosis:chests/tome_tower": 1
+          },
+          "filled": 0,
+          "special": {
+            "tnt": 4,
+            "trapped_chest": 1
+          },
+          "villagers": [],
+          "processors": "apotheosis:item_frame_gems"
+        }
+      }
+    },
+    {
+      "verdict": "recommend_pocket",
+      "priority": "high",
+      "summary": "沙色塔，与主塔同布局含 TNT+陷阱箱。",
+      "id": "apotheosis:tower_sand",
+      "group": "apotheosis_towers",
+      "facts": {
+        "set": {
+          "set": "apotheosis:tower_sand",
+          "template": "apotheosis:tower_sand",
+          "sharedTemplate": false,
+          "biomes": {
+            "type": "forge:and",
+            "values": [
+              "#apotheosis:tower_sand",
+              {
+                "type": "forge:not",
+                "value": "#minecraft:is_ocean"
+              }
+            ]
+          },
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 26,
+            "separation": 20,
+            "salt": 15192020
+          },
+          "moduleGate": "adventure",
+          "processors": "apotheosis:item_frame_gems"
+        },
+        "template": {
+          "sha256": "90c20e21ef2f3d25f12700aa4fdfc8a895af7bf67f9f7dcad7272b777f50fd71",
+          "size": [
+            9,
+            25,
+            9
+          ],
+          "entities": {
+            "minecraft:item_frame": 4
+          },
+          "spawners": [],
+          "loot": {
+            "apotheosis:chests/tome_tower": 1
+          },
+          "filled": 0,
+          "special": {
+            "tnt": 4,
+            "trapped_chest": 1
+          },
+          "villagers": [],
+          "processors": "apotheosis:item_frame_gems"
+        }
+      }
+    },
+    {
+      "verdict": "recommend_pocket",
+      "priority": "high",
+      "summary": "针叶塔 11×25×11，无 TNT，普通箱+灵魂灯笼。建议最先试点的安全款。",
+      "id": "apotheosis:tower_spruce",
+      "group": "apotheosis_towers",
+      "facts": {
+        "set": {
+          "set": "apotheosis:tower_spruce",
+          "template": "apotheosis:tower_spruce",
+          "sharedTemplate": false,
+          "biomes": {
+            "type": "forge:and",
+            "values": [
+              "#apotheosis:tower_spruce",
+              {
+                "type": "forge:not",
+                "value": "#minecraft:is_ocean"
+              }
+            ]
+          },
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 26,
+            "separation": 20,
+            "salt": 89021723
+          },
+          "moduleGate": "adventure",
+          "processors": "apotheosis:item_frame_gems"
+        },
+        "template": {
+          "sha256": "deca62d14d28294db3ac4c5ebd12b0a6cc8978b6500b768cf773f7f1f102fb68",
+          "size": [
+            11,
+            25,
+            11
+          ],
+          "entities": {
+            "minecraft:item_frame": 4
+          },
+          "spawners": [],
+          "loot": {
+            "apotheosis:chests/tome_tower": 1
+          },
+          "filled": 0,
+          "special": {},
+          "villagers": [],
+          "processors": "apotheosis:item_frame_gems"
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "农场：农夫村民+堆肥桶功能建筑；南瓜精灵 60 血敌怪；低值战利品。保留原地，迁移需先审 pumpkin_spirit。",
+      "id": "born_in_chaos_v1:farm",
+      "group": "bic_priority",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:farm",
+          "template": "born_in_chaos_v1:mini_ferma",
+          "sharedTemplate": false,
+          "biomes": [
+            "meadow",
+            "plains",
+            "savanna",
+            "sunflower_plains"
+          ],
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 65,
+            "separation": 6,
+            "salt": 373118085
+          },
+          "facts": {
+            "sha256": "0350148f30ba94735785682d784747320ea39a7eafb1bde83add94e83e68a5b5",
+            "size": [
+              18,
+              10,
+              13
+            ],
+            "entities": {
+              "born_in_chaos_v1:pumpkin_spirit": 1,
+              "minecraft:villager": 1
+            },
+            "spawners": [],
+            "loot": {
+              "minecraft:chests/farm_drop": 1
+            },
+            "filled": 0,
+            "special": {
+              "composter": 1
+            },
+            "villagers": [
+              {
+                "id": "minecraft:villager",
+                "profession": "minecraft:farmer",
+                "type": "minecraft:plains",
+                "level": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "verdict": "defer",
+      "priority": "medium",
+      "summary": "火井：3 只萤火（死亡写火，P3 离线拦截待实机）+熔岩+暗金属箱。等 P3 萤火工程门实机通过后迁入；此前保持原地。",
+      "id": "born_in_chaos_v1:firewell",
+      "group": "bic_priority",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:firewell",
+          "template": "born_in_chaos_v1:firewell",
+          "sharedTemplate": false,
+          "biomes": "#stronghold_biased_to",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 65,
+            "separation": 9,
+            "salt": 2021465820
+          },
+          "facts": {
+            "sha256": "a568ceb58ceb66c8254a88f690cb7570ad0ff8ca63833cf1828049f4c89d5fe2",
+            "size": [
+              10,
+              8,
+              10
+            ],
+            "entities": {
+              "born_in_chaos_v1:firelight_not_despawn": 3
+            },
+            "spawners": [],
+            "loot": {
+              "minecraft:chests/firewell_d": 1
+            },
+            "filled": 0,
+            "special": {
+              "lava": 8
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_2003wise",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_2003wise",
+          "template": "born_in_chaos_v1:tombstone_wise",
+          "sharedTemplate": false,
+          "biomes": "dark_forest",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 95,
+            "separation": 10,
+            "salt": 1166241204
+          },
+          "facts": {
+            "sha256": "7f7566ee2bf6ad261571a7dca3da08bd9862b68457f5aec2f4506e56716694af",
+            "size": [
+              8,
+              4,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 10,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_2_dling",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_2_dling",
+          "template": "born_in_chaos_v1:tombstone_2d_ling",
+          "sharedTemplate": false,
+          "biomes": [
+            "badlands",
+            "eroded_badlands"
+          ],
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 96,
+            "separation": 9,
+            "salt": 124961431
+          },
+          "facts": {
+            "sha256": "0cef8119fdcdd7f3613749f430ddbe2b20fd31571b45de3f4037838578e9f106",
+            "size": [
+              8,
+              5,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 4,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_d_4rk_devil_x",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_d_4rk_devil_x",
+          "template": "born_in_chaos_v1:tombstone_d4rkdevilx",
+          "sharedTemplate": false,
+          "biomes": "cherry_grove",
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 60,
+            "separation": 6,
+            "salt": 1386119179
+          },
+          "facts": {
+            "sha256": "412aa31363b977c26e6d44b95b4d31ce7044fdd7c4fe6693792efabcd00795e3",
+            "size": [
+              10,
+              11,
+              11
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "lava": 3,
+              "rotten_soil": 7,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_darktitan",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_darktitan",
+          "template": "born_in_chaos_v1:tombstone_darktitan",
+          "sharedTemplate": false,
+          "biomes": [
+            "plains",
+            "meadow",
+            "sunflower_plains"
+          ],
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 105,
+            "separation": 15,
+            "salt": 1848596683
+          },
+          "facts": {
+            "sha256": "fa49f567833609c10743560746ba93606ecdddf4462d9215166591c85946caec",
+            "size": [
+              7,
+              9,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 15,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_derivas",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_derivas",
+          "template": "born_in_chaos_v1:tombstone_derivas",
+          "sharedTemplate": false,
+          "biomes": "old_growth_pine_taiga",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 90,
+            "separation": 10,
+            "salt": 1305697841
+          },
+          "facts": {
+            "sha256": "cdd9e6ae417e6ab0ef664370a5aa598de97b691fa6e101c55d975aa063b000ba",
+            "size": [
+              9,
+              6,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 10,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_euthymia",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_euthymia",
+          "template": "born_in_chaos_v1:tombstone_euthymia",
+          "sharedTemplate": false,
+          "biomes": "dark_forest",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 100,
+            "separation": 10,
+            "salt": 1667243702
+          },
+          "facts": {
+            "sha256": "c779cc34aff7ba92e1f5e53a357dfb308b3b445ebe4fef5f189e387df0e30ce9",
+            "size": [
+              9,
+              13,
+              13
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 9,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_feral",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_feral",
+          "template": "born_in_chaos_v1:tombstone_feral",
+          "sharedTemplate": false,
+          "biomes": "old_growth_spruce_taiga",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 95,
+            "separation": 9,
+            "salt": 1854250466
+          },
+          "facts": {
+            "sha256": "a79d251f7205c2cea363ce4ca13576d0ebf3a2122de303189f8fb6e97ac84725",
+            "size": [
+              12,
+              8,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 8,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_fubuki_banzai",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_fubuki_banzai",
+          "template": "born_in_chaos_v1:tombstone_fubuki_banzaiw",
+          "sharedTemplate": false,
+          "biomes": "cherry_grove",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 84,
+            "separation": 10,
+            "salt": 1085062960
+          },
+          "facts": {
+            "sha256": "cea053374f4a9441ccc3602ba26a70cade963acb2c87fe5fba5bfb1f04a76100",
+            "size": [
+              11,
+              12,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 1,
+            "special": {
+              "rotten_soil": 5,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_memesus",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_memesus",
+          "template": "born_in_chaos_v1:grave_memesus",
+          "sharedTemplate": false,
+          "biomes": [
+            "snowy_plains",
+            "snowy_slopes"
+          ],
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 101,
+            "separation": 11,
+            "salt": 832829135
+          },
+          "facts": {
+            "sha256": "758df7bf9729e6c154a2c24590451c5976f1166a0b5f4a52aa404587fb778fda",
+            "size": [
+              9,
+              8,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 7,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_mike_and_rory",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_mike_and_rory",
+          "template": "born_in_chaos_v1:tombstone_mike_rory",
+          "sharedTemplate": false,
+          "biomes": "flower_forest",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 85,
+            "separation": 6,
+            "salt": 749647053
+          },
+          "facts": {
+            "sha256": "08490156f9e67b5196553bc1887fe437778d028284d0251479cbc021f34bf06e",
+            "size": [
+              10,
+              11,
+              9
+            ],
+            "entities": {
+              "minecraft:axolotl": 1,
+              "minecraft:bee": 1
+            },
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 5,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_nino_4416",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_nino_4416",
+          "template": "born_in_chaos_v1:tombstone_nino4416",
+          "sharedTemplate": false,
+          "biomes": "swamp",
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 96,
+            "separation": 9,
+            "salt": 414467301
+          },
+          "facts": {
+            "sha256": "2c04aa5164cc922c052b0aece8b64aaa2ecf7c93a55c40400e81c2ccf56cda44",
+            "size": [
+              9,
+              8,
+              9
+            ],
+            "entities": {
+              "minecraft:rabbit": 1
+            },
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 5,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_orion",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_orion",
+          "template": "born_in_chaos_v1:tombstone_orion",
+          "sharedTemplate": false,
+          "biomes": [
+            "birch_forest",
+            "old_growth_birch_forest"
+          ],
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 100,
+            "separation": 12,
+            "salt": 2142799247
+          },
+          "facts": {
+            "sha256": "8f5d6dfd4e279b1cf62c2653c1d1d181fbcfc0daacb2531e13c1f70e9b0d3f9e",
+            "size": [
+              9,
+              13,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 9,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_petasi",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_petasi",
+          "template": "born_in_chaos_v1:tombstone_petasi",
+          "sharedTemplate": false,
+          "biomes": [
+            "snowy_plains",
+            "snowy_taiga"
+          ],
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 90,
+            "separation": 10,
+            "salt": 159447824
+          },
+          "facts": {
+            "sha256": "4beefe82c6d6f31700280bcf0e7c366f010471fcce888f4fcd4284911ec16733",
+            "size": [
+              7,
+              5,
+              8
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "candle": 6,
+              "rotten_soil": 12,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_plug",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_plug",
+          "template": "born_in_chaos_v1:grave_plug",
+          "sharedTemplate": false,
+          "biomes": "dark_forest",
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 100,
+            "separation": 10,
+            "salt": 634068768
+          },
+          "facts": {
+            "sha256": "4a868262f66e15a81426394922e3360b126bc51452d868e3a0300d1c75a7dd29",
+            "size": [
+              13,
+              15,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 11,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_rotborne",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_rotborne",
+          "template": "born_in_chaos_v1:tombston_rotborne",
+          "sharedTemplate": false,
+          "biomes": "snowy_plains",
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 97,
+            "separation": 7,
+            "salt": 574383120
+          },
+          "facts": {
+            "sha256": "83329c292d913f2e287775c994c8a11340cf5fc7d7109e2884d7a7574fb63103",
+            "size": [
+              18,
+              8,
+              12
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 6,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_somfunambulist",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_somfunambulist",
+          "template": "born_in_chaos_v1:tombstone_somfunambulist",
+          "sharedTemplate": false,
+          "biomes": "forest",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 100,
+            "separation": 12,
+            "salt": 2111360768
+          },
+          "facts": {
+            "sha256": "4553e3afacf934576b80c2a1083e1c25502204566c553689f5ca70b42aee4b71",
+            "size": [
+              7,
+              4,
+              7
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 4,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_tem_187",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_tem_187",
+          "template": "born_in_chaos_v1:tombstone_tem187",
+          "sharedTemplate": false,
+          "biomes": [
+            "sparse_jungle",
+            "savanna"
+          ],
+          "heightmap": "WORLD_SURFACE_WG",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 115,
+            "separation": 6,
+            "salt": 1359044565
+          },
+          "facts": {
+            "sha256": "342cf1dfa42888d43a4d39022acd1b646f6ef013a5b7b84ad7d288d1e626de8b",
+            "size": [
+              9,
+              11,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "candle": 3,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:grave_the_gentleman_frog",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:grave_the_gentleman_frog",
+          "template": "born_in_chaos_v1:tombstone_the_gentleman_frog",
+          "sharedTemplate": false,
+          "biomes": "mangrove_swamp",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 60,
+            "separation": 6,
+            "salt": 40669500
+          },
+          "facts": {
+            "sha256": "095f56ef9e7dd56bbf6bc0ca67e948729ff000d93c778514d5c7dd93076474d5",
+            "size": [
+              10,
+              13,
+              9
+            ],
+            "entities": {
+              "minecraft:frog": 1
+            },
+            "spawners": [],
+            "loot": {},
+            "filled": 2,
+            "special": {
+              "rotten_soil": 4,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "low",
+      "summary": "19 组墓碑：固定物品宝箱（暗金属等材料）、毁墓成就 grave_ravager、腐土概率刷 maggot。屏蔽会切断成就与固定材料来源，迁移价值低。",
+      "id": "born_in_chaos_v1:gravecarrionexe",
+      "group": "bic_graves",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:gravecarrionexe",
+          "template": "born_in_chaos_v1:tombstone_carrion_exe",
+          "sharedTemplate": false,
+          "biomes": "old_growth_spruce_taiga",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 100,
+            "separation": 9,
+            "salt": 771309080
+          },
+          "facts": {
+            "sha256": "7e3e4b489a578b82522aba75611227215e513aca6615407cfd43834d05d0830e",
+            "size": [
+              10,
+              7,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 3,
+            "special": {
+              "rotten_soil": 2,
+              "tombstone_block": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "defer",
+      "priority": "low",
+      "summary": "地狱南瓜：破坏触发 Sir Pumpkinhead 首领召唤+灵魂火。首领未审查未入预算名单，暂缓。",
+      "id": "born_in_chaos_v1:infernal_pumpkin",
+      "group": "bic_priority",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:infernal_pumpkin",
+          "template": "born_in_chaos_v1:pumkin_evil",
+          "sharedTemplate": false,
+          "biomes": [
+            "birch_forest",
+            "dark_forest",
+            "forest",
+            "plains",
+            "savanna",
+            "savanna_plateau",
+            "snowy_plains",
+            "sunflower_plains",
+            "swamp",
+            "taiga"
+          ],
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 36,
+            "separation": 6,
+            "salt": 563587936
+          },
+          "facts": {
+            "sha256": "7d7eb33361e372cbc1873e0befeb6c97ac5ab6b5246ef824001c5de83c494e4b",
+            "size": [
+              5,
+              3,
+              5
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {},
+            "filled": 0,
+            "special": {
+              "candle": 8,
+              "trigger_pumpkin": 1
+            },
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "recommend_pocket",
+      "priority": "medium",
+      "summary": "猎犬丘：沙漠小型遭遇，3 只不消失猎犬+1 笼；猎犬代码链式召唤（领袖）。无地形破坏证据。迁入前需先审 dread_hound/dire_hound_leader 实体与账本交互。",
+      "id": "born_in_chaos_v1:mound_of_hounds",
+      "group": "bic_priority",
+      "facts": {
+        "set": {
+          "set": "born_in_chaos_v1:mound_of_hounds",
+          "template": "born_in_chaos_v1:mound_of_hounds",
+          "sharedTemplate": false,
+          "biomes": "desert",
+          "heightmap": "WORLD_SURFACE",
+          "terrainAdaptation": "beard_thin",
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": 50,
+            "separation": 3,
+            "salt": 2109128832
+          },
+          "facts": {
+            "sha256": "d50d482f47859147a0df8ec71ec07e35c5815c965d544bad1d292073c4d8f762",
+            "size": [
+              5,
+              4,
+              5
+            ],
+            "entities": {
+              "born_in_chaos_v1:dread_hound_not_despawn": 3
+            },
+            "spawners": [
+              {
+                "current": "born_in_chaos_v1:dread_hound",
+                "potentials": []
+              }
+            ],
+            "loot": {},
+            "filled": 0,
+            "special": {},
+            "villagers": []
+          }
+        }
+      }
+    },
+    {
+      "verdict": "keep_overworld",
+      "priority": "keep",
+      "summary": "IE 五职业村庄房：功能性建筑（工作站 POI），无刷怪/事件；代码注入原版村庄池且无数据包覆盖；屏蔽会破坏五职业自然生成。",
+      "id": "immersiveengineering:village/houses",
+      "group": "ie_villager_houses",
+      "facts": {
+        "houses": [
+          {
+            "template": "immersiveengineering:village/houses/desert_electrician",
+            "biome": "desert",
+            "profession": "electrician",
+            "workstation": "immersiveengineering:circuit_table",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              9,
+              8,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/desert/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/desert_engineer",
+            "biome": "desert",
+            "profession": "engineer",
+            "workstation": "immersiveengineering:turntable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              9,
+              8,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/desert/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/desert_gunsmith",
+            "biome": "desert",
+            "profession": "gunsmith",
+            "workstation": "immersiveengineering:workbench",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              9,
+              8,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/desert/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/desert_machinist",
+            "biome": "desert",
+            "profession": "machinist",
+            "workstation": "immersiveengineering:craftingtable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              9,
+              8,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/desert/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/desert_outfitter",
+            "biome": "desert",
+            "profession": "outfitter",
+            "workstation": "immersiveengineering:shader_banner",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              9,
+              8,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/desert/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/plains_electrician",
+            "biome": "plains",
+            "profession": "electrician",
+            "workstation": "immersiveengineering:circuit_table",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              10,
+              11,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/plains/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/plains_engineer",
+            "biome": "plains",
+            "profession": "engineer",
+            "workstation": "immersiveengineering:turntable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              10,
+              11,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/plains/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/plains_gunsmith",
+            "biome": "plains",
+            "profession": "gunsmith",
+            "workstation": "immersiveengineering:workbench",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              10,
+              11,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/plains/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/plains_machinist",
+            "biome": "plains",
+            "profession": "machinist",
+            "workstation": "immersiveengineering:craftingtable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              10,
+              11,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/plains/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/plains_outfitter",
+            "biome": "plains",
+            "profession": "outfitter",
+            "workstation": "immersiveengineering:shader_banner",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              10,
+              11,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:village/plains/streets",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/savanna_electrician",
+            "biome": "savanna",
+            "profession": "electrician",
+            "workstation": "immersiveengineering:circuit_table",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              8,
+              6,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/savanna_engineer",
+            "biome": "savanna",
+            "profession": "engineer",
+            "workstation": "immersiveengineering:turntable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              6,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/savanna_gunsmith",
+            "biome": "savanna",
+            "profession": "gunsmith",
+            "workstation": "immersiveengineering:workbench",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              8,
+              6,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/savanna_machinist",
+            "biome": "savanna",
+            "profession": "machinist",
+            "workstation": "immersiveengineering:craftingtable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              6,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/savanna_outfitter",
+            "biome": "savanna",
+            "profession": "outfitter",
+            "workstation": "immersiveengineering:shader_banner",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              6,
+              9
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/snowy_electrician",
+            "biome": "snowy",
+            "profession": "electrician",
+            "workstation": "immersiveengineering:circuit_table",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              8,
+              10,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/snowy_engineer",
+            "biome": "snowy",
+            "profession": "engineer",
+            "workstation": "immersiveengineering:turntable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              10,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/snowy_gunsmith",
+            "biome": "snowy",
+            "profession": "gunsmith",
+            "workstation": "immersiveengineering:workbench",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              8,
+              10,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/snowy_machinist",
+            "biome": "snowy",
+            "profession": "machinist",
+            "workstation": "immersiveengineering:craftingtable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              10,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/snowy_outfitter",
+            "biome": "snowy",
+            "profession": "outfitter",
+            "workstation": "immersiveengineering:shader_banner",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              10,
+              10
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/taiga_electrician",
+            "biome": "taiga",
+            "profession": "electrician",
+            "workstation": "immersiveengineering:circuit_table",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              8,
+              10,
+              8
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/taiga_engineer",
+            "biome": "taiga",
+            "profession": "engineer",
+            "workstation": "immersiveengineering:turntable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              10,
+              8
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/taiga_gunsmith",
+            "biome": "taiga",
+            "profession": "gunsmith",
+            "workstation": "immersiveengineering:workbench",
+            "hasWorkstation": true,
+            "workstationCount": 2,
+            "size": [
+              8,
+              10,
+              8
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/taiga_machinist",
+            "biome": "taiga",
+            "profession": "machinist",
+            "workstation": "immersiveengineering:craftingtable",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              10,
+              8
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          },
+          {
+            "template": "immersiveengineering:village/houses/taiga_outfitter",
+            "biome": "taiga",
+            "profession": "outfitter",
+            "workstation": "immersiveengineering:shader_banner",
+            "hasWorkstation": true,
+            "workstationCount": 1,
+            "size": [
+              8,
+              10,
+              8
+            ],
+            "entities": {},
+            "spawners": [],
+            "loot": {
+              "immersiveengineering:chests/engineers_house": 2
+            },
+            "filled": 0,
+            "jigsaw": {
+              "name": "minecraft:building_entrance",
+              "pool": "minecraft:empty",
+              "target": "minecraft:building_entrance"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
