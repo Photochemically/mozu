@@ -1,5 +1,7 @@
 # 隔离验收入口与开发辅助模块
 
+2026-12-15 新增四级堡垒 `fort_sites_iv`。在隔离开发世界执行 `/expedition test entrance fort_sites_iv ~ ~ ~4`，用生成报告核对原守军扣点、两翼脚位和受阻退款。详见[堡垒合测步骤](ECOSYSTEM_EXTENSION.md#fort-sites)。未安装，随下次低频合测进行。
+
 2026-12-12 复验新增 [camp_respawn、camp_elite 和 camp_boss](DUNGEON_MONSTER_ECOSYSTEM.md#下次隔离小测)。命令仅供带开发标记的隔离世界。旧案例与种子继续保留。
 
 2026-11-20 最新增补：[局部设备保护](LOCAL_DEVICE_PROTECTION.md)提供首轮小批运行步骤和成功条件，使用现有 dark_oak_exits 案例验证入口、保护、普通建造和一次保存重启。保护坐标纳入格式 6，兼容旧格式；尚未安装或执行，labfinal 仍未开放。辅助包现为 40 份说明 + 1 份开发标记，七类命令不变。

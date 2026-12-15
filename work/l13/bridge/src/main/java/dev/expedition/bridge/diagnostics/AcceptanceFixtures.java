@@ -163,6 +163,7 @@ public final class AcceptanceFixtures {
             wdaCatalogEntry("camp_ii",NaturalEntryPlan.Type.OAK,2,"merchant_campsite","II级对照：同结构种子下NPC被替代为核对位置的僵尸"),
             wdaCatalogEntry("camp_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite","III级对照：同种子营地补远程/小队混合替代（僵尸+骷髅），I/II 样例不变"),
             wdaCatalogEntry("monastery_ii",NaturalEntryPlan.Type.OAK,2,"monastery","复用验证：修道院II级沿用已验收僵尸替代规则（村民/铁傀儡位），I级保留原NPC"),
+            fortSites(),
             wdaCatalogEntry("ember_fort",NaturalEntryPlan.Type.EMBER,3,"illager_fort","下界余烬门、四态渐亮与返回下界"),
             wdaCatalogEntry("echo_towers",NaturalEntryPlan.Type.ECHO,4,"bandit_towers","末地外岛回响门、开眼特效与返回末地"),
             wdaCatalogEntry("camp_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite","营地 IV 正式预算，精英领队与远近组合"),
@@ -255,6 +256,20 @@ public final class AcceptanceFixtures {
                 new DungeonSpec.Environment(firstFreeY,8,6,depth,surface),exits);
         return new Fixture(id,type,new DungeonCatalog.Choice(type.tier,spec),height,purpose);
     }
+    /** Engineering-only override. Reuse the bundled fort geometry, never replace the live catalog. */
+    private static Fixture fortSites() {
+        var id="fort_sites_iv";
+        try(var in=AcceptanceFixtures.class.getResourceAsStream("/data/expedition_bridge/acceptance/"+id+".json")) {
+            if(in==null)throw new IllegalStateException("Missing fort encounter fixture");
+            var data=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject();
+            var spec=DungeonSpecJson.read("expedition_bridge:acceptance/"+id,data);
+            return new Fixture(id,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,spec).pin(BUNDLED),256,
+                    "四级堡垒双翼站位、原守军扣点和受阻退款");
+        } catch(java.io.IOException failure) {
+            throw new IllegalStateException("Cannot read fort encounter fixture",failure);
+        }
+    }
+
     /**
      * Pins the current production catalog entry for this building: the fixture then exercises
      * the exact candidate configuration (weights, encounters and replacements) of this round.

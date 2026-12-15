@@ -3,6 +3,7 @@ package dev.expedition.bridge.content.wda;
 import dev.expedition.bridge.domain.BoardingRouteSearch.Cell;
 import dev.expedition.bridge.domain.EncounterBudget;
 import dev.expedition.bridge.domain.EncounterScale;
+import dev.expedition.bridge.domain.EncounterSites;
 import dev.expedition.bridge.domain.InteriorRoom;
 import dev.expedition.bridge.domain.PortalRecord;
 import net.minecraft.core.BlockPos;
@@ -50,6 +51,25 @@ final class LargeEncounterSites {
         return new Sector(feet.stream().map(p->pos(frame.at(p.x(),p.y(),p.z()))).toList());
     }
 
+    /** Retain all submitted slots through the draw. A blocked foot cannot change the roll
+     * or collapse an empty wing into a neighbour. Fit and refund use original slot IDs. */
+    static List<Sector> explicit(PerimeterLayout layout,EncounterSites sites) {
+        if(!(layout instanceof FortLayout fort) || !sites.configured())
+            throw new IllegalStateException("Missing audited encounter anchor");
+        return sites.sectors().stream().map(group->new Sector(group.stream()
+                .map(c->pos(fort.at(c.x(),c.y(),c.z()))).toList())).toList();
+    }
+
+    static boolean clearOfFortContent(PerimeterLayout layout,BlockPos foot,List<Cell> exits) {
+        if(!(layout instanceof FortLayout fort))return false;
+        if(exits.isEmpty())return false;
+        for(int i=0;i<exits.size();i++)if(tooClose(foot,pos(exits.get(i)),i))return false;
+        // Entity queries alone can miss original mobs while remote chunks are not ticking.
+        for(var mob:fort.inhabitants())if(foot.distSqr(mob.pos())<9)return false;
+        for(var device:fort.features())if(foot.distSqr(pos(device.pos()))<9)return false;
+        return true;
+    }
+
     static List<Sector> forLayout(PerimeterLayout layout,EncounterBudget.Config cfg) {
         if(cfg==null || cfg.role("elite")==null)return List.of();
         if(layout instanceof HindLayout hind && cfg.sizeBonus()==EncounterScale.L.bonus())
@@ -76,11 +96,15 @@ final class LargeEncounterSites {
         return List.copyOf(result);
     }
 
+    private static boolean tooClose(BlockPos foot,BlockPos door,int index) {
+        return foot.distSqr(door)<(index==0?144:16);
+    }
+
     static boolean awayFromDoors(BlockPos pos,List<PortalRecord.Site> doors) {
         if(doors.isEmpty())return false;
         for(int i=0;i<doors.size();i++) {
             var door=doors.get(i);
-            if(pos.distSqr(new BlockPos(door.x(),door.y(),door.z()))<(i==0?144:16))return false;
+            if(tooClose(pos,new BlockPos(door.x(),door.y(),door.z()),i))return false;
         }
         return true;
     }

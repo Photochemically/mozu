@@ -33,6 +33,7 @@
 | encounter_replacements | 可选；按等级键控的实体 ID 数组，每层非空 | 替代名册：每位置用 种子⊕坐标 确定性抽怪，整批落点预检（边界/脚下支撑/实际碰撞/无流体/互不重叠）全部通过才写世界，失败回滚并隔离实例；只允许已审查类型（当前 zombie/skeleton），名册随选择快照持久化，重进不重复生成 |
 | encounter_size | 可选，S/M/L/X | 按地图档位分别增加 0/2/6/10 点，只在读取目录时计算。分档与选图概率相互独立。L/X 的 IV、V 需要能负担固定近战、远程、双精英和 V 首领。只给已核对布局的遗骸与宫殿提供独立分区站位，其他图仍依赖可替换位置 |
 | encounter_budget | 按等级键控。分档条目使用 battle_points，旧格式使用 budget。潜在角色为 melee、ranged、mobile、elite、boss | 每级需 hostile_only 且不能混用固定替代。角色配置包括 cost、weight、cap、entities。等级限定可选角色和物种，实际名册可更窄。原生敌人按 retained_cost 先扣费 |
+| encounter_sites | 可选的有序分区数组，每区 1～4 个整数三元组 `[x,y,z]`，表示相对结构锚点的脚位。随选择快照保存 | 仅限有对应等级预算的干地外围堡垒。两翼各限一区，不得重叠或侵占门廊。省略时沿用原站位来源，显式空数组或非法坐标拒绝加载。见[堡垒试点](ECOSYSTEM_EXTENSION.md#fort-sites) |
 | reinforcement_waves | 单个 encounter_budget 档内的可选整数，默认 0。I～III 只能为 0，IV 最多 1，V 最多 2 | 每波预留 3 点，要求该级有 1 点近战僵尸和 2 点远程骷髅。首发可用点数为 battle_points + 档位加成 − 预留。快照只写结算后的首发 budget、size_bonus 和波次数，不再次加点。详见[生态配置](ECOSYSTEM_EXTENSION.md) |
 | respawn_roster | 可选的目录条目补刷覆盖 | 仅用于自然补刷，过滤、权重和各上限独立继承，见[名册优先级](ECOSYSTEM_EXTENSION.md) |
 

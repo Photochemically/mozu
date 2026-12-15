@@ -86,23 +86,62 @@ class FortAuditTest {
     }
 
     @Test void nativeShellRoomsAndEncountersPreserveBothExteriorThresholdsAcrossRotations() throws Exception {
+        var spec=EncounterSitesTest.pilot();
         var templates=templates("illager_fort");var rows=new ArrayList<Map<String,Object>>();var seen=new TreeSet<String>();
         for(var surface:List.of(IslandPlan.Surface.GRASS,IslandPlan.Surface.ROCK))for(var rotation:Rotation.values())for(int variant=0;variant<9;variant++) {
             int root=(variant+rotation.ordinal())%4;
             var parts=assemble(templates,rotation,variant,root,variant%2==0);var m=new Model(parts,surface);
             for(int exits=1;exits<=4;exits++)m.survey(exits);
+            checkBalconies(m,spec);
             assertEquals(5,m.scaffold.size());assertEquals(15,parts.stream().filter(p->p.template().id().startsWith("room_")).count());
             for(var p:parts) {seen.add(p.template().id());for(var b:p.template().blocks())if(b.data().contains("LootTable")||b.id().equals("minecraft:spawner")) {
                 var pos=p.at(b.pos());assertEquals(b.data(),m.placed.get(new Cell(pos.getX(),pos.getY(),pos.getZ())).data());
             }}
             var row=new LinkedHashMap<String,Object>();row.put("rotation",rotation);row.put("surface",surface);row.put("root",root);row.put("roomVariantCycle",variant);
-            row.put("pieces",parts.size());row.put("lootAndDevices",m.fort.features().size());row.put("inhabitants",m.fort.inhabitants().size());row.put("exitCounts",List.of(1,2,3,4));rows.add(row);
+            row.put("pieces",parts.size());row.put("lootAndDevices",m.fort.features().size());row.put("inhabitants",m.fort.inhabitants().size());row.put("reachableFeet",6);row.put("exitCounts",List.of(1,2,3,4));rows.add(row);
         }
         assertEquals(templates.keySet(),seen);
         var report=new LinkedHashMap<String,Object>();report.put("jarSha256",HASH);report.put("structure",FortLayout.TARGET);report.put("cases",rows);
         report.put("sourceTemplates",seen);report.put("nativeGeneratorExecuted",false);report.put("runtimeTested",false);
         report.put("scope","72 hand-assembled complete native shells with 15 optional room slots and original encounters; four root choices and rotations; entrance reaches the original balcony doorway, upper/lower-room exploration remains a runtime check");
         Files.createDirectories(Path.of("build/reports"));Files.writeString(Path.of("build/reports/fort-entry-audit.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));
+    }
+    private static void checkBalconies(Model m,DungeonSpec spec) {
+        var sectors=LargeEncounterSites.explicit(m.fort,spec.encounterSites());
+        var exits=m.reserved.perimeterSites(4);
+        assertEquals(2,sectors.size());
+        for(int side=0;side<2;side++) {
+            var lane=reachable(m,side);
+            assertEquals(3,sectors.get(side).feet().size());
+            for(var pos:sectors.get(side).feet()) {
+                assertTrue(lane.contains(new Cell(pos.getX(),pos.getY(),pos.getZ())),"No path from balcony "+side+" to "+pos);
+                assertTrue(LargeEncounterSites.clearOfFortContent(m.fort,pos,exits));
+                assertTrue(LargeEncounterSites.clearFootprint(pos,(q,floor,body)->
+                        m.at(new Cell(q.getX(),q.getY(),q.getZ()))==(floor?Type.SUPPORT:Type.AIR)));
+            }
+        }
+        var cfg=spec.encounterBudget().get(4);
+        int retained=m.fort.inhabitants().size();
+        var draw=EncounterBudget.select(cfg,42,retained,6);
+        assertEquals(retained,draw.pointsDeducted());
+        assertEquals(Map.of("elite",1,"melee",2,"ranged",1),draw.byRole());
+        assertEquals(retained+8,draw.usedBudget());
+        assertEquals(List.of(0,1,2,3),LargeEncounterSites.place(sectors,draw.squadRoles(),(i,q)->true));
+    }
+
+    // Strict level walk, no jumping, digging, stairs, doors or assumptions about adjacent floors.
+    private static Set<Cell> reachable(Model m, int side) {
+        var todo=new ArrayDeque<Cell>();todo.add(m.fort.side(side,8,12,24));
+        var visited=new HashSet<Cell>();
+        while(!todo.isEmpty()){
+            var c=todo.removeFirst();
+            if(!visited.add(c))continue;
+            for(var dir:Direction.Plane.HORIZONTAL){
+                var q=c.move(dir.getStepX(),0,dir.getStepZ());
+                if(m.at(q)==Type.AIR && m.at(q.move(0,1,0))==Type.AIR && m.at(q.move(0,-1,0))==Type.SUPPORT)todo.add(q);
+            }
+        }
+        return visited;
     }
     @Test void blockedSideUsesOtherOriginalThresholdAndBlockedBothSidesWriteNothing() throws Exception {
         var parts=assemble(templates("illager_fort"),Rotation.NONE,0,0,false);

@@ -11,7 +11,7 @@ public final class DungeonSpecJson {
         var spec=readSnapshot(id,json);
         spec.encounterBudget().forEach((tier,cfg)->{
             EncounterPolicy.validateBudget(cfg);
-            if(SpecialMobCompat.in(cfg) || json.has("encounter_size") || cfg.reinforcementWaves()>0 || cfg.sizeBonus()>0)
+            if(spec.encounterSites().configured() || SpecialMobCompat.in(cfg) || json.has("encounter_size") || cfg.reinforcementWaves()>0 || cfg.sizeBonus()>0)
                 EncounterScale.validatePool(tier,cfg);
         });
         return spec;
@@ -107,7 +107,31 @@ public final class DungeonSpecJson {
             }
             budgets=byTier;
         }
-        return new DungeonSpec(id,provider,json.get("target").getAsString(),tiers,integer(json,"weight"),environment,integer(json,"exits"),tierWeights,encounters,replacements,budgets);
+        return new DungeonSpec(id,provider,json.get("target").getAsString(),tiers,integer(json,"weight"),environment,integer(json,"exits"),tierWeights,encounters,replacements,budgets,readSites(json));
+    }
+    private static EncounterSites readSites(JsonObject json) {
+        if(!json.has("encounter_sites"))return EncounterSites.NONE;
+        var sectors=new ArrayList<List<BoardingRouteSearch.Cell>>();
+        for(var group:siteArray(json.get("encounter_sites"),1,EncounterSites.MAX_SECTORS)) {
+            var feet=new ArrayList<BoardingRouteSearch.Cell>();
+            for(var pos:siteArray(group,1,EncounterSites.MAX_FEET)) {
+                var xyz=siteArray(pos,3,3);
+                feet.add(new BoardingRouteSearch.Cell(coordinate(xyz.get(0)),coordinate(xyz.get(1)),coordinate(xyz.get(2))));
+            }
+            sectors.add(feet);
+        }
+        return new EncounterSites(sectors);
+    }
+    private static JsonArray siteArray(JsonElement value,int min,int max) {
+        if(!value.isJsonArray() || value.getAsJsonArray().size()<min || value.getAsJsonArray().size()>max)
+            throw new IllegalArgumentException("Invalid encounter_sites array");
+        return value.getAsJsonArray();
+    }
+    private static int coordinate(JsonElement value) {
+        if(!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber())
+            throw new IllegalArgumentException("Expected numeric encounter coordinate");
+        try {return value.getAsBigDecimal().intValueExact();}
+        catch(ArithmeticException ex){throw new IllegalArgumentException("Expected exact encounter coordinate",ex);}
     }
     public static JsonObject write(DungeonSpec spec) {
         var j=new JsonObject();j.addProperty("schema",1);j.addProperty("provider",spec.provider().name().toLowerCase(Locale.ROOT));
@@ -131,6 +155,17 @@ public final class DungeonSpecJson {
                 byTier.add(tier.toString(),roster);
             });
             j.add("encounter_replacements",byTier);
+        }
+        if(spec.encounterSites().configured()) {
+            var sectors=new JsonArray();
+            for(var group:spec.encounterSites().sectors()) {
+                var feet=new JsonArray();
+                for(var pos:group) {
+                    var xyz=new JsonArray();xyz.add(pos.x());xyz.add(pos.y());xyz.add(pos.z());feet.add(xyz);
+                }
+                sectors.add(feet);
+            }
+            j.add("encounter_sites",sectors);
         }
         if(!spec.encounterBudget().isEmpty()) {
             var byTier=new JsonObject();

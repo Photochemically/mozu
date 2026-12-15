@@ -1,16 +1,16 @@
 {
  "date": "2026-12-15",
- "scope": "P3 review fixes: cross-boundary terrain filtering, native death receipt, parent and pet checks, guarded lightning terrain writes, actual fire suppression and SRG and named lightning verification. Offline only.",
- "batchReceipt": "special-mob-compat-p3-build.json",
- "baseCommit": "26dd779",
+ "scope": "L13 explicit encounter_sites. Fort balcony audit, settlement, snapshot compatibility and aquatic source review. Acceptance-only pilot. No production roster or switch changes.",
+ "batchReceipt": "fort-encounter-sites-build.json",
+ "baseCommit": "ba57295",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build verifyP2Mixins verifyP3Mixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1370241,
- "sha256": "7dbb844af71365814590274342527e606572ee7f4bc0b4d5f5b1743a7304673a",
+ "bytes": 1377721,
+ "sha256": "98207dc093ff09a6a355bfb6040457df7b49c15461b103bcded731a4d36ec006",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
@@ -34,29 +34,752 @@
  },
  "acceptance": {
   "gates": [
-   "camp_demoman_iii",
-   "camp_demoman_iv",
-   "camp_firelight_iii",
-   "camp_firelight_iv",
-   "camp_mutant_creeper_iv",
-   "camp_mutant_creeper_pair_iv"
+   "fort_sites_iv"
   ],
   "installed": false,
   "runtimeVerified": false
  },
+ "fort": {
+  "wdaSha256": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+  "assembledSamples": 72,
+  "rotations": 4,
+  "rootChoices": 4,
+  "roomCycles": 9,
+  "surfaces": [
+   "GRASS",
+   "ROCK"
+  ],
+  "exitCounts": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "reachableFeetPerSample": 6,
+  "retainedRange": [
+   111,
+   116
+  ],
+  "testBudget": 124,
+  "additionalCap": 4,
+  "nativeGeneratorExecuted": false
+ },
+ "aquatic": {
+  "scope": "Original template pieces only. Two cells each axis. Source, local feet, original block, single support candidates, clear 3x3 platforms.",
+  "rows": [
+   "bathhouse middle_3 minecraft:tropical_fish 21, 5, 6 minecraft:fire_coral 4 0",
+   "bathhouse middle_3 minecraft:tropical_fish 21, 5, 5 minecraft:tube_coral_fan 9 0",
+   "bathhouse middle_3 minecraft:tropical_fish 21, 5, 5 minecraft:tube_coral_fan 9 0",
+   "mushroom_village house_small_7 minecraft:turtle 4, 1, 6 minecraft:water 6 0"
+  ]
+ },
+ "validationMode": "offline",
+ "validationRuns": {
+  "fullBuild": 939,
+  "distinctPassed": 939
+ },
+ "buildLogLocalOnly": true,
+ "packagedCatalogFilesChecked": 33,
+ "acceptanceResourceChecked": true,
  "totals": {
-  "classes": 171,
-  "tests": 932,
+  "classes": 173,
+  "tests": 939,
   "failures": 0,
   "errors": 0,
   "skipped": 0
  },
- "validationRuns": {
-  "fullBuild": 931,
-  "restoredSuite": "dev.expedition.bridge.domain.SpecialFamilyLedgerTest",
-  "restoredSuiteTests": 8,
-  "overlap": 7,
-  "distinctPassed": 932,
-  "notes": "After the full build, restored a missing test and added a quota assertion. Recompiled tests and reran only the affected suite. No production changes. Reproduce with test --tests \"*SpecialFamilyLedgerTest\"."
- }
+ "suites": [
+  {
+   "name": "dev.expedition.bridge.client.BuildCueTimelineTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.client.CueTimelineTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.NativeContentPolicyAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.NativeDefinitionAdapterTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.NativeGeneratorPolicyTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.NativeHookContractTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.content.NativeLabProtectionAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.AerialEntryAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.BanditAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.BanditTowersAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.BathhouseAuditTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.BlimpLadderAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.ColiseumAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.EncounterSitesTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.FishingHutAuditTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.FluidGenerationHookTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.FortAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.GiantMushroomAuditTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.GroundHouseAuditTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.HindAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.IllagerCampAuditTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.InfestedAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.LargeEncounterSitesTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.LighthouseAuditTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.MechanicalBridgeAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.MerchantCampAuditTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.MonasteryAuditTest",
+   "tests": 10
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.MushroomMineAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.PinnedBudgetCompatibilityTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.PlagueAuditTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.PubAuditTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.ScorchedWellAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.ShipBoardingAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.ShirazAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.SymbiosisSitesTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.TempleAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.TerrainChunkWindowTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.TerrainHeightmapTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.ThornbornAuditTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.TreeHouseAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.TyphonDiveAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.UndergroundEntryAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.VillageAuditTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.WaterEncounterAuditTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.WdaTickPacerTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.WindmillAuditTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.WishingWellAuditTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.AcceptanceFixturesTest",
+   "tests": 11
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.DevelopmentWorldGateTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.DimensionSpawnHookContractTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.DimensionSpawnTraceTest",
+   "tests": 12
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.EcosystemSweepTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.ExpeditionDoorContractTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.MechanicSettlementTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.NaturalObservationArgsTest",
+   "tests": 10
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.PlanAuditReportTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.PlanningAuditArgumentsTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.PocketRespawnConfigTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.PocketSpawnHookTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.PocketSpawnTraceTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.ProductionBudgetGatesTest",
+   "tests": 10
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.SpawnWatchListenerTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.SpecialMobGateTest",
+   "tests": 17
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.SymbiosisAdaptationGateTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.WdaBuildReportTest",
+   "tests": 9
+  },
+  {
+   "name": "dev.expedition.bridge.diagnostics.WdaBuildReportWriterTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.domain.AerialSiteSearchTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.domain.BlimpLadderTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.domain.BoardingRouteSearchTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.domain.BossPhaseGateTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.domain.BuildProgressTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.domain.ConstructionFluidBufferTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.domain.CrossDimensionAnchorsTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.domain.DimensionDoorProfileTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.domain.DoorActivityTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.domain.DoorModelsTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.domain.DungeonCatalogTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.EcosystemRegressionTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.domain.EncounterBudgetTest",
+   "tests": 14
+  },
+  {
+   "name": "dev.expedition.bridge.domain.EncounterEcosystemTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.domain.EncounterPolicyTest",
+   "tests": 12
+  },
+  {
+   "name": "dev.expedition.bridge.domain.EntranceWritePolicyTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.domain.EnvironmentDestructionPolicyTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.ExclusiveDoorTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.FailedGateRecoveryTest",
+   "tests": 9
+  },
+  {
+   "name": "dev.expedition.bridge.domain.FormalTierBaselineTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.domain.InstanceRespawnRosterTest",
+   "tests": 14
+  },
+  {
+   "name": "dev.expedition.bridge.domain.InteriorSiteSearchTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.domain.IslandPlanTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.domain.LabMachineProfileTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.MachineProfileTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.domain.MechanicAssignmentTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.domain.MechanicRegistryTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.domain.MechanicalBridgeSiteSearchTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.MushroomMineTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.NativeReservationTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.domain.NativeRiftPlanTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.NaturalEntryPlanTest",
+   "tests": 13
+  },
+  {
+   "name": "dev.expedition.bridge.domain.NaturalGenerationRulesTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.domain.OrphanPocketLedgerTest",
+   "tests": 10
+  },
+  {
+   "name": "dev.expedition.bridge.domain.OverworldSpawnPolicyTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.PocketLimitsTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.domain.PocketMovementTest",
+   "tests": 9
+  },
+  {
+   "name": "dev.expedition.bridge.domain.PortalLifecycleTest",
+   "tests": 11
+  },
+  {
+   "name": "dev.expedition.bridge.domain.ProtectedBlockPlanTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.domain.ReservationGeometryTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.domain.RespawnEcosystemRulesTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.domain.ReturnAreaTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.domain.ScorchedWellTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.SourceDimensionsTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.domain.SpecialFamilyLedgerTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.domain.SpecialMobCompatTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.domain.StateAuditSnapshotTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.StructureIndexGridTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.domain.TallPocketCompatibilityTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.domain.TierPoolSelectionTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.TierPoolValidationTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.domain.TravelLedgerTest",
+   "tests": 11
+  },
+  {
+   "name": "dev.expedition.bridge.domain.TyphonDiveTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.domain.VoidEnvironmentTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.domain.WaterIslandTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.domain.WdaAliasDataTest",
+   "tests": 9
+  },
+  {
+   "name": "dev.expedition.bridge.domain.WdaKnownResourceGapsTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.mixin.BonescallerPhaseContractTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.mixin.CreateApiContractTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.mixin.DimDoorsRiftContractTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.mixin.FluidPickupGuardContractTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.mixin.SeismicWaveContractTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.mixin.SilentRemovalHookTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.portal.BlockMutationFootprintTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.portal.BlockReplacementHookTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.portal.BossLifecycleTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.portal.BuildCueSyncTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.portal.CombatCueContractTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.portal.CombatCueTest",
+   "tests": 11
+  },
+  {
+   "name": "dev.expedition.bridge.portal.CreateMovementGuardTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.portal.CreeperLifecycleTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.portal.EntryApproachTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.portal.EnvironmentProtectionContractTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.portal.ExactBlockWriteTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.portal.GuardFollowContractTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.portal.GuardFollowLogicTest",
+   "tests": 21
+  },
+  {
+   "name": "dev.expedition.bridge.portal.InstanceSpawnGuardContractTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.portal.ManagedRiftGuardTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.portal.ManagedTriggerClearanceTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.portal.MechanicDamageTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.portal.MechanicEventsContractTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.portal.MechanicStateTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.portal.MechanicSymbiosisAdaptationTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.portal.MechanicViewTest",
+   "tests": 9
+  },
+  {
+   "name": "dev.expedition.bridge.portal.OverworldSpawnGuardContractTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.portal.ProgressionGrantContractTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.portal.ProtectionEventContractTest",
+   "tests": 1
+  },
+  {
+   "name": "dev.expedition.bridge.portal.ReinforcementEventsTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.portal.SafeLandingRulesTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.portal.SharedDamageTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.portal.SpawnGuardCountersTest",
+   "tests": 2
+  },
+  {
+   "name": "dev.expedition.bridge.portal.SpecialMobFamilyTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.portal.SummonQuotaLedgerTest",
+   "tests": 8
+  },
+  {
+   "name": "dev.expedition.bridge.portal.SymbiosisAdaptationContractTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.portal.TransitNoticeTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.portal.TrustedMachineMotionTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.storage.EncounterSelectionPersistenceTest",
+   "tests": 6
+  },
+  {
+   "name": "dev.expedition.bridge.storage.FailedGateRecoveryPersistenceTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.storage.InteriorEntryPersistenceTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.storage.LivingSpaceExemptionTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.storage.NativeLinksPersistenceTest",
+   "tests": 3
+  },
+  {
+   "name": "dev.expedition.bridge.storage.NaturalEntryPersistenceTest",
+   "tests": 9
+  },
+  {
+   "name": "dev.expedition.bridge.storage.PortalPersistenceTest",
+   "tests": 4
+  },
+  {
+   "name": "dev.expedition.bridge.storage.ProtectedBlocksPersistenceTest",
+   "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.storage.SelectionPersistenceTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.storage.TravelPersistenceTest",
+   "tests": 7
+  },
+  {
+   "name": "dev.expedition.bridge.worldgen.NaturalEntranceSiteRulesTest",
+   "tests": 12
+  }
+ ]
 }

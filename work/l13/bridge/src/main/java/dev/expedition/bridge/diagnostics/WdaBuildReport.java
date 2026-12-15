@@ -2,6 +2,7 @@ package dev.expedition.bridge.diagnostics;
 
 import com.google.gson.*;
 import dev.expedition.bridge.domain.BlockBounds;
+import dev.expedition.bridge.domain.BoardingRouteSearch.Cell;
 import dev.expedition.bridge.domain.EncounterBudget;
 import java.time.Instant;
 import java.util.*;
@@ -136,6 +137,17 @@ public final class WdaBuildReport {
         actual.byMechanic().forEach(placedMechanicsJson::addProperty);
         data.add("placedMechanics",placedMechanicsJson);
         identity.add("encounterBudget",data);
+    }
+
+    public void explicitSites(int sectors,List<Cell> placedFeet) {
+        var data=identity.getAsJsonObject("encounterBudget");
+        data.addProperty("siteSource","encounter_sites");
+        data.addProperty("sectors",sectors);
+        var feet=new JsonArray();
+        for(var q:placedFeet) {
+            var pos=new JsonArray();pos.add(q.x());pos.add(q.y());pos.add(q.z());feet.add(pos);
+        }
+        data.add("placedFeet",feet);
     }
 
     public void progress(String stage,long blocks,long placements,long totalChunks,long indexed,long fluids) {

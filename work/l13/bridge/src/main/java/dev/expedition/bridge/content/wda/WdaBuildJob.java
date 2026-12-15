@@ -68,6 +68,9 @@ final class WdaBuildJob {
     private int filteredEntities;
     private int keptHostiles,encounterPositions;
     private boolean fixedSites;
+    private final boolean explicitSites;
+    private final boolean lateEncounters;
+    private List<BoardingRouteSearch.Cell> placedFeet=List.of();
     private int spawnedReplacements;
     private EncounterBudget.Plan encounterPlan,placedPlan;
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
@@ -97,9 +100,11 @@ final class WdaBuildJob {
         if(replaceHostiles && replacementRoster.isEmpty())
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
         budgetConfig=EncounterBudget.configFor(spec,tier);
+        explicitSites=budgetConfig!=null && spec.encounterSites().configured();
+        lateEncounters=plan.plague()!=null || explicitSites;
         if(budgetConfig!=null) {
             EncounterPolicy.validateBudget(budgetConfig);
-            if(dev.expedition.bridge.domain.SpecialMobCompat.in(budgetConfig))
+            if(explicitSites || dev.expedition.bridge.domain.SpecialMobCompat.in(budgetConfig))
                 dev.expedition.bridge.domain.EncounterScale.validatePool(tier,budgetConfig);
         }
         keepEntity=entity->{
@@ -154,6 +159,7 @@ final class WdaBuildJob {
         if(encounterPlan!=null) {
             report.encounter(budgetConfig,encounterPlan,keptHostiles,encounterPositions,
                     placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false,(a,b)->false) : placedPlan);
+            if(explicitSites)report.explicitSites(portal.selection().content().encounterSites().sectors().size(),placedFeet);
             placedPlan=null;
             encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
         }
@@ -259,8 +265,8 @@ final class WdaBuildJob {
                     if(filteredEntities>0)dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                             "Instance {} tier {}: encounter roster removed {} friendly/neutral template entities",
                             portal.id(),portal.selection().tier(),filteredEntities);
-                    // Underground doors are not known until the interior search and index finish.
-                    if(plan.plague()==null)spawnReplacements();
+                    // Check explicit feet only after the actual inhabitants and access route passed inspection.
+                    if(!lateEncounters)spawnReplacements();
                     // A remote pocket can accept entities before they become visible to a spatial query.
                     if (plan.perimeterLayout() instanceof WishingWellLayout well && !well.matchesClouds(wellClouds))
                         throw new IllegalStateException("Original wishing well effect chamber changed");
@@ -355,7 +361,7 @@ final class WdaBuildJob {
                             || !world.getBlockState(feet.below()).isFaceSturdy(world,feet.below(),Direction.UP)
                             || !world.getFluidState(feet.below()).isEmpty())
                         throw new IllegalStateException("Planned entry is obstructed; cannot release dungeon to transit");
-                    if(plan.plague()!=null)spawnReplacements();
+                    if(lateEncounters)spawnReplacements();
                     fluidTicks.beginRelease();
                     stage=Stage.FLUID_RELEASE;
                 }
@@ -396,7 +402,10 @@ final class WdaBuildJob {
         List<Integer> placedSlots=null;
         // 1) Whole-batch pre-validation: no world writes before every spot is verified.
         if(budgetConfig!=null) {
-            var sectors=LargeEncounterSites.forLayout(this.plan.perimeterLayout(),budgetConfig);
+            var spec=portal.selection().content();
+            var layout=this.plan.perimeterLayout();
+            var sectors=explicitSites ? LargeEncounterSites.explicit(layout,spec.encounterSites())
+                    : LargeEncounterSites.forLayout(layout,budgetConfig);
             boolean asylum=this.plan.plague()!=null && budgetConfig.role("elite")!=null
                     && budgetConfig.sizeBonus()==EncounterScale.L.bonus();
             if(asylum) {
@@ -405,8 +414,8 @@ final class WdaBuildJob {
                     throw new IllegalStateException("Asylum encounter requires the resolved interior arrival");
                 sectors=LargeEncounterSites.forPlague(this.plan.plague(),doors,this::clearSite);
             }
-            // Even a completely obstructed asylum must not fall back to unchecked NPC coordinates.
-            fixedSites=asylum || !sectors.isEmpty();
+            // A completely obstructed layout must not fall back to filtered NPC coordinates.
+            fixedSites=explicitSites || asylum || !sectors.isEmpty();
             var positions=new ArrayList<>(replacedSpawns);
             encounterPositions=fixedSites?sectors.stream().mapToInt(area->area.feet().size()).sum():positions.size();
             if(!fixedSites)positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
@@ -418,8 +427,11 @@ final class WdaBuildJob {
             if(fixedSites) {
                 // A bad floor is bad for every rank. Body collisions, in contrast, are mob-specific.
                 var clear=new java.util.HashMap<BlockPos,Boolean>();
+                var exits=explicitSites ? this.plan.island().perimeterSites(spec.exits()) : List.<BoardingRouteSearch.Cell>of();
                 placedSlots=LargeEncounterSites.place(sectors,plan.squadRoles(),(slot,pos)->
-                        (asylum || clear.computeIfAbsent(pos,this::clearSite)) && tryReplacementSpot(candidates,pos,plan.squad().get(slot),plan.squadRoles().get(slot)));
+                        (asylum || clear.computeIfAbsent(pos,p->(!explicitSites
+                                || LargeEncounterSites.clearOfFortContent(layout,p,exits)) && clearSite(p)))
+                        && tryReplacementSpot(candidates,pos,plan.squad().get(slot),plan.squadRoles().get(slot)));
             } else for(var pos:positions) {
                 int slot=candidates.size();
                 if(slot==plan.squad().size() && !pairFixture)break;
@@ -505,6 +517,8 @@ final class WdaBuildJob {
         // Initialize only after the whole batch succeeded. Zero attempts is an observable state.
         if(actual!=null)for(var mob:candidates)
             dev.expedition.bridge.portal.SpecialMobFamily.registerOpening(mob,portal);
+        if(explicitSites)placedFeet=candidates.stream().map(Entity::blockPosition)
+                .map(q->new BoardingRouteSearch.Cell(q.getX(),q.getY(),q.getZ())).toList();
         placedPlan=actual;
         spawnedReplacements=candidates.size();
         dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
@@ -551,6 +565,7 @@ final class WdaBuildJob {
             if(!bounds.contains(min.getX(),min.getY(),min.getZ())
                     || !bounds.contains(max.getX(),max.getY(),max.getZ())
                     || !world.noCollision(mob,body)
+                    || (explicitSites && !world.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,body).isEmpty())
                     || candidates.stream().anyMatch(other->other.getBoundingBox().intersects(body)))continue;
             boolean dry=true;
             for(var cell:BlockPos.betweenClosed(min,max)) {

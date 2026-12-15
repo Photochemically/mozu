@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "provider": "wda",
+  "target": "dungeons_arise:illager_fort",
+  "tiers": [4],
+  "weight": 1,
+  "exits": 3,
+  "environment": {"first_free_y": 96, "padding": 8, "rim": 6, "foundation_depth": 16, "surface": "grass"},
+  "encounters": {"4": ["hostile_only"]},
+  "encounter_sites": [
+    [[5,12,14], [6,12,31], [12,12,37]],
+    [[49,12,14], [48,12,31], [41,12,37]]
+  ],
+  "encounter_budget": {
+    "4": {
+      "budget": 124,
+      "retained_cost": 1,
+      "lead_role": "elite",
+      "roles": {
+        "elite": {"cost": 4, "weight": 1, "cap": 1, "entities": ["born_in_chaos_v1:zombie_bruiser"]},
+        "melee": {"cost": 1, "weight": 3, "cap": 2, "entities": ["minecraft:zombie"]},
+        "ranged": {"cost": 2, "weight": 2, "cap": 1, "entities": ["minecraft:skeleton"]}
+      }
+    }
+  }
+}

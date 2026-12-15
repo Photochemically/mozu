@@ -5,7 +5,13 @@ import java.util.*;
 /** Immutable configuration snapshot pinned to one instance before allocation. No implicit tier assignments. */
 public record DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,
                           Environment environment,int exits,List<Integer> tierWeights,Map<Integer,List<String>> encounters,
-                          Map<Integer,List<String>> encounterReplacements,Map<Integer,EncounterBudget.Config> encounterBudget) {
+                          Map<Integer,List<String>> encounterReplacements,Map<Integer,EncounterBudget.Config> encounterBudget,
+                          EncounterSites encounterSites) {
+    public DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,Environment environment,int exits,
+                       List<Integer> tierWeights,Map<Integer,List<String>> encounters,Map<Integer,List<String>> encounterReplacements,
+                       Map<Integer,EncounterBudget.Config> encounterBudget) {
+        this(id,provider,target,tiers,weight,environment,exits,tierWeights,encounters,encounterReplacements,encounterBudget,EncounterSites.NONE);
+    }
     public DungeonSpec(String id,Provider provider,String target,Set<Integer> tiers,int weight,Environment environment,int exits) {
         this(id,provider,target,tiers,weight,environment,exits,List.of(),Map.of(),Map.of());
     }
@@ -98,6 +104,11 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
             budgets.put(entry.getKey(),entry.getValue());
         }
         encounterBudget=Map.copyOf(budgets);
+        if(encounterSites.configured()) {
+            if(provider!=Provider.WDA || budgets.isEmpty() || !tiers.containsAll(budgets.keySet()))
+                throw new IllegalArgumentException("Explicit encounter sites need a WDA budget for a listed tier");
+            encounterSites.validate(target,environment);
+        }
         if(provider==Provider.WDA && (!target.startsWith("dungeons_arise:") || environment==null || exits<1 || exits>4))
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
         if(provider==Provider.NATIVE && (!target.startsWith("dimdoors:") || environment!=null || exits!=0))
