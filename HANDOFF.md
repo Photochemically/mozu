@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-15 [第三批汉化与平原瞭望塔合入](PROGRESS.md#zh-lookout-20261215)。查看[汉化合测](work/integration/localization/HANDOFF.md#合测)、[两座 BiC 建筑验收](work/l13/EXTERNAL_STRUCTURES.md#下次合测)和[接力顺序](NEXT_TASK.md)。未安装或实机，暂不开放正式地牢池和自然入口。
+
 2026-12-15 [第二批汉化与商队试点合入](PROGRESS.md#zh-caravan-20261215)。[语言复核及合测](work/integration/localization/HANDOFF.md)、[商队验收门](work/l13/EXTERNAL_STRUCTURES.md)和[接力顺序](NEXT_TASK.md)。简中补译默认启用，商队仅供隔离验收。未安装。
 
 2026-12-15 [首批汉化与堡垒分支合入](PROGRESS.md#zh-review-20261215)。[复现命令与待验事项](work/integration/localization/HANDOFF.md)和[接力顺序](NEXT_TASK.md)。汉化已在 KubeJS 构建配置启用，堡垒仍限验收门。两项均未安装或实机验收。

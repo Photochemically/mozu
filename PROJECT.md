@@ -1,8 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-2026-12-15 [外部建筑试点](work/l13/EXTERNAL_STRUCTURES.md)用独立来源标识 `BIC` 复用现有结构队列、口袋预留、首次放置和外围返回流程。仅平原马戏商队验收门可用，正式目录拒绝此来源。WDA、原生房间、自然入口与主世界结构生成策略保持原状。
+2026-12-15 [外部建筑试点](work/l13/EXTERNAL_STRUCTURES.md)用独立来源标识 `BIC` 复用现有结构队列、口袋预留、首次放置和外围返回流程。平原马戏商队与平原瞭望塔共用模板指纹、原始注册名和实体位置核对。每扇验收门单独绑定结构、等级和布局，瞭望塔另查半砖螺旋楼梯和刷怪笼候选。正式目录仍拒绝此来源。WDA、原生房间、自然入口与主世界结构生成策略保持原状。
 
-2026-12-15 整合 [简中补译](work/integration/localization/HANDOFF.md) 和[堡垒双翼站位](work/l13/ECOSYSTEM_EXTENSION.md#fort-sites)。联动源码 0.2.2 已启用可关闭的 `localization_zh_cn`。第二批汉化合入后，六份简中增量资源随 KubeJS 组装，修正范围和上游例外由[语言校验](work/integration/localization/COVERAGE.md)记录。堡垒试点仍限独立验收门，正式地牢池与自然入口保持关闭。未安装，未实机。
+2026-12-15 整合 [简中补译](work/integration/localization/HANDOFF.md) 和[堡垒双翼站位](work/l13/ECOSYSTEM_EXTENSION.md#fort-sites)。联动源码 0.2.2 已启用可关闭的 `localization_zh_cn`。第三批汉化复核后，17 个命名空间参与语言校验，其中 14 份简中增量资源随 KubeJS 组装。35 条未确认会显示的译文只保留在源码中。安装资源依赖以 Forge 模组 ID 为准，资源路径沿用各自命名空间。修正范围和上游例外由[语言校验](work/integration/localization/COVERAGE.md)记录。堡垒试点仍限独立验收门，正式地牢池与自然入口保持关闭。未安装，未实机。
 
 2026-12-15 [堡垒额外站位](work/l13/ECOSYSTEM_EXTENSION.md#fort-sites)已完成首轮离线验证。地牢条目可保存相对建筑锚点的分区脚位。首次生成时复用首发预算、原守军扣点、整组预检和按实际成员结算的流程。仅 `fort_sites_iv` 验收门使用，未改正式堡垒、余烬门或水域地图。未安装，待低频合测。
 

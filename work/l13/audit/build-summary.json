@@ -1,16 +1,16 @@
 {
  "date": "2026-12-15",
- "scope": "Isolated BiC plains clown caravan pilot and source inventory. No production catalog, spawn or switch changes.",
- "batchReceipt": "bic-caravan-build.json",
- "baseCommit": "e0c8125",
+ "scope": "Isolated BiC plains lookout tower and shared checks for both pinned jigsaws. No production catalog, natural entry or worldgen changes.",
+ "batchReceipt": "bic-lookout-build.json",
+ "baseCommit": "6c3c66e",
  "gradle": "8.8",
  "forge": "1.20.1-47.4.10",
  "java": 17,
  "build": "SUCCESS",
  "buildTask": "build verifyP2Mixins verifyP3Mixins --offline --no-daemon --console=plain --continue",
  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
- "bytes": 1392431,
- "sha256": "d9c5a11b45804f92977a7855a2ac74f3dd884bf04d40fb9ba6a6c914f709bef8",
+ "bytes": 1408539,
+ "sha256": "f41511321d8a14ddae0a623bf7d1e39ac674f1c292db46726f16e4714edf9137",
  "saveSchema": 7,
  "environment": {
   "MOZU_BIC_JAR": "Born in Chaos 1.7.5",
@@ -34,7 +34,8 @@
  },
  "acceptance": {
   "gates": [
-   "bic_caravan_i"
+   "bic_caravan_i",
+   "bic_lookout_iv"
   ],
   "installed": false,
   "runtimeVerified": false
@@ -46,17 +47,20 @@
   "templates": 26,
   "unreferenced": 1,
   "nodeTests": 6,
-  "template": "born_in_chaos_v1:clown_caravan",
+  "template": "born_in_chaos_v1:lookout_tower",
   "rotations": 4,
-  "originalLootChests": 2,
-  "originalEntitiesIncludingFrame": 5,
+  "originalLootChests": 5,
+  "originalEntities": 4,
+  "stockedBarrels": 8,
+  "spawners": 3,
+  "spiralSlabs": 87,
   "nativeGeneratorExecuted": false,
   "worldgenChanged": false
  },
  "validationMode": "offline",
  "validationRuns": {
-  "fullBuild": 944,
-  "distinctPassed": 944
+  "fullBuild": 951,
+  "distinctPassed": 951
  },
  "buildLogLocalOnly": true,
  "packagedCatalogFilesChecked": 33,
@@ -64,8 +68,8 @@
  "installed": false,
  "runtimeTested": false,
  "totals": {
-  "classes": 174,
-  "tests": 944,
+  "classes": 175,
+  "tests": 951,
   "failures": 0,
   "errors": 0,
   "skipped": 0
@@ -170,6 +174,10 @@
   {
    "name": "dev.expedition.bridge.content.wda.LighthouseAuditTest",
    "tests": 5
+  },
+  {
+   "name": "dev.expedition.bridge.content.wda.LookoutPilotTest",
+   "tests": 7
   },
   {
    "name": "dev.expedition.bridge.content.wda.MechanicalBridgeAuditTest",

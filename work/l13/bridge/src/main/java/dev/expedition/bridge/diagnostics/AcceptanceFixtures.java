@@ -150,8 +150,10 @@ public final class AcceptanceFixtures {
         return new EncounterBudget.Config(c.budget(),c.roles(),c.retainedCost(),c.leadRole());
     }
     private static final List<Fixture> ALL=List.of(
-            new Fixture(CaravanPilot.GATE,NaturalEntryPlan.Type.CHERRY,new DungeonCatalog.Choice(1,CaravanPilot.spec()),256,
+            new Fixture(BicPilot.CARAVAN.gate,NaturalEntryPlan.Type.CHERRY,new DungeonCatalog.Choice(1,BicPilot.CARAVAN.spec()),256,
                     "Born in Chaos · 平原马戏商队，原生小丑、两匹僵尸马、熊猫、两只战利品箱及返回"),
+            new Fixture(BicPilot.LOOKOUT.gate,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,BicPilot.LOOKOUT.spec()),256,
+                    "Born in Chaos · 平原瞭望塔，螺旋楼梯、三处刷怪笼、五箱、四只预置怪及返回"),
             nativeRoom("cherry_native",NaturalEntryPlan.Type.CHERRY,1,"dungeon/cage_monolithless","小房间、原生宝箱与重入"),
             wda("oak_camp",NaturalEntryPlan.Type.OAK,"merchant_campsite",1,256,96,16,IslandPlan.Surface.GRASS,"小型拼图、实体与原战利品"),
             nativeRoom("dark_oak_exits",NaturalEntryPlan.Type.DARK_OAK,3,"dungeon/chain_t","原生三裂隙统一返回"),
