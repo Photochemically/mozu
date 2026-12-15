@@ -1,0 +1,9 @@
+{
+  "commands.curios.drop.success": "已为 %2$s 丢弃槽位 %1$s 中的物品",
+  "commands.curios.dropAll.success": "已为 %s 丢弃所有槽位中的物品",
+  "commands.curios.replace.success": "已将 %2$s 的槽位 %1$s 替换为 %3$s",
+  "commands.curios.add.success": "已为 %3$s 添加 %1$d 个 %2$s 类型栏位",
+  "commands.curios.remove.success": "已从 %3$s 移除 %1$d 个 %2$s 类型栏位",
+  "gui.curios.toggle.cosmetics": "切换装饰品显示",
+  "gui.curios.page": "第 %d / %d 页"
+}

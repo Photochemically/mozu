@@ -14,7 +14,8 @@ function verify(dir) {
   const build = enabled => assemble({...config, modules: {...config.modules, [moduleId]: enabled}});
   const disabled = build(false), enabled = build(true);
   const added = [...enabled.files.keys()].filter(key => !disabled.files.has(key));
-  const paths = ['born_in_chaos_v1','dimdoors','dungeons_arise','silentgear','immersiveengineering','enigmaticlegacy']
+  const paths = ['born_in_chaos_v1','dimdoors','dungeons_arise','silentgear','immersiveengineering','enigmaticlegacy',
+    'curios','apotheosis','attributeslib','create','patchouli','placebo','cloth-config2','caelus','lostcities','tacz','geckolib']
     .map(ns => 'kubejs/assets/' + ns + '/lang/zh_cn.json');
   assert.deepEqual(added.sort(), paths.sort());
   for (const [key, value] of disabled.files) assert.deepEqual(enabled.files.get(key), value, key);
@@ -61,6 +62,35 @@ function verify(dir) {
   assert.equal(el['book.enigmaticlegacy.entry.astral_dust.heading.1'], undefined); // 梗标题豁免，不进补丁
   assert.equal(el['tooltip.enigmaticlegacy.void'], undefined); // 上游留空分段，不进补丁
   assert.equal(el['tooltip.enigmaticlegacy.eldritchPanKills1'], '§d已击杀的生物种类：%s');
+  // 第三批：小模组缺键与修正
+  const cu = definition.resources['kubejs/assets/curios/lang/zh_cn.json'];
+  const ap = definition.resources['kubejs/assets/apotheosis/lang/zh_cn.json'];
+  const al = definition.resources['kubejs/assets/attributeslib/lang/zh_cn.json'];
+  const cr = definition.resources['kubejs/assets/create/lang/zh_cn.json'];
+  const pa = definition.resources['kubejs/assets/patchouli/lang/zh_cn.json'];
+  const pl = definition.resources['kubejs/assets/placebo/lang/zh_cn.json'];
+  const cf = definition.resources['kubejs/assets/cloth-config2/lang/zh_cn.json'];
+  const cae = definition.resources['kubejs/assets/caelus/lang/zh_cn.json'];
+  const lc = definition.resources['kubejs/assets/lostcities/lang/zh_cn.json'];
+  const ta = definition.resources['kubejs/assets/tacz/lang/zh_cn.json'];
+  assert.equal(cu['gui.curios.toggle.cosmetics'], '切换装饰品显示');
+  assert.equal(cu['commands.curios.add.success'], '已为 %3$s 添加 %1$d 个 %2$s 类型栏位');
+  assert.equal(ap['message.apotheosis.world_tiers_arent_real'], '世界层级仅在 Minecraft 1.21.1 及以上版本可用。此版本的 Apotheosis 改用基于维度的成长体系。');
+  assert.equal(ap['enchantment.level.12'], undefined); // 罗马数字同值豁免，不进补丁
+  assert.equal(al['attributeslib.gui.no_modifiers'], '无修饰项');
+  assert.equal(cr['create.track_signal.mode_controlled_by_computer'], '信号模式由计算机控制');
+  assert.equal(cr['advancement.create.speed_controller'], '工程师必备！胜过一切齿轮！');
+  assert.equal(cr['create.generic.unit.rpm'], undefined); // 单位同值豁免，不进补丁
+  assert.equal(pa['item.patchouli.guide_book'], '指南书');
+  assert.equal(pl['key.categories.placebo'], '安慰剂（Placebo）');
+  assert.equal(cf['text.cloth-config.disabled_tooltip'], '已禁用（未满足要求）');
+  assert.equal(cae['caelus.fallFlying'], '鞘翅飞行');
+  assert.equal(lc['generator.lc_cavern'], '失落洞窟');
+  assert.equal(ta['commands.tacz.reload.backup'], '§a§l●§r 被覆盖的文件可以在 §c§nconfig/tacz/backup§r 文件夹中找到');
+  assert.equal(ta['message.tacz.pre'], undefined); // 前缀同值豁免，不进补丁
+  const ge = definition.resources['kubejs/assets/geckolib/lang/zh_cn.json'];
+  assert.equal(ge['block.geckolib.gecko_habitat'], '壁虎栖息地');
+  assert.equal(ge['item.geckolib.mutant_zombie_spawn_egg'], '突变僵尸刷怪蛋');
   const expected = {
     born_in_chaos_v1:[867,3,0],dimdoors:[501,4,0],dungeons_arise:[2,0,0],
     silentgear:[293,21,0],immersiveengineering:[61,60,1],enigmaticlegacy:[44,46,13]
@@ -87,7 +117,7 @@ function verify(dir) {
   if (pack && config.modules.dimension_materials) {
     assert.equal(JSON.parse(pack.content)['material.expedition.stable_fabric'], dd['item.dimdoors.stable_fabric']);
   }
-  console.log('Validated six pinned Chinese overlays, including build enabled and disabled.',
+  console.log('Validated seventeen pinned Chinese overlays, including build enabled and disabled.',
     {defaultEnabled: config.modules[moduleId] === true, enabled: enabled.files.size, disabled: disabled.files.size});
 }
 
