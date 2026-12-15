@@ -1,8 +1,18 @@
 {
-  "schema": 1,
+  "schema": 2,
   "title": "BiC 1.7.5 地狱南瓜与 Sir Pumpkinhead 首领链离线兼容审查",
   "date": "2026-12-15",
   "sources": [
+    {
+      "file": "forge-1.20.1-47.4.10-srg.jar",
+      "sha256": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f",
+      "role": "原生掉落、伤害归属、持久化、天气和破坏路径"
+    },
+    {
+      "file": "create-1.20.1-6.0.8.jar",
+      "sha256": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+      "role": "机械手、移动结构与直接破坏"
+    },
     {
       "file": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
       "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
@@ -113,7 +123,18 @@
           1,
           4
         ]
-      ]
+      ],
+      "candleCounts": [
+        3,
+        2,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1
+      ],
+      "totalCandles": 16
     },
     "triggerLootTable": {
       "type": "minecraft:block",
@@ -121,253 +142,423 @@
     }
   },
   "trigger": {
-    "blockClass": "net.mcreator.borninchaosv.block.InfernalEvilPumpkinSBlock.class",
-    "hook": "onDestroyedByPlayer（Forge IForgeBlock 默认实现的类级覆盖）",
-    "hookChain": "ServerPlayerGameMode.removeBlock → BlockState.onDestroyedByPlayer(IForgeBlockState 默认) → Block.onDestroyedByPlayer(虚分发到方块覆盖) → super（playerWillDestroy + 移除方块）→ 召唤过程",
+    "blockClass": "net.mcreator.borninchaosv.block.InfernalEvilPumpkinSBlock",
+    "callback": "onDestroyedByPlayer",
+    "order": [
+      "super.onDestroyedByPlayer",
+      "procedure.execute",
+      "return super result"
+    ],
+    "removalSuccessGuard": false,
+    "summonType": "MOB_SUMMONED",
+    "serverSpawnAttempts": 1,
     "breakPaths": [
       {
-        "path": "生存挖掘",
-        "triggers": true,
-        "evidence": "destroyBlock 非创造分支 → removeBlock(pos,canHarvest)",
-        "confidence": "verified"
+        "path": "survival",
+        "outcome": "sir_if_callback",
+        "evidence": "ServerPlayerGameMode.destroyBlock → removeBlock"
       },
       {
-        "path": "创造挖掘",
-        "triggers": true,
-        "evidence": "destroyBlock isCreative 分支 → removeBlock(pos,false)",
-        "confidence": "verified"
+        "path": "creative",
+        "outcome": "sir_if_callback",
+        "evidence": "removeBlock(false)，不保证获得物品"
       },
       {
-        "path": "冒险模式",
-        "triggers": false,
-        "evidence": "blockActionRestricted(m_36187_) 提前返回",
-        "confidence": "verified"
+        "path": "adventure",
+        "outcome": "conditional",
+        "evidence": "检查建造权限和工具 CanDestroy，另受 Forge 事件限制"
       },
       {
-        "path": "精准采集",
-        "triggers": true,
-        "evidence": "回调照常；掉落表无池，丝滑经 getCloneItemStack 保留方块",
-        "confidence": "verified; 实际掉落待实机"
+        "path": "silk_touch",
+        "outcome": "sir_if_callback",
+        "evidence": "原方块表无池，无精准采集返还条目，克隆取物与采掘分离"
       },
       {
-        "path": "爆炸（TNT/苦力怕等）",
-        "triggers": false,
-        "evidence": "Level.destroyBlock(m_7740_) 不调用 onDestroyedByPlayer；方块类无 wasExploded 覆盖",
-        "confidence": "verified"
+        "path": "explosion",
+        "outcome": "no_player_callback",
+        "evidence": "Explosion.finalizeExplosion → onBlockExploded → setBlock / wasExploded"
       },
       {
-        "path": "活塞/Create 搬运",
-        "triggers": false,
-        "evidence": "removeBlock(m_7471_)/setBlock 路径无该回调；触发方块可被整体搬走后再挖",
-        "confidence": "verified"
+        "path": "piston",
+        "outcome": "no_player_callback",
+        "evidence": "moveBlocks 走方块写入。该方块实际能否推动待验"
       },
       {
-        "path": "命令/流水/自然移除",
-        "triggers": false,
-        "evidence": "不经过 ServerPlayerGameMode 破坏路径",
-        "confidence": "verified"
+        "path": "create_contraption",
+        "outcome": "no_player_callback",
+        "evidence": "Contraption 移出和放回的直接写入路径，实际可搬性待验"
       },
       {
-        "path": "重新放置",
-        "triggers": true,
-        "evidence": "丝滑/创造获得方块后放置再挖即再次召唤；过程无冷却、无去重",
-        "confidence": "verified"
+        "path": "create_breaking",
+        "outcome": "no_player_callback",
+        "evidence": "BlockBreakingMovementBehaviour → BlockHelper.destroyBlockAs，限此路径"
       },
       {
-        "path": "多人同时触发",
-        "triggers": "同一方块只有一次破坏生效；多结构/复制方块可各自召唤，无实例或全局去重",
-        "evidence": "过程无状态检查",
-        "confidence": "verified"
+        "path": "create_deployer",
+        "outcome": "sir_if_callback",
+        "evidence": "activateInner → tryHarvestBlock，部分分支调用 onDestroyedByPlayer，受 Forge 事件影响"
+      },
+      {
+        "path": "direct_remove",
+        "outcome": "no_player_callback",
+        "evidence": "Level.destroyBlock 或直接替换，命令和其他模组需按实际调用链判断"
+      },
+      {
+        "path": "replaced_copy",
+        "outcome": "conditional",
+        "evidence": "另有同一注册方块时再次进入回调，无实例去重"
+      },
+      {
+        "path": "concurrent",
+        "outcome": "unverified",
+        "evidence": "未核实多人、假玩家或方块移除失败时的恰好一次语义"
+      },
+      {
+        "path": "transmuting_elixir",
+        "outcome": "lord_attempt",
+        "evidence": "物品 useOn 识别两种南瓜，消耗一份，尝试写空气并召 LORD_PUMPKINHEAD"
       }
     ],
-    "procedure": {
-      "class": "net.mcreator.borninchaosv.procedures.InfernalEvilPumpkinSKoghdaBlokRazrushienIghrokomProcedure.class",
-      "sound": "entity.wither.spawn（召唤前播放，不检查召唤结果）",
-      "particles": "SOUL_FIRE 与 ParticleTypes.f_123759_ 各 14 个",
-      "summon": "EntityType.spawn(m_262496_, SIR_PUMPKINHEAD, MOB_SUMMONED) 一次，服务端，无任何条件检查",
-      "noBlockWrite": true,
-      "noChecks": [
-        "难度",
-        "游戏规则",
-        "维度",
-        "已有首领",
-        "玩家/模式"
-      ]
-    },
-    "forgeSemantics": {
-      "serverPatch": "ServerPlayerGameMode.removeBlock 为 Forge 47.4.10 补丁方法，调用 BlockState.onDestroyedByPlayer",
-      "ifaceDefault": "IForgeBlockState 默认 → Block.onDestroyedByPlayer；IForgeBlock 默认 = playerWillDestroy + setBlock(流体空气)",
-      "explosionNegative": "Level.destroyBlock 无该回调",
-      "clientPrediction": "MultiPlayerGameMode 同样接入（仅客户端表现，服务端过程只跑一次）"
-    }
+    "particles": [
+      "POOF",
+      "SOUL_FIRE"
+    ],
+    "noExplicitChecks": [
+      "difficulty",
+      "gamerule",
+      "dimension",
+      "prior_boss",
+      "player_mode"
+    ],
+    "successConfirmed": false,
+    "runtimeVerified": false
   },
   "bossChain": {
     "phase1": {
       "entity": "born_in_chaos_v1:sir_pumpkinhead",
       "maxHealth": 160,
-      "attack": 9,
-      "armor": 6,
-      "threshold": 30,
-      "transition": "baseTick 检测 health<30 → discard 自己 + 召 FELSTEED + 召 SIR_PUMPKINHEAD_WITHOUT_HORSE + 真实闪电 + setRaining(true)",
-      "perTick": "ANIM_FIRE 粒子；脚下自然方块转 fel_soil_destructible(setBlock)；离地时 50% 概率 moveTo ±3 传送",
-      "onHurt": "魔力枯竭 200 刻门槛；对自身加速；至多 2 只 Mr. Pumpkin(MOB_SUMMONED)"
+      "armor": 9,
+      "attack": 6,
+      "thresholdExclusive": 30,
+      "sequence": [
+        "discard",
+        "felsteed",
+        "sir_pumpkinhead_without_horse",
+        "lightning_attempt",
+        "conditional_setRaining_true"
+      ]
     },
     "phase2": {
       "entity": "born_in_chaos_v1:sir_pumpkinhead_without_horse",
-      "threshold": 20,
-      "transition": "baseTick 检测 health<20 → discard 自己 + 召 SIR_THE_HEADLESS + 召 PUMPKINHEAD + 图腾音",
-      "perTick": "同样魔壤转化与传送跳跃",
-      "onHurt": "魔力枯竭门槛；至多 1 只 Mr. Pumpkin"
+      "thresholdExclusive": 20,
+      "sequence": [
+        "discard",
+        "sir_the_headless",
+        "pumpkinhead"
+      ]
     },
     "phase3": {
       "entities": [
         "born_in_chaos_v1:sir_the_headless",
         "born_in_chaos_v1:pumpkinhead"
       ],
-      "theHeadless": "受伤/逐刻走 HeadlesPProcedure：fel_soil 转化 + 传送；无死亡钩子、无进度、无掉落表覆盖",
-      "pumpkinhead": "远程怪；die() 时向击杀者（damageSource.getEntity，须为 ServerPlayer）授予 pumpkin_sir，并 setRaining(false)",
-      "finalDefeat": "进度以 PUMPKINHEAD 死亡为准；SIR_THE_HEADLESS 死亡不计"
+      "advancementSource": "born_in_chaos_v1:pumpkinhead",
+      "encounterCompletion": "undecided",
+      "independentSurvivors": [
+        "felsteed",
+        "sir_the_headless"
+      ]
+    },
+    "persistence": {
+      "SirPumpkinhead": {
+        "constructorPersistence": false,
+        "refusesDistanceRemoval": false,
+        "delegatesSaveAndLoad": true
+      },
+      "SirPumpkinheadWithoutHorse": {
+        "constructorPersistence": true,
+        "refusesDistanceRemoval": true,
+        "delegatesSaveAndLoad": true
+      },
+      "SirTheHeadless": {
+        "constructorPersistence": true,
+        "refusesDistanceRemoval": true,
+        "delegatesSaveAndLoad": true
+      },
+      "Pumpkinhead": {
+        "constructorPersistence": true,
+        "refusesDistanceRemoval": true,
+        "delegatesSaveAndLoad": true
+      },
+      "Felsteed": {
+        "constructorPersistence": true,
+        "refusesDistanceRemoval": true,
+        "delegatesSaveAndLoad": true
+      },
+      "MrPumpkin": {
+        "constructorPersistence": false,
+        "refusesDistanceRemoval": false,
+        "delegatesSaveAndLoad": true
+      }
+    },
+    "transitions": {
+      "callback": "baseTick",
+      "oldRemovedBeforeCreation": true,
+      "nextSpawnGuaranteed": false,
+      "fatalHitAndRestartVerified": false
     },
     "minions": {
-      "type": "born_in_chaos_v1:mr_pumpkin",
-      "gate": "MAGIC_DEPLETION 200 刻",
-      "cap": "无数量上限",
-      "persistence": "无覆盖（按原版规则消失）"
+      "entity": "born_in_chaos_v1:mr_pumpkin",
+      "attemptsPerEligibleHurt": [
+        2,
+        1
+      ],
+      "effectTicks": 200,
+      "explicitPopulationCap": false,
+      "callbackBeforeSuperHurt": true,
+      "requiresNotBurning": true,
+      "phaseTwoHealth": "health < maxHealth - 5"
+    },
+    "mobility": {
+      "tickWhen": [
+        "in_wall",
+        "in_lava"
+      ],
+      "tickChecks": [
+        {
+          "probability": 0.5,
+          "offset": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "probability": 0.5,
+          "offset": [
+            0,
+            3,
+            3
+          ]
+        }
+      ],
+      "hurtTeleportSites": {
+        "SirPumpkinhead": 4,
+        "SirPumpkinheadWithoutHorse": 4,
+        "Pumpkinhead": 4
+      },
+      "hurtAxisOffset": 8,
+      "passengerBoatRemovalRisk": true
     },
     "terrain": {
-      "writes": [
-        "fel_soil_destructible（带容器方块实体与 destructible 计数器，逐刻递减；消耗点未找到，待验）",
-        "fel_soil"
+      "below": [
+        "water",
+        "lava",
+        "kelp_plant",
+        "seagrass",
+        "tall_seagrass"
       ],
-      "intercept": "setBlock 直写，不在桥接既有三层事件拦截范围内"
+      "permanent": "SirTheHeadless → fel_soil",
+      "temporary": [
+        "SirPumpkinhead",
+        "SirPumpkinheadWithoutHorse",
+        "Pumpkinhead",
+        "Felsteed"
+      ],
+      "destructible": {
+        "start": 200,
+        "scheduledInterval": 1,
+        "subtract": 1,
+        "atZero": "destroyBlock(false)"
+      }
+    },
+    "ranged": {
+      "actors": [
+        "SirPumpkinheadWithoutHorse",
+        "Pumpkinhead"
+      ],
+      "projectile": "PumpkinStaff2ProjectileEntity",
+      "effect": "PumpkinStaffSirHitProcedure 区域实体伤害，EXPLOSION 伤害类型。此过程未发现真实世界爆炸调用"
     },
     "lightning": {
-      "real": true,
-      "effect": "真实 LightningBolt 加入世界（点火、伤害、铜/避雷针变化），非视觉闪电"
+      "attempted": true,
+      "visualOnlySet": false,
+      "actualImpactVerified": false
     },
     "weather": {
-      "phase1to2": "setRaining(true)",
-      "finalDeath": "setRaining(false)",
-      "scope": "当前维度 LevelData（DD 口袋共享维度时影响其他口袋，待实机）"
+      "calls": [
+        "conditional_setRaining_true",
+        "conditional_setRaining_false"
+      ],
+      "standardNonPrimary": "DerivedLevelData.setRaining 空实现",
+      "ddRuntimeVerified": false
     },
     "advancement": {
       "id": "born_in_chaos_v1:pumpkin_sir",
       "frame": "goal",
       "xp": 30,
-      "grant": "击杀者（直接来源实体）且仅一次；远程击杀时 getEntity 为弹射物，待实机核对是否漏授"
+      "source": "DamageSource.getEntity / causingEntity",
+      "directEntityRequired": false,
+      "serverPlayerRequired": true,
+      "afterSuperclassDeathCall": true,
+      "checksDeathAccepted": false,
+      "guard": "未完成的玩家进度，非口袋完成凭证"
     },
     "loot": {
-      "file": "entities/pumpkinhead.json",
-      "referenced": false,
-      "effect": "南瓜头未覆盖 getLootTable，掉落表为孤儿数据；静态结论为无物品掉落，待实机"
-    },
-    "persistence": {
-      "overrides": "无 checkDespawn/isPersistenceRequired 覆盖；阶段实体普通 Monster 消失规则；存档只存 Texture 动画字段，无阶段进度",
-      "saveData": "phase 实体仅存动画 Texture 字段"
+      "defaultTable": "born_in_chaos_v1:entities/pumpkinhead",
+      "pools": [
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "item": "born_in_chaos_v1:soul_cutlass",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "item": "born_in_chaos_v1:holiday_candy",
+              "weight": 100
+            },
+            {
+              "item": "born_in_chaos_v1:serpumpkinhead_m",
+              "weight": 6
+            },
+            {
+              "item": "born_in_chaos_v1:fel_lamp",
+              "weight": 45
+            }
+          ]
+        },
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "item": "born_in_chaos_v1:pumpkinstaffa",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "item": "born_in_chaos_v1:bagof_candy",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "rolls": 1,
+          "entries": [
+            {
+              "item": "born_in_chaos_v1:smoldering_infernal_ember",
+              "weight": 100
+            }
+          ]
+        }
+      ],
+      "finalDropsVerified": false
     }
   },
   "naturalSpawn": {
     "sirPumpkinhead": {
-      "biomeModifier": {
-        "type": "forge:add_spawns",
-        "biomes": {
-          "type": "forge:any"
-        },
-        "spawners": {
-          "type": "born_in_chaos_v1:sir_pumpkinhead",
-          "weight": 4,
-          "minCount": 1,
-          "maxCount": 1
-        }
+      "type": "forge:add_spawns",
+      "biomes": {
+        "type": "forge:any"
       },
-      "gatedBy": [
-        "serPumpkinheadSpawn",
-        "seasonalEvents",
-        "halloweenEvent 游戏规则",
-        "真实日历 10-25 至 11-05",
-        "deep_dark/mushroom_fields/主世界标签"
-      ]
-    },
-    "mrPumpkin": {
-      "biomeModifier": {
-        "type": "forge:add_spawns",
-        "biomes": {
-          "type": "forge:any"
-        },
-        "spawners": {
-          "type": "born_in_chaos_v1:mr_pumpkin",
-          "weight": 15,
-          "minCount": 1,
-          "maxCount": 3
-        }
+      "spawners": {
+        "type": "born_in_chaos_v1:sir_pumpkinhead",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
       }
     },
-    "note": "破坏召唤路径不经过上述任何门槛"
+    "mrPumpkin": {
+      "type": "forge:add_spawns",
+      "biomes": {
+        "type": "forge:any"
+      },
+      "spawners": {
+        "type": "born_in_chaos_v1:mr_pumpkin",
+        "weight": 15,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    },
+    "sharedPredicate": {
+      "required": [
+        "SERPUMPKINHEADSPAWN",
+        "SEASONAL_EVENTS"
+      ],
+      "calendarInclusive": [
+        "10-25",
+        "11-07"
+      ],
+      "fallbackOutsideWindow": "HALLOWEEN_EVENT",
+      "dimension": "minecraft:overworld",
+      "skyLimit": 4,
+      "coveredLimit": 0
+    },
+    "directSummonUsesNaturalPredicate": false
   },
   "risks": [
     {
       "id": "R1",
       "level": "high",
-      "area": "重复触发",
-      "text": "触发方块可丝滑/创造获得并反复放置-挖掘；召唤无冷却、无去重、无已有首领检查；一个首领存活期间仍可再召。"
+      "area": "触发",
+      "text": "破坏过程不核对父方法返回值，机械手可进入回调。重复调用与多人竞态需实例登记。"
     },
     {
       "id": "R2",
       "level": "high",
-      "area": "重载/断线",
-      "text": "首领链四个实体与仆从均无持久化覆盖，按普通怪物消失；触发方块一次性（挖掉即无），玩家离场/断线后首领可能消失且无法再触发；阶段无存档字段，重载只能保留“恰好还活着”的实体。"
+      "area": "转化",
+      "text": "同一方块可改召 Lord，单拦 Sir 破坏路径不够。"
     },
     {
       "id": "R3",
-      "level": "medium",
-      "area": "地形破坏",
-      "text": "fel_soil/fel_soil_destructible 由 setBlock 直写，绕开桥接三层事件拦截；destructible 为带 BE 的容器方块，逐刻 randomTick 计数器（消费点待验）。"
+      "level": "high",
+      "area": "阶段与存档",
+      "text": "先弃后召、致命伤、拒绝加入、离场和部分保存都可能造成阶段缺失或残留。"
     },
     {
       "id": "R4",
-      "level": "medium",
-      "area": "闪电与火",
-      "text": "转阶段生成真实闪电，可点火、伤及玩家与设备；口袋内火方块写入同样不被三层拦截。"
+      "level": "high",
+      "area": "奖励",
+      "text": "原生实体掉落表有效。父死亡流程被取消后子类仍可能继续发进度，不能按进度补发掉落。"
     },
     {
       "id": "R5",
-      "level": "medium",
-      "area": "天气",
-      "text": "setRaining(true/false) 修改所在维度 LevelData；DD 口袋共享一个维度，跨口袋天气影响待实机。"
+      "level": "high",
+      "area": "移动和连带损失",
+      "text": "逐刻脱困、受击位移、强制下船和附近船只移除需核对边界与财物安全。"
     },
     {
       "id": "R6",
       "level": "medium",
-      "area": "奖励",
-      "text": "进度只授直接击杀来源（须为玩家实体）；弹射物/环境击杀可能漏授（待实机）；掉落表为孤儿，静态无物品掉落；进度 isDone 去重保证每人至多一次。"
+      "area": "方块",
+      "text": "水、熔岩和水生植物可被改写，临时土归零后销毁，原地形不会由这个计数器恢复。"
     },
     {
       "id": "R7",
-      "level": "low",
-      "area": "和平/难度",
-      "text": "EntityType.spawn 不做难度检查，和平难度也能召唤；和平下敌对怪随后按原版规则消失。"
+      "level": "medium",
+      "area": "闪电和天气",
+      "text": "真实闪电尝试需审点火与设备。天气调用不能证明实际改变。"
     },
     {
       "id": "R8",
-      "level": "low",
-      "area": "音效",
-      "text": "召唤音在召唤前播放，召唤失败（如实体创建为 null）仍会响。"
+      "level": "medium",
+      "area": "召唤与范围伤害",
+      "text": "施加效果不构成总人数上限。需核对仆从归属、跨袋命中与事件改判。"
     }
   ],
   "options": {
-    "keepOverworld": {
-      "verdict": "不建议（维持原结构生成但不作为口袋内容）",
-      "notes": "主世界任意玩家可触发首领战；魔壤/闪电/天气写入主世界；进度可在主世界由任意击杀者获得，与“模组敌怪进探索口袋”边界冲突。"
-    },
-    "attached": {
-      "verdict": "可行但需配套改造",
-      "notes": "作为大型建筑口袋的附属小结构；需处理魔壤/闪电/天气/离场消失/一次性触发/奖励。"
-    },
-    "standalone": {
-      "verdict": "可行但需配套改造",
-      "notes": "独立小岛口袋（5×3×5 结构需战斗场地预留）；复用 BicPilot 固定门模式；同样需上述配套改造。"
-    }
+    "keepOverworld": "维持当前原生生成规则，记录原有触发面",
+    "attached": "先验与宿主首领和机关的相互影响",
+    "standalone": "建议先用隔离验收门检验双触发、手动破坏、战斗和结算"
   },
-  "recommendation": "本轮不下结论、不实现、不上线。若未来接入，建议独立或附属口袋 + 固定验收门；先解决一次性触发与离场消失（实例账本记录已触发/已完成），再决定是否拦截魔壤、闪电与天气；奖励保留原生进度授予并实机验证远程击杀，掉落表按需由桥接补一次性结算或接受无物品掉落。",
-  "verdict": "infernal_pumpkin 维持“暂缓”，与 structure-review 结论一致；本目录只做审查，不改任何游戏配置。"
+  "verdict": "正式接入暂缓，未实现南瓜战斗桥接，未改变主世界或入口配置"
 }

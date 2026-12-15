@@ -1,109 +1,65 @@
-# 地狱南瓜与 Sir Pumpkinhead 首领链离线兼容审查
+# 地狱南瓜与南瓜头爵士 Sir Pumpkinhead
 
-2026-12-15 · 只读审查 · [机器可读证据](pumpkin-review.json) · [核查脚本](audit-pumpkin-review.cjs) · [反例测试](audit-pumpkin-review.test.cjs)
+2026-12-15，离线审查。对应 Born in Chaos 1.7.5、Forge 1.20.1-47.4.10 和 Create 6.0.8。[机器证据](pumpkin-review.json)记录五份原件指纹。[审查入口](audit-pumpkin-review.cjs)、[调用链核对](verify-pumpkin-paths.cjs)和[回归用例](audit-pumpkin-review.test.cjs)可复核结论。
 
-锁定原件：Born in Chaos 1.7.5（清单指纹）、Forge 1.20.1-47.4.10 binpatched/unversal 字节码。未安装、未开游戏、未改任何游戏配置。结论与 [建筑迁移审查](../structure-review/REPORT.md) 一致：`infernal_pumpkin` 维持“暂缓”，本目录不新增生产条目、不屏蔽主世界生成。
+**暂缓正式接入。** 保持主世界原生成与现有入口规则。现阶段没有南瓜测试门、召唤拦截或独立奖励。下一步建议先做隔离验收门，在同一来源的两个副本分别验证破坏与药剂分支。保留原掉落，禁止因查不到显式资源字符串就补发奖励。
 
-## 先看结论
+## 结构和触发面
 
-- 触发面只有一个：**玩家破坏** `born_in_chaos_v1:infernal_evil_pumpkin_s`（生存与创造都触发；冒险被拦；爆炸、活塞/Create 搬运、命令、流水不触发）。召唤过程无难度/维度/游戏规则/冷却/已有首领检查，丝滑或创造拿回方块后**重新放置再挖可无限重复召唤**。
-- 首领是三阶段“弃旧召新”链：Sir Pumpkinhead（160 血，<30）→ 弃旧体、召 Felsteed + 无马形态、真实闪电、强制下雨 →（<20）→ 弃旧体、召 Sir The Headless + Pumpkinhead。**只有击杀 Pumpkinhead 才计最终击败**，向直接击杀来源（须为玩家实体）授予 `pumpkin_sir` 进度并停雨；Sir The Headless 死亡什么都不给。
-- 首领链全部实体**无持久化覆盖**，按普通怪物消失；触发方块一次性。离场/断线/重载可能让首领消失且无法再触发。
-- 首领逐刻把脚下自然方块**直写**成 `fel_soil_destructible`（带容器方块实体的 ticking 方块），转阶段**真实闪电**（点火）与 **setRaining** 修改维度天气——三者都不在桥接既有三层事件拦截范围内。
-- `pumpkinhead.json` 掉落表**无任何代码引用**（孤儿数据），静态结论为无物品掉落；进度每人至多一次。
+`infernal_pumpkin` 结构集使用间距 36、分离 6，结构列出 10 个群系。刚性单件 `pumkin_evil` 的拼写沿用原件。5×3×5 模板中央 (2,1,2) 为 `infernal_evil_pumpkin_s`，有 25 个草方块、6 丛草，8 处共 16 根点燃的蜡烛。原件没有容器、预置实体或刷怪笼。
 
-## 1. 触发条件追踪
+| 路径 | 锁定版本的调用证据 | 仍需验证 |
+| --- | --- | --- |
+| 玩家生存或创造破坏 | 服务端破坏检查通过后，两条分支都可进入 `removeBlock → onDestroyedByPlayer`。召唤过程尝试以 MOB_SUMMONED 加入爵士 | 工具、权限、难度、其他事件和最终入场 |
+| 冒险模式 | `blockActionRestricted` 会检查权限及工具的 CanDestroy 条件 | 具体工具与事件组合 |
+| 精准采集 | 回调仍可执行。普通采掘通过方块战利品表，原表没有池。创造选取方块与采掘结算是两条路径 | 其他模组附加掉落。不能据此认定能反复采回 |
+| 爆炸、活塞、水、直接替换 | 原版爆炸经 `onBlockExploded`，活塞移动直接更新方块，水替换前走资源掉落。所查路径未调用玩家破坏回调 | 能否实际推动、冲掉、搬运或保留物品。命令和其他模组逐路径判断 |
+| Create | 移动结构移出与放回、普通移动破坏器路径未见玩家回调。机械手 `activateInner → tryHarvestBlock` 有一条分支会调用 `onDestroyedByPlayer` | 假玩家权限、工具、分支选择及最终入场 |
+| 转化药剂 | `TransmutingElixirItem.useOn` 识别普通和带 S 的两种地狱南瓜，消耗一份，尝试写空气并召唤 **Lord Pumpkinhead** | 这是另一位首领，需单独审查领主全链。不要给领主套用爵士的进度与结算 |
+| 重新放置与多人 | 同类新方块可重新进入回调。破坏代码先存父方法返回值，再执行召唤过程，随后返回原值，中间未按移除结果分支 | 方块移除失败、并发操作、复制与重放不能保证只触发一次 |
 
-结构链：`structure_set/infernal_pumpkin`（random_spread 间距 36/分离 6）→ 结构（10 个主世界群系、WORLD_SURFACE）→ 起始池 → 刚性单件 `pumkin_evil`（5×3×5）。模板为 25 草方块 + 6 草 + **1 只触发南瓜（中央 2,1,2）** + **8 根蜡烛**，无实体、无刷怪笼、无容器。
+召唤前已有音效和 POOF、SOUL_FIRE 两组粒子。传入的过程没有玩家参数，未见显式的自然生成日历、难度、维度、已有首领或冷却门槛。召唤调用、音效和粒子都不能证明服务器实际接收实体。不要仅靠取消方块写入防重。
 
-破坏回调链（Forge 1.20.1 语义，字节码核实）：
+爵士与 Mr. Pumpkin 的自然生成共用 `SerPumpkinheadSpavnProcedure`。群系注入权重各为 4、15。需同时开启 SERPUMPKINHEADSPAWN 与 SEASONAL_EVENTS，然后通过本机日历 10 月 25 日至 11 月 7 日（含首尾）或 HALLOWEEN_EVENT 回退。仍查主世界、群系标签、深暗之域及蘑菇岛排除、天光与亮度。整合包其他守卫仍可拒绝。破坏召唤不走此自然谓词。
+
+## 战斗、持久化和越界
+
+| 实体 | 原生行为 | 持久化证据 |
+| --- | --- | --- |
+| 爵士 `sir_pumpkinhead` | 基础生命 160、护甲 9、攻击 6。逐刻检查生命 < 30，先弃旧，再分别尝试生成 Felsteed 和无马爵士 | 未见构造器强制持久或拒绝距离移除。最终消失取决于实际状态 |
+| 坐骑 `felsteed` | 独立实体，逐刻有脱困和地形写入 | 强制持久且拒绝按距离移除 |
+| 无马爵士 | 生命 < 20 时先弃旧，再分别尝试生成无头骑士和南瓜头 | 同上 |
+| 无头骑士与南瓜头 | 各自存活，南瓜头死亡回调关联爵士进度。未发现必须先击败无头骑士的原生进度条件 | 两者均同上 |
+| Mr. Pumpkin | 两阶段受击回调各有 2、1 处生成尝试，未见实例总量上限 | 同初始爵士。不能从实体类型反推是否仆从 |
+
+六类均调用父类的读写逻辑，Mob 另存 PersistenceRequired。强制持久不能保证和平模式、异常停机或其他模组移除后的恢复。旧稿用来排除持久化的三个方法实际上对应 isAlive、getType、isAutoSpinAttack。现核对构造器 `m_21530_`、距离移除 `m_6785_`、父类消失与存档路径。
+
+- 受击过程先于父类实际伤害结算。爵士和无马形态检查未燃烧且无魔力枯竭，尝试施加 200 刻效果。无马形态还要求当前生命低于最大值减 5。不能用掉血次数估算仆从。爵士作为乘客时有下船及移除附近船与运输船的分支，需保护玩家财物。
+- 五个主要实体在卡墙或岩浆中有两次各 50% 的独立脱困检查，偏移为 (+3,+3,0) 和 (0,+3,+3)。爵士、无马爵士和南瓜头各另有四个受击传送调用，涉及水平 8 格偏移。需检查实际脚位、碰撞箱、未加载边界和跨袋移动。
+- 无马形态和南瓜头使用 PumpkinStaff2Projectile。命中过程在附近按 EXPLOSION 类型伤害实体，未见该过程直接创建世界爆炸。粒子与爆炸伤害类型均不能证明地形爆炸。
+- 五者逐刻查脚下水、岩浆、海带植株、海草和高海草。无头骑士写入 `fel_soil`，其余四者写入 `fel_soil_destructible`。后者计数初值 200，每次计划刻减 1，间隔 1 刻，恰好归零调用 `destroyBlock(false)`。原流体或植物不会由该过程还原，区块卸载及邻接流体回填待验。
+- 一转二尝试加入真实闪电，未见设置 visualOnly。现有突变苦力怕闪电保护需要专用标记，不能推定覆盖爵士。点火、实体伤害、铜与避雷针效果待验。爵士和南瓜头分别有条件地请求下雨和清雨。标准非主世界的 `DerivedLevelData.setRaining` 直接返回，不能从调用推断口袋会改变其他空间天气。实际 DD 环境待验。
+
+## 奖励和完成条件
+
+- `PumpkinheadEntity.die` 先调用父死亡流程，再取 DamageSource.getEntity。该值表示归属实体，与 getDirectEntity 不同。原版箭矢有主人时将主人传为归属。来源为空会提前返回。仅符合条件且进度未完成的服务端玩家尝试获得 `pumpkin_sir`，奖励 30 经验。远程命中、环境伤害和自定义投射物分别验证。
+- Forge 可在父死亡逻辑中取消死亡并提前返回。子类没有复查死亡是否成立便继续调用进度过程。**进度不能代替实例完成记录**。若后续接入，需核对最终死亡、同一遭遇的存活成员和已发奖励，分开处理坐骑及无头骑士残留。致命伤、阶段弃旧与新实体被拒的恢复需单独验证。
+- 原生死亡掉落沿 LivingEntity、Mob 与 EntityType 的默认路径，从注册名加 `entities/` 前缀得到 `born_in_chaos_v1:entities/pumpkinhead`。原表五池各抽一次，第二池在节日糖、唱片、魔灯间按 100、6、45 选取，其他四池分别列出灵魂弯刀、南瓜杖、糖果袋与闷烧余烬。实际结果还受游戏规则、事件、数据包和全局修饰器影响。未证明必掉或可重复领取。
+
+## 接入建议
+
+1. 当前保留原地，保持自然生成配置不变。正式迁移前先确认玩家如何获得爵士和领主各自的原有内容。
+2. 先用独立工程门隔离战斗场地，首领状态复用高阶唤骨者的实例标识与完成记录。需要新增双触发互斥、预留失败恢复和分裂实体归属。先记意图、确认实际加入、再推进阶段。拒绝、断线和重载时只恢复缺失成员。仆从按实际加入占共享额度。禁止重进补奖。
+3. 若改作大型建筑附属遭遇，另验原首领叠加、可用地形、跨袋伤害、船只及仆从预算。原件只有 5×3×5，正式独立门需额外设计足够战斗场地。两种方案都待定。
+4. 最终验收合并检查手挖、机械手、药剂、移除失败、两人同时操作、各阶段跨重启、最后一击被取消及掉落。没有实际触发的场景记未覆盖。
+
+## 离线复现
+
+使用 JDK 17 与项目构建缓存。设置 `MOZU_BIC_JAR`。Create 默认在同目录，可通过 `MOZU_CREATE_JAR` 指定。Forge 可指定 `MOZU_FORGE_BINPATCHED_JAR`、`MOZU_FORGE_UNIVERSAL_JAR`、`MOZU_FORGE_SRG_JAR`。在仓库根目录运行以下命令。
 
 ```text
-ServerPlayerGameMode.destroyBlock（Forge 补丁）
-├─ ForgeHooks.onBlockBreakEvent / blockActionRestricted(冒险) / onBlockStartBreak
-├─ isCreative → removeBlock(pos,false) ─┐
-└─ 生存 → removeBlock(pos,canHarvest) ──┤
-                                        ▼
-   BlockState.onDestroyedByPlayer（IForgeBlockState 默认）
-   → Block.onDestroyedByPlayer（虚分发到 InfernalEvilPumpkinSBlock 覆盖）
-   → super（IForgeBlock 默认：playerWillDestroy + 移除方块）
-   → InfernalEvilPumpkinS...Procedure：凋灵召唤音 + 灵魂火粒子 ×2 组 + EntityType.spawn(SIR_PUMPKINHEAD)
+node work/l13/pumpkin-review/audit-pumpkin-review.cjs
+node --test work/l13/pumpkin-review/audit-pumpkin-review.test.cjs
 ```
 
-| 路径 | 是否触发 | 依据 |
-| --- | --- | --- |
-| 生存挖掘 | 触发 | destroyBlock 非创造分支 → removeBlock |
-| 创造挖掘 | 触发 | isCreative 分支同样走 removeBlock |
-| 冒险模式 | 不触发 | blockActionRestricted 提前返回 |
-| 精准采集 | 触发（方块保留） | 回调照常；掉落表无池，丝滑经 getCloneItemStack 保留 |
-| 爆炸（TNT/苦力怕） | 不触发 | Level.destroyBlock 不调用该回调；类无 wasExploded 覆盖 |
-| 活塞/Create 搬运 | 不触发 | removeBlock(移动)/setBlock 路径无该回调；方块可整体搬走后再挖 |
-| 命令/流水/自然移除 | 不触发 | 不经 ServerPlayerGameMode 路径 |
-| 重新放置 | 再次触发 | 丝滑/创造获得方块，放回再挖即再召；无冷却、无去重 |
-| 多人同时触发 | 单方块只生效一次 | 世界状态原子；多结构或复制方块可各自召唤，无实例/全局去重 |
-
-召唤过程只接收坐标，签名不含 Player：**无任何条件检查**（难度、游戏规则、维度、已有首领、玩家模式都没有）。音效在召唤前播放，召唤失败仍会响。`EntityType.spawn` 也不查和平难度。
-
-## 2. 首领链与阶段
-
-| 阶段 | 实体 | 关键行为（字节码核实） |
-| --- | --- | --- |
-| 一 | `sir_pumpkinhead`（160 血/9 攻/6 甲） | 逐刻：脚下草/土等转 `fel_soil_destructible`（setBlock 直写）；离地时 50%/tick 向 ±3 随机传送。受伤：魔力枯竭 200 刻门槛，至多 2 只 Mr. Pumpkin 仆从。**health<30**：discard 自己 + 召 FELSTEED + 召无马形态 + 真实闪电（addFreshEntity）+ setRaining(true) |
-| 二 | `sir_pumpkinhead_without_horse` | 同样魔壤转化与传送。受伤：至多 1 只 Mr. Pumpkin。**health<20**：discard 自己 + 召 SIR_THE_HEADLESS + 召 PUMPKINHEAD + 图腾音 |
-| 三 | `sir_the_headless` + `pumpkinhead` | 无头：fel_soil 转化 + 传送，无死亡钩子、无进度。南瓜头（远程怪）：`die()` 时向**直接击杀来源**（`DamageSource.getEntity`，须为 ServerPlayer）授予 `pumpkin_sir`（goal、+30 经验、每人一次），并 `setRaining(false)` |
-
-- 阶段变化是“弃旧召新”，不经过死亡事件：**不产生掉落、不计击杀、不授进度**。最终击败只认 Pumpkinhead 的死亡。
-- 粒子（灵魂火/动画火）与真实写入已分开记录：真实写入 = 实体召唤、魔壤转化、闪电、天气、进度。
-- 仆从 Mr. Pumpkin 无数量上限（只有 10 秒门槛），且自带 `forge:any` 群系注入（主世界 NATURAL 已被现有守卫拦截，口袋内不受影响）。
-- 自然生成 Sir Pumpkinhead 另受 `serPumpkinheadSpawn`/`seasonalEvents`/`halloweenEvent` 游戏规则 + **真实日历 10-25 至 11-05** + 群系门槛；破坏召唤路径全部绕过。
-- 掉落：`entities/pumpkinhead.json`（灵魂弯刀、节日糖、唱片、魔灯、南瓜杖、糖果袋、闷烧余烬）**无任何代码或数据引用**；四个实体类都未覆盖 `getLootTable`，静态结论为无物品掉落（待实机确认无全局修饰器介入）。
-
-## 3. 风险
-
-| ID | 等级 | 风险 |
-| --- | --- | --- |
-| R1 | 高 | **重复触发**：方块可丝滑/创造反复放置-挖掘；无冷却、无去重、无已有首领检查；首领存活期间可再召。 |
-| R2 | 高 | **重载/断线**：全链实体无 checkDespawn/持久化覆盖，按普通怪物消失；触发方块一次性；存档只存动画字段、无阶段进度。玩家离场后首领可能消失且实例内无法再触发。 |
-| R3 | 中 | **地形**：魔壤（含带 BE 的 destructible 计数器，消费点未找到，待验）由 setBlock 直写，绕开桥接三层事件拦截。 |
-| R4 | 中 | **闪电**：转阶段生成真实闪电，点火、伤害、铜/避雷针变化同样不被拦截。 |
-| R5 | 中 | **天气**：setRaining 改所在维度 LevelData；DD 口袋共享维度时跨口袋影响待实机。 |
-| R6 | 中 | **奖励**：只授直接击杀来源，弹射物/环境击杀可能漏授（待实机）；孤儿掉落表 → 无物品掉落；进度 isDone 去重，每人至多一次。 |
-| R7 | 低 | **和平难度**：spawn 不查难度，和平也能召出，随后按原版规则消失。 |
-| R8 | 低 | 召唤音在召唤前播放，失败仍响。 |
-
-## 4. 三种处理对比与建议
-
-| 方案 | 评价 |
-| --- | --- |
-| 保留原地 | 不建议作为口袋内容来源。主世界任意玩家可触发首领战，魔壤/闪电/天气写入主世界，进度在主世界可得，与“模组敌怪进探索口袋”边界冲突；主世界结构生成保持原状（不屏蔽）。 |
-| 附属遭遇 | 可行但需配套：作为大型建筑口袋的附属小结构；R1～R6 全部适用，需实例账本记录已触发/已完成。 |
-| 单独入口 | 可行但需配套：独立小岛口袋（5×3×5 结构需战斗场地预留），复用 `BicPilot` 固定验收门模式；首领每 tick ±3 传送需要口袋边界钳制（复用 P2 突变末影人的 `EntityUtil.teleportTo` 思路），否则会走出小岛。 |
-
-**最小改动建议**（不下结论、不实现、不上线）：
-1. 若将来接入，优先“附属或独立口袋 + 固定工程门”，触发方块保留在模板内由玩家破坏。
-2. 一次性触发与离场消失：实例账本记录“已触发/首领存活/已完成”，重进不重复召唤；首领链三阶段映射同一遭遇（复用 `supreme_bonescaller` 的独立遭遇标识、`recordedDefeatedBossIds`、致命伤防跳阶段模式，但需把“弃旧召新”的三实体补身份绑定）；最终击败只记 Pumpkinhead 死亡一次。
-3. 仆从额度：Mr. Pumpkin 接入共享 `liveSummons` 上限（幼年骷髅仆从模式）。
-4. 地形与天气：决定是否拦截魔壤转化与闪电点火（新拦截点，现有三层不含 setBlock 直写与闪电），或接受口袋内变化并记录；天气改动需口袋内恢复或忽略（待实机确认 DD 口袋天气行为）。
-5. 奖励：保留原生进度授予（实机验证远程击杀是否漏授）；掉落表按需由桥接补一次性结算，或接受无物品掉落。
-6. 主世界原结构生成不动，正式池与自然入口不引用本结构。
-
-## 5. 离线复现
-
-JDK 17；`MOZU_BIC_JAR` 指向清单锁定原件；Forge 语义原件默认取项目 gradle-cache（可另设 `MOZU_FORGE_BINPATCHED_JAR` / `MOZU_FORGE_UNIVERSAL_JAR`）。
-
-```text
-node work/l13/pumpkin-review/audit-pumpkin-review.cjs            # 与已提交证据逐字段比对
-node work/l13/pumpkin-review/audit-pumpkin-review.cjs --write    # 重建证据（显式才会写）
-node --test work/l13/pumpkin-review/audit-pumpkin-review.test.cjs  # 9 项反例/契约
-```
-
-默认只读；缺少任一原件时脚本报错、活体测试跳过，不得视为通过。变更 BiC 或 Forge 版本需重新核对全部分支语义。9 项测试本轮全部通过（0 失败、0 跳过，含原件）。
-
-## 6. 待验（无证据项，静态不能证明）
-
-- 丝滑/创造破坏时的实际掉落行为；爆炸后触发方块是否留物品。
-- 远程/环境击杀 Pumpkinhead 时进度是否漏授（`getEntity` 为弹射物）。
-- DD 口袋维度下 setRaining 的实际表现与跨口袋影响；闪电在口袋内的点火与保护关系。
-- `fel_soil_destructible` 的 destructible 计数器递减到 0 后的消费行为。
-- 首领/仆从在玩家离场、断线、重载后的实际存亡；多人同场时召唤链与进度授予。
-- 无掉落结论在完整模组组合（全局掉落修饰器）下的实际结果。
+默认只读。显式传入 `--write` 才重建证据。缺少原件时扫描报错，依赖原件的测试可能跳过。指纹不符时先复核来源，不直接换指纹。所列 13 项本轮均通过，含原件重算和反例，零跳过。未运行 Minecraft。
