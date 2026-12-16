@@ -1,0 +1,109 @@
+package dev.expedition.bridge.domain;
+
+import java.util.Objects;
+import java.util.UUID;
+
+/** One first summon per isolated altar. A confirmed root is not a boss defeat. */
+public final class PumpkinTrigger {
+    public static final int ARENA_RADIUS=16;
+    public static final String BLOCK="born_in_chaos_v1:infernal_evil_pumpkin_s";
+    public static final String PLAIN="born_in_chaos_v1:infernal_evil_pumpkin";
+    public enum Branch {
+        SIR("sir_pumpkinhead"), LORD("lord_pumpkinhead");
+        public final String root;
+        Branch(String name){root="born_in_chaos_v1:"+name;}
+    }
+    public enum State { ARMED, CLAIMED, JOINED }
+    public record Claim(Branch branch,UUID entity) {
+        public Claim { Objects.requireNonNull(branch); Objects.requireNonNull(entity); }
+    }
+    public enum Result { DENIED, RETRY, UNCERTAIN, JOINED }
+    public enum Use { DENY, MINE_ONLY, SUMMON }
+
+    /** All methods run synchronously on the owning server thread. Never retry an ambiguous insertion. */
+    public interface Attempt {
+        boolean checkpoint();
+        boolean remove();
+        boolean unchanged();
+        boolean restore();
+        Result insert(Claim claim);
+    }
+
+    private final PortalRecord.Site site;
+    private final int pocket;
+    private Claim claim;
+    private State state;
+
+    public PumpkinTrigger(PortalRecord.Site site,int pocket,State state,Claim claim) {
+        this.site=Objects.requireNonNull(site);
+        this.pocket=pocket;
+        this.state=Objects.requireNonNull(state);
+        if((state==State.ARMED)!=(claim==null))throw new IllegalArgumentException("Inconsistent pumpkin claim");
+        this.claim=claim;
+    }
+
+    public static boolean pilot(PortalRecord portal) {
+        var pilot=BicPilot.PUMPKIN;
+        return portal!=null && portal.kind()==PortalKind.EXPLORATION && portal.selection()!=null
+                && portal.effectiveTier()==pilot.tier && pilot.spec().equals(portal.selection().content());
+    }
+
+    /** The fixed dry perimeter entrance is always three blocks east of the reserved arena. */
+    public boolean aligned(PortalRecord.Destination d) {
+        var arrival=d.arrival();
+        return pocket==d.nativePocketId() && d.dimension().equals(site.dimension())
+                && d.bounds().contains(site.x(),site.y(),site.z())
+                && (long)arrival.x()-site.x()==ARENA_RADIUS+3 && arrival.y()==site.y() && arrival.z()==site.z();
+    }
+
+    /** A copied or spent S block can still be mined without invoking its summon procedure. */
+    public Use use(PortalRecord.Site at,Branch branch,boolean peaceful,boolean defeated) {
+        if(!site.equals(at) || state==State.JOINED || defeated)
+            return branch==Branch.SIR?Use.MINE_ONLY:Use.DENY;
+        return state==State.ARMED && !peaceful ? Use.SUMMON:Use.DENY;
+    }
+
+    public PortalRecord.Site site(){return site;}
+    public int pocket(){return pocket;}
+    public State state(){return state;}
+    public Claim claim(){return claim;}
+
+    public boolean matches(UUID id,String type) {
+        return claim!=null && claim.entity().equals(id) && claim.branch().root.equals(type);
+    }
+
+    /** Only after a world lookup of the marked, living entity in its original pocket. */
+    public boolean confirm(UUID id,String type) {
+        if(state!=State.CLAIMED || !matches(id,type))return false;
+        state=State.JOINED;
+        return true;
+    }
+
+    public Result attempt(PortalRecord.Site at,Branch branch,Attempt action) {
+        if(state!=State.ARMED || !site.equals(at))return Result.DENIED;
+        claim=new Claim(branch,UUID.randomUUID());
+        state=State.CLAIMED;
+        // Record the chosen branch and root UUID before ANY removal or entity callback.
+        if(!action.checkpoint()) {
+            release();
+            return Result.RETRY;
+        }
+        if(!action.remove())return action.unchanged()?retry(action):Result.UNCERTAIN;
+        var result=action.insert(claim);
+        if(result==Result.JOINED) {
+            state=State.JOINED;
+            action.checkpoint(); // Failure leaves a durable locked claim, never an armed altar.
+            return Result.JOINED;
+        }
+        if(result==Result.RETRY && state==State.CLAIMED && action.restore() && action.unchanged())
+            return retry(action);
+        return Result.UNCERTAIN;
+    }
+
+    private Result retry(Attempt action) {
+        release();
+        action.checkpoint();
+        return Result.RETRY;
+    }
+    private void release(){state=State.ARMED;claim=null;}
+}

@@ -46,6 +46,7 @@ public final class PortalRecord {
     private Phase phase;
     private int generationAttempts;
     private Site machineOrigin;
+    private PumpkinTrigger pumpkin;
     private Destination destination;
     private String structureId;
     private String failure;
@@ -117,8 +118,19 @@ public final class PortalRecord {
     public void adminReassign() {
         if(phase!=Phase.FAILED)throw new IllegalStateException("Only failed entrances can be reassigned");
         if(destination==null)throw new IllegalStateException("No reservation to reassign; use adminRetry");
-        destination=null;machineOrigin=null;exits.clear();internalLinks.clear();protectedBlocks.clear();
+        if(pumpkin!=null && pumpkin.state()!=PumpkinTrigger.State.ARMED)
+            throw new IllegalStateException("Cannot rearm a committed pumpkin encounter in a new pocket");
+        destination=null;machineOrigin=null;pumpkin=null;exits.clear();internalLinks.clear();protectedBlocks.clear();
         generationAttempts=0;failure="";structureId="";phase=Phase.NEW;
+    }
+    public PumpkinTrigger pumpkin(){return pumpkin;}
+    public void bindPumpkin(PumpkinTrigger trigger) {
+        if(!PumpkinTrigger.pilot(this) || pumpkin!=null || destination==null
+                || (phase!=Phase.GENERATING && phase!=Phase.READY && phase!=Phase.FAILED)
+                || (phase==Phase.GENERATING && trigger.state()!=PumpkinTrigger.State.ARMED)
+                || !BicPilot.PUMPKIN.target.equals(structureId) || !trigger.aligned(destination))
+            throw new IllegalArgumentException("Foreign or duplicate pumpkin trigger");
+        pumpkin=trigger;
     }
     public Site machineOrigin() { return machineOrigin; }
     public void restoreMachineOrigin(Site origin) {

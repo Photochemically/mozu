@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-15",
+  "baseCommit": "7883556",
+  "scope": "Isolated infernal pumpkin pilot. Only the first summon is managed. Phase changes, final defeat and native loot are outside this receipt.",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "validationMode": "offline",
+  "build": "SUCCESS",
+  "buildTask": "build --offline --no-daemon --console=plain --continue",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1525472,
+  "sha256": "49bf31756d2cf52a775c1756bd3005b8a59dc78d5dbfb78d1fa5016db13c053c",
+  "packagedCatalogFilesChecked": 33,
+  "acceptance": {
+    "gates": [
+      "bic_pumpkin_v"
+    ],
+    "source": "born_in_chaos_v1:infernal_pumpkin",
+    "template": "born_in_chaos_v1:pumkin_evil",
+    "branchRoots": [
+      "born_in_chaos_v1:sir_pumpkinhead",
+      "born_in_chaos_v1:lord_pumpkinhead"
+    ],
+    "installed": false,
+    "runtimeVerified": false
+  },
+  "injection": {
+    "tasks": [
+      "verifyP2Mixins",
+      "verifyP3Mixins",
+      "verifyCageMixins"
+    ],
+    "input": "Reobfuscated bridge and pinned SRG fixtures with BiC 1.7.5",
+    "mixin": "0.8.5",
+    "p2Targets": 12,
+    "p2Calls": 22,
+    "p3Targets": 8,
+    "p3Calls": 15,
+    "pumpkinBreak": 1,
+    "pumpkinElixir": 1,
+    "cageNamedTargets": 4,
+    "cageNamedLinks": 10,
+    "cageSrgTargets": 9,
+    "cageSrgLinks": 19,
+    "verified": true,
+    "gameStarted": false
+  },
+  "totals": {
+    "classes": 183,
+    "tests": 1014,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "validationRuns": {
+    "initialTargetedSubset": 68,
+    "finalFullBuild": 1014,
+    "pumpkinPilot": 4,
+    "pumpkinTrigger": 10
+  },
+  "buildNotes": [
+    "Combined offline run passed P2, P3 and cage transformation checks. A test-only shadowed parameter blocked compileTestJava.",
+    "Renamed the test parameter and ran build offline on unchanged production and weave sources. No game or server started."
+  ],
+  "installed": false,
+  "runtimeTested": false
+}

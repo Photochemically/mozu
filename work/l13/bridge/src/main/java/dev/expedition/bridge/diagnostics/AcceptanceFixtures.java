@@ -164,6 +164,8 @@ public final class AcceptanceFixtures {
                     "猎犬丘，三只常驻猎犬、原生猎犬笼及砂岩遮光回廊"),
             new Fixture(BicPilot.LOOKOUT.gate,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,BicPilot.LOOKOUT.spec()),256,
                     "Born in Chaos · 平原瞭望塔，螺旋楼梯、三处刷怪笼、五箱、四只预置怪及返回"),
+            new Fixture(BicPilot.PUMPKIN.gate,NaturalEntryPlan.Type.CRIMSON,new DungeonCatalog.Choice(5,BicPilot.PUMPKIN.spec()),256,
+                    "地狱南瓜，手挖或机械手召爵士，转化药剂召领主。每扇门仅选一路，阶段与奖励待专项验证"),
             new Fixture(BicPilot.DARK_TOWER.gate,NaturalEntryPlan.Type.CRIMSON,new DungeonCatalog.Choice(5,BicPilot.DARK_TOWER.spec()),256,
                     "Born in Chaos · 平原黑暗塔，螺旋楼梯、八处刷怪笼、九箱及高阶唤骨者两阶段"),
             nativeRoom("cherry_native",NaturalEntryPlan.Type.CHERRY,1,"dungeon/cage_monolithless","小房间、原生宝箱与重入"),

@@ -357,7 +357,8 @@ final class WdaBuildJob {
             if (stage == Stage.PERIMETER_ROUTE) {
                 for (int n = 0; n < 256 && (n == 0 || System.nanoTime() - started < budgetNanos); n++) {
                     if (perimeterStep.getAsBoolean()) {
-                        if(plan.perimeterLayout() instanceof BicLayout bic)TowerCages.bind(world,portal,bic);
+                        if(plan.perimeterLayout() instanceof PumpkinLayout pumpkin)pumpkin.bind(portal);
+                        else if(plan.perimeterLayout() instanceof BicLayout bic)TowerCages.bind(world,portal,bic);
                         if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
                             ApoTowerFrames.attach(world,tower.frames(),tower.origin(),tower.rotation(),portal.destination().bounds());
                         stage = Stage.INDEX;

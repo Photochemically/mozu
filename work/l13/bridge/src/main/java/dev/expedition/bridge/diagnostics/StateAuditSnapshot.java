@@ -48,6 +48,19 @@ public final class StateAuditSnapshot {
             var visitors=new JsonArray();p.livingVisitors().stream().sorted().forEach(id->visitors.add(id.toString()));row.add("livingVisitors",visitors);
             var exits=new JsonArray();p.exits().stream().sorted(Comparator.comparing(PortalRecord.Site::key)).forEach(s->exits.add(site(s)));row.add("exits",exits);
             var bosses=new JsonArray();p.defeatedBosses().stream().sorted().forEach(bosses::add);row.add("recordedDefeatedBossIds",bosses);
+            if(p.pumpkin()!=null) {
+                var trigger=p.pumpkin();
+                var altar=new JsonObject();
+                altar.add("source",site(trigger.site()));
+                altar.addProperty("pocket",trigger.pocket());
+                altar.addProperty("state",trigger.state().name());
+                if(trigger.claim()!=null) {
+                    altar.addProperty("branch",trigger.claim().branch().name());
+                    altar.addProperty("rootType",trigger.claim().branch().root);
+                    altar.addProperty("rootUuid",trigger.claim().entity().toString());
+                }
+                row.add("pumpkinTrigger",altar);
+            }
             var cfg=p.encounterConfig();
             if(cfg!=null) {
                 var reserve=new JsonObject();

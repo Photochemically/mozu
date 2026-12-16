@@ -21,6 +21,11 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             "aae671e25d88311630b261dbc151946b9cd09c26a1ab8f7ff47b3e8a181eec27",
             "f1e09d79c491550973a36a03053e4574da2e850d75755ac9417b8109d3411896",
             Map.of("shater","37c752d921273b29d0946c4f8cec795c7c4a90ecf72129af50b66b50705a42e0"));
+    static final BicResources PUMPKIN=new BicResources(BicPilot.PUMPKIN,
+            "7d7eb33361e372cbc1873e0befeb6c97ac5ab6b5246ef824001c5de83c494e4b",
+            "c480ccb97d426ad838ed505d17d9cd757b07b51bbea1b28c26f0f9e6d4d1a847",
+            "ad9cdba1634f9c57046b35957d57d1ac23bac3782cc71c1c4e9f5510606849a9",
+            Map.of());
     static final BicResources HOUNDS=new BicResources(BicPilot.HOUNDS,
             "d50d482f47859147a0df8ec71ec07e35c5815c965d544bad1d292073c4d8f762",
             "218240fa1842debfd6215bf7d1ad22e142c586b2fd3b7775a94160c3051a19d5",
@@ -48,6 +53,7 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
         return switch(pilot) {
             case CARAVAN -> CARAVAN;
             case HOUNDS -> HOUNDS;
+            case PUMPKIN -> PUMPKIN;
             case LOOKOUT -> LOOKOUT;
             case DARK_TOWER -> DARK_TOWER;
         };
@@ -60,6 +66,11 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             read(server,"born_in_chaos_v1:worldgen/template_pool/"+structure,poolSha);
             for(var entry:loot.entrySet())
                 read(server,"minecraft:loot_tables/chests/"+entry.getKey()+".json",entry.getValue());
+            if(pilot==BicPilot.PUMPKIN) {
+                for(var branch:dev.expedition.bridge.domain.PumpkinTrigger.Branch.values())
+                    if(!BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(branch.root)))
+                        throw new IllegalArgumentException("Missing pumpkin root "+branch.root);
+            }
             if(pilot==BicPilot.DARK_TOWER) {
                 read(server,STAGE_LOOT,STAGE_SHA);
                 DarkTowerLayout.checkFamily(id->BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id)));
