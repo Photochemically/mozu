@@ -21,7 +21,7 @@
 6. [神化四塔](work/l13/EXTERNAL_STRUCTURES.md#神化塔合测)按[原件审查](work/l13/apo-tower-review/REPORT.md)先用针叶塔核对四框、宝石和箱顶书架。在同一塔内[导出三次快照](work/l13/EXTERNAL_STRUCTURES.md#apo-observation)，依次为首次未取、取走一颗宝石及一件箱内物品后重入、重载后。让开发者离线对比，现场只需补查登塔、开盖和额外掉落。繁茂塔查藤蔓入口，主塔和沙塔另查陷阱与沙塔展示框背衬。
 7. B4 依据[战利品注入审查](work/l13/loot-injection-review/REPORT.md)扩展原表、预装物品与外部修改器的来源清单。先查低级门的合格装备栈和宝石，再按门级与来源核算实际产量。保留共享箱、已取不补及 III+／金门材料门槛。合测时顺带记录针叶塔和商人营地的首开方式及重载结果。不凭最终物品反推修改器，不单开游戏。
 8. [科技补给合测](work/l13/tech-loot/REPORT.md#下一次合测)与已有建筑共用一次隔离启动。合测准备时再启用独立试点包，用新建 camp_ii、monastery_iii、thornborn_v 检查签发、原奖励保留、满箱、自动化先开、取走和重载。普通城市与铁路补给另作对照。后续将实际入槽量与神化奖励合计估值，未验证前不扩至其他地图。
-9. [Silent Gear 与 WDA 缺表复核](work/l13/silent-gear-review/REPORT.md)优先跟进 bandit_towers、illager_fort、mushroom_house 的 9 个模板箱位。用清单内局部坐标核对选件、实际表和运行期资源，不直接按名称换表。收容所分开记录药水箱的下界要塞子表、普通箱直接装备及神化收益。随建筑合测完成。
+9. [WDA 缺表合测](work/l13/WDA_LOOT_REPAIR.md#随建筑批次合测)随下一批建筑验证。主世界用新坐标放置 loot_house_i、loot_fort_ii、loot_towers_iii。按实例核对选件、WDA loot site 记录、开箱前表名与重载不补发。没抽到的片段不计通过。另 6 个不可达旧名暂不配奖励，新增入口时先复核。[Silent Gear](work/l13/silent-gear-review/REPORT.md)收容所分开记录药水箱的下界要塞子表、普通箱直接装备及神化收益。不单开游戏。
 
 ## 三图修复后的接力顺序
 

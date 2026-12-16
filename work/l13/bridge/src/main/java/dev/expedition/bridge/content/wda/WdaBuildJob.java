@@ -43,6 +43,7 @@ final class WdaBuildJob {
     private final IslandCursor water;
     private final ConstructionFluidBuffer fluidTicks;
     private final TechSupplyPilot supplies;
+    private final WdaLootRepair lootRepair;
     private final List<WishingWellLayout.Cloud> wellClouds = new ArrayList<>();
     private final List<TreeHouseLayout.Spawn> treeInhabitants = new ArrayList<>();
     private final List<BanditLayout.Spawn> banditInhabitants = new ArrayList<>();
@@ -96,6 +97,7 @@ final class WdaBuildJob {
         if(selection==null)throw new IllegalStateException("WDA build requires a pinned selection");
         var spec=selection.content();var tier=selection.tier();
         supplies=TechSupplyPilot.begin(world,portal,plan.id().toString());
+        lootRepair=WdaLootRepair.begin(world,portal,plan);
         // Encounter rosters and budgets are pinned with the selection: re-entry and reload never re-roll them.
         keepType=id->EncounterPolicy.keepsTemplateEntity(spec,tier,id);
         replaceHostiles=EncounterPolicy.replacesDroppedEntities(spec,tier);
@@ -276,7 +278,7 @@ final class WdaBuildJob {
                                 : plan.perimeterLayout() instanceof BicLayout ? this::recordBicEntity
                                 : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
                         keepEntity);
-                region.observeContainers(supplies);
+                region.observeContainers(supplies,lootRepair);
                 // Keep native block entities, entities, processors, jigsaw replacement and afterPlace behavior.
                 if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
                     tower.place(region,clip,RandomSource.create(portal.seed() ^ chunk.toLong()));
@@ -389,6 +391,7 @@ final class WdaBuildJob {
                 var chunk=world.getChunk(chunkX,chunkZ);
                 chunk.addReferenceForStructure(structure,anchorPos.toLong());chunk.setUnsaved(true);
                 if(supplies!=null)supplies.index(chunk);
+                if(lootRepair!=null)lootRepair.index(chunk,portal.id());
                 indexedChunks++;
                 if(!advance()) {
                     if(interior!=null||dive!=null)portal.resolveWdaStartRoomArrival(interiorSites().get(0));
@@ -398,6 +401,7 @@ final class WdaBuildJob {
                             || !world.getFluidState(feet.below()).isEmpty())
                         throw new IllegalStateException("Planned entry is obstructed; cannot release dungeon to transit");
                     if(supplies!=null)supplies.finish();
+                    if(lootRepair!=null)lootRepair.finish(portal.id());
                     if(lateEncounters)spawnReplacements();
                     fluidTicks.beginRelease();
                     stage=Stage.FLUID_RELEASE;

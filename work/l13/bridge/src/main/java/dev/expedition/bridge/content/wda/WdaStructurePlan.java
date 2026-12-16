@@ -24,8 +24,10 @@ public final class WdaStructurePlan {
     private LighthouseLayout lighthouse;
     private PerimeterLayout perimeterLayout;
     private PlagueLayout plague;
+    private List<WdaLootRepair.Site> lootSites;
     private boolean relocated;
-    WdaStructurePlan(ResourceLocation id,StructureStart start,IslandPlan island,boolean boarding,DungeonSpec.EntryMode entryMode,List<InteriorRoom> rooms,MechanicalBridgeLayout gateBridges,BlimpLadderLayout ladder,MushroomMineLayout mine,ScorchedWellLayout well,TyphonDiveLayout dive,LighthouseLayout lighthouse,PerimeterLayout perimeterLayout,PlagueLayout plague) {
+    WdaStructurePlan(ResourceLocation id,StructureStart start,IslandPlan island,boolean boarding,DungeonSpec.EntryMode entryMode,List<InteriorRoom> rooms,MechanicalBridgeLayout gateBridges,BlimpLadderLayout ladder,MushroomMineLayout mine,ScorchedWellLayout well,TyphonDiveLayout dive,LighthouseLayout lighthouse,PerimeterLayout perimeterLayout,PlagueLayout plague,List<WdaLootRepair.Site> lootSites) {
+        this.lootSites=List.copyOf(lootSites);
         if(entryMode==DungeonSpec.EntryMode.START_DECK && AerialContentPolicy.needsGateBridge(id.toString()) && gateBridges==null)
             throw new IllegalArgumentException("Mechanical aerial entry requires its original connected bridges");
         this.id=id;this.start=start;this.island=island;this.boarding=boarding;this.entryMode=entryMode;this.interiorRooms=List.copyOf(rooms);
@@ -54,6 +56,7 @@ public final class WdaStructurePlan {
     public LighthouseLayout lighthouse() { return lighthouse; }
     PerimeterLayout perimeterLayout() { return perimeterLayout; }
     PlagueLayout plague() { return plague; }
+    List<WdaLootRepair.Site> lootSites() { return lootSites; }
     public void relocateTo(BlockBounds allocatedContent) {
         if(relocated)throw new IllegalStateException("Plan already assigned to a pocket");
         var original=island.completeBounds();
@@ -83,6 +86,7 @@ public final class WdaStructurePlan {
         if (lighthouse != null) lighthouse = lighthouse.move(x, y, z);
         if (perimeterLayout != null) perimeterLayout = perimeterLayout.move(x,y,z);
         if (plague != null) plague = plague.move(x,y,z);
+        if (!lootSites.isEmpty()) lootSites=lootSites.stream().map(site->site.move(x,y,z)).toList();
         relocated=true;
     }
     static BlockBounds bounds(BoundingBox box) {

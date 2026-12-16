@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "ff99e6b5792336613e80a663ebdf4714c2c9b8ea",
+  "scope": "B4 WDA missing loot tables: first placement of verified sites in three dungeon structures",
+  "validationMode": "offline",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "sourceAudit": "../silent-gear-review/silent-gear-review.json",
+  "buildTask": "build verifyTechSupplies --continue --offline --console=plain",
+  "javaTests": {
+    "classes": 196,
+    "tests": 1123,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "repairTests": 9
+  },
+  "node": {
+    "command": "node --test work/l13/wda-loot-repair.test.cjs",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0
+  },
+  "techSuppliesWeave": [
+    "named",
+    "srg"
+  ],
+  "referenceAudit": {
+    "rawTemplates": 819,
+    "rawTemplatePools": 159,
+    "structureRoots": 39,
+    "bridgeOverlays": 6,
+    "unresolvedIds": 12,
+    "rawSites": 27,
+    "scopedFallbackIds": 6,
+    "templateSites": {
+      "bandit_towers": 5,
+      "illager_fort": 2,
+      "mushroom_house": 2
+    },
+    "rotationsCheckedPerSite": 4,
+    "unreachableIds": 6,
+    "inactiveSites": {
+      "illager_hall": 9,
+      "greenwood_towers": 7,
+      "mushroom_village_old": 2
+    }
+  },
+  "defaultRootSimulation": {
+    "loot_house_i": [
+      20261104,
+      "mushroom_house_bottom_3"
+    ],
+    "loot_fort_ii": [
+      20261105,
+      "illager_fort_part_0"
+    ],
+    "loot_towers_iii": [
+      20261107,
+      "bandit_towers_crossing_0"
+    ]
+  },
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1677271,
+  "sha256": "b294d451be2423df858a21901b90f982e4fcfe7a65f6fcc1dbe1f6b6d257b19d",
+  "catalogJsonUnchanged": 33,
+  "techPilotPackBundled": false,
+  "globalLootAliases": false,
+  "installed": false,
+  "minecraftStarted": false,
+  "runtimeAccepted": false
+}

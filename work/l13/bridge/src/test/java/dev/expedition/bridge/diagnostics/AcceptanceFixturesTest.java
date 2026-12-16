@@ -94,6 +94,9 @@ class AcceptanceFixturesTest {
                     assertEquals("expedition_bridge:plague_asylum",record.selection().content().id());
                 else if(Set.of("thornborn_iv","thornborn_v").contains(f.id()))
                     assertEquals("expedition_bridge:thornborn_towers",record.selection().content().id());
+                else if(Set.of("loot_house_i","loot_fort_ii","loot_towers_iii").contains(f.id()))
+                    assertEquals("expedition_bridge:"+Map.of("loot_house_i","mushroom_house","loot_fort_ii","illager_fort",
+                            "loot_towers_iii","bandit_towers").get(f.id()),record.selection().content().id());
                 else if(f.door().exclusive())assertEquals("expedition_bridge:"+(f.door()==NaturalEntryPlan.Type.EMBER?"illager_fort":"bandit_towers"),record.selection().content().id());
                 else assertTrue(record.selection().content().id().startsWith("expedition_bridge:acceptance/"));}
             data.add(record);

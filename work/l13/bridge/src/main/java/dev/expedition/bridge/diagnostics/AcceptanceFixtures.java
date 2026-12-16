@@ -17,6 +17,9 @@ public final class AcceptanceFixtures {
     public record Fixture(String id,NaturalEntryPlan.Type door,DungeonCatalog.Choice choice,int minimumPocketHeight,String purpose) {
         public long defaultSeed() {
             return switch(id) {
+                case "loot_house_i" -> 20261104L;
+                case "loot_fort_ii" -> 20261105L;
+                case "loot_towers_iii" -> 20261107L;
                 case "monastery_plain_iv","monastery_mech_iv" -> 20266816L;
                 case "pub_iv" -> 20261106L;
                 case "monastery_guard_pair_iv" -> 20266881L;
@@ -184,6 +187,9 @@ public final class AcceptanceFixtures {
             fortSites(),
             wdaCatalogEntry("ember_fort",NaturalEntryPlan.Type.EMBER,3,"illager_fort","下界余烬门、四态渐亮与返回下界"),
             wdaCatalogEntry("echo_towers",NaturalEntryPlan.Type.ECHO,4,"bandit_towers","末地外岛回响门、开眼特效与返回末地"),
+            wdaCatalogEntry("loot_house_i",NaturalEntryPlan.Type.CHERRY,1,"mushroom_house","缺表核对：蘑菇屋底层 3 的单箱与木桶"),
+            wdaCatalogEntry("loot_fort_ii",NaturalEntryPlan.Type.OAK,2,"illager_fort","缺表核对：灾厄堡垒原木桶和通路"),
+            wdaCatalogEntry("loot_towers_iii",NaturalEntryPlan.Type.DARK_OAK,3,"bandit_towers","缺表核对：强盗塔原箱桶及跨层通路"),
             wdaCatalogEntry("camp_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite","营地 IV 正式预算，精英领队与远近组合"),
             wdaCatalogEntry("camp_v",NaturalEntryPlan.Type.CRIMSON,5,"merchant_campsite","营地 V 正式预算，首领优先、护卫和预置敌人折减"),
             wdaCatalogEntry("monastery_iii",NaturalEntryPlan.Type.DARK_OAK,3,"monastery","修道院 III 正式预算，近战、远程与机动"),

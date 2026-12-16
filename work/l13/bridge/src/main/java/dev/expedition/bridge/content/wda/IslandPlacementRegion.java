@@ -24,7 +24,11 @@ final class IslandPlacementRegion extends WorldGenRegion {
     private final Consumer<Entity> afterAdded;
     private final Predicate<Entity> entityFilter;
     private TechSupplyPilot supplies;
-    void observeContainers(TechSupplyPilot supplies){this.supplies=supplies;}
+    private WdaLootRepair lootRepair;
+    void observeContainers(TechSupplyPilot supplies,WdaLootRepair lootRepair){
+        this.supplies=supplies;
+        this.lootRepair=lootRepair;
+    }
     IslandPlacementRegion(ServerLevel target,ChunkAccess center,BlockBounds reservation,BoundingBox clip,TerrainLevels levels,long seed,boolean voidTerrain,Consumer<Entity> afterAdded) {
         this(target,center,reservation,clip,levels,seed,voidTerrain,afterAdded,null);
     }
@@ -49,8 +53,11 @@ final class IslandPlacementRegion extends WorldGenRegion {
     }
     @Override public boolean setBlock(BlockPos pos,BlockState state,int flags,int recursion) {
         if(!ensureCanWrite(pos) || !target.setBlock(pos,state,flags,recursion))return false;
-        if(supplies!=null && (state.is(net.minecraft.world.level.block.Blocks.CHEST)
-                || state.is(net.minecraft.world.level.block.Blocks.BARREL)))supplies.placed(pos);
+        if((supplies!=null || lootRepair!=null) && (state.is(net.minecraft.world.level.block.Blocks.CHEST)
+                || state.is(net.minecraft.world.level.block.Blocks.BARREL))) {
+            if(supplies!=null)supplies.placed(pos);
+            if(lootRepair!=null)lootRepair.placed(pos);
+        }
         return true;
     }
     @Override public boolean removeBlock(BlockPos pos,boolean moving) {
