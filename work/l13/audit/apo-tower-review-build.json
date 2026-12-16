@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "2694eab164e26e783ed82b7fb3becd3d11838e64",
+  "parents": [
+    "dc07b0ef005330b41f52655ebdc2ec0374c49912",
+    "d5c8d8f202e162b4bb6213c132e86e3a322a2e4b"
+  ],
+  "scope": "Pumpkin finale and Apotheosis tower audit with in-batch item frame validation and compensation",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "validationMode": "offline",
+  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --continue --offline --console=plain",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1623339,
+  "sha256": "a1fce4e09af5d7654ae754772fab0ab9648129bed4a016fe9e94209083a1789c",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "javaTests": {
+    "classes": 192,
+    "tests": 1095,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "subsets": {
+      "ApoTowerFrameBatchTest": 7,
+      "ApoTowerPilotTest": 8,
+      "PumpkinFinaleTest": 11
+    }
+  },
+  "audit": {
+    "evidence": "../apo-tower-review/apo-tower-review.json",
+    "methodGroups": 13,
+    "nodeTests": 14,
+    "failures": 0,
+    "skipped": 0
+  },
+  "weave": {
+    "P2": "12 targets, 22 calls",
+    "P3": "8 targets, 15 calls",
+    "pumpkinFinale": "Both head classes, cancellation and KILLED tails verified under named and SRG",
+    "cages": "4 targets / 10 links named, 9 targets / 19 links SRG. Reduced fixtures still report missing-class warnings."
+  },
+  "installed": false,
+  "minecraftStarted": false,
+  "remaining": [
+    "In-game frame survival, transfer and reload",
+    "Native tower chest and trap behavior",
+    "Pumpkin final rewards, stale chunks and multiplayer"
+  ]
+}

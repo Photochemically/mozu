@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureEntityInfo;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
+import java.util.function.*;
 
 final class ApoTowerFrames {
     interface Processor {
@@ -72,6 +73,7 @@ final class ApoTowerFrames {
     // entities avoid importing the template's UUIDs, source dimension coordinates and yaw.
     static void attach(ServerLevel world,List<Frame> frames,BlockPos origin,Rotation rotation,BlockBounds bounds) {
         var staged=new ArrayList<ItemFrame>();
+        var specs=new ArrayList<Frame>();
         for(var local:frames) {
             var spec=local.relocate(origin,rotation,bounds);
             var frame=new ItemFrame(world,spec.anchor(),spec.facing());
@@ -79,17 +81,42 @@ final class ApoTowerFrames {
             if(item.isEmpty() || !frame.survives())
                 throw new IllegalStateException("Missing tower gem or backing at "+spec.anchor());
             frame.setItem(item,false);
+            specs.add(spec);
             staged.add(frame);
         }
+        attachBatch(staged,world::addFreshEntity,(i,frame)->{
+            var spec=specs.get(i);
+            return frame.isAddedToWorld() && !frame.isRemoved() && frame.level()==world
+                    && world.getEntity(frame.getUUID())==frame && spec.anchor().equals(frame.getPos())
+                    && spec.facing()==frame.getDirection() && !frame.isInvisible() && frame.survives()
+                    && spec.item().equals(frame.getItem().serializeNBT());
+        },frame->{
+            // Never discard a different entity occupying the same UUID.
+            if(frame.isAddedToWorld() || world.getEntity(frame.getUUID())==frame)frame.discard();
+        });
+    }
+
+    // A later join listener can invalidate an earlier frame. Recheck the full batch before
+    // allowing the job to proceed. Cleanup is best effort, not a world-save transaction.
+    static <T> void attachBatch(List<T> staged,Predicate<T> add,BiPredicate<Integer,T> valid,Consumer<T> discard) {
+        if(staged.size()!=4)throw new IllegalArgumentException("Expected exactly four staged tower frames");
+        int attempted=0;
         try {
             for(int i=0;i<staged.size();i++) {
-                var frame=staged.get(i);
-                if(!world.addFreshEntity(frame) || frame.isRemoved() ||
-                        !frames.get(i).item().equals(frame.getItem().serializeNBT()))
-                    throw new IllegalStateException("Rejected or changed tower frame at "+frame.blockPosition());
+                T frame=staged.get(i);
+                attempted++;
+                if(!add.test(frame) || !valid.test(i,frame))
+                    throw new IllegalStateException("Rejected or changed tower frame #"+i);
+            }
+            for(int i=0;i<staged.size();i++) {
+                if(!valid.test(i,staged.get(i)))
+                    throw new IllegalStateException("Tower frame changed during batch #"+i);
             }
         } catch(RuntimeException failure) {
-            for(var frame:staged)if(frame.isAddedToWorld())frame.discard();
+            for(int i=attempted-1;i>=0;i--) {
+                try { discard.accept(staged.get(i)); }
+                catch(RuntimeException cleanup) { if(cleanup!=failure)failure.addSuppressed(cleanup); }
+            }
             throw failure;
         }
     }
