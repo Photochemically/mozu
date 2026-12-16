@@ -1,118 +1,46 @@
 # Born in Chaos 1.7.5 火井与萤火离线兼容审查
 
-2026-12-16 · [证据与指纹](firewell-review.json) · 核查脚本 `audit-firewell.cjs` · 反例测试 `audit-firewell.test.cjs`
+2026-12-16 · [结构、资源指纹和映射](firewell-review.json) · [原件核查](audit-firewell.cjs) · [反例测试](audit-firewell.test.cjs) · [P3 工程门](../SPECIAL_MOB_COMPAT.md)
 
-只读审查。锁定本地原件 `born_in_chaos_[Forge]1.20.1_1.7.5.jar`（SHA-256 `9F242F4F3330F3D0D985F5F3CE9A92FE09016FF9C6162252F201D17009B28D7D`），复用 `audit-lib.cjs` 读 NBT、`javap` 读字节码，并只读对照桥接 P3 保护源码。不修改桥接、旧审查目录、根文档、配置或实例；本轮不调整玩法。
+**结论**　火井体积小，但自带三只常驻敌怪和八格熔岩源，不能按无怪功能建筑豁免。本轮暂保留原有生成规则，未将火井加入正式池。优先评估把它放在其他大地牢里作为一处附属遭遇。迁入前须处理熔岩、三只常驻怪的预算和箱子等级。现有萤火测试门只覆盖普通变体的营地战斗。
 
-## 一、结论速览
+## 火井的资源链
 
-| 对象 | 建议 | 依据 |
-| --- | --- | --- |
-| 火井 `firewell` | **原地保留** | 10×8×10 小结构：1 个 `firewell_d` 战利品箱 + 3 只常驻萤火 + 8 块熔岩，独立入池收益有限 |
-| 萤火 `firelight` | **附属遭遇**（已入 P3 工程门） | 作为口袋遭遇怪；自然生成仅下界两群系 |
-| 萤火 `firelight_not_despawn` | **随火井原地保留** | 结构常驻、非自然刷怪、`removeWhenFarAway=false`；P3 保护已覆盖其死亡写火 |
+- 原件 `structure_set/firewell` 通过 `structure/firewell`、`template_pool/firewell` 指向单一 `firewell.nbt`。随机分布间距 65、最小分隔 9、盐值 2021465820。结构使用 `WORLD_SURFACE`、`beard_thin` 和群系标签 `#stronghold_biased_to`。该标签不能证明靠近要塞，也不能代替整合包的实际生成检查。
+- 模板 10×8×10，776 条方块记录。处理器忽略结构方块。无原版刷怪笼，预置 3 只 `firelight_not_despawn`，均为 `PersistenceRequired=1`、`Health=15`、`DeathTime=0`。位置详见证据。模板实体加载和自然刷怪走不同路径。
+- x、z 各 4～5，y 为 1～2 的 8 格熔岩均为 `level=0`。移开围挡后可能流动。Forge SRG 的 `LavaFluid.m_213812_` 在火焰规则下有两条经 `fireFluidPlaceBlockEvent` 写方块的路径，`FireBlock.m_213897_` 另有传播路径。实际结果还取决于邻块、刻更新、游戏规则和事件处理。P3 死亡写火拦截不覆盖这些路径。
+- (6,1,5) 的箱子引用 `minecraft:chests/firewell_d`，没有预填 `Items`。1 个池，21 条目，基础权重合计 651，火尘 `fire_dust` 为 100。按 `LootPool.m_79053_`，基础 5～10 掷，另加 ⌊0～3 的加成取值 × 幸运值⌋。幸运为 0 时没有额外掷数。权重并非最终开箱概率，尚未计入整合包覆盖与全局掉落修改。
 
-核心结论：**萤火死亡写的是 FIRE（不是熔岩），且 P3 保护无遗漏**——死亡过程仅一次方块写入且为 FIRE，已被 `FirelightDeathFireGuardMixin` 精确拦截；LAVA 只是粒子（`sendParticles`），点燃攻击者是实体状态（`setSecondsOnFire`），两者都不写方块，本就无需拦截。保护正确限定在「地牢维度 + 带 PocketIdentity 的口袋」，不误伤主世界/下界/非受管世界。
+## 两种萤火的行为
 
-## 二、火井结构（锁定原件）
-
-- 结构集 `firewell`：群系 `#stronghold_biased_to`、`WORLD_SURFACE`、`beard_thin`、spacing 65 / separation 9、salt 2021465820。
-- 模板 `firewell` 10×8×10，776 方块。处理器 `minecraft:block_ignore`（忽略 `structure_block`）。
-- 实体：`born_in_chaos_v1:firelight_not_despawn`×3（位置 (4.5,2.65,5.5)、(5.5,2.58,5.5)、(7.4,3.0,5.38)）。
-- **8 块熔岩**：x=4~5、z=4~5、y=1~2，构成 2×2×2 熔岩池（静态结构方块，非刷怪/扩散源）。
-- **1 个箱子** (6,1,5)，`LootTable=minecraft:chests/firewell_d`（非预装，开箱随机）。
-- `firewell_d` 战利品 21 条目：`fire_dust`（权重 100 最高）、煤 80、骨 70、岩浆块 60、烈焰粉 50、金锭 35、岩浆膏 35、烈焰棒 35、铁锭 27、阴燃焦木 35、火焰弹 30、煤炭块 20、下界疣 15、经验瓶 15、金苹果 12、破碎头骨 10、暗金属碎片 7、暗金属堆 4、混沌种子 5、暗升级 5、安卢卡门 1；5~10 掷 + 0~3 加成。
-
-## 三、萤火死亡过程（字节码）
-
-`FirelightEntity` 与 `FirelightNotDespawnEntity` **共用**同一死亡链路，均在 `tickDeath()`（SRG `m_6153_`）中：
-
-1. `deathTime`（`f_20919_`）自增，判等 20。
-2. `deathTime==20` 时依次：`remove(RemovalReason.KILLED)`（`m_142687_`）→ `dropExperience()`（`m_21226_`）→ `FirelightDeathTimeIsReachedProcedure.execute`。
-
-`FirelightDeathTimeIsReachedProcedure.execute(world, x, y, z)`：
-
-1. 若 `ServerLevel`：`sendParticles(ParticleTypes.LAVA, x, y, z, count=3, 0.3)` —— **仅粒子，非方块写入**。
-2. 取**下方**方块 `(x, y-1, z)` 的 `BlockState.canOcclude()`（`m_60815_`）。
-3. `canOcclude()` 成立时：`setBlock((x,y,z), Blocks.FIRE, flags=3)`（`m_7731_`）—— **这是全过程唯一一次方块写入**。
-
-关键区分（字节码核实）：
-
-| 项 | 事实 |
+| 路径 | 锁定原件的证据 |
 | --- | --- |
-| 方块写入 | 仅 `setBlock(FIRE)` 一次 |
-| 粒子 | `ParticleTypes.LAVA`（`sendParticles`，无方块影响） |
-| 熔岩 | **无**（不写熔岩，不触发熔岩扩散） |
-| 实体伤害 | **无**（死亡过程不伤害实体） |
-| 音效 | **无**（无 `playSound` 调用） |
+| 普通 `firelight` | 该 `forge:add_spawns` 条目指向绯红森林和下界荒地，权重 15，每组 1～3。注册 `ON_GROUND`、`MOTION_BLOCKING_NO_LEAVES` 和读取 `FIRELIGHTSPAWN` 的谓词。远距消失沿用 Mob 默认判断。未据此推断实际补刷率 |
+| 常驻 `firelight_not_despawn` | 模板预置，构造设置持久标志，远距移除判定返回 false。普通变体的群系条目不包含它 |
+| 受伤与环境 | 两者对 `IN_FIRE`、`FALL`、`DRAGON_BREATH` 返回 false，其他交给父类。每刻共用的过程在水、雨或气泡柱判断成立时请求 1 点通用伤害。实际扣血还受无敌帧等影响 |
+| 攻击点燃 | `FirelightDProcedure` 从 `LivingAttackEvent` 取得受击实体和伤害来源实体。来源须为任一萤火，受击者须为玩家、Monster 或 Mob。受击者正在格挡时跳过。偏移 63 的 `aload_1` 将**受击者**传给 `setSecondsOnFire(2)`。火焰保护、已有着火时间等会改变最终表现。这次调用不写方块 |
 
-## 四、萤火点燃攻击者（字节码）
+## 死亡、取消与重载
 
-`FirelightDProcedure` 挂 `LivingAttackEvent`（Forge），独立于死亡过程：
+1. Forge `LivingEntity.die` 的取消分支可提前返回。基础刻另按生命是否耗尽及世界是否允许执行死亡刻判断，无需先有正数 `DeathTime`。只取消死亡事件且不恢复生命，不能保证不写火。
+2. 两变体在 `tickDeath` 内先递增死亡计时，恰好等于 20 才依次调用移除（KILLED）、经验处理、共享死亡过程。经验数量仍取决于原生条件。两者都委托父类读写 `DeathTime`，静态验证不保证卸载、崩溃或重载时事件恰好结算一次。
+3. 共享过程的 `ServerLevel` 条件只包住 3 个 LAVA 粒子。分支于偏移 37 汇合，检查下方 (x,y−1,z) 的 `canOcclude()`，成立时在 (x,y,z) 尝试一次 `setBlock(FIRE,3)`。该方法没有直接写熔岩、伤害或音效调用。客户端另有距离判断，是否短暂显示残火尚待实机确认。
 
-- 攻击者（`getSource().getEntity()`）必须是 `FirelightEntity` 或 `FirelightNotDespawnEntity`。
-- 受害者是 `Player` / `Monster` / `Mob`。
-- 受害者持盾**格挡**（`isBlocking()`，`m_21254_`）时跳过；否则 `setSecondsOnFire(2)`（`m_20254_`）。
-- **不写方块**——这是实体着火状态，不是地形破坏路径，P3 无需也不应拦截。
+## 保护范围与验收
 
-## 五、萤火两个变种
+`FirelightDeathFireGuardMixin` 对两种萤火共享的写火调用做重定向。发行原件和仅改调用名的开发映射对照均用 Sponge Mixin 验证过一次命中，粒子调用和下方条件在先。开发对照没有运行完整客户端。
 
-| 变种 | 来源 | 消散 | 门槛 |
-| --- | --- | --- | --- |
-| `firelight` | `forge:add_spawns` → `crimson_forest`、`nether_wastes`（**下界**，权重 15，1~3/组） | `removeWhenFarAway` 默认 true | `FIRELIGHTSPAWN` 游戏规则 + 自然生成谓词 |
-| `firelight_not_despawn` | 火井结构预置（**主世界**，非自然刷怪） | `removeWhenFarAway=false`（持久常驻） | `PersistenceRequired` |
+- `SpecialMobEvents.firelightWrite` 只在服务端、写入 FIRE、目标在 DD 地牢维度且目录查得带 `PocketIdentity` 的口袋时返回 false。其余交还原方法，不保证写入成功。判断依据是目标位置，不验证来源归属，也不能据此证明所有跨袋影响均已隔离。
+- 受抑制时全局 `spawnGuard.specialMobFamilies.fireKept` 递增。只有 `ownerAt` 另能定位实例时，`portals[].specialMobWindow.FIRE_KEPT` 才会递增。按本次观测窗口比较增量。
+- 下次低频合测用 `camp_firelight_iii` 与 `camp_firelight_iv` 对照格挡、受击者着火、下方为空气和整石的死亡结果。核实服务端方块、客户端残影、粒子及两层计数。另在具备条件时验证死亡取消配合回血、死亡中途重载、常驻变体、真实火井的密度、流动、引燃和开箱。不要把营地通过当作火井迁入验收。
 
-两变种共用 `tickDeath` 死亡过程、`FirelightDProcedure` 点燃与 `hurt` 免疫（IN_FIRE / FALL / DRAGON_BREATH）。
+## 复核
 
-要点：`firelight` 自然生成在**下界**（非主世界），故主世界 NATURAL 刷怪守卫（`OverworldSpawnGuard`）与其无关；火井的 `firelight_not_despawn` 是结构预置，也非自然刷怪路径，同样不受该守卫影响。
-
-## 六、对照 P3 保护实现（无遗漏、无跨口袋、无误伤）
-
-P3 的 `FirelightDeathFireGuardMixin` 用 `@Redirect` 把 `FirelightDeathTimeIsReachedProcedure.execute` 内的 `LevelAccessor.m_7731_(setBlock)` 重定向到 `SpecialMobEvents.firelightWrite`（SRG `m_7731_` 与开发映射 `setBlock` 双覆盖，`@Group(min=1,max=1)`）。
-
-`firelightWrite` 只在「`state.is(Blocks.FIRE)` **且** `inExpeditionPocket(level,pos)`」时抑制（记录 `FIRE_KEPT`、返回 false），否则走原生 `world.setBlock`。`inExpeditionPocket` 要求 `ModDimensions.DUNGEON` 维度且该位置口袋带 `PocketIdentity` 附加。
-
-核查结论：
-
-- **保护遗漏**：无。死亡过程唯一一次方块写入就是 FIRE `setBlock`，恰被拦截；粒子（`sendParticles`）与点燃（`setSecondsOnFire`）不写方块，本就不需拦截。
-- **跨口袋影响**：无。写火位置就是萤火自身位置，`getPocketAt(pos)` 判的是写火位置所在口袋；不会把火写进别的口袋。
-- **误伤非受管世界**：无。主世界/下界/不带 PocketIdentity 的口袋都走原生 `setBlock`，萤火死亡仍正常留火。
-- **not_despawn 覆盖**：有。两个变种共用同一 `FirelightDeathTimeIsReachedProcedure`，mixin 目标在共享过程上，故 `firelight_not_despawn` 若处于受管口袋，其死亡写火同样被抑制（尽管它未入名册）。
-
-## 七、死亡取消、存档重载、熔岩扩散
-
-- **死亡取消**：写火在 `tickDeath()` 内 `deathTime==20` 触发，而 `tickDeath` 仅在 `deathTime>0` 时被 `baseTick()` 调用，`deathTime` 由 `die()` 置 1。若 `LivingDeathEvent` 被取消，`die()` 提前返回，`deathTime` 保持 0，死亡动画不启动，**不写火**（静态推断，待实机）。
-- **存档重载**：`deathTime` 是原版持久化字段（火井实体 NBT 中确有 `DeathTime`），死亡动画中的萤火卸载重载后恢复 `deathTime` 续播；写火在服务端（`ServerLevel` 判断）执行，重载后照常（静态推断，待实机）。
-- **熔岩扩散**：萤火死亡**不写熔岩**，只写 FIRE；`canOcclude()` 门槛 + P3 袋内抑制，袋内不落火。火井的 8 块熔岩是静态结构方块，其与邻近可燃方块的火势扩散属原版结构行为，非萤火死亡路径（待实机核对结构级火灾）。
-
-## 八、建议
-
-1. **火井原地保留**（主世界 `#stronghold_biased_to`）。体量小、无刷怪笼/首领，独立入地牢池收益有限；保留其战利品箱、熔岩与常驻萤火的原生行为。主世界萤火死亡写火是原生表现，无需 P3 干预。
-2. **萤火作为附属遭遇**（已入 P3 工程门 `camp_firelight_iii/iv`），不单独作为建筑；保留下界自然生成与 `FIRELIGHTSPAWN` 游戏规则开关。
-3. 若未来把火井迁入口袋，其 `firelight_not_despawn` 死亡写火已由 P3 保护覆盖（共享死亡过程），无需额外处理；只需注意 8 块静态熔岩与口袋环境防火的既有规则一致。
-
-## 九、待实机项（静态无法定案，标待验）
-
-1. 萤火死亡写火的实机表现（死亡动画 20 刻后、`canOcclude` 门槛、FIRE 落点）。
-2. `LivingDeathEvent` 取消后不写火的实机确认。
-3. 死亡动画中途卸载/重载后 `deathTime` 续播并写火的实际行为。
-4. 萤火点燃攻击者（2 秒、持盾格挡跳过）的实机表现。
-5. P3 写火拦截在真实口袋中的 `FIRE_KEPT` 计数（已有 `camp_firelight_iii/iv` 工程门，合并低频合测）。
-6. 火井静态熔岩池与邻近可燃方块的火势扩散（结构级，非萤火路径）。
-7. 火井 `#stronghold_biased_to` 主世界生成密度与战利品实际抽取。
-
-## 十、核查与复跑
-
-环境：`JAVA_HOME=D:\Tools\jdk-17`、`MOZU_MODS_DIR=/c/mods`。在仓库根目录运行：
+使用 JDK 17 的 `javap`。设置 `MOZU_BIC_JAR` 或 `MOZU_MODS_DIR`，Forge 1.20.1-47.4.10 SRG 默认取项目构建缓存，也可用 `MOZU_FORGE_SRG_JAR` 指定。脚本校验两件原件的 SHA-256，缺失时主检查失败。测试如跳过原件组不能记作通过。
 
 ```text
-node work/l13/firewell-review/audit-firewell.cjs --write     # 重建证据（仅本目录）
-node work/l13/firewell-review/audit-firewell.cjs             # 与已提交 JSON 逐字段比对
-node --test work/l13/firewell-review/audit-firewell.test.cjs # 反例测试
+node work/l13/firewell-review/audit-firewell.cjs
+node --test work/l13/firewell-review/audit-firewell.test.cjs
 ```
 
-- 反例测试 **21 项全部通过、0 失败、0 跳过**（5 项纯逻辑反例 + 16 项 jar/源码事实核对）。
-- 纯逻辑反例覆盖：P3 保护只拦「FIRE 且地牢口袋」、死亡写火非熔岩、点燃非方块写入、格挡免点燃、静态熔岩与死亡写火两条路径。
-- jar/源码核对覆盖：BiC 原件 SHA-256、scan 确定性、火井结构/战利品/群系注入、死亡过程与顺序、两变种共用 tickDeath、点燃攻击者、P3 Mixin 目标与 `firelightWrite`/`inExpeditionPocket` 条件、模板与过程指纹。
-
-**未启动游戏、未安装、未修改桥接或任何既有审查产物。** 本轮仅新增 `work/l13/firewell-review/` 下的四份文件。
+只在明确更新证据时给主检查加 `--write`。本批 Node 报告 36 项通过，含原件组父项，零跳过。反例在内存中替换真实指令、模板或桥接条件。未启动游戏或改动实例。

@@ -1,46 +1,75 @@
 {
-  "schema": 1,
-  "scope": {
-    "reviewed": [
-      "born_in_chaos_v1:firewell 结构/熔岩/战利品",
-      "born_in_chaos_v1:firelight 与 firelight_not_despawn 死亡/点燃/变种",
-      "P3 FirelightDeathFireGuardMixin 保护覆盖"
-    ],
-    "baseline": "1ac13a6",
-    "jar": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
-    "excluded": [
-      "地狱南瓜（另有专项）",
-      "猎犬丘（另有专项）"
-    ]
+  "schema": 2,
+  "scope": "offline, original resources + javap + bridge source, no live world",
+  "sources": {
+    "bic": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+    "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+    "forge": "1.20.1-47.4.10-srg",
+    "forgeSha256": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f"
   },
-  "sources": [
-    {
-      "file": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
-      "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d"
-    }
-  ],
   "firewell": {
-    "set": "born_in_chaos_v1:firewell",
-    "template": "born_in_chaos_v1:firewell",
-    "templateSha256": "a568ceb58ceb66c8254a88f690cb7570ad0ff8ca63833cf1828049f4c89d5fe2",
-    "biomes": "#stronghold_biased_to",
-    "heightmap": "WORLD_SURFACE",
-    "terrainAdaptation": "beard_thin",
-    "placement": {
-      "type": "minecraft:random_spread",
-      "spacing": 65,
-      "separation": 9,
-      "salt": 2021465820
+    "set": {
+      "structures": [
+        {
+          "structure": "born_in_chaos_v1:firewell",
+          "weight": 1
+        }
+      ],
+      "placement": {
+        "type": "minecraft:random_spread",
+        "spacing": 65,
+        "separation": 9,
+        "salt": 2021465820
+      }
+    },
+    "structure": {
+      "type": "minecraft:jigsaw",
+      "start_pool": "born_in_chaos_v1:firewell",
+      "size": 1,
+      "max_distance_from_center": 64,
+      "spawn_overrides": {},
+      "step": "surface_structures",
+      "terrain_adaptation": "beard_thin",
+      "start_height": {
+        "absolute": 0
+      },
+      "project_start_to_heightmap": "WORLD_SURFACE",
+      "biomes": "#stronghold_biased_to",
+      "use_expansion_hack": false
+    },
+    "pool": {
+      "name": "born_in_chaos_v1:firewell",
+      "fallback": "minecraft:empty",
+      "elements": [
+        {
+          "weight": 1,
+          "element": {
+            "element_type": "minecraft:single_pool_element",
+            "location": "born_in_chaos_v1:firewell",
+            "projection": "rigid",
+            "processors": {
+              "processors": [
+                {
+                  "processor_type": "minecraft:block_ignore",
+                  "blocks": [
+                    {
+                      "Name": "minecraft:structure_block"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "size": [
       10,
       8,
       10
     ],
-    "entities": {
-      "born_in_chaos_v1:firelight_not_despawn": 3
-    },
-    "lava": [
+    "blocks": 776,
+    "lavaSources": [
       [
         4,
         1,
@@ -52,23 +81,23 @@
         5
       ],
       [
-        5,
-        1,
+        4,
+        2,
         4
       ],
       [
-        5,
-        1,
+        4,
+        2,
         5
       ],
       [
-        4,
-        2,
+        5,
+        1,
         4
       ],
       [
-        4,
-        2,
+        5,
+        1,
         5
       ],
       [
@@ -82,7 +111,6 @@
         5
       ]
     ],
-    "lavaCount": 8,
     "chests": [
       {
         "pos": [
@@ -90,46 +118,77 @@
           1,
           5
         ],
-        "loot": "minecraft:chests/firewell_d"
+        "table": "minecraft:chests/firewell_d"
       }
     ],
-    "processor": [
+    "residents": [
       {
-        "processor_type": "minecraft:block_ignore",
-        "blocks": [
-          {
-            "Name": "minecraft:structure_block"
-          }
-        ]
+        "pos": [
+          4.4952572671874975,
+          2.652853258689916,
+          5.504681741688813
+        ],
+        "id": "born_in_chaos_v1:firelight_not_despawn",
+        "persistent": 1,
+        "health": 15,
+        "deathTime": 0
+      },
+      {
+        "pos": [
+          5.5,
+          2.578512508636308,
+          5.5
+        ],
+        "id": "born_in_chaos_v1:firelight_not_despawn",
+        "persistent": 1,
+        "health": 15,
+        "deathTime": 0
+      },
+      {
+        "pos": [
+          7.416773787130651,
+          3,
+          5.376456218399558
+        ],
+        "id": "born_in_chaos_v1:firelight_not_despawn",
+        "persistent": 1,
+        "health": 15,
+        "deathTime": 0
       }
     ]
   },
   "firewellLoot": {
-    "table": "minecraft:chests/firewell_d",
-    "entryCount": 21,
-    "entries": [
-      "born_in_chaos_v1:anluka_doors",
-      "born_in_chaos_v1:dark_upgrade",
-      "born_in_chaos_v1:fire_dust",
-      "born_in_chaos_v1:pieceofdarkmetal",
-      "born_in_chaos_v1:pileof_dark_metal",
-      "born_in_chaos_v1:seedof_chaos",
-      "born_in_chaos_v1:shattered_skull",
-      "born_in_chaos_v1:smoldering_scorched_log",
-      "minecraft:blaze_powder",
-      "minecraft:blaze_rod",
-      "minecraft:bone",
-      "minecraft:coal",
-      "minecraft:coal_block",
-      "minecraft:experience_bottle",
-      "minecraft:fire_charge",
-      "minecraft:gold_ingot",
-      "minecraft:golden_apple",
-      "minecraft:iron_ingot",
-      "minecraft:magma_block",
-      "minecraft:magma_cream",
-      "minecraft:nether_wart"
-    ]
+    "rolls": {
+      "min": 5,
+      "max": 10
+    },
+    "bonus_rolls": {
+      "min": 0,
+      "max": 3
+    },
+    "weights": {
+      "born_in_chaos_v1:pieceofdarkmetal": 7,
+      "born_in_chaos_v1:pileof_dark_metal": 4,
+      "born_in_chaos_v1:fire_dust": 100,
+      "born_in_chaos_v1:shattered_skull": 10,
+      "born_in_chaos_v1:seedof_chaos": 5,
+      "minecraft:magma_block": 60,
+      "minecraft:gold_ingot": 35,
+      "minecraft:iron_ingot": 27,
+      "minecraft:golden_apple": 12,
+      "minecraft:bone": 70,
+      "minecraft:blaze_powder": 50,
+      "minecraft:magma_cream": 35,
+      "minecraft:blaze_rod": 35,
+      "minecraft:nether_wart": 15,
+      "minecraft:coal": 80,
+      "minecraft:fire_charge": 30,
+      "minecraft:experience_bottle": 15,
+      "minecraft:coal_block": 20,
+      "born_in_chaos_v1:smoldering_scorched_log": 35,
+      "born_in_chaos_v1:anluka_doors": 1,
+      "born_in_chaos_v1:dark_upgrade": 5
+    }
   },
   "firelightBiomeModifier": {
     "type": "forge:add_spawns",
@@ -144,51 +203,55 @@
       "maxCount": 3
     }
   },
+  "lockedFingerprints": {
+    "template": "a568ceb58ceb66c8254a88f690cb7570ad0ff8ca63833cf1828049f4c89d5fe2",
+    "loot": "99f7e4a601e346a354234ef164c29396cf37a1ca4eb6573a41cdf26e7a4a4582",
+    "classes": {
+      "net.mcreator.borninchaosv.procedures.FirelightDeathTimeIsReachedProcedure": "25a9e9746e7699520690c8a1ece00f339061fa1173a140063d6512cabdb7a8d0",
+      "net.mcreator.borninchaosv.procedures.FirelightDProcedure": "5cab9d29ffe26a7a0d215faedae4edb5f5f147fe7ff4b67bad392caa205caf7c",
+      "net.mcreator.borninchaosv.procedures.FirelightNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure": "983aa9aba4bee4a93742f543091cd6044cb22031287de49f874187046264acb7",
+      "net.mcreator.borninchaosv.procedures.SearedSpiritPriObnovlieniiTaktaSushchnostiProcedure": "58cca8a0d8eb43518d6f6ef9e75e63a9d64f066f52e9e8ac81cc2d1387099f92",
+      "net.mcreator.borninchaosv.entity.FirelightEntity": "8b5bad388c7153860125375e6774a6b904e9bd1f5814143c4a5c6bdf9a978e23",
+      "net.mcreator.borninchaosv.entity.FirelightNotDespawnEntity": "8e1cd5356781e0c9f3005b4655630ae209d0ccc14b4ba9a6d71f9e0870436fe3"
+    }
+  },
   "firelight": {
-    "variants": {
-      "firelight": {
-        "spawn": "forge:add_spawns（crimson_forest、nether_wastes，下界）",
-        "despawnable": true,
-        "gate": "FIRELIGHTSPAWN 游戏规则 + 自然生成谓词"
-      },
-      "firelight_not_despawn": {
-        "spawn": "火井结构预置（主世界，非自然刷怪）",
-        "despawnable": false,
-        "gate": "removeWhenFarAway=false 持久常驻，PersistenceRequired"
-      }
+    "variants": [
+      "net.mcreator.borninchaosv.entity.FirelightEntity",
+      "net.mcreator.borninchaosv.entity.FirelightNotDespawnEntity"
+    ],
+    "attack": {
+      "event": "LivingAttackEvent",
+      "source": "slot 2",
+      "ignited": "slot 1 (victim)",
+      "secondsRequested": 2,
+      "skipIfBlocking": true
     },
     "death": {
-      "trigger": "tickDeath() 中 deathTime==20（死亡动画结束）",
-      "sequence": "remove(KILLED) → dropExperience() → FirelightDeathTimeIsReachedProcedure",
-      "write": "BlockPos 下方(y-1) canOcclude() 成立时 setBlock(FIRE,3)，仅此一次方块写入",
-      "particles": "ServerLevel.sendParticles(LAVA, x3) 保留",
-      "noLava": true,
-      "noEntityDamage": true,
-      "noSound": true
-    },
-    "igniteAttacker": {
-      "trigger": "LivingAttackEvent（FirelightDProcedure）",
-      "gate": "攻击者必须为 firelight/firelight_not_despawn；受害者为 Player/Monster/Mob",
-      "effect": "setSecondsOnFire(2)，持盾格挡(isBlocking)时跳过",
-      "noBlockWrite": true
-    },
-    "immunity": [
-      "IN_FIRE",
-      "FALL",
-      "DRAGON_BREATH"
-    ]
+      "advance": "isDeadOrDying && shouldTickDeath",
+      "trigger": "++deathTime == 20",
+      "serverParticles": "3 LAVA",
+      "write": "canOcclude(x,y-1,z) -> FIRE(x,y,z), flags 3",
+      "serverCheckOnlyGuardsParticles": true
+    }
   },
   "protectionCoverage": {
-    "mixin": "FirelightDeathFireGuardMixin 重定向 FirelightDeathTimeIsReachedProcedure.execute 的 LevelAccessor.m_7731_(setBlock)",
-    "handler": "SpecialMobEvents.firelightWrite",
-    "suppressWhen": "state.is(Blocks.FIRE) 且 EnvironmentProtectionEvents.inExpeditionPocket(level,pos)",
-    "inExpeditionPocket": "仅 ModDimensions.DUNGEON 且口袋带 PocketIdentity 附加",
-    "particlesIntercepted": false,
-    "igniteIntercepted": false,
-    "nonPocketUnaffected": true,
-    "notDespawnCovered": true,
-    "gaps": "无：死亡过程仅一次方块写入且为 FIRE，已被拦截；粒子与点燃不写方块，本就无需拦截。"
+    "intercept": "ServerLevel + FIRE + target DUNGEON pocket with PocketIdentity",
+    "instanceCounter": "FIRE_KEPT only with ownerAt",
+    "globalCounter": "SPECIAL_FIRE_KEPT on suppression",
+    "separatePaths": [
+      "entity ignition",
+      "template lava",
+      "fire spread",
+      "client-local writes"
+    ]
   },
+  "pending": [
+    "death cancellation with and without healing",
+    "reload during death",
+    "server/client convergence",
+    "live world placement and loot"
+  ],
   "bytecodeReference": {
     "srg": {
       "m_6153_": "tickDeath",
@@ -213,11 +276,5 @@
       "f_268671_": "DamageTypes.FALL",
       "f_268482_": "DamageTypes.DRAGON_BREATH"
     }
-  },
-  "lockedFingerprints": {
-    "firewellTemplateSha256": "a568ceb58ceb66c8254a88f690cb7570ad0ff8ca63833cf1828049f4c89d5fe2",
-    "firewellLootSha256": "99f7e4a601e346a354234ef164c29396cf37a1ca4eb6573a41cdf26e7a4a4582",
-    "deathProcSha256": "25a9e9746e7699520690c8a1ece00f339061fa1173a140063d6512cabdb7a8d0",
-    "igniteProcSha256": "5cab9d29ffe26a7a0d215faedae4edb5f5f147fe7ff4b67bad392caa205caf7c"
   }
 }
