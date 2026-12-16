@@ -1,0 +1,654 @@
+{
+  "schema": 1,
+  "scope": {
+    "reviewed": [
+      "born_in_chaos_v1:farm 南瓜精灵着火转化",
+      "born_in_chaos_v1 19 组墓碑毁墓/腐土"
+    ],
+    "baseline": "db8de31",
+    "jar": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+    "excluded": [
+      "地狱南瓜（另有专项）",
+      "火井（等待 P3）",
+      "猎犬丘（另有专项）"
+    ]
+  },
+  "sources": [
+    {
+      "file": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+      "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d"
+    }
+  ],
+  "overworldSpawnGuardCoverage": {
+    "hook": "MobSpawnEvent.PositionCheck",
+    "priority": "LOWEST",
+    "filter": {
+      "dimension": "minecraft:overworld",
+      "spawnType": "NATURAL",
+      "hostile": "MONSTER category || Monster subclass",
+      "namespace": "!minecraft"
+    },
+    "conversionSpawnType": "MOB_SUMMONED",
+    "coversConversion": false,
+    "reason": "着火转化与腐土召蛆都走 EntityType.spawn(…, MOB_SUMMONED)；PositionCheck 只在 NaturalSpawner 自然刷怪路径触发，EntityType.spawn 不触发该事件，故主世界 NATURAL 守卫不覆盖转化路径。"
+  },
+  "farm": {
+    "set": "born_in_chaos_v1:farm",
+    "template": "born_in_chaos_v1:mini_ferma",
+    "templateSha256": "0350148f30ba94735785682d784747320ea39a7eafb1bde83add94e83e68a5b5",
+    "size": [
+      18,
+      10,
+      13
+    ],
+    "entities": {
+      "born_in_chaos_v1:pumpkin_spirit": 1,
+      "minecraft:villager": 1
+    },
+    "villagers": [
+      {
+        "id": "minecraft:villager",
+        "profession": "minecraft:farmer",
+        "type": "minecraft:plains",
+        "level": 1
+      }
+    ],
+    "workstations": {
+      "composter": 1
+    },
+    "chestLootTable": "minecraft:chests/farm_drop",
+    "chestPrefilled": 0,
+    "pumpkinSpiritConversion": {
+      "condition": "Entity.isOnFire()（m_6060_）",
+      "spawnEntityType": "born_in_chaos_v1:seared_spirit_not_despawn",
+      "spawnType": "MOB_SUMMONED",
+      "spawnCall": "EntityType.spawn(m_262496_)",
+      "removeOriginal": "Entity.discard(m_146870_)，先 spawn 后 discard，且 discard 无条件（不看 spawn 返回值）",
+      "joinRejectedConsequence": "spawn() 返回 null（如 EntityJoinLevelEvent 被取消/区块未加载）时原南瓜精灵仍被 discard，转化落空且无回滚重试。",
+      "runsOn": "服务端（isClientSide 早退）",
+      "sound": "item.trident.thunder",
+      "particles": "ServerLevel 落点粒子"
+    }
+  },
+  "graves": {
+    "count": 19,
+    "withRottenSoil": 18,
+    "rottenSoilException": "grave_tem_187",
+    "animalGraves": [
+      {
+        "set": "born_in_chaos_v1:grave_mike_and_rory",
+        "entities": {
+          "minecraft:axolotl": 1,
+          "minecraft:bee": 1
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_nino_4416",
+        "entities": {
+          "minecraft:rabbit": 1
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_the_gentleman_frog",
+        "entities": {
+          "minecraft:frog": 1
+        }
+      }
+    ],
+    "perGrave": [
+      {
+        "set": "born_in_chaos_v1:grave_2003wise",
+        "template": "born_in_chaos_v1:tombstone_wise",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_wise.nbt",
+        "sha256": "7f7566ee2bf6ad261571a7dca3da08bd9862b68457f5aec2f4506e56716694af",
+        "size": [
+          8,
+          4,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 10,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_2_dling",
+        "template": "born_in_chaos_v1:tombstone_2d_ling",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_2d_ling.nbt",
+        "sha256": "0cef8119fdcdd7f3613749f430ddbe2b20fd31571b45de3f4037838578e9f106",
+        "size": [
+          8,
+          5,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 4,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_d_4rk_devil_x",
+        "template": "born_in_chaos_v1:tombstone_d4rkdevilx",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_d4rkdevilx.nbt",
+        "sha256": "412aa31363b977c26e6d44b95b4d31ce7044fdd7c4fe6693792efabcd00795e3",
+        "size": [
+          10,
+          11,
+          11
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 7,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_darktitan",
+        "template": "born_in_chaos_v1:tombstone_darktitan",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_darktitan.nbt",
+        "sha256": "fa49f567833609c10743560746ba93606ecdddf4462d9215166591c85946caec",
+        "size": [
+          7,
+          9,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 15,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_derivas",
+        "template": "born_in_chaos_v1:tombstone_derivas",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_derivas.nbt",
+        "sha256": "cdd9e6ae417e6ab0ef664370a5aa598de97b691fa6e101c55d975aa063b000ba",
+        "size": [
+          9,
+          6,
+          10
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 10,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_euthymia",
+        "template": "born_in_chaos_v1:tombstone_euthymia",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_euthymia.nbt",
+        "sha256": "c779cc34aff7ba92e1f5e53a357dfb308b3b445ebe4fef5f189e387df0e30ce9",
+        "size": [
+          9,
+          13,
+          13
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 9,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_feral",
+        "template": "born_in_chaos_v1:tombstone_feral",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_feral.nbt",
+        "sha256": "a79d251f7205c2cea363ce4ca13576d0ebf3a2122de303189f8fb6e97ac84725",
+        "size": [
+          12,
+          8,
+          10
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 8,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_fubuki_banzai",
+        "template": "born_in_chaos_v1:tombstone_fubuki_banzaiw",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_fubuki_banzaiw.nbt",
+        "sha256": "cea053374f4a9441ccc3602ba26a70cade963acb2c87fe5fba5bfb1f04a76100",
+        "size": [
+          11,
+          12,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 5,
+          "tombstone_block": 1
+        },
+        "filled": 1,
+        "stockedBlocks": {
+          "minecraft:chest": 1
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_memesus",
+        "template": "born_in_chaos_v1:grave_memesus",
+        "nbtFile": "data/born_in_chaos_v1/structures/grave_memesus.nbt",
+        "sha256": "758df7bf9729e6c154a2c24590451c5976f1166a0b5f4a52aa404587fb778fda",
+        "size": [
+          9,
+          8,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 7,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_mike_and_rory",
+        "template": "born_in_chaos_v1:tombstone_mike_rory",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_mike_rory.nbt",
+        "sha256": "08490156f9e67b5196553bc1887fe437778d028284d0251479cbc021f34bf06e",
+        "size": [
+          10,
+          11,
+          9
+        ],
+        "entities": {
+          "minecraft:axolotl": 1,
+          "minecraft:bee": 1
+        },
+        "special": {
+          "rotten_soil": 5,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_nino_4416",
+        "template": "born_in_chaos_v1:tombstone_nino4416",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_nino4416.nbt",
+        "sha256": "2c04aa5164cc922c052b0aece8b64aaa2ecf7c93a55c40400e81c2ccf56cda44",
+        "size": [
+          9,
+          8,
+          9
+        ],
+        "entities": {
+          "minecraft:rabbit": 1
+        },
+        "special": {
+          "rotten_soil": 5,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_orion",
+        "template": "born_in_chaos_v1:tombstone_orion",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_orion.nbt",
+        "sha256": "8f5d6dfd4e279b1cf62c2653c1d1d181fbcfc0daacb2531e13c1f70e9b0d3f9e",
+        "size": [
+          9,
+          13,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 9,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_petasi",
+        "template": "born_in_chaos_v1:tombstone_petasi",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_petasi.nbt",
+        "sha256": "4beefe82c6d6f31700280bcf0e7c366f010471fcce888f4fcd4284911ec16733",
+        "size": [
+          7,
+          5,
+          8
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 12,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_plug",
+        "template": "born_in_chaos_v1:grave_plug",
+        "nbtFile": "data/born_in_chaos_v1/structures/grave_plug.nbt",
+        "sha256": "4a868262f66e15a81426394922e3360b126bc51452d868e3a0300d1c75a7dd29",
+        "size": [
+          13,
+          15,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 11,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_rotborne",
+        "template": "born_in_chaos_v1:tombston_rotborne",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombston_rotborne.nbt",
+        "sha256": "83329c292d913f2e287775c994c8a11340cf5fc7d7109e2884d7a7574fb63103",
+        "size": [
+          18,
+          8,
+          12
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 6,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_somfunambulist",
+        "template": "born_in_chaos_v1:tombstone_somfunambulist",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_somfunambulist.nbt",
+        "sha256": "4553e3afacf934576b80c2a1083e1c25502204566c553689f5ca70b42aee4b71",
+        "size": [
+          7,
+          4,
+          7
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 4,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_tem_187",
+        "template": "born_in_chaos_v1:tombstone_tem187",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_tem187.nbt",
+        "sha256": "342cf1dfa42888d43a4d39022acd1b646f6ef013a5b7b84ad7d288d1e626de8b",
+        "size": [
+          9,
+          11,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:grave_the_gentleman_frog",
+        "template": "born_in_chaos_v1:tombstone_the_gentleman_frog",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_the_gentleman_frog.nbt",
+        "sha256": "095f56ef9e7dd56bbf6bc0ca67e948729ff000d93c778514d5c7dd93076474d5",
+        "size": [
+          10,
+          13,
+          9
+        ],
+        "entities": {
+          "minecraft:frog": 1
+        },
+        "special": {
+          "rotten_soil": 4,
+          "tombstone_block": 1
+        },
+        "filled": 2,
+        "stockedBlocks": {
+          "minecraft:chest": 2
+        }
+      },
+      {
+        "set": "born_in_chaos_v1:gravecarrionexe",
+        "template": "born_in_chaos_v1:tombstone_carrion_exe",
+        "nbtFile": "data/born_in_chaos_v1/structures/tombstone_carrion_exe.nbt",
+        "sha256": "7e3e4b489a578b82522aba75611227215e513aca6615407cfd43834d05d0830e",
+        "size": [
+          10,
+          7,
+          9
+        ],
+        "entities": {},
+        "special": {
+          "rotten_soil": 2,
+          "tombstone_block": 1
+        },
+        "filled": 3,
+        "stockedBlocks": {
+          "minecraft:chest": 2,
+          "minecraft:brewing_stand": 1
+        }
+      }
+    ],
+    "graveDestroyer": {
+      "trigger": "Block.onDestroyedByPlayer（玩家破坏，仅此一条钩子）",
+      "gate": "instanceof ServerPlayer",
+      "award": "born_in_chaos_v1:grave_ravager",
+      "guard": "isDone() 跳过已完成（单玩家不可重复刷经验）",
+      "noGamemodeCheck": true,
+      "advancement": {
+        "frame": "task",
+        "rewards": {
+          "experience": 10
+        },
+        "parent": "born_in_chaos_v1:bornin_chaos",
+        "criteria": [
+          "grave_ravager_0"
+        ]
+      },
+      "explosion": "不触发（无 onDestroyedByExplosion 覆写），且 survives_explosion 使爆炸不掉落墓碑。"
+    },
+    "tombstoneLoot": {
+      "type": "self-drop 1:1",
+      "condition": "minecraft:survives_explosion",
+      "fortune": false,
+      "silkTouchIrrelevant": true
+    },
+    "rottenSoil": {
+      "trigger": "Block.onDestroyedByPlayer（玩家破坏，仅此一条钩子）",
+      "gate": "checkGamemode：仅 SURVIVAL（创造不掉蛆不掉落）",
+      "branch": [
+        {
+          "roll": "Math.random()<0.25（首判）",
+          "outcome": "spawn MAGGOT（Monster，MOB_SUMMONED）",
+          "probability": "25%"
+        },
+        {
+          "roll": "Math.random()<0.25（次判）",
+          "outcome": "掉落 ROTTEN_FLESH ItemEntity（addFreshEntity，结果忽略）",
+          "probability": "18.75%"
+        },
+        {
+          "roll": "Math.random()<0.25（三判）",
+          "outcome": "掉落 BONE ItemEntity（addFreshEntity，结果忽略）",
+          "probability": "14.0625%"
+        },
+        {
+          "roll": "else",
+          "outcome": "无",
+          "probability": "42.1875%"
+        }
+      ],
+      "blockSelfDrop": "minecraft:dirt",
+      "blockSelfDropCondition": "minecraft:survives_explosion",
+      "lightEmission": 15,
+      "joinRejectedConsequence": "maggot spawn() 返回 null 时静默不召；掉落 addFreshEntity 返回 false 被忽略（丢落丢失）。"
+    }
+  },
+  "bytecodeReference": {
+    "srg": {
+      "m_5776_": "isClientSide",
+      "m_6060_": "isOnFire",
+      "m_146870_": "discard",
+      "m_146908_": "getYRot",
+      "m_146909_": "getXRot",
+      "m_146922_": "setYRot",
+      "m_146926_": "setXRot",
+      "m_5616_": "setYHeadRot",
+      "m_5618_": "setYBodyRot",
+      "m_262496_": "EntityType.spawn(ServerLevel,BlockPos,MobSpawnType)",
+      "m_7967_": "addFreshEntity",
+      "m_32010_": "setPickUpDelay",
+      "m_9236_": "Entity.level",
+      "m_8193_": "isDone",
+      "m_8219_": "getRemainingCriteria",
+      "m_135988_": "PlayerAdvancements.award",
+      "m_136041_": "ServerAdvancementManager.getAdvancement",
+      "m_8960_": "getAdvancements",
+      "m_9290_": "getGameModeForPlayer",
+      "m_7753_": "getLightBlock",
+      "f_42583_": "Items.ROTTEN_FLESH",
+      "f_42500_": "Items.BONE"
+    }
+  },
+  "lockedFingerprints": {
+    "farmTemplateSha256": "0350148f30ba94735785682d784747320ea39a7eafb1bde83add94e83e68a5b5",
+    "graveTemplateSha256": [
+      {
+        "set": "born_in_chaos_v1:grave_2003wise",
+        "sha256": "7f7566ee2bf6ad261571a7dca3da08bd9862b68457f5aec2f4506e56716694af"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_2_dling",
+        "sha256": "0cef8119fdcdd7f3613749f430ddbe2b20fd31571b45de3f4037838578e9f106"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_d_4rk_devil_x",
+        "sha256": "412aa31363b977c26e6d44b95b4d31ce7044fdd7c4fe6693792efabcd00795e3"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_darktitan",
+        "sha256": "fa49f567833609c10743560746ba93606ecdddf4462d9215166591c85946caec"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_derivas",
+        "sha256": "cdd9e6ae417e6ab0ef664370a5aa598de97b691fa6e101c55d975aa063b000ba"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_euthymia",
+        "sha256": "c779cc34aff7ba92e1f5e53a357dfb308b3b445ebe4fef5f189e387df0e30ce9"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_feral",
+        "sha256": "a79d251f7205c2cea363ce4ca13576d0ebf3a2122de303189f8fb6e97ac84725"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_fubuki_banzai",
+        "sha256": "cea053374f4a9441ccc3602ba26a70cade963acb2c87fe5fba5bfb1f04a76100"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_memesus",
+        "sha256": "758df7bf9729e6c154a2c24590451c5976f1166a0b5f4a52aa404587fb778fda"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_mike_and_rory",
+        "sha256": "08490156f9e67b5196553bc1887fe437778d028284d0251479cbc021f34bf06e"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_nino_4416",
+        "sha256": "2c04aa5164cc922c052b0aece8b64aaa2ecf7c93a55c40400e81c2ccf56cda44"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_orion",
+        "sha256": "8f5d6dfd4e279b1cf62c2653c1d1d181fbcfc0daacb2531e13c1f70e9b0d3f9e"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_petasi",
+        "sha256": "4beefe82c6d6f31700280bcf0e7c366f010471fcce888f4fcd4284911ec16733"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_plug",
+        "sha256": "4a868262f66e15a81426394922e3360b126bc51452d868e3a0300d1c75a7dd29"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_rotborne",
+        "sha256": "83329c292d913f2e287775c994c8a11340cf5fc7d7109e2884d7a7574fb63103"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_somfunambulist",
+        "sha256": "4553e3afacf934576b80c2a1083e1c25502204566c553689f5ca70b42aee4b71"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_tem_187",
+        "sha256": "342cf1dfa42888d43a4d39022acd1b646f6ef013a5b7b84ad7d288d1e626de8b"
+      },
+      {
+        "set": "born_in_chaos_v1:grave_the_gentleman_frog",
+        "sha256": "095f56ef9e7dd56bbf6bc0ca67e948729ff000d93c778514d5c7dd93076474d5"
+      },
+      {
+        "set": "born_in_chaos_v1:gravecarrionexe",
+        "sha256": "7e3e4b489a578b82522aba75611227215e513aca6615407cfd43834d05d0830e"
+      }
+    ],
+    "farmLootTableSha256": "22368e500c4d31c4e8bbcdded58e46e08b1a688fd0136ef15b2c9227b3aa488e",
+    "advancementSha256": "3876a717ed72014c7da1022ae107d832e582fe0cae76cce0b0c58064f28302c9",
+    "rottenSoilLootSha256": "2dfa73a5d3d6cdd8503592e5cad7d9dd5c0e3699a87b5556bab4524042f142b2",
+    "farmLootEntryCount": 22,
+    "soilLootSelfDrop": "minecraft:dirt"
+  }
+}
