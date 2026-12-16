@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "9779804dfca64d8591f6555438848aad8c481741",
+  "parents": [
+    "15c2bee42dd2da17c3d5001f50ac80305ced5283",
+    "3289a32dce00b1eb257f855c112c450a17b23468"
+  ],
+  "scope": "Read-only loot injection review and scoped tower observations",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "buildTask": "build --continue --offline --console=plain",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1642052,
+  "sha256": "d71baf1799ccc3c0aa76078c657f996817262c9f371727a61ba5416d52312a57",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "tests": {
+    "classes": 193,
+    "tests": 1104,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "tests": 36,
+    "failures": 0,
+    "skipped": 0,
+    "lootInjection": 17,
+    "towerResources": 14,
+    "towerComparison": 5
+  },
+  "audit": {
+    "evidence": "../loot-injection-review/loot-injection-review.json",
+    "instanceAdventureModuleEnabled": true,
+    "matchedConfigLists": 6,
+    "additionalMethodGroups": 24,
+    "reusedMethodGroups": 13,
+    "wdaTemplateFiles": 66,
+    "wdaContainerLocations": 40,
+    "tablesWithControls": 17
+  },
+  "installed": false,
+  "minecraftStarted": false,
+  "lootRulesChanged": false,
+  "remaining": [
+    "Loaded pack overrides and runtime entry availability",
+    "First open, automation and reload controls",
+    "B4 integration by source and tier"
+  ]
+}

@@ -1,0 +1,672 @@
+{
+ "schema": 2,
+ "sha256": {
+  "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+  "forge": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f",
+  "minecraft": "56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f",
+  "apotheosis": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+  "placebo": "1cdf906cfbcbb5e5be2ef1bb721f79a24b01bd2ac559c8cdbfb7693f62421571"
+ },
+ "bytecode": {
+  "checked": [
+   "chest.m_59640_",
+   "table.m_287188_",
+   "builder.m_287259_",
+   "table.m_230922_",
+   "forge.modifyLoot",
+   "context.setQueriedLootTableId",
+   "sub.m_6948_",
+   "table.m_79131_",
+   "matcher.parse",
+   "matcher.matches",
+   "convert.doApply",
+   "category.forItem",
+   "controller.createLootItem",
+   "extra.doApply",
+   "controller.createRandomLootItem",
+   "entry.lambda$static$5",
+   "entry.AffixLootEntry",
+   "entry.getDimensions",
+   "gem.doApply",
+   "pool.m_6948_",
+   "hook.doApply",
+   "warden.<clinit>",
+   "warden.doApply",
+   "config.load"
+  ],
+  "sharedTowerChecks": [
+   "dev.shadowsoffire.apotheosis.adventure.gen.ItemFrameGemsProcessor.processEntity",
+   "dev.shadowsoffire.apotheosis.adventure.gen.ItemFrameGemsProcessor.writeEntityNBT",
+   "dev.shadowsoffire.apotheosis.adventure.socket.gem.GemRegistry.createRandomGemStack",
+   "dev.shadowsoffire.apotheosis.adventure.socket.gem.GemRegistry.createGemStack",
+   "dev.shadowsoffire.placebo.reload.WeightedDynamicRegistry$IDimensional.matches",
+   "dev.shadowsoffire.placebo.reload.WeightedDynamicRegistry$IDimensional.lambda$matches$0",
+   "dev.shadowsoffire.placebo.reload.WeightedDynamicRegistry.getRandomItem (predicates and zero-luck overloads)",
+   "dev.shadowsoffire.placebo.reload.WeightedDynamicRegistry.lambda$getRandomItem$1",
+   "dev.shadowsoffire.placebo.reload.WeightedDynamicRegistry$ILuckyWeighted.wrap",
+   "dev.shadowsoffire.apotheosis.adventure.loot.LootRarity.random (base and clamp overloads)",
+   "dev.shadowsoffire.apotheosis.adventure.loot.GemLootPoolEntry.m_6948_",
+   "dev.shadowsoffire.apotheosis.adventure.loot.GemLootPoolEntry.findPlayer",
+   "dev.shadowsoffire.apotheosis.adventure.AdventureConfig.load"
+  ],
+  "defaultLists": {
+   "Equipment Type Overrides": [
+    "minecraft:iron_sword|sword",
+    "minecraft:shulker_shell|none"
+   ],
+   "Affix Item Loot Rules": [
+    "minecraft:chests.*|0.35",
+    ".*chests.*|0.3",
+    "twilightforest:structures.*|0.3"
+   ],
+   "Affix Convert Loot Rules": [
+    ".*blocks.*|0",
+    ".*|0.35"
+   ],
+   "Gem Loot Rules": [
+    "minecraft:chests.*|0.25",
+    ".*chests.*|0.20",
+    "twilightforest:structures.*|0.20"
+   ],
+   "Affix Convert Rarities": [
+    "overworld|common|rare",
+    "the_nether|uncommon|epic",
+    "the_end|rare|mythic",
+    "twilightforest:twilight_forest|uncommon|epic"
+   ],
+   "Gem Dimensional Rarities": [
+    "overworld|common|mythic",
+    "the_nether|uncommon|mythic",
+    "the_end|rare|mythic",
+    "twilightforest:twilight_forest|uncommon|mythic"
+   ]
+  }
+ },
+ "modifierList": {
+  "replace": false,
+  "entries": [
+   "apotheosis:affix_conversion",
+   "apotheosis:affix_loot",
+   "apotheosis:gems",
+   "apotheosis:affix_hook",
+   "apotheosis:warden_tendril"
+  ]
+ },
+ "templates": {
+  "merchant_campsite": {
+   "templates": 12,
+   "chests": 4,
+   "barrels": 5,
+   "withLootTable": 9,
+   "withItemsField": 0,
+   "withPresetItems": 0,
+   "withoutTable": 0,
+   "tableSlots": {
+    "dungeons_arise:chests/merchant_campsite/merchant_campsite_map": 1,
+    "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent": 3,
+    "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply": 5
+   }
+  },
+  "monastery": {
+   "templates": 20,
+   "chests": 3,
+   "barrels": 3,
+   "withLootTable": 6,
+   "withItemsField": 0,
+   "withPresetItems": 0,
+   "withoutTable": 0,
+   "tableSlots": {
+    "dungeons_arise:chests/monastery/monastery_bridges": 2,
+    "dungeons_arise:chests/monastery/monastery_barrels": 3,
+    "dungeons_arise:chests/monastery/monastery_map": 1
+   }
+  },
+  "thornborn_towers": {
+   "templates": 34,
+   "chests": 6,
+   "barrels": 19,
+   "withLootTable": 25,
+   "withItemsField": 0,
+   "withPresetItems": 0,
+   "withoutTable": 0,
+   "tableSlots": {
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels": 19,
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure": 1,
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms": 3,
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms": 2
+   }
+  }
+ },
+ "tables": {
+  "minecraft:chests/village/village_weaponsmith": {
+   "pools": 1,
+   "items": [
+    "minecraft:apple",
+    "minecraft:bread",
+    "minecraft:diamond",
+    "minecraft:diamond_horse_armor",
+    "minecraft:gold_ingot",
+    "minecraft:golden_horse_armor",
+    "minecraft:iron_boots",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_helmet",
+    "minecraft:iron_horse_armor",
+    "minecraft:iron_ingot",
+    "minecraft:iron_leggings",
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_sword",
+    "minecraft:oak_sapling",
+    "minecraft:obsidian",
+    "minecraft:saddle"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:iron_boots",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_helmet",
+    "minecraft:iron_leggings",
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_sword"
+   ]
+  },
+  "dungeons_arise:chests/merchant_campsite/merchant_campsite_map": {
+   "pools": 6,
+   "items": [
+    "minecraft:book",
+    "minecraft:charcoal",
+    "minecraft:coal",
+    "minecraft:gold_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:leather_boots",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_helmet",
+    "minecraft:leather_leggings",
+    "minecraft:map",
+    "minecraft:paper",
+    "minecraft:rose_bush",
+    "minecraft:stick",
+    "minecraft:white_wool"
+   ],
+   "subTables": [
+    "minecraft:chests/village/village_weaponsmith"
+   ],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:iron_boots",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_helmet",
+    "minecraft:iron_leggings",
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_sword",
+    "minecraft:leather_boots",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_helmet",
+    "minecraft:leather_leggings"
+   ],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "minecraft:chests/village/village_armorer": {
+   "pools": 1,
+   "items": [
+    "minecraft:bread",
+    "minecraft:emerald",
+    "minecraft:iron_helmet",
+    "minecraft:iron_ingot"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:iron_helmet"
+   ]
+  },
+  "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent": {
+   "pools": 5,
+   "items": [
+    "minecraft:bow",
+    "minecraft:charcoal",
+    "minecraft:coal",
+    "minecraft:experience_bottle",
+    "minecraft:iron_ingot",
+    "minecraft:iron_pickaxe",
+    "minecraft:rose_bush",
+    "minecraft:slime_ball",
+    "minecraft:stick",
+    "minecraft:white_wool"
+   ],
+   "subTables": [
+    "minecraft:chests/village/village_armorer"
+   ],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:bow",
+    "minecraft:iron_helmet",
+    "minecraft:iron_pickaxe"
+   ],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply": {
+   "pools": 3,
+   "items": [
+    "minecraft:baked_potato",
+    "minecraft:bamboo",
+    "minecraft:beetroot",
+    "minecraft:beetroot_soup",
+    "minecraft:carrot",
+    "minecraft:glass_bottle",
+    "minecraft:poppy",
+    "minecraft:potato",
+    "minecraft:pumpkin_pie",
+    "minecraft:stick",
+    "minecraft:suspicious_stew",
+    "minecraft:wheat"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "minecraft:chests/village/village_plains_house": {
+   "pools": 1,
+   "items": [
+    "minecraft:apple",
+    "minecraft:book",
+    "minecraft:bread",
+    "minecraft:dandelion",
+    "minecraft:emerald",
+    "minecraft:feather",
+    "minecraft:gold_nugget",
+    "minecraft:oak_sapling",
+    "minecraft:poppy",
+    "minecraft:potato"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": []
+  },
+  "dungeons_arise:chests/monastery/monastery_bridges": {
+   "pools": 3,
+   "items": [
+    "minecraft:blue_orchid",
+    "minecraft:book",
+    "minecraft:bucket",
+    "minecraft:coal",
+    "minecraft:crossbow",
+    "minecraft:emerald",
+    "minecraft:feather",
+    "minecraft:gold_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:lapis_lazuli",
+    "minecraft:leather_boots",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_helmet",
+    "minecraft:leather_leggings",
+    "minecraft:rose_bush",
+    "minecraft:slime_ball"
+   ],
+   "subTables": [
+    "minecraft:chests/village/village_plains_house"
+   ],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:crossbow",
+    "minecraft:leather_boots",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_helmet",
+    "minecraft:leather_leggings"
+   ],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "minecraft:chests/village/village_butcher": {
+   "pools": 1,
+   "items": [
+    "minecraft:beef",
+    "minecraft:coal",
+    "minecraft:emerald",
+    "minecraft:mutton",
+    "minecraft:porkchop",
+    "minecraft:wheat"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": []
+  },
+  "minecraft:chests/village/village_fisher": {
+   "pools": 1,
+   "items": [
+    "minecraft:barrel",
+    "minecraft:coal",
+    "minecraft:cod",
+    "minecraft:emerald",
+    "minecraft:salmon",
+    "minecraft:water_bucket",
+    "minecraft:wheat_seeds"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": []
+  },
+  "dungeons_arise:chests/monastery/monastery_barrels": {
+   "pools": 2,
+   "items": [
+    "minecraft:baked_potato",
+    "minecraft:bread",
+    "minecraft:brown_mushroom",
+    "minecraft:chorus_fruit",
+    "minecraft:golden_apple",
+    "minecraft:golden_carrot",
+    "minecraft:honey_bottle",
+    "minecraft:honeycomb",
+    "minecraft:milk_bucket",
+    "minecraft:mushroom_stew",
+    "minecraft:potato",
+    "minecraft:red_mushroom",
+    "minecraft:wet_sponge"
+   ],
+   "subTables": [
+    "minecraft:chests/village/village_butcher",
+    "minecraft:chests/village/village_fisher"
+   ],
+   "tags": [
+    "minecraft:fishes"
+   ],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "dungeons_arise:chests/monastery/monastery_map": {
+   "pools": 2,
+   "items": [
+    "minecraft:book",
+    "minecraft:clock",
+    "minecraft:compass",
+    "minecraft:map",
+    "minecraft:paper",
+    "minecraft:wither_rose"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels": {
+   "pools": 4,
+   "items": [
+    "minecraft:blue_orchid",
+    "minecraft:book",
+    "minecraft:bread",
+    "minecraft:chainmail_boots",
+    "minecraft:chainmail_chestplate",
+    "minecraft:chainmail_helmet",
+    "minecraft:chainmail_leggings",
+    "minecraft:coal",
+    "minecraft:crossbow",
+    "minecraft:emerald",
+    "minecraft:ender_eye",
+    "minecraft:ender_pearl",
+    "minecraft:experience_bottle",
+    "minecraft:gold_ingot",
+    "minecraft:golden_apple",
+    "minecraft:honey_bottle",
+    "minecraft:honeycomb",
+    "minecraft:iron_ingot",
+    "minecraft:lapis_lazuli",
+    "minecraft:rose_bush",
+    "minecraft:slime_ball"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:chainmail_boots",
+    "minecraft:chainmail_chestplate",
+    "minecraft:chainmail_helmet",
+    "minecraft:chainmail_leggings",
+    "minecraft:crossbow"
+   ],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "minecraft:chests/simple_dungeon": {
+   "pools": 3,
+   "items": [
+    "minecraft:beetroot_seeds",
+    "minecraft:bone",
+    "minecraft:book",
+    "minecraft:bread",
+    "minecraft:bucket",
+    "minecraft:coal",
+    "minecraft:diamond_horse_armor",
+    "minecraft:enchanted_golden_apple",
+    "minecraft:gold_ingot",
+    "minecraft:golden_apple",
+    "minecraft:golden_horse_armor",
+    "minecraft:gunpowder",
+    "minecraft:iron_horse_armor",
+    "minecraft:iron_ingot",
+    "minecraft:melon_seeds",
+    "minecraft:music_disc_13",
+    "minecraft:music_disc_cat",
+    "minecraft:music_disc_otherside",
+    "minecraft:name_tag",
+    "minecraft:pumpkin_seeds",
+    "minecraft:redstone",
+    "minecraft:rotten_flesh",
+    "minecraft:saddle",
+    "minecraft:string",
+    "minecraft:wheat"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.35,
+    "gemThreshold": 0.25
+   }
+  },
+  "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure": {
+   "pools": 6,
+   "items": [
+    "minecraft:book",
+    "minecraft:bow",
+    "minecraft:crossbow",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:experience_bottle",
+    "minecraft:glowstone_dust",
+    "minecraft:gold_ingot",
+    "minecraft:iron_boots",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_helmet",
+    "minecraft:iron_ingot",
+    "minecraft:map",
+    "minecraft:phantom_membrane",
+    "minecraft:rose_bush",
+    "minecraft:skeleton_skull"
+   ],
+   "subTables": [
+    "minecraft:chests/simple_dungeon"
+   ],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:bow",
+    "minecraft:crossbow",
+    "minecraft:iron_boots",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_helmet"
+   ],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms": {
+   "pools": 4,
+   "items": [
+    "minecraft:beetroot",
+    "minecraft:bread",
+    "minecraft:chainmail_boots",
+    "minecraft:chainmail_chestplate",
+    "minecraft:chainmail_helmet",
+    "minecraft:chainmail_leggings",
+    "minecraft:cobweb",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:glowstone_dust",
+    "minecraft:gold_ingot",
+    "minecraft:golden_carrot",
+    "minecraft:mossy_cobblestone",
+    "minecraft:quartz",
+    "minecraft:rose_bush",
+    "minecraft:stick",
+    "minecraft:string"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:chainmail_boots",
+    "minecraft:chainmail_chestplate",
+    "minecraft:chainmail_helmet",
+    "minecraft:chainmail_leggings"
+   ],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms": {
+   "pools": 4,
+   "items": [
+    "minecraft:beetroot",
+    "minecraft:birch_sapling",
+    "minecraft:bread",
+    "minecraft:chainmail_boots",
+    "minecraft:chainmail_chestplate",
+    "minecraft:chainmail_helmet",
+    "minecraft:chainmail_leggings",
+    "minecraft:cobweb",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:glowstone_dust",
+    "minecraft:gold_ingot",
+    "minecraft:golden_carrot",
+    "minecraft:iron_ingot",
+    "minecraft:quartz",
+    "minecraft:rose_bush",
+    "minecraft:stick",
+    "minecraft:string"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [],
+   "equipmentHintsIncludingChildren": [
+    "minecraft:chainmail_boots",
+    "minecraft:chainmail_chestplate",
+    "minecraft:chainmail_helmet",
+    "minecraft:chainmail_leggings"
+   ],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  },
+  "apotheosis:chests/tome_tower": {
+   "pools": 1,
+   "items": [
+    "minecraft:book",
+    "minecraft:bucket",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:gold_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:lead",
+    "minecraft:name_tag",
+    "minecraft:saddle",
+    "minecraft:slime_ball"
+   ],
+   "subTables": [],
+   "tags": [],
+   "nativeEntries": [
+    {
+     "type": "apotheosis:random_gem",
+     "weight": 80,
+     "quality": 5
+    },
+    {
+     "type": "apotheosis:random_affix_item",
+     "weight": 80,
+     "quality": 5,
+     "min_rarity": "uncommon",
+     "max_rarity": "rare"
+    }
+   ],
+   "equipmentHintsIncludingChildren": [],
+   "whenTopLevel": {
+    "conversionThreshold": 0.35,
+    "extraThreshold": 0.3,
+    "gemThreshold": 0.2
+   }
+  }
+ },
+ "affixEntries": {
+  "total": 100,
+  "conditional": 33,
+  "unrestricted": 0,
+  "pocket": 0,
+  "overworld": 17
+ },
+ "gems": {
+  "total": 21,
+  "conditional": 3,
+  "unrestricted": 13,
+  "pocket": 13,
+  "overworld": 15
+ },
+ "dimension": "dimdoors:dungeon_pockets",
+ "conversionClamp": null,
+ "gemClamp": null
+}
