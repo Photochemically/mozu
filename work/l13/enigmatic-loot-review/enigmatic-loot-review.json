@@ -1,0 +1,2429 @@
+{
+ "schema": 2,
+ "verification": {
+  "forge": {
+   "firedAtLoad": true,
+   "requiresBuiltinResource": true,
+   "canCancelEvent": true,
+   "subtableResolvesLoadedTable": true,
+   "childCallsRawLoot": true
+  },
+  "customTableDirectHandler": true,
+  "etheriumStandalone": false,
+  "annotatedItemKeys": 29,
+  "verifiedBuilders": {
+   "pools": 18,
+   "slots": 63
+  },
+  "branchChecks": {
+   "trident": [
+    "minecraft:chests/underwater_ruin_big",
+    "minecraft:chests/underwater_ruin_small"
+   ],
+   "shadowedPyramid": "minecraft:chests/desert_pyramid",
+   "scrollInsteadOfEpic": "minecraft:chests/bastion_treasure",
+   "skipEarthHeart": [
+    "minecraft:chests/underwater_ruin_big",
+    "minecraft:chests/underwater_ruin_small",
+    "minecraft:chests/pillager_outpost"
+   ],
+   "literatureReferenceEquality": "minecraft:chests/shipwreck_supply",
+   "end": "minecraft:chests/end_city_treasure"
+  },
+  "livingDropsFieldReferences": [
+   "FORBIDDEN_AXE",
+   "AVARICE_SCROLL",
+   "ASTRAL_DUST",
+   "GUARDIAN_HEART",
+   "EVIL_ESSENCE"
+  ],
+  "advancementDirectItemReferences": 0,
+  "dimdoors": {
+   "referenceCanOverride": true,
+   "lazyContainerChecksEmptyFirst": true,
+   "unpacksWithNullPlayer": true,
+   "emptyChestFallback": "dimdoors:dungeon_chest"
+  }
+ },
+ "sha256": {
+  "enigmaticlegacy": "cf8488350ccb03fdc5e1f3508a30137234b6dc85ea258b9ee37ceaa485f34024",
+  "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+  "dimdoors": "ee8193a36d07827e52d540a81d07460e3b47a0bda6366adef1873d9b02a83b52",
+  "minecraft": "56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f",
+  "forge": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f"
+ },
+ "globalLootModifier": {
+  "replace": false,
+  "entries": [
+   "enigmaticlegacy:special_loot_modifier"
+  ],
+  "special": {
+   "conditions": [],
+   "type": "enigmaticlegacy:special_loot_modifier"
+  },
+  "hasOwnLootTables": false
+ },
+ "specialLootModifierBehavior": {
+  "suspiciousTables": [
+   "minecraft:archaeology/desert_pyramid",
+   "minecraft:archaeology/desert_well",
+   "minecraft:archaeology/ocean_ruin_cold",
+   "minecraft:archaeology/ocean_ruin_warm",
+   "minecraft:archaeology/trail_ruins_common",
+   "minecraft:archaeology/trail_ruins_rare"
+  ],
+  "earthHeartChanceDefault": 0.03,
+  "markers": {
+   "requiresServerPlayer": true,
+   "vanillaChestPrefix": true,
+   "enigmaticEyeTag": true,
+   "ichorBottleTag": true,
+   "astralFruitTable": true,
+   "astralFruitCursed": true,
+   "earthHeartReplacesAll": true
+  }
+ },
+ "dungeonLootInjection": {
+  "configGate": "CustomDungeonLootEnabled",
+  "targetTablesByGroup": {
+   "getMergedAir$EarthenDungeons": [
+    "minecraft:chests/desert_pyramid",
+    "minecraft:chests/jungle_temple"
+   ],
+   "getMergedEnder$EarthenDungeons": [
+    "minecraft:chests/stronghold_corridor",
+    "minecraft:chests/stronghold_crossing"
+   ],
+   "getAirDungeons": [
+    "minecraft:chests/village/village_temple"
+   ],
+   "getEarthenDungeons": [
+    "minecraft:chests/simple_dungeon",
+    "minecraft:chests/abandoned_mineshaft",
+    "minecraft:chests/village/village_armorer"
+   ],
+   "getNetherDungeons": [
+    "minecraft:chests/nether_bridge",
+    "minecraft:chests/bastion_treasure",
+    "minecraft:chests/bastion_other",
+    "minecraft:chests/bastion_bridge",
+    "minecraft:chests/bastion_hoglin_stable",
+    "minecraft:chests/ruined_portal"
+   ],
+   "getWaterDungeons": [
+    "minecraft:chests/underwater_ruin_big",
+    "minecraft:chests/underwater_ruin_small",
+    "minecraft:chests/shipwreck_treasure",
+    "minecraft:chests/buried_treasure"
+   ],
+   "getEnderDungeons": [
+    "minecraft:chests/end_city_treasure"
+   ],
+   "getOverworldDungeons": [
+    "minecraft:chests/simple_dungeon",
+    "minecraft:chests/abandoned_mineshaft",
+    "minecraft:chests/stronghold_crossing",
+    "minecraft:chests/stronghold_corridor",
+    "minecraft:chests/desert_pyramid",
+    "minecraft:chests/jungle_temple",
+    "minecraft:chests/igloo_chest",
+    "minecraft:chests/woodland_mansion",
+    "minecraft:chests/underwater_ruin_small",
+    "minecraft:chests/underwater_ruin_big",
+    "minecraft:chests/shipwreck_supply",
+    "minecraft:chests/pillager_outpost"
+   ],
+   "getLibraries": [
+    "minecraft:chests/stronghold_library",
+    "minecraft:chests/shipwreck_map"
+   ],
+   "getBastionChests": [
+    "minecraft:chests/bastion_treasure",
+    "minecraft:chests/bastion_other",
+    "minecraft:chests/bastion_bridge",
+    "minecraft:chests/bastion_hoglin_stable"
+   ]
+  },
+  "injectionMarkers": {
+   "poolNames": [
+    "spellstones",
+    "epic",
+    "overworldLiterature",
+    "netherLiterature",
+    "endLiterature",
+    "literature",
+    "el_special",
+    "specialpyramidloot",
+    "darkest_scroll"
+   ],
+   "itemFields": {
+    "GOLEM_HEART": true,
+    "ANGEL_BLESSING": true,
+    "ICHOR_BOTTLE": true,
+    "EYE_OF_NEBULA": true,
+    "BLAZING_CORE": true,
+    "OCEAN_STONE": true,
+    "VOID_PEARL": true,
+    "IRON_RING": true,
+    "MAGNET_RING": true,
+    "UNHOLY_GRAIL": true,
+    "LORE_INSCRIBER": true,
+    "EARTH_HEART": true,
+    "DARKEST_SCROLL": true,
+    "FORBIDDEN_FRUIT": true,
+    "RECALL_POTION": true,
+    "MENDING_MIXTURE": true,
+    "ASTRAL_DUST": true,
+    "ETHERIUM_ORE": true,
+    "EXTRADIMENSIONAL_EYE": true,
+    "INSIGNIA": true,
+    "TATTERED_TOME": true,
+    "WITHERED_TOME": true,
+    "CORRUPTED_TOME": true,
+    "THICC_SCROLL": true,
+    "LORE_FRAGMENT": true,
+    "VOID_STONE": true,
+    "COMMON_POTION": true,
+    "ENIGMATIC_EYE": false,
+    "ASTRAL_FRUIT": false
+   }
+  },
+  "poolCatalog": {
+   "spellstones": {
+    "mergedAirEarthen": {
+     "rolls": [
+      -12,
+      1
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:golem_heart",
+       "weight": 35
+      },
+      {
+       "item": "enigmaticlegacy:angel_blessing",
+       "weight": 65
+      },
+      {
+       "item": "enigmaticlegacy:ichor_bottle",
+       "weight": 65
+      }
+     ]
+    },
+    "mergedEnderEarthen": {
+     "rolls": [
+      -10,
+      1
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:eye_of_nebula",
+       "weight": 35
+      },
+      {
+       "item": "enigmaticlegacy:golem_heart",
+       "weight": 65
+      }
+     ]
+    },
+    "air": {
+     "rolls": [
+      -10,
+      1
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:angel_blessing",
+       "weight": 100
+      },
+      {
+       "item": "enigmaticlegacy:ichor_bottle",
+       "weight": 100
+      }
+     ]
+    },
+    "earthen": {
+     "rolls": [
+      -20,
+      1
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:golem_heart",
+       "weight": 100
+      }
+     ]
+    },
+    "nether": {
+     "rolls": [
+      -24,
+      1
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:blazing_core",
+       "weight": 100
+      }
+     ]
+    },
+    "water": {
+     "rolls": [
+      -20,
+      1
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:ocean_stone",
+       "weight": 100
+      }
+     ]
+    },
+    "ender": {
+     "rolls": [
+      -12,
+      1
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:eye_of_nebula",
+       "weight": 90
+      },
+      {
+       "item": "enigmaticlegacy:void_pearl",
+       "weight": 10
+      }
+     ]
+    }
+   },
+   "epic": {
+    "overworld": {
+     "rolls": [
+      1,
+      2
+     ],
+     "entries": [
+      {
+       "item": "minecraft:iron_pickaxe",
+       "weight": 10,
+       "enchant": [
+        20,
+        30
+       ],
+       "damage": [
+        0.8,
+        1
+       ]
+      },
+      {
+       "item": "minecraft:iron_axe",
+       "weight": 10,
+       "enchant": [
+        20,
+        30
+       ],
+       "damage": [
+        0.8,
+        1
+       ]
+      },
+      {
+       "item": "minecraft:iron_sword",
+       "weight": 10,
+       "enchant": [
+        20,
+        30
+       ],
+       "damage": [
+        0.8,
+        1
+       ]
+      },
+      {
+       "item": "minecraft:iron_shovel",
+       "weight": 10,
+       "enchant": [
+        20,
+        30
+       ],
+       "damage": [
+        0.8,
+        1
+       ]
+      },
+      {
+       "item": "minecraft:bow",
+       "weight": 10,
+       "enchant": [
+        20,
+        30
+       ],
+       "damage": [
+        0.8,
+        1
+       ]
+      },
+      {
+       "item": "enigmaticlegacy:iron_ring",
+       "weight": 20
+      },
+      {
+       "item": "enigmaticlegacy:common_potion",
+       "weight": 20,
+       "potion": "haste"
+      },
+      {
+       "item": "enigmaticlegacy:magnet_ring",
+       "weight": 8
+      },
+      {
+       "item": "enigmaticlegacy:unholy_grail",
+       "weight": 1
+      },
+      {
+       "item": "enigmaticlegacy:lore_inscriber",
+       "weight": 5
+      },
+      {
+       "item": "minecraft:clock",
+       "weight": 10
+      },
+      {
+       "item": "minecraft:compass",
+       "weight": 10
+      },
+      {
+       "item": "minecraft:emerald",
+       "weight": 20,
+       "count": [
+        1,
+        4
+       ]
+      },
+      {
+       "item": "minecraft:slime_ball",
+       "weight": 20,
+       "count": [
+        2,
+        10
+       ]
+      },
+      {
+       "item": "minecraft:leather",
+       "weight": 35,
+       "count": [
+        3,
+        8
+       ]
+      },
+      {
+       "item": "minecraft:pumpkin_pie",
+       "weight": 25,
+       "count": [
+        4,
+        16
+       ]
+      },
+      {
+       "item": "enigmaticlegacy:earth_heart",
+       "weight": 7,
+       "except": [
+        "waterDungeons",
+        "pillager_outpost"
+       ]
+      }
+     ]
+    },
+    "nether": {
+     "rolls": [
+      1,
+      2
+     ],
+     "entries": [
+      {
+       "item": "minecraft:golden_pickaxe",
+       "weight": 10,
+       "enchant": [
+        25,
+        30
+       ],
+       "damage": [
+        1,
+        1
+       ]
+      },
+      {
+       "item": "minecraft:golden_axe",
+       "weight": 10,
+       "enchant": [
+        25,
+        30
+       ],
+       "damage": [
+        1,
+        1
+       ]
+      },
+      {
+       "item": "minecraft:golden_sword",
+       "weight": 10,
+       "enchant": [
+        25,
+        30
+       ],
+       "damage": [
+        1,
+        1
+       ]
+      },
+      {
+       "item": "minecraft:golden_shovel",
+       "weight": 10,
+       "enchant": [
+        25,
+        30
+       ],
+       "damage": [
+        1,
+        1
+       ]
+      },
+      {
+       "item": "enigmaticlegacy:void_stone",
+       "weight": 8
+      },
+      {
+       "item": "minecraft:emerald",
+       "weight": 30,
+       "count": [
+        2,
+        7
+       ]
+      },
+      {
+       "item": "minecraft:wither_rose",
+       "weight": 25,
+       "count": [
+        1,
+        4
+       ]
+      },
+      {
+       "item": "minecraft:ghast_tear",
+       "weight": 10,
+       "count": [
+        1,
+        2
+       ]
+      },
+      {
+       "item": "minecraft:lava_bucket",
+       "weight": 30
+      },
+      {
+       "item": "minecraft:potion",
+       "weight": 15,
+       "potion": "long_fire_resistance"
+      },
+      {
+       "item": "enigmaticlegacy:forbidden_fruit",
+       "weight": 4,
+       "only": "bastionChests"
+      }
+     ]
+    },
+    "end": {
+     "rolls": [
+      1,
+      2
+     ],
+     "entries": [
+      {
+       "item": "minecraft:ender_pearl",
+       "weight": 40,
+       "count": [
+        2,
+        5
+       ]
+      },
+      {
+       "item": "minecraft:ender_eye",
+       "weight": 20,
+       "count": [
+        1,
+        2
+       ]
+      },
+      {
+       "item": "minecraft:glistering_melon_slice",
+       "weight": 30,
+       "count": [
+        1,
+        4
+       ]
+      },
+      {
+       "item": "minecraft:golden_carrot",
+       "weight": 30,
+       "count": [
+        1,
+        4
+       ]
+      },
+      {
+       "item": "minecraft:phantom_membrane",
+       "weight": 25,
+       "count": [
+        3,
+        7
+       ]
+      },
+      {
+       "item": "minecraft:enchanting_table",
+       "weight": 10
+      },
+      {
+       "item": "minecraft:cake",
+       "weight": 15
+      },
+      {
+       "item": "minecraft:end_crystal",
+       "weight": 7
+      },
+      {
+       "item": "enigmaticlegacy:lore_inscriber",
+       "weight": 10
+      },
+      {
+       "item": "enigmaticlegacy:recall_potion",
+       "weight": 15
+      },
+      {
+       "item": "enigmaticlegacy:mending_mixture",
+       "weight": 40
+      },
+      {
+       "item": "enigmaticlegacy:astral_dust",
+       "weight": 85,
+       "count": [
+        1,
+        4
+       ]
+      },
+      {
+       "item": "enigmaticlegacy:etherium_ore",
+       "weight": 60,
+       "count": [
+        1,
+        2
+       ]
+      },
+      {
+       "item": "enigmaticlegacy:extradimensional_eye",
+       "weight": 20
+      }
+     ]
+    }
+   },
+   "literature": {
+    "overworld": {
+     "rolls": [
+      -7,
+      2
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:tattered_tome",
+       "weight": 100,
+       "revelation": [
+        [
+         1,
+         3
+        ],
+        [
+         50,
+         500
+        ]
+       ]
+      }
+     ]
+    },
+    "nether": {
+     "rolls": [
+      -7,
+      2
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:withered_tome",
+       "weight": 100,
+       "revelation": [
+        [
+         1,
+         3
+        ],
+        [
+         100,
+         700
+        ]
+       ]
+      }
+     ]
+    },
+    "end": {
+     "rolls": [
+      -7,
+      2
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:corrupted_tome",
+       "weight": 100,
+       "revelation": [
+        [
+         1,
+         4
+        ],
+        [
+         200,
+         1000
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "libraries": {
+    "elSpecial": {
+     "rolls": [
+      2,
+      3
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:thicc_scroll",
+       "weight": 20,
+       "count": [
+        2,
+        6
+       ]
+      },
+      {
+       "item": "enigmaticlegacy:lore_fragment",
+       "weight": 10,
+       "count": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    "literature": {
+     "rolls": [
+      -4,
+      3
+     ],
+     "entries": [
+      {
+       "item": "enigmaticlegacy:tattered_tome",
+       "weight": 100,
+       "revelation": [
+        [
+         1,
+         3
+        ],
+        [
+         50,
+         500
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "underwaterElSpecial": {
+    "rolls": [
+     -5,
+     1
+    ],
+    "entries": [
+     {
+      "item": "minecraft:trident",
+      "weight": 1,
+      "enchant": [
+       15,
+       40
+      ],
+      "damage": [
+       0.5,
+       1
+      ]
+     }
+    ]
+   },
+   "specialPyramidLoot": {
+    "rolls": [
+     -7,
+     1
+    ],
+    "entries": [
+     {
+      "item": "enigmaticlegacy:insignia",
+      "weight": 100
+     }
+    ]
+   },
+   "darkestScroll": {
+    "rolls": [
+     0,
+     1
+    ],
+    "entries": [
+     {
+      "item": "enigmaticlegacy:darkest_scroll",
+      "weight": 100,
+      "count": [
+       1,
+       1
+      ]
+     }
+    ]
+   }
+  },
+  "note": "仅当对应表被执行且池成功挂入时有效。epic 抽 1~2 次，法石成抽率为 1/(2-a)，区域文献为 2/10，书库文献为 3/8。"
+ },
+ "wda": {
+  "crossReference": {
+   "targetTables": [
+    "minecraft:chests/abandoned_mineshaft",
+    "minecraft:chests/bastion_bridge",
+    "minecraft:chests/bastion_hoglin_stable",
+    "minecraft:chests/bastion_other",
+    "minecraft:chests/bastion_treasure",
+    "minecraft:chests/buried_treasure",
+    "minecraft:chests/desert_pyramid",
+    "minecraft:chests/end_city_treasure",
+    "minecraft:chests/igloo_chest",
+    "minecraft:chests/jungle_temple",
+    "minecraft:chests/nether_bridge",
+    "minecraft:chests/pillager_outpost",
+    "minecraft:chests/ruined_portal",
+    "minecraft:chests/shipwreck_map",
+    "minecraft:chests/shipwreck_supply",
+    "minecraft:chests/shipwreck_treasure",
+    "minecraft:chests/simple_dungeon",
+    "minecraft:chests/stronghold_corridor",
+    "minecraft:chests/stronghold_crossing",
+    "minecraft:chests/stronghold_library",
+    "minecraft:chests/underwater_ruin_big",
+    "minecraft:chests/underwater_ruin_small",
+    "minecraft:chests/village/village_armorer",
+    "minecraft:chests/village/village_temple",
+    "minecraft:chests/woodland_mansion"
+   ],
+   "wdaTableCount": 131,
+   "templates": 819,
+   "distinctWdaTables": 57,
+   "samples": {
+    "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent": {
+     "child": "minecraft:chests/village/village_armorer",
+     "hit": 1,
+     "total": 1
+    },
+    "dungeons_arise:chests/plague_asylum/plague_asylum_potions": {
+     "child": "minecraft:chests/nether_bridge",
+     "hit": 1,
+     "total": 1
+    },
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure": {
+     "child": "minecraft:chests/simple_dungeon",
+     "hit": 1,
+     "total": 1
+    },
+    "dungeons_arise:chests/bandit_towers/bandit_towers_barrels": {
+     "child": "minecraft:chests/desert_pyramid",
+     "hit": 1,
+     "total": 38
+    },
+    "dungeons_arise:chests/bandit_towers/bandit_towers_normal": {
+     "child": "minecraft:chests/desert_pyramid",
+     "hit": 1,
+     "total": 38
+    }
+   },
+   "repairs": [
+    {
+     "original": "dungeons_arise:chests/desert_city_small",
+     "substitute": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+     "slots": 1,
+     "targets": [
+      "minecraft:chests/desert_pyramid"
+     ]
+    },
+    {
+     "original": "dungeons_arise:chests/desert_city_medium",
+     "substitute": "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+     "slots": 2,
+     "targets": []
+    },
+    {
+     "original": "dungeons_arise:chests/desert_city_big",
+     "substitute": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+     "slots": 2,
+     "targets": [
+      "minecraft:chests/desert_pyramid"
+     ]
+    },
+    {
+     "original": "dungeons_arise:chests/illager_fortress_small",
+     "substitute": "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+     "slots": 2,
+     "targets": []
+    },
+    {
+     "original": "dungeons_arise:chests/mushroom_village/mushroom_village_weaponry",
+     "substitute": "dungeons_arise:chests/mushroom_house/mushroom_house_normal",
+     "slots": 1,
+     "targets": []
+    },
+    {
+     "original": "dungeons_arise:chests/mushroom_house/mushroom_house_barrel",
+     "substitute": "dungeons_arise:chests/mushroom_house/mushroom_house_barrels",
+     "slots": 1,
+     "targets": []
+    }
+   ],
+   "subtableRefs": {
+    "minecraft:chests/nether_bridge": [
+     "chests/aviary/aviary_barrels.json",
+     "chests/aviary/aviary_normal.json",
+     "chests/aviary/aviary_treasure.json",
+     "chests/heavenly_challenger/heavenly_challenger_normal.json",
+     "chests/heavenly_challenger/heavenly_challenger_supply.json",
+     "chests/heavenly_challenger/heavenly_challenger_theater.json",
+     "chests/heavenly_challenger/heavenly_challenger_treasure.json",
+     "chests/heavenly_conqueror/heavenly_conqueror_barrels.json",
+     "chests/heavenly_conqueror/heavenly_conqueror_normal.json",
+     "chests/heavenly_conqueror/heavenly_conqueror_treasure.json",
+     "chests/heavenly_rider/heavenly_rider_barrels.json",
+     "chests/heavenly_rider/heavenly_rider_normal.json",
+     "chests/heavenly_rider/heavenly_rider_treasure.json",
+     "chests/plague_asylum/plague_asylum_potions.json"
+    ],
+    "minecraft:chests/desert_pyramid": [
+     "chests/bandit_towers/bandit_towers_barrels.json",
+     "chests/bandit_towers/bandit_towers_normal.json",
+     "chests/bandit_towers/bandit_towers_rooms.json",
+     "chests/bandit_towers/bandit_towers_treasure.json",
+     "chests/bandit_village/bandit_village_barrels.json",
+     "chests/bandit_village/bandit_village_normal.json",
+     "chests/bandit_village/bandit_village_tents.json",
+     "chests/ceryneian_hind/ceryneian_hind_treasure.json",
+     "chests/shiraz_palace/shiraz_palace_elite.json",
+     "chests/shiraz_palace/shiraz_palace_gardens.json",
+     "chests/shiraz_palace/shiraz_palace_normal.json",
+     "chests/shiraz_palace/shiraz_palace_supply.json"
+    ],
+    "minecraft:chests/bastion_other": [
+     "chests/foundry/foundry_lava_pit.json",
+     "chests/foundry/foundry_normal.json"
+    ],
+    "minecraft:chests/simple_dungeon": [
+     "chests/foundry/foundry_passage_exterior.json",
+     "chests/illager_fort/illager_fort_normal.json",
+     "chests/infested_temple/infested_temple_room_bookshelf.json",
+     "chests/infested_temple/infested_temple_room_forge.json",
+     "chests/infested_temple/infested_temple_room_garden.json",
+     "chests/infested_temple/infested_temple_room_normal.json",
+     "chests/infested_temple/infested_temple_room_supply.json",
+     "chests/infested_temple/infested_temple_room_table.json",
+     "chests/jungle_tree_house/jungle_tree_house_barrels.json",
+     "chests/jungle_tree_house/jungle_tree_house_normal.json",
+     "chests/plague_asylum/plague_asylum_treasure.json",
+     "chests/shiraz_palace/shiraz_palace_towers.json",
+     "chests/small_blimp/small_blimp_treasure.json",
+     "chests/thornborn_towers/thornborn_towers_top_treasure.json"
+    ],
+    "minecraft:chests/bastion_hoglin_stable": [
+     "chests/foundry/foundry_passage_normal.json"
+    ],
+    "minecraft:chests/bastion_treasure": [
+     "chests/foundry/foundry_treasure.json"
+    ],
+    "minecraft:chests/abandoned_mineshaft": [
+     "chests/giant_mushroom/red_giant_mushroom.json",
+     "chests/giant_mushroom/twin_giant_mushroom.json",
+     "chests/mines_treasure_big.json",
+     "chests/mines_treasure_medium.json",
+     "chests/mining_system/mining_system_treasure.json",
+     "chests/mushroom_mines/mushroom_mines_barrels.json",
+     "chests/mushroom_mines/mushroom_mines_treasure.json"
+    ],
+    "minecraft:chests/pillager_outpost": [
+     "chests/illager_campsite/illager_campsite_map.json",
+     "chests/illager_campsite/illager_campsite_tent.json"
+    ],
+    "minecraft:chests/woodland_mansion": [
+     "chests/illager_fort/illager_fort_treasure.json",
+     "chests/jungle_tree_house/jungle_tree_house_barrels.json",
+     "chests/jungle_tree_house/jungle_tree_house_normal.json",
+     "chests/plague_asylum/plague_asylum_treasure.json",
+     "chests/shiraz_palace/shiraz_palace_library.json"
+    ],
+    "minecraft:chests/jungle_temple": [
+     "chests/jungle_tree_house/jungle_tree_house_treasure.json"
+    ],
+    "minecraft:chests/village/village_armorer": [
+     "chests/merchant_campsite/merchant_campsite_tent.json"
+    ]
+   },
+   "matchedTemplates": {
+    "dungeons_arise:bandit_towers": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+      "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+      "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+      "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+     ]
+    },
+    "dungeons_arise:bandit_village": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/bandit_village/bandit_village_barrels",
+      "dungeons_arise:chests/bandit_village/bandit_village_normal",
+      "dungeons_arise:chests/bandit_village/bandit_village_tents"
+     ]
+    },
+    "dungeons_arise:ceryneian_hind": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure"
+     ]
+    },
+    "dungeons_arise:giant_mushroom": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/giant_mushroom/red_giant_mushroom",
+      "dungeons_arise:chests/giant_mushroom/twin_giant_mushroom"
+     ]
+    },
+    "dungeons_arise:illager_campsite": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/illager_campsite/illager_campsite_map",
+      "dungeons_arise:chests/illager_campsite/illager_campsite_tent"
+     ]
+    },
+    "dungeons_arise:illager_fort": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/illager_fort/illager_fort_normal",
+      "dungeons_arise:chests/illager_fort/illager_fort_treasure"
+     ]
+    },
+    "dungeons_arise:infested_temple": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf",
+      "dungeons_arise:chests/infested_temple/infested_temple_room_forge",
+      "dungeons_arise:chests/infested_temple/infested_temple_room_garden",
+      "dungeons_arise:chests/infested_temple/infested_temple_room_normal",
+      "dungeons_arise:chests/infested_temple/infested_temple_room_supply",
+      "dungeons_arise:chests/infested_temple/infested_temple_room_table"
+     ]
+    },
+    "dungeons_arise:jungle_tree_house": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+      "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+      "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure"
+     ]
+    },
+    "dungeons_arise:merchant_campsite": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent"
+     ]
+    },
+    "dungeons_arise:mushroom_mines": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/mines_treasure_big",
+      "dungeons_arise:chests/mines_treasure_medium"
+     ]
+    },
+    "dungeons_arise:plague_asylum": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+      "dungeons_arise:chests/plague_asylum/plague_asylum_treasure"
+     ]
+    },
+    "dungeons_arise:shiraz_palace": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+     ]
+    },
+    "dungeons_arise:small_blimp": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/small_blimp/small_blimp_treasure"
+     ]
+    },
+    "dungeons_arise:thornborn_towers": {
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tables": [
+      "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure"
+     ]
+    }
+   },
+   "directHits": {
+    "minecraft:chests/stronghold_library": [
+     "illager_hall/illager_hall_tower_part_0.nbt"
+    ]
+   },
+   "unresolved": {
+    "dungeons_arise:chests/desert_city_small": {
+     "bandit_towers/bandit_towers_crossing_0.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        15,
+        14,
+        4
+       ]
+      ],
+      "referencedByPools": [
+       "bandit/bandit_towers/bandit_towers_crossing",
+       "bandit/bandit_towers/bandit_towers_start"
+      ]
+     }
+    },
+    "dungeons_arise:chests/desert_city_medium": {
+     "bandit_towers/bandit_towers_crossing_1.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        15,
+        9,
+        13
+       ]
+      ],
+      "referencedByPools": [
+       "bandit/bandit_towers/bandit_towers_crossing",
+       "bandit/bandit_towers/bandit_towers_start"
+      ]
+     },
+     "bandit_towers/bandit_towers_part_0.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        25,
+        3,
+        18
+       ]
+      ],
+      "referencedByPools": [
+       "bandit/bandit_towers/bandit_towers_main"
+      ]
+     }
+    },
+    "dungeons_arise:chests/desert_city_big": {
+     "bandit_towers/bandit_towers_part_0.nbt": {
+      "slots": 2,
+      "localPositions": [
+       [
+        4,
+        2,
+        16
+       ],
+       [
+        12,
+        2,
+        4
+       ]
+      ],
+      "referencedByPools": [
+       "bandit/bandit_towers/bandit_towers_main"
+      ]
+     }
+    },
+    "orion_structures:chests/greenwood_towers/greenwood_towers_barrels": {
+     "greenwood_towers/greenwood_towers_part_0.nbt": {
+      "slots": 6,
+      "localPositions": [
+       [
+        24,
+        12,
+        16
+       ],
+       [
+        16,
+        18,
+        25
+       ],
+       [
+        15,
+        24,
+        24
+       ],
+       [
+        16,
+        24,
+        23
+       ],
+       [
+        19,
+        24,
+        26
+       ],
+       [
+        26,
+        24,
+        19
+       ]
+      ],
+      "referencedByPools": []
+     }
+    },
+    "orion_structures:chests/greenwood_towers/greenwood_towers_treasure": {
+     "greenwood_towers/greenwood_towers_part_0.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        20,
+        39,
+        20
+       ]
+      ],
+      "referencedByPools": []
+     }
+    },
+    "dungeons_arise:chests/illager_fortress_small": {
+     "illager_fort/illager_fort_part_0.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        19,
+        17,
+        10
+       ]
+      ],
+      "referencedByPools": [
+       "fortified/illager_fort/illager_fort_main"
+      ]
+     },
+     "illager_fort/illager_fort_part_1.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        18,
+        17,
+        11
+       ]
+      ],
+      "referencedByPools": [
+       "fortified/illager_fort/illager_fort_main"
+      ]
+     }
+    },
+    "dungeons_arise:chests/pillager_palace_treasure": {
+     "illager_hall/illager_hall_bridge_0.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        15,
+        8,
+        15
+       ]
+      ],
+      "referencedByPools": [
+       "fortified/illager_hall/illager_hall_bridges"
+      ]
+     },
+     "illager_hall/illager_hall_tower_main_part_0.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        21,
+        27,
+        21
+       ]
+      ],
+      "referencedByPools": [
+       "fortified/illager_hall/illager_hall_towers"
+      ]
+     },
+     "illager_hall/illager_hall_tower_part_0.nbt": {
+      "slots": 4,
+      "localPositions": [
+       [
+        8,
+        0,
+        8
+       ],
+       [
+        12,
+        0,
+        22
+       ],
+       [
+        23,
+        10,
+        23
+       ],
+       [
+        11,
+        13,
+        11
+       ]
+      ],
+      "referencedByPools": [
+       "fortified/illager_hall/illager_hall_tower_parts",
+       "fortified/illager_hall/illager_hall_towers"
+      ]
+     }
+    },
+    "dungeons_arise:chests/house_tower_treasure": {
+     "illager_hall/illager_hall_tower_part_0.nbt": {
+      "slots": 2,
+      "localPositions": [
+       [
+        22,
+        0,
+        8
+       ],
+       [
+        16,
+        10,
+        7
+       ]
+      ],
+      "referencedByPools": [
+       "fortified/illager_hall/illager_hall_tower_parts",
+       "fortified/illager_hall/illager_hall_towers"
+      ]
+     }
+    },
+    "dungeons_arise:chests/pillager_palace_supply": {
+     "illager_hall/illager_hall_tower_part_0.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        23,
+        10,
+        22
+       ]
+      ],
+      "referencedByPools": [
+       "fortified/illager_hall/illager_hall_tower_parts",
+       "fortified/illager_hall/illager_hall_towers"
+      ]
+     }
+    },
+    "dungeons_arise:chests/mushroom_village/mushroom_village_weaponry": {
+     "mushroom_house/mushroom_house_bottom_3.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        8,
+        1,
+        13
+       ]
+      ],
+      "referencedByPools": [
+       "fungi/mushroom_house/mushroom_house_main",
+       "fungi/mushroom_house/mushroom_house_start"
+      ]
+     }
+    },
+    "dungeons_arise:chests/mushroom_house/mushroom_house_barrel": {
+     "mushroom_house/mushroom_house_bottom_3.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        11,
+        1,
+        8
+       ]
+      ],
+      "referencedByPools": [
+       "fungi/mushroom_house/mushroom_house_main",
+       "fungi/mushroom_house/mushroom_house_start"
+      ]
+     }
+    },
+    "dungeons_arise:chests/mushroom_village/mushroom_village_normal": {
+     "mushroom_village_old/mushroom_village_house_5.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        6,
+        1,
+        3
+       ]
+      ],
+      "referencedByPools": []
+     },
+     "mushroom_village_old/mushroom_village_house_7.nbt": {
+      "slots": 1,
+      "localPositions": [
+       [
+        2,
+        1,
+        4
+       ]
+      ],
+      "referencedByPools": []
+     }
+    }
+   }
+  },
+  "catalog": {
+   "enabled": false,
+   "nativeTargets": [
+    "dimdoors:dungeon/cage_monolithless",
+    "dimdoors:dungeon/chain_t"
+   ],
+   "wdaCount": 29,
+   "entries": [
+    {
+     "id": "abandoned_temple",
+     "target": "dungeons_arise:abandoned_temple",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "bandit_towers",
+     "target": "dungeons_arise:bandit_towers",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "bandit_village",
+     "target": "dungeons_arise:bandit_village",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "bathhouse",
+     "target": "dungeons_arise:bathhouse",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "ceryneian_hind",
+     "target": "dungeons_arise:ceryneian_hind",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1352,
+      59488,
+      40898,
+      96668,
+      7436
+     ]
+    },
+    {
+     "id": "coliseum",
+     "target": "dungeons_arise:coliseum",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "fishing_hut",
+     "target": "dungeons_arise:fishing_hut",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "giant_mushroom",
+     "target": "dungeons_arise:giant_mushroom",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "greenwood_pub",
+     "target": "dungeons_arise:greenwood_pub",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "illager_campsite",
+     "target": "dungeons_arise:illager_campsite",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "illager_fort",
+     "target": "dungeons_arise:illager_fort",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "illager_windmill",
+     "target": "dungeons_arise:illager_windmill",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "infested_temple",
+     "target": "dungeons_arise:infested_temple",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1352,
+      59488,
+      40898,
+      96668,
+      7436
+     ]
+    },
+    {
+     "id": "jungle_tree_house",
+     "target": "dungeons_arise:jungle_tree_house",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "lighthouse",
+     "target": "dungeons_arise:lighthouse",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "mechanical_nest",
+     "target": "dungeons_arise:mechanical_nest",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "merchant_campsite",
+     "target": "dungeons_arise:merchant_campsite",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "monastery",
+     "target": "dungeons_arise:monastery",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "mushroom_house",
+     "target": "dungeons_arise:mushroom_house",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "mushroom_mines",
+     "target": "dungeons_arise:mushroom_mines",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "mushroom_village",
+     "target": "dungeons_arise:mushroom_village",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "plague_asylum",
+     "target": "dungeons_arise:plague_asylum",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1352,
+      59488,
+      40898,
+      96668,
+      7436
+     ]
+    },
+    {
+     "id": "scorched_mines",
+     "target": "dungeons_arise:scorched_mines",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "shiraz_palace",
+     "target": "dungeons_arise:shiraz_palace",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      507,
+      27885,
+      22308,
+      61347,
+      5577
+     ]
+    },
+    {
+     "id": "small_blimp",
+     "target": "dungeons_arise:small_blimp",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "small_prairie_house",
+     "target": "dungeons_arise:small_prairie_house",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    },
+    {
+     "id": "thornborn_towers",
+     "target": "dungeons_arise:thornborn_towers",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      507,
+      27885,
+      22308,
+      61347,
+      5577
+     ]
+    },
+    {
+     "id": "typhon",
+     "target": "dungeons_arise:typhon",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      780,
+      29172,
+      15015,
+      30888,
+      2002
+     ]
+    },
+    {
+     "id": "wishing_well",
+     "target": "dungeons_arise:wishing_well",
+     "tiers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tierWeights": [
+      1430,
+      38610,
+      15015,
+      23166,
+      1144
+     ]
+    }
+   ]
+  }
+ },
+ "dimdoors": {
+  "schematics": 125,
+  "elTargetHits": {
+   "minecraft:chests/end_city_treasure": [
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/ruins_oh_no.schem",
+    "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem"
+   ],
+   "minecraft:chests/desert_pyramid": [
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/small_desert.schem"
+   ],
+   "minecraft:chests/shipwreck_treasure": [
+    "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/cage_monolithless.schem"
+   ],
+   "minecraft:chests/buried_treasure": [
+    "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/smile_6.schem",
+    "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/trap_rib_tunnel.schem"
+   ]
+  },
+  "ddOwn": {
+   "dimdoors:dungeon_chest": [
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/broken_pillars.schem",
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/buggy_top_entry.schem",
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/door_totem_ruins.schem",
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/heart_of_disorder.schem",
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/hot_suspense.schem",
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/jump_pass.schem",
+    "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/small_pond.schem",
+    "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/upwards_t_treasure.schem",
+    "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/white_fabric_maze.schem",
+    "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem"
+   ],
+   "dimdoors:dimdoors_dungeon": [
+    "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/ruins_pressure_plate_riddle.schem",
+    "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/ruins_target_practise.schem"
+   ]
+  },
+  "placements": {
+   "dimdoors:dungeon_chest": [
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/broken_pillars.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      20,
+      1,
+      18
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/broken_pillars.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      17,
+      1,
+      21
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/broken_pillars.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      23,
+      1,
+      21
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/broken_pillars.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      20,
+      1,
+      24
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/buggy_top_entry.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      33,
+      5,
+      9
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/door_totem_ruins.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      20,
+      5,
+      32
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/heart_of_disorder.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      33,
+      9,
+      44
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/heart_of_disorder.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      8,
+      18,
+      50
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/heart_of_disorder.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      54,
+      18,
+      56
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/heart_of_disorder.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      54,
+      23,
+      10
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/heart_of_disorder.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      8,
+      26,
+      9
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/hot_suspense.schem",
+     "block": "minecraft:barrel",
+     "pos": [
+      19,
+      7,
+      19
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/jump_pass.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      7,
+      4,
+      23
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/jump_pass.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      11,
+      6,
+      0
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/small_pond.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      15,
+      2,
+      18
+     ]
+    },
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/small_pond.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      16,
+      2,
+      18
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/upwards_t_treasure.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      19,
+      16,
+      23
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/white_fabric_maze.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      10,
+      5,
+      9
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      13,
+      5,
+      20
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      13,
+      5,
+      22
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      13,
+      5,
+      24
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      8,
+      5,
+      25
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      10,
+      5,
+      25
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      12,
+      5,
+      25
+     ]
+    }
+   ],
+   "minecraft:chests/end_city_treasure": [
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/ruins_oh_no.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      21,
+      7,
+      9
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      13,
+      5,
+      19
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      13,
+      5,
+      21
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      13,
+      5,
+      23
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      7,
+      5,
+      25
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      9,
+      5,
+      25
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/lab/lab_experimentation.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      11,
+      5,
+      25
+     ]
+    }
+   ],
+   "minecraft:chests/desert_pyramid": [
+    {
+     "file": "resourcepacks/classic/data/dimdoors/pockets/schematic/classic/ruins/small_desert.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      15,
+      5,
+      18
+     ]
+    }
+   ],
+   "minecraft:chests/shipwreck_treasure": [
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/cage_monolithless.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      3,
+      1,
+      1
+     ]
+    }
+   ],
+   "dimdoors:dimdoors_dungeon": [
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/ruins_pressure_plate_riddle.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      4,
+      8,
+      18
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/ruins_target_practise.schem",
+     "block": "minecraft:trapped_chest",
+     "pos": [
+      13,
+      5,
+      23
+     ]
+    }
+   ],
+   "minecraft:chests/buried_treasure": [
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/smile_6.schem",
+     "block": "minecraft:chest",
+     "pos": [
+      7,
+      1,
+      4
+     ]
+    },
+    {
+     "file": "resourcepacks/default/data/dimdoors/pockets/schematic/dungeon/trap_rib_tunnel.schem",
+     "block": "minecraft:trapped_chest",
+     "pos": [
+      21,
+      9,
+      3
+     ]
+    }
+   ]
+  },
+  "unresolved": [
+   "dimdoors:dimdoors_dungeon"
+  ],
+  "generators": {
+   "dungeon/cage_monolithless": {
+    "setupLoot": true,
+    "refs": [
+     "minecraft:chests/shipwreck_treasure"
+    ]
+   },
+   "dungeon/chain_t": {
+    "setupLoot": null,
+    "refs": []
+   },
+   "dungeon/upwards_t_treasure": {
+    "setupLoot": true,
+    "refs": [
+     "dimdoors:dungeon_chest"
+    ]
+   },
+   "lab/lab_experimentation": {
+    "setupLoot": null,
+    "refs": [
+     "minecraft:chests/end_city_treasure",
+     "dimdoors:dungeon_chest",
+     "minecraft:chests/end_city_treasure",
+     "dimdoors:dungeon_chest",
+     "minecraft:chests/end_city_treasure",
+     "dimdoors:dungeon_chest",
+     "minecraft:chests/end_city_treasure",
+     "dimdoors:dungeon_chest",
+     "minecraft:chests/end_city_treasure",
+     "dimdoors:dungeon_chest",
+     "minecraft:chests/end_city_treasure",
+     "dimdoors:dungeon_chest"
+    ]
+   }
+  },
+  "elSlots": 11
+ }
+}

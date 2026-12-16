@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "ff99e6b5792336613e80a663ebdf4714c2c9b8ea",
+  "parents": [
+    "473377d706eab6bf9d299909e464aee8e1797e47",
+    "475cf346270d9c8f4dd384531170c01466be7acd"
+  ],
+  "validationMode": "offline",
+  "sourceAudit": "../enigmatic-loot-review/enigmatic-loot-review.json",
+  "previousBridgeBuild": "wda-loot-repair-build.json",
+  "environment": {
+    "java": "17.0.20.1",
+    "node": "26.13.1",
+    "forge": "1.20.1-47.4.10",
+    "enigmaticLegacy": "2.30.1",
+    "wda": "2.1.58",
+    "dimdoors": "5.4.4"
+  },
+  "checks": {
+    "config": "node work/l13/enigmatic-loot-review/audit-enigmatic-loot.cjs --write --check-config",
+    "enabledItemKeys": 29,
+    "customDungeonLootEnabled": true,
+    "customLootEarthHeartChance": 0.03,
+    "builders": 18,
+    "slots": 63,
+    "vanillaTables": 25,
+    "wdaTablesWithChildPath": 57,
+    "distinctReferencedTargets": 11,
+    "substituteTemplateSitesWithPath": 3,
+    "dimdoorsDirectTemplateSites": 11,
+    "dimdoorsUnresolvedIds": [
+      "dimdoors:dimdoors_dungeon"
+    ]
+  },
+  "node": {
+    "command": "node --test work/l13/enigmatic-loot-review/audit-enigmatic-loot.test.cjs work/l13/wda-loot-repair.test.cjs",
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0
+  },
+  "gradle": {
+    "tasks": "build verifyTechSupplies --continue --offline --console=plain",
+    "result": "BUILD SUCCESSFUL",
+    "reobfJar": "executed",
+    "verifyTechSuppliesNamed": "passed",
+    "verifyTechSuppliesSrg": "passed",
+    "compileJava": "UP-TO-DATE",
+    "test": "UP-TO-DATE",
+    "verifiedExistingXml": {
+      "classes": 196,
+      "tests": 1123,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1677271,
+  "sha256": "b294d451be2423df858a21901b90f982e4fcfe7a65f6fcc1dbe1f6b6d257b19d",
+  "catalogJsonUnchanged": 33,
+  "techPilotPackBundled": false,
+  "installed": false,
+  "minecraftStarted": false,
+  "runtimeAccepted": false
+}
