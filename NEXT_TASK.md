@@ -4,10 +4,10 @@
 
 [农场与墓碑](work/l13/farm-grave-review/REPORT.md)维持原地生成。后续合测有现成样本时再核对农夫补货、转化后实际入场、机械手与真人触发差异、已取物品跨重载状态。不为此单开游戏。
 
-[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已接入首召互斥、[两次换形](work/l13/audit/pumpkin-chain-build.json)、[仆从及二代召唤](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)，见[仆从离线回执](work/l13/audit/pumpkin-followers-build.json)。[爵士](work/l13/pumpkin-review/REPORT.md)和[领主](work/l13/pumpkin-lord-review/REPORT.md)已分别核对原件。下一批按顺序处理以下工作。
+[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已接入首召互斥、[两次换形](work/l13/audit/pumpkin-chain-build.json)、[仆从及二代召唤](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)，见[仆从离线回执](work/l13/audit/pumpkin-followers-build.json)。[爵士](work/l13/pumpkin-review/REPORT.md)和[领主](work/l13/pumpkin-lord-review/REPORT.md)已分别核对原件。[首领位移和范围再生](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-isolation)已接入，待建筑合测。下一批按顺序处理以下工作。
 
-1. 下一批先核对两条链受击、卡墙及岩浆脱困的落脚点和完整包围盒。跨袋、未加载或无支撑就留在安全原位。范围治疗只允许同一实例和阵营，仆从归属沿用父代记录，不按最近实体推断。
-2. 处理船、魔壤直写、闪电和延迟爆炸，明确战马与无头实体的残留策略。合测时核对同场限额、二代召唤、重载与同刻多次保存开销。不要为单项另开游戏。
+1. 优先核对受击过程中移除船、运输船和强制下船的调用边界，再覆盖脚下魔壤直写和后续破坏。保留玩家财物与普通世界原有行为，不能因取消破坏而跳过换形或召唤。
+2. 处理闪电和延迟爆炸，明确战马与无头实体的残留策略。合测时核对同场限额、二代召唤、重载与同刻多次保存开销。不要为单项另开游戏。
 3. 分支独立判定最终死亡，验证取消死亡、原生掉落与存档回退。不得依据首召、后继加入或玩家进度写击败或补发奖励。首召 `CLAIMED`、阶段 `PENDING` 和达到上限的 `REFUSED` 均不可盲目重召。保留部分入列、致命一击和重载顺序的实机对照，保护与结算齐备后并入建筑合测。
 
 2026-12-15 [汉化与合入状态](PROGRESS.md#zh-review-20261215)、[堡垒试点进度](PROGRESS.md#fort-sites-20261215)和[构建回执](work/l13/audit/fort-encounter-sites-build.json)。十种特殊怪物（P1 四种、P2 三种、P3 三种）均已离线接入受控预算，全部未安装。上次隔离安装记录为 `9949769`。正式池、自然入口均关闭，生产目录未引入十种特殊怪物。

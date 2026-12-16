@@ -19,7 +19,9 @@ import org.dimdev.dimdoors.world.ModDimensions;
 public final class PumpkinFollowers {
     private static final String MARK="expedition_bridge:pumpkin_minion";
 
-    private static PortalRecord member(ServerLevel level,Mob mob) {
+    static boolean marked(Entity e){return e.getPersistentData().contains(MARK);}
+
+    static PortalRecord member(ServerLevel level,Mob mob) {
         var mark=mob.getPersistentData().getCompound(MARK);
         if(PumpkinPhases.marked(mob) || !mark.hasUUID("Root") || !mark.hasUUID("Parent"))return null;
         var portal=PumpkinPhases.checkedPortal(level,mob,mark);

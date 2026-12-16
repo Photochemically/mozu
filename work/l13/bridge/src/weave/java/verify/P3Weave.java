@@ -97,8 +97,9 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             var explosion=provider.getClassNode("fuzs.mutantmonsters.world.level.MutatedExplosion");
             requireOrder(explosion,"m_46061_","m_46081_","onExplosionDetonate");
         }
-        verifyPumpkins(provider,tx,env,bic,named);
-        verifyFollowers(provider,tx,env,bic,named);
+        var isolation=verifyIsolation(provider,tx,env,bic,named);
+        verifyPumpkins(isolation,bic,named);
+        verifyFollowers(provider,tx,env,bic,named,isolation);
         int total=0;
         for(var item:checks.entrySet()){
             var cls=provider.getClassNode(item.getKey(),false);
@@ -176,22 +177,106 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         System.out.println((named?"P3 named lightning + firelight verified ":"P3 verified ")+checks.size()+" targets, "+total+" calls");
     }
 
-    /** The named control renames only the two invocation targets on copies of the pinned BiC nodes. */
-    private static void verifyPumpkins(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
-                                       String bic,boolean named)throws Exception {
+    private record Path(String procedure,int moves,int probes,String... entities) {}
+    private static final List<Path> PATHS=List.of(
+            new Path("SerPumpkinheadPi",4,7,"SirPumpkinhead"),
+            new Path("SerPumpkinheadG",2,0,"SirPumpkinhead"),
+            new Path("SerPumpkinheadWTel",4,14,"SirPumpkinheadWithoutHorse"),
+            new Path("WithoutHorseP",2,0,"SirPumpkinheadWithoutHorse"),
+            new Path("HeadlesP",2,0,"LordTheHeadless","SirTheHeadless"),
+            new Path("PumpkinheadTel",4,3,"Pumpkinhead"),
+            new Path("PumpkinheadPriObnovlieniiTaktaSushchnosti",2,0,"Pumpkinhead"),
+            new Path("FelsteedPar",2,0,"LordsFelsteed","Felsteed"),
+            new Path("LordPumpkinheadPriRanieniiSushchnosti",4,13,"LordPumpkinhead"),
+            new Path("LordPumpkinheadPriObnovlieniiTikaSushchnosti",2,0,"LordPumpkinhead"),
+            new Path("LordPumpkinheadhit",4,11,"LordPumpkinheadWithoutaHorse"),
+            new Path("LordPumpkinheadTic",2,0,"LordPumpkinheadWithoutaHorse"),
+            new Path("LordPumpkinheadHeadhit",4,9,"LordPumpkinheadHead"),
+            new Path("LordPumpkinheadHeadPriObnovlieniiTikaSushchnosti",1,0,"LordPumpkinheadHead"),
+            new Path("MrsPumpkinPriObnovlieniiTikaSushchnosti",0,0,"MrsPumpkin"));
+    private static final String EXEC="(Lnet/minecraft/world/level/LevelAccessor;DDDLnet/minecraft/world/entity/Entity;)V";
+
+    /** Transform each shared split/hit node once. The existing split and summon audits inspect that same output. */
+    private static Map<String,ClassNode> verifyIsolation(IClassBytecodeProvider provider,IMixinTransformer tx,
+            MixinEnvironment env,String bic,boolean named)throws Exception {
+        var result=new HashMap<String,ClassNode>();
+        int movement=0,probes=0,regen=0,links=0;
+        for(var path:PATHS) {
+            String name=bic+"procedures."+path.procedure+"Procedure";
+            ClassNode cls=provider.getClassNode(name,false);
+            for(var entity:path.entities) {
+                var parent=provider.getClassNode(bic+"entity."+entity+"Entity",false);
+                var tick=parent.methods.stream().filter(m->m.name.equals(path.moves==4?"m_6469_":"m_6075_")).findFirst().orElseThrow();
+                int linked=0;
+                for(var ins:tick.instructions)if(ins instanceof MethodInsnNode c && c.owner.equals(cls.name)
+                        && c.name.equals("execute") && c.desc.equals(EXEC)) {
+                    if(!(c.getPrevious() instanceof VarInsnNode load) || load.getOpcode()!=Opcodes.ALOAD || load.var!=0)
+                        throw new AssertionError("Unexpected caller entity "+entity);
+                    linked++;
+                }
+                if(linked!=1)throw new AssertionError("Missing pumpkin callback "+entity+" "+name);
+                links++;
+            }
+            if(path.moves==0)requireOrder(cls,"execute","m_82400_","m_6443_","m_7292_","m_8767_","m_8767_");
+            var execute=cls.methods.stream().filter(m->m.name.equals("execute") && m.desc.equals(EXEC)).findFirst().orElseThrow();
+            if(path.moves!=4 && path.moves!=0 && Arrays.stream(execute.instructions.toArray())
+                    .anyMatch(i->i instanceof MethodInsnNode c && c.name.equals("m_146870_")))
+                requireOrder(cls,"execute","m_21223_","m_146870_","m_262496_","m_262496_");
+            int moves=0,reads=0,heals=0;
+            for(var ins:execute.instructions)if(ins instanceof MethodInsnNode c) {
+                if(c.name.equals("m_6021_")) {moves++;if(named)c.name="teleportTo";}
+                if(path.probes>0 && c.name.equals("m_8055_")) {reads++;if(named)c.name="getBlockState";}
+                if(path.moves==0 && c.name.equals("m_7292_")) {heals++;if(named)c.name="addEffect";}
+                if(c.name.equals("m_262496_")) {
+                    if(!(c.getPrevious() instanceof FieldInsnNode f) || !f.name.equals("MOB_SUMMONED"))
+                        throw new AssertionError("Unexpected summon reason "+name);
+                    if(named)c.name="spawn";
+                }
+                if(named && c.name.equals("m_146870_"))c.name="discard";
+            }
+            if(moves!=path.moves || reads!=path.probes || heals!=(path.moves==0?1:0)
+                    || !tx.transformClass(env,name,cls) || result.put(name,cls)!=null)
+                throw new AssertionError("Unexpected pumpkin isolation targets "+name);
+            String suffix=named?"Dev":"";
+            int leftMoves=moves,leftReads=reads,leftHeals=heals;
+            for(var m:cls.methods) {
+                if(m.name.contains("expedition$") || m.name.equals("execute"))
+                    new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
+                if(!m.name.equals("execute"))continue;
+                for(var i:m.instructions)if(i instanceof MethodInsnNode c) {
+                    if(c.name.equals("m_6021_") || c.name.equals("teleportTo")
+                            || reads>0 && (c.name.equals("m_8055_") || c.name.equals("getBlockState"))
+                            || heals>0 && (c.name.equals("m_7292_") || c.name.equals("addEffect")))
+                        throw new AssertionError("Unredirected instruction "+name+" "+c.name);
+                    if(c.name.endsWith("expedition$pumpkinMove"+suffix))leftMoves--;
+                    else if(c.name.endsWith("expedition$pumpkinProbe"+suffix))leftReads--;
+                    else if(c.name.endsWith("expedition$pumpkinRegen"+suffix))leftHeals--;
+                    else continue;
+                    if(!c.owner.equals(cls.name) || cls.methods.stream().noneMatch(h->h.name.equals(c.name) && h.desc.equals(c.desc)))
+                        throw new AssertionError("Missing isolation handler "+name);
+                }
+            }
+            if(leftMoves!=0 || leftReads!=0 || leftHeals!=0)throw new AssertionError("Incomplete isolation "+name);
+            if(moves>0)requireOrder(cls,"expedition$pumpkinMove"+suffix,"move");
+            if(reads>0)requireOrder(cls,"expedition$pumpkinProbe"+suffix,"probe");
+            if(heals>0) {
+                requireOrder(cls,"expedition$pumpkinRegen"+suffix,"regenerate");
+                requireOrder(cls,"execute","m_6443_","expedition$pumpkinRegen"+suffix,"m_8767_","m_8767_");
+            }
+            movement+=moves;probes+=reads;regen+=heals;
+        }
+        System.out.println("Pumpkin isolation "+(named?"named control":"SRG")+" verified "+links+" callbacks, "
+                +result.size()+" targets, "+movement+" moves, "+probes+" probes, "+regen+" regeneration");
+        return result;
+    }
+
+    private static void verifyPumpkins(Map<String,ClassNode> isolation,String bic,boolean named)throws Exception {
         String discard=named?"discard":"m_146870_",spawn=named?"spawn":"m_262496_";
         String child=named?"expedition$splitChildDev":"expedition$splitChild";
         for(String procedure:List.of("SerPumpkinheadG","WithoutHorseP",
                 "LordPumpkinheadPriObnovlieniiTikaSushchnosti","LordPumpkinheadTic")) {
             String name=bic+"procedures."+procedure+"Procedure";
-            var cls=provider.getClassNode(name,false);
-            var method=cls.methods.stream().filter(m->m.name.equals("execute")).findFirst().orElseThrow();
-            requireOrder(cls,"execute","m_21223_","m_146870_","m_262496_","m_262496_");
-            if(named)for(var i:method.instructions)if(i instanceof MethodInsnNode c) {
-                if(c.name.equals("m_146870_"))c.name=discard;
-                if(c.name.equals("m_262496_"))c.name=spawn;
-            }
-            if(!tx.transformClass(env,name,cls))throw new AssertionError("No transformation "+name);
+            var cls=Objects.requireNonNull(isolation.get(name),name);
             requireOrder(cls,"execute","m_21223_","expedition$prepareSplit",discard,child,child);
             requireOrder(cls,"expedition$prepareSplit","allowDiscard","cancel");
             requireOrder(cls,child,"nativeResult");
@@ -207,7 +292,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                         throw new AssertionError("Missing handler "+c.name);
                     if(c.name.endsWith("expedition$prepareSplit"))gates++;
                     else if(c.name.endsWith(child))children++;
-                    else throw new AssertionError("Unexpected hook "+c.name);
+                    else if(!c.name.contains("expedition$pumpkinMove"))throw new AssertionError("Unexpected hook "+c.name);
                 }
             }
             if(gates!=1 || children!=2)throw new AssertionError("Incomplete pumpkin hooks "+name);
@@ -216,7 +301,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
     }
 
     private static void verifyFollowers(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
-                                        String bic,boolean named)throws Exception {
+                                        String bic,boolean named,Map<String,ClassNode> isolation)throws Exception {
         record Source(String entity,String procedure,int count) {}
         var sources=List.of(new Source("SirPumpkinhead","SerPumpkinheadPi",2),
                 new Source("SirPumpkinheadWithoutHorse","SerPumpkinheadWTel",1),
@@ -254,8 +339,10 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                 nativeCalls++;
                 if(named)c.name="spawn";
             }
-            if(nativeCalls!=source.count() || !tx.transformClass(env,name,cls))
-                throw new AssertionError("Missing native summon targets "+name);
+            if(nativeCalls!=source.count())throw new AssertionError("Missing native summon targets "+name);
+            if(death) {
+                if(!tx.transformClass(env,name,cls))throw new AssertionError("No transformation "+name);
+            } else cls=Objects.requireNonNull(isolation.get(name),name);
             requireOrder(cls,handler,"spawn");
             int redirected=0;
             for(var m:cls.methods) {

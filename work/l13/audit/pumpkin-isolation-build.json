@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "2dcbbc4",
+  "scope": "bic_pumpkin_v native hit teleports, escape teleports, pre-move hit probes and Mrs Pumpkin regeneration only",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "validationMode": "offline",
+  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --offline --no-daemon --console=plain --continue",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1585231,
+  "sha256": "cc6c06ecd16471031460668bb9026f9453771fdb89c824fbb369f78fb58acdaa",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "validationRuns": {
+    "initialDomain": 9,
+    "initialPumpkin": 56,
+    "finalPumpkinTests": {
+      "PumpkinPilotTest": 4,
+      "PumpkinChainTest": 14,
+      "PumpkinIsolationTest": 10,
+      "PumpkinMinionsTest": 16,
+      "PumpkinTriggerTest": 10,
+      "PumpkinFollowersTest": 1,
+      "PumpkinPhaseAdmissionTest": 2
+    }
+  },
+  "weave": {
+    "mappings": [
+      "SRG",
+      "named call-site control"
+    ],
+    "source": "Born in Chaos 1.7.5",
+    "callbacks": 17,
+    "targets": 15,
+    "moves": 39,
+    "preliminaryBlockReads": 57,
+    "regeneration": 1,
+    "sharedTickProcedures": [
+      "HeadlesP",
+      "FelsteedPar"
+    ],
+    "moveSites": [
+      {
+        "procedure": "SerPumpkinheadPi",
+        "moves": 4,
+        "guardedHitReads": 7
+      },
+      {
+        "procedure": "SerPumpkinheadG",
+        "moves": 2,
+        "guardedHitReads": 0
+      },
+      {
+        "procedure": "SerPumpkinheadWTel",
+        "moves": 4,
+        "guardedHitReads": 14
+      },
+      {
+        "procedure": "WithoutHorseP",
+        "moves": 2,
+        "guardedHitReads": 0
+      },
+      {
+        "procedure": "HeadlesP",
+        "moves": 2,
+        "guardedHitReads": 0
+      },
+      {
+        "procedure": "PumpkinheadTel",
+        "moves": 4,
+        "guardedHitReads": 3
+      },
+      {
+        "procedure": "PumpkinheadPriObnovlieniiTaktaSushchnosti",
+        "moves": 2,
+        "guardedHitReads": 0
+      },
+      {
+        "procedure": "FelsteedPar",
+        "moves": 2,
+        "guardedHitReads": 0
+      },
+      {
+        "procedure": "LordPumpkinheadPriRanieniiSushchnosti",
+        "moves": 4,
+        "guardedHitReads": 13
+      },
+      {
+        "procedure": "LordPumpkinheadPriObnovlieniiTikaSushchnosti",
+        "moves": 2,
+        "guardedHitReads": 0
+      },
+      {
+        "procedure": "LordPumpkinheadhit",
+        "moves": 4,
+        "guardedHitReads": 11
+      },
+      {
+        "procedure": "LordPumpkinheadTic",
+        "moves": 2,
+        "guardedHitReads": 0
+      },
+      {
+        "procedure": "LordPumpkinheadHeadhit",
+        "moves": 4,
+        "guardedHitReads": 9
+      },
+      {
+        "procedure": "LordPumpkinheadHeadPriObnovlieniiTikaSushchnosti",
+        "moves": 1,
+        "guardedHitReads": 0
+      }
+    ],
+    "healingProcedure": "MrsPumpkinPriObnovlieniiTikaSushchnosti",
+    "phaseTargets": 4,
+    "phaseCalls": 12,
+    "followerTargets": 6,
+    "followerCalls": 17,
+    "playerControls": 2,
+    "p2Targets": 12,
+    "p2Calls": 22,
+    "p3OtherTargets": 8,
+    "p3OtherCalls": 15,
+    "p3NamedTargets": 2,
+    "p3NamedCalls": 4,
+    "cageNamedTargets": 4,
+    "cageNamedLinks": 10,
+    "cageSrgTargets": 9,
+    "cageSrgLinks": 19
+  },
+  "installed": false,
+  "gameStarted": false,
+  "runtimeTested": false,
+  "notVerified": [
+    "Live landing, chunk boundary behaviour and stuck or lava escape outcomes",
+    "Actual health change, team isolation and reloaded members in an integrated server",
+    "Boat removal, block changes, lightning, delayed explosions and final defeat remain separate tasks"
+  ],
+  "notes": [
+    "Only the selected instruction names on copied native classes are changed in the named control.",
+    "Dedicated P2 and P3 runs check targets that the reduced cage classpath cannot resolve."
+  ],
+  "totals": {
+    "classes": 188,
+    "tests": 1057,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "build": "SUCCESS"
+}
