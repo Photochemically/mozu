@@ -4,11 +4,10 @@
 
 [农场与墓碑](work/l13/farm-grave-review/REPORT.md)维持原地生成。后续合测有现成样本时再核对农夫补货、转化后实际入场、机械手与真人触发差异、已取物品跨重载状态。不为此单开游戏。
 
-[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已接入首召互斥、[两次换形](work/l13/audit/pumpkin-chain-build.json)、[仆从及二代召唤](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)，见[仆从离线回执](work/l13/audit/pumpkin-followers-build.json)。[爵士](work/l13/pumpkin-review/REPORT.md)和[领主](work/l13/pumpkin-lord-review/REPORT.md)已分别核对原件。[首领位移和范围再生](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-isolation)已接入，待建筑合测。下一批按顺序处理以下工作。
+[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已接入首召互斥、[两次换形](work/l13/audit/pumpkin-chain-build.json)、[仆从及二代召唤](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)，见[仆从离线回执](work/l13/audit/pumpkin-followers-build.json)。[爵士](work/l13/pumpkin-review/REPORT.md)和[领主](work/l13/pumpkin-lord-review/REPORT.md)已分别核对原件。[首领位移和范围再生](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-isolation)及[船与魔壤保护](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-property)已接入，待建筑合测。下一批按顺序处理以下工作。
 
-1. 优先核对受击过程中移除船、运输船和强制下船的调用边界，再覆盖脚下魔壤直写和后续破坏。保留玩家财物与普通世界原有行为，不能因取消破坏而跳过换形或召唤。
-2. 处理闪电和延迟爆炸，明确战马与无头实体的残留策略。合测时核对同场限额、二代召唤、重载与同刻多次保存开销。不要为单项另开游戏。
-3. 分支独立判定最终死亡，验证取消死亡、原生掉落与存档回退。不得依据首召、后继加入或玩家进度写击败或补发奖励。首召 `CLAIMED`、阶段 `PENDING` 和达到上限的 `REFUSED` 均不可盲目重召。保留部分入列、致命一击和重载顺序的实机对照，保护与结算齐备后并入建筑合测。
+1. 处理闪电和延迟爆炸，明确战马与无头实体的残留策略。合测时核对同场限额、二代召唤、重载与同刻多次保存开销。不要为单项另开游戏。
+2. 分支独立判定最终死亡，验证取消死亡、原生掉落与存档回退。不得依据首召、后继加入或玩家进度写击败或补发奖励。首召 `CLAIMED`、阶段 `PENDING` 和达到上限的 `REFUSED` 均不可盲目重召。保留部分入列、致命一击和重载顺序的实机对照，保护与结算齐备后并入建筑合测。
 
 2026-12-15 [汉化与合入状态](PROGRESS.md#zh-review-20261215)、[堡垒试点进度](PROGRESS.md#fort-sites-20261215)和[构建回执](work/l13/audit/fort-encounter-sites-build.json)。十种特殊怪物（P1 四种、P2 三种、P3 三种）均已离线接入受控预算，全部未安装。上次隔离安装记录为 `9949769`。正式池、自然入口均关闭，生产目录未引入十种特殊怪物。
 
@@ -18,7 +17,7 @@
 2. [萤火复核](work/l13/firewell-review/REPORT.md)随 P3 合测。先对照格挡与未格挡的受击者，再用整石和悬空对照死亡写火、LAVA 粒子、全局与实例计数和客户端残火。火井常驻怪、熔岩与箱子另验。爆破工对照袋内及跨界方块、实体伤害与门设备。未产生有效尝试时列作未覆盖。保留双人、重启和其他 Forge 监听器的联合验收。
 3. [14 份简中资源](work/integration/localization/HANDOFF.md#合测)随堡垒、商队、瞭望塔、黑暗塔与特殊怪物合测。检查 Curios 栏位和页码、神化与属性面板、手册动态参数、WDA 原译及切回英文。另有 [35 条暂缓译文](work/integration/localization/COVERAGE.md#后续批次)需取得实际调用证据。正式客户端不要求寻找 GeckoLib 示例。
 4. 十种特殊怪均已出隔离：如后续发现新的不安全路径，可恢复隔离并记录原因与替代方案，不得降低安全标准。生产名册、正式价格与等级仍未定，等固定门实机结论后再写入。
-5. [四扇 BiC 验收门](work/l13/EXTERNAL_STRUCTURES.md#下次合测)合测[商队](work/l13/caravan-review/REPORT.md)混合实体、双箱和预装物品，另查常驻小丑起始血量、首次受击强化与死亡召唤实际入场。再查瞭望塔楼梯与五箱、三笼实际刷怪、外围返回及重载不刷新。两塔各在靠近原笼前启动观测，停表后按实例导出，再开下一窗。塔顶区分观察到的首个怪种、延迟重置、换怪及实际加入。黑暗塔另查八笼和九箱、塔顶可达性、召唤共享额度与跨袋隔离。首领第一阶段受致命伤必须转阶段，第二阶段重载后继续，最终死亡只记一次，重进不复活。
+5. [四扇 BiC 验收门](work/l13/EXTERNAL_STRUCTURES.md#下次合测)合测[商队](work/l13/caravan-review/REPORT.md)混合实体、双箱和预装物品，另查常驻小丑起始血量、首次受击强化与死亡召唤实际入场。再查[瞭望塔](work/l13/lookout-review/REPORT.md)楼梯、五箱和八个有货木桶、外围返回及重载不刷新。核对 25 层高档箱与 34 层基础箱。记录守门骑士格挡及死亡召唤，分开测腐烂僵尸低血、致命伤与侵染重叠，追踪后代实际加入和峰值。三笼分点观测，只有不安之魂的两处绑定原笼适配地理判断。两塔各在靠近原笼前启动观测，停表后按实例导出，再开下一窗。塔顶区分观察到的首个怪种、延迟重置、换怪及实际加入。黑暗塔另查八笼和九箱、塔顶可达性、召唤共享额度与跨袋隔离。首领第一阶段受致命伤必须转阶段，第二阶段重载后继续，最终死亡只记一次，重进不复活。
 6. [神化四塔](work/l13/EXTERNAL_STRUCTURES.md#神化塔合测)先用针叶塔核对四框、宝石和箱顶书架，取走部分物品后复核重入与重载。繁茂塔查藤蔓入口，主塔和沙塔另查陷阱与沙塔展示框背衬。
 
 ## 三图修复后的接力顺序

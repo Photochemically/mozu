@@ -41,6 +41,19 @@ public final class PumpkinIsolation {
                 && follower.kind()!=PumpkinMinions.Kind.BOMB && follower.kind().type.equals(targetType);
     }
 
+    /** Property protection survives a split, bomb discard, or missing entity tag. Never authorize
+     * a destructive callback merely because the actor is no longer a live combatant. */
+    public static boolean protectProperty(boolean tracked,PortalRecord from,PortalRecord at) {
+        return tracked || PumpkinTrigger.pilot(from) || PumpkinTrigger.pilot(at);
+    }
+
+    /** Only the Lord branch has a boat curse. Check the actual recipient, not the closest player. */
+    public static boolean canCurse(PortalRecord from,UUID boss,String type,PortalRecord to,UUID player) {
+        return from==to && activeBoss(from,boss,type)
+                && from.pumpkin().claim().branch()==PumpkinTrigger.Branch.LORD
+                && PocketMovement.active(from,player);
+    }
+
     public enum Cell { OPEN, SUPPORT, BLOCKED }
     @FunctionalInterface public interface Probe { Cell at(int x,int y,int z); }
     @FunctionalInterface public interface Chunks { boolean loaded(int chunkX,int chunkZ); }

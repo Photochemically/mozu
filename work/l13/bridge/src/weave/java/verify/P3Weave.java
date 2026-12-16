@@ -98,6 +98,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             requireOrder(explosion,"m_46061_","m_46081_","onExplosionDetonate");
         }
         var isolation=verifyIsolation(provider,tx,env,bic,named);
+        PumpkinPropertyWeave.verify(provider,tx,env,bic,named,isolation);
         verifyPumpkins(isolation,bic,named);
         verifyFollowers(provider,tx,env,bic,named,isolation);
         int total=0;
@@ -177,7 +178,11 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         System.out.println((named?"P3 named lightning + firelight verified ":"P3 verified ")+checks.size()+" targets, "+total+" calls");
     }
 
-    private record Path(String procedure,int moves,int probes,String... entities) {}
+    private record Path(String procedure,int moves,int probes,String... entities) {
+        boolean hit(){return moves==4 || procedure.equals("LordTheHeadlessPriRanieniiSushchnosti")
+                || procedure.equals("LordsFelsteedPriRanieniiSushchnosti");}
+        boolean regen(){return procedure.startsWith("MrsPumpkin");}
+    }
     private static final List<Path> PATHS=List.of(
             new Path("SerPumpkinheadPi",4,7,"SirPumpkinhead"),
             new Path("SerPumpkinheadG",2,0,"SirPumpkinhead"),
@@ -193,6 +198,9 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             new Path("LordPumpkinheadTic",2,0,"LordPumpkinheadWithoutaHorse"),
             new Path("LordPumpkinheadHeadhit",4,9,"LordPumpkinheadHead"),
             new Path("LordPumpkinheadHeadPriObnovlieniiTikaSushchnosti",1,0,"LordPumpkinheadHead"),
+            new Path("LordTheHeadlessPriRanieniiSushchnosti",0,0,"LordTheHeadless"),
+            new Path("LordsFelsteedPriRanieniiSushchnosti",0,0,"LordsFelsteed"),
+            new Path("PumpkinBombPriObnovlieniiTikaSushchnosti",0,0,"PumpkinBomb"),
             new Path("MrsPumpkinPriObnovlieniiTikaSushchnosti",0,0,"MrsPumpkin"));
     private static final String EXEC="(Lnet/minecraft/world/level/LevelAccessor;DDDLnet/minecraft/world/entity/Entity;)V";
 
@@ -206,7 +214,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             ClassNode cls=provider.getClassNode(name,false);
             for(var entity:path.entities) {
                 var parent=provider.getClassNode(bic+"entity."+entity+"Entity",false);
-                var tick=parent.methods.stream().filter(m->m.name.equals(path.moves==4?"m_6469_":"m_6075_")).findFirst().orElseThrow();
+                var tick=parent.methods.stream().filter(m->m.name.equals(path.hit()?"m_6469_":"m_6075_")).findFirst().orElseThrow();
                 int linked=0;
                 for(var ins:tick.instructions)if(ins instanceof MethodInsnNode c && c.owner.equals(cls.name)
                         && c.name.equals("execute") && c.desc.equals(EXEC)) {
@@ -217,16 +225,17 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                 if(linked!=1)throw new AssertionError("Missing pumpkin callback "+entity+" "+name);
                 links++;
             }
-            if(path.moves==0)requireOrder(cls,"execute","m_82400_","m_6443_","m_7292_","m_8767_","m_8767_");
+            if(path.regen())requireOrder(cls,"execute","m_82400_","m_6443_","m_7292_","m_8767_","m_8767_");
             var execute=cls.methods.stream().filter(m->m.name.equals("execute") && m.desc.equals(EXEC)).findFirst().orElseThrow();
             if(path.moves!=4 && path.moves!=0 && Arrays.stream(execute.instructions.toArray())
                     .anyMatch(i->i instanceof MethodInsnNode c && c.name.equals("m_146870_")))
                 requireOrder(cls,"execute","m_21223_","m_146870_","m_262496_","m_262496_");
+            if(!path.regen())PumpkinPropertyWeave.prepare(execute,named);
             int moves=0,reads=0,heals=0;
             for(var ins:execute.instructions)if(ins instanceof MethodInsnNode c) {
                 if(c.name.equals("m_6021_")) {moves++;if(named)c.name="teleportTo";}
                 if(path.probes>0 && c.name.equals("m_8055_")) {reads++;if(named)c.name="getBlockState";}
-                if(path.moves==0 && c.name.equals("m_7292_")) {heals++;if(named)c.name="addEffect";}
+                if(path.regen() && c.name.equals("m_7292_")) {heals++;if(named)c.name="addEffect";}
                 if(c.name.equals("m_262496_")) {
                     if(!(c.getPrevious() instanceof FieldInsnNode f) || !f.name.equals("MOB_SUMMONED"))
                         throw new AssertionError("Unexpected summon reason "+name);
@@ -234,7 +243,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                 }
                 if(named && c.name.equals("m_146870_"))c.name="discard";
             }
-            if(moves!=path.moves || reads!=path.probes || heals!=(path.moves==0?1:0)
+            if(moves!=path.moves || reads!=path.probes || heals!=(path.regen()?1:0)
                     || !tx.transformClass(env,name,cls) || result.put(name,cls)!=null)
                 throw new AssertionError("Unexpected pumpkin isolation targets "+name);
             String suffix=named?"Dev":"";
@@ -292,7 +301,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                         throw new AssertionError("Missing handler "+c.name);
                     if(c.name.endsWith("expedition$prepareSplit"))gates++;
                     else if(c.name.endsWith(child))children++;
-                    else if(!c.name.contains("expedition$pumpkinMove"))throw new AssertionError("Unexpected hook "+c.name);
+                    else if(!c.name.contains("expedition$pumpkinMove") && !c.name.contains("expedition$pumpkinSoil"))throw new AssertionError("Unexpected hook "+c.name);
                 }
             }
             if(gates!=1 || children!=2)throw new AssertionError("Incomplete pumpkin hooks "+name);
@@ -374,7 +383,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                 +" targets, "+total+" calls, 2 controls");
     }
 
-    private static void requireOrder(ClassNode cls,String method,String... calls) {
+    static void requireOrder(ClassNode cls,String method,String... calls) {
         for(var m:cls.methods)if(m.name.endsWith(method)) {
             int index=0;
             for(var i:m.instructions)if(i instanceof MethodInsnNode c && c.name.endsWith(calls[index])) {

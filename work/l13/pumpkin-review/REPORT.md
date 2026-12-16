@@ -2,7 +2,7 @@
 
 2026-12-15，离线审查。对应 Born in Chaos 1.7.5、Forge 1.20.1-47.4.10 和 Create 6.0.8。[机器证据](pumpkin-review.json)记录五份原件指纹。[审查入口](audit-pumpkin-review.cjs)、[调用链核对](verify-pumpkin-paths.cjs)和[回归用例](audit-pumpkin-review.test.cjs)可复核结论。
 
-**暂缓正式接入。** 保持主世界原生成与现有入口规则。下文记录 BiC 原件。[后续隔离验收门](../EXTERNAL_STRUCTURES.md#pumpkin-altar)已接管首次召唤、药剂扣除与两次换形，尚未实机。保留原掉落，禁止因查不到显式资源字符串就补发奖励。
+**暂缓正式接入。** 保持主世界原生成与现有入口规则。下文记录 BiC 原件。[后续隔离验收门](../EXTERNAL_STRUCTURES.md#pumpkin-altar)已接管首次召唤、药剂扣除与两次换形，并接入[船与魔壤保护](../EXTERNAL_STRUCTURES.md#pumpkin-property)，尚未实机。保留原掉落，禁止因查不到显式资源字符串就补发奖励。
 
 ## 结构和触发面
 

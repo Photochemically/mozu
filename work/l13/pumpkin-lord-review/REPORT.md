@@ -2,7 +2,7 @@
 
 2026-12-16 · [机器证据](pumpkin-lord-review.json) · [核查脚本](audit-pumpkin-lord.cjs) · [反例测试](audit-pumpkin-lord.test.cjs) · [爵士对照](../pumpkin-review/REPORT.md)
 
-核对了清单锁定的 Born in Chaos 1.7.5 和 Forge 1.20.1-47.4.10 SRG。所有简写注册名均属 `born_in_chaos_v1`，原版另标。下文记录原件的调用与资源，未在游戏内验证。**[五级隔离门](../EXTERNAL_STRUCTURES.md#pumpkin-altar)已接管首次召唤与两次换形，机器证据中的进度描述保留原审查时点。[仆从归属与限额](../EXTERNAL_STRUCTURES.md#pumpkin-followers)已离线验证，地形保护及最终奖励仍待处理。**
+核对了清单锁定的 Born in Chaos 1.7.5 和 Forge 1.20.1-47.4.10 SRG。所有简写注册名均属 `born_in_chaos_v1`，原版另标。下文记录原件的调用与资源，未在游戏内验证。**[五级隔离门](../EXTERNAL_STRUCTURES.md#pumpkin-altar)已接管首次召唤与两次换形，机器证据中的进度描述保留原审查时点。[仆从归属与限额](../EXTERNAL_STRUCTURES.md#pumpkin-followers)与[船与魔壤保护](../EXTERNAL_STRUCTURES.md#pumpkin-property)已离线验证，闪电、延迟爆炸及最终奖励仍待处理。**
 
 ## 1. 入口与消耗
 
