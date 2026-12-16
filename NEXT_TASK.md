@@ -2,11 +2,11 @@
 
 2026-12-15 [猎犬丘原笼](PROGRESS.md#hound-mound-20261215)接续[两塔四处原笼兼容](PROGRESS.md#tower-cage-20261215)。[合测步骤](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)覆盖三扇新建的隔离门。旧塔没有登记，仅作负对照。先查光照、BIOME_ADAPTED、事件改判和实际入场，再验重载与搬运失效。[猎犬丘明暗对照](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)按普通猎犬判定，预置变种不计。未安装，未开游戏，正式池与自然入口继续关闭。
 
-[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已实现首召互斥和快照。[爵士](work/l13/pumpkin-review/REPORT.md)和[领主](work/l13/pumpkin-lord-review/REPORT.md)已分别核对原件。下一批按顺序处理以下工作。
+[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已接入首召互斥、两次换形及阶段快照，见[离线回执](work/l13/audit/pumpkin-chain-build.json)。[爵士](work/l13/pumpkin-review/REPORT.md)和[领主](work/l13/pumpkin-lord-review/REPORT.md)已分别核对原件。下一批按顺序处理以下工作。
 
-1. 先绑定实例、分支、阶段、父代及实际入列 UUID。覆盖弃旧后只加入一个后继、致命一击跨阈值和重载。无同一 UUID 的活体证据时保留 `CLAIMED`，不得盲目重召。
-2. 限制残留战马、仆从及二代召唤。区分尝试与成功入列，分别限制同时存活量和整场额度。检查受击与卡墙位移、船、范围治疗、魔壤直写、闪电和延迟爆炸。
-3. 分支独立判定最终死亡，验证取消死亡、原生掉落与存档回退。不得依据首召或玩家进度写击败或补发奖励。保护和阶段管理齐备后再与原笼同批验收。
+1. 用 `PumpkinChain` 的成员与父代 UUID 建立独立仆从归属，区分爵士 Mr. Pumpkin、领主五类仆从及 Bruiser 死亡的二代召唤。固定阶段成员不能重复占用仆从名额。禁止按最近怪物、相同类型或同一刻猜测来源。
+2. 区分尝试与成功入列，分别限制同时存活量和整场额度，明确战马和无头实体的残留处理。检查受击与卡墙位移、船、范围治疗、魔壤直写、闪电和延迟爆炸。
+3. 分支独立判定最终死亡，验证取消死亡、原生掉落与存档回退。不得依据首召、后继加入或玩家进度写击败或补发奖励。首召 `CLAIMED`、阶段 `PENDING` 和达到上限的 `REFUSED` 均不可盲目重召。保留部分入列、致命一击和重载顺序的实机对照，保护与结算齐备后并入建筑合测。
 
 2026-12-15 [汉化与合入状态](PROGRESS.md#zh-review-20261215)、[堡垒试点进度](PROGRESS.md#fort-sites-20261215)和[构建回执](work/l13/audit/fort-encounter-sites-build.json)。十种特殊怪物（P1 四种、P2 三种、P3 三种）均已离线接入受控预算，全部未安装。上次隔离安装记录为 `9949769`。正式池、自然入口均关闭，生产目录未引入十种特殊怪物。
 

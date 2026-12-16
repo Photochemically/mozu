@@ -32,7 +32,7 @@ class PumpkinTriggerTest {
         p.generationComplete();
         return p;
     }
-    private static class World implements Attempt {
+    static class World implements Attempt {
         final PortalRecord portal=ready();
         final List<CompoundTag> writes=new ArrayList<>();
         int removals,inserts;

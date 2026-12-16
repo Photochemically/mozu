@@ -26,7 +26,7 @@ import org.dimdev.dimdoors.world.ModDimensions;
 
 /** Only the altar in a pinned acceptance pocket owns this transaction. All other worlds stay native. */
 public final class PumpkinSummons {
-    private static final String MARK="expedition_bridge:pumpkin_root";
+    static final String MARK="expedition_bridge:pumpkin_root";
     private static final String ELIXIR="born_in_chaos_v1:transmuting_elixir";
 
     public static boolean managed(ServerLevel level,BlockPos pos,boolean potion) {
@@ -153,6 +153,7 @@ public final class PumpkinSummons {
                     || !present(p,mob,level.getEntity(mob.getUUID())))return;
             if(p.pumpkin().confirm(mob.getUUID(),BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString()))
                 ExpeditionSavedData.get(server).setDirty();
+            PumpkinPhases.retireStale(level,p,mob);
         }));
     }
 }

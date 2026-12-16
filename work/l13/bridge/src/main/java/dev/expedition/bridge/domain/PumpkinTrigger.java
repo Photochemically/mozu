@@ -32,14 +32,21 @@ public final class PumpkinTrigger {
     private final PortalRecord.Site site;
     private final int pocket;
     private Claim claim;
+    private PumpkinChain chain;
     private State state;
 
     public PumpkinTrigger(PortalRecord.Site site,int pocket,State state,Claim claim) {
+        this(site,pocket,state,claim,java.util.List.of());
+    }
+
+    public PumpkinTrigger(PortalRecord.Site site,int pocket,State state,Claim claim,java.util.List<PumpkinChain.Entry> saved) {
         this.site=Objects.requireNonNull(site);
         this.pocket=pocket;
         this.state=Objects.requireNonNull(state);
         if((state==State.ARMED)!=(claim==null))throw new IllegalArgumentException("Inconsistent pumpkin claim");
         this.claim=claim;
+        if(state==State.JOINED)chain=new PumpkinChain(claim,saved);
+        else if(!saved.isEmpty())throw new IllegalArgumentException("Unconfirmed pumpkin phase chain");
     }
 
     public static boolean pilot(PortalRecord portal) {
@@ -67,16 +74,29 @@ public final class PumpkinTrigger {
     public int pocket(){return pocket;}
     public State state(){return state;}
     public Claim claim(){return claim;}
+    public PumpkinChain chain(){return chain;}
 
     public boolean matches(UUID id,String type) {
         return claim!=null && claim.entity().equals(id) && claim.branch().root.equals(type);
     }
 
+    /** Missing entity tags can block a duplicate native split but never authorize a replacement. */
+    public boolean reserved(UUID id) {
+        if(claim==null)return false;
+        if(claim.entity().equals(id))return true;
+        return chain!=null && chain.entries().stream().anyMatch(e->e.entity().equals(id));
+    }
+
     /** Only after a world lookup of the marked, living entity in its original pocket. */
     public boolean confirm(UUID id,String type) {
         if(state!=State.CLAIMED || !matches(id,type))return false;
-        state=State.JOINED;
+        joined();
         return true;
+    }
+
+    private void joined() {
+        state=State.JOINED;
+        chain=new PumpkinChain(claim,java.util.List.of());
     }
 
     public Result attempt(PortalRecord.Site at,Branch branch,Attempt action) {
@@ -91,7 +111,7 @@ public final class PumpkinTrigger {
         if(!action.remove())return action.unchanged()?retry(action):Result.UNCERTAIN;
         var result=action.insert(claim);
         if(result==Result.JOINED) {
-            state=State.JOINED;
+            joined();
             action.checkpoint(); // Failure leaves a durable locked claim, never an armed altar.
             return Result.JOINED;
         }

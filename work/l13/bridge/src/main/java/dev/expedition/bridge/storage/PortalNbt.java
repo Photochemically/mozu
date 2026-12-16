@@ -76,6 +76,20 @@ public final class PortalNbt {
                 t.putString("Branch",trigger.claim().branch().name());
                 t.putUUID("Entity",trigger.claim().entity());
             }
+            if(trigger.chain()!=null && !trigger.chain().entries().isEmpty()) {
+                var stages=new ListTag();
+                for(var entry:trigger.chain().entries()) {
+                    var e=new CompoundTag();
+                    e.putString("Role",entry.role().name());
+                    e.putString("Type",trigger.chain().type(entry.role()));
+                    e.putUUID("Parent",entry.parent());
+                    e.putUUID("Entity",entry.entity());
+                    e.putInt("Attempts",entry.attempts());
+                    e.putString("Status",entry.status().name());
+                    stages.add(e);
+                }
+                t.put("Stages",stages);
+            }
             tag.put("PumpkinTrigger",t);
         }
         ListTag bosses=new ListTag(); record.defeatedBosses().forEach(id->bosses.add(StringTag.valueOf(id)));tag.put("DefeatedBosses",bosses);
@@ -169,9 +183,26 @@ public final class PortalNbt {
             var claim=t.hasUUID("Entity")?new PumpkinTrigger.Claim(PumpkinTrigger.Branch.valueOf(t.getString("Branch")),
                     t.getUUID("Entity")):null;
             record.bindPumpkin(new PumpkinTrigger(readSite(t),t.getInt("Pocket"),
-                    PumpkinTrigger.State.valueOf(t.getString("State")),claim));
+                    PumpkinTrigger.State.valueOf(t.getString("State")),claim,readStages(t,claim)));
         }
         return record;
+    }
+    private static List<PumpkinChain.Entry> readStages(CompoundTag t,PumpkinTrigger.Claim claim) {
+        if(!t.contains("Stages"))return List.of(); // Pre-chain isolated altars.
+        if(claim==null || !(t.get("Stages") instanceof ListTag stages) || stages.isEmpty()
+                || stages.size()>PumpkinChain.Role.values().length || stages.getElementType()!=Tag.TAG_COMPOUND)
+            throw new IllegalArgumentException("Invalid pumpkin stages");
+        var result=new ArrayList<PumpkinChain.Entry>();
+        for(int i=0;i<stages.size();i++) {
+            var e=stages.getCompound(i);
+            var role=PumpkinChain.Role.valueOf(e.getString("Role"));
+            if(!e.hasUUID("Parent") || !e.hasUUID("Entity") || !e.contains("Attempts",Tag.TAG_INT)
+                    || !role.type(claim.branch()).equals(e.getString("Type")))
+                throw new IllegalArgumentException("Invalid pumpkin stage identity");
+            result.add(new PumpkinChain.Entry(role,e.getUUID("Parent"),e.getUUID("Entity"),e.getInt("Attempts"),
+                    PumpkinChain.Status.valueOf(e.getString("Status"))));
+        }
+        return result;
     }
     static CompoundTag site(PortalRecord.Site site) {
         var tag=new CompoundTag();tag.putString("Dimension",site.dimension());tag.putInt("X",site.x());tag.putInt("Y",site.y());tag.putInt("Z",site.z());return tag;

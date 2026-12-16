@@ -67,9 +67,13 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             for(var entry:loot.entrySet())
                 read(server,"minecraft:loot_tables/chests/"+entry.getKey()+".json",entry.getValue());
             if(pilot==BicPilot.PUMPKIN) {
-                for(var branch:dev.expedition.bridge.domain.PumpkinTrigger.Branch.values())
+                for(var branch:dev.expedition.bridge.domain.PumpkinTrigger.Branch.values()) {
                     if(!BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(branch.root)))
                         throw new IllegalArgumentException("Missing pumpkin root "+branch.root);
+                    for(var role:dev.expedition.bridge.domain.PumpkinChain.Role.values())
+                        if(!BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(role.type(branch))))
+                            throw new IllegalArgumentException("Missing pumpkin successor "+role.type(branch));
+                }
             }
             if(pilot==BicPilot.DARK_TOWER) {
                 read(server,STAGE_LOOT,STAGE_SHA);

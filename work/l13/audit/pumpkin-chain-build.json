@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "db8de31",
+  "scope": "Isolated bic_pumpkin_v only. Paired stage transitions and admission recovery for Sir and Lord Pumpkinhead.",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "validationMode": "offline",
+  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --offline --no-daemon --console=plain --continue",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1547641,
+  "sha256": "2b5720efa86e594d96d42314b395983c689ef33b29c2516381029c6135ec4bbf",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "validationRuns": {
+    "triggerAndPilot": 14,
+    "initialChainFixtureFailures": 11,
+    "correctedTargetedTests": 28,
+    "finalPumpkinTests": {
+      "pilot": 4,
+      "trigger": 10,
+      "chain": 14,
+      "admission": 2
+    }
+  },
+  "branchStages": {
+    "SIR": [
+      "felsteed",
+      "sir_pumpkinhead_without_horse",
+      "sir_the_headless",
+      "pumpkinhead"
+    ],
+    "LORD": [
+      "lords_felsteed",
+      "lord_pumpkinhead_withouta_horse",
+      "lord_the_headless",
+      "lord_pumpkinhead_head"
+    ]
+  },
+  "policy": {
+    "maximumAttemptsPerRole": 3,
+    "sessionRetryDelayTicks": 40,
+    "uncertainAdmissionRetry": false,
+    "preflightConsumesAttempt": false
+  },
+  "injection": {
+    "input": "Pinned BiC 1.7.5 and reobfuscated bridge",
+    "pumpkinSplitTargets": 4,
+    "pumpkinSplitCalls": 12,
+    "namedControl": "Only discard and spawn invoke names rewritten on copies of the four procedures",
+    "p2Targets": 12,
+    "p2Calls": 22,
+    "p3OtherTargets": 8,
+    "p3OtherCalls": 15,
+    "cageNamedTargets": 4,
+    "cageNamedLinks": 10,
+    "cageSrgTargets": 9,
+    "cageSrgLinks": 19,
+    "verified": true
+  },
+  "notVerified": [
+    "World and inventory durability after abrupt stop",
+    "Forge admission in a running instance, including reentry and blocked sites",
+    "Minions, cross-pocket movement, terrain, final death, and original rewards"
+  ],
+  "installed": false,
+  "runtimeTested": false,
+  "gameStarted": false,
+  "build": "SUCCESS",
+  "totals": {
+    "classes": 185,
+    "tests": 1030,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "notes": [
+    "The first 11 chain tests bound a joined root during generation. Corrected the fixture to use the normal altar flow, leaving production validation intact.",
+    "Only the cage checks use reduced classpaths and logged missing optional targets. Dedicated P2/P3 and paired split transformations passed on the pinned fixtures.",
+    "The 28-test targeted pass predates two additional tests. All 30 pumpkin tests are included in the full count."
+  ]
+}
