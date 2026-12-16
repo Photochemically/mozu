@@ -1,6 +1,7 @@
 package dev.expedition.bridge.mixin;
 
 import dev.expedition.bridge.portal.SpecialMobEvents;
+import dev.expedition.bridge.portal.PumpkinHazardEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
@@ -8,11 +9,12 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Scope to the exact charge bolt. Even later flashes retain native entity strikes, never terrain writes. */
+/** Shared by tagged creeper and altar bolts. Subsequent flashes still cannot change terrain. */
 @Mixin(value=LightningBolt.class,remap=false)
 public abstract class ManagedLightningMixin {
     @Unique private boolean expedition$managed() {
-        return ((LightningBolt)(Object)this).getTags().contains(SpecialMobEvents.MANAGED_BOLT);
+        var bolt=(LightningBolt)(Object)this;
+        return bolt.getTags().contains(SpecialMobEvents.MANAGED_BOLT) || PumpkinHazardEvents.bolt(bolt);
     }
 
     @Inject(method={"spawnFire","m_20870_"},at=@At("HEAD"),cancellable=true,require=1,allow=1,remap=false)

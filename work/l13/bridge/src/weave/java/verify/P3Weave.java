@@ -99,6 +99,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         }
         var isolation=verifyIsolation(provider,tx,env,bic,named);
         PumpkinPropertyWeave.verify(provider,tx,env,bic,named,isolation);
+        PumpkinHazardWeave.verify(provider,tx,env,bic,named,isolation);
         verifyPumpkins(isolation,bic,named);
         verifyFollowers(provider,tx,env,bic,named,isolation);
         int total=0;
@@ -231,6 +232,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                     .anyMatch(i->i instanceof MethodInsnNode c && c.name.equals("m_146870_")))
                 requireOrder(cls,"execute","m_21223_","m_146870_","m_262496_","m_262496_");
             if(!path.regen())PumpkinPropertyWeave.prepare(execute,named);
+            if(!path.regen())PumpkinHazardWeave.prepare(execute,named);
             int moves=0,reads=0,heals=0;
             for(var ins:execute.instructions)if(ins instanceof MethodInsnNode c) {
                 if(c.name.equals("m_6021_")) {moves++;if(named)c.name="teleportTo";}
@@ -301,7 +303,10 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                         throw new AssertionError("Missing handler "+c.name);
                     if(c.name.endsWith("expedition$prepareSplit"))gates++;
                     else if(c.name.endsWith(child))children++;
-                    else if(!c.name.contains("expedition$pumpkinMove") && !c.name.contains("expedition$pumpkinSoil"))throw new AssertionError("Unexpected hook "+c.name);
+                    else if(!c.name.contains("expedition$pumpkinMove") && !c.name.contains("expedition$pumpkinSoil")
+                            && !c.name.endsWith("expedition$pumpkinBolt"+(named?"Dev":""))
+                            && !c.name.endsWith("expedition$pumpkinWeather"+(named?"Dev":"")))
+                        throw new AssertionError("Unexpected hook "+c.name);
                 }
             }
             if(gates!=1 || children!=2)throw new AssertionError("Incomplete pumpkin hooks "+name);

@@ -61,6 +61,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.PumpkinSummons());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.PumpkinPhases());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.PumpkinFollowers());
+        MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.PumpkinHazardEvents());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.ReinforcementEvents());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.MechanicEvents());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.SpecialMobEvents());

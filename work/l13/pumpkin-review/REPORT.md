@@ -2,7 +2,7 @@
 
 2026-12-15，离线审查。对应 Born in Chaos 1.7.5、Forge 1.20.1-47.4.10 和 Create 6.0.8。[机器证据](pumpkin-review.json)记录五份原件指纹。[审查入口](audit-pumpkin-review.cjs)、[调用链核对](verify-pumpkin-paths.cjs)和[回归用例](audit-pumpkin-review.test.cjs)可复核结论。
 
-**暂缓正式接入。** 保持主世界原生成与现有入口规则。下文记录 BiC 原件。[后续隔离验收门](../EXTERNAL_STRUCTURES.md#pumpkin-altar)已接管首次召唤、药剂扣除与两次换形，并接入[船与魔壤保护](../EXTERNAL_STRUCTURES.md#pumpkin-property)，尚未实机。保留原掉落，禁止因查不到显式资源字符串就补发奖励。
+**暂缓正式接入。** 保持主世界原生成与现有入口规则。下文记录 BiC 原件。[后续隔离验收门](../EXTERNAL_STRUCTURES.md#pumpkin-altar)已接管首次召唤、药剂扣除与两次换形，并接入[船与魔壤保护](../EXTERNAL_STRUCTURES.md#pumpkin-property)及[闪电隔离](../EXTERNAL_STRUCTURES.md#pumpkin-hazards)，尚未实机。保留原掉落，禁止因查不到显式资源字符串就补发奖励。
 
 ## 结构和触发面
 
@@ -38,7 +38,7 @@
 - 五个主要实体在卡墙或岩浆中有两次各 50% 的独立脱困检查，偏移为 (+3,+3,0) 和 (0,+3,+3)。爵士、无马爵士和南瓜头各另有四个受击传送调用，涉及水平 8 格偏移。需检查实际脚位、碰撞箱、未加载边界和跨袋移动。
 - 无马形态和南瓜头使用 PumpkinStaff2Projectile。命中过程在附近按 EXPLOSION 类型伤害实体，未见该过程直接创建世界爆炸。粒子与爆炸伤害类型均不能证明地形爆炸。
 - 五者逐刻查脚下水、岩浆、海带植株、海草和高海草。无头骑士写入 `fel_soil`，其余四者写入 `fel_soil_destructible`。后者计数初值 200，每次计划刻减 1，间隔 1 刻，恰好归零调用 `destroyBlock(false)`。原流体或植物不会由该过程还原，区块卸载及邻接流体回填待验。
-- 一转二尝试加入真实闪电，未见设置 visualOnly。现有突变苦力怕闪电保护需要专用标记，不能推定覆盖爵士。点火、实体伤害、铜与避雷针效果待验。爵士和南瓜头分别有条件地请求下雨和清雨。标准非主世界的 `DerivedLevelData.setRaining` 直接返回，不能从调用推断口袋会改变其他空间天气。实际 DD 环境待验。
+- 一转二尝试加入真实闪电，未见设置 visualOnly。桥接在爵士原调用点另设实例标记，与突变苦力怕共用地形保护，独立核对可命中实体。点火、实体伤害、铜与避雷针效果待验。爵士和南瓜头分别有条件地请求下雨和清雨。标准非主世界的 `DerivedLevelData.setRaining` 直接返回，不能从调用推断口袋会改变其他空间天气。实际 DD 环境待验。
 
 ## 奖励和完成条件
 

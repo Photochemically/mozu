@@ -102,7 +102,7 @@ final class PumpkinPropertyWeave {
             }
             expect(writes==1,proc+" protected writes");
             requireOrder(cls,soil,"soil");
-            if(proc.equals(BOMB))requireOrder(cls,"execute",discard,"m_6443_",add,soil);
+            if(proc.equals(BOMB))requireOrder(cls,"execute",discard,"m_6443_","expedition$pumpkinBombFlame"+suffix,soil);
         }
 
         String name=bic+"block.FelSoilDestructibleBlock";

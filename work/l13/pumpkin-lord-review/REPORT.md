@@ -2,7 +2,7 @@
 
 2026-12-16 · [机器证据](pumpkin-lord-review.json) · [核查脚本](audit-pumpkin-lord.cjs) · [反例测试](audit-pumpkin-lord.test.cjs) · [爵士对照](../pumpkin-review/REPORT.md)
 
-核对了清单锁定的 Born in Chaos 1.7.5 和 Forge 1.20.1-47.4.10 SRG。所有简写注册名均属 `born_in_chaos_v1`，原版另标。下文记录原件的调用与资源，未在游戏内验证。**[五级隔离门](../EXTERNAL_STRUCTURES.md#pumpkin-altar)已接管首次召唤与两次换形，机器证据中的进度描述保留原审查时点。[仆从归属与限额](../EXTERNAL_STRUCTURES.md#pumpkin-followers)与[船与魔壤保护](../EXTERNAL_STRUCTURES.md#pumpkin-property)已离线验证，闪电、延迟爆炸及最终奖励仍待处理。**
+核对了清单锁定的 Born in Chaos 1.7.5 和 Forge 1.20.1-47.4.10 SRG。所有简写注册名均属 `born_in_chaos_v1`，原版另标。下文记录原件的调用与资源，未在游戏内验证。**[五级隔离门](../EXTERNAL_STRUCTURES.md#pumpkin-altar)已接管首次召唤与两次换形，机器证据中的进度描述保留原审查时点。[仆从归属与限额](../EXTERNAL_STRUCTURES.md#pumpkin-followers)与[船与魔壤保护](../EXTERNAL_STRUCTURES.md#pumpkin-property)及[闪电与延迟爆炸隔离](../EXTERNAL_STRUCTURES.md#pumpkin-hazards)已离线验证，最终奖励仍待处理。**
 
 ## 1. 入口与消耗
 
@@ -58,7 +58,7 @@ hurt 调用过程早于父类结算。下表读取本次受击结算前的生命
 | 卡墙或入岩浆 | 除头颅外有两个独立的 50% 分支，偏移 (+3,+3,0) 或 (0,+3,+3)。头颅为 (+1,+2,0) | 另外拦截逐刻自救路径，不能只处理 hurt |
 | 脚下方块 | 五者检查水、岩浆、海带植株、海草和高海草。战马直接写 `fel_soil_destructible`，另四者写 `fel_soil`。后者接触回调含 HOT_FLOOR 伤害 | 核对直接写入和可破坏魔壤的后续变化，保留玩家建筑与通道 |
 | 炸弹及远程影响 | Pumpkin Bomb 使用 NONE 爆炸交互，另对脚下可遮挡且非基岩的方块尝试写魔壤。Dunce 死亡及两种远程命中回调含 EXPLOSION 伤害类型和 INFERNAL_FLAME | 分开核查直接写方块、爆炸、伤害与持续效果 |
-| 延迟爆炸 | 领主攻击事件按攻击者生命与最大生命一半减 50 比较。低血分支有 LIVING_BOMB。效果剩 10 tick 的路径有四处互斥的空来源 MOB 爆炸调用 | 按实际归属和波及范围处理，不能按一次四爆计费 |
+| 延迟爆炸 | 骑乘领主当前生命与受击者最大生命一半减 50 比较，无头领主与受击者最大生命一半比较。小于等于阈值时有 LIVING_BOMB 分支，分别为 320、260 刻。效果剩 10 tick 的路径有四处互斥的空来源 MOB 爆炸调用 | 按实际归属和波及范围处理，不能按一次四爆计费 |
 | 雷电与天气 | 一转二有三处闪电加入尝试，未调用 setVisualOnly。转阶段和头颅死亡过程分别请求开雨和关雨。标准非主世界 DerivedLevelData 的 setRaining 直接返回 | 实测点火、伤害、避雷针和口袋维度天气。不能据此断言其他口袋一定受影响 |
 
 ## 5. 进度、掉落与完成判定

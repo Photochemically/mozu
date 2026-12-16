@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "9ca2598",
+  "scope": "bic_pumpkin_v transition bolts, rain requests, Lord attacks, living bomb and discarded minion explosions, infernal flame recipients",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "validationMode": "offline",
+  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --continue --offline --console=plain",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1613210,
+  "sha256": "43c78c249df22fe3aa46194209d22d4338b77f5dd99dc7e52d1128e01e2f2be8",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "validationRuns": {
+    "initialHazardTests": 10,
+    "finalPumpkinTests": {
+      "PumpkinPilotTest": 4,
+      "PumpkinChainTest": 14,
+      "PumpkinHazardTest": 12,
+      "PumpkinIsolationTest": 10,
+      "PumpkinMinionsTest": 16,
+      "PumpkinPropertyTest": 8,
+      "PumpkinTriggerTest": 10,
+      "PumpkinFollowersTest": 1,
+      "PumpkinPhaseAdmissionTest": 2
+    },
+    "pumpkinNodeAudits": {
+      "tests": 22,
+      "skipped": 0,
+      "failures": 0
+    }
+  },
+  "weave": {
+    "mappings": [
+      "SRG",
+      "named call-site control"
+    ],
+    "source": "Born in Chaos 1.7.5",
+    "entityCallbacks": 20,
+    "procedureTargets": 18,
+    "moves": 39,
+    "preliminaryBlockReads": 57,
+    "regeneration": 1,
+    "passengerDiscard": 6,
+    "boatCurse": 5,
+    "permanentSoil": 5,
+    "temporarySoil": 4,
+    "scheduledDecay": 1,
+    "unrelatedPassengerControls": [
+      "Krampus",
+      "LifestealerTrueForm",
+      "NightmareStalker"
+    ],
+    "splitTargets": 4,
+    "splitCalls": 12,
+    "followerTargets": 6,
+    "followerCalls": 17,
+    "followerControls": 2,
+    "p2Targets": 12,
+    "p2Calls": 22,
+    "p3Targets": 8,
+    "p3Calls": 15,
+    "cageNamedTargets": 4,
+    "cageNamedLinks": 10,
+    "cageSrgTargets": 9,
+    "cageSrgLinks": 19,
+    "boltAdds": 4,
+    "weatherWrites": 4,
+    "bombAttackers": 2,
+    "bombArms": 2,
+    "fuseGuards": 2,
+    "delayedBlastSites": 4,
+    "discardedBombBlastSites": 1,
+    "areaFlameSites": 2,
+    "unrelatedHatControl": 1
+  },
+  "installed": false,
+  "gameStarted": false,
+  "runtimeTested": false,
+  "notVerified": [
+    "Live server event ordering, chained flashes, rod/fire/copper behavior and interference from other mods",
+    "Effect transfer, milk, headgear, interrupted saves, expiry across dimension changes, actual damage, knockback and client presentation",
+    "Residual bodies, projectiles and final defeat/loot require separate work"
+  ],
+  "notes": [
+    "Named control remaps selected call sites on copies of the pinned BiC classes. Both passes use the Sponge transformer.",
+    "Four delayed blast calls are alternatives. The fifth belongs to the separately discarded pumpkin bomb mob.",
+    "Native attack checks compare attacker current health with half the victim maximum, subtracting 50 only for the mounted Lord.",
+    "A fuse retains the original arena, pocket, root and carrier identity. No portal save format change. Window counters are transient.",
+    "Reduced cage harness emitted missing-class warnings. No Mixin warnings in the pumpkin verification tasks."
+  ],
+  "totals": {
+    "classes": 190,
+    "tests": 1077,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "build": "SUCCESS"
+}
