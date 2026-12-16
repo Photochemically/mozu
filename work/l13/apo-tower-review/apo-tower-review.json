@@ -1,0 +1,431 @@
+{
+ "schema": 1,
+ "generatedAt": "2026-12-16T15:16:50.081Z",
+ "jar": {
+  "path": "C:/mods/Apotheosis-1.20.1-7.4.8.jar",
+  "sha256": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+  "verified": true
+ },
+ "towers": {
+  "spruce": {
+   "nbtFile": "data/apotheosis/structures/tower_spruce.nbt",
+   "templateSha": "deca62d14d28294db3ac4c5ebd12b0a6cc8978b6500b768cf773f7f1f102fb68",
+   "size": [
+    11,
+    25,
+    11
+   ],
+   "frames": [
+    {
+     "anchor": [
+      4,
+      6,
+      6
+     ],
+     "facing": 2,
+     "backing": "minecraft:spruce_log"
+    },
+    {
+     "anchor": [
+      4,
+      9,
+      4
+     ],
+     "facing": 5,
+     "backing": "minecraft:spruce_log"
+    },
+    {
+     "anchor": [
+      6,
+      12,
+      4
+     ],
+     "facing": 3,
+     "backing": "minecraft:spruce_log"
+    },
+    {
+     "anchor": [
+      6,
+      15,
+      6
+     ],
+     "facing": 4,
+     "backing": "minecraft:spruce_log"
+    }
+   ],
+   "chest": {
+    "pos": [
+     3,
+     16,
+     6
+    ],
+    "block": "minecraft:chest",
+    "loot": "apotheosis:chests/tome_tower",
+    "above": "minecraft:bookshelf",
+    "below": "minecraft:spruce_log"
+   },
+   "tnt": 0,
+   "trappedChest": false,
+   "spawners": 0,
+   "doorFacing": "east"
+  },
+  "leaf": {
+   "nbtFile": "data/apotheosis/structures/tower_leaf.nbt",
+   "templateSha": "38f64271eabbdd0534b9caadb9282adb40fa6f672927450e045c5bd2a0a1b803",
+   "size": [
+    9,
+    25,
+    9
+   ],
+   "frames": [
+    {
+     "anchor": [
+      3,
+      6,
+      3
+     ],
+     "facing": 5,
+     "backing": "minecraft:mossy_cobblestone"
+    },
+    {
+     "anchor": [
+      5,
+      8,
+      5
+     ],
+     "facing": 4,
+     "backing": "minecraft:diorite"
+    },
+    {
+     "anchor": [
+      3,
+      11,
+      5
+     ],
+     "facing": 2,
+     "backing": "minecraft:diorite"
+    },
+    {
+     "anchor": [
+      3,
+      14,
+      3
+     ],
+     "facing": 5,
+     "backing": "minecraft:white_concrete"
+    }
+   ],
+   "chest": {
+    "pos": [
+     4,
+     23,
+     4
+    ],
+    "block": "minecraft:chest",
+    "loot": "apotheosis:chests/tome_tower",
+    "above": "minecraft:air",
+    "below": "minecraft:spruce_planks"
+   },
+   "tnt": 0,
+   "trappedChest": false,
+   "spawners": 0,
+   "doorFacing": null
+  },
+  "main": {
+   "nbtFile": "data/apotheosis/structures/tower_main.nbt",
+   "templateSha": "e389698d7bdcc17d378bb018d8d930db871982f344ea14ca8993882fda891d6b",
+   "size": [
+    9,
+    31,
+    9
+   ],
+   "frames": [
+    {
+     "anchor": [
+      3,
+      5,
+      3
+     ],
+     "facing": 5,
+     "backing": "minecraft:stone_bricks"
+    },
+    {
+     "anchor": [
+      5,
+      8,
+      3
+     ],
+     "facing": 3,
+     "backing": "minecraft:stone_bricks"
+    },
+    {
+     "anchor": [
+      5,
+      11,
+      5
+     ],
+     "facing": 4,
+     "backing": "minecraft:stone_bricks"
+    },
+    {
+     "anchor": [
+      3,
+      14,
+      5
+     ],
+     "facing": 2,
+     "backing": "minecraft:stone_bricks"
+    }
+   ],
+   "chest": {
+    "pos": [
+     6,
+     19,
+     5
+    ],
+    "block": "minecraft:trapped_chest",
+    "loot": "apotheosis:chests/tome_tower",
+    "above": "minecraft:air",
+    "below": "minecraft:bookshelf"
+   },
+   "tnt": 4,
+   "trappedChest": true,
+   "spawners": 0,
+   "doorFacing": "east"
+  },
+  "sand": {
+   "nbtFile": "data/apotheosis/structures/tower_sand.nbt",
+   "templateSha": "90c20e21ef2f3d25f12700aa4fdfc8a895af7bf67f9f7dcad7272b777f50fd71",
+   "size": [
+    9,
+    25,
+    9
+   ],
+   "frames": [
+    {
+     "anchor": [
+      3,
+      5,
+      3
+     ],
+     "facing": 5,
+     "backing": "minecraft:smooth_sandstone"
+    },
+    {
+     "anchor": [
+      5,
+      8,
+      3
+     ],
+     "facing": 3,
+     "backing": "minecraft:smooth_sandstone_stairs"
+    },
+    {
+     "anchor": [
+      5,
+      11,
+      5
+     ],
+     "facing": 4,
+     "backing": "minecraft:smooth_sandstone"
+    },
+    {
+     "anchor": [
+      3,
+      14,
+      5
+     ],
+     "facing": 2,
+     "backing": "minecraft:smooth_sandstone"
+    }
+   ],
+   "chest": {
+    "pos": [
+     6,
+     19,
+     5
+    ],
+    "block": "minecraft:trapped_chest",
+    "loot": "apotheosis:chests/tome_tower",
+    "above": "minecraft:air",
+    "below": "minecraft:bookshelf"
+   },
+   "tnt": 4,
+   "trappedChest": true,
+   "spawners": 0,
+   "doorFacing": "west"
+  }
+ },
+ "gems": {
+  "total": 21,
+  "core": 13,
+  "dimensionSpecific": 8,
+  "pocketCandidates": 13,
+  "coreFiles": [
+   "core/ballast.json",
+   "core/brawlers.json",
+   "core/breach.json",
+   "core/combatant.json",
+   "core/guardian.json",
+   "core/lightning.json",
+   "core/lunar.json",
+   "core/samurai.json",
+   "core/slipstream.json",
+   "core/solar.json",
+   "core/splendor.json",
+   "core/tyrannical.json",
+   "core/warlord.json"
+  ],
+  "dimensionSpecificFiles": [
+   "overworld/earth.json",
+   "overworld/royalty.json",
+   "the_end/endersurge.json",
+   "the_end/mageslayer.json",
+   "the_nether/blood_lord.json",
+   "the_nether/inferno.json",
+   "twilight/forest.json",
+   "twilight/queen.json"
+  ]
+ },
+ "rarity": {
+  "rows": [
+   {
+    "id": "common",
+    "ordinal": 0,
+    "weight": 400,
+    "quality": 0
+   },
+   {
+    "id": "uncommon",
+    "ordinal": 1,
+    "weight": 320,
+    "quality": 5
+   },
+   {
+    "id": "rare",
+    "ordinal": 2,
+    "weight": 150,
+    "quality": 10
+   },
+   {
+    "id": "epic",
+    "ordinal": 3,
+    "weight": 90,
+    "quality": 15
+   },
+   {
+    "id": "mythic",
+    "ordinal": 4,
+    "weight": 40,
+    "quality": 20
+   },
+   {
+    "id": "ancient",
+    "ordinal": 5,
+    "weight": 0,
+    "quality": 0
+   }
+  ],
+  "totalWeight": 1000,
+  "distributionLuck0": {
+   "common": 0.4,
+   "uncommon": 0.32,
+   "rare": 0.15,
+   "epic": 0.09,
+   "mythic": 0.04,
+   "ancient": 0
+  }
+ },
+ "resources": {
+  "processorSha": "469a3826ac60db394240d4652fc519bd27c9ec6da79daf5a18158f703ec66e66",
+  "lootSha": "2e7c13e6484232d420d8c38ece586f379de1df0846adaaee35bd5313e66473c8",
+  "processorClassPresent": true,
+  "processorList": [
+   {
+    "processor_type": "apotheosis:item_frame_gems"
+   }
+  ],
+  "lootRolls": {
+   "min": 5,
+   "max": 9,
+   "type": "minecraft:uniform"
+  },
+  "lootBonusRolls": {
+   "min": 0,
+   "max": 3
+  },
+  "lootEntryCount": 12,
+  "randomGem": {
+   "type": "apotheosis:random_gem",
+   "weight": 80,
+   "quality": 5
+  },
+  "randomAffixItem": {
+   "type": "apotheosis:random_affix_item",
+   "weight": 80,
+   "quality": 5,
+   "min_rarity": "uncommon",
+   "max_rarity": "rare"
+  }
+ },
+ "bytecode": {
+  "processor": {
+   "class": "dev/shadowsoffire/apotheosis/adventure/gen/ItemFrameGemsProcessor",
+   "onlyWritesItemFrames": true,
+   "requiresServerLevelAccessor": true,
+   "luckArgument": 0,
+   "writesTileCoords": true
+  },
+  "gemRegistry": {
+   "luckArgument": 0,
+   "dimensionClampLookup": "AdventureConfig.GEM_DIM_RARITIES",
+   "gemDimRarities": {
+    "overworld": "common..mythic",
+    "the_nether": "uncommon..mythic",
+    "the_end": "rare..mythic",
+    "twilightforest:twilight_forest": "uncommon..mythic"
+   },
+   "dungeonPocketsUnlistedNoClamp": true
+  },
+  "weightedDrawLuck0UsesBaseWeightOnly": true,
+  "itemFrameSurvives": {
+   "fixedShortCircuits": true,
+   "needsNoCollision": true,
+   "backingMustBeSolidOrDiode": true,
+   "stairsBackingIsSolid": true,
+   "rejectsOverlappingHangingEntities": true
+  }
+ },
+ "pinChecks": {
+  "template_spruce": {
+   "pin": "deca62d14d28294db3ac4c5ebd12b0a6cc8978b6500b768cf773f7f1f102fb68",
+   "actual": "deca62d14d28294db3ac4c5ebd12b0a6cc8978b6500b768cf773f7f1f102fb68",
+   "ok": true
+  },
+  "template_leaf": {
+   "pin": "38f64271eabbdd0534b9caadb9282adb40fa6f672927450e045c5bd2a0a1b803",
+   "actual": "38f64271eabbdd0534b9caadb9282adb40fa6f672927450e045c5bd2a0a1b803",
+   "ok": true
+  },
+  "template_main": {
+   "pin": "e389698d7bdcc17d378bb018d8d930db871982f344ea14ca8993882fda891d6b",
+   "actual": "e389698d7bdcc17d378bb018d8d930db871982f344ea14ca8993882fda891d6b",
+   "ok": true
+  },
+  "template_sand": {
+   "pin": "90c20e21ef2f3d25f12700aa4fdfc8a895af7bf67f9f7dcad7272b777f50fd71",
+   "actual": "90c20e21ef2f3d25f12700aa4fdfc8a895af7bf67f9f7dcad7272b777f50fd71",
+   "ok": true
+  },
+  "processor": {
+   "pin": "469a3826ac60db394240d4652fc519bd27c9ec6da79daf5a18158f703ec66e66",
+   "actual": "469a3826ac60db394240d4652fc519bd27c9ec6da79daf5a18158f703ec66e66",
+   "ok": true
+  },
+  "loot": {
+   "pin": "2e7c13e6484232d420d8c38ece586f379de1df0846adaaee35bd5313e66473c8",
+   "actual": "2e7c13e6484232d420d8c38ece586f379de1df0846adaaee35bd5313e66473c8",
+   "ok": true
+  }
+ }
+}
