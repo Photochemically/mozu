@@ -23,6 +23,8 @@ final class IslandPlacementRegion extends WorldGenRegion {
     private final boolean voidTerrain;
     private final Consumer<Entity> afterAdded;
     private final Predicate<Entity> entityFilter;
+    private TechSupplyPilot supplies;
+    void observeContainers(TechSupplyPilot supplies){this.supplies=supplies;}
     IslandPlacementRegion(ServerLevel target,ChunkAccess center,BlockBounds reservation,BoundingBox clip,TerrainLevels levels,long seed,boolean voidTerrain,Consumer<Entity> afterAdded) {
         this(target,center,reservation,clip,levels,seed,voidTerrain,afterAdded,null);
     }
@@ -46,7 +48,10 @@ final class IslandPlacementRegion extends WorldGenRegion {
         return clip.isInside(pos);
     }
     @Override public boolean setBlock(BlockPos pos,BlockState state,int flags,int recursion) {
-        return ensureCanWrite(pos) && target.setBlock(pos,state,flags,recursion);
+        if(!ensureCanWrite(pos) || !target.setBlock(pos,state,flags,recursion))return false;
+        if(supplies!=null && (state.is(net.minecraft.world.level.block.Blocks.CHEST)
+                || state.is(net.minecraft.world.level.block.Blocks.BARREL)))supplies.placed(pos);
+        return true;
     }
     @Override public boolean removeBlock(BlockPos pos,boolean moving) {
         return ensureCanWrite(pos) && target.removeBlock(pos,moving);

@@ -44,6 +44,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new TravelEvents());
         MinecraftForge.EVENT_BUS.register(new PortalVisitEvents());
         MinecraftForge.EVENT_BUS.register(new DungeonCatalogLoader.Events());
+        MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.content.wda.TechSupplyPilot.Events());
         MinecraftForge.EVENT_BUS.register(FirstVisitService.INSTANCE);
         MinecraftForge.EVENT_BUS.register(new NaturalEntryEvents());
         MinecraftForge.EVENT_BUS.register(new PlanningAuditCommands());

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "limits": {
+    "dungeons_arise:merchant_campsite": [1, 1, 1, 2, 2],
+    "dungeons_arise:monastery": [1, 1, 2, 2, 2],
+    "dungeons_arise:thornborn_towers": [1, 2, 2, 3, 3]
+  },
+  "tiers": [
+    [
+      {"item":"create:zinc_ingot","count":2,"weight":35},
+      {"item":"immersiveengineering:coal_coke","count":2,"weight":30},
+      {"item":"create:cogwheel","count":1,"weight":15},
+      {"item":"immersiveengineering:wire_copper","count":2,"weight":20}
+    ],
+    [
+      {"item":"create:zinc_ingot","count":3,"weight":20},
+      {"item":"immersiveengineering:coal_coke","count":3,"weight":20},
+      {"item":"create:iron_sheet","count":2,"weight":30},
+      {"item":"immersiveengineering:ingot_aluminum","count":2,"weight":30}
+    ],
+    [
+      {"item":"create:iron_sheet","count":3,"weight":24},
+      {"item":"immersiveengineering:ingot_aluminum","count":3,"weight":24},
+      {"item":"create:brass_ingot","count":1,"weight":18},
+      {"item":"immersiveengineering:plate_steel","count":1,"weight":16},
+      {"item":"create:brass_sheet","count":1,"weight":10},
+      {"item":"immersiveengineering:component_iron","count":1,"weight":8}
+    ],
+    [
+      {"item":"create:brass_ingot","count":1,"weight":25},
+      {"item":"immersiveengineering:plate_steel","count":1,"weight":25},
+      {"item":"create:brass_sheet","count":1,"weight":20},
+      {"item":"immersiveengineering:component_iron","count":1,"weight":18},
+      {"item":"create:electron_tube","count":1,"weight":7},
+      {"item":"immersiveengineering:component_steel","count":1,"weight":5}
+    ],
+    [
+      {"item":"create:brass_sheet","count":1,"weight":35},
+      {"item":"immersiveengineering:component_iron","count":1,"weight":32},
+      {"item":"create:electron_tube","count":1,"weight":13},
+      {"item":"immersiveengineering:component_steel","count":1,"weight":12},
+      {"item":"create:sturdy_sheet","count":1,"weight":4},
+      {"item":"immersiveengineering:plate_electrum","count":1,"weight":4}
+    ]
+  ]
+}

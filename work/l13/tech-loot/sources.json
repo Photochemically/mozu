@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "wda": {
+    "nonBlockTables": 131,
+    "directNamespaceMentions": []
+  },
+  "dimdoors": {
+    "nonBlockTables": 6,
+    "directNamespaceMentions": []
+  },
+  "maps": {
+    "dungeons_arise:merchant_campsite": {
+      "templates": 12,
+      "byTable": {
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map": {
+          "chest": 1,
+          "barrel": 0
+        },
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent": {
+          "chest": 3,
+          "barrel": 0
+        },
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply": {
+          "chest": 0,
+          "barrel": 5
+        }
+      }
+    },
+    "dungeons_arise:monastery": {
+      "templates": 20,
+      "byTable": {
+        "dungeons_arise:chests/monastery/monastery_bridges": {
+          "chest": 2,
+          "barrel": 0
+        },
+        "dungeons_arise:chests/monastery/monastery_barrels": {
+          "chest": 0,
+          "barrel": 3
+        },
+        "dungeons_arise:chests/monastery/monastery_map": {
+          "chest": 1,
+          "barrel": 0
+        }
+      }
+    },
+    "dungeons_arise:thornborn_towers": {
+      "templates": 34,
+      "byTable": {
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels": {
+          "chest": 0,
+          "barrel": 19
+        },
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure": {
+          "chest": 1,
+          "barrel": 0
+        },
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms": {
+          "chest": 3,
+          "barrel": 0
+        },
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms": {
+          "chest": 2,
+          "barrel": 0
+        }
+      }
+    }
+  },
+  "models": [
+    "create:brass_ingot",
+    "create:brass_sheet",
+    "create:cogwheel",
+    "create:electron_tube",
+    "create:iron_sheet",
+    "create:sturdy_sheet",
+    "create:zinc_ingot",
+    "immersiveengineering:coal_coke",
+    "immersiveengineering:component_iron",
+    "immersiveengineering:component_steel",
+    "immersiveengineering:ingot_aluminum",
+    "immersiveengineering:plate_electrum",
+    "immersiveengineering:plate_steel",
+    "immersiveengineering:wire_copper"
+  ],
+  "create": {
+    "nonBlockTables": 0,
+    "directNamespaceMentions": []
+  },
+  "ieSourcePaths": [
+    "data/immersiveengineering/loot_tables/chests/engineers_house.json",
+    "data/immersiveengineering/loot_tables/entities/bulwark.json",
+    "data/immersiveengineering/loot_tables/entities/commando.json",
+    "data/immersiveengineering/loot_tables/entities/fusilier.json",
+    "data/immersiveengineering/loot_tables/gameplay/hero_of_the_village/electrician.json",
+    "data/immersiveengineering/loot_tables/gameplay/hero_of_the_village/engineer.json",
+    "data/immersiveengineering/loot_tables/gameplay/hero_of_the_village/gunsmith.json",
+    "data/immersiveengineering/loot_tables/gameplay/hero_of_the_village/machinist.json",
+    "data/immersiveengineering/loot_tables/gameplay/hero_of_the_village/outfitter.json"
+  ],
+  "lostCities": {
+    "unique": 35,
+    "counts": {
+      "city_bonus": 34,
+      "rail_bonus": 1
+    },
+    "city": {
+      "chance": 0.6,
+      "total": 50,
+      "weights": {
+        "minecraft": 30,
+        "create": 12,
+        "immersiveengineering": 2,
+        "tacz": 6
+      },
+      "industrial": 14,
+      "industrialRoll": 0.168
+    },
+    "rail": {
+      "chance": 0.75,
+      "total": 33,
+      "weights": {
+        "immersiveengineering": 16,
+        "create": 6,
+        "minecraft": 6,
+        "tacz": 5
+      },
+      "industrial": 22,
+      "industrialRoll": 0.5
+    }
+  }
+}

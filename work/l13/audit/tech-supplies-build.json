@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "31df9cc97feaef3024e3609c901065d3cffc1523",
+  "scope": "B4 first tech supplies pilot and city source review",
+  "java": 17,
+  "minecraft": "1.20.1",
+  "forge": "47.4.10",
+  "gradle": "8.8",
+  "buildTask": "build verifyTechSupplies --continue --offline --console=plain",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1662766,
+  "sha256": "8e0dc5a6a604e6dbfbedee55f2c3286e6d66752bdbb98877979d79a66d5b6c63",
+  "productionFiles": 33,
+  "includesTechPilot": false,
+  "tests": {
+    "classes": 195,
+    "tests": 1114,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "techSupplies": 5,
+    "techClaim": 5
+  },
+  "weave": [
+    "named",
+    "srg"
+  ],
+  "node": {
+    "tests": 5,
+    "failures": 0,
+    "skipped": 0
+  },
+  "audit": {
+    "sources": "../tech-loot/sources.json",
+    "models": 14,
+    "checkedInstance": true,
+    "cityWrappers": 35,
+    "templates": 66,
+    "eligibleContainerLocations": 37,
+    "excludedContainerLocations": 3
+  },
+  "productionSettingsChanged": false,
+  "installed": false,
+  "minecraftStarted": false
+}

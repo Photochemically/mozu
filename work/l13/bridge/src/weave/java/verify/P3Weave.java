@@ -63,6 +63,10 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         getInternal.setAccessible(true);
         var tx=((IMixinTransformerFactory)getInternal.invoke(svc,IMixinTransformerFactory.class)).createTransformer();
         Mixins.addConfiguration("expedition_bridge.mixins.json");
+        if(args.length==1 && (args[0].equals("tech-srg") || args[0].equals("tech-named"))) {
+            TechSupplyWeave.verify(provider,tx,env,args[0].equals("tech-named"));
+            return;
+        }
         if(args.length==1 && (args[0].equals("cages-srg") || args[0].equals("cages-named"))) {
             CageWeave.verify(provider,tx,env,args[0].equals("cages-named"));
             return;
