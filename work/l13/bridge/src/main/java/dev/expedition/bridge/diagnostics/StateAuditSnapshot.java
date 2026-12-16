@@ -13,8 +13,9 @@ public final class StateAuditSnapshot {
         root.addProperty("source","current_server_memory");
         root.add("spawnGuard",SpawnGuardCounters.snapshot());
         var limits=new JsonArray();
-        for(var value:List.of("No chest inventory or reward refresh inspection","Boss IDs are recorded state, not proof of final-death handling",
-                "No live block, rift target or destination safety inspection","No chunk loading or teleport performed"))limits.add(value);
+        for(var value:List.of("Only explicit apoTower observations include live frame, block and chest counts; no reward refresh verdict",
+                "Boss IDs are recorded state, not proof of final-death handling",
+                "No rift target or destination safety inspection","No chunk loading or teleport performed"))limits.add(value);
         root.add("limitations",limits);
         var rows=new JsonArray();var ids=new HashSet<UUID>();
         portals.stream().sorted(Comparator.comparing(p->p.id().toString())).forEach(p->{

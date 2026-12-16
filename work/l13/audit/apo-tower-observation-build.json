@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "9779804dfca64d8591f6555438848aad8c481741",
+  "scope": "Opt-in single-instance Apotheosis tower observations and offline snapshot comparison",
+  "validationMode": "offline_targeted",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "buildTask": "test --tests *ApoTower* --tests *diagnostics.* --tests *StructureIndexGrid* jar reobfJar --continue --offline --console=plain",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1642052,
+  "sha256": "d71baf1799ccc3c0aa76078c657f996817262c9f371727a61ba5416d52312a57",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "javaTests": {
+    "classes": 24,
+    "tests": 159,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "subsets": {
+      "ApoTowerFrameBatchTest": 7,
+      "ApoTowerPilotTest": 8,
+      "ApoTowerObservationTest": 9
+    },
+    "rotatedAnchors": 64
+  },
+  "nodeTests": {
+    "file": "../apo-tower-review/compare-tower.test.cjs",
+    "tests": 5,
+    "failures": 0,
+    "skipped": 0
+  },
+  "installed": false,
+  "minecraftStarted": false,
+  "remaining": [
+    "Verify reference lookup after chunk reload",
+    "Compare live frame identities, gem tags, chest table and post-loot counts",
+    "Check third-party callbacks, cover and trap behavior"
+  ]
+}

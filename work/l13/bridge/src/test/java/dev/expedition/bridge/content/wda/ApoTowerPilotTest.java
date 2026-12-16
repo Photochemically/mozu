@@ -274,9 +274,15 @@ class ApoTowerPilotTest {
                     var piece=new WdaTemplatePiece(pilot.target,origin,rot,bounds,false);
                     assertSame(piece,ApoTowerLayout.root(pilot,List.of(piece),ENV));
                     assertThrows(IllegalArgumentException.class,()->ApoTowerLayout.root(pilot,List.of(piece,piece),ENV));
+                    var layout=ApoTowerObservation.layout(pilot,tag,piece);
+                    assertEquals(box.rotate(rot).offset(origin),layout.chest());
+                    assertEquals(pilot==MAIN||pilot==SAND?4:0,layout.traps().size());
                     var anchors=new HashSet<BlockPos>();
                     for(var f:frames) {
                         var moved=f.relocate(origin,rot,bounds);
+                        var observed=layout.mounts().get(anchors.size());
+                        assertEquals(moved.anchor(),observed.anchor());
+                        assertEquals(moved.facing(),observed.facing());
                         assertTrue(anchors.add(moved.anchor()));
                         assertEquals("minecraft:air",blocks.get(f.anchor()));
                         var support=f.anchor().relative(f.facing().getOpposite());
