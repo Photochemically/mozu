@@ -80,6 +80,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         boolean named=args.length==1 && "named-lightning".equals(args[0]);
         if(named) {
             checks.clear();
+            checks.put(bic+"procedures.FirelightDeathTimeIsReachedProcedure",Map.of("execute","deathFireDev"));
             checks.put("net.minecraft.world.entity.LightningBolt",Map.of(
                     "tick","blockCopperDev","spawnFire","blockFire","powerLightningRod","blockRod"));
         } else {
@@ -101,6 +102,17 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         int total=0;
         for(var item:checks.entrySet()){
             var cls=provider.getClassNode(item.getKey(),false);
+            // Rename just the target on a fresh copy of the pinned mod class for the named control.
+            if(named && item.getKey().endsWith(".FirelightDeathTimeIsReachedProcedure")) {
+                int writes=0;
+                for(var m:cls.methods)if(m.name.equals("execute"))for(var i:m.instructions)
+                    if(i instanceof MethodInsnNode call && call.owner.equals("net/minecraft/world/level/LevelAccessor")
+                            && call.name.equals("m_7731_")) {
+                        call.name="setBlock";
+                        writes++;
+                    }
+                if(writes!=1)throw new AssertionError("Unexpected BiC death fire writes: "+writes);
+            }
             if(!tx.transformClass(env,item.getKey(),cls))throw new AssertionError("No transformation "+item.getKey());
             var pending=new HashSet<String>();
             item.getValue().forEach((method,hook)->pending.add(method+"#"+hook));
@@ -151,12 +163,17 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                 requireOrder(cls,"m_8056_","isCharged");
                 requireOrder(cls,"m_8041_","m_45527_","expedition$keepLightning");
             } else if(item.getKey().endsWith(".FirelightDeathTimeIsReachedProcedure")) {
-                requireOrder(cls,"execute","m_8767_","m_60815_","expedition$deathFire");
+                var hook=named?"expedition$deathFireDev":"expedition$deathFire";
+                requireOrder(cls,"execute","m_8767_","m_60815_",hook);
+                requireOrder(cls,hook,"firelightWrite");
+                for(var m:cls.methods)if(m.name.equals("execute"))for(var i:m.instructions)
+                    if(i instanceof MethodInsnNode call && (call.name.equals("m_7731_") || call.name.equals("setBlock")))
+                        throw new AssertionError("Unredirected fire write "+call.name);
             }
             if(!pending.isEmpty())throw new AssertionError("Missing hooks "+item.getKey()+" "+pending);
             System.out.println("WOVEN "+item.getKey()+" calls="+expected);
         }
-        System.out.println((named?"P3 named lightning verified ":"P3 verified ")+checks.size()+" targets, "+total+" calls");
+        System.out.println((named?"P3 named lightning + firelight verified ":"P3 verified ")+checks.size()+" targets, "+total+" calls");
     }
 
     /** The named control renames only the two invocation targets on copies of the pinned BiC nodes. */
