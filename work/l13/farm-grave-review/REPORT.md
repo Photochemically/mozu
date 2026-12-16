@@ -1,149 +1,65 @@
-# Born in Chaos 1.7.5 农场与 19 组墓碑离线兼容审查
+# Born in Chaos 1.7.5 农场与墓碑
 
-2026-12-16 · [证据与指纹](farm-grave-review.json) · 核查脚本 `audit-farm-grave.cjs` · 反例测试 `audit-farm-grave.test.cjs`
+2026-12-16 · [原件指纹、模板与调用路径](farm-grave-review.json) · [复核脚本](audit-farm-grave.cjs) · [回归测试](audit-farm-grave.test.cjs)
 
-只读审查。锁定本地原件 `born_in_chaos_[Forge]1.20.1_1.7.5.jar`（SHA-256 `9F242F4F3330F3D0D985F5F3CE9A92FE09016FF9C6162252F201D17009B28D7D`），复用 `audit-lib.cjs` 读 NBT、`javap` 读字节码。不修改桥接、旧审查目录、根文档、配置或实例；本轮不调整玩法，只区分「原地保留」与「局部限制提示」。
+**建议原地保留农场和 19 组墓碑。** 农场有农夫、工作站与原箱，墓碑有固定物品、进度及掘土交互。两类风险都能定位到特定事件，本批未迁移结构、拦截转化或更改掉落。实际交易、事件频率和跨重载行为待合测。
 
-## 一、结论速览
+## 农场
 
-| 建筑 | 建议 | 依据 |
-| --- | --- | --- |
-| 农场 `farm` | **原地保留** | 农夫村民 + 堆肥桶工作站 + `farm_drop` 原箱，功能建筑 |
-| 19 组墓碑 `grave_*` | **原地保留** | 固定物品 + 毁墓成就 + 腐土交互，入池收益有限 |
+- `farm` 的单一池条目指向 `mini_ferma`，18×10×13，覆盖 meadow、plains、savanna、sunflower_plains，使用 WORLD_SURFACE 和 beard_thin。模板含一级平原农夫、南瓜之灵各一只，堆肥桶一个，无刷怪笼。
+- 堆肥桶局部坐标为 (9, 1, 4)。农夫的 Brain 留有主世界 home (−1, 5, 310) 和 job_site (−5, 4, 305) 旧记忆。实机需看生成后记忆是否更新、能否认领工作站和补货。迁移前要先处理这项风险。
+- 唯一箱子引用 `minecraft:chests/farm_drop`，无预装物品。原池 22 项总权重 592，其中金苹果 12。基础掷数 3 至 9，额外次数为 `floor(bonus_rolls × luck)`，加成系数取 0 至 3，幸运为零时没有额外次数。单项权重不能直接当作整箱获得率。
 
-两处都只给「局部限制提示」，不动玩法：
+### 着火与入场
 
-- **农场**：南瓜精灵着火转化会召出 **Monster** 焦灵（`seared_spirit_not_despawn`，`not_despawn` 即不消散），走 `MOB_SUMMONED`，**不受主世界 NATURAL 刷怪守卫覆盖**。若未来把农场迁入口袋，需把转化出的焦灵纳入口袋名册/预算，否则会漏出持久敌对怪。
-- **墓碑**：腐土召蛆（`MaggotEntity`，Monster）同样走 `MOB_SUMMONED`，**不受主世界 NATURAL 守卫覆盖**；墓碑只对玩家破坏触发，爆炸不触发也不掉落。
+1. `pumpkin_spirit` 继承 Animal，注册分类却为 MONSTER。模板带 PersistenceRequired，目标任务含追踪 Monster 和受击反击。单靠分类不能推断对玩家的敌意。
+2. `PumpkinSpiritEntity.baseTick` 调用原过程。服务端检测 `isOnFire()` 后在 ServerLevel 以 MOB_SUMMONED 尝试生成 `seared_spirit_not_despawn`。目标继承 Monster，注册 MONSTER，能索敌玩家。构造时设置持久化，`removeWhenFarAway` 返回 false，仅说明常规远距清退受限。
+3. 非空结果用于设置朝向。返回空值也会跳到同一个原实体逻辑侧检查，正常服务端继续 discard。随后有雷声音效和 10 个岩浆粒子。这些反馈无法证明新实体成功入场。
+4. Forge 47.4.10 的 `EntityType.m_262496_ → m_262455_` 先创建对象，非空才调用返回 void 的 `addFreshEntityWithPassengers`，最后返回创建的引用。循环中 `addFreshEntity` 可经 `PersistentEntitySectionManager.m_157538_` 因 EntityJoinLevelEvent 被取消而返回 false。**创建失败可能返回 null，入场被拒仍可返回非空对象。** 两条路径都可能失去原实体，原过程未回滚或重试。验收须查服务端实际实体。
 
-## 二、农场：村民、工作站、原箱与南瓜精灵着火转化
+## 墓碑与腐土
 
-### 2.1 模板事实（锁定原件）
+19 组结构各一块墓碑，合计 37 个预装箱。`gravecarrionexe` 另有预装酿造台和空木桶。`grave_mike_and_rory`、`grave_nino_4416`、`grave_the_gentleman_frog` 分别含蝾螈与蜜蜂、兔、蛙。18 组共 133 块腐土，唯一例外是 `grave_tem_187`，该模板箱内还记录了两份下界合金碎片。将来统一战利品时，固定堆栈需要单独评估，单调战利品表改不到这些物品。
 
-- 结构集 `born_in_chaos_v1:farm` → 模板 `born_in_chaos_v1:mini_ferma`，尺寸 18×10×13，群系 meadow/plains/savanna/sunflower_plains，`WORLD_SURFACE` + `beard_thin`。
-- 实体：`minecraft:villager`×1（profession=`farmer`，type=`plains`，level=1）+ `born_in_chaos_v1:pumpkin_spirit`×1。
-- 工作站：`minecraft:composter`×1（农夫 POI）。
-- 原箱：`LootTable=minecraft:chests/farm_drop`，**非预装**（`chestPrefilled=0`）。`farm_drop` 22 个条目（小麦/苹果/金苹果/种子/胡萝卜/土豆/南瓜派/皮革/面包/金胡萝卜/鞍/蛋/甜浆果/兔皮/甜菜/蜜脾/书/经验瓶/向日葵/铁锭/铁锄/煤），3~9 掷 + 0~3 加成掷。
-- 无刷怪笼、无预置敌怪。
+### 触发顺序与奖励
 
-### 2.2 南瓜精灵着火转化（字节码）
+19 个墓碑类和腐土类在 `onDestroyedByPlayer` 中先保存父方法结果，调用各自过程后原样返回。**父方法返回 false 仍会执行过程**，与 Forge 破坏事件在调用前取消有区别。过程没有检查工具或 willHarvest。
 
-`PumpkinSpiritPriObnovlieniiTaktaSushchnostiProcedure.execute`（实体 tick 更新，服务端）：
-
-1. `LevelAccessor.isClientSide()`（`m_5776_`）早退，仅服务端执行。
-2. 条件门槛是 **`Entity.isOnFire()`（`m_6060_`）**——不是死亡、不是受击，是「着火」这一条。
-3. 着火且服务端：`EntityType.spawn(ServerLevel, BlockPos, MobSpawnType.MOB_SUMMONED)`（`m_262496_`）召出 `born_in_chaos_v1:seared_spirit_not_despawn`，再按原实体朝向设 YRot/YBodyRot/YHeadRot/XRot。
-4. 随后 **无条件** `Entity.discard()`（`m_146870_`）移除原南瓜精灵——`discard` 不在 `if (spawned != null)` 分支内。
-5. 最后播放 `item.trident.thunder` 音效、服务端落点粒子。
-
-**调用顺序**：先 spawn、后 discard（脚本用指令偏移断言 `spawn` 偏移 < `discard` 偏移）。**没有单独的 `addFreshEntity`**——焦灵入列由 `EntityType.spawn()` 内部完成（`spawn()` 内部 create + `addFreshEntityWithPassengers`）。
-
-### 2.3 关键判断：主世界刷怪限制不覆盖转化路径
-
-桥接 `OverworldSpawnGuard` 只挂 `MobSpawnEvent.PositionCheck`（`LOWEST`），且 `OverworldSpawnPolicy` 只在「`overworld` ∧ `NATURAL` ∧ 敌对 ∧ 非 minecraft 命名空间」时拒绝。
-
-- 转化走 `MobSpawnType.MOB_SUMMONED`，不是 `NATURAL` → 策略直接放行。
-- 更根本地，`MobSpawnEvent.PositionCheck` 只在 `NaturalSpawner` 自然刷怪流水线触发；`EntityType.spawn()` 根本不触发该事件。
-
-结论：**主世界环境刷怪守卫不覆盖南瓜精灵着火转化**。农场的南瓜精灵一旦着火，会在主世界召出持久敌对焦灵，绕过「主世界只出原版敌怪」的边界。
-
-### 2.4 加入被拒的后果
-
-`EntityType.spawn()` 返回 `null` 时（如区块未加载、`EntityJoinLevelEvent` 被其他模组取消、实体类型不可召），转化代码：
-
-- 只跳过「设朝向」，随后**照常 `discard()` 原南瓜精灵**。
-- 没有回滚、没有重试、没有「保留原实体」的分支。
-
-即：**召唤被拒时原南瓜精灵照样被移除，转化落空（无焦灵、无南瓜精灵）**。这是这条路径上最值得标记的失败语义。
-
-### 2.5 南瓜精灵本体
-
-- `PumpkinSpiritEntity extends Animal`（友好），AI 有 `NearestAttackableTargetGoal`（目标类 `Monster`）+ `HurtByTargetGoal`（受击反击）——它是「打怪」的守卫动物，不主动攻击村民或玩家。
-- 转化出的 `SearedSpiritNotDespawnEntity extends Monster`（敌对，`not_despawn` 不消散）。
-
-## 三、墓碑：破坏、毁墓进度、腐土召蛆与掉落
-
-### 3.1 模板事实（锁定原件）
-
-- 19 组墓碑结构集 → 各自模板，每组 1 块墓碑方块 + 1~2 个**预装**箱子（`filled≥1`）。
-- 18 组含腐土，例外 `grave_tem_187`（0 腐土）。
-- 3 组带友好动物：`grave_mike_and_rory`（蝾螈+蜜蜂）、`grave_nino_4416`（兔）、`grave_the_gentleman_frog`（蛙）。
-- `gravecarrionexe` 另有 1 酿造台 + 2 箱（预装药水/煎剂/混沌组件等）。
-- 固定物品样例：`grave_2003wise`（暗金属/尸体蛆/啮骨/梦魇爪/混沌种子/凋灵骷髅头等）、`grave_tem_187`（金甲/金剑/下界合金碎片/蜂蜜瓶/发光浆果等）。
-
-### 3.2 毁墓进度（GraveDestroyerProcedure，字节码）
-
-墓碑方块**只覆写 `onDestroyedByPlayer`**（无 `onDestroyedByExplosion` 覆写）。执行：
-
-1. `instanceof ServerPlayer` 门槛。
-2. `ServerAdvancementManager.getAdvancement("born_in_chaos_v1:grave_ravager")`。
-3. `AdvancementProgress.isDone()`（`m_8193_`）守卫——已完成则跳过。
-4. 遍历 `getRemainingCriteria()`（`m_8219_`）逐条 `award()`（`m_135988_`）。
-
-成就 `grave_ravager`：`task` 帧、父 `bornin_chaos`、奖励 **10 经验**、判据 `grave_ravager_0`（`minecraft:impossible` 触发，靠过程授予）。
-
-- **无 gamemode 检查**（创造也能触发）。
-- `isDone()` 守卫使**单玩家不可重复刷经验**；但不同玩家各可拿一次。
-- 墓碑方块自身掉落：1:1 自身 + `survives_explosion` 条件。**无时运、无精准采集特殊处理**（精准采集不影响掉落；时运不加倍）。
-
-### 3.3 腐土召蛆与掉落（RottenSoilPriRazrushieniiBlokaIghrokomProcedure，字节码）
-
-腐土方块只覆写 `onDestroyedByPlayer`。执行流程（`checkGamemode` 门槛后，三个嵌套 `Math.random()<0.25`）：
-
-| 分支 | 条件 | 结果 | 概率 |
+| 路径 | 毁墓进度 | 腐土额外分支 | 方块原表 |
 | --- | --- | --- | --- |
-| 1 | `Math.random()<0.25` | `EntityType.spawn` 召 `MAGGOT`（Monster，`MOB_SUMMONED`） | **25%** |
-| 2 | 次判 `<0.25` | `ItemEntity` 掉 **ROTTEN_FLESH**（`addFreshEntity`，结果忽略） | **18.75%** |
-| 3 | 三判 `<0.25` | `ItemEntity` 掉 **BONE**（`addFreshEntity`，结果忽略） | **14.0625%** |
-| 4 | else | 无 | **42.1875%** |
+| 生存玩家进入回调 | ServerPlayer 且未完成可获 | 检查 SURVIVAL | 仍取决于成功移除、能否采收和掉落规则 |
+| 创造玩家进入回调 | 同样能进入进度检查 | 跳过 | 创造路径跳过通常采收 |
+| Forge 事前取消破坏 | 未进入 | 未进入 | 该路径提前返回 |
+| 爆炸直接破坏 | 不走玩家回调 | 不走玩家回调 | 进入掉落计算后再看衰减条件 |
+| Create 6.0.8 机械手 | 假玩家类型满足 ServerPlayer，实际进度归属待验 | 取决于假玩家游戏模式 | 受事件、移除和采收判定影响 |
 
-- 门槛 `checkGamemode`（内部 `$1`）**仅 `GameType.SURVIVAL`**——创造模式不掉蛆不掉落（服务端/客户端两个分支各判一次 SURVIVAL）。
-- 腐土方块自身掉落：`minecraft:dirt`（`survives_explosion`），发光 15（`getLightBlock`）。
-- **尝试召唤 vs 成功入列**：召蛆用 `EntityType.spawn()`（返回 `null` 时静默不召）；两处掉落用 `ServerLevel.addFreshEntity()`（返回 `false` 被 `pop` 忽略，丢落静默丢失）。三者都是「尝试」，不是「保证入列」。
+Create 的 `activateInner → tryHarvestBlock` 路径先过 Forge 事件检查，再可能调用方块玩家回调。DeployerFakePlayer 继承 FakePlayer，后者继承 ServerPlayer。不能由继承关系推定真实玩家得奖，也不能把该路径外推到钻头与移动结构。
 
-### 3.4 玩家 / 机械手 / 爆炸路径
+- 毁墓过程读取 `born_in_chaos_v1:grave_ravager`，未完成才遍历剩余判据并尝试授予。原进度为 task，唯一判据为 minecraft:impossible，完成奖励 10 经验。正常已完成状态会跳过，跨玩家、撤销与重载另验。
+- 腐土的 `getLightBlock` 返回 15，表示阻光值。没有据此认定发光。生存分支依次执行三次条件概率为 25% 的判定，前一步命中即退出，入场失败也不会转抽下一项。
 
-| 路径 | 毁墓成就 | 腐土召蛆/掉落 | 墓碑/腐土方块自身掉落 |
-| --- | --- | --- | --- |
-| 玩家（生存）破坏 | 触发（ServerPlayer） | 触发（仅 SURVIVAL） | 墓碑自身 / 泥土 |
-| 玩家（创造）破坏 | 触发（无 gamemode 检查） | **不触发**（checkGamemode） | 墓碑自身 / 泥土（创造不掉方块） |
-| 爆炸 | **不触发**（无 onDestroyedByExplosion） | **不触发**（同上） | **不掉**（survives_explosion） |
-| Create 机械手 | **待验**（见 §5） | **待验** | **待验** |
+| 结果 | 尝试概率 | 入场判定 |
+| --- | ---: | --- |
+| 蛆 maggot | 25% | MOB_SUMMONED，适用上文的引用与入场区别 |
+| 腐肉 | 18.75% | ItemEntity，拾取延迟 10 刻，忽略 addFreshEntity 返回值 |
+| 骨头 | 14.0625% | 同腐肉 |
+| 无额外结果 | 42.1875% | 与方块本身的掉落分开 |
 
-- 墓碑方块没有 `onDestroyedByExplosion` 覆写，爆炸破坏既不给成就、也不召蛆、也不掉墓碑（`survives_explosion` 挡住 self-drop）。
+逐表核对 19 个墓碑及腐土，原表各一掷，产物分别为自身和泥土，无时运或精准采集分支。爆炸掉落中 DESTROY_WITH_DECAY 才写入半径。`survives_explosion` 在没有半径时通过，有半径时检查 `nextFloat() <= 1 / radius`。是否实际掉落还受方块破坏保护、事件和战利品修改器影响。
 
-## 四、原表与最终掉落的区分
+## 守卫边界与待验事项
 
-- **原表（original table）**：
-  - 墓碑箱 = 模板 NBT 预装固定物品（确定性，`filled≥1`）。
-  - 农场箱 = `farm_drop` 战利品表（开箱时随机掷，`filled=0`）。
-  - 腐土 = 过程内的三个随机分支（蛆/腐肉/骨）。
-- **最终掉落（final drops）**：
-  - 墓碑方块 → 自身 1:1（非爆炸）。
-  - 腐土方块 → `dirt` 1:1（非爆炸）+ 过程分支的额外蛆/腐肉/骨。
-  - 成就 → `grave_ravager` + 10 经验（一次性，`isDone` 守卫）。
-- 无时运加成；精准采集对墓碑掉落无意义（本身 self-drop），对腐土过程分支无影响（过程不看 `willHarvest`/工具）。
+- [主世界守卫](../bridge/src/main/java/dev/expedition/bridge/portal/OverworldSpawnGuard.java) 只拒绝主世界 NATURAL 非原版敌对怪，分类检查使用 MONSTER 或 Monster 子类。着火和掘土均为 MOB_SUMMONED，超出这条规则。Forge 的普通生成和刷怪笼路径均可构造 PositionCheck，不能以事件名推断来源。
+- [口袋守卫](../bridge/src/main/java/dev/expedition/bridge/portal/InstanceSpawnGuard.java) 对识别出的受管实例、适用名册及召唤来源检查共享上限。maggot 已列入受管子怪，灼烧之魂未列入该集合。若将来迁移农场，需先决定转化成本与拒绝后的原实体处理。
+- 自然生物上限统计会看持久化、分类和区块等条件。召唤来源本身不能证明一定免计。待集中验收时对照实际入场、附近数量与清退，核对农夫补货、机械手与真人的进度归属，以及预装箱跨重载状态。
 
-## 五、待实机项（静态无法定案，标待验）
+## 离线复跑
 
-1. **Create 机械手破坏墓碑/腐土**：机械手用 `FakePlayer`（继承 `ServerPlayer`）走 `onDestroyedByPlayer`，静态会进入 `GraveDestroyerProcedure` 的 ServerPlayer 分支与腐土的 checkGamemode，但假玩家成就不持久、是否真正经此钩子由 Create 实现决定——**待验**。
-2. **`EntityJoinLevelEvent` 取消 / 区块未加载时 `EntityType.spawn()` 返回 null 的实际表现**：转化落空、掉落丢失是否与静态一致——**待验**。
-3. **腐土召蛆在主世界的实际生成密度**：Maggot 为 Monster，虽不占自然名额，实际行为/攻击性/密度待实机观察——**待验**。
-4. **毁墓成就跨玩家、跨重载持久化**：静态 `isDone` 守卫正确，实机重载后是否仍算已完成——**待验**。
-5. **墓碑预装箱重进不刷新**：结构内预装，静态确认，实机重进/重载后宝箱内容是否保持——**待验**。
-
-## 六、核查与复跑
-
-环境：`JAVA_HOME=D:\Tools\jdk-17`、`MOZU_MODS_DIR=/c/mods`（锁定 mods 目录）。在仓库根目录运行：
+用 JDK 17 配置 JAVA_HOME。指定 MOZU_BIC_JAR 或 MOZU_MODS_DIR，Create 默认同目录，也可用 MOZU_CREATE_JAR。Forge 默认读取仓库的 Gradle 缓存，允许 MOZU_FORGE_SRG_JAR 与 MOZU_FORGE_UNIVERSAL_JAR 指向对应原件。四份 JAR 均检查 SHA-256。
 
 ```text
-node work/l13/farm-grave-review/audit-farm-grave.cjs --write     # 重建证据（仅本目录）
-node work/l13/farm-grave-review/audit-farm-grave.cjs             # 与已提交 JSON 逐字段比对
-node --test work/l13/farm-grave-review/audit-farm-grave.test.cjs # 反例测试
+node work/l13/farm-grave-review/audit-farm-grave.cjs
+node --test work/l13/farm-grave-review/audit-farm-grave.test.cjs
 ```
 
-- 反例测试 18 项全部通过、0 失败、0 跳过（含 5 项纯逻辑反例 + 13 项 jar 事实核对）。
-- 纯逻辑反例覆盖：主世界守卫「NATURAL 才拒、MOB_SUMMONED 放行」、腐土嵌套三判概率重算、召蛆 vs 掉落区分、毁墓只对玩家/爆炸不触发。
-- jar 事实核对覆盖：BiC 原件 SHA-256、scan 确定性、农场/墓碑事实、转化调用顺序与失败语义、实体继承、成就与掉落表内容、模板指纹（与 `structure-migration-review.json` 逐 SHA-256 一致）。
-
-**未启动游戏、未安装、未修改桥接或任何既有审查产物。** 本轮仅新增 `work/l13/farm-grave-review/` 下的四份文件。
+默认只读对比，确认更新证据才给第一条加 `--write`。本轮有原件时 19 项全部通过，缺少 BiC 路径时仅 5 项通过、14 项跳过。未安装、未启动游戏。
