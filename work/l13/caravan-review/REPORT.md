@@ -1,135 +1,74 @@
-# Born in Chaos 1.7.5 马戏商队（clown_caravan）离线兼容审查
+# Born in Chaos 1.7.5 马戏商队离线兼容审查
 
-日期：2026-12-16 · 基线 `2dcbbc4` · 目录 `work/l13/caravan-review/`
-只读审查：读取锁定原件（`born_in_chaos_[Forge]1.20.1_1.7.5.jar`，指纹 `9F242F4F3330F3D0D985F5F3CE9A92FE09016FF9C6162252F201D17009B28D7D`）与 Forge 1.20.1-47.4.10 SRG 原件，比对结构链、真实 NBT 与 javap 字节码，另只读核对桥接源码。审查结论不改变游戏配置、不重填容器、不新增预算怪、未运行 Gradle 或 Minecraft。
+2026-12-16 · Minecraft 1.20.1 / Forge 47.4.10 / Dimensional Doors 5.4.4
 
-复跑（仓库根目录，缺原件会报错而非通过）：
+**结论**　保留一级固定验收门 `bic_caravan_i` 作为原样对照，暂不据此放行正式池。模板中的常驻小丑存有 35 点生命，基础上限为 60，第一次受击就有机会强化周围怪物。默认口袋的固定时间会阻断已查到的白昼自燃路径。两个原箱以外还有预装物品和击杀掉落，低级奖励需要分别核对。此次只更新审查和反例，未修改玩法。
 
+## 1. 三个结构集，一个模板
+
+按 BiC 原件的 `worldgen/structure_set` → `structure` → `template_pool` 逐个追踪。下表前缀均为 `born_in_chaos_v1:clown_caravan_`，间距与最小间隔为 `random_spread` 的区块参数，不能直接换算成门的刷新率。
+
+| 结构集、结构和起始池后缀 | biomes 原值 | spacing | separation | salt |
+|---|---|---:|---:|---:|
+| plains | `plains` | 120 | 8 | 809257424 |
+| savanna | `#is_savanna` | 90 | 10 | 966731024 |
+| taiga | `#is_taiga` | 80 | 8 | 1703928760 |
+
+各集只有一个权重 1 的拼图结构，采用 `WORLD_SURFACE` 和 `beard_thin`，无结构刷怪覆盖。各池仅有一个权重 1 的刚性模板 `born_in_chaos_v1:clown_caravan`，处理器忽略结构方块。模板为 31×11×32，未见刷怪笼、拼图、结构或命令方块。不同地形下的最终落位仍需验证。验收门走 plains，不应把三个别名算作三张不同地图。
+
+| 模板内对象 | 相对坐标 x,y,z | NBT 核对 |
+|---|---|---|
+| 常驻小丑 | 4,3,12 | `zombie_clown_not_despawn`，Health 35，未写入最大生命覆盖，持久化，空手空甲 |
+| 两匹僵尸马 | 7,1,7 及 7,1,5 | 各 15 血，未驯服，无鞍，PersistenceRequired 为 0 |
+| 熊猫 | 24,3,15 | 20 血，主基因 normal，隐性 brown |
+| 展示框 | 6,4,11 | 铁斧一把，Damage 0，Facing 3，ItemRotation 5，Fixed 0，ItemDropChance 1 |
+
+五个实体均无乘客和拴绳记录。只有四个生物带 `forge:spawn_type=SPAWN_EGG`，这是模板保存的字段，无法证明本次入场由刷怪蛋触发。展示框的实际掉落还受游戏规则等影响。
+
+## 2. 受击、攻击与死亡
+
+| 原件属性或回调 | 常驻 ZombieClownNotDespawnEntity | 普通 ZombieClownEntity |
+|---|---|---|
+| 基础生命上限 / 攻击 / 经验字段 | 60 / 5 / 20 | 35 / 3 / 12 |
+| 持久化与远离消失 | 构造器要求持久化，拒绝远离消失 | 未见相同构造调用或消失覆盖 |
+| 自然生成与死亡 | 无普通变体的自然谓词和 die 覆盖，额外尝试掉腐肉 | 有自然谓词及死亡进度回调，无额外腐肉覆盖 |
+
+两者均为亡灵，移速 0.21、护甲 4、追踪范围 25、击退抗性 0.5、攻击击退 0.4、步高 0.6。常驻变体的行为选择器依次为近战（优先级 1，速度参数 1.1）、限制日晒寻路（4）、闲逛（5）、环顾（6）。目标选择器单独处理玩家（2）、受击反击（3）、村民（7）。
+
+**受击前触发。** 两个变体的 `hurt` 先调 `ZombieClownPriRanieniiSushchnostiProcedure`，再检查伤害来源，最后才可能调用父类。服务端当前生命 **≤ 上限 − 10**、未着火且无 `STIMULATION` 时尝试给予自身 20 刻 `STIMULATINGSURGE`。常驻变体基础阈值是 50，若按模板读入 35/60，首次命中前就已满足血量条件。直接来源为投掷药水、区域效果云或伤害类型为溺水时，后续伤害分支返回 false。前置回调仍可能运行，不能推及所有药水效果免疫。
+
+**范围强化。** `StimulatingsurgeMobEffect` 的属性添加回调按中心向各轴扩展 3.5 格查询 AABB，对其中的 `Monster` 尝试给予 400 刻 `STIMULATION`。这里未见队伍、口袋身份或排除自身判断。效果等级 0 对移动速度与攻击速度各配置 0.25 的 `MULTIPLY_BASE`，施加时尝试移除缓慢。怪物实际攻击间隔还取决于 AI。应观察自身与附近怪物，不能只看 20 刻前置状态。
+
+**主动攻击。** `ZombieclownatacProcedure` 监听 LivingAttackEvent，从伤害源读取攻击者，两个变体均命中。受害者为玩家、Monster 或 Mob，未格挡且未带同效果时，服务端尝试给予 220 刻 `INTOXICATION`。施加回调另尝试给予失明 30 刻（放大值 0）、中毒 60 刻（1）及反胃（读取状态持续时间，缺失回退 0，放大值 4）。命中事件、实际扣血和最终附效需分开观察。
+
+**死亡链。** 两者的死亡计数到 20 时走移除、经验及死亡过程。启用 `MAGGOTS_APPEARANCE` 时做一次小于 0.25 的判定，命中后执行三处 `MOB_SUMMONED` 蛆虫生成尝试。桥接 `InstanceSpawnGuard.summon` 在服务端地牢、非读档、可识别召唤和归属、名册覆盖时才进入 `PocketPopulation.limit`。实际进场数可能少于三只。普通变体的 die 回调尝试给满足条件的服务端击杀玩家授予 `lifeturnedouttobeacomedy`，该进度为 impossible 触发器，奖励 5 经验。常驻变体没有这条专用回调。
+
+## 3. 昼夜与其他生成路径
+
+- 两个变体的 baseTick 均调用 `DecrepitSkeletonPriObnovlieniiTaktaSushchnostiProcedure`。先检查上方一格 `canSeeSkyFromBelowWater`，再检查白昼、无雨无雷、未处于水雨或气泡柱、未着火及服务端，才点燃 5 秒。该过程的湿身熄火也在天空检查内。常驻变体限制日晒的寻路目标另受白昼、头部空槽、地面寻路和晴天条件约束。不能从 Mob 定义了 `isSunBurnTick` 推断另有自动点燃。
+- DD 原始 `dungeon_pockets` 使用 `dimdoors:pocket`，仓库增高测试包改用 `expedition_bridge:tall_exploration`。两者均有天光且 `fixed_time=6000`。Forge 原件 `Level.isDay` 遇到固定时间就返回 false。按这两份定义不能把日晒当作一级平衡手段，实际加载包或其他模组可改变结果。
+- 普通小丑的 `forge:add_spawns` 权重 8、每组 1。自然谓词另查 `ZOMBIECLOWNSPAWN`，上方通过天空判断时本地亮度上限 4，否则上限 0。排除 deep_dark、mushroom_fields，要求主世界或 Terralith 群系标签，实际 Level / WorldGenLevel 分支还要匹配主世界维度键。此路径不能解释模板里的常驻变体。
+- `SpawnStructuresClownCartItem.useOn` 有独立放置路径，服务端请求同一模板且不忽略实体，放置返回值被弹出，另有主手物品 25 刻冷却调用。这两个方法未见直接 shrink。生存来源、上游使用限制和实际成功率另查，不能据此认定玩家可无限复制，也不能把重新放置当作重入同一实例。
+
+## 4. 奖励核算与上线条件
+
+1. 原箱在 `4,3,11` 和 `23,1,8`，均指向 `minecraft:chests/shater`，模板未写入 Items。原表单池 32 项，基础权重合计 **667**。基础抽取 3～6 次，附加次数按 `floor(bonus_rolls × luck)` 计算，bonus_rolls 范围 0～2。零幸运无此加成。相对权重不能当整箱概率，也未包含其他模组注入。
+2. 候选条目包括 `pieceofdarkmetal` 7、`monster_skin` 17、`dark_upgrade` 4、`transmuting_elixir` 1、`intoxicating_decoction` 45、`intoxicating_dagger` 1。最后一项附魔等级参数 25～35，允许宝藏附魔，未保证抽中。全表见 [证据](caravan-review.json)。
+3. 另有 17 个预装桶及 2 个酿造台。桶 `10,1,9` 含 shattered_skull ×1、fused_bone ×4、拴绳 ×1 和骨头、骨粉。台 `6,4,18` 含 intoxicating_decoction ×1、粗制药水 ×1，台 `7,4,18` 含 stimulating_decoction ×1、粗制药水 ×2。
+4. 两个小丑实体掉落表的池相同，随机序列键不同。第一池一次，腐肉 2～4。第二池 1～2 次，依次为 intoxicating_decoction（权重 100，1～2）、intoxicating_dagger（1，1）、毒马铃薯（9，1）、stimulating_decoction（60，1～2）。常驻变体的额外腐肉调用单列。
+5. `BicPilot`、`CaravanLayout`、`CaravanProbe`、`CaravanRoute` 的源码约束覆盖固定目标、五个实体位、两个未开箱表键及路线目标。该检查无法证明实体落位、奖励不刷新或二次进入行为。
+
+**建议**　保留全图跨等级方向。正式 I 级优先解决常驻小丑与群体强化的威胁，II～V 级把预置战斗、召唤和补刷一起计入强度。暗金属片和怪物皮已有加工或装备用途，不能据此直接判作受限材料。分别核对原箱、预装物品、展示框、实体掉落和外部注入。命中受限清单的中期必需材料仍限 III+ 或金门，I／II 级不设例外。未验证前保留固定门，不开放正式池。
+
+## 5. 复核与待验
+
+仓库根目录设置 `MOZU_BIC_JAR` 为清单对应原件。DD 取同目录清单文件或 `MOZU_DD_JAR`，Forge SRG 取本机项目缓存或 `MOZU_FORGE_SRG_JAR`，使用 JDK 17 的 javap。
+
+```sh
+node work/l13/caravan-review/audit-caravan.cjs
+node --test work/l13/caravan-review/audit-caravan.test.cjs
 ```
-MOZU_BIC_JAR=<锁定 born_in_chaos jar> node work/l13/caravan-review/audit-caravan.cjs        # 与已提交证据比对
-MOZU_BIC_JAR=<锁定 born_in_chaos jar> node work/l13/caravan-review/audit-caravan.cjs --write  # 重建证据
-MOZU_BIC_JAR=<锁定 born_in_chaos jar> node --test work/l13/caravan-review/audit-caravan.test.cjs
-```
 
-证据：`caravan-review.json`（含原件指纹、结构链、模板实体、容器、掉落权重、字节码结论与反例覆盖）。SRG 名称均对照项目 1.20.1 official-to-SRG 映射逐一核对。
+[审查脚本](audit-caravan.cjs) 仅在明确传入 `--write` 时重建本目录证据。[回归测试](audit-caravan.test.cjs) 包括调换坐标轴、错误目标、临界值、遗漏召唤调用、篡改固定时间与幸运乘数等反例。缺件跳过不算通过。
 
----
-
-## 1. 结构集 → 模板：三份商队共用同一模板
-
-从发布 JAR 的 31 条结构集链追到三份商队结构集，全部指向**同一份刚性模板 `born_in_chaos_v1:clown_caravan`**（31×11×32）。
-
-| 结构集 | 结构 JSON（biomes） | 模板池 | 模板 |
-| --- | --- | --- | --- |
-| `clown_caravan_plains` | `plains` | `clown_caravan_plains` | `clown_caravan` |
-| `clown_caravan_savanna` | `#is_savanna` | `clown_caravan_savanna` | `clown_caravan` |
-| `clown_caravan_taiga` | `#is_taiga` | `clown_caravan_taiga` | `clown_caravan` |
-
-- **结构配置差异**仅有两处：结构 JSON 的 `biomes` 字段（`plains` / `#is_savanna` / `#is_taiga`），以及模板池 JSON 的 `name`（池名随群系不同，其余 `fallback`、`elements`、`processors`、`projection` 完全一致）。三份结构 JSON 其余字段（`type=jigsaw`、`size=1`、`terrain_adaptation=beard_thin`、`project_start_to_heightmap=WORLD_SURFACE`、`spawn_overrides={}`）完全相同。
-- **建筑内容差异为零**：三份池的元素都指向同一份 `clown_caravan.nbt`，处理器均为 `block_ignore(structure_block)`。平原、热带草原、针叶林商队放的是完全相同的建筑、实体与战利品。
-
-对当前验收门 `bic_caravan_i`（绑 `clown_caravan_plains`）而言，内容与另两群系无差异；后续若扩展到热带草原/针叶林，只是换了群系过滤与池名，不需要重新核对建筑内容。
-
----
-
-## 2. 小丑实际行为、攻击与触发、召唤/变化、掉落与交互
-
-商队模板放的是 **`zombie_clown_not_despawn`（不消失变体）**，另有一个可自然生成的普通变体 `zombie_clown`。两者均继承 `Monster`、实现 GeckoLib，注册于 `MobCategory.MONSTER`，尺寸 0.8×1.9。属性（字节码 `createAttributes`）：**生命上限 60、护甲 4、攻击 5、步速 0.21、追索 25、击退抗性 0.5、攻击击退 0.4**；构造器写死经验 20、步高 0.6、`setNoAi(false)`、`setPersistenceRequired()`。`getMobType()` 返回 **UNDEAD**。
-
-### 2.1 目标与攻击
-
-- 目标优先级：近战（`$1` 继承 `MeleeAttackGoal`，速度 1.1）→ 最近可攻击目标 `Player` → 受伤反击 → 遮阳（`$2` 继承 `RestrictSunGoal`）→ 闲逛 → 环顾 → 最近可攻击目标 `Villager`。
-- **攻击触发**：`ZombieclownatacProcedure` 监听 `LivingAttackEvent`——当攻击来源是小丑、受害者是玩家/怪物/Mob，且受害者**未格挡**、**未中毒（intoxication）**、服务端时，给受害者施加 **`intoxication` 220 tick**，并播放玻璃碎裂与 `zombie_clown_attack` 音效。小丑本体的近战伤害仍走父类 `Monster.hurt` 结算（攻击 5）。
-- **受击触发**：`m_6469_`（hurt）先回调 `ZombieClownPriRanieniiSushchnostiProcedure`——当生命 `< 上限 - 10`、无 `STIMULATION`、未着火、服务端时施加 **`STIMULATINGSURGE` 20 tick**（低血强化，不是召唤/变形）。随后对 **`ThrownPotion`、`AreaEffectCloud` 与 `DROWN`** 免疫，再走父类结算。
-
-### 2.2 召唤 / 变化 / 掉落
-
-- **无召唤、无阶段变形**：小丑没有任何转阶段或召唤仆从的逻辑。唯一“产生新实体”的是死亡时刻。
-- **死亡时刻**：`m_6153_`（tickDeath）在 `deathTime == 20` 时移除自己、掉落经验，并回调 `ZombieClownDeathTimeIsReachedProcedure`——受游戏规则 `MAGGOTS_APPEARANCE` 且 25% 概率时，以 `MOB_SUMMONED` 召出**至多 3 只蛆（maggot）**并播放粒子/音效。
-- **掉落**：实体掉落表（两个变体一致）为腐肉 2–4（池 1）+ 池 2（1–2 掷）`intoxicating_decoction`(100)、`intoxicating_dagger`(1)、`poisonous_potato`(9)、`stimulating_decoction`(60)；`zombie_clown_not_despawn` 额外在 `m_7472_`（dropCustomDeathLoot）**再掉 1 个腐肉**。
-- **成就差异（保真关键）**：只有普通变体覆盖 `m_6667_`（die）授予击杀者 `born_in_chaos_v1:lifeturnedouttobeacomedy`（5 经验）。**商队用的 not_despawn 变体不覆盖 die，不授予该成就**。
-- **持久化**：not_despawn 变体 `removeWhenFarAway()` 返回 false 且构造器 `setPersistenceRequired()`，模板 NBT 也写 `PersistenceRequired=1`，故不会因距离消失。普通变体无此覆盖、会按默认消失。
-
-### 2.3 白昼燃烧（威胁/保真风险）
-
-- 小丑是亡灵。`m_6075_`（baseTick）在父类之后**复用 `DecrepitSkeletonPriObnovlieniiTaktaSushchnostiProcedure`**：晴天（非雨非雷）可见天空、不在水、未着火、服务端时 `setSecondsOnFire(5)`，入水则 `clearFire`。
-- 同时 `m_8099_`（registerGoals）挂了遮阳目标 `$2`（继承 `RestrictSunGoal`，`canUse = super.canUse() && RainP(晴天)`）。
-- 对照 Forge SRG：`Mob.isSunBurnTick()`（`m_21527_`）白昼返回 true，小丑未覆盖它，叠加父类 `aiStep` 的白昼燃烧路径。**净效果：晴天露天时小丑会燃烧并试图找阴凉，可能在玩家抵达前烧死/残血**，威胁与保真受影响。
-
-### 2.4 其他实体（熊猫 / 僵尸马 / 展示框 / 拴绳 / 乘客）
-
-- **两匹僵尸马**：`Tame=0`（未驯服）、**无鞍**、**无乘客**、**无拴绳**、血 15、`PersistenceRequired=0`（被动/中立，不会自然消失）。
-- **熊猫**：`MainGene=normal`、`HiddenGene=brown`、**无拴绳**、血 20。
-- **展示框**（`item_frame`，blockPos `[6,4,11]`）：内含 **`minecraft:iron_axe`（Damage 0）**，`ItemDropChance=1`、`Fixed=0`、`Facing=3`、`ItemRotation=5`——即一个可取走的铁斧装饰，非成长材料。
-- **拴绳不是连接而是物品**：模板内没有 `leash_knot` 实体、没有 `Leash` 标签；`minecraft:lead` 是 `[10,1,9]` 桶内的**一件物品**。
-- 模板 5 个实体均带 `forge:spawn_type: SPAWN_EGG`（结构放置时的来源标记，非自然刷怪路径）。
-
----
-
-## 3. 两个 `minecraft:chests/shater` 箱子、预装容器与可重复获取
-
-### 3.1 原件事实
-
-- **两个箱子**（`[23,1,8]` 外箱、`[4,3,11]` 内箱）均引用 `minecraft:chests/shater`，且**未开箱**（NBT 只有 `LootTable`，无 `Items`）。`shater` 表共 32 个条目（1 池，掷 3–6 + 奖励 0–2，总权重 610），含跨级成长材料与高风险条目：
-
-| 条目 | 权重 | 说明 |
-| --- | --- | --- |
-| `pieceofdarkmetal` | 7 | 成长材料 |
-| `dark_upgrade` | 4 | 成长材料（升级） |
-| `transmuting_elixir` | 1 | 成长材料（转化药） |
-| `monster_skin` | 17 | 成长材料 |
-| `intoxicating_decoction` | 45 | 成长材料 |
-| `intoxicating_dagger` | 1 | 附魔武器（25–35 级，含宝藏附魔） |
-| `killer_rabbit_ears_helmet` | 15 | 装备 |
-| `serpumpkinhead_m` | 2 | 材料 |
-| `name_tag`/`saddle`/`golden_apple`/`copper_ingot` | 3/5/6/35 | 原版物 |
-
-- **19 个预装容器**（17 桶 + 2 酿造台）为固定物品，其中材料桶 `[10,1,9]` 含 **`shattered_skull`×1、`fused_bone`×4、`lead`×1** 及骨头/骨粉；两个酿造台各含 `intoxicating_decoction`/`stimulating_decoction` 与笨拙药水；其余为作物/糖/腐肉/毒马铃薯/蜘蛛网/下界疣等杂物。
-
-### 3.2 桥接行为（只读对照）
-
-- `BicPilot.CARAVAN`：门 `bic_caravan_i`（一级樱花门）→ 结构 `clown_caravan_plains` → 模板 `clown_caravan`。
-- `CaravanProbe.originalChest` 只认 `LootTable` 仍为 `minecraft:chests/shater` 的未开原箱；`CaravanRoute.survey` 核对两个箱子位置与楼梯/门，**不打开箱子、不重填容器**。`CaravanLayout.matchesEntities` 校验 5 个实体位，**不新增预算怪**。
-- 即：**桥接原样放行原件战利品**，不拦截也不重填。
-
-### 3.3 可重复获取风险（区分实机待验）
-
-- 结构首次生成后，宝箱与预装容器是**一次性**的（实例不刷新，重进不重抽）。因此“重复进入刷材料”不成立，但**单次进入即可拿走一批跨级成长材料**。
-- 当前 `bic_caravan_i` 是一级门。按玩法边界“III+ 及金门可产中期必要成长材料，低级池不得产出”，**一级门原样放出 `pieceofdarkmetal`/`dark_upgrade`/`transmuting_elixir`/`monster_skin` 及两种汤剂、`fused_bone`/`shattered_skull` 属于边界待定项**。这是**设计决定**，不是代码缺陷；本审查不改玩法。
-
-### 3.4 处理建议（先不改玩法，供定案）
-
-- **一级门（当前 `bic_caravan_i`）**：三种选项择一，均需后续批次落地，本轮不动：(a) 维持原样、把该门标注为“成长材料试点”并在文档登记例外；(b) 一级门改用“过滤/不产成长材料”的容器策略（另做容器替换，非本审查范围）；(c) 将该结构上调到 III 级门再放行成长材料。建议先按 (a) 记录现状，等固定门实机结论后统一调等级。
-- **高等级**：若后续把商队投入 III+ 正式池，`shater` 战利品天然符合“III+ 可产中期材料”，无需改动；但需复核 `intoxicating_dagger`（附魔武器）与 `transmuting_elixir` 的定位，避免与共享宝箱/终局材料重复。
-
----
-
-## 4. 一级验收门威胁与保真风险小结
-
-| 风险 | 级别 | 说明 |
-| --- | --- | --- |
-| R1 威胁 | 高 | 满血 60/护甲 4/攻击 5/不消失/亡灵，远超一级门常规威胁；模板以 35 血生成，低血触发 STIMULATINGSURGE，攻击施中毒 220 tick。 |
-| R2 成长材料 | 高 | 一级门原样放行跨级材料（见 §3）。 |
-| R3 白昼燃烧 | 中 | 露天晴天燃烧并找阴凉，可能在玩家抵达前烧死，威胁与保真受影响。 |
-| R4 死亡差异 | 中 | not_despawn 不授成就，但死亡时刻 25% 召 3 只蛆（受 `MAGGOTS_APPEARANCE`）。 |
-| R5 受击免疫 | 低 | 药水/区域云/溺水免疫。 |
-| R6 乘客/拴绳 | 低 | 无鞍、无乘客、无拴绳连接；拴绳是桶内物品。 |
-
-## 5. 未验证项（实机待验，非本轮静态可确认）
-
-- 原生拼图在口袋内的实际放置、首次生成耗时。
-- 小丑白昼燃烧与遮阳的实际表现（是否提前烧死）。
-- 展示框朝向与铁斧可取；两个箱子实际战利品与跨重载不刷新。
-- 返回/重载后实体与容器状态；多人同袋与崩溃窗口。
-- `shater` 与材料桶的“单次获取”是否符合实机预期（依赖实例不刷新语义，已静态成立但未实机）。
-
----
-
-## 交付物
-
-- `REPORT.md`（本文件）
-- `audit-caravan.cjs`（可复跑审查脚本，校验原件指纹、结构链、NBT、掉落权重、字节码与桥接源码）
-- `caravan-review.json`（精简 JSON 证据，含指纹与结论）
-- `audit-caravan.test.cjs`（27 项反例测试：错误对象/分支/计数均被拒绝，缺原件跳过而非通过）
-
-原件 JAR、日志、构建缓存、个人路径均未提交。
+下次合测在隔离世界用新实例核对小丑初始生命、受击强化及攻击附效，分开记录死亡规则、抽签和真实进场。复核两匹马、熊猫、展示框、原箱及预装物品，取走样物后重入、重启和双人复查，再检查安全返回、放置耗时与失败恢复。未启动游戏，未验收上述行为。

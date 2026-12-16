@@ -1,9 +1,14 @@
 {
-  "schema": 2,
+  "schema": 3,
   "title": "BiC 1.7.5 马戏商队（clown_caravan）离线兼容审查",
   "date": "2026-12-16",
   "scope": "offline, original resources + NBT + javap + bridge source, no live world",
   "sources": [
+    {
+      "file": "dimdoors-5.4.4-1.20.1-forge.jar",
+      "sha256": "ee8193a36d07827e52d540a81d07460e3b47a0bda6366adef1873d9b02a83b52",
+      "role": "地牢口袋默认维度类型"
+    },
     {
       "file": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
       "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
@@ -12,7 +17,7 @@
     {
       "file": "forge-1.20.1-47.4.10-srg.jar",
       "sha256": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f",
-      "role": "Mob.isSunBurnTick / RestrictSunGoal 语义对照"
+      "role": "昼夜、寻路与幸运奖励语义"
     }
   ],
   "fingerprints": {
@@ -30,13 +35,29 @@
       "net.mcreator.borninchaosv.procedures.ZombieClownDeathTimeIsReachedProcedure": "98bff1a214b722144b7c398da0b2a9b29388ec5c36b458eeb934b598a5c95bed",
       "net.mcreator.borninchaosv.procedures.ZombieClownNaturalSpavnProcedure": "ced5f5ca2694ffdba00e43fbe8949265d55786cb2bf8c0d398357d9ed7a9b676",
       "net.mcreator.borninchaosv.procedures.DecrepitSkeletonPriObnovlieniiTaktaSushchnostiProcedure": "a62451592dc85bf0d99622bd68b3913a99eaf7c14f04facef50dbb9440ab2983",
-      "net.mcreator.borninchaosv.procedures.RainPProcedure": "a2484abfd75fa6a52e15dafb9adb9b41ad17d92fb433b546e00cfab910bae978"
+      "net.mcreator.borninchaosv.procedures.RainPProcedure": "a2484abfd75fa6a52e15dafb9adb9b41ad17d92fb433b546e00cfab910bae978",
+      "net.mcreator.borninchaosv.potion.StimulationMobEffect": "8a5a5a186f0df733ccea069f30fe801d07882725efa76890db0cdff0e7f9f6e0",
+      "net.mcreator.borninchaosv.procedures.StimulationPriNalozhieniiEffiektaProcedure": "82e7e081ccef33e91d193d85ea043f2571cef4958ac3e22572e59c1e620f1152",
+      "net.mcreator.borninchaosv.procedures.StimulatingsurgePriNalozhieniiEffiektaProcedure": "b29fcd95a5e8676d0af841c5f5930c01f1d597a267dfc4410ba99de0b092f592",
+      "net.mcreator.borninchaosv.procedures.IntoxicationKoghdaEffiektNachatprimienienProcedure": "36ec0c326d00936ed760e8f6dc7282f41372031b40580aa911ac54207aab3698",
+      "net.mcreator.borninchaosv.potion.StimulatingsurgeMobEffect": "376950bfd87a3169f88438e8e11c4e6d9a0e0b639a7a442df9e0284c3a069740",
+      "net.mcreator.borninchaosv.potion.IntoxicationMobEffect": "ddb9ce7f15381ce1f3c1fb40b63120d7929b513a07c452387636fc5ae281694e",
+      "net.mcreator.borninchaosv.item.SpawnStructuresClownCartItem": "34778994d3e1bb886f6fede3b591a26967561ffbeeafae7cc4862f5d7770813c",
+      "net.mcreator.borninchaosv.procedures.SpawnStructuresClownCartPriShchielchkiePravoiKnopkoiMyshiNaBlokieProcedure": "e1742eb00137afdc5983a464a7bf69305b33241e369ead5236bcbfc677a40751"
     }
   },
   "structureChain": {
     "sets": [
       {
         "set": "born_in_chaos_v1:clown_caravan_plains",
+        "placement": {
+          "type": "minecraft:random_spread",
+          "spacing": 120,
+          "separation": 8,
+          "salt": 809257424
+        },
+        "startPool": "born_in_chaos_v1:clown_caravan_plains",
+        "setSha256": "37f8386c0cf0b244c391d884b1e30237945201e2435ea026e23ecc417ef35fb6",
         "biomes": "plains",
         "heightmap": "WORLD_SURFACE",
         "template": "born_in_chaos_v1:clown_caravan",
@@ -45,6 +66,14 @@
       },
       {
         "set": "born_in_chaos_v1:clown_caravan_savanna",
+        "placement": {
+          "type": "minecraft:random_spread",
+          "spacing": 90,
+          "separation": 10,
+          "salt": 966731024
+        },
+        "startPool": "born_in_chaos_v1:clown_caravan_savanna",
+        "setSha256": "a126193731821b9e457cb8c979aef70b2b1eed225d3711e165093e0cdb291a8c",
         "biomes": "#is_savanna",
         "heightmap": "WORLD_SURFACE",
         "template": "born_in_chaos_v1:clown_caravan",
@@ -53,6 +82,14 @@
       },
       {
         "set": "born_in_chaos_v1:clown_caravan_taiga",
+        "placement": {
+          "type": "minecraft:random_spread",
+          "spacing": 80,
+          "separation": 8,
+          "salt": 1703928760
+        },
+        "startPool": "born_in_chaos_v1:clown_caravan_taiga",
+        "setSha256": "08845bf2f32e7c62d8d5b7416beabe00ad45c6e6662855a4f20cb9cdd57dac1a",
         "biomes": "#is_taiga",
         "heightmap": "WORLD_SURFACE",
         "template": "born_in_chaos_v1:clown_caravan",
@@ -60,9 +97,7 @@
         "poolSha256": "afaaec8b6cd7610d744885af32d0e3573cc8a1a80ddd686ca4318c0a16e131ae"
       }
     ],
-    "sharedTemplate": "born_in_chaos_v1:clown_caravan",
-    "configDiff": "structure biomes + pool name only",
-    "contentDiff": "none"
+    "sharedTemplate": "born_in_chaos_v1:clown_caravan"
   },
   "template": {
     "size": [
@@ -171,16 +206,43 @@
       }
     },
     "brewingStands": [
-      [
-        "minecraft:potion",
-        "born_in_chaos_v1:intoxicating_decoction"
-      ],
-      [
-        "minecraft:potion",
-        "minecraft:potion",
-        "born_in_chaos_v1:stimulating_decoction"
-      ]
+      {
+        "pos": "6,4,18",
+        "items": [
+          [
+            "born_in_chaos_v1:intoxicating_decoction",
+            1,
+            null
+          ],
+          [
+            "minecraft:potion",
+            1,
+            "minecraft:awkward"
+          ]
+        ]
+      },
+      {
+        "pos": "7,4,18",
+        "items": [
+          [
+            "born_in_chaos_v1:stimulating_decoction",
+            1,
+            null
+          ],
+          [
+            "minecraft:potion",
+            1,
+            "minecraft:awkward"
+          ],
+          [
+            "minecraft:potion",
+            1,
+            "minecraft:awkward"
+          ]
+        ]
+      }
     ],
+    "prefilled": 19,
     "sha256": "615e6e3bf70263beb440ac405727b5dc7aa58a2af9307885421f548677e7eb71"
   },
   "loot": {
@@ -228,17 +290,54 @@
         "born_in_chaos_v1:rotten_easter_egg": 5,
         "born_in_chaos_v1:spiritual_easter_egg": 5,
         "born_in_chaos_v1:monstrous_easter_egg": 5
+      },
+      "enchant": {
+        "function": "enchant_with_levels",
+        "treasure": true,
+        "levels": {
+          "min": 25,
+          "max": 35
+        }
       }
     },
     "entityLoot": {
-      "bothVariantsIdentical": true,
+      "poolsIdentical": true,
+      "distinctSequences": true,
       "entries": [
         "minecraft:rotten_flesh",
         "born_in_chaos_v1:intoxicating_decoction",
         "born_in_chaos_v1:intoxicating_dagger",
         "minecraft:poisonous_potato",
         "born_in_chaos_v1:stimulating_decoction"
-      ]
+      ],
+      "drops": [
+        [
+          100,
+          2,
+          4
+        ],
+        [
+          100,
+          1,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          9,
+          1,
+          1
+        ],
+        [
+          60,
+          1,
+          2
+        ]
+      ],
+      "advancementXP": 5
     },
     "biomeModifier": {
       "type": "forge:add_spawns",
@@ -254,101 +353,135 @@
     }
   },
   "clown": {
-    "attributes": {
-      "maxHealth": 60,
+    "common": {
       "armor": 4,
-      "attackDamage": 5,
       "movementSpeed": 0.21,
       "followRange": 25,
       "knockbackResistance": 0.5,
-      "attackKnockback": 0.4
+      "attackKnockback": 0.4,
+      "stepHeight": 0.6,
+      "mobType": "UNDEAD",
+      "deathTriggerTick": 20
     },
-    "xpReward": 20,
-    "stepHeight": 0.6,
-    "mobType": "UNDEAD",
-    "removeWhenFarAway": false,
-    "persistenceRequired": true,
-    "goals": [
-      "melee($1)",
-      "nearest_attackable(Player)",
-      "hurt_by_target",
-      "restrict_sun($2)",
-      "random_stroll",
-      "random_look_around",
-      "nearest_attackable(Villager)"
-    ],
-    "deathLoot": {
-      "customDrop": "minecraft:rotten_flesh x1",
-      "dropExperience": true,
-      "maggotsOnDeathTime": true
-    },
-    "variants": {
-      "notDespawn": {
-        "grantsAdvancementOnDeath": false,
-        "naturalSpawnPredicate": false,
-        "removeWhenFarAway": false,
-        "customDeathDrop": true
+    "notDespawn": {
+      "maxHealth": 60,
+      "attackDamage": 5,
+      "xpReward": 20,
+      "persistenceRequired": true,
+      "removeWhenFarAway": false,
+      "customDropAttempt": "minecraft:rotten_flesh",
+      "dieCallback": false,
+      "goals": {
+        "1": "melee",
+        "4": "restrict_sun",
+        "5": "random_stroll",
+        "6": "random_look_around"
       },
-      "regular": {
-        "grantsAdvancementOnDeath": true,
-        "naturalSpawnPredicate": true,
-        "removeWhenFarAway": "default(true)",
-        "customDeathDrop": false
+      "targets": {
+        "2": "player",
+        "3": "hurt_by_target",
+        "7": "villager"
       }
+    },
+    "regular": {
+      "maxHealth": 35,
+      "attackDamage": 3,
+      "xpReward": 12,
+      "naturalSpawnPredicate": true,
+      "dieCallback": true,
+      "noCustomDropOverride": true
     }
   },
   "procedures": {
     "attack": {
       "event": "LivingAttackEvent",
-      "sourceIsClown": true,
-      "victimIsPlayerOrMonsterOrMob": true,
+      "victims": [
+        "Player",
+        "Monster",
+        "Mob"
+      ],
       "effect": "born_in_chaos_v1:intoxication",
       "ticks": 220,
-      "skipIfBlockingOrIntoxicated": true
+      "skipIfBlockingOrIntoxicated": true,
+      "effectAttempts": [
+        "blindness:30:0",
+        "poison:60:1",
+        "confusion:remaining:4"
+      ]
     },
     "hurt": {
-      "threshold": "health < maxHealth - 10",
+      "threshold": "health <= maxHealth - 10",
+      "beforeDamage": true,
       "effect": "born_in_chaos_v1:stimulatingsurge",
       "ticks": 20,
-      "skipIfOnFireOrStimulatedOrClient": true
+      "skipIfOnFireOrStimulatedOrClient": true,
+      "area": {
+        "expandAABB": 3.5,
+        "type": "Monster",
+        "effect": "born_in_chaos_v1:stimulation",
+        "ticks": 400,
+        "multiplyBase": {
+          "movementSpeed": 0.25,
+          "attackSpeed": 0.25
+        },
+        "removeSlownessAttempt": true
+      }
     },
     "death": {
-      "advancement": "born_in_chaos_v1:lifeturnedouttobeacomedy",
-      "grantedBy": "regular variant only",
+      "advancementCallback": "regular only",
       "maggots": {
         "gamerule": "MAGGOTS_APPEARANCE",
-        "chance": 0.25,
-        "count": 3,
+        "singleRoll": 0.25,
+        "attempts": 3,
         "spawnType": "MOB_SUMMONED"
       }
     },
     "naturalSpawn": {
+      "variant": "regular",
       "gamerule": "ZOMBIECLOWNSPAWN",
-      "biomesExcluded": [
+      "excluded": [
         "deep_dark",
         "mushroom_fields"
       ],
-      "overworldOnly": true
+      "skyBrightnessMax": 4,
+      "otherBrightnessMax": 0,
+      "dimensionCheck": "overworld"
     },
     "sunBurn": {
       "setSecondsOnFire": 5,
-      "clearsInWater": true,
       "requiresClearDayAndSky": true,
-      "reusedProcedure": "DecrepitSkeletonPriObnovlieniiTaktaSushchnostiProcedure"
+      "wetClearUnderSkyCheck": true
+    },
+    "cartItem": {
+      "ignoreEntities": false,
+      "cooldownTicks": 25,
+      "survivalAccess": "unverified"
     }
   },
   "forge": {
-    "isSunBurnTickChecksDay": true,
-    "restrictSunGoalChecksDay": true
+    "fixedTimePreventsDay": true,
+    "restrictSunGoalChecksDay": true,
+    "bonusRolls": "floor(bonus * luck)"
+  },
+  "pocket": {
+    "original": {
+      "type": "dimdoors:pocket",
+      "fixedTime": 6000,
+      "skylight": true
+    },
+    "tallTestPack": {
+      "type": "expedition_bridge:tall_exploration",
+      "fixedTime": 6000,
+      "skylight": true
+    }
   },
   "bridge": {
     "gate": "bic_caravan_i",
     "tier": 1,
     "target": "born_in_chaos_v1:clown_caravan_plains",
     "template": "born_in_chaos_v1:clown_caravan",
-    "refillsContainers": false,
-    "addsBudgetMobs": false,
-    "verifiesEntitiesAndChests": true
+    "checksLayoutAndChestKeys": true,
+    "conditionalSummonCapPath": true
   },
   "bytecodeReference": {
     "srg": {
@@ -367,7 +500,7 @@
       "m_21226_": "dropExperience",
       "m_20254_": "setSecondsOnFire",
       "m_20095_": "clearFire",
-      "m_20071_": "isInWater",
+      "m_20071_": "isInWaterRainOrBubble",
       "m_6060_": "isOnFire",
       "m_7292_": "addEffect",
       "m_21023_": "hasEffect",
@@ -385,7 +518,7 @@
       "m_262496_": "EntityType.spawn",
       "m_146870_": "Entity.discard",
       "m_46461_": "Level.isDay",
-      "m_46861_": "LevelAccessor.canSeeSky",
+      "m_46861_": "LevelReader.canSeeSkyFromBelowWater",
       "m_5776_": "Level.isClientSide",
       "m_6533_": "LevelData.isRaining",
       "m_6534_": "LevelData.isThundering",
@@ -411,47 +544,39 @@
   "risks": [
     {
       "id": "R1",
-      "level": "high",
-      "area": "一级门威胁",
-      "text": "商队小丑满血 60、护甲 4、攻击 5、步速 0.21、追索 25、亡灵且不消失，远超一级(樱花门)常规威胁；模板以 35 血生成，但受伤低血会触发 STIMULATINGSURGE，攻击还会施加 220 tick 中毒。"
+      "area": "一级威胁",
+      "text": "常驻变体模板生命 35，基础上限 60，扣血前已满足阈值。检查受击群体强化、攻击附效及低级难度。"
     },
     {
       "id": "R2",
-      "level": "high",
-      "area": "可重复获取/成长材料",
-      "text": "两个 shater 箱子 + 19 个预装容器原样进入一级门，含 pieceofdarkmetal、dark_upgrade、transmuting_elixir、monster_skin、intoxicating/stimulating_decoction、fused_bone、shattered_skull 等跨级成长材料；桥接不重填容器，但不拦原样战利品，重复进入不可重复取（宝箱首次生成不刷新），需评估低级池放行边界。"
+      "area": "资源",
+      "text": "分开核算原箱、预装容器、展示框和死亡掉落。成长材料先对名单，重入与重建另测。"
     },
     {
       "id": "R3",
-      "level": "medium",
-      "area": "白昼燃烧",
-      "text": "商队小丑是亡灵且复用 DecrepitSkeleton 白昼点燃过程（晴天可见天空点燃 5 秒），遮阳目标叠加晴天条件；露天摆放时可能在玩家抵达前烧死，威胁与保真受影响。"
+      "area": "昼夜",
+      "text": "按默认固定时间与原版 isDay 判断，口袋内不会走这条白昼点燃路径。"
     },
     {
       "id": "R4",
-      "level": "medium",
-      "area": "死亡差异",
-      "text": "商队用的是 not_despawn 变体：不授予 lifeturnedouttobeacomedy 成就（普通变体才授），但死亡时刻 25% 概率召 3 只蛆（MAGGOTS_APPEARANCE 规则）。"
+      "area": "死亡",
+      "text": "召唤尝试受规则、单次概率、实体生成及桥接条件影响，需独立统计。"
     },
     {
       "id": "R5",
-      "level": "low",
-      "area": "受击免疫",
-      "text": "小丑对 ThrownPotion/AreaEffectCloud/DROWN 免疫，药水/溺伤打法无效。"
+      "area": "受击",
+      "text": "直接药水、区域云和溺水伤害分支返回 false，不等于效果免疫。"
     },
     {
       "id": "R6",
-      "level": "low",
-      "area": "乘客/拴绳",
-      "text": "模板内两匹僵尸马无鞍、无乘客、无拴绳；熊猫无拴绳；拴绳是桶内物品而非连接。"
+      "area": "重复放置",
+      "text": "独立物品路径可请求放置带实体的模板，生存可得性和外部限制待审。"
     }
   ],
   "pending": [
-    "实际生成耗时与原生拼图在口袋内放置",
-    "小丑白昼燃烧与遮阳的实际表现",
-    "展示框朝向与铁斧可取",
-    "两个箱子战利品实际内容与跨重载不刷新",
-    "返回与重载后实体/容器状态",
-    "多人同袋与崩溃窗口"
+    "固定门实测放置、寻路、返回和耗时",
+    "模板读入血量、群体强化、攻击附效、死亡召唤与上限",
+    "原箱与预装物品取用、重入重启和多人一致性",
+    "重建窗口、结构物品来源和跨级名单核对"
   ]
 }
