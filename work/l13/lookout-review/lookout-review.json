@@ -1,0 +1,690 @@
+{
+  "schema": 1,
+  "title": "BiC 1.7.5 瞭望塔（observation_tower/lookout_tower）离线兼容审查",
+  "date": "2026-12-16",
+  "scope": "offline, original resources + NBT + javap + bridge source, no live world",
+  "sources": [
+    {
+      "file": "dimdoors-5.4.4-1.20.1-forge.jar",
+      "sha256": "ee8193a36d07827e52d540a81d07460e3b47a0bda6366adef1873d9b02a83b52",
+      "role": "地牢口袋默认维度与群系"
+    },
+    {
+      "file": "born_in_chaos_[Forge]1.20.1_1.7.5.jar",
+      "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+      "role": "锁定审查原件（work/mod-audit/manifest.json 指纹）"
+    },
+    {
+      "file": "forge-1.20.1-47.4.10-srg.jar",
+      "sha256": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f",
+      "role": "昼夜与幸运奖励语义"
+    }
+  ],
+  "fingerprints": {
+    "template": "69bd5f46eaa56de8fcad01102a19c9907f355ff2926fe467684f07d855c1da43",
+    "basicChest": "caadcc1e005ee7d5bc4a8b817593f175126cbd2da526750b994dc27d103bcdf6",
+    "chestLevel1": "475fb51bfa05f1cfbdc1e449dbe50b0cbb95be05aee5e4f8856bb59888183466",
+    "doorKnightNotDespawnLoot": "edecc5cfdb123d8a750738787563cf921f4842fae7b009a734988ee8870d12b6",
+    "restlessSpiritLoot": "2cd37cf27f0cf50a0dfe81e4f95b6b8c2ad8075fef56c27237d0a45c35ea7494",
+    "classes": {
+      "net.mcreator.borninchaosv.entity.DoorKnightNotDespawnEntity": "041a545a0adaac28d8d9b1447da6146d5b3f8f79abf2e67bf47347a7809caf7e",
+      "net.mcreator.borninchaosv.entity.DoorKnightEntity": "05bb0eea2a6954d82d746216e607591c25203102e76f50d52069f553a2fbfec6",
+      "net.mcreator.borninchaosv.entity.DecayingZombieNotDespawnEntity": "5cf21b069c06fb43ddf5841bce58016e9d66a21051e7d5b8a3288f931c4e2830",
+      "net.mcreator.borninchaosv.entity.DecayingZombieEntity": "c15c4e394c02e88010ff3bf9de1fb0e866b7d0e2a822498ac56f05775004bfb2",
+      "net.mcreator.borninchaosv.entity.RestlessSpiritEntity": "884defcbe5d99b2b324ef462cceb78cbd07a5712f30cdc24bc0f4e249937e8f5",
+      "net.mcreator.borninchaosv.procedures.DoorKnightDeathTimeIsReachedProcedure": "b0924a309e4a8fa75ffe0428ca08fd412dd3ee034dccdafba67933c0e4943cbc",
+      "net.mcreator.borninchaosv.procedures.ZombieswithDoorKoghdaSushchnostRanienaProcedure": "b962111e70d4639ec66b50d6f94a5e2a33712ee3586521ddea39362aea7ade23",
+      "net.mcreator.borninchaosv.procedures.ZombieswithDoorPriObnovlieniiTaktaSushchnostiProcedure": "0e2253f6f60b0367cb93043e2c96c30892575ff148e82cc69e04c6e044aa9de7",
+      "net.mcreator.borninchaosv.procedures.ZombieswithDoorNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure": "59a4218920e8f5a2851cab72416e09c11ac9d8216e36dbbf6d3af849f68fca3d",
+      "net.mcreator.borninchaosv.procedures.DecayingZombiePriObnovlieniiTaktaSushchnostiProcedure": "4ace016fb4b6210cd1d6fc9da35dc88892d6e02a93acdfd8e1f13c2fcbfd59ae",
+      "net.mcreator.borninchaosv.procedures.DecayingZombieNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure": "f6279d5b8a483e261cb6afd1e18d9665cc2e66d72fa9dbaca649eeee1176d109",
+      "net.mcreator.borninchaosv.procedures.RestlessSpiritPriObnovlieniiTaktaSushchnostiProcedure": "fd8060994aaa4d9b94a80507feb12b9323bc567c536542bd330279ee79c92f11",
+      "net.mcreator.borninchaosv.procedures.RestlessSpiritNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure": "da0ddc2d9b2dcfa2acf1c646295b03a1f76a107041815c0b8229509bd0ee2742",
+      "net.mcreator.borninchaosv.procedures.SpiritGonProcedure": "0bf2d6880b0fea92528c789c86769f1bd7fe1559589c90de2da8dc91bfa56d9e"
+    }
+  },
+  "structureChain": {
+    "sets": [
+      {
+        "set": "born_in_chaos_v1:observation_tower_forest",
+        "placement": {
+          "type": "minecraft:random_spread",
+          "spacing": 65,
+          "separation": 12,
+          "salt": 1528432837
+        },
+        "startPool": "born_in_chaos_v1:observation_tower_forest",
+        "setSha256": "66c0f2826d0e4310dbfe99d1186683544b1e101f09d79684c01ee0aa8c071ddd",
+        "biomes": "#is_forest",
+        "heightmap": "WORLD_SURFACE",
+        "template": "born_in_chaos_v1:lookout_tower",
+        "structureSha256": "dd3170199aa1c87f6e0193edc02c139fb888f14a21e3d1dedc4db51036e93f61",
+        "poolSha256": "3572a837077f14415f9a4270a9e2d34861788d9ff0691a471077b2376463016f"
+      },
+      {
+        "set": "born_in_chaos_v1:observation_tower_plains",
+        "placement": {
+          "type": "minecraft:random_spread",
+          "spacing": 200,
+          "separation": 12,
+          "salt": 1237288945
+        },
+        "startPool": "born_in_chaos_v1:observation_tower_plains",
+        "setSha256": "e957f5105d8d9dd084269c80fa4beb9fff2084617c64dd309b08f73fe58aff75",
+        "biomes": "plains",
+        "heightmap": "WORLD_SURFACE",
+        "template": "born_in_chaos_v1:lookout_tower",
+        "structureSha256": "aab67fb9cbb92bb1fc914d264eed6c31452d560490c609da4c12cf54d49b8b95",
+        "poolSha256": "d23eab02b628691af3b78443919edfd52b1b5437dfa1f5b67cbc4873559c0a8c"
+      }
+    ],
+    "sharedTemplate": "born_in_chaos_v1:lookout_tower"
+  },
+  "template": {
+    "size": [
+      13,
+      48,
+      13
+    ],
+    "blocks": 4426,
+    "paletteSize": 157,
+    "entities": [
+      {
+        "id": "born_in_chaos_v1:decaying_zombie_not_despawn",
+        "n": 2
+      },
+      {
+        "id": "born_in_chaos_v1:door_knight_not_despawn",
+        "n": 1
+      },
+      {
+        "id": "minecraft:spider",
+        "n": 1
+      }
+    ],
+    "doorKnight": {
+      "blockPos": [
+        6,
+        1,
+        8
+      ],
+      "health": 30,
+      "persistenceRequired": 1
+    },
+    "decaying": [
+      {
+        "blockPos": [
+          6,
+          25,
+          2
+        ],
+        "health": 30
+      },
+      {
+        "blockPos": [
+          4,
+          25,
+          9
+        ],
+        "health": 30
+      }
+    ],
+    "spider": {
+      "blockPos": [
+        9,
+        29,
+        10
+      ],
+      "health": 16,
+      "persistenceRequired": 0
+    },
+    "chests": [
+      {
+        "pos": [
+          4,
+          1,
+          3
+        ],
+        "lootTable": "minecraft:chests/basic_chest"
+      },
+      {
+        "pos": [
+          4,
+          14,
+          8
+        ],
+        "lootTable": "minecraft:chests/basic_chest"
+      },
+      {
+        "pos": [
+          5,
+          25,
+          10
+        ],
+        "lootTable": "minecraft:chests/chest_level_1"
+      },
+      {
+        "pos": [
+          9,
+          25,
+          2
+        ],
+        "lootTable": "minecraft:chests/basic_chest"
+      },
+      {
+        "pos": [
+          4,
+          34,
+          5
+        ],
+        "lootTable": "minecraft:chests/basic_chest"
+      }
+    ],
+    "prefilledBarrels": 8,
+    "emptyBarrels": 44,
+    "spawners": [
+      {
+        "pos": [
+          4,
+          10,
+          4
+        ],
+        "current": "born_in_chaos_v1:restless_spirit",
+        "potentials": []
+      },
+      {
+        "pos": [
+          10,
+          25,
+          3
+        ],
+        "current": "minecraft:spider",
+        "potentials": [
+          "minecraft:spider"
+        ]
+      },
+      {
+        "pos": [
+          3,
+          31,
+          6
+        ],
+        "current": "born_in_chaos_v1:restless_spirit",
+        "potentials": [
+          "minecraft:vex"
+        ]
+      }
+    ],
+    "sha256": "69bd5f46eaa56de8fcad01102a19c9907f355ff2926fe467684f07d855c1da43"
+  },
+  "loot": {
+    "basic_chest": {
+      "rolls": {
+        "min": 3,
+        "max": 6
+      },
+      "bonus_rolls": {
+        "min": 0,
+        "max": 3
+      },
+      "entries": 25,
+      "totalWeight": 608,
+      "weights": {
+        "born_in_chaos_v1:pieceofdarkmetal": 7,
+        "born_in_chaos_v1:smoked_flesh": 50,
+        "minecraft:brown_mushroom": 30,
+        "minecraft:coal": 36,
+        "minecraft:iron_ingot": 40,
+        "minecraft:gold_ingot": 25,
+        "minecraft:name_tag": 1,
+        "minecraft:arrow": 40,
+        "minecraft:leather_horse_armor": 5,
+        "minecraft:apple": 25,
+        "minecraft:string": 40,
+        "minecraft:mushroom_stew": 9,
+        "minecraft:wheat": 60,
+        "minecraft:carrot": 30,
+        "minecraft:potato": 25,
+        "minecraft:poisonous_potato": 6,
+        "minecraft:emerald": 16,
+        "minecraft:bread": 35,
+        "minecraft:leather": 25,
+        "minecraft:saddle": 2,
+        "minecraft:bone": 40,
+        "minecraft:book": 15,
+        "born_in_chaos_v1:monster_flesh": 20,
+        "born_in_chaos_v1:dark_upgrade": 1,
+        "minecraft:copper_ingot": 25
+      }
+    },
+    "chest_level_1": {
+      "rolls": {
+        "min": 4,
+        "max": 8
+      },
+      "bonus_rolls": {
+        "min": 1,
+        "max": 3
+      },
+      "entries": 25,
+      "totalWeight": 640,
+      "weights": {
+        "born_in_chaos_v1:shattered_skull": 10,
+        "born_in_chaos_v1:smoked_flesh": 50,
+        "born_in_chaos_v1:seedof_chaos": 5,
+        "born_in_chaos_v1:pieceofdarkmetal": 20,
+        "born_in_chaos_v1:monster_skin": 7,
+        "minecraft:red_mushroom": 35,
+        "minecraft:iron_ingot": 45,
+        "minecraft:gold_ingot": 35,
+        "minecraft:emerald": 23,
+        "minecraft:name_tag": 1,
+        "minecraft:iron_sword": 10,
+        "minecraft:iron_pickaxe": 10,
+        "minecraft:iron_axe": 10,
+        "minecraft:iron_horse_armor": 7,
+        "minecraft:golden_apple": 3,
+        "minecraft:gunpowder": 40,
+        "minecraft:carrot": 25,
+        "minecraft:arrow": 40,
+        "minecraft:bone": 70,
+        "minecraft:rotten_flesh": 60,
+        "minecraft:book": 35,
+        "minecraft:coal": 70,
+        "minecraft:diamond": 4,
+        "born_in_chaos_v1:monster_flesh": 20,
+        "born_in_chaos_v1:dark_upgrade": 5
+      },
+      "ironSword": {
+        "function": "enchant_with_levels",
+        "treasure": true,
+        "levels": {
+          "min": 10,
+          "max": 20
+        }
+      }
+    },
+    "doorKnightNotDespawn": {
+      "entries": [
+        {
+          "name": "minecraft:rotten_flesh",
+          "weight": 100,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minecraft:iron_ingot",
+          "weight": 100,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 0,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "born_in_chaos_v1:pieceofdarkmetal",
+          "weight": 25,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "name": "minecraft:bucket",
+          "weight": 40,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "born_in_chaos_v1:mesh_door",
+          "weight": 11,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "born_in_chaos_v1:trident_hayfork",
+          "weight": 15,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "minecraft:carrot",
+          "weight": 60,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "doorKnight": {
+      "pieceofdarkmetal": {
+        "name": "born_in_chaos_v1:pieceofdarkmetal",
+        "weight": 20,
+        "functions": [
+          {
+            "function": "set_count",
+            "count": {
+              "min": 1,
+              "max": 3
+            }
+          },
+          {
+            "function": "minecraft:looting_enchant",
+            "count": {
+              "min": 0,
+              "max": 1
+            },
+            "limit": 7
+          }
+        ]
+      }
+    },
+    "restlessSpirit": {
+      "rolls": {
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "name": "minecraft:chain",
+          "weight": 25
+        },
+        {
+          "name": "born_in_chaos_v1:ethereal_spirit",
+          "weight": 100
+        }
+      ]
+    }
+  },
+  "doorKnight": {
+    "notDespawn": {
+      "maxHealth": 30,
+      "armor": 7,
+      "attackDamage": 6,
+      "mobType": "UNDEAD",
+      "removeWhenFarAway": false,
+      "customDeathLoot": "rotten_flesh",
+      "sunBurn": false,
+      "deathTriggerTick": 30,
+      "breakDoor": true
+    },
+    "regular": {
+      "sameAttributes": true,
+      "naturalSpawnPredicate": true,
+      "noRemoveOverride": true,
+      "looting": true
+    }
+  },
+  "decaying": {
+    "notDespawn": {
+      "maxHealth": 30,
+      "armor": 0.5,
+      "attackDamage": 4,
+      "mobType": "UNDEAD",
+      "removeWhenFarAway": false,
+      "noCustomDeathLoot": true,
+      "sunBurn": true,
+      "transformAtHealth": 5,
+      "deathTriggerTick": 20
+    },
+    "regular": {
+      "maxHealth": 25,
+      "naturalSpawnPredicate": true,
+      "noRemoveOverride": true
+    }
+  },
+  "spirit": {
+    "maxHealth": 24,
+    "armor": 0,
+    "attackDamage": 2,
+    "mobType": "UNDEFINED",
+    "flying": true,
+    "noGravity": true,
+    "immune": [
+      "thrown_potion",
+      "area_effect_cloud",
+      "fall",
+      "drown",
+      "wither",
+      "wither_skull"
+    ],
+    "disappearUnderSun": true,
+    "sunBurn": false,
+    "noPersistenceOverride": true,
+    "noCustomDeathLoot": true,
+    "naturalSpawnPredicate": true
+  },
+  "procedures": {
+    "doorKnightDeath": {
+      "gamerule": "MAGGOTS_APPEARANCE",
+      "singleRoll": 0.2,
+      "maggotAttempts": 2,
+      "spawnType": "MOB_SUMMONED"
+    },
+    "doorKnightHurt": {
+      "gamerule": null,
+      "threshold": "health >= 5",
+      "notOnFire": true,
+      "notInWall": true,
+      "notOnMagma": true,
+      "resistanceTicks": 20,
+      "resistanceAmplifier": 3,
+      "slownessTicks": 10,
+      "slownessAmplifier": 2,
+      "scoreboard": "bloc"
+    },
+    "decayingTick": {
+      "transformThreshold": 5,
+      "transformInto": "decrepit_skeleton",
+      "dropsRottenFlesh": 2,
+      "sunBurn": true,
+      "infestationInto": "swarmer",
+      "spawnType": "MOB_SUMMONED"
+    },
+    "spiritTick": {
+      "gamerule": "DISAPPEARANCEOFSPIRITSUNDERTHESUN",
+      "disappear": true,
+      "burn": false
+    },
+    "naturalSpawn": {
+      "restlessSpirit": {
+        "gamerule": "RESTLESSSPIRITSPAWN",
+        "fallback": "soul_sand_valley"
+      },
+      "decayingZombie": {
+        "gamerule": "DECAYINGZOMBIESPAWN",
+        "fallback": "plains"
+      },
+      "doorKnight": {
+        "gamerule": "DOORKNIGHTSPAWN",
+        "fallback": "plains"
+      }
+    }
+  },
+  "forge": {
+    "fixedTimePreventsDay": true,
+    "bonusRolls": "floor(bonus * luck)"
+  },
+  "pocket": {
+    "original": {
+      "type": "dimdoors:pocket",
+      "biome": "dimdoors:dangerous_black_void",
+      "fixedTime": 6000,
+      "skylight": true,
+      "natural": false
+    },
+    "tallTestPack": {
+      "type": "expedition_bridge:tall_exploration",
+      "biome": "dimdoors:dangerous_black_void",
+      "fixedTime": 6000,
+      "skylight": true,
+      "natural": false
+    }
+  },
+  "bridge": {
+    "gate": "bic_lookout_iv",
+    "tier": 4,
+    "target": "born_in_chaos_v1:observation_tower_plains",
+    "template": "born_in_chaos_v1:lookout_tower",
+    "checksFourEntitiesAndSlabRoute": true,
+    "managedSummonChildren": [
+      "born_in_chaos_v1:bone_imp_minion",
+      "born_in_chaos_v1:maggot"
+    ],
+    "unmanagedTransformSpawns": [
+      "decrepit_skeleton",
+      "swarmer"
+    ]
+  },
+  "bytecodeReference": {
+    "srg": {
+      "m_6785_": "removeWhenFarAway",
+      "m_6336_": "getMobType",
+      "m_7472_": "dropCustomDeathLoot",
+      "m_6469_": "hurt",
+      "m_6075_": "baseTick",
+      "m_6153_": "tickDeath",
+      "m_8099_": "registerGoals",
+      "m_6037_": "createNavigation",
+      "m_20242_": "setNoGravity",
+      "m_8107_": "aiStep",
+      "m_142687_": "Entity.remove(RemovalReason)",
+      "m_146870_": "Entity.discard",
+      "m_21226_": "dropExperience",
+      "m_21223_": "getHealth",
+      "m_21023_": "hasEffect",
+      "m_21124_": "getEffect",
+      "m_19557_": "MobEffectInstance.getDuration",
+      "m_7292_": "addEffect",
+      "m_20254_": "setSecondsOnFire",
+      "m_20095_": "clearFire",
+      "m_20071_": "isInWaterRainOrBubble",
+      "m_6060_": "isOnFire",
+      "m_5830_": "isInWall",
+      "m_6210_": "refreshDimensions",
+      "m_19983_": "spawnAtLocation",
+      "m_262496_": "EntityType.spawn",
+      "m_276093_": "DamageSource.is",
+      "m_7639_": "DamageSource.getEntity",
+      "m_7640_": "DamageSource.getDirectEntity",
+      "m_46461_": "Level.isDay",
+      "m_46861_": "LevelReader.canSeeSkyFromBelowWater",
+      "m_46803_": "LevelReader.getMaxLocalRawBrightness",
+      "m_5776_": "Level.isClientSide",
+      "m_6106_": "LevelAccessor.getLevelData",
+      "m_5470_": "LevelData.getGameRules",
+      "m_46207_": "GameRules.getBoolean",
+      "m_6533_": "LevelData.isRaining",
+      "m_6534_": "LevelData.isThundering",
+      "m_60734_": "BlockState.getBlock",
+      "m_8055_": "LevelAccessor.getBlockState",
+      "m_78945_": "LootContext.getLuck",
+      "m_142683_": "IntProvider.getInt",
+      "m_142688_": "FloatProvider.getFloat",
+      "m_14143_": "Mth.floor",
+      "m_63967_": "DimensionType.hasFixedTime",
+      "f_21641_": "MobType.UNDEAD",
+      "f_21640_": "MobType.UNDEFINED",
+      "f_20919_": "LivingEntity.deathTime",
+      "f_268722_": "DamageTypes.DROWN",
+      "f_268671_": "DamageTypes.FALL",
+      "f_268493_": "DamageTypes.WITHER",
+      "f_268641_": "DamageTypes.WITHER_SKULL",
+      "f_42583_": "Items.ROTTEN_FLESH",
+      "f_50450_": "Blocks.MAGMA_BLOCK",
+      "f_22279_": "Attributes.MOVEMENT_SPEED",
+      "f_22276_": "Attributes.MAX_HEALTH",
+      "f_22284_": "Attributes.ARMOR",
+      "f_22281_": "Attributes.ATTACK_DAMAGE",
+      "f_22277_": "Attributes.FOLLOW_RANGE",
+      "f_22278_": "Attributes.KNOCKBACK_RESISTANCE",
+      "f_22282_": "Attributes.ATTACK_KNOCKBACK",
+      "f_22280_": "Attributes.FLYING_SPEED",
+      "f_19606_": "MobEffects.DAMAGE_RESISTANCE",
+      "f_19597_": "MobEffects.MOVEMENT_SLOWDOWN"
+    }
+  },
+  "risks": [
+    {
+      "id": "R1",
+      "area": "常驻怪",
+      "text": "蜘蛛未持久化（PersistenceRequired 0），门骑士与两只腐烂僵尸持久化。四级门放行后需核对蜘蛛是否会在远离后消失。"
+    },
+    {
+      "id": "R2",
+      "area": "白昼",
+      "text": "默认口袋固定时间 6000 使 isDay 恒为 false，腐烂僵尸日照自燃与不安之魂白昼消失均不触发，白昼不再是减伤手段。"
+    },
+    {
+      "id": "R3",
+      "area": "刷怪笼",
+      "text": "上下两笼的不安之魂被自身放置谓词（非主世界需灵魂沙峡谷）拒绝，顶笼候选恼鬼需验光，中层蜘蛛需验暗。"
+    },
+    {
+      "id": "R4",
+      "area": "转化",
+      "text": "腐烂僵尸生命 <= 5 才转为衰朽骷髅，致死一击直接死亡不转化；转化与蝇蛆侵染均为 MOB_SUMMONED 且不在桥接受管子体清单。"
+    },
+    {
+      "id": "R5",
+      "area": "资源",
+      "text": "basic_chest 与 chest_level_1 合计权重 608/640，含暗金属片、暗升级、怪物皮、钻石、金苹果等，需按四级门槛与跨等级清单核对越级。"
+    },
+    {
+      "id": "R6",
+      "area": "掉落",
+      "text": "常驻门骑士暗金属片 2~3 权重 25 且不受抢夺附魔，普通门骑士为 1~3 权重 20 且有抢夺。两者掉落表差异需实机确认。"
+    }
+  ],
+  "pending": [
+    "固定门实测放置、登塔、返回与耗时",
+    "蜘蛛远离消失、腐烂僵尸转化与蝇蛆侵染实际入场",
+    "三处刷怪笼实际激活、亮度、事件改判与最终加入",
+    "五箱取用、重入重启不刷新与多人一致性",
+    "常驻怪实际血量、受击格挡与死亡蝇蛆召唤",
+    "跨级材料清单核对与低级越级风险"
+  ]
+}
