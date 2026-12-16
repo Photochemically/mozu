@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "2f5e81d",
+  "scope": "bic_pumpkin_v passenger callbacks, Lord boat curse, direct fel soil writes and scheduled decay only",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "validationMode": "offline",
+  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --offline --no-daemon --console=plain --continue",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1594558,
+  "sha256": "237f86b6eb5c76e72e00fa019e23f5bc8316348fd73f29716247d31041926133",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "validationRuns": {
+    "initialProperty": 8,
+    "finalPumpkinTests": {
+      "PumpkinPilotTest": 4,
+      "PumpkinChainTest": 14,
+      "PumpkinIsolationTest": 10,
+      "PumpkinMinionsTest": 16,
+      "PumpkinPropertyTest": 8,
+      "PumpkinTriggerTest": 10,
+      "PumpkinFollowersTest": 1,
+      "PumpkinPhaseAdmissionTest": 2
+    }
+  },
+  "weave": {
+    "mappings": [
+      "SRG",
+      "named call-site control"
+    ],
+    "source": "Born in Chaos 1.7.5",
+    "entityCallbacks": 20,
+    "procedureTargets": 18,
+    "moves": 39,
+    "preliminaryBlockReads": 57,
+    "regeneration": 1,
+    "passengerDiscard": 6,
+    "boatCurse": 5,
+    "permanentSoil": 5,
+    "temporarySoil": 4,
+    "scheduledDecay": 1,
+    "unrelatedPassengerControls": [
+      "Krampus",
+      "LifestealerTrueForm",
+      "NightmareStalker"
+    ],
+    "splitTargets": 4,
+    "splitCalls": 12,
+    "followerTargets": 6,
+    "followerCalls": 17,
+    "followerControls": 2,
+    "p2Targets": 12,
+    "p2Calls": 22,
+    "p3Targets": 8,
+    "p3Calls": 15,
+    "cageNamedTargets": 4,
+    "cageNamedLinks": 10,
+    "cageSrgTargets": 9,
+    "cageSrgLinks": 19
+  },
+  "installed": false,
+  "gameStarted": false,
+  "runtimeTested": false,
+  "notVerified": [
+    "Live boat UUIDs, chest contents, other passengers, dismount and same-arena player effects",
+    "Surface, plants, placed containers, delayed soil ticks and client/server synchronization",
+    "Lightning, explosions, residual actors, final death and loot accounting remain separate work"
+  ],
+  "notes": [
+    "Only selected instruction names on copied native classes are changed in the named control.",
+    "The decay guard pauses existing temporary soil in this arena without guessing its source or restoring old blocks.",
+    "No change to stage or summon records. Snapshot counters are transient attempts, not entities.",
+    "Missing-class Mixin warnings occurred only in the reduced verifyCagesNamed and verifyCagesSrg tasks. No such warnings in the P3 pumpkin verification runs."
+  ],
+  "totals": {
+    "classes": 189,
+    "tests": 1065,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "build": "SUCCESS"
+}

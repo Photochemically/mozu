@@ -54,10 +54,12 @@ public final class PumpkinTrigger {
         else if(!saved.isEmpty() || !history.equals(PumpkinMinions.History.EMPTY))throw new IllegalArgumentException("Unconfirmed pumpkin phase chain");
     }
 
+    // A boss standing on water can retry its write every tick. Reuse the immutable fixture.
+    private static final DungeonSpec PILOT_SPEC=BicPilot.PUMPKIN.spec();
+
     public static boolean pilot(PortalRecord portal) {
-        var pilot=BicPilot.PUMPKIN;
         return portal!=null && portal.kind()==PortalKind.EXPLORATION && portal.selection()!=null
-                && portal.effectiveTier()==pilot.tier && pilot.spec().equals(portal.selection().content());
+                && portal.effectiveTier()==BicPilot.PUMPKIN.tier && PILOT_SPEC.equals(portal.selection().content());
     }
 
     /** The fixed dry perimeter entrance is always three blocks east of the reserved arena. */
