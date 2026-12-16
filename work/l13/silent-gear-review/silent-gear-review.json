@@ -1,0 +1,506 @@
+{
+ "schema": 1,
+ "sha256": {
+  "silentgear": "0f438b1919544e6ba0b4e44ee4496d7dfab878f90c9ab02cca46507217e0dc5a",
+  "silentlib": "9ca45fb6d723474d145227bed27dd1791cca30ac96fd8f05084417b0779e0e01",
+  "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+  "forge": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f"
+ },
+ "inject": {
+  "count": 8,
+  "rows": {
+   "minecraft:chests/bastion_bridge": {
+    "type": "minecraft:chest",
+    "items": [
+     "silentgear:blaze_gold_ingot",
+     "silentgear:blaze_gold_nugget",
+     "silentgear:crimson_iron_ingot",
+     "silentgear:crimson_steel_ingot",
+     "silentgear:golden_nether_banana",
+     "silentgear:nether_banana",
+     "silentgear:netherwood_sapling"
+    ]
+   },
+   "minecraft:chests/bastion_other": {
+    "type": "minecraft:chest",
+    "items": [
+     "silentgear:golden_nether_banana",
+     "silentgear:nether_banana",
+     "silentgear:netherwood_sapling"
+    ]
+   },
+   "minecraft:chests/bastion_treasure": {
+    "type": "minecraft:chest",
+    "items": [
+     "silentgear:blaze_gold_ingot",
+     "silentgear:blaze_gold_nugget",
+     "silentgear:crimson_iron_ingot",
+     "silentgear:crimson_steel_dust",
+     "silentgear:crimson_steel_ingot"
+    ]
+   },
+   "minecraft:chests/nether_bridge": {
+    "type": "minecraft:chest",
+    "items": [
+     "silentgear:blaze_gold_ingot",
+     "silentgear:blaze_gold_nugget",
+     "silentgear:crimson_iron_ingot",
+     "silentgear:crimson_steel_ingot",
+     "silentgear:golden_nether_banana",
+     "silentgear:nether_banana",
+     "silentgear:netherwood_sapling"
+    ]
+   },
+   "minecraft:chests/ruined_portal": {
+    "type": "minecraft:chest",
+    "items": [
+     "silentgear:blaze_gold_ingot",
+     "silentgear:blaze_gold_nugget",
+     "silentgear:crimson_iron_ingot",
+     "silentgear:crimson_steel_ingot",
+     "silentgear:golden_nether_banana",
+     "silentgear:nether_banana",
+     "silentgear:netherwood_sapling"
+    ]
+   },
+   "minecraft:entities/cave_spider": {
+    "type": "minecraft:entity",
+    "items": [
+     "silentgear:fine_silk"
+    ]
+   },
+   "minecraft:entities/spider": {
+    "type": "minecraft:entity",
+    "items": [
+     "silentgear:fine_silk"
+    ]
+   },
+   "minecraft:entities/zombie_villager": {
+    "type": "minecraft:entity",
+    "items": [
+     "silentgear:leather_scrap"
+    ]
+   }
+  }
+ },
+ "randomGear": {
+  "count": 32,
+  "types": [
+   "minecraft:gift"
+  ]
+ },
+ "modifiers": {
+  "entries": [
+   "silentgear:bonus_drops_trait",
+   "silentgear:magmatic_smelting"
+  ],
+  "replace": false
+ },
+ "mechanism": {
+  "eventBusSubscriber": true,
+  "subscribeEvent": true,
+  "noConfigGate": true,
+  "mergePoolName": "silentgear_injected",
+  "mergeEntry": "LootTableReference",
+  "mappingCount": 8
+ },
+ "forgeChain": {
+  "firedAtLoad": true,
+  "subtableResolvesInjectedTable": true
+ },
+ "wda": {
+  "subtableRefs": {
+   "minecraft:chests/nether_bridge": [
+    "chests/aviary/aviary_barrels.json",
+    "chests/aviary/aviary_normal.json",
+    "chests/aviary/aviary_treasure.json",
+    "chests/heavenly_challenger/heavenly_challenger_normal.json",
+    "chests/heavenly_challenger/heavenly_challenger_supply.json",
+    "chests/heavenly_challenger/heavenly_challenger_theater.json",
+    "chests/heavenly_challenger/heavenly_challenger_treasure.json",
+    "chests/heavenly_conqueror/heavenly_conqueror_barrels.json",
+    "chests/heavenly_conqueror/heavenly_conqueror_normal.json",
+    "chests/heavenly_conqueror/heavenly_conqueror_treasure.json",
+    "chests/heavenly_rider/heavenly_rider_barrels.json",
+    "chests/heavenly_rider/heavenly_rider_normal.json",
+    "chests/heavenly_rider/heavenly_rider_treasure.json",
+    "chests/plague_asylum/plague_asylum_potions.json"
+   ],
+   "minecraft:chests/bastion_other": [
+    "chests/foundry/foundry_lava_pit.json",
+    "chests/foundry/foundry_normal.json"
+   ],
+   "minecraft:chests/bastion_treasure": [
+    "chests/foundry/foundry_treasure.json"
+   ]
+  },
+  "chestRefs": {
+   "chests": 1115,
+   "withTable": 1050,
+   "directHits": {}
+  }
+ },
+ "catalog": {
+  "wdaCount": 29,
+  "entries": [
+   {
+    "id": "abandoned_temple",
+    "target": "dungeons_arise:abandoned_temple",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "bandit_towers",
+    "target": "dungeons_arise:bandit_towers",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "bandit_village",
+    "target": "dungeons_arise:bandit_village",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "bathhouse",
+    "target": "dungeons_arise:bathhouse",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "ceryneian_hind",
+    "target": "dungeons_arise:ceryneian_hind",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": "L"
+   },
+   {
+    "id": "coliseum",
+    "target": "dungeons_arise:coliseum",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "fishing_hut",
+    "target": "dungeons_arise:fishing_hut",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "giant_mushroom",
+    "target": "dungeons_arise:giant_mushroom",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "greenwood_pub",
+    "target": "dungeons_arise:greenwood_pub",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": "M"
+   },
+   {
+    "id": "illager_campsite",
+    "target": "dungeons_arise:illager_campsite",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "illager_fort",
+    "target": "dungeons_arise:illager_fort",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "illager_windmill",
+    "target": "dungeons_arise:illager_windmill",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "infested_temple",
+    "target": "dungeons_arise:infested_temple",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": "L"
+   },
+   {
+    "id": "jungle_tree_house",
+    "target": "dungeons_arise:jungle_tree_house",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "lighthouse",
+    "target": "dungeons_arise:lighthouse",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "mechanical_nest",
+    "target": "dungeons_arise:mechanical_nest",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "merchant_campsite",
+    "target": "dungeons_arise:merchant_campsite",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": "S"
+   },
+   {
+    "id": "monastery",
+    "target": "dungeons_arise:monastery",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": "M"
+   },
+   {
+    "id": "mushroom_house",
+    "target": "dungeons_arise:mushroom_house",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "mushroom_mines",
+    "target": "dungeons_arise:mushroom_mines",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "mushroom_village",
+    "target": "dungeons_arise:mushroom_village",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "plague_asylum",
+    "target": "dungeons_arise:plague_asylum",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": "L"
+   },
+   {
+    "id": "scorched_mines",
+    "target": "dungeons_arise:scorched_mines",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "shiraz_palace",
+    "target": "dungeons_arise:shiraz_palace",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": "X"
+   },
+   {
+    "id": "small_blimp",
+    "target": "dungeons_arise:small_blimp",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "small_prairie_house",
+    "target": "dungeons_arise:small_prairie_house",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "thornborn_towers",
+    "target": "dungeons_arise:thornborn_towers",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": "X"
+   },
+   {
+    "id": "typhon",
+    "target": "dungeons_arise:typhon",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   },
+   {
+    "id": "wishing_well",
+    "target": "dungeons_arise:wishing_well",
+    "tiers": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "size": null
+   }
+  ]
+ },
+ "injectTargets": [
+  "minecraft:chests/bastion_bridge",
+  "minecraft:chests/bastion_other",
+  "minecraft:chests/bastion_treasure",
+  "minecraft:chests/nether_bridge",
+  "minecraft:chests/ruined_portal",
+  "minecraft:entities/cave_spider",
+  "minecraft:entities/spider",
+  "minecraft:entities/zombie_villager"
+ ]
+}
