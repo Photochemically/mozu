@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-16 [地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar)已接入两条首领链的首召、转阶段和[仆从](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)。[合入版构建及火井复核](PROGRESS.md#firewell-review-20261216)更新了普通萤火测试提示，火井暂不入池。[后续任务](NEXT_TASK.md)优先位移隔离和范围效果、环境保护与最终死亡结算。未安装，不单独开游戏。
+2026-12-16 [地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar)已接入两条首领链的首召、转阶段和[仆从](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)。[合入版构建及火井复核](PROGRESS.md#firewell-review-20261216)更新了普通萤火测试提示，火井暂不入池。[位移和范围治疗](PROGRESS.md#pumpkin-isolation-20261216)已做离线核验。[马戏商队原件](PROGRESS.md#caravan-review-20261216)已复核，一级仅作对照，随建筑批次验收。[后续任务](NEXT_TASK.md)优先船与魔壤保护，再处理闪电、延迟爆炸和最终死亡结算。未安装，不单独开游戏。
 
 [农场与墓碑复核](PROGRESS.md#farm-grave-20261216)已合入。两类建筑保留原生成，查看[原件证据与实机边界](work/l13/farm-grave-review/REPORT.md)。
 
