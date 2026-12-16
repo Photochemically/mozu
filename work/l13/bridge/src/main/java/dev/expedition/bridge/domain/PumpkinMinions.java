@@ -87,7 +87,7 @@ public final class PumpkinMinions {
         if(root.branch()==Branch.SIR ? kind!=Kind.MR : kind==Kind.MR)return false;
         if(id.equals(root.entity()))return historical || !chain.retired(id,root.branch().root);
         if(stage(id,Role.RIDER))return historical || !chain.retired(id,chain.type(Role.RIDER));
-        return kind==Kind.BOMB && stage(id,Role.HEAD);
+        return kind==Kind.BOMB && stage(id,Role.HEAD) && (historical || chain.acceptedDeath()==null);
     }
     private boolean validSource(UUID id,String type,Kind kind,boolean death) {
         if(death) {

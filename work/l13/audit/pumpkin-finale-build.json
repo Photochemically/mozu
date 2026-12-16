@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "2694eab164e26e783ed82b7fb3becd3d11838e64",
+  "scope": "bic_pumpkin_v only. Confirm both final head deaths, suppress stale actors, retire matching MOUNT/BODY and preserve original rewards.",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "validationMode": "offline",
+  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --continue --offline --console=plain",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1622200,
+  "sha256": "fdc780a55da980d2cb911a568213a84a2d26b27fe379666fc1a8bd39d3a63d77",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "validationRuns": {
+    "focusedBeforeAdditionalCoverage": {
+      "tests": 33,
+      "failed": 0,
+      "skipped": 0
+    },
+    "finalPumpkinTests": {
+      "PumpkinPilotTest": 4,
+      "PumpkinChainTest": 14,
+      "PumpkinFinaleTest": 11,
+      "PumpkinHazardTest": 12,
+      "PumpkinIsolationTest": 10,
+      "PumpkinMinionsTest": 16,
+      "PumpkinPropertyTest": 8,
+      "PumpkinTriggerTest": 10,
+      "PumpkinFollowersTest": 1,
+      "PumpkinPhaseAdmissionTest": 2
+    },
+    "pumpkinNodeAudits": {
+      "tests": 22,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "weave": {
+    "mappings": [
+      "SRG",
+      "named call-site control"
+    ],
+    "source": "Born in Chaos 1.7.5",
+    "checks": [
+      "P2 verified 12 targets, 22 calls",
+      "Pumpkin finale named control verified both heads, cancellation and KILLED tails",
+      "Pumpkin finale SRG verified both heads, cancellation and KILLED tails",
+      "P3 verified 8 targets, 15 calls",
+      "Cage weave named verified 4 targets, 10 links",
+      "Cage weave SRG verified 9 targets, 19 links"
+    ],
+    "notes": [
+      "Named control renames the selected die call on each copy of the pinned BiC entity. The SRG pass uses the reobfuscated bridge jar.",
+      "Reduced cage-only fixtures report missing classes including the heads in the named fixture. The two dedicated P3 passes include BiC and verify the real head hooks without Mixin warnings."
+    ]
+  },
+  "saveCompatibility": "Optional PumpkinTrigger.AcceptedHeadDeath UUID must match the JOINED head. Existing DefeatedBosses stores the branch ID.",
+  "totals": {
+    "classes": 191,
+    "tests": 1088,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "build": "SUCCESS",
+  "installed": false,
+  "gameStarted": false,
+  "notVerified": [
+    "Live Forge death cancellation, native drops, XP, player advancements and other mod listeners",
+    "Actual stage cleanup across unloaded chunks, two-player simultaneous damage and out-of-order saves",
+    "No transaction across level data, players, loot entities and the bridge checkpoint. No synthetic payout or respawn."
+  ]
+}

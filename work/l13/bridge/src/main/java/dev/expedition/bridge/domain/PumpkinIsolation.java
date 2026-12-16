@@ -16,7 +16,7 @@ public final class PumpkinIsolation {
         if(!live(p))return false;
         var trigger=p.pumpkin();
         var chain=trigger.chain();
-        if(chain.retired(id,type))return false;
+        if(id.equals(chain.acceptedDeath()) || chain.retired(id,type))return false;
         if(trigger.matches(id,type))return true;
         for(var role:PumpkinChain.Role.values()) {
             var entry=chain.get(role);

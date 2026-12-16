@@ -89,6 +89,7 @@ public final class PortalNbt {
                     stages.add(e);
                 }
                 t.put("Stages",stages);
+                if(trigger.chain().acceptedDeath()!=null)t.putUUID("AcceptedHeadDeath",trigger.chain().acceptedDeath());
             }
             if(trigger.chain()!=null && trigger.chain().minions().attempts()!=0) {
                 var history=trigger.chain().minions();
@@ -201,6 +202,12 @@ public final class PortalNbt {
                     t.getUUID("Entity")):null;
             record.bindPumpkin(new PumpkinTrigger(readSite(t),t.getInt("Pocket"),
                     PumpkinTrigger.State.valueOf(t.getString("State")),claim,readStages(t,claim),readMinions(t)));
+            if(t.contains("AcceptedHeadDeath")) {
+                var chain=record.pumpkin().chain();
+                if(chain==null || !t.hasUUID("AcceptedHeadDeath") ||
+                        !chain.acceptDeath(t.getUUID("AcceptedHeadDeath"),chain.type(PumpkinChain.Role.HEAD)))
+                    throw new IllegalArgumentException("Invalid pumpkin head death");
+            }
         }
         return record;
     }

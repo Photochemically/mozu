@@ -100,6 +100,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         var isolation=verifyIsolation(provider,tx,env,bic,named);
         PumpkinPropertyWeave.verify(provider,tx,env,bic,named,isolation);
         PumpkinHazardWeave.verify(provider,tx,env,bic,named,isolation);
+        PumpkinFinaleWeave.verify(provider,tx,env,bic,named);
         verifyPumpkins(isolation,bic,named);
         verifyFollowers(provider,tx,env,bic,named,isolation);
         int total=0;

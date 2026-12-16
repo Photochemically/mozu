@@ -40,6 +40,8 @@ public final class PumpkinChain {
     private final PumpkinMinions minions;
     private final EnumMap<Role,Entry> entries=new EnumMap<>(Role.class);
     private boolean busy;
+    // Proof that Monster.die accepted this exact head. It may still be animating or unloaded.
+    private UUID acceptedDeath;
     private long retryAfter=Long.MIN_VALUE;
 
     public PumpkinChain(Claim root,List<Entry> saved) {
@@ -64,6 +66,16 @@ public final class PumpkinChain {
     public PumpkinMinions minions(){return minions;}
     public List<Entry> entries(){return List.copyOf(entries.values());}
     public Entry get(Role role){return entries.get(role);}
+    public UUID acceptedDeath(){return acceptedDeath;}
+
+    public boolean joinedHead(UUID id,String type) {
+        return joined(Role.HEAD) && get(Role.HEAD).entity().equals(id) && type(Role.HEAD).equals(type);
+    }
+    public boolean acceptDeath(UUID id,String type) {
+        if(acceptedDeath!=null || !joinedHead(id,type))return false;
+        acceptedDeath=id;
+        return true;
+    }
     public String type(Role role){return role.type(root.branch());}
     private UUID parent(Role role){return role.firstPair()?root.entity():get(Role.RIDER).entity();}
     private boolean joined(Role role){return get(role)!=null && get(role).status()==Status.JOINED;}

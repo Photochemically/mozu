@@ -58,6 +58,10 @@ public final class StateAuditSnapshot {
                     altar.addProperty("branch",trigger.claim().branch().name());
                     altar.addProperty("rootType",trigger.claim().branch().root);
                     altar.addProperty("rootUuid",trigger.claim().entity().toString());
+                    altar.addProperty("encounterId",PumpkinFinale.encounter(trigger.claim().branch()));
+                    altar.addProperty("defeated",PumpkinFinale.completed(p));
+                    if(trigger.chain()!=null && trigger.chain().acceptedDeath()!=null)
+                        altar.addProperty("acceptedHeadDeathUuid",trigger.chain().acceptedDeath().toString());
                 }
                 var stages=new JsonArray();
                 if(trigger.chain()!=null)for(var entry:trigger.chain().entries()) {
