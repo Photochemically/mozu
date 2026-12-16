@@ -2,12 +2,12 @@
 
 2026-12-15 [猎犬丘原笼](PROGRESS.md#hound-mound-20261215)接续[两塔四处原笼兼容](PROGRESS.md#tower-cage-20261215)。[合测步骤](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)覆盖三扇新建的隔离门。旧塔没有登记，仅作负对照。先查光照、BIOME_ADAPTED、事件改判和实际入场，再验重载与搬运失效。[猎犬丘明暗对照](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)按普通猎犬判定，预置变种不计。未安装，未开游戏，正式池与自然入口继续关闭。
 
-[农场与墓碑](work/l13/farm-grave-review/REPORT.md)维持原地生成。后续合测有现成样本时再核对农夫补货、转化后实际入场、机械手与真人触发差异、已取物品跨重载状态。不为此单开游戏，地狱南瓜仆从仍为下一开发项。
+[农场与墓碑](work/l13/farm-grave-review/REPORT.md)维持原地生成。后续合测有现成样本时再核对农夫补货、转化后实际入场、机械手与真人触发差异、已取物品跨重载状态。不为此单开游戏。
 
-[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已接入首召互斥、两次换形及阶段快照，见[离线回执](work/l13/audit/pumpkin-chain-build.json)。[爵士](work/l13/pumpkin-review/REPORT.md)和[领主](work/l13/pumpkin-lord-review/REPORT.md)已分别核对原件。下一批按顺序处理以下工作。
+[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar) `bic_pumpkin_v` 已接入首召互斥、[两次换形](work/l13/audit/pumpkin-chain-build.json)、[仆从及二代召唤](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)，见[仆从离线回执](work/l13/audit/pumpkin-followers-build.json)。[爵士](work/l13/pumpkin-review/REPORT.md)和[领主](work/l13/pumpkin-lord-review/REPORT.md)已分别核对原件。下一批按顺序处理以下工作。
 
-1. 用 `PumpkinChain` 的成员与父代 UUID 建立独立仆从归属，区分爵士 Mr. Pumpkin、领主五类仆从及 Bruiser 死亡的二代召唤。固定阶段成员不能重复占用仆从名额。禁止按最近怪物、相同类型或同一刻猜测来源。
-2. 区分尝试与成功入列，分别限制同时存活量和整场额度，明确战马和无头实体的残留处理。检查受击与卡墙位移、船、范围治疗、魔壤直写、闪电和延迟爆炸。
+1. 下一批先核对两条链受击、卡墙及岩浆脱困的落脚点和完整包围盒。跨袋、未加载或无支撑就留在安全原位。范围治疗只允许同一实例和阵营，仆从归属沿用父代记录，不按最近实体推断。
+2. 处理船、魔壤直写、闪电和延迟爆炸，明确战马与无头实体的残留策略。合测时核对同场限额、二代召唤、重载与同刻多次保存开销。不要为单项另开游戏。
 3. 分支独立判定最终死亡，验证取消死亡、原生掉落与存档回退。不得依据首召、后继加入或玩家进度写击败或补发奖励。首召 `CLAIMED`、阶段 `PENDING` 和达到上限的 `REFUSED` 均不可盲目重召。保留部分入列、致命一击和重载顺序的实机对照，保护与结算齐备后并入建筑合测。
 
 2026-12-15 [汉化与合入状态](PROGRESS.md#zh-review-20261215)、[堡垒试点进度](PROGRESS.md#fort-sites-20261215)和[构建回执](work/l13/audit/fort-encounter-sites-build.json)。十种特殊怪物（P1 四种、P2 三种、P3 三种）均已离线接入受控预算，全部未安装。上次隔离安装记录为 `9949769`。正式池、自然入口均关闭，生产目录未引入十种特殊怪物。
@@ -15,7 +15,7 @@
 ## 接力顺序
 
 1. [P3 六扇门](work/l13/SPECIAL_MOB_COMPAT.md#p3-固定验收门)与 [P1/P2 十扇门](work/l13/SPECIAL_MOB_COMPAT.md#合并小测)并入后续低频合测，不为本轮单开游戏。优先单母体先测战斗仆从、雷击与最终死亡计分，再用双母体测独立名额和重载。奖励蛋另验正确主人、拒绝重试与跨维度随行。
-2. 萤火用完整石块和悬空对照，核对实际写火拦截与原生 LAVA 粒子。爆破工对照袋内及跨界方块、实体伤害与门设备。未产生有效尝试时列作未覆盖。保留双人、重启和其他 Forge 监听器的联合验收。
+2. [萤火复核](work/l13/firewell-review/REPORT.md)随 P3 合测。先对照格挡与未格挡的受击者，再用整石和悬空对照死亡写火、LAVA 粒子、全局与实例计数和客户端残火。火井常驻怪、熔岩与箱子另验。爆破工对照袋内及跨界方块、实体伤害与门设备。未产生有效尝试时列作未覆盖。保留双人、重启和其他 Forge 监听器的联合验收。
 3. [14 份简中资源](work/integration/localization/HANDOFF.md#合测)随堡垒、商队、瞭望塔、黑暗塔与特殊怪物合测。检查 Curios 栏位和页码、神化与属性面板、手册动态参数、WDA 原译及切回英文。另有 [35 条暂缓译文](work/integration/localization/COVERAGE.md#后续批次)需取得实际调用证据。正式客户端不要求寻找 GeckoLib 示例。
 4. 十种特殊怪均已出隔离：如后续发现新的不安全路径，可恢复隔离并记录原因与替代方案，不得降低安全标准。生产名册、正式价格与等级仍未定，等固定门实机结论后再写入。
 5. [四扇 BiC 验收门](work/l13/EXTERNAL_STRUCTURES.md#下次合测)合测商队混合实体与双箱、瞭望塔楼梯与五箱、三笼实际刷怪、外围返回及重载不刷新。两塔各在靠近原笼前启动观测，停表后按实例导出，再开下一窗。塔顶区分观察到的首个怪种、延迟重置、换怪及实际加入。黑暗塔另查八笼和九箱、塔顶可达性、召唤共享额度与跨袋隔离。首领第一阶段受致命伤必须转阶段，第二阶段重载后继续，最终死亡只记一次，重进不复活。

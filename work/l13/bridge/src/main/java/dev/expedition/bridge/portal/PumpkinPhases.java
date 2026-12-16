@@ -25,30 +25,26 @@ import org.dimdev.dimdoors.world.ModDimensions;
 public final class PumpkinPhases {
     private static final String MARK="expedition_bridge:pumpkin_phase";
 
-    private static String id(EntityType<?> type){return BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();}
-    private static boolean marked(Entity entity) {
+    static String id(EntityType<?> type){return BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();}
+    static boolean marked(Entity entity) {
         var data=entity.getPersistentData();
         return data.contains(PumpkinSummons.MARK) || data.contains(MARK);
     }
 
     /** A callback may strip persistent data. Never fall back to native spawning for a reserved UUID. */
-    private static boolean managedSplit(Entity entity) {
+    static boolean managedSplit(Entity entity) {
         if(marked(entity))return true;
         if(!(entity.level() instanceof ServerLevel level) || level.dimension()!=ModDimensions.DUNGEON
                 || !level.getServer().isSameThread())return false;
-        // Called only at the actual replacement instructions, never on every ordinary mob tick.
+        // Only on native stage and summon instructions, never on every ordinary mob tick.
         for(var p:ExpeditionSavedData.get(level.getServer()).records())
             if(p.pumpkin()!=null && p.pumpkin().reserved(entity.getUUID()))return true;
         return false;
     }
 
     /** Resolve the recorded portal, never the closest entity or the most recent summon. */
-    private static PortalRecord owner(ServerLevel level,Mob mob) {
+    static PortalRecord checkedPortal(ServerLevel level,Mob mob,CompoundTag mark) {
         if(mob.level()!=level || level.dimension()!=ModDimensions.DUNGEON || !level.getServer().isSameThread())return null;
-        var data=mob.getPersistentData();
-        boolean root=data.contains(PumpkinSummons.MARK);
-        if(root==data.contains(MARK))return null;
-        var mark=data.getCompound(root?PumpkinSummons.MARK:MARK);
         if(!mark.hasUUID("Portal") || !mark.contains("Pocket",Tag.TAG_INT))return null;
         var p=ExpeditionSavedData.get(level.getServer()).get(mark.getUUID("Portal"));
         if(!PumpkinTrigger.pilot(p) || p.phase()!=PortalRecord.Phase.READY || p.pumpkin()==null
@@ -56,6 +52,17 @@ public final class PumpkinPhases {
                 || !TowerSummons.fits(p.destination().bounds(),mob.getBoundingBox())
                 || InstanceSpawnGuard.ownerAt(level,mob.blockPosition())!=p
                 || !GoldPortalService.nativeIdentityMatches(level.getServer(),p))return null;
+        return p;
+    }
+
+    static PortalRecord owner(ServerLevel level,Mob mob) {
+        if(mob.level()!=level || level.dimension()!=ModDimensions.DUNGEON || !level.getServer().isSameThread())return null;
+        var data=mob.getPersistentData();
+        boolean root=data.contains(PumpkinSummons.MARK);
+        if(root==data.contains(MARK))return null;
+        var mark=data.getCompound(root?PumpkinSummons.MARK:MARK);
+        var p=checkedPortal(level,mob,mark);
+        if(p==null)return null;
         if(root)return p.pumpkin().matches(mob.getUUID(),id(mob.getType()))?p:null;
         var claim=p.pumpkin().claim();
         if(!mark.hasUUID("Parent") || !mark.hasUUID("Root") || !mark.getUUID("Root").equals(claim.entity())
@@ -95,26 +102,30 @@ public final class PumpkinPhases {
         return null;
     }
 
-    private record Split(ServerLevel level,PortalRecord portal,Mob parent) implements Admission {
-        public boolean checkpoint() {
-            var data=ExpeditionSavedData.get(level.getServer());
-            data.setDirty();
-            try {
-                PortalCheckpoint.write(level.getServer(),data);
-                return true;
-            } catch(IOException ex) {
-                ExpeditionBridge.LOGGER.error("Cannot checkpoint pumpkin phase on {}",portal.id(),ex);
-                return false;
-            }
+    static boolean checkpoint(ServerLevel level,PortalRecord portal) {
+        var data=ExpeditionSavedData.get(level.getServer());
+        data.setDirty();
+        try {
+            PortalCheckpoint.write(level.getServer(),data);
+            return true;
+        } catch(IOException ex) {
+            ExpeditionBridge.LOGGER.error("Cannot checkpoint pumpkin phase on {}",portal.id(),ex);
+            return false;
         }
+    }
+
+    static boolean inside(ServerLevel level,PortalRecord portal,AABB box) {
+        return TowerSummons.fits(portal.destination().bounds(),box) && level.getWorldBorder().isWithinBounds(box)
+                && level.hasChunksAt(BlockPos.containing(box.minX,box.minY,box.minZ),
+                        BlockPos.containing(Math.nextDown(box.maxX),Math.nextDown(box.maxY),Math.nextDown(box.maxZ)));
+    }
+
+    private record Split(ServerLevel level,PortalRecord portal,Mob parent) implements Admission {
+        public boolean checkpoint(){return PumpkinPhases.checkpoint(level,portal);}
         public boolean parentPresent() {
             return parent.isAlive() && level.getEntity(parent.getUUID())==parent && owner(level,parent)==portal;
         }
-        private boolean inside(AABB box) {
-            return TowerSummons.fits(portal.destination().bounds(),box) && level.getWorldBorder().isWithinBounds(box)
-                    && level.hasChunksAt(BlockPos.containing(box.minX,box.minY,box.minZ),
-                            BlockPos.containing(Math.nextDown(box.maxX),Math.nextDown(box.maxY),Math.nextDown(box.maxZ)));
-        }
+        private boolean inside(AABB box){return PumpkinPhases.inside(level,portal,box);}
         private BlockPos location(Role role) {
             return BlockPos.containing(parent.getX(),parent.getY()+(role==Role.RIDER?1.3:0),parent.getZ());
         }

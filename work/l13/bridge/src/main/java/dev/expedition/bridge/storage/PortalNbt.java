@@ -90,6 +90,23 @@ public final class PortalNbt {
                 }
                 t.put("Stages",stages);
             }
+            if(trigger.chain()!=null && trigger.chain().minions().attempts()!=0) {
+                var history=trigger.chain().minions();
+                var minions=new CompoundTag();
+                minions.putLong("Attempts",history.attempts());
+                minions.putLong("Refused",history.refused());
+                var entries=new ListTag();
+                for(var entry:history.entries()) {
+                    var e=new CompoundTag();
+                    e.putUUID("Parent",entry.parent());
+                    e.putUUID("Entity",entry.entity());
+                    e.putString("Kind",entry.kind().name());
+                    e.putString("State",entry.state().name());
+                    entries.add(e);
+                }
+                minions.put("Entries",entries);
+                t.put("Minions",minions);
+            }
             tag.put("PumpkinTrigger",t);
         }
         ListTag bosses=new ListTag(); record.defeatedBosses().forEach(id->bosses.add(StringTag.valueOf(id)));tag.put("DefeatedBosses",bosses);
@@ -183,9 +200,25 @@ public final class PortalNbt {
             var claim=t.hasUUID("Entity")?new PumpkinTrigger.Claim(PumpkinTrigger.Branch.valueOf(t.getString("Branch")),
                     t.getUUID("Entity")):null;
             record.bindPumpkin(new PumpkinTrigger(readSite(t),t.getInt("Pocket"),
-                    PumpkinTrigger.State.valueOf(t.getString("State")),claim,readStages(t,claim)));
+                    PumpkinTrigger.State.valueOf(t.getString("State")),claim,readStages(t,claim),readMinions(t)));
         }
         return record;
+    }
+    private static PumpkinMinions.History readMinions(CompoundTag tag) {
+        if(!tag.contains("Minions"))return PumpkinMinions.History.EMPTY;
+        var t=tag.getCompound("Minions");
+        if(!t.contains("Attempts",Tag.TAG_LONG) || t.getLong("Attempts")<=0 || !t.contains("Refused",Tag.TAG_LONG)
+                || !(t.get("Entries") instanceof ListTag entries) || entries.size()>PumpkinMinions.MAX_HISTORY
+                || (!entries.isEmpty() && entries.getElementType()!=Tag.TAG_COMPOUND))
+            throw new IllegalArgumentException("Invalid pumpkin minion history");
+        var saved=new ArrayList<PumpkinMinions.Entry>();
+        for(int i=0;i<entries.size();i++) {
+            var e=entries.getCompound(i);
+            if(!e.hasUUID("Parent") || !e.hasUUID("Entity"))throw new IllegalArgumentException("Invalid pumpkin minion UUID");
+            saved.add(new PumpkinMinions.Entry(e.getUUID("Parent"),e.getUUID("Entity"),
+                    PumpkinMinions.Kind.valueOf(e.getString("Kind")),PumpkinMinions.State.valueOf(e.getString("State"))));
+        }
+        return new PumpkinMinions.History(saved,t.getLong("Attempts"),t.getLong("Refused"));
     }
     private static List<PumpkinChain.Entry> readStages(CompoundTag t,PumpkinTrigger.Claim claim) {
         if(!t.contains("Stages"))return List.of(); // Pre-chain isolated altars.

@@ -71,6 +71,29 @@ public final class StateAuditSnapshot {
                     stages.add(stage);
                 }
                 altar.add("stageAdmissions",stages);
+                if(trigger.chain()!=null) {
+                    var ledger=trigger.chain().minions();
+                    var stats=new JsonObject();
+                    stats.addProperty("attempts",ledger.attempts());
+                    stats.addProperty("refused",ledger.refused());
+                    stats.addProperty("blocked",ledger.attempts()-ledger.refused()-ledger.entries().size());
+                    stats.addProperty("pending",ledger.entries().size()-ledger.confirmed());
+                    stats.addProperty("confirmed",ledger.confirmed());
+                    stats.addProperty("occupied",ledger.occupied());
+                    stats.addProperty("liveLimit",ledger.liveLimit());
+                    stats.addProperty("totalLimit",ledger.totalLimit());
+                    var members=new JsonArray();
+                    for(var member:ledger.entries()) {
+                        var e=new JsonObject();
+                        e.addProperty("parentUuid",member.parent().toString());
+                        e.addProperty("entityUuid",member.entity().toString());
+                        e.addProperty("type",member.kind().type);
+                        e.addProperty("state",member.state().name());
+                        members.add(e);
+                    }
+                    stats.add("members",members);
+                    altar.add("minions",stats);
+                }
                 row.add("pumpkinTrigger",altar);
             }
             var cfg=p.encounterConfig();

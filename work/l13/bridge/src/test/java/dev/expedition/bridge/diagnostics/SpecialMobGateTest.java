@@ -287,6 +287,7 @@ class SpecialMobGateTest {
         assertEquals(20261021L,fixture("camp_demoman_iii").defaultSeed());
         assertEquals(20261022L,fixture("camp_demoman_iv").defaultSeed());
         assertEquals(20261023L,fixture("camp_firelight_iii").defaultSeed());
+        assertTrue(fixture("camp_firelight_iii").purpose().contains("点燃未格挡的受击者"));
         assertEquals(20261024L,fixture("camp_firelight_iv").defaultSeed());
         assertEquals(20261025L,fixture("camp_mutant_creeper_iv").defaultSeed());
         assertEquals(20261026L,fixture("camp_mutant_creeper_pair_iv").defaultSeed());

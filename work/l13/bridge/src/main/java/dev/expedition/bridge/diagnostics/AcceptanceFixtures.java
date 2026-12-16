@@ -256,7 +256,7 @@ public final class AcceptanceFixtures {
             budgetGate("camp_demoman_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.SKELETON_DEMOMAN),
                     "IV级骷髅爆破工：付费护甲继承、自爆地形保护与援军进度，种子 20261022"),
             budgetGate("camp_firelight_iii",NaturalEntryPlan.Type.DARK_OAK,3,"merchant_campsite",CAMP_FIRELIGHT,
-                    "III级萤火：死亡不写火焰但保留粒子、反击点燃与单次结算，种子 20261023"),
+                    "III级萤火：攻击可点燃未格挡的受击者，死亡保留粒子并拦截袋内写火，种子 20261023"),
             budgetGate("camp_firelight_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",specialElite(SpecialMobCompat.FIRELIGHT),
                     "IV级萤火：付费护甲、死亡火焰抑制与援军进度，种子 20261024"),
             budgetGate("camp_mutant_creeper_iv",NaturalEntryPlan.Type.WARPED,4,"merchant_campsite",CAMP_MUTANT_CREEPER,

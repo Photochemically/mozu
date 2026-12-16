@@ -80,6 +80,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         boolean named=args.length==1 && "named-lightning".equals(args[0]);
         if(named) {
             checks.clear();
+            checks.put(bic+"procedures.FirelightDeathTimeIsReachedProcedure",Map.of("execute","deathFireDev"));
             checks.put("net.minecraft.world.entity.LightningBolt",Map.of(
                     "tick","blockCopperDev","spawnFire","blockFire","powerLightningRod","blockRod"));
         } else {
@@ -97,9 +98,21 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             requireOrder(explosion,"m_46061_","m_46081_","onExplosionDetonate");
         }
         verifyPumpkins(provider,tx,env,bic,named);
+        verifyFollowers(provider,tx,env,bic,named);
         int total=0;
         for(var item:checks.entrySet()){
             var cls=provider.getClassNode(item.getKey(),false);
+            // Rename just the target on a fresh copy of the pinned mod class for the named control.
+            if(named && item.getKey().endsWith(".FirelightDeathTimeIsReachedProcedure")) {
+                int writes=0;
+                for(var m:cls.methods)if(m.name.equals("execute"))for(var i:m.instructions)
+                    if(i instanceof MethodInsnNode call && call.owner.equals("net/minecraft/world/level/LevelAccessor")
+                            && call.name.equals("m_7731_")) {
+                        call.name="setBlock";
+                        writes++;
+                    }
+                if(writes!=1)throw new AssertionError("Unexpected BiC death fire writes: "+writes);
+            }
             if(!tx.transformClass(env,item.getKey(),cls))throw new AssertionError("No transformation "+item.getKey());
             var pending=new HashSet<String>();
             item.getValue().forEach((method,hook)->pending.add(method+"#"+hook));
@@ -150,12 +163,17 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                 requireOrder(cls,"m_8056_","isCharged");
                 requireOrder(cls,"m_8041_","m_45527_","expedition$keepLightning");
             } else if(item.getKey().endsWith(".FirelightDeathTimeIsReachedProcedure")) {
-                requireOrder(cls,"execute","m_8767_","m_60815_","expedition$deathFire");
+                var hook=named?"expedition$deathFireDev":"expedition$deathFire";
+                requireOrder(cls,"execute","m_8767_","m_60815_",hook);
+                requireOrder(cls,hook,"firelightWrite");
+                for(var m:cls.methods)if(m.name.equals("execute"))for(var i:m.instructions)
+                    if(i instanceof MethodInsnNode call && (call.name.equals("m_7731_") || call.name.equals("setBlock")))
+                        throw new AssertionError("Unredirected fire write "+call.name);
             }
             if(!pending.isEmpty())throw new AssertionError("Missing hooks "+item.getKey()+" "+pending);
             System.out.println("WOVEN "+item.getKey()+" calls="+expected);
         }
-        System.out.println((named?"P3 named lightning verified ":"P3 verified ")+checks.size()+" targets, "+total+" calls");
+        System.out.println((named?"P3 named lightning + firelight verified ":"P3 verified ")+checks.size()+" targets, "+total+" calls");
     }
 
     /** The named control renames only the two invocation targets on copies of the pinned BiC nodes. */
@@ -195,6 +213,78 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             if(gates!=1 || children!=2)throw new AssertionError("Incomplete pumpkin hooks "+name);
         }
         System.out.println("Pumpkin splits "+(named?"named control":"SRG")+" verified 4 targets, 12 calls");
+    }
+
+    private static void verifyFollowers(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
+                                        String bic,boolean named)throws Exception {
+        record Source(String entity,String procedure,int count) {}
+        var sources=List.of(new Source("SirPumpkinhead","SerPumpkinheadPi",2),
+                new Source("SirPumpkinheadWithoutHorse","SerPumpkinheadWTel",1),
+                new Source("LordPumpkinhead","LordPumpkinheadPriRanieniiSushchnosti",7),
+                new Source("LordPumpkinheadWithoutaHorse","LordPumpkinheadhit",5),
+                new Source("LordPumpkinheadHead","LordPumpkinheadHeadhit",1),
+                new Source("PumpkinBruiser","PumpkinBruiserDeathTimeIsReached",1));
+        int total=0;
+        String handler=named?"expedition$summonFollowerDev":"expedition$summonFollower";
+        for(var source:sources) {
+            String name=bic+"procedures."+source.procedure()+"Procedure";
+            var caller=provider.getClassNode(bic+"entity."+source.entity()+"Entity",false);
+            boolean death=source.entity().equals("PumpkinBruiser");
+            var cb=caller.methods.stream().filter(m->m.name.equals(death?"m_6153_":"m_6469_")).findFirst().orElseThrow();
+            boolean killed=false,removed=false,called=false;
+            for(var ins:cb.instructions) {
+                if(ins instanceof FieldInsnNode f && f.name.equals("KILLED"))killed=true;
+                if(ins instanceof MethodInsnNode c) {
+                    if(c.name.equals("m_142687_"))removed=killed;
+                    if(c.owner.equals(name.replace('.','/')) && c.name.equals("execute")) {
+                        if(!(c.getPrevious() instanceof VarInsnNode load) || load.getOpcode()!=Opcodes.ALOAD || load.var!=0)
+                            throw new AssertionError("Summon source must be the actual caller "+name);
+                        if(death && !removed)throw new AssertionError("Bruiser removal order changed");
+                        called=true;
+                    }
+                }
+            }
+            if(!called)throw new AssertionError("Missing parent procedure "+name);
+            var cls=provider.getClassNode(name,false);
+            var method=cls.methods.stream().filter(m->m.name.equals("execute")).findFirst().orElseThrow();
+            int nativeCalls=0;
+            for(var ins:method.instructions)if(ins instanceof MethodInsnNode c && c.name.equals("m_262496_")) {
+                if(!(c.getPrevious() instanceof FieldInsnNode f) || !f.name.equals("MOB_SUMMONED"))
+                    throw new AssertionError("Unexpected summon reason "+name);
+                nativeCalls++;
+                if(named)c.name="spawn";
+            }
+            if(nativeCalls!=source.count() || !tx.transformClass(env,name,cls))
+                throw new AssertionError("Missing native summon targets "+name);
+            requireOrder(cls,handler,"spawn");
+            int redirected=0;
+            for(var m:cls.methods) {
+                if(m.name.contains("expedition$") || m.name.equals("execute"))
+                    new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
+                if(!m.name.equals("execute"))continue;
+                for(var ins:m.instructions)if(ins instanceof MethodInsnNode c) {
+                    if(c.owner.endsWith("/EntityType") && (c.name.equals("spawn") || c.name.equals("m_262496_")))
+                        throw new AssertionError("Unmanaged minion spawn "+name);
+                    if(c.name.endsWith(handler)) {
+                        if(!c.owner.equals(cls.name) || cls.methods.stream().noneMatch(h->h.name.equals(c.name) && h.desc.equals(c.desc)))
+                            throw new AssertionError("Missing minion handler "+name);
+                        redirected++;
+                    }
+                }
+            }
+            if(redirected!=source.count())throw new AssertionError("Incomplete minion hooks "+name);
+            total+=redirected;
+        }
+        for(var procedure:List.of("MrPumpkinP","PumpkinStaffPro")) {
+            String name=bic+"procedures."+procedure+"Procedure";
+            var cls=provider.getClassNode(name,false);
+            tx.transformClass(env,name,cls);
+            if(cls.methods.stream().anyMatch(m->m.name.contains("expedition$summonFollower")))
+                throw new AssertionError("Player-controlled pumpkin redirected "+name);
+            requireOrder(cls,"execute","m_262496_");
+        }
+        System.out.println("Pumpkin followers "+(named?"named control":"SRG")+" verified "+sources.size()
+                +" targets, "+total+" calls, 2 controls");
     }
 
     private static void requireOrder(ClassNode cls,String method,String... calls) {

@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "1ac13a6",
+  "scope": "Only marked descendants in bic_pumpkin_v. Native Sir and Lord hurt summons and the Bruiser death follow-up.",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "gradle": "8.8",
+  "validationMode": "offline",
+  "buildTask": "build verifyP2Mixins verifyP3Mixins verifyCageMixins --offline --no-daemon --console=plain --continue",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1570386,
+  "sha256": "1f80e14bd78a54ced4e3412d423c90d96db097e18b8051e7c5411ae307290eb2",
+  "packagedCatalogFilesChecked": 33,
+  "pilotInProductionCatalog": false,
+  "limits": {
+    "SIR": {
+      "concurrent": 4,
+      "lifetime": 12
+    },
+    "LORD": {
+      "concurrent": 8,
+      "lifetime": 24
+    }
+  },
+  "registeredChildTypes": [
+    "mr_pumpkin",
+    "mrs_pumpkin",
+    "pumpkin_bruiser",
+    "pumpkin_dunce",
+    "senor_pumpkin",
+    "pumpkin_bomb"
+  ],
+  "followup": "KILLED pumpkin_bruiser -> pumpkin_dunce only. Single native opportunity, same lifetime and concurrent caps.",
+  "validationRuns": {
+    "initialPumpkinTests": 43,
+    "targetedWithEvents": 44,
+    "finalPumpkinTests": {
+      "PumpkinPilotTest": 4,
+      "PumpkinChainTest": 14,
+      "PumpkinMinionsTest": 16,
+      "PumpkinTriggerTest": 10,
+      "PumpkinFollowersTest": 1,
+      "PumpkinPhaseAdmissionTest": 2
+    }
+  },
+  "totals": {
+    "classes": 187,
+    "tests": 1047,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "weave": {
+    "followers": [
+      {
+        "source": "SirPumpkinhead",
+        "sites": 2
+      },
+      {
+        "source": "SirPumpkinheadWithoutHorse",
+        "sites": 1
+      },
+      {
+        "source": "LordPumpkinhead",
+        "sites": 7
+      },
+      {
+        "source": "LordPumpkinheadWithoutaHorse",
+        "sites": 5
+      },
+      {
+        "source": "LordPumpkinheadHead",
+        "sites": 1
+      },
+      {
+        "source": "PumpkinBruiser",
+        "sites": 1
+      }
+    ],
+    "excludedControls": [
+      "MrPumpkinP",
+      "PumpkinStaffPro"
+    ],
+    "mappings": [
+      "SRG",
+      "named call-site control"
+    ],
+    "phaseTargets": 4,
+    "phaseCalls": 12,
+    "p2Targets": 12,
+    "p2Calls": 22,
+    "p3OtherTargets": 8,
+    "p3OtherCalls": 15,
+    "cageNamedTargets": 4,
+    "cageNamedLinks": 10,
+    "cageSrgTargets": 9,
+    "cageSrgLinks": 19
+  },
+  "build": "SUCCESS",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeTested": false,
+  "notVerified": [
+    "Forge event ordering and shutdown between entity and portal saves",
+    "Stable throughput and checkpoint time during multi-spawn hits",
+    "Movement, area effects, world edits, final defeat and rewards"
+  ],
+  "notes": [
+    "Reduced cage classpaths log missing optional targets; use the dedicated P2 and P3 runs for those classes.",
+    "Named control rewrites only the relevant native method names on copies. No game launch."
+  ]
+}

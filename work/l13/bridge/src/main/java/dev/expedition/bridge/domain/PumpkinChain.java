@@ -37,11 +37,16 @@ public final class PumpkinChain {
     }
 
     private final Claim root;
+    private final PumpkinMinions minions;
     private final EnumMap<Role,Entry> entries=new EnumMap<>(Role.class);
     private boolean busy;
     private long retryAfter=Long.MIN_VALUE;
 
     public PumpkinChain(Claim root,List<Entry> saved) {
+        this(root,saved,PumpkinMinions.History.EMPTY);
+    }
+
+    PumpkinChain(Claim root,List<Entry> saved,PumpkinMinions.History history) {
         this.root=Objects.requireNonNull(root);
         var seen=new HashSet<UUID>();
         seen.add(root.entity());
@@ -54,7 +59,9 @@ public final class PumpkinChain {
             entries.put(e.role(),e);
             next=e.status()==Status.JOINED;
         }
+        minions=new PumpkinMinions(this,root,history.entries(),history.attempts(),history.refused());
     }
+    public PumpkinMinions minions(){return minions;}
     public List<Entry> entries(){return List.copyOf(entries.values());}
     public Entry get(Role role){return entries.get(role);}
     public String type(Role role){return role.type(root.branch());}
