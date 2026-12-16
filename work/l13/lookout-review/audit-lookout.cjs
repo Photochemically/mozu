@@ -43,8 +43,16 @@ const DECAY_NATURAL = PROC + 'DecayingZombieNaturalnoieUsloviiePoiavlieniiaSushc
 const SPIRIT_TICK = PROC + 'RestlessSpiritPriObnovlieniiTaktaSushchnostiProcedure';
 const SPIRIT_NATURAL = PROC + 'RestlessSpiritNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure';
 const SPIRIT_GON = PROC + 'SpiritGonProcedure';
+const DECAY_ATTACK = PROC + 'DZombieDProcedure';
+const INFEST = PROC + 'SwarmerPreparationProcedure';
+const FLY = PROC + 'CorpseflyatacProcedure';
+const SPIRIT_ATTACK = PROC + 'PiritAtacProcedure';
+const SWARMER = BIC + 'entity.SwarmerEntity';
+const SWARM_HURT = PROC + 'SwarmerPriRanieniiSushchnostiProcedure';
+const SWARM_DEATH = PROC + 'SwarmerDeathTimeIsReachedProcedure';
 const BIC_CLASSES = [DOOR_ND, DOOR, DECAY_ND, DECAY, SPIRIT,
-  DOOR_DEATH, DOOR_HURT, DOOR_ATTACK, DOOR_NATURAL, DECAY_TICK, DECAY_NATURAL, SPIRIT_TICK, SPIRIT_NATURAL, SPIRIT_GON];
+  DOOR_DEATH, DOOR_HURT, DOOR_ATTACK, DOOR_NATURAL, DECAY_TICK, DECAY_NATURAL, SPIRIT_TICK, SPIRIT_NATURAL, SPIRIT_GON,
+  DECAY_ATTACK, INFEST, FLY, SPIRIT_ATTACK, SWARMER, SWARM_HURT, SWARM_DEATH];
 const LEVEL = 'net.minecraft.world.level.Level';
 const LOOT = 'net.minecraft.world.level.storage.loot.LootPool';
 const FORGE_CLASSES = [LEVEL, LOOT];
@@ -77,7 +85,9 @@ const SRG = {
   'f_22281_': 'Attributes.ATTACK_DAMAGE', 'f_22277_': 'Attributes.FOLLOW_RANGE',
   'f_22278_': 'Attributes.KNOCKBACK_RESISTANCE', 'f_22282_': 'Attributes.ATTACK_KNOCKBACK',
   'f_22280_': 'Attributes.FLYING_SPEED', 'f_19606_': 'MobEffects.DAMAGE_RESISTANCE',
-  'f_19597_': 'MobEffects.MOVEMENT_SLOWDOWN',
+  'f_19597_': 'MobEffects.MOVEMENT_SLOWDOWN', 'f_19612_': 'MobEffects.HUNGER',
+  'm_21254_': 'isBlocking', 'm_21205_': 'getMainHandItem', 'm_6144_': 'isShiftKeyDown',
+  'm_41774_': 'ItemStack.shrink', 'm_7967_': 'ServerLevel.addFreshEntity',
 };
 
 function checkStructureChain(jar) {
@@ -123,6 +133,8 @@ function checkStructureChain(jar) {
 function checkTemplate(nbt) {
   assert.ok(nbt.palette && !nbt.palettes, 'Unreviewed multi-palette template');
   assert.deepEqual(nbt.size, [13, 48, 13]);
+  assert.equal(nbt.blocks.length, 4426);
+  assert.equal(nbt.palette.length, 157);
   const names = nbt.palette.map(p => p.Name);
   const blockOf = b => names[b.state];
   assert.equal(nbt.blocks.filter(b => ['minecraft:jigsaw', 'minecraft:structure_block',
@@ -141,7 +153,9 @@ function checkTemplate(nbt) {
     'minecraft:spider': 1,
   }, 'Expected lookout preset entities');
 
-  for (const { id, extra } of entities) {
+  for (const { pos, blockPos, extra } of entities) {
+    assert.deepEqual(pos.map(Math.floor), blockPos, 'Block coordinates match entity position');
+    assert.ok(!extra.Attributes?.some(a => a.Name === 'minecraft:generic.max_health'));
     assert.equal(extra['forge:spawn_type'], undefined, 'Template entities carry no spawn_type');
     assert.equal(extra.Passengers, undefined);
     assert.equal(extra.Leash, undefined);
@@ -172,6 +186,8 @@ function checkTemplate(nbt) {
 
   // 五个未开箱的战利品箱（仅 LootTable，无 Items），四个 basic_chest、一个 chest_level_1。
   const chests = nbt.blocks.filter(b => blockOf(b) === 'minecraft:chest' && b.nbt && b.nbt.LootTable);
+  assert.equal(nbt.blocks.filter(b => blockOf(b) === 'minecraft:chest').length, 5);
+  assert.equal(nbt.blocks.filter(b => b.nbt?.LootTable !== undefined).length, 5);
   assert.equal(chests.length, 5, 'Five chests');
   assert.ok(chests.every(c => c.nbt.Items === undefined), 'Chests are unopened (loot table only)');
   const lootByPos = Object.fromEntries(chests.map(c => [c.pos.join(','), c.nbt.LootTable]));
@@ -188,14 +204,36 @@ function checkTemplate(nbt) {
   assert.ok(filled.every(c => blockOf(c) === 'minecraft:barrel'), 'Prefilled containers are barrels');
   assert.equal(filled.length, 8, 'Eight prefilled barrels');
   const emptyBarrels = nbt.blocks.filter(b => blockOf(b) === 'minecraft:barrel' && (!b.nbt || !b.nbt.Items || !b.nbt.Items.length));
-  assert.ok(emptyBarrels.length > 0, 'Additional empty barrels exist');
+  assert.equal(emptyBarrels.length, 44);
   assert.equal(nbt.blocks.filter(b => ['minecraft:brewing_stand', 'minecraft:item_frame'].includes(blockOf(b))).length, 0,
     'No brewing stands or item frames');
 
   // 八个有货木桶只装种子/苹果/土豆/胡萝卜，无金属或成长材料。
   const allowedItems = new Set(['minecraft:pumpkin_seeds', 'minecraft:wheat_seeds', 'minecraft:melon_seeds',
     'minecraft:apple', 'minecraft:potato', 'minecraft:carrot']);
-  for (const b of filled) for (const it of b.nbt.Items) assert.ok(allowedItems.has(it.id), 'Unexpected barrel item ' + it.id);
+  const contents = Object.fromEntries(filled.map(b => {
+    const counts = {};
+    const slots = new Set();
+    for (const it of b.nbt.Items) {
+      assert.ok(allowedItems.has(it.id), 'Unexpected barrel item ' + it.id);
+      assert.ok(Number.isInteger(it.Slot) && it.Slot >= 0 && it.Slot < 27 && !slots.has(it.Slot));
+      slots.add(it.Slot);
+      assert.ok(Number.isInteger(it.Count) && it.Count > 0 && it.Count <= 64);
+      const id = it.id.slice('minecraft:'.length);
+      counts[id] = (counts[id] ?? 0) + it.Count;
+    }
+    return [b.pos.join(','), counts];
+  }));
+  assert.deepEqual(contents, {
+    '3,1,9': { pumpkin_seeds: 11, wheat_seeds: 3 },
+    '4,1,9': { pumpkin_seeds: 7, wheat_seeds: 7 },
+    '8,1,9': { wheat_seeds: 6, potato: 3, pumpkin_seeds: 9, carrot: 3 },
+    '9,1,9': { melon_seeds: 8, wheat_seeds: 7 },
+    '9,2,9': { wheat_seeds: 9, pumpkin_seeds: 4 },
+    '2,25,8': { wheat_seeds: 11, apple: 4 },
+    '2,25,9': { pumpkin_seeds: 4, wheat_seeds: 10 },
+    '2,26,9': { pumpkin_seeds: 8, potato: 2 },
+  });
 
   // 三处刷怪笼。
   const spawners = nbt.blocks.filter(b => blockOf(b) === 'minecraft:spawner');
@@ -230,7 +268,7 @@ function checkTemplate(nbt) {
     decaying: decaying.map(d => ({ blockPos: d.blockPos, health: d.extra.Health })),
     spider: { blockPos: spider.blockPos, health: spider.extra.Health, persistenceRequired: spider.extra.PersistenceRequired },
     chests: chests.map(c => ({ pos: c.pos, lootTable: c.nbt.LootTable })),
-    prefilledBarrels: filled.length, emptyBarrels: emptyBarrels.length,
+    contents, prefilledBarrels: filled.length, emptyBarrels: emptyBarrels.length,
     spawners: spawners.map(s => ({ pos: s.pos, current: s.nbt.SpawnData.entity.id, potentials: s.nbt.SpawnPotentials.map(p => p.data.entity.id) })),
   };
 }
@@ -242,6 +280,8 @@ function checkLootTables(jar) {
     assert.equal(t.type, 'minecraft:chest');
     assert.equal(t.pools.length, 1);
     const [{ rolls, bonus_rolls, entries }] = t.pools;
+    assert.equal(new Set(entries.map(e => e.name)).size, entries.length);
+    assert.ok(entries.every(e => e.type === 'minecraft:item' && !e.conditions && !e.quality));
     const weights = Object.fromEntries(entries.map(e => [e.name, e.weight ?? 1]));
     return { rolls, bonus_rolls, entries, weights, total: Object.values(weights).reduce((a, b) => a + b, 0) };
   };
@@ -269,7 +309,11 @@ function checkLootTables(jar) {
   assert.equal(l1.weights['minecraft:diamond'], 4);
   assert.equal(l1.weights['minecraft:golden_apple'], 3);
   const ironSword = l1.entries.find(e => e.name === 'minecraft:iron_sword');
-  assert.deepEqual(ironSword.functions[1], { function: 'enchant_with_levels', treasure: true, levels: { min: 10, max: 20 } });
+  for (const id of ['iron_sword', 'iron_pickaxe', 'iron_axe']) {
+    const gear = l1.entries.find(e => e.name === 'minecraft:' + id);
+    assert.equal(gear.weight, 10);
+    assert.deepEqual(gear.functions[1], { function: 'enchant_with_levels', treasure: true, levels: { min: 10, max: 20 } });
+  }
 
   const doorNd = JSON.parse(jar.read(`data/${NS}/loot_tables/entities/door_knight_not_despawn.json`));
   const doorReg = JSON.parse(jar.read(`data/${NS}/loot_tables/entities/door_knight.json`));
@@ -277,6 +321,18 @@ function checkLootTables(jar) {
   assert.equal(doorNd.random_sequence, NS + ':entities/door_knight_not_despawn');
   assert.equal(doorReg.random_sequence, NS + ':entities/door_knight');
   assert.equal(spirit.random_sequence, NS + ':entities/restless_spirit');
+  for (const [table, dark] of [[doorNd, 25], [doorReg, 20]]) {
+    assert.deepEqual(table.pools.map(p => p.rolls), [1, 1]);
+    const [flesh, choice] = table.pools;
+    assert.equal(flesh.entries.length, 1);
+    assert.equal(flesh.entries[0].name, 'minecraft:rotten_flesh');
+    assert.deepEqual(flesh.entries[0].functions, [{ function: 'set_count', count: { min: 1, max: 2 } }]);
+    assert.equal(choice.entries.length, 6);
+    assert.deepEqual(Object.fromEntries(choice.entries.map(e => [e.name, e.weight])), {
+      'minecraft:iron_ingot': 100, 'minecraft:bucket': 40, 'minecraft:carrot': 60,
+      [NS + ':mesh_door']: 11, [NS + ':trident_hayfork']: 15, [NS + ':pieceofdarkmetal']: dark,
+    });
+  }
   const doorPool = t => t.pools.flatMap(p => p.entries.map(e => ({ name: e.name, weight: e.weight, functions: e.functions ?? [] })));
   assert.deepEqual(doorPool(doorNd).map(e => e.name).sort(), ['born_in_chaos_v1:mesh_door', 'born_in_chaos_v1:pieceofdarkmetal', 'born_in_chaos_v1:trident_hayfork', 'minecraft:bucket', 'minecraft:carrot', 'minecraft:iron_ingot', 'minecraft:rotten_flesh']);
   const dmNd = doorPool(doorNd).find(e => e.name === NS + ':pieceofdarkmetal');
@@ -284,8 +340,10 @@ function checkLootTables(jar) {
   assert.deepEqual(dmNd.functions, [{ function: 'set_count', count: { min: 2, max: 3 } }], 'not_despawn has no looting on dark metal');
   const dmReg = doorPool(doorReg).find(e => e.name === NS + ':pieceofdarkmetal');
   assert.equal(dmReg.weight, 20);
-  assert.equal(dmReg.functions[0].count.min, 1);
-  assert.equal(dmReg.functions.length, 2, 'regular door knight has looting');
+  assert.deepEqual(dmReg.functions, [
+    { function: 'set_count', count: { min: 1, max: 3 } },
+    { function: 'minecraft:looting_enchant', count: { min: 0, max: 1 }, limit: 7 },
+  ]);
   const spiritEntries = spirit.pools.flatMap(p => p.entries.map(e => ({ name: e.name, weight: e.weight })));
   assert.deepEqual(spirit.pools.map(p => p.rolls), [{ min: 1, max: 2 }]);
   assert.deepEqual(spiritEntries, [
@@ -296,8 +354,8 @@ function checkLootTables(jar) {
   return {
     basic_chest: { rolls: b.rolls, bonus_rolls: b.bonus_rolls, entries: b.entries.length, totalWeight: b.total, weights: b.weights },
     chest_level_1: { rolls: l1.rolls, bonus_rolls: l1.bonus_rolls, entries: l1.entries.length, totalWeight: l1.total, weights: l1.weights, ironSword: ironSword.functions[1] },
-    doorKnightNotDespawn: { entries: doorPool(doorNd) },
-    doorKnight: { pieceofdarkmetal: dmReg },
+    doorKnightNotDespawn: { choiceWeight: 251, pools: doorNd.pools },
+    doorKnight: { choiceWeight: 246, pools: doorReg.pools },
     restlessSpirit: { rolls: spirit.pools[0].rolls, entries: spiritEntries },
   };
 }
@@ -310,7 +368,8 @@ function checkDoorKnight(api) {
       'f_22278_:', 'double 0.3d', 'f_22282_:', 'double 0.5d');
     ordered(api.code(cls, 'm_6336_'), 'MobType.f_21641_:', 'areturn');
     // 受击先走门骑士受击过程，再对溺水来源返回 false。
-    ordered(api.code(cls, 'm_6469_'), 'ZombieswithDoorKoghdaSushchnostRanienaProcedure.execute:',
+    ordered(api.code(cls, 'm_6469_'), /16: aload_0$/, 'aload_1', 'DamageSource.m_7639_:',
+      'ZombieswithDoorKoghdaSushchnostRanienaProcedure.execute:',
       'DamageTypes.f_268722_:', 'DamageSource.m_276093_:', /ifeq\s+36$/, 'iconst_0', 'ireturn', 'Monster.m_6469_:');
     // 死亡掉落先走父类，再额外掉一块腐肉。
     ordered(api.code(cls, 'm_7472_'), 'Monster.m_7472_:', 'Items.f_42583_:', 'm_19983_:');
@@ -346,6 +405,7 @@ function checkDecaying(api) {
       'iconst_0', 'ireturn', 'Monster.m_6469_:');
     api.in(cls, 'm_6469_', 'Procedure.execute:', 0);
     // 逐刻：先父类，再腐烂僵尸逐刻过程（含转化、日照自燃、蝇蛆侵染）。
+    assert.ok(!api.code(cls, 'm_6075_').some(line => /:\s+(if\w+|goto)\b/.test(line)), 'No living-only tick gate');
     ordered(api.code(cls, 'm_6075_'), 'Monster.m_6075_:', 'DecayingZombiePriObnovlieniiTaktaSushchnostiProcedure.execute:', 'm_6210_:');
     // 死亡时刻 20 刻，无额外死亡过程。
     ordered(api.code(cls, 'm_6153_'), 'f_20919_:', 'iconst_1', 'iadd', /bipush\s+20$/,
@@ -399,31 +459,79 @@ function checkSpirit(api) {
   };
 }
 
+// 计数表示原件中的调用点。每次攻击或死亡实际走过哪些分支、成功加入几只都要另测。
+function checkSwarm(api) {
+  const sites = (hook, proc, targets) => {
+    ordered(api.code(SWARMER, hook), proc.slice(PROC.length) + '.execute:');
+    const lines = api.code(proc, 'execute');
+    const types = lines.flatMap(line => line.match(/ModEntities\.(\w+):/)?.slice(1) ?? []);
+    assert.deepEqual(types, targets);
+    assert.equal(lines.filter(l => l.includes('EntityType.m_262496_:')).length, targets.length);
+    return types;
+  };
+  return {
+    hurt: sites('m_6469_', SWARM_HURT, Array(4).fill('CORPSE_FLY')),
+    death: sites('m_6153_', SWARM_DEATH, ['CORPSE_FLY', 'CORPSE_FLY', 'CORPSE_FLY',
+      'MAGGOT', 'MAGGOT', 'MAGGOT', 'CORPSE_FLY', 'CORPSE_FLY', 'BLOODY_GADFLY']),
+  };
+}
+
 function checkProcedures(api) {
-  // 门骑士死亡：蝇蛆游戏规则 + 单次 20% 判定 + 两处蝇蛆召唤（MOB_SUMMONED）。
   ordered(api.code(DOOR_DEATH, 'execute'), 'MAGGOTS_APPEARANCE:', 'm_46207_:', /if_icmpne\s+531$/,
-    'Math.random:', 'double 0.2d', 'dcmpg', /ifge\s+531$/, 'MAGGOT:', 'MOB_SUMMONED:', 'EntityType.m_262496_:');
+    'Math.random:', 'double 0.2d', 'dcmpg', /ifge\s+531$/, 'MAGGOT:', 'MOB_SUMMONED:', 'EntityType.m_262496_:',
+    /ifnull\s+151$/, 'MAGGOT:', 'MOB_SUMMONED:', 'EntityType.m_262496_:', /ifnull\s+273$/);
   api.in(DOOR_DEATH, 'execute', 'EntityType.m_262496_:', 2);
 
-  // 门骑士受击过程：来源、目标、未着火、生命 >= 5、未卡墙、脚下非岩浆，
-  // 然后自施抗性 III（20 刻）+ 迟缓 II（10 刻）。
+  // 参数 7 为骑士自身，8 为 DamageSource.getEntity()。效果等级从 1 起算。
   ordered(api.code(DOOR_HURT, 'execute'),
-    'DoorKnightEntity', 'DoorKnightNotDespawnEntity', 'entity/player/Player', 'entity/Mob', 'entity/monster/Monster',
-    'm_6060_:', /ifne\s+616$/, 'm_21223_:', 'float 5.0f', 'fcmpl', /iflt\s+616$/, 'm_5830_:', /ifne\s+616$/,
-    'Blocks.f_50450_:', /if_acmpeq\s+616$/, 'BLOCK_BREAK:', 'f_19606_:',
-    /bipush\s+20$/, 'iconst_3', 'm_7292_:', 'f_19597_:', /bipush\s+10$/, 'iconst_2', 'm_7292_:');
-
-  // 门骑士受击表现：LivingAttackEvent 处理器，抗性在身且计分板 bloc==1 时复位并播放 block 动画。
+    /11: aload\s+7$/, 'DoorKnightEntity', /ifne\s+27$/, /aload\s+7$/, 'DoorKnightNotDespawnEntity', /ifeq\s+616$/,
+    /27: aload\s+8$/, 'entity/player/Player', /ifne\s+51$/, /aload\s+8$/, 'entity/Mob', /ifne\s+51$/,
+    /aload\s+8$/, 'entity/monster/Monster', /ifeq\s+616$/, /aload\s+7$/, 'm_6060_:', /ifne\s+616$/,
+    'm_21223_:', 'float 5.0f', 'fcmpl', /iflt\s+616$/, 'm_5830_:', /ifne\s+616$/, 'dconst_1', 'dsub',
+    'Blocks.f_50450_:', /if_acmpeq\s+616$/, 'BLOCK_BREAK:', 'm_21023_:', /ifne\s+274$/,
+    'f_19606_:', 'm_21023_:', /ifne\s+274$/, /188: aload\s+7$/, 'm_5776_:', /ifne\s+227$/,
+    'f_19606_:', /bipush\s+20$/, 'iconst_3', 'm_7292_:', /227: aload\s+7$/, 'm_5776_:', /ifne\s+274$/,
+    'f_19597_:', /bipush\s+10$/, 'iconst_2', 'm_7292_:', 'String bloc', 'Scoreboard.m_83471_:', 'iconst_1', 'Score.m_83402_:');
   ordered(api.code(DOOR_ATTACK, 'onEntityAttacked'), 'LivingAttackEvent.getEntity:', 'execute:');
-  ordered(api.code(DOOR_ATTACK, 'execute'), 'DoorKnightEntity', 'f_19606_:', 'BLOCK_BREAK:',
-    'String bloc', 'if_icmpne', 'setAnimation:', 'DoorKnightNotDespawnEntity');
+  ordered(api.code(DOOR_ATTACK, 'execute'), 'DoorKnightEntity', 'DoorKnightNotDespawnEntity', 'f_19606_:',
+    'm_21023_:', /ifeq\s+325$/, 'BLOCK_BREAK:', 'm_21023_:', /ifne\s+325$/, 'm_6060_:', /ifne\s+325$/,
+    'String bloc', 'iconst_1', /if_icmpne\s+325$/, 'Scoreboard.m_83471_:', 'iconst_0', 'Score.m_83402_:',
+    'String block', 'DoorKnightNotDespawnEntity.setAnimation:');
 
-  // 腐烂僵尸逐刻：生命 <= 5 转化为衰朽骷髅 + 丢弃本体 + 两块腐肉；日照自燃；蝇蛆侵染转化为成群的蛆。
-  ordered(api.code(DECAY_TICK, 'execute'), 'm_21223_:', 'float 5.0f', 'fcmpg', /ifgt\s+502$/,
-    'DECREPIT_SKELETON:', 'MOB_SUMMONED:', 'EntityType.m_262496_:', 'm_146870_:', 'Items.f_42583_:',
-    'm_46861_:', 'm_46461_:', 'm_6533_:', 'm_6534_:', 'm_20071_:', 'm_6060_:', 'm_5776_:', 'iconst_5', 'm_20254_:', 'm_20095_:',
-    'INFESTATIONOF_FLIES:', 'm_21124_:', 'm_19557_:', /bipush\s+20$/, 'SWARMER:', 'EntityType.m_262496_:', 'm_146870_:');
+  // 两个独立的转化分支。低血判定没有 HP > 0 前提。spawn 返回 null 仍能走到 discard。
+  const tick = api.code(DECAY_TICK, 'execute');
+  assert.deepEqual(tick.filter(x => /:\s+return$/.test(x)).map(x => parseInt(x, 10)), [5, 952]);
+  assert.ok(!tick.some(x => /m_(6084|21224|213877)_:/.test(x)), 'Unexpected alive/dead/removed gate');
+  ordered(tick, 'm_21223_:', 'float 5.0f', 'fcmpg', /ifgt\s+502$/, 'DECREPIT_SKELETON:', 'MOB_SUMMONED:',
+    'EntityType.m_262496_:', /ifnull\s+218$/, /218: aload\s+7$/, 'm_5776_:', /ifne\s+234$/,
+    /229: aload\s+7$/, 'Entity.m_146870_:', 'iconst_0', /237: iload\s+9$/, 'iconst_2', /if_icmpge\s+302$/,
+    'Items.f_42583_:', 'ServerLevel.m_7967_:', 'pop', /iinc\s+9, 1$/, /goto\s+237$/,
+    /502: aload_0$/, 'dconst_1', 'dadd', 'm_46861_:', /ifeq\s+613$/, 'm_46461_:', /ifeq\s+600$/,
+    'm_6533_:', /ifne\s+600$/, 'm_6534_:', /ifne\s+600$/, 'm_20071_:', /ifne\s+600$/, 'm_6060_:',
+    /ifne\s+600$/, 'm_5776_:', /ifne\s+600$/, 'iconst_5', 'm_20254_:', 'm_20071_:', /ifeq\s+613$/, 'm_20095_:',
+    'INFESTATIONOF_FLIES:', 'm_21023_:', /ifeq\s+952$/, 'm_21124_:', 'm_19557_:', /bipush\s+20$/, /if_icmpgt\s+952$/,
+    'SWARMER:', 'MOB_SUMMONED:', 'EntityType.m_262496_:', /ifnull\s+787$/, /787: aload\s+7$/,
+    'm_5776_:', /ifne\s+803$/, /798: aload\s+7$/, 'Entity.m_146870_:');
   api.in(DECAY_TICK, 'execute', 'EntityType.m_262496_:', 2);
+
+  // 全局事件补足实体类自身看不到的攻击和侵染入口。
+  for (const proc of [DECAY_ATTACK, FLY, SPIRIT_ATTACK]) {
+    ordered(api.code(proc, 'onEntityAttacked'), 'LivingAttackEvent.getEntity:', 'getSource:', 'm_7639_:', 'execute:');
+  }
+  ordered(api.code(DECAY_ATTACK, 'execute'), 'aload_2', 'DecayingZombieEntity', /ifne\s+30$/, 'aload_2',
+    'DecayingZombieNotDespawnEntity', /ifne\s+30$/, 'aload_2', 'SwarmerEntity', /ifeq\s+165$/, 'aload_1',
+    'player/Player', 'monster/Monster', 'entity/Mob', 'm_21254_:', /ifne\s+165$/, 'f_19612_:', /bipush\s+100$/,
+    'iconst_0', 'm_7292_:', 'ROTTEN_SMELL:', /sipush\s+600$/, 'iconst_0', 'm_7292_:');
+  ordered(api.code(INFEST, 'onRightClickEntity'), 'getTarget:', 'getEntity:', 'execute:');
+  ordered(api.code(INFEST, 'execute'), /aload\s+9$/, 'm_21205_:', 'CORPSE_MAGGOT:', /if_acmpne\s+312$/,
+    'INFESTATIONOF_FLIES:', 'm_21023_:', /ifne\s+312$/, 'DecayingZombieEntity', 'DecayingZombieNotDespawnEntity',
+    /ifeq\s+312$/, /aload\s+9$/, 'm_6144_:', /ifeq\s+312$/, 'm_21205_:', 'iconst_1', 'ItemStack.m_41774_:',
+    'INFESTATIONOF_FLIES:', /sipush\s+400$/, 'm_7292_:');
+  ordered(api.code(FLY, 'execute'), /11: aload\s+9$/, 'CorpseFlyEntity', /ifeq\s+248$/, /aload\s+8$/,
+    'DecayingZombieEntity', 'DecayingZombieNotDespawnEntity', /ifeq\s+248$/, 'INFESTATIONOF_FLIES:',
+    /sipush\s+400$/, 'm_7292_:', /201: aload\s+9$/, 'Entity.m_146870_:');
+  ordered(api.code(SPIRIT_ATTACK, 'execute'), 'aload_2', 'RestlessSpiritEntity', /ifeq\s+79$/,
+    'aload_1', 'f_19597_:', /bipush\s+60$/, 'iconst_1', 'm_7292_:');
 
   // 不安之魂实际逐刻（SpiritGonProcedure）：白昼、露天、晴天才丢弃本体，不点燃。
   ordered(api.code(SPIRIT_GON, 'execute'), 'DISAPPEARANCEOFSPIRITSUNDERTHESUN:', 'm_46207_:', /if_icmpne\s+165$/,
@@ -432,9 +540,11 @@ function checkProcedures(api) {
   api.in(SPIRIT_GON, 'execute', 'm_20254_:', 0);
 
   // 自然生成谓词的维度与群系分支。
-  ordered(api.code(SPIRIT_NATURAL, 'execute'), 'RESTLESSSPIRITSPAWN:', 'm_46207_:', 'String deep_dark',
-    'String mushroom_fields', 'String minecraft:is_overworld', 'String terralith:all_terralith_biomes',
-    'String soul_sand_valley');
+  ordered(api.code(SPIRIT_NATURAL, 'execute'), 'RESTLESSSPIRITSPAWN:', 'm_46207_:',
+    'm_46861_:', /ifeq\s+56$/, 'm_46803_:', 'iconst_4', /if_icmple\s+90$/, 'm_46861_:', /ifne\s+310$/,
+    'm_46803_:', /ifgt\s+310$/, 'String deep_dark', /ifne\s+310$/, 'String mushroom_fields', /ifne\s+310$/,
+    'Level.m_46472_:', 'Level.f_46428_:', /if_acmpne\s+278$/, 'String minecraft:is_overworld', /ifne\s+308$/,
+    'String terralith:all_terralith_biomes', /ifne\s+308$/, 'String soul_sand_valley', /ifeq\s+310$/);
   ordered(api.code(DECAY_NATURAL, 'execute'), 'DECAYINGZOMBIESPAWN:', 'm_46207_:', 'String deep_dark',
     'String mushroom_fields', 'String minecraft:is_overworld', 'String terralith:all_terralith_biomes',
     'String alexscaves:toxic_caves', 'String plains');
@@ -442,11 +552,15 @@ function checkProcedures(api) {
     'String mushroom_fields', 'String minecraft:is_overworld', 'String terralith:all_terralith_biomes', 'String plains');
   return {
     doorKnightDeath: { gamerule: 'MAGGOTS_APPEARANCE', singleRoll: 0.2, maggotAttempts: 2, spawnType: 'MOB_SUMMONED' },
-    doorKnightHurt: { gamerule: null, threshold: 'health >= 5', notOnFire: true, notInWall: true,
+    doorKnightHurt: { recipient: 'hurt knight', requiresNoEffects: ['BLOCK_BREAK', 'DAMAGE_RESISTANCE'], threshold: 'health >= 5', notOnFire: true, notInWall: true,
       notOnMagma: true, resistanceTicks: 20, resistanceAmplifier: 3, slownessTicks: 10, slownessAmplifier: 2,
       scoreboard: 'bloc' },
-    decayingTick: { transformThreshold: 5, transformInto: 'decrepit_skeleton', dropsRottenFlesh: 2,
+    decayingTick: { transformThreshold: 5, transformInto: 'decrepit_skeleton', rottenFleshAttempts: 2,
+      noPositiveHealthGate: true, independentBranches: true, infestationMaxRemainingTicks: 20,
       sunBurn: true, infestationInto: 'swarmer', spawnType: 'MOB_SUMMONED' },
+    attackEffects: { decayingAndSwarmer: { hungerTicks: 100, rottenSmellTicks: 600 }, spiritSlownessII: 60 },
+    infestation: { sources: ['corpse_maggot', 'corpse_fly'], ticks: 400 },
+    swarmSpawnSites: checkSwarm(api),
     spiritTick: { gamerule: 'DISAPPEARANCEOFSPIRITSUNDERTHESUN', disappear: true, burn: false },
     naturalSpawn: {
       restlessSpirit: { gamerule: 'RESTLESSSPIRITSPAWN', fallback: 'soul_sand_valley' },
@@ -488,6 +602,13 @@ function bridgeSources() {
     layout: java('content/wda/LookoutLayout'),
     probe: java('content/wda/LookoutProbe'),
     route: java('content/wda/LookoutRoute'),
+    placement: java('content/wda/IslandPlacementRegion'),
+    job: java('content/wda/WdaBuildJob'),
+    sites: java('content/wda/TowerCageSite'),
+    cages: java('content/wda/TowerCages'),
+    predicate: java('content/wda/CagePredicate'),
+    spiritMixin: java('mixin/TowerSpiritCageMixin'),
+    encounter: java('domain/BossEncounter'),
     population: java('domain/PocketPopulation'),
     guard: java('portal/InstanceSpawnGuard'),
   };
@@ -504,14 +625,39 @@ function checkBridge(src) {
   assert.ok(src.probe.includes('state.is(Blocks.CHEST)||state.is(Blocks.BARREL)'));
   assert.ok(src.probe.includes('state.is(Blocks.SPAWNER)'));
   assert.ok(src.route.includes('slab(next)'));
-  // 桥接只把蝇蛆与骨魔/幼年骷髅作为受管子体；衰朽骷髅与成群蛆未列，转化召唤走原生加入。
+  assert.ok(src.layout.includes('actual.size()==expected.size()&&expected.equals(newHashSet<>(actual))'));
+  assert.ok(src.placement.includes('if(!target.addFreshEntity(entity))returnfalse;if(afterAdded!=null)afterAdded.accept(entity);'));
+  assert.ok(src.job.includes('!bic.matchesEntities(bicInhabitants)'));
+  assert.ok(src.job.includes('TowerCages.bind(world,portal,bic)'));
+  // 仅绑定原笼，保留原谓词的亮度条件。上笼的恼鬼候选不继承幽灵适配。
+  assert.ok(src.sites.includes('LOWER(BicPilot.LOOKOUT,4,10,4,"restless_spirit",null)'));
+  assert.ok(src.sites.includes('UPPER(BicPilot.LOOKOUT,3,31,6,"restless_spirit","minecraft:vex")'));
+  for (const gate of ['!marker.hasUUID(TowerCageLedger.TOKEN)', '!site.entity.equals(key.toString())',
+    'portal.phase()!=PortalRecord.Phase.READY', '!site.matches(portal.selection())',
+    '!GoldPortalService.nativeIdentityMatches(level.getServer(),portal)',
+    '!inside(bounds,source)||!inside(bounds,pos)||!site.original(cage.saveWithId(),false)']) {
+    assert.ok(src.cages.includes(gate), gate);
+  }
+  assert.ok(src.spiritMixin.includes('Level;m_46472_()'));
+  assert.ok(src.spiritMixin.includes('if(CagePredicate.adapt(world,"born_in_chaos_v1:restless_spirit",x,y,z))cir.setReturnValue(true);'));
+  assert.ok(src.predicate.includes('if(call==null||call.used||call.level!=level||!call.entity.equals(entity)||x!=call.x||y!=call.y||z!=call.z)returnfalse;'));
+  assert.ok(src.predicate.includes('call.full=call.limit.getAsBoolean();call.adapted=!call.full;'));
+  // 只说明这条配额路径的范围，其他 Forge 事件仍能改判。
+  assert.ok(src.encounter.includes('BicPilot.DARK_TOWER.id.equals(portal.selection().content().id())'));
+  assert.ok(src.population.includes('returnmanagedChild(id)||tower&&BABY.equals(id.toString());'));
+  assert.ok(src.population.includes('returnCHILDREN.contains(id.toString());'));
   assert.ok(src.population.includes('Set.of(IMP,"born_in_chaos_v1:maggot")'));
   assert.ok(src.guard.includes('!PocketPopulation.managedChild(id,true))return;'));
+  assert.ok(src.guard.includes('!PocketPopulation.managedChild(id,BossEncounter.tower(portal)))return;'));
+  assert.ok(src.guard.includes('!roster.filtersPocket(tier,door,content))return;'));
+  assert.ok(src.guard.includes('PocketPopulation.limit(PocketCensus.get(level,portal).count(id),roster.capsFor(door,content),tier,id,true)'));
   return {
     gate: 'bic_lookout_iv', tier: 4, target: 'born_in_chaos_v1:observation_tower_plains',
     template: 'born_in_chaos_v1:lookout_tower', checksFourEntitiesAndSlabRoute: true,
     managedSummonChildren: ['born_in_chaos_v1:bone_imp_minion', 'born_in_chaos_v1:maggot'],
-    unmanagedTransformSpawns: ['decrepit_skeleton', 'swarmer'],
+    outsideManagedChildQuota: ['decrepit_skeleton', 'swarmer', 'corpse_fly', 'bloody_gadfly'],
+    spiritCages: { adaptedSites: ['LOWER', 'UPPER'], requiresBoundOriginal: true, retainsLightGate: true,
+      upperResetCandidate: 'minecraft:vex', liveAdmission: 'pending' },
   };
 }
 
@@ -544,6 +690,8 @@ function scan(bicFile, srgFile, manifest) {
   const templateFile = `data/${NS}/structures/lookout_tower.nbt`;
   const template = checkTemplate(readNbt(jar.read(templateFile)));
   const loot = checkLootTables(jar);
+  assert.deepEqual(jar.names.filter(name => /^data\/born_in_chaos_v1\/loot_tables\/entities\/decaying_zombie(_not_despawn)?\.json$/.test(name)), []);
+  loot.decayingZombieEntityTablesInBic = [];
 
   const bic = inspect(bicFile, BIC_CLASSES);
   const doorKnight = checkDoorKnight(bic);
@@ -557,7 +705,7 @@ function scan(bicFile, srgFile, manifest) {
   const bridge = checkBridge(bridgeSources());
 
   return {
-    schema: 1,
+    schema: 2,
     title: 'BiC 1.7.5 瞭望塔（observation_tower/lookout_tower）离线兼容审查',
     date: '2026-12-16',
     scope: 'offline, original resources + NBT + javap + bridge source, no live world',
@@ -571,6 +719,7 @@ function scan(bicFile, srgFile, manifest) {
       basicChest: sha(jar.read('data/minecraft/loot_tables/chests/basic_chest.json')),
       chestLevel1: sha(jar.read('data/minecraft/loot_tables/chests/chest_level_1.json')),
       doorKnightNotDespawnLoot: sha(jar.read(`data/${NS}/loot_tables/entities/door_knight_not_despawn.json`)),
+      doorKnightRegularLoot: sha(jar.read(`data/${NS}/loot_tables/entities/door_knight.json`)),
       restlessSpiritLoot: sha(jar.read(`data/${NS}/loot_tables/entities/restless_spirit.json`)),
       classes: Object.fromEntries(BIC_CLASSES.map(n => [n, sha(jar.read(n.replaceAll('.', '/') + '.class'))])),
     },
@@ -585,17 +734,17 @@ function scan(bicFile, srgFile, manifest) {
     bridge,
     bytecodeReference: { srg: SRG },
     risks: [
-      { id: 'R1', area: '常驻怪', text: '蜘蛛未持久化（PersistenceRequired 0），门骑士与两只腐烂僵尸持久化。四级门放行后需核对蜘蛛是否会在远离后消失。' },
-      { id: 'R2', area: '白昼', text: '默认口袋固定时间 6000 使 isDay 恒为 false，腐烂僵尸日照自燃与不安之魂白昼消失均不触发，白昼不再是减伤手段。' },
-      { id: 'R3', area: '刷怪笼', text: '上下两笼的不安之魂被自身放置谓词（非主世界需灵魂沙峡谷）拒绝，顶笼候选恼鬼需验光，中层蜘蛛需验暗。' },
-      { id: 'R4', area: '转化', text: '腐烂僵尸生命 <= 5 才转为衰朽骷髅，致死一击直接死亡不转化；转化与蝇蛆侵染均为 MOB_SUMMONED 且不在桥接受管子体清单。' },
-      { id: 'R5', area: '资源', text: 'basic_chest 与 chest_level_1 合计权重 608/640，含暗金属片、暗升级、怪物皮、钻石、金苹果等，需按四级门槛与跨等级清单核对越级。' },
-      { id: 'R6', area: '掉落', text: '常驻门骑士暗金属片 2~3 权重 25 且不受抢夺附魔，普通门骑士为 1~3 权重 20 且有抢夺。两者掉落表差异需实机确认。' },
+      { id: 'R1', area: '持久化', text: '蜘蛛未设强制持久化。远离后可能消失，不能据此断定重载必丢。' },
+      { id: 'R2', area: '昼夜', text: '两种已查口袋固定时间，isDay 为假。日照自燃和白昼消失分支不触发，其他移除条件仍在。' },
+      { id: 'R3', area: '刷怪笼', text: '两个绑定原笼可适配不安之魂的地理检查。亮度、上限、最终入场和上笼重选恼鬼需分别观察。' },
+      { id: 'R4', area: '转化', text: '低血分支包含零血，侵染另判。召唤失败仍可能移除原怪，衰朽骷髅与蜂拥者均未纳入该子体配额。' },
+      { id: 'R5', area: '资源', text: '较高档箱在相对高度 25，最高的 34 层箱为基础表。两表均含暗升级，核对低级门越级风险。' },
+      { id: 'R6', area: '掉落', text: '常驻门骑士暗金属片权重 25/251、数量 2～3，原表未附抢夺函数。普通型 20/246、基础数量 1～3，附抢夺函数。' },
     ],
     pending: [
-      '固定门实测放置、登塔、返回与耗时', '蜘蛛远离消失、腐烂僵尸转化与蝇蛆侵染实际入场',
-      '三处刷怪笼实际激活、亮度、事件改判与最终加入', '五箱取用、重入重启不刷新与多人一致性',
-      '常驻怪实际血量、受击格挡与死亡蝇蛆召唤', '跨级材料清单核对与低级越级风险',
+      '固定门放置、登塔、返回与耗时', '蜘蛛远离、低血与致命伤、侵染重叠及后代入场和上限',
+      '原笼与移位对照、亮度、上笼重选、事件改判和最终加入', '五箱及木桶重入重启不刷新与多人一致性',
+      '守门骑士受击、破防、动画与死亡蝇蛆召唤', '跨级材料和其他战利品注入核对',
     ],
   };
 }

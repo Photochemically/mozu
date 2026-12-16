@@ -37,6 +37,23 @@ test('reject missing entity position, slab probe or managed-child gate', () => {
   }
 });
 
+for (const [key, token] of [
+  ['placement', 'if(!target.addFreshEntity(entity))returnfalse;'],
+  ['job', '!bic.matchesEntities(bicInhabitants)'], ['job', 'TowerCages.bind(world,portal,bic)'],
+  ['layout', 'actual.size()==expected.size()'], ['sites', '3,31,6,"restless_spirit","minecraft:vex"'],
+  ['cages', '!site.original(cage.saveWithId(),false)'], ['cages', '!inside(bounds,pos)'],
+  ['spiritMixin', 'Level;m_46472_()'], ['predicate', 'call.used||'], ['predicate', 'call.adapted=!call.full'],
+  ['population', 'tower&&BABY.equals'], ['guard', 'BossEncounter.tower(portal)'],
+  ['guard', '!roster.filtersPocket(tier,door,content)'], ['guard', 'PocketCensus.get(level,portal)'],
+]) {
+  test('reject changed bridge ' + key + ' ' + token, () => {
+    const src = bridgeSources();
+    assert.ok(src[key].includes(token));
+    src[key] = src[key].replaceAll(token, 'invalid');
+    assert.throws(() => checkBridge(src), assert.AssertionError);
+  });
+}
+
 test('forest/plains share one template with different biome and placement settings', { skip: !process.env.MOZU_BIC_JAR || !fs.existsSync(process.env.MOZU_BIC_JAR) ? 'BiC jar unavailable' : false }, () => {
   const jar = archive(process.env.MOZU_BIC_JAR);
   const chain = checkStructureChain(jar);
@@ -60,6 +77,19 @@ test('locked originals and mutation controls', { skip: missing ? 'BiC or Forge S
   const nbt = () => readNbt(jar.read(`data/${NS}/structures/lookout_tower.nbt`));
 
   for (const [label, mutate] of [
+    ['float position disagrees with block', n => n.entities[0].pos[0]++],
+    ['max health override', n => n.entities[0].nbt.Attributes.push({ Name: 'minecraft:generic.max_health', Base: 60 })],
+    ['extra loot table', n => n.blocks.find(b => b.nbt?.Items?.length).nbt.LootTable = 'minecraft:chests/basic_chest'],
+    ['swap high and highest loot', n => {
+      const c = n.blocks.find(b => b.pos.join(',') === '5,25,10').nbt;
+      const d = n.blocks.find(b => b.pos.join(',') === '4,34,5').nbt;
+      [c.LootTable, d.LootTable] = [d.LootTable, c.LootTable];
+    }],
+    ['barrel count', n => n.blocks.find(b => b.nbt?.Items?.length).nbt.Items[0].Count++],
+    ['barrel slot collision', n => {
+      const items = n.blocks.find(b => b.nbt?.Items?.length).nbt.Items;
+      items[1].Slot = items[0].Slot;
+    }],
     // 坐标换轴。
     ['permute door knight axes', n => { const p = n.entities.find(e => e.nbt.id.endsWith('door_knight_not_despawn')).blockPos; [p[0], p[1]] = [p[1], p[0]]; }],
     ['permute spider axes', n => { const p = n.entities.find(e => e.nbt.id === 'minecraft:spider').blockPos; [p[2], p[0]] = [p[0], p[2]]; }],
@@ -103,6 +133,12 @@ test('locked originals and mutation controls', { skip: missing ? 'BiC or Forge S
     ['iron sword not treasure', 'minecraft/loot_tables/chests/chest_level_1', j => j.pools[0].entries.find(e => e.name === 'minecraft:iron_sword').functions[1].treasure = false],
     ['door knight dark metal weight', `${NS}/loot_tables/entities/door_knight_not_despawn`, j => j.pools[1].entries.find(e => e.name.endsWith('pieceofdarkmetal')).weight = 20],
     ['door knight gains looting', `${NS}/loot_tables/entities/door_knight_not_despawn`, j => j.pools[1].entries.find(e => e.name.endsWith('pieceofdarkmetal')).functions.push({ function: 'looting_enchant', count: { min: 0, max: 1 } })],
+    ['normal knight wrong looting limit', NS + '/loot_tables/entities/door_knight',
+      j => j.pools[1].entries.find(e => e.name.endsWith('pieceofdarkmetal')).functions[1].limit = 99],
+    ['normal knight choice denominator', NS + '/loot_tables/entities/door_knight', j => j.pools[1].entries[0].weight++],
+    ['persistent knight extra roll', NS + '/loot_tables/entities/door_knight_not_despawn', j => j.pools[1].rolls++],
+    ['pickaxe enchant level', 'minecraft/loot_tables/chests/chest_level_1',
+      j => j.pools[0].entries.find(e => e.name === 'minecraft:iron_pickaxe').functions[1].levels.max++],
     ['restless spirit roll count', `${NS}/loot_tables/entities/restless_spirit`, j => j.pools[0].rolls = { min: 1, max: 1 }],
   ]) {
     await t.test('reject ' + label, () => {
@@ -139,6 +175,8 @@ test('locked originals and mutation controls', { skip: missing ? 'BiC or Forge S
   const DECAY_ND = 'net.mcreator.borninchaosv.entity.DecayingZombieNotDespawnEntity';
   const SPIRIT = 'net.mcreator.borninchaosv.entity.RestlessSpiritEntity';
   const PROC = 'net.mcreator.borninchaosv.procedures.';
+  const hurt = PROC + 'ZombieswithDoorKoghdaSushchnostRanienaProcedure';
+  const tick = PROC + 'DecayingZombiePriObnovlieniiTaktaSushchnostiProcedure';
   const api = inspect(file, BIC_CLASSES);
   const forge = inspect(srg, FORGE_CLASSES);
   checkDoorKnight(api);
@@ -177,6 +215,23 @@ test('locked originals and mutation controls', { skip: missing ? 'BiC or Forge S
     ['decaying burn duration', checkProcedures, PROC + 'DecayingZombiePriObnovlieniiTaktaSushchnostiProcedure', 'execute', /iconst_5/, 'iconst_1'],
     ['spirit disappear vs burn', checkProcedures, PROC + 'SpiritGonProcedure', 'execute', 'm_146870_:', 'm_20254_:'],
     ['spirit disappear gamerule', checkProcedures, PROC + 'SpiritGonProcedure', 'execute', 'DISAPPEARANCEOFSPIRITSUNDERTHESUN:', 'OTHER_RULE:'],
+    ['causing entity', checkDoorKnight, DOOR_ND, 'm_6469_', 'm_7639_:', 'm_7640_:'],
+    ['knight recipient', checkProcedures, hurt, 'execute', /188: aload\s+7$/, '188: aload 8'],
+    ['knight existing effect guard', checkProcedures, hurt, 'execute', /ifne\s+274$/, 'ifeq 274'],
+    ['second maggot attempt', checkProcedures, PROC + 'DoorKnightDeathTimeIsReachedProcedure', 'execute', /ifnull\s+273$/, 'ifnull 531'],
+    ['zero health excluded', checkProcedures, tick, 'execute', 'm_21223_:', 'm_6084_: m_21223_:'],
+    ['early return on transformation', checkProcedures, tick, 'execute', /502: aload_0$/, '502: return'],
+    ['no discard on failed conversion', checkProcedures, tick, 'execute', /ifnull\s+218$/, 'ifnull 502'],
+    ['infestation cutoff', checkProcedures, tick, 'execute', /if_icmpgt\s+952$/, 'if_icmpge 952'],
+    ['rotten flesh loop', checkProcedures, tick, 'execute', /if_icmpge\s+302$/, 'if_icmpgt 302'],
+    ['hunger recipient blocking', checkProcedures, PROC + 'DZombieDProcedure', 'execute', 'm_21254_:', 'other:'],
+    ['infestation interaction', checkProcedures, PROC + 'SwarmerPreparationProcedure', 'execute', 'm_6144_:', 'other:'],
+    ['fly infestation duration', checkProcedures, PROC + 'CorpseflyatacProcedure', 'execute', /sipush\s+400$/, 'sipush 40'],
+    ['swarm hurt target', checkProcedures, PROC + 'SwarmerPriRanieniiSushchnostiProcedure', 'execute', 'CORPSE_FLY:', 'OTHER:'],
+    ['swarm death target', checkProcedures, PROC + 'SwarmerDeathTimeIsReachedProcedure', 'execute', 'BLOODY_GADFLY:', 'OTHER:'],
+    ['spirit light limit', checkProcedures, PROC + 'RestlessSpiritNaturalnoieUsloviiePoiavlieniiaSushchnostiProcedure',
+      'execute', 'iconst_4', 'iconst_5'],
+    ['spirit slow', checkProcedures, PROC + 'PiritAtacProcedure', 'execute', /bipush\s+60$/, 'bipush 6'],
     // Forge 语义。
     ['fixed time day branch', checkForge, 'net.minecraft.world.level.Level', 'm_46461_', /ifne\s+22$/, 'ifeq 22'],
     ['luck multiplier', checkForge, 'net.minecraft.world.level.storage.loot.LootPool', 'm_79053_', 'fmul', 'fadd'],
