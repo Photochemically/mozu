@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-16",
+  "baseCommit": "31df9cc97feaef3024e3609c901065d3cffc1523",
+  "parents": [
+    "053657b53e7de3ae25a880cd628dea00d8a5eafa",
+    "57e9320df87aaae2198719d34abe36e0b327e547"
+  ],
+  "scope": "B4 Silent Gear review and three-map industrial pilot",
+  "validationMode": "offline",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "buildTask": "build verifyTechSupplies --continue --offline --console=plain",
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1662766,
+  "sha256": "8e0dc5a6a604e6dbfbedee55f2c3286e6d66752bdbb98877979d79a66d5b6c63",
+  "productionCatalogFiles": 33,
+  "pilotBundled": false,
+  "weave": [
+    "named",
+    "srg"
+  ],
+  "javaTests": {
+    "classes": 195,
+    "tests": 1114,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "executionOnMerge": "UP-TO-DATE (unchanged bridge), prior XML totals verified"
+  },
+  "node": {
+    "tests": 36,
+    "passed": 36,
+    "skipped": 0,
+    "apotheosis": 17,
+    "techSupplies": 5,
+    "silentGear": 14
+  },
+  "silentGear": {
+    "evidence": "../silent-gear-review/silent-gear-review.json",
+    "checkedInstance": true,
+    "templates": 819,
+    "unresolvedIds": 12,
+    "unresolvedLocations": 27,
+    "catalogGapLocations": 9
+  },
+  "installed": false,
+  "minecraftStarted": false,
+  "productionLootChanged": false
+}
