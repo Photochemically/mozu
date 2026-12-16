@@ -12,9 +12,8 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
-const { archive, readNbt } = require('../audit-lib.cjs');
+const { archive } = require('../audit-lib.cjs');
 const { inspect, forgeDefault, checkPin } = require('../pumpkin-review/audit-pumpkin-review.cjs');
 const { ordered, checkResident, checkTransition } = require('../pumpkin-review/verify-pumpkin-paths.cjs');
 
@@ -23,7 +22,252 @@ const NS = 'born_in_chaos_v1';
 const root = 'net.mcreator.borninchaosv.';
 const en = n => root + 'entity.' + n + 'Entity';
 const proc = n => root + 'procedures.' + n + 'Procedure';
-const modE = 'net.mcreator.borninchaosv.init.BornInChaosV1ModEntities.';
+
+const id = name => NS + ':' + name;
+const spawn = 'EntityType.m_262496_:';
+const write = 'LevelAccessor.m_7731_:';
+const hp = 'LivingEntity.m_21223_:';
+const move = 'Entity.m_6021_:';
+const matches = (s, test) => typeof test === 'string' ? s.includes(test) : test.test(s);
+
+// ordered 适合跨调用追踪。条件跳转、栈顶参数、丢弃返回值必须逐条相邻匹配。
+function adjacent(lines, ...tests) {
+  const at = lines.findIndex((_, i) => tests.every((t, k) =>
+    i + k < lines.length && matches(lines[i + k], t)));
+  assert.ok(at >= 0, 'Missing adjacent instructions: ' + tests.join(' → '));
+  return at;
+}
+function occurrences(lines, test, n) {
+  assert.equal(lines.filter(l => matches(l, test)).length, n, 'Unexpected count for ' + test);
+}
+const jump = (op, pc) => new RegExp('\\b' + op + '\\s+' + pc + '$');
+const at = pc => new RegExp('^\\s*' + pc + ':');
+const field = name => '.' + name + ':';
+
+function checkElixir(lines) {
+  const conversions = [
+    ['f_50450_', 'FEL_SOIL', 'minecraft:magma_block', id('fel_soil')],
+    ['f_152600_', 'f_50722_', 'minecraft:raw_gold_block', 'minecraft:ancient_debris'],
+    ['f_50080_', 'f_50723_', 'minecraft:obsidian', 'minecraft:crying_obsidian'],
+    ['f_152490_', 'f_50090_', 'minecraft:amethyst_block', 'minecraft:diamond_block'],
+    ['f_50374_', 'f_50719_', 'minecraft:slime_block', 'minecraft:honey_block'],
+    ['f_50075_', 'DARK_METAL_BLOCK', 'minecraft:iron_block', id('dark_metal_block')],
+  ];
+  const shrink = 'ItemStack.m_41774_:';
+  const blocks = lines.flatMap(l => l.match(/(?:ModBlocks|Blocks)\.(\w+):/)?.slice(1) || []);
+  assert.deepEqual(blocks, ['INFERNAL_EVIL_PUMPKIN','INFERNAL_EVIL_PUMPKIN_S','f_50016_',
+    ...conversions.flatMap(([from, to]) => [from, to])]);
+  occurrences(lines, shrink, 7);
+  occurrences(lines, write, 7);
+  occurrences(lines, spawn, 1);
+  ordered(lines, '.INFERNAL_EVIL_PUMPKIN:', jump('if_acmpeq',50), '.INFERNAL_EVIL_PUMPKIN_S:',
+    jump('if_acmpne',457), at(50), shrink, 'Blocks.f_50016_:', write, 'class net/minecraft/server/level/ServerLevel',
+    '.LORD_PUMPKINHEAD:', 'MobSpawnType.MOB_SUMMONED:', spawn, jump('ifnull',148), 'Entity.m_146922_:',
+    at(148), 'String born_in_chaos_v1:zombie_clown_attack', 'String entity.wither.spawn',
+    '.INTOXICATIND_BOMB_PART:', at(457),
+    ...conversions.flatMap(([from,to]) => [field(from), 'if_acmpne', shrink, field(to), write]));
+  for (const [i,line] of lines.entries()) {
+    if (line.includes(shrink)) assert.match(lines[i-1], /iconst_1$/);
+    if (line.includes(write)) assert.match(lines[i+1], /:\s+pop$/);
+  }
+  adjacent(lines,'Blocks.f_50016_:','Block.m_49966_:','iconst_3',write,/:\s+pop$/);
+  occurrences(lines, /m_6106_|m_6907_|Difficulty|GameRules|Math\.random:/, 0);
+  return { pumpkinInputs:['infernal_evil_pumpkin','infernal_evil_pumpkin_s'].map(id),
+    shrinkAndWriteSites:7, otherConversions:conversions.map(c => c.slice(2)),
+    nativeOrder:['shrink(1)','setBlock(AIR,3) → pop','server spawn attempt LORD_PUMPKINHEAD','if non-null set rotation'] };
+}
+
+// 顺序为触发下限、同一失败出口、抗性/标记持续时间、首次随机分流、静态召唤分支。
+const waves = [
+  { lower:40, skip:2422, resistance:100, marker:140, split:0.45, alternate:1361, end:1675,
+    choices:[[0.30,558],[0.15,661],[0.35,781],[0.35,1266]], loops:[[674,778],[1159,1263]], exits:[873,1675] },
+  { lower:20, skip:2011, resistance:80, marker:120, split:0.30, alternate:950, end:1264,
+    choices:[[0.30,624],[0.13,731],[0.30,853]], loops:[[744,850]], exits:[1264] },
+  { lower:30, skip:1288, resistance:30, marker:40, split:0.35, alternate:541, end:541,
+    choices:[], loops:[], exits:[] },
+];
+
+function checkWave(lines, index) {
+  const w = waves[index];
+  const head = index === 2;
+  const noHorse = index === 1;
+  const cmp = 'float ' + w.lower + '.0f';
+  const exit = jump(head ? 'iflt' : 'ifle', w.skip);
+  const upper = ['float 10.0f','fsub','fcmpg',jump('ifge',w.skip)];
+  const blocked = ['LivingEntity.m_21023_:',jump('ifne',w.skip)];
+  const chance = ['Math.random:', 'double ' + w.split + 'd', 'dcmpg', jump('ifge',w.alternate)];
+  adjacent(lines,cmp,'fcmpl',exit);
+  if (noHorse) adjacent(lines,...upper);
+  adjacent(lines,...blocked);
+  adjacent(lines,...chance);
+  adjacent(lines,at(w.skip),'Entity.m_20159_:');
+  const effect = (name,ticks) => [name, new RegExp('push\\s+' + ticks + '$'), 'LivingEntity.m_7292_:'];
+  ordered(lines,hp,cmp,exit,...(noHorse ? [hp,'LivingEntity.m_21233_:',...upper] : []),
+    '.BLOCK_BREAK:',...blocked,...effect('MobEffects.f_19606_:',w.resistance),...effect('.BLOCK_BREAK:',w.marker),
+    ...(head ? effect('MobEffects.f_19619_:',400) : []),...chance);
+  const first = ['MRS_PUMPKIN','PUMPKIN_BRUISER','PUMPKIN_DUNCE','SENOR_PUMPKIN'];
+  const sites = head ? [] : noHorse ? first : first.concat(first.slice(-2));
+  const roster = [...sites,'PUMPKIN_BOMB'];
+  assert.deepEqual(lines.flatMap(l => l.match(/ModEntities\.(\w+):/)?.slice(1) || []), roster);
+  occurrences(lines,spawn,roster.length);
+  const body = lines.filter(l => parseInt(l) < w.skip);
+  const checks = [];
+  let choice = 0;
+  for (const [group,end] of w.exits.entries()) {
+    const enter = noHorse ? 297 : group === 0 ? 237 : 930;
+    checks.push('BlockState.m_60815_:', jump('ifeq',enter), 'Blocks.f_50125_:', jump('if_acmpne',end), at(enter));
+    for (const mob of group === 0 ? first : first.slice(-2)) {
+      if (mob !== 'SENOR_PUMPKIN') {
+        const [p,next] = w.choices[choice++];
+        checks.push('Math.random:','double '+p+'d','dcmpg',jump('ifge',next));
+      }
+      if (mob === 'PUMPKIN_DUNCE') {
+        const [start,stop] = w.loops[group];
+        adjacent(body,at(start),'iconst_2',jump('if_icmpge',stop));
+        checks.push('iconst_0',at(start),jump('if_icmpge',stop),field(mob),spawn,
+          /iinc\s+\d+, 1$/,jump('goto',start));
+        adjacent(body,jump('goto',start),at(stop));
+      } else checks.push(field(mob),spawn);
+      if (mob !== 'SENOR_PUMPKIN' || group || noHorse) checks.push(jump('goto',end));
+    }
+  }
+  ordered(body,...chance,...checks,...(head ? [] : [at(w.alternate)]),'.PUMPKIN_BOMB:',spawn,at(w.end));
+  return { preHitLower:w.lower, inclusive:head, upperExclusive:noHorse ? 'maxHealth - 10' : null,
+    requiresBlockBreakAbsent:true, resistanceTicks:w.resistance, blockBreakTicks:w.marker,
+    glowTicks:head ? 400 : 0, randomBelow:w.split, below:head ? 'bomb' : 'position checks',
+    otherwise:head ? 'none' : 'bomb', spawnSites:roster, directAttemptCeiling:Math.max(1,2*w.loops.length) };
+}
+
+
+// 直接取 teleportTo 前的坐标运算。附近搜船的半径不能作为位移。
+function checkMoves(lines, offsets) {
+  const calls = lines.flatMap((l,i) => l.includes(move) ? [i] : []);
+  assert.equal(calls.length,offsets.length);
+  for (const [i,vector] of offsets.entries()) {
+    const args = vector.flatMap((v,axis) => {
+      const load = ['dload_1','dload_3',/dload\s+5$/][axis];
+      if (!v) return [load];
+      const value = v === 1 ? 'dconst_1' : 'double ' + Math.abs(v).toFixed(1) + 'd';
+      return [load,value,v<0 ? 'dsub' : 'dadd'];
+    });
+    adjacent(lines.slice(calls[i]-args.length,calls[i]+1),...args,move);
+  }
+  return offsets;
+}
+
+function checkAttributes(lines, expected) {
+  const keys = ['maxHealth','armor','attackDamage','followRange'];
+  return Object.fromEntries([22276,22284,22281,22277].map((f,i) => {
+    const key = 'Attributes.f_'+f+'_:';
+    occurrences(lines,key,1);
+    adjacent(lines,key,'double '+expected[i]+'.0d');
+    return [keys[i],expected[i]];
+  }));
+}
+
+function checkTick(lines, index) {
+  const soil = index === 4 ? 'FEL_SOIL_DESTRUCTIBLE' : 'FEL_SOIL';
+  const head = index === 2;
+  ordered(lines,'Blocks.f_49990_:','Blocks.f_49991_:','Blocks.f_50576_:','Blocks.f_50037_:','Blocks.f_50038_:',
+    field(soil),write,'Entity.m_5830_:','Entity.m_20077_:');
+  occurrences(lines,write,1);
+  if (!head) ordered(lines,'Entity.m_20077_:','Math.random:','double 0.5d','ifge',move,
+    'Math.random:','double 0.5d','ifge',move);
+  return { write:soil, escapeOffsets:checkMoves(lines,head ? [[1,2,0]] : [[3,3,0],[0,3,3]]) };
+}
+
+function checkStage(lines, threshold, target, first, second) {
+  checkTransition(lines,threshold,first,second);
+  adjacent(lines,'float '+threshold+'.0f','fcmpg',jump('ifge',target));
+  ordered(lines,field(first),spawn,field(second),spawn,at(target),'Entity.m_5830_:');
+  occurrences(lines,spawn,2);
+  return { below:threshold, discardThenAttempt:[first,second] };
+}
+
+function checkSecondary(api) {
+  const tick = 'm_6075_', death = 'm_6153_';
+  const linked = (entity,hook,procedure) => {
+    api.in(en(entity),hook,procedure+'Procedure.execute:',1);
+    return api.code(proc(procedure),'execute');
+  };
+  const bomb = linked('PumpkinBomb',tick,'PumpkinBombPriObnovlieniiTikaSushchnosti');
+  ordered(bomb,'Entity.m_146870_:','Level$ExplosionInteraction.NONE:', '.INFERNAL_FLAME:',
+    'BlockState.m_60815_:','Blocks.f_50752_:','if_acmpeq','.FEL_SOIL:',write);
+  const bruiser = linked('PumpkinBruiser',death,'PumpkinBruiserDeathTimeIsReached');
+  ordered(bruiser,'Math.random:','double 0.36d','dcmpg',jump('ifge',246),'.PUMPKIN_DUNCE:',spawn);
+  occurrences(bruiser,spawn,1);
+  ordered(linked('PumpkinDunce',death,'PumpkinDunceDeathTimeIsReached'),
+    'DamageTypes.f_268565_:', '.INFERNAL_FLAME:');
+  ordered(linked('MrsPumpkin',tick,'MrsPumpkinPriObnovlieniiTikaSushchnosti'),
+    'double 10.0d','AABB.m_82400_:','LevelAccessor.m_6443_:','LordPumpkinheadEntity',
+    'SirPumpkinheadEntity','LordsFelsteedEntity','MobEffects.f_19605_:');
+  api.in(root+'block.FelSoilBlock','m_141947_','FelSoilKoghdaSushchnostKhoditPoBlokuProcedure.execute:',1);
+  ordered(api.code(proc('FelSoilKoghdaSushchnostKhoditPoBloku'),'execute'),'DamageTypes.f_268434_:');
+  const attack = proc('LordPumpkinheadatack');
+  ordered(api.code(attack,'onEntityAttacked'),'DamageSource.m_7639_:','execute:');
+  const boundary = [hp,'LivingEntity.m_21233_:','fconst_2','fdiv','float 50.0f','fsub'];
+  ordered(api.code(attack,'execute'),'LordPumpkinheadEntity',...boundary,'fcmpl',jump('ifle',313),
+    '.SOUL_STRATIFICATION:',...boundary,'fcmpg',jump('ifgt',679),'.LIVING_BOMB:');
+  const effect = 'LivingBombKazhdyiTikVoVriemiaEffiekta';
+  api.in(root+'potion.LivingBombMobEffect','m_6742_',effect+'Procedure.execute:',1);
+  const living = api.code(proc(effect),'execute');
+  const explosion = ['aconst_null','Level$ExplosionInteraction.MOB:','Level.m_254849_:'];
+  ordered(living,'.LIVING_BOMB:','MobEffectInstance.m_19557_:',/bipush\s+10$/,jump('if_icmpne',913),
+    ...Array(3).fill([...explosion,jump('goto',445)]).flat(),...explosion,at(445),at(913));
+  occurrences(living,'Level$ExplosionInteraction.MOB:',4);
+  for (const name of ['LordPumpkinheadWithoutaHorse','LordPumpkinheadHead'])
+    api.in(en(name),'m_6504_','PumpkinPistol2ProjectileEntity.shoot:',1);
+  for (const [hook,hit] of [['m_5790_','PumpkinLordPistolHit'],['m_8060_','PumpkinLordPistolBlockHit']]) {
+    const impact = linked('PumpkinPistol2Projectile',hook,hit);
+    ordered(impact,'DamageTypes.f_268565_:', '.INFERNAL_FLAME:');
+    occurrences(impact,/ExplosionInteraction|LevelAccessor\.m_7731_:/,0);
+  }
+  return { bruiserDeath:{below:0.36,attempt:'PUMPKIN_DUNCE'}, dunceDeath:['EXPLOSION damage type','INFERNAL_FLAME'],
+    bomb:['NONE explosion interaction','INFERNAL_FLAME','conditional FEL_SOIL write'],
+    rangedImpacts:['EXPLOSION damage type','INFERNAL_FLAME'],
+    livingBomb:{durationCheck:10, alternativeNullSourceMobExplosionSites:4}, mrsPumpkin:'area regeneration' };
+}
+
+function checkLoot(table) {
+  assert.equal(table.type,'minecraft:entity');
+  assert.deepEqual(table.pools.map(p=>[p.rolls,p.entries.length]),[[1,1],[1,1],[1,1],[1,2],[1,1],[1,1],[1,1]]);
+  const entries = table.pools.flatMap(p=>p.entries);
+  assert.deepEqual(entries.map(e=>e.name), ['soulbane','pumpkinhandgun','magical_holiday_candy',
+    'lord_pumpkinheads_lamp','lord_pumpkinheads_hat_helmet','pumpkin_bullet','bagof_candy','smoldering_infernal_ember'].map(id));
+  assert.deepEqual(entries.map(e=>e.weight),[100,100,100,100,19,100,100,1]);
+  assert.deepEqual(entries.map(e=>e.functions.map(f=>[f.function,f.count.min,f.count.max,f.limit ?? null])),
+    [[1,1],[1,1],[25,50],[0,1],[1,1],[20,30],[3,3],[15,30]].map(([min,max],i) => {
+      const functions = [['set_count',min,max,null]];
+      if (i === 2) functions.push(['minecraft:looting_enchant',1,3,64]);
+      if (i === 4) functions.push(['minecraft:looting_enchant',0,1,1]);
+      return functions;
+    }));
+  return table.pools;
+}
+
+function checkForge(file) {
+  const names = ['world.entity.EntityType','world.entity.monster.Monster','world.entity.Mob','world.entity.LivingEntity',
+    'world.damagesource.DamageSource','world.entity.projectile.AbstractArrow','world.damagesource.DamageSources',
+    'world.level.storage.DerivedLevelData','server.MinecraftServer'].map(s=>'net.minecraft.'+s);
+  const upstream = inspect(file,names);
+  const body = (name,m) => upstream.code(names.find(n=>n.endsWith('.'+name)),m);
+  ordered(body('EntityType','m_262496_'),'m_262455_:');
+  ordered(body('EntityType','m_262455_'),'ServerLevel.m_47205_:');
+  upstream.definesNone(names[1],/^(m_7582_|m_5743_|m_6667_)$/);
+  ordered(body('LivingEntity','m_6667_'),'ForgeHooks.onLivingDeath:','return','m_6668_:');
+  ordered(body('LivingEntity','m_6668_'),'m_7625_:');
+  ordered(body('LivingEntity','m_7625_'),'m_5743_:', 'LootDataManager.m_278676_:', 'LootTable.m_287276_:');
+  ordered(body('Mob','m_5743_'),'m_7582_:');
+  ordered(body('Mob','m_7582_'),'LivingEntity.m_5743_:');
+  ordered(body('LivingEntity','m_5743_'),'EntityType.m_20677_:');
+  ordered(body('EntityType','m_20677_'),'DefaultedRegistry.m_7981_:', 'String entities/', 'ResourceLocation.m_246208_:');
+  ordered(body('DamageSource','m_7639_'),'f_268569_:');
+  ordered(body('DamageSource','m_7640_'),'f_268595_:');
+  ordered(body('AbstractArrow','m_5790_'),'m_19749_:', 'ifnonnull','m_269418_:',/aload\s+5/,'m_269418_:');
+  ordered(body('DamageSources','m_269418_'),'aload_1','aload_2','m_268998_:');
+  ordered(body('MinecraftServer','m_129815_'),'DerivedLevelData."<init>":');
+  assert.deepEqual(body('DerivedLevelData','m_5565_').map(l=>l.trim()),['0: return']);
+}
 
 function scan(bicFile, forgeSrg, manifest) {
   const pin = manifest.find(p => p.file.startsWith('born_in_chaos_'));
@@ -33,7 +277,6 @@ function scan(bicFile, forgeSrg, manifest) {
   const srg = archive(forgeSrg);
   checkPin('Forge SRG', srg.sha256, '957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f');
   const J = f => JSON.parse(jar.read(f));
-  const digest = f => crypto.createHash('sha256').update(jar.read(f)).digest('hex');
 
   const sources = [
     { file: pin.file, sha256: jar.sha256, role: '锁定审查原件（work/mod-audit/manifest.json 指纹）' },
@@ -43,35 +286,7 @@ function scan(bicFile, forgeSrg, manifest) {
   // ---- 触发：转化药剂 ----
   const ELIXIR = root + 'item.TransmutingElixirItem';
   const ELIXIR_PROC = proc('TransmutingElixirPriShchielchkiePKMPoBloku');
-  const elixir = inspect(bicFile, [ELIXIR, ELIXIR_PROC]);
-  elixir.defines(ELIXIR, 'm_6225_'); // useOn
-  elixir.in(ELIXIR, 'm_6225_', 'TransmutingElixirPriShchielchkiePKMPoBlokuProcedure.execute:', 1);
-  elixir.in(ELIXIR, 'm_6225_', 'InteractionResult.SUCCESS:', 1);
-  elixir.in(ELIXIR, 'm_6225_', 'UseOnContext.m_43722_:', 1); // getItemInHand 传入过程
-  // 过程签名：无 Player 参数（LevelAccessor, d, d, d, ItemStack）
-  assert.ok(!elixir.sig(ELIXIR_PROC, 'execute').includes('Player'), '药剂过程不接收玩家参数');
-  const el = elixir.code(ELIXIR_PROC, 'execute');
-  ordered(el, 'INFERNAL_EVIL_PUMPKIN:', 'if_acmpeq', 'INFERNAL_EVIL_PUMPKIN_S:', 'if_acmpne',
-    'ItemStack.m_41774_:', 'Blocks.f_50016_:', 'LevelAccessor.m_7731_:', 'LORD_PUMPKINHEAD:', 'EntityType.m_262496_:');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'ItemStack.m_41774_:'), 7, '药剂有七处消耗分支');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'LevelAccessor.m_7731_:'), 7, '药剂有七处写方块分支');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'EntityType.m_262496_:'), 1, '只有南瓜分支生成实体');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'Entity.m_146922_:'), 1, '生成后仅设置朝向');
-  // 反例：移除失败不检查、生成失败仅跳过朝向；无门槛
-  ordered(elixir.code(ELIXIR_PROC, 'execute'), 'LevelAccessor.m_7731_:', 'pop'); // setBlock 结果被丢弃
-  ordered(elixir.code(ELIXIR_PROC, 'execute'), 'EntityType.m_262496_:', 'ifnull', 'Entity.m_146922_:');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'm_6106_'), 0, '药剂过程不得读 LevelData');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'm_6907_'), 0, '药剂过程不得遍历玩家');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'Difficulty'), 0, '药剂过程不得查难度');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'GameRules'), 0, '药剂过程不得查游戏规则');
-  assert.equal(elixir.count(ELIXIR_PROC, 'execute', 'Math.random:'), 0, '药剂过程无随机');
-  // 五条普通方块转化分支（无召唤）：原版字段用 MCP 名
-  for (const f of ['f_152600_', 'f_50722_', 'f_50080_', 'f_50723_',
-    'f_152490_', 'f_50090_', 'f_50374_', 'f_50719_', 'f_50075_', 'DARK_METAL_BLOCK']) {
-    assert.ok(elixir.count(ELIXIR_PROC, 'execute', '.' + f + ':') >= 1, '药剂转化的方块字段 ' + f);
-  }
-
-  // ---- 领主链实体（5 个战斗实体 + 1 个骑乘坐骑） ----
+  // 战斗链的五个实体。额外核对可骑乘坐骑的注册名，避免混用。
   const lordEntities = ['LordPumpkinhead', 'LordPumpkinheadWithoutaHorse', 'LordPumpkinheadHead',
     'LordTheHeadless', 'LordsFelsteed'];
   const minions = ['MrsPumpkin', 'PumpkinBomb', 'PumpkinBruiser', 'PumpkinDunce', 'SenorPumpkin'];
@@ -81,110 +296,73 @@ function scan(bicFile, forgeSrg, manifest) {
     'LordsFelsteedPriRanieniiSushchnosti', 'LordPumpkinheadWithoutaHorsePriNachalnomPrizyvieSushchnosti',
     'LordPumpkinheadDed', 'HeadlesP', 'FelsteedPar'];
   const reg = root + 'init.BornInChaosV1ModEntities';
-  const api = inspect(bicFile, [reg, ELIXIR, ELIXIR_PROC,
-    ...lordEntities.map(en), ...minions.map(en), ...procs.map(proc)]);
-
-  // 注册名顺序（供桥接识别）
-  ordered(api.code(reg, '<clinit>'), 'String lord_pumpkinhead', 'Field LORD_PUMPKINHEAD:',
-    'String lords_felsteed', 'Field LORDS_FELSTEED:', 'String lord_pumpkinhead_withouta_horse',
-    'Field LORD_PUMPKINHEAD_WITHOUTA_HORSE:', 'String lord_the_headless', 'Field LORD_THE_HEADLESS:',
-    'String lord_pumpkinhead_head', 'Field LORD_PUMPKINHEAD_HEAD:', 'String riding_lords_felsteed',
-    'Field RIDING_LORDS_FELSTEED:');
-
-  const persistence = {};
-  for (const name of lordEntities) persistence[name] = checkResident(api, en(name), true);
-  for (const name of minions) persistence[name] = checkResident(api, en(name), false);
-
-  // 主领主属性：666 生命 / 20 攻 / 12 甲
-  ordered(api.code(en('LordPumpkinhead'), 'createAttributes'), 'Attributes.f_22276_:', 'double 666.0d',
-    'Attributes.f_22284_:', 'double 20.0d', 'Attributes.f_22281_:', 'double 12.0d');
-
-  // 阶段一：tick → PriObnovlieniiTikaSushchnosti；受伤 → PriRanieniiSushchnosti；无 die
-  api.in(en('LordPumpkinhead'), 'm_6075_', 'LordPumpkinheadPriObnovlieniiTikaSushchnostiProcedure.execute:', 1);
-  api.in(en('LordPumpkinhead'), 'm_6469_', 'LordPumpkinheadPriRanieniiSushchnostiProcedure.execute:', 1);
-  api.definesNone(en('LordPumpkinhead'), /^m_6667_$/);
-  const p1 = api.code(proc('LordPumpkinheadPriObnovlieniiTikaSushchnosti'), 'execute');
-  checkTransition(p1, 30, 'LORDS_FELSTEED', 'LORD_PUMPKINHEAD_WITHOUTA_HORSE');
-  assert.equal(api.count(proc('LordPumpkinheadPriObnovlieniiTikaSushchnosti'), 'execute', 'EntityType.f_20465_:'), 3, '一转二三道闪电');
-  ordered(p1, 'EntityType.f_20465_:', 'ServerLevel.m_7967_:', 'iconst_1', 'LevelData.m_5565_:');
-  ordered(p1, 'Blocks.f_49990_:', 'Blocks.f_49991_:', 'Blocks.f_50576_:', 'Blocks.f_50037_:', 'Blocks.f_50038_:',
-    'FEL_SOIL:', 'LevelAccessor.m_7731_:');
-  ordered(p1, 'Entity.m_5830_:', 'Entity.m_20077_:', 'Math.random:', 'double 0.5d', 'double 3.0d',
-    'Entity.m_6021_:', 'Math.random:', 'double 0.5d', 'double 3.0d', 'Entity.m_6021_:');
-
-  // 阶段二：finalizeSpawn → WithoutaHorse...；tick → Tic；受伤 → hit；无 die
-  api.in(en('LordPumpkinheadWithoutaHorse'), 'm_6518_', 'LordPumpkinheadWithoutaHorsePriNachalnomPrizyvieSushchnostiProcedure.execute:', 1);
-  api.in(en('LordPumpkinheadWithoutaHorse'), 'm_6075_', 'LordPumpkinheadTicProcedure.execute:', 1);
-  api.in(en('LordPumpkinheadWithoutaHorse'), 'm_6469_', 'LordPumpkinheadhitProcedure.execute:', 1);
-  api.definesNone(en('LordPumpkinheadWithoutaHorse'), /^m_6667_$/);
-  const p2 = api.code(proc('LordPumpkinheadTic'), 'execute');
-  checkTransition(p2, 20, 'LORD_THE_HEADLESS', 'LORD_PUMPKINHEAD_HEAD');
-  ordered(p2, 'String item.totem.use', 'LORD_THE_HEADLESS:', 'EntityType.m_262496_:',
-    'LORD_PUMPKINHEAD_HEAD:', 'EntityType.m_262496_:');
-  ordered(p2, 'FEL_SOIL:', 'LevelAccessor.m_7731_:');
-
-  // 阶段三：头（最终击败）+ 无头（伴生）
-  api.in(en('LordPumpkinheadHead'), 'm_6075_', 'LordPumpkinheadHeadPriObnovlieniiTikaSushchnostiProcedure.execute:', 1);
-  api.in(en('LordPumpkinheadHead'), 'm_6469_', 'LordPumpkinheadHeadhitProcedure.execute:', 1);
-  api.in(en('LordPumpkinheadHead'), 'm_6667_', 'LordPumpkinheadDedProcedure.execute:', 1);
-  ordered(api.code(en('LordPumpkinheadHead'), 'm_6667_'), 'Monster.m_6667_:', 'DamageSource.m_7639_:',
-    'LordPumpkinheadDedProcedure.execute:');
-  api.in(en('LordTheHeadless'), 'm_6075_', 'HeadlesPProcedure.execute:', 1);
-  api.in(en('LordTheHeadless'), 'm_6469_', 'LordTheHeadlessPriRanieniiSushchnostiProcedure.execute:', 1);
-  api.definesNone(en('LordTheHeadless'), /^m_6667_$/);
-  ordered(api.code(proc('LordPumpkinheadHeadPriObnovlieniiTikaSushchnosti'), 'execute'), 'FEL_SOIL:', 'LevelAccessor.m_7731_:');
-  ordered(api.code(proc('HeadlesP'), 'execute'), 'FEL_SOIL:', 'LevelAccessor.m_7731_:');
-
-  // 坐骑 LordsFelsteed
-  api.in(en('LordsFelsteed'), 'm_6075_', 'FelsteedParProcedure.execute:', 1);
-  api.in(en('LordsFelsteed'), 'm_6469_', 'LordsFelsteedPriRanieniiSushchnostiProcedure.execute:', 1);
-
-  // ---- 受伤召唤（伴生仆从） ----
-  const p1hurt = api.code(proc('LordPumpkinheadPriRanieniiSushchnosti'), 'execute');
-  ordered(p1hurt, 'LivingEntity.m_21223_:', 'float 40.0f', 'fcmpl');
-  // 领主受伤门槛用自定义效果 BLOCK_BREAK/CURSEOFTHE_BOAT + 原版抗性（与 Sir 的 MAGIC_DEPLETION 不同）
-  assert.ok(api.count(proc('LordPumpkinheadPriRanieniiSushchnosti'), 'execute', 'BLOCK_BREAK:') >= 1);
-  assert.ok(api.count(proc('LordPumpkinheadPriRanieniiSushchnosti'), 'execute', 'MobEffects.f_19606_:') >= 1, '原版伤害抗性');
-  for (const m of ['MRS_PUMPKIN', 'PUMPKIN_BOMB', 'PUMPKIN_BRUISER', 'PUMPKIN_DUNCE', 'SENOR_PUMPKIN'])
-    assert.ok(api.count(proc('LordPumpkinheadPriRanieniiSushchnosti'), 'execute', m + ':') >= 1, '主领主仆从 ' + m);
-  assert.equal(api.count(proc('LordPumpkinheadPriRanieniiSushchnosti'), 'execute', 'EntityType.m_262496_:'), 7, '主领主受伤七处召唤点');
-  const p2hurt = api.code(proc('LordPumpkinheadhit'), 'execute');
-  ordered(p2hurt, 'LivingEntity.m_21223_:', 'float 20.0f', 'fcmpl', 'LivingEntity.m_21233_:', 'float 10.0f');
-  assert.equal(api.count(proc('LordPumpkinheadhit'), 'execute', 'EntityType.m_262496_:'), 5, '无马受伤五处召唤点');
-  assert.equal(api.count(proc('LordPumpkinheadHeadhit'), 'execute', 'EntityType.m_262496_:'), 1, '头受伤一处召唤点');
-
-  // ---- 头死亡：进度 + 清雨 + 音效 ----
-  const ded = api.code(proc('LordPumpkinheadDed'), 'execute');
-  ordered(ded, 'ifnonnull', 'iconst_0', 'LevelData.m_5565_:', 'class net/minecraft/server/level/ServerPlayer',
-    'String born_in_chaos_v1:pumpkin_lord', 'm_8193_:', 'ifne', 'm_135988_:');
-  assert.equal(api.count(proc('LordPumpkinheadDed'), 'execute', 'm_6907_'), 0, '领主死亡过程不得遍历玩家');
-  assert.equal(api.count(proc('LordPumpkinheadDed'), 'execute', 'String entity.wither.death'), 2, '凋灵死亡音双端');
-
-  // ---- 默认掉落路径 ----
-  const upstream = inspect(forgeSrg, ['net.minecraft.world.entity.EntityType']);
-  ordered(upstream.code('net.minecraft.world.entity.EntityType', 'm_20677_'),
-    'DefaultedRegistry.m_7981_:', 'String entities/', 'ResourceLocation.m_246208_:');
-  const lootFiles = {};
-  const lootNames = ['lord_pumpkinhead', 'lord_pumpkinhead_withouta_horse', 'lord_the_headless',
-    'lord_pumpkinhead_head', 'lords_felsteed'];
-  for (const id of lootNames) {
-    const has = jar.names.includes('data/' + NS + '/loot_tables/entities/' + id + '.json');
-    lootFiles[id] = has;
+  const related = ['PumpkinBombPriObnovlieniiTikaSushchnosti','PumpkinBruiserDeathTimeIsReached',
+    'PumpkinDunceDeathTimeIsReached','MrsPumpkinPriObnovlieniiTikaSushchnosti','FelSoilKoghdaSushchnostKhoditPoBloku',
+    'LordPumpkinheadatack','LivingBombKazhdyiTikVoVriemiaEffiekta','PumpkinLordPistolHit','PumpkinLordPistolBlockHit'];
+  const items = root+'init.BornInChaosV1ModItems', blocks = root+'init.BornInChaosV1ModBlocks';
+  const api = inspect(bicFile,[reg,items,blocks,ELIXIR,ELIXIR_PROC,...lordEntities.map(en),...minions.map(en),
+    root+'block.FelSoilBlock',en('PumpkinPistol2Projectile'),
+    ...procs.map(proc),...related.map(proc),root+'potion.LivingBombMobEffect']);
+  ordered(api.code(items,'<clinit>'),/String transmuting_elixir$/,'Field TRANSMUTING_ELIXIR:');
+  for (const key of ['infernal_evil_pumpkin','infernal_evil_pumpkin_s','dark_metal_block','fel_soil','fel_soil_destructible'])
+    ordered(api.code(blocks,'<clinit>'),new RegExp('String '+key+'$'),'Field '+key.toUpperCase()+':');
+  ordered(api.code(ELIXIR,'m_6225_'),'UseOnContext.m_43722_:','TransmutingElixirPriShchielchkiePKMPoBlokuProcedure.execute:',
+    'InteractionResult.SUCCESS:', 'areturn');
+  assert.ok(!api.sig(ELIXIR_PROC,'execute').includes('Player'));
+  const trigger = checkElixir(api.code(ELIXIR_PROC,'execute'));
+  const exec = i => api.code(proc(procs[i]),'execute');
+  const lordIds = ['lord_pumpkinhead','lord_pumpkinhead_withouta_horse','lord_pumpkinhead_head','lord_the_headless','lords_felsteed'];
+  const minionIds = ['mrs_pumpkin','pumpkin_bomb','pumpkin_bruiser','pumpkin_dunce','senor_pumpkin'];
+  const registry = api.code(reg,'<clinit>');
+  for (const key of [...lordIds,...minionIds,'riding_lords_felsteed']) {
+    ordered(registry,new RegExp('String '+key+'$'),'Field '+key.toUpperCase()+':');
   }
-  assert.deepEqual(lootFiles, {
-    lord_pumpkinhead: false, lord_pumpkinhead_withouta_horse: false, lord_the_headless: false,
-    lord_pumpkinhead_head: true, lords_felsteed: false,
-  }, '仅头颅有掉落表文件');
-  const headLoot = J('data/' + NS + '/loot_tables/entities/lord_pumpkinhead_head.json');
-  assert.equal(headLoot.type, 'minecraft:entity');
-  assert.deepEqual(headLoot.pools.map(p => [p.rolls, p.entries.length]),
-    [[1, 1], [1, 1], [1, 1], [1, 2], [1, 1], [1, 1], [1, 1]]);
-  const headLootItems = headLoot.pools.flatMap(p => p.entries.map(e => e.name)).filter(Boolean);
-  assert.deepEqual(headLootItems, ['born_in_chaos_v1:soulbane', 'born_in_chaos_v1:pumpkinhandgun',
-    'born_in_chaos_v1:magical_holiday_candy', 'born_in_chaos_v1:lord_pumpkinheads_lamp',
-    'born_in_chaos_v1:lord_pumpkinheads_hat_helmet', 'born_in_chaos_v1:pumpkin_bullet',
-    'born_in_chaos_v1:bagof_candy', 'born_in_chaos_v1:smoldering_infernal_ember']);
 
+  const attributes = [[666,20,12,26],[400,13,6,26],[200,9,6,36],[300,20,13,36],[260,16,9,26]];
+  const bossChain = {};
+  for (const [i,name] of lordEntities.entries()) {
+    const cls = en(name), tick = [0,1,2,10,11][i], hurt = 3+i;
+    api.in(cls,'m_6075_',procs[tick]+'Procedure.execute:',1);
+    ordered(api.code(cls,'m_6469_'),procs[hurt]+'Procedure.execute:', 'Monster.m_6469_:');
+    if (i !== 2) api.definesNone(cls,/^m_6667_$/);
+    const lines = exec(hurt);
+    ordered(lines,'Entity.m_20159_:','Entity.m_8127_:', '/Boat','/ChestBoat','Entity.m_146870_:', '.CURSEOFTHE_BOAT:');
+    const r = i === 2 ? 13 : 10;
+    bossChain[lordIds[i]] = {
+      registry:id(lordIds[i]), cls, persistence:checkResident(api,cls,true),
+      attributes:checkAttributes(api.code(cls,'createAttributes'),attributes[i]),
+      tick:procs[tick], terrainAndEscape:checkTick(exec(tick),i), hurt:procs[hurt],
+      summons:i < 3 ? checkWave(lines,i) : null,
+      hurtOffsets:checkMoves(lines,i < 3 ? [[r,1,0.5],[-r,1,0.5],[0.5,1,r],[0.5,1,-r]] : [])
+    };
+    if (i >= 3) occurrences(lines,spawn,0);
+  }
+  bossChain.lord_pumpkinhead.transition = checkStage(exec(0),30,869,'LORDS_FELSTEED','LORD_PUMPKINHEAD_WITHOUTA_HORSE');
+  bossChain.lord_pumpkinhead_withouta_horse.transition = checkStage(exec(1),20,563,'LORD_THE_HEADLESS','LORD_PUMPKINHEAD_HEAD');
+  occurrences(exec(0),'EntityType.f_20465_:',3);
+  occurrences(exec(0),'ServerLevel.m_7967_:',3);
+  occurrences(exec(0),'m_20874_:',0); // LightningBolt.setVisualOnly(boolean)
+  ordered(exec(0),'.LORD_PUMPKINHEAD_WITHOUTA_HORSE:',spawn,
+    ...Array(3).fill(['EntityType.f_20465_:','ServerLevel.m_7967_:']).flat(),'iconst_1','LevelData.m_5565_:',at(869));
+  ordered(exec(1),'String item.totem.use','.LORD_THE_HEADLESS:');
+  api.in(en(lordEntities[1]),'m_6518_',procs[8]+'Procedure.execute:',1);
+  ordered(exec(8),'MobEffects.f_19620_:',/bipush\s+20$/,'LivingEntity.m_7292_:');
+  const roster = minions.map((name,i)=>({registry:id(minionIds[i]),cls:en(name),...checkResident(api,en(name),false)}));
+  const secondary = checkSecondary(api);
+
+  const death = api.code(en(lordEntities[2]),'m_6667_');
+  ordered(death,'Monster.m_6667_:','DamageSource.m_7639_:', 'LordPumpkinheadDedProcedure.execute:');
+  occurrences(death,/:\s+(if\w*|goto\w*)\b/,0);
+  const ded = exec(9);
+  adjacent(ded,jump('ifnonnull',6),/:\s+return$/,at(6));
+  ordered(ded,'String entity.wither.death','iconst_0','LevelData.m_5565_:', '/ServerPlayer',
+    'String born_in_chaos_v1:pumpkin_lord', 'm_8193_:',jump('ifne',312),'m_135988_:');
+  occurrences(ded,'m_6907_',0);
+  checkForge(forgeSrg);
+  const lootFile = key => 'data/'+NS+'/loot_tables/entities/'+key+'.json';
+  const withTables = [...lordIds,...minionIds].filter(key=>jar.names.includes(lootFile(key)));
+  assert.deepEqual(withTables,['lord_pumpkinhead_head','pumpkin_bruiser','pumpkin_dunce','senor_pumpkin']);
+  const pools = checkLoot(J(lootFile('lord_pumpkinhead_head')));
   // ---- 进度数据 ----
   const adv = J('data/' + NS + '/advancements/pumpkin_lord.json');
   assert.equal(adv.display.frame, 'challenge');
@@ -193,122 +371,17 @@ function scan(bicFile, forgeSrg, manifest) {
   assert.deepEqual(adv.criteria, { pumpkin_lord_0: { trigger: 'minecraft:impossible' } });
 
   return {
-    schema: 1,
-    title: 'BiC 1.7.5 领主南瓜头 Lord Pumpkinhead 首领链离线兼容审查',
-    date: '2026-12-15',
-    sources,
-    trigger: {
-      item: { registry: NS + ':transmuting_elixir', cls: ELIXIR, hook: 'useOn (m_6225_)' },
-      procedure: {
-        cls: ELIXIR_PROC + '.class',
-        branches: 7,
-        pumpkins: ['born_in_chaos_v1:infernal_evil_pumpkin', 'born_in_chaos_v1:infernal_evil_pumpkin_s'],
-        consume: 'ItemStack.shrink(1) 无条件先于写入与召唤',
-        replace: 'setBlock(AIR, flag 3)，返回值丢弃（移除失败不检查）',
-        summon: 'EntityType.spawn(LORD_PUMPKINHEAD, MOB_SUMMONED) 一次；返回 null 仅跳过朝向设置',
-        sounds: ['born_in_chaos_v1:zombie_clown_attack', 'entity.wither.spawn'],
-        particle: 'INTOXICATIND_BOMB_PART',
-        vanillaTransmutes: [
-          ['minecraft:raw_gold_block', 'minecraft:ancient_debris'],
-          ['minecraft:obsidian', 'minecraft:crying_obsidian'],
-          ['minecraft:amethyst_block', 'minecraft:diamond_block'],
-          ['minecraft:slime_block', 'minecraft:honey_block'],
-          ['minecraft:iron_block', 'born_in_chaos_v1:dark_metal_block'],
-        ],
-        noChecks: ['难度', '维度', '游戏规则', '冷却', '已有首领', '玩家/模式'],
-      },
-    },
-    bossChain: {
-      phase1: {
-        registry: NS + ':lord_pumpkinhead', cls: en('LordPumpkinhead'),
-        attributes: { health: 666, attack: 20, armor: 12, followRange: 26 },
-        tick: 'LordPumpkinheadPriObnovlieniiTikaSushchnostiProcedure',
-        hurt: 'LordPumpkinheadPriRanieniiSushchnostiProcedure',
-        die: null,
-        transition: 'health<30 → discard + LORDS_FELSTEED + LORD_PUMPKINHEAD_WITHOUTA_HORSE + 3×真实闪电 + setRaining(true)',
-        terrain: 'fel_soil（普通方块，无方块实体）',
-      },
-      phase2: {
-        registry: NS + ':lord_pumpkinhead_withouta_horse', cls: en('LordPumpkinheadWithoutaHorse'),
-        onSpawn: 'LordPumpkinheadWithoutaHorsePriNachalnomPrizyvieSushchnostiProcedure',
-        tick: 'LordPumpkinheadTicProcedure', hurt: 'LordPumpkinheadhitProcedure', die: null,
-        transition: 'health<20 → discard + 图腾音 + LORD_THE_HEADLESS + LORD_PUMPKINHEAD_HEAD',
-        terrain: 'fel_soil',
-      },
-      phase3: {
-        head: { registry: NS + ':lord_pumpkinhead_head', cls: en('LordPumpkinheadHead'),
-          tick: 'LordPumpkinheadHeadPriObnovlieniiTikaSushchnostiProcedure', hurt: 'LordPumpkinheadHeadhitProcedure',
-          die: 'LordPumpkinheadDedProcedure（最终击败：授进度 + 清雨 + 凋灵死亡音）' },
-        headless: { registry: NS + ':lord_the_headless', cls: en('LordTheHeadless'),
-          tick: 'HeadlesPProcedure（与 Sir 无头骑士共用）', hurt: 'LordTheHeadlessPriRanieniiSushchnostiProcedure', die: null },
-      },
-      mount: { registry: NS + ':lords_felsteed', cls: en('LordsFelsteed'), tick: 'FelsteedParProcedure', hurt: 'LordsFelsteedPriRanieniiSushchnostiProcedure' },
-    },
-    minions: {
-      roster: ['born_in_chaos_v1:mrs_pumpkin', 'born_in_chaos_v1:pumpkin_bomb', 'born_in_chaos_v1:pumpkin_bruiser',
-        'born_in_chaos_v1:pumpkin_dunce', 'born_in_chaos_v1:senor_pumpkin'],
-      sites: { phase1Hurt: 7, phase2Hurt: 5, headHurt: 1 },
-      gate: { phase1: 'health<40 + 自定义效果 BLOCK_BREAK/CURSEOFTHE_BOAT + 原版抗性', phase2: 'health<20 且 <最大生命-10 + 同效果门槛' },
-      cap: '无实例总量上限',
-      persistence: '五仆从均不强制持久（普通 Monster 消失规则）',
-    },
-    persistence: {
-      bossChain: { 'lord_pumpkinhead': true, 'lord_pumpkinhead_withouta_horse': true, 'lord_pumpkinhead_head': true, 'lord_the_headless': true, 'lords_felsteed': true },
-      minions: { 'mrs_pumpkin': false, 'pumpkin_bomb': false, 'pumpkin_bruiser': false, 'pumpkin_dunce': false, 'senor_pumpkin': false },
-      note: '坐骑 riding_lords_felsteed 为 Animal 骑乘体，非战斗链，单列。',
-    },
-    terrain: { block: NS + ':fel_soil', blockEntity: false, writes: '五实体逐刻 setBlock 直写', intercept: '不在桥接既有三层事件拦截内' },
-    lightning: { count: 3, real: true, at: 'phase1→2', note: '比 Sir 的多两道；同样未设 visualOnly' },
-    weather: { phase1to2: 'setRaining(true)', headDeath: 'setRaining(false)', scope: '所在维度 LevelData' },
-    advancement: {
-      id: NS + ':pumpkin_lord', frame: 'challenge', xp: 90, parent: NS + ':transmutalogy',
-      grant: 'LordPumpkinheadDedProcedure 向 damageSource.getEntity()（须 ServerPlayer 且未完成）授予一次',
-      deathCancellation: 'Head.die 先 super.die 后过程；Forge onLivingDeath 取消死亡仍会授进度（与 Sir 同）',
-    },
-    loot: {
-      headTable: 'data/' + NS + '/loot_tables/entities/lord_pumpkinhead_head.json',
-      defaultPath: 'Forge EntityType.getDefaultLootTable = namespace:entities/注册名',
-      onlyHeadDrops: true,
-      items: headLootItems,
-    },
-    crossPocket: { teleports: { tick: '±3', hurt: '±7', headHurt: '±13' }, moveTo: 'Entity.moveTo（m_6021_），无边界钳制' },
-    differencesFromSir: [
-      '触发：转化药剂 useOn（两种南瓜，shrink+写空气+召唤） vs 玩家破坏 onDestroyedByPlayer（仅 _s 南瓜）',
-      '阶段一 666 血/20 攻/12 甲 vs 160/9/6',
-      '一转二 3 道真实闪电 vs 1 道',
-      '地形 fel_soil（无 BE） vs fel_soil_destructible（带 BE 计数器）',
-      '最终击败 lord_pumpkinhead_head vs pumpkinhead',
-      '仆从五类（Mrs Pumpkin/Bomb/Bruiser/Dunce/Senor） vs 单一 Mr Pumpkin',
-      '全链 5 实体持久 vs 主身与 Mr Pumpkin 非持久',
-      '进度 pumpkin_lord（challenge +90） vs pumpkin_sir（goal +30）',
-      '掉落 8 件含灵魂之祸/南瓜手枪/领主帽 vs 爵士表',
-    ],
-    risks: [
-      { id: 'LR1', level: 'high', area: '重复触发/消耗错配', text: '药剂 shrink(1) 先于写方块与召唤，且 setBlock 结果被丢弃：受保护位置写空气失败仍消耗药剂并照常召唤；南瓜可被重新放置后再次转化，无冷却、无去重。' },
-      { id: 'LR2', level: 'high', area: '重载/断线', text: '战斗链 5 实体虽强制持久，但阶段为“弃旧召新”、无阶段进度字段；触发南瓜被写空气移除，一次性；断线/重载后只恢复“恰好还活着”的实体，阶段链可能断裂。' },
-      { id: 'LR3', level: 'medium', area: '地形', text: 'fel_soil 由 setBlock 直写（无 BE），绕开桥接三层事件拦截；口袋岛屿被持续替换。' },
-      { id: 'LR4', level: 'medium', area: '闪电与火', text: '一转二 3 道真实闪电（比 Sir 多两道），点火/伤害/铜与避雷针变化不被拦截。' },
-      { id: 'LR5', level: 'medium', area: '天气', text: 'setRaining(true/false) 改所在维度 LevelData；DD 口袋共享维度时跨口袋影响待实机。' },
-      { id: 'LR6', level: 'medium', area: '奖励/死亡取消', text: '进度只授直接击杀来源（弹射物/环境可能漏授，待实机）；Head.die 不复查死亡是否被 Forge 取消即授进度；进度不能替代实例完成记录。' },
-      { id: 'LR7', level: 'low', area: '和平/难度', text: 'EntityType.spawn 不查难度，和平也能召出，随后按原版规则消失。' },
-      { id: 'LR8', level: 'low', area: 'useOn 恒成功', text: '药剂 useOn 对任意方块返回 SUCCESS，非目标方块也会摆手/消耗动画（但不 shrink）。' },
-    ],
-    bridgeIds: {
-      items: [NS + ':transmuting_elixir'],
-      blocks: [NS + ':infernal_evil_pumpkin', NS + ':infernal_evil_pumpkin_s'],
-      entities: [NS + ':lord_pumpkinhead', NS + ':lord_pumpkinhead_withouta_horse', NS + ':lord_pumpkinhead_head', NS + ':lord_the_headless', NS + ':lords_felsteed'],
-      methods: {
-        'TransmutingElixirItem.useOn (m_6225_)': '药剂触发入口',
-        'TransmutingElixirPriShchielchkiePKMPoBlokuProcedure.execute': '识别两种南瓜 → shrink → setBlock AIR → EntityType.spawn(LORD_PUMPKINHEAD)',
-        'LordPumpkinheadEntity.baseTick (m_6075_) → PriObnovlieniiTikaSushchnosti': '阶段一 health<30 转阶段',
-        'LordPumpkinheadEntity.hurt (m_6469_) → PriRanieniiSushchnosti': '阶段一受伤召仆从',
-        'LordPumpkinheadWithoutaHorseEntity.finalizeSpawn (m_6518_)': '阶段二入列时',
-        'LordPumpkinheadWithoutaHorseEntity.baseTick (m_6075_) → LordPumpkinheadTic': '阶段二 health<20 转阶段',
-        'LordPumpkinheadHeadEntity.die (m_6667_) → LordPumpkinheadDed': '最终击败（进度+清雨）',
-      },
-      callOrder: 'useOn → 药剂过程 → spawn lord_pumpkinhead → [tick health<30] → spawn lords_felsteed + lord_pumpkinhead_withouta_horse + 3×闪电 → [tick health<20] → spawn lord_the_headless + lord_pumpkinhead_head → 击杀 head → 进度+掉落',
-    },
-    verdict: '领主与爵士两条链独立；领主全链暂缓正式接入，保留主世界与药剂原行为。本目录只做审查，不改任何游戏配置。',
+    schema:2, date:'2026-12-16', sources, scope:'BiC 1.7.5 + Forge SRG, offline only',
+    trigger:{ item:id('transmuting_elixir'),cls:ELIXIR_PROC,...trigger },
+    bossChain, minions:{roster,secondary},
+    lightning:{attempts:3, explicitVisualOnly:false},
+    weather:{calls:['setRaining(true)','setRaining(false)'], derivedLevelDataSetter:'no-op'},
+    advancement:{id:id('pumpkin_lord'),frame:adv.display.frame,xp:adv.rewards.experience,parent:adv.parent,
+      source:'DamageSource.getEntity() → ServerPlayer', deathCancellationRechecked:false},
+    loot:{bundledEntityTables:withTables.map(lootFile),headPools:pools,finalDropsVerified:false},
+    risks:['触发与实际入列不同步','阶段替换和断线恢复','直写方块与闪电','跨口袋位移、船和范围效果',
+      '仆从和二代召唤归属、数量限制','死亡取消与进度、奖励去重','难度和事件干预'],
+    verdict:'只核对原件。隔离验收门仅管理首次触发，未验证后续阶段和最终掉落。'
   };
 }
 
@@ -330,4 +403,4 @@ if (require.main === module) {
     '| lord entities:', Object.keys(result.bossChain).length, '| risks:', result.risks.length);
 }
 
-module.exports = { scan };
+module.exports = { scan, checkElixir, checkWave, checkMoves, checkAttributes, checkStage, checkTick, checkLoot };
