@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "title": "BiC 1.7.5 黑暗塔（dark_tower）离线兼容审查",
   "date": "2026-12-16",
   "scope": "offline, original resources + NBT + javap + bridge source, no live world",
@@ -22,6 +22,7 @@
   ],
   "fingerprints": {
     "template": "720c53dd543a9ba50b278afd0b830a50a1eae4a0cf9a94938b71a6f4be56fcc2",
+    "stage2Table": "7e6a526262450cd005e6a89ceb32e4d0ddf82ef91d0d56b0a73f8b02d5378c26",
     "basicChest": "caadcc1e005ee7d5bc4a8b817593f175126cbd2da526750b994dc27d103bcdf6",
     "chestLevel1": "475fb51bfa05f1cfbdc1e449dbe50b0cbb95be05aee5e4f8856bb59888183466",
     "chestLevel2": "8b60d43f2f2ce8b93bcb1fb82f0942e49da712be7d47bb78e614fcad539e801a",
@@ -39,7 +40,8 @@
       "net.mcreator.borninchaosv.procedures.BonecallerSupRanProcedure": "a980963a8d636c0ea92c86c002fafdba7954bc9a91b3154a478a24137e682ddf",
       "net.mcreator.borninchaosv.procedures.BonecallProcedure": "19be60ed328e2de0b896b64f89d8b65cee32bfee5dac93e5f1e3673ff3b5093a",
       "net.mcreator.borninchaosv.procedures.BonescallerKoghdaSushchnostRanienaProcedure": "16d612ee05dd09d77c9faaa9bf4edc110bca9a674df14b7b89daecf16b7c8835",
-      "net.mcreator.borninchaosv.procedures.SupremeBonescallerStage2PriGibieliSushchnostiProcedure": "daec40972477d1bf9bddc468b425dd7e28d42fa3fb86da6f2ca536336cb4af0c"
+      "net.mcreator.borninchaosv.procedures.SupremeBonescallerStage2PriGibieliSushchnostiProcedure": "daec40972477d1bf9bddc468b425dd7e28d42fa3fb86da6f2ca536336cb4af0c",
+      "net.mcreator.borninchaosv.procedures.DecrepitSkeletonPriObnovlieniiTaktaSushchnostiProcedure": "a62451592dc85bf0d99622bd68b3913a99eaf7c14f04facef50dbb9440ab2983"
     }
   },
   "structureChain": {
@@ -248,12 +250,64 @@
       }
     ],
     "stockedBarrels": 13,
-    "darkMetalInBarrels": 3,
-    "breedingStand": [
-      4,
-      23,
-      12
-    ],
+    "barrelItems": {
+      "minecraft:cobweb": 64,
+      "minecraft:bone": 18,
+      "minecraft:rotten_flesh": 1,
+      "born_in_chaos_v1:shattered_skull": 1,
+      "born_in_chaos_v1:pieceofdarkmetal": 3
+    },
+    "vanillaSites": {
+      "13,12,15": [
+        "cave_spider",
+        12
+      ],
+      "9,33,13": [
+        "spider",
+        16
+      ],
+      "11,11,10": [
+        "zombie",
+        20
+      ],
+      "10,7,8": [
+        "cave_spider",
+        12
+      ],
+      "7,22,7": [
+        "stray",
+        20
+      ],
+      "9,13,10": [
+        "stray",
+        20
+      ],
+      "12,13,8": [
+        "spider",
+        16
+      ]
+    },
+    "brewingStand": {
+      "pos": [
+        4,
+        23,
+        12
+      ],
+      "potions": [
+        [
+          0,
+          "minecraft:potion",
+          1,
+          "minecraft:strong_harming"
+        ],
+        [
+          1,
+          "minecraft:potion",
+          1,
+          "born_in_chaos_v1:potion_of_magical_depletion"
+        ]
+      ]
+    },
     "spawners": [
       {
         "pos": [
@@ -1912,6 +1966,126 @@
       "total": 443
     }
   },
+  "stage2LootPools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 100,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "born_in_chaos_v1:shattered_skull",
+          "weight": 25,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "born_in_chaos_v1:seedof_chaos",
+          "weight": 100,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "born_in_chaos_v1:staff_of_magic_arrows",
+          "weight": 20,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "born_in_chaos_v1:death_totem",
+          "weight": 25,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "born_in_chaos_v1:orbofthe_summoner",
+          "weight": 100,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "born_in_chaos_v1:spiritual_dust",
+          "weight": 100,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "bonescallers": {
     "bossStage1": {
       "maxHealth": 65,
@@ -1922,7 +2096,7 @@
       "removeWhenFarAway": false,
       "immune": [
         "in_fire",
-        "arrow",
+        "direct:AbstractArrow",
         "fall",
         "cactus",
         "drown",
@@ -1947,7 +2121,7 @@
       ],
       "hurtProcedure": "BonecallProcedure",
       "dieCallback": "dismantledto_bones",
-      "rangedVulnerable": true
+      "checksAbstractArrow": false
     },
     "caller": {
       "maxHealth": 25,
@@ -1967,13 +2141,14 @@
       "maxHealth": 20,
       "armor": 3.5,
       "attackDamage": 3,
-      "persistent": false
+      "overridesRemoveWhenFarAway": false
     },
     "babySkeletonMinion": {
       "maxHealth": 10,
       "armor": 1,
       "attackDamage": 2,
-      "persistent": false
+      "overridesRemoveWhenFarAway": false,
+      "daylightIgnitionSeconds": 5
     },
     "skeletonThrasher": {
       "maxHealth": 50,
@@ -1981,6 +2156,7 @@
     }
   },
   "procedures": {
+    "healthSample": "before native immunity and damage resolution",
     "phase": {
       "threshold": 15,
       "successor": "supreme_bonescaller_stage_2",
@@ -1991,23 +2167,28 @@
       "threshold": "health <= max-5",
       "cooldownTicks": 240,
       "resistanceAmplifier": 2,
+      "resistanceLevel": 3,
       "resistanceTicks": 140,
-      "boneImps": 2
+      "boneImpSites": 2
     },
     "stage2Hurt": {
       "threshold": "health < max-5",
       "cooldownTicks": 260,
       "resistanceAmplifier": 3,
+      "resistanceLevel": 4,
+      "damageBoostAmplifier": 1,
+      "damageBoostLevel": 2,
       "resistanceTicks": 160,
       "damageBoostTicks": 160,
-      "boneImps": 3
+      "boneImpSites": 3
     },
     "callerHurt": {
       "threshold": "health <= max-2",
       "cooldownTicks": 160,
       "resistanceAmplifier": 1,
+      "resistanceLevel": 2,
       "resistanceTicks": 100,
-      "babySkeletons": 2
+      "babySkeletonSites": 2
     },
     "stage2Death": {
       "advancement": "dismantledto_bones"
@@ -2038,6 +2219,12 @@
       "born_in_chaos_v1:maggot"
     ],
     "towerOnlyChild": "born_in_chaos_v1:baby_skeleton_minion",
+    "defaultAdmission": {
+      "loadedOnly": true,
+      "sharedSummons": 4,
+      "tier5Total": 20,
+      "recheckDiskJoins": false
+    },
     "adaptedCages": [
       "baby_skeleton",
       "decrepit_skeleton"
@@ -2076,11 +2263,13 @@
       "m_60815_": "BlockState.canOcclude",
       "m_21226_": "dropExperience",
       "m_142687_": "Entity.remove(RemovalReason)",
+      "m_46861_": "canSeeSkyFromBelowWater",
+      "m_20254_": "setSecondsOnFire",
       "m_46461_": "Level.isDay",
       "m_63967_": "DimensionType.hasFixedTime",
       "m_78945_": "LootContext.getLuck",
-      "m_142683_": "IntProvider.getInt",
-      "m_142688_": "FloatProvider.getFloat",
+      "m_142683_": "NumberProvider.getInt",
+      "m_142688_": "NumberProvider.getFloat",
       "m_14143_": "Mth.floor",
       "f_21641_": "MobType.UNDEAD",
       "f_21640_": "MobType.UNDEFINED",
@@ -2107,38 +2296,38 @@
     {
       "id": "R1",
       "area": "转阶段",
-      "text": "原生过程 spawn STAGE_TWO 失败仍丢弃旧体；桥接 Mixin 只在继承者确认入场后才放行旧体退场，需实机确认 spawn 失败时旧体保留与 20 刻重试。"
+      "text": "原生服务端 spawn 返回 null 仍丢弃旧体。桥接核对继承者存活与世界登记对象，普通失败保留旧体，最早 20 刻后可重试。"
     },
     {
       "id": "R2",
-      "area": "转阶段边界",
-      "text": "transition 在 owner 无法解析时 cancel 原生换形但不生成继承者，首领可能卡在第一阶段生命 <= 15 不转阶段，需实机覆盖目录缺失场景。"
+      "area": "归属",
+      "text": "已追踪且达到阈值时，归属校验失败会阻止换形。归属失效期间不兜底致命伤。仍须实测恢复和异常死亡。"
     },
     {
       "id": "R3",
-      "area": "远程免疫",
-      "text": "第一阶段免疫箭与三叉戟，第二阶段不再免疫；远程打法只在第二阶段生效，需实机确认换形前后伤害类型变化。"
+      "area": "伤害",
+      "text": "第一阶段检查直接来源 AbstractArrow 和 trident，第二阶段无这两项显式检查。其他远程来源需分别验证。"
     },
     {
       "id": "R4",
-      "area": "受伤召唤",
-      "text": "三个受伤过程阈值不同（首阶段 <= max-5、二阶段 < max-5、普通唤骨者 <= max-2），冷却由 MAGIC_DEPLETION 效果管理，桥接只重定向 spawn 不改阈值。"
+      "area": "受击召唤",
+      "text": "读取本次结算前生命，原生效果先于召唤。三个过程分别有 2、3、2 处召唤调用，实到受空间和共享额度限制。"
     },
     {
       "id": "R5",
       "area": "子体",
-      "text": "骨魔与幼年骷髅仆从均不持久化，远离消失；桥接只在加载时计数，卸载不释放受管名额。"
+      "text": "离场移出已加载计数，读档跳过新召唤准入，重新加载的活体可再计入。幼年骷髅仆从有日照点燃路径，默认口袋固定时间阻断 isDay。"
     },
     {
       "id": "R6",
       "area": "资源",
-      "text": "顶层 chest_level_3 含暗金属堆、死亡图腾、暗棒与四把附魔武器，木桶另有 3 块暗金属片，需按五级门槛与跨等级清单核对越级。"
+      "text": "两只三级表箱各有四件权重 1、数量 0~1 的附魔装备候选。另有固定木桶、酿造台与独立的二阶段实体表。验收门等级不锁定正式等级。"
     }
   ],
   "pending": [
     "固定门实测放置、登塔与返回",
-    "转阶段 spawn 失败重试与 owner 缺失卡死",
-    "第一阶段远程免疫与第二阶段易伤",
+    "换形失败重试、归属恢复与致命伤",
+    "两阶段箭类、三叉戟与其他来源对照",
     "受伤召唤实际入场、冷却与子体额度",
     "两处 BiC 笼与其余六笼实际激活",
     "九箱取用、重入重启不刷新与多人一致性"

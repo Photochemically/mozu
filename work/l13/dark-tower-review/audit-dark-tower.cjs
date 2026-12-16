@@ -41,8 +41,9 @@ const SUP_RAN = PROC + 'BonecallerSupRanProcedure';
 const BONECALL = PROC + 'BonecallProcedure';
 const BONES_RAN = PROC + 'BonescallerKoghdaSushchnostRanienaProcedure';
 const STAGE2_DIE = PROC + 'SupremeBonescallerStage2PriGibieliSushchnostiProcedure';
+const BABY_TICK = PROC + 'DecrepitSkeletonPriObnovlieniiTaktaSushchnostiProcedure';
 const BIC_CLASSES = [SUP_ND, SUP_STAGE2, SUP_REG, BONES_ND, BONES_REG,
-  BONE_IMP_MINION, BABY_MINION, THRASHER_ND, PHASE, SUP_RAN, BONECALL, BONES_RAN, STAGE2_DIE];
+  BONE_IMP_MINION, BABY_MINION, THRASHER_ND, PHASE, SUP_RAN, BONECALL, BONES_RAN, STAGE2_DIE, BABY_TICK];
 const LEVEL = 'net.minecraft.world.level.Level';
 const LOOT = 'net.minecraft.world.level.storage.loot.LootPool';
 const FORGE_CLASSES = [LEVEL, LOOT];
@@ -59,8 +60,9 @@ const SRG = {
   'm_146909_': 'getXRot', 'm_146926_': 'setXRot', 'm_9236_': 'level', 'm_5776_': 'isClientSide',
   'm_60734_': 'BlockState.getBlock', 'm_8055_': 'LevelAccessor.getBlockState', 'm_60815_': 'BlockState.canOcclude',
   'm_21226_': 'dropExperience', 'm_142687_': 'Entity.remove(RemovalReason)',
+  'm_46861_': 'canSeeSkyFromBelowWater', 'm_20254_': 'setSecondsOnFire',
   'm_46461_': 'Level.isDay', 'm_63967_': 'DimensionType.hasFixedTime',
-  'm_78945_': 'LootContext.getLuck', 'm_142683_': 'IntProvider.getInt', 'm_142688_': 'FloatProvider.getFloat',
+  'm_78945_': 'LootContext.getLuck', 'm_142683_': 'NumberProvider.getInt', 'm_142688_': 'NumberProvider.getFloat',
   'm_14143_': 'Mth.floor',
   'f_21641_': 'MobType.UNDEAD', 'f_21640_': 'MobType.UNDEFINED', 'f_20919_': 'LivingEntity.deathTime',
   'f_268631_': 'DamageTypes.IN_FIRE', 'f_268671_': 'DamageTypes.FALL', 'f_268585_': 'DamageTypes.CACTUS',
@@ -126,6 +128,14 @@ function checkTemplate(nbt) {
   const entities = nbt.entities.map(({ pos, blockPos, nbt: e }) => ({
     id: e.id, blockPos: [...blockPos], pos: [...pos], extra: e,
   }));
+  // blockPos 是模板标签，实体实际放置采用浮点 pos。两者都要核对。
+  for (const e of entities) assert.deepEqual(e.pos.map(Math.floor), e.blockPos, 'pos and blockPos disagree');
+  const vanilla = entities.filter(e => e.id.startsWith('minecraft:'));
+  const vanillaSites = Object.fromEntries(vanilla.map(e => [e.blockPos.join(','), [e.id.slice(10), e.extra.Health]]));
+  assert.deepEqual(vanillaSites, {
+    '13,12,15': ['cave_spider', 12], '10,7,8': ['cave_spider', 12], '11,11,10': ['zombie', 20],
+    '9,33,13': ['spider', 16], '12,13,8': ['spider', 16], '7,22,7': ['stray', 20], '9,13,10': ['stray', 20],
+  });
   const byId = {};
   for (const e of entities) byId[e.id] = (byId[e.id] ?? 0) + 1;
   assert.deepEqual(byId, {
@@ -156,8 +166,9 @@ function checkTemplate(nbt) {
   assert.deepEqual(thrasher.blockPos, [14, 2, 11]);
   assert.equal(thrasher.extra.PersistenceRequired, 1);
   assert.equal(thrasher.extra.Health, 50);
+  assert.equal(thrasher.extra['forge:spawn_type'], 'SPAWN_EGG');
 
-  // 原版敌怪（蜘蛛/僵尸/流浪者/洞穴蜘蛛）不持久化，带 SPAWNER 或无 spawn_type。
+  // 原版敌怪（蜘蛛/僵尸/流浪者/洞穴蜘蛛）模板未设强制保留，不推断卸载后的存活状态。
   for (const id of ['minecraft:spider', 'minecraft:zombie', 'minecraft:stray', 'minecraft:cave_spider']) {
     for (const e of entities.filter(x => x.id === id)) {
       assert.equal(e.extra.PersistenceRequired, 0, id + ' is not persistence-required');
@@ -167,9 +178,9 @@ function checkTemplate(nbt) {
   for (const s of strays) assert.equal(s.extra.HandItems[0].id, 'minecraft:bow', 'Stray holds a bow');
 
   // 九个未开箱的战利品箱（仅 LootTable，无 Items）。
-  const chests = nbt.blocks.filter(b => blockOf(b) === 'minecraft:chest' && b.nbt && b.nbt.LootTable);
+  const chests = nbt.blocks.filter(b => blockOf(b) === 'minecraft:chest');
   assert.equal(chests.length, 9, 'Nine chests');
-  assert.ok(chests.every(c => c.nbt.Items === undefined));
+  assert.ok(chests.every(c => c.nbt?.LootTable && c.nbt.Items === undefined));
   const lootByPos = Object.fromEntries(chests.map(c => [c.pos.join(','), c.nbt.LootTable]));
   assert.deepEqual(lootByPos, {
     '5,2,14': 'minecraft:chests/basic_chest',
@@ -187,14 +198,21 @@ function checkTemplate(nbt) {
   const filled = nbt.blocks.filter(b => b.nbt && Array.isArray(b.nbt.Items) && b.nbt.Items.length > 0
     && blockOf(b) === 'minecraft:barrel');
   assert.equal(filled.length, 13, 'Thirteen stocked barrels');
-  const allowedBarrelItems = new Set(['minecraft:cobweb', 'minecraft:bone', 'minecraft:rotten_flesh',
-    NS + ':shattered_skull', NS + ':pieceofdarkmetal']);
-  for (const b of filled) for (const it of b.nbt.Items) assert.ok(allowedBarrelItems.has(it.id), 'Unexpected barrel item ' + it.id);
-  const darkMetal = filled.flatMap(b => b.nbt.Items).filter(i => i.id === NS + ':pieceofdarkmetal').reduce((a, i) => a + i.Count, 0);
-  assert.equal(darkMetal, 3, 'Three dark metal pieces across barrels');
+  const barrelItems = {};
+  for (const b of filled) for (const it of b.nbt.Items) {
+    assert.ok(Number.isInteger(it.Count) && it.Count > 0);
+    barrelItems[it.id] = (barrelItems[it.id] ?? 0) + it.Count;
+  }
+  assert.deepEqual(barrelItems, {
+    'minecraft:cobweb': 64, 'minecraft:bone': 18, 'minecraft:rotten_flesh': 1,
+    [NS + ':shattered_skull']: 1, [NS + ':pieceofdarkmetal']: 3,
+  });
   const stands = nbt.blocks.filter(b => blockOf(b) === 'minecraft:brewing_stand' && b.nbt?.Items?.length);
   assert.equal(stands.length, 1, 'One stocked brewing stand');
   assert.deepEqual(stands[0].pos, [4, 23, 12]);
+  const potions = stands[0].nbt.Items.map(i => [i.Slot, i.id, i.Count, i.tag?.Potion]);
+  assert.deepEqual(potions, [[0, 'minecraft:potion', 1, 'minecraft:strong_harming'],
+    [1, 'minecraft:potion', 1, NS + ':potion_of_magical_depletion']]);
 
   // 八处刷怪笼。
   const spawners = nbt.blocks.filter(b => blockOf(b) === 'minecraft:spawner');
@@ -210,7 +228,7 @@ function checkTemplate(nbt) {
     assert.equal(s.nbt.MinSpawnDelay, 200);
     assert.equal(s.nbt.SpawnRange, 4);
   }
-  // 只有两处 BiC 笼（幼年骷髅、衰朽骷髅）初始 Delay 为 0 并会被桥接适配；其余六笼有原生随机初始延迟。
+  // 只有两处 BiC 笼（幼年骷髅、衰朽骷髅）初始 Delay 为 0 并会被桥接适配；其余六笼读入各自固定的初始值。
   const delays = Object.fromEntries(spawners.map(s => [s.pos.join(','), s.nbt.Delay]));
   assert.deepEqual(delays, {
     '14,2,12': 0, '13,7,6': 87, '6,9,8': 0, '13,12,6': 310,
@@ -218,12 +236,9 @@ function checkTemplate(nbt) {
   }, 'Pinned spawner delays (only BiC cages start at 0)');
   const cage = (p, current, potentials) => {
     const s = spawnerOf(p);
-    assert.equal(s.nbt.SpawnData.entity.id, current);
-    assert.equal(s.nbt.SpawnPotentials.length, potentials.length);
-    for (let i = 0; i < potentials.length; i++) {
-      assert.equal(s.nbt.SpawnPotentials[i].weight, 1);
-      assert.equal(s.nbt.SpawnPotentials[i].data.entity.id, potentials[i]);
-    }
+    assert.equal(s.nbt.id, 'minecraft:mob_spawner');
+    assert.deepEqual(structuredClone(s.nbt.SpawnData), { entity: { id: current } });
+    assert.deepEqual(structuredClone(s.nbt.SpawnPotentials), potentials.map(id => ({ weight: 1, data: { entity: { id } } })));
   };
   cage('14,2,12', NS + ':baby_skeleton', []);
   cage('13,7,6', 'minecraft:zombie', ['minecraft:zombie']);
@@ -241,8 +256,8 @@ function checkTemplate(nbt) {
     callers: callers.map(c => ({ blockPos: c.blockPos, health: c.extra.Health })),
     thrasher: { blockPos: thrasher.blockPos, health: thrasher.extra.Health },
     chests: chests.map(c => ({ pos: c.pos, lootTable: c.nbt.LootTable })),
-    stockedBarrels: filled.length, darkMetalInBarrels: darkMetal,
-    breedingStand: stands[0].pos, spawners: spawners.map(s => ({ pos: s.pos, current: s.nbt.SpawnData.entity.id, delay: s.nbt.Delay })),
+    stockedBarrels: filled.length, barrelItems, vanillaSites,
+    brewingStand: { pos: stands[0].pos, potions }, spawners: spawners.map(s => ({ pos: s.pos, current: s.nbt.SpawnData.entity.id, delay: s.nbt.Delay })),
   };
 }
 
@@ -253,6 +268,7 @@ function checkLootTables(jar) {
     assert.equal(t.pools.length, 1);
     const [{ rolls, bonus_rolls, entries }] = t.pools;
     const weights = Object.fromEntries(entries.map(e => [e.name, e.weight ?? 1]));
+    assert.equal(Object.keys(weights).length, entries.length, 'Duplicate loot entry');
     const total = Object.values(weights).reduce((a, b) => a + b, 0);
     assert.deepEqual(rolls, expectedRolls);
     assert.deepEqual(bonus_rolls, expectedBonus);
@@ -277,9 +293,32 @@ function checkLootTables(jar) {
   assert.equal(l3.weights[NS + ':death_totem'], 4);
   assert.equal(l3.weights[NS + ':dark_rod'], 17);
   assert.equal(l3.weights[NS + ':seedof_chaos'], 35);
-  const reaper = l3.entries.find(e => e.name === NS + ':great_reaper_axe');
-  assert.ok(reaper.functions.some(f => f.function === 'enchant_with_levels'));
+  for (const item of ['nightmare_scythe', 'great_reaper_axe', 'dark_ritual_dagger', 'skullbreaker_hammer']) {
+    assert.deepEqual(l3.entries.find(e => e.name === NS + ':' + item), {
+      type: 'minecraft:item', name: NS + ':' + item, weight: 1,
+      functions: [{ function: 'set_count', count: { min: 0, max: 1 } },
+        { function: 'enchant_with_levels', treasure: true, levels: { min: 25, max: 35 } }],
+    });
+  }
   return { basic_chest: basic, chest_level_1: l1, chest_level_2: l2, chest_level_3: l3 };
+}
+
+// 只核对 BiC 自带实体表。事件、其他模组注入和最终掉落另验。
+const STAGE2_TABLE = 'data/' + NS + '/loot_tables/entities/supreme_bonescaller_stage_2.json';
+function checkBossLoot(jar) {
+  const loot = JSON.parse(jar.read(STAGE2_TABLE));
+  const item = (id, weight, min = 1, max = 1) => ({
+    type: 'minecraft:item', name: id.includes(':') ? id : NS + ':' + id, weight,
+    functions: [{ function: 'set_count', count: { min, max } }],
+  });
+  assert.equal(loot.type, 'minecraft:entity');
+  assert.equal(loot.functions, undefined);
+  assert.deepEqual(loot.pools, [
+    [item('minecraft:bone', 100, 1, 3), item('shattered_skull', 25)],
+    [item('seedof_chaos', 100, 1, 3), item('staff_of_magic_arrows', 20), item('death_totem', 25)],
+    [item('orbofthe_summoner', 100)], [item('spiritual_dust', 100, 2, 5)],
+  ].map(entries => ({ rolls: 1, entries })));
+  return loot.pools;
 }
 
 function checkBonescallers(api) {
@@ -293,7 +332,7 @@ function checkBonescallers(api) {
   // 普通唤骨者：生命 25、护甲 0.5、攻击 3、追踪 16。
   ordered(api.code(BONES_ND, 'createAttributes'), 'f_22279_:', 'double 0.2d', 'f_22276_:', 'double 25.0d',
     'f_22284_:', 'double 0.5d', 'f_22281_:', 'double 3.0d', 'f_22277_:', 'double 16.0d');
-  // 三个变体都持久化（removeWhenFarAway false）。
+  // 三个变体的远距清除判定均为 false。
   for (const cls of [SUP_ND, SUP_STAGE2, BONES_ND]) {
     ordered(api.code(cls, 'm_6785_'), 'iconst_0', 'ireturn');
     ordered(api.code(cls, 'm_6336_'), 'MobType.f_21641_:', 'areturn');
@@ -302,7 +341,7 @@ function checkBonescallers(api) {
   // 首领第一阶段受击：先调 BonecallerSupRanProcedure，再免疫 IN_FIRE/箭/FALL/CACTUS/DROWN/TRIDENT。
   ordered(api.code(SUP_ND, 'm_6469_'), 'BonecallerSupRanProcedure.execute:',
     'DamageTypes.f_268631_:', 'DamageSource.m_276093_:', /ifeq\s+32$/, 'iconst_0', 'ireturn',
-    'AbstractArrow', /ifeq\s+44$/, 'iconst_0', 'ireturn',
+    'DamageSource.m_7640_:', /instanceof.*AbstractArrow/, /ifeq\s+44$/, 'iconst_0', 'ireturn',
     'DamageTypes.f_268671_:', 'DamageSource.m_276093_:', /ifeq\s+56$/, 'iconst_0', 'ireturn',
     'DamageTypes.f_268585_:', 'DamageSource.m_276093_:', /ifeq\s+68$/, 'iconst_0', 'ireturn',
     'DamageTypes.f_268722_:', 'DamageSource.m_276093_:', /ifeq\s+80$/, 'iconst_0', 'ireturn',
@@ -334,26 +373,30 @@ function checkBonescallers(api) {
   // 普通唤骨者无死亡回调（常驻变体）。
   api.definesNone(BONES_ND, /^m_6667_$/);
 
-  // 仆从：骨魔 20 血/护甲 3.5/攻击 3，幼年骷髅 10 血/护甲 1/攻击 2，均不持久化。
+  // 仆从：骨魔 20 血/护甲 3.5/攻击 3，幼年骷髅 10 血/护甲 1/攻击 2，两类均未重写远距清除方法，不能推断区块卸载时消失。
   ordered(api.code(BONE_IMP_MINION, 'createAttributes'), 'f_22276_:', 'double 20.0d', 'f_22284_:', 'double 3.5d', 'f_22281_:', 'double 3.0d');
   ordered(api.code(BABY_MINION, 'createAttributes'), 'f_22276_:', 'double 10.0d', 'f_22284_:', 'dconst_1', 'f_22281_:', 'double 2.0d');
   api.definesNone(BONE_IMP_MINION, /^m_6785_$/);
   api.definesNone(BABY_MINION, /^m_6785_$/);
+
+  ordered(api.code(BABY_MINION, 'm_6075_'), 'Monster.m_6075_:', 'DecrepitSkeletonPriObnovlieniiTaktaSushchnostiProcedure.execute:');
+  ordered(api.code(BABY_TICK, 'execute'), 'm_46861_:', /ifeq\s+117$/, 'Level.m_46461_:', /ifeq\s+104$/,
+    'm_6060_:', 'm_5776_:', 'iconst_5', 'Entity.m_20254_:');
 
   // 骷髅鞭打者：50 血、护甲 8。
   ordered(api.code(THRASHER_ND, 'createAttributes'), 'f_22279_:', 'double 0.21d', 'f_22276_:', 'double 50.0d', 'f_22284_:', 'double 8.0d');
 
   return {
     bossStage1: { maxHealth: 65, armor: 5, attackDamage: 5, followRange: 15, mobType: 'UNDEAD',
-      removeWhenFarAway: false, immune: ['in_fire', 'arrow', 'fall', 'cactus', 'drown', 'trident'],
+      removeWhenFarAway: false, immune: ['in_fire', 'direct:AbstractArrow', 'fall', 'cactus', 'drown', 'trident'],
       hurtProcedure: 'BonecallerSupRanProcedure', dieCallback: false, deathTriggerTick: 30 },
     bossStage2: { maxHealth: 60, armor: 5, attackDamage: 5, followRange: 15, mobType: 'UNDEAD',
       removeWhenFarAway: false, immune: ['in_fire', 'fall', 'cactus', 'drown'],
-      hurtProcedure: 'BonecallProcedure', dieCallback: 'dismantledto_bones', rangedVulnerable: true },
+      hurtProcedure: 'BonecallProcedure', dieCallback: 'dismantledto_bones', checksAbstractArrow: false },
     caller: { maxHealth: 25, armor: 0.5, attackDamage: 3, followRange: 16, mobType: 'UNDEAD',
       removeWhenFarAway: false, immune: ['fall', 'drown'], hurtProcedure: 'BonescallerKoghdaSushchnostRanienaProcedure', dieCallback: false },
-    boneImpMinion: { maxHealth: 20, armor: 3.5, attackDamage: 3, persistent: false },
-    babySkeletonMinion: { maxHealth: 10, armor: 1, attackDamage: 2, persistent: false },
+    boneImpMinion: { maxHealth: 20, armor: 3.5, attackDamage: 3, overridesRemoveWhenFarAway: false },
+    babySkeletonMinion: { maxHealth: 10, armor: 1, attackDamage: 2, overridesRemoveWhenFarAway: false, daylightIgnitionSeconds: 5 },
     skeletonThrasher: { maxHealth: 50, armor: 8 },
   };
 }
@@ -361,44 +404,51 @@ function checkBonescallers(api) {
 function checkProcedures(api) {
   // 转阶段：生命 <= 15 → 生成 STAGE_TWO（MOB_SUMMONED）+ 丢弃旧体 + totem 音效。
   ordered(api.code(PHASE, 'execute'), 'm_21223_:', 'float 15.0f', 'fcmpg', /ifgt\s+282$/,
-    'SUPREME_BONESCALLER_STAGE_2:', 'MOB_SUMMONED:', 'EntityType.m_262496_:', 'ifnull',
+    'SUPREME_BONESCALLER_STAGE_2:', 'MOB_SUMMONED:', 'EntityType.m_262496_:', /ifnull\s+121$/,
     'm_146908_:', 'm_146922_:', 'm_5618_:', 'm_5616_:', 'm_146909_:', 'm_146926_:',
-    'm_146870_:', 'String item.totem.use');
+    /^\s*121:\s+aload\s+7$/, 'm_9236_:', 'm_5776_:', /ifne\s+137$/, 'm_146870_:', 'String item.totem.use');
   api.in(PHASE, 'execute', 'EntityType.m_262496_:', 1);
 
-  // 第一阶段受伤召唤：MAGIC_DEPLETION + 未着火 + health<=max-5 + 抗性 II 140 + 冷却 240 + 2 处骨魔。
+  // 逐个核对调用点而非只看第一个。只代表原生尝试，落点、限额和入场仍可能拒绝。
+  function summonSites(cls, child, count) {
+    const lines = api.code(cls, 'execute');
+    const hits = token => lines.filter(line => line.includes(token)).length;
+    for (const token of [child + ':', 'MOB_SUMMONED:', 'EntityType.m_262496_:', 'BlockState.m_60815_:', 'Blocks.f_50125_:'])
+      assert.equal(hits(token), count, cls + ' / ' + token);
+    ordered(lines, ...Array(count).fill(['BlockState.m_60815_:', 'Blocks.f_50125_:', child + ':',
+      'MOB_SUMMONED:', 'EntityType.m_262496_:']).flat());
+  }
+  // 第一阶段受伤召唤：无 MAGIC_DEPLETION + 未着火 + health<=max-5 + 抗性 III 140 + 冷却 240 + 2 处骨魔。
   ordered(api.code(SUP_RAN, 'execute'), 'MAGIC_DEPLETION:', 'm_21023_:', /ifne\s+908$/, 'm_6060_:', /ifne\s+908$/,
     'm_21223_:', 'm_21233_:', 'float 5.0f', 'fsub', 'fcmpg', /ifgt\s+908$/,
     'f_19606_:', /sipush\s+140$/, 'iconst_2', 'm_7292_:', 'MAGIC_DEPLETION:', /sipush\s+240$/, 'm_7292_:',
     'BONE_IMP_MINION:', 'MOB_SUMMONED:', 'EntityType.m_262496_:');
-  api.in(SUP_RAN, 'execute', 'EntityType.m_262496_:', 2);
-  api.in(SUP_RAN, 'execute', 'BONE_IMP_MINION:', 2);
+  summonSites(SUP_RAN, 'BONE_IMP_MINION', 2);
 
-  // 第二阶段受伤召唤：未着火 + 无 MAGIC_DEPLETION + health<max-5 + 抗性 III 160 + 力量 I 160 + 冷却 260 + 3 处骨魔。
+  // 第二阶段受伤召唤：未着火 + 无 MAGIC_DEPLETION + health<max-5 + 抗性 IV 160 + 力量 II 160 + 冷却 260 + 3 处骨魔。
   ordered(api.code(BONECALL, 'execute'), 'm_6060_:', /ifne\s+1205$/, 'MAGIC_DEPLETION:', 'm_21023_:', /ifne\s+1205$/,
     'm_21223_:', 'm_21233_:', 'float 5.0f', 'fsub', 'fcmpg', /ifge\s+1205$/,
     'f_19606_:', /sipush\s+160$/, 'iconst_3', 'm_7292_:', 'f_19600_:', /sipush\s+160$/, 'iconst_1', 'm_7292_:',
     'MAGIC_DEPLETION:', /sipush\s+260$/, 'm_7292_:', 'BONE_IMP_MINION:', 'MOB_SUMMONED:', 'EntityType.m_262496_:');
-  api.in(BONECALL, 'execute', 'EntityType.m_262496_:', 3);
-  api.in(BONECALL, 'execute', 'BONE_IMP_MINION:', 3);
+  summonSites(BONECALL, 'BONE_IMP_MINION', 3);
 
-  // 普通唤骨者受伤召唤：health<=max-2 + 抗性 I 100 + 冷却 160 + 2 处幼年骷髅。
+  // 普通唤骨者受伤召唤：无 MAGIC_DEPLETION + 未着火 + health<=max-2 + 抗性 II 100 + 冷却 160 + 2 处幼年骷髅。
   ordered(api.code(BONES_RAN, 'execute'), 'MAGIC_DEPLETION:', 'm_21023_:', /ifne\s+906$/, 'm_6060_:', /ifne\s+906$/,
     'm_21223_:', 'm_21233_:', 'fconst_2', 'fsub', 'fcmpg', /ifgt\s+906$/,
     'f_19606_:', /bipush\s+100$/, 'iconst_1', 'm_7292_:', 'MAGIC_DEPLETION:', /sipush\s+160$/, 'm_7292_:',
     'BABY_SKELETON_MINION:', 'MOB_SUMMONED:', 'EntityType.m_262496_:');
-  api.in(BONES_RAN, 'execute', 'EntityType.m_262496_:', 2);
-  api.in(BONES_RAN, 'execute', 'BABY_SKELETON_MINION:', 2);
+  summonSites(BONES_RAN, 'BABY_SKELETON_MINION', 2);
 
   // 第二阶段死亡：授予击杀玩家 dismantledto_bones 进度。
   ordered(api.code(STAGE2_DIE, 'execute'), 'entity/player/Player', 'ServerPlayer',
-    'String born_in_chaos_v1:dismantledto_bones', 'm_8193_:', 'm_135988_:');
+    'String born_in_chaos_v1:dismantledto_bones', 'm_8193_:', /ifne\s+164$/, 'm_135988_:');
 
   return {
+    healthSample: 'before native immunity and damage resolution',
     phase: { threshold: 15, successor: 'supreme_bonescaller_stage_2', spawnType: 'MOB_SUMMONED', discardOriginal: true },
-    stage1Hurt: { threshold: 'health <= max-5', cooldownTicks: 240, resistanceAmplifier: 2, resistanceTicks: 140, boneImps: 2 },
-    stage2Hurt: { threshold: 'health < max-5', cooldownTicks: 260, resistanceAmplifier: 3, resistanceTicks: 160, damageBoostTicks: 160, boneImps: 3 },
-    callerHurt: { threshold: 'health <= max-2', cooldownTicks: 160, resistanceAmplifier: 1, resistanceTicks: 100, babySkeletons: 2 },
+    stage1Hurt: { threshold: 'health <= max-5', cooldownTicks: 240, resistanceAmplifier: 2, resistanceLevel: 3, resistanceTicks: 140, boneImpSites: 2 },
+    stage2Hurt: { threshold: 'health < max-5', cooldownTicks: 260, resistanceAmplifier: 3, resistanceLevel: 4, damageBoostAmplifier: 1, damageBoostLevel: 2, resistanceTicks: 160, damageBoostTicks: 160, boneImpSites: 3 },
+    callerHurt: { threshold: 'health <= max-2', cooldownTicks: 160, resistanceAmplifier: 1, resistanceLevel: 2, resistanceTicks: 100, babySkeletonSites: 2 },
     stage2Death: { advancement: 'dismantledto_bones' },
   };
 }
@@ -430,7 +480,12 @@ function bridgeSources() {
   return {
     pilot: java('domain/BicPilot'),
     layout: java('content/wda/DarkTowerLayout'),
-    route: java('content/wda/DarkTowerRoute'),
+    job: java('content/wda/WdaBuildJob'),
+    phaseMixin: java('mixin/BonescallerPhaseMixin'),
+    summonMixin: java('mixin/TowerSummonsMixin'),
+    mixins: JSON.parse(fs.readFileSync(path.join(root, 'resources/expedition_bridge.mixins.json'), 'utf8')).mixins,
+    roster: JSON.parse(fs.readFileSync(path.join(root, 'resources/data/expedition_bridge/expedition_dungeons/settings.json'), 'utf8')).respawn_roster,
+    census: java('portal/PocketCensus'),
     boss: java('domain/BossEncounter'),
     phaseGate: java('domain/BossPhaseGate'),
     defeat: java('portal/BossDefeatEvents'),
@@ -459,18 +514,53 @@ function checkBridge(src) {
   assert.ok(src.boss.includes('TOWER_CALLER="born_in_chaos_v1:supreme_bonescaller_not_despawn"'));
   assert.ok(src.boss.includes('STAGE_TWO="born_in_chaos_v1:supreme_bonescaller_stage_2"'));
   assert.ok(src.boss.includes('TOWER_ID="bic_dark_tower_supreme"'));
-  // 致命伤不跳阶段；最终死亡只在第二阶段且 KILLED+dead 时记录。
-  assert.ok(src.defeat.includes('preventSkippedPhase'));
-  assert.ok(src.defeat.includes('event.setCanceled(true)'));
-  assert.ok(src.defeat.includes('health.accept(1f)'));
-  assert.ok(src.defeat.includes('towerTerminal'));
-  assert.ok(src.defeat.includes('recordBossDefeat'));
+  // 源码契约。实际注入和实例状态必须在隔离世界复验。
+  assert.ok(src.job.includes('tower.boss().equals(spawn)') && src.job.includes('BossDefeatEvents.bindTower(boss,portal)'));
+  assert.ok(src.mixins.includes('BonescallerPhaseMixin') && src.mixins.includes('TowerSummonsMixin'));
+  assert.ok(src.phaseMixin.includes(PHASE) && src.phaseMixin.includes('at=@At("HEAD"),cancellable=true')
+    && src.phaseMixin.includes('if(BossDefeatEvents.transition(entity))ci.cancel()'));
+  for (const cls of [SUP_RAN, BONECALL, BONES_RAN]) assert.ok(src.summonMixin.includes(cls));
+  assert.equal(src.summonMixin.split('returnTowerSummons.spawn(type,level,pos,reason,parent);').length - 1, 2);
+  // 首阶段致命伤需要可解析的归属。替换时须确认世界中的同一对象存活。
+  for (const part of [
+    'interceptDeath(event,owner(level,mob,mob.getPersistentData().getCompound(KEY))!=null,mob::setHealth)',
+    'if(!owned||event.isCanceled())return;event.setCanceled(true);health.accept(1f);',
+    'if(p==null)returntrue;if(replace(',
+    'child->level.getEntity(child.getUUID()),Entity::isAlive,mob::discard',
+    'if(BossPhaseGate.retryBlocked(tag.getLong("RetryAfter"),now))returnfalse;',
+    'tag.putLong("RetryAfter",BossPhaseGate.nextRetry(now));Tchild=spawn.get();',
+    'if(child==null||lookup.apply(child)!=child||!alive.test(child))returnfalse;retire.run();',
+    'mob.getRemovalReason()!=Entity.RemovalReason.KILLED',
+    'BossEncounter.towerTerminal(root,type(mob),true,mob.isDeadOrDying())',
+    'if(terminal&&p.recordBossDefeat(',
+    'p.defeatedBosses().contains(BossEncounter.TOWER_ID))event.setCanceled(true)',
+  ]) assert.ok(src.defeat.includes(part), part);
+  assert.ok(src.boss.includes('returnTOWER_CALLER.equals(root)&&STAGE_TWO.equals(current)&&killed&&dead;'));
   // 召唤归属：bonescaller_not_despawn→幼年骷髅仆从，首领两阶段→骨魔仆从。
   assert.ok(src.summons.includes('case"born_in_chaos_v1:bonescaller_not_despawn"->PocketPopulation.BABY.equals(child)'));
   assert.ok(src.summons.includes('caseBossEncounter.TOWER_CALLER,BossEncounter.STAGE_TWO->PocketPopulation.IMP.equals(child)'));
+  for (const part of [
+    'if(from==null||from!=to)returnAction.REJECT;',
+    'if(!fits(from.destination().bounds(),box)||!level.hasChunkAt(pos)||!level.noCollision(box))returnnull;',
+    'putUUID(PARENT,parent.getUUID())', 'putUUID(INSTANCE,from.id())',
+    'level.getEntity(added.getUUID())==added?added:null',
+  ]) assert.ok(src.summons.includes(part), part);
   // 受管子体：骨魔+蝇蛆，幼年骷髅仆从仅塔内。
   assert.ok(src.population.includes('CHILDREN=Set.of(IMP,"born_in_chaos_v1:maggot")'));
   assert.ok(src.population.includes('managedChild(id)||tower&&BABY.equals(id.toString())'));
+  assert.ok(src.guard.includes('if(event.loadedFromDisk()||!(event.getLevel()instanceofServerLevellevel)'));
+  assert.ok(src.guard.includes('if(!roster.filtersPocket(tier,door,content))return;'));
+  assert.ok(src.guard.includes('PocketPopulation.limit(PocketCensus.get(level,portal).count(id),roster.capsFor(door,content),tier,id,true)'));
+  assert.ok(src.guard.includes('PocketCensus.removed(mob.getUUID())') && src.guard.includes('PocketCensus.reset();summons.endTick();'));
+  assert.ok(src.census.includes('entry.population().remove(uuid)') && src.census.includes('TowerSummons.summoned(mob)'));
+  assert.ok(src.population.includes('if(child&&count.summons()>=caps.maxSummons())returnVote.SUMMON_CAP;'));
+  assert.ok(src.population.includes('if(count.total()>=caps.tierLimit(tier))returnVote.TOTAL_CAP;'));
+  assert.ok(src.roster.pocket_by_tier[5].length > 0);
+  assert.ok(src.pilot.includes('this.id="expedition_bridge:acceptance/"+gate;'));
+  assert.equal(src.roster.by_content?.['expedition_bridge:acceptance/bic_dark_tower_v'], undefined);
+  const cap = src.roster.respawn_cap;
+  assert.equal(cap.max_summons, 4);
+  assert.equal(cap.per_tier[5], 20);
   // 原笼：仅幼年骷髅与衰朽骷髅两处 BiC 笼适配。
   assert.ok(src.cageSite.includes('BABY(BicPilot.DARK_TOWER,14,2,12,"baby_skeleton",null)'));
   assert.ok(src.cageSite.includes('DECREPIT(BicPilot.DARK_TOWER,6,9,8,"decrepit_skeleton",null)'));
@@ -479,6 +569,7 @@ function checkBridge(src) {
     template: 'born_in_chaos_v1:dark_tower', phaseThreshold: 15, retryTicks: 20,
     managedSummonChildren: ['born_in_chaos_v1:bone_imp_minion', 'born_in_chaos_v1:maggot'],
     towerOnlyChild: 'born_in_chaos_v1:baby_skeleton_minion',
+    defaultAdmission: { loadedOnly: true, sharedSummons: cap.max_summons, tier5Total: cap.per_tier[5], recheckDiskJoins: false },
     adaptedCages: ['baby_skeleton', 'decrepit_skeleton'],
   };
 }
@@ -517,7 +608,7 @@ function scan(bicFile, srgFile, manifest) {
   const bridge = checkBridge(bridgeSources());
 
   return {
-    schema: 1,
+    schema: 2,
     title: 'BiC 1.7.5 黑暗塔（dark_tower）离线兼容审查',
     date: '2026-12-16',
     scope: 'offline, original resources + NBT + javap + bridge source, no live world',
@@ -528,6 +619,7 @@ function scan(bicFile, srgFile, manifest) {
     ],
     fingerprints: {
       template: sha(jar.read(templateFile)),
+      stage2Table: sha(jar.read(STAGE2_TABLE)),
       basicChest: sha(jar.read('data/minecraft/loot_tables/chests/basic_chest.json')),
       chestLevel1: sha(jar.read('data/minecraft/loot_tables/chests/chest_level_1.json')),
       chestLevel2: sha(jar.read('data/minecraft/loot_tables/chests/chest_level_2.json')),
@@ -536,23 +628,23 @@ function scan(bicFile, srgFile, manifest) {
     },
     structureChain: structure,
     template: { ...template, sha256: sha(jar.read(templateFile)) },
-    loot,
+    loot, stage2LootPools: checkBossLoot(jar),
     bonescallers,
     procedures,
     forge, pocket,
     bridge,
     bytecodeReference: { srg: SRG },
     risks: [
-      { id: 'R1', area: '转阶段', text: '原生过程 spawn STAGE_TWO 失败仍丢弃旧体；桥接 Mixin 只在继承者确认入场后才放行旧体退场，需实机确认 spawn 失败时旧体保留与 20 刻重试。' },
-      { id: 'R2', area: '转阶段边界', text: 'transition 在 owner 无法解析时 cancel 原生换形但不生成继承者，首领可能卡在第一阶段生命 <= 15 不转阶段，需实机覆盖目录缺失场景。' },
-      { id: 'R3', area: '远程免疫', text: '第一阶段免疫箭与三叉戟，第二阶段不再免疫；远程打法只在第二阶段生效，需实机确认换形前后伤害类型变化。' },
-      { id: 'R4', area: '受伤召唤', text: '三个受伤过程阈值不同（首阶段 <= max-5、二阶段 < max-5、普通唤骨者 <= max-2），冷却由 MAGIC_DEPLETION 效果管理，桥接只重定向 spawn 不改阈值。' },
-      { id: 'R5', area: '子体', text: '骨魔与幼年骷髅仆从均不持久化，远离消失；桥接只在加载时计数，卸载不释放受管名额。' },
-      { id: 'R6', area: '资源', text: '顶层 chest_level_3 含暗金属堆、死亡图腾、暗棒与四把附魔武器，木桶另有 3 块暗金属片，需按五级门槛与跨等级清单核对越级。' },
+      { id: 'R1', area: '转阶段', text: '原生服务端 spawn 返回 null 仍丢弃旧体。桥接核对继承者存活与世界登记对象，普通失败保留旧体，最早 20 刻后可重试。' },
+      { id: 'R2', area: '归属', text: '已追踪且达到阈值时，归属校验失败会阻止换形。归属失效期间不兜底致命伤。仍须实测恢复和异常死亡。' },
+      { id: 'R3', area: '伤害', text: '第一阶段检查直接来源 AbstractArrow 和 trident，第二阶段无这两项显式检查。其他远程来源需分别验证。' },
+      { id: 'R4', area: '受击召唤', text: '读取本次结算前生命，原生效果先于召唤。三个过程分别有 2、3、2 处召唤调用，实到受空间和共享额度限制。' },
+      { id: 'R5', area: '子体', text: '离场移出已加载计数，读档跳过新召唤准入，重新加载的活体可再计入。幼年骷髅仆从有日照点燃路径，默认口袋固定时间阻断 isDay。' },
+      { id: 'R6', area: '资源', text: '两只三级表箱各有四件权重 1、数量 0~1 的附魔装备候选。另有固定木桶、酿造台与独立的二阶段实体表。验收门等级不锁定正式等级。' },
     ],
     pending: [
-      '固定门实测放置、登塔与返回', '转阶段 spawn 失败重试与 owner 缺失卡死',
-      '第一阶段远程免疫与第二阶段易伤', '受伤召唤实际入场、冷却与子体额度',
+      '固定门实测放置、登塔与返回', '换形失败重试、归属恢复与致命伤',
+      '两阶段箭类、三叉戟与其他来源对照', '受伤召唤实际入场、冷却与子体额度',
       '两处 BiC 笼与其余六笼实际激活', '九箱取用、重入重启不刷新与多人一致性',
     ],
   };
@@ -578,4 +670,4 @@ if (require.main === module) {
     '| chests:', result.template.chests.length, '| spawners:', result.template.spawners.length, '| risks:', result.risks.length);
 }
 
-module.exports = { checkPocket, checkStructureChain, checkTemplate, checkLootTables, checkBonescallers, checkProcedures, checkForge, bridgeSources, checkBridge, SRG, BIC_CLASSES, FORGE_CLASSES, scan, sources, REPORT };
+module.exports = { checkBossLoot, checkPocket, checkStructureChain, checkTemplate, checkLootTables, checkBonescallers, checkProcedures, checkForge, bridgeSources, checkBridge, SRG, BIC_CLASSES, FORGE_CLASSES, scan, sources, REPORT };
