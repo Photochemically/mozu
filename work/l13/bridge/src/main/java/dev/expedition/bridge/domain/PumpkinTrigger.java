@@ -40,13 +40,18 @@ public final class PumpkinTrigger {
     }
 
     public PumpkinTrigger(PortalRecord.Site site,int pocket,State state,Claim claim,java.util.List<PumpkinChain.Entry> saved) {
+        this(site,pocket,state,claim,saved,PumpkinMinions.History.EMPTY);
+    }
+
+    public PumpkinTrigger(PortalRecord.Site site,int pocket,State state,Claim claim,java.util.List<PumpkinChain.Entry> saved,
+                          PumpkinMinions.History history) {
         this.site=Objects.requireNonNull(site);
         this.pocket=pocket;
         this.state=Objects.requireNonNull(state);
         if((state==State.ARMED)!=(claim==null))throw new IllegalArgumentException("Inconsistent pumpkin claim");
         this.claim=claim;
-        if(state==State.JOINED)chain=new PumpkinChain(claim,saved);
-        else if(!saved.isEmpty())throw new IllegalArgumentException("Unconfirmed pumpkin phase chain");
+        if(state==State.JOINED)chain=new PumpkinChain(claim,saved,history);
+        else if(!saved.isEmpty() || !history.equals(PumpkinMinions.History.EMPTY))throw new IllegalArgumentException("Unconfirmed pumpkin phase chain");
     }
 
     public static boolean pilot(PortalRecord portal) {
@@ -84,7 +89,7 @@ public final class PumpkinTrigger {
     public boolean reserved(UUID id) {
         if(claim==null)return false;
         if(claim.entity().equals(id))return true;
-        return chain!=null && chain.entries().stream().anyMatch(e->e.entity().equals(id));
+        return chain!=null && (chain.minions().get(id)!=null || chain.entries().stream().anyMatch(e->e.entity().equals(id)));
     }
 
     /** Only after a world lookup of the marked, living entity in its original pocket. */

@@ -13,7 +13,7 @@ import static dev.expedition.bridge.domain.PumpkinTrigger.Branch.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PumpkinChainTest {
-    private static class World implements Admission {
+    static class World implements Admission {
         PortalRecord p;
         final List<CompoundTag> writes=new ArrayList<>();
         final List<Entry> calls=new ArrayList<>();

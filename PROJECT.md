@@ -6,7 +6,7 @@
 
 2026-12-16 [外部建筑试点](work/l13/EXTERNAL_STRUCTURES.md)用独立来源标识 `BIC` 和 `APOTHEOSIS` 复用现有结构队列、口袋预留、首次放置和外围返回流程。平原马戏商队、猎犬丘、平原瞭望塔、平原黑暗塔与地狱南瓜共用模板指纹、原始注册名和实体位置核对。每扇验收门单独绑定结构、等级和布局，两种塔共用宝箱、木桶与刷怪笼检查，各自验证楼梯。黑暗塔首次放置时为常驻高阶唤骨者绑定独立遭遇，沿用转阶段和完成记录，受伤召唤按实例核对归属和额度。神化四塔通过独立验收门接入，每座塔都在自己的模板副本上调用原宝石处理器。方块分区块放置，四个展示框在通路通过后统一挂载。正式目录拒绝两类试点。[其他建筑迁移审查](work/l13/structure-review/REPORT.md)在桥接之外读取原件、比对结构链并核对实际调用。[地狱南瓜审查](work/l13/pumpkin-review/REPORT.md)覆盖玩家与机械手破坏、转化药剂改召领主、爵士阶段和原生结算。[领主原件审查](work/l13/pumpkin-lord-review/REPORT.md)单列阶段、召唤分流、范围效果、地形和掉落。爵士与领主共用祭坛，按各自分支核对后继实体。[建筑刷怪审查](work/l13/structure-spawn-review/REPORT.md)另查 Forge 与神化的刷怪笼执行流程、实际注册谓词、DD 群系和 BiC 条件。清单区分首次尝试和延迟重置候选。审查结论不会改变游戏配置。WDA、原生房间、自然入口与主世界结构生成策略保持原状。
 
-[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar)保留原件，单独扩大草地战斗场地。仅固定工程实例在 `PortalRecord` 内保存可选的 `PumpkinTrigger`。两个 BiC 回调共用同一处祭坛、触发分支和首个实体 UUID，移除前写入记录，服务器核实入场后才记为 `JOINED`。不靠进度或首次召唤推定击败，不改原生战利品。分支确认后由 `PumpkinChain` 在原生换形前登记四个后继角色，`PumpkinPhases` 验证同一口袋的父代、成员身份和服务端实际入列。两次换形各保留原阈值和后续回调。仆从、跨袋位移、环境保护与最终结算待接。
+[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar)保留原件，单独扩大草地战斗场地。仅固定工程实例在 `PortalRecord` 内保存可选的 `PumpkinTrigger`。两个 BiC 回调共用同一处祭坛、触发分支和首个实体 UUID，移除前写入记录，服务器核实入场后才记为 `JOINED`。不靠进度或首次召唤推定击败，不改原生战利品。分支确认后由 `PumpkinChain` 在原生换形前登记四个后继角色，`PumpkinPhases` 验证同一口袋的父代、成员身份和服务端实际入列。两次换形各保留原阈值和后续回调。[仆从归属与限额](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)由同一实例的 `PumpkinMinions` 记录，仅在六个原过程按真实父代接入。存档扩展可选的 `PumpkinTrigger.Minions`，旧档不收编既有实体。跨袋位移、环境保护与最终结算待接。
 
 [农场与墓碑审查](work/l13/farm-grave-review/REPORT.md)单独追踪模板实体、触发召唤、进度、固定容器和条件掉落。当前保留主世界生成。`OverworldSpawnGuard` 限制自然敌怪，着火和掘土引发的 `MOB_SUMMONED` 需单独评估。
 
