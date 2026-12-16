@@ -59,6 +59,18 @@ public final class StateAuditSnapshot {
                     altar.addProperty("rootType",trigger.claim().branch().root);
                     altar.addProperty("rootUuid",trigger.claim().entity().toString());
                 }
+                var stages=new JsonArray();
+                if(trigger.chain()!=null)for(var entry:trigger.chain().entries()) {
+                    var stage=new JsonObject();
+                    stage.addProperty("role",entry.role().name());
+                    stage.addProperty("type",trigger.chain().type(entry.role()));
+                    stage.addProperty("parentUuid",entry.parent().toString());
+                    stage.addProperty("entityUuid",entry.entity().toString());
+                    stage.addProperty("attempts",entry.attempts());
+                    stage.addProperty("status",entry.status().name());
+                    stages.add(stage);
+                }
+                altar.add("stageAdmissions",stages);
                 row.add("pumpkinTrigger",altar);
             }
             var cfg=p.encounterConfig();

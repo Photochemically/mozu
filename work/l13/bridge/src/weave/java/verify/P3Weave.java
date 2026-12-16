@@ -96,6 +96,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             var explosion=provider.getClassNode("fuzs.mutantmonsters.world.level.MutatedExplosion");
             requireOrder(explosion,"m_46061_","m_46081_","onExplosionDetonate");
         }
+        verifyPumpkins(provider,tx,env,bic,named);
         int total=0;
         for(var item:checks.entrySet()){
             var cls=provider.getClassNode(item.getKey(),false);
@@ -155,6 +156,45 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             System.out.println("WOVEN "+item.getKey()+" calls="+expected);
         }
         System.out.println((named?"P3 named lightning verified ":"P3 verified ")+checks.size()+" targets, "+total+" calls");
+    }
+
+    /** The named control renames only the two invocation targets on copies of the pinned BiC nodes. */
+    private static void verifyPumpkins(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
+                                       String bic,boolean named)throws Exception {
+        String discard=named?"discard":"m_146870_",spawn=named?"spawn":"m_262496_";
+        String child=named?"expedition$splitChildDev":"expedition$splitChild";
+        for(String procedure:List.of("SerPumpkinheadG","WithoutHorseP",
+                "LordPumpkinheadPriObnovlieniiTikaSushchnosti","LordPumpkinheadTic")) {
+            String name=bic+"procedures."+procedure+"Procedure";
+            var cls=provider.getClassNode(name,false);
+            var method=cls.methods.stream().filter(m->m.name.equals("execute")).findFirst().orElseThrow();
+            requireOrder(cls,"execute","m_21223_","m_146870_","m_262496_","m_262496_");
+            if(named)for(var i:method.instructions)if(i instanceof MethodInsnNode c) {
+                if(c.name.equals("m_146870_"))c.name=discard;
+                if(c.name.equals("m_262496_"))c.name=spawn;
+            }
+            if(!tx.transformClass(env,name,cls))throw new AssertionError("No transformation "+name);
+            requireOrder(cls,"execute","m_21223_","expedition$prepareSplit",discard,child,child);
+            requireOrder(cls,"expedition$prepareSplit","allowDiscard","cancel");
+            requireOrder(cls,child,"nativeResult");
+            int gates=0,children=0;
+            for(var m:cls.methods) {
+                if(m.name.contains("expedition$") || m.name.equals("execute"))
+                    new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
+                if(!m.name.equals("execute"))continue;
+                for(var i:m.instructions)if(i instanceof MethodInsnNode c) {
+                    if(c.name.equals(spawn))throw new AssertionError("Unmanaged pumpkin spawn "+name);
+                    if(!c.name.contains("expedition$"))continue;
+                    if(!c.owner.equals(cls.name) || cls.methods.stream().noneMatch(h->h.name.equals(c.name) && h.desc.equals(c.desc)))
+                        throw new AssertionError("Missing handler "+c.name);
+                    if(c.name.endsWith("expedition$prepareSplit"))gates++;
+                    else if(c.name.endsWith(child))children++;
+                    else throw new AssertionError("Unexpected hook "+c.name);
+                }
+            }
+            if(gates!=1 || children!=2)throw new AssertionError("Incomplete pumpkin hooks "+name);
+        }
+        System.out.println("Pumpkin splits "+(named?"named control":"SRG")+" verified 4 targets, 12 calls");
     }
 
     private static void requireOrder(ClassNode cls,String method,String... calls) {
