@@ -1,0 +1,347 @@
+{
+ "schema": 1,
+ "generatedAt": "2026-12-16T15:58:18.057Z",
+ "jars": {
+  "apotheosis": {
+   "sha256": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+   "ok": true
+  },
+  "placebo": {
+   "sha256": "1cdf906cfbcbb5e5be2ef1bb721f79a24b01bd2ac559c8cdbfb7693f62421571",
+   "ok": true
+  },
+  "dungeons_arise": {
+   "sha256": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+   "ok": true
+  }
+ },
+ "globalLootModifiers": {
+  "replace": false,
+  "order": [
+   "apotheosis:affix_conversion",
+   "apotheosis:affix_loot",
+   "apotheosis:gems",
+   "apotheosis:affix_hook",
+   "apotheosis:warden_tendril"
+  ],
+  "types": {
+   "apotheosis:affix_conversion": "apotheosis:affix_conversion",
+   "apotheosis:affix_loot": "apotheosis:affix_loot",
+   "apotheosis:gems": "apotheosis:gems",
+   "apotheosis:affix_hook": "apotheosis:affix_hook",
+   "apotheosis:warden_tendril": "apotheosis:warden_tendril"
+  }
+ },
+ "configDefaults": {
+  "affixItemRules": [
+   {
+    "domain": "minecraft",
+    "regex": "chests.*",
+    "chance": 0.35
+   },
+   {
+    "domain": null,
+    "regex": ".*chests.*",
+    "chance": 0.3
+   },
+   {
+    "domain": "twilightforest",
+    "regex": "structures.*",
+    "chance": 0.3
+   }
+  ],
+  "gemRules": [
+   {
+    "domain": "minecraft",
+    "regex": "chests.*",
+    "chance": 0.25
+   },
+   {
+    "domain": null,
+    "regex": ".*chests.*",
+    "chance": 0.2
+   },
+   {
+    "domain": "twilightforest",
+    "regex": "structures.*",
+    "chance": 0.2
+   }
+  ],
+  "convertRules": [
+   {
+    "domain": null,
+    "regex": ".*blocks.*",
+    "chance": 0
+   },
+   {
+    "domain": null,
+    "regex": ".*",
+    "chance": 0.35
+   }
+  ],
+  "convertRarities": {
+   "minecraft:overworld": "common..rare",
+   "minecraft:the_nether": "uncommon..epic",
+   "minecraft:the_end": "rare..mythic",
+   "twilightforest:twilight_forest": "uncommon..epic"
+  },
+  "gemDimRarities": {
+   "minecraft:overworld": "common..mythic",
+   "minecraft:the_nether": "uncommon..mythic",
+   "minecraft:the_end": "rare..mythic",
+   "twilightforest:twilight_forest": "uncommon..mythic"
+  },
+  "randomAffixChance": 0.075,
+  "gemDropChance": 0.045
+ },
+ "bytecode": {
+  "forge": {
+   "appliedOncePerTopLevelTable": true,
+   "queriedLootTableIsTopLevel": true,
+   "subTablesRolledRawWithoutSeparateModifiers": true
+  },
+  "modifierOrder": [
+   "affix_conversion",
+   "affix_loot",
+   "gems",
+   "affix_hook",
+   "warden_tendril"
+  ],
+  "convert": {
+   "perItem": true,
+   "requiresPlayer": false,
+   "luck": "context.getLuck()",
+   "dimClamp": "AFFIX_CONVERT_RARITIES.get(dimension)",
+   "skipsNonCategorized": true,
+   "skipsAlreadyAffixed": true,
+   "firstMatchingRuleWins": true
+  },
+  "affixItem": {
+   "perTable": true,
+   "requiresPlayer": true,
+   "luck": "player.getLuck()",
+   "picksFromAffixLootRegistry": true,
+   "marksApothRchest": true,
+   "firstMatchingRuleWins": true
+  },
+  "gem": {
+   "perTable": true,
+   "requiresPlayer": true,
+   "luck": "context.getLuck()",
+   "dimFilter": "IDimensional.matches(level)",
+   "dimRarity": "GEM_DIM_RARITIES.get(dimension)",
+   "firstMatchingRuleWins": true
+  },
+  "affixHook": {
+   "onlyWithTool": true,
+   "noopForChests": true
+  }
+ },
+ "gems": {
+  "total": 21,
+  "core": 13,
+  "dimSpecific": 8,
+  "pocketCandidates": 13
+ },
+ "affixLootEntries": {
+  "total": 100,
+  "dimensionless": 0,
+  "pocketCandidates": 0
+ },
+ "wdaTables": {
+  "merchant_campsite": {
+   "dungeons_arise:chests/merchant_campsite/merchant_campsite_map": {
+    "tableId": "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+    "pools": 6,
+    "itemEntryCount": 15,
+    "subTables": [
+     "minecraft:chests/village/village_weaponsmith"
+    ],
+    "categorizableItems": [
+     "minecraft:leather_boots",
+     "minecraft:leather_chestplate",
+     "minecraft:leather_helmet",
+     "minecraft:leather_leggings"
+    ]
+   },
+   "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply": {
+    "tableId": "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply",
+    "pools": 3,
+    "itemEntryCount": 12,
+    "subTables": [],
+    "categorizableItems": []
+   },
+   "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent": {
+    "tableId": "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+    "pools": 5,
+    "itemEntryCount": 10,
+    "subTables": [
+     "minecraft:chests/village/village_armorer"
+    ],
+    "categorizableItems": [
+     "minecraft:bow",
+     "minecraft:iron_pickaxe"
+    ]
+   }
+  },
+  "monastery": {
+   "dungeons_arise:chests/monastery/monastery_barrels": {
+    "tableId": "dungeons_arise:chests/monastery/monastery_barrels",
+    "pools": 2,
+    "itemEntryCount": 13,
+    "subTables": [
+     "minecraft:chests/village/village_butcher",
+     "minecraft:chests/village/village_fisher"
+    ],
+    "categorizableItems": []
+   },
+   "dungeons_arise:chests/monastery/monastery_bridges": {
+    "tableId": "dungeons_arise:chests/monastery/monastery_bridges",
+    "pools": 3,
+    "itemEntryCount": 17,
+    "subTables": [
+     "minecraft:chests/village/village_plains_house"
+    ],
+    "categorizableItems": [
+     "minecraft:crossbow",
+     "minecraft:leather_boots",
+     "minecraft:leather_chestplate",
+     "minecraft:leather_helmet",
+     "minecraft:leather_leggings"
+    ]
+   },
+   "dungeons_arise:chests/monastery/monastery_map": {
+    "tableId": "dungeons_arise:chests/monastery/monastery_map",
+    "pools": 2,
+    "itemEntryCount": 8,
+    "subTables": [],
+    "categorizableItems": []
+   }
+  },
+  "thornborn_towers": {
+   "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels": {
+    "tableId": "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+    "pools": 4,
+    "itemEntryCount": 26,
+    "subTables": [],
+    "categorizableItems": [
+     "minecraft:chainmail_boots",
+     "minecraft:chainmail_chestplate",
+     "minecraft:chainmail_helmet",
+     "minecraft:chainmail_leggings",
+     "minecraft:crossbow"
+    ]
+   },
+   "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms": {
+    "tableId": "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+    "pools": 4,
+    "itemEntryCount": 18,
+    "subTables": [],
+    "categorizableItems": [
+     "minecraft:chainmail_boots",
+     "minecraft:chainmail_chestplate",
+     "minecraft:chainmail_helmet",
+     "minecraft:chainmail_leggings"
+    ]
+   },
+   "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms": {
+    "tableId": "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms",
+    "pools": 4,
+    "itemEntryCount": 17,
+    "subTables": [],
+    "categorizableItems": [
+     "minecraft:chainmail_boots",
+     "minecraft:chainmail_chestplate",
+     "minecraft:chainmail_helmet",
+     "minecraft:chainmail_leggings"
+    ]
+   },
+   "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure": {
+    "tableId": "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+    "pools": 6,
+    "itemEntryCount": 16,
+    "subTables": [
+     "minecraft:chests/simple_dungeon"
+    ],
+    "categorizableItems": [
+     "minecraft:bow",
+     "minecraft:crossbow",
+     "minecraft:iron_boots",
+     "minecraft:iron_chestplate",
+     "minecraft:iron_helmet"
+    ]
+   }
+  }
+ },
+ "vanillaControl": {
+  "minecraft:chests/simple_dungeon": {
+   "tableId": "minecraft:chests/simple_dungeon",
+   "pools": 3,
+   "itemEntryCount": 25,
+   "subTables": [],
+   "categorizableItems": []
+  },
+  "minecraft:chests/village/village_weaponsmith": {
+   "tableId": "minecraft:chests/village/village_weaponsmith",
+   "pools": 1,
+   "itemEntryCount": 17,
+   "subTables": [],
+   "categorizableItems": [
+    "minecraft:iron_boots",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_helmet",
+    "minecraft:iron_leggings",
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_sword"
+   ]
+  }
+ },
+ "analysis": {
+  "sampleWdaTable": "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+  "affixItem": {
+   "ruleForWda": {
+    "domain": null,
+    "regex": ".*chests.*",
+    "chance": 0.3
+   },
+   "ruleForVanilla": {
+    "domain": "minecraft",
+    "regex": "chests.*",
+    "chance": 0.35
+   },
+   "pocketEntriesAvailable": 0,
+   "injectsInPocket": false
+  },
+  "convert": {
+   "ruleForWda": {
+    "domain": null,
+    "regex": ".*",
+    "chance": 0.35
+   },
+   "ruleForBlockDrop": {
+    "domain": null,
+    "regex": ".*blocks.*",
+    "chance": 0
+   },
+   "pocketClamp": null
+  },
+  "gem": {
+   "ruleForWda": {
+    "domain": null,
+    "regex": ".*chests.*",
+    "chance": 0.2
+   },
+   "ruleForVanilla": {
+    "domain": "minecraft",
+    "regex": "chests.*",
+    "chance": 0.25
+   },
+   "pocketCandidates": 13,
+   "pocketClamp": null
+  },
+  "tierDistinguishableByDimension": false,
+  "pocketListedInConvertRarities": false,
+  "pocketListedInGemRarities": false
+ },
+ "pocketDimension": "dimdoors:dungeon_pockets"
+}
