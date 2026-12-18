@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "items": {
+    "minecraft:netherite_ingot": {
+      "value": 40,
+      "reason": "4 碎片和 4 金锭合成。这里只按碎片稀缺度计 40，完整投入按基准价另算为 64。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:netherite_ingot"
+      ]
+    },
+    "minecraft:ancient_debris": {
+      "value": 10,
+      "reason": "原版熔炼或高炉产 1 碎片。沉浸工程电弧炉可得 2 碎片，另作高阶工艺对照，不叠加两条路线。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:netherite_scrap",
+        "minecraft:netherite_scrap_from_blasting",
+        "immersiveengineering:arcfurnace/netherite_scrap"
+      ]
+    },
+    "minecraft:netherite_scrap": {
+      "value": 10,
+      "reason": "每锭使用 4 份碎片，暂按稀缺投入分摊，每份 10 分。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:netherite_ingot"
+      ]
+    },
+    "minecraft:iron_block": {
+      "value": 36,
+      "reason": "9 铁锭按每锭 4 分折算。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:iron_block"
+      ]
+    },
+    "minecraft:crying_obsidian": {
+      "value": 4,
+      "reason": "重生锚需 6 哭泣黑曜石和 3 萤石块。亦见猪灵以物易物，按建材用途暂估。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:respawn_anchor",
+        "minecraft:gameplay/piglin_bartering"
+      ]
+    },
+    "minecraft:gilded_blackstone": {
+      "value": 12,
+      "reason": "机械动力粉碎保底 18 金粒，可合为 2 金锭。按两锭计，忽略概率副产物。神化附魔模块也用作二级装置材料。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "create:crushing/gilded_blackstone",
+        "minecraft:gold_ingot_from_nuggets",
+        "apotheosis:rectifier_t2"
+      ]
+    },
+    "minecraft:magma_cream": {
+      "value": 4,
+      "reason": "烈焰粉和黏液球各一份，酿造原料按用途暂估。烈焰粉没有基准单价。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:magma_cream"
+      ]
+    },
+    "minecraft:snout_armor_trim_smithing_template": {
+      "value": 8,
+      "reason": "猪鼻纹饰按同类外观估价。已有模板加 7 钻石和 1 黑石复制，净增一张。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:snout_armor_trim_smithing_template"
+      ]
+    },
+    "minecraft:netherite_upgrade_smithing_template": {
+      "value": 16,
+      "reason": "功能性升级材料。原版四类堡垒箱均有路径。已有模板加 7 钻石和 1 下界岩可复制，净增一张。16 为用途估值，不累计首获和复制成本。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:netherite_upgrade_smithing_template",
+        "minecraft:netherite_chestplate_smithing",
+        "silentgear:coating_smithing_template"
+      ]
+    },
+    "silentgear:crimson_steel_dust": {
+      "value": 20,
+      "reason": "由深红钢锭锤制并消耗工具耐久，粉可经熔炉或高炉回到锭，按一份材料计价。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "silentgear:crimson_steel_dust",
+        "silentgear:crimson_steel_dust_smelting",
+        "silentgear:crimson_steel_dust_blasting"
+      ]
+    },
+    "minecraft:glow_berries": {
+      "value": 0.5,
+      "reason": "食物兼光源，洞穴藤蔓可再生。按普通消耗计价。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "原版洞穴藤蔓"
+      ]
+    },
+    "minecraft:rail": {
+      "value": 1,
+      "reason": "基础铁轨，6 铁锭+1 木棍→16 铁轨，可再生。按基础交通计价。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:rail"
+      ]
+    },
+    "minecraft:powered_rail": {
+      "value": 6,
+      "reason": "充能铁轨，6 金锭+1 红石+1 木棍→6。中级红石/交通。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:powered_rail"
+      ]
+    },
+    "minecraft:detector_rail": {
+      "value": 5,
+      "reason": "探测铁轨，6 铁锭+1 石压力板+1 红石→6。中级红石/交通。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:detector_rail"
+      ]
+    },
+    "minecraft:activator_rail": {
+      "value": 5,
+      "reason": "激活铁轨，6 铁锭+2 木棍+1 红石火把→6。中级红石/交通。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:activator_rail"
+      ]
+    },
+    "minecraft:torch": {
+      "value": 0.5,
+      "reason": "基础照明，1 煤+1 木棍→4 火把，可再生。按普通消耗计价。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:torch"
+      ]
+    },
+    "minecraft:eye_armor_trim_smithing_template": {
+      "value": 8,
+      "reason": "眼睛纹饰按同类外观估价。已有模板加 7 钻石和 1 末地石复制，净增一张。",
+      "sources": [
+        "minecraft:chests/stronghold_library",
+        "minecraft:eye_armor_trim_smithing_template"
+      ]
+    },
+    "silentgear:arrow": {
+      "value": null,
+      "reason": "人工制作需箭头、杆与尾羽。WDA 标签直接创建的箭缺少部件有效性证据，实际效用待定。",
+      "sources": [
+        "minecraft:arrows",
+        "silentgear:gear/arrow"
+      ]
+    },
+    "apotheosis:obsidian_arrow": {
+      "value": 1,
+      "reason": "黑曜石、木棍、羽毛制 6 支。命中实体时基础伤害参数临时乘约 1.2。村庄模块配方。",
+      "sources": [
+        "minecraft:arrows",
+        "apotheosis:fletching/obsidian_arrow"
+      ]
+    },
+    "apotheosis:broadhead_arrow": {
+      "value": 1,
+      "reason": "铁锭、木棍、羽毛制 6 支。创建投射物时附带流血效果。村庄模块配方。",
+      "sources": [
+        "minecraft:arrows",
+        "apotheosis:fletching/broadhead_arrow"
+      ]
+    },
+    "apotheosis:explosive_arrow": {
+      "value": 4,
+      "reason": "火焰弹、火药和箭制 1 支。村庄模块配方，按单支消耗暂估。",
+      "sources": [
+        "minecraft:arrows",
+        "apotheosis:fletching/explosive_arrow"
+      ]
+    },
+    "apotheosis:iron_mining_arrow": {
+      "value": 1,
+      "reason": "铁镐、木棍、羽毛制 12 支。村庄模块配方，采矿效果待实测。",
+      "sources": [
+        "minecraft:arrows",
+        "apotheosis:fletching/iron_mining_arrow"
+      ]
+    },
+    "apotheosis:diamond_mining_arrow": {
+      "value": 2,
+      "reason": "钻石镐、木棍、羽毛制 24 支。村庄模块配方，采矿效果待实测。",
+      "sources": [
+        "minecraft:arrows",
+        "apotheosis:fletching/diamond_mining_arrow"
+      ]
+    }
+  }
+}

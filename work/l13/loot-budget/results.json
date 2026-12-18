@@ -28,6 +28,7 @@
       "minecraft:totem_of_undying",
       "minecraft:wither_skeleton_skull"
     ],
+    "convertibleSources": {"silentgear:crimson_steel_dust":"silentgear:crimson_steel_ingot","minecraft:gilded_blackstone":"minecraft:gold_ingot"},
     "growth": ["enigmaticlegacy:astral_dust","kubejs:expedition_astral_fiber","kubejs:expedition_steelwoven_fiber","silentgear:crimson_steel_ingot"],
     "artifact": [
       "enigmaticlegacy:magnet_ring",
@@ -1889,6 +1890,8 @@
           }
         ]
       },
+      "silentgear:crimson_steel_dust": {"group":"growth","wdaTables":1,"lowTierDirectories":[],"paths":[]},
+      "minecraft:gilded_blackstone": {"group":"bulk","wdaTables":4,"lowTierDirectories":[],"paths":[]},
       "minecraft:diamond_block": {
         "group": "bulk",
         "wdaTables": 4,
@@ -2029,7 +2032,9 @@
             "minecraft:netherite_ingot": {"chance":0.385875,"origins":["minecraft:chests/bastion_treasure > base"]},
             "minecraft:netherite_scrap": {"chance":0.221312,"origins":["minecraft:chests/bastion_treasure > base"]},
             "minecraft:ancient_debris": {"chance":0.363944,"origins":["minecraft:chests/bastion_treasure > base"]},
-            "minecraft:netherite_upgrade_smithing_template": {"chance":1,"origins":["minecraft:chests/bastion_treasure > base"]}
+            "minecraft:netherite_upgrade_smithing_template": {"chance":1,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "silentgear:crimson_steel_dust": {"chance":0.14285714,"origins":["minecraft:chests/bastion_treasure > silentgear"]},
+            "minecraft:gilded_blackstone": {"chance":0.33668648,"origins":["minecraft:chests/bastion_treasure > base"]}
           }
         },
         {

@@ -23,6 +23,13 @@ function classifier(spec) {
     assert(/^[a-z0-9_]+:[a-z0-9_/]+$/.test(id) && !ids.has(id),'Duplicate or invalid ID '+id);
     ids.set(id,k);
   }
+  // Only reviewed direct conversions inherit a group. Charge the source once,
+  // never both the received item and hypothetical processed products.
+  for (const [source,result] of Object.entries(spec.convertibleSources)) {
+    assert(/^[a-z0-9_]+:[a-z0-9_/]+$/.test(source) && !ids.has(source),'Duplicate or invalid ID '+source);
+    assert(spec.growth.includes(result) || spec.bulk.includes(result),'Unreviewed conversion '+result);
+    ids.set(source,ids.get(result));
+  }
   for (const id of ['minecraft:map','minecraft:filled_map','minecraft:bread','minecraft:torch'])
     assert(!ids.has(id),'Protected utility '+id);
   return id => ids.get(id) ?? 'other';

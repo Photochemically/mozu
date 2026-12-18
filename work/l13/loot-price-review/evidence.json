@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "sources": {
+    "templateSources": {
+      "minecraft:chests/bastion_bridge": 0.1,
+      "minecraft:chests/bastion_hoglin_stable": 0.1,
+      "minecraft:chests/bastion_other": 0.1,
+      "minecraft:chests/bastion_treasure": 1
+    },
+    "arc": {
+      "perDebris": 2,
+      "energy": 512000,
+      "ticks": 100
+    },
+    "goldFromCrushing": 12,
+    "conditionalArrowYields": {
+      "apotheosis:obsidian_arrow": 6,
+      "apotheosis:broadhead_arrow": 6,
+      "apotheosis:explosive_arrow": 1,
+      "apotheosis:iron_mining_arrow": 12,
+      "apotheosis:diamond_mining_arrow": 24
+    }
+  },
+  "external": [
+    {
+      "id": "minecraft:netherite_ingot",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 0.45,
+      "atLeastOnce": 0.385875,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:ancient_debris",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 0.54,
+      "atLeastOnce": 0.363944,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:netherite_scrap",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 0.24,
+      "atLeastOnce": 0.221312,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:iron_block",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 1.361111,
+      "atLeastOnce": 0.336686,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:crying_obsidian",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 1.555556,
+      "atLeastOnce": 0.336686,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:gilded_blackstone",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 3.888889,
+      "atLeastOnce": 0.336686,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:magma_cream",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 2.138889,
+      "atLeastOnce": 0.336686,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:snout_armor_trim_smithing_template",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 0.083333,
+      "atLeastOnce": 0.083333,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:netherite_upgrade_smithing_template",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 1,
+      "atLeastOnce": 1,
+      "kind": "external"
+    },
+    {
+      "id": "silentgear:crimson_steel_dust",
+      "source": "minecraft:chests/bastion_treasure",
+      "expected": 0.214286,
+      "atLeastOnce": 0.142857,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:glow_berries",
+      "source": "minecraft:chests/abandoned_mineshaft",
+      "expected": 2.066327,
+      "atLeastOnce": 0.386885,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:rail",
+      "source": "minecraft:chests/abandoned_mineshaft",
+      "expected": 7.2,
+      "atLeastOnce": 0.784,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:powered_rail",
+      "source": "minecraft:chests/abandoned_mineshaft",
+      "expected": 0.75,
+      "atLeastOnce": 0.271,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:detector_rail",
+      "source": "minecraft:chests/abandoned_mineshaft",
+      "expected": 0.75,
+      "atLeastOnce": 0.271,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:activator_rail",
+      "source": "minecraft:chests/abandoned_mineshaft",
+      "expected": 0.75,
+      "atLeastOnce": 0.271,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:torch",
+      "source": "minecraft:chests/abandoned_mineshaft",
+      "expected": 7.65,
+      "atLeastOnce": 0.657,
+      "kind": "external"
+    },
+    {
+      "id": "minecraft:eye_armor_trim_smithing_template",
+      "source": "minecraft:chests/stronghold_library",
+      "expected": 1,
+      "atLeastOnce": 1,
+      "kind": "external"
+    }
+  ],
+  "arrows": [
+    {
+      "includeOptional": false,
+      "active": [
+        "silentgear:arrow"
+      ],
+      "rows": [
+        {
+          "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_map",
+          "perMemberExpected": 0.18691589,
+          "perMemberHit": 0.1781815
+        },
+        {
+          "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_top",
+          "perMemberExpected": 0.19607843,
+          "perMemberHit": 0.18646674
+        },
+        {
+          "table": "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+          "perMemberExpected": 0.01333333,
+          "perMemberHit": 0.01333333
+        },
+        {
+          "table": "dungeons_arise:chests/mushroom_house/mushroom_house_treasure",
+          "perMemberExpected": 0.18691589,
+          "perMemberHit": 0.1781815
+        },
+        {
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+          "perMemberExpected": 0.18867925,
+          "perMemberHit": 0.17977928
+        },
+        {
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+          "perMemberExpected": 0.01376147,
+          "perMemberHit": 0.01371938
+        },
+        {
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+          "perMemberExpected": 0.00323625,
+          "perMemberHit": 0.00323625
+        }
+      ]
+    },
+    {
+      "includeOptional": true,
+      "active": [
+        "silentgear:arrow",
+        "apotheosis:obsidian_arrow",
+        "apotheosis:broadhead_arrow",
+        "apotheosis:explosive_arrow",
+        "apotheosis:iron_mining_arrow",
+        "apotheosis:diamond_mining_arrow"
+      ],
+      "rows": [
+        {
+          "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_map",
+          "perMemberExpected": 0.12738854,
+          "perMemberHit": 0.12333158
+        },
+        {
+          "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_top",
+          "perMemberExpected": 0.13157895,
+          "perMemberHit": 0.12725069
+        },
+        {
+          "table": "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+          "perMemberExpected": 0.0125,
+          "perMemberHit": 0.0125
+        },
+        {
+          "table": "dungeons_arise:chests/mushroom_house/mushroom_house_treasure",
+          "perMemberExpected": 0.12738854,
+          "perMemberHit": 0.12333158
+        },
+        {
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+          "perMemberExpected": 0.12820513,
+          "perMemberHit": 0.12409599
+        },
+        {
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+          "perMemberExpected": 0.01315789,
+          "perMemberHit": 0.01311942
+        },
+        {
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+          "perMemberExpected": 0.00318471,
+          "perMemberHit": 0.00318471
+        }
+      ]
+    }
+  ],
+  "crimsonDustWda": {
+    "dungeons_arise:chests/foundry/foundry_treasure": {
+      "chance": 0.14285714,
+      "origins": [
+        "dungeons_arise:chests/foundry/foundry_treasure > minecraft:chests/bastion_treasure > silentgear"
+      ]
+    }
+  },
+  "comparisons": {
+    "overworld_mineshaft": {
+      "baseline": 37.800604,
+      "candidateAdded": 24.058163,
+      "preview": 61.858767
+    },
+    "overworld_stronghold_library": {
+      "baseline": 49.801282,
+      "candidateAdded": 8,
+      "preview": 57.801282
+    },
+    "nether_bastion_treasure": {
+      "baseline": 205.840046,
+      "candidateAdded": 157.196825,
+      "preview": 363.036871
+    }
+  },
+  "wholeBuildings": [
+    {
+      "includeOptional": false,
+      "buildings": [
+        {
+          "structure": "dungeons_arise:plague_asylum",
+          "known": [
+            488.75801815,
+            1520.27881923
+          ],
+          "pending": [
+            "silentgear:arrow"
+          ],
+          "unpricedGearArrowUnits": [
+            0.20244071,
+            0.5797992
+          ]
+        },
+        {
+          "structure": "dungeons_arise:shiraz_palace",
+          "known": [
+            22214.24998103,
+            22214.24998103
+          ],
+          "pending": [
+            "minecraft:cornflower",
+            "minecraft:emerald_block",
+            "minecraft:lilac",
+            "minecraft:lily_of_the_valley",
+            "minecraft:netherite_boots",
+            "minecraft:netherite_chestplate",
+            "minecraft:netherite_helmet",
+            "minecraft:netherite_sword",
+            "minecraft:peony",
+            "minecraft:player_head",
+            "minecraft:prismarine_shard",
+            "minecraft:purple_dye",
+            "minecraft:sponge",
+            "silentgear:arrow"
+          ],
+          "unpricedGearArrowUnits": [
+            0.04530744,
+            0.04530744
+          ]
+        }
+      ]
+    },
+    {
+      "includeOptional": true,
+      "buildings": [
+        {
+          "structure": "dungeons_arise:plague_asylum",
+          "known": [
+            465.51153508,
+            1497.03233616
+          ],
+          "pending": [
+            "silentgear:arrow"
+          ],
+          "unpricedGearArrowUnits": [
+            0.14136302,
+            0.39777328
+          ]
+        },
+        {
+          "structure": "dungeons_arise:shiraz_palace",
+          "known": [
+            22214.54123286,
+            22214.54123286
+          ],
+          "pending": [
+            "minecraft:cornflower",
+            "minecraft:emerald_block",
+            "minecraft:lilac",
+            "minecraft:lily_of_the_valley",
+            "minecraft:netherite_boots",
+            "minecraft:netherite_chestplate",
+            "minecraft:netherite_helmet",
+            "minecraft:netherite_sword",
+            "minecraft:peony",
+            "minecraft:player_head",
+            "minecraft:prismarine_shard",
+            "minecraft:purple_dye",
+            "minecraft:sponge",
+            "silentgear:arrow"
+          ],
+          "unpricedGearArrowUnits": [
+            0.04458599,
+            0.04458599
+          ]
+        }
+      ]
+    }
+  ],
+  "alternativeArcFurnace": {
+    "extraBeforeEnergy": 5.4,
+    "bastionTreasure": 368.436871
+  }
+}

@@ -71,7 +71,8 @@ function inspect(tables,id) {
 function candidates() {
   const restricted=Object.keys(dictionary).filter(id=>dictionary[id].restricted);
   assert.deepEqual(restricted.sort(),[...policy.growth,...policy.artifact].sort());
-  return [...restricted,...policy.gear,...policy.apex,'minecraft:diamond_block','minecraft:emerald_block'];
+  return [...restricted,...policy.gear,...policy.apex,...Object.keys(policy.convertibleSources),
+    'minecraft:diamond_block','minecraft:emerald_block'];
 }
 
 // Reconstruct origins without treating a child hit rate as an unconditional chance.

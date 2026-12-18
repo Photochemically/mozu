@@ -18,6 +18,10 @@
     "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:netherite_shovel",
     "minecraft:netherite_hoe", "minecraft:totem_of_undying", "minecraft:wither_skeleton_skull"
   ],
+  "convertibleSources": {
+    "silentgear:crimson_steel_dust": "silentgear:crimson_steel_ingot",
+    "minecraft:gilded_blackstone": "minecraft:gold_ingot"
+  },
   "growth": [
     "enigmaticlegacy:astral_dust", "kubejs:expedition_astral_fiber",
     "kubejs:expedition_steelwoven_fiber", "silentgear:crimson_steel_ingot"

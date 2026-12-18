@@ -23,7 +23,8 @@ function additional(spec) {
   for(const [id,row] of Object.entries(spec.items)) {
     assert(/^[a-z0-9_]+:[a-z0-9_/]+$/.test(id) && readPrice(id)===undefined,'Existing or invalid '+id);
     assert(row.value===null || (Number.isFinite(row.value) && row.value>0),id);
-    assert(typeof row.reason==='string' && row.reason.trim() && Array.isArray(row.sources) && row.sources.length,id);
+    assert(typeof row.reason==='string' && row.reason.trim() && Array.isArray(row.sources) &&
+      row.sources.length && row.sources.every(s=>typeof s==='string' && s.trim()),id);
     if(row.value!==null) map.set(id,row.value);
   }
   return id=>readPrice(id)??map.get(id);
