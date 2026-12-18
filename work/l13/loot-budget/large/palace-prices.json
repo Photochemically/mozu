@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "items": {
+    "minecraft:emerald_block": {"value":54,"reason":"一块对应九颗绿宝石，神化附魔模块的二级书架配方还需四块。","sources":["minecraft:emerald_block","minecraft:emerald","apotheosis:sightshelf_t2"]},
+    "minecraft:netherite_chestplate": {
+      "value": 120,
+      "reason": "取替代装备与完整拆解估值中较高者。按一件计，不另加模板、附魔和拆解产物。",
+      "sources": ["minecraft:netherite_chestplate_smithing","silentgear:salvaging/netherite_chestplate","create:crafting/appliances/netherite_backtank_from_netherite"]
+    },
+    "minecraft:netherite_helmet": {
+      "value": 90,
+      "reason": "取替代装备与完整拆解估值中较高者。按一件计，不另加模板、附魔和拆解产物。",
+      "sources": ["minecraft:netherite_helmet_smithing","silentgear:salvaging/netherite_helmet","create:crafting/appliances/netherite_diving_helmet_from_netherite"]
+    },
+    "minecraft:netherite_boots": {
+      "value": 80,
+      "reason": "取替代装备与完整拆解估值中较高者。按一件计，不另加模板、附魔和拆解产物。",
+      "sources": ["minecraft:netherite_boots_smithing","silentgear:salvaging/netherite_boots","create:crafting/appliances/netherite_diving_boots_from_netherite"]
+    },
+    "minecraft:netherite_sword": {"value":60.25,"reason":"取替代装备与完整拆解估值中较高者。按一件计，不另加模板、附魔和拆解产物。","sources":["minecraft:netherite_sword_smithing","silentgear:salvaging/netherite_sword"]},
+    "minecraft:lilac": {"value":0.5,"reason":"按原版产出每份染料以虞美人为参照，机械动力研磨增产另计，不叠加。","sources":["minecraft:magenta_dye_from_lilac","create:milling/lilac"]},
+    "minecraft:peony": {"value":0.5,"reason":"按原版产出每份染料以虞美人为参照，机械动力研磨增产另计，不叠加。","sources":["minecraft:pink_dye_from_peony","create:milling/peony"]},
+    "minecraft:cornflower": {"value":0.25,"reason":"按原版产出每份染料以虞美人为参照，机械动力研磨增产另计，不叠加。","sources":["minecraft:blue_dye_from_cornflower","create:milling/cornflower"]},
+    "minecraft:lily_of_the_valley": {"value":0.25,"reason":"按原版产出每份染料以虞美人为参照，机械动力研磨增产另计，不叠加。","sources":["minecraft:white_dye_from_lily_of_the_valley","create:milling/lily_of_the_valley"]},
+    "minecraft:purple_dye": {"value":0.25,"reason":"红蓝染料各一份合成两份，按单份普通染料估值。","sources":["minecraft:purple_dye"]},
+    "minecraft:prismarine_shard": {"value":1,"reason":"四片合成一块海晶石，沉浸工程可粉碎还原，按基础建材暂估。","sources":["minecraft:prismarine","immersiveengineering:crusher/prismarine"]},
+    "minecraft:sponge": {"value":8,"reason":"与湿海绵同档，谜一样的遗物另有需开关允许的合成用途。","sources":["minecraft:sponge","immersiveengineering:bottling/sponge","enigmaticlegacy:mega_sponge"]},
+    "minecraft:player_head": {"value":1,"reason":"宝藏表两条署名头颅按收藏品暂估，保留原有数据，不按出现率反推价格。","sources":["dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"]}
+  }
+}

@@ -54,7 +54,7 @@ function decisions() {
       sources:["create:crushing/gilded_blackstone","minecraft:gold_ingot_from_nuggets","apotheosis:rectifier_t2"]
     },
     'minecraft:magma_cream': {
-      value:4,reason:'烈焰粉和黏液球各一份，酿造原料按用途暂估。烈焰粉没有基准单价。',
+      value:4,reason:'烈焰粉和黏液球各一份，补充字典和基础字典分别估 4、2 分。按酿造用途暂估 4 分，不重复累加原料。',
       sources:["minecraft:magma_cream"]
     },
     'minecraft:crying_obsidian': {

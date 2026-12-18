@@ -1,0 +1,1069 @@
+{
+  "schema": 1,
+  "mode": "offline-proposal",
+  "trials": 128,
+  "layouts": 43,
+  "equipment": {
+    "minecraft:netherite_chestplate": {"wear":60,"materials":{"minecraft:diamond":8,"minecraft:netherite_ingot":1},"full":120},
+    "minecraft:netherite_helmet": {"wear":56,"materials":{"minecraft:diamond":5,"minecraft:netherite_ingot":1},"full":90},
+    "minecraft:netherite_boots": {"wear":54,"materials":{"minecraft:diamond":4,"minecraft:netherite_ingot":1},"full":80},
+    "minecraft:netherite_sword": {"wear":56,"materials":{"minecraft:diamond":2,"minecraft:netherite_ingot":1,"minecraft:stick":1},"full":60.25}
+  },
+  "scenarios": [
+    {
+      "includeOptional": false,
+      "palace": {
+        "data": {
+          "minecraft:netherite_helmet": {
+            "units": 3.75,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","n":7,"perBox":0.234375,"expected":1.75,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","n":6,"perBox":0.305556,"expected":2,"flags":[]}
+            ],
+            "any": 0.982704,
+            "points": 337.5
+          },
+          "minecraft:netherite_boots": {
+            "units": 7.375,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","n":7,"perBox":0.410329,"expected":3.5,"flags":["enchant_with_levels"]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","n":6,"perBox":0.501546,"expected":3.875,"flags":["enchant_with_levels"]}
+            ],
+            "any": 0.99962,
+            "points": 590
+          },
+          "minecraft:netherite_chestplate": {
+            "units": 3.625,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","n":7,"perBox":0.229818,"expected":1.75,"flags":["enchant_with_levels"]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","n":6,"perBox":0.282227,"expected":1.875,"flags":["enchant_with_levels"]}
+            ],
+            "any": 0.978017,
+            "points": 435
+          },
+          "minecraft:emerald_block": {
+            "units": 6.104651,
+            "origins": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","n":7,"perBox":0.264442,"expected":6.104651,"flags":[]}],
+            "any": 0.883502,
+            "points": 329.651163
+          },
+          "minecraft:netherite_sword": {
+            "units": 4.35,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.05,"expected":2.4,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.05,"expected":0.7,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","n":3,"perBox":0.363426,"expected":1.25,"flags":["enchant_with_levels"]}
+            ],
+            "any": 0.989275,
+            "points": 262.0875
+          },
+          "minecraft:lilac": {
+            "units": 46.5,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.543162,"expected":36,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.543162,"expected":10.5,"flags":[]}
+            ],
+            "any": 1,
+            "points": 23.25
+          },
+          "minecraft:peony": {
+            "units": 46.5,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.543162,"expected":36,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.543162,"expected":10.5,"flags":[]}
+            ],
+            "any": 1,
+            "points": 23.25
+          },
+          "minecraft:cornflower": {
+            "units": 46.5,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.543162,"expected":36,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.543162,"expected":10.5,"flags":[]}
+            ],
+            "any": 1,
+            "points": 11.625
+          },
+          "minecraft:lily_of_the_valley": {
+            "units": 46.5,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.543162,"expected":36,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.543162,"expected":10.5,"flags":[]}
+            ],
+            "any": 1,
+            "points": 11.625
+          },
+          "minecraft:prismarine_shard": {
+            "units": 4.909091,
+            "origins": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_library","n":18,"perBox":0.044796,"expected":4.909091,"flags":[]}],
+            "any": 0.561745,
+            "points": 4.909091
+          },
+          "minecraft:sponge": {
+            "units": 0.818182,
+            "origins": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_library","n":18,"perBox":0.044796,"expected":0.818182,"flags":[]}],
+            "any": 0.561745,
+            "points": 6.545455
+          },
+          "minecraft:purple_dye": {"units":6,"origins":[{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms","n":12,"perBox":0.333333,"expected":6,"flags":[]}],"any":0.992293,"points":1.5},
+          "minecraft:player_head": {
+            "units": 0.058824,
+            "origins": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","n":3,"perBox":0.019608,"expected":0.058824,"flags":["set_nbt"]}],
+            "any": 0.057678,
+            "points": 0.058824
+          }
+        },
+        "byTable": {
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"n":7,"known":4138.840741,"managed":4087.726483,"newPoints":977.151163},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"n":48,"known":7507.158531,"managed":7289.101388,"newPoints":198.6},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"n":18,"known":1618.787399,"managed":1465.254822,"newPoints":11.454545},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"n":6,"known":4076.725079,"managed":4030.850358,"newPoints":715},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"n":12,"known":1146.227273,"managed":1144.727273,"newPoints":1.5},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"n":14,"known":2189.587905,"managed":2125.987905,"newPoints":57.925},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"n":14,"known":4660.947103,"managed":4502.344695,"newPoints":0},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"n":3,"known":2393.996324,"managed":2380.4375,"newPoints":75.371324}
+        }
+      },
+      "buildings": [
+        {
+          "name": "dungeons_arise:bandit_towers",
+          "size": "M",
+          "repair": false,
+          "layouts": 10,
+          "refs": [65,110],
+          "missing": [],
+          "oldKnown": [5547.711513,9427.048036],
+          "newPrices": [0,0],
+          "goldAdjustment": [-388.421053,-232.94152],
+          "equipmentAdjustment": [750.581954,1449.038426],
+          "wearOnlyKnown": [5314.769992,9038.626983],
+          "known": [6065.351947,10286.109453],
+          "unscaledKnown": [125.308672,295.993813],
+          "managed": [5940.043275,10026.953309],
+          "sampleManaged": [5989.492622,9996.325304],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 45,
+              "meanSpent": [44.825304,44.87934],
+              "peak": 45,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [23.90625,34.046875],
+              "meanEmptied": [0,0.117188],
+              "maxMeanEmptiedFraction": 0.001803,
+              "priorMaxMeanEmptiedFraction": 0.139702,
+              "upper": {"growth":0,"artifact":0.01,"gear":0.03,"apex":0}
+            },
+            {
+              "tier": 2,
+              "cap": 82.5,
+              "meanSpent": [82.313802,82.347439],
+              "peak": 82.5,
+              "peakDiamondPotential": 4,
+              "meanSitesWithManagedLoot": [27.789063,38.203125],
+              "meanEmptied": [0,0.085938],
+              "maxMeanEmptiedFraction": 0.000843,
+              "priorMaxMeanEmptiedFraction": 0.072372,
+              "upper": {"growth":0,"artifact":0.025,"gear":0.08,"apex":0}
+            },
+            {
+              "tier": 3,
+              "cap": 135,
+              "meanSpent": [134.808594,134.836589],
+              "peak": 135,
+              "peakDiamondPotential": 9,
+              "meanSitesWithManagedLoot": [32.679688,42.976563],
+              "meanEmptied": [0,0.03125],
+              "maxMeanEmptiedFraction": 0.000381,
+              "priorMaxMeanEmptiedFraction": 0.028764,
+              "upper": {"growth":0,"artifact":0.065,"gear":0.2,"apex":0}
+            },
+            {
+              "tier": 4,
+              "cap": 225,
+              "meanSpent": [224.80816,224.842014],
+              "peak": 225,
+              "peakDiamondPotential": 12,
+              "meanSitesWithManagedLoot": [40.28125,52.117188],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0.00206,
+              "upper": {"growth":0,"artifact":0.13,"gear":0.4,"apex":0}
+            },
+            {
+              "tier": 5,
+              "cap": 360,
+              "meanSpent": [359.805339,359.833116],
+              "peak": 360,
+              "peakDiamondPotential": 20,
+              "meanSitesWithManagedLoot": [45.171875,59.65625],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.24,"gear":0.65,"apex":0}
+            }
+          ]
+        },
+        {
+          "name": "dungeons_arise:bandit_towers",
+          "size": "M",
+          "repair": true,
+          "layouts": 10,
+          "refs": [72,117],
+          "missing": [],
+          "oldKnown": [6098.031957,9977.36848],
+          "newPrices": [0,0],
+          "goldAdjustment": [-411.865497,-250.415205],
+          "equipmentAdjustment": [774.383502,1453.538458],
+          "wearOnlyKnown": [5841.645992,9565.502983],
+          "known": [6616.029494,10836.787],
+          "unscaledKnown": [160.416376,296.820289],
+          "managed": [6455.613118,10542.523152],
+          "sampleManaged": [6380.545573,10567.027127],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 45,
+              "meanSpent": [44.832682,44.87934],
+              "peak": 45,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [24.039063,35.671875],
+              "meanEmptied": [0,0.09375],
+              "maxMeanEmptiedFraction": 0.00091,
+              "priorMaxMeanEmptiedFraction": 0.146701,
+              "upper": {"growth":0,"artifact":0.01,"gear":0.03,"apex":0}
+            },
+            {
+              "tier": 2,
+              "cap": 82.5,
+              "meanSpent": [82.299262,82.344401],
+              "peak": 82.5,
+              "peakDiamondPotential": 4,
+              "meanSitesWithManagedLoot": [27.90625,40.304688],
+              "meanEmptied": [0,0.1875],
+              "maxMeanEmptiedFraction": 0.001913,
+              "priorMaxMeanEmptiedFraction": 0.0832,
+              "upper": {"growth":0,"artifact":0.025,"gear":0.08,"apex":0}
+            },
+            {
+              "tier": 3,
+              "cap": 135,
+              "meanSpent": [134.810547,134.84592],
+              "peak": 135,
+              "peakDiamondPotential": 9,
+              "meanSitesWithManagedLoot": [32.921875,44.71875],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0.034188,
+              "upper": {"growth":0,"artifact":0.065,"gear":0.2,"apex":0}
+            },
+            {
+              "tier": 4,
+              "cap": 225,
+              "meanSpent": [224.811198,224.837674],
+              "peak": 225,
+              "peakDiamondPotential": 11,
+              "meanSitesWithManagedLoot": [40.851563,53.476563],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0.002404,
+              "upper": {"growth":0,"artifact":0.13,"gear":0.4,"apex":0}
+            },
+            {
+              "tier": 5,
+              "cap": 360,
+              "meanSpent": [359.801432,359.834852],
+              "peak": 360,
+              "peakDiamondPotential": 20,
+              "meanSitesWithManagedLoot": [46.203125,61.023438],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.24,"gear":0.65,"apex":0}
+            }
+          ]
+        },
+        {
+          "name": "dungeons_arise:merchant_campsite",
+          "size": "S",
+          "repair": false,
+          "layouts": 1,
+          "refs": [8,8],
+          "missing": [],
+          "oldKnown": [430.42114,430.42114],
+          "newPrices": [0,0],
+          "goldAdjustment": [0,0],
+          "equipmentAdjustment": [72.432181,72.432181],
+          "wearOnlyKnown": [430.42114,430.42114],
+          "known": [502.85332,502.85332],
+          "unscaledKnown": [60.49867,60.49867],
+          "managed": [442.35465,442.35465],
+          "sampleManaged": [449.023438,449.023438],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 30,
+              "meanSpent": [29.701172,29.701172],
+              "peak": 30,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [5.289063,5.289063],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0.03,"apex":0}
+            },
+            {
+              "tier": 2,
+              "cap": 55,
+              "meanSpent": [54.609375,54.609375],
+              "peak": 55,
+              "peakDiamondPotential": 1,
+              "meanSitesWithManagedLoot": [7.90625,7.90625],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0.05697,"apex":0}
+            },
+            {
+              "tier": 3,
+              "cap": 90,
+              "meanSpent": [89.455078,89.455078],
+              "peak": 90,
+              "peakDiamondPotential": 6,
+              "meanSitesWithManagedLoot": [7.882813,7.882813],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0.05697,"apex":0}
+            },
+            {
+              "tier": 4,
+              "cap": 150,
+              "meanSpent": [149.324219,149.324219],
+              "peak": 150,
+              "peakDiamondPotential": 6,
+              "meanSitesWithManagedLoot": [8,8],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0.05697,"apex":0}
+            },
+            {
+              "tier": 5,
+              "cap": 240,
+              "meanSpent": [239.193359,239.193359],
+              "peak": 240,
+              "peakDiamondPotential": 12,
+              "meanSitesWithManagedLoot": [8,8],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0.05697,"apex":0}
+            }
+          ]
+        },
+        {
+          "name": "dungeons_arise:monastery",
+          "size": "M",
+          "repair": false,
+          "layouts": 1,
+          "refs": [7,7],
+          "missing": [],
+          "oldKnown": [101.563857,101.563857],
+          "newPrices": [0,0],
+          "goldAdjustment": [-0.085271,-0.085271],
+          "equipmentAdjustment": [0,0],
+          "wearOnlyKnown": [101.478585,101.478585],
+          "known": [101.478585,101.478585],
+          "unscaledKnown": [59.281365,59.281365],
+          "managed": [42.19722,42.19722],
+          "sampleManaged": [43.398438,43.398438],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 45,
+              "meanSpent": [36.476563,36.476563],
+              "peak": 45,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [4.203125,4.203125],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0,"apex":0}
+            },
+            {
+              "tier": 2,
+              "cap": 82.5,
+              "meanSpent": [42.9375,42.9375],
+              "peak": 82,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [4.203125,4.203125],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0,"apex":0}
+            },
+            {
+              "tier": 3,
+              "cap": 135,
+              "meanSpent": [43.398438,43.398438],
+              "peak": 110,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [4.203125,4.203125],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0,"apex":0}
+            },
+            {
+              "tier": 4,
+              "cap": 225,
+              "meanSpent": [43.398438,43.398438],
+              "peak": 110,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [4.203125,4.203125],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0,"apex":0}
+            },
+            {
+              "tier": 5,
+              "cap": 360,
+              "meanSpent": [43.398438,43.398438],
+              "peak": 110,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [4.203125,4.203125],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0,"gear":0,"apex":0}
+            }
+          ]
+        },
+        {
+          "name": "dungeons_arise:plague_asylum",
+          "size": "L",
+          "repair": false,
+          "layouts": 14,
+          "refs": [4,10],
+          "missing": ["silentgear:arrow"],
+          "oldKnown": [488.758018,1520.278819],
+          "newPrices": [0,0],
+          "goldAdjustment": [0,0],
+          "equipmentAdjustment": [54.417294,260.719139],
+          "wearOnlyKnown": [488.758018,1520.278819],
+          "known": [574.2207,1605.741501],
+          "unscaledKnown": [34.915035,92.889189],
+          "managed": [539.305665,1533.517438],
+          "sampleManaged": [543.882813,1535.132813],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 60,
+              "meanSpent": [59.640625,59.794922],
+              "peak": 60,
+              "peakDiamondPotential": 2,
+              "meanSitesWithManagedLoot": [3.835938,8.164063],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.01,"gear":0.03,"apex":0}
+            },
+            {
+              "tier": 2,
+              "cap": 110,
+              "meanSpent": [109.550781,109.731337],
+              "peak": 110,
+              "peakDiamondPotential": 4,
+              "meanSitesWithManagedLoot": [3.960938,9.382813],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.025,"gear":0.08,"apex":0}
+            },
+            {
+              "tier": 3,
+              "cap": 180,
+              "meanSpent": [179.398438,179.760851],
+              "peak": 180,
+              "peakDiamondPotential": 9,
+              "meanSitesWithManagedLoot": [3.992188,9.851563],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0.041725,"artifact":0.065,"gear":0.2,"apex":0}
+            },
+            {
+              "tier": 4,
+              "cap": 300,
+              "meanSpent": [298.666016,299.649306],
+              "peak": 300,
+              "peakDiamondPotential": 14,
+              "meanSitesWithManagedLoot": [3.992188,9.984375],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0.041725,"artifact":0.13,"gear":0.4,"apex":0}
+            },
+            {
+              "tier": 5,
+              "cap": 480,
+              "meanSpent": [459.238281,479.626953],
+              "peak": 480,
+              "peakDiamondPotential": 20,
+              "meanSitesWithManagedLoot": [3.992188,10],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0.041725,"artifact":0.24,"gear":0.65,"apex":0}
+            }
+          ]
+        },
+        {
+          "name": "dungeons_arise:shiraz_palace",
+          "size": "X",
+          "repair": false,
+          "layouts": 1,
+          "refs": [122,122],
+          "missing": ["silentgear:arrow"],
+          "oldKnown": [22214.249981,22214.249981],
+          "newPrices": [2037.002032,2037.002032],
+          "goldAdjustment": [-10.909091,-10.909091],
+          "equipmentAdjustment": [3491.927433,3491.927433],
+          "wearOnlyKnown": [23685.105422,23685.105422],
+          "known": [27732.270355,27732.270355],
+          "unscaledKnown": [705.839932,705.839932],
+          "managed": [27026.430423,27026.430423],
+          "sampleManaged": [27212.235026,27212.235026],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 90,
+              "meanSpent": [89.844401,89.844401],
+              "peak": 90,
+              "peakDiamondPotential": 2,
+              "meanSitesWithManagedLoot": [29.101563,29.101563],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.01,"gear":0.03,"apex":0},
+              "observedHits": {"growth":0,"artifact":1,"gear":4,"apex":0},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":31.179688,"emptied":0,"productive":3.40625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":14.939453,"emptied":0,"productive":6.554688},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":9.31901,"emptied":0,"productive":3.976563},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":1.945313,"emptied":0,"productive":0.742188},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":10.515625,"emptied":0,"productive":8.625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":4.726563,"emptied":0,"productive":1.945313},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":4.859375,"emptied":0,"productive":1.804688},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":12.359375,"emptied":0,"productive":2.046875}
+              }
+            },
+            {
+              "tier": 2,
+              "cap": 165,
+              "meanSpent": [164.865234,164.865234],
+              "peak": 165,
+              "peakDiamondPotential": 4,
+              "meanSitesWithManagedLoot": [43.742188,43.742188],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.025,"gear":0.08,"apex":0},
+              "observedHits": {"growth":0,"artifact":4,"gear":13,"apex":0},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":61.529297,"emptied":0,"productive":3.726563},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":30.884766,"emptied":0,"productive":13.484375},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":17.480469,"emptied":0,"productive":6.164063},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":4.757813,"emptied":0,"productive":1.4375},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":13.835938,"emptied":0,"productive":9.171875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":9.621094,"emptied":0,"productive":3.953125},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":11.435547,"emptied":0,"productive":3.914063},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":15.320313,"emptied":0,"productive":1.890625}
+              }
+            },
+            {
+              "tier": 3,
+              "cap": 270,
+              "meanSpent": [269.813151,269.813151],
+              "peak": 270,
+              "peakDiamondPotential": 9,
+              "meanSitesWithManagedLoot": [64.976563,64.976563],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.065,"gear":0.2,"apex":0.01},
+              "observedHits": {"growth":0,"artifact":12,"gear":33,"apex":2},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":101.511719,"emptied":0,"productive":5.476563},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":51.447266,"emptied":0,"productive":22.546875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":27.840495,"emptied":0,"productive":9.164063},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":7.353516,"emptied":0,"productive":2.328125},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":18.164063,"emptied":0,"productive":9.859375},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":15.269531,"emptied":0,"productive":6.46875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":20.441406,"emptied":0,"productive":6.65625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":27.785156,"emptied":0,"productive":2.476563}
+              }
+            },
+            {
+              "tier": 4,
+              "cap": 450,
+              "meanSpent": [449.80599,449.80599],
+              "peak": 450,
+              "peakDiamondPotential": 14,
+              "meanSitesWithManagedLoot": [101.515625,101.515625],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.13,"gear":0.4,"apex":0.05},
+              "observedHits": {"growth":0,"artifact":21,"gear":52,"apex":6},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":150.142578,"emptied":0,"productive":6.835938},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":98.783203,"emptied":0,"productive":39.179688},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":52.407552,"emptied":0,"productive":14.765625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":14.347656,"emptied":0,"productive":4.03125},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":27.609375,"emptied":0,"productive":11.179688},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":30.042969,"emptied":0,"productive":11.242188},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":37.140625,"emptied":0,"productive":11.335938},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":39.332031,"emptied":0,"productive":2.945313}
+              }
+            },
+            {
+              "tier": 5,
+              "cap": 720,
+              "meanSpent": [719.701823,719.701823],
+              "peak": 720,
+              "peakDiamondPotential": 20,
+              "meanSitesWithManagedLoot": [121,121],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.24,"gear":0.65,"apex":0.12},
+              "observedHits": {"growth":0,"artifact":43,"gear":82,"apex":17},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":198.326172,"emptied":0,"productive":6.96875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":177.027344,"emptied":0,"productive":47.9375},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":86.06901,"emptied":0,"productive":17.96875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":26.03125,"emptied":0,"productive":5.164063},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":40.539063,"emptied":0,"productive":12},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":52.308594,"emptied":0,"productive":13.984375},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":69.025391,"emptied":0,"productive":14},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":70.375,"emptied":0,"productive":2.976563}
+              }
+            }
+          ]
+        },
+        {
+          "name": "dungeons_arise:thornborn_towers",
+          "size": "X",
+          "repair": false,
+          "layouts": 16,
+          "refs": [23,34],
+          "missing": [],
+          "oldKnown": [1359.725689,2038.49358],
+          "newPrices": [0,0],
+          "goldAdjustment": [0,0],
+          "equipmentAdjustment": [24.821267,24.821267],
+          "wearOnlyKnown": [1359.725689,2038.49358],
+          "known": [1384.546956,2063.314848],
+          "unscaledKnown": [139.428208,242.05349],
+          "managed": [1245.118748,1830.101959],
+          "sampleManaged": [1253.269531,1824.417969],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 90,
+              "meanSpent": [89.9375,89.980469],
+              "peak": 90,
+              "peakDiamondPotential": 0,
+              "meanSitesWithManagedLoot": [16.59375,18.460938],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.01,"gear":0.03,"apex":0}
+            },
+            {
+              "tier": 2,
+              "cap": 165,
+              "meanSpent": [164.931641,164.986328],
+              "peak": 165,
+              "peakDiamondPotential": 1,
+              "meanSitesWithManagedLoot": [22.070313,29.140625],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.025,"gear":0.075536,"apex":0}
+            },
+            {
+              "tier": 3,
+              "cap": 270,
+              "meanSpent": [269.908203,269.978516],
+              "peak": 270,
+              "peakDiamondPotential": 9,
+              "meanSitesWithManagedLoot": [23,33.59375],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.065,"gear":0.075536,"apex":0}
+            },
+            {
+              "tier": 4,
+              "cap": 450,
+              "meanSpent": [449.433594,449.818359],
+              "peak": 450,
+              "peakDiamondPotential": 12,
+              "meanSitesWithManagedLoot": [23,34],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.129071,"gear":0.075536,"apex":0}
+            },
+            {
+              "tier": 5,
+              "cap": 720,
+              "meanSpent": [718.632813,719.201172],
+              "peak": 720,
+              "peakDiamondPotential": 14,
+              "meanSitesWithManagedLoot": [23,34],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.129071,"gear":0.075536,"apex":0}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "includeOptional": true,
+      "palace": {
+        "data": {
+          "minecraft:netherite_helmet": {
+            "units": 3.75,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","n":7,"perBox":0.234375,"expected":1.75,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","n":6,"perBox":0.305556,"expected":2,"flags":[]}
+            ],
+            "any": 0.982704,
+            "points": 337.5
+          },
+          "minecraft:netherite_boots": {
+            "units": 7.375,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","n":7,"perBox":0.410329,"expected":3.5,"flags":["enchant_with_levels"]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","n":6,"perBox":0.501546,"expected":3.875,"flags":["enchant_with_levels"]}
+            ],
+            "any": 0.99962,
+            "points": 590
+          },
+          "minecraft:netherite_chestplate": {
+            "units": 3.625,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","n":7,"perBox":0.229818,"expected":1.75,"flags":["enchant_with_levels"]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","n":6,"perBox":0.282227,"expected":1.875,"flags":["enchant_with_levels"]}
+            ],
+            "any": 0.978017,
+            "points": 435
+          },
+          "minecraft:emerald_block": {
+            "units": 6.104651,
+            "origins": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","n":7,"perBox":0.264442,"expected":6.104651,"flags":[]}],
+            "any": 0.883502,
+            "points": 329.651163
+          },
+          "minecraft:netherite_sword": {
+            "units": 4.35,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.05,"expected":2.4,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.05,"expected":0.7,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","n":3,"perBox":0.363426,"expected":1.25,"flags":["enchant_with_levels"]}
+            ],
+            "any": 0.989275,
+            "points": 262.0875
+          },
+          "minecraft:lilac": {
+            "units": 46.5,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.543162,"expected":36,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.543162,"expected":10.5,"flags":[]}
+            ],
+            "any": 1,
+            "points": 23.25
+          },
+          "minecraft:peony": {
+            "units": 46.5,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.543162,"expected":36,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.543162,"expected":10.5,"flags":[]}
+            ],
+            "any": 1,
+            "points": 23.25
+          },
+          "minecraft:cornflower": {
+            "units": 46.5,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.543162,"expected":36,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.543162,"expected":10.5,"flags":[]}
+            ],
+            "any": 1,
+            "points": 11.625
+          },
+          "minecraft:lily_of_the_valley": {
+            "units": 46.5,
+            "origins": [
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","n":48,"perBox":0.543162,"expected":36,"flags":[]},
+              {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","n":14,"perBox":0.543162,"expected":10.5,"flags":[]}
+            ],
+            "any": 1,
+            "points": 11.625
+          },
+          "minecraft:prismarine_shard": {
+            "units": 4.909091,
+            "origins": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_library","n":18,"perBox":0.044796,"expected":4.909091,"flags":[]}],
+            "any": 0.561745,
+            "points": 4.909091
+          },
+          "minecraft:sponge": {
+            "units": 0.818182,
+            "origins": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_library","n":18,"perBox":0.044796,"expected":0.818182,"flags":[]}],
+            "any": 0.561745,
+            "points": 6.545455
+          },
+          "minecraft:purple_dye": {"units":6,"origins":[{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms","n":12,"perBox":0.333333,"expected":6,"flags":[]}],"any":0.992293,"points":1.5},
+          "minecraft:player_head": {
+            "units": 0.058824,
+            "origins": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","n":3,"perBox":0.019608,"expected":0.058824,"flags":["set_nbt"]}],
+            "any": 0.057678,
+            "points": 0.058824
+          }
+        },
+        "byTable": {
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"n":7,"known":4138.840741,"managed":4087.726483,"newPoints":977.151163},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"n":48,"known":7507.158531,"managed":7289.101388,"newPoints":198.6},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"n":18,"known":1618.787399,"managed":1465.254822,"newPoints":11.454545},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"n":6,"known":4076.725079,"managed":4030.850358,"newPoints":715},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"n":12,"known":1146.227273,"managed":1144.727273,"newPoints":1.5},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"n":14,"known":2189.587905,"managed":2125.987905,"newPoints":57.925},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"n":14,"known":4661.238355,"managed":4502.344695,"newPoints":0},
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"n":3,"known":2393.996324,"managed":2380.4375,"newPoints":75.371324}
+        }
+      },
+      "buildings": [
+        {
+          "name": "dungeons_arise:plague_asylum",
+          "size": "L",
+          "repair": false,
+          "layouts": 14,
+          "refs": [4,10],
+          "missing": ["silentgear:arrow"],
+          "oldKnown": [465.511535,1497.032336],
+          "newPrices": [0,0],
+          "goldAdjustment": [0,0],
+          "equipmentAdjustment": [54.060496,260.005544],
+          "wearOnlyKnown": [465.511535,1497.032336],
+          "known": [550.260623,1581.781424],
+          "unscaledKnown": [36.442222,94.874694],
+          "managed": [513.386458,1507.598232],
+          "sampleManaged": [502.917969,1504.330078],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 60,
+              "meanSpent": [59.585938,59.791016],
+              "peak": 60,
+              "peakDiamondPotential": 2,
+              "meanSitesWithManagedLoot": [3.75,8.046875],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.01,"gear":0.03,"apex":0}
+            },
+            {
+              "tier": 2,
+              "cap": 110,
+              "meanSpent": [109.544922,109.740234],
+              "peak": 110,
+              "peakDiamondPotential": 4,
+              "meanSitesWithManagedLoot": [3.945313,9.304688],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.025,"gear":0.08,"apex":0}
+            },
+            {
+              "tier": 3,
+              "cap": 180,
+              "meanSpent": [179.306641,179.707465],
+              "peak": 180,
+              "peakDiamondPotential": 9,
+              "meanSitesWithManagedLoot": [3.984375,9.84375],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0.041725,"artifact":0.065,"gear":0.2,"apex":0}
+            },
+            {
+              "tier": 4,
+              "cap": 300,
+              "meanSpent": [298.677734,299.633464],
+              "peak": 300,
+              "peakDiamondPotential": 14,
+              "meanSitesWithManagedLoot": [3.984375,9.984375],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0.041725,"artifact":0.13,"gear":0.4,"apex":0}
+            },
+            {
+              "tier": 5,
+              "cap": 480,
+              "meanSpent": [448.517578,479.595703],
+              "peak": 480,
+              "peakDiamondPotential": 20,
+              "meanSitesWithManagedLoot": [3.984375,10],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0.041725,"artifact":0.24,"gear":0.65,"apex":0}
+            }
+          ]
+        },
+        {
+          "name": "dungeons_arise:shiraz_palace",
+          "size": "X",
+          "repair": false,
+          "layouts": 1,
+          "refs": [122,122],
+          "missing": ["silentgear:arrow"],
+          "oldKnown": [22214.541233,22214.541233],
+          "newPrices": [2037.002032,2037.002032],
+          "goldAdjustment": [-10.909091,-10.909091],
+          "equipmentAdjustment": [3491.927433,3491.927433],
+          "wearOnlyKnown": [23685.396674,23685.396674],
+          "known": [27732.561607,27732.561607],
+          "unscaledKnown": [706.131184,706.131184],
+          "managed": [27026.430423,27026.430423],
+          "sampleManaged": [27212.235026,27212.235026],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 90,
+              "meanSpent": [89.845052,89.845052],
+              "peak": 90,
+              "peakDiamondPotential": 2,
+              "meanSitesWithManagedLoot": [29.101563,29.101563],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.01,"gear":0.03,"apex":0},
+              "observedHits": {"growth":0,"artifact":1,"gear":4,"apex":0},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":30.982422,"emptied":0,"productive":3.40625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":14.978516,"emptied":0,"productive":6.578125},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":9.407552,"emptied":0,"productive":3.992188},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":1.929688,"emptied":0,"productive":0.742188},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":10.53125,"emptied":0,"productive":8.625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":4.75,"emptied":0,"productive":1.929688},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":4.757813,"emptied":0,"productive":1.75},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":12.507813,"emptied":0,"productive":2.078125}
+              }
+            },
+            {
+              "tier": 2,
+              "cap": 165,
+              "meanSpent": [164.861979,164.861979],
+              "peak": 165,
+              "peakDiamondPotential": 4,
+              "meanSitesWithManagedLoot": [43.75,43.75],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.025,"gear":0.08,"apex":0},
+              "observedHits": {"growth":0,"artifact":4,"gear":13,"apex":0},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":60.943359,"emptied":0,"productive":3.703125},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":31.398438,"emptied":0,"productive":13.492188},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":17.451823,"emptied":0,"productive":6.171875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":4.791016,"emptied":0,"productive":1.445313},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":13.851563,"emptied":0,"productive":9.171875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":9.597656,"emptied":0,"productive":3.929688},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":11.085938,"emptied":0,"productive":3.890625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":15.742188,"emptied":0,"productive":1.945313}
+              }
+            },
+            {
+              "tier": 3,
+              "cap": 270,
+              "meanSpent": [269.813802,269.813802],
+              "peak": 270,
+              "peakDiamondPotential": 9,
+              "meanSitesWithManagedLoot": [65.070313,65.070313],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.065,"gear":0.2,"apex":0.01},
+              "observedHits": {"growth":0,"artifact":12,"gear":33,"apex":2},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":102.248047,"emptied":0,"productive":5.46875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":51.833984,"emptied":0,"productive":22.609375},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":28.139974,"emptied":0,"productive":9.234375},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":7.330078,"emptied":0,"productive":2.328125},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":18.03125,"emptied":0,"productive":9.851563},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":15.304688,"emptied":0,"productive":6.460938},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":19.949219,"emptied":0,"productive":6.640625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":26.976563,"emptied":0,"productive":2.476563}
+              }
+            },
+            {
+              "tier": 4,
+              "cap": 450,
+              "meanSpent": [449.803385,449.803385],
+              "peak": 450,
+              "peakDiamondPotential": 14,
+              "meanSitesWithManagedLoot": [101.523438,101.523438],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.13,"gear":0.4,"apex":0.05},
+              "observedHits": {"growth":0,"artifact":21,"gear":52,"apex":6},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":151.029297,"emptied":0,"productive":6.867188},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":99.248047,"emptied":0,"productive":39.148438},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":52.69401,"emptied":0,"productive":14.8125},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":14.347656,"emptied":0,"productive":4.023438},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":27.578125,"emptied":0,"productive":11.171875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":30.113281,"emptied":0,"productive":11.226563},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":36.304688,"emptied":0,"productive":11.335938},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":38.488281,"emptied":0,"productive":2.9375}
+              }
+            },
+            {
+              "tier": 5,
+              "cap": 720,
+              "meanSpent": [719.699219,719.699219],
+              "peak": 720,
+              "peakDiamondPotential": 20,
+              "meanSitesWithManagedLoot": [120.921875,120.921875],
+              "meanEmptied": [0,0],
+              "maxMeanEmptiedFraction": 0,
+              "priorMaxMeanEmptiedFraction": 0,
+              "upper": {"growth":0,"artifact":0.24,"gear":0.65,"apex":0.12},
+              "observedHits": {"growth":0,"artifact":43,"gear":82,"apex":17},
+              "byTable": {
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {"spent":199.867188,"emptied":0,"productive":6.960938},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": {"spent":177.445313,"emptied":0,"productive":47.90625},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {"spent":85.929688,"emptied":0,"productive":17.953125},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": {"spent":26.070313,"emptied":0,"productive":5.164063},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": {"spent":40.671875,"emptied":0,"productive":12},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": {"spent":52.042969,"emptied":0,"productive":13.96875},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": {"spent":68.824219,"emptied":0,"productive":14},
+                "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {"spent":68.847656,"emptied":0,"productive":2.96875}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

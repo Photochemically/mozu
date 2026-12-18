@@ -205,4 +205,5 @@ function analyzeTable(tables, entryTableId, {project = id => id, traceOrigins = 
   if (out.complete) out.items=items;
   return out;
 }
-module.exports = {analyzeTable,resolveCountSpec,expectedRolls,probAtLeastOne};
+// The offline sampler uses the same marginal choices and count distributions as the exact model.
+module.exports = {analyzeTable,resolveCountSpec,expectedRolls,probAtLeastOne,chanceFor,choices,itemInfo};
