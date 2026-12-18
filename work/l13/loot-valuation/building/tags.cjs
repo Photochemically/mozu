@@ -42,10 +42,11 @@ function resolve(all,includeOptional) {
   }
   return new Map([...all.keys()].map(name=>[name,expand(name)]));
 }
-function prepare(tables,tags) {
+function prepare(tables,tags,{allWda=false}={}) {
   const copy=new Map(tables);
   for(const [id,t] of tables) {
-    if(!/^dungeons_arise:chests\/(monastery|plague_asylum)\//.test(id))continue;
+    if(!id.startsWith('dungeons_arise:chests/'))continue;
+    if(!allWda && !/^dungeons_arise:chests\/(monastery|plague_asylum)\//.test(id))continue;
     const pools=t.pools.map(p=>({...p,entries:p.entries.flatMap(e=>{
       if(e.type==='minecraft:tag'){
         assert(e.expand===true && !e.conditions?.length && tags.has(e.name),'Unaudited tag '+e.name);

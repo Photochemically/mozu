@@ -1,0 +1,2955 @@
+{
+  "schema": 1,
+  "mode": "offline-proposal",
+  "base": "37865dc",
+  "previewPrices": false,
+  "policy": {
+    "schema": 1,
+    "mode": "offline-proposal",
+    "mainChestUpper": [30,55,90,150,240],
+    "sizeUnits": {"S":1,"M":1.5,"L":2,"X":3},
+    "sizeFallback": {"dungeons_arise:bandit_towers":"M"},
+    "anyHitCeiling": {"apex":[0,0,0.01,0.05,0.12],"growth":[0,0,0.2,0.35,0.55],"artifact":[0.01,0.025,0.065,0.13,0.24],"gear":[0.03,0.08,0.2,0.4,0.65]},
+    "apex": [
+      "minecraft:netherite_ingot",
+      "minecraft:netherite_scrap",
+      "minecraft:ancient_debris",
+      "minecraft:netherite_upgrade_smithing_template",
+      "minecraft:netherite_block",
+      "minecraft:netherite_helmet",
+      "minecraft:netherite_chestplate",
+      "minecraft:netherite_leggings",
+      "minecraft:netherite_boots",
+      "minecraft:netherite_sword",
+      "minecraft:netherite_pickaxe",
+      "minecraft:netherite_axe",
+      "minecraft:netherite_shovel",
+      "minecraft:netherite_hoe",
+      "minecraft:totem_of_undying",
+      "minecraft:wither_skeleton_skull"
+    ],
+    "growth": ["enigmaticlegacy:astral_dust","kubejs:expedition_astral_fiber","kubejs:expedition_steelwoven_fiber","silentgear:crimson_steel_ingot"],
+    "artifact": [
+      "enigmaticlegacy:magnet_ring",
+      "enigmaticlegacy:unholy_grail",
+      "enigmaticlegacy:earth_heart",
+      "enigmaticlegacy:forbidden_fruit",
+      "enigmaticlegacy:darkest_scroll",
+      "minecraft:enchanted_golden_apple",
+      "minecraft:elytra"
+    ],
+    "gear": [
+      "minecraft:diamond_sword",
+      "minecraft:diamond_pickaxe",
+      "minecraft:diamond_axe",
+      "minecraft:diamond_shovel",
+      "minecraft:diamond_hoe",
+      "minecraft:diamond_helmet",
+      "minecraft:diamond_chestplate",
+      "minecraft:diamond_leggings",
+      "minecraft:diamond_boots",
+      "minecraft:diamond_horse_armor",
+      "minecraft:trident"
+    ],
+    "bulk": [
+      "minecraft:iron_block",
+      "minecraft:diamond_block",
+      "minecraft:emerald_block",
+      "minecraft:iron_nugget",
+      "minecraft:iron_ingot",
+      "minecraft:gold_nugget",
+      "minecraft:gold_ingot",
+      "minecraft:gold_block",
+      "minecraft:copper_ingot",
+      "minecraft:emerald",
+      "minecraft:lapis_lazuli",
+      "minecraft:diamond",
+      "silentgear:crimson_iron_ingot",
+      "silentgear:blaze_gold_ingot",
+      "silentgear:blaze_gold_nugget"
+    ]
+  },
+  "stageEvidence": {
+    "enabled": false,
+    "wdaChestTables": 130,
+    "templates": 819,
+    "unresolvedNames": 12,
+    "referencedGaps": {"dungeons_arise:bandit_towers":5,"dungeons_arise:illager_fort":2,"dungeons_arise:mushroom_house":2},
+    "groups": [
+      {
+        "target": "dungeons_arise:abandoned_temple",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance",
+          "dungeons_arise:chests/abandoned_temple/abandoned_temple_map",
+          "dungeons_arise:chests/abandoned_temple/abandoned_temple_top"
+        ],
+        "hits": ["minecraft:diamond_horse_armor"]
+      },
+      {
+        "target": "dungeons_arise:bandit_towers",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+          "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+          "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+          "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+          "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+          "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+        ],
+        "hits": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:enchanted_golden_apple"
+        ]
+      },
+      {
+        "target": "dungeons_arise:bandit_village",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/bandit_village/bandit_village_barrels",
+          "dungeons_arise:chests/bandit_village/bandit_village_normal",
+          "dungeons_arise:chests/bandit_village/bandit_village_supply",
+          "dungeons_arise:chests/bandit_village/bandit_village_tents"
+        ],
+        "hits": ["enigmaticlegacy:earth_heart","enigmaticlegacy:magnet_ring","enigmaticlegacy:unholy_grail","minecraft:diamond_horse_armor","minecraft:enchanted_golden_apple"]
+      },
+      {
+        "target": "dungeons_arise:bathhouse",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": ["dungeons_arise:chests/bathhouse/bathhouse_barrels","dungeons_arise:chests/bathhouse/bathhouse_normal"],
+        "hits": []
+      },
+      {
+        "target": "dungeons_arise:ceryneian_hind",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure"],
+        "hits": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:enchanted_golden_apple"
+        ]
+      },
+      {"target":"dungeons_arise:coliseum","positiveTiers":[1,2,3,4,5],"roots":[],"hits":[]},
+      {"target":"dungeons_arise:fishing_hut","positiveTiers":[1,2,3,4,5],"roots":["dungeons_arise:chests/fishing_hut/fishing_hut_barrels"],"hits":["minecraft:trident"]},
+      {
+        "target": "dungeons_arise:giant_mushroom",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": ["dungeons_arise:chests/giant_mushroom/red_giant_mushroom","dungeons_arise:chests/giant_mushroom/twin_giant_mushroom"],
+        "hits": ["enigmaticlegacy:earth_heart","enigmaticlegacy:magnet_ring","enigmaticlegacy:unholy_grail","minecraft:enchanted_golden_apple"]
+      },
+      {
+        "target": "dungeons_arise:greenwood_pub",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/greenwood_pub/greenwood_pub_barrels_hallways",
+          "dungeons_arise:chests/greenwood_pub/greenwood_pub_barrels_normal",
+          "dungeons_arise:chests/greenwood_pub/greenwood_pub_normal"
+        ],
+        "hits": []
+      },
+      {
+        "target": "dungeons_arise:illager_campsite",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/illager_campsite/illager_campsite_map",
+          "dungeons_arise:chests/illager_campsite/illager_campsite_supply",
+          "dungeons_arise:chests/illager_campsite/illager_campsite_tent"
+        ],
+        "hits": ["enigmaticlegacy:magnet_ring","enigmaticlegacy:unholy_grail"]
+      },
+      {
+        "target": "dungeons_arise:illager_fort",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+          "dungeons_arise:chests/illager_fort/illager_fort_normal",
+          "dungeons_arise:chests/illager_fort/illager_fort_treasure"
+        ],
+        "hits": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_hoe",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:enchanted_golden_apple"
+        ]
+      },
+      {
+        "target": "dungeons_arise:illager_windmill",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": ["dungeons_arise:chests/illager_windmill/illager_windmill_barrels","dungeons_arise:chests/illager_windmill/illager_windmill_treasure"],
+        "hits": ["minecraft:diamond_sword"]
+      },
+      {
+        "target": "dungeons_arise:infested_temple",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf",
+          "dungeons_arise:chests/infested_temple/infested_temple_room_forge",
+          "dungeons_arise:chests/infested_temple/infested_temple_room_garden",
+          "dungeons_arise:chests/infested_temple/infested_temple_room_normal",
+          "dungeons_arise:chests/infested_temple/infested_temple_room_supply",
+          "dungeons_arise:chests/infested_temple/infested_temple_room_table",
+          "dungeons_arise:chests/infested_temple/infested_temple_top_treasure"
+        ],
+        "hits": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_block",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:enchanted_golden_apple"
+        ]
+      },
+      {
+        "target": "dungeons_arise:jungle_tree_house",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+          "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+          "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure"
+        ],
+        "hits": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_hoe",
+          "minecraft:diamond_horse_armor",
+          "minecraft:enchanted_golden_apple"
+        ]
+      },
+      {"target":"dungeons_arise:lighthouse","positiveTiers":[1,2,3,4,5],"roots":["dungeons_arise:chests/lighthouse/lighthouse_top"],"hits":[]},
+      {
+        "target": "dungeons_arise:mechanical_nest",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+          "dungeons_arise:chests/mechanical_nest/mechanical_nest_normal",
+          "dungeons_arise:chests/mechanical_nest/mechanical_nest_supply",
+          "dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure"
+        ],
+        "hits": [
+          "minecraft:diamond_axe",
+          "minecraft:diamond_block",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_pickaxe",
+          "minecraft:diamond_sword",
+          "minecraft:emerald_block",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_hoe",
+          "minecraft:netherite_scrap"
+        ]
+      },
+      {
+        "target": "dungeons_arise:merchant_campsite",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+          "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply",
+          "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent"
+        ],
+        "hits": ["minecraft:diamond_horse_armor"]
+      },
+      {
+        "target": "dungeons_arise:monastery",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": ["dungeons_arise:chests/monastery/monastery_barrels","dungeons_arise:chests/monastery/monastery_bridges","dungeons_arise:chests/monastery/monastery_map"],
+        "hits": []
+      },
+      {
+        "target": "dungeons_arise:mushroom_house",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/mushroom_house/mushroom_house_barrels",
+          "dungeons_arise:chests/mushroom_house/mushroom_house_normal",
+          "dungeons_arise:chests/mushroom_house/mushroom_house_treasure"
+        ],
+        "hits": ["minecraft:diamond_horse_armor"]
+      },
+      {
+        "target": "dungeons_arise:mushroom_mines",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": ["dungeons_arise:chests/mines_treasure_big","dungeons_arise:chests/mines_treasure_medium","dungeons_arise:chests/mines_treasure_small"],
+        "hits": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_pickaxe",
+          "minecraft:enchanted_golden_apple"
+        ]
+      },
+      {
+        "target": "dungeons_arise:mushroom_village",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": ["dungeons_arise:chests/mushroom_village/mushroom_village_barrels","dungeons_arise:chests/mushroom_village/mushroom_village_treasure"],
+        "hits": ["minecraft:diamond_sword"]
+      },
+      {
+        "target": "dungeons_arise:plague_asylum",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+          "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+          "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+          "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+          "dungeons_arise:chests/plague_asylum/plague_asylum_storage",
+          "dungeons_arise:chests/plague_asylum/plague_asylum_treasure"
+        ],
+        "hits": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_hoe",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:enchanted_golden_apple",
+          "silentgear:crimson_steel_ingot"
+        ]
+      },
+      {
+        "target": "dungeons_arise:scorched_mines",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/scorched_mines/scorched_mines_barrels",
+          "dungeons_arise:chests/scorched_mines/scorched_mines_housing",
+          "dungeons_arise:chests/scorched_mines/scorched_mines_hub",
+          "dungeons_arise:chests/scorched_mines/scorched_mines_normal",
+          "dungeons_arise:chests/scorched_mines/scorched_mines_treasure"
+        ],
+        "hits": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_pickaxe",
+          "minecraft:netherite_scrap",
+          "minecraft:wither_skeleton_skull"
+        ]
+      },
+      {
+        "target": "dungeons_arise:shiraz_palace",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+          "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+        ],
+        "hits": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_hoe",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_pickaxe",
+          "minecraft:diamond_sword",
+          "minecraft:emerald_block",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_boots",
+          "minecraft:netherite_chestplate",
+          "minecraft:netherite_helmet",
+          "minecraft:netherite_ingot",
+          "minecraft:netherite_scrap",
+          "minecraft:netherite_sword"
+        ]
+      },
+      {
+        "target": "dungeons_arise:small_blimp",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/small_blimp/small_blimp_coal_storage",
+          "dungeons_arise:chests/small_blimp/small_blimp_redstone_chamber",
+          "dungeons_arise:chests/small_blimp/small_blimp_treasure"
+        ],
+        "hits": ["enigmaticlegacy:earth_heart","enigmaticlegacy:magnet_ring","enigmaticlegacy:unholy_grail","minecraft:diamond_horse_armor","minecraft:enchanted_golden_apple"]
+      },
+      {
+        "target": "dungeons_arise:small_prairie_house",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/small_prairie_house/small_prairie_house_barrels",
+          "dungeons_arise:chests/small_prairie_house/small_prairie_house_normal",
+          "dungeons_arise:chests/small_prairie_house/small_prairie_house_ruined"
+        ],
+        "hits": ["minecraft:diamond_horse_armor"]
+      },
+      {
+        "target": "dungeons_arise:thornborn_towers",
+        "positiveTiers": [1,2,3,4,5],
+        "roots": [
+          "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+          "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+          "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms",
+          "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure"
+        ],
+        "hits": ["enigmaticlegacy:earth_heart","enigmaticlegacy:magnet_ring","enigmaticlegacy:unholy_grail","minecraft:diamond_horse_armor","minecraft:enchanted_golden_apple"]
+      },
+      {"target":"dungeons_arise:typhon","positiveTiers":[1,2,3,4,5],"roots":["dungeons_arise:chests/typhon/typhon_treasure"],"hits":[]},
+      {"target":"dungeons_arise:wishing_well","positiveTiers":[1,2,3,4,5],"roots":[],"hits":[]}
+    ],
+    "routes": {
+      "enigmaticlegacy:astral_dust": {"group":"growth","wdaTables":0,"lowTierDirectories":[],"paths":[]},
+      "enigmaticlegacy:darkest_scroll": {"group":"artifact","wdaTables":1,"lowTierDirectories":[],"paths":[]},
+      "enigmaticlegacy:earth_heart": {
+        "group": "artifact",
+        "wdaTables": 36,
+        "lowTierDirectories": [
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:bandit_village",
+          "dungeons_arise:ceryneian_hind",
+          "dungeons_arise:giant_mushroom",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:jungle_tree_house",
+          "dungeons_arise:mushroom_mines",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:shiraz_palace",
+          "dungeons_arise:small_blimp",
+          "dungeons_arise:thornborn_towers"
+        ],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+            "chance": 0.00118409,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+            "chance": 0.00118409,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+            "chance": 0.00118409,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_rooms > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+            "chance": 0.01499847,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_treasure > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_barrels",
+            "chance": 0.00118409,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_normal",
+            "chance": 0.00118409,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_tents",
+            "chance": 0.00118409,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_tents > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/giant_mushroom/red_giant_mushroom",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/giant_mushroom/red_giant_mushroom > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/giant_mushroom/twin_giant_mushroom",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/giant_mushroom/twin_giant_mushroom > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_normal",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_normal > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_treasure",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_treasure > minecraft:chests/woodland_mansion > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_forge",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_forge > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_garden",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_garden > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_normal",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_normal > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_supply",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_supply > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_table",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_table > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+            "chance": 0.02999694,
+            "origins": [
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+            "chance": 0.02999694,
+            "origins": [
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure > minecraft:chests/jungle_temple > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/mines_treasure_big",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/mines_treasure_big > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/mines_treasure_medium",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/mines_treasure_medium > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+            "chance": 0.04499541,
+            "origins": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+            "chance": 0.01499847,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_library > minecraft:chests/woodland_mansion > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+            "chance": 0.01499847,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_supply > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+            "chance": 0.06648082,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/small_blimp/small_blimp_treasure",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/small_blimp/small_blimp_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+            "chance": 0.04499541,
+            "origins": ["dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          }
+        ]
+      },
+      "enigmaticlegacy:forbidden_fruit": {"group":"artifact","wdaTables":3,"lowTierDirectories":[],"paths":[]},
+      "enigmaticlegacy:magnet_ring": {
+        "group": "artifact",
+        "wdaTables": 38,
+        "lowTierDirectories": [
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:bandit_village",
+          "dungeons_arise:ceryneian_hind",
+          "dungeons_arise:giant_mushroom",
+          "dungeons_arise:illager_campsite",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:jungle_tree_house",
+          "dungeons_arise:mushroom_mines",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:shiraz_palace",
+          "dungeons_arise:small_blimp",
+          "dungeons_arise:thornborn_towers"
+        ],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+            "chance": 0.00135127,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+            "chance": 0.00135127,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+            "chance": 0.00135127,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_rooms > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+            "chance": 0.01711612,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_treasure > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_barrels",
+            "chance": 0.00135127,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_normal",
+            "chance": 0.00135127,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_tents",
+            "chance": 0.00135127,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_tents > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/giant_mushroom/red_giant_mushroom",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/giant_mushroom/red_giant_mushroom > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/giant_mushroom/twin_giant_mushroom",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/giant_mushroom/twin_giant_mushroom > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_campsite/illager_campsite_map",
+            "chance": 0.05293367,
+            "origins": ["dungeons_arise:chests/illager_campsite/illager_campsite_map > minecraft:chests/pillager_outpost > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_campsite/illager_campsite_tent",
+            "chance": 0.05293367,
+            "origins": ["dungeons_arise:chests/illager_campsite/illager_campsite_tent > minecraft:chests/pillager_outpost > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_normal",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_normal > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_treasure",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_treasure > minecraft:chests/woodland_mansion > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_forge",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_forge > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_garden",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_garden > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_normal",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_normal > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_supply",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_supply > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_table",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_table > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+            "chance": 0.03423224,
+            "origins": [
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+            "chance": 0.03423224,
+            "origins": [
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure > minecraft:chests/jungle_temple > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/mines_treasure_big",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/mines_treasure_big > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/mines_treasure_medium",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/mines_treasure_medium > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+            "chance": 0.05134836,
+            "origins": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+            "chance": 0.01711612,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_library > minecraft:chests/woodland_mansion > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+            "chance": 0.01711612,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_supply > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+            "chance": 0.07570422,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/small_blimp/small_blimp_treasure",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/small_blimp/small_blimp_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+            "chance": 0.05134836,
+            "origins": ["dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          }
+        ]
+      },
+      "enigmaticlegacy:unholy_grail": {
+        "group": "artifact",
+        "wdaTables": 38,
+        "lowTierDirectories": [
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:bandit_village",
+          "dungeons_arise:ceryneian_hind",
+          "dungeons_arise:giant_mushroom",
+          "dungeons_arise:illager_campsite",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:jungle_tree_house",
+          "dungeons_arise:mushroom_mines",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:shiraz_palace",
+          "dungeons_arise:small_blimp",
+          "dungeons_arise:thornborn_towers"
+        ],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+            "chance": 0.00017064,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+            "chance": 0.00017064,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+            "chance": 0.00017064,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_rooms > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+            "chance": 0.00216138,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_treasure > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_barrels",
+            "chance": 0.00017064,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_normal",
+            "chance": 0.00017064,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_tents",
+            "chance": 0.00017064,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_tents > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/giant_mushroom/red_giant_mushroom",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/giant_mushroom/red_giant_mushroom > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/giant_mushroom/twin_giant_mushroom",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/giant_mushroom/twin_giant_mushroom > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_campsite/illager_campsite_map",
+            "chance": 0.00668646,
+            "origins": ["dungeons_arise:chests/illager_campsite/illager_campsite_map > minecraft:chests/pillager_outpost > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_campsite/illager_campsite_tent",
+            "chance": 0.00668646,
+            "origins": ["dungeons_arise:chests/illager_campsite/illager_campsite_tent > minecraft:chests/pillager_outpost > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_normal",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_normal > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_treasure",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_treasure > minecraft:chests/woodland_mansion > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_forge",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_forge > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_garden",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_garden > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_normal",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_normal > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_supply",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_supply > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_table",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_table > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+            "chance": 0.00432276,
+            "origins": [
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+            "chance": 0.00432276,
+            "origins": [
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure > minecraft:chests/jungle_temple > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/mines_treasure_big",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/mines_treasure_big > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/mines_treasure_medium",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/mines_treasure_medium > minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+            "chance": 0.00648414,
+            "origins": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy",
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/woodland_mansion > enigmaticlegacy"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+            "chance": 0.00216138,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_library > minecraft:chests/woodland_mansion > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+            "chance": 0.00216138,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_supply > minecraft:chests/desert_pyramid > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+            "chance": 0.00970518,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/small_blimp/small_blimp_treasure",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/small_blimp/small_blimp_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          },
+          {
+            "table": "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+            "chance": 0.00648414,
+            "origins": ["dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure > minecraft:chests/simple_dungeon > enigmaticlegacy"]
+          }
+        ]
+      },
+      "kubejs:expedition_astral_fiber": {"group":"growth","wdaTables":0,"lowTierDirectories":[],"paths":[]},
+      "kubejs:expedition_steelwoven_fiber": {"group":"growth","wdaTables":0,"lowTierDirectories":[],"paths":[]},
+      "minecraft:elytra": {"group":"artifact","wdaTables":0,"lowTierDirectories":[],"paths":[]},
+      "minecraft:enchanted_golden_apple": {
+        "group": "artifact",
+        "wdaTables": 52,
+        "lowTierDirectories": [
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:bandit_village",
+          "dungeons_arise:ceryneian_hind",
+          "dungeons_arise:giant_mushroom",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:jungle_tree_house",
+          "dungeons_arise:mechanical_nest",
+          "dungeons_arise:mushroom_mines",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:shiraz_palace",
+          "dungeons_arise:small_blimp",
+          "dungeons_arise:thornborn_towers"
+        ],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+            "chance": 0.00067409,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+            "chance": 0.00067409,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+            "chance": 0.00067409,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_rooms > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+            "chance": 0.00853847,
+            "origins": ["dungeons_arise:chests/bandit_towers/bandit_towers_treasure > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_barrels",
+            "chance": 0.00067409,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_barrels > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_normal",
+            "chance": 0.00067409,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_normal > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_tents",
+            "chance": 0.00067409,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_tents > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure",
+            "chance": 0.02561541,
+            "origins": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/giant_mushroom/red_giant_mushroom",
+            "chance": 0.01408451,
+            "origins": ["dungeons_arise:chests/giant_mushroom/red_giant_mushroom > minecraft:chests/abandoned_mineshaft > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/giant_mushroom/twin_giant_mushroom",
+            "chance": 0.01408451,
+            "origins": ["dungeons_arise:chests/giant_mushroom/twin_giant_mushroom > minecraft:chests/abandoned_mineshaft > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_normal",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_normal > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_treasure",
+            "chance": 0.0311667,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_treasure > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_forge",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_forge > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_garden",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_garden > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_normal",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_normal > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_supply",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_supply > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_table",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_table > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_top_treasure",
+            "chance": 0.004297,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_top_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+            "chance": 0.0206184,
+            "origins": [
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/simple_dungeon > base",
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/woodland_mansion > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+            "chance": 0.0206184,
+            "origins": [
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/simple_dungeon > base",
+              "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/woodland_mansion > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure",
+            "chance": 0.01408451,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mines_treasure_big",
+            "chance": 0.01408451,
+            "origins": ["dungeons_arise:chests/mines_treasure_big > minecraft:chests/abandoned_mineshaft > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mines_treasure_medium",
+            "chance": 0.01408451,
+            "origins": ["dungeons_arise:chests/mines_treasure_medium > minecraft:chests/abandoned_mineshaft > base"]
+          },
+          {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_potions","chance":0.00924021,"origins":["dungeons_arise:chests/plague_asylum/plague_asylum_potions > base"]},
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+            "chance": 0.0309276,
+            "origins": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/simple_dungeon > base",
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/woodland_mansion > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+            "chance": 0.00853847,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+            "chance": 0.02561541,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+            "chance": 0.0311667,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_library > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+            "chance": 0.00853847,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+            "chance": 0.02561541,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_supply > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+            "chance": 0.04556186,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/small_blimp/small_blimp_treasure",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/small_blimp/small_blimp_treasure > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+            "chance": 0.0306885,
+            "origins": ["dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure > minecraft:chests/simple_dungeon > base"]
+          }
+        ]
+      },
+      "silentgear:crimson_steel_ingot": {
+        "group": "growth",
+        "wdaTables": 15,
+        "lowTierDirectories": ["dungeons_arise:plague_asylum"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+            "chance": 0.01410644,
+            "origins": ["dungeons_arise:chests/plague_asylum/plague_asylum_potions > minecraft:chests/nether_bridge > silentgear"]
+          }
+        ]
+      },
+      "minecraft:diamond_sword": {
+        "group": "gear",
+        "wdaTables": 17,
+        "lowTierDirectories": [
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:illager_windmill",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:mechanical_nest",
+          "dungeons_arise:mushroom_village",
+          "dungeons_arise:shiraz_palace"
+        ],
+        "paths": [
+          {"table":"dungeons_arise:chests/illager_fort/illager_fort_barrels","chance":0.07692308,"origins":["dungeons_arise:chests/illager_fort/illager_fort_barrels > base"]},
+          {
+            "table": "dungeons_arise:chests/illager_windmill/illager_windmill_barrels",
+            "chance": 0.04128086,
+            "origins": ["dungeons_arise:chests/illager_windmill/illager_windmill_barrels > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_windmill/illager_windmill_treasure",
+            "chance": 0.1,
+            "origins": ["dungeons_arise:chests/illager_windmill/illager_windmill_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_top_treasure",
+            "chance": 0.14285714,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_top_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+            "chance": 0.08474576,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mushroom_village/mushroom_village_barrels",
+            "chance": 0.1796875,
+            "origins": ["dungeons_arise:chests/mushroom_village/mushroom_village_barrels > base"]
+          },
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.187,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","chance":0.2305,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > base"]}
+        ]
+      },
+      "minecraft:diamond_pickaxe": {
+        "group": "gear",
+        "wdaTables": 13,
+        "lowTierDirectories": ["dungeons_arise:mechanical_nest","dungeons_arise:mushroom_mines","dungeons_arise:scorched_mines","dungeons_arise:shiraz_palace"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+            "chance": 0.08474576,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment > base"]
+          },
+          {"table":"dungeons_arise:chests/mines_treasure_big","chance":0.03363858,"origins":["dungeons_arise:chests/mines_treasure_big > base"]},
+          {"table":"dungeons_arise:chests/mines_treasure_medium","chance":0.07109445,"origins":["dungeons_arise:chests/mines_treasure_medium > base"]},
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_barrels",
+            "chance": 0.14444215,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_barrels > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_housing",
+            "chance": 0.14444215,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_housing > base"]
+          },
+          {"table":"dungeons_arise:chests/scorched_mines/scorched_mines_normal","chance":0.14444215,"origins":["dungeons_arise:chests/scorched_mines/scorched_mines_normal > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","chance":0.36342593,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure > base"]}
+        ]
+      },
+      "minecraft:diamond_axe": {
+        "group": "gear",
+        "wdaTables": 1,
+        "lowTierDirectories": ["dungeons_arise:mechanical_nest"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+            "chance": 0.08474576,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment > base"]
+          }
+        ]
+      },
+      "minecraft:diamond_shovel": {"group":"gear","wdaTables":3,"lowTierDirectories":[],"paths":[]},
+      "minecraft:diamond_hoe": {
+        "group": "gear",
+        "wdaTables": 5,
+        "lowTierDirectories": ["dungeons_arise:illager_fort","dungeons_arise:jungle_tree_house","dungeons_arise:plague_asylum","dungeons_arise:shiraz_palace"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_treasure",
+            "chance": 0.21816965,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_treasure > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+            "chance": 0.07272322,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+            "chance": 0.07272322,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+            "chance": 0.10908482,
+            "origins": ["dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+            "chance": 0.21816965,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_library > minecraft:chests/woodland_mansion > base"]
+          }
+        ]
+      },
+      "minecraft:diamond_helmet": {
+        "group": "gear",
+        "wdaTables": 29,
+        "lowTierDirectories": [
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:ceryneian_hind",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:mechanical_nest",
+          "dungeons_arise:mushroom_mines",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:scorched_mines",
+          "dungeons_arise:shiraz_palace"
+        ],
+        "paths": [
+          {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_treasure","chance":0.16817944,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure",
+            "chance": 0.02090528,
+            "origins": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure > base"]
+          },
+          {"table":"dungeons_arise:chests/illager_fort/illager_fort_normal","chance":0.0625,"origins":["dungeons_arise:chests/illager_fort/illager_fort_normal > base"]},
+          {"table":"dungeons_arise:chests/illager_fort/illager_fort_treasure","chance":0.25,"origins":["dungeons_arise:chests/illager_fort/illager_fort_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+            "chance": 0.01694915,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment > base"]
+          },
+          {"table":"dungeons_arise:chests/mines_treasure_big","chance":0.11979167,"origins":["dungeons_arise:chests/mines_treasure_big > base"]},
+          {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_treasure","chance":0.05357143,"origins":["dungeons_arise:chests/plague_asylum/plague_asylum_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_barrels",
+            "chance": 0.00596816,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_barrels > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_housing",
+            "chance": 0.00596816,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_housing > base"]
+          },
+          {"table":"dungeons_arise:chests/scorched_mines/scorched_mines_normal","chance":0.00596816,"origins":["dungeons_arise:chests/scorched_mines/scorched_mines_normal > base"]},
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_treasure",
+            "chance": 0.29451789,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_treasure > base"]
+          },
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.22981771,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","chance":0.28222656,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms","chance":0.12152778,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_towers","chance":0.37481509,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","chance":0.36342593,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure > base"]}
+        ]
+      },
+      "minecraft:diamond_chestplate": {
+        "group": "gear",
+        "wdaTables": 28,
+        "lowTierDirectories": [
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:jungle_tree_house",
+          "dungeons_arise:mechanical_nest",
+          "dungeons_arise:mushroom_mines",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:scorched_mines",
+          "dungeons_arise:shiraz_palace"
+        ],
+        "paths": [
+          {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_treasure","chance":0.16817944,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure > base"]},
+          {"table":"dungeons_arise:chests/illager_fort/illager_fort_normal","chance":0.0625,"origins":["dungeons_arise:chests/illager_fort/illager_fort_normal > base"]},
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_treasure",
+            "chance": 0.30752037,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_treasure > base","dungeons_arise:chests/illager_fort/illager_fort_treasure > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_top_treasure",
+            "chance": 0.14285714,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_top_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+            "chance": 0.02556461,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+            "chance": 0.02556461,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/woodland_mansion > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+            "chance": 0.01694915,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment > base"]
+          },
+          {"table":"dungeons_arise:chests/mines_treasure_big","chance":0.11979167,"origins":["dungeons_arise:chests/mines_treasure_big > base"]},
+          {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_normal","chance":0.29783951,"origins":["dungeons_arise:chests/plague_asylum/plague_asylum_normal > base"]},
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+            "chance": 0.08986404,
+            "origins": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > base",
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/woodland_mansion > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_treasure",
+            "chance": 0.29451789,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+            "chance": 0.07669383,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_library > minecraft:chests/woodland_mansion > base"]
+          },
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms","chance":0.12152778,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_towers","chance":0.37481509,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","chance":0.36342593,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure > base"]}
+        ]
+      },
+      "minecraft:diamond_leggings": {
+        "group": "gear",
+        "wdaTables": 27,
+        "lowTierDirectories": [
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:ceryneian_hind",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:mechanical_nest",
+          "dungeons_arise:mushroom_mines",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:scorched_mines",
+          "dungeons_arise:shiraz_palace"
+        ],
+        "paths": [
+          {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_treasure","chance":0.16817944,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure",
+            "chance": 0.02090528,
+            "origins": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure > base"]
+          },
+          {"table":"dungeons_arise:chests/illager_fort/illager_fort_normal","chance":0.0625,"origins":["dungeons_arise:chests/illager_fort/illager_fort_normal > base"]},
+          {"table":"dungeons_arise:chests/illager_fort/illager_fort_treasure","chance":0.25,"origins":["dungeons_arise:chests/illager_fort/illager_fort_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_top_treasure",
+            "chance": 0.14285714,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_top_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+            "chance": 0.01694915,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment > base"]
+          },
+          {"table":"dungeons_arise:chests/mines_treasure_big","chance":0.11979167,"origins":["dungeons_arise:chests/mines_treasure_big > base"]},
+          {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_treasure","chance":0.08928571,"origins":["dungeons_arise:chests/plague_asylum/plague_asylum_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_treasure",
+            "chance": 0.29451789,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_treasure > base"]
+          },
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.22981771,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","chance":0.28222656,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms","chance":0.19868827,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_towers","chance":0.45247781,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","chance":0.36342593,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure > base"]}
+        ]
+      },
+      "minecraft:diamond_boots": {
+        "group": "gear",
+        "wdaTables": 26,
+        "lowTierDirectories": [
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:ceryneian_hind",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:mechanical_nest",
+          "dungeons_arise:mushroom_mines",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:scorched_mines",
+          "dungeons_arise:shiraz_palace"
+        ],
+        "paths": [
+          {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_treasure","chance":0.16817944,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure",
+            "chance": 0.02090528,
+            "origins": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure > base"]
+          },
+          {"table":"dungeons_arise:chests/illager_fort/illager_fort_normal","chance":0.0625,"origins":["dungeons_arise:chests/illager_fort/illager_fort_normal > base"]},
+          {"table":"dungeons_arise:chests/illager_fort/illager_fort_treasure","chance":0.25,"origins":["dungeons_arise:chests/illager_fort/illager_fort_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_top_treasure",
+            "chance": 0.14285714,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_top_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+            "chance": 0.10169492,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment > base"]
+          },
+          {"table":"dungeons_arise:chests/mines_treasure_big","chance":0.11979167,"origins":["dungeons_arise:chests/mines_treasure_big > base"]},
+          {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_treasure","chance":0.08928571,"origins":["dungeons_arise:chests/plague_asylum/plague_asylum_treasure > base"]},
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_treasure",
+            "chance": 0.29451789,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_treasure > base"]
+          },
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms","chance":0.19868827,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_towers","chance":0.45247781,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","chance":0.36342593,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure > base"]}
+        ]
+      },
+      "minecraft:diamond_horse_armor": {
+        "group": "gear",
+        "wdaTables": 50,
+        "lowTierDirectories": [
+          "dungeons_arise:abandoned_temple",
+          "dungeons_arise:bandit_towers",
+          "dungeons_arise:bandit_village",
+          "dungeons_arise:ceryneian_hind",
+          "dungeons_arise:illager_fort",
+          "dungeons_arise:infested_temple",
+          "dungeons_arise:jungle_tree_house",
+          "dungeons_arise:merchant_campsite",
+          "dungeons_arise:mushroom_house",
+          "dungeons_arise:plague_asylum",
+          "dungeons_arise:shiraz_palace",
+          "dungeons_arise:small_blimp",
+          "dungeons_arise:small_prairie_house",
+          "dungeons_arise:thornborn_towers"
+        ],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance",
+            "chance": 0.05697009,
+            "origins": ["dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_map",
+            "chance": 0.05697009,
+            "origins": ["dungeons_arise:chests/abandoned_temple/abandoned_temple_map > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_top",
+            "chance": 0.05697009,
+            "origins": ["dungeons_arise:chests/abandoned_temple/abandoned_temple_top > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+            "chance": 0.00316036,
+            "origins": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+            "chance": 0.00316036,
+            "origins": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+            "chance": 0.00316036,
+            "origins": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_rooms > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_towers/bandit_towers_rooms > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+            "chance": 0.04003121,
+            "origins": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_barrels",
+            "chance": 0.00316036,
+            "origins": [
+              "dungeons_arise:chests/bandit_village/bandit_village_barrels > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_village/bandit_village_barrels > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_normal",
+            "chance": 0.00316036,
+            "origins": [
+              "dungeons_arise:chests/bandit_village/bandit_village_normal > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_village/bandit_village_normal > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_supply",
+            "chance": 0.00153973,
+            "origins": ["dungeons_arise:chests/bandit_village/bandit_village_supply > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/bandit_village/bandit_village_tents",
+            "chance": 0.00316036,
+            "origins": [
+              "dungeons_arise:chests/bandit_village/bandit_village_tents > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_village/bandit_village_tents > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure",
+            "chance": 0.06312353,
+            "origins": ["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/illager_fort/illager_fort_normal",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/illager_fort/illager_fort_normal > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_forge",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_forge > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_garden",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_garden > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_normal",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_normal > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_supply",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_supply > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_room_table",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_room_table > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+            "chance": 0.02517857,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+            "chance": 0.02517857,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure",
+            "chance": 0.04456082,
+            "origins": ["dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure > minecraft:chests/jungle_temple > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+            "chance": 0.05697009,
+            "origins": ["dungeons_arise:chests/merchant_campsite/merchant_campsite_map > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mushroom_house/mushroom_house_normal",
+            "chance": 0.05697009,
+            "origins": ["dungeons_arise:chests/mushroom_house/mushroom_house_normal > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mushroom_house/mushroom_house_treasure",
+            "chance": 0.05697009,
+            "origins": ["dungeons_arise:chests/mushroom_house/mushroom_house_treasure > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+            "chance": 0.05697009,
+            "origins": ["dungeons_arise:chests/plague_asylum/plague_asylum_cells > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+            "chance": 0.11777282,
+            "origins": ["dungeons_arise:chests/plague_asylum/plague_asylum_potions > minecraft:chests/nether_bridge > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+            "chance": 0.03776785,
+            "origins": ["dungeons_arise:chests/plague_asylum/plague_asylum_treasure > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+            "chance": 0.04003121,
+            "origins": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+            "chance": 0.06312353,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+            "chance": 0.04003121,
+            "origins": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+            "chance": 0.06312353,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_supply > minecraft:chests/desert_pyramid > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+            "chance": 0.11045074,
+            "origins": ["dungeons_arise:chests/shiraz_palace/shiraz_palace_towers > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/small_blimp/small_blimp_treasure",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/small_blimp/small_blimp_treasure > minecraft:chests/simple_dungeon > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/small_prairie_house/small_prairie_house_normal",
+            "chance": 0.05697009,
+            "origins": ["dungeons_arise:chests/small_prairie_house/small_prairie_house_normal > minecraft:chests/village/village_weaponsmith > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+            "chance": 0.0755357,
+            "origins": ["dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure > minecraft:chests/simple_dungeon > base"]
+          }
+        ]
+      },
+      "minecraft:trident": {
+        "group": "gear",
+        "wdaTables": 1,
+        "lowTierDirectories": ["dungeons_arise:fishing_hut"],
+        "paths": [{"table":"dungeons_arise:chests/fishing_hut/fishing_hut_barrels","chance":0.00900901,"origins":["dungeons_arise:chests/fishing_hut/fishing_hut_barrels > base"]}]
+      },
+      "minecraft:netherite_ingot": {
+        "group": "apex",
+        "wdaTables": 6,
+        "lowTierDirectories": ["dungeons_arise:shiraz_palace"],
+        "paths": [{"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.16485341,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]}]
+      },
+      "minecraft:netherite_scrap": {
+        "group": "apex",
+        "wdaTables": 18,
+        "lowTierDirectories": ["dungeons_arise:mechanical_nest","dungeons_arise:scorched_mines","dungeons_arise:shiraz_palace"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_normal",
+            "chance": 0.00954921,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_normal > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure",
+            "chance": 0.36526447,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_treasure",
+            "chance": 0.42556787,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_treasure > base"]
+          },
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.4368385,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","chance":0.3851156,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > base"]}
+        ]
+      },
+      "minecraft:ancient_debris": {"group":"apex","wdaTables":4,"lowTierDirectories":[],"paths":[]},
+      "minecraft:netherite_upgrade_smithing_template": {"group":"apex","wdaTables":4,"lowTierDirectories":[],"paths":[]},
+      "minecraft:netherite_block": {"group":"apex","wdaTables":0,"lowTierDirectories":[],"paths":[]},
+      "minecraft:netherite_helmet": {
+        "group": "apex",
+        "wdaTables": 4,
+        "lowTierDirectories": ["dungeons_arise:shiraz_palace"],
+        "paths": [
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.234375,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","chance":0.30555556,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > base"]}
+        ]
+      },
+      "minecraft:netherite_chestplate": {
+        "group": "apex",
+        "wdaTables": 2,
+        "lowTierDirectories": ["dungeons_arise:shiraz_palace"],
+        "paths": [
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.22981771,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","chance":0.28222656,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > base"]}
+        ]
+      },
+      "minecraft:netherite_leggings": {"group":"apex","wdaTables":1,"lowTierDirectories":[],"paths":[]},
+      "minecraft:netherite_boots": {
+        "group": "apex",
+        "wdaTables": 4,
+        "lowTierDirectories": ["dungeons_arise:shiraz_palace"],
+        "paths": [
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.41032918,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","chance":0.50154622,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_normal > base"]}
+        ]
+      },
+      "minecraft:netherite_sword": {
+        "group": "apex",
+        "wdaTables": 3,
+        "lowTierDirectories": ["dungeons_arise:shiraz_palace"],
+        "paths": [
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens","chance":0.05,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_supply","chance":0.05,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_supply > base"]},
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","chance":0.36342593,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure > base"]}
+        ]
+      },
+      "minecraft:netherite_pickaxe": {"group":"apex","wdaTables":1,"lowTierDirectories":[],"paths":[]},
+      "minecraft:netherite_axe": {"group":"apex","wdaTables":0,"lowTierDirectories":[],"paths":[]},
+      "minecraft:netherite_shovel": {"group":"apex","wdaTables":0,"lowTierDirectories":[],"paths":[]},
+      "minecraft:netherite_hoe": {
+        "group": "apex",
+        "wdaTables": 2,
+        "lowTierDirectories": ["dungeons_arise:mechanical_nest"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+            "chance": 0.01694915,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment > base"]
+          }
+        ]
+      },
+      "minecraft:totem_of_undying": {"group":"apex","wdaTables":9,"lowTierDirectories":[],"paths":[]},
+      "minecraft:wither_skeleton_skull": {
+        "group": "apex",
+        "wdaTables": 3,
+        "lowTierDirectories": ["dungeons_arise:scorched_mines"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/scorched_mines/scorched_mines_treasure",
+            "chance": 0.32244528,
+            "origins": ["dungeons_arise:chests/scorched_mines/scorched_mines_treasure > base"]
+          }
+        ]
+      },
+      "minecraft:diamond_block": {
+        "group": "bulk",
+        "wdaTables": 4,
+        "lowTierDirectories": ["dungeons_arise:infested_temple","dungeons_arise:mechanical_nest"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/infested_temple/infested_temple_top_treasure",
+            "chance": 0.11111111,
+            "origins": ["dungeons_arise:chests/infested_temple/infested_temple_top_treasure > base"]
+          },
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure",
+            "chance": 0.36526447,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure > base"]
+          }
+        ]
+      },
+      "minecraft:emerald_block": {
+        "group": "bulk",
+        "wdaTables": 4,
+        "lowTierDirectories": ["dungeons_arise:mechanical_nest","dungeons_arise:shiraz_palace"],
+        "paths": [
+          {
+            "table": "dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure",
+            "chance": 0.36526447,
+            "origins": ["dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure > base"]
+          },
+          {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","chance":0.26444212,"origins":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite > base"]}
+        ]
+      }
+    },
+    "optionalChanceOverrides": {},
+    "repairs": [
+      {
+        "from": "dungeons_arise:chests/desert_city_small",
+        "to": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "hits": {
+          "enigmaticlegacy:earth_heart": {"chance":0.00118409,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+          "enigmaticlegacy:magnet_ring": {"chance":0.00135127,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+          "enigmaticlegacy:unholy_grail": {"chance":0.00017064,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+          "minecraft:enchanted_golden_apple": {"chance":0.00067409,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > base"]},
+          "minecraft:diamond_horse_armor": {
+            "chance": 0.00316036,
+            "origins": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_towers/bandit_towers_barrels > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          }
+        }
+      },
+      {"from":"dungeons_arise:chests/desert_city_medium","to":"dungeons_arise:chests/bandit_towers/bandit_towers_supply","hits":{}},
+      {
+        "from": "dungeons_arise:chests/desert_city_big",
+        "to": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "hits": {
+          "enigmaticlegacy:earth_heart": {"chance":0.00118409,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+          "enigmaticlegacy:magnet_ring": {"chance":0.00135127,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+          "enigmaticlegacy:unholy_grail": {"chance":0.00017064,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+          "minecraft:enchanted_golden_apple": {"chance":0.00067409,"origins":["dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > base"]},
+          "minecraft:diamond_horse_armor": {
+            "chance": 0.00316036,
+            "origins": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/desert_pyramid > base",
+              "dungeons_arise:chests/bandit_towers/bandit_towers_normal > minecraft:chests/village/village_weaponsmith > base"
+            ]
+          }
+        }
+      },
+      {
+        "from": "dungeons_arise:chests/illager_fortress_small",
+        "to": "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+        "hits": {"minecraft:diamond_sword":{"chance":0.07692308,"origins":["dungeons_arise:chests/illager_fort/illager_fort_barrels > base"]}}
+      },
+      {
+        "from": "dungeons_arise:chests/mushroom_village/mushroom_village_weaponry",
+        "to": "dungeons_arise:chests/mushroom_house/mushroom_house_normal",
+        "hits": {
+          "minecraft:diamond_horse_armor": {"chance":0.05697009,"origins":["dungeons_arise:chests/mushroom_house/mushroom_house_normal > minecraft:chests/village/village_weaponsmith > base"]}
+        }
+      },
+      {"from":"dungeons_arise:chests/mushroom_house/mushroom_house_barrel","to":"dungeons_arise:chests/mushroom_house/mushroom_house_barrels","hits":{}}
+    ],
+    "native": {
+      "dungeon/cage_monolithless": {"scope":"catalog","tables":[{"id":"minecraft:chests/shipwreck_treasure","hits":{}}]},
+      "dungeon/chain_t": {"scope":"catalog","tables":[]},
+      "dungeon/upwards_t_treasure": {"scope":"gold","tables":[{"id":"dimdoors:dungeon_chest","hits":{}}]}
+    },
+    "external": {
+      "direct": [
+        {
+          "table": "minecraft:chests/simple_dungeon",
+          "hits": {
+            "enigmaticlegacy:earth_heart": {"chance":0.04499541,"origins":["minecraft:chests/simple_dungeon > enigmaticlegacy"]},
+            "enigmaticlegacy:magnet_ring": {"chance":0.05134836,"origins":["minecraft:chests/simple_dungeon > enigmaticlegacy"]},
+            "enigmaticlegacy:unholy_grail": {"chance":0.00648414,"origins":["minecraft:chests/simple_dungeon > enigmaticlegacy"]},
+            "minecraft:enchanted_golden_apple": {"chance":0.0306885,"origins":["minecraft:chests/simple_dungeon > base"]},
+            "minecraft:diamond_horse_armor": {"chance":0.0755357,"origins":["minecraft:chests/simple_dungeon > base"]}
+          }
+        },
+        {
+          "table": "minecraft:chests/abandoned_mineshaft",
+          "hits": {
+            "enigmaticlegacy:earth_heart": {"chance":0.04499541,"origins":["minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]},
+            "enigmaticlegacy:magnet_ring": {"chance":0.05134836,"origins":["minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]},
+            "enigmaticlegacy:unholy_grail": {"chance":0.00648414,"origins":["minecraft:chests/abandoned_mineshaft > enigmaticlegacy"]},
+            "minecraft:enchanted_golden_apple": {"chance":0.01408451,"origins":["minecraft:chests/abandoned_mineshaft > base"]}
+          }
+        },
+        {
+          "table": "minecraft:chests/desert_pyramid",
+          "hits": {
+            "enigmaticlegacy:earth_heart": {"chance":0.04499541,"origins":["minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+            "enigmaticlegacy:magnet_ring": {"chance":0.05134836,"origins":["minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+            "enigmaticlegacy:unholy_grail": {"chance":0.00648414,"origins":["minecraft:chests/desert_pyramid > enigmaticlegacy"]},
+            "minecraft:enchanted_golden_apple": {"chance":0.02561541,"origins":["minecraft:chests/desert_pyramid > base"]},
+            "minecraft:diamond_horse_armor": {"chance":0.06312353,"origins":["minecraft:chests/desert_pyramid > base"]}
+          }
+        },
+        {"table":"minecraft:chests/stronghold_library","hits":{}},
+        {
+          "table": "minecraft:chests/nether_bridge",
+          "hits": {
+            "silentgear:crimson_steel_ingot": {"chance":0.01410644,"origins":["minecraft:chests/nether_bridge > silentgear"]},
+            "minecraft:diamond_horse_armor": {"chance":0.11777282,"origins":["minecraft:chests/nether_bridge > base"]}
+          }
+        },
+        {
+          "table": "minecraft:chests/bastion_treasure",
+          "hits": {
+            "enigmaticlegacy:darkest_scroll": {"chance":0.5,"origins":["minecraft:chests/bastion_treasure > enigmaticlegacy"]},
+            "minecraft:enchanted_golden_apple": {"chance":0.058808,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "silentgear:crimson_steel_ingot": {"chance":0.01410644,"origins":["minecraft:chests/bastion_treasure > silentgear"]},
+            "minecraft:diamond_sword": {"chance":0.318528,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "minecraft:diamond_helmet": {"chance":0.295031,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "minecraft:diamond_chestplate": {"chance":0.295031,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "minecraft:diamond_leggings": {"chance":0.295031,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "minecraft:diamond_boots": {"chance":0.295031,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "minecraft:netherite_ingot": {"chance":0.385875,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "minecraft:netherite_scrap": {"chance":0.221312,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "minecraft:ancient_debris": {"chance":0.363944,"origins":["minecraft:chests/bastion_treasure > base"]},
+            "minecraft:netherite_upgrade_smithing_template": {"chance":1,"origins":["minecraft:chests/bastion_treasure > base"]}
+          }
+        },
+        {
+          "table": "minecraft:chests/end_city_treasure",
+          "hits": {
+            "enigmaticlegacy:astral_dust": {"chance":0.29145965,"origins":["minecraft:chests/end_city_treasure > enigmaticlegacy"]},
+            "minecraft:diamond_sword": {"chance":0.13275806,"origins":["minecraft:chests/end_city_treasure > base"]},
+            "minecraft:diamond_pickaxe": {"chance":0.13275806,"origins":["minecraft:chests/end_city_treasure > base"]},
+            "minecraft:diamond_shovel": {"chance":0.13275806,"origins":["minecraft:chests/end_city_treasure > base"]},
+            "minecraft:diamond_helmet": {"chance":0.13275806,"origins":["minecraft:chests/end_city_treasure > base"]},
+            "minecraft:diamond_chestplate": {"chance":0.13275806,"origins":["minecraft:chests/end_city_treasure > base"]},
+            "minecraft:diamond_leggings": {"chance":0.13275806,"origins":["minecraft:chests/end_city_treasure > base"]},
+            "minecraft:diamond_boots": {"chance":0.13275806,"origins":["minecraft:chests/end_city_treasure > base"]},
+            "minecraft:diamond_horse_armor": {"chance":0.04610128,"origins":["minecraft:chests/end_city_treasure > base"]}
+          }
+        }
+      ],
+      "city": {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+        "child": "minecraft:chests/end_city_treasure",
+        "item": "enigmaticlegacy:astral_dust",
+        "conditionalChance": 0.29145965,
+        "city": [
+          {"profile":"ordinary","viaEnd":0.00470096},
+          {"profile":"outerFloor","viaEnd":0.00416371},
+          {"profile":"rail","viaEnd":0.00355439},
+          {"profile":"railOuterFloor","viaEnd":0.00323844}
+        ]
+      }
+    },
+    "crafts": {
+      "checked": ["astral_fiber_weaving","astral_fiber_mixing","steelwoven_fiber_weaving","steelwoven_fiber_mixing"],
+      "oneBatch": {
+        "requires": {"enigmaticlegacy:astral_dust":1,"dimdoors:stable_fabric":2,"#forge:plates/steel":1},
+        "intermediate": {"kubejs:expedition_astral_fiber":2},
+        "output": {"kubejs:expedition_steelwoven_fiber":2}
+      }
+    }
+  },
+  "layoutCount": 43,
+  "pilotPreview": {
+    "tier": 4,
+    "from": "create:brass_ingot",
+    "to": "immersiveengineering:component_iron",
+    "weight": 10,
+    "original": [
+      {"signed":1,"highGroupChance":0.12,"expectedSignedValue":9.93},
+      {"signed":2,"highGroupChance":0.2256,"expectedSignedValue":19.7334},
+      {"signed":3,"highGroupChance":0.318528,"expectedSignedValue":29.425392}
+    ],
+    "proposed": [
+      {"signed":1,"highGroupChance":0.12,"expectedSignedValue":10.43},
+      {"signed":2,"highGroupChance":0.2256,"expectedSignedValue":20.741582},
+      {"signed":3,"highGroupChance":0.318528,"expectedSignedValue":30.948956}
+    ]
+  },
+  "scenarios": [
+    {
+      "includeOptionalTags": false,
+      "buildings": [
+        {
+          "structure": "dungeons_arise:bandit_towers",
+          "size": "M",
+          "layouts": 10,
+          "conditionalRepairs": false,
+          "references": [65,110],
+          "known": [5547.71151276,9427.04803564],
+          "knownManaged": [4907.84195233,8310.10957494],
+          "bulk": [4777.61438567,8093.27015765],
+          "other": [639.86956042,1167.90089968],
+          "pending": [],
+          "unpricedUnits": {},
+          "before": {"growth":[0,0],"artifact":[0.42994567,0.60593364],"gear":[0.99963601,0.99999912],"apex":[0,0]},
+          "individual": {"minecraft:diamond_chestplate":[0.8093368,0.94746189]},
+          "expectedGemRequestsIfPlayer": [13,22],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 45,
+              "knownRetained": [45,45],
+              "bulkKeep": [0.00544508,0.00922409],
+              "oneIronPerSiteStress": [11,11],
+              "after": {"growth":[0,0],"artifact":[0.01,0.01],"gear":[0.03,0.03],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [45,45],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 82.5,
+              "knownRetained": [82.5,82.5],
+              "bulkKeep": [0.00988654,0.01674858],
+              "oneIronPerSiteStress": [20,20],
+              "after": {"growth":[0,0],"artifact":[0.025,0.025],"gear":[0.08,0.08],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [82.5,82.5],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 135,
+              "knownRetained": [135,135],
+              "bulkKeep": [0.01586324,0.02687745],
+              "oneIronPerSiteStress": [32,32],
+              "after": {"growth":[0,0],"artifact":[0.065,0.065],"gear":[0.2,0.2],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [135,135],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 225,
+              "knownRetained": [225,225],
+              "bulkKeep": [0.02599274,0.04405713],
+              "oneIronPerSiteStress": [52,52],
+              "after": {"growth":[0,0],"artifact":[0.13,0.13],"gear":[0.4,0.4],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [225,225],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 360,
+              "knownRetained": [360,360],
+              "bulkKeep": [0.04085329,0.06930837],
+              "oneIronPerSiteStress": [65,82],
+              "after": {"growth":[0,0],"artifact":[0.24,0.24],"gear":[0.65,0.65],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [360,360],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:bandit_towers",
+          "size": "M",
+          "layouts": 10,
+          "conditionalRepairs": true,
+          "references": [72,117],
+          "known": [6098.0319571,9977.36847998],
+          "knownManaged": [5394.72298917,8796.99061178],
+          "bulk": [5263.87584108,8579.53161306],
+          "other": [703.30896793,1180.3778682],
+          "pending": [],
+          "unpricedUnits": {},
+          "before": {"growth":[0,0],"artifact":[0.43922402,0.61234756],"gear":[0.99964173,0.99999912],"apex":[0,0]},
+          "individual": {"minecraft:diamond_chestplate":[0.8093368,0.94746189]},
+          "expectedGemRequestsIfPlayer": [14.4,23.4],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 45,
+              "knownRetained": [45,45],
+              "bulkKeep": [0.00513654,0.00837218],
+              "oneIronPerSiteStress": [11,11],
+              "after": {"growth":[0,0],"artifact":[0.01,0.01],"gear":[0.03,0.03],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [45,45],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 82.5,
+              "knownRetained": [82.5,82.5],
+              "bulkKeep": [0.00932639,0.0152019],
+              "oneIronPerSiteStress": [20,20],
+              "after": {"growth":[0,0],"artifact":[0.025,0.025],"gear":[0.08,0.08],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [82.5,82.5],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 135,
+              "knownRetained": [135,135],
+              "bulkKeep": [0.01496464,0.02439586],
+              "oneIronPerSiteStress": [32,32],
+              "after": {"growth":[0,0],"artifact":[0.065,0.065],"gear":[0.2,0.2],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [135,135],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 225,
+              "knownRetained": [225,225],
+              "bulkKeep": [0.0245206,0.0399899],
+              "oneIronPerSiteStress": [52,52],
+              "after": {"growth":[0,0],"artifact":[0.13,0.13],"gear":[0.4,0.4],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [225,225],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 360,
+              "knownRetained": [360,360],
+              "bulkKeep": [0.03853977,0.06291025],
+              "oneIronPerSiteStress": [72,82],
+              "after": {"growth":[0,0],"artifact":[0.24,0.24],"gear":[0.65,0.65],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [360,360],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:merchant_campsite",
+          "size": "S",
+          "layouts": 1,
+          "conditionalRepairs": false,
+          "references": [8,8],
+          "known": [430.42113959,430.42113959],
+          "knownManaged": [207.21099291,207.21099291],
+          "bulk": [206.62588652,206.62588652],
+          "other": [223.21014668,223.21014668],
+          "pending": [],
+          "unpricedUnits": {},
+          "before": {"growth":[0,0],"artifact":[0,0],"gear":[0.05697009,0.05697009],"apex":[0,0]},
+          "individual": {},
+          "expectedGemRequestsIfPlayer": [1.6,1.6],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 30,
+              "knownRetained": [30,30],
+              "bulkKeep": [0.14369878,0.14369878],
+              "oneIronPerSiteStress": [7,7],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0.03,0.03],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [6.55,6.55],
+              "withPilotKnownIncludingTech": [30,30],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 55,
+              "knownRetained": [55,55],
+              "bulkKeep": [0.26334984,0.26334984],
+              "oneIronPerSiteStress": [8,8],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0.05697009,0.05697009],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [9.6,9.6],
+              "withPilotKnownIncludingTech": [55,55],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 90,
+              "knownRetained": [90,90],
+              "bulkKeep": [0.4327381,0.4327381],
+              "oneIronPerSiteStress": [8,8],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0.05697009,0.05697009],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [10.28,10.28],
+              "withPilotKnownIncludingTech": [90,90],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 150,
+              "knownRetained": [150,150],
+              "bulkKeep": [0.72311798,0.72311798],
+              "oneIronPerSiteStress": [8,8],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0.05697009,0.05697009],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [19.7334,19.7334],
+              "withPilotKnownIncludingTech": [150,150],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 240,
+              "knownRetained": [207.21099291,207.21099291],
+              "bulkKeep": [1,1],
+              "oneIronPerSiteStress": [8,8],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0.05697009,0.05697009],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [22.75396,22.75396],
+              "withPilotKnownIncludingTech": [229.96495291,229.96495291],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:monastery",
+          "size": "M",
+          "layouts": 1,
+          "conditionalRepairs": false,
+          "references": [7,7],
+          "known": [101.56385651,101.56385651],
+          "knownManaged": [22.40154032,22.40154032],
+          "bulk": [22.40154032,22.40154032],
+          "other": [79.16231619,79.16231619],
+          "pending": [],
+          "unpricedUnits": {},
+          "before": {"growth":[0,0],"artifact":[0,0],"gear":[0,0],"apex":[0,0]},
+          "individual": {},
+          "expectedGemRequestsIfPlayer": [1.4,1.4],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 45,
+              "knownRetained": [22.40154032,22.40154032],
+              "bulkKeep": [1,1],
+              "oneIronPerSiteStress": [5,5],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0,0],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [6.55,6.55],
+              "withPilotKnownIncludingTech": [28.95154032,28.95154032],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 82.5,
+              "knownRetained": [22.40154032,22.40154032],
+              "bulkKeep": [1,1],
+              "oneIronPerSiteStress": [5,5],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0,0],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [9.6,9.6],
+              "withPilotKnownIncludingTech": [32.00154032,32.00154032],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 135,
+              "knownRetained": [22.40154032,22.40154032],
+              "bulkKeep": [1,1],
+              "oneIronPerSiteStress": [5,5],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0,0],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [20.56,20.56],
+              "withPilotKnownIncludingTech": [42.96154032,42.96154032],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 225,
+              "knownRetained": [22.40154032,22.40154032],
+              "bulkKeep": [1,1],
+              "oneIronPerSiteStress": [5,5],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0,0],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [19.7334,19.7334],
+              "withPilotKnownIncludingTech": [42.13494032,42.13494032],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 360,
+              "knownRetained": [22.40154032,22.40154032],
+              "bulkKeep": [1,1],
+              "oneIronPerSiteStress": [5,5],
+              "after": {"growth":[0,0],"artifact":[0,0],"gear":[0,0],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [22.75396,22.75396],
+              "withPilotKnownIncludingTech": [45.15550032,45.15550032],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:plague_asylum",
+          "size": "L",
+          "layouts": 14,
+          "conditionalRepairs": false,
+          "references": [4,10],
+          "known": [488.75801815,1520.27881923],
+          "knownManaged": [292.08130057,748.03552287],
+          "bulk": [279.89419628,712.78384033],
+          "other": [196.67671758,841.3554134],
+          "pending": ["silentgear:arrow"],
+          "unpricedUnits": {"silentgear:arrow":[0.20244071,0.5797992]},
+          "before": {"growth":[0,0.04172516],"artifact":[0.12928588,0.26267952],"gear":[0.44722666,0.85267656],"apex":[0,0]},
+          "individual": {"minecraft:diamond_chestplate":[0.08986404,0.41836714],"silentgear:crimson_steel_ingot":[0,0.04172516]},
+          "expectedGemRequestsIfPlayer": [0.8,2],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 60,
+              "knownRetained": [60,60],
+              "bulkKeep": [0.08307498,0.21161559],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0],"artifact":[0.01,0.01],"gear":[0.03,0.03],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [60,60],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 110,
+              "knownRetained": [110,110],
+              "bulkKeep": [0.15140757,0.38579353],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0],"artifact":[0.025,0.025],"gear":[0.08,0.08],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [110,110],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 180,
+              "knownRetained": [180,180],
+              "bulkKeep": [0.24364543,0.62454325],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0.04172516],"artifact":[0.065,0.065],"gear":[0.2,0.2],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [180,180],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 300,
+              "knownRetained": [290.54973955,300],
+              "bulkKeep": [0.40304459,1],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0.04172516],"artifact":[0.12928588,0.13],"gear":[0.4,0.4],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [290.54973955,300],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 480,
+              "knownRetained": [292.08130057,480],
+              "bulkKeep": [0.63991893,1],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0.04172516],"artifact":[0.12928588,0.24],"gear":[0.44722666,0.65],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [292.08130057,480],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:shiraz_palace",
+          "size": "X",
+          "layouts": 1,
+          "conditionalRepairs": false,
+          "references": [122,122],
+          "known": [21606.74167538,21606.74167538],
+          "knownManaged": [15156.23404092,15156.23404092],
+          "bulk": [13779.5048904,13779.5048904],
+          "other": [6450.50763447,6450.50763447],
+          "pending": [
+            "minecraft:cornflower",
+            "minecraft:emerald_block",
+            "minecraft:lilac",
+            "minecraft:lily_of_the_valley",
+            "minecraft:netherite_boots",
+            "minecraft:netherite_chestplate",
+            "minecraft:netherite_helmet",
+            "minecraft:netherite_ingot",
+            "minecraft:netherite_scrap",
+            "minecraft:netherite_sword",
+            "minecraft:peony",
+            "minecraft:player_head",
+            "minecraft:prismarine_shard",
+            "minecraft:purple_dye",
+            "minecraft:sponge",
+            "silentgear:arrow"
+          ],
+          "unpricedUnits": {
+            "minecraft:cornflower": [46.5,46.5],
+            "minecraft:emerald_block": [6.10465116,6.10465116],
+            "minecraft:lilac": [46.5,46.5],
+            "minecraft:lily_of_the_valley": [46.5,46.5],
+            "minecraft:netherite_boots": [7.375,7.375],
+            "minecraft:netherite_chestplate": [3.625,3.625],
+            "minecraft:netherite_helmet": [3.75,3.75],
+            "minecraft:netherite_ingot": [3.6627907,3.6627907],
+            "minecraft:netherite_scrap": [46.09966777,46.09966777],
+            "minecraft:netherite_sword": [4.35,4.35],
+            "minecraft:peony": [46.5,46.5],
+            "minecraft:player_head": [0.05882353,0.05882353],
+            "minecraft:prismarine_shard": [4.90909091,4.90909091],
+            "minecraft:purple_dye": [6,6],
+            "minecraft:sponge": [0.81818182,0.81818182],
+            "silentgear:arrow": [0.04530744,0.04530744]
+          },
+          "before": {"growth":[0,0],"artifact":[0.99999929,0.99999929],"gear":[1,1],"apex":[1,1]},
+          "individual": {
+            "minecraft:diamond_chestplate": [0.99998194,0.99998194],
+            "minecraft:netherite_ingot": [0.71663971,0.71663971],
+            "minecraft:netherite_chestplate": [0.9780174,0.9780174],
+            "minecraft:netherite_boots": [0.9996198,0.9996198],
+            "minecraft:netherite_sword": [0.98927468,0.98927468]
+          },
+          "expectedGemRequestsIfPlayer": [24.4,24.4],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 90,
+              "knownRetained": [90,90],
+              "bulkKeep": [0.00645638,0.00645638],
+              "oneIronPerSiteStress": [22,22],
+              "after": {"growth":[0,0],"artifact":[0.01,0.01],"gear":[0.03,0.03],"apex":[0,0]},
+              "missingManagedPrices": ["minecraft:emerald_block"],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [90,90],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 165,
+              "knownRetained": [165,165],
+              "bulkKeep": [0.01177339,0.01177339],
+              "oneIronPerSiteStress": [40,40],
+              "after": {"growth":[0,0],"artifact":[0.025,0.025],"gear":[0.08,0.08],"apex":[0,0]},
+              "missingManagedPrices": ["minecraft:emerald_block"],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [165,165],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 270,
+              "knownRetained": [270,270],
+              "bulkKeep": [0.01905824,0.01905824],
+              "oneIronPerSiteStress": [65,65],
+              "after": {"growth":[0,0],"artifact":[0.065,0.065],"gear":[0.2,0.2],"apex":[0.01,0.01]},
+              "missingManagedPrices": [
+                "minecraft:emerald_block",
+                "minecraft:netherite_boots",
+                "minecraft:netherite_chestplate",
+                "minecraft:netherite_helmet",
+                "minecraft:netherite_ingot",
+                "minecraft:netherite_scrap",
+                "minecraft:netherite_sword"
+              ],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [270,270],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 450,
+              "knownRetained": [450,450],
+              "bulkKeep": [0.03146218,0.03146218],
+              "oneIronPerSiteStress": [108,108],
+              "after": {"growth":[0,0],"artifact":[0.13,0.13],"gear":[0.4,0.4],"apex":[0.05,0.05]},
+              "missingManagedPrices": [
+                "minecraft:emerald_block",
+                "minecraft:netherite_boots",
+                "minecraft:netherite_chestplate",
+                "minecraft:netherite_helmet",
+                "minecraft:netherite_ingot",
+                "minecraft:netherite_scrap",
+                "minecraft:netherite_sword"
+              ],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [450,450],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 720,
+              "knownRetained": [720,720],
+              "bulkKeep": [0.04982838,0.04982838],
+              "oneIronPerSiteStress": [122,122],
+              "after": {"growth":[0,0],"artifact":[0.24,0.24],"gear":[0.65,0.65],"apex":[0.12,0.12]},
+              "missingManagedPrices": [
+                "minecraft:emerald_block",
+                "minecraft:netherite_boots",
+                "minecraft:netherite_chestplate",
+                "minecraft:netherite_helmet",
+                "minecraft:netherite_ingot",
+                "minecraft:netherite_scrap",
+                "minecraft:netherite_sword"
+              ],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [720,720],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:thornborn_towers",
+          "size": "X",
+          "layouts": 16,
+          "conditionalRepairs": false,
+          "references": [23,34],
+          "known": [1359.72568883,2038.49358014],
+          "knownManaged": [1014.61275149,1526.33045484],
+          "bulk": [1010.20602643,1521.92372978],
+          "other": [345.11293734,512.16312531],
+          "pending": [],
+          "unpricedUnits": {},
+          "before": {"growth":[0,0],"artifact":[0.12907105,0.12907105],"gear":[0.0755357,0.0755357],"apex":[0,0]},
+          "individual": {},
+          "expectedGemRequestsIfPlayer": [4.6,6.8],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 90,
+              "knownRetained": [90,90],
+              "bulkKeep": [0.05874852,0.08850745],
+              "oneIronPerSiteStress": [22,22],
+              "after": {"growth":[0,0],"artifact":[0.01,0.01],"gear":[0.03,0.03],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [6.55,6.55],
+              "withPilotKnownIncludingTech": [90,90],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 165,
+              "knownRetained": [165,165],
+              "bulkKeep": [0.10744389,0.16186937],
+              "oneIronPerSiteStress": [23,34],
+              "after": {"growth":[0,0],"artifact":[0.025,0.025],"gear":[0.0755357,0.0755357],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [19.2,19.2],
+              "withPilotKnownIncludingTech": [165,165],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 270,
+              "knownRetained": [270,270],
+              "bulkKeep": [0.17569604,0.26469449],
+              "oneIronPerSiteStress": [23,34],
+              "after": {"growth":[0,0],"artifact":[0.065,0.065],"gear":[0.0755357,0.0755357],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [20.56,20.56],
+              "withPilotKnownIncludingTech": [270,270],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 450,
+              "knownRetained": [450,450],
+              "bulkKeep": [0.29278292,0.44109148],
+              "oneIronPerSiteStress": [23,34],
+              "after": {"growth":[0,0],"artifact":[0.12907105,0.12907105],"gear":[0.0755357,0.0755357],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [29.425392,29.425392],
+              "withPilotKnownIncludingTech": [450,450],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 720,
+              "knownRetained": [720,720],
+              "bulkKeep": [0.47018997,0.7083637],
+              "oneIronPerSiteStress": [23,34],
+              "after": {"growth":[0,0],"artifact":[0.12907105,0.12907105],"gear":[0.0755357,0.0755357],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [33.211272,33.211272],
+              "withPilotKnownIncludingTech": [720,720],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "includeOptionalTags": true,
+      "buildings": [
+        {
+          "structure": "dungeons_arise:plague_asylum",
+          "size": "L",
+          "layouts": 14,
+          "conditionalRepairs": false,
+          "references": [4,10],
+          "known": [463.08542172,1494.6062228],
+          "knownManaged": [271.27820429,727.2324266],
+          "bulk": [259.09110001,691.98074405],
+          "other": [191.80721742,836.48591324],
+          "pending": [
+            "apotheosis:broadhead_arrow",
+            "apotheosis:diamond_mining_arrow",
+            "apotheosis:explosive_arrow",
+            "apotheosis:iron_mining_arrow",
+            "apotheosis:obsidian_arrow",
+            "silentgear:arrow"
+          ],
+          "unpricedUnits": {
+            "apotheosis:broadhead_arrow": [0.14136302,0.39777328],
+            "apotheosis:diamond_mining_arrow": [0.14136302,0.39777328],
+            "apotheosis:explosive_arrow": [0.14136302,0.39777328],
+            "apotheosis:iron_mining_arrow": [0.14136302,0.39777328],
+            "apotheosis:obsidian_arrow": [0.14136302,0.39777328],
+            "silentgear:arrow": [0.14136302,0.39777328]
+          },
+          "before": {"growth":[0,0.04172516],"artifact":[0.12928588,0.26267952],"gear":[0.44722666,0.85267656],"apex":[0,0]},
+          "individual": {"minecraft:diamond_chestplate":[0.08986404,0.41836714],"silentgear:crimson_steel_ingot":[0,0.04172516]},
+          "expectedGemRequestsIfPlayer": [0.8,2],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 60,
+              "knownRetained": [60,60],
+              "bulkKeep": [0.08557248,0.22860675],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0],"artifact":[0.01,0.01],"gear":[0.03,0.03],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [60,60],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 110,
+              "knownRetained": [110,110],
+              "bulkKeep": [0.15595935,0.4167699],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0],"artifact":[0.025,0.025],"gear":[0.08,0.08],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [110,110],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 180,
+              "knownRetained": [180,180],
+              "bulkKeep": [0.25097017,0.67468944],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0.04172516],"artifact":[0.065,0.065],"gear":[0.2,0.2],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [180,180],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 300,
+              "knownRetained": [269.74664328,300],
+              "bulkKeep": [0.41516137,1],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0.04172516],"artifact":[0.12928588,0.13],"gear":[0.4,0.4],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [269.74664328,300],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 480,
+              "knownRetained": [271.27820429,480],
+              "bulkKeep": [0.65915689,1],
+              "oneIronPerSiteStress": [4,10],
+              "after": {"growth":[0,0.04172516],"artifact":[0.12928588,0.24],"gear":[0.44722666,0.65],"apex":[0,0]},
+              "missingManagedPrices": [],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [271.27820429,480],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:shiraz_palace",
+          "size": "X",
+          "layouts": 1,
+          "conditionalRepairs": false,
+          "references": [122,122],
+          "known": [21606.63165332,21606.63165332],
+          "knownManaged": [15156.23404092,15156.23404092],
+          "bulk": [13779.5048904,13779.5048904],
+          "other": [6450.39761241,6450.39761241],
+          "pending": [
+            "apotheosis:broadhead_arrow",
+            "apotheosis:diamond_mining_arrow",
+            "apotheosis:explosive_arrow",
+            "apotheosis:iron_mining_arrow",
+            "apotheosis:obsidian_arrow",
+            "minecraft:cornflower",
+            "minecraft:emerald_block",
+            "minecraft:lilac",
+            "minecraft:lily_of_the_valley",
+            "minecraft:netherite_boots",
+            "minecraft:netherite_chestplate",
+            "minecraft:netherite_helmet",
+            "minecraft:netherite_ingot",
+            "minecraft:netherite_scrap",
+            "minecraft:netherite_sword",
+            "minecraft:peony",
+            "minecraft:player_head",
+            "minecraft:prismarine_shard",
+            "minecraft:purple_dye",
+            "minecraft:sponge",
+            "silentgear:arrow"
+          ],
+          "unpricedUnits": {
+            "apotheosis:broadhead_arrow": [0.04458599,0.04458599],
+            "apotheosis:diamond_mining_arrow": [0.04458599,0.04458599],
+            "apotheosis:explosive_arrow": [0.04458599,0.04458599],
+            "apotheosis:iron_mining_arrow": [0.04458599,0.04458599],
+            "apotheosis:obsidian_arrow": [0.04458599,0.04458599],
+            "minecraft:cornflower": [46.5,46.5],
+            "minecraft:emerald_block": [6.10465116,6.10465116],
+            "minecraft:lilac": [46.5,46.5],
+            "minecraft:lily_of_the_valley": [46.5,46.5],
+            "minecraft:netherite_boots": [7.375,7.375],
+            "minecraft:netherite_chestplate": [3.625,3.625],
+            "minecraft:netherite_helmet": [3.75,3.75],
+            "minecraft:netherite_ingot": [3.6627907,3.6627907],
+            "minecraft:netherite_scrap": [46.09966777,46.09966777],
+            "minecraft:netherite_sword": [4.35,4.35],
+            "minecraft:peony": [46.5,46.5],
+            "minecraft:player_head": [0.05882353,0.05882353],
+            "minecraft:prismarine_shard": [4.90909091,4.90909091],
+            "minecraft:purple_dye": [6,6],
+            "minecraft:sponge": [0.81818182,0.81818182],
+            "silentgear:arrow": [0.04458599,0.04458599]
+          },
+          "before": {"growth":[0,0],"artifact":[0.99999929,0.99999929],"gear":[1,1],"apex":[1,1]},
+          "individual": {
+            "minecraft:diamond_chestplate": [0.99998194,0.99998194],
+            "minecraft:netherite_ingot": [0.71663971,0.71663971],
+            "minecraft:netherite_chestplate": [0.9780174,0.9780174],
+            "minecraft:netherite_boots": [0.9996198,0.9996198],
+            "minecraft:netherite_sword": [0.98927468,0.98927468]
+          },
+          "expectedGemRequestsIfPlayer": [24.4,24.4],
+          "tiers": [
+            {
+              "tier": 1,
+              "cap": 90,
+              "knownRetained": [90,90],
+              "bulkKeep": [0.00645638,0.00645638],
+              "oneIronPerSiteStress": [22,22],
+              "after": {"growth":[0,0],"artifact":[0.01,0.01],"gear":[0.03,0.03],"apex":[0,0]},
+              "missingManagedPrices": ["minecraft:emerald_block"],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [90,90],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 2,
+              "cap": 165,
+              "knownRetained": [165,165],
+              "bulkKeep": [0.01177339,0.01177339],
+              "oneIronPerSiteStress": [40,40],
+              "after": {"growth":[0,0],"artifact":[0.025,0.025],"gear":[0.08,0.08],"apex":[0,0]},
+              "missingManagedPrices": ["minecraft:emerald_block"],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [165,165],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 3,
+              "cap": 270,
+              "knownRetained": [270,270],
+              "bulkKeep": [0.01905824,0.01905824],
+              "oneIronPerSiteStress": [65,65],
+              "after": {"growth":[0,0],"artifact":[0.065,0.065],"gear":[0.2,0.2],"apex":[0.01,0.01]},
+              "missingManagedPrices": [
+                "minecraft:emerald_block",
+                "minecraft:netherite_boots",
+                "minecraft:netherite_chestplate",
+                "minecraft:netherite_helmet",
+                "minecraft:netherite_ingot",
+                "minecraft:netherite_scrap",
+                "minecraft:netherite_sword"
+              ],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [270,270],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 4,
+              "cap": 450,
+              "knownRetained": [450,450],
+              "bulkKeep": [0.03146218,0.03146218],
+              "oneIronPerSiteStress": [108,108],
+              "after": {"growth":[0,0],"artifact":[0.13,0.13],"gear":[0.4,0.4],"apex":[0.05,0.05]},
+              "missingManagedPrices": [
+                "minecraft:emerald_block",
+                "minecraft:netherite_boots",
+                "minecraft:netherite_chestplate",
+                "minecraft:netherite_helmet",
+                "minecraft:netherite_ingot",
+                "minecraft:netherite_scrap",
+                "minecraft:netherite_sword"
+              ],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [450,450],
+              "pilotOverrun": [0,0]
+            },
+            {
+              "tier": 5,
+              "cap": 720,
+              "knownRetained": [720,720],
+              "bulkKeep": [0.04982838,0.04982838],
+              "oneIronPerSiteStress": [122,122],
+              "after": {"growth":[0,0],"artifact":[0.24,0.24],"gear":[0.65,0.65],"apex":[0.12,0.12]},
+              "missingManagedPrices": [
+                "minecraft:emerald_block",
+                "minecraft:netherite_boots",
+                "minecraft:netherite_chestplate",
+                "minecraft:netherite_helmet",
+                "minecraft:netherite_ingot",
+                "minecraft:netherite_scrap",
+                "minecraft:netherite_sword"
+              ],
+              "techIfAllSigned": [0,0],
+              "withPilotKnownIncludingTech": [720,720],
+              "pilotOverrun": [0,0]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

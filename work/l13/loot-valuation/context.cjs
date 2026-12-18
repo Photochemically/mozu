@@ -37,12 +37,12 @@ function context(sample) {
 }
 
 // Values for n signed draws, given n eligible sites. High-tier group disappears after the first hit.
-function pilotScenarios() {
+function pilotScenarios(pilotSpec = pilot) {
   const java = fs.readFileSync(path.join(__dirname,'../bridge/src/main/java/dev/expedition/bridge/domain/TechSupplies.java'),'utf8');
   const floors = new Map([...java.matchAll(/Map.entry\("([^"]+)",(\d)\)/g)].map(m=>[m[1],Number(m[2])]));
   assert(java.includes('options.removeIf(o->FLOOR.get(o.item())>=4)'));
-  assert.equal(pilot.tiers.length,5);
-  const tiers = pilot.tiers.map((entries,i)=>{
+  assert.equal(pilotSpec.tiers.length,5);
+  const tiers = pilotSpec.tiers.map((entries,i)=>{
     const low = {w:0,sum:0}, high = {w:0,sum:0};
     for (const {item,count,weight} of entries) {
       assert(floors.has(item) && floors.get(item)<=i+1 && values[item],item);
@@ -52,13 +52,13 @@ function pilotScenarios() {
       row.sum += weight*count*values[item].value;
     }
     assert(low.w>0);
-    const cap = Math.max(...Object.values(pilot.limits).map(a=>a[i]));
+    const cap = Math.max(...Object.values(pilotSpec.limits).map(a=>a[i]));
     return Array.from({length:cap}, (_,j)=>{
       const n = j+1, hit = 1-(low.w/(low.w+high.w))**n;
       const signedValue = (n-hit)*low.sum/low.w+(high.w ? hit*high.sum/high.w : 0);
       return {signed:n, highGroupChance:+hit.toFixed(8), expectedSignedValue:+signedValue.toFixed(6)};
     });
   });
-  return {limits:pilot.limits, tiers, includedInSampleTotals:false};
+  return {limits:pilotSpec.limits, tiers, includedInSampleTotals:false};
 }
 module.exports = {context,pilotScenarios};

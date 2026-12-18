@@ -1,0 +1,14 @@
+{
+  "structure":"dungeons_arise:shiraz_palace",
+  "withoutTable":6,
+  "tables":{
+    "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite":7,
+    "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens":48,
+    "dungeons_arise:chests/shiraz_palace/shiraz_palace_library":18,
+    "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal":6,
+    "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms":12,
+    "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply":14,
+    "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers":14,
+    "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure":3
+  }
+}

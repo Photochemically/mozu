@@ -35,7 +35,7 @@
 
 2026-11-29 新玩法方向：地牢内外生成宝箱统一按获取难度、奖励强度与稀有度平衡，纳入 B4。已完成[神化三条路径与代表表审查](work/l13/loot-injection-review/REPORT.md)，[科技侧三图试点](work/l13/tech-loot/REPORT.md)独立启用，[Silent Gear 注入与 WDA 缺表复核](work/l13/silent-gear-review/REPORT.md)已完成离线检查，[三图旧箱表处理](work/l13/WDA_LOOT_REPAIR.md)已接入首次生成。[EL 箱表来源](work/l13/enigmatic-loot-review/REPORT.md)完成离线交叉核对，实际产出和正式掉率待验证，见 [宝箱奖励方案](work/l13/FORMAL_TIERS.md#2026-11-29-正式方向全整合包宝箱奖励平衡)。
 
-2026-12-18 [单表估值](work/l13/loot-valuation/REPORT.md)、[整栋收益](work/l13/loot-valuation/building/REPORT.md)与[外部箱条件加权](work/l13/external-loot-review/REPORT.md)已有离线基线。下一步补齐关键材料估价，核对跨阶段来源、搜刮时间与最终入槽，预算定案前不调整正式掉率。
+2026-12-18 [单表](work/l13/loot-valuation/REPORT.md)、[整栋](work/l13/loot-valuation/building/REPORT.md)与[外部箱](work/l13/external-loot-review/REPORT.md)基线已接入[跨阶段预算试算](work/l13/loot-budget/REPORT.md)。后续核价并按实测搜刮强度校准，再确定受限材料、外部来源和一次性分配规则。
 
 2026-11-28 已明确成就判阶段、工艺决定制作、节点可选装备或材料。早期开放弱跨侧工艺，少数后期可要求两侧工序。见 [阶段与工艺设计](CROSS_MOD_PROPERTIES.md#成就阶段与跨侧工艺)。
 

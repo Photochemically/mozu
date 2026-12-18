@@ -125,7 +125,9 @@ function hitChance(n, p) {
   return p >= 1 ? 1 : -Math.expm1(n * Math.log1p(-p));
 }
 
-function analyzeTable(tables, entryTableId) {
+// A projected key groups mutually exclusive entries BEFORE composing rolls and pools.
+// Compute metadata and quantity on the original item, even in a grouped projection.
+function analyzeTable(tables, entryTableId, {project = id => id, traceOrigins = false} = {}) {
   const memo = new Map(), active = new Set(), out = result();
   function analyze(id) {
     if (memo.has(id)) return memo.get(id);
@@ -160,7 +162,9 @@ function analyzeTable(tables, entryTableId) {
               const {count,flags} = itemInfo(e);
               if (!count.expected) continue;
               const sources = new Map([[pool.source || 'base',count.expected]]);
-              child = new Map([[e.name,{expected:count.expected,atLeastOnce:probAtLeastOne(count),flags,sources}]]);
+              const key = project(e.name);
+              if (typeof key !== 'string' || !key) throw Error('Invalid projected item key');
+              child = new Map([[key,{expected:count.expected,atLeastOnce:probAtLeastOne(count),flags,sources}]]);
             } else {
               if (e.functions?.length) throw Error('Unsupported subtable function');
               child = analyze(e.name);
@@ -170,7 +174,9 @@ function analyzeTable(tables, entryTableId) {
               row.expected += p*stat.expected;
               row.atLeastOnce += p*stat.atLeastOnce;
               for (const flag of stat.flags) row.flags.add(flag);
-              for (const [src,n] of stat.sources) add(row.sources,src,p*n);
+              // Only a positively weighted active entry contributes a path. Include
+              // each parent as its child result propagates, without mutating the memo.
+              for (const [src,n] of stat.sources) add(row.sources,traceOrigins ? id+' > '+src : src,p*n);
               perRoll.set(name,row);
             }
           }

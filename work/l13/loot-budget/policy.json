@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "mode": "offline-proposal",
+  "mainChestUpper": [30, 55, 90, 150, 240],
+  "sizeUnits": {"S": 1, "M": 1.5, "L": 2, "X": 3},
+  "sizeFallback": {"dungeons_arise:bandit_towers": "M"},
+  "anyHitCeiling": {
+    "apex": [0, 0, 0.01, 0.05, 0.12],
+    "growth": [0, 0, 0.20, 0.35, 0.55],
+    "artifact": [0.01, 0.025, 0.065, 0.13, 0.24],
+    "gear": [0.03, 0.08, 0.20, 0.40, 0.65]
+  },
+  "apex": [
+    "minecraft:netherite_ingot", "minecraft:netherite_scrap", "minecraft:ancient_debris",
+    "minecraft:netherite_upgrade_smithing_template", "minecraft:netherite_block",
+    "minecraft:netherite_helmet", "minecraft:netherite_chestplate",
+    "minecraft:netherite_leggings", "minecraft:netherite_boots", "minecraft:netherite_sword",
+    "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:netherite_shovel",
+    "minecraft:netherite_hoe", "minecraft:totem_of_undying", "minecraft:wither_skeleton_skull"
+  ],
+  "growth": [
+    "enigmaticlegacy:astral_dust", "kubejs:expedition_astral_fiber",
+    "kubejs:expedition_steelwoven_fiber", "silentgear:crimson_steel_ingot"
+  ],
+  "artifact": [
+    "enigmaticlegacy:magnet_ring", "enigmaticlegacy:unholy_grail",
+    "enigmaticlegacy:earth_heart", "enigmaticlegacy:forbidden_fruit",
+    "enigmaticlegacy:darkest_scroll", "minecraft:enchanted_golden_apple", "minecraft:elytra"
+  ],
+  "gear": [
+    "minecraft:diamond_sword", "minecraft:diamond_pickaxe", "minecraft:diamond_axe",
+    "minecraft:diamond_shovel", "minecraft:diamond_hoe", "minecraft:diamond_helmet",
+    "minecraft:diamond_chestplate", "minecraft:diamond_leggings", "minecraft:diamond_boots",
+    "minecraft:diamond_horse_armor", "minecraft:trident"
+  ],
+  "bulk": [
+    "minecraft:iron_block", "minecraft:diamond_block", "minecraft:emerald_block",
+    "minecraft:iron_nugget", "minecraft:iron_ingot", "minecraft:gold_nugget",
+    "minecraft:gold_ingot", "minecraft:gold_block", "minecraft:copper_ingot",
+    "minecraft:emerald", "minecraft:lapis_lazuli", "minecraft:diamond",
+    "silentgear:crimson_iron_ingot", "silentgear:blaze_gold_ingot", "silentgear:blaze_gold_nugget"
+  ]
+}
