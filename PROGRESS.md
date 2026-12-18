@@ -2,39 +2,29 @@
 
 <a id="zh-guide-20261218"></a>
 
-## 2026-12-18 中文体验与玩家指南完善（离线通过，未实机）
+## 2026-12-18 三批联合复核 · 简中指南与进度
 
-基线 `e6bec20`。汉化复核纳入 JEI，field_guide 指南扩展为面向玩家的方向性章节。未改任何平衡、Java 核心逻辑、美术；未启动游戏、未安装；未碰 CROSS_MOD_PROPERTIES.md 既有未提交修改。
+以 `8270499` 为基线，复核 `7fb6b37`、`e6bec20`、`b5b8014`。仅工作区构建与静态检查，未替换隔离实例联动包，未启动游戏，未改 Java、正式池、掉率、自然入口或存档。
 
-- **汉化复核（JEI）**：JEI 15.24.0.151 自带 `assets/jei/lang/zh_cn.json` 132/135 键，缺 3 个按键名（`key.jei.showBookmarkTooltipFeatures`／`quickMove`／`shareToChat`）。这 3 条由 `jei_information` 模块 `resources` 写入 `kubejs/assets/jei/lang/zh_cn.json`（纯文本、无格式参数/颜色码、随 JEI 可选模块开关）。神化 `text.apotheosis.gems_returned`（“合成时返还宝石”，AdventureJEIPlugin 的 WithdrawalExtension）因 JEI 接入从暂缓改发布：补丁 1,792→1,793、暂缓 35→34。详见 [COVERAGE.md](work/integration/localization/COVERAGE.md)。
-- **术语一致性**：突变怪物模组（Mutant Monsters）官方译名“僵尸突变体／骷髅突变体／末影人突变体”，对齐 `jei_information`、`field_guide`、`mutant_parts` 中的“突变僵尸/突变骷髅”旧称。
-- **field_guide 指南扩展**：从 1 页扩到 14 页方向页（初次进入、JEI 查询、科技／神秘侧与跨侧协作、材料总览、补给来源与探索、维度门规则、空间管理、特殊怪物与应对），移到全书最前（`config.json` 将 field_guide 提到首位），共 34 页。面向普通玩家，无内部编号/命令/权重/未开放内容（终局水中合成、测试门、调试命令均未写入）。JEI 信息页负责具体物品查询，指南负责玩法思路。
-- **校验**：`verify.cjs` 新增 2 项（JEI 语言资源为 3 键无格式参数/无命名空间冲突/关模块移除；玩家指南章节齐全且无内部编号/命令/权重/未开放内容），共 14 项全过。`verify-localization.cjs` 与 `assemble-module.cjs` 预期计数同步（暂缓 34、补丁 1793、神化 written 3）。
+- [简中补译](work/integration/localization/COVERAGE.md)通用部分 14 个命名空间、1,793 条，保留 34 条草稿。发布神化返还宝石提示。JEI 三条补译另计。
+- [指南](work/integration/modules/field_guide.json)默认合计 35 页。修订查询按键、可用来源、织造摆法与阶段要求。指南发放标记从 0.2.2 更新至 0.2.3，部署后旧玩家预计补领一次，联动包仍为 0.2.2。
+- [初期加工](work/integration/modules/progression.json)原有四个物品判据要求同时满足，按[设计](work/l13/CROSS_MOD_ACHIEVEMENT_DESIGN.md)合为一个四选一判据。保留进度 ID、奖励、中期同时持有和后期可分次达成规则。待验收新旧存档的发书、进度及奖励去重。
 
 <a id="loot-valuation-20261218"></a>
 
-## 2026-12-18 B4 跨模组战利品价值分析第一阶段（离线工具，未改掉率）
+## 2026-12-18 B4 战利品估值复算
 
-基线 `7fb6b37`。新增 `work/l13/loot-valuation/`：离线战利品概率引擎 + 价值分类 + 注入建模 + 首批样本 + 平衡提案。未修改任何实际掉率、箱表、已安装配置、Java 运行逻辑、正式开关或生产存档；未启动游戏、未安装；未碰 CROSS_MOD_PROPERTIES.md 既有未提交修改。
-
-- [引擎](work/l13/loot-valuation/loot-table.cjs)为纯函数：解析 Minecraft 战利品表（pools/rolls/entries/functions/conditions），`expected` 精确累加、`atLeastOnce` 首阶近似（稀有项准确），支持均匀/二项 rolls、负下限 rolls（EL 注入池“非正不抽”）、`minecraft:` 前缀省略（DD 表）、循环/缺失/未知告警。
-- [价值模型](work/l13/loot-valuation/VALUATION.md)与 [values.json](work/l13/loot-valuation/values.json)：按七项维度给估值分（0~100，设计提案），未收录项保留未知不按零；越级材料 `restricted` 标记。
-- [注入建模](work/l13/loot-valuation/injections.json)：Silent Gear 5 张注入表 + Enigmatic Legacy 池目录（`poolCatalog`）按 REPORT 分组整理为“目标表→追加池”；神化全局修改器（0.35/0.30/0.20）作条件未知层不并数值。
-- [首批样本](work/l13/loot-valuation/samples.json)：19 个代表来源的单箱估值。已知值回归（SG 深红钢 1.41%、EL 不洁圣杯 0.017%）与两份审查报告一致。关键：金门 DD 基础表 35.3 分偏弱；瘟疫收容所普通箱 192.7 分直给钻石+钻石胸甲；荆棘塔顶层经 simple_dungeon 带出大地之心 4.5%；强盗塔 1/38 神殿路径带出不洁圣杯 0.017%、大地之心 0.118%。
-- [平衡提案](work/l13/loot-valuation/BALANCE.md)：五级单箱目标区间、箱型定位、III+/金门材料候选、保留/降低/提高来源、防越级方案。全部为设计提案，正式值待用户与 Codex 审核。
-- 测试：`analyze.test.cjs` 13 项引擎单测 + `regression.test.cjs` 4 项真实表回归（缺 JAR 自动跳过），共 17 项全过。未实机，附魔/NBT/神化路径/整楼期望未并数值（见 REPORT 未知项）。
+- [19 个来源](work/l13/loot-valuation/REPORT.md)使用 158 项暂定单价。未知件数与已知分分列。城市、铁路只算额外池。金门只估原生奖励表，未计入不存在的固定成长奖励。
+- 按条件筛选后归一权重，递归合并至少一次命中率。缺表、环、不确定分支或不支持的规则阻止完整评分。纠正神殿、堡垒宝藏与沉船补给的注入边界。示例为强盗塔普通箱不洁圣杯约 0.0171%、瘟疫收容所普通箱钻石胸甲约 29.78%。
+- 105 个 WDA 模板内 163 个箱桶位置中 153 个带表，未读到有效预装栈。神化请求、科技试点整楼高档上限与模板数据单列，不等于玩家实际所得。17 项引擎与 9 项原件回归均通过。[分级方案](work/l13/loot-valuation/BALANCE.md)仍为提案。
 
 <a id="jei-information-20261218"></a>
 
-## 2026-12-18 JEI 兼容与物品信息系统（可选模块，离线通过，未安装）
+## 2026-12-18 JEI 可选信息页与验证范围
 
-基线 `8270499`。新增第 14 个联动模块 `jei_information`，为跨模组自定义材料与关键成长材料补中文 JEI 信息页。只做离线兼容性审查与静态验证，未安装、未启动游戏、未改任何实例与存档、未碰 CROSS_MOD_PROPERTIES.md 既有未提交修改。
-
-- [兼容性审查](work/integration/jei/REPORT.md)核实 JEI 15.24.0.151（Forge [47,) / MC [1.20.1,1.20.2)）与 KubeJS 2001.6.5 的 `JEIEvents.information` → `InformationJEIEventJS.addItem` → `IRecipeRegistration.addIngredientInfo` 真实调用链。Create / IE / Silent Gear / Apotheosis / Enigmatic Legacy / TaCZ 原生展示；Dimensional Doors 织造配方仅 REI 兼容、装 JEI 后不可见，归入“需要补充展示”。JEI 作为新增可选依赖单独记录，旧原件审查基线不变。
-- `jei_information` 模块用 `JEIEvents.information` 为 14 项物品补中文信息页（星纤维、钢织星线、符石坯片、暗金属锭/碎片/堆、怪物皮、稳定织物、突变肢骨、宝石融合板岩、星尘、钢板、手枪/步枪弹壳批次），每条写实际来源、加工方式、用途、关联模组与已确定成长阶段。不公开地牢掉率、隐藏奖励与首领秘密；不把未实现内容写成可获得；不新增物品/配方/贴图。
-- 构建器 `build.cjs` 新增 `jeiInfo` 生成 `kubejs/client_scripts/expedition_jei.js`（纯客户端、仅 `information` 事件）；`config.json` 增加 `jei_information` 开关，可独立关闭。无 JEI 时 KubeJS 事件组不注册（`JEIPlugin` 由 JEI 加载），脚本静默空操作，整合包原有功能不受影响。
-- `verify.cjs` 新增 3 项检查（有效物品/无重复/无被禁来源描述、脚本仅用 information 事件且 requires jei、关闭模块后不生成 JEI 脚本），并扩展逐模块关闭测试覆盖 jeiInfo 自定义物品引用。静态校验共 12 项全过：93 文件、14 模块、14 配方、6 材料、21 指南页、14 信息页。本地化校验启用 93 / 停用 79 文件，仍为 14 份语言资源差。
-- 待集中实机验收：JEI 界面实际显示与排版、条件配方在冒险模块关闭时的隐藏、无 JEI 时静默空操作、信息页与各模组自带页并存。步骤见 [NEXT_TASK.md](NEXT_TASK.md)。
+- [原件复核](work/integration/jei/REPORT.md)确认 KubeJS 根据 JEI 是否加载来注册事件。脚本增加 `// requires: jei` 及事件对象检查。补齐 14 项材料说明和 JEI 15.24.0.151 的 3 个中文缺键。隔离实例已有 JEI 原件。
+- 联动包 14 模块、94 文件、16 项静态检查通过。汉化校验覆盖 17 个锁定命名空间，关闭通用汉化后 80 文件。3 项 JEI 原件测试及 26 项估值测试均通过，无跳过。Gradle 离线 `compileJava` 成功，任务为 UP-TO-DATE，未重跑未改动的桥接全套测试。
+- 模拟事件与字节码核对不能替代客户端启动。实际分类、中文排版、无 JEI 环境和神化条件配方见[下次合测](NEXT_TASK.md)。
 
 <a id="enigmatic-loot-20261216"></a>
 

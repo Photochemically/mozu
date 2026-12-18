@@ -75,8 +75,10 @@ function assemble(config = defaults) {
   if (tooltips.size) write('kubejs/client_scripts/expedition_tooltips.js',header+
     'ItemEvents.tooltip(event => {\n'+[...tooltips].map(([id,v])=>`  event.add(${JSON.stringify(id)}, ${JSON.stringify(v.lines)});`).join('\n')+'\n});\n',
     [...new Set([...tooltips.values()].flatMap(v=>v.modules))]);
-  if (jeiInfo.size) write('kubejs/client_scripts/expedition_jei.js',header+
-    'JEIEvents.information(event => {\n'+[...jeiInfo].map(([id,v])=>`  event.addItem(${JSON.stringify(id)}, ${JSON.stringify(v.lines)});`).join('\n')+'\n});\n',
+  // ScriptFileInfo skips this file without JEI. Guard the global as well if event registration is unavailable.
+  if (jeiInfo.size) write('kubejs/client_scripts/expedition_jei.js','// requires: jei\n'+header+
+    "if (typeof JEIEvents !== 'undefined') {\n  JEIEvents.information(event => {\n"+
+    [...jeiInfo].map(([id,v])=>`    event.addItem(${JSON.stringify(id)}, ${JSON.stringify(v.lines)});`).join('\n')+'\n  });\n}\n',
     [...new Set([...jeiInfo.values()].map(v=>v.module))]);
   for (const [locale, texts] of Object.entries(languages)) write(`kubejs/assets/expedition/lang/${locale}.json`,texts,languageOwners[locale]);
   const guideModule = modules.find(m => m.guide);

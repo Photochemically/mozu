@@ -12,9 +12,11 @@
     "逐个关闭模块后仍可组装且没有缺失自定义物品；指南只收录启用模块页面",
     "指南页格式、长度与更新标记有效；发布包不含运行探针",
     "JEI 信息页引用有效物品、无重复、无被禁来源描述",
-    "JEI 信息页为可选客户端脚本，仅使用 information 事件；缺少 JEI 时安全",
+    "JEI 可选客户端脚本只注册 information，模拟缺少 JEIEvents 时跳过注册",
     "关闭 jei_information 后不生成 JEI 脚本，其余客户端产物不受影响",
     "JEI 语言资源为 3 个按键名，无格式参数/颜色码，无命名空间冲突，关模块后移除",
+    "材料信息与织造顺序、数量、弹药型号及冒险模块条件一致",
+    "初期加工四选一，中期同时持有，后期五个条件可分次达成",
     "玩家指南章节齐全且无内部编号/命令/权重/未开放内容"
   ],
   "counts": {
@@ -22,7 +24,7 @@
     "modules": 14,
     "recipeJsons": 14,
     "materials": 6,
-    "guidePages": 34,
+    "guidePages": 35,
     "jeiInfoEntries": 14
   },
   "limitation": "Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v0.2.2."

@@ -1,16 +1,161 @@
 {
-  "schema": 1,
-  "note": "单箱期望估值（设计提案，可调整）。knownValue=已知估值项 Σ 期望×估值分；unknownCount=未估值项 Σ 期望数量（不按零计）。atLeastOnce 为近似“至少一次”概率（对稀有项准确）。",
+  "schema": 2,
+  "note": "每次执行指定表的基础条目估值。城市只算额外池。unknownCount 为未知估值物品的期望数量，未计入已知分。全局修改器、装备效果、试点签发与预装物品单列。各层均非实测入槽。",
+  "trial": {
+    "limits": {
+      "dungeons_arise:merchant_campsite": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "dungeons_arise:monastery": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "dungeons_arise:thornborn_towers": [
+        1,
+        2,
+        2,
+        3,
+        3
+      ]
+    },
+    "tiers": [
+      [
+        {
+          "signed": 1,
+          "highGroupChance": 0,
+          "expectedSignedValue": 6.55
+        }
+      ],
+      [
+        {
+          "signed": 1,
+          "highGroupChance": 0,
+          "expectedSignedValue": 9.6
+        },
+        {
+          "signed": 2,
+          "highGroupChance": 0,
+          "expectedSignedValue": 19.2
+        }
+      ],
+      [
+        {
+          "signed": 1,
+          "highGroupChance": 0,
+          "expectedSignedValue": 10.28
+        },
+        {
+          "signed": 2,
+          "highGroupChance": 0,
+          "expectedSignedValue": 20.56
+        }
+      ],
+      [
+        {
+          "signed": 1,
+          "highGroupChance": 0.12,
+          "expectedSignedValue": 9.93
+        },
+        {
+          "signed": 2,
+          "highGroupChance": 0.2256,
+          "expectedSignedValue": 19.7334
+        },
+        {
+          "signed": 3,
+          "highGroupChance": 0.318528,
+          "expectedSignedValue": 29.425392
+        }
+      ],
+      [
+        {
+          "signed": 1,
+          "highGroupChance": 0.33,
+          "expectedSignedValue": 11.77
+        },
+        {
+          "signed": 2,
+          "highGroupChance": 0.5511,
+          "expectedSignedValue": 22.75396
+        },
+        {
+          "signed": 3,
+          "highGroupChance": 0.699237,
+          "expectedSignedValue": 33.211272
+        }
+      ]
+    ],
+    "includedInSampleTotals": false
+  },
+  "wdaTemplateInventory": {
+    "merchant_campsite": {
+      "templates": 12,
+      "containers": 9,
+      "withTable": 9,
+      "presetStacks": 0,
+      "withBoth": 0
+    },
+    "bandit_towers": {
+      "templates": 26,
+      "containers": 99,
+      "withTable": 93,
+      "presetStacks": 0,
+      "withBoth": 0
+    },
+    "plague_asylum": {
+      "templates": 33,
+      "containers": 30,
+      "withTable": 26,
+      "presetStacks": 0,
+      "withBoth": 0
+    },
+    "thornborn_towers": {
+      "templates": 34,
+      "containers": 25,
+      "withTable": 25,
+      "presetStacks": 0,
+      "withBoth": 0
+    }
+  },
   "valueModel": "values.json",
   "injections": "injections.json",
   "samples": [
     {
       "id": "city",
-      "label": "普通城市补给",
+      "label": "普通城市额外补给",
       "table": "expedition:city_bonus",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "bonus_only",
+        "rootModifiers": "not modeled: wrapper-dependent"
+      },
       "knownValue": 5.808,
       "unknownCount": 0,
+      "bySource": {
+        "base": {
+          "knownValue": 5.808,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [],
+      "flaggedEntries": [
+        [
+          "tacz:ammo",
+          [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:copper_ingot",
@@ -19,6 +164,7 @@
           "value": 3,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.512
         },
         {
@@ -28,6 +174,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.2
         },
         {
@@ -37,6 +184,7 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.96
         },
         {
@@ -46,6 +194,11 @@
           "value": 2,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ],
           "contribution": 0.888
         },
         {
@@ -55,6 +208,7 @@
           "value": 7,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.504
         },
         {
@@ -64,6 +218,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.384
         },
         {
@@ -73,6 +228,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 0.36
         }
       ],
@@ -84,11 +240,33 @@
     },
     {
       "id": "rail",
-      "label": "铁路补给",
+      "label": "铁路额外补给",
       "table": "expedition:rail_bonus",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "bonus_only",
+        "rootModifiers": "not modeled: wrapper-dependent"
+      },
       "knownValue": 11.125,
       "unknownCount": 0,
+      "bySource": {
+        "base": {
+          "knownValue": 11.125,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [],
+      "flaggedEntries": [
+        [
+          "tacz:ammo",
+          [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "immersiveengineering:ingot_steel",
@@ -97,6 +275,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 3.181818
         },
         {
@@ -106,6 +285,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 2.727273
         },
         {
@@ -115,6 +295,7 @@
           "value": 7,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.909091
         },
         {
@@ -124,6 +305,11 @@
           "value": 2,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ],
           "contribution": 1.772727
         },
         {
@@ -133,6 +319,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.818182
         },
         {
@@ -142,6 +329,7 @@
           "value": 7,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.715909
         }
       ],
@@ -156,8 +344,73 @@
       "label": "商人营地·地图箱",
       "table": "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 50.920213,
       "unknownCount": 10.968085,
+      "bySource": {
+        "base": {
+          "knownValue": 50.920213,
+          "unknownCount": 10.968085
+        }
+      },
+      "unknownItems": [
+        "minecraft:charcoal",
+        "minecraft:white_wool",
+        "minecraft:apple",
+        "minecraft:oak_sapling",
+        "minecraft:stick",
+        "minecraft:paper",
+        "minecraft:leather_boots",
+        "minecraft:leather_leggings",
+        "minecraft:leather_chestplate",
+        "minecraft:leather_helmet"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:map",
+          [
+            "exploration_map"
+          ]
+        ],
+        [
+          "minecraft:leather_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:leather_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:leather_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:leather_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -166,6 +419,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 16.021277
         },
         {
@@ -175,6 +429,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 8.010638
         },
         {
@@ -184,6 +439,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 4.5
         },
         {
@@ -193,6 +449,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 3.510638
         },
         {
@@ -202,6 +459,7 @@
           "value": 2,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.925532
         },
         {
@@ -211,6 +469,7 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.340426
         },
         {
@@ -220,6 +479,7 @@
           "value": 7,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.047872
         },
         {
@@ -229,6 +489,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.755319
         },
         {
@@ -238,6 +499,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.755319
         },
         {
@@ -247,6 +509,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.755319
         },
         {
@@ -256,6 +519,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.755319
         },
         {
@@ -265,6 +529,7 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.462766
         },
         {
@@ -274,6 +539,9 @@
           "value": 1,
           "tier": "cosmetic",
           "restricted": false,
+          "flags": [
+            "exploration_map"
+          ],
           "contribution": 1
         },
         {
@@ -283,6 +551,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 0.585106
         },
         {
@@ -292,6 +561,7 @@
           "value": 3,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.526596
         }
       ],
@@ -306,8 +576,46 @@
       "label": "商人营地·帐篷箱",
       "table": "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 46.524892,
       "unknownCount": 5.166667,
+      "bySource": {
+        "base": {
+          "knownValue": 46.297619,
+          "unknownCount": 5.166667
+        },
+        "enigmaticlegacy": {
+          "knownValue": 0.227273,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [
+        "minecraft:white_wool",
+        "minecraft:charcoal",
+        "minecraft:stick"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:bow",
+          [
+            "enchant_with_levels"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -316,6 +624,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 23.333333
         },
         {
@@ -325,6 +634,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 6
         },
         {
@@ -334,6 +644,7 @@
           "value": 3,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 4.5
         },
         {
@@ -343,6 +654,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 3.75
         },
         {
@@ -352,6 +664,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.5
         },
         {
@@ -361,6 +674,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.25
         },
         {
@@ -370,6 +684,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.25
         },
         {
@@ -379,6 +694,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.857143
         },
         {
@@ -388,6 +704,9 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 0.857143
         },
         {
@@ -397,6 +716,7 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.227273
         },
         {
@@ -405,8 +725,9 @@
           "atLeastOnce": 0.421875,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:charcoal",
@@ -414,8 +735,9 @@
           "atLeastOnce": 0.530864,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:stick",
@@ -423,8 +745,9 @@
           "atLeastOnce": 0.421875,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:rose_bush",
@@ -433,6 +756,7 @@
           "value": 0,
           "tier": "cosmetic",
           "restricted": false,
+          "flags": [],
           "contribution": 0
         }
       ],
@@ -447,8 +771,49 @@
       "label": "商人营地·补给桶",
       "table": "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 3.909091,
       "unknownCount": 6.738636,
+      "bySource": {
+        "base": {
+          "knownValue": 3.909091,
+          "unknownCount": 6.738636
+        }
+      },
+      "unknownItems": [
+        "minecraft:poppy",
+        "minecraft:stick",
+        "minecraft:potato",
+        "minecraft:carrot",
+        "minecraft:baked_potato",
+        "minecraft:glass_bottle",
+        "minecraft:beetroot",
+        "minecraft:bamboo",
+        "minecraft:suspicious_stew",
+        "minecraft:beetroot_soup"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:suspicious_stew",
+          [
+            "set_stew_effect"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:wheat",
@@ -457,6 +822,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 3.090909
         },
         {
@@ -466,6 +832,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.818182
         },
         {
@@ -474,8 +841,9 @@
           "atLeastOnce": 0.5,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:stick",
@@ -483,8 +851,9 @@
           "atLeastOnce": 0.5,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:potato",
@@ -492,8 +861,9 @@
           "atLeastOnce": 0.321563,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:carrot",
@@ -501,8 +871,9 @@
           "atLeastOnce": 0.321563,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:baked_potato",
@@ -510,8 +881,9 @@
           "atLeastOnce": 0.171049,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:glass_bottle",
@@ -519,8 +891,9 @@
           "atLeastOnce": 0.25,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:beetroot",
@@ -528,8 +901,9 @@
           "atLeastOnce": 0.171049,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:bamboo",
@@ -537,8 +911,9 @@
           "atLeastOnce": 0.171049,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:suspicious_stew",
@@ -546,8 +921,11 @@
           "atLeastOnce": 0.25,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [
+            "set_stew_effect"
+          ],
+          "contribution": null
         },
         {
           "item": "minecraft:beetroot_soup",
@@ -555,8 +933,9 @@
           "atLeastOnce": 0.171049,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         }
       ],
       "rareItems": [],
@@ -570,8 +949,43 @@
       "label": "强盗塔·补给",
       "table": "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 88.26662,
       "unknownCount": 4.736111,
+      "bySource": {
+        "base": {
+          "knownValue": 88.26662,
+          "unknownCount": 4.736111
+        }
+      },
+      "unknownItems": [
+        "minecraft:cactus",
+        "minecraft:dead_bush",
+        "minecraft:clay_ball",
+        "minecraft:green_dye"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:potion",
+          [
+            "set_nbt"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:gold_ingot",
@@ -580,6 +994,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 34
         },
         {
@@ -589,6 +1004,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 28
         },
         {
@@ -598,6 +1014,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 6.111111
         },
         {
@@ -607,6 +1024,7 @@
           "value": 1,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 6
         },
         {
@@ -616,6 +1034,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 3.819444
         },
         {
@@ -625,6 +1044,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 3.333333
         },
         {
@@ -634,6 +1054,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.833333
         },
         {
@@ -643,6 +1064,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.772853
         },
         {
@@ -652,6 +1074,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.246537
         },
         {
@@ -661,6 +1084,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.246537
         },
         {
@@ -670,6 +1094,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.554017
         },
         {
@@ -679,6 +1104,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.152778
         },
         {
@@ -688,6 +1114,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.110803
         },
         {
@@ -697,6 +1124,9 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [
+            "set_nbt"
+          ],
           "contribution": 0.085873
         },
         {
@@ -705,8 +1135,9 @@
           "atLeastOnce": 0.806048,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         }
       ],
       "rareItems": [],
@@ -720,8 +1151,108 @@
       "label": "强盗塔·普通箱",
       "table": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
       "note": null,
-      "knownValue": 64.187547,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
+      "knownValue": 64.152459,
       "unknownCount": 22.227527,
+      "bySource": {
+        "base": {
+          "knownValue": 63.783417,
+          "unknownCount": 22.227527
+        },
+        "enigmaticlegacy": {
+          "knownValue": 0.369042,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [
+        "minecraft:iron_nugget",
+        "minecraft:blue_orchid",
+        "minecraft:dead_bush",
+        "minecraft:fermented_spider_eye",
+        "minecraft:cactus",
+        "minecraft:sand",
+        "minecraft:apple",
+        "minecraft:oak_sapling",
+        "minecraft:spider_eye",
+        "minecraft:dune_armor_trim_smithing_template",
+        "minecraft:clay_ball",
+        "minecraft:green_dye"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly"
+          ]
+        ],
+        [
+          "minecraft:potion",
+          [
+            "set_nbt"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -730,6 +1261,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 26.912689
         },
         {
@@ -739,6 +1271,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 20.230203
         },
         {
@@ -748,6 +1281,7 @@
           "value": 1,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 11.666667
         },
         {
@@ -757,6 +1291,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.522807
         },
         {
@@ -766,6 +1301,7 @@
           "value": 4,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.510638
         },
         {
@@ -775,6 +1311,7 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.487122
         },
         {
@@ -784,6 +1321,7 @@
           "value": 7,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.426232
         },
         {
@@ -793,6 +1331,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.365342
         },
         {
@@ -802,6 +1341,7 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.304451
         },
         {
@@ -811,6 +1351,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.189474
         },
         {
@@ -820,6 +1361,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.160819
         },
         {
@@ -829,6 +1371,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.160762
         },
         {
@@ -838,6 +1381,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.146704
         },
         {
@@ -847,6 +1391,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.137273
         },
         {
@@ -856,6 +1401,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.137273
         }
       ],
@@ -882,13 +1428,6 @@
           "tier": "late"
         },
         {
-          "item": "enigmaticlegacy:insignia",
-          "expected": 0.002924,
-          "atLeastOnce": 0.002924,
-          "value": 12,
-          "tier": "late"
-        },
-        {
           "item": "enigmaticlegacy:magnet_ring",
           "expected": 0.001367,
           "atLeastOnce": 0.001351,
@@ -903,7 +1442,7 @@
           "tier": "late"
         }
       ],
-      "totalDistinct": 58,
+      "totalDistinct": 57,
       "warnings": [],
       "missing": [],
       "cycles": []
@@ -913,8 +1452,103 @@
       "label": "强盗塔·木桶",
       "table": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
       "note": null,
-      "knownValue": 63.115007,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
+      "knownValue": 63.079919,
       "unknownCount": 22.859335,
+      "bySource": {
+        "base": {
+          "knownValue": 62.710877,
+          "unknownCount": 22.859335
+        },
+        "enigmaticlegacy": {
+          "knownValue": 0.369042,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [
+        "minecraft:iron_nugget",
+        "minecraft:blue_orchid",
+        "minecraft:sand",
+        "minecraft:cobweb",
+        "minecraft:fermented_spider_eye",
+        "minecraft:cactus",
+        "minecraft:apple",
+        "minecraft:oak_sapling",
+        "minecraft:spider_eye",
+        "minecraft:dead_bush",
+        "minecraft:dune_armor_trim_smithing_template",
+        "minecraft:clay_ball",
+        "minecraft:green_dye"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -923,6 +1557,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 26.912689
         },
         {
@@ -932,6 +1567,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 20.230203
         },
         {
@@ -941,6 +1577,7 @@
           "value": 1,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 11.666667
         },
         {
@@ -950,6 +1587,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.769167
         },
         {
@@ -959,6 +1597,7 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.44994
         },
         {
@@ -968,6 +1607,7 @@
           "value": 7,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.393697
         },
         {
@@ -977,6 +1617,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.337455
         },
         {
@@ -986,6 +1627,7 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.281212
         },
         {
@@ -995,6 +1637,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.189474
         },
         {
@@ -1004,6 +1647,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.189474
         },
         {
@@ -1013,6 +1657,7 @@
           "value": 4,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.174757
         },
         {
@@ -1022,6 +1667,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.160819
         },
         {
@@ -1031,6 +1677,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.160762
         },
         {
@@ -1040,6 +1687,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.146704
         },
         {
@@ -1049,6 +1697,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.137273
         }
       ],
@@ -1075,13 +1724,6 @@
           "tier": "late"
         },
         {
-          "item": "enigmaticlegacy:insignia",
-          "expected": 0.002924,
-          "atLeastOnce": 0.002924,
-          "value": 12,
-          "tier": "late"
-        },
-        {
           "item": "enigmaticlegacy:magnet_ring",
           "expected": 0.001367,
           "atLeastOnce": 0.001351,
@@ -1096,7 +1738,7 @@
           "tier": "late"
         }
       ],
-      "totalDistinct": 58,
+      "totalDistinct": 57,
       "warnings": [],
       "missing": [],
       "cycles": []
@@ -1106,8 +1748,108 @@
       "label": "强盗塔·房间",
       "table": "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
       "note": null,
-      "knownValue": 64.187547,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
+      "knownValue": 64.152459,
       "unknownCount": 22.227527,
+      "bySource": {
+        "base": {
+          "knownValue": 63.783417,
+          "unknownCount": 22.227527
+        },
+        "enigmaticlegacy": {
+          "knownValue": 0.369042,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [
+        "minecraft:iron_nugget",
+        "minecraft:blue_orchid",
+        "minecraft:dead_bush",
+        "minecraft:fermented_spider_eye",
+        "minecraft:cactus",
+        "minecraft:sand",
+        "minecraft:apple",
+        "minecraft:oak_sapling",
+        "minecraft:spider_eye",
+        "minecraft:dune_armor_trim_smithing_template",
+        "minecraft:clay_ball",
+        "minecraft:green_dye"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly"
+          ]
+        ],
+        [
+          "minecraft:potion",
+          [
+            "set_nbt"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -1116,6 +1858,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 26.912689
         },
         {
@@ -1125,6 +1868,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 20.230203
         },
         {
@@ -1134,6 +1878,7 @@
           "value": 1,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 11.666667
         },
         {
@@ -1143,6 +1888,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.522807
         },
         {
@@ -1152,6 +1898,7 @@
           "value": 4,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.510638
         },
         {
@@ -1161,6 +1908,7 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.487122
         },
         {
@@ -1170,6 +1918,7 @@
           "value": 7,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.426232
         },
         {
@@ -1179,6 +1928,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.365342
         },
         {
@@ -1188,6 +1938,7 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.304451
         },
         {
@@ -1197,6 +1948,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.189474
         },
         {
@@ -1206,6 +1958,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.160819
         },
         {
@@ -1215,6 +1968,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.160762
         },
         {
@@ -1224,6 +1978,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.146704
         },
         {
@@ -1233,6 +1988,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.137273
         },
         {
@@ -1242,6 +1998,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.137273
         }
       ],
@@ -1268,13 +2025,6 @@
           "tier": "late"
         },
         {
-          "item": "enigmaticlegacy:insignia",
-          "expected": 0.002924,
-          "atLeastOnce": 0.002924,
-          "value": 12,
-          "tier": "late"
-        },
-        {
           "item": "enigmaticlegacy:magnet_ring",
           "expected": 0.001367,
           "atLeastOnce": 0.001351,
@@ -1289,7 +2039,7 @@
           "tier": "late"
         }
       ],
-      "totalDistinct": 58,
+      "totalDistinct": 57,
       "warnings": [],
       "missing": [],
       "cycles": []
@@ -1299,8 +2049,163 @@
       "label": "强盗塔·宝藏",
       "table": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
       "note": null,
-      "knownValue": 150.137542,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
+      "knownValue": 149.693098,
       "unknownCount": 5.769297,
+      "bySource": {
+        "base": {
+          "knownValue": 145.018567,
+          "unknownCount": 5.769297
+        },
+        "enigmaticlegacy": {
+          "knownValue": 4.674531,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [
+        "minecraft:cactus",
+        "minecraft:blue_orchid",
+        "minecraft:sand",
+        "minecraft:apple",
+        "minecraft:oak_sapling",
+        "minecraft:blaze_powder",
+        "minecraft:spider_eye",
+        "minecraft:dead_bush",
+        "minecraft:dune_armor_trim_smithing_template",
+        "minecraft:clay_ball",
+        "minecraft:green_dye"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:diamond_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant",
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant",
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:crossbow",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:map",
+          [
+            "exploration_map"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -1309,6 +2214,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 48.589972
         },
         {
@@ -1318,6 +2224,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 35.126429
         },
         {
@@ -1327,6 +2234,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 15.811774
         },
         {
@@ -1336,6 +2244,7 @@
           "value": 1,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 5.684211
         },
         {
@@ -1345,6 +2254,9 @@
           "value": 20,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 3.571429
         },
         {
@@ -1354,6 +2266,9 @@
           "value": 18,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 3.214286
         },
         {
@@ -1363,6 +2278,9 @@
           "value": 16,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.857143
         },
         {
@@ -1372,6 +2290,9 @@
           "value": 14,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.5
         },
         {
@@ -1381,6 +2302,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.4
         },
         {
@@ -1390,6 +2312,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.4
         },
         {
@@ -1399,6 +2322,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.037037
         },
         {
@@ -1408,6 +2332,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.036324
         },
         {
@@ -1417,6 +2342,9 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 1.922999
         },
         {
@@ -1426,6 +2354,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.858255
         },
         {
@@ -1435,6 +2364,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.738793
         }
       ],
@@ -1489,13 +2419,6 @@
           "tier": "late"
         },
         {
-          "item": "enigmaticlegacy:insignia",
-          "expected": 0.037037,
-          "atLeastOnce": 0.037037,
-          "value": 12,
-          "tier": "late"
-        },
-        {
           "item": "enigmaticlegacy:magnet_ring",
           "expected": 0.017316,
           "atLeastOnce": 0.017116,
@@ -1510,7 +2433,7 @@
           "tier": "late"
         }
       ],
-      "totalDistinct": 63,
+      "totalDistinct": 62,
       "warnings": [],
       "missing": [],
       "cycles": []
@@ -1520,8 +2443,93 @@
       "label": "瘟疫收容所·药水箱",
       "table": "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 91.742037,
       "unknownCount": 0,
+      "bySource": {
+        "base": {
+          "knownValue": 55.718113,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 15.534567,
+          "unknownCount": 0
+        },
+        "silentgear": {
+          "knownValue": 20.489358,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [],
+      "flaggedEntries": [
+        [
+          "minecraft:potion",
+          [
+            "potion",
+            "set_nbt"
+          ]
+        ],
+        [
+          "minecraft:splash_potion",
+          [
+            "set_nbt"
+          ]
+        ],
+        [
+          "enigmaticlegacy:withered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:golden_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:lingering_potion",
+          [
+            "set_nbt"
+          ]
+        ],
+        [
+          "minecraft:golden_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:golden_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:golden_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:gold_ingot",
@@ -1530,6 +2538,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 21.841705
         },
         {
@@ -1539,6 +2548,7 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 9.90566
         },
         {
@@ -1548,6 +2558,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 7.689873
         },
         {
@@ -1557,6 +2568,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 7.407407
         },
         {
@@ -1566,6 +2578,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 4.109589
         },
         {
@@ -1575,6 +2588,7 @@
           "value": 1,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 3.714623
         },
         {
@@ -1584,6 +2598,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 3.703704
         },
         {
@@ -1593,6 +2608,7 @@
           "value": 3,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 3.292683
         },
         {
@@ -1602,6 +2618,10 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [
+            "potion",
+            "set_nbt"
+          ],
           "contribution": 2.920183
         },
         {
@@ -1611,6 +2631,9 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [
+            "set_nbt"
+          ],
           "contribution": 2.777778
         },
         {
@@ -1620,6 +2643,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.465753
         },
         {
@@ -1629,6 +2653,7 @@
           "value": 4,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.373418
         },
         {
@@ -1638,6 +2663,7 @@
           "value": 10,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.122642
         },
         {
@@ -1647,6 +2673,7 @@
           "value": 2,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.054795
         },
         {
@@ -1656,6 +2683,7 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.643836
         }
       ],
@@ -1685,8 +2713,71 @@
       "label": "瘟疫收容所·普通箱",
       "table": "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 192.713115,
       "unknownCount": 2.081967,
+      "bySource": {
+        "base": {
+          "knownValue": 192.713115,
+          "unknownCount": 2.081967
+        }
+      },
+      "unknownItems": [
+        "minecraft:iron_nugget",
+        "minecraft:cobweb"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:diamond_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -1695,6 +2786,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 68.852459
         },
         {
@@ -1704,6 +2796,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 59.016393
         },
         {
@@ -1713,6 +2806,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 24.590164
         },
         {
@@ -1722,6 +2816,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 14.754098
         },
         {
@@ -1731,6 +2826,9 @@
           "value": 20,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 6.666667
         },
         {
@@ -1740,6 +2838,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 5.5
         },
         {
@@ -1749,6 +2848,9 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.666667
         },
         {
@@ -1758,6 +2860,9 @@
           "value": 7,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.333333
         },
         {
@@ -1767,6 +2872,9 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2
         },
         {
@@ -1776,6 +2884,9 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2
         },
         {
@@ -1785,6 +2896,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.666667
         },
         {
@@ -1794,6 +2906,9 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 1.666667
         },
         {
@@ -1803,6 +2918,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1
         },
         {
@@ -1811,8 +2927,9 @@
           "atLeastOnce": 0.040448,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:cobweb",
@@ -1820,8 +2937,9 @@
           "atLeastOnce": 0.25,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         }
       ],
       "rareItems": [
@@ -1843,8 +2961,121 @@
       "label": "荆棘塔·顶层宝藏",
       "table": "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 211.974419,
       "unknownCount": 0,
+      "bySource": {
+        "base": {
+          "knownValue": 198.024419,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 13.95,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [],
+      "flaggedEntries": [
+        [
+          "minecraft:iron_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant",
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:crossbow",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:iron_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly",
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ],
+        [
+          "minecraft:map",
+          [
+            "exploration_map"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -1853,6 +3084,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 55.333333
         },
         {
@@ -1862,6 +3094,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 36.5
         },
         {
@@ -1871,6 +3104,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 31.25
         },
         {
@@ -1880,6 +3114,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 18.448052
         },
         {
@@ -1889,6 +3124,7 @@
           "value": 3,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 16.5
         },
         {
@@ -1898,6 +3134,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 6.75
         },
         {
@@ -1907,6 +3144,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 6.75
         },
         {
@@ -1916,6 +3154,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 3.375
         },
         {
@@ -1925,6 +3164,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 3.375
         },
         {
@@ -1934,6 +3174,7 @@
           "value": 3,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.25
         },
         {
@@ -1943,6 +3184,7 @@
           "value": 40,
           "tier": "endgame",
           "restricted": true,
+          "flags": [],
           "contribution": 1.818182
         },
         {
@@ -1952,6 +3194,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.623377
         },
         {
@@ -1961,6 +3204,9 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 1.6
         },
         {
@@ -1970,6 +3216,11 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "damage",
+            "enchant",
+            "enchant_with_levels"
+          ],
           "contribution": 1.58961
         },
         {
@@ -1979,6 +3230,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.558442
         }
       ],
@@ -2029,8 +3281,65 @@
       "label": "荆棘塔·房间",
       "table": "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.3,
+          "gemRequest": 0.2,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 112.298701,
       "unknownCount": 3.492857,
+      "bySource": {
+        "base": {
+          "knownValue": 112.298701,
+          "unknownCount": 3.492857
+        }
+      },
+      "unknownItems": [
+        "minecraft:beetroot",
+        "minecraft:chainmail_boots",
+        "minecraft:chainmail_leggings",
+        "minecraft:chainmail_helmet",
+        "minecraft:chainmail_chestplate",
+        "minecraft:stick",
+        "minecraft:birch_sapling",
+        "minecraft:cobweb"
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:chainmail_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:chainmail_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:chainmail_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:chainmail_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -2039,6 +3348,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 50.909091
         },
         {
@@ -2048,6 +3358,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 19.636364
         },
         {
@@ -2057,6 +3368,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 18
         },
         {
@@ -2066,6 +3378,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 16.363636
         },
         {
@@ -2075,6 +3388,7 @@
           "value": 2,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.142857
         },
         {
@@ -2084,6 +3398,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 1.818182
         },
         {
@@ -2093,6 +3408,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.5
         },
         {
@@ -2102,6 +3418,7 @@
           "value": 2,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.071429
         },
         {
@@ -2111,6 +3428,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.857143
         },
         {
@@ -2119,8 +3437,9 @@
           "atLeastOnce": 0.28,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:chainmail_boots",
@@ -2128,8 +3447,11 @@
           "atLeastOnce": 0.34375,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": null
         },
         {
           "item": "minecraft:chainmail_leggings",
@@ -2137,8 +3459,11 @@
           "atLeastOnce": 0.34375,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": null
         },
         {
           "item": "minecraft:chainmail_helmet",
@@ -2146,8 +3471,11 @@
           "atLeastOnce": 0.34375,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": null
         },
         {
           "item": "minecraft:chainmail_chestplate",
@@ -2155,8 +3483,11 @@
           "atLeastOnce": 0.34375,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": null
         },
         {
           "item": "minecraft:rose_bush",
@@ -2165,6 +3496,7 @@
           "value": 0,
           "tier": "cosmetic",
           "restricted": false,
+          "flags": [],
           "contribution": 0
         }
       ],
@@ -2179,8 +3511,38 @@
       "label": "原生笼房·沉船宝藏",
       "table": "minecraft:chests/shipwreck_treasure",
       "note": "cage_monolithless 经沉船宝藏引用",
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.35,
+          "gemRequest": 0.25,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "DD may unpack before player"
+      },
       "knownValue": 83.278977,
       "unknownCount": 12.364583,
+      "bySource": {
+        "base": {
+          "knownValue": 83.00625,
+          "unknownCount": 12.364583
+        },
+        "enigmaticlegacy": {
+          "knownValue": 0.272727,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [
+        "minecraft:iron_nugget",
+        "minecraft:coast_armor_trim_smithing_template"
+      ],
+      "flaggedEntries": [],
       "topItems": [
         {
           "item": "minecraft:iron_ingot",
@@ -2189,6 +3551,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 32.4
         },
         {
@@ -2198,6 +3561,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 21.6
         },
         {
@@ -2207,6 +3571,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 19.25
         },
         {
@@ -2216,6 +3581,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 5.4
         },
         {
@@ -2225,6 +3591,7 @@
           "value": 1,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.40625
         },
         {
@@ -2234,6 +3601,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 1.5
         },
         {
@@ -2243,6 +3611,7 @@
           "value": 3,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.45
         },
         {
@@ -2252,6 +3621,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.272727
         },
         {
@@ -2260,8 +3630,9 @@
           "atLeastOnce": 0.944862,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         },
         {
           "item": "minecraft:coast_armor_trim_smithing_template",
@@ -2269,8 +3640,9 @@
           "atLeastOnce": 0.166667,
           "value": null,
           "tier": "unknown",
-          "restricted": false,
-          "contribution": 0
+          "restricted": null,
+          "flags": [],
+          "contribution": null
         }
       ],
       "rareItems": [],
@@ -2281,11 +3653,41 @@
     },
     {
       "id": "gold_door",
-      "label": "金门奖励房",
+      "label": "金门奖励房·原生箱表",
       "table": "dimdoors:dungeon_chest",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "dimdoors:dungeon_pockets",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": null,
+          "gemRequest": null,
+          "pocketEquipmentCandidates": 0,
+          "pocketGemCandidates": 13
+        },
+        "elPlayerChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "DD may unpack before player"
+      },
       "knownValue": 35.266667,
       "unknownCount": 0,
+      "bySource": {
+        "base": {
+          "knownValue": 35.266667,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [],
+      "flaggedEntries": [
+        [
+          "minecraft:book",
+          [
+            "enchant_with_levels"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "dimdoors:world_thread",
@@ -2294,6 +3696,7 @@
           "value": 3,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 8.96
         },
         {
@@ -2303,6 +3706,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 6.826667
         },
         {
@@ -2312,6 +3716,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 5.12
         },
         {
@@ -2321,6 +3726,7 @@
           "value": 1,
           "tier": "cosmetic",
           "restricted": false,
+          "flags": [],
           "contribution": 4.266667
         },
         {
@@ -2330,6 +3736,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 3.2
         },
         {
@@ -2339,6 +3746,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.56
         },
         {
@@ -2348,6 +3756,7 @@
           "value": 2,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.56
         },
         {
@@ -2357,6 +3766,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 0.96
         },
         {
@@ -2366,6 +3776,9 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 0.6
         },
         {
@@ -2375,6 +3788,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 0.213333
         }
       ],
@@ -2389,8 +3803,89 @@
       "label": "原版普通地牢",
       "table": "minecraft:chests/simple_dungeon",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "vanilla_comparison",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.35,
+          "gemRequest": 0.25,
+          "pocketEquipmentCandidates": null,
+          "pocketGemCandidates": null
+        },
+        "elPlayerChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 51.391085,
       "unknownCount": 0,
+      "bySource": {
+        "base": {
+          "knownValue": 37.441085,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 13.95,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [],
+      "flaggedEntries": [
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:gunpowder",
@@ -2399,6 +3894,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 6.75
         },
         {
@@ -2408,6 +3904,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 6.75
         },
         {
@@ -2417,6 +3914,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 3.375
         },
         {
@@ -2426,6 +3924,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 3.375
         },
         {
@@ -2435,6 +3934,7 @@
           "value": 3,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.25
         },
         {
@@ -2444,6 +3944,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2
         },
         {
@@ -2453,6 +3954,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.948052
         },
         {
@@ -2462,6 +3964,7 @@
           "value": 40,
           "tier": "endgame",
           "restricted": true,
+          "flags": [],
           "contribution": 1.818182
         },
         {
@@ -2471,6 +3974,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.623377
         },
         {
@@ -2480,6 +3984,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.558442
         },
         {
@@ -2489,6 +3994,7 @@
           "value": 2,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.5
         },
         {
@@ -2498,6 +4004,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.5
         },
         {
@@ -2507,6 +4014,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.25
         },
         {
@@ -2516,6 +4024,9 @@
           "value": 4,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "revelation"
+          ],
           "contribution": 1.2
         },
         {
@@ -2525,6 +4036,7 @@
           "value": 1,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1
         }
       ],
@@ -2575,8 +4087,80 @@
       "label": "原版下界要塞",
       "table": "minecraft:chests/nether_bridge",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "vanilla_comparison",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.35,
+          "gemRequest": 0.25,
+          "pocketEquipmentCandidates": null,
+          "pocketGemCandidates": null
+        },
+        "elPlayerChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 59.519815,
       "unknownCount": 0,
+      "bySource": {
+        "base": {
+          "knownValue": 23.49589,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 15.534567,
+          "unknownCount": 0
+        },
+        "silentgear": {
+          "knownValue": 20.489358,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [],
+      "flaggedEntries": [
+        [
+          "enigmaticlegacy:withered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:golden_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:golden_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:golden_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:golden_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:potion",
+          [
+            "potion"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "silentgear:crimson_iron_ingot",
@@ -2585,6 +4169,7 @@
           "value": 8,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 9.90566
         },
         {
@@ -2594,6 +4179,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 7.689873
         },
         {
@@ -2603,6 +4189,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 7.39726
         },
         {
@@ -2612,6 +4199,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 4.109589
         },
         {
@@ -2621,6 +4209,7 @@
           "value": 1,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 3.714623
         },
         {
@@ -2630,6 +4219,7 @@
           "value": 3,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 3.292683
         },
         {
@@ -2639,6 +4229,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 2.465753
         },
         {
@@ -2648,6 +4239,7 @@
           "value": 4,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.373418
         },
         {
@@ -2657,6 +4249,7 @@
           "value": 10,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.122642
         },
         {
@@ -2666,6 +4259,7 @@
           "value": 2,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.054795
         },
         {
@@ -2675,6 +4269,7 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 1.643836
         },
         {
@@ -2684,6 +4279,9 @@
           "value": 5,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "revelation"
+          ],
           "contribution": 1.5
         },
         {
@@ -2693,6 +4291,7 @@
           "value": 3,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 1.232877
         },
         {
@@ -2702,6 +4301,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 1.232877
         },
         {
@@ -2711,6 +4311,10 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [
+            "damage",
+            "enchant"
+          ],
           "contribution": 1.201665
         }
       ],
@@ -2733,8 +4337,126 @@
       "label": "原版末地城",
       "table": "minecraft:chests/end_city_treasure",
       "note": null,
+      "complete": true,
+      "context": {
+        "scope": "table_before_modifiers",
+        "dimension": "vanilla_comparison",
+        "apotheosisThresholds": {
+          "conversionPerEligibleStack": 0.35,
+          "equipmentRequest": 0.35,
+          "gemRequest": 0.25,
+          "pocketEquipmentCandidates": null,
+          "pocketGemCandidates": null
+        },
+        "elPlayerChestPrefix": true,
+        "elEndCityFirstFlag": true,
+        "firstUnpack": "unknown"
+      },
       "knownValue": 98.90913,
       "unknownCount": 0,
+      "bySource": {
+        "base": {
+          "knownValue": 68.462745,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 30.446385,
+          "unknownCount": 0
+        }
+      },
+      "unknownItems": [],
+      "flaggedEntries": [
+        [
+          "minecraft:diamond_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_sword",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_pickaxe",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_shovel",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "enigmaticlegacy:corrupted_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:iron_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "enchant_with_levels"
+          ]
+        ]
+      ],
       "topItems": [
         {
           "item": "minecraft:gold_ingot",
@@ -2743,6 +4465,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 19.058824
         },
         {
@@ -2752,6 +4475,7 @@
           "value": 20,
           "tier": "late",
           "restricted": true,
+          "flags": [],
           "contribution": 15.663391
         },
         {
@@ -2761,6 +4485,7 @@
           "value": 4,
           "tier": "early",
           "restricted": false,
+          "flags": [],
           "contribution": 11.294118
         },
         {
@@ -2770,6 +4495,7 @@
           "value": 10,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 10.588235
         },
         {
@@ -2779,6 +4505,7 @@
           "value": 12,
           "tier": "late",
           "restricted": false,
+          "flags": [],
           "contribution": 3.980344
         },
         {
@@ -2788,6 +4515,9 @@
           "value": 20,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.823529
         },
         {
@@ -2797,6 +4527,9 @@
           "value": 18,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.541176
         },
         {
@@ -2806,6 +4539,7 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.258824
         },
         {
@@ -2815,6 +4549,9 @@
           "value": 16,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.258824
         },
         {
@@ -2824,6 +4561,9 @@
           "value": 16,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.258824
         },
         {
@@ -2833,6 +4573,9 @@
           "value": 16,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 2.258824
         },
         {
@@ -2842,6 +4585,7 @@
           "value": 4,
           "tier": "mid",
           "restricted": false,
+          "flags": [],
           "contribution": 2.063882
         },
         {
@@ -2851,6 +4595,9 @@
           "value": 14,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 1.976471
         },
         {
@@ -2860,6 +4607,9 @@
           "value": 14,
           "tier": "late",
           "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
           "contribution": 1.976471
         },
         {
@@ -2869,6 +4619,9 @@
           "value": 6,
           "tier": "mid",
           "restricted": false,
+          "flags": [
+            "revelation"
+          ],
           "contribution": 1.8
         }
       ],

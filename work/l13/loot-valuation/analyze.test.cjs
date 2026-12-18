@@ -137,3 +137,45 @@ test('DD 省略 minecraft: 前缀的类型与函数名', () => {
   const r = analyzeTable(tables, 't');
   near(r.items.get('minecraft:diamond').expected, 2 * (4 / 10) * 1.5);
 });
+
+test('条目条件在权重归一化前生效，池条件只判一次', () => {
+  const half=[{condition:'random_chance',chance:0.5}];
+  const t=new Map([['x',{pools:[{rolls:2,conditions:half,entries:[
+    {type:'item',name:'a',conditions:half},{type:'item',name:'b'}
+  ]}]}]]);
+  const r=analyzeTable(t,'x');
+  near(r.items.get('a').expected,0.25);
+  near(r.items.get('b').expected,0.75);
+  near(r.items.get('a').atLeastOnce,0.5*(1-0.75**2));
+});
+
+test('嵌套重复子表与同名条目按每次独立选择合成，不把路径当成独立池', () => {
+  const ref={type:'loot_table',name:'child'};
+  const t = new Map([
+    ['main',{pools:[{rolls:2,entries:[ref,ref,{type:'empty',weight:2}]}]}],
+    ['child',{pools:[{rolls:2,entries:[{type:'item',name:'gem'},{type:'empty'}]}]}]
+  ]);
+  const r=analyzeTable(t,'main').items.get('gem');
+  near(r.expected,1);
+  near(r.atLeastOnce,1-(1-0.5*0.75)**2);
+});
+
+test('不支持的条件、函数、组合和非法权重均不得给出分数', () => {
+  const base={type:'item',name:'x'};
+  for (const patch of [{weight:-1},{weight:'1'},{conditions:[{condition:'random_chance',chance:1.3}]},
+    {conditions:[{condition:'location_check'}]},{functions:[{function:'set_count',count:3,add:true}]},
+    {functions:[{function:'unknown'}]},{type:'alternatives',children:[base]}]) {
+    const s=analyzeTable(new Map([['t',{pools:[{rolls:1,entries:[base,{...base,...patch}]}]}]]),'t');
+    assert.equal(s.complete,false);
+    assert.equal(s.items.size,0);
+    assert(s.warnings.length);
+  }
+});
+
+test('无效数值、无界分布与零抽数', () => {
+  for (const bad of [NaN,Infinity,1.5,{min:0,max:100000},{type:'binomial',n:1},
+    {type:'binomial',n:3,p:NaN},{type:'binomial',n:-1,p:1}]) assert.throws(()=>resolveCountSpec(bad));
+  near(resolveCountSpec(-1).expected,0);
+  const t=new Map([['t',{pools:[{rolls:0,entries:[{type:'loot_table',name:'ghost'}]}]}]]);
+  assert(analyzeTable(t,'t').complete);
+});

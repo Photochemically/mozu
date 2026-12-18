@@ -1,10 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-2026-12-18 [中文体验与玩家指南](work/integration/localization/COVERAGE.md)完善：汉化复核纳入 JEI——JEI 15.24.0.151 自带 zh_cn 132/135，缺 3 个按键名由 `jei_information` 模块的 `resources` 写入 `kubejs/assets/jei/lang/zh_cn.json`（纯文本、随 JEI 模块开关）；神化 `text.apotheosis.gems_returned` 因 JEI 接入从暂缓改发布，补丁 1,792→1,793、暂缓 35→34。术语对齐突变怪物模组官方译名（僵尸突变体／骷髅突变体）。[field_guide 指南](work/integration/modules/field_guide.json)从 1 页扩到 14 页方向页（初次进入、JEI 查询、科技／神秘侧与跨侧协作、材料总览、补给与探索、维度门规则、怪物机制），移到全书最前，共 34 页，面向普通玩家、无内部编号/命令/未开放内容。`verify.cjs` 新增 2 项检查（JEI 语言资源、指南章节），共 14 项全过；本地化校验启用 94 / 停用 80 文件。未改任何平衡、Java 核心逻辑或美术，未实机。
+2026-12-18 [可选 JEI 信息页](work/integration/jei/REPORT.md)及[简中补译](work/integration/localization/COVERAGE.md)通过联动包生成器交付。JEI 独立开关控制 14 项材料信息和 3 个按键译名。客户端脚本按模组预加载条件跳过，并检查事件组。默认指南共 35 页，指南发放标记 0.2.3 独立于联动包版本 0.2.2。[初期加工](work/integration/modules/progression.json)按四种工件任选一种检测，沿用原进度 ID。
 
-2026-12-18 [B4 跨模组战利品价值分析第一阶段](work/l13/loot-valuation/REPORT.md)建立离线可复算估值工具（纯概率引擎 + 价值分类 + 注入建模 + 19 个首批样本 + 平衡提案），为统一调整包内外宝箱奖励提供依据。引擎用期望线性性精确累加期望数量、首阶近似“至少一次”概率，支持负下限 rolls（EL 注入池）、`minecraft:` 前缀可省略（DD 表）与循环/缺失告警；已知值回归（SG 1.41%、EL 0.0171%）通过。价值分类 `values.json` 按七项维度给估值分（设计提案），未收录项保留未知不按零。EL/SG 注入按现有审查证据编码为 `injections.json`（神化全局修改器作条件未知层）。结论：金门 DD 基础表仅 35 分偏弱、瘟疫收容所普通箱 192 分直给钻石装备、荆棘塔顶层经 simple_dungeon 带出大地之心 4.5%、强盗塔 1/38 神殿路径带出不洁圣杯 0.017%。平衡提案见 [BALANCE.md](work/l13/loot-valuation/BALANCE.md)，正式数值/门槛名单待用户与 Codex 审核。全量 17 项测试通过（含 4 项真实表回归），未改任何掉率/箱表/配置/开关/存档，未实机。
-
-2026-12-18 [JEI 兼容与物品信息系统](work/integration/jei/REPORT.md)新增可选 `jei_information` 模块（第 14 模块）。先做离线兼容性审查：核实 JEI 15.24.0.151 与 Forge 47.x / MC 1.20.1 依赖、KubeJS 2001.6.5 `JEIEvents.information` 真实签名与 `addItem→addIngredientInfo` 调用链、各模组 JEI 插件存在性；确认 Create / IE / Silent Gear / Apotheosis / Enigmatic Legacy / TaCZ 原生展示，Dimensional Doors 织造配方（`shaped_tesselating`）仅有 REI 兼容、装 JEI 后不可见，须由信息页补中文说明。模块用 `JEIEvents.information` 为星纤维、钢织星线、符石坯片、暗金属、稳定织物等 14 项跨模组材料补中文信息页（来源/加工/用途/关联/阶段），不公开地牢掉率与隐藏奖励，不新增物品/配方/美术。无 JEI 时脚本不触发，模块可独立关闭。JEI JAR 仅只读检查，不入库不安装。静态验证 12 项全过（含新增 3 项），未安装、未实机。
+[B4 战利品估值](work/l13/loot-valuation/REPORT.md)是离线工具。分开计算原表、寂静装备和神秘遗物的子表贡献，另列神化请求条件、科技试点和模板预装物品。首批 19 个来源可从锁定原件及审查证据复算，未改正式掉率。范围与验证结果见[进度](PROGRESS.md#loot-valuation-20261218)。
 
 2026-12-15 [BiC 原笼兼容](work/l13/structure-spawn-compat/REPORT.md)仅由猎犬丘、瞭望塔和黑暗塔三扇隔离门的首次建造签发五处登记。独立维度账本 `expedition_bic_cages` v1 与方块令牌共同确认来源。只在原始游戏规则、光照和排除条件通过后适配四种怪的地理判断，保留 Forge 后续否决。拆除即撤销，旧塔不回填。主存档版本仍为 7。[猎犬丘](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)保留三只常驻猎犬，原笼仅适配普通猎犬。砂岩回廊独立于原件，随地形预留并按区块放置，明暗对照和实际入场待验。
 

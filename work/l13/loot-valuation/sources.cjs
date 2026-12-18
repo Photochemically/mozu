@@ -14,7 +14,7 @@ function modsDir() {
 }
 function mcJar() {
   const file = process.env.MOZU_MC_JAR
-    || 'work/l13/gradle-cache/caches/forge_gradle/minecraft_repo/versions/1.20.1/client.jar';
+    || path.join(__dirname, '../gradle-cache/caches/forge_gradle/minecraft_repo/versions/1.20.1/client.jar');
   const abs = path.resolve(file);
   if (!fs.existsSync(abs)) throw Error(`vanilla client.jar not found: ${abs}`);
   return abs;
@@ -46,7 +46,7 @@ function tableLoader() {
   const tables = new Map();
   function add(jar, ns) {
     for (const n of jar.names) {
-      const m = n.match(new RegExp(`^data/${ns}/loot_tables/(.+)\.json$`));
+      const m = n.match(new RegExp(`^data/${ns}/loot_tables/(.+)\\.json$`));
       if (!m) continue;
       const id = `${ns}:${m[1]}`;
       tables.set(id, JSON.parse(jar.read(n).toString()));
@@ -61,8 +61,8 @@ function tableLoader() {
 // 首批样本来源：每个样本是一个顶层表 ID（或一组表 + 说明）。
 // 只覆盖能静态确定表名的来源；随机拼图选件不计为固定箱数。
 const SAMPLES = [
-  { id: 'city', label: '普通城市补给', table: 'expedition:city_bonus', kind: 'kubejs' },
-  { id: 'rail', label: '铁路补给', table: 'expedition:rail_bonus', kind: 'kubejs' },
+  { id: 'city', label: '普通城市额外补给', table: 'expedition:city_bonus', kind: 'kubejs' },
+  { id: 'rail', label: '铁路额外补给', table: 'expedition:rail_bonus', kind: 'kubejs' },
   { id: 'merchant_map', label: '商人营地·地图箱', table: 'dungeons_arise:chests/merchant_campsite/merchant_campsite_map' },
   { id: 'merchant_tent', label: '商人营地·帐篷箱', table: 'dungeons_arise:chests/merchant_campsite/merchant_campsite_tent' },
   { id: 'merchant_supply', label: '商人营地·补给桶', table: 'dungeons_arise:chests/merchant_campsite/merchant_campsite_supply' },
@@ -76,7 +76,7 @@ const SAMPLES = [
   { id: 'thorn_top_treasure', label: '荆棘塔·顶层宝藏', table: 'dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure' },
   { id: 'thorn_rooms', label: '荆棘塔·房间', table: 'dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms' },
   { id: 'cage_room', label: '原生笼房·沉船宝藏', table: 'minecraft:chests/shipwreck_treasure', note: 'cage_monolithless 经沉船宝藏引用' },
-  { id: 'gold_door', label: '金门奖励房', table: 'dimdoors:dungeon_chest' },
+  { id: 'gold_door', label: '金门奖励房·原生箱表', table: 'dimdoors:dungeon_chest' },
   { id: 'vanilla_dungeon', label: '原版普通地牢', table: 'minecraft:chests/simple_dungeon' },
   { id: 'vanilla_nether', label: '原版下界要塞', table: 'minecraft:chests/nether_bridge' },
   { id: 'vanilla_end', label: '原版末地城', table: 'minecraft:chests/end_city_treasure' },

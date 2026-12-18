@@ -30,80 +30,61 @@ function elPoolToEngine(pool, tags) {
   };
 }
 
-// 目标表的“组标签”，用于 epic 条目 except/only 过滤。
-function tagsFor(table) {
-  const t = new Set();
-  const id = table.slice('minecraft:chests/'.length);
-  if (['underwater_ruin_big', 'underwater_ruin_small'].includes(id)) t.add('waterDungeons');
-  if (id === 'pillager_outpost') t.add('pillager_outpost');
-  if (['bastion_treasure', 'bastion_other', 'bastion_bridge', 'bastion_hoglin_stable'].includes(id)) t.add('bastionChests');
-  return t;
-}
-
-// 各池适用表清单（由 REPORT 的 targetTablesByGroup 与分支整理）。
-const G = {
-  spellstones: {
-    mergedAirEarthen: ['desert_pyramid', 'jungle_temple'],
-    mergedEnderEarthen: ['stronghold_corridor', 'stronghold_crossing'],
-    air: ['village/village_temple'],
-    earthen: ['simple_dungeon', 'abandoned_mineshaft', 'village/village_armorer'],
-    nether: ['nether_bridge', 'bastion_treasure', 'bastion_other', 'bastion_bridge', 'bastion_hoglin_stable', 'ruined_portal'],
-    water: ['underwater_ruin_big', 'underwater_ruin_small', 'shipwreck_treasure', 'buried_treasure'],
-    ender: ['end_city_treasure'],
-  },
-  epic: {
-    overworld: ['simple_dungeon', 'abandoned_mineshaft', 'stronghold_crossing', 'stronghold_corridor', 'desert_pyramid', 'jungle_temple', 'igloo_chest', 'woodland_mansion', 'underwater_ruin_small', 'underwater_ruin_big', 'shipwreck_supply', 'pillager_outpost'],
-    nether: ['nether_bridge', 'bastion_treasure', 'bastion_other', 'bastion_bridge', 'bastion_hoglin_stable', 'ruined_portal'],
-    end: ['end_city_treasure'],
-  },
-  literature: {
-    overworld: ['simple_dungeon', 'abandoned_mineshaft', 'stronghold_crossing', 'stronghold_corridor', 'desert_pyramid', 'jungle_temple', 'igloo_chest', 'woodland_mansion', 'underwater_ruin_small', 'underwater_ruin_big', 'shipwreck_supply', 'pillager_outpost'],
-    nether: ['nether_bridge', 'bastion_treasure', 'bastion_other', 'bastion_bridge', 'bastion_hoglin_stable', 'ruined_portal'],
-    end: ['end_city_treasure'],
-  },
-  special: {
-    specialPyramidLoot: ['desert_pyramid'],
-    darkestScroll: ['bastion_treasure'],
-    underwaterElSpecial: ['underwater_ruin_big', 'underwater_ruin_small'],
-    libraries: ['stronghold_library', 'shipwreck_map'],
-  },
-};
-
+// Use the audited control flow, including the two branches shadowed by earlier matches.
+const assert = require('node:assert/strict');
+const sg = require('../silent-gear-review/silent-gear-review.json');
+const groups = el.dungeonLootInjection.targetTablesByGroup;
+const branches = el.verification.branchChecks;
 function build() {
-  const allTargets = new Set();
-  for (const list of Object.values(G.spellstones)) for (const t of list) allTargets.add('minecraft:chests/' + t);
-  for (const list of Object.values(G.epic)) for (const t of list) allTargets.add('minecraft:chests/' + t);
-  for (const list of Object.values(G.special)) for (const t of list) allTargets.add('minecraft:chests/' + t);
-
   const tables = {};
-  for (const table of allTargets) {
-    const tags = tagsFor(table);
-    const rel = table.slice('minecraft:chests/'.length);
+  const allTargets = new Set(Object.values(groups).flat());
+  const jar = openJar('EnigmaticLegacy-');
+  assert.equal(jar.sha256, el.sha256.enigmaticlegacy);
+  const spells = [
+    ['getMergedAir$EarthenDungeons','mergedAirEarthen'], ['getMergedEnder$EarthenDungeons','mergedEnderEarthen'],
+    ['getAirDungeons','air'], ['getEarthenDungeons','earthen'], ['getNetherDungeons','nether'],
+    ['getWaterDungeons','water'], ['getEnderDungeons','ender']
+  ];
+  const uncertain = {};
+  for (const table of [...allTargets].sort()) {
+    const inGroup = name => groups[name].includes(table);
+    const tags = new Set();
+    if (inGroup('getWaterDungeons')) tags.add('waterDungeons');
+    if (table === 'minecraft:chests/pillager_outpost') tags.add('pillager_outpost');
+    if (inGroup('getBastionChests')) tags.add('bastionChests');
     const pools = [];
-    for (const [pool, list] of Object.entries(G.spellstones)) if (list.includes(rel)) pools.push(elPoolToEngine(pc.spellstones[pool], tags));
-    for (const [pool, list] of Object.entries(G.epic)) if (list.includes(rel)) pools.push(elPoolToEngine(pc.epic[pool], tags));
-    for (const [pool, list] of Object.entries(G.literature)) if (list.includes(rel)) pools.push(elPoolToEngine(pc.literature[pool], tags));
-    for (const [pool, list] of Object.entries(G.special)) {
-      if (!list.includes(rel)) continue;
-      if (pool === 'libraries') { pools.push(elPoolToEngine(pc.libraries.elSpecial, tags), elPoolToEngine(pc.libraries.literature, tags)); }
-      else pools.push(elPoolToEngine(pc[pool], tags));
+    const append = (name, pool) => pools.push({...elPoolToEngine(pool,tags), source:'enigmaticlegacy', name});
+    const spell = spells.find(([name]) => inGroup(name));
+    if (spell) append('spellstones', pc.spellstones[spell[1]]);
+    const region = inGroup('getOverworldDungeons') ? 'overworld' : inGroup('getNetherDungeons') ? 'nether' :
+      table === branches.end ? 'end' : null;
+    if (region) {
+      if (table === branches.scrollInsteadOfEpic) append('darkest_scroll', pc.darkestScroll);
+      else append('epic', pc.epic[region]);
+      // Reference equality for shipwreck_supply cannot be inferred from the JSON ID.
+      if (table === branches.literatureReferenceEquality) {
+        uncertain[table] = {reason:'reference equality', omitted:'overworldLiterature'};
+      } else append(region+'Literature', pc.literature[region]);
     }
-    const flat = pools.filter(p => p.entries && p.entries.length);
-    if (flat.length) tables[table] = { pools: flat, source: 'enigmaticlegacy' };
+    if (inGroup('getLibraries')) {
+      append('el_special', pc.libraries.elSpecial);
+      append('literature', pc.libraries.literature);
+    }
+    if (branches.trident.includes(table)) append('el_special', pc.underwaterElSpecial);
+    assert(pools.length, table);
+    tables[table] = {pools, source:'enigmaticlegacy'};
   }
-
-  // SG 注入：读 5 张注入表，追加到目标原版表。
-  const sg = openJar('silent-gear-');
-  const sgTargets = ['nether_bridge', 'bastion_bridge', 'bastion_other', 'bastion_treasure', 'ruined_portal'];
-  for (const t of sgTargets) {
-    const json = JSON.parse(sg.read(`data/silentgear/loot_tables/inject/minecraft/chests/${t}.json`).toString());
-    const table = 'minecraft:chests/' + t;
-    tables[table] = tables[table] || { pools: [], source: 'enigmaticlegacy+silentgear' };
-    tables[table].pools = (tables[table].pools || []).concat(json.pools || []);
-    tables[table].source = 'enigmaticlegacy+silentgear';
+  assert(groups.getOverworldDungeons.includes(branches.shadowedPyramid));
+  const gear = openJar('silent-gear-');
+  assert.equal(gear.sha256, sg.sha256.silentgear);
+  for (const id of sg.injectTargets.filter(t=>t.startsWith('minecraft:chests/'))) {
+    const json = JSON.parse(gear.read('data/silentgear/loot_tables/inject/'+id.replace(':','/')+'.json'));
+    assert.equal(json.type, 'minecraft:chest');
+    const target = tables[id] ??= {pools:[],source:'silentgear'};
+    if (target.pools.length) target.source='enigmaticlegacy+silentgear';
+    target.pools.push(...json.pools.map(pool=>({...pool,source:'silentgear'})));
   }
-
-  return { schema: 1, sources: { silentgear: sg.sha256, enigmaticlegacy: el.sha256.enigmaticlegacy }, tables };
+  return {schema:2, sources:{silentgear:gear.sha256, enigmaticlegacy:jar.sha256}, uncertain, tables};
 }
 
 if (require.main === module) {

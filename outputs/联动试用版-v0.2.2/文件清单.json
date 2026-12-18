@@ -73,7 +73,7 @@
     },
     {
       "path": "kubejs/assets/expedition/lang/en_us.json",
-      "sha256": "4a0e05877970c91aa859345928b94a7de3377f37754df9ea7932efa77cf4f04e",
+      "sha256": "de0500ead4e7f5a04b08f6db88400ec21215406918b11ce04b46d8bedf6eb77c",
       "modules": [
         "monster_materials",
         "dimension_materials",
@@ -85,7 +85,7 @@
     },
     {
       "path": "kubejs/assets/expedition/lang/zh_cn.json",
-      "sha256": "2e16b5b44515906eccd6fe1115884e382cad701585116cdb2d907aac4ad6c267",
+      "sha256": "cdfb992795ca87dae476cce7ab6c2ec38aa752672eee95edfb64cf9c26c6117a",
       "modules": [
         "monster_materials",
         "dimension_materials",
@@ -174,7 +174,7 @@
     },
     {
       "path": "kubejs/client_scripts/expedition_jei.js",
-      "sha256": "5c6770d71eb2befe1e755e4ac79f6c56fc61d932bacad3b41d452b62a565e3f8",
+      "sha256": "654a80826205b483917f00e4201746bddb8705fef620298d371fa3a913010e44",
       "modules": [
         "jei_information"
       ]
@@ -196,7 +196,7 @@
     },
     {
       "path": "kubejs/data/expedition/advancements/progression/early_crafting.json",
-      "sha256": "2e5dee5e0f467092514bb4e5899d009e46640d935407042a3b149d30e6936731",
+      "sha256": "a28f70a576ed6beb08107510b96d73bcbe79ab94efd729795fe7feccaf882505",
       "modules": [
         "progression"
       ]
@@ -665,7 +665,7 @@
     },
     {
       "path": "kubejs/server_scripts/expedition_guide.js",
-      "sha256": "d42af22e6b29ec7c2186a25c851bfd42e7efc3ddce2e720580cfdfed3047c006",
+      "sha256": "99adf117d5a1121576696aa70821ac1d986649b45e9408bdc3c95778083f73f7",
       "modules": [
         "field_guide",
         "ammunition",

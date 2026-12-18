@@ -187,6 +187,11 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
+  assert.equal(built.jeiInfo.size, 14);
+  // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
+  const source = fs.readFileSync(path.join(__dirname,'modules/jei_information.json'),'utf8');
+  const ids = [...source.matchAll(/"([a-z0-9_]+:[a-z0-9_]+)"\s*:\s*\[/g)].map(match=>match[1]);
+  assert.deepEqual(ids.sort(), [...built.jeiInfo.keys()].sort());
   const banned = [/掉率/, /爆率/, /概率/, /几率/, /必掉/, /必出/, /隐藏奖励/, /首领秘密/];
   for (const [id, v] of built.jeiInfo) {
     assert(knownItems.has(id), `JEI info item not known: ${id}`);
@@ -203,13 +208,26 @@ test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () =
     if (id.startsWith('kubejs:')) assert(built.items.has(id.slice(7)), `JEI info references undefined custom item ${id}`);
   }
 });
-test('JEI 信息页为可选客户端脚本，仅使用 information 事件；缺少 JEI 时安全', () => {
+test('JEI 可选客户端脚本只注册 information，模拟缺少 JEIEvents 时跳过注册', () => {
   const mod = built.modules.find(m => m.id === 'jei_information');
   assert(mod, 'jei_information module enabled');
   assert(mod.requires.includes('jei'), 'jei_information requires jei');
   const src = built.files.get('kubejs/client_scripts/expedition_jei.js');
   assert(src, 'jei script generated');
   const text = Buffer.isBuffer(src.content) ? src.content.toString('utf8') : src.content;
+  assert(text.startsWith('// requires: jei\n'));
+  vm.runInNewContext(text, Object.create(null));
+  const registered = new Map();
+  let callbacks = 0;
+  vm.runInNewContext(text, {JEIEvents:{information(fn) {
+    callbacks++;
+    fn({addItem(id,lines) {
+      assert(!registered.has(id));
+      registered.set(id, Array.from(lines));
+    }});
+  }}});
+  assert.equal(callbacks,1);
+  assert.deepEqual(registered, new Map([...built.jeiInfo].map(([id,v])=>[id,v.lines])));
   assert(text.includes('JEIEvents.information(event => {'), 'jei script uses JEIEvents.information');
   assert.equal((text.match(/event\.addItem\(/g) || []).length, built.jeiInfo.size, 'one addItem per info entry');
   assert(!/JEIEvents\.(hideItems|hideFluids|removeCategories|removeRecipes|addItems|subtypes)/.test(text), 'jei script only uses information event');
@@ -240,6 +258,32 @@ test('JEI 语言资源为 3 个按键名，无格式参数/颜色码，无命名
   const off = {...config, modules: {...config.modules, jei_information: false}};
   assert(!assemble(off).files.has('kubejs/assets/jei/lang/zh_cn.json'), 'jei lang removed when module off');
 });
+test('材料信息与织造顺序、数量、弹药型号及冒险模块条件一致', () => {
+  const info = id=>built.jeiInfo.get(id).lines.join('\n');
+  for (const [name,order] of [['astral_fiber','稳定织物、星尘、稳定织物'],['steelwoven_fiber','星纤维、钢板、星纤维']]) {
+    const recipe=built.recipes[name+'_weaving'];
+    const terms={'dimdoors:stable_fabric':'稳定织物','enigmaticlegacy:astral_dust':'星尘','kubejs:expedition_astral_fiber':'星纤维','forge:plates/steel':'钢板'};
+    assert.equal(inputs(recipe).map(i=>terms[i.item||i.tag]).join('、'),order);
+    assert(info(recipe.result.item).includes(order+'，得到 '+recipe.result.count+' 个'));
+  }
+  for(const [name,label,ammo] of [['load_9mm','9mm','tacz:9mm'],['load_556','5.56×45','tacz:556x45']]) {
+    const r=built.recipes[name], out=r.results[0];
+    assert.equal(out.nbt.AmmoId,ammo);
+    assert(info(r.ingredients[0].item).includes(out.count+' 发 '+label));
+  }
+  for (const id of ['apotheosis:gem_fused_slate','kubejs:expedition_sigil_blank']) assert(info(id).includes('神化冒险模块'));
+});
+test('初期加工四选一，中期同时持有，后期五个条件可分次达成', () => {
+  const node=id=>JSON.parse(built.files.get('kubejs/data/expedition/advancements/progression/'+id+'.json').content);
+  const early=node('early_crafting'), mid=node('mid_processing'), late=node('late_tech');
+  assert.deepEqual(early.requirements,[['crafted_any']]);
+  assert.deepEqual(early.criteria.crafted_any.conditions.items,[{items:[
+    'kubejs:expedition_sigil_blank','kubejs:expedition_pistol_casing_batch',
+    'kubejs:expedition_rifle_casing_batch','born_in_chaos_v1:pileof_dark_metal']}]);
+  assert.deepEqual(mid.criteria.materials.conditions.items,[{items:['dimdoors:stable_fabric'],count:{min:4}},{items:['born_in_chaos_v1:dark_metal_ingot']}]);
+  assert.deepEqual(late.requirements,[['ammo9'],['ammo556'],['rebirth'],['unnaming'],['dark']]);
+  assert.deepEqual(late.requirements.map(([id])=>late.criteria[id].conditions.items[0].count?.min??1),[30,18,7,7,1]);
+});
 test('玩家指南章节齐全且无内部编号/命令/权重/未开放内容', () => {
   const text = built.book.pages.map(p => JSON.parse(p).text).join('\n');
   for (const s of ['初次进入', 'JEI 配方查询', '科技侧', '神秘侧', '材料已经相通', '补给来源', '维度门基础', '特殊怪物'])
@@ -248,7 +292,7 @@ test('玩家指南章节齐全且无内部编号/命令/权重/未开放内容',
     /camp_|monastery_|oak_camp|loot_house|loot_fort|loot_towers|fort_sites|bic_|thornborn_|plague_asylum/,
     /\/expedition/,
     /权重|预算|候选池|验收门|工程门|测试门|点数/,
-    /终局合成|水中合成/,
+    /终局合成|水中合成|受管探索|物品栏左侧|必定显示|必掉/,
     /\bWDA\b|\bL12\b|\bL13\b|\bBiC\b|\bMM\b/
   ];
   for (const re of banned) assert(!re.test(text), `forbidden content in guide: ${re}`);

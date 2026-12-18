@@ -111,13 +111,19 @@
         "apotheosis",
         "enigmaticlegacy",
         "immersiveengineering",
-        "create"
+        "create",
+        "silentgear",
+        "tacz"
       ],
       "dependsOn": [
         "astral_fiber",
         "steelwoven_fiber",
         "apotheosis_support",
-        "ammunition"
+        "ammunition",
+        "resource_processing",
+        "monster_materials",
+        "mutant_parts",
+        "dimension_materials"
       ]
     },
     {

@@ -1,188 +1,202 @@
 'use strict';
-// 离线战利品表概率引擎（纯函数，无 I/O）。
-// 解析 Minecraft 战利品表 JSON，计算每件物品的期望数量与“至少一次”概率。
-// 用于 B4 跨模组战利品价值分析。所有概率基于“每次开箱”的口径。
-//
-// 约定：
-// - `expected`   为精确期望数量（单位物品数），由期望线性性精确累加。
-// - `atLeastOnce`为“至少出现一次”的概率；对直接 item 条目精确，对嵌套
-//   loot_table 条目为一阶近似（对稀有项准确）。见 REPORT.md 的边界说明。
-// - 无法建模的条目/条件不静默当零，记入 warnings / missing / cycles。
-
-// —— 数量规格解析（rolls / count / bonus_rolls 共用）——
-// 返回 {kind, expected, pmf}，pmf 为 Map<整数, 概率>，缺省固定值 1。
+// Base entry identities, before modifiers, transformations and slot allocation. Luck = 0.
+// One roll chooses a single weighted entry. Independent rolls compose via P(no hits).
+function integer(n, min = -1000000, max = 1000000) {
+  if (!Number.isSafeInteger(n) || n < min || n > max) throw Error('Invalid integer ' + n);
+  return n;
+}
+function probability(p) {
+  if (!Number.isFinite(p) || p < 0 || p > 1) throw Error('Invalid probability ' + p);
+  return p;
+}
+function add(map, k, v) {
+  if (!Number.isFinite(v)) throw Error('Non-finite result');
+  if (v) map.set(k, (map.get(k) || 0) + v);
+}
+function normType(t) {
+  if (typeof t !== 'string' || !t) throw Error('Missing type');
+  return t.includes(':') ? t : 'minecraft:' + t;
+}
 function resolveCountSpec(spec, fallback = 1) {
-  if (spec == null) return { kind: 'fixed', expected: fallback, pmf: new Map([[fallback, 1]]) };
-  if (typeof spec === 'number') return { kind: 'fixed', expected: spec, pmf: new Map([[spec, 1]]) };
-  if (typeof spec === 'object') {
-    const t = spec.type || (spec.min != null && spec.max != null ? 'minecraft:uniform' : undefined);
-    if (t === 'minecraft:uniform') {
-      const min = spec.min, max = spec.max;
-      if (!Number.isInteger(min) || !Number.isInteger(max) || max < min) throw Error(`Invalid uniform spec: ${JSON.stringify(spec)}`);
-      // 非正抽数视为 0 次（EL 注入池用负下限表示“常常不抽”）。
-      const n = max - min + 1, pmf = new Map();
-      for (let r = min; r <= max; r++) {
-        const eff = Math.max(0, r);
-        pmf.set(eff, (pmf.get(eff) || 0) + 1 / n);
-      }
-      let expected = 0; for (const [v, p] of pmf) expected += v * p;
-      return { kind: 'uniform', min, max, expected, pmf };
-    }
-    if (t === 'minecraft:binomial') {
-      const n = spec.n, p = spec.p;
-      if (!Number.isInteger(n) || n < 0 || p < 0 || p > 1) throw Error(`Invalid binomial spec: ${JSON.stringify(spec)}`);
-      const pmf = new Map();
-      for (let k = 0; k <= n; k++) pmf.set(k, binomialPmf(n, p, k));
-      return { kind: 'binomial', n, p, expected: n * p, pmf };
-    }
-    throw Error(`Unsupported count spec: ${JSON.stringify(spec)}`);
+  if (spec === undefined) spec = fallback;
+  if (typeof spec === 'number') {
+    const value = Math.max(0, integer(spec));
+    return {kind:'fixed', expected:value, pmf:new Map([[value, 1]])};
   }
-  throw Error(`Invalid count spec: ${JSON.stringify(spec)}`);
+  if (!spec || typeof spec !== 'object') throw Error('Invalid count');
+  const type = normType(spec.type ?? 'uniform');
+  const pmf = new Map();
+  if (type === 'minecraft:uniform') {
+    const min = integer(spec.min), max = integer(spec.max);
+    const n = integer(max - min + 1, 1, 10001);
+    for (let r = min; r <= max; r++) add(pmf, Math.max(0, r), 1 / n);
+    let expected = 0;
+    for (const [v,p] of pmf) expected += v*p;
+    return {kind:'uniform', min, max, expected, pmf};
+  }
+  if (type === 'minecraft:binomial') {
+    const n = integer(spec.n, 0, 512), p = probability(spec.p);
+    for (let k = 0; k <= n; k++) add(pmf, k, binomialPmf(n, p, k));
+    return {kind:'binomial', n, p, expected:n*p, pmf};
+  }
+  throw Error('Unsupported count spec ' + type);
 }
 function binomialPmf(n, p, k) {
-  // C(n,k) p^k (1-p)^(n-k)，对小 n 直接累乘，避免阶乘溢出。
   let c = 1;
   for (let i = 0; i < k; i++) c = c * (n - i) / (i + 1);
   return c * Math.pow(p, k) * Math.pow(1 - p, n - k);
 }
+function probAtLeastOne({pmf}) { return 1 - (pmf.get(0) || 0); }
+function expectedRolls(pool) { return resolveCountSpec(pool.rolls).expected; }
 
-// P(数量 ≥ 1)（用于“至少一次”，计数为整数的均匀分布可能含 0 或负数）。
-function probAtLeastOne(countSpec) {
-  const { kind, pmf } = countSpec;
-  if (kind === 'fixed') return countSpec.expected >= 1 ? 1 : 0;
-  let s = 0;
-  for (const [v, p] of pmf) if (v >= 1) s += p;
-  return s;
-}
-
-// 期望 rolls（含 bonus_rolls 按 luck=0 忽略，见报告）。
-function expectedRolls(pool) {
-  const rolls = resolveCountSpec(pool.rolls, 1);
-  return rolls.expected;
-}
-
-// —— 条目展开 ——
-// group 的子条目平铺到池内；alternatives 取首个无条件（或条件满足）的子项；
-// 其它未知类型记入 warnings 并跳过。类型名允许省略 minecraft: 前缀（DD 等模组）。
-function normType(t) { return t.includes(':') ? t : 'minecraft:' + t; }
-function flattenEntries(entries, warnings) {
-  const out = [];
-  for (const e of entries || []) {
-    if (!e || typeof e !== 'object') { warnings.push('invalid entry'); continue; }
-    const t = normType(e.type || '');
-    if (t === 'minecraft:group') { out.push(...flattenEntries(e.children, warnings)); }
-    else if (t === 'minecraft:alternatives') {
-      const children = flattenEntries(e.children || [], warnings);
-      const chosen = children.find(c => !(c.conditions && c.conditions.length)) || children[0];
-      if (chosen) out.push(chosen); else warnings.push('alternatives with no eligible child');
-    } else if (t === 'minecraft:item' || t === 'minecraft:empty' || t === 'minecraft:loot_table') {
-      out.push({ ...e, type: t });
-    } else {
-      warnings.push(`unmodeled entry type ${t}`);
-    }
-  }
-  return out;
-}
-
-// 池级 random_chance 条件：乘法叠加；其它条件视为恒真并告警。
-function poolChance(pool, warnings) {
+function chanceFor(conditions = []) {
+  if (!Array.isArray(conditions)) throw Error('Invalid conditions');
   let chance = 1;
-  for (const cond of pool.conditions || []) {
-    if (cond.condition === 'minecraft:random_chance') chance *= cond.chance;
-    else warnings.push(`unmodeled pool condition ${cond.condition}`);
+  for (const cond of conditions) {
+    if (normType(cond.condition) !== 'minecraft:random_chance') throw Error('Unsupported condition ' + cond.condition);
+    chance *= probability(cond.chance);
   }
   return chance;
 }
 
-// 条目的 set_count 与标记（NBT / 附魔）。函数名允许省略 minecraft: 前缀。
-function entryCountAndFlags(entry, warnings) {
-  let count = resolveCountSpec(1, 1);
-  let hasNbt = false, hasEnchant = false;
-  for (const fn of entry.functions || []) {
-    const f = normType(fn.function);
-    if (f === 'minecraft:set_count') count = resolveCountSpec(fn.count ?? 1, 1);
-    else if (f === 'minecraft:set_nbt') hasNbt = true;
-    else if (f.startsWith('minecraft:enchant')) hasEnchant = true;
-    // 其它函数（exploration_map、set_damage 等）不影响数量，仅影响价值。
+// Conditions are evaluated BEFORE normalising weights, per roll. Bound the number of
+// possible eligible sets. Unsupported grouping must not silently promote a fallback.
+function choices(entries) {
+  if (!Array.isArray(entries) || !entries.length) throw Error('Invalid entries');
+  const rows = [];
+  function flatten(list) {
+    for (const e of list) {
+      const type = normType(e.type), chance = chanceFor(e.conditions);
+      if (chance === 0) continue;
+      if (type === 'minecraft:group' && chance === 1 && Array.isArray(e.children)) {
+        flatten(e.children);
+        continue;
+      }
+      if (!['minecraft:empty','minecraft:item','minecraft:loot_table'].includes(type))
+        throw Error('Unsupported entry type ' + type);
+      if (type !== 'minecraft:empty' && (!e.name || typeof e.name !== 'string')) throw Error('Missing entry name');
+      const weight = integer(e.weight === undefined ? 1 : e.weight, 0);
+      if (weight) rows.push({...e,type,chance,weight});
+    }
   }
-  return { count, hasNbt, hasEnchant };
+  flatten(entries);
+  const fixed = rows.filter(e => e.chance === 1);
+  const optional = rows.filter(e => e.chance < 1);
+  if (optional.length > 10) throw Error('Too many conditional entries');
+  const selection = new Map();
+  function visit(i, active, p) {
+    if (i === optional.length) {
+      const total = active.reduce((n,e)=>n+e.weight,0);
+      for (const e of active) add(selection, e, p * e.weight / total);
+      return;
+    }
+    const e = optional[i];
+    visit(i+1, active, p*(1-e.chance));
+    visit(i+1, active.concat(e), p*e.chance);
+  }
+  visit(0,fixed,1);
+  return selection;
+}
+const metadata = new Set(['set_nbt','set_damage','set_stew_effect','exploration_map','enchant_with_levels','enchant_randomly','set_potion']);
+function itemInfo(e) {
+  let count = resolveCountSpec(1);
+  const flags = new Set(e.flags || []);
+  for (const fn of e.functions ?? []) {
+    if (fn.conditions?.length) throw Error('Conditional function ' + fn.function);
+    const type = normType(fn.function);
+    if (type === 'minecraft:set_count' && fn.add !== true && fn.count != null) {
+      count = resolveCountSpec(fn.count);
+    } else if (type.startsWith('minecraft:') && metadata.has(type.slice(10))) {
+      flags.add(type.slice(10));
+      if (e.name === 'tacz:ammo' && type === 'minecraft:set_nbt') {
+        const ammo = fn.tag?.match(/AmmoId:\s*"([^"]+)"/)?.[1];
+        if (ammo) flags.add('AmmoId='+ammo);
+      }
+    } else throw Error('Unsupported function ' + type);
+  }
+  return {count,flags};
+}
+function result() {
+  return {items:new Map(), missing:new Set(), cycles:new Set(), warnings:[], complete:true};
+}
+function emptyStat() { return {expected:0, atLeastOnce:0, flags:new Set(), sources:new Map()}; }
+function hitChance(n, p) {
+  if (n === 0 || p === 0) return 0;
+  return p >= 1 ? 1 : -Math.expm1(n * Math.log1p(-p));
 }
 
-// —— 主分析 ——
-// tables: Map<tableId, tableJSON>。entryTableId 为顶层表 ID。
-// 返回 {items: Map<itemId,{expected,atLeastOnce}>, missing:Set, cycles:Set, warnings:[]}
 function analyzeTable(tables, entryTableId) {
-  const memo = new Map();
-  const active = new Set();
-
+  const memo = new Map(), active = new Set(), out = result();
   function analyze(id) {
     if (memo.has(id)) return memo.get(id);
     if (active.has(id)) {
-      return { items: new Map(), missing: new Set(), cycles: new Set([id]), warnings: [`cycle at ${id}`] };
+      out.cycles.add(id);
+      throw Error('Cycle at ' + id);
     }
-    const table = tables.get(id);
-    if (!table) return { items: new Map(), missing: new Set([id]), cycles: new Set(), warnings: [`missing table ${id}`] };
+    if (!tables.has(id)) {
+      out.missing.add(id);
+      throw Error('Missing table ' + id);
+    }
+    if (active.size >= 128) throw Error('Table nesting too deep');
+    const table = tables.get(id), items = new Map();
     active.add(id);
-    const result = analyzePools(table);
-    active.delete(id);
-    memo.set(id, result);
-    return result;
-  }
-
-  function analyzePools(table) {
-    const items = new Map();
-    const missing = new Set(), cycles = new Set(), warnings = [];
-    for (const pool of table.pools || []) {
-      let rolls;
-      try { rolls = resolveCountSpec(pool.rolls, 1); } catch (e) { warnings.push(e.message); continue; }
-      const chance = poolChance(pool, warnings);
-      const entries = flattenEntries(pool.entries, warnings);
-      // 每条目：选中概率 + 每卷期望 + 每卷至少一次
-      const weights = entries.map(e => (e.weight ?? 1));
-      const total = weights.reduce((a, b) => a + b, 0);
-      if (total <= 0) { warnings.push('pool with non-positive total weight'); continue; }
-      const perRollExpected = new Map();
-      const perRollAtLeastOnce = new Map();
-      for (let i = 0; i < entries.length; i++) {
-        const e = entries[i], p = weights[i] / total;
-        if (e.type === 'minecraft:item') {
-          const { count } = entryCountAndFlags(e, warnings);
-          const name = e.name;
-          add(perRollExpected, name, p * count.expected);
-          add(perRollAtLeastOnce, name, p * probAtLeastOne(count));
-        } else if (e.type === 'minecraft:loot_table') {
-          const child = analyze(e.name);
-          for (const m of child.missing) missing.add(m);
-          for (const c of child.cycles) cycles.add(c);
-          for (const w of child.warnings) warnings.push(w);
-          for (const [item, stat] of child.items) {
-            add(perRollExpected, item, p * stat.expected);
-            add(perRollAtLeastOnce, item, p * stat.atLeastOnce);
+    try {
+      if (!table || !Array.isArray(table.pools) || table.functions?.length)
+        throw Error('Unknown table shape or functions');
+      if (table.uncertain) throw Error('Conditional injection: ' + table.uncertain.reason);
+      for (const [index,pool] of table.pools.entries()) {
+        try {
+          const chance = chanceFor(pool.conditions);
+          if (!chance) continue;
+          if (pool.functions?.length) throw Error('Unsupported pool function');
+          if (pool.rolls == null) throw Error('Missing rolls');
+          const rolls = resolveCountSpec(pool.rolls);
+          if (!rolls.expected) continue;
+          const perRoll = new Map();
+          for (const [e,p] of choices(pool.entries)) {
+            if (e.type === 'minecraft:empty') continue;
+            let child;
+            if (e.type === 'minecraft:item') {
+              const {count,flags} = itemInfo(e);
+              if (!count.expected) continue;
+              const sources = new Map([[pool.source || 'base',count.expected]]);
+              child = new Map([[e.name,{expected:count.expected,atLeastOnce:probAtLeastOne(count),flags,sources}]]);
+            } else {
+              if (e.functions?.length) throw Error('Unsupported subtable function');
+              child = analyze(e.name);
+            }
+            for (const [name,stat] of child) {
+              const row = perRoll.get(name) || emptyStat();
+              row.expected += p*stat.expected;
+              row.atLeastOnce += p*stat.atLeastOnce;
+              for (const flag of stat.flags) row.flags.add(flag);
+              for (const [src,n] of stat.sources) add(row.sources,src,p*n);
+              perRoll.set(name,row);
+            }
           }
-        }
-        // empty：不贡献
+          for (const [name,row] of perRoll) {
+            const stat = items.get(name) || emptyStat();
+            let hit = 0;
+            for (const [r,pr] of rolls.pmf) hit += pr * hitChance(r,row.atLeastOnce);
+            stat.expected += chance * rolls.expected * row.expected;
+            stat.atLeastOnce = Math.min(1,stat.atLeastOnce + (1-stat.atLeastOnce)*chance*hit);
+            if (!Number.isFinite(stat.expected)) throw Error('Expected quantity overflow');
+            for (const flag of row.flags) stat.flags.add(flag);
+            for (const [src,n] of row.sources) add(stat.sources,src,chance*rolls.expected*n);
+            items.set(name,stat);
+          }
+        } catch (err) { out.warnings.push(id+' pool '+index+': '+err.message); }
       }
-      // 每卷 → 整池（按 rolls 分布），再乘池级 chance，并入全局。
-      for (const item of new Set([...perRollExpected.keys(), ...perRollAtLeastOnce.keys()])) {
-        const pe = perRollExpected.get(item) || 0;
-        const pa = perRollAtLeastOnce.get(item) || 0;
-        const expected = chance * rolls.expected * pe;
-        // atLeastOnce = Σ_r P(R=r) [1 - (1 - pa)^r]
-        let atLeastOnce = 0;
-        for (const [r, pr] of rolls.pmf) atLeastOnce += pr * (1 - Math.pow(1 - pa, r));
-        atLeastOnce *= chance;
-        const cur = items.get(item) || { expected: 0, atLeastOnce: 0 };
-        cur.expected += expected;
-        // 池间独立：atLeastOnce = 1 - Π(1 - 池级)
-        cur.atLeastOnce = 1 - (1 - cur.atLeastOnce) * (1 - atLeastOnce);
-        items.set(item, cur);
-      }
-    }
-    return { items, missing, cycles, warnings };
+    } catch (err) { out.warnings.push(id+': '+err.message); }
+    finally { active.delete(id); }
+    memo.set(id,items);
+    return items;
   }
-
-  return analyze(entryTableId);
+  let items;
+  try { items = analyze(entryTableId); }
+  catch (err) { out.warnings.push(entryTableId+': '+err.message); }
+  out.complete = !out.warnings.length;
+  if (out.complete) out.items=items;
+  return out;
 }
-function add(map, key, v) { if (v) map.set(key, (map.get(key) || 0) + v); }
-
-module.exports = { analyzeTable, resolveCountSpec, expectedRolls, probAtLeastOne, flattenEntries };
+module.exports = {analyzeTable,resolveCountSpec,expectedRolls,probAtLeastOne};

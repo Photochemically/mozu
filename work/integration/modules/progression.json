@@ -65,21 +65,9 @@
             "items": [
               {
                 "items": [
-                  "kubejs:expedition_sigil_blank"
-                ]
-              },
-              {
-                "items": [
-                  "kubejs:expedition_pistol_casing_batch"
-                ]
-              },
-              {
-                "items": [
-                  "kubejs:expedition_rifle_casing_batch"
-                ]
-              },
-              {
-                "items": [
+                  "kubejs:expedition_sigil_blank",
+                  "kubejs:expedition_pistol_casing_batch",
+                  "kubejs:expedition_rifle_casing_batch",
                   "born_in_chaos_v1:pileof_dark_metal"
                 ]
               }
@@ -410,9 +398,9 @@
       "advancement.expedition.progression.root.title": "远征进度",
       "advancement.expedition.progression.root.desc": "跨侧成长节点总览",
       "advancement.expedition.progression.early_crafting.title": "初次工业加工",
-      "advancement.expedition.progression.early_crafting.desc": "产出第一件跨侧工件",
+      "advancement.expedition.progression.early_crafting.desc": "获得任一种初期跨侧工件",
       "advancement.expedition.progression.early_expedition.title": "初入异境",
-      "advancement.expedition.progression.early_expedition.desc": "首次进入受管探索空间",
+      "advancement.expedition.progression.early_expedition.desc": "首次通过探索门进入地牢",
       "advancement.expedition.progression.mid_processing.title": "成熟产线",
       "advancement.expedition.progression.mid_processing.desc": "稳定织物与暗金属锭双线在手",
       "advancement.expedition.progression.late_tech.title": "工业巅峰",
@@ -422,9 +410,9 @@
       "advancement.expedition.progression.root.title": "Expedition Progression",
       "advancement.expedition.progression.root.desc": "Cross-mod growth milestones",
       "advancement.expedition.progression.early_crafting.title": "First Industrial Processing",
-      "advancement.expedition.progression.early_crafting.desc": "Produce your first cross-mod workpiece",
+      "advancement.expedition.progression.early_crafting.desc": "Obtain any one of the early cross-mod workpieces",
       "advancement.expedition.progression.early_expedition.title": "First Expedition",
-      "advancement.expedition.progression.early_expedition.desc": "Enter a managed expedition for the first time",
+      "advancement.expedition.progression.early_expedition.desc": "Enter a dungeon through an exploration door for the first time",
       "advancement.expedition.progression.mid_processing.title": "Mature Production",
       "advancement.expedition.progression.mid_processing.desc": "Hold stable fabric and a dark metal ingot",
       "advancement.expedition.progression.late_tech.title": "Industrial Apex",
@@ -432,7 +420,8 @@
     }
   },
   "guidePages": [
-    "跨侧阶段成就\n\n进度界面新增远征进度分支，分初期、中期、后期三档。\n\n初期：首次产出符石坯片、弹壳批次或暗金属堆之一，或首次进入受管探索空间。\n\n中期：同时持有 4 个稳定织物与 1 个暗金属锭。\n\n后期：弹药、新生／除名符石与暗金属锭全线贯通。",
-    "成就奖励\n\n每档一次，随玩家进度数据永久保存，重载不复发。\n\n初期加工奖励火药与符石坯片；初期探索奖励 9 个暗金属碎片；中期奖励 2 个暗金属锭；后期奖励 2 个星纤维与 2 个钢锭。\n\n所有奖励物品都有正常获取路线，成就不解锁配方，也不限制制作。"
+    "跨侧阶段成就\n\n初期加工只需获得以下任一工件。\n\n符石坯片、手枪弹壳批次、步枪弹壳批次或暗金属堆。\n\n中期需要同时持有一组至少 4 个稳定织物和 1 个暗金属锭。",
+    "工业巅峰\n\n后期需要分别取得以下五种物品，可以分次完成。\n\n一组 30 发 9mm，一组 18 发 5.56×45，新生符石与除名符石各一组 7 个，以及 1 个暗金属锭。",
+    "成就奖励\n\n每个进度节点各奖励一次。初期加工给火药与符石坯片，中期给暗金属锭，后期给星纤维与钢锭。\n\n进度记录你的成就，配方只看实际材料和工艺。"
   ]
 }

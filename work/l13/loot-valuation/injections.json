@@ -1,1006 +1,16 @@
 {
-  "schema": 1,
+  "schema": 2,
   "sources": {
     "silentgear": "0f438b1919544e6ba0b4e44ee4496d7dfab878f90c9ab02cca46507217e0dc5a",
     "enigmaticlegacy": "cf8488350ccb03fdc5e1f3508a30137234b6dc85ea258b9ee37ceaa485f34024"
   },
+  "uncertain": {
+    "minecraft:chests/shipwreck_supply": {
+      "reason": "reference equality",
+      "omitted": "overworldLiterature"
+    }
+  },
   "tables": {
-    "minecraft:chests/desert_pyramid": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -12,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:golem_heart",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:angel_blessing",
-              "weight": 65
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:ichor_bottle",
-              "weight": 65
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:bow",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:iron_ring",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:common_potion",
-              "weight": 20,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:magnet_ring",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:unholy_grail",
-              "weight": 1
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_inscriber",
-              "weight": 5
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:clock",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:compass",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:slime_ball",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 10
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:leather",
-              "weight": 35,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 3,
-                    "max": 8
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:pumpkin_pie",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 4,
-                    "max": 16
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:earth_heart",
-              "weight": 7
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:tattered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:insignia",
-              "weight": 100
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/jungle_temple": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -12,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:golem_heart",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:angel_blessing",
-              "weight": 65
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:ichor_bottle",
-              "weight": 65
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:bow",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:iron_ring",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:common_potion",
-              "weight": 20,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:magnet_ring",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:unholy_grail",
-              "weight": 1
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_inscriber",
-              "weight": 5
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:clock",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:compass",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:slime_ball",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 10
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:leather",
-              "weight": 35,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 3,
-                    "max": 8
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:pumpkin_pie",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 4,
-                    "max": 16
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:earth_heart",
-              "weight": 7
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:tattered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/stronghold_corridor": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -10,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:eye_of_nebula",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:golem_heart",
-              "weight": 65
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:bow",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:iron_ring",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:common_potion",
-              "weight": 20,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:magnet_ring",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:unholy_grail",
-              "weight": 1
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_inscriber",
-              "weight": 5
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:clock",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:compass",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:slime_ball",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 10
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:leather",
-              "weight": 35,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 3,
-                    "max": 8
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:pumpkin_pie",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 4,
-                    "max": 16
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:earth_heart",
-              "weight": 7
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:tattered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/stronghold_crossing": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -10,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:eye_of_nebula",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:golem_heart",
-              "weight": 65
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:bow",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:iron_ring",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:common_potion",
-              "weight": 20,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:magnet_ring",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:unholy_grail",
-              "weight": 1
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_inscriber",
-              "weight": 5
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:clock",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:compass",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:slime_ball",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 10
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:leather",
-              "weight": 35,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 3,
-                    "max": 8
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:pumpkin_pie",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 4,
-                    "max": 16
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:earth_heart",
-              "weight": 7
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:tattered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/village/village_temple": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -10,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:angel_blessing",
-              "weight": 100
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:ichor_bottle",
-              "weight": 100
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/simple_dungeon": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -20,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:golem_heart",
-              "weight": 100
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:bow",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:iron_ring",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:common_potion",
-              "weight": 20,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:magnet_ring",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:unholy_grail",
-              "weight": 1
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_inscriber",
-              "weight": 5
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:clock",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:compass",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:slime_ball",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 10
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:leather",
-              "weight": 35,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 3,
-                    "max": 8
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:pumpkin_pie",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 4,
-                    "max": 16
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:earth_heart",
-              "weight": 7
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:tattered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
     "minecraft:chests/abandoned_mineshaft": {
       "pools": [
         {
@@ -1014,7 +24,9 @@
               "name": "enigmaticlegacy:golem_heart",
               "weight": 100
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
         },
         {
           "rolls": {
@@ -1166,7 +178,9 @@
               "name": "enigmaticlegacy:earth_heart",
               "weight": 7
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
@@ -1182,30 +196,14 @@
                 "revelation"
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
         }
       ],
       "source": "enigmaticlegacy"
     },
-    "minecraft:chests/village/village_armorer": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -20,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:golem_heart",
-              "weight": 100
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/nether_bridge": {
+    "minecraft:chests/bastion_bridge": {
       "pools": [
         {
           "rolls": {
@@ -1218,254 +216,9 @@
               "name": "enigmaticlegacy:blazing_core",
               "weight": 100
             }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:void_stone",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 30,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 7
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:wither_rose",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:ghast_tear",
-              "weight": 10,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 2
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:lava_bucket",
-              "weight": 30
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:potion",
-              "weight": 15,
-              "flags": [
-                "potion"
-              ]
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:withered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        },
-        {
-          "bonus_rolls": 0,
-          "entries": [
-            {
-              "type": "minecraft:empty",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 4,
-                    "min": 1
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:crimson_iron_ingot",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 10,
-                    "min": 5
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:blaze_gold_nugget",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:blaze_gold_ingot",
-              "weight": 15
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:crimson_steel_ingot"
-            }
           ],
-          "rolls": {
-            "type": "minecraft:uniform",
-            "max": 2,
-            "min": 1
-          }
-        },
-        {
-          "bonus_rolls": {
-            "type": "minecraft:uniform",
-            "max": 1,
-            "min": 0
-          },
-          "entries": [
-            {
-              "type": "minecraft:empty",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 2,
-                    "min": 1
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:netherwood_sapling",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 4,
-                    "min": 2
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:nether_banana",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:golden_nether_banana"
-            }
-          ],
-          "rolls": {
-            "type": "minecraft:uniform",
-            "max": 2,
-            "min": 1
-          }
-        }
-      ],
-      "source": "enigmaticlegacy+silentgear"
-    },
-    "minecraft:chests/bastion_treasure": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -24,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:blazing_core",
-              "weight": 100
-            }
-          ]
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
         },
         {
           "rolls": {
@@ -1574,7 +327,9 @@
               "name": "enigmaticlegacy:forbidden_fruit",
               "weight": 4
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
@@ -1590,7 +345,493 @@
                 "revelation"
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "netherLiterature"
+        },
+        {
+          "bonus_rolls": 0,
+          "entries": [
+            {
+              "type": "minecraft:empty",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 4,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:crimson_iron_ingot",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 10,
+                    "min": 5
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:blaze_gold_nugget",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:blaze_gold_ingot",
+              "weight": 15
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:crimson_steel_ingot"
+            }
+          ],
+          "rolls": {
+            "type": "minecraft:uniform",
+            "max": 2,
+            "min": 1
+          },
+          "source": "silentgear"
+        },
+        {
+          "bonus_rolls": {
+            "type": "minecraft:uniform",
+            "max": 1,
+            "min": 0
+          },
+          "entries": [
+            {
+              "type": "minecraft:empty",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 2,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:netherwood_sapling",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 4,
+                    "min": 2
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:nether_banana",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:golden_nether_banana"
+            }
+          ],
+          "rolls": {
+            "type": "minecraft:uniform",
+            "max": 2,
+            "min": 1
+          },
+          "source": "silentgear"
+        }
+      ],
+      "source": "enigmaticlegacy+silentgear"
+    },
+    "minecraft:chests/bastion_hoglin_stable": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -24,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:blazing_core",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:void_stone",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 30,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 7
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:wither_rose",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:ghast_tear",
+              "weight": 10,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:lava_bucket",
+              "weight": 30
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:potion",
+              "weight": 15,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:forbidden_fruit",
+              "weight": 4
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:withered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "netherLiterature"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/bastion_other": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -24,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:blazing_core",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:void_stone",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 30,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 7
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:wither_rose",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:ghast_tear",
+              "weight": 10,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:lava_bucket",
+              "weight": 30
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:potion",
+              "weight": 15,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:forbidden_fruit",
+              "weight": 4
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:withered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "netherLiterature"
+        },
+        {
+          "bonus_rolls": {
+            "type": "minecraft:uniform",
+            "max": 1,
+            "min": 0
+          },
+          "entries": [
+            {
+              "type": "minecraft:empty",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 2,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:netherwood_sapling",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 4,
+                    "min": 2
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:nether_banana",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:golden_nether_banana"
+            }
+          ],
+          "rolls": {
+            "type": "minecraft:uniform",
+            "max": 2,
+            "min": 1
+          },
+          "source": "silentgear"
+        }
+      ],
+      "source": "enigmaticlegacy+silentgear"
+    },
+    "minecraft:chests/bastion_treasure": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -24,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:blazing_core",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
         },
         {
           "rolls": {
@@ -1612,7 +853,27 @@
                 }
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "darkest_scroll"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:withered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "netherLiterature"
         },
         {
           "bonus_rolls": {
@@ -1653,7 +914,8 @@
               "name": "silentgear:crimson_steel_dust"
             }
           ],
-          "rolls": 1
+          "rolls": 1,
+          "source": "silentgear"
         },
         {
           "bonus_rolls": 0,
@@ -1708,1263 +970,11 @@
             "type": "minecraft:uniform",
             "max": 2,
             "min": 1
-          }
+          },
+          "source": "silentgear"
         }
       ],
       "source": "enigmaticlegacy+silentgear"
-    },
-    "minecraft:chests/bastion_other": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -24,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:blazing_core",
-              "weight": 100
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:void_stone",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 30,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 7
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:wither_rose",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:ghast_tear",
-              "weight": 10,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 2
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:lava_bucket",
-              "weight": 30
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:potion",
-              "weight": 15,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:forbidden_fruit",
-              "weight": 4
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:withered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        },
-        {
-          "bonus_rolls": {
-            "type": "minecraft:uniform",
-            "max": 1,
-            "min": 0
-          },
-          "entries": [
-            {
-              "type": "minecraft:empty",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 2,
-                    "min": 1
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:netherwood_sapling",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 4,
-                    "min": 2
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:nether_banana",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:golden_nether_banana"
-            }
-          ],
-          "rolls": {
-            "type": "minecraft:uniform",
-            "max": 2,
-            "min": 1
-          }
-        }
-      ],
-      "source": "enigmaticlegacy+silentgear"
-    },
-    "minecraft:chests/bastion_bridge": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -24,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:blazing_core",
-              "weight": 100
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:void_stone",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 30,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 7
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:wither_rose",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:ghast_tear",
-              "weight": 10,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 2
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:lava_bucket",
-              "weight": 30
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:potion",
-              "weight": 15,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:forbidden_fruit",
-              "weight": 4
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:withered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        },
-        {
-          "bonus_rolls": 0,
-          "entries": [
-            {
-              "type": "minecraft:empty",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 4,
-                    "min": 1
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:crimson_iron_ingot",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 10,
-                    "min": 5
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:blaze_gold_nugget",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:blaze_gold_ingot",
-              "weight": 15
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:crimson_steel_ingot"
-            }
-          ],
-          "rolls": {
-            "type": "minecraft:uniform",
-            "max": 2,
-            "min": 1
-          }
-        },
-        {
-          "bonus_rolls": {
-            "type": "minecraft:uniform",
-            "max": 1,
-            "min": 0
-          },
-          "entries": [
-            {
-              "type": "minecraft:empty",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 2,
-                    "min": 1
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:netherwood_sapling",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 4,
-                    "min": 2
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:nether_banana",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:golden_nether_banana"
-            }
-          ],
-          "rolls": {
-            "type": "minecraft:uniform",
-            "max": 2,
-            "min": 1
-          }
-        }
-      ],
-      "source": "enigmaticlegacy+silentgear"
-    },
-    "minecraft:chests/bastion_hoglin_stable": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -24,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:blazing_core",
-              "weight": 100
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:void_stone",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 30,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 7
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:wither_rose",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:ghast_tear",
-              "weight": 10,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 2
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:lava_bucket",
-              "weight": 30
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:potion",
-              "weight": 15,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:forbidden_fruit",
-              "weight": 4
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:withered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/ruined_portal": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -24,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:blazing_core",
-              "weight": 100
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:golden_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:void_stone",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 30,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 7
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:wither_rose",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:ghast_tear",
-              "weight": 10,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 2
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:lava_bucket",
-              "weight": 30
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:potion",
-              "weight": 15,
-              "flags": [
-                "potion"
-              ]
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:withered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        },
-        {
-          "bonus_rolls": 0,
-          "entries": [
-            {
-              "type": "minecraft:empty",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 4,
-                    "min": 1
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:crimson_iron_ingot",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 10,
-                    "min": 5
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:blaze_gold_nugget",
-              "weight": 35
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:blaze_gold_ingot",
-              "weight": 15
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:crimson_steel_ingot"
-            }
-          ],
-          "rolls": {
-            "type": "minecraft:uniform",
-            "max": 2,
-            "min": 1
-          }
-        },
-        {
-          "bonus_rolls": {
-            "type": "minecraft:uniform",
-            "max": 1,
-            "min": 0
-          },
-          "entries": [
-            {
-              "type": "minecraft:empty",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 2,
-                    "min": 1
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:netherwood_sapling",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "functions": [
-                {
-                  "add": false,
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "max": 4,
-                    "min": 2
-                  },
-                  "function": "minecraft:set_count"
-                }
-              ],
-              "name": "silentgear:nether_banana",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "silentgear:golden_nether_banana"
-            }
-          ],
-          "rolls": {
-            "type": "minecraft:uniform",
-            "max": 2,
-            "min": 1
-          }
-        }
-      ],
-      "source": "enigmaticlegacy+silentgear"
-    },
-    "minecraft:chests/underwater_ruin_big": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -20,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:ocean_stone",
-              "weight": 100
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:bow",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:iron_ring",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:common_potion",
-              "weight": 20,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:magnet_ring",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:unholy_grail",
-              "weight": 1
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_inscriber",
-              "weight": 5
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:clock",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:compass",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:slime_ball",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 10
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:leather",
-              "weight": 35,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 3,
-                    "max": 8
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:pumpkin_pie",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 4,
-                    "max": 16
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:tattered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -5,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:trident",
-              "weight": 1,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/underwater_ruin_small": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -20,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:ocean_stone",
-              "weight": 100
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": 1,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_pickaxe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_axe",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_sword",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:iron_shovel",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:bow",
-              "weight": 10,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:iron_ring",
-              "weight": 20
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:common_potion",
-              "weight": 20,
-              "flags": [
-                "potion"
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:magnet_ring",
-              "weight": 8
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:unholy_grail",
-              "weight": 1
-            },
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_inscriber",
-              "weight": 5
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:clock",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:compass",
-              "weight": 10
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:emerald",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 1,
-                    "max": 4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:slime_ball",
-              "weight": 20,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 2,
-                    "max": 10
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:leather",
-              "weight": 35,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 3,
-                    "max": 8
-                  }
-                }
-              ]
-            },
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:pumpkin_pie",
-              "weight": 25,
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "min": 4,
-                    "max": 16
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -7,
-            "max": 2
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:tattered_tome",
-              "weight": 100,
-              "flags": [
-                "revelation"
-              ]
-            }
-          ]
-        },
-        {
-          "rolls": {
-            "min": -5,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "minecraft:trident",
-              "weight": 1,
-              "flags": [
-                "enchant",
-                "damage"
-              ]
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/shipwreck_treasure": {
-      "pools": [
-        {
-          "rolls": {
-            "min": -20,
-            "max": 1
-          },
-          "entries": [
-            {
-              "type": "minecraft:item",
-              "name": "enigmaticlegacy:ocean_stone",
-              "weight": 100
-            }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
     },
     "minecraft:chests/buried_treasure": {
       "pools": [
@@ -2979,7 +989,211 @@
               "name": "enigmaticlegacy:ocean_stone",
               "weight": 100
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/desert_pyramid": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -12,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:golem_heart",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:angel_blessing",
+              "weight": 65
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:ichor_bottle",
+              "weight": 65
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bow",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:iron_ring",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:common_potion",
+              "weight": 20,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:magnet_ring",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:unholy_grail",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_inscriber",
+              "weight": 5
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:clock",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:compass",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:slime_ball",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 10
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:leather",
+              "weight": 35,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 3,
+                    "max": 8
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:pumpkin_pie",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 4,
+                    "max": 16
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:earth_heart",
+              "weight": 7
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:tattered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
         }
       ],
       "source": "enigmaticlegacy"
@@ -3002,7 +1216,9 @@
               "name": "enigmaticlegacy:void_pearl",
               "weight": 10
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
         },
         {
           "rolls": {
@@ -3143,7 +1359,9 @@
               "name": "enigmaticlegacy:extradimensional_eye",
               "weight": 20
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
@@ -3159,7 +1377,9 @@
                 "revelation"
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "endLiterature"
         }
       ],
       "source": "enigmaticlegacy"
@@ -3316,7 +1536,9 @@
               "name": "enigmaticlegacy:earth_heart",
               "weight": 7
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
@@ -3332,13 +1554,40 @@
                 "revelation"
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
         }
       ],
       "source": "enigmaticlegacy"
     },
-    "minecraft:chests/woodland_mansion": {
+    "minecraft:chests/jungle_temple": {
       "pools": [
+        {
+          "rolls": {
+            "min": -12,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:golem_heart",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:angel_blessing",
+              "weight": 65
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:ichor_bottle",
+              "weight": 65
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
         {
           "rolls": {
             "min": 1,
@@ -3489,7 +1738,9 @@
               "name": "enigmaticlegacy:earth_heart",
               "weight": 7
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
@@ -3505,7 +1756,752 @@
                 "revelation"
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/nether_bridge": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -24,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:blazing_core",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:void_stone",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 30,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 7
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:wither_rose",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:ghast_tear",
+              "weight": 10,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:lava_bucket",
+              "weight": 30
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:potion",
+              "weight": 15,
+              "flags": [
+                "potion"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:withered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "netherLiterature"
+        },
+        {
+          "bonus_rolls": 0,
+          "entries": [
+            {
+              "type": "minecraft:empty",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 4,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:crimson_iron_ingot",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 10,
+                    "min": 5
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:blaze_gold_nugget",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:blaze_gold_ingot",
+              "weight": 15
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:crimson_steel_ingot"
+            }
+          ],
+          "rolls": {
+            "type": "minecraft:uniform",
+            "max": 2,
+            "min": 1
+          },
+          "source": "silentgear"
+        },
+        {
+          "bonus_rolls": {
+            "type": "minecraft:uniform",
+            "max": 1,
+            "min": 0
+          },
+          "entries": [
+            {
+              "type": "minecraft:empty",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 2,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:netherwood_sapling",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 4,
+                    "min": 2
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:nether_banana",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:golden_nether_banana"
+            }
+          ],
+          "rolls": {
+            "type": "minecraft:uniform",
+            "max": 2,
+            "min": 1
+          },
+          "source": "silentgear"
+        }
+      ],
+      "source": "enigmaticlegacy+silentgear"
+    },
+    "minecraft:chests/pillager_outpost": {
+      "pools": [
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bow",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:iron_ring",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:common_potion",
+              "weight": 20,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:magnet_ring",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:unholy_grail",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_inscriber",
+              "weight": 5
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:clock",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:compass",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:slime_ball",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 10
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:leather",
+              "weight": 35,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 3,
+                    "max": 8
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:pumpkin_pie",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 4,
+                    "max": 16
+                  }
+                }
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:tattered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/ruined_portal": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -24,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:blazing_core",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:void_stone",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 30,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 7
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:wither_rose",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:ghast_tear",
+              "weight": 10,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:lava_bucket",
+              "weight": 30
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:potion",
+              "weight": 15,
+              "flags": [
+                "potion"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:withered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "netherLiterature"
+        },
+        {
+          "bonus_rolls": 0,
+          "entries": [
+            {
+              "type": "minecraft:empty",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 4,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:crimson_iron_ingot",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 10,
+                    "min": 5
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:blaze_gold_nugget",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:blaze_gold_ingot",
+              "weight": 15
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:crimson_steel_ingot"
+            }
+          ],
+          "rolls": {
+            "type": "minecraft:uniform",
+            "max": 2,
+            "min": 1
+          },
+          "source": "silentgear"
+        },
+        {
+          "bonus_rolls": {
+            "type": "minecraft:uniform",
+            "max": 1,
+            "min": 0
+          },
+          "entries": [
+            {
+              "type": "minecraft:empty",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 2,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:netherwood_sapling",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "add": false,
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "max": 4,
+                    "min": 2
+                  },
+                  "function": "minecraft:set_count"
+                }
+              ],
+              "name": "silentgear:nether_banana",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "silentgear:golden_nether_banana"
+            }
+          ],
+          "rolls": {
+            "type": "minecraft:uniform",
+            "max": 2,
+            "min": 1
+          },
+          "source": "silentgear"
+        }
+      ],
+      "source": "enigmaticlegacy+silentgear"
+    },
+    "minecraft:chests/shipwreck_map": {
+      "pools": [
+        {
+          "rolls": {
+            "min": 2,
+            "max": 3
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:thicc_scroll",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 6
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_fragment",
+              "weight": 10,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "el_special"
+        },
+        {
+          "rolls": {
+            "min": -4,
+            "max": 3
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:tattered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "literature"
         }
       ],
       "source": "enigmaticlegacy"
@@ -3662,7 +2658,203 @@
               "name": "enigmaticlegacy:earth_heart",
               "weight": 7
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/shipwreck_treasure": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -20,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:ocean_stone",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/simple_dungeon": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -20,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:golem_heart",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bow",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:iron_ring",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:common_potion",
+              "weight": 20,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:magnet_ring",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:unholy_grail",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_inscriber",
+              "weight": 5
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:clock",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:compass",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:slime_ball",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 10
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:leather",
+              "weight": 35,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 3,
+                    "max": 8
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:pumpkin_pie",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 4,
+                    "max": 16
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:earth_heart",
+              "weight": 7
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
@@ -3678,13 +2870,485 @@
                 "revelation"
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
         }
       ],
       "source": "enigmaticlegacy"
     },
-    "minecraft:chests/pillager_outpost": {
+    "minecraft:chests/stronghold_corridor": {
       "pools": [
+        {
+          "rolls": {
+            "min": -10,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:eye_of_nebula",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:golem_heart",
+              "weight": 65
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bow",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:iron_ring",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:common_potion",
+              "weight": 20,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:magnet_ring",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:unholy_grail",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_inscriber",
+              "weight": 5
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:clock",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:compass",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:slime_ball",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 10
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:leather",
+              "weight": 35,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 3,
+                    "max": 8
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:pumpkin_pie",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 4,
+                    "max": 16
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:earth_heart",
+              "weight": 7
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:tattered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/stronghold_crossing": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -10,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:eye_of_nebula",
+              "weight": 35
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:golem_heart",
+              "weight": 65
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bow",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:iron_ring",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:common_potion",
+              "weight": 20,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:magnet_ring",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:unholy_grail",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_inscriber",
+              "weight": 5
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:clock",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:compass",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 4
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:slime_ball",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 10
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:leather",
+              "weight": 35,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 3,
+                    "max": 8
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:pumpkin_pie",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 4,
+                    "max": 16
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:earth_heart",
+              "weight": 7
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
+        },
+        {
+          "rolls": {
+            "min": -7,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:tattered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/stronghold_library": {
+      "pools": [
+        {
+          "rolls": {
+            "min": 2,
+            "max": 3
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:thicc_scroll",
+              "weight": 20,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 2,
+                    "max": 6
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_fragment",
+              "weight": 10,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "el_special"
+        },
+        {
+          "rolls": {
+            "min": -4,
+            "max": 3
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:tattered_tome",
+              "weight": 100,
+              "flags": [
+                "revelation"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "literature"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/underwater_ruin_big": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -20,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:ocean_stone",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
         {
           "rolls": {
             "min": 1,
@@ -3830,7 +3494,9 @@
                 }
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
@@ -3846,53 +3512,202 @@
                 "revelation"
               ]
             }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/stronghold_library": {
-      "pools": [
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
+        },
         {
           "rolls": {
-            "min": 2,
-            "max": 3
+            "min": -5,
+            "max": 1
           },
           "entries": [
             {
               "type": "minecraft:item",
-              "name": "enigmaticlegacy:thicc_scroll",
+              "name": "minecraft:trident",
+              "weight": 1,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "el_special"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/underwater_ruin_small": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -20,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:ocean_stone",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        },
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bow",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:iron_ring",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:common_potion",
+              "weight": 20,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:magnet_ring",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:unholy_grail",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_inscriber",
+              "weight": 5
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:clock",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:compass",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
               "weight": 20,
               "functions": [
                 {
                   "function": "minecraft:set_count",
                   "count": {
-                    "min": 2,
-                    "max": 6
+                    "min": 1,
+                    "max": 4
                   }
                 }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_fragment",
-              "weight": 10,
+              "name": "minecraft:slime_ball",
+              "weight": 20,
               "functions": [
                 {
                   "function": "minecraft:set_count",
                   "count": {
-                    "min": 1,
-                    "max": 2
+                    "min": 2,
+                    "max": 10
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:leather",
+              "weight": 35,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 3,
+                    "max": 8
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:pumpkin_pie",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 4,
+                    "max": 16
                   }
                 }
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
-            "min": -4,
-            "max": 3
+            "min": -7,
+            "max": 2
           },
           "entries": [
             {
@@ -3903,53 +3718,237 @@
                 "revelation"
               ]
             }
-          ]
-        }
-      ],
-      "source": "enigmaticlegacy"
-    },
-    "minecraft:chests/shipwreck_map": {
-      "pools": [
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
+        },
         {
           "rolls": {
-            "min": 2,
-            "max": 3
+            "min": -5,
+            "max": 1
           },
           "entries": [
             {
               "type": "minecraft:item",
-              "name": "enigmaticlegacy:thicc_scroll",
+              "name": "minecraft:trident",
+              "weight": 1,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "el_special"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/village/village_armorer": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -20,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:golem_heart",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/village/village_temple": {
+      "pools": [
+        {
+          "rolls": {
+            "min": -10,
+            "max": 1
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:angel_blessing",
+              "weight": 100
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:ichor_bottle",
+              "weight": 100
+            }
+          ],
+          "source": "enigmaticlegacy",
+          "name": "spellstones"
+        }
+      ],
+      "source": "enigmaticlegacy"
+    },
+    "minecraft:chests/woodland_mansion": {
+      "pools": [
+        {
+          "rolls": {
+            "min": 1,
+            "max": 2
+          },
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_pickaxe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_axe",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_sword",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:iron_shovel",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bow",
+              "weight": 10,
+              "flags": [
+                "enchant",
+                "damage"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:iron_ring",
+              "weight": 20
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:common_potion",
+              "weight": 20,
+              "flags": [
+                "potion"
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:magnet_ring",
+              "weight": 8
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:unholy_grail",
+              "weight": 1
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:lore_inscriber",
+              "weight": 5
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:clock",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:compass",
+              "weight": 10
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
               "weight": 20,
               "functions": [
                 {
                   "function": "minecraft:set_count",
                   "count": {
-                    "min": 2,
-                    "max": 6
+                    "min": 1,
+                    "max": 4
                   }
                 }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "enigmaticlegacy:lore_fragment",
-              "weight": 10,
+              "name": "minecraft:slime_ball",
+              "weight": 20,
               "functions": [
                 {
                   "function": "minecraft:set_count",
                   "count": {
-                    "min": 1,
-                    "max": 2
+                    "min": 2,
+                    "max": 10
                   }
                 }
               ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:leather",
+              "weight": 35,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 3,
+                    "max": 8
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:pumpkin_pie",
+              "weight": 25,
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "min": 4,
+                    "max": 16
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "enigmaticlegacy:earth_heart",
+              "weight": 7
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "epic"
         },
         {
           "rolls": {
-            "min": -4,
-            "max": 3
+            "min": -7,
+            "max": 2
           },
           "entries": [
             {
@@ -3960,7 +3959,9 @@
                 "revelation"
               ]
             }
-          ]
+          ],
+          "source": "enigmaticlegacy",
+          "name": "overworldLiterature"
         }
       ],
       "source": "enigmaticlegacy"

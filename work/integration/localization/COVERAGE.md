@@ -88,7 +88,7 @@
 
 JEI 作为新增可选依赖单独审查，不入 25 个锁定模组清单。JEI 15.24.0.151 自带 `assets/jei/lang/zh_cn.json` 132/135 键，缺 3 个按键名：`key.jei.showBookmarkTooltipFeatures`、`key.jei.quickMove`、`key.jei.shareToChat`。这 3 条由 `jei_information` 模块的 `resources` 写入 `kubejs/assets/jei/lang/zh_cn.json`（纯文本、无格式参数/颜色码），随 JEI 可选模块一起开关，与 localization_zh_cn 的 14 个命名空间无冲突。
 
-因 JEI 接入，神化 `text.apotheosis.gems_returned`（AdventureJEIPlugin 的 WithdrawalExtension 展示“合成时返还宝石”）从暂缓改为发布。其余 JEI 可见配方分类（Create/IE/Silent Gear/Apotheosis/TaCZ 的 JEI 类别标题）均为各模组语言表内键，已由前三批覆盖，无需另补。
+因 JEI 接入，神化 `text.apotheosis.gems_returned`（AdventureJEIPlugin 的 WithdrawalExtension 展示“合成时返还宝石”）从暂缓改为发布。当前通用汉化发布 1,793 条，另有 34 条草稿。JEI 自身 3 键另计。分类标题、动态说明与条件配方仍需在简中界面逐项核对，原件有译文不能证明界面一定采用。
 
 ## 后续批次
 
