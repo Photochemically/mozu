@@ -1811,7 +1811,8 @@
   },
   "kubejs/assets/apotheosis/lang/zh_cn.json": {
    "key.apotheosis.world_tiers_arent_real": "世界层级不可用提示",
-   "message.apotheosis.world_tiers_arent_real": "世界层级仅在 Minecraft 1.21.1 及以上版本可用。当前版本的神化按维度划分成长阶段。"
+   "message.apotheosis.world_tiers_arent_real": "世界层级仅在 Minecraft 1.21.1 及以上版本可用。当前版本的神化按维度划分成长阶段。",
+   "text.apotheosis.gems_returned": "合成时返还宝石"
   },
   "kubejs/assets/attributeslib/lang/zh_cn.json": {
    "attributeslib.gui.formula.base": "基础值",

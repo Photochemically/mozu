@@ -90,14 +90,14 @@ function verify(dir) {
   assert.equal(cae['caelus.fallFlying'], '鞘翅飞行');
   assert.deepEqual([...definition.requires].sort(), paths.map(p=>p.split('/')[2]).map(ns=>ns==='cloth-config2'?'cloth_config':ns).sort());
   const held = Object.values(report.namespaces).flatMap(row=>row.deferredKeys || []);
-  assert.equal(held.length,35);
+  assert.equal(held.length,34);
   assert.equal(report.namespaces.geckolib.deferred,31);
   for (const key of held) for(const delta of Object.values(definition.resources))assert.ok(!Object.hasOwn(delta,key),key);
-  assert.equal(Object.values(definition.resources).reduce((n,delta)=>n+Object.keys(delta).length,0),1792);
+  assert.equal(Object.values(definition.resources).reduce((n,delta)=>n+Object.keys(delta).length,0),1793);
   const expected = {
     born_in_chaos_v1:[867,3,0],dimdoors:[501,4,0],dungeons_arise:[2,0,0],
     silentgear:[293,21,0],immersiveengineering:[61,60,1],enigmaticlegacy:[44,46,13],
-    curios:[8,0,3],apotheosis:[2,0,0],attributeslib:[3,0,0],create:[1,0,0],patchouli:[2,0,0],
+    curios:[8,0,3],apotheosis:[3,0,0],attributeslib:[3,0,0],create:[1,0,0],patchouli:[2,0,0],
     placebo:[6,0,0],'cloth-config2':[1,0,0],caelus:[1,0,0],lostcities:[0,0,0],tacz:[0,0,0],geckolib:[0,0,0]
   };
   for (const [ns,[written, exemptions, fixes]] of Object.entries(expected)) {

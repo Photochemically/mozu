@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "kubejs/assets/apotheosis/lang/zh_cn.json",
-      "sha256": "b91d7d95ee71f9c6137192e667a2ba725d30252151ebd6ae6ad7e2af393bc0f6",
+      "sha256": "ae445004b33018b18c2995ab7bcd5ab7a9d0236cee786d1e153bcf318d3f705e",
       "modules": [
         "localization_zh_cn"
       ]
@@ -145,6 +145,13 @@
       ]
     },
     {
+      "path": "kubejs/assets/jei/lang/zh_cn.json",
+      "sha256": "2f30761327230a4e8ddffb5eba812b3c2004ec3fcb34a0ffd6854153a4d12245",
+      "modules": [
+        "jei_information"
+      ]
+    },
+    {
       "path": "kubejs/assets/patchouli/lang/zh_cn.json",
       "sha256": "3a98b3b7dfb22dcf82b23e1b16bb4735c70c09117a92c5bfd65fc1da388fde27",
       "modules": [
@@ -167,15 +174,16 @@
     },
     {
       "path": "kubejs/client_scripts/expedition_jei.js",
-      "sha256": "160d10363ec2696e1ad43f0535f2c71ea06c993aaedb927c39513284af4d975a",
+      "sha256": "5c6770d71eb2befe1e755e4ac79f6c56fc61d932bacad3b41d452b62a565e3f8",
       "modules": [
         "jei_information"
       ]
     },
     {
       "path": "kubejs/client_scripts/expedition_tooltips.js",
-      "sha256": "711b4755feb071450318326a109ea5eb6b7af15fc5385679fc1e22fc2c107bc5",
+      "sha256": "1ec152f24f8abd4eaee4c8d59a0cabe1785992fec69659224646b43af895ebb2",
       "modules": [
+        "field_guide",
         "ammunition",
         "monster_materials",
         "dimension_materials",
@@ -183,7 +191,6 @@
         "astral_fiber",
         "apotheosis_support",
         "mutant_parts",
-        "field_guide",
         "steelwoven_fiber"
       ]
     },
@@ -658,8 +665,9 @@
     },
     {
       "path": "kubejs/server_scripts/expedition_guide.js",
-      "sha256": "da5ea3940f77e5552bb8b6f585176fe692f5cc26033483e393e1dba7cc117648",
+      "sha256": "d42af22e6b29ec7c2186a25c851bfd42e7efc3ddce2e720580cfdfed3047c006",
       "modules": [
+        "field_guide",
         "ammunition",
         "monster_materials",
         "dimension_materials",
@@ -668,7 +676,6 @@
         "astral_fiber",
         "apotheosis_support",
         "mutant_parts",
-        "field_guide",
         "progression",
         "steelwoven_fiber"
       ]

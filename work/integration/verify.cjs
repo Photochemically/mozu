@@ -221,6 +221,38 @@ test('关闭 jei_information 后不生成 JEI 脚本，其余客户端产物不�
   assert.equal(variant.jeiInfo.size, 0, 'jeiInfo empty when module off');
   assert(variant.files.has('kubejs/client_scripts/expedition_tooltips.js'), 'tooltips unaffected');
 });
+test('JEI 语言资源为 3 个按键名，无格式参数/颜色码，无命名空间冲突，关模块后移除', () => {
+  const jeiLang = built.files.get('kubejs/assets/jei/lang/zh_cn.json');
+  assert(jeiLang, 'jei lang resource present');
+  const text = Buffer.isBuffer(jeiLang.content) ? jeiLang.content.toString('utf8') : jeiLang.content;
+  const jei = JSON.parse(text);
+  assert.deepEqual(jei, {
+    'key.jei.showBookmarkTooltipFeatures': '显示书签详情',
+    'key.jei.quickMove': '快速移动幽灵物品',
+    'key.jei.shareToChat': '分享物品到聊天'
+  });
+  for (const [k, v] of Object.entries(jei)) {
+    assert(!/%/.test(v), `no format params in ${k}`);
+    assert(!/[§&][0-9a-fklmnor]/i.test(v), `no color/style codes in ${k}`);
+  }
+  const loc = built.modules.find(m => m.id === 'localization_zh_cn');
+  for (const rel of Object.keys(loc.resources || {})) assert(!rel.includes('/jei/lang/'), 'no jei namespace in localization module');
+  const off = {...config, modules: {...config.modules, jei_information: false}};
+  assert(!assemble(off).files.has('kubejs/assets/jei/lang/zh_cn.json'), 'jei lang removed when module off');
+});
+test('玩家指南章节齐全且无内部编号/命令/权重/未开放内容', () => {
+  const text = built.book.pages.map(p => JSON.parse(p).text).join('\n');
+  for (const s of ['初次进入', 'JEI 配方查询', '科技侧', '神秘侧', '材料已经相通', '补给来源', '维度门基础', '特殊怪物'])
+    assert(text.includes(s), `missing guide section ${s}`);
+  const banned = [
+    /camp_|monastery_|oak_camp|loot_house|loot_fort|loot_towers|fort_sites|bic_|thornborn_|plague_asylum/,
+    /\/expedition/,
+    /权重|预算|候选池|验收门|工程门|测试门|点数/,
+    /终局合成|水中合成/,
+    /\bWDA\b|\bL12\b|\bL13\b|\bBiC\b|\bMM\b/
+  ];
+  for (const re of banned) assert(!re.test(text), `forbidden content in guide: ${re}`);
+});
 const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
 fs.writeFileSync(path.join(output,'静态检查结果.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

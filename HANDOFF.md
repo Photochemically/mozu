@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-18 [中文体验与玩家指南](work/integration/localization/COVERAGE.md)完善：JEI 纳入汉化审查（缺 3 键由 `jei_information` 补译，神化 gems_returned 发布，补丁 1,792→1,793、暂缓 35→34）；术语对齐突变怪物官方译名；[field_guide](work/integration/modules/field_guide.json) 指南从 1 页扩到 14 页方向页、移到最前，共 34 页。静态校验 14 项全过，本地化校验 94/80 文件。未改平衡/Java/美术，未实机。实机待验项见 [NEXT_TASK.md](NEXT_TASK.md)。
+
 2026-12-18 [B4 战利品价值分析第一阶段](work/l13/loot-valuation/REPORT.md)交付离线估值工具（`loot-table.cjs` 概率引擎 + `values.json` 价值分类 + `injections.json` 注入清单 + `analyze.cjs` 样本分析）。已知值回归（SG 1.41%、EL 0.017%）通过；关键发现：金门 DD 基础表 35 分偏弱、瘟疫收容所普通箱 192 分直给钻石装备、荆棘塔顶层带出大地之心 4.5%。平衡提案与待审假设见 [BALANCE.md](work/l13/loot-valuation/BALANCE.md) 与 [REPORT.md](work/l13/loot-valuation/REPORT.md#七需-codex-重点审查的假设)。未改任何掉率/箱表/配置/开关/存档，未实机。
 
 2026-12-18 [JEI 兼容与物品信息系统](work/integration/jei/REPORT.md)新增可选 `jei_information` 模块（第 14 模块），为星纤维、钢织星线、符石坯片、暗金属、稳定织物等 14 项跨模组材料补中文 JEI 信息页。离线兼容性审查已确认 Create/IE/Silent Gear/Apotheosis/Enigmatic Legacy/TaCZ 原生展示、维度门织造配方仅 REI 兼容需信息页补说明。静态验证 12 项全过（93 文件 / 14 模块 / 14 信息页），未安装、未实机。验收步骤见 [NEXT_TASK.md](NEXT_TASK.md) 合测候选第 5 项。无 JEI 时脚本不触发，模块可独立关闭；JEI JAR 不入库不安装。

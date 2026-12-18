@@ -113,12 +113,12 @@
    "sourceEmpty": 0,
    "originalText": 0,
    "inheritedChinese": 883,
-   "written": 2,
+   "written": 3,
    "fixedUpstream": 0,
    "commentKeys": 1,
    "upstreamLatin": 124,
    "upstreamFormat": 3,
-   "deferred": 1,
+   "deferred": 0,
    "upstreamDuplicateKeys": {
     "assets/apotheosis/lang/en_us.json": {
      "comment_id": [
@@ -283,9 +283,6 @@
     "bonus.apotheosis:enchantment.desc",
     "misc.apotheosis.value_concat",
     "info.apotheosis.weight"
-   ],
-   "deferredKeys": [
-    "text.apotheosis.gems_returned"
    ]
   },
   "attributeslib": {

@@ -3,6 +3,17 @@
   "switches": "build-time only; changing source config requires rebuilding and upgrading the complete package",
   "modules": [
     {
+      "id": "field_guide",
+      "title": "指南与已有金属联动提示",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
       "id": "ammunition",
       "title": "工业弹药",
       "requires": [
@@ -84,17 +95,6 @@
       "requires": [
         "kubejs",
         "mutantmonsters",
-        "silentgear"
-      ],
-      "dependsOn": []
-    },
-    {
-      "id": "field_guide",
-      "title": "指南与已有金属联动提示",
-      "requires": [
-        "kubejs",
-        "create",
-        "immersiveengineering",
         "silentgear"
       ],
       "dependsOn": []

@@ -13,14 +13,16 @@
     "指南页格式、长度与更新标记有效；发布包不含运行探针",
     "JEI 信息页引用有效物品、无重复、无被禁来源描述",
     "JEI 信息页为可选客户端脚本，仅使用 information 事件；缺少 JEI 时安全",
-    "关闭 jei_information 后不生成 JEI 脚本，其余客户端产物不受影响"
+    "关闭 jei_information 后不生成 JEI 脚本，其余客户端产物不受影响",
+    "JEI 语言资源为 3 个按键名，无格式参数/颜色码，无命名空间冲突，关模块后移除",
+    "玩家指南章节齐全且无内部编号/命令/权重/未开放内容"
   ],
   "counts": {
-    "files": 93,
+    "files": 94,
     "modules": 14,
     "recipeJsons": 14,
     "materials": 6,
-    "guidePages": 21,
+    "guidePages": 34,
     "jeiInfoEntries": 14
   },
   "limitation": "Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v0.2.2."

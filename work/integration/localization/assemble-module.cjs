@@ -147,7 +147,6 @@ const upstreamDupes = {
 };
 // Checked translations with no confirmed display in this pack. Keep drafts out of the runtime module.
 const reviewOnly = {
-  apotheosis: ['text.apotheosis.gems_returned'], // JEI extension only
   create: ['tag.item.create.casing'], // tag exists, no verified consumer of its label
   lostcities: ['generator.lc_cavern'],
   tacz: ['commands.tacz.reload.backup'],

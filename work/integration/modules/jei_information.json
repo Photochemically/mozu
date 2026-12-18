@@ -17,6 +17,13 @@
     "apotheosis_support",
     "ammunition"
   ],
+  "resources": {
+    "kubejs/assets/jei/lang/zh_cn.json": {
+      "key.jei.showBookmarkTooltipFeatures": "显示书签详情",
+      "key.jei.quickMove": "快速移动幽灵物品",
+      "key.jei.shareToChat": "分享物品到聊天"
+    }
+  },
   "jeiInfo": {
     "kubejs:expedition_astral_fiber": [
       "来源：2 稳定织物 + 1 星尘；星尘来自末地城宝箱。",
@@ -69,7 +76,7 @@
       "阶段：中期成长材料。"
     ],
     "mutantmonsters:mutant_skeleton_limb": [
-      "来源：突变骷髅。",
+      "来源：骷髅突变体。",
       "用途：寂静装备杆件，偏耐久与伤害，略降攻速。",
       "关联：突变怪物、寂静装备。"
     ],

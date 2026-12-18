@@ -1,5 +1,16 @@
 # 实际开发进度
 
+<a id="zh-guide-20261218"></a>
+
+## 2026-12-18 中文体验与玩家指南完善（离线通过，未实机）
+
+基线 `e6bec20`。汉化复核纳入 JEI，field_guide 指南扩展为面向玩家的方向性章节。未改任何平衡、Java 核心逻辑、美术；未启动游戏、未安装；未碰 CROSS_MOD_PROPERTIES.md 既有未提交修改。
+
+- **汉化复核（JEI）**：JEI 15.24.0.151 自带 `assets/jei/lang/zh_cn.json` 132/135 键，缺 3 个按键名（`key.jei.showBookmarkTooltipFeatures`／`quickMove`／`shareToChat`）。这 3 条由 `jei_information` 模块 `resources` 写入 `kubejs/assets/jei/lang/zh_cn.json`（纯文本、无格式参数/颜色码、随 JEI 可选模块开关）。神化 `text.apotheosis.gems_returned`（“合成时返还宝石”，AdventureJEIPlugin 的 WithdrawalExtension）因 JEI 接入从暂缓改发布：补丁 1,792→1,793、暂缓 35→34。详见 [COVERAGE.md](work/integration/localization/COVERAGE.md)。
+- **术语一致性**：突变怪物模组（Mutant Monsters）官方译名“僵尸突变体／骷髅突变体／末影人突变体”，对齐 `jei_information`、`field_guide`、`mutant_parts` 中的“突变僵尸/突变骷髅”旧称。
+- **field_guide 指南扩展**：从 1 页扩到 14 页方向页（初次进入、JEI 查询、科技／神秘侧与跨侧协作、材料总览、补给来源与探索、维度门规则、空间管理、特殊怪物与应对），移到全书最前（`config.json` 将 field_guide 提到首位），共 34 页。面向普通玩家，无内部编号/命令/权重/未开放内容（终局水中合成、测试门、调试命令均未写入）。JEI 信息页负责具体物品查询，指南负责玩法思路。
+- **校验**：`verify.cjs` 新增 2 项（JEI 语言资源为 3 键无格式参数/无命名空间冲突/关模块移除；玩家指南章节齐全且无内部编号/命令/权重/未开放内容），共 14 项全过。`verify-localization.cjs` 与 `assemble-module.cjs` 预期计数同步（暂缓 34、补丁 1793、神化 written 3）。
+
 <a id="loot-valuation-20261218"></a>
 
 ## 2026-12-18 B4 跨模组战利品价值分析第一阶段（离线工具，未改掉率）

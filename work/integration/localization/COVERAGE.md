@@ -84,12 +84,17 @@
 
 上游神化和属性库的 comment_id 按语言文件分别保留完整的 12 次和 2 次出现记录。同值保留和格式串各有独立键清单。Curios 修正针对实际参数语义和语序，未以原译必然抛异常作为依据。仅做静态验证，界面显示和覆盖优先级仍待合测。
 
+## 第四批：JEI 纳入审查（2026-12-18）
+
+JEI 作为新增可选依赖单独审查，不入 25 个锁定模组清单。JEI 15.24.0.151 自带 `assets/jei/lang/zh_cn.json` 132/135 键，缺 3 个按键名：`key.jei.showBookmarkTooltipFeatures`、`key.jei.quickMove`、`key.jei.shareToChat`。这 3 条由 `jei_information` 模块的 `resources` 写入 `kubejs/assets/jei/lang/zh_cn.json`（纯文本、无格式参数/颜色码），随 JEI 可选模块一起开关，与 localization_zh_cn 的 14 个命名空间无冲突。
+
+因 JEI 接入，神化 `text.apotheosis.gems_returned`（AdventureJEIPlugin 的 WithdrawalExtension 展示“合成时返还宝石”）从暂缓改为发布。其余 JEI 可见配方分类（Create/IE/Silent Gear/Apotheosis/TaCZ 的 JEI 类别标题）均为各模组语言表内键，已由前三批覆盖，无需另补。
+
 ## 后续批次
 
-以下 35 条译源仍通过参数、样式与编码校验，组装时按精确清单从发布资源和依赖中排除。可在[逐键回执](coverage-report.json)的 deferredKeys 下查到。
+以下 34 条译源仍通过参数、样式与编码校验，组装时按精确清单从发布资源和依赖中排除。可在[逐键回执](coverage-report.json)的 deferredKeys 下查到。
 
 - GeckoLib 4.8.4 的 GeckoLibMod.shouldRegisterExamples() 先判断 FMLEnvironment.production。只有非正式运行环境且 geckolib.disable_examples 未设为 true 才注册。官方启动器下切到创造模式不会改变此条件。31 条示例键不发布。
-- 神化 text.apotheosis.gems_returned 仅找到 AdventureJEIPlugin 的 WithdrawalExtension 引用。锁定的 25 个模组不含 JEI。
 - 机械动力有 create:casing 物品标签，尚未确认当前组合会读取 tag.item.create.casing。
 - 失落的城市 generator.lc_cavern 与 TaCZ commands.tacz.reload.backup 在所查类和非语言 JSON 中未找到直接引用。后者已经存在于上游中文表，仍与英文同值。动态拼键、实际提示及其他资源格式待查。
 - 其余 8 个 JAR 在本次标准路径下没有额外缺键。这不代表硬编码提示、嵌套资源或手册已全部汉化。
