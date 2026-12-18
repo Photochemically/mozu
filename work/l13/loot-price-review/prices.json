@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "items": {
+    "minecraft:torch": {
+      "value": 0.5,
+      "reason": "基础照明，1 煤+1 木棍→4 火把，可再生；按普通消耗计价。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:recipes/torch"
+      ]
+    },
+    "minecraft:rail": {
+      "value": 1,
+      "reason": "基础铁轨，6 铁锭+1 木棍→16 铁轨，可再生；按基础交通计价。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:recipes/rail"
+      ]
+    },
+    "minecraft:glow_berries": {
+      "value": 0.5,
+      "reason": "食物兼光源，洞穴藤蔓可再生；按普通消耗计价。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "原版洞穴藤蔓"
+      ]
+    },
+    "minecraft:powered_rail": {
+      "value": 6,
+      "reason": "充能铁轨，6 金锭+1 红石+1 木棍→6；中级红石/交通。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:recipes/powered_rail"
+      ]
+    },
+    "minecraft:detector_rail": {
+      "value": 5,
+      "reason": "探测铁轨，6 铁锭+1 石压力板+1 红石→6；中级红石/交通。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:recipes/detector_rail"
+      ]
+    },
+    "minecraft:activator_rail": {
+      "value": 5,
+      "reason": "激活铁轨，6 铁锭+2 木棍+1 红石火把→6；中级红石/交通。",
+      "sources": [
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:recipes/activator_rail"
+      ]
+    },
+    "minecraft:eye_armor_trim_smithing_template": {
+      "value": 8,
+      "reason": "眼睛盔甲纹饰模板（外观）；复制=7 钻石+1 末地石，与海岸/沙丘/恼鬼模板同档 8。",
+      "sources": [
+        "minecraft:chests/stronghold_library",
+        "minecraft:recipes/eye_armor_trim_smithing_template"
+      ]
+    },
+    "minecraft:gilded_blackstone": {
+      "value": 1,
+      "reason": "堡垒专属装饰方块，无合成配方，仅堡垒生成；挖掘偶掉金粒，无成长用途。按装饰计价，可信度低。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "原版无配方（仅堡垒结构生成）"
+      ]
+    },
+    "minecraft:magma_cream": {
+      "value": 4,
+      "reason": "火焰抗性药水原料；1 烈焰粉(4)+1 黏液球(2) 合成，岩浆怪掉落，可再生。按中级酿造原料计价。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:recipes/magma_cream"
+      ]
+    },
+    "minecraft:crying_obsidian": {
+      "value": 4,
+      "reason": "重生锚原料（6 哭泣黑曜石+3 荧石粉），不可合成，堡垒/废弃传送门取得。按中级建材计价。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "原版无配方"
+      ]
+    },
+    "minecraft:iron_block": {
+      "value": 36,
+      "reason": "铁块=9 铁锭换算（铁锭 4），与金块 54=9×6 同口径（见 supplement conversions）。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "supplement.json conversions 同口径"
+      ]
+    },
+    "minecraft:netherite_upgrade_smithing_template": {
+      "value": 16,
+      "reason": "下界合金升级门槛（非外观）；复制=7 钻石+1 下界岩。首个价值高于复制成本，是否受限待正式定案。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:recipes/netherite_upgrade_smithing_template"
+      ]
+    },
+    "minecraft:ancient_debris": {
+      "value": 10,
+      "reason": "下界合金原料，熔炼 1:1 成碎片；4 碎片+4 金锭=1 锭，金可再生不占瓶颈，残骸=锭的 1/4。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:recipes/netherite_scrap"
+      ]
+    },
+    "minecraft:netherite_ingot": {
+      "value": 40,
+      "reason": "下界合金锭，终局装备材料；4 碎片+4 金锭合成，非再生瓶颈=4×碎片(10)=40。与神秘遗物终局档(40)对齐。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:recipes/netherite_ingot"
+      ]
+    },
+    "minecraft:netherite_scrap": {
+      "value": 10,
+      "reason": "下界合金碎片，4 碎片+4 金锭=1 锭，与古代残骸熔炼 1:1，碎片=锭的 1/4。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:recipes/netherite_ingot"
+      ]
+    },
+    "silentgear:crimson_steel_dust": {
+      "value": 20,
+      "reason": "深红钢粉末，锤击 1:1 由锭得到、可回熔成锭；锭已定价 20，粉与锭同档。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "silentgear:recipes/crimson_steel_dust"
+      ]
+    },
+    "minecraft:snout_armor_trim_smithing_template": {
+      "value": 8,
+      "reason": "猪鼻盔甲纹饰模板（外观）；复制=7 钻石+1 黑石，与海岸/沙丘/恼鬼模板同档 8。",
+      "sources": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:recipes/snout_armor_trim_smithing_template"
+      ]
+    },
+    "silentgear:arrow": {
+      "value": 1,
+      "reason": "寂静装备箭，齿轮制造（箭头+杆+羽）；基础弹药，可正常获得与使用。",
+      "sources": [
+        "WDA minecraft:arrows 标签",
+        "silentgear:recipes/gear/arrow"
+      ]
+    },
+    "apotheosis:obsidian_arrow": {
+      "value": 1,
+      "reason": "神化黑曜石箭（破甲），制箭 1 黑曜石+1 木棍+1 羽毛→6；需村庄模块，可正常获得使用。",
+      "sources": [
+        "WDA minecraft:arrows 标签",
+        "apotheosis:recipes/fletching/obsidian_arrow"
+      ]
+    },
+    "apotheosis:broadhead_arrow": {
+      "value": 1,
+      "reason": "神化阔头箭（高伤害），制箭 1 铁锭+1 木棍+1 羽毛→6；需村庄模块。",
+      "sources": [
+        "WDA minecraft:arrows 标签",
+        "apotheosis:recipes/fletching/broadhead_arrow"
+      ]
+    },
+    "apotheosis:explosive_arrow": {
+      "value": 4,
+      "reason": "神化爆炸箭（AoE），制箭 1 火焰弹+1 火药+1 箭→1；需村庄模块，单支成本较高。",
+      "sources": [
+        "WDA minecraft:arrows 标签",
+        "apotheosis:recipes/fletching/explosive_arrow"
+      ]
+    },
+    "apotheosis:iron_mining_arrow": {
+      "value": 1,
+      "reason": "神化铁镐挖掘箭（远程采矿），制箭 1 铁镐+1 木棍+1 羽毛→12；需村庄模块。",
+      "sources": [
+        "WDA minecraft:arrows 标签",
+        "apotheosis:recipes/fletching/iron_mining_arrow"
+      ]
+    },
+    "apotheosis:diamond_mining_arrow": {
+      "value": 2,
+      "reason": "神化钻石挖掘箭（远程采矿），制箭 1 钻石镐+1 木棍+1 羽毛→24；需村庄模块。",
+      "sources": [
+        "WDA minecraft:arrows 标签",
+        "apotheosis:recipes/fletching/diamond_mining_arrow"
+      ]
+    }
+  }
+}
