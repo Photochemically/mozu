@@ -2,7 +2,7 @@
 
 2026-12-18 [可选 JEI 信息页](work/integration/jei/REPORT.md)及[简中补译](work/integration/localization/COVERAGE.md)通过联动包生成器交付。JEI 独立开关控制 14 项材料信息和 3 个按键译名。客户端脚本按模组预加载条件跳过，并检查事件组。默认指南共 35 页，指南发放标记 0.2.3 独立于联动包版本 0.2.2。[初期加工](work/integration/modules/progression.json)按四种工件任选一种检测，沿用原进度 ID。
 
-B4 战利品模型复用[单表抽取](work/l13/loot-valuation/REPORT.md)、[整栋箱位](work/l13/loot-valuation/building/REPORT.md)和[外部箱条件](work/l13/external-loot-review/REPORT.md)。[城市星尘审计](work/l13/city-progression-review/REPORT.md)分开检查选表、实体事件、加工与进度发奖。[跨阶段预算](work/l13/loot-budget/REPORT.md)计算组命中率，[大型建筑分配](work/l13/loot-budget/large/REPORT.md)用原箱候选模拟共享额度、限件和拆解回收。257 项基础字典、[首批补充估价](work/l13/loot-price-review/REPORT.md)及宫殿 13 项分开维护。游戏不读取试算参数。
+B4 战利品模型复用[单表抽取](work/l13/loot-valuation/REPORT.md)、[整栋箱位](work/l13/loot-valuation/building/REPORT.md)和[外部箱条件](work/l13/external-loot-review/REPORT.md)。[城市星尘审计](work/l13/city-progression-review/REPORT.md)分开检查选表、实体事件、加工与进度发奖。[跨阶段预算](work/l13/loot-budget/REPORT.md)计算组命中率，[大型建筑分配](work/l13/loot-budget/large/REPORT.md)模拟共享额度、限件和拆解回收。[材料加工审计](work/l13/material-bypass-review/REPORT.md)核对两步内的加工途径，每项原料按设备替代方案取一次增值，燃料情景独立。257 项基础字典、[首批补充估价](work/l13/loot-price-review/REPORT.md)及宫殿 13 项分开维护。游戏不读取离线模型参数。
 
 2026-12-15 [BiC 原笼兼容](work/l13/structure-spawn-compat/REPORT.md)仅由猎犬丘、瞭望塔和黑暗塔三扇隔离门的首次建造签发五处登记。独立维度账本 `expedition_bic_cages` v1 与方块令牌共同确认来源。只在原始游戏规则、光照和排除条件通过后适配四种怪的地理判断，保留 Forge 后续否决。拆除即撤销，旧塔不回填。主存档版本仍为 7。[猎犬丘](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)保留三只常驻猎犬，原笼仅适配普通猎犬。砂岩回廊独立于原件，随地形预留并按区块放置，明暗对照和实际入场待验。
 

@@ -1,0 +1,2273 @@
+{
+  "schema": 2,
+  "baseline": "5400081",
+  "mode": "offline-audit",
+  "scope": {
+    "structures": [
+      "dungeons_arise:bandit_towers",
+      "dungeons_arise:merchant_campsite",
+      "dungeons_arise:monastery",
+      "dungeons_arise:plague_asylum",
+      "dungeons_arise:shiraz_palace",
+      "dungeons_arise:thornborn_towers"
+    ],
+    "buildingTables": [
+      "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+      "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+      "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+      "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+      "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+      "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+      "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+      "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+      "dungeons_arise:chests/monastery/monastery_barrels",
+      "dungeons_arise:chests/monastery/monastery_bridges",
+      "dungeons_arise:chests/monastery/monastery_map",
+      "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+      "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+      "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+      "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+      "dungeons_arise:chests/plague_asylum/plague_asylum_storage",
+      "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+      "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+      "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+      "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+      "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms",
+      "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure"
+    ],
+    "externalTables": [
+      "minecraft:chests/simple_dungeon",
+      "minecraft:chests/abandoned_mineshaft",
+      "minecraft:chests/desert_pyramid",
+      "minecraft:chests/stronghold_library",
+      "minecraft:chests/nether_bridge",
+      "minecraft:chests/bastion_treasure",
+      "minecraft:chests/end_city_treasure",
+      "lostcities:chests/lostcitychest",
+      "expedition:city_bonus",
+      "expedition:city_wrappers/lostcities/chests/lostcitychest",
+      "lostcities:chests/raildungeonchest",
+      "expedition:rail_bonus",
+      "expedition:city_wrappers/lostcities/chests/raildungeonchest"
+    ],
+    "distinctLootItems": 246,
+    "withOptional": 251,
+    "optionalOnly": [
+      "apotheosis:broadhead_arrow",
+      "apotheosis:diamond_mining_arrow",
+      "apotheosis:explosive_arrow",
+      "apotheosis:iron_mining_arrow",
+      "apotheosis:obsidian_arrow"
+    ]
+  },
+  "targets": [
+    "create:brass_ingot",
+    "create:electron_tube",
+    "create:sturdy_sheet",
+    "immersiveengineering:component_iron",
+    "immersiveengineering:component_steel",
+    "immersiveengineering:ingot_steel",
+    "immersiveengineering:plate_steel",
+    "minecraft:ancient_debris",
+    "minecraft:diamond",
+    "minecraft:diamond_block",
+    "minecraft:netherite_block",
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_scrap",
+    "silentgear:crimson_iron_ingot",
+    "silentgear:crimson_steel_dust",
+    "silentgear:crimson_steel_ingot"
+  ],
+  "unpriced": [
+    "silentgear:arrow"
+  ],
+  "unpricedInputs": [],
+  "candidates": {
+    "create:zinc_ingot": {
+      "value": 5,
+      "base": "other",
+      "large": "other",
+      "tables": [
+        "expedition:city_bonus",
+        "expedition:city_wrappers/lostcities/chests/lostcitychest"
+      ]
+    },
+    "immersiveengineering:ingot_steel": {
+      "value": 10,
+      "base": "other",
+      "large": "other",
+      "tables": [
+        "expedition:city_bonus",
+        "expedition:city_wrappers/lostcities/chests/lostcitychest",
+        "expedition:rail_bonus",
+        "expedition:city_wrappers/lostcities/chests/raildungeonchest"
+      ]
+    },
+    "immersiveengineering:plate_steel": {
+      "value": 10,
+      "base": "other",
+      "large": "other",
+      "tables": [
+        "expedition:rail_bonus",
+        "expedition:city_wrappers/lostcities/chests/raildungeonchest"
+      ]
+    },
+    "minecraft:ancient_debris": {
+      "value": 10,
+      "base": "apex",
+      "large": "apex",
+      "tables": [
+        "minecraft:chests/bastion_treasure"
+      ]
+    },
+    "minecraft:blaze_powder": {
+      "value": 4,
+      "base": "other",
+      "large": "workshop",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ]
+    },
+    "minecraft:clock": {
+      "value": 27,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/monastery/monastery_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid"
+      ]
+    },
+    "minecraft:compass": {
+      "value": 19,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/monastery/monastery_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/stronghold_library"
+      ]
+    },
+    "minecraft:copper_ingot": {
+      "value": 3,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "expedition:city_bonus",
+        "expedition:city_wrappers/lostcities/chests/lostcitychest"
+      ]
+    },
+    "minecraft:crossbow": {
+      "value": 11,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure"
+      ]
+    },
+    "minecraft:diamond": {
+      "value": 10,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure",
+        "lostcities:chests/lostcitychest",
+        "expedition:city_wrappers/lostcities/chests/lostcitychest",
+        "lostcities:chests/raildungeonchest",
+        "expedition:city_wrappers/lostcities/chests/raildungeonchest"
+      ]
+    },
+    "minecraft:diamond_axe": {
+      "value": 30.5,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "lostcities:chests/raildungeonchest",
+        "expedition:city_wrappers/lostcities/chests/raildungeonchest"
+      ]
+    },
+    "minecraft:diamond_boots": {
+      "value": 40,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:diamond_chestplate": {
+      "value": 80,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:diamond_helmet": {
+      "value": 50,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:diamond_hoe": {
+      "value": 20.5,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library"
+      ]
+    },
+    "minecraft:diamond_horse_armor": {
+      "value": 61,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:diamond_leggings": {
+      "value": 70,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:diamond_pickaxe": {
+      "value": 30.5,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:diamond_shovel": {
+      "value": 14,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:diamond_sword": {
+      "value": 20.25,
+      "base": "gear",
+      "large": "gear",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure",
+        "lostcities:chests/lostcitychest",
+        "expedition:city_wrappers/lostcities/chests/lostcitychest"
+      ]
+    },
+    "minecraft:gold_block": {
+      "value": 54,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "minecraft:chests/bastion_treasure"
+      ]
+    },
+    "minecraft:gold_ingot": {
+      "value": 6,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure",
+        "lostcities:chests/lostcitychest",
+        "expedition:city_wrappers/lostcities/chests/lostcitychest",
+        "lostcities:chests/raildungeonchest",
+        "expedition:city_wrappers/lostcities/chests/raildungeonchest"
+      ]
+    },
+    "minecraft:gold_nugget": {
+      "value": 0.6666666666666666,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library"
+      ]
+    },
+    "minecraft:golden_axe": {
+      "value": 18.5,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/nether_bridge"
+      ]
+    },
+    "minecraft:golden_chestplate": {
+      "value": 48,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/nether_bridge"
+      ]
+    },
+    "minecraft:golden_horse_armor": {
+      "value": 37,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:golden_pickaxe": {
+      "value": 18.5,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/nether_bridge"
+      ]
+    },
+    "minecraft:golden_shovel": {
+      "value": 6.5,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/nether_bridge"
+      ]
+    },
+    "minecraft:golden_sword": {
+      "value": 12.25,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/nether_bridge"
+      ]
+    },
+    "minecraft:iron_axe": {
+      "value": 12.5,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid"
+      ]
+    },
+    "minecraft:iron_block": {
+      "value": 36,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "minecraft:chests/bastion_treasure"
+      ]
+    },
+    "minecraft:iron_boots": {
+      "value": 16,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:iron_chestplate": {
+      "value": 32,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:iron_helmet": {
+      "value": 20,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:iron_horse_armor": {
+      "value": 25,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:iron_ingot": {
+      "value": 4,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure",
+        "expedition:city_bonus",
+        "expedition:city_wrappers/lostcities/chests/lostcitychest",
+        "lostcities:chests/raildungeonchest",
+        "expedition:city_wrappers/lostcities/chests/raildungeonchest"
+      ]
+    },
+    "minecraft:iron_leggings": {
+      "value": 28,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:iron_nugget": {
+      "value": 0.4444444444444444,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal"
+      ]
+    },
+    "minecraft:iron_pickaxe": {
+      "value": 12.5,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:iron_shovel": {
+      "value": 5,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:iron_sword": {
+      "value": 8.25,
+      "base": "other",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure"
+      ]
+    },
+    "minecraft:magma_cream": {
+      "value": 4,
+      "base": "other",
+      "large": "other",
+      "tables": [
+        "minecraft:chests/bastion_treasure"
+      ]
+    },
+    "minecraft:netherite_boots": {
+      "value": 80,
+      "base": "apex",
+      "large": "apex",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ]
+    },
+    "minecraft:netherite_chestplate": {
+      "value": 120,
+      "base": "apex",
+      "large": "apex",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ]
+    },
+    "minecraft:netherite_helmet": {
+      "value": 90,
+      "base": "apex",
+      "large": "apex",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ]
+    },
+    "minecraft:netherite_ingot": {
+      "value": 40,
+      "base": "apex",
+      "large": "apex",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "minecraft:chests/bastion_treasure"
+      ]
+    },
+    "minecraft:netherite_scrap": {
+      "value": 10,
+      "base": "apex",
+      "large": "apex",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "minecraft:chests/bastion_treasure"
+      ]
+    },
+    "minecraft:netherite_sword": {
+      "value": 60.25,
+      "base": "apex",
+      "large": "apex",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+      ]
+    },
+    "minecraft:obsidian": {
+      "value": 2,
+      "base": "other",
+      "large": "workshop",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "minecraft:chests/nether_bridge"
+      ]
+    },
+    "minecraft:slime_ball": {
+      "value": 2,
+      "base": "other",
+      "large": "workshop",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/desert_pyramid"
+      ]
+    },
+    "silentgear:crimson_iron_ingot": {
+      "value": 8,
+      "base": "bulk",
+      "large": "bulk",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/bastion_treasure"
+      ]
+    },
+    "silentgear:crimson_steel_dust": {
+      "value": 20,
+      "base": "growth",
+      "large": "growth",
+      "tables": [
+        "minecraft:chests/bastion_treasure"
+      ]
+    },
+    "silentgear:crimson_steel_ingot": {
+      "value": 20,
+      "base": "growth",
+      "large": "growth",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/bastion_treasure"
+      ]
+    }
+  },
+  "best": {
+    "minecraft:ancient_debris": {
+      "item": "minecraft:ancient_debris",
+      "via": [
+        "immersiveengineering:arcfurnace/netherite_scrap"
+      ],
+      "output": "minecraft:netherite_scrap",
+      "status": "available",
+      "mode": "processing",
+      "rate": 2,
+      "gross": 20,
+      "delta": 10
+    },
+    "minecraft:compass": {
+      "item": "minecraft:compass",
+      "via": [
+        "silentgear:salvaging/compass",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 4,
+      "gross": 40,
+      "delta": 21,
+      "upper": true
+    },
+    "minecraft:iron_axe": {
+      "item": "minecraft:iron_axe",
+      "via": [
+        "silentgear:salvaging/iron_axe",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 3,
+      "gross": 30,
+      "delta": 17.5,
+      "upper": true
+    },
+    "minecraft:iron_block": {
+      "item": "minecraft:iron_block",
+      "via": [
+        "immersiveengineering:blastfurnace/steel_block",
+        "immersiveengineering:crafting/storage_steel_to_ingot_steel"
+      ],
+      "middle": "immersiveengineering:storage_steel",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "processing",
+      "rate": 9,
+      "gross": 90,
+      "delta": 54
+    },
+    "minecraft:iron_boots": {
+      "item": "minecraft:iron_boots",
+      "via": [
+        "silentgear:salvaging/iron_boots",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 4,
+      "gross": 40,
+      "delta": 24,
+      "upper": true
+    },
+    "minecraft:iron_chestplate": {
+      "item": "minecraft:iron_chestplate",
+      "via": [
+        "silentgear:salvaging/iron_chestplate",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 8,
+      "gross": 80,
+      "delta": 48,
+      "upper": true
+    },
+    "minecraft:iron_helmet": {
+      "item": "minecraft:iron_helmet",
+      "via": [
+        "silentgear:salvaging/iron_helmet",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 5,
+      "gross": 50,
+      "delta": 30,
+      "upper": true
+    },
+    "minecraft:iron_horse_armor": {
+      "item": "minecraft:iron_horse_armor",
+      "via": [
+        "silentgear:salvaging/iron_horse_armor",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 6,
+      "gross": 60,
+      "delta": 35,
+      "upper": true
+    },
+    "minecraft:iron_ingot": {
+      "item": "minecraft:iron_ingot",
+      "via": [
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "processing",
+      "rate": 1,
+      "gross": 10,
+      "delta": 6
+    },
+    "minecraft:iron_leggings": {
+      "item": "minecraft:iron_leggings",
+      "via": [
+        "silentgear:salvaging/iron_leggings",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 7,
+      "gross": 70,
+      "delta": 42,
+      "upper": true
+    },
+    "minecraft:iron_nugget": {
+      "item": "minecraft:iron_nugget",
+      "via": [
+        "minecraft:iron_ingot_from_nuggets",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "processing",
+      "rate": 0.11111111,
+      "gross": 1.11111111,
+      "delta": 0.66666667
+    },
+    "minecraft:iron_pickaxe": {
+      "item": "minecraft:iron_pickaxe",
+      "via": [
+        "silentgear:salvaging/iron_pickaxe",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 3,
+      "gross": 30,
+      "delta": 17.5,
+      "upper": true
+    },
+    "minecraft:iron_shovel": {
+      "item": "minecraft:iron_shovel",
+      "via": [
+        "silentgear:salvaging/iron_shovel",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 1,
+      "gross": 10,
+      "delta": 5,
+      "upper": true
+    },
+    "minecraft:iron_sword": {
+      "item": "minecraft:iron_sword",
+      "via": [
+        "silentgear:salvaging/iron_sword",
+        "immersiveengineering:blastfurnace/steel"
+      ],
+      "middle": "minecraft:iron_ingot",
+      "output": "immersiveengineering:ingot_steel",
+      "status": "available",
+      "mode": "recovery-bound",
+      "rate": 2,
+      "gross": 20,
+      "delta": 11.75,
+      "upper": true
+    }
+  },
+  "fuels": {
+    "coke": {
+      "id": "immersiveengineering:blastfurnace/fuel_coke",
+      "item": "immersiveengineering:coal_coke",
+      "ticks": 1200,
+      "price": 3,
+      "perSteel": 1,
+      "charge": 3
+    },
+    "charcoal": {
+      "id": "immersiveengineering:blastfurnace/fuel_charcoal",
+      "item": "minecraft:charcoal",
+      "ticks": 300,
+      "price": 2,
+      "perSteel": 4,
+      "charge": 8
+    }
+  },
+  "buildings": [
+    {
+      "name": "dungeons_arise:bandit_towers",
+      "repair": false,
+      "layouts": 10,
+      "pressure": [
+        4538.76647872,
+        8126.2410636
+      ],
+      "steel": [
+        757.11711966,
+        1355.52539872
+      ],
+      "coke": [
+        2267.41511974,
+        4059.66486745
+      ],
+      "charcoal": [
+        -2717.96212614,
+        -1518.17047857
+      ],
+      "stock": {
+        "minecraft:compass": [
+          0.28879016,
+          0.4784689
+        ],
+        "minecraft:iron_axe": [
+          0.28879016,
+          0.4784689
+        ],
+        "minecraft:iron_boots": [
+          5.37290402,
+          11.8645541
+        ],
+        "minecraft:iron_chestplate": [
+          5.37290402,
+          11.8645541
+        ],
+        "minecraft:iron_helmet": [
+          5.37290402,
+          11.8645541
+        ],
+        "minecraft:iron_horse_armor": [
+          1.12285448,
+          1.86035062
+        ],
+        "minecraft:iron_ingot": [
+          486.37691544,
+          882.57426746
+        ],
+        "minecraft:iron_leggings": [
+          5.37290402,
+          11.8645541
+        ],
+        "minecraft:iron_nugget": [
+          1100,
+          1800
+        ],
+        "minecraft:iron_pickaxe": [
+          1.58988198,
+          2.63412399
+        ],
+        "minecraft:iron_shovel": [
+          0.28879016,
+          0.4784689
+        ],
+        "minecraft:iron_sword": [
+          2.87559627,
+          7.99858568
+        ],
+        "minecraft:obsidian": [
+          6.50545913,
+          10.77827548
+        ]
+      }
+    },
+    {
+      "name": "dungeons_arise:bandit_towers",
+      "repair": true,
+      "layouts": 10,
+      "pressure": [
+        4937.3602646,
+        8188.62439421
+      ],
+      "steel": [
+        823.56724171,
+        1365.92618537
+      ],
+      "coke": [
+        2466.65853948,
+        4090.84583811
+      ],
+      "charcoal": [
+        -2738.78508871,
+        -1651.17766905
+      ],
+      "stock": {
+        "minecraft:compass": [
+          0.29733424,
+          0.48701299
+        ],
+        "minecraft:iron_axe": [
+          0.29733424,
+          0.48701299
+        ],
+        "minecraft:iron_boots": [
+          5.67270751,
+          11.92079656
+        ],
+        "minecraft:iron_chestplate": [
+          5.67270751,
+          11.92079656
+        ],
+        "minecraft:iron_helmet": [
+          5.67270751,
+          11.92079656
+        ],
+        "minecraft:iron_horse_armor": [
+          1.15607503,
+          1.89357117
+        ],
+        "minecraft:iron_ingot": [
+          534.01777716,
+          889.30243981
+        ],
+        "minecraft:iron_leggings": [
+          5.67270751,
+          11.92079656
+        ],
+        "minecraft:iron_nugget": [
+          1100,
+          1900
+        ],
+        "minecraft:iron_pickaxe": [
+          1.63691991,
+          2.68116192
+        ],
+        "minecraft:iron_shovel": [
+          0.29733424,
+          0.48701299
+        ],
+        "minecraft:iron_sword": [
+          2.9226342,
+          8.00799327
+        ],
+        "minecraft:obsidian": [
+          6.69792833,
+          10.97074468
+        ]
+      }
+    },
+    {
+      "name": "dungeons_arise:merchant_campsite",
+      "repair": false,
+      "layouts": 1,
+      "pressure": [
+        418.01462766,
+        418.01462766
+      ],
+      "steel": [
+        69.79875887,
+        69.79875887
+      ],
+      "coke": [
+        208.61835106,
+        208.61835106
+      ],
+      "charcoal": [
+        -140.37544326,
+        -140.37544326
+      ],
+      "stock": {
+        "minecraft:iron_boots": [
+          0.29255319,
+          0.29255319
+        ],
+        "minecraft:iron_chestplate": [
+          0.29255319,
+          0.29255319
+        ],
+        "minecraft:iron_helmet": [
+          2.91755319,
+          2.91755319
+        ],
+        "minecraft:iron_horse_armor": [
+          0.05851064,
+          0.05851064
+        ],
+        "minecraft:iron_ingot": [
+          44.83865248,
+          44.83865248
+        ],
+        "minecraft:iron_leggings": [
+          0.29255319,
+          0.29255319
+        ],
+        "minecraft:iron_pickaxe": [
+          1.29255319,
+          1.29255319
+        ],
+        "minecraft:iron_sword": [
+          0.29255319,
+          0.29255319
+        ],
+        "minecraft:obsidian": [
+          1.46276596,
+          1.46276596
+        ]
+      }
+    },
+    {
+      "name": "dungeons_arise:monastery",
+      "repair": false,
+      "layouts": 1,
+      "pressure": [
+        7.9369645,
+        7.9369645
+      ],
+      "steel": [
+        1.3623011,
+        1.3623011
+      ],
+      "coke": [
+        3.8500612,
+        3.8500612
+      ],
+      "charcoal": [
+        -2.96144431,
+        -2.96144431
+      ],
+      "stock": {
+        "minecraft:compass": [
+          0.07894737,
+          0.07894737
+        ],
+        "minecraft:iron_ingot": [
+          1.04651163,
+          1.04651163
+        ]
+      }
+    },
+    {
+      "name": "dungeons_arise:plague_asylum",
+      "repair": false,
+      "layouts": 14,
+      "pressure": [
+        284.57450268,
+        903.98272808
+      ],
+      "steel": [
+        47.64168964,
+        150.86040566
+      ],
+      "coke": [
+        141.64943375,
+        451.40151109
+      ],
+      "charcoal": [
+        -302.90051722,
+        -96.55901447
+      ],
+      "stock": {
+        "minecraft:compass": [
+          0.06493506,
+          0.12987013
+        ],
+        "minecraft:iron_axe": [
+          0.06493506,
+          0.12987013
+        ],
+        "minecraft:iron_boots": [
+          0.29255319,
+          1.21099291
+        ],
+        "minecraft:iron_chestplate": [
+          0.31142112,
+          1.26759668
+        ],
+        "minecraft:iron_helmet": [
+          0.31142112,
+          1.26759668
+        ],
+        "minecraft:iron_horse_armor": [
+          0.17478971,
+          0.96601777
+        ],
+        "minecraft:iron_ingot": [
+          34.67889758,
+          129.56031232
+        ],
+        "minecraft:iron_leggings": [
+          0.31142112,
+          1.26759668
+        ],
+        "minecraft:iron_nugget": [
+          0,
+          1.33196721
+        ],
+        "minecraft:iron_pickaxe": [
+          0.35748826,
+          0.94259464
+        ],
+        "minecraft:iron_shovel": [
+          0.06493506,
+          0.12987013
+        ],
+        "minecraft:iron_sword": [
+          0.69082159,
+          2.27592797
+        ],
+        "minecraft:obsidian": [
+          1.46276596,
+          4.38829787
+        ],
+        "silentgear:crimson_iron_ingot": [
+          0,
+          3.71462264
+        ]
+      }
+    },
+    {
+      "name": "dungeons_arise:shiraz_palace",
+      "repair": false,
+      "layouts": 1,
+      "pressure": [
+        5720.87651211,
+        5720.87651211
+      ],
+      "steel": [
+        962.62334121,
+        962.62334121
+      ],
+      "coke": [
+        2833.0064885,
+        2833.0064885
+      ],
+      "charcoal": [
+        -1980.11021753,
+        -1980.11021753
+      ],
+      "stock": {
+        "minecraft:compass": [
+          6.83982684,
+          6.83982684
+        ],
+        "minecraft:iron_axe": [
+          6.83982684,
+          6.83982684
+        ],
+        "minecraft:iron_boots": [
+          1.2677305,
+          1.2677305
+        ],
+        "minecraft:iron_chestplate": [
+          2.08591231,
+          2.08591231
+        ],
+        "minecraft:iron_helmet": [
+          2.08591231,
+          2.08591231
+        ],
+        "minecraft:iron_horse_armor": [
+          18.00364634,
+          18.00364634
+        ],
+        "minecraft:iron_ingot": [
+          718.28316622,
+          718.28316622
+        ],
+        "minecraft:iron_leggings": [
+          1.2677305,
+          1.2677305
+        ],
+        "minecraft:iron_pickaxe": [
+          8.10755734,
+          8.10755734
+        ],
+        "minecraft:iron_shovel": [
+          6.83982684,
+          6.83982684
+        ],
+        "minecraft:iron_sword": [
+          8.10755734,
+          8.10755734
+        ],
+        "minecraft:obsidian": [
+          6.33865248,
+          6.33865248
+        ]
+      }
+    },
+    {
+      "name": "dungeons_arise:thornborn_towers",
+      "repair": false,
+      "layouts": 16,
+      "pressure": [
+        733.65351301,
+        1118.24920679
+      ],
+      "steel": [
+        122.37116337,
+        186.47044567
+      ],
+      "coke": [
+        366.54002289,
+        558.83786978
+      ],
+      "charcoal": [
+        -373.51435857,
+        -245.31579398
+      ],
+      "stock": {
+        "minecraft:compass": [
+          0.06493506,
+          0.06493506
+        ],
+        "minecraft:iron_axe": [
+          0.06493506,
+          0.06493506
+        ],
+        "minecraft:iron_boots": [
+          0.2,
+          0.2
+        ],
+        "minecraft:iron_chestplate": [
+          0.2,
+          0.2
+        ],
+        "minecraft:iron_helmet": [
+          0.2,
+          0.2
+        ],
+        "minecraft:iron_horse_armor": [
+          0.23255814,
+          0.23255814
+        ],
+        "minecraft:iron_ingot": [
+          116.73165869,
+          180.83094099
+        ],
+        "minecraft:iron_pickaxe": [
+          0.06493506,
+          0.06493506
+        ],
+        "minecraft:iron_shovel": [
+          0.06493506,
+          0.06493506
+        ],
+        "minecraft:iron_sword": [
+          0.06493506,
+          0.06493506
+        ]
+      }
+    }
+  ],
+  "external": [
+    {
+      "id": "overworld_dungeon",
+      "table": "minecraft:chests/simple_dungeon",
+      "role": "full",
+      "pressure": 15.86356086,
+      "steel": 2.73950468,
+      "coke": 7.64504681,
+      "charcoal": -6.05247659,
+      "stock": {
+        "minecraft:compass": 0.06493506,
+        "minecraft:iron_axe": 0.06493506,
+        "minecraft:iron_horse_armor": 0.23255814,
+        "minecraft:iron_ingot": 0.5,
+        "minecraft:iron_pickaxe": 0.06493506,
+        "minecraft:iron_shovel": 0.06493506,
+        "minecraft:iron_sword": 0.06493506
+      }
+    },
+    {
+      "id": "overworld_mineshaft",
+      "table": "minecraft:chests/abandoned_mineshaft",
+      "role": "full",
+      "pressure": 11.46662442,
+      "steel": 1.9737908,
+      "coke": 5.54525203,
+      "charcoal": -4.32370195,
+      "stock": {
+        "minecraft:compass": 0.06493506,
+        "minecraft:iron_axe": 0.06493506,
+        "minecraft:iron_ingot": 0.91836735,
+        "minecraft:iron_pickaxe": 0.1353576,
+        "minecraft:iron_shovel": 0.06493506,
+        "minecraft:iron_sword": 0.06493506
+      }
+    },
+    {
+      "id": "overworld_desert_pyramid",
+      "table": "minecraft:chests/desert_pyramid",
+      "role": "full",
+      "pressure": 15.00419839,
+      "steel": 2.5898455,
+      "coke": 7.23466189,
+      "charcoal": -5.71456561,
+      "stock": {
+        "minecraft:compass": 0.06493506,
+        "minecraft:iron_axe": 0.06493506,
+        "minecraft:iron_horse_armor": 0.19396552,
+        "minecraft:iron_ingot": 0.58189655,
+        "minecraft:iron_pickaxe": 0.06493506,
+        "minecraft:iron_shovel": 0.06493506,
+        "minecraft:iron_sword": 0.06493506
+      }
+    },
+    {
+      "id": "overworld_stronghold_library",
+      "table": "minecraft:chests/stronghold_library",
+      "role": "full",
+      "pressure": 2.42307692,
+      "steel": 0.46153846,
+      "coke": 1.03846154,
+      "charcoal": -1.26923077,
+      "stock": {
+        "minecraft:compass": 0.11538462
+      }
+    },
+    {
+      "id": "nether_fortress",
+      "table": "minecraft:chests/nether_bridge",
+      "role": "full",
+      "pressure": 10.89041096,
+      "steel": 1.84931507,
+      "coke": 5.34246575,
+      "charcoal": -3.90410959,
+      "stock": {
+        "minecraft:iron_horse_armor": 0.20547945,
+        "minecraft:iron_ingot": 0.61643836,
+        "minecraft:obsidian": 0.24657534,
+        "silentgear:crimson_iron_ingot": 1.23820755
+      }
+    },
+    {
+      "id": "nether_bastion_treasure",
+      "table": "minecraft:chests/bastion_treasure",
+      "role": "full",
+      "pressure": 92.9,
+      "steel": 14.58333333,
+      "coke": 49.15,
+      "charcoal": -23.76666667,
+      "stock": {
+        "minecraft:ancient_debris": 0.54,
+        "minecraft:iron_block": 1.36111111,
+        "minecraft:iron_ingot": 2.33333333,
+        "minecraft:magma_cream": 2.13888889,
+        "silentgear:crimson_iron_ingot": 1.23820755
+      }
+    },
+    {
+      "id": "end_city",
+      "table": "minecraft:chests/end_city_treasure",
+      "role": "full",
+      "pressure": 43.75294118,
+      "steel": 7.34117647,
+      "coke": 21.72941176,
+      "charcoal": -14.97647059,
+      "stock": {
+        "minecraft:iron_boots": 0.14117647,
+        "minecraft:iron_chestplate": 0.14117647,
+        "minecraft:iron_helmet": 0.14117647,
+        "minecraft:iron_horse_armor": 0.04705882,
+        "minecraft:iron_ingot": 2.82352941,
+        "minecraft:iron_leggings": 0.14117647,
+        "minecraft:iron_pickaxe": 0.14117647,
+        "minecraft:iron_shovel": 0.14117647,
+        "minecraft:iron_sword": 0.14117647
+      }
+    },
+    {
+      "id": "lostcity_base",
+      "table": "lostcities:chests/lostcitychest",
+      "role": "base",
+      "pressure": 0,
+      "steel": 0,
+      "coke": 0,
+      "charcoal": 0,
+      "stock": {}
+    },
+    {
+      "id": "lostcity_bonus",
+      "table": "expedition:city_bonus",
+      "role": "bonus",
+      "pressure": 1.8,
+      "steel": 0.3,
+      "coke": 0.9,
+      "charcoal": -0.6,
+      "stock": {
+        "create:zinc_ingot": 0.192,
+        "immersiveengineering:ingot_steel": 0.036,
+        "minecraft:iron_ingot": 0.3
+      }
+    },
+    {
+      "id": "lostcity_wrapper",
+      "table": "expedition:city_wrappers/lostcities/chests/lostcitychest",
+      "role": "wrapper",
+      "pressure": 1.8,
+      "steel": 0.3,
+      "coke": 0.9,
+      "charcoal": -0.6,
+      "stock": {
+        "create:zinc_ingot": 0.192,
+        "immersiveengineering:ingot_steel": 0.036,
+        "minecraft:iron_ingot": 0.3
+      }
+    },
+    {
+      "id": "raildungeon_base",
+      "table": "lostcities:chests/raildungeonchest",
+      "role": "base",
+      "pressure": 26.59090909,
+      "steel": 4.43181818,
+      "coke": 13.29545455,
+      "charcoal": -8.86363636,
+      "stock": {
+        "minecraft:iron_ingot": 4.43181818
+      }
+    },
+    {
+      "id": "raildungeon_bonus",
+      "table": "expedition:rail_bonus",
+      "role": "bonus",
+      "pressure": 0,
+      "steel": 0,
+      "coke": 0,
+      "charcoal": 0,
+      "stock": {
+        "immersiveengineering:ingot_steel": 0.31818182,
+        "immersiveengineering:plate_steel": 0.27272727
+      }
+    },
+    {
+      "id": "raildungeon_wrapper",
+      "table": "expedition:city_wrappers/lostcities/chests/raildungeonchest",
+      "role": "wrapper",
+      "pressure": 26.59090909,
+      "steel": 4.43181818,
+      "coke": 13.29545455,
+      "charcoal": -8.86363636,
+      "stock": {
+        "immersiveengineering:ingot_steel": 0.31818182,
+        "immersiveengineering:plate_steel": 0.27272727,
+        "minecraft:iron_ingot": 4.43181818
+      }
+    }
+  ],
+  "optionalBuildings": [
+    {
+      "name": "dungeons_arise:plague_asylum",
+      "repair": false,
+      "layouts": 14,
+      "pressure": [
+        276.95476393,
+        888.74325058
+      ],
+      "steel": [
+        46.37173319,
+        148.32049274
+      ],
+      "coke": [
+        137.83956437,
+        443.78177234
+      ],
+      "charcoal": [
+        -297.82069138,
+        -94.01910156
+      ],
+      "stock": {
+        "minecraft:compass": [
+          0.06493506,
+          0.12987013
+        ],
+        "minecraft:iron_axe": [
+          0.06493506,
+          0.12987013
+        ],
+        "minecraft:iron_boots": [
+          0.29255319,
+          1.21099291
+        ],
+        "minecraft:iron_chestplate": [
+          0.3053737,
+          1.24945445
+        ],
+        "minecraft:iron_helmet": [
+          0.3053737,
+          1.24945445
+        ],
+        "minecraft:iron_horse_armor": [
+          0.17478971,
+          0.96601777
+        ],
+        "minecraft:iron_ingot": [
+          32.52545376,
+          127.26229587
+        ],
+        "minecraft:iron_leggings": [
+          0.3053737,
+          1.24945445
+        ],
+        "minecraft:iron_nugget": [
+          0,
+          1.33196721
+        ],
+        "minecraft:iron_pickaxe": [
+          0.35748826,
+          0.94259464
+        ],
+        "minecraft:iron_shovel": [
+          0.06493506,
+          0.12987013
+        ],
+        "minecraft:iron_sword": [
+          0.69082159,
+          2.27592797
+        ],
+        "minecraft:obsidian": [
+          1.46276596,
+          4.38829787
+        ],
+        "silentgear:crimson_iron_ingot": [
+          0,
+          3.71462264
+        ]
+      }
+    }
+  ],
+  "recipes": {
+    "apotheosis:salvaging/diamond_horse_armor": {"type":"apotheosis:salvaging","inputs":[{"ids":["minecraft:diamond_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:leather","min":1,"max":2},{"item":"minecraft:diamond","min":2,"max":4}],"conditions":[{"type":"apotheosis:module","module":"adventure"}],"status":"conditional"},
+    "apotheosis:salvaging/golden_horse_armor": {"type":"apotheosis:salvaging","inputs":[{"ids":["minecraft:golden_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:leather","min":1,"max":2},{"item":"minecraft:gold_ingot","min":2,"max":4}],"conditions":[{"type":"apotheosis:module","module":"adventure"}],"status":"conditional"},
+    "apotheosis:salvaging/iron_horse_armor": {"type":"apotheosis:salvaging","inputs":[{"ids":["minecraft:iron_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:leather","min":1,"max":2},{"item":"minecraft:iron_ingot","min":2,"max":4}],"conditions":[{"type":"apotheosis:module","module":"adventure"}],"status":"conditional"},
+    "create:crafting/materials/electron_tube": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["create:polished_rose_quartz"],"count":1},{"ids":["create:iron_sheet","immersiveengineering:plate_iron"],"count":1,"tags":["forge:plates/iron"]}],"outputs":[{"item":"create:electron_tube","count":1}],"category":"misc","status":"available"},
+    "create:crushing/diamond_horse_armor": {"type":"create:crushing","inputs":[{"ids":["minecraft:diamond_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":1},{"item":"minecraft:leather","count":2,"chance":0.5},{"item":"minecraft:diamond","count":3,"chance":0.1},{"item":"minecraft:string","count":2,"chance":0.25}],"processingTime":200,"status":"available"},
+    "create:crushing/golden_horse_armor": {"type":"create:crushing","inputs":[{"ids":["minecraft:golden_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":2},{"item":"minecraft:leather","count":2,"chance":0.5},{"item":"minecraft:gold_ingot","count":2,"chance":0.5},{"item":"minecraft:string","count":2,"chance":0.25},{"item":"minecraft:gold_nugget","count":8,"chance":0.25}],"processingTime":200,"status":"available"},
+    "create:crushing/iron_horse_armor": {"type":"create:crushing","inputs":[{"ids":["minecraft:iron_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":2},{"item":"minecraft:leather","count":1,"chance":0.5},{"item":"minecraft:iron_ingot","count":1,"chance":0.5},{"item":"minecraft:string","count":2,"chance":0.25},{"item":"minecraft:iron_nugget","count":4,"chance":0.25}],"processingTime":200,"status":"available"},
+    "create:crushing/obsidian": {"type":"create:crushing","inputs":[{"ids":["minecraft:obsidian"],"count":1}],"outputs":[{"item":"create:powdered_obsidian","count":1},{"item":"minecraft:obsidian","count":1,"chance":0.75}],"processingTime":500,"status":"available"},
+    "create:mixing/brass_ingot": {"type":"create:mixing","inputs":[{"ids":["minecraft:copper_ingot"],"count":1,"tags":["forge:ingots/copper"]},{"ids":["create:zinc_ingot"],"count":1,"tags":["forge:ingots/zinc"]}],"outputs":[{"item":"create:brass_ingot","count":2}],"heatRequirement":"heated","status":"available"},
+    "create:pressing/compat/immersiveengineering/plate_steel": {"type":"create:pressing","inputs":[{"ids":["immersiveengineering:ingot_steel"],"count":1,"tags":["forge:ingots/steel"]}],"outputs":[{"item":"immersiveengineering:plate_steel","count":1}],"conditions":[{"type":"forge:mod_loaded","modid":"immersiveengineering"}],"status":"available"},
+    "create:pressing/iron_ingot": {"type":"create:pressing","inputs":[{"ids":["minecraft:iron_ingot"],"count":1,"tags":["forge:ingots/iron"]}],"outputs":[{"item":"create:iron_sheet","count":1}],"status":"available"},
+    "create:sequenced_assembly/sturdy_sheet": {"type":"create:sequenced_assembly","inputs":[{"ids":["create:powdered_obsidian"],"count":1,"tags":["forge:dusts/obsidian"]}],"outputs":[{"item":"create:sturdy_sheet","count":1}],"sequence":["create:filling","create:pressing","create:pressing"],"lavaMb":500,"status":"available"},
+    "immersiveengineering:alloysmelter/brass": {"type":"immersiveengineering:alloy","inputs":[{"ids":["minecraft:copper_ingot"],"count":1,"tags":["forge:ingots/copper"]},{"ids":["create:zinc_ingot"],"count":1,"tags":["forge:ingots/zinc"]}],"outputs":[{"item":"create:brass_ingot","count":2,"tags":["forge:ingots/brass"]}],"time":200,"fuel":true,"conditions":[{"type":"forge:not","value":{"type":"forge:tag_empty","tag":"forge:ingots/brass"}},{"type":"forge:not","value":{"type":"forge:tag_empty","tag":"forge:ingots/zinc"}}],"status":"available"},
+    "immersiveengineering:arcfurnace/alloy_brass": {"type":"immersiveengineering:arc_furnace","inputs":[{"ids":["minecraft:copper_ingot"],"count":1,"tags":["forge:ingots/copper"]},{"ids":["create:zinc_ingot"],"count":1,"tags":["forge:ingots/zinc"]}],"outputs":[{"item":"create:brass_ingot","count":2,"tags":["forge:ingots/brass"]}],"energy":51200,"time":100,"conditions":[{"type":"forge:not","value":{"type":"forge:tag_empty","tag":"forge:ingots/brass"}},{"type":"forge:not","value":{"type":"forge:tag_empty","tag":"forge:ingots/zinc"}}],"status":"available"},
+    "immersiveengineering:arcfurnace/netherite_scrap": {"type":"immersiveengineering:arc_furnace","inputs":[{"ids":["minecraft:ancient_debris"],"count":1}],"outputs":[{"item":"minecraft:netherite_scrap","count":2}],"energy":512000,"time":100,"status":"available"},
+    "immersiveengineering:arcfurnace/steel": {"type":"immersiveengineering:arc_furnace","inputs":[{"ids":["minecraft:iron_ingot"],"count":1,"tags":["forge:ingots/iron"]},{"ids":["immersiveengineering:dust_coke"],"count":1,"tags":["forge:dusts/coal_coke"]}],"outputs":[{"item":"immersiveengineering:ingot_steel","count":1,"tags":["forge:ingots/steel"]}],"energy":204800,"time":400,"status":"available"},
+    "immersiveengineering:blastfurnace/steel": {"type":"immersiveengineering:blast_furnace","inputs":[{"ids":["minecraft:iron_ingot"],"count":1,"tags":["forge:ingots/iron"]}],"outputs":[{"item":"immersiveengineering:ingot_steel","count":1,"tags":["forge:ingots/steel"]}],"time":1200,"fuel":true,"status":"available"},
+    "immersiveengineering:blastfurnace/steel_block": {"type":"immersiveengineering:blast_furnace","inputs":[{"ids":["minecraft:iron_block"],"count":1,"tags":["forge:storage_blocks/iron"]}],"outputs":[{"item":"immersiveengineering:storage_steel","count":1,"tags":["forge:storage_blocks/steel"]}],"time":10800,"fuel":true,"status":"available"},
+    "immersiveengineering:blueprint/component_iron": {"type":"immersiveengineering:blueprint","inputs":[{"ids":["create:iron_sheet","immersiveengineering:plate_iron"],"count":2,"tags":["forge:plates/iron"]},{"ids":["minecraft:copper_ingot"],"count":1,"tags":["forge:ingots/copper"]}],"outputs":[{"item":"immersiveengineering:component_iron","count":1}],"category":"components","status":"available"},
+    "immersiveengineering:blueprint/component_steel": {"type":"immersiveengineering:blueprint","inputs":[{"ids":["immersiveengineering:plate_steel"],"count":2,"tags":["forge:plates/steel"]},{"ids":["minecraft:copper_ingot"],"count":1,"tags":["forge:ingots/copper"]}],"outputs":[{"item":"immersiveengineering:component_steel","count":1}],"category":"components","status":"available"},
+    "immersiveengineering:crafting/component_iron": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["create:iron_sheet","immersiveengineering:plate_iron"],"count":4,"tags":["forge:plates/iron"]},{"ids":["minecraft:copper_ingot"],"count":1,"tags":["forge:ingots/copper"]}],"outputs":[{"item":"immersiveengineering:component_iron","count":1}],"category":"misc","status":"available"},
+    "immersiveengineering:crafting/component_steel": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["immersiveengineering:plate_steel"],"count":4,"tags":["forge:plates/steel"]},{"ids":["minecraft:copper_ingot"],"count":1,"tags":["forge:ingots/copper"]}],"outputs":[{"item":"immersiveengineering:component_steel","count":1}],"category":"misc","status":"available"},
+    "immersiveengineering:crafting/plate_iron_hammering": {"type":"minecraft:crafting_shapeless","inputs":[{"ids":["minecraft:iron_ingot"],"count":1,"tags":["forge:ingots/iron"]},{"ids":["immersiveengineering:hammer"],"count":1}],"outputs":[{"item":"immersiveengineering:plate_iron","count":1}],"category":"misc","status":"available"},
+    "immersiveengineering:crafting/plate_steel_hammering": {"type":"minecraft:crafting_shapeless","inputs":[{"ids":["immersiveengineering:ingot_steel"],"count":1,"tags":["forge:ingots/steel"]},{"ids":["immersiveengineering:hammer"],"count":1}],"outputs":[{"item":"immersiveengineering:plate_steel","count":1}],"category":"misc","status":"available"},
+    "immersiveengineering:crafting/storage_steel_to_ingot_steel": {"type":"minecraft:crafting_shapeless","inputs":[{"ids":["immersiveengineering:storage_steel"],"count":1}],"outputs":[{"item":"immersiveengineering:ingot_steel","count":9}],"category":"misc","status":"available"},
+    "immersiveengineering:metalpress/blaze_rod": {"type":"immersiveengineering:metal_press","inputs":[{"ids":["minecraft:blaze_powder"],"count":5}],"outputs":[{"item":"minecraft:blaze_rod","count":1}],"energy":3200,"mold":"immersiveengineering:mold_rod","status":"available"},
+    "immersiveengineering:metalpress/plate_iron": {"type":"immersiveengineering:metal_press","inputs":[{"ids":["minecraft:iron_ingot"],"count":1,"tags":["forge:ingots/iron"]}],"outputs":[{"item":"create:iron_sheet","count":1,"alternatives":["create:iron_sheet","immersiveengineering:plate_iron"],"tags":["forge:plates/iron"]}],"energy":2400,"mold":"immersiveengineering:mold_plate","status":"available"},
+    "immersiveengineering:metalpress/plate_steel": {"type":"immersiveengineering:metal_press","inputs":[{"ids":["immersiveengineering:ingot_steel"],"count":1,"tags":["forge:ingots/steel"]}],"outputs":[{"item":"immersiveengineering:plate_steel","count":1,"tags":["forge:plates/steel"]}],"energy":2400,"mold":"immersiveengineering:mold_plate","status":"available"},
+    "minecraft:diamond_block": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["minecraft:diamond"],"count":9}],"outputs":[{"item":"minecraft:diamond_block","count":1}],"category":"building","status":"available"},
+    "minecraft:gold_ingot_from_gold_block": {"type":"minecraft:crafting_shapeless","inputs":[{"ids":["minecraft:gold_block"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":9}],"category":"misc","status":"available"},
+    "minecraft:gold_ingot_from_nuggets": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["minecraft:gold_nugget"],"count":9}],"outputs":[{"item":"minecraft:gold_ingot","count":1}],"category":"misc","status":"available"},
+    "minecraft:iron_ingot_from_iron_block": {"type":"minecraft:crafting_shapeless","inputs":[{"ids":["minecraft:iron_block"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":9}],"category":"misc","status":"available"},
+    "minecraft:iron_ingot_from_nuggets": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["minecraft:iron_nugget"],"count":9}],"outputs":[{"item":"minecraft:iron_ingot","count":1}],"category":"misc","status":"available"},
+    "minecraft:magma_cream": {"type":"minecraft:crafting_shapeless","inputs":[{"ids":["minecraft:blaze_powder"],"count":1},{"ids":["minecraft:slime_ball"],"count":1}],"outputs":[{"item":"minecraft:magma_cream","count":1}],"category":"misc","status":"available"},
+    "minecraft:netherite_block": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["minecraft:netherite_ingot"],"count":9}],"outputs":[{"item":"minecraft:netherite_block","count":1}],"category":"building","status":"available"},
+    "minecraft:netherite_ingot": {"type":"minecraft:crafting_shapeless","inputs":[{"ids":["minecraft:netherite_scrap"],"count":4},{"ids":["minecraft:gold_ingot"],"count":4,"tags":["forge:ingots/gold"]}],"outputs":[{"item":"minecraft:netherite_ingot","count":1}],"category":"misc","status":"available"},
+    "minecraft:netherite_scrap": {"type":"minecraft:smelting","inputs":[{"ids":["minecraft:ancient_debris"],"count":1}],"outputs":[{"item":"minecraft:netherite_scrap","count":1}],"cookingtime":200,"category":"misc","fuel":true,"status":"available"},
+    "minecraft:netherite_scrap_from_blasting": {"type":"minecraft:blasting","inputs":[{"ids":["minecraft:ancient_debris"],"count":1}],"outputs":[{"item":"minecraft:netherite_scrap","count":1}],"cookingtime":100,"category":"misc","fuel":true,"status":"available"},
+    "silentgear:alloy_smelting/crimson_steel": {"type":"silents_mechanisms:alloy_smelting","inputs":[{"ids":["silentgear:crimson_iron_dust","silentgear:crimson_iron_ingot"],"count":3,"tags":["forge:dusts/crimson_iron","forge:ingots/crimson_iron","silents_mechanisms:chunks/crimson_iron"]},{"ids":["minecraft:magma_cream"],"count":1},{"ids":["minecraft:blaze_rod"],"count":1,"tags":["forge:rods/blaze"]}],"outputs":[{"item":"silentgear:crimson_steel_ingot","count":1}],"process_time":800,"conditions":[{"type":"forge:mod_loaded","modid":"silents_mechanisms"}],"status":"disabled"},
+    "silentgear:compounding/metal/crimson_steel_ingot": {"type":"silentgear:compounding/metal","inputs":[{"ids":["silentgear:crimson_iron_block"],"count":1,"tags":["forge:storage_blocks/crimson_iron"]},{"ids":["minecraft:blaze_rod"],"count":2,"tags":["forge:rods/blaze"]},{"ids":["minecraft:magma_cream"],"count":1}],"outputs":[{"item":"silentgear:crimson_steel_ingot","count":3}],"status":"available"},
+    "silentgear:crimson_iron_dust": {"type":"silentgear:damage_item","inputs":[{"ids":["silentgear:hammer","silentgear:prospector_hammer"],"count":1,"tags":["forge:hammers"]},{"ids":["silentgear:crimson_iron_ingot"],"count":1,"tags":["forge:ingots/crimson_iron"]}],"outputs":[{"item":"silentgear:crimson_iron_dust","count":1}],"damage":1,"status":"available"},
+    "silentgear:crimson_iron_ingot_from_block": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["silentgear:crimson_iron_ingot"],"count":9}],"outputs":[{"item":"silentgear:crimson_iron_block","count":1}],"category":"misc","status":"available"},
+    "silentgear:crimson_steel_dust": {"type":"silentgear:damage_item","inputs":[{"ids":["silentgear:hammer","silentgear:prospector_hammer"],"count":1,"tags":["forge:hammers"]},{"ids":["silentgear:crimson_steel_ingot"],"count":1,"tags":["forge:ingots/crimson_steel"]}],"outputs":[{"item":"silentgear:crimson_steel_dust","count":1}],"damage":1,"status":"available"},
+    "silentgear:crimson_steel_dust_blasting": {"type":"minecraft:blasting","inputs":[{"ids":["silentgear:crimson_steel_dust"],"count":1,"tags":["forge:dusts/crimson_steel"]}],"outputs":[{"item":"silentgear:crimson_steel_ingot","count":1}],"cookingtime":100,"category":"misc","fuel":true,"status":"available"},
+    "silentgear:crimson_steel_dust_smelting": {"type":"minecraft:smelting","inputs":[{"ids":["silentgear:crimson_steel_dust"],"count":1,"tags":["forge:dusts/crimson_steel"]}],"outputs":[{"item":"silentgear:crimson_steel_ingot","count":1}],"cookingtime":200,"category":"misc","fuel":true,"status":"available"},
+    "silentgear:crimson_steel_ingot": {"type":"minecraft:crafting_shaped","inputs":[{"ids":["minecraft:blaze_rod"],"count":2,"tags":["forge:rods/blaze"]},{"ids":["silentgear:crimson_iron_ingot"],"count":4,"tags":["forge:ingots/crimson_iron"]},{"ids":["minecraft:magma_cream"],"count":1}],"outputs":[{"item":"silentgear:crimson_steel_ingot","count":1}],"category":"misc","status":"available"},
+    "silentgear:salvaging/clock": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:clock"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":4},{"item":"minecraft:redstone","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/compass": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:compass"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":4},{"item":"minecraft:redstone","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/crossbow": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:crossbow"],"count":1}],"outputs":[{"item":"minecraft:stick","count":3},{"item":"minecraft:string","count":2},{"item":"minecraft:iron_ingot","count":1},{"item":"minecraft:tripwire_hook","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_axe": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_axe"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":3},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_boots": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_boots"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":4}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_chestplate": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_chestplate"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":8}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_helmet": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_helmet"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":5}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_hoe": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_hoe"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":2},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_horse_armor": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":6},{"item":"minecraft:leather","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_leggings": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_leggings"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":7}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_pickaxe": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_pickaxe"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":3},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_shovel": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_shovel"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":1},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/diamond_sword": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:diamond_sword"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":2},{"item":"minecraft:stick","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/golden_axe": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:golden_axe"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":3},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/golden_chestplate": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:golden_chestplate"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":8}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/golden_horse_armor": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:golden_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":6},{"item":"minecraft:leather","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/golden_pickaxe": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:golden_pickaxe"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":3},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/golden_shovel": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:golden_shovel"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":1},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/golden_sword": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:golden_sword"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":2},{"item":"minecraft:stick","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_axe": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_axe"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":3},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_boots": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_boots"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":4}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_chestplate": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_chestplate"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":8}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_helmet": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_helmet"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":5}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_horse_armor": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":6},{"item":"minecraft:leather","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_leggings": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_leggings"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":7}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_pickaxe": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_pickaxe"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":3},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_shovel": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_shovel"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":1},{"item":"minecraft:stick","count":2}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/iron_sword": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:iron_sword"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":2},{"item":"minecraft:stick","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/netherite_boots": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:netherite_boots"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":4},{"item":"minecraft:netherite_ingot","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/netherite_chestplate": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:netherite_chestplate"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":8},{"item":"minecraft:netherite_ingot","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/netherite_helmet": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:netherite_helmet"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":5},{"item":"minecraft:netherite_ingot","count":1}],"upperOnly":true,"status":"available"},
+    "silentgear:salvaging/netherite_sword": {"type":"silentgear:salvaging","inputs":[{"ids":["minecraft:netherite_sword"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":2},{"item":"minecraft:netherite_ingot","count":1},{"item":"minecraft:stick","count":1}],"upperOnly":true,"status":"available"}
+  },
+  "routes": [
+    {"item":"minecraft:iron_block","via":["immersiveengineering:blastfurnace/steel_block","immersiveengineering:crafting/storage_steel_to_ingot_steel"],"middle":"immersiveengineering:storage_steel","output":"immersiveengineering:ingot_steel","status":"available","mode":"processing","rate":9,"gross":90,"delta":54},
+    {"item":"minecraft:iron_block","via":["minecraft:iron_ingot_from_iron_block","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"processing","rate":9,"gross":90,"delta":54},
+    {"item":"minecraft:iron_chestplate","via":["silentgear:salvaging/iron_chestplate","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":8,"gross":80,"delta":48,"upper":true},
+    {"item":"minecraft:iron_leggings","via":["silentgear:salvaging/iron_leggings","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":7,"gross":70,"delta":42,"upper":true},
+    {"item":"minecraft:iron_horse_armor","via":["silentgear:salvaging/iron_horse_armor","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":6,"gross":60,"delta":35,"upper":true},
+    {"item":"minecraft:iron_helmet","via":["silentgear:salvaging/iron_helmet","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":5,"gross":50,"delta":30,"upper":true},
+    {"item":"minecraft:iron_boots","via":["silentgear:salvaging/iron_boots","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":4,"gross":40,"delta":24,"upper":true},
+    {"item":"minecraft:compass","via":["silentgear:salvaging/compass","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":4,"gross":40,"delta":21,"upper":true},
+    {"item":"minecraft:iron_axe","via":["silentgear:salvaging/iron_axe","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":3,"gross":30,"delta":17.5,"upper":true},
+    {"item":"minecraft:iron_pickaxe","via":["silentgear:salvaging/iron_pickaxe","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":3,"gross":30,"delta":17.5,"upper":true},
+    {"item":"minecraft:iron_sword","via":["silentgear:salvaging/iron_sword","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":2,"gross":20,"delta":11.75,"upper":true},
+    {"item":"minecraft:ancient_debris","via":["immersiveengineering:arcfurnace/netherite_scrap"],"output":"minecraft:netherite_scrap","status":"available","mode":"processing","rate":2,"gross":20,"delta":10},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:blastfurnace/steel"],"output":"immersiveengineering:ingot_steel","status":"available","mode":"processing","rate":1,"gross":10,"delta":6},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:blastfurnace/steel","create:pressing/compat/immersiveengineering/plate_steel"],"middle":"immersiveengineering:ingot_steel","output":"immersiveengineering:plate_steel","status":"available","mode":"processing","rate":1,"gross":10,"delta":6},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:blastfurnace/steel","immersiveengineering:crafting/plate_steel_hammering"],"middle":"immersiveengineering:ingot_steel","output":"immersiveengineering:plate_steel","status":"available","mode":"processing","rate":1,"gross":10,"delta":6},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:blastfurnace/steel","immersiveengineering:metalpress/plate_steel"],"middle":"immersiveengineering:ingot_steel","output":"immersiveengineering:plate_steel","status":"available","mode":"processing","rate":1,"gross":10,"delta":6},
+    {"item":"minecraft:iron_shovel","via":["silentgear:salvaging/iron_shovel","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":1,"gross":10,"delta":5,"upper":true},
+    {"item":"minecraft:iron_nugget","via":["minecraft:iron_ingot_from_nuggets","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"processing","rate":0.11111111,"gross":1.11111111,"delta":0.66666667},
+    {"item":"minecraft:diamond_chestplate","via":["silentgear:salvaging/diamond_chestplate"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":8,"gross":80,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_chestplate","via":["silentgear:salvaging/netherite_chestplate"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":8,"gross":80,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_chestplate","via":["silentgear:salvaging/diamond_chestplate","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.88888889,"gross":80,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_chestplate","via":["silentgear:salvaging/netherite_chestplate","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.88888889,"gross":80,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_leggings","via":["silentgear:salvaging/diamond_leggings"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":7,"gross":70,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_leggings","via":["silentgear:salvaging/diamond_leggings","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.77777778,"gross":70,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_horse_armor","via":["silentgear:salvaging/diamond_horse_armor"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":6,"gross":60,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_horse_armor","via":["silentgear:salvaging/diamond_horse_armor","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.66666667,"gross":60,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_helmet","via":["silentgear:salvaging/diamond_helmet"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":5,"gross":50,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_helmet","via":["silentgear:salvaging/netherite_helmet"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":5,"gross":50,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_helmet","via":["silentgear:salvaging/diamond_helmet","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.55555556,"gross":50,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_helmet","via":["silentgear:salvaging/netherite_helmet","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.55555556,"gross":50,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_boots","via":["silentgear:salvaging/diamond_boots"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":4,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_boots","via":["silentgear:salvaging/netherite_boots"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":4,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_boots","via":["silentgear:salvaging/netherite_boots"],"output":"minecraft:netherite_ingot","status":"available","mode":"recovery-bound","rate":1,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_chestplate","via":["silentgear:salvaging/netherite_chestplate"],"output":"minecraft:netherite_ingot","status":"available","mode":"recovery-bound","rate":1,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_helmet","via":["silentgear:salvaging/netherite_helmet"],"output":"minecraft:netherite_ingot","status":"available","mode":"recovery-bound","rate":1,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_ingot","via":["minecraft:netherite_block"],"output":"minecraft:netherite_block","status":"available","mode":"conversion","rate":0.11111111,"gross":40,"delta":0},
+    {"item":"minecraft:netherite_sword","via":["silentgear:salvaging/netherite_sword"],"output":"minecraft:netherite_ingot","status":"available","mode":"recovery-bound","rate":1,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_boots","via":["silentgear:salvaging/diamond_boots","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.44444444,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_boots","via":["silentgear:salvaging/netherite_boots","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.44444444,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_boots","via":["silentgear:salvaging/netherite_boots","minecraft:netherite_block"],"middle":"minecraft:netherite_ingot","output":"minecraft:netherite_block","status":"available","mode":"recovery-bound","rate":0.11111111,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_chestplate","via":["silentgear:salvaging/netherite_chestplate","minecraft:netherite_block"],"middle":"minecraft:netherite_ingot","output":"minecraft:netherite_block","status":"available","mode":"recovery-bound","rate":0.11111111,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_helmet","via":["silentgear:salvaging/netherite_helmet","minecraft:netherite_block"],"middle":"minecraft:netherite_ingot","output":"minecraft:netherite_block","status":"available","mode":"recovery-bound","rate":0.11111111,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_sword","via":["silentgear:salvaging/netherite_sword","minecraft:netherite_block"],"middle":"minecraft:netherite_ingot","output":"minecraft:netherite_block","status":"available","mode":"recovery-bound","rate":0.11111111,"gross":40,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_axe","via":["silentgear:salvaging/diamond_axe"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":3,"gross":30,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_pickaxe","via":["silentgear:salvaging/diamond_pickaxe"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":3,"gross":30,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_axe","via":["silentgear:salvaging/diamond_axe","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.33333333,"gross":30,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_pickaxe","via":["silentgear:salvaging/diamond_pickaxe","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.33333333,"gross":30,"delta":0,"upper":true},
+    {"item":"minecraft:iron_horse_armor","via":["create:crushing/iron_horse_armor","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"expected","rate":2.5,"gross":25,"delta":0,"probabilistic":true},
+    {"item":"minecraft:diamond_hoe","via":["silentgear:salvaging/diamond_hoe"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":2,"gross":20,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_sword","via":["silentgear:salvaging/diamond_sword"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":2,"gross":20,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_sword","via":["silentgear:salvaging/netherite_sword"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":2,"gross":20,"delta":0,"upper":true},
+    {"item":"silentgear:crimson_steel_dust","via":["silentgear:crimson_steel_dust_blasting"],"output":"silentgear:crimson_steel_ingot","status":"available","mode":"conversion","rate":1,"gross":20,"delta":0},
+    {"item":"silentgear:crimson_steel_dust","via":["silentgear:crimson_steel_dust_smelting"],"output":"silentgear:crimson_steel_ingot","status":"available","mode":"conversion","rate":1,"gross":20,"delta":0},
+    {"item":"silentgear:crimson_steel_ingot","via":["silentgear:crimson_steel_dust"],"output":"silentgear:crimson_steel_dust","status":"available","mode":"conversion","rate":1,"gross":20,"delta":0},
+    {"item":"minecraft:diamond_hoe","via":["silentgear:salvaging/diamond_hoe","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.22222222,"gross":20,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_sword","via":["silentgear:salvaging/diamond_sword","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.22222222,"gross":20,"delta":0,"upper":true},
+    {"item":"minecraft:netherite_sword","via":["silentgear:salvaging/netherite_sword","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.22222222,"gross":20,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_horse_armor","via":["create:crushing/diamond_horse_armor"],"output":"minecraft:diamond","status":"available","mode":"expected","rate":1.3,"gross":13,"delta":0,"probabilistic":true},
+    {"item":"minecraft:diamond_horse_armor","via":["create:crushing/diamond_horse_armor","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"expected","rate":0.14444444,"gross":13,"delta":0,"probabilistic":true},
+    {"item":"immersiveengineering:ingot_steel","via":["create:pressing/compat/immersiveengineering/plate_steel"],"output":"immersiveengineering:plate_steel","status":"available","mode":"processing","rate":1,"gross":10,"delta":0},
+    {"item":"immersiveengineering:ingot_steel","via":["immersiveengineering:crafting/plate_steel_hammering"],"output":"immersiveengineering:plate_steel","status":"available","mode":"processing","rate":1,"gross":10,"delta":0},
+    {"item":"immersiveengineering:ingot_steel","via":["immersiveengineering:metalpress/plate_steel"],"output":"immersiveengineering:plate_steel","status":"available","mode":"processing","rate":1,"gross":10,"delta":0},
+    {"item":"minecraft:ancient_debris","via":["minecraft:netherite_scrap"],"output":"minecraft:netherite_scrap","status":"available","mode":"processing","rate":1,"gross":10,"delta":0},
+    {"item":"minecraft:ancient_debris","via":["minecraft:netherite_scrap_from_blasting"],"output":"minecraft:netherite_scrap","status":"available","mode":"processing","rate":1,"gross":10,"delta":0},
+    {"item":"minecraft:diamond","via":["minecraft:diamond_block"],"output":"minecraft:diamond_block","status":"available","mode":"conversion","rate":0.11111111,"gross":10,"delta":0},
+    {"item":"minecraft:diamond_shovel","via":["silentgear:salvaging/diamond_shovel"],"output":"minecraft:diamond","status":"available","mode":"recovery-bound","rate":1,"gross":10,"delta":0,"upper":true},
+    {"item":"minecraft:crossbow","via":["silentgear:salvaging/crossbow","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"recovery-bound","rate":1,"gross":10,"delta":0,"upper":true},
+    {"item":"minecraft:diamond_shovel","via":["silentgear:salvaging/diamond_shovel","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"available","mode":"recovery-bound","rate":0.11111111,"gross":10,"delta":0,"upper":true},
+    {"item":"minecraft:gold_block","via":["minecraft:gold_ingot_from_gold_block","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":2.25,"gross":90,"delta":null},
+    {"item":"minecraft:iron_block","via":["minecraft:iron_ingot_from_iron_block","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":9,"gross":90,"delta":null},
+    {"item":"minecraft:golden_chestplate","via":["silentgear:salvaging/golden_chestplate","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":2,"gross":80,"delta":null,"upper":true},
+    {"item":"minecraft:iron_chestplate","via":["silentgear:salvaging/iron_chestplate","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":8,"gross":80,"delta":null,"upper":true},
+    {"item":"minecraft:iron_leggings","via":["silentgear:salvaging/iron_leggings","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":7,"gross":70,"delta":null,"upper":true},
+    {"item":"minecraft:magma_cream","via":["silentgear:compounding/metal/crimson_steel_ingot"],"output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":3,"gross":60,"delta":null},
+    {"item":"minecraft:blaze_powder","via":["minecraft:magma_cream","silentgear:compounding/metal/crimson_steel_ingot"],"middle":"minecraft:magma_cream","output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":3,"gross":60,"delta":null},
+    {"item":"minecraft:golden_horse_armor","via":["silentgear:salvaging/golden_horse_armor","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":1.5,"gross":60,"delta":null,"upper":true},
+    {"item":"minecraft:iron_horse_armor","via":["silentgear:salvaging/iron_horse_armor","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":6,"gross":60,"delta":null,"upper":true},
+    {"item":"minecraft:magma_cream","via":["silentgear:compounding/metal/crimson_steel_ingot","silentgear:crimson_steel_dust"],"middle":"silentgear:crimson_steel_ingot","output":"silentgear:crimson_steel_dust","status":"available","mode":"additional","rate":3,"gross":60,"delta":null},
+    {"item":"minecraft:slime_ball","via":["minecraft:magma_cream","silentgear:compounding/metal/crimson_steel_ingot"],"middle":"minecraft:magma_cream","output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":3,"gross":60,"delta":null},
+    {"item":"minecraft:iron_helmet","via":["silentgear:salvaging/iron_helmet","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":5,"gross":50,"delta":null,"upper":true},
+    {"item":"minecraft:diamond_horse_armor","via":["apotheosis:salvaging/diamond_horse_armor"],"output":"minecraft:diamond","status":"conditional","mode":"recovery-bound","rate":4,"gross":40,"delta":null,"upper":true},
+    {"item":"minecraft:clock","via":["silentgear:salvaging/clock","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":1,"gross":40,"delta":null,"upper":true},
+    {"item":"minecraft:compass","via":["silentgear:salvaging/compass","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":4,"gross":40,"delta":null,"upper":true},
+    {"item":"minecraft:diamond_horse_armor","via":["apotheosis:salvaging/diamond_horse_armor","minecraft:diamond_block"],"middle":"minecraft:diamond","output":"minecraft:diamond_block","status":"conditional","mode":"recovery-bound","rate":0.44444444,"gross":40,"delta":null,"upper":true},
+    {"item":"minecraft:golden_horse_armor","via":["apotheosis:salvaging/golden_horse_armor","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"conditional","mode":"additional","rate":1,"gross":40,"delta":null,"upper":true},
+    {"item":"minecraft:iron_boots","via":["silentgear:salvaging/iron_boots","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":4,"gross":40,"delta":null,"upper":true},
+    {"item":"minecraft:iron_horse_armor","via":["apotheosis:salvaging/iron_horse_armor","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"conditional","mode":"additional","rate":4,"gross":40,"delta":null,"upper":true},
+    {"item":"minecraft:iron_horse_armor","via":["apotheosis:salvaging/iron_horse_armor","immersiveengineering:blastfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"conditional","mode":"recovery-bound","rate":4,"gross":40,"delta":null,"upper":true},
+    {"item":"minecraft:golden_axe","via":["silentgear:salvaging/golden_axe","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.75,"gross":30,"delta":null,"upper":true},
+    {"item":"minecraft:golden_horse_armor","via":["create:crushing/golden_horse_armor","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.75,"gross":30,"delta":null,"probabilistic":true},
+    {"item":"minecraft:golden_pickaxe","via":["silentgear:salvaging/golden_pickaxe","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.75,"gross":30,"delta":null,"upper":true},
+    {"item":"minecraft:iron_axe","via":["silentgear:salvaging/iron_axe","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":3,"gross":30,"delta":null,"upper":true},
+    {"item":"minecraft:iron_pickaxe","via":["silentgear:salvaging/iron_pickaxe","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":3,"gross":30,"delta":null,"upper":true},
+    {"item":"minecraft:iron_horse_armor","via":["create:crushing/iron_horse_armor","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":2.5,"gross":25,"delta":null,"probabilistic":true},
+    {"item":"minecraft:copper_ingot","via":["immersiveengineering:blueprint/component_steel"],"output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:copper_ingot","via":["immersiveengineering:crafting/component_steel"],"output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:magma_cream","via":["silentgear:alloy_smelting/crimson_steel"],"output":"silentgear:crimson_steel_ingot","status":"disabled","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:magma_cream","via":["silentgear:crimson_steel_ingot"],"output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:ancient_debris","via":["immersiveengineering:arcfurnace/netherite_scrap","minecraft:netherite_ingot"],"middle":"minecraft:netherite_scrap","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.5,"gross":20,"delta":null},
+    {"item":"minecraft:blaze_powder","via":["minecraft:magma_cream","silentgear:alloy_smelting/crimson_steel"],"middle":"minecraft:magma_cream","output":"silentgear:crimson_steel_ingot","status":"disabled","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:blaze_powder","via":["minecraft:magma_cream","silentgear:crimson_steel_ingot"],"middle":"minecraft:magma_cream","output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:golden_sword","via":["silentgear:salvaging/golden_sword","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.5,"gross":20,"delta":null,"upper":true},
+    {"item":"minecraft:iron_sword","via":["silentgear:salvaging/iron_sword","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":2,"gross":20,"delta":null,"upper":true},
+    {"item":"minecraft:magma_cream","via":["silentgear:alloy_smelting/crimson_steel","silentgear:crimson_steel_dust"],"middle":"silentgear:crimson_steel_ingot","output":"silentgear:crimson_steel_dust","status":"disabled","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:magma_cream","via":["silentgear:crimson_steel_ingot","silentgear:crimson_steel_dust"],"middle":"silentgear:crimson_steel_ingot","output":"silentgear:crimson_steel_dust","status":"available","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:slime_ball","via":["minecraft:magma_cream","silentgear:alloy_smelting/crimson_steel"],"middle":"minecraft:magma_cream","output":"silentgear:crimson_steel_ingot","status":"disabled","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:slime_ball","via":["minecraft:magma_cream","silentgear:crimson_steel_ingot"],"middle":"minecraft:magma_cream","output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":1,"gross":20,"delta":null},
+    {"item":"minecraft:obsidian","via":["create:crushing/obsidian","create:sequenced_assembly/sturdy_sheet"],"middle":"create:powdered_obsidian","output":"create:sturdy_sheet","status":"available","mode":"additional","rate":1,"gross":18,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["create:pressing/iron_ingot","create:crafting/materials/electron_tube"],"middle":"create:iron_sheet","output":"create:electron_tube","status":"available","mode":"additional","rate":1,"gross":16,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:crafting/plate_iron_hammering","create:crafting/materials/electron_tube"],"middle":"immersiveengineering:plate_iron","output":"create:electron_tube","status":"available","mode":"additional","rate":1,"gross":16,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:metalpress/plate_iron","create:crafting/materials/electron_tube"],"middle":"create:iron_sheet","output":"create:electron_tube","status":"conditional","mode":"additional","rate":1,"gross":16,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:metalpress/plate_iron","create:crafting/materials/electron_tube"],"middle":"immersiveengineering:plate_iron","output":"create:electron_tube","status":"conditional","mode":"additional","rate":1,"gross":16,"delta":null},
+    {"item":"create:zinc_ingot","via":["create:mixing/brass_ingot"],"output":"create:brass_ingot","status":"available","mode":"additional","rate":2,"gross":14,"delta":null},
+    {"item":"create:zinc_ingot","via":["immersiveengineering:alloysmelter/brass"],"output":"create:brass_ingot","status":"available","mode":"additional","rate":2,"gross":14,"delta":null},
+    {"item":"create:zinc_ingot","via":["immersiveengineering:arcfurnace/alloy_brass"],"output":"create:brass_ingot","status":"available","mode":"additional","rate":2,"gross":14,"delta":null},
+    {"item":"minecraft:copper_ingot","via":["create:mixing/brass_ingot"],"output":"create:brass_ingot","status":"available","mode":"additional","rate":2,"gross":14,"delta":null},
+    {"item":"minecraft:copper_ingot","via":["immersiveengineering:alloysmelter/brass"],"output":"create:brass_ingot","status":"available","mode":"additional","rate":2,"gross":14,"delta":null},
+    {"item":"minecraft:copper_ingot","via":["immersiveengineering:arcfurnace/alloy_brass"],"output":"create:brass_ingot","status":"available","mode":"additional","rate":2,"gross":14,"delta":null},
+    {"item":"minecraft:copper_ingot","via":["immersiveengineering:blueprint/component_iron"],"output":"immersiveengineering:component_iron","status":"available","mode":"additional","rate":1,"gross":12,"delta":null},
+    {"item":"minecraft:copper_ingot","via":["immersiveengineering:crafting/component_iron"],"output":"immersiveengineering:component_iron","status":"available","mode":"additional","rate":1,"gross":12,"delta":null},
+    {"item":"immersiveengineering:plate_steel","via":["immersiveengineering:blueprint/component_steel"],"output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":0.5,"gross":10,"delta":null},
+    {"item":"minecraft:gold_ingot","via":["minecraft:netherite_ingot"],"output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.25,"gross":10,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:arcfurnace/steel"],"output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":1,"gross":10,"delta":null},
+    {"item":"minecraft:netherite_scrap","via":["minecraft:netherite_ingot"],"output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.25,"gross":10,"delta":null},
+    {"item":"immersiveengineering:ingot_steel","via":["create:pressing/compat/immersiveengineering/plate_steel","immersiveengineering:blueprint/component_steel"],"middle":"immersiveengineering:plate_steel","output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":0.5,"gross":10,"delta":null},
+    {"item":"immersiveengineering:ingot_steel","via":["immersiveengineering:crafting/plate_steel_hammering","immersiveengineering:blueprint/component_steel"],"middle":"immersiveengineering:plate_steel","output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":0.5,"gross":10,"delta":null},
+    {"item":"immersiveengineering:ingot_steel","via":["immersiveengineering:metalpress/plate_steel","immersiveengineering:blueprint/component_steel"],"middle":"immersiveengineering:plate_steel","output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":0.5,"gross":10,"delta":null},
+    {"item":"minecraft:ancient_debris","via":["minecraft:netherite_scrap","minecraft:netherite_ingot"],"middle":"minecraft:netherite_scrap","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.25,"gross":10,"delta":null},
+    {"item":"minecraft:ancient_debris","via":["minecraft:netherite_scrap_from_blasting","minecraft:netherite_ingot"],"middle":"minecraft:netherite_scrap","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.25,"gross":10,"delta":null},
+    {"item":"minecraft:crossbow","via":["silentgear:salvaging/crossbow","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":1,"gross":10,"delta":null,"upper":true},
+    {"item":"minecraft:gold_ingot","via":["minecraft:netherite_ingot","minecraft:netherite_block"],"middle":"minecraft:netherite_ingot","output":"minecraft:netherite_block","status":"available","mode":"additional","rate":0.02777778,"gross":10,"delta":null},
+    {"item":"minecraft:golden_shovel","via":["silentgear:salvaging/golden_shovel","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.25,"gross":10,"delta":null,"upper":true},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:arcfurnace/steel","create:pressing/compat/immersiveengineering/plate_steel"],"middle":"immersiveengineering:ingot_steel","output":"immersiveengineering:plate_steel","status":"available","mode":"additional","rate":1,"gross":10,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:arcfurnace/steel","immersiveengineering:crafting/plate_steel_hammering"],"middle":"immersiveengineering:ingot_steel","output":"immersiveengineering:plate_steel","status":"available","mode":"additional","rate":1,"gross":10,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:arcfurnace/steel","immersiveengineering:metalpress/plate_steel"],"middle":"immersiveengineering:ingot_steel","output":"immersiveengineering:plate_steel","status":"available","mode":"additional","rate":1,"gross":10,"delta":null},
+    {"item":"minecraft:iron_shovel","via":["silentgear:salvaging/iron_shovel","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":1,"gross":10,"delta":null,"upper":true},
+    {"item":"minecraft:netherite_scrap","via":["minecraft:netherite_ingot","minecraft:netherite_block"],"middle":"minecraft:netherite_ingot","output":"minecraft:netherite_block","status":"available","mode":"additional","rate":0.02777778,"gross":10,"delta":null},
+    {"item":"silentgear:crimson_iron_ingot","via":["silentgear:alloy_smelting/crimson_steel"],"output":"silentgear:crimson_steel_ingot","status":"disabled","mode":"additional","rate":0.33333333,"gross":6.66666667,"delta":null},
+    {"item":"silentgear:crimson_iron_ingot","via":["silentgear:alloy_smelting/crimson_steel","silentgear:crimson_steel_dust"],"middle":"silentgear:crimson_steel_ingot","output":"silentgear:crimson_steel_dust","status":"disabled","mode":"additional","rate":0.33333333,"gross":6.66666667,"delta":null},
+    {"item":"silentgear:crimson_iron_ingot","via":["silentgear:crimson_iron_dust","silentgear:alloy_smelting/crimson_steel"],"middle":"silentgear:crimson_iron_dust","output":"silentgear:crimson_steel_ingot","status":"disabled","mode":"additional","rate":0.33333333,"gross":6.66666667,"delta":null},
+    {"item":"silentgear:crimson_iron_ingot","via":["silentgear:crimson_iron_ingot_from_block","silentgear:compounding/metal/crimson_steel_ingot"],"middle":"silentgear:crimson_iron_block","output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":0.33333333,"gross":6.66666667,"delta":null},
+    {"item":"minecraft:blaze_powder","via":["immersiveengineering:metalpress/blaze_rod","silentgear:compounding/metal/crimson_steel_ingot"],"middle":"minecraft:blaze_rod","output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":0.3,"gross":6,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["create:pressing/iron_ingot","immersiveengineering:blueprint/component_iron"],"middle":"create:iron_sheet","output":"immersiveengineering:component_iron","status":"available","mode":"additional","rate":0.5,"gross":6,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:crafting/plate_iron_hammering","immersiveengineering:blueprint/component_iron"],"middle":"immersiveengineering:plate_iron","output":"immersiveengineering:component_iron","status":"available","mode":"additional","rate":0.5,"gross":6,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:metalpress/plate_iron","immersiveengineering:blueprint/component_iron"],"middle":"create:iron_sheet","output":"immersiveengineering:component_iron","status":"conditional","mode":"additional","rate":0.5,"gross":6,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:metalpress/plate_iron","immersiveengineering:blueprint/component_iron"],"middle":"immersiveengineering:plate_iron","output":"immersiveengineering:component_iron","status":"conditional","mode":"additional","rate":0.5,"gross":6,"delta":null},
+    {"item":"immersiveengineering:plate_steel","via":["immersiveengineering:crafting/component_steel"],"output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":0.25,"gross":5,"delta":null},
+    {"item":"silentgear:crimson_iron_ingot","via":["silentgear:crimson_steel_ingot"],"output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":0.25,"gross":5,"delta":null},
+    {"item":"immersiveengineering:ingot_steel","via":["create:pressing/compat/immersiveengineering/plate_steel","immersiveengineering:crafting/component_steel"],"middle":"immersiveengineering:plate_steel","output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":0.25,"gross":5,"delta":null},
+    {"item":"immersiveengineering:ingot_steel","via":["immersiveengineering:crafting/plate_steel_hammering","immersiveengineering:crafting/component_steel"],"middle":"immersiveengineering:plate_steel","output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":0.25,"gross":5,"delta":null},
+    {"item":"immersiveengineering:ingot_steel","via":["immersiveengineering:metalpress/plate_steel","immersiveengineering:crafting/component_steel"],"middle":"immersiveengineering:plate_steel","output":"immersiveengineering:component_steel","status":"available","mode":"additional","rate":0.25,"gross":5,"delta":null},
+    {"item":"silentgear:crimson_iron_ingot","via":["silentgear:crimson_steel_ingot","silentgear:crimson_steel_dust"],"middle":"silentgear:crimson_steel_ingot","output":"silentgear:crimson_steel_dust","status":"available","mode":"additional","rate":0.25,"gross":5,"delta":null},
+    {"item":"minecraft:blaze_powder","via":["immersiveengineering:metalpress/blaze_rod","silentgear:alloy_smelting/crimson_steel"],"middle":"minecraft:blaze_rod","output":"silentgear:crimson_steel_ingot","status":"disabled","mode":"additional","rate":0.2,"gross":4,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["create:pressing/iron_ingot","immersiveengineering:crafting/component_iron"],"middle":"create:iron_sheet","output":"immersiveengineering:component_iron","status":"available","mode":"additional","rate":0.25,"gross":3,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:crafting/plate_iron_hammering","immersiveengineering:crafting/component_iron"],"middle":"immersiveengineering:plate_iron","output":"immersiveengineering:component_iron","status":"available","mode":"additional","rate":0.25,"gross":3,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:metalpress/plate_iron","immersiveengineering:crafting/component_iron"],"middle":"create:iron_sheet","output":"immersiveengineering:component_iron","status":"conditional","mode":"additional","rate":0.25,"gross":3,"delta":null},
+    {"item":"minecraft:iron_ingot","via":["immersiveengineering:metalpress/plate_iron","immersiveengineering:crafting/component_iron"],"middle":"immersiveengineering:plate_iron","output":"immersiveengineering:component_iron","status":"conditional","mode":"additional","rate":0.25,"gross":3,"delta":null},
+    {"item":"minecraft:blaze_powder","via":["immersiveengineering:metalpress/blaze_rod","silentgear:crimson_steel_ingot"],"middle":"minecraft:blaze_rod","output":"silentgear:crimson_steel_ingot","status":"available","mode":"additional","rate":0.1,"gross":2,"delta":null},
+    {"item":"minecraft:gold_nugget","via":["minecraft:gold_ingot_from_nuggets","minecraft:netherite_ingot"],"middle":"minecraft:gold_ingot","output":"minecraft:netherite_ingot","status":"available","mode":"additional","rate":0.02777778,"gross":1.11111111,"delta":null},
+    {"item":"minecraft:iron_nugget","via":["minecraft:iron_ingot_from_nuggets","immersiveengineering:arcfurnace/steel"],"middle":"minecraft:iron_ingot","output":"immersiveengineering:ingot_steel","status":"available","mode":"additional","rate":0.11111111,"gross":1.11111111,"delta":null}
+  ],
+  "diagnostics": {
+    "chances": {
+      "create:crushing/diamond_horse_armor": {"type":"create:crushing","inputs":[{"ids":["minecraft:diamond_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:diamond","count":1},{"item":"minecraft:leather","count":2,"chance":0.5},{"item":"minecraft:diamond","count":3,"chance":0.1},{"item":"minecraft:string","count":2,"chance":0.25}],"processingTime":200,"status":"available"},
+      "create:crushing/gilded_blackstone": {"type":"create:crushing","inputs":[{"ids":["minecraft:gilded_blackstone"],"count":1}],"outputs":[{"item":"minecraft:gold_nugget","count":18},{"item":"create:experience_nugget","count":1,"chance":0.75},{"item":"minecraft:blackstone","count":1,"chance":0.125}],"processingTime":400,"status":"available"},
+      "create:crushing/golden_horse_armor": {"type":"create:crushing","inputs":[{"ids":["minecraft:golden_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:gold_ingot","count":2},{"item":"minecraft:leather","count":2,"chance":0.5},{"item":"minecraft:gold_ingot","count":2,"chance":0.5},{"item":"minecraft:string","count":2,"chance":0.25},{"item":"minecraft:gold_nugget","count":8,"chance":0.25}],"processingTime":200,"status":"available"},
+      "create:crushing/iron_horse_armor": {"type":"create:crushing","inputs":[{"ids":["minecraft:iron_horse_armor"],"count":1}],"outputs":[{"item":"minecraft:iron_ingot","count":2},{"item":"minecraft:leather","count":1,"chance":0.5},{"item":"minecraft:iron_ingot","count":1,"chance":0.5},{"item":"minecraft:string","count":2,"chance":0.25},{"item":"minecraft:iron_nugget","count":4,"chance":0.25}],"processingTime":200,"status":"available"},
+      "create:crushing/obsidian": {"type":"create:crushing","inputs":[{"ids":["minecraft:obsidian"],"count":1}],"outputs":[{"item":"create:powdered_obsidian","count":1},{"item":"minecraft:obsidian","count":1,"chance":0.75}],"processingTime":500,"status":"available"},
+      "create:crushing/wool": {"type":"create:crushing","inputs":[{"ids":["minecraft:black_wool","minecraft:blue_wool","minecraft:brown_wool","minecraft:cyan_wool","minecraft:gray_wool","minecraft:green_wool","minecraft:light_blue_wool","minecraft:light_gray_wool","minecraft:lime_wool","minecraft:magenta_wool","minecraft:orange_wool","minecraft:pink_wool","minecraft:purple_wool","minecraft:red_wool","minecraft:white_wool","minecraft:yellow_wool"],"count":1,"tags":["minecraft:wool"]}],"outputs":[{"item":"minecraft:string","count":2},{"item":"minecraft:string","count":1,"chance":0.5}],"processingTime":100,"status":"available"},
+      "create:milling/beetroot": {"type":"create:milling","inputs":[{"ids":["minecraft:beetroot"],"count":1}],"outputs":[{"item":"minecraft:red_dye","count":2},{"item":"minecraft:beetroot_seeds","count":1,"chance":0.1}],"processingTime":70,"status":"available"},
+      "create:milling/blue_orchid": {"type":"create:milling","inputs":[{"ids":["minecraft:blue_orchid"],"count":1}],"outputs":[{"item":"minecraft:light_blue_dye","count":2},{"item":"minecraft:light_gray_dye","count":1,"chance":0.05}],"processingTime":50,"status":"available"},
+      "create:milling/bone": {"type":"create:milling","inputs":[{"ids":["minecraft:bone"],"count":1}],"outputs":[{"item":"minecraft:bone_meal","count":3},{"item":"minecraft:white_dye","count":1,"chance":0.25},{"item":"minecraft:bone_meal","count":3,"chance":0.25}],"processingTime":100,"status":"available"},
+      "create:milling/cactus": {"type":"create:milling","inputs":[{"ids":["minecraft:cactus"],"count":1}],"outputs":[{"item":"minecraft:green_dye","count":2},{"item":"minecraft:green_dye","count":1,"chance":0.1}],"processingTime":50,"status":"available"},
+      "create:milling/charcoal": {"type":"create:milling","inputs":[{"ids":["minecraft:charcoal"],"count":1}],"outputs":[{"item":"minecraft:black_dye","count":1},{"item":"minecraft:gray_dye","count":2,"chance":0.1}],"processingTime":100,"status":"available"},
+      "create:milling/coal": {"type":"create:milling","inputs":[{"ids":["minecraft:coal"],"count":1}],"outputs":[{"item":"minecraft:black_dye","count":2},{"item":"minecraft:gray_dye","count":1,"chance":0.1}],"processingTime":100,"status":"available"},
+      "create:milling/dandelion": {"type":"create:milling","inputs":[{"ids":["minecraft:dandelion"],"count":1}],"outputs":[{"item":"minecraft:yellow_dye","count":2},{"item":"minecraft:yellow_dye","count":1,"chance":0.05}],"processingTime":50,"status":"available"},
+      "create:milling/lapis_lazuli": {"type":"create:milling","inputs":[{"ids":["minecraft:lapis_lazuli"],"count":1}],"outputs":[{"item":"minecraft:blue_dye","count":2},{"item":"minecraft:blue_dye","count":1,"chance":0.1}],"processingTime":100,"status":"available"},
+      "create:milling/lilac": {"type":"create:milling","inputs":[{"ids":["minecraft:lilac"],"count":1}],"outputs":[{"item":"minecraft:magenta_dye","count":3},{"item":"minecraft:magenta_dye","count":1,"chance":0.25},{"item":"minecraft:purple_dye","count":1,"chance":0.25}],"processingTime":100,"status":"available"},
+      "create:milling/lily_of_the_valley": {"type":"create:milling","inputs":[{"ids":["minecraft:lily_of_the_valley"],"count":1}],"outputs":[{"item":"minecraft:white_dye","count":2},{"item":"minecraft:lime_dye","count":1,"chance":0.1},{"item":"minecraft:white_dye","count":1,"chance":0.1}],"processingTime":50,"status":"available"},
+      "create:milling/peony": {"type":"create:milling","inputs":[{"ids":["minecraft:peony"],"count":1}],"outputs":[{"item":"minecraft:pink_dye","count":3},{"item":"minecraft:magenta_dye","count":1,"chance":0.25},{"item":"minecraft:pink_dye","count":1,"chance":0.25}],"processingTime":100,"status":"available"},
+      "create:milling/poppy": {"type":"create:milling","inputs":[{"ids":["minecraft:poppy"],"count":1}],"outputs":[{"item":"minecraft:red_dye","count":2},{"item":"minecraft:green_dye","count":1,"chance":0.05}],"processingTime":50,"status":"available"},
+      "create:milling/rose_bush": {"type":"create:milling","inputs":[{"ids":["minecraft:rose_bush"],"count":1}],"outputs":[{"item":"minecraft:red_dye","count":3},{"item":"minecraft:green_dye","count":2,"chance":0.05},{"item":"minecraft:red_dye","count":2,"chance":0.25}],"processingTime":50,"status":"available"},
+      "create:milling/saddle": {"type":"create:milling","inputs":[{"ids":["minecraft:saddle"],"count":1}],"outputs":[{"item":"minecraft:leather","count":2},{"item":"minecraft:leather","count":2,"chance":0.5}],"processingTime":200,"status":"available"},
+      "create:milling/wheat": {"type":"create:milling","inputs":[{"ids":["minecraft:wheat"],"count":1}],"outputs":[{"item":"create:wheat_flour","count":1},{"item":"create:wheat_flour","count":2,"chance":0.25},{"item":"minecraft:wheat_seeds","count":1,"chance":0.25}],"processingTime":150,"status":"available"},
+      "create:milling/wither_rose": {"type":"create:milling","inputs":[{"ids":["minecraft:wither_rose"],"count":1}],"outputs":[{"item":"minecraft:black_dye","count":2},{"item":"minecraft:black_dye","count":1,"chance":0.1}],"processingTime":50,"status":"available"},
+      "immersiveengineering:crusher/black_dye": {"type":"immersiveengineering:crusher","inputs":[{"ids":["minecraft:charcoal"],"count":1}],"outputs":[{"item":"minecraft:black_dye","count":1},{"item":"minecraft:gray_dye","count":1,"chance":0.2}],"energy":1600,"status":"available"},
+      "immersiveengineering:crusher/blue_dye": {"type":"immersiveengineering:crusher","inputs":[{"ids":["minecraft:lapis_lazuli"],"count":1,"tags":["forge:gems/lapis"]}],"outputs":[{"item":"minecraft:blue_dye","count":2},{"item":"minecraft:light_gray_dye","count":1,"chance":0.1}],"energy":1600,"status":"available"}
+    },
+    "roundTrips": [
+      {"item":"create:brass_ingot","middle":"create:brass_block","via":["create:crafting/materials/brass_block_from_compacting","create:crafting/materials/brass_ingot_from_decompacting"],"rate":1,"kind":"equal-units"},
+      {"item":"create:brass_ingot","middle":"create:brass_nugget","via":["create:crafting/materials/brass_nugget_from_decompacting","create:crafting/materials/brass_ingot_from_compacting"],"rate":1,"kind":"equal-units"},
+      {"item":"immersiveengineering:ingot_electrum","middle":"immersiveengineering:dust_electrum","via":["immersiveengineering:crusher/ingot_electrum","immersiveengineering:arcfurnace/dust_electrum"],"rate":1,"kind":"equal-units"},
+      {"item":"immersiveengineering:ingot_electrum","middle":"immersiveengineering:dust_electrum","via":["immersiveengineering:crusher/ingot_electrum","immersiveengineering:smelting/ingot_electrum_from_dust"],"rate":1,"kind":"equal-units"},
+      {"item":"immersiveengineering:ingot_electrum","middle":"immersiveengineering:dust_electrum","via":["immersiveengineering:crusher/ingot_electrum","immersiveengineering:smelting/ingot_electrum_from_dust_from_blasting"],"rate":1,"kind":"equal-units"},
+      {"item":"immersiveengineering:ingot_steel","middle":"immersiveengineering:nugget_steel","via":["immersiveengineering:crafting/ingot_steel_to_nugget_steel","immersiveengineering:crafting/nugget_steel_to_ingot_steel"],"rate":1,"kind":"equal-units"},
+      {"item":"immersiveengineering:ingot_steel","middle":"immersiveengineering:storage_steel","via":["immersiveengineering:crafting/ingot_steel_to_storage_steel","immersiveengineering:crafting/storage_steel_to_ingot_steel"],"rate":1,"kind":"equal-units"},
+      {"item":"immersiveengineering:ingot_steel","middle":"immersiveengineering:dust_steel","via":["immersiveengineering:crusher/ingot_steel","immersiveengineering:arcfurnace/dust_steel"],"rate":1,"kind":"equal-units"},
+      {"item":"immersiveengineering:ingot_steel","middle":"immersiveengineering:dust_steel","via":["immersiveengineering:crusher/ingot_steel","immersiveengineering:smelting/ingot_steel_from_dust"],"rate":1,"kind":"equal-units"},
+      {"item":"immersiveengineering:ingot_steel","middle":"immersiveengineering:dust_steel","via":["immersiveengineering:crusher/ingot_steel","immersiveengineering:smelting/ingot_steel_from_dust_from_blasting"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:blaze_powder","middle":"minecraft:blaze_rod","via":["immersiveengineering:metalpress/blaze_rod","create:crushing/blaze_rod"],"rate":0.75,"kind":"expected"},
+      {"item":"minecraft:blaze_powder","middle":"minecraft:blaze_rod","via":["immersiveengineering:metalpress/blaze_rod","immersiveengineering:crusher/blaze_powder"],"rate":0.8,"kind":"check-ratio"},
+      {"item":"minecraft:copper_ingot","middle":"immersiveengineering:dust_copper","via":["immersiveengineering:crusher/ingot_copper","immersiveengineering:arcfurnace/dust_copper"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:copper_ingot","middle":"immersiveengineering:dust_copper","via":["immersiveengineering:crusher/ingot_copper","immersiveengineering:smelting/copper_ingot_from_dust"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:copper_ingot","middle":"immersiveengineering:dust_copper","via":["immersiveengineering:crusher/ingot_copper","immersiveengineering:smelting/copper_ingot_from_dust_from_blasting"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:diamond","middle":"minecraft:diamond_block","via":["minecraft:diamond_block","minecraft:diamond"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:gold_block","middle":"minecraft:gold_ingot","via":["minecraft:gold_ingot_from_gold_block","minecraft:gold_block"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:gold_ingot","middle":"minecraft:gold_block","via":["minecraft:gold_block","minecraft:gold_ingot_from_gold_block"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:gold_ingot","middle":"minecraft:gold_nugget","via":["minecraft:gold_nugget","minecraft:gold_ingot_from_nuggets"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:gold_ingot","middle":"immersiveengineering:dust_gold","via":["immersiveengineering:crusher/ingot_gold","immersiveengineering:arcfurnace/dust_gold"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:gold_ingot","middle":"immersiveengineering:dust_gold","via":["immersiveengineering:crusher/ingot_gold","immersiveengineering:smelting/gold_ingot_from_dust"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:gold_ingot","middle":"immersiveengineering:dust_gold","via":["immersiveengineering:crusher/ingot_gold","immersiveengineering:smelting/gold_ingot_from_dust_from_blasting"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:gold_nugget","middle":"minecraft:gold_ingot","via":["minecraft:gold_ingot_from_nuggets","minecraft:gold_nugget"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:iron_block","middle":"minecraft:iron_ingot","via":["minecraft:iron_ingot_from_iron_block","minecraft:iron_block"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:iron_ingot","middle":"minecraft:iron_block","via":["minecraft:iron_block","minecraft:iron_ingot_from_iron_block"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:iron_ingot","middle":"minecraft:iron_nugget","via":["minecraft:iron_nugget","minecraft:iron_ingot_from_nuggets"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:iron_ingot","middle":"immersiveengineering:dust_iron","via":["immersiveengineering:crusher/ingot_iron","immersiveengineering:arcfurnace/dust_iron"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:iron_ingot","middle":"immersiveengineering:dust_iron","via":["immersiveengineering:crusher/ingot_iron","immersiveengineering:smelting/iron_ingot_from_dust"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:iron_ingot","middle":"immersiveengineering:dust_iron","via":["immersiveengineering:crusher/ingot_iron","immersiveengineering:smelting/iron_ingot_from_dust_from_blasting"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:iron_nugget","middle":"minecraft:iron_ingot","via":["minecraft:iron_ingot_from_nuggets","minecraft:iron_nugget"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:netherite_ingot","middle":"minecraft:netherite_block","via":["minecraft:netherite_block","minecraft:netherite_ingot_from_netherite_block"],"rate":1,"kind":"equal-units"},
+      {"item":"minecraft:sand","middle":"minecraft:glass","via":["minecraft:glass","immersiveengineering:crusher/glass"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:blaze_gold_ingot","middle":"silentgear:blaze_gold_dust","via":["silentgear:blaze_gold_dust","silentgear:blaze_gold_dust_blasting"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:blaze_gold_ingot","middle":"silentgear:blaze_gold_dust","via":["silentgear:blaze_gold_dust","silentgear:blaze_gold_dust_smelting"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_iron_ingot","middle":"silentgear:crimson_iron_dust","via":["silentgear:crimson_iron_dust","silentgear:crimson_iron_dust_blasting"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_iron_ingot","middle":"silentgear:crimson_iron_dust","via":["silentgear:crimson_iron_dust","silentgear:crimson_iron_dust_smelting"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_iron_ingot","middle":"silentgear:crimson_iron_block","via":["silentgear:crimson_iron_ingot_from_block","silentgear:crimson_iron_block"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_iron_ingot","middle":"silentgear:crimson_iron_nugget","via":["silentgear:crimson_iron_nugget","silentgear:crimson_iron_ingot_from_nugget"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_steel_dust","middle":"silentgear:crimson_steel_ingot","via":["silentgear:crimson_steel_dust_blasting","silentgear:crimson_steel_dust"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_steel_dust","middle":"silentgear:crimson_steel_ingot","via":["silentgear:crimson_steel_dust_smelting","silentgear:crimson_steel_dust"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_steel_ingot","middle":"silentgear:crimson_steel_dust","via":["silentgear:crimson_steel_dust","silentgear:crimson_steel_dust_blasting"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_steel_ingot","middle":"silentgear:crimson_steel_dust","via":["silentgear:crimson_steel_dust","silentgear:crimson_steel_dust_smelting"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_steel_ingot","middle":"silentgear:crimson_steel_block","via":["silentgear:crimson_steel_ingot_from_block","silentgear:crimson_steel_block"],"rate":1,"kind":"equal-units"},
+      {"item":"silentgear:crimson_steel_ingot","middle":"silentgear:crimson_steel_nugget","via":["silentgear:crimson_steel_nugget","silentgear:crimson_steel_ingot_from_nugget"],"rate":1,"kind":"equal-units"}
+    ],
+    "sameRoot": [
+      {"item":"immersiveengineering:ingot_steel","product":"immersiveengineering:plate_steel","recipe":"create:pressing/compat/immersiveengineering/plate_steel","examples":["expedition:rail_bonus"],"roots":2},
+      {"item":"immersiveengineering:ingot_steel","product":"immersiveengineering:plate_steel","recipe":"immersiveengineering:crafting/plate_steel_hammering","examples":["expedition:rail_bonus"],"roots":2},
+      {"item":"immersiveengineering:ingot_steel","product":"immersiveengineering:plate_steel","recipe":"immersiveengineering:metalpress/plate_steel","examples":["expedition:rail_bonus"],"roots":2},
+      {"item":"minecraft:ancient_debris","product":"minecraft:netherite_scrap","recipe":"minecraft:netherite_scrap","examples":["minecraft:chests/bastion_treasure"],"roots":1},
+      {"item":"minecraft:ancient_debris","product":"minecraft:netherite_scrap","recipe":"minecraft:netherite_scrap_from_blasting","examples":["minecraft:chests/bastion_treasure"],"roots":1},
+      {"item":"minecraft:ancient_debris","product":"minecraft:netherite_scrap","recipe":"immersiveengineering:arcfurnace/netherite_scrap","examples":["minecraft:chests/bastion_treasure"],"roots":1},
+      {"item":"minecraft:bow","product":"minecraft:stick","recipe":"silentgear:salvaging/bow","examples":["dungeons_arise:chests/merchant_campsite/merchant_campsite_tent"],"roots":1},
+      {"item":"minecraft:bow","product":"minecraft:string","recipe":"silentgear:salvaging/bow","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":14},
+      {"item":"minecraft:cactus","product":"minecraft:green_dye","recipe":"minecraft:green_dye","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":7},
+      {"item":"minecraft:clock","product":"minecraft:gold_ingot","recipe":"silentgear:salvaging/clock","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":15},
+      {"item":"minecraft:clock","product":"minecraft:redstone","recipe":"silentgear:salvaging/clock","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_treasure"],"roots":6},
+      {"item":"minecraft:cod","product":"minecraft:cooked_cod","recipe":"minecraft:cooked_cod","examples":["dungeons_arise:chests/monastery/monastery_barrels"],"roots":1},
+      {"item":"minecraft:compass","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/compass","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":15},
+      {"item":"minecraft:compass","product":"minecraft:redstone","recipe":"silentgear:salvaging/compass","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_treasure"],"roots":6},
+      {"item":"minecraft:crossbow","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/crossbow","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure"],"roots":6},
+      {"item":"minecraft:crossbow","product":"minecraft:string","recipe":"silentgear:salvaging/crossbow","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure"],"roots":4},
+      {"item":"minecraft:diamond_axe","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_axe","examples":["lostcities:chests/raildungeonchest"],"roots":2},
+      {"item":"minecraft:diamond_boots","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_boots","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure"],"roots":7},
+      {"item":"minecraft:diamond_chestplate","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_chestplate","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure"],"roots":8},
+      {"item":"minecraft:diamond_helmet","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_helmet","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure"],"roots":9},
+      {"item":"minecraft:diamond_hoe","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_hoe","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_treasure"],"roots":1},
+      {"item":"minecraft:diamond_horse_armor","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_horse_armor","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":17},
+      {"item":"minecraft:diamond_horse_armor","product":"minecraft:leather","recipe":"silentgear:salvaging/diamond_horse_armor","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":13},
+      {"item":"minecraft:diamond_leggings","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_leggings","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_treasure"],"roots":9},
+      {"item":"minecraft:diamond_pickaxe","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_pickaxe","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"],"roots":2},
+      {"item":"minecraft:diamond_shovel","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_shovel","examples":["minecraft:chests/end_city_treasure"],"roots":1},
+      {"item":"minecraft:diamond_sword","product":"minecraft:diamond","recipe":"silentgear:salvaging/diamond_sword","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite"],"roots":6},
+      {"item":"minecraft:gold_block","product":"minecraft:gold_ingot","recipe":"minecraft:gold_ingot_from_gold_block","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_treasure"],"roots":4},
+      {"item":"minecraft:gold_ingot","product":"minecraft:gold_block","recipe":"minecraft:gold_block","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_treasure"],"roots":4},
+      {"item":"minecraft:gold_ingot","product":"minecraft:gold_nugget","recipe":"minecraft:gold_nugget","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":7},
+      {"item":"minecraft:gold_nugget","product":"minecraft:gold_ingot","recipe":"minecraft:gold_ingot_from_nuggets","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":7},
+      {"item":"minecraft:golden_axe","product":"minecraft:gold_ingot","recipe":"silentgear:salvaging/golden_axe","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_potions"],"roots":2},
+      {"item":"minecraft:golden_chestplate","product":"minecraft:gold_ingot","recipe":"silentgear:salvaging/golden_chestplate","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_potions"],"roots":2},
+      {"item":"minecraft:golden_horse_armor","product":"minecraft:gold_nugget","recipe":"minecraft:gold_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:golden_horse_armor","product":"minecraft:gold_nugget","recipe":"minecraft:gold_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:golden_horse_armor","product":"minecraft:gold_ingot","recipe":"silentgear:salvaging/golden_horse_armor","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":18},
+      {"item":"minecraft:golden_horse_armor","product":"minecraft:leather","recipe":"silentgear:salvaging/golden_horse_armor","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":13},
+      {"item":"minecraft:golden_pickaxe","product":"minecraft:gold_ingot","recipe":"silentgear:salvaging/golden_pickaxe","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_potions"],"roots":2},
+      {"item":"minecraft:golden_shovel","product":"minecraft:gold_ingot","recipe":"silentgear:salvaging/golden_shovel","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_potions"],"roots":2},
+      {"item":"minecraft:golden_sword","product":"minecraft:gold_ingot","recipe":"silentgear:salvaging/golden_sword","examples":["dungeons_arise:chests/plague_asylum/plague_asylum_potions"],"roots":2},
+      {"item":"minecraft:iron_axe","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":3},
+      {"item":"minecraft:iron_axe","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":3},
+      {"item":"minecraft:iron_axe","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_axe","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":15},
+      {"item":"minecraft:iron_block","product":"minecraft:iron_ingot","recipe":"minecraft:iron_ingot_from_iron_block","examples":["minecraft:chests/bastion_treasure"],"roots":1},
+      {"item":"minecraft:iron_boots","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_boots","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_boots","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_boots","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":12},
+      {"item":"minecraft:iron_chestplate","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_chestplate","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_chestplate","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_chestplate","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":13},
+      {"item":"minecraft:iron_helmet","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_helmet","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_helmet","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_helmet","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":14},
+      {"item":"minecraft:iron_horse_armor","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":3},
+      {"item":"minecraft:iron_horse_armor","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":3},
+      {"item":"minecraft:iron_horse_armor","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_horse_armor","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":18},
+      {"item":"minecraft:iron_horse_armor","product":"minecraft:leather","recipe":"silentgear:salvaging/iron_horse_armor","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":13},
+      {"item":"minecraft:iron_ingot","product":"minecraft:iron_block","recipe":"minecraft:iron_block","examples":["minecraft:chests/bastion_treasure"],"roots":1},
+      {"item":"minecraft:iron_ingot","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_ingot","product":"immersiveengineering:ingot_steel","recipe":"immersiveengineering:blastfurnace/steel","examples":["expedition:city_bonus"],"roots":3},
+      {"item":"minecraft:iron_leggings","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_leggings","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_leggings","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_leggings","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":11},
+      {"item":"minecraft:iron_nugget","product":"minecraft:iron_ingot","recipe":"minecraft:iron_ingot_from_nuggets","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_pickaxe","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":3},
+      {"item":"minecraft:iron_pickaxe","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":3},
+      {"item":"minecraft:iron_pickaxe","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_pickaxe","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":19},
+      {"item":"minecraft:iron_pickaxe","product":"minecraft:stick","recipe":"silentgear:salvaging/iron_pickaxe","examples":["dungeons_arise:chests/merchant_campsite/merchant_campsite_map"],"roots":2},
+      {"item":"minecraft:iron_shovel","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":3},
+      {"item":"minecraft:iron_shovel","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":3},
+      {"item":"minecraft:iron_shovel","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_shovel","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":16},
+      {"item":"minecraft:iron_sword","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_blasting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_sword","product":"minecraft:iron_nugget","recipe":"minecraft:iron_nugget_from_smelting","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":4},
+      {"item":"minecraft:iron_sword","product":"minecraft:iron_ingot","recipe":"silentgear:salvaging/iron_sword","examples":["dungeons_arise:chests/bandit_towers/bandit_towers_barrels"],"roots":20},
+      {"item":"minecraft:iron_sword","product":"minecraft:stick","recipe":"silentgear:salvaging/iron_sword","examples":["dungeons_arise:chests/merchant_campsite/merchant_campsite_map"],"roots":1},
+      {"item":"minecraft:netherite_boots","product":"minecraft:diamond","recipe":"silentgear:salvaging/netherite_boots","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite"],"roots":2},
+      {"item":"minecraft:netherite_boots","product":"minecraft:netherite_ingot","recipe":"silentgear:salvaging/netherite_boots","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite"],"roots":1},
+      {"item":"minecraft:netherite_chestplate","product":"minecraft:diamond","recipe":"silentgear:salvaging/netherite_chestplate","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite"],"roots":2},
+      {"item":"minecraft:netherite_chestplate","product":"minecraft:netherite_ingot","recipe":"silentgear:salvaging/netherite_chestplate","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite"],"roots":1},
+      {"item":"minecraft:netherite_helmet","product":"minecraft:diamond","recipe":"silentgear:salvaging/netherite_helmet","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite"],"roots":2},
+      {"item":"minecraft:netherite_helmet","product":"minecraft:netherite_ingot","recipe":"silentgear:salvaging/netherite_helmet","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_elite"],"roots":1},
+      {"item":"minecraft:netherite_sword","product":"minecraft:diamond","recipe":"silentgear:salvaging/netherite_sword","examples":["dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens"],"roots":3},
+      {"item":"minecraft:potato","product":"minecraft:baked_potato","recipe":"minecraft:baked_potato","examples":["dungeons_arise:chests/monastery/monastery_barrels"],"roots":1},
+      {"item":"minecraft:salmon","product":"minecraft:cooked_salmon","recipe":"minecraft:cooked_salmon","examples":["dungeons_arise:chests/monastery/monastery_barrels"],"roots":1},
+      {"item":"silentgear:crimson_steel_dust","product":"silentgear:crimson_steel_ingot","recipe":"silentgear:crimson_steel_dust_blasting","examples":["minecraft:chests/bastion_treasure"],"roots":1},
+      {"item":"silentgear:crimson_steel_dust","product":"silentgear:crimson_steel_ingot","recipe":"silentgear:crimson_steel_dust_smelting","examples":["minecraft:chests/bastion_treasure"],"roots":1},
+      {"item":"silentgear:crimson_steel_ingot","product":"silentgear:crimson_steel_dust","recipe":"silentgear:crimson_steel_dust","examples":["minecraft:chests/bastion_treasure"],"roots":1}
+    ]
+  }
+}
