@@ -1,0 +1,3455 @@
+{
+  "schema": 1,
+  "baseline": "5400081",
+  "mode": "offline-audit",
+  "scope": {
+    "structures": [
+      "dungeons_arise:bandit_towers",
+      "dungeons_arise:merchant_campsite",
+      "dungeons_arise:monastery",
+      "dungeons_arise:plague_asylum",
+      "dungeons_arise:shiraz_palace",
+      "dungeons_arise:thornborn_towers"
+    ],
+    "buildingTables": 29,
+    "externalTables": 9,
+    "missingTables": [],
+    "distinctLootItems": 239
+  },
+  "tags": {
+    "empty": [
+      "apotheosis:infused_shelves",
+      "apotheosis:rarity_materials",
+      "apotheosis:spearfishing_drops",
+      "create:modded_stripped_logs",
+      "create:modded_stripped_wood",
+      "create:stone_types/galosphere/allurite",
+      "create:stone_types/galosphere/amethyst",
+      "create:stone_types/galosphere/lumiere",
+      "create:upgrade_aquatic/coral",
+      "curios:charm",
+      "dimdoors:diamonds",
+      "dimdoors:gold_ingots",
+      "dimdoors:iron_ingots",
+      "silentgear:grader_catalysts/tier4",
+      "silentgear:grader_catalysts/tier5"
+    ],
+    "malformed": [
+      "apotheosis:spearfishing_drops -> #fishes"
+    ],
+    "resolved": 479
+  },
+  "dictionary": {
+    "priced": 292,
+    "unpriced": [
+      "silentgear:arrow"
+    ],
+    "unpricedInputs": []
+  },
+  "targets": [
+    "create:brass_ingot",
+    "create:electron_tube",
+    "create:sturdy_sheet",
+    "immersiveengineering:component_iron",
+    "immersiveengineering:component_steel",
+    "immersiveengineering:ingot_steel",
+    "immersiveengineering:plate_steel",
+    "minecraft:ancient_debris",
+    "minecraft:diamond",
+    "minecraft:diamond_block",
+    "minecraft:netherite_block",
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_scrap",
+    "silentgear:crimson_iron_ingot",
+    "silentgear:crimson_steel_dust",
+    "silentgear:crimson_steel_ingot"
+  ],
+  "findings": [
+    {
+      "item": "minecraft:blue_orchid",
+      "itemPrice": 0.25,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:blue_orchid",
+      "output": "minecraft:light_gray_dye",
+      "count": 1,
+      "chance": 0.05,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:monastery",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:cactus",
+      "itemPrice": 0.25,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:cactus",
+      "output": "minecraft:green_dye",
+      "count": 1,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 0.25,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:wheat",
+      "itemPrice": 1,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:wheat",
+      "output": "create:wheat_flour",
+      "count": 2,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/monastery/monastery_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:monastery",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:wheat",
+      "itemPrice": 1,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:wheat",
+      "output": "minecraft:wheat_seeds",
+      "count": 1,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/monastery/monastery_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:monastery",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 0.25,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:obsidian",
+      "itemPrice": 2,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:obsidian",
+      "output": "minecraft:obsidian",
+      "count": 1,
+      "chance": 0.75,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "minecraft:chests/nether_bridge"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 2,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:saddle",
+      "itemPrice": 3,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:saddle",
+      "output": "minecraft:leather",
+      "count": 2,
+      "chance": 0.5,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 1,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "itemPrice": 3,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:iron_horse_armor",
+      "output": "minecraft:leather",
+      "count": 1,
+      "chance": 0.5,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 1,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "itemPrice": 3,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:iron_horse_armor",
+      "output": "minecraft:iron_ingot",
+      "count": 1,
+      "chance": 0.5,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 4,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "itemPrice": 3,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:iron_horse_armor",
+      "output": "minecraft:string",
+      "count": 2,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 2,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "itemPrice": 3,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:iron_horse_armor",
+      "output": "minecraft:iron_nugget",
+      "count": 4,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 0.4444444444444444,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "itemPrice": 5,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:golden_horse_armor",
+      "output": "minecraft:leather",
+      "count": 2,
+      "chance": 0.5,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 1,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "itemPrice": 5,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:golden_horse_armor",
+      "output": "minecraft:gold_ingot",
+      "count": 2,
+      "chance": 0.5,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 6,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "itemPrice": 5,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:golden_horse_armor",
+      "output": "minecraft:string",
+      "count": 2,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 2,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "itemPrice": 5,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:golden_horse_armor",
+      "output": "minecraft:gold_nugget",
+      "count": 8,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 1,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "itemPrice": 10,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_horse_armor",
+      "output": "minecraft:diamond",
+      "count": 6,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 60
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "itemPrice": 10,
+      "budgetClass": "gear",
+      "kind": "crushing",
+      "recipe": "create:diamond_horse_armor",
+      "output": "minecraft:diamond",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 10
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "itemPrice": 10,
+      "budgetClass": "gear",
+      "kind": "crushing",
+      "recipe": "create:diamond_horse_armor",
+      "output": "minecraft:leather",
+      "count": 2,
+      "chance": 0.5,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 1,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "itemPrice": 10,
+      "budgetClass": "gear",
+      "kind": "crushing",
+      "recipe": "create:diamond_horse_armor",
+      "output": "minecraft:diamond",
+      "count": 3,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 3
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "itemPrice": 10,
+      "budgetClass": "gear",
+      "kind": "crushing",
+      "recipe": "create:diamond_horse_armor",
+      "output": "minecraft:string",
+      "count": 2,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 2,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:bone",
+      "itemPrice": 1,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:bone",
+      "output": "minecraft:white_dye",
+      "count": 1,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:bone",
+      "itemPrice": 1,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:bone",
+      "output": "minecraft:bone_meal",
+      "count": 3,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "itemPrice": 16,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_helmet",
+      "output": "minecraft:diamond",
+      "count": 5,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 50
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "itemPrice": 20,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_chestplate",
+      "output": "minecraft:diamond",
+      "count": 8,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 80
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "itemPrice": 18,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_leggings",
+      "output": "minecraft:diamond",
+      "count": 7,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 70
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "itemPrice": 14,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_boots",
+      "output": "minecraft:diamond",
+      "count": 4,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:rose_bush",
+      "itemPrice": 0,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:rose_bush",
+      "output": "minecraft:green_dye",
+      "count": 2,
+      "chance": 0.05,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:monastery",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers"
+      ],
+      "outputPrice": 0.25,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:rose_bush",
+      "itemPrice": 0,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:rose_bush",
+      "output": "minecraft:red_dye",
+      "count": 2,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:monastery",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:coal",
+      "itemPrice": 2,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:coal",
+      "output": "minecraft:gray_dye",
+      "count": 1,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+        "dungeons_arise:chests/monastery/monastery_barrels",
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_storage",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/abandoned_mineshaft",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:monastery",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:charcoal",
+      "itemPrice": 2,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:charcoal",
+      "output": "minecraft:gray_dye",
+      "count": 2,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_storage"
+      ],
+      "buildings": [
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:wither_rose",
+      "itemPrice": 4,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:wither_rose",
+      "output": "minecraft:black_dye",
+      "count": 1,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/monastery/monastery_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/nether_bridge"
+      ],
+      "buildings": [
+        "dungeons_arise:monastery",
+        "dungeons_arise:plague_asylum",
+        "external"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "itemPrice": 4,
+      "budgetClass": "bulk",
+      "kind": "milling",
+      "recipe": "create:lapis_lazuli",
+      "output": "minecraft:blue_dye",
+      "count": 1,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "minecraft:chests/abandoned_mineshaft"
+      ],
+      "buildings": [
+        "dungeons_arise:monastery",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:diamond_hoe",
+      "itemPrice": 12,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_hoe",
+      "output": "minecraft:diamond",
+      "count": 2,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library"
+      ],
+      "buildings": [
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "silentgear:crimson_iron_ingot",
+      "itemPrice": 8,
+      "budgetClass": "bulk",
+      "kind": "alloy_smelting",
+      "recipe": "silentgear:alloy_smelting/crimson_steel",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [
+        "silentgear:crimson_iron_dust",
+        "minecraft:magma_cream"
+      ],
+      "switch": [
+        "mod_loaded:silents_mechanisms"
+      ],
+      "appearsIn": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/nether_bridge"
+      ],
+      "buildings": [
+        "dungeons_arise:plague_asylum",
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "scarce-input",
+      "impact": 20
+    },
+    {
+      "item": "silentgear:crimson_steel_ingot",
+      "itemPrice": 20,
+      "budgetClass": "growth",
+      "kind": "damage_item",
+      "recipe": "silentgear:crimson_steel_dust",
+      "output": "silentgear:crimson_steel_dust",
+      "count": 1,
+      "chance": 1,
+      "extra": [
+        "silentgear:hammer",
+        "silentgear:prospector_hammer"
+      ],
+      "appearsIn": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/nether_bridge"
+      ],
+      "buildings": [
+        "dungeons_arise:plague_asylum",
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_dust",
+      "reversible": false,
+      "routeClass": "scarce-input",
+      "impact": 20
+    },
+    {
+      "item": "minecraft:beetroot",
+      "itemPrice": 0.5,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:beetroot",
+      "output": "minecraft:beetroot_seeds",
+      "count": 1,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms"
+      ],
+      "buildings": [
+        "dungeons_arise:thornborn_towers"
+      ],
+      "outputPrice": 1,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:white_wool",
+      "itemPrice": 1,
+      "budgetClass": "other",
+      "kind": "crushing",
+      "recipe": "create:wool",
+      "output": "minecraft:string",
+      "count": 1,
+      "chance": 0.5,
+      "extra": [
+        "minecraft:black_wool",
+        "minecraft:blue_wool",
+        "minecraft:brown_wool",
+        "minecraft:cyan_wool",
+        "minecraft:gray_wool",
+        "minecraft:green_wool",
+        "minecraft:light_blue_wool",
+        "minecraft:light_gray_wool",
+        "minecraft:lime_wool",
+        "minecraft:magenta_wool",
+        "minecraft:orange_wool",
+        "minecraft:pink_wool",
+        "minecraft:purple_wool",
+        "minecraft:red_wool",
+        "minecraft:yellow_wool"
+      ],
+      "appearsIn": [
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent"
+      ],
+      "buildings": [
+        "dungeons_arise:merchant_campsite"
+      ],
+      "outputPrice": 2,
+      "target": null,
+      "reversible": false,
+      "routeClass": "scarce-input",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:dandelion",
+      "itemPrice": 0.25,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:dandelion",
+      "output": "minecraft:yellow_dye",
+      "count": 1,
+      "chance": 0.05,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/monastery/monastery_bridges"
+      ],
+      "buildings": [
+        "dungeons_arise:monastery"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:poppy",
+      "itemPrice": 0.25,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:poppy",
+      "output": "minecraft:green_dye",
+      "count": 1,
+      "chance": 0.05,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/monastery/monastery_bridges",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply"
+      ],
+      "buildings": [
+        "dungeons_arise:monastery",
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 0.25,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "itemPrice": 90,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_helmet",
+      "output": "minecraft:diamond",
+      "count": 5,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 50
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "itemPrice": 90,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_helmet",
+      "output": "minecraft:netherite_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 40,
+      "target": "minecraft:netherite_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "itemPrice": 80,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_boots",
+      "output": "minecraft:diamond",
+      "count": 4,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "itemPrice": 80,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_boots",
+      "output": "minecraft:netherite_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 40,
+      "target": "minecraft:netherite_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "itemPrice": 16,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_sword",
+      "output": "minecraft:diamond",
+      "count": 2,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "lostcities:chests/lostcitychest",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "itemPrice": 120,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_chestplate",
+      "output": "minecraft:diamond",
+      "count": 8,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 80
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "itemPrice": 120,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_chestplate",
+      "output": "minecraft:netherite_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 40,
+      "target": "minecraft:netherite_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "itemPrice": 60.25,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_sword",
+      "output": "minecraft:diamond",
+      "count": 2,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "itemPrice": 60.25,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_sword",
+      "output": "minecraft:netherite_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 40,
+      "target": "minecraft:netherite_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:lilac",
+      "itemPrice": 0.5,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:lilac",
+      "output": "minecraft:magenta_dye",
+      "count": 1,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:lilac",
+      "itemPrice": 0.5,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:lilac",
+      "output": "minecraft:purple_dye",
+      "count": 1,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 0.25,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:peony",
+      "itemPrice": 0.5,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:peony",
+      "output": "minecraft:magenta_dye",
+      "count": 1,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:peony",
+      "itemPrice": 0.5,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:peony",
+      "output": "minecraft:pink_dye",
+      "count": 1,
+      "chance": 0.25,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:lily_of_the_valley",
+      "itemPrice": 0.25,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:lily_of_the_valley",
+      "output": "minecraft:lime_dye",
+      "count": 1,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:lily_of_the_valley",
+      "itemPrice": 0.25,
+      "budgetClass": "other",
+      "kind": "milling",
+      "recipe": "create:lily_of_the_valley",
+      "output": "minecraft:white_dye",
+      "count": 1,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:diamond_pickaxe",
+      "itemPrice": 16,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_pickaxe",
+      "output": "minecraft:diamond",
+      "count": 3,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 30
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "itemPrice": 10,
+      "budgetClass": "apex",
+      "kind": "smelting",
+      "recipe": "minecraft:netherite_scrap",
+      "output": "minecraft:netherite_scrap",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:netherite_scrap",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 10
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "itemPrice": 10,
+      "budgetClass": "apex",
+      "kind": "blasting",
+      "recipe": "minecraft:netherite_scrap_from_blasting",
+      "output": "minecraft:netherite_scrap",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:netherite_scrap",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 10
+    },
+    {
+      "item": "minecraft:gilded_blackstone",
+      "itemPrice": 12,
+      "budgetClass": "bulk",
+      "kind": "crushing",
+      "recipe": "create:gilded_blackstone",
+      "output": "create:experience_nugget",
+      "count": 1,
+      "chance": 0.75,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:gilded_blackstone",
+      "itemPrice": 12,
+      "budgetClass": "bulk",
+      "kind": "crushing",
+      "recipe": "create:gilded_blackstone",
+      "output": "minecraft:blackstone",
+      "count": 1,
+      "chance": 0.125,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": null,
+      "target": null,
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 0
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "itemPrice": 4,
+      "budgetClass": "other",
+      "kind": "alloy_smelting",
+      "recipe": "silentgear:alloy_smelting/crimson_steel",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [
+        "silentgear:crimson_iron_dust",
+        "silentgear:crimson_iron_ingot"
+      ],
+      "switch": [
+        "mod_loaded:silents_mechanisms"
+      ],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "scarce-input",
+      "impact": 20
+    },
+    {
+      "item": "silentgear:crimson_steel_dust",
+      "itemPrice": 20,
+      "budgetClass": "growth",
+      "kind": "blasting",
+      "recipe": "silentgear:crimson_steel_dust_blasting",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "silentgear:crimson_steel_dust",
+      "itemPrice": 20,
+      "budgetClass": "growth",
+      "kind": "smelting",
+      "recipe": "silentgear:crimson_steel_dust_smelting",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "minecraft:diamond_shovel",
+      "itemPrice": 14,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_shovel",
+      "output": "minecraft:diamond",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 10
+    },
+    {
+      "item": "minecraft:diamond_axe",
+      "itemPrice": 16,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_axe",
+      "output": "minecraft:diamond",
+      "count": 3,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "lostcities:chests/raildungeonchest"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 30
+    }
+  ],
+  "routesToTarget": [
+    {
+      "item": "minecraft:diamond_chestplate",
+      "itemPrice": 20,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_chestplate",
+      "output": "minecraft:diamond",
+      "count": 8,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 80
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "itemPrice": 120,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_chestplate",
+      "output": "minecraft:diamond",
+      "count": 8,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 80
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "itemPrice": 18,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_leggings",
+      "output": "minecraft:diamond",
+      "count": 7,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 70
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "itemPrice": 10,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_horse_armor",
+      "output": "minecraft:diamond",
+      "count": 6,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 60
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "itemPrice": 16,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_helmet",
+      "output": "minecraft:diamond",
+      "count": 5,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 50
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "itemPrice": 90,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_helmet",
+      "output": "minecraft:diamond",
+      "count": 5,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 50
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "itemPrice": 14,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_boots",
+      "output": "minecraft:diamond",
+      "count": 4,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "itemPrice": 80,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_boots",
+      "output": "minecraft:diamond",
+      "count": 4,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "itemPrice": 80,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_boots",
+      "output": "minecraft:netherite_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 40,
+      "target": "minecraft:netherite_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "itemPrice": 120,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_chestplate",
+      "output": "minecraft:netherite_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 40,
+      "target": "minecraft:netherite_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "itemPrice": 90,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_helmet",
+      "output": "minecraft:netherite_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 40,
+      "target": "minecraft:netherite_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "itemPrice": 60.25,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_sword",
+      "output": "minecraft:netherite_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 40,
+      "target": "minecraft:netherite_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 40
+    },
+    {
+      "item": "minecraft:diamond_axe",
+      "itemPrice": 16,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_axe",
+      "output": "minecraft:diamond",
+      "count": 3,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "lostcities:chests/raildungeonchest"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 30
+    },
+    {
+      "item": "minecraft:diamond_pickaxe",
+      "itemPrice": 16,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_pickaxe",
+      "output": "minecraft:diamond",
+      "count": 3,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 30
+    },
+    {
+      "item": "minecraft:diamond_hoe",
+      "itemPrice": 12,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_hoe",
+      "output": "minecraft:diamond",
+      "count": 2,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library"
+      ],
+      "buildings": [
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "itemPrice": 16,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_sword",
+      "output": "minecraft:diamond",
+      "count": 2,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "lostcities:chests/lostcitychest",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "itemPrice": 4,
+      "budgetClass": "other",
+      "kind": "alloy_smelting",
+      "recipe": "silentgear:alloy_smelting/crimson_steel",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [
+        "silentgear:crimson_iron_dust",
+        "silentgear:crimson_iron_ingot"
+      ],
+      "switch": [
+        "mod_loaded:silents_mechanisms"
+      ],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "scarce-input",
+      "impact": 20
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "itemPrice": 60.25,
+      "budgetClass": "apex",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_sword",
+      "output": "minecraft:diamond",
+      "count": 2,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+      ],
+      "buildings": [
+        "dungeons_arise:shiraz_palace"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "silentgear:crimson_iron_ingot",
+      "itemPrice": 8,
+      "budgetClass": "bulk",
+      "kind": "alloy_smelting",
+      "recipe": "silentgear:alloy_smelting/crimson_steel",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [
+        "silentgear:crimson_iron_dust",
+        "minecraft:magma_cream"
+      ],
+      "switch": [
+        "mod_loaded:silents_mechanisms"
+      ],
+      "appearsIn": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/nether_bridge"
+      ],
+      "buildings": [
+        "dungeons_arise:plague_asylum",
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "scarce-input",
+      "impact": 20
+    },
+    {
+      "item": "silentgear:crimson_iron_ingot",
+      "itemPrice": 8,
+      "budgetClass": "bulk",
+      "kind": "two-step",
+      "recipe": "silentgear:crimson_iron_dust -> silentgear:alloy_smelting/crimson_steel",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [
+        "silentgear:crimson_iron_ingot",
+        "minecraft:magma_cream"
+      ],
+      "switch": [
+        "mod_loaded:silents_mechanisms"
+      ],
+      "appearsIn": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/nether_bridge"
+      ],
+      "buildings": [
+        "dungeons_arise:plague_asylum",
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "scarce-input",
+      "impact": 20,
+      "intermediates": [
+        {
+          "item": "silentgear:crimson_iron_dust",
+          "kind": "damage_item",
+          "recipe": "silentgear:crimson_iron_dust"
+        }
+      ]
+    },
+    {
+      "item": "silentgear:crimson_steel_dust",
+      "itemPrice": 20,
+      "budgetClass": "growth",
+      "kind": "blasting",
+      "recipe": "silentgear:crimson_steel_dust_blasting",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "silentgear:crimson_steel_dust",
+      "itemPrice": 20,
+      "budgetClass": "growth",
+      "kind": "smelting",
+      "recipe": "silentgear:crimson_steel_dust_smelting",
+      "output": "silentgear:crimson_steel_ingot",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_ingot",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 20
+    },
+    {
+      "item": "silentgear:crimson_steel_ingot",
+      "itemPrice": 20,
+      "budgetClass": "growth",
+      "kind": "damage_item",
+      "recipe": "silentgear:crimson_steel_dust",
+      "output": "silentgear:crimson_steel_dust",
+      "count": 1,
+      "chance": 1,
+      "extra": [
+        "silentgear:hammer",
+        "silentgear:prospector_hammer"
+      ],
+      "appearsIn": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/nether_bridge"
+      ],
+      "buildings": [
+        "dungeons_arise:plague_asylum",
+        "external"
+      ],
+      "outputPrice": 20,
+      "target": "silentgear:crimson_steel_dust",
+      "reversible": false,
+      "routeClass": "scarce-input",
+      "impact": 20
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "itemPrice": 10,
+      "budgetClass": "apex",
+      "kind": "smelting",
+      "recipe": "minecraft:netherite_scrap",
+      "output": "minecraft:netherite_scrap",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:netherite_scrap",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 10
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "itemPrice": 10,
+      "budgetClass": "apex",
+      "kind": "blasting",
+      "recipe": "minecraft:netherite_scrap_from_blasting",
+      "output": "minecraft:netherite_scrap",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/bastion_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:netherite_scrap",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 10
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "itemPrice": 10,
+      "budgetClass": "gear",
+      "kind": "crushing",
+      "recipe": "create:diamond_horse_armor",
+      "output": "minecraft:diamond",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 10
+    },
+    {
+      "item": "minecraft:diamond_shovel",
+      "itemPrice": 14,
+      "budgetClass": "gear",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_shovel",
+      "output": "minecraft:diamond",
+      "count": 1,
+      "chance": 1,
+      "extra": [],
+      "appearsIn": [
+        "minecraft:chests/end_city_treasure"
+      ],
+      "buildings": [
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 10
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "itemPrice": 10,
+      "budgetClass": "gear",
+      "kind": "crushing",
+      "recipe": "create:diamond_horse_armor",
+      "output": "minecraft:diamond",
+      "count": 3,
+      "chance": 0.1,
+      "extra": [],
+      "appearsIn": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure",
+        "minecraft:chests/desert_pyramid",
+        "minecraft:chests/end_city_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "buildings": [
+        "dungeons_arise:bandit_towers",
+        "dungeons_arise:merchant_campsite",
+        "dungeons_arise:plague_asylum",
+        "dungeons_arise:shiraz_palace",
+        "dungeons_arise:thornborn_towers",
+        "external"
+      ],
+      "outputPrice": 10,
+      "target": "minecraft:diamond",
+      "reversible": false,
+      "routeClass": "new-supply",
+      "impact": 3
+    }
+  ],
+  "doubleCounted": [
+    {
+      "item": "minecraft:iron_helmet",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_helmet"
+    },
+    {
+      "item": "minecraft:iron_helmet",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_helmet",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_chestplate"
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_leggings"
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_boots"
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:cactus",
+      "product": "minecraft:green_dye",
+      "kind": "smelting",
+      "recipe": "minecraft:green_dye"
+    },
+    {
+      "item": "minecraft:cactus",
+      "product": "minecraft:green_dye",
+      "kind": "milling",
+      "recipe": "create:cactus"
+    },
+    {
+      "item": "minecraft:iron_pickaxe",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_pickaxe"
+    },
+    {
+      "item": "minecraft:iron_pickaxe",
+      "product": "minecraft:stick",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_pickaxe"
+    },
+    {
+      "item": "minecraft:iron_pickaxe",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_pickaxe",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_sword"
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "product": "minecraft:stick",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_sword"
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:saddle",
+      "product": "minecraft:leather",
+      "kind": "milling",
+      "recipe": "create:saddle"
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_horse_armor"
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "product": "minecraft:leather",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_horse_armor"
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:iron_horse_armor",
+      "product": "minecraft:iron_ingot",
+      "kind": "crushing",
+      "recipe": "create:iron_horse_armor"
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "product": "minecraft:gold_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/golden_horse_armor"
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "product": "minecraft:leather",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/golden_horse_armor"
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "product": "minecraft:gold_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:gold_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "product": "minecraft:gold_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:gold_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:golden_horse_armor",
+      "product": "minecraft:gold_ingot",
+      "kind": "crushing",
+      "recipe": "create:golden_horse_armor"
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_horse_armor"
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "product": "minecraft:leather",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_horse_armor"
+    },
+    {
+      "item": "minecraft:diamond_horse_armor",
+      "product": "minecraft:diamond",
+      "kind": "crushing",
+      "recipe": "create:diamond_horse_armor"
+    },
+    {
+      "item": "minecraft:iron_axe",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_axe"
+    },
+    {
+      "item": "minecraft:iron_axe",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_axe",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:iron_shovel",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/iron_shovel"
+    },
+    {
+      "item": "minecraft:iron_shovel",
+      "product": "minecraft:iron_nugget",
+      "kind": "blasting",
+      "recipe": "minecraft:iron_nugget_from_blasting"
+    },
+    {
+      "item": "minecraft:iron_shovel",
+      "product": "minecraft:iron_nugget",
+      "kind": "smelting",
+      "recipe": "minecraft:iron_nugget_from_smelting"
+    },
+    {
+      "item": "minecraft:bow",
+      "product": "minecraft:string",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/bow"
+    },
+    {
+      "item": "minecraft:bow",
+      "product": "minecraft:stick",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/bow"
+    },
+    {
+      "item": "minecraft:clock",
+      "product": "minecraft:gold_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/clock"
+    },
+    {
+      "item": "minecraft:clock",
+      "product": "minecraft:redstone",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/clock"
+    },
+    {
+      "item": "minecraft:compass",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/compass"
+    },
+    {
+      "item": "minecraft:compass",
+      "product": "minecraft:redstone",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/compass"
+    },
+    {
+      "item": "minecraft:crossbow",
+      "product": "minecraft:string",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/crossbow"
+    },
+    {
+      "item": "minecraft:crossbow",
+      "product": "minecraft:iron_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/crossbow"
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_helmet"
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_chestplate"
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_leggings"
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_boots"
+    },
+    {
+      "item": "minecraft:diamond_hoe",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_hoe"
+    },
+    {
+      "item": "minecraft:golden_sword",
+      "product": "minecraft:gold_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/golden_sword"
+    },
+    {
+      "item": "minecraft:golden_chestplate",
+      "product": "minecraft:gold_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/golden_chestplate"
+    },
+    {
+      "item": "minecraft:golden_pickaxe",
+      "product": "minecraft:gold_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/golden_pickaxe"
+    },
+    {
+      "item": "minecraft:golden_axe",
+      "product": "minecraft:gold_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/golden_axe"
+    },
+    {
+      "item": "minecraft:golden_shovel",
+      "product": "minecraft:gold_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/golden_shovel"
+    },
+    {
+      "item": "silentgear:crimson_iron_ingot",
+      "product": "silentgear:crimson_steel_ingot",
+      "kind": "alloy_smelting",
+      "recipe": "silentgear:alloy_smelting/crimson_steel"
+    },
+    {
+      "item": "silentgear:crimson_steel_ingot",
+      "product": "silentgear:crimson_steel_dust",
+      "kind": "damage_item",
+      "recipe": "silentgear:crimson_steel_dust"
+    },
+    {
+      "item": "minecraft:cod",
+      "product": "minecraft:cooked_cod",
+      "kind": "smelting",
+      "recipe": "minecraft:cooked_cod"
+    },
+    {
+      "item": "minecraft:salmon",
+      "product": "minecraft:cooked_salmon",
+      "kind": "smelting",
+      "recipe": "minecraft:cooked_salmon"
+    },
+    {
+      "item": "minecraft:potato",
+      "product": "minecraft:baked_potato",
+      "kind": "smelting",
+      "recipe": "minecraft:baked_potato"
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_helmet"
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "product": "minecraft:netherite_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_helmet"
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_boots"
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "product": "minecraft:netherite_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_boots"
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_sword"
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_chestplate"
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "product": "minecraft:netherite_ingot",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_chestplate"
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/netherite_sword"
+    },
+    {
+      "item": "minecraft:diamond_pickaxe",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_pickaxe"
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "product": "minecraft:netherite_scrap",
+      "kind": "smelting",
+      "recipe": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "product": "minecraft:netherite_scrap",
+      "kind": "blasting",
+      "recipe": "minecraft:netherite_scrap_from_blasting"
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "product": "silentgear:crimson_steel_ingot",
+      "kind": "alloy_smelting",
+      "recipe": "silentgear:alloy_smelting/crimson_steel"
+    },
+    {
+      "item": "silentgear:crimson_steel_dust",
+      "product": "silentgear:crimson_steel_ingot",
+      "kind": "blasting",
+      "recipe": "silentgear:crimson_steel_dust_blasting"
+    },
+    {
+      "item": "silentgear:crimson_steel_dust",
+      "product": "silentgear:crimson_steel_ingot",
+      "kind": "smelting",
+      "recipe": "silentgear:crimson_steel_dust_smelting"
+    },
+    {
+      "item": "minecraft:diamond_shovel",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_shovel"
+    },
+    {
+      "item": "minecraft:diamond_axe",
+      "product": "minecraft:diamond",
+      "kind": "salvaging",
+      "recipe": "silentgear:salvaging/diamond_axe"
+    }
+  ],
+  "circular": [
+    {
+      "a": "minecraft:red_sand",
+      "b": "minecraft:granite",
+      "viaA": "create:granite_from_flint",
+      "viaB": "create:granite",
+      "reversible": false
+    },
+    {
+      "a": "silentgear:azure_electrum_dust",
+      "b": "silentgear:azure_electrum_ingot",
+      "viaA": "silentgear:azure_electrum_dust_blasting",
+      "viaB": "silentgear:azure_electrum_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:azure_electrum_dust",
+      "b": "silentgear:azure_electrum_ingot",
+      "viaA": "silentgear:azure_electrum_dust_smelting",
+      "viaB": "silentgear:azure_electrum_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:azure_silver_dust",
+      "b": "silentgear:azure_silver_ingot",
+      "viaA": "silentgear:azure_silver_dust_blasting",
+      "viaB": "silentgear:azure_silver_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:azure_silver_dust",
+      "b": "silentgear:azure_silver_ingot",
+      "viaA": "silentgear:azure_silver_dust_smelting",
+      "viaB": "silentgear:azure_silver_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:blaze_gold_dust",
+      "b": "silentgear:blaze_gold_ingot",
+      "viaA": "silentgear:blaze_gold_dust_blasting",
+      "viaB": "silentgear:blaze_gold_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:blaze_gold_dust",
+      "b": "silentgear:blaze_gold_ingot",
+      "viaA": "silentgear:blaze_gold_dust_smelting",
+      "viaB": "silentgear:blaze_gold_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:crimson_iron_dust",
+      "b": "silentgear:crimson_iron_ingot",
+      "viaA": "silentgear:crimson_iron_dust_blasting",
+      "viaB": "silentgear:crimson_iron_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:crimson_iron_dust",
+      "b": "silentgear:crimson_iron_ingot",
+      "viaA": "silentgear:crimson_iron_dust_smelting",
+      "viaB": "silentgear:crimson_iron_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:crimson_steel_dust",
+      "b": "silentgear:crimson_steel_ingot",
+      "viaA": "silentgear:crimson_steel_dust_blasting",
+      "viaB": "silentgear:crimson_steel_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:crimson_steel_dust",
+      "b": "silentgear:crimson_steel_ingot",
+      "viaA": "silentgear:crimson_steel_dust_smelting",
+      "viaB": "silentgear:crimson_steel_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:tyrian_steel_dust",
+      "b": "silentgear:tyrian_steel_ingot",
+      "viaA": "silentgear:tyrian_steel_dust_blasting",
+      "viaB": "silentgear:tyrian_steel_dust",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:tyrian_steel_dust",
+      "b": "silentgear:tyrian_steel_ingot",
+      "viaA": "silentgear:tyrian_steel_dust_smelting",
+      "viaB": "silentgear:tyrian_steel_dust",
+      "reversible": true
+    },
+    {
+      "a": "minecraft:granite",
+      "b": "minecraft:red_sand",
+      "viaA": "create:granite",
+      "viaB": "create:granite_from_flint",
+      "reversible": false
+    },
+    {
+      "a": "silentgear:azure_silver_ingot",
+      "b": "silentgear:azure_silver_dust",
+      "viaA": "silentgear:azure_silver_dust",
+      "viaB": "silentgear:azure_silver_dust_blasting",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:crimson_iron_ingot",
+      "b": "silentgear:crimson_iron_dust",
+      "viaA": "silentgear:crimson_iron_dust",
+      "viaB": "silentgear:crimson_iron_dust_blasting",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:azure_electrum_ingot",
+      "b": "silentgear:azure_electrum_dust",
+      "viaA": "silentgear:azure_electrum_dust",
+      "viaB": "silentgear:azure_electrum_dust_blasting",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:blaze_gold_ingot",
+      "b": "silentgear:blaze_gold_dust",
+      "viaA": "silentgear:blaze_gold_dust",
+      "viaB": "silentgear:blaze_gold_dust_blasting",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:crimson_steel_ingot",
+      "b": "silentgear:crimson_steel_dust",
+      "viaA": "silentgear:crimson_steel_dust",
+      "viaB": "silentgear:crimson_steel_dust_blasting",
+      "reversible": true
+    },
+    {
+      "a": "silentgear:tyrian_steel_ingot",
+      "b": "silentgear:tyrian_steel_dust",
+      "viaA": "silentgear:tyrian_steel_dust",
+      "viaB": "silentgear:tyrian_steel_dust_blasting",
+      "reversible": true
+    }
+  ]
+}
