@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "baseline": "1adf13a",
+  "note": "城市补给与星尘成长路线离线审计。区分直接/间接/仅表名/可选配置/未启用来源，单箱概率与整城频率分开。",
+  "astralDust": {
+    "value": 20,
+    "restricted": true,
+    "endCity": {
+      "kind": "chest_direct",
+      "table": "minecraft:chests/end_city_treasure",
+      "expected": 0.78317,
+      "atLeastOnce": 0.29146,
+      "reach": "后期/末地"
+    },
+    "cityIndirect": {
+      "kind": "chest_indirect",
+      "via": "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+      "selection": 0.016129,
+      "combinedAtLeastOnce": 0.004701,
+      "reach": "失落城市（可能提前）",
+      "note": "城市箱经 chestloot 普通行选中末地城子表，EL 注入随子表保留；不触发末地城顶层首开标记"
+    },
+    "wdaReferencesEndCity": false,
+    "elLivingDropRef": {
+      "referenced": true,
+      "designDocSaysNoEntityDrop": true,
+      "status": "待验证"
+    }
+  },
+  "chain": {
+    "dimdoors:stable_fabric": {
+      "value": 8,
+      "source": "DD 织造 4×world_thread → 1 stable_fabric（JEI）"
+    },
+    "enigmaticlegacy:astral_dust": {
+      "value": 20,
+      "source": "末地城箱（直接）/ 城市箱间接 / EL 掉落待验证"
+    },
+    "kubejs:expedition_astral_fiber": {
+      "value": 16,
+      "restricted": true,
+      "recipes": {
+        "inputs": [
+          "dimdoors:stable_fabric",
+          "enigmaticlegacy:astral_dust"
+        ],
+        "output": {
+          "item": "kubejs:expedition_astral_fiber",
+          "count": 2
+        },
+        "weavingTime": 400,
+        "machines": [
+          "dimdoors:shaped_tesselating",
+          "create:mixing(heated)"
+        ]
+      },
+      "sources": [
+        "recipe(2 stable_fabric + 1 astral_dust → 2)",
+        "late_tech 成就奖励 ×2（一次性）"
+      ]
+    },
+    "kubejs:expedition_steelwoven_fiber": {
+      "value": 22,
+      "restricted": true,
+      "recipes": {
+        "inputs": [
+          "forge:plates/steel",
+          "kubejs:expedition_astral_fiber"
+        ],
+        "output": {
+          "item": "kubejs:expedition_steelwoven_fiber",
+          "count": 2
+        },
+        "weavingTime": 600,
+        "machines": [
+          "dimdoors:shaped_tesselating",
+          "create:mixing(heated)"
+        ]
+      },
+      "sources": [
+        "recipe(2 astral_fiber + 1 plate_steel → 2)"
+      ]
+    }
+  },
+  "progressionReward": {
+    "gate": "expedition:progression/late_tech",
+    "rewardTable": "expedition:rewards/late_tech",
+    "astralFiberCount": 2,
+    "oneTime": true,
+    "criteriaCount": 5
+  },
+  "modules": {
+    "astral_fiber": {
+      "enabled": true,
+      "requires": [
+        "dimdoors",
+        "enigmaticlegacy",
+        "silentgear",
+        "create"
+      ],
+      "dependsOn": []
+    },
+    "steelwoven_fiber": {
+      "enabled": true,
+      "requires": [
+        "create",
+        "immersiveengineering",
+        "dimdoors",
+        "silentgear"
+      ],
+      "dependsOn": [
+        "astral_fiber"
+      ]
+    },
+    "city_supplies": {
+      "enabled": true,
+      "requires": [
+        "lostcities",
+        "create",
+        "immersiveengineering",
+        "tacz"
+      ]
+    },
+    "jeiInfo": {
+      "astral_dust": [
+        "可在末地城宝箱中找到。",
+        "与 2 个稳定织物一起织造或加热搅拌，得到 2 个星纤维。"
+      ],
+      "astral_fiber": [
+        "织造时横放稳定织物、星尘、稳定织物，得到 2 个星纤维。",
+        "也可用相同材料在工作盆中加热搅拌。",
+        "星尘可在末地城宝箱里找到。",
+        "用途为寂静装备绑带、弓弦，或进一步织成钢织星线。"
+      ],
+      "steelwoven_fiber": [
+        "织造时横放星纤维、钢板、星纤维，得到 2 个钢织星线。",
+        "也可用相同材料在工作盆中加热搅拌。",
+        "可用沉浸工程钢板。",
+        "用于寂静装备绑带和弓弦。"
+      ],
+      "stable_fabric": [
+        "在维度门织造设备里将 4 个世界纤维排成正方形。",
+        "可制作寂静装备的绑带、弓弦，也可与星尘制成星纤维。"
+      ]
+    }
+  },
+  "wholeCityCaveat": "单箱 0.47% 不乘城市箱数；整城星尘率需实测每城箱数与楼层/部件分布，离线不可推定。"
+}
