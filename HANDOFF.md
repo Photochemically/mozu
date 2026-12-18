@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-18 [B4 宫殿估价与大型建筑单局试算](PROGRESS.md#b4-large-20261218)接续[候选价格](PROGRESS.md#b4-prices-20261218)和[整栋预算](PROGRESS.md#b4-budget-20261218)。[试算结果](work/l13/loot-budget/large/REPORT.md)不改变正式掉率。[可选 JEI](PROGRESS.md#jei-information-20261218)与[简中指南和初期进度](PROGRESS.md#zh-guide-20261218)已离线复核，尚未部署，待[下次低频合测](NEXT_TASK.md)。
+2026-12-18 [B4 城市星尘与拆解复核](PROGRESS.md#b4-city-20261218)接续[宫殿估价与大型建筑分配](PROGRESS.md#b4-large-20261218)。[路线](work/l13/city-progression-review/REPORT.md)与[试算](work/l13/loot-budget/large/REPORT.md)均为离线结果。[可选 JEI](PROGRESS.md#jei-information-20261218)与[简中指南和初期进度](PROGRESS.md#zh-guide-20261218)待[下次低频合测](NEXT_TASK.md)。
 
 [WDA 缺表处理及验收门](PROGRESS.md#wda-loot-repair-20261216)接续 Silent Gear 的原件审查。合测步骤见 [三图验收](work/l13/WDA_LOOT_REPAIR.md#随建筑批次合测)。 [EL 合并复核](PROGRESS.md#enigmatic-loot-20261216)补充原版子表概率与 DD 首次展开风险。
 

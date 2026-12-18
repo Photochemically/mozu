@@ -11,10 +11,24 @@ const raw=(jar,ns,id)=>JSON.parse(jar.read('data/'+ns+'/recipes/'+id+'.json'));
 const units=r=>r.count??1;
 const sum=rows=>rows.reduce((n,x)=>n+x,0);
 
-function recoverable(gear) {
+function recoverable(gear,get) {
+  const hook=get('tripwire_hook'),stone=get('stone');
+  assert.equal(hook.type,mc('crafting_shaped'));
+  assert.deepEqual(hook.pattern,['I','S','#']);
+  assert.deepEqual(hook.key,{I:item('iron_ingot'),S:item('stick'),'#':{tag:mc('planks')}});
+  assert.deepEqual(hook.result,{item:mc('tripwire_hook'),count:2});
+  assert.equal(stone.type,mc('smelting'));
+  assert.deepEqual(stone.ingredient,item('cobblestone'));
+  assert.equal(stone.result,mc('stone'));
+  // Only for pricing recovered outputs. Neither proxy enters the base price dictionary.
+  const proxy={
+    [mc('tripwire_hook')]:sum(['iron_ingot','stick','spruce_planks'].map(k=>old(mc(k))))/2,
+    [mc('cobblestone')]:old(mc('stone'))
+  };
+  const partPrice=id=>old(id)??proxy[id];
   const out=new Map();
   for (const name of gear.names) {
-    const match=/^data\/silentgear\/recipes\/salvaging\/((?:netherite|diamond|iron|golden)_[a-z_]+)\.json$/.exec(name);
+    const match=/^data\/silentgear\/recipes\/salvaging\/([a-z_]+)\.json$/.exec(name);
     if(!match)continue;
     const id=mc(match[1]),r=JSON.parse(gear.read(name));
     assert(r.type==='silentgear:salvaging' && !r.conditions && r.ingredient.item===id);
@@ -22,10 +36,10 @@ function recoverable(gear) {
     const materials={};
     for(const part of r.results) {
       assert(Number.isSafeInteger(units(part)) && units(part)>0 && !Object.hasOwn(part,'chance'));
-      assert(old(part.item)>0 && !Object.hasOwn(materials,part.item),part.item);
+      assert(partPrice(part.item)>0 && !Object.hasOwn(materials,part.item),part.item);
       materials[part.item]=units(part);
     }
-    out.set(id,{materials,full:sum(r.results.map(x=>units(x)*old(x.item)))});
+    out.set(id,{materials,full:sum(r.results.map(x=>units(x)*partPrice(x.item)))});
   }
   return out;
 }
@@ -33,7 +47,7 @@ function recoverable(gear) {
 function pricing() {
   const vanilla=openMc(),get=id=>raw(vanilla,'minecraft',id);
   const gear=openJar('silent-gear-'),create=openJar('create-'),ie=openJar('ImmersiveEngineering-');
-  const recovered=recoverable(gear),items={};
+  const recovered=recoverable(gear,get),items={};
   function add(k,value,reason,...sources) {
     const id=mc(k);
     assert(!Object.hasOwn(prior.items,id) && !Object.hasOwn(items,id) && old(id)==null,id);

@@ -49,6 +49,15 @@ test('blocks, ingots, nuggets, dry sponge and salvage cannot be charged twice',(
   assert.equal(category(mc('iron_chestplate'),p),'bulk');
 });
 
+test('recoverable tools and navigation items share the envelope, maps stay protected',()=>{
+  for(const [key,n] of Object.entries({clock:27,compass:19,bow:6.75,crossbow:11,leather_chestplate:8,stone_sword:1})) {
+    assert.equal(p.economic(mc(key)),n);
+    assert.equal(category(mc(key),p),'bulk');
+  }
+  const s=prepare([site('one',[item('map'),item('clock'),item('compass')])],p,'devices');
+  assert.deepEqual(distribute(s,gate(1,19)).kept,[[1,0,1]]);
+});
+
 test('pinned salvage implementation uses durability and per-result loss rolls',()=>{
   const pin=require('../../../mod-audit/manifest.json').find(x=>x.file.startsWith('silent-gear-'));
   const jar=path.join(require('../../loot-valuation/sources.cjs').modsDir(),pin.file);

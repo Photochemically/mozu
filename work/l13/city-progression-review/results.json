@@ -1,0 +1,280 @@
+{
+  "schema": 2,
+  "baseline": "1adf13a",
+  "sources": {
+    "endCity": {
+      "table": "minecraft:chests/end_city_treasure",
+      "expected": 0.783169533,
+      "atLeastOnce": 0.291459653
+    },
+    "city": {
+      "wrapped": true,
+      "rows": 37,
+      "wrappers": 35,
+      "profiles": [
+        {
+          "scenario": "ordinary",
+          "floor": 0,
+          "part": "",
+          "total": 62,
+          "selection": 0.016129032,
+          "expected": 0.012631767,
+          "atLeastOnce": 0.004700962
+        },
+        {
+          "scenario": "outerFloor",
+          "floor": 4,
+          "part": "",
+          "total": 70,
+          "selection": 0.014285714,
+          "expected": 0.011188136,
+          "atLeastOnce": 0.004163709
+        },
+        {
+          "scenario": "rail",
+          "floor": 0,
+          "part": "rail_dungeon1",
+          "total": 82,
+          "selection": 0.012195122,
+          "expected": 0.009550848,
+          "atLeastOnce": 0.003554386
+        },
+        {
+          "scenario": "railOuterFloor",
+          "floor": -3,
+          "part": "rail_dungeon1",
+          "total": 90,
+          "selection": 0.011111111,
+          "expected": 0.008701884,
+          "atLeastOnce": 0.003238441
+        }
+      ]
+    },
+    "wda": {
+      "roots": 130,
+      "checkedWithTemplateAndRepairTargets": 130,
+      "chestHits": {}
+    }
+  },
+  "mods": {
+    "fabric": {
+      "worldThread": 4,
+      "count": 1,
+      "ticks": 200
+    },
+    "steelPress": {
+      "type": "immersiveengineering:metal_press",
+      "energy": 2400,
+      "input": {
+        "tag": "forge:ingots/steel"
+      },
+      "mold": "immersiveengineering:mold_plate",
+      "result": {
+        "tag": "forge:plates/steel"
+      }
+    },
+    "storage": {
+      "item": "enigmaticlegacy:astral_block",
+      "requiresBlockEnabled": true,
+      "dustPerBlock": 9,
+      "netDust": 0
+    },
+    "drop": {
+      "event": "LivingDropsEvent",
+      "recentlyHit": true,
+      "source": "player",
+      "curio": "enigmaticlegacy:cursed_ring",
+      "setting": "CursedRingEnableSpecialDrops",
+      "exactClass": "net.minecraft.world.entity.monster.Shulker",
+      "item": "enigmaticlegacy:astral_dust",
+      "count": 1,
+      "conditionalAttempt": 0.2
+    }
+  },
+  "integration": {
+    "modules": {
+      "city_supplies": {
+        "enabled": true,
+        "requires": [
+          "lostcities",
+          "create",
+          "immersiveengineering",
+          "tacz"
+        ],
+        "dependsOn": []
+      },
+      "astral_fiber": {
+        "enabled": true,
+        "requires": [
+          "dimdoors",
+          "enigmaticlegacy",
+          "silentgear",
+          "create"
+        ],
+        "dependsOn": []
+      },
+      "steelwoven_fiber": {
+        "enabled": true,
+        "requires": [
+          "create",
+          "immersiveengineering",
+          "dimdoors",
+          "silentgear"
+        ],
+        "dependsOn": [
+          "astral_fiber"
+        ]
+      },
+      "progression": {
+        "enabled": true,
+        "requires": [
+          "create",
+          "apotheosis",
+          "tacz",
+          "dimdoors",
+          "born_in_chaos_v1",
+          "immersiveengineering"
+        ],
+        "dependsOn": [
+          "ammunition",
+          "apotheosis_support",
+          "resource_processing",
+          "astral_fiber"
+        ]
+      },
+      "jei_information": {
+        "enabled": true,
+        "requires": [
+          "jei",
+          "born_in_chaos_v1",
+          "dimdoors",
+          "mutantmonsters",
+          "apotheosis",
+          "enigmaticlegacy",
+          "immersiveengineering",
+          "create",
+          "silentgear",
+          "tacz"
+        ],
+        "dependsOn": [
+          "astral_fiber",
+          "steelwoven_fiber",
+          "apotheosis_support",
+          "ammunition",
+          "resource_processing",
+          "monster_materials",
+          "mutant_parts",
+          "dimension_materials"
+        ]
+      }
+    },
+    "recipes": {
+      "astral_fiber": {
+        "ingredients": [
+          "dimdoors:stable_fabric",
+          "enigmaticlegacy:astral_dust",
+          "dimdoors:stable_fabric"
+        ],
+        "output": {
+          "item": "kubejs:expedition_astral_fiber",
+          "count": 2
+        },
+        "weavingTicks": 400,
+        "mixing": "heated"
+      },
+      "steelwoven_fiber": {
+        "ingredients": [
+          "kubejs:expedition_astral_fiber",
+          "#forge:plates/steel",
+          "kubejs:expedition_astral_fiber"
+        ],
+        "output": {
+          "item": "kubejs:expedition_steelwoven_fiber",
+          "count": 2
+        },
+        "weavingTicks": 600,
+        "mixing": "heated"
+      }
+    },
+    "progression": {
+      "advancement": "expedition:progression/late_tech",
+      "criteria": {
+        "ammo9": [
+          "tacz:ammo",
+          30,
+          "tacz:9mm"
+        ],
+        "ammo556": [
+          "tacz:ammo",
+          18,
+          "tacz:556x45"
+        ],
+        "rebirth": [
+          "apotheosis:sigil_of_rebirth",
+          7
+        ],
+        "unnaming": [
+          "apotheosis:sigil_of_unnaming",
+          7
+        ],
+        "dark": [
+          "born_in_chaos_v1:dark_metal_ingot",
+          1
+        ]
+      },
+      "table": "expedition:rewards/late_tech",
+      "items": {
+        "kubejs:expedition_astral_fiber": 2,
+        "immersiveengineering:ingot_steel": 2
+      },
+      "scope": "per-player advancement completion"
+    },
+    "jei": {
+      "enigmaticlegacy:astral_dust": [
+        "可在末地城宝箱中找到。",
+        "与 2 个稳定织物一起织造或加热搅拌，得到 2 个星纤维。"
+      ],
+      "dimdoors:stable_fabric": [
+        "在维度门织造设备里将 4 个世界纤维排成正方形。",
+        "可制作寂静装备的绑带、弓弦，也可与星尘制成星纤维。"
+      ],
+      "kubejs:expedition_astral_fiber": [
+        "织造时横放稳定织物、星尘、稳定织物，得到 2 个星纤维。",
+        "也可用相同材料在工作盆中加热搅拌。",
+        "星尘可在末地城宝箱里找到。",
+        "用途为寂静装备绑带、弓弦，或进一步织成钢织星线。"
+      ],
+      "kubejs:expedition_steelwoven_fiber": [
+        "织造时横放星纤维、钢板、星纤维，得到 2 个钢织星线。",
+        "也可用相同材料在工作盆中加热搅拌。",
+        "可用沉浸工程钢板。",
+        "用于寂静装备绑带和弓弦。"
+      ]
+    }
+  },
+  "prices": {
+    "enigmaticlegacy:astral_dust": {
+      "value": 20,
+      "tier": "late",
+      "renewable": false,
+      "restricted": true
+    },
+    "dimdoors:stable_fabric": {
+      "value": 8,
+      "tier": "mid",
+      "renewable": true
+    },
+    "kubejs:expedition_astral_fiber": {
+      "value": 16,
+      "tier": "late",
+      "renewable": false,
+      "restricted": true
+    },
+    "kubejs:expedition_steelwoven_fiber": {
+      "value": 22,
+      "tier": "late",
+      "renewable": false,
+      "restricted": true
+    }
+  }
+}
