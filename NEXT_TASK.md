@@ -1,5 +1,7 @@
 # 下一任务 · 猎犬丘、两塔原笼与神化四塔低频合测
 
+2026-12-18 [B4 战利品价值分析第一阶段](work/l13/loot-valuation/REPORT.md)已交付离线估值工具、价值分类、注入建模与 19 个首批样本（未改任何掉率/箱表/配置/开关/存档）。后续：由 Codex 审核[评分方法](work/l13/loot-valuation/VALUATION.md)、[平衡提案](work/l13/loot-valuation/BALANCE.md)与[待审假设](work/l13/loot-valuation/REPORT.md#七需-codex-重点审查的假设)；第二阶段可选做整座建筑期望（需证明实际箱数与组合概率）、神化路径建模、附魔/NBT 价值展开，再进入“门级门槛+箱表分级”的实施（实施需用户与 Codex 定案后另行立项）。本阶段不安排独立实机。
+
 2026-12-15 [猎犬丘原笼](PROGRESS.md#hound-mound-20261215)接续[两塔四处原笼兼容](PROGRESS.md#tower-cage-20261215)。[合测步骤](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)覆盖三扇新建的隔离门。旧塔没有登记，仅作负对照。先查光照、BIOME_ADAPTED、事件改判和实际入场，再验重载与搬运失效。[猎犬丘明暗对照](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)按普通猎犬判定，预置变种不计。未安装，未开游戏，正式池与自然入口继续关闭。
 
 [农场与墓碑](work/l13/farm-grave-review/REPORT.md)维持原地生成。后续合测有现成样本时再核对农夫补货、转化后实际入场、机械手与真人触发差异、已取物品跨重载状态。不为此单开游戏。

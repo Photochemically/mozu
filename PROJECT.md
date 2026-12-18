@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+2026-12-18 [B4 跨模组战利品价值分析第一阶段](work/l13/loot-valuation/REPORT.md)建立离线可复算估值工具（纯概率引擎 + 价值分类 + 注入建模 + 19 个首批样本 + 平衡提案），为统一调整包内外宝箱奖励提供依据。引擎用期望线性性精确累加期望数量、首阶近似“至少一次”概率，支持负下限 rolls（EL 注入池）、`minecraft:` 前缀可省略（DD 表）与循环/缺失告警；已知值回归（SG 1.41%、EL 0.0171%）通过。价值分类 `values.json` 按七项维度给估值分（设计提案），未收录项保留未知不按零。EL/SG 注入按现有审查证据编码为 `injections.json`（神化全局修改器作条件未知层）。结论：金门 DD 基础表仅 35 分偏弱、瘟疫收容所普通箱 192 分直给钻石装备、荆棘塔顶层经 simple_dungeon 带出大地之心 4.5%、强盗塔 1/38 神殿路径带出不洁圣杯 0.017%。平衡提案见 [BALANCE.md](work/l13/loot-valuation/BALANCE.md)，正式数值/门槛名单待用户与 Codex 审核。全量 17 项测试通过（含 4 项真实表回归），未改任何掉率/箱表/配置/开关/存档，未实机。
+
 2026-12-18 [JEI 兼容与物品信息系统](work/integration/jei/REPORT.md)新增可选 `jei_information` 模块（第 14 模块）。先做离线兼容性审查：核实 JEI 15.24.0.151 与 Forge 47.x / MC 1.20.1 依赖、KubeJS 2001.6.5 `JEIEvents.information` 真实签名与 `addItem→addIngredientInfo` 调用链、各模组 JEI 插件存在性；确认 Create / IE / Silent Gear / Apotheosis / Enigmatic Legacy / TaCZ 原生展示，Dimensional Doors 织造配方（`shaped_tesselating`）仅有 REI 兼容、装 JEI 后不可见，须由信息页补中文说明。模块用 `JEIEvents.information` 为星纤维、钢织星线、符石坯片、暗金属、稳定织物等 14 项跨模组材料补中文信息页（来源/加工/用途/关联/阶段），不公开地牢掉率与隐藏奖励，不新增物品/配方/美术。无 JEI 时脚本不触发，模块可独立关闭。JEI JAR 仅只读检查，不入库不安装。静态验证 12 项全过（含新增 3 项），未安装、未实机。
 
 2026-12-15 [BiC 原笼兼容](work/l13/structure-spawn-compat/REPORT.md)仅由猎犬丘、瞭望塔和黑暗塔三扇隔离门的首次建造签发五处登记。独立维度账本 `expedition_bic_cages` v1 与方块令牌共同确认来源。只在原始游戏规则、光照和排除条件通过后适配四种怪的地理判断，保留 Forge 后续否决。拆除即撤销，旧塔不回填。主存档版本仍为 7。[猎犬丘](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)保留三只常驻猎犬，原笼仅适配普通猎犬。砂岩回廊独立于原件，随地形预留并按区块放置，明暗对照和实际入场待验。

@@ -1,5 +1,18 @@
 # 实际开发进度
 
+<a id="loot-valuation-20261218"></a>
+
+## 2026-12-18 B4 跨模组战利品价值分析第一阶段（离线工具，未改掉率）
+
+基线 `7fb6b37`。新增 `work/l13/loot-valuation/`：离线战利品概率引擎 + 价值分类 + 注入建模 + 首批样本 + 平衡提案。未修改任何实际掉率、箱表、已安装配置、Java 运行逻辑、正式开关或生产存档；未启动游戏、未安装；未碰 CROSS_MOD_PROPERTIES.md 既有未提交修改。
+
+- [引擎](work/l13/loot-valuation/loot-table.cjs)为纯函数：解析 Minecraft 战利品表（pools/rolls/entries/functions/conditions），`expected` 精确累加、`atLeastOnce` 首阶近似（稀有项准确），支持均匀/二项 rolls、负下限 rolls（EL 注入池“非正不抽”）、`minecraft:` 前缀省略（DD 表）、循环/缺失/未知告警。
+- [价值模型](work/l13/loot-valuation/VALUATION.md)与 [values.json](work/l13/loot-valuation/values.json)：按七项维度给估值分（0~100，设计提案），未收录项保留未知不按零；越级材料 `restricted` 标记。
+- [注入建模](work/l13/loot-valuation/injections.json)：Silent Gear 5 张注入表 + Enigmatic Legacy 池目录（`poolCatalog`）按 REPORT 分组整理为“目标表→追加池”；神化全局修改器（0.35/0.30/0.20）作条件未知层不并数值。
+- [首批样本](work/l13/loot-valuation/samples.json)：19 个代表来源的单箱估值。已知值回归（SG 深红钢 1.41%、EL 不洁圣杯 0.017%）与两份审查报告一致。关键：金门 DD 基础表 35.3 分偏弱；瘟疫收容所普通箱 192.7 分直给钻石+钻石胸甲；荆棘塔顶层经 simple_dungeon 带出大地之心 4.5%；强盗塔 1/38 神殿路径带出不洁圣杯 0.017%、大地之心 0.118%。
+- [平衡提案](work/l13/loot-valuation/BALANCE.md)：五级单箱目标区间、箱型定位、III+/金门材料候选、保留/降低/提高来源、防越级方案。全部为设计提案，正式值待用户与 Codex 审核。
+- 测试：`analyze.test.cjs` 13 项引擎单测 + `regression.test.cjs` 4 项真实表回归（缺 JAR 自动跳过），共 17 项全过。未实机，附魔/NBT/神化路径/整楼期望未并数值（见 REPORT 未知项）。
+
 <a id="jei-information-20261218"></a>
 
 ## 2026-12-18 JEI 兼容与物品信息系统（可选模块，离线通过，未安装）
