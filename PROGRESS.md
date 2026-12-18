@@ -1,5 +1,17 @@
 # 实际开发进度
 
+<a id="jei-information-20261218"></a>
+
+## 2026-12-18 JEI 兼容与物品信息系统（可选模块，离线通过，未安装）
+
+基线 `8270499`。新增第 14 个联动模块 `jei_information`，为跨模组自定义材料与关键成长材料补中文 JEI 信息页。只做离线兼容性审查与静态验证，未安装、未启动游戏、未改任何实例与存档、未碰 CROSS_MOD_PROPERTIES.md 既有未提交修改。
+
+- [兼容性审查](work/integration/jei/REPORT.md)核实 JEI 15.24.0.151（Forge [47,) / MC [1.20.1,1.20.2)）与 KubeJS 2001.6.5 的 `JEIEvents.information` → `InformationJEIEventJS.addItem` → `IRecipeRegistration.addIngredientInfo` 真实调用链。Create / IE / Silent Gear / Apotheosis / Enigmatic Legacy / TaCZ 原生展示；Dimensional Doors 织造配方仅 REI 兼容、装 JEI 后不可见，归入“需要补充展示”。JEI 作为新增可选依赖单独记录，旧原件审查基线不变。
+- `jei_information` 模块用 `JEIEvents.information` 为 14 项物品补中文信息页（星纤维、钢织星线、符石坯片、暗金属锭/碎片/堆、怪物皮、稳定织物、突变肢骨、宝石融合板岩、星尘、钢板、手枪/步枪弹壳批次），每条写实际来源、加工方式、用途、关联模组与已确定成长阶段。不公开地牢掉率、隐藏奖励与首领秘密；不把未实现内容写成可获得；不新增物品/配方/贴图。
+- 构建器 `build.cjs` 新增 `jeiInfo` 生成 `kubejs/client_scripts/expedition_jei.js`（纯客户端、仅 `information` 事件）；`config.json` 增加 `jei_information` 开关，可独立关闭。无 JEI 时 KubeJS 事件组不注册（`JEIPlugin` 由 JEI 加载），脚本静默空操作，整合包原有功能不受影响。
+- `verify.cjs` 新增 3 项检查（有效物品/无重复/无被禁来源描述、脚本仅用 information 事件且 requires jei、关闭模块后不生成 JEI 脚本），并扩展逐模块关闭测试覆盖 jeiInfo 自定义物品引用。静态校验共 12 项全过：93 文件、14 模块、14 配方、6 材料、21 指南页、14 信息页。本地化校验启用 93 / 停用 79 文件，仍为 14 份语言资源差。
+- 待集中实机验收：JEI 界面实际显示与排版、条件配方在冒险模块关闭时的隐藏、无 JEI 时静默空操作、信息页与各模组自带页并存。步骤见 [NEXT_TASK.md](NEXT_TASK.md)。
+
 <a id="enigmatic-loot-20261216"></a>
 
 ## 2026-12-16 B4 神秘遗物箱表与缺表替代交叉复核

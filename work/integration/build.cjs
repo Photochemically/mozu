@@ -23,7 +23,7 @@ function assemble(config = defaults) {
     files.set(rel,{content:Buffer.isBuffer(content) || typeof content === 'string' ? content : JSON.stringify(content,null,2)+'\n',modules:owners});
   }
   const items = new Map(), tooltips = new Map(), languages = {}, languageOwners = {};
-  const recipes = {}, materials = {};
+  const recipes = {}, materials = {}, jeiInfo = new Map();
   for (const mod of modules) {
     for (const entry of mod.items || []) {
       if (!/^expedition_[a-z0-9_]+$/.test(entry.id) || items.has(entry.id)) throw Error(`Invalid or duplicate item: ${entry.id}`);
@@ -47,6 +47,12 @@ function assemble(config = defaults) {
       if (!tooltips.has(id)) tooltips.set(id,{lines:[],modules:[]});
       tooltips.get(id).lines.push(...lines); tooltips.get(id).modules.push(mod.id);
     }
+    for (const [id, lines] of Object.entries(mod.jeiInfo || {})) {
+      if (!/^[a-z0-9_]+:[a-z0-9_]+$/.test(id)) throw Error(`Invalid JEI info item id: ${id}`);
+      if (jeiInfo.has(id)) throw Error(`Duplicate JEI info entry: ${id}`);
+      if (!Array.isArray(lines) || !lines.length || lines.some(l => typeof l !== 'string' || !l.length)) throw Error(`Invalid JEI info lines for ${id}`);
+      jeiInfo.set(id,{lines,module:mod.id});
+    }
     for (const [locale, texts] of Object.entries(mod.lang || {})) {
       languages[locale] ||= {}; languageOwners[locale] ||= [];
       for (const [key, value] of Object.entries(texts)) {
@@ -69,6 +75,9 @@ function assemble(config = defaults) {
   if (tooltips.size) write('kubejs/client_scripts/expedition_tooltips.js',header+
     'ItemEvents.tooltip(event => {\n'+[...tooltips].map(([id,v])=>`  event.add(${JSON.stringify(id)}, ${JSON.stringify(v.lines)});`).join('\n')+'\n});\n',
     [...new Set([...tooltips.values()].flatMap(v=>v.modules))]);
+  if (jeiInfo.size) write('kubejs/client_scripts/expedition_jei.js',header+
+    'JEIEvents.information(event => {\n'+[...jeiInfo].map(([id,v])=>`  event.addItem(${JSON.stringify(id)}, ${JSON.stringify(v.lines)});`).join('\n')+'\n});\n',
+    [...new Set([...jeiInfo.values()].map(v=>v.module))]);
   for (const [locale, texts] of Object.entries(languages)) write(`kubejs/assets/expedition/lang/${locale}.json`,texts,languageOwners[locale]);
   const guideModule = modules.find(m => m.guide);
   let book = null;
@@ -84,7 +93,7 @@ function assemble(config = defaults) {
       `PlayerEvents.loggedIn(event => {\n  if (!event.player.persistentData.${flag}) {\n    event.player.give(Item.of('minecraft:written_book', expeditionGuideData));\n    event.player.persistentData.${flag} = true;\n  }\n});\n`,
       modules.filter(m => m.guide || m.guidePages?.length).map(m=>m.id));
   }
-  return {files,modules,items,recipes,materials,book};
+  return {files,modules,items,recipes,materials,book,jeiInfo};
 }
 
 function build(config = defaults) {

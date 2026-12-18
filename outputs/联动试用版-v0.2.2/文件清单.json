@@ -166,6 +166,13 @@
       ]
     },
     {
+      "path": "kubejs/client_scripts/expedition_jei.js",
+      "sha256": "160d10363ec2696e1ad43f0535f2c71ea06c993aaedb927c39513284af4d975a",
+      "modules": [
+        "jei_information"
+      ]
+    },
+    {
       "path": "kubejs/client_scripts/expedition_tooltips.js",
       "sha256": "711b4755feb071450318326a109ea5eb6b7af15fc5385679fc1e22fc2c107bc5",
       "modules": [

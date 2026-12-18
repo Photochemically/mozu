@@ -10,14 +10,18 @@
     "两种星纤维加工消耗一致；神化增产保留核心材料成本与冒险模块条件",
     "新材料限定部件种类；特性与属性来自已有材料系统；输入没有现成材料冲突",
     "逐个关闭模块后仍可组装且没有缺失自定义物品；指南只收录启用模块页面",
-    "指南页格式、长度与更新标记有效；发布包不含运行探针"
+    "指南页格式、长度与更新标记有效；发布包不含运行探针",
+    "JEI 信息页引用有效物品、无重复、无被禁来源描述",
+    "JEI 信息页为可选客户端脚本，仅使用 information 事件；缺少 JEI 时安全",
+    "关闭 jei_information 后不生成 JEI 脚本，其余客户端产物不受影响"
   ],
   "counts": {
-    "files": 92,
-    "modules": 13,
+    "files": 93,
+    "modules": 14,
     "recipeJsons": 14,
     "materials": 6,
-    "guidePages": 21
+    "guidePages": 21,
+    "jeiInfoEntries": 14
   },
   "limitation": "Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v0.2.2."
 }

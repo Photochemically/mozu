@@ -173,6 +173,7 @@ test('逐个关闭模块后仍可组装且没有缺失自定义物品；指南�
     for(const m of off)c.modules[m]=false;
     const variant=assemble(c);assert(!variant.modules.some(m=>off.has(m.id)));
     for(const ref of allItemRefs({recipes:variant.recipes,materials:variant.materials}))if(ref.startsWith('kubejs:'))assert(variant.items.has(ref.slice(7)),ref);
+    for(const ref of variant.jeiInfo.keys())if(ref.startsWith('kubejs:'))assert(variant.items.has(ref.slice(7)),ref);
     if(id==='field_guide')assert.equal(variant.book,null);
     else assert.equal(variant.book.pages.length,2+variant.modules.reduce((n,m)=>n+(m.guidePages||[]).length,0));
   }
@@ -185,6 +186,41 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   const probe=fs.readFileSync(path.resolve(__dirname,'../expedition_runtime_probe.js'),'utf8');
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
-const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
+test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
+  const banned = [/掉率/, /爆率/, /概率/, /几率/, /必掉/, /必出/, /隐藏奖励/, /首领秘密/];
+  for (const [id, v] of built.jeiInfo) {
+    assert(knownItems.has(id), `JEI info item not known: ${id}`);
+    assert(v.lines.length >= 1 && v.lines.length <= 8, `JEI info lines out of range for ${id}`);
+    const seen = new Set();
+    for (const line of v.lines) {
+      assert(line.length >= 2 && line.length <= 80, `JEI info line length out of range for ${id}: ${line}`);
+      assert(!seen.has(line), `duplicate JEI info line for ${id}: ${line}`);
+      seen.add(line);
+      for (const re of banned) assert(!re.test(line), `banned source phrase in ${id}: ${line}`);
+    }
+  }
+  for (const id of built.jeiInfo.keys()) {
+    if (id.startsWith('kubejs:')) assert(built.items.has(id.slice(7)), `JEI info references undefined custom item ${id}`);
+  }
+});
+test('JEI 信息页为可选客户端脚本，仅使用 information 事件；缺少 JEI 时安全', () => {
+  const mod = built.modules.find(m => m.id === 'jei_information');
+  assert(mod, 'jei_information module enabled');
+  assert(mod.requires.includes('jei'), 'jei_information requires jei');
+  const src = built.files.get('kubejs/client_scripts/expedition_jei.js');
+  assert(src, 'jei script generated');
+  const text = Buffer.isBuffer(src.content) ? src.content.toString('utf8') : src.content;
+  assert(text.includes('JEIEvents.information(event => {'), 'jei script uses JEIEvents.information');
+  assert.equal((text.match(/event\.addItem\(/g) || []).length, built.jeiInfo.size, 'one addItem per info entry');
+  assert(!/JEIEvents\.(hideItems|hideFluids|removeCategories|removeRecipes|addItems|subtypes)/.test(text), 'jei script only uses information event');
+});
+test('关闭 jei_information 后不生成 JEI 脚本，其余客户端产物不受影响', () => {
+  const off = {...config, modules: {...config.modules, jei_information: false}};
+  const variant = assemble(off);
+  assert(!variant.files.has('kubejs/client_scripts/expedition_jei.js'), 'jei script absent when module off');
+  assert.equal(variant.jeiInfo.size, 0, 'jeiInfo empty when module off');
+  assert(variant.files.has('kubejs/client_scripts/expedition_tooltips.js'), 'tooltips unaffected');
+});
+const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
 fs.writeFileSync(path.join(output,'静态检查结果.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));
