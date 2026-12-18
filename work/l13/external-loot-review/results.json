@@ -1,0 +1,3866 @@
+{
+  "schema": 4,
+  "baseline": "44b713b + f7d4b48 + f73ad12",
+  "note": "幸运 0，计入原表及加载注入。主样本按一次执行计价。城市加权行以 chestloot 已被调用并通过空箱判断为条件。未知件数、首开与全局修改器独立，非实测入槽。",
+  "reuse": {
+    "engine": "../loot-valuation/loot-table.cjs",
+    "values": "../loot-valuation/values.json",
+    "supplement": "../loot-valuation/building/supplement.json",
+    "injections": "../loot-valuation/build-injections.cjs",
+    "injectionEvidence": [
+      "../enigmatic-loot-review/enigmatic-loot-review.json",
+      "../silent-gear-review/silent-gear-review.json"
+    ],
+    "apotheosis": "../loot-injection-review/loot-injection-review.json",
+    "lostcitiesSha256": "1a473ca9e7a1040d5e3b402a42eddd7b2fc34a5f270f9c6d0c604f0c0faa8009"
+  },
+  "dimensionCandidates": {
+    "minecraft:overworld": {
+      "equipment": 17,
+      "gems": 15,
+      "conversionClamp": [
+        "common",
+        "rare"
+      ],
+      "gemClamp": [
+        "common",
+        "mythic"
+      ]
+    },
+    "minecraft:the_nether": {
+      "equipment": 28,
+      "gems": 15,
+      "conversionClamp": [
+        "uncommon",
+        "epic"
+      ],
+      "gemClamp": [
+        "uncommon",
+        "mythic"
+      ]
+    },
+    "minecraft:the_end": {
+      "equipment": 20,
+      "gems": 15,
+      "conversionClamp": [
+        "rare",
+        "mythic"
+      ],
+      "gemClamp": [
+        "rare",
+        "mythic"
+      ]
+    },
+    "lostcities:lostcity": {
+      "equipment": 0,
+      "gems": 13,
+      "conversionClamp": null,
+      "gemClamp": null
+    },
+    "dimdoors:dungeon_pockets": {
+      "equipment": 0,
+      "gems": 13,
+      "conversionClamp": null,
+      "gemClamp": null
+    }
+  },
+  "lostCitiesHook": {
+    "defaultCount": 37,
+    "moduleCount": 37,
+    "wrappers": 35,
+    "kinds": {
+      "city": 2,
+      "rail": 2,
+      "vanilla": 33
+    },
+    "bonusPools": {
+      "city_bonus": {
+        "chance": 0.6,
+        "entries": 8
+      },
+      "rail_bonus": {
+        "chance": 0.75,
+        "entries": 7
+      }
+    },
+    "rows": [
+      {
+        "factor": 8,
+        "range": "4,100",
+        "wrapper": "expedition:city_wrappers/lostcities/chests/lostcitychest",
+        "target": "lostcities:chests/lostcitychest",
+        "bonus": "expedition:city_bonus",
+        "kind": "city"
+      },
+      {
+        "factor": 8,
+        "range": "-100,-3",
+        "wrapper": "expedition:city_wrappers/lostcities/chests/lostcitychest",
+        "target": "lostcities:chests/lostcitychest",
+        "bonus": "expedition:city_bonus",
+        "kind": "city"
+      },
+      {
+        "factor": 20,
+        "inpart": "rail_dungeon1",
+        "wrapper": "expedition:city_wrappers/lostcities/chests/raildungeonchest",
+        "target": "lostcities:chests/raildungeonchest",
+        "bonus": "expedition:rail_bonus",
+        "kind": "rail"
+      },
+      {
+        "factor": 20,
+        "inpart": "rail_dungeon2",
+        "wrapper": "expedition:city_wrappers/lostcities/chests/raildungeonchest",
+        "target": "lostcities:chests/raildungeonchest",
+        "bonus": "expedition:rail_bonus",
+        "kind": "rail"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/buried_treasure",
+        "target": "minecraft:chests/buried_treasure",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/desert_pyramid",
+        "target": "minecraft:chests/desert_pyramid",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+        "target": "minecraft:chests/end_city_treasure",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/igloo_chest",
+        "target": "minecraft:chests/igloo_chest",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/jungle_temple",
+        "target": "minecraft:chests/jungle_temple",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/jungle_temple_dispenser",
+        "target": "minecraft:chests/jungle_temple_dispenser",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/pillager_outpost",
+        "target": "minecraft:chests/pillager_outpost",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/shipwreck_supply",
+        "target": "minecraft:chests/shipwreck_supply",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/shipwreck_treasure",
+        "target": "minecraft:chests/shipwreck_treasure",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 30,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/simple_dungeon",
+        "target": "minecraft:chests/simple_dungeon",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/spawn_bonus_chest",
+        "target": "minecraft:chests/spawn_bonus_chest",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/stronghold_corridor",
+        "target": "minecraft:chests/stronghold_corridor",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/stronghold_crossing",
+        "target": "minecraft:chests/stronghold_crossing",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/stronghold_library",
+        "target": "minecraft:chests/stronghold_library",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/underwater_ruin_big",
+        "target": "minecraft:chests/underwater_ruin_big",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/underwater_ruin_small",
+        "target": "minecraft:chests/underwater_ruin_small",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/woodland_mansion",
+        "target": "minecraft:chests/woodland_mansion",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_armorer",
+        "target": "minecraft:chests/village/village_armorer",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_butcher",
+        "target": "minecraft:chests/village/village_butcher",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_cartographer",
+        "target": "minecraft:chests/village/village_cartographer",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_desert_house",
+        "target": "minecraft:chests/village/village_desert_house",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_fisher",
+        "target": "minecraft:chests/village/village_fisher",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_fletcher",
+        "target": "minecraft:chests/village/village_fletcher",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_mason",
+        "target": "minecraft:chests/village/village_mason",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_plains_house",
+        "target": "minecraft:chests/village/village_plains_house",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_savanna_house",
+        "target": "minecraft:chests/village/village_savanna_house",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_shepherd",
+        "target": "minecraft:chests/village/village_shepherd",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_snowy_house",
+        "target": "minecraft:chests/village/village_snowy_house",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_taiga_house",
+        "target": "minecraft:chests/village/village_taiga_house",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_tannery",
+        "target": "minecraft:chests/village/village_tannery",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_temple",
+        "target": "minecraft:chests/village/village_temple",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_toolsmith",
+        "target": "minecraft:chests/village/village_toolsmith",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      },
+      {
+        "factor": 1,
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_weaponsmith",
+        "target": "minecraft:chests/village/village_weaponsmith",
+        "bonus": "expedition:city_bonus",
+        "kind": "vanilla"
+      }
+    ],
+    "railPartMarkers": {
+      "rail_dungeon1": 4,
+      "rail_dungeon2": 0
+    }
+  },
+  "cityProfiles": {
+    "wrappers": [
+      {
+        "wrapper": "expedition:city_wrappers/lostcities/chests/lostcitychest",
+        "known": [
+          61.572706
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/lostcities/chests/raildungeonchest",
+        "known": [
+          95.125
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/buried_treasure",
+        "known": [
+          122.68787
+        ],
+        "unknown": [
+          3
+        ],
+        "pending": [
+          "minecraft:prismarine_crystals",
+          "minecraft:heart_of_the_sea"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/desert_pyramid",
+        "known": [
+          64.40179
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+        "known": [
+          104.71713
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/igloo_chest",
+        "known": [
+          35.514854
+        ],
+        "unknown": [
+          0.15873
+        ],
+        "pending": [
+          "minecraft:stone_axe"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/jungle_temple",
+        "known": [
+          57.308866
+        ],
+        "unknown": [
+          0.666667
+        ],
+        "pending": [
+          "minecraft:wild_armor_trim_smithing_template"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/jungle_temple_dispenser",
+        "known": [
+          9.183
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/pillager_outpost",
+        "known": [
+          37.853881
+        ],
+        "unknown": [
+          6.681818
+        ],
+        "pending": [
+          "minecraft:dark_oak_log",
+          "minecraft:tripwire_hook",
+          "minecraft:goat_horn",
+          "minecraft:sentry_armor_trim_smithing_template"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/shipwreck_supply",
+        "known": [
+          51.098584,
+          52.298584
+        ],
+        "unknown": [
+          3.830357,
+          3.830357
+        ],
+        "pending": [
+          "minecraft:poisonous_potato",
+          "minecraft:moss_block",
+          "minecraft:pumpkin"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/shipwreck_treasure",
+        "known": [
+          97.100866
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/simple_dungeon",
+        "known": [
+          57.199085
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/spawn_bonus_chest",
+        "known": [
+          10.257002
+        ],
+        "unknown": [
+          12.439024
+        ],
+        "pending": [
+          "minecraft:oak_planks",
+          "minecraft:wooden_axe",
+          "minecraft:wooden_pickaxe",
+          "minecraft:oak_log",
+          "minecraft:spruce_log",
+          "minecraft:birch_log",
+          "minecraft:jungle_log",
+          "minecraft:acacia_log",
+          "minecraft:dark_oak_log",
+          "minecraft:mangrove_log",
+          "minecraft:stone_axe",
+          "minecraft:stone_pickaxe"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/stronghold_corridor",
+        "known": [
+          35.959894
+        ],
+        "unknown": [
+          0.1
+        ],
+        "pending": [
+          "minecraft:eye_armor_trim_smithing_template"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/stronghold_crossing",
+        "known": [
+          37.669168
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/stronghold_library",
+        "known": [
+          55.609282
+        ],
+        "unknown": [
+          1
+        ],
+        "pending": [
+          "minecraft:eye_armor_trim_smithing_template"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/underwater_ruin_big",
+        "known": [
+          37.740547
+        ],
+        "unknown": [
+          0.217391
+        ],
+        "pending": [
+          "minecraft:fishing_rod"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/underwater_ruin_small",
+        "known": [
+          36.676933
+        ],
+        "unknown": [
+          0.77381
+        ],
+        "pending": [
+          "minecraft:fishing_rod",
+          "minecraft:stone_axe"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/woodland_mansion",
+        "known": [
+          63.607105
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_armorer",
+        "known": [
+          20.285273
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_butcher",
+        "known": [
+          12.879429
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_cartographer",
+        "known": [
+          12.3705
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_desert_house",
+        "known": [
+          18.908694
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_fisher",
+        "known": [
+          12.489818
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_fletcher",
+        "known": [
+          8.808
+        ],
+        "unknown": [
+          0.521739
+        ],
+        "pending": [
+          "minecraft:egg"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_mason",
+        "known": [
+          9.731077
+        ],
+        "unknown": [
+          1.153846
+        ],
+        "pending": [
+          "minecraft:stone_bricks",
+          "minecraft:flower_pot",
+          "minecraft:yellow_dye",
+          "minecraft:smooth_stone"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_plains_house",
+        "known": [
+          18.103058
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_savanna_house",
+        "known": [
+          14.117783
+        ],
+        "unknown": [
+          3.168478
+        ],
+        "pending": [
+          "minecraft:acacia_sapling",
+          "minecraft:grass",
+          "minecraft:tall_grass",
+          "minecraft:torch"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_shepherd",
+        "known": [
+          12.851478
+        ],
+        "unknown": [
+          2.478261
+        ],
+        "pending": [
+          "minecraft:black_wool",
+          "minecraft:gray_wool",
+          "minecraft:brown_wool",
+          "minecraft:light_gray_wool",
+          "minecraft:shears"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_snowy_house",
+        "known": [
+          17.845736
+        ],
+        "unknown": [
+          4.773585
+        ],
+        "pending": [
+          "minecraft:snowball",
+          "minecraft:snow_block",
+          "minecraft:blue_ice",
+          "minecraft:furnace"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_taiga_house",
+        "known": [
+          15.212321
+        ],
+        "unknown": [
+          7.12963
+        ],
+        "pending": [
+          "minecraft:spruce_log",
+          "minecraft:sweet_berries",
+          "minecraft:spruce_sapling",
+          "minecraft:fern",
+          "minecraft:large_fern",
+          "minecraft:spruce_sign"
+        ]
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_tannery",
+        "known": [
+          15.65175
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_temple",
+        "known": [
+          32.193965
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_toolsmith",
+        "known": [
+          25.628755
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      },
+      {
+        "wrapper": "expedition:city_wrappers/minecraft/chests/village/village_weaponsmith",
+        "known": [
+          38.471564
+        ],
+        "unknown": [
+          0
+        ],
+        "pending": []
+      }
+    ],
+    "weighted": [
+      {
+        "scenario": "ordinary",
+        "floor": 0,
+        "part": "",
+        "totalWeight": 62,
+        "weights": {
+          "city": 0,
+          "rail": 0,
+          "vanilla": 62
+        },
+        "simpleDungeon": 0.483871,
+        "endCity": 0.016129,
+        "railPoolHit": 0,
+        "cityPoolHit": 0.6,
+        "anyBonusHit": 0.6,
+        "scenarios": [
+          {
+            "shipLiterature": false,
+            "known": 46.111428,
+            "unknown": 0.775699,
+            "watch": {
+              "enigmaticlegacy:astral_dust": 0.004701,
+              "enigmaticlegacy:earth_heart": 0.026852,
+              "enigmaticlegacy:etherium_ore": 0.003391,
+              "enigmaticlegacy:lore_inscriber": 0.021433,
+              "enigmaticlegacy:magnet_ring": 0.033204,
+              "enigmaticlegacy:unholy_grail": 0.004193,
+              "minecraft:diamond_boots": 0.002141,
+              "minecraft:diamond_chestplate": 0.003378,
+              "minecraft:diamond_helmet": 0.002141,
+              "minecraft:diamond_hoe": 0.003519,
+              "minecraft:diamond_leggings": 0.002141,
+              "minecraft:diamond_pickaxe": 0.002141,
+              "minecraft:diamond_shovel": 0.002141,
+              "minecraft:diamond_sword": 0.002141,
+              "minecraft:enchanted_golden_apple": 0.015765,
+              "minecraft:trident": 0.004608
+            }
+          },
+          {
+            "shipLiterature": true,
+            "known": 46.130783,
+            "unknown": 0.775699,
+            "watch": {
+              "enigmaticlegacy:astral_dust": 0.004701,
+              "enigmaticlegacy:earth_heart": 0.026852,
+              "enigmaticlegacy:etherium_ore": 0.003391,
+              "enigmaticlegacy:lore_inscriber": 0.021433,
+              "enigmaticlegacy:magnet_ring": 0.033204,
+              "enigmaticlegacy:unholy_grail": 0.004193,
+              "minecraft:diamond_boots": 0.002141,
+              "minecraft:diamond_chestplate": 0.003378,
+              "minecraft:diamond_helmet": 0.002141,
+              "minecraft:diamond_hoe": 0.003519,
+              "minecraft:diamond_leggings": 0.002141,
+              "minecraft:diamond_pickaxe": 0.002141,
+              "minecraft:diamond_shovel": 0.002141,
+              "minecraft:diamond_sword": 0.002141,
+              "minecraft:enchanted_golden_apple": 0.015765,
+              "minecraft:trident": 0.004608
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "outerFloor",
+        "floor": 4,
+        "part": "",
+        "totalWeight": 70,
+        "weights": {
+          "city": 8,
+          "rail": 0,
+          "vanilla": 62
+        },
+        "simpleDungeon": 0.428571,
+        "endCity": 0.014286,
+        "railPoolHit": 0,
+        "cityPoolHit": 0.6,
+        "anyBonusHit": 0.6,
+        "scenarios": [
+          {
+            "shipLiterature": false,
+            "known": 47.878431,
+            "unknown": 0.687048,
+            "watch": {
+              "enigmaticlegacy:astral_dust": 0.004164,
+              "enigmaticlegacy:earth_heart": 0.023783,
+              "enigmaticlegacy:etherium_ore": 0.003004,
+              "enigmaticlegacy:lore_inscriber": 0.018984,
+              "enigmaticlegacy:magnet_ring": 0.02941,
+              "enigmaticlegacy:unholy_grail": 0.003714,
+              "minecraft:diamond_boots": 0.001897,
+              "minecraft:diamond_chestplate": 0.002992,
+              "minecraft:diamond_helmet": 0.001897,
+              "minecraft:diamond_hoe": 0.003117,
+              "minecraft:diamond_leggings": 0.001897,
+              "minecraft:diamond_pickaxe": 0.001897,
+              "minecraft:diamond_shovel": 0.001897,
+              "minecraft:diamond_sword": 0.020785,
+              "minecraft:enchanted_golden_apple": 0.013964,
+              "minecraft:trident": 0.004082
+            }
+          },
+          {
+            "shipLiterature": true,
+            "known": 47.895574,
+            "unknown": 0.687048,
+            "watch": {
+              "enigmaticlegacy:astral_dust": 0.004164,
+              "enigmaticlegacy:earth_heart": 0.023783,
+              "enigmaticlegacy:etherium_ore": 0.003004,
+              "enigmaticlegacy:lore_inscriber": 0.018984,
+              "enigmaticlegacy:magnet_ring": 0.02941,
+              "enigmaticlegacy:unholy_grail": 0.003714,
+              "minecraft:diamond_boots": 0.001897,
+              "minecraft:diamond_chestplate": 0.002992,
+              "minecraft:diamond_helmet": 0.001897,
+              "minecraft:diamond_hoe": 0.003117,
+              "minecraft:diamond_leggings": 0.001897,
+              "minecraft:diamond_pickaxe": 0.001897,
+              "minecraft:diamond_shovel": 0.001897,
+              "minecraft:diamond_sword": 0.020785,
+              "minecraft:enchanted_golden_apple": 0.013964,
+              "minecraft:trident": 0.004082
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "rail",
+        "floor": 0,
+        "part": "rail_dungeon1",
+        "totalWeight": 82,
+        "weights": {
+          "city": 0,
+          "rail": 20,
+          "vanilla": 62
+        },
+        "simpleDungeon": 0.365854,
+        "endCity": 0.012195,
+        "railPoolHit": 0.182927,
+        "cityPoolHit": 0.453659,
+        "anyBonusHit": 0.636585,
+        "scenarios": [
+          {
+            "shipLiterature": false,
+            "known": 58.065958,
+            "unknown": 0.586504,
+            "watch": {
+              "enigmaticlegacy:astral_dust": 0.003554,
+              "enigmaticlegacy:earth_heart": 0.020303,
+              "enigmaticlegacy:etherium_ore": 0.002564,
+              "enigmaticlegacy:lore_inscriber": 0.016206,
+              "enigmaticlegacy:magnet_ring": 0.025106,
+              "enigmaticlegacy:unholy_grail": 0.00317,
+              "minecraft:diamond_axe": 0.031618,
+              "minecraft:diamond_boots": 0.001619,
+              "minecraft:diamond_chestplate": 0.002554,
+              "minecraft:diamond_helmet": 0.001619,
+              "minecraft:diamond_hoe": 0.002661,
+              "minecraft:diamond_leggings": 0.001619,
+              "minecraft:diamond_pickaxe": 0.001619,
+              "minecraft:diamond_shovel": 0.001619,
+              "minecraft:diamond_sword": 0.001619,
+              "minecraft:enchanted_golden_apple": 0.01192,
+              "minecraft:trident": 0.003484
+            }
+          },
+          {
+            "shipLiterature": true,
+            "known": 58.080592,
+            "unknown": 0.586504,
+            "watch": {
+              "enigmaticlegacy:astral_dust": 0.003554,
+              "enigmaticlegacy:earth_heart": 0.020303,
+              "enigmaticlegacy:etherium_ore": 0.002564,
+              "enigmaticlegacy:lore_inscriber": 0.016206,
+              "enigmaticlegacy:magnet_ring": 0.025106,
+              "enigmaticlegacy:unholy_grail": 0.00317,
+              "minecraft:diamond_axe": 0.031618,
+              "minecraft:diamond_boots": 0.001619,
+              "minecraft:diamond_chestplate": 0.002554,
+              "minecraft:diamond_helmet": 0.001619,
+              "minecraft:diamond_hoe": 0.002661,
+              "minecraft:diamond_leggings": 0.001619,
+              "minecraft:diamond_pickaxe": 0.001619,
+              "minecraft:diamond_shovel": 0.001619,
+              "minecraft:diamond_sword": 0.001619,
+              "minecraft:enchanted_golden_apple": 0.01192,
+              "minecraft:trident": 0.003484
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "railOuterFloor",
+        "floor": -3,
+        "part": "rail_dungeon1",
+        "totalWeight": 90,
+        "weights": {
+          "city": 8,
+          "rail": 20,
+          "vanilla": 62
+        },
+        "simpleDungeon": 0.333333,
+        "endCity": 0.011111,
+        "railPoolHit": 0.166667,
+        "cityPoolHit": 0.466667,
+        "anyBonusHit": 0.633333,
+        "scenarios": [
+          {
+            "shipLiterature": false,
+            "known": 58.377669,
+            "unknown": 0.53437,
+            "watch": {
+              "enigmaticlegacy:astral_dust": 0.003238,
+              "enigmaticlegacy:earth_heart": 0.018498,
+              "enigmaticlegacy:etherium_ore": 0.002336,
+              "enigmaticlegacy:lore_inscriber": 0.014765,
+              "enigmaticlegacy:magnet_ring": 0.022874,
+              "enigmaticlegacy:unholy_grail": 0.002889,
+              "minecraft:diamond_axe": 0.028807,
+              "minecraft:diamond_boots": 0.001475,
+              "minecraft:diamond_chestplate": 0.002327,
+              "minecraft:diamond_helmet": 0.001475,
+              "minecraft:diamond_hoe": 0.002424,
+              "minecraft:diamond_leggings": 0.001475,
+              "minecraft:diamond_pickaxe": 0.001475,
+              "minecraft:diamond_shovel": 0.001475,
+              "minecraft:diamond_sword": 0.016166,
+              "minecraft:enchanted_golden_apple": 0.010861,
+              "minecraft:trident": 0.003175
+            }
+          },
+          {
+            "shipLiterature": true,
+            "known": 58.391002,
+            "unknown": 0.53437,
+            "watch": {
+              "enigmaticlegacy:astral_dust": 0.003238,
+              "enigmaticlegacy:earth_heart": 0.018498,
+              "enigmaticlegacy:etherium_ore": 0.002336,
+              "enigmaticlegacy:lore_inscriber": 0.014765,
+              "enigmaticlegacy:magnet_ring": 0.022874,
+              "enigmaticlegacy:unholy_grail": 0.002889,
+              "minecraft:diamond_axe": 0.028807,
+              "minecraft:diamond_boots": 0.001475,
+              "minecraft:diamond_chestplate": 0.002327,
+              "minecraft:diamond_helmet": 0.001475,
+              "minecraft:diamond_hoe": 0.002424,
+              "minecraft:diamond_leggings": 0.001475,
+              "minecraft:diamond_pickaxe": 0.001475,
+              "minecraft:diamond_shovel": 0.001475,
+              "minecraft:diamond_sword": 0.016166,
+              "minecraft:enchanted_golden_apple": 0.010861,
+              "minecraft:trident": 0.003175
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "crossSampleWatch": [
+    {
+      "item": "enigmaticlegacy:earth_heart",
+      "value": 40,
+      "tier": "endgame",
+      "samples": [
+        "overworld_dungeon",
+        "overworld_mineshaft",
+        "overworld_desert_pyramid"
+      ]
+    },
+    {
+      "item": "enigmaticlegacy:unholy_grail",
+      "value": 40,
+      "tier": "endgame",
+      "samples": [
+        "overworld_dungeon",
+        "overworld_mineshaft",
+        "overworld_desert_pyramid"
+      ]
+    },
+    {
+      "item": "minecraft:enchanted_golden_apple",
+      "value": 30,
+      "tier": "late",
+      "samples": [
+        "overworld_dungeon",
+        "overworld_mineshaft",
+        "overworld_desert_pyramid",
+        "nether_bastion_treasure"
+      ]
+    },
+    {
+      "item": "silentgear:crimson_steel_ingot",
+      "value": 20,
+      "tier": "late",
+      "samples": [
+        "nether_fortress",
+        "nether_bastion_treasure"
+      ]
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "value": 20,
+      "tier": "late",
+      "samples": [
+        "nether_bastion_treasure",
+        "end_city"
+      ]
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "value": 18,
+      "tier": "late",
+      "samples": [
+        "nether_bastion_treasure",
+        "end_city"
+      ]
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "value": 16,
+      "tier": "late",
+      "samples": [
+        "nether_bastion_treasure",
+        "end_city"
+      ]
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "value": 16,
+      "tier": "late",
+      "samples": [
+        "nether_bastion_treasure",
+        "end_city"
+      ]
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "value": 14,
+      "tier": "late",
+      "samples": [
+        "nether_bastion_treasure",
+        "end_city"
+      ]
+    },
+    {
+      "item": "enigmaticlegacy:magnet_ring",
+      "value": 12,
+      "tier": "late",
+      "samples": [
+        "overworld_dungeon",
+        "overworld_mineshaft",
+        "overworld_desert_pyramid"
+      ]
+    },
+    {
+      "item": "enigmaticlegacy:lore_inscriber",
+      "value": 12,
+      "tier": "late",
+      "samples": [
+        "overworld_dungeon",
+        "overworld_mineshaft",
+        "overworld_desert_pyramid",
+        "end_city"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "overworld_dungeon",
+      "label": "主世界·普通地牢",
+      "table": "minecraft:chests/simple_dungeon",
+      "dimension": "overworld",
+      "role": "full",
+      "danger": "low",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "minecraft:overworld",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.35,
+        "gemRequest": 0.25,
+        "elVanillaChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 51.391085,
+      "supplementValue": 0,
+      "knownValue": 51.391085,
+      "unknownCount": 0,
+      "totalDistinct": 44,
+      "bySource": {
+        "base": {
+          "knownValue": 37.441085,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 13.95,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.044995,
+          "expected": 0.045455,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:unholy_grail",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.006484,
+          "expected": 0.006494,
+          "restricted": true
+        },
+        {
+          "item": "minecraft:enchanted_golden_apple",
+          "value": 30,
+          "tier": "late",
+          "atLeastOnce": 0.030689,
+          "expected": 0.031008,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:magnet_ring",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.051348,
+          "expected": 0.051948,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:lore_inscriber",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.032233,
+          "expected": 0.032468,
+          "restricted": false
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.044995
+        },
+        {
+          "item": "minecraft:enchanted_golden_apple",
+          "value": 30,
+          "tier": "late",
+          "atLeastOnce": 0.030689
+        },
+        {
+          "item": "minecraft:diamond_horse_armor",
+          "value": 10,
+          "tier": "late",
+          "atLeastOnce": 0.075536
+        },
+        {
+          "item": "enigmaticlegacy:magnet_ring",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.051348
+        },
+        {
+          "item": "enigmaticlegacy:unholy_grail",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.006484
+        }
+      ],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "minecraft:gunpowder",
+          "expected": 3.375,
+          "atLeastOnce": 0.578125,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 6.75
+        },
+        {
+          "item": "minecraft:string",
+          "expected": 3.375,
+          "atLeastOnce": 0.578125,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 6.75
+        },
+        {
+          "item": "minecraft:bone",
+          "expected": 3.375,
+          "atLeastOnce": 0.578125,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.375
+        },
+        {
+          "item": "minecraft:rotten_flesh",
+          "expected": 3.375,
+          "atLeastOnce": 0.578125,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.375
+        },
+        {
+          "item": "minecraft:redstone",
+          "expected": 0.75,
+          "atLeastOnce": 0.266108,
+          "value": 3,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.25
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 0.5,
+          "atLeastOnce": 0.18463,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 0.324675,
+          "atLeastOnce": 0.126122,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.948052
+        },
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "expected": 0.045455,
+          "atLeastOnce": 0.044995,
+          "value": 40,
+          "tier": "endgame",
+          "restricted": true,
+          "flags": [],
+          "contribution": 1.818182
+        },
+        {
+          "item": "minecraft:pumpkin_pie",
+          "expected": 1.623377,
+          "atLeastOnce": 0.156481,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.623377
+        },
+        {
+          "item": "minecraft:slime_ball",
+          "expected": 0.779221,
+          "atLeastOnce": 0.126122,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.558442
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "overworld_mineshaft",
+      "label": "主世界·废弃矿井",
+      "table": "minecraft:chests/abandoned_mineshaft",
+      "dimension": "overworld",
+      "role": "full",
+      "danger": "low",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "minecraft:overworld",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.35,
+        "gemRequest": 0.25,
+        "elVanillaChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 37.800604,
+      "supplementValue": 0,
+      "knownValue": 37.800604,
+      "unknownCount": 19.166327,
+      "totalDistinct": 39,
+      "bySource": {
+        "base": {
+          "knownValue": 23.850604,
+          "unknownCount": 19.166327
+        },
+        "enigmaticlegacy": {
+          "knownValue": 13.95,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.044995,
+          "expected": 0.045455,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:unholy_grail",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.006484,
+          "expected": 0.006494,
+          "restricted": true
+        },
+        {
+          "item": "minecraft:enchanted_golden_apple",
+          "value": 30,
+          "tier": "late",
+          "atLeastOnce": 0.014085,
+          "expected": 0.014085,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:magnet_ring",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.051348,
+          "expected": 0.051948,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:lore_inscriber",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.032233,
+          "expected": 0.032468,
+          "restricted": false
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.044995
+        },
+        {
+          "item": "enigmaticlegacy:magnet_ring",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.051348
+        },
+        {
+          "item": "minecraft:enchanted_golden_apple",
+          "value": 30,
+          "tier": "late",
+          "atLeastOnce": 0.014085
+        },
+        {
+          "item": "enigmaticlegacy:unholy_grail",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.006484
+        }
+      ],
+      "unpriced": [
+        "minecraft:torch",
+        "minecraft:rail",
+        "minecraft:glow_berries",
+        "minecraft:powered_rail",
+        "minecraft:detector_rail",
+        "minecraft:activator_rail"
+      ],
+      "pending": [
+        {
+          "item": "minecraft:torch",
+          "expected": 7.65,
+          "atLeastOnce": 0.657
+        },
+        {
+          "item": "minecraft:rail",
+          "expected": 7.2,
+          "atLeastOnce": 0.784
+        },
+        {
+          "item": "minecraft:glow_berries",
+          "expected": 2.066327,
+          "atLeastOnce": 0.386885
+        },
+        {
+          "item": "minecraft:powered_rail",
+          "expected": 0.75,
+          "atLeastOnce": 0.271
+        },
+        {
+          "item": "minecraft:detector_rail",
+          "expected": 0.75,
+          "atLeastOnce": 0.271
+        },
+        {
+          "item": "minecraft:activator_rail",
+          "expected": 0.75,
+          "atLeastOnce": 0.271
+        }
+      ],
+      "flaggedEntries": [
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "minecraft:lapis_lazuli",
+          "expected": 0.994898,
+          "atLeastOnce": 0.144603,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.979592
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 0.918367,
+          "atLeastOnce": 0.273149,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.673469
+        },
+        {
+          "item": "minecraft:coal",
+          "expected": 1.683673,
+          "atLeastOnce": 0.273149,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.367347
+        },
+        {
+          "item": "minecraft:redstone",
+          "expected": 0.994898,
+          "atLeastOnce": 0.144603,
+          "value": 3,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.984694
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 0.324675,
+          "atLeastOnce": 0.126122,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.948052
+        },
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 0.306122,
+          "atLeastOnce": 0.144603,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.836735
+        },
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "expected": 0.045455,
+          "atLeastOnce": 0.044995,
+          "value": 40,
+          "tier": "endgame",
+          "restricted": true,
+          "flags": [],
+          "contribution": 1.818182
+        },
+        {
+          "item": "minecraft:pumpkin_pie",
+          "expected": 1.623377,
+          "atLeastOnce": 0.156481,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.623377
+        },
+        {
+          "item": "minecraft:slime_ball",
+          "expected": 0.779221,
+          "atLeastOnce": 0.126122,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.558442
+        },
+        {
+          "item": "minecraft:diamond",
+          "expected": 0.137755,
+          "atLeastOnce": 0.088761,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.377551
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "overworld_desert_pyramid",
+      "label": "主世界·沙漠神殿",
+      "table": "minecraft:chests/desert_pyramid",
+      "dimension": "overworld",
+      "role": "full",
+      "danger": "mid",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "minecraft:overworld",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.35,
+        "gemRequest": 0.25,
+        "elVanillaChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 54.761524,
+      "supplementValue": 3.832266,
+      "knownValue": 58.59379,
+      "unknownCount": 0,
+      "totalDistinct": 38,
+      "bySource": {
+        "base": {
+          "knownValue": 44.570197,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 14.023593,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.044995,
+          "expected": 0.045455,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:unholy_grail",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.006484,
+          "expected": 0.006494,
+          "restricted": true
+        },
+        {
+          "item": "minecraft:enchanted_golden_apple",
+          "value": 30,
+          "tier": "late",
+          "atLeastOnce": 0.025615,
+          "expected": 0.025862,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:magnet_ring",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.051348,
+          "expected": 0.051948,
+          "restricted": true
+        },
+        {
+          "item": "enigmaticlegacy:lore_inscriber",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.032233,
+          "expected": 0.032468,
+          "restricted": false
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.044995
+        },
+        {
+          "item": "minecraft:enchanted_golden_apple",
+          "value": 30,
+          "tier": "late",
+          "atLeastOnce": 0.025615
+        },
+        {
+          "item": "minecraft:diamond_horse_armor",
+          "value": 10,
+          "tier": "late",
+          "atLeastOnce": 0.063124
+        },
+        {
+          "item": "enigmaticlegacy:magnet_ring",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.051348
+        },
+        {
+          "item": "enigmaticlegacy:unholy_grail",
+          "value": 40,
+          "tier": "endgame",
+          "atLeastOnce": 0.006484
+        }
+      ],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:bow",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "enigmaticlegacy:common_potion",
+          [
+            "potion"
+          ]
+        ],
+        [
+          "minecraft:book",
+          [
+            "enchant_randomly"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "minecraft:gunpowder",
+          "expected": 3.6,
+          "atLeastOnce": 0.5904,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 7.2
+        },
+        {
+          "item": "minecraft:string",
+          "expected": 3.6,
+          "atLeastOnce": 0.5904,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 7.2
+        },
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 0.872845,
+          "atLeastOnce": 0.180476,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 5.237069
+        },
+        {
+          "item": "minecraft:bone",
+          "expected": 5.216379,
+          "atLeastOnce": 0.707795,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 5.216379
+        },
+        {
+          "item": "minecraft:rotten_flesh",
+          "expected": 5.216379,
+          "atLeastOnce": 0.707795,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 5.216379
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 0.712606,
+          "atLeastOnce": 0.283836,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 4.275638
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 0.581897,
+          "atLeastOnce": 0.180476,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.327586
+        },
+        {
+          "item": "minecraft:dune_armor_trim_smithing_template",
+          "expected": 0.285714,
+          "atLeastOnce": 0.142857,
+          "value": 8,
+          "tier": "unclassified",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.285714
+        },
+        {
+          "item": "enigmaticlegacy:earth_heart",
+          "expected": 0.045455,
+          "atLeastOnce": 0.044995,
+          "value": 40,
+          "tier": "endgame",
+          "restricted": true,
+          "flags": [],
+          "contribution": 1.818182
+        },
+        {
+          "item": "minecraft:pumpkin_pie",
+          "expected": 1.623377,
+          "atLeastOnce": 0.156481,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.623377
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "overworld_stronghold_library",
+      "label": "主世界·要塞图书馆",
+      "table": "minecraft:chests/stronghold_library",
+      "dimension": "overworld",
+      "role": "full",
+      "danger": "mid",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "minecraft:overworld",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.35,
+        "gemRequest": 0.25,
+        "elVanillaChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 39.416667,
+      "supplementValue": 10.384615,
+      "knownValue": 49.801282,
+      "unknownCount": 1,
+      "totalDistinct": 8,
+      "bySource": {
+        "base": {
+          "knownValue": 16.384615,
+          "unknownCount": 1
+        },
+        "enigmaticlegacy": {
+          "knownValue": 33.416667,
+          "unknownCount": 0
+        }
+      },
+      "watch": [],
+      "overLevel": [],
+      "unpriced": [
+        "minecraft:eye_armor_trim_smithing_template"
+      ],
+      "pending": [
+        {
+          "item": "minecraft:eye_armor_trim_smithing_template",
+          "expected": 1,
+          "atLeastOnce": 1
+        }
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:book",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "enigmaticlegacy:tattered_tome",
+          [
+            "revelation"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "enigmaticlegacy:thicc_scroll",
+          "expected": 6.666667,
+          "atLeastOnce": 0.925926,
+          "value": 4,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 26.666667
+        },
+        {
+          "item": "minecraft:paper",
+          "expected": 10.384615,
+          "atLeastOnce": 0.891983,
+          "value": 1,
+          "tier": "unclassified",
+          "restricted": false,
+          "flags": [],
+          "contribution": 10.384615
+        },
+        {
+          "item": "minecraft:book",
+          "expected": 5.769231,
+          "atLeastOnce": 0.965542,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": 5.769231
+        },
+        {
+          "item": "enigmaticlegacy:lore_fragment",
+          "expected": 1.25,
+          "atLeastOnce": 0.62963,
+          "value": 3,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.75
+        },
+        {
+          "item": "enigmaticlegacy:tattered_tome",
+          "expected": 0.75,
+          "atLeastOnce": 0.375,
+          "value": 4,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [
+            "revelation"
+          ],
+          "contribution": 3
+        },
+        {
+          "item": "minecraft:map",
+          "expected": 0.115385,
+          "atLeastOnce": 0.108858,
+          "value": 1,
+          "tier": "cosmetic",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.115385
+        },
+        {
+          "item": "minecraft:compass",
+          "expected": 0.115385,
+          "atLeastOnce": 0.108858,
+          "value": 1,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.115385
+        },
+        {
+          "item": "minecraft:eye_armor_trim_smithing_template",
+          "expected": 1,
+          "atLeastOnce": 1,
+          "value": null,
+          "tier": "unknown",
+          "restricted": null,
+          "flags": [],
+          "contribution": null
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "nether_fortress",
+      "label": "下界·下界要塞",
+      "table": "minecraft:chests/nether_bridge",
+      "dimension": "nether",
+      "role": "full",
+      "danger": "mid",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "minecraft:the_nether",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.35,
+        "gemRequest": 0.25,
+        "elVanillaChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 59.519815,
+      "supplementValue": 0,
+      "knownValue": 59.519815,
+      "unknownCount": 0,
+      "totalDistinct": 31,
+      "bySource": {
+        "base": {
+          "knownValue": 23.49589,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 15.534567,
+          "unknownCount": 0
+        },
+        "silentgear": {
+          "knownValue": 20.489358,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "silentgear:crimson_steel_ingot",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.014106,
+          "expected": 0.014151,
+          "restricted": true
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "minecraft:diamond_horse_armor",
+          "value": 10,
+          "tier": "late",
+          "atLeastOnce": 0.117773
+        },
+        {
+          "item": "silentgear:crimson_steel_ingot",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.014106
+        }
+      ],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [
+        [
+          "enigmaticlegacy:withered_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:golden_sword",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:golden_pickaxe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:golden_axe",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:golden_shovel",
+          [
+            "damage",
+            "enchant"
+          ]
+        ],
+        [
+          "minecraft:potion",
+          [
+            "potion"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "silentgear:crimson_iron_ingot",
+          "expected": 1.238208,
+          "atLeastOnce": 0.440771,
+          "value": 8,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 9.90566
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 1.281646,
+          "atLeastOnce": 0.266784,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 7.689873
+        },
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 1.232877,
+          "atLeastOnce": 0.489564,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 7.39726
+        },
+        {
+          "item": "minecraft:diamond",
+          "expected": 0.410959,
+          "atLeastOnce": 0.19037,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 4.109589
+        },
+        {
+          "item": "silentgear:blaze_gold_nugget",
+          "expected": 3.714623,
+          "atLeastOnce": 0.440771,
+          "value": 1,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.714623
+        },
+        {
+          "item": "silentgear:netherwood_sapling",
+          "expected": 1.097561,
+          "atLeastOnce": 0.612731,
+          "value": 3,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.292683
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 0.616438,
+          "atLeastOnce": 0.19037,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.465753
+        },
+        {
+          "item": "minecraft:wither_rose",
+          "expected": 0.593354,
+          "atLeastOnce": 0.224824,
+          "value": 4,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.373418
+        },
+        {
+          "item": "silentgear:blaze_gold_ingot",
+          "expected": 0.212264,
+          "atLeastOnce": 0.202252,
+          "value": 10,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.122642
+        },
+        {
+          "item": "minecraft:nether_wart",
+          "expected": 1.027397,
+          "atLeastOnce": 0.19037,
+          "value": 2,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.054795
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "nether_bastion_treasure",
+      "label": "下界·堡垒宝藏",
+      "table": "minecraft:chests/bastion_treasure",
+      "dimension": "nether",
+      "role": "full",
+      "danger": "high",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "minecraft:the_nether",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.35,
+        "gemRequest": 0.25,
+        "elVanillaChestPrefix": true,
+        "elEndCityFirstFlag": false,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 125.145602,
+      "supplementValue": 80.694444,
+      "knownValue": 205.840046,
+      "unknownCount": 11.472063,
+      "totalDistinct": 29,
+      "bySource": {
+        "base": {
+          "knownValue": 152.083333,
+          "unknownCount": 11.257778
+        },
+        "enigmaticlegacy": {
+          "knownValue": 7.730769,
+          "unknownCount": 0
+        },
+        "silentgear": {
+          "knownValue": 46.025943,
+          "unknownCount": 0.214286
+        }
+      },
+      "watch": [
+        {
+          "item": "minecraft:gold_block",
+          "value": 54,
+          "tier": "unclassified",
+          "atLeastOnce": 0.336686,
+          "expected": 1.361111,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:enchanted_golden_apple",
+          "value": 30,
+          "tier": "late",
+          "atLeastOnce": 0.058808,
+          "expected": 0.06,
+          "restricted": true
+        },
+        {
+          "item": "minecraft:diamond_chestplate",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.295031,
+          "expected": 0.33,
+          "restricted": false
+        },
+        {
+          "item": "silentgear:crimson_steel_ingot",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.014106,
+          "expected": 0.014151,
+          "restricted": true
+        },
+        {
+          "item": "minecraft:diamond_leggings",
+          "value": 18,
+          "tier": "late",
+          "atLeastOnce": 0.295031,
+          "expected": 0.33,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_sword",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.318528,
+          "expected": 0.36,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_helmet",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.295031,
+          "expected": 0.33,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_boots",
+          "value": 14,
+          "tier": "late",
+          "atLeastOnce": 0.295031,
+          "expected": 0.33,
+          "restricted": false
+        },
+        {
+          "item": "enigmaticlegacy:darkest_scroll",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.5,
+          "expected": 0.5,
+          "restricted": true
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "minecraft:diamond_chestplate",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.295031
+        },
+        {
+          "item": "enigmaticlegacy:darkest_scroll",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.5
+        },
+        {
+          "item": "minecraft:diamond_leggings",
+          "value": 18,
+          "tier": "late",
+          "atLeastOnce": 0.295031
+        },
+        {
+          "item": "minecraft:diamond_sword",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.318528
+        },
+        {
+          "item": "minecraft:diamond_helmet",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.295031
+        },
+        {
+          "item": "minecraft:diamond_boots",
+          "value": 14,
+          "tier": "late",
+          "atLeastOnce": 0.295031
+        },
+        {
+          "item": "minecraft:enchanted_golden_apple",
+          "value": 30,
+          "tier": "late",
+          "atLeastOnce": 0.058808
+        },
+        {
+          "item": "silentgear:crimson_steel_ingot",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.014106
+        }
+      ],
+      "unpriced": [
+        "minecraft:gilded_blackstone",
+        "minecraft:magma_cream",
+        "minecraft:crying_obsidian",
+        "minecraft:iron_block",
+        "minecraft:netherite_upgrade_smithing_template",
+        "minecraft:ancient_debris",
+        "minecraft:netherite_ingot",
+        "minecraft:netherite_scrap",
+        "silentgear:crimson_steel_dust",
+        "minecraft:snout_armor_trim_smithing_template"
+      ],
+      "pending": [
+        {
+          "item": "minecraft:gilded_blackstone",
+          "expected": 3.888889,
+          "atLeastOnce": 0.336686
+        },
+        {
+          "item": "minecraft:magma_cream",
+          "expected": 2.138889,
+          "atLeastOnce": 0.336686
+        },
+        {
+          "item": "minecraft:crying_obsidian",
+          "expected": 1.555556,
+          "atLeastOnce": 0.336686
+        },
+        {
+          "item": "minecraft:iron_block",
+          "expected": 1.361111,
+          "atLeastOnce": 0.336686
+        },
+        {
+          "item": "minecraft:netherite_upgrade_smithing_template",
+          "expected": 1,
+          "atLeastOnce": 1
+        },
+        {
+          "item": "minecraft:ancient_debris",
+          "expected": 0.54,
+          "atLeastOnce": 0.363944
+        },
+        {
+          "item": "minecraft:netherite_ingot",
+          "expected": 0.45,
+          "atLeastOnce": 0.385875
+        },
+        {
+          "item": "minecraft:netherite_scrap",
+          "expected": 0.24,
+          "atLeastOnce": 0.221312
+        },
+        {
+          "item": "silentgear:crimson_steel_dust",
+          "expected": 0.214286,
+          "atLeastOnce": 0.142857
+        },
+        {
+          "item": "minecraft:snout_armor_trim_smithing_template",
+          "expected": 0.083333,
+          "atLeastOnce": 0.083333
+        }
+      ],
+      "flaggedEntries": [
+        [
+          "minecraft:diamond_chestplate",
+          [
+            "enchant_randomly",
+            "set_damage"
+          ]
+        ],
+        [
+          "minecraft:diamond_leggings",
+          [
+            "enchant_randomly",
+            "set_damage"
+          ]
+        ],
+        [
+          "minecraft:diamond_sword",
+          [
+            "enchant_randomly",
+            "set_damage"
+          ]
+        ],
+        [
+          "minecraft:diamond_helmet",
+          [
+            "enchant_randomly",
+            "set_damage"
+          ]
+        ],
+        [
+          "minecraft:diamond_boots",
+          [
+            "enchant_randomly",
+            "set_damage"
+          ]
+        ],
+        [
+          "enigmaticlegacy:withered_tome",
+          [
+            "revelation"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "minecraft:gold_block",
+          "expected": 1.361111,
+          "atLeastOnce": 0.336686,
+          "value": 54,
+          "tier": "unclassified",
+          "restricted": false,
+          "flags": [],
+          "contribution": 73.5
+        },
+        {
+          "item": "silentgear:blaze_gold_ingot",
+          "expected": 3.212264,
+          "atLeastOnce": 0.886036,
+          "value": 10,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 32.122642
+        },
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 2.333333,
+          "atLeastOnce": 0.336686,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 14
+        },
+        {
+          "item": "minecraft:quartz",
+          "expected": 6.027778,
+          "atLeastOnce": 0.336686,
+          "value": 2,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 12.055556
+        },
+        {
+          "item": "silentgear:crimson_iron_ingot",
+          "expected": 1.238208,
+          "atLeastOnce": 0.440771,
+          "value": 8,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 9.90566
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 2.333333,
+          "atLeastOnce": 0.336686,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 9.333333
+        },
+        {
+          "item": "minecraft:spectral_arrow",
+          "expected": 7.194444,
+          "atLeastOnce": 0.336686,
+          "value": 1,
+          "tier": "unclassified",
+          "restricted": false,
+          "flags": [],
+          "contribution": 7.194444
+        },
+        {
+          "item": "minecraft:diamond_chestplate",
+          "expected": 0.33,
+          "atLeastOnce": 0.295031,
+          "value": 20,
+          "tier": "late",
+          "restricted": false,
+          "flags": [
+            "enchant_randomly",
+            "set_damage"
+          ],
+          "contribution": 6.6
+        },
+        {
+          "item": "minecraft:diamond",
+          "expected": 0.6,
+          "atLeastOnce": 0.142625,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 6
+        },
+        {
+          "item": "enigmaticlegacy:darkest_scroll",
+          "expected": 0.5,
+          "atLeastOnce": 0.5,
+          "value": 12,
+          "tier": "late",
+          "restricted": true,
+          "flags": [],
+          "contribution": 6
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "end_city",
+      "label": "末地·末地城",
+      "table": "minecraft:chests/end_city_treasure",
+      "dimension": "end",
+      "role": "full",
+      "danger": "endgame",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "minecraft:the_end",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.35,
+        "gemRequest": 0.25,
+        "elVanillaChestPrefix": true,
+        "elEndCityFirstFlag": true,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 98.90913,
+      "supplementValue": 0,
+      "knownValue": 98.90913,
+      "unknownCount": 0,
+      "totalDistinct": 41,
+      "bySource": {
+        "base": {
+          "knownValue": 68.462745,
+          "unknownCount": 0
+        },
+        "enigmaticlegacy": {
+          "knownValue": 30.446385,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "enigmaticlegacy:astral_dust",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.29146,
+          "expected": 0.78317,
+          "restricted": true
+        },
+        {
+          "item": "minecraft:diamond_chestplate",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.132758,
+          "expected": 0.141176,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_leggings",
+          "value": 18,
+          "tier": "late",
+          "atLeastOnce": 0.132758,
+          "expected": 0.141176,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_sword",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.132758,
+          "expected": 0.141176,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_helmet",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.132758,
+          "expected": 0.141176,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_pickaxe",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.132758,
+          "expected": 0.141176,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_boots",
+          "value": 14,
+          "tier": "late",
+          "atLeastOnce": 0.132758,
+          "expected": 0.141176,
+          "restricted": false
+        },
+        {
+          "item": "minecraft:diamond_shovel",
+          "value": 14,
+          "tier": "late",
+          "atLeastOnce": 0.132758,
+          "expected": 0.141176,
+          "restricted": false
+        },
+        {
+          "item": "enigmaticlegacy:etherium_ore",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.210264,
+          "expected": 0.331695,
+          "restricted": false
+        },
+        {
+          "item": "enigmaticlegacy:lore_inscriber",
+          "value": 12,
+          "tier": "late",
+          "atLeastOnce": 0.036553,
+          "expected": 0.036855,
+          "restricted": false
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "enigmaticlegacy:astral_dust",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.29146
+        },
+        {
+          "item": "minecraft:diamond_chestplate",
+          "value": 20,
+          "tier": "late",
+          "atLeastOnce": 0.132758
+        },
+        {
+          "item": "minecraft:diamond_leggings",
+          "value": 18,
+          "tier": "late",
+          "atLeastOnce": 0.132758
+        },
+        {
+          "item": "minecraft:diamond_sword",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.132758
+        },
+        {
+          "item": "minecraft:diamond_helmet",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.132758
+        },
+        {
+          "item": "minecraft:diamond_pickaxe",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.132758
+        },
+        {
+          "item": "minecraft:diamond_boots",
+          "value": 14,
+          "tier": "late",
+          "atLeastOnce": 0.132758
+        },
+        {
+          "item": "minecraft:diamond_shovel",
+          "value": 14,
+          "tier": "late",
+          "atLeastOnce": 0.132758
+        },
+        {
+          "item": "minecraft:diamond_horse_armor",
+          "value": 10,
+          "tier": "late",
+          "atLeastOnce": 0.046101
+        }
+      ],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [
+        [
+          "minecraft:diamond_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_sword",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_pickaxe",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:diamond_shovel",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "enigmaticlegacy:corrupted_tome",
+          [
+            "revelation"
+          ]
+        ],
+        [
+          "minecraft:iron_chestplate",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_leggings",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_sword",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_helmet",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_pickaxe",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_boots",
+          [
+            "enchant_with_levels"
+          ]
+        ],
+        [
+          "minecraft:iron_shovel",
+          [
+            "enchant_with_levels"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 3.176471,
+          "atLeastOnce": 0.522519,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 19.058824
+        },
+        {
+          "item": "enigmaticlegacy:astral_dust",
+          "expected": 0.78317,
+          "atLeastOnce": 0.29146,
+          "value": 20,
+          "tier": "late",
+          "restricted": true,
+          "flags": [],
+          "contribution": 15.663391
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 2.823529,
+          "atLeastOnce": 0.384327,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 11.294118
+        },
+        {
+          "item": "minecraft:diamond",
+          "expected": 1.058824,
+          "atLeastOnce": 0.212448,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 10.588235
+        },
+        {
+          "item": "enigmaticlegacy:etherium_ore",
+          "expected": 0.331695,
+          "atLeastOnce": 0.210264,
+          "value": 12,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.980344
+        },
+        {
+          "item": "minecraft:diamond_chestplate",
+          "expected": 0.141176,
+          "atLeastOnce": 0.132758,
+          "value": 20,
+          "tier": "late",
+          "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": 2.823529
+        },
+        {
+          "item": "minecraft:diamond_leggings",
+          "expected": 0.141176,
+          "atLeastOnce": 0.132758,
+          "value": 18,
+          "tier": "late",
+          "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": 2.541176
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 0.376471,
+          "atLeastOnce": 0.090332,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.258824
+        },
+        {
+          "item": "minecraft:diamond_sword",
+          "expected": 0.141176,
+          "atLeastOnce": 0.132758,
+          "value": 16,
+          "tier": "late",
+          "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": 2.258824
+        },
+        {
+          "item": "minecraft:diamond_helmet",
+          "expected": 0.141176,
+          "atLeastOnce": 0.132758,
+          "value": 16,
+          "tier": "late",
+          "restricted": false,
+          "flags": [
+            "enchant_with_levels"
+          ],
+          "contribution": 2.258824
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "lostcity_base",
+      "label": "失落城市·城市箱基础表",
+      "table": "lostcities:chests/lostcitychest",
+      "dimension": "host",
+      "role": "base",
+      "danger": "mid",
+      "complete": true,
+      "context": {
+        "scope": "component_only"
+      },
+      "phaseOneKnown": 55.764706,
+      "supplementValue": 0,
+      "knownValue": 55.764706,
+      "unknownCount": 0,
+      "totalDistinct": 4,
+      "bySource": {
+        "base": {
+          "knownValue": 55.764706,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "minecraft:diamond_sword",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.165272,
+          "expected": 0.176471,
+          "restricted": false
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "minecraft:diamond_sword",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.165272
+        }
+      ],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [],
+      "topItems": [
+        {
+          "item": "minecraft:diamond",
+          "expected": 2.647059,
+          "atLeastOnce": 0.633912,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 26.470588
+        },
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 2.647059,
+          "atLeastOnce": 0.633912,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 15.882353
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 1.764706,
+          "atLeastOnce": 0.633912,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 10.588235
+        },
+        {
+          "item": "minecraft:diamond_sword",
+          "expected": 0.176471,
+          "atLeastOnce": 0.165272,
+          "value": 16,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.823529
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "lostcity_bonus",
+      "label": "失落城市·城市额外补给",
+      "table": "expedition:city_bonus",
+      "dimension": "host",
+      "role": "bonus",
+      "danger": "na",
+      "complete": true,
+      "context": {
+        "scope": "component_only"
+      },
+      "phaseOneKnown": 5.808,
+      "supplementValue": 0,
+      "knownValue": 5.808,
+      "unknownCount": 0,
+      "totalDistinct": 7,
+      "bySource": {
+        "expedition:city_bonus": {
+          "knownValue": 5.808,
+          "unknownCount": 0
+        }
+      },
+      "watch": [],
+      "overLevel": [],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [
+        [
+          "tacz:ammo",
+          [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "minecraft:copper_ingot",
+          "expected": 0.504,
+          "atLeastOnce": 0.144,
+          "value": 3,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.512
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 0.3,
+          "atLeastOnce": 0.12,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.2
+        },
+        {
+          "item": "create:zinc_ingot",
+          "expected": 0.192,
+          "atLeastOnce": 0.096,
+          "value": 5,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.96
+        },
+        {
+          "item": "tacz:ammo",
+          "expected": 0.444,
+          "atLeastOnce": 0.072,
+          "value": 2,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ],
+          "contribution": 0.888
+        },
+        {
+          "item": "create:brass_ingot",
+          "expected": 0.072,
+          "atLeastOnce": 0.048,
+          "value": 7,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.504
+        },
+        {
+          "item": "minecraft:gunpowder",
+          "expected": 0.192,
+          "atLeastOnce": 0.096,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.384
+        },
+        {
+          "item": "immersiveengineering:ingot_steel",
+          "expected": 0.036,
+          "atLeastOnce": 0.024,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.36
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "lostcity_wrapper",
+      "label": "失落城市·城市箱（基础+补给）",
+      "table": "expedition:city_wrappers/lostcities/chests/lostcitychest",
+      "dimension": "host",
+      "role": "wrapper",
+      "danger": "mid",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "profile_dependent",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.3,
+        "gemRequest": 0.2,
+        "elVanillaChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 61.572706,
+      "supplementValue": 0,
+      "knownValue": 61.572706,
+      "unknownCount": 0,
+      "totalDistinct": 11,
+      "bySource": {
+        "base": {
+          "knownValue": 55.764706,
+          "unknownCount": 0
+        },
+        "expedition:city_bonus": {
+          "knownValue": 5.808,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "minecraft:diamond_sword",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.165272,
+          "expected": 0.176471,
+          "restricted": false
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "minecraft:diamond_sword",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.165272
+        }
+      ],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [
+        [
+          "tacz:ammo",
+          [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "minecraft:diamond",
+          "expected": 2.647059,
+          "atLeastOnce": 0.633912,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 26.470588
+        },
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 2.647059,
+          "atLeastOnce": 0.633912,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 15.882353
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 1.764706,
+          "atLeastOnce": 0.633912,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 10.588235
+        },
+        {
+          "item": "minecraft:diamond_sword",
+          "expected": 0.176471,
+          "atLeastOnce": 0.165272,
+          "value": 16,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.823529
+        },
+        {
+          "item": "minecraft:copper_ingot",
+          "expected": 0.504,
+          "atLeastOnce": 0.144,
+          "value": 3,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.512
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 0.3,
+          "atLeastOnce": 0.12,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.2
+        },
+        {
+          "item": "create:zinc_ingot",
+          "expected": 0.192,
+          "atLeastOnce": 0.096,
+          "value": 5,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.96
+        },
+        {
+          "item": "tacz:ammo",
+          "expected": 0.444,
+          "atLeastOnce": 0.072,
+          "value": 2,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ],
+          "contribution": 0.888
+        },
+        {
+          "item": "create:brass_ingot",
+          "expected": 0.072,
+          "atLeastOnce": 0.048,
+          "value": 7,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.504
+        },
+        {
+          "item": "minecraft:gunpowder",
+          "expected": 0.192,
+          "atLeastOnce": 0.096,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.384
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "raildungeon_base",
+      "label": "失落城市·铁路箱基础表",
+      "table": "lostcities:chests/raildungeonchest",
+      "dimension": "host",
+      "role": "base",
+      "danger": "mid",
+      "complete": true,
+      "context": {
+        "scope": "component_only"
+      },
+      "phaseOneKnown": 84,
+      "supplementValue": 0,
+      "knownValue": 84,
+      "unknownCount": 0,
+      "totalDistinct": 5,
+      "bySource": {
+        "base": {
+          "knownValue": 84,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "minecraft:diamond_axe",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.129632,
+          "expected": 0.136364,
+          "restricted": false
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "minecraft:diamond_axe",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.129632
+        }
+      ],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [],
+      "topItems": [
+        {
+          "item": "minecraft:diamond",
+          "expected": 3.75,
+          "atLeastOnce": 0.528318,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 37.5
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 4.431818,
+          "atLeastOnce": 0.528318,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 17.727273
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 2.386364,
+          "atLeastOnce": 0.528318,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 14.318182
+        },
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 2.045455,
+          "atLeastOnce": 0.528318,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 12.272727
+        },
+        {
+          "item": "minecraft:diamond_axe",
+          "expected": 0.136364,
+          "atLeastOnce": 0.129632,
+          "value": 16,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.181818
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "raildungeon_bonus",
+      "label": "失落城市·铁路额外补给",
+      "table": "expedition:rail_bonus",
+      "dimension": "host",
+      "role": "bonus",
+      "danger": "na",
+      "complete": true,
+      "context": {
+        "scope": "component_only"
+      },
+      "phaseOneKnown": 11.125,
+      "supplementValue": 0,
+      "knownValue": 11.125,
+      "unknownCount": 0,
+      "totalDistinct": 6,
+      "bySource": {
+        "expedition:rail_bonus": {
+          "knownValue": 11.125,
+          "unknownCount": 0
+        }
+      },
+      "watch": [],
+      "overLevel": [],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [
+        [
+          "tacz:ammo",
+          [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "immersiveengineering:ingot_steel",
+          "expected": 0.318182,
+          "atLeastOnce": 0.159091,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.181818
+        },
+        {
+          "item": "immersiveengineering:plate_steel",
+          "expected": 0.272727,
+          "atLeastOnce": 0.136364,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.727273
+        },
+        {
+          "item": "create:brass_ingot",
+          "expected": 0.272727,
+          "atLeastOnce": 0.136364,
+          "value": 7,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.909091
+        },
+        {
+          "item": "tacz:ammo",
+          "expected": 0.886364,
+          "atLeastOnce": 0.113636,
+          "value": 2,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ],
+          "contribution": 1.772727
+        },
+        {
+          "item": "minecraft:gunpowder",
+          "expected": 0.409091,
+          "atLeastOnce": 0.136364,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.818182
+        },
+        {
+          "item": "immersiveengineering:ingot_electrum",
+          "expected": 0.102273,
+          "atLeastOnce": 0.068182,
+          "value": 7,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.715909
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    },
+    {
+      "id": "raildungeon_wrapper",
+      "label": "失落城市·铁路箱（基础+补给）",
+      "table": "expedition:city_wrappers/lostcities/chests/raildungeonchest",
+      "dimension": "host",
+      "role": "wrapper",
+      "danger": "mid",
+      "complete": true,
+      "context": {
+        "scope": "root",
+        "host": "profile_dependent",
+        "conversionPerEligibleStack": 0.35,
+        "extraEquipmentRequest": 0.3,
+        "gemRequest": 0.2,
+        "elVanillaChestPrefix": false,
+        "elEndCityFirstFlag": false,
+        "elArchaeologyReplacement": false
+      },
+      "phaseOneKnown": 95.125,
+      "supplementValue": 0,
+      "knownValue": 95.125,
+      "unknownCount": 0,
+      "totalDistinct": 11,
+      "bySource": {
+        "base": {
+          "knownValue": 84,
+          "unknownCount": 0
+        },
+        "expedition:rail_bonus": {
+          "knownValue": 11.125,
+          "unknownCount": 0
+        }
+      },
+      "watch": [
+        {
+          "item": "minecraft:diamond_axe",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.129632,
+          "expected": 0.136364,
+          "restricted": false
+        }
+      ],
+      "overLevel": [
+        {
+          "item": "minecraft:diamond_axe",
+          "value": 16,
+          "tier": "late",
+          "atLeastOnce": 0.129632
+        }
+      ],
+      "unpriced": [],
+      "pending": [],
+      "flaggedEntries": [
+        [
+          "tacz:ammo",
+          [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ]
+        ]
+      ],
+      "topItems": [
+        {
+          "item": "minecraft:diamond",
+          "expected": 3.75,
+          "atLeastOnce": 0.528318,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 37.5
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "expected": 4.431818,
+          "atLeastOnce": 0.528318,
+          "value": 4,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 17.727273
+        },
+        {
+          "item": "minecraft:emerald",
+          "expected": 2.386364,
+          "atLeastOnce": 0.528318,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 14.318182
+        },
+        {
+          "item": "minecraft:gold_ingot",
+          "expected": 2.045455,
+          "atLeastOnce": 0.528318,
+          "value": 6,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 12.272727
+        },
+        {
+          "item": "immersiveengineering:ingot_steel",
+          "expected": 0.318182,
+          "atLeastOnce": 0.159091,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 3.181818
+        },
+        {
+          "item": "immersiveengineering:plate_steel",
+          "expected": 0.272727,
+          "atLeastOnce": 0.136364,
+          "value": 10,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.727273
+        },
+        {
+          "item": "minecraft:diamond_axe",
+          "expected": 0.136364,
+          "atLeastOnce": 0.129632,
+          "value": 16,
+          "tier": "late",
+          "restricted": false,
+          "flags": [],
+          "contribution": 2.181818
+        },
+        {
+          "item": "create:brass_ingot",
+          "expected": 0.272727,
+          "atLeastOnce": 0.136364,
+          "value": 7,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [],
+          "contribution": 1.909091
+        },
+        {
+          "item": "tacz:ammo",
+          "expected": 0.886364,
+          "atLeastOnce": 0.113636,
+          "value": 2,
+          "tier": "mid",
+          "restricted": false,
+          "flags": [
+            "AmmoId=tacz:556x45",
+            "AmmoId=tacz:9mm",
+            "set_nbt"
+          ],
+          "contribution": 1.772727
+        },
+        {
+          "item": "minecraft:gunpowder",
+          "expected": 0.409091,
+          "atLeastOnce": 0.136364,
+          "value": 2,
+          "tier": "early",
+          "restricted": false,
+          "flags": [],
+          "contribution": 0.818182
+        }
+      ],
+      "warnings": [],
+      "missing": [],
+      "cycles": []
+    }
+  ]
+}
