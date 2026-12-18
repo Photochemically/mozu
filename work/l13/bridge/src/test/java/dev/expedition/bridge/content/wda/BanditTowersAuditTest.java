@@ -34,7 +34,7 @@ class BanditTowersAuditTest {
     }
     private static boolean overlaps(Placed a,Placed b){var x=a.bounds();var y=b.bounds();return x.minX()<=y.maxX()&&x.maxX()>=y.minX()
             &&x.minY()<=y.maxY()&&x.maxY()>=y.minY()&&x.minZ()<=y.maxZ()&&x.maxZ()>=y.minZ();}
-    private static List<Placed> assemble(Map<String,Template> templates,Rotation rotation,int variant,int root){
+    static List<Placed> assemble(Map<String,Template> templates,Rotation rotation,int variant,int root){
         var first=new Placed(templates.get("crossing_"+root),new BlockPos(-113,134,221),rotation);
         var parts=new ArrayList<Placed>();parts.add(first);
         var source=joints(first.template()).stream().filter(b->b.data().getString("pool").endsWith("_bridges")).findFirst().orElseThrow();

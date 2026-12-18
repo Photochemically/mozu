@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-18 三批复核已完成离线验证。查看[可选 JEI](PROGRESS.md#jei-information-20261218)、[简中指南与初期进度](PROGRESS.md#zh-guide-20261218)、[战利品估值](PROGRESS.md#loot-valuation-20261218)。新版联动包尚未安装，实机项目并入[下次低频合测](NEXT_TASK.md)。正式掉率未改。
+2026-12-18 [B4 整栋估值进度](PROGRESS.md#b4-building-20261218)和[证据边界](work/l13/loot-valuation/building/REPORT.md)。[可选 JEI](PROGRESS.md#jei-information-20261218)、[简中指南与初期进度](PROGRESS.md#zh-guide-20261218)、[单表估值](PROGRESS.md#loot-valuation-20261218)已完成离线复核。新版联动包尚未安装，实机项目并入[下次低频合测](NEXT_TASK.md)。正式掉率未改。
 
 [WDA 缺表处理及验收门](PROGRESS.md#wda-loot-repair-20261216)接续 Silent Gear 的原件审查。合测步骤见 [三图验收](work/l13/WDA_LOOT_REPAIR.md#随建筑批次合测)。 [EL 合并复核](PROGRESS.md#enigmatic-loot-20261216)补充原版子表概率与 DD 首次展开风险。
 

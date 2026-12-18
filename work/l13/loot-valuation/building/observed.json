@@ -1,0 +1,48 @@
+{
+  "counts": {
+    "notReady": 2,
+    "unmatched": 0,
+    "partial": 10,
+    "verified": 5
+  },
+  "excludedSites": {
+    "extra": 0,
+    "changed": 0,
+    "noTable": 28,
+    "missing": 0,
+    "repeatedSeeds": 0
+  },
+  "layouts": [
+    {
+      "structure": "dungeons_arise:merchant_campsite",
+      "pieces": 45,
+      "tables": {
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map": 1,
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent": 7
+      },
+      "tiers": [
+        0,
+        1,
+        3,
+        0,
+        0
+      ]
+    },
+    {
+      "structure": "dungeons_arise:monastery",
+      "pieces": 26,
+      "tables": {
+        "dungeons_arise:chests/monastery/monastery_barrels": 5,
+        "dungeons_arise:chests/monastery/monastery_bridges": 1,
+        "dungeons_arise:chests/monastery/monastery_map": 1
+      },
+      "tiers": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}

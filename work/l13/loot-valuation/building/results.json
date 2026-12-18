@@ -1,0 +1,1508 @@
+{
+  "schema": 1,
+  "unit": "Expected base entries per execution, zero luck. Independent rolls. No final-slot guarantees.",
+  "scoring": {
+    "phase1": 158,
+    "additional": 99
+  },
+  "contexts": {
+    "wda": {
+      "scope": "table_before_modifiers",
+      "dimension": "dimdoors:dungeon_pockets",
+      "apotheosisThresholds": {
+        "conversionPerEligibleStack": 0.35,
+        "equipmentRequest": 0.3,
+        "gemRequest": 0.2,
+        "pocketEquipmentCandidates": 0,
+        "pocketGemCandidates": 13
+      },
+      "elPlayerChestPrefix": false,
+      "elEndCityFirstFlag": false,
+      "firstUnpack": "unknown"
+    },
+    "tech": "Pilot off by default. Conditional on all eligible draws being signed, never added to the baseline.",
+    "firstUnpack": "Excluded. No additional EL player chest prefix on WDA root IDs."
+  },
+  "samples": [
+    {
+      "id": "city",
+      "references": 1,
+      "phase1": 5.808,
+      "additional": 0,
+      "known": 5.808,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 5.808
+      },
+      "risks": {}
+    },
+    {
+      "id": "rail",
+      "references": 1,
+      "phase1": 11.125,
+      "additional": 0,
+      "known": 11.125,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 11.125
+      },
+      "risks": {}
+    },
+    {
+      "id": "merchant_map",
+      "references": 1,
+      "phase1": 50.920213,
+      "additional": 12.555851,
+      "known": 63.476064,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 63.476064
+      },
+      "risks": {}
+    },
+    {
+      "id": "merchant_tent",
+      "references": 1,
+      "phase1": 46.524892,
+      "additional": 5.895833,
+      "known": 52.420725,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 52.193452,
+        "enigmaticlegacy": 0.227273
+      },
+      "risks": {}
+    },
+    {
+      "id": "merchant_supply",
+      "references": 1,
+      "phase1": 3.909091,
+      "additional": 3.301136,
+      "known": 7.210227,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 7.210227
+      },
+      "risks": {}
+    },
+    {
+      "id": "bandit_supply",
+      "references": 1,
+      "phase1": 88.26662,
+      "additional": 1.184028,
+      "known": 89.450648,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 89.450648
+      },
+      "risks": {}
+    },
+    {
+      "id": "bandit_normal",
+      "references": 1,
+      "phase1": 64.152459,
+      "additional": 10.226489,
+      "known": 74.378948,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 74.009906,
+        "enigmaticlegacy": 0.369042
+      },
+      "risks": {
+        "enigmaticlegacy:earth_heart": {
+          "atLeastOne": 0.001184,
+          "expectedUnits": 0.001196
+        },
+        "enigmaticlegacy:magnet_ring": {
+          "atLeastOne": 0.001351,
+          "expectedUnits": 0.001367
+        },
+        "enigmaticlegacy:unholy_grail": {
+          "atLeastOne": 0.000171,
+          "expectedUnits": 0.000171
+        },
+        "minecraft:enchanted_golden_apple": {
+          "atLeastOne": 0.000674,
+          "expectedUnits": 0.000681
+        }
+      }
+    },
+    {
+      "id": "bandit_barrels",
+      "references": 1,
+      "phase1": 63.079919,
+      "additional": 10.823438,
+      "known": 73.903357,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 73.534315,
+        "enigmaticlegacy": 0.369042
+      },
+      "risks": {
+        "enigmaticlegacy:earth_heart": {
+          "atLeastOne": 0.001184,
+          "expectedUnits": 0.001196
+        },
+        "enigmaticlegacy:magnet_ring": {
+          "atLeastOne": 0.001351,
+          "expectedUnits": 0.001367
+        },
+        "enigmaticlegacy:unholy_grail": {
+          "atLeastOne": 0.000171,
+          "expectedUnits": 0.000171
+        },
+        "minecraft:enchanted_golden_apple": {
+          "atLeastOne": 0.000674,
+          "expectedUnits": 0.000681
+        }
+      }
+    },
+    {
+      "id": "bandit_rooms",
+      "references": 1,
+      "phase1": 64.152459,
+      "additional": 10.226489,
+      "known": 74.378948,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 74.009906,
+        "enigmaticlegacy": 0.369042
+      },
+      "risks": {
+        "enigmaticlegacy:earth_heart": {
+          "atLeastOne": 0.001184,
+          "expectedUnits": 0.001196
+        },
+        "enigmaticlegacy:magnet_ring": {
+          "atLeastOne": 0.001351,
+          "expectedUnits": 0.001367
+        },
+        "enigmaticlegacy:unholy_grail": {
+          "atLeastOne": 0.000171,
+          "expectedUnits": 0.000171
+        },
+        "minecraft:enchanted_golden_apple": {
+          "atLeastOne": 0.000674,
+          "expectedUnits": 0.000681
+        }
+      }
+    },
+    {
+      "id": "bandit_treasure",
+      "references": 1,
+      "phase1": 149.693098,
+      "additional": 3.82762,
+      "known": 153.520717,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 148.846186,
+        "enigmaticlegacy": 4.674531
+      },
+      "risks": {
+        "enigmaticlegacy:earth_heart": {
+          "atLeastOne": 0.014998,
+          "expectedUnits": 0.015152
+        },
+        "enigmaticlegacy:magnet_ring": {
+          "atLeastOne": 0.017116,
+          "expectedUnits": 0.017316
+        },
+        "enigmaticlegacy:unholy_grail": {
+          "atLeastOne": 0.002161,
+          "expectedUnits": 0.002165
+        },
+        "minecraft:diamond_chestplate": {
+          "atLeastOne": 0.168179,
+          "expectedUnits": 0.178571
+        },
+        "minecraft:enchanted_golden_apple": {
+          "atLeastOne": 0.008538,
+          "expectedUnits": 0.008621
+        }
+      }
+    },
+    {
+      "id": "plague_potions",
+      "references": 1,
+      "phase1": 91.742037,
+      "additional": 0,
+      "known": 91.742037,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 55.718113,
+        "enigmaticlegacy": 15.534567,
+        "silentgear": 20.489358
+      },
+      "risks": {
+        "minecraft:enchanted_golden_apple": {
+          "atLeastOne": 0.00924,
+          "expectedUnits": 0.009259
+        },
+        "silentgear:crimson_steel_ingot": {
+          "atLeastOne": 0.014106,
+          "expectedUnits": 0.014151
+        }
+      }
+    },
+    {
+      "id": "plague_normal",
+      "references": 1,
+      "phase1": 192.713115,
+      "additional": 1.341985,
+      "known": 194.0551,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 194.0551
+      },
+      "risks": {
+        "minecraft:diamond_chestplate": {
+          "atLeastOne": 0.29784,
+          "expectedUnits": 0.333333
+        }
+      }
+    },
+    {
+      "id": "thorn_top_treasure",
+      "references": 1,
+      "phase1": 211.974419,
+      "additional": 0,
+      "known": 211.974419,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 198.024419,
+        "enigmaticlegacy": 13.95
+      },
+      "risks": {
+        "enigmaticlegacy:earth_heart": {
+          "atLeastOne": 0.044995,
+          "expectedUnits": 0.045455
+        },
+        "enigmaticlegacy:magnet_ring": {
+          "atLeastOne": 0.051348,
+          "expectedUnits": 0.051948
+        },
+        "enigmaticlegacy:unholy_grail": {
+          "atLeastOne": 0.006484,
+          "expectedUnits": 0.006494
+        },
+        "minecraft:enchanted_golden_apple": {
+          "atLeastOne": 0.030689,
+          "expectedUnits": 0.031008
+        }
+      }
+    },
+    {
+      "id": "thorn_rooms",
+      "references": 1,
+      "phase1": 112.298701,
+      "additional": 6.621429,
+      "known": 118.92013,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 118.92013
+      },
+      "risks": {}
+    },
+    {
+      "id": "cage_room",
+      "references": 1,
+      "phase1": 83.278977,
+      "additional": 8.013889,
+      "known": 91.292866,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 91.020139,
+        "enigmaticlegacy": 0.272727
+      },
+      "risks": {}
+    },
+    {
+      "id": "gold_door",
+      "references": 1,
+      "phase1": 35.266667,
+      "additional": 0,
+      "known": 35.266667,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 35.266667
+      },
+      "risks": {}
+    },
+    {
+      "id": "vanilla_dungeon",
+      "references": 1,
+      "phase1": 51.391085,
+      "additional": 0,
+      "known": 51.391085,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 37.441085,
+        "enigmaticlegacy": 13.95
+      },
+      "risks": {
+        "enigmaticlegacy:earth_heart": {
+          "atLeastOne": 0.044995,
+          "expectedUnits": 0.045455
+        },
+        "enigmaticlegacy:magnet_ring": {
+          "atLeastOne": 0.051348,
+          "expectedUnits": 0.051948
+        },
+        "enigmaticlegacy:unholy_grail": {
+          "atLeastOne": 0.006484,
+          "expectedUnits": 0.006494
+        },
+        "minecraft:enchanted_golden_apple": {
+          "atLeastOne": 0.030689,
+          "expectedUnits": 0.031008
+        }
+      }
+    },
+    {
+      "id": "vanilla_nether",
+      "references": 1,
+      "phase1": 59.519815,
+      "additional": 0,
+      "known": 59.519815,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 23.49589,
+        "enigmaticlegacy": 15.534567,
+        "silentgear": 20.489358
+      },
+      "risks": {
+        "silentgear:crimson_steel_ingot": {
+          "atLeastOne": 0.014106,
+          "expectedUnits": 0.014151
+        }
+      }
+    },
+    {
+      "id": "vanilla_end",
+      "references": 1,
+      "phase1": 98.90913,
+      "additional": 0,
+      "known": 98.90913,
+      "unpricedUnits": 0,
+      "unpricedIds": [],
+      "bySource": {
+        "base": 68.462745,
+        "enigmaticlegacy": 30.446385
+      },
+      "risks": {
+        "enigmaticlegacy:astral_dust": {
+          "atLeastOne": 0.29146,
+          "expectedUnits": 0.78317
+        },
+        "minecraft:diamond_chestplate": {
+          "atLeastOne": 0.132758,
+          "expectedUnits": 0.141176
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "includeOptionalTags": false,
+      "tagSizes": {
+        "minecraft:arrows": 4,
+        "minecraft:fishes": 6,
+        "minecraft:creeper_drop_music_discs": 12,
+        "minecraft:music_discs": 21
+      },
+      "unpriced": [
+        "silentgear:arrow"
+      ],
+      "buildings": [
+        {
+          "structure": "dungeons_arise:bandit_towers",
+          "origin": "rotationFixture",
+          "layouts": 10,
+          "withoutTable": [
+            0,
+            9
+          ],
+          "intact": {
+            "references": [
+              65,
+              110
+            ],
+            "known": [
+              5547.711513,
+              9427.048036
+            ],
+            "phase1": [
+              4931.713538,
+              8421.839428
+            ],
+            "additional": [
+              615.997975,
+              1005.208608
+            ],
+            "bySource": {
+              "base": [
+                5485.343428,
+                9323.716297
+              ],
+              "enigmaticlegacy": [
+                62.368085,
+                103.331738
+              ]
+            },
+            "expectedRequestsIfAllPlayerOpened": {
+              "equipment": [
+                19.5,
+                33
+              ],
+              "gems": [
+                13,
+                22
+              ]
+            },
+            "unpricedUnits": [
+              0,
+              0
+            ],
+            "atLeastOne": {
+              "enigmaticlegacy:earth_heart": [
+                0.182228,
+                0.283454
+              ],
+              "enigmaticlegacy:magnet_ring": [
+                0.205267,
+                0.316591
+              ],
+              "enigmaticlegacy:unholy_grail": [
+                0.028447,
+                0.046689
+              ],
+              "minecraft:diamond_chestplate": [
+                0.809337,
+                0.947462
+              ],
+              "minecraft:enchanted_golden_apple": [
+                0.107977,
+                0.172475
+              ]
+            }
+          },
+          "withConditionalRepairs": {
+            "references": [
+              72,
+              117
+            ],
+            "known": [
+              6098.031957,
+              9977.36848
+            ],
+            "phase1": [
+              5427.936533,
+              8918.062423
+            ],
+            "additional": [
+              633.902688,
+              1059.306057
+            ],
+            "bySource": {
+              "base": [
+                6033.818663,
+                9872.191532
+              ],
+              "enigmaticlegacy": [
+                64.213295,
+                105.176948
+              ]
+            },
+            "expectedRequestsIfAllPlayerOpened": {
+              "equipment": [
+                21.6,
+                35.1
+              ],
+              "gems": [
+                14.4,
+                23.4
+              ]
+            },
+            "unpricedUnits": [
+              0,
+              0
+            ],
+            "atLeastOne": {
+              "enigmaticlegacy:earth_heart": [
+                0.187059,
+                0.287686
+              ],
+              "enigmaticlegacy:magnet_ring": [
+                0.210622,
+                0.321196
+              ],
+              "enigmaticlegacy:unholy_grail": [
+                0.029275,
+                0.047502
+              ],
+              "minecraft:diamond_chestplate": [
+                0.809337,
+                0.947462
+              ],
+              "minecraft:enchanted_golden_apple": [
+                0.11098,
+                0.17526
+              ]
+            }
+          },
+          "tech": [
+            {
+              "tier": 1,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 2,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 3,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 4,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 5,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:merchant_campsite",
+          "origin": "verifiedLayout",
+          "layouts": 1,
+          "withoutTable": [
+            0,
+            0
+          ],
+          "intact": {
+            "references": [
+              8,
+              8
+            ],
+            "known": [
+              430.42114,
+              430.42114
+            ],
+            "phase1": [
+              376.594455,
+              376.594455
+            ],
+            "additional": [
+              53.826684,
+              53.826684
+            ],
+            "bySource": {
+              "base": [
+                428.83023,
+                428.83023
+              ],
+              "enigmaticlegacy": [
+                1.590909,
+                1.590909
+              ]
+            },
+            "expectedRequestsIfAllPlayerOpened": {
+              "equipment": [
+                2.4,
+                2.4
+              ],
+              "gems": [
+                1.6,
+                1.6
+              ]
+            },
+            "unpricedUnits": [
+              0,
+              0
+            ],
+            "atLeastOne": {}
+          },
+          "withConditionalRepairs": null,
+          "tech": [
+            {
+              "tier": 1,
+              "draws": [
+                1,
+                1
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                6.55,
+                6.55
+              ]
+            },
+            {
+              "tier": 2,
+              "draws": [
+                1,
+                1
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                9.6,
+                9.6
+              ]
+            },
+            {
+              "tier": 3,
+              "draws": [
+                1,
+                1
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                10.28,
+                10.28
+              ]
+            },
+            {
+              "tier": 4,
+              "draws": [
+                2,
+                2
+              ],
+              "highGroup": [
+                0.2256,
+                0.2256
+              ],
+              "additionalSignedValue": [
+                19.7334,
+                19.7334
+              ]
+            },
+            {
+              "tier": 5,
+              "draws": [
+                2,
+                2
+              ],
+              "highGroup": [
+                0.5511,
+                0.5511
+              ],
+              "additionalSignedValue": [
+                22.75396,
+                22.75396
+              ]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:monastery",
+          "origin": "verifiedLayout",
+          "layouts": 1,
+          "withoutTable": [
+            0,
+            0
+          ],
+          "intact": {
+            "references": [
+              7,
+              7
+            ],
+            "known": [
+              101.563857,
+              101.563857
+            ],
+            "phase1": [
+              50.306516,
+              50.306516
+            ],
+            "additional": [
+              51.25734,
+              51.25734
+            ],
+            "bySource": {
+              "base": [
+                101.563857,
+                101.563857
+              ]
+            },
+            "expectedRequestsIfAllPlayerOpened": {
+              "equipment": [
+                2.1,
+                2.1
+              ],
+              "gems": [
+                1.4,
+                1.4
+              ]
+            },
+            "unpricedUnits": [
+              0,
+              0
+            ],
+            "atLeastOne": {}
+          },
+          "withConditionalRepairs": null,
+          "tech": [
+            {
+              "tier": 1,
+              "draws": [
+                1,
+                1
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                6.55,
+                6.55
+              ]
+            },
+            {
+              "tier": 2,
+              "draws": [
+                1,
+                1
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                9.6,
+                9.6
+              ]
+            },
+            {
+              "tier": 3,
+              "draws": [
+                2,
+                2
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                20.56,
+                20.56
+              ]
+            },
+            {
+              "tier": 4,
+              "draws": [
+                2,
+                2
+              ],
+              "highGroup": [
+                0.2256,
+                0.2256
+              ],
+              "additionalSignedValue": [
+                19.7334,
+                19.7334
+              ]
+            },
+            {
+              "tier": 5,
+              "draws": [
+                2,
+                2
+              ],
+              "highGroup": [
+                0.5511,
+                0.5511
+              ],
+              "additionalSignedValue": [
+                22.75396,
+                22.75396
+              ]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:plague_asylum",
+          "origin": "rotationFixture",
+          "layouts": 14,
+          "withoutTable": [
+            3,
+            5
+          ],
+          "intact": {
+            "references": [
+              4,
+              10
+            ],
+            "known": [
+              488.758018,
+              1520.278819
+            ],
+            "phase1": [
+              420.904152,
+              1064.480906
+            ],
+            "additional": [
+              67.853866,
+              455.797913
+            ],
+            "bySource": {
+              "base": [
+                474.921655,
+                1506.442456
+              ],
+              "enigmaticlegacy": [
+                13.836364,
+                74.276427
+              ],
+              "silentgear": [
+                0,
+                61.468074
+              ]
+            },
+            "expectedRequestsIfAllPlayerOpened": {
+              "equipment": [
+                1.2,
+                3
+              ],
+              "gems": [
+                0.8,
+                2
+              ]
+            },
+            "unpricedUnits": [
+              0.202441,
+              0.579799
+            ],
+            "atLeastOne": {
+              "enigmaticlegacy:earth_heart": [
+                0.044995,
+                0.087966
+              ],
+              "enigmaticlegacy:magnet_ring": [
+                0.051348,
+                0.10006
+              ],
+              "enigmaticlegacy:unholy_grail": [
+                0.006484,
+                0.012926
+              ],
+              "minecraft:diamond_chestplate": [
+                0.089864,
+                0.418367
+              ],
+              "minecraft:enchanted_golden_apple": [
+                0.030928,
+                0.086691
+              ],
+              "silentgear:crimson_steel_ingot": [
+                0,
+                0.041725
+              ]
+            }
+          },
+          "withConditionalRepairs": null,
+          "tech": [
+            {
+              "tier": 1,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 2,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 3,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 4,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 5,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "structure": "dungeons_arise:thornborn_towers",
+          "origin": "rotationFixture",
+          "layouts": 16,
+          "withoutTable": [
+            0,
+            0
+          ],
+          "intact": {
+            "references": [
+              23,
+              34
+            ],
+            "known": [
+              1359.725689,
+              2038.49358
+            ],
+            "phase1": [
+              1295.699655,
+              1936.622715
+            ],
+            "additional": [
+              64.026034,
+              101.870865
+            ],
+            "bySource": {
+              "base": [
+                1345.775689,
+                2024.54358
+              ],
+              "enigmaticlegacy": [
+                13.95,
+                13.95
+              ]
+            },
+            "expectedRequestsIfAllPlayerOpened": {
+              "equipment": [
+                6.9,
+                10.2
+              ],
+              "gems": [
+                4.6,
+                6.8
+              ]
+            },
+            "unpricedUnits": [
+              0,
+              0
+            ],
+            "atLeastOne": {
+              "enigmaticlegacy:earth_heart": [
+                0.044995,
+                0.044995
+              ],
+              "enigmaticlegacy:magnet_ring": [
+                0.051348,
+                0.051348
+              ],
+              "enigmaticlegacy:unholy_grail": [
+                0.006484,
+                0.006484
+              ],
+              "minecraft:enchanted_golden_apple": [
+                0.030689,
+                0.030689
+              ]
+            }
+          },
+          "withConditionalRepairs": null,
+          "tech": [
+            {
+              "tier": 1,
+              "draws": [
+                1,
+                1
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                6.55,
+                6.55
+              ]
+            },
+            {
+              "tier": 2,
+              "draws": [
+                2,
+                2
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                19.2,
+                19.2
+              ]
+            },
+            {
+              "tier": 3,
+              "draws": [
+                2,
+                2
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                20.56,
+                20.56
+              ]
+            },
+            {
+              "tier": 4,
+              "draws": [
+                3,
+                3
+              ],
+              "highGroup": [
+                0.318528,
+                0.318528
+              ],
+              "additionalSignedValue": [
+                29.425392,
+                29.425392
+              ]
+            },
+            {
+              "tier": 5,
+              "draws": [
+                3,
+                3
+              ],
+              "highGroup": [
+                0.699237,
+                0.699237
+              ],
+              "additionalSignedValue": [
+                33.211272,
+                33.211272
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "includeOptionalTags": true,
+      "tagSizes": {
+        "minecraft:arrows": 9,
+        "minecraft:fishes": 6,
+        "minecraft:creeper_drop_music_discs": 12,
+        "minecraft:music_discs": 21
+      },
+      "unpriced": [
+        "apotheosis:broadhead_arrow",
+        "apotheosis:diamond_mining_arrow",
+        "apotheosis:explosive_arrow",
+        "apotheosis:iron_mining_arrow",
+        "apotheosis:obsidian_arrow",
+        "silentgear:arrow"
+      ],
+      "buildings": [
+        {
+          "structure": "dungeons_arise:plague_asylum",
+          "origin": "rotationFixture",
+          "layouts": 14,
+          "withoutTable": [
+            3,
+            5
+          ],
+          "intact": {
+            "references": [
+              4,
+              10
+            ],
+            "known": [
+              463.085422,
+              1494.606223
+            ],
+            "phase1": [
+              395.686469,
+              1039.263223
+            ],
+            "additional": [
+              67.398953,
+              455.343
+            ],
+            "bySource": {
+              "base": [
+                449.249058,
+                1480.769859
+              ],
+              "enigmaticlegacy": [
+                13.836364,
+                74.276427
+              ],
+              "silentgear": [
+                0,
+                61.468074
+              ]
+            },
+            "expectedRequestsIfAllPlayerOpened": {
+              "equipment": [
+                1.2,
+                3
+              ],
+              "gems": [
+                0.8,
+                2
+              ]
+            },
+            "unpricedUnits": [
+              0.848178,
+              2.38664
+            ],
+            "atLeastOne": {
+              "enigmaticlegacy:earth_heart": [
+                0.044995,
+                0.087966
+              ],
+              "enigmaticlegacy:magnet_ring": [
+                0.051348,
+                0.10006
+              ],
+              "enigmaticlegacy:unholy_grail": [
+                0.006484,
+                0.012926
+              ],
+              "minecraft:diamond_chestplate": [
+                0.089864,
+                0.418367
+              ],
+              "minecraft:enchanted_golden_apple": [
+                0.030928,
+                0.086691
+              ],
+              "silentgear:crimson_steel_ingot": [
+                0,
+                0.041725
+              ]
+            }
+          },
+          "withConditionalRepairs": null,
+          "tech": [
+            {
+              "tier": 1,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 2,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 3,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 4,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            },
+            {
+              "tier": 5,
+              "draws": [
+                0,
+                0
+              ],
+              "highGroup": [
+                0,
+                0
+              ],
+              "additionalSignedValue": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conditionalTables": {
+    "dungeons_arise:chests/plague_asylum/plague_asylum_cells": {
+      "required": {
+        "references": 1,
+        "phase1": 77.740967,
+        "additional": 2.41159,
+        "known": 80.152558,
+        "unpricedUnits": 0.188679,
+        "unpricedIds": [
+          "silentgear:arrow"
+        ],
+        "bySource": {
+          "base": 80.152558
+        },
+        "risks": {}
+      },
+      "includingOptional": {
+        "references": 1,
+        "phase1": 65.138161,
+        "additional": 2.22412,
+        "known": 67.362282,
+        "unpricedUnits": 0.769231,
+        "unpricedIds": [
+          "apotheosis:broadhead_arrow",
+          "apotheosis:diamond_mining_arrow",
+          "apotheosis:explosive_arrow",
+          "apotheosis:iron_mining_arrow",
+          "apotheosis:obsidian_arrow",
+          "silentgear:arrow"
+        ],
+        "bySource": {
+          "base": 67.362282
+        },
+        "risks": {}
+      }
+    },
+    "dungeons_arise:chests/plague_asylum/plague_asylum_treasure": {
+      "required": {
+        "references": 1,
+        "phase1": 152.573533,
+        "additional": 12.992857,
+        "known": 165.56639,
+        "unpricedUnits": 0.013761,
+        "unpricedIds": [
+          "silentgear:arrow"
+        ],
+        "bySource": {
+          "base": 151.730026,
+          "enigmaticlegacy": 13.836364
+        },
+        "risks": {
+          "enigmaticlegacy:earth_heart": {
+            "atLeastOne": 0.044995,
+            "expectedUnits": 0.045455
+          },
+          "enigmaticlegacy:magnet_ring": {
+            "atLeastOne": 0.051348,
+            "expectedUnits": 0.051948
+          },
+          "enigmaticlegacy:unholy_grail": {
+            "atLeastOne": 0.006484,
+            "expectedUnits": 0.006494
+          },
+          "minecraft:diamond_chestplate": {
+            "atLeastOne": 0.089864,
+            "expectedUnits": 0.092942
+          },
+          "minecraft:enchanted_golden_apple": {
+            "atLeastOne": 0.030928,
+            "expectedUnits": 0.031252
+          }
+        }
+      },
+      "includingOptional": {
+        "references": 1,
+        "phase1": 152.561461,
+        "additional": 12.912884,
+        "known": 165.474345,
+        "unpricedUnits": 0.078947,
+        "unpricedIds": [
+          "apotheosis:broadhead_arrow",
+          "apotheosis:diamond_mining_arrow",
+          "apotheosis:explosive_arrow",
+          "apotheosis:iron_mining_arrow",
+          "apotheosis:obsidian_arrow",
+          "silentgear:arrow"
+        ],
+        "bySource": {
+          "base": 151.637981,
+          "enigmaticlegacy": 13.836364
+        },
+        "risks": {
+          "enigmaticlegacy:earth_heart": {
+            "atLeastOne": 0.044995,
+            "expectedUnits": 0.045455
+          },
+          "enigmaticlegacy:magnet_ring": {
+            "atLeastOne": 0.051348,
+            "expectedUnits": 0.051948
+          },
+          "enigmaticlegacy:unholy_grail": {
+            "atLeastOne": 0.006484,
+            "expectedUnits": 0.006494
+          },
+          "minecraft:diamond_chestplate": {
+            "atLeastOne": 0.089864,
+            "expectedUnits": 0.092942
+          },
+          "minecraft:enchanted_golden_apple": {
+            "atLeastOne": 0.030928,
+            "expectedUnits": 0.031252
+          }
+        }
+      }
+    }
+  }
+}

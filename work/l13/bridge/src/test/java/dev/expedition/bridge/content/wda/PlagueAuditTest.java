@@ -28,7 +28,7 @@ class PlagueAuditTest {
         return joints(p).stream().filter(b->b.data().getString("target").equals("dungeons_arise:"+target)&&p.rotation().rotate(front(b))==worldDirection)
                 .max(Comparator.comparingInt(b->b.pos().getY())).orElseThrow();
     }
-    private static List<Placed> assemble(Map<String,Template> t,Rotation rotation,int variant) {
+    static List<Placed> assemble(Map<String,Template> t,Rotation rotation,int variant) {
         var root=new Placed(t.get(PlagueLayout.ROOT),new BlockPos(-113,-1,221),rotation);
         var result=new ArrayList<>(List.of(root));
         var north=rotation.rotate(Direction.NORTH);var south=north.getOpposite();var east=rotation.rotate(Direction.EAST);

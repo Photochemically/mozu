@@ -1,0 +1,24 @@
+{
+  "note": "B4 第二阶段离线单价提案。仅补第一阶段未收录的 ID。按基础条目计价，忽略随机效果与收藏偏好，不能据此解锁任何材料。",
+  "groups": [
+    {"kind":"ordinary","value":0.25,"items":["minecraft:bamboo","minecraft:birch_sapling","minecraft:blue_orchid","minecraft:brown_mushroom","minecraft:cactus","minecraft:clay_ball","minecraft:dandelion","minecraft:dead_bush","minecraft:green_dye","minecraft:mossy_cobblestone","minecraft:oak_sapling","minecraft:poppy","minecraft:red_mushroom","minecraft:sand","minecraft:spruce_planks","minecraft:stick","minecraft:stone","minecraft:wheat_seeds"]},
+    {"kind":"ordinary","value":0.5,"items":["minecraft:apple","minecraft:arrow","minecraft:beetroot","minecraft:carrot","minecraft:cod","minecraft:feather","minecraft:flint","minecraft:glass_bottle","minecraft:potato","minecraft:salmon"]},
+    {"kind":"basic","value":1,"items":["minecraft:baked_potato","minecraft:barrel","minecraft:beef","minecraft:beetroot_soup","minecraft:cobweb","minecraft:cooked_cod","minecraft:cooked_salmon","minecraft:honey_bottle","minecraft:honeycomb","minecraft:iron_bars","minecraft:mushroom_stew","minecraft:mutton","minecraft:paper","minecraft:porkchop","minecraft:pufferfish","minecraft:spectral_arrow","minecraft:spider_eye","minecraft:stone_sword","minecraft:suspicious_stew","minecraft:tipped_arrow","minecraft:tropical_fish","minecraft:white_wool"]},
+    {"kind":"basic","value":2,"items":["minecraft:charcoal","minecraft:fermented_spider_eye","minecraft:lead","minecraft:leather_boots","minecraft:leather_helmet","minecraft:milk_bucket","minecraft:water_bucket"]},
+    {"kind":"equipment","value":3,"items":["minecraft:chainmail_boots","minecraft:chainmail_helmet","minecraft:leather_chestplate","minecraft:leather_leggings","minecraft:redstone_torch"]},
+    {"kind":"equipment","value":4,"items":["minecraft:blaze_powder","minecraft:chainmail_leggings","minecraft:chorus_fruit","minecraft:redstone_lamp"]},
+    {"kind":"equipment","value":5,"items":["minecraft:chainmail_chestplate","minecraft:repeater"]},
+    {"kind":"equipment","value":6,"items":["minecraft:comparator","minecraft:piston","minecraft:tnt"]},
+    {"kind":"special","value":8,"items":["minecraft:coast_armor_trim_smithing_template","minecraft:dune_armor_trim_smithing_template","minecraft:sticky_piston","minecraft:vex_armor_trim_smithing_template","minecraft:wet_sponge"]},
+    {"kind":"equipment","value":12,"items":["minecraft:diamond_hoe"]},
+    {"kind":"collection","value":1,"items":["minecraft:music_disc_11","minecraft:music_disc_blocks","minecraft:music_disc_chirp","minecraft:music_disc_far","minecraft:music_disc_mall","minecraft:music_disc_mellohi","minecraft:music_disc_stal","minecraft:music_disc_strad","minecraft:music_disc_wait","minecraft:music_disc_ward"]},
+    {"kind":"collection","value":2,"items":["minecraft:music_disc_5","minecraft:music_disc_pigstep","minecraft:music_disc_relic","born_in_chaos_v1:anluka_doors","born_in_chaos_v1:serpumpkinhead_m","dimdoors:creepy_record","dimdoors:they_stare_back_record","dimdoors:white_void_record"]}
+  ],
+  "conversions": {
+    "minecraft:coal_block": ["minecraft:coal",9,1],
+    "minecraft:gold_block": ["minecraft:gold_ingot",9,1],
+    "minecraft:slime_block": ["minecraft:slime_ball",9,1],
+    "minecraft:iron_nugget": ["minecraft:iron_ingot",1,9]
+  },
+  "pending": ["silentgear:arrow","apotheosis:obsidian_arrow","apotheosis:broadhead_arrow","apotheosis:explosive_arrow","apotheosis:iron_mining_arrow","apotheosis:diamond_mining_arrow"]
+}

@@ -2,7 +2,7 @@
 
 2026-12-18 [可选 JEI 信息页](work/integration/jei/REPORT.md)及[简中补译](work/integration/localization/COVERAGE.md)通过联动包生成器交付。JEI 独立开关控制 14 项材料信息和 3 个按键译名。客户端脚本按模组预加载条件跳过，并检查事件组。默认指南共 35 页，指南发放标记 0.2.3 独立于联动包版本 0.2.2。[初期加工](work/integration/modules/progression.json)按四种工件任选一种检测，沿用原进度 ID。
 
-[B4 战利品估值](work/l13/loot-valuation/REPORT.md)是离线工具。分开计算原表、寂静装备和神秘遗物的子表贡献，另列神化请求条件、科技试点和模板预装物品。首批 19 个来源可从锁定原件及审查证据复算，未改正式掉率。范围与验证结果见[进度](PROGRESS.md#loot-valuation-20261218)。
+[B4 估值第一阶段](work/l13/loot-valuation/REPORT.md)解析基础表与两类注入。[第二阶段整栋估值](work/l13/loot-valuation/building/REPORT.md)用隔离存档的脱敏箱位计数和 Java 拼装测试分别建立基线。单价补充、可选物品标签、条件修复、神化请求和科技试点分开计算。仅用于离线分析，未改正式掉率或游戏运行逻辑。
 
 2026-12-15 [BiC 原笼兼容](work/l13/structure-spawn-compat/REPORT.md)仅由猎犬丘、瞭望塔和黑暗塔三扇隔离门的首次建造签发五处登记。独立维度账本 `expedition_bic_cages` v1 与方块令牌共同确认来源。只在原始游戏规则、光照和排除条件通过后适配四种怪的地理判断，保留 Forge 后续否决。拆除即撤销，旧塔不回填。主存档版本仍为 7。[猎犬丘](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)保留三只常驻猎犬，原笼仅适配普通猎犬。砂岩回廊独立于原件，随地形预留并按区块放置，明暗对照和实际入场待验。
 
