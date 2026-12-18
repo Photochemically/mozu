@@ -9,6 +9,7 @@ import java.util.function.IntPredicate;
 /** The deferred decision is saved inside the same block entity as the original unopened table. */
 final class TechClaim {
     static final String KEY="expedition_bridge:tech_supply_v1";
+    static final String MONASTERY="expedition_bridge:monastery_supply_v1";
     private TechClaim() {}
 
     static boolean matches(PortalRecord portal,String target,PortalRecord.Phase phase) {
@@ -20,7 +21,7 @@ final class TechClaim {
 
     static boolean stamp(CompoundTag data,PortalRecord portal,TechSupplies.Award award) {
         var site=award.site();
-        if(data.contains(KEY) || !matches(portal,portal.structureId(),PortalRecord.Phase.GENERATING)
+        if(marked(data) || !matches(portal,portal.structureId(),PortalRecord.Phase.GENERATING)
                 || !portal.destination().bounds().contains(site.x(),site.y(),site.z())
                 || !TechSupplies.eligible(portal.structureId(),site.table())
                 || !TechSupplies.accepts(award.item(),award.count(),portal.effectiveTier()))return false;
@@ -34,6 +35,34 @@ final class TechClaim {
     }
 
     static UUID owner(CompoundTag n) {return n.hasUUID("Portal")?n.getUUID("Portal"):null;}
+
+    static boolean marked(CompoundTag data){return data.contains(KEY) || data.contains(MONASTERY);}
+
+    static boolean reserve(CompoundTag data,PortalRecord portal,MonasterySupplies.Reservation quote) {
+        if(marked(data) || !MonasterySupplies.TARGET.equals(portal.structureId())
+                || !quote.valid(portal.effectiveTier()))return false;
+        var envelope=new CompoundTag();
+        if(!stamp(envelope,portal,quote.award()))return false;
+        envelope.putInt("Allowance",quote.allowance());
+        envelope.putInt("Cost",quote.cost());
+        data.put(MONASTERY,envelope);
+        return true;
+    }
+
+    static CompoundTag source(CompoundTag data) {
+        return (data.contains(MONASTERY)?data.getCompound(MONASTERY):data).getCompound(KEY);
+    }
+
+    static MonasterySupplies.Reservation redeem(CompoundTag data,PortalRecord portal,TechSupplies.Site actual) {
+        var envelope=data.getCompound(MONASTERY);
+        data.remove(MONASTERY);
+        if(data.contains(KEY)) {data.remove(KEY);return null;}
+        var award=take(envelope,portal,actual);
+        if(award==null || !MonasterySupplies.TARGET.equals(portal.structureId())
+                || !envelope.contains("Allowance",Tag.TAG_INT) || !envelope.contains("Cost",Tag.TAG_INT))return null;
+        var quote=new MonasterySupplies.Reservation(award,envelope.getInt("Allowance"));
+        return quote.valid(portal.effectiveTier()) && quote.cost()==envelope.getInt("Cost")?quote:null;
+    }
 
     // Take on the first physical fill, even for a bad/moved marker or a full container. No later make-up roll.
     static TechSupplies.Award take(CompoundTag data,PortalRecord portal,TechSupplies.Site actual) {

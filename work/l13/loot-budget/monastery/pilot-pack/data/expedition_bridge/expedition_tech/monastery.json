@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "tiers": {
+    "3": {
+      "positions": 3, "premiumPercent": 0,
+      "ordinary": {"create:brass_sheet": 35, "immersiveengineering:plate_steel": 40, "immersiveengineering:component_iron": 25},
+      "premium": {}
+    },
+    "4": {
+      "positions": 4, "premiumPercent": 45,
+      "ordinary": {"immersiveengineering:plate_steel": 55, "immersiveengineering:component_iron": 45},
+      "premium": {"create:electron_tube": 65, "immersiveengineering:component_steel": 35}
+    },
+    "5": {
+      "positions": 6, "premiumPercent": 75,
+      "ordinary": {"immersiveengineering:plate_steel": 35, "immersiveengineering:component_iron": 65},
+      "premium": {"create:sturdy_sheet": 60, "immersiveengineering:component_steel": 40}
+    }
+  }
+}

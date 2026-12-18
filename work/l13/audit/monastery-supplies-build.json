@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-18",
+  "baseCommit": "54000815c61940c0bbdf72f24d5e0d22828d34a0",
+  "scope": "B4 high tier monastery supply pilot, per-site reservations and first native fill settlement",
+  "validationMode": "offline",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "buildTask": "build verifyTechSupplies --continue --offline --console=plain",
+  "javaTests": {
+    "classes": 200,
+    "tests": 1137,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "monasterySupplyTests": 12
+  },
+  "mixin": [
+    "named",
+    "SRG"
+  ],
+  "node": {
+    "files": [
+      "tech-loot/audit.test.cjs",
+      "loot-budget/large/large.test.cjs",
+      "loot-budget/budget.test.cjs"
+    ],
+    "tests": 35,
+    "failures": 0,
+    "skipped": 0
+  },
+  "fixture": {
+    "script": "../loot-budget/monastery/sample.cjs",
+    "nativeIds": 47,
+    "bonusIds": 6,
+    "tagScenarios": 2,
+    "draws": 128
+  },
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1693086,
+  "sha256": "7ac30b313efed4d875e48cebbb0ce9f2030b8d7da53bcec0fde5ef35d2058cdd",
+  "catalogJsonUnchanged": 33,
+  "techPilotPackBundled": false,
+  "monasteryPilotPackBundled": false,
+  "installed": false,
+  "minecraftStarted": false,
+  "runtimeAccepted": false
+}

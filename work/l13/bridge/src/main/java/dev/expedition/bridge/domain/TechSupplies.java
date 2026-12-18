@@ -39,6 +39,17 @@ public final class TechSupplies {
     public record Award(Site site,String item,int count) {}
     private record Option(String item,int count,int weight) {}
 
+    // A coordinate is one physical source, even if several template pieces reported it.
+    static List<Site> ordered(Collection<Site> candidates, java.util.function.Predicate<Site> eligible) {
+        var sites=candidates.stream().filter(eligible).distinct().sorted(Comparator.comparingInt(Site::x)
+                .thenComparingInt(Site::y).thenComparingInt(Site::z)).toList();
+        for(int i=1;i<sites.size();i++){
+            var a=sites.get(i-1);var b=sites.get(i);
+            if(a.x()==b.x() && a.y()==b.y() && a.z()==b.z())return List.of();
+        }
+        return sites;
+    }
+
     public static final class Rules {
         private final Map<String,List<Integer>> limits;
         private final List<List<Option>> pools;
@@ -54,13 +65,7 @@ public final class TechSupplies {
         public List<Award> plan(String target,int tier,long seed,Collection<Site> candidates) {
             int cap=cap(target,tier);
             if(cap==0)return List.of();
-            var sites=new ArrayList<>(candidates.stream().filter(s->eligible(target,s.table()))
-                    .distinct().sorted(Comparator.comparingInt(Site::x).thenComparingInt(Site::y)
-                            .thenComparingInt(Site::z)).toList());
-            for(int i=1;i<sites.size();i++){
-                var a=sites.get(i-1);var b=sites.get(i);
-                if(a.x()==b.x() && a.y()==b.y() && a.z()==b.z())return List.of();
-            }
+            var sites=new ArrayList<>(ordered(candidates,s->eligible(target,s.table())));
             var rng=new SplittableRandom(seed ^ 0x53c2b6a6097f17e9L ^ target.hashCode() ^ ((long)tier<<48));
             var options=new ArrayList<>(pools.get(tier-1));
             var result=new ArrayList<Award>();
@@ -112,10 +117,12 @@ public final class TechSupplies {
         return new Rules(limits,pools);
     }
 
-    private static int number(JsonElement value,int min,int max) {
+    static int number(JsonElement value,int min,int max) {
         if(value==null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber())
             throw new IllegalArgumentException("Expected numeric field");
-        int n=value.getAsBigDecimal().intValueExact();
+        int n;
+        try {n=value.getAsBigDecimal().intValueExact();}
+        catch(ArithmeticException invalid) {throw new IllegalArgumentException("Expected integer field",invalid);}
         if(n<min || n>max)throw new IllegalArgumentException("Tech supply value out of range");
         return n;
     }

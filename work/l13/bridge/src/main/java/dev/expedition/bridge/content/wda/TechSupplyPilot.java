@@ -26,13 +26,22 @@ import java.util.*;
 
 /** Optional, development-world-only B4 pilot. No loot table replacement, chunk scan or second native roll. */
 public final class TechSupplyPilot {
-    private static volatile TechSupplies.Rules active;
+    record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery) {
+        boolean replaces(String target,int tier){return monastery!=null && MonasterySupplies.applies(target,tier);}
+        boolean enabled(String target,int tier){
+            return replaces(target,tier) || (legacy!=null && legacy.cap(target,tier)>0);
+        }
+    }
+    private static volatile Profiles active;
     public static final class Events {
         @SubscribeEvent public void reload(AddReloadListenerEvent event) {
             event.addListener(new SimpleJsonResourceReloadListener(new Gson(),"expedition_tech") {
                 @Override protected void apply(Map<ResourceLocation,JsonElement> resources,ResourceManager manager,ProfilerFiller profiler) {
                     var config=resources.get(ResourceLocation.parse("expedition_bridge:pilot"));
-                    active=config==null?null:TechSupplies.read(config.getAsJsonObject());
+                    var monastery=resources.get(ResourceLocation.parse("expedition_bridge:monastery"));
+                    active=config==null && monastery==null?null:new Profiles(
+                            config==null?null:TechSupplies.read(config.getAsJsonObject()),
+                            monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()));
                 }
             });
         }
@@ -40,19 +49,25 @@ public final class TechSupplyPilot {
     }
 
     private final PortalRecord portal;
-    private final TechSupplies.Rules rules;
+    private final Profiles rules;
+    private final boolean monastery;
     private final Set<BlockPos> writes=new HashSet<>();
     private final List<TechSupplies.Site> sites=new ArrayList<>();
     private List<TechSupplies.Award> awards=List.of();
+    private final Map<TechSupplies.Site,MonasterySupplies.Reservation> quotes=new HashMap<>();
     private int stamped;
 
-    private TechSupplyPilot(PortalRecord portal,TechSupplies.Rules rules){this.portal=portal;this.rules=rules;}
+    private TechSupplyPilot(PortalRecord portal,Profiles rules){
+        this.portal=portal;
+        this.rules=rules;
+        this.monastery=rules.replaces(portal.structureId(),portal.effectiveTier());
+    }
 
     static TechSupplyPilot begin(ServerLevel level,PortalRecord portal,String target) {
         var rules=active;
         if(rules==null || !TechClaim.matches(portal,target,PortalRecord.Phase.GENERATING)
-                || !TechSupplies.DIMENSION.equals(level.dimension().location().toString())
-                || rules.cap(target,portal.effectiveTier())==0)return null;
+                || !rules.enabled(target,portal.effectiveTier())
+                || !TechSupplies.DIMENSION.equals(level.dimension().location().toString()))return null;
         try {DevelopmentWorldGate.require(level.getServer().getWorldPath(LevelResource.ROOT));}
         catch(IOException | RuntimeException invalid) {
             ExpeditionBridge.LOGGER.warn("Tech supply pilot ignored outside a marked development world");
@@ -69,16 +84,27 @@ public final class TechSupplyPilot {
             var box=container(chunk,pos);
             if(box==null)continue;
             var table=box.saveWithoutMetadata().getString("LootTable");
-            if(TechSupplies.eligible(portal.structureId(),table))
+            if(monastery?MonasterySupplies.observes(table):TechSupplies.eligible(portal.structureId(),table))
                 sites.add(new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),table));
         }
         writes.clear();
     }
 
     void plan() {
-        awards=rules.plan(portal.structureId(),portal.effectiveTier(),portal.seed(),sites);
-        ExpeditionBridge.LOGGER.info("Tech supply pilot {} tier {} eligible {} selected {}",
-                portal.id(),portal.effectiveTier(),sites.size(),awards.size());
+        if(monastery) {
+            var plan=rules.monastery().plan(portal.effectiveTier(),portal.seed(),sites);
+            for(var quote:plan)quotes.put(quote.award().site(),quote);
+            awards=plan.stream().map(MonasterySupplies.Reservation::award).toList();
+            var counts=sites.stream().distinct().collect(java.util.stream.Collectors.groupingBy(
+                    TechSupplies.Site::table,TreeMap::new,java.util.stream.Collectors.counting()));
+            ExpeditionBridge.LOGGER.info("Monastery supply {} tier {} sources {} funded {} bonus36={}",
+                    portal.id(),portal.effectiveTier(),counts,plan.size(),plan.stream()
+                            .mapToInt(MonasterySupplies.Reservation::cost).sum());
+        } else {
+            awards=rules.legacy().plan(portal.structureId(),portal.effectiveTier(),portal.seed(),sites);
+            ExpeditionBridge.LOGGER.info("Tech supply pilot {} tier {} eligible {} selected {}",
+                    portal.id(),portal.effectiveTier(),sites.size(),awards.size());
+        }
         sites.clear();
     }
 
@@ -88,10 +114,14 @@ public final class TechSupplyPilot {
             if(!chunk.getPos().equals(new net.minecraft.world.level.ChunkPos(pos)))continue;
             var box=container(chunk,pos);
             if(box==null || !box.saveWithoutMetadata().getString("LootTable").equals(s.table()))continue;
-            if(TechClaim.stamp(box.getPersistentData(),portal,award)) {
+            var quote=quotes.get(s);
+            if(monastery?TechClaim.reserve(box.getPersistentData(),portal,quote)
+                    :TechClaim.stamp(box.getPersistentData(),portal,award)) {
                 chunk.setUnsaved(true);
                 stamped++;
-                ExpeditionBridge.LOGGER.info("Tech supply pilot {} reserved {} at {}",portal.id(),s.table(),pos);
+                if(monastery)ExpeditionBridge.LOGGER.info("Monastery supply {} reserved {} at {} share36={} bonus36={}",
+                        portal.id(),s.table(),pos,quote.allowance(),quote.cost());
+                else ExpeditionBridge.LOGGER.info("Tech supply pilot {} reserved {} at {}",portal.id(),s.table(),pos);
             }
         }
     }
@@ -112,18 +142,22 @@ public final class TechSupplyPilot {
         if(!(container instanceof RandomizableContainerBlockEntity box) || !(box.getLevel() instanceof ServerLevel level)
                 || !TechSupplies.DIMENSION.equals(level.dimension().location().toString()) || box.isRemoved())return;
         if(!box.getBlockState().is(Blocks.CHEST) && !box.getBlockState().is(Blocks.BARREL))return;
+        if(!level.getServer().isSameThread())return;
         var id=table.getLootTableId();
-        if(id==null || !"dungeons_arise".equals(id.getNamespace()))return;
+        // A replaced or missing table ID on a marked box must consume the stale reservation too.
         // Inspect the serialized Forge tag before calling getPersistentData(), which would create
         // an empty persistent tag even on ordinary unmarked chests.
         var saved=box.saveWithoutMetadata();
-        if(saved.contains("LootTable") || !saved.getCompound("ForgeData").contains(TechClaim.KEY))return;
+        if(saved.contains("LootTable") || !TechClaim.marked(saved.getCompound("ForgeData")))return;
         var pos=box.getBlockPos();
         if(!level.hasChunkAt(pos) || level.getBlockEntity(pos)!=box)return;
         var data=box.getPersistentData();
-        var owner=TechClaim.owner(data.getCompound(TechClaim.KEY));
+        var owner=TechClaim.owner(TechClaim.source(data));
         var portal=owner==null?null:ExpeditionSavedData.get(level.getServer()).get(owner);
-        var award=TechClaim.take(data,portal,new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),id.toString()));
+        var actual=new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),Objects.toString(id,""));
+        boolean monastery=data.contains(TechClaim.MONASTERY);
+        var quote=monastery?TechClaim.redeem(data,portal,actual):null;
+        var award=quote!=null?quote.award():(monastery?null:TechClaim.take(data,portal,actual));
         box.setChanged();
         if(award==null) {
             ExpeditionBridge.LOGGER.warn("Tech supply pilot {} rejected stale or mismatched source at {}",owner,pos);
@@ -132,6 +166,16 @@ public final class TechSupplyPilot {
         var item=ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(award.item()));
         if(item==null || item==net.minecraft.world.item.Items.AIR) {
             ExpeditionBridge.LOGGER.warn("Tech supply pilot {} missing material {} at {}",owner,award.item(),pos);
+            return;
+        }
+        if(quote!=null) {
+            var result=MonasterySupplies.settle(quote,box.getContainerSize(),
+                    i->Objects.toString(ForgeRegistries.ITEMS.getKey(box.getItem(i).getItem()),""),
+                    i->box.getItem(i).getCount());
+            if(result.slot()>=0)box.setItem(result.slot(),new ItemStack(item,award.count()));
+            ExpeditionBridge.LOGGER.info("Monastery supply {} at {} {} native36={} paid36={} slot={} item={}",
+                    owner,pos,result.slot()>=0?"placed":result.outcome(),result.nativeCost(),
+                    result.slot()>=0?quote.cost():0,result.slot(),award.item());
             return;
         }
         int slot=TechClaim.spareSlot(box.getContainerSize(),i->box.getItem(i).isEmpty());
