@@ -1,0 +1,469 @@
+{
+  "schema": 1,
+  "title": "B4 神化词缀装备拆解与回收估值",
+  "baseline": "924fd5891c7a764ea70b4106bef9663217770d5d",
+  "date": "2026-12-19",
+  "note": "只读锁定 Apotheosis JAR 与已提交证据 loot-gear-review / loot-gem-review / loot-budget/quality。区分原件事实（拆解配方/字节码）、条件推算（耐久折算）与设计建议（材料候选价）。拆解回收价独立于装备使用价值、词缀强化分与宝石价值，不与它们相加。",
+  "matching": {
+    "source": "javap dev.shadowsoffire.apotheosis.util.AffixItemIngredient.test",
+    "rule": "输入栈须同时满足：1) AffixHelper.getAffixes(stack).size() > 0（带词缀）；2) getRarity(stack).isBound()；3) rarity == 配方稀有度。",
+    "durabilityIgnored": "匹配不检查耐久、镶孔、宝石或附魔；只认词缀与稀有度。"
+  },
+  "durabilityScaling": {
+    "source": "javap SalvagingMenu.getSalvageCounts / getSalvageCount",
+    "formula": "scaledMax = max(min, (max * remaining) / maxDamage)，整数除法（截断）；remaining = maxDamage - damageValue。仅对 isDamageableItem() 为真的输入生效。",
+    "randomRoll": "getSalvageCount 用 RandomSource.m_216339_(min, scaledMax + 1)，即 [min, scaledMax] 闭区间均匀取整。",
+    "noExtraReturn": "拆解只产出配方 outputs（材料或尘）；空孔、已镶宝石、附魔均不额外返还，输入被消耗销毁。先取宝石须用 sigil_of_withdrawal。"
+  },
+  "salvageRecipes": {
+    "gemDust": {
+      "apotheosis:ancient": [
+        {
+          "item": "apotheosis:gem_dust",
+          "min": 4,
+          "max": 10
+        }
+      ],
+      "apotheosis:common": [
+        {
+          "item": "apotheosis:gem_dust",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "apotheosis:epic": [
+        {
+          "item": "apotheosis:gem_dust",
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "apotheosis:mythic": [
+        {
+          "item": "apotheosis:gem_dust",
+          "min": 3,
+          "max": 6
+        }
+      ],
+      "apotheosis:rare": [
+        {
+          "item": "apotheosis:gem_dust",
+          "min": 2,
+          "max": 4
+        }
+      ],
+      "apotheosis:uncommon": [
+        {
+          "item": "apotheosis:gem_dust",
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "material": {
+      "apotheosis:common": [
+        {
+          "item": "apotheosis:common_material",
+          "min": 1,
+          "max": 4
+        }
+      ],
+      "apotheosis:epic": [
+        {
+          "item": "apotheosis:epic_material",
+          "min": 1,
+          "max": 4
+        }
+      ],
+      "apotheosis:mythic": [
+        {
+          "item": "apotheosis:mythic_material",
+          "min": 1,
+          "max": 4
+        }
+      ],
+      "apotheosis:rare": [
+        {
+          "item": "apotheosis:rare_material",
+          "min": 1,
+          "max": 4
+        }
+      ],
+      "apotheosis:uncommon": [
+        {
+          "item": "apotheosis:uncommon_material",
+          "min": 1,
+          "max": 4
+        }
+      ]
+    },
+    "horseArmor": [
+      {
+        "input": "minecraft:diamond_horse_armor",
+        "outputs": [
+          {
+            "item": "minecraft:leather",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "item": "minecraft:diamond",
+            "min": 2,
+            "max": 4
+          }
+        ]
+      },
+      {
+        "input": "minecraft:golden_horse_armor",
+        "outputs": [
+          {
+            "item": "minecraft:leather",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "item": "minecraft:gold_ingot",
+            "min": 2,
+            "max": 4
+          }
+        ]
+      },
+      {
+        "input": "minecraft:iron_horse_armor",
+        "outputs": [
+          {
+            "item": "minecraft:leather",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "item": "minecraft:iron_ingot",
+            "min": 2,
+            "max": 4
+          }
+        ]
+      },
+      {
+        "input": "minecraft:leather_horse_armor",
+        "outputs": [
+          {
+            "item": "minecraft:leather",
+            "min": 3,
+            "max": 5
+          }
+        ]
+      }
+    ],
+    "materialRecipeMissingAncient": true
+  },
+  "durabilityScenarios": [
+    {
+      "label": "满耐久",
+      "remainingFrac": 1,
+      "range": [
+        1,
+        4
+      ],
+      "avg": 2.5
+    },
+    {
+      "label": "四分之三",
+      "remainingFrac": 0.75,
+      "range": [
+        1,
+        3
+      ],
+      "avg": 2
+    },
+    {
+      "label": "半损",
+      "remainingFrac": 0.5,
+      "range": [
+        1,
+        2
+      ],
+      "avg": 1.5
+    },
+    {
+      "label": "四分之一",
+      "remainingFrac": 0.25,
+      "range": [
+        1,
+        1
+      ],
+      "avg": 1
+    },
+    {
+      "label": "近损坏",
+      "remainingFrac": 0.001,
+      "range": [
+        1,
+        1
+      ],
+      "avg": 1
+    }
+  ],
+  "materialCandidateValues": {
+    "apotheosis:common_material": 2,
+    "apotheosis:uncommon_material": 3,
+    "apotheosis:rare_material": 5,
+    "apotheosis:epic_material": 8,
+    "apotheosis:mythic_material": 12,
+    "apotheosis:ancient_material": null
+  },
+  "salvageMatrix": [
+    {
+      "rarity": "apotheosis:common",
+      "materialItem": "apotheosis:common_material",
+      "materialCandidateValue": 2,
+      "hasRecipe": true,
+      "perItem": [
+        {
+          "scenario": "满耐久",
+          "salvageValue": 5
+        },
+        {
+          "scenario": "四分之三",
+          "salvageValue": 4
+        },
+        {
+          "scenario": "半损",
+          "salvageValue": 3
+        },
+        {
+          "scenario": "四分之一",
+          "salvageValue": 2
+        },
+        {
+          "scenario": "近损坏",
+          "salvageValue": 2
+        }
+      ]
+    },
+    {
+      "rarity": "apotheosis:uncommon",
+      "materialItem": "apotheosis:uncommon_material",
+      "materialCandidateValue": 3,
+      "hasRecipe": true,
+      "perItem": [
+        {
+          "scenario": "满耐久",
+          "salvageValue": 7.5
+        },
+        {
+          "scenario": "四分之三",
+          "salvageValue": 6
+        },
+        {
+          "scenario": "半损",
+          "salvageValue": 4.5
+        },
+        {
+          "scenario": "四分之一",
+          "salvageValue": 3
+        },
+        {
+          "scenario": "近损坏",
+          "salvageValue": 3
+        }
+      ]
+    },
+    {
+      "rarity": "apotheosis:rare",
+      "materialItem": "apotheosis:rare_material",
+      "materialCandidateValue": 5,
+      "hasRecipe": true,
+      "perItem": [
+        {
+          "scenario": "满耐久",
+          "salvageValue": 12.5
+        },
+        {
+          "scenario": "四分之三",
+          "salvageValue": 10
+        },
+        {
+          "scenario": "半损",
+          "salvageValue": 7.5
+        },
+        {
+          "scenario": "四分之一",
+          "salvageValue": 5
+        },
+        {
+          "scenario": "近损坏",
+          "salvageValue": 5
+        }
+      ]
+    },
+    {
+      "rarity": "apotheosis:epic",
+      "materialItem": "apotheosis:epic_material",
+      "materialCandidateValue": 8,
+      "hasRecipe": true,
+      "perItem": [
+        {
+          "scenario": "满耐久",
+          "salvageValue": 20
+        },
+        {
+          "scenario": "四分之三",
+          "salvageValue": 16
+        },
+        {
+          "scenario": "半损",
+          "salvageValue": 12
+        },
+        {
+          "scenario": "四分之一",
+          "salvageValue": 8
+        },
+        {
+          "scenario": "近损坏",
+          "salvageValue": 8
+        }
+      ]
+    },
+    {
+      "rarity": "apotheosis:mythic",
+      "materialItem": "apotheosis:mythic_material",
+      "materialCandidateValue": 12,
+      "hasRecipe": true,
+      "perItem": [
+        {
+          "scenario": "满耐久",
+          "salvageValue": 30
+        },
+        {
+          "scenario": "四分之三",
+          "salvageValue": 24
+        },
+        {
+          "scenario": "半损",
+          "salvageValue": 18
+        },
+        {
+          "scenario": "四分之一",
+          "salvageValue": 12
+        },
+        {
+          "scenario": "近损坏",
+          "salvageValue": 12
+        }
+      ]
+    },
+    {
+      "rarity": "apotheosis:ancient",
+      "materialItem": "apotheosis:ancient_material",
+      "materialCandidateValue": null,
+      "hasRecipe": false,
+      "perItem": [
+        {
+          "scenario": "满耐久",
+          "salvageValue": null
+        },
+        {
+          "scenario": "四分之三",
+          "salvageValue": null
+        },
+        {
+          "scenario": "半损",
+          "salvageValue": null
+        },
+        {
+          "scenario": "四分之一",
+          "salvageValue": null
+        },
+        {
+          "scenario": "近损坏",
+          "salvageValue": null
+        }
+      ]
+    }
+  ],
+  "recycling": {
+    "gemCuttingUpgrade": {
+      "note": "2 颗同品种同稀有度宝石 + 粉尘(1+2×ordinal) + 3 份同稀有度材料 → 高一档宝石",
+      "upgradeDustCost": {
+        "apotheosis:common": 1,
+        "apotheosis:uncommon": 3,
+        "apotheosis:rare": 5,
+        "apotheosis:epic": 7,
+        "apotheosis:mythic": 9,
+        "apotheosis:ancient": 11
+      }
+    },
+    "reforging": {
+      "apotheosis:common": {
+        "materialCost": 1,
+        "sigilCost": 0,
+        "levelCost": 2
+      },
+      "apotheosis:uncommon": {
+        "materialCost": 2,
+        "sigilCost": 1,
+        "levelCost": 5
+      },
+      "apotheosis:rare": {
+        "materialCost": 2,
+        "sigilCost": 2,
+        "levelCost": 15
+      },
+      "apotheosis:epic": {
+        "materialCost": 2,
+        "sigilCost": 4,
+        "levelCost": 30
+      },
+      "apotheosis:mythic": {
+        "materialCost": 2,
+        "sigilCost": 5,
+        "levelCost": 50
+      }
+    },
+    "note": "回收材料可同时供宝石切割升级与词缀重铸；两者为可选工艺，不把材料价值叠加到装备使用价值或宝石价值。"
+  },
+  "representative": [
+    {
+      "structure": "shiraz_palace",
+      "item": "minecraft:diamond_chestplate",
+      "note": "宫殿 elite/normal 附魔甲；词缀经转换后可拆解，拆解回收价见 salvageMatrix（与稀有度、耐久相关，与基础物品无关）。",
+      "existingValue": 20
+    },
+    {
+      "structure": "shiraz_palace",
+      "item": "minecraft:netherite_chestplate",
+      "note": "宫殿 elite/normal，未定价；词缀经转换后可拆解，拆解回收价见 salvageMatrix（与稀有度、耐久相关，与基础物品无关）。",
+      "existingValue": null
+    },
+    {
+      "structure": "bandit_towers",
+      "item": "minecraft:iron_chestplate",
+      "note": "强盗塔 barrels/normal/rooms 白板铁甲；词缀经转换后可拆解，拆解回收价见 salvageMatrix（与稀有度、耐久相关，与基础物品无关）。",
+      "existingValue": 8
+    },
+    {
+      "structure": "bandit_towers",
+      "item": "minecraft:diamond_chestplate",
+      "note": "强盗塔 treasure 附魔甲；词缀经转换后可拆解，拆解回收价见 salvageMatrix（与稀有度、耐久相关，与基础物品无关）。",
+      "existingValue": 20
+    },
+    {
+      "structure": "plague_asylum",
+      "item": "minecraft:iron_chestplate",
+      "note": "收容所 cells/normal 铁甲；词缀经转换后可拆解，拆解回收价见 salvageMatrix（与稀有度、耐久相关，与基础物品无关）。",
+      "existingValue": 8
+    },
+    {
+      "structure": "plague_asylum",
+      "item": "minecraft:chainmail_chestplate",
+      "note": "收容所 cells，未定价；词缀经转换后可拆解，拆解回收价见 salvageMatrix（与稀有度、耐久相关，与基础物品无关）。",
+      "existingValue": null
+    }
+  ],
+  "pendingFieldTest": [
+    "拆解实际返回数量是否与字节码折算一致（满耐久/半损/近损坏实测）",
+    "已镶宝石是否随拆解销毁（sigil_of_withdrawal 先取出才能保留）",
+    "ancient 词缀装备无法拆解（无 ancient_material 配方）是否属实",
+    "重铸 sigil 与经验等级的实际消耗"
+  ]
+}
