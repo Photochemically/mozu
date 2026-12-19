@@ -78,9 +78,10 @@ function record(row,sample,budget,adjusted) {
   row.qualityIncrement+=extra;
   row.overBudget+=Number(total>budget.cap);
   row.emptied+=result.filled.filter((ok,j)=>!ok && sample.rows[j].stacks.length).length;
+  return result;
 }
 
-function replay(layout,prices,get,draw,count) {
+function replay(layout,prices,get,draw,count,observe=null) {
   const {structure,tables}=layout;
   const input=building(get,tables);
   assert(Object.keys(input.pending).every(k=>k==='silentgear:arrow'));
@@ -110,7 +111,9 @@ function replay(layout,prices,get,draw,count) {
       for(const s of entries)s.adjusted=quote(s,t.tier,prices);
       const adjusted=prepare(sites,prices,seed,s=>s.adjusted?.unit);
       assert.deepEqual(adjusted.draws,original.draws);
-      record(t.after,adjusted,{...t.budget,bookLimit:policy.bookLimit[t.tier-1]},true);
+      const budget={...t.budget,bookLimit:policy.bookLimit[t.tier-1]};
+      const retained=record(t.after,adjusted,budget,true);
+      if(observe)observe({seed,sites,tier:t.tier,adjusted,budget,retained});
     }
   }
   const mean=r=>Object.fromEntries(Object.entries(r).map(([k,n])=>[k,n/count]));

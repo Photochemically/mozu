@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-19",
+  "baseCommit": "924fd5891c7a764ea70b4106bef9663217770d5d",
+  "scope": "B4 isolated WDA first-fill gem settlement, shared allowance and offline allocation replay",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "javaTests": {
+    "classes": 202,
+    "tests": 1150,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gemLedger": 9
+  },
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "node": {
+    "tests": 14,
+    "files": [
+      "loot-budget/quality/quality.test.cjs",
+      "loot-budget/first-open/first-open.test.cjs"
+    ],
+    "failures": 0,
+    "skipped": 0,
+    "samples": 2816,
+    "tiersPerSample": 5
+  },
+  "jar": {
+    "bytes": 1720696,
+    "sha256": "0dd989c40e5617f79de0a5e54514f56cd9219f05b83731af440d94c09709e113"
+  },
+  "installed": false,
+  "gameStarted": false
+}

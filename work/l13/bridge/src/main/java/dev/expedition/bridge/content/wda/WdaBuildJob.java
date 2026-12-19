@@ -390,8 +390,8 @@ final class WdaBuildJob {
                 // Without these references WDA's full/piece spawn overrides disappear after manual placement.
                 var chunk=world.getChunk(chunkX,chunkZ);
                 chunk.addReferenceForStructure(structure,anchorPos.toLong());chunk.setUnsaved(true);
-                if(supplies!=null)supplies.index(chunk);
                 if(lootRepair!=null)lootRepair.index(chunk,portal.id());
+                if(supplies!=null)supplies.index(chunk);
                 indexedChunks++;
                 if(!advance()) {
                     if(interior!=null||dive!=null)portal.resolveWdaStartRoomArrival(interiorSites().get(0));
@@ -400,7 +400,7 @@ final class WdaBuildJob {
                             || !world.getBlockState(feet.below()).isFaceSturdy(world,feet.below(),Direction.UP)
                             || !world.getFluidState(feet.below()).isEmpty())
                         throw new IllegalStateException("Planned entry is obstructed; cannot release dungeon to transit");
-                    if(supplies!=null)supplies.finish();
+                    if(supplies!=null)supplies.finish(world);
                     if(lootRepair!=null)lootRepair.finish(portal.id());
                     if(lateEncounters)spawnReplacements();
                     fluidTicks.beginRelease();

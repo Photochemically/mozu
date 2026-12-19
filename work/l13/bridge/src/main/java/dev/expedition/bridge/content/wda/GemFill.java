@@ -1,0 +1,111 @@
+package dev.expedition.bridge.content.wda;
+
+import dev.expedition.bridge.ExpeditionBridge;
+import dev.expedition.bridge.domain.*;
+import dev.expedition.bridge.storage.ExpeditionSavedData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.storage.loot.*;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraftforge.registries.ForgeRegistries;
+import java.util.*;
+
+/** Only the exact single stack appended to this loot context can be withheld or billed. */
+public final class GemFill {
+    public interface Scope {
+        GemFill expedition$gemFill();
+        void expedition$gemFill(GemFill value);
+    }
+
+    private ItemStack added;
+    private boolean ambiguous;
+    private GemLedger.Receipt receipt;
+    private int quote;
+    private GemFill() {}
+
+    public static void appended(LootContext ctx,ItemStack stack) {
+        if(stack.isEmpty() || !TechSupplies.DIMENSION.equals(ctx.getLevel().dimension().location().toString()))return;
+        var scope=(Scope)(Object)ctx;
+        var roll=scope.expedition$gemFill();
+        if(roll!=null) {roll.ambiguous=true;return;}
+        roll=new GemFill();
+        roll.added=stack;
+        roll.quote=price(stack);
+        scope.expedition$gemFill(roll);
+    }
+
+    private static int price(ItemStack stack) {
+        var tag=stack.getTag();
+        if(tag==null || stack.getCount()!=1 ||
+                !"apotheosis:gem".equals(Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"")))return -1;
+        int cost=GemBudget.price(tag.getString("gem"),tag.getCompound("affix_data").getString("rarity"));
+        return cost==0?-1:cost;
+    }
+
+    static <T> int uniqueIndex(List<T> list,T entry) {
+        int index=-1;
+        for(int i=0;i<list.size();i++)if(list.get(i)==entry) {
+            if(index>=0)return -1;
+            index=i;
+        }
+        return index;
+    }
+
+    static GemLedger ledger(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(GemLedger::load,GemLedger::new,GemLedger.NAME);
+    }
+
+    // Called after all global modifiers, while the unsplit output still has object identity.
+    public static void before(Container container,LootTable table,long seed,LootContext ctx,List<ItemStack> generated) {
+        if(!(container instanceof RandomizableContainerBlockEntity box) || box.isRemoved()
+                || !(box.getLevel() instanceof ServerLevel level) || ctx.getLevel()!=level
+                || !level.getServer().isSameThread()
+                || !TechSupplies.DIMENSION.equals(level.dimension().location().toString()))return;
+        var id=table.getLootTableId();
+        if(id==null || !"dungeons_arise".equals(id.getNamespace())
+                || !(id.getPath().startsWith("chests/shiraz_palace/") || id.getPath().startsWith("chests/bandit_towers/"))
+                || !(box.getBlockState().is(Blocks.CHEST) || box.getBlockState().is(Blocks.BARREL)))return;
+        var pos=box.getBlockPos();
+        if(!level.hasChunkAt(pos) || level.getBlockEntity(pos)!=box)return;
+        var saved=box.saveWithoutMetadata();
+        var data=saved.getCompound("ForgeData");
+        var source=data.getCompound(GemLedger.MARK);
+        if(saved.contains("LootTable") || !source.hasUUID("Portal"))return;
+        var owner=source.getUUID("Portal");
+        var portal=ExpeditionSavedData.get(level.getServer()).get(owner);
+        var site=new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),id.toString());
+        if(!owner.equals(GemLedger.marker(data,site,portal)))return;
+        var roll=((Scope)(Object)ctx).expedition$gemFill();
+        int index=roll==null?-1:uniqueIndex(generated,roll.added);
+        int cost=roll==null?0:(roll.ambiguous || index<0 || price(roll.added)!=roll.quote?-1:roll.quote);
+        var claim=ledger(level).open(portal,site,seed,owner,cost);
+        if(claim==null) {
+            ExpeditionBridge.LOGGER.warn("Gem pilot {} unverified source at {} table={}",owner,pos,id);
+            return;
+        }
+        box.getPersistentData().remove(GemLedger.MARK);
+        level.getChunkAt(pos).setUnsaved(true);
+        if(cost>0 && claim.reject())generated.remove(index);
+        if(claim.decision==GemBudget.Decision.HOLD)roll.receipt=claim;
+        ExpeditionBridge.LOGGER.info("Gem pilot {} at {} table={} tier={} playerContext={} {} quote={} available={}",
+                owner,pos,id,claim.account.tier,ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.player.Player,
+                claim.decision,cost,claim.account.remaining());
+    }
+
+    public static void after(Container box,LootContext ctx) {
+        var scope=(Scope)(Object)ctx;
+        var roll=scope.expedition$gemFill();
+        if(roll==null)return;
+        scope.expedition$gemFill(null);
+        var claim=roll.receipt;
+        if(claim==null)return;
+        int slot=-1;
+        for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i)==roll.added) {slot=i;break;}
+        int paid=claim.finish(slot>=0);
+        ExpeditionBridge.LOGGER.info("Gem pilot {} at {} slot={} paid={} remaining={} cap={}",claim.account.id,
+                ((RandomizableContainerBlockEntity)box).getBlockPos(),slot,paid,claim.account.remaining(),claim.account.cap);
+    }
+}

@@ -1,6 +1,11 @@
 package dev.expedition.bridge.mixin;
 
 import dev.expedition.bridge.content.wda.TechSupplyPilot;
+import dev.expedition.bridge.content.wda.GemFill;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -11,8 +16,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LootTable.class)
 public abstract class TechSupplyFillMixin {
-    @Inject(method={"fill","m_287188_"},at=@At("RETURN"),require=1,remap=false)
-    private void expedition$techSupply(Container container,LootParams params,long seed,CallbackInfo ci) {
+    @Inject(method={"fill","m_287188_"},at=@At(value="INVOKE",target="Ljava/util/List;size()I",ordinal=0),
+            locals=LocalCapture.CAPTURE_FAILHARD,require=1,allow=1,remap=false)
+    private void expedition$gemBefore(Container container,LootParams params,long seed,CallbackInfo ci,
+                                     LootContext context,ObjectArrayList<ItemStack> generated) {
+        GemFill.before(container,(LootTable)(Object)this,seed,context,generated);
+    }
+
+    @Inject(method={"fill","m_287188_"},at=@At("RETURN"),locals=LocalCapture.CAPTURE_FAILHARD,require=2,remap=false)
+    private void expedition$techSupply(Container container,LootParams params,long seed,CallbackInfo ci,LootContext context) {
+        GemFill.after(container,context);
         TechSupplyPilot.afterFill(container,(LootTable)(Object)this);
     }
 }

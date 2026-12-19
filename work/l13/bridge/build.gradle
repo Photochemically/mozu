@@ -34,6 +34,8 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('test', Test) {
     useJUnitPlatform()
     inputs.files('../tech-loot/pilot-pack/data/expedition_bridge/expedition_tech/pilot.json',
+            '../loot-budget/first-open/pilot-pack/data/expedition_bridge/expedition_tech/gems.json',
+            '../loot-gem-review/results.json', '../loot-budget/policy.json',
             '../loot-budget/monastery/pilot-pack/data/expedition_bridge/expedition_tech/monastery.json',
             '../loot-budget/monastery/sample.json').withPathSensitivity(PathSensitivity.RELATIVE)
     // Changing or removing an optional original must invalidate an earlier green or skipped run.
@@ -159,10 +161,14 @@ tasks.register('verifyCageMixins') { dependsOn 'verifyCagesNamed','verifyCagesSr
                 'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar'))
         mainClass = 'verify.P3Weave'
         args(named ? 'tech-named' : 'tech-srg')
+        def apo = file(System.getenv('MOZU_APO_JAR') ?: 'libs/Apotheosis-1.20.1-7.4.8.jar')
         javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
         classpath = files(sourceSets.weave.output, named ? sourceSets.main.output : tasks.named('jar').flatMap { it.archiveFile },
-                          named ? [] : [forge], bic, mm, gecko, puzzles, configurations.testRuntimeClasspath)
+                          named ? [] : [forge,apo], bic, mm, gecko, puzzles, configurations.testRuntimeClasspath)
         doFirst {
+            if (!named && (!apo.isFile() || java.security.MessageDigest.getInstance('SHA-256')
+                    .digest(apo.bytes).encodeHex().toString() != '5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da'))
+                throw new GradleException("Check Apotheosis 7.4.8 fixture")
             if (!named && (!forge.isFile() || java.security.MessageDigest.getInstance('SHA-256')
                     .digest(forge.bytes).encodeHex().toString() != '957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f'))
                 throw new GradleException("Check Forge SRG 47.4.10 fixture")

@@ -26,10 +26,12 @@ import java.util.*;
 
 /** Optional, development-world-only B4 pilot. No loot table replacement, chunk scan or second native roll. */
 public final class TechSupplyPilot {
-    record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery) {
+    record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems) {
+        Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery){this(legacy,monastery,null);}
+        boolean tracksGems(String target){return gems!=null && GemBudget.supports(target);}
         boolean replaces(String target,int tier){return monastery!=null && MonasterySupplies.applies(target,tier);}
         boolean enabled(String target,int tier){
-            return replaces(target,tier) || (legacy!=null && legacy.cap(target,tier)>0);
+            return tracksGems(target) || replaces(target,tier) || (legacy!=null && legacy.cap(target,tier)>0);
         }
     }
     private static volatile Profiles active;
@@ -39,9 +41,11 @@ public final class TechSupplyPilot {
                 @Override protected void apply(Map<ResourceLocation,JsonElement> resources,ResourceManager manager,ProfilerFiller profiler) {
                     var config=resources.get(ResourceLocation.parse("expedition_bridge:pilot"));
                     var monastery=resources.get(ResourceLocation.parse("expedition_bridge:monastery"));
-                    active=config==null && monastery==null?null:new Profiles(
+                    var gems=resources.get(ResourceLocation.parse("expedition_bridge:gems"));
+                    active=config==null && monastery==null && gems==null?null:new Profiles(
                             config==null?null:TechSupplies.read(config.getAsJsonObject()),
-                            monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()));
+                            monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()),
+                            gems==null?null:GemBudget.read(gems.getAsJsonObject()));
                 }
             });
         }
@@ -51,6 +55,8 @@ public final class TechSupplyPilot {
     private final PortalRecord portal;
     private final Profiles rules;
     private final boolean monastery;
+    private final GemLedger.Account gems;
+    private final Map<Long,Set<BlockPos>> gemSites=new HashMap<>();
     private final Set<BlockPos> writes=new HashSet<>();
     private final List<TechSupplies.Site> sites=new ArrayList<>();
     private List<TechSupplies.Award> awards=List.of();
@@ -61,6 +67,7 @@ public final class TechSupplyPilot {
         this.portal=portal;
         this.rules=rules;
         this.monastery=rules.replaces(portal.structureId(),portal.effectiveTier());
+        this.gems=rules.tracksGems(portal.structureId())?new GemLedger.Account(portal,rules.gems()):null;
     }
 
     static TechSupplyPilot begin(ServerLevel level,PortalRecord portal,String target) {
@@ -76,7 +83,10 @@ public final class TechSupplyPilot {
         return new TechSupplyPilot(portal,rules);
     }
 
-    void placed(BlockPos pos){writes.add(pos.immutable());}
+    void placed(BlockPos pos){
+        if(gems==null)writes.add(pos.immutable());
+        else gemSites.computeIfAbsent(net.minecraft.world.level.ChunkPos.asLong(pos),k->new LinkedHashSet<>()).add(pos.immutable());
+    }
 
     // Only positions written by this native placement. The existing chunk passes keep both reads local.
     void observe(LevelChunk chunk) {
@@ -91,6 +101,7 @@ public final class TechSupplyPilot {
     }
 
     void plan() {
+        if(gems!=null)return; // These two buildings have no technology supply pool.
         if(monastery) {
             var plan=rules.monastery().plan(portal.effectiveTier(),portal.seed(),sites);
             for(var quote:plan)quotes.put(quote.award().site(),quote);
@@ -109,6 +120,21 @@ public final class TechSupplyPilot {
     }
 
     void index(LevelChunk chunk) {
+        if(gems!=null) {
+            // Read the actual table after the same-building missing-table repair. No inventory access.
+            var positions=gemSites.remove(chunk.getPos().toLong());
+            if(positions==null)return;
+            for(var pos:positions) {
+                var box=container(chunk,pos);
+                if(box==null || box.isRemoved() || !pos.equals(box.getBlockPos()))continue;
+                var saved=box.saveWithoutMetadata();
+                var site=new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),saved.getString("LootTable"));
+                if(GemBudget.eligible(portal.structureId(),site.table())
+                        && gems.stamp(portal,site,saved.getLong("LootTableSeed"),box.getPersistentData()))
+                    chunk.setUnsaved(true);
+            }
+            return;
+        }
         for(var award:awards) {
             var s=award.site();var pos=new BlockPos(s.x(),s.y(),s.z());
             if(!chunk.getPos().equals(new net.minecraft.world.level.ChunkPos(pos)))continue;
@@ -126,7 +152,13 @@ public final class TechSupplyPilot {
         }
     }
 
-    void finish() {
+    void finish(ServerLevel level) {
+        if(gems!=null) {
+            boolean registered=GemFill.ledger(level).register(gems);
+            ExpeditionBridge.LOGGER.info("Gem pilot {} tier={} sources={} cap={} registered={}",
+                    portal.id(),gems.tier,gems.count(),gems.cap,registered);
+            return;
+        }
         if(stamped!=awards.size())ExpeditionBridge.LOGGER.warn("Tech supply pilot {} stamped {} of {}. No retries.",
                 portal.id(),stamped,awards.size());
     }
