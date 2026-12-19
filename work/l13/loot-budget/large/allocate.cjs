@@ -87,7 +87,7 @@ function prepare(sites,prices,seed) {
   return {rows,items,rare,queues,draws,cover};
 }
 
-function distribute(sample,budget,coverFirst=true) {
+function distribute(sample,budget,coverFirst=true,utilityId=null) {
   if(!budget)return null;
   const {index,gates,units}=budget;
   const {rows,items,rare,queues,draws}=sample;
@@ -119,6 +119,16 @@ function distribute(sample,budget,coverFirst=true) {
         counts[k]+=n;
       }
     }
+  }
+  // Optional offline comparison. A single existing utility item may take the
+  // first bulk slot after rare gates. It stays in its original stack and pays full cost.
+  if(utilityId!==null) {
+    let first;
+    for(const s of items)if(s.id===utilityId) {
+      assert(s.group==='bulk' && !s.gems && !s.salvage,'Invalid utility item');
+      if(!first || s.order<first.order)first=s;
+    }
+    if(first && first.cost<=left)grant(first,1);
   }
   const looseLeft=()=>Math.min(diamonds,potential);
   // Leave useful items in as many original containers as the remaining budget permits.
