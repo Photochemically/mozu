@@ -1,0 +1,540 @@
+{
+  "schema": 1,
+  "title": "B4 神化宝石来源、品质与收益审计",
+  "baseline": "524dcb9",
+  "date": "2026-12-19",
+  "scope": "神化宝石（Apotheosis 7.4.8）在口袋维度的来源与收益",
+  "note": "只读锁定 Apotheosis JAR（data/apotheosis/gems|rarities|recipes）与已提交证据 loot-injection-review / apo-tower-review。按品质分档的独立估价为提案，锚点 = gem_dust 面值 2；下限 = 拆解产尘，上限档位 = 升级成本递推，不叠加装备/词缀/空孔价值。区分请求概率（Gem Loot Rules 阈值）、实际生成（候选+运气+阶段+钳制）与最终入箱（受空位限制）。",
+  "dimension": "dimdoors:dungeon_pockets",
+  "rarityWeights": {
+    "common": {
+      "ordinal": 0,
+      "weight": 400,
+      "quality": 0
+    },
+    "uncommon": {
+      "ordinal": 1,
+      "weight": 320,
+      "quality": 5
+    },
+    "rare": {
+      "ordinal": 2,
+      "weight": 150,
+      "quality": 10
+    },
+    "epic": {
+      "ordinal": 3,
+      "weight": 90,
+      "quality": 15
+    },
+    "mythic": {
+      "ordinal": 4,
+      "weight": 40,
+      "quality": 20
+    },
+    "ancient": {
+      "ordinal": 5,
+      "weight": 0,
+      "quality": 0
+    }
+  },
+  "distributionLuck0": {
+    "common": 0.4,
+    "uncommon": 0.32,
+    "rare": 0.15,
+    "epic": 0.09,
+    "mythic": 0.04,
+    "ancient": 0
+  },
+  "pocketPool": {
+    "count": 13,
+    "gems": [
+      {
+        "variant": "ballast",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute",
+          "apotheosis:durability"
+        ],
+        "bonusValueRange": [
+          0.1,
+          13
+        ]
+      },
+      {
+        "variant": "brawlers",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.05,
+          14
+        ]
+      },
+      {
+        "variant": "breach",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.05,
+          5.5
+        ]
+      },
+      {
+        "variant": "combatant",
+        "weight": 10,
+        "quality": 0,
+        "unique": true,
+        "bonusTypes": [
+          "apotheosis:attribute",
+          "apotheosis:damage_reduction",
+          "apotheosis:durability"
+        ],
+        "bonusValueRange": [
+          0.05,
+          0.5
+        ]
+      },
+      {
+        "variant": "guardian",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.05,
+          8
+        ]
+      },
+      {
+        "variant": "lightning",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.05,
+          0.7
+        ]
+      },
+      {
+        "variant": "lunar",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          -1.04,
+          8
+        ]
+      },
+      {
+        "variant": "samurai",
+        "weight": 10,
+        "quality": 0,
+        "unique": true,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.01,
+          0.65
+        ]
+      },
+      {
+        "variant": "slipstream",
+        "weight": 10,
+        "quality": 0,
+        "unique": true,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.025,
+          0.6
+        ]
+      },
+      {
+        "variant": "solar",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.1,
+          8
+        ]
+      },
+      {
+        "variant": "splendor",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.075,
+          6
+        ]
+      },
+      {
+        "variant": "tyrannical",
+        "weight": 10,
+        "quality": 0,
+        "unique": true,
+        "bonusTypes": [
+          "apotheosis:attribute",
+          "apotheosis:mob_effect"
+        ],
+        "bonusValueRange": [
+          null,
+          null
+        ]
+      },
+      {
+        "variant": "warlord",
+        "weight": 10,
+        "quality": 0,
+        "unique": false,
+        "bonusTypes": [
+          "apotheosis:attribute"
+        ],
+        "bonusValueRange": [
+          0.05,
+          0.4
+        ]
+      }
+    ]
+  },
+  "dimensionSpecificGems": [
+    {
+      "variant": "earth",
+      "dimensions": [
+        "overworld"
+      ],
+      "weight": 5,
+      "quality": 1.5,
+      "minRarity": "rare",
+      "conditional": [],
+      "unique": true,
+      "note": null
+    },
+    {
+      "variant": "royalty",
+      "dimensions": [
+        "minecraft:overworld"
+      ],
+      "weight": 5,
+      "quality": 1.5,
+      "minRarity": "rare",
+      "conditional": [],
+      "unique": true,
+      "note": null
+    },
+    {
+      "variant": "endersurge",
+      "dimensions": [
+        "the_end"
+      ],
+      "weight": 5,
+      "quality": 1.5,
+      "minRarity": "epic",
+      "conditional": [],
+      "unique": true,
+      "note": null
+    },
+    {
+      "variant": "mageslayer",
+      "dimensions": [
+        "minecraft:the_end"
+      ],
+      "weight": 5,
+      "quality": 1.5,
+      "minRarity": "epic",
+      "conditional": [],
+      "unique": true,
+      "note": null
+    },
+    {
+      "variant": "blood_lord",
+      "dimensions": [
+        "minecraft:the_nether"
+      ],
+      "weight": 5,
+      "quality": 1.5,
+      "minRarity": "rare",
+      "conditional": [],
+      "unique": true,
+      "note": null
+    },
+    {
+      "variant": "inferno",
+      "dimensions": [
+        "the_nether"
+      ],
+      "weight": 5,
+      "quality": 1.5,
+      "minRarity": "rare",
+      "conditional": [
+        "module:enchantment"
+      ],
+      "unique": true,
+      "note": "需神化附魔模块"
+    },
+    {
+      "variant": "forest",
+      "dimensions": [
+        "twilightforest:twilight_forest"
+      ],
+      "weight": 5,
+      "quality": 1.5,
+      "minRarity": "rare",
+      "conditional": [
+        "mod_loaded:twilightforest"
+      ],
+      "unique": true,
+      "note": "需暮色森林模组加载"
+    },
+    {
+      "variant": "queen",
+      "dimensions": [
+        "twilightforest:twilight_forest"
+      ],
+      "weight": 5,
+      "quality": 1.5,
+      "minRarity": "rare",
+      "conditional": [
+        "mod_loaded:twilightforest"
+      ],
+      "unique": true,
+      "note": "需暮色森林模组加载"
+    }
+  ],
+  "dustSalvage": {
+    "common": {
+      "min": 1,
+      "max": 2
+    },
+    "uncommon": {
+      "min": 1,
+      "max": 3
+    },
+    "rare": {
+      "min": 2,
+      "max": 4
+    },
+    "epic": {
+      "min": 2,
+      "max": 5
+    },
+    "mythic": {
+      "min": 3,
+      "max": 6
+    },
+    "ancient": {
+      "min": 4,
+      "max": 10
+    }
+  },
+  "upgradeDustCost": {
+    "formula": "1 + 2 × ordinal",
+    "source": "javap GemCuttingMenu.getDustCost",
+    "byRarity": {
+      "common": 1,
+      "uncommon": 3,
+      "rare": 5,
+      "epic": 7,
+      "mythic": 9,
+      "ancient": 11
+    }
+  },
+  "socketing": {
+    "gemFusedSlate": {
+      "result": {
+        "item": "apotheosis:gem_fused_slate",
+        "count": 8
+      },
+      "pattern": [
+        "EEE",
+        "EBE",
+        "EEE"
+      ]
+    },
+    "sigilOfSocketing": {
+      "result": {
+        "item": "apotheosis:sigil_of_socketing",
+        "count": 3
+      },
+      "pattern": [
+        "GDG",
+        "SSS",
+        "GAG"
+      ]
+    },
+    "addSockets": {
+      "input": {
+        "item": "apotheosis:sigil_of_socketing"
+      },
+      "maxSockets": 3
+    },
+    "gemCuttingTable": {
+      "result": {
+        "item": "apotheosis:gem_cutting_table",
+        "count": 1
+      },
+      "pattern": [
+        "TST",
+        "PGP",
+        "P P"
+      ]
+    },
+    "salvagingTable": {
+      "result": {
+        "item": "apotheosis:salvaging_table",
+        "count": 1
+      }
+    }
+  },
+  "valuation": {
+    "dustValue": 2,
+    "proposed": {
+      "common": 4,
+      "uncommon": 6,
+      "rare": 10,
+      "epic": 16,
+      "mythic": 24,
+      "ancient": 40
+    },
+    "rows": [
+      {
+        "rarity": "common",
+        "dustYield": [
+          1,
+          2
+        ],
+        "dustFloorAvgPoints": 3,
+        "dustFloorRangePoints": [
+          2,
+          4
+        ],
+        "proposedValue": 4,
+        "note": null
+      },
+      {
+        "rarity": "uncommon",
+        "dustYield": [
+          1,
+          3
+        ],
+        "dustFloorAvgPoints": 4,
+        "dustFloorRangePoints": [
+          2,
+          6
+        ],
+        "proposedValue": 6,
+        "note": null
+      },
+      {
+        "rarity": "rare",
+        "dustYield": [
+          2,
+          4
+        ],
+        "dustFloorAvgPoints": 6,
+        "dustFloorRangePoints": [
+          4,
+          8
+        ],
+        "proposedValue": 10,
+        "note": null
+      },
+      {
+        "rarity": "epic",
+        "dustYield": [
+          2,
+          5
+        ],
+        "dustFloorAvgPoints": 7,
+        "dustFloorRangePoints": [
+          4,
+          10
+        ],
+        "proposedValue": 16,
+        "note": null
+      },
+      {
+        "rarity": "mythic",
+        "dustYield": [
+          3,
+          6
+        ],
+        "dustFloorAvgPoints": 9,
+        "dustFloorRangePoints": [
+          6,
+          12
+        ],
+        "proposedValue": 24,
+        "note": null
+      },
+      {
+        "rarity": "ancient",
+        "dustYield": [
+          4,
+          10
+        ],
+        "dustFloorAvgPoints": 14,
+        "dustFloorRangePoints": [
+          8,
+          20
+        ],
+        "proposedValue": 40,
+        "note": "口袋掉落权重为 0，仅能经切割升级获得"
+      }
+    ]
+  },
+  "sources": {
+    "source": "复用 loot-injection-review / apo-tower-review 已提交证据",
+    "wdaExtraGem": {
+      "path": "神化全局列表 gems 修饰器（Gem Loot Rules）",
+      "requestThreshold": "WDA 根表 0.20；原版 chests 0.25；apotheosis:chests/tome_tower 0.20",
+      "generation": "请求命中后按玩家运气、维度与阶段选候选，经 Gem.clamp；口袋候选 = 13 核心宝石",
+      "finalInBox": "生成栈追加到开箱清单，受容器空位限制；空箱会掉落在容器旁"
+    },
+    "tomeTowerGem": {
+      "path": "apotheosis:chests/tome_tower 原表 random_gem 条目（weight 80、quality 5）",
+      "generation": "GemLootPoolEntry 先 findPlayer，找不到玩家直接返回空栈；读取战利品运气，按维度与阶段筛选后再应用稀有度限制",
+      "stacking": "原表宝石与全局额外宝石可同时出现（同一箱）"
+    },
+    "displayFrameGem": {
+      "path": "ItemFrameGemsProcessor（四塔各四框）",
+      "generation": "GemRegistry.createRandomGemStack，运气 0 + IDimensional.matches 维度条件；无候选时返回空栈",
+      "stacking": "独立于原箱，四次调用互相独立，不能预测开箱结果"
+    },
+    "gemClampPocket": null,
+    "dimension": "dimdoors:dungeon_pockets"
+  },
+  "pendingFieldTest": [
+    "宝石实物在口袋的实际掉率（请求命中后是否受阶段/维度二次否决）",
+    "展示框与 tome_tower 原箱的宝石是否同时出现及各自稀有度分布",
+    "满箱时额外宝石的落地与拾取行为",
+    "切割升级的纯度保留与升级后的实际属性面板"
+  ]
+}
