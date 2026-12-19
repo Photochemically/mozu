@@ -1,0 +1,507 @@
+{
+  "schema": 2,
+  "dimension": "dimdoors:dungeon_pockets",
+  "evidence": {
+    "sha256": {
+      "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+      "forge": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f",
+      "minecraft": "56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f",
+      "apotheosis": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+      "placebo": "1cdf906cfbcbb5e5be2ef1bb721f79a24b01bd2ac559c8cdbfb7693f62421571"
+    },
+    "verified": [
+      "GemCuttingMenu.<clinit>",
+      "GemCuttingMenu.m_6366_",
+      "GemCuttingMenu.getDustCost",
+      "GemCuttingMenu.isValidMaterial",
+      "GemCuttingMenu$RarityUpgrade.matches",
+      "GemCuttingMenu$RarityUpgrade.getResult",
+      "GemCuttingMenu$RarityUpgrade.decrementInputs",
+      "GemInstance.isMaxRarity",
+      "Gem.Gem",
+      "AttributeBonus.supports",
+      "GameStagesCompat.hasStage",
+      "GameStagesCompat$Inner.hasStage",
+      "Gem.canApplyTo",
+      "AddSocketsRecipe.m_5818_",
+      "AddSocketsRecipe.m_5874_",
+      "SocketingRecipe.m_5818_",
+      "SocketingRecipe.m_5874_",
+      "WithdrawalRecipe.onCraft",
+      "GemIngredient.test",
+      "SalvagingMenu.getSalvageCounts",
+      "SalvagingMenu.getSalvageCount",
+      "SalvagingMenu.salvageItem",
+      "GemLootModifier.doApply",
+      "GemLootPoolEntry.m_6948_",
+      "LootPool.m_79053_",
+      "LootTable.m_287188_"
+    ]
+  },
+  "rarities": [
+    {"id":"common","ordinal":0,"weight":400,"quality":0,"material":"apotheosis:common_material"},
+    {"id":"uncommon","ordinal":1,"weight":320,"quality":5,"material":"apotheosis:uncommon_material"},
+    {"id":"rare","ordinal":2,"weight":150,"quality":10,"material":"apotheosis:rare_material"},
+    {"id":"epic","ordinal":3,"weight":90,"quality":15,"material":"apotheosis:epic_material"},
+    {"id":"mythic","ordinal":4,"weight":40,"quality":20,"material":"apotheosis:mythic_material"},
+    {"id":"ancient","ordinal":5,"weight":0,"quality":0,"material":"apotheosis:ancient_material"}
+  ],
+  "distributionLuck0": {"common":0.4,"uncommon":0.32,"rare":0.15,"epic":0.09,"mythic":0.04,"ancient":0},
+  "pocketPool": {
+    "count": 13,
+    "gems": [
+      {
+        "variant": "ballast",
+        "file": "data/apotheosis/gems/core/ballast.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute","apotheosis:durability"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"light_weapon","stat":"minecraft:generic.attack_damage","operation":"ADDITION","range":[1,10]},
+          {"at":"heavy_weapon","stat":"minecraft:generic.attack_damage","operation":"ADDITION","range":[2,13]},
+          {"at":"breaker","stat":"apotheosis:durability","operation":"apotheosis:durability","range":[0.1,0.6]},
+          {"at":"core_armor","stat":"minecraft:generic.knockback_resistance","operation":"ADDITION","range":[0.1,0.7]}
+        ]
+      },
+      {
+        "variant": "brawlers",
+        "file": "data/apotheosis/gems/core/brawlers.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"light_weapon","stat":"minecraft:generic.attack_speed","operation":"MULTIPLY_BASE","range":[0.1,0.5]},
+          {"at":"core_armor","stat":"minecraft:generic.max_health","operation":"ADDITION","range":[1,10]},
+          {"at":"heavy_weapon","stat":"attributeslib:armor_pierce","operation":"ADDITION","range":[1,14]},
+          {"at":"shield","stat":"minecraft:generic.max_health","operation":"MULTIPLY_TOTAL","range":[0.05,0.3]}
+        ]
+      },
+      {
+        "variant": "breach",
+        "file": "data/apotheosis/gems/core/breach.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"light_weapon","stat":"attributeslib:armor_pierce","operation":"ADDITION","range":[0.5,5.5]},
+          {"at":"heavy_weapon","stat":"attributeslib:armor_shred","operation":"ADDITION","range":[0.05,0.25]},
+          {"at":"breaker","stat":"forge:block_reach","operation":"ADDITION","range":[0.5,3]},
+          {"at":"ranged_weapon","stat":"attributeslib:prot_pierce","operation":"ADDITION","range":[0.5,5]}
+        ]
+      },
+      {
+        "variant": "combatant",
+        "file": "data/apotheosis/gems/core/combatant.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": true,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute","apotheosis:damage_reduction","apotheosis:durability"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"ranged_weapon","stat":"attributeslib:arrow_damage","operation":"MULTIPLY_BASE","range":[0.05,0.5]},
+          {"at":"core_armor","stat":"physical","operation":"apotheosis:damage_reduction","range":[0.05,0.275]},
+          {"at":"melee_weapon","stat":"apotheosis:durability","operation":"apotheosis:durability","range":[0.05,0.4]}
+        ]
+      },
+      {
+        "variant": "guardian",
+        "file": "data/apotheosis/gems/core/guardian.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"core_armor","stat":"minecraft:generic.armor","operation":"ADDITION","range":[0.5,8]},
+          {"at":"light_weapon","stat":"attributeslib:life_steal","operation":"ADDITION","range":[0.05,0.3]},
+          {"at":"heavy_weapon","stat":"attributeslib:overheal","operation":"ADDITION","range":[0.05,0.3]},
+          {"at":"shield","stat":"minecraft:generic.armor","operation":"MULTIPLY_TOTAL","range":[0.05,0.45]}
+        ]
+      },
+      {
+        "variant": "lightning",
+        "file": "data/apotheosis/gems/core/lightning.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"ranged_weapon","stat":"attributeslib:arrow_velocity","operation":"MULTIPLY_BASE","range":[0.05,0.55]},
+          {"at":"breaker","stat":"attributeslib:mining_speed","operation":"ADDITION","range":[0.05,0.5]},
+          {"at":"lower_armor","stat":"minecraft:generic.movement_speed","operation":"MULTIPLY_TOTAL","range":[0.1,0.7]}
+        ]
+      },
+      {
+        "variant": "lunar",
+        "file": "data/apotheosis/gems/core/lunar.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"light_weapon","stat":"attributeslib:cold_damage","operation":"ADDITION","range":[1,8]},
+          {"at":"core_armor","stat":"forge:entity_gravity","operation":"MULTIPLY_TOTAL","range":[-1.04,-0.1]},
+          {"at":"boots","stat":"forge:swim_speed","operation":"MULTIPLY_BASE","range":[0.1,0.8]}
+        ]
+      },
+      {
+        "variant": "samurai",
+        "file": "data/apotheosis/gems/core/samurai.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": true,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"light_ranged","stat":"attributeslib:crit_chance","operation":"ADDITION","range":[0.05,0.45]},
+          {"at":"heavy_weapon","stat":"attributeslib:crit_chance","operation":"ADDITION","range":[0.1,0.65]},
+          {"at":"lower_armor","stat":"minecraft:generic.movement_speed","operation":"MULTIPLY_TOTAL","range":[0.05,0.65]},
+          {"at":"helmet","stat":"attributeslib:arrow_velocity","operation":"MULTIPLY_TOTAL","range":[0.075,0.5]},
+          {"at":"shield","stat":"attributeslib:dodge_chance","operation":"ADDITION","range":[0.01,0.1]}
+        ]
+      },
+      {
+        "variant": "slipstream",
+        "file": "data/apotheosis/gems/core/slipstream.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": true,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"ranged_weapon","stat":"attributeslib:draw_speed","operation":"MULTIPLY_BASE","range":[0.1,0.6]},
+          {"at":"breaker","stat":"attributeslib:mining_speed","operation":"MULTIPLY_BASE","range":[0.05,0.45]},
+          {"at":"boots","stat":"attributeslib:dodge_chance","operation":"ADDITION","range":[0.025,0.15]}
+        ]
+      },
+      {
+        "variant": "solar",
+        "file": "data/apotheosis/gems/core/solar.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"light_weapon","stat":"attributeslib:fire_damage","operation":"ADDITION","range":[1,8]},
+          {"at":"core_armor","stat":"forge:entity_gravity","operation":"MULTIPLY_TOTAL","range":[0.1,1.04]},
+          {"at":"boots","stat":"forge:step_height_addition","operation":"ADDITION","range":[0.25,3]}
+        ]
+      },
+      {
+        "variant": "splendor",
+        "file": "data/apotheosis/gems/core/splendor.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"core_armor","stat":"minecraft:generic.luck","operation":"ADDITION","range":[0.5,6]},
+          {"at":"weapon_or_tool","stat":"attributeslib:experience_gained","operation":"MULTIPLY_TOTAL","range":[0.075,0.4]},
+          {"at":"boots","stat":"minecraft:generic.movement_speed","operation":"MULTIPLY_TOTAL","range":[0.1,0.7]}
+        ]
+      },
+      {
+        "variant": "tyrannical",
+        "file": "data/apotheosis/gems/core/tyrannical.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": true,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute","apotheosis:mob_effect"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"heavy_weapon","stat":"attributeslib:current_hp_damage","operation":"ADDITION","range":[0.025,0.25]},
+          {"at":"light_weapon","stat":"minecraft:generic.attack_knockback","operation":"ADDITION","range":[0.5,3.5]},
+          {"at":"core_armor","stat":"minecraft:generic.armor_toughness","operation":"ADDITION","range":[0.5,6]},
+          {"at":"shield","stat":"minecraft:generic.armor_toughness","operation":"MULTIPLY_TOTAL","range":[0.05,0.425]},
+          {
+            "at": "ranged_weapon",
+            "effect": "attributeslib:bleeding",
+            "target": "arrow_target",
+            "values": {"mythic":{"duration":160,"amplifier":0,"cooldown":40},"ancient":{"duration":160,"amplifier":1,"cooldown":40}}
+          }
+        ]
+      },
+      {
+        "variant": "warlord",
+        "file": "data/apotheosis/gems/core/warlord.json",
+        "weight": 10,
+        "quality": 0,
+        "dimensions": [],
+        "unique": false,
+        "minRarity": null,
+        "maxRarity": null,
+        "conditional": [],
+        "stages": null,
+        "bonusTypes": ["apotheosis:attribute"],
+        "effectiveRange": ["common","ancient"],
+        "bonuses": [
+          {"at":"light_ranged","stat":"attributeslib:crit_damage","operation":"ADDITION","range":[0.05,0.3]},
+          {"at":"heavy_weapon","stat":"attributeslib:crit_damage","operation":"ADDITION","range":[0.075,0.4]},
+          {"at":"chestplate","stat":"minecraft:generic.max_health","operation":"MULTIPLY_BASE","range":[0.05,0.3]},
+          {"at":"helmet","stat":"minecraft:generic.attack_damage","operation":"MULTIPLY_TOTAL","range":[0.05,0.2]}
+        ]
+      }
+    ]
+  },
+  "dimensionSpecificGems": [
+    {
+      "variant": "earth",
+      "file": "data/apotheosis/gems/overworld/earth.json",
+      "weight": 5,
+      "quality": 1.5,
+      "dimensions": ["overworld"],
+      "unique": true,
+      "minRarity": "rare",
+      "maxRarity": null,
+      "conditional": [],
+      "stages": null,
+      "bonusTypes": ["apotheosis:enchantment"]
+    },
+    {
+      "variant": "royalty",
+      "file": "data/apotheosis/gems/overworld/royalty.json",
+      "weight": 5,
+      "quality": 1.5,
+      "dimensions": ["minecraft:overworld"],
+      "unique": true,
+      "minRarity": "rare",
+      "maxRarity": null,
+      "conditional": [],
+      "stages": null,
+      "bonusTypes": ["apotheosis:all_stats","apotheosis:drop_transform","apotheosis:multi_attribute"]
+    },
+    {
+      "variant": "endersurge",
+      "file": "data/apotheosis/gems/the_end/endersurge.json",
+      "weight": 5,
+      "quality": 1.5,
+      "dimensions": ["the_end"],
+      "unique": true,
+      "minRarity": "epic",
+      "maxRarity": null,
+      "conditional": [],
+      "stages": null,
+      "bonusTypes": ["apotheosis:enchantment"]
+    },
+    {
+      "variant": "mageslayer",
+      "file": "data/apotheosis/gems/the_end/mageslayer.json",
+      "weight": 5,
+      "quality": 1.5,
+      "dimensions": ["minecraft:the_end"],
+      "unique": true,
+      "minRarity": "epic",
+      "maxRarity": null,
+      "conditional": [],
+      "stages": null,
+      "bonusTypes": ["apotheosis:multi_attribute","apotheosis:mageslayer","apotheosis:mob_effect"]
+    },
+    {
+      "variant": "blood_lord",
+      "file": "data/apotheosis/gems/the_nether/blood_lord.json",
+      "weight": 5,
+      "quality": 1.5,
+      "dimensions": ["minecraft:the_nether"],
+      "unique": true,
+      "minRarity": "rare",
+      "maxRarity": null,
+      "conditional": [],
+      "stages": null,
+      "bonusTypes": ["apotheosis:attribute","apotheosis:multi_attribute","apotheosis:bloody_arrow","apotheosis:leech_block"]
+    },
+    {
+      "variant": "inferno",
+      "file": "data/apotheosis/gems/the_nether/inferno.json",
+      "weight": 5,
+      "quality": 1.5,
+      "dimensions": ["the_nether"],
+      "unique": true,
+      "minRarity": "rare",
+      "maxRarity": null,
+      "conditional": ["module:enchantment"],
+      "stages": null,
+      "bonusTypes": ["apotheosis:attribute","apotheosis:mob_effect","apotheosis:enchantment"]
+    },
+    {
+      "variant": "forest",
+      "file": "data/apotheosis/gems/twilight/forest.json",
+      "weight": 5,
+      "quality": 1.5,
+      "dimensions": ["twilightforest:twilight_forest"],
+      "unique": true,
+      "minRarity": "rare",
+      "maxRarity": null,
+      "conditional": ["mod_loaded:twilightforest"],
+      "stages": null,
+      "bonusTypes": ["apotheosis:twilight_treasure_goblin","apotheosis:multi_attribute","apotheosis:twilight_ore_magnet"]
+    },
+    {
+      "variant": "queen",
+      "file": "data/apotheosis/gems/twilight/queen.json",
+      "weight": 5,
+      "quality": 1.5,
+      "dimensions": ["twilightforest:twilight_forest"],
+      "unique": true,
+      "minRarity": "rare",
+      "maxRarity": null,
+      "conditional": ["mod_loaded:twilightforest"],
+      "stages": null,
+      "bonusTypes": ["apotheosis:twilight_fortification","apotheosis:attribute","apotheosis:mob_effect"]
+    }
+  ],
+  "socketing": {
+    "gemFusedSlate": {"cost":{"#apotheosis:deepslate":8,"apotheosis:gem_dust":1},"result":{"item":"apotheosis:gem_fused_slate","count":8}},
+    "sigilOfSocketing": {
+      "cost": {"apotheosis:gem_dust":4,"minecraft:dragon_breath":1,"apotheosis:gem_fused_slate":3,"minecraft:amethyst_shard":1},
+      "result": {"item":"apotheosis:sigil_of_socketing","count":3}
+    },
+    "addSockets": {"input":{"item":"apotheosis:sigil_of_socketing"},"maxSockets":3},
+    "gemCuttingTable": {"cost":{"minecraft:smooth_stone":2,"minecraft:shears":1,"#planks":4,"apotheosis:gem_dust":1},"result":{"item":"apotheosis:gem_cutting_table","count":1}},
+    "salvagingTable": {
+      "cost": {"#forge:ingots/copper":3,"minecraft:iron_pickaxe":1,"minecraft:smithing_table":1,"minecraft:iron_axe":1,"apotheosis:gem_dust":2,"minecraft:lava_bucket":1},
+      "result": {"item":"apotheosis:salvaging_table","count":1}
+    }
+  },
+  "valuation": {
+    "dustValue": 2,
+    "proposalOnly": true,
+    "rows": [
+      {
+        "rarity": "common",
+        "dustYield": [1,2],
+        "averageSalvage": 3,
+        "proposedValue": 4,
+        "upgrade": {"from":"common","to":"uncommon","matchingGems":2,"dust":1,"oneOf":{"common":3,"uncommon":1},"inputPointsExcludingMaterial":10}
+      },
+      {
+        "rarity": "uncommon",
+        "dustYield": [1,3],
+        "averageSalvage": 4,
+        "proposedValue": 6,
+        "upgrade": {"from":"uncommon","to":"rare","matchingGems":2,"dust":3,"oneOf":{"uncommon":3,"rare":1,"common":9},"inputPointsExcludingMaterial":18}
+      },
+      {
+        "rarity": "rare",
+        "dustYield": [2,4],
+        "averageSalvage": 6,
+        "proposedValue": 10,
+        "upgrade": {"from":"rare","to":"epic","matchingGems":2,"dust":5,"oneOf":{"rare":3,"epic":1,"uncommon":9},"inputPointsExcludingMaterial":30}
+      },
+      {
+        "rarity": "epic",
+        "dustYield": [2,5],
+        "averageSalvage": 7,
+        "proposedValue": 16,
+        "upgrade": {"from":"epic","to":"mythic","matchingGems":2,"dust":7,"oneOf":{"epic":3,"mythic":1,"rare":9},"inputPointsExcludingMaterial":46}
+      },
+      {
+        "rarity": "mythic",
+        "dustYield": [3,6],
+        "averageSalvage": 9,
+        "proposedValue": 24,
+        "upgrade": {"from":"mythic","to":"ancient","matchingGems":2,"dust":9,"oneOf":{"mythic":3,"ancient":1,"epic":9},"inputPointsExcludingMaterial":66}
+      },
+      {"rarity":"ancient","dustYield":[4,10],"averageSalvage":14,"proposedValue":40,"upgrade":null}
+    ],
+    "expectedGem": 7.42,
+    "expectedSalvageInstead": 4.37
+  },
+  "sources": {
+    "dimension": "dimdoors:dungeon_pockets",
+    "gemClampPocket": null,
+    "thresholds": {"dungeons_arise:chests/merchant_campsite/merchant_campsite_map":0.2,"minecraft:chests/simple_dungeon":0.25,"apotheosis:chests/tome_tower":0.2},
+    "scenario": "零运气、每个箱位均以顶层表请求一次、可找到玩家且候选有效。填箱前单列压力，未计入分配与拆解。",
+    "wda": [
+      {"structure":"dungeons_arise:merchant_campsite","layouts":1,"roots":[8,8],"meanRequests":[1.6,1.6],"eligiblePointsBeforeFill":[11.872,11.872]},
+      {"structure":"dungeons_arise:monastery","layouts":1,"roots":[7,7],"meanRequests":[1.4,1.4],"eligiblePointsBeforeFill":[10.388,10.388]},
+      {"structure":"dungeons_arise:bandit_towers","layouts":10,"roots":[65,110],"meanRequests":[13,22],"eligiblePointsBeforeFill":[96.46,163.24]},
+      {"structure":"dungeons_arise:plague_asylum","layouts":14,"roots":[4,10],"meanRequests":[0.8,2],"eligiblePointsBeforeFill":[5.936,14.84]},
+      {"structure":"dungeons_arise:thornborn_towers","layouts":16,"roots":[23,34],"meanRequests":[4.6,6.8],"eligiblePointsBeforeFill":[34.132,50.456]},
+      {"structure":"dungeons_arise:shiraz_palace","layouts":1,"roots":[122,122],"meanRequests":[24.4,24.4],"eligiblePointsBeforeFill":[181.048,181.048]}
+    ],
+    "tower": {
+      "table": "apotheosis:chests/tome_tower",
+      "rolls": {"min":5,"max":9,"type":"minecraft:uniform"},
+      "entry": {"type":"apotheosis:random_gem","weight":80,"quality":5},
+      "totalWeight": 870,
+      "perRoll": 0.09195402,
+      "atLeastOneNativeSelection": 0.48620759,
+      "meanNativeSelections": 0.64367816,
+      "extraThreshold": 0.2,
+      "eligibleChestPointsBeforeFill": 6.26009195,
+      "framesPerTower": 4,
+      "eligibleFramePoints": 29.68
+    }
+  },
+  "pendingFieldTest": ["实物稀有度与实际候选","玩家与自动开箱、满箱及后续修改器","原表、全局追加与展示框分别计数","升级材料可得性和实际返还"]
+}
