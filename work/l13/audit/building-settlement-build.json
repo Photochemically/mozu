@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-19",
+  "baseCommit": "9267e43a9ef32201960448a7d3a89e9b1133bd0f",
+  "scope": "B4 shared first-fill settlement for separately opted-in palace and bandit tower accounts",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "javaTests": {
+    "classes": 203,
+    "tests": 1161,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gemLedger": 9,
+    "buildingSettlement": 11
+  },
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "node": {
+    "tests": 6,
+    "files": [
+      "loot-budget/settlement/derive.test.cjs",
+      "loot-budget/first-open/first-open.test.cjs"
+    ],
+    "failures": 0,
+    "skipped": 0
+  },
+  "replay": {
+    "samples": 704,
+    "tiers": 5,
+    "orders": 2,
+    "buildingRuns": 7040,
+    "nonemptyBefore": 619520,
+    "emptied": 102,
+    "priorityEmptied": 0,
+    "overspent": 0
+  },
+  "jar": {
+    "bytes": 1746055,
+    "sha256": "cf8b9fb2c272847a41c4796f76de987869bb6459106637eef9879abfc3c52e75",
+    "ratesMatched": true,
+    "pilotPackBundled": false
+  },
+  "installed": false,
+  "gameStarted": false
+}

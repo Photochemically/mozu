@@ -33,14 +33,18 @@ public final class GemBudget {
         return ordinal<0?0:PRICE.get(ordinal);
     }
 
-    public record Rules(int percent) {
+    public static int units(String target,int tier) {
+        if(!supports(target) || tier<1 || tier>5)throw new IllegalArgumentException("Invalid budget scope");
+        return MAIN.get(tier-1)*(target.endsWith(":shiraz_palace")?6:3)*18;
+    }
+
+    public record Rules(int percent,boolean settlement) {
+        public Rules(int percent){this(percent,false);}
         public Rules {
             if(percent<10 || percent>25)throw new IllegalArgumentException("Invalid gem share");
         }
         public int cap(String target,int tier) {
-            if(!supports(target) || tier<1 || tier>5)throw new IllegalArgumentException("Invalid gem budget scope");
-            // Palace X = 3 units, bandit towers M = 1.5. Round down only after applying share.
-            return MAIN.get(tier-1)*(target.endsWith(":shiraz_palace")?6:3)*percent/200;
+            return units(target,tier)*percent/3600;
         }
     }
 

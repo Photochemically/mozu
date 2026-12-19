@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraftforge.registries.ForgeRegistries;
 import java.util.*;
 
-/** Only the exact single stack appended to this loot context can be withheld or billed. */
+/** Gem-only v1, or a shared first-fill receipt for explicitly registered v2 buildings. */
 public final class GemFill {
     public interface Scope {
         GemFill expedition$gemFill();
@@ -23,6 +23,7 @@ public final class GemFill {
     private ItemStack added;
     private boolean ambiguous;
     private GemLedger.Receipt receipt;
+    private GoodsFill goods;
     private int quote;
     private GemFill() {}
 
@@ -89,7 +90,14 @@ public final class GemFill {
         box.getPersistentData().remove(GemLedger.MARK);
         level.getChunkAt(pos).setUnsaved(true);
         if(cost>0 && claim.reject())generated.remove(index);
-        if(claim.decision==GemBudget.Decision.HOLD)roll.receipt=claim;
+        if(claim.settlesGoods()) {
+            if(roll==null) {
+                roll=new GemFill();
+                ((Scope)(Object)ctx).expedition$gemFill(roll);
+            }
+            roll.goods=new GoodsFill(container,generated,claim);
+            roll.receipt=claim;
+        } else if(claim.decision==GemBudget.Decision.HOLD)roll.receipt=claim;
         ExpeditionBridge.LOGGER.info("Gem pilot {} at {} table={} tier={} playerContext={} {} quote={} available={}",
                 owner,pos,id,claim.account.tier,ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.player.Player,
                 claim.decision,cost,claim.account.remaining());
@@ -103,8 +111,14 @@ public final class GemFill {
         var claim=roll.receipt;
         if(claim==null)return;
         int slot=-1;
-        for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i)==roll.added) {slot=i;break;}
-        int paid=claim.finish(slot>=0);
+        if(claim.decision==GemBudget.Decision.HOLD)
+            for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i)==roll.added) {slot=i;break;}
+        var actual=roll.goods==null?BuildingBudget.Usage.ZERO:roll.goods.actual(box);
+        int paid=claim.finish(slot>=0,actual);
+        if(roll.goods!=null)ExpeditionBridge.LOGGER.info(
+                "Building pilot {} at {} held36={} paid36={} withheldItems={} gemPoints={} remaining36={}",
+                claim.account.id,((RandomizableContainerBlockEntity)box).getBlockPos(),roll.goods.heldUnits(),
+                actual.units(),roll.goods.removed(),paid,claim.account.remainingUnits());
         ExpeditionBridge.LOGGER.info("Gem pilot {} at {} slot={} paid={} remaining={} cap={}",claim.account.id,
                 ((RandomizableContainerBlockEntity)box).getBlockPos(),slot,paid,claim.account.remaining(),claim.account.cap);
     }

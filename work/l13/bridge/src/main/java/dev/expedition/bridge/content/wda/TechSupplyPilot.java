@@ -34,6 +34,13 @@ public final class TechSupplyPilot {
             return tracksGems(target) || replaces(target,tier) || (legacy!=null && legacy.cap(target,tier)>0);
         }
     }
+    static GemBudget.Rules budget(JsonElement gems,JsonElement settlement) {
+        var legacy=gems==null?null:GemBudget.read(gems.getAsJsonObject());
+        if(settlement==null)return legacy;
+        var shared=GemBudget.read(settlement.getAsJsonObject());
+        if(legacy!=null && !legacy.equals(shared))throw new IllegalArgumentException("Conflicting gem shares");
+        return new GemBudget.Rules(shared.percent(),true);
+    }
     private static volatile Profiles active;
     public static final class Events {
         @SubscribeEvent public void reload(AddReloadListenerEvent event) {
@@ -42,10 +49,11 @@ public final class TechSupplyPilot {
                     var config=resources.get(ResourceLocation.parse("expedition_bridge:pilot"));
                     var monastery=resources.get(ResourceLocation.parse("expedition_bridge:monastery"));
                     var gems=resources.get(ResourceLocation.parse("expedition_bridge:gems"));
-                    active=config==null && monastery==null && gems==null?null:new Profiles(
+                    var settlement=resources.get(ResourceLocation.parse("expedition_bridge:settlement"));
+                    active=config==null && monastery==null && gems==null && settlement==null?null:new Profiles(
                             config==null?null:TechSupplies.read(config.getAsJsonObject()),
                             monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()),
-                            gems==null?null:GemBudget.read(gems.getAsJsonObject()));
+                            budget(gems,settlement));
                 }
             });
         }
@@ -155,8 +163,8 @@ public final class TechSupplyPilot {
     void finish(ServerLevel level) {
         if(gems!=null) {
             boolean registered=GemFill.ledger(level).register(gems);
-            ExpeditionBridge.LOGGER.info("Gem pilot {} tier={} sources={} cap={} registered={}",
-                    portal.id(),gems.tier,gems.count(),gems.cap,registered);
+            ExpeditionBridge.LOGGER.info("Gem pilot {} tier={} sources={} cap={} registered={} settlement={} total36={}",
+                    portal.id(),gems.tier,gems.count(),gems.cap,registered,gems.rules.settlement(),gems.remainingUnits());
             return;
         }
         if(stamped!=awards.size())ExpeditionBridge.LOGGER.warn("Tech supply pilot {} stamped {} of {}. No retries.",

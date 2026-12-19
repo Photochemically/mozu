@@ -1,0 +1,57 @@
+{
+  "trials": 32,
+  "layouts": 11,
+  "scenarios": 2,
+  "result": {
+    "bandit_towers-1-priorityFirst": {
+      "samples": 640,
+      "nonempty": 54144,
+      "emptied": 50,
+      "priority": 8064,
+      "emptyPriority": 0,
+      "withGems": 640,
+      "units": 992048,
+      "capacity": 1036800,
+      "emptyCauses": {"normal-allocationOrTier":12,"normal-balanceOrQuality":10,"rooms-allocationOrTier":20,"rooms-balanceOrQuality":8}
+    },
+    "bandit_towers-1-priorityLast": {"samples":640,"nonempty":54144,"emptied":0,"priority":8064,"emptyPriority":0,"withGems":640,"units":1003464,"capacity":1036800,"emptyCauses":{}},
+    "bandit_towers-2-priorityFirst": {
+      "samples": 640,
+      "nonempty": 54144,
+      "emptied": 40,
+      "priority": 8064,
+      "emptyPriority": 0,
+      "withGems": 640,
+      "units": 1852040,
+      "capacity": 1900800,
+      "emptyCauses": {"normal-allocationOrTier":12,"normal-balanceOrQuality":10,"rooms-allocationOrTier":4,"rooms-balanceOrQuality":14}
+    },
+    "bandit_towers-2-priorityLast": {"samples":640,"nonempty":54144,"emptied":0,"priority":8064,"emptyPriority":0,"withGems":640,"units":1867856,"capacity":1900800,"emptyCauses":{}},
+    "bandit_towers-3-priorityFirst": {
+      "samples": 640,
+      "nonempty": 54144,
+      "emptied": 12,
+      "priority": 8064,
+      "emptyPriority": 0,
+      "withGems": 640,
+      "units": 3060840,
+      "capacity": 3110400,
+      "emptyCauses": {"normal-allocationOrTier":4,"normal-balanceOrQuality":4,"rooms-allocationOrTier":2,"rooms-balanceOrQuality":2}
+    },
+    "bandit_towers-3-priorityLast": {"samples":640,"nonempty":54144,"emptied":0,"priority":8064,"emptyPriority":0,"withGems":640,"units":3079144,"capacity":3110400,"emptyCauses":{}},
+    "bandit_towers-4-priorityFirst": {"samples":640,"nonempty":54144,"emptied":0,"priority":8064,"emptyPriority":0,"withGems":640,"units":5132088,"capacity":5184000,"emptyCauses":{}},
+    "bandit_towers-4-priorityLast": {"samples":640,"nonempty":54144,"emptied":0,"priority":8064,"emptyPriority":0,"withGems":640,"units":5153602,"capacity":5184000,"emptyCauses":{}},
+    "bandit_towers-5-priorityFirst": {"samples":640,"nonempty":54144,"emptied":0,"priority":8064,"emptyPriority":0,"withGems":640,"units":8242756,"capacity":8294400,"emptyCauses":{}},
+    "bandit_towers-5-priorityLast": {"samples":640,"nonempty":54144,"emptied":0,"priority":8064,"emptyPriority":0,"withGems":640,"units":8260552,"capacity":8294400,"emptyCauses":{}},
+    "shiraz_palace-1-priorityFirst": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":206382,"capacity":207360,"emptyCauses":{}},
+    "shiraz_palace-1-priorityLast": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":202260,"capacity":207360,"emptyCauses":{}},
+    "shiraz_palace-2-priorityFirst": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":379290,"capacity":380160,"emptyCauses":{}},
+    "shiraz_palace-2-priorityLast": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":374736,"capacity":380160,"emptyCauses":{}},
+    "shiraz_palace-3-priorityFirst": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":621024,"capacity":622080,"emptyCauses":{}},
+    "shiraz_palace-3-priorityLast": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":617898,"capacity":622080,"emptyCauses":{}},
+    "shiraz_palace-4-priorityFirst": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":1035942,"capacity":1036800,"emptyCauses":{}},
+    "shiraz_palace-4-priorityLast": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":1032366,"capacity":1036800,"emptyCauses":{}},
+    "shiraz_palace-5-priorityFirst": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":1658040,"capacity":1658880,"emptyCauses":{}},
+    "shiraz_palace-5-priorityLast": {"samples":64,"nonempty":7808,"emptied":0,"priority":640,"emptyPriority":0,"withGems":64,"units":1652994,"capacity":1658880,"emptyCauses":{}}
+  }
+}
