@@ -1,0 +1,3518 @@
+{
+  "schema": 1,
+  "title": "B4 装备附魔与耐久审计（宫殿 / 强盗塔 / 瘟疫收容所）",
+  "baseline": "82b3b52",
+  "date": "2026-12-19",
+  "scope": [
+    "dungeons_arise:chests/shiraz_palace/*",
+    "dungeons_arise:chests/bandit_towers/*",
+    "dungeons_arise:chests/plague_asylum/*"
+  ],
+  "note": "只读复用 loot-valuation / loot-injection-review / enigmatic-loot-review 的锁定原件与证据。装备状态按 (物品, 耐久区间, 附魔区间, 来源) 拆分，避免引擎 flags 并集丢失“同一物品不同状态”。耐久高估按线性耐久价值给出上下界，仅作边界，非修正值；附魔收益未计入，缺附魔价值模型无法折算。神化后处理（affix_conversion/affix_loot/gems）作用于顶层开箱，未在每件装备基础上重复相加。classification.expected 为“该建筑全部根表各执行一次”的期望量之和，非整栋总产出。",
+  "apotheosisPostProcessing": {
+    "source": "work/l13/loot-injection-review/loot-injection-review.json（复用已提交证据）",
+    "dimension": "dimdoors:dungeon_pockets",
+    "topLevelOnly": "神化修饰器按顶层开箱执行一次，引用子表不单独再跑；对比每件装备基础条目无叠加。",
+    "conversion": {
+      "wda": 0.35,
+      "vanillaChest": 0.35,
+      "note": "按适格物品栈逐栈判定，原表装备可被转换为词缀装备（改变装备状态）。"
+    },
+    "extraEquipment": {
+      "wda": 0.3,
+      "vanillaChest": 0.35,
+      "pocketCandidates": 0,
+      "note": "地牢口袋维度额外装备候选为 0，命中也无法交付。"
+    },
+    "extraGems": {
+      "wda": 0.2,
+      "vanillaChest": 0.25,
+      "pocketCandidates": 13,
+      "note": "口袋宝石候选 13（含 13 份不受维度限制）。"
+    },
+    "affixEntries": {
+      "total": 100,
+      "conditional": 33,
+      "unrestricted": 0,
+      "pocket": 0,
+      "overworld": 17
+    },
+    "gems": {
+      "total": 21,
+      "conditional": 3,
+      "unrestricted": 13,
+      "pocket": 13,
+      "overworld": 15
+    }
+  },
+  "reachableVanillaSubtables": {
+    "shiraz_palace": [
+      "minecraft:chests/desert_pyramid",
+      "minecraft:chests/simple_dungeon",
+      "minecraft:chests/village/village_desert_house",
+      "minecraft:chests/village/village_weaponsmith",
+      "minecraft:chests/woodland_mansion"
+    ],
+    "bandit_towers": [
+      "minecraft:chests/desert_pyramid",
+      "minecraft:chests/village/village_desert_house",
+      "minecraft:chests/village/village_weaponsmith"
+    ],
+    "plague_asylum": [
+      "minecraft:chests/nether_bridge",
+      "minecraft:chests/simple_dungeon",
+      "minecraft:chests/village/village_weaponsmith",
+      "minecraft:chests/woodland_mansion"
+    ]
+  },
+  "injectionGearSpecs": {
+    "minecraft:iron_pickaxe": {
+      "region": "overworld",
+      "enchant": [
+        20,
+        30
+      ],
+      "damage": [
+        0.8,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:iron_axe": {
+      "region": "overworld",
+      "enchant": [
+        20,
+        30
+      ],
+      "damage": [
+        0.8,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:iron_sword": {
+      "region": "overworld",
+      "enchant": [
+        20,
+        30
+      ],
+      "damage": [
+        0.8,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:iron_shovel": {
+      "region": "overworld",
+      "enchant": [
+        20,
+        30
+      ],
+      "damage": [
+        0.8,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:bow": {
+      "region": "overworld",
+      "enchant": [
+        20,
+        30
+      ],
+      "damage": [
+        0.8,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:golden_pickaxe": {
+      "region": "nether",
+      "enchant": [
+        25,
+        30
+      ],
+      "damage": [
+        1,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:golden_axe": {
+      "region": "nether",
+      "enchant": [
+        25,
+        30
+      ],
+      "damage": [
+        1,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:golden_sword": {
+      "region": "nether",
+      "enchant": [
+        25,
+        30
+      ],
+      "damage": [
+        1,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:golden_shovel": {
+      "region": "nether",
+      "enchant": [
+        25,
+        30
+      ],
+      "damage": [
+        1,
+        1
+      ],
+      "weight": 10
+    },
+    "minecraft:trident": {
+      "region": "underwaterElSpecial",
+      "enchant": [
+        15,
+        40
+      ],
+      "damage": [
+        0.5,
+        1
+      ],
+      "weight": 1
+    }
+  },
+  "structures": [
+    {
+      "structure": "shiraz_palace",
+      "label": "宫殿（设拉子宫殿）",
+      "tables": [
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+        "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+      ],
+      "cycles": [],
+      "classification": {
+        "overvaluedDurability": [
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_axe",
+            "value": 6,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_pickaxe",
+            "value": 6,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_shovel",
+            "value": 5,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          }
+        ],
+        "missedEnchantment": [
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.45,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:crossbow",
+            "value": 7,
+            "expected": 0.05625,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_boots",
+            "value": 14,
+            "expected": 0.208333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                15
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_boots",
+            "value": 14,
+            "expected": 0.288462,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                25
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_boots",
+            "value": 14,
+            "expected": 0.416667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_boots",
+            "value": 14,
+            "expected": 0.25,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_chestplate",
+            "value": 20,
+            "expected": 0.125,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                15
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_chestplate",
+            "value": 20,
+            "expected": 0.173077,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                25
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_chestplate",
+            "value": 20,
+            "expected": 0.416667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_chestplate",
+            "value": 20,
+            "expected": 0.25,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_helmet",
+            "value": 16,
+            "expected": 0.125,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                15
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_helmet",
+            "value": 16,
+            "expected": 0.173077,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                25
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_helmet",
+            "value": 16,
+            "expected": 0.5625,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                25
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_helmet",
+            "value": 16,
+            "expected": 0.416667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_helmet",
+            "value": 16,
+            "expected": 0.25,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_leggings",
+            "value": 18,
+            "expected": 0.208333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                15
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_leggings",
+            "value": 18,
+            "expected": 0.288462,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                25
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_leggings",
+            "value": 18,
+            "expected": 0.979167,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_leggings",
+            "value": 18,
+            "expected": 0.25,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_pickaxe",
+            "value": 16,
+            "expected": 0.416667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                25
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_sword",
+            "value": 16,
+            "expected": 0.45,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_axe",
+            "value": 6,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_pickaxe",
+            "value": 6,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_shovel",
+            "value": 5,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.335498,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:netherite_boots",
+            "value": null,
+            "expected": 0.5625,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                3,
+                10
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:netherite_chestplate",
+            "value": null,
+            "expected": 0.5625,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                3,
+                10
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:netherite_sword",
+            "value": null,
+            "expected": 0.416667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                25
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          }
+        ],
+        "unpricedGear": [
+          {
+            "item": "minecraft:chainmail_chestplate",
+            "value": null,
+            "expected": 0.15748,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_hoe",
+            "value": null,
+            "expected": 0.23622,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:netherite_boots",
+            "value": null,
+            "expected": 0.583333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:netherite_helmet",
+            "value": null,
+            "expected": 0.583333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:netherite_sword",
+            "value": null,
+            "expected": 0.1,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+              "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          }
+        ],
+        "conditionalFunctions": [],
+        "horseArmor": [
+          {
+            "item": "minecraft:diamond_horse_armor",
+            "value": 10,
+            "expected": 0.3277,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:golden_horse_armor",
+            "value": 5,
+            "expected": 0.616393,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_horse_armor",
+            "value": 3,
+            "expected": 0.905086,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          }
+        ]
+      },
+      "overstatementByTable": [
+        {
+          "structure": "shiraz_palace",
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite",
+          "baseGearValue": 17.756746,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.021645,
+              "fullValue": 0.108225,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.08658,
+              "overstatementMax": 0.108225,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "shiraz_palace",
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens",
+          "baseGearValue": 1.874998,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.064935,
+              "fullValue": 0.324675,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.25974,
+              "overstatementMax": 0.324675,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "shiraz_palace",
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_library",
+          "baseGearValue": 2.21117,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.064935,
+              "fullValue": 0.324675,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.25974,
+              "overstatementMax": 0.324675,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "shiraz_palace",
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal",
+          "baseGearValue": 21.025496,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.021645,
+              "fullValue": 0.108225,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.08658,
+              "overstatementMax": 0.108225,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "shiraz_palace",
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms",
+          "baseGearValue": 11.166656,
+          "injectedDamaged": []
+        },
+        {
+          "structure": "shiraz_palace",
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply",
+          "baseGearValue": 1.874998,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.064935,
+              "fullValue": 0.324675,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.25974,
+              "overstatementMax": 0.324675,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "shiraz_palace",
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+          "baseGearValue": 35.833647,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.097403,
+              "fullValue": 0.584418,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.467534,
+              "overstatementMax": 0.584418,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.097403,
+              "fullValue": 0.584418,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.467534,
+              "overstatementMax": 0.584418,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.097403,
+              "fullValue": 0.584418,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.467534,
+              "overstatementMax": 0.584418,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.097403,
+              "fullValue": 0.487015,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.389612,
+              "overstatementMax": 0.487015,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.097403,
+              "fullValue": 0.584418,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.467534,
+              "overstatementMax": 0.584418,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "shiraz_palace",
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure",
+          "baseGearValue": 35.000028,
+          "injectedDamaged": []
+        }
+      ]
+    },
+    {
+      "structure": "bandit_towers",
+      "label": "强盗塔",
+      "tables": [
+        "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_supply",
+        "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+      ],
+      "cycles": [],
+      "classification": {
+        "overvaluedDurability": [
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_axe",
+            "value": 6,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_pickaxe",
+            "value": 6,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_shovel",
+            "value": 5,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          }
+        ],
+        "missedEnchantment": [
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.142857,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                25
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.285714,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_gardens"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                4,
+                16
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:crossbow",
+            "value": 7,
+            "expected": 0.017857,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_boots",
+            "value": 14,
+            "expected": 0.178571,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                20
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_chestplate",
+            "value": 20,
+            "expected": 0.178571,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                20
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_helmet",
+            "value": 16,
+            "expected": 0.178571,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                20
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_leggings",
+            "value": 18,
+            "expected": 0.178571,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                20
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_axe",
+            "value": 6,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_boots",
+            "value": 5,
+            "expected": 0.357143,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_gardens"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                30
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_boots",
+            "value": 5,
+            "expected": 0.142857,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_chestplate",
+            "value": 8,
+            "expected": 0.357143,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_gardens"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                30
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_chestplate",
+            "value": 8,
+            "expected": 0.142857,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_helmet",
+            "value": 6,
+            "expected": 0.357143,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_gardens"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                30
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_helmet",
+            "value": 6,
+            "expected": 0.142857,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_leggings",
+            "value": 7,
+            "expected": 0.357143,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_gardens"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                15,
+                30
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_leggings",
+            "value": 7,
+            "expected": 0.142857,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_pickaxe",
+            "value": 6,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_shovel",
+            "value": 5,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.142857,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                39
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.285714,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/bandit_towers/bandit_towers_gardens"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                8,
+                16
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.026771,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/desert_pyramid"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          }
+        ],
+        "unpricedGear": [],
+        "conditionalFunctions": [],
+        "horseArmor": [
+          {
+            "item": "minecraft:diamond_horse_armor",
+            "value": 10,
+            "expected": 0.050779,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:golden_horse_armor",
+            "value": 5,
+            "expected": 0.077435,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_horse_armor",
+            "value": 3,
+            "expected": 0.104091,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/desert_pyramid",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          }
+        ]
+      },
+      "overstatementByTable": [
+        {
+          "structure": "bandit_towers",
+          "table": "dungeons_arise:chests/bandit_towers/bandit_towers_barrels",
+          "baseGearValue": 1.631737,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.001709,
+              "fullValue": 0.008545,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.006836,
+              "overstatementMax": 0.008545,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "bandit_towers",
+          "table": "dungeons_arise:chests/bandit_towers/bandit_towers_gardens",
+          "baseGearValue": 12.714286,
+          "injectedDamaged": []
+        },
+        {
+          "structure": "bandit_towers",
+          "table": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+          "baseGearValue": 1.752585,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.001709,
+              "fullValue": 0.008545,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.006836,
+              "overstatementMax": 0.008545,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "bandit_towers",
+          "table": "dungeons_arise:chests/bandit_towers/bandit_towers_rooms",
+          "baseGearValue": 1.752585,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.001709,
+              "fullValue": 0.008545,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.006836,
+              "overstatementMax": 0.008545,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.001709,
+              "fullValue": 0.010254,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.008203,
+              "overstatementMax": 0.010254,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "bandit_towers",
+          "table": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+          "baseGearValue": 22.378139,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.021645,
+              "fullValue": 0.108225,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.08658,
+              "overstatementMax": 0.108225,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.021645,
+              "fullValue": 0.12987,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.103896,
+              "overstatementMax": 0.12987,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "structure": "plague_asylum",
+      "label": "瘟疫收容所",
+      "tables": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_storage",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure"
+      ],
+      "cycles": [],
+      "classification": {
+        "overvaluedDurability": [
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:golden_axe",
+            "value": 4,
+            "expected": 0.094937,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/nether_bridge"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 1,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                25,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0
+            ]
+          },
+          {
+            "item": "minecraft:golden_pickaxe",
+            "value": 4,
+            "expected": 0.094937,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/nether_bridge"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 1,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                25,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0
+            ]
+          },
+          {
+            "item": "minecraft:golden_shovel",
+            "value": 3,
+            "expected": 0.094937,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/nether_bridge"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 1,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                25,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0
+            ]
+          },
+          {
+            "item": "minecraft:golden_sword",
+            "value": 4,
+            "expected": 0.094937,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/nether_bridge"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 1,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                25,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0
+            ]
+          },
+          {
+            "item": "minecraft:iron_axe",
+            "value": 6,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_pickaxe",
+            "value": 6,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_shovel",
+            "value": 5,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null,
+            "remaining": [
+              0,
+              0.2
+            ]
+          }
+        ],
+        "missedEnchantment": [
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.166667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_cells"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                0,
+                16
+              ],
+              "treasure": false
+            },
+            "conditional": [
+              "enchant_with_levels"
+            ]
+          },
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_boots",
+            "value": 14,
+            "expected": 0.089286,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                15
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_chestplate",
+            "value": 20,
+            "expected": 0.053571,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                15
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_chestplate",
+            "value": 20,
+            "expected": 0.333333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                5,
+                10
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_helmet",
+            "value": 16,
+            "expected": 0.053571,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                15
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_leggings",
+            "value": 18,
+            "expected": 0.089286,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_treasure"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                10,
+                15
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:golden_axe",
+            "value": 4,
+            "expected": 0.094937,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/nether_bridge"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 1,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                25,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:golden_pickaxe",
+            "value": 4,
+            "expected": 0.094937,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/nether_bridge"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 1,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                25,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:golden_shovel",
+            "value": 3,
+            "expected": 0.094937,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/nether_bridge"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 1,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                25,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:golden_sword",
+            "value": 4,
+            "expected": 0.094937,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/nether_bridge"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 1,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                25,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_axe",
+            "value": 6,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_boots",
+            "value": 5,
+            "expected": 0.333333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                25
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_chestplate",
+            "value": 8,
+            "expected": 0.333333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                25
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_helmet",
+            "value": 6,
+            "expected": 0.333333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                25
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_leggings",
+            "value": 7,
+            "expected": 0.333333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                25
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_pickaxe",
+            "value": 6,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_shovel",
+            "value": 5,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.166667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_cells"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                1,
+                1
+              ],
+              "treasure": false
+            },
+            "conditional": [
+              "enchant_with_levels"
+            ]
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.333333,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_normal"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                25
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.166667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_cells"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                8,
+                8
+              ],
+              "treasure": true
+            },
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.064935,
+            "source": "enigmaticlegacy",
+            "directTables": [
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [
+              "epic"
+            ],
+            "damage": {
+              "min": 0.8,
+              "max": 1
+            },
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                20,
+                30
+              ],
+              "treasure": false
+            },
+            "conditional": null
+          }
+        ],
+        "unpricedGear": [
+          {
+            "item": "minecraft:chainmail_chestplate",
+            "value": null,
+            "expected": 0.07874,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:diamond_hoe",
+            "value": null,
+            "expected": 0.11811,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/woodland_mansion"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          }
+        ],
+        "conditionalFunctions": [
+          {
+            "item": "minecraft:bow",
+            "value": 6,
+            "expected": 0.166667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_cells"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                0,
+                16
+              ],
+              "treasure": false
+            },
+            "conditional": [
+              "enchant_with_levels"
+            ]
+          },
+          {
+            "item": "minecraft:iron_sword",
+            "value": 6,
+            "expected": 0.166667,
+            "source": "base",
+            "directTables": [
+              "dungeons_arise:chests/plague_asylum/plague_asylum_cells"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": {
+              "kind": "enchant_with_levels",
+              "levels": [
+                1,
+                1
+              ],
+              "treasure": false
+            },
+            "conditional": [
+              "enchant_with_levels"
+            ]
+          }
+        ],
+        "horseArmor": [
+          {
+            "item": "minecraft:diamond_horse_armor",
+            "value": 10,
+            "expected": 0.220558,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/nether_bridge",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:golden_horse_armor",
+            "value": 5,
+            "expected": 0.464797,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/nether_bridge",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          },
+          {
+            "item": "minecraft:iron_horse_armor",
+            "value": 3,
+            "expected": 0.380269,
+            "source": "base",
+            "directTables": [
+              "minecraft:chests/nether_bridge",
+              "minecraft:chests/simple_dungeon",
+              "minecraft:chests/village/village_weaponsmith"
+            ],
+            "poolNames": [],
+            "damage": null,
+            "enchant": null,
+            "conditional": null
+          }
+        ]
+      },
+      "overstatementByTable": [
+        {
+          "structure": "plague_asylum",
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+          "baseGearValue": 0.1875,
+          "injectedDamaged": []
+        },
+        {
+          "structure": "plague_asylum",
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+          "baseGearValue": 15.170218,
+          "injectedDamaged": []
+        },
+        {
+          "structure": "plague_asylum",
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+          "baseGearValue": 17.333316,
+          "injectedDamaged": []
+        },
+        {
+          "structure": "plague_asylum",
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+          "baseGearValue": 5.342463,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:golden_axe",
+              "expected": 0.094937,
+              "fullValue": 0.379748,
+              "damage": {
+                "min": 1,
+                "max": 1
+              },
+              "overstatementMin": 0.379748,
+              "overstatementMax": 0.379748,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:golden_pickaxe",
+              "expected": 0.094937,
+              "fullValue": 0.379748,
+              "damage": {
+                "min": 1,
+                "max": 1
+              },
+              "overstatementMin": 0.379748,
+              "overstatementMax": 0.379748,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:golden_shovel",
+              "expected": 0.094937,
+              "fullValue": 0.284811,
+              "damage": {
+                "min": 1,
+                "max": 1
+              },
+              "overstatementMin": 0.284811,
+              "overstatementMax": 0.284811,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:golden_sword",
+              "expected": 0.094937,
+              "fullValue": 0.379748,
+              "damage": {
+                "min": 1,
+                "max": 1
+              },
+              "overstatementMin": 0.379748,
+              "overstatementMax": 0.379748,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        },
+        {
+          "structure": "plague_asylum",
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+          "baseGearValue": 6.69714,
+          "injectedDamaged": [
+            {
+              "item": "minecraft:bow",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_axe",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_shovel",
+              "expected": 0.064935,
+              "fullValue": 0.324675,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.25974,
+              "overstatementMax": 0.324675,
+              "source": "enigmaticlegacy"
+            },
+            {
+              "item": "minecraft:iron_sword",
+              "expected": 0.064935,
+              "fullValue": 0.38961,
+              "damage": {
+                "min": 0.8,
+                "max": 1
+              },
+              "overstatementMin": 0.311688,
+              "overstatementMax": 0.38961,
+              "source": "enigmaticlegacy"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
