@@ -26,12 +26,13 @@ function pick(pmf,fallback) {
     return fallback;
   };
 }
-function sampler(tables) {
+// An optional observer attaches entry metadata without consuming the base draw stream.
+function sampler(tables,describe=null) {
   const cache=new Map();
   function compile(id) {
     if(cache.has(id))return cache.get(id);
     const pools=[];
-    for(const pool of tables.get(id).pools) {
+    for(const [index,pool] of tables.get(id).pools.entries()) {
       const chance=chanceFor(pool.conditions);
       if(!chance)continue;
       const draws=resolveCountSpec(pool.rolls);
@@ -43,9 +44,10 @@ function sampler(tables) {
         if(e.type==='minecraft:loot_table')draw=compile(e.name);
         else if(e.type==='minecraft:item') {
           const quantity=pick(itemInfo(e).count.pmf,0);
+          const meta=describe?.(e,id,index,pool);
           draw=(rng,out)=>{
             const count=quantity(rng);
-            if(count>0)out.push({id:e.name,count});
+            if(count>0)out.push(meta==null?{id:e.name,count}:{id:e.name,count,meta});
           };
         }
         // Empty entries may be repeated. Accumulate their common no-op outcome.

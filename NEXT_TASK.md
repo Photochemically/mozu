@@ -2,7 +2,7 @@
 
 2026-12-18 [指南与进度修正](PROGRESS.md#zh-guide-20261218)已构建，未部署。并入下次隔离合测，不单独开游戏。核对简中书页是否截断，已有旧指南的玩家只补发新版一次。用未完成初期加工的角色仅获得四种工件中的一种，检查进度与一次性奖励，重登不再奖励。JEI 检查见下方合测第 5 项。
 
-[铁料对照](PROGRESS.md#b4-iron-20261219)已完成离线试算。[强盗塔和宫殿](work/l13/loot-budget/iron/REPORT.md#field)待核实空桶实际电弧炉产量、可达箱位及搜刮时间。保留正式掉率，不预扣炼钢利润。[寂静装备箭](PROGRESS.md#b4-gear-arrow-20261219)已有部件证据与条件估值。[装备附魔和耐久](PROGRESS.md#b4-gear-states-20261219)已离线核对，遇到三座建筑时顺带记录首开物品的耐久、附魔、词缀与实际拆解量。下一步核查灾厄堡垒木桶的可可豆与烟花火箭估价。按第 8 项顺带记录修道院首开、搜刮时间、神化物品和首领掉落。[箭标签对照](work/l13/loot-budget/gear-arrow/REPORT.md#acceptance)用 `/expedition test gear_arrow`，实际箱内箭有样本再测。[城市星尘](work/l13/city-progression-review/REPORT.md)触发条件、织造钢板、后期进度重登与 JEI 提示并入低频合测，不单独开游戏。
+[铁料对照](PROGRESS.md#b4-iron-20261219)已完成离线试算。[强盗塔和宫殿](work/l13/loot-budget/iron/REPORT.md#field)待核实空桶实际电弧炉产量、可达箱位及搜刮时间。保留正式掉率，不预扣炼钢利润。[寂静装备箭](PROGRESS.md#b4-gear-arrow-20261219)已有部件证据与条件估值。[装备附魔和耐久](PROGRESS.md#b4-gear-states-20261219)已离线核对，遇到三座建筑时顺带记录首开物品的耐久、附魔、词缀与实际拆解量。[堡垒两项估价与装备强化分配](PROGRESS.md#b4-fort-quality-20261219)已完成离线试算。下一步复核独立宝石来源与品质估价，避免和装备、空孔重复记账，再核对实际首开接入位置。合测若有[堡垒木桶](work/l13/loot-budget/fort/REPORT.md)或[宫殿装备](work/l13/loot-budget/quality/REPORT.md)，顺带核对烟花数据、书本数及附魔词缀共存情况，不单独开图。按第 8 项顺带记录修道院首开、搜刮时间、神化物品和首领掉落。[箭标签对照](work/l13/loot-budget/gear-arrow/REPORT.md#acceptance)用 `/expedition test gear_arrow`，实际箱内箭有样本再测。[城市星尘](work/l13/city-progression-review/REPORT.md)触发条件、织造钢板、后期进度重登与 JEI 提示并入低频合测，不单独开游戏。
 
 2026-12-15 [猎犬丘原笼](PROGRESS.md#hound-mound-20261215)接续[两塔四处原笼兼容](PROGRESS.md#tower-cage-20261215)。[合测步骤](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)覆盖三扇新建的隔离门。旧塔没有登记，仅作负对照。先查光照、BIOME_ADAPTED、事件改判和实际入场，再验重载与搬运失效。[猎犬丘明暗对照](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)按普通猎犬判定，预置变种不计。未安装，未开游戏，正式池与自然入口继续关闭。
 

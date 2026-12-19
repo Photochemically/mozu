@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "mode": "offline-proposal",
+  "table": "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+  "payload": {"sha256":"e26d4127677e236c22668482118b965d93ea939b9591104b7c4c15d93d2a76db","flight":3,"stars":4,"explosionParameter":13},
+  "sites": {
+    "body": 29,
+    "repairs": ["part_0@19,17,10","part_1@18,17,11"],
+    "sockets": 15,
+    "roomBarrels": {
+      "dungeons_arise:illager_fort/illager_fort_room_0": 0,
+      "dungeons_arise:illager_fort/illager_fort_room_1": 1,
+      "dungeons_arise:illager_fort/illager_fort_room_2": 0,
+      "dungeons_arise:illager_fort/illager_fort_room_3": 0,
+      "dungeons_arise:illager_fort/illager_fort_room_4": 0,
+      "dungeons_arise:illager_fort/illager_fort_room_5": 0,
+      "dungeons_arise:illager_fort/illager_fort_room_6": 0,
+      "dungeons_arise:illager_fort/illager_fort_room_7": 0,
+      "dungeons_arise:illager_fort/illager_fort_room_8": 0
+    }
+  },
+  "proposedRocketCap": [0,1,2,4,8],
+  "scenarios": [
+    {
+      "includeOptional": false,
+      "items": [
+        {"id":"minecraft:cocoa_beans","value":0.5,"expected":0.625,"hit":0.25,"points":0.3125},
+        {"id":"minecraft:firework_rocket","value":5,"expected":0.11333333,"hit":0.01333333,"points":0.56666667}
+      ],
+      "known": 34.95202991,
+      "unpriced": {"silentgear:arrow":0.013333333333333334},
+      "withOrdinaryArrowPreview": 34.95869658,
+      "rockets": {
+        "body": {
+          "fixed": 29,
+          "extraTrials": 0,
+          "extraProbability": 0,
+          "any": 0.32244706,
+          "expected": 3.28666667,
+          "points": 16.43333333,
+          "meanAfterCap": [0,0.32244706,0.62829865,1.18942902,2.10380959],
+          "pointsAfterCap": [0,1.6122353,3.14149326,5.94714508,10.51904794]
+        },
+        "withRepairs": {
+          "fixed": 31,
+          "extraTrials": 0,
+          "extraProbability": 0,
+          "any": 0.34039468,
+          "expected": 3.51333333,
+          "points": 17.56666667,
+          "meanAfterCap": [0,0.34039468,0.6635193,1.25708135,2.22721742],
+          "pointsAfterCap": [0,1.70197342,3.31759649,6.28540676,11.13608712]
+        },
+        "fullIndependentRooms": {
+          "fixed": 31,
+          "extraTrials": 15,
+          "extraProbability": 0.1111111111111111,
+          "any": 0.35490154,
+          "expected": 3.70222222,
+          "points": 18.51111111,
+          "meanAfterCap": [0,0.35490154,0.69201554,1.31192661,2.32768493],
+          "pointsAfterCap": [0,1.77450772,3.46007771,6.55963306,11.63842465]
+        },
+        "allBarrelRooms": {
+          "fixed": 31,
+          "extraTrials": 15,
+          "extraProbability": 1,
+          "any": 0.46068687,
+          "expected": 5.21333333,
+          "points": 26.06666667,
+          "meanAfterCap": [0,0.46068687,0.9004207,1.71543158,3.07616397],
+          "pointsAfterCap": [0,2.30343436,4.50210351,8.5771579,15.38081983]
+        }
+      }
+    },
+    {
+      "includeOptional": true,
+      "items": [
+        {"id":"minecraft:cocoa_beans","value":0.5,"expected":0.625,"hit":0.25,"points":0.3125},
+        {"id":"minecraft:firework_rocket","value":5,"expected":0.10625,"hit":0.0125,"points":0.53125}
+      ],
+      "known": 35.02702991,
+      "unpriced": {"silentgear:arrow":0.0125},
+      "withOrdinaryArrowPreview": 35.03327991,
+      "rockets": {
+        "body": {
+          "fixed": 29,
+          "extraTrials": 0,
+          "extraProbability": 0,
+          "any": 0.30565386,
+          "expected": 3.08125,
+          "points": 15.40625,
+          "meanAfterCap": [0,0.30565386,0.59537731,1.12632595,1.98921022],
+          "pointsAfterCap": [0,1.52826931,2.97688656,5.63162976,9.94605112]
+        },
+        "withRepairs": {
+          "fixed": 31,
+          "extraTrials": 0,
+          "extraProbability": 0,
+          "any": 0.32290402,
+          "expected": 3.29375,
+          "points": 16.46875,
+          "meanAfterCap": [0,0.32290402,0.62920205,1.19119037,2.10712279],
+          "pointsAfterCap": [0,1.61452012,3.14601027,5.95595184,10.53561393]
+        },
+        "fullIndependentRooms": {
+          "fixed": 31,
+          "extraTrials": 15,
+          "extraProbability": 0.1111111111111111,
+          "any": 0.33687387,
+          "expected": 3.47083333,
+          "points": 17.35416667,
+          "meanAfterCap": [0,0.33687387,0.65661971,1.24386666,2.2032589],
+          "pointsAfterCap": [0,1.68436934,3.28309856,6.2193333,11.01629452]
+        },
+        "allBarrelRooms": {
+          "fixed": 31,
+          "extraTrials": 15,
+          "extraProbability": 1,
+          "any": 0.43933067,
+          "expected": 4.8875,
+          "points": 24.4375,
+          "meanAfterCap": [0,0.43933067,0.85825724,1.63344102,2.92269388],
+          "pointsAfterCap": [0,2.19665336,4.2912862,8.1672051,14.61346938]
+        }
+      }
+    }
+  ]
+}

@@ -41,7 +41,9 @@ function treatment(input,scope,charges={}) {
   return {index,gates,cap:prior.cap,charged:prior.charged,overrun:prior.overrun,
     units:Math.floor(Math.max(0,prior.cap-prior.charged)*scale)};
 }
-function prepare(sites,prices,seed) {
+// Optional quality quotes replace the full unit cost. They may not discount
+// the base, bypass the original group, or charge an item that was not retained.
+function prepare(sites,prices,seed,quote=null) {
   assert(Array.isArray(sites) && sites.length<=4096 && typeof seed==='string');
   const keys=new Set(),rows=[],items=[];
   const gates=random(seed,'group'),rank=random(seed,'rank');
@@ -56,12 +58,19 @@ function prepare(sites,prices,seed) {
     rows.push(row);
     stacks.forEach(({id,count},index)=>{
       assert(typeof id==='string' && id && Number.isSafeInteger(count) && count>0 && count<=1000000);
-      const group=category(id,prices);
-      const cost=prices.economic(id)*scale;
+      let group=category(id,prices);
+      const base=prices.economic(id);
+      const quoted=quote?.(stacks[index]);
+      if(quoted!=null) {
+        assert(Number.isFinite(quoted) && quoted>=base,'Invalid quality price '+id);
+        if(group==='other' && quoted>base)group='bulk';
+      }
+      const cost=(quoted??base)*scale;
       if(group!=='other')assert(Number.isSafeInteger(cost) && cost>0,'Missing managed price '+id);
       const salvage=prices.recovered.get(id)?.materials['minecraft:diamond']??0;
       assert(!salvage || group==='apex' || group==='gear',id);
       items.push({id,index,count,group,cost,site,main:row.main,order:rank(),salvage,
+        ...(id==='minecraft:book' && quoted>base ? {premiumBook:true} : {}),
         gems:id==='minecraft:diamond'?1:id==='minecraft:diamond_block'?9:0});
     });
   }
@@ -90,6 +99,9 @@ function prepare(sites,prices,seed) {
 function distribute(sample,budget,coverFirst=true,utilityId=null) {
   if(!budget)return null;
   const {index,gates,units}=budget;
+  let books=budget.bookLimit;
+  assert(books===undefined || (Number.isSafeInteger(books) && books>=0),'Invalid book limit');
+  const fits=s=>!s.premiumBook || books!==0;
   const {rows,items,rare,queues,draws}=sample;
   const kept=rows.map(r=>new Array(r.stacks.length).fill(0));
   const filled=rows.map(()=>false);
@@ -99,6 +111,10 @@ function distribute(sample,budget,coverFirst=true,utilityId=null) {
   }
   let left=units,diamonds=rules.looseDiamondUnits[index],potential=rules.diamondWithSalvage[index];
   function grant(s,n) {
+    if(s.premiumBook && books!==undefined) {
+      assert(s.group==='workshop' && n<=books);
+      books-=n;
+    }
     kept[s.site][s.index]+=n;
     left-=n*s.cost;
     diamonds-=s.gems*n;
@@ -139,14 +155,14 @@ function distribute(sample,budget,coverFirst=true,utilityId=null) {
     while(active.length && left>floor) {
       const candidates=[];
       for(const q of active) {
-        const s=q.find(t=>t.gems<=looseLeft() && t.cost<=left-floor && kept[t.site][t.index]<t.count);
+        const s=q.find(t=>fits(t) && t.gems<=looseLeft() && t.cost<=left-floor && kept[t.site][t.index]<t.count);
         if(s)candidates.push(s);
       }
       if(!candidates.length)break;
       candidates.sort((a,b)=>Number(filled[a.site])-Number(filled[b.site]) ||
         rows[a.site].order-rows[b.site].order);
       let changed=false;
-      for(const s of candidates)if(s.cost<=left-floor && s.gems<=looseLeft()) {
+      for(const s of candidates)if(fits(s) && s.cost<=left-floor && s.gems<=looseLeft()) {
         grant(s,1);
         changed=true;
       }
@@ -159,7 +175,7 @@ function distribute(sample,budget,coverFirst=true,utilityId=null) {
   let covered=0;
   if(coverFirst)for(const s of sample.cover) {
     if(s.cost>left)break;
-    if(filled[s.site])continue;
+    if(filled[s.site] || !fits(s))continue;
     grant(s,1);
     if(s.group==='workshop')covered+=s.cost;
   }

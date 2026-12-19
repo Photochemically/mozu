@@ -1,0 +1,13 @@
+{
+  "mode": "offline-proposal",
+  "maxEnchantRequest": [8, 16, 24, 30, 39],
+  "treasureFromTier": 3,
+  "randomBookFromTier": 3,
+  "bookLimit": [1, 2, 3, 5, 8],
+  "enchantBands": [[8, 1], [16, 2], [24, 4], [30, 7], [39, 10]],
+  "treasureExtra": 3,
+  "randomBookPremium": 8,
+  "conversionThreshold": [0, 0.15, 0.25, 0.30, 0.35],
+  "maxConversion": [null, "common", "rare", "epic", "mythic"],
+  "affixPremium": {"common": 2, "uncommon": 5, "rare": 10, "epic": 18, "mythic": 30}
+}

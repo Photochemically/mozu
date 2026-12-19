@@ -2,7 +2,7 @@
 
 2026-12-19 · 设拉子宫殿、强盗塔、瘟疫收容所。基线 `82b3b52`，在 `a9c7ed0` 上复核。先保留当前掉率和装备面值，优先核实马铠等物品的实际回收量，以及附魔和神化对实战价值的影响。没有改动箱表、配方、存档或实例。
 
-[审计脚本](audit.cjs) · [逐表结果](results.json) · [回归](audit.test.cjs) · [寂静装备箭](../loot-budget/gear-arrow/REPORT.md)
+[审计脚本](audit.cjs) · [逐表结果](results.json) · [回归](audit.test.cjs) · [寂静装备箭](../loot-budget/gear-arrow/REPORT.md) · [后续强化收益分档](../loot-budget/quality/REPORT.md)
 
 ## 计算范围
 
