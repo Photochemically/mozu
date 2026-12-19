@@ -1,0 +1,221 @@
+{
+  "schema": 2,
+  "mode": "conditional-estimates",
+  "sha256": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+  "verified": [
+    "AffixItemIngredient.test",
+    "SalvagingRecipe.matches",
+    "SalvagingMenu.findMatch",
+    "SalvagingMenu.getSalvageCounts",
+    "SalvagingMenu.getSalvageCount",
+    "SalvagingMenu.salvageItem",
+    "SalvagingMenu.salvageAll",
+    "WithdrawalRecipe.m_5818_",
+    "WithdrawalRecipe.onCraft",
+    "ReforgingMenu.getRarity",
+    "ReforgingMenu.m_6199_",
+    "ReforgingMenu.getSigilCost",
+    "ReforgingMenu.getMatCost",
+    "ReforgingMenu.getLevelCost",
+    "ReforgingMenu$ReforgingResultSlot.m_8010_",
+    "ReforgingMenu$ReforgingResultSlot.m_142406_"
+  ],
+  "horseArmor": [
+    {
+      "file": "diamond_horse_armor.json",
+      "input": {"item":"minecraft:diamond_horse_armor"},
+      "outputs": [{"item":"minecraft:leather","min":1,"max":2},{"item":"minecraft:diamond","min":2,"max":4}]
+    },
+    {
+      "file": "golden_horse_armor.json",
+      "input": {"item":"minecraft:golden_horse_armor"},
+      "outputs": [{"item":"minecraft:leather","min":1,"max":2},{"item":"minecraft:gold_ingot","min":2,"max":4}]
+    },
+    {
+      "file": "iron_horse_armor.json",
+      "input": {"item":"minecraft:iron_horse_armor"},
+      "outputs": [{"item":"minecraft:leather","min":1,"max":2},{"item":"minecraft:iron_ingot","min":2,"max":4}]
+    },
+    {"file":"leather_horse_armor.json","input":{"item":"minecraft:leather_horse_armor"},"outputs":[{"item":"minecraft:leather","min":3,"max":5}]}
+  ],
+  "salvageMatrix": [
+    {
+      "rarity": "apotheosis:common",
+      "material": "apotheosis:common_material",
+      "recipe": "common_material.json",
+      "candidate": 2,
+      "affixPremiumForComparison": 2,
+      "perItem": [
+        {"label":"满耐久","remainingFrac":1,"range":[1,4],"avg":2.5,"salvageValue":5},
+        {"label":"四分之三","remainingFrac":0.75,"range":[1,3],"avg":2,"salvageValue":4},
+        {"label":"半损","remainingFrac":0.5,"range":[1,2],"avg":1.5,"salvageValue":3},
+        {"label":"四分之一","remainingFrac":0.25,"range":[1,1],"avg":1,"salvageValue":2},
+        {"label":"近损坏","remainingFrac":0.001,"range":[1,1],"avg":1,"salvageValue":2}
+      ]
+    },
+    {
+      "rarity": "apotheosis:uncommon",
+      "material": "apotheosis:uncommon_material",
+      "recipe": "uncommon_material.json",
+      "candidate": 3,
+      "affixPremiumForComparison": 5,
+      "perItem": [
+        {"label":"满耐久","remainingFrac":1,"range":[1,4],"avg":2.5,"salvageValue":7.5},
+        {"label":"四分之三","remainingFrac":0.75,"range":[1,3],"avg":2,"salvageValue":6},
+        {"label":"半损","remainingFrac":0.5,"range":[1,2],"avg":1.5,"salvageValue":4.5},
+        {"label":"四分之一","remainingFrac":0.25,"range":[1,1],"avg":1,"salvageValue":3},
+        {"label":"近损坏","remainingFrac":0.001,"range":[1,1],"avg":1,"salvageValue":3}
+      ]
+    },
+    {
+      "rarity": "apotheosis:rare",
+      "material": "apotheosis:rare_material",
+      "recipe": "rare_material.json",
+      "candidate": 5,
+      "affixPremiumForComparison": 10,
+      "perItem": [
+        {"label":"满耐久","remainingFrac":1,"range":[1,4],"avg":2.5,"salvageValue":12.5},
+        {"label":"四分之三","remainingFrac":0.75,"range":[1,3],"avg":2,"salvageValue":10},
+        {"label":"半损","remainingFrac":0.5,"range":[1,2],"avg":1.5,"salvageValue":7.5},
+        {"label":"四分之一","remainingFrac":0.25,"range":[1,1],"avg":1,"salvageValue":5},
+        {"label":"近损坏","remainingFrac":0.001,"range":[1,1],"avg":1,"salvageValue":5}
+      ]
+    },
+    {
+      "rarity": "apotheosis:epic",
+      "material": "apotheosis:epic_material",
+      "recipe": "epic_material.json",
+      "candidate": 8,
+      "affixPremiumForComparison": 18,
+      "perItem": [
+        {"label":"满耐久","remainingFrac":1,"range":[1,4],"avg":2.5,"salvageValue":20},
+        {"label":"四分之三","remainingFrac":0.75,"range":[1,3],"avg":2,"salvageValue":16},
+        {"label":"半损","remainingFrac":0.5,"range":[1,2],"avg":1.5,"salvageValue":12},
+        {"label":"四分之一","remainingFrac":0.25,"range":[1,1],"avg":1,"salvageValue":8},
+        {"label":"近损坏","remainingFrac":0.001,"range":[1,1],"avg":1,"salvageValue":8}
+      ]
+    },
+    {
+      "rarity": "apotheosis:mythic",
+      "material": "apotheosis:mythic_material",
+      "recipe": "mythic_material.json",
+      "candidate": 12,
+      "affixPremiumForComparison": 30,
+      "perItem": [
+        {"label":"满耐久","remainingFrac":1,"range":[1,4],"avg":2.5,"salvageValue":30},
+        {"label":"四分之三","remainingFrac":0.75,"range":[1,3],"avg":2,"salvageValue":24},
+        {"label":"半损","remainingFrac":0.5,"range":[1,2],"avg":1.5,"salvageValue":18},
+        {"label":"四分之一","remainingFrac":0.25,"range":[1,1],"avg":1,"salvageValue":12},
+        {"label":"近损坏","remainingFrac":0.001,"range":[1,1],"avg":1,"salvageValue":12}
+      ]
+    },
+    {"rarity":"apotheosis:ancient","material":"apotheosis:ancient_material","recipe":null,"candidate":null,"perItem":null}
+  ],
+  "recycling": {
+    "cutting": {
+      "common": {"from":"common","to":"uncommon","matchingGems":2,"dust":1,"oneOf":{"common":3,"uncommon":1}},
+      "uncommon": {"from":"uncommon","to":"rare","matchingGems":2,"dust":3,"oneOf":{"uncommon":3,"rare":1,"common":9}},
+      "rare": {"from":"rare","to":"epic","matchingGems":2,"dust":5,"oneOf":{"rare":3,"epic":1,"uncommon":9}},
+      "epic": {"from":"epic","to":"mythic","matchingGems":2,"dust":7,"oneOf":{"epic":3,"mythic":1,"rare":9}},
+      "mythic": {"from":"mythic","to":"ancient","matchingGems":2,"dust":9,"oneOf":{"mythic":3,"ancient":1,"epic":9}}
+    },
+    "reforging": {
+      "apotheosis:common": [
+        {"slot":1,"materialCost":1,"sigilCost":0,"levelRequirement":2},
+        {"slot":2,"materialCost":2,"sigilCost":0,"levelRequirement":4},
+        {"slot":3,"materialCost":3,"sigilCost":0,"levelRequirement":6}
+      ],
+      "apotheosis:uncommon": [
+        {"slot":1,"materialCost":2,"sigilCost":1,"levelRequirement":5},
+        {"slot":2,"materialCost":4,"sigilCost":2,"levelRequirement":10},
+        {"slot":3,"materialCost":6,"sigilCost":3,"levelRequirement":15}
+      ],
+      "apotheosis:rare": [
+        {"slot":1,"materialCost":2,"sigilCost":2,"levelRequirement":15},
+        {"slot":2,"materialCost":4,"sigilCost":4,"levelRequirement":30},
+        {"slot":3,"materialCost":6,"sigilCost":6,"levelRequirement":45}
+      ],
+      "apotheosis:epic": [
+        {"slot":1,"materialCost":2,"sigilCost":4,"levelRequirement":30},
+        {"slot":2,"materialCost":4,"sigilCost":8,"levelRequirement":60},
+        {"slot":3,"materialCost":6,"sigilCost":12,"levelRequirement":90}
+      ],
+      "apotheosis:mythic": [
+        {"slot":1,"materialCost":2,"sigilCost":5,"levelRequirement":50},
+        {"slot":2,"materialCost":4,"sigilCost":10,"levelRequirement":100},
+        {"slot":3,"materialCost":6,"sigilCost":15,"levelRequirement":150}
+      ]
+    },
+    "withdrawal": {
+      "cost": {"apotheosis:gem_fused_slate":4,"minecraft:blaze_rod":1,"#forge:ender_pearls":2,"minecraft:lava_bucket":1,"apotheosis:gem_dust":1},
+      "result": {"item":"apotheosis:sigil_of_withdrawal","count":4}
+    }
+  },
+  "representative": [
+    {
+      "structure": "shiraz_palace",
+      "item": "minecraft:diamond_chestplate",
+      "primaryDictionary": 20,
+      "face": 20,
+      "economic": 80,
+      "direct": [
+        {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms","pool":3,"expected":0.125,"enchantedRequest":true,"remaining":null},
+        {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_towers","pool":2,"expected":0.25,"enchantedRequest":true,"remaining":null},
+        {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_towers","pool":4,"expected":0.1730769231,"enchantedRequest":true,"remaining":null},
+        {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure","pool":3,"expected":0.4166666667,"enchantedRequest":true,"remaining":null}
+      ]
+    },
+    {
+      "structure": "shiraz_palace",
+      "item": "minecraft:netherite_chestplate",
+      "primaryDictionary": null,
+      "face": 120,
+      "economic": 120,
+      "direct": [
+        {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_elite","pool":1,"expected":0.25,"enchantedRequest":true,"remaining":null},
+        {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_normal","pool":1,"expected":0.3125,"enchantedRequest":true,"remaining":null}
+      ]
+    },
+    {
+      "structure": "bandit_towers",
+      "item": "minecraft:iron_chestplate",
+      "primaryDictionary": 8,
+      "face": 8,
+      "economic": 32,
+      "direct": [
+        {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_barrels","pool":0,"expected":0.0485436893,"enchantedRequest":false,"remaining":null},
+        {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_gardens","pool":0,"expected":0.3571428571,"enchantedRequest":true,"remaining":null},
+        {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_normal","pool":0,"expected":0.0531914894,"enchantedRequest":false,"remaining":null},
+        {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_rooms","pool":0,"expected":0.0531914894,"enchantedRequest":false,"remaining":null},
+        {"table":"dungeons_arise:chests/bandit_towers/bandit_towers_treasure","pool":1,"expected":0.1428571429,"enchantedRequest":true,"remaining":null}
+      ]
+    },
+    {
+      "structure": "bandit_towers",
+      "item": "minecraft:diamond_chestplate",
+      "primaryDictionary": 20,
+      "face": 20,
+      "economic": 80,
+      "direct": [{"table":"dungeons_arise:chests/bandit_towers/bandit_towers_treasure","pool":1,"expected":0.1785714286,"enchantedRequest":true,"remaining":null}]
+    },
+    {
+      "structure": "plague_asylum",
+      "item": "minecraft:iron_chestplate",
+      "primaryDictionary": 8,
+      "face": 8,
+      "economic": 32,
+      "direct": [
+        {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_cells","pool":1,"expected":0.0188679245,"enchantedRequest":true,"remaining":null},
+        {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_normal","pool":1,"expected":0.3333333333,"enchantedRequest":true,"remaining":null}
+      ]
+    },
+    {
+      "structure": "plague_asylum",
+      "item": "minecraft:chainmail_chestplate",
+      "primaryDictionary": null,
+      "face": 5,
+      "economic": 5,
+      "direct": [{"table":"dungeons_arise:chests/plague_asylum/plague_asylum_cells","pool":1,"expected":0.0188679245,"enchantedRequest":true,"remaining":null}]
+    }
+  ]
+}
