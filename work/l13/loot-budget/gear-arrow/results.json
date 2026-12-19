@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "mode": "offline-proposal",
+  "proof": {
+    "forgeSha": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f",
+    "gearSha": "0f438b1919544e6ba0b4e44ee4496d7dfab878f90c9ab02cca46507217e0dc5a",
+    "requiredParts": ["main","rod","fletching"],
+    "maxDamage": 256,
+    "constructedInitialDamage": 192,
+    "expandedMemberCount": 1,
+    "missingStats": {"ranged_damage":0,"projectile_speed":1,"projectile_accuracy":1}
+  },
+  "roots": [
+    {"table":"dungeons_arise:chests/abandoned_temple/abandoned_temple_map","ignoredCount":[3,6],"weight":10},
+    {"table":"dungeons_arise:chests/abandoned_temple/abandoned_temple_top","ignoredCount":[3,6],"weight":10},
+    {"table":"dungeons_arise:chests/illager_fort/illager_fort_barrels","ignoredCount":[1,16],"weight":1},
+    {"table":"dungeons_arise:chests/mushroom_house/mushroom_house_treasure","ignoredCount":[3,6],"weight":10},
+    {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_cells","ignoredCount":[8,16],"weight":10},
+    {"table":"dungeons_arise:chests/plague_asylum/plague_asylum_treasure","ignoredCount":[8,16],"weight":1},
+    {"table":"dungeons_arise:chests/shiraz_palace/shiraz_palace_towers","ignoredCount":[1,4],"weight":1}
+  ],
+  "raw": {"id":"silentgear:arrow","value":null},
+  "proposal": {"id":"minecraft:arrow","unitsPerHit":1,"value":0.5},
+  "scenarios": [
+    {
+      "includeOptional": false,
+      "byTable": [
+        {
+          "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_map",
+          "otherPending": [],
+          "tagStacks": 0.18691589,
+          "tagHit": 0.1781815,
+          "normalHit": 0.1781815,
+          "normalHitAfter": 0.33889423,
+          "replacementPoints": 0.09345794,
+          "knownBefore": 117.15789421,
+          "knownAfter": 117.25135216
+        },
+        {
+          "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_top",
+          "otherPending": [],
+          "tagStacks": 0.19607843,
+          "tagHit": 0.18646674,
+          "normalHit": 0.18646674,
+          "normalHitAfter": 0.35371011,
+          "replacementPoints": 0.09803922,
+          "knownBefore": 111.17760743,
+          "knownAfter": 111.27564664
+        },
+        {
+          "table": "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+          "otherPending": ["minecraft:cocoa_beans","minecraft:firework_rocket"],
+          "tagStacks": 0.01333333,
+          "tagHit": 0.01333333,
+          "normalHit": 0.01333333,
+          "normalHitAfter": 0.02666667,
+          "replacementPoints": 0.00666667,
+          "knownBefore": 34.07286325,
+          "knownAfter": 34.07952991
+        },
+        {
+          "table": "dungeons_arise:chests/mushroom_house/mushroom_house_treasure",
+          "otherPending": [],
+          "tagStacks": 0.18691589,
+          "tagHit": 0.1781815,
+          "normalHit": 0.1781815,
+          "normalHitAfter": 0.33889423,
+          "replacementPoints": 0.09345794,
+          "knownBefore": 110.57398233,
+          "knownAfter": 110.66744027
+        },
+        {
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+          "otherPending": [],
+          "tagStacks": 0.18867925,
+          "tagHit": 0.17977928,
+          "normalHit": 0.17977928,
+          "normalHitAfter": 0.34175863,
+          "replacementPoints": 0.09433962,
+          "knownBefore": 111.32294594,
+          "knownAfter": 111.41728556
+        },
+        {
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+          "otherPending": [],
+          "tagStacks": 0.01376147,
+          "tagHit": 0.01371938,
+          "normalHit": 0.01371938,
+          "normalHitAfter": 0.0273546,
+          "replacementPoints": 0.00688073,
+          "knownBefore": 191.84413941,
+          "knownAfter": 191.85102015
+        },
+        {
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+          "otherPending": [],
+          "tagStacks": 0.00323625,
+          "tagHit": 0.00323625,
+          "normalHit": 0.00323625,
+          "normalHitAfter": 0.00647249,
+          "replacementPoints": 0.00161812,
+          "knownBefore": 337.28355933,
+          "knownAfter": 337.28517745
+        }
+      ],
+      "buildings": [
+        {
+          "structure": "dungeons_arise:plague_asylum",
+          "layouts": 14,
+          "tagStacks": [0.20244071,0.5797992],
+          "tagHit": [0.1910322,0.45575718],
+          "normalHit": [0.1910322,0.45575718],
+          "normalHitAfter": [0.35976456,0.7225977],
+          "replacementPoints": [0.10122036,0.2898996],
+          "knownBefore": [577.37654445,1608.89734553],
+          "knownAfter": [577.57210443,1609.09290551]
+        },
+        {
+          "structure": "dungeons_arise:shiraz_palace",
+          "layouts": 1,
+          "tagStacks": [0.04530744,0.04530744],
+          "tagHit": [0.0443666,0.0443666],
+          "normalHit": [0.0443666,0.0443666],
+          "normalHitAfter": [0.08689958,0.08689958],
+          "replacementPoints": [0.02265372,0.02265372],
+          "knownBefore": [28041.97760604,28041.97760604],
+          "knownAfter": [28042.00025976,28042.00025976]
+        }
+      ]
+    },
+    {
+      "includeOptional": true,
+      "byTable": [
+        {
+          "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_map",
+          "otherPending": [],
+          "tagStacks": 0.12738854,
+          "tagHit": 0.12333158,
+          "normalHit": 0.12333158,
+          "normalHitAfter": 0.23854923,
+          "replacementPoints": 0.06369427,
+          "knownBefore": 106.8833243,
+          "knownAfter": 106.94701857
+        },
+        {
+          "table": "dungeons_arise:chests/abandoned_temple/abandoned_temple_top",
+          "otherPending": [],
+          "tagStacks": 0.13157895,
+          "tagHit": 0.12725069,
+          "normalHit": 0.12725069,
+          "normalHitAfter": 0.24584488,
+          "replacementPoints": 0.06578947,
+          "knownBefore": 100.18028415,
+          "knownAfter": 100.24607363
+        },
+        {
+          "table": "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+          "otherPending": ["minecraft:cocoa_beans","minecraft:firework_rocket"],
+          "tagStacks": 0.0125,
+          "tagHit": 0.0125,
+          "normalHit": 0.0125,
+          "normalHitAfter": 0.025,
+          "replacementPoints": 0.00625,
+          "knownBefore": 34.18327991,
+          "knownAfter": 34.18952991
+        },
+        {
+          "table": "dungeons_arise:chests/mushroom_house/mushroom_house_treasure",
+          "otherPending": [],
+          "tagStacks": 0.12738854,
+          "tagHit": 0.12333158,
+          "normalHit": 0.12333158,
+          "normalHitAfter": 0.23854923,
+          "replacementPoints": 0.06369427,
+          "knownBefore": 100.21012139,
+          "knownAfter": 100.27381565
+        },
+        {
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+          "otherPending": [],
+          "tagStacks": 0.12820513,
+          "tagHit": 0.12409599,
+          "normalHit": 0.12409599,
+          "normalHitAfter": 0.2399737,
+          "replacementPoints": 0.06410256,
+          "knownBefore": 99.32971904,
+          "knownAfter": 99.3938216
+        },
+        {
+          "table": "dungeons_arise:chests/plague_asylum/plague_asylum_treasure",
+          "otherPending": [],
+          "tagStacks": 0.01315789,
+          "tagHit": 0.01311942,
+          "normalHit": 0.01311942,
+          "normalHitAfter": 0.0261619,
+          "replacementPoints": 0.00657895,
+          "knownBefore": 191.87051556,
+          "knownAfter": 191.87709451
+        },
+        {
+          "table": "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers",
+          "otherPending": [],
+          "tagStacks": 0.00318471,
+          "tagHit": 0.00318471,
+          "normalHit": 0.00318471,
+          "normalHitAfter": 0.00636943,
+          "replacementPoints": 0.00159236,
+          "knownBefore": 337.30436303,
+          "knownAfter": 337.30595539
+        }
+      ],
+      "buildings": [
+        {
+          "structure": "dungeons_arise:plague_asylum",
+          "layouts": 14,
+          "tagStacks": [0.14136302,0.39777328],
+          "tagHit": [0.13558734,0.33681584],
+          "normalHit": [0.13558734,0.33681584],
+          "normalHitAfter": [0.25985743,0.57246407],
+          "replacementPoints": [0.07068151,0.19888664],
+          "knownBefore": [553.4164668,1584.93726788],
+          "knownAfter": [553.55125087,1585.07205196]
+        },
+        {
+          "structure": "dungeons_arise:shiraz_palace",
+          "layouts": 1,
+          "tagStacks": [0.04458599,0.04458599],
+          "tagHit": [0.04367468,0.04367468],
+          "normalHit": [0.04367468,0.04367468],
+          "normalHitAfter": [0.08557257,0.08557257],
+          "replacementPoints": [0.02229299,0.02229299],
+          "knownBefore": [28042.26885787,28042.26885787],
+          "knownAfter": [28042.29115086,28042.29115086]
+        }
+      ]
+    }
+  ]
+}

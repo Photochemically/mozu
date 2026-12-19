@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-19 [强盗塔与宫殿铁料](PROGRESS.md#b4-iron-20261219)、[修道院分箱补给](PROGRESS.md#b4-monastery-20261218)与[跨阶段材料加工](PROGRESS.md#b4-materials-20261218)完成离线验证。接续[城市星尘与拆解](PROGRESS.md#b4-city-20261218)和[宫殿估价与大型建筑分配](PROGRESS.md#b4-large-20261218)。[分箱试点](work/l13/loot-budget/monastery/REPORT.md)默认关闭，与[可选 JEI](PROGRESS.md#jei-information-20261218)、[简中指南和初期进度](PROGRESS.md#zh-guide-20261218)同列[低频合测](NEXT_TASK.md)。
+2026-12-19 [寂静装备箭与隔离诊断](PROGRESS.md#b4-gear-arrow-20261219)、[强盗塔与宫殿铁料](PROGRESS.md#b4-iron-20261219)、[修道院分箱补给](PROGRESS.md#b4-monastery-20261218)与[跨阶段材料加工](PROGRESS.md#b4-materials-20261218)完成离线验证。接续[城市星尘与拆解](PROGRESS.md#b4-city-20261218)和[宫殿估价与大型建筑分配](PROGRESS.md#b4-large-20261218)。[分箱试点](work/l13/loot-budget/monastery/REPORT.md)默认关闭，与[可选 JEI](PROGRESS.md#jei-information-20261218)、[简中指南和初期进度](PROGRESS.md#zh-guide-20261218)同列[低频合测](NEXT_TASK.md)。
 
 [WDA 缺表处理及验收门](PROGRESS.md#wda-loot-repair-20261216)接续 Silent Gear 的原件审查。合测步骤见 [三图验收](work/l13/WDA_LOOT_REPAIR.md#随建筑批次合测)。 [EL 合并复核](PROGRESS.md#enigmatic-loot-20261216)补充原版子表概率与 DD 首次展开风险。
 

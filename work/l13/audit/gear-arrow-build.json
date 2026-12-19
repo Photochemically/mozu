@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-19",
+  "baseCommit": "82b3b5245d0adce59b5a89fe1bb36311fdab33bd",
+  "scope": "B4 expanded gear arrow evidence, offline replacement preview and isolated diagnostic command",
+  "validationMode": "offline",
+  "java": 17,
+  "gradle": "8.8",
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "silentGear": "3.6.7",
+  "buildTask": "build --offline --console=plain",
+  "javaTests": {
+    "classes": 201,
+    "tests": 1141,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gearArrowTests": 4
+  },
+  "node": {
+    "files": [
+      "loot-budget/gear-arrow/arrow.test.cjs",
+      "loot-price-review/prices.test.cjs",
+      "loot-valuation/building/estimate.test.cjs"
+    ],
+    "tests": 31,
+    "failures": 0,
+    "skipped": 0
+  },
+  "jar": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+  "bytes": 1697874,
+  "sha256": "87d14a3d83079cbd2627ce30df2eba10b27b8fcbef0e1a00d1d3d776b60e9aae",
+  "catalogJsonUnchanged": 33,
+  "lootChanged": false,
+  "installed": false,
+  "minecraftStarted": false,
+  "runtimeAccepted": false
+}

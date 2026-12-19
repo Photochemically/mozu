@@ -24,6 +24,8 @@ public final class AcceptanceCommands {
     @SubscribeEvent public void register(RegisterCommandsEvent event) {
         var test=Commands.literal("test").requires(source->source.hasPermission(4));
         test.then(Commands.literal("list").executes(c->list(c.getSource())));
+        test.then(Commands.literal("gear_arrow").executes(c->gearArrow(c.getSource(),false))
+                .then(Commands.literal("held").executes(c->gearArrow(c.getSource(),true))));
         test.then(Commands.literal("respawn")
                 .then(Commands.literal("start").then(Commands.argument("type",ResourceLocationArgument.id())
                         .executes(c->observe(c.getSource(),ResourceLocationArgument.getId(c,"type")))))
@@ -53,6 +55,15 @@ public final class AcceptanceCommands {
         // Also check execution, not only Brigadier discovery/parse. No command can enable this marker.
         if(!source.hasPermission(4))throw new IllegalStateException("需要4级管理员权限");
         DevelopmentWorldGate.require(source.getServer().getWorldPath(LevelResource.ROOT));
+    }
+    private int gearArrow(CommandSourceStack source,boolean held) {
+        try {
+            require(source);
+            var message=GearArrowProbe.inspect(source.getPlayerOrException(),held);
+            ExpeditionBridge.LOGGER.info("Gear arrow probe {}",message);
+            source.sendSuccess(()->Component.literal(message),false);
+            return 1;
+        } catch(Exception error){return failure(source,error);}
     }
     private int observe(CommandSourceStack source, ResourceLocation type) {
         try {

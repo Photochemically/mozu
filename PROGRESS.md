@@ -1,5 +1,13 @@
 # 实际开发进度
 
+<a id="b4-gear-arrow-20261219"></a>
+
+## 2026-12-19 B4 寂静装备箭的部件与来源估值
+
+[部件审计](work/l13/loot-budget/gear-arrow/REPORT.md)与[逐表对照](work/l13/loot-budget/gear-arrow/results.json)核查了七张 WDA 表。标签直接生成绕过正常制作，缺属性时投射物基础伤害参数为 0，仍可能有附魔、暴击和耐久交互。只在离线副本中对该来源试算一支普通箭替代，按 0.5 分计，保留原栈未知。未改正式箱表和通用箭标签。
+
+[验收指令](work/l13/loot-budget/gear-arrow/REPORT.md#acceptance)可在开发世界展开箭标签、比较两种临时投射物，或读取主手样本的部件条数。未实测原箱后处理、实际射击及拾取。[构建回执](work/l13/audit/gear-arrow-build.json)记录 Java 201 类 1141 项、Node 31 项全部通过，33 份目录定义与源码一致。未安装、未启动游戏。
+
 <a id="b4-iron-20261219"></a>
 
 ## 2026-12-19 B4 强盗塔与宫殿铁料对照
