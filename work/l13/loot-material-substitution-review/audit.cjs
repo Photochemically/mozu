@@ -448,7 +448,7 @@ function main({ write = false } = {}) {
 
 module.exports = {
   files, pins, pinnedJar, CATALOG, MATERIAL_BLOCKS, TIER_SKIP, BASIC_METALS, palette, constraints, classify, recipeIO, lootDrops, loadRecipes, reverseIndex,
-  verifySubstitute, scanBlocks, classifyPreloaded, compute, main,
+  makeTags, expand, verifySubstitute, scanBlocks, classifyPreloaded, compute, main,
 };
 if (require.main === module) {
   const args = process.argv.slice(2);

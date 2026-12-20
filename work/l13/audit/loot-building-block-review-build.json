@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "c91cfbaab7d2fcff9476baf3d7c34e781f9ad325",
+  "parents": [
+    "73338a810fbb3963d61762d662dcef6da71b692c",
+    "caad9abc9c1034a8818d32689bc6ba7f700529ac"
+  ],
+  "scope": "B4 reviewed displays and paired lamp power, nine additional WDA block groups audited offline only",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "create": "6.0.8",
+  "immersiveEngineering": "10.2.0-183",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "UP-TO-DATE",
+  "test": "UP-TO-DATE",
+  "javaReportSource": "loot-reviewed-sources-build.json",
+  "javaTests": {
+    "classes": 207,
+    "tests": 1213,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "jarTasks": [
+    "jar",
+    "reobfJar"
+  ],
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "jar": {
+    "bytes": 1818822,
+    "sha256": "8e7bc2e6e0aa352c8e5e23b6806257e722c8c5614e455c8437989e6063b68071"
+  },
+  "node": {
+    "tests": 128,
+    "failures": 0,
+    "skipped": 0,
+    "groups": [
+      {
+        "tests": 102,
+        "files": [
+          "loot-static-sources-review/audit.test.cjs",
+          "loot-material-substitution-review/audit.test.cjs",
+          "loot-budget/displays/displays.test.cjs",
+          "loot-budget/materials/materials.test.cjs",
+          "loot-access-review/audit.test.cjs",
+          "loot-budget/contents/contents.test.cjs",
+          "loot-hopper-review/audit.test.cjs",
+          "loot-fixture-review/audit.test.cjs"
+        ]
+      },
+      {
+        "tests": 6,
+        "files": [
+          "loot-budget/recovery/recovery.test.cjs"
+        ]
+      },
+      {
+        "tests": 20,
+        "files": [
+          "loot-building-block-review/audit.test.cjs"
+        ]
+      }
+    ]
+  },
+  "review": {
+    "results": "loot-building-block-review/results.json",
+    "candidates": 29,
+    "templates": 624,
+    "targetBuildings": 23,
+    "targetTemplates": 246,
+    "linkedPositions": 62371,
+    "outside": 26390,
+    "fullCopperDirect": 258,
+    "fullCopperAfterTools": 115,
+    "rawCopperBlocks": 2,
+    "deepslateCopperOre": 8,
+    "bookshelfPositions": 4081,
+    "doubleSlabPositions": 2408,
+    "processingRoutes": 35,
+    "additionalBlocksSettled": false
+  },
+  "gameStarted": false,
+  "installed": false,
+  "formalSwitchesChanged": false
+}
