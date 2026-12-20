@@ -8,7 +8,7 @@ B4 战利品模型复用[单表抽取](work/l13/loot-valuation/REPORT.md)、[整
 
 [WDA 分级首开](work/l13/loot-budget/tiers/REPORT.md)在独立试验包中复用两图模式，另给 25 个建筑目录绑定 75 张表。扩展账户启用 v3，按已有规模或实际登记数确定额度，合计原物资、追加宝石及启用的科技补给。指定实例快照 `buildingLoot` 只读账本。旧两图费率、正式候选和世界配置不变。
 
-[结构物资试验](work/l13/loot-budget/materials/REPORT.md)沿用 27 图首开与隔离开发标记，只读登记与分级结算二选一。按实际写入和路线施工后的复查结果选定材料。结算模式先为保留方块扣账，再把同一栋的余额、钻石和稀有份额交给箱子。含结构账户时账本写 v4，兼容读取 v1 至 v3。展示与漏斗只观察，旧实例不补记。[静态来源](work/l13/loot-static-sources-review/REPORT.md)和[替代审查](work/l13/loot-material-substitution-review/REPORT.md)只提供校验依据，模板计数不进入实际余额。
+[结构物资试验](work/l13/loot-budget/materials/REPORT.md)沿用 27 图首开与隔离开发标记，只读登记与分级结算二选一。结算组在模板展示实体进入世界前核对[已定价展示槽](work/l13/loot-budget/displays/REPORT.md)，按实际交付扣费，再为通过施工复核的可采方块扣账。箱表沿用同一栋的余额与稀有份额。结构账本用 v4，含新展示记录时写 v5，兼容读取 v1 至 v4。漏斗只观察，旧实例不补记。[静态来源](work/l13/loot-static-sources-review/REPORT.md)和[替代审查](work/l13/loot-material-substitution-review/REPORT.md)只提供校验依据，模板计数不进入实际余额。
 
 2026-12-15 [BiC 原笼兼容](work/l13/structure-spawn-compat/REPORT.md)仅由猎犬丘、瞭望塔和黑暗塔三扇隔离门的首次建造签发五处登记。独立维度账本 `expedition_bic_cages` v1 与方块令牌共同确认来源。只在原始游戏规则、光照和排除条件通过后适配四种怪的地理判断，保留 Forge 后续否决。拆除即撤销，旧塔不回填。主存档版本仍为 7。[猎犬丘](work/l13/EXTERNAL_STRUCTURES.md#hound-mound)保留三只常驻猎犬，原笼仅适配普通猎犬。砂岩回廊独立于原件，随地形预留并按区块放置，明暗对照和实际入场待验。
 

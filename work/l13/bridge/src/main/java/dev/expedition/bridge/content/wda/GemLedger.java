@@ -95,8 +95,8 @@ final class GemLedger extends SavedData {
         int remainingUnits(){return limits==null?0:limits.units()-paid.units()-(spent+bonusPoints)*BuildingBudget.UNIT;}
         int remaining(){return limits==null?cap-spent:Math.min(cap-spent,remainingUnits()/BuildingBudget.UNIT);}
         private int units(){return extended?TierCatalog.units(target,tier,Math.max(1,count())):GemBudget.units(target,tier);}
-        private int gates(boolean physicalApex) {
-            return BuildingBudget.gates(entries.values().stream().map(e->e.table).sorted().toList(),tier,gateSeed,physicalApex);
+        private int gates(Set<Group> physical) {
+            return BuildingBudget.gates(entries.values().stream().map(e->e.table).sorted().toList(),tier,gateSeed,physical);
         }
         MaterialReceipt prepare(PortalRecord portal,StructureMaterials.Rules policy,
                                 Collection<StructureMaterials.Source> blocks,List<MaterialReceipt.Evidence> observations) {
@@ -115,21 +115,23 @@ final class GemLedger extends SavedData {
                 if(!bounds.contains(pos.x(),pos.y(),pos.z()))
                     throw new IllegalArgumentException("Escaped structure observation");
             }
-            mask=gates(policy.settle() && blocks.stream().anyMatch(s->s.kind().apex()));
+            var groups=policy.settle()?DisplayRewards.groups(observations):EnumSet.noneOf(Group.class);
+            if(policy.settle() && blocks.stream().anyMatch(s->s.kind().apex()))groups.add(Group.APEX);
+            mask=gates(groups);
             int reserved=bonusPoints*BuildingBudget.UNIT;
-            var plan=StructureMaterials.plan(policy,blocks,tier,BuildingBudget.limits(units(),tier,mask),reserved);
-            materials=new MaterialReceipt(policy,plan,observations,reserved);
+            materials=MaterialReceipt.allocate(policy,blocks,observations,tier,BuildingBudget.limits(units(),tier,mask),
+                    reserved,observations.stream().anyMatch(e->e.entity()!=null));
             return materials;
         }
         private void seal(boolean restoring) {
             if(rules.settlement()) {
-                if(!restoring && materials==null)mask=gates(false);
+                if(!restoring && materials==null)mask=gates(Set.of());
                 int units=units();
                 if(extended)cap=units*rules.percent()/3600;
                 if(spent>cap)throw new IllegalArgumentException("Gem cap exceeded");
                 limits=BuildingBudget.limits(units,tier,mask);
                 if(materials!=null) {
-                    paid=materials.plan().debit();
+                    paid=materials.debit();
                     if(!paid.fits(limits) || remainingUnits()<0)throw new IllegalArgumentException("Invalid structure debit");
                 }
                 for(var e:entries.values()) {
@@ -256,7 +258,7 @@ final class GemLedger extends SavedData {
         out.addProperty("signedSites",a.count());
         out.addProperty("gemCap",a.cap);out.addProperty("gemDebits",a.spent);
         if(a.rules.settlement()) {
-            int structure=a.materials==null?0:a.materials.plan().debit().units();
+            int structure=a.materials==null?0:a.materials.debit().units();
             out.addProperty("cap36",a.totalUnits());out.addProperty("goods36",a.paid.units()-structure);
             if(a.materials!=null) {
                 out.addProperty("structure36",structure);
@@ -304,13 +306,14 @@ final class GemLedger extends SavedData {
         boolean shared=accounts.values().stream().anyMatch(a->a.rules.settlement());
         boolean extended=accounts.values().stream().anyMatch(a->a.extended);
         boolean physical=accounts.values().stream().anyMatch(a->a.materials!=null);
-        root.putInt("Version",physical?4:extended?3:shared?2:1);
+        boolean displays=accounts.values().stream().anyMatch(a->a.materials!=null && a.materials.expanded());
+        root.putInt("Version",displays?5:physical?4:extended?3:shared?2:1);
         ListTag groups=new ListTag();
         for(var a:accounts.values()) {
             var n=new CompoundTag();
             n.putUUID("Portal",a.id);n.putInt("Pocket",a.pocket);n.putInt("Tier",a.tier);
             n.putString("Target",a.target);n.putInt("Share",a.rules.percent());
-            if(shared)n.putInt("Mode",a.materials!=null?3:a.extended?2:a.rules.settlement()?1:0);
+            if(shared)n.putInt("Mode",a.materials!=null?(a.materials.expanded()?4:3):a.extended?2:a.rules.settlement()?1:0);
             if(a.extended || a.materials!=null)n.putInt("Total36",a.limits.units());
             if(a.materials!=null)n.put("Materials",a.materials.save());
             if(a.rules.settlement())n.putInt("Gates",a.mask);
@@ -342,16 +345,16 @@ final class GemLedger extends SavedData {
     static GemLedger load(CompoundTag root) {
         var ledger=new GemLedger();
         int version=integer(root,"Version");
-        if(version<1 || version>4)throw new IllegalArgumentException("Unsupported gem ledger");
+        if(version<1 || version>5)throw new IllegalArgumentException("Unsupported gem ledger");
         for(Tag tag:list(root,"Accounts")) {
             var n=(CompoundTag)tag;
             int mode=version==1?0:integer(n,"Mode");
             if(mode<0 || mode>=version || (mode>0)!=n.contains("Gates") || (version==1 && n.contains("Mode"))
-                    || (mode>=2)!=n.contains("Total36") || (mode==3)!=n.contains("Materials"))
+                    || (mode>=2)!=n.contains("Total36") || (mode>=3)!=n.contains("Materials"))
                 throw new IllegalArgumentException("Invalid ledger mode");
             var a=new Account(n.getUUID("Portal"),integer(n,"Pocket"),integer(n,"Tier"),
                     n.getString("Target"),new GemBudget.Rules(integer(n,"Share"),mode>0));
-            if(mode!=3 && a.extended!=(mode==2))throw new IllegalArgumentException("Wrong catalog");
+            if(mode<3 && a.extended!=(mode==2))throw new IllegalArgumentException("Wrong catalog");
             if(mode>0)a.mask=integer(n,"Gates");
             for(Tag raw:list(n,"Sites")) {
                 var s=(CompoundTag)raw;
@@ -384,8 +387,11 @@ final class GemLedger extends SavedData {
                     throw new IllegalArgumentException("Unexpected supply audit");
                 a.spent=Math.addExact(a.spent,e.cost);
             }
-            if(mode==3)a.materials=MaterialReceipt.load(n.getCompound("Materials"),a.tier,
-                    BuildingBudget.limits(a.units(),a.tier,a.mask),a.bonusPoints*BuildingBudget.UNIT);
+            if(mode>=3) {
+                a.materials=MaterialReceipt.load(n.getCompound("Materials"),a.tier,
+                        BuildingBudget.limits(a.units(),a.tier,a.mask),a.bonusPoints*BuildingBudget.UNIT);
+                if(a.materials.expanded()!=(mode==4))throw new IllegalArgumentException("Wrong display mode");
+            }
             if((a.count()==0 && a.materials==null) || ledger.accounts.putIfAbsent(a.id,a)!=null)
                 throw new IllegalArgumentException("Repeated or empty gem account");
             a.seal(true);

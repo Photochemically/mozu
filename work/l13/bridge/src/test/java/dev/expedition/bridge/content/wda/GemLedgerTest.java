@@ -21,9 +21,12 @@ class GemLedgerTest {
         return build(id,tier,pocket,kind,TOWERS);
     }
     static PortalRecord build(UUID id,int tier,int pocket,PortalKind kind,String target) {
+        return build(id,tier,pocket,kind,target,58);
+    }
+    static PortalRecord build(UUID id,int tier,int pocket,PortalKind kind,String target,long seed) {
         String dim=TechSupplies.DIMENSION;
         var p=new PortalRecord(id,kind,kind==PortalKind.EXPLORATION?tier:0,
-                new PortalRecord.Site("minecraft:overworld",1,64,1),58);
+                new PortalRecord.Site("minecraft:overworld",1,64,1),seed);
         if(kind!=PortalKind.GOLD) {
             var spec=new DungeonSpec("expedition_bridge:towers",DungeonSpec.Provider.WDA,target,Set.of(tier),
                     1,new DungeonSpec.Environment(96,8,6,24,IslandPlan.Surface.GRASS),2);

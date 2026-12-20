@@ -101,7 +101,7 @@ class StructureMaterialTest {
         assertEquals(Usage.ZERO,receipt.plan().debit());
         assertTrue(ledger.register(account));p.generationComplete();
         var n=round(ledger.save(new CompoundTag()));
-        assertEquals(4,n.getInt("Version"));
+        assertEquals(5,n.getInt("Version"));
         assertEquals(BuildingBudget.gates(List.of(),2,p.seed()),n.getList("Accounts",10).getCompound(0).getInt("Gates"));
         var snapshot=GemLedger.load(n).snapshot(p);
         assertEquals(ledger.snapshot(p),snapshot);

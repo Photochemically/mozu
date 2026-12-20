@@ -1,0 +1,1013 @@
+{
+  "schema": 1,
+  "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+  "templates": 631,
+  "slots": [
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_0",
+      "index": 2,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        16.5,
+        14.03125,
+        22.5
+      ],
+      "invisible": false,
+      "rotation": 0,
+      "item": "minecraft:golden_apple",
+      "cost36": 144
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "index": 0,
+      "origin": "head",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        6.5,
+        8,
+        13.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_helmet",
+      "cost36": 180
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "index": 4,
+      "origin": "legs",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        11.5,
+        12,
+        23.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:golden_leggings",
+      "cost36": 1512
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "index": 5,
+      "origin": "chest",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        14.5,
+        13,
+        24.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_chestplate",
+      "cost36": 288
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "index": 6,
+      "origin": "feet",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        12.5,
+        13,
+        24.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:golden_boots",
+      "cost36": 864
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "index": 6,
+      "origin": "chest",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        12.5,
+        13,
+        24.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_chestplate",
+      "cost36": 288
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "index": 7,
+      "origin": "feet",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        10.5,
+        12,
+        23.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_boots",
+      "cost36": 144
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "index": 10,
+      "origin": "legs",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        23.5,
+        8,
+        18.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:iron_leggings",
+      "cost36": 1008
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "index": 10,
+      "origin": "chest",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        23.5,
+        8,
+        18.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_chestplate",
+      "cost36": 288
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "index": 12,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        20.5,
+        18.03125,
+        7.5
+      ],
+      "invisible": false,
+      "rotation": 1,
+      "item": "minecraft:golden_apple",
+      "cost36": 144
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "index": 16,
+      "origin": "legs",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        23.5,
+        13,
+        12.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_leggings",
+      "cost36": 252
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "index": 16,
+      "origin": "chest",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        23.5,
+        13,
+        12.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_chestplate",
+      "cost36": 288
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "index": 16,
+      "origin": "head",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        23.5,
+        13,
+        12.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:diamond_helmet",
+      "cost36": 1800
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "index": 17,
+      "origin": "legs",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        24.5,
+        13,
+        12.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_leggings",
+      "cost36": 252
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "index": 19,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        21.5,
+        4.03125,
+        19.5
+      ],
+      "invisible": false,
+      "rotation": 1,
+      "item": "minecraft:enchanted_golden_apple",
+      "cost36": 1080
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "index": 22,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        17.5,
+        9.03125,
+        23.5
+      ],
+      "invisible": false,
+      "rotation": 0,
+      "item": "minecraft:golden_apple",
+      "cost36": 144
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "index": 25,
+      "origin": "chest",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        11.5,
+        17,
+        20.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_chestplate",
+      "cost36": 288
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_top_1",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        24.5,
+        2.03125,
+        16.5
+      ],
+      "invisible": false,
+      "rotation": 0,
+      "item": "minecraft:golden_apple",
+      "cost36": 144
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_top_2",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        19.5,
+        9.03125,
+        15.5
+      ],
+      "invisible": false,
+      "rotation": 0,
+      "item": "minecraft:golden_apple",
+      "cost36": 144
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_11_special",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        5.5,
+        22.03125,
+        6.5
+      ],
+      "invisible": true,
+      "rotation": 2,
+      "item": "minecraft:clock",
+      "cost36": 972
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_11_special",
+      "index": 7,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        13.5,
+        22.03125,
+        6.5
+      ],
+      "invisible": true,
+      "rotation": 6,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_5",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        2.5,
+        7.5,
+        5.03125
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_5",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        15.5,
+        7.5,
+        5.03125
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:clock",
+      "cost36": 972
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_8",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        2.5,
+        7.5,
+        5.03125
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:comparator",
+      "cost36": 216
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_10",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        15.5,
+        32.96875,
+        15.5
+      ],
+      "invisible": false,
+      "rotation": 0,
+      "item": "minecraft:ancient_debris",
+      "cost36": 360
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_2",
+      "index": 9,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        13.5,
+        8.5,
+        14.96875
+      ],
+      "invisible": true,
+      "rotation": 3,
+      "item": "minecraft:iron_sword",
+      "cost36": 297
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_2",
+      "index": 10,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        14.5,
+        8.5,
+        14.96875
+      ],
+      "invisible": true,
+      "rotation": 3,
+      "item": "minecraft:iron_sword",
+      "cost36": 297
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_2",
+      "index": 12,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        14.5,
+        8.5,
+        16.03125
+      ],
+      "invisible": true,
+      "rotation": 3,
+      "item": "minecraft:golden_axe",
+      "cost36": 666
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_2",
+      "index": 13,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        13.5,
+        8.5,
+        16.03125
+      ],
+      "invisible": true,
+      "rotation": 3,
+      "item": "minecraft:iron_hoe",
+      "cost36": 306
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_7",
+      "index": 7,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        16.03125,
+        7.5,
+        15.5
+      ],
+      "invisible": true,
+      "rotation": 3,
+      "item": "minecraft:golden_sword",
+      "cost36": 441
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_7",
+      "index": 8,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        15.5,
+        7.5,
+        17.03125
+      ],
+      "invisible": true,
+      "rotation": 3,
+      "item": "minecraft:iron_sword",
+      "cost36": 297
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_7",
+      "index": 9,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        14.96875,
+        7.5,
+        16.5
+      ],
+      "invisible": true,
+      "rotation": 3,
+      "item": "minecraft:stone_sword",
+      "cost36": 36
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_7",
+      "index": 11,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        14.03125,
+        5.5,
+        17.5
+      ],
+      "invisible": true,
+      "rotation": 5,
+      "item": "minecraft:netherite_hoe",
+      "cost36": 2178
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_9",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        14.5,
+        6.5,
+        3.96875
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_9",
+      "index": 5,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        16.5,
+        6.5,
+        3.96875
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:clock",
+      "cost36": 972
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_4",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        0.5,
+        1.03125,
+        1.5
+      ],
+      "invisible": true,
+      "rotation": 4,
+      "item": "minecraft:redstone_lamp",
+      "cost36": 144
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_6",
+      "index": 0,
+      "origin": "feet",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        1.5,
+        1,
+        1.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:iron_boots",
+      "cost36": 576
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_6",
+      "index": 0,
+      "origin": "head",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        1.5,
+        1,
+        1.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:golden_helmet",
+      "cost36": 1080
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_library_1",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        1.5,
+        1.03125,
+        1.5
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:book",
+      "cost36": 36
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_library_9",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        1.5,
+        1.03125,
+        1.5
+      ],
+      "invisible": true,
+      "rotation": 4,
+      "item": "minecraft:bone",
+      "cost36": 36
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_0",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        1.5,
+        2.5,
+        0.96875
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:golden_apple",
+      "cost36": 144
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_1",
+      "index": 1,
+      "origin": "legs",
+      "entity": "minecraft:armor_stand",
+      "pos": [
+        1.5,
+        0.5,
+        1.5
+      ],
+      "invisible": false,
+      "rotation": null,
+      "item": "minecraft:leather_leggings",
+      "cost36": 252
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_20",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        0.5,
+        2.5,
+        0.96875
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:ender_eye",
+      "cost36": 216
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_20",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        1.03125,
+        2.5,
+        1.5
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:ender_eye",
+      "cost36": 216
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_15",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        2.5,
+        2.5,
+        0.96875
+      ],
+      "invisible": true,
+      "rotation": 6,
+      "item": "minecraft:ender_eye",
+      "cost36": 216
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_17",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        2.96875,
+        3.5,
+        1.5
+      ],
+      "invisible": false,
+      "rotation": 1,
+      "item": "minecraft:gold_block",
+      "cost36": 1944
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_1",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        8.03125,
+        6.5,
+        15.5
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:ender_eye",
+      "cost36": 216
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_1",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        8.03125,
+        1.5,
+        14.5
+      ],
+      "invisible": true,
+      "rotation": 7,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_1",
+      "index": 2,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        8.03125,
+        1.5,
+        16.5
+      ],
+      "invisible": true,
+      "rotation": 1,
+      "item": "minecraft:clock",
+      "cost36": 972
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_1",
+      "index": 3,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        22.96875,
+        6.5,
+        15.5
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:ender_eye",
+      "cost36": 216
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_1",
+      "index": 4,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        22.96875,
+        1.5,
+        16.5
+      ],
+      "invisible": true,
+      "rotation": 7,
+      "item": "minecraft:clock",
+      "cost36": 972
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_1",
+      "index": 5,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        22.96875,
+        1.5,
+        14.5
+      ],
+      "invisible": true,
+      "rotation": 1,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_2",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        11.96875,
+        2.5,
+        14.5
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_2",
+      "index": 4,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        11.96875,
+        2.5,
+        16.5
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:clock",
+      "cost36": 972
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_5",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        10.5,
+        5.5,
+        16.03125
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:clock",
+      "cost36": 972
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_5",
+      "index": 2,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        10.5,
+        6.5,
+        16.03125
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_6",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        5.96875,
+        8.5,
+        6.5
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_8",
+      "index": 0,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        9.03125,
+        8.5,
+        15.5
+      ],
+      "invisible": true,
+      "rotation": 4,
+      "item": "minecraft:compass",
+      "cost36": 684
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_8",
+      "index": 1,
+      "origin": "frame",
+      "entity": "minecraft:glow_item_frame",
+      "pos": [
+        9.03125,
+        9.5,
+        16.5
+      ],
+      "invisible": true,
+      "rotation": 0,
+      "item": "minecraft:clock",
+      "cost36": 972
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_towers_7_special",
+      "index": 18,
+      "origin": "frame",
+      "entity": "minecraft:item_frame",
+      "pos": [
+        13.5,
+        7.03125,
+        40.5
+      ],
+      "invisible": false,
+      "rotation": 2,
+      "item": "minecraft:golden_apple",
+      "cost36": 144
+    }
+  ],
+  "otherOrUnpriced": {
+    "minecraft:amethyst_cluster": 6,
+    "minecraft:baked_potato": 2,
+    "minecraft:beetroot": 2,
+    "minecraft:beetroot_soup": 2,
+    "minecraft:black_stained_glass_pane": 1,
+    "minecraft:bread": 1,
+    "minecraft:carrot": 1,
+    "minecraft:chainmail_boots": 1,
+    "minecraft:chainmail_chestplate": 2,
+    "minecraft:chainmail_helmet": 3,
+    "minecraft:chainmail_leggings": 4,
+    "minecraft:cooked_beef": 7,
+    "minecraft:cooked_chicken": 9,
+    "minecraft:cooked_cod": 2,
+    "minecraft:cooked_mutton": 6,
+    "minecraft:cooked_porkchop": 2,
+    "minecraft:cooked_rabbit": 8,
+    "minecraft:cooked_salmon": 5,
+    "minecraft:cookie": 5,
+    "minecraft:glass_pane": 5,
+    "minecraft:glowstone": 1,
+    "minecraft:goat_horn": 1,
+    "minecraft:honey_bottle": 3,
+    "minecraft:hopper": 1,
+    "minecraft:melon_slice": 1,
+    "minecraft:mud": 1,
+    "minecraft:mushroom_stew": 2,
+    "minecraft:music_disc_mellohi": 1,
+    "minecraft:ochre_froglight": 2,
+    "minecraft:polished_blackstone_button": 2,
+    "minecraft:polished_deepslate_stairs": 1,
+    "minecraft:potato": 1,
+    "minecraft:potion": 3,
+    "minecraft:pufferfish": 3,
+    "minecraft:pumpkin_pie": 5,
+    "minecraft:rabbit_stew": 4,
+    "minecraft:salmon": 5,
+    "minecraft:spectral_arrow": 2,
+    "minecraft:spruce_slab": 3,
+    "minecraft:spyglass": 4,
+    "minecraft:sweet_berries": 1,
+    "minecraft:tipped_arrow": 5,
+    "minecraft:tropical_fish": 1,
+    "minecraft:turtle_helmet": 3
+  }
+}

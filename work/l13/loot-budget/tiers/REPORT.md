@@ -53,7 +53,7 @@ node work/l13/loot-budget/tiers/replay.cjs $env:GSON_JAR
 <a id="field"></a>
 ## 下次低频合测
 
-以下公式适用于原分级包。搭配[结构物资试验](../materials/REPORT.md#field)时，余额等式右侧另加 `structure36`，保存含结构账户的账本使用 v4。
+以下公式适用于原分级包。搭配[结构物资试验](../materials/REPORT.md#field)时，余额等式右侧另加 `structure36`，含结构账户时用 v4，含[新展示记录](../displays/REPORT.md)时用 v5。
 
 口袋维度账本 `expedition_gem_budget` 在存在扩展账户时写 v3，保留旧的 v1 宝石与 v2 整栋账户。旧版桥接不读 v3。回退前保留整个隔离世界的备份，不能只替换账本。方块和账本分开保存，异常中断不能保证原子性。
 

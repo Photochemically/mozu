@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "976825e7de619a2a6991a4719d93bb183b849b9b",
+  "validationMode": "offline",
+  "scope": "B4 opt-in WDA frame and armor-stand rewards, physical debits and first-fill shared limits",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "javaTests": {
+    "classes": 206,
+    "tests": 1203,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "displayRewards": 14,
+    "firstFocusedRun": 70,
+    "initialFullRun": "1202 tests, one failure. The existing test used a fixed five-block offset that can coincide with another pinned piston. The corrected fixture covers all 97 bases and verified unregistered neighbors."
+  },
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "node": {
+    "tests": 157,
+    "failures": 0,
+    "skipped": 0,
+    "groups": [
+      {
+        "tests": 147,
+        "files": [
+          "loot-budget/tiers/tiers.test.cjs",
+          "loot-budget/settlement/derive.test.cjs",
+          "loot-budget/first-open/first-open.test.cjs",
+          "loot-access-review/audit.test.cjs",
+          "loot-static-sources-review/audit.test.cjs",
+          "lookout-review/audit-lookout.test.cjs"
+        ]
+      },
+      {
+        "tests": 10,
+        "files": [
+          "loot-budget/displays/displays.test.cjs",
+          "loot-budget/materials/materials.test.cjs"
+        ]
+      }
+    ]
+  },
+  "scopeChecks": {
+    "templatesOnly": {
+      "scanned": 631,
+      "withPricedSlots": 27,
+      "displayEntities": 55,
+      "frame": 34,
+      "glowFrame": 10,
+      "invisibleFrames": 35,
+      "armorSlots": 16,
+      "pricedSlots": 60,
+      "pricedIds": 27,
+      "otherOrUnpricedSlots": 130,
+      "otherOrUnpricedIds": 44
+    },
+    "syntheticTierAndMaskCombinations": 2160,
+    "trialSharePercent": 30,
+    "ledgerVersionWithDisplayEvidence": 5,
+    "settlesHopper": false
+  },
+  "installed": false,
+  "gameStarted": false,
+  "placedCountsVerifiedInGame": false,
+  "jar": {
+    "bytes": 1813043,
+    "sha256": "8e484dc640c32f65f2799cd75fab6d49c38ed624dcf7cdd182df5a877f9a17e7"
+  }
+}

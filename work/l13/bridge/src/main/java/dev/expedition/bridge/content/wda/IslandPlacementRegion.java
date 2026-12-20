@@ -74,6 +74,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
     @Override public boolean addFreshEntity(Entity entity) {
         if(!ensureCanWrite(entity.blockPosition()))return false;
         if(entityFilter!=null && !entityFilter.test(entity)){entity.discard();return true;}
+        if(supplies!=null && supplies.materials!=null && supplies.materials.defer(entity,afterAdded))return true;
         if(!target.addFreshEntity(entity))return false;
         if(afterAdded!=null)afterAdded.accept(entity);
         if(supplies!=null && supplies.materials!=null)supplies.materials.accepted(entity);
@@ -99,7 +100,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
             for(var part:parts)if(!surviving.contains(part))part.discard();
         }
         kept.forEach(part -> {
-
+            if(supplies!=null && supplies.materials!=null && supplies.materials.defer(part,afterAdded))return;
             if(!target.addFreshEntity(part))throw new IllegalStateException("Server rejected a template entity");
             if(afterAdded!=null)afterAdded.accept(part);
             if(supplies!=null && supplies.materials!=null)supplies.materials.accepted(part);

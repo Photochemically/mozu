@@ -9,10 +9,6 @@ import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -42,6 +38,7 @@ final class MaterialCapture {
     private final Index<Block> candidates=new Index<>();
     private final List<Source> blocks=new ArrayList<>();
     private final List<Evidence> observed=new ArrayList<>();
+    private final DisplayPlacement displays=new DisplayPlacement();
     private final Map<Long,Deque<Row>> checks=new TreeMap<>();
     private boolean planned;
     MaterialCapture(Rules policy){this.policy=policy;}
@@ -95,21 +92,17 @@ final class MaterialCapture {
                 into.add(new Evidence(pos,Origin.HOPPER,"minecraft:diamond",stack.getByte("Count"),stack.getByte("Slot"),null));
         }
     }
-    void accepted(Entity entity) {
-        if(entity instanceof ItemFrame frame)display(entity,Origin.FRAME,frame.getItem());
-        if(entity instanceof ArmorStand stand)display(entity,Origin.HEAD,stand.getItemBySlot(EquipmentSlot.HEAD));
+    boolean defer(Entity entity,Consumer<Entity> after) {
+        return policy.settle() && displays.defer(entity,after,observed);
     }
-    private void display(Entity entity,Origin origin,ItemStack stack) {
-        if(stack.isEmpty())return;
-        String id=BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        if(origin==Origin.HEAD?"minecraft:diamond_helmet".equals(id)
-                :Set.of("minecraft:ancient_debris","minecraft:netherite_hoe","minecraft:enchanted_golden_apple").contains(id))
-            observed.add(new Evidence(point(entity.blockPosition()),origin,id,stack.getCount(),-1,entity.getUUID()));
+    void accepted(Entity entity) {
+        if(!policy.settle())DisplayPlacement.observe(entity,observed);
     }
 
     void plan(PortalRecord portal,GemLedger.Account account) {
         if(planned || !candidates.complete())throw new IllegalStateException("Incomplete material index");
         var receipt=account.prepare(portal,policy,blocks,observed);
+        displays.plan(receipt.displays());
         if(policy.settle())for(var row:receipt.plan().rows()) {
             long key=ChunkPos.asLong(position(row.source().pos()));
             checks.computeIfAbsent(key,k->new ArrayDeque<>()).add(row);
@@ -119,7 +112,7 @@ final class MaterialCapture {
     // One affected chunk and at most 32 positions per step. Re-check kept deposits as well as edits.
     boolean step(ServerLevel world) {
         if(!planned)throw new IllegalStateException("Missing material plan");
-        if(checks.isEmpty())return true;
+        if(checks.isEmpty())return displays.step(world);
         long key=checks.keySet().iterator().next();
         var chunk=world.getChunk(ChunkPos.getX(key),ChunkPos.getZ(key));
         var batch=checks.get(key);
@@ -128,7 +121,7 @@ final class MaterialCapture {
                         Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE),
                 (p,k)->chunk.getBlockState(position(p)).is(Palette.FILL.get(k)));
         if(batch.isEmpty())checks.remove(key);
-        return checks.isEmpty();
+        return done();
     }
     static void drain(Deque<Row> batch,Function<Point,Kind> read,BiPredicate<Point,Kind> write,
                       BiPredicate<Point,Kind> confirmed) {
@@ -142,5 +135,5 @@ final class MaterialCapture {
             batch.removeFirst();
         }
     }
-    boolean done(){return planned && checks.isEmpty();}
+    boolean done(){return planned && checks.isEmpty() && displays.done();}
 }

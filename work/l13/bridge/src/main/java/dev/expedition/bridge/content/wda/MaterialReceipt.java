@@ -7,18 +7,15 @@ import dev.expedition.bridge.domain.StructureMaterials.*;
 import net.minecraft.nbt.*;
 import java.util.*;
 
-/** Immutable generation receipt. Reload validates the pinned v1 allocation without touching the world. */
-record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserved36) {
-    enum Origin { FRAME, HEAD, HOPPER }
+/** Reload validates the pinned allocation without touching entities, rolling gates or restoring inventory. */
+record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserved36,
+                       boolean expanded,DisplayRewards.Allocation displays) {
+    enum Origin { FRAME, HEAD, HOPPER, CHEST, LEGS, FEET }
     record Evidence(Point pos,Origin origin,String item,int count,int slot,UUID entity) {
         Evidence {
             Objects.requireNonNull(pos);
             boolean hopper=origin==Origin.HOPPER;
-            boolean valid=switch(origin) {
-                case FRAME -> Set.of("minecraft:ancient_debris","minecraft:netherite_hoe","minecraft:enchanted_golden_apple").contains(item);
-                case HEAD -> "minecraft:diamond_helmet".equals(item);
-                case HOPPER -> "minecraft:diamond".equals(item);
-            };
+            boolean valid=hopper?"minecraft:diamond".equals(item):DisplayRewards.tracks(origin,item);
             if(!valid || count<1 || count>64 || hopper!=(entity==null) || (hopper?(slot<0 || slot>=5):slot!=-1))
                 throw new IllegalArgumentException("Invalid material observation");
         }
@@ -27,15 +24,35 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
         observed=List.copyOf(observed);
         if(plan.rows().size()+observed.size()>StructureMaterials.MAX_SOURCES)
             throw new IllegalArgumentException("Too many structure sources");
-        var entities=new HashSet<UUID>();
+        var entities=new HashMap<UUID,Point>();
+        var equipment=new HashMap<UUID,Set<Origin>>();
         var slots=new HashMap<Point,Set<Integer>>();
         for(var e:observed) {
-            if(e.entity!=null?!entities.add(e.entity):!slots.computeIfAbsent(e.pos,k->new HashSet<>()).add(e.slot))
-                throw new IllegalArgumentException("Repeated material observation");
+            if(e.entity==null) {
+                if(!slots.computeIfAbsent(e.pos,k->new HashSet<>()).add(e.slot))
+                    throw new IllegalArgumentException("Repeated hopper observation");
+                continue;
+            }
+            var at=entities.putIfAbsent(e.entity,e.pos);
+            var used=equipment.computeIfAbsent(e.entity,k->EnumSet.noneOf(Origin.class));
+            if((at!=null && !at.equals(e.pos)) || !used.add(e.origin) || (used.contains(Origin.FRAME) && used.size()>1))
+                throw new IllegalArgumentException("Inconsistent display identity");
+            if(!expanded && !Set.of("minecraft:ancient_debris","minecraft:netherite_hoe",
+                    "minecraft:enchanted_golden_apple","minecraft:diamond_helmet").contains(e.item))
+                throw new IllegalArgumentException("Unknown legacy display");
         }
+        if(expanded && entities.isEmpty())throw new IllegalArgumentException("Missing display sources");
         for(var row:plan.rows())if(slots.containsKey(row.source().pos()))
             throw new IllegalArgumentException("Material overlaps a hopper");
     }
+    static MaterialReceipt allocate(Rules rules,Collection<Source> blocks,List<Evidence> observations,int tier,
+                                    Usage limits,int reserved,boolean expanded) {
+        var displays=expanded && rules.settle()?DisplayRewards.plan(observations,tier,limits,
+                StructureMaterials.ceiling(rules,limits,reserved)):DisplayRewards.Allocation.NONE;
+        var plan=StructureMaterials.plan(rules,blocks,tier,limits,reserved,displays.debit());
+        return new MaterialReceipt(rules,plan,observations,reserved,expanded,displays);
+    }
+    Usage debit(){return plan.debit().plus(displays.debit());}
     private static CompoundTag position(Point p) {
         var n=new CompoundTag();
         n.putInt("X",p.x());n.putInt("Y",p.y());n.putInt("Z",p.z());
@@ -44,7 +61,7 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
     private static Point point(CompoundTag n){return new Point(n.getInt("X"),n.getInt("Y"),n.getInt("Z"));}
     CompoundTag save() {
         var n=new CompoundTag();
-        n.putInt("Schema",1);n.putBoolean("Settle",rules.settle());n.putInt("Percent",rules.percent());
+        n.putInt("Schema",expanded?2:1);n.putBoolean("Settle",rules.settle());n.putInt("Percent",rules.percent());
         n.putInt("Reserved36",reserved36);n.putInt("Ceiling36",plan.ceiling());
         n.putIntArray("Debit",plan.debit().fields());
         var blocks=new ListTag();
@@ -63,6 +80,18 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
             other.add(b);
         }
         n.put("Observed",other);
+        if(expanded) {
+            var delivered=new ListTag();
+            for(var d:displays.rows()) {
+                var s=new CompoundTag();
+                s.putUUID("Entity",d.source().entity());s.putString("Slot",d.source().origin().name());
+                s.putString("Item",d.delivered());s.putString("Reason",d.reason());
+                s.putIntArray("Debit",d.cost().fields());
+                delivered.add(s);
+            }
+            n.put("Displays",delivered);
+            n.putIntArray("DisplayDebit",displays.debit().fields());
+        }
         return n;
     }
     static MaterialReceipt load(CompoundTag n,int tier,Usage limits,int currentReserved36) {
@@ -84,15 +113,22 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
                     b.getInt("Count"),b.getInt("Slot"),b.hasUUID("Entity")?b.getUUID("Entity"):null));
         }
         // A failed supply delivery can refund points later. Keep the original ceiling, never refill deposits.
-        var receipt=new MaterialReceipt(rules,StructureMaterials.plan(rules,sources,tier,limits,reserved),evidence,reserved);
+        var receipt=allocate(rules,sources,evidence,tier,limits,reserved,n.getInt("Schema")==2);
         if(!n.equals(receipt.save()))throw new IllegalArgumentException("Inconsistent structure receipt");
         return receipt;
     }
     JsonObject snapshot() {
         var out=new JsonObject();
         out.addProperty("mode",rules.settle()?"settle":"survey");
-        out.addProperty("ceiling36",plan.ceiling());out.addProperty("debit36",plan.debit().units());
-        out.addProperty("blockCount",plan.rows().size());out.addProperty("readOnlyCount",observed.size());
+        out.addProperty("ceiling36",plan.ceiling());out.addProperty("debit36",debit().units());
+        out.addProperty("blockCount",plan.rows().size());out.addProperty("readOnlyCount",observed.size()-displays.rows().size());
+        if(expanded) {
+            out.addProperty("block36",plan.debit().units());
+            out.addProperty("display36",displays.debit().units());
+            out.addProperty("settledSlots",displays.rows().size());
+            out.addProperty("changedSlots",displays.rows().stream().filter(DisplayRewards.Decision::changed).count());
+            out.addProperty("emptySlots",displays.rows().stream().filter(d->"minecraft:air".equals(d.delivered())).count());
+        }
         var rows=new JsonArray();
         int kept=0,changed=0;
         for(var row:plan.rows()) {
@@ -104,7 +140,15 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
             if(row.replace())b.addProperty("replacement",kind.replacement);
             rows.add(b);
         }
+        for(var d:displays.rows()) {
+            var e=d.source();
+            var b=detail(e.pos,e.origin.name().toLowerCase(Locale.ROOT),e.item,e.count);
+            b.addProperty("decision",d.reason());b.addProperty("delivered",d.delivered());
+            b.addProperty("debit36",d.cost().units());
+            rows.add(b);
+        }
         for(var e:observed) {
+            if(e.entity!=null && expanded && rules.settle())continue;
             var b=detail(e.pos,e.origin.name().toLowerCase(Locale.ROOT),e.item,e.count);
             if(e.slot>=0)b.addProperty("slot",e.slot);
             b.addProperty("decision","observed");

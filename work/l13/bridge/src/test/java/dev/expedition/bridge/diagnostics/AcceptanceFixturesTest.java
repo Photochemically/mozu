@@ -86,6 +86,8 @@ class AcceptanceFixturesTest {
                 else if(Set.of("pub_ii","pub_iii","pub_iv","pub_v").contains(f.id()))
                     assertEquals("expedition_bridge:greenwood_pub",record.selection().content().id(),
                             "the tavern gates pin the current production pub entry");
+                else if(Set.of("display_bath_ii","display_bath_v").contains(f.id()))
+                    assertEquals("expedition_bridge:bathhouse",record.selection().content().id());
                 else if(Set.of("material_nest_ii","material_nest_iv").contains(f.id()))
                     assertEquals("expedition_bridge:mechanical_nest",record.selection().content().id());
                 else if(Set.of("hind_iv","hind_v","material_palace_ii","palace_iv","palace_v").contains(f.id()))

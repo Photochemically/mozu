@@ -116,11 +116,14 @@ public final class BuildingBudget {
         return gates(roots,tier,seed,false);
     }
     public static int gates(Collection<String> roots,int tier,long seed,boolean physicalApex) {
+        return gates(roots,tier,seed,physicalApex?Set.of(Group.APEX):Set.of());
+    }
+    public static int gates(Collection<String> roots,int tier,long seed,Set<Group> physical) {
         var rng=new SplittableRandom(seed ^ 0x49c18af6137732dfL);
         int mask=0;
         for(Group g:RARE) {
             // A real deposit is a guaranteed candidate. Never divide its ceiling by a rare chest hit.
-            double miss=physicalApex && g==Group.APEX?0:1;
+            double miss=physical.contains(g)?0:1;
             for(var root:roots)
                 miss*=1-rates(root).getAsJsonObject("hit").get(key(g)).getAsDouble();
             double limit=RULES.getAsJsonObject("ceilings").getAsJsonArray(key(g)).get(tier-1).getAsDouble();

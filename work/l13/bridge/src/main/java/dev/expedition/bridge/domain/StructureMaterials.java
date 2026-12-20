@@ -66,9 +66,18 @@ public final class StructureMaterials {
             .thenComparingInt(s->-s.kind.value.units())
             .thenComparingInt(s->s.pos.x).thenComparingInt(s->s.pos.z).thenComparingInt(s->s.pos.y);
     public static Plan plan(Rules rules,Collection<Source> actual,int tier,Usage limits,int reserved36) {
+        return plan(rules,actual,tier,limits,reserved36,Usage.ZERO);
+    }
+    public static int ceiling(Rules rules,Usage limits,int reserved36) {
+        if(reserved36<0 || reserved36>limits.units())throw new IllegalArgumentException("Invalid structure reservation");
+        return Math.min(limits.units()-reserved36,limits.units()*rules.percent/100);
+    }
+    public static Plan plan(Rules rules,Collection<Source> actual,int tier,Usage limits,int reserved36,Usage displays) {
         if(tier<1 || tier>5 || actual.size()>MAX_SOURCES || reserved36<0 || reserved36>limits.units())
             throw new IllegalArgumentException("Invalid structure allocation");
-        int ceiling=Math.min(limits.units()-reserved36,limits.units()*rules.percent/100);
+        int ceiling=ceiling(rules,limits,reserved36);
+        if(!displays.fits(limits) || displays.units()>ceiling || (!rules.settle && !displays.equals(Usage.ZERO)))
+            throw new IllegalArgumentException("Invalid display reservation");
         Usage paid=Usage.ZERO;
         var rows=new ArrayList<Row>();
         var seen=new HashSet<Point>();
@@ -78,8 +87,8 @@ public final class StructureMaterials {
             Result result;
             if(!rules.settle)result=Result.OBSERVED;
             else if(BuildingBudget.restricted(tier,source.kind.id,true))result=Result.TIER;
-            else if(next.units()>ceiling)result=Result.BUDGET;
-            else if(!next.fits(limits))result=Result.LIMIT;
+            else if(displays.units()+next.units()>ceiling)result=Result.BUDGET;
+            else if(!displays.plus(next).fits(limits))result=Result.LIMIT;
             else {result=Result.KEEP;paid=next;}
             rows.add(new Row(source,result));
         }

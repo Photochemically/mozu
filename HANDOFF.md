@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-20 [结构物资试验与替代核查](PROGRESS.md#b4-materials-20261220)已完成离线回归。新实例可选择只读登记或分级结算。含结构账户的账本写 v4，旧桥接无法读取。按[合测步骤](work/l13/loot-budget/materials/REPORT.md#field)先观察，后用新门对照。未启用正式功能。
+2026-12-20 [展示物与整栋结算](PROGRESS.md#b4-displays-20261220)扩展[结构物资试验](PROGRESS.md#b4-materials-20261220)。沿用两份互斥试验包，含新展示记录时写 v5。保留隔离世界备份，按[合测步骤](work/l13/loot-budget/displays/REPORT.md#field)先观察后用新门对照。未安装、未实机，正式开关不变。
 
 2026-12-20 [WDA 分级首开](PROGRESS.md#b4-tiers-20261220)已扩至 27 个候选目录。单独启用原分级包仍沿用 v3，按[下次合测步骤](work/l13/loot-budget/tiers/REPORT.md#field)用指定实例快照核账。
 

@@ -1,8 +1,8 @@
 # 下一任务 · 猎犬丘、两塔原笼与神化四塔低频合测
 
-B4 已接入[结构物资登记与分级结算](work/l13/loot-budget/materials/REPORT.md#field)。下次低频合测先在标记世界用 `survey-pack`，再单独换 `settle-pack` 新建同种子门。首选 `material_nest_ii`，补看 `material_nest_iv`、`material_palace_ii` 和 `palace_iv`。用 `buildingLoot.structureMaterials` 核对来源和替换、`structure36` 核对首开及重载余额。优先验证[7 个邻接位置](work/l13/loot-material-substitution-review/REPORT.md)中的观察者、拉杆、比较器和风车漏斗。保留原世界备份，含结构账户的 v4 不能用旧桥接回读。
+B4 下次低频合测按[展示物与整栋预算](work/l13/loot-budget/displays/REPORT.md#field)和[实放方块](work/l13/loot-budget/materials/REPORT.md#field)一起验。备份隔离标记世界，先单独开 `survey-pack`，再单独开 `settle-pack` 新建同种子门。首选 `display_bath_ii` 与 `material_nest_ii`。有合适样本时补 `display_bath_v`、`material_nest_iv` 和宫殿组。用 `buildingLoot.structureMaterials` 查实物、交付与替换，核对 `structure36`、首开与重载余额。兼看[邻接机关](work/l13/loot-material-substitution-review/REPORT.md)。旧桥接无法回读 v5。
 
-后续开发先查展示框与盔甲架的实取和低级越级路径，再评估不改机关的分级处理。漏斗不清空。未生成拼片时明确记为缺样本，不按模板计数扣款，不回写旧图。不要为此单独频繁开游戏。
+后续优先核对风车和小飞艇的预装漏斗流向、取物与去重，保持只读。再复查 `otherOrUnpriced` 中未纳入的 44 种展示物，优先看锁链甲、药水和特殊工具的实际收益。未生成对应拼片时标为缺样本，不能当成成功拦截。不回写旧图，不为此单独开游戏。
 
 2026-12-20 [WDA 27 图首开](work/l13/loot-budget/tiers/REPORT.md#field)合并到下次隔离验证。先核对非箱表来源和静态材料绕过，再扩大投放。扩展包已经包含两图整栋模式。按同种子 `plague_ii` 和 `plague_iii` 取指定实例快照，用 `buildingLoot` 核对实际拦截件数与余额。顺带核对修道院科技预留、矿井金粒入槽、机械探测和重载。不把未抽中当作拦截成功，不为随机事件单独启动游戏。
 

@@ -79,28 +79,30 @@ class MachineProfileTest {
     }
 
     @Test void motionNeedsAPinnedPistonBaseAndOnlyTouchesMachineComponents() {
-        var profile = jungle();
-        var base = profile.pistonBases().keySet().iterator().next();
-        var facing = profile.pistonBases().get(base);
-        var head = base.relative(facing);
-        var payload = head.relative(facing);
-        assertTrue(profile.permitsMotion(base, facing, Set.of(base, head, payload),
-                pos -> true, pos -> true));
-        assertTrue(profile.permitsMotion(base, facing, Set.of(base, head, payload),
-                pos -> pos.equals(base) || pos.equals(head), pos -> true), "unprotected corridor cells stay irrelevant");
-        assertFalse(profile.permitsMotion(base, facing, Set.of(base, head, payload),
-                pos -> true, pos -> !pos.equals(payload)), "a protected non-component cell blocks the motion");
-        assertFalse(profile.permitsMotion(base, facing.getOpposite(), Set.of(base, head),
-                pos -> true, pos -> true), "facing must match the pinned piston");
-        assertFalse(profile.permitsMotion(base.offset(5, 0, 0), facing, Set.of(base, head),
-                pos -> true, pos -> true), "foreign pistons never get a window");
-        var telecom = telecom();
-        var tBase = telecom.pistonBases().keySet().iterator().next();
-        var tFacing = telecom.pistonBases().get(tBase);
-        assertTrue(telecom.permitsMotion(tBase, tFacing, Set.of(tBase, tBase.relative(tFacing)),
-                pos -> true, pos -> true));
-        assertFalse(telecom.permitsMotion(tBase, tFacing, Set.of(tBase, tBase.relative(tFacing)),
-                pos -> true, pos -> !pos.equals(tBase)), "protected rift/route cells are never components");
+        for (var profile : List.of(jungle(), telecom())) {
+            assertFalse(profile.pistonBases().isEmpty());
+            for (var piston : profile.pistonBases().entrySet()) {
+                var base = piston.getKey();
+                var facing = piston.getValue();
+                var head = base.relative(facing);
+                var payload = head.relative(facing);
+                var footprint = Set.of(base, head, payload);
+                assertTrue(profile.permitsMotion(base, facing, footprint, pos -> true, pos -> true));
+                assertTrue(profile.permitsMotion(base, facing, footprint,
+                        pos -> pos.equals(base) || pos.equals(head), pos -> true), "unprotected corridor cells stay irrelevant");
+                for (var protectedPos : footprint)
+                    assertFalse(profile.permitsMotion(base, facing, footprint,
+                            pos -> true, pos -> !pos.equals(protectedPos)), "a protected non-component cell blocks the motion");
+                assertFalse(profile.permitsMotion(base, facing.getOpposite(), Set.of(base, head),
+                        pos -> true, pos -> true), "facing must match the pinned piston");
+
+                // A fixed +5 offset can land on another real piston. Pick the first unregistered neighbor.
+                var foreign = base.east();
+                while (profile.pistonBases().containsKey(foreign)) foreign = foreign.east();
+                assertFalse(profile.permitsMotion(foreign, facing, Set.of(foreign, foreign.relative(facing)),
+                        pos -> true, pos -> true), "foreign pistons never get a window");
+            }
+        }
     }
 
     @Test void profilesRejectMalformedResources() {

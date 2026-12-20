@@ -58,14 +58,15 @@ test('placement is acknowledged first, post-route sources are validated before a
   const capture=wda('MaterialCapture');
   assert(!/\.(getItem\(|setItem\(|clearContent\(|discard\(|destroyBlock\(|addRegionTicket\()/.test(
       capture.replaceAll('frame.getItem()','').replaceAll('stack.getItem()','')));
-  order(capture,'if(policy.settle())','if(checks.isEmpty())returntrue;','world.getChunk(','world.setBlock(');
+  order(capture,'if(policy.settle())','if(checks.isEmpty())returndisplays.step(world);','world.getChunk(','world.setBlock(');
   assert(!/ServerLevel|\.setBlock\(|\.getChunk\(/.test(wda('MaterialReceipt')));
 });
 test('paired fixtures pin tier and WDA catalog without changing the formal pools',()=>{
   const gates=read('diagnostics/AcceptanceFixtures');
   for(const [gate,door,tier,target] of [['material_palace_ii','OAK',2,'shiraz_palace'],
     ['palace_iv','WARPED',4,'shiraz_palace'],['material_nest_ii','OAK',2,'mechanical_nest'],
-    ['material_nest_iv','WARPED',4,'mechanical_nest']]) {
+    ['material_nest_iv','WARPED',4,'mechanical_nest'],['display_bath_ii','OAK',2,'bathhouse'],
+    ['display_bath_v','CRIMSON',5,'bathhouse']]) {
     assert(gates.includes('wdaCatalogEntry("'+gate+'",NaturalEntryPlan.Type.'+door+','+tier+',"'+target+'"'));
     const mixed=require(path.resolve(main,'resources/data/expedition_bridge/expedition_dungeons/'+target+'.json'));
     assert.equal(mixed.target,'dungeons_arise:'+target);
