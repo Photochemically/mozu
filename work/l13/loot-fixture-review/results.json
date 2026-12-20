@@ -1,0 +1,3857 @@
+{
+  "schema": 3,
+  "date": "2026-12-20",
+  "base": "21088aa",
+  "sha256": {
+    "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+    "vanilla": "56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f",
+    "create-": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+    "ImmersiveEngineering-": "061dd0e8e066dc39277736d5607a47a18fee4aff428de3363882f96e5c405aaa",
+    "silent-gear-": "0f438b1919544e6ba0b4e44ee4496d7dfab878f90c9ab02cca46507217e0dc5a",
+    "Apotheosis-": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+    "EnigmaticLegacy-": "cf8488350ccb03fdc5e1f3508a30137234b6dc85ea258b9ee37ceaa485f34024"
+  },
+  "classes": {
+    "level.block.Blocks": "fd0e322eced67ae5440174b82b67662da9d567232cb7fe2bc541f1967ef20b65",
+    "entity.decoration.ItemFrame": "c4862b316f4d1910c4b1364fb261cbacaf4ce2307dc91b364157fc29e9e5a579",
+    "entity.decoration.GlowItemFrame": "7533a96e6d1fe27e065018f5a7bb6f7de249739704f71b9339e390b1072c4329",
+    "entity.decoration.ArmorStand": "1aaa86567031ebb146bdc9fece1d1d08cc85de99051c6c61acfd04cfc57aa308",
+    "level.storage.loot.predicates.ExplosionCondition": "ab27e534bc732d08c77a298efe53ee49529da03c441d57289cf7a7ff1f69052a"
+  },
+  "coverage": {
+    "allTemplates": 819,
+    "candidateFolders": 29,
+    "candidateTemplates": 631,
+    "linkedTemplates": 624,
+    "otherTemplates": 188,
+    "actualGeneration": "unknown-offline"
+  },
+  "counts": {
+    "blocks": {
+      "minecraft:piston": {
+        "total": 83,
+        "candidate": 81,
+        "linked": 81
+      },
+      "minecraft:observer": {
+        "total": 243,
+        "candidate": 237,
+        "linked": 237
+      },
+      "minecraft:dropper": {
+        "total": 46,
+        "candidate": 44,
+        "linked": 44
+      },
+      "minecraft:dispenser": {
+        "total": 59,
+        "candidate": 35,
+        "linked": 35
+      },
+      "minecraft:hopper": {
+        "total": 65,
+        "candidate": 57,
+        "linked": 57
+      },
+      "minecraft:sticky_piston": {
+        "total": 226,
+        "candidate": 213,
+        "linked": 213
+      },
+      "minecraft:comparator": {
+        "total": 20,
+        "candidate": 20,
+        "linked": 20
+      }
+    },
+    "entities": {
+      "minecraft:armor_stand": {
+        "total": 20,
+        "candidate": 12,
+        "linked": 12
+      },
+      "minecraft:item_frame": {
+        "total": 146,
+        "candidate": 146,
+        "linked": 146
+      },
+      "minecraft:glow_item_frame": {
+        "total": 23,
+        "candidate": 23,
+        "linked": 23
+      }
+    },
+    "relatedConvertible": {
+      "minecraft:redstone_block": {
+        "total": 234,
+        "candidate": 226,
+        "linked": 226
+      }
+    }
+  },
+  "entityFlags": {
+    "minecraft:armor_stand": {
+      "fixed": 0,
+      "invulnerable": 0,
+      "invisible": 0,
+      "marker": 0,
+      "disabledSlots": 0,
+      "withItem": 12
+    },
+    "minecraft:item_frame": {
+      "fixed": 0,
+      "invulnerable": 0,
+      "invisible": 77,
+      "marker": 0,
+      "disabledSlots": 0,
+      "withItem": 144
+    },
+    "minecraft:glow_item_frame": {
+      "fixed": 0,
+      "invulnerable": 0,
+      "invisible": 14,
+      "marker": 0,
+      "disabledSlots": 0,
+      "withItem": 17
+    }
+  },
+  "fixtures": {
+    "minecraft:hopper": {
+      "ingredients": {
+        "minecraft:iron_ingot": 5,
+        "minecraft:chest": 1
+      },
+      "recipePoints": 22,
+      "economicPoints": null,
+      "directInputsOf": [
+        {
+          "recipe": "minecraft:hopper_minecart",
+          "type": "minecraft:crafting_shapeless",
+          "result": "minecraft:hopper_minecart",
+          "conditions": []
+        }
+      ],
+      "otherRecipes": [],
+      "kind": "block",
+      "mineable": "pickaxe",
+      "needsTier": null,
+      "toolRequired": true,
+      "dropPath": "conditional-block-table",
+      "survivesExplosion": true
+    },
+    "minecraft:dispenser": {
+      "ingredients": {
+        "minecraft:cobblestone": 7,
+        "minecraft:bow": 1,
+        "minecraft:redstone": 1
+      },
+      "recipePoints": 11.5,
+      "economicPoints": null,
+      "directInputsOf": [
+        {
+          "recipe": "create:crafting/schematics/schematicannon",
+          "type": "minecraft:crafting_shaped",
+          "result": "create:schematicannon",
+          "conditions": []
+        }
+      ],
+      "otherRecipes": [],
+      "kind": "block",
+      "mineable": "pickaxe",
+      "needsTier": null,
+      "toolRequired": true,
+      "dropPath": "conditional-block-table",
+      "survivesExplosion": true
+    },
+    "minecraft:dropper": {
+      "ingredients": {
+        "minecraft:cobblestone": 7,
+        "minecraft:redstone": 1
+      },
+      "recipePoints": 4.75,
+      "economicPoints": null,
+      "directInputsOf": [],
+      "otherRecipes": [],
+      "kind": "block",
+      "mineable": "pickaxe",
+      "needsTier": null,
+      "toolRequired": true,
+      "dropPath": "conditional-block-table",
+      "survivesExplosion": true
+    },
+    "minecraft:piston": {
+      "ingredients": {
+        "#minecraft:planks": 3,
+        "minecraft:cobblestone": 4,
+        "minecraft:iron_ingot": 1,
+        "minecraft:redstone": 1
+      },
+      "recipePoints": 8.75,
+      "economicPoints": 6,
+      "directInputsOf": [
+        {
+          "recipe": "minecraft:sticky_piston",
+          "type": "minecraft:crafting_shaped",
+          "result": "minecraft:sticky_piston",
+          "conditions": []
+        },
+        {
+          "recipe": "silentgear:salvager",
+          "type": "minecraft:crafting_shaped",
+          "result": "silentgear:salvager",
+          "conditions": []
+        }
+      ],
+      "otherRecipes": [],
+      "kind": "block",
+      "mineable": "pickaxe",
+      "needsTier": null,
+      "toolRequired": false,
+      "dropPath": "conditional-block-table",
+      "survivesExplosion": true
+    },
+    "minecraft:sticky_piston": {
+      "ingredients": {
+        "minecraft:slime_ball": 1,
+        "minecraft:piston": 1
+      },
+      "recipePoints": 10.75,
+      "economicPoints": 8,
+      "directInputsOf": [],
+      "otherRecipes": [],
+      "kind": "block",
+      "mineable": "pickaxe",
+      "needsTier": null,
+      "toolRequired": false,
+      "dropPath": "conditional-block-table",
+      "survivesExplosion": true
+    },
+    "minecraft:comparator": {
+      "ingredients": {
+        "minecraft:redstone_torch": 3,
+        "minecraft:quartz": 1,
+        "minecraft:stone": 3
+      },
+      "recipePoints": 12.5,
+      "economicPoints": 6,
+      "directInputsOf": [
+        {
+          "recipe": "create:crafting/logistics/stockpile_switch",
+          "type": "minecraft:crafting_shaped",
+          "result": "create:stockpile_switch",
+          "conditions": []
+        },
+        {
+          "recipe": "apotheosis:spawner/redstone_control",
+          "type": "apotheosis:spawner_modifier",
+          "result": null,
+          "conditions": [
+            {
+              "type": "apotheosis:module",
+              "module": "spawner"
+            }
+          ]
+        },
+        {
+          "recipe": "apotheosis:spawner/redstone_control_inverted",
+          "type": "apotheosis:spawner_modifier",
+          "result": null,
+          "conditions": [
+            {
+              "type": "apotheosis:module",
+              "module": "spawner"
+            }
+          ]
+        }
+      ],
+      "otherRecipes": [],
+      "kind": "block",
+      "mineable": null,
+      "needsTier": null,
+      "toolRequired": false,
+      "dropPath": "conditional-block-table",
+      "survivesExplosion": true
+    },
+    "minecraft:observer": {
+      "ingredients": {
+        "minecraft:cobblestone": 6,
+        "minecraft:redstone": 2,
+        "minecraft:quartz": 1
+      },
+      "recipePoints": 9.5,
+      "economicPoints": null,
+      "directInputsOf": [
+        {
+          "recipe": "create:crafting/logistics/content_observer",
+          "type": "minecraft:crafting_shaped",
+          "result": "create:content_observer",
+          "conditions": []
+        }
+      ],
+      "otherRecipes": [],
+      "kind": "block",
+      "mineable": "pickaxe",
+      "needsTier": null,
+      "toolRequired": true,
+      "dropPath": "conditional-block-table",
+      "survivesExplosion": true
+    },
+    "minecraft:redstone_block": {
+      "ingredients": {
+        "minecraft:redstone": 9
+      },
+      "recipePoints": 27,
+      "economicPoints": null,
+      "directInputsOf": [
+        {
+          "recipe": "minecraft:redstone",
+          "type": "minecraft:crafting_shapeless",
+          "result": "minecraft:redstone",
+          "conditions": []
+        }
+      ],
+      "otherRecipes": [],
+      "kind": "block",
+      "mineable": "pickaxe",
+      "needsTier": null,
+      "toolRequired": true,
+      "dropPath": "conditional-block-table",
+      "survivesExplosion": true
+    },
+    "minecraft:item_frame": {
+      "ingredients": {
+        "minecraft:stick": 8,
+        "minecraft:leather": 1
+      },
+      "recipePoints": 3,
+      "economicPoints": null,
+      "directInputsOf": [
+        {
+          "recipe": "minecraft:glow_item_frame",
+          "type": "minecraft:crafting_shapeless",
+          "result": "minecraft:glow_item_frame",
+          "conditions": []
+        },
+        {
+          "recipe": "create:crafting/kinetics/placard",
+          "type": "minecraft:crafting_shapeless",
+          "result": "create:placard",
+          "conditions": []
+        }
+      ],
+      "otherRecipes": [
+        "create:crafting/appliances/item_frame"
+      ],
+      "kind": "entity",
+      "dropPath": "conditional-frame-break"
+    },
+    "minecraft:glow_item_frame": {
+      "ingredients": {
+        "minecraft:item_frame": 1,
+        "minecraft:glow_ink_sac": 1
+      },
+      "recipePoints": null,
+      "economicPoints": null,
+      "directInputsOf": [],
+      "otherRecipes": [],
+      "kind": "entity",
+      "dropPath": "conditional-frame-break"
+    },
+    "minecraft:armor_stand": {
+      "ingredients": {
+        "minecraft:stick": 6,
+        "minecraft:smooth_stone_slab": 1
+      },
+      "recipePoints": 1.625,
+      "economicPoints": null,
+      "directInputsOf": [],
+      "otherRecipes": [],
+      "kind": "entity",
+      "dropPath": "conditional-player-break"
+    }
+  },
+  "rates": {
+    "minecraft:iron_ingot": 4,
+    "minecraft:redstone": 3,
+    "minecraft:quartz": 2,
+    "minecraft:slime_ball": 2,
+    "minecraft:stick": 0.25,
+    "minecraft:string": 2,
+    "minecraft:leather": 1,
+    "minecraft:stone": 0.25,
+    "minecraft:spruce_planks": 0.25,
+    "#minecraft:planks": 0.25,
+    "minecraft:cobblestone": 0.25
+  },
+  "byFolder": {
+    "aviary": {
+      "candidate": false,
+      "blocks": {
+        "minecraft:piston": 1,
+        "minecraft:observer": 4,
+        "minecraft:dropper": 2
+      },
+      "entities": {
+        "minecraft:armor_stand": 8
+      },
+      "related": {}
+    },
+    "bandit_towers": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 4,
+        "minecraft:hopper": 2,
+        "minecraft:sticky_piston": 2
+      },
+      "entities": {},
+      "related": {}
+    },
+    "bandit_village": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {}
+    },
+    "bathhouse": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 3,
+        "minecraft:piston": 5,
+        "minecraft:dispenser": 1,
+        "minecraft:comparator": 1
+      },
+      "entities": {
+        "minecraft:item_frame": 43,
+        "minecraft:armor_stand": 9
+      },
+      "related": {
+        "minecraft:redstone_block": 1
+      }
+    },
+    "foundry": {
+      "candidate": false,
+      "blocks": {
+        "minecraft:dispenser": 4
+      },
+      "entities": {},
+      "related": {}
+    },
+    "greenwood_pub": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1
+      },
+      "entities": {
+        "minecraft:item_frame": 2
+      },
+      "related": {}
+    },
+    "greenwood_towers": {
+      "candidate": false,
+      "blocks": {
+        "minecraft:sticky_piston": 1
+      },
+      "entities": {},
+      "related": {}
+    },
+    "heavenly_rider": {
+      "candidate": false,
+      "blocks": {
+        "minecraft:sticky_piston": 12
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 8
+      }
+    },
+    "illager_campsite": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 3
+      },
+      "entities": {},
+      "related": {}
+    },
+    "illager_corsair": {
+      "candidate": false,
+      "blocks": {
+        "minecraft:dispenser": 11
+      },
+      "entities": {},
+      "related": {}
+    },
+    "illager_windmill": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:sticky_piston": 2,
+        "minecraft:piston": 5,
+        "minecraft:comparator": 3,
+        "minecraft:hopper": 22,
+        "minecraft:dispenser": 3,
+        "minecraft:dropper": 1
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 2
+      }
+    },
+    "infested_temple": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 8
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 184
+      }
+    },
+    "keep_kayra": {
+      "candidate": false,
+      "blocks": {
+        "minecraft:observer": 2,
+        "minecraft:dispenser": 9,
+        "minecraft:hopper": 8
+      },
+      "entities": {},
+      "related": {}
+    },
+    "mechanical_nest": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 227,
+        "minecraft:sticky_piston": 208,
+        "minecraft:piston": 31,
+        "minecraft:dropper": 43,
+        "minecraft:comparator": 15,
+        "minecraft:hopper": 23,
+        "minecraft:dispenser": 4
+      },
+      "entities": {
+        "minecraft:glow_item_frame": 23,
+        "minecraft:item_frame": 101,
+        "minecraft:armor_stand": 3
+      },
+      "related": {
+        "minecraft:redstone_block": 33
+      }
+    },
+    "mushroom_house": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 9,
+        "minecraft:sticky_piston": 1
+      },
+      "entities": {},
+      "related": {}
+    },
+    "mushroom_mines": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 6,
+        "minecraft:dispenser": 3,
+        "minecraft:observer": 2
+      },
+      "entities": {},
+      "related": {}
+    },
+    "mushroom_village": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 4
+      },
+      "entities": {},
+      "related": {}
+    },
+    "mushroom_village_old": {
+      "candidate": false,
+      "blocks": {
+        "minecraft:piston": 1
+      },
+      "entities": {},
+      "related": {}
+    },
+    "plague_asylum": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 7,
+        "minecraft:dispenser": 3,
+        "minecraft:hopper": 3
+      },
+      "entities": {},
+      "related": {}
+    },
+    "scorched_mines": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {}
+    },
+    "shiraz_palace": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 2,
+        "minecraft:observer": 2
+      },
+      "entities": {},
+      "related": {}
+    },
+    "small_blimp": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 4,
+        "minecraft:observer": 2,
+        "minecraft:dispenser": 14,
+        "minecraft:comparator": 1,
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 4
+      }
+    },
+    "small_prairie_house": {
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 1,
+        "minecraft:dispenser": 1,
+        "minecraft:piston": 1
+      },
+      "entities": {},
+      "related": {}
+    },
+    "illager_fort": {
+      "candidate": true,
+      "blocks": {},
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 2
+      }
+    }
+  },
+  "byPiece": [
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_9",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 11,
+        "minecraft:observer": 39,
+        "minecraft:sticky_piston": 33,
+        "minecraft:dropper": 6,
+        "minecraft:comparator": 1
+      },
+      "entities": {
+        "minecraft:item_frame": 7
+      },
+      "related": {
+        "minecraft:redstone_block": 3
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 7,
+      "blockRecipePoints": 862.5,
+      "redstoneUnits": 27
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_6",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 36,
+        "minecraft:piston": 3,
+        "minecraft:sticky_piston": 33,
+        "minecraft:dropper": 6
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 3
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 751.5,
+      "redstoneUnits": 27
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_7",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 36,
+        "minecraft:piston": 3,
+        "minecraft:sticky_piston": 33,
+        "minecraft:dropper": 6
+      },
+      "entities": {
+        "minecraft:item_frame": 22
+      },
+      "related": {
+        "minecraft:redstone_block": 3
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 22,
+      "blockRecipePoints": 751.5,
+      "redstoneUnits": 27
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_8",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 36,
+        "minecraft:piston": 3,
+        "minecraft:sticky_piston": 33,
+        "minecraft:dropper": 6
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 3
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 751.5,
+      "redstoneUnits": 27
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_start_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 36,
+        "minecraft:piston": 3,
+        "minecraft:sticky_piston": 33,
+        "minecraft:dropper": 6
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 3
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 751.5,
+      "redstoneUnits": 27
+    },
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:sticky_piston": 2,
+        "minecraft:piston": 5,
+        "minecraft:comparator": 3,
+        "minecraft:hopper": 18,
+        "minecraft:dispenser": 3,
+        "minecraft:dropper": 1
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 2
+      },
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 538,
+      "redstoneUnits": 18
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_5",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 20,
+        "minecraft:sticky_piston": 20,
+        "minecraft:piston": 2,
+        "minecraft:dropper": 8,
+        "minecraft:comparator": 2
+      },
+      "entities": {
+        "minecraft:item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 4,
+      "displayEntities": 2,
+      "blockRecipePoints": 485.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_8",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 20,
+        "minecraft:sticky_piston": 20,
+        "minecraft:piston": 2,
+        "minecraft:dropper": 4,
+        "minecraft:comparator": 2
+      },
+      "entities": {
+        "minecraft:item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 2,
+      "blockRecipePoints": 466.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "keep_kayra",
+      "template": "keep_kayra_main_0",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:observer": 2,
+        "minecraft:dispenser": 9,
+        "minecraft:hopper": 8
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 8,
+      "displayEntities": 0,
+      "blockRecipePoints": 298.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "small_blimp",
+      "template": "small_blimp_part_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 2,
+        "minecraft:observer": 2,
+        "minecraft:dispenser": 12,
+        "minecraft:comparator": 1,
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 3
+      },
+      "preloadedContainers": 2,
+      "displayEntities": 0,
+      "blockRecipePoints": 231,
+      "redstoneUnits": 27
+    },
+    {
+      "folder": "mushroom_house",
+      "template": "mushroom_house_bottom_3",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 9,
+        "minecraft:sticky_piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 89.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 4
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 88,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_4",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 4
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 88,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "heavenly_rider",
+      "template": "heavenly_rider_part_3",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:sticky_piston": 7
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 5
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 75.25,
+      "redstoneUnits": 45
+    },
+    {
+      "folder": "infested_temple",
+      "template": "infested_temple_room_5",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 8
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 70,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "illager_corsair",
+      "template": "illager_corsair_part_0",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:dispenser": 6
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 69,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 1,
+        "minecraft:dispenser": 1,
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 65,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mushroom_mines",
+      "template": "mushroom_mines_part_5",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 4,
+        "minecraft:dispenser": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 58,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "illager_corsair",
+      "template": "illager_corsair_part_1",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:dispenser": 5
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 57.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "plague_asylum",
+      "template": "plague_asylum_room_6_water",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 1,
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 55.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "heavenly_rider",
+      "template": "heavenly_rider_part_2",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:sticky_piston": 5
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 3
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 53.75,
+      "redstoneUnits": 27
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_3",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 1,
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 53.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_8",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 1,
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 53.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 3,
+        "minecraft:piston": 1,
+        "minecraft:dispenser": 1
+      },
+      "entities": {
+        "minecraft:item_frame": 19,
+        "minecraft:armor_stand": 3
+      },
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 22,
+      "blockRecipePoints": 48.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "foundry",
+      "template": "foundry_crossing_start_0",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:dispenser": 4
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 46,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bandit_towers",
+      "template": "bandit_towers_crossing_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 2,
+        "minecraft:hopper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 45,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bandit_towers",
+      "template": "bandit_towers_part_3",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 2,
+        "minecraft:hopper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 45,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_12",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 44,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_9",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 2
+      },
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 44,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_2",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 44,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mushroom_village",
+      "template": "mushroom_village_house_big_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 44,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mushroom_village",
+      "template": "mushroom_village_house_small_6",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 44,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "small_blimp",
+      "template": "small_blimp_part_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 2,
+        "minecraft:dispenser": 2
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 1
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 40.5,
+      "redstoneUnits": 9
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_top_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 3,
+        "minecraft:comparator": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 38.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "plague_asylum",
+      "template": "plague_asylum_room_1_double",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 3,
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 37.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "plague_asylum",
+      "template": "plague_asylum_room_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 4
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 35,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_7",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1,
+        "minecraft:comparator": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 34.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_6",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:comparator": 1,
+        "minecraft:hopper": 1
+      },
+      "entities": {
+        "minecraft:item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 2,
+      "blockRecipePoints": 34.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mushroom_mines",
+      "template": "mushroom_mines_part_7",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 2,
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 30.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "illager_campsite",
+      "template": "illager_campsite_tent_3",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 3
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 26.25,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_16",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:comparator": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 25,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_8",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:comparator": 2
+      },
+      "entities": {
+        "minecraft:glow_item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 2,
+      "blockRecipePoints": 25,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "aviary",
+      "template": "aviary_part_5",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:observer": 2,
+        "minecraft:dropper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 23.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "aviary",
+      "template": "aviary_part_7",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:observer": 2,
+        "minecraft:dropper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 23.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_towers_8_special",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:sticky_piston": 1,
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 5
+      },
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 22.25,
+      "redstoneUnits": 45
+    },
+    {
+      "folder": "greenwood_pub",
+      "template": "greenwood_pub_furniture_15",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 22,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_5",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 22,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_19",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1
+      },
+      "entities": {
+        "minecraft:item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 22,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_library_8",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 1,
+        "minecraft:comparator": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 22,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_8",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 22,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_21",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 22,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 22,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "plague_asylum",
+      "template": "plague_asylum_room_5_brews",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:hopper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 22,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "small_prairie_house",
+      "template": "small_prairie_house_ruins_0_floor",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:observer": 1,
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 21,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_17",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 1,
+        "minecraft:observer": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 18.25,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_9",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 1,
+        "minecraft:observer": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 18.25,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_10",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 17.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_9",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 2
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 17.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:sticky_piston": 1,
+        "minecraft:dropper": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 15.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_16",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:comparator": 1
+      },
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 12.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_2",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:comparator": 1
+      },
+      "entities": {
+        "minecraft:item_frame": 6
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 6,
+      "blockRecipePoints": 12.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_5",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:comparator": 1
+      },
+      "entities": {
+        "minecraft:glow_item_frame": 3
+      },
+      "related": {
+        "minecraft:redstone_block": 6
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 3,
+      "blockRecipePoints": 12.5,
+      "redstoneUnits": 54
+    },
+    {
+      "folder": "bandit_village",
+      "template": "bandit_village_house_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 11.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_4",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 11.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_5",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 11.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "plague_asylum",
+      "template": "plague_asylum_room_4_pit",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 11.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_corridor_2_temptation",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:dispenser": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 1,
+      "displayEntities": 0,
+      "blockRecipePoints": 11.5,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bandit_towers",
+      "template": "bandit_towers_crossing_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:sticky_piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 10.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bandit_towers",
+      "template": "bandit_towers_part_2",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:sticky_piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 10.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "greenwood_towers",
+      "template": "greenwood_towers_part_0",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:sticky_piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 10.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_library_19",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:sticky_piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 10.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "aviary",
+      "template": "aviary_part_3",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 8.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_top_3",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 1
+      },
+      "entities": {
+        "minecraft:item_frame": 6
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 6,
+      "blockRecipePoints": 8.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mushroom_mines",
+      "template": "mushroom_mines_part_3",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 8.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mushroom_mines",
+      "template": "mushroom_mines_part_4",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 8.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mushroom_village_old",
+      "template": "mushroom_village_house_13",
+      "linked": false,
+      "candidate": false,
+      "blocks": {
+        "minecraft:piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 8.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "small_prairie_house",
+      "template": "small_prairie_house_ruins_0_top",
+      "linked": true,
+      "candidate": true,
+      "blocks": {
+        "minecraft:piston": 1
+      },
+      "entities": {},
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 8.75,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "aviary",
+      "template": "aviary_part_4",
+      "linked": false,
+      "candidate": false,
+      "blocks": {},
+      "entities": {
+        "minecraft:armor_stand": 8
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_base_3",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 1
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 9
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 3
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 3,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 5
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 5,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:armor_stand": 6,
+        "minecraft:item_frame": 4
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 10,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_top_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 3
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 3,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_top_2",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_top_6",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 2,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "greenwood_pub",
+      "template": "greenwood_pub_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 2,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "illager_fort",
+      "template": "illager_fort_part_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 2
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 18
+    },
+    {
+      "folder": "infested_temple",
+      "template": "infested_temple_inner_top_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 184
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 1656
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 4
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 36
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_10",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 4
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_11_special",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 9
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 9,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_10",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_2",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 14
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 13,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_4",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 2
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 18
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_4",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_5",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_garden_6",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:armor_stand": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_library_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_library_10",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:armor_stand": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_library_9",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_0",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1,
+        "minecraft:armor_stand": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 2,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_19",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_20",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 2,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_21",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 2
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 2,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_10",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_14",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_15",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_17",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_19",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_23",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {},
+      "related": {
+        "minecraft:redstone_block": 1
+      },
+      "preloadedContainers": 0,
+      "displayEntities": 0,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 9
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_7",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:glow_item_frame": 1
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 1,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_roof_1",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 6
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 6,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_towers_7_special",
+      "linked": true,
+      "candidate": true,
+      "blocks": {},
+      "entities": {
+        "minecraft:item_frame": 23
+      },
+      "related": {},
+      "preloadedContainers": 0,
+      "displayEntities": 23,
+      "blockRecipePoints": 0,
+      "redstoneUnits": 0
+    }
+  ],
+  "pools": [
+    {
+      "pool": "dungeons_arise:aquatic/illager_corsair/illager_corsair_main",
+      "positiveEntries": 2,
+      "totalWeight": 2,
+      "bearing": [
+        {
+          "template": "dungeons_arise:illager_corsair/illager_corsair_part_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:illager_corsair/illager_corsair_part_1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:bandit/bandit_towers/bandit_towers_crossing",
+      "positiveEntries": 4,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:bandit_towers/bandit_towers_crossing_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bandit_towers/bandit_towers_crossing_1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:bandit/bandit_towers/bandit_towers_main",
+      "positiveEntries": 5,
+      "totalWeight": 5,
+      "bearing": [
+        {
+          "template": "dungeons_arise:bandit_towers/bandit_towers_part_2",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bandit_towers/bandit_towers_part_3",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:bandit/bandit_towers/bandit_towers_start",
+      "positiveEntries": 3,
+      "totalWeight": 3,
+      "bearing": [
+        {
+          "template": "dungeons_arise:bandit_towers/bandit_towers_crossing_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bandit_towers/bandit_towers_crossing_1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:bandit/bandit_village/bandit_village_houses",
+      "positiveEntries": 23,
+      "totalWeight": 23,
+      "bearing": [
+        {
+          "template": "dungeons_arise:bandit_village/bandit_village_house_1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:bathhouse/bathhouse_base",
+      "positiveEntries": 6,
+      "totalWeight": 6,
+      "bearing": [
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_base_3",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:bathhouse/bathhouse_middle",
+      "positiveEntries": 4,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_middle_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_middle_1",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_middle_2",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_middle_3",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:bathhouse/bathhouse_top",
+      "positiveEntries": 7,
+      "totalWeight": 7,
+      "bearing": [
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_top_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_top_1",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_top_2",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_top_3",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:bathhouse/bathhouse_top_6",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:campsites/illager_campsite/illager_campsite_tents",
+      "positiveEntries": 4,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:illager_campsite/illager_campsite_tent_3",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:desertic/shiraz_palace/shiraz_palace_main",
+      "positiveEntries": 27,
+      "totalWeight": 27,
+      "bearing": [
+        {
+          "template": "dungeons_arise:shiraz_palace/shiraz_palace_part_9",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:shiraz_palace/shiraz_palace_part_17",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:eerie/aviary/aviary_main",
+      "positiveEntries": 27,
+      "totalWeight": 27,
+      "bearing": [
+        {
+          "template": "dungeons_arise:aviary/aviary_part_3",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:aviary/aviary_part_4",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:aviary/aviary_part_5",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:aviary/aviary_part_7",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:eerie/heavenly_rider/heavenly_rider_main",
+      "positiveEntries": 4,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:heavenly_rider/heavenly_rider_part_2",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:heavenly_rider/heavenly_rider_part_3",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:enigmatic/small_blimp/small_blimp_main",
+      "positiveEntries": 3,
+      "totalWeight": 3,
+      "bearing": [
+        {
+          "template": "dungeons_arise:small_blimp/small_blimp_part_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:small_blimp/small_blimp_part_1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:fortified/illager_fort/illager_fort_main",
+      "positiveEntries": 4,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:illager_fort/illager_fort_part_0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:fungi/mushroom_house/mushroom_house_main",
+      "positiveEntries": 10,
+      "totalWeight": 10,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mushroom_house/mushroom_house_bottom_3",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:fungi/mushroom_house/mushroom_house_start",
+      "positiveEntries": 4,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mushroom_house/mushroom_house_bottom_3",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:fungi/mushroom_mines/mushroom_mines_main",
+      "positiveEntries": 4,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mushroom_mines/mushroom_mines_part_3",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:fungi/mushroom_mines/mushroom_mines_top",
+      "positiveEntries": 4,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mushroom_mines/mushroom_mines_part_4",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mushroom_mines/mushroom_mines_part_5",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mushroom_mines/mushroom_mines_part_7",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:fungi/mushroom_village/mushroom_village_houses",
+      "positiveEntries": 8,
+      "totalWeight": 8,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mushroom_village/mushroom_village_house_small_6",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:fungi/mushroom_village/mushroom_village_start",
+      "positiveEntries": 1,
+      "totalWeight": 1,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mushroom_village/mushroom_village_house_big_0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:greenwood_pub/greenwood_pub_furniture",
+      "positiveEntries": 17,
+      "totalWeight": 17,
+      "bearing": [
+        {
+          "template": "dungeons_arise:greenwood_pub/greenwood_pub_furniture_15",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:greenwood_pub/greenwood_pub_main",
+      "positiveEntries": 1,
+      "totalWeight": 1,
+      "bearing": [
+        {
+          "template": "dungeons_arise:greenwood_pub/greenwood_pub_0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:haunted/infested_temple/infested_temple_rooms",
+      "positiveEntries": 9,
+      "totalWeight": 9,
+      "bearing": [
+        {
+          "template": "dungeons_arise:infested_temple/infested_temple_room_5",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:haunted/infested_temple/infested_temple_top",
+      "positiveEntries": 9,
+      "totalWeight": 9,
+      "bearing": [
+        {
+          "template": "dungeons_arise:infested_temple/infested_temple_inner_top_0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:haunted/plague_asylum/plague_asylum_rooms",
+      "positiveEntries": 7,
+      "totalWeight": 7,
+      "bearing": [
+        {
+          "template": "dungeons_arise:plague_asylum/plague_asylum_room_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:plague_asylum/plague_asylum_room_1_double",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:plague_asylum/plague_asylum_room_4_pit",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:plague_asylum/plague_asylum_room_5_brews",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:plague_asylum/plague_asylum_room_6_water",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:keep_kayra/keep_kayra_start",
+      "positiveEntries": 1,
+      "totalWeight": 1,
+      "bearing": [
+        {
+          "template": "dungeons_arise:keep_kayra/keep_kayra_main_0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:mechanical_nest/mechanical_nest_bridges",
+      "positiveEntries": 16,
+      "totalWeight": 27,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_bridge_1",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_bridge_5",
+          "weight": 3
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_bridge_8",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_bridge_10",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_bridge_11_special",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:mechanical_nest/mechanical_nest_crossing",
+      "positiveEntries": 12,
+      "totalWeight": 45,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_crossing_2",
+          "weight": 3
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_crossing_4",
+          "weight": 3
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_crossing_5",
+          "weight": 3
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_crossing_6",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_crossing_7",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_crossing_8",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_crossing_9",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_crossing_10",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:mechanical_nest/mechanical_nest_decorations",
+      "positiveEntries": 88,
+      "totalWeight": 88,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_garden_4",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_garden_5",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_garden_6",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_garden_12",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_garden_16",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_garden_19",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_library_1",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_library_8",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_library_9",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_library_10",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_library_19",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_1",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_4",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_5",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_7",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_8",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_9",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_10",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_19",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_20",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_deco_machines_21",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_3",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_4",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_7",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_8",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_9",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_10",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_14",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_15",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_16",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_17",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_19",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_21",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_23",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:mechanical_nest/mechanical_nest_rooms",
+      "positiveEntries": 10,
+      "totalWeight": 10,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_rooms_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_rooms_1",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_rooms_2",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_rooms_5",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_rooms_6",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_rooms_8",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:mechanical_nest/mechanical_nest_start",
+      "positiveEntries": 1,
+      "totalWeight": 1,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_start_0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:mechanical_nest/mechanical_nest_terminators",
+      "positiveEntries": 15,
+      "totalWeight": 23,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_roof_0",
+          "weight": 3
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_roof_1",
+          "weight": 3
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_roof_2",
+          "weight": 3
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_mecha_23",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:mechanical_nest/mechanical_nest_towers",
+      "positiveEntries": 9,
+      "totalWeight": 17,
+      "bearing": [
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_towers_7_special",
+          "weight": 2
+        },
+        {
+          "template": "dungeons_arise:mechanical_nest/mechanical_nest_towers_8_special",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:prairie/illager_windmill/illager_windmill_main",
+      "positiveEntries": 2,
+      "totalWeight": 2,
+      "bearing": [
+        {
+          "template": "dungeons_arise:illager_windmill/illager_windmill_part_0",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:illager_windmill/illager_windmill_part_1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:prairie/illager_windmill/illager_windmill_start",
+      "positiveEntries": 1,
+      "totalWeight": 1,
+      "bearing": [
+        {
+          "template": "dungeons_arise:illager_windmill/illager_windmill_part_0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:prairie/small_prairie_house/small_prairie_house_main",
+      "positiveEntries": 4,
+      "totalWeight": 8,
+      "bearing": [
+        {
+          "template": "dungeons_arise:small_prairie_house/small_prairie_house_ruins_0_top",
+          "weight": 1
+        },
+        {
+          "template": "dungeons_arise:small_prairie_house/small_prairie_house_ruins_0_floor",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:prairie/small_prairie_house/small_prairie_house_start",
+      "positiveEntries": 2,
+      "totalWeight": 4,
+      "bearing": [
+        {
+          "template": "dungeons_arise:small_prairie_house/small_prairie_house_ruins_0_floor",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:underworld/foundry/foundry_start",
+      "positiveEntries": 1,
+      "totalWeight": 1,
+      "bearing": [
+        {
+          "template": "dungeons_arise:foundry/foundry_crossing_start_0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "pool": "dungeons_arise:underworld/scorched_mines/scorched_mines_terminators",
+      "positiveEntries": 4,
+      "totalWeight": 5,
+      "bearing": [
+        {
+          "template": "dungeons_arise:scorched_mines/scorched_mines_corridor_2_temptation",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "nest": {
+    "start": "dungeons_arise:mechanical_nest/mechanical_nest_start",
+    "entry": "dungeons_arise:mechanical_nest/mechanical_nest_start_0",
+    "connectors": {
+      "dungeons_arise:mechanical_nest/mechanical_nest_bridges": 3,
+      "dungeons_arise:mechanical_nest/mechanical_nest_decorations": 2
+    }
+  },
+  "doubleCount": {
+    "preloadedContainers": [
+      {
+        "folder": "aviary",
+        "template": "aviary_part_5",
+        "type": "minecraft:dropper",
+        "pos": [
+          43,
+          23,
+          35
+        ],
+        "linked": false,
+        "slots": 7
+      },
+      {
+        "folder": "aviary",
+        "template": "aviary_part_7",
+        "type": "minecraft:dropper",
+        "pos": [
+          12,
+          23,
+          4
+        ],
+        "linked": false,
+        "slots": 8
+      },
+      {
+        "folder": "bathhouse",
+        "template": "bathhouse_middle_3",
+        "type": "minecraft:dispenser",
+        "pos": [
+          10,
+          2,
+          18
+        ],
+        "linked": true,
+        "slots": 9
+      },
+      {
+        "folder": "illager_windmill",
+        "template": "illager_windmill_part_0",
+        "type": "minecraft:hopper",
+        "pos": [
+          22,
+          1,
+          9
+        ],
+        "linked": true,
+        "slots": 1
+      },
+      {
+        "folder": "keep_kayra",
+        "template": "keep_kayra_main_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          113,
+          125,
+          48
+        ],
+        "linked": false,
+        "slots": 9
+      },
+      {
+        "folder": "keep_kayra",
+        "template": "keep_kayra_main_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          113,
+          125,
+          49
+        ],
+        "linked": false,
+        "slots": 9
+      },
+      {
+        "folder": "keep_kayra",
+        "template": "keep_kayra_main_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          113,
+          125,
+          50
+        ],
+        "linked": false,
+        "slots": 9
+      },
+      {
+        "folder": "keep_kayra",
+        "template": "keep_kayra_main_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          113,
+          125,
+          51
+        ],
+        "linked": false,
+        "slots": 9
+      },
+      {
+        "folder": "keep_kayra",
+        "template": "keep_kayra_main_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          113,
+          125,
+          111
+        ],
+        "linked": false,
+        "slots": 9
+      },
+      {
+        "folder": "keep_kayra",
+        "template": "keep_kayra_main_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          113,
+          125,
+          112
+        ],
+        "linked": false,
+        "slots": 9
+      },
+      {
+        "folder": "keep_kayra",
+        "template": "keep_kayra_main_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          113,
+          125,
+          113
+        ],
+        "linked": false,
+        "slots": 9
+      },
+      {
+        "folder": "keep_kayra",
+        "template": "keep_kayra_main_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          113,
+          125,
+          114
+        ],
+        "linked": false,
+        "slots": 9
+      },
+      {
+        "folder": "mechanical_nest",
+        "template": "mechanical_nest_bridge_5",
+        "type": "minecraft:dropper",
+        "pos": [
+          8,
+          5,
+          4
+        ],
+        "linked": true,
+        "slots": 6
+      },
+      {
+        "folder": "mechanical_nest",
+        "template": "mechanical_nest_bridge_5",
+        "type": "minecraft:dropper",
+        "pos": [
+          8,
+          5,
+          10
+        ],
+        "linked": true,
+        "slots": 8
+      },
+      {
+        "folder": "mechanical_nest",
+        "template": "mechanical_nest_bridge_5",
+        "type": "minecraft:dropper",
+        "pos": [
+          9,
+          5,
+          4
+        ],
+        "linked": true,
+        "slots": 7
+      },
+      {
+        "folder": "mechanical_nest",
+        "template": "mechanical_nest_bridge_5",
+        "type": "minecraft:dropper",
+        "pos": [
+          9,
+          5,
+          10
+        ],
+        "linked": true,
+        "slots": 6
+      },
+      {
+        "folder": "mechanical_nest",
+        "template": "mechanical_nest_deco_machines_4",
+        "type": "minecraft:dispenser",
+        "pos": [
+          0,
+          2,
+          1
+        ],
+        "linked": true,
+        "slots": 1
+      },
+      {
+        "folder": "mechanical_nest",
+        "template": "mechanical_nest_deco_machines_5",
+        "type": "minecraft:dispenser",
+        "pos": [
+          0,
+          0,
+          1
+        ],
+        "linked": true,
+        "slots": 9
+      },
+      {
+        "folder": "mechanical_nest",
+        "template": "mechanical_nest_mecha_4",
+        "type": "minecraft:hopper",
+        "pos": [
+          1,
+          1,
+          2
+        ],
+        "linked": true,
+        "slots": 1
+      },
+      {
+        "folder": "mechanical_nest",
+        "template": "mechanical_nest_towers_8_special",
+        "type": "minecraft:dispenser",
+        "pos": [
+          41,
+          6,
+          24
+        ],
+        "linked": true,
+        "slots": 6
+      },
+      {
+        "folder": "plague_asylum",
+        "template": "plague_asylum_room_4_pit",
+        "type": "minecraft:dispenser",
+        "pos": [
+          16,
+          9,
+          8
+        ],
+        "linked": true,
+        "slots": 1
+      },
+      {
+        "folder": "scorched_mines",
+        "template": "scorched_mines_corridor_2_temptation",
+        "type": "minecraft:dispenser",
+        "pos": [
+          4,
+          0,
+          9
+        ],
+        "linked": true,
+        "slots": 1
+      },
+      {
+        "folder": "small_blimp",
+        "template": "small_blimp_part_0",
+        "type": "minecraft:hopper",
+        "pos": [
+          18,
+          13,
+          19
+        ],
+        "linked": true,
+        "slots": 1
+      },
+      {
+        "folder": "small_blimp",
+        "template": "small_blimp_part_0",
+        "type": "minecraft:dispenser",
+        "pos": [
+          25,
+          17,
+          18
+        ],
+        "linked": true,
+        "slots": 7
+      },
+      {
+        "folder": "small_prairie_house",
+        "template": "small_prairie_house_ruins_0_floor",
+        "type": "minecraft:dispenser",
+        "pos": [
+          5,
+          0,
+          10
+        ],
+        "linked": true,
+        "slots": 1
+      }
+    ],
+    "allInventorySites": 34,
+    "pistonHeadExcluded": 63,
+    "display": {
+      "carriers": 173,
+      "slots": 190
+    },
+    "inventory": {
+      "carriers": 15,
+      "slots": 65,
+      "units": 86
+    },
+    "liveDebit36": 0,
+    "materialsChecked": 100,
+    "overlappingSites": 0,
+    "adjacent": [
+      {
+        "file": "bathhouse/bathhouse_base_3",
+        "material": "minecraft:raw_iron_block",
+        "at": [
+          21,
+          9,
+          14
+        ],
+        "fixture": "minecraft:redstone_block",
+        "pos": [
+          21,
+          10,
+          14
+        ]
+      },
+      {
+        "file": "illager_windmill/illager_windmill_part_0",
+        "material": "minecraft:iron_block",
+        "at": [
+          24,
+          10,
+          18
+        ],
+        "fixture": "minecraft:hopper",
+        "pos": [
+          23,
+          10,
+          18
+        ]
+      },
+      {
+        "file": "illager_windmill/illager_windmill_part_0",
+        "material": "minecraft:iron_block",
+        "at": [
+          24,
+          10,
+          18
+        ],
+        "fixture": "minecraft:hopper",
+        "pos": [
+          25,
+          10,
+          18
+        ]
+      },
+      {
+        "file": "illager_windmill/illager_windmill_part_0",
+        "material": "minecraft:iron_block",
+        "at": [
+          24,
+          10,
+          18
+        ],
+        "fixture": "minecraft:hopper",
+        "pos": [
+          24,
+          10,
+          17
+        ]
+      },
+      {
+        "file": "illager_windmill/illager_windmill_part_0",
+        "material": "minecraft:iron_block",
+        "at": [
+          24,
+          10,
+          18
+        ],
+        "fixture": "minecraft:hopper",
+        "pos": [
+          24,
+          10,
+          19
+        ]
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_crossing_9",
+        "material": "minecraft:diamond_block",
+        "at": [
+          15,
+          5,
+          15
+        ],
+        "fixture": "minecraft:observer",
+        "pos": [
+          15,
+          4,
+          15
+        ]
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_mecha_16",
+        "material": "minecraft:iron_block",
+        "at": [
+          2,
+          2,
+          1
+        ],
+        "fixture": "minecraft:comparator",
+        "pos": [
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_rooms_5",
+        "material": "minecraft:raw_iron_block",
+        "at": [
+          19,
+          10,
+          9
+        ],
+        "fixture": "minecraft:redstone_block",
+        "pos": [
+          18,
+          10,
+          9
+        ]
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_rooms_5",
+        "material": "minecraft:raw_iron_block",
+        "at": [
+          19,
+          10,
+          9
+        ],
+        "fixture": "minecraft:redstone_block",
+        "pos": [
+          19,
+          10,
+          10
+        ]
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_rooms_5",
+        "material": "minecraft:raw_gold_block",
+        "at": [
+          19,
+          10,
+          11
+        ],
+        "fixture": "minecraft:redstone_block",
+        "pos": [
+          18,
+          10,
+          11
+        ]
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_rooms_5",
+        "material": "minecraft:raw_gold_block",
+        "at": [
+          19,
+          10,
+          11
+        ],
+        "fixture": "minecraft:redstone_block",
+        "pos": [
+          19,
+          10,
+          10
+        ]
+      }
+    ]
+  },
+  "redstone": {
+    "redstonePerBlock": 9,
+    "lampPairs": [
+      {
+        "file": "bathhouse/bathhouse_base_3",
+        "blocks": 1,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "heavenly_rider/heavenly_rider_part_2",
+        "blocks": 3,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": false
+      },
+      {
+        "file": "heavenly_rider/heavenly_rider_part_3",
+        "blocks": 5,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": false
+      },
+      {
+        "file": "illager_fort/illager_fort_part_0",
+        "blocks": 2,
+        "sources": 2,
+        "lamps": 2,
+        "pairs": 2,
+        "linked": true
+      },
+      {
+        "file": "illager_windmill/illager_windmill_part_0",
+        "blocks": 2,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "infested_temple/infested_temple_inner_top_0",
+        "blocks": 184,
+        "sources": 184,
+        "lamps": 184,
+        "pairs": 184,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_bridge_1",
+        "blocks": 4,
+        "sources": 4,
+        "lamps": 4,
+        "pairs": 4,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_crossing_4",
+        "blocks": 2,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_crossing_6",
+        "blocks": 3,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_crossing_7",
+        "blocks": 3,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_crossing_8",
+        "blocks": 3,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_crossing_9",
+        "blocks": 3,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_mecha_23",
+        "blocks": 1,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_rooms_5",
+        "blocks": 6,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_start_0",
+        "blocks": 3,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      },
+      {
+        "file": "mechanical_nest/mechanical_nest_towers_8_special",
+        "blocks": 5,
+        "sources": 5,
+        "lamps": 5,
+        "pairs": 5,
+        "linked": true
+      },
+      {
+        "file": "small_blimp/small_blimp_part_0",
+        "blocks": 3,
+        "sources": 1,
+        "lamps": 1,
+        "pairs": 1,
+        "linked": true
+      },
+      {
+        "file": "small_blimp/small_blimp_part_1",
+        "blocks": 1,
+        "sources": 0,
+        "lamps": 0,
+        "pairs": 0,
+        "linked": true
+      }
+    ],
+    "linkedUnitsOnce": 2034,
+    "pointsOnce": 6102
+  },
+  "notes": {
+    "scope": "按模板各一次核对。单个接口一次选取，同池可复用。没有实放概率或整栋上限。",
+    "pricing": "recipePoints 为原版配方投入参考，不作拆料收入，不写入原有 economicPoints。未知价格保留 null。",
+    "inputs": "directInputsOf 只记录所列原件内已检查字段中的精确物品输入，不覆盖动态配方、标签替代、脚本或实机回收。",
+    "protection": "实际放置、位置保护、破坏方式、游戏规则和事件共同影响能否回收。"
+  }
+}

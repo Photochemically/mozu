@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "21088aa99f82b9f990dbbf96afda91125c839129",
+  "parents": [
+    "63986ef3e48b48b3b5f21a9fff351cbbab5ecebc",
+    "11f36d172ef16603c45835e844e2f22bc479cb7b"
+  ],
+  "scope": "WDA contents and fixture review, linked inventory reconciliation and assembled infested temple lighting",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "UP-TO-DATE",
+  "test": "executed",
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "node": {
+    "tests": 102,
+    "failures": 0,
+    "skipped": 0,
+    "groups": [
+      {
+        "tests": 84,
+        "files": [
+          "loot-hopper-review/audit.test.cjs",
+          "loot-static-sources-review/audit.test.cjs",
+          "loot-material-substitution-review/audit.test.cjs",
+          "loot-budget/displays/displays.test.cjs",
+          "loot-budget/materials/materials.test.cjs",
+          "loot-access-review/audit.test.cjs",
+          "loot-budget/contents/contents.test.cjs"
+        ]
+      },
+      {
+        "tests": 18,
+        "files": [
+          "loot-fixture-review/audit.test.cjs"
+        ]
+      }
+    ],
+    "initialReadFailure": "Concurrent JAR rewrite during javap of IslandPlacementRegion. Re-ran the 84 checks after the build finished. Same JAR digest after the test-only Java change."
+  },
+  "scopeChecks": {
+    "totalTemplates": 819,
+    "candidateTemplates": 631,
+    "linkedTemplates": 624,
+    "preloadedInAll": 34,
+    "preloadedLinked": 15,
+    "knownHopperDiamondSlots": 2,
+    "potionUnits": 26,
+    "customEffectUnits": 10,
+    "forgeClassPins": 5,
+    "displayCarriersWithContents": 173,
+    "existingSlots": 60,
+    "additionalSlots": 130,
+    "fixtureContainersWithItemsAll": 25,
+    "fixtureContainersLinked": 15,
+    "inventorySlots": 65,
+    "inventoryItems": 86,
+    "materialOverlap": 0,
+    "adjacentPairs": 11,
+    "redstoneBlocksInLinkedSourcesCountedOnce": 226
+  },
+  "jar": {
+    "bytes": 1813043,
+    "sha256": "8e484dc640c32f65f2799cd75fab6d49c38ed624dcf7cdd182df5a877f9a17e7"
+  },
+  "settlesHopper": false,
+  "installed": false,
+  "gameStarted": false,
+  "accessAndTransferVerifiedInGame": false,
+  "compileTestJava": "executed",
+  "javaTests": {
+    "classes": 206,
+    "tests": 1203,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "infestedLayouts": 24,
+    "individualPowerLampPairsPerLayout": 184
+  },
+  "runtimeChanged": false,
+  "trialRatesModified": false
+}

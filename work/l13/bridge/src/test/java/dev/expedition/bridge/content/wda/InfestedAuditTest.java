@@ -80,10 +80,35 @@ class InfestedAuditTest {
         void finish(InfestedRoute route){for(int i=0;i<30000;i++)if(route.step())return;fail("Infested route exceeded budget");}
         void survey(int exits){finish(new InfestedRoute(layout,reserved,exits,this));}
     }
+    // Check the assembled map, including overwrites by subsequent pieces. Pool weights
+    // alone do not describe the mandatory inner roof or the lighting it powers.
+    private static void checkRoofLights(List<Placed> parts, Model model) {
+        assertEquals(1, parts.stream().filter(p -> p.template().id().equals("inner_top_0")).count());
+        var lamps = new HashSet<Cell>();
+        int sources = 0;
+        for (var entry : model.placed.entrySet()) {
+            if (!entry.getValue().id().equals("minecraft:redstone_block")) continue;
+            sources++;
+            int paired = 0;
+            for (var d : Direction.values()) {
+                Cell adjacent = entry.getKey().move(d.getStepX(), d.getStepY(), d.getStepZ());
+                var state = model.placed.get(adjacent);
+                if (state != null && state.id().equals("minecraft:redstone_lamp")) {
+                    assertTrue(lamps.add(adjacent), "Shared roof lamp");
+                    paired++;
+                }
+            }
+            assertEquals(1, paired, "Missing or ambiguous lamp at " + entry.getKey());
+        }
+        assertEquals(184, sources);
+        assertEquals(sources, lamps.size());
+    }
+
     @Test void completeOriginalTowerFloorsRoomsAndEncountersPreserveLowerHallAccess() throws Exception {
         var templates=templates("infested_temple");var rows=new ArrayList<Map<String,Object>>();var seen=new TreeSet<String>();
         for(var r:Rotation.values())for(var surface:List.of(IslandPlan.Surface.GRASS,IslandPlan.Surface.ROCK))for(int variant=0;variant<3;variant++){
             var parts=assemble(templates,r,variant);var m=new Model(parts,surface);
+            checkRoofLights(parts,m);
             if(surface==IslandPlan.Surface.ROCK)LargeEncounterSitesTest.checkAssembled(m.layout,m);
             var before=new HashMap<>(m.placed);
             for(int exits=1;exits<=4;exits++)m.survey(exits);

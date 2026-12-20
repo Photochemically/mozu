@@ -1,5 +1,12 @@
 # 实际开发进度
 
+<a id="b4-fixtures-20261220"></a>
+## 2026-12-20 · B4 机关本体与展示、预装内容对账
+
+合并 `63986ef` 与 DS `11f36d1`。[机关本体审查](work/l13/loot-fixture-review/REPORT.md)与[物品估值](work/l13/loot-budget/contents/REPORT.md)逐槽对齐。173 个带物展示载体共 190 槽。全库 34 个预装容器中，本轮三类机关有 25 个，当前能引用 15 个，合计 65 槽、86 件。100 个结构材料源位置和本轮方块没有重叠。修正工具要求、条件掉落、配方单位与拼图池重复使用的判断。22 个漏斗按制作投入折 484 点，未把铁锭当作实际掉落。
+
+[蚀败之楼拼装测试](work/l13/bridge/src/test/java/dev/expedition/bridge/content/wda/InfestedAuditTest.java)新增供电检查。24 组静态拼装均保留 184 个红石块，各邻一盏不同的灯。下次合测有样本再检查实际可取量，暂不替换供电块。[离线回执](work/l13/audit/loot-fixture-review-build.json)记录 Gradle 编译、全量 Java 1,203 项、Node 102 项与两种映射环境的注入检查通过。首次并行读包遇到打包写入，改为打包后执行已通过。未改运行代码、价表、开关或存档，未安装、未实机。
+
 <a id="b4-contents-20261220"></a>
 ## 2026-12-20 · B4 展示物、药水与机关库存估值
 

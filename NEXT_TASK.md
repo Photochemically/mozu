@@ -2,7 +2,7 @@
 
 B4 下次低频合测按[展示物与整栋预算](work/l13/loot-budget/displays/REPORT.md#field)和[实放方块](work/l13/loot-budget/materials/REPORT.md#field)一起验。备份隔离标记世界，先单独开 `survey-pack`，再单独开 `settle-pack` 新建同种子门。首选 `display_bath_ii` 与 `material_nest_ii`。有合适样本时补 `display_bath_v`、`material_nest_iv` 和宫殿组。用 `buildingLoot.structureMaterials` 查实物、交付与替换，核对 `structure36`、首开与重载余额。兼看[邻接机关](work/l13/loot-material-substitution-review/REPORT.md)。旧桥接无法回读 v5。
 
-[物品内容评估](work/l13/loot-budget/contents/REPORT.md#field)已覆盖其余 44 种展示物和预装库存。下一步把本体回收与内容物两份结果按来源核对，优先核查 10 种展示物的 28 个槽。保持机关只读，暂不按库存原价扣款。先验证旧回执不追扣、框内漏斗和已安装漏斗不重复计价。低频合测时检查浴场和机械巢穴的药水能否整批取走，兼看[风车和飞艇](work/l13/loot-hopper-review/REPORT.md#field)的流向与比较器信号。一级散钻额度仍为零。缺样本就记录，不改旧图，不单独启游戏。
+[物品内容评估](work/l13/loot-budget/contents/REPORT.md#field)已覆盖其余 44 种展示物和预装库存。[本体和内容物](work/l13/loot-fixture-review/REPORT.md#field)已逐槽对齐。下一步对 10 种展示物的 28 个槽试算与已有展示和方块共享额度后的替换率，单列药效签名。保持机关只读，暂不按库存原价扣款。先验证旧回执不追扣、框内漏斗和已安装漏斗不重复计价。低频合测时检查浴场和机械巢穴的药水能否整批取走，兼看[风车和飞艇](work/l13/loot-hopper-review/REPORT.md#field)的流向与比较器信号。有蚀败之楼样本时，顺查内顶供电、红石块可达性与实际掉落，勿按源数量替换供电块。一级散钻额度仍为零。缺样本就记录，不改旧图，不单独启游戏。
 
 2026-12-20 [WDA 27 图首开](work/l13/loot-budget/tiers/REPORT.md#field)合并到下次隔离验证。先核对非箱表来源和静态材料绕过，再扩大投放。扩展包已经包含两图整栋模式。按同种子 `plague_ii` 和 `plague_iii` 取指定实例快照，用 `buildingLoot` 核对实际拦截件数与余额。顺带核对修道院科技预留、矿井金粒入槽、机械探测和重载。不把未抽中当作拦截成功，不为随机事件单独启动游戏。
 
