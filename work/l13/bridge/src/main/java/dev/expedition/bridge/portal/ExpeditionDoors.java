@@ -4,6 +4,10 @@ import dev.expedition.bridge.ExpeditionBridge;
 import dev.expedition.bridge.domain.NaturalEntryPlan.Type;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PoweredBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.*;
@@ -17,6 +21,9 @@ public final class ExpeditionDoors {
     public static void register(IEventBus bus) {
         for(var type:Type.values())if(type.exclusive())
             BLOCKS.register(ResourceLocation.parse(type.block).getPath(),()->new ExpeditionDoorBlock(type));
+        // No item or loot. Keep the vanilla signal on surplus roof lamps, even after a reload.
+        BLOCKS.register("temple_power",()->new PoweredBlock(BlockBehaviour.Properties.copy(Blocks.REDSTONE_BLOCK)
+                .pushReaction(PushReaction.BLOCK).noLootTable()));
         BLOCKS.register(bus);
         bus.addListener(ExpeditionDoors::attachRifts);
     }

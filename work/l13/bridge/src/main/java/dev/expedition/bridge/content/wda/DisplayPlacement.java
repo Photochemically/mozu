@@ -36,8 +36,11 @@ final class DisplayPlacement {
     private static String id(ItemStack stack){return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();}
     private static void collect(Entity entity,Origin origin,List<Evidence> out) {
         var stack=read(entity,origin);
-        if(stack.isEmpty() || !DisplayRewards.tracks(origin,id(stack)))return;
-        out.add(new Evidence(MaterialCapture.point(entity.blockPosition()),origin,id(stack),stack.getCount(),-1,entity.getUUID()));
+        if(stack.isEmpty())return;
+        String item=id(stack);
+        String potion=potionKey(origin,item,stack.getTag());
+        if(!DisplayRewards.tracks(origin,item,potion))return;
+        out.add(new Evidence(MaterialCapture.point(entity.blockPosition()),origin,item,stack.getCount(),-1,entity.getUUID(),potion));
     }
     static void observe(Entity entity,List<Evidence> out) {
         if(entity instanceof ItemFrame)collect(entity,Origin.FRAME,out);
@@ -54,13 +57,27 @@ final class DisplayPlacement {
         for(var source:slots) {
             var stack=read(entity,source.origin());
             var tag=stack.getTag();
-            // The pinned displays are plain singletons, sometimes with Damage=0. Never copy an unknown premium.
-            if(source.count()!=1 || !plain(tag))throw new IllegalStateException("Unsupported template display metadata");
+            if(source.count()!=1 || !matches(source,source.item(),tag))throw new IllegalStateException("Unsupported template display metadata");
         }
         if(waiting.putIfAbsent(entity.getUUID(),new Pending(entity,List.copyOf(slots),after))!=null)
             throw new IllegalStateException("Duplicate pending display");
         observed.addAll(slots);
         return true;
+    }
+    // Only three locked bathhouse frames have a reviewed effect. Do not accept a custom payload
+    // under the same base potion ID. No code here visits an inventory or a player's own frame.
+    static String potionKey(Origin slot,String item,net.minecraft.nbt.CompoundTag tag) {
+        if(slot!=Origin.FRAME || !"minecraft:potion".equals(item) || tag==null)return "";
+        var id=tag.getString("Potion");
+        if(!DisplayRewards.tracks(slot,item,id))return "";
+        if(tag.size()!=1 || !tag.contains("Potion",net.minecraft.nbt.Tag.TAG_STRING))
+            throw new IllegalStateException("Unexpected premium display potion");
+        return id;
+    }
+    static boolean matches(Evidence source,String expected,net.minecraft.nbt.CompoundTag tag) {
+        if(!source.potion().isEmpty() && expected.equals(source.item()))
+            return source.potion().equals(potionKey(source.origin(),expected,tag));
+        return plain(tag);
     }
     static boolean plain(net.minecraft.nbt.CompoundTag n) {
         return n==null || n.isEmpty() || (n.size()==1 && n.contains("Damage",net.minecraft.nbt.Tag.TAG_INT)
@@ -95,7 +112,7 @@ final class DisplayPlacement {
             var expected=delivered?decisions.get(source).delivered():source.item();
             if(!source.entity().equals(entity.getUUID()) || !source.pos().equals(MaterialCapture.point(entity.blockPosition()))
                     || !expected.equals(id(stack)) || stack.getCount()!=(expected.equals("minecraft:air")?0:1)
-                    || !plain(stack.getTag()))throw new IllegalStateException("Template display changed");
+                    || !matches(source,expected,stack.getTag()))throw new IllegalStateException("Template display changed");
         }
     }
     // At most one entity per build step. A rejected add invalidates the unpublished build, never a live account.

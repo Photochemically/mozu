@@ -85,9 +85,15 @@ class InfestedAuditTest {
     private static void checkRoofLights(List<Placed> parts, Model model) {
         assertEquals(1, parts.stream().filter(p -> p.template().id().equals("inner_top_0")).count());
         var lamps = new HashSet<Cell>();
+        var powerSites = new HashSet<StructureMaterials.Point>();
+        var lampSites = new HashSet<StructureMaterials.Point>();
         int sources = 0;
         for (var entry : model.placed.entrySet()) {
+            Cell c = entry.getKey();
+            if (entry.getValue().id().equals("minecraft:redstone_lamp"))
+                lampSites.add(new StructureMaterials.Point(c.x(),c.y(),c.z()));
             if (!entry.getValue().id().equals("minecraft:redstone_block")) continue;
+            powerSites.add(new StructureMaterials.Point(c.x(),c.y(),c.z()));
             sources++;
             int paired = 0;
             for (var d : Direction.values()) {
@@ -102,6 +108,7 @@ class InfestedAuditTest {
         }
         assertEquals(184, sources);
         assertEquals(sources, lamps.size());
+        assertEquals(powerSites, MaterialCapture.pairedPower(powerSites,lampSites));
     }
 
     @Test void completeOriginalTowerFloorsRoomsAndEncountersPreserveLowerHallAccess() throws Exception {

@@ -121,6 +121,7 @@ final class GemLedger extends SavedData {
             int reserved=bonusPoints*BuildingBudget.UNIT;
             materials=MaterialReceipt.allocate(policy,blocks,observations,tier,BuildingBudget.limits(units(),tier,mask),
                     reserved,observations.stream().anyMatch(e->e.entity()!=null));
+            materials.validateTarget(target);
             return materials;
         }
         private void seal(boolean restoring) {
@@ -305,15 +306,14 @@ final class GemLedger extends SavedData {
     @Override public CompoundTag save(CompoundTag root) {
         boolean shared=accounts.values().stream().anyMatch(a->a.rules.settlement());
         boolean extended=accounts.values().stream().anyMatch(a->a.extended);
-        boolean physical=accounts.values().stream().anyMatch(a->a.materials!=null);
-        boolean displays=accounts.values().stream().anyMatch(a->a.materials!=null && a.materials.expanded());
-        root.putInt("Version",displays?5:physical?4:extended?3:shared?2:1);
+        int mode=accounts.values().stream().filter(a->a.materials!=null).mapToInt(a->a.materials.mode()).max().orElse(0);
+        root.putInt("Version",mode>0?mode+1:extended?3:shared?2:1);
         ListTag groups=new ListTag();
         for(var a:accounts.values()) {
             var n=new CompoundTag();
             n.putUUID("Portal",a.id);n.putInt("Pocket",a.pocket);n.putInt("Tier",a.tier);
             n.putString("Target",a.target);n.putInt("Share",a.rules.percent());
-            if(shared)n.putInt("Mode",a.materials!=null?(a.materials.expanded()?4:3):a.extended?2:a.rules.settlement()?1:0);
+            if(shared)n.putInt("Mode",a.materials!=null?a.materials.mode():a.extended?2:a.rules.settlement()?1:0);
             if(a.extended || a.materials!=null)n.putInt("Total36",a.limits.units());
             if(a.materials!=null)n.put("Materials",a.materials.save());
             if(a.rules.settlement())n.putInt("Gates",a.mask);
@@ -345,7 +345,7 @@ final class GemLedger extends SavedData {
     static GemLedger load(CompoundTag root) {
         var ledger=new GemLedger();
         int version=integer(root,"Version");
-        if(version<1 || version>5)throw new IllegalArgumentException("Unsupported gem ledger");
+        if(version<1 || version>6)throw new IllegalArgumentException("Unsupported gem ledger");
         for(Tag tag:list(root,"Accounts")) {
             var n=(CompoundTag)tag;
             int mode=version==1?0:integer(n,"Mode");
@@ -390,7 +390,8 @@ final class GemLedger extends SavedData {
             if(mode>=3) {
                 a.materials=MaterialReceipt.load(n.getCompound("Materials"),a.tier,
                         BuildingBudget.limits(a.units(),a.tier,a.mask),a.bonusPoints*BuildingBudget.UNIT);
-                if(a.materials.expanded()!=(mode==4))throw new IllegalArgumentException("Wrong display mode");
+                a.materials.validateTarget(a.target);
+                if(a.materials.mode()!=mode)throw new IllegalArgumentException("Wrong display mode");
             }
             if((a.count()==0 && a.materials==null) || ledger.accounts.putIfAbsent(a.id,a)!=null)
                 throw new IllegalArgumentException("Repeated or empty gem account");

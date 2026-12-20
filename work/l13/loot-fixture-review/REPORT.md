@@ -2,7 +2,7 @@
 
 2026-12-20，合并 `63986ef` 和 `11f36d1`。核对 WDA 2.1.58、Minecraft 1.20.1、Forge 47.4.10 和锁定模组原件。[复算](audit.cjs) · [配方与掉落依据](evidence.cjs) · [按模板结果](results.json) · [回归](audit.test.cjs) · [交叉验证](../audit/loot-fixture-review-build.json)
 
-**建议让普通机关继续工作，把蚀败之楼内顶列为优先观察点。** 该处 184 个红石块各紧邻一盏不同的灯。如果全部取走并按原版配方拆解，合计 1,656 份红石。直接将红石块替换成装饰方块可能改变照明和刷怪条件。本轮不替换、不锁定、不新增扣款。实际能取走多少、是否会批量拆取及对进度的影响均未实测。
+**建议让普通机关继续工作，把蚀败之楼内顶列为优先观察点。** 该处 184 个红石块各紧邻一盏不同的灯。如果全部取走并按原版配方拆解，合计 1,656 份红石。直接将红石块替换成装饰方块可能改变照明和刷怪条件。本报告只统计来源。后续[结算试验](../loot-budget/recovery/REPORT.md)在新建蚀败之楼保留部分红石块，超额位置改用同信号灯芯。实际能取走多少、是否会批量拆取及对进度的影响均未实测。
 
 ## 核对范围
 
@@ -19,7 +19,7 @@
 - 25 处中的另外 10 处来自 `keep_kayra` 8 处和 `aviary` 2 处。与[预装审查](../loot-hopper-review/REPORT.md)逐个核对模板、坐标、容器类型、物品、槽号和数量，15 处共 65 槽、86 件。已安装漏斗的本体和内部钻石分别记录。`illager_windmill_part_0` 的 `(22,1,9)` 有 1 颗钻石，索引时是否仍在要看实际流向。
 - 144 个普通框、17 个发光框、12 个带装备的架子合计 173 个载体，190 个非空槽。其中[旧表](../loot-budget/displays/REPORT.md)有 60 个槽，[补充估值](../loot-budget/contents/REPORT.md)有 130 个。按模板、实体原始索引和槽名区分，校验位置、物品、数量及载体类型。同坐标的两个不同框可以共存。`mechanical_nest_bridge_8` 框里的 1 个漏斗属于展示物，该拼片没有已安装漏斗。
 - 与[结构材料](../loot-material-substitution-review/REPORT.md)100 处候选坐标无重叠。7 个邻接样本中对齐 11 对本轮涉及的相邻方块，含风车铁块旁 4 个漏斗。100 是源位置数。实际扣款取决于实例、试验模式、替换结果和建造复核。
-- [结构材料枚举](../bridge/src/main/java/dev/expedition/bridge/domain/StructureMaterials.java)的 11 类不含这七类机关及红石块。是否能拆某一实际位置还取决于[位置保护](../bridge/src/main/java/dev/expedition/bridge/portal/ManagedDoorProtection.java)、事件和世界规则。不能由材料名单判定。
+- [结构材料枚举](../bridge/src/main/java/dev/expedition/bridge/domain/StructureMaterials.java)的 11 类普通材料不含这七类机关。另列的红石块只用于蚀败之楼配对供电试验。是否能拆某一实际位置还取决于[位置保护](../bridge/src/main/java/dev/expedition/bridge/portal/ManagedDoorProtection.java)、事件和世界规则。不能由材料名单判定。
 
 ## 取回与制作成本
 

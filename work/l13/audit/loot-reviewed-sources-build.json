@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "c91cfbaab7d2fcff9476baf3d7c34e781f9ad325",
+  "scope": "B4 reviewed WDA display settlement and isolated paired infested temple power trial",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "executed",
+  "test": "executed",
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "javaTests": {
+    "classes": 207,
+    "tests": 1213,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "tests": 108,
+    "failures": 0,
+    "skipped": 0,
+    "groups": [
+      {
+        "tests": 102,
+        "files": [
+          "loot-static-sources-review/audit.test.cjs",
+          "loot-material-substitution-review/audit.test.cjs",
+          "loot-budget/displays/displays.test.cjs",
+          "loot-budget/materials/materials.test.cjs",
+          "loot-access-review/audit.test.cjs",
+          "loot-budget/contents/contents.test.cjs",
+          "loot-hopper-review/audit.test.cjs",
+          "loot-fixture-review/audit.test.cjs"
+        ]
+      },
+      {
+        "tests": 6,
+        "files": [
+          "loot-budget/recovery/recovery.test.cjs"
+        ]
+      }
+    ]
+  },
+  "jar": {
+    "bytes": 1818822,
+    "sha256": "8e7bc2e6e0aa352c8e5e23b6806257e722c8c5614e455c8437989e6063b68071"
+  },
+  "offlineFixtures": {
+    "reviewedIds": 10,
+    "reviewedSlots": 28,
+    "nominalPoints": 169,
+    "independentPieces": 12,
+    "capacityTierMaskCombinations": 40,
+    "unchangedLegacyDisplayComparisons": 480,
+    "pressureSummary": "loot-budget/recovery/results.json",
+    "pairedLampSources": 184,
+    "largeBandNoOtherChargesMaxKeptByTier": [
+      0,
+      1,
+      2,
+      3,
+      5
+    ]
+  },
+  "registeredBlock": "expedition_bridge:temple_power",
+  "ledgerMaxVersion": 6,
+  "installed": false,
+  "gameStarted": false,
+  "formalSwitchesChanged": false
+}

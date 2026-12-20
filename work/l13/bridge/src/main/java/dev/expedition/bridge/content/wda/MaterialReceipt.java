@@ -11,11 +11,16 @@ import java.util.*;
 record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserved36,
                        boolean expanded,DisplayRewards.Allocation displays) {
     enum Origin { FRAME, HEAD, HOPPER, CHEST, LEGS, FEET }
-    record Evidence(Point pos,Origin origin,String item,int count,int slot,UUID entity) {
+    record Evidence(Point pos,Origin origin,String item,int count,int slot,UUID entity,String potion) {
+        Evidence(Point pos,Origin origin,String item,int count,int slot,UUID entity) {
+            this(pos,origin,item,count,slot,entity,"");
+        }
         Evidence {
             Objects.requireNonNull(pos);
             boolean hopper=origin==Origin.HOPPER;
-            boolean valid=hopper?"minecraft:diamond".equals(item):DisplayRewards.tracks(origin,item);
+            Objects.requireNonNull(potion);
+            boolean valid=hopper?potion.isEmpty() && "minecraft:diamond".equals(item):DisplayRewards.tracks(origin,item,potion);
+            if(!potion.isEmpty() && count!=1)throw new IllegalArgumentException("Unexpected potion stack");
             if(!valid || count<1 || count>64 || hopper!=(entity==null) || (hopper?(slot<0 || slot>=5):slot!=-1))
                 throw new IllegalArgumentException("Invalid material observation");
         }
@@ -33,6 +38,7 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
                     throw new IllegalArgumentException("Repeated hopper observation");
                 continue;
             }
+            if(DisplayRewards.reviewed(e) && e.count()!=1)throw new IllegalArgumentException("Invalid reviewed stack");
             var at=entities.putIfAbsent(e.entity,e.pos);
             var used=equipment.computeIfAbsent(e.entity,k->EnumSet.noneOf(Origin.class));
             if((at!=null && !at.equals(e.pos)) || !used.add(e.origin) || (used.contains(Origin.FRAME) && used.size()>1))
@@ -42,6 +48,8 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
                 throw new IllegalArgumentException("Unknown legacy display");
         }
         if(expanded && entities.isEmpty())throw new IllegalArgumentException("Missing display sources");
+        if(!expanded && !entities.isEmpty() && plan.rows().stream().anyMatch(r->r.source().kind()==Kind.REDSTONE_BLOCK))
+            throw new IllegalArgumentException("Legacy display in temple receipt");
         for(var row:plan.rows())if(slots.containsKey(row.source().pos()))
             throw new IllegalArgumentException("Material overlaps a hopper");
     }
@@ -52,6 +60,12 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
         var plan=StructureMaterials.plan(rules,blocks,tier,limits,reserved,displays.debit());
         return new MaterialReceipt(rules,plan,observations,reserved,expanded,displays);
     }
+    boolean reviewed(){return observed.stream().anyMatch(DisplayRewards::reviewed);}
+    private boolean hasPower(){return plan.rows().stream().anyMatch(r->r.source().kind()==Kind.REDSTONE_BLOCK);}
+    void validateTarget(String target) {
+        if(hasPower() && !InfestedLayout.TARGET.equals(target))throw new IllegalArgumentException("Invalid temple source");
+    }
+    int mode(){return reviewed() || hasPower()?5:expanded?4:3;}
     Usage debit(){return plan.debit().plus(displays.debit());}
     private static CompoundTag position(Point p) {
         var n=new CompoundTag();
@@ -61,7 +75,7 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
     private static Point point(CompoundTag n){return new Point(n.getInt("X"),n.getInt("Y"),n.getInt("Z"));}
     CompoundTag save() {
         var n=new CompoundTag();
-        n.putInt("Schema",expanded?2:1);n.putBoolean("Settle",rules.settle());n.putInt("Percent",rules.percent());
+        n.putInt("Schema",mode()-2);n.putBoolean("Settle",rules.settle());n.putInt("Percent",rules.percent());
         n.putInt("Reserved36",reserved36);n.putInt("Ceiling36",plan.ceiling());
         n.putIntArray("Debit",plan.debit().fields());
         var blocks=new ListTag();
@@ -76,6 +90,7 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
             var b=position(e.pos);
             b.putString("Origin",e.origin.name());b.putString("Item",e.item);b.putInt("Count",e.count);
             b.putInt("Slot",e.slot);
+            if(!e.potion.isEmpty())b.putString("Potion",e.potion);
             if(e.entity!=null)b.putUUID("Entity",e.entity);
             other.add(b);
         }
@@ -86,6 +101,7 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
                 var s=new CompoundTag();
                 s.putUUID("Entity",d.source().entity());s.putString("Slot",d.source().origin().name());
                 s.putString("Item",d.delivered());s.putString("Reason",d.reason());
+                if(!d.changed() && !d.source().potion().isEmpty())s.putString("Potion",d.source().potion());
                 s.putIntArray("Debit",d.cost().fields());
                 delivered.add(s);
             }
@@ -110,10 +126,10 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
         for(int i=0;i<other.size();i++) {
             var b=other.getCompound(i);
             evidence.add(new Evidence(point(b),Origin.valueOf(b.getString("Origin")),b.getString("Item"),
-                    b.getInt("Count"),b.getInt("Slot"),b.hasUUID("Entity")?b.getUUID("Entity"):null));
+                    b.getInt("Count"),b.getInt("Slot"),b.hasUUID("Entity")?b.getUUID("Entity"):null,b.getString("Potion")));
         }
         // A failed supply delivery can refund points later. Keep the original ceiling, never refill deposits.
-        var receipt=allocate(rules,sources,evidence,tier,limits,reserved,n.getInt("Schema")==2);
+        var receipt=allocate(rules,sources,evidence,tier,limits,reserved,n.contains("Displays"));
         if(!n.equals(receipt.save()))throw new IllegalArgumentException("Inconsistent structure receipt");
         return receipt;
     }
@@ -121,7 +137,17 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
         var out=new JsonObject();
         out.addProperty("mode",rules.settle()?"settle":"survey");
         out.addProperty("ceiling36",plan.ceiling());out.addProperty("debit36",debit().units());
+        out.addProperty("receiptSchema",mode()-2);
+        if(hasPower()) {
+            var power=plan.rows().stream().filter(row->row.source().kind()==Kind.REDSTONE_BLOCK).toList();
+            int retained=(int)power.stream().filter(row->row.result()==Result.KEEP).count();
+            out.addProperty("lampPairs",power.size());
+            out.addProperty("powerKept",retained);
+            out.addProperty("powerReplaced",power.stream().filter(Row::replace).count());
+            out.addProperty("power36",retained*Kind.REDSTONE_BLOCK.value.units());
+        }
         out.addProperty("blockCount",plan.rows().size());out.addProperty("readOnlyCount",observed.size()-displays.rows().size());
+        if(reviewed())out.addProperty("reviewedSlots",observed.stream().filter(DisplayRewards::reviewed).count());
         if(expanded) {
             out.addProperty("block36",plan.debit().units());
             out.addProperty("display36",displays.debit().units());
@@ -137,12 +163,14 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
             if(row.replace())changed++;
             var b=detail(row.source().pos(),"block",kind.id,1);
             b.addProperty("decision",row.result().name().toLowerCase(Locale.ROOT));
+            b.addProperty("debit36",row.result()==Result.KEEP?kind.value.units():0);
             if(row.replace())b.addProperty("replacement",kind.replacement);
             rows.add(b);
         }
         for(var d:displays.rows()) {
             var e=d.source();
             var b=detail(e.pos,e.origin.name().toLowerCase(Locale.ROOT),e.item,e.count);
+            if(!e.potion.isEmpty())b.addProperty("potion",e.potion);
             b.addProperty("decision",d.reason());b.addProperty("delivered",d.delivered());
             b.addProperty("debit36",d.cost().units());
             rows.add(b);
@@ -150,6 +178,7 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
         for(var e:observed) {
             if(e.entity!=null && expanded && rules.settle())continue;
             var b=detail(e.pos,e.origin.name().toLowerCase(Locale.ROOT),e.item,e.count);
+            if(!e.potion.isEmpty())b.addProperty("potion",e.potion);
             if(e.slot>=0)b.addProperty("slot",e.slot);
             b.addProperty("decision","observed");
             rows.add(b);

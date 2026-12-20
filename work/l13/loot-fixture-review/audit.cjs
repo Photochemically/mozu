@@ -143,9 +143,9 @@ function reviewMaterials(rows) {
     '../bridge/src/main/java/dev/expedition/bridge/domain/StructureMaterials.java'),'utf8');
   const body = source.split('enum Kind {')[1].split(';')[0];
   const kinds = [...body.matchAll(/\b([A-Z_]+)\s*\(/g)].map(m=>'minecraft:'+m[1].toLowerCase()).sort();
-  assert.deepEqual(kinds, Object.keys(substitution.MATERIAL_BLOCKS).sort());
-  assert.equal(kinds.length,11);
-  for (const id of [...FIXTURE_BLOCKS,...RELATED_CONVERTIBLE]) assert(!kinds.includes(id));
+  assert.deepEqual(kinds, [...Object.keys(substitution.MATERIAL_BLOCKS),'minecraft:redstone_block'].sort());
+  assert.match(body,/REDSTONE_BLOCK\("expedition_bridge:temple_power","redstone",9\)/);
+  for (const id of FIXTURE_BLOCKS) assert(!kinds.includes(id));
   const materials = require('../loot-static-sources-review/results.json').recoverableBlocks;
   const fixtures = new Map([...rows.blocks,...rows.related].filter(r=>r.linked).map(r=>[physical(r),r.type]));
   const reference = r => ({...r,template:r.template.replace(/\.nbt$/,'')});

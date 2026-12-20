@@ -23,7 +23,7 @@ final class MaterialCapture {
         static final Map<Kind,Block> FILL=new EnumMap<>(Kind.class);
         static {
             for(var k:Kind.values()) {
-                SOURCES.put(block(k.id),k);
+                if(k!=Kind.REDSTONE_BLOCK)SOURCES.put(block(k.id),k);
                 FILL.put(k,block(k.replacement));
             }
         }
@@ -41,7 +41,12 @@ final class MaterialCapture {
     private final DisplayPlacement displays=new DisplayPlacement();
     private final Map<Long,Deque<Row>> checks=new TreeMap<>();
     private boolean planned;
-    MaterialCapture(Rules policy){this.policy=policy;}
+    private final boolean temple;
+    private final Set<Point> power=new HashSet<>(), lamps=new HashSet<>();
+    MaterialCapture(Rules policy,String target){
+        this.policy=policy;
+        this.temple=InfestedLayout.TARGET.equals(target);
+    }
 
     // Placement is clipped to one chunk. Ordinary writes never allocate a chunk key or a BlockPos.
     static final class Index<T> {
@@ -69,7 +74,8 @@ final class MaterialCapture {
         boolean complete(){return current.isEmpty() && byChunk.isEmpty();}
     }
     void wrote(BlockPos pos,Block block) {
-        candidates.wrote(pos,block==Blocks.HOPPER || Palette.SOURCES.containsKey(block)?block:null);
+        boolean lighting=temple && (block==Blocks.REDSTONE_BLOCK || block==Blocks.REDSTONE_LAMP);
+        candidates.wrote(pos,lighting || block==Blocks.HOPPER || Palette.SOURCES.containsKey(block)?block:null);
     }
     void placed(LevelChunk chunk){candidates.placed(chunk.getPos().toLong());}
     static Point point(BlockPos pos){return new Point(pos.getX(),pos.getY(),pos.getZ());}
@@ -79,7 +85,9 @@ final class MaterialCapture {
             if(original==Blocks.HOPPER) {
                 if(chunk.getBlockEntity(pos) instanceof HopperBlockEntity hopper && !hopper.isRemoved())
                     hopper(point(pos),hopper.saveWithoutMetadata(),observed);
-            } else blocks.add(new Source(point(pos),Palette.SOURCES.get(original)));
+            } else if(original==Blocks.REDSTONE_BLOCK)power.add(point(pos));
+            else if(original==Blocks.REDSTONE_LAMP)lamps.add(point(pos));
+            else blocks.add(new Source(point(pos),Palette.SOURCES.get(original)));
         });
     }
     static void hopper(Point pos,CompoundTag saved,List<Evidence> into) {
@@ -99,8 +107,24 @@ final class MaterialCapture {
         if(!policy.settle())DisplayPlacement.observe(entity,observed);
     }
 
+    // Link only adjacent, one-to-one pairs from successful template writes that survived indexing.
+    // Both sides may cross a chunk seam. The index requires no extra chunk reads.
+    static Set<Point> pairedPower(Set<Point> power,Set<Point> lamps) {
+        var byLamp=new HashMap<Point,List<Point>>();
+        for(var p:power)for(var d:net.minecraft.core.Direction.values()) {
+            var n=new Point(p.x()+d.getStepX(),p.y()+d.getStepY(),p.z()+d.getStepZ());
+            if(lamps.contains(n))byLamp.computeIfAbsent(n,k->new ArrayList<>()).add(p);
+        }
+        var occurrences=new HashMap<Point,Integer>();
+        for(var adjacent:byLamp.values())for(var p:adjacent)occurrences.merge(p,1,Integer::sum);
+        var paired=new HashSet<Point>();
+        for(var adjacent:byLamp.values())if(adjacent.size()==1 && occurrences.get(adjacent.get(0))==1)
+            paired.add(adjacent.get(0));
+        return paired;
+    }
     void plan(PortalRecord portal,GemLedger.Account account) {
         if(planned || !candidates.complete())throw new IllegalStateException("Incomplete material index");
+        if(temple)for(var p:pairedPower(power,lamps))blocks.add(new Source(p,Kind.REDSTONE_BLOCK));
         var receipt=account.prepare(portal,policy,blocks,observed);
         displays.plan(receipt.displays());
         if(policy.settle())for(var row:receipt.plan().rows()) {
@@ -116,7 +140,10 @@ final class MaterialCapture {
         long key=checks.keySet().iterator().next();
         var chunk=world.getChunk(ChunkPos.getX(key),ChunkPos.getZ(key));
         var batch=checks.get(key);
-        drain(batch,p->Palette.SOURCES.get(chunk.getBlockState(position(p)).getBlock()),
+        drain(batch,p->{
+                    var b=chunk.getBlockState(position(p)).getBlock();
+                    return temple && b==Blocks.REDSTONE_BLOCK?Kind.REDSTONE_BLOCK:Palette.SOURCES.get(b);
+                },
                 (p,k)->world.setBlock(position(p),Palette.FILL.get(k).defaultBlockState(),
                         Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE),
                 (p,k)->chunk.getBlockState(position(p)).is(Palette.FILL.get(k)));

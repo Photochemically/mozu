@@ -26,7 +26,8 @@ public final class StructureMaterials {
         }
     }
 
-    // Fixed vanilla substitutions. Never substitute air, a falling block, container, ore or redstone component.
+    // Ordinary deposits use inert full cubes. REDSTONE_BLOCK is scoped to verified temple lamp pairs
+    // and must preserve power. It is never admitted via the general material palette.
     public enum Kind {
         ANCIENT_DEBRIS("brown_concrete","ancient_debris",1),
         NETHERITE_BLOCK("polished_blackstone","netherite_ingot",9),
@@ -38,12 +39,13 @@ public final class StructureMaterials {
         RAW_GOLD_BLOCK("orange_concrete","gold_ingot",9),
         IRON_BLOCK("smooth_stone","iron_ingot",9),
         RAW_IRON_BLOCK("light_gray_concrete","iron_ingot",9),
-        GILDED_BLACKSTONE("blackstone","gilded_blackstone",1);
+        GILDED_BLACKSTONE("blackstone","gilded_blackstone",1),
+        REDSTONE_BLOCK("expedition_bridge:temple_power","redstone",9);
         public final String id,replacement;
         public final Usage value;
         Kind(String replacement,String unit,int count) {
             id="minecraft:"+name().toLowerCase(Locale.ROOT);
-            this.replacement="minecraft:"+replacement;
+            this.replacement=replacement.contains(":")?replacement:"minecraft:"+replacement;
             // Pin the price before applying the low-tier gate. Diamond ore reserves vanilla Fortune III maximum.
             value=BuildingBudget.quote(5,"minecraft:"+unit,0,false,null,true).charge(count);
             if(value.units()<=0)throw new IllegalStateException("Missing structure price "+id);
@@ -62,7 +64,8 @@ public final class StructureMaterials {
         public Plan {rows=List.copyOf(rows);}
     }
     private static final Comparator<Source> ORDER=Comparator
-            .comparing((Source s)->!s.kind.apex())
+            .comparing((Source s)->s.kind==Kind.REDSTONE_BLOCK)
+            .thenComparing(s->!s.kind.apex())
             .thenComparingInt(s->-s.kind.value.units())
             .thenComparingInt(s->s.pos.x).thenComparingInt(s->s.pos.z).thenComparingInt(s->s.pos.y);
     public static Plan plan(Rules rules,Collection<Source> actual,int tier,Usage limits,int reserved36) {

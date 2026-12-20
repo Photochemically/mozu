@@ -110,7 +110,7 @@ public final class TechSupplyPilot {
         this.supplement=rules.supplies(portal.structureId(),portal.effectiveTier());
         this.monastery=rules.replaces(portal.structureId(),portal.effectiveTier());
         this.gems=rules.tracksGems(portal.structureId())?new GemLedger.Account(portal,rules.gems()):null;
-        this.materials=gems!=null && rules.materials()!=null?new MaterialCapture(rules.materials()):null;
+        this.materials=gems!=null && rules.materials()!=null?new MaterialCapture(rules.materials(),portal.structureId()):null;
     }
 
     static TechSupplyPilot begin(ServerLevel level,PortalRecord portal,String target) {
