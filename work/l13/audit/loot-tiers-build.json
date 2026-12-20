@@ -53,5 +53,23 @@
     "sha256": "86829da6264a5a35de439d0979d98ec43ea1dae9d0b807876ef42bbf12097caa"
   },
   "installed": false,
-  "gameStarted": false
+  "gameStarted": false,
+  "integration": {
+    "parents": [
+      "8ca2a7a3070423e330065af10019c0912cb33c9e",
+      "9526f7ddb06ebb7a46874d5acec2a3c829191e96"
+    ],
+    "bridgeUnchangedAfterBuild": true,
+    "staticReview": {
+      "file": "loot-static-sources-review/audit.test.cjs",
+      "tests": 18,
+      "failures": 0,
+      "skipped": 0,
+      "templates": 819,
+      "candidateDirectories": 29,
+      "linkedMaterialPositions": 100,
+      "highValueContents": 6,
+      "placedCountsVerified": false
+    }
+  }
 }
