@@ -1,0 +1,1986 @@
+{
+  "schema": 1,
+  "date": "2026-12-20",
+  "base": "a2949ba",
+  "sha256": {
+    "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+    "vanilla": "fc29f5048dbe3ca6e4c7440a62329e83eedd8c53abf2eb1a4b4090249f1b90de"
+  },
+  "candidates": [
+    {
+      "id": "dungeons_arise:abandoned_temple",
+      "folder": "abandoned_temple",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:bandit_towers",
+      "folder": "bandit_towers",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:bandit_village",
+      "folder": "bandit_village",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:bathhouse",
+      "folder": "bathhouse",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:ceryneian_hind",
+      "folder": "ceryneian_hind",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 104
+    },
+    {
+      "id": "dungeons_arise:coliseum",
+      "folder": "coliseum",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:fishing_hut",
+      "folder": "fishing_hut",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:giant_mushroom",
+      "folder": "giant_mushroom",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:greenwood_pub",
+      "folder": "greenwood_pub",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:illager_campsite",
+      "folder": "illager_campsite",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:illager_fort",
+      "folder": "illager_fort",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:illager_windmill",
+      "folder": "illager_windmill",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:infested_temple",
+      "folder": "infested_temple",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 104
+    },
+    {
+      "id": "dungeons_arise:jungle_tree_house",
+      "folder": "jungle_tree_house",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:lighthouse",
+      "folder": "lighthouse",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:mechanical_nest",
+      "folder": "mechanical_nest",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:merchant_campsite",
+      "folder": "merchant_campsite",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:monastery",
+      "folder": "monastery",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:mushroom_house",
+      "folder": "mushroom_house",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:mushroom_mines",
+      "folder": "mushroom_mines",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:mushroom_village",
+      "folder": "mushroom_village",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:plague_asylum",
+      "folder": "plague_asylum",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 104
+    },
+    {
+      "id": "dungeons_arise:scorched_mines",
+      "folder": "scorched_mines",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:shiraz_palace",
+      "folder": "shiraz_palace",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 39
+    },
+    {
+      "id": "dungeons_arise:small_blimp",
+      "folder": "small_blimp",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:small_prairie_house",
+      "folder": "small_prairie_house",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    },
+    {
+      "id": "dungeons_arise:thornborn_towers",
+      "folder": "thornborn_towers",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 39
+    },
+    {
+      "id": "dungeons_arise:typhon",
+      "folder": "typhon",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 60
+    },
+    {
+      "id": "dungeons_arise:wishing_well",
+      "folder": "wishing_well",
+      "tiers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weight": 130
+    }
+  ],
+  "otherFolders": [
+    "aviary",
+    "foundry",
+    "greenwood_towers",
+    "heavenly_challenger",
+    "heavenly_conqueror",
+    "heavenly_rider",
+    "illager_castle",
+    "illager_corsair",
+    "illager_galley",
+    "illager_hall",
+    "keep_kayra",
+    "mining_system",
+    "mushroom_village_old",
+    "undead_pirate_ship"
+  ],
+  "templateTotals": {
+    "candidateTemplates": 631,
+    "otherTemplates": 188,
+    "blockContainers": 2090,
+    "withLootTable": 1050,
+    "withItems": 34,
+    "withBoth": 0
+  },
+  "settlement": {
+    "bridge": {
+      "placedTracking": "IslandPlacementRegion.setBlock tracks only Blocks.CHEST / Blocks.BARREL",
+      "indexing": "TechSupplyPilot.observe/index reads LootTable string from chest/barrel RandomizableContainerBlockEntity",
+      "containerFilter": "TechSupplyPilot.container() and afterFill() limit to chest/barrel",
+      "gemBefore": "GemFill.before: RandomizableContainerBlockEntity + chest/barrel + dungeons_arise shiraz_palace|bandit_towers + has LootTable + Portal marker",
+      "lootRepair": "WdaLootRepair.apply skips sites whose saved tag contains Items"
+    },
+    "vanilla": {
+      "tryLoadLootTable": "m_59631_: only sets f_59605_ when \"LootTable\" tag present",
+      "unpackLootTable": "m_59640_: getfield f_59605_ -> ifnull (return) before LootTable.m_287188_",
+      "conclusion": "a container with preloaded Items and no LootTable has f_59605_ == null, so LootTable.fill never runs and the B4 fill hooks never fire"
+    }
+  },
+  "findings": {
+    "candidate": {
+      "blockContainers": [
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dispenser",
+          "item": "minecraft:splash_potion",
+          "containers": 26,
+          "count": 26
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:hopper",
+          "item": "minecraft:diamond",
+          "containers": 2,
+          "count": 2
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dropper",
+          "item": "minecraft:coarse_dirt",
+          "containers": 10,
+          "count": 10
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dropper",
+          "item": "minecraft:poisonous_potato",
+          "containers": 4,
+          "count": 4
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dropper",
+          "item": "minecraft:rotten_flesh",
+          "containers": 13,
+          "count": 13
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dispenser",
+          "item": "minecraft:flint_and_steel",
+          "containers": 1,
+          "count": 1
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:hopper",
+          "item": "minecraft:lever",
+          "containers": 1,
+          "count": 1
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dispenser",
+          "item": "minecraft:arrow",
+          "containers": 7,
+          "count": 28
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dispenser",
+          "item": "minecraft:tnt",
+          "containers": 1,
+          "count": 1
+        }
+      ],
+      "entityContainers": [],
+      "itemFrames": [
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:cooked_mutton",
+          "containers": 0,
+          "count": 6
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:potato",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:golden_apple",
+          "containers": 0,
+          "count": 6
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:spruce_slab",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:potion",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:beetroot",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:cooked_salmon",
+          "containers": 0,
+          "count": 5
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:mushroom_stew",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:cooked_porkchop",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:tropical_fish",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:rabbit_stew",
+          "containers": 0,
+          "count": 4
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:carrot",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:cookie",
+          "containers": 0,
+          "count": 5
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:cooked_chicken",
+          "containers": 0,
+          "count": 9
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:sweet_berries",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:beetroot_soup",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:cooked_rabbit",
+          "containers": 0,
+          "count": 8
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:honey_bottle",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:enchanted_golden_apple",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:pumpkin_pie",
+          "containers": 0,
+          "count": 5
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:pufferfish",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:baked_potato",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:cooked_beef",
+          "containers": 0,
+          "count": 7
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:melon_slice",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:clock",
+          "containers": 0,
+          "count": 6
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:spyglass",
+          "containers": 0,
+          "count": 4
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:tipped_arrow",
+          "containers": 0,
+          "count": 5
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:spectral_arrow",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:compass",
+          "containers": 0,
+          "count": 7
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:comparator",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:hopper",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:ancient_debris",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:cooked_cod",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:salmon",
+          "containers": 0,
+          "count": 5
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:iron_sword",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:golden_axe",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:iron_hoe",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:bread",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:golden_sword",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:stone_sword",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:netherite_hoe",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:amethyst_cluster",
+          "containers": 0,
+          "count": 6
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:glass_pane",
+          "containers": 0,
+          "count": 5
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:redstone_lamp",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:music_disc_mellohi",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:book",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:bone",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:golden_apple",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:goat_horn",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:glowstone",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:ender_eye",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:polished_blackstone_button",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:ochre_froglight",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:black_stained_glass_pane",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:gold_block",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:polished_deepslate_stairs",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:item_frame",
+          "item": "minecraft:ender_eye",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:mud",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:clock",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "itemFrame",
+          "type": "minecraft:glow_item_frame",
+          "item": "minecraft:compass",
+          "containers": 0,
+          "count": 2
+        }
+      ],
+      "itemEntities": [],
+      "armorStands": [
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:chainmail_leggings",
+          "containers": 0,
+          "count": 4
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:chainmail_chestplate",
+          "containers": 0,
+          "count": 2
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:leather_helmet",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:golden_leggings",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:chainmail_helmet",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:leather_chestplate",
+          "containers": 0,
+          "count": 5
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:golden_boots",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:leather_boots",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:iron_leggings",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:chainmail_boots",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:leather_leggings",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:diamond_helmet",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:turtle_helmet",
+          "containers": 0,
+          "count": 3
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:iron_boots",
+          "containers": 0,
+          "count": 1
+        },
+        {
+          "kind": "armorStand",
+          "type": "minecraft:armor_stand",
+          "item": "minecraft:golden_helmet",
+          "containers": 0,
+          "count": 1
+        }
+      ]
+    },
+    "other": {
+      "blockContainers": [
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dropper",
+          "item": "minecraft:lingering_potion",
+          "containers": 15,
+          "count": 15
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:barrel",
+          "item": "minecraft:splash_potion",
+          "containers": 243,
+          "count": 243
+        },
+        {
+          "kind": "blockContainer",
+          "type": "minecraft:dispenser",
+          "item": "minecraft:splash_potion",
+          "containers": 72,
+          "count": 72
+        }
+      ],
+      "entityContainers": [],
+      "itemFrames": [],
+      "itemEntities": [],
+      "armorStands": []
+    }
+  },
+  "rewards": [
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_10.nbt",
+      "kind": "itemFrame",
+      "type": "minecraft:item_frame",
+      "item": "minecraft:ancient_debris",
+      "count": 1,
+      "class": "apex",
+      "pos": [
+        15.5,
+        32.96875,
+        15.5
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_7.nbt",
+      "kind": "itemFrame",
+      "type": "minecraft:item_frame",
+      "item": "minecraft:netherite_hoe",
+      "count": 1,
+      "class": "apex",
+      "pos": [
+        14.03125,
+        5.5,
+        17.5
+      ]
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3.nbt",
+      "kind": "itemFrame",
+      "type": "minecraft:item_frame",
+      "item": "minecraft:enchanted_golden_apple",
+      "count": 1,
+      "class": "artifact",
+      "pos": [
+        21.5,
+        4.03125,
+        19.5
+      ]
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3.nbt",
+      "kind": "armorStand",
+      "type": "minecraft:armor_stand",
+      "item": "minecraft:diamond_helmet",
+      "count": 1,
+      "class": "gear",
+      "pos": [
+        23.5,
+        13,
+        12.5
+      ]
+    },
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_0.nbt",
+      "kind": "blockContainer",
+      "type": "minecraft:hopper",
+      "item": "minecraft:diamond",
+      "count": 1,
+      "class": "bulk",
+      "pos": [
+        22,
+        1,
+        9
+      ]
+    },
+    {
+      "folder": "small_blimp",
+      "template": "small_blimp_part_0.nbt",
+      "kind": "blockContainer",
+      "type": "minecraft:hopper",
+      "item": "minecraft:diamond",
+      "count": 1,
+      "class": "bulk",
+      "pos": [
+        18,
+        13,
+        19
+      ]
+    }
+  ],
+  "recoverableBlocks": [
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_5.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        7,
+        8,
+        17
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_5.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        6,
+        0,
+        3
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_17.nbt",
+      "block": "minecraft:netherite_block",
+      "group": "apex",
+      "pos": [
+        6,
+        18,
+        28
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_18.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        30,
+        1,
+        26
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_18.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        30,
+        3,
+        26
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        23,
+        13,
+        23
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        23,
+        13,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        24,
+        13,
+        23
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        24,
+        13,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        23,
+        14,
+        23
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        23,
+        14,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        24,
+        14,
+        23
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        24,
+        14,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_26.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        17,
+        1,
+        21
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_26.nbt",
+      "block": "minecraft:ancient_debris",
+      "group": "apex",
+      "pos": [
+        17,
+        3,
+        21
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_26.nbt",
+      "block": "minecraft:netherite_block",
+      "group": "apex",
+      "pos": [
+        10,
+        14,
+        10
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_9.nbt",
+      "block": "minecraft:netherite_block",
+      "group": "apex",
+      "pos": [
+        41,
+        18,
+        19
+      ]
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_base_3.nbt",
+      "block": "minecraft:emerald_block",
+      "group": "bulk",
+      "pos": [
+        21,
+        9,
+        12
+      ]
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_base_3.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        12,
+        10,
+        4
+      ]
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_1.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        26,
+        13,
+        15
+      ]
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_2.nbt",
+      "block": "minecraft:emerald_block",
+      "group": "bulk",
+      "pos": [
+        7,
+        13,
+        13
+      ]
+    },
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        3,
+        16
+      ]
+    },
+    {
+      "folder": "ceryneian_hind",
+      "template": "ceryneian_hind_part_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        25,
+        25,
+        5
+      ]
+    },
+    {
+      "folder": "ceryneian_hind",
+      "template": "ceryneian_hind_part_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        25,
+        25,
+        42
+      ]
+    },
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_0.nbt",
+      "block": "minecraft:iron_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        10,
+        18
+      ]
+    },
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_1.nbt",
+      "block": "minecraft:iron_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        8,
+        1
+      ]
+    },
+    {
+      "folder": "infested_temple",
+      "template": "infested_temple_room_4.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        6,
+        1,
+        6
+      ]
+    },
+    {
+      "folder": "infested_temple",
+      "template": "infested_temple_room_4.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        6,
+        2,
+        6
+      ]
+    },
+    {
+      "folder": "infested_temple",
+      "template": "infested_temple_room_4.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        6,
+        3,
+        6
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_8.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        15,
+        3,
+        16
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_9.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        15,
+        5,
+        15
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_9.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        15,
+        7,
+        15
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_16.nbt",
+      "block": "minecraft:iron_block",
+      "group": "bulk",
+      "pos": [
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "folder": "mushroom_village",
+      "template": "mushroom_village_house_big_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        22,
+        18,
+        19
+      ]
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_treasure_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        4,
+        2,
+        5
+      ]
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_treasure_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        5,
+        2,
+        4
+      ]
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_treasure_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        5,
+        2,
+        5
+      ]
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_treasure_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        5,
+        2,
+        6
+      ]
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_treasure_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        6,
+        2,
+        4
+      ]
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_treasure_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        6,
+        2,
+        5
+      ]
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_treasure_0.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        5,
+        3,
+        5
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_10.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        37,
+        1,
+        39
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_10.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        29,
+        11,
+        20
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_10.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        37,
+        12,
+        46
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_10.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        37,
+        14,
+        46
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_12.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        35,
+        29,
+        3
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_13.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        32,
+        2,
+        34
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_13.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        4,
+        18,
+        1
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_13.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        4,
+        18,
+        2
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_13.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        37,
+        23,
+        44
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_14.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        44,
+        2,
+        47
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_15.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        23,
+        20,
+        36
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_15.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        20,
+        36
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_17.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        31,
+        31,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_18.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        27,
+        1,
+        43
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_19.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        35,
+        0,
+        37
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_19.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        23,
+        16,
+        28
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_21.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        9,
+        2,
+        32
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:emerald_block",
+      "group": "bulk",
+      "pos": [
+        21,
+        3,
+        22
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        22,
+        3,
+        23
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        22,
+        3,
+        25
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        23,
+        3,
+        22
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        23,
+        3,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        23,
+        3,
+        25
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        3,
+        21
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        3,
+        23
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        3,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        3,
+        25
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        25,
+        3,
+        23
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        25,
+        3,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:emerald_block",
+      "group": "bulk",
+      "pos": [
+        26,
+        3,
+        25
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        23,
+        4,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        4,
+        23
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_22.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        4,
+        24
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_23.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        45,
+        28,
+        11
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_25.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        20,
+        22,
+        25
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_9.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        29,
+        7,
+        42
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_9.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        21,
+        9,
+        12
+      ]
+    },
+    {
+      "folder": "shiraz_palace",
+      "template": "shiraz_palace_part_9.nbt",
+      "block": "minecraft:gold_block",
+      "group": "bulk",
+      "pos": [
+        16,
+        31,
+        23
+      ]
+    }
+  ],
+  "both": [],
+  "nested": [],
+  "passengers": []
+}
