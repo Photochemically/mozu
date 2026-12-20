@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "scale": 36,
+  "share": 30,
+  "reviewFloor": 3,
+  "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+  "coverage": {
+    "totalTemplates": 819,
+    "candidateTemplates": 631,
+    "linkedTemplates": 624,
+    "allPreloaded": 34,
+    "unlinkedPreloaded": 19
+  },
+  "excludedPricedSlots": 60,
+  "omitted": [],
+  "recipes": {
+    "create": {
+      "cluster": {
+        "min": 7,
+        "mean": 7.5,
+        "max": 8
+      },
+      "glowstone": {
+        "min": 3,
+        "mean": 3.5,
+        "max": 4
+      }
+    },
+    "ie": {
+      "glowstone": 4
+    },
+    "shard": 1,
+    "ironNugget36": 16,
+    "alternatives": {
+      "amethyst_cluster": 7.5,
+      "glowstone": 8,
+      "hopper": 22,
+      "spyglass": 7
+    },
+    "conditionalUses": {
+      "spyglass": "apotheosis:sightshelf",
+      "glowstone": "enigmaticlegacy:lamps/big_lamp"
+    },
+    "sha256": {
+      "vanilla": "56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f",
+      "create": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+      "ie": "061dd0e8e066dc39277736d5607a47a18fee4aff428de3363882f96e5c405aaa",
+      "apotheosis": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+      "legacy": "cf8488350ccb03fdc5e1f3508a30137234b6dc85ea258b9ee37ceaa485f34024"
+    }
+  },
+  "totalBySource": {
+    "display": {
+      "slots": 130,
+      "units": 130,
+      "raw36": 9045,
+      "review36": 9297,
+      "ids": 44,
+      "withPrior": 24
+    },
+    "inventory": {
+      "slots": 65,
+      "units": 86,
+      "raw36": 3024,
+      "review36": 4932,
+      "ids": 9,
+      "withPrior": 6
+    }
+  },
+  "totalByAction": {
+    "observe-diamond": {
+      "slots": 2,
+      "units": 2,
+      "raw36": 720,
+      "review36": 720
+    },
+    "observe-mechanism": {
+      "slots": 63,
+      "units": 84,
+      "raw36": 2304,
+      "review36": 4212
+    },
+    "preserve-display": {
+      "slots": 102,
+      "units": 102,
+      "raw36": 3213,
+      "review36": 3213
+    },
+    "review-display": {
+      "slots": 28,
+      "units": 28,
+      "raw36": 5832,
+      "review36": 6084
+    }
+  },
+  "ceiling36": {
+    "S": [
+      324,
+      594,
+      972,
+      1620,
+      2592
+    ],
+    "M": [
+      486,
+      891,
+      1458,
+      2430,
+      3888
+    ],
+    "L": [
+      648,
+      1188,
+      1944,
+      3240,
+      5184
+    ],
+    "X": [
+      972,
+      1782,
+      2916,
+      4860,
+      7776
+    ]
+  },
+  "pressure": {
+    "S": {
+      "eligible": 36,
+      "reviewOnly": [
+        7,
+        6,
+        0,
+        0,
+        0
+      ],
+      "allDisplays": [
+        9,
+        7,
+        2,
+        0,
+        0
+      ],
+      "includeInventory": [
+        14,
+        9,
+        2,
+        1,
+        0
+      ]
+    },
+    "M": {
+      "eligible": 37,
+      "reviewOnly": [
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "allDisplays": [
+        7,
+        3,
+        0,
+        0,
+        0
+      ],
+      "includeInventory": [
+        10,
+        4,
+        1,
+        0,
+        0
+      ]
+    },
+    "L": {
+      "eligible": 37,
+      "reviewOnly": [
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "allDisplays": [
+        7,
+        1,
+        0,
+        0,
+        0
+      ],
+      "includeInventory": [
+        9,
+        2,
+        1,
+        0,
+        0
+      ]
+    },
+    "X": {
+      "eligible": 36,
+      "reviewOnly": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "allDisplays": [
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "includeInventory": [
+        2,
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "liveDebit36": 0,
+  "catalog": [
+    {"code":0,"id":"minecraft:amethyst_cluster","source":"display","track":"review-display","reference":"processing","raw36":270,"review36":270,"slots":6,"units":6},
+    {"code":1,"id":"minecraft:arrow","source":"inventory","track":"observe-mechanism","reference":"prior","raw36":18,"review36":18,"slots":7,"units":28},
+    {"code":2,"id":"minecraft:baked_potato","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":2,"units":2},
+    {"code":3,"id":"minecraft:beetroot","source":"display","track":"preserve-display","reference":"prior","raw36":18,"review36":18,"slots":2,"units":2},
+    {"code":4,"id":"minecraft:beetroot_soup","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":2,"units":2},
+    {"code":5,"id":"minecraft:black_stained_glass_pane","source":"display","track":"preserve-display","reference":"decor","raw36":9,"review36":9,"slots":1,"units":1},
+    {"code":6,"id":"minecraft:bread","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":7,"id":"minecraft:carrot","source":"display","track":"preserve-display","reference":"prior","raw36":18,"review36":18,"slots":1,"units":1},
+    {"code":8,"id":"minecraft:chainmail_boots","damage":0,"source":"display","track":"review-display","reference":"prior","raw36":108,"review36":108,"slots":1,"units":1},
+    {"code":9,"id":"minecraft:chainmail_chestplate","damage":0,"source":"display","track":"review-display","reference":"prior","raw36":180,"review36":180,"slots":2,"units":2},
+    {"code":10,"id":"minecraft:chainmail_helmet","damage":0,"source":"display","track":"review-display","reference":"prior","raw36":108,"review36":108,"slots":3,"units":3},
+    {"code":11,"id":"minecraft:chainmail_leggings","damage":0,"source":"display","track":"review-display","reference":"prior","raw36":144,"review36":144,"slots":4,"units":4},
+    {"code":12,"id":"minecraft:coarse_dirt","source":"inventory","track":"observe-mechanism","reference":"decor","raw36":9,"review36":9,"slots":10,"units":10},
+    {"code":13,"id":"minecraft:cooked_beef","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":7,"units":7},
+    {"code":14,"id":"minecraft:cooked_chicken","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":9,"units":9},
+    {"code":15,"id":"minecraft:cooked_cod","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":2,"units":2},
+    {"code":16,"id":"minecraft:cooked_mutton","source":"display","track":"preserve-display","reference":"food","raw36":36,"review36":36,"slots":6,"units":6},
+    {"code":17,"id":"minecraft:cooked_porkchop","source":"display","track":"preserve-display","reference":"food","raw36":36,"review36":36,"slots":2,"units":2},
+    {"code":18,"id":"minecraft:cooked_rabbit","source":"display","track":"preserve-display","reference":"food","raw36":36,"review36":36,"slots":8,"units":8},
+    {"code":19,"id":"minecraft:cooked_salmon","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":5,"units":5},
+    {"code":20,"id":"minecraft:cookie","source":"display","track":"preserve-display","reference":"food","raw36":18,"review36":18,"slots":5,"units":5},
+    {"code":21,"id":"minecraft:diamond","source":"inventory","track":"observe-diamond","reference":"prior","raw36":360,"review36":360,"slots":2,"units":2},
+    {"code":22,"id":"minecraft:flint_and_steel","damage":1,"source":"inventory","track":"observe-mechanism","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":23,"id":"minecraft:glass_pane","source":"display","track":"preserve-display","reference":"decor","raw36":9,"review36":9,"slots":5,"units":5},
+    {"code":24,"id":"minecraft:glowstone","source":"display","track":"review-display","reference":"processing","raw36":288,"review36":288,"slots":1,"units":1},
+    {"code":25,"id":"minecraft:goat_horn","variant":"yearn_goat_horn","source":"display","track":"preserve-display","reference":"collection","raw36":72,"review36":72,"slots":1,"units":1},
+    {"code":26,"id":"minecraft:honey_bottle","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":3,"units":3},
+    {"code":27,"id":"minecraft:hopper","source":"display","track":"review-display","reference":"craft","raw36":792,"review36":792,"slots":1,"units":1},
+    {"code":28,"id":"minecraft:lever","source":"inventory","track":"observe-mechanism","reference":"utility","raw36":18,"review36":18,"slots":1,"units":1},
+    {"code":29,"id":"minecraft:melon_slice","source":"display","track":"preserve-display","reference":"food","raw36":18,"review36":18,"slots":1,"units":1},
+    {"code":30,"id":"minecraft:mud","source":"display","track":"preserve-display","reference":"decor","raw36":9,"review36":9,"slots":1,"units":1},
+    {"code":31,"id":"minecraft:mushroom_stew","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":2,"units":2},
+    {"code":32,"id":"minecraft:music_disc_mellohi","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":33,"id":"minecraft:ochre_froglight","source":"display","track":"preserve-display","reference":"collection","raw36":72,"review36":72,"slots":2,"units":2},
+    {"code":34,"id":"minecraft:poisonous_potato","source":"inventory","track":"observe-mechanism","reference":"filler","raw36":9,"review36":9,"slots":4,"units":4},
+    {"code":35,"id":"minecraft:polished_blackstone_button","source":"display","track":"preserve-display","reference":"decor","raw36":9,"review36":9,"slots":2,"units":2},
+    {"code":36,"id":"minecraft:polished_deepslate_stairs","source":"display","track":"preserve-display","reference":"decor","raw36":9,"review36":9,"slots":1,"units":1},
+    {"code":37,"id":"minecraft:potato","source":"display","track":"preserve-display","reference":"prior","raw36":18,"review36":18,"slots":1,"units":1},
+    {"code":38,"id":"minecraft:potion","variant":"strong_healing","effects":[{"effect":"instant_health","ticks":1,"level":2}],"source":"display","track":"review-display","reference":"prior","raw36":36,"review36":108,"slots":2,"units":2},
+    {"code":39,"id":"minecraft:potion","variant":"strong_regeneration","effects":[{"effect":"regeneration","ticks":450,"level":2}],"source":"display","track":"review-display","reference":"prior","raw36":36,"review36":144,"slots":1,"units":1},
+    {"code":40,"id":"minecraft:pufferfish","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":3,"units":3},
+    {"code":41,"id":"minecraft:pumpkin_pie","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":5,"units":5},
+    {"code":42,"id":"minecraft:rabbit_stew","source":"display","track":"preserve-display","reference":"food","raw36":54,"review36":54,"slots":4,"units":4},
+    {"code":43,"id":"minecraft:rotten_flesh","source":"inventory","track":"observe-mechanism","reference":"prior","raw36":36,"review36":36,"slots":13,"units":13},
+    {"code":44,"id":"minecraft:salmon","source":"display","track":"preserve-display","reference":"prior","raw36":18,"review36":18,"slots":5,"units":5},
+    {"code":45,"id":"minecraft:spectral_arrow","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":2,"units":2},
+    {"code":46,"id":"minecraft:splash_potion","variant":"no_base+slowness_6_300","effects":[{"effect":"slowness","ticks":300,"level":6}],"source":"inventory","track":"observe-mechanism","reference":"prior","raw36":36,"review36":72,"slots":1,"units":1},
+    {"code":47,"id":"minecraft:splash_potion","variant":"strong_harming","effects":[{"effect":"instant_damage","ticks":1,"level":2}],"source":"inventory","track":"observe-mechanism","reference":"prior","raw36":36,"review36":108,"slots":9,"units":9},
+    {"code":48,"id":"minecraft:splash_potion","variant":"strong_slowness","effects":[{"effect":"slowness","ticks":400,"level":4}],"source":"inventory","track":"observe-mechanism","reference":"prior","raw36":36,"review36":72,"slots":7,"units":7},
+    {"code":49,"id":"minecraft:splash_potion","variant":"weakness+mining_fatigue_4_1200+nausea_6_1200+darkness_2_1200","effects":[{"effect":"weakness","ticks":1800,"level":1},{"effect":"mining_fatigue","ticks":1200,"level":4},{"effect":"nausea","ticks":1200,"level":6},{"effect":"darkness","ticks":1200,"level":2}],"source":"inventory","track":"observe-mechanism","reference":"prior","raw36":36,"review36":144,"slots":9,"units":9},
+    {"code":50,"id":"minecraft:spruce_slab","source":"display","track":"preserve-display","reference":"decor","raw36":9,"review36":9,"slots":3,"units":3},
+    {"code":51,"id":"minecraft:spyglass","source":"display","track":"review-display","reference":"craft","raw36":252,"review36":252,"slots":4,"units":4},
+    {"code":52,"id":"minecraft:sweet_berries","source":"display","track":"preserve-display","reference":"food","raw36":18,"review36":18,"slots":1,"units":1},
+    {"code":53,"id":"minecraft:tipped_arrow","variant":"long_night_vision","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":54,"id":"minecraft:tipped_arrow","variant":"long_slow_falling","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":55,"id":"minecraft:tipped_arrow","variant":"strong_harming","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":56,"id":"minecraft:tipped_arrow","variant":"strong_leaping","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":57,"id":"minecraft:tipped_arrow","variant":"strong_poison","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":58,"id":"minecraft:tnt","source":"inventory","track":"observe-mechanism","reference":"prior","raw36":216,"review36":216,"slots":1,"units":1},
+    {"code":59,"id":"minecraft:tropical_fish","source":"display","track":"preserve-display","reference":"prior","raw36":36,"review36":36,"slots":1,"units":1},
+    {"code":60,"id":"minecraft:turtle_helmet","damage":0,"source":"display","track":"review-display","reference":"gear","raw36":216,"review36":216,"slots":3,"units":3}
+  ],
+  "pieces": [
+    {"template":"bathhouse/bathhouse_middle_0","linked":["dungeons_arise:bathhouse"],"slots":[{"code":16,"count":1,"carrier":"minecraft:item_frame","pos":[16.5,14.03125,20.5],"index":0,"slot":"frame","invisible":false},{"code":37,"count":1,"carrier":"minecraft:item_frame","pos":[14.5,14.03125,21.5],"index":1,"slot":"frame","invisible":false}],"units":2,"raw36":54,"review36":54,"reviewDisplay36":0,"allDisplay36":54,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"bathhouse/bathhouse_middle_1","linked":["dungeons_arise:bathhouse"],"slots":[{"code":50,"count":1,"carrier":"minecraft:item_frame","pos":[5.5,14.5,13.03125],"index":0,"slot":"frame","invisible":false},{"code":38,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,2.03125,14.5],"index":1,"slot":"frame","invisible":false},{"code":50,"count":1,"carrier":"minecraft:item_frame","pos":[9.5,14.5,13.03125],"index":3,"slot":"frame","invisible":false},{"code":50,"count":1,"carrier":"minecraft:item_frame","pos":[7.5,14.5,13.03125],"index":4,"slot":"frame","invisible":false},{"code":39,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,2.03125,23.5],"index":5,"slot":"frame","invisible":false}],"units":5,"raw36":99,"review36":279,"reviewDisplay36":252,"allDisplay36":279,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"bathhouse/bathhouse_middle_2","linked":["dungeons_arise:bathhouse"],"slots":[{"code":9,"count":1,"carrier":"minecraft:armor_stand","pos":[6.5,8,13.5],"index":0,"slot":"chest","invisible":false},{"code":11,"count":1,"carrier":"minecraft:armor_stand","pos":[6.5,8,13.5],"index":0,"slot":"legs","invisible":false},{"code":3,"count":1,"carrier":"minecraft:item_frame","pos":[11.5,13.03125,15.5],"index":2,"slot":"frame","invisible":false},{"code":19,"count":1,"carrier":"minecraft:item_frame","pos":[13.5,13.03125,16.5],"index":3,"slot":"frame","invisible":false},{"code":10,"count":1,"carrier":"minecraft:armor_stand","pos":[11.5,12,23.5],"index":4,"slot":"head","invisible":false},{"code":10,"count":1,"carrier":"minecraft:armor_stand","pos":[14.5,13,24.5],"index":5,"slot":"head","invisible":false},{"code":11,"count":1,"carrier":"minecraft:armor_stand","pos":[14.5,13,24.5],"index":5,"slot":"legs","invisible":false},{"code":10,"count":1,"carrier":"minecraft:armor_stand","pos":[10.5,12,23.5],"index":7,"slot":"head","invisible":false},{"code":31,"count":1,"carrier":"minecraft:item_frame","pos":[22.5,9.03125,25.5],"index":8,"slot":"frame","invisible":false},{"code":17,"count":1,"carrier":"minecraft:item_frame","pos":[26.5,9.03125,23.5],"index":9,"slot":"frame","invisible":false}],"units":10,"raw36":918,"review36":918,"reviewDisplay36":792,"allDisplay36":918,"inventory36":0,"excess36":{"S":{"reviewOnly":[468,198,0,0,0],"allDisplays":[594,324,0,0,0],"includeInventory":[594,324,0,0,0]},"M":{"reviewOnly":[306,0,0,0,0],"allDisplays":[432,27,0,0,0],"includeInventory":[432,27,0,0,0]},"L":{"reviewOnly":[144,0,0,0,0],"allDisplays":[270,0,0,0,0],"includeInventory":[270,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"bathhouse/bathhouse_middle_3","linked":["dungeons_arise:bathhouse"],"slots":[{"code":59,"count":1,"carrier":"minecraft:item_frame","pos":[3.5,5.03125,4.5],"index":0,"slot":"frame","invisible":false},{"code":3,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,5.03125,8.5],"index":1,"slot":"frame","invisible":false},{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[9.5,14.03125,12.5],"index":10,"slot":"frame","invisible":false},{"code":38,"count":1,"carrier":"minecraft:item_frame","pos":[20.5,14.03125,11.5],"index":11,"slot":"frame","invisible":false},{"code":52,"count":1,"carrier":"minecraft:item_frame","pos":[26.5,5.03125,4.5],"index":13,"slot":"frame","invisible":false},{"code":4,"count":1,"carrier":"minecraft:item_frame","pos":[26.5,5.03125,3.5],"index":14,"slot":"frame","invisible":false},{"code":18,"count":1,"carrier":"minecraft:item_frame","pos":[23.5,18.03125,6.5],"index":15,"slot":"frame","invisible":false},{"code":8,"count":1,"carrier":"minecraft:armor_stand","pos":[23.5,13,12.5],"index":16,"slot":"feet","invisible":false},{"code":9,"count":1,"carrier":"minecraft:armor_stand","pos":[24.5,13,12.5],"index":17,"slot":"chest","invisible":false},{"code":26,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,5.03125,22.5],"index":18,"slot":"frame","invisible":false},{"code":16,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,9.03125,19.5],"index":20,"slot":"frame","invisible":false},{"code":41,"count":1,"carrier":"minecraft:item_frame","pos":[11.5,9.03125,24.5],"index":21,"slot":"frame","invisible":false},{"code":41,"count":1,"carrier":"minecraft:item_frame","pos":[14.5,14.03125,21.5],"index":23,"slot":"frame","invisible":false},{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[16.5,14.03125,21.5],"index":24,"slot":"frame","invisible":false},{"code":60,"count":1,"carrier":"minecraft:armor_stand","pos":[11.5,17,20.5],"index":25,"slot":"head","invisible":false},{"code":26,"count":1,"carrier":"minecraft:item_frame","pos":[26.5,5.03125,26.5],"index":26,"slot":"frame","invisible":false},{"code":42,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,9.03125,11.5],"index":5,"slot":"frame","invisible":false},{"code":7,"count":1,"carrier":"minecraft:item_frame","pos":[12.5,9.03125,6.5],"index":7,"slot":"frame","invisible":false},{"code":20,"count":1,"carrier":"minecraft:item_frame","pos":[12.5,14.03125,9.5],"index":9,"slot":"frame","invisible":false},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":0},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":1},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":2},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":3},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":4},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":5},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":6},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":7},{"code":49,"count":1,"carrier":"minecraft:dispenser","pos":[10,2,18],"slot":8}],"units":28,"raw36":1350,"review36":2394,"reviewDisplay36":612,"allDisplay36":1098,"inventory36":1296,"excess36":{"S":{"reviewOnly":[288,18,0,0,0],"allDisplays":[774,504,126,0,0],"includeInventory":[2070,1800,1422,774,0]},"M":{"reviewOnly":[126,0,0,0,0],"allDisplays":[612,207,0,0,0],"includeInventory":[1908,1503,936,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[450,0,0,0,0],"includeInventory":[1746,1206,450,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[126,0,0,0,0],"includeInventory":[1422,612,0,0,0]}}},
+    {"template":"bathhouse/bathhouse_top_1","linked":["dungeons_arise:bathhouse"],"slots":[{"code":40,"count":1,"carrier":"minecraft:item_frame","pos":[26.5,2.03125,14.5],"index":0,"slot":"frame","invisible":false},{"code":4,"count":1,"carrier":"minecraft:item_frame","pos":[23.5,2.03125,15.5],"index":2,"slot":"frame","invisible":false}],"units":2,"raw36":72,"review36":72,"reviewDisplay36":0,"allDisplay36":72,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"bathhouse/bathhouse_top_3","linked":["dungeons_arise:bathhouse"],"slots":[{"code":2,"count":1,"carrier":"minecraft:item_frame","pos":[9.5,2.03125,14.5],"index":0,"slot":"frame","invisible":false},{"code":26,"count":1,"carrier":"minecraft:item_frame","pos":[8.5,2.03125,16.5],"index":1,"slot":"frame","invisible":false},{"code":13,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,2.03125,16.5],"index":2,"slot":"frame","invisible":false},{"code":19,"count":1,"carrier":"minecraft:item_frame","pos":[4.5,2.03125,16.5],"index":3,"slot":"frame","invisible":false},{"code":42,"count":1,"carrier":"minecraft:item_frame","pos":[5.5,2.03125,14.5],"index":4,"slot":"frame","invisible":false},{"code":18,"count":1,"carrier":"minecraft:item_frame","pos":[7.5,2.03125,14.5],"index":5,"slot":"frame","invisible":false}],"units":6,"raw36":234,"review36":234,"reviewDisplay36":0,"allDisplay36":234,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"bathhouse/bathhouse_top_6","linked":["dungeons_arise:bathhouse"],"slots":[{"code":29,"count":1,"carrier":"minecraft:item_frame","pos":[16.5,2.03125,3.5],"index":0,"slot":"frame","invisible":false},{"code":19,"count":1,"carrier":"minecraft:item_frame","pos":[14.5,2.03125,4.5],"index":1,"slot":"frame","invisible":false}],"units":2,"raw36":54,"review36":54,"reviewDisplay36":0,"allDisplay36":54,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"greenwood_pub/greenwood_pub_0","linked":["dungeons_arise:greenwood_pub"],"slots":[{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[14.5,27.03125,8.5],"index":1,"slot":"frame","invisible":false},{"code":20,"count":1,"carrier":"minecraft:item_frame","pos":[21.5,27.03125,16.5],"index":17,"slot":"frame","invisible":false}],"units":2,"raw36":54,"review36":54,"reviewDisplay36":0,"allDisplay36":54,"inventory36":0,"excess36":{"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"illager_windmill/illager_windmill_part_0","linked":["dungeons_arise:illager_windmill"],"slots":[{"code":21,"count":1,"carrier":"minecraft:hopper","pos":[22,1,9],"slot":1}],"units":1,"raw36":360,"review36":360,"reviewDisplay36":0,"allDisplay36":0,"inventory36":360,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[36,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_bridge_11_special","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":51,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,22.03125,6.5],"index":2,"slot":"frame","invisible":true},{"code":56,"count":1,"carrier":"minecraft:item_frame","pos":[12.5,22.03125,6.5],"index":3,"slot":"frame","invisible":true},{"code":53,"count":1,"carrier":"minecraft:item_frame","pos":[13.5,22.03125,5.5],"index":4,"slot":"frame","invisible":true},{"code":55,"count":1,"carrier":"minecraft:item_frame","pos":[14.5,22.03125,6.5],"index":5,"slot":"frame","invisible":true},{"code":45,"count":1,"carrier":"minecraft:item_frame","pos":[13.5,22.03125,7.5],"index":6,"slot":"frame","invisible":true},{"code":20,"count":1,"carrier":"minecraft:item_frame","pos":[8.5,19.03125,6.5],"index":8,"slot":"frame","invisible":true},{"code":18,"count":1,"carrier":"minecraft:item_frame","pos":[10.5,19.03125,6.5],"index":9,"slot":"frame","invisible":true}],"units":7,"raw36":450,"review36":450,"reviewDisplay36":252,"allDisplay36":450,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[126,0,0,0,0],"includeInventory":[126,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_bridge_5","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[8,5,10],"slot":0},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[8,5,10],"slot":1},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[8,5,10],"slot":2},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[8,5,10],"slot":3},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[8,5,10],"slot":4},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[8,5,10],"slot":5},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[8,5,10],"slot":7},{"code":34,"count":1,"carrier":"minecraft:dropper","pos":[8,5,10],"slot":8},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[8,5,4],"slot":1},{"code":34,"count":1,"carrier":"minecraft:dropper","pos":[8,5,4],"slot":2},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[8,5,4],"slot":3},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[8,5,4],"slot":4},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[8,5,4],"slot":6},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[8,5,4],"slot":7},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[9,5,10],"slot":1},{"code":34,"count":1,"carrier":"minecraft:dropper","pos":[9,5,10],"slot":3},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[9,5,10],"slot":4},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[9,5,10],"slot":5},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[9,5,10],"slot":6},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[9,5,10],"slot":7},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[9,5,4],"slot":1},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[9,5,4],"slot":2},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[9,5,4],"slot":3},{"code":34,"count":1,"carrier":"minecraft:dropper","pos":[9,5,4],"slot":4},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[9,5,4],"slot":5},{"code":12,"count":1,"carrier":"minecraft:dropper","pos":[9,5,4],"slot":6},{"code":43,"count":1,"carrier":"minecraft:dropper","pos":[9,5,4],"slot":8}],"units":27,"raw36":594,"review36":594,"reviewDisplay36":0,"allDisplay36":0,"inventory36":594,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[270,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[108,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_bridge_8","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":27,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,7.5,5.03125],"index":1,"slot":"frame","invisible":true}],"units":1,"raw36":792,"review36":792,"reviewDisplay36":792,"allDisplay36":792,"inventory36":0,"excess36":{"S":{"reviewOnly":[468,198,0,0,0],"allDisplays":[468,198,0,0,0],"includeInventory":[468,198,0,0,0]},"M":{"reviewOnly":[306,0,0,0,0],"allDisplays":[306,0,0,0,0],"includeInventory":[306,0,0,0,0]},"L":{"reviewOnly":[144,0,0,0,0],"allDisplays":[144,0,0,0,0],"includeInventory":[144,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_crossing_2","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":15,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,7.03125,7.5],"index":0,"slot":"frame","invisible":true},{"code":18,"count":1,"carrier":"minecraft:item_frame","pos":[7.5,7.03125,8.5],"index":1,"slot":"frame","invisible":true},{"code":42,"count":1,"carrier":"minecraft:item_frame","pos":[17.5,7.03125,6.5],"index":2,"slot":"frame","invisible":true},{"code":20,"count":1,"carrier":"minecraft:item_frame","pos":[13.5,7.03125,6.5],"index":3,"slot":"frame","invisible":true},{"code":13,"count":1,"carrier":"minecraft:item_frame","pos":[22.5,7.03125,7.5],"index":4,"slot":"frame","invisible":true},{"code":16,"count":1,"carrier":"minecraft:item_frame","pos":[5.5,7.03125,22.5],"index":5,"slot":"frame","invisible":true},{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,7.03125,19.5],"index":6,"slot":"frame","invisible":true},{"code":40,"count":1,"carrier":"minecraft:item_frame","pos":[13.5,7.03125,15.5],"index":7,"slot":"frame","invisible":true},{"code":44,"count":1,"carrier":"minecraft:item_frame","pos":[14.5,7.03125,15.5],"index":8,"slot":"frame","invisible":true}],"units":9,"raw36":306,"review36":306,"reviewDisplay36":0,"allDisplay36":306,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_crossing_7","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":15,"count":1,"carrier":"minecraft:item_frame","pos":[9.5,6.03125,13.5],"index":0,"slot":"frame","invisible":true},{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,6.03125,8.5],"index":1,"slot":"frame","invisible":true},{"code":54,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,7.5,14.96875],"index":10,"slot":"frame","invisible":true},{"code":19,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,6.03125,15.5],"index":12,"slot":"frame","invisible":true},{"code":40,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,6.03125,16.5],"index":13,"slot":"frame","invisible":true},{"code":51,"count":1,"carrier":"minecraft:item_frame","pos":[14.96875,5.5,16.5],"index":14,"slot":"frame","invisible":true},{"code":51,"count":1,"carrier":"minecraft:item_frame","pos":[16.03125,5.5,16.5],"index":15,"slot":"frame","invisible":true},{"code":51,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,5.5,17.03125],"index":16,"slot":"frame","invisible":true},{"code":18,"count":1,"carrier":"minecraft:item_frame","pos":[10.5,6.03125,16.5],"index":17,"slot":"frame","invisible":true},{"code":31,"count":1,"carrier":"minecraft:item_frame","pos":[21.5,6.03125,17.5],"index":18,"slot":"frame","invisible":true},{"code":20,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,6.03125,18.5],"index":19,"slot":"frame","invisible":true},{"code":16,"count":1,"carrier":"minecraft:item_frame","pos":[18.5,6.03125,9.5],"index":2,"slot":"frame","invisible":true},{"code":17,"count":1,"carrier":"minecraft:item_frame","pos":[20.5,6.03125,15.5],"index":20,"slot":"frame","invisible":true},{"code":42,"count":1,"carrier":"minecraft:item_frame","pos":[22.5,6.03125,14.5],"index":21,"slot":"frame","invisible":true},{"code":19,"count":1,"carrier":"minecraft:item_frame","pos":[13.5,6.03125,10.5],"index":3,"slot":"frame","invisible":true},{"code":6,"count":1,"carrier":"minecraft:item_frame","pos":[21.5,6.03125,13.5],"index":4,"slot":"frame","invisible":true},{"code":45,"count":1,"carrier":"minecraft:item_frame","pos":[14.96875,7.5,15.5],"index":5,"slot":"frame","invisible":true},{"code":57,"count":1,"carrier":"minecraft:item_frame","pos":[16.03125,7.5,16.5],"index":6,"slot":"frame","invisible":true}],"units":18,"raw36":1296,"review36":1296,"reviewDisplay36":756,"allDisplay36":1296,"inventory36":0,"excess36":{"S":{"reviewOnly":[432,162,0,0,0],"allDisplays":[972,702,324,0,0],"includeInventory":[972,702,324,0,0]},"M":{"reviewOnly":[270,0,0,0,0],"allDisplays":[810,405,0,0,0],"includeInventory":[810,405,0,0,0]},"L":{"reviewOnly":[108,0,0,0,0],"allDisplays":[648,108,0,0,0],"includeInventory":[648,108,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[324,0,0,0,0],"includeInventory":[324,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_crossing_9","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":0,"count":1,"carrier":"minecraft:item_frame","pos":[18.03125,7.5,4.5],"index":1,"slot":"frame","invisible":true},{"code":0,"count":1,"carrier":"minecraft:item_frame","pos":[16.96875,7.5,4.5],"index":2,"slot":"frame","invisible":true},{"code":23,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,8.5,4.96875],"index":3,"slot":"frame","invisible":true},{"code":23,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,8.5,6.03125],"index":4,"slot":"frame","invisible":true},{"code":0,"count":1,"carrier":"minecraft:item_frame","pos":[17.5,7.5,3.96875],"index":6,"slot":"frame","invisible":true}],"units":5,"raw36":828,"review36":828,"reviewDisplay36":810,"allDisplay36":828,"inventory36":0,"excess36":{"S":{"reviewOnly":[486,216,0,0,0],"allDisplays":[504,234,0,0,0],"includeInventory":[504,234,0,0,0]},"M":{"reviewOnly":[324,0,0,0,0],"allDisplays":[342,0,0,0,0],"includeInventory":[342,0,0,0,0]},"L":{"reviewOnly":[162,0,0,0,0],"allDisplays":[180,0,0,0,0],"includeInventory":[180,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_garden_19","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":23,"count":1,"carrier":"minecraft:item_frame","pos":[1.5,1.5,0.96875],"index":0,"slot":"frame","invisible":true}],"units":1,"raw36":9,"review36":9,"reviewDisplay36":0,"allDisplay36":9,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_garden_5","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":32,"count":1,"carrier":"minecraft:glow_item_frame","pos":[1.5,1.03125,1.5],"index":0,"slot":"frame","invisible":true}],"units":1,"raw36":36,"review36":36,"reviewDisplay36":0,"allDisplay36":36,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_garden_6","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":11,"count":1,"carrier":"minecraft:armor_stand","pos":[1.5,1,1.5],"index":0,"slot":"legs","invisible":false}],"units":1,"raw36":144,"review36":144,"reviewDisplay36":144,"allDisplay36":144,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_library_10","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":60,"count":1,"carrier":"minecraft:armor_stand","pos":[1.5,1,1.5],"index":0,"slot":"head","invisible":false},{"code":11,"count":1,"carrier":"minecraft:armor_stand","pos":[1.5,1,1.5],"index":0,"slot":"legs","invisible":false}],"units":2,"raw36":360,"review36":360,"reviewDisplay36":360,"allDisplay36":360,"inventory36":0,"excess36":{"S":{"reviewOnly":[36,0,0,0,0],"allDisplays":[36,0,0,0,0],"includeInventory":[36,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_machines_1","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":25,"count":1,"carrier":"minecraft:glow_item_frame","pos":[1.5,1.5,0.96875],"index":0,"slot":"frame","invisible":true},{"code":60,"count":1,"carrier":"minecraft:armor_stand","pos":[1.5,0.5,1.5],"index":1,"slot":"head","invisible":false}],"units":2,"raw36":288,"review36":288,"reviewDisplay36":216,"allDisplay36":288,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_machines_19","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":24,"count":1,"carrier":"minecraft:glow_item_frame","pos":[1.5,1.03125,0.5],"index":0,"slot":"frame","invisible":true}],"units":1,"raw36":288,"review36":288,"reviewDisplay36":288,"allDisplay36":288,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_machines_21","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":35,"count":1,"carrier":"minecraft:item_frame","pos":[1.5,2.5,0.96875],"index":0,"slot":"frame","invisible":true},{"code":35,"count":1,"carrier":"minecraft:item_frame","pos":[0.96875,2.5,1.5],"index":1,"slot":"frame","invisible":true}],"units":2,"raw36":18,"review36":18,"reviewDisplay36":0,"allDisplay36":18,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_machines_4","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":22,"count":1,"carrier":"minecraft:dispenser","pos":[0,2,1],"slot":4}],"units":1,"raw36":36,"review36":36,"reviewDisplay36":0,"allDisplay36":0,"inventory36":36,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_deco_machines_5","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":0},{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":1},{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":2},{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":3},{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":4},{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":5},{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":6},{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":7},{"code":47,"count":1,"carrier":"minecraft:dispenser","pos":[0,0,1],"slot":8}],"units":9,"raw36":324,"review36":972,"reviewDisplay36":0,"allDisplay36":0,"inventory36":972,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[648,378,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[486,81,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[324,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_mecha_10","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":33,"count":1,"carrier":"minecraft:glow_item_frame","pos":[2.5,3.5,0.96875],"index":0,"slot":"frame","invisible":false}],"units":1,"raw36":72,"review36":72,"reviewDisplay36":0,"allDisplay36":72,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_mecha_16","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":5,"count":1,"carrier":"minecraft:glow_item_frame","pos":[2.5,2.5,0.96875],"index":0,"slot":"frame","invisible":true}],"units":1,"raw36":9,"review36":9,"reviewDisplay36":0,"allDisplay36":9,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_mecha_19","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":36,"count":1,"carrier":"minecraft:item_frame","pos":[0.96875,3.5,1.5],"index":0,"slot":"frame","invisible":true}],"units":1,"raw36":9,"review36":9,"reviewDisplay36":0,"allDisplay36":9,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_mecha_4","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":28,"count":1,"carrier":"minecraft:hopper","pos":[1,1,2],"slot":0}],"units":1,"raw36":18,"review36":18,"reviewDisplay36":0,"allDisplay36":0,"inventory36":18,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_mecha_7","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":33,"count":1,"carrier":"minecraft:glow_item_frame","pos":[2.5,2.5,0.96875],"index":0,"slot":"frame","invisible":false}],"units":1,"raw36":72,"review36":72,"reviewDisplay36":0,"allDisplay36":72,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_roof_2","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":0,"count":1,"carrier":"minecraft:item_frame","pos":[11.96875,3.5,13.5],"index":1,"slot":"frame","invisible":true},{"code":0,"count":1,"carrier":"minecraft:item_frame","pos":[12.5,3.5,14.03125],"index":2,"slot":"frame","invisible":true},{"code":0,"count":1,"carrier":"minecraft:item_frame","pos":[12.5,3.5,12.96875],"index":3,"slot":"frame","invisible":true},{"code":23,"count":1,"carrier":"minecraft:item_frame","pos":[12.96875,4.5,15.5],"index":5,"slot":"frame","invisible":true}],"units":4,"raw36":819,"review36":819,"reviewDisplay36":810,"allDisplay36":819,"inventory36":0,"excess36":{"S":{"reviewOnly":[486,216,0,0,0],"allDisplays":[495,225,0,0,0],"includeInventory":[495,225,0,0,0]},"M":{"reviewOnly":[324,0,0,0,0],"allDisplays":[333,0,0,0,0],"includeInventory":[333,0,0,0,0]},"L":{"reviewOnly":[162,0,0,0,0],"allDisplays":[171,0,0,0,0],"includeInventory":[171,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_rooms_5","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":30,"count":1,"carrier":"minecraft:glow_item_frame","pos":[9.5,8.03125,10.5],"index":0,"slot":"frame","invisible":true}],"units":1,"raw36":9,"review36":9,"reviewDisplay36":0,"allDisplay36":9,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_rooms_6","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":23,"count":1,"carrier":"minecraft:item_frame","pos":[5.96875,7.5,6.5],"index":0,"slot":"frame","invisible":true}],"units":1,"raw36":9,"review36":9,"reviewDisplay36":0,"allDisplay36":9,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_towers_7_special","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":44,"count":1,"carrier":"minecraft:item_frame","pos":[15.5,7.03125,12.5],"index":0,"slot":"frame","invisible":false},{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[11.5,7.03125,9.5],"index":1,"slot":"frame","invisible":false},{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[7.5,7.03125,22.5],"index":10,"slot":"frame","invisible":false},{"code":18,"count":1,"carrier":"minecraft:item_frame","pos":[3.5,7.03125,27.5],"index":11,"slot":"frame","invisible":false},{"code":16,"count":1,"carrier":"minecraft:item_frame","pos":[3.5,7.03125,29.5],"index":12,"slot":"frame","invisible":false},{"code":18,"count":1,"carrier":"minecraft:item_frame","pos":[39.5,7.03125,24.5],"index":13,"slot":"frame","invisible":false},{"code":44,"count":1,"carrier":"minecraft:item_frame","pos":[39.5,7.03125,22.5],"index":14,"slot":"frame","invisible":false},{"code":13,"count":1,"carrier":"minecraft:item_frame","pos":[41.5,7.03125,22.5],"index":15,"slot":"frame","invisible":false},{"code":16,"count":1,"carrier":"minecraft:item_frame","pos":[42.5,7.03125,23.5],"index":16,"slot":"frame","invisible":false},{"code":44,"count":1,"carrier":"minecraft:item_frame","pos":[40.5,7.03125,15.5],"index":17,"slot":"frame","invisible":false},{"code":13,"count":1,"carrier":"minecraft:item_frame","pos":[31.5,7.03125,34.5],"index":19,"slot":"frame","invisible":false},{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[32.5,7.03125,6.5],"index":2,"slot":"frame","invisible":false},{"code":14,"count":1,"carrier":"minecraft:item_frame","pos":[36.5,7.03125,36.5],"index":20,"slot":"frame","invisible":false},{"code":41,"count":1,"carrier":"minecraft:item_frame","pos":[35.5,7.03125,37.5],"index":21,"slot":"frame","invisible":false},{"code":18,"count":1,"carrier":"minecraft:item_frame","pos":[42.5,7.03125,31.5],"index":22,"slot":"frame","invisible":false},{"code":41,"count":1,"carrier":"minecraft:item_frame","pos":[25.5,7.03125,5.5],"index":3,"slot":"frame","invisible":false},{"code":13,"count":1,"carrier":"minecraft:item_frame","pos":[21.5,7.03125,4.5],"index":4,"slot":"frame","invisible":false},{"code":13,"count":1,"carrier":"minecraft:item_frame","pos":[35.5,7.03125,9.5],"index":5,"slot":"frame","invisible":false},{"code":2,"count":1,"carrier":"minecraft:item_frame","pos":[39.5,7.03125,13.5],"index":6,"slot":"frame","invisible":false},{"code":13,"count":1,"carrier":"minecraft:item_frame","pos":[8.5,7.03125,23.5],"index":7,"slot":"frame","invisible":false},{"code":44,"count":1,"carrier":"minecraft:item_frame","pos":[7.5,7.03125,24.5],"index":8,"slot":"frame","invisible":false},{"code":41,"count":1,"carrier":"minecraft:item_frame","pos":[6.5,7.03125,23.5],"index":9,"slot":"frame","invisible":false}],"units":22,"raw36":720,"review36":720,"reviewDisplay36":0,"allDisplay36":720,"inventory36":0,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[396,126,0,0,0],"includeInventory":[396,126,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[234,0,0,0,0],"includeInventory":[234,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[72,0,0,0,0],"includeInventory":[72,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"mechanical_nest/mechanical_nest_towers_8_special","linked":["dungeons_arise:mechanical_nest"],"slots":[{"code":48,"count":1,"carrier":"minecraft:dispenser","pos":[41,6,24],"slot":1},{"code":48,"count":1,"carrier":"minecraft:dispenser","pos":[41,6,24],"slot":3},{"code":48,"count":1,"carrier":"minecraft:dispenser","pos":[41,6,24],"slot":4},{"code":48,"count":1,"carrier":"minecraft:dispenser","pos":[41,6,24],"slot":5},{"code":48,"count":1,"carrier":"minecraft:dispenser","pos":[41,6,24],"slot":7},{"code":48,"count":1,"carrier":"minecraft:dispenser","pos":[41,6,24],"slot":8}],"units":6,"raw36":216,"review36":432,"reviewDisplay36":0,"allDisplay36":0,"inventory36":432,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[108,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"plague_asylum/plague_asylum_room_4_pit","linked":["dungeons_arise:plague_asylum"],"slots":[{"code":48,"count":1,"carrier":"minecraft:dispenser","pos":[16,9,8],"slot":4}],"units":1,"raw36":36,"review36":72,"reviewDisplay36":0,"allDisplay36":0,"inventory36":72,"excess36":{"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"scorched_mines/scorched_mines_corridor_2_temptation","linked":["dungeons_arise:scorched_mines"],"slots":[{"code":46,"count":1,"carrier":"minecraft:dispenser","pos":[4,0,9],"slot":4}],"units":1,"raw36":36,"review36":72,"reviewDisplay36":0,"allDisplay36":0,"inventory36":72,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"small_blimp/small_blimp_part_0","linked":["dungeons_arise:small_blimp"],"slots":[{"code":21,"count":1,"carrier":"minecraft:hopper","pos":[18,13,19],"slot":0},{"code":1,"count":2,"carrier":"minecraft:dispenser","pos":[25,17,18],"slot":0},{"code":1,"count":2,"carrier":"minecraft:dispenser","pos":[25,17,18],"slot":1},{"code":1,"count":4,"carrier":"minecraft:dispenser","pos":[25,17,18],"slot":2},{"code":1,"count":6,"carrier":"minecraft:dispenser","pos":[25,17,18],"slot":3},{"code":1,"count":6,"carrier":"minecraft:dispenser","pos":[25,17,18],"slot":4},{"code":1,"count":6,"carrier":"minecraft:dispenser","pos":[25,17,18],"slot":6},{"code":1,"count":2,"carrier":"minecraft:dispenser","pos":[25,17,18],"slot":8}],"units":29,"raw36":864,"review36":864,"reviewDisplay36":0,"allDisplay36":0,"inventory36":864,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[540,270,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[378,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[216,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}},
+    {"template":"small_prairie_house/small_prairie_house_ruins_0_floor","linked":["dungeons_arise:small_prairie_house"],"slots":[{"code":58,"count":1,"carrier":"minecraft:dispenser","pos":[5,0,10],"slot":4}],"units":1,"raw36":216,"review36":216,"reviewDisplay36":0,"allDisplay36":0,"inventory36":216,"excess36":{"S":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"M":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"L":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]},"X":{"reviewOnly":[0,0,0,0,0],"allDisplays":[0,0,0,0,0],"includeInventory":[0,0,0,0,0]}}}
+  ]
+}

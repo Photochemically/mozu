@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "21088aa99f82b9f990dbbf96afda91125c839129",
+  "scope": "B4 offline content valuation of unmanaged displays and preloaded inventories only",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "node": {
+    "tests": 15,
+    "failures": 0,
+    "skipped": 0,
+    "test": "loot-budget/contents/contents.test.cjs",
+    "syntaxChecked": 5,
+    "independentReplay": true
+  },
+  "buildTask": "compileJava compileTestJava --offline",
+  "compileJava": "UP-TO-DATE",
+  "compileTestJava": "UP-TO-DATE",
+  "javaTestsRerun": false,
+  "checks": {
+    "forgeClassPins": 4,
+    "linkedTemplates": 624,
+    "sourceFilesWithContents": 38,
+    "excludedDisplaySlots": 60,
+    "displayIds": 44,
+    "displaySlots": 130,
+    "inventoryIds": 9,
+    "inventorySlots": 65,
+    "inventoryUnits": 86,
+    "potions": 29,
+    "customPotions": 10,
+    "prioritySlots": 28
+  },
+  "trialRatesModified": false,
+  "runtimeChanged": false,
+  "installed": false,
+  "gameStarted": false
+}

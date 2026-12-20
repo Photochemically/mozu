@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "scale": 36,
+  "displayShare": 30,
+  "reviewFloor": 3,
+  "proposedItems": {
+    "amethyst_cluster": [
+      7.5,
+      "processing",
+      "Create 粉碎均产 7.5 个碎片，每片试算 1 点。另列 7 至 8 点的产出区间。"
+    ],
+    "black_stained_glass_pane": [
+      0.25,
+      "decor",
+      "沿用普通玻璃板的装饰档，不另计染料。"
+    ],
+    "cooked_mutton": [
+      1,
+      "food",
+      "沿用熟牛肉档。"
+    ],
+    "cooked_porkchop": [
+      1,
+      "food",
+      "沿用熟牛肉档。"
+    ],
+    "cooked_rabbit": [
+      1,
+      "food",
+      "沿用熟鸡肉档。"
+    ],
+    "cookie": [
+      0.5,
+      "food",
+      "一批配方产出八件，按小份补给试算。"
+    ],
+    "glass_pane": [
+      0.25,
+      "decor",
+      "六块玻璃产十六块，按单片装饰品试算。"
+    ],
+    "glowstone": [
+      8,
+      "processing",
+      "IE 粉碎可得四份萤石粉，每份 2 点。与 Create 路径择高，不相加。"
+    ],
+    "goat_horn": [
+      2,
+      "collection",
+      "原件的 yearn_goat_horn 作为单件收藏品，不按稀有度倒数定价。"
+    ],
+    "hopper": [
+      22,
+      "craft",
+      "只计框里的成品。五个铁锭加一个箱子的制作替代成本，木板以云杉为参照。"
+    ],
+    "melon_slice": [
+      0.5,
+      "food",
+      "参照胡萝卜等基础食材。"
+    ],
+    "mud": [
+      0.25,
+      "decor",
+      "常见建材，不按高阶加工品估值。"
+    ],
+    "ochre_froglight": [
+      2,
+      "collection",
+      "按不易早期取得的照明收藏品试算。"
+    ],
+    "polished_blackstone_button": [
+      0.25,
+      "decor",
+      "单件通用建材。"
+    ],
+    "polished_deepslate_stairs": [
+      0.25,
+      "decor",
+      "单件通用建材。"
+    ],
+    "rabbit_stew": [
+      1.5,
+      "food",
+      "多种食材的成品略高于基础食物，按单次食用计，不重复计原料。"
+    ],
+    "spruce_slab": [
+      0.25,
+      "decor",
+      "沿用单块云杉木板的低价档，不当作可还原的一块木板。"
+    ],
+    "spyglass": [
+      7,
+      "craft",
+      "按两块铜锭和一片紫水晶碎片的制作替代成本试算。"
+    ],
+    "sweet_berries": [
+      0.5,
+      "food",
+      "参照可再生食材。"
+    ],
+    "turtle_helmet": [
+      6,
+      "gear",
+      "五片鳞甲的成品暂高于锁链胸甲一档，未假设可以回收鳞甲。"
+    ],
+    "coarse_dirt": [
+      0.25,
+      "decor",
+      "投掷器内填充物，按基础建材档观察。"
+    ],
+    "poisonous_potato": [
+      0.25,
+      "filler",
+      "暂按低用途杂物试算，不作为常规食物。"
+    ],
+    "lever": [
+      0.5,
+      "utility",
+      "预装槽里的开关成品，按通用零件观察。"
+    ]
+  },
+  "potionCases": [
+    {
+      "id": "potion",
+      "potion": "strong_healing",
+      "custom": [],
+      "points": 3,
+      "why": "即时补给，单次恢复价值高于普通饮品。"
+    },
+    {
+      "id": "potion",
+      "potion": "strong_regeneration",
+      "custom": [],
+      "points": 4,
+      "why": "持续恢复，可能影响长战斗。"
+    },
+    {
+      "id": "splash_potion",
+      "potion": "strong_harming",
+      "custom": [],
+      "points": 3,
+      "why": "强效机关消耗品，按完整取走情景估算。"
+    },
+    {
+      "id": "splash_potion",
+      "potion": "strong_slowness",
+      "custom": [],
+      "points": 2,
+      "why": "单一控制效果。"
+    },
+    {
+      "id": "splash_potion",
+      "potion": "weakness",
+      "custom": [
+        [
+          4,
+          3,
+          1200
+        ],
+        [
+          9,
+          5,
+          1200
+        ],
+        [
+          33,
+          1,
+          1200
+        ]
+      ],
+      "points": 4,
+      "why": "浴场复合效果按一瓶计价，基础与附加效果不分四次计费。"
+    },
+    {
+      "id": "splash_potion",
+      "potion": null,
+      "custom": [
+        [
+          2,
+          5,
+          300
+        ]
+      ],
+      "points": 2,
+      "why": "矿井仅有短时自定义效果，缺少基础药水标签仍有作用。"
+    }
+  ],
+  "scenario": "每个实物仅计一次，按内容完整取走进行压力试算。模板不代表实放，预装机关物资不自动扣款。"
+}
