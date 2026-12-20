@@ -1,0 +1,1407 @@
+{
+  "schema": 2,
+  "date": "2026-12-20",
+  "base": "976825e",
+  "sha256": {
+    "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90"
+  },
+  "candidates": 29,
+  "coverage": {
+    "totalTemplates": 819,
+    "candidateTemplates": 631,
+    "linkedTemplates": 624,
+    "allPreloaded": 34,
+    "unlinkedPreloaded": 19
+  },
+  "preloadedContainerCount": 15,
+  "counts": {
+    "minecraft:splash_potion": 26,
+    "minecraft:diamond": 2,
+    "minecraft:coarse_dirt": 10,
+    "minecraft:poisonous_potato": 4,
+    "minecraft:rotten_flesh": 13,
+    "minecraft:flint_and_steel": 1,
+    "minecraft:lever": 1,
+    "minecraft:arrow": 28,
+    "minecraft:tnt": 1
+  },
+  "manualReviewCounts": {
+    "minecraft:splash_potion": 26,
+    "minecraft:coarse_dirt": 10,
+    "minecraft:poisonous_potato": 4,
+    "minecraft:flint_and_steel": 1,
+    "minecraft:lever": 1,
+    "minecraft:arrow": 28
+  },
+  "diamondTraces": [
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_0.nbt",
+      "type": "minecraft:hopper",
+      "pos": [
+        22,
+        1,
+        9
+      ],
+      "item": "minecraft:diamond",
+      "slot": 1,
+      "count": 1,
+      "facing": "east",
+      "enabled": false,
+      "outputChain": [
+        {
+          "pos": [
+            22,
+            1,
+            9
+          ],
+          "type": "hopper",
+          "facing": "east",
+          "enabled": false
+        },
+        {
+          "pos": [
+            23,
+            1,
+            9
+          ],
+          "type": "hopper",
+          "facing": "east",
+          "enabled": true
+        },
+        {
+          "pos": [
+            24,
+            1,
+            9
+          ],
+          "type": "dispenser",
+          "facing": "up"
+        }
+      ],
+      "terminalKind": "dispenser",
+      "hasBoxOnPushPath": false,
+      "nodes": [
+        {
+          "pos": [
+            22,
+            1,
+            9
+          ],
+          "type": "minecraft:hopper",
+          "facing": "east",
+          "enabled": false,
+          "above": "minecraft:redstone_block",
+          "below": "minecraft:cobblestone",
+          "adjacentRedstone": [
+            {
+              "dir": "up",
+              "pos": [
+                22,
+                2,
+                9
+              ],
+              "type": "redstone_block"
+            },
+            {
+              "dir": "north",
+              "pos": [
+                22,
+                1,
+                8
+              ],
+              "type": "comparator",
+              "powered": true,
+              "mode": "compare",
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "pos": [
+            23,
+            1,
+            9
+          ],
+          "type": "minecraft:hopper",
+          "facing": "east",
+          "enabled": true,
+          "above": "minecraft:air",
+          "below": "minecraft:cobblestone",
+          "adjacentRedstone": []
+        },
+        {
+          "pos": [
+            24,
+            1,
+            9
+          ],
+          "type": "minecraft:dispenser",
+          "facing": "up",
+          "triggered": false,
+          "above": "minecraft:hopper",
+          "below": "minecraft:cobblestone",
+          "adjacentRedstone": []
+        },
+        {
+          "pos": [
+            24,
+            2,
+            9
+          ],
+          "type": "minecraft:hopper",
+          "facing": "down",
+          "enabled": true,
+          "above": "minecraft:air",
+          "below": "minecraft:dispenser",
+          "adjacentRedstone": []
+        }
+      ],
+      "transfers": [
+        {
+          "from": [
+            22,
+            1,
+            9
+          ],
+          "to": [
+            23,
+            1,
+            9
+          ],
+          "kind": "push"
+        },
+        {
+          "from": [
+            23,
+            1,
+            9
+          ],
+          "to": [
+            24,
+            1,
+            9
+          ],
+          "kind": "push"
+        },
+        {
+          "from": [
+            24,
+            1,
+            9
+          ],
+          "to": [
+            24,
+            2,
+            9
+          ],
+          "kind": "possible-item-entity"
+        },
+        {
+          "from": [
+            24,
+            2,
+            9
+          ],
+          "to": [
+            24,
+            1,
+            9
+          ],
+          "kind": "push"
+        }
+      ],
+      "comparators": [
+        {
+          "pos": [
+            22,
+            1,
+            8
+          ],
+          "facing": "south",
+          "mode": "compare",
+          "powered": true,
+          "storedSignal": 1,
+          "input": [
+            22,
+            1,
+            9
+          ],
+          "inputType": "minecraft:hopper",
+          "inputSlots": [
+            1
+          ],
+          "output": [
+            22,
+            1,
+            7
+          ],
+          "outputType": "minecraft:andesite"
+        }
+      ]
+    },
+    {
+      "folder": "small_blimp",
+      "template": "small_blimp_part_0.nbt",
+      "type": "minecraft:hopper",
+      "pos": [
+        18,
+        13,
+        19
+      ],
+      "item": "minecraft:diamond",
+      "slot": 0,
+      "count": 1,
+      "facing": "down",
+      "enabled": true,
+      "outputChain": [
+        {
+          "pos": [
+            18,
+            13,
+            19
+          ],
+          "type": "hopper",
+          "facing": "down",
+          "enabled": true
+        },
+        {
+          "pos": [
+            18,
+            12,
+            19
+          ],
+          "type": "smooth_quartz",
+          "terminal": "non-container"
+        }
+      ],
+      "terminalKind": "dead-end",
+      "hasBoxOnPushPath": false,
+      "nodes": [
+        {
+          "pos": [
+            17,
+            13,
+            19
+          ],
+          "type": "minecraft:hopper",
+          "facing": "east",
+          "enabled": true,
+          "above": "minecraft:air",
+          "below": "minecraft:smooth_quartz",
+          "adjacentRedstone": [
+            {
+              "dir": "west",
+              "pos": [
+                16,
+                13,
+                19
+              ],
+              "type": "comparator",
+              "powered": false,
+              "mode": "compare",
+              "facing": "east"
+            }
+          ]
+        },
+        {
+          "pos": [
+            18,
+            13,
+            19
+          ],
+          "type": "minecraft:hopper",
+          "facing": "down",
+          "enabled": true,
+          "above": "minecraft:air",
+          "below": "minecraft:smooth_quartz",
+          "adjacentRedstone": []
+        }
+      ],
+      "transfers": [
+        {
+          "from": [
+            17,
+            13,
+            19
+          ],
+          "to": [
+            18,
+            13,
+            19
+          ],
+          "kind": "push"
+        }
+      ],
+      "comparators": [
+        {
+          "pos": [
+            16,
+            13,
+            19
+          ],
+          "facing": "east",
+          "mode": "compare",
+          "powered": false,
+          "storedSignal": 0,
+          "input": [
+            17,
+            13,
+            19
+          ],
+          "inputType": "minecraft:hopper",
+          "inputSlots": [],
+          "output": [
+            15,
+            13,
+            19
+          ],
+          "outputType": "minecraft:redstone_wire"
+        }
+      ]
+    }
+  ],
+  "ironBlockCluster": {
+    "ironPos": [
+      24,
+      10,
+      18
+    ],
+    "hoppers": [
+      {
+        "pos": [
+          24,
+          10,
+          17
+        ],
+        "dir": "north",
+        "facing": "south",
+        "enabled": true,
+        "above": "minecraft:polished_diorite",
+        "outgoingOrIncoming": []
+      },
+      {
+        "pos": [
+          24,
+          10,
+          19
+        ],
+        "dir": "south",
+        "facing": "north",
+        "enabled": true,
+        "above": "minecraft:polished_diorite",
+        "outgoingOrIncoming": []
+      },
+      {
+        "pos": [
+          23,
+          10,
+          18
+        ],
+        "dir": "west",
+        "facing": "east",
+        "enabled": true,
+        "above": "minecraft:polished_diorite",
+        "outgoingOrIncoming": []
+      },
+      {
+        "pos": [
+          25,
+          10,
+          18
+        ],
+        "dir": "east",
+        "facing": "west",
+        "enabled": true,
+        "above": "minecraft:polished_diorite",
+        "outgoingOrIncoming": []
+      }
+    ],
+    "allFaceInward": true,
+    "diamondConnectedToIronHoppers": false
+  },
+  "piston": {
+    "pos": [
+      21,
+      2,
+      9
+    ],
+    "type": "minecraft:sticky_piston",
+    "facing": "east",
+    "extended": false,
+    "current": [
+      22,
+      2,
+      9
+    ],
+    "currentBlock": "minecraft:redstone_block",
+    "next": [
+      23,
+      2,
+      9
+    ],
+    "nextBlock": "minecraft:air",
+    "belowNext": "minecraft:hopper"
+  },
+  "preloadedContainers": [
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_middle_3.nbt",
+      "type": "minecraft:dispenser",
+      "pos": [
+        10,
+        2,
+        18
+      ],
+      "facing": "east",
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        },
+        {
+          "slot": 1,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        },
+        {
+          "slot": 2,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        },
+        {
+          "slot": 3,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        },
+        {
+          "slot": 4,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        },
+        {
+          "slot": 5,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        },
+        {
+          "slot": 6,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        },
+        {
+          "slot": 7,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        },
+        {
+          "slot": 8,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:weakness",
+          "effects": [
+            {
+              "id": 4,
+              "duration": 1200,
+              "amplifier": 3
+            },
+            {
+              "id": 9,
+              "duration": 1200,
+              "amplifier": 5
+            },
+            {
+              "id": 33,
+              "duration": 1200,
+              "amplifier": 1
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor",
+            "display"
+          ],
+          "rate36": 36
+        }
+      ],
+      "linked": [
+        "dungeons_arise:bathhouse"
+      ]
+    },
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_0.nbt",
+      "type": "minecraft:hopper",
+      "pos": [
+        22,
+        1,
+        9
+      ],
+      "facing": "east",
+      "enabled": false,
+      "items": [
+        {
+          "slot": 1,
+          "id": "minecraft:diamond",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 360
+        }
+      ],
+      "linked": [
+        "dungeons_arise:illager_windmill"
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_5.nbt",
+      "type": "minecraft:dropper",
+      "pos": [
+        8,
+        5,
+        4
+      ],
+      "facing": "south",
+      "items": [
+        {
+          "slot": 1,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 2,
+          "id": "minecraft:poisonous_potato",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 3,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 4,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 6,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 7,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        }
+      ],
+      "linked": [
+        "dungeons_arise:mechanical_nest"
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_5.nbt",
+      "type": "minecraft:dropper",
+      "pos": [
+        8,
+        5,
+        10
+      ],
+      "facing": "north",
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 1,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 2,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 3,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 4,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 5,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 7,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 8,
+          "id": "minecraft:poisonous_potato",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        }
+      ],
+      "linked": [
+        "dungeons_arise:mechanical_nest"
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_5.nbt",
+      "type": "minecraft:dropper",
+      "pos": [
+        9,
+        5,
+        4
+      ],
+      "facing": "south",
+      "items": [
+        {
+          "slot": 1,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 2,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 3,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 4,
+          "id": "minecraft:poisonous_potato",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 5,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 6,
+          "id": "minecraft:coarse_dirt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 8,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        }
+      ],
+      "linked": [
+        "dungeons_arise:mechanical_nest"
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_5.nbt",
+      "type": "minecraft:dropper",
+      "pos": [
+        9,
+        5,
+        10
+      ],
+      "facing": "north",
+      "items": [
+        {
+          "slot": 1,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 3,
+          "id": "minecraft:poisonous_potato",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 4,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 5,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 6,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 7,
+          "id": "minecraft:rotten_flesh",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 36
+        }
+      ],
+      "linked": [
+        "dungeons_arise:mechanical_nest"
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_4.nbt",
+      "type": "minecraft:dispenser",
+      "pos": [
+        0,
+        2,
+        1
+      ],
+      "facing": "east",
+      "items": [
+        {
+          "slot": 4,
+          "id": "minecraft:flint_and_steel",
+          "count": 1,
+          "extraKeys": [
+            "Damage"
+          ],
+          "rate36": null
+        }
+      ],
+      "linked": [
+        "dungeons_arise:mechanical_nest"
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_deco_machines_5.nbt",
+      "type": "minecraft:dispenser",
+      "pos": [
+        0,
+        0,
+        1
+      ],
+      "facing": "up",
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 1,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 2,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 3,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 4,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 5,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 6,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 7,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 8,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_harming",
+          "extraKeys": [],
+          "rate36": 36
+        }
+      ],
+      "linked": [
+        "dungeons_arise:mechanical_nest"
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_4.nbt",
+      "type": "minecraft:hopper",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "facing": "down",
+      "enabled": true,
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:lever",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": null
+        }
+      ],
+      "linked": [
+        "dungeons_arise:mechanical_nest"
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_towers_8_special.nbt",
+      "type": "minecraft:dispenser",
+      "pos": [
+        41,
+        6,
+        24
+      ],
+      "facing": "south",
+      "items": [
+        {
+          "slot": 1,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_slowness",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 3,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_slowness",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 4,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_slowness",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 5,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_slowness",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 7,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_slowness",
+          "extraKeys": [],
+          "rate36": 36
+        },
+        {
+          "slot": 8,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_slowness",
+          "extraKeys": [],
+          "rate36": 36
+        }
+      ],
+      "linked": [
+        "dungeons_arise:mechanical_nest"
+      ]
+    },
+    {
+      "folder": "plague_asylum",
+      "template": "plague_asylum_room_4_pit.nbt",
+      "type": "minecraft:dispenser",
+      "pos": [
+        16,
+        9,
+        8
+      ],
+      "facing": "up",
+      "items": [
+        {
+          "slot": 4,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "potion": "minecraft:strong_slowness",
+          "extraKeys": [],
+          "rate36": 36
+        }
+      ],
+      "linked": [
+        "dungeons_arise:plague_asylum"
+      ]
+    },
+    {
+      "folder": "scorched_mines",
+      "template": "scorched_mines_corridor_2_temptation.nbt",
+      "type": "minecraft:dispenser",
+      "pos": [
+        4,
+        0,
+        9
+      ],
+      "facing": "north",
+      "items": [
+        {
+          "slot": 4,
+          "id": "minecraft:splash_potion",
+          "count": 1,
+          "effects": [
+            {
+              "id": 2,
+              "duration": 300,
+              "amplifier": 5
+            }
+          ],
+          "extraKeys": [
+            "CustomPotionColor"
+          ],
+          "rate36": 36
+        }
+      ],
+      "linked": [
+        "dungeons_arise:scorched_mines"
+      ]
+    },
+    {
+      "folder": "small_blimp",
+      "template": "small_blimp_part_0.nbt",
+      "type": "minecraft:hopper",
+      "pos": [
+        18,
+        13,
+        19
+      ],
+      "facing": "down",
+      "enabled": true,
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:diamond",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 360
+        }
+      ],
+      "linked": [
+        "dungeons_arise:small_blimp"
+      ]
+    },
+    {
+      "folder": "small_blimp",
+      "template": "small_blimp_part_0.nbt",
+      "type": "minecraft:dispenser",
+      "pos": [
+        25,
+        17,
+        18
+      ],
+      "facing": "east",
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:arrow",
+          "count": 2,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 1,
+          "id": "minecraft:arrow",
+          "count": 2,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 2,
+          "id": "minecraft:arrow",
+          "count": 4,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 3,
+          "id": "minecraft:arrow",
+          "count": 6,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 4,
+          "id": "minecraft:arrow",
+          "count": 6,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 6,
+          "id": "minecraft:arrow",
+          "count": 6,
+          "extraKeys": [],
+          "rate36": null
+        },
+        {
+          "slot": 8,
+          "id": "minecraft:arrow",
+          "count": 2,
+          "extraKeys": [],
+          "rate36": null
+        }
+      ],
+      "linked": [
+        "dungeons_arise:small_blimp"
+      ]
+    },
+    {
+      "folder": "small_prairie_house",
+      "template": "small_prairie_house_ruins_0_floor.nbt",
+      "type": "minecraft:dispenser",
+      "pos": [
+        5,
+        0,
+        10
+      ],
+      "facing": "up",
+      "items": [
+        {
+          "slot": 4,
+          "id": "minecraft:tnt",
+          "count": 1,
+          "extraKeys": [],
+          "rate36": 216
+        }
+      ],
+      "linked": [
+        "dungeons_arise:small_prairie_house"
+      ]
+    }
+  ],
+  "highValuePreloadedItems": [
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_0.nbt",
+      "type": "minecraft:hopper",
+      "pos": [
+        22,
+        1,
+        9
+      ],
+      "item": "minecraft:diamond",
+      "slot": 1,
+      "count": 1
+    },
+    {
+      "folder": "small_blimp",
+      "template": "small_blimp_part_0.nbt",
+      "type": "minecraft:hopper",
+      "pos": [
+        18,
+        13,
+        19
+      ],
+      "item": "minecraft:diamond",
+      "slot": 0,
+      "count": 1
+    }
+  ],
+  "newHighValueLeaks": [],
+  "referenceOnly": {
+    "diamond36": 360,
+    "scale": 36,
+    "loose": [
+      0,
+      1,
+      3,
+      6,
+      9
+    ]
+  },
+  "notes": {
+    "scope": "Template block Items only. Linked via jigsaw graph, not evidence of actual placement or extraction.",
+    "transfer": "Candidate paths only. No timing, world updates, entity pickup, cross-piece or Forge capability simulation.",
+    "ledger": "Optional material receipts observe indexed hopper diamonds once, with no debit. No runtime changes."
+  }
+}

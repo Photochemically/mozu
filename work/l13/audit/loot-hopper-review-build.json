@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "976825e7de619a2a6991a4719d93bb183b849b9b",
+  "parents": [
+    "1e18c2969bac20a9959eb453adbb8d22cd292529",
+    "daf68af79d518bc146397c7ed05654ed350b6e0d"
+  ],
+  "scope": "WDA display settlement and corrected hopper audit",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "UP-TO-DATE",
+  "test": "UP-TO-DATE",
+  "priorJavaResults": {
+    "source": "loot-display-rewards-build.json",
+    "classes": 206,
+    "tests": 1203,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "rerun": false
+  },
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "node": {
+    "tests": 69,
+    "failures": 0,
+    "skipped": 0,
+    "groups": [
+      {
+        "tests": 17,
+        "files": [
+          "loot-hopper-review/audit.test.cjs"
+        ]
+      },
+      {
+        "tests": 52,
+        "files": [
+          "loot-static-sources-review/audit.test.cjs",
+          "loot-material-substitution-review/audit.test.cjs",
+          "loot-budget/displays/displays.test.cjs",
+          "loot-budget/materials/materials.test.cjs",
+          "loot-access-review/audit.test.cjs"
+        ]
+      }
+    ]
+  },
+  "scopeChecks": {
+    "totalTemplates": 819,
+    "candidateTemplates": 631,
+    "linkedTemplates": 624,
+    "preloadedInAll": 34,
+    "preloadedLinked": 15,
+    "knownHopperDiamondSlots": 2,
+    "potionUnits": 26,
+    "customEffectUnits": 10,
+    "forgeClassPins": 5
+  },
+  "jar": {
+    "bytes": 1813043,
+    "sha256": "8e484dc640c32f65f2799cd75fab6d49c38ed624dcf7cdd182df5a877f9a17e7"
+  },
+  "settlesHopper": false,
+  "installed": false,
+  "gameStarted": false,
+  "accessAndTransferVerifiedInGame": false
+}

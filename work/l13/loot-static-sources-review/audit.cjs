@@ -419,7 +419,7 @@ function main({ write = false } = {}) {
 }
 
 module.exports = {
-  files, pins, pinnedJar, loadCandidates, scanTemplate, classifyReward, isRewardClass, isReward,
+  files, pins, pinnedJar, loadCandidates, linkedTemplates, scanTemplate, classifyReward, isRewardClass, isReward,
   countOf, aggregate, verifyBridge, verifyVanilla, compute, main,
   TRACKED_BLOCKS, UNSETTLED_CONTAINER_BLOCKS, ENTITY_CONTAINERS, FRAME_ENTITIES, MATERIAL_BLOCKS, CONTAINER_ITEMS,
 };
