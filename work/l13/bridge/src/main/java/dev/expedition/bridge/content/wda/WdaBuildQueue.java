@@ -46,6 +46,19 @@ public final class WdaBuildQueue {
         var item=pending.get(server);
         return item==null || (portal!=null && !item.job.portal.id().equals(portal))?null:item.report.snapshot(System.nanoTime());
     }
+    // The active job is scoped to one marked pilot and one reserved cuboid. No chunk access here.
+    public boolean deferOpening(net.minecraft.world.level.Level level,BlockPos pos) {
+        if(!deferInventory(level,pos,WdaBuildReport.Delay.OPEN))return false;
+        pending.get(level.getServer()).job.recordSignal(pos);
+        return true;
+    }
+    public boolean deferInventory(net.minecraft.world.level.Level level,BlockPos pos,WdaBuildReport.Delay reason) {
+        if(!(level instanceof ServerLevel world) || !world.getServer().isSameThread())return false;
+        var item=pending.get(world.getServer());
+        if(item==null || !item.job.deferInventory(world,pos))return false;
+        item.report.deferred(reason);
+        return true;
+    }
     public boolean deferFluidTick(ServerLevel world,BlockPos pos,net.minecraft.world.level.material.FluidState state) {
         var item=pending.get(world.getServer());
         return item!=null && item.job.world==world && item.job.deferFluidTick(pos,state);
@@ -145,6 +158,10 @@ public final class WdaBuildQueue {
                 // Existing synchronous completion installs exits, saves and activates the instance.
                 item.result.complete(new ContentResult(job.portal.destination(),job.plan.island(),job.interiorSites(),job.blocks(),job.chunkPlacements(),job.maxUnitNanos()));
                 item.report.end(System.nanoTime());finishReport(server,job.portal,item.report);
+                try {job.restoreSignals();}
+                catch(RuntimeException problem) {
+                    ExpeditionBridge.LOGGER.warn("Comparator recheck failed after completing {}",job.portal.id(),problem);
+                }
             }
         } catch(RuntimeException failure) {
             pending.remove(server);

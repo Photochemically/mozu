@@ -2,6 +2,7 @@
 // Audit one explicit /expedition audit snapshot <uuid> at a time. No world access or writes.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {checkAccess,account}=require('../automation/access.cjs');
 const catalog=require('../../bridge/src/main/resources/b4/tiers-v1.json');
 const types=new Map();
 function add(name,family,points,replacement) {
@@ -199,6 +200,7 @@ function verify(report) {
   eq(l.structure36,m.debit36,'整栋结构支出');
   eq(m.allBlockCount,m.blockCount+h.positions,'所有方块');eq(m.allKept,m.kept+h.kept,'所有保留');
   eq(m.allReplaced,m.replaced+h.replaced,'所有替换');
+  checkAccess(l);
   const check=checkInspection(l.harvestInspection,samples);
   const state=!h.positions?'no_sources':watched===h.positions?'observation_only':
     check.changed?'changed':check.unloaded?'partial':'sampled';
@@ -225,7 +227,7 @@ function compare(before,after) {
         assert(same(row,now),'已结算箱位改变');
     }
     return {comparison:'same_instance',newSites:b.usedSites-a.usedSites,
-      sameAccount:same({...first,harvestInspection:null},{...last,harvestInspection:null}),before:a,after:b};
+      sameAccount:same(account(first),account(last)),before:a,after:b};
   }
   assert(a.mode==='survey'&&b.mode==='settle','不同实例只对照调查组与结算组');
   const shape=l=>{

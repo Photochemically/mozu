@@ -187,10 +187,13 @@ public final class TechSupplyPilot {
                 if(signed)chunk.setUnsaved(true);
                 // Report each original half separately. Derive its expected neighbour without loading it.
                 var state=box.getBlockState();
-                if(state.is(Blocks.CHEST) && state.getValue(ChestBlock.TYPE)!=ChestType.SINGLE)
+                if(state.is(Blocks.CHEST) && state.getValue(ChestBlock.TYPE)!=ChestType.SINGLE) {
+                    var peer=pos.relative(ChestBlock.getConnectedDirection(state));
+                    if(signed)gems.expectPeer(site,new GemLedger.Position(peer.getX(),peer.getY(),peer.getZ()));
                     ExpeditionBridge.LOGGER.info("Gem pilot half {} at {} side={} expectedPeer={} table={} signed={}",
                             portal.id(),pos,state.getValue(ChestBlock.TYPE),pos.relative(ChestBlock.getConnectedDirection(state)),
                             site.table(),signed);
+                }
             }
         }
         for(var award:awards) {

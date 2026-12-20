@@ -16,7 +16,10 @@ final class TechSupplyWeave {
         var fill=named?"fill":"m_287188_";
         if(!tx.transformClass(env,name,node))throw new AssertionError("No LootTable transformation");
         int calls=0,exits=0,handlers=0,pre=0,before=0,after=0;
+        verifyHandlers(provider,tx,env,named);
         String gem="dev/expedition/bridge/content/wda/GemFill";
+        String exterior="dev/expedition/bridge/content/wda/ExteriorFill";
+        int outerBefore=0,outerAfter=0;
         for(var method:node.methods) {
             boolean entry=method.name.equals(fill);
             boolean hook=method.name.endsWith("expedition$techSupply");
@@ -41,6 +44,8 @@ final class TechSupplyWeave {
                         if(!generated || shuffled)throw new AssertionError("Expected after modifiers but before shuffle");
                         pre++;
                     }
+                    if(early && c.owner.equals(exterior) && c.name.equals("before"))outerBefore++;
+                    if(hook && c.owner.equals(exterior) && c.name.equals("after"))outerAfter++;
                     if(early && c.owner.equals(gem) && c.name.equals("before"))before++;
                     if(hook && c.owner.equals(gem) && c.name.equals("after"))after++;
                     if(entry && c.name.endsWith("expedition$techSupply") && !shuffled)
@@ -58,6 +63,32 @@ final class TechSupplyWeave {
         if(!tx.transformClass(env,ctxName,ctx) || !ctx.interfaces.contains(gem+"$Scope")
                 || ctx.methods.stream().filter(m->m.name.equals("expedition$gemFill")).count()!=2)
             throw new AssertionError("Missing per-context gem identity");
+        if(outerBefore!=1 || outerAfter!=1 || !ctx.interfaces.contains(exterior+"$Scope")
+                || ctx.methods.stream().filter(m->m.name.equals("expedition$exterior")).count()!=2)
+            throw new AssertionError("Missing exterior settlement");
+        var vehicle=provider.getClassNode("net.minecraft.world.entity.vehicle.ContainerEntity",false);
+        int vehicleFills=0;
+        for(var method:vehicle.methods) {
+            boolean clear=false;
+            for(var op:method.instructions)if(op instanceof MethodInsnNode c) {
+                if(c.owner.equals(vehicle.name) && c.desc.equals("(Lnet/minecraft/resources/ResourceLocation;)V")) {
+                    var last=op.getPrevious();
+                    while(last!=null && last.getOpcode()<0)last=last.getPrevious();
+                    if(last instanceof TypeInsnNode cast && cast.getOpcode()==Opcodes.CHECKCAST
+                            && cast.desc.equals("net/minecraft/resources/ResourceLocation")) {
+                        last=last.getPrevious();
+                        while(last!=null && last.getOpcode()<0)last=last.getPrevious();
+                    }
+                    clear=last!=null && last.getOpcode()==Opcodes.ACONST_NULL;
+                }
+                if(c.owner.equals(node.name) && c.name.equals(fill)) {
+                    if(!clear)throw new AssertionError("Chest vehicle fill before clearing table");
+                    vehicleFills++;
+                }
+            }
+        }
+        if(vehicleFills!=1)throw new AssertionError("Missing chest vehicle fill");
+        System.out.println("Verified exterior settlement: per-context hold, chest vehicle and both native exits");
         if(!named) {
             var modName="dev.shadowsoffire.apotheosis.adventure.loot.GemLootModifier";
             var mod=provider.getClassNode(modName,false);
@@ -81,6 +112,12 @@ final class TechSupplyWeave {
         System.out.println("Verified gem source, pre-shuffle hold, slot settlement "+(named?"named (no Apotheosis)":"SRG + Apotheosis"));
         var box=provider.getClassNode("net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity",false);
         var unpack=box.methods.stream().filter(m->m.name.equals(named?"unpackLootTable":"m_59640_")).findFirst().orElseThrow();
+        if(!tx.transformClass(env,box.name.replace('/','.'),box))throw new AssertionError("Missing unopened-box guard");
+        var hopper=provider.getClassNode("net.minecraft.world.level.block.entity.HopperBlockEntity",false);
+        if(!tx.transformClass(env,hopper.name.replace('/','.'),hopper))throw new AssertionError("Missing hopper guard");
+        guard(hopper,named?"pushItemsTick":"m_155573_","expedition$deferTransfer",false);
+        guard(hopper,named?"entityInside":"m_155567_","expedition$deferPickup",false);
+        guard(box,unpack.name,"expedition$deferOpening",true);
         boolean cleared=false,filled=false;
         for(var op:unpack.instructions) {
             if(op instanceof FieldInsnNode f && f.getOpcode()==Opcodes.PUTFIELD
@@ -105,6 +142,68 @@ final class TechSupplyWeave {
             if(m.name.equals(named?"load":"m_142466_"))reads=true;
         }
         if(!reads || !writes)throw new AssertionError("Missing ForgeData persistence");
-        System.out.println("Verified tech supplies "+(named?"named":"SRG")+": clear before fill, normal and overflow hooks");
+        System.out.println("Verified tech supplies "+(named?"named":"SRG")+": pending guard, hopper tick/pickup, clear before fill, normal and overflow hooks");
+    }
+
+    private static void verifyHandlers(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
+            throws Exception {
+        var wrapper=provider.getClassNode("net.minecraftforge.items.wrapper.InvWrapper",false);
+        var pair=provider.getClassNode("net.minecraft.world.CompoundContainer",false);
+        String policy="dev/expedition/bridge/content/wda/PendingInventory";
+        if(!tx.transformClass(env,wrapper.name.replace('/','.'),wrapper)
+                || !tx.transformClass(env,pair.name.replace('/','.'),pair) || !pair.interfaces.contains(policy))
+            throw new AssertionError("Missing inventory wrappers");
+        var halves=pair.methods.stream().filter(m->m.name.equals("expedition$pendingHalf")).findFirst().orElseThrow();
+        new Analyzer<BasicValue>(new BasicVerifier()).analyze(pair.name,halves);
+        var fields=new java.util.HashSet<String>();
+        for(var op:halves.instructions)if(op instanceof FieldInsnNode f && f.owner.equals(pair.name))fields.add(f.name);
+        if(!fields.equals(named?java.util.Set.of("container1","container2"):java.util.Set.of("f_18910_","f_18911_")))
+            throw new AssertionError("Wrong double chest fields "+fields);
+        for(String method:java.util.List.of("insertItem","extractItem")) {
+            String hook=method.equals("insertItem")?"expedition$deferInsert":"expedition$deferExtract";
+            var target=wrapper.methods.stream().filter(m->m.name.equals(method)).findFirst().orElseThrow();
+            var handler=wrapper.methods.stream().filter(m->m.name.endsWith(hook)).findFirst().orElseThrow();
+            for(var m:new MethodNode[]{target,handler})new Analyzer<BasicValue>(new BasicVerifier()).analyze(wrapper.name,m);
+            int calls=0,checks=0,returns=0;
+            boolean guarded=false;
+            for(var op:target.instructions) {
+                if(op instanceof MethodInsnNode c) {
+                    if(c.name.endsWith(hook))calls++;
+                    else if(!guarded && !c.owner.startsWith("org/spongepowered/"))
+                        throw new AssertionError("Early inventory access "+method);
+                }
+                if(calls==1 && op.getOpcode()==Opcodes.ARETURN)guarded=true;
+            }
+            for(var op:handler.instructions)if(op instanceof MethodInsnNode c) {
+                if(c.owner.equals(policy) && c.name.equals("deferred"))checks++;
+                if(c.name.equals("setReturnValue"))returns++;
+            }
+            if(calls!=1 || checks!=1 || returns!=1 || !guarded)throw new AssertionError("Unsafe handler "+method);
+        }
+        System.out.println("Verified standard handler insert/extract and both physical halves");
+    }
+
+    private static void guard(ClassNode node,String method,String hook,boolean afterNull) throws Exception {
+        var target=node.methods.stream().filter(m->m.name.equals(method)).findFirst().orElseThrow();
+        var handler=node.methods.stream().filter(m->m.name.endsWith(hook)).findFirst().orElseThrow();
+        for(var m:new MethodNode[]{target,handler})new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,m);
+        int nulls=0,calls=0,cancel=0,checks=0;
+        boolean guarded=false;
+        for(var op:target.instructions) {
+            if(op.getOpcode()==Opcodes.IFNULL)nulls++;
+            if(op instanceof MethodInsnNode call && call.name.endsWith(hook)) {
+                if(nulls!=(afterNull?1:0))throw new AssertionError("Wrong trigger point "+method);
+                calls++;
+            }
+            if(calls==1 && op.getOpcode()==Opcodes.RETURN)guarded=true;
+            if(!guarded && (op.getOpcode()==Opcodes.PUTFIELD || (op instanceof MethodInsnNode c
+                    && !c.owner.startsWith("org/spongepowered/") && !c.name.endsWith(hook))))
+                throw new AssertionError("Native activity before guard "+method);
+        }
+        for(var op:handler.instructions)if(op instanceof MethodInsnNode c) {
+            if(c.name.equals(afterNull?"deferOpening":"deferInventory"))checks++;
+            if(c.name.equals("cancel"))cancel++;
+        }
+        if(!guarded || calls!=1 || cancel!=1 || checks!=1)throw new AssertionError("Guard missing "+method);
     }
 }

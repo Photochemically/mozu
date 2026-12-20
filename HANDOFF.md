@@ -4,7 +4,7 @@
 
 2026-12-20 [WDA 分级首开](PROGRESS.md#b4-tiers-20261220)已扩至 27 个候选目录。单独启用原分级包仍沿用 v3，按[下次合测步骤](work/l13/loot-budget/tiers/REPORT.md#field)用指定实例快照核账。
 
-2026-12-20 [双箱与自动化核查](PROGRESS.md#b4-access-20261220)已合入整栋结算试点，正式开关不变。合测优先核对强盗塔左右半箱的独立首开。
+[B4 设备与外部试验](PROGRESS.md#b4-automation-exterior-20261221)已通过离线回归。按[口袋箱位](work/l13/loot-budget/automation/REPORT.md#field)和[外部逐箱](work/l13/loot-budget/exterior/REPORT.md#field)接力。前者导出指定实例，后者导出不带 UUID 的完整快照。未安装，正式开关保持不变。
 
 2026-12-19 [整栋首开结算](PROGRESS.md#b4-settlement-20261219)、[首开宝石试点和词缀拆解](PROGRESS.md#b4-first-open-20261219)、[神化宝石与整栋增量](PROGRESS.md#b4-gems-20261219)、[堡垒木桶与强化收益](PROGRESS.md#b4-fort-quality-20261219)、[三座建筑装备状态](PROGRESS.md#b4-gear-states-20261219)、[寂静装备箭与隔离诊断](PROGRESS.md#b4-gear-arrow-20261219)、[强盗塔与宫殿铁料](PROGRESS.md#b4-iron-20261219)、[修道院分箱补给](PROGRESS.md#b4-monastery-20261218)与[跨阶段材料加工](PROGRESS.md#b4-materials-20261218)完成离线验证。接续[城市星尘与拆解](PROGRESS.md#b4-city-20261218)和[宫殿估价与大型建筑分配](PROGRESS.md#b4-large-20261218)。[分箱试点](work/l13/loot-budget/monastery/REPORT.md)默认关闭，与[可选 JEI](PROGRESS.md#jei-information-20261218)、[简中指南和初期进度](PROGRESS.md#zh-guide-20261218)同列[低频合测](NEXT_TASK.md)。
 

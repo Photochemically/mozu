@@ -2,6 +2,7 @@ package dev.expedition.bridge.mixin;
 
 import dev.expedition.bridge.content.wda.TechSupplyPilot;
 import dev.expedition.bridge.content.wda.GemFill;
+import dev.expedition.bridge.content.wda.ExteriorFill;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -21,10 +22,12 @@ public abstract class TechSupplyFillMixin {
     private void expedition$gemBefore(Container container,LootParams params,long seed,CallbackInfo ci,
                                      LootContext context,ObjectArrayList<ItemStack> generated) {
         GemFill.before(container,(LootTable)(Object)this,seed,context,generated);
+        ExteriorFill.before(container,(LootTable)(Object)this,seed,context,generated);
     }
 
     @Inject(method={"fill","m_287188_"},at=@At("RETURN"),locals=LocalCapture.CAPTURE_FAILHARD,require=2,remap=false)
     private void expedition$techSupply(Container container,LootParams params,long seed,CallbackInfo ci,LootContext context) {
+        ExteriorFill.after(container,context);
         GemFill.after(container,context);
         TechSupplyPilot.afterFill(container,(LootTable)(Object)this);
     }

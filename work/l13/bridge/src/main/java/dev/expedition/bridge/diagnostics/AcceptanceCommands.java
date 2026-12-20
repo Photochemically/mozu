@@ -23,6 +23,18 @@ import org.dimdev.dimdoors.world.ModDimensions;
 public final class AcceptanceCommands {
     @SubscribeEvent public void register(RegisterCommandsEvent event) {
         var test=Commands.literal("test").requires(source->source.hasPermission(4));
+        var probe=Commands.literal("loot_probe");
+        for(String op:java.util.List.of("slots","simulate","insert","signal"))
+            probe.then(Commands.literal(op).then(Commands.argument("pos",BlockPosArgument.blockPos())
+                    .executes(c->lootProbe(c.getSource(),op,BlockPosArgument.getBlockPos(c,"pos")))));
+        test.then(probe);
+        for(String name:java.util.List.of("exterior","exterior_cart")) {
+            var outer=Commands.literal(name);
+            for(String op:java.util.List.of("inspect","survey","settle","cancel"))
+                outer.then(Commands.literal(op).then(Commands.argument("pos",BlockPosArgument.blockPos())
+                        .executes(c->outerLoot(c.getSource(),op,BlockPosArgument.getBlockPos(c,"pos"),name.equals("exterior_cart")))));
+            test.then(outer);
+        }
         test.then(Commands.literal("list").executes(c->list(c.getSource())));
         test.then(Commands.literal("gear_arrow").executes(c->gearArrow(c.getSource(),false))
                 .then(Commands.literal("held").executes(c->gearArrow(c.getSource(),true))));
@@ -55,6 +67,22 @@ public final class AcceptanceCommands {
         // Also check execution, not only Brigadier discovery/parse. No command can enable this marker.
         if(!source.hasPermission(4))throw new IllegalStateException("需要4级管理员权限");
         DevelopmentWorldGate.require(source.getServer().getWorldPath(LevelResource.ROOT));
+    }
+    private int outerLoot(CommandSourceStack source,String op,BlockPos pos,boolean cart) {
+        try {
+            require(source);
+            var text=dev.expedition.bridge.content.wda.ExteriorFill.manage(source.getPlayerOrException(),source.getLevel(),op,pos,cart);
+            source.sendSuccess(()->Component.literal(text),false);
+            return 1;
+        } catch(Exception error){return failure(source,error);}
+    }
+    private int lootProbe(CommandSourceStack source,String op,BlockPos pos) {
+        try {
+            require(source);
+            var text=dev.expedition.bridge.content.wda.LootProbe.probe(source.getPlayerOrException(),source.getLevel(),op,pos);
+            source.sendSuccess(()->Component.literal(text),false);
+            return 1;
+        } catch(Exception error){return failure(source,error);}
     }
     private int gearArrow(CommandSourceStack source,boolean held) {
         try {

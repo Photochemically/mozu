@@ -38,7 +38,7 @@ public final class GemFill {
         scope.expedition$gemFill(roll);
     }
 
-    private static int price(ItemStack stack) {
+    static int price(ItemStack stack) {
         var tag=stack.getTag();
         if(tag==null || stack.getCount()!=1 ||
                 !"apotheosis:gem".equals(Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"")))return -1;
@@ -71,6 +71,7 @@ public final class GemFill {
             if(stored!=null) {
                 var loot=stored.snapshot(portal);
                 HarvestInspection.append(loot,portal,level);
+                HopperTrace.append(loot,portal,level);
                 return loot;
             }
             result.addProperty("status","ledger_unavailable");return result;
@@ -107,6 +108,7 @@ public final class GemFill {
             ExpeditionBridge.LOGGER.warn("Gem pilot {} unverified source at {} table={}",owner,pos,id);
             return;
         }
+        claim.accessed(ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.player.Player);
         box.getPersistentData().remove(GemLedger.MARK);
         level.getChunkAt(pos).setUnsaved(true);
         if(cost>0 && claim.reject())generated.remove(index);

@@ -174,6 +174,24 @@ final class WdaBuildJob {
                 structureChunks(),indexedChunks,fluidTicks.remaining());
     }
     List<PortalRecord.Site> interiorSites(){return dive!=null?dive.sites():interior==null?List.of():interior.sites();}
+    private final Set<BlockPos> delayedSignals=new java.util.LinkedHashSet<>();
+    void recordSignal(BlockPos pos){delayedSignals.add(pos.immutable());}
+    void restoreSignals() {
+        if(portal.phase()!=PortalRecord.Phase.READY)return;
+        for(var pos:delayedSignals) {
+            // Do not load a boundary neighbour solely to notify a comparator.
+            if(!world.hasChunksAt(pos.offset(-2,0,-2),pos.offset(2,0,2)))continue;
+            var block=world.getBlockState(pos).getBlock();
+            if(block==Blocks.CHEST || block==Blocks.BARREL || block==Blocks.TRAPPED_CHEST)
+                world.updateNeighbourForOutputSignal(pos,block);
+        }
+        delayedSignals.clear();
+    }
+    boolean deferInventory(ServerLevel level,BlockPos pos) {
+        return supplies!=null && level==world && portal.destination()!=null && portal.phase()==PortalRecord.Phase.GENERATING
+                && portal.destination().bounds().contains(pos.getX(),pos.getY(),pos.getZ());
+    }
+
     boolean deferFluidTick(BlockPos pos,FluidState fluid) {
         return fluidTicks.defer(pos.getX(),pos.getY(),pos.getZ(),kind(fluid));
     }

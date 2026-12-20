@@ -19,7 +19,10 @@ final class GemLedger extends SavedData {
         Position(Site s){this(s.x(),s.y(),s.z());}
     }
 
+    enum Access { UNKNOWN, PLAYER, NO_PLAYER }
     private static final class Entry {
+        Access access=Access.UNKNOWN;
+        Position peer;
         final String table;
         final long seed;
         boolean used;
@@ -88,6 +91,12 @@ final class GemLedger extends SavedData {
             mark.putInt("X",site.x());mark.putInt("Y",site.y());mark.putInt("Z",site.z());
             data.put(MARK,mark);
             return true;
+        }
+        void expectPeer(Site site,Position neighbour) {
+            var from=new Position(site);var row=entries.get(from);
+            if(sealed || materials!=null || row==null || !row.table.equals(site.table()) || row.peer!=null
+                    || !adjacent(from,neighbour))throw new IllegalArgumentException("Invalid signed chest peer");
+            row.peer=neighbour;
         }
         int count(){return entries.size();}
         int bonusPoints(){return bonusPoints;}
@@ -181,6 +190,11 @@ final class GemLedger extends SavedData {
         private final Entry entry;
         private boolean closed,reserved;
         Receipt(Account a,Entry e,Decision decision) {this.account=a;this.entry=e;this.decision=decision;}
+        void accessed(boolean withPlayer) {
+            if(decision==Decision.REPLAY || closed || entry.access!=Access.UNKNOWN)return;
+            entry.access=withPlayer?Access.PLAYER:Access.NO_PLAYER;
+            setDirty();
+        }
         boolean reject(){return decision==Decision.OVER_BUDGET || decision==Decision.OVER_TIER || decision==Decision.REPLAY;}
         boolean settlesGoods(){return account.rules.settlement();}
         Plan hold(List<Line> lines) {return hold(lines,0);}
@@ -221,6 +235,13 @@ final class GemLedger extends SavedData {
         }
     }
 
+    boolean pending(PortalRecord portal,Site site,long seed,UUID marker) {
+        Account a=accounts.get(marker);
+        if(a==null || !a.matches(portal,site,PortalRecord.Phase.READY))return false;
+        Entry e=a.entries.get(new Position(site));
+        return e!=null && !e.used && e.table.equals(site.table()) && e.seed==seed;
+    }
+
     Receipt open(PortalRecord portal,Site site,long seed,UUID marker,int price) {
         Account a=accounts.get(marker);
         if(a==null || !a.matches(portal,site,PortalRecord.Phase.READY))return null;
@@ -256,6 +277,49 @@ final class GemLedger extends SavedData {
         return false;
     }
 
+    private static boolean adjacent(Position p,Position q) {
+        return p.y==q.y && Math.abs((long)p.x-q.x)+Math.abs((long)p.z-q.z)==1;
+    }
+    private static JsonObject at(Position p) {
+        var row=new JsonObject();row.addProperty("x",p.x);row.addProperty("y",p.y);row.addProperty("z",p.z);
+        return row;
+    }
+    private static String status(Entry e) {
+        return e.used?e.access.name().toLowerCase(Locale.ROOT):"pending";
+    }
+    private static JsonObject accessReport(Account a) {
+        var out=new JsonObject();var pairs=new JsonArray();var candidates=new JsonArray();
+        int player=0,automatic=0,unknown=0,together=0,single=0,unpaired=0,count=0;
+        for(var link:a.entries.entrySet()) {
+            var p=link.getKey();var row=link.getValue();
+            if(row.used)switch(row.access) {
+                case PLAYER -> player++;
+                case NO_PLAYER -> automatic++;
+                case UNKNOWN -> unknown++;
+            }
+            else if(candidates.size()<8) {
+                var sample=at(p);sample.addProperty("table",row.table);candidates.add(sample);
+            }
+            if(row.peer==null)continue;
+            var other=a.entries.get(row.peer);
+            if(other==null || !p.equals(other.peer)){unpaired++;continue;}
+            if(p.x>row.peer.x || p.z>row.peer.z)continue;
+            count++;
+            if(row.used && other.used)together++;
+            if(row.used!=other.used)single++;
+            if(pairs.size()>=64)continue;
+            var left=at(p);var right=at(row.peer);
+            left.addProperty("table",row.table);left.addProperty("access",status(row));
+            right.addProperty("table",other.table);right.addProperty("access",status(other));
+            left.add("peer",right);pairs.add(left);
+        }
+        out.addProperty("player",player);out.addProperty("noPlayer",automatic);out.addProperty("unknown",unknown);
+        out.addProperty("signedPairs",count);out.addProperty("bothUsed",together);out.addProperty("oneUsed",single);
+        out.addProperty("unpairedHalves",unpaired);out.addProperty("pairsTruncated",pairs.size()<count);
+        out.add("pairs",pairs);out.add("pendingExamples",candidates);
+        return out;
+    }
+
     // Read the signed account only. No chunk access, inventory reads, player identifiers or future rolls.
     JsonObject snapshot(PortalRecord portal) {
         var out=new JsonObject();
@@ -268,7 +332,7 @@ final class GemLedger extends SavedData {
         out.addProperty("status","registered");
         out.addProperty("mode",a.extended?"tiers":a.rules.settlement()?"settlement":"gems");
         out.addProperty("tier",a.tier);out.addProperty("target",a.target);
-        out.addProperty("signedSites",a.count());
+        out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         out.addProperty("gemCap",a.cap);out.addProperty("gemDebits",a.spent);
         if(a.rules.settlement()) {
             int structure=a.materials==null?0:a.materials.debit().units();
@@ -297,6 +361,7 @@ final class GemLedger extends SavedData {
             var row=new JsonObject();
             row.addProperty("x",pos.x);row.addProperty("y",pos.y);row.addProperty("z",pos.z);
             row.addProperty("table",e.table);row.addProperty("gemPoints",e.cost);
+            row.addProperty("access",status(e));
             if(a.rules.settlement())row.addProperty("goods36",e.goods.units());
             if(a.extended) {
                 row.addProperty("finalized",e.finalized);row.addProperty("blockedLow",e.blockedLow);
@@ -335,6 +400,8 @@ final class GemLedger extends SavedData {
                 s.putInt("X",p.x());s.putInt("Y",p.y());s.putInt("Z",p.z());
                 s.putString("Table",e.table);s.putLong("Seed",e.seed);
                 s.putBoolean("Used",e.used);s.putInt("Paid",e.cost);
+                if(e.access!=Access.UNKNOWN)s.putString("Access",e.access.name());
+                if(e.peer!=null)s.putIntArray("Peer",new int[]{e.peer.x,e.peer.y,e.peer.z});
                 if(a.rules.settlement())s.putIntArray("Goods",e.goods.fields());
                 if(a.extended && e.used) {
                     s.putInt("BlockedLow",e.blockedLow);
@@ -373,6 +440,17 @@ final class GemLedger extends SavedData {
                 var pos=new Position(integer(s,"X"),integer(s,"Y"),integer(s,"Z"));
                 Entry e=new Entry(s.getString("Table"),s.getLong("Seed"));
                 e.cost=integer(s,"Paid");e.used=flag(s,"Used");
+                if(s.contains("Access")) {
+                    e.access=Access.valueOf(s.getString("Access"));
+                    if(!e.used || e.access==Access.UNKNOWN)throw new IllegalArgumentException("Invalid fill context");
+                }
+                if(s.contains("Peer")) {
+                    int[] v=s.getIntArray("Peer");
+                    if(v.length!=3)throw new IllegalArgumentException("Bad peer coordinates");
+                    e.peer=new Position(v[0],v[1],v[2]);
+                    if(!adjacent(pos,e.peer))
+                        throw new IllegalArgumentException("Bad signed chest peer");
+                }
                 if(mode>0)e.goods=Usage.from(s.getIntArray("Goods"));
                 if((mode==0 && s.contains("Goods")) || ((!e.used || e.goods.units()==0) && !e.goods.equals(Usage.ZERO)))
                     throw new IllegalArgumentException("Unexpected goods debit");

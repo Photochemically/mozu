@@ -1,0 +1,748 @@
+{
+  "version": 1,
+  "scale": 36,
+  "limits": {
+    "village": 44,
+    "field": 84,
+    "guarded": 100,
+    "ruin": 94,
+    "city": 100,
+    "rail": 130,
+    "cache": 140,
+    "deep": 155,
+    "fortress": 125,
+    "bastion": 170,
+    "vault": 320,
+    "end": 190
+  },
+  "roots": {
+    "expedition:city_wrappers/lostcities/chests/lostcitychest": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/lostcities/chests/raildungeonchest": {
+      "profile": "rail",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/buried_treasure": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/desert_pyramid": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/end_city_treasure": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/igloo_chest": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/jungle_temple": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/jungle_temple_dispenser": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/pillager_outpost": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/shipwreck_supply": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/shipwreck_treasure": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/simple_dungeon": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/spawn_bonus_chest": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/stronghold_corridor": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/stronghold_crossing": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/stronghold_library": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/underwater_ruin_big": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/underwater_ruin_small": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_armorer": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_butcher": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_cartographer": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_desert_house": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_fisher": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_fletcher": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_mason": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_plains_house": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_savanna_house": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_shepherd": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_snowy_house": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_taiga_house": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_tannery": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_temple": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_toolsmith": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/village/village_weaponsmith": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "expedition:city_wrappers/minecraft/chests/woodland_mansion": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "lostcities:chests/lostcitychest": {
+      "profile": "city",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "lostcities:chests/raildungeonchest": {
+      "profile": "rail",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/abandoned_mineshaft": {
+      "profile": "field",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/ancient_city": {
+      "profile": "deep",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/ancient_city_ice_box": {
+      "profile": "deep",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/bastion_bridge": {
+      "profile": "bastion",
+      "hosts": [
+        "minecraft:the_nether"
+      ]
+    },
+    "minecraft:chests/bastion_hoglin_stable": {
+      "profile": "bastion",
+      "hosts": [
+        "minecraft:the_nether"
+      ]
+    },
+    "minecraft:chests/bastion_other": {
+      "profile": "bastion",
+      "hosts": [
+        "minecraft:the_nether"
+      ]
+    },
+    "minecraft:chests/bastion_treasure": {
+      "profile": "vault",
+      "hosts": [
+        "minecraft:the_nether"
+      ]
+    },
+    "minecraft:chests/buried_treasure": {
+      "profile": "cache",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/desert_pyramid": {
+      "profile": "guarded",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/end_city_treasure": {
+      "profile": "end",
+      "hosts": [
+        "minecraft:the_end"
+      ]
+    },
+    "minecraft:chests/igloo_chest": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/jungle_temple": {
+      "profile": "guarded",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/nether_bridge": {
+      "profile": "fortress",
+      "hosts": [
+        "minecraft:the_nether"
+      ]
+    },
+    "minecraft:chests/pillager_outpost": {
+      "profile": "guarded",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/ruined_portal": {
+      "profile": "ruin",
+      "hosts": [
+        "minecraft:overworld",
+        "minecraft:the_nether"
+      ]
+    },
+    "minecraft:chests/shipwreck_map": {
+      "profile": "field",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/shipwreck_supply": {
+      "profile": "field",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/shipwreck_treasure": {
+      "profile": "cache",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/simple_dungeon": {
+      "profile": "field",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/stronghold_corridor": {
+      "profile": "guarded",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/stronghold_crossing": {
+      "profile": "guarded",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/stronghold_library": {
+      "profile": "guarded",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/underwater_ruin_big": {
+      "profile": "field",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/underwater_ruin_small": {
+      "profile": "field",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_armorer": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_butcher": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_cartographer": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_desert_house": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_fisher": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_fletcher": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_mason": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_plains_house": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_savanna_house": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_shepherd": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_snowy_house": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_taiga_house": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_tannery": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_temple": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_toolsmith": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/village/village_weaponsmith": {
+      "profile": "village",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    },
+    "minecraft:chests/woodland_mansion": {
+      "profile": "deep",
+      "hosts": [
+        "minecraft:overworld"
+      ]
+    }
+  },
+  "unit36": {
+    "create:brass_ingot": 252,
+    "create:zinc_ingot": 180,
+    "enigmaticlegacy:angel_blessing": 144,
+    "enigmaticlegacy:astral_dust": 720,
+    "enigmaticlegacy:blazing_core": 216,
+    "enigmaticlegacy:common_potion": 72,
+    "enigmaticlegacy:corrupted_tome": 216,
+    "enigmaticlegacy:darkest_scroll": 432,
+    "enigmaticlegacy:earth_heart": 1440,
+    "enigmaticlegacy:etherium_ore": 432,
+    "enigmaticlegacy:extradimensional_eye": 360,
+    "enigmaticlegacy:eye_of_nebula": 180,
+    "enigmaticlegacy:forbidden_fruit": 1440,
+    "enigmaticlegacy:golem_heart": 180,
+    "enigmaticlegacy:ichor_bottle": 144,
+    "enigmaticlegacy:iron_ring": 216,
+    "enigmaticlegacy:lore_fragment": 108,
+    "enigmaticlegacy:lore_inscriber": 432,
+    "enigmaticlegacy:magnet_ring": 432,
+    "enigmaticlegacy:mending_mixture": 288,
+    "enigmaticlegacy:ocean_stone": 216,
+    "enigmaticlegacy:recall_potion": 360,
+    "enigmaticlegacy:tattered_tome": 144,
+    "enigmaticlegacy:thicc_scroll": 144,
+    "enigmaticlegacy:unholy_grail": 1440,
+    "enigmaticlegacy:void_pearl": 288,
+    "enigmaticlegacy:void_stone": 288,
+    "enigmaticlegacy:withered_tome": 180,
+    "immersiveengineering:ingot_electrum": 252,
+    "immersiveengineering:ingot_steel": 360,
+    "immersiveengineering:plate_steel": 360,
+    "minecraft:acacia_log": 36,
+    "minecraft:acacia_sapling": 18,
+    "minecraft:activator_rail": 180,
+    "minecraft:amethyst_shard": 36,
+    "minecraft:ancient_debris": 360,
+    "minecraft:apple": 18,
+    "minecraft:arrow": 18,
+    "minecraft:baked_potato": 36,
+    "minecraft:bamboo": 9,
+    "minecraft:barrel": 36,
+    "minecraft:beef": 36,
+    "minecraft:beetroot_seeds": 36,
+    "minecraft:beetroot_soup": 36,
+    "minecraft:bell": 432,
+    "minecraft:birch_log": 36,
+    "minecraft:black_wool": 36,
+    "minecraft:blue_ice": 144,
+    "minecraft:bone": 36,
+    "minecraft:bone_block": 72,
+    "minecraft:book": 36,
+    "minecraft:bow": 216,
+    "minecraft:bread": 36,
+    "minecraft:brown_wool": 36,
+    "minecraft:bucket": 72,
+    "minecraft:cactus": 9,
+    "minecraft:cake": 36,
+    "minecraft:candle": 18,
+    "minecraft:carrot": 18,
+    "minecraft:chain": 180,
+    "minecraft:chainmail_chestplate": 180,
+    "minecraft:clay_ball": 9,
+    "minecraft:clock": 36,
+    "minecraft:coal": 72,
+    "minecraft:coast_armor_trim_smithing_template": 288,
+    "minecraft:cod": 18,
+    "minecraft:compass": 36,
+    "minecraft:cooked_cod": 36,
+    "minecraft:cooked_porkchop": 72,
+    "minecraft:cooked_salmon": 36,
+    "minecraft:copper_ingot": 108,
+    "minecraft:crimson_fungus": 18,
+    "minecraft:crimson_nylium": 36,
+    "minecraft:crimson_roots": 9,
+    "minecraft:crossbow": 252,
+    "minecraft:crying_obsidian": 144,
+    "minecraft:dandelion": 9,
+    "minecraft:dark_oak_log": 36,
+    "minecraft:dead_bush": 9,
+    "minecraft:detector_rail": 180,
+    "minecraft:diamond": 360,
+    "minecraft:diamond_axe": 576,
+    "minecraft:diamond_boots": 504,
+    "minecraft:diamond_chestplate": 720,
+    "minecraft:diamond_helmet": 576,
+    "minecraft:diamond_hoe": 432,
+    "minecraft:diamond_horse_armor": 360,
+    "minecraft:diamond_leggings": 648,
+    "minecraft:diamond_pickaxe": 576,
+    "minecraft:diamond_shovel": 504,
+    "minecraft:diamond_sword": 576,
+    "minecraft:disc_fragment_5": 144,
+    "minecraft:dune_armor_trim_smithing_template": 288,
+    "minecraft:echo_shard": 288,
+    "minecraft:egg": 18,
+    "minecraft:emerald": 216,
+    "minecraft:enchanted_book": 36,
+    "minecraft:enchanted_golden_apple": 1080,
+    "minecraft:enchanting_table": 360,
+    "minecraft:end_crystal": 360,
+    "minecraft:ender_eye": 216,
+    "minecraft:ender_pearl": 144,
+    "minecraft:experience_bottle": 108,
+    "minecraft:eye_armor_trim_smithing_template": 288,
+    "minecraft:feather": 18,
+    "minecraft:fern": 9,
+    "minecraft:filled_map": 36,
+    "minecraft:fire_charge": 36,
+    "minecraft:fishing_rod": 72,
+    "minecraft:flint": 18,
+    "minecraft:flint_and_steel": 36,
+    "minecraft:flower_pot": 36,
+    "minecraft:furnace": 36,
+    "minecraft:ghast_tear": 180,
+    "minecraft:gilded_blackstone": 432,
+    "minecraft:glistering_melon_slice": 108,
+    "minecraft:glow_berries": 18,
+    "minecraft:glowstone": 72,
+    "minecraft:goat_horn": 144,
+    "minecraft:gold_block": 1944,
+    "minecraft:gold_ingot": 216,
+    "minecraft:gold_nugget": 36,
+    "minecraft:golden_apple": 144,
+    "minecraft:golden_axe": 144,
+    "minecraft:golden_boots": 108,
+    "minecraft:golden_carrot": 72,
+    "minecraft:golden_chestplate": 144,
+    "minecraft:golden_helmet": 144,
+    "minecraft:golden_hoe": 432,
+    "minecraft:golden_horse_armor": 180,
+    "minecraft:golden_leggings": 144,
+    "minecraft:golden_pickaxe": 144,
+    "minecraft:golden_shovel": 108,
+    "minecraft:golden_sword": 144,
+    "minecraft:grass": 9,
+    "minecraft:gray_wool": 36,
+    "minecraft:green_dye": 9,
+    "minecraft:gunpowder": 72,
+    "minecraft:heart_of_the_sea": 576,
+    "minecraft:iron_axe": 216,
+    "minecraft:iron_block": 1296,
+    "minecraft:iron_boots": 180,
+    "minecraft:iron_chestplate": 288,
+    "minecraft:iron_helmet": 216,
+    "minecraft:iron_horse_armor": 108,
+    "minecraft:iron_ingot": 144,
+    "minecraft:iron_leggings": 252,
+    "minecraft:iron_nugget": 16,
+    "minecraft:iron_pickaxe": 216,
+    "minecraft:iron_shovel": 180,
+    "minecraft:iron_sword": 216,
+    "minecraft:jungle_log": 36,
+    "minecraft:lapis_lazuli": 144,
+    "minecraft:large_fern": 9,
+    "minecraft:lava_bucket": 108,
+    "minecraft:lead": 72,
+    "minecraft:leather": 36,
+    "minecraft:leather_boots": 72,
+    "minecraft:leather_chestplate": 108,
+    "minecraft:leather_helmet": 72,
+    "minecraft:leather_leggings": 108,
+    "minecraft:light_gray_wool": 36,
+    "minecraft:light_weighted_pressure_plate": 432,
+    "minecraft:lodestone": 1440,
+    "minecraft:magma_cream": 144,
+    "minecraft:mangrove_log": 36,
+    "minecraft:map": 36,
+    "minecraft:melon_seeds": 36,
+    "minecraft:moss_block": 18,
+    "minecraft:music_disc_13": 36,
+    "minecraft:music_disc_cat": 36,
+    "minecraft:music_disc_otherside": 72,
+    "minecraft:music_disc_pigstep": 72,
+    "minecraft:mutton": 36,
+    "minecraft:name_tag": 72,
+    "minecraft:nether_wart": 72,
+    "minecraft:netherite_ingot": 1440,
+    "minecraft:netherite_scrap": 360,
+    "minecraft:netherite_upgrade_smithing_template": 576,
+    "minecraft:oak_log": 36,
+    "minecraft:oak_planks": 9,
+    "minecraft:oak_sapling": 9,
+    "minecraft:obsidian": 72,
+    "minecraft:packed_ice": 36,
+    "minecraft:paper": 36,
+    "minecraft:phantom_membrane": 72,
+    "minecraft:piglin_banner_pattern": 216,
+    "minecraft:poisonous_potato": 9,
+    "minecraft:poppy": 9,
+    "minecraft:porkchop": 36,
+    "minecraft:potato": 18,
+    "minecraft:potion": 36,
+    "minecraft:powered_rail": 216,
+    "minecraft:prismarine_crystals": 36,
+    "minecraft:pumpkin": 18,
+    "minecraft:pumpkin_pie": 36,
+    "minecraft:pumpkin_seeds": 36,
+    "minecraft:quartz": 72,
+    "minecraft:rail": 36,
+    "minecraft:redstone": 108,
+    "minecraft:rib_armor_trim_smithing_template": 216,
+    "minecraft:rotten_flesh": 36,
+    "minecraft:saddle": 108,
+    "minecraft:salmon": 18,
+    "minecraft:sand": 9,
+    "minecraft:sculk": 36,
+    "minecraft:sculk_catalyst": 216,
+    "minecraft:sculk_sensor": 144,
+    "minecraft:sentry_armor_trim_smithing_template": 288,
+    "minecraft:shears": 288,
+    "minecraft:silence_armor_trim_smithing_template": 576,
+    "minecraft:slime_ball": 72,
+    "minecraft:smooth_stone": 18,
+    "minecraft:snout_armor_trim_smithing_template": 288,
+    "minecraft:snow_block": 9,
+    "minecraft:snowball": 9,
+    "minecraft:soul_sand": 36,
+    "minecraft:soul_torch": 18,
+    "minecraft:spectral_arrow": 36,
+    "minecraft:spider_eye": 36,
+    "minecraft:spire_armor_trim_smithing_template": 288,
+    "minecraft:spruce_log": 36,
+    "minecraft:spruce_sapling": 18,
+    "minecraft:spruce_sign": 36,
+    "minecraft:stick": 9,
+    "minecraft:stone": 9,
+    "minecraft:stone_axe": 36,
+    "minecraft:stone_bricks": 18,
+    "minecraft:stone_pickaxe": 36,
+    "minecraft:string": 72,
+    "minecraft:suspicious_stew": 36,
+    "minecraft:sweet_berries": 18,
+    "minecraft:tall_grass": 9,
+    "minecraft:tnt": 216,
+    "minecraft:torch": 18,
+    "minecraft:trident": 504,
+    "minecraft:tripwire_hook": 36,
+    "minecraft:vex_armor_trim_smithing_template": 288,
+    "minecraft:ward_armor_trim_smithing_template": 288,
+    "minecraft:water_bucket": 72,
+    "minecraft:wheat": 36,
+    "minecraft:wheat_seeds": 9,
+    "minecraft:white_wool": 36,
+    "minecraft:wild_armor_trim_smithing_template": 288,
+    "minecraft:wither_rose": 144,
+    "minecraft:wooden_axe": 18,
+    "minecraft:wooden_pickaxe": 18,
+    "minecraft:yellow_dye": 18,
+    "silentgear:blaze_gold_ingot": 360,
+    "silentgear:blaze_gold_nugget": 36,
+    "silentgear:crimson_iron_ingot": 288,
+    "silentgear:crimson_steel_dust": 720,
+    "silentgear:crimson_steel_ingot": 720,
+    "silentgear:golden_nether_banana": 72,
+    "silentgear:nether_banana": 36,
+    "silentgear:netherwood_sapling": 108,
+    "tacz:ammo": 72
+  }
+}

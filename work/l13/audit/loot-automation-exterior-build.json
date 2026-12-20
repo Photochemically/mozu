@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "bee04f7b243cc6a369df73e62f8eab5890da2d56",
+  "scope": "B4 WDA construction-time inventory guard, access audit, external container pilot and forecast",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "executed",
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "weave": [
+    "pending unpack after null test",
+    "hopper transfer and pickup",
+    "InvWrapper insert and extract",
+    "both CompoundContainer fields",
+    "native chest vehicle clearing before fill",
+    "per-context pre-shuffle and both returns"
+  ],
+  "javaTests": {
+    "classes": 213,
+    "tests": 1248,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includes": {
+      "AutomationAccessTest": 7,
+      "ExteriorSettlementTest": 11
+    }
+  },
+  "node": {
+    "tests": 171,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-static-sources-review/audit.test.cjs",
+      "loot-material-substitution-review/audit.test.cjs",
+      "loot-budget/displays/displays.test.cjs",
+      "loot-budget/materials/materials.test.cjs",
+      "loot-access-review/audit.test.cjs",
+      "loot-budget/contents/contents.test.cjs",
+      "loot-hopper-review/audit.test.cjs",
+      "loot-fixture-review/audit.test.cjs",
+      "loot-budget/recovery/recovery.test.cjs",
+      "loot-building-block-review/audit.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "external-loot-review/external-loot.test.cjs",
+      "loot-budget/automation/automation.test.cjs",
+      "loot-budget/exterior/exterior.test.cjs"
+    ]
+  },
+  "forecast": {
+    "runner": "loot-budget/exterior/forecast.cjs",
+    "roots": 78,
+    "scenarios": 80,
+    "unitPriceKeys": 257,
+    "provisional": 69,
+    "trialsPerScenario": 2048,
+    "draws": 163840,
+    "changed": 18318,
+    "protectedOnlyOver": 7,
+    "positiveToZero": 0,
+    "verifiedWithCompiledPolicy": true,
+    "includesRuntimeModifiers": false
+  },
+  "jar": {
+    "bytes": 1902154,
+    "sha256": "1bd4385b892117e660ee796a257403f5c5d9b1aa9076f6cdaa5dad73690b9c2b"
+  },
+  "runtime": {
+    "gameStarted": false,
+    "installed": false,
+    "worldModified": false,
+    "productionSettingsChanged": false,
+    "accepted": false
+  },
+  "pending": [
+    "Real hopper and Create transfer timing",
+    "Comparator rechecks and double chest split access",
+    "Physical inventories, minecart identity, full slots and reload",
+    "Multiplayer contention, uncommon loot modifiers and final calibration"
+  ]
+}

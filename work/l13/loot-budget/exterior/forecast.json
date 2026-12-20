@@ -1,0 +1,1458 @@
+{
+  "schema": 1,
+  "trials": 2048,
+  "rows": [
+    {
+      "id": "expedition:city_wrappers/lostcities/chests/lostcitychest",
+      "scenario": "base",
+      "mean": 61.983,
+      "planned": 60.2365,
+      "p95": 110,
+      "planned95": 98,
+      "changed": 175,
+      "over": 175,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 61.6168,
+        "changed": 44,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/lostcities/chests/raildungeonchest",
+      "scenario": "base",
+      "mean": 97.8132,
+      "planned": 90.2732,
+      "p95": 178,
+      "planned95": 130,
+      "changed": 454,
+      "over": 454,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 95.3108,
+        "changed": 184,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/buried_treasure",
+      "scenario": "base",
+      "mean": 143.5007,
+      "planned": 98.9348,
+      "p95": 200.25,
+      "planned95": 100,
+      "changed": 1882,
+      "over": 1882,
+      "protectedOver": 0,
+      "protectedSamples": 2048,
+      "emptied": 0,
+      "plus25": {
+        "mean": 119.4456,
+        "changed": 1417,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/desert_pyramid",
+      "scenario": "base",
+      "mean": 79.5818,
+      "planned": 74.637,
+      "p95": 132.25,
+      "planned95": 100,
+      "changed": 454,
+      "over": 454,
+      "protectedOver": 0,
+      "protectedSamples": 654,
+      "emptied": 0,
+      "plus25": {
+        "mean": 78.2164,
+        "changed": 151,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+      "scenario": "base",
+      "mean": 148.7439,
+      "planned": 92.6696,
+      "p95": 261.25,
+      "planned95": 100,
+      "changed": 1550,
+      "over": 1550,
+      "protectedOver": 0,
+      "protectedSamples": 148,
+      "emptied": 0,
+      "plus25": {
+        "mean": 109.9907,
+        "changed": 1262,
+        "emptied": 0
+      },
+      "astral": {
+        "starHit": 591,
+        "starHitAfter": 537,
+        "stars": 1607,
+        "starsAfter": 805
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/igloo_chest",
+      "scenario": "base",
+      "mean": 39.7776,
+      "planned": 39.7693,
+      "p95": 66.5,
+      "planned95": 66.5,
+      "changed": 2,
+      "over": 2,
+      "protectedOver": 0,
+      "protectedSamples": 418,
+      "emptied": 0,
+      "plus25": {
+        "mean": 39.7776,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/jungle_temple",
+      "scenario": "base",
+      "mean": 70.3998,
+      "planned": 66.3605,
+      "p95": 129.5,
+      "planned95": 100,
+      "changed": 340,
+      "over": 340,
+      "protectedOver": 0,
+      "protectedSamples": 947,
+      "emptied": 0,
+      "plus25": {
+        "mean": 69.1313,
+        "changed": 127,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/jungle_temple_dispenser",
+      "scenario": "base",
+      "mean": 9.2832,
+      "planned": 9.2832,
+      "p95": 20.5,
+      "planned95": 20.5,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 9.2832,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/pillager_outpost",
+      "scenario": "base",
+      "mean": 56.1193,
+      "planned": 56.0756,
+      "p95": 84,
+      "planned95": 84,
+      "changed": 13,
+      "over": 13,
+      "protectedOver": 0,
+      "protectedSamples": 1437,
+      "emptied": 0,
+      "plus25": {
+        "mean": 56.1185,
+        "changed": 1,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/shipwreck_supply",
+      "scenario": "no_literature",
+      "mean": 59.6261,
+      "planned": 58.916,
+      "p95": 101.5,
+      "planned95": 99.75,
+      "changed": 110,
+      "over": 110,
+      "protectedOver": 0,
+      "protectedSamples": 335,
+      "emptied": 0,
+      "plus25": {
+        "mean": 59.5415,
+        "changed": 20,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/shipwreck_supply",
+      "scenario": "literature",
+      "mean": 60.7876,
+      "planned": 59.9918,
+      "p95": 104,
+      "planned95": 100,
+      "changed": 129,
+      "over": 129,
+      "protectedOver": 0,
+      "protectedSamples": 694,
+      "emptied": 0,
+      "plus25": {
+        "mean": 60.7118,
+        "changed": 16,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/shipwreck_treasure",
+      "scenario": "base",
+      "mean": 95.9854,
+      "planned": 84.9609,
+      "p95": 152.7778,
+      "planned95": 100,
+      "changed": 866,
+      "over": 866,
+      "protectedOver": 0,
+      "protectedSamples": 330,
+      "emptied": 0,
+      "plus25": {
+        "mean": 92.3657,
+        "changed": 367,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/simple_dungeon",
+      "scenario": "base",
+      "mean": 76.4431,
+      "planned": 72.2452,
+      "p95": 129.25,
+      "planned95": 100,
+      "changed": 405,
+      "over": 405,
+      "protectedOver": 0,
+      "protectedSamples": 1091,
+      "emptied": 0,
+      "plus25": {
+        "mean": 75.321,
+        "changed": 132,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/spawn_bonus_chest",
+      "scenario": "base",
+      "mean": 17.1027,
+      "planned": 17.1027,
+      "p95": 28.5,
+      "planned95": 28.5,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 17.1027,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/stronghold_corridor",
+      "scenario": "base",
+      "mean": 52.953,
+      "planned": 52.516,
+      "p95": 90.5,
+      "planned95": 90,
+      "changed": 47,
+      "over": 47,
+      "protectedOver": 0,
+      "protectedSamples": 627,
+      "emptied": 0,
+      "plus25": {
+        "mean": 52.8495,
+        "changed": 12,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/stronghold_crossing",
+      "scenario": "base",
+      "mean": 41.4957,
+      "planned": 41.4498,
+      "p95": 75.5,
+      "planned95": 75.5,
+      "changed": 14,
+      "over": 14,
+      "protectedOver": 0,
+      "protectedSamples": 429,
+      "emptied": 0,
+      "plus25": {
+        "mean": 41.4957,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/stronghold_library",
+      "scenario": "base",
+      "mean": 65.7886,
+      "planned": 65.4722,
+      "p95": 97,
+      "planned95": 97,
+      "changed": 78,
+      "over": 78,
+      "protectedOver": 0,
+      "protectedSamples": 2048,
+      "emptied": 0,
+      "plus25": {
+        "mean": 65.7832,
+        "changed": 2,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/underwater_ruin_big",
+      "scenario": "base",
+      "mean": 43.4957,
+      "planned": 43.4865,
+      "p95": 73,
+      "planned95": 73,
+      "changed": 5,
+      "over": 5,
+      "protectedOver": 0,
+      "protectedSamples": 1132,
+      "emptied": 0,
+      "plus25": {
+        "mean": 43.4957,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/underwater_ruin_small",
+      "scenario": "base",
+      "mean": 45.4219,
+      "planned": 45.3896,
+      "p95": 77,
+      "planned95": 77,
+      "changed": 4,
+      "over": 4,
+      "protectedOver": 0,
+      "protectedSamples": 1101,
+      "emptied": 0,
+      "plus25": {
+        "mean": 45.4209,
+        "changed": 1,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_armorer",
+      "scenario": "base",
+      "mean": 25.7773,
+      "planned": 25.7773,
+      "p95": 55,
+      "planned95": 55,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 25.7773,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_butcher",
+      "scenario": "base",
+      "mean": 13.0356,
+      "planned": 13.0356,
+      "p95": 26,
+      "planned95": 26,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 13.0356,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_cartographer",
+      "scenario": "base",
+      "mean": 17.6777,
+      "planned": 17.6777,
+      "p95": 41,
+      "planned95": 41,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 951,
+      "emptied": 0,
+      "plus25": {
+        "mean": 17.6777,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_desert_house",
+      "scenario": "base",
+      "mean": 18.8634,
+      "planned": 18.8634,
+      "p95": 35.5,
+      "planned95": 35.5,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 18.8634,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_fisher",
+      "scenario": "base",
+      "mean": 12.7008,
+      "planned": 12.7008,
+      "p95": 27,
+      "planned95": 27,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 12.7008,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_fletcher",
+      "scenario": "base",
+      "mean": 9.1639,
+      "planned": 9.1639,
+      "p95": 20,
+      "planned95": 20,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 9.1639,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_mason",
+      "scenario": "base",
+      "mean": 10.6198,
+      "planned": 10.6198,
+      "p95": 22.75,
+      "planned95": 22.75,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 10.6198,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_plains_house",
+      "scenario": "base",
+      "mean": 18.4208,
+      "planned": 18.4208,
+      "p95": 40,
+      "planned95": 40,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 18.4208,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_savanna_house",
+      "scenario": "base",
+      "mean": 15.546,
+      "planned": 15.546,
+      "p95": 36.25,
+      "planned95": 36.25,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 15.546,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_shepherd",
+      "scenario": "base",
+      "mean": 16.2207,
+      "planned": 16.2207,
+      "p95": 32,
+      "planned95": 32,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 16.2207,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_snowy_house",
+      "scenario": "base",
+      "mean": 19.3723,
+      "planned": 19.3723,
+      "p95": 36.25,
+      "planned95": 36.25,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 19.3723,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_taiga_house",
+      "scenario": "base",
+      "mean": 20.2066,
+      "planned": 20.2066,
+      "p95": 39.2778,
+      "planned95": 39.2778,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 20.2066,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_tannery",
+      "scenario": "base",
+      "mean": 20.4346,
+      "planned": 20.4346,
+      "p95": 40,
+      "planned95": 40,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 20.4346,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_temple",
+      "scenario": "base",
+      "mean": 31.9189,
+      "planned": 31.9121,
+      "p95": 60,
+      "planned95": 60,
+      "changed": 2,
+      "over": 2,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 31.9189,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_toolsmith",
+      "scenario": "base",
+      "mean": 28.5405,
+      "planned": 28.5405,
+      "p95": 56,
+      "planned95": 56,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 28.5405,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_weaponsmith",
+      "scenario": "base",
+      "mean": 67.1958,
+      "planned": 63.4778,
+      "p95": 125,
+      "planned95": 100,
+      "changed": 338,
+      "over": 338,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 66.1416,
+        "changed": 102,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/woodland_mansion",
+      "scenario": "base",
+      "mean": 75.2845,
+      "planned": 70.6805,
+      "p95": 136,
+      "planned95": 100,
+      "changed": 318,
+      "over": 318,
+      "protectedOver": 0,
+      "protectedSamples": 1602,
+      "emptied": 0,
+      "plus25": {
+        "mean": 73.3973,
+        "changed": 144,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "lostcities:chests/lostcitychest",
+      "scenario": "base",
+      "mean": 56.0394,
+      "planned": 54.9349,
+      "p95": 102.25,
+      "planned95": 96,
+      "changed": 114,
+      "over": 114,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 55.8373,
+        "changed": 22,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "lostcities:chests/raildungeonchest",
+      "scenario": "base",
+      "mean": 85.2053,
+      "planned": 80.5266,
+      "p95": 166,
+      "planned95": 130,
+      "changed": 297,
+      "over": 297,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 83.8469,
+        "changed": 110,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/abandoned_mineshaft",
+      "scenario": "base",
+      "mean": 66.1504,
+      "planned": 63.2476,
+      "p95": 105,
+      "planned95": 84,
+      "changed": 375,
+      "over": 375,
+      "protectedOver": 0,
+      "protectedSamples": 417,
+      "emptied": 0,
+      "plus25": {
+        "mean": 65.5098,
+        "changed": 100,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/ancient_city",
+      "scenario": "base",
+      "mean": 84.6692,
+      "planned": 81.7939,
+      "p95": 171,
+      "planned95": 155,
+      "changed": 165,
+      "over": 165,
+      "protectedOver": 0,
+      "protectedSamples": 1487,
+      "emptied": 0,
+      "plus25": {
+        "mean": 83.9016,
+        "changed": 47,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/ancient_city_ice_box",
+      "scenario": "base",
+      "mean": 25.3011,
+      "planned": 25.3011,
+      "p95": 48,
+      "planned95": 48,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 25.3011,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/bastion_bridge",
+      "scenario": "base",
+      "mean": 149.5204,
+      "planned": 138.4914,
+      "p95": 244.2778,
+      "planned95": 170,
+      "changed": 518,
+      "over": 518,
+      "protectedOver": 0,
+      "protectedSamples": 370,
+      "emptied": 0,
+      "plus25": {
+        "mean": 145.6677,
+        "changed": 220,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/bastion_hoglin_stable",
+      "scenario": "base",
+      "mean": 92.3428,
+      "planned": 82.4445,
+      "p95": 247.5,
+      "planned95": 169.25,
+      "changed": 265,
+      "over": 265,
+      "protectedOver": 0,
+      "protectedSamples": 377,
+      "emptied": 0,
+      "plus25": {
+        "mean": 87.996,
+        "changed": 171,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/bastion_other",
+      "scenario": "base",
+      "mean": 136.9725,
+      "planned": 131.5344,
+      "p95": 209,
+      "planned95": 170,
+      "changed": 404,
+      "over": 404,
+      "protectedOver": 0,
+      "protectedSamples": 652,
+      "emptied": 0,
+      "plus25": {
+        "mean": 136.0694,
+        "changed": 94,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/bastion_treasure",
+      "scenario": "base",
+      "mean": 417.2946,
+      "planned": 305.4073,
+      "p95": 668,
+      "planned95": 320,
+      "changed": 1502,
+      "over": 1502,
+      "protectedOver": 0,
+      "protectedSamples": 2048,
+      "emptied": 0,
+      "plus25": {
+        "mean": 354.8685,
+        "changed": 1011,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/buried_treasure",
+      "scenario": "base",
+      "mean": 135.8729,
+      "planned": 124.6561,
+      "p95": 193.25,
+      "planned95": 140,
+      "changed": 878,
+      "over": 878,
+      "protectedOver": 0,
+      "protectedSamples": 2048,
+      "emptied": 0,
+      "plus25": {
+        "mean": 133.4491,
+        "changed": 249,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/desert_pyramid",
+      "scenario": "base",
+      "mean": 73.9716,
+      "planned": 69.9349,
+      "p95": 128,
+      "planned95": 100,
+      "changed": 362,
+      "over": 362,
+      "protectedOver": 0,
+      "protectedSamples": 643,
+      "emptied": 0,
+      "plus25": {
+        "mean": 72.7295,
+        "changed": 127,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/end_city_treasure",
+      "scenario": "base",
+      "mean": 141.6964,
+      "planned": 131.8662,
+      "p95": 255.5,
+      "planned95": 190,
+      "changed": 447,
+      "over": 447,
+      "protectedOver": 0,
+      "protectedSamples": 133,
+      "emptied": 0,
+      "plus25": {
+        "mean": 138.7074,
+        "changed": 160,
+        "emptied": 0
+      },
+      "astral": {
+        "starHit": 616,
+        "starHitAfter": 604,
+        "stars": 1675,
+        "starsAfter": 1519
+      }
+    },
+    {
+      "id": "minecraft:chests/igloo_chest",
+      "scenario": "base",
+      "mean": 34.3193,
+      "planned": 31.6425,
+      "p95": 62,
+      "planned95": 44,
+      "changed": 428,
+      "over": 428,
+      "protectedOver": 0,
+      "protectedSamples": 402,
+      "emptied": 0,
+      "plus25": {
+        "mean": 33.3333,
+        "changed": 182,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/jungle_temple",
+      "scenario": "base",
+      "mean": 65.2249,
+      "planned": 62.0527,
+      "p95": 125.25,
+      "planned95": 100,
+      "changed": 277,
+      "over": 277,
+      "protectedOver": 0,
+      "protectedSamples": 954,
+      "emptied": 0,
+      "plus25": {
+        "mean": 64.2467,
+        "changed": 104,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/nether_bridge",
+      "scenario": "base",
+      "mean": 94.8269,
+      "planned": 89.2634,
+      "p95": 161.5,
+      "planned95": 125,
+      "changed": 402,
+      "over": 402,
+      "protectedOver": 0,
+      "protectedSamples": 153,
+      "emptied": 0,
+      "plus25": {
+        "mean": 93.2532,
+        "changed": 128,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/pillager_outpost",
+      "scenario": "base",
+      "mean": 50.1262,
+      "planned": 50.1184,
+      "p95": 76.5,
+      "planned95": 76.5,
+      "changed": 2,
+      "over": 2,
+      "protectedOver": 0,
+      "protectedSamples": 1459,
+      "emptied": 0,
+      "plus25": {
+        "mean": 50.1262,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/ruined_portal",
+      "scenario": "base",
+      "mean": 111.8278,
+      "planned": 85.3937,
+      "p95": 185.25,
+      "planned95": 94,
+      "changed": 1296,
+      "over": 1296,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 97.528,
+        "changed": 845,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/shipwreck_map",
+      "scenario": "base",
+      "mean": 52.1902,
+      "planned": 51.584,
+      "p95": 84,
+      "planned95": 81,
+      "changed": 98,
+      "over": 98,
+      "protectedOver": 7,
+      "protectedSamples": 2048,
+      "emptied": 0,
+      "plus25": {
+        "mean": 52.1309,
+        "changed": 9,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/shipwreck_supply",
+      "scenario": "no_literature",
+      "mean": 54.1581,
+      "planned": 52.7341,
+      "p95": 94.75,
+      "planned95": 84,
+      "changed": 206,
+      "over": 206,
+      "protectedOver": 0,
+      "protectedSamples": 355,
+      "emptied": 0,
+      "plus25": {
+        "mean": 53.929,
+        "changed": 53,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/shipwreck_supply",
+      "scenario": "literature",
+      "mean": 55.5089,
+      "planned": 54.0203,
+      "p95": 93.75,
+      "planned95": 84,
+      "changed": 231,
+      "over": 231,
+      "protectedOver": 0,
+      "protectedSamples": 667,
+      "emptied": 0,
+      "plus25": {
+        "mean": 55.2013,
+        "changed": 43,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/shipwreck_treasure",
+      "scenario": "base",
+      "mean": 91.2195,
+      "planned": 89.8207,
+      "p95": 149.1111,
+      "planned95": 139.7778,
+      "changed": 159,
+      "over": 159,
+      "protectedOver": 0,
+      "protectedSamples": 344,
+      "emptied": 0,
+      "plus25": {
+        "mean": 91.0826,
+        "changed": 18,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/simple_dungeon",
+      "scenario": "base",
+      "mean": 69.7831,
+      "planned": 63.4431,
+      "p95": 125,
+      "planned95": 84,
+      "changed": 537,
+      "over": 537,
+      "protectedOver": 0,
+      "protectedSamples": 1083,
+      "emptied": 0,
+      "plus25": {
+        "mean": 67.3759,
+        "changed": 241,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/stronghold_corridor",
+      "scenario": "base",
+      "mean": 47.4341,
+      "planned": 46.9707,
+      "p95": 88,
+      "planned95": 86.25,
+      "changed": 49,
+      "over": 49,
+      "protectedOver": 0,
+      "protectedSamples": 611,
+      "emptied": 0,
+      "plus25": {
+        "mean": 47.3656,
+        "changed": 8,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/stronghold_crossing",
+      "scenario": "base",
+      "mean": 36.0833,
+      "planned": 36.0676,
+      "p95": 68.5,
+      "planned95": 68.5,
+      "changed": 3,
+      "over": 3,
+      "protectedOver": 0,
+      "protectedSamples": 395,
+      "emptied": 0,
+      "plus25": {
+        "mean": 36.0833,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/stronghold_library",
+      "scenario": "base",
+      "mean": 60.002,
+      "planned": 59.8247,
+      "p95": 90,
+      "planned95": 90,
+      "changed": 31,
+      "over": 31,
+      "protectedOver": 0,
+      "protectedSamples": 2048,
+      "emptied": 0,
+      "plus25": {
+        "mean": 59.9917,
+        "changed": 2,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/underwater_ruin_big",
+      "scenario": "base",
+      "mean": 37.7833,
+      "planned": 37.7618,
+      "p95": 64,
+      "planned95": 64,
+      "changed": 11,
+      "over": 11,
+      "protectedOver": 0,
+      "protectedSamples": 1088,
+      "emptied": 0,
+      "plus25": {
+        "mean": 37.7833,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/underwater_ruin_small",
+      "scenario": "base",
+      "mean": 38.2711,
+      "planned": 38.193,
+      "p95": 67,
+      "planned95": 67,
+      "changed": 17,
+      "over": 17,
+      "protectedOver": 0,
+      "protectedSamples": 1101,
+      "emptied": 0,
+      "plus25": {
+        "mean": 38.2711,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_armorer",
+      "scenario": "base",
+      "mean": 19.8413,
+      "planned": 18.9443,
+      "p95": 47,
+      "planned95": 42,
+      "changed": 131,
+      "over": 131,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 19.6973,
+        "changed": 32,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_butcher",
+      "scenario": "base",
+      "mean": 7.0259,
+      "planned": 7.0259,
+      "p95": 14,
+      "planned95": 14,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 7.0259,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_cartographer",
+      "scenario": "base",
+      "mean": 12.1305,
+      "planned": 12.0626,
+      "p95": 31,
+      "planned95": 31,
+      "changed": 27,
+      "over": 27,
+      "protectedOver": 0,
+      "protectedSamples": 960,
+      "emptied": 0,
+      "plus25": {
+        "mean": 12.0934,
+        "changed": 3,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_desert_house",
+      "scenario": "base",
+      "mean": 13.3695,
+      "planned": 13.3523,
+      "p95": 28,
+      "planned95": 28,
+      "changed": 7,
+      "over": 7,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 13.3695,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_fisher",
+      "scenario": "base",
+      "mean": 6.6199,
+      "planned": 6.6199,
+      "p95": 15.5,
+      "planned95": 15.5,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 6.6199,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_fletcher",
+      "scenario": "base",
+      "mean": 3.2593,
+      "planned": 3.2593,
+      "p95": 8.75,
+      "planned95": 8.75,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 3.2593,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_mason",
+      "scenario": "base",
+      "mean": 4.5332,
+      "planned": 4.5332,
+      "p95": 11.5,
+      "planned95": 11.5,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 4.5332,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_plains_house",
+      "scenario": "base",
+      "mean": 12.51,
+      "planned": 12.4656,
+      "p95": 31.5,
+      "planned95": 31.5,
+      "changed": 12,
+      "over": 12,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 12.5002,
+        "changed": 3,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_savanna_house",
+      "scenario": "base",
+      "mean": 9.5864,
+      "planned": 9.5613,
+      "p95": 29,
+      "planned95": 29,
+      "changed": 9,
+      "over": 9,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 9.5864,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_shepherd",
+      "scenario": "base",
+      "mean": 10.3418,
+      "planned": 10.3418,
+      "p95": 22,
+      "planned95": 22,
+      "changed": 0,
+      "over": 0,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 10.3418,
+        "changed": 0,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_snowy_house",
+      "scenario": "base",
+      "mean": 13.3994,
+      "planned": 13.3662,
+      "p95": 27.5,
+      "planned95": 27.5,
+      "changed": 6,
+      "over": 6,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 13.3911,
+        "changed": 2,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_taiga_house",
+      "scenario": "base",
+      "mean": 14.1171,
+      "planned": 14.0809,
+      "p95": 31.5,
+      "planned95": 31.5,
+      "changed": 11,
+      "over": 11,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 14.1129,
+        "changed": 3,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_tannery",
+      "scenario": "base",
+      "mean": 15.0747,
+      "planned": 15.0132,
+      "p95": 33,
+      "planned95": 33,
+      "changed": 15,
+      "over": 15,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 15.0698,
+        "changed": 2,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_temple",
+      "scenario": "base",
+      "mean": 26.4951,
+      "planned": 25.373,
+      "p95": 53,
+      "planned95": 44,
+      "changed": 233,
+      "over": 233,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 26.1899,
+        "changed": 79,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_toolsmith",
+      "scenario": "base",
+      "mean": 22.6088,
+      "planned": 21.6903,
+      "p95": 49.5,
+      "planned95": 43.5,
+      "changed": 178,
+      "over": 178,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 22.3241,
+        "changed": 55,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/village/village_weaponsmith",
+      "scenario": "base",
+      "mean": 62.8456,
+      "planned": 37.6808,
+      "p95": 120.5,
+      "planned95": 44,
+      "changed": 1397,
+      "over": 1397,
+      "protectedOver": 0,
+      "protectedSamples": 0,
+      "emptied": 0,
+      "plus25": {
+        "mean": 44.2343,
+        "changed": 1125,
+        "emptied": 0
+      }
+    },
+    {
+      "id": "minecraft:chests/woodland_mansion",
+      "scenario": "base",
+      "mean": 69.0342,
+      "planned": 68.6748,
+      "p95": 133.5,
+      "planned95": 132,
+      "changed": 32,
+      "over": 32,
+      "protectedOver": 0,
+      "protectedSamples": 1538,
+      "emptied": 0,
+      "plus25": {
+        "mean": 68.9985,
+        "changed": 4,
+        "emptied": 0
+      }
+    }
+  ]
+}

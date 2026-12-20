@@ -1,0 +1,1164 @@
+{
+  "schema": 1,
+  "provisional": {
+    "minecraft:acacia_log": 1,
+    "minecraft:acacia_sapling": 0.5,
+    "minecraft:amethyst_shard": 1,
+    "minecraft:bell": 12,
+    "minecraft:birch_log": 1,
+    "minecraft:black_wool": 1,
+    "minecraft:blue_ice": 4,
+    "minecraft:bone_block": 2,
+    "minecraft:brown_wool": 1,
+    "minecraft:candle": 0.5,
+    "minecraft:chain": 5,
+    "minecraft:cooked_porkchop": 2,
+    "minecraft:crimson_fungus": 0.5,
+    "minecraft:crimson_nylium": 1,
+    "minecraft:crimson_roots": 0.25,
+    "minecraft:dark_oak_log": 1,
+    "minecraft:disc_fragment_5": 4,
+    "minecraft:echo_shard": 8,
+    "minecraft:egg": 0.5,
+    "minecraft:fern": 0.25,
+    "minecraft:fire_charge": 1,
+    "minecraft:fishing_rod": 2,
+    "minecraft:flower_pot": 1,
+    "minecraft:furnace": 1,
+    "minecraft:glowstone": 2,
+    "minecraft:goat_horn": 4,
+    "minecraft:golden_hoe": 12,
+    "minecraft:grass": 0.25,
+    "minecraft:gray_wool": 1,
+    "minecraft:heart_of_the_sea": 16,
+    "minecraft:jungle_log": 1,
+    "minecraft:large_fern": 0.25,
+    "minecraft:light_gray_wool": 1,
+    "minecraft:light_weighted_pressure_plate": 12,
+    "minecraft:lodestone": 40,
+    "minecraft:mangrove_log": 1,
+    "minecraft:moss_block": 0.5,
+    "minecraft:oak_log": 1,
+    "minecraft:oak_planks": 0.25,
+    "minecraft:packed_ice": 1,
+    "minecraft:piglin_banner_pattern": 6,
+    "minecraft:poisonous_potato": 0.25,
+    "minecraft:prismarine_crystals": 1,
+    "minecraft:pumpkin": 0.5,
+    "minecraft:sculk": 1,
+    "minecraft:sculk_catalyst": 6,
+    "minecraft:sculk_sensor": 4,
+    "minecraft:sentry_armor_trim_smithing_template": 8,
+    "minecraft:shears": 8,
+    "minecraft:silence_armor_trim_smithing_template": 16,
+    "minecraft:smooth_stone": 0.5,
+    "minecraft:snow_block": 0.25,
+    "minecraft:snowball": 0.25,
+    "minecraft:soul_sand": 1,
+    "minecraft:soul_torch": 0.5,
+    "minecraft:spruce_log": 1,
+    "minecraft:spruce_sapling": 0.5,
+    "minecraft:spruce_sign": 1,
+    "minecraft:stone_axe": 1,
+    "minecraft:stone_bricks": 0.5,
+    "minecraft:stone_pickaxe": 1,
+    "minecraft:sweet_berries": 0.5,
+    "minecraft:tall_grass": 0.25,
+    "minecraft:tripwire_hook": 1,
+    "minecraft:ward_armor_trim_smithing_template": 8,
+    "minecraft:wild_armor_trim_smithing_template": 8,
+    "minecraft:wooden_axe": 0.5,
+    "minecraft:wooden_pickaxe": 0.5,
+    "minecraft:yellow_dye": 0.5
+  },
+  "baselines": [
+    {
+      "id": "minecraft:chests/simple_dungeon",
+      "before": 51.391085,
+      "completeBase": 51.391085,
+      "newItems": 0
+    },
+    {
+      "id": "minecraft:chests/abandoned_mineshaft",
+      "before": 37.800604,
+      "completeBase": 61.858767,
+      "newItems": 6
+    },
+    {
+      "id": "minecraft:chests/desert_pyramid",
+      "before": 58.59379,
+      "completeBase": 58.59379,
+      "newItems": 0
+    },
+    {
+      "id": "minecraft:chests/stronghold_library",
+      "before": 49.801282,
+      "completeBase": 57.801282,
+      "newItems": 1
+    },
+    {
+      "id": "minecraft:chests/nether_bridge",
+      "before": 59.519815,
+      "completeBase": 59.519815,
+      "newItems": 0
+    },
+    {
+      "id": "minecraft:chests/bastion_treasure",
+      "before": 205.840046,
+      "completeBase": 363.036871,
+      "newItems": 10
+    },
+    {
+      "id": "minecraft:chests/end_city_treasure",
+      "before": 98.90913,
+      "completeBase": 98.90913,
+      "newItems": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "expedition:city_wrappers/lostcities/chests/lostcitychest",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 61.572706,
+          "distinct": 11,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/lostcities/chests/raildungeonchest",
+      "profile": "rail",
+      "limit": 130,
+      "scenarios": [
+        {
+          "mean": 95.125,
+          "distinct": 11,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/buried_treasure",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 140.68787,
+          "distinct": 19,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/desert_pyramid",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 64.40179,
+          "distinct": 43,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 104.71713,
+          "distinct": 47,
+          "watch": [
+            {
+              "id": "enigmaticlegacy:astral_dust",
+              "expected": 0.78317,
+              "chance": 0.29146
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/igloo_chest",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 35.673584,
+          "distinct": 32,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/jungle_temple",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 62.642199,
+          "distinct": 39,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/jungle_temple_dispenser",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 9.183,
+          "distinct": 8,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/pillager_outpost",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 49.535699,
+          "distinct": 36,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/shipwreck_supply",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 52.472096,
+          "distinct": 41,
+          "watch": []
+        },
+        {
+          "mean": 53.672096,
+          "distinct": 42,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/shipwreck_treasure",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 97.100866,
+          "distinct": 16,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/simple_dungeon",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 57.199085,
+          "distinct": 49,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/spawn_bonus_chest",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 17.189929,
+          "distinct": 23,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/stronghold_corridor",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 36.759894,
+          "distinct": 45,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/stronghold_crossing",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 37.669168,
+          "distinct": 33,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/stronghold_library",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 63.609282,
+          "distinct": 15,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/underwater_ruin_big",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 38.17533,
+          "distinct": 35,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/underwater_ruin_small",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 37.867409,
+          "distinct": 34,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_armorer",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 20.285273,
+          "distinct": 11,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_butcher",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 12.879429,
+          "distinct": 13,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_cartographer",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 12.3705,
+          "distinct": 12,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_desert_house",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 18.908694,
+          "distinct": 15,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_fisher",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 12.489818,
+          "distinct": 14,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_fletcher",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 9.06887,
+          "distinct": 13,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_mason",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 10.423385,
+          "distinct": 15,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_plains_house",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 18.103058,
+          "distinct": 17,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_savanna_house",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 15.403109,
+          "distinct": 17,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_shepherd",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 16.242783,
+          "distinct": 15,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_snowy_house",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 19.506113,
+          "distinct": 17,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_taiga_house",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 20.253988,
+          "distinct": 19,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_tannery",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 15.65175,
+          "distinct": 15,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_temple",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 32.193965,
+          "distinct": 15,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_toolsmith",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 25.628755,
+          "distinct": 14,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/village/village_weaponsmith",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 38.471564,
+          "distinct": 23,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "expedition:city_wrappers/minecraft/chests/woodland_mansion",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 63.607105,
+          "distinct": 48,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "lostcities:chests/lostcitychest",
+      "profile": "city",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 55.764706,
+          "distinct": 4,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "lostcities:chests/raildungeonchest",
+      "profile": "rail",
+      "limit": 130,
+      "scenarios": [
+        {
+          "mean": 84,
+          "distinct": 5,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/abandoned_mineshaft",
+      "profile": "field",
+      "limit": 84,
+      "scenarios": [
+        {
+          "mean": 61.858767,
+          "distinct": 39,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/ancient_city",
+      "profile": "deep",
+      "limit": 155,
+      "scenarios": [
+        {
+          "mean": 56.610174,
+          "distinct": 28,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/ancient_city_ice_box",
+      "profile": "deep",
+      "limit": 155,
+      "scenarios": [
+        {
+          "mean": 25.277778,
+          "distinct": 5,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/bastion_bridge",
+      "profile": "bastion",
+      "limit": 170,
+      "scenarios": [
+        {
+          "mean": 127.367136,
+          "distinct": 39,
+          "watch": [
+            {
+              "id": "minecraft:netherite_upgrade_smithing_template",
+              "expected": 0.1,
+              "chance": 0.1
+            },
+            {
+              "id": "silentgear:crimson_steel_ingot",
+              "expected": 0.014151,
+              "chance": 0.014106
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/bastion_hoglin_stable",
+      "profile": "bastion",
+      "limit": 170,
+      "scenarios": [
+        {
+          "mean": 83.48563,
+          "distinct": 36,
+          "watch": [
+            {
+              "id": "minecraft:netherite_scrap",
+              "expected": 0.08,
+              "chance": 0.08
+            },
+            {
+              "id": "minecraft:ancient_debris",
+              "expected": 0.22,
+              "chance": 0.17
+            },
+            {
+              "id": "minecraft:netherite_upgrade_smithing_template",
+              "expected": 0.1,
+              "chance": 0.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/bastion_other",
+      "profile": "bastion",
+      "limit": 170,
+      "scenarios": [
+        {
+          "mean": 115.061321,
+          "distinct": 49,
+          "watch": [
+            {
+              "id": "minecraft:ancient_debris",
+              "expected": 0.134831,
+              "chance": 0.134831
+            },
+            {
+              "id": "minecraft:netherite_scrap",
+              "expected": 0.044944,
+              "chance": 0.044944
+            },
+            {
+              "id": "minecraft:netherite_upgrade_smithing_template",
+              "expected": 0.1,
+              "chance": 0.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/bastion_treasure",
+      "profile": "vault",
+      "limit": 320,
+      "scenarios": [
+        {
+          "mean": 363.036871,
+          "distinct": 29,
+          "watch": [
+            {
+              "id": "minecraft:netherite_ingot",
+              "expected": 0.45,
+              "chance": 0.385875
+            },
+            {
+              "id": "minecraft:ancient_debris",
+              "expected": 0.54,
+              "chance": 0.363944
+            },
+            {
+              "id": "minecraft:netherite_scrap",
+              "expected": 0.24,
+              "chance": 0.221312
+            },
+            {
+              "id": "minecraft:netherite_upgrade_smithing_template",
+              "expected": 1,
+              "chance": 1
+            },
+            {
+              "id": "silentgear:crimson_steel_dust",
+              "expected": 0.214286,
+              "chance": 0.142857
+            },
+            {
+              "id": "silentgear:crimson_steel_ingot",
+              "expected": 0.014151,
+              "chance": 0.014106
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/buried_treasure",
+      "profile": "cache",
+      "limit": 140,
+      "scenarios": [
+        {
+          "mean": 134.87987,
+          "distinct": 13,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/desert_pyramid",
+      "profile": "guarded",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 58.59379,
+          "distinct": 38,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/end_city_treasure",
+      "profile": "end",
+      "limit": 190,
+      "scenarios": [
+        {
+          "mean": 98.90913,
+          "distinct": 41,
+          "watch": [
+            {
+              "id": "enigmaticlegacy:astral_dust",
+              "expected": 0.78317,
+              "chance": 0.29146
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/igloo_chest",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 29.865584,
+          "distinct": 25,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/jungle_temple",
+      "profile": "guarded",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 56.834199,
+          "distinct": 33,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/nether_bridge",
+      "profile": "fortress",
+      "limit": 125,
+      "scenarios": [
+        {
+          "mean": 59.519815,
+          "distinct": 31,
+          "watch": [
+            {
+              "id": "silentgear:crimson_steel_ingot",
+              "expected": 0.014151,
+              "chance": 0.014106
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/pillager_outpost",
+      "profile": "guarded",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 43.727699,
+          "distinct": 30,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/ruined_portal",
+      "profile": "ruin",
+      "limit": 94,
+      "scenarios": [
+        {
+          "mean": 65.466136,
+          "distinct": 40,
+          "watch": [
+            {
+              "id": "silentgear:crimson_steel_ingot",
+              "expected": 0.014151,
+              "chance": 0.014106
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/shipwreck_map",
+      "profile": "field",
+      "limit": 84,
+      "scenarios": [
+        {
+          "mean": 48.372807,
+          "distinct": 10,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/shipwreck_supply",
+      "profile": "field",
+      "limit": 84,
+      "scenarios": [
+        {
+          "mean": 46.664096,
+          "distinct": 35,
+          "watch": []
+        },
+        {
+          "mean": 47.864096,
+          "distinct": 36,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/shipwreck_treasure",
+      "profile": "cache",
+      "limit": 140,
+      "scenarios": [
+        {
+          "mean": 91.292866,
+          "distinct": 10,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/simple_dungeon",
+      "profile": "field",
+      "limit": 84,
+      "scenarios": [
+        {
+          "mean": 51.391085,
+          "distinct": 44,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/stronghold_corridor",
+      "profile": "guarded",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 30.951894,
+          "distinct": 39,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/stronghold_crossing",
+      "profile": "guarded",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 31.861168,
+          "distinct": 27,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/stronghold_library",
+      "profile": "guarded",
+      "limit": 100,
+      "scenarios": [
+        {
+          "mean": 57.801282,
+          "distinct": 8,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/underwater_ruin_big",
+      "profile": "field",
+      "limit": 84,
+      "scenarios": [
+        {
+          "mean": 32.36733,
+          "distinct": 28,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/underwater_ruin_small",
+      "profile": "field",
+      "limit": 84,
+      "scenarios": [
+        {
+          "mean": 32.059409,
+          "distinct": 27,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_armorer",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 14.477273,
+          "distinct": 5,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_butcher",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 7.071429,
+          "distinct": 6,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_cartographer",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 6.5625,
+          "distinct": 5,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_desert_house",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 13.100694,
+          "distinct": 8,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_fisher",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 6.681818,
+          "distinct": 7,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_fletcher",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 3.26087,
+          "distinct": 6,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_mason",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 4.615385,
+          "distinct": 8,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_plains_house",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 12.295058,
+          "distinct": 10,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_savanna_house",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 9.595109,
+          "distinct": 10,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_shepherd",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 10.434783,
+          "distinct": 8,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_snowy_house",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 13.698113,
+          "distinct": 10,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_taiga_house",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 14.445988,
+          "distinct": 12,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_tannery",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 9.84375,
+          "distinct": 8,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_temple",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 26.385965,
+          "distinct": 8,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_toolsmith",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 19.820755,
+          "distinct": 8,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_weaponsmith",
+      "profile": "village",
+      "limit": 44,
+      "scenarios": [
+        {
+          "mean": 32.663564,
+          "distinct": 17,
+          "watch": []
+        }
+      ]
+    },
+    {
+      "id": "minecraft:chests/woodland_mansion",
+      "profile": "deep",
+      "limit": 155,
+      "scenarios": [
+        {
+          "mean": 57.799105,
+          "distinct": 43,
+          "watch": []
+        }
+      ]
+    }
+  ]
+}

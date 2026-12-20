@@ -18,7 +18,7 @@ final class GoodsFill {
     private final Usage held;
     private final int removed,nuggets,restricted;
 
-    private static Offer quote(int tier,ItemStack stack,boolean extended) {
+    static Offer quote(int tier,ItemStack stack,boolean extended) {
         String id=Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"");
         return quote(tier,id,stack.getTag(),extended,key->{
             var name=ResourceLocation.tryParse(key);

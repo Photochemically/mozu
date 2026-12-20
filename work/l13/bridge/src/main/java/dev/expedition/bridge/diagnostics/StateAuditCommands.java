@@ -124,6 +124,10 @@ public final class StateAuditCommands {
                     report.getAsJsonArray("limitations").add("harvestInspection samples loaded blocks only. Changes may reflect mining or weathering. Unloaded examples are inconclusive.");
                 report.getAsJsonArray("limitations").add("buildingLoot is a first-fill ledger, not inventory. Debits include reservations. Only tiers tracks confirmed delivery and low-tier rejections.");
             }
+            if(id==null) {
+                report.add("exteriorLoot",dev.expedition.bridge.content.wda.ExteriorFill.snapshot(server));
+                report.getAsJsonArray("limitations").add("exteriorLoot covers individually enrolled physical containers only. no_player does not identify a device. Only FINAL has a measured charge.");
+            }
             report.add("cageWatch",CageWatch.snapshot(server,id));
             report.add("pocketSpawnWindow",PocketSpawnWatch.snapshot(server,id));
             report.addProperty("capturedAtUtc",java.time.Instant.now().toString());report.addProperty("gameTime",server.overworld().getGameTime());

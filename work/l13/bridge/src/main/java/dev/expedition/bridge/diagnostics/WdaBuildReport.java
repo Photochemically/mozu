@@ -9,6 +9,9 @@ import java.util.*;
 
 /** Bounded per-stage measurements, not a build journal, progress percentage or acceptance verdict. */
 public final class WdaBuildReport {
+    public enum Delay { OPEN, HOPPER_TICK, HOPPER_PICKUP, INSERT, EXTRACT }
+    private final long[] delayed=new long[Delay.values().length];
+    public void deferred(Delay reason){delayed[reason.ordinal()]++;}
     private record Slice(String stage,long start,long budget){}
     private static final class Timing {
         long samples,total,max,overBudget,budget;
@@ -163,6 +166,9 @@ public final class WdaBuildReport {
     }
     public JsonObject snapshot(long now) {
         var root=identity.deepCopy();root.addProperty("state",state);root.addProperty("stage",stage);
+        var waits=new JsonObject();
+        for(var reason:Delay.values())waits.addProperty(reason.name().toLowerCase(Locale.ROOT),delayed[reason.ordinal()]);
+        root.add("deferredInventoryCalls",waits);
         if(finished!=null)root.addProperty("portalPhaseAtFinish",portalPhase);
         root.addProperty("elapsedMilliseconds",((finished==null?now:finished)-started)/1_000_000.0);
         if(failure!=null)root.addProperty("failure",failure);root.add("progress",progress.deepCopy());
