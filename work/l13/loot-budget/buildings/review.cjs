@@ -1,0 +1,56 @@
+'use strict';
+// Evidence inventory only. Do not infer an equipment change, full inventory or player ownership from a total.
+const {verify,compare}=require('../exterior/verify.cjs');
+const fs=require('node:fs');
+function review(first,last){
+  const comparison=last?compare(first,last):null;
+  const after=comparison?comparison.after:verify(first);
+  const prior=new Map((last?first.exteriorLoot:[]).map(r=>[r.sample,r]));
+  const input=(last||first).exteriorLoot.filter(r=>r.building);
+  const byGrade={},bySource={},groups=after.buildings||[];
+  const evidence={final:0,unchangedFinal:0,player:0,noPlayer:0,cart:0,partialSlots:0,protectedOver:0,
+    conversions:0,gems:0,extras:0,restorePlanned:0,blockPlanned:0,restoreInSettlement:0,blockInSettlement:0,
+    ambiguous:0,unpriced:0,watch:0};
+  for(const r of input){
+    const b=r.building,key=r.mode+' '+b.grade;
+    const g=byGrade[key]??={sites:0,final:0,allowed36:0,raw36:0,planned36:0,paid36:0,asked36:0,granted36:0,paidBonus36:0};
+    g.sites++;
+    if(r.state!=='FINAL')continue;
+    const summary=r.host+' '+b.family+' '+r.mode;
+    bySource[summary]=(bySource[summary]||0)+1;
+    g.final++;evidence.final++;
+    for(const k of ['raw36','planned36','paid36'])g[k]+=r[k];
+    for(const k of ['allowed36','asked36','granted36','paidBonus36'])g[k]+=b[k];
+    if(prior.get(r.sample)?.state==='FINAL')evidence.unchangedFinal++;
+    evidence[r.access==='player'?'player':'noPlayer']++;
+    if(r.kind==='cart')evidence.cart++;
+    if(r.paid36<r.held36)evidence.partialSlots++;
+    if(r.protected36>b.allowed36)evidence.protectedOver++;
+    for(const k of ['conversions','gems','extras','ambiguous'])evidence[k]+=b[k];
+    evidence.unpriced+=r.unpriced;evidence.watch+=r.watch;
+    evidence.restorePlanned+=b.wouldRestore;evidence.blockPlanned+=b.wouldBlock;
+    if(r.mode==='SETTLE'){
+      evidence.restoreInSettlement+=b.wouldRestore;evidence.blockInSettlement+=b.wouldBlock;
+    }
+  }
+  const gaps=[];
+  if(!groups.length)gaps.push('noBuildings');
+  for(const mode of ['SURVEY','SETTLE'])if(!input.some(r=>r.mode===mode&&r.state==='FINAL'))gaps.push(mode);
+  for(let i=1;i<=5;i++)if(!input.some(r=>r.building.grade===i&&r.state==='FINAL'))gaps.push('grade'+i);
+  for(const k of ['unchangedFinal','player','noPlayer','cart','conversions','extras','gems','restoreInSettlement','blockInSettlement'])
+    if(!evidence[k])gaps.push(k);
+  const count=k=>groups.reduce((sum,g)=>sum+g[k],0);
+  const pending=count('pending'),held=count('held');
+  return {buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
+    pending,held,missingPendingAllScopes:comparison?.missingPending??null,evidence,gaps,byGrade,bySource};
+}
+if(require.main===module){
+  try{
+    const files=process.argv.slice(2);
+    if(![1,2].includes(files.length))throw Error('请输入一到两份同档全量快照');
+    const summary=review(...files.map(f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))));
+    console.log(JSON.stringify(summary,null,2));
+    if(!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous)process.exitCode=2;
+  }catch(e){console.error(e.code==='ERR_ASSERTION'?e.message:'请核对文件与外部建筑快照版本');process.exitCode=1}
+}
+module.exports={review};

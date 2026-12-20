@@ -29,7 +29,7 @@ public final class LootProbe {
     }
     private static String signed(ServerLevel level,RandomizableContainerBlockEntity box) {
         if(!TechSupplies.DIMENSION.equals(level.dimension().location().toString()))
-            return ExteriorFill.probeOwner(level,box).name();
+            return ExteriorFill.probeOwner(level,box);
         var saved=box.saveWithoutMetadata();
         var data=saved.getCompound("ForgeData");
         var source=data.getCompound(GemLedger.MARK);

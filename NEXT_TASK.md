@@ -8,7 +8,7 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 
 [设备、漏斗及双箱](work/l13/loot-budget/automation/REPORT.md#field)随新强盗塔、风车或飞艇合测。先看建造报告里的 `deferredInventoryCalls` 和实例快照 `buildingLoot.access`，再分开测容量、模拟读取、插入、比较器和真实搬运。核对每半签发、首开、实付与重载。预装钻石只读，不从流向推断玩家取得。
 
-[外部试验](work/l13/loot-budget/exterior/REPORT.md#field)先在同一开发世界逐箱登记，不需要打开正式入口。优先矿井运输矿车、城市包装和堡垒宝藏。用 `/expedition audit snapshot` 全量快照和 `exterior/verify.cjs` 对照调查、结算与重载。下一步按场景核对已用旧箱、满槽、城市场景星尘、神化注入和移动矿车的结果，评估村庄、城市藏宝和堡垒宝藏过严风险，研究可靠的建筑级归组，继续低频合测。
+[外部单箱](work/l13/loot-budget/exterior/REPORT.md#field)与[建筑分组](work/l13/loot-budget/buildings/REPORT.md#field)已具备合测条件。沿用下次计划，当前先不开游戏。找未开启的城市多层建筑和堡垒，预览同栋与邻楼，分开登记调查、结算两组。检查玩家和漏斗首开、预留与实付、神化原装备恢复及追加物品、重载不重复。全量快照交给 `exterior/verify.cjs` 和 `buildings/review.cjs`。有余力再查矿车、满槽、多人及普通地牢回退。下一步离线继续核查其他全局修改器、城市高价值子表与矿车搬运边界，评估无结构起点的来源。不以本轮试算直接启用全局规则。
 
 2026-12-18 [指南与进度修正](PROGRESS.md#zh-guide-20261218)已构建，未部署。并入下次隔离合测，不单独开游戏。核对简中书页是否截断，已有旧指南的玩家只补发新版一次。用未完成初期加工的角色仅获得四种工件中的一种，检查进度与一次性奖励，重登不再奖励。JEI 检查见下方合测第 5 项。
 

@@ -89,10 +89,20 @@ final class TechSupplyWeave {
         }
         if(vehicleFills!=1)throw new AssertionError("Missing chest vehicle fill");
         System.out.println("Verified exterior settlement: per-context hold, chest vehicle and both native exits");
+        verifyTracking(node,fill,ctx);
         if(!named) {
+            for(String modifier:java.util.List.of("AffixConvertLootModifier","AffixLootModifier")) {
+                String path="dev.shadowsoffire.apotheosis.adventure.loot."+modifier;
+                var transformed=provider.getClassNode(path,false);
+                if(!tx.transformClass(env,path,transformed))throw new AssertionError("Missing transform: "+modifier);
+                if(modifier.equals("AffixLootModifier"))verifyAppend(transformed,"expedition$extraAdded");
+                else verifyConversion(transformed);
+            }
             var modName="dev.shadowsoffire.apotheosis.adventure.loot.GemLootModifier";
             var mod=provider.getClassNode(modName,false);
             if(!tx.transformClass(env,modName,mod))throw new AssertionError("No Apotheosis transformation");
+            verifyAppend(mod,"expedition$gemAdded");
+            System.out.println("Verified building affix conversion, extra equipment and gem origins on pinned Apotheosis");
             int adds=0,origins=0,bound=0;
             for(var m:mod.methods) {
                 boolean capture=m.name.endsWith("expedition$gemAdded");
@@ -143,6 +153,67 @@ final class TechSupplyWeave {
         }
         if(!reads || !writes)throw new AssertionError("Missing ForgeData persistence");
         System.out.println("Verified tech supplies "+(named?"named":"SRG")+": pending guard, hopper tick/pickup, clear before fill, normal and overflow hooks");
+    }
+
+    private static final String TRACE="dev/expedition/bridge/content/wda/ApoTrace";
+    private static void verifyTracking(ClassNode table,String fill,ClassNode ctx)throws Exception {
+        if(!ctx.interfaces.contains(TRACE+"$Scope") ||
+                ctx.methods.stream().filter(m->m.name.equals("expedition$trace")).count()!=2)
+            throw new AssertionError("Missing building context");
+        int begins=0,rolls=0;
+        for(var op:table.methods.stream().filter(m->m.name.equals(fill)).findFirst().orElseThrow().instructions)
+            if(op instanceof MethodInsnNode c) {
+                if(c.name.endsWith("expedition$beginRoll"))begins++;
+                if(c.owner.equals(table.name) && c.desc.endsWith("LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;")) {
+                    if(begins!=1)throw new AssertionError("Record before generating items");
+                    rolls++;
+                }
+            }
+        if(begins!=1 || rolls!=1)throw new AssertionError("Unexpected roll count");
+        delegates(table,"expedition$beginRoll","begin");
+    }
+    private static void delegates(ClassNode owner,String suffix,String target)throws Exception {
+        var m=owner.methods.stream().filter(a->a.name.endsWith(suffix)).findFirst().orElseThrow();
+        new Analyzer<BasicValue>(new BasicVerifier()).analyze(owner.name,m);
+        int calls=0;
+        for(var op:m.instructions)if(op instanceof MethodInsnNode c && c.owner.equals(TRACE) && c.name.equals(target))calls++;
+        if(calls!=1)throw new AssertionError("Wrong capture "+target);
+    }
+    private static MethodNode apply(ClassNode node)throws Exception {
+        var method=node.methods.stream().filter(m->m.name.equals("doApply")).findFirst().orElseThrow();
+        new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,method);
+        return method;
+    }
+    private static void verifyConversion(ClassNode mod)throws Exception {
+        int starts=0,edits=0,ends=0,returns=0;
+        for(var op:apply(mod).instructions) {
+            if(op instanceof MethodInsnNode c) {
+                if(c.name.endsWith("expedition$conversionStart"))starts++;
+                if(c.name.equals("createLootItem") && c.owner.endsWith("/LootController")) {
+                    if(starts!=1)throw new AssertionError("Missing pre-conversion state");
+                    edits++;
+                }
+                if(c.name.endsWith("expedition$conversionEnd"))ends++;
+            }
+            if(op.getOpcode()==Opcodes.ARETURN) {
+                if(++returns!=ends)throw new AssertionError("Missing completion on modifier exit");
+            }
+        }
+        if(starts!=1 || edits!=1 || ends<1 || ends!=returns)throw new AssertionError("Modifier changed");
+        delegates(mod,"expedition$conversionStart","original");
+        delegates(mod,"expedition$conversionEnd","converted");
+    }
+    private static void verifyAppend(ClassNode mod,String hook)throws Exception {
+        int adds=0,captured=0;
+        for(var op:apply(mod).instructions)if(op instanceof MethodInsnNode c) {
+            if(c.owner.endsWith("/ObjectArrayList") && c.name.equals("add"))adds++;
+            if(c.name.endsWith(hook)) {
+                if(adds!=1)throw new AssertionError("Captured before append");
+                captured++;
+            }
+        }
+        if(captured!=1 || adds!=1)throw new AssertionError("Changed append path");
+        delegates(mod,hook,"appended");
     }
 
     private static void verifyHandlers(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)

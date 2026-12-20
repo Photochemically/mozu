@@ -36,6 +36,7 @@ public final class ExpeditionBridge {
     public ExpeditionBridge() {
         var bus=FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener(WdaAliasPacks::register);
+        bus.addListener(dev.expedition.bridge.content.wda.CityFootprint::connect);
         dev.expedition.bridge.portal.ExpeditionDoors.register(bus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON,NaturalEntryConfig.SPEC,"expedition-bridge-common.toml");
         PocketIdentity.registerType();

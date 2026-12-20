@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 建筑预算与神化控制](PROGRESS.md#b4-exterior-buildings-20261221)接续[设备与外部单箱](PROGRESS.md#b4-automation-exterior-20261221)。见[实际范围和低频合测](work/l13/loot-budget/buildings/REPORT.md#field)。当前未安装、未实机。
+
 2026-12-20 [B4 大型建筑回收](PROGRESS.md#b4-harvest-20261220)已通过离线验证。依照[九类审查](PROGRESS.md#b4-building-block-review-20261220)与[展示物及供电](PROGRESS.md#b4-reviewed-sources-20261220)继续。`harvest-pack` 叠加在一份结构基础包上，15 种方块可结算，14 种只观察。新账户写 v7，旧实例不追扣。未安装，按[低频合测与批量核验](work/l13/loot-budget/harvest/REPORT.md#field)接力。
 
 2026-12-20 [WDA 分级首开](PROGRESS.md#b4-tiers-20261220)已扩至 27 个候选目录。单独启用原分级包仍沿用 v3，按[下次合测步骤](work/l13/loot-budget/tiers/REPORT.md#field)用指定实例快照核账。

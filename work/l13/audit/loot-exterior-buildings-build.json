@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "81c3fb463d4d7d41de856558db5735858dfd5553",
+  "scope": "B4 registered exterior building budgets, Lost Cities and vanilla grading, Apotheosis add-ons and conversions",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "lostCities": "7.5.7",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "executed",
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "weave": [
+    "pending unpack after null test",
+    "hopper transfer and pickup",
+    "InvWrapper insert and extract",
+    "both CompoundContainer fields",
+    "native chest vehicle clearing before fill",
+    "per-context pre-shuffle and both returns",
+    "signed building context before the generated list",
+    "AffixConvertLootModifier head and return",
+    "AffixLootModifier and GemLootModifier append identity"
+  ],
+  "javaTests": {
+    "classes": 215,
+    "tests": 1262,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includes": {
+      "AutomationAccessTest": 7,
+      "ExteriorSettlementTest": 11,
+      "BuildingPoolTest": 7,
+      "BuildingLoadTest": 7
+    }
+  },
+  "node": {
+    "tests": 185,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-static-sources-review/audit.test.cjs",
+      "loot-material-substitution-review/audit.test.cjs",
+      "loot-budget/displays/displays.test.cjs",
+      "loot-budget/materials/materials.test.cjs",
+      "loot-access-review/audit.test.cjs",
+      "loot-budget/contents/contents.test.cjs",
+      "loot-hopper-review/audit.test.cjs",
+      "loot-fixture-review/audit.test.cjs",
+      "loot-budget/recovery/recovery.test.cjs",
+      "loot-building-block-review/audit.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "external-loot-review/external-loot.test.cjs",
+      "loot-budget/automation/automation.test.cjs",
+      "loot-budget/exterior/exterior.test.cjs",
+      "loot-budget/buildings/buildings.test.cjs"
+    ],
+    "verification": "181 across 15 suites, then final buildings suite 14 including 4 new review checks. 185 distinct."
+  },
+  "coverage": {
+    "eligibleRoots": 77,
+    "standaloneOnly": [
+      "minecraft:chests/simple_dungeon"
+    ],
+    "vanillaStructureIds": 29,
+    "vanillaFamilies": 16,
+    "vanillaRoots": 40,
+    "cityNative": 2,
+    "cityWrappers": 35,
+    "requiresExplicitRegistration": true
+  },
+  "projection": {
+    "runner": "loot-budget/buildings/project.cjs",
+    "report": "loot-budget/buildings/projection.json",
+    "fixedLayouts": 12,
+    "trialsPerLayout": 216,
+    "draws": 19872,
+    "carryPercent": 50,
+    "baselineForwardAdjusted": 3230,
+    "baselinePositiveToZeroBothOrders": 0,
+    "baselineDifferentTotals": 1040,
+    "meanAbsoluteOrderGap": 4.844,
+    "fullCarryMeanAbsoluteOrderGap": 9.088,
+    "syntheticStressForward": {
+      "plannedRestorations": 4687,
+      "blockedAppends": 29079,
+      "emptyWithoutBase": 1
+    },
+    "assumesFullDelivery": true,
+    "includesRuntimeModifiers": false
+  },
+  "crossCheck": {
+    "source": "synthetic ExteriorLedger NBT round trip -> buildings/review.cjs",
+    "groups": 2,
+    "sites": 5,
+    "pending": 2,
+    "held": 1,
+    "unchangedFinal": 2
+  },
+  "runtime": {
+    "gameStarted": false,
+    "installed": false,
+    "worldModified": false,
+    "productionSettingsChanged": false,
+    "accepted": false
+  },
+  "pending": [
+    "Lost Cities IMC callback and floor bounds on real multi-chunk buildings",
+    "Structure references, carriers, loaded footprint and late or missing inventories",
+    "Conversion restoration and bonus attribution with other loot modifiers",
+    "Player and hopper delivery, crash recovery, multiplayer and reload",
+    "Actual yields and approval before any wider activation"
+  ],
+  "jar": {
+    "bytes": 1954284,
+    "sha256": "426ec76f20d8b241af8de2bf5ccd07b38554d2f704e59a8a3b90fe0aea74c428"
+  }
+}

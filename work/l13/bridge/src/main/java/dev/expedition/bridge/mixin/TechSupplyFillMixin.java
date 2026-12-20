@@ -17,6 +17,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LootTable.class)
 public abstract class TechSupplyFillMixin {
+    @Inject(method={"fill","m_287188_"},at={
+            @At(value="INVOKE",target="Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItems(Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"),
+            @At(value="INVOKE",target="Lnet/minecraft/world/level/storage/loot/LootTable;m_230922_(Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;")},
+            locals=LocalCapture.CAPTURE_FAILHARD,require=1,allow=1,remap=false)
+    private void expedition$beginRoll(Container box,LootParams params,long seed,CallbackInfo ci,LootContext context) {
+        dev.expedition.bridge.content.wda.ApoTrace.begin(box,(LootTable)(Object)this,seed,context);
+    }
+
     @Inject(method={"fill","m_287188_"},at=@At(value="INVOKE",target="Ljava/util/List;size()I",ordinal=0),
             locals=LocalCapture.CAPTURE_FAILHARD,require=1,allow=1,remap=false)
     private void expedition$gemBefore(Container container,LootParams params,long seed,CallbackInfo ci,

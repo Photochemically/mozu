@@ -17,5 +17,6 @@ public abstract class GemAppendMixin {
     private void expedition$gemAdded(ObjectArrayList<ItemStack> loot,LootContext ctx,
                                      CallbackInfoReturnable<ObjectArrayList<ItemStack>> cir) {
         GemFill.appended(ctx,loot.get(loot.size()-1));
+        dev.expedition.bridge.content.wda.ApoTrace.appended(loot.get(loot.size()-1),ctx,true);
     }
 }

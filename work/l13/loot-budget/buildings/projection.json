@@ -1,0 +1,1000 @@
+{
+  "version": 1,
+  "kind": "offline_fixed_sites_full_delivery",
+  "trials": 216,
+  "draws": 19872,
+  "rows": [
+    {
+      "name": "village",
+      "sites": [
+        [
+          "minecraft:chests/village/village_plains_house",
+          0
+        ],
+        [
+          "minecraft:chests/village/village_fisher",
+          0
+        ],
+        [
+          "minecraft:chests/village/village_toolsmith",
+          0
+        ],
+        [
+          "minecraft:chests/village/village_weaponsmith",
+          0
+        ]
+      ],
+      "limit": 188.056,
+      "dynamic": 14.917,
+      "raw": 103.434,
+      "single": 78.696,
+      "baseline": {
+        "forward": 87.92,
+        "reverse": 86.391,
+        "maxRoll": 157.5,
+        "orderChanges": 88,
+        "meanOrderGap": 1.58,
+        "maxOrderGap": 14.25,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 109
+      },
+      "stress": {
+        "forward": 89.253,
+        "reverse": 87.715,
+        "maxRoll": 157.5,
+        "orderChanges": 91,
+        "meanOrderGap": 1.589,
+        "maxOrderGap": 14.25,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 864,
+        "asked": 298.352,
+        "approved": 1.333,
+        "restored": 280,
+        "blocked": 1676
+      },
+      "fullCarry": {
+        "forward": 91.058,
+        "reverse": 86.499,
+        "maxRoll": 161,
+        "orderChanges": 103,
+        "meanOrderGap": 4.721,
+        "maxOrderGap": 61,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 99
+      }
+    },
+    {
+      "name": "city_low",
+      "sites": [
+        [
+          "expedition:city_wrappers/minecraft/chests/village/village_plains_house",
+          0
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/simple_dungeon",
+          0
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/desert_pyramid",
+          1
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+          2
+        ]
+      ],
+      "limit": 326.583,
+      "dynamic": 45.556,
+      "raw": 317.435,
+      "single": 253.479,
+      "baseline": {
+        "forward": 236.072,
+        "reverse": 230.192,
+        "maxRoll": 293.75,
+        "orderChanges": 184,
+        "meanOrderGap": 5.88,
+        "maxOrderGap": 15,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 309
+      },
+      "stress": {
+        "forward": 240.655,
+        "reverse": 234.461,
+        "maxRoll": 294,
+        "orderChanges": 186,
+        "meanOrderGap": 6.194,
+        "maxOrderGap": 15,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 864,
+        "asked": 295.801,
+        "approved": 4.583,
+        "restored": 228,
+        "blocked": 1559
+      },
+      "fullCarry": {
+        "forward": 243.848,
+        "reverse": 231.245,
+        "maxRoll": 304.75,
+        "orderChanges": 189,
+        "meanOrderGap": 12.603,
+        "maxOrderGap": 32,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 278
+      }
+    },
+    {
+      "name": "city_tall",
+      "sites": [
+        [
+          "lostcities:chests/lostcitychest",
+          -2
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/stronghold_library",
+          -1
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/simple_dungeon",
+          0
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/village/village_armorer",
+          1
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/woodland_mansion",
+          2
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+          3
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/village/village_armorer",
+          4
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/woodland_mansion",
+          5
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+          6
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/village/village_armorer",
+          7
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/woodland_mansion",
+          8
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/end_city_treasure",
+          9
+        ],
+        [
+          "expedition:city_wrappers/minecraft/chests/village/village_armorer",
+          10
+        ]
+      ],
+      "limit": 1091.861,
+      "dynamic": 205.694,
+      "raw": 973.94,
+      "single": 783.115,
+      "baseline": {
+        "forward": 771.666,
+        "reverse": 773.253,
+        "maxRoll": 909.25,
+        "orderChanges": 29,
+        "meanOrderGap": 1.588,
+        "maxOrderGap": 18,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 766
+      },
+      "stress": {
+        "forward": 805.86,
+        "reverse": 807.707,
+        "maxRoll": 949.75,
+        "orderChanges": 34,
+        "meanOrderGap": 1.866,
+        "maxOrderGap": 18,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 2808,
+        "asked": 986.431,
+        "approved": 34.222,
+        "restored": 822,
+        "blocked": 4695
+      },
+      "fullCarry": {
+        "forward": 815.993,
+        "reverse": 818.16,
+        "maxRoll": 978.5,
+        "orderChanges": 39,
+        "meanOrderGap": 2.907,
+        "maxOrderGap": 32,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 634
+      }
+    },
+    {
+      "name": "rail",
+      "sites": [
+        [
+          "lostcities:chests/raildungeonchest",
+          -3
+        ],
+        [
+          "lostcities:chests/raildungeonchest",
+          -3
+        ],
+        [
+          "lostcities:chests/raildungeonchest",
+          -3
+        ],
+        [
+          "lostcities:chests/raildungeonchest",
+          -3
+        ]
+      ],
+      "limit": 479.25,
+      "dynamic": 95.778,
+      "raw": 351.586,
+      "single": 327.826,
+      "baseline": {
+        "forward": 323.604,
+        "reverse": 323.799,
+        "maxRoll": 460,
+        "orderChanges": 74,
+        "meanOrderGap": 2.769,
+        "maxOrderGap": 16,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 157
+      },
+      "stress": {
+        "forward": 334.919,
+        "reverse": 335.15,
+        "maxRoll": 474,
+        "orderChanges": 88,
+        "meanOrderGap": 3.361,
+        "maxOrderGap": 18,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 1,
+        "adjustedBoxes": 864,
+        "asked": 280.046,
+        "approved": 11.343,
+        "restored": 68,
+        "blocked": 1388
+      },
+      "fullCarry": {
+        "forward": 327.567,
+        "reverse": 327.428,
+        "maxRoll": 470,
+        "orderChanges": 80,
+        "meanOrderGap": 5.454,
+        "maxOrderGap": 42,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 146
+      }
+    },
+    {
+      "name": "mine",
+      "sites": [
+        [
+          "minecraft:chests/abandoned_mineshaft",
+          0
+        ],
+        [
+          "minecraft:chests/abandoned_mineshaft",
+          0
+        ],
+        [
+          "minecraft:chests/abandoned_mineshaft",
+          0
+        ],
+        [
+          "minecraft:chests/abandoned_mineshaft",
+          0
+        ],
+        [
+          "minecraft:chests/abandoned_mineshaft",
+          0
+        ],
+        [
+          "minecraft:chests/abandoned_mineshaft",
+          0
+        ],
+        [
+          "minecraft:chests/abandoned_mineshaft",
+          0
+        ]
+      ],
+      "limit": 519.75,
+      "dynamic": 72.528,
+      "raw": 462.443,
+      "single": 442.834,
+      "baseline": {
+        "forward": 437.189,
+        "reverse": 437.719,
+        "maxRoll": 519.75,
+        "orderChanges": 123,
+        "meanOrderGap": 5.549,
+        "maxOrderGap": 34.5,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 344
+      },
+      "stress": {
+        "forward": 446.52,
+        "reverse": 447.247,
+        "maxRoll": 519.75,
+        "orderChanges": 142,
+        "meanOrderGap": 6.394,
+        "maxOrderGap": 31,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 1512,
+        "asked": 509.366,
+        "approved": 9.551,
+        "restored": 335,
+        "blocked": 2692
+      },
+      "fullCarry": {
+        "forward": 443.156,
+        "reverse": 444.177,
+        "maxRoll": 519.75,
+        "orderChanges": 139,
+        "meanOrderGap": 9.613,
+        "maxOrderGap": 53.5,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 281
+      }
+    },
+    {
+      "name": "pyramid",
+      "sites": [
+        [
+          "minecraft:chests/desert_pyramid",
+          0
+        ],
+        [
+          "minecraft:chests/desert_pyramid",
+          0
+        ],
+        [
+          "minecraft:chests/desert_pyramid",
+          0
+        ],
+        [
+          "minecraft:chests/desert_pyramid",
+          0
+        ]
+      ],
+      "limit": 355,
+      "dynamic": 71,
+      "raw": 301.87,
+      "single": 283.154,
+      "baseline": {
+        "forward": 275.883,
+        "reverse": 275.751,
+        "maxRoll": 355,
+        "orderChanges": 104,
+        "meanOrderGap": 2.66,
+        "maxOrderGap": 11.25,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 224
+      },
+      "stress": {
+        "forward": 286.573,
+        "reverse": 286.394,
+        "maxRoll": 355,
+        "orderChanges": 113,
+        "meanOrderGap": 2.922,
+        "maxOrderGap": 11.25,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 864,
+        "asked": 288.56,
+        "approved": 10.829,
+        "restored": 129,
+        "blocked": 1432
+      },
+      "fullCarry": {
+        "forward": 278.981,
+        "reverse": 278.735,
+        "maxRoll": 355,
+        "orderChanges": 110,
+        "meanOrderGap": 5.251,
+        "maxOrderGap": 23.25,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 205
+      }
+    },
+    {
+      "name": "stronghold",
+      "sites": [
+        [
+          "minecraft:chests/stronghold_library",
+          0
+        ],
+        [
+          "minecraft:chests/stronghold_library",
+          0
+        ],
+        [
+          "minecraft:chests/stronghold_corridor",
+          0
+        ],
+        [
+          "minecraft:chests/stronghold_corridor",
+          0
+        ],
+        [
+          "minecraft:chests/stronghold_corridor",
+          0
+        ],
+        [
+          "minecraft:chests/stronghold_corridor",
+          0
+        ],
+        [
+          "minecraft:chests/stronghold_corridor",
+          0
+        ],
+        [
+          "minecraft:chests/stronghold_corridor",
+          0
+        ],
+        [
+          "minecraft:chests/stronghold_crossing",
+          0
+        ]
+      ],
+      "limit": 730.389,
+      "dynamic": 145.917,
+      "raw": 440.491,
+      "single": 438.301,
+      "baseline": {
+        "forward": 434.624,
+        "reverse": 434.49,
+        "maxRoll": 581.75,
+        "orderChanges": 5,
+        "meanOrderGap": 0.134,
+        "maxOrderGap": 8,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 75
+      },
+      "stress": {
+        "forward": 473.11,
+        "reverse": 472.527,
+        "maxRoll": 626,
+        "orderChanges": 18,
+        "meanOrderGap": 0.639,
+        "maxOrderGap": 14,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 1944,
+        "asked": 691.704,
+        "approved": 38.486,
+        "restored": 513,
+        "blocked": 3000
+      },
+      "fullCarry": {
+        "forward": 437.439,
+        "reverse": 437.304,
+        "maxRoll": 589.75,
+        "orderChanges": 5,
+        "meanOrderGap": 0.134,
+        "maxOrderGap": 8,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 35
+      }
+    },
+    {
+      "name": "fortress",
+      "sites": [
+        [
+          "minecraft:chests/nether_bridge",
+          0
+        ],
+        [
+          "minecraft:chests/nether_bridge",
+          0
+        ],
+        [
+          "minecraft:chests/nether_bridge",
+          0
+        ],
+        [
+          "minecraft:chests/nether_bridge",
+          0
+        ],
+        [
+          "minecraft:chests/nether_bridge",
+          0
+        ],
+        [
+          "minecraft:chests/nether_bridge",
+          0
+        ]
+      ],
+      "limit": 732.5,
+      "dynamic": 190.333,
+      "raw": 573.936,
+      "single": 538.387,
+      "baseline": {
+        "forward": 544.826,
+        "reverse": 546.606,
+        "maxRoll": 732.25,
+        "orderChanges": 96,
+        "meanOrderGap": 5.891,
+        "maxOrderGap": 49.25,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 236
+      },
+      "stress": {
+        "forward": 588.748,
+        "reverse": 590.41,
+        "maxRoll": 732.25,
+        "orderChanges": 130,
+        "meanOrderGap": 9.248,
+        "maxOrderGap": 42,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 1296,
+        "asked": 469.162,
+        "approved": 44.264,
+        "restored": 383,
+        "blocked": 1910
+      },
+      "fullCarry": {
+        "forward": 551.679,
+        "reverse": 555.086,
+        "maxRoll": 732.5,
+        "orderChanges": 106,
+        "meanOrderGap": 10.969,
+        "maxOrderGap": 70,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 182
+      }
+    },
+    {
+      "name": "bastion",
+      "sites": [
+        [
+          "minecraft:chests/bastion_bridge",
+          0
+        ],
+        [
+          "minecraft:chests/bastion_other",
+          0
+        ],
+        [
+          "minecraft:chests/bastion_other",
+          0
+        ],
+        [
+          "minecraft:chests/bastion_other",
+          0
+        ],
+        [
+          "minecraft:chests/bastion_treasure",
+          0
+        ]
+      ],
+      "limit": 960.778,
+      "dynamic": 269.639,
+      "raw": 973.188,
+      "single": 845.394,
+      "baseline": {
+        "forward": 861.851,
+        "reverse": 850.325,
+        "maxRoll": 960.694,
+        "orderChanges": 167,
+        "meanOrderGap": 14.304,
+        "maxOrderGap": 43,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 345
+      },
+      "stress": {
+        "forward": 908.405,
+        "reverse": 895.378,
+        "maxRoll": 960.75,
+        "orderChanges": 200,
+        "meanOrderGap": 17.366,
+        "maxOrderGap": 62,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 1053,
+        "asked": 415.384,
+        "approved": 48.185,
+        "restored": 519,
+        "blocked": 1643
+      },
+      "fullCarry": {
+        "forward": 877.404,
+        "reverse": 856.049,
+        "maxRoll": 960.694,
+        "orderChanges": 167,
+        "meanOrderGap": 26.004,
+        "maxOrderGap": 76.5,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 311
+      }
+    },
+    {
+      "name": "mansion",
+      "sites": [
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ],
+        [
+          "minecraft:chests/woodland_mansion",
+          0
+        ]
+      ],
+      "limit": 1408.889,
+      "dynamic": 366,
+      "raw": 826.392,
+      "single": 822.559,
+      "baseline": {
+        "forward": 815.096,
+        "reverse": 815.098,
+        "maxRoll": 1062.5,
+        "orderChanges": 28,
+        "meanOrderGap": 2.049,
+        "maxOrderGap": 28,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 116
+      },
+      "stress": {
+        "forward": 920.411,
+        "reverse": 920.594,
+        "maxRoll": 1175.25,
+        "orderChanges": 55,
+        "meanOrderGap": 5.285,
+        "maxOrderGap": 44,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 2592,
+        "asked": 905.542,
+        "approved": 105.315,
+        "restored": 474,
+        "blocked": 3471
+      },
+      "fullCarry": {
+        "forward": 820.571,
+        "reverse": 820.735,
+        "maxRoll": 1081.5,
+        "orderChanges": 28,
+        "meanOrderGap": 3.396,
+        "maxOrderGap": 40,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 57
+      }
+    },
+    {
+      "name": "ancient",
+      "sites": [
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city_ice_box",
+          0
+        ],
+        [
+          "minecraft:chests/ancient_city_ice_box",
+          0
+        ]
+      ],
+      "limit": 2120.583,
+      "dynamic": 670.111,
+      "raw": 1215.338,
+      "single": 1176.262,
+      "baseline": {
+        "forward": 1185.898,
+        "reverse": 1188.481,
+        "maxRoll": 1662.5,
+        "orderChanges": 26,
+        "meanOrderGap": 2.648,
+        "maxOrderGap": 60,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 166
+      },
+      "stress": {
+        "forward": 1509.882,
+        "reverse": 1522.667,
+        "maxRoll": 1950.5,
+        "orderChanges": 87,
+        "meanOrderGap": 13.035,
+        "maxOrderGap": 86,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 2871,
+        "asked": 1169.782,
+        "approved": 324.236,
+        "restored": 334,
+        "blocked": 3485
+      },
+      "fullCarry": {
+        "forward": 1198.736,
+        "reverse": 1202.799,
+        "maxRoll": 1706.25,
+        "orderChanges": 27,
+        "meanOrderGap": 4.127,
+        "maxOrderGap": 125.5,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 94
+      }
+    },
+    {
+      "name": "end",
+      "sites": [
+        [
+          "minecraft:chests/end_city_treasure",
+          0
+        ],
+        [
+          "minecraft:chests/end_city_treasure",
+          0
+        ],
+        [
+          "minecraft:chests/end_city_treasure",
+          0
+        ],
+        [
+          "minecraft:chests/end_city_treasure",
+          0
+        ],
+        [
+          "minecraft:chests/end_city_treasure",
+          0
+        ],
+        [
+          "minecraft:chests/end_city_treasure",
+          0
+        ],
+        [
+          "minecraft:chests/end_city_treasure",
+          0
+        ],
+        [
+          "minecraft:chests/end_city_treasure",
+          0
+        ]
+      ],
+      "limit": 1365.25,
+      "dynamic": 436.667,
+      "raw": 1143.781,
+      "single": 1068.046,
+      "baseline": {
+        "forward": 1064.568,
+        "reverse": 1064.127,
+        "maxRoll": 1357,
+        "orderChanges": 116,
+        "meanOrderGap": 13.073,
+        "maxOrderGap": 109,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 383
+      },
+      "stress": {
+        "forward": 1226.096,
+        "reverse": 1224.093,
+        "maxRoll": 1365.25,
+        "orderChanges": 177,
+        "meanOrderGap": 21.929,
+        "maxOrderGap": 109,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 1533,
+        "asked": 675.921,
+        "approved": 165.352,
+        "restored": 602,
+        "blocked": 2128
+      },
+      "fullCarry": {
+        "forward": 1087.472,
+        "reverse": 1085.558,
+        "maxRoll": 1364.75,
+        "orderChanges": 127,
+        "meanOrderGap": 23.873,
+        "maxOrderGap": 203,
+        "protectedOver": 0,
+        "emptyAfterCut": 0,
+        "reverseEmptyAfterCut": 0,
+        "emptyWithoutBase": 0,
+        "adjustedBoxes": 284
+      }
+    }
+  ]
+}

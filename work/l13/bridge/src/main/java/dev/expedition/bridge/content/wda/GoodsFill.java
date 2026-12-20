@@ -100,6 +100,10 @@ final class GoodsFill {
 
     // Vanilla may split or clone stacks. Match at most the quantity offered, once per newly filled slot.
     static <T> Usage delivered(List<Portion<T>> offers,List<Slot<T>> slots,BiPredicate<T,T> same) {
+        return delivered(offers,slots,same,null);
+    }
+    static <T> Usage delivered(List<Portion<T>> offers,List<Slot<T>> slots,BiPredicate<T,T> same,int[] matched) {
+        if(matched!=null && matched.length!=offers.size())throw new IllegalArgumentException("Receipt size mismatch");
         int[] available=offers.stream().mapToInt(Portion::count).toArray();
         var result=Usage.ZERO;
         for(var slot:slots) {
@@ -109,6 +113,7 @@ final class GoodsFill {
                 if(available[i]==0 || !same.test(portion.stack(),slot.stack()))continue;
                 int n=Math.min(left,available[i]);
                 result=result.plus(portion.offer().charge(n));
+                if(matched!=null)matched[i]+=n;
                 available[i]-=n;
                 left-=n;
             }

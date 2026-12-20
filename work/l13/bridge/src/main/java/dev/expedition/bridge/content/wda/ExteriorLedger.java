@@ -1,6 +1,8 @@
 package dev.expedition.bridge.content.wda;
 
 import dev.expedition.bridge.domain.ExteriorBudget;
+import dev.expedition.bridge.domain.ExteriorStructure;
+import dev.expedition.bridge.domain.ExteriorStructure.*;
 import net.minecraft.nbt.*;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
@@ -9,13 +11,110 @@ import java.util.*;
 final class ExteriorLedger extends SavedData {
     static final String NAME="expedition_exterior_v1";
     static final String MARK="expedition_bridge:exterior_ticket_v1";
+    // DimensionDataStorage can return null for an unreadable file. Never replace it with an empty ledger.
+    static void requireNew(java.nio.file.Path dimension) {
+        var file=dimension.resolve("data").resolve(NAME+".dat");
+        if(!java.nio.file.Files.notExists(file,java.nio.file.LinkOption.NOFOLLOW_LINKS))
+            throw new IllegalStateException("外部账本已存在但未能读取，停止登记，请先检查存档");
+    }
     private final Map<String,Entry> records=new LinkedHashMap<>();
     enum Mode { SURVEY, SETTLE }
     enum State { PENDING, HELD, FINAL }
     record Site(String host,String key,String kind,String table,long seed) {
         ExteriorBudget.Rule rule(){return ExteriorBudget.find(host,table,kind.equals("cart"));}
     }
+    record Member(Site site,int floor) {
+        Risk risk(String id) {
+            String[] parts=id.split("/",-1);
+            boolean rail=parts[0].equals("rail");
+            if(parts.length!=(rail?5:4) || parts[1].isBlank() || id.length()>240 || Math.abs((long)floor)>128 || site.rule()==null
+                    || !Integer.toString(Integer.parseInt(parts[2])).equals(parts[2])
+                    || !Integer.toString(Integer.parseInt(parts[3])).equals(parts[3])
+                    || (rail && (!parts[1].equals("lostcities:rail") || !parts[4].equals(Integer.toString(floor)))))
+                throw new IllegalArgumentException("Invalid building identity");
+            if(parts[0].equals("vanilla")) {
+                var r=ExteriorStructure.vanilla(site.table);
+                if(floor==0 && ExteriorStructure.matches(r,parts[1]))return r;
+            } else if(parts[0].equals("city") || parts[0].equals("rail")) {
+                var r=ExteriorStructure.city(site.table,floor);
+                if(r!=null && parts[0].equals(site.rule().profile()))return r;
+            }
+            throw new IllegalArgumentException("Building source mismatch");
+        }
+    }
+    static final class Pool {
+        final String id;
+        final List<Entry> entries;
+        final Limits limits;
+        Pool(String id,List<Entry> items) {
+            this.id=id;entries=List.copyOf(items);
+            limits=ExteriorStructure.limits(entries.stream().map(e->e.risk).toList());
+            for(int i=0;i<entries.size();i++) {
+                var e=entries.get(i);
+                if(e.mode!=entries.get(0).mode || !e.site.host.equals(entries.get(0).site.host))
+                    throw new IllegalArgumentException("Mixed settlement modes or hosts");
+                e.pool=this;e.share=limits.shares().get(i);
+            }
+        }
+        // Only real unspent units can subsidize another box. Survey uses the proposed debits.
+        Allowance available(Entry current) {
+            long funds=limits.cap36(),dynamic=limits.dynamic36();
+            for(var e:entries) {
+                if(e==current)continue;
+                if(e.state==State.PENDING) {
+                    funds-=e.share.base36();dynamic-=e.share.dynamic36();
+                } else {
+                    boolean actual=e.mode==Mode.SETTLE && e.state==State.FINAL;
+                    // A protected map/template may exceed this site's allowance, never another site's reservation.
+                    funds-=Math.min(e.limit,actual?e.paid:e.planned);
+                    dynamic-=actual?e.paidBonus:e.granted;
+                }
+            }
+            return ExteriorStructure.available(current.risk,current.share,funds,dynamic);
+        }
+        void validate() {
+            long spent=0,exception=0,bonuses=0;
+            for(var e:entries) {
+                if(e.state==State.PENDING) {
+                    spent+=e.share.base36();bonuses+=e.share.dynamic36();continue;
+                }
+                var ceiling=ExteriorStructure.available(e.risk,e.share,e.risk.limit36(),e.risk.dynamic36());
+                if(e.limit>ceiling.total() || e.dynamicLimit>ceiling.dynamic())
+                    throw new IllegalArgumentException("Invalid carry allowance");
+                boolean actual=e.mode==Mode.SETTLE && e.state==State.FINAL;
+                spent+=actual?e.paid:e.planned;
+                exception+=Math.max(0,(actual?e.paid:e.planned)-e.limit);
+                bonuses+=actual?e.paidBonus:e.granted;
+            }
+            if(spent>limits.cap36()+exception || bonuses>limits.dynamic36())
+                throw new IllegalArgumentException("Overdrawn building");
+        }
+    }
     static final class Entry {
+        Pool pool;
+        Risk risk;
+        Share share;
+        int floor,limit,dynamicLimit,asked,granted,paidBonus,conversion,extra,gem,restored,refused,ambiguous;
+        void member(String group,int floor) {
+            this.floor=floor;risk=new Member(site,floor).risk(group);
+        }
+        int[] terms(){return new int[]{floor,limit,dynamicLimit,asked,granted,paidBonus,conversion,extra,gem,restored,refused,ambiguous};}
+        void restore(String group,int[] data) {
+            if(data.length!=12)throw new IllegalArgumentException("Missing building terms");
+            member(group,data[0]);limit=data[1];dynamicLimit=data[2];asked=data[3];granted=data[4];
+            paidBonus=data[5];conversion=data[6];extra=data[7];gem=data[8];restored=data[9];refused=data[10];ambiguous=data[11];
+        }
+        private boolean validBonus() {
+            if(risk==null)return true;
+            int[] data=terms();
+            for(int i=1;i<data.length;i++)if(data[i]<0 || (state==State.PENDING && data[i]!=0) || (i>=6 && data[i]>512))return false;
+            return limit<=risk.limit36() && dynamicLimit<=Math.min(limit,risk.dynamic36()) && asked<=raw
+                && granted<=Math.min(asked,Math.min(dynamicLimit,planned)) && paidBonus<=Math.min(paid,mode==Mode.SURVEY?asked:granted)
+                && restored<=conversion && refused<=extra+gem && refused<=cut && conversion+extra+gem<=512
+                && ((asked==0)==(conversion+extra+gem==0))
+                && planned-granted<=raw-asked && protectedCost<=planned-granted
+                && paid-paidBonus<=held()-(mode==Mode.SURVEY?asked:granted);
+        }
         final Site site;
         final UUID ticket;
         final Mode mode;
@@ -32,6 +131,21 @@ final class ExteriorLedger extends SavedData {
             out.addProperty("host",site.host);out.addProperty("kind",site.kind);out.addProperty("root",site.table);
             out.addProperty("profile",site.rule().profile());out.addProperty("cap36",site.rule().cap36());
             out.addProperty("mode",mode.name());out.addProperty("state",state.name());
+            if(pool!=null) {
+                var b=new com.google.gson.JsonObject();
+                b.addProperty("id",pool.id);b.addProperty("family",risk.family());b.addProperty("grade",risk.grade());
+                b.addProperty("floor",floor);b.addProperty("sites",pool.entries.size());b.addProperty("limit36",risk.limit36());
+                b.addProperty("budget36",pool.limits.cap36());b.addProperty("dynamic36",pool.limits.dynamic36());
+                b.addProperty("share36",share.base36());b.addProperty("bonusShare36",share.dynamic36());
+                if(state!=State.PENDING) {
+                    b.addProperty("allowed36",limit);b.addProperty("bonusLimit36",dynamicLimit);
+                    b.addProperty("asked36",asked);b.addProperty("granted36",granted);
+                    if(state==State.FINAL)b.addProperty("paidBonus36",paidBonus);
+                    b.addProperty("conversions",conversion);b.addProperty("extras",extra);b.addProperty("gems",gem);
+                    b.addProperty("wouldRestore",restored);b.addProperty("wouldBlock",refused);b.addProperty("ambiguous",ambiguous);
+                }
+                out.add("building",b);
+            }
             if(state==State.PENDING)return out;
             out.addProperty("access",player?"player":"no_player");out.addProperty("raw36",raw);
             out.addProperty("planned36",planned);out.addProperty("protected36",protectedCost);
@@ -44,6 +158,7 @@ final class ExteriorLedger extends SavedData {
         String summary() {
             var rule=site.rule();
             return "#"+Long.toUnsignedString(ticket.getMostSignificantBits(),16)+" "+site.table+" "+rule.profile()+" "+mode+" "+state+" cap36="+rule.cap36()
+                +(pool==null?"":" group="+pool.id+" grade="+risk.grade()+" pool36="+pool.limits.cap36()+" bonus36="+paidBonus)
                 +(state==State.PENDING?"":(" context="+(player?"player":"no_player")+" raw36="+raw
                 +" planned36="+planned+" protected36="+protectedCost+" held36="+held()
                 +" paid36="+(state==State.FINAL?Integer.toString(paid):"?")+" wouldRemove="+cut
@@ -51,17 +166,36 @@ final class ExteriorLedger extends SavedData {
         }
         private boolean valid() {
             var rule=site.rule();
-            if(rule==null || !Set.of("chest","trapped","barrel","cart").contains(site.kind)
+            if(rule==null || !validBonus() || !Set.of("chest","trapped","barrel","cart").contains(site.kind)
                     || !site.key.startsWith(site.kind.equals("cart")?"c:":"b:"))return false;
             if(state==State.PENDING)return !player && (raw|planned|protectedCost|cut|unknown|watch|paid)==0;
-            return protectedCost>=0 && protectedCost<=planned && planned<=Math.max(protectedCost,rule.cap36())
+            return protectedCost>=0 && protectedCost<=planned && planned<=Math.max(protectedCost,risk==null?rule.cap36():limit)
                 && planned<=raw && raw<=512*64*720*36 && paid>=0 && paid<=held()
-                && (state==State.FINAL || paid==0) && cut>=0 && cut<=32768 && (cut==0)==(raw==planned)
+                && (state==State.FINAL || paid==0) && cut>=0 && cut<=32768 && ((cut==0 && restored==0)==(raw==planned))
                 && unknown>=0 && unknown<=32768 && watch>=0 && watch<=32768;
         }
     }
     void append(com.google.gson.JsonArray samples){for(var row:records.values())samples.add(row.report());}
     Entry get(String key){return records.get(key);}
+    final Map<String,Pool> pools=new LinkedHashMap<>();
+    Pool enroll(String id,List<Member> members,Mode mode) {
+        if(members.isEmpty() || members.size()+records.size()>256 || pools.containsKey(id))
+            throw new IllegalArgumentException("建筑已有登记、无待开箱或超过本维度的试验上限");
+        var staged=new LinkedHashMap<String,Entry>();
+        for(var member:members) {
+            var e=new Entry(member.site,UUID.randomUUID(),mode);e.member(id,member.floor);
+            if(!e.valid() || records.containsKey(e.site.key) || staged.put(e.site.key,e)!=null)
+                throw new IllegalArgumentException("重复或无效箱位，未登记整组");
+        }
+        var pool=new Pool(id,new ArrayList<>(staged.values()));
+        records.putAll(staged);pools.put(id,pool);setDirty();return pool;
+    }
+    void withdraw(Pool pool) {
+        if(pools.get(pool.id)!=pool || pool.entries.stream().anyMatch(e->e.state!=State.PENDING))
+            throw new IllegalStateException("已消耗的建筑不能撤销");
+        for(var e:pool.entries)records.remove(e.site.key);
+        pools.remove(pool.id);setDirty();
+    }
     Entry arm(Site site,Mode mode) {
         var e=new Entry(site,UUID.randomUUID(),mode);
         if(!e.valid() || records.size()>=256 || records.putIfAbsent(site.key,e)!=null)
@@ -70,21 +204,37 @@ final class ExteriorLedger extends SavedData {
     }
     void cancel(Site site,UUID ticket) {
         var e=get(site.key);
-        if(e==null || !e.ready(site,ticket))throw new IllegalStateException("仅能撤销未使用且来源相同的登记");
+        if(e==null || e.pool!=null || !e.ready(site,ticket))throw new IllegalStateException("仅能撤销未使用且来源相同的登记");
         records.remove(site.key);setDirty();
     }
     boolean hold(Site site,UUID tag,ExteriorBudget.Plan p,boolean player) {
         var e=get(site.key);
-        if(e==null || !e.ready(site,tag))return false;
+        if(e==null || e.pool!=null || !e.ready(site,tag))return false;
+        return reserve(e,p,player);
+    }
+    boolean hold(Site site,UUID tag,Allowance room,Result plan,int ambiguous,boolean player) {
+        var e=get(site.key);
+        if(e==null || e.pool==null || !e.ready(site,tag) || !e.pool.available(e).equals(room))return false;
+        e.limit=room.total();e.dynamicLimit=room.dynamic();
+        e.asked=plan.asked36();e.granted=plan.granted36();e.conversion=plan.conversions();
+        e.extra=plan.extras();e.gem=plan.gems();e.restored=plan.downgraded();e.refused=plan.refused();
+        e.ambiguous=ambiguous;
+        return reserve(e,plan.plan(),player);
+    }
+    private boolean reserve(Entry e,ExteriorBudget.Plan p,boolean player) {
         e.state=State.HELD;e.player=player;
         e.raw=p.raw36();e.planned=p.kept36();e.protectedCost=p.exempt36();
         e.cut=p.removed();e.unknown=p.unknown();e.watch=p.watch();
         setDirty();return true;
     }
-    void finish(Entry e,int actual) {
+    void finish(Entry e,int actual){finish(e,actual,0);}
+    void finish(Entry e,int actual,int bonus) {
+        int allocated=e.mode==Mode.SURVEY?e.asked:e.granted;
+        if(bonus<0 || bonus>actual || bonus>allocated || actual-bonus>e.held()-allocated)
+            throw new IllegalStateException("Invalid dynamic settlement");
         if(get(e.site.key)!=e || e.state!=State.HELD || actual<0 || actual>e.held())
             throw new IllegalStateException("Invalid exterior settlement");
-        e.state=State.FINAL;e.paid=actual;setDirty();
+        e.state=State.FINAL;e.paid=actual;e.paidBonus=bonus;setDirty();
     }
     @Override public CompoundTag save(CompoundTag root) {
         var rows=new ListTag();
@@ -94,13 +244,21 @@ final class ExteriorLedger extends SavedData {
             n.putString("Table",e.site.table);n.putLong("Seed",e.site.seed);n.putUUID("Ticket",e.ticket);
             n.putString("Mode",e.mode.name());n.putString("State",e.state.name());n.putBoolean("Player",e.player);
             n.putIntArray("Costs",new int[]{e.raw,e.planned,e.protectedCost,e.cut,e.unknown,e.watch,e.paid});
+            if(e.pool!=null) {
+                n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
+                n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
+                        e.share.base36(),e.share.dynamic36(),e.risk.grade(),e.risk.limit36()});
+            }
             rows.add(n);
         }
-        root.put("Entries",rows);root.putInt("Version",1);return root;
+        root.put("Entries",rows);root.putInt("Version",pools.isEmpty()?1:2);return root;
     }
     static ExteriorLedger load(CompoundTag root) {
         var ledger=new ExteriorLedger();
-        if(root.getInt("Version")!=1 || !(root.get("Entries") instanceof ListTag list) || list.size()>256)
+        var groups=new LinkedHashMap<String,List<Entry>>();
+        var limits=new HashMap<String,int[]>();
+        int version=root.getInt("Version");
+        if((version!=1 && version!=2) || !(root.get("Entries") instanceof ListTag list) || list.size()>256)
             throw new IllegalArgumentException("Invalid exterior ledger");
         for(var tag:list) {
             if(!(tag instanceof CompoundTag n) || !n.contains("Seed",Tag.TAG_LONG) || !n.contains("Player",Tag.TAG_BYTE))
@@ -111,7 +269,23 @@ final class ExteriorLedger extends SavedData {
             int[] a=n.getIntArray("Costs");
             if(a.length!=7)throw new IllegalArgumentException("Invalid exterior cost fields");
             e.raw=a[0];e.planned=a[1];e.protectedCost=a[2];e.cut=a[3];e.unknown=a[4];e.watch=a[5];e.paid=a[6];
+            if(n.contains("Group") || n.contains("Terms") || n.contains("Limits")) {
+                if(version!=2)throw new IllegalArgumentException("Group in legacy record");
+                String group=n.getString("Group");e.restore(group,n.getIntArray("Terms"));
+                groups.computeIfAbsent(group,k->new ArrayList<>()).add(e);
+                limits.put(site.key,n.getIntArray("Limits"));
+            }
             if(!e.valid() || ledger.records.put(site.key,e)!=null)throw new IllegalArgumentException("Invalid exterior entry");
+        }
+        if(version==2 && groups.isEmpty())throw new IllegalArgumentException("Missing building records");
+        for(var pair:groups.entrySet()) {
+            var pool=new Pool(pair.getKey(),pair.getValue());pool.validate();
+            for(var e:pool.entries) {
+                if(!Arrays.equals(limits.get(e.site.key),new int[]{pool.entries.size(),pool.limits.cap36(),pool.limits.dynamic36(),
+                        e.share.base36(),e.share.dynamic36(),e.risk.grade(),e.risk.limit36()}))
+                    throw new IllegalArgumentException("Building membership or policy changed");
+            }
+            ledger.pools.put(pair.getKey(),pool);
         }
         return ledger;
     }

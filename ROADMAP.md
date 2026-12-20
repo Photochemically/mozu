@@ -37,7 +37,7 @@
 
 2026-12-19 [单表](work/l13/loot-valuation/REPORT.md)、[整栋](work/l13/loot-valuation/building/REPORT.md)与[外部箱](work/l13/external-loot-review/REPORT.md)已接入[跨阶段试算](work/l13/loot-budget/REPORT.md)。[大型建筑分配](work/l13/loot-budget/large/REPORT.md)、[城市星尘](work/l13/city-progression-review/REPORT.md)和[两步加工](work/l13/material-bypass-review/REPORT.md)已离线复核。[铁料分配对照](work/l13/loot-budget/iron/REPORT.md)已覆盖分档回收和部分搜刮，待验证电弧炉与实际路线。[箭的部件与估值](work/l13/loot-budget/gear-arrow/REPORT.md)和[装备耐久与附魔](work/l13/loot-gear-review/REPORT.md)已核对原件。[堡垒两项估价](work/l13/loot-budget/fort/REPORT.md)与[附魔词缀分档](work/l13/loot-budget/quality/REPORT.md)已试算。[神化宝石](work/l13/loot-gem-review/REPORT.md)已单列六图填箱前增量，[宫殿与强盗塔首开试点](work/l13/loot-budget/first-open/REPORT.md)已接入独立追加宝石，待实测入箱与重载。[词缀装备拆解](work/l13/loot-salvage-review/REPORT.md)已核对回收路径。[整栋结算](work/l13/loot-budget/settlement/REPORT.md)已接入隔离试点，[自动化与双箱](work/l13/loot-access-review/REPORT.md)已核查原件，待合测普通箱削空、实付、混表双箱和旧账本兼容。[修道院试点](work/l13/loot-budget/monastery/REPORT.md)待验证多人、自动化和重载，再决定是否扩至其他建筑。
 
-[WDA 分级首开](work/l13/loot-budget/tiers/REPORT.md)扩展至 27 个候选目录，[实放材料](work/l13/loot-budget/materials/REPORT.md)和[设备首开](work/l13/loot-budget/automation/REPORT.md)均在隔离试验范围。下一步按真实首开和流向复核双箱、展示物与预装机关。[外部建筑](work/l13/loot-budget/exterior/REPORT.md)已能逐箱登记、试算和结算，待验证跨来源奖励、建筑总收益、存档与多人兼容，再决定正式范围及额度。
+[WDA 分级首开](work/l13/loot-budget/tiers/REPORT.md)扩展至 27 个候选目录，[实放材料](work/l13/loot-budget/materials/REPORT.md)和[设备首开](work/l13/loot-budget/automation/REPORT.md)均在隔离试验范围。下一步按真实首开和流向复核双箱、展示物与预装机关。[外部箱](work/l13/loot-budget/exterior/REPORT.md)可单独登记，[建筑账户](work/l13/loot-budget/buildings/REPORT.md)覆盖城市、原版结构和神化动态奖励的手动分组试验。待验证楼体边界、神化归因、整栋收益、重载与多人兼容，再决定正式范围及额度。
 
 2026-11-28 已明确成就判阶段、工艺决定制作、节点可选装备或材料。早期开放弱跨侧工艺，少数后期可要求两侧工序。见 [阶段与工艺设计](CROSS_MOD_PROPERTIES.md#成就阶段与跨侧工艺)。
 
