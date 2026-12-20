@@ -8,8 +8,10 @@ import java.util.*;
 public final class StructureMaterials {
     private StructureMaterials() {}
     public static final int MAX_SOURCES=4096;
-    public record Rules(boolean settle,int percent) {
+    public record Rules(boolean settle,int percent,int harvestPercent) {
+        public Rules(boolean settle,int percent){this(settle,percent,0);}
         public Rules {
+            if(harvestPercent<0 || harvestPercent>percent)throw new IllegalArgumentException("Invalid harvest share");
             if(percent<1 || percent>50)throw new IllegalArgumentException("Invalid structure share");
         }
         public static Rules read(JsonObject config) {

@@ -140,7 +140,9 @@ final class WdaBuildJob {
             case WATER -> BuildProgress.terrain(water,true,true);
             case STRUCTURE -> BuildProgress.structure(plan.island().hasTerrain(),chunkPlacements,structureChunks());
             case BOARDING, INTERIOR_SITES, DIVE_SITES, PERIMETER_ROUTE, PLAGUE_CONTENT -> BuildProgress.ROUTES;
-            case INDEX -> BuildProgress.index(indexedChunks,structureChunks());
+            case INDEX -> supplies!=null && supplies.materials!=null
+                    ?supplies.materials.progress(indexedChunks,structureChunks())
+                    :BuildProgress.index(indexedChunks,structureChunks());
             case FLUID_RELEASE -> BuildProgress.FLUID;
             case CONTENT_READY -> BuildProgress.SAVING;
         };
@@ -404,7 +406,7 @@ final class WdaBuildJob {
                 } else return;
             }
             if(stage==Stage.INDEX) {
-                if(supplies!=null && supplies.materials!=null && !supplies.materials.step(world))return;
+                if(supplies!=null && supplies.materials!=null && !supplies.materials.step(world,maxBlocks,started,budgetNanos))return;
                 if(supplies!=null)supplies.finish(world);
                 if(lootRepair!=null)lootRepair.finish(portal.id());
                 if(lateEncounters)spawnReplacements();

@@ -3,13 +3,15 @@ package dev.expedition.bridge.content.wda;
 import com.google.gson.*;
 import dev.expedition.bridge.domain.BuildingBudget.Usage;
 import dev.expedition.bridge.domain.StructureMaterials;
+import dev.expedition.bridge.domain.HarvestBudget;
+import net.minecraft.core.BlockPos;
 import dev.expedition.bridge.domain.StructureMaterials.*;
 import net.minecraft.nbt.*;
 import java.util.*;
 
 /** Reload validates the pinned allocation without touching entities, rolling gates or restoring inventory. */
 record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserved36,
-                       boolean expanded,DisplayRewards.Allocation displays) {
+                       boolean expanded,DisplayRewards.Allocation displays,HarvestReceipt harvest) {
     enum Origin { FRAME, HEAD, HOPPER, CHEST, LEGS, FEET }
     record Evidence(Point pos,Origin origin,String item,int count,int slot,UUID entity,String potion) {
         Evidence(Point pos,Origin origin,String item,int count,int slot,UUID entity) {
@@ -48,25 +50,39 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
                 throw new IllegalArgumentException("Unknown legacy display");
         }
         if(expanded && entities.isEmpty())throw new IllegalArgumentException("Missing display sources");
-        if(!expanded && !entities.isEmpty() && plan.rows().stream().anyMatch(r->r.source().kind()==Kind.REDSTONE_BLOCK))
+        if((rules.harvestPercent()>0)!=(harvest!=null))throw new IllegalArgumentException("Missing harvest receipt");
+        if(!expanded && !entities.isEmpty() && (harvest!=null || plan.rows().stream().anyMatch(r->r.source().kind()==Kind.REDSTONE_BLOCK)))
             throw new IllegalArgumentException("Legacy display in temple receipt");
         for(var row:plan.rows())if(slots.containsKey(row.source().pos()))
             throw new IllegalArgumentException("Material overlaps a hopper");
     }
     static MaterialReceipt allocate(Rules rules,Collection<Source> blocks,List<Evidence> observations,int tier,
                                     Usage limits,int reserved,boolean expanded) {
+        return allocate(rules,blocks,observations,tier,limits,reserved,expanded,Map.of(),pos->true);
+    }
+    static MaterialReceipt allocate(Rules rules,Collection<Source> blocks,List<Evidence> observations,int tier,
+                                    Usage limits,int reserved,boolean expanded,Map<HarvestBudget.Kind,long[]> input,
+                                    java.util.function.LongPredicate permitted) {
         var displays=expanded && rules.settle()?DisplayRewards.plan(observations,tier,limits,
                 StructureMaterials.ceiling(rules,limits,reserved)):DisplayRewards.Allocation.NONE;
         var plan=StructureMaterials.plan(rules,blocks,tier,limits,reserved,displays.debit());
-        return new MaterialReceipt(rules,plan,observations,reserved,expanded,displays);
+        var occupied=new HashSet<Long>();
+        if(!input.isEmpty()) {
+            for(var b:blocks)occupied.add(BlockPos.asLong(b.pos().x(),b.pos().y(),b.pos().z()));
+            for(var e:observations)if(e.origin()==Origin.HOPPER)occupied.add(BlockPos.asLong(e.pos().x(),e.pos().y(),e.pos().z()));
+        }
+        int left=plan.ceiling()-plan.debit().units()-displays.debit().units();
+        var harvest=HarvestReceipt.allocate(rules,input,limits.units(),left,id->!occupied.contains(id) && permitted.test(id));
+        return new MaterialReceipt(rules,plan,observations,reserved,expanded,displays,harvest);
     }
     boolean reviewed(){return observed.stream().anyMatch(DisplayRewards::reviewed);}
     private boolean hasPower(){return plan.rows().stream().anyMatch(r->r.source().kind()==Kind.REDSTONE_BLOCK);}
     void validateTarget(String target) {
         if(hasPower() && !InfestedLayout.TARGET.equals(target))throw new IllegalArgumentException("Invalid temple source");
     }
-    int mode(){return reviewed() || hasPower()?5:expanded?4:3;}
-    Usage debit(){return plan.debit().plus(displays.debit());}
+    int mode(){return harvest!=null?6:reviewed() || hasPower()?5:expanded?4:3;}
+    Usage blockDebit(){return harvest==null?plan.debit():plan.debit().plus(harvest.allocation().debit());}
+    Usage debit(){return blockDebit().plus(displays.debit());}
     private static CompoundTag position(Point p) {
         var n=new CompoundTag();
         n.putInt("X",p.x());n.putInt("Y",p.y());n.putInt("Z",p.z());
@@ -77,7 +93,8 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
         var n=new CompoundTag();
         n.putInt("Schema",mode()-2);n.putBoolean("Settle",rules.settle());n.putInt("Percent",rules.percent());
         n.putInt("Reserved36",reserved36);n.putInt("Ceiling36",plan.ceiling());
-        n.putIntArray("Debit",plan.debit().fields());
+        n.putIntArray("Debit",blockDebit().fields());
+        if(harvest!=null)n.put("Harvest",harvest.save());
         var blocks=new ListTag();
         for(var row:plan.rows()) {
             var b=position(row.source().pos());
@@ -111,7 +128,9 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
         return n;
     }
     static MaterialReceipt load(CompoundTag n,int tier,Usage limits,int currentReserved36) {
-        var rules=new Rules(n.getBoolean("Settle"),n.getInt("Percent"));
+        boolean enabled=n.contains("Harvest",Tag.TAG_COMPOUND);
+        var extra=n.getCompound("Harvest");
+        var rules=new Rules(n.getBoolean("Settle"),n.getInt("Percent"),enabled?extra.getInt("Share"):0);
         int reserved=n.getInt("Reserved36");
         var blocks=n.getList("Blocks",Tag.TAG_COMPOUND);
         var other=n.getList("Observed",Tag.TAG_COMPOUND);
@@ -129,7 +148,8 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
                     b.getInt("Count"),b.getInt("Slot"),b.hasUUID("Entity")?b.getUUID("Entity"):null,b.getString("Potion")));
         }
         // A failed supply delivery can refund points later. Keep the original ceiling, never refill deposits.
-        var receipt=allocate(rules,sources,evidence,tier,limits,reserved,n.contains("Displays"));
+        var receipt=allocate(rules,sources,evidence,tier,limits,reserved,n.contains("Displays"),
+                enabled?HarvestReceipt.read(extra):Map.of(),id->true);
         if(!n.equals(receipt.save()))throw new IllegalArgumentException("Inconsistent structure receipt");
         return receipt;
     }
@@ -148,8 +168,15 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
         }
         out.addProperty("blockCount",plan.rows().size());out.addProperty("readOnlyCount",observed.size()-displays.rows().size());
         if(reviewed())out.addProperty("reviewedSlots",observed.stream().filter(DisplayRewards::reviewed).count());
-        if(expanded) {
-            out.addProperty("block36",plan.debit().units());
+        if(harvest!=null) {
+            var dense=harvest.snapshot();
+            out.add("harvest",dense);
+            out.addProperty("maxPercent",rules.percent());
+            out.addProperty("reserved36",reserved36);
+            out.addProperty("allBlockCount",plan.rows().size()+harvest.allocation().count());
+        }
+        if(expanded || harvest!=null) {
+            out.addProperty("block36",blockDebit().units());
             out.addProperty("display36",displays.debit().units());
             out.addProperty("settledSlots",displays.rows().size());
             out.addProperty("changedSlots",displays.rows().stream().filter(DisplayRewards.Decision::changed).count());
@@ -184,6 +211,11 @@ record MaterialReceipt(Rules rules,Plan plan,List<Evidence> observed,int reserve
             rows.add(b);
         }
         out.addProperty("kept",kept);out.addProperty("replaced",changed);out.add("sources",rows);
+        if(harvest!=null) {
+            var dense=out.getAsJsonObject("harvest");
+            out.addProperty("allKept",kept+dense.get("kept").getAsInt());
+            out.addProperty("allReplaced",changed+dense.get("replaced").getAsInt());
+        }
         return out;
     }
     private static JsonObject detail(Point p,String origin,String id,int count) {

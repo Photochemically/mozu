@@ -1,0 +1,790 @@
+{
+  "schema": 1,
+  "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+  "matrix": {
+    "scopes": 27,
+    "comparisons": 540,
+    "accounts": 1620,
+    "openings": 26730,
+    "orderSensitive": 5,
+    "maxOrderDelta36": 72,
+    "differences": [
+      {
+        "target": "dungeons_arise:mechanical_nest",
+        "tier": 2,
+        "sites": 17,
+        "cap36": 3960,
+        "structure36": 540,
+        "harvest36": 504,
+        "forward36": 36,
+        "reverse36": 12,
+        "first_deliveredGoldNuggets": 3,
+        "last_deliveredGoldNuggets": 4,
+        "first_goods36": 2808,
+        "last_goods36": 2832,
+        "first_gemDebits": 16,
+        "last_gemDebits": 16,
+        "survey36": 0
+      },
+      {
+        "target": "dungeons_arise:mechanical_nest",
+        "tier": 4,
+        "sites": 17,
+        "cap36": 10800,
+        "structure36": 2916,
+        "harvest36": 1584,
+        "forward36": 36,
+        "reverse36": 108,
+        "first_deliveredGoldNuggets": 3,
+        "last_deliveredGoldNuggets": 0,
+        "first_goods36": 6264,
+        "last_goods36": 6192,
+        "first_gemDebits": 44,
+        "last_gemDebits": 44,
+        "survey36": 0
+      },
+      {
+        "target": "dungeons_arise:mechanical_nest",
+        "tier": 5,
+        "sites": 41,
+        "cap36": 25920,
+        "structure36": 5220,
+        "harvest36": 3888,
+        "forward36": 36,
+        "reverse36": 108,
+        "first_deliveredGoldNuggets": 3,
+        "last_deliveredGoldNuggets": 0,
+        "first_goods36": 16776,
+        "last_goods36": 16704,
+        "first_gemDebits": 108,
+        "last_gemDebits": 108,
+        "survey36": 0
+      },
+      {
+        "target": "dungeons_arise:scorched_mines",
+        "tier": 4,
+        "sites": 41,
+        "cap36": 16200,
+        "structure36": 3744,
+        "harvest36": 2412,
+        "forward36": 0,
+        "reverse36": 72,
+        "first_deliveredGoldNuggets": 3,
+        "last_deliveredGoldNuggets": 0,
+        "first_goods36": 10152,
+        "last_goods36": 10080,
+        "first_gemDebits": 64,
+        "last_gemDebits": 64,
+        "survey36": 0
+      },
+      {
+        "target": "dungeons_arise:scorched_mines",
+        "tier": 5,
+        "sites": 41,
+        "cap36": 25920,
+        "structure36": 5220,
+        "harvest36": 3888,
+        "forward36": 36,
+        "reverse36": 108,
+        "first_deliveredGoldNuggets": 3,
+        "last_deliveredGoldNuggets": 0,
+        "first_goods36": 16776,
+        "last_goods36": 16704,
+        "first_gemDebits": 108,
+        "last_gemDebits": 108,
+        "survey36": 0
+      }
+    ],
+    "byBand": [
+      {
+        "band": "S",
+        "tier": 1,
+        "cap36": 1080,
+        "comparisons": 22,
+        "structure36": 144,
+        "harvest36": 108,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "M",
+        "tier": 1,
+        "cap36": 1620,
+        "comparisons": 30,
+        "structure36": 252,
+        "harvest36": 216,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "L",
+        "tier": 1,
+        "cap36": 2160,
+        "comparisons": 30,
+        "structure36": 324,
+        "harvest36": 288,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "X",
+        "tier": 1,
+        "cap36": 3240,
+        "comparisons": 26,
+        "structure36": 432,
+        "harvest36": 396,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "S",
+        "tier": 2,
+        "cap36": 1980,
+        "comparisons": 22,
+        "structure36": 324,
+        "harvest36": 288,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "M",
+        "tier": 2,
+        "cap36": 2970,
+        "comparisons": 30,
+        "structure36": 432,
+        "harvest36": 396,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "L",
+        "tier": 2,
+        "cap36": 3960,
+        "comparisons": 30,
+        "structure36": 540,
+        "harvest36": 504,
+        "orderSensitive": 1,
+        "maxOrderDelta36": 24
+      },
+      {
+        "band": "X",
+        "tier": 2,
+        "cap36": 5940,
+        "comparisons": 26,
+        "structure36": 1728,
+        "harvest36": 396,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "S",
+        "tier": 3,
+        "cap36": 3240,
+        "comparisons": 22,
+        "structure36": 432,
+        "harvest36": 396,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "M",
+        "tier": 3,
+        "cap36": 4860,
+        "comparisons": 30,
+        "structure36": 1440,
+        "harvest36": 108,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "L",
+        "tier": 3,
+        "cap36": 6480,
+        "comparisons": 30,
+        "structure36": 1944,
+        "harvest36": 612,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "X",
+        "tier": 3,
+        "cap36": 9720,
+        "comparisons": 26,
+        "structure36": 2700,
+        "harvest36": 1368,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "S",
+        "tier": 4,
+        "cap36": 5400,
+        "comparisons": 22,
+        "structure36": 1620,
+        "harvest36": 288,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "M",
+        "tier": 4,
+        "cap36": 8100,
+        "comparisons": 30,
+        "structure36": 2412,
+        "harvest36": 1080,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "L",
+        "tier": 4,
+        "cap36": 10800,
+        "comparisons": 30,
+        "structure36": 2916,
+        "harvest36": 1584,
+        "orderSensitive": 1,
+        "maxOrderDelta36": 72
+      },
+      {
+        "band": "X",
+        "tier": 4,
+        "cap36": 16200,
+        "comparisons": 26,
+        "structure36": 3744,
+        "harvest36": 2412,
+        "orderSensitive": 1,
+        "maxOrderDelta36": 72
+      },
+      {
+        "band": "S",
+        "tier": 5,
+        "cap36": 8640,
+        "comparisons": 22,
+        "structure36": 2592,
+        "harvest36": 1260,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "M",
+        "tier": 5,
+        "cap36": 12960,
+        "comparisons": 30,
+        "structure36": 3204,
+        "harvest36": 1872,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "L",
+        "tier": 5,
+        "cap36": 17280,
+        "comparisons": 30,
+        "structure36": 3924,
+        "harvest36": 2592,
+        "orderSensitive": 0,
+        "maxOrderDelta36": 0
+      },
+      {
+        "band": "X",
+        "tier": 5,
+        "cap36": 25920,
+        "comparisons": 26,
+        "structure36": 5220,
+        "harvest36": 3888,
+        "orderSensitive": 2,
+        "maxOrderDelta36": 72
+      }
+    ]
+  },
+  "portfolio": {
+    "pieces": 159,
+    "positions": 5456,
+    "watched": 625,
+    "priced": 4831,
+    "cases": 9540,
+    "singleKindCeilings": [
+      {
+        "sites": 1,
+        "tier": 1,
+        "total36": 1080,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 1,
+        "COAL_BLOCK": 0,
+        "DEEPSLATE_COAL_ORE": 0
+      },
+      {
+        "sites": 1,
+        "tier": 2,
+        "total36": 1980,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 2,
+        "COAL_BLOCK": 0,
+        "DEEPSLATE_COAL_ORE": 1
+      },
+      {
+        "sites": 1,
+        "tier": 3,
+        "total36": 3240,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 4,
+        "COAL_BLOCK": 0,
+        "DEEPSLATE_COAL_ORE": 1
+      },
+      {
+        "sites": 1,
+        "tier": 4,
+        "total36": 5400,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 7,
+        "COAL_BLOCK": 1,
+        "DEEPSLATE_COAL_ORE": 2
+      },
+      {
+        "sites": 1,
+        "tier": 5,
+        "total36": 8640,
+        "WAXED_COPPER_BLOCK": 1,
+        "BOOKSHELF": 12,
+        "COAL_BLOCK": 2,
+        "DEEPSLATE_COAL_ORE": 4
+      },
+      {
+        "sites": 7,
+        "tier": 1,
+        "total36": 1620,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 2,
+        "COAL_BLOCK": 0,
+        "DEEPSLATE_COAL_ORE": 0
+      },
+      {
+        "sites": 7,
+        "tier": 2,
+        "total36": 2970,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 4,
+        "COAL_BLOCK": 0,
+        "DEEPSLATE_COAL_ORE": 1
+      },
+      {
+        "sites": 7,
+        "tier": 3,
+        "total36": 4860,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 6,
+        "COAL_BLOCK": 1,
+        "DEEPSLATE_COAL_ORE": 2
+      },
+      {
+        "sites": 7,
+        "tier": 4,
+        "total36": 8100,
+        "WAXED_COPPER_BLOCK": 1,
+        "BOOKSHELF": 11,
+        "COAL_BLOCK": 1,
+        "DEEPSLATE_COAL_ORE": 4
+      },
+      {
+        "sites": 7,
+        "tier": 5,
+        "total36": 12960,
+        "WAXED_COPPER_BLOCK": 2,
+        "BOOKSHELF": 18,
+        "COAL_BLOCK": 3,
+        "DEEPSLATE_COAL_ORE": 6
+      },
+      {
+        "sites": 17,
+        "tier": 1,
+        "total36": 2160,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 3,
+        "COAL_BLOCK": 0,
+        "DEEPSLATE_COAL_ORE": 1
+      },
+      {
+        "sites": 17,
+        "tier": 2,
+        "total36": 3960,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 5,
+        "COAL_BLOCK": 0,
+        "DEEPSLATE_COAL_ORE": 2
+      },
+      {
+        "sites": 17,
+        "tier": 3,
+        "total36": 6480,
+        "WAXED_COPPER_BLOCK": 1,
+        "BOOKSHELF": 9,
+        "COAL_BLOCK": 1,
+        "DEEPSLATE_COAL_ORE": 3
+      },
+      {
+        "sites": 17,
+        "tier": 4,
+        "total36": 10800,
+        "WAXED_COPPER_BLOCK": 1,
+        "BOOKSHELF": 15,
+        "COAL_BLOCK": 2,
+        "DEEPSLATE_COAL_ORE": 5
+      },
+      {
+        "sites": 17,
+        "tier": 5,
+        "total36": 17280,
+        "WAXED_COPPER_BLOCK": 2,
+        "BOOKSHELF": 24,
+        "COAL_BLOCK": 4,
+        "DEEPSLATE_COAL_ORE": 9
+      },
+      {
+        "sites": 41,
+        "tier": 1,
+        "total36": 3240,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 4,
+        "COAL_BLOCK": 0,
+        "DEEPSLATE_COAL_ORE": 1
+      },
+      {
+        "sites": 41,
+        "tier": 2,
+        "total36": 5940,
+        "WAXED_COPPER_BLOCK": 0,
+        "BOOKSHELF": 8,
+        "COAL_BLOCK": 1,
+        "DEEPSLATE_COAL_ORE": 3
+      },
+      {
+        "sites": 41,
+        "tier": 3,
+        "total36": 9720,
+        "WAXED_COPPER_BLOCK": 1,
+        "BOOKSHELF": 13,
+        "COAL_BLOCK": 2,
+        "DEEPSLATE_COAL_ORE": 5
+      },
+      {
+        "sites": 41,
+        "tier": 4,
+        "total36": 16200,
+        "WAXED_COPPER_BLOCK": 2,
+        "BOOKSHELF": 22,
+        "COAL_BLOCK": 3,
+        "DEEPSLATE_COAL_ORE": 8
+      },
+      {
+        "sites": 41,
+        "tier": 5,
+        "total36": 25920,
+        "WAXED_COPPER_BLOCK": 4,
+        "BOOKSHELF": 36,
+        "COAL_BLOCK": 6,
+        "DEEPSLATE_COAL_ORE": 13
+      }
+    ]
+  },
+  "layouts": {
+    "cases": 100,
+    "positions": 37100,
+    "assumedSignedSites": 17,
+    "prior36": 0,
+    "sharePercent": 15,
+    "maxChecksPerStep": 128,
+    "examples": {
+      "dungeons_arise:bathhouse/bathhouse_top_5": {
+        "positions": 148,
+        "observed": 46,
+        "steps": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tiers": {
+          "1": {
+            "cap36": 2160,
+            "debit36": 288,
+            "kept": 1,
+            "replaced": 101,
+            "items": {
+              "minecraft:coal_ore": 1
+            }
+          },
+          "2": {
+            "cap36": 3960,
+            "debit36": 576,
+            "kept": 2,
+            "replaced": 100,
+            "items": {
+              "minecraft:coal_ore": 2
+            }
+          },
+          "3": {
+            "cap36": 6480,
+            "debit36": 972,
+            "kept": 1,
+            "replaced": 101,
+            "items": {
+              "minecraft:copper_block": 1
+            }
+          },
+          "4": {
+            "cap36": 10800,
+            "debit36": 1620,
+            "kept": 2,
+            "replaced": 100,
+            "items": {
+              "minecraft:copper_block": 1,
+              "minecraft:coal_block": 1
+            }
+          },
+          "5": {
+            "cap36": 17280,
+            "debit36": 2556,
+            "kept": 4,
+            "replaced": 98,
+            "items": {
+              "minecraft:copper_block": 1,
+              "minecraft:coal_block": 2,
+              "minecraft:coal_ore": 1
+            }
+          }
+        }
+      },
+      "dungeons_arise:mechanical_nest/mechanical_nest_crossing_5": {
+        "positions": 60,
+        "observed": 29,
+        "steps": [
+          3,
+          4,
+          4,
+          3
+        ],
+        "tiers": {
+          "1": {
+            "cap36": 2160,
+            "debit36": 288,
+            "kept": 1,
+            "replaced": 30,
+            "items": {
+              "minecraft:coal_ore": 1
+            }
+          },
+          "2": {
+            "cap36": 3960,
+            "debit36": 576,
+            "kept": 2,
+            "replaced": 29,
+            "items": {
+              "minecraft:coal_ore": 2
+            }
+          },
+          "3": {
+            "cap36": 6480,
+            "debit36": 972,
+            "kept": 1,
+            "replaced": 30,
+            "items": {
+              "minecraft:waxed_copper_block": 1
+            }
+          },
+          "4": {
+            "cap36": 10800,
+            "debit36": 1548,
+            "kept": 3,
+            "replaced": 28,
+            "items": {
+              "minecraft:waxed_copper_block": 1,
+              "minecraft:coal_ore": 2
+            }
+          },
+          "5": {
+            "cap36": 17280,
+            "debit36": 2412,
+            "kept": 6,
+            "replaced": 25,
+            "items": {
+              "minecraft:waxed_copper_block": 1,
+              "minecraft:coal_ore": 2,
+              "minecraft:deepslate_coal_ore": 3
+            }
+          }
+        }
+      },
+      "dungeons_arise:mechanical_nest/mechanical_nest_roof_1": {
+        "positions": 111,
+        "observed": 0,
+        "steps": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tiers": {
+          "1": {
+            "cap36": 2160,
+            "debit36": 288,
+            "kept": 1,
+            "replaced": 110,
+            "items": {
+              "minecraft:deepslate_coal_ore": 1
+            }
+          },
+          "2": {
+            "cap36": 3960,
+            "debit36": 576,
+            "kept": 2,
+            "replaced": 109,
+            "items": {
+              "minecraft:deepslate_coal_ore": 2
+            }
+          },
+          "3": {
+            "cap36": 6480,
+            "debit36": 972,
+            "kept": 1,
+            "replaced": 110,
+            "items": {
+              "minecraft:waxed_copper_block": 1
+            }
+          },
+          "4": {
+            "cap36": 10800,
+            "debit36": 1620,
+            "kept": 2,
+            "replaced": 109,
+            "items": {
+              "minecraft:waxed_copper_block": 1,
+              "minecraft:coal_block": 1
+            }
+          },
+          "5": {
+            "cap36": 17280,
+            "debit36": 2556,
+            "kept": 4,
+            "replaced": 107,
+            "items": {
+              "minecraft:waxed_copper_block": 1,
+              "minecraft:coal_block": 2,
+              "minecraft:deepslate_coal_ore": 1
+            }
+          }
+        }
+      },
+      "dungeons_arise:mechanical_nest/mechanical_nest_rooms_8": {
+        "positions": 87,
+        "observed": 0,
+        "steps": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "tiers": {
+          "1": {
+            "cap36": 2160,
+            "debit36": 0,
+            "kept": 0,
+            "replaced": 87,
+            "items": {}
+          },
+          "2": {
+            "cap36": 3960,
+            "debit36": 0,
+            "kept": 0,
+            "replaced": 87,
+            "items": {}
+          },
+          "3": {
+            "cap36": 6480,
+            "debit36": 972,
+            "kept": 1,
+            "replaced": 86,
+            "items": {
+              "minecraft:waxed_copper_block": 1
+            }
+          },
+          "4": {
+            "cap36": 10800,
+            "debit36": 972,
+            "kept": 1,
+            "replaced": 86,
+            "items": {
+              "minecraft:waxed_copper_block": 1
+            }
+          },
+          "5": {
+            "cap36": 17280,
+            "debit36": 1944,
+            "kept": 2,
+            "replaced": 85,
+            "items": {
+              "minecraft:waxed_copper_block": 2
+            }
+          }
+        }
+      },
+      "dungeons_arise:mechanical_nest/mechanical_nest_towers_8_special": {
+        "positions": 1449,
+        "observed": 0,
+        "steps": [
+          17,
+          16,
+          18,
+          17
+        ],
+        "tiers": {
+          "1": {
+            "cap36": 2160,
+            "debit36": 324,
+            "kept": 3,
+            "replaced": 1446,
+            "items": {
+              "minecraft:bookshelf": 3
+            }
+          },
+          "2": {
+            "cap36": 3960,
+            "debit36": 540,
+            "kept": 5,
+            "replaced": 1444,
+            "items": {
+              "minecraft:bookshelf": 5
+            }
+          },
+          "3": {
+            "cap36": 6480,
+            "debit36": 972,
+            "kept": 9,
+            "replaced": 1440,
+            "items": {
+              "minecraft:bookshelf": 9
+            }
+          },
+          "4": {
+            "cap36": 10800,
+            "debit36": 1620,
+            "kept": 15,
+            "replaced": 1434,
+            "items": {
+              "minecraft:bookshelf": 15
+            }
+          },
+          "5": {
+            "cap36": 17280,
+            "debit36": 2592,
+            "kept": 24,
+            "replaced": 1425,
+            "items": {
+              "minecraft:bookshelf": 24
+            }
+          }
+        }
+      }
+    }
+  }
+}

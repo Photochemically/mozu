@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "8b5a4593c63a47fe55c84809b3fbce380b47aa23",
+  "scope": "B4 opt-in WDA harvesting, bounded replacement, ledger v7 and snapshot verification",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "executed in targeted build, up-to-date for full build",
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "javaTests": {
+    "classes": 210,
+    "tests": 1228,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "afterFullBuild": {
+    "changes": "Additional test class only in Java. No changes to runtime sources or resources.",
+    "task": "test --offline --tests *HarvestMatrixTest",
+    "classes": 1,
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "tests": 140,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-static-sources-review/audit.test.cjs",
+      "loot-material-substitution-review/audit.test.cjs",
+      "loot-budget/displays/displays.test.cjs",
+      "loot-budget/materials/materials.test.cjs",
+      "loot-access-review/audit.test.cjs",
+      "loot-budget/contents/contents.test.cjs",
+      "loot-hopper-review/audit.test.cjs",
+      "loot-fixture-review/audit.test.cjs",
+      "loot-budget/recovery/recovery.test.cjs",
+      "loot-building-block-review/audit.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs"
+    ]
+  },
+  "jar": {
+    "bytes": 1849753,
+    "sha256": "bbc689cfebe2094afef40364540e7b1109060ce9dc594970ee4cd556ddab4f68"
+  },
+  "trial": {
+    "resource": "loot-budget/harvest/harvest-pack",
+    "requires": "one of materials/survey-pack or materials/settle-pack and a marked development world",
+    "pricedIds": 15,
+    "observationOnlyIds": 14,
+    "sharePercent": 15,
+    "parentPercent": 30,
+    "ledgerVersion": 7,
+    "inventoryWritesOnReload": false
+  },
+  "offlineFixtures": {
+    "summary": "loot-budget/harvest/results.json",
+    "pressureCases": 9540,
+    "pieces": 159,
+    "positions": 5456,
+    "layouts": 100,
+    "layoutPositions": 37100,
+    "syntheticAccounts": 1620,
+    "syntheticFirstFills": 26730,
+    "comparedOrders": 540,
+    "ordersWithDifferentBalances": 5,
+    "maxDifference36": 72,
+    "singleSiteAccountCrossChecks": 135
+  },
+  "gameStarted": false,
+  "installed": false,
+  "formalSwitchesChanged": false
+}

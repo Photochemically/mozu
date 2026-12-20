@@ -30,6 +30,10 @@ public record BuildProgress(Stage stage, int permille) {
         return span(Stage.STRUCTURE, terrain ? 650 : 0, 860, done, total);
     }
     public static BuildProgress index(long done, long total) { return span(Stage.INDEX, 900, 970, done, total); }
+    public static BuildProgress inventory(long indexed,long chunks,int completed,int checks) {
+        if(indexed<chunks)return span(Stage.INDEX,900,940,indexed,chunks);
+        return checks==0?new BuildProgress(Stage.INDEX,970):span(Stage.INDEX,940,970,completed,checks);
+    }
     public static BuildProgress room(long done, long total) { return span(Stage.NATIVE, 0, 900, done, total); }
 
     private static BuildProgress span(Stage stage, int from, int to, long done, long total) {

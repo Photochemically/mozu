@@ -49,7 +49,7 @@ test('placement is acknowledged first, post-route sources are validated before a
   const job=wda('WdaBuildJob');
   order(job,'region.observeContainers(supplies,lootRepair)','plan.start().placeInChunk(',
     'supplies.observe(placementChunk)','indexedChunks<structureChunks()','lootRepair.index(chunk,portal.id())',
-    'supplies.index(chunk)','if(!advance())','supplies.prepareMaterials()','!supplies.materials.step(world))return;',
+    'supplies.index(chunk)','if(!advance())','supplies.prepareMaterials()','!supplies.materials.step(world,maxBlocks,started,budgetNanos))return;',
     'supplies.finish(world)','fluidTicks.beginRelease()');
   assert.equal(job.split('supplies.finish(world)').length,2);
   const tech=wda('TechSupplyPilot');

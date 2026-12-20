@@ -36,6 +36,10 @@ tasks.named('test', Test) {
     inputs.files('../tech-loot/pilot-pack/data/expedition_bridge/expedition_tech/pilot.json',
             '../loot-budget/first-open/pilot-pack/data/expedition_bridge/expedition_tech/gems.json',
             '../loot-gem-review/results.json', '../loot-budget/policy.json',
+            '../loot-building-block-review/results.json',
+            '../loot-budget/materials/survey-pack/data/expedition_bridge/expedition_tech/material_survey.json',
+            '../loot-budget/materials/settle-pack/data/expedition_bridge/expedition_tech/material_settle.json',
+            '../loot-budget/harvest/harvest-pack/data/expedition_bridge/expedition_tech/material_harvest.json',
             '../loot-budget/monastery/pilot-pack/data/expedition_bridge/expedition_tech/monastery.json',
             '../loot-budget/monastery/sample.json').withPathSensitivity(PathSensitivity.RELATIVE)
     // Changing or removing an optional original must invalidate an earlier green or skipped run.

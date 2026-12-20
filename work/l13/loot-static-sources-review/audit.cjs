@@ -138,7 +138,7 @@ function verifyBridge() {
   assert(region.includes('supplies.materials.accepted(entity)') && region.includes('supplies.materials.accepted(part)'));
   assert(tech.includes('materials.placed(chunk)') && tech.includes('materials.index(chunk)'));
   assert(capture.includes('hopper.saveWithoutMetadata()') && !/hopper\.(getItem|setItem|clearContent)\(/.test(capture));
-  assert(job.includes('supplies.prepareMaterials()') && job.includes('!supplies.materials.step(world)'));
+  assert(job.includes('supplies.prepareMaterials()') && job.includes('!supplies.materials.step(world,maxBlocks,started,budgetNanos)'));
   assert(job.includes('keepType=id->EncounterPolicy.keepsTemplateEntity(spec,tier,id)'));
   const policy=stripped('../../domain/EncounterPolicy.java');
   assert(policy.includes('return!NON_HOSTILE.contains(entityTypeId);'));

@@ -100,6 +100,15 @@ final class GemLedger extends SavedData {
         }
         MaterialReceipt prepare(PortalRecord portal,StructureMaterials.Rules policy,
                                 Collection<StructureMaterials.Source> blocks,List<MaterialReceipt.Evidence> observations) {
+            return prepare(portal,policy,blocks,observations,Map.of());
+        }
+        private boolean free(long pos) {
+            var p=net.minecraft.core.BlockPos.of(pos);
+            return !entries.containsKey(new Position(p.getX(),p.getY(),p.getZ()));
+        }
+        MaterialReceipt prepare(PortalRecord portal,StructureMaterials.Rules policy,
+                                Collection<StructureMaterials.Source> blocks,List<MaterialReceipt.Evidence> observations,
+                                Map<HarvestBudget.Kind,long[]> input) {
             if(sealed || materials!=null || !rules.settlement() || !TechClaim.matches(portal,target,PortalRecord.Phase.GENERATING)
                     || !id.equals(portal.id()) || gateSeed!=portal.seed()
                     || portal.effectiveTier()!=tier || portal.destination().nativePocketId()!=pocket)
@@ -120,7 +129,10 @@ final class GemLedger extends SavedData {
             mask=gates(groups);
             int reserved=bonusPoints*BuildingBudget.UNIT;
             materials=MaterialReceipt.allocate(policy,blocks,observations,tier,BuildingBudget.limits(units(),tier,mask),
-                    reserved,observations.stream().anyMatch(e->e.entity()!=null));
+                    reserved,observations.stream().anyMatch(e->e.entity()!=null),input,id->{
+                        var p=net.minecraft.core.BlockPos.of(id);
+                        return bounds.contains(p.getX(),p.getY(),p.getZ()) && free(id);
+                    });
             materials.validateTarget(target);
             return materials;
         }
@@ -345,7 +357,7 @@ final class GemLedger extends SavedData {
     static GemLedger load(CompoundTag root) {
         var ledger=new GemLedger();
         int version=integer(root,"Version");
-        if(version<1 || version>6)throw new IllegalArgumentException("Unsupported gem ledger");
+        if(version<1 || version>7)throw new IllegalArgumentException("Unsupported gem ledger");
         for(Tag tag:list(root,"Accounts")) {
             var n=(CompoundTag)tag;
             int mode=version==1?0:integer(n,"Mode");
@@ -391,6 +403,7 @@ final class GemLedger extends SavedData {
                 a.materials=MaterialReceipt.load(n.getCompound("Materials"),a.tier,
                         BuildingBudget.limits(a.units(),a.tier,a.mask),a.bonusPoints*BuildingBudget.UNIT);
                 a.materials.validateTarget(a.target);
+                if(a.materials.harvest()!=null)a.materials.harvest().validate(a::free);
                 if(a.materials.mode()!=mode)throw new IllegalArgumentException("Wrong display mode");
             }
             if((a.count()==0 && a.materials==null) || ledger.accounts.putIfAbsent(a.id,a)!=null)

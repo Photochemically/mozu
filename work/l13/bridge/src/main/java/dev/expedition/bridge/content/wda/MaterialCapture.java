@@ -18,7 +18,7 @@ import java.util.function.*;
 
 /** Only active on a new marked-world WDA build. Never discovers sources by scanning the pocket. */
 final class MaterialCapture {
-    private static final class Palette {
+    static final class Palette {
         static final Map<Block,Kind> SOURCES=new IdentityHashMap<>();
         static final Map<Kind,Block> FILL=new EnumMap<>(Kind.class);
         static {
@@ -35,7 +35,9 @@ final class MaterialCapture {
         }
     }
     private final Rules policy;
-    private final Index<Block> candidates=new Index<>();
+    private final Index<Block> candidates;
+    private final HarvestPlacement harvest;
+    private int totalChecks,legacyPending;
     private final List<Source> blocks=new ArrayList<>();
     private final List<Evidence> observed=new ArrayList<>();
     private final DisplayPlacement displays=new DisplayPlacement();
@@ -45,6 +47,8 @@ final class MaterialCapture {
     private final Set<Point> power=new HashSet<>(), lamps=new HashSet<>();
     MaterialCapture(Rules policy,String target){
         this.policy=policy;
+        harvest=policy.harvestPercent()>0?new HarvestPlacement():null;
+        candidates=new Index<>(StructureMaterials.MAX_SOURCES+(harvest==null?0:HarvestBudget.MAX_SOURCES));
         this.temple=InfestedLayout.TARGET.equals(target);
     }
 
@@ -53,9 +57,12 @@ final class MaterialCapture {
         private Map<BlockPos,T> current=new HashMap<>();
         private final Map<Long,Map<BlockPos,T>> byChunk=new HashMap<>();
         private int count;
+        private final int limit;
+        Index(){this(StructureMaterials.MAX_SOURCES);}
+        Index(int limit){this.limit=limit;}
         void wrote(BlockPos pos,T tracked) {
             if(tracked!=null) {
-                if(current.put(pos.immutable(),tracked)==null && ++count>StructureMaterials.MAX_SOURCES)
+                if(current.put(pos.immutable(),tracked)==null && ++count>limit)
                     throw new IllegalStateException("Too many tracked structure writes");
             } else if(!current.isEmpty() && current.remove(pos)!=null)count--;
         }
@@ -75,7 +82,8 @@ final class MaterialCapture {
     }
     void wrote(BlockPos pos,Block block) {
         boolean lighting=temple && (block==Blocks.REDSTONE_BLOCK || block==Blocks.REDSTONE_LAMP);
-        candidates.wrote(pos,lighting || block==Blocks.HOPPER || Palette.SOURCES.containsKey(block)?block:null);
+        boolean dense=harvest!=null && block!=null && HarvestPlacement.kind(block)!=null;
+        candidates.wrote(pos,lighting || dense || block==Blocks.HOPPER || Palette.SOURCES.containsKey(block)?block:null);
     }
     void placed(LevelChunk chunk){candidates.placed(chunk.getPos().toLong());}
     static Point point(BlockPos pos){return new Point(pos.getX(),pos.getY(),pos.getZ());}
@@ -87,6 +95,7 @@ final class MaterialCapture {
                     hopper(point(pos),hopper.saveWithoutMetadata(),observed);
             } else if(original==Blocks.REDSTONE_BLOCK)power.add(point(pos));
             else if(original==Blocks.REDSTONE_LAMP)lamps.add(point(pos));
+            else if(harvest!=null && HarvestPlacement.kind(original)!=null)harvest.accept(pos,HarvestPlacement.kind(original));
             else blocks.add(new Source(point(pos),Palette.SOURCES.get(original)));
         });
     }
@@ -125,21 +134,34 @@ final class MaterialCapture {
     void plan(PortalRecord portal,GemLedger.Account account) {
         if(planned || !candidates.complete())throw new IllegalStateException("Incomplete material index");
         if(temple)for(var p:pairedPower(power,lamps))blocks.add(new Source(p,Kind.REDSTONE_BLOCK));
-        var receipt=account.prepare(portal,policy,blocks,observed);
+        var receipt=account.prepare(portal,policy,blocks,observed,harvest==null?Map.of():harvest.positions());
+        if(harvest!=null)harvest.plan(receipt.harvest(),policy.settle());
         displays.plan(receipt.displays());
         if(policy.settle())for(var row:receipt.plan().rows()) {
             long key=ChunkPos.asLong(position(row.source().pos()));
             checks.computeIfAbsent(key,k->new ArrayDeque<>()).add(row);
         }
+        legacyPending=policy.settle()?receipt.plan().rows().size():0;
+        totalChecks=remaining();
         planned=true;
     }
-    // One affected chunk and at most 32 positions per step. Re-check kept deposits as well as edits.
-    boolean step(ServerLevel world) {
+    private int remaining(){return legacyPending+displays.remaining()+(harvest==null?0:harvest.remaining());}
+    BuildProgress progress(long indexed,long total) {
+        return harvest==null?BuildProgress.index(indexed,total)
+                :BuildProgress.inventory(indexed,total,totalChecks-remaining(),totalChecks);
+    }
+    // One affected chunk per step. Re-check kept deposits as well as edits.
+    boolean step(ServerLevel world,int maxBlocks,long started,long budgetNanos) {
         if(!planned)throw new IllegalStateException("Missing material plan");
+        if(checks.isEmpty() && harvest!=null && !harvest.done()) {
+            harvest.step(world,maxBlocks,started,budgetNanos);
+            return done();
+        }
         if(checks.isEmpty())return displays.step(world);
         long key=checks.keySet().iterator().next();
         var chunk=world.getChunk(ChunkPos.getX(key),ChunkPos.getZ(key));
         var batch=checks.get(key);
+        int before=batch.size();
         drain(batch,p->{
                     var b=chunk.getBlockState(position(p)).getBlock();
                     return temple && b==Blocks.REDSTONE_BLOCK?Kind.REDSTONE_BLOCK:Palette.SOURCES.get(b);
@@ -147,6 +169,7 @@ final class MaterialCapture {
                 (p,k)->world.setBlock(position(p),Palette.FILL.get(k).defaultBlockState(),
                         Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE),
                 (p,k)->chunk.getBlockState(position(p)).is(Palette.FILL.get(k)));
+        legacyPending-=before-batch.size();
         if(batch.isEmpty())checks.remove(key);
         return done();
     }
@@ -162,5 +185,5 @@ final class MaterialCapture {
             batch.removeFirst();
         }
     }
-    boolean done(){return planned && checks.isEmpty() && displays.done();}
+    boolean done(){return planned && checks.isEmpty() && (harvest==null || harvest.done()) && displays.done();}
 }

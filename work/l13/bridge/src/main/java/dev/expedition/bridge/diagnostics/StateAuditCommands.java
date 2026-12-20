@@ -120,6 +120,8 @@ public final class StateAuditCommands {
                 report.add("pocketPopulation",dev.expedition.bridge.portal.PocketCensus.snapshot(server,data.get(id)));
                 dev.expedition.bridge.content.wda.ApoTowerAudit.append(report,server,data.get(id));
                 report.add("buildingLoot",dev.expedition.bridge.content.wda.GemFill.snapshot(server,data.get(id)));
+                if(report.getAsJsonObject("buildingLoot").has("harvestInspection"))
+                    report.getAsJsonArray("limitations").add("harvestInspection samples loaded blocks only. Changes may reflect mining or weathering. Unloaded examples are inconclusive.");
                 report.getAsJsonArray("limitations").add("buildingLoot is a first-fill ledger, not inventory. Debits include reservations. Only tiers tracks confirmed delivery and low-tier rejections.");
             }
             report.add("cageWatch",CageWatch.snapshot(server,id));

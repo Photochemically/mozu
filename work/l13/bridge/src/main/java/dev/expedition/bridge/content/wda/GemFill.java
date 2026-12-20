@@ -68,7 +68,11 @@ public final class GemFill {
         }
         for(var level:server.getAllLevels())if(TechSupplies.DIMENSION.equals(level.dimension().location().toString())) {
             var stored=level.getDataStorage().get(GemLedger::load,GemLedger.NAME);
-            if(stored!=null)return stored.snapshot(portal);
+            if(stored!=null) {
+                var loot=stored.snapshot(portal);
+                HarvestInspection.append(loot,portal,level);
+                return loot;
+            }
             result.addProperty("status","ledger_unavailable");return result;
         }
         result.addProperty("status","dimension_unavailable");return result;

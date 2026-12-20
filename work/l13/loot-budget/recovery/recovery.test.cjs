@@ -81,8 +81,15 @@ test('pinned PoweredBlock emits 15; packaged bridge registers it and checks the 
   const out=inspect(file,names);
   out.in(names[0],'register','String temple_power',1);
   assert(out.has(names[0],'PoweredBlock."<init>"')===1);
-  assert(out.has(names[0],'PushReaction.BLOCK:')===1);
-  assert(out.has(names[0],'Properties.m_222994_:')===1); // noLootTable
+  out.in(names[0],'register','String archive_shelf',1);
+  // Both blocks need these flags in their own factory. A class-wide count cannot prove that.
+  for(const ctor of ['block/PoweredBlock."<init>"','block/Block."<init>"']) {
+    const factories=Array.from({length:16},(_,i)=>'lambda$register$'+i)
+      .filter(method=>out.count(names[0],method,ctor));
+    assert.equal(factories.length,1,ctor);
+    out.in(names[0],factories[0],'PushReaction.BLOCK:',1);
+    out.in(names[0],factories[0],'Properties.m_222994_:',1); // noLootTable
+  }
   out.in(names[1],'plan','pairedPower:',1);
   out.in(names[2],'collect','potionKey:',1);
   out.in(names[2],'verify','matches:',1);

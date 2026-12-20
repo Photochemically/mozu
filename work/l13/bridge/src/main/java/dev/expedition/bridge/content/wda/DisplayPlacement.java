@@ -141,5 +141,6 @@ final class DisplayPlacement {
         it.remove();
         return done();
     }
+    int remaining(){return waiting.size();}
     boolean done(){return planned && waiting.isEmpty() && decisions.isEmpty();}
 }

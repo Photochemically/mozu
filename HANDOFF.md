@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-20 [大型建筑材料复核](PROGRESS.md#b4-building-block-review-20261220)已合并，优先评估完整铜块、书架与煤，九类新来源仅供审查。[增补展示槽与神殿供电](PROGRESS.md#b4-reviewed-sources-20261220)已完成离线验证。[机关本体与内容物对账](PROGRESS.md#b4-fixtures-20261220)提供依据。新来源写 v6，旧实例不追扣，预装库存保持原样。沿用两份互斥试验包，保留隔离世界备份，按[合测步骤](work/l13/loot-budget/recovery/REPORT.md#field)先调查后用新门对照。未安装、未实机，正式开关不变。
+2026-12-20 [B4 大型建筑回收](PROGRESS.md#b4-harvest-20261220)已通过离线验证。依照[九类审查](PROGRESS.md#b4-building-block-review-20261220)与[展示物及供电](PROGRESS.md#b4-reviewed-sources-20261220)继续。`harvest-pack` 叠加在一份结构基础包上，15 种方块可结算，14 种只观察。新账户写 v7，旧实例不追扣。未安装，按[低频合测与批量核验](work/l13/loot-budget/harvest/REPORT.md#field)接力。
 
 2026-12-20 [WDA 分级首开](PROGRESS.md#b4-tiers-20261220)已扩至 27 个候选目录。单独启用原分级包仍沿用 v3，按[下次合测步骤](work/l13/loot-budget/tiers/REPORT.md#field)用指定实例快照核账。
 

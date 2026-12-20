@@ -24,6 +24,8 @@ public final class ExpeditionDoors {
         // No item or loot. Keep the vanilla signal on surplus roof lamps, even after a reload.
         BLOCKS.register("temple_power",()->new PoweredBlock(BlockBehaviour.Properties.copy(Blocks.REDSTONE_BLOCK)
                 .pushReaction(PushReaction.BLOCK).noLootTable()));
+        BLOCKS.register("archive_shelf",()->new Block(BlockBehaviour.Properties.copy(Blocks.BOOKSHELF)
+                .pushReaction(PushReaction.BLOCK).noLootTable()));
         BLOCKS.register(bus);
         bus.addListener(ExpeditionDoors::attachRifts);
     }

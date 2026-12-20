@@ -1,8 +1,8 @@
 # 下一任务 · 猎犬丘、两塔原笼与神化四塔低频合测
 
-B4 下次低频合测把[增补展示与供电](work/l13/loot-budget/recovery/REPORT.md#field)、[原展示组](work/l13/loot-budget/displays/REPORT.md#field)和[实放方块](work/l13/loot-budget/materials/REPORT.md#field)一起验。备份隔离标记世界，先单独开 `survey-pack`，再单独开 `settle-pack` 新建同种子门。优先 `display_bath_ii` 和 `infested_iv`，可用 `material_nest_iv` 交叉验证。两组先核对拼片与槽位，再比 `buildingLoot.structureMaterials`、首开前后与重载的余额。调查组零扣，结算组检查药效、空瓶、换芯后灯光和挖掘掉落。旧桥接缺少新方块和 v6 读档支持，回退要还原完整备份。
+B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/REPORT.md#field)合并[增补展示与供电](work/l13/loot-budget/recovery/REPORT.md#field)、[原展示组](work/l13/loot-budget/displays/REPORT.md#field)与[实放方块](work/l13/loot-budget/materials/REPORT.md#field)。先备份隔离标记世界。保留 `harvest-pack`，先配 `survey-pack`，再停用调查包、改配 `settle-pack`。两份基础包不能同时启用。用同种子、新位置和新实例，优先 `material_nest_iv` 或 `display_bath_ii`。`infested_iv` 核对神殿灯芯。调查组结构零扣，结算组查展示药效、封存书架、挖掘与供能。先看是否有目标拼片，再取首开前后与重载的定向快照。用 `batch.cjs` 区分命中、缺样、已改动和未加载。沿用低频合测，暂不为此单独启动。旧桥接缺方块及 v7 读档支持，回退须还原完整备份。
 
-[物品内容评估](work/l13/loot-budget/contents/REPORT.md#field)中 10 种展示物已接入试验，剩余 102 槽保持原样。[九类可拆资源](work/l13/loot-building-block-review/REPORT.md#field)已完成离线审查。下一步先用浴场屋顶、机械巢穴书塔和煤矿屋顶试算整块铜、书架和煤的集中收益，再设计仅观察实放位置的登记。要区分切制与完整铜、直接分解与加工、机关邻接与装饰。暂不扣款或替换这些方块。结合[本体和内容物](work/l13/loot-fixture-review/REPORT.md#field)与[邻接机关](work/l13/loot-material-substitution-review/REPORT.md)，复核框内漏斗和安装漏斗、[风车和飞艇](work/l13/loot-hopper-review/REPORT.md#field)的流向和比较器。后续有代表性样本再补宫殿、五级浴场和二级机械巢穴。一级散钻额度仍为零。缺样本就记录，不改旧图，不单独启游戏。
+[物品内容评估](work/l13/loot-budget/contents/REPORT.md#field)中 10 种展示物已接入试验，剩余 102 槽保持原样。[九类可拆资源](work/l13/loot-building-block-review/REPORT.md#field)的 15 种来源已能在隔离结算组按整栋实际余额保留或替换，14 种只观察。接下来核对替代物加工能否逆转、神化供能、实际生成耗时、首开顺序与金粒补偿。暂不扩大结算范围。结合[本体和内容物](work/l13/loot-fixture-review/REPORT.md#field)与[邻接机关](work/l13/loot-material-substitution-review/REPORT.md)，复核框内漏斗和安装漏斗、[风车和飞艇](work/l13/loot-hopper-review/REPORT.md#field)的流向和比较器。后续有代表性样本再补宫殿、五级浴场和二级机械巢穴。一级散钻额度仍为零。
 
 2026-12-20 [WDA 27 图首开](work/l13/loot-budget/tiers/REPORT.md#field)合并到下次隔离验证。先核对非箱表来源和静态材料绕过，再扩大投放。扩展包已经包含两图整栋模式。按同种子 `plague_ii` 和 `plague_iii` 取指定实例快照，用 `buildingLoot` 核对实际拦截件数与余额。顺带核对修道院科技预留、矿井金粒入槽、机械探测和重载。不把未抽中当作拦截成功，不为随机事件单独启动游戏。
 

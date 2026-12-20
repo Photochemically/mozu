@@ -74,7 +74,8 @@ public final class TechSupplyPilot {
                     var tiers=resources.get(ResourceLocation.parse("expedition_bridge:tiers"));
                     var survey=resources.get(ResourceLocation.parse("expedition_bridge:material_survey"));
                     var settle=resources.get(ResourceLocation.parse("expedition_bridge:material_settle"));
-                    var materials=materialPolicy(survey,settle);
+                    var harvest=resources.get(ResourceLocation.parse("expedition_bridge:material_harvest"));
+                    var materials=materialPolicy(survey,settle,harvest);
                     active=config==null && monastery==null && gems==null && settlement==null && tiers==null && materials==null?null:new Profiles(
                             config==null?null:TechSupplies.read(config.getAsJsonObject()),
                             monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()),
@@ -85,6 +86,14 @@ public final class TechSupplyPilot {
         @SubscribeEvent public void stop(ServerStoppedEvent event){active=null;}
     }
 
+    static StructureMaterials.Rules materialPolicy(JsonElement survey,JsonElement settle,JsonElement harvest) {
+        var base=materialPolicy(survey,settle);
+        if(harvest==null)return base;
+        int share=HarvestBudget.percent(harvest.getAsJsonObject());
+        // An overlay may remain enabled while switching between the two mutually exclusive trial packs.
+        if(base==null)return null;
+        return new StructureMaterials.Rules(base.settle(),base.percent(),share);
+    }
     static StructureMaterials.Rules materialPolicy(JsonElement survey,JsonElement settle) {
         if(survey==null && settle==null)return null;
         if(survey!=null && settle!=null)throw new IllegalArgumentException("Conflicting material packs");
