@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "f401b5cbce02fb8236200e6276abfd9d3dec49ee",
+  "parents": [
+    "632ef487be121734f43b14174c4311728dc5f602",
+    "26299171782457b030dce208b3dc3ca93ba2f4ce"
+  ],
+  "validationMode": "offline",
+  "scope": "B4 opt-in WDA material capture, physical settlement and substitution audit",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "javaTests": {
+    "classes": 205,
+    "tests": 1189,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "structureMaterial": 13,
+    "syntheticGroups": 8,
+    "syntheticTierAndMaskCombinations": 640,
+    "firstFocusedRun": "One fixture mismatch for the three known mechanical nest gaps. Reconciled against WdaKnownResourceGaps.",
+    "focusedAfterCorrection": 59
+  },
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "node": {
+    "tests": 165,
+    "failures": 0,
+    "skipped": 0,
+    "groups": [
+      {
+        "tests": 151,
+        "files": [
+          "loot-budget/tiers/tiers.test.cjs",
+          "loot-budget/settlement/derive.test.cjs",
+          "loot-budget/first-open/first-open.test.cjs",
+          "loot-access-review/audit.test.cjs",
+          "loot-static-sources-review/audit.test.cjs",
+          "loot-budget/materials/materials.test.cjs",
+          "lookout-review/audit-lookout.test.cjs"
+        ]
+      },
+      {
+        "tests": 14,
+        "files": [
+          "loot-material-substitution-review/audit.test.cjs"
+        ]
+      }
+    ]
+  },
+  "scopeChecks": {
+    "templatesOnly": {
+      "positions": 100,
+      "sourceTypes": 9,
+      "adjacentCandidates": 7,
+      "displayOrHopper": 6
+    },
+    "trackedTypes": 11,
+    "distinctSubstitutesChecked": 25,
+    "trialSharePercent": 30,
+    "recipeFiles": 4815,
+    "settlesDisplayOrHopper": false
+  },
+  "jar": {
+    "bytes": 1793940,
+    "sha256": "d1374a1cb8ac5a7e5330a2b4ae2963c3077d8f4f1c2afdb69ac97ef17b615614"
+  },
+  "installed": false,
+  "gameStarted": false,
+  "placedCountsVerifiedInGame": false
+}

@@ -1,8 +1,8 @@
 # 开发交接入口
 
-2026-12-20 [非箱表来源](PROGRESS.md#b4-static-20261220)已核对拼接池和首填边界，实放、可达与实取待验证。
+2026-12-20 [结构物资试验与替代核查](PROGRESS.md#b4-materials-20261220)已完成离线回归。新实例可选择只读登记或分级结算。含结构账户的账本写 v4，旧桥接无法读取。按[合测步骤](work/l13/loot-budget/materials/REPORT.md#field)先观察，后用新门对照。未启用正式功能。
 
-2026-12-20 [WDA 分级首开](PROGRESS.md#b4-tiers-20261220)已扩至 27 个候选目录。新账本 v3 仅隔离试点，按[下次合测步骤](work/l13/loot-budget/tiers/REPORT.md#field)用指定实例快照核账。
+2026-12-20 [WDA 分级首开](PROGRESS.md#b4-tiers-20261220)已扩至 27 个候选目录。单独启用原分级包仍沿用 v3，按[下次合测步骤](work/l13/loot-budget/tiers/REPORT.md#field)用指定实例快照核账。
 
 2026-12-20 [双箱与自动化核查](PROGRESS.md#b4-access-20261220)已合入整栋结算试点，正式开关不变。合测优先核对强盗塔左右半箱的独立首开。
 

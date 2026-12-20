@@ -1,0 +1,1183 @@
+{
+  "schema": 2,
+  "date": "2026-12-20",
+  "base": "f401b5c",
+  "sha256": {
+    "srg": "fc29f5048dbe3ca6e4c7440a62329e83eedd8c53abf2eb1a4b4090249f1b90de",
+    "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90",
+    "client": "56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f",
+    "forge": "bb2f67fc423f09c30ac3d83ab629fa5cc6743a0ce1c2febae46602530f17c8f1",
+    "create": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+    "ie": "061dd0e8e066dc39277736d5607a47a18fee4aff428de3363882f96e5c405aaa",
+    "silentgear": "0f438b1919544e6ba0b4e44ee4496d7dfab878f90c9ab02cca46507217e0dc5a"
+  },
+  "candidates": [
+    "abandoned_temple",
+    "bandit_towers",
+    "bandit_village",
+    "bathhouse",
+    "ceryneian_hind",
+    "coliseum",
+    "fishing_hut",
+    "giant_mushroom",
+    "greenwood_pub",
+    "illager_campsite",
+    "illager_fort",
+    "illager_windmill",
+    "infested_temple",
+    "jungle_tree_house",
+    "lighthouse",
+    "mechanical_nest",
+    "merchant_campsite",
+    "monastery",
+    "mushroom_house",
+    "mushroom_mines",
+    "mushroom_village",
+    "plague_asylum",
+    "scorched_mines",
+    "shiraz_palace",
+    "small_blimp",
+    "small_prairie_house",
+    "thornborn_towers",
+    "typhon",
+    "wishing_well"
+  ],
+  "positionsByBlock": {
+    "minecraft:ancient_debris": 14,
+    "minecraft:deepslate_diamond_ore": 9,
+    "minecraft:diamond_block": 17,
+    "minecraft:emerald_block": 4,
+    "minecraft:gold_block": 38,
+    "minecraft:iron_block": 3,
+    "minecraft:netherite_block": 3,
+    "minecraft:raw_gold_block": 8,
+    "minecraft:raw_iron_block": 4
+  },
+  "positionsByBuilding": {
+    "bathhouse": 11,
+    "ceryneian_hind": 2,
+    "illager_windmill": 2,
+    "infested_temple": 3,
+    "mechanical_nest": 19,
+    "mushroom_village": 3,
+    "scorched_mines": 7,
+    "shiraz_palace": 53
+  },
+  "catalog": {
+    "minecraft:netherite_block": {
+      "group": "apex",
+      "color": "dark charcoal",
+      "texture": "dark metal block",
+      "use": "treasure / vault decoration",
+      "hardness": 50,
+      "tool": "diamond",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "netherite_block → 9 netherite ingots",
+      "substitutes": [
+        {
+          "substitute": "minecraft:polished_blackstone",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:polished_blackstone"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:blackstone",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:blackstone"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:black_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:black_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:polished_deepslate",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:polished_deepslate"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 3,
+      "selected": {
+        "substitute": "minecraft:polished_blackstone",
+        "unit": "minecraft:netherite_ingot",
+        "count": 9,
+        "value36": 12960,
+        "apex": 9,
+        "diamonds": 0
+      }
+    },
+    "minecraft:ancient_debris": {
+      "group": "apex",
+      "color": "brown-gray",
+      "texture": "rough ancient plating",
+      "use": "decorative plating / ruin accent",
+      "hardness": 30,
+      "tool": "diamond",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "ancient_debris → netherite_scrap → netherite_ingot",
+      "substitutes": [
+        {
+          "substitute": "minecraft:terracotta",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:terracotta"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:brown_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:brown_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:smooth_basalt",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:smooth_basalt"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:tuff",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:tuff"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [
+            "create:copper_nugget",
+            "create:zinc_nugget",
+            "minecraft:gold_nugget",
+            "minecraft:iron_nugget"
+          ],
+          "recipeHits": {
+            "create:copper_nugget": [
+              "create/create:crushing/tuff",
+              "create/create:crushing/tuff_recycling"
+            ],
+            "create:zinc_nugget": [
+              "create/create:crushing/tuff",
+              "create/create:crushing/tuff_recycling"
+            ],
+            "minecraft:gold_nugget": [
+              "create/create:crushing/tuff",
+              "create/create:crushing/tuff_recycling"
+            ],
+            "minecraft:iron_nugget": [
+              "create/create:crushing/tuff",
+              "create/create:crushing/tuff_recycling"
+            ]
+          },
+          "passesScreen": false
+        }
+      ],
+      "positions": 14,
+      "selected": {
+        "substitute": "minecraft:brown_concrete",
+        "unit": "minecraft:ancient_debris",
+        "count": 1,
+        "value36": 360,
+        "apex": 1,
+        "diamonds": 0
+      }
+    },
+    "minecraft:diamond_block": {
+      "group": "bulk",
+      "color": "cyan / light blue",
+      "texture": "crystalline block",
+      "use": "treasure vault",
+      "hardness": 5,
+      "tool": "iron",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "diamond_block → 9 diamonds",
+      "substitutes": [
+        {
+          "substitute": "minecraft:cyan_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:cyan_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:light_blue_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:light_blue_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:prismarine",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:prismarine"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 17,
+      "selected": {
+        "substitute": "minecraft:light_blue_concrete",
+        "unit": "minecraft:diamond",
+        "count": 9,
+        "value36": 3240,
+        "apex": 0,
+        "diamonds": 9
+      }
+    },
+    "minecraft:deepslate_diamond_ore": {
+      "group": "bulk",
+      "color": "dark gray + cyan flecks",
+      "texture": "deepslate ore",
+      "use": "mine wall decoration",
+      "hardness": 4.5,
+      "tool": "iron",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "diamond (fortune; silk touch → ore block)",
+      "substitutes": [
+        {
+          "substitute": "minecraft:deepslate",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:deepslate",
+            "minecraft:cobbled_deepslate"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:cobbled_deepslate",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:cobbled_deepslate"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:polished_deepslate",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:polished_deepslate"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 9,
+      "selected": {
+        "substitute": "minecraft:deepslate",
+        "unit": "minecraft:diamond",
+        "count": 4,
+        "value36": 1440,
+        "apex": 0,
+        "diamonds": 4
+      }
+    },
+    "minecraft:diamond_ore": {
+      "group": "bulk",
+      "color": "gray + cyan flecks",
+      "texture": "stone ore",
+      "use": "mine wall decoration",
+      "hardness": 3,
+      "tool": "iron",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "diamond (fortune; silk touch → ore block)",
+      "substitutes": [
+        {
+          "substitute": "minecraft:stone",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:stone",
+            "minecraft:cobblestone"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:cobblestone",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:cobblestone"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:polished_andesite",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:polished_andesite"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 0,
+      "selected": {
+        "substitute": "minecraft:stone",
+        "unit": "minecraft:diamond",
+        "count": 4,
+        "value36": 1440,
+        "apex": 0,
+        "diamonds": 4
+      }
+    },
+    "minecraft:gold_block": {
+      "group": "bulk",
+      "color": "yellow",
+      "texture": "metallic gold block",
+      "use": "treasure / decoration",
+      "hardness": 3,
+      "tool": "iron",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "gold_block → 9 gold ingots",
+      "substitutes": [
+        {
+          "substitute": "minecraft:yellow_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:yellow_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:yellow_terracotta",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:yellow_terracotta"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:honeycomb_block",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:honeycomb_block"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 38,
+      "selected": {
+        "substitute": "minecraft:yellow_concrete",
+        "unit": "minecraft:gold_ingot",
+        "count": 9,
+        "value36": 1944,
+        "apex": 0,
+        "diamonds": 0
+      }
+    },
+    "minecraft:emerald_block": {
+      "group": "bulk",
+      "color": "green",
+      "texture": "crystalline green block",
+      "use": "treasure / decoration",
+      "hardness": 5,
+      "tool": "iron",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "emerald_block → 9 emeralds",
+      "substitutes": [
+        {
+          "substitute": "minecraft:green_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:green_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:lime_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:lime_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:green_terracotta",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:green_terracotta"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 4,
+      "selected": {
+        "substitute": "minecraft:green_concrete",
+        "unit": "minecraft:emerald",
+        "count": 9,
+        "value36": 1944,
+        "apex": 0,
+        "diamonds": 0
+      }
+    },
+    "minecraft:iron_block": {
+      "group": "bulk",
+      "color": "light gray",
+      "texture": "metallic iron block",
+      "use": "structural / decoration",
+      "hardness": 5,
+      "tool": "stone",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "iron_block → 9 iron ingots",
+      "substitutes": [
+        {
+          "substitute": "minecraft:smooth_stone",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:smooth_stone"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:light_gray_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:light_gray_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:polished_andesite",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:polished_andesite"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 3,
+      "selected": {
+        "substitute": "minecraft:smooth_stone",
+        "unit": "minecraft:iron_ingot",
+        "count": 9,
+        "value36": 1296,
+        "apex": 0,
+        "diamonds": 0
+      }
+    },
+    "minecraft:raw_gold_block": {
+      "group": "bulk",
+      "color": "yellow-orange",
+      "texture": "raw gold ore block",
+      "use": "ore pile / decoration",
+      "hardness": 5,
+      "tool": "iron",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "raw_gold_block → 9 raw gold → smelt to gold",
+      "substitutes": [
+        {
+          "substitute": "minecraft:orange_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:orange_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:yellow_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:yellow_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:yellow_terracotta",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:yellow_terracotta"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 8,
+      "selected": {
+        "substitute": "minecraft:orange_concrete",
+        "unit": "minecraft:gold_ingot",
+        "count": 9,
+        "value36": 1944,
+        "apex": 0,
+        "diamonds": 0
+      }
+    },
+    "minecraft:raw_iron_block": {
+      "group": "bulk",
+      "color": "light brown-gray",
+      "texture": "raw iron ore block",
+      "use": "ore pile / decoration",
+      "hardness": 5,
+      "tool": "stone",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "raw_iron_block → 9 raw iron → smelt to iron",
+      "substitutes": [
+        {
+          "substitute": "minecraft:light_gray_concrete",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:light_gray_concrete"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:smooth_stone",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:smooth_stone"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:polished_andesite",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:polished_andesite"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 4,
+      "selected": {
+        "substitute": "minecraft:light_gray_concrete",
+        "unit": "minecraft:iron_ingot",
+        "count": 9,
+        "value36": 1296,
+        "apex": 0,
+        "diamonds": 0
+      }
+    },
+    "minecraft:gilded_blackstone": {
+      "group": "bulk",
+      "color": "black + gold flecks",
+      "texture": "gilded stone",
+      "use": "decoration (bastion)",
+      "hardness": 1.5,
+      "tool": "wood",
+      "light": 0,
+      "fullBlock": true,
+      "recoverable": "gilded_blackstone → gold (convertible source)",
+      "substitutes": [
+        {
+          "substitute": "minecraft:blackstone",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:blackstone"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        },
+        {
+          "substitute": "minecraft:polished_blackstone",
+          "registered": true,
+          "dropSafe": true,
+          "drops": [
+            "minecraft:polished_blackstone"
+          ],
+          "class": "unknown",
+          "processableToTierSkip": [],
+          "processableToBasic": [],
+          "recipeHits": {},
+          "passesScreen": true
+        }
+      ],
+      "positions": 0,
+      "selected": {
+        "substitute": "minecraft:blackstone",
+        "unit": "minecraft:gilded_blackstone",
+        "count": 1,
+        "value36": 432,
+        "apex": 0,
+        "diamonds": 0
+      }
+    }
+  },
+  "constraints": {
+    "sharePercent": 30,
+    "physicalApexChance": [
+      0,
+      0,
+      0.01,
+      0.05,
+      0.12
+    ],
+    "apexUnits": [
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "diamondUnits": [
+      0,
+      1,
+      3,
+      6,
+      9
+    ],
+    "diamondWithSalvage": [
+      2,
+      4,
+      9,
+      14,
+      20
+    ]
+  },
+  "adjacentCandidates": [
+    {
+      "folder": "bathhouse",
+      "template": "bathhouse_base_3.nbt",
+      "block": "minecraft:raw_iron_block",
+      "group": "bulk",
+      "pos": [
+        21,
+        9,
+        14
+      ],
+      "adjacent": [
+        {
+          "pos": [
+            21,
+            10,
+            14
+          ],
+          "id": "minecraft:redstone_block",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "folder": "illager_windmill",
+      "template": "illager_windmill_part_0.nbt",
+      "block": "minecraft:iron_block",
+      "group": "bulk",
+      "pos": [
+        24,
+        10,
+        18
+      ],
+      "adjacent": [
+        {
+          "pos": [
+            23,
+            10,
+            18
+          ],
+          "id": "minecraft:hopper",
+          "properties": {
+            "facing": "east",
+            "enabled": "true"
+          }
+        },
+        {
+          "pos": [
+            25,
+            10,
+            18
+          ],
+          "id": "minecraft:hopper",
+          "properties": {
+            "facing": "west",
+            "enabled": "true"
+          }
+        },
+        {
+          "pos": [
+            24,
+            10,
+            17
+          ],
+          "id": "minecraft:hopper",
+          "properties": {
+            "facing": "south",
+            "enabled": "true"
+          }
+        },
+        {
+          "pos": [
+            24,
+            10,
+            19
+          ],
+          "id": "minecraft:hopper",
+          "properties": {
+            "facing": "north",
+            "enabled": "true"
+          }
+        }
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_bridge_11_special.nbt",
+      "block": "minecraft:deepslate_diamond_ore",
+      "group": "bulk",
+      "pos": [
+        13,
+        6,
+        4
+      ],
+      "adjacent": [
+        {
+          "pos": [
+            13,
+            6,
+            5
+          ],
+          "id": "minecraft:note_block",
+          "properties": {
+            "powered": "false",
+            "instrument": "bass",
+            "note": "0"
+          }
+        }
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_crossing_9.nbt",
+      "block": "minecraft:diamond_block",
+      "group": "bulk",
+      "pos": [
+        15,
+        5,
+        15
+      ],
+      "adjacent": [
+        {
+          "pos": [
+            15,
+            4,
+            15
+          ],
+          "id": "minecraft:observer",
+          "properties": {
+            "facing": "up",
+            "powered": "false"
+          }
+        }
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_mecha_16.nbt",
+      "block": "minecraft:iron_block",
+      "group": "bulk",
+      "pos": [
+        2,
+        2,
+        1
+      ],
+      "adjacent": [
+        {
+          "pos": [
+            1,
+            2,
+            1
+          ],
+          "id": "minecraft:lever",
+          "properties": {
+            "facing": "west",
+            "face": "wall",
+            "powered": "false"
+          }
+        },
+        {
+          "pos": [
+            3,
+            2,
+            1
+          ],
+          "id": "minecraft:lever",
+          "properties": {
+            "facing": "east",
+            "face": "wall",
+            "powered": "false"
+          }
+        },
+        {
+          "pos": [
+            2,
+            1,
+            1
+          ],
+          "id": "minecraft:lever",
+          "properties": {
+            "facing": "south",
+            "face": "ceiling",
+            "powered": "false"
+          }
+        },
+        {
+          "pos": [
+            2,
+            3,
+            1
+          ],
+          "id": "minecraft:comparator",
+          "properties": {
+            "facing": "south",
+            "mode": "subtract",
+            "powered": "false"
+          }
+        },
+        {
+          "pos": [
+            2,
+            2,
+            2
+          ],
+          "id": "minecraft:lever",
+          "properties": {
+            "facing": "south",
+            "face": "wall",
+            "powered": "false"
+          }
+        }
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_5.nbt",
+      "block": "minecraft:raw_iron_block",
+      "group": "bulk",
+      "pos": [
+        19,
+        10,
+        9
+      ],
+      "adjacent": [
+        {
+          "pos": [
+            18,
+            10,
+            9
+          ],
+          "id": "minecraft:redstone_block",
+          "properties": {}
+        },
+        {
+          "pos": [
+            19,
+            10,
+            10
+          ],
+          "id": "minecraft:redstone_block",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "folder": "mechanical_nest",
+      "template": "mechanical_nest_rooms_5.nbt",
+      "block": "minecraft:raw_gold_block",
+      "group": "bulk",
+      "pos": [
+        19,
+        10,
+        11
+      ],
+      "adjacent": [
+        {
+          "pos": [
+            18,
+            10,
+            11
+          ],
+          "id": "minecraft:redstone_block",
+          "properties": {}
+        },
+        {
+          "pos": [
+            19,
+            10,
+            10
+          ],
+          "id": "minecraft:redstone_block",
+          "properties": {}
+        }
+      ]
+    }
+  ],
+  "recipeSources": [
+    "client",
+    "forge",
+    "create",
+    "ie",
+    "silentgear"
+  ],
+  "recipeCount": 4815,
+  "highValueSetSize": 49,
+  "preloaded": [
+    {
+      "source": "mechanical_nest_crossing_10",
+      "pos": [
+        15.5,
+        32.96875,
+        15.5
+      ],
+      "item": "minecraft:ancient_debris",
+      "kind": "itemFrame",
+      "role": "display",
+      "obtainable": "unknown",
+      "class": "apex",
+      "note": "只观察接纳时的展示，未验证取走或掉落。"
+    },
+    {
+      "source": "mechanical_nest_crossing_7",
+      "pos": [
+        14.03125,
+        5.5,
+        17.5
+      ],
+      "item": "minecraft:netherite_hoe",
+      "kind": "itemFrame",
+      "role": "display",
+      "obtainable": "unknown",
+      "class": "apex",
+      "note": "只观察接纳时的展示，未验证取走或掉落。"
+    },
+    {
+      "source": "bathhouse_middle_3",
+      "pos": [
+        21.5,
+        4.03125,
+        19.5
+      ],
+      "item": "minecraft:enchanted_golden_apple",
+      "kind": "itemFrame",
+      "role": "display",
+      "obtainable": "unknown",
+      "class": "artifact",
+      "note": "只观察接纳时的展示，未验证取走或掉落。"
+    },
+    {
+      "source": "bathhouse_middle_3",
+      "pos": [
+        23.5,
+        13,
+        12.5
+      ],
+      "item": "minecraft:diamond_helmet",
+      "kind": "armorStand",
+      "role": "display",
+      "obtainable": "unknown",
+      "class": "gear",
+      "note": "只观察接纳时的展示，未验证取走或掉落。"
+    },
+    {
+      "source": "illager_windmill_part_0",
+      "pos": [
+        22,
+        1,
+        9
+      ],
+      "item": "minecraft:diamond",
+      "kind": "hopper",
+      "role": "possibleMechanism",
+      "obtainable": "unknown",
+      "class": "bulk",
+      "note": "不清空漏斗、不改机关，待实机核实流向。"
+    },
+    {
+      "source": "small_blimp_part_0",
+      "pos": [
+        18,
+        13,
+        19
+      ],
+      "item": "minecraft:diamond",
+      "kind": "hopper",
+      "role": "possibleMechanism",
+      "obtainable": "unknown",
+      "class": "bulk",
+      "note": "不清空漏斗、不改机关，待实机核实流向。"
+    }
+  ],
+  "notes": {
+    "diamondAlignedToGrowth": false,
+    "bulkUnlimited": false,
+    "rule": "保留所有地图五级均可出现；保留玩家建造与挖掘；不整栋禁止破坏。"
+  }
+}
