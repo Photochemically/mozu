@@ -13,6 +13,8 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.LevelResource;
@@ -137,9 +139,15 @@ public final class TechSupplyPilot {
                 if(box==null || box.isRemoved() || !pos.equals(box.getBlockPos()))continue;
                 var saved=box.saveWithoutMetadata();
                 var site=new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),saved.getString("LootTable"));
-                if(GemBudget.eligible(portal.structureId(),site.table())
-                        && gems.stamp(portal,site,saved.getLong("LootTableSeed"),box.getPersistentData()))
-                    chunk.setUnsaved(true);
+                boolean signed=GemBudget.eligible(portal.structureId(),site.table())
+                        && gems.stamp(portal,site,saved.getLong("LootTableSeed"),box.getPersistentData());
+                if(signed)chunk.setUnsaved(true);
+                // Report each original half separately. Derive its expected neighbour without loading it.
+                var state=box.getBlockState();
+                if(state.is(Blocks.CHEST) && state.getValue(ChestBlock.TYPE)!=ChestType.SINGLE)
+                    ExpeditionBridge.LOGGER.info("Gem pilot half {} at {} side={} expectedPeer={} table={} signed={}",
+                            portal.id(),pos,state.getValue(ChestBlock.TYPE),pos.relative(ChestBlock.getConnectedDirection(state)),
+                            site.table(),signed);
             }
             return;
         }

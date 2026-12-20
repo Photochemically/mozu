@@ -1,5 +1,7 @@
 # 下一任务 · 猎犬丘、两塔原笼与神化四塔低频合测
 
+2026-12-20 [自动化与双箱](work/l13/loot-access-review/REPORT.md)随整栋试点合测。使用隔离世界新强盗塔，先看 `Gem pilot half` 是否有互指坐标且分别签发，再分两组做玩家首开和机械探测后开箱。每半分别核对表、实付和重载，暂不为此单独启动。比较器与破坏对照使用不同未开箱。
+
 2026-12-18 [指南与进度修正](PROGRESS.md#zh-guide-20261218)已构建，未部署。并入下次隔离合测，不单独开游戏。核对简中书页是否截断，已有旧指南的玩家只补发新版一次。用未完成初期加工的角色仅获得四种工件中的一种，检查进度与一次性奖励，重登不再奖励。JEI 检查见下方合测第 5 项。
 
 [铁料对照](PROGRESS.md#b4-iron-20261219)已完成离线试算。[强盗塔和宫殿](work/l13/loot-budget/iron/REPORT.md#field)待核实空桶实际电弧炉产量、可达箱位及搜刮时间。保留正式掉率，不预扣炼钢利润。[寂静装备箭](PROGRESS.md#b4-gear-arrow-20261219)已有部件证据与条件估值。[装备附魔和耐久](PROGRESS.md#b4-gear-states-20261219)已离线核对，遇到三座建筑时顺带记录首开物品的耐久、附魔、词缀与实际拆解量。[堡垒两项估价与装备强化分配](PROGRESS.md#b4-fort-quality-20261219)已完成离线试算。[独立宝石](PROGRESS.md#b4-gems-20261219)已按来源试算。[首开宝石试点与装备拆解](PROGRESS.md#b4-first-open-20261219)已离线验证。[整栋结算](PROGRESS.md#b4-settlement-20261219)已接入独立试点。下次低频合测按[整栋首开步骤](work/l13/loot-budget/settlement/REPORT.md)用新包新建强盗塔或宫殿，保留旧宝石账户和未登记箱对照。优先核实无宝石箱、普通房间削空、双箱、满箱退款、自动化、多人和重载，按实际数据决定是否调整份额。实物充足再核对[取石和拆解](work/l13/loot-salvage-review/REPORT.md)。合测若有[堡垒木桶](work/l13/loot-budget/fort/REPORT.md)或[宫殿装备](work/l13/loot-budget/quality/REPORT.md)，顺带核对烟花数据、书本数及附魔词缀共存情况，不单独开图。按第 8 项顺带记录修道院首开、搜刮时间、神化物品和首领掉落。[箭标签对照](work/l13/loot-budget/gear-arrow/REPORT.md#acceptance)用 `/expedition test gear_arrow`，实际箱内箭有样本再测。[城市星尘](work/l13/city-progression-review/REPORT.md)触发条件、织造钢板、后期进度重登与 JEI 提示并入低频合测，不单独开游戏。

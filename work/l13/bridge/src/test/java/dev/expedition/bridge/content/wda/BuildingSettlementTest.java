@@ -18,6 +18,41 @@ class BuildingSettlementTest {
     static final Offer NUGGET=quote(3,"minecraft:iron_nugget",0,false,null);
     static final Offer BOOK=quote(3,"minecraft:book",0,false,null);
     static final String TREASURE=ROOT.replace("_barrels","_treasure");
+
+    @Test void mixedDoubleChestAcrossChunksBillsEachHalfOnceInEitherOrder() throws IOException {
+        var normal=new TechSupplies.Site(15,70,3,ROOT.replace("_barrels","_normal"));
+        var treasure=new TechSupplies.Site(16,70,3,TREASURE);
+        for(boolean automaticFirst:List.of(true,false)) {
+            var p=stage(3);
+            var l=new GemLedger();
+            var a=new GemLedger.Account(p,SHARED);
+            var left=new CompoundTag();var right=new CompoundTag();
+            assertTrue(a.stamp(p,normal,0,left));
+            assertTrue(a.stamp(p,treasure,0,right));
+            assertFalse(a.stamp(p,normal,0,new CompoundTag()));
+            assertTrue(l.register(a));
+            p.generationComplete();
+            assertNull(GemLedger.marker(left,treasure,p));
+            assertNull(GemLedger.marker(right,normal,p));
+            assertNull(l.open(p,new TechSupplies.Site(15,70,3,TREASURE),0,ID,4));
+            var first=automaticFirst?normal:treasure;
+            var second=automaticFirst?treasure:normal;
+            var fill=l.open(p,first,0,ID,automaticFirst?0:4);
+            assertEquals(automaticFirst?Decision.NONE:Decision.HOLD,fill.decision);
+            var rows=List.of(new Line(BOOK,3));
+            fill.finish(!automaticFirst,fill.hold(rows).held());
+            var restored=GemLedger.load(round(l.save(new CompoundTag())));
+            var replay=restored.open(p,first,0,ID,4);
+            assertEquals(Decision.REPLAY,replay.decision);
+            assertEquals(0,replay.hold(rows).kept()[0]);
+            var other=restored.open(p,second,0,ID,automaticFirst?4:0);
+            assertEquals(automaticFirst?Decision.HOLD:Decision.NONE,other.decision);
+            other.finish(automaticFirst,other.hold(rows).held());
+            assertEquals(GemBudget.units(TOWERS,3)-10*UNIT,other.account.remainingUnits());
+            assertEquals(Decision.REPLAY,restored.open(p,second,0,ID,4).decision);
+        }
+    }
+
     static GemLedger.Account issueShared(GemLedger ledger,PortalRecord portal,int count) {
         var a=new GemLedger.Account(portal,SHARED);
         for(int i=0;i<count;i++)assertTrue(a.stamp(portal,site(i),17,new CompoundTag()));

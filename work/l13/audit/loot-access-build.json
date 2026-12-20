@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "9267e43a9ef32201960448a7d3a89e9b1133bd0f",
+  "parents": [
+    "54d2f7054834c679084a520dad72b7e7ce809bc3",
+    "b966e75f845b2c0f5627bd99f06d57369cee351a"
+  ],
+  "validationMode": "offline",
+  "scope": "B4 per-half first fill, automation and shared settlement integration",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "create": "6.0.8",
+  "apotheosis": "7.4.8",
+  "wda": "2.1.58",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "javaTests": {
+    "classes": 203,
+    "tests": 1162,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gemLedger": 9,
+    "buildingSettlement": 12
+  },
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "node": {
+    "tests": 10,
+    "file": "loot-access-review/audit.test.cjs",
+    "failures": 0,
+    "skipped": 0
+  },
+  "templates": {
+    "files": 68,
+    "pairs": 7,
+    "mixedTablePairs": 4
+  },
+  "jar": {
+    "bytes": 1746390,
+    "sha256": "b2e94883d0734de5bcf34d5fb1ac9b1fbd361427fffa8ad14193a342f6f08e2c"
+  },
+  "installed": false,
+  "gameStarted": false
+}

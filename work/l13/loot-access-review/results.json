@@ -1,0 +1,255 @@
+{
+  "schema": 2,
+  "date": "2026-12-20",
+  "base": "9267e43",
+  "settlement": "54d2f70",
+  "sha256": {
+    "vanilla": "fc29f5048dbe3ca6e4c7440a62329e83eedd8c53abf2eb1a4b4090249f1b90de",
+    "forge": "957f5200408e803d94c9a71efcebc34148c433eb91b648e3e8b071f466651d1f",
+    "create": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+    "apo": "5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
+    "wda": "f8f1254dbe7ed7c1d5403f20361a36f0d0587c82b71313e3f427c7f1ce7c8a90"
+  },
+  "vanilla": {
+    "accessors": {
+      "m_7983_": "isEmpty",
+      "m_8020_": "getItem",
+      "m_7407_": "removeItem",
+      "m_8016_": "removeItemNoUpdate",
+      "m_6836_": "setItem"
+    },
+    "menuCalls": 2,
+    "dropsVia": "Containers.m_19002_ → m_18986_ → Container.m_8020_",
+    "signal": "AbstractContainerMenu.m_38938_ → Container.m_8020_"
+  },
+  "forge": {
+    "handler": "InvWrapper",
+    "simulateReadsBeforeRemoval": true,
+    "zeroAmountReads": false,
+    "hopper": "VanillaInventoryCodeHooks.extractHook → IItemHandler.extractItem",
+    "fillExits": [
+      "overflow",
+      "normal"
+    ]
+  },
+  "create": {
+    "armProbe": "getDistributableAmount → extract(slot,true)",
+    "armTake": "collectItem → extract(slot,amount,false)",
+    "funnel": "InvManipulationBehaviour.extract",
+    "chute": "handleInput",
+    "shared": "ItemHelper.extract → getStackInSlot"
+  },
+  "gem": {
+    "playerFields": [
+      "f_81455_",
+      "f_81459_",
+      "f_81458_",
+      "f_81456_"
+    ],
+    "returnsOnNoPlayer": true,
+    "scope": "GemLootModifier.doApply"
+  },
+  "bridge": {
+    "fill": "LootTable.m_287188_",
+    "before": "List.size ordinal 0",
+    "after": "both RETURN",
+    "appender": "GemLootModifier.doApply after ObjectArrayList.add",
+    "scope": "LootContext",
+    "owner": "portal + pocket + position + table + seed",
+    "consumption": "first verified fill including null player"
+  },
+  "templates": {
+    "bandit_towers": {
+      "templates": 26,
+      "barrels": 48,
+      "singles": 37,
+      "withoutTable": 6,
+      "legacy": 5,
+      "pairs": [
+        {
+          "template": "bandit_towers_crossing_5.nbt",
+          "left": [
+            19,
+            12,
+            20
+          ],
+          "right": [
+            19,
+            12,
+            19
+          ],
+          "leftTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+          "rightTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal"
+        },
+        {
+          "template": "bandit_towers_part_0.nbt",
+          "left": [
+            19,
+            12,
+            20
+          ],
+          "right": [
+            19,
+            12,
+            19
+          ],
+          "leftTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+          "rightTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal"
+        },
+        {
+          "template": "bandit_towers_roof_terminator_0.nbt",
+          "left": [
+            4,
+            1,
+            24
+          ],
+          "right": [
+            4,
+            1,
+            25
+          ],
+          "leftTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+          "rightTable": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+        },
+        {
+          "template": "bandit_towers_roof_terminator_0.nbt",
+          "left": [
+            5,
+            1,
+            26
+          ],
+          "right": [
+            6,
+            1,
+            26
+          ],
+          "leftTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+          "rightTable": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+        },
+        {
+          "template": "bandit_towers_roof_terminator_0.nbt",
+          "left": [
+            12,
+            1,
+            26
+          ],
+          "right": [
+            13,
+            1,
+            26
+          ],
+          "leftTable": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure",
+          "rightTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal"
+        },
+        {
+          "template": "bandit_towers_roof_terminator_0.nbt",
+          "left": [
+            14,
+            1,
+            25
+          ],
+          "right": [
+            14,
+            1,
+            24
+          ],
+          "leftTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+          "rightTable": "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+        },
+        {
+          "template": "bandit_towers_roof_terminator_0.nbt",
+          "left": [
+            23,
+            1,
+            14
+          ],
+          "right": [
+            24,
+            1,
+            14
+          ],
+          "leftTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal",
+          "rightTable": "dungeons_arise:chests/bandit_towers/bandit_towers_normal"
+        }
+      ],
+      "mixed": 4
+    },
+    "shiraz_palace": {
+      "templates": 42,
+      "barrels": 66,
+      "singles": 62,
+      "withoutTable": 6,
+      "legacy": 0,
+      "pairs": [],
+      "mixed": 0
+    }
+  },
+  "accessMatrix": [
+    {
+      "id": "player",
+      "condition": "通过开箱检查进入菜单",
+      "context": "player",
+      "scope": "单箱或桶，各一次"
+    },
+    {
+      "id": "double",
+      "condition": "两半均可打开时创建双箱菜单",
+      "context": "player",
+      "scope": "分别尝试两半，已开的一半不重抽"
+    },
+    {
+      "id": "capacity",
+      "condition": "getContainerSize / InvWrapper.getSlots、getSlotLimit",
+      "context": "none",
+      "scope": "只查容量"
+    },
+    {
+      "id": "zero",
+      "condition": "InvWrapper.extractItem 数量零",
+      "context": "none",
+      "scope": "读取前返回"
+    },
+    {
+      "id": "read",
+      "condition": "isEmpty / getItem / getStackInSlot",
+      "context": "null",
+      "scope": "按槽路由，双箱 isEmpty 可短路"
+    },
+    {
+      "id": "simulate",
+      "condition": "InvWrapper 模拟提取正数，或模拟插入非空栈",
+      "context": "null",
+      "scope": "读取可先填箱，模拟不搬货"
+    },
+    {
+      "id": "hopper",
+      "condition": "Forge 漏斗探测来源，或回退至容器读槽",
+      "context": "null",
+      "scope": "按需访问，不保证读遍两半"
+    },
+    {
+      "id": "comparator",
+      "condition": "比较器实际取得容器并读信号",
+      "context": "null",
+      "scope": "组合库存按槽遍历"
+    },
+    {
+      "id": "break",
+      "condition": "替换成不同方块时进入原容器撒落路径",
+      "context": "null",
+      "scope": "按被移除位置读取，不推定另一半"
+    },
+    {
+      "id": "create",
+      "condition": "机械臂、漏斗、溜槽触及标准 InvWrapper 的内容",
+      "context": "null",
+      "scope": "仅已核对的处理器分支"
+    }
+  ],
+  "risks": [
+    "模拟读槽可能触发无玩家填充，玩家后开不补抽",
+    "混表双箱须按坐标分别结算，不能按菜单合并",
+    "来源不符时回退原生，不保证物资计入试点",
+    "跨文件异常保存和第三方改写需合测"
+  ]
+}

@@ -41,6 +41,8 @@
 
 ## 下次低频合测
 
+2026-12-20 补充[自动化与双箱对照](../../loot-access-review/REPORT.md)。查 `Gem pilot half` 互指坐标和各自的表名及签发结果。模拟读槽可能提前填充。实际结算以每个半箱的首次有效填充为准。
+
 1. 先保留旧箱和旧宝石账户作对照。在隔离测试世界使用新包，创建 `/expedition test entrance loot_towers_iii ~4 ~ ~` 或 `/expedition test entrance palace_iv ~4 ~ ~`。检查日志 `Gem pilot` 是否登记 `settlement=true`，核对 III 级强盗塔 `total36=4860`、IV 级宫殿 `total36=16200`。
 2. 找普通箱与宝藏箱分别由玩家和漏斗触发。核对 `Building pilot` 的坐标、物资占额 `held36`、实付 `paid36`、扣下件数 `withheldItems`、实付宝石整分 `gemPoints` 及 `remaining36`。串行操作时相邻余额差应为 `paid36 + 36 × gemPoints`。物资实付不得超过占额。没有宝石的箱也应有结算记录。记录削空坐标和表名。
 3. 重开、重进和存档重载后复核已取物品、余额与未开箱。多人时交换玩家开箱，检查同一坐标只结算一次。遇到双箱则分别核实两半，避免把两处坐标误当成重复扣款。满箱、破坏掉落、自动化模拟读取、标记失配与异常退出需单独留证。没有覆盖到的触发方式继续标记待测。
