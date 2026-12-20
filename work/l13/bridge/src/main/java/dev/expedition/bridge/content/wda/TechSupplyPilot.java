@@ -28,10 +28,15 @@ import java.util.*;
 
 /** Optional, development-world-only B4 pilot. No loot table replacement, chunk scan or second native roll. */
 public final class TechSupplyPilot {
-    record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems,boolean extended) {
+    record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems,boolean extended,
+                    StructureMaterials.Rules materials) {
+        Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems,boolean extended) {
+            this(legacy,monastery,gems,extended,null);
+        }
         Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems){this(legacy,monastery,gems,false);}
         Profiles {
             if(extended && (gems==null || !gems.settlement()))throw new IllegalArgumentException("Missing settlement");
+            if(materials!=null && !extended)throw new IllegalArgumentException("Structure materials require tiers");
         }
         Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery){this(legacy,monastery,null);}
         boolean tracksGems(String target){return gems!=null && (GemBudget.supports(target) || extended && TierCatalog.supports(target));}
@@ -67,20 +72,31 @@ public final class TechSupplyPilot {
                     var gems=resources.get(ResourceLocation.parse("expedition_bridge:gems"));
                     var settlement=resources.get(ResourceLocation.parse("expedition_bridge:settlement"));
                     var tiers=resources.get(ResourceLocation.parse("expedition_bridge:tiers"));
-                    active=config==null && monastery==null && gems==null && settlement==null && tiers==null?null:new Profiles(
+                    var survey=resources.get(ResourceLocation.parse("expedition_bridge:material_survey"));
+                    var settle=resources.get(ResourceLocation.parse("expedition_bridge:material_settle"));
+                    var materials=materialPolicy(survey,settle);
+                    active=config==null && monastery==null && gems==null && settlement==null && tiers==null && materials==null?null:new Profiles(
                             config==null?null:TechSupplies.read(config.getAsJsonObject()),
                             monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()),
-                            budget(gems,settlement,tiers),tiers!=null);
+                            budget(gems,settlement,tiers),tiers!=null,materials);
                 }
             });
         }
         @SubscribeEvent public void stop(ServerStoppedEvent event){active=null;}
     }
 
+    static StructureMaterials.Rules materialPolicy(JsonElement survey,JsonElement settle) {
+        if(survey==null && settle==null)return null;
+        if(survey!=null && settle!=null)throw new IllegalArgumentException("Conflicting material packs");
+        var policy=StructureMaterials.Rules.read((survey!=null?survey:settle).getAsJsonObject());
+        if(policy.settle()!=(settle!=null))throw new IllegalArgumentException("Wrong material pack mode");
+        return policy;
+    }
     private final PortalRecord portal;
     private final Profiles rules;
     private final boolean monastery,supplement;
     private final GemLedger.Account gems;
+    final MaterialCapture materials;
     private final Map<Long,Set<BlockPos>> gemSites=new HashMap<>();
     private final Set<BlockPos> writes=new HashSet<>();
     private final List<TechSupplies.Site> sites=new ArrayList<>();
@@ -94,6 +110,7 @@ public final class TechSupplyPilot {
         this.supplement=rules.supplies(portal.structureId(),portal.effectiveTier());
         this.monastery=rules.replaces(portal.structureId(),portal.effectiveTier());
         this.gems=rules.tracksGems(portal.structureId())?new GemLedger.Account(portal,rules.gems()):null;
+        this.materials=gems!=null && rules.materials()!=null?new MaterialCapture(rules.materials()):null;
     }
 
     static TechSupplyPilot begin(ServerLevel level,PortalRecord portal,String target) {
@@ -116,6 +133,7 @@ public final class TechSupplyPilot {
 
     // Only positions written by this native placement. The existing chunk passes keep both reads local.
     void observe(LevelChunk chunk) {
+        if(materials!=null)materials.placed(chunk);
         for(var pos:writes) {
             var box=container(chunk,pos);
             if(box==null)continue;
@@ -146,6 +164,7 @@ public final class TechSupplyPilot {
     }
 
     void index(LevelChunk chunk) {
+        if(materials!=null)materials.index(chunk);
         if(gems!=null) {
             // Read the actual table after the same-building missing-table repair. No inventory access.
             var positions=gemSites.remove(chunk.getPos().toLong());
@@ -191,14 +210,20 @@ public final class TechSupplyPilot {
     }
 
     void finish(ServerLevel level) {
+        if(materials!=null && !materials.done())throw new IllegalStateException("Incomplete structure settlement");
         if(gems!=null) {
             boolean registered=GemFill.ledger(level).register(gems);
+            if(materials!=null && !registered)throw new IllegalStateException("Duplicate structure account");
             ExpeditionBridge.LOGGER.info("Gem pilot {} tier={} sources={} cap={} registered={} settlement={} total36={} target={} reservedSupply={} available36={}",
                     portal.id(),gems.tier,gems.count(),gems.cap,registered,gems.rules.settlement(),gems.totalUnits(),
                     gems.target,gems.bonusPoints(),gems.remainingUnits());
         }
         if(stamped!=awards.size())ExpeditionBridge.LOGGER.warn("Tech supply pilot {} stamped {} of {}. No retries.",
                 portal.id(),stamped,awards.size());
+    }
+
+    void prepareMaterials() {
+        if(materials!=null)materials.plan(portal,gems);
     }
 
     private static RandomizableContainerBlockEntity container(LevelChunk chunk,BlockPos pos) {

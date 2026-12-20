@@ -1548,7 +1548,7 @@
   },
   "settlement": {
     "bridge": {
-      "placedTracking": "IslandPlacementRegion.setBlock tracks only Blocks.CHEST / Blocks.BARREL",
+      "placedTracking": "First fill tracks Blocks.CHEST / Blocks.BARREL. The optional structure profile tracks separate block writes, accepted displays and read-only hopper observations.",
       "indexing": "TechSupplyPilot.observe/index reads LootTable string from chest/barrel RandomizableContainerBlockEntity",
       "containerFilter": "TechSupplyPilot.container() and afterFill() limit to chest/barrel",
       "gemBefore": "GemFill.before: RandomizableContainerBlockEntity + chest/barrel + recognized WDA root + cleared LootTable + signed Portal marker and first-fill ledger match",

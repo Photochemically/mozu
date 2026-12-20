@@ -149,7 +149,7 @@ final class WdaBuildJob {
     boolean canBatch() {
         if(stage==Stage.ISLAND)return terrain.canBatch();
         if(stage==Stage.PERIMETER_ROUTE)return true;
-        if(stage!=Stage.INDEX)return false;
+        if(stage!=Stage.INDEX || indexedChunks>=structureChunks())return false;
         var source=world.getChunkSource();
         var anchor=indexGrid.anchorFor(chunkX,chunkZ);
         return source.getChunkNow(chunkX,chunkZ)!=null
@@ -376,7 +376,7 @@ final class WdaBuildJob {
                 }
                 return;
             }
-            if(stage==Stage.INDEX) {
+            if(stage==Stage.INDEX && indexedChunks<structureChunks()) {
                 var start=plan.start();var structure=start.getStructure();
                 var index=indexGrid.anchorFor(chunkX,chunkZ);var anchorPos=new ChunkPos(index.x(),index.z());
                 if(!indexed.contains(index)) {
@@ -400,12 +400,16 @@ final class WdaBuildJob {
                             || !world.getBlockState(feet.below()).isFaceSturdy(world,feet.below(),Direction.UP)
                             || !world.getFluidState(feet.below()).isEmpty())
                         throw new IllegalStateException("Planned entry is obstructed; cannot release dungeon to transit");
-                    if(supplies!=null)supplies.finish(world);
-                    if(lootRepair!=null)lootRepair.finish(portal.id());
-                    if(lateEncounters)spawnReplacements();
-                    fluidTicks.beginRelease();
-                    stage=Stage.FLUID_RELEASE;
-                }
+                    if(supplies!=null)supplies.prepareMaterials();
+                } else return;
+            }
+            if(stage==Stage.INDEX) {
+                if(supplies!=null && supplies.materials!=null && !supplies.materials.step(world))return;
+                if(supplies!=null)supplies.finish(world);
+                if(lootRepair!=null)lootRepair.finish(portal.id());
+                if(lateEncounters)spawnReplacements();
+                fluidTicks.beginRelease();
+                stage=Stage.FLUID_RELEASE;
                 return;
             }
             if(stage==Stage.FLUID_RELEASE) {

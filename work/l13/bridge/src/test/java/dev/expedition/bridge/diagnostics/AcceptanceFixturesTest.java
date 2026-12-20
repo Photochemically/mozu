@@ -86,7 +86,9 @@ class AcceptanceFixturesTest {
                 else if(Set.of("pub_ii","pub_iii","pub_iv","pub_v").contains(f.id()))
                     assertEquals("expedition_bridge:greenwood_pub",record.selection().content().id(),
                             "the tavern gates pin the current production pub entry");
-                else if(Set.of("hind_iv","hind_v","palace_iv","palace_v").contains(f.id()))
+                else if(Set.of("material_nest_ii","material_nest_iv").contains(f.id()))
+                    assertEquals("expedition_bridge:mechanical_nest",record.selection().content().id());
+                else if(Set.of("hind_iv","hind_v","material_palace_ii","palace_iv","palace_v").contains(f.id()))
                     assertEquals("expedition_bridge:"+(f.id().startsWith("hind")?"ceryneian_hind":"shiraz_palace"),record.selection().content().id());
                 else if(Set.of("infested_iv","infested_v").contains(f.id()))
                     assertEquals("expedition_bridge:infested_temple",record.selection().content().id());
@@ -165,12 +167,10 @@ class AcceptanceFixturesTest {
             }
             assertEquals(1,matches.size(),spec.target());var item=matches.get(0);
             if(spec.provider()==DungeonSpec.Provider.WDA) {
-                // The original thornborn pool asks for hanging_bridge_2_medium_terminator while the
-                // released JAR ships the file as hanging_bridge_3_medium_terminator; the bridge keeps
-                // the reviewed resource alias instead of a substitute building (THORNBORN_TOWERS_ENTRY.md).
-                var expected=spec.target().equals("dungeons_arise:thornborn_towers")
-                        ? List.of("template:dungeons_arise:thornborn_towers/thornborn_towers_hanging_bridge_2_medium_terminator")
-                        : List.<String>of();
+                // Compare the raw resource graph to the exact known gaps, including the two
+                // mechanical nest aliases and approved spawner substitute. Extra gaps must fail.
+                var expected=WdaKnownResourceGaps.missing(spec.target(),id->false,id->false).stream()
+                        .map(r->(r.pool()?"pool:":"template:")+r.id()).toList();
                 var missing=new ArrayList<String>();
                 item.getAsJsonObject("graph").getAsJsonArray("missing").forEach(e->missing.add(e.getAsString()));
                 assertEquals(expected,missing,spec.target());

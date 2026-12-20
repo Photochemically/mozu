@@ -111,7 +111,7 @@ function countOf(item) {
   return Number.isInteger(c) && c>0 && c<=127 ? c : 0;
 }
 
-// 桥接源码核查：结算只覆盖箱/桶 + LootTable。用真实代码断言，不靠文档转述。
+// 桥接源码核查：首填只覆盖箱/桶 + LootTable，结构位置另记。
 function readSrc(file) { return fs.readFileSync(path.join(CONTENT, file), 'utf8'); }
 function stripped(file) {
   return readSrc(file).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').replace(/\s+/g, '');
@@ -133,6 +133,12 @@ function verifyBridge() {
   assert(gem.includes('TierCatalog.recognizes(id.toString())') && gem.includes('ledger(level).open(portal,site,seed,owner,cost)'));
   assert(tech.includes('gems.stamp(portal,site,saved.getLong("LootTableSeed")'));
   const job=stripped('WdaBuildJob.java');
+  const capture=stripped('MaterialCapture.java');
+  assert(region.includes('supplies.materials.wrote(pos,state.getBlock())'));
+  assert(region.includes('supplies.materials.accepted(entity)') && region.includes('supplies.materials.accepted(part)'));
+  assert(tech.includes('materials.placed(chunk)') && tech.includes('materials.index(chunk)'));
+  assert(capture.includes('hopper.saveWithoutMetadata()') && !/hopper\.(getItem|setItem|clearContent)\(/.test(capture));
+  assert(job.includes('supplies.prepareMaterials()') && job.includes('!supplies.materials.step(world)'));
   assert(job.includes('keepType=id->EncounterPolicy.keepsTemplateEntity(spec,tier,id)'));
   const policy=stripped('../../domain/EncounterPolicy.java');
   assert(policy.includes('return!NON_HOSTILE.contains(entityTypeId);'));
@@ -142,7 +148,7 @@ function verifyBridge() {
   const repair = stripped('WdaLootRepair.java');
   assert(repair.includes('saved.contains("Items")'), 'loot repair skips preloaded-Items sites');
   return {
-    placedTracking: 'IslandPlacementRegion.setBlock tracks only Blocks.CHEST / Blocks.BARREL',
+    placedTracking: 'First fill tracks Blocks.CHEST / Blocks.BARREL. The optional structure profile tracks separate block writes, accepted displays and read-only hopper observations.',
     indexing: 'TechSupplyPilot.observe/index reads LootTable string from chest/barrel RandomizableContainerBlockEntity',
     containerFilter: 'TechSupplyPilot.container() and afterFill() limit to chest/barrel',
     gemBefore: 'GemFill.before: RandomizableContainerBlockEntity + chest/barrel + recognized WDA root + cleared LootTable + signed Portal marker and first-fill ledger match',

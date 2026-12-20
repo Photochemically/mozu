@@ -33,7 +33,7 @@ test('原版字节码：无 LootTable 的容器不填充', () => {
   assert.match(v.conclusion, /without invoking fill/);
 });
 
-test('桥接源码：结算只覆盖箱/桶 + LootTable', () => {
+test('桥接源码：首填只覆盖箱/桶 + LootTable，结构另记', () => {
   const b = verifyBridge();
   assert.match(b.placedTracking, /CHEST/);
   assert.match(b.containerFilter, /chest\/barrel/);

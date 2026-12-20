@@ -53,6 +53,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
     }
     @Override public boolean setBlock(BlockPos pos,BlockState state,int flags,int recursion) {
         if(!ensureCanWrite(pos) || !target.setBlock(pos,state,flags,recursion))return false;
+        if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,state.getBlock());
         if((supplies!=null || lootRepair!=null) && (state.is(net.minecraft.world.level.block.Blocks.CHEST)
                 || state.is(net.minecraft.world.level.block.Blocks.BARREL))) {
             if(supplies!=null)supplies.placed(pos);
@@ -61,16 +62,21 @@ final class IslandPlacementRegion extends WorldGenRegion {
         return true;
     }
     @Override public boolean removeBlock(BlockPos pos,boolean moving) {
-        return ensureCanWrite(pos) && target.removeBlock(pos,moving);
+        if(!ensureCanWrite(pos) || !target.removeBlock(pos,moving))return false;
+        if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,null);
+        return true;
     }
     @Override public boolean destroyBlock(BlockPos pos,boolean drops,Entity entity,int recursion) {
-        return ensureCanWrite(pos) && target.destroyBlock(pos,drops,entity,recursion);
+        if(!ensureCanWrite(pos) || !target.destroyBlock(pos,drops,entity,recursion))return false;
+        if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,null);
+        return true;
     }
     @Override public boolean addFreshEntity(Entity entity) {
         if(!ensureCanWrite(entity.blockPosition()))return false;
         if(entityFilter!=null && !entityFilter.test(entity)){entity.discard();return true;}
         if(!target.addFreshEntity(entity))return false;
         if(afterAdded!=null)afterAdded.accept(entity);
+        if(supplies!=null && supplies.materials!=null)supplies.materials.accepted(entity);
         return true;
     }
     @Override public void addFreshEntityWithPassengers(Entity entity) {
@@ -81,7 +87,9 @@ final class IslandPlacementRegion extends WorldGenRegion {
             if(!reservation.contains(p.getX(),p.getY(),p.getZ()))
                 throw new IllegalStateException("Template passenger escaped reserved space at "+p);
         });
-        if(afterAdded==null && entityFilter==null){target.addFreshEntityWithPassengers(entity);return;}
+        if(afterAdded==null && entityFilter==null && (supplies==null || supplies.materials==null)){
+            target.addFreshEntityWithPassengers(entity);return;
+        }
         var parts=entity.getSelfAndPassengers().toList();
         var kept=entityFilter==null?parts:parts.stream().filter(entityFilter).toList();
         if(entityFilter!=null) {
@@ -94,6 +102,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
 
             if(!target.addFreshEntity(part))throw new IllegalStateException("Server rejected a template entity");
             if(afterAdded!=null)afterAdded.accept(part);
+            if(supplies!=null && supplies.materials!=null)supplies.materials.accepted(part);
         });
     }
 }
