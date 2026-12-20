@@ -90,7 +90,7 @@ class AcceptanceFixturesTest {
                     assertEquals("expedition_bridge:"+(f.id().startsWith("hind")?"ceryneian_hind":"shiraz_palace"),record.selection().content().id());
                 else if(Set.of("infested_iv","infested_v").contains(f.id()))
                     assertEquals("expedition_bridge:infested_temple",record.selection().content().id());
-                else if(Set.of("plague_iv","plague_v").contains(f.id()))
+                else if(Set.of("plague_ii","plague_iii","plague_iv","plague_v").contains(f.id()))
                     assertEquals("expedition_bridge:plague_asylum",record.selection().content().id());
                 else if(Set.of("thornborn_iv","thornborn_v").contains(f.id()))
                     assertEquals("expedition_bridge:thornborn_towers",record.selection().content().id());

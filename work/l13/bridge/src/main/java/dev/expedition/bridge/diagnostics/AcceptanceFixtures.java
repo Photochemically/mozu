@@ -201,6 +201,8 @@ public final class AcceptanceFixtures {
             wdaCatalogEntry("palace_v",NaturalEntryPlan.Type.CRIMSON,5,"shiraz_palace","巨型宫殿 V 分四处驻守，核对首领与原生压力"),
             wdaCatalogEntry("infested_iv",NaturalEntryPlan.Type.WARPED,4,"infested_temple","感染神殿 IV 分四层驻守，蜘蛛与洞穴蜘蛛机动，核对双精英与一波援军"),
             wdaCatalogEntry("infested_v",NaturalEntryPlan.Type.CRIMSON,5,"infested_temple","感染神殿 V 分四层驻守，首领、机动名册与原生刷怪叠加"),
+            wdaCatalogEntry("plague_ii",NaturalEntryPlan.Type.OAK,2,"plague_asylum","B4 同种子瘟疫收容所 II，核对原生药水箱和低阶材料限制"),
+            wdaCatalogEntry("plague_iii",NaturalEntryPlan.Type.DARK_OAK,3,"plague_asylum","B4 同种子瘟疫收容所 III，核对成长组机会、份额与重载"),
             wdaCatalogEntry("plague_iv",NaturalEntryPlan.Type.WARPED,4,"plague_asylum","瘟疫收容所 IV 按已拼装房间分区驻守，重装精英与狭窄走廊压力"),
             wdaCatalogEntry("plague_v",NaturalEntryPlan.Type.CRIMSON,5,"plague_asylum","瘟疫收容所 V 按已拼装房间分区驻守，首领与原生尸壳群/尖牙叠加"),
             wdaCatalogEntry("thornborn_iv",NaturalEntryPlan.Type.WARPED,4,"thornborn_towers","荆棘塔 IV 分层驻守：主塔上下层与塔顶，远程压制与一波援军"),

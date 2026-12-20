@@ -59,6 +59,21 @@ public final class GemFill {
         return level.getDataStorage().computeIfAbsent(GemLedger::load,GemLedger::new,GemLedger.NAME);
     }
 
+    public static com.google.gson.JsonObject snapshot(net.minecraft.server.MinecraftServer server,PortalRecord portal) {
+        var result=new com.google.gson.JsonObject();
+        if(portal.destination()==null || !TechSupplies.DIMENSION.equals(portal.destination().dimension())
+                || portal.kind()==PortalKind.GOLD || portal.selection()==null
+                || portal.selection().content().provider()!=DungeonSpec.Provider.WDA) {
+            result.addProperty("status","not_applicable");return result;
+        }
+        for(var level:server.getAllLevels())if(TechSupplies.DIMENSION.equals(level.dimension().location().toString())) {
+            var stored=level.getDataStorage().get(GemLedger::load,GemLedger.NAME);
+            if(stored!=null)return stored.snapshot(portal);
+            result.addProperty("status","ledger_unavailable");return result;
+        }
+        result.addProperty("status","dimension_unavailable");return result;
+    }
+
     // Called after all global modifiers, while the unsplit output still has object identity.
     public static void before(Container container,LootTable table,long seed,LootContext ctx,List<ItemStack> generated) {
         if(!(container instanceof RandomizableContainerBlockEntity box) || box.isRemoved()
@@ -67,7 +82,8 @@ public final class GemFill {
                 || !TechSupplies.DIMENSION.equals(level.dimension().location().toString()))return;
         var id=table.getLootTableId();
         if(id==null || !"dungeons_arise".equals(id.getNamespace())
-                || !(id.getPath().startsWith("chests/shiraz_palace/") || id.getPath().startsWith("chests/bandit_towers/"))
+                || !(GemBudget.eligible("dungeons_arise:shiraz_palace",id.toString())
+                    || GemBudget.eligible("dungeons_arise:bandit_towers",id.toString()) || TierCatalog.recognizes(id.toString()))
                 || !(box.getBlockState().is(Blocks.CHEST) || box.getBlockState().is(Blocks.BARREL)))return;
         var pos=box.getBlockPos();
         if(!level.hasChunkAt(pos) || level.getBlockEntity(pos)!=box)return;
@@ -115,6 +131,10 @@ public final class GemFill {
             for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i)==roll.added) {slot=i;break;}
         var actual=roll.goods==null?BuildingBudget.Usage.ZERO:roll.goods.actual(box);
         int paid=claim.finish(slot>=0,actual);
+        if(roll.goods!=null && claim.account.extended && (roll.goods.restricted()>0 || roll.goods.nuggets()>0))
+            ExpeditionBridge.LOGGER.info("Tier pilot {} at {} target={} tier={} blockedLow={} offeredGoldNuggets={} paid36={}",
+                    claim.account.id,((RandomizableContainerBlockEntity)box).getBlockPos(),claim.account.target,
+                    claim.account.tier,roll.goods.restricted(),roll.goods.nuggets(),actual.units());
         if(roll.goods!=null)ExpeditionBridge.LOGGER.info(
                 "Building pilot {} at {} held36={} paid36={} withheldItems={} gemPoints={} remaining36={}",
                 claim.account.id,((RandomizableContainerBlockEntity)box).getBlockPos(),roll.goods.heldUnits(),

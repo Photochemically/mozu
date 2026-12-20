@@ -16,11 +16,11 @@ final class GoodsFill {
     private final BitSet vacant=new BitSet();
     private final List<Portion<ItemStack>> offered=new ArrayList<>();
     private final Usage held;
-    private final int removed;
+    private final int removed,nuggets,restricted;
 
-    private static Offer quote(int tier,ItemStack stack) {
+    private static Offer quote(int tier,ItemStack stack,boolean extended) {
         String id=Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"");
-        return quote(tier,id,stack.getTag(),key->{
+        return quote(tier,id,stack.getTag(),extended,key->{
             var name=ResourceLocation.tryParse(key);
             var enchant=name==null?null:ForgeRegistries.ENCHANTMENTS.getValue(name);
             return enchant!=null && enchant.isTreasureOnly();
@@ -28,12 +28,16 @@ final class GoodsFill {
     }
 
     static Offer quote(int tier,String id,CompoundTag tag,Predicate<String> isTreasure) {
-        if(!BuildingBudget.managed(id))return Offer.PASS;
+        return quote(tier,id,tag,false,isTreasure);
+    }
+    static Offer quote(int tier,String id,CompoundTag tag,boolean extended,Predicate<String> isTreasure) {
+        if(BuildingBudget.restricted(tier,id,extended))return Offer.BLOCK;
+        if(!BuildingBudget.managed(id,extended))return Offer.PASS;
         int level=0;
         boolean treasure=false;
         String rarity=null;
         if(tag!=null) {
-            if(tag.contains("BlockEntityTag"))return Offer.PASS;
+            if(tag.contains("BlockEntityTag") && !BuildingBudget.restricted(1,id,extended))return Offer.PASS;
             var affix=tag.getCompound("affix_data");
             if(affix.contains("rarity"))rarity=affix.getString("rarity");
             for(String key:List.of("StoredEnchantments","Enchantments")) {
@@ -44,27 +48,34 @@ final class GoodsFill {
                 }
             }
         }
-        return BuildingBudget.quote(tier,id,level,treasure,rarity);
+        return BuildingBudget.quote(tier,id,level,treasure,rarity,extended);
     }
 
     GoodsFill(Container box,List<ItemStack> generated,GemLedger.Receipt claim) {
         var rows=new ArrayList<Line>();
         var indices=new ArrayList<Integer>();
+        int blocked=0;
         for(int i=0;i<generated.size();i++) {
             var stack=generated.get(i);
-            if(stack.isEmpty() || stack.getCount()>64)continue;
-            var offer=quote(claim.account.tier,stack);
+            if(stack.isEmpty())continue;
+            var offer=quote(claim.account.tier,stack,claim.account.extended);
+            if(stack.getCount()>64 && offer!=Offer.BLOCK)continue;
+            if(claim.account.extended && claim.account.tier<3 && offer==Offer.BLOCK) {
+                var id=ForgeRegistries.ITEMS.getKey(stack.getItem());
+                if(id!=null && BuildingBudget.restricted(claim.account.tier,id.toString(),true))
+                    blocked+=stack.getCount();
+            }
             // Include pass-through stacks in the plan so they count toward coverage.
             indices.add(i);
-            rows.add(new Line(offer,stack.getCount()));
+            rows.add(new Line(offer,Math.min(64,stack.getCount())));
         }
-        var plan=claim.hold(rows);
+        var plan=claim.hold(rows,blocked);
         held=plan.held();
         int withheld=0;
         for(int i=rows.size()-1;i>=0;i--) {
             if(rows.get(i).offer()==Offer.PASS)continue;
             int index=indices.get(i),count=plan.kept()[i];
-            withheld+=rows.get(i).count()-count;
+            withheld+=generated.get(index).getCount()-count;
             if(count==0)generated.remove(index);
             else {
                 var stack=generated.get(index).copyWithCount(count);
@@ -72,7 +83,15 @@ final class GoodsFill {
                 if(count!=rows.get(i).count())generated.set(index,stack.copy());
             }
         }
+        if(plan.nuggets()>0) {
+            var gold=new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET,plan.nuggets());
+            var rate=BuildingBudget.quote(1,"minecraft:gold_nugget",0,false,null);
+            offered.add(new Portion<>(gold.copy(),rate,plan.nuggets()));
+            generated.add(gold);
+        }
         removed=withheld;
+        nuggets=plan.nuggets();
+        restricted=blocked;
         if(!offered.isEmpty())for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i).isEmpty())vacant.set(i);
     }
 
@@ -107,4 +126,6 @@ final class GoodsFill {
     }
     int heldUnits(){return held.units();}
     int removed(){return removed;}
+    int nuggets(){return nuggets;}
+    int restricted(){return restricted;}
 }

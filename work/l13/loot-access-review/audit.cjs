@@ -194,7 +194,8 @@ function injectionPoints(read=readSource) {
     'voidafter(','roll.goods.actual(box)','claim.finish(slot>=0,actual)');
   check(w+'GemLedger','entries.putIfAbsent(newPosition(site)','a.entries.get(newPosition(site))',
     '!e.table.equals(site.table())','e.seed!=seed','if(e.used)','Decision.REPLAY','e.used=true');
-  check(w+'GoodsFill','claim.hold(rows)','box.getItem(i).isEmpty()','vacant.set(i)','vacant.nextSetBit(0)','ItemStack::isSameItemSameTags');
+  check(w+'GoodsFill','BuildingBudget.restricted(','claim.hold(rows,blocked)','generated.add(gold)',
+    'box.getItem(i).isEmpty()','vacant.set(i)','vacant.nextSetBit(0)','ItemStack::isSameItemSameTags');
   return {fill:'LootTable.m_287188_',before:'List.size ordinal 0',after:'both RETURN',
     appender:'GemLootModifier.doApply after ObjectArrayList.add',scope:'LootContext',
     owner:'portal + pocket + position + table + seed',consumption:'first verified fill including null player'};

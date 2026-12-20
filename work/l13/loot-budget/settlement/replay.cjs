@@ -78,3 +78,4 @@ if(require.main===module) {
     console.log(key,'empty',r.emptied+'/'+r.nonempty,'priority',r.emptyPriority+'/'+r.priority,r.emptyCauses);
   console.log('Verified',data.trials*data.scenarios*data.layouts*5*2,'building runs');
 }
+module.exports={gem};

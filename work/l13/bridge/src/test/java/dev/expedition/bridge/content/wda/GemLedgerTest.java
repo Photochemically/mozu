@@ -18,15 +18,18 @@ class GemLedgerTest {
     static final UUID ID=new UUID(29,70);
     static Site site(int i){return new Site(i,70,3,ROOT);}
     static PortalRecord build(UUID id,int tier,int pocket,PortalKind kind) {
+        return build(id,tier,pocket,kind,TOWERS);
+    }
+    static PortalRecord build(UUID id,int tier,int pocket,PortalKind kind,String target) {
         String dim=TechSupplies.DIMENSION;
         var p=new PortalRecord(id,kind,kind==PortalKind.EXPLORATION?tier:0,
                 new PortalRecord.Site("minecraft:overworld",1,64,1),58);
         if(kind!=PortalKind.GOLD) {
-            var spec=new DungeonSpec("expedition_bridge:towers",DungeonSpec.Provider.WDA,TOWERS,Set.of(tier),
+            var spec=new DungeonSpec("expedition_bridge:towers",DungeonSpec.Provider.WDA,target,Set.of(tier),
                     1,new DungeonSpec.Environment(96,8,6,24,IslandPlan.Surface.GRASS),2);
             p.selectContent(new DungeonCatalog.Choice(tier,spec));
         }
-        p.reserve(TOWERS,new PortalRecord.Destination(dim,pocket,new BlockBounds(-10,0,-10,180,120,20),
+        p.reserve(target,new PortalRecord.Destination(dim,pocket,new BlockBounds(-10,0,-10,180,120,20),
                 new PortalRecord.Site(dim,1,64,1)));
         p.generationStarted();
         return p;

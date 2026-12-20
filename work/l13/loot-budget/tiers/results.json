@@ -1,0 +1,154 @@
+{
+  "trials": 32,
+  "scenarios": 2,
+  "layouts": 32,
+  "probes": 22,
+  "results": {
+    "layoutRaw": {
+      "totals": {
+        "runs": 20480,
+        "nonempty": 345600,
+        "emptied": 0,
+        "priority": 21760,
+        "emptyPriority": 0,
+        "restrictedOffered": 130,
+        "restrictedKept": 76,
+        "nuggetBoxes": 0,
+        "nuggets": 0,
+        "residualEmpty": 0,
+        "residualPriority": 0
+      },
+      "issues": {},
+      "control": {
+        "runs": 20480,
+        "nonempty": 345600,
+        "emptied": 0,
+        "priority": 21760,
+        "emptyPriority": 0,
+        "restrictedOffered": 130,
+        "restrictedKept": 76,
+        "nuggetBoxes": 0,
+        "nuggets": 0,
+        "residualEmpty": 0,
+        "residualPriority": 0
+      }
+    },
+    "layoutStress": {
+      "totals": {
+        "runs": 20480,
+        "nonempty": 345600,
+        "emptied": 1,
+        "priority": 21760,
+        "emptyPriority": 0,
+        "restrictedOffered": 130,
+        "restrictedKept": 76,
+        "nuggetBoxes": 0,
+        "nuggets": 0,
+        "residualEmpty": 1,
+        "residualPriority": 0
+      },
+      "issues": {"plague_asylum-5-priorityFirst":[1,6400,0,1152,1,0]},
+      "control": {
+        "runs": 20480,
+        "nonempty": 345600,
+        "emptied": 1,
+        "priority": 21760,
+        "emptyPriority": 0,
+        "restrictedOffered": 130,
+        "restrictedKept": 76,
+        "nuggetBoxes": 0,
+        "nuggets": 0,
+        "residualEmpty": 1,
+        "residualPriority": 0
+      }
+    },
+    "probeRaw": {
+      "totals": {
+        "runs": 14080,
+        "nonempty": 39680,
+        "emptied": 334,
+        "priority": 7680,
+        "emptyPriority": 278,
+        "restrictedOffered": 4020,
+        "restrictedKept": 68,
+        "nuggetBoxes": 332,
+        "nuggets": 996,
+        "residualEmpty": 2,
+        "residualPriority": 0
+      },
+      "issues": {
+        "abandoned_temple-3-priorityLast": [2,192,0,0,2,0],
+        "mechanical_nest-1-priorityLast": [26,256,26,64,0,0],
+        "mechanical_nest-2-priorityLast": [20,256,20,64,0,0],
+        "mechanical_nest-3-priorityLast": [10,256,10,64,0,0],
+        "scorched_mines-1-priorityFirst": [54,320,36,64,0,0],
+        "scorched_mines-1-priorityLast": [56,320,36,64,0,0],
+        "scorched_mines-2-priorityFirst": [30,320,26,64,0,0],
+        "scorched_mines-2-priorityLast": [38,320,28,64,0,0],
+        "scorched_mines-3-priorityFirst": [28,320,26,64,0,0],
+        "scorched_mines-3-priorityLast": [24,320,24,64,0,0],
+        "scorched_mines-4-priorityFirst": [14,320,14,64,0,0],
+        "scorched_mines-4-priorityLast": [14,320,14,64,0,0],
+        "scorched_mines-5-priorityFirst": [8,320,8,64,0,0],
+        "scorched_mines-5-priorityLast": [10,320,10,64,0,0]
+      },
+      "control": {
+        "runs": 14080,
+        "nonempty": 39680,
+        "emptied": 332,
+        "priority": 7680,
+        "emptyPriority": 278,
+        "restrictedOffered": 4020,
+        "restrictedKept": 68,
+        "nuggetBoxes": 0,
+        "nuggets": 0,
+        "residualEmpty": 332,
+        "residualPriority": 278
+      }
+    },
+    "probeStress": {
+      "totals": {
+        "runs": 14080,
+        "nonempty": 39680,
+        "emptied": 363,
+        "priority": 7680,
+        "emptyPriority": 278,
+        "restrictedOffered": 4020,
+        "restrictedKept": 68,
+        "nuggetBoxes": 356,
+        "nuggets": 1068,
+        "residualEmpty": 7,
+        "residualPriority": 0
+      },
+      "issues": {
+        "abandoned_temple-3-priorityLast": [1,192,0,0,1,0],
+        "mechanical_nest-1-priorityLast": [26,256,26,64,0,0],
+        "mechanical_nest-2-priorityLast": [20,256,20,64,0,0],
+        "mechanical_nest-3-priorityLast": [10,256,10,64,0,0],
+        "scorched_mines-1-priorityFirst": [64,320,36,64,2,0],
+        "scorched_mines-1-priorityLast": [58,320,36,64,0,0],
+        "scorched_mines-2-priorityFirst": [38,320,26,64,0,0],
+        "scorched_mines-2-priorityLast": [38,320,28,64,0,0],
+        "scorched_mines-3-priorityFirst": [38,320,26,64,4,0],
+        "scorched_mines-3-priorityLast": [24,320,24,64,0,0],
+        "scorched_mines-4-priorityFirst": [14,320,14,64,0,0],
+        "scorched_mines-4-priorityLast": [14,320,14,64,0,0],
+        "scorched_mines-5-priorityFirst": [8,320,8,64,0,0],
+        "scorched_mines-5-priorityLast": [10,320,10,64,0,0]
+      },
+      "control": {
+        "runs": 14080,
+        "nonempty": 39680,
+        "emptied": 363,
+        "priority": 7680,
+        "emptyPriority": 278,
+        "restrictedOffered": 4020,
+        "restrictedKept": 68,
+        "nuggetBoxes": 0,
+        "nuggets": 0,
+        "residualEmpty": 363,
+        "residualPriority": 278
+      }
+    }
+  }
+}

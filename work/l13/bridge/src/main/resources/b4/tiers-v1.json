@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "scale": 36,
+  "targets": {
+    "dungeons_arise:abandoned_temple": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance",
+        "dungeons_arise:chests/abandoned_temple/abandoned_temple_map",
+        "dungeons_arise:chests/abandoned_temple/abandoned_temple_top"
+      ]
+    },
+    "dungeons_arise:bandit_village": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/bandit_village/bandit_village_barrels",
+        "dungeons_arise:chests/bandit_village/bandit_village_normal",
+        "dungeons_arise:chests/bandit_village/bandit_village_supply",
+        "dungeons_arise:chests/bandit_village/bandit_village_tents"
+      ]
+    },
+    "dungeons_arise:bathhouse": {"size":null,"roots":["dungeons_arise:chests/bathhouse/bathhouse_barrels","dungeons_arise:chests/bathhouse/bathhouse_normal"]},
+    "dungeons_arise:ceryneian_hind": {"size":"L","roots":["dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure"]},
+    "dungeons_arise:fishing_hut": {"size":null,"roots":["dungeons_arise:chests/fishing_hut/fishing_hut_barrels"]},
+    "dungeons_arise:giant_mushroom": {"size":null,"roots":["dungeons_arise:chests/giant_mushroom/red_giant_mushroom","dungeons_arise:chests/giant_mushroom/twin_giant_mushroom"]},
+    "dungeons_arise:greenwood_pub": {
+      "size": "M",
+      "roots": [
+        "dungeons_arise:chests/greenwood_pub/greenwood_pub_barrels_hallways",
+        "dungeons_arise:chests/greenwood_pub/greenwood_pub_barrels_normal",
+        "dungeons_arise:chests/greenwood_pub/greenwood_pub_normal"
+      ]
+    },
+    "dungeons_arise:illager_campsite": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/illager_campsite/illager_campsite_map",
+        "dungeons_arise:chests/illager_campsite/illager_campsite_supply",
+        "dungeons_arise:chests/illager_campsite/illager_campsite_tent"
+      ]
+    },
+    "dungeons_arise:illager_fort": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/illager_fort/illager_fort_barrels",
+        "dungeons_arise:chests/illager_fort/illager_fort_normal",
+        "dungeons_arise:chests/illager_fort/illager_fort_treasure"
+      ]
+    },
+    "dungeons_arise:illager_windmill": {"size":null,"roots":["dungeons_arise:chests/illager_windmill/illager_windmill_barrels","dungeons_arise:chests/illager_windmill/illager_windmill_treasure"]},
+    "dungeons_arise:infested_temple": {
+      "size": "L",
+      "roots": [
+        "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf",
+        "dungeons_arise:chests/infested_temple/infested_temple_room_forge",
+        "dungeons_arise:chests/infested_temple/infested_temple_room_garden",
+        "dungeons_arise:chests/infested_temple/infested_temple_room_normal",
+        "dungeons_arise:chests/infested_temple/infested_temple_room_supply",
+        "dungeons_arise:chests/infested_temple/infested_temple_room_table",
+        "dungeons_arise:chests/infested_temple/infested_temple_top_treasure"
+      ]
+    },
+    "dungeons_arise:jungle_tree_house": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels",
+        "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal",
+        "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure"
+      ]
+    },
+    "dungeons_arise:lighthouse": {"size":null,"roots":["dungeons_arise:chests/lighthouse/lighthouse_top"]},
+    "dungeons_arise:mechanical_nest": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment",
+        "dungeons_arise:chests/mechanical_nest/mechanical_nest_normal",
+        "dungeons_arise:chests/mechanical_nest/mechanical_nest_supply",
+        "dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure"
+      ]
+    },
+    "dungeons_arise:merchant_campsite": {
+      "size": "S",
+      "roots": [
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_map",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply",
+        "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent"
+      ]
+    },
+    "dungeons_arise:monastery": {
+      "size": "M",
+      "roots": ["dungeons_arise:chests/monastery/monastery_barrels","dungeons_arise:chests/monastery/monastery_bridges","dungeons_arise:chests/monastery/monastery_map"]
+    },
+    "dungeons_arise:mushroom_house": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/mushroom_house/mushroom_house_barrels",
+        "dungeons_arise:chests/mushroom_house/mushroom_house_normal",
+        "dungeons_arise:chests/mushroom_house/mushroom_house_treasure"
+      ]
+    },
+    "dungeons_arise:mushroom_mines": {"size":null,"roots":["dungeons_arise:chests/mines_treasure_big","dungeons_arise:chests/mines_treasure_medium","dungeons_arise:chests/mines_treasure_small"]},
+    "dungeons_arise:mushroom_village": {"size":null,"roots":["dungeons_arise:chests/mushroom_village/mushroom_village_barrels","dungeons_arise:chests/mushroom_village/mushroom_village_treasure"]},
+    "dungeons_arise:plague_asylum": {
+      "size": "L",
+      "roots": [
+        "dungeons_arise:chests/plague_asylum/plague_asylum_barrels",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_cells",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_normal",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_potions",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_storage",
+        "dungeons_arise:chests/plague_asylum/plague_asylum_treasure"
+      ]
+    },
+    "dungeons_arise:scorched_mines": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/scorched_mines/scorched_mines_barrels",
+        "dungeons_arise:chests/scorched_mines/scorched_mines_housing",
+        "dungeons_arise:chests/scorched_mines/scorched_mines_hub",
+        "dungeons_arise:chests/scorched_mines/scorched_mines_normal",
+        "dungeons_arise:chests/scorched_mines/scorched_mines_treasure"
+      ]
+    },
+    "dungeons_arise:small_blimp": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/small_blimp/small_blimp_coal_storage",
+        "dungeons_arise:chests/small_blimp/small_blimp_redstone_chamber",
+        "dungeons_arise:chests/small_blimp/small_blimp_treasure"
+      ]
+    },
+    "dungeons_arise:small_prairie_house": {
+      "size": null,
+      "roots": [
+        "dungeons_arise:chests/small_prairie_house/small_prairie_house_barrels",
+        "dungeons_arise:chests/small_prairie_house/small_prairie_house_normal",
+        "dungeons_arise:chests/small_prairie_house/small_prairie_house_ruined"
+      ]
+    },
+    "dungeons_arise:thornborn_towers": {
+      "size": "X",
+      "roots": [
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms",
+        "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure"
+      ]
+    },
+    "dungeons_arise:typhon": {"size":null,"roots":["dungeons_arise:chests/typhon/typhon_treasure"]}
+  },
+  "skipped": ["dungeons_arise:coliseum","dungeons_arise:wishing_well"],
+  "capacities": {"S":[1080,1980,3240,5400,8640],"M":[1620,2970,4860,8100,12960],"L":[2160,3960,6480,10800,17280],"X":[3240,5940,9720,16200,25920]},
+  "tables": {
+    "dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.05697008952692809,"apex":0}},
+    "dungeons_arise:chests/abandoned_temple/abandoned_temple_map": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.05697008952692809,"apex":0}},
+    "dungeons_arise:chests/abandoned_temple/abandoned_temple_top": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.05697008952692809,"apex":0}},
+    "dungeons_arise:chests/bandit_village/bandit_village_barrels": {"priority":false,"hit":{"growth":0,"artifact":0.0032766543574627213,"gear":0.003160358362552843,"apex":0}},
+    "dungeons_arise:chests/bandit_village/bandit_village_normal": {"priority":false,"hit":{"growth":0,"artifact":0.0032766543574627213,"gear":0.003160358362552843,"apex":0}},
+    "dungeons_arise:chests/bandit_village/bandit_village_supply": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.001539732149376435,"apex":0}},
+    "dungeons_arise:chests/bandit_village/bandit_village_tents": {"priority":false,"hit":{"growth":0,"artifact":0.0032766543574627213,"gear":0.003160358362552843,"apex":0}},
+    "dungeons_arise:chests/bathhouse/bathhouse_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/bathhouse/bathhouse_normal": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure": {"priority":true,"hit":{"growth":0,"artifact":0.12451286558358342,"gear":0.12105880004562916,"apex":0}},
+    "dungeons_arise:chests/fishing_hut/fishing_hut_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.009009009009009009,"apex":0}},
+    "dungeons_arise:chests/giant_mushroom/red_giant_mushroom": {"priority":false,"hit":{"growth":0,"artifact":0.11415231517664295,"gear":0,"apex":0}},
+    "dungeons_arise:chests/giant_mushroom/twin_giant_mushroom": {"priority":false,"hit":{"growth":0,"artifact":0.11415231517664295,"gear":0,"apex":0}},
+    "dungeons_arise:chests/greenwood_pub/greenwood_pub_barrels_hallways": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/greenwood_pub/greenwood_pub_barrels_normal": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/greenwood_pub/greenwood_pub_normal": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/illager_campsite/illager_campsite_map": {"priority":false,"hit":{"growth":0,"artifact":0.05946069834183673,"gear":0,"apex":0}},
+    "dungeons_arise:chests/illager_campsite/illager_campsite_supply": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/illager_campsite/illager_campsite_tent": {"priority":false,"hit":{"growth":0,"artifact":0.05946069834183673,"gear":0,"apex":0}},
+    "dungeons_arise:chests/illager_fort/illager_fort_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.07692307692307693,"apex":0}},
+    "dungeons_arise:chests/illager_fort/illager_fort_normal": {"priority":false,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.3066517786228,"apex":0}},
+    "dungeons_arise:chests/illager_fort/illager_fort_treasure": {"priority":true,"hit":{"growth":0,"artifact":0.12950070860420937,"gear":1,"apex":0}},
+    "dungeons_arise:chests/illager_windmill/illager_windmill_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.04128086419753087,"apex":0}},
+    "dungeons_arise:chests/illager_windmill/illager_windmill_treasure": {"priority":true,"hit":{"growth":0,"artifact":0,"gear":0.1,"apex":0}},
+    "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf": {"priority":false,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.07553570483040005,"apex":0}},
+    "dungeons_arise:chests/infested_temple/infested_temple_room_forge": {"priority":false,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.07553570483040005,"apex":0}},
+    "dungeons_arise:chests/infested_temple/infested_temple_room_garden": {"priority":false,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.07553570483040005,"apex":0}},
+    "dungeons_arise:chests/infested_temple/infested_temple_room_normal": {"priority":false,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.07553570483040005,"apex":0}},
+    "dungeons_arise:chests/infested_temple/infested_temple_room_supply": {"priority":false,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.07553570483040005,"apex":0}},
+    "dungeons_arise:chests/infested_temple/infested_temple_room_table": {"priority":false,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.07553570483040005,"apex":0}},
+    "dungeons_arise:chests/infested_temple/infested_temple_top_treasure": {"priority":true,"hit":{"growth":0,"artifact":0.004297003684031029,"gear":0.5714285714285714,"apex":0}},
+    "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels": {"priority":false,"hit":{"growth":0,"artifact":0.08619058534100628,"gear":0.11957714727518284,"apex":0}},
+    "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal": {"priority":false,"hit":{"growth":0,"artifact":0.08619058534100628,"gear":0.11957714727518284,"apex":0}},
+    "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure": {"priority":true,"hit":{"growth":0,"artifact":0.101497348250595,"gear":0.04456082194605048,"apex":0}},
+    "dungeons_arise:chests/lighthouse/lighthouse_top": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.4067796610169491,"apex":0.01694915254237288}},
+    "dungeons_arise:chests/mechanical_nest/mechanical_nest_normal": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0.009549212661423235}},
+    "dungeons_arise:chests/mechanical_nest/mechanical_nest_supply": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure": {"priority":true,"hit":{"growth":0,"artifact":0.014084507042253521,"gear":0,"apex":0.36526447313619326}},
+    "dungeons_arise:chests/merchant_campsite/merchant_campsite_map": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.05697008952692809,"apex":0}},
+    "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/monastery/monastery_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/monastery/monastery_bridges": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/monastery/monastery_map": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/mushroom_house/mushroom_house_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/mushroom_house/mushroom_house_normal": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.05697008952692809,"apex":0}},
+    "dungeons_arise:chests/mushroom_house/mushroom_house_treasure": {"priority":true,"hit":{"growth":0,"artifact":0,"gear":0.05697008952692809,"apex":0}},
+    "dungeons_arise:chests/mines_treasure_big": {"priority":true,"hit":{"growth":0,"artifact":0.11415231517664295,"gear":0.4362891721503842,"apex":0}},
+    "dungeons_arise:chests/mines_treasure_medium": {"priority":false,"hit":{"growth":0,"artifact":0.11415231517664295,"gear":0.07109444978933749,"apex":0}},
+    "dungeons_arise:chests/mines_treasure_small": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/mushroom_village/mushroom_village_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.1796875,"apex":0}},
+    "dungeons_arise:chests/mushroom_village/mushroom_village_treasure": {"priority":true,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/plague_asylum/plague_asylum_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/plague_asylum/plague_asylum_cells": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.05697008952692809,"apex":0}},
+    "dungeons_arise:chests/plague_asylum/plague_asylum_normal": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.2978395061728395,"apex":0}},
+    "dungeons_arise:chests/plague_asylum/plague_asylum_potions": {"priority":false,"hit":{"growth":0.014106443574225701,"artifact":0.009240207285474774,"gear":0.11777282261954179,"apex":0}},
+    "dungeons_arise:chests/plague_asylum/plague_asylum_storage": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/plague_asylum/plague_asylum_treasure": {"priority":true,"hit":{"growth":0,"artifact":0.12928587801150943,"gear":0.4138326577948388,"apex":0}},
+    "dungeons_arise:chests/scorched_mines/scorched_mines_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.1500134918493357,"apex":0}},
+    "dungeons_arise:chests/scorched_mines/scorched_mines_housing": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.1500134918493357,"apex":0}},
+    "dungeons_arise:chests/scorched_mines/scorched_mines_hub": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/scorched_mines/scorched_mines_normal": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.1500134918493357,"apex":0}},
+    "dungeons_arise:chests/scorched_mines/scorched_mines_treasure": {"priority":true,"hit":{"growth":0,"artifact":0,"gear":0.7951114845820495,"apex":0.6301153577835729}},
+    "dungeons_arise:chests/small_blimp/small_blimp_coal_storage": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/small_blimp/small_blimp_redstone_chamber": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/small_blimp/small_blimp_treasure": {"priority":true,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.07553570483040005,"apex":0}},
+    "dungeons_arise:chests/small_prairie_house/small_prairie_house_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/small_prairie_house/small_prairie_house_normal": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0.05697008952692809,"apex":0}},
+    "dungeons_arise:chests/small_prairie_house/small_prairie_house_ruined": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms": {"priority":false,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}},
+    "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure": {"priority":true,"hit":{"growth":0,"artifact":0.12907104741880948,"gear":0.07553570483040005,"apex":0}},
+    "dungeons_arise:chests/typhon/typhon_treasure": {"priority":true,"hit":{"growth":0,"artifact":0,"gear":0,"apex":0}}
+  },
+  "items": {
+    "enigmaticlegacy:blazing_core": {"group":"secondary","cost":216,"wear":216,"salvage":0},
+    "enigmaticlegacy:void_stone": {"group":"secondary","cost":288,"wear":288,"salvage":0},
+    "enigmaticlegacy:withered_tome": {"group":"secondary","cost":180,"wear":180,"salvage":0},
+    "minecraft:cauldron": {"group":"bulk","cost":1008,"wear":1008,"salvage":0},
+    "minecraft:chainmail_boots": {"group":"other","cost":108,"wear":108,"salvage":0},
+    "minecraft:chainmail_helmet": {"group":"other","cost":108,"wear":108,"salvage":0},
+    "minecraft:chainmail_leggings": {"group":"other","cost":144,"wear":144,"salvage":0},
+    "minecraft:charcoal": {"group":"workshop","cost":72,"wear":72,"salvage":0},
+    "minecraft:coal_block": {"group":"workshop","cost":648,"wear":648,"salvage":0},
+    "minecraft:comparator": {"group":"workshop","cost":216,"wear":216,"salvage":0},
+    "minecraft:copper_ingot": {"group":"bulk","cost":108,"wear":108,"salvage":0},
+    "minecraft:diamond_axe": {"group":"gear","cost":1098,"wear":576,"salvage":3},
+    "minecraft:diamond_block": {"group":"bulk","cost":3240,"wear":3240,"salvage":0},
+    "minecraft:ender_eye": {"group":"workshop","cost":216,"wear":216,"salvage":0},
+    "minecraft:experience_bottle": {"group":"workshop","cost":108,"wear":108,"salvage":0},
+    "minecraft:fishing_rod": {"group":"other","cost":171,"wear":171,"salvage":0},
+    "minecraft:ghast_tear": {"group":"workshop","cost":180,"wear":180,"salvage":0},
+    "minecraft:gold_ore": {"group":"bulk","cost":216,"wear":216,"salvage":0},
+    "minecraft:golden_axe": {"group":"bulk","cost":666,"wear":144,"salvage":0},
+    "minecraft:golden_boots": {"group":"bulk","cost":864,"wear":108,"salvage":0},
+    "minecraft:golden_chestplate": {"group":"bulk","cost":1728,"wear":144,"salvage":0},
+    "minecraft:golden_helmet": {"group":"bulk","cost":1080,"wear":144,"salvage":0},
+    "minecraft:golden_leggings": {"group":"bulk","cost":1512,"wear":144,"salvage":0},
+    "minecraft:golden_pickaxe": {"group":"bulk","cost":666,"wear":144,"salvage":0},
+    "minecraft:golden_shovel": {"group":"bulk","cost":234,"wear":108,"salvage":0},
+    "minecraft:golden_sword": {"group":"bulk","cost":441,"wear":144,"salvage":0},
+    "minecraft:iron_hoe": {"group":"bulk","cost":306,"wear":306,"salvage":0},
+    "minecraft:iron_ore": {"group":"bulk","cost":144,"wear":144,"salvage":0},
+    "minecraft:lapis_lazuli": {"group":"bulk","cost":144,"wear":144,"salvage":0},
+    "minecraft:leather_boots": {"group":"bulk","cost":144,"wear":72,"salvage":0},
+    "minecraft:leather_chestplate": {"group":"bulk","cost":288,"wear":108,"salvage":0},
+    "minecraft:leather_helmet": {"group":"bulk","cost":180,"wear":72,"salvage":0},
+    "minecraft:leather_leggings": {"group":"bulk","cost":252,"wear":108,"salvage":0},
+    "minecraft:lingering_potion": {"group":"secondary","cost":36,"wear":36,"salvage":0},
+    "minecraft:netherite_hoe": {"group":"apex","cost":2178,"wear":2178,"salvage":2},
+    "minecraft:paper": {"group":"workshop","cost":36,"wear":36,"salvage":0},
+    "minecraft:piston": {"group":"workshop","cost":216,"wear":216,"salvage":0},
+    "minecraft:quartz": {"group":"workshop","cost":72,"wear":72,"salvage":0},
+    "minecraft:raw_iron_block": {"group":"bulk","cost":1296,"wear":1296,"salvage":0},
+    "minecraft:redstone_block": {"group":"workshop","cost":972,"wear":972,"salvage":0},
+    "minecraft:redstone_lamp": {"group":"workshop","cost":144,"wear":144,"salvage":0},
+    "minecraft:repeater": {"group":"workshop","cost":180,"wear":180,"salvage":0},
+    "minecraft:rib_armor_trim_smithing_template": {"group":"secondary","cost":216,"wear":216,"salvage":0},
+    "minecraft:sentry_armor_trim_smithing_template": {"group":"secondary","cost":288,"wear":288,"salvage":0},
+    "minecraft:slime_block": {"group":"workshop","cost":648,"wear":648,"salvage":0},
+    "minecraft:sticky_piston": {"group":"workshop","cost":288,"wear":288,"salvage":0},
+    "minecraft:stone_pickaxe": {"group":"bulk","cost":36,"wear":36,"salvage":0},
+    "minecraft:stone_sword": {"group":"bulk","cost":36,"wear":36,"salvage":0},
+    "minecraft:trident": {"group":"gear","cost":504,"wear":504,"salvage":0},
+    "minecraft:wet_sponge": {"group":"workshop","cost":288,"wear":288,"salvage":0},
+    "minecraft:wild_armor_trim_smithing_template": {"group":"secondary","cost":288,"wear":288,"salvage":0},
+    "minecraft:wither_skeleton_skull": {"group":"apex","cost":864,"wear":864,"salvage":0},
+    "silentgear:blaze_gold_ingot": {"group":"bulk","cost":360,"wear":360,"salvage":0},
+    "silentgear:blaze_gold_nugget": {"group":"bulk","cost":36,"wear":36,"salvage":0},
+    "silentgear:crimson_iron_ingot": {"group":"bulk","cost":288,"wear":288,"salvage":0},
+    "minecraft:ancient_debris": {"group":"apex","cost":360,"wear":360,"salvage":0},
+    "minecraft:netherite_axe": {"group":"apex","cost":2538,"wear":2538,"salvage":3},
+    "minecraft:netherite_block": {"group":"apex","cost":12960,"wear":12960,"salvage":0},
+    "minecraft:netherite_leggings": {"group":"apex","cost":3960,"wear":3960,"salvage":7},
+    "minecraft:netherite_pickaxe": {"group":"apex","cost":2538,"wear":2538,"salvage":3},
+    "minecraft:netherite_shovel": {"group":"apex","cost":1818,"wear":1818,"salvage":1},
+    "minecraft:netherite_upgrade_smithing_template": {"group":"apex","cost":576,"wear":576,"salvage":0},
+    "minecraft:totem_of_undying": {"group":"apex","cost":1440,"wear":1440,"salvage":0}
+  },
+  "restricted": [
+    "enigmaticlegacy:astral_dust",
+    "kubejs:expedition_astral_fiber",
+    "kubejs:expedition_steelwoven_fiber",
+    "minecraft:ancient_debris",
+    "minecraft:netherite_axe",
+    "minecraft:netherite_block",
+    "minecraft:netherite_boots",
+    "minecraft:netherite_chestplate",
+    "minecraft:netherite_helmet",
+    "minecraft:netherite_hoe",
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_leggings",
+    "minecraft:netherite_pickaxe",
+    "minecraft:netherite_scrap",
+    "minecraft:netherite_shovel",
+    "minecraft:netherite_sword",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:totem_of_undying",
+    "minecraft:wither_skeleton_skull",
+    "silentgear:crimson_steel_dust",
+    "silentgear:crimson_steel_ingot"
+  ],
+  "injectionOnly": [
+    "enigmaticlegacy:astral_dust",
+    "kubejs:expedition_astral_fiber",
+    "kubejs:expedition_steelwoven_fiber",
+    "minecraft:ancient_debris",
+    "minecraft:netherite_axe",
+    "minecraft:netherite_block",
+    "minecraft:netherite_boots",
+    "minecraft:netherite_chestplate",
+    "minecraft:netherite_helmet",
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_leggings",
+    "minecraft:netherite_pickaxe",
+    "minecraft:netherite_shovel",
+    "minecraft:netherite_sword",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:totem_of_undying",
+    "silentgear:crimson_steel_dust"
+  ],
+  "bonuses": {
+    "create:zinc_ingot": 5,
+    "immersiveengineering:coal_coke": 3,
+    "create:cogwheel": 3,
+    "immersiveengineering:wire_copper": 2,
+    "create:iron_sheet": 4,
+    "immersiveengineering:ingot_aluminum": 4,
+    "create:brass_ingot": 7,
+    "immersiveengineering:component_iron": 12,
+    "create:brass_sheet": 7,
+    "immersiveengineering:plate_steel": 10,
+    "create:electron_tube": 16,
+    "immersiveengineering:component_steel": 20,
+    "create:sturdy_sheet": 18,
+    "immersiveengineering:plate_electrum": 7
+  }
+}

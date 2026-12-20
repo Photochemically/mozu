@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "a2949babfb2558df36d12c1d4ca5cb1838b720ee",
+  "validationMode": "offline",
+  "scope": "B4 catalog first fill and shared technology reservations",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "wda": "2.1.58",
+  "apotheosis": "7.4.8",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "javaTests": {
+    "classes": 204,
+    "tests": 1176,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tierCatalog": 14,
+    "buildingSettlement": 12,
+    "gemLedger": 9
+  },
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "node": {
+    "tests": 23,
+    "failures": 0,
+    "skipped": 0,
+    "files": [
+      "loot-budget/tiers/tiers.test.cjs",
+      "loot-budget/settlement/derive.test.cjs",
+      "loot-budget/first-open/first-open.test.cjs",
+      "loot-access-review/audit.test.cjs"
+    ]
+  },
+  "catalog": {
+    "targets": 27,
+    "additionalTargets": 25,
+    "roots": 89,
+    "additionalRoots": 75,
+    "extraPrices": 63,
+    "restricted": 21
+  },
+  "replay": {
+    "legacyRuns": 7040,
+    "controlRuns": 69120,
+    "extendedRuns": 69120,
+    "extendedEmpty": 10,
+    "extendedEmptyPriority": 0
+  },
+  "jar": {
+    "bytes": 1760675,
+    "sha256": "86829da6264a5a35de439d0979d98ec43ea1dae9d0b807876ef42bbf12097caa"
+  },
+  "installed": false,
+  "gameStarted": false
+}

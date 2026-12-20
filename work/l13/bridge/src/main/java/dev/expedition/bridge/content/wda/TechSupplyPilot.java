@@ -28,15 +28,29 @@ import java.util.*;
 
 /** Optional, development-world-only B4 pilot. No loot table replacement, chunk scan or second native roll. */
 public final class TechSupplyPilot {
-    record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems) {
+    record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems,boolean extended) {
+        Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems){this(legacy,monastery,gems,false);}
+        Profiles {
+            if(extended && (gems==null || !gems.settlement()))throw new IllegalArgumentException("Missing settlement");
+        }
         Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery){this(legacy,monastery,null);}
-        boolean tracksGems(String target){return gems!=null && GemBudget.supports(target);}
+        boolean tracksGems(String target){return gems!=null && (GemBudget.supports(target) || extended && TierCatalog.supports(target));}
         boolean replaces(String target,int tier){return monastery!=null && MonasterySupplies.applies(target,tier);}
-        boolean enabled(String target,int tier){
-            return tracksGems(target) || replaces(target,tier) || (legacy!=null && legacy.cap(target,tier)>0);
+        boolean enabled(String target,int tier){return tracksGems(target) || supplies(target,tier);}
+        boolean supplies(String target,int tier){
+            return replaces(target,tier) || (legacy!=null && legacy.cap(target,tier)>0);
         }
     }
     static GemBudget.Rules budget(JsonElement gems,JsonElement settlement) {
+        return budget(gems,settlement,null);
+    }
+    static GemBudget.Rules budget(JsonElement gems,JsonElement settlement,JsonElement tiers) {
+        if(tiers!=null) {
+            var catalog=GemBudget.read(tiers.getAsJsonObject());
+            var prior=budget(gems,settlement);
+            if(prior!=null && prior.percent()!=catalog.percent())throw new IllegalArgumentException("Conflicting tier shares");
+            return new GemBudget.Rules(catalog.percent(),true);
+        }
         var legacy=gems==null?null:GemBudget.read(gems.getAsJsonObject());
         if(settlement==null)return legacy;
         var shared=GemBudget.read(settlement.getAsJsonObject());
@@ -52,10 +66,11 @@ public final class TechSupplyPilot {
                     var monastery=resources.get(ResourceLocation.parse("expedition_bridge:monastery"));
                     var gems=resources.get(ResourceLocation.parse("expedition_bridge:gems"));
                     var settlement=resources.get(ResourceLocation.parse("expedition_bridge:settlement"));
-                    active=config==null && monastery==null && gems==null && settlement==null?null:new Profiles(
+                    var tiers=resources.get(ResourceLocation.parse("expedition_bridge:tiers"));
+                    active=config==null && monastery==null && gems==null && settlement==null && tiers==null?null:new Profiles(
                             config==null?null:TechSupplies.read(config.getAsJsonObject()),
                             monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()),
-                            budget(gems,settlement));
+                            budget(gems,settlement,tiers),tiers!=null);
                 }
             });
         }
@@ -64,7 +79,7 @@ public final class TechSupplyPilot {
 
     private final PortalRecord portal;
     private final Profiles rules;
-    private final boolean monastery;
+    private final boolean monastery,supplement;
     private final GemLedger.Account gems;
     private final Map<Long,Set<BlockPos>> gemSites=new HashMap<>();
     private final Set<BlockPos> writes=new HashSet<>();
@@ -76,6 +91,7 @@ public final class TechSupplyPilot {
     private TechSupplyPilot(PortalRecord portal,Profiles rules){
         this.portal=portal;
         this.rules=rules;
+        this.supplement=rules.supplies(portal.structureId(),portal.effectiveTier());
         this.monastery=rules.replaces(portal.structureId(),portal.effectiveTier());
         this.gems=rules.tracksGems(portal.structureId())?new GemLedger.Account(portal,rules.gems()):null;
     }
@@ -94,8 +110,8 @@ public final class TechSupplyPilot {
     }
 
     void placed(BlockPos pos){
-        if(gems==null)writes.add(pos.immutable());
-        else gemSites.computeIfAbsent(net.minecraft.world.level.ChunkPos.asLong(pos),k->new LinkedHashSet<>()).add(pos.immutable());
+        if(supplement)writes.add(pos.immutable());
+        if(gems!=null)gemSites.computeIfAbsent(net.minecraft.world.level.ChunkPos.asLong(pos),k->new LinkedHashSet<>()).add(pos.immutable());
     }
 
     // Only positions written by this native placement. The existing chunk passes keep both reads local.
@@ -111,7 +127,7 @@ public final class TechSupplyPilot {
     }
 
     void plan() {
-        if(gems!=null)return; // These two buildings have no technology supply pool.
+        if(!supplement)return;
         if(monastery) {
             var plan=rules.monastery().plan(portal.effectiveTier(),portal.seed(),sites);
             for(var quote:plan)quotes.put(quote.award().site(),quote);
@@ -139,8 +155,7 @@ public final class TechSupplyPilot {
                 if(box==null || box.isRemoved() || !pos.equals(box.getBlockPos()))continue;
                 var saved=box.saveWithoutMetadata();
                 var site=new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),saved.getString("LootTable"));
-                boolean signed=GemBudget.eligible(portal.structureId(),site.table())
-                        && gems.stamp(portal,site,saved.getLong("LootTableSeed"),box.getPersistentData());
+                boolean signed=gems.stamp(portal,site,saved.getLong("LootTableSeed"),box.getPersistentData());
                 if(signed)chunk.setUnsaved(true);
                 // Report each original half separately. Derive its expected neighbour without loading it.
                 var state=box.getBlockState();
@@ -149,7 +164,6 @@ public final class TechSupplyPilot {
                             portal.id(),pos,state.getValue(ChestBlock.TYPE),pos.relative(ChestBlock.getConnectedDirection(state)),
                             site.table(),signed);
             }
-            return;
         }
         for(var award:awards) {
             var s=award.site();var pos=new BlockPos(s.x(),s.y(),s.z());
@@ -159,6 +173,14 @@ public final class TechSupplyPilot {
             var quote=quotes.get(s);
             if(monastery?TechClaim.reserve(box.getPersistentData(),portal,quote)
                     :TechClaim.stamp(box.getPersistentData(),portal,award)) {
+                if(gems!=null) {
+                    var data=box.getPersistentData();
+                    if(!gems.fund(award)) {
+                        data.remove(monastery?TechClaim.MONASTERY:TechClaim.KEY);
+                        continue;
+                    }
+                    TechClaim.source(data).putBoolean("SharedBudget",true);
+                }
                 chunk.setUnsaved(true);
                 stamped++;
                 if(monastery)ExpeditionBridge.LOGGER.info("Monastery supply {} reserved {} at {} share36={} bonus36={}",
@@ -171,9 +193,9 @@ public final class TechSupplyPilot {
     void finish(ServerLevel level) {
         if(gems!=null) {
             boolean registered=GemFill.ledger(level).register(gems);
-            ExpeditionBridge.LOGGER.info("Gem pilot {} tier={} sources={} cap={} registered={} settlement={} total36={}",
-                    portal.id(),gems.tier,gems.count(),gems.cap,registered,gems.rules.settlement(),gems.remainingUnits());
-            return;
+            ExpeditionBridge.LOGGER.info("Gem pilot {} tier={} sources={} cap={} registered={} settlement={} total36={} target={} reservedSupply={} available36={}",
+                    portal.id(),gems.tier,gems.count(),gems.cap,registered,gems.rules.settlement(),gems.totalUnits(),
+                    gems.target,gems.bonusPoints(),gems.remainingUnits());
         }
         if(stamped!=awards.size())ExpeditionBridge.LOGGER.warn("Tech supply pilot {} stamped {} of {}. No retries.",
                 portal.id(),stamped,awards.size());
@@ -201,6 +223,7 @@ public final class TechSupplyPilot {
         if(!level.hasChunkAt(pos) || level.getBlockEntity(pos)!=box)return;
         var data=box.getPersistentData();
         var owner=TechClaim.owner(TechClaim.source(data));
+        boolean combined=TechClaim.source(data).getBoolean("SharedBudget");
         var portal=owner==null?null:ExpeditionSavedData.get(level.getServer()).get(owner);
         var actual=new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),Objects.toString(id,""));
         boolean monastery=data.contains(TechClaim.MONASTERY);
@@ -211,10 +234,19 @@ public final class TechSupplyPilot {
             ExpeditionBridge.LOGGER.warn("Tech supply pilot {} rejected stale or mismatched source at {}",owner,pos);
             return;
         }
+        if(combined) {
+            boolean paid=GemFill.ledger(level).deliver(portal,award,()->place(box,award,quote,owner));
+            ExpeditionBridge.LOGGER.info("Shared supply {} at {} paid={} item={} x{}",owner,pos,paid,award.item(),award.count());
+        } else place(box,award,quote,owner);
+    }
+
+    private static boolean place(RandomizableContainerBlockEntity box,TechSupplies.Award award,
+                                MonasterySupplies.Reservation quote,UUID owner) {
+        var pos=box.getBlockPos();
         var item=ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(award.item()));
         if(item==null || item==net.minecraft.world.item.Items.AIR) {
             ExpeditionBridge.LOGGER.warn("Tech supply pilot {} missing material {} at {}",owner,award.item(),pos);
-            return;
+            return false;
         }
         if(quote!=null) {
             var result=MonasterySupplies.settle(quote,box.getContainerSize(),
@@ -224,10 +256,11 @@ public final class TechSupplyPilot {
             ExpeditionBridge.LOGGER.info("Monastery supply {} at {} {} native36={} paid36={} slot={} item={}",
                     owner,pos,result.slot()>=0?"placed":result.outcome(),result.nativeCost(),
                     result.slot()>=0?quote.cost():0,result.slot(),award.item());
-            return;
+            return result.slot()>=0;
         }
         int slot=TechClaim.spareSlot(box.getContainerSize(),i->box.getItem(i).isEmpty());
         if(slot>=0)box.setItem(slot,new ItemStack(item,award.count()));
         ExpeditionBridge.LOGGER.info("Tech supply pilot {} at {} {} x{} slot {} (-1 = full)",owner,pos,award.item(),award.count(),slot);
+        return slot>=0;
     }
 }
