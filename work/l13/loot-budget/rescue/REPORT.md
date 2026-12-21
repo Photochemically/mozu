@@ -1,6 +1,6 @@
 # B4 非标准库存、个人首取与中断核对
 
-2026-12-21，基线 `8844a9c`。接续[自定义菜单与发奖](../delivery/REPORT.md)和[动态来源](../sources/REPORT.md)。仅限已签发的外部试验箱和矿车。未安装、未实机，不自动接管未登记来源、WDA 或其他模组的异步写入。详见[离线回执](../../audit/loot-rescue-build.json)。
+2026-12-21，基线 `8844a9c`。接续[自定义菜单与发奖](../delivery/REPORT.md)和[动态来源](../sources/REPORT.md)。仅限已签发的外部试验箱和矿车。[隔离单人样本](../delivery/OWNERSHIP.md#single-player-20261221)已覆盖临时满箱和指定菜单，真实首取溢出和中断恢复仍待验。不自动接管未登记来源、WDA 或其他模组的异步写入。详见[离线回执](../../audit/loot-rescue-build.json)。
 
 ## 谁实际拥有这个格子
 

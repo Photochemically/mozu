@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-21",
+  "scope": "B4 isolated single-player session, synthetic overflow and four manually registered overworld containers",
+  "result": "PASS_WITHIN_TESTED_SCOPE",
+  "testedCommit": "f753ca6045b6aa245613739f8696dcf534e90890",
+  "buildReceipt": "loot-ownership-build.json",
+  "jarSha256": "11122181fa5bce22af216c11758e455b39becc52da2a2ec4f3597e0a1a7d14d0",
+  "probeSha256": "7e84540863c415d6dcfa62d2493368fbff3ab406d3ce589f90e043bcfd1a1001",
+  "evidence": {
+    "fullSnapshots": 7,
+    "inventoryReadsAroundReload": 2,
+    "finalSaveReadOnly": true,
+    "integratedServerStoppedAndRestarted": true,
+    "observedNoRepeatGrant": true
+  },
+  "overflow": {
+    "actors": "synthetic_peer",
+    "virtualOnly": true,
+    "liveClaimsVerified": false,
+    "slotCases": 4,
+    "directions": 2,
+    "missing": []
+  },
+  "exterior": {
+    "registration": "single",
+    "seed": 4121,
+    "plainHouseChests": 3,
+    "engineerHouseCrates": 1,
+    "playerSlotBindings": 4,
+    "final": 4,
+    "ledgerEqualAcrossMoveReloadReopen": true,
+    "unpricedUnitsByCase": {
+      "control": 2,
+      "delivered": 1,
+      "earlyClose": 1,
+      "engineer": 0
+    }
+  },
+  "delivery": {
+    "keys": [
+      "probe:paper",
+      "probe:torch",
+      "probe:bread"
+    ],
+    "delayTicks": [
+      0,
+      20,
+      40
+    ],
+    "controlOffers": 0,
+    "samples": [
+      {
+        "case": "delivered",
+        "mode": "SETTLE",
+        "route": "vanilla",
+        "sent": [
+          1,
+          3,
+          1
+        ],
+        "accounted36": 126
+      },
+      {
+        "case": "earlyClose",
+        "mode": "SETTLE",
+        "route": "vanilla",
+        "sent": [
+          1,
+          0,
+          0
+        ],
+        "accounted36": 36
+      },
+      {
+        "case": "engineer",
+        "mode": "SURVEY",
+        "route": "forge",
+        "sent": [
+          1,
+          3,
+          1
+        ],
+        "accounted36": 126
+      }
+    ],
+    "proof": {
+      "READ_BACK": 7,
+      "MENU_CLOSED": 2
+    },
+    "inFlight": 0,
+    "additionalOffersOnReopen": 0,
+    "probeGaps": []
+  },
+  "transport": {
+    "carrier": "Create 6.0.8 mechanical piston",
+    "kind": "chest",
+    "blocksMoved": 1,
+    "phase": "CHECKED",
+    "status": "consistent",
+    "counts": [
+      17,
+      17,
+      17,
+      17,
+      17
+    ],
+    "changedSlots": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "clearedBeforeSave": true,
+    "occupiedSlotsAfterReload": 12,
+    "contentsEqualAcrossReload": true
+  },
+  "verification": {
+    "overflow": "checked",
+    "transport": "consistent",
+    "pairs": [
+      "landed-to-reload",
+      "reload-to-reopen",
+      "landed-to-reopen"
+    ],
+    "exteriorVerifierExit": 0,
+    "deliveryVerifierExit": 0
+  },
+  "followUp": [
+    "Real multiplayer claims and menu handoff",
+    "Natural personal overflow, interrupted writes and dedicated server restart",
+    "External single-box pricing for affixed shields and policy for the protected first-find eye",
+    "JEI socketing display and missing BakedSubstringIndex class"
+  ],
+  "cleanup": {
+    "playerTagRemoved": true,
+    "probeArchivedOutsideScripts": true,
+    "isolatedBridgeRetained": true,
+    "productionChanged": false
+  }
+}

@@ -12,7 +12,16 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 
 加入[怪物房、工程师木箱与同步追加](work/l13/loot-budget/compat/REPORT.md#field)。新区域怪物房对照旧箱，住宅用两只箱分测亲开和设备，额外样本再试打包。查 `compat.coverage`、`needsReview` 及首开和重载间的差异。未观察到同步追加就保留缺项。
 
-合并[自定义菜单与发奖对照](work/l13/loot-budget/delivery/REPORT.md#field)，不开独立测试轮。仅在隔离实例临时使用试验脚本，做无标签、保持打开和提前关闭三组。用 `delivery/probe.cjs` 检查首开后与重载后全量快照，区分未请求、未确认、额度不足和已送达。同时按[处理器和暂存核对](work/l13/loot-budget/rescue/REPORT.md#field)看 `menuPath`、隐藏格、本人限领、重载后余额和中断样本。没遇到真实个人溢出时保留待验，不为随机事件重开。已有[可重复满箱对照](work/l13/loot-budget/rescue/OVERFLOW.md#field)。主世界用 `/expedition test overflow run` 或两人在线时用 `pair 玩家名`，成功后同次导出全量快照并用 `rescue/probe.cjs` 核对。暂不另开小测。已加入[菜单与机械搬运核对](work/l13/loot-budget/delivery/OWNERSHIP.md#field)。复用实际首开箱，先核对 `menuOwner` 和 `proof`，再同次开服完成一次异地搬运，用 `transport.cjs` 比较装载前、落地后两份全量快照。下一批优先核实实机菜单是否能绑定、落地前后是否沿用同一移动存储，缺证据时再决定是否扩展。不要用旧桥接读取含新发奖凭据或暂存的试验存档。
+<a id="b4-followup-20261221"></a>
+## B4 单人小测后的工作
+
+[单人小测](PROGRESS.md#b4-runtime-20261221)已收尾。已覆盖无标签对照、保持开窗、提前关窗、工程木箱、机械活塞搬运和正常读档。保留隔离桥接，勿用旧桥接读取含新凭据的存档。后续按现有低频安排合测，不为已通过的样本单独启动。
+
+1. 先离线复核[外部单箱](work/l13/loot-budget/exterior/REPORT.md)对带词缀盾牌的估值，分清基础价、词缀溢价和整栋动态扣款，避免重复计费。另核对 `enigmaticlegacy:enigmatic_eye` 的个人首取保护与计价策略，不能因未计价就取消保护。见[样本与金额](work/l13/loot-budget/delivery/OWNERSHIP.md#single-player-20261221)。
+2. 排查 JEI 15.24.0.151 的两个问题。重进也出现 `apotheosis:socketing` 展示越界和 `jei:forge_gui` 缺少 `net/mezzdev/bakedsubstring/BakedSubstringIndex`。核对 Forge 发行包依赖和神化配方输入，修正后随下轮检查搜索与镶嵌页。暂不将两者归为同一原因。
+3. 有两名真人时按[菜单与搬运步骤](work/l13/loot-budget/delivery/OWNERSHIP.md#field)补换人开箱、提前关闭后另一人留窗、断开和重连。[`overflow pair`](work/l13/loot-budget/rescue/OVERFLOW.md#field) 仍使用临时背包，不能替代[真实本人领取](work/l13/loot-budget/rescue/REPORT.md#field)。有实际个人暂存再验他人拒领、本人限领、恢复与余额，另留专服重启和异常写入。其他处理器、双箱和自然建筑来源随对应样本验证。
+
+## 指南、进度与其他待验项目
 
 2026-12-18 [指南与进度修正](PROGRESS.md#zh-guide-20261218)已构建，未部署。并入下次隔离合测，不单独开游戏。核对简中书页是否截断，已有旧指南的玩家只补发新版一次。用未完成初期加工的角色仅获得四种工件中的一种，检查进度与一次性奖励，重登不再奖励。JEI 检查见下方合测第 5 项。
 

@@ -1,12 +1,12 @@
 # 开发交接入口
 
-2026-12-21 [B4 菜单与机械搬运](PROGRESS.md#b4-ownership-20261221)接续[B4 满箱复现、多人领取和特殊库存](PROGRESS.md#b4-overflow-20261221)、[B4 处理器与首取恢复](PROGRESS.md#b4-rescue-20261221)、[自定义菜单和发奖](PROGRESS.md#b4-delivery-20261221)、[怪物房、工程师木箱与首开追加](PROGRESS.md#b4-compat-20261221)、[动态注入、城市财宝与搬运](PROGRESS.md#b4-dynamic-sources-20261221)、[建筑预算与神化控制](PROGRESS.md#b4-exterior-buildings-20261221)和[设备与外部单箱](PROGRESS.md#b4-automation-exterior-20261221)。见[试验范围和低频合测](work/l13/loot-budget/rescue/REPORT.md#field)，另有[单指令虚拟对照](work/l13/loot-budget/rescue/OVERFLOW.md#field)。下次合并[真实菜单和异地落箱对照](work/l13/loot-budget/delivery/OWNERSHIP.md#field)。当前未安装、未实机。
+2026-12-21 [B4 单人小测与收尾](PROGRESS.md#b4-runtime-20261221)已完成。隔离实例保留 `f753ca6`，临时发奖脚本已停用。先看[实测范围](work/l13/loot-budget/delivery/OWNERSHIP.md#single-player-20261221)和[下一步](NEXT_TASK.md#b4-followup-20261221)。真人联机、真实溢出领取和异常恢复仍待验。各批离线构建与源码入口见[菜单和搬运](PROGRESS.md#b4-ownership-20261221)、[满箱对照](PROGRESS.md#b4-overflow-20261221)及[处理器与首取恢复](PROGRESS.md#b4-rescue-20261221)。
 
 2026-12-20 [B4 大型建筑回收](PROGRESS.md#b4-harvest-20261220)已通过离线验证。依照[九类审查](PROGRESS.md#b4-building-block-review-20261220)与[展示物及供电](PROGRESS.md#b4-reviewed-sources-20261220)继续。`harvest-pack` 叠加在一份结构基础包上，15 种方块可结算，14 种只观察。新账户写 v7，旧实例不追扣。未安装，按[低频合测与批量核验](work/l13/loot-budget/harvest/REPORT.md#field)接力。
 
 2026-12-20 [WDA 分级首开](PROGRESS.md#b4-tiers-20261220)已扩至 27 个候选目录。单独启用原分级包仍沿用 v3，按[下次合测步骤](work/l13/loot-budget/tiers/REPORT.md#field)用指定实例快照核账。
 
-[B4 设备与外部试验](PROGRESS.md#b4-automation-exterior-20261221)已通过离线回归。按[口袋箱位](work/l13/loot-budget/automation/REPORT.md#field)和[外部逐箱](work/l13/loot-budget/exterior/REPORT.md#field)接力。前者导出指定实例，后者导出不带 UUID 的完整快照。未安装，正式开关保持不变。
+[B4 设备与外部试验](PROGRESS.md#b4-automation-exterior-20261221)已通过离线回归。按[口袋箱位](work/l13/loot-budget/automation/REPORT.md#field)和[外部逐箱](work/l13/loot-budget/exterior/REPORT.md#field)接力。前者导出指定实例，后者导出不带 UUID 的完整快照。仅外部单箱完成上述单人样本，口袋设备及自动化路径仍待验。
 
 2026-12-19 [整栋首开结算](PROGRESS.md#b4-settlement-20261219)、[首开宝石试点和词缀拆解](PROGRESS.md#b4-first-open-20261219)、[神化宝石与整栋增量](PROGRESS.md#b4-gems-20261219)、[堡垒木桶与强化收益](PROGRESS.md#b4-fort-quality-20261219)、[三座建筑装备状态](PROGRESS.md#b4-gear-states-20261219)、[寂静装备箭与隔离诊断](PROGRESS.md#b4-gear-arrow-20261219)、[强盗塔与宫殿铁料](PROGRESS.md#b4-iron-20261219)、[修道院分箱补给](PROGRESS.md#b4-monastery-20261218)与[跨阶段材料加工](PROGRESS.md#b4-materials-20261218)完成离线验证。接续[城市星尘与拆解](PROGRESS.md#b4-city-20261218)和[宫殿估价与大型建筑分配](PROGRESS.md#b4-large-20261218)。[分箱试点](work/l13/loot-budget/monastery/REPORT.md)默认关闭，与[可选 JEI](PROGRESS.md#jei-information-20261218)、[简中指南和初期进度](PROGRESS.md#zh-guide-20261218)同列[低频合测](NEXT_TASK.md)。
 
