@@ -94,6 +94,25 @@ function generate() {
   assert.equal(rows.length,78);
   unit36['minecraft:filled_map']=unit36['minecraft:map'];
   unit36['minecraft:enchanted_book']=unit36['minecraft:book'];
+  // Modifier-only items do not appear in the static base-table draws.
+  const field={
+    'minecraft:shield':unit36['minecraft:iron_ingot']+6*unit36['minecraft:oak_planks'],
+    'minecraft:turtle_helmet':10*36,
+    'enigmaticlegacy:enigmatic_eye':2*36,
+    'enigmaticlegacy:astral_fruit':24*36
+  };
+  for(const [id,cost] of Object.entries(field)) {
+    assert(!Object.hasOwn(unit36,id)&&!src.valueOf(id)&&!prices[id]&&!Object.hasOwn(tiers.items,id),id);
+    assert(Number.isSafeInteger(cost)&&cost>0,id);
+    unit36[id]=cost;
+  }
+  // Plain OTHER equipment is deliberately passed through by the pocket budget.
+  // Carry over only the corresponding known affix bases for the exterior pilot.
+  for(const slot of ['boots','helmet','leggings']){
+    const id='minecraft:chainmail_'+slot, row=tiers.items[id];
+    assert(!Object.hasOwn(unit36,id) && row?.group==='other' && row.cost>0 && row.cost===row.wear,id);
+    unit36[id]=row.cost;
+  }
   const sorted=x=>Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0));
   const baselines=prior.samples.filter(r=>r.role==='full').map(old=>{
     const value=rows.find(r=>r.id===old.table).scenarios[0].mean;

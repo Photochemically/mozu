@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "f335a36331c289bd5c6499176629989a456781ff",
+  "scope": "B4 signed exterior first fill, missing price evidence and optional JEI client guards",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "jei": "15.24.0.151",
+  "javaTests": {
+    "tests": 1357,
+    "classes": 227,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "fieldPrice": 6,
+    "priceGaps": 3
+  },
+  "buildTask": "build verifyTechSupplies verifyJei --offline --continue",
+  "mixin": {
+    "loot": [
+      "named",
+      "srg"
+    ],
+    "jei": [
+      "client with Apotheosis",
+      "client JEI alone",
+      "client neither",
+      "server both present"
+    ]
+  },
+  "node": {
+    "suite": "loot-budget and integration/jei",
+    "files": 24,
+    "pass": 214,
+    "fail": 0,
+    "skipped": 0,
+    "afterChainmailFix": {
+      "suites": [
+        "exterior",
+        "buildings"
+      ],
+      "pass": 24,
+      "fail": 0,
+      "skipped": 0,
+      "includedInTotal": true
+    }
+  },
+  "pricing": {
+    "scale": 36,
+    "keys": 264,
+    "roots": 78,
+    "newBaseItems": [
+      "minecraft:shield",
+      "minecraft:turtle_helmet",
+      "enigmaticlegacy:enigmatic_eye",
+      "enigmaticlegacy:astral_fruit"
+    ],
+    "importedFromTiers": [
+      "minecraft:chainmail_boots",
+      "minecraft:chainmail_helmet",
+      "minecraft:chainmail_leggings"
+    ],
+    "affixEntries": 65,
+    "items": 41,
+    "rarityBands": 6,
+    "replay36": {
+      "before": 486,
+      "withCommonShield": 756,
+      "withCommonShieldAndEye": 828,
+      "eyeProtected": 72
+    },
+    "staticForecast": {
+      "singleRolls": 163840,
+      "groupedDraws": 19872,
+      "matched": true
+    }
+  },
+  "previousSnapshots": {
+    "stage": "f753ca6",
+    "pairComparisons": 3,
+    "samples": 4,
+    "anonymousLegacyUnits": 4,
+    "advanced": 0,
+    "missingPending": 0,
+    "deliveryGaps": 0
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2132248,
+    "sha256": "4c89adcf1ae70240915a2776b68747acace956fe6807106502fe4eecb8cda935"
+  },
+  "gameStarted": false,
+  "installed": false,
+  "productionChanged": false,
+  "pending": [
+    "client search and smithing preview after re-entry",
+    "live price breakdown in newly signed containers",
+    "actual multiplayer claims and disconnects"
+  ]
+}

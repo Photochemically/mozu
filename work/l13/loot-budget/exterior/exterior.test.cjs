@@ -7,9 +7,28 @@ const vanilla='minecraft:chests/',city='expedition:city_wrappers/minecraft/chest
 const row=id=>report.rows.find(x=>x.id===id);
 test('full regeneration from originals matches both committed artifacts',()=>{
   assert.deepEqual(rules,require(resource));assert.deepEqual(report,require(results));
-  assert.equal(Object.keys(rules.unit36).length,257);
+  assert.equal(Object.keys(rules.unit36).length,264);
   assert.equal(Object.keys(report.provisional).length,69);
   assert(Object.values(rules.unit36).every(x=>Number.isSafeInteger(x)&&x>0));
+});
+test('pinned three-dimension equipment and protected personal finds have positive base prices',()=>{
+  const jar=require('../../loot-valuation/sources.cjs').openJar('Apotheosis-');
+  const hosts=new Set(['minecraft:overworld','minecraft:the_nether','minecraft:the_end']);
+  const entries=jar.names.filter(p=>p.startsWith('data/apotheosis/affix_loot_entries/')&&p.endsWith('.json'))
+    .map(p=>JSON.parse(jar.read(p))).filter(row=>row.dimensions.some(dim=>hosts.has(dim)));
+  const ids=new Set(entries.map(e=>e.stack.item));
+  assert.equal(entries.length,65);assert.equal(ids.size,41);
+  const settlement=require('../../bridge/src/main/resources/b4/settlement-v1.json').items;
+  const tiers=require('../../bridge/src/main/resources/b4/tiers-v1.json').items;
+  for(const id of ids){
+    const row=settlement[id]??tiers[id];
+    assert((rules.unit36[id]??(row?.group==='other'?0:row?.cost))>0,id);
+  }
+  assert.deepEqual(['boots','helmet','leggings','chestplate'].map(s=>rules.unit36['minecraft:chainmail_'+s]),
+    [108,108,144,180]);
+  const rates=rules.unit36;
+  assert.equal(rates['minecraft:shield'],198);assert.equal(rates['minecraft:turtle_helmet'],360);
+  assert.deepEqual(['enigmatic_eye','ichor_bottle','astral_fruit'].map(n=>rates['enigmaticlegacy:'+n]),[72,144,864]);
 });
 test('41 vanilla, 2 native city and 35 actual wrappers without standalone bonus billing',()=>{
   for(const [p,n] of [[vanilla,41],['lostcities:chests/',2],['expedition:city_wrappers/',35]])
@@ -70,4 +89,20 @@ test('restart diff rejects record loss and double billing while allowing pending
   const row=f.exteriorLoot[0];for(const k of Object.keys(row).slice(8))delete row[k];row.state='PENDING';
   assert.equal(compare(f,n).missingPending,1);
   assert.equal(compare(f,fixture()).advanced,1);
+});
+
+test('unknown item details reconcile, aggregate and never backfill old saves',()=>{
+  const f=fixture(),row=f.exteriorLoot[0];
+  assert.deepEqual(verify(f).priceGaps,{legacy:1,items:{},remainder:0});
+  row.unpriced=5;row.priceGaps={items:{'test:a':3},remainder:2};
+  f.exteriorLoot.push({...row,sample:'ab2'});
+  assert.deepEqual(verify(f).priceGaps,{legacy:0,items:{'test:a':6},remainder:4});
+  const old=structuredClone(f);
+  row.priceGaps={items:{'test:b':3},remainder:2};
+  assert.throws(()=>compare(old,f));
+  for(const items of [{'test:a':2},{'other':3},{'test:a':-2},{'test:bad name':3},
+      Object.fromEntries(Array.from({length:17},(_,i)=>['mod:x'+i,1]))]){
+    row.priceGaps={items,remainder:2};assert.throws(()=>verify(f));
+  }
+  row.priceGaps={items:{'test:b':3},remainder:2,tag:'private'};assert.throws(()=>verify(f));
 });

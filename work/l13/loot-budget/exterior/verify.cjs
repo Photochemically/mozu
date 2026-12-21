@@ -12,11 +12,31 @@ function integer(value,max=32768) {
 }
 const identity=['host','kind','root','profile','cap36','mode','sample'];
 const common=['access','raw36','planned36','protected36','held36','wouldRemove','removed','unpriced','watch'];
+function prices(row,summary) {
+  if(!Object.hasOwn(row,'priceGaps')) {
+    if(row.state!=='PENDING')summary.legacy+=integer(row.unpriced);
+    return;
+  }
+  assert(row.state!=='PENDING' && integer(row.unpriced)>0,'无未知物品时不能报告明细');
+  const value=row.priceGaps;
+  assert(value && typeof value==='object' && !Array.isArray(value));
+  assert.deepEqual(Object.keys(value).sort(),['items','remainder']);
+  assert(value.items && typeof value.items==='object' && !Array.isArray(value.items));
+  const pairs=Object.entries(value.items);
+  assert(pairs.length<=16,'明细超出上限');
+  let count=integer(value.remainder);
+  summary.remainder+=count;
+  for(const [id,n] of pairs){
+    assert(id.length<=128 && /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id) && integer(n)>0,'无效物品明细');
+    count+=n;summary.items[id]=(summary.items[id]??0)+n;
+  }
+  assert.equal(count,row.unpriced,'未知件数不符');
+}
 function verify(snapshot) {
   assert(snapshot.scope==='all_instances'&&Array.isArray(snapshot.exteriorLoot),'请使用不附实例编号的完整快照');
   const seen=new Set(),rows=snapshot.exteriorLoot;
   assert(rows.length<=768,'登记总数超限');
-  const byHost={},groups={};
+  const byHost={},groups={},priceGaps={items:{},remainder:0,legacy:0};
   for(const row of rows) {
     const {sample,profile,mode,state,host}=row;
     compat.eligible(row,rules);compat.menu(row);grants.check(row);
@@ -24,9 +44,9 @@ function verify(snapshot) {
     seen.add(sample);
     assert((byHost[host]=(byHost[host]||0)+1)<=256,'维度登记超限');
     assert(['SURVEY','SETTLE'].includes(mode)&&['PENDING','HELD','FINAL'].includes(state),'非法模式或阶段');
-    assert.deepEqual(Object.keys(row).sort(),[...identity,'state',...['deliveries','forgeScreen','interrupted','parcel','menuPath','menuOwner'].filter(k=>Object.hasOwn(row,k)),...(Object.hasOwn(row,'menu')?['menu']:[]),...(Object.hasOwn(row,'building')?['building']:[]),...(Object.hasOwn(row,'sources')?['sources']:[]),...(state==='PENDING'?[]:common),
+    assert.deepEqual(Object.keys(row).sort(),[...identity,'state',...['priceGaps','deliveries','forgeScreen','interrupted','parcel','menuPath','menuOwner'].filter(k=>Object.hasOwn(row,k)),...(Object.hasOwn(row,'menu')?['menu']:[]),...(Object.hasOwn(row,'building')?['building']:[]),...(Object.hasOwn(row,'sources')?['sources']:[]),...(state==='PENDING'?[]:common),
       ...(state==='FINAL'?['paid36']:[])].sort(),'未完成记录不能推断实付');
-    sources.check(row);rescue.check(row);
+    prices(row,priceGaps);sources.check(row);rescue.check(row);
     const key=host+' '+profile+' '+mode+(row.building?' building':'');
     const g=groups[key]??={pending:0,held:0,final:0,noPlayer:0,player:0,unknownItems:0,watch:0,removed:0,
       protectedOver:0,plannedCut36:0,paid36:0,missingFromSlots36:0};
@@ -48,7 +68,7 @@ function verify(snapshot) {
     }
   }
   const grouped=buildings.check(rows);
-  return {samples:rows.length,groups,...(grouped.length?{buildings:grouped}:{}),
+  return {samples:rows.length,groups,...(rows.some(r=>r.unpriced)?{priceGaps}:{}),...(grouped.length?{buildings:grouped}:{}),
     ...(rows.some(r=>r.menuPath||r.interrupted||r.parcel||r.deliveries||r.sources?.personal>r.sources?.paidPersonal)?{recovery:rescue.audit(rows)}:{}),
     ...(rows.some(r=>r.forgeScreen||r.deliveries||r.menuOwner)?{delivery:grants.summarize(rows)}:{}),
     ...(rows.some(r=>r.menu||r.profile==='engineer'||r.building?.family==='room')?{compat:compat.summary(rows)}:{}),
@@ -69,6 +89,7 @@ function compare(first,last) {
     }
     if(prev.state==='HELD') {
       assert.notEqual(row.state,'PENDING','已消耗样本回退');
+      assert.deepEqual(prev.priceGaps,row.priceGaps,'预留报价缺项发生变化');
       for(const k of common)assert.equal(prev[k],row[k],'预留回执改变');
     }
     if(row.state!==prev.state)advanced++;

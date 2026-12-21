@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 外部补价、缺项明细及 JEI 兼容](PROGRESS.md#b4-prices-jei-20261221)已通过离线回归。下轮按[合测清单](NEXT_TASK.md#b4-followup-20261221)核对新箱和客户端，保留旧账本。
+
 2026-12-21 [B4 单人小测与收尾](PROGRESS.md#b4-runtime-20261221)已完成。隔离实例保留 `f753ca6`，临时发奖脚本已停用。先看[实测范围](work/l13/loot-budget/delivery/OWNERSHIP.md#single-player-20261221)和[下一步](NEXT_TASK.md#b4-followup-20261221)。真人联机、真实溢出领取和异常恢复仍待验。各批离线构建与源码入口见[菜单和搬运](PROGRESS.md#b4-ownership-20261221)、[满箱对照](PROGRESS.md#b4-overflow-20261221)及[处理器与首取恢复](PROGRESS.md#b4-rescue-20261221)。
 
 2026-12-20 [B4 大型建筑回收](PROGRESS.md#b4-harvest-20261220)已通过离线验证。依照[九类审查](PROGRESS.md#b4-building-block-review-20261220)与[展示物及供电](PROGRESS.md#b4-reviewed-sources-20261220)继续。`harvest-pack` 叠加在一份结构基础包上，15 种方块可结算，14 种只观察。新账户写 v7，旧实例不追扣。未安装，按[低频合测与批量核验](work/l13/loot-budget/harvest/REPORT.md#field)接力。

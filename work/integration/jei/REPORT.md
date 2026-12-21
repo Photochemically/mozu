@@ -2,6 +2,15 @@
 
 2026-12-18 · Minecraft 1.20.1、Forge 47.4.10。隔离实例已有 JEI 原件。本轮构建只在工作区生成，客户端显示和无 JEI 启动均待合测。
 
+<a id="client-guard"></a>
+## 2026-12-21 隔离小测后的两处客户端兼容
+
+- 搜索界面在创建索引时报缺少 `net/mezzdev/bakedsubstring/BakedSubstringIndex`。锁定的 JEI 15.24.0.151 原件有构建器，当前环境未能解析索引类。[条件检查](../../l13/bridge/src/main/java/dev/expedition/bridge/mixin/ExpeditionMixinPlugin.java)仅在找到 JEI 配置类和构建器、缺少索引类时，让客户端的 `isLowMemorySlowSearchEnabled` 返回真。JEI 走内置线性搜索，可能增加输入延迟。未改用户配置，索引类可见时保留 JEI 的选择。
+- 神化 7.4.8 的 `apotheosis:socketing` 为动态镶嵌。JEI 原版锻造分类尝试用无槽的样品构造输出，在索引 0 越界。[预览过滤](../../l13/bridge/src/main/java/dev/expedition/bridge/mixin/JeiSocketPathMixin.java)只在这个分类按配方类和编号同时匹配时跳过。保留神化自身的镶嵌说明和游戏锻造逻辑。不会移除普通锻造预览。
+- 两处仅在桥接的客户端配置注册，独立于 KubeJS 信息页开关。[离线验证](../../l13/bridge/src/weave/java/verify/JeiWeave.java)对重映射桥接包和锁定原件执行 Sponge 变换，核对目标方法、调用顺序和钩子个数。覆盖客户端两模组同装、仅 JEI、均缺失，以及带原件的服务端。未启动游戏。
+
+下次合测用更新过桥接的隔离客户端。进入存档后确认物品列表可见，分别输入中文名与模组名，检查清空搜索后可恢复。查看普通锻造、神化镶嵌说明及一件现有材料信息，使用可镶嵌装备和适用宝石确认实际结果，再退回菜单重进。核对日志没有上述两个异常，记录明显卡顿。无 JEI 客户端和专服启动仍需独立验收。
+
 ## 可选依赖与加载路径
 
 - 锁定 `jei-1.20.1-forge-15.24.0.151.jar`，SHA-256 为 `11ee21888d321a697a9c6c23a10520eeb78b7962e3f481a28bb23a2fa52667a5`。清单规范版本 15.24.0，实现版本 15.24.0.151。声明的 Forge [47.0,) 和 Minecraft [1.20.1, 1.20.2) 范围包含目标版本。单列此可选依赖，保留原模组清单指纹，不提交 JAR。

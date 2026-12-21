@@ -154,11 +154,30 @@ public final class ExteriorFill {
     static int cost(String id,ItemStack stack) {
         if(stack.hasTag() && stack.getTag().contains("BlockEntityTag"))return 0;
         if(id.equals("apotheosis:gem"))return Math.max(0,GemFill.price(stack))*36;
-        var quote=GoodsFill.quote(5,stack,true);
-        // No implicit transfer of pocket-specific locks. Unknown exceptional stacks stay intact.
-        if(quote==Offer.BLOCK)return 0;
-        return Math.max(ExteriorBudget.price(id),quote.price());
+        return equipmentOrItemCost(id,stack.getTag(),GoodsFill::treasure);
     }
+
+    // Single-box and grouped fills share this full price. A proven conversion splits
+    // it into original + delta, while an appended item consumes its full value once.
+    static int equipmentOrItemCost(String id,CompoundTag tag,java.util.function.Predicate<String> treasure) {
+        if(tag!=null && tag.contains("BlockEntityTag"))return 0;
+        String rarity=tag==null?"":tag.getCompound("affix_data").getString("rarity");
+        int rank=ExteriorStructure.rank(rarity);
+        var quote=GoodsFill.quote(5,id,tag,true,treasure,rank<0);
+        if(quote==Offer.BLOCK)return 0;
+        int plain=Math.max(ExteriorBudget.price(id),quote.price());
+        if(rank<0 || plain==0)return plain;
+        return Math.addExact(plain,ExteriorStructure.premium36(rank));
+    }
+    static int dynamicCharge(Source source,int rank,int plain,int total) {
+        int premium=ExteriorStructure.premium36(rank);
+        return switch(source) {
+            case CONVERSION -> Math.max(total-plain,premium);
+            case EXTRA -> Math.max(total,plain+premium);
+            default -> throw new IllegalArgumentException("Not an equipment change");
+        };
+    }
+
     static boolean observes(Container box,LootTable table,long seed,LootContext ctx) {
         if(!(box instanceof RandomizableContainerBlockEntity || box instanceof MinecartChest)
                 || !ctx.getLevel().getServer().isSameThread() || table.getLootTableId()==null)return false;
@@ -192,11 +211,11 @@ public final class ExteriorFill {
                 rank=ExteriorStructure.rank(ApoTrace.rarity(stack));
                 if(change.source()==Source.CONVERSION) {
                     int original=Math.max(cost(id,change.base()),EngineerLoot.price(site.table(),id));
-                    bonus=Math.max(price-original,ExteriorStructure.premium36(rank));
+                    bonus=dynamicCharge(change.source(),rank,original,price);
                     price=original;source=Source.CONVERSION;
                 } else if(change.source()==Source.EXTRA) {
                     int plain=Math.max(ExteriorBudget.price(id),dev.expedition.bridge.domain.BuildingBudget.quote(5,id,0,false,null,true).price());
-                    bonus=Math.max(price,plain+ExteriorStructure.premium36(rank));price=0;source=Source.EXTRA;
+                    bonus=dynamicCharge(change.source(),rank,plain,price);price=0;source=Source.EXTRA;
                     if(plain==0)ambiguous++;
                 } else if(price>0 && id.equals("apotheosis:gem")) {
                     bonus=price;price=0;source=Source.GEM;
@@ -224,6 +243,7 @@ public final class ExteriorFill {
             if(!ledger.hold(site,token,room,result,Math.min(512,ambiguous+issues),player))return false;
             plan=result.plan();grants=result.bonus();
         }
+        entry.priceGaps=PriceGaps.capture(rows,plan.unknown());
         entry.sources=SourceReceipt.capture(level.dimension().location().toString(),city,delta,window,high,rows,protect,plan.keep());
         if(!(container instanceof OverflowProbe.Trial))mark(container,level,null);
         for(int i=0;i<container.getContainerSize();i++)if(container.getItem(i).isEmpty())empty.set(i);

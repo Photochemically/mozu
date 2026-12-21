@@ -1,5 +1,7 @@
 # 依赖与接力环境还原
 
+[JEI 客户端离线检查](work/integration/jei/REPORT.md#client-guard)在 `work/l13/bridge` 执行 `gradlew.bat --offline verifyJei`。`MOZU_JEI_JAR`、`MOZU_APO_JAR` 分别指向 JEI 15.24.0.151 和神化 7.4.8 原件，未指定时从 `MOZU_MODS` 或本地 `libs` 按文件名查找。该任务检查两份原件指纹，使用独立 JVM 加载四种组合。游戏和常规桥接编译没有增加 JEI 必装依赖。
+
 B4 [容器兼容离线检查](work/l13/loot-budget/compat/REPORT.md)的 `verifyTechSupplies` 打包映射验证还需要 `ImmersiveEngineering-1.20.1-10.2.0-183.jar`。`MOZU_IE_JAR` 可指定其完整路径，也可从 `MOZU_MODS` 或默认桥接 `libs` 目录查找，指纹按[原件清单](work/mod-audit/manifest.json)校验。脚本审查需要 `MOZU_MODS` 指向有完整锁定模组的目录。保持原件在仓库外，开发映射仍验证不加载可选挂钩的路径。 [特殊库存](work/l13/loot-budget/rescue/OVERFLOW.md)的打包映射检查还要锁定的机械动力 6.0.8，用 `MOZU_CREATE_JAR` 指向原件，默认使用桥接目录下的 `libs/create-6.0.8.jar`，校验同一清单的 SHA-256。
 
 仓库不分发第三方模组 JAR、下载源码、JDK、Gradle 缓存或 Minecraft 数据。需要 Java 17、Node.js（本项目脚本仅用内置模块，无 npm 安装）、PowerShell，以及相同版本的合法模组副本。构建使用已提交的 Gradle 8.8 wrapper；第一次构建需要联网获取 Gradle/Forge/Maven 依赖，有缓存后才能使用 `--offline`。

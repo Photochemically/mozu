@@ -98,6 +98,7 @@ final class ExteriorLedger extends SavedData {
     static final class Entry {
         Pool pool;
         SourceReceipt sources;
+        PriceGaps priceGaps;
         PersonalParcel parcel;
         boolean interrupted;
         String label(){return Long.toUnsignedString(ticket.getMostSignificantBits(),16);}
@@ -191,6 +192,7 @@ final class ExteriorLedger extends SavedData {
                 out.add("building",b);
             }
             if(sources!=null)out.add("sources",sources.report());
+            if(priceGaps!=null)out.add("priceGaps",priceGaps.report());
             if(menu!=null)out.add("menu",menu.report());
             if(forgeScreen)out.addProperty("forgeScreen",true);
             if(menuPath!=null)out.addProperty("menuPath",menuPath);
@@ -225,6 +227,7 @@ final class ExteriorLedger extends SavedData {
         private boolean valid() {
             var rule=site.rule();
             if(sources!=null && !sources.valid(site,risk,limit,protectedCost,state,mode,player,raw,planned))return false;
+            if(priceGaps!=null && (state==State.PENDING || priceGaps.size()!=unknown))return false;
             if(!validParcel())return false;
             if(menuOwner!=null && (menuPath==null || !Set.of("PLAYER_SLOTS","OPENER_ONLY").contains(menuOwner)))return false;
             if(menuPath!=null && (menu==null || !player
@@ -353,6 +356,7 @@ final class ExteriorLedger extends SavedData {
             n.putString("Mode",e.mode.name());n.putString("State",e.state.name());n.putBoolean("Player",e.player);
             n.putIntArray("Costs",new int[]{e.raw,e.planned,e.protectedCost,e.cut,e.unknown,e.watch,e.paid});
             if(e.sources!=null)n.put("Sources",e.sources.save());
+            if(e.priceGaps!=null)n.put("PriceGaps",e.priceGaps.save());
             if(e.parcel!=null)n.put("Parcel",e.parcel.save());
             if(e.menu!=null)n.put("Menu",e.menu.save());
             if(e.forgeScreen)n.putBoolean("ForgeScreen",true);
@@ -396,6 +400,7 @@ final class ExteriorLedger extends SavedData {
             if(a.length!=7)throw new IllegalArgumentException("Invalid exterior cost fields");
             e.raw=a[0];e.planned=a[1];e.protectedCost=a[2];e.cut=a[3];e.unknown=a[4];e.watch=a[5];e.paid=a[6];
             if(n.contains("Sources"))e.sources=SourceReceipt.load(n.getCompound("Sources"));
+            if(n.contains("PriceGaps"))e.priceGaps=PriceGaps.load(n.get("PriceGaps"),e.unknown);
             if(n.contains("Menu"))e.menu=LateEvidence.load(n.getCompound("Menu"));
             if(n.contains("Parcel")){
                 if(version!=3)throw new IllegalArgumentException("Parcel without schema");

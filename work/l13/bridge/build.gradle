@@ -195,6 +195,32 @@ tasks.register('verifyCageMixins') { dependsOn 'verifyCagesNamed','verifyCagesSr
 }
 tasks.register('verifyTechSupplies') { dependsOn 'verifyTechSuppliesNamed','verifyTechSuppliesSrg' }
 
+// Optional client fixture. The bridge has no JEI or Apotheosis compile/runtime dependency.
+['Client','Server','Only','Absent'].each { scenario ->
+    tasks.register("verifyJei${scenario}", JavaExec) {
+        dependsOn 'weaveClasses', 'reobfJar'
+        mainClass = 'verify.P3Weave'
+        args 'jei-' + scenario.toLowerCase(Locale.ROOT)
+        def jei = file(System.getenv('MOZU_JEI_JAR') ?: new File(System.getenv('MOZU_MODS') ?: 'libs',
+                'jei-1.20.1-forge-15.24.0.151.jar'))
+        def apo = file(System.getenv('MOZU_APO_JAR') ?: new File(System.getenv('MOZU_MODS') ?: 'libs',
+                'Apotheosis-1.20.1-7.4.8.jar'))
+        def fixtures = [:]
+        if (scenario != 'Absent') fixtures[jei] = '11ee21888d321a697a9c6c23a10520eeb78b7962e3f481a28bb23a2fa52667a5'
+        if (scenario in ['Client','Server']) fixtures[apo] = '5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da'
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+        classpath = files(sourceSets.weave.output, tasks.named('jar').flatMap { it.archiveFile },
+                fixtures.keySet(), bic, mm, gecko, puzzles, configurations.testRuntimeClasspath)
+        doFirst {
+            fixtures.each { f, pin ->
+                if (!f.isFile() || java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString() != pin)
+                    throw new GradleException('Check JEI compatibility fixture: ' + f.name)
+            }
+        }
+    }
+}
+tasks.register('verifyJei') { dependsOn 'verifyJeiClient','verifyJeiServer','verifyJeiOnly','verifyJeiAbsent' }
+
 // Explicit inputs only. No launcher, game directory discovery or edits to world data.
 tasks.register('inspectExteriorCopy', JavaExec) {
     dependsOn 'testClasses'

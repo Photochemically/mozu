@@ -58,11 +58,16 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         transition.setAccessible(true);
         transition.invoke(null,MixinEnvironment.Phase.DEFAULT);
         var env=MixinEnvironment.getCurrentEnvironment();
-        env.setSide(MixinEnvironment.Side.SERVER);
+        boolean jei=args.length==1 && args[0].startsWith("jei-");
+        env.setSide(jei && !args[0].equals("jei-server") ? MixinEnvironment.Side.CLIENT : MixinEnvironment.Side.SERVER);
         var getInternal=MixinServiceAbstract.class.getDeclaredMethod("getInternal",Class.class);
         getInternal.setAccessible(true);
         var tx=((IMixinTransformerFactory)getInternal.invoke(svc,IMixinTransformerFactory.class)).createTransformer();
         Mixins.addConfiguration("expedition_bridge.mixins.json");
+        if(jei){
+            JeiWeave.verify(provider,tx,env,args[0]);
+            return;
+        }
         if(args.length==1 && (args[0].equals("tech-srg") || args[0].equals("tech-named"))) {
             TechSupplyWeave.verify(provider,tx,env,args[0].equals("tech-named"));
             return;

@@ -159,7 +159,7 @@ class ApoTowerPilotTest {
         assertFalse(ApoTowerResources.sameTemplate(original,cached));
     }
 
-    private static JarFile pinned() throws Exception {
+    static JarFile pinned() throws Exception {
         var file=System.getenv("MOZU_APO_JAR");
         Assumptions.assumeTrue(file!=null && !file.isBlank(),"Requires local Apotheosis 7.4.8 jar");
         assertEquals("5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",

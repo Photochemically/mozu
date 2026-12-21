@@ -20,17 +20,22 @@ final class GoodsFill {
 
     static Offer quote(int tier,ItemStack stack,boolean extended) {
         String id=Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"");
-        return quote(tier,id,stack.getTag(),extended,key->{
-            var name=ResourceLocation.tryParse(key);
-            var enchant=name==null?null:ForgeRegistries.ENCHANTMENTS.getValue(name);
-            return enchant!=null && enchant.isTreasureOnly();
-        });
+        return quote(tier,id,stack.getTag(),extended,GoodsFill::treasure);
+    }
+
+    static boolean treasure(String key) {
+        var name=ResourceLocation.tryParse(key);
+        var enchant=name==null?null:ForgeRegistries.ENCHANTMENTS.getValue(name);
+        return enchant!=null && enchant.isTreasureOnly();
     }
 
     static Offer quote(int tier,String id,CompoundTag tag,Predicate<String> isTreasure) {
         return quote(tier,id,tag,false,isTreasure);
     }
     static Offer quote(int tier,String id,CompoundTag tag,boolean extended,Predicate<String> isTreasure) {
+        return quote(tier,id,tag,extended,isTreasure,true);
+    }
+    static Offer quote(int tier,String id,CompoundTag tag,boolean extended,Predicate<String> isTreasure,boolean includeAffix) {
         if(BuildingBudget.restricted(tier,id,extended))return Offer.BLOCK;
         if(!BuildingBudget.managed(id,extended))return Offer.PASS;
         int level=0;
@@ -39,7 +44,7 @@ final class GoodsFill {
         if(tag!=null) {
             if(tag.contains("BlockEntityTag") && !BuildingBudget.restricted(1,id,extended))return Offer.PASS;
             var affix=tag.getCompound("affix_data");
-            if(affix.contains("rarity"))rarity=affix.getString("rarity");
+            if(includeAffix && affix.contains("rarity"))rarity=affix.getString("rarity");
             for(String key:List.of("StoredEnchantments","Enchantments")) {
                 for(Tag raw:tag.getList(key,Tag.TAG_COMPOUND)) {
                     var entry=(CompoundTag)raw;

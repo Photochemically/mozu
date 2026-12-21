@@ -32,6 +32,17 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if(mixinClassName.equals("dev.expedition.bridge.mixin.JeiSearchPathMixin")){
+            var loader=ExpeditionMixinPlugin.class.getClassLoader();
+            return loader.getResource(targetClassName.replace('.','/')+".class")!=null
+                && loader.getResource("mezz/jei/core/search/BakedSubstringIndexBuilder.class")!=null
+                && loader.getResource("net/mezzdev/bakedsubstring/BakedSubstringIndex.class")==null;
+        }
+        if(mixinClassName.equals("dev.expedition.bridge.mixin.JeiSocketPathMixin")){
+            var loader=ExpeditionMixinPlugin.class.getClassLoader();
+            return loader.getResource(targetClassName.replace('.','/')+".class")!=null
+                && loader.getResource("dev/shadowsoffire/apotheosis/adventure/socket/SocketingRecipe.class")!=null;
+        }
         if(mixinClassName.startsWith("dev.expedition.bridge.mixin.") && mixinClassName.endsWith("PathMixin"))
             return ExpeditionMixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.','/')+".class")!=null;
         if(mixinClassName.equals("dev.expedition.bridge.mixin.EngineerCrateMixin"))

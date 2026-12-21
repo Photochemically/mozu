@@ -17,8 +17,8 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 
 [单人小测](PROGRESS.md#b4-runtime-20261221)已收尾。已覆盖无标签对照、保持开窗、提前关窗、工程木箱、机械活塞搬运和正常读档。保留隔离桥接，勿用旧桥接读取含新凭据的存档。后续按现有低频安排合测，不为已通过的样本单独启动。
 
-1. 先离线复核[外部单箱](work/l13/loot-budget/exterior/REPORT.md)对带词缀盾牌的估值，分清基础价、词缀溢价和整栋动态扣款，避免重复计费。另核对 `enigmaticlegacy:enigmatic_eye` 的个人首取保护与计价策略，不能因未计价就取消保护。见[样本与金额](work/l13/loot-budget/delivery/OWNERSHIP.md#single-player-20261221)。
-2. 排查 JEI 15.24.0.151 的两个问题。重进也出现 `apotheosis:socketing` 展示越界和 `jei:forge_gui` 缺少 `net/mezzdev/bakedsubstring/BakedSubstringIndex`。核对 Forge 发行包依赖和神化配方输入，修正后随下轮检查搜索与镶嵌页。暂不将两者归为同一原因。
+1. [外部箱补价与缺项追踪](work/l13/loot-budget/exterior/REPORT.md#field-prices)随下一次合测。用新签发的村庄样本对照实际物品与报价，普通词缀盾牌合计 7.5 点，休眠之眼 2 点仍享受个人保护。核对新快照的 `unpriced`、`priceGaps` 与重载结果。旧箱 4 件未知不得回填，不得重新发奖。整栋转化与独立追加另取有来源凭据的自然样本。
+2. 同次检查 [JEI 列表、普通锻造、神化镶嵌及二次加载](work/integration/jei/REPORT.md#client-guard)。搜索可能较慢，记录实际体验与日志。现有隔离实例仍为 `f753ca6`，合测前更新，暂不单独开游戏。
 3. 有两名真人时按[菜单与搬运步骤](work/l13/loot-budget/delivery/OWNERSHIP.md#field)补换人开箱、提前关闭后另一人留窗、断开和重连。[`overflow pair`](work/l13/loot-budget/rescue/OVERFLOW.md#field) 仍使用临时背包，不能替代[真实本人领取](work/l13/loot-budget/rescue/REPORT.md#field)。有实际个人暂存再验他人拒领、本人限领、恢复与余额，另留专服重启和异常写入。其他处理器、双箱和自然建筑来源随对应样本验证。
 
 ## 指南、进度与其他待验项目
