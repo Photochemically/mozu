@@ -148,12 +148,13 @@ final class BuildingDiscovery {
     private Runnable dirty=()->{};
     void onChange(Runnable action){dirty=Objects.requireNonNull(action);}
     boolean paused(){return paused;}
+    int epoch(){return resumes;}
     boolean observing(){return running && !paused;}
     void pause(){
         if(!observing())throw new IllegalStateException("没有可暂停的观测");
         if(active!=null)queue.add(active);
         parked.values().forEach(list->queue.addAll(list.values()));parked.clear();
-        active=null;pass=null;paused=true;transfers.clear();sensors.clear();freight.stop();detached.clear();dirty.run();
+        active=null;pass=null;paused=true;transfers.clear();sensors.clear();freight.pause();detached.clear();dirty.run();
     }
     // A dimension's SavedData files are not an atomic pair. Do not repair an older or
     // partially written account by replaying the observation against surviving boxes.
@@ -175,7 +176,7 @@ final class BuildingDiscovery {
     }
     void resume(){
         if(!running || !paused)throw new IllegalStateException("没有可续办的观测");
-        resumes=Math.incrementExact(resumes);paused=false;dirty.run();
+        resumes=Math.incrementExact(resumes);freight.stop();paused=false;dirty.run();
     }
     BuildingPass pass(){
         if(active==null)throw new IllegalStateException("不在分批核对中");

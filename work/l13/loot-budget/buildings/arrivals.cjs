@@ -9,16 +9,13 @@ function inspect(before,after){
   const evidence=z.after.discovery,updates={},probes=[],gaps=[];
   const start=a.sideRewards?.receipts?.length||0;
   const events=d.sideRewards?.receipts||[];
-  for(const e of events.slice(start)){
-    if(!['PICKUP','STORE'].includes(e.action))continue;
-    for(const part of e.parts||[e]){
-      const src=d.sideRewards.samples[part.sample-1],item=src.items[part.slot];
-      const row=updates[src.root]??={direct:0,pickup:0,known36:0,unknown:0};
-      row[e.action==='STORE'?'direct':'pickup']+=part.amount;
-      if(item.unit36)row.known36+=item.unit36*part.amount;
-      else row.unknown+=part.amount;
-    }
-  }
+  require('./receipts.cjs').replay(d.sideRewards,d.host,null,(index,action,line,n,cost)=>{
+    if(index<start)return;
+    const row=updates[line.root]??={direct:0,pickup:0,known36:0,unknown:0};
+    row[action==='STORE'?'direct':'pickup']+=n;
+    if(line.unit)row.known36+=cost;
+    else row.unknown+=n;
+  });
   const old=new Map(before.exteriorLoot.map(r=>[r.sample,r]));
   for(const r of after.exteriorLoot){
     if(r.building?.discovery!==d.run)continue;

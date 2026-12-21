@@ -584,8 +584,18 @@ final class TechSupplyWeave {
         String[][] paths={
             {"net.minecraftforge.items.VanillaInventoryCodeHooks","lambda$insertHook$2","beforeDispatch","putStackInInventoryAllSlots","afterDispatch"},
             {"net.minecraftforge.items.VanillaInventoryCodeHooks","putStackInInventoryAllSlots","bindDispatch","insertStack"},
+            {"com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity","setStackToDistribute","sendData","loaded"},
+            {"com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity","distribute","startSplit","insertIntoTunnel","insertIntoTunnel","copyStackWithSize","notifyUpdate","endSplit"},
+            {"com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity","insertIntoTunnel","offer","handleInsertion","remainder","air","m_7967_","remainder"},
+            {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","insertItem","enter","clear","insertItem","m_146870_","accepted"},
+            {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","applyRecipe","beforeRecipe","getRecipes","clear","setStackInSlot","products"},
+            {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","tick","sendToBelt","handleInsertion","leftover","setStackInSlot","sent","air","m_7967_","clear","cleared"},
+            {belt+"behaviour.DirectBeltInputBehaviour","defaultInsertionCallback","emptySaw","getCapability","m_41777_","insertItemStacked","feed"},
             {belt+"BeltBlock","lambda$entityInside$0","beforeBelt","insertItem","afterBelt"},
             {belt+"transport.BeltFunnelInteractionHandler","checkForFunnels","simulate","insert","beforeOutlet","insert","afterOutlet"},
+            {belt+"BeltBlockEntity","write","getInventory","write","stamp"},
+            {belt+"BeltBlockEntity","read","getInventory","read","restore"},
+            {belt+"BeltBlockEntity","tick","resume","getInventory","tick"},
             {belt+"BeltBlockEntity","tryInsertingFromSide","beforeCopy","copy","addItem","acceptedCopy"},
             {belt+"transport.BeltInventory","tick","handleInsertion","remove","removedSource","eject"},
             {belt+"transport.BeltInventory","applyToEachWithin","apply","didntChangeFrom","getOutputs","addAll","add","processed"},
@@ -604,7 +614,7 @@ final class TechSupplyWeave {
                 nodes.put(name,node);
                 int linked=0;
                 for(var method:node.methods)for(var ins:method.instructions)
-                    if(ins instanceof MethodInsnNode call && call.owner.endsWith("/Freight"))linked++;
+                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")))linked++;
                 if(linked==0)throw new AssertionError("Missing handoff "+name);
             }
             var m=node.methods.stream().filter(f->f.name.equals(path[1])).findFirst().orElseThrow();
@@ -658,7 +668,7 @@ final class TechSupplyWeave {
             }
         }
         if(!removed)throw new AssertionError("Missing source departure");
-        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, belt funnel, ground funnel and IE real insertion");
+        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, belt funnel, ground funnel and IE real insertion");
     }
     private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {

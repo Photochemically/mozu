@@ -11,7 +11,7 @@ function allowance(grade,earned,prior){
 const uint=(x,max=Number.MAX_SAFE_INTEGER,min=0)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max,'到账字段超界');
 const keys=(o,names)=>assert.deepEqual(Object.keys(o).sort(),names.sort(),'到账字段缺失或含多余信息');
 const protectedKinds=new Set(['guide','award','starter']);
-function replay(rewards,host='minecraft:overworld',observe){
+function replay(rewards,host='minecraft:overworld',observe,measured){
   const events=rewards?.receipts??[];
   assert(Array.isArray(events)&&events.length<=4096);
   if(rewards&&own(rewards,'receipts'))assert(events.length>0);
@@ -24,19 +24,19 @@ function replay(rewards,host='minecraft:overworld',observe){
     for(const [slot,item] of s.items.entries())lines.set((index+1)+'/'+slot,
       {sample:index+1,slot,root:s.root,item:item.item,personal,kind,remaining:item.count,unit:item.unit36,ground:false,direct:false,closed:false});
   }
-  const {key,trail}=require('./ground.cjs'),physical=trail(lines,host,observe);
+  const {key,trail,cost:price}=require('./ground.cjs'),physical=trail(lines,host,observe);
   for(const [index,e] of events.entries()){
     const {sample,slot,amount,actor,action,window}=e;
     const gain=action==='STORE'||action==='PICKUP',user=gain||action==='FULL';
     const relay=action==='DISPATCH'||action==='DELIVER';
-    const transform=action==='PROCESS'||action==='SWITCH';
-    const motion=transform||relay||['MERGE','TRAVEL','BELT','EJECT'].includes(action);
+    const transform=['PROCESS','SWITCH','FEED','REJOIN','YIELD','DIVERT'].includes(action);
+    const motion=transform||relay||['MERGE','TRAVEL','BELT','SAW','EJECT'].includes(action);
     const device=['HOPPER','CART','FUNNEL','ENGINEERING','BELT_FUNNEL'].includes(action);
     const taking=device||action==='PICKUP'||action==='REVIEW';
-    keys(e,['sample','slot','amount','action','window',...(own(e,'branch')?['branch']:[]),...(action==='PROCESS'?['product']:[]),...(user?['actor']:[]),...(motion?['motion']:[]),
+    keys(e,['sample','slot','amount','action','window',...(own(e,'branch')?['branch']:[]),...(action==='PROCESS'?['product']:action==='YIELD'?['products']:[]),...(user?['actor']:[]),...(motion?['motion']:[]),
       ...(taking&&own(e,'parts')?['parts']:[]),...(relay||taking&&action!=='REVIEW'&&own(e,'intake')?['intake']:[])]);
     uint(sample,256,1);uint(slot,63);uint(window,Math.floor((2**63-1)/12000));
-    if(own(e,'branch'))uint(e.branch,index,1);
+    if(own(e,'branch')){uint(e.branch,65536,1);assert((e.branch-1)%4096<index)}
     const line=lines.get(key(e));
     assert(line&&!line.closed&&(relay?line.remaining===0:line.remaining>0),'到账未关联有效来源或已结束');
     uint(amount,action==='STORE'?line.remaining:gain||device?65536:0,gain||device?1:0);
@@ -48,9 +48,9 @@ function replay(rewards,host='minecraft:overworld',observe){
       case 'STORE':case 'FULL':
         assert(line.personal&&!line.ground&&!line.direct,'不允许直接到账');line.direct=true;break;
       case 'DROP':assert(!line.ground);line.ground=true;physical.drop(e,index+1);continue;
-      case 'PROCESS':case 'SWITCH':physical.change(e,index+1);continue;
+      case 'FEED':case 'YIELD':case 'REJOIN':case 'DIVERT':case 'PROCESS':case 'SWITCH':physical.change(e,index+1);continue;
       case 'DISPATCH':case 'DELIVER':physical.forward(e);continue;
-      case 'BELT':case 'EJECT':case 'MERGE':case 'TRAVEL':physical.move(e);continue;
+      case 'SAW':case 'BELT':case 'EJECT':case 'MERGE':case 'TRAVEL':physical.move(e);continue;
       case 'FUNNEL':case 'ENGINEERING':case 'BELT_FUNNEL':case 'PICKUP':case 'HOPPER':case 'CART':assert(line.ground,'无落地证据');break;
       case 'REVIEW':result.review++;break;
       case 'REFUSED':assert(!line.ground);line.closed=true;result.refused++;continue;
@@ -60,17 +60,18 @@ function replay(rewards,host='minecraft:overworld',observe){
     for(const part of taking?physical.release(e,index+1):[e]){
       const dest=lines.get(key(part)),n=part.amount;
       if(action==='REVIEW'){dest.closed=true;continue}
+      const cost=price(dest,n);
       dest.remaining-=n;
       if(device){
         physical.report[action.toLowerCase()]+=n;
-        if(dest.unit)physical.report.device36+=n*dest.unit;else physical.report.unpricedDevice+=n;
+        if(dest.unit)physical.report.device36+=cost;else physical.report.unpricedDevice+=n;
         continue;
       }
+      measured?.(index,action,dest,n,cost);
       result[action==='STORE'?'stored':'picked']+=n;
       const branch=result.byKind[dest.kind]??={count:0,known36:0,unknown:0};
       branch.count+=n;
       if(!dest.unit){result.unknown+=n;branch.unknown+=n;continue}
-      const cost=dest.unit*n;
       result.known36+=cost;branch.known36+=cost;
       if(dest.personal){result.protected36+=cost;continue}
       result.eligible36+=cost;

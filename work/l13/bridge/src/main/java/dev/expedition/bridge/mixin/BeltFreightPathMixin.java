@@ -31,6 +31,15 @@ public abstract class BeltFreightPathMixin {
             boolean dirty,Iterator<?> it,TransportedItemStack old,ItemStack before,TransportedResult result){
         if(!Freight.watching(old))return;
         var outputs=result.getOutputs();
+        if(!result.hasHeldOutput() && (outputs.size()!=1 || outputs.get(0).stack.getCount()!=before.getCount())){
+            boolean queued=!toRemove.isEmpty() && toRemove.get(toRemove.size()-1)==old
+                    && !outputs.isEmpty() && outputs.size()<=16 && toInsert.size()>=outputs.size();
+            for(int i=0;queued && i<outputs.size();i++)
+                queued=toInsert.get(toInsert.size()-outputs.size()+i)==outputs.get(i);
+            Freight.yielded(old,old.stack,before,queued?outputs:List.of(),
+                    queued?outputs.stream().map(o->o.stack).toList():List.of());
+            return;
+        }
         var out=outputs.size()==1?outputs.get(0):null;
         var held=result.hasHeldOutput()?result.getHeldOutput():null;
         int last=toInsert.size()-1;

@@ -191,3 +191,52 @@ test('加工账拒绝增殖、伪造产品、旧带重放和越过未登记分�
   }
   z.receipts.push(e(1,'EJECT',0,move(4,0,1,0,host)));assert.throws(()=>replay(z));
 });
+
+function sawn(){
+  const f=input();f.samples[0].items[0].count=1;f.samples.pop();
+  const branch=(id,o)=>({branch:id,...o});
+  f.receipts=[drop(1),e(1,'SAW',0,move(1,0,1,0,host)),e(1,'YIELD',0,{...move(1,3,1,0,host),
+    products:[{item:'minecraft:oak_planks',count:4},{item:'minecraft:stick',count:3}]}),
+    e(1,'DIVERT',0,branch(3,move(3,4,1,3,host))),e(1,'EJECT',0,branch(4,move(4,0,1,0,host))),
+    e(1,'HOPPER',1,branch(4,measure(host,1))),
+    e(1,'DISPATCH',0,branch(4,{...move(6,0,1,0,host),...measure(host,1)})),
+    e(1,'REJOIN',0,branch(4,move(4,8,1,0,host))),
+    e(1,'EJECT',0,branch(4,move(8,0,1,0,host))),e(1,'PICKUP',1,branch(4,{actor:1,...measure(host,1)})),
+    e(1,'EJECT',0,branch(3,move(3,0,3,0,host))),e(1,'PICKUP',3,branch(3,{actor:2,...measure(host,3)})),
+    e(1,'EJECT',0,branch(4099,move(4099,0,3,0,host))),e(1,'PICKUP',2,branch(4099,{actor:1,...measure(host,3,1)})),
+    e(1,'PICKUP',1,branch(4099,{actor:2,...measure(host,1)}))];return f;
+}
+test('一件分七件，换带、分流、重载和两个收货人合计只认一次原值',()=>{
+  const f=sawn(),x=replay(f),g=x.result.ground;
+  assert.equal(x.earned({through:10,actor:1,window:2}),102);
+  assert.equal(x.earned({through:15,actor:1,window:2})+x.earned({through:15,actor:2,window:2}),720);
+  assert.deepEqual([g.saws,g.batches,g.diverted,g.rejoined,g.device36,g.inTransit,x.result.outstanding],[1,1,1,1,0,0,0]);
+  const {trace}=require('./route.cjs');
+  const proof=trace(f,host,0,'SAW,YIELD,DIVERT,DISPATCH,REJOIN,EJECT,PICKUP');
+  assert.equal(proof.value36,102);assert.equal(proof.deliveries[0].to,'minecraft:oak_planks');
+  assert.equal(trace(f,host,0,'SAW,YIELD,EJECT,PICKUP').value36,720);
+  assert.equal(trace(f,host,0,'DIVERT,EJECT,PICKUP').amount,1);
+});
+test('分支不能冒领旧编号，产物列表必须有界、非空且有真实件数',()=>{
+  for(const edit of [a=>a[7].motion.from=3,a=>a[7].motion.into=4,a=>a[2].products=[],
+    a=>a[2].products[0].count=0,a=>a[2].products[0].item='minecraft:air',
+    a=>a[2].products[1].count=65,a=>a[2].products[0].forged=true,a=>a[14].branch=3]){
+    const f=sawn();edit(f.receipts);assert.throws(()=>replay(f));
+  }
+});
+test('漏斗接收已分账的一件后直送容器沿用原份额',()=>{
+  const f=sawn();f.receipts.length=7;f.receipts[6].action='DELIVER';
+  assert.equal(replay(f).result.ground.device36,102);
+  const p=require('./route.cjs').trace(f,host,0,'YIELD,DIVERT,DELIVER');
+  assert.equal(p.value36,102);assert.equal(p.deliveries[0].to,'minecraft:oak_planks');
+});
+
+test('传送带送入机械锯，料站不实收，同一投入不能重复登记',()=>{
+  const f=input();f.samples.pop();
+  f.receipts=[drop(1),e(1,'BELT',0,move(1,0,2,0,host)),e(1,'FEED',0,move(1,3,2,0,host)),
+    e(1,'YIELD',0,{...move(3,4,2,0,host),products:[{item:'minecraft:oak_planks',count:5}]}),
+    e(1,'EJECT',0,{branch:4,...move(4,0,5,0,host)}),e(1,'PICKUP',5,{branch:4,actor:1,...measure(host,5)})];
+  const x=replay(f);assert.equal(x.result.ground.feeds,1);assert.equal(x.result.ground.device36,0);
+  assert.equal(require('./route.cjs').trace(f,host,0,'BELT,FEED,YIELD,EJECT,PICKUP').value36,1440);
+  f.receipts[3].motion.from=1;assert.throws(()=>replay(f));
+});

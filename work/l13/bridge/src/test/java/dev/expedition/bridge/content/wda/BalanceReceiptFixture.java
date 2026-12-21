@@ -95,6 +95,51 @@ public final class BalanceReceiptFixture {
         restored=DiscoveryJournal.load(fixture.journal.save(new CompoundTag())).unfinished();
         restored.reconcile(loaded);
         Files.writeString(dir.resolve("converted-reload.json"),export(restored,loaded));
+        // Separate test pack fixture, not a native Create recipe.
+        nonce=java.util.UUID.randomUUID();
+        parent=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,nonce));
+        sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,parent,0,null));
+        var raw=new RewardReceipts.Ref(sample,0);
+        r.add(RewardReceiptTest.ground(raw,clay,java.util.UUID.randomUUID()));
+        int start=r.size(),batch=start+3;
+        r.add(GroundTrailTest.travelBelt(raw,RewardReceipts.Action.BELT,start,0,1,0,null));
+        r.add(GroundTrailTest.travelBelt(raw,RewardReceipts.Action.FEED,start,batch-1,1,0,null));
+        var plan=new YieldPlan(java.util.List.of(
+                new YieldPlan.Output(GroundTrailTest.product("minecraft:brick"),4),
+                new YieldPlan.Output(GroundTrailTest.product("minecraft:flint"),3)));
+        r.add(GroundTrailTest.travelBelt(raw,RewardReceipts.Action.YIELD,batch-1,batch,1,0,plan.save()));
+        var bricks=new RewardReceipts.Ref(raw.sample(),0,batch);
+        var flint=new RewardReceipts.Ref(raw.sample(),0,batch+RewardReceipts.MAX);
+        int ride=r.size()+1;
+        r.add(GroundTrailTest.travelBelt(bricks,RewardReceipts.Action.SWITCH,batch,ride,4,0,null));
+        r.add(GroundTrailTest.travelBelt(flint,RewardReceipts.Action.SWITCH,batch+RewardReceipts.MAX,ride+1,3,0,null));
+        var second=new BeltStamp(run.id,run.epoch(),run.host,420,1,ride+1,r.size(),flint,3);
+        var proof=new BeltStamp(run.id,run.epoch(),run.host,420,0,ride,r.size(),bricks,4);
+        run.pause();
+        Files.writeString(dir.resolve("split-belt.json"),export(run,ledger));
+        var db=DiscoveryJournal.load(fixture.journal.save(new CompoundTag()));
+        var next=db.unfinished();next.reconcile(loaded);next.resume();
+        var joined=BeltStamp.read(proof.save()).consume(next,next.host,420,101);
+        assertNotNull(joined);assertNull(proof.consume(next,next.host,420,102));
+        var joinedSecond=BeltStamp.read(second.save()).consume(next,next.host,420,101);
+        assertNotNull(joinedSecond);
+        var book=next.rewards.receipts;
+        int first=book.size()+1;
+        book.add(GroundTrailTest.travelBelt(bricks,RewardReceipts.Action.DIVERT,joined.number(),first,1,3,null));
+        book.add(GroundTrailTest.travelBelt(bricks,RewardReceipts.Action.DIVERT,joined.number(),first+1,3,0,null));
+        var part=new RewardReceipts.Ref(raw.sample(),0,first);
+        var one=java.util.UUID.randomUUID();GroundTrailTest.eject(book,part,first,1,one);
+        GroundTrailTest.take(book,one,1,RewardReceipts.Action.PICKUP,fixture.friend,120);
+        var three=java.util.UUID.randomUUID();GroundTrailTest.eject(book,bricks,first+1,3,three);
+        GroundTrailTest.take(book,three,3,RewardReceipts.Action.PICKUP,fixture.me,121);
+        var rest=java.util.UUID.randomUUID();GroundTrailTest.eject(book,flint,joinedSecond.number(),3,rest);
+        GroundTrailTest.take(book,rest,3,RewardReceipts.Action.PICKUP,fixture.friend,122);
+        assertEquals(36+21,book.earned(fixture.friend,0,book.size()));
+        assertEquals(720+15,book.earned(fixture.me,0,book.size()));
+        Files.writeString(dir.resolve("split-paid.json"),export(next,loaded));
+        var again=DiscoveryJournal.load(db.save(new CompoundTag())).unfinished();again.reconcile(loaded);
+        assertEquals(book.report(),again.rewards.receipts.report());
+        Files.writeString(dir.resolve("split-reloaded.json"),export(again,loaded));
         guarded(dir,3);
         guarded(Files.createDirectories(dir.resolve("opening")),4);
     }

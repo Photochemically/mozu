@@ -4,12 +4,21 @@ const hosts=new Set(['minecraft:overworld','minecraft:the_nether','minecraft:the
 const key=p=>p.sample+'/'+p.slot+(p.branch?'/'+p.branch:'');
 const part=(p,n)=>({sample:p.sample,slot:p.slot,...(p.branch?{branch:p.branch}:{}),amount:n});
 const pos=n=>Number.isSafeInteger(n)&&n>=0;
+// Each physical unit consumes its interval of the original cost, in 1/36 points.
+// Use the same order as YieldPlan.share. No round-up per product or recipient.
+function share(value,units,offset,n){
+  assert([value,units,offset,n].every(pos)&&units>0&&n>0&&offset+n<=units&&Number.isSafeInteger(value*units));
+  return Math.floor(value*(offset+n)/units)-Math.floor(value*offset/units);
+}
+function cost(line,n){
+  return line.basis?share(line.basis.total,line.basis.units,line.basis.units-line.remaining,n):n*(line.unit||0);
+}
 function trail(lines,origin,observe){
   assert(hosts.has(origin));
   const handoffs=new Map(),bundles=new Map(),byLine=new Map();
   const report={merges:0,mixed:0,untracked:0,transfers:0,paths:{},hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
     unpricedDevice:0,pickupByDimension:{},deviceByDimension:{},openStacks:0,
-    switches:0,processed:0,split:0,products:{},observedUnits:0,ordinaryTaken:0,legacyPickups:0,quarantined:0};
+    switches:0,diverted:0,rejoined:0,feeds:0,saws:0,batches:0,processed:0,split:0,products:{},observedUnits:0,ordinaryTaken:0,legacyPickups:0,quarantined:0};
   const bind=g=>{
     bundles.set(g.id,g);for(const l of g.lines)byLine.set(l,g);
   };
@@ -27,18 +36,41 @@ function trail(lines,origin,observe){
     assert(b?.transit&&b.lines[0]===k&&m.host===b.host&&m.into===id&&!bundles.has(id)
       &&pos(m.base)&&pos(m.count)&&m.count>0&&size(b)===m.count+m.base,'换带或加工没有同一在途物堆');
     let next={...b,id};
-    if(e.action==='SWITCH'){
-      assert.equal(m.base,0);report.switches++;
+    if(e.action==='YIELD'){
+      assert(!b.plain&&!m.base&&b.lines.length===1&&Array.isArray(e.products)&&e.products.length>=1&&e.products.length<=16);
+      for(const p of e.products){
+        assert.deepEqual(Object.keys(p).sort(),['count','item']);
+        assert(typeof p.item==='string'&&p.item.length<=160&&p.item!=='minecraft:air'
+          &&/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(p.item)&&pos(p.count)&&p.count>0&&p.count<=64);
+      }
+      const source=lines.get(k),total=cost(source,m.count),units=e.products.reduce((s,p)=>s+p.count,0);
+      let offset=0;source.remaining=0;unbind(b);
+      for(const [i,p] of e.products.entries()){
+        const branch=id+4096*i,child={...source,branch,item:p.item,remaining:p.count,
+          basis:{units:p.count,total:share(total,units,offset,p.count)}};
+        const out=key(child);assert(!lines.has(out)&&!bundles.has(branch));
+        lines.set(out,child);bind({...b,id:branch,lines:[out]});
+        report.products[p.item]=(report.products[p.item]||0)+p.count;
+        offset+=p.count;observe?.(e,[out],null,k,null,p.item);
+      }
+      report.batches++;return;
+    }
+    if(['SWITCH','FEED','REJOIN'].includes(e.action)){
+      assert.equal(m.base,0);report[e.action==='SWITCH'?'switches':e.action==='FEED'?'feeds':'rejoined']++;
     }else{
-      assert(!b.plain&&typeof e.product==='string'&&e.product.length<=160&&e.product!=='minecraft:air'
+      const divert=e.action==='DIVERT';
+      if(divert)assert(!b.plain&&b.lines.length===1);
+      else assert(!b.plain&&typeof e.product==='string'&&e.product.length<=160&&e.product!=='minecraft:air'
         &&/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(e.product),'无效加工凭据');
       if(m.base){
         assert.equal(b.lines.length,1,'不能把混合订单拆给猜测的来源');
-        const source=lines.get(k),child={...source,branch:id,item:e.product,remaining:m.count};
+        const source=lines.get(k),child={...source,branch:id,item:divert?source.item:e.product,remaining:m.count};
+        if(source.basis)child.basis={units:m.count,total:cost(source,m.count)};
         const out=key(child);assert(!lines.has(out));
         source.remaining=m.base;lines.set(out,child);next.lines=[out];report.split++;
-      }else for(const line of b.lines)lines.get(line).item=e.product;
-      report.processed++;report.products[e.product]=(report.products[e.product]||0)+m.count;
+      }else if(!divert)for(const line of b.lines)lines.get(line).item=e.product;
+      if(divert)report.diverted++;
+      else{report.processed++;report.products[e.product]=(report.products[e.product]||0)+m.count;}
     }
     if(!m.base)unbind(b);
     bind(next);observe?.(e,next.lines,null,m.base?k:null);
@@ -50,10 +82,10 @@ function trail(lines,origin,observe){
     assert(hosts.has(host)&&[from,into,count,base].every(pos)&&from!==into&&count>0&&count+base<=65536);
     const a=bundles.get(from),b=bundles.get(into),g=b||a;
     assert((!from||a&&size(a)===count)&&(!into||b&&size(b)===base)&&g.lines[0]===key(e),'无效实体或数量不守恒');
-    if(e.action==='BELT'||e.action==='EJECT'){
-      const enter=e.action==='BELT';
+    if(['BELT','SAW','EJECT'].includes(e.action)){
+      const enter=e.action!=='EJECT';
       assert(from&&!into&&!base&&g.host===host&&!!g.transit!==enter,'传送带交接次序或维度错误');
-      g.transit=enter;g.routed=true;report[enter?'belts':'ejections']++;
+      g.transit=enter;g.routed=true;report[enter?(e.action==='SAW'?'saws':'belts'):'ejections']++;
       observe?.(e,g.lines);return;
     }
     assert(!a?.transit&&!b?.transit,'传送中的物品不可参与地面合堆或跨维度移动');
@@ -85,11 +117,11 @@ function trail(lines,origin,observe){
       const line=lines.get(k);
       line.remaining++;bind({...g,transit:true,routed:true});
       report.dispatched++;report.deviceByDimension[g.host]--;
-      if(line.unit)report.device36-=line.unit;else report.unpricedDevice--;
+      if(line.unit)report.device36-=cost(line,1);else report.unpricedDevice--;
       observe?.(e,g.lines);
     }else{
       report.delivered++;
-      observe?.(e,g.lines,[part(e,1)]);
+      observe?.(e,g.lines,[part(e,1)],null,[g.paid]);
     }
   }
   function release(e,eventId){
@@ -98,7 +130,7 @@ function trail(lines,origin,observe){
     assert(g.lines[0]===key(e)&&(review||!!g.transit===(e.action==='BELT_FUNNEL')));
     const tracked=size(g)-g.plain,head=lines.get(key(e));
     assert(review||e.amount<=tracked&&(e.amount===tracked||!g.plain&&g.lines.every(k=>
-      lines.get(k).root===head.root&&lines.get(k).unit===head.unit)),'混合来源不能猜测部分归属');
+      (k===key(e)||!head.basis&&!lines.get(k).basis)&&lines.get(k).root===head.root&&lines.get(k).unit===head.unit)),'混合来源不能猜测部分归属');
     if(review)report.quarantined+=tracked;
     else if(Object.hasOwn(e,'intake')){
       const m=e.intake;
@@ -120,8 +152,8 @@ function trail(lines,origin,observe){
     }
     if(parts.length>1)assert.deepEqual(e.parts,parts,'实体拆分凭据不符');
     else assert(!Object.hasOwn(e,'parts'));
-    if(e.action==='HOPPER'&&!g.plain&&tracked===1&&g.lines.length===1)handoffs.set(eventId,g);
-    if(!review&&e.intake)observe?.(e,parts.map(key),parts);
+    if(e.action==='HOPPER'&&!g.plain&&tracked===1&&g.lines.length===1)handoffs.set(eventId,{...g,paid:cost(head,1)});
+    if(!review&&e.intake)observe?.(e,parts.map(key),parts,null,parts.map(p=>cost(lines.get(key(p)),p.amount)));
     if(e.action==='PICKUP')report.pickupByDimension[g.host]=(report.pickupByDimension[g.host]||0)+e.amount;
     if(!review&&e.action!=='PICKUP')
       report.deviceByDimension[g.host]=(report.deviceByDimension[g.host]||0)+e.amount;
@@ -134,4 +166,4 @@ function trail(lines,origin,observe){
   }
   return {drop,move,change,release,forward,finish,report};
 }
-module.exports={trail,key};
+module.exports={trail,key,cost};

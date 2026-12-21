@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 黄铜隧道、机械锯和停带恢复](PROGRESS.md#b4-split-20261221)已离线验证。按[隔离世界四份快照](work/l13/loot-budget/buildings/REPORT.md#split)安排下一次低频合测，专用配方未安装。
+
 2026-12-21 [B4 换带、加工归属和首箱预支](PROGRESS.md#b4-changeover-20261221)已离线验证。新个人试验采用第四版。按[三份快照步骤](work/l13/loot-budget/buildings/REPORT.md#changeover)合测。未安装或启动游戏。
 
 2026-12-21 [B4 后开箱保护和下游物流](PROGRESS.md#b4-freight-20261221)已完成离线验证，未安装。此前签发的第三版保留作对照。接力时按[三份快照和物流核验](work/l13/loot-budget/buildings/REPORT.md#freight)做低频合测。重点观察只开首箱的体验及机器转运途中重载的缺样。

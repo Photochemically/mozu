@@ -1,0 +1,19 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:clay"
+    }
+  ],
+  "processingTime": 100,
+  "results": [
+    {
+      "item": "minecraft:brick",
+      "count": 4
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 3
+    }
+  ]
+}

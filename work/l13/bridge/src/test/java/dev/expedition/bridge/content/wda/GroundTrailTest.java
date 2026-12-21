@@ -149,6 +149,100 @@ class GroundTrailTest {
     static void eject(RewardReceipts book,Ref ref,int bundle,int count,UUID entity){
         book.add(new Event(ref,EJECT,0,18,null,entity,null,new GroundTrail.Motion(bundle,0,count,0,OVER)));
     }
+    static CompoundTag batch(){
+        return new YieldPlan(List.of(new YieldPlan.Output(product("minecraft:oak_planks"),4),
+                new YieldPlan.Output(product("minecraft:stick"),3))).save();
+    }
+    @Test void pauseKeepsOnlyWeakSaveHandlesAndResumeClearsTheOldObjects(){
+        var ref=spawn(a,1);ride(ref,BELT,1,null);
+        var token=new Object();var run=f.d;
+        run.freight.rides.put(token,new Freight.Ride(r.trail.onBelt(1),
+                new java.lang.ref.WeakReference<>(null),new java.lang.ref.WeakReference<>(null)));
+        run.pause();assertFalse(run.observing());assertTrue(run.freight.rides.containsKey(token));
+        var proof=new BeltStamp(run.id,run.epoch(),OVER,15,0,1,r.size(),ref,1);
+        assertNull(proof.match(run,OVER,15));
+        var loaded=BuildingDiscovery.restore(run.checkpoint());
+        run.resume();assertFalse(run.freight.rides.containsKey(token));
+        loaded.resume();assertNotNull(proof.consume(loaded,OVER,15,80));
+        assertEquals(0,loaded.rewards.receipts.earned(f.player,0,3));
+    }
+    @Test void onlySameRunAndControllerInNextSessionCanConsumeSavedSlotOnce(){
+        var ref=spawn(a,2);ride(ref,BELT,2,null);
+        var stamp=new BeltStamp(f.d.id,0,OVER,77,1,1,2,ref,2);
+        var proof=BeltStamp.read(stamp.save());assertEquals(stamp,proof);
+        assertNull(proof.match(f.d,OVER,77));
+        var run=BuildingDiscovery.restore(f.d.checkpoint());
+        assertNull(proof.match(run,OVER,77));run.resume();
+        assertNull(proof.match(run,END,77));assertNull(proof.match(run,OVER,78));
+        assertNull(new BeltStamp(run.id,0,OVER,77,1,1,3,ref,2).match(run,OVER,77));
+        assertNull(new BeltStamp(run.id,0,OVER,77,1,1,2,ref,1).match(run,OVER,77));
+        assertNull(new BeltStamp("1234567890123456",0,OVER,77,1,1,2,ref,2).match(run,OVER,77));
+        assertThrows(IllegalArgumentException.class,()->BeltStamp.unique(List.of(stamp,proof)));
+        assertThrows(IllegalArgumentException.class,()->BeltStamp.unique(List.of(stamp,
+                new BeltStamp(run.id,0,OVER,77,2,1,2,ref,2))));
+        assertEquals(3,proof.consume(run,OVER,77,100).number());
+        assertNull(proof.consume(run,OVER,77,101));
+        var saved=BuildingDiscovery.restore(run.checkpoint()).rewards.receipts;
+        eject(saved,ref,3,2,b);take(saved,b,2,PICKUP,f.other,102);
+        assertEquals(1440,saved.earned(f.other,0,5));
+    }
+    @Test void oldControllerSlotCannotBindAfterEjectionAndReentryOnSameLine(){
+        var ref=spawn(a,2);ride(ref,BELT,2,null);
+        var stamp=new BeltStamp(f.d.id,0,OVER,77,1,1,2,ref,2);
+        eject(r,ref,1,2,b);r.add(travelBelt(ref,BELT,1,0,2,0,null));
+        var run=BuildingDiscovery.restore(f.d.checkpoint());run.resume();
+        assertNull(stamp.consume(run,OVER,77,90));
+        var n=stamp.save();n.remove("Host");
+        assertThrows(IllegalArgumentException.class,()->BeltStamp.read(n));
+    }
+    @Test void sawOutputsKeepTheirOriginalTotalAcrossBranchesHoppersAndReload(){
+        var base=spawn(a,1);
+        r.add(travelBelt(base,SAW,1,0,1,0,null));
+        r.add(travelBelt(base,YIELD,1,3,1,0,batch()));
+        assertEquals(0,r.remaining(base));
+        var planks=new Ref(1,0,3);var stick=new Ref(1,0,4099);
+        assertEquals(4,r.remaining(planks));assertEquals(3,r.remaining(stick));
+        r.add(travelBelt(planks,DIVERT,3,4,1,3,null));
+        var split=new Ref(1,0,4);
+        eject(r,split,4,1,b);take(r,b,1,HOPPER,null,22);
+        r.add(new Event(split,DISPATCH,0,23,null,null,null,new GroundTrail.Motion(6,0,1,0,OVER),
+                new GroundTrail.Intake(OVER,1,0,1)));
+        r.add(travelBelt(split,REJOIN,4,8,1,0,null));
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(split,REJOIN,4,9,1,0,null)));
+        var saved=restore();
+        eject(saved,split,8,1,c);take(saved,c,1,PICKUP,f.player,24);
+        assertEquals(102,saved.earned(f.player,0,saved.size()));
+        var x=UUID.randomUUID();eject(saved,planks,3,3,x);take(saved,x,3,PICKUP,f.other,25);
+        var y=UUID.randomUUID();eject(saved,stick,4099,3,y);take(saved,y,2,PICKUP,f.player,26);
+        take(saved,y,1,PICKUP,f.other,27);
+        assertEquals(720,saved.earned(f.player,0,saved.size())+saved.earned(f.other,0,saved.size()));
+        assertEquals(102,saved.earned(f.player,0,10));
+    }
+    @Test void feedFromBeltMustConsumeExactlyOneLiveStack(){
+        var ref=spawn(a,2);ride(ref,BELT,2,null);
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(ref,FEED,1,3,1,1,null)));
+        r.add(travelBelt(ref,FEED,1,3,2,0,null));
+        assertNull(r.trail.onBelt(1));assertEquals(0,r.earned(f.player,0,3));
+        r.add(travelBelt(ref,YIELD,3,4,2,0,batch()));
+        var y=restore();assertEquals(4,y.remaining(new Ref(1,0,4)));
+        assertEquals(3,y.remaining(new Ref(1,0,4100)));
+    }
+    @Test void malformedYieldDoesNotConsumeItsInput(){
+        var ref=spawn(a,1);r.add(travelBelt(ref,SAW,1,0,1,0,null));
+        var data=batch();data.getList("Products",10).getCompound(1).putInt("Units",0);
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(ref,YIELD,1,3,1,0,data)));
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(ref,DIVERT,1,3,1,1,null)));
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(ref,YIELD,1,3,1,0,new CompoundTag())));
+        assertEquals(1,r.remaining(ref));assertEquals(2,r.size());
+        r.add(travelBelt(ref,YIELD,1,3,1,0,batch()));assertEquals(3,r.size());
+    }
+    @Test void perUnitRoundingAlwaysConservesTotal(){
+        for(int n=1;n<=1024;n++){
+            long value=(n%2==0?65536000000L:37L),total=0;
+            for(int i=0;i<n;i++)total+=YieldPlan.share(value,n,i,1);
+            assertEquals(value,total);
+        }
+    }
     @Test void copyConsumesOldIdentityAndPriceFollowsActualProductRecipient(){
         var ref=spawn(a,2);ride(ref,BELT,2,null);
         var hop=travelBelt(ref,SWITCH,1,3,2,0,null);

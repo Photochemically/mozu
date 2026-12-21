@@ -16,7 +16,8 @@ import static dev.expedition.bridge.content.wda.RewardReceipts.Action.*;
 /** Observe actual hand-offs. Never call insert/extract, open a sealed inventory,
  * search by position for a disappeared stack, or pin a belt/chunk in memory. */
 public final class Freight {
-    private record Ride(Ground g,WeakReference<ItemStack> original,WeakReference<ServerLevel> level){}
+    final FreightMachines machines=new FreightMachines(this);
+    record Ride(Ground g,WeakReference<ItemStack> original,WeakReference<ServerLevel> level){}
     private Attempt outlet;
     private record Link(Object source,Ride ride,Object next,ItemStack stack){}
     private Link copying;
@@ -26,13 +27,18 @@ public final class Freight {
     public static void copying(Object source,ItemStack stack,BlockEntity target){
         var f=NaturalBuildings.freight();if(f==null)return;
         f.copying=null;
-        var ride=f.rides.get(source);if(ride==null)return;
+        var ride=f.rides.get(source);
+        if(ride==null){
+            var offer=f.machines.offering(stack);
+            if(offer==null)return;
+            source=offer;ride=offer.ride;
+        }
         var level=ride.level.get();if(level==null || target.getLevel()!=level)return;
         var d=NaturalBuildings.tracking(level);if(d==null || d.freight!=f)return;
         try{
             var r=d.rewards.receipts;var g=ride.g;
             f.switches.remove(source);
-            if(r.trail.onBelt(g.number())!=g || ride.original.get()!=stack || !GroundSensors.same(g,stack,r.trail.count(g)))return;
+            if(r.trail.onBelt(g.number())!=g || !(source instanceof FreightMachines.Offer) && (ride.original.get()!=stack || !GroundSensors.same(g,stack,r.trail.count(g))))return;
             f.copying=new Link(source,ride,null,null);
         }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
     }
@@ -40,7 +46,34 @@ public final class Freight {
         var f=NaturalBuildings.freight();if(f==null)return;
         var link=f.copying;f.copying=null;
         if(link==null || token!=link.next || stack!=link.stack || token==link.source || !left.isEmpty())return;
-        f.switches.put(link.source,link);
+        if(link.source instanceof FreightMachines.Offer offer)offer.receive(token,stack);
+        else f.switches.put(link.source,link);
+    }
+    // The default direct-input callback copies into the saw's private
+    // inventory. Only bind after an empty remainder AND source removal.
+    public static boolean sawCandidate(Object source,ItemStack sent){
+        var f=NaturalBuildings.freight();
+        return f!=null && (f.rides.containsKey(source)||f.machines.offering(sent)!=null);
+    }
+    public static void sawAccepted(Object source,ItemStack sent,BlockEntity saw,ItemStack actual){
+        var f=NaturalBuildings.freight();
+        if(f==null||!(saw.getLevel() instanceof ServerLevel level)||actual.isEmpty()||actual==sent)return;
+        var d=NaturalBuildings.tracking(level);if(d==null||d.freight!=f)return;
+        var offer=f.machines.offering(sent);
+        var ride=offer==null?f.rides.get(source):offer.ride;
+        if(ride==null||ride.level.get()!=level||f.rides.containsKey(actual))return;
+        var g=ride.g;var r=d.rewards.receipts;
+        try{
+            if(r.trail.onBelt(g.number())!=g)return;
+            int count=offer==null?r.trail.count(g):offer.count;
+            if(!GroundSensors.same(g,sent,count)||!GroundSensors.same(g,actual,count))return;
+            if(offer!=null)offer.receive(actual,actual);
+            else if(ride.original.get()==sent)f.switches.put(source,new Link(source,ride,actual,actual));
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+    void acceptSaw(FreightMachines.Offer o){
+        switches.put(o.sent,new Link(o.sent,o.ride,o.token,o.copy));
+        switched(o.sent,ItemStack.EMPTY);
     }
     public static void switched(Object old,ItemStack remainder){
         var f=NaturalBuildings.freight();if(f==null)return;
@@ -57,7 +90,7 @@ public final class Freight {
                 NativeTransfers.review(d,level,g.ref());return;
             }
             int id=r.size()+1;
-            r.add(new Event(g.ref(),SWITCH,0,level.getGameTime(),null,null,null,
+            r.add(new Event(g.ref(),link.next instanceof ItemStack?FEED:SWITCH,0,level.getGameTime(),null,null,null,
                     new Motion(g.number(),id,count,0,host(level))));
             f.rides.put(link.next,new Ride(r.trail.onBelt(id),new WeakReference<>(link.stack),link.ride.level));
             d.rewardChanged();
@@ -98,6 +131,34 @@ public final class Freight {
             if(left>0)f.rides.put(held,new Ride(g,new WeakReference<>(rest),ride.level));
             d.rewardChanged();
         }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+    public static void yielded(Object old,ItemStack input,ItemStack before,List<?> tokens,List<ItemStack> stacks){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        var ride=f.rides.remove(old);if(ride==null)return;
+        var level=ride.level.get();if(level==null)return;
+        var d=NaturalBuildings.tracking(level);if(d==null||d.freight!=f)return;
+        var r=d.rewards.receipts;var g=ride.g;
+        if(r.trail.onBelt(g.number())!=g)return;
+        try{
+            var unique=Collections.newSetFromMap(new IdentityHashMap<>());
+            if(ride.original.get()!=input || !GroundSensors.same(g,before,r.trail.count(g))
+                    || tokens.size()!=stacks.size() || tokens.isEmpty() || tokens.size()>16
+                    || g.refs().size()!=1 || g.plain()!=0)throw new IllegalArgumentException();
+            var outputs=new ArrayList<YieldPlan.Output>();
+            for(int i=0;i<tokens.size();i++){
+                Object token=tokens.get(i);ItemStack stack=stacks.get(i);
+                if(token==null||token==old||!unique.add(token)||stack.isEmpty()||f.rides.containsKey(token))
+                    throw new IllegalArgumentException();
+                outputs.add(new YieldPlan.Output(NativeTransfers.identity(stack),stack.getCount()));
+            }
+            var plan=new YieldPlan(outputs);
+            int id=r.size()+1;
+            r.add(new Event(g.ref(),YIELD,0,level.getGameTime(),null,null,plan.save(),
+                    new Motion(g.number(),id,r.trail.count(g),0,g.host())));
+            for(int i=0;i<tokens.size();i++)f.rides.put(tokens.get(i),
+                    new Ride(r.trail.onBelt(YieldPlan.branch(id,i)),new WeakReference<>(stacks.get(i)),ride.level));
+            d.rewardChanged();
+        }catch(RuntimeException|LinkageError bad){NativeTransfers.review(d,level,g.ref());}
     }
     private record Ticket(int receipt,Ground ground,int slot,WeakReference<ItemStack> unit){}
     private final WeakHashMap<HopperBlockEntity,Ticket> tickets=new WeakHashMap<>();
@@ -161,7 +222,7 @@ public final class Freight {
             d.rewardChanged();
         }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
     }
-    private final WeakHashMap<Object,Ride> rides=new WeakHashMap<>();
+    final WeakHashMap<Object,Ride> rides=new WeakHashMap<>();
     private final IdentityHashMap<ItemEntity,Attempt> attempts=new IdentityHashMap<>();
     private final IdentityHashMap<Object,ItemEntity> exits=new IdentityHashMap<>();
     private static final class Attempt {
@@ -172,8 +233,11 @@ public final class Freight {
             this.g=g;this.original=original;sample=original.copy();size=original.getCount();this.path=path;
         }
     }
-    void endTick(){copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
-    void stop(){endTick();rides.clear();tickets.clear();}
+    void endTick(){machines.endTick();copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
+    // Weak keys and weak stack/level handles only. During pause these
+    // references are visible solely to the server-side controller writer.
+    void pause(){endTick();machines.clear();tickets.clear();}
+    void stop(){pause();rides.clear();}
     private static String host(ServerLevel level){return level.dimension().location().toString();}
 
     private static void begin(Entity entity,Action path){
@@ -184,6 +248,23 @@ public final class Freight {
             if(!GroundSensors.matches(r,g,level,item)){NativeTransfers.review(d,level,g.ref());return;}
             var old=d.freight.attempts.putIfAbsent(item,new Attempt(g,item.getItem(),path));
             if(old!=null)old.conflict=true;
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+    public static void sawEnter(ItemEntity item){begin(item,SAW);}
+    public static void sawEntered(ItemEntity item,ItemStack loaded){
+        var f=NaturalBuildings.freight();if(f==null || !(item.level() instanceof ServerLevel level))return;
+        var p=f.attempts.remove(item);if(p==null||p.path!=SAW)return;
+        var d=NaturalBuildings.tracking(level);if(d==null||d.freight!=f)return;
+        var r=d.rewards.receipts;var g=p.g;
+        if(r.ground(item.getUUID())!=g)return;
+        try{
+            if(!item.isRemoved() || p.conflict || f.rides.containsKey(loaded) || !GroundSensors.same(g,loaded,p.size)){
+                NativeTransfers.review(d,level,g.ref());return;
+            }
+            r.add(new Event(g.ref(),SAW,0,level.getGameTime(),null,null,null,
+                    new Motion(g.number(),0,p.size,0,host(level))));
+            f.rides.put(loaded,new Ride(g,new WeakReference<>(loaded),new WeakReference<>(level)));
+            d.rewardChanged();
         }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
     }
     public static void direct(Entity entity){begin(entity,BELT);}

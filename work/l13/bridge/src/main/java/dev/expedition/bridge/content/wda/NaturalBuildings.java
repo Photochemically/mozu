@@ -128,6 +128,13 @@ public final class NaturalBuildings {
         var s=current;
         return s!=null && s.level.getServer().isSameThread() && s.run.observing()?s.run.freight:null;
     }
+    // A paused run accepts no events. It can still serialize proof for a
+    // stopped belt when the player saves immediately after auto pause.
+    static BuildingDiscovery saving(ServerLevel level){
+        var s=current;
+        return s!=null && level.getServer()==s.level.getServer() && level.getServer().isSameThread()
+                && s.run.running() && Cargo.vanilla(level.dimension().location().toString())?s.run:null;
+    }
     static BuildingDiscovery tracking(ServerLevel level){
         var s=current;
         return s!=null && level.getServer()==s.level.getServer() && level.getServer().isSameThread()

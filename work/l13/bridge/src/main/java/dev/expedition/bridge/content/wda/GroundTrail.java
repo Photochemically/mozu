@@ -53,7 +53,7 @@ final class GroundTrail {
     private final Map<Ref,Ground> lines=new HashMap<>();
     private final Map<Integer,Ground> bundles=new HashMap<>();
     // A belt is not a terminal inventory. Private object identity is deliberately
-    // session-local. After a reload the pending stack is reported, not guessed.
+    // session-local. A validated checkpoint consumes a number before reattaching.
     // One unambiguous, whole unit may leave a hopper. Replay must consume
     // the exact HOPPER event once. These numbers are not world identities.
     private final Map<Integer,Ground> handoffs=new HashMap<>();
@@ -106,7 +106,22 @@ final class GroundTrail {
                 && count(old)==m.count+m.base);
         var refs=old.refs;
         var item=old.identity;
-        if(e.action()==Action.PROCESS){
+        if(e.action()==Action.YIELD){
+            check(old.plain==0 && refs.size()==1 && m.base==0);
+            var plan=YieldPlan.read(e.identity());
+            book.produce(old.ref(),plan);remove(old);
+            for(int i=0;i<plan.products().size();i++){
+                int id=YieldPlan.branch(m.into,i);
+                var ref=new Ref(e.ref().sample(),e.ref().slot(),id);
+                var product=new Ground(id,old.uuid,old.host,plan.products().get(i).item().copy(),List.of(ref),0,true);
+                bundles.put(id,product);transit.add(id);lines.put(ref,product);
+            }
+            return;
+        }
+        if(e.action()==Action.DIVERT){
+            check(refs.size()==1 && old.plain==0);
+            if(m.base>0)refs=List.of(book.carve(old.ref(),m.count));
+        }else if(e.action()==Action.PROCESS){
             item=e.identity();
             String id=item.getString("id");
             check(item.sizeInBytes()<=8192 && item.getInt("Count")==1 && id.length()<=160
@@ -116,7 +131,7 @@ final class GroundTrail {
                 check(refs.size()==1);
                 refs=List.of(book.carve(old.ref(),m.count));
             }
-        }else check(e.action()==Action.SWITCH && m.base==0);
+        }else check((e.action()==Action.SWITCH || e.action()==Action.FEED || e.action()==Action.REJOIN) && m.base==0);
         if(m.base==0)remove(old);
         var next=new Ground(m.into,old.uuid,old.host,item.copy(),refs,old.plain,true);
         bundles.put(m.into,next);transit.add(m.into);
@@ -127,9 +142,9 @@ final class GroundTrail {
         var g=dst!=null?dst:src;
         check(g.ref().equals(e.ref()) && (src==null || count(src)==p.count)
                 && (dst==null || count(dst)==p.base));
-        if(e.action()==Action.BELT || e.action()==Action.EJECT){
+        if(e.action()==Action.BELT || e.action()==Action.SAW || e.action()==Action.EJECT){
             check(src!=null && dst==null && p.base==0 && src.host.equals(p.host));
-            if(e.action()==Action.BELT){
+            if(e.action()!=Action.EJECT){
                 check(!transit.contains(src.number) && entities.get(src.uuid)==src);
                 transit.add(src.number);entities.remove(src.uuid);
             }else{

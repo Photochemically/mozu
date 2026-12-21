@@ -46,6 +46,10 @@ tasks.register('verifyB4Transit', Exec) {
             receiptsDir.get().file('paid.json').asFile, receiptsDir.get().file('converted.json').asFile,
             receiptsDir.get().file('converted-reload.json').asFile
 }
+tasks.register('verifyB4Split', Exec) {
+    dependsOn 'exportB4Receipts'
+    commandLine 'node', file('../loot-budget/buildings/split.cjs'), receiptsDir.get().asFile
+}
 tasks.register('verifyB4Opening', Exec) {
     dependsOn 'exportB4Receipts'
     commandLine 'node', file('../loot-budget/buildings/reserve.cjs'),
@@ -59,7 +63,7 @@ tasks.register('verifyB4Reserve', Exec) {
             receiptsDir.get().file('guarded-reload.json').asFile
 }
 tasks.register('verifyB4Receipts', Exec) {
-    dependsOn 'verifyB4Reserve', 'verifyB4Opening', 'verifyB4Transit'
+    dependsOn 'verifyB4Reserve', 'verifyB4Opening', 'verifyB4Transit', 'verifyB4Split'
     commandLine 'node', file('../loot-budget/buildings/arrivals.cjs'),
             receiptsDir.get().file('paid.json').asFile, receiptsDir.get().file('restored.json').asFile
 }
