@@ -18,9 +18,11 @@ import static dev.expedition.bridge.content.wda.MachineStamp.Bank.*;
  * An unloaded, changed or transferred machine cannot claim a stale proof. */
 public final class MachineRecovery {
     public interface Tunnel { ItemStack expedition$bufferedStack(); }
-    private record Buffer(IItemHandler inv,ItemStack single){
-        int slots(){return inv==null?1:inv.getSlots();}
-        ItemStack item(int slot){return inv==null?single:inv.getStackInSlot(slot);}
+    private record Buffer(IItemHandler inv,List<ItemStack> queue){
+        Buffer(IItemHandler inv){this(inv,null);}
+        Buffer(List<ItemStack> queue){this(null,queue);}
+        int slots(){return inv==null?queue.size():inv.getSlots();}
+        ItemStack item(int slot){return inv==null?queue.get(slot):inv.getStackInSlot(slot);}
         boolean matches(Bank bank,CompoundTag n,int slot,ItemStack item){
             return !item.isEmpty()&&bank.matches(n,slots(),slot,item.save(new CompoundTag()));
         }
@@ -29,11 +31,14 @@ public final class MachineRecovery {
     private final List<Pending> waiting=new ArrayList<>();
     private MachineRecovery(){}
     private static Map<Bank,Buffer> buffers(BlockEntity machine){
+        if(machine instanceof BasinFreight.Slots b)
+            return Map.of(BASIN_SIDE,new Buffer(b.expedition$overflow()),
+                    BASIN_IN,new Buffer(b.expedition$inputs()),BASIN_OUT,new Buffer(b.expedition$outputs()));
         if(machine instanceof MillstoneBlockEntity m)
-            return Map.of(MILL_IN,new Buffer(m.inputInv,null),MILL_OUT,new Buffer(m.outputInv,null));
-        if(machine instanceof SawBlockEntity s)return Map.of(SAW,new Buffer(s.inventory,null));
-        if(machine instanceof CrushingWheelControllerBlockEntity c)return Map.of(CRUSH,new Buffer(c.inventory,null));
-        if(machine instanceof Tunnel t)return Map.of(TUNNEL,new Buffer(null,t.expedition$bufferedStack()));
+            return Map.of(MILL_IN,new Buffer(m.inputInv),MILL_OUT,new Buffer(m.outputInv));
+        if(machine instanceof SawBlockEntity s)return Map.of(SAW,new Buffer(s.inventory));
+        if(machine instanceof CrushingWheelControllerBlockEntity c)return Map.of(CRUSH,new Buffer(c.inventory));
+        if(machine instanceof Tunnel t)return Map.of(TUNNEL,new Buffer(List.of(t.expedition$bufferedStack())));
         return Map.of();
     }
     public static void write(BlockEntity tile,CompoundTag n){
@@ -57,6 +62,7 @@ public final class MachineRecovery {
                             ||!GroundSensors.same(g,stack,r.trail.count(g))||!inv.matches(bank,n,i,stack))continue;
                     var proof=new BeltStamp(d.id,d.epoch(),g.host(),tile.getBlockPos().asLong(),i,
                             g.number(),r.size(),g.ref(),stack.getCount());
+                    if(result.size()>=64)return;
                     result.add(new MachineStamp(bank,proof).save());
                 }
             }

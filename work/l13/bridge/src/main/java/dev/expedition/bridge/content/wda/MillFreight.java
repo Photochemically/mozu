@@ -40,8 +40,10 @@ public final class MillFreight {
     // yield from the recipe's chance table or from pre-existing output.
     public static final class Cycle {
         private final ItemStack original,before;
+        private final BasinFreight.Process merge;
         private final List<ItemStack> previous=new ArrayList<>();
-        private Cycle(ItemStack input,IItemHandler output){
+        private Cycle(ItemStack input,IItemHandler source,IItemHandler output){
+            merge=empty(output)?null:BasinFreight.grinding(source,output);
             original=input;before=input.copy();
             for(int i=0;i<output.getSlots();i++)previous.add(output.getStackInSlot(i).copy());
         }
@@ -50,7 +52,10 @@ public final class MillFreight {
             for(int i=0;i<output.getSlots();i++){
                 var old=previous.get(i);var now=output.getStackInSlot(i);
                 if(!old.isEmpty()){
-                    if(!ItemStack.matches(old,now)){products.clear();break;}
+                    if(!ItemStack.matches(old,now)){
+                        if(merge!=null)merge.post(RewardReceipts.Action.STACK_GRIND,true);
+                        return;
+                    }
                 }else if(!now.isEmpty())products.add(now);
             }
             Freight.yieldBatch(original,original,before,products,products,input.getStackInSlot(0));
@@ -58,7 +63,7 @@ public final class MillFreight {
     }
     public static Cycle cycle(IItemHandler input,IItemHandler output){
         var stack=input.getStackInSlot(0);
-        return Freight.watching(stack)?new Cycle(stack,output):null;
+        return Freight.watching(stack)?new Cycle(stack,input,output):null;
     }
     public static void beforeTake(BlockEntity tile,Player player,IItemHandler input,IItemHandler output){
         if(!(player instanceof ServerPlayer p)||p.level()!=tile.getLevel())return;

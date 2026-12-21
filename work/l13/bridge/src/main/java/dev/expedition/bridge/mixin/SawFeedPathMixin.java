@@ -8,6 +8,7 @@ import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.IItemHandler;
 import dev.expedition.bridge.content.wda.Freight;
+import dev.expedition.bridge.content.wda.BasinFreight;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.*;
@@ -22,7 +23,11 @@ public abstract class SawFeedPathMixin {
     private void expedition$emptySaw(TransportedItemStack source,Direction dir,boolean sim,CallbackInfoReturnable<ItemStack> ci){
         expedition$delivery=null;
         if(sim||!Freight.sawCandidate(source,source.stack))return;
-        var inv=expedition$buffer(((DirectBeltInputBehaviour)(Object)this).blockEntity);
+        BlockEntity tile=((DirectBeltInputBehaviour)(Object)this).blockEntity;
+        if(tile instanceof BasinFreight.Slots b){
+            BasinFreight.receiving(source,b.expedition$inputs());expedition$delivery=source;return;
+        }
+        var inv=expedition$buffer(tile);
         if(inv==null)return;
         for(int i=0;i<inv.getSlots();i++)if(!inv.getStackInSlot(i).isEmpty())return;
         expedition$delivery=source;
@@ -31,7 +36,8 @@ public abstract class SawFeedPathMixin {
     private void expedition$feed(TransportedItemStack source,Direction dir,boolean sim,CallbackInfoReturnable<ItemStack> ci){
         var delivery=expedition$delivery;expedition$delivery=null;
         if(sim||source!=delivery||!ci.getReturnValue().isEmpty())return;
-        var tile=((DirectBeltInputBehaviour)(Object)this).blockEntity;
+        BlockEntity tile=((DirectBeltInputBehaviour)(Object)this).blockEntity;
+        if(tile instanceof BasinFreight.Slots){BasinFreight.received(source,source.stack,tile);return;}
         var inv=expedition$buffer(tile);if(inv==null)return;
         for(int i=1;i<inv.getSlots();i++)if(!inv.getStackInSlot(i).isEmpty())return;
         Freight.sawAccepted(source,source.stack,tile,inv.getStackInSlot(0));

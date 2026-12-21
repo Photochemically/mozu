@@ -9,9 +9,10 @@ import java.util.*;
 final class RewardReceipts {
     static final int MAX=4096;
     enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER, SWITCH, PROCESS, DIVERT, REJOIN, SAW, FEED, YIELD, MILL, CRUSH, GRIND, COLLECT,
-        RESUME_MILL, RESUME_CRUSH, RESUME_SAW, RESUME_TUNNEL;
+        RESUME_MILL, RESUME_CRUSH, RESUME_SAW, RESUME_TUNNEL, RESUME_BASIN,
+        BASIN, MIX, STACK_GRIND, PULL, SPOUT;
         boolean reattaches(){
-            return this==REJOIN||this==RESUME_MILL||this==RESUME_CRUSH||this==RESUME_SAW||this==RESUME_TUNNEL;
+            return this==REJOIN||this==RESUME_MILL||this==RESUME_CRUSH||this==RESUME_SAW||this==RESUME_TUNNEL||this==RESUME_BASIN;
         }
     }
     // A process may emit one product and retain the rest on the belt.
@@ -43,10 +44,10 @@ final class RewardReceipts {
     }
     void withdraw(GroundTrail.Ground g,GroundTrail.Intake intake,Action action,UUID actor,long tick){
         int physical=intake.increase();
-        check(g!=null && (action==Action.BELT_FUNNEL || action==Action.COLLECT?trail.onBelt(g.number()):ground(g.uuid()))==g
+        check(g!=null && (action==Action.BELT_FUNNEL || action==Action.COLLECT || action==Action.PULL || action==Action.SPOUT?trail.onBelt(g.number()):ground(g.uuid()))==g
                 && intake.before()==trail.count(g) && intake.host().equals(g.host())
                 && (action==Action.PICKUP || action==Action.COLLECT || action==Action.HOPPER || action==Action.CART
-                    || action==Action.FUNNEL || action==Action.ENGINEERING || action==Action.BELT_FUNNEL));
+                    || action==Action.FUNNEL || action==Action.ENGINEERING || action==Action.PULL || action==Action.SPOUT || action==Action.BELT_FUNNEL));
         if(physical<trail.count(g) && !trail.homogeneous(g)){
             add(new Event(g.ref(),Action.REVIEW,0,tick,null,null,null));return;
         }
@@ -59,6 +60,80 @@ final class RewardReceipts {
         return s.items().get(ref.slot);
     }
     private final Map<Ref,Long> basis=new HashMap<>();
+    // A mixed branch has one physical quantity, but several independently
+    // rounded original costs. Keep each original sample and its exemption.
+    private final Map<Ref,Map<Ref,Long>> components=new HashMap<>();
+    // Round the shipment once. Split its two cumulative endpoints in stable
+    // origin order. Independent per-row rounding would favour the last taker.
+    private static long fraction(long amount,long weight,long total){
+        if(weight==0||amount==0)return 0;
+        if(weight==total)return amount;
+        return java.math.BigInteger.valueOf(amount).multiply(java.math.BigInteger.valueOf(weight))
+                .divide(java.math.BigInteger.valueOf(total)).longValueExact();
+    }
+    static Map<Ref,Long> divide(Map<Ref,Long> origins,int units,int offset,int count){
+        var order=new ArrayList<>(origins.keySet());
+        order.sort(Comparator.comparingInt(Ref::sample).thenComparingInt(Ref::slot));
+        long total=origins.values().stream().mapToLong(Long::longValue).sum();
+        long left=offset==0?0:YieldPlan.share(total,units,0,offset);
+        long right=left+YieldPlan.share(total,units,offset,count);
+        var values=new HashMap<Ref,Long>();
+        for(var ref:order){
+            long weight=origins.get(ref);
+            long a=fraction(left,weight,total),b=fraction(right,weight,total);
+            values.put(ref,b-a);
+            left-=a;right-=b;total-=weight;
+        }
+        return values;
+    }
+    private void addCosts(Map<Ref,Long> result,Ref ref,int units){
+        var parts=components.get(ref);
+        if(parts==null){
+            check(line(ref).unit36()>0);
+            result.merge(new Ref(ref.sample,ref.slot),cost(ref,units),Math::addExact);
+        }else{
+            int offset=delivered.getOrDefault(ref,0);
+            divide(parts,branches.get(ref),offset,units).forEach((origin,value)->result.merge(origin,value,Math::addExact));
+        }
+        check(result.size()<=64);
+    }
+    private long eligible(Ref ref,int units){
+        if(!components.containsKey(ref))return protectedRoot(SideRewards.kind(source.sample(ref.sample).root()))?0:cost(ref,units);
+        var values=new HashMap<Ref,Long>();addCosts(values,ref,units);
+        long value=0;
+        for(var p:values.entrySet())if(!protectedRoot(SideRewards.kind(source.sample(p.getKey().sample).root())))
+            value+=p.getValue();
+        return value;
+    }
+    private void priced(Ref ref,int count,Map<Ref,Long> values){
+        branches.put(ref,count);onGround.add(ref);components.put(ref,Map.copyOf(values));
+        basis.put(ref,values.values().stream().mapToLong(Long::longValue).sum());
+    }
+    // Validate and price all inputs and previous outputs before consuming
+    // anything. Failure on the last slot must leave the whole batch untouched.
+    void blend(Ref anchor,MixPlan plan,List<GroundTrail.Ground> consumed,List<GroundTrail.Ground> retained){
+        var pooled=new HashMap<Ref,Long>();
+        for(int i=0;i<consumed.size();i++)addCosts(pooled,consumed.get(i).ref(),plan.inputs().get(i).units());
+        var values=new ArrayList<Map<Ref,Long>>();
+        int offset=0,total=plan.outputs().units();
+        for(int i=0;i<retained.size();i++){
+            int units=plan.outputs().products().get(i).count();
+            var part=divide(pooled,total,offset,units);
+            var previous=retained.get(i);
+            if(previous!=null)addCosts(part,previous.ref(),remaining(previous.ref()));
+            values.add(part);offset+=units;
+        }
+        for(int i=0;i<consumed.size();i++)delivered.merge(consumed.get(i).ref(),plan.inputs().get(i).units(),Integer::sum);
+        for(int i=0;i<retained.size();i++){
+            var previous=retained.get(i);
+            int n=plan.outputs().products().get(i).count();
+            if(previous!=null){
+                n+=remaining(previous.ref());
+                delivered.merge(previous.ref(),remaining(previous.ref()),Integer::sum);
+            }
+            priced(new Ref(anchor.sample,anchor.slot,YieldPlan.branch(size()+1,i)),n,values.get(i));
+        }
+    }
     private final List<Long> measured=new ArrayList<>();
     private long cost(Ref ref,int n){
         if(!basis.containsKey(ref))return (long)n*line(ref).unit36();
@@ -69,6 +144,16 @@ final class RewardReceipts {
     void produce(List<Ref> inputs,int n,YieldPlan plan){
         var source=inputs.get(0);
         int units=plan.units(),offset=0;
+        if(inputs.stream().anyMatch(components::containsKey)){
+            check(inputs.size()==1);
+            var values=new HashMap<Ref,Long>();addCosts(values,source,n);
+            for(int i=0;i<plan.products().size();i++){
+                int k=plan.products().get(i).count();
+                var part=divide(values,units,offset,k);
+                priced(new Ref(source.sample,source.slot,YieldPlan.branch(size()+1,i)),k,part);offset+=k;
+            }
+            delivered.merge(source,n,Integer::sum);return;
+        }
         long total=0;
         for(var ref:inputs){
             if(inputs.size()>1)check(line(source).item().equals(line(ref).item())
@@ -96,7 +181,9 @@ final class RewardReceipts {
     Ref carve(Ref parent,int n){
         var child=new Ref(parent.sample,parent.slot,size()+1);
         check(n>0 && n<remaining(parent) && !branches.containsKey(child));
-        if(basis.containsKey(parent))basis.put(child,cost(parent,n));
+        if(components.containsKey(parent)){
+            var values=new HashMap<Ref,Long>();addCosts(values,parent,n);priced(child,n,values);
+        }else if(basis.containsKey(parent))basis.put(child,cost(parent,n));
         branches.put(child,n);onGround.add(child);
         // Transfer units, never cash them out here. earned() only looks at
         // measured deliveries with a beneficiary and their original price.
@@ -143,7 +230,7 @@ final class RewardReceipts {
         if(ref.branch!=0)check(e.action!=Action.DROP && e.action!=Action.STORE && e.action!=Action.FULL
                 && e.action!=Action.REFUSED);
         boolean beltChange=switch(e.action){
-            case SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,YIELD,GRIND,MILL,CRUSH,SAW,FEED -> true;
+            case SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,BASIN,MILL,CRUSH,SAW,FEED -> true;
             default -> false;
         };
         boolean relay=e.action==Action.DISPATCH || e.action==Action.DELIVER;
@@ -154,12 +241,12 @@ final class RewardReceipts {
                 || kind.equals("brush") && s.stage()==SideRewards.Stage.SPAWNED);
         boolean held=onGround.contains(ref);
         boolean pickup=e.action==Action.PICKUP||e.action==Action.COLLECT,device=e.action==Action.HOPPER||e.action==Action.CART
-                ||e.action==Action.FUNNEL||e.action==Action.ENGINEERING||e.action==Action.BELT_FUNNEL;
+                ||e.action==Action.FUNNEL||e.action==Action.ENGINEERING||e.action==Action.PULL||e.action==Action.SPOUT||e.action==Action.BELT_FUNNEL;
         boolean moving=e.action==Action.MERGE||e.action==Action.TRAVEL||e.action==Action.EJECT;
         check(e.intake==null || pickup || device || relay);
         check((pickup||device||e.action==Action.STORE)?e.amount>0:e.amount==0);
         check((pickup||e.action==Action.STORE||e.action==Action.FULL)==(e.actor!=null));
-        check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP||e.action==Action.PROCESS||e.action==Action.YIELD||e.action==Action.GRIND)==(e.identity!=null)
+        check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP||e.action==Action.PROCESS||e.action==Action.YIELD||e.action==Action.GRIND||e.action==Action.MIX||e.action==Action.STACK_GRIND)==(e.identity!=null)
                 && (moving||e.action==Action.BELT||relay||beltChange)==(e.motion!=null));
         List<GroundTrail.Part> parts=List.of();
         switch(e.action){
@@ -173,7 +260,8 @@ final class RewardReceipts {
                         && e.identity.getString("id").equals(line(ref).item()) && e.identity.getInt("Count")==1);
                 trail.drop(e,source.host,events.size()+1);onGround.add(ref);
             }
-            case COLLECT,PICKUP,HOPPER,CART,FUNNEL,ENGINEERING,BELT_FUNNEL -> {
+            case SPOUT,PULL,COLLECT,PICKUP,HOPPER,CART,FUNNEL,ENGINEERING,BELT_FUNNEL -> {
+                if(e.action==Action.SPOUT)check(e.intake!=null&&ref.branch>0&&events.get((ref.branch-1)%MAX).action==Action.MIX);
                 check(held);parts=trail.take(e);
             }
             case REFUSED -> {check(!held);frozen.add(ref);}
@@ -181,20 +269,19 @@ final class RewardReceipts {
                 parts=trail.take(e);
                 for(var part:parts)frozen.add(part.ref());
             }
-            case SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,YIELD,GRIND,FEED -> {check(held);trail.change(e);}
+            case SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,FEED -> {check(held);trail.change(e);}
             case DISPATCH,DELIVER -> {
                 check(held && delivered.getOrDefault(ref,0)>0);trail.forward(e);
                 // Remove exactly the unit re-entering transit from net device
                 // custody. The historical hopper observation stays in the log.
                 if(e.action==Action.DISPATCH)delivered.merge(ref,-1,Integer::sum);
             }
-            case MERGE,TRAVEL,BELT,SAW,MILL,CRUSH,EJECT -> {check(held);trail.move(e);}
+            case MERGE,TRAVEL,BELT,SAW,BASIN,MILL,CRUSH,EJECT -> {check(held);trail.move(e);}
         }
         if(e.actor!=null)players.computeIfAbsent(e.actor,k->players.size()+1);
         long value=0;
         for(var part:parts)if(part.count()>0){
-            if(e.actor!=null&&!protectedRoot(SideRewards.kind(source.sample(part.ref().sample).root())))
-                value+=cost(part.ref(),part.count());
+            if(e.actor!=null)value+=eligible(part.ref(),part.count());
             delivered.merge(part.ref(),part.count(),Integer::sum);
         }
         measured.add(value);
@@ -234,6 +321,7 @@ final class RewardReceipts {
             var n=new JsonObject();n.addProperty("sample",e.ref.sample);n.addProperty("slot",e.ref.slot);
             if(e.ref.branch!=0)n.addProperty("branch",e.ref.branch);
             if(e.action==Action.YIELD || e.action==Action.GRIND)n.add("products",YieldPlan.read(e.identity).report());
+            if(e.action==Action.MIX||e.action==Action.STACK_GRIND)MixPlan.read(e.identity).report(n);
             if(e.action==Action.PROCESS)n.addProperty("product",e.identity.getString("id"));
             n.addProperty("action",e.action.name());n.addProperty("amount",e.amount);
             n.addProperty("window",e.tick/SharedRewardLimit.TICKS);

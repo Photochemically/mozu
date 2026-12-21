@@ -269,3 +269,92 @@ test('同源两笔合堆整批粉碎，按原价总和分摊，异源与缺价�
   f.samples[1].items[0].unit36=720;f.samples[1].root='minecraft:archaeology/trail_ruins_common';
   assert.throws(()=>replay(f,host));
 });
+
+const dye='minecraft:light_blue_dye';
+function twoInputs(){
+  const samples=[{root:'apotheosis:book',stage:'GENERATED',items:[{item:'patchouli:guide_book',count:1,unit36:100}]},
+    {root:gift,stage:'GENERATED',items:[{item:'immersiveengineering:component_steel',count:1,unit36:720}]}];
+  const inputs=[{bundle:1,units:1},{bundle:3,units:1}],products=[{item:dye,count:3,prior:0}];
+  const receipts=[drop(1),e(1,'BASIN',0,move(1,0,1,0,host)),drop(2),e(2,'BASIN',0,move(3,0,1,0,host)),
+    e(1,'MIX',0,{...move(1,5,1,0,host),inputs,products})];
+  return {samples,receipts};
+}
+test('多原料共同加工后分流，豁免只跟原料走，设备不算玩家收入',()=>{
+  const f=twoInputs();
+  f.receipts.push(e(1,'PULL',1,{branch:5,...measure(host,3,2)}),e(1,'COLLECT',2,{branch:5,actor:1,...measure(host,2)}));
+  const {result:z,earned}=replay(f,host);
+  assert.equal(z.ground.pull,1);assert.equal(z.ground.device36,273);
+  assert.deepEqual([z.known36,z.protected36,z.eligible36,z.outstanding],[547,67,480,0]);
+  assert.equal(earned({through:7,actor:1,window:2}),480);
+  assert.deepEqual(Object.values(z.attribution).map(x=>[x.personal,x.player36,x.device36]),[[true,67,33],[false,480,240]]);
+  const proof=require('./route.cjs').trace(f,host,0,'BASIN,MIX,COLLECT');
+  assert.equal(proof.deliveries[0].byOrigin['2/0'].value36,480);
+  assert.deepEqual(proof.sources,['apotheosis:book',gift]);
+  f.receipts[3].action='MILL';assert.throws(()=>replay(f,host));
+  f.receipts[3].action='BELT';f.receipts[4].motion.into=6;
+  f.receipts[5].branch=6;f.receipts[6].branch=6;f.receipts[4].inputs[1].bundle=5;
+  f.receipts.splice(4,0,e(2,'FEED',0,move(3,5,1,0,host)));
+  assert.equal(require('./route.cjs').trace(f,host,0,'BASIN,MIX,COLLECT').amount,0);
+});
+test('侧出料实收按每次差额结算，暂停后只收余量，无设备增量不能入账',()=>{
+  const f=twoInputs();assert.equal(replay(f,host).result.ground.device36,0);
+  f.receipts.push(e(1,'SPOUT',2,{branch:5,...measure(host,3,1)}),
+    e(1,'RESUME_BASIN',0,{branch:5,...move(5,7,1,0,host)}),
+    e(1,'SPOUT',1,{branch:5,...measure(host,1)}));
+  const z=replay(f,host).result;
+  assert.deepEqual([z.ground.device36,z.ground.spout,z.known36,z.outstanding],[820,3,0,0]);
+  assert.equal(require('./route.cjs').trace(f,host,0,'BASIN,MIX,RESUME_BASIN,SPOUT').value36,274);
+  f.receipts[5].intake.increase=0;assert.throws(()=>replay(f,host));
+  f.receipts[5].intake.increase=2;f.receipts[5].action='PULL';assert.throws(()=>replay(f,host));
+});
+test('旧成品只把余值带入原槽，再加工和多次抽取不改变总额',()=>{
+  const f=twoInputs();f.samples[0].items[0].count=2;
+  f.receipts[1].motion.count=2;f.receipts[4].motion.base=1;
+  f.receipts.push(e(1,'PULL',1,{branch:5,...measure(host,3,2)}),
+    e(1,'MIX',0,{...move(1,7,1,0,host),inputs:[{bundle:1,units:1}],
+      products:[{item:dye,count:1,prior:5},{item:'minecraft:stick',count:1,prior:0}]}),
+    e(1,'COLLECT',1,{actor:1,branch:4103,...measure(host,1)}),
+    e(1,'GRIND',0,{branch:7,...move(7,9,1,2,host),products:[{item:'minecraft:stone',count:2}]}),
+    e(1,'COLLECT',2,{actor:2,branch:9,...measure(host,2)}),e(1,'COLLECT',2,{actor:2,branch:7,...measure(host,2)}));
+  const {result:z,earned}=replay(f,host);
+  assert.equal(earned({through:11,actor:1,window:2}),0);
+  assert.equal(z.ground.combined,1);assert.equal(z.ground.device36+z.known36,920);
+  assert.deepEqual(Object.values(z.attribution).map(x=>x.player36+x.device36),[200,720]);
+  assert.equal(z.eligible36,480);assert.equal(z.outstanding,0);
+  f.receipts[6].products[0].item='minecraft:air';assert.throws(()=>replay(f,host));
+});
+test('掺入重复、跨维度、缺价或失效来源的整锅记录不可采信',()=>{
+  for(const mutate of [
+    f=>f.receipts[4].inputs[1].bundle=1,f=>f.receipts[4].inputs[1].units=2,
+    f=>f.receipts[4].products[0].prior=3,f=>f.receipts[4].products[0].count=65,
+    f=>f.receipts[4].inputs[0].unverified=true,f=>f.samples[1].items[0].unit36=0,
+    f=>f.receipts[3].motion.host=nether,f=>f.receipts[3].action='TRAVEL',
+    f=>f.receipts[4].action='STACK_GRIND']){
+    const f=twoInputs();mutate(f);assert.throws(()=>replay(f,host));
+  }
+});
+test('研磨成品续槽不能套用搅拌盆的凭据，传送带不能直接算作漏斗抽取',()=>{
+  const f=input();f.samples.pop();
+  f.receipts=[drop(1),e(1,'MILL',0,move(1,0,2,0,host)),
+    e(1,'GRIND',0,{...move(1,3,1,1,host),products:[{item:dye,count:2}]}),
+    e(1,'STACK_GRIND',0,{...move(1,4,1,0,host),inputs:[{bundle:1,units:1}],products:[{item:dye,count:1,prior:3}]}),
+    e(1,'COLLECT',3,{actor:1,branch:4,...measure(host,3)})];
+  assert.equal(replay(f,host).result.known36,1440);
+  f.receipts[3].action='MIX';assert.throws(()=>replay(f,host));
+  f.receipts=[drop(1),e(1,'BELT',0,move(1,0,2,0,host)),e(1,'PULL',1,measure(host,2,1))];
+  assert.throws(()=>replay(f,host));
+});
+test('搅拌盆侧出到下盆只转在途，二次加工保留原来的豁免和未消耗余料',()=>{
+  const f=twoInputs();f.samples.push(structuredClone(f.samples[1]));f.receipts[4].products[0].count=2;
+  f.receipts.push(e(1,'FEED',0,{branch:5,...move(5,6,2,0,host)}),drop(3),e(3,'BASIN',0,move(7,0,1,0,host)),
+    e(1,'MIX',0,{branch:5,...move(6,9,1,1,host),inputs:[{bundle:6,units:1},{bundle:7,units:1}],
+      products:[{item:'minecraft:cyan_dye',count:2,prior:0}]}));
+  const partial=replay(f,host).result;
+  assert.deepEqual([partial.outstanding,partial.ground.device36,partial.known36],[3,0,0]);
+  f.receipts.push(e(1,'COLLECT',2,{branch:9,actor:1,...measure(host,2)}),
+    e(1,'COLLECT',1,{branch:5,actor:2,...measure(host,1)}));
+  const {earned,result:z}=replay(f,host);
+  assert.equal(earned({actor:1,through:11,window:2}),1080);
+  assert.equal(earned({actor:2,through:11,window:2}),360);
+  assert.deepEqual([z.protected36,z.eligible36,z.outstanding],[100,1440,0]);
+});

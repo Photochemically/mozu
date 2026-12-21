@@ -16,6 +16,7 @@ import static dev.expedition.bridge.content.wda.RewardReceipts.Action.*;
 /** Observe actual hand-offs. Never call insert/extract, open a sealed inventory,
  * search by position for a disappeared stack, or pin a belt/chunk in memory. */
 public final class Freight {
+    final BasinFreight basins=new BasinFreight();
     final MillFreight mills=new MillFreight();
     final FreightMachines machines=new FreightMachines(this);
     record Ride(Ground g,WeakReference<ItemStack> original,WeakReference<ServerLevel> level){}
@@ -241,7 +242,7 @@ public final class Freight {
             this.g=g;this.original=original;sample=original.copy();size=original.getCount();this.path=path;
         }
     }
-    void endTick(){mills.endTick();machines.endTick();copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
+    void endTick(){basins.endTick();mills.endTick();machines.endTick();copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
     // Weak keys and weak stack/level handles only. During pause these
     // references are visible solely to the server-side controller writer.
     void pause(){endTick();tickets.clear();}
@@ -258,17 +259,21 @@ public final class Freight {
             if(old!=null)old.conflict=true;
         }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
     }
+    static boolean basinEnter(ItemEntity item){
+        begin(item,BASIN);
+        var f=NaturalBuildings.freight();return f!=null&&f.attempts.containsKey(item);
+    }
     public static void sawEnter(ItemEntity item){begin(item,SAW);}
     public static void crushEnter(ItemEntity item){begin(item,CRUSH);}
     public static void millEnter(ItemEntity item){begin(item,MILL);}
     public static void sawEntered(ItemEntity item,ItemStack loaded){
         var f=NaturalBuildings.freight();if(f==null || !(item.level() instanceof ServerLevel level))return;
-        var p=f.attempts.remove(item);if(p==null||p.path!=SAW&&p.path!=MILL&&p.path!=CRUSH)return;
+        var p=f.attempts.remove(item);if(p==null||p.path!=SAW&&p.path!=MILL&&p.path!=CRUSH&&p.path!=BASIN)return;
         var d=NaturalBuildings.tracking(level);if(d==null||d.freight!=f)return;
         var r=d.rewards.receipts;var g=p.g;
         if(r.ground(item.getUUID())!=g)return;
         try{
-            if(p.path==MILL && !item.isRemoved() && !p.conflict && GroundSensors.same(g,item.getItem(),p.size))return;
+            if((p.path==MILL||p.path==BASIN) && !item.isRemoved() && !p.conflict && GroundSensors.same(g,item.getItem(),p.size))return;
             if(!item.isRemoved() || p.conflict || f.rides.containsKey(loaded) || !GroundSensors.same(g,loaded,p.size)){
                 NativeTransfers.review(d,level,g.ref());return;
             }
@@ -298,18 +303,23 @@ public final class Freight {
     }
     private static void bind(Attempt p,IItemHandler handler,ServerLevel level){
         if(level==null || handler==null || p.box!=null)return;
+        var box=trackedBox(handler,level);
+        if(box!=null){p.prior=NativeTransfers.count(box,p.sample);p.box=box;}
+    }
+    static RandomizableContainerBlockEntity trackedBox(IItemHandler handler,ServerLevel level){
+        if(handler==null)return null;
         // Only unwrap known one-to-one Create views. Never query an unknown handler.
         for(int depth=0;depth<4 && handler instanceof HandlerPath.Layer link;depth++){
             String kind=HandlerPath.link(handler.getClass().getName());
-            if(!"version".equals(kind)&&!"create".equals(kind))return;
+            if(!"version".equals(kind)&&!"create".equals(kind))return null;
             var hop=link.expedition$route(0);
-            if(hop==null || hop.index()!=0 || hop.handler()==null || hop.handler()==handler)return;
+            if(hop==null || hop.index()!=0 || hop.handler()==null || hop.handler()==handler)return null;
             handler=hop.handler();
         }
         if(handler.getClass()!=InvWrapper.class
                 || !(((InvWrapper)handler).getInv() instanceof RandomizableContainerBlockEntity box)
-                || !visible(box,level))return;
-        p.prior=NativeTransfers.count(box,p.sample);p.box=box;
+                || !visible(box,level))return null;
+        return box;
     }
     private static void target(ItemStack stack,IItemHandler handler,Action path){
         var f=NaturalBuildings.freight();if(f==null||f.attempts.isEmpty())return;
@@ -321,7 +331,7 @@ public final class Freight {
             }catch(RuntimeException|LinkageError bad){p.conflict=true;}
         }
     }
-    private static boolean visible(RandomizableContainerBlockEntity box,ServerLevel level){
+    static boolean visible(RandomizableContainerBlockEntity box,ServerLevel level){
         var type=box.getClass();
         if(type!=HopperBlockEntity.class && type!=ChestBlockEntity.class && type!=TrappedChestBlockEntity.class
                 && type!=BarrelBlockEntity.class && type!=DispenserBlockEntity.class && type!=DropperBlockEntity.class)return false;

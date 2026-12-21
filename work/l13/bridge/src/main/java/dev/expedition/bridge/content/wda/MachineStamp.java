@@ -8,10 +8,11 @@ import java.util.*;
 record MachineStamp(Bank bank,BeltStamp ticket) {
     static final String KEY="expedition_bridge:machine_v1";
     enum Bank {
-        MILL_IN("InputInventory"),MILL_OUT("OutputInventory"),
+        BASIN_SIDE("Overflow"),BASIN_IN("InputItems"),BASIN_OUT("OutputItems"),MILL_IN("InputInventory"),MILL_OUT("OutputInventory"),
         CRUSH("Inventory"),SAW("Inventory"),TUNNEL("StackToDistribute");
         RewardReceipts.Action resume(){
             return switch(this){
+                case BASIN_IN,BASIN_OUT,BASIN_SIDE -> RewardReceipts.Action.RESUME_BASIN;
                 case MILL_IN,MILL_OUT -> RewardReceipts.Action.RESUME_MILL;
                 case TUNNEL -> RewardReceipts.Action.RESUME_TUNNEL;
                 case CRUSH -> RewardReceipts.Action.RESUME_CRUSH;
@@ -22,6 +23,10 @@ record MachineStamp(Bank bank,BeltStamp ticket) {
         Bank(String tag){this.tag=tag;}
         boolean matches(CompoundTag data,int slots,int index,CompoundTag actual){
             if(index<0||index>=slots||slots>64||actual.isEmpty())return false;
+            if(this==BASIN_SIDE){
+                var list=data.getList(tag,Tag.TAG_COMPOUND);
+                return list.size()==slots&&list.getCompound(index).equals(actual);
+            }
             var buffer=data.getCompound(tag);
             if(this==TUNNEL)return slots==1&&buffer.equals(actual);
             var entries=buffer.getList("Items",Tag.TAG_COMPOUND);

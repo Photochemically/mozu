@@ -9,10 +9,14 @@ function inspect(before,after){
   const evidence=z.after.discovery,updates={},probes=[],gaps=[];
   const start=a.sideRewards?.receipts?.length||0;
   const events=d.sideRewards?.receipts||[];
-  require('./receipts.cjs').replay(d.sideRewards,d.host,null,(index,action,line,n,cost)=>{
+  require('./receipts.cjs').replay(d.sideRewards,d.host,null,(index,action,line,n,cost,sources)=>{
     if(index<start)return;
-    const row=updates[line.root]??={direct:0,pickup:0,known36:0,unknown:0};
+    const row=updates[sources?'mixed':line.root]??={direct:0,pickup:0,known36:0,unknown:0};
     row[action==='STORE'?'direct':'pickup']+=n;
+    if(sources)for(const src of sources){
+      const byOrigin=row.byOrigin??={};
+      byOrigin[src.origin]=(byOrigin[src.origin]||0)+src.value36;
+    }
     if(line.unit)row.known36+=cost;
     else row.unknown+=n;
   });

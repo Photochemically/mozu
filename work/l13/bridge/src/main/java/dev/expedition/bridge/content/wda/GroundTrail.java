@@ -66,12 +66,12 @@ final class GroundTrail {
                 && event.intake()!=null && event.intake().before()==1 && event.intake().host().equals(g.host));
         handoffs.remove(m.from);
         if(event.action()==Action.DISPATCH){
-            bind(g);entities.remove(g.uuid);transit.add(g.number);
+            bind(g);entities.remove(g.uuid);transit.put(g.number,Action.DISPATCH);
         }
     }
-    private final Set<Integer> transit=new HashSet<>();
-    Ground onBelt(int number){return transit.contains(number)?bundles.get(number):null;}
-    boolean travelling(int number){return transit.contains(number);}
+    private final Map<Integer,Action> transit=new HashMap<>();
+    Ground onBelt(int number){return transit.containsKey(number)?bundles.get(number):null;}
+    boolean travelling(int number){return transit.containsKey(number);}
     private final Set<UUID> used=new HashSet<>();
     GroundTrail(RewardReceipts book){this.book=book;}
     private static void check(boolean ok){if(!ok)throw new IllegalArgumentException("Unproven ground transfer");}
@@ -97,6 +97,46 @@ final class GroundTrail {
     private Ground get(int id){
         var g=bundles.get(id);check(id==0 || g!=null);return g;
     }
+    private Ground single(int bundle,String host){
+        var g=onBelt(bundle);
+        check(g!=null&&g.host.equals(host)&&g.plain==0&&g.refs.size()==1);
+        return g;
+    }
+    private void mix(Event e,Ground anchor){
+        var plan=MixPlan.read(e.identity());var m=e.motion();
+        check(plan.inputs().get(0).bundle()==m.from&&plan.inputs().get(0).units()==m.count);
+        if(e.action()==Action.STACK_GRIND)check(plan.inputs().size()==1&&m.count==1);
+        var inputs=new ArrayList<Ground>();var previous=new ArrayList<Ground>();
+        boolean basin=e.action()==Action.MIX;
+        for(var d:plan.inputs()){
+            var g=single(d.bundle(),m.host);
+            var location=transit.get(d.bundle());
+            check(location==Action.FEED||location==(basin?Action.BASIN:Action.MILL)
+                    ||location==(basin?Action.RESUME_BASIN:Action.RESUME_MILL));
+            check(count(g)>=d.units()&&count(g)<=64);inputs.add(g);
+        }
+        for(int i=0;i<plan.prior().size();i++){
+            int id=plan.prior().get(i);
+            var before=id==0?null:single(id,m.host);
+            if(before!=null){
+                var location=transit.get(id);
+                check(basin?location==Action.MIX||location==Action.RESUME_BASIN
+                        :location==Action.GRIND||location==Action.STACK_GRIND||location==Action.RESUME_MILL);
+            }
+            var p=plan.outputs().products().get(i);
+            check(before==null||before.identity.equals(p.item())&&count(before)+p.count()<=64);
+            previous.add(before);
+        }
+        book.blend(e.ref(),plan,inputs,previous);
+        for(var g:inputs)if(count(g)==0)remove(g);
+        for(var g:previous)if(g!=null)remove(g);
+        for(int i=0;i<previous.size();i++){
+            int id=YieldPlan.branch(m.into,i);
+            var ref=new Ref(e.ref().sample(),e.ref().slot(),id);
+            var g=new Ground(id,anchor.uuid,m.host,plan.outputs().products().get(i).item().copy(),List.of(ref),0,true);
+            bundles.put(id,g);transit.put(id,e.action());lines.put(ref,g);
+        }
+    }
     // Each successful handoff consumes its previous belt number. A split
     // keeps that number only for the unmodified remainder. No unit gain.
     void change(Event e){
@@ -104,6 +144,11 @@ final class GroundTrail {
         check(old!=null && old.ref().equals(e.ref()) && old.host.equals(m.host)
                 && m.into==book.size()+1 && !bundles.containsKey(m.into)
                 && count(old)==m.count+m.base);
+        if(e.action()==Action.MIX||e.action()==Action.STACK_GRIND){mix(e,old);return;}
+        if(e.action()==Action.RESUME_BASIN)check(switch(transit.get(m.from)){
+            case MIX,BASIN,FEED,RESUME_BASIN -> true;
+            default -> false;
+        });
         var refs=old.refs;
         var item=old.identity;
         if(e.action()==Action.YIELD || e.action()==Action.GRIND){
@@ -115,7 +160,7 @@ final class GroundTrail {
                 int id=YieldPlan.branch(m.into,i);
                 var ref=new Ref(e.ref().sample(),e.ref().slot(),id);
                 var product=new Ground(id,old.uuid,old.host,plan.products().get(i).item().copy(),List.of(ref),0,true);
-                bundles.put(id,product);transit.add(id);lines.put(ref,product);
+                bundles.put(id,product);transit.put(id,e.action());lines.put(ref,product);
             }
             return;
         }
@@ -135,7 +180,7 @@ final class GroundTrail {
         }else check((e.action()==Action.SWITCH || e.action()==Action.FEED || e.action().reattaches()) && m.base==0);
         if(m.base==0)remove(old);
         var next=new Ground(m.into,old.uuid,old.host,item.copy(),refs,old.plain,true);
-        bundles.put(m.into,next);transit.add(m.into);
+        bundles.put(m.into,next);transit.put(m.into,e.action());
         for(var r:refs)lines.put(r,next);
     }
     void move(Event e){
@@ -143,19 +188,19 @@ final class GroundTrail {
         var g=dst!=null?dst:src;
         check(g.ref().equals(e.ref()) && (src==null || count(src)==p.count)
                 && (dst==null || count(dst)==p.base));
-        if(e.action()==Action.BELT || e.action()==Action.SAW || e.action()==Action.CRUSH || e.action()==Action.MILL || e.action()==Action.EJECT){
+        if(e.action()==Action.BELT || e.action()==Action.BASIN || e.action()==Action.SAW || e.action()==Action.CRUSH || e.action()==Action.MILL || e.action()==Action.EJECT){
             check(src!=null && dst==null && p.base==0 && src.host.equals(p.host));
             if(e.action()!=Action.EJECT){
-                check(!transit.contains(src.number) && entities.get(src.uuid)==src);
-                transit.add(src.number);entities.remove(src.uuid);
+                check(!transit.containsKey(src.number) && entities.get(src.uuid)==src);
+                transit.put(src.number,e.action());entities.remove(src.uuid);
             }else{
-                check(transit.contains(src.number) && !used.contains(e.entity()));
+                check(transit.containsKey(src.number) && !used.contains(e.entity()));
                 remove(src);
                 bind(new Ground(src.number,e.entity(),src.host,src.identity,src.refs,src.plain,true));
             }
             return;
         }
-        check(!transit.contains(p.from) && !transit.contains(p.into));
+        check(!transit.containsKey(p.from) && !transit.containsKey(p.into));
         if(e.action()==Action.TRAVEL){
             check(src!=null && dst==null && p.base==0 && !src.host.equals(p.host)
                     && (e.entity().equals(src.uuid)||!used.contains(e.entity())));
@@ -185,9 +230,16 @@ final class GroundTrail {
         var ref=e.ref();int tracked=e.amount();boolean review=e.action()==Action.REVIEW;
         var g=lines.get(ref);
         if(g==null){check(review);return List.of(new Part(ref,0));}
-        boolean belt=e.action()==Action.BELT_FUNNEL || e.action()==Action.COLLECT;
+        boolean belt=e.action()==Action.BELT_FUNNEL || e.action()==Action.COLLECT || e.action()==Action.PULL || e.action()==Action.SPOUT;
+        if(e.action()==Action.SPOUT)check(g.plain==0&&g.refs.size()==1
+                &&(transit.get(g.number)==Action.MIX||transit.get(g.number)==Action.RESUME_BASIN));
+        if(e.action()==Action.PULL)check(g.plain==0&&e.intake()!=null&&e.amount()==1&&transit.containsKey(g.number)
+                &&switch(transit.get(g.number)){
+                    case BASIN,MIX,MILL,GRIND,STACK_GRIND,FEED,SAW,CRUSH,YIELD,RESUME_BASIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW -> true;
+                    default -> false;
+                });
         if(e.action()==Action.COLLECT)check(g.plain==0 && e.intake()!=null && e.intake().left==0);
-        check(g.ref().equals(ref) && (review || belt==transit.contains(g.number)));
+        check(g.ref().equals(ref) && (review || belt==transit.containsKey(g.number)));
         var intake=e.intake();
         if(intake!=null){
             check(intake.before==count(g) && intake.host.equals(g.host)
@@ -205,10 +257,11 @@ final class GroundTrail {
         }
         if(e.action()==Action.HOPPER && g.plain==0 && available==1 && g.refs.size()==1)
             handoffs.put(book.size()+1,g);
+        var location=transit.get(g.number);
         remove(g);
         if(!rest.isEmpty()){
             bind(new Ground(g.number,g.uuid,g.host,g.identity,List.copyOf(rest),0,g.routed || intake!=null));
-            if(belt){transit.add(g.number);entities.remove(g.uuid);}
+            if(belt){transit.put(g.number,location);entities.remove(g.uuid);}
         }
         return List.copyOf(out);
     }

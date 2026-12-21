@@ -48,6 +48,9 @@ test('多来源分摊分开保留豁免属性和余数，分批接收总额守�
     assert.equal(taken.filter(r=>r.exempt).reduce((s,r)=>s+r.value,0),7);
     assert.equal(taken.filter(r=>!r.exempt).reduce((s,r)=>s+r.value,0),n);
     assert.equal(lot.total36,n+7);
+    assert.equal(lot.products[0].shares.reduce((s,r)=>s+r.value,0),Math.floor((n+7)*3/7));
+    for(const p of lot.products)assert.equal(portions(p,0,1).reduce((s,r)=>s+r.value,0),
+      Math.floor(p.shares.reduce((s,r)=>s+r.value,0)/p.units));
   }
 });
 test('混料审查拒绝模拟、冲突槽、缺价、缺证、流体、原有库存和溢出',()=>{
@@ -56,5 +59,22 @@ test('混料审查拒绝模拟、冲突槽、缺价、缺证、流体、原有�
     x=>x.outputs[0].before=1,x=>x.outputs[1].after=3,x=>x.inputs[0].fluid='minecraft:water',
     x=>{x.inputs[0].direct=true;delete x.inputs[0].basis36;x.inputs[0].item='fixture:unknown'}]){
     const data=example();mutate(data);assert.throws(()=>audit(data));
+  }
+});
+
+test('蓝白染料来自两组考古种子，原版无序配方每组产两件淡蓝染料',()=>{
+  const mc=openMc(),root='minecraft:archaeology/trail_ruins_common';
+  const pool=JSON.parse(mc.read('data/minecraft/loot_tables/archaeology/trail_ruins_common.json')).pools[0];
+  const choices=pool.entries.flatMap(e=>Array(e.weight||1).fill(e.name));
+  const recipe=JSON.parse(mc.read('data/minecraft/recipes/light_blue_dye_from_blue_white_dye.json'));
+  assert.equal(recipe.type,'minecraft:crafting_shapeless');
+  assert.deepEqual(recipe.ingredients.map(x=>x.item).sort(),['minecraft:blue_dye','minecraft:white_dye']);
+  assert.deepEqual(recipe.result,{item:'minecraft:light_blue_dye',count:2});
+  for(const [id,seeds] of [['minecraft:blue_dye',[2n,28n]],['minecraft:white_dye',[4n,5n]]]){
+    assert.equal(tables[root].entries[id].unit36,18);
+    for(const seed of seeds){
+      const next=((seed^25214903917n)*25214903917n+11n)&((1n<<48n)-1n);
+      assert.equal(choices[Number(next>>17n)%choices.length],id);
+    }
   }
 });

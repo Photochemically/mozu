@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-21",
+  "base": "2155a99701b4a9e549ad9dc1ed4a2adb5d5e3040",
+  "scope": "B4 basin inputs, mixed origins, output merges, hopper extraction, overflow and machine resume",
+  "environment": "Minecraft 1.20.1, Forge 47.4.10, Create 6.0.8, JDK 17, offline",
+  "gameStarted": false,
+  "installed": false,
+  "runtimeVerified": false,
+  "java": {
+    "tasks": "build verifyB4Receipts verifyTechSupplies verifyJei --continue",
+    "classes": 238,
+    "tests": 1466,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": [
+      "named",
+      "SRG",
+      "Create basin apply, accept, entry, player take, overflow, save/read/tick and Forge hopper extraction",
+      "JEI absent, client, only, server"
+    ]
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "firstRun": {
+      "files": 29,
+      "tests": 278,
+      "passed": 278,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "afterCascadeAndDryRunAlignment": {
+      "folders": [
+        "buildings",
+        "exterior"
+      ],
+      "files": 7,
+      "tests": 88,
+      "passed": 88,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2411445,
+    "sha256": "571430eefc1a672e3ed4ddbe0d921dc1a0871288ded55f71617fc488bb58e7c9",
+    "includesTestPack": false
+  },
+  "synthetic": {
+    "source36": [
+      18,
+      18,
+      18,
+      18
+    ],
+    "cycles": 2,
+    "output": "minecraft:light_blue_dye",
+    "merged": 4,
+    "device": {
+      "units": 1,
+      "value36": 18,
+      "byOrigin": [
+        4,
+        4,
+        5,
+        5
+      ]
+    },
+    "player": {
+      "units": 3,
+      "value36": 54,
+      "byOrigin": [
+        14,
+        14,
+        13,
+        13
+      ]
+    },
+    "repeatedGains": 0,
+    "cascade": {
+      "transfer36": 0,
+      "eligible36": [
+        1080,
+        360
+      ],
+      "protected36": 100
+    },
+    "correction": "Earlier fixture credited 56 instead of 54. Round the aggregate interval first and apportion both endpoints by numeric source and slot.",
+    "rejected": [
+      "Missing pause",
+      "Belt or mill recovery instead of basin",
+      "Missing prior product",
+      "Unrelated machine input",
+      "Excess withdrawal"
+    ]
+  },
+  "additionalOfflineCheck": {
+    "method": "divide: deterministic LCG, 1-64 origins, zero and positive costs, 1-1024 outputs, reversed input maps, non-negative entries, source and shipment conservation",
+    "seed": 20261221,
+    "batches": 2048,
+    "intervals": 33086
+  },
+  "legacy": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "remaining": [
+    "Physical machine and hopper timing, overflow routing, save order and multiplayer",
+    "Untracked input blends, fluids, secondary logistics after hopper collection and unsupported item handlers"
+  ]
+}

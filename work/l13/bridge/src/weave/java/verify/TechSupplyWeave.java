@@ -581,7 +581,17 @@ final class TechSupplyWeave {
     private static void verifyFreight(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {
         String belt="com.simibubi.create.content.kinetics.belt.";
+        String basin="com.simibubi.create.content.processing.basin.Basin";
         String[][] paths={
+            {basin+"Recipe","apply","beforeRecipe","extractItem","extractItem","rollResults","acceptOutputs","recipeResult"},
+            {basin+"BlockEntity","acceptOutputs","acceptOutputsInner","forbidInsertion","acceptedOutputs"},
+            {basin+"BlockEntity","write","serializeNBT","serializeNBT","saveMachine"},
+            {basin+"BlockEntity","read","deserializeNBT","deserializeNBT","readMachine"},
+            {basin+"BlockEntity","tick","resumeMachine"},
+            {basin+"BlockEntity","tryClearingSpoutputOverflow","beforeSpout","insertItemStacked","insertItemStacked","afterSpout"},
+            {basin+"Block","lambda$updateEntityAfterFallOn$3","enterBasin","insertItem","m_146870_","enteredBasin"},
+            {basin+"Block","lambda$use$2","beforeTake","m_150079_","setStackInSlot","onEmptied","afterTake"},
+            {"net.minecraftforge.items.VanillaInventoryCodeHooks","lambda$extractHook$0","beforePull","extractItem","extractItem","m_6836_","afterPull"},
             {"net.minecraftforge.items.VanillaInventoryCodeHooks","lambda$insertHook$2","beforeDispatch","putStackInInventoryAllSlots","afterDispatch"},
             {"net.minecraftforge.items.VanillaInventoryCodeHooks","putStackInInventoryAllSlots","bindDispatch","insertStack"},
             {"com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity","setStackToDistribute","sendData","loaded"},
@@ -633,10 +643,11 @@ final class TechSupplyWeave {
                 nodes.put(name,node);
                 int linked=0;
                 for(var method:node.methods)for(var ins:method.instructions)
-                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")))linked++;
+                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")||call.owner.endsWith("/BasinFreight")))linked++;
                 if(linked==0)throw new AssertionError("Missing handoff "+name);
             }
-            var m=node.methods.stream().filter(f->f.name.equals(path[1])).findFirst().orElseThrow();
+            var m=node.methods.stream().filter(f->f.name.equals(path[1])
+                    &&(!name.equals(basin+"Recipe")||f.desc.endsWith("Recipe;Z)Z"))).findFirst().orElseThrow();
             new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,m);
             // A server save/read may return before the final packet branch.
             // Verify every return in the transformed method, not just one name.
@@ -712,7 +723,7 @@ final class TechSupplyWeave {
             }
         }
         if(!removed)throw new AssertionError("Missing source departure");
-        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, four machine buffers, belt funnel, ground funnel and IE real insertion");
+        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, five machine buffers, basin mix and hopper extraction, side output, belt funnel, ground funnel and IE real insertion");
     }
     private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {

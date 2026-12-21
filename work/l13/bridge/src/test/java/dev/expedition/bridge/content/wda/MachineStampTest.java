@@ -50,10 +50,27 @@ class MachineStampTest {
     }
     @Test void machineRecoveryCannotMasqueradeAsBeltOrPlayerPayment(){
         assertEquals(MILL_IN.resume(),MILL_OUT.resume());
-        var paths=Set.of(MILL_OUT.resume(),SAW.resume(),TUNNEL.resume(),CRUSH.resume());
-        assertEquals(4,paths.size());assertFalse(paths.contains(RewardReceipts.Action.REJOIN));
+        assertEquals(BASIN_IN.resume(),BASIN_OUT.resume());
+        assertEquals(BASIN_OUT.resume(),BASIN_SIDE.resume());
+        var paths=Set.of(MILL_OUT.resume(),SAW.resume(),TUNNEL.resume(),CRUSH.resume(),BASIN_OUT.resume());
+        assertEquals(5,paths.size());assertFalse(paths.contains(RewardReceipts.Action.REJOIN));
         for(var action:paths)assertTrue(action.reattaches());
         assertFalse(RewardReceipts.Action.COLLECT.reattaches());
+    }
+    @Test void basinSideIsAnOrderedListNotAnInputOrOutputSlot(){
+        var n=new CompoundTag();var a=GroundTrailTest.product("minecraft:blue_dye");
+        var b=GroundTrailTest.product("minecraft:white_dye");
+        n.put("Overflow",list(a,b));
+        assertTrue(BASIN_SIDE.matches(n,2,1,b));
+        assertFalse(BASIN_SIDE.matches(n,1,0,a));
+        assertFalse(BASIN_SIDE.matches(n,2,0,b));
+        assertFalse(BASIN_OUT.matches(n,2,1,b));
+        var slot=a.copy();slot.putInt("Slot",0);
+        var items=new CompoundTag();items.putInt("Size",9);items.put("Items",list(slot));n.put("InputItems",items);
+        assertTrue(BASIN_IN.matches(n,9,0,a));assertFalse(BASIN_OUT.matches(n,9,0,a));
+        n.put("OutputItems",items);assertTrue(BASIN_OUT.matches(n,9,0,a));
+        assertEquals(3,MachineStamp.read(list(proof(BASIN_IN,0,1),proof(BASIN_OUT,0,2),proof(BASIN_SIDE,0,3)),
+                Set.of(BASIN_IN,BASIN_OUT,BASIN_SIDE)).size());
     }
     @Test void tunnelHasOneRawStackInsteadOfAForgeSlot(){
         var n=new CompoundTag();var stack=GroundTrailTest.product("minecraft:clay");

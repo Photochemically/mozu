@@ -6,13 +6,13 @@ const {compare}=require('../exterior/verify.cjs'),{replay}=require('./receipts.c
 function trace(rewards,host,start,path){
   const events=rewards?.receipts||[];
   assert(Number.isSafeInteger(start)&&start>=0&&start<=events.length);
-  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|DISPATCH|SWITCH|PROCESS|SAW|CRUSH|MILL|GRIND|FEED|DIVERT|YIELD|REJOIN|RESUME_MILL|RESUME_CRUSH|RESUME_SAW|RESUME_TUNNEL),){0,16}(?:PICKUP|COLLECT|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER)$/.test(path),
-    '终点须为 PICKUP、COLLECT、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、DISPATCH、BELT、SWITCH、PROCESS、SAW、CRUSH、MILL、GRIND、FEED、DIVERT、YIELD、REJOIN、RESUME_MILL、RESUME_CRUSH、RESUME_SAW、RESUME_TUNNEL 或 EJECT');
+  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|DISPATCH|SWITCH|PROCESS|SAW|CRUSH|MILL|GRIND|FEED|DIVERT|YIELD|REJOIN|RESUME_MILL|RESUME_CRUSH|RESUME_SAW|RESUME_TUNNEL|BASIN|MIX|STACK_GRIND|RESUME_BASIN),){0,16}(?:PICKUP|COLLECT|PULL|SPOUT|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER)$/.test(path),
+    '终点须为 PICKUP、COLLECT、PULL、SPOUT、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、DISPATCH、BELT、SWITCH、PROCESS、SAW、CRUSH、MILL、GRIND、FEED、DIVERT、YIELD、REJOIN、RESUME_MILL、RESUME_CRUSH、RESUME_SAW、RESUME_TUNNEL、BASIN、MIX、STACK_GRIND、RESUME_BASIN 或 EJECT');
   const steps=path.split(','),offset=new Map(events.map((e,i)=>[e,i]));
   const progress=new Map(),seen={},locations={};
   let arrivals=0,amount=0,unpriced=0,value36=0;
   const sources=new Set(),material=new Map(),destinations=new Map();
-  replay(rewards,host,(e,lines,parts,parent,costs,product,inputs)=>{
+  replay(rewards,host,(e,lines,parts,parent,costs,product,inputs,originRows)=>{
     if(parent)for(const k of lines)if(product||material.has(parent))material.set(k,product||material.get(parent));
     // Keep the actual final item separate from the priced source. Never use
     // another line's transformation in the same interval to name a delivery.
@@ -29,14 +29,20 @@ function trace(rewards,host,start,path){
       if(!parts){progress.set(k,n+1);continue}
       const part=parts[i],source=rewards.samples[part.sample-1];
       const item=source.items[part.slot];
-      const from=item.item,to=material.get(k)||from,recipient=e.actor?'player-'+e.actor:e.action;
-      const id=[source.root,from,to,recipient,e.intake.host].join('|');
-      if(!destinations.has(id))destinations.set(id,{root:source.root,from,to,recipient,
+      const mix=originRows?.[i],from=mix?'mixed':item.item,root=mix?'mixed':source.root;
+      const to=material.get(k)||from,recipient=e.actor?'player-'+e.actor:e.action;
+      const id=[root,from,to,recipient,e.intake.host].join('|');
+      if(!destinations.has(id))destinations.set(id,{root,from,to,recipient,
         host:e.intake.host,amount:0,source36:0,unknown:0});
       const dest=destinations.get(id);dest.amount+=part.amount;
       if(item.unit36)dest.source36+=costs[i];
       else dest.unknown+=part.amount;
-      matched=true;amount+=part.amount;sources.add(source.root);
+      matched=true;amount+=part.amount;
+      if(mix)for(const row of mix){
+        sources.add(row.root);
+        const result=(dest.byOrigin??={})[row.origin]??={root:row.root,item:row.item,value36:0};
+        result.value36+=row.value36;
+      }else sources.add(source.root);
       locations[e.intake.host]=(locations[e.intake.host]||0)+part.amount;
       if(item.unit36)value36+=costs[i];
       else unpriced+=part.amount;

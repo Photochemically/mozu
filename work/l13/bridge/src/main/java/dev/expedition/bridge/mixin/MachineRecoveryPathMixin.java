@@ -11,8 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets={"com.simibubi.create.content.kinetics.saw.SawBlockEntity",
         "com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity",
         "com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity",
+        "com.simibubi.create.content.processing.basin.BasinBlockEntity",
         "com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity"},remap=false)
-public abstract class MachineRecoveryPathMixin {
+public abstract class MachineRecoveryPathMixin implements dev.expedition.bridge.content.wda.BasinFreight.Machine {
     @Unique private MachineRecovery expedition$pendingMachine;
 
     @Inject(remap=false,method="write",at=@At("RETURN"),require=1,allow=2)

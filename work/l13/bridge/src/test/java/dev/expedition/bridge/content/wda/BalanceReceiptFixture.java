@@ -140,9 +140,54 @@ public final class BalanceReceiptFixture {
         var again=DiscoveryJournal.load(db.save(new CompoundTag())).unfinished();again.reconcile(loaded);
         assertEquals(book.report(),again.rewards.receipts.report());
         Files.writeString(dir.resolve("split-reloaded.json"),export(again,loaded));
+        basin(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         machines(dir,again,loaded,fixture.me,fixture.friend);
         guarded(dir,3);
         guarded(Files.createDirectories(dir.resolve("opening")),4);
+    }
+    // Mirror the two shapeless rolls in the field protocol. No Create or world is booted here.
+    private static void basin(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID me) throws IOException {
+        run.reconcile(ledger);run.resume();
+        var book=run.rewards.receipts;
+        String root="minecraft:archaeology/trail_ruins_common";
+        int prior=0;
+        for(int round=0;round<2;round++){
+            var debits=new java.util.ArrayList<MixPlan.Debit>();
+            for(String item:java.util.List.of("minecraft:blue_dye","minecraft:white_dye")){
+                var data=java.util.List.of(new SideRewards.Line(item,1,SideRewards.base(root,item),false));
+                int p=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,java.util.UUID.randomUUID()));
+                int sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,p,0,null));
+                var ref=new RewardReceipts.Ref(sample,0);
+                book.add(RewardReceiptTest.ground(ref,item,java.util.UUID.randomUUID()));
+                int id=book.size();
+                book.add(GroundTrailTest.travelBelt(ref,RewardReceipts.Action.BASIN,id,0,1,0,null));
+                debits.add(new MixPlan.Debit(id,1));
+            }
+            var output=new YieldPlan(java.util.List.of(new YieldPlan.Output(GroundTrailTest.product("minecraft:light_blue_dye"),2)));
+            var mix=new MixPlan(debits,output,java.util.List.of(prior));
+            int first=debits.get(0).bundle();
+            prior=book.size()+1;
+            book.add(GroundTrailTest.travelBelt(book.trail.onBelt(first).ref(),RewardReceipts.Action.MIX,first,prior,1,0,mix.save()));
+        }
+        var stack=book.trail.onBelt(prior);
+        assertEquals(4,book.trail.count(stack));
+        var ticket=new BeltStamp(run.id,run.epoch(),run.host,400,0,prior,book.size(),stack.ref(),4);
+        var tags=new net.minecraft.nbt.ListTag();
+        tags.add(new MachineStamp(MachineStamp.Bank.BASIN_OUT,ticket).save());
+        run.pause();Files.writeString(dir.resolve("basin-paused.json"),export(run,ledger));
+        var next=BuildingDiscovery.restore(run.checkpoint());next.reconcile(ledger);next.resume();
+        var r=next.rewards.receipts;
+        var stamp=MachineStamp.read(tags,java.util.Set.of(MachineStamp.Bank.BASIN_OUT)).get(0);
+        var live=stamp.ticket().consume(next,next.host,400,218,stamp.bank().resume());assertNotNull(live);
+        assertNull(stamp.ticket().consume(next,next.host,400,219,stamp.bank().resume()));
+        r.withdraw(live,new GroundTrail.Intake(run.host,4,3,1),RewardReceipts.Action.PULL,null,220);
+        assertEquals(735,r.earned(me,0,r.size()));
+        r.withdraw(r.trail.onBelt(live.number()),new GroundTrail.Intake(run.host,3,0,3),RewardReceipts.Action.COLLECT,me,221);
+        assertEquals(789,r.earned(me,0,r.size()));
+        Files.writeString(dir.resolve("basin-paid.json"),export(next,ledger));
+        next.pause();var reload=BuildingDiscovery.restore(next.checkpoint());reload.reconcile(ledger);
+        assertEquals(r.report(),reload.rewards.receipts.report());
+        Files.writeString(dir.resolve("basin-reloaded.json"),export(reload,ledger));
     }
     private static void machines(Path dir,BuildingDiscovery run,ExteriorLedger ledger,
                                  java.util.UUID me,java.util.UUID friend) throws IOException {
