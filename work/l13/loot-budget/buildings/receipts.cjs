@@ -3,10 +3,15 @@
 const assert=require('node:assert/strict');
 const {tables}=require('../../bridge/src/main/resources/b4/side-rewards-v1.json');
 const own=Object.hasOwn;
+const scale=require('../../bridge/src/main/resources/b4/supplements-v2.json');
+function allowance(grade,earned,prior){
+  const cap=grade===0?864:scale.byGrade[grade-1]*36;
+  return Math.max(0,cap-prior-Math.max(0,earned-432));
+}
 const uint=(x,max=Number.MAX_SAFE_INTEGER,min=0)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max,'到账字段超界');
 const keys=(o,names)=>assert.deepEqual(Object.keys(o).sort(),names.sort(),'到账字段缺失或含多余信息');
 const protectedKinds=new Set(['guide','award','starter']);
-function replay(rewards){
+function replay(rewards,host='minecraft:overworld',observe){
   const events=rewards?.receipts??[];
   assert(Array.isArray(events)&&events.length<=4096);
   if(rewards&&own(rewards,'receipts'))assert(events.length>0);
@@ -17,16 +22,20 @@ function replay(rewards){
     const kind=tables[s.root].kind,personal=protectedKinds.has(kind);
     if(!((personal||kind==='gift')&&s.stage==='GENERATED'||kind==='brush'&&s.stage==='SPAWNED'))continue;
     for(const [slot,item] of s.items.entries())lines.set((index+1)+'/'+slot,
-      {personal,kind,remaining:item.count,unit:item.unit36,ground:false,direct:false,closed:false});
+      {sample:index+1,slot,root:s.root,item:item.item,personal,kind,remaining:item.count,unit:item.unit36,ground:false,direct:false,closed:false});
   }
+  const physical=require('./ground.cjs').trail(lines,host,observe);
   for(const [index,e] of events.entries()){
     const {sample,slot,amount,actor,action,window}=e;
     const gain=action==='STORE'||action==='PICKUP',user=gain||action==='FULL';
-    keys(e,['sample','slot','amount','action','window',...(user?['actor']:[])]);
+    const motion=action==='MERGE'||action==='TRAVEL',device=action==='HOPPER'||action==='CART';
+    const taking=device||action==='PICKUP'||action==='REVIEW';
+    keys(e,['sample','slot','amount','action','window',...(user?['actor']:[]),...(motion?['motion']:[]),
+      ...(taking&&own(e,'parts')?['parts']:[]),...(taking&&action!=='REVIEW'&&own(e,'intake')?['intake']:[])]);
     uint(sample,256,1);uint(slot,63);uint(window,Math.floor((2**63-1)/12000));
     const line=lines.get(sample+'/'+slot);
     assert(line&&!line.closed&&line.remaining>0,'到账未关联有效来源或已结束');
-    uint(amount,gain?line.remaining:0,gain?1:0);
+    uint(amount,action==='STORE'?line.remaining:gain||device?65536:0,gain||device?1:0);
     if(user){
       uint(actor,first.size+1,1);
       if(!first.has(actor))first.set(actor,index+1);
@@ -34,26 +43,37 @@ function replay(rewards){
     switch(action){
       case 'STORE':case 'FULL':
         assert(line.personal&&!line.ground&&!line.direct,'不允许直接到账');line.direct=true;break;
-      case 'DROP':assert(!line.ground);line.ground=true;break;
-      case 'PICKUP':assert(line.ground,'无落地证据');break;
-      case 'REVIEW':line.closed=true;result.review++;break;
-      case 'REFUSED':assert(!line.ground);line.closed=true;result.refused++;break;
+      case 'DROP':assert(!line.ground);line.ground=true;physical.drop(e,index+1);continue;
+      case 'MERGE':case 'TRAVEL':physical.move(e);continue;
+      case 'PICKUP':case 'HOPPER':case 'CART':assert(line.ground,'无落地证据');break;
+      case 'REVIEW':result.review++;break;
+      case 'REFUSED':assert(!line.ground);line.closed=true;result.refused++;continue;
       default:assert.fail('未知到账动作');
     }
-    if(!gain)continue;
-    line.remaining-=amount;
-    result[action==='STORE'?'stored':'picked']+=amount;
-    const branch=result.byKind[line.kind]??={count:0,known36:0,unknown:0};
-    branch.count+=amount;
-    if(!line.unit){result.unknown+=amount;branch.unknown+=amount;continue}
-    const cost=line.unit*amount;
-    result.known36+=cost;branch.known36+=cost;
-    if(line.personal){result.protected36+=cost;continue}
-    result.eligible36+=cost;
-    const id=actor+'/'+window;
-    if(!income.has(id))income.set(id,[]);
-    income.get(id).push({index:index+1,cost});
+    if(action==='FULL')continue;
+    for(const part of taking?physical.release(e):[e]){
+      const dest=lines.get(part.sample+'/'+part.slot),n=part.amount;
+      if(action==='REVIEW'){dest.closed=true;continue}
+      dest.remaining-=n;
+      if(device){
+        physical.report[action==='HOPPER'?'hopper':'cart']+=n;
+        if(dest.unit)physical.report.device36+=n*dest.unit;else physical.report.unpricedDevice+=n;
+        continue;
+      }
+      result[action==='STORE'?'stored':'picked']+=n;
+      const branch=result.byKind[dest.kind]??={count:0,known36:0,unknown:0};
+      branch.count+=n;
+      if(!dest.unit){result.unknown+=n;branch.unknown+=n;continue}
+      const cost=dest.unit*n;
+      result.known36+=cost;branch.known36+=cost;
+      if(dest.personal){result.protected36+=cost;continue}
+      result.eligible36+=cost;
+      const id=actor+'/'+window;
+      if(!income.has(id))income.set(id,[]);
+      income.get(id).push({index:index+1,cost});
+    }
   }
+  result.ground=physical.finish();
   result.actors=first.size;
   for(const line of lines.values())if(!line.closed)result.outstanding+=line.remaining;
   function earned(q){
@@ -82,7 +102,7 @@ function integrity(snapshot){
 }
 
 function inspect(snapshot){
-  const d=snapshot.buildingDiscovery,live=replay(d?.sideRewards);
+  const d=snapshot.buildingDiscovery,live=replay(d?.sideRewards,d?.host);
   const report={};
   if(own(snapshot,'exteriorIntegrity'))report.integrity=integrity(snapshot);
   if(d?.witnessed)assert(report.integrity,'缺少现场对账');
@@ -93,8 +113,10 @@ function inspect(snapshot){
     const b=row.building;if(!b?.discovery)continue;
     const shared=own(b,'shared'),current=d?.run===b.discovery;
     if(current)assert.equal(shared,!!d.balanced,'个人限额开关与账本不一致');
-    if(runs.has(b.discovery))assert.equal(runs.get(b.discovery),shared);
-    runs.set(b.discovery,shared);
+    if(current)assert.equal(d.scale,b.scale,'分档版本与观测批次不一致');
+    const version=b.scale||Number(shared);
+    if(runs.has(b.discovery))assert.equal(runs.get(b.discovery),version,'一批中不能混用限额版本');
+    runs.set(b.discovery,version);
     if(!shared)continue;
     const grants=(row.deliveries||[]).filter(g=>g.to==='PLAYER'&&!['WAITING','DETACHED','STOPPED'].includes(g.state));
     keys(b.shared,grants.map(g=>g.key));
@@ -105,7 +127,7 @@ function inspect(snapshot){
       uint(q.earned36);uint(q.prior36,864);uint(q.sequence,2047);uint(q.room36,864);
       if(!q.actor)assert.equal(q.earned36,0);
       if(!q.sequence)assert.equal(q.prior36,0);
-      assert.equal(q.room36,Math.max(0,864-q.prior36-Math.max(0,q.earned36-432)),'个人余额与到账不符');
+      assert.equal(q.room36,allowance(b.scale?b.grade:0,q.earned36,q.prior36),'个人余额与到账不符');
       assert(g.room36<=q.room36,'超额补给');
       if(current){
         assert.equal(q.earned36,live.earned(q),'签发时点的到账金额不符');
@@ -159,4 +181,4 @@ function inspect(snapshot){
   if(d?.balanced||[...runs.values()].some(Boolean))report.personal=budget;
   return report;
 }
-module.exports={inspect,replay};
+module.exports={inspect,replay,allowance};

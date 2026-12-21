@@ -10,12 +10,14 @@ function inspect(before,after){
   const start=a.sideRewards?.receipts?.length||0;
   const events=d.sideRewards?.receipts||[];
   for(const e of events.slice(start)){
-    if(!e.amount)continue;
-    const src=d.sideRewards.samples[e.sample-1],item=src.items[e.slot];
-    const row=updates[src.root]??={direct:0,pickup:0,known36:0,unknown:0};
-    row[e.action==='STORE'?'direct':'pickup']+=e.amount;
-    if(item.unit36)row.known36+=item.unit36*e.amount;
-    else row.unknown+=e.amount;
+    if(!['PICKUP','STORE'].includes(e.action))continue;
+    for(const part of e.parts||[e]){
+      const src=d.sideRewards.samples[part.sample-1],item=src.items[part.slot];
+      const row=updates[src.root]??={direct:0,pickup:0,known36:0,unknown:0};
+      row[e.action==='STORE'?'direct':'pickup']+=part.amount;
+      if(item.unit36)row.known36+=item.unit36*part.amount;
+      else row.unknown+=part.amount;
+    }
   }
   const old=new Map(before.exteriorLoot.map(r=>[r.sample,r]));
   for(const r of after.exteriorLoot){
@@ -47,7 +49,7 @@ function inspect(before,after){
     if(!q||!next||q.window!==next.window)gaps.push('incompletePair');
     else if(!stable)gaps.push('needStableReopen');
   }
-  if(!events.some(e=>e.amount>0))gaps.push('noConfirmedGain');
+  if(!events.some(e=>e.action==='PICKUP'||e.action==='STORE'))gaps.push('noConfirmedGain');
   if(evidence.personal?.reserved36)gaps.push('sharedReservation');
   if(evidence.arrivals?.outstanding)gaps.push('unconfirmed');
   if(evidence.session.needsReview||z.missingPending)gaps.push('review');

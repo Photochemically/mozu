@@ -30,10 +30,11 @@ function batch(d){
 }
 function validate(d){
   assert(d && typeof d==='object' && !Array.isArray(d));
-  assert.deepEqual(Object.keys(d).sort(),[...counters,...(d.witnessed?['witnessed']:[]),...(d.balanced?['balanced','decisions']:[]),...(Object.hasOwn(d,'sideRewards')?['sideRewards']:[]),...(Object.hasOwn(d,'batch')?['batch']:[]),'run','host','mode','running','stopped','filter'].sort());
+  assert.deepEqual(Object.keys(d).sort(),[...counters,...(d.scale?['scale']:[]),...(d.witnessed?['witnessed']:[]),...(d.balanced?['balanced','decisions']:[]),...(Object.hasOwn(d,'sideRewards')?['sideRewards']:[]),...(Object.hasOwn(d,'batch')?['batch']:[]),'run','host','mode','running','stopped','filter'].sort());
   assert(typeof d.run==='string' && /^[a-f0-9]{16}$/.test(d.run));
   assert(['minecraft:overworld','minecraft:the_nether','minecraft:the_end'].includes(d.host));
   assert(['SURVEY','SETTLE'].includes(d.mode));
+  if(d.scale)assert(d.scale===2&&d.balanced);
   if(d.witnessed)assert(d.witnessed===true&&d.batch);
   if(d.balanced)assert(d.balanced===true&&d.witnessed&&d.mode==='SETTLE'&&d.filter==='all'
     &&Number.isInteger(d.decisions)&&d.decisions>=0&&d.decisions<=d.registered*8);
@@ -84,7 +85,7 @@ function summarize(snapshot,groups){
     out.session={...d,missingGroups,missingSites,needsReview:!!(out.rewards?.skipped||out.rewards?.rejected||out.rewards?.altered||missingGroups||d.ERROR||d.rejectedChunks||d.LIMIT)};
   }
   Object.assign(out,require('./receipts.cjs').inspect(snapshot));
-  if(out.session&&(out.integrity?.issues.length||out.arrivals?.review||out.arrivals?.refused||out.arrivals?.unknown||out.personal?.reserved36))
+  if(out.session&&(out.integrity?.issues.length||out.arrivals?.review||out.arrivals?.refused||out.arrivals?.unknown||out.arrivals?.ground?.unpricedDevice||out.personal?.reserved36))
     out.session.needsReview=true;
   return out;
 }
@@ -93,7 +94,7 @@ function transition(a,b){
   side.transition(a,b);
   if(!a.running)assert.deepEqual(b,a,'已停的自动观测仍有进展');
   if(a.balanced)assert(b.decisions>=a.decisions);
-  for(const k of ['host','mode','filter','witnessed','balanced'])assert.equal(a[k],b[k]);
+  for(const k of ['host','mode','filter','witnessed','balanced','scale'])assert.equal(a[k],b[k]);
   if(a.batch){
     assert(b.batch,'新的续办信息消失');
     for(const k of ['resumes','slices','deferrals'])assert(b.batch[k]>=a.batch[k],'续办计数回退');

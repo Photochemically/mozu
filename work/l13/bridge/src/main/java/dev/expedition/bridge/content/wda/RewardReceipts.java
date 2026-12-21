@@ -8,22 +8,37 @@ import java.util.*;
  * later pickup are three observations of one line, not three awards. */
 final class RewardReceipts {
     static final int MAX=4096;
-    enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED }
+    enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART }
     record Ref(int sample,int slot){}
-    record Event(Ref ref,Action action,int amount,long tick,UUID actor,UUID entity,CompoundTag identity){}
-    record Ground(Ref ref,CompoundTag identity){}
+    record Event(Ref ref,Action action,int amount,long tick,UUID actor,UUID entity,CompoundTag identity,
+                 GroundTrail.Motion motion,GroundTrail.Intake intake){
+        Event(Ref r,Action a,int n,long t,UUID actor,UUID id,CompoundTag stack,GroundTrail.Motion move){
+            this(r,a,n,t,actor,id,stack,move,null);
+        }
+        Event(Ref r,Action a,int n,long t,UUID actor,UUID id,CompoundTag stack){this(r,a,n,t,actor,id,stack,null);}
+    }
     private final SideRewards source;
     private final List<Event> events=new ArrayList<>();
     private final Map<Ref,Integer> delivered=new HashMap<>();
-    private final Map<UUID,Ground> drops=new HashMap<>();
+    final GroundTrail trail=new GroundTrail(this);
+    private final List<List<GroundTrail.Part>> allocations=new ArrayList<>();
     private final Set<Ref> direct=new HashSet<>(),onGround=new HashSet<>(),frozen=new HashSet<>();
     private final Map<UUID,Integer> players=new LinkedHashMap<>();
     RewardReceipts(SideRewards source){this.source=source;}
     boolean empty(){return events.isEmpty();}
     int actor(UUID id){return players.getOrDefault(id,0);}
-    Ground ground(UUID id){
-        var g=drops.get(id);
-        return g==null || frozen.contains(g.ref) || remaining(g.ref)==0?null:g;
+    GroundTrail.Ground ground(UUID id){return trail.find(id);}
+    boolean samePriceSource(Ref a,Ref b){
+        return source.sample(a.sample).root().equals(source.sample(b.sample).root()) && line(a).unit36()==line(b).unit36();
+    }
+    void withdraw(GroundTrail.Ground g,GroundTrail.Intake intake,Action action,UUID actor,long tick){
+        int physical=intake.increase();
+        check(g!=null && ground(g.uuid())==g && intake.before()==trail.count(g) && intake.host().equals(g.host())
+                && (action==Action.PICKUP || action==Action.HOPPER || action==Action.CART));
+        if(physical<trail.count(g) && !trail.homogeneous(g)){
+            add(new Event(g.ref(),Action.REVIEW,0,tick,null,null,null));return;
+        }
+        add(new Event(g.ref(),action,physical-g.plain(),tick,actor,null,null,null,intake));
     }
     private static void check(boolean ok){if(!ok)throw new IllegalArgumentException("Inconsistent delivery observation");}
     SideRewards.Line line(Ref ref){
@@ -50,9 +65,12 @@ final class RewardReceipts {
     long earned(UUID player,long window,int through){
         check(through>=0 && through<=size());
         long total=0;
-        for(var e:events.subList(0,through))if(player.equals(e.actor) && e.tick/SharedRewardLimit.TICKS==window && e.amount>0
-                && !protectedRoot(SideRewards.kind(source.sample(e.ref.sample).root())))
-            total+=Math.multiplyExact((long)e.amount,line(e.ref).unit36());
+        for(int i=0;i<through;i++){
+            var e=events.get(i);
+            if(!player.equals(e.actor) || e.tick/SharedRewardLimit.TICKS!=window || e.amount<=0)continue;
+            for(var part:allocations.get(i))if(!protectedRoot(SideRewards.kind(source.sample(part.ref().sample).root())))
+                total+=Math.multiplyExact((long)part.count(),line(part.ref()).unit36());
+        }
         return total;
     }
     void add(Event e){
@@ -65,26 +83,38 @@ final class RewardReceipts {
                 || kind.equals("gift") && s.stage()==SideRewards.Stage.GENERATED
                 || kind.equals("brush") && s.stage()==SideRewards.Stage.SPAWNED);
         boolean held=onGround.contains(ref);
-        boolean arriving=e.action==Action.STORE || e.action==Action.PICKUP;
-        check(arriving?e.amount>0 && e.amount<=room:e.amount==0);
-        check((arriving || e.action==Action.FULL)==(e.actor!=null));
-        check((e.action==Action.DROP)==(e.entity!=null) && (e.entity!=null)==(e.identity!=null));
+        boolean pickup=e.action==Action.PICKUP,device=e.action==Action.HOPPER||e.action==Action.CART;
+        boolean moving=e.action==Action.MERGE||e.action==Action.TRAVEL;
+        check(e.intake==null || pickup || device);
+        check((pickup||device||e.action==Action.STORE)?e.amount>0:e.amount==0);
+        check((pickup||e.action==Action.STORE||e.action==Action.FULL)==(e.actor!=null));
+        check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP)==(e.identity!=null)
+                && moving==(e.motion!=null));
+        List<GroundTrail.Part> parts=List.of();
         switch(e.action){
-            case STORE,FULL -> check(personal && !held && !direct.contains(ref));
-            case DROP -> check(!held && !drops.containsKey(e.entity) && e.identity.sizeInBytes()<=8192
-                    && e.identity.getString("id").equals(line(ref).item()) && e.identity.getInt("Count")==1);
-            case PICKUP -> check(held);
-            case REFUSED -> check(!held);
-            case REVIEW -> { }
+            case STORE,FULL -> {
+                check(personal && !held && !direct.contains(ref) && e.amount<=room);
+                direct.add(ref);
+                if(e.amount>0)parts=List.of(new GroundTrail.Part(ref,e.amount));
+            }
+            case DROP -> {
+                check(!held && e.identity.sizeInBytes()<=8192
+                        && e.identity.getString("id").equals(line(ref).item()) && e.identity.getInt("Count")==1);
+                trail.drop(e,source.host,events.size()+1);onGround.add(ref);
+            }
+            case PICKUP,HOPPER,CART -> {
+                check(held);parts=trail.take(e);
+            }
+            case REFUSED -> {check(!held);frozen.add(ref);}
+            case REVIEW -> {
+                parts=trail.take(e);
+                for(var part:parts)frozen.add(part.ref());
+            }
+            case MERGE,TRAVEL -> {check(held);trail.move(e);}
         }
         if(e.actor!=null)players.computeIfAbsent(e.actor,k->players.size()+1);
-        if(arriving)delivered.merge(ref,e.amount,Integer::sum);
-        switch(e.action){
-            case STORE,FULL -> direct.add(ref);
-            case DROP -> {onGround.add(ref);drops.put(e.entity,new Ground(ref,e.identity));}
-            case REVIEW,REFUSED -> frozen.add(ref);
-            default -> { }
-        }
+        for(var part:parts)if(part.count()>0)delivered.merge(part.ref(),part.count(),Integer::sum);
+        allocations.add(parts);
         events.add(e);
     }
     ListTag save(){
@@ -93,7 +123,10 @@ final class RewardReceipts {
             var n=new CompoundTag();n.putInt("Sample",e.ref.sample);n.putInt("Slot",e.ref.slot);
             n.putString("Action",e.action.name());n.putLong("Time",e.tick);n.putInt("Amount",e.amount);
             if(e.actor!=null)n.putUUID("Actor",e.actor);
-            if(e.entity!=null){n.putUUID("Drop",e.entity);n.put("Stack",e.identity.copy());}
+            if(e.entity!=null)n.putUUID("Drop",e.entity);
+            if(e.identity!=null)n.put("Stack",e.identity.copy());
+            if(e.motion!=null)n.put("Motion",e.motion.save());
+            if(e.intake!=null)n.put("Intake",e.intake.save());
             out.add(n);
         }
         return out;
@@ -104,7 +137,9 @@ final class RewardReceipts {
             var n=(CompoundTag)raw;
             add(new Event(new Ref(n.getInt("Sample"),n.getInt("Slot")),Action.valueOf(n.getString("Action")),
                     n.getInt("Amount"),n.getLong("Time"),n.hasUUID("Actor")?n.getUUID("Actor"):null,
-                    n.hasUUID("Drop")?n.getUUID("Drop"):null,n.contains("Stack")?n.getCompound("Stack").copy():null));
+                    n.hasUUID("Drop")?n.getUUID("Drop"):null,n.contains("Stack")?n.getCompound("Stack").copy():null,
+                    n.contains("Motion")?GroundTrail.Motion.read(n.getCompound("Motion")):null,
+                    n.contains("Intake")?GroundTrail.Intake.read(n.getCompound("Intake")):null));
         }
         check(save().equals(list));
     }
@@ -115,6 +150,17 @@ final class RewardReceipts {
             n.addProperty("action",e.action.name());n.addProperty("amount",e.amount);
             n.addProperty("window",e.tick/SharedRewardLimit.TICKS);
             if(e.actor!=null)n.addProperty("actor",actor(e.actor));
+            if(e.motion!=null)n.add("motion",e.motion.report());
+            if(e.intake!=null)n.add("intake",e.intake.report());
+            var parts=allocations.get(out.size());
+            if(parts.size()>1){
+                var list=new JsonArray();
+                for(var part:parts){
+                    var p=new JsonObject();p.addProperty("sample",part.ref().sample);p.addProperty("slot",part.ref().slot);
+                    p.addProperty("amount",part.count());list.add(p);
+                }
+                n.add("parts",list);
+            }
             out.add(n);
         }
         return out;

@@ -62,6 +62,7 @@ public final class NaturalBuildings {
         var next=new BuildingDiscovery(host,mode,filter);
         next.witnessed=true;
         next.balanced=op.equals("balance");
+        next.tiered=next.balanced;
         if(next.balanced && !filter.equals("all"))throw new IllegalArgumentException("个人补给限额需观测所有来源");
         db.start(next);
         current=new Session(level,next);
@@ -79,7 +80,7 @@ public final class NaturalBuildings {
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event){
         var s=current;
         if(s==null || !s.run.observing() || event.phase!=TickEvent.Phase.END || event.getServer()!=s.level.getServer())return;
-        s.run.transfers.clear();
+        s.run.transfers.clear();s.run.sensors.clear();
         var server=event.getServer();
         if(server.getLevel(s.level.dimension())!=s.level){s.run.end("dimension");return;}
         if(server.getTickCount()%100==0){
@@ -121,6 +122,13 @@ public final class NaturalBuildings {
         catch(RuntimeException | LinkageError error){s.run.reloaded(key);}
     }
 
+    // Only physical drops already attributed to this session can follow the
+    // player to another dimension. Generation and menu offers stay host-only.
+    static BuildingDiscovery tracking(ServerLevel level){
+        var s=current;
+        return s!=null && level.getServer()==s.level.getServer() && level.getServer().isSameThread()
+                && s.run.observing() && Cargo.vanilla(level.dimension().location().toString())?s.run:null;
+    }
     static BuildingDiscovery active(ServerLevel level){
         var s=current;
         return s!=null && s.level==level && s.run.observing() && level.getServer().isSameThread()?s.run:null;

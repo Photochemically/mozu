@@ -57,7 +57,7 @@ final class ExteriorLedger extends SavedData {
             if(entries.stream().allMatch(e->e.detached) || entries.stream().anyMatch(e->e.detached
                     && (e.discovery==null || !e.site.key.startsWith("b:") || !(id.startsWith("vanilla/") || id.startsWith("city/")))))
                 throw new IllegalArgumentException("Missing live witness");
-            if(entries.stream().anyMatch(e->e.balanced!=entries.get(0).balanced))
+            if(entries.stream().anyMatch(e->e.balanced!=entries.get(0).balanced || e.tiered!=entries.get(0).tiered))
                 throw new IllegalArgumentException("Mixed supplement controls");
             if((run!=null && !run.matches("[0-9a-f]{16}")) || entries.stream().anyMatch(e->!Objects.equals(run,e.discovery)))
                 throw new IllegalArgumentException("Inconsistent discovery evidence");
@@ -106,7 +106,7 @@ final class ExteriorLedger extends SavedData {
     static final class Entry {
         Pool pool;
         String discovery;
-        boolean detached,balanced;
+        boolean detached,balanced,tiered;
         // Present only for a live, synchronous write. Never restore a callback.
         private BuildingDiscovery writingRun;
         final Map<String,SharedRewardLimit> supplements=new LinkedHashMap<>();
@@ -198,6 +198,7 @@ final class ExteriorLedger extends SavedData {
                     var shared=new com.google.gson.JsonObject();
                     supplements.forEach((k,q)->shared.add(k,q.report()));
                     b.add("shared",shared);
+                    if(tiered)b.addProperty("scale",2);
                 }
                 b.addProperty("id",pool.id);b.addProperty("family",risk.family());b.addProperty("grade",risk.grade());
                 b.addProperty("floor",floor);b.addProperty("sites",pool.entries.size());b.addProperty("limit36",risk.limit36());
@@ -421,6 +422,7 @@ final class ExteriorLedger extends SavedData {
                 if(e.balanced){
                     var shared=new ListTag();e.supplements.forEach((k,q)->shared.add(q.save(k)));
                     n.put("Shared",shared);
+                    if(e.tiered)n.putInt("Scale",2);
                 }
                 n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
                 n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
@@ -432,7 +434,9 @@ final class ExteriorLedger extends SavedData {
         // Keep old ledgers readable, but do not let a pre-parcel reader silently discard escrow.
         int parcels=(int)records.values().stream().filter(e->e.parcel!=null).count();
         int shared=(int)records.values().stream().filter(e->e.balanced).count();
-        root.putInt("Version",shared>0?4:parcels>0?3:pools.isEmpty()?1:2);
+        int scaled=(int)records.values().stream().filter(e->e.tiered).count();
+        root.putInt("Version",scaled>0?5:shared>0?4:parcels>0?3:pools.isEmpty()?1:2);
+        if(scaled>0)root.putInt("ScaledCount",scaled);else root.remove("ScaledCount");
         if(shared>0)root.putInt("SharedCount",shared);else root.remove("SharedCount");
         if(parcels>0)root.putInt("ParcelCount",parcels);else root.remove("ParcelCount");
         return root;
@@ -443,9 +447,10 @@ final class ExteriorLedger extends SavedData {
         var limits=new HashMap<String,int[]>();
         int version=root.getInt("Version");
         int parcels=0;
-        if(!root.contains("Version",Tag.TAG_INT) || version<1 || version>4
-                || (version==4? !root.contains("SharedCount",Tag.TAG_INT) || root.getInt("SharedCount")<1:root.contains("SharedCount"))
-                || (version==3 || version==4 && root.contains("ParcelCount")?(!root.contains("ParcelCount",Tag.TAG_INT) || root.getInt("ParcelCount")<1):root.contains("ParcelCount"))
+        if(!root.contains("Version",Tag.TAG_INT) || version<1 || version>5
+                || (version==5? !root.contains("ScaledCount",Tag.TAG_INT) || root.getInt("ScaledCount")<1:root.contains("ScaledCount"))
+                || (version>=4? !root.contains("SharedCount",Tag.TAG_INT) || root.getInt("SharedCount")<1:root.contains("SharedCount"))
+                || (version==3 || version>=4 && root.contains("ParcelCount")?(!root.contains("ParcelCount",Tag.TAG_INT) || root.getInt("ParcelCount")<1):root.contains("ParcelCount"))
                 || !(root.get("Entries") instanceof ListTag list) || list.size()>256)
             throw new IllegalArgumentException("Invalid exterior ledger");
         var tickets=new HashSet<UUID>();
@@ -482,8 +487,13 @@ final class ExteriorLedger extends SavedData {
                     if(e.deliveries.putIfAbsent(g.offer().key(),g)!=null)throw new IllegalArgumentException("Duplicate reward");
                 }
             }
+            if(n.contains("Scale")){
+                if(version!=5 || !n.contains("Scale",Tag.TAG_INT) || n.getInt("Scale")!=2 || !n.contains("Shared"))
+                    throw new IllegalArgumentException("Unsupported supplement scale");
+                e.tiered=true;
+            }
             if(n.contains("Shared")){
-                if(version!=4)throw new IllegalArgumentException("Unexpected shared terms");
+                if(version<4)throw new IllegalArgumentException("Unexpected shared terms");
                 SharedRewardLimit.read(e,n);
             }
             if(n.contains("Detached")){
@@ -505,6 +515,8 @@ final class ExteriorLedger extends SavedData {
         }
         if(root.getInt("SharedCount")!=ledger.records.values().stream().filter(e->e.balanced).count())
             throw new IllegalArgumentException("Missing shared records");
+        if(root.getInt("ScaledCount")!=ledger.records.values().stream().filter(e->e.tiered).count())
+            throw new IllegalArgumentException("Missing scaled records");
         SharedRewardLimit.validate(ledger.records.values());
         if(parcels!=root.getInt("ParcelCount"))throw new IllegalArgumentException("Lost parcel record");
         if(version==2 && groups.isEmpty())throw new IllegalArgumentException("Missing building records");

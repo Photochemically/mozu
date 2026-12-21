@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 掉落物转移与收益校准](PROGRESS.md#b4-trail-20261221)已离线验证，未安装。下次按[实物路径](work/l13/loot-budget/buildings/REPORT.md#ground)与[分档参数](work/l13/loot-budget/buildings/REPORT.md#calibration)合测。新个人试验批次启用分档，旧账沿用签发时版本。
+
 2026-12-21 [B4 非标准奖励到账和中断复核](PROGRESS.md#b4-receipts-20261221)已离线验证，未安装。下轮沿用[低频合测步骤](work/l13/loot-budget/buildings/REPORT.md#receipts)。个人限额只在独立试验批次启用，原生奖励不回收。
 
 2026-12-21 [B4 跨卸载签发与考古估值](PROGRESS.md#b4-detached-20261221)已完成离线验证，未安装。[下一次合测](work/l13/loot-budget/buildings/REPORT.md#detached)沿用隔离命令。未签发的远端证明不会跨暂停或重启，真实奖励记录不等同于玩家入包。

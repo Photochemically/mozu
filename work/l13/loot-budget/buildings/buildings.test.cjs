@@ -437,3 +437,28 @@ test('合测工具分别核实新增实收、上限缩减、延迟扣款、稳�
   assert.equal(verify(anon).discovery.personal.unlinked,2);
   anon.exteriorLoot[0].building.shared['balance:bread'].sequence=2;assert.throws(()=>verify(anon));
 });
+
+test('新档按建筑等级重算，旧批次不得途中切换到分档限额',()=>{
+  const s=personalBatch(),v=structuredClone(s);
+  v.buildingDiscovery.scale=2;
+  for(const r of v.exteriorLoot)r.building.scale=2;
+  assert.throws(()=>verify(v));
+  const b=v.exteriorLoot[0];b.building.shared['probe:paper'].room36=144;
+  Object.assign(b.deliveries[0],{room36:144,sent:4,debit36:144});
+  assert.equal(verify(v).discovery.personal.debited36,144);
+  assert.throws(()=>compare(s,v));
+  delete v.exteriorLoot[1].building.scale;
+  assert.throws(()=>verify(v));
+});
+test('成对定向核查不把旧的拾取或已结案的路线算进下一轮',()=>{
+  const {check}=require('./route.cjs');
+  const a=personalBatch(),z=structuredClone(a),rr=z.buildingDiscovery.sideRewards;
+  rr.samples.push(structuredClone(rr.samples[0]),{...structuredClone(rr.samples[1]),parent:3});
+  const ground={sample:4,slot:0,window:2,action:'DROP',amount:0},host=z.buildingDiscovery.host;
+  rr.receipts.push(ground,{...ground,action:'HOPPER',amount:2,intake:{host,before:2,increase:2,left:0}});
+  const report=check(a,z,'HOPPER');
+  assert.deepEqual(report.gaps,[]);assert.equal(report.amount,2);
+  assert.deepEqual(check(z,z,'HOPPER').gaps,['noLinkedRoute']);
+  assert.deepEqual(check(a,z,'PICKUP').gaps,['noLinkedRoute']);
+  rr.receipts[0].window=1;assert.throws(()=>check(a,z,'HOPPER'));
+});

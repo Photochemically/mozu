@@ -38,11 +38,31 @@ class Projection {
                 price("minecraft:iron_chestplate")+ExteriorStructure.premium36(a)));
         return rows;
     }
+    // Optional pressure scenarios use the same draws, ordering and production
+    // allocation code as the control. No additional table rolls are made.
+    record Band(String name,int players,int protect,boolean stressed,int[] caps) {
+        static Band read(String line){
+            var words=line.substring(1).split(" ");
+            int[] caps=new int[5];
+            for(int i=0;i<5;i++)caps[i]=Integer.parseInt(words[i+4]);
+            return new Band(words[0],Integer.parseInt(words[1]),Integer.parseInt(words[2]),words[3].equals("1"),caps);
+        }
+    }
     static class Stats {
         long spend,bonus,asked,over,restored,blocked,wiped,skipped,peak,emptySource;
         transient boolean fullCarry;
+        transient Band band;
+        long issued,paidSites,zeroBuildings,firstPaid;
+        private static int possibleCarry(Risk risk,Share share){
+            var max=ExteriorStructure.available(risk,share,risk.limit36(),risk.dynamic36());
+            return max.total()-share.base36();
+        }
         int pass(List<List<Row>> group,List<Risk> risks,Limits pool,boolean reverse) {
-            int used=0,dynamic=0,extra=0,money=0,premium=0;
+            int used=0,dynamic=0,extra=0,money=0,premium=0,paid=0;
+            int[] personal=band==null?null:new int[band.players];
+            int pending=0;
+            if(band!=null && band.protect==2)
+                for(int i=0;i<group.size();i++)pending+=possibleCarry(risks.get(i),pool.shares().get(i));
             for(int j=0;j<group.size();j++) {
                 int i=reverse?group.size()-1-j:j;
                 var share=pool.shares().get(i);var risk=risks.get(i);
@@ -55,6 +75,22 @@ class Projection {
                 int exempt=Math.max(0,p.exempt36()-budget.total());
                 used+=p.kept36();dynamic+=result.granted36();extra+=exempt;
                 money-=p.kept36()-exempt;premium-=result.granted36();
+                if(band!=null){
+                    // This site's primary contents are already settled. Future
+                    // shares remain reserved. Instant, one-point, fully accepted
+                    // probe; no other menu additions or intervening openings.
+                    int actor=j%band.players,cap=band.caps[risk.grade()-1];
+                    int room=(band.protect==1?Math.min(share.base36(),budget.total()):budget.total())-p.kept36();
+                    if(band.protect==2){
+                        // Counterfactual only: reserve the maximum possible carry
+                        // for every unopened site before issuing any supplement.
+                        pending-=possibleCarry(risk,share);
+                        room=Math.min(room,money-pending);
+                    }
+                    int add=Math.max(0,Math.min(cap-personal[actor],room))/36*36;
+                    if(add>0){paidSites++;if(j==0)firstPaid++;}
+                    personal[actor]+=add;money-=add;used+=add;paid+=add;
+                }
                 if(money<0 || premium<0 || dynamic>pool.dynamic36() || used>pool.cap36()+extra)
                     throw new AssertionError("reserve lost");
                 for(int k=0;k<rows.size();k++) {
@@ -69,6 +105,7 @@ class Projection {
                 if(p.removed()>0 || result.downgraded()>0)skipped++;
             }
             if(money+used!=pool.cap36()+extra || dynamic+premium!=pool.dynamic36())throw new AssertionError("conservation");
+            issued+=paid;if(paid==0)zeroBuildings++;
             over+=extra;spend+=used;bonus+=dynamic;peak=Math.max(peak,used);
             return used;
         }
@@ -77,6 +114,8 @@ class Projection {
         Stats forward=new Stats(),reverse=new Stats();
         int changed,maxDelta;
         long sumDelta;
+        Pair(){}
+        Pair(Band band){forward.band=reverse.band=band;}
         void add(List<List<Row>> group,List<Risk> risks,Limits pool) {
             int a=forward.pass(group,risks,pool,false),b=reverse.pass(group,risks,pool,true);
             int diff=Math.abs(a-b);sumDelta+=diff;
@@ -87,7 +126,9 @@ class Projection {
     public static void main(String[] args) throws IOException {
         var input=new BufferedReader(new InputStreamReader(System.in));
         String line;
+        var experiments=new ArrayList<Band>();
         while((line=input.readLine())!=null) {
+            if(line.startsWith("~")){experiments.add(Band.read(line));continue;}
             if(line.startsWith("+")) {
                 String id=line.substring(1);int v=price(id);
                 if(v<=0)throw new IllegalArgumentException(id);
@@ -103,6 +144,8 @@ class Projection {
                 old.add(Objects.requireNonNull(ExteriorBudget.find(parts[0],id,id.endsWith(":chests/abandoned_mineshaft"))));
             }
             var pool=ExteriorStructure.limits(risks);long raw=0,single=0;
+            var cases=new LinkedHashMap<String,Pair>();
+            for(var band:experiments)cases.put(band.name,new Pair(band));
             var normal=new Pair();var stressed=new Pair();var full=new Pair();
             full.forward.fullCarry=full.reverse.fullCarry=true;
             for(int i=0;i<n;i++) {
@@ -114,8 +157,10 @@ class Projection {
                     before.add(rows);after.add(stress(rows,i+37*j));
                 }
                 normal.add(before,risks,pool);stressed.add(after,risks,pool);full.add(before,risks,pool);
+                for(var band:experiments)cases.get(band.name).add(band.stressed?after:before,risks,pool);
             }
             var out=new JsonObject();var gson=new Gson();
+            if(!cases.isEmpty())out.add("experiments",gson.toJsonTree(cases));
             out.addProperty("raw",raw);out.addProperty("single",single);
             out.addProperty("budget",pool.cap36());out.addProperty("dynamic",pool.dynamic36());
             out.add("baseline",gson.toJsonTree(normal));out.add("stress",gson.toJsonTree(stressed));

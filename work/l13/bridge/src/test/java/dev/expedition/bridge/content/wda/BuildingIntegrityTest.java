@@ -124,6 +124,41 @@ class BuildingIntegrityTest {
         d.resume();assertTrue(SharedRewardLimit.active(d,first));
         d.end("operator");assertFalse(SharedRewardLimit.active(d,first));
     }
+    void enableScale(){
+        d.tiered=true;first.tiered=true;second.tiered=true;
+    }
+    @Test void fiveGradesShareOneWalletWithoutBorrowingFromTheFuture(){
+        int[] expected={9,12,15,19,24};
+        for(int grade=1;grade<=5;grade++){
+            int cap=expected[grade-1]*36;
+            assertEquals(cap,SharedRewardLimit.remaining(432,0,grade));
+            assertEquals(cap-288,SharedRewardLimit.remaining(720,0,grade));
+            assertEquals(0,SharedRewardLimit.remaining(Long.MAX_VALUE,864,grade));
+        }
+        assertEquals(0,SharedRewardLimit.remaining(0,864,1));
+        assertEquals(540,SharedRewardLimit.remaining(0,324,5));
+        assertThrows(IllegalArgumentException.class,()->SharedRewardLimit.remaining(0,0,6));
+    }
+    @Test void tieredApprovalAndDeliveryStayPinnedToOriginalGradeAfterSave(){
+        enableScale();open(first);open(second);
+        var one=grant(first,"first",me,100);assertEquals(324,one.room());ledger.end(first,one,2);
+        var two=grant(second,"next",me,201);assertEquals(36,two.room());assertEquals(OpeningGrant.State.CAPPED,two.state());
+        var fresh=grant(second,"other",friend,201);assertEquals(324,fresh.room());ledger.end(second,fresh,0);
+        var n=ledger.save(new CompoundTag());assertEquals(5,n.getInt("Version"));
+        var j=journal.save(new CompoundTag());assertEquals(3,j.getInt("Version"));
+        DiscoveryJournal.load(j).unfinished().reconcile(ExteriorLedger.load(n));
+        for(String key:List.of("Scale","Grade","ScaledCount","Version")){
+            var bad=n.copy();var row=bad.getList("Entries",10).getCompound(0);
+            switch(key){
+                case "Scale" -> row.remove("Scale");
+                case "Grade" -> row.getList("Shared",10).getCompound(0).putInt("Grade",5);
+                default -> bad.remove(key);
+            }
+            assertThrows(IllegalArgumentException.class,()->ExteriorLedger.load(bad));
+        }
+        j.getCompound("Observation").remove("Scale");
+        assertThrows(IllegalArgumentException.class,()->DiscoveryJournal.load(j));
+    }
     @Test void mixedSchemaAndDamagedBudgetEvidenceCannotBeLoaded(){
         open(first);var g=grant(first,"one",me,10);ledger.end(first,g,1);
         for(String field:List.of("Shared","SharedCount","Terms","Version")){

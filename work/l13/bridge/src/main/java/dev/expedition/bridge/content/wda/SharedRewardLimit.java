@@ -6,12 +6,41 @@ import net.minecraft.nbt.*;
 import dev.expedition.bridge.content.wda.ExteriorLedger.*;
 
 /** Experimental top-up ceiling, in 1/36 point units, scoped to a single discovery and recipient. */
-record SharedRewardLimit(UUID player,long window,int evidence,int actor,long earned,int prior,int room,int sequence) {
+record SharedRewardLimit(UUID player,long window,int evidence,int actor,long earned,int prior,int room,int sequence,int grade) {
+    SharedRewardLimit(UUID player,long window,int evidence,int actor,long earned,int prior,int room,int sequence){
+        this(player,window,evidence,actor,earned,prior,room,sequence,0);
+    }
+    // Archive v2 separately from the original flat rule. Never update an issued
+    // decision by switching a data pack during play.
+    private static final class Scale {
+        static final int[] CAPS=load();
+        static int[] load(){
+            try(var in=Objects.requireNonNull(Scale.class.getResourceAsStream("/b4/supplements-v2.json"))){
+                var root=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in,
+                        java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                var values=root.getAsJsonArray("byGrade");
+                if(root.get("version").getAsInt()!=2 || root.get("windowTicks").getAsInt()!=TICKS
+                        || root.get("grace").getAsInt()!=GRACE/36 || root.get("maximum").getAsInt()!=ALLOWANCE/36
+                        || values.size()!=5)throw new IllegalArgumentException("Unknown B4 scale");
+                int[] out=new int[6];out[0]=ALLOWANCE;
+                for(int i=1;i<=5;i++){
+                    out[i]=Math.multiplyExact(values.get(i-1).getAsBigDecimal().intValueExact(),36);
+                    if(out[i]<=0 || out[i]>ALLOWANCE || i>1&&out[i]<=out[i-1])throw new IllegalArgumentException("Invalid band");
+                }
+                if(out[5]!=ALLOWANCE)throw new IllegalArgumentException("Invalid top band");
+                return out;
+            }catch(java.io.IOException ex){throw new java.io.UncheckedIOException(ex);}
+        }
+    }
+    static int ceiling(int grade){
+        if(grade<0 || grade>5)throw new IllegalArgumentException("Unsupported supplement grade");
+        return grade==0?ALLOWANCE:Scale.CAPS[grade];
+    }
     static final int TICKS=12000,ALLOWANCE=24*36,GRACE=12*36;
     private record Bucket(String run,UUID player,long window){}
     static boolean active(BuildingDiscovery d,Entry e){
         return d!=null && d.observing() && d.balanced && d.witnessed && d.mode==Mode.SETTLE
-                && e.balanced && e.mode==d.mode && d.id.equals(e.discovery) && d.host.equals(e.site.host());
+                && e.balanced && e.tiered==d.tiered && e.mode==d.mode && d.id.equals(e.discovery) && d.host.equals(e.site.host());
     }
     static SharedRewardLimit next(ExteriorLedger l,BuildingDiscovery d,Entry e,UUID player,long now){
         if(!active(d,e) || now<0)
@@ -25,7 +54,8 @@ record SharedRewardLimit(UUID player,long window,int evidence,int actor,long ear
         }
         var receipts=d.rewards.receipts;
         long earned=receipts.earned(player,window,receipts.size());
-        return new SharedRewardLimit(player,window,receipts.size(),receipts.actor(player),earned,prior,remaining(earned,prior),seq);
+        int grade=e.tiered?e.risk.grade():0;
+        return new SharedRewardLimit(player,window,receipts.size(),receipts.actor(player),earned,prior,remaining(earned,prior,grade),seq,grade);
     }
     void reconcile(RewardReceipts receipts){
         if(earned!=receipts.earned(player,window,evidence) || actor!=receipts.actorAt(player,evidence))
@@ -34,7 +64,10 @@ record SharedRewardLimit(UUID player,long window,int evidence,int actor,long ear
     static void validate(Collection<Entry> records){
         record Proof(SharedRewardLimit decision,OpeningGrant grant){}
         var buckets=new HashMap<Bucket,List<Proof>>();
+        var modes=new HashMap<String,Boolean>();
         for(var row:records){
+            if(row.tiered&&!row.balanced || row.discovery!=null && modes.computeIfAbsent(row.discovery,k->row.tiered)!=row.tiered)
+                throw new IllegalArgumentException("Mixed supplement versions");
             if(!row.balanced){
                 if(!row.supplements.isEmpty())throw new IllegalArgumentException("Unexpected supplement");
                 continue;
@@ -49,7 +82,7 @@ record SharedRewardLimit(UUID player,long window,int evidence,int actor,long ear
                 };
                 if(applied!=(q!=null))throw new IllegalArgumentException("Missing supplement decision");
                 if(q==null)continue;
-                if(g.room()>q.room)throw new IllegalArgumentException("Overdrawn grant");
+                if(q.grade!=(row.tiered?row.risk.grade():0) || g.room()>q.room)throw new IllegalArgumentException("Overdrawn grant");
                 buckets.computeIfAbsent(new Bucket(row.discovery,q.player,q.window),k->new ArrayList<>()).add(new Proof(q,g));
             }
         }
@@ -67,6 +100,7 @@ record SharedRewardLimit(UUID player,long window,int evidence,int actor,long ear
     }
     CompoundTag save(String key){
         var n=new CompoundTag();n.putString("Key",key);n.putUUID("Player",player);
+        if(grade!=0)n.putInt("Grade",grade);
         n.putLong("Window",window);n.putLong("Earned",earned);
         n.putIntArray("Terms",new int[]{evidence,actor,prior,room,sequence});return n;
     }
@@ -77,7 +111,7 @@ record SharedRewardLimit(UUID player,long window,int evidence,int actor,long ear
         for(var raw:list){
             if(!(raw instanceof CompoundTag n))throw new IllegalArgumentException("Bad shared record");
             int[] t=n.getIntArray("Terms");if(t.length!=5)throw new IllegalArgumentException("Invalid terms");
-            var q=new SharedRewardLimit(n.getUUID("Player"),n.getLong("Window"),t[0],t[1],n.getLong("Earned"),t[2],t[3],t[4]);
+            var q=new SharedRewardLimit(n.getUUID("Player"),n.getLong("Window"),t[0],t[1],n.getLong("Earned"),t[2],t[3],t[4],n.getInt("Grade"));
             String key=n.getString("Key");
             if(e.supplements.put(key,q)!=null || !q.save(key).equals(n))throw new IllegalArgumentException("Duplicate decision");
         }
@@ -87,13 +121,15 @@ record SharedRewardLimit(UUID player,long window,int evidence,int actor,long ear
         n.addProperty("earned36",earned);n.addProperty("prior36",prior);n.addProperty("room36",room);
         n.addProperty("sequence",sequence);return n;
     }
-    static int remaining(long earned,int prior){
+    static int remaining(long earned,int prior){return remaining(earned,prior,0);}
+    static int remaining(long earned,int prior,int grade){
         if(earned<0 || prior<0 || prior>ALLOWANCE)throw new IllegalArgumentException("Invalid supplement history");
-        return (int)Math.max(0,ALLOWANCE-prior-Math.max(0,earned-GRACE));
+        int cap=ceiling(grade);
+        return earned>=cap+GRACE?0:(int)Math.max(0,cap-prior-Math.max(0,earned-GRACE));
     }
     SharedRewardLimit {
         Objects.requireNonNull(player);
-        if(sequence<0 || sequence>=256*OpeningGrant.MAX || actor<0 || actor>evidence || (actor==0 && earned!=0) || window<0 || evidence<0 || evidence>RewardReceipts.MAX || room!=remaining(earned,prior))
+        if(sequence<0 || sequence>=256*OpeningGrant.MAX || actor<0 || actor>evidence || (actor==0 && earned!=0) || window<0 || evidence<0 || evidence>RewardReceipts.MAX || room!=remaining(earned,prior,grade))
             throw new IllegalArgumentException("Invalid shared reward limit");
     }
 }

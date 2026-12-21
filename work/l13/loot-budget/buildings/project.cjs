@@ -23,10 +23,15 @@ const groups={
   end:repeat(8,'end_city_treasure')
 };
 const round=n=>+n.toFixed(3);
-function calculate() {
+function calculate(experiments) {
   const model=sampler(resolved().tables);
   const ids=Object.keys(rules.unit36),index=new Map(ids.map((id,i)=>[id,i]));
   const lines=ids.map(id=>'+'+id),labels=[];
+  if(experiments)for(const [id,{players,protect=0,stress=false,caps}] of Object.entries(experiments)){
+    assert(/^[a-z0-9_]+$/.test(id)&&[1,2].includes(players));
+    assert([0,1,2].includes(protect)&&caps.length===5&&caps.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=864));
+    lines.push('~'+[id,players,protect,+stress,...caps].join(' '));
+  }
   for(const [name,members] of Object.entries(groups)){
     const sites=members.map(m=>Array.isArray(m)?m:[v+m,0]);
     labels.push({name,sites});lines.push(trials+' '+sites.length);
@@ -52,9 +57,20 @@ function calculate() {
       protectedOver:mean(f.over),emptyAfterCut:f.wiped,reverseEmptyAfterCut:r.wiped,emptyWithoutBase:f.emptySource,adjustedBoxes:f.skipped,
       ...(f.asked?{asked:mean(f.asked),approved:mean(f.bonus),restored:f.restored,blocked:f.blocked}:{})};
   }
-  return {version:1,kind:'offline_fixed_sites_full_delivery',trials,draws:labels.reduce((a,g)=>a+g.sites.length,0)*trials,
+  const result={version:1,kind:'offline_fixed_sites_full_delivery',trials,draws:labels.reduce((a,g)=>a+g.sites.length,0)*trials,
     rows:data.map((row,i)=>({...labels[i],limit:round(row.budget/36),dynamic:round(row.dynamic/36),
       raw:mean(row.raw),single:mean(row.single),baseline:pair(row.baseline),stress:pair(row.stress),fullCarry:pair(row.full)}))};
+  if(!experiments)return result;
+  assert.deepEqual(result,require(output),'原始整栋对照已改变，需先复核');
+  return Object.fromEntries(data.map((r,i)=>[labels[i].name,Object.fromEntries(Object.entries(experiments).map(([k,band])=>{
+    const x=r.experiments[k],control=band.stress?r.stress:r.baseline;
+    function impact(direction){
+      const z=x[direction],delta=z.spend-control[direction].spend;
+      return {issued:mean(z.issued),net:mean(delta),baseDisplaced:mean(z.issued-delta),
+        paidSites:z.paidSites,firstPaid:z.firstPaid,zeroBuildings:z.zeroBuildings,emptyAfterCut:z.wiped};
+    }
+    return [k,{forward:impact('forward'),reverse:impact('reverse'),meanGap:mean(x.sumDelta),maxGap:round(x.maxDelta/36)}];
+  }))]));
 }
 if(require.main===module){
   const result=calculate();

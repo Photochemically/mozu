@@ -157,6 +157,8 @@ final class TechSupplyWeave {
         var hopper=provider.getClassNode("net.minecraft.world.level.block.entity.HopperBlockEntity",false);
         verifyCompact(provider,box,hopper,unpack,named);
         if(!tx.transformClass(env,hopper.name.replace('/','.'),hopper))throw new AssertionError("Missing hopper guard");
+        verifyFlow(hopper,named?"addItem":"m_59331_","(Lnet/minecraft/world/Container;Lnet/minecraft/world/entity/item/ItemEntity;)Z",
+                "beforeIntake","collecting","afterIntake","collected");
         guard(hopper,named?"pushItemsTick":"m_155573_","expedition$deferTransfer",false);
         guard(hopper,named?"entityInside":"m_155567_","expedition$deferPickup",false);
         guard(box,unpack.name,"expedition$deferOpening",true);
@@ -422,6 +424,21 @@ final class TechSupplyWeave {
         System.out.println("Verified monster room position capture and successful spawner boundary");
     }
 
+    private static void verifyFlow(ClassNode owner,String name,String desc,String before,String start,String after,String finish)throws Exception{
+        var m=owner.methods.stream().filter(method->method.name.equals(name)&&method.desc.equals(desc)).findFirst().orElseThrow();
+        new Analyzer<BasicValue>(new BasicVerifier()).analyze(owner.name,m);
+        String path="dev/expedition/bridge/content/wda/GroundSensors";
+        delegates(owner,"expedition$"+before,start,path);delegates(owner,"expedition$"+after,finish,path);
+        int stage=0;
+        for(var ins:m.instructions)if(ins instanceof MethodInsnNode c){
+            if(c.name.endsWith("expedition$"+before)&&stage==0)stage=1;
+            else if(c.owner.equals(owner.name)&&c.getOpcode()==Opcodes.INVOKESTATIC&&stage==1)stage=2;
+            else if(c.name.endsWith("expedition$"+after)&&stage==2)stage=3;
+            else if(c.name.endsWith("expedition$"+before)||c.name.endsWith("expedition$"+after))throw new AssertionError(desc);
+        }
+        if(stage!=3)throw new AssertionError("Ground transfer ordering "+name);
+        System.out.println("Verified ground transfer "+name);
+    }
     private static void verifyReceiptPaths(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
                                            boolean named)throws Exception {
         String observer="dev/expedition/bridge/content/wda/NativeTransfers";
@@ -435,6 +452,20 @@ final class TechSupplyWeave {
             if(named && name.startsWith("net.silent"))continue;
             var node=provider.getClassNode(name,false);
             if(!tx.transformClass(env,name,node))throw new AssertionError("No receipt transformation "+name);
+            if(name.endsWith(".ItemEntity")){
+                verifyFlow(node,named?"merge":"m_32017_","(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/world/item/ItemStack;)V",
+                        "beforeMerge","merging","afterMerge","merged");
+                var travel=node.methods.stream().filter(m->m.name.equals("changeDimension") && m.desc.contains("ITeleporter;")).findFirst().orElseThrow();
+                new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,travel);
+                delegates(node,"expedition$afterTravel","travelled","dev/expedition/bridge/content/wda/GroundSensors");
+                var paths=new java.util.ArrayList<String>();
+                for(var ins:travel.instructions)if(ins instanceof MethodInsnNode call){
+                    if(call.name.equals("changeDimension") && call.getOpcode()==Opcodes.INVOKESPECIAL)paths.add("change");
+                    if(call.name.endsWith("expedition$afterTravel"))paths.add("observe");
+                    if(call.owner.equals(node.name)&&call.desc.equals("()V"))paths.add("neighbours");
+                }
+                if(!paths.equals(java.util.List.of("change","observe","neighbours")))throw new AssertionError("Item travel "+paths);
+            }
             var calls=new java.util.ArrayList<String>();var expected=new java.util.ArrayList<String>();
             for(int i=3;i<route.length;i+=2){
                 String hook="expedition$"+route[i]+suffix;

@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "windowTicks": 12000,
+  "grace": 12,
+  "maximum": 24,
+  "byGrade": [9, 12, 15, 19, 24]
+}

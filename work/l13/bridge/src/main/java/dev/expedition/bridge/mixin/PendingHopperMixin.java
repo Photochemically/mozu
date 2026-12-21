@@ -4,6 +4,10 @@ import dev.expedition.bridge.content.wda.WdaBuildQueue;
 import dev.expedition.bridge.diagnostics.WdaBuildReport.Delay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.Container;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import dev.expedition.bridge.content.wda.GroundSensors;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,5 +25,16 @@ abstract class PendingHopperMixin {
     @Inject(method={"entityInside","m_155567_"},at=@At("HEAD"),cancellable=true,require=1,allow=1,remap=false)
     private static void expedition$deferPickup(Level level,BlockPos pos,BlockState state,Entity entity,HopperBlockEntity hopper,CallbackInfo ci) {
         if(WdaBuildQueue.INSTANCE.deferInventory(level,pos,Delay.HOPPER_PICKUP))ci.cancel();
+    }
+
+    @Inject(method={"addItem(Lnet/minecraft/world/Container;Lnet/minecraft/world/entity/item/ItemEntity;)Z","m_59331_(Lnet/minecraft/world/Container;Lnet/minecraft/world/entity/item/ItemEntity;)Z"},
+            at=@At("HEAD"),require=1,allow=1,remap=false)
+    private static void expedition$beforeIntake(Container hopper,ItemEntity item,CallbackInfoReturnable<Boolean> ci){
+        GroundSensors.collecting(hopper,item);
+    }
+    @Inject(method={"addItem(Lnet/minecraft/world/Container;Lnet/minecraft/world/entity/item/ItemEntity;)Z","m_59331_(Lnet/minecraft/world/Container;Lnet/minecraft/world/entity/item/ItemEntity;)Z"},
+            at=@At("RETURN"),require=1,allow=1,remap=false)
+    private static void expedition$afterIntake(Container hopper,ItemEntity item,CallbackInfoReturnable<Boolean> ci){
+        GroundSensors.collected(hopper,item,ci.getReturnValueZ());
     }
 }

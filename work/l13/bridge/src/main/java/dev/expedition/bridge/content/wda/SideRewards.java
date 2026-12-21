@@ -18,6 +18,8 @@ final class SideRewards {
     }
     record Sample(String root,Stage stage,List<Line> items,int parent,long pos,UUID nonce) {}
     static final int EVENTS=256,STACKS=64,TOTAL=2048;
+    final String host;
+    SideRewards(String host){this.host=host;}
     final RewardReceipts receipts=new RewardReceipts(this);
     private final List<Sample> rows=new ArrayList<>();
     private final BitSet completed=new BitSet();

@@ -39,14 +39,14 @@ final class DiscoveryJournal extends SavedData {
     }
     static DiscoveryJournal load(CompoundTag n){
         var db=new DiscoveryJournal();
-        if(n.getInt("Version")!=1 && n.getInt("Version")!=2)throw new IllegalArgumentException("Unknown discovery version");
+        if(n.getInt("Version")!=1 && n.getInt("Version")!=2 && n.getInt("Version")!=3)throw new IllegalArgumentException("Unknown discovery version");
         if(n.contains("Observation"))db.start(BuildingDiscovery.restore(n.getCompound("Observation")));
         if(!db.save(new CompoundTag()).equals(n))throw new IllegalArgumentException("Invalid discovery data");
         db.setDirty(false);
         return db;
     }
     @Override public CompoundTag save(CompoundTag n){
-        n.putInt("Version",unfinished()!=null && run.witnessed?2:1);
+        n.putInt("Version",unfinished()==null?1:run.tiered?3:run.witnessed?2:1);
         if(unfinished()!=null){
             n.put("Observation",run.checkpoint());
             if(run.witnessed)n.putInt("ReceiptCount",run.rewards.receipts.size());

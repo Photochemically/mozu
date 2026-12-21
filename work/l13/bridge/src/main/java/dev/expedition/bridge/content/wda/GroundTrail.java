@@ -1,0 +1,134 @@
+package dev.expedition.bridge.content.wda;
+
+import com.google.gson.JsonObject;
+import net.minecraft.nbt.CompoundTag;
+import java.util.*;
+import static dev.expedition.bridge.content.wda.RewardReceipts.*;
+
+/** Replayable, observation-local lineage. A physical stack can contain several
+ * priced lines and unrelated units. No identifier is written into the stack. */
+final class GroundTrail {
+    record Ground(int number,UUID uuid,String host,CompoundTag identity,List<Ref> refs,int plain,boolean routed){
+        Ref ref(){return refs.get(0);}
+    }
+    record Part(Ref ref,int count){}
+    // Only disclose the change, never the recipient's inventory or the entity ID.
+    record Intake(String host,int before,int left,int increase){
+        Intake {
+            check(Cargo.vanilla(host) && before>0 && before<=65536 && left>=0 && left<before && increase==before-left);
+        }
+        CompoundTag save(){
+            var n=new CompoundTag();n.putString("Host",host);
+            n.putIntArray("Delta",new int[]{before,left,increase});return n;
+        }
+        static Intake read(CompoundTag n){
+            int[] a=n.getIntArray("Delta");check(a.length==3);
+            return new Intake(n.getString("Host"),a[0],a[1],a[2]);
+        }
+        JsonObject report(){
+            var n=new JsonObject();n.addProperty("host",host);n.addProperty("before",before);
+            n.addProperty("left",left);n.addProperty("increase",increase);return n;
+        }
+    }
+    record Motion(int from,int into,int count,int base,String host){
+        Motion {
+            check(from>=0 && into>=0 && from!=into && count>0 && count<=65536 && base>=0
+                    && (long)base+count<=65536 && Cargo.vanilla(host));
+        }
+        CompoundTag save(){
+            var n=new CompoundTag();n.putString("Host",host);
+            n.putIntArray("Move",new int[]{from,into,count,base});return n;
+        }
+        static Motion read(CompoundTag n){
+            int[] a=n.getIntArray("Move");check(a.length==4);
+            return new Motion(a[0],a[1],a[2],a[3],n.getString("Host"));
+        }
+        JsonObject report(){
+            var n=new JsonObject();n.addProperty("from",from);n.addProperty("into",into);
+            n.addProperty("count",count);n.addProperty("base",base);n.addProperty("host",host);return n;
+        }
+    }
+    private final RewardReceipts book;
+    private final Map<UUID,Ground> entities=new HashMap<>();
+    private final Map<Ref,Ground> lines=new HashMap<>();
+    private final Map<Integer,Ground> bundles=new HashMap<>();
+    private final Set<UUID> used=new HashSet<>();
+    GroundTrail(RewardReceipts book){this.book=book;}
+    private static void check(boolean ok){if(!ok)throw new IllegalArgumentException("Unproven ground transfer");}
+    Ground find(UUID id){return entities.get(id);}
+    int count(Ground g){
+        int count=g.plain;
+        for(var r:g.refs)count=Math.addExact(count,book.remaining(r));
+        return count;
+    }
+    boolean retired(UUID id){return used.contains(id)&&!entities.containsKey(id);}
+    private void bind(Ground g){
+        entities.put(g.uuid,g);bundles.put(g.number,g);used.add(g.uuid);
+        for(var r:g.refs)lines.put(r,g);
+    }
+    private void remove(Ground g){
+        entities.remove(g.uuid);bundles.remove(g.number);
+        for(var r:g.refs)lines.remove(r);
+    }
+    void drop(Event e,String host,int number){
+        check(!used.contains(e.entity()) && !lines.containsKey(e.ref()));
+        bind(new Ground(number,e.entity(),host,e.identity().copy(),List.of(e.ref()),0,false));
+    }
+    private Ground get(int id){
+        var g=bundles.get(id);check(id==0 || g!=null);return g;
+    }
+    void move(Event e){
+        var p=e.motion();var src=get(p.from);var dst=get(p.into);
+        var g=dst!=null?dst:src;
+        check(g.ref().equals(e.ref()) && (src==null || count(src)==p.count)
+                && (dst==null || count(dst)==p.base));
+        if(e.action()==Action.TRAVEL){
+            check(src!=null && dst==null && p.base==0 && !src.host.equals(p.host)
+                    && (e.entity().equals(src.uuid)||!used.contains(e.entity())));
+            remove(src);
+            bind(new Ground(src.number,e.entity(),p.host,src.identity,src.refs,src.plain,true));
+            return;
+        }
+        check(e.action()==Action.MERGE && p.base>0 && p.count+p.base<=64 && p.host.equals(g.host)
+                && (dst==null?!used.contains(e.entity()):dst.uuid.equals(e.entity()))
+                && (src==null || src.host.equals(p.host)&&src.identity.equals(g.identity)));
+        var refs=new ArrayList<Ref>();
+        if(dst!=null)refs.addAll(dst.refs);
+        if(src!=null)refs.addAll(src.refs);
+        int plain=(src==null?p.count:src.plain)+(dst==null?p.base:dst.plain);
+        if(dst!=null)remove(dst);
+        if(src!=null)remove(src);
+        bind(new Ground(g.number,e.entity(),g.host,g.identity,List.copyOf(refs),plain,true));
+    }
+    boolean homogeneous(Ground g){
+        if(g.plain>0)return false;
+        for(var r:g.refs)if(!book.samePriceSource(g.ref(),r))return false;
+        return true;
+    }
+    // The receipt amount excludes the unobserved units of a fully taken mixed stack.
+    // A partial mixed withdrawal with no unique origin is quarantined, never prorated.
+    List<Part> take(Event e){
+        var ref=e.ref();int tracked=e.amount();boolean review=e.action()==Action.REVIEW;
+        var g=lines.get(ref);
+        if(g==null){check(review);return List.of(new Part(ref,0));}
+        check(g.ref().equals(ref));
+        var intake=e.intake();
+        if(intake!=null){
+            check(intake.before==count(g) && intake.host.equals(g.host)
+                    && intake.increase==tracked+g.plain && (intake.left==0 || homogeneous(g)));
+        }else check(review || e.action()==Action.PICKUP && !g.routed); // legacy direct pickup
+        int available=count(g)-g.plain;
+        check(review || tracked>0 && tracked<=available && (tracked==available || homogeneous(g)));
+        var out=new ArrayList<Part>();var rest=new ArrayList<Ref>();
+        for(var r:g.refs){
+            if(review){out.add(new Part(r,0));continue;}
+            int n=Math.min(book.remaining(r),tracked);
+            if(n>0)out.add(new Part(r,n));
+            if(n<book.remaining(r))rest.add(r);
+            tracked-=n;
+        }
+        remove(g);
+        if(!rest.isEmpty())bind(new Ground(g.number,g.uuid,g.host,g.identity,List.copyOf(rest),0,g.routed || intake!=null));
+        return List.copyOf(out);
+    }
+}

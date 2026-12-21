@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-21",
+  "base": "8dec88ae42dec5a28b360104af06667e3e0d6a46",
+  "scope": "B4 ground reward lineage, device intake, vanilla dimensions and personal top-up bands",
+  "environment": "JDK 17 / Forge 1.20.1 / offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "gradle": {
+    "tasks": "build verifyB4Receipts verifyTechSupplies verifyJei --continue",
+    "tests": 1426,
+    "classes": 235,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "techSupplies": [
+      "named",
+      "SRG"
+    ],
+    "groundHooks": [
+      "ItemEntity.merge",
+      "ItemEntity.changeDimension before neighbour scan",
+      "HopperBlockEntity.addItem"
+    ],
+    "jeiCombinations": 4
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "files": 27,
+    "tests": 251,
+    "failures": 0,
+    "skipped": 0
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2275186,
+    "sha256": "5237bea9be3b3d7109c8901aaed1a61212b41410bd7554088d252548b8ae1418"
+  },
+  "previousIsolatedPair": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "synthetic": {
+    "ground": {
+      "merges": 1,
+      "mixed": 0,
+      "untracked": 0,
+      "transfers": 1,
+      "paths": {
+        "minecraft:overworld>minecraft:the_nether": 1
+      },
+      "hopper": 3,
+      "cart": 0,
+      "device36": 2160,
+      "unpricedDevice": 0,
+      "pickupByDimension": {
+        "minecraft:the_nether": 1
+      },
+      "deviceByDimension": {
+        "minecraft:the_nether": 3
+      },
+      "openStacks": 0,
+      "observedUnits": 4,
+      "ordinaryTaken": 0,
+      "legacyPickups": 0,
+      "quarantined": 0
+    },
+    "routes": [
+      {
+        "path": "MERGE,TRAVEL,HOPPER",
+        "amount": 3,
+        "value36": 2160,
+        "gaps": []
+      },
+      {
+        "path": "MERGE,TRAVEL,PICKUP",
+        "amount": 1,
+        "value36": 720,
+        "gaps": []
+      },
+      {
+        "path": "TRAVEL,MERGE,HOPPER",
+        "amount": 0,
+        "value36": 0,
+        "gaps": [
+          "noLinkedRoute"
+        ]
+      }
+    ],
+    "stable": true,
+    "earned36": 720,
+    "room36": 36,
+    "paper": 1,
+    "bread": 0
+  },
+  "model": {
+    "source": "../loot-budget/buildings/calibration.json",
+    "layouts": 12,
+    "draws": 19872,
+    "cases": [
+      "flat",
+      "graded",
+      "solo",
+      "both20",
+      "reserved",
+      "shielded",
+      "saturated",
+      "shielded_stress"
+    ],
+    "policy": {
+      "version": 2,
+      "windowTicks": 12000,
+      "grace": 12,
+      "maximum": 24,
+      "byGrade": [
+        9,
+        12,
+        15,
+        19,
+        24
+      ]
+    },
+    "assumptions": "Same fixed draws, full inventory acceptance, forward and reverse orders, no time-window transition"
+  },
+  "open": [
+    "Live guest and device split",
+    "Portal and destination chunk lifecycle",
+    "Partial mixed stacks and interrupted transfers",
+    "Unobserved device exits and unsupported dimensions",
+    "Paired play and external building balance"
+  ]
+}
