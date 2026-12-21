@@ -10,7 +10,7 @@ final class RewardReceipts {
     static final int MAX=4096;
     enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER, SWITCH, PROCESS, DIVERT, REJOIN, SAW, FEED, YIELD, MILL, CRUSH, GRIND, COLLECT,
         RESUME_MILL, RESUME_CRUSH, RESUME_SAW, RESUME_TUNNEL, RESUME_BASIN,
-        BASIN, MIX, STACK_GRIND, PULL, SPOUT, JOIN, MILL_JOIN, DRAW_IE, DRAW_CREATE, DRAIN;
+        BASIN, MIX, STACK_GRIND, PULL, SPOUT, JOIN, MILL_JOIN, DRAW_IE, DRAW_CREATE, DRAIN, RELAY;
         boolean reattaches(){
             return this==REJOIN||this==RESUME_MILL||this==RESUME_CRUSH||this==RESUME_SAW||this==RESUME_TUNNEL||this==RESUME_BASIN;
         }
@@ -96,6 +96,18 @@ final class RewardReceipts {
             divide(parts,branches.get(ref),offset,units).forEach((origin,value)->result.merge(origin,value,Math::addExact));
         }
         check(result.size()<=64);
+    }
+    int offset(Ref ref){return delivered.getOrDefault(ref,0);}
+    Ref releaseUnit(Ref parent,int offset){
+        var child=new Ref(parent.sample,parent.slot,size()+1);
+        check(offset>=0&&offset<offset(parent)&&!branches.containsKey(child));
+        if(components.containsKey(parent)){
+            priced(child,1,divide(components.get(parent),branches.get(parent),offset,1));
+        }else{
+            if(basis.containsKey(parent))basis.put(child,YieldPlan.share(basis.get(parent),branches.get(parent),offset,1));
+            branches.put(child,1);onGround.add(child);
+        }
+        return child;
     }
     private long eligible(Ref ref,int units){
         if(!components.containsKey(ref))return protectedRoot(SideRewards.kind(source.sample(ref.sample).root()))?0:cost(ref,units);
@@ -234,6 +246,12 @@ final class RewardReceipts {
             default -> false;
         };
         boolean relay=e.action==Action.DISPATCH || e.action==Action.DELIVER;
+        if(e.action==Action.RELAY){
+            check(events.size()<MAX&&e.tick>=0&&e.amount==0&&e.actor==null&&e.entity==null&&e.motion!=null
+                    &&e.identity==null&&e.intake!=null);
+            trail.relay(e);
+            events.add(e);allocations.add(List.of());measured.add(0L);return;
+        }
         if(e.action==Action.DRAIN){
             check(events.size()<MAX&&e.tick>=0&&e.amount==0&&e.actor==null&&e.entity==null&&e.motion==null
                     &&e.identity!=null&&e.intake!=null);

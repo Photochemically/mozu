@@ -419,3 +419,75 @@ test('研磨机进料合并与搅拌盆互斥',()=>{
   assert.equal(replay(f).result.ground.joined,1);
   f.receipts[1].action='BASIN';assert.throws(()=>replay(f));
 });
+
+test('整槽多终点只给区间，混入普通货时不能按顺序猜来源',()=>{
+  for(const targets of [[1,3],[1,1,2],[2,2]]){
+    const f=slotChain();f.receipts.at(-1).targets=targets;
+    const r=replay(f).result;
+    const split=r.ground.splits[0];
+    assert.deepEqual(split,{tracked:2,ordinary:2,targets:targets.map(count=>({count,min:Math.max(0,count-2),max:Math.min(2,count)}))});
+    assert.equal(r.ground.drained,2);
+    assert.equal(r.ground.device36,replay(slotChain()).result.ground.device36);
+  }
+  for(const bad of [[],[4],[2,1],[1,4],[0,4],[2.5,1.5],['1',3],null]){
+    const f=slotChain();f.receipts.at(-1).targets=bad;assert.throws(()=>replay(f));
+  }
+  const clean=slotChain(),e=clean.receipts.at(-1);
+  Object.assign(e,{ordinary:0,targets:[1,1],...measure(host,2)});
+  assert(replay(clean).result.ground.splits[0].targets.every(t=>t.min===1&&t.max===1));
+});
+
+const relay=(sample,load,into,left=0,branch=0)=>e(sample,'RELAY',0,{
+  ...move(load,into,1,left,host),...measure(host,left+1,left),...(branch?{branch}:{})});
+test('分两次回带，设备余额逐件释放，不占用原地余量',()=>{
+  const f=input();f.receipts=[drop(2),e(2,'HOPPER',2,measure(host,3,1)),relay(2,2,3,1),
+    e(2,'EJECT',0,{branch:3,...move(3,0,1,0,host)}),e(2,'PICKUP',1,{...measure(host,1),actor:1})];
+  const mid=replay(f).result;
+  assert.deepEqual([mid.ground.hopper,mid.ground.device36,mid.ground.openStacks,mid.known36],[1,720,1,720]);
+  f.receipts.push(relay(2,2,6),e(2,'EJECT',0,{branch:6,...move(6,0,1,0,host)}),
+    e(2,'PICKUP',1,{branch:6,...measure(host,1),actor:2}),e(2,'PICKUP',1,{branch:3,...measure(host,1),actor:1}));
+  const r=replay(f).result,g=r.ground;
+  assert.deepEqual([g.hopper,g.device36,g.relayed,g.openStacks,r.known36,r.outstanding],[0,0,2,0,2160,2]);
+  const {trace}=require('./route.cjs');
+  assert.equal(trace(f,host,0,'HOPPER,RELAY,EJECT,PICKUP').amount,2);
+  assert.equal(trace(f,host,2,'HOPPER,RELAY,EJECT,PICKUP').amount,0);
+  assert.equal(trace(f,host,2,'RELAY,EJECT,PICKUP').amount,2);
+  assert.equal(trace(f,host,0,'PULL,RELAY,EJECT,PICKUP').amount,0);
+  f.receipts.push(relay(2,2,10));assert.throws(()=>replay(f));
+});
+test('混料取走后一份回带，已领余量不改变该份豁免与舍入',()=>{
+  const f=twoInputs();
+  f.receipts.push(e(1,'PULL',1,{branch:5,...measure(host,3,2)}),e(1,'COLLECT',2,{branch:5,actor:1,...measure(host,2)}),
+    relay(1,6,8,0,5),e(1,'EJECT',0,{branch:8,...move(8,0,1,0,host)}),e(1,'PICKUP',1,{branch:8,actor:2,...measure(host,1)}));
+  const {result:r,earned}=replay(f);
+  assert.deepEqual([r.known36,r.protected36,r.eligible36,r.ground.device36,r.ground.pull],[820,100,720,0,0]);
+  assert.deepEqual(Object.values(r.attribution).map(x=>[x.player36,x.device36]),[[100,0],[720,0]]);
+  assert.equal(earned({through:10,actor:2,window:2}),240);
+  const proof=require('./route.cjs').trace(f,host,0,'MIX,PULL,RELAY,EJECT,PICKUP');
+  assert.equal(proof.value36,273);assert.equal(proof.deliveries[0].to,dye);
+});
+test('收据不能同时去箱与上带，跨维度、混来源、伪造计数一律拒绝',()=>{
+  const f=input();f.receipts=[drop(1),e(1,'HOPPER',2,measure(host,2)),relay(1,2,3,1)];
+  for(const edit of [x=>x.motion.base=0,x=>x.intake.before=9,x=>x.motion.host=nether,
+    x=>x.sample=2,x=>x.motion.into=4,x=>x.amount=1,x=>x.actor=1]){
+    const bad=structuredClone(f);edit(bad.receipts[2]);assert.throws(()=>replay(bad));
+  }
+  f.receipts.push(e(1,'DRAIN',0,{ordinary:0,loads:[2],...measure(host,2)}));
+  assert.throws(()=>replay(f));
+  const z=input();z.receipts.pop();z.receipts.push(e(1,'HOPPER',5,{...measure(host,5),parts:[line(1,2),line(2,3)]}),relay(1,4,5,4));
+  assert.throws(()=>replay(z));
+});
+test('水桶凭证只接受一份小麦粉和面团，未知液体和副产物不能借用',()=>{
+  const f=input();f.samples.length=1;Object.assign(f.samples[0].items[0],{item:'create:wheat_flour',count:1});
+  f.receipts=[drop(1),e(1,'BASIN',0,move(1,0,1,0,host)),e(1,'MIX',0,{...move(1,3,1,0,host),
+    inputs:[{bundle:1,units:1}],products:[{item:'create:dough',count:1,prior:0}],
+    water:{recipe:'create:mixing/dough_by_mixing',fluid:'minecraft:water',before:1000,left:0,returned:'minecraft:bucket'}})];
+  const g=replay(f).result.ground;
+  assert.deepEqual([g.waterMb,g.returnedBuckets],[1000,1]);
+  for(const edit of [x=>x.water.before=999,x=>x.water.left=1,x=>x.water.fluid='minecraft:lava',
+    x=>delete x.water.returned,x=>x.water.value36=36,x=>x.products[0].count=2,
+    x=>x.products.push({item:'minecraft:bucket',count:1,prior:0}),x=>x.products[0].item='minecraft:bread']){
+    const bad=structuredClone(f);edit(bad.receipts[2]);assert.throws(()=>replay(bad));
+  }
+  f.samples[0].items[0].item='minecraft:wheat';assert.throws(()=>replay(f));
+});

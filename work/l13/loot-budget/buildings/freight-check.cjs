@@ -42,6 +42,28 @@ function trial(start,end,reload){
   if(device+player!==expected)gaps.add('costMismatch');
   return {expected36:expected,device36:device,player36:player,gaps:[...gaps]};
 }
+function flow(start,end,reload){
+  const d=end.buildingDiscovery,rows=d.sideRewards,n=start.buildingDiscovery.sideRewards.receipts.length;
+  assert.equal(d.run,reload.buildingDiscovery.run);
+  assert(reload.buildingDiscovery.batch?.paused&&reload.buildingDiscovery.witnessed);
+  assert.deepEqual(rows,reload.buildingDiscovery.sideRewards);
+  const delta=rows.receipts.slice(n);
+  assert.equal(delta.map(e=>e.action).join(','),'DROP,MILL,GRIND,PULL,RELAY,EJECT,BASIN,MIX,PULL,RELAY,EJECT,PICKUP,DROP,HOPPER,DRAIN');
+  const before=replay(start.buildingDiscovery.sideRewards,d.host).result.ground;
+  const result=replay(rows,d.host).result,g=result.ground;
+  const flour=rows.samples[delta[0].sample-1].items[0],clay=rows.samples[delta.at(-3).sample-1].items[0];
+  assert(flour.item==='minecraft:wheat'&&flour.unit36>0&&clay.item==='minecraft:clay'&&clay.unit36>0);
+  assert.deepEqual([g.waterMb-before.waterMb,g.returnedBuckets-before.returnedBuckets,g.relayed-before.relayed],[1000,1,2]);
+  assert.deepEqual(g.splits.at(-1),{tracked:1,ordinary:2,targets:[{count:1,min:0,max:1},{count:2,min:0,max:1}]});
+  const proof=check(start,end,'MILL,GRIND,PULL,RELAY,EJECT,BASIN,MIX,PULL,RELAY,EJECT,PICKUP');
+  assert.deepEqual(proof.gaps,[]);assert.equal(proof.amount,1);assert.equal(proof.deliveries[0].to,'create:dough');
+  assert.equal(proof.value36,flour.unit36);
+  const a=result.attribution[delta[0].sample+'/0'];
+  assert.equal(a.player36,flour.unit36);assert.equal(a.device36,0);
+  assert.equal(g.device36-before.device36,clay.unit36);
+  assert.equal(check(start,end,'HOPPER,DRAIN').value36,clay.unit36);
+  return {waterMb:1000,player36:proof.value36,device36:clay.unit36};
+}
 if(require.main===module){
   const args=process.argv.slice(2);
   assert([1,3].includes(args.length),'输入离线目录或开始、实收、暂停重载三份快照');
@@ -51,6 +73,26 @@ if(require.main===module){
   console.log(JSON.stringify(result));
   if(result.gaps.length)process.exitCode=2;
   if(args.length===1){
+    const pair=['flow-paid','flow-reloaded'].map(p=>JSON.parse(fs.readFileSync(path.join(args[0],p+'.json'),'utf8')));
+    console.log(JSON.stringify(flow(a[0],...pair)));
+    const {verify}=require('./flow-check.cjs');
+    for(const mode of ['both','split','water'])assert.deepEqual(verify(a[0],...pair,mode).gaps,[]);
+    const stripped=structuredClone(pair);
+    for(const copy of stripped){
+      const list=copy.buildingDiscovery.sideRewards.receipts;
+      delete list.at(-8).water;delete list.at(-1).targets;
+    }
+    const missing=verify(a[0],...stripped,'both').gaps;
+    assert(missing.includes('missingDoughExchange')&&missing.includes('missingSplit'));
+    assert(verify(pair[0],...pair,'both').gaps.includes('missingSplit'));
+    for(const edit of [
+      list=>list.at(-8).water.left=1,list=>list.at(-8).water.returned='minecraft:glass_bottle',
+      list=>list.at(-6).motion.from--,list=>list.at(-1).targets=[1,1]
+    ]){
+      const altered=structuredClone(pair);
+      for(const copy of altered)edit(copy.buildingDiscovery.sideRewards.receipts);
+      assert.throws(()=>flow(a[0],...altered));
+    }
     const bad=structuredClone(a);
     for(const d of bad.slice(1))d.buildingDiscovery.sideRewards.receipts.find(e=>e.action==='DRAIN').loads.reverse();
     assert.throws(()=>trial(...bad));

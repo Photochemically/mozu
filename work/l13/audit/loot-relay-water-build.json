@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-21",
+  "base": "93f9df6405f680ae70f9ddba74eaceace445479e",
+  "scope": "B4 multi-inventory hopper discharge, single-receipt relay, one-bucket Create dough exchange",
+  "environment": "Minecraft 1.20.1, Forge 47.4.10, Create 6.0.8, JDK 17, offline",
+  "gameStarted": false,
+  "installed": false,
+  "runtimeVerified": false,
+  "java": {
+    "tasks": "build verifyB4Receipts verifyTechSupplies verifyJei --continue",
+    "classes": 240,
+    "tests": 1481,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": [
+      "Named and SRG technology supply paths",
+      "SRG Create basin hand exchange and recipe drain, belt simulation guard and stack argument, Forge hopper transfers",
+      "JEI absent, client, only, server"
+    ],
+    "afterFixtureRevision": {
+      "tasks": "verifyB4Receipts --continue",
+      "reason": "Test fixture now sends flour and dough over separate hopper and belt segments. No runtime changes after full build.",
+      "passed": true
+    }
+  },
+  "jar": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2446577,
+    "sha256": "2ca9f56e83f45c046190c1f3183485d690e6422b46d734c1c7a9f9b70a756588",
+    "entries": 1208
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "files": 30,
+    "tests": 293,
+    "passed": 293,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "synthetic": {
+    "script": "work/l13/loot-budget/buildings/flow-check.cjs",
+    "modes": [
+      "water",
+      "split",
+      "both"
+    ],
+    "gaps": [],
+    "waterMb": 1000,
+    "returned": "minecraft:bucket",
+    "dough": 1,
+    "player36": 36,
+    "device36": 36,
+    "split": {
+      "tracked": 1,
+      "ordinary": 2,
+      "targets": [
+        1,
+        2
+      ],
+      "min": [
+        0,
+        0
+      ],
+      "max": [
+        1,
+        1
+      ]
+    },
+    "negative": [
+      "missing water proof and target list",
+      "wrong fluid remainder",
+      "wrong returned container",
+      "reused or mislinked receipt",
+      "incomplete destination totals",
+      "no new events"
+    ]
+  },
+  "stress": {
+    "script": "work/l13/loot-budget/buildings/freight-stress.cjs",
+    "seed": 20261221,
+    "batches": 1024,
+    "inputs": 5555,
+    "ingredients": 16884,
+    "ordinary": 28341,
+    "known36": 8368094,
+    "splitCases": 1023,
+    "reverseOrder": {
+      "relayed": 8374,
+      "hopper": 4216,
+      "pull": 4158,
+      "viaBelt36": 4186649
+    }
+  },
+  "previousSnapshots": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "remaining": [
+    "Actual hopper rotation with original inventories retained, dual belt timing and in-game water return",
+    "Interrupted, mixed hopper slots and pending belt queues across unload",
+    "Fluid substitution, nonzero net cost, container returns and byproducts",
+    "Multiplayer and in-world acceptance"
+  ]
+}

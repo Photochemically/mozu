@@ -5,6 +5,7 @@
 const {replay}=require('./receipts.cjs'),{trace}=require('./route.cjs'),a=require('node:assert/strict')
 let seed=20261221; const rand=n=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)%n;
 const host='minecraft:overworld',gift='immersiveengineering:gameplay/hero_of_the_village/machinist';
+const back={split:0,relayed:0,hopper:0,pull:0,viaBelt36:0};
 let totals={seed,batches:0,inputs:0,ingredients:0,drawn:0,pulled:0,ordinary:0,known36:0};
 for(let round=0;round<1024;round++){
  const f={samples:[],receipts:[]},emit=(ref,action,extra={})=>f.receipts.push({...ref,action,window:2,amount:0,...extra});
@@ -48,8 +49,43 @@ for(let round=0;round<1024;round++){
    a.equal(landed.amount,land);a.equal(pulled.amount,pull);
    a.equal(landed.value36+pulled.value36,r.ground.device36)
  }
+ // Run a second branch over the same draws. Send the individual receipts
+ // back in reverse order, after the remaining material was already claimed.
+ // This catches rounding that depends on the current balance at relay time.
+ if(ordinary+via>1){
+   const cut=1+round%(ordinary+via-1);
+   f.receipts.at(-1).targets=[cut,ordinary+via-cut];
+   const g=replay(f).result.ground;
+   a.equal(g.device36,r.ground.device36);
+   const bins=g.splits[0].targets;
+   a(bins[0].min+bins[1].min<=via&&bins[0].max+bins[1].max>=via);
+   back.split++;
+ }
+ f.receipts.pop();
+ for(const from of loads.slice().reverse()){
+   const source=f.receipts[from-1],unit={sample:source.sample,slot:0,branch:source.branch};
+   const intake={host,before:1,left:0,increase:1},into=f.receipts.length+1;
+   emit(unit,'RELAY',{intake,motion:{from,into,count:1,base:0,host}});
+   const child={...unit,branch:into};
+   emit(child,'EJECT',{motion:{from:into,into:0,count:1,base:0,host}});
+   emit(child,'PICKUP',{actor:2,amount:1,intake});
+   back[source.action.toLowerCase()]++;back.relayed++;
+ }
+ const earned=replay(f),z=earned.result;
+ a.equal(z.ground.device36,0);a.equal(z.known36,expected);a.equal(z.outstanding,0);
+ a.equal(z.ground.relayed,via);a.equal(z.ground.inTransit+z.ground.openStacks,0);
+ a.equal(earned.earned({through:f.receipts.length,actor:2,window:2}),r.ground.device36);
+ for(const [i,s] of f.samples.entries()){
+   const t=z.attribution[(i+1)+'/0'];a.equal(t.device36,0);a.equal(t.player36,s.items[0].unit36*s.items[0].count);
+ }
+ if(round%16===0){
+   const path=trace(f,host,0,'RELAY,EJECT,PICKUP');
+   a.equal(path.amount,via);a.equal(path.value36,r.ground.device36);
+ }
+ back.viaBelt36+=r.ground.device36;
  totals.batches++;
 }
 a.deepEqual(totals,{seed:20261221,batches:1024,inputs:5555,ingredients:16884,drawn:4216,
   pulled:4158,ordinary:28341,known36:8368094});
-console.log(JSON.stringify(totals));
+a.equal(back.hopper,totals.drawn);a.equal(back.pull,totals.pulled);
+console.log(JSON.stringify({...totals,back}));

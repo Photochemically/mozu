@@ -58,7 +58,7 @@ final class GroundTrail {
     // the exact HOPPER event once. These numbers are not world identities.
     private final Map<Integer,Ground> handoffs=new HashMap<>();
     Ground candidate(int receipt){return handoffs.get(receipt);}
-    private record Load(Ground g,int units){}
+    private record Load(Ground g,int units,int offset,int relayed){}
     private final Map<Integer,Load> loads=new HashMap<>();
     boolean pendingLoad(int id){return loads.containsKey(id);}
     boolean receipted(int id,Ground g,int units){
@@ -70,13 +70,29 @@ final class GroundTrail {
         int n=plan.ordinary();Ground first=null;
         for(int id:plan.receipts()){
             var row=loads.get(id);
-            check(row!=null&&row.g.host.equals(measured.host));
+            check(row!=null&&row.relayed==0&&row.g.host.equals(measured.host));
             if(first==null)first=row.g;
             check(row.g.identity.equals(first.identity));
             n+=row.units;
         }
+        check(plan.targets().isEmpty()||plan.targets().stream().mapToInt(Integer::intValue).sum()==n);
         check(n==measured.before&&first!=null&&first.ref().equals(event.ref()));
         for(int id:plan.receipts()){loads.remove(id);handoffs.remove(id);}
+    }
+    // A homogeneous slot has a single originating receipt. Each belt unit
+    // takes its original rounding interval, even after the source advances.
+    void relay(Event event){
+        var m=event.motion();var load=loads.get(m.from);var intake=event.intake();
+        check(load!=null&&load.g.refs.size()==1&&load.g.ref().equals(event.ref())
+                &&load.g.host.equals(m.host)&&m.host.equals(intake.host)
+                &&m.into==book.size()+1&&!bundles.containsKey(m.into)&&m.count==1
+                &&m.base==load.units-load.relayed-1&&intake.before==m.base+1&&intake.left==m.base);
+        var ref=book.releaseUnit(event.ref(),load.offset+load.relayed);
+        var next=new Ground(m.into,load.g.uuid,m.host,load.g.identity,List.of(ref),0,true);
+        bundles.put(m.into,next);transit.put(m.into,Action.RELAY);lines.put(ref,next);
+        handoffs.remove(m.from);
+        if(m.base==0)loads.remove(m.from);
+        else loads.put(m.from,new Load(load.g,load.units,load.offset,load.relayed+1));
     }
     void forward(Event event){
         var m=event.motion();var g=handoffs.get(m.from);
@@ -107,7 +123,9 @@ final class GroundTrail {
         for(var r:g.refs)lines.put(r,g);
     }
     private void remove(Ground g){
-        entities.remove(g.uuid);bundles.remove(g.number);transit.remove(g.number);
+        // A relayed fraction still carries its original drop id. Never erase
+        // the independent live remainder when removing that belt branch.
+        entities.remove(g.uuid,g);bundles.remove(g.number);transit.remove(g.number);
         for(var r:g.refs)lines.remove(r);
     }
     void drop(Event e,String host,int number){
@@ -135,6 +153,7 @@ final class GroundTrail {
                     ||location==(basin?Action.RESUME_BASIN:Action.RESUME_MILL));
             check(count(g)>=d.units()&&count(g)<=64);inputs.add(g);
         }
+        if(plan.water())check(basin&&"create:wheat_flour".equals(inputs.get(0).identity.getString("id")));
         for(int i=0;i<plan.prior().size();i++){
             int id=plan.prior().get(i);
             var before=id==0?null:single(id,m.host);
@@ -313,14 +332,17 @@ final class GroundTrail {
             tracked-=n;
         }
         if((e.action()==Action.HOPPER||e.action()==Action.PULL)&&g.plain==0&&intake!=null&&e.amount()<=64)
-            loads.put(book.size()+1,new Load(g,e.amount()));
+            loads.put(book.size()+1,new Load(g,e.amount(),book.offset(g.ref()),0));
         if(e.action()==Action.HOPPER && g.plain==0 && available==1 && g.refs.size()==1)
             handoffs.put(book.size()+1,g);
         var location=transit.get(g.number);
         remove(g);
         if(!rest.isEmpty()){
-            bind(new Ground(g.number,g.uuid,g.host,g.identity,List.copyOf(rest),0,g.routed || intake!=null));
-            if(belt){transit.put(g.number,location);entities.remove(g.uuid);}
+            var residual=new Ground(g.number,g.uuid,g.host,g.identity,List.copyOf(rest),0,g.routed || intake!=null);
+            if(belt){
+                bundles.put(g.number,residual);transit.put(g.number,location);
+                for(var remaining:rest)lines.put(remaining,residual);
+            }else bind(residual);
         }
         return List.copyOf(out);
     }

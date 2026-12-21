@@ -25,6 +25,50 @@ class FreightLedgerTest {
         return new Event(ref,DRAIN,0,19,null,null,new DrainPlan(ids,plain).save(),null,
                 new GroundTrail.Intake(OVER,count,0,count));
     }
+    Event relay(Ref ref,int load,int left){
+        return new Event(ref,RELAY,0,19,null,null,null,
+                new GroundTrail.Motion(load,r.size()+1,1,left,OVER),new GroundTrail.Intake(OVER,left+1,left,1));
+    }
+    @Test void beltExitMustNotRetireAPartiallyCollectedDrop(){
+        var id=UUID.randomUUID();var a=f.gift(4);r.add(ground(a,ITEM,id));
+        r.withdraw(r.ground(id),new GroundTrail.Intake(OVER,4,2,2),HOPPER,null,17);
+        var residual=r.ground(id);assertNotNull(residual);
+        r.add(relay(a,2,1));
+        var out=UUID.randomUUID();
+        r.add(new Event(r.trail.onBelt(3).ref(),EJECT,0,20,null,out,null,new GroundTrail.Motion(3,0,1,0,OVER)));
+        assertSame(residual,r.ground(id));
+        r.withdraw(r.ground(id),new GroundTrail.Intake(OVER,2,0,2),PICKUP,f.player,21);
+        r.withdraw(r.ground(out),new GroundTrail.Intake(OVER,1,0,1),PICKUP,f.player,22);
+        assertEquals(2160,r.earned(f.player,0,r.size()));
+        assertEquals(r.report(),BuildingDiscovery.restore(f.d.checkpoint()).rewards.receipts.report());
+    }
+    @Test void consecutiveRelayIsBoundToTheOriginalInterval(){
+        var id=UUID.randomUUID();var a=f.gift(4);r.add(ground(a,ITEM,id));
+        r.withdraw(r.ground(id),new GroundTrail.Intake(OVER,4,1,3),HOPPER,null,17);
+        r.withdraw(r.ground(id),new GroundTrail.Intake(OVER,1,0,1),PICKUP,f.player,18);
+        assertThrows(IllegalArgumentException.class,()->r.add(relay(a,2,1)));
+        r.add(relay(a,2,2));
+        assertThrows(IllegalArgumentException.class,()->r.add(drained(a,List.of(2),0,3)));
+        r.add(relay(a,2,1));r.add(relay(a,2,0));
+        assertThrows(IllegalArgumentException.class,()->r.add(relay(a,2,0)));
+        assertEquals(720,r.earned(f.player,0,r.size()));
+        for(int i=4;i<=6;i++)MixPlanTest.collect(r,i,f.player);
+        assertEquals(2880,r.earned(f.player,0,r.size()));
+        assertEquals(r.report(),BuildingDiscovery.restore(f.d.checkpoint()).rewards.receipts.report());
+    }
+    @Test void pullCanFeedABeltAndSplitMustReconcileAllUnits(){
+        var a=drop(2);r.add(motion(a,BASIN,1,0,2,0));
+        r.withdraw(r.trail.onBelt(1),new GroundTrail.Intake(OVER,2,1,1),PULL,null,17);
+        r.withdraw(r.trail.onBelt(1),new GroundTrail.Intake(OVER,1,0,1),PULL,null,18);
+        r.add(relay(a,3,0));MixPlanTest.collect(r,5,f.player);
+        var delta=new GroundTrail.Intake(OVER,4,0,4);
+        assertThrows(IllegalArgumentException.class,()->r.add(new Event(a,DRAIN,0,45,null,null,
+                new DrainPlan(List.of(4),3,List.of(1,2)).save(),null,delta)));
+        r.add(new Event(a,DRAIN,0,45,null,null,new DrainPlan(List.of(4),3,List.of(1,3)).save(),null,delta));
+        assertThrows(IllegalArgumentException.class,()->r.add(relay(a,4,0)));
+        assertEquals(720,r.earned(f.player,0,r.size()));
+        assertEquals(r.report(),BuildingDiscovery.restore(f.d.checkpoint()).rewards.receipts.report());
+    }
     @Test void twoDropsMixInOneInputThenPartialExtractionReturnsToGround(){
         var a=drop(2);r.add(motion(a,BASIN,1,0,2,0));var b=drop(1);
         r.add(motion(b,JOIN,3,1,1,2));

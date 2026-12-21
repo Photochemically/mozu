@@ -583,13 +583,14 @@ final class TechSupplyWeave {
         String belt="com.simibubi.create.content.kinetics.belt.";
         String basin="com.simibubi.create.content.processing.basin.Basin";
         String[][] paths={
-            {basin+"Recipe","apply","beforeRecipe","extractItem","extractItem","rollResults","acceptOutputs","recipeResult"},
+            {basin+"Recipe","apply","beforeRecipe","extractItem","extractItem","getRequiredAmount","getFluidInTank","shrink","rollResults","acceptOutputs","recipeResult"},
             {basin+"BlockEntity","acceptOutputs","acceptOutputsInner","forbidInsertion","acceptedOutputs"},
             {basin+"BlockEntity","write","serializeNBT","serializeNBT","saveMachine"},
             {basin+"BlockEntity","read","deserializeNBT","deserializeNBT","readMachine"},
             {basin+"BlockEntity","tick","resumeMachine"},
             {basin+"BlockEntity","tryClearingSpoutputOverflow","beforeSpout","insertItemStacked","insertItemStacked","afterSpout"},
             {basin+"Block","lambda$updateEntityAfterFallOn$3","enterBasin","insertItem","m_146870_","enteredBasin"},
+            {basin+"Block","lambda$use$2","beforeWater","tryEmptyItemIntoBE","afterWater"},
             {basin+"Block","lambda$use$2","beforeTake","m_150079_","setStackInSlot","onEmptied","afterTake"},
             {"net.minecraftforge.items.VanillaInventoryCodeHooks","lambda$extractHook$0","beforePull","extractItem","extractItem","m_6836_","afterPull"},
             {"net.minecraftforge.items.VanillaInventoryCodeHooks","lambda$insertHook$2","beforeDispatch","putStackInInventoryAllSlots","afterDispatch"},
@@ -727,7 +728,23 @@ final class TechSupplyWeave {
             }
         }
         if(!removed)throw new AssertionError("Missing source departure");
-        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, five machine buffers, basin mix and hopper extraction, side output, belt funnel, ground funnel and IE real insertion, IE conveyor draw and Create free funnel draw");
+        // The hopper relay relies on this exact native argument becoming the queued stack.
+        var segment=provider.getClassNode(belt+"transport.ItemHandlerBeltSegment",false);
+        var insert=segment.methods.stream().filter(x->x.name.equals("insertItem")).findFirst().orElseThrow();
+        int guard=-1,wrap=-1,enqueue=-1,skip=-1;
+        for(var op:insert.instructions){
+            var prev=op.getPrevious();
+            if(op instanceof JumpInsnNode jump&&op.getOpcode()==Opcodes.IFNE&&prev instanceof VarInsnNode v&&v.var==3){
+                guard=insert.instructions.indexOf(op);skip=insert.instructions.indexOf(jump.label);
+            }
+            if(op instanceof MethodInsnNode call){
+                if(call.name.equals("<init>")&&call.owner.endsWith("/TransportedItemStack")
+                        &&prev instanceof VarInsnNode v&&v.getOpcode()==Opcodes.ALOAD&&v.var==2)wrap=insert.instructions.indexOf(op);
+                if(call.name.equals("addItem")&&call.owner.endsWith("/BeltInventory"))enqueue=insert.instructions.indexOf(op);
+            }
+        }
+        if(guard<0||guard>=wrap||wrap>=enqueue||enqueue>=skip)throw new AssertionError("Belt argument or simulation changed");
+        System.out.println("Verified freight routes: hand water, recipe drain, hopper belt argument, Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, five machine buffers, basin mix and hopper extraction, side output, belt funnel, ground funnel and IE real insertion, IE conveyor draw and Create free funnel draw");
     }
     private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {

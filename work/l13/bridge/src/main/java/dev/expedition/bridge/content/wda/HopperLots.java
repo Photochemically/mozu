@@ -9,8 +9,8 @@ import java.util.*;
 import static dev.expedition.bridge.content.wda.RewardReceipts.*;
 import static dev.expedition.bridge.content.wda.GroundTrail.*;
 
-/** Observe whole-slot delivery. No guess about which of several identical items
- * was sent first. A pause, lost reference or destination change breaks proof. */
+/** Count deliveries by destination without guessing the order of identical goods.
+ * Only a single, unmixed receipt can be forwarded directly to a belt. */
 final class HopperLots {
     static final class View {
         final ItemStack[] live=new ItemStack[5],before=new ItemStack[5];
@@ -36,19 +36,41 @@ final class HopperLots {
         final int ordinary;
         int total,remaining;
         private final List<Integer> ids=new ArrayList<>();
-        private WeakReference<Object> destination;
+        private final List<WeakReference<Object>> boxes=new ArrayList<>();
+        private final List<Integer> counts=new ArrayList<>();
+        private boolean relaying;
         Progress(int n){ordinary=total=remaining=n;}
         boolean add(int event,int n){
-            if(n<=0||total>64-n||ordinary<0||event<=0||!ids.isEmpty()&&ids.get(ids.size()-1)>=event)return false;
+            if(relaying||n<=0||total>64-n||ordinary<0||event<=0||!ids.isEmpty()&&ids.get(ids.size()-1)>=event)return false;
             ids.add(event);total+=n;remaining+=n;return true;
         }
         boolean sent(Object box,int left){
-            if(box==null||left<0||remaining!=left+1||destination!=null&&destination.get()!=box)return false;
-            if(destination==null)destination=new WeakReference<>(box);
+            if(relaying||box==null||left<0||remaining!=left+1)return false;
+            int index=-1;
+            for(int i=0;i<boxes.size();i++){
+                var previous=boxes.get(i).get();
+                if(previous==null)return false;
+                if(previous==box)index=i;
+            }
+            if(index<0){boxes.add(new WeakReference<>(box));counts.add(1);}
+            else counts.set(index,counts.get(index)+1);
             remaining=left;return true;
         }
+        int beltReceipt(){
+            return ordinary==0&&boxes.isEmpty()&&ids.size()==1&&remaining>0?ids.get(0):0;
+        }
+        boolean relay(int left){
+            if(beltReceipt()==0||left!=remaining-1)return false;
+            relaying=true;remaining=left;return true;
+        }
+        boolean destinations(java.util.function.Predicate<Object> eligible){
+            return !boxes.isEmpty()&&boxes.stream().allMatch(x->{
+                var target=x.get();return target!=null&&eligible.test(target);
+            });
+        }
         DrainPlan complete(){
-            return remaining==0&&destination!=null&&destination.get()!=null?new DrainPlan(ids,ordinary):null;
+            if(remaining!=0||boxes.isEmpty()||boxes.stream().anyMatch(x->x.get()==null))return null;
+            return new DrainPlan(ids,ordinary,counts.size()==1?List.of():counts);
         }
     }
     private static final class Lot {
@@ -65,7 +87,16 @@ final class HopperLots {
     private View view;
     private record Offer(int slot,Lot lot,RandomizableContainerBlockEntity box,int prior){}
     private Offer offer;
-    void endTick(){sender=null;view=null;offer=null;}
+    private ItemStack beltUnit;
+    private Object queued;
+    private boolean ambiguous;
+    private void resetBelt(){beltUnit=null;queued=null;ambiguous=false;}
+    void queued(Object token,ItemStack stack,List<?> queue){
+        if(beltUnit==null||beltUnit!=stack)return;
+        if(queued!=null||token==null||queue.isEmpty()||queue.get(queue.size()-1)!=token)ambiguous=true;
+        else queued=token;
+    }
+    void endTick(){sender=null;view=null;offer=null;resetBelt();}
     void clear(){stock.clear();}
     void arrive(HopperBlockEntity h,View prior,RewardReceipts r,Ground g,int n){
         try{
@@ -97,18 +128,22 @@ final class HopperLots {
     }
     void sending(BlockEntity from,IItemHandler handler,ItemStack one){
         if(sender==null||sender!=from)return;
-        offer=null;
+        offer=null;resetBelt();
         try{
             int i=view.changed(sender,one,-1);
             if(i<0||one.getCount()!=1||!(sender.getLevel() instanceof ServerLevel level))return;
             var slot=stock.get(sender)[i];if(slot==null||!GroundSensors.same(slot.first,one,1))return;
             var box=Freight.trackedBox(handler,level);
+            if(handler!=null&&handler.getClass().getName().equals("com.simibubi.create.content.kinetics.belt.transport.ItemHandlerBeltSegment")
+                    &&slot.progress.beltReceipt()!=0&&slot.first.refs().size()==1){
+                beltUnit=one;offer=new Offer(i,slot,null,0);
+            }
             if(box!=null&&box!=sender)offer=new Offer(i,slot,box,NativeTransfers.count(box,one));
         }catch(RuntimeException|LinkageError bad){stock.remove(sender);endTick();}
     }
     void finish(HopperBlockEntity h,boolean ok){
         if(sender!=h)return;
-        var hit=offer;var before=view;endTick();
+        var hit=offer;var before=view;var belt=ambiguous?null:queued;var unit=beltUnit;endTick();
         if(!ok)return;
         var slots=stock.get(h);if(slots==null)return;
         // Pushing an unrelated slot is common. Revalidate all retained slots
@@ -125,14 +160,30 @@ final class HopperLots {
         slots[hit.slot]=null;
         try{
             var lot=hit.lot;var g=lot.first;var sample=before.before[hit.slot];var rest=h.getItem(hit.slot);
-            if(!(h.getLevel() instanceof ServerLevel level)||!Freight.visible(h,level)||!Freight.visible(hit.box,level)
-                    ||before.changed(h,sample,-1)!=hit.slot||NativeTransfers.count(hit.box,sample)!=hit.prior+1
+            if(!(h.getLevel() instanceof ServerLevel level)||!Freight.visible(h,level)
+                    ||before.changed(h,sample,-1)!=hit.slot)return;
+            if(hit.box==null){
+                var d=NaturalBuildings.tracking(level);
+                if(d==null||d.freight.lots!=this||belt==null||d.freight.rides.containsKey(belt)
+                        ||!GroundSensors.same(g,unit,1))return;
+                int receipt=lot.progress.beltReceipt();var r=d.rewards.receipts;
+                if(!r.trail.pendingLoad(receipt)||!lot.progress.relay(rest.getCount()))return;
+                int id=r.size()+1;
+                r.add(new Event(g.ref(),Action.RELAY,0,level.getGameTime(),null,null,null,
+                        new Motion(receipt,id,1,rest.getCount(),g.host()),
+                        new Intake(g.host(),sample.getCount(),rest.getCount(),1)));
+                d.freight.rides.put(belt,new Freight.Ride(r.trail.onBelt(id),new WeakReference<>(unit),new WeakReference<>(level)));
+                if(!rest.isEmpty()&&rest==before.live[hit.slot])slots[hit.slot]=lot;
+                d.rewardChanged();return;
+            }
+            if(!Freight.visible(hit.box,level)||NativeTransfers.count(hit.box,sample)!=hit.prior+1
                     ||!lot.progress.sent(hit.box,rest.getCount()))return;
             if(!rest.isEmpty()){
                 if(rest==before.live[hit.slot])slots[hit.slot]=lot;
                 return;
             }
             var d=NaturalBuildings.tracking(level);if(d==null||d.freight.lots!=this)return;
+            if(!lot.progress.destinations(x->x instanceof RandomizableContainerBlockEntity box&&Freight.visible(box,level)))return;
             var r=d.rewards.receipts;var manifest=lot.progress.complete();
             // A single isolated unit may already have a legacy DELIVER/DISPATCH.
             if(manifest==null||!manifest.receipts().stream().allMatch(r.trail::pendingLoad))return;

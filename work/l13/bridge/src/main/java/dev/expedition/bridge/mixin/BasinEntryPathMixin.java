@@ -20,6 +20,14 @@ import net.minecraftforge.items.wrapper.CombinedInvWrapper;
 @Pseudo
 @Mixin(targets="com.simibubi.create.content.processing.basin.BasinBlock",remap=false)
 public abstract class BasinEntryPathMixin {
+    @Inject(method="lambda$use$2",at=@At("HEAD"),require=1,allow=1)
+    private static void expedition$beforeWater(ItemStack held,Level level,Player player,InteractionHand hand,BlockPos pos,BasinBlockEntity tile,CallbackInfoReturnable<InteractionResult> ci){
+        dev.expedition.bridge.content.wda.BasinWater.begin(tile,held,player,hand);
+    }
+    @Inject(method="lambda$use$2",at=@At("RETURN"),require=6,allow=6)
+    private static void expedition$afterWater(ItemStack held,Level level,Player player,InteractionHand hand,BlockPos pos,BasinBlockEntity tile,CallbackInfoReturnable<InteractionResult> ci){
+        dev.expedition.bridge.content.wda.BasinWater.filled(tile,player,hand);
+    }
     @Inject(method="lambda$updateEntityAfterFallOn$3",at=@At("HEAD"),require=1,allow=1)
     private static void expedition$enterBasin(ItemEntity drop,BasinBlockEntity tile,CallbackInfo ci){
         BasinFreight.enter(drop,tile.inputInventory);

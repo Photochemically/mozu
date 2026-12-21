@@ -19,6 +19,8 @@ public abstract class BasinBufferPathMixin implements BasinFreight.Slots {
     @Shadow protected SmartInventory outputInventory;
     @Shadow protected List<ItemStack> spoutputBuffer;
     @Shadow protected net.minecraftforge.common.util.LazyOptional<net.minecraftforge.items.IItemHandlerModifiable> itemCapability;
+    @Shadow protected net.minecraftforge.common.util.LazyOptional<net.minecraftforge.fluids.capability.IFluidHandler> fluidCapability;
+    public net.minecraftforge.fluids.capability.IFluidHandler expedition$fluids(){return fluidCapability.orElse(null);}
     public boolean expedition$handles(IItemHandler candidate){
         return candidate!=null&&itemCapability.orElse(null)==candidate;
     }

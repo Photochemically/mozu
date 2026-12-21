@@ -267,7 +267,7 @@ public final class Freight {
     void endTick(){draws.reset();lots.endTick();basins.endTick();mills.endTick();machines.endTick();copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
     // Weak keys and weak stack/level handles only. During pause these
     // references are visible solely to the server-side controller writer.
-    void pause(){endTick();tickets.clear();lots.clear();}
+    void pause(){endTick();tickets.clear();lots.clear();basins.water.clear();}
     void stop(){pause();machines.clear();rides.clear();}
     private static String host(ServerLevel level){return level.dimension().location().toString();}
 
@@ -378,6 +378,7 @@ public final class Freight {
             f.copying=link.next==null && !queue.isEmpty() && queue.get(queue.size()-1)==token
                     ?new Link(link.source,link.ride,token,stack):null;
         }
+        f.lots.queued(token,stack,queue);
         if(f.outbound!=null && f.outbound.original==stack)f.bindRide(f.outbound,token,queue);
         if(!f.attempts.isEmpty())for(var p:f.attempts.values())if(p.original==stack)f.bindRide(p,token,queue);
     }

@@ -142,6 +142,7 @@ public final class BalanceReceiptFixture {
         Files.writeString(dir.resolve("split-reloaded.json"),export(again,loaded));
         basin(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         freight(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
+        flow(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         machines(dir,again,loaded,fixture.me,fixture.friend);
         guarded(dir,3);
         guarded(Files.createDirectories(dir.resolve("opening")),4);
@@ -238,6 +239,56 @@ public final class BalanceReceiptFixture {
         next.pause();var reload=BuildingDiscovery.restore(next.checkpoint());reload.reconcile(ledger);
         assertEquals(r.report(),reload.rewards.receipts.report());
         Files.writeString(dir.resolve("basin-reloaded.json"),export(reload,ledger));
+    }
+    // Independent of the dry recipe. Keep the old golden pair replayable.
+    private static void flow(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID me) throws IOException {
+        run.reconcile(ledger);run.resume();
+        var book=run.rewards.receipts;
+        String root="minecraft:archaeology/trail_ruins_common";
+        for(String item:java.util.List.of("minecraft:wheat","minecraft:clay")){
+            var data=java.util.List.of(new SideRewards.Line(item,1,SideRewards.base(root,item),false));
+            int p=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,java.util.UUID.randomUUID()));
+            int sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,p,0,null));
+            var source=new RewardReceipts.Ref(sample,0);
+            var uuid=java.util.UUID.randomUUID();
+            book.add(RewardReceiptTest.ground(source,item,uuid));
+            int id=book.size();
+            var one=new GroundTrail.Intake(run.host,1,0,1);
+            if(item.equals("minecraft:clay")){
+                book.withdraw(book.ground(uuid),one,RewardReceipts.Action.HOPPER,null,306);
+                var split=new DrainPlan(java.util.List.of(book.size()),2,java.util.List.of(1,2));
+                book.add(new RewardReceipts.Event(source,RewardReceipts.Action.DRAIN,0,307,null,null,split.save(),null,
+                        new GroundTrail.Intake(run.host,3,0,3)));
+                continue;
+            }
+            book.add(GroundTrailTest.travelBelt(source,RewardReceipts.Action.MILL,id,0,1,0,null));
+            var flour=new YieldPlan(java.util.List.of(new YieldPlan.Output(GroundTrailTest.product("create:wheat_flour"),1)));
+            book.add(GroundTrailTest.travelBelt(source,RewardReceipts.Action.GRIND,id,id+2,1,0,flour.save()));
+            var ground=book.trail.onBelt(id+2);
+            book.withdraw(ground,one,RewardReceipts.Action.PULL,null,290);
+            book.add(new RewardReceipts.Event(ground.ref(),RewardReceipts.Action.RELAY,0,291,null,null,null,
+                    new GroundTrail.Motion(id+3,id+4,1,0,run.host),one));
+            var powder=book.trail.onBelt(id+4).ref();
+            book.add(new RewardReceipts.Event(powder,RewardReceipts.Action.EJECT,0,292,null,java.util.UUID.randomUUID(),null,
+                    new GroundTrail.Motion(id+4,0,1,0,run.host)));
+            book.add(GroundTrailTest.travelBelt(powder,RewardReceipts.Action.BASIN,id+4,0,1,0,null));
+            var dough=new YieldPlan(java.util.List.of(new YieldPlan.Output(GroundTrailTest.product("create:dough"),1)));
+            var mix=new MixPlan(java.util.List.of(new MixPlan.Debit(id+4,1)),dough,java.util.List.of(0),true);
+            int output=book.size()+1;
+            book.add(GroundTrailTest.travelBelt(powder,RewardReceipts.Action.MIX,id+4,output,1,0,mix.save()));
+            var finished=book.trail.onBelt(output);
+            book.withdraw(finished,one,RewardReceipts.Action.PULL,null,301);
+            book.add(new RewardReceipts.Event(finished.ref(),RewardReceipts.Action.RELAY,0,302,null,null,null,
+                    new GroundTrail.Motion(output+1,output+2,1,0,run.host),one));
+            var dropped=java.util.UUID.randomUUID();
+            book.add(new RewardReceipts.Event(book.trail.onBelt(output+2).ref(),RewardReceipts.Action.EJECT,0,303,null,dropped,null,
+                    new GroundTrail.Motion(output+2,0,1,0,run.host)));
+            book.withdraw(book.ground(dropped),one,RewardReceipts.Action.PICKUP,me,304);
+        }
+        Files.writeString(dir.resolve("flow-paid.json"),export(run,ledger));
+        run.pause();var reload=BuildingDiscovery.restore(run.checkpoint());reload.reconcile(ledger);
+        assertEquals(book.report(),reload.rewards.receipts.report());
+        Files.writeString(dir.resolve("flow-reloaded.json"),export(reload,ledger));
     }
     private static void machines(Path dir,BuildingDiscovery run,ExteriorLedger ledger,
                                  java.util.UUID me,java.util.UUID friend) throws IOException {

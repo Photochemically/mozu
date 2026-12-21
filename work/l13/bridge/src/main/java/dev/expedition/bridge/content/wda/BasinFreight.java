@@ -16,7 +16,9 @@ import static dev.expedition.bridge.content.wda.RewardReceipts.Action.*;
  * to the active survey and discarded at the end of its server tick. */
 public final class BasinFreight {
     public interface Machine {}
+    final BasinWater water=new BasinWater();
     public interface Slots {
+        net.minecraftforge.fluids.capability.IFluidHandler expedition$fluids();
         IItemHandler expedition$inputs();
         IItemHandler expedition$outputs();
         List<ItemStack> expedition$overflow();
@@ -27,7 +29,7 @@ public final class BasinFreight {
     private final Map<BlockEntity,Process> processing=new IdentityHashMap<>();
     private final Map<HopperBlockEntity,Pull> pulls=new IdentityHashMap<>();
     private final Map<BlockEntity,BasinOutlet> outlets=new IdentityHashMap<>();
-    void endTick(){feeds.clear();processing.clear();pulls.clear();outlets.clear();}
+    void endTick(){water.endTick();feeds.clear();processing.clear();pulls.clear();outlets.clear();}
     public static void sending(BlockEntity tile,IItemHandler target){
         var f=NaturalBuildings.freight();
         if(f==null||!(tile instanceof Slots b)||!(tile.getLevel() instanceof ServerLevel level))return;
@@ -139,7 +141,7 @@ public final class BasinFreight {
         }
     }
     public static boolean observing(){return NaturalBuildings.freight()!=null;}
-    public static void start(BlockEntity tile,boolean liquid){
+    public static void start(BlockEntity tile,boolean liquid,int required){
         var f=NaturalBuildings.freight();
         if(f==null||!(tile instanceof Slots b))return;
         var map=f.basins.processing;
@@ -147,7 +149,8 @@ public final class BasinFreight {
         if(!tracked(f,b.expedition$inputs())&&!tracked(f,b.expedition$outputs()))return;
         var p=new Process(f,b.expedition$inputs(),b.expedition$outputs());
         p.side=b.expedition$overflow();
-        p.blocked=liquid||!p.side.isEmpty();map.put(tile,p);
+        if(liquid)p.debit=f.basins.water.take(tile,b,required);
+        p.blocked=(liquid&&p.debit==null)||!p.side.isEmpty();map.put(tile,p);
     }
     public static void accepted(BlockEntity tile,List<ItemStack> actual,boolean fluid,boolean ok){
         var f=NaturalBuildings.freight();if(f==null)return;
@@ -158,7 +161,10 @@ public final class BasinFreight {
     public static void finish(BlockEntity tile,boolean ok){
         var f=NaturalBuildings.freight();if(f==null)return;
         var p=f.basins.processing.remove(tile);
-        if(p!=null)p.post(MIX,ok);
+        if(p!=null){
+            if(p.debit!=null&&!p.debit.consumed(tile))p.blocked=true;
+            p.post(MIX,ok);
+        }
     }
     static Process grinding(IItemHandler input,IItemHandler output){
         var f=NaturalBuildings.freight();
@@ -168,6 +174,7 @@ public final class BasinFreight {
     static final class Process {
         final Freight owner;
         final Snapshot in,out;
+        BasinWater.Debit debit;
         boolean blocked;
         List<ItemStack> actual,side;
         Process(Freight f,IItemHandler input,IItemHandler output){
@@ -227,7 +234,7 @@ public final class BasinFreight {
                     prior.add(s.before.isEmpty()?0:s.verify(d,level).number());
                     products.add(new YieldPlan.Output(NativeTransfers.identity(change.live),change.units));
                 }
-                var plan=new MixPlan(inputs,new YieldPlan(products),prior);
+                var plan=new MixPlan(inputs,new YieldPlan(products),prior,debit!=null);
                 int branch=r.size()+1;var g=initial.ride.g();var first=spent.get(0);
                 r.add(new Event(g.ref(),kind,0,level.getGameTime(),null,null,plan.save(),
                         new GroundTrail.Motion(g.number(),branch,first.units,first.live.getCount(),g.host())));

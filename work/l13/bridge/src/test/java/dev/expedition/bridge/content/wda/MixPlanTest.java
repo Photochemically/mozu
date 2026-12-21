@@ -10,6 +10,24 @@ import static dev.expedition.bridge.content.wda.GroundTrailTest.*;
 import static dev.expedition.bridge.content.wda.BuildingDiscoveryTest.OVER;
 
 class MixPlanTest {
+    @Test void onlyCanonicalSingleDoughCanCarryTheExchange(){
+        var input=List.of(unit(1));var prior=List.of(0);
+        var dough=new YieldPlan(List.of(out("create:dough",1)));
+        var plan=new MixPlan(input,dough,prior,true);
+        assertTrue(MixPlan.read(plan.save()).water());
+        assertFalse(MixPlan.read(new MixPlan(input,dough,prior).save()).water());
+        var bad=plan.save();bad.putString("Water","minecraft:water");
+        assertThrows(IllegalArgumentException.class,()->MixPlan.read(bad));
+        assertThrows(IllegalArgumentException.class,()->new MixPlan(input,new YieldPlan(List.of(out("create:dough",2))),prior,true));
+        assertThrows(IllegalArgumentException.class,()->new MixPlan(input,new YieldPlan(List.of(out("minecraft:bread",1))),prior,true));
+        assertThrows(IllegalArgumentException.class,()->new MixPlan(List.of(new MixPlan.Debit(1,2)),dough,prior,true));
+    }
+    @Test void bucketProofCannotAuthorizeADifferentInput(){
+        var source=enter(f.gift(1),ITEM,1);
+        var plan=new MixPlan(List.of(unit(1)),new YieldPlan(List.of(out("create:dough",1))),List.of(0),true);
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(source,MIX,1,3,1,0,plan.save())));
+        assertEquals(1,r.trail.count(r.trail.onBelt(1)));
+    }
     final RewardReceiptTest f=new RewardReceiptTest();
     final RewardReceipts r=f.receipts;
     Ref enter(Ref source,String id,int n){
