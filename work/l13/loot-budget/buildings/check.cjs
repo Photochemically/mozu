@@ -78,13 +78,14 @@ function check(rows) {
       if(r.state==='FINAL'){
         const bonusHold=mode==='SURVEY'?b.asked36:b.granted36;
         number(b.paidBonus36,Math.min(r.paid36,bonusHold));
-        assert(r.paid36-b.paidBonus36<=r.held36-bonusHold,'普通实付超过预留');
+        assert(r.paid36+(r.parcel?.debit36??0)-b.paidBonus36<=r.held36-bonusHold,'普通实付超过预留');
       }
       else held++;
       const settled=mode==='SETTLE'&&r.state==='FINAL';
-      used+=(settled?r.paid36:r.planned36)+(r.menu?.debit36??0)+debited(r);
+      const charge=settled?r.paid36+(r.parcel?.debit36??0):r.planned36;
+      used+=charge+(r.menu?.debit36??0)+debited(r);
       dynamic+=settled?b.paidBonus36:b.granted36;
-      exempt+=Math.max(0,(settled?r.paid36:r.planned36)-b.allowed36);
+      exempt+=Math.max(0,charge-b.allowed36);
       restored+=b.wouldRestore;refused+=b.wouldBlock;uncertain+=number(b.ambiguous);
     }
     assert.equal(total,cap,'份额总和不符');

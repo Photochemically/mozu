@@ -189,3 +189,16 @@ tasks.register('verifyCageMixins') { dependsOn 'verifyCagesNamed','verifyCagesSr
     }
 }
 tasks.register('verifyTechSupplies') { dependsOn 'verifyTechSuppliesNamed','verifyTechSuppliesSrg' }
+
+// Explicit inputs only. No launcher, game directory discovery or edits to world data.
+tasks.register('inspectExteriorCopy', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.expedition.bridge.content.wda.ExteriorCopyCheck'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    doFirst {
+        if (!project.hasProperty('b4Ledger')) throw new GradleException('Provide -Pb4Ledger=<copied SavedData file>')
+        args project.file(project.property('b4Ledger')).absolutePath
+        if (project.hasProperty('b4Player')) args project.file(project.property('b4Player')).absolutePath
+    }
+}

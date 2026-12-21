@@ -38,7 +38,7 @@ function menu(r){
     else assert(['NO_PLAYER','OBSERVING','UNBOUND','OUTSIDE_MENU','UNSUPPORTED','CLEAN'].includes(m.status)&&!m.added&&!m.removed);
   }
   const priced=m.added-m.unpriced;
-  const base=r.mode==='SURVEY'?r.planned36:r.paid36;
+  const base=r.mode==='SURVEY'?r.planned36:r.paid36+(r.parcel?.debit36??0);
   const balance=Math.max(0,(r.building?.allowed36??r.cap36)-base);
   assert(priced<=m.value36&&m.value36<=priced*720*36&&m.debit36<=Math.min(balance,m.value36),'追加金额越界');
   if(!r.building && m.status==='ADDED')assert.equal(m.debit36,Math.min(balance,m.value36));

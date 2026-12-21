@@ -12,7 +12,7 @@ function check(r){
   assert(r.state==='FINAL'&&r.access==='player'&&['CLEAN','ADDED'].includes(r.menu?.status));
   const list=r.deliveries,ids=new Set();
   assert(Array.isArray(list)&&list.length>0&&list.length<=8);
-  const left=Math.max(0,(r.building?.allowed36??r.cap36)-(r.mode==='SURVEY'?r.planned36:r.paid36)-r.menu.debit36);
+  const left=Math.max(0,(r.building?.allowed36??r.cap36)-(r.mode==='SURVEY'?r.planned36:r.paid36+(r.parcel?.debit36??0))-r.menu.debit36);
   let cost=0;
   for(const g of list){
     assert.deepEqual(Object.keys(g).sort(),[...immutable,'state','room36','sent','debit36'].sort());
@@ -37,11 +37,14 @@ function check(r){
 }
 const debited=r=>(r.deliveries||[]).reduce((sum,g)=>sum+g.debit36,0);
 function stable(row){
-  return row?.state==='FINAL'&&row.menu?.status!=='OBSERVING'&&!row.deliveries?.some(active);
+  return row?.state==='FINAL'&&(!row.parcel||row.parcel.state==='CLAIMED')&&row.menu?.status!=='OBSERVING'&&!row.deliveries?.some(active);
 }
 function compare(before,after){
+  // Parcel transitions are independently verified by the recovery checker.
+  const {parcel:p1,interrupted:i1,...left}=before,{parcel:p2,interrupted:i2,...right}=after;
+  before=left;after=right;
   if(before.menu?.status==='OBSERVING' && after.menu && after.menu.status!=='OUTSIDE_MENU'){
-    const {deliveries,...current}=after;
+    const {deliveries,menuPath,...current}=after;
     assert.deepEqual({...current,menu:before.menu},before,'观察期间原结算变化');return;
   }
   const {deliveries:old,...a}=before,{deliveries:now,...b}=after;

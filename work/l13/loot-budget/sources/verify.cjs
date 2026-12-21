@@ -71,7 +71,7 @@ function summarize(rows) {
     if(s.observed)out.observed++;else out.unknown++;
     if(s.child==='UNPROVEN')out.unproven++;
     for(const k of ['added','removed','eyesAdded','fruitAdded','bottlesRemoved','gearItems'])out[k]+=s[k];
-    out.playerOffers+=s.personal;out.personalMissing+=s.personal-s.paidPersonal;
+    out.playerOffers+=s.personal;out.personalMissing+=s.personal-s.paidPersonal-(r.parcel?.count??0);
     if(s.child!=='VERIFIED')continue;
     out.verified++;
     out.dustMissing+=(r.mode==='SETTLE'?s.keptDust:s.dust)-s.paidDust;

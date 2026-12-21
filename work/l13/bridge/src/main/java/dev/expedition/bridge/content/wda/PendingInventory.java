@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 
 /** The direct halves of vanilla's combined inventory. No slot access or chunk lookup. */
 public interface PendingInventory {
+    int expedition$physical(Container box,int index);
     boolean expedition$pendingHalf(Delay reason);
     static boolean single(Container box,Delay reason) {
         return box instanceof RandomizableContainerBlockEntity block

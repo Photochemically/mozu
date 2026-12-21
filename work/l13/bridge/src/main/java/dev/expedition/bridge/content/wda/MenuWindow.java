@@ -68,9 +68,6 @@ public final class MenuWindow {
         try {frame.sites.add(new Watch(ledger,entry,box,read(box,entry.site,false)));}
         catch(RuntimeException unsupported){ledger.completeMenu(entry,empty(Status.UNSUPPORTED));}
     }
-    private static boolean represents(Container actual,Container box){
-        return actual==box || actual instanceof CompoundContainer pair && pair.contains(box);
-    }
     static boolean connected(ServerPlayer player,AbstractContainerMenu menu,Container box){
         if(box instanceof RandomizableContainerBlockEntity block){
             var level=player.serverLevel();
@@ -78,10 +75,7 @@ public final class MenuWindow {
                     || level.getBlockEntity(block.getBlockPos())!=block)return false;
         } else if(!(box instanceof MinecartChest cart) || !cart.isAlive() || cart.level()!=player.serverLevel()
                 || player.serverLevel().getEntity(cart.getUUID())!=cart)return false;
-        return menu.slots.stream().anyMatch(s->represents(s.container,box) ||
-                s instanceof net.minecraftforge.items.SlotItemHandler slot
-                && slot.getItemHandler() instanceof net.minecraftforge.items.wrapper.InvWrapper wrapper
-                && represents(wrapper.getInv(),box));
+        return HandlerPath.connected(menu,box);
     }
     public static void exit(ServerPlayer player,Scope scope,OptionalInt result){
         var frame=scope.expedition$window();
@@ -89,6 +83,7 @@ public final class MenuWindow {
         scope.expedition$window(frame.parent);
         for(var w:frame.sites){
             LateEvidence evidence;
+            String path=null;
             try{
                 var menu=player.containerMenu;
                 if(result.isEmpty() || menu!=frame.bound || menu.containerId!=result.getAsInt() || !connected(player,menu,w.box))
@@ -96,9 +91,12 @@ public final class MenuWindow {
                 else {
                     var after=read(w.box,w.entry.site,true);
                     evidence=diff(w.before,after,ItemStack::isSameItemSameTags,w.entry.headroom());
+                    path=HandlerPath.first(menu,w.box);
+                    if(path==null)evidence=empty(Status.UNBOUND);
                 }
             }catch(RuntimeException unsupported){evidence=empty(Status.UNSUPPORTED);}
             w.ledger.completeMenu(w.entry,evidence);
+            w.entry.menuPath=path;
             // New deliveries observe the completed synchronous debit. Never count their writes in both windows.
             if(frame.sites.size()==1 && !frame.requested.isEmpty() && w.entry.acceptsDelivery())
                 OpeningRewards.dispatch(player,frame.bound,w.box,w.ledger,w.entry,frame.requested.values());

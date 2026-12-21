@@ -94,7 +94,10 @@ class ExteriorSettlementTest {
         assertFalse(pending.has("paid36") || pending.has("access") || pending.has("seed") || pending.has("key"));
         l.hold(BOX,e.ticket,plan(),false);
         var a=new com.google.gson.JsonArray();restart(l).append(a);
-        assertEquals(e.report(),a.get(0));assertFalse(e.report().has("paid36"));
+        var stopped=e.report();
+        assertFalse(stopped.has("interrupted"));
+        stopped.addProperty("interrupted",true);
+        assertEquals(stopped,a.get(0));assertFalse(stopped.has("paid36"));
         l.finish(e,e.held()-36);
         var r=restart(l).get(BOX.key()).report();
         assertEquals(pending.get("sample"),r.get("sample"));

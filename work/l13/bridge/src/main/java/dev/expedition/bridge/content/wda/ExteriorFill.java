@@ -35,6 +35,9 @@ public final class ExteriorFill {
     private final Entry entry;
     private final Container container;
     private final BitSet empty=new BitSet();
+    private List<ItemStack> shuffled;
+    private int capacity;
+    private boolean overfull;
     private final List<Integer> premiums=new ArrayList<>();
     private final BitSet personal=new BitSet(),dust=new BitSet();
     private final Set<String> protect=new HashSet<>();
@@ -267,11 +270,42 @@ public final class ExteriorFill {
             ((Scope)(Object)ctx).expedition$exterior(roll);
         else ExpeditionBridge.LOGGER.warn("Exterior pilot skipped unsupported roll {}",id);
     }
-    public static void prioritize(Container box,LootContext ctx,List<ItemStack> generated) {
+    public static void prioritize(Container box,LootContext ctx,List<ItemStack> generated,int slots) {
         var roll=((Scope)(Object)ctx).expedition$exterior();
         if(roll==null || roll.container!=box || roll.protect.isEmpty())return;
-        CityReward.overflow(generated,roll.empty.cardinality(),roll.entry.mode==Mode.SETTLE,roll.protect,
+        CityReward.overflow(generated,slots,roll.entry.mode==Mode.SETTLE,roll.protect,
                 stack->Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),""));
+        if(roll.entry.mode==Mode.SETTLE && slots>=0 && slots==roll.empty.cardinality() && slots<generated.size()){
+            roll.shuffled=generated;roll.capacity=slots;
+        }
+    }
+    public static void overflow(Container box,LootContext ctx){
+        var roll=((Scope)(Object)ctx).expedition$exterior();
+        if(roll!=null && roll.container==box && roll.shuffled!=null)roll.overfull=true;
+    }
+    private PersonalParcel reserve(LootContext ctx,int[] counts){
+        if(!overfull || !(ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player)
+                || player.serverLevel()!=ctx.getLevel() || player instanceof net.minecraftforge.common.util.FakePlayer
+                || ctx.getLevel().getServer().getPlayerList().getPlayer(player.getUUID())!=player)return null;
+        var missing=new ArrayList<PersonalParcel.Part<ItemStack>>();
+        for(int i=personal.nextSetBit(0);i>=0;i=personal.nextSetBit(i+1)){
+            var row=offers.get(i);
+            if(row.count()==counts[i])continue;
+            if(premiums.get(i)!=0)return null;
+            missing.add(new PersonalParcel.Part<>(row.stack(),row.count()-counts[i],row.offer().price()));
+        }
+        if(missing.isEmpty())return null;
+        var tail=new ArrayList<PersonalParcel.Part<ItemStack>>();
+        for(int i=capacity;i<shuffled.size();i++){
+            var s=shuffled.get(i);
+            if(!s.isEmpty() && protect.contains(Objects.toString(ForgeRegistries.ITEMS.getKey(s.getItem()),"")))
+                tail.add(new PersonalParcel.Part<>(s,s.getCount(),0));
+        }
+        int debit=PersonalParcel.match(missing,tail,ItemStack::isSameItemSameTags);
+        if(debit<0)return null;
+        var payload=new net.minecraft.nbt.ListTag();
+        for(var part:tail)payload.add(part.key().serializeNBT());
+        return PersonalParcel.reserve(player.getUUID(),entry.site.table(),payload,entry.sources.missingPersonal(),debit);
     }
     public static void after(Container box,LootContext ctx) {
         var scope=(Scope)(Object)ctx;
@@ -292,7 +326,15 @@ public final class ExteriorFill {
             if(roll.dust.get(i))stars+=counts[i];
         }
         roll.entry.sources.delivered(roll.entry.mode,gifts,stars);
-        roll.ledger.finish(roll.entry,actual,bonus);
+        PersonalParcel parcel=null;
+        if(roll.entry.sources.missingPersonal()>0 && roll.entry.mode==Mode.SETTLE){
+            try{parcel=roll.reserve(ctx,counts);}
+            catch(RuntimeException invalid){ExpeditionBridge.LOGGER.warn("Unverified exterior personal overflow");}
+        }
+        roll.ledger.finish(roll.entry,actual,bonus,parcel);
+        if(parcel!=null && ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player)
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("箱位不足，首取奖励已保留。请留出 "
+                    +parcel.slots()+" 个空位后使用 /expedition test recovery claim "+roll.entry.label()));
         MenuWindow.watch(ctx.getParamOrNull(LootContextParams.THIS_ENTITY),box,roll.ledger,roll.entry);
         ExpeditionBridge.LOGGER.info("Exterior pilot {} {}",roll.entry.site.host(),roll.entry.summary());
     }

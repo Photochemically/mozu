@@ -35,6 +35,12 @@ public final class AcceptanceCommands {
                         .executes(c->outerLoot(c.getSource(),op,BlockPosArgument.getBlockPos(c,"pos"),name.equals("exterior_cart")))));
             test.then(outer);
         }
+        var recovery=Commands.literal("recovery").then(Commands.literal("list")
+                .executes(c->recover(c.getSource(),"list","")));
+        for(String op:java.util.List.of("inspect","claim","reconcile"))
+            recovery.then(Commands.literal(op).then(Commands.argument("sample",StringArgumentType.word())
+                    .executes(c->recover(c.getSource(),op,StringArgumentType.getString(c,"sample")))));
+        test.then(recovery);
         var building=Commands.literal("building");
         for(String op:java.util.List.of("preview","survey","settle","cancel"))
             building.then(Commands.literal(op).then(Commands.argument("pos",BlockPosArgument.blockPos())
@@ -72,6 +78,16 @@ public final class AcceptanceCommands {
         // Also check execution, not only Brigadier discovery/parse. No command can enable this marker.
         if(!source.hasPermission(4))throw new IllegalStateException("需要4级管理员权限");
         DevelopmentWorldGate.require(source.getServer().getWorldPath(LevelResource.ROOT));
+    }
+    private int recover(CommandSourceStack source,String op,String sample){
+        try{
+            require(source);
+            var player=source.getPlayerOrException();
+            if(source.getEntity()!=player || player.serverLevel()!=source.getLevel())throw new IllegalStateException("请由本人直接执行");
+            var text=dev.expedition.bridge.content.wda.ExteriorRecovery.execute(player,op,sample);
+            source.sendSuccess(()->Component.literal(text),false);
+            return 1;
+        }catch(Exception error){return failure(source,error);}
     }
     private int buildingLoot(CommandSourceStack source,String op,BlockPos pos) {
         try {

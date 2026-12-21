@@ -71,7 +71,7 @@ final class ExteriorLedger extends SavedData {
                 } else {
                     boolean actual=e.mode==Mode.SETTLE && e.state==State.FINAL;
                     // A protected map/template may exceed this site's allowance, never another site's reservation.
-                    funds-=Math.min(e.limit,(actual?e.paid:e.planned)+e.extraDebit());
+                    funds-=Math.min(e.limit,(actual?e.heldBase():e.planned)+e.extraDebit());
                     dynamic-=actual?e.paidBonus:e.granted;
                 }
             }
@@ -87,8 +87,8 @@ final class ExteriorLedger extends SavedData {
                 if(e.limit>ceiling.total() || e.dynamicLimit>ceiling.dynamic())
                     throw new IllegalArgumentException("Invalid carry allowance");
                 boolean actual=e.mode==Mode.SETTLE && e.state==State.FINAL;
-                spent+=(actual?e.paid:e.planned)+e.extraDebit();
-                exception+=Math.max(0,(actual?e.paid:e.planned)-e.limit);
+                spent+=(actual?e.heldBase():e.planned)+e.extraDebit();
+                exception+=Math.max(0,(actual?e.heldBase():e.planned)-e.limit);
                 bonuses+=actual?e.paidBonus:e.granted;
             }
             if(spent>limits.cap36()+exception || bonuses>limits.dynamic36())
@@ -98,8 +98,18 @@ final class ExteriorLedger extends SavedData {
     static final class Entry {
         Pool pool;
         SourceReceipt sources;
+        PersonalParcel parcel;
+        boolean interrupted;
+        String label(){return Long.toUnsignedString(ticket.getMostSignificantBits(),16);}
+        private int retained(){return parcel==null?0:parcel.debit;}
+        private boolean validParcel(){
+            return parcel==null || mode==Mode.SETTLE && player && state==State.FINAL && sources!=null
+                    && parcel.valid(site.table) && sources.missingPersonal()==parcel.count && parcel.debit<=protectedCost
+                    && (long)paid+parcel.debit<=planned;
+        }
         LateEvidence menu;
         boolean forgeScreen;
+        String menuPath;
         final Map<String,OpeningGrant> deliveries=new LinkedHashMap<>();
         int extraDebit(){
             int sum=menu==null?0:menu.debit36();
@@ -121,7 +131,7 @@ final class ExteriorLedger extends SavedData {
             int cap=pool==null?site.rule().cap36():Math.min(limit,pool.available(this).total());
             return Math.max(0,cap-heldBase()-extraDebit());
         }
-        private int heldBase(){return mode==Mode.SETTLE?paid:planned;}
+        private int heldBase(){return mode==Mode.SETTLE?paid+retained():planned;}
         Risk risk;
         Share share;
         int floor,limit,dynamicLimit,asked,granted,paidBonus,conversion,extra,gem,restored,refused,ambiguous;
@@ -143,7 +153,7 @@ final class ExteriorLedger extends SavedData {
                 && restored<=conversion && refused<=extra+gem && refused<=cut && conversion+extra+gem<=512
                 && ((asked==0)==(conversion+extra+gem==0))
                 && planned-granted<=raw-asked && protectedCost<=planned-granted
-                && paid-paidBonus<=held()-(mode==Mode.SURVEY?asked:granted);
+                && paid+retained()-paidBonus<=held()-(mode==Mode.SURVEY?asked:granted);
         }
         final Site site;
         final UUID ticket;
@@ -157,7 +167,9 @@ final class ExteriorLedger extends SavedData {
         com.google.gson.JsonObject report() {
             var out=new com.google.gson.JsonObject();
             // This random sample label is unrelated to player, minecart and world IDs. Never export the ticket or seed.
-            out.addProperty("sample",Long.toUnsignedString(ticket.getMostSignificantBits(),16));
+            out.addProperty("sample",label());
+            if(parcel!=null)out.add("parcel",parcel.report());
+            if(interrupted)out.addProperty("interrupted",true);
             out.addProperty("host",site.host);out.addProperty("kind",site.kind);out.addProperty("root",site.table);
             out.addProperty("profile",site.rule().profile());out.addProperty("cap36",site.rule().cap36());
             out.addProperty("mode",mode.name());out.addProperty("state",state.name());
@@ -179,6 +191,7 @@ final class ExteriorLedger extends SavedData {
             if(sources!=null)out.add("sources",sources.report());
             if(menu!=null)out.add("menu",menu.report());
             if(forgeScreen)out.addProperty("forgeScreen",true);
+            if(menuPath!=null)out.addProperty("menuPath",menuPath);
             if(!deliveries.isEmpty()){
                 var rows=new com.google.gson.JsonArray();
                 deliveries.values().forEach(g->rows.add(g.report(mode)));
@@ -201,6 +214,7 @@ final class ExteriorLedger extends SavedData {
                 +" planned36="+planned+" protected36="+protectedCost+" held36="+held()
                 +" paid36="+(state==State.FINAL?Integer.toString(paid):"?")+" wouldRemove="+cut
                 +" removed="+(mode==Mode.SETTLE?cut:0)+" unpriced="+unknown+" watch="+watch))
+                +(interrupted?" interrupted":"")+(parcel==null?"":" parcel="+parcel.status()+" retained36="+retained())
                 +(menu==null?"":" menu="+menu.status()+" added="+menu.added()+" removedLater="+menu.removed()
                         +" lateValue36="+menu.value36()+" lateDebit36="+menu.debit36())
                 +(deliveries.isEmpty()?"":" offers="+deliveries.size()+" offerDebit36="+(extraDebit()-menu.debit36()));
@@ -208,6 +222,11 @@ final class ExteriorLedger extends SavedData {
         private boolean valid() {
             var rule=site.rule();
             if(sources!=null && !sources.valid(site,risk,limit,protectedCost,state,mode,player,raw,planned))return false;
+            if(!validParcel())return false;
+            if(menuPath!=null && (menu==null || !player
+                    || !Set.of(LateEvidence.Status.ADDED,LateEvidence.Status.CLEAN,LateEvidence.Status.MIXED).contains(menu.status())
+                    || !HandlerPath.valid(menuPath,dev.expedition.bridge.domain.EngineerLoot.crate(site.kind),
+                            site.kind.equals("chest") || site.kind.equals("trapped"))))return false;
             if(forgeScreen && (!player || menu==null || menu.status()==LateEvidence.Status.OUTSIDE_MENU))return false;
             if(menu!=null && (state!=State.FINAL || rule==null || !menu.valid(player,risk==null?rule.cap36():limit,heldBase())))return false;
             if(menu!=null && risk==null && menu.status()==LateEvidence.Status.ADDED
@@ -223,6 +242,7 @@ final class ExteriorLedger extends SavedData {
     }
     void append(com.google.gson.JsonArray samples){for(var row:records.values())samples.add(row.report());}
     Entry get(String key){return records.get(key);}
+    Collection<Entry> entries(){return Collections.unmodifiableCollection(records.values());}
     final Map<String,Pool> pools=new LinkedHashMap<>();
     Pool enroll(String id,List<Member> members,Mode mode) {
         if(members.isEmpty() || members.size()+records.size()>256 || pools.containsKey(id))
@@ -274,13 +294,19 @@ final class ExteriorLedger extends SavedData {
         setDirty();return true;
     }
     void finish(Entry e,int actual){finish(e,actual,0);}
-    void finish(Entry e,int actual,int bonus) {
+    void finish(Entry e,int actual,int bonus){finish(e,actual,bonus,null);}
+    void finish(Entry e,int actual,int bonus,PersonalParcel parcel) {
+        if(e.interrupted)throw new IllegalStateException("Interrupted fill cannot be replayed");
         int allocated=e.mode==Mode.SURVEY?e.asked:e.granted;
         if(bonus<0 || bonus>actual || bonus>allocated || actual-bonus>e.held()-allocated)
             throw new IllegalStateException("Invalid dynamic settlement");
         if(get(e.site.key)!=e || e.state!=State.HELD || actual<0 || actual>e.held())
             throw new IllegalStateException("Invalid exterior settlement");
-        e.state=State.FINAL;e.paid=actual;e.paidBonus=bonus;setDirty();
+        if(parcel!=null && (e.mode!=Mode.SETTLE || !e.player || e.sources==null || !parcel.valid(e.site.table)
+                || parcel.status()!=PersonalParcel.Status.READY || parcel.count!=e.sources.missingPersonal()
+                || parcel.debit>e.protectedCost || parcel.debit>e.held()-allocated-(actual-bonus)))
+            throw new IllegalStateException("Invalid personal reserve");
+        e.parcel=parcel;e.state=State.FINAL;e.paid=actual;e.paidBonus=bonus;setDirty();
     }
     boolean beginMenu(Entry e,boolean bound){
         if(get(e.site.key)!=e || e.state!=State.FINAL || e.menu!=null)return false;
@@ -288,7 +314,7 @@ final class ExteriorLedger extends SavedData {
         e.menu=LateEvidence.empty(status);setDirty();return status==LateEvidence.Status.OBSERVING;
     }
     void completeMenu(Entry e,LateEvidence receipt){
-        if(get(e.site.key)!=e || e.state!=State.FINAL || e.menu==null || e.menu.status()!=LateEvidence.Status.OBSERVING
+        if(get(e.site.key)!=e || e.interrupted || e.state!=State.FINAL || e.menu==null || e.menu.status()!=LateEvidence.Status.OBSERVING
                 || receipt.status()==LateEvidence.Status.OBSERVING || receipt.status()==LateEvidence.Status.OUTSIDE_MENU
                 || !receipt.valid(e.player,e.pool==null?e.site.rule().cap36():e.limit,e.heldBase())
                 || receipt.debit36()!=(receipt.status()==LateEvidence.Status.ADDED?Math.min(receipt.value36(),e.headroom()):0))
@@ -320,8 +346,10 @@ final class ExteriorLedger extends SavedData {
             n.putString("Mode",e.mode.name());n.putString("State",e.state.name());n.putBoolean("Player",e.player);
             n.putIntArray("Costs",new int[]{e.raw,e.planned,e.protectedCost,e.cut,e.unknown,e.watch,e.paid});
             if(e.sources!=null)n.put("Sources",e.sources.save());
+            if(e.parcel!=null)n.put("Parcel",e.parcel.save());
             if(e.menu!=null)n.put("Menu",e.menu.save());
             if(e.forgeScreen)n.putBoolean("ForgeScreen",true);
+            if(e.menuPath!=null)n.putString("MenuPath",e.menuPath);
             if(!e.deliveries.isEmpty()){
                 var list=new ListTag();e.deliveries.values().forEach(g->list.add(g.save()));
                 n.put("Deliveries",list);
@@ -333,14 +361,22 @@ final class ExteriorLedger extends SavedData {
             }
             rows.add(n);
         }
-        root.put("Entries",rows);root.putInt("Version",pools.isEmpty()?1:2);return root;
+        root.put("Entries",rows);
+        // Keep old ledgers readable, but do not let a pre-parcel reader silently discard escrow.
+        int parcels=(int)records.values().stream().filter(e->e.parcel!=null).count();
+        root.putInt("Version",parcels>0?3:pools.isEmpty()?1:2);
+        if(parcels>0)root.putInt("ParcelCount",parcels);else root.remove("ParcelCount");
+        return root;
     }
     static ExteriorLedger load(CompoundTag root) {
         var ledger=new ExteriorLedger();
         var groups=new LinkedHashMap<String,List<Entry>>();
         var limits=new HashMap<String,int[]>();
         int version=root.getInt("Version");
-        if((version!=1 && version!=2) || !(root.get("Entries") instanceof ListTag list) || list.size()>256)
+        int parcels=0;
+        if(!root.contains("Version",Tag.TAG_INT) || version<1 || version>3
+                || (version==3?(!root.contains("ParcelCount",Tag.TAG_INT) || root.getInt("ParcelCount")<1):root.contains("ParcelCount"))
+                || !(root.get("Entries") instanceof ListTag list) || list.size()>256)
             throw new IllegalArgumentException("Invalid exterior ledger");
         for(var tag:list) {
             if(!(tag instanceof CompoundTag n) || !n.contains("Seed",Tag.TAG_LONG) || !n.contains("Player",Tag.TAG_BYTE))
@@ -353,23 +389,34 @@ final class ExteriorLedger extends SavedData {
             e.raw=a[0];e.planned=a[1];e.protectedCost=a[2];e.cut=a[3];e.unknown=a[4];e.watch=a[5];e.paid=a[6];
             if(n.contains("Sources"))e.sources=SourceReceipt.load(n.getCompound("Sources"));
             if(n.contains("Menu"))e.menu=LateEvidence.load(n.getCompound("Menu"));
+            if(n.contains("Parcel")){
+                if(version!=3)throw new IllegalArgumentException("Parcel without schema");
+                parcels++;
+                var packet=n.getCompound("Parcel");
+                e.parcel=PersonalParcel.load(packet,site.table);
+                if(!packet.getString("State").equals(e.parcel.status().name()))ledger.setDirty();
+            }
+            e.interrupted=e.state==State.HELD || e.menu!=null && e.menu.status()==LateEvidence.Status.OBSERVING;
             e.forgeScreen=n.getBoolean("ForgeScreen");
+            if(n.contains("MenuPath"))e.menuPath=n.getString("MenuPath");
             if(n.contains("Deliveries")){
                 var grants=n.getList("Deliveries",Tag.TAG_COMPOUND);
                 if(grants.isEmpty() || grants.size()>OpeningGrant.MAX)throw new IllegalArgumentException("Invalid reward list");
                 for(int i=0;i<grants.size();i++){
                     var g=OpeningGrant.load(grants.getCompound(i));
+                    if(!g.state().name().equals(grants.getCompound(i).getString("State")))ledger.setDirty();
                     if(e.deliveries.putIfAbsent(g.offer().key(),g)!=null)throw new IllegalArgumentException("Duplicate reward");
                 }
             }
             if(n.contains("Group") || n.contains("Terms") || n.contains("Limits")) {
-                if(version!=2)throw new IllegalArgumentException("Group in legacy record");
+                if(version<2)throw new IllegalArgumentException("Group in legacy record");
                 String group=n.getString("Group");e.restore(group,n.getIntArray("Terms"));
                 groups.computeIfAbsent(group,k->new ArrayList<>()).add(e);
                 limits.put(site.key,n.getIntArray("Limits"));
             }
             if(!e.valid() || ledger.records.put(site.key,e)!=null)throw new IllegalArgumentException("Invalid exterior entry");
         }
+        if(parcels!=root.getInt("ParcelCount"))throw new IllegalArgumentException("Lost parcel record");
         if(version==2 && groups.isEmpty())throw new IllegalArgumentException("Missing building records");
         for(var pair:groups.entrySet()) {
             var pool=new Pool(pair.getKey(),pair.getValue());pool.validate();

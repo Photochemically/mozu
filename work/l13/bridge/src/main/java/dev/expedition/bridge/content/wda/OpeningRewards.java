@@ -84,7 +84,8 @@ public final class OpeningRewards {
             if(writing.state()==CAPPED)return;
             int actual=SupplyWriter.insert(size,64,writing.permitted(e.mode),i->{
                 var old=target.getItem(i);
-                if(!target.canPlaceItem(i,sample))return -1;
+                if(!target.canPlaceItem(i,sample) || o.to()==To.BOX
+                        && HandlerPath.writable(job.menu,job.box,i,sample)==null)return -1;
                 if(old.isEmpty())return 0;
                 return old.getCount()<64 && ItemStack.isSameItemSameTags(sample,old)?64-old.getCount():-1;
             },(i,space,add)->{
@@ -93,8 +94,12 @@ public final class OpeningRewards {
                 if(job.player.containerMenu!=job.menu || !MenuWindow.connected(job.player,job.menu,job.box)
                         || (before==0?!old.isEmpty():old.getCount()!=before || !ItemStack.isSameItemSameTags(old,sample)))
                     throw new IllegalStateException("Destination changed");
-                target.setItem(i,sample.copyWithCount(before+add));
+                int expected=add;
+                if(o.to()==To.BOX)expected=HandlerPath.put(HandlerPath.writable(job.menu,job.box,i,sample),sample,before,add);
+                else target.setItem(i,sample.copyWithCount(before+add));
                 var arrived=target.getItem(i);
+                if(o.to()==To.BOX && arrived.getCount()!=before+expected)
+                    throw new IllegalStateException("Handler and physical inventory disagree");
                 if(arrived.isEmpty() && before==0)return 0;
                 if(!ItemStack.isSameItemSameTags(sample,arrived))throw new IllegalStateException("Changed delivery stack");
                 return arrived.getCount()-before;

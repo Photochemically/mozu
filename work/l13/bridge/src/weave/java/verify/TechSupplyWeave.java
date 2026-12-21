@@ -24,7 +24,9 @@ final class TechSupplyWeave {
         if(!named)verifyCrate(provider,tx,env);
         String gem="dev/expedition/bridge/content/wda/GemFill";
         String exterior="dev/expedition/bridge/content/wda/ExteriorFill";
-        int outerBefore=0,outerAfter=0;
+        int outerBefore=0,outerAfter=0,over=0,warnings=0,slots=0;
+        delegates(node,"expedition$overflow","overflow",exterior);
+        delegates(node,"expedition$prioritize","prioritize",exterior);
         for(var method:node.methods) {
             boolean entry=method.name.equals(fill);
             boolean hook=method.name.endsWith("expedition$techSupply");
@@ -45,6 +47,19 @@ final class TechSupplyWeave {
                         generated=true;
                     if(entry && c.owner.equals(node.name) && c.desc.startsWith("(Lit/unimi/dsi/fastutil/objects/ObjectArrayList;I"))
                         shuffled=true;
+                    if(entry && c.name.endsWith("expedition$prioritize")){
+                        if(!shuffled || !c.desc.endsWith("Lnet/minecraft/util/RandomSource;Ljava/util/List;)V"))
+                            throw new AssertionError("Missing shuffled slot list");
+                        slots++;
+                    }
+                    if(entry && c.name.endsWith("expedition$overflow")){
+                        if(slots!=1 || exits!=0)throw new AssertionError("Overflow after return");
+                        over++;
+                    }
+                    if(entry && c.owner.equals("org/slf4j/Logger") && c.name.equals("warn")){
+                        if(over!=1 || exits!=0)throw new AssertionError("Wrong overflow marker");
+                        warnings++;
+                    }
                     if(entry && c.name.endsWith("expedition$gemBefore")) {
                         if(!generated || shuffled)throw new AssertionError("Expected after modifiers but before shuffle");
                         pre++;
@@ -61,6 +76,7 @@ final class TechSupplyWeave {
                 }
             }
         }
+        if(over!=1 || warnings!=1 || slots!=1)throw new AssertionError("Wrong overflow hook count");
         if(calls!=2 || exits!=2 || handlers!=1)throw new AssertionError("Wrong supply hook count: "+calls+"/"+exits+"/"+handlers);
         if(pre!=1 || before!=1 || after!=1)throw new AssertionError("Wrong gem hook count");
         var ctxName="net.minecraft.world.level.storage.loot.LootContext";
@@ -187,10 +203,13 @@ final class TechSupplyWeave {
         delegates(table,"expedition$beginRoll","begin");
     }
     private static void delegates(ClassNode owner,String suffix,String target)throws Exception {
+        delegates(owner,suffix,target,TRACE);
+    }
+    private static void delegates(ClassNode owner,String suffix,String target,String type)throws Exception {
         var m=owner.methods.stream().filter(a->a.name.endsWith(suffix)).findFirst().orElseThrow();
         new Analyzer<BasicValue>(new BasicVerifier()).analyze(owner.name,m);
         int calls=0;
-        for(var op:m.instructions)if(op instanceof MethodInsnNode c && c.owner.equals(TRACE) && c.name.equals(target))calls++;
+        for(var op:m.instructions)if(op instanceof MethodInsnNode c && c.owner.equals(type) && c.name.equals(target))calls++;
         if(calls!=1)throw new AssertionError("Wrong capture "+target);
     }
     private static MethodNode apply(ClassNode node)throws Exception {
@@ -287,6 +306,17 @@ final class TechSupplyWeave {
             if(!seen)throw new AssertionError(want);
         }
         if(paths!=2)throw new AssertionError("IE paths "+paths);
+        int init=0,cap=0;
+        for(var m:box.methods)for(var op:m.instructions){
+            if(m.name.equals("<init>") && op instanceof MethodInsnNode c && c.owner.endsWith("/IEInventoryHandler") && c.name.equals("<init>")){
+                var self=c.getPrevious();
+                if(!(self instanceof VarInsnNode v) || v.var!=0 || !(self.getPrevious() instanceof IntInsnNode n) || n.operand!=27)
+                    throw new AssertionError("IE crate slot binding changed");
+                init++;
+            }
+            if(m.name.equals("getCapability") && op instanceof FieldInsnNode f && f.name.equals("inventoryCap"))cap++;
+        }
+        if(init!=1 || cap!=1)throw new AssertionError("IE crate capability changed "+init+"/"+cap);
         System.out.println("Verified engineer crate backing list and packing calls");
     }
 
@@ -362,6 +392,19 @@ final class TechSupplyWeave {
 
     private static void verifyHandlers(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
             throws Exception {
+        for(String kind:java.util.List.of("Ranged","CombinedInv","Recipe")){
+            var layer=provider.getClassNode("net.minecraftforge.items.wrapper."+kind+"Wrapper",false);
+            if(!tx.transformClass(env,layer.name.replace('/','.'),layer)
+                    || !layer.interfaces.contains("dev/expedition/bridge/content/wda/HandlerPath$Layer"))
+                throw new AssertionError("Missing handler route "+kind);
+            var route=layer.methods.stream().filter(m->m.name.equals("expedition$route")).findFirst().orElseThrow();
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(layer.name,route);
+            var used=new java.util.HashSet<String>();
+            for(var op:route.instructions)if(op instanceof FieldInsnNode f && f.owner.equals(layer.name))used.add(f.name);
+            if(!used.equals(kind.equals("Ranged")?java.util.Set.of("compose","minSlot","maxSlot")
+                    :kind.equals("Recipe")?java.util.Set.of("inv"):java.util.Set.of("itemHandler","baseIndex","slotCount")))
+                throw new AssertionError("Routing fields "+used);
+        }
         var wrapper=provider.getClassNode("net.minecraftforge.items.wrapper.InvWrapper",false);
         var pair=provider.getClassNode("net.minecraft.world.CompoundContainer",false);
         String policy="dev/expedition/bridge/content/wda/PendingInventory";

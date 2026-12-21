@@ -37,6 +37,7 @@ final class SourceReceipt {
         return new SourceReceipt(host,!targeted?Child.NONE:window.maxima()!=null?Child.VERIFIED:Child.UNPROVEN,delta!=null,
                 new int[]{d.added(),d.removed(),d.eyes(),d.fruits(),d.bottles(),personal,gear,window.raw36(),window.limit36(),kept,window.dust(),dust});
     }
+    int missingPersonal(){return paidPersonal<0?0:amounts[5]-paidPersonal;}
     void delivered(Mode mode,int personal,int dust){
         if(personal<0 || personal>amounts[5] || dust<0 || dust>amounts[mode==Mode.SURVEY?10:11] || paidPersonal>=0)
             throw new IllegalStateException("Invalid source settlement");

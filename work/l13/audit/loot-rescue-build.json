@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "8844a9ceac27beda6874b639dd95615eb1e1db90",
+  "scope": "B4 exterior slot routing, exact personal overflow, restart quarantine and offline reconciliation",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "lostCities": "7.5.7",
+  "immersiveEngineering": "10.2.0-183",
+  "kubejs": "2001.6.5-build.26",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "mixin": [
+    "named without optional Apotheosis and IE hooks",
+    "SRG + Apotheosis 7.4.8 + Immersive Engineering 10.2.0-183"
+  ],
+  "weave": [
+    "pending unpack after null test",
+    "hopper transfer and pickup",
+    "InvWrapper insert and extract",
+    "both CompoundContainer fields",
+    "native chest vehicle clearing before fill",
+    "per-context pre-shuffle and both returns",
+    "signed building context before the generated list",
+    "AffixConvertLootModifier head and return",
+    "AffixLootModifier and GemLootModifier append identity",
+    "top-level generated list and direct raw child entry and return",
+    "same list before Forge modifier invocation",
+    "delivery priority after shuffle before iteration",
+    "monster room chest placement local and successful spawner setup",
+    "per-player menu head and all ordinary returns around Forge open event",
+    "IE inventory list access and block drop before packing",
+    "bind the vanilla menu before Forge event dispatch",
+    "NetworkHooks consumer overload before menu creation, bind before Forge open and all three normal exits",
+    "RangedWrapper, CombinedInvWrapper and RecipeWrapper routes and field bindings",
+    "post-shuffle available slots and unique overfill warning before the first of two returns",
+    "IE 27-slot owner constructor and inventory capability"
+  ],
+  "javaTests": {
+    "classes": 221,
+    "tests": 1325,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includes": {
+      "AutomationAccessTest": 7,
+      "ExteriorSettlementTest": 11,
+      "BuildingPoolTest": 7,
+      "BuildingLoadTest": 7,
+      "ExteriorSourcesTest": 14,
+      "ExteriorCompatTest": 16,
+      "OpeningGrantTest": 15,
+      "PersonalParcelTest": 11,
+      "HandlerPathTest": 3,
+      "ExteriorCopyCheckTest": 4
+    }
+  },
+  "node": {
+    "tests": 69,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-budget/exterior/exterior.test.cjs",
+      "loot-budget/buildings/buildings.test.cjs",
+      "loot-budget/sources/sources.test.cjs",
+      "loot-budget/compat/compat.test.cjs",
+      "loot-budget/delivery/delivery.test.cjs",
+      "loot-budget/rescue/rescue.test.cjs"
+    ],
+    "verification": "Six affected suites, including nine snapshot rescue and path tests. No live KubeJS or game."
+  },
+  "originals": {
+    "runner": "loot-budget/delivery/audit.cjs",
+    "archives": 25,
+    "openEventReferences": 3,
+    "forgeScreenCandidates": 24,
+    "checkedModuleFiles": 14,
+    "matchingModuleFiles": 0
+  },
+  "insertion": {
+    "trials": 4096,
+    "slots": [
+      27,
+      36
+    ],
+    "test": "randomizedInventoryWritesConserveOriginalAndArrivals",
+    "scope": "synthetic slot callbacks, empty, partial, full and incompatible stacks"
+  },
+  "crossCheck": {
+    "source": "Four synthetic snapshots spanning a partial write, frozen menu, owner receipt reconciliation and a further restart. No game or user files.",
+    "sites": 2,
+    "frozen": 1,
+    "uncertainItems": 2,
+    "reconciledItems": 2,
+    "retained36": 72,
+    "route": "recipe.range.combined.inv",
+    "workflow": "ExteriorLedger NBT round-trip -> buildings/review.cjs"
+  },
+  "runtime": {
+    "gameStarted": false,
+    "installed": false,
+    "worldModified": false,
+    "productionSettingsChanged": false,
+    "accepted": false
+  },
+  "pending": [
+    "Actual screens, IE capability and third-party routing, hidden slots and partial insertions",
+    "In-game overfill with a real protected item, modded serialization and full player inventory",
+    "Two players, re-entry, process restart and player/world save skew",
+    "Opaque handlers and losses without the original unplaced stacks remain unsupported"
+  ],
+  "ledger": {
+    "legacy": [
+      1,
+      2
+    ],
+    "withPersonalParcels": 3,
+    "claimRequiresOriginalOwner": true,
+    "automaticReplay": false
+  },
+  "jar": {
+    "bytes": 2065765,
+    "sha256": "65c5a2d27bafa9115ef1c6192111224d98f29c50a12878818a082ece640c77c2"
+  },
+  "backupCheck": {
+    "task": "inspectExteriorCopy --offline",
+    "source": "synthetic compressed ledger and player copies only",
+    "entries": 2,
+    "flags": [
+      [
+        "PARCEL_UNCERTAIN",
+        "RECONCILE_ONLY"
+      ],
+      [
+        "FROZEN_MENU"
+      ]
+    ],
+    "result": "pass after serial retry following concurrent Gradle cache lock timeout"
+  }
+}

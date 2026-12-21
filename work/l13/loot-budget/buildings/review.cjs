@@ -61,7 +61,7 @@ function review(first,last){
   for(const k of ['PLAYER/immediate','BOX/delayed','PLAYER/delayed'])
     if(!Object.entries(awards.byPath).some(([name,v])=>name.endsWith('/'+k)&&v.sent>0))gaps.push(k);
   if(awards.offers && awards.stable!==awards.offers)gaps.push('stableDeliveries');
-  return {...(after.delivery?{delivery:awards}:{}),...(after.compat?{compat:after.compat}:{}),...(sources?{allExteriorSources:sources}:{}),buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
+  return {...(after.recovery?{recovery:after.recovery}:{}),...(after.delivery?{delivery:awards}:{}),...(after.compat?{compat:after.compat}:{}),...(sources?{allExteriorSources:sources}:{}),buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
     pending,held,missingPendingAllScopes:comparison?.missingPending??null,evidence,gaps,byGrade,bySource};
 }
 if(require.main===module){
