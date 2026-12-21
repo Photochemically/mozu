@@ -73,13 +73,36 @@ public final class BalanceReceiptFixture {
         restored.reconcile(loaded);assertTrue(restored.paused());
         Files.writeString(dir.resolve("paid.json"),before);
         Files.writeString(dir.resolve("restored.json"),export(restored,loaded));
-        guarded(dir);
+        // Continue the original run with a real one-point archaeology
+        // source. This exercises attribution, not the recipe's in-game rate.
+        String root="minecraft:archaeology/trail_ruins_common",clay="minecraft:clay";
+        var data=java.util.List.of(new SideRewards.Line(clay,1,SideRewards.base(root,clay),false));
+        var nonce=java.util.UUID.randomUUID();
+        int parent=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,nonce));
+        int sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,parent,0,null));
+        var clayRef=new RewardReceipts.Ref(sample,0);
+        r.add(RewardReceiptTest.ground(clayRef,clay,java.util.UUID.randomUUID()));
+        int drop=r.size(),copy=drop+2,product=drop+3;
+        r.add(GroundTrailTest.travelBelt(clayRef,RewardReceipts.Action.BELT,drop,0,1,0,null));
+        r.add(GroundTrailTest.travelBelt(clayRef,RewardReceipts.Action.SWITCH,drop,copy,1,0,null));
+        r.add(GroundTrailTest.travelBelt(clayRef,RewardReceipts.Action.PROCESS,copy,product,1,0,
+                GroundTrailTest.product("minecraft:terracotta")));
+        var output=java.util.UUID.randomUUID();
+        GroundTrailTest.eject(r,clayRef,product,1,output);
+        GroundTrailTest.take(r,output,1,RewardReceipts.Action.PICKUP,fixture.friend,90);
+        assertEquals(36,r.earned(fixture.friend,0,r.size()));assertEquals(720,r.earned(fixture.me,0,r.size()));
+        Files.writeString(dir.resolve("converted.json"),export(run,ledger));
+        restored=DiscoveryJournal.load(fixture.journal.save(new CompoundTag())).unfinished();
+        restored.reconcile(loaded);
+        Files.writeString(dir.resolve("converted-reload.json"),export(restored,loaded));
+        guarded(dir,3);
+        guarded(Files.createDirectories(dir.resolve("opening")),4);
     }
     // An empty 12-site bastion makes the effect of borrowing observable:
-    // the immediate claim must leave room, but the later one can spend again.
-    private static void guarded(Path dir) throws IOException {
+    // compare a blocked claim to a one-point advance, then release capacity.
+    private static void guarded(Path dir,int scale) throws IOException {
         var run=new BuildingDiscovery(BuildingPoolTest.N,Mode.SETTLE);
-        run.witnessed=true;run.balanced=true;run.scale=3;
+        run.witnessed=true;run.balanced=true;run.scale=scale;
         var journal=new DiscoveryJournal();journal.start(run);
         var ledger=new ExteriorLedger();
         var sites=new java.util.ArrayList<BuildingDiscovery.Stamp>();
@@ -91,7 +114,7 @@ public final class BalanceReceiptFixture {
         run.capture(sites.get(0).chunk(),sites,0);
         run.tick(10,stamp->{
             var pool=ledger.enroll(BuildingPoolTest.CASTLE,sites.stream().map(s->new Member(s.site(),0)).toList(),run.mode,run.id);
-            for(var e:pool.entries){e.balanced=true;e.scale=3;}
+            for(var e:pool.entries){e.balanced=true;e.scale=scale;}
             run.signed(pool);return sites;
         });
         var who=java.util.UUID.randomUUID();
@@ -100,12 +123,36 @@ public final class BalanceReceiptFixture {
         first.menuPath="slot";first.menuOwner="PLAYER_SLOTS";
         var paper=ledger.enqueue(first,OpeningGrant.Offer.of(first.site.table(),"balance:paper","minecraft:paper",OpeningGrant.To.PLAYER,32,0));
         var bread=ledger.enqueue(first,OpeningGrant.Offer.of(first.site.table(),"balance:bread","minecraft:bread",OpeningGrant.To.PLAYER,1,40));
-        assertEquals(OpeningGrant.State.CAPPED,ledger.start(first,paper,run,who,12).state());
+        var offered=ledger.start(first,paper,run,who,12);
+        if(scale==3)assertEquals(OpeningGrant.State.CAPPED,offered.state());
+        else{
+            assertEquals(1,offered.permitted(Mode.SETTLE));
+            // Crash window: the pending amount must remain reserved. Never
+            // use a restore to turn an uncertain claim into another opener.
+            var during=ledger.save(new CompoundTag());
+            var uncertain=ExteriorLedger.load(during.copy());
+            var held=uncertain.get(first.site.key());
+            assertEquals(OpeningGrant.State.UNCERTAIN,held.deliveries.get("balance:paper").state());
+            assertEquals(36,held.openingDebit());assertFalse(FutureReserve.measure(held).opener());
+            var proof=during.getList("Entries",10).getCompound(0).getList("Shared",10).getCompound(0);
+            proof.getCompound("Reserve").remove("Opener");
+            assertThrows(IllegalArgumentException.class,()->ExteriorLedger.load(during));
+            ledger.end(first,offered,1);
+            assertEquals(36,first.openingDebit());
+            assertFalse(FutureReserve.measure(first).opener());
+        }
         Files.writeString(dir.resolve("guard.json"),export(run,ledger));
         for(var s:sites.subList(1,sites.size()))openEmpty(ledger,ledger.get(s.site().key()));
         var delayed=ledger.start(first,bread,run,who,52);
         assertEquals(1,delayed.permitted(Mode.SETTLE));ledger.end(first,delayed,1);
         Files.writeString(dir.resolve("released.json"),export(run,ledger));
+        if(scale==4){
+            var n=ledger.save(new CompoundTag());
+            assertEquals(7,n.getInt("Version"));assertEquals(12,n.getInt("StarterCount"));
+            assertEquals(5,journal.save(new CompoundTag()).getInt("Version"));
+            n.remove("StarterCount");
+            assertThrows(IllegalArgumentException.class,()->ExteriorLedger.load(n));
+        }
         var restored=DiscoveryJournal.load(journal.save(new CompoundTag())).unfinished();
         var loaded=ExteriorLedger.load(ledger.save(new CompoundTag()));
         restored.reconcile(loaded);

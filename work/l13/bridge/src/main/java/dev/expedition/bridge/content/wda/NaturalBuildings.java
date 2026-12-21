@@ -62,7 +62,7 @@ public final class NaturalBuildings {
         var next=new BuildingDiscovery(host,mode,filter);
         next.witnessed=true;
         next.balanced=op.equals("balance");
-        next.scale=next.balanced?3:0;
+        next.scale=next.balanced?4:0;
         if(next.balanced && !filter.equals("all"))throw new IllegalArgumentException("个人补给限额需观测所有来源");
         db.start(next);
         current=new Session(level,next);

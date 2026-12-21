@@ -140,6 +140,59 @@ class GroundTrailTest {
     void ride(Ref ref,Action action,int n,UUID dest){
         r.add(new Event(ref,action,0,11,null,dest,null,new GroundTrail.Motion(1,0,n,0,OVER)));
     }
+    static CompoundTag product(String item){
+        var n=new CompoundTag();n.putString("id",item);n.putByte("Count",(byte)1);return n;
+    }
+    static Event travelBelt(Ref ref,Action act,int from,int into,int n,int rest,CompoundTag after){
+        return new Event(ref,act,0,12,null,null,after,new GroundTrail.Motion(from,into,n,rest,OVER));
+    }
+    static void eject(RewardReceipts book,Ref ref,int bundle,int count,UUID entity){
+        book.add(new Event(ref,EJECT,0,18,null,entity,null,new GroundTrail.Motion(bundle,0,count,0,OVER)));
+    }
+    @Test void copyConsumesOldIdentityAndPriceFollowsActualProductRecipient(){
+        var ref=spawn(a,2);ride(ref,BELT,2,null);
+        var hop=travelBelt(ref,SWITCH,1,3,2,0,null);
+        r.add(hop);
+        assertThrows(IllegalArgumentException.class,()->r.add(hop));
+        assertThrows(IllegalArgumentException.class,()->eject(r,ref,1,2,c));
+        r.add(travelBelt(ref,PROCESS,3,4,2,0,product("create:iron_sheet")));
+        assertNull(r.trail.onBelt(3));assertEquals(0,r.earned(f.player,0,4));
+        var saved=restore();
+        assertEquals("create:iron_sheet",saved.trail.onBelt(4).identity().getString("id"));
+        eject(saved,ref,4,2,c);take(saved,c,1,PICKUP,f.other,22);take(saved,c,1,HOPPER,null,22);
+        assertEquals(720,saved.earned(f.other,0,saved.size()));assertEquals(0,saved.earned(f.player,0,saved.size()));
+    }
+    @Test void pressBranchesCanChangeBeltsMergeAndDeliverWhileTheRemainderStays(){
+        var ref=spawn(a,3);ride(ref,BELT,3,null);
+        var sheet=product("create:iron_sheet");
+        r.add(travelBelt(ref,PROCESS,1,3,1,2,sheet));
+        var part=r.trail.onBelt(3).ref();
+        assertEquals(3,part.branch());assertEquals(2,r.remaining(ref));
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(ref,SWITCH,3,4,1,0,null)));
+        r.add(travelBelt(part,SWITCH,3,4,1,0,null));
+        r.add(travelBelt(ref,PROCESS,1,5,1,1,sheet));
+        var two=r.trail.onBelt(5).ref();
+        eject(r,part,4,1,b);eject(r,two,5,1,c);
+        merge(part,b,5,4,1,1);
+        take(r,b,2,PICKUP,f.player,25);
+        var saved=restore();assertEquals(1440,saved.earned(f.player,0,saved.size()));
+        assertEquals(1,saved.remaining(ref));assertEquals(0,saved.remaining(part));
+        assertEquals(1,saved.trail.count(saved.trail.onBelt(1)));
+        assertThrows(IllegalArgumentException.class,()->eject(saved,new Ref(ref.sample(),ref.slot(),77),1,1,a));
+    }
+    @Test void rejectsUnbalancedTransformOrAmbiguousSplitWithoutChangingTransit(){
+        var one=spawn(a,1);spawn(b,2);merge(one,a,2,1,2,1);ride(one,BELT,3,null);
+        for(var e:List.of(travelBelt(one,SWITCH,1,5,2,1,null),travelBelt(one,SWITCH,1,6,3,0,null),
+                travelBelt(one,PROCESS,1,5,1,2,product("create:iron_sheet")),
+                travelBelt(one,PROCESS,1,5,4,0,product("create:iron_sheet")),
+                travelBelt(one,PROCESS,1,5,3,0,product("minecraft:air")),
+                travelBelt(one,PROCESS,1,5,3,0,product(ITEM))))
+            assertThrows(IllegalArgumentException.class,()->r.add(e));
+        assertEquals(4,r.size());assertEquals(3,r.trail.count(r.trail.onBelt(1)));
+        r.add(travelBelt(one,PROCESS,1,5,3,0,product("create:iron_sheet")));
+        eject(r,one,5,3,c);take(r,c,3,PICKUP,f.player,19);
+        assertEquals(2160,restore().earned(f.player,0,r.size()));
+    }
     @Test void beltDoesNotBecomeIncomeUntilConfirmedDelivery(){
         var ref=spawn(a,3);ride(ref,BELT,3,null);
         assertTrue(r.trail.travelling(1));assertNull(r.ground(a));

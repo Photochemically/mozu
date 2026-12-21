@@ -40,12 +40,12 @@ class Projection {
     }
     // Optional pressure scenarios use the same draws, ordering and production
     // allocation code as the control. No additional table rolls are made.
-    record Band(String name,int players,int protect,boolean stressed,int[] caps) {
+    record Band(String name,int players,int protect,boolean stressed,int opener,int[] caps) {
         static Band read(String line){
             var words=line.substring(1).split(" ");
             int[] caps=new int[10];
             for(int i=0;i<10;i++)caps[i]=Integer.parseInt(words[i+4]);
-            return new Band(words[0],Integer.parseInt(words[1]),Integer.parseInt(words[2]),words[3].equals("1"),caps);
+            return new Band(words[0],Integer.parseInt(words[1]),Integer.parseInt(words[2]),words[3].equals("1"),Integer.parseInt(words[14]),caps);
         }
     }
     static class Stats {
@@ -55,7 +55,7 @@ class Projection {
         transient Stats control;
         transient Result[] matched;
         long verified;
-        long issued,paidSites,zeroBuildings,firstPaid;
+        long issued,paidSites,zeroBuildings,firstPaid,fronted,overCap,maxOver;
         private static int possibleCarry(Risk risk,Share share){
             var max=ExteriorStructure.available(risk,share,risk.limit36(),risk.dynamic36());
             return max.total()-share.base36();
@@ -63,7 +63,7 @@ class Projection {
         int pass(List<List<Row>> group,List<Risk> risks,Limits pool,boolean reverse) {
             int used=0,dynamic=0,extra=0,money=0,premium=0,paid=0;
             int[] personal=band==null?null:new int[band.players];
-            int pending=0;
+            int pending=0,advance=0;
             if(band==null && !fullCarry)matched=new Result[group.size()];
             boolean protect=band!=null && (band.protect==2 || band.protect==3 && risks.stream().anyMatch(x->x.grade()>=4));
             if(protect)
@@ -97,13 +97,19 @@ class Projection {
                     if(protect){
                         // Reserve all remaining carry in guarded buildings.
                         pending-=possibleCarry(risk,share);
-                        room=Math.min(room,money-pending);
+                        int slack=money-pending-advance;
+                        boolean first=j==0 && group.size()>1 && slack<=0 && band.opener>0;
+                        room=Math.min(room,first?band.opener*36:slack);
                     }
                     int add=Math.max(0,Math.min(cap-personal[actor],room))/36*36;
                     if(add>0){paidSites++;if(j==0)firstPaid++;}
-                    personal[actor]+=add;money-=add;used+=add;paid+=add;
+                    if(protect && j==0 && add>0 && money<=pending){
+                        if(add>band.opener*36 || group.size()<2)throw new AssertionError("opening envelope");
+                        advance=add;fronted+=add;
+                    }else money-=add;
+                    personal[actor]+=add;used+=add;paid+=add;
                 }
-                if(money<0 || premium<0 || dynamic>pool.dynamic36() || used>pool.cap36()+extra)
+                if(money<0 || premium<0 || dynamic>pool.dynamic36() || used>pool.cap36()+extra+advance)
                     throw new AssertionError("reserve lost");
                 for(int k=0;k<rows.size();k++) {
                     var r=rows.get(k);
@@ -116,7 +122,9 @@ class Projection {
                 asked+=result.asked36();restored+=result.downgraded();blocked+=result.refused();
                 if(p.removed()>0 || result.downgraded()>0)skipped++;
             }
-            if(money+used!=pool.cap36()+extra || dynamic+premium!=pool.dynamic36())throw new AssertionError("conservation");
+            int excess=Math.max(0,used-pool.cap36()-extra);
+            overCap+=excess;maxOver=Math.max(maxOver,excess);
+            if(money+used!=pool.cap36()+extra+advance || dynamic+premium!=pool.dynamic36())throw new AssertionError("conservation");
             issued+=paid;if(paid==0)zeroBuildings++;
             over+=extra;spend+=used;bonus+=dynamic;peak=Math.max(peak,used);
             return used;

@@ -39,7 +39,7 @@ final class DiscoveryJournal extends SavedData {
     }
     static DiscoveryJournal load(CompoundTag n){
         var db=new DiscoveryJournal();
-        if(n.getInt("Version")!=1 && n.getInt("Version")!=2 && n.getInt("Version")!=3 && n.getInt("Version")!=4)throw new IllegalArgumentException("Unknown discovery version");
+        if(n.getInt("Version")!=1 && n.getInt("Version")!=2 && n.getInt("Version")!=3 && n.getInt("Version")!=4 && n.getInt("Version")!=5)throw new IllegalArgumentException("Unknown discovery version");
         if(n.contains("Observation"))db.start(BuildingDiscovery.restore(n.getCompound("Observation")));
         if(!db.save(new CompoundTag()).equals(n))throw new IllegalArgumentException("Invalid discovery data");
         db.setDirty(false);

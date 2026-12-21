@@ -79,7 +79,9 @@ final class ExteriorLedger extends SavedData {
                 } else {
                     boolean actual=e.mode==Mode.SETTLE && e.state==State.FINAL;
                     // A protected map/template may exceed this site's allowance, never another site's reservation.
-                    funds-=e.committed();
+                    // The per-building advance can never increase the opening
+                    // site's cap, only keep it out of followers' base shares.
+                    funds-=e.committed()-e.openingDebit();
                     dynamic-=actual?e.paidBonus:e.granted;
                 }
             }
@@ -87,6 +89,13 @@ final class ExteriorLedger extends SavedData {
         }
         void validate() {
             long spent=0,exception=0,bonuses=0;
+            boolean first=false;
+            int advance=0;
+            for(var row:entries)if(row.hasOpening()){
+                if(first || row.scale!=4)throw new IllegalArgumentException("Multiple opening claims");
+                first=true;advance=row.openingDebit();
+                if(advance>FutureReserve.FIRST)throw new IllegalArgumentException("Oversized opening claim");
+            }
             for(var e:entries) {
                 if(e.state==State.PENDING) {
                     spent+=e.share.base36();bonuses+=e.share.dynamic36();continue;
@@ -99,7 +108,7 @@ final class ExteriorLedger extends SavedData {
                 exception+=Math.max(0,(actual?e.heldBase():e.planned)-e.limit);
                 bonuses+=actual?e.paidBonus:e.granted;
             }
-            if(spent>limits.cap36()+exception || bonuses>limits.dynamic36())
+            if(spent>limits.cap36()+exception+advance || bonuses>limits.dynamic36())
                 throw new IllegalArgumentException("Overdrawn building");
         }
     }
@@ -141,6 +150,24 @@ final class ExteriorLedger extends SavedData {
             for(var g:deliveries.values())
                 if(((g.proof()==OpeningGrant.Proof.LEGACY)!=(menuOwner==null)) || !g.valid(mode,site.table) || g.room()>Math.max(0,cap-heldBase()-menu.debit36()))return false;
             return true;
+        }
+        boolean hasOpening(){
+            boolean found=false;
+            int index=0;
+            for(var q:supplements.values()){
+                if(q.reserve()!=null && q.reserve().opener()){
+                    if(index!=0)throw new IllegalArgumentException("Late opening claim");
+                    found=true;
+                }
+                index++;
+            }
+            return found;
+        }
+        int openingDebit(){
+            if(!hasOpening())return 0;
+            var g=deliveries.get(supplements.keySet().iterator().next());
+            if(g==null)throw new IllegalArgumentException("Missing opening grant");
+            return g.charged(mode);
         }
         int committed(){
             if(state==State.PENDING)return share.base36();
@@ -440,9 +467,11 @@ final class ExteriorLedger extends SavedData {
         int parcels=(int)records.values().stream().filter(e->e.parcel!=null).count();
         int shared=(int)records.values().stream().filter(e->e.balanced).count();
         int scaled=(int)records.values().stream().filter(e->e.scale!=0).count();
-        int guarded=(int)records.values().stream().filter(e->e.scale==3).count();
+        int starter=(int)records.values().stream().filter(e->e.scale==4).count();
+        if(starter>0)root.putInt("StarterCount",starter);else root.remove("StarterCount");
+        int guarded=(int)records.values().stream().filter(e->e.scale>=3).count();
         if(guarded>0)root.putInt("GuardedCount",guarded);else root.remove("GuardedCount");
-        root.putInt("Version",guarded>0?6:scaled>0?5:shared>0?4:parcels>0?3:pools.isEmpty()?1:2);
+        root.putInt("Version",starter>0?7:guarded>0?6:scaled>0?5:shared>0?4:parcels>0?3:pools.isEmpty()?1:2);
         if(scaled>0)root.putInt("ScaledCount",scaled);else root.remove("ScaledCount");
         if(shared>0)root.putInt("SharedCount",shared);else root.remove("SharedCount");
         if(parcels>0)root.putInt("ParcelCount",parcels);else root.remove("ParcelCount");
@@ -454,8 +483,9 @@ final class ExteriorLedger extends SavedData {
         var limits=new HashMap<String,int[]>();
         int version=root.getInt("Version");
         int parcels=0;
-        if(!root.contains("Version",Tag.TAG_INT) || version<1 || version>6
-                || (version==6? !root.contains("GuardedCount",Tag.TAG_INT) || root.getInt("GuardedCount")<1:root.contains("GuardedCount"))
+        if(!root.contains("Version",Tag.TAG_INT) || version<1 || version>7
+                || (version==7? !root.contains("StarterCount",Tag.TAG_INT) || root.getInt("StarterCount")<1:root.contains("StarterCount"))
+                || (version>=6? !root.contains("GuardedCount",Tag.TAG_INT) || root.getInt("GuardedCount")<1:root.contains("GuardedCount"))
                 || (version>=5? !root.contains("ScaledCount",Tag.TAG_INT) || root.getInt("ScaledCount")<1:root.contains("ScaledCount"))
                 || (version>=4? !root.contains("SharedCount",Tag.TAG_INT) || root.getInt("SharedCount")<1:root.contains("SharedCount"))
                 || (version==3 || version>=4 && root.contains("ParcelCount")?(!root.contains("ParcelCount",Tag.TAG_INT) || root.getInt("ParcelCount")<1):root.contains("ParcelCount"))
@@ -497,7 +527,7 @@ final class ExteriorLedger extends SavedData {
             }
             if(n.contains("Scale")){
                 if(version<5 || !n.contains("Scale",Tag.TAG_INT)
-                        || !(n.getInt("Scale")==2 || n.getInt("Scale")==3 && version==6) || !n.contains("Shared"))
+                        || !(n.getInt("Scale")==2 || n.getInt("Scale")==3 && version>=6 || n.getInt("Scale")==4 && version==7) || !n.contains("Shared"))
                     throw new IllegalArgumentException("Unsupported supplement scale");
                 e.scale=n.getInt("Scale");
             }
@@ -526,7 +556,9 @@ final class ExteriorLedger extends SavedData {
             throw new IllegalArgumentException("Missing shared records");
         if(root.getInt("ScaledCount")!=ledger.records.values().stream().filter(e->e.scale!=0).count())
             throw new IllegalArgumentException("Missing scaled records");
-        if(root.getInt("GuardedCount")!=ledger.records.values().stream().filter(e->e.scale==3).count())
+        if(root.getInt("StarterCount")!=ledger.records.values().stream().filter(e->e.scale==4).count())
+            throw new IllegalArgumentException("Missing first site controls");
+        if(root.getInt("GuardedCount")!=ledger.records.values().stream().filter(e->e.scale>=3).count())
             throw new IllegalArgumentException("Missing guarded records");
         if(parcels!=root.getInt("ParcelCount"))throw new IllegalArgumentException("Lost parcel record");
         if(version==2 && groups.isEmpty())throw new IllegalArgumentException("Missing building records");

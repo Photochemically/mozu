@@ -148,3 +148,46 @@ test('漏斗全件转出后按物品重新归属，出口复拾不重复记设�
   assert.equal(trace(f,host,0,'DELIVER').amount,1);
   f.receipts.push(send);assert.throws(()=>replay(f));
 });
+
+const transform=(i,from,into,count,base=0)=>e(i,'PROCESS',0,{product:'create:iron_sheet',...move(from,into,count,base,host)});
+function processing(){
+  const z=input();z.samples.length=1;
+  z.receipts=[drop(1),e(1,'BELT',0,move(1,0,2,0,host)),e(1,'SWITCH',0,move(1,3,2,0,host)),transform(1,3,4,1,1)];
+  return z;
+}
+test('部分加工后只把换带历史传给对应分支，原料和成品分开归属',()=>{
+  const {trace}=require('./route.cjs'),z=processing();
+  assert.equal(replay(z).result.ground.inTransit,2);
+  z.receipts.push(e(1,'EJECT',0,move(3,0,1,0,host)),e(1,'PICKUP',1,{...measure(host,1),actor:1}),
+    e(1,'SWITCH',0,{branch:4,...move(4,7,1,0,host)}),e(1,'EJECT',0,{branch:4,...move(7,0,1,0,host)}),
+    e(1,'PICKUP',1,{branch:4,...measure(host,1),actor:2}));
+  const r=replay(z);
+  assert.equal(r.earned({actor:2,through:9,window:2}),720);
+  assert.equal(r.earned({actor:1,through:9,window:2}),720);
+  assert.equal(r.result.known36,1440);assert.equal(r.result.outstanding,0);
+  assert.deepEqual(r.result.ground.products,{'create:iron_sheet':1});
+  assert.equal(trace(z,host,0,'BELT,SWITCH,PROCESS,SWITCH,EJECT,PICKUP').amount,1);
+  const path=trace(z,host,0,'PROCESS,EJECT,PICKUP');
+  assert.equal(path.amount,1);
+  assert.deepEqual(path.deliveries,[{root:gift,from:'immersiveengineering:component_steel',to:'create:iron_sheet',
+    recipient:'player-2',host,amount:1,source36:720,unknown:0}]);
+  assert.equal(trace(z,host,0,'SWITCH,EJECT,PICKUP').amount,2);
+  assert.equal(trace(z,host,4,'PROCESS,EJECT,PICKUP').amount,0);
+});
+test('连续分批加工后成品可以合堆，拆分凭据不串行',()=>{
+  const z=processing();
+  z.receipts.push(transform(1,3,5,1),e(1,'EJECT',0,{branch:4,...move(4,0,1,0,host)}),
+    e(1,'EJECT',0,move(5,0,1,0,host)),e(1,'MERGE',0,{branch:4,...move(5,4,1,1,host)}),
+    e(1,'HOPPER',2,{branch:4,...measure(host,2),parts:[{...line(1,1),branch:4},line(1,1)]}));
+  assert.equal(replay(z).result.ground.device36,1440);
+  delete z.receipts.at(-1).parts[0].branch;assert.throws(()=>replay(z));
+});
+test('加工账拒绝增殖、伪造产品、旧带重放和越过未登记分支',()=>{
+  const z=processing();
+  for(const replace of [transform(1,3,4,3),transform(1,1,4,2),transform(1,3,6,2),
+      {...transform(1,3,4,2),product:'minecraft:air'},{...transform(1,3,4,2),branch:2},
+      {...transform(1,3,4,2),motion:move(3,4,2,0,nether).motion}]){
+    const a=structuredClone(z);a.receipts[3]=replace;assert.throws(()=>replay(a));
+  }
+  z.receipts.push(e(1,'EJECT',0,move(4,0,1,0,host)));assert.throws(()=>replay(z));
+});

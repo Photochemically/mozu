@@ -9,7 +9,7 @@ function inspect(first,later,reloaded){
   const a=compare(first,later),z=compare(later,reloaded);
   const d=first.buildingDiscovery;
   for(const s of [first,later,reloaded]){
-    assert(d?.witnessed&&d.balanced&&d.scale===3&&s.buildingDiscovery?.run===d.run,'需要同批第三版个人补给记录');
+    assert(d?.witnessed&&d.balanced&&[3,4].includes(d.scale)&&s.buildingDiscovery?.run===d.run,'需要同批第三或四版个人补给记录');
   }
   function decisions(s){
     const out=new Map();
@@ -27,7 +27,8 @@ function inspect(first,later,reloaded){
   }
   const before=decisions(first),after=decisions(later),again=decisions(reloaded);
   const held=[...before].filter(([,x])=>x.guard.free36>0&&x.guard.free36<=x.guard.locked36
-    &&x.room>=x.g.unit36&&x.g.state==='CAPPED'&&x.g.room36===0);
+    &&x.room>=x.g.unit36&&((x.g.state==='CAPPED'&&x.g.room36===0)||
+      (x.guard.opener36===36&&x.g.sent>0&&x.g.debit36<=36)));
   const gaps=new Set(),paid=[];
   if(!held.length)gaps.add('noProtectedClaim');
   for(const [key,p] of after){
@@ -43,7 +44,7 @@ function inspect(first,later,reloaded){
     }
     for(const [frame,x] of [[first,h],[later,h],[later,p],[reloaded,h],[reloaded,p]])
       if(frame.exteriorIntegrity.find(i=>i.sample===x.sample)?.finding!=='SPENT')gaps.add('notObservedSpent');
-    paid.push({held:h.g.key,paid:p.g.key,sent:p.g.sent,from:h.guard.pending.length,to:p.guard.pending.length,
+    paid.push({held:h.g.key,opening36:h.guard.opener36?h.g.debit36:0,paid:p.g.key,sent:p.g.sent,from:h.guard.pending.length,to:p.guard.pending.length,
       lockedBefore36:h.guard.locked36,lockedAfter36:p.guard.locked36});
   }
   if(!paid.length)gaps.add('noLaterPayment');

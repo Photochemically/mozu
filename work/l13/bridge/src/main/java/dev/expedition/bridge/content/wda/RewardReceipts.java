@@ -8,8 +8,12 @@ import java.util.*;
  * later pickup are three observations of one line, not three awards. */
 final class RewardReceipts {
     static final int MAX=4096;
-    enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER }
-    record Ref(int sample,int slot){}
+    enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER, SWITCH, PROCESS }
+    // A process may emit one product and retain the rest on the belt.
+    // Only the new product receives a branch, keyed by its receipt number.
+    record Ref(int sample,int slot,int branch){
+        Ref(int sample,int slot){this(sample,slot,0);}
+    }
     record Event(Ref ref,Action action,int amount,long tick,UUID actor,UUID entity,CompoundTag identity,
                  GroundTrail.Motion motion,GroundTrail.Intake intake){
         Event(Ref r,Action a,int n,long t,UUID actor,UUID id,CompoundTag stack,GroundTrail.Motion move){
@@ -48,7 +52,24 @@ final class RewardReceipts {
         check(ref.slot>=0 && ref.slot<s.items().size());
         return s.items().get(ref.slot);
     }
-    int remaining(Ref ref){return line(ref).count()-delivered.getOrDefault(ref,0);}
+    private final Map<Ref,Integer> branches=new HashMap<>();
+    int remaining(Ref ref){
+        int capacity=line(ref).count();
+        if(ref.branch!=0){
+            check(branches.containsKey(ref));
+            capacity=branches.get(ref);
+        }
+        return capacity-delivered.getOrDefault(ref,0);
+    }
+    Ref carve(Ref parent,int n){
+        var child=new Ref(parent.sample,parent.slot,size()+1);
+        check(n>0 && n<remaining(parent) && !branches.containsKey(child));
+        branches.put(child,n);onGround.add(child);
+        // Transfer units, never cash them out here. earned() only looks at
+        // measured deliveries with a beneficiary and their original price.
+        delivered.merge(parent,n,Integer::sum);
+        return child;
+    }
     static boolean protectedRoot(String kind){
         return kind.equals("starter") || kind.equals("guide") || kind.equals("award");
     }
@@ -79,6 +100,9 @@ final class RewardReceipts {
         var ref=e.ref;var s=source.sample(ref.sample);
         var kind=SideRewards.kind(s.root());
         int room=remaining(ref);
+        if(ref.branch!=0)check(e.action!=Action.DROP && e.action!=Action.STORE && e.action!=Action.FULL
+                && e.action!=Action.REFUSED);
+        boolean beltChange=e.action==Action.SWITCH || e.action==Action.PROCESS;
         boolean relay=e.action==Action.DISPATCH || e.action==Action.DELIVER;
         check(events.size()<MAX && (relay?room==0:room>0) && !frozen.contains(ref) && e.tick>=0);
         boolean personal=protectedRoot(kind);
@@ -92,8 +116,8 @@ final class RewardReceipts {
         check(e.intake==null || pickup || device || relay);
         check((pickup||device||e.action==Action.STORE)?e.amount>0:e.amount==0);
         check((pickup||e.action==Action.STORE||e.action==Action.FULL)==(e.actor!=null));
-        check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP)==(e.identity!=null)
-                && (moving||e.action==Action.BELT||relay)==(e.motion!=null));
+        check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP||e.action==Action.PROCESS)==(e.identity!=null)
+                && (moving||e.action==Action.BELT||relay||beltChange)==(e.motion!=null));
         List<GroundTrail.Part> parts=List.of();
         switch(e.action){
             case STORE,FULL -> {
@@ -114,6 +138,7 @@ final class RewardReceipts {
                 parts=trail.take(e);
                 for(var part:parts)frozen.add(part.ref());
             }
+            case SWITCH,PROCESS -> {check(held);trail.change(e);}
             case DISPATCH,DELIVER -> {
                 check(held && delivered.getOrDefault(ref,0)>0);trail.forward(e);
                 // Remove exactly the unit re-entering transit from net device
@@ -131,6 +156,7 @@ final class RewardReceipts {
         var out=new ListTag();
         for(var e:events){
             var n=new CompoundTag();n.putInt("Sample",e.ref.sample);n.putInt("Slot",e.ref.slot);
+            if(e.ref.branch!=0)n.putInt("Branch",e.ref.branch);
             n.putString("Action",e.action.name());n.putLong("Time",e.tick);n.putInt("Amount",e.amount);
             if(e.actor!=null)n.putUUID("Actor",e.actor);
             if(e.entity!=null)n.putUUID("Drop",e.entity);
@@ -145,7 +171,7 @@ final class RewardReceipts {
         check(events.isEmpty() && !list.isEmpty() && list.size()<=MAX);
         for(var raw:list){
             var n=(CompoundTag)raw;
-            add(new Event(new Ref(n.getInt("Sample"),n.getInt("Slot")),Action.valueOf(n.getString("Action")),
+            add(new Event(new Ref(n.getInt("Sample"),n.getInt("Slot"),n.getInt("Branch")),Action.valueOf(n.getString("Action")),
                     n.getInt("Amount"),n.getLong("Time"),n.hasUUID("Actor")?n.getUUID("Actor"):null,
                     n.hasUUID("Drop")?n.getUUID("Drop"):null,n.contains("Stack")?n.getCompound("Stack").copy():null,
                     n.contains("Motion")?GroundTrail.Motion.read(n.getCompound("Motion")):null,
@@ -157,6 +183,8 @@ final class RewardReceipts {
         var out=new JsonArray();
         for(var e:events){
             var n=new JsonObject();n.addProperty("sample",e.ref.sample);n.addProperty("slot",e.ref.slot);
+            if(e.ref.branch!=0)n.addProperty("branch",e.ref.branch);
+            if(e.action==Action.PROCESS)n.addProperty("product",e.identity.getString("id"));
             n.addProperty("action",e.action.name());n.addProperty("amount",e.amount);
             n.addProperty("window",e.tick/SharedRewardLimit.TICKS);
             if(e.actor!=null)n.addProperty("actor",actor(e.actor));
@@ -167,6 +195,7 @@ final class RewardReceipts {
                 var list=new JsonArray();
                 for(var part:parts){
                     var p=new JsonObject();p.addProperty("sample",part.ref().sample);p.addProperty("slot",part.ref().slot);
+                    if(part.ref().branch!=0)p.addProperty("branch",part.ref().branch);
                     p.addProperty("amount",part.count());list.add(p);
                 }
                 n.add("parts",list);

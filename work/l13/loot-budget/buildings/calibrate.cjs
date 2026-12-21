@@ -86,6 +86,10 @@ function calculate(){
     first20:{players:2,caps:caps(20),other:graded,protect:3},
     second20:{players:2,caps:graded,other:caps(20),protect:3},
     both20_guarded:{players:2,caps:caps(20),protect:3},solo_guarded:{players:1,caps:graded,protect:3}};
+  for(const n of [1,2,4])for(const stress of [false,true])
+    cases['open'+n+(stress?'_stress':'')]={players:2,caps:graded,protect:3,opener:n,stress};
+  cases.solo_open={...cases.solo_guarded,opener:1};
+  cases.both20_open={...cases.both20_guarded,opener:1};
   const delivery=require('./project.cjs').calculate(cases);
   const external={},pressures=[];
   for(const row of rows){
@@ -98,10 +102,10 @@ function calculate(){
     x.maximumRatio=Math.max(x.maximumRatio,round(Math.max(...avg)/row.limit));
   }
   const active=groups.filter(g=>g.topGrades[0]>=4).map(g=>g.name);
-  const verified=sum(active.flatMap(id=>['guarded','guarded_stress'].flatMap(key=>['forward','reverse']
+  const verified=sum(active.flatMap(id=>['open1','open1_stress'].flatMap(key=>['forward','reverse']
     .map(order=>delivery[id][key][order].verified))));
   return {schema:2,kind:'offline_conditional_envelopes',policy,mainChestUpper,
-    carryPolicy:{scale:3,threshold:4,active,verified},
+    carryPolicy:{scale:4,opener36:36,threshold:4,active,verified},
     sampledBuildingDraws:fixed.draws,groups,external,pressures,excluded:unknown,cases,delivery,
     scenarios:Object.fromEntries(Object.entries(patterns).map(([k,v])=>[k,profile(v)]))};
 }

@@ -13,6 +13,9 @@ test('校准结果与原始权重、建筑样本及当前五档曲线完全一�
   assert.equal(r.groups.find(x=>x.name==='village').newTwo,18);
   assert(r.groups.every(g=>g.newRatio<=g.oldRatio));
   assert.deepEqual(r.pressures.map(x=>x.id.split('/').at(-1)).sort(),['bastion_treasure','buried_treasure','end_city_treasure']);
+  assert.equal(r.carryPolicy.opener36,36);
+  assert.equal(r.carryPolicy.verified,40608);
+  assert(r.delivery.end.open1.forward.firstPaid>r.delivery.end.guarded.forward.firstPaid);
   for(const g of r.groups){
     const row=r.delivery[g.name];
     for(const [name,band] of Object.entries(r.cases)){
@@ -24,6 +27,13 @@ test('校准结果与原始权重、建筑样本及当前五档曲线完全一�
         assert(impact.issued<=band.players*Math.max(...band.caps,...(band.other||[]))/36);
         assert.equal(impact.emptyAfterCut,0);
         assert(impact.firstPaid<=216&&impact.firstPaid<=impact.paidSites);
+        if(band.opener){
+          const baseline=row[band.stress?'guarded_stress':name==='solo_open'?'solo_guarded':
+            name==='both20_open'?'both20_guarded':'guarded'][order];
+          assert(impact.firstPaid>=baseline.firstPaid);
+          assert((impact.peakExcess||0)<=band.opener && (impact.advance||0)<=band.opener);
+          if(g.topGrades[0]<4)assert.deepEqual(impact,baseline);
+        }
         if(band.protect===2 || (band.protect===3 && g.topGrades[0]>=4)){
           assert.equal(impact.verified,g.sites*216);
           assert.equal(impact.baseDisplaced,0);

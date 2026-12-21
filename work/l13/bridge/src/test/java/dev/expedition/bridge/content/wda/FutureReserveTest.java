@@ -7,6 +7,34 @@ import static dev.expedition.bridge.content.wda.ExteriorLedger.*;
 import static dev.expedition.bridge.content.wda.BuildingPoolTest.*;
 
 class FutureReserveTest {
+    @Test void cappedLowSiteAndUnpaidFirstRequestNeverCreateCredit(){
+        var f=new BuildingIntegrityTest();f.d.scale=f.first.scale=f.second.scale=4;
+        f.open(f.first);var paper=f.grant(f.first,"empty",f.me,80);
+        f.ledger.end(f.first,paper,0);
+        assertEquals(0,f.first.openingDebit());
+        var after=BuildingPoolTest.restart(f.ledger);
+        assertEquals(0,after.get(f.first.site.key()).openingDebit());
+    }
+    @Test void onlyFirstHighSiteCanUseThePoint(){
+        var l=new ExteriorLedger();var sites=new ArrayList<Member>();
+        for(int i=0;i<12;i++)sites.add(member(i+1,"bastion_other"));
+        var pool=l.enroll(CASTLE,sites,Mode.SETTLE);
+        pool.entries.forEach(e->e.scale=4);
+        var first=pool.entries.get(0);
+        ExteriorCompatTest.open(l,first,true,List.of());
+        var a=FutureReserve.measure(first);
+        assertTrue(a.opener());assertEquals(36,a.available());assertEquals(a,FutureReserve.read(a.save()));
+        assertThrows(IllegalArgumentException.class,()->new FutureReserve(a.free(),0,a.pending(),true).verify(first));
+        var second=pool.entries.get(1);ExteriorCompatTest.open(l,second,true,List.of());
+        var q=FutureReserve.measure(second);assertFalse(q.opener());
+        assertThrows(IllegalArgumentException.class,()->new FutureReserve(q.free(),q.locked(),q.pending(),true).verify(second));
+        assertDoesNotThrow(()->a.verify(first));
+    }
+    @Test void lowSitesCannotAdvertiseAnOpeningAdvance(){
+        var x=new BuildingIntegrityTest();x.d.scale=x.first.scale=x.second.scale=4;
+        x.open(x.first);var v=FutureReserve.measure(x.first);assertFalse(v.opener());
+        assertThrows(IllegalArgumentException.class,()->new FutureReserve(v.free(),v.locked(),v.pending(),true).verify(x.first));
+    }
     @Test void onlySpendAboveEveryUnopenedBorrowingCeiling(){
         var l=new ExteriorLedger();
         var sites=new ArrayList<Member>();

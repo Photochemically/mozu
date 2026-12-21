@@ -18,6 +18,87 @@ import static dev.expedition.bridge.content.wda.RewardReceipts.Action.*;
 public final class Freight {
     private record Ride(Ground g,WeakReference<ItemStack> original,WeakReference<ServerLevel> level){}
     private Attempt outlet;
+    private record Link(Object source,Ride ride,Object next,ItemStack stack){}
+    private Link copying;
+    private final Map<Object,Link> switches=new IdentityHashMap<>();
+
+    /** Starts only on the actual copy path (after filtering and simulation). */
+    public static void copying(Object source,ItemStack stack,BlockEntity target){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        f.copying=null;
+        var ride=f.rides.get(source);if(ride==null)return;
+        var level=ride.level.get();if(level==null || target.getLevel()!=level)return;
+        var d=NaturalBuildings.tracking(level);if(d==null || d.freight!=f)return;
+        try{
+            var r=d.rewards.receipts;var g=ride.g;
+            f.switches.remove(source);
+            if(r.trail.onBelt(g.number())!=g || ride.original.get()!=stack || !GroundSensors.same(g,stack,r.trail.count(g)))return;
+            f.copying=new Link(source,ride,null,null);
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+    public static void accepted(Object token,ItemStack stack,ItemStack left){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        var link=f.copying;f.copying=null;
+        if(link==null || token!=link.next || stack!=link.stack || token==link.source || !left.isEmpty())return;
+        f.switches.put(link.source,link);
+    }
+    public static void switched(Object old,ItemStack remainder){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        var link=f.switches.remove(old);
+        if(link==null || !remainder.isEmpty() || f.rides.get(old)!=link.ride)return;
+        var level=link.ride.level.get();if(level==null)return;
+        var d=NaturalBuildings.tracking(level);if(d==null || d.freight!=f)return;
+        var r=d.rewards.receipts;var g=link.ride.g;
+        f.rides.remove(old);
+        if(r.trail.onBelt(g.number())!=g)return;
+        try{
+            int count=r.trail.count(g);
+            if(f.rides.containsKey(link.next) || !GroundSensors.same(g,link.stack,count)){
+                NativeTransfers.review(d,level,g.ref());return;
+            }
+            int id=r.size()+1;
+            r.add(new Event(g.ref(),SWITCH,0,level.getGameTime(),null,null,null,
+                    new Motion(g.number(),id,count,0,host(level))));
+            f.rides.put(link.next,new Ride(r.trail.onBelt(id),new WeakReference<>(link.stack),link.ride.level));
+            d.rewardChanged();
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+
+    public static boolean watching(Object source){
+        var f=NaturalBuildings.freight();return f!=null && f.rides.containsKey(source);
+    }
+    // Called only after Create scheduled both insertion and removal. Reject
+    // loss, multiplication, extra outputs and a changed remainder. Product
+    // material may change, value remains tied to the actual original units.
+    public static void processed(Object old,ItemStack input,ItemStack before,Object product,ItemStack output,
+                                 Object held,ItemStack rest,boolean verifiedQueue){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        var ride=f.rides.remove(old);if(ride==null)return;
+        var level=ride.level.get();if(level==null)return;
+        var d=NaturalBuildings.tracking(level);if(d==null || d.freight!=f)return;
+        var r=d.rewards.receipts;var g=ride.g;
+        if(r.trail.onBelt(g.number())!=g)return;
+        try{
+            int count=r.trail.count(g),left=rest.getCount(),units=output.getCount();
+            if(!verifiedQueue || ride.original.get()!=input || !GroundSensors.same(g,before,count)
+                    || product==null || product==old || product==held || output.isEmpty() || units+left!=count
+                    || g.plain()!=0 || f.rides.containsKey(product)
+                    || held!=null && (held==old || f.rides.containsKey(held) || g.refs().size()!=1
+                        || !GroundSensors.same(g,rest,left) || output==rest)){
+                NativeTransfers.review(d,level,g.ref());return;
+            }
+            var identity=NativeTransfers.identity(output);
+            if(identity.sizeInBytes()>8192 || g.identity().equals(identity)){
+                NativeTransfers.review(d,level,g.ref());return;
+            }
+            int id=r.size()+1;
+            r.add(new Event(g.ref(),PROCESS,0,level.getGameTime(),null,null,identity,
+                    new Motion(g.number(),id,units,left,host(level))));
+            f.rides.put(product,new Ride(r.trail.onBelt(id),new WeakReference<>(output),ride.level));
+            if(left>0)f.rides.put(held,new Ride(g,new WeakReference<>(rest),ride.level));
+            d.rewardChanged();
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
     private record Ticket(int receipt,Ground ground,int slot,WeakReference<ItemStack> unit){}
     private final WeakHashMap<HopperBlockEntity,Ticket> tickets=new WeakHashMap<>();
     private Ticket ticket;
@@ -91,7 +172,7 @@ public final class Freight {
             this.g=g;this.original=original;sample=original.copy();size=original.getCount();this.path=path;
         }
     }
-    void endTick(){attempts.clear();exits.clear();outlet=null;closeDispatch();}
+    void endTick(){copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
     void stop(){endTick();rides.clear();tickets.clear();}
     private static String host(ServerLevel level){return level.dimension().location().toString();}
 
@@ -159,6 +240,11 @@ public final class Freight {
     }
     public static void queued(Object token,ItemStack stack,List<?> queue){
         var f=NaturalBuildings.freight();if(f==null)return;
+        if(f.copying!=null){
+            var link=f.copying;
+            f.copying=link.next==null && !queue.isEmpty() && queue.get(queue.size()-1)==token
+                    ?new Link(link.source,link.ride,token,stack):null;
+        }
         if(f.outbound!=null && f.outbound.original==stack)f.bindRide(f.outbound,token,queue);
         if(!f.attempts.isEmpty())for(var p:f.attempts.values())if(p.original==stack)f.bindRide(p,token,queue);
     }

@@ -586,6 +586,9 @@ final class TechSupplyWeave {
             {"net.minecraftforge.items.VanillaInventoryCodeHooks","putStackInInventoryAllSlots","bindDispatch","insertStack"},
             {belt+"BeltBlock","lambda$entityInside$0","beforeBelt","insertItem","afterBelt"},
             {belt+"transport.BeltFunnelInteractionHandler","checkForFunnels","simulate","insert","beforeOutlet","insert","afterOutlet"},
+            {belt+"BeltBlockEntity","tryInsertingFromSide","beforeCopy","copy","addItem","acceptedCopy"},
+            {belt+"transport.BeltInventory","tick","handleInsertion","remove","removedSource","eject"},
+            {belt+"transport.BeltInventory","applyToEachWithin","apply","didntChangeFrom","getOutputs","addAll","add","processed"},
             {belt+"transport.BeltInventory","addItem","add","queued"},
             {belt+"transport.BeltInventory","eject","prepareEjection","m_7967_","ejected"},
             {"com.simibubi.create.content.logistics.funnel.FunnelBlock","m_7892_","beforeFunnel","tryInsert","afterFunnel"},
@@ -624,7 +627,38 @@ final class TechSupplyWeave {
             if(step!=path.length || path[1].equals("lambda$tryInsertEntity$0")&&real!=2)
                 throw new AssertionError("Unexpected freight order "+name+" "+path[1]+" step "+step);
         }
-        System.out.println("Verified freight routes: Create belt entry, queue, exit, belt funnel, ground funnel and IE real insertion");
+        // The callback at TAIL must receive the copied argument, not
+        // the original. Check both its local slot and the handoff target.
+        var copy=nodes.get(belt+"BeltBlockEntity").methods.stream()
+                .filter(m->m.name.equals("tryInsertingFromSide")).findFirst().orElseThrow();
+        int link=0;
+        for(var op:copy.instructions){
+            if(op instanceof MethodInsnNode c && c.name.equals("copy"))link=1;
+            else if(link==1 && op.getOpcode()>=0){
+                if(!(op instanceof VarInsnNode v && v.getOpcode()==Opcodes.ASTORE && v.var==1))
+                    throw new AssertionError("Create no longer replaces argument 1");
+                link=2;
+            }else if(link==2 && op instanceof MethodInsnNode c && c.name.equals("addItem"))link=3;
+            else if(link==3 && op instanceof VarInsnNode v && v.getOpcode()==Opcodes.ALOAD && v.var==1)link=4;
+            else if(link==4 && op instanceof MethodInsnNode c && c.name.contains("expedition$acceptedCopy"))link=5;
+        }
+        if(link!=5)throw new AssertionError("Missing copied belt argument at handoff");
+        var tick=nodes.get(belt+"transport.BeltInventory").methods.stream().filter(m->m.name.equals("tick")).findFirst().orElseThrow();
+        boolean inserting=false,lazy=false,removed=false;
+        for(var op:tick.instructions){
+            if(op instanceof MethodInsnNode c && c.name.equals("handleInsertion"))inserting=true;
+            if(inserting && op instanceof FieldInsnNode field && op.getOpcode()==Opcodes.PUTFIELD && field.name.equals("lazyClientItem"))lazy=true;
+            if(inserting && op instanceof MethodInsnNode c && c.name.equals("remove") && c.owner.equals("java/util/Iterator")){
+                if(!lazy)throw new AssertionError("No original token before release");
+                removed=true;inserting=false;
+            }
+            if(op instanceof MethodInsnNode c && c.name.contains("expedition$removedSource")){
+                if(!removed)throw new AssertionError("Switch confirmed too early");
+                break;
+            }
+        }
+        if(!removed)throw new AssertionError("Missing source departure");
+        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, belt funnel, ground funnel and IE real insertion");
     }
     private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {

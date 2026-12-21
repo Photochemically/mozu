@@ -6,6 +6,9 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
+import java.util.Iterator;
+import java.util.function.Function;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import net.minecraft.world.entity.item.ItemEntity;
 
@@ -13,6 +16,29 @@ import net.minecraft.world.entity.item.ItemEntity;
 @Mixin(targets="com.simibubi.create.content.kinetics.belt.transport.BeltInventory",remap=false)
 public abstract class BeltFreightPathMixin {
     @Shadow @Final private List<TransportedItemStack> toInsert;
+    @Shadow @Final private List<TransportedItemStack> toRemove;
+    @Shadow private TransportedItemStack lazyClientItem;
+
+    @Inject(method="tick",at=@At(value="INVOKE",target="Ljava/util/Iterator;remove()V",
+            ordinal=2,shift=At.Shift.AFTER),require=1,allow=1)
+    private void expedition$removedSource(CallbackInfo ci){
+        if(lazyClientItem!=null)Freight.switched(lazyClientItem,lazyClientItem.stack);
+    }
+
+    @Inject(method="applyToEachWithin",at=@At(value="INVOKE",target="Ljava/util/List;add(Ljava/lang/Object;)Z",
+            ordinal=1,shift=At.Shift.AFTER),locals=LocalCapture.CAPTURE_FAILHARD,require=1,allow=1)
+    private void expedition$processed(float pos,float radius,Function<?,?> process,CallbackInfo ci,
+            boolean dirty,Iterator<?> it,TransportedItemStack old,ItemStack before,TransportedResult result){
+        if(!Freight.watching(old))return;
+        var outputs=result.getOutputs();
+        var out=outputs.size()==1?outputs.get(0):null;
+        var held=result.hasHeldOutput()?result.getHeldOutput():null;
+        int last=toInsert.size()-1;
+        boolean queued=out!=null && last>=0 && toInsert.get(last)==out && !toRemove.isEmpty()
+                && toRemove.get(toRemove.size()-1)==old && (held==null || last>0 && toInsert.get(last-1)==held);
+        Freight.processed(old,old.stack,before,out,out==null?ItemStack.EMPTY:out.stack,
+                held,held==null?ItemStack.EMPTY:held.stack,queued);
+    }
     @Inject(method="addItem",at=@At("RETURN"),require=1,allow=1)
     private void expedition$queued(TransportedItemStack token,CallbackInfo ci){
         Freight.queued(token,token.stack,toInsert);

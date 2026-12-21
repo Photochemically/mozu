@@ -6,22 +6,35 @@ const {compare}=require('../exterior/verify.cjs'),{replay}=require('./receipts.c
 function trace(rewards,host,start,path){
   const events=rewards?.receipts||[];
   assert(Number.isSafeInteger(start)&&start>=0&&start<=events.length);
-  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|DISPATCH),){0,16}(?:PICKUP|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER)$/.test(path),
-    '终点须为 PICKUP、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、DISPATCH、BELT 或 EJECT');
+  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|DISPATCH|SWITCH|PROCESS),){0,16}(?:PICKUP|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER)$/.test(path),
+    '终点须为 PICKUP、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、DISPATCH、BELT、SWITCH、PROCESS 或 EJECT');
   const steps=path.split(','),offset=new Map(events.map((e,i)=>[e,i]));
   const progress=new Map(),seen={},locations={};
   let arrivals=0,amount=0,unpriced=0,value36=0;
-  const sources=new Set();
-  replay(rewards,host,(e,lines,parts)=>{
+  const sources=new Set(),material=new Map(),destinations=new Map();
+  replay(rewards,host,(e,lines,parts,parent)=>{
+    // Keep the actual final item separate from the priced source. Never use
+    // another line's transformation in the same interval to name a delivery.
+    if(e.action==='PROCESS')for(const k of lines)material.set(k,e.product);
     if(offset.get(e)<start)return;
     seen[e.action]=(seen[e.action]||0)+1;
     let matched=false;
     for(const [i,k] of lines.entries()){
+      // Only the output inherits its source's path. The held remainder
+      // does not count as processed merely by sharing an origin.
+      if(parent)progress.set(k,progress.get(parent)||0);
       const n=progress.get(k)||0;
       if(steps[n]!==e.action)continue;
       if(!parts){progress.set(k,n+1);continue}
       const part=parts[i],source=rewards.samples[part.sample-1];
       const item=source.items[part.slot];
+      const from=item.item,to=material.get(k)||from,recipient=e.actor?'player-'+e.actor:e.action;
+      const id=[source.root,from,to,recipient,e.intake.host].join('|');
+      if(!destinations.has(id))destinations.set(id,{root:source.root,from,to,recipient,
+        host:e.intake.host,amount:0,source36:0,unknown:0});
+      const dest=destinations.get(id);dest.amount+=part.amount;
+      if(item.unit36)dest.source36+=item.unit36*part.amount;
+      else dest.unknown+=part.amount;
       matched=true;amount+=part.amount;sources.add(source.root);
       locations[e.intake.host]=(locations[e.intake.host]||0)+part.amount;
       if(item.unit36)value36+=item.unit36*part.amount;
@@ -29,7 +42,7 @@ function trace(rewards,host,start,path){
     }
     if(matched)arrivals++;
   });
-  return {path,seen,arrivals,amount,unpriced,value36,locations,sources:[...sources]};
+  return {path,seen,arrivals,amount,unpriced,value36,locations,sources:[...sources],deliveries:[...destinations.values()]};
 }
 function check(before,after,path){
   const z=compare(before,after),a=before.buildingDiscovery,d=after.buildingDiscovery;

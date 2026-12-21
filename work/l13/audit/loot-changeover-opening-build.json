@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-21",
+  "base": "1b2f9cf517e52991b831b1242b04be7bb8cf9b2a",
+  "scope": "B4 belt handoff, transformed freight and high-tier first opening",
+  "environment": "Forge 1.20.1 / JDK 17 / Create 6.0.8 / offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "gradle": {
+    "tasks": "build verifyB4Receipts verifyTechSupplies verifyJei --continue",
+    "tests": 1441,
+    "classes": 236,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "receipts": [
+      "verifyB4Reserve",
+      "verifyB4Opening",
+      "verifyB4Transit",
+      "verifyB4Receipts"
+    ],
+    "techSupplies": [
+      "named",
+      "SRG"
+    ],
+    "freight": "SRG injection on Create 6.0.8",
+    "jeiCombinations": 4
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "files": 27,
+    "tests": 259,
+    "failures": 0,
+    "skipped": 0
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2308559,
+    "sha256": "76e7ca0e16693cc10de0e43d3ca12369048fc5f10b0934fc491905ed8bc20e38"
+  },
+  "previousIsolatedPair": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "synthetic": {
+    "transport": {
+      "path": "BELT,SWITCH,PROCESS,EJECT,PICKUP",
+      "matched": 1,
+      "source36": 36,
+      "sources": [
+        "minecraft:archaeology/trail_ruins_common"
+      ],
+      "deliveries": [
+        {
+          "root": "minecraft:archaeology/trail_ruins_common",
+          "from": "minecraft:clay",
+          "to": "minecraft:terracotta",
+          "recipient": "player-2",
+          "host": "minecraft:overworld",
+          "amount": 1,
+          "source36": 36,
+          "unknown": 0
+        }
+      ],
+      "stable": true,
+      "gaps": []
+    },
+    "earned36": [
+      720,
+      36
+    ],
+    "legacy": {
+      "blocked": 1,
+      "paid": [
+        {
+          "held": "balance:paper",
+          "opening36": 0,
+          "paid": "balance:bread",
+          "sent": 1,
+          "from": 11,
+          "to": 0,
+          "lockedBefore36": 8459,
+          "lockedAfter36": 0
+        }
+      ],
+      "gaps": []
+    },
+    "opening": {
+      "blocked": 1,
+      "paid": [
+        {
+          "held": "balance:paper",
+          "opening36": 36,
+          "paid": "balance:bread",
+          "sent": 1,
+          "from": 11,
+          "to": 0,
+          "lockedBefore36": 8459,
+          "lockedAfter36": 0
+        }
+      ],
+      "gaps": []
+    }
+  },
+  "model": {
+    "source": "../loot-budget/buildings/calibration.json",
+    "layouts": 12,
+    "draws": 19872,
+    "cases": [
+      "flat",
+      "graded",
+      "solo",
+      "both20",
+      "reserved",
+      "shielded",
+      "saturated",
+      "shielded_stress",
+      "guarded",
+      "guarded_stress",
+      "first20",
+      "second20",
+      "both20_guarded",
+      "solo_guarded",
+      "open1",
+      "open1_stress",
+      "open2",
+      "open2_stress",
+      "open4",
+      "open4_stress",
+      "solo_open",
+      "both20_open"
+    ],
+    "carry": {
+      "scale": 4,
+      "opener36": 36,
+      "threshold": 4,
+      "active": [
+        "fortress",
+        "bastion",
+        "mansion",
+        "ancient",
+        "end"
+      ],
+      "verified": 40608
+    },
+    "summary": {
+      "guarded": {
+        "firstPaid": 122,
+        "trials": 2160,
+        "meanSupply": 40.1472,
+        "maxExtra": 0,
+        "checked": 20304
+      },
+      "open1": {
+        "firstPaid": 1796,
+        "trials": 2160,
+        "meanSupply": 40.1714,
+        "maxExtra": 0.9167,
+        "checked": 20304
+      },
+      "guarded_stress": {
+        "firstPaid": 57,
+        "trials": 2160,
+        "meanSupply": 36.9861,
+        "maxExtra": 0,
+        "checked": 20304
+      },
+      "open1_stress": {
+        "firstPaid": 1778,
+        "trials": 2160,
+        "meanSupply": 37.0478,
+        "maxExtra": 1,
+        "checked": 20304
+      },
+      "open2": {
+        "firstPaid": 1796,
+        "trials": 2160,
+        "meanSupply": 40.1908,
+        "maxExtra": 1.9167,
+        "checked": 20304
+      },
+      "open4": {
+        "firstPaid": 1796,
+        "trials": 2160,
+        "meanSupply": 40.2268,
+        "maxExtra": 3.75,
+        "checked": 20304
+      }
+    },
+    "assumptions": "Paired forward and reverse ordering. One-point supplies with available storage. Stress values are simulated, not observed rates."
+  },
+  "open": [
+    "In-game belt routing and actual transformed receipt",
+    "Branching tunnels, off-belt machines and multiple outputs",
+    "Rebinding tokens already in motion at shutdown",
+    "Isolated scale 4 first payment under real pressure, including multiplayer"
+  ]
+}

@@ -97,6 +97,31 @@ final class GroundTrail {
     private Ground get(int id){
         var g=bundles.get(id);check(id==0 || g!=null);return g;
     }
+    // Each successful handoff consumes its previous belt number. A split
+    // keeps that number only for the unmodified remainder. No unit gain.
+    void change(Event e){
+        var m=e.motion();var old=onBelt(m.from);
+        check(old!=null && old.ref().equals(e.ref()) && old.host.equals(m.host)
+                && m.into==book.size()+1 && !bundles.containsKey(m.into)
+                && count(old)==m.count+m.base);
+        var refs=old.refs;
+        var item=old.identity;
+        if(e.action()==Action.PROCESS){
+            item=e.identity();
+            String id=item.getString("id");
+            check(item.sizeInBytes()<=8192 && item.getInt("Count")==1 && id.length()<=160
+                    && id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") && !id.equals("minecraft:air")
+                    && old.plain==0 && !item.equals(old.identity));
+            if(m.base>0){
+                check(refs.size()==1);
+                refs=List.of(book.carve(old.ref(),m.count));
+            }
+        }else check(e.action()==Action.SWITCH && m.base==0);
+        if(m.base==0)remove(old);
+        var next=new Ground(m.into,old.uuid,old.host,item.copy(),refs,old.plain,true);
+        bundles.put(m.into,next);transit.add(m.into);
+        for(var r:refs)lines.put(r,next);
+    }
     void move(Event e){
         var p=e.motion();var src=get(p.from);var dst=get(p.into);
         var g=dst!=null?dst:src;

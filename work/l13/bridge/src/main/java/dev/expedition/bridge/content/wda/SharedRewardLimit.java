@@ -56,7 +56,7 @@ record SharedRewardLimit(UUID player,long window,int evidence,int actor,long ear
         long earned=receipts.earned(player,window,receipts.size());
         int grade=e.scale!=0?e.risk.grade():0;
         return new SharedRewardLimit(player,window,receipts.size(),receipts.actor(player),earned,prior,remaining(earned,prior,grade),seq,grade,
-                e.scale==3?FutureReserve.measure(e):null);
+                e.scale>=3?FutureReserve.measure(e):null);
     }
     int available(){return reserve==null?room:Math.min(room,reserve.available());}
     void reconcile(RewardReceipts receipts){
@@ -84,7 +84,7 @@ record SharedRewardLimit(UUID player,long window,int evidence,int actor,long ear
                 };
                 if(applied!=(q!=null))throw new IllegalArgumentException("Missing supplement decision");
                 if(q==null)continue;
-                if((q.reserve!=null)!=(row.scale==3))throw new IllegalArgumentException("Wrong protection version");
+                if((q.reserve!=null)!=(row.scale>=3))throw new IllegalArgumentException("Wrong protection version");
                 if(q.reserve!=null)q.reserve.verify(row);
                 if(q.grade!=(row.scale!=0?row.risk.grade():0) || g.room()>q.available())throw new IllegalArgumentException("Overdrawn grant");
                 buckets.computeIfAbsent(new Bucket(row.discovery,q.player,q.window),k->new ArrayList<>()).add(new Proof(q,g));

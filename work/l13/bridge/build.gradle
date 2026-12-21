@@ -40,6 +40,18 @@ tasks.register('exportB4Receipts', JavaExec) {
     mainClass = 'dev.expedition.bridge.content.wda.BalanceReceiptFixture'
     args receiptsDir.get().asFile.absolutePath
 }
+tasks.register('verifyB4Transit', Exec) {
+    dependsOn 'exportB4Receipts'
+    commandLine 'node', file('../loot-budget/buildings/transit.cjs'),
+            receiptsDir.get().file('paid.json').asFile, receiptsDir.get().file('converted.json').asFile,
+            receiptsDir.get().file('converted-reload.json').asFile
+}
+tasks.register('verifyB4Opening', Exec) {
+    dependsOn 'exportB4Receipts'
+    commandLine 'node', file('../loot-budget/buildings/reserve.cjs'),
+            receiptsDir.get().file('opening/guard.json').asFile, receiptsDir.get().file('opening/released.json').asFile,
+            receiptsDir.get().file('opening/guarded-reload.json').asFile
+}
 tasks.register('verifyB4Reserve', Exec) {
     dependsOn 'exportB4Receipts'
     commandLine 'node', file('../loot-budget/buildings/reserve.cjs'),
@@ -47,7 +59,7 @@ tasks.register('verifyB4Reserve', Exec) {
             receiptsDir.get().file('guarded-reload.json').asFile
 }
 tasks.register('verifyB4Receipts', Exec) {
-    dependsOn 'verifyB4Reserve'
+    dependsOn 'verifyB4Reserve', 'verifyB4Opening', 'verifyB4Transit'
     commandLine 'node', file('../loot-budget/buildings/arrivals.cjs'),
             receiptsDir.get().file('paid.json').asFile, receiptsDir.get().file('restored.json').asFile
 }
@@ -205,6 +217,17 @@ tasks.register('verifyCageMixins') { dependsOn 'verifyCagesNamed','verifyCagesSr
                 if (!routingCreate.isFile() || !createPin.equalsIgnoreCase(java.security.MessageDigest.getInstance('SHA-256')
                         .digest(routingCreate.bytes).encodeHex().toString()))
                     throw new GradleException("Set MOZU_CREATE_JAR to the pinned Create original")
+                // Mixin walks BeltBlockEntity's interface hierarchy. The pinned
+                // jar embeds Ponder, which a plain JavaExec does not unpack.
+                def nested = new File(temporaryDir,'embedded-ponder.jar')
+                new java.util.zip.ZipFile(routingCreate).withCloseable { zip ->
+                    def entry=zip.getEntry('META-INF/jarjar/Ponder-Forge-1.20.1-1.0.91.jar')
+                    if (entry==null) throw new GradleException('Ponder fixture missing')
+                    zip.getInputStream(entry).withCloseable { stream ->
+                        nested.withOutputStream { out -> out << stream }
+                    }
+                }
+                classpath += files(nested)
                 def expected = pins.find { it.file.startsWith('ImmersiveEngineering-') }.sha256
                 if (!ie.isFile() || !expected.equalsIgnoreCase(java.security.MessageDigest.getInstance('SHA-256')
                         .digest(ie.bytes).encodeHex().toString()))

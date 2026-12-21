@@ -1,14 +1,15 @@
 'use strict';
 const assert=require('node:assert/strict');
 const hosts=new Set(['minecraft:overworld','minecraft:the_nether','minecraft:the_end']);
-const key=p=>p.sample+'/'+p.slot;
+const key=p=>p.sample+'/'+p.slot+(p.branch?'/'+p.branch:'');
+const part=(p,n)=>({sample:p.sample,slot:p.slot,...(p.branch?{branch:p.branch}:{}),amount:n});
 const pos=n=>Number.isSafeInteger(n)&&n>=0;
 function trail(lines,origin,observe){
   assert(hosts.has(origin));
   const handoffs=new Map(),bundles=new Map(),byLine=new Map();
   const report={merges:0,mixed:0,untracked:0,transfers:0,paths:{},hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
     unpricedDevice:0,pickupByDimension:{},deviceByDimension:{},openStacks:0,
-    observedUnits:0,ordinaryTaken:0,legacyPickups:0,quarantined:0};
+    switches:0,processed:0,split:0,products:{},observedUnits:0,ordinaryTaken:0,legacyPickups:0,quarantined:0};
   const bind=g=>{
     bundles.set(g.id,g);for(const l of g.lines)byLine.set(l,g);
   };
@@ -19,6 +20,28 @@ function trail(lines,origin,observe){
   function drop(e,id){
     assert(!byLine.has(key(e))&&!bundles.has(id));
     bind({id,host:origin,lines:[key(e)],plain:0,routed:false});
+  }
+  function change(e,id){
+    const k=key(e),m=e.motion,b=bundles.get(m.from);
+    assert.deepEqual(Object.keys(m).sort(),['base','count','from','host','into']);
+    assert(b?.transit&&b.lines[0]===k&&m.host===b.host&&m.into===id&&!bundles.has(id)
+      &&pos(m.base)&&pos(m.count)&&m.count>0&&size(b)===m.count+m.base,'换带或加工没有同一在途物堆');
+    let next={...b,id};
+    if(e.action==='SWITCH'){
+      assert.equal(m.base,0);report.switches++;
+    }else{
+      assert(!b.plain&&typeof e.product==='string'&&e.product.length<=160&&e.product!=='minecraft:air'
+        &&/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(e.product),'无效加工凭据');
+      if(m.base){
+        assert.equal(b.lines.length,1,'不能把混合订单拆给猜测的来源');
+        const source=lines.get(k),child={...source,branch:id,item:e.product,remaining:m.count};
+        const out=key(child);assert(!lines.has(out));
+        source.remaining=m.base;lines.set(out,child);next.lines=[out];report.split++;
+      }else for(const line of b.lines)lines.get(line).item=e.product;
+      report.processed++;report.products[e.product]=(report.products[e.product]||0)+m.count;
+    }
+    if(!m.base)unbind(b);
+    bind(next);observe?.(e,next.lines,null,m.base?k:null);
   }
   function move(e){
     const m=e.motion;
@@ -66,7 +89,7 @@ function trail(lines,origin,observe){
       observe?.(e,g.lines);
     }else{
       report.delivered++;
-      observe?.(e,g.lines,[{sample:e.sample,slot:e.slot,amount:1}]);
+      observe?.(e,g.lines,[part(e,1)]);
     }
   }
   function release(e,eventId){
@@ -91,7 +114,7 @@ function trail(lines,origin,observe){
     const rest=[],parts=[];
     for(const k of g.lines){
       const l=lines.get(k),n=Math.min(l.remaining,left);
-      if(review||n)parts.push({sample:l.sample,slot:l.slot,amount:n});
+      if(review||n)parts.push(part(l,n));
       if(!review&&n<l.remaining)rest.push(k);
       left-=n;
     }
@@ -109,6 +132,6 @@ function trail(lines,origin,observe){
     report.inTransit=[...bundles.values()].filter(g=>g.transit).length;
     report.openStacks=bundles.size-report.inTransit;return report;
   }
-  return {drop,move,release,forward,finish,report};
+  return {drop,move,change,release,forward,finish,report};
 }
-module.exports={trail};
+module.exports={trail,key};

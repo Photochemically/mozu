@@ -9,12 +9,14 @@ import static dev.expedition.bridge.content.wda.ExteriorLedger.*;
 /** The current uncommitted balance already excludes every unopened share.
  * For high-risk buildings also leave enough for every remaining carry ceiling.
  * This is a limit on optional supplies, never a second charge to the pool. */
-record FutureReserve(int free,int locked,List<Integer> pending) {
+record FutureReserve(int free,int locked,List<Integer> pending,boolean opener) {
+    static final int FIRST=36;
+    FutureReserve(int free,int locked,List<Integer> pending){this(free,locked,pending,false);}
     FutureReserve{
         pending=List.copyOf(pending);
         if(free<0||locked<0||pending.size()>255)throw new IllegalArgumentException("Invalid reserve");
     }
-    int available(){return Math.max(0,free-locked);}
+    int available(){return opener?FIRST:Math.max(0,free-locked);}
     private static int carry(Entry e){
         var r=e.risk;
         return ExteriorStructure.available(r,e.share,r.limit36(),r.dynamic36()).total()-e.share.base36();
@@ -32,7 +34,13 @@ record FutureReserve(int free,int locked,List<Integer> pending) {
                 if(protect)locked=Math.addExact(locked,carry(e));
             }
         }
-        var receipt=new FutureReserve(free,locked,pending);
+        // Charge the first point against every later supplement even when
+        // the building has used it as a separate allowance for its own loot.
+        boolean first=current.scale==4 && protect && !pending.isEmpty()
+                && pending.size()==p.entries.size()-1 && current.supplements.isEmpty()
+                && free>0 && free<=locked;
+        if(free < -FIRST)throw new IllegalArgumentException("Opening advance exceeded");
+        var receipt=new FutureReserve(Math.max(0,free),locked,pending,first);
         receipt.verify(current);
         return receipt;
     }
@@ -52,19 +60,23 @@ record FutureReserve(int free,int locked,List<Integer> pending) {
             if(k<pending.size() && pending.get(k)==i)k++;
             else if(p.entries.get(i).pending())throw new IllegalArgumentException("Lost future slot");
         }
+        if(opener && (current.scale!=4 || !protect || pending.isEmpty() || pending.size()!=p.entries.size()-1
+                || free==0 || free>locked))throw new IllegalArgumentException("Invalid first site");
         if(locked!=expected || free>max)throw new IllegalArgumentException("Invalid future balance");
     }
     CompoundTag save(){
         var n=new CompoundTag();n.putInt("Free",free);n.putInt("Locked",locked);
+        if(opener)n.putBoolean("Opener",true);
         n.putIntArray("Pending",pending);return n;
     }
     static FutureReserve read(CompoundTag n){
         int[] a=n.getIntArray("Pending");
         if(a.length>255)throw new IllegalArgumentException("Too many slots");
-        return new FutureReserve(n.getInt("Free"),n.getInt("Locked"),Arrays.stream(a).boxed().toList());
+        return new FutureReserve(n.getInt("Free"),n.getInt("Locked"),Arrays.stream(a).boxed().toList(),n.getBoolean("Opener"));
     }
     JsonObject report(){
         var o=new JsonObject();o.addProperty("free36",free);o.addProperty("locked36",locked);
+        if(opener)o.addProperty("opener36",FIRST);
         var ids=new JsonArray();pending.forEach(ids::add);o.add("pending",ids);return o;
     }
 }

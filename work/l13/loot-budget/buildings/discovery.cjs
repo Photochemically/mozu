@@ -34,7 +34,7 @@ function validate(d){
   assert(typeof d.run==='string' && /^[a-f0-9]{16}$/.test(d.run));
   assert(['minecraft:overworld','minecraft:the_nether','minecraft:the_end'].includes(d.host));
   assert(['SURVEY','SETTLE'].includes(d.mode));
-  if(d.scale)assert([2,3].includes(d.scale)&&d.balanced);
+  if(d.scale)assert([2,3,4].includes(d.scale)&&d.balanced);
   if(d.witnessed)assert(d.witnessed===true&&d.batch);
   if(d.balanced)assert(d.balanced===true&&d.witnessed&&d.mode==='SETTLE'&&d.filter==='all'
     &&Number.isInteger(d.decisions)&&d.decisions>=0&&d.decisions<=d.registered*8);

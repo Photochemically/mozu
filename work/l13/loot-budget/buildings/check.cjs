@@ -39,7 +39,7 @@ function check(rows) {
     const b=row.building;
     if(Object.hasOwn(b,'detached'))assert(b.detached===true && b.discovery && row.kind!=='cart' && /^(vanilla|city)\//.test(b.id),'无效离线成员');
     if(Object.hasOwn(b,'discovery'))assert(typeof b.discovery==='string' && /^[a-f0-9]{16}$/.test(b.discovery),'无效自动登记批次');
-    if(Object.hasOwn(b,'scale'))assert([2,3].includes(b.scale)&&b.shared);
+    if(Object.hasOwn(b,'scale'))assert([2,3,4].includes(b.scale)&&b.shared);
     if(Object.hasOwn(b,'shared'))assert(b.discovery&&row.mode==='SETTLE'&&b.shared&&typeof b.shared==='object'&&!Array.isArray(b.shared));
     assert.deepEqual(Object.keys(b).sort(),[...fixed,...(b.scale?['scale']:[]),...(b.shared?['shared']:[]),...(b.discovery?['discovery']:[]),...(b.detached?['detached']:[]),...(row.state==='PENDING'?[]:variable),
       ...(row.state==='FINAL'?['paidBonus36']:[])].sort(),'建筑回执不完整');
@@ -67,7 +67,7 @@ function check(rows) {
     const cap=rates.reduce((v,n,i)=>v+Math.floor(n*policy.marginalPercent[i===0?0:i<4?1:i<12?2:3]/100),0);
     let total=0,bonus=0,used=0,dynamic=0,exempt=0,reserved=0,reservedDynamic=0,pending=0,held=0,restored=0,refused=0,uncertain=0;
     const nominal=rates.reduce((s,x)=>s+x,0);
-    let left=nominal;
+    let left=nominal,opening=0,claimed=false;
     for(const r of members) {
       const b=r.building;
       assert.equal(b.discovery,discovery,'不能混合手工和自动批次');
@@ -97,6 +97,13 @@ function check(rows) {
       else held++;
       const settled=mode==='SETTLE'&&r.state==='FINAL';
       const charge=settled?r.paid36+(r.parcel?.debit36??0):r.planned36;
+      for(const [key,q] of Object.entries(b.shared||{})){
+        if(!Object.hasOwn(q.reserve||{},'opener36'))continue;
+        assert(b.scale===4&&!claimed&&q.reserve.opener36===36&&Object.keys(b.shared)[0]===key,'非首笔或重复预支');
+        const g=r.deliveries.find(x=>x.key===key);
+        assert(g&&g.to==='PLAYER'&&g.debit36<=36&&g.room36<=36,'预支超额');
+        opening=g.debit36;claimed=true;
+      }
       used+=charge+(r.menu?.debit36??0)+debited(r);
       dynamic+=settled?b.paidBonus36:b.granted36;
       exempt+=Math.max(0,charge-b.allowed36);
@@ -104,10 +111,11 @@ function check(rows) {
     }
     assert.equal(total,cap,'份额总和不符');
     for(const r of members)assert.equal(r.building.dynamic36,bonus);
-    assert(used+reserved<=cap+exempt&&dynamic+reservedDynamic<=bonus,'建筑总额或神化子额度透支');
+    assert(used+reserved<=cap+exempt+opening&&dynamic+reservedDynamic<=bonus,'建筑总额或神化子额度透支');
     const remote=members.filter(r=>r.building.detached);
     assert(remote.length<members.length,'整栋缺少现场箱位');
     report.push({building,mode,...(remote.length?{detached:remote.length,detachedFinal:remote.filter(r=>r.state==='FINAL').length}:{}),...(discovery?{discovery}:{}),sites:members.length,pending,held,budget36:cap,reserved36:reserved,
+      ...(claimed?{opening36:opening,aboveBase36:Math.max(0,used+reserved-cap-exempt)}:{}),
       debited36:used,protectedException36:exempt,dynamic36:bonus,dynamicReserved36:reservedDynamic,dynamicDebit36:dynamic,
       wouldRestore:restored,wouldBlock:refused,uncertain});
   }

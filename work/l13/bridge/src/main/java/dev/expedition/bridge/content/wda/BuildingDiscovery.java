@@ -430,7 +430,7 @@ final class BuildingDiscovery {
         check(observed<=2048L*d.chunks);
         d.balanced=n.getBoolean("Balanced");
         d.scale=n.getInt("Scale");
-        check(d.scale==0 || (d.scale==2 || d.scale==3) && d.balanced);
+        check(d.scale==0 || (d.scale==2 || d.scale==3 || d.scale==4) && d.balanced);
         if(n.contains("Pins"))d.readPins(n.getList("Pins",Tag.TAG_COMPOUND));
         check(!d.balanced || d.witnessed && d.mode==Mode.SETTLE && d.filter.equals("all"));
         if(n.contains("SideRewards"))d.rewards.restore(d,n.getCompound("SideRewards"));
@@ -473,7 +473,7 @@ final class BuildingDiscovery {
         return out;
     }
     String summary(){
-        return host+" "+mode+(scale==3?" 高阶预留":scale==2?" 分级个人补给":balanced?" 旧版个人补给":"")+" "+filter+" "+(paused?"暂停中，需 resume confirm":running?"观测中":"已停止 "+stopped)+"，新区块 "+chunks+"，候选 "+sites
+        return host+" "+mode+(scale==4?" 首箱预支":scale==3?" 高阶预留":scale==2?" 分级个人补给":balanced?" 旧版个人补给":"")+" "+filter+" "+(paused?"暂停中，需 resume confirm":running?"观测中":"已停止 "+stopped)+"，新区块 "+chunks+"，候选 "+sites
             +"，已登记 "+groups+" 组 "+registered+" 箱，排队 "+pending.size()+"，超时 "+expired
             +"，等箱位回载 "+parkedCount()+"，等新区块 "+deferred.size()+"，续办 "+resumes+"，分段让出 "+slices+(pass==null?"":"，本栋 "+pass.cursor()+"/"+pass.length())
             +"，仅观察 "+observed+"，等待原因 "+waits+"，跳过区块 "+rejectedChunks+"，拒绝 "+denied+"。已签发预算独立保留。";
