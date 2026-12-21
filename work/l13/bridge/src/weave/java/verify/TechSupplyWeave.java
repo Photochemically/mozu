@@ -16,12 +16,17 @@ final class TechSupplyWeave {
         var fill=named?"fill":"m_287188_";
         if(!tx.transformClass(env,name,node))throw new AssertionError("No LootTable transformation");
         int calls=0,exits=0,handlers=0,pre=0,before=0,after=0;
-        verifyHandlers(provider,tx,env,named);
+        var routing=new RouteExecution();
+        verifyHandlers(provider,tx,env,routing,named);
         verifySource(node,named);
         verifyRoom(provider,tx,env,named);
         verifyMenu(provider,tx,env,named);
         verifyForgeScreen(provider,tx,env);
-        if(!named)verifyCrate(provider,tx,env);
+        if(!named){
+            verifyCrate(provider,tx,env);
+            verifySpecialInventory(provider,tx,env,routing);
+        }
+        routing.verify(named);
         String gem="dev/expedition/bridge/content/wda/GemFill";
         String exterior="dev/expedition/bridge/content/wda/ExteriorFill";
         int outerBefore=0,outerAfter=0,over=0,warnings=0,slots=0;
@@ -390,13 +395,53 @@ final class TechSupplyWeave {
         delegates(mod,hook,"appended");
     }
 
-    private static void verifyHandlers(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
+    private static void verifySpecialInventory(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,RouteExecution routing)
+            throws Exception {
+        var paths=java.util.Map.of(
+                "com.simibubi.create.foundation.blockEntity.behaviour.inventory.VersionedInventoryWrapper","inventory",
+                "com.simibubi.create.foundation.item.ItemHandlerWrapper","wrapped",
+                "com.simibubi.create.content.contraptions.mounted.ItemHandlerModifiableFromIInventory","inventory",
+                "blusunrize.immersiveengineering.common.util.inventory.WrappingItemHandler","wrapped",
+                "blusunrize.immersiveengineering.common.gui.BlockEntityInventory","tile");
+        for(var entry:paths.entrySet()){
+            var name=entry.getKey();
+            var node=provider.getClassNode(name,false);
+            boolean backing=name.endsWith("FromIInventory") || name.endsWith("BlockEntityInventory");
+            String hook=backing?"expedition$source":"expedition$route";
+            if(!tx.transformClass(env,name,node) || !node.interfaces.contains(
+                    "dev/expedition/bridge/content/wda/HandlerPath$"+(backing?"Backing":"Layer")))
+                throw new AssertionError("Missing handler mixin "+name);
+            routing.add(node);
+            if(name.endsWith(".WrappingItemHandler"))routing.add(provider.getClassNode(name+"$IntRange",false));
+            var route=node.methods.stream().filter(m->m.name.equals(hook)).findFirst().orElseThrow();
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,route);
+            var fields=new java.util.HashSet<String>();
+            boolean band=false;
+            for(var op:route.instructions){
+                if(op instanceof FieldInsnNode f && f.owner.equals(node.name))fields.add(f.name);
+                if(op instanceof MethodInsnNode c && c.owner.equals(node.name) && c.name.equals("isAcessible"))band=true;
+            }
+            if(!fields.contains(entry.getValue()))throw new AssertionError("Unbound special inventory "+name);
+            if(name.endsWith(".WrappingItemHandler") && (!band || !fields.contains("allowExtract")
+                    || node.methods.stream().noneMatch(m->m.name.equals("expedition$insertable"))))
+                throw new AssertionError("IE access check missing");
+        }
+        var equal=provider.getClassNode("com.simibubi.create.foundation.utility.SameSizeCombinedInvWrapper",false);
+        routing.add(equal);
+        if(!equal.superName.equals("net/minecraftforge/items/wrapper/CombinedInvWrapper") ||
+                equal.methods.stream().noneMatch(m->m.name.equals("getIndexForSlot") && m.desc.equals("(I)I")))
+            throw new AssertionError("Unverified equal-size routing");
+        System.out.println("Verified custom Create and IE inventory paths and range guards");
+    }
+
+    private static void verifyHandlers(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,RouteExecution routing,boolean named)
             throws Exception {
         for(String kind:java.util.List.of("Ranged","CombinedInv","Recipe")){
             var layer=provider.getClassNode("net.minecraftforge.items.wrapper."+kind+"Wrapper",false);
             if(!tx.transformClass(env,layer.name.replace('/','.'),layer)
                     || !layer.interfaces.contains("dev/expedition/bridge/content/wda/HandlerPath$Layer"))
                 throw new AssertionError("Missing handler route "+kind);
+            routing.add(layer);
             var route=layer.methods.stream().filter(m->m.name.equals("expedition$route")).findFirst().orElseThrow();
             new Analyzer<BasicValue>(new BasicVerifier()).analyze(layer.name,route);
             var used=new java.util.HashSet<String>();

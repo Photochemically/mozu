@@ -32,6 +32,8 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if(mixinClassName.startsWith("dev.expedition.bridge.mixin.") && mixinClassName.endsWith("PathMixin"))
+            return ExpeditionMixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.','/')+".class")!=null;
         if(mixinClassName.equals("dev.expedition.bridge.mixin.EngineerCrateMixin"))
             return ExpeditionMixinPlugin.class.getClassLoader().getResource(
                     "blusunrize/immersiveengineering/common/blocks/wooden/WoodenCrateBlockEntity.class")!=null;

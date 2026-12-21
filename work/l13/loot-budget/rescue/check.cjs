@@ -9,9 +9,9 @@ function check(r){
   if(Object.hasOwn(r,'menuPath')){
     const v=r.menuPath;
     assert(r.access==='player'&&['CLEAN','ADDED','MIXED'].includes(r.menu?.status));
-    assert(typeof v==='string'&&/^(slot|pair|(recipe|handler)([.](range|combined)){0,8}[.](inv|pair|engineer))$/.test(v));
+    assert(typeof v==='string'&&/^(slot|pair|gui|(recipe|handler)([.](range|combined|version|create|equal|band)){0,8}[.](inv|pair|engineer|mounted|mountedpair|gui))$/.test(v));
     if(v.endsWith('pair'))assert(['chest','trapped'].includes(r.kind));
-    if(v.endsWith('.engineer'))assert(['crate','reinforced'].includes(r.kind));
+    if(v.endsWith('.engineer')||v.endsWith('gui'))assert(['crate','reinforced'].includes(r.kind));
   }
   if(!Object.hasOwn(r,'parcel'))return;
   const p=r.parcel;

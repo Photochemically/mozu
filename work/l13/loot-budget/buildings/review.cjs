@@ -71,7 +71,7 @@ if(require.main===module){
     const summary=review(...files.map(f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))));
     console.log(JSON.stringify(summary,null,2));
     const s=summary.allExteriorSources;
-    if(summary.delivery?.needsReview||summary.compat?.needsReview||!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous||
+    if(summary.recovery?.cases?.length||summary.delivery?.needsReview||summary.compat?.needsReview||!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous||
        s&&(s.unknown||s.unproven||s.held||s.personalMissing||s.dustMissing))process.exitCode=2;
   }catch(e){console.error(e.code==='ERR_ASSERTION'?e.message:'请核对文件与外部建筑快照版本');process.exitCode=1}
 }

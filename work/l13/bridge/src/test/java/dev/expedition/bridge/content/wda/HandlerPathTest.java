@@ -45,6 +45,21 @@ class HandlerPathTest {
         assertFalse(HandlerPath.valid("handler.pair",true,false));
         assertFalse(HandlerPath.valid("pair",false,false));
     }
+    @Test void onlyExactModPathsCanReachPhysicalSlots(){
+        assertEquals("version",HandlerPath.link("com.simibubi.create.foundation.blockEntity.behaviour.inventory.VersionedInventoryWrapper"));
+        assertEquals("equal",HandlerPath.link("com.simibubi.create.foundation.utility.SameSizeCombinedInvWrapper"));
+        assertEquals("create",HandlerPath.link("com.simibubi.create.foundation.item.ItemHandlerWrapper"));
+        assertEquals("band",HandlerPath.link("blusunrize.immersiveengineering.common.util.inventory.WrappingItemHandler"));
+        assertNull(HandlerPath.link("custom.ItemHandlerWrapper"));
+        assertNull(HandlerPath.link("com.simibubi.create.foundation.item.ItemHandlerWrapper$Copy"));
+        for(String ok:new String[]{"handler.band.version.create.mounted","handler.equal.inv","recipe.create.mountedpair"})
+            assertTrue(HandlerPath.valid(ok,false,true));
+        assertTrue(HandlerPath.valid("gui",true,false));
+        assertFalse(HandlerPath.valid("gui",false,true));
+        assertFalse(HandlerPath.valid("recipe.create.mountedpair",true,false));
+        assertFalse(HandlerPath.valid("handler.create.gui",false,true));
+        assertFalse(HandlerPath.valid("recipe"+".version".repeat(9)+".inv",false,true));
+    }
     @Test void invalidViewsNeverAliasSlotZero(){
         var h=new View(27,0);var parts=new IItemHandler[]{h};
         assertNull(HandlerPath.range(h,-1,1,0));

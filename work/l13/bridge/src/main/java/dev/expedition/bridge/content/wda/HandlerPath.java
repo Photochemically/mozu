@@ -13,7 +13,24 @@ import java.util.Objects;
 /** Follow only known routing layers. Never inspect stack contents to guess a menu's backing inventory. */
 public final class HandlerPath {
     private HandlerPath(){}
-    public interface Layer { Hop expedition$route(int index); }
+    public interface Layer {
+        Hop expedition$route(int index);
+        default boolean expedition$insertable(){return true;}
+    }
+    public interface Backing { Object expedition$source(); }
+    private static final String GUI="blusunrize.immersiveengineering.common.gui.BlockEntityInventory";
+    private static final String MOUNTED="com.simibubi.create.content.contraptions.mounted.ItemHandlerModifiableFromIInventory";
+    static String link(String type){
+        return switch(type){
+            case "net.minecraftforge.items.wrapper.RangedWrapper" -> "range";
+            case "net.minecraftforge.items.wrapper.CombinedInvWrapper" -> "combined";
+            case "com.simibubi.create.foundation.utility.SameSizeCombinedInvWrapper" -> "equal";
+            case "com.simibubi.create.foundation.blockEntity.behaviour.inventory.VersionedInventoryWrapper" -> "version";
+            case "com.simibubi.create.foundation.item.ItemHandlerWrapper" -> "create";
+            case "blusunrize.immersiveengineering.common.util.inventory.WrappingItemHandler" -> "band";
+            default -> null;
+        };
+    }
     public record Hop(IItemHandler handler,int index) {}
     public static Hop range(IItemHandler inner,int start,int end,int index){
         return inner!=null && start>=0 && end>start && index>=0 && index<end-start
@@ -34,6 +51,8 @@ public final class HandlerPath {
     static int physical(Container source,Container box,int index){
         if(index<0 || index>=54)return -1;
         if(source==box)return index<27?index:-1;
+        if(source instanceof Backing view && GUI.equals(source.getClass().getName()))
+            return index<27 && EngineerLoot.CLASS.equals(box.getClass().getName()) && view.expedition$source()==box?index:-1;
         return source instanceof PendingInventory pair?pair.expedition$physical(box,index):-1;
     }
     private static Hop view(Slot slot,int index){
@@ -44,31 +63,43 @@ public final class HandlerPath {
     }
     static boolean valid(String path,boolean crate,boolean chest){
         if(path==null || path.length()>112)return false;
+        if(path.equals("gui"))return crate;
         if(path.equals("slot") || path.equals("pair"))return !path.equals("pair") || chest;
-        return path.matches("(recipe|handler)([.](range|combined)){0,8}[.](inv|pair|engineer)")
-                && (!path.endsWith(".engineer") || crate) && (!path.endsWith(".pair") || chest);
+        return path.matches("(recipe|handler)([.](range|combined|version|create|equal|band)){0,8}[.](inv|pair|engineer|mounted|mountedpair|gui)")
+                && (!path.endsWith(".engineer") && !path.endsWith(".gui") || crate)
+                && (!path.endsWith("pair") || chest);
     }
-    private static int resolve(Slot slot,Container box,StringBuilder path){
+    private static int terminal(Container source,Container box,int index,StringBuilder path,boolean mounted){
+        int physical=physical(source,box,index);
+        if(physical>=0 && path!=null){
+            if(source==box)path.append(mounted?".mounted":".inv");
+            else if(source instanceof PendingInventory)path.append(mounted?".mountedpair":".pair");
+            else path.append(".gui");
+        }
+        return physical;
+    }
+    private static int resolve(Slot slot,Container box,StringBuilder path,boolean insert){
         int index=slot.getSlotIndex();
         var outer=view(slot,index);
         if(outer==null){
-            if(path!=null)path.append(slot.container==box?"slot":"pair");
+            if(path!=null)path.append(slot.container==box?"slot":slot.container instanceof PendingInventory?"pair":"gui");
             return physical(slot.container,box,index);
         }
         if(path!=null)path.append(slot instanceof SlotItemHandler?"handler":"recipe");
         IItemHandler handler=outer.handler;
         index=outer.index;
         for(int depth=0;handler!=null && index>=0 && depth<=8;depth++){
-            if(handler.getClass()==InvWrapper.class){
-                var source=((InvWrapper)handler).getInv();
-                if(path!=null)path.append(source==box?".inv":".pair");
-                return physical(source,box,index);
-            }
-            if(handler.getClass()==RangedWrapper.class || handler.getClass()==CombinedInvWrapper.class){
-                if(!(handler instanceof Layer layer))return -1;
+            if(handler.getClass()==InvWrapper.class)
+                return terminal(((InvWrapper)handler).getInv(),box,index,path,false);
+            String name=handler.getClass().getName();
+            if(handler instanceof Backing view && MOUNTED.equals(name) && view.expedition$source() instanceof Container source)
+                return terminal(source,box,index,path,true);
+            String link=link(name);
+            if(link!=null){
+                if(depth==8 || !(handler instanceof Layer layer) || insert && !layer.expedition$insertable())return -1;
                 var hop=layer.expedition$route(index);
                 if(hop==null || hop.handler==handler)return -1;
-                if(path!=null)path.append(handler.getClass()==RangedWrapper.class?".range":".combined");
+                if(path!=null)path.append('.').append(link);
                 handler=hop.handler;index=hop.index;
                 continue;
             }
@@ -88,18 +119,18 @@ public final class HandlerPath {
         var path=new StringBuilder();
         for(var slot:menu.slots){
             path.setLength(0);
-            if(resolve(slot,box,path)>=0)return path.toString();
+            if(slot.isActive() && resolve(slot,box,path,false)>=0)return path.toString();
         }
         return null;
     }
     static boolean connected(AbstractContainerMenu menu,Container box){
-        for(var slot:menu.slots)if(resolve(slot,box,null)>=0)return true;
+        for(var slot:menu.slots)if(slot.isActive() && resolve(slot,box,null,false)>=0)return true;
         return false;
     }
     // A view of one slot does not authorize insertion into the other 26. Recheck before writing.
     static Slot writable(AbstractContainerMenu menu,Container box,int index,ItemStack sample){
         for(var slot:menu.slots){
-            if(resolve(slot,box,null)!=index || !slot.isActive() || !slot.mayPlace(sample))continue;
+            if(resolve(slot,box,null,true)!=index || !slot.isActive() || !slot.mayPlace(sample))continue;
             var v=view(slot,slot.getSlotIndex());
             if(v!=null){
                 // SlotItemHandler.getMaxStackSize(stack) can simulate by temporarily clearing the slot.

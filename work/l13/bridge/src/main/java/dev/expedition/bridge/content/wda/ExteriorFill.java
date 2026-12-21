@@ -225,7 +225,7 @@ public final class ExteriorFill {
             plan=result.plan();grants=result.bonus();
         }
         entry.sources=SourceReceipt.capture(level.dimension().location().toString(),city,delta,window,high,rows,protect,plan.keep());
-        mark(container,level,null);
+        if(!(container instanceof OverflowProbe.Trial))mark(container,level,null);
         for(int i=0;i<container.getContainerSize();i++)if(container.getItem(i).isEmpty())empty.set(i);
         for(int i=rows.size()-1;i>=0;i--) {
             var row=rows.get(i);
@@ -246,6 +246,14 @@ public final class ExteriorFill {
 
     public static void before(Container box,LootTable table,long seed,LootContext ctx,List<ItemStack> generated) {
         var level=ctx.getLevel();
+        if(box instanceof OverflowProbe.Trial trial){
+            trial.verifyInput(table,seed,ctx,generated);
+            var roll=new ExteriorFill(trial.ledger,trial.entry,box);
+            if(!roll.prepare(level,generated,trial.entry.site,trial.entry.ticket,true,null))
+                throw new IllegalStateException("试验物品无法进入原结算过程");
+            ((Scope)(Object)ctx).expedition$exterior(roll);
+            return;
+        }
         if(!(box instanceof RandomizableContainerBlockEntity || box instanceof MinecartChest)
                 || !level.getServer().isSameThread() || table.getLootTableId()==null)return;
         String id=table.getLootTableId().toString();
@@ -284,9 +292,13 @@ public final class ExteriorFill {
         if(roll!=null && roll.container==box && roll.shuffled!=null)roll.overfull=true;
     }
     private PersonalParcel reserve(LootContext ctx,int[] counts){
-        if(!overfull || !(ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player)
-                || player.serverLevel()!=ctx.getLevel() || player instanceof net.minecraftforge.common.util.FakePlayer
-                || ctx.getLevel().getServer().getPlayerList().getPlayer(player.getUUID())!=player)return null;
+        if(!overfull)return null;
+        UUID owner;
+        if(container instanceof OverflowProbe.Trial trial)owner=trial.owner;
+        else if(ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player
+                && player.serverLevel()==ctx.getLevel() && !(player instanceof net.minecraftforge.common.util.FakePlayer)
+                && ctx.getLevel().getServer().getPlayerList().getPlayer(player.getUUID())==player)owner=player.getUUID();
+        else return null;
         var missing=new ArrayList<PersonalParcel.Part<ItemStack>>();
         for(int i=personal.nextSetBit(0);i>=0;i=personal.nextSetBit(i+1)){
             var row=offers.get(i);
@@ -305,7 +317,7 @@ public final class ExteriorFill {
         if(debit<0)return null;
         var payload=new net.minecraft.nbt.ListTag();
         for(var part:tail)payload.add(part.key().serializeNBT());
-        return PersonalParcel.reserve(player.getUUID(),entry.site.table(),payload,entry.sources.missingPersonal(),debit);
+        return PersonalParcel.reserve(owner,entry.site.table(),payload,entry.sources.missingPersonal(),debit);
     }
     public static void after(Container box,LootContext ctx) {
         var scope=(Scope)(Object)ctx;
@@ -332,6 +344,10 @@ public final class ExteriorFill {
             catch(RuntimeException invalid){ExpeditionBridge.LOGGER.warn("Unverified exterior personal overflow");}
         }
         roll.ledger.finish(roll.entry,actual,bonus,parcel);
+        if(box instanceof OverflowProbe.Trial trial){
+            trial.complete(gifts,roll.overfull);
+            return;
+        }
         if(parcel!=null && ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player)
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("箱位不足，首取奖励已保留。请留出 "
                     +parcel.slots()+" 个空位后使用 /expedition test recovery claim "+roll.entry.label()));

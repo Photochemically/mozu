@@ -4,7 +4,6 @@ import dev.expedition.bridge.diagnostics.DevelopmentWorldGate;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.dimension.DimensionType;
 import java.util.*;
@@ -25,6 +24,17 @@ public final class ExteriorRecovery {
             default -> {}
         }
         return String.join(" / ",issues);
+    }
+    // Filter before paginating. A page count must never reveal other players' unclaimed parcels.
+    static String mine(Collection<Entry> entries,UUID owner,int page){
+        var labels=new ArrayList<String>();
+        for(var e:entries)
+            if(e.parcel!=null && e.parcel.owns(owner) && e.parcel.status()!=PersonalParcel.Status.CLAIMED)
+                labels.add(e.label()+"("+e.parcel.status()+"/"+e.parcel.slots()+"格)");
+        int pages=(labels.size()+11)/12;
+        if(labels.isEmpty())return "本人没有待处理的暂存奖励";
+        if(page<1 || page>pages)throw new IllegalArgumentException("本人的暂存清单共 "+pages+" 页");
+        return "本人暂存 "+page+"/"+pages+" "+String.join(" ",labels.subList((page-1)*12,Math.min(labels.size(),page*12)));
     }
     public static String execute(ServerPlayer player,String op,String label) throws Exception {
         var server=player.serverLevel().getServer();
@@ -47,6 +57,8 @@ public final class ExteriorRecovery {
                 if(!host.equals(e.site.host()) || records.put(e.label(),new Record(ledger,e))!=null)
                     throw new IllegalStateException("账本归属或样本编号冲突，已停止处理");
         }
+        if(op.equals("mine"))return mine(records.values().stream().map(Record::entry).toList(),
+                player.getUUID(),label.isEmpty()?1:Integer.parseInt(label));
         if(op.equals("list")){
             int n=0;var labels=new StringJoiner(" ");
             for(var r:records.values()){
@@ -72,35 +84,22 @@ public final class ExteriorRecovery {
         }
         if(!op.equals("claim") || player.isSpectator() || player.containerMenu!=player.inventoryMenu
                 || !player.inventoryMenu.getCarried().isEmpty())throw new IllegalStateException("请先关闭容器并清空鼠标拖动物品");
-        if(stamp(data,e.ticket)!=0)throw new IllegalStateException("已有写入凭据，请先执行 reconcile，禁止重复领取");
-        var payload=parcel.contents(player.getUUID());
-        var items=new ArrayList<ItemStack>();
-        for(int i=0;i<payload.size();i++){
-            var original=payload.getCompound(i);
-            var item=ItemStack.of(original.copy());
-            if(item.isEmpty() || item.getCount()>item.getMaxStackSize() || !item.serializeNBT().equals(original))
-                throw new IllegalStateException("暂存物品无法原样还原，请检查模组版本");
-            items.add(item);
-        }
         var inventory=player.getInventory();
-        var slots=emptySlots(inventory.items,items.size(),ItemStack::isEmpty);
-        if(slots.length==0)throw new IllegalStateException("背包需有 "+items.size()+" 个空格，奖励仍保留");
-        parcel.begin(player.getUUID());record.ledger.setDirty();
-        try{
-            mark(data,e.ticket,1);
-            for(int i=0;i<items.size();i++){
-                int slot=slots[i];
-                if(!inventory.items.get(slot).isEmpty())throw new IllegalStateException("背包发生变化");
-                inventory.setItem(slot,items.get(i));
-            }
-            for(int i=0;i<slots.length;i++)
-                if(!inventory.items.get(slots[i]).serializeNBT().equals(payload.getCompound(i)))
-                    throw new IllegalStateException("背包写入未确认");
-            mark(data,e.ticket,2);parcel.finish(true);
-        }catch(RuntimeException uncertain){
-            parcel.finish(false);
-            throw new IllegalStateException("写入中断，保留占款，禁止重发");
-        }finally{record.ledger.setDirty();}
+        var level=player.serverLevel();
+        var bag=ParcelTransfer.inventory(player.getUUID(),data,inventory.items,inventory::setItem,
+                ()->player.serverLevel()==level && server.getPlayerList().getPlayer(player.getUUID())==player
+                        && player.getInventory()==inventory && !player.isRemoved() && player.isAlive() && !player.hasDisconnected()
+                        && !player.isSpectator() && player.hasPermissions(4) && player.containerMenu==player.inventoryMenu
+                        && player.inventoryMenu.getCarried().isEmpty());
+        var result=ParcelTransfer.collect(record.ledger,e,bag);
+        switch(result){
+            case FULL -> throw new IllegalStateException("背包需有 "+parcel.slots()+" 个空格，奖励仍保留");
+            case STAMPED -> throw new IllegalStateException("已有写入凭据，请先执行 reconcile，禁止重复领取");
+            case UNCERTAIN -> throw new IllegalStateException("写入中断，保留占款，禁止重发");
+            case INVALID -> throw new IllegalStateException("物品或领取凭据无法核验，请检查模组版本和存档");
+            case PAID -> {}
+            default -> throw new IllegalStateException("领取人或暂存状态不允许此次操作");
+        }
         inventory.setChanged();player.inventoryMenu.broadcastChanges();
         return "已领取原首取奖励 "+parcel.count+" 件";
     }

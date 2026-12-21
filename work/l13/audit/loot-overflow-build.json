@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "08f97354d527fd5ee850605e2de65fe8494713fe",
+  "scope": "B4 isolated overflow fixture, owner-bound transfers and signed special inventory paths",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "lostCities": "7.5.7",
+  "immersiveEngineering": "10.2.0-183",
+  "kubejs": "2001.6.5-build.26",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "mixin": [
+    "named Forge without optional Apotheosis, IE or Create inventory hooks",
+    "SRG + Apotheosis 7.4.8 + Immersive Engineering 10.2.0-183 + Create 6.0.8"
+  ],
+  "weave": [
+    "pending unpack after null test",
+    "hopper transfer and pickup",
+    "InvWrapper insert and extract",
+    "both CompoundContainer fields",
+    "native chest vehicle clearing before fill",
+    "per-context pre-shuffle and both returns",
+    "signed building context before the generated list",
+    "AffixConvertLootModifier head and return",
+    "AffixLootModifier and GemLootModifier append identity",
+    "top-level generated list and direct raw child entry and return",
+    "same list before Forge modifier invocation",
+    "delivery priority after shuffle before iteration",
+    "monster room chest placement local and successful spawner setup",
+    "per-player menu head and all ordinary returns around Forge open event",
+    "IE inventory list access and block drop before packing",
+    "bind the vanilla menu before Forge event dispatch",
+    "NetworkHooks consumer overload before menu creation, bind before Forge open and all three normal exits",
+    "RangedWrapper, CombinedInvWrapper and RecipeWrapper routes and field bindings",
+    "post-shuffle available slots and unique overfill warning before the first of two returns",
+    "IE 27-slot owner constructor and inventory capability",
+    "Create version, forward, mounted backing and equal-size factory",
+    "IE wrapping range and allowInsert plus GUI backing",
+    "Defined transformed Forge routing classes and executed range and split boundaries",
+    "Executed transformed SRG Create and IE wrappers with size-only children: 54 slot mappings, both insertion permissions and [4,6)"
+  ],
+  "javaTests": {
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includes": {
+      "AutomationAccessTest": 7,
+      "ExteriorSettlementTest": 11,
+      "BuildingPoolTest": 7,
+      "BuildingLoadTest": 7,
+      "ExteriorSourcesTest": 14,
+      "ExteriorCompatTest": 16,
+      "OpeningGrantTest": 15,
+      "PersonalParcelTest": 11,
+      "HandlerPathTest": 4,
+      "ExteriorCopyCheckTest": 4,
+      "ParcelTransferTest": 6,
+      "OverflowMatrixTest": 3
+    },
+    "classes": 223,
+    "tests": 1335
+  },
+  "node": {
+    "tests": 76,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-budget/exterior/exterior.test.cjs",
+      "loot-budget/buildings/buildings.test.cjs",
+      "loot-budget/sources/sources.test.cjs",
+      "loot-budget/compat/compat.test.cjs",
+      "loot-budget/delivery/delivery.test.cjs",
+      "loot-budget/rescue/rescue.test.cjs",
+      "loot-budget/rescue/probe.test.cjs"
+    ],
+    "verification": "Seven suites, including seven virtual fixture and optional route checks. No live player inventories."
+  },
+  "originals": {
+    "runner": "loot-budget/delivery/audit.cjs",
+    "archives": 25,
+    "openEventReferences": 3,
+    "forgeScreenCandidates": 24,
+    "checkedModuleFiles": 14,
+    "matchingModuleFiles": 0
+  },
+  "insertion": {
+    "trials": 4096,
+    "slots": [
+      27,
+      36
+    ],
+    "test": "randomizedInventoryWritesConserveOriginalAndArrivals",
+    "scope": "synthetic slot callbacks, empty, partial, full and incompatible stacks"
+  },
+  "crossCheck": {
+    "source": "Four synthetic snapshots from a saved two-site ledger with an assigned menuPath spanning a write, frozen second menu, receipt reconciliation and a further restart.",
+    "sites": 2,
+    "frozen": 1,
+    "uncertainItems": 2,
+    "reconciledItems": 2,
+    "retained36": 72,
+    "route": "handler.version.create.equal.mounted",
+    "workflow": "ExteriorLedger NBT round-trip -> buildings/review.cjs"
+  },
+  "runtime": {
+    "gameStarted": false,
+    "installed": false,
+    "worldModified": false,
+    "productionSettingsChanged": false,
+    "accepted": false
+  },
+  "pending": [
+    "Exercise overflow run or pair and export the same-session snapshot in a marked development world",
+    "Real screens and items, CrateMenu, moving storage and unrecognized wrappers",
+    "Two-client physical overfill, disconnect, re-entry, server restart and player/world save skew"
+  ],
+  "ledger": {
+    "legacy": [
+      1,
+      2
+    ],
+    "withPersonalParcels": 3,
+    "claimRequiresOriginalOwner": true,
+    "automaticReplay": false
+  },
+  "create": "6.0.8",
+  "simulation": {
+    "mode": "isolated_inventory_only",
+    "cases": [
+      "SETTLE/0",
+      "SETTLE/1",
+      "SETTLE/3",
+      "SURVEY/0"
+    ],
+    "mainInventorySlots": 36,
+    "fieldCommandExecuted": false,
+    "realPlayerClaims": false
+  },
+  "jar": {
+    "bytes": 2095255,
+    "sha256": "48d15e05ae645edcf2e87f0b5cc18f8c576d093f4f83328b6f7263f0ef18710d"
+  }
+}

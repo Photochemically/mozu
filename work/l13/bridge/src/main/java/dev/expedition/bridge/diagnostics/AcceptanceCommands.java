@@ -35,8 +35,16 @@ public final class AcceptanceCommands {
                         .executes(c->outerLoot(c.getSource(),op,BlockPosArgument.getBlockPos(c,"pos"),name.equals("exterior_cart")))));
             test.then(outer);
         }
+        test.then(Commands.literal("overflow")
+                .then(Commands.literal("run").executes(c->overflow(c.getSource(),null)))
+                .then(Commands.literal("pair").then(Commands.argument("peer",net.minecraft.commands.arguments.EntityArgument.player())
+                        .executes(c->overflow(c.getSource(),net.minecraft.commands.arguments.EntityArgument.getPlayer(c,"peer"))))));
         var recovery=Commands.literal("recovery").then(Commands.literal("list")
-                .executes(c->recover(c.getSource(),"list","")));
+                .executes(c->recover(c.getSource(),"list","")))
+                .then(Commands.literal("mine").executes(c->recover(c.getSource(),"mine","1"))
+                        .then(Commands.argument("page",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,64))
+                                .executes(c->recover(c.getSource(),"mine",Integer.toString(
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"page"))))));
         for(String op:java.util.List.of("inspect","claim","reconcile"))
             recovery.then(Commands.literal(op).then(Commands.argument("sample",StringArgumentType.word())
                     .executes(c->recover(c.getSource(),op,StringArgumentType.getString(c,"sample")))));
@@ -79,11 +87,20 @@ public final class AcceptanceCommands {
         if(!source.hasPermission(4))throw new IllegalStateException("需要4级管理员权限");
         DevelopmentWorldGate.require(source.getServer().getWorldPath(LevelResource.ROOT));
     }
+    private int overflow(CommandSourceStack source,net.minecraft.server.level.ServerPlayer peer){
+        try{
+            require(source);
+            var player=source.getPlayerOrException();
+            if(source.source!=player || player.serverLevel()!=source.getLevel())throw new IllegalStateException("请由本人直接执行");
+            var text=dev.expedition.bridge.content.wda.OverflowProbe.run(player,peer);
+            source.sendSuccess(()->Component.literal(text),false);return 1;
+        }catch(Exception error){return failure(source,error);}
+    }
     private int recover(CommandSourceStack source,String op,String sample){
         try{
             require(source);
             var player=source.getPlayerOrException();
-            if(source.getEntity()!=player || player.serverLevel()!=source.getLevel())throw new IllegalStateException("请由本人直接执行");
+            if(source.source!=player || player.serverLevel()!=source.getLevel())throw new IllegalStateException("请由本人直接执行");
             var text=dev.expedition.bridge.content.wda.ExteriorRecovery.execute(player,op,sample);
             source.sendSuccess(()->Component.literal(text),false);
             return 1;
