@@ -39,6 +39,13 @@ function review(first,last){
   const remote=groups.reduce((n,g)=>n+(g.detached||0),0);
   const remoteFinal=groups.reduce((n,g)=>n+(g.detachedFinal||0),0);
   if(remote && remoteFinal<remote)gaps.push('unopenedRemote');
+  const {arrivals,personal,integrity}=after.discovery||{};
+  if(integrity?.issues.length)gaps.push('physicalConflict');
+  if(integrity?.unverified)gaps.push('physicalUnchecked');
+  if(arrivals?.outstanding)gaps.push('unconfirmedArrival');
+  if(arrivals?.unknown||arrivals?.review||arrivals?.refused)gaps.push('arrivalReview');
+  if(personal?.unlinked||personal?.archived)gaps.push('privateEvidenceOnly');
+  if(personal?.reserved36)gaps.push('sharedReservation');
   const rewards=after.discovery?.rewards;
   if(rewards){
     if(rewards.pending)gaps.push('pendingBrush');

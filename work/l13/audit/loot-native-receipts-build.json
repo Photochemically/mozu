@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-21",
+  "base": "8b5c711dfefbf69a5ddc40b5aeff29050ec22695",
+  "scope": "B4 nonstandard awards, shared optional supplies and paired recovery",
+  "environment": "JDK 17 / Forge 1.20.1 / offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "fullBeforeExtraProbe": {
+    "gradle": "build verifyTechSupplies verifyJei --continue",
+    "classes": 234,
+    "tests": 1414,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "jeiCombinations": 4
+  },
+  "balanceOnlyGate": {
+    "gradle": "test --tests '*BuildingIntegrityTest' --tests '*RewardReceiptTest' --tests '*OpeningGrantTest' --tests '*DiscoveryJournalTest' --tests '*Exterior*Test' --tests '*BuildingPoolTest' verifyTechSupplies --continue",
+    "tests": 93,
+    "classes": 9,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 0
+  },
+  "weave": {
+    "named": true,
+    "srg": true,
+    "silentLib": "pinned SRG",
+    "targets": [
+      "ItemEntity",
+      "BehaviorUtils",
+      "AdvancementRewards",
+      "PlayerUtils"
+    ]
+  },
+  "scripts": {
+    "b4AndJei": {
+      "files": 25,
+      "tests": 239,
+      "failures": 0,
+      "skipped": 0
+    },
+    "afterStabilityCheck": {
+      "files": 2,
+      "tests": 38,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "historicalPair": {
+    "sites": 4,
+    "advanced": 0,
+    "missingPending": 0,
+    "scope": "legacy compatibility only"
+  },
+  "syntheticPair": {
+    "gradle": "verifyB4Receipts",
+    "reader": "buildings/arrivals.cjs",
+    "earned36": 720,
+    "personalRoom36": 576,
+    "paper": 16,
+    "bread": 0,
+    "stableAfterLedgerReload": true,
+    "checkedAgainAfterStabilityCheck": true
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2252207,
+    "sha256": "240a252ea8d2f8b0f38c2190e5189d41a62d60faa5ee22ad5eeb563ff6df8c9c"
+  },
+  "pending": [
+    "real native delivery and ground merges",
+    "cross-player pickups",
+    "real interrupted disk writes, chunk return, unloaded or vehicle cases",
+    "trial budget tuning"
+  ]
+}

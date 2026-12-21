@@ -24,6 +24,9 @@ function samePart(a,b) {
   assert.equal(!!a.building,!!b.building,'建筑归属改变');
   if(a.building)assert.equal(a.building.detached,b.building.detached,'卸载凭证来源发生变化');
   if(a.building)assert.equal(a.building.discovery,b.building.discovery,'自动登记批次改变');
+  assert.equal(!!a.building?.shared,!!b.building?.shared,'个人限额模式改变');
+  for(const [key,q] of Object.entries(a.building?.shared||{}))
+    assert.deepEqual(b.building.shared[key],q,'不能重算已有决策');
   if(a.building)for(const key of fixed)assert.equal(a.building[key],b.building[key],'登记份额改变');
   if(a.building&&a.state==='HELD')for(const key of variable)
     assert.equal(a.building[key],b.building[key],'已预留神化记录改变');
@@ -35,7 +38,8 @@ function check(rows) {
     const b=row.building;
     if(Object.hasOwn(b,'detached'))assert(b.detached===true && b.discovery && row.kind!=='cart' && /^(vanilla|city)\//.test(b.id),'无效离线成员');
     if(Object.hasOwn(b,'discovery'))assert(typeof b.discovery==='string' && /^[a-f0-9]{16}$/.test(b.discovery),'无效自动登记批次');
-    assert.deepEqual(Object.keys(b).sort(),[...fixed,...(b.discovery?['discovery']:[]),...(b.detached?['detached']:[]),...(row.state==='PENDING'?[]:variable),
+    if(Object.hasOwn(b,'shared'))assert(b.discovery&&row.mode==='SETTLE'&&b.shared&&typeof b.shared==='object'&&!Array.isArray(b.shared));
+    assert.deepEqual(Object.keys(b).sort(),[...fixed,...(b.shared?['shared']:[]),...(b.discovery?['discovery']:[]),...(b.detached?['detached']:[]),...(row.state==='PENDING'?[]:variable),
       ...(row.state==='FINAL'?['paidBonus36']:[])].sort(),'建筑回执不完整');
     const [family,grade,cap]=risk(row.root,b.floor,b.id);
     assert.deepEqual([b.family,b.grade,b.limit36],[family,grade,cap*36]);

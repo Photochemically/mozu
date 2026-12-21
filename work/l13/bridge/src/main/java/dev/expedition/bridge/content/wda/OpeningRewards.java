@@ -27,7 +27,15 @@ public final class OpeningRewards {
                                 String destination,int count,int delayTicks){
         if(player==null || source==null || item==null || destination==null)return false;
         try{
-            return MenuWindow.request(player,menu,source,item,To.valueOf(destination),count,delayTicks);
+            return MenuWindow.request(player,menu,source,item,To.valueOf(destination),count,delayTicks,false);
+        }catch(RuntimeException invalid){return false;}
+    }
+    /** No fallback to a survey, manual registration, paused run or a different batch. */
+    public static boolean offerBalanced(ServerPlayer player,AbstractContainerMenu menu,String source,String item,
+                                        int count,int delayTicks){
+        if(player==null || source==null || item==null)return false;
+        try{
+            return MenuWindow.request(player,menu,source,item,To.PLAYER,count,delayTicks,true);
         }catch(RuntimeException invalid){return false;}
     }
     private record Job(DeliverySession session,ExteriorLedger ledger,
@@ -86,7 +94,11 @@ public final class OpeningRewards {
             if(status!=Proof.CHECKED){l.detach(e,g,status);return;}
             guarded=Cargo.beginWrite(s.box());
             if(!guarded){l.stop(e,g,STOPPED);return;}
-            var writing=l.start(e,g);
+            var run=NaturalBuildings.active(s.level());
+            if(e.balanced && o.to()==To.PLAYER && !SharedRewardLimit.active(run,e)){
+                l.stop(e,g,STOPPED);return;
+            }
+            var writing=l.start(e,g,run,s.player().getUUID(),s.level().getGameTime());
             if(writing.state()==CAPPED)return;
             int actual=SupplyWriter.insert(size,64,writing.permitted(e.mode),i->{
                 var old=target.getItem(i);

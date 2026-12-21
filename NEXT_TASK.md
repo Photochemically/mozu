@@ -17,7 +17,7 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 
 [单人小测](PROGRESS.md#b4-runtime-20261221)已收尾。已覆盖无标签对照、保持开窗、提前关窗、工程木箱、机械活塞搬运和正常读档。保留隔离桥接，勿用旧桥接读取含新凭据的存档。后续按现有低频安排合测，不为已通过的样本单独启动。
 
-[跨卸载与考古合测](work/l13/loot-budget/buildings/REPORT.md#detached)并入下述批次。保留出现远端签发、回载首开与重载三份全量快照。另用不带类别的 `auto survey` 做[刷取与物品包](work/l13/loot-budget/buildings/REPORT.md#native-awards)对照，选物后和生成实体后各导出。没有自然样本时保留缺口。下一步重点核对重复加载期间的未签发凭据、异常断电后区块和账本差异，以及非标准奖励的真实调用者与库存到账。不要仅凭表结果扩大扣款范围。
+[跨卸载与考古合测](work/l13/loot-budget/buildings/REPORT.md#detached)并入下述批次。保留出现远端签发、回载首开与重载三份全量快照。另用不带类别的 `auto survey` 做[刷取与物品包](work/l13/loot-budget/buildings/REPORT.md#native-awards)对照，选物后和生成实体后各导出。没有自然样本时保留缺口。同时按[到账与恢复步骤](work/l13/loot-budget/buildings/REPORT.md#receipts)增加拾取后的快照。重载后先恢复观测上下文再做只读对账。个人补给另用 `auto balance confirm` 新批次及 `mozu_b4_balance` 标签，和旧试验标签互斥。保留发奖及重载两份样本。缺口包括真实满包回落、多人分捡、合堆与设备转移、跨维度、断电错位和新限额的实际强度。未签发远端证明仍需重复卸载验证。不要仅凭表结果扩大扣款范围。
 
 [B4 自动建筑合测](work/l13/loot-budget/buildings/REPORT.md#automatic)与 JEI 和新价格一起验。先在有结构的隔离世界运行 `/expedition test building auto survey village`，再探索新区块。用 `status`、`nearby` 找待开组，导出登记、首开、重载三阶段的全量快照。随后对不同新建筑用 `settle confirm village` 做实际结算，检查其他成员预留、重开不重复、证据不全不签发。同次按[分段、续办和小容器清单](work/l13/loot-budget/buildings/REPORT.md#segmented)核对一批暂停和重载，先用 `auto status`，再用 `auto resume confirm`。检查等待新区块时其他建筑正常登记、旧份额不变。人工漏斗和投掷器只验库存。城市、矿井车、下界与末地分批收样。当前不要求单独启动。
 

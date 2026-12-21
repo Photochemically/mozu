@@ -18,6 +18,7 @@ final class SideRewards {
     }
     record Sample(String root,Stage stage,List<Line> items,int parent,long pos,UUID nonce) {}
     static final int EVENTS=256,STACKS=64,TOTAL=2048;
+    final RewardReceipts receipts=new RewardReceipts(this);
     private final List<Sample> rows=new ArrayList<>();
     private final BitSet completed=new BitSet();
     private int size,skipped;
@@ -43,6 +44,11 @@ final class SideRewards {
         var e=t.getAsJsonObject("entries").getAsJsonObject(item);
         return e==null || e.get("unit36").isJsonNull()?0:e.get("unit36").getAsInt();
     }
+    Sample sample(int index){
+        require(index>0 && index<=rows.size());
+        return rows.get(index-1);
+    }
+    static String kind(String root){return Tables.DATA.getAsJsonObject(root).get("kind").getAsString();}
     boolean empty(){return rows.isEmpty() && skipped==0;}
     void skip(){if(skipped<Integer.MAX_VALUE)skipped++;}
     boolean full(){return rows.size()>=EVENTS || size>=TOTAL;}
@@ -83,6 +89,7 @@ final class SideRewards {
             }
             n.put("Items",lines);samples.add(n);
         }
+        if(!receipts.empty())out.put("Receipts",receipts.save());
         out.put("Samples",samples);out.putInt("Skipped",skipped);return out;
     }
     void restore(BuildingDiscovery d,CompoundTag n){
@@ -102,6 +109,7 @@ final class SideRewards {
             require(append(d,new Sample(tag.getString("Root"),Stage.valueOf(tag.getString("Stage")),lines,
                     tag.getInt("Parent"),tag.getLong("Pos"),nonce))!=0);
         }
+        if(n.contains("Receipts"))receipts.restore(n.getList("Receipts",Tag.TAG_COMPOUND));
         require(!empty() && save().equals(n));
     }
     JsonObject report(){
@@ -121,6 +129,7 @@ final class SideRewards {
             }
             n.add("items",lines);n.addProperty("known36",known);n.addProperty("unknown",unknown);samples.add(n);
         }
+        if(!receipts.empty())out.add("receipts",receipts.report());
         out.add("samples",samples);out.addProperty("skipped",skipped);return out;
     }
 }

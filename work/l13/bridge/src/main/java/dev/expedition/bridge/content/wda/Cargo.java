@@ -42,7 +42,7 @@ public final class Cargo {
         var ledger=read(level);
         var site=new Site(level.dimension().location().toString(),"b:"+pos.asLong(),kind,n.getString("LootTable"),n.getLong("LootTableSeed"));
         var entry=ledger==null?null:ledger.get(site.key());
-        return entry!=null && entry.detached && entry.ready(site,data.getUUID(DetachedSites.MARK));
+        return entry!=null && entry.detached && entry.ticket.equals(data.getUUID(DetachedSites.MARK));
     }
     public static boolean pendingAt(ServerLevel level,BlockPos pos) {
         if(!level.getServer().isSameThread())return false;

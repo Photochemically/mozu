@@ -33,7 +33,8 @@ public final class NativeRewards {
             if(d.rewards.full() || result==null || result.size()>SideRewards.STACKS){skip(d);return;}
             var lines=new ArrayList<Line>();
             for(var stack:result)if(!stack.isEmpty())lines.add(line(root,stack));
-            d.rewards.append(d,new Sample(root,Stage.GENERATED,lines,0,0,null));d.rewardChanged();
+            int index=d.rewards.append(d,new Sample(root,Stage.GENERATED,lines,0,0,null));d.rewardChanged();
+            if(index>0)d.transfers.track(level.getGameTime(),root,index,result);
         }catch(RuntimeException | LinkageError failure){skip(d);}
     }
     public static void selected(BrushableBlockEntity box){
@@ -62,9 +63,10 @@ public final class NativeRewards {
             int parent=marker.getInt("Index");
             var picked=d.rewards.selected(parent,box.getBlockPos().asLong(),marker.getUUID("Nonce"));
             if(picked==null || !(entity instanceof ItemEntity drop) || drop.getItem().isEmpty()){skip(d);return;}
-            d.rewards.append(d,new Sample(picked.root(),spawned?Stage.SPAWNED:Stage.REJECTED,
+            int index=d.rewards.append(d,new Sample(picked.root(),spawned?Stage.SPAWNED:Stage.REJECTED,
                     List.of(line(picked.root(),drop.getItem())),parent,0,null));
             d.rewardChanged();
+            if(spawned && index>0)NativeTransfers.ground(d,level,new RewardReceipts.Ref(index,0),drop,true);
         }catch(RuntimeException | LinkageError failure){skip(d);}
     }
 }

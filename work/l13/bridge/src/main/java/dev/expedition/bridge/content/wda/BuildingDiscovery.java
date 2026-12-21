@@ -78,6 +78,69 @@ final class BuildingDiscovery {
     final Mode mode;
     private boolean running=true;
     private boolean paused;
+    boolean balanced;
+    // Older experiments have no proof of the identity of individual signed groups.
+    // Retain their weaker count check, never fabricate retrospective witnesses.
+    boolean witnessed;
+    private record Pin(UUID token,String group,int floor,int order,boolean detached,ListTag decisions) {}
+    private final Map<String,Pin> pins=new TreeMap<>();
+    private static Pin pin(Entry e){
+        var decisions=new ListTag();
+        e.supplements.forEach((key,q)->{
+            var proof=q.save(key);
+            // Preserve exactly the state a restart can recover. Never infer delivery
+            // from WRITING, even if the paired observation was saved afterwards.
+            proof.put("Result",OpeningGrant.load(e.deliveries.get(key).save()).save());
+            decisions.add(proof);
+        });
+        return new Pin(e.ticket,e.pool.id,e.floor,e.pool.entries.indexOf(e),e.detached,decisions);
+    }
+    void decision(Entry e){
+        if(!running)return;
+        var old=pins.get(e.site.key());
+        if(!balanced || !e.balanced || old==null || !old.token.equals(e.ticket))
+            throw new IllegalStateException("未签发的追加补给");
+        pins.put(e.site.key(),pin(e));dirty.run();
+    }
+    void signed(Pool pool){
+        if(!witnessed)return;
+        var next=new TreeMap<String,Pin>();
+        for(var e:pool.entries){
+            String key=e.site.key();
+            if(!id.equals(e.discovery) || !pending.contains(key) || mode!=e.mode || e.balanced!=balanced
+                    || pins.containsKey(key) || next.put(key,pin(e))!=null)
+                throw new IllegalStateException("本批签发凭证不匹配");
+        }
+        pins.putAll(next);dirty.run();
+    }
+    private ListTag savePins(){
+        var list=new ListTag();
+        pins.forEach((key,p)->{
+            var n=new CompoundTag();n.putString("Key",key);n.putUUID("Token",p.token);
+            n.putString("Group",p.group);n.putInt("Floor",p.floor);n.putInt("Order",p.order);
+            n.putBoolean("Detached",p.detached);
+            if(!p.decisions.isEmpty())n.put("Decisions",p.decisions.copy());
+            list.add(n);
+        });
+        return list;
+    }
+    private void readPins(ListTag list){
+        witnessed=true;
+        check(list.size()==registered && list.size()<=256);
+        var tokens=new HashSet<UUID>();var groupsSeen=new HashMap<String,Set<Integer>>();
+        for(var raw:list){
+            var n=(CompoundTag)raw;
+            var p=new Pin(n.getUUID("Token"),n.getString("Group"),n.getInt("Floor"),n.getInt("Order"),n.getBoolean("Detached"),
+                    n.getList("Decisions",Tag.TAG_COMPOUND).copy());
+            check(p.decisions.size()<=OpeningGrant.MAX && (p.decisions.isEmpty() || balanced));
+            String key=n.getString("Key");
+            check(!p.group.isEmpty() && p.group.length()<=240 && p.order>=0 && p.order<256 && Math.abs((long)p.floor)<=128
+                    && seen.contains(key) && !pending.contains(key) && tokens.add(p.token)
+                    && groupsSeen.computeIfAbsent(p.group,k->new HashSet<>()).add(p.order) && pins.put(key,p)==null);
+        }
+        check(groupsSeen.size()==groups);
+        for(var orders:groupsSeen.values())check(Collections.max(orders)==orders.size()-1);
+    }
     private int resumes,slices;
     private BuildingPass pass;
     private Task active;
@@ -89,7 +152,7 @@ final class BuildingDiscovery {
         if(!observing())throw new IllegalStateException("没有可暂停的观测");
         if(active!=null)queue.add(active);
         parked.values().forEach(list->queue.addAll(list.values()));parked.clear();
-        active=null;pass=null;paused=true;detached.clear();dirty.run();
+        active=null;pass=null;paused=true;transfers.clear();detached.clear();dirty.run();
     }
     // A dimension's SavedData files are not an atomic pair. Do not repair an older or
     // partially written account by replaying the observation against surviving boxes.
@@ -98,8 +161,12 @@ final class BuildingDiscovery {
         for(var list:footprint.values())for(var stamp:list)originals.add(stamp.site);
         int signed=0;var ids=new HashSet<String>();
         if(ledger!=null)for(var e:ledger.entries())if(id.equals(e.discovery)){
+            if(e.balanced!=balanced)throw new IllegalStateException("预算模式不一致");
+            for(var q:e.supplements.values())q.reconcile(rewards.receipts);
             if(e.mode!=mode || e.pool==null || pending.contains(e.site.key()) || !originals.remove(e.site))
                 throw new IllegalStateException("观测与已签发箱位不一致，保留原账，拒绝续办");
+            if(witnessed && !pin(e).equals(pins.get(e.site.key())))
+                throw new IllegalStateException("逐箱凭证、楼层、分组或个人补给记录已变化，保留原账，拒绝续办");
             signed++;ids.add(e.pool.id);
         }
         if(signed!=registered || ids.size()!=groups)
@@ -120,6 +187,7 @@ final class BuildingDiscovery {
         return all.stream().filter(s->family.equals(s.family())).toList();
     }
     final SideRewards rewards=new SideRewards();
+    final NativeTransfers transfers=new NativeTransfers();
     void rewardChanged(){dirty.run();}
     final DetachedSites detached=new DetachedSites();
     void unloading(net.minecraft.world.level.chunk.LevelChunk c,net.minecraft.server.level.ServerLevel level){
@@ -146,7 +214,7 @@ final class BuildingDiscovery {
     boolean running(){return running;}
     private void stop(String why){
         running=false;stopped=why;paused=false;pass=null;active=null;dirty.run();
-        parked.clear();detached.clear();footprint.clear();seen.clear();queue.clear();pending.clear();deferred.clear();
+        parked.clear();transfers.clear();detached.clear();footprint.clear();seen.clear();queue.clear();pending.clear();deferred.clear();
     }
     void end(String why){if(running){abandoned=pending.size();stop(why);}}
     void rejectChunk(){rejectedChunks++;dirty.run();}
@@ -285,6 +353,8 @@ final class BuildingDiscovery {
                 rows.add(n);
             }
         }
+        if(witnessed)out.put("Pins",savePins());
+        if(balanced)out.putBoolean("Balanced",true);
         if(!rewards.empty())out.put("SideRewards",rewards.save());
         observed.forEach((k,v)->out.putInt("Native_"+k.name(),v));
         out.putLongArray("Empty",empty);out.put("Rows",rows);
@@ -353,6 +423,9 @@ final class BuildingDiscovery {
             check(v>0 && source.accepts(d.host,d.filter));observed+=v;d.observed.put(source,v);
         }
         check(observed<=2048L*d.chunks);
+        d.balanced=n.getBoolean("Balanced");
+        if(n.contains("Pins"))d.readPins(n.getList("Pins",Tag.TAG_COMPOUND));
+        check(!d.balanced || d.witnessed && d.mode==Mode.SETTLE && d.filter.equals("all"));
         if(n.contains("SideRewards"))d.rewards.restore(d,n.getCompound("SideRewards"));
         d.paused=true;
         check(d.checkpoint().equals(n));
@@ -382,12 +455,17 @@ final class BuildingDiscovery {
         var nativeOnly=new JsonObject();
         observed.forEach((k,v)->nativeOnly.addProperty(k.name(),v));
         progress.add("nativeOnly",nativeOnly);
+        if(witnessed)out.addProperty("witnessed",true);
+        if(balanced){
+            out.addProperty("balanced",true);
+            out.addProperty("decisions",pins.values().stream().mapToInt(p->p.decisions.size()).sum());
+        }
         if(!rewards.empty())out.add("sideRewards",rewards.report());
         out.add("batch",progress);
         return out;
     }
     String summary(){
-        return host+" "+mode+" "+filter+" "+(paused?"暂停中，需 resume confirm":running?"观测中":"已停止 "+stopped)+"，新区块 "+chunks+"，候选 "+sites
+        return host+" "+mode+(balanced?" 个人补给限额":"")+" "+filter+" "+(paused?"暂停中，需 resume confirm":running?"观测中":"已停止 "+stopped)+"，新区块 "+chunks+"，候选 "+sites
             +"，已登记 "+groups+" 组 "+registered+" 箱，排队 "+pending.size()+"，超时 "+expired
             +"，等箱位回载 "+parkedCount()+"，等新区块 "+deferred.size()+"，续办 "+resumes+"，分段让出 "+slices+(pass==null?"":"，本栋 "+pass.cursor()+"/"+pass.length())
             +"，仅观察 "+observed+"，等待原因 "+waits+"，跳过区块 "+rejectedChunks+"，拒绝 "+denied+"。已签发预算独立保留。";

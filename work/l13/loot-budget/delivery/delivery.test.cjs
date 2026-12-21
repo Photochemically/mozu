@@ -158,3 +158,15 @@ test('隔离脚本无玩家标签或被拒绝时不追加，获准时故意重�
     }
   }
 });
+
+test('个人限额脚本只能走本人当前试验，不降级且排斥旧试验标签',()=>{
+  const src=fs.readFileSync(path.join(__dirname,'isolated-probe.js'),'utf8');
+  for(const [old,enabled,expected] of [[true,true,0],[false,false,1],[false,true,2]]){
+    let listen;const calls=[],player={getTags:()=>({contains:n=>n==='mozu_b4_balance'||old})},menu={};
+    vm.runInNewContext(src,{PlayerEvents:{inventoryOpened:f=>{listen=f}},Java:{loadClass:()=>({
+      offerBalanced:(p,m,...args)=>{assert.equal(player,p);assert.equal(m,menu);calls.push(args);return enabled}
+    })},console:{info:()=>{}}});
+    listen({getEntity:()=>player,getInventoryContainer:()=>menu});
+    assert.deepEqual(calls,[['balance:paper','minecraft:paper',32,0],['balance:bread','minecraft:bread',1,40]].slice(0,expected));
+  }
+});

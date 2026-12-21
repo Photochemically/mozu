@@ -30,10 +30,11 @@ public final class NaturalBuildings {
         DevelopmentWorldGate.require(server.getWorldPath(LevelResource.ROOT));
         var host=level.dimension().location().toString();
         if(!Cargo.vanilla(host))throw new IllegalArgumentException("仅限原版三维度");
+        if(op.equals("audit"))return ExteriorIntegrity.summary(level);
         var old=current;
         if(old!=null && old.level.getServer()==server && old.run.observing() && old.level!=level)
             throw new IllegalStateException("请先回到正在观测的维度暂停或停止");
-        var db=DiscoveryJournal.open(level,op.equals("survey") || op.equals("settle"));
+        var db=DiscoveryJournal.open(level,op.equals("survey") || op.equals("settle") || op.equals("balance"));
         var run=db==null?null:db.unfinished();
         if(op.equals("status") || op.equals("stop") || op.equals("pause") || op.equals("resume")){
             if(run==null)return old!=null && old.level==level?old.run.summary():"此维度尚无待处理的建筑试验";
@@ -48,16 +49,20 @@ public final class NaturalBuildings {
                     ExteriorLedger.requireNew(net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(),root));
                 }
                 run.reconcile(ledger);
+                ExteriorIntegrity.requireConsistent(level,ledger,run.id);
                 run.resume();
             }
             return run.summary();
         }
         var mode=switch(op){
             case "survey" -> Mode.SURVEY;
-            case "settle" -> Mode.SETTLE;
+            case "settle","balance" -> Mode.SETTLE;
             default -> throw new IllegalArgumentException("未知观测模式");
         };
         var next=new BuildingDiscovery(host,mode,filter);
+        next.witnessed=true;
+        next.balanced=op.equals("balance");
+        if(next.balanced && !filter.equals("all"))throw new IllegalArgumentException("个人补给限额需观测所有来源");
         db.start(next);
         current=new Session(level,next);
         return next.summary()+" 只观察之后生成的新区块，重启后暂停，可确认续办。";
@@ -74,6 +79,7 @@ public final class NaturalBuildings {
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event){
         var s=current;
         if(s==null || !s.run.observing() || event.phase!=TickEvent.Phase.END || event.getServer()!=s.level.getServer())return;
+        s.run.transfers.clear();
         var server=event.getServer();
         if(server.getLevel(s.level.dimension())!=s.level){s.run.end("dimension");return;}
         if(server.getTickCount()%100==0){

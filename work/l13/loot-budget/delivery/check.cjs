@@ -51,6 +51,10 @@ function stable(row){
 function compare(before,after){
   // Parcel transitions are independently verified by the recovery checker.
   const {parcel:p1,interrupted:i1,...left}=before,{parcel:p2,interrupted:i2,...right}=after;
+  // New personal limits are validated in buildings/receipts. The offer may
+  // leave WAITING after the base payment, but historical decisions are immutable.
+  if(left.building?.shared&&right.building?.shared)
+    right.building={...right.building,shared:left.building.shared};
   before=left;after=right;
   if(before.menu?.status==='OBSERVING' && after.menu && after.menu.status!=='OUTSIDE_MENU'){
     const {deliveries,menuPath,menuOwner,...current}=after;

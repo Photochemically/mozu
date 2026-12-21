@@ -6,7 +6,7 @@ const keys=(o,list)=>assert.deepEqual(Object.keys(o).sort(),list.sort(),'非标�
 const uint=(v,max,min=0)=>assert(Number.isSafeInteger(v)&&v>=min&&v<=max);
 function summary(d){
   const r=d.sideRewards;
-  keys(r,['samples','skipped']);uint(r.skipped,2147483647);
+  keys(r,['samples','skipped',...(Object.hasOwn(r,'receipts')?['receipts']:[])]);uint(r.skipped,2147483647);
   assert(Array.isArray(r.samples)&&r.samples.length<=256&&(r.samples.length||r.skipped>0));
   const closed=new Set(),byRoot={},unknownItems=new Map();
   let size=0,selected=0,spawned=0,rejected=0,generated=0,altered=0;
@@ -66,6 +66,8 @@ function summary(d){
 function transition(a,b){
   if(!a.sideRewards)return;
   assert(b.sideRewards&&b.sideRewards.skipped>=a.sideRewards.skipped);
+  const before=a.sideRewards.receipts||[];
+  assert.deepEqual((b.sideRewards.receipts||[]).slice(0,before.length),before,'历史到账发生回退或改写');
   assert.deepEqual(b.sideRewards.samples.slice(0,a.sideRewards.samples.length),a.sideRewards.samples,
     '原始回执被改写或删除');
 }

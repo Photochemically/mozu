@@ -127,6 +127,7 @@ public final class StateAuditCommands {
             if(id==null) {
                 report.add("exteriorLoot",dev.expedition.bridge.content.wda.ExteriorFill.snapshot(server));
                 var discovery=dev.expedition.bridge.content.wda.NaturalBuildings.snapshot(server);
+                if(discovery!=null)report.add("exteriorIntegrity",dev.expedition.bridge.content.wda.ExteriorIntegrity.snapshot(server));
                 if(discovery!=null)report.add("buildingDiscovery",discovery);
                 var overflow=dev.expedition.bridge.content.wda.OverflowProbe.snapshot(server);
                 if(overflow!=null)report.add("overflowProbe",overflow);

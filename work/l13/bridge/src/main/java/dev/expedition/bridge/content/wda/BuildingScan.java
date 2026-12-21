@@ -331,6 +331,7 @@ public final class BuildingScan {
         if(ledger!=null && ledger.entries().size()+members.size()>256)throw new Reject(LIMIT,"本维度试验账本容量不足");
         if(ledger==null)ledger=createLedger(level);
         var pool=ledger.enroll(group,members,Mode.valueOf(op.toUpperCase(Locale.ROOT)),discovery==null?null:discovery.id,remote);
+        if(discovery!=null && discovery.balanced)pool.entries.forEach(e->e.balanced=true);
         try {
             for(var row:chosen){
                 var found=row.found;
@@ -354,6 +355,7 @@ public final class BuildingScan {
                     c.setUnsaved(true);
                 }
             }
+            if(discovery!=null)discovery.signed(pool);
         } catch(RuntimeException | LinkageError error) {
             for(var row:chosen)if(row.found.box!=null && ledger.get(row.found.site.key()).ticket.equals(ticket(row.found.box)))
                 data(row.found.box).remove(ExteriorLedger.MARK);

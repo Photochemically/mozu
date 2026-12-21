@@ -21,6 +21,7 @@ final class TechSupplyWeave {
         verifySource(node,named);
         verifyBrush(provider,tx,env,named);
         verifyUnload(provider,named);
+        verifyReceiptPaths(provider,tx,env,named);
         verifyRoom(provider,tx,env,named);
         verifyFreshChunk(provider,tx,env,named);
         verifyMenu(provider,tx,env,named);
@@ -421,6 +422,34 @@ final class TechSupplyWeave {
         System.out.println("Verified monster room position capture and successful spawner boundary");
     }
 
+    private static void verifyReceiptPaths(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
+                                           boolean named)throws Exception {
+        String observer="dev/expedition/bridge/content/wda/NativeTransfers";
+        String suffix=named?"Named":"Srg";
+        for(String[] route:new String[][]{
+            {"net.minecraft.world.entity.item.ItemEntity","playerTouch","m_6123_","pickup","receive"},
+            {"net.minecraft.world.entity.ai.behavior.BehaviorUtils","throwItem","m_217133_","gift","thrown"},
+            {"net.minecraft.advancements.AdvancementRewards","grant","m_9989_","award","award","overflow","thrown"},
+            {"net.silentchaos512.lib.util.PlayerUtils","giveItem","giveItem","packageStore","receive","packageDrop","thrown"}}){
+            String name=route[0];
+            if(named && name.startsWith("net.silent"))continue;
+            var node=provider.getClassNode(name,false);
+            if(!tx.transformClass(env,name,node))throw new AssertionError("No receipt transformation "+name);
+            var calls=new java.util.ArrayList<String>();var expected=new java.util.ArrayList<String>();
+            for(int i=3;i<route.length;i+=2){
+                String hook="expedition$"+route[i]+suffix;
+                delegates(node,hook,route[i+1],observer);
+                expected.add(hook);
+            }
+            for(var method:node.methods)if(method.name.equals(route[named?1:2])){
+                new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,method);
+                for(var op:method.instructions)if(op instanceof MethodInsnNode c)
+                    for(var hook:expected)if(c.name.endsWith(hook))calls.add(hook);
+            }
+            if(!calls.equals(expected))throw new AssertionError(name+" receipt dispatch "+calls);
+        }
+        System.out.println("Verified inventory receipt routes: "+(named?"named":"SRG + Silent Lib"));
+    }
     private static void verifyUnload(IClassBytecodeProvider provider,boolean named)throws Exception {
         var map=provider.getClassNode("net.minecraft.server.level.ChunkMap",false);
         int saved=0,unloaded=0;

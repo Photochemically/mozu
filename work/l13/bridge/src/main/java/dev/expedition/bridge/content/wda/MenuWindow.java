@@ -48,7 +48,7 @@ public final class MenuWindow {
         var frame=scope.expedition$window();
         if(frame!=null && frame.forge)exit(player,scope,frame.bound==null?OptionalInt.empty():OptionalInt.of(frame.bound.containerId));
     }
-    static boolean request(ServerPlayer player,AbstractContainerMenu menu,String key,String id,OpeningGrant.To to,int count,int delay){
+    static boolean request(ServerPlayer player,AbstractContainerMenu menu,String key,String id,OpeningGrant.To to,int count,int delay,boolean balancedOnly){
         if(menu==null || menu!=player.containerMenu || !player.serverLevel().getServer().isSameThread())return false;
         var frame=((Scope)(Object)player).expedition$window();
         if(frame==null || frame.bound!=menu || frame.sites.size()!=1 || frame.requested.size()>=OpeningGrant.MAX)return false;
@@ -56,6 +56,7 @@ public final class MenuWindow {
         var session=frame.sessions.get(w.box);
         if(session==null || session.player()!=player
                 || session.check(player.serverLevel().getServer(),w.entry)!=OpeningGrant.Proof.CHECKED)return false;
+        if(balancedOnly && !SharedRewardLimit.active(NaturalBuildings.active(player.serverLevel()),w.entry))return false;
         var offer=OpeningGrant.Offer.of(w.entry.site.table(),key,id,to,count,delay);
         return frame.requested.putIfAbsent(key,offer)==null;
     }

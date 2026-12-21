@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 非标准奖励到账和中断复核](PROGRESS.md#b4-receipts-20261221)已离线验证，未安装。下轮沿用[低频合测步骤](work/l13/loot-budget/buildings/REPORT.md#receipts)。个人限额只在独立试验批次启用，原生奖励不回收。
+
 2026-12-21 [B4 跨卸载签发与考古估值](PROGRESS.md#b4-detached-20261221)已完成离线验证，未安装。[下一次合测](work/l13/loot-budget/buildings/REPORT.md#detached)沿用隔离命令。未签发的远端证明不会跨暂停或重启，真实奖励记录不等同于玩家入包。
 
 2026-12-21 [B4 分段核验、续办和特殊容器](PROGRESS.md#b4-segmented-20261221)已通过离线回归。重启后先查当前维度的 `auto status`，按[合测步骤](work/l13/loot-budget/buildings/REPORT.md#segmented)确认续办。尚未安装。

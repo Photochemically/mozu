@@ -309,3 +309,131 @@ test('parked candidates are a disjoint pending subset, cleared by pause',()=>{
     const bad=structuredClone(a);Object.assign(bad.buildingDiscovery.batch,patch);assert.throws(()=>verify(bad));
   }
 });
+
+function personalBatch(){
+  const s=journal(),d=s.buildingDiscovery;
+  const candidate={root:'minecraft:archaeology/desert_pyramid',stage:'SELECTED',
+    items:[{item:'minecraft:diamond',count:2,unit36:360}],known36:720,unknown:0};
+  Object.assign(d,{witnessed:true,filter:'all',balanced:true,decisions:1,
+    sideRewards:{samples:[candidate,{...candidate,stage:'SPAWNED',parent:1}],skipped:0,receipts:[
+      {sample:2,slot:0,window:2,action:'DROP',amount:0},
+      {sample:2,slot:0,window:2,action:'PICKUP',amount:2,actor:1}]}});
+  s.exteriorIntegrity=s.exteriorLoot.map(r=>({sample:r.sample,finding:'SPENT'}));
+  for(const r of s.exteriorLoot)r.building.shared={};
+  const box=s.exteriorLoot[0];
+  Object.assign(box,{access:'player',menuPath:'slot',menuOwner:'PLAYER_SLOTS',
+    menu:{status:'CLEAN',added:0,removed:0,unpriced:0,value36:0,debit36:0},
+    deliveries:[{to:'PLAYER',key:'probe:paper',item:'minecraft:paper',count:32,delay:4,unit36:36,
+      state:'PAID',room36:576,sent:16,debit36:576,proof:'READ_BACK'}]});
+  box.building.shared['probe:paper']={window:2,through:2,actor:1,earned36:720,prior36:0,room36:576,sequence:0};
+  return s;
+}
+test('pickup receipts reduce only personal supplements, not the whole-building base',()=>{
+  const f=personalBatch(),z=verify(f),d=z.discovery;
+  assert.equal(d.arrivals.picked,2);assert.equal(d.arrivals.eligible36,720);
+  assert.equal(d.personal.debited36,576);assert.equal(d.personal.checked,1);
+  assert.equal(z.buildings[0].debited36,920+576);assert.equal(d.session.needsReview,false);
+  assert.equal(review(f).discovery.integrity.counts.SPENT,2);
+});
+test('a delayed offer can acquire exactly one immutable decision after menu closure',()=>{
+  const later=personalBatch(),before=structuredClone(later),box=before.exteriorLoot[0];
+  before.buildingDiscovery.decisions=0;box.building.shared={};
+  Object.assign(box.deliveries[0],{state:'WAITING',proof:'BOUND',sent:0,room36:0,debit36:0});
+  assert.equal(compare(before,later).after.discovery.personal.debited36,576);
+  assert.throws(()=>compare(later,before));
+  const changed=structuredClone(later);
+  Object.assign(changed.exteriorLoot[0].building.shared['probe:paper'],{actor:0,earned36:0,room36:864});
+  assert.throws(()=>compare(later,changed));
+});
+test('pickups cannot pay before spawn, spoof actors or disappear from a later snapshot',()=>{
+  for(const mutation of [
+    a=>a[1].sample=1,a=>a[1].amount=3,a=>a[1].actor=2,a=>a[0].actor=1,a=>a.shift(),
+    a=>a[1].action='STORE',a=>a[1].player='raw',a=>a.push({...a[1]}),a=>a[0].action='REFUSED'
+  ]){
+    const f=personalBatch();mutation(f.buildingDiscovery.sideRewards.receipts);
+    assert.throws(()=>verify(f));
+  }
+  const a=personalBatch(),b=structuredClone(a);
+  b.buildingDiscovery.sideRewards.receipts[0].window=1;
+  verify(b);assert.throws(()=>compare(a,b));
+});
+test('a receipt suffix cannot rewrite an earlier allowance or be spent by a different actor',()=>{
+  for(const mutation of [
+    q=>q.window=1,q=>q.through=1,q=>q.through=3,q=>q.actor=2,q=>q.prior36=1,q=>q.room36=864,
+    q=>q.earned36=0,q=>q.sequence=-1
+  ]){
+    const f=personalBatch();mutation(f.exteriorLoot[0].building.shared['probe:paper']);
+    assert.throws(()=>verify(f));
+  }
+  const a=personalBatch(),b=structuredClone(a);
+  b.buildingDiscovery.sideRewards.samples.push({...structuredClone(a.buildingDiscovery.sideRewards.samples[0])});
+  b.buildingDiscovery.sideRewards.samples.push({...structuredClone(a.buildingDiscovery.sideRewards.samples[1]),parent:3});
+  b.buildingDiscovery.sideRewards.receipts.push({sample:4,slot:0,action:'DROP',amount:0,window:2},
+    {sample:4,slot:0,action:'PICKUP',amount:1,window:2,actor:2},{sample:4,slot:0,action:'PICKUP',amount:1,window:2,actor:1});
+  const d=compare(a,b).after.discovery;
+  assert.equal(d.arrivals.actors,2);assert.equal(d.arrivals.eligible36,1440);assert.equal(d.personal.debited36,576);
+});
+test('a physical audit cannot be omitted, duplicated, or treat a replay as delivered',()=>{
+  for(const mutation of [f=>delete f.exteriorIntegrity,f=>f.exteriorIntegrity.pop(),
+    f=>f.exteriorIntegrity[1].sample='a0',f=>f.exteriorIntegrity[1].finding='MATCH',
+    f=>f.buildingDiscovery.decisions=2,f=>delete f.exteriorLoot[1].building.shared,
+    f=>f.buildingDiscovery.filter='city',f=>f.buildingDiscovery.balanced=false]){
+    const f=personalBatch();mutation(f);assert.throws(()=>verify(f));
+  }
+  const f=personalBatch();
+  f.exteriorIntegrity[0].finding='REPLAY';f.exteriorIntegrity[1].finding='UNLOADED';
+  const s=review(f);
+  assert.equal(s.discovery.session.needsReview,true);assert.deepEqual(s.discovery.integrity.issues,['a0']);
+  assert(s.gaps.includes('physicalConflict')&&s.gaps.includes('physicalUnchecked'));
+});
+test('a stopped or archived batch keeps budget history without borrowing evidence from a new session',()=>{
+  const s=personalBatch();
+  delete s.buildingDiscovery;delete s.exteriorIntegrity;
+  const z=verify(s).discovery;
+  assert.equal(z.personal.archived,1);assert.equal(z.personal.checked,0);assert.equal(z.arrivals,undefined);
+});
+test('guide fallback, split gifts and undelivered stacks remain distinguishable',()=>{
+  const {replay}=require('./receipts.cjs');
+  const samples=[
+    {root:'apotheosis:book',stage:'GENERATED',items:[{count:1,unit36:100}]},
+    {root:'immersiveengineering:gameplay/hero_of_the_village/machinist',stage:'GENERATED',items:[{count:6,unit36:720},{count:2}]}
+  ];
+  const e=(sample,action,amount,actor,slot=0)=>({sample,slot,action,amount,window:3,...(actor?{actor}:{})});
+  const receipts=[e(1,'FULL',0,1),e(1,'DROP',0),e(1,'PICKUP',1,2),e(2,'DROP',0),e(2,'PICKUP',1,1),
+    e(2,'PICKUP',3,2),e(2,'DROP',0,null,1),e(2,'PICKUP',1,2,1)];
+  const r=replay({samples,receipts});assert.equal(r.result.protected36,100);assert.equal(r.result.outstanding,3);
+  assert.equal(r.result.unknown,1);assert.equal(r.earned({through:8,actor:2,window:3}),2160);
+  assert.equal(r.earned({through:8,actor:1,window:3}),720);
+  receipts.push(e(2,'REVIEW',0));assert.equal(replay({samples,receipts}).result.review,1);
+  receipts.push(e(2,'PICKUP',1,1));assert.throws(()=>replay({samples,receipts}));
+});
+
+test('合测工具分别核实新增实收、上限缩减、延迟扣款、稳定重开与匿名历史',()=>{
+  const {inspect}=require('./arrivals.cjs');
+  const s=personalBatch(),r=s.exteriorLoot[0],b=r.building.shared;
+  s.buildingDiscovery.decisions=2;
+  const p=b['probe:paper'];delete b['probe:paper'];b['balance:paper']=p;
+  Object.assign(r.deliveries[0],{key:'balance:paper',delay:0});
+  b['balance:bread']={...p,sequence:1,prior36:576,room36:0};
+  r.deliveries.push({key:'balance:bread',item:'minecraft:bread',count:1,to:'PLAYER',delay:40,unit36:36,
+    state:'CAPPED',sent:0,room36:0,debit36:0,proof:'CHECKED'});
+  const early=structuredClone(s),box=early.exteriorLoot[0];
+  early.buildingDiscovery.decisions=0;early.buildingDiscovery.sideRewards.receipts.pop();
+  box.building.shared={};
+  for(const g of box.deliveries)Object.assign(g,{state:'WAITING',proof:'BOUND',sent:0,room36:0,debit36:0});
+  const first=inspect(early,s);assert.equal(first.newGains['minecraft:archaeology/desert_pyramid'].pickup,2);
+  assert.deepEqual(first.gaps,['needStableReopen']);
+  const second=inspect(s,structuredClone(s));assert.equal(second.newEvents,0);assert.deepEqual(second.gaps,[]);
+  assert.equal(second.probes[0].paper,16);assert.equal(second.probes[0].bread,0);
+  const remote=structuredClone(s);remote.exteriorIntegrity[0].finding='UNLOADED';
+  assert(inspect(s,remote).gaps.includes('probeNotObservedSpent'));
+  const live=structuredClone(s);
+  Object.assign(live.exteriorLoot[0].deliveries[0],{state:'WRITING',proof:'CHECKED',sent:0});
+  assert(inspect(live,s).gaps.includes('needStableReopen'));
+  const bad=structuredClone(s);bad.exteriorLoot[0].building.shared['balance:bread'].sequence=2;
+  assert.throws(()=>verify(bad));
+  const anon=structuredClone(s);
+  for(const q of Object.values(anon.exteriorLoot[0].building.shared))Object.assign(q,{actor:0,earned36:0,room36:864-q.prior36});
+  assert.equal(verify(anon).discovery.personal.unlinked,2);
+  anon.exteriorLoot[0].building.shared['balance:bread'].sequence=2;assert.throws(()=>verify(anon));
+});

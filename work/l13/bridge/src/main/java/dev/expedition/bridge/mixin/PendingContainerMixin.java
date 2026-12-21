@@ -15,6 +15,7 @@ abstract class PendingContainerMixin {
             ordinal=0,shift=At.Shift.AFTER),cancellable=true,require=1,allow=1,remap=false)
     private void expedition$deferOpening(Player player,CallbackInfo ci) {
         var box=(RandomizableContainerBlockEntity)(Object)this;
-        if(WdaBuildQueue.INSTANCE.deferOpening(box.getLevel(),box.getBlockPos()))ci.cancel();
+        if(WdaBuildQueue.INSTANCE.deferOpening(box.getLevel(),box.getBlockPos())
+                || dev.expedition.bridge.content.wda.ExteriorIntegrity.replaying(box))ci.cancel();
     }
 }
