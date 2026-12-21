@@ -14,7 +14,8 @@ import java.util.List;
 
 @Pseudo
 @Mixin(targets="com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity",remap=false)
-public abstract class BrassTunnelPathMixin {
+public abstract class BrassTunnelPathMixin implements dev.expedition.bridge.content.wda.MachineRecovery.Tunnel {
+    @Override public ItemStack expedition$bufferedStack(){return getStackToDistribute();}
     @Shadow public abstract ItemStack getStackToDistribute();
 
     @Inject(method="setStackToDistribute",at=@At("TAIL"),require=1,allow=1)

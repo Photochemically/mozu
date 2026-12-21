@@ -46,7 +46,7 @@ function inspect(before,after){
     if(!q||!next||q.window!==next.window)gaps.push('incompletePair');
     else if(!stable)gaps.push('needStableReopen');
   }
-  if(!events.some(e=>e.action==='PICKUP'||e.action==='STORE'))gaps.push('noConfirmedGain');
+  if(!events.some(e=>e.action==='PICKUP'||e.action==='COLLECT'||e.action==='STORE'))gaps.push('noConfirmedGain');
   if(evidence.personal?.reserved36)gaps.push('sharedReservation');
   if(evidence.arrivals?.outstanding)gaps.push('unconfirmed');
   if(evidence.session.needsReview||z.missingPending)gaps.push('review');

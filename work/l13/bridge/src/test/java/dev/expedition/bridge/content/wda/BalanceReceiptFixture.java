@@ -140,8 +140,61 @@ public final class BalanceReceiptFixture {
         var again=DiscoveryJournal.load(db.save(new CompoundTag())).unfinished();again.reconcile(loaded);
         assertEquals(book.report(),again.rewards.receipts.report());
         Files.writeString(dir.resolve("split-reloaded.json"),export(again,loaded));
+        machines(dir,again,loaded,fixture.me,fixture.friend);
         guarded(dir,3);
         guarded(Files.createDirectories(dir.resolve("opening")),4);
+    }
+    private static void machines(Path dir,BuildingDiscovery run,ExteriorLedger ledger,
+                                 java.util.UUID me,java.util.UUID friend) throws IOException {
+        run.resume();
+        var book=run.rewards.receipts;
+        String root="minecraft:archaeology/trail_ruins_common";
+        for(String item:java.util.List.of("minecraft:clay","minecraft:wheat")){
+            var data=java.util.List.of(new SideRewards.Line(item,1,SideRewards.base(root,item),false));
+            int p=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,java.util.UUID.randomUUID()));
+            int sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,p,0,null));
+            var source=new RewardReceipts.Ref(sample,0);
+            boolean mill=item.equals("minecraft:wheat");
+            book.add(RewardReceiptTest.ground(source,item,java.util.UUID.randomUUID()));
+            int id=book.size();
+            book.add(GroundTrailTest.travelBelt(source,mill?RewardReceipts.Action.MILL:RewardReceipts.Action.CRUSH,id,0,1,0,null));
+            if(mill){
+                var output=new YieldPlan(java.util.List.of(new YieldPlan.Output(GroundTrailTest.product("create:wheat_flour"),3),
+                        new YieldPlan.Output(GroundTrailTest.product("minecraft:wheat_seeds"),1)));
+                book.add(GroundTrailTest.travelBelt(source,RewardReceipts.Action.GRIND,id,id+2,1,0,output.save()));
+                var tags=new net.minecraft.nbt.ListTag();
+                int slot=0;
+                for(int branch:new int[]{id+2,id+2+RewardReceipts.MAX}){
+                    var g=book.trail.onBelt(branch);
+                    var proof=new BeltStamp(run.id,run.epoch(),run.host,300,slot++,branch,book.size(),g.ref(),book.trail.count(g));
+                    tags.add(new MachineStamp(MachineStamp.Bank.MILL_OUT,proof).save());
+                }
+                run.pause();Files.writeString(dir.resolve("machine-paused.json"),export(run,ledger));
+                var next=BuildingDiscovery.restore(run.checkpoint());next.reconcile(ledger);next.resume();
+                var r=next.rewards.receipts;
+                for(var stamp:MachineStamp.read(tags,java.util.Set.of(MachineStamp.Bank.MILL_OUT))){
+                    var proof=stamp.ticket();var action=stamp.bank().resume();
+                    assertNull(proof.consume(next,next.host,301,210,action));
+                    var restored=proof.consume(next,next.host,300,211,action);assertNotNull(restored);
+                    assertNull(proof.consume(next,next.host,300,212,action));
+                    int n=r.trail.count(restored);
+                    r.withdraw(restored,new GroundTrail.Intake(run.host,n,0,n),RewardReceipts.Action.COLLECT,me,214);
+                }
+                assertEquals(771,r.earned(me,0,r.size()));assertEquals(93,r.earned(friend,0,r.size()));
+                Files.writeString(dir.resolve("machine-paid.json"),export(next,ledger));
+                next.pause();
+                var reload=BuildingDiscovery.restore(next.checkpoint());reload.reconcile(ledger);
+                assertEquals(r.report(),reload.rewards.receipts.report());
+                Files.writeString(dir.resolve("machine-reloaded.json"),export(reload,ledger));
+            }else{
+                var output=new YieldPlan(java.util.List.of(new YieldPlan.Output(GroundTrailTest.product("minecraft:clay_ball"),3)));
+                book.add(GroundTrailTest.travelBelt(source,RewardReceipts.Action.YIELD,id,id+2,1,0,output.save()));
+                var g=book.trail.onBelt(id+2);
+                var uuid=java.util.UUID.randomUUID();
+                GroundTrailTest.eject(book,g.ref(),g.number(),3,uuid);
+                GroundTrailTest.take(book,uuid,3,RewardReceipts.Action.PICKUP,friend,190);
+            }
+        }
     }
     // An empty 12-site bastion makes the effect of borrowing observable:
     // compare a blocked claim to a one-point advance, then release capacity.

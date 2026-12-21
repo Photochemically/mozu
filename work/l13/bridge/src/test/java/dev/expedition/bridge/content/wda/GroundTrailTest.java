@@ -227,6 +227,43 @@ class GroundTrailTest {
         var y=restore();assertEquals(4,y.remaining(new Ref(1,0,4)));
         assertEquals(3,y.remaining(new Ref(1,0,4100)));
     }
+    @Test void twoMillCyclesKeepSeparateProductsAfterResumeAndRejectPartialCollections(){
+        var ref=spawn(a,2);
+        r.add(travelBelt(ref,MILL,1,0,2,0,null));
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(ref,GRIND,1,3,2,0,batch())));
+        r.add(travelBelt(ref,GRIND,1,3,1,1,batch()));
+        assertEquals(1,r.remaining(ref));
+        assertThrows(IllegalArgumentException.class,()->r.withdraw(r.trail.onBelt(3),new GroundTrail.Intake(OVER,4,1,3),COLLECT,f.player,9));
+        var saved=restore();
+        for(int i:new int[]{3,4099}){
+            int n=saved.trail.count(saved.trail.onBelt(i));
+            saved.withdraw(saved.trail.onBelt(i),new GroundTrail.Intake(OVER,n,0,n),COLLECT,f.player,34);
+        }
+        assertEquals(720,saved.earned(f.player,0,5));
+        saved.add(travelBelt(ref,GRIND,1,6,1,0,batch()));
+        assertNull(saved.trail.onBelt(1));assertEquals(0,saved.remaining(ref));
+        assertEquals(720,saved.earned(f.player,0,6));
+        assertEquals(0,saved.earned(f.other,0,6));
+    }
+    @Test void oneCrushingLotCombinesTwoReceiptsWithoutRepricingOrCountingTwice(){
+        var first=spawn(a,2);var second=spawn(b,3);merge(first,a,2,1,3,2);
+        r.add(travelBelt(first,CRUSH,1,0,5,0,null));
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(first,YIELD,1,5,4,1,batch())));
+        r.add(travelBelt(first,YIELD,1,5,5,0,batch()));
+        var saved=restore();assertEquals(0,saved.remaining(first)+saved.remaining(second));
+        eject(saved,new Ref(1,0,5),5,4,c);take(saved,c,4,PICKUP,f.player,60);
+        var id=UUID.randomUUID();
+        eject(saved,new Ref(1,0,4101),4101,3,id);take(saved,id,3,PICKUP,f.other,60);
+        assertEquals(3600,saved.earned(f.player,0,9)+saved.earned(f.other,0,9));
+        assertEquals(0,saved.earned(f.player,0,6));
+    }
+    @Test void crusherRejectsUntrackedPaddingAndUnprovenTake(){
+        var first=spawn(a,2);merge(first,c,1,0,2,1);
+        r.add(travelBelt(first,CRUSH,1,0,3,0,null));
+        assertThrows(IllegalArgumentException.class,()->r.add(travelBelt(first,YIELD,1,4,3,0,batch())));
+        assertEquals(2,r.remaining(first));
+        assertThrows(IllegalArgumentException.class,()->r.withdraw(r.trail.onBelt(1),new GroundTrail.Intake(OVER,3,0,3),COLLECT,f.player,45));
+    }
     @Test void malformedYieldDoesNotConsumeItsInput(){
         var ref=spawn(a,1);r.add(travelBelt(ref,SAW,1,0,1,0,null));
         var data=batch();data.getList("Products",10).getCompound(1).putInt("Units",0);

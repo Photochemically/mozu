@@ -3,6 +3,10 @@ package dev.expedition.bridge.mixin;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.kinetics.saw.SawBlockEntity;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
+import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraftforge.items.IItemHandler;
 import dev.expedition.bridge.content.wda.Freight;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
@@ -17,15 +21,25 @@ public abstract class SawFeedPathMixin {
     @Inject(method="defaultInsertionCallback",at=@At("HEAD"),require=1,allow=1)
     private void expedition$emptySaw(TransportedItemStack source,Direction dir,boolean sim,CallbackInfoReturnable<ItemStack> ci){
         expedition$delivery=null;
-        if(!sim && ((DirectBeltInputBehaviour)(Object)this).blockEntity instanceof SawBlockEntity saw
-                && Freight.sawCandidate(source,source.stack) && saw.inventory.isEmpty())expedition$delivery=source;
+        if(sim||!Freight.sawCandidate(source,source.stack))return;
+        var inv=expedition$buffer(((DirectBeltInputBehaviour)(Object)this).blockEntity);
+        if(inv==null)return;
+        for(int i=0;i<inv.getSlots();i++)if(!inv.getStackInSlot(i).isEmpty())return;
+        expedition$delivery=source;
     }
     @Inject(method="defaultInsertionCallback",at=@At("RETURN"),require=1)
     private void expedition$feed(TransportedItemStack source,Direction dir,boolean sim,CallbackInfoReturnable<ItemStack> ci){
         var delivery=expedition$delivery;expedition$delivery=null;
-        if(sim||source!=delivery||!ci.getReturnValue().isEmpty()
-                ||!(((DirectBeltInputBehaviour)(Object)this).blockEntity instanceof SawBlockEntity saw))return;
-        for(int i=1;i<saw.inventory.getSlots();i++)if(!saw.inventory.getStackInSlot(i).isEmpty())return;
-        Freight.sawAccepted(source,source.stack,saw,saw.inventory.getStackInSlot(0));
+        if(sim||source!=delivery||!ci.getReturnValue().isEmpty())return;
+        var tile=((DirectBeltInputBehaviour)(Object)this).blockEntity;
+        var inv=expedition$buffer(tile);if(inv==null)return;
+        for(int i=1;i<inv.getSlots();i++)if(!inv.getStackInSlot(i).isEmpty())return;
+        Freight.sawAccepted(source,source.stack,tile,inv.getStackInSlot(0));
+    }
+    @Unique private static IItemHandler expedition$buffer(BlockEntity tile){
+        if(tile instanceof SawBlockEntity saw)return saw.inventory;
+        if(tile instanceof CrushingWheelControllerBlockEntity crusher)return crusher.inventory;
+        if(tile instanceof MillstoneBlockEntity mill)return mill.inputInv;
+        return null;
     }
 }

@@ -48,6 +48,14 @@ public final class FreightMachines {
     Offer offering(ItemStack sent){return offer!=null && offer.sent==sent?offer:null;}
     void endTick(){batch=null;offer=null;thrown.clear();}
     void clear(){loads.clear();}
+    boolean hasLoad(BlockEntity tunnel){return loads.containsKey(tunnel);}
+    Ride parked(BlockEntity tunnel,java.util.function.Predicate<Object> vacated){
+        var load=loads.get(tunnel);
+        if(load==null||batch!=null)return null;
+        if(load.old!=null&&(!vacated.test(load.old)||freight.rides.get(load.old)!=load.ride))return null;
+        return load.ride;
+    }
+    void resume(BlockEntity tunnel,Ride ride){loads.put(tunnel,new Load(null,ride));}
     private static FreightMachines active(){
         var f=NaturalBuildings.freight();return f==null?null:f.machines;
     }

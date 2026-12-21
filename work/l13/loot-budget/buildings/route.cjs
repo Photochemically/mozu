@@ -6,13 +6,13 @@ const {compare}=require('../exterior/verify.cjs'),{replay}=require('./receipts.c
 function trace(rewards,host,start,path){
   const events=rewards?.receipts||[];
   assert(Number.isSafeInteger(start)&&start>=0&&start<=events.length);
-  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|DISPATCH|SWITCH|PROCESS|SAW|FEED|DIVERT|YIELD|REJOIN),){0,16}(?:PICKUP|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER)$/.test(path),
-    '终点须为 PICKUP、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、DISPATCH、BELT、SWITCH、PROCESS、SAW、FEED、DIVERT、YIELD、REJOIN 或 EJECT');
+  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|DISPATCH|SWITCH|PROCESS|SAW|CRUSH|MILL|GRIND|FEED|DIVERT|YIELD|REJOIN|RESUME_MILL|RESUME_CRUSH|RESUME_SAW|RESUME_TUNNEL),){0,16}(?:PICKUP|COLLECT|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER)$/.test(path),
+    '终点须为 PICKUP、COLLECT、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、DISPATCH、BELT、SWITCH、PROCESS、SAW、CRUSH、MILL、GRIND、FEED、DIVERT、YIELD、REJOIN、RESUME_MILL、RESUME_CRUSH、RESUME_SAW、RESUME_TUNNEL 或 EJECT');
   const steps=path.split(','),offset=new Map(events.map((e,i)=>[e,i]));
   const progress=new Map(),seen={},locations={};
   let arrivals=0,amount=0,unpriced=0,value36=0;
   const sources=new Set(),material=new Map(),destinations=new Map();
-  replay(rewards,host,(e,lines,parts,parent,costs,product)=>{
+  replay(rewards,host,(e,lines,parts,parent,costs,product,inputs)=>{
     if(parent)for(const k of lines)if(product||material.has(parent))material.set(k,product||material.get(parent));
     // Keep the actual final item separate from the priced source. Never use
     // another line's transformation in the same interval to name a delivery.
@@ -23,7 +23,7 @@ function trace(rewards,host,start,path){
     for(const [i,k] of lines.entries()){
       // Only the output inherits its source's path. The held remainder
       // does not count as processed merely by sharing an origin.
-      if(parent)progress.set(k,progress.get(parent)||0);
+      if(parent)progress.set(k,inputs?Math.min(...inputs.map(id=>progress.get(id)||0)):progress.get(parent)||0);
       const n=progress.get(k)||0;
       if(steps[n]!==e.action)continue;
       if(!parts){progress.set(k,n+1);continue}
@@ -51,7 +51,7 @@ function check(before,after,path){
   const start=a.sideRewards?.receipts?.length||0;
   const proof=trace(d.sideRewards,d.host,start,path),gaps=[];
   if(!proof.arrivals)gaps.push('noLinkedRoute');
-  if(path.split(',').includes('REJOIN')&&!(d.batch?.resumes>a.batch?.resumes))gaps.push('noResumeBoundary');
+  if(path.split(',').some(s=>s==='REJOIN'||s.startsWith('RESUME_'))&&!(d.batch?.resumes>a.batch?.resumes))gaps.push('noResumeBoundary');
   if(proof.unpriced)gaps.push('missingPrice');
   if(z.after.discovery.session.needsReview||z.missingPending)gaps.push('review');
   return {...proof,inTransit:z.after.discovery.arrivals?.ground.inTransit||0,openStacks:z.after.discovery.arrivals?.ground.openStacks||0,gaps};

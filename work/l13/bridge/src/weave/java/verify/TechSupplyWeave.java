@@ -590,6 +590,25 @@ final class TechSupplyWeave {
             {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","insertItem","enter","clear","insertItem","m_146870_","accepted"},
             {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","applyRecipe","beforeRecipe","getRecipes","clear","setStackInSlot","products"},
             {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","tick","sendToBelt","handleInsertion","leftover","setStackInSlot","sent","air","m_7967_","clear","cleared"},
+            {"com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity","intakeItem","enter","clear","setStackInSlot","m_146870_","accepted"},
+            {"com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity","applyRecipe","beforeRecipe","findRecipe","clear","rollResults","setStackInSlot","products"},
+            {"com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity","tick","sendToBelt","handleInsertion","leftover","setStackInSlot","sent","air","m_7967_","clear","cleared"},
+            {belt+"transport.BeltCrusherInteractionHandler","checkForCrushers","crusher","m_41777_","insertItemStacked","consumed","notifyUpdate"},
+            {"com.simibubi.create.content.kinetics.millstone.MillstoneBlock","m_5548_","fall","insertItem","m_146870_","inMill"},
+            {"com.simibubi.create.content.kinetics.millstone.MillstoneBlock","lambda$use$0","opening","m_150079_","setStackInSlot","sendData","taken"},
+            {"com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity","process","beforeGrind","m_41774_","rollResults","afterGrind"},
+            {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","write","serializeNBT","saveMachine"},
+            {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","read","deserializeNBT","readMachine"},
+            {"com.simibubi.create.content.kinetics.saw.SawBlockEntity","tick","resumeMachine"},
+            {"com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity","write","serializeNBT","saveMachine"},
+            {"com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity","read","deserializeNBT","readMachine"},
+            {"com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity","tick","resumeMachine"},
+            {"com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity","write","serializeNBT","saveMachine"},
+            {"com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity","read","deserializeNBT","readMachine"},
+            {"com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity","tick","resumeMachine"},
+            {"com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity","write","m_128365_","saveMachine"},
+            {"com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity","read","m_41712_","readMachine"},
+            {"com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity","tick","resumeMachine"},
             {belt+"behaviour.DirectBeltInputBehaviour","defaultInsertionCallback","emptySaw","getCapability","m_41777_","insertItemStacked","feed"},
             {belt+"BeltBlock","lambda$entityInside$0","beforeBelt","insertItem","afterBelt"},
             {belt+"transport.BeltFunnelInteractionHandler","checkForFunnels","simulate","insert","beforeOutlet","insert","afterOutlet"},
@@ -614,11 +633,36 @@ final class TechSupplyWeave {
                 nodes.put(name,node);
                 int linked=0;
                 for(var method:node.methods)for(var ins:method.instructions)
-                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")))linked++;
+                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")))linked++;
                 if(linked==0)throw new AssertionError("Missing handoff "+name);
             }
             var m=node.methods.stream().filter(f->f.name.equals(path[1])).findFirst().orElseThrow();
             new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,m);
+            // A server save/read may return before the final packet branch.
+            // Verify every return in the transformed method, not just one name.
+            if(path[path.length-1].equals("saveMachine")||path[path.length-1].equals("readMachine")){
+                int returns=0;
+                for(var op:m.instructions)if(op.getOpcode()==Opcodes.RETURN){
+                    returns++;
+                    var prev=op.getPrevious();
+                    while(prev!=null&&prev.getOpcode()<0)prev=prev.getPrevious();
+                    if(!(prev instanceof MethodInsnNode c)||!c.owner.equals(node.name)
+                            ||!c.name.contains("expedition$"+path[path.length-1]))
+                        throw new AssertionError("Missing machine checkpoint at return "+name+"/"+m.name);
+                }
+                if(returns==0)throw new AssertionError("No machine return "+name);
+            }
+            if(path[path.length-1].equals("resumeMachine")){
+                var first=m.instructions.getFirst();
+                while(first!=null&&!(first instanceof MethodInsnNode))first=first.getNext();
+                // Mixin may allocate CallbackInfo first, but no native tick call may precede the hook.
+                for(var op=first;op!=null;op=op.getNext())if(op instanceof MethodInsnNode c){
+                    if(c.owner.equals(node.name)&&c.name.contains("expedition$resumeMachine"))break;
+                    if(!c.owner.endsWith("/CallbackInfo"))throw new AssertionError("Late machine resume "+name);
+                }
+                if(name.endsWith("BrassTunnelBlockEntity")&&!node.interfaces.contains("dev/expedition/bridge/content/wda/MachineRecovery$Tunnel"))
+                    throw new AssertionError("Missing native tunnel buffer accessor");
+            }
             int step=2,real=0;
             for(var op:m.instructions)if(op instanceof MethodInsnNode c){
                 if(step<path.length && (c.name.equals(path[step]) || c.owner.equals(node.name)
@@ -668,7 +712,7 @@ final class TechSupplyWeave {
             }
         }
         if(!removed)throw new AssertionError("Missing source departure");
-        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, belt funnel, ground funnel and IE real insertion");
+        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, four machine buffers, belt funnel, ground funnel and IE real insertion");
     }
     private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {

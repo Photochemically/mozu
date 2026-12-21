@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 研磨机、粉碎轮和四类机器续办](PROGRESS.md#b4-machines-20261221)已离线验证，尚未安装。下次按[研磨成品留槽与重载](work/l13/loot-budget/buildings/REPORT.md#machines)合测。搅拌盆多原料仅有离线试算。
+
 2026-12-21 [B4 黄铜隧道、机械锯和停带恢复](PROGRESS.md#b4-split-20261221)已离线验证。按[隔离世界四份快照](work/l13/loot-budget/buildings/REPORT.md#split)安排下一次低频合测，专用配方未安装。
 
 2026-12-21 [B4 换带、加工归属和首箱预支](PROGRESS.md#b4-changeover-20261221)已离线验证。新个人试验采用第四版。按[三份快照步骤](work/l13/loot-budget/buildings/REPORT.md#changeover)合测。未安装或启动游戏。

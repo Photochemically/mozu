@@ -8,7 +8,12 @@ import java.util.*;
  * later pickup are three observations of one line, not three awards. */
 final class RewardReceipts {
     static final int MAX=4096;
-    enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER, SWITCH, PROCESS, DIVERT, REJOIN, SAW, FEED, YIELD }
+    enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER, SWITCH, PROCESS, DIVERT, REJOIN, SAW, FEED, YIELD, MILL, CRUSH, GRIND, COLLECT,
+        RESUME_MILL, RESUME_CRUSH, RESUME_SAW, RESUME_TUNNEL;
+        boolean reattaches(){
+            return this==REJOIN||this==RESUME_MILL||this==RESUME_CRUSH||this==RESUME_SAW||this==RESUME_TUNNEL;
+        }
+    }
     // A process may emit one product and retain the rest on the belt.
     // Only the new product receives a branch, keyed by its receipt number.
     record Ref(int sample,int slot,int branch){
@@ -38,9 +43,9 @@ final class RewardReceipts {
     }
     void withdraw(GroundTrail.Ground g,GroundTrail.Intake intake,Action action,UUID actor,long tick){
         int physical=intake.increase();
-        check(g!=null && (action==Action.BELT_FUNNEL?trail.onBelt(g.number()):ground(g.uuid()))==g
+        check(g!=null && (action==Action.BELT_FUNNEL || action==Action.COLLECT?trail.onBelt(g.number()):ground(g.uuid()))==g
                 && intake.before()==trail.count(g) && intake.host().equals(g.host())
-                && (action==Action.PICKUP || action==Action.HOPPER || action==Action.CART
+                && (action==Action.PICKUP || action==Action.COLLECT || action==Action.HOPPER || action==Action.CART
                     || action==Action.FUNNEL || action==Action.ENGINEERING || action==Action.BELT_FUNNEL));
         if(physical<trail.count(g) && !trail.homogeneous(g)){
             add(new Event(g.ref(),Action.REVIEW,0,tick,null,null,null));return;
@@ -59,16 +64,25 @@ final class RewardReceipts {
         if(!basis.containsKey(ref))return (long)n*line(ref).unit36();
         return YieldPlan.share(basis.get(ref),branches.get(ref),delivered.getOrDefault(ref,0),n);
     }
-    void produce(Ref source,YieldPlan plan){
-        int n=remaining(source),units=plan.units(),offset=0;
-        long total=cost(source,n);
+    // Only consolidate a complete, traceable lot with the same reward root
+    // and original material. No loose items, mixed exemptions or guessed prices.
+    void produce(List<Ref> inputs,int n,YieldPlan plan){
+        var source=inputs.get(0);
+        int units=plan.units(),offset=0;
+        long total=0;
+        for(var ref:inputs){
+            if(inputs.size()>1)check(line(source).item().equals(line(ref).item())
+                    && this.source.sample(source.sample).root().equals(this.source.sample(ref.sample).root())
+                    && line(ref).unit36()>0);
+            total+=cost(ref,inputs.size()==1?n:remaining(ref));
+        }
         for(int i=0;i<plan.products().size();i++){
             int k=plan.products().get(i).count();
             var ref=new Ref(source.sample,source.slot,YieldPlan.branch(size()+1,i));
             branches.put(ref,k);onGround.add(ref);
             basis.put(ref,YieldPlan.share(total,units,offset,k));offset+=k;
         }
-        delivered.merge(source,n,Integer::sum);
+        for(var ref:inputs)delivered.merge(ref,inputs.size()==1?n:remaining(ref),Integer::sum);
     }
     private final Map<Ref,Integer> branches=new HashMap<>();
     int remaining(Ref ref){
@@ -129,7 +143,7 @@ final class RewardReceipts {
         if(ref.branch!=0)check(e.action!=Action.DROP && e.action!=Action.STORE && e.action!=Action.FULL
                 && e.action!=Action.REFUSED);
         boolean beltChange=switch(e.action){
-            case SWITCH,PROCESS,DIVERT,REJOIN,YIELD,SAW,FEED -> true;
+            case SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,YIELD,GRIND,MILL,CRUSH,SAW,FEED -> true;
             default -> false;
         };
         boolean relay=e.action==Action.DISPATCH || e.action==Action.DELIVER;
@@ -139,13 +153,13 @@ final class RewardReceipts {
                 || kind.equals("gift") && s.stage()==SideRewards.Stage.GENERATED
                 || kind.equals("brush") && s.stage()==SideRewards.Stage.SPAWNED);
         boolean held=onGround.contains(ref);
-        boolean pickup=e.action==Action.PICKUP,device=e.action==Action.HOPPER||e.action==Action.CART
+        boolean pickup=e.action==Action.PICKUP||e.action==Action.COLLECT,device=e.action==Action.HOPPER||e.action==Action.CART
                 ||e.action==Action.FUNNEL||e.action==Action.ENGINEERING||e.action==Action.BELT_FUNNEL;
         boolean moving=e.action==Action.MERGE||e.action==Action.TRAVEL||e.action==Action.EJECT;
         check(e.intake==null || pickup || device || relay);
         check((pickup||device||e.action==Action.STORE)?e.amount>0:e.amount==0);
         check((pickup||e.action==Action.STORE||e.action==Action.FULL)==(e.actor!=null));
-        check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP||e.action==Action.PROCESS||e.action==Action.YIELD)==(e.identity!=null)
+        check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP||e.action==Action.PROCESS||e.action==Action.YIELD||e.action==Action.GRIND)==(e.identity!=null)
                 && (moving||e.action==Action.BELT||relay||beltChange)==(e.motion!=null));
         List<GroundTrail.Part> parts=List.of();
         switch(e.action){
@@ -159,7 +173,7 @@ final class RewardReceipts {
                         && e.identity.getString("id").equals(line(ref).item()) && e.identity.getInt("Count")==1);
                 trail.drop(e,source.host,events.size()+1);onGround.add(ref);
             }
-            case PICKUP,HOPPER,CART,FUNNEL,ENGINEERING,BELT_FUNNEL -> {
+            case COLLECT,PICKUP,HOPPER,CART,FUNNEL,ENGINEERING,BELT_FUNNEL -> {
                 check(held);parts=trail.take(e);
             }
             case REFUSED -> {check(!held);frozen.add(ref);}
@@ -167,14 +181,14 @@ final class RewardReceipts {
                 parts=trail.take(e);
                 for(var part:parts)frozen.add(part.ref());
             }
-            case SWITCH,PROCESS,DIVERT,REJOIN,YIELD,FEED -> {check(held);trail.change(e);}
+            case SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,YIELD,GRIND,FEED -> {check(held);trail.change(e);}
             case DISPATCH,DELIVER -> {
                 check(held && delivered.getOrDefault(ref,0)>0);trail.forward(e);
                 // Remove exactly the unit re-entering transit from net device
                 // custody. The historical hopper observation stays in the log.
                 if(e.action==Action.DISPATCH)delivered.merge(ref,-1,Integer::sum);
             }
-            case MERGE,TRAVEL,BELT,SAW,EJECT -> {check(held);trail.move(e);}
+            case MERGE,TRAVEL,BELT,SAW,MILL,CRUSH,EJECT -> {check(held);trail.move(e);}
         }
         if(e.actor!=null)players.computeIfAbsent(e.actor,k->players.size()+1);
         long value=0;
@@ -219,7 +233,7 @@ final class RewardReceipts {
         for(var e:events){
             var n=new JsonObject();n.addProperty("sample",e.ref.sample);n.addProperty("slot",e.ref.slot);
             if(e.ref.branch!=0)n.addProperty("branch",e.ref.branch);
-            if(e.action==Action.YIELD)n.add("products",YieldPlan.read(e.identity).report());
+            if(e.action==Action.YIELD || e.action==Action.GRIND)n.add("products",YieldPlan.read(e.identity).report());
             if(e.action==Action.PROCESS)n.addProperty("product",e.identity.getString("id"));
             n.addProperty("action",e.action.name());n.addProperty("amount",e.amount);
             n.addProperty("window",e.tick/SharedRewardLimit.TICKS);

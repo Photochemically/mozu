@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-21",
+  "base": "b895b192b82abc8efa9f81d3846f9698d5b1e787",
+  "scope": "B4 millstone, crushing wheels, machine resume and dry-run basin accounting",
+  "environment": "Minecraft 1.20.1, Forge 47.4.10, Create 6.0.8, JDK 17, offline",
+  "gameStarted": false,
+  "installed": false,
+  "runtimeVerified": false,
+  "java": {
+    "tasks": "build verifyB4Receipts verifyTechSupplies verifyJei --continue",
+    "classes": 237,
+    "tests": 1456,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": [
+      "named",
+      "SRG",
+      "Create 6.0.8 millstone, crusher and belt feed, all four machine read/write returns and tick entry",
+      "JEI absent, client, only, server"
+    ],
+    "corrections": [
+      "Disable field remapping in the multi-target batch hook",
+      "Reuse native brass tunnel accessor without an additional Ponder dependency"
+    ]
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "firstRun": {
+      "files": 29,
+      "passed": 267,
+      "failed": 1,
+      "skipped": 0
+    },
+    "correction": "Correct escaped bytecode fixture expressions. Tighten per-slot resumption and require the crusher payment before pause.",
+    "affectedAfterFix": {
+      "folders": [
+        "buildings",
+        "exterior"
+      ],
+      "files": 7,
+      "tests": 81,
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0
+    },
+    "directReplayAfterFix": "machines.cjs on four Java exports including substitute belt recovery rejection"
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2371372,
+    "sha256": "29f1006f848ce9da37369b484df4da417c543de0495b4e6e90c8ef235946dc2e",
+    "includesTestPack": false
+  },
+  "synthetic": {
+    "wheat": {
+      "source36": 36,
+      "flour": 3,
+      "seeds": 1,
+      "shares36": [
+        27,
+        9
+      ]
+    },
+    "clay": {
+      "source36": 36,
+      "balls": 3
+    },
+    "players": 2,
+    "repeatedGains": 0,
+    "basinDryRun": {
+      "copper36": 108,
+      "zinc36": 180,
+      "brassNominal36": 504,
+      "sharesPerIngot36": [
+        54,
+        90
+      ]
+    }
+  },
+  "legacy": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "remaining": [
+    "Native field trials, world save ordering and multiplayer",
+    "Mixed ingredients and downstream basin transport are not hooked",
+    "Existing output merges, unknown automated extraction and ambiguous movement"
+  ]
+}

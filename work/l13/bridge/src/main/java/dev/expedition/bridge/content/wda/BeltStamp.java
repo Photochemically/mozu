@@ -43,9 +43,12 @@ record BeltStamp(String run,int epoch,String host,long controller,int index,int 
         return g;
     }
     GroundTrail.Ground consume(BuildingDiscovery d,String dimension,long pos,long tick){
-        if(match(d,dimension,pos)==null)return null;
+        return consume(d,dimension,pos,tick,Action.REJOIN);
+    }
+    GroundTrail.Ground consume(BuildingDiscovery d,String dimension,long pos,long tick,Action action){
+        if(!action.reattaches()||match(d,dimension,pos)==null)return null;
         var r=d.rewards.receipts;int next=r.size()+1;
-        r.add(new Event(source,Action.REJOIN,0,tick,null,null,null,new GroundTrail.Motion(bundle,next,count,0,host)));
+        r.add(new Event(source,action,0,tick,null,null,null,new GroundTrail.Motion(bundle,next,count,0,host)));
         d.rewardChanged();
         return r.trail.onBelt(next);
     }

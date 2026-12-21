@@ -22,18 +22,18 @@ function replay(rewards,host='minecraft:overworld',observe,measured){
     const kind=tables[s.root].kind,personal=protectedKinds.has(kind);
     if(!((personal||kind==='gift')&&s.stage==='GENERATED'||kind==='brush'&&s.stage==='SPAWNED'))continue;
     for(const [slot,item] of s.items.entries())lines.set((index+1)+'/'+slot,
-      {sample:index+1,slot,root:s.root,item:item.item,personal,kind,remaining:item.count,unit:item.unit36,ground:false,direct:false,closed:false});
+      {sample:index+1,slot,root:s.root,original:item.item,item:item.item,personal,kind,remaining:item.count,unit:item.unit36,ground:false,direct:false,closed:false});
   }
   const {key,trail,cost:price}=require('./ground.cjs'),physical=trail(lines,host,observe);
   for(const [index,e] of events.entries()){
     const {sample,slot,amount,actor,action,window}=e;
-    const gain=action==='STORE'||action==='PICKUP',user=gain||action==='FULL';
+    const gain=action==='STORE'||action==='PICKUP'||action==='COLLECT',user=gain||action==='FULL';
     const relay=action==='DISPATCH'||action==='DELIVER';
-    const transform=['PROCESS','SWITCH','FEED','REJOIN','YIELD','DIVERT'].includes(action);
-    const motion=transform||relay||['MERGE','TRAVEL','BELT','SAW','EJECT'].includes(action);
+    const transform=['PROCESS','SWITCH','FEED','REJOIN','RESUME_MILL','RESUME_CRUSH','RESUME_SAW','RESUME_TUNNEL','YIELD','GRIND','DIVERT'].includes(action);
+    const motion=transform||relay||['MERGE','TRAVEL','BELT','SAW','MILL','CRUSH','EJECT'].includes(action);
     const device=['HOPPER','CART','FUNNEL','ENGINEERING','BELT_FUNNEL'].includes(action);
-    const taking=device||action==='PICKUP'||action==='REVIEW';
-    keys(e,['sample','slot','amount','action','window',...(own(e,'branch')?['branch']:[]),...(action==='PROCESS'?['product']:action==='YIELD'?['products']:[]),...(user?['actor']:[]),...(motion?['motion']:[]),
+    const taking=device||action==='COLLECT'||action==='PICKUP'||action==='REVIEW';
+    keys(e,['sample','slot','amount','action','window',...(own(e,'branch')?['branch']:[]),...(action==='PROCESS'?['product']:action==='YIELD'||action==='GRIND'?['products']:[]),...(user?['actor']:[]),...(motion?['motion']:[]),
       ...(taking&&own(e,'parts')?['parts']:[]),...(relay||taking&&action!=='REVIEW'&&own(e,'intake')?['intake']:[])]);
     uint(sample,256,1);uint(slot,63);uint(window,Math.floor((2**63-1)/12000));
     if(own(e,'branch')){uint(e.branch,65536,1);assert((e.branch-1)%4096<index)}
@@ -48,10 +48,10 @@ function replay(rewards,host='minecraft:overworld',observe,measured){
       case 'STORE':case 'FULL':
         assert(line.personal&&!line.ground&&!line.direct,'不允许直接到账');line.direct=true;break;
       case 'DROP':assert(!line.ground);line.ground=true;physical.drop(e,index+1);continue;
-      case 'FEED':case 'YIELD':case 'REJOIN':case 'DIVERT':case 'PROCESS':case 'SWITCH':physical.change(e,index+1);continue;
+      case 'FEED':case 'YIELD':case 'GRIND':case 'REJOIN':case 'RESUME_MILL':case 'RESUME_CRUSH':case 'RESUME_SAW':case 'RESUME_TUNNEL':case 'DIVERT':case 'PROCESS':case 'SWITCH':physical.change(e,index+1);continue;
       case 'DISPATCH':case 'DELIVER':physical.forward(e);continue;
-      case 'SAW':case 'BELT':case 'EJECT':case 'MERGE':case 'TRAVEL':physical.move(e);continue;
-      case 'FUNNEL':case 'ENGINEERING':case 'BELT_FUNNEL':case 'PICKUP':case 'HOPPER':case 'CART':assert(line.ground,'无落地证据');break;
+      case 'SAW':case 'CRUSH':case 'MILL':case 'BELT':case 'EJECT':case 'MERGE':case 'TRAVEL':physical.move(e);continue;
+      case 'FUNNEL':case 'ENGINEERING':case 'BELT_FUNNEL':case 'PICKUP':case 'COLLECT':case 'HOPPER':case 'CART':assert(line.ground,'无落地证据');break;
       case 'REVIEW':result.review++;break;
       case 'REFUSED':assert(!line.ground);line.closed=true;result.refused++;continue;
       default:assert.fail('未知到账动作');

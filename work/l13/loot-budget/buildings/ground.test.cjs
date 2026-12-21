@@ -240,3 +240,32 @@ test('传送带送入机械锯，料站不实收，同一投入不能重复登�
   assert.equal(require('./route.cjs').trace(f,host,0,'BELT,FEED,YIELD,EJECT,PICKUP').value36,1440);
   f.receipts[3].motion.from=1;assert.throws(()=>replay(f));
 });
+
+test('研磨每次一件，余料可续办，实收按玩家分离，不能把无增量或半领当整份',()=>{
+  const f=input();f.samples.pop();
+  const products=[{item:'create:wheat_flour',count:2}];
+  f.receipts=[drop(1),e(1,'MILL',0,move(1,0,2,0,host)),e(1,'GRIND',0,{...move(1,3,1,1,host),products}),
+    e(1,'COLLECT',2,{branch:3,actor:1,...measure(host,2)}),e(1,'REJOIN',0,move(1,5,1,0,host)),
+    e(1,'GRIND',0,{...move(5,6,1,0,host),products}),e(1,'COLLECT',2,{branch:6,actor:2,...measure(host,2)})];
+  const z=require('./route.cjs').trace(f,host,0,'MILL,REJOIN,GRIND,COLLECT');
+  assert.equal(z.value36,720);assert.equal(z.deliveries[0].recipient,'player-2');
+  assert.equal(z.deliveries[0].to,'create:wheat_flour');
+  const out=replay(f,host).result;
+  assert.equal(out.eligible36,1440);assert.equal(out.ground.collected,4);
+  assert.equal(out.ground.device36,0);assert.equal(out.outstanding,0);
+  for(const change of [{amount:1,...measure(host,2,1)},{actor:null},{action:'PICKUP'}]){
+    const x=structuredClone(f);Object.assign(x.receipts[3],change);assert.throws(()=>replay(x,host));
+  }
+  delete f.receipts[3].intake;assert.throws(()=>replay(f,host));
+});
+test('同源两笔合堆整批粉碎，按原价总和分摊，异源与缺价均拒绝',()=>{
+  const f=input();f.receipts.pop();
+  f.receipts.push(e(1,'CRUSH',0,move(1,0,5,0,host)),
+    e(1,'YIELD',0,{...move(1,5,5,0,host),products:[{item:'minecraft:gravel',count:7}]}),
+    e(1,'EJECT',0,{branch:5,...move(5,0,7,0,host)}),e(1,'PICKUP',7,{branch:5,actor:1,...measure(host,7)}));
+  const z=require('./route.cjs').trace(f,host,0,'MERGE,CRUSH,YIELD,EJECT,PICKUP');
+  assert.equal(z.value36,3600);assert.equal(replay(f,host).result.ground.joinedInputs,2);
+  f.samples[1].items[0].unit36=0;assert.throws(()=>replay(f,host));
+  f.samples[1].items[0].unit36=720;f.samples[1].root='minecraft:archaeology/trail_ruins_common';
+  assert.throws(()=>replay(f,host));
+});

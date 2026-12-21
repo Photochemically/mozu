@@ -106,10 +106,11 @@ final class GroundTrail {
                 && count(old)==m.count+m.base);
         var refs=old.refs;
         var item=old.identity;
-        if(e.action()==Action.YIELD){
-            check(old.plain==0 && refs.size()==1 && m.base==0);
+        if(e.action()==Action.YIELD || e.action()==Action.GRIND){
+            check(old.plain==0 && (e.action()==Action.GRIND ? refs.size()==1 && m.count==1 : m.base==0));
             var plan=YieldPlan.read(e.identity());
-            book.produce(old.ref(),plan);remove(old);
+            book.produce(refs,m.count,plan);
+            if(m.base==0)remove(old);
             for(int i=0;i<plan.products().size();i++){
                 int id=YieldPlan.branch(m.into,i);
                 var ref=new Ref(e.ref().sample(),e.ref().slot(),id);
@@ -131,7 +132,7 @@ final class GroundTrail {
                 check(refs.size()==1);
                 refs=List.of(book.carve(old.ref(),m.count));
             }
-        }else check((e.action()==Action.SWITCH || e.action()==Action.FEED || e.action()==Action.REJOIN) && m.base==0);
+        }else check((e.action()==Action.SWITCH || e.action()==Action.FEED || e.action().reattaches()) && m.base==0);
         if(m.base==0)remove(old);
         var next=new Ground(m.into,old.uuid,old.host,item.copy(),refs,old.plain,true);
         bundles.put(m.into,next);transit.add(m.into);
@@ -142,7 +143,7 @@ final class GroundTrail {
         var g=dst!=null?dst:src;
         check(g.ref().equals(e.ref()) && (src==null || count(src)==p.count)
                 && (dst==null || count(dst)==p.base));
-        if(e.action()==Action.BELT || e.action()==Action.SAW || e.action()==Action.EJECT){
+        if(e.action()==Action.BELT || e.action()==Action.SAW || e.action()==Action.CRUSH || e.action()==Action.MILL || e.action()==Action.EJECT){
             check(src!=null && dst==null && p.base==0 && src.host.equals(p.host));
             if(e.action()!=Action.EJECT){
                 check(!transit.contains(src.number) && entities.get(src.uuid)==src);
@@ -184,7 +185,8 @@ final class GroundTrail {
         var ref=e.ref();int tracked=e.amount();boolean review=e.action()==Action.REVIEW;
         var g=lines.get(ref);
         if(g==null){check(review);return List.of(new Part(ref,0));}
-        boolean belt=e.action()==Action.BELT_FUNNEL;
+        boolean belt=e.action()==Action.BELT_FUNNEL || e.action()==Action.COLLECT;
+        if(e.action()==Action.COLLECT)check(g.plain==0 && e.intake()!=null && e.intake().left==0);
         check(g.ref().equals(ref) && (review || belt==transit.contains(g.number)));
         var intake=e.intake();
         if(intake!=null){
