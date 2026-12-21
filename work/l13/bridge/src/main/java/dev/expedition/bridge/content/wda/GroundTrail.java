@@ -64,12 +64,47 @@ final class GroundTrail {
     boolean receipted(int id,Ground g,int units){
         var row=loads.get(id);return row!=null&&row.g==g&&row.units==units;
     }
+    private final Map<Integer,Integer> custody=new HashMap<>();
+    private final Map<Integer,DrainPlan> grouped=new HashMap<>();
+    private void compatible(int id,DrainPlan current){
+        var known=grouped.get(id);if(known==null)return;
+        int n=known.receipts().size();
+        check(current.ordinary()==known.ordinary()&&current.receipts().size()>=n
+                &&current.receipts().subList(0,n).equals(known.receipts()));
+    }
+    record Inventory(Ground first,HopperLots.Progress progress){}
+    Inventory inspect(HopperStamp.Stock stock){
+        check(stock.through()<=book.size());
+        var plan=stock.plan();var progress=new HopperLots.Progress(plan.ordinary());
+        Ground first=null;
+        for(int id:plan.receipts()){
+            var row=loads.get(id);
+            compatible(id,plan);
+            check(row!=null&&stock.through()>=custody.getOrDefault(id,id)&&row.g.host.equals(stock.host()));
+            if(first==null)first=row.g;
+            check(row.g.identity.equals(first.identity)&&progress.add(id,row.units));
+            if(row.relayed>0){
+                check(plan.receipts().size()==1&&row.g.refs.size()==1);
+                for(int i=0;i<row.relayed;i++)check(progress.relay(progress.remaining-1));
+            }
+        }
+        check(first!=null&&progress.remaining==stock.left());
+        return new Inventory(first,progress);
+    }
+    void reslot(Event event){
+        var stock=HopperStamp.Stock.read(event.identity());var saved=inspect(stock);
+        check(saved.first.ref().equals(event.ref()));
+        for(int id:stock.plan().receipts()){
+            custody.put(id,book.size()+1);grouped.put(id,stock.plan());handoffs.remove(id);
+        }
+    }
     void drain(Event event){
         var plan=DrainPlan.read(event.identity());var measured=event.intake();
         check(measured.left==0&&measured.before<=64);
         int n=plan.ordinary();Ground first=null;
         for(int id:plan.receipts()){
             var row=loads.get(id);
+            compatible(id,plan);
             check(row!=null&&row.relayed==0&&row.g.host.equals(measured.host));
             if(first==null)first=row.g;
             check(row.g.identity.equals(first.identity));
@@ -87,10 +122,12 @@ final class GroundTrail {
                 &&load.g.host.equals(m.host)&&m.host.equals(intake.host)
                 &&m.into==book.size()+1&&!bundles.containsKey(m.into)&&m.count==1
                 &&m.base==load.units-load.relayed-1&&intake.before==m.base+1&&intake.left==m.base);
+        var group=grouped.get(m.from);
+        check(group==null||group.ordinary()==0&&group.receipts().size()==1);
         var ref=book.releaseUnit(event.ref(),load.offset+load.relayed);
         var next=new Ground(m.into,load.g.uuid,m.host,load.g.identity,List.of(ref),0,true);
         bundles.put(m.into,next);transit.put(m.into,Action.RELAY);lines.put(ref,next);
-        handoffs.remove(m.from);
+        handoffs.remove(m.from);custody.put(m.from,book.size()+1);
         if(m.base==0)loads.remove(m.from);
         else loads.put(m.from,new Load(load.g,load.units,load.offset,load.relayed+1));
     }
@@ -140,6 +177,9 @@ final class GroundTrail {
         check(g!=null&&g.host.equals(host)&&g.plain==0&&g.refs.size()==1);
         return g;
     }
+    // Only one later recipe can spend the balance of a witnessed bucket.
+    private record Remainder(String host,int amount){}
+    private final Map<Integer,Remainder> lavaLeft=new HashMap<>();
     private void mix(Event e,Ground anchor){
         var plan=MixPlan.read(e.identity());var m=e.motion();
         check(plan.inputs().get(0).bundle()==m.from&&plan.inputs().get(0).units()==m.count);
@@ -152,6 +192,11 @@ final class GroundTrail {
             check(location==Action.FEED||location==(basin?Action.JOIN:Action.MILL_JOIN)||location==(basin?Action.BASIN:Action.MILL)
                     ||location==(basin?Action.RESUME_BASIN:Action.RESUME_MILL));
             check(count(g)>=d.units()&&count(g)<=64);inputs.add(g);
+        }
+        var lava=plan.lava();
+        if(lava!=null){
+            check(basin&&(lava.previous()==0||new Remainder(m.host,lava.before()).equals(lavaLeft.get(lava.previous()))));
+            lava.checkInputs(inputs.stream().map(g->g.identity.getString("id")).toList(),plan.inputs());
         }
         if(plan.water())check(basin&&"create:wheat_flour".equals(inputs.get(0).identity.getString("id")));
         for(int i=0;i<plan.prior().size();i++){
@@ -167,6 +212,10 @@ final class GroundTrail {
             previous.add(before);
         }
         book.blend(e.ref(),plan,inputs,previous);
+        if(lava!=null){
+            lavaLeft.remove(lava.previous());
+            if(lava.left()>0)lavaLeft.put(m.into,new Remainder(m.host,lava.left()));
+        }
         for(var g:inputs)if(count(g)==0)remove(g);
         for(var g:previous)if(g!=null)remove(g);
         for(int i=0;i<previous.size();i++){
@@ -205,6 +254,14 @@ final class GroundTrail {
                 && m.into==book.size()+1 && !bundles.containsKey(m.into)
                 && count(old)==m.count+m.base);
         if(e.action()==Action.MIX||e.action()==Action.STACK_GRIND){mix(e,old);return;}
+        if(e.action()==Action.RELOAD){
+            check(m.base==0&&old.plain==0&&old.refs.size()==1);
+            var bank=transit.get(m.from);
+            remove(old);
+            var restored=new Ground(m.into,old.uuid,m.host,old.identity,old.refs,0,true);
+            bundles.put(m.into,restored);transit.put(m.into,bank);lines.put(old.ref(),restored);
+            return;
+        }
         if(e.action().reattaches()){
             var from=transit.get(m.from);
             check(from!=Action.MILL_JOIN||e.action()==Action.RESUME_MILL);

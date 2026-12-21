@@ -10,7 +10,7 @@ final class RewardReceipts {
     static final int MAX=4096;
     enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER, SWITCH, PROCESS, DIVERT, REJOIN, SAW, FEED, YIELD, MILL, CRUSH, GRIND, COLLECT,
         RESUME_MILL, RESUME_CRUSH, RESUME_SAW, RESUME_TUNNEL, RESUME_BASIN,
-        BASIN, MIX, STACK_GRIND, PULL, SPOUT, JOIN, MILL_JOIN, DRAW_IE, DRAW_CREATE, DRAIN, RELAY;
+        BASIN, MIX, STACK_GRIND, PULL, SPOUT, JOIN, MILL_JOIN, DRAW_IE, DRAW_CREATE, DRAIN, RELAY, RELOAD, RESLOT, QUEUE_GAP;
         boolean reattaches(){
             return this==REJOIN||this==RESUME_MILL||this==RESUME_CRUSH||this==RESUME_SAW||this==RESUME_TUNNEL||this==RESUME_BASIN;
         }
@@ -242,14 +242,29 @@ final class RewardReceipts {
         if(ref.branch!=0)check(e.action!=Action.DROP && e.action!=Action.STORE && e.action!=Action.FULL
                 && e.action!=Action.REFUSED);
         boolean beltChange=switch(e.action){
-            case JOIN,MILL_JOIN,DRAW_IE,DRAW_CREATE,SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,BASIN,MILL,CRUSH,SAW,FEED -> true;
+            case RELOAD,JOIN,MILL_JOIN,DRAW_IE,DRAW_CREATE,SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,BASIN,MILL,CRUSH,SAW,FEED -> true;
             default -> false;
         };
         boolean relay=e.action==Action.DISPATCH || e.action==Action.DELIVER;
+        if(e.action==Action.QUEUE_GAP){
+            check(events.size()<MAX&&e.tick>=0&&e.amount==0&&e.actor==null&&e.entity==null&&e.motion!=null
+                    &&e.identity==null&&e.intake==null&&room>0&&e.motion.into()==0&&e.motion.base()==0);
+            var g=trail.onBelt(e.motion.from());
+            check(g!=null&&g.refs().size()==1&&g.ref().equals(ref)&&g.plain()==0
+                    &&g.host().equals(e.motion.host())&&room==e.motion.count());
+            trail.take(new Event(ref,Action.REVIEW,0,e.tick,null,null,null));frozen.add(ref);
+            events.add(e);allocations.add(List.of());measured.add(0L);return;
+        }
         if(e.action==Action.RELAY){
             check(events.size()<MAX&&e.tick>=0&&e.amount==0&&e.actor==null&&e.entity==null&&e.motion!=null
                     &&e.identity==null&&e.intake!=null);
             trail.relay(e);
+            events.add(e);allocations.add(List.of());measured.add(0L);return;
+        }
+        if(e.action==Action.RESLOT){
+            check(events.size()<MAX&&e.tick>=0&&e.amount==0&&e.actor==null&&e.entity==null&&e.motion==null
+                    &&e.identity!=null&&e.intake==null);
+            trail.reslot(e);
             events.add(e);allocations.add(List.of());measured.add(0L);return;
         }
         if(e.action==Action.DRAIN){
@@ -293,7 +308,7 @@ final class RewardReceipts {
                 parts=trail.take(e);
                 for(var part:parts)frozen.add(part.ref());
             }
-            case JOIN,MILL_JOIN,DRAW_IE,DRAW_CREATE,SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,FEED -> {check(held);trail.change(e);}
+            case RELOAD,JOIN,MILL_JOIN,DRAW_IE,DRAW_CREATE,SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,FEED -> {check(held);trail.change(e);}
             case DISPATCH,DELIVER -> {
                 check(held && delivered.getOrDefault(ref,0)>0);trail.forward(e);
                 // Remove exactly the unit re-entering transit from net device
@@ -346,6 +361,7 @@ final class RewardReceipts {
             if(e.ref.branch!=0)n.addProperty("branch",e.ref.branch);
             if(e.action==Action.YIELD || e.action==Action.GRIND)n.add("products",YieldPlan.read(e.identity).report());
             if(e.action==Action.MIX||e.action==Action.STACK_GRIND)MixPlan.read(e.identity).report(n);
+            if(e.action==Action.RESLOT)HopperStamp.Stock.read(e.identity).report(n);
             if(e.action==Action.DRAIN)DrainPlan.read(e.identity).report(n);
             if(e.action==Action.PROCESS)n.addProperty("product",e.identity.getString("id"));
             n.addProperty("action",e.action.name());n.addProperty("amount",e.amount);

@@ -14,7 +14,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 
 @Pseudo
 @Mixin(targets="com.simibubi.create.content.kinetics.belt.transport.BeltInventory",remap=false)
-public abstract class BeltFreightPathMixin {
+public abstract class BeltFreightPathMixin implements dev.expedition.bridge.content.wda.BeltRecovery.Waiting {
+    public List<TransportedItemStack> expedition$awaiting(){return toInsert;}
     @Shadow @Final private List<TransportedItemStack> toInsert;
     @Shadow @Final private List<TransportedItemStack> toRemove;
     @Shadow private TransportedItemStack lazyClientItem;

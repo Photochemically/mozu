@@ -101,9 +101,9 @@ public final class MachineRecovery {
                 var inv=buffers.get(bank);
                 if(item==null||item.isEmpty()||inv==null||proof.index()>=inv.slots()||inv.item(proof.index())!=item
                         ||d.freight.rides.containsKey(item)||bank==TUNNEL&&d.freight.machines.hasLoad(tile))continue;
-                var g=proof.match(d,host,pos.asLong());
+                var g=proof.match(d,host,pos.asLong(),proof.epoch()==d.epoch());
                 if(g==null||!GroundSensors.same(g,item,proof.count()))continue;
-                var next=proof.consume(d,host,pos.asLong(),l.getGameTime(),bank.resume());
+                var next=proof.consume(d,host,pos.asLong(),l.getGameTime(),bank.resume(),chunk,MachineStamp.KEY,p.stamp.save());
                 if(next==null)continue;
                 var ride=new Freight.Ride(next,new WeakReference<>(item),new WeakReference<>(l));
                 if(bank==TUNNEL)d.freight.machines.resume(tile,ride);

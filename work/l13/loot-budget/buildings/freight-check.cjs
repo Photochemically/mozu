@@ -73,6 +73,28 @@ if(require.main===module){
   console.log(JSON.stringify(result));
   if(result.gaps.length)process.exitCode=2;
   if(args.length===1){
+    const fired=['fired-paused','fired-paid','fired-reloaded'].map(p=>JSON.parse(fs.readFileSync(path.join(args[0],p+'.json'),'utf8')));
+    const kiln=require('./kiln-check.cjs').verify;
+    for(const mode of ['both','slot'])assert.deepEqual(kiln(a[0],...fired,mode).gaps,[]);
+    console.log(JSON.stringify(kiln(a[0],...fired)));
+    for(const edit of [list=>list.at(-5).left++,list=>list.at(-5).through=list.at(-5).loads[0]-1,
+        list=>list.at(-8).lava.previous--,list=>list.at(-3).motion.from--]){
+      const changed=structuredClone(fired);
+      for(const copy of changed.slice(1))edit(copy.buildingDiscovery.sideRewards.receipts);
+      assert.throws(()=>kiln(a[0],...changed));
+    }
+    assert(kiln(a[0],fired[1],fired[1],fired[2]).gaps.includes('missingRestoredSlot'));
+    const slotOnly=structuredClone(fired);
+    for(const copy of slotOnly.slice(1)){
+      const list=copy.buildingDiscovery.sideRewards.receipts;
+      const [reload]=list.splice(-3,1);
+      list.at(-2).motion.from=reload.motion.from;
+    }
+    assert.deepEqual(kiln(a[0],...slotOnly,'slot').gaps,[]);
+    const incomplete=kiln(a[0],...slotOnly,'both');
+    assert(incomplete.gaps.includes('needChunkReload')&&incomplete.gaps.includes('needLinkedPayout'));
+    const side=fired[0].buildingDiscovery.sideRewards;
+    console.log(JSON.stringify(require('./kiln-stress.cjs').sweep(side,fired[0].buildingDiscovery.host)));
     const pair=['flow-paid','flow-reloaded'].map(p=>JSON.parse(fs.readFileSync(path.join(args[0],p+'.json'),'utf8')));
     console.log(JSON.stringify(flow(a[0],...pair)));
     const {verify}=require('./flow-check.cjs');

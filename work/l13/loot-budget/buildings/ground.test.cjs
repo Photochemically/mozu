@@ -491,3 +491,112 @@ test('水桶凭证只接受一份小麦粉和面团，未知液体和副产物�
   }
   f.samples[0].items[0].item='minecraft:wheat';assert.throws(()=>replay(f));
 });
+
+test('漏斗重新关联的是原收据，混装不能改为单笔、回带或重复领取',()=>{
+  const f=slotChain(),last=f.receipts.pop();
+  const stock=e(2,'RESLOT',0,{branch:5,loads:[6,7],ordinary:2,host,through:9,left:4});
+  f.receipts.push(stock,last);
+  const g=replay(f).result.ground;
+  assert.equal(g.restoredSlots,1);assert.equal(g.device36,replay(slotChain()).result.ground.device36);
+  const {trace}=require('./route.cjs');
+  assert.equal(trace(f,host,0,'PULL,RESLOT,DRAIN').amount,1);
+  assert.equal(trace(f,host,0,'HOPPER,RESLOT,DRAIN').amount,1);
+  assert.equal(trace(f,host,10,'RESLOT,DRAIN').amount,0);
+  for(const change of [x=>x.left--,x=>x.through=6,x=>x.through=10,x=>x.host=end,x=>x.loads=[6,6]]){
+    const bad=structuredClone(f);change(bad.receipts.at(-2));assert.throws(()=>replay(bad));
+  }
+  for(const bad of [stock,relay(2,6,11,0,5),e(2,'DRAIN',0,{branch:5,ordinary:0,loads:[6],...measure(host,1)})]){
+    f.receipts[10]=bad;assert.throws(()=>replay(f));
+  }
+});
+test('部分上带后恢复漏斗，区块回载不增加收益且保留原机器类型',()=>{
+  const f=input();
+  f.receipts=[drop(1),e(1,'HOPPER',2,measure(host,2)),relay(1,2,3,1),
+    e(1,'RESLOT',0,{host,loads:[2],ordinary:0,through:3,left:1}),relay(1,2,5),
+    e(1,'RELOAD',0,{branch:5,...move(5,6,1,0,host)}),
+    e(1,'EJECT',0,{branch:5,...move(6,0,1,0,host)}),e(1,'PICKUP',1,{actor:1,branch:5,...measure(host,1)})];
+  const z=replay(f).result;
+  assert.deepEqual([z.ground.reloaded,z.ground.device36,z.ground.inTransit,z.known36],[1,0,1,720]);
+  assert.equal(require('./route.cjs').trace(f,host,0,'HOPPER,RESLOT,RELAY,RELOAD,EJECT,PICKUP').amount,1);
+  f.receipts[3].through=2;assert.throws(()=>replay(f));
+  f.receipts=[drop(1),e(1,'MILL',0,move(1,0,2,0,host)),e(1,'RELOAD',0,move(1,3,2,0,host)),
+    e(1,'PULL',1,measure(host,2,1))];
+  assert.equal(replay(f).result.ground.pull,1);
+  f.receipts[1].action='BELT';assert.throws(()=>replay(f));
+});
+test('待入带缺件冻结整份在途物，不得重复隔离或继续支付',()=>{
+  const f=input();const lost=e(1,'QUEUE_GAP',0,move(1,0,2,0,host));
+  f.receipts=[drop(1),e(1,'BELT',0,move(1,0,2,0,host)),lost];
+  const z=replay(f).result;
+  assert.deepEqual([z.ground.queueGaps,z.ground.quarantined,z.ground.inTransit,z.known36],[1,2,0,0]);
+  for(const after of [lost,e(1,'EJECT',0,move(1,0,2,0,host)),e(1,'COLLECT',2,{actor:1,...measure(host,2)})])
+    assert.throws(()=>replay({...f,receipts:[...f.receipts,after]}));
+  lost.motion.count=1;assert.throws(()=>replay(f));
+});
+
+function fired(){
+  const f=input();
+  f.samples[0].items[0]={item:'minecraft:clay',count:1,unit36:37};
+  const {ingredients,results}=require('./lava-pack/data/expedition_test/recipes/b4/trace_stone.json');
+  assert.equal(ingredients[0].item,'minecraft:clay');
+  const flow=(action,branch,n)=>e(1,action,0,{branch,...move(branch,0,n,0,host)});
+  function press(index,prior){
+    return e(1,'MIX',0,{branch:3,...move(3,index,2,prior?0:2,host),
+      inputs:[{bundle:3,units:2},{bundle:4099,units:1}],products:[{item:'minecraft:andesite',count:1,prior}],
+      lava:{recipe:'create:compacting/andesite_from_flint',before:prior?900:1000,left:prior?800:900,
+        previous:prior,cost36000:3600,...(prior?{}:{returned:'minecraft:bucket'})}});
+  }
+  f.receipts=[drop(1),e(1,'SAW',0,move(1,0,1,0,host)),e(1,'YIELD',0,{...move(1,3,1,0,host),products:structuredClone(results)}),
+    flow('EJECT',3,4),flow('BASIN',3,4),flow('EJECT',4099,2),flow('BASIN',4099,2),press(8,0),press(9,8)];
+  return f;
+}
+test('桶返还只记一次，三种石材的实际消耗与原件核价相符',()=>{
+  const {routes,bucket}=require('./fluids.json');
+  const rows=routes.filter(r=>r.id.endsWith('_from_flint'));
+  assert.equal(rows.length,3);
+  for(const row of rows){
+    const f=fired(),inputs=row.inputs.filter(x=>x.item);
+    const dose=row.inputs.find(x=>x.fluid);
+    assert.equal(dose.value36,bucket.net36[dose.fluid]*dose.mb/bucket.sizeMb);
+    f.receipts[2].products[1].item=inputs[2].item;
+    for(const p of f.receipts.slice(-2)){
+      p.lava.recipe=row.id;p.products[0].item=row.outputs[0].item;
+      assert.equal(p.lava.cost36000,dose.value36*1000);
+    }
+    f.receipts.push(e(1,'COLLECT',2,{branch:9,actor:1,...measure(host,2)}));
+    const r=replay(f).result;
+    assert.deepEqual(r.ground.fluid,{lavaMb:200,buckets:1,spent36000:7200,device36000:0,player36000:7200,pending36000:0,review36000:0});
+    assert.equal(r.known36,37);
+    const rows=r.ground.productShares.slice(-2);
+    assert.deepEqual(rows.map(x=>x.count),[1,1]);
+    assert.equal(rows.reduce((n,p)=>n+p.net36000,0),29800);
+  }
+});
+test('加工再拆为主副产物，玩家、漏斗和待查分账不舍入增值',()=>{
+  const f=fired();
+  f.receipts.push(e(1,'EJECT',0,{branch:9,...move(9,0,2,0,host)}),
+    e(1,'SAW',0,{branch:9,...move(9,0,2,0,host)}),
+    e(1,'YIELD',0,{branch:9,...move(9,12,2,0,host),products:[{item:'minecraft:stone',count:5},{item:'minecraft:gravel',count:2}]}));
+  const g=replay(f).result.ground;
+  assert.equal(g.fluid.pending36000,7200);
+  assert.deepEqual(g.productShares.slice(-2).map(x=>[x.expense36000,x.source36]),[[5142,26],[2058,11]]);
+  f.receipts.push(e(1,'EJECT',0,{branch:12,...move(12,0,5,0,host)}),
+    e(1,'PICKUP',5,{actor:1,branch:12,...measure(host,5)}),
+    e(1,'PULL',1,{branch:4108,...measure(host,2,1)}),e(1,'REVIEW',0,{branch:4108}));
+  const result=replay(f).result;
+  assert.deepEqual(result.ground.fluid,{lavaMb:200,buckets:1,spent36000:7200,player36000:5142,device36000:1029,pending36000:0,review36000:1029});
+});
+test('分走一份后入带丢失，成本隔离，剩余成品落袋',()=>{
+  const f=fired();
+  f.receipts.push(e(1,'PULL',1,{branch:9,...measure(host,2,1)}),relay(1,10,11,0,9),
+    e(1,'QUEUE_GAP',0,{branch:11,...move(11,0,1,0,host)}),e(1,'COLLECT',1,{actor:1,branch:9,...measure(host,1)}));
+  const r=replay(f).result;
+  assert.deepEqual([r.ground.fluid.review36000,r.ground.fluid.player36000,r.ground.fluid.device36000],[3600,3600,0]);
+});
+test('拒绝冒用岩浆余量、伪造空桶和错误配方',()=>{
+  for(const change of [x=>x.lava.previous=1,x=>x.lava.before=800,x=>x.lava.returned='minecraft:bucket',
+    x=>x.lava.left=0,x=>x.lava.cost36000++,x=>x.lava.recipe='create:compacting/granite_from_flint',
+    x=>x.products[0].count++,x=>x.products[0].item='minecraft:diorite',x=>x.water=null]){
+    const f=fired();change(f.receipts.at(-1));assert.throws(()=>replay(f));
+  }
+});

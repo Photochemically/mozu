@@ -6,8 +6,8 @@ const {compare}=require('../exterior/verify.cjs'),{replay}=require('./receipts.c
 function trace(rewards,host,start,path){
   const events=rewards?.receipts||[];
   assert(Number.isSafeInteger(start)&&start>=0&&start<=events.length);
-  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|DISPATCH|(?:(?:HOPPER|PULL),)?RELAY|SWITCH|PROCESS|SAW|CRUSH|MILL|GRIND|FEED|DIVERT|YIELD|REJOIN|RESUME_MILL|RESUME_CRUSH|RESUME_SAW|RESUME_TUNNEL|BASIN|JOIN|MILL_JOIN|DRAW_IE|DRAW_CREATE|MIX|STACK_GRIND|RESUME_BASIN),){0,16}(?:PICKUP|COLLECT|PULL|SPOUT|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER|(?:(?:HOPPER|PULL),)?DRAIN)$/.test(path),
-    '终点须为 PICKUP、COLLECT、PULL、SPOUT、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER、DRAIN、HOPPER,DRAIN、PULL,DRAIN 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、DISPATCH、RELAY、HOPPER,RELAY、PULL,RELAY、BELT、SWITCH、PROCESS、SAW、CRUSH、MILL、GRIND、FEED、DIVERT、YIELD、REJOIN、RESUME_MILL、RESUME_CRUSH、RESUME_SAW、RESUME_TUNNEL、BASIN、JOIN、MILL_JOIN、DRAW_IE、DRAW_CREATE、MIX、STACK_GRIND、RESUME_BASIN 或 EJECT');
+  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|RELOAD|DISPATCH|(?:(?:HOPPER|PULL),)?(?:RESLOT,)?RELAY|SWITCH|PROCESS|SAW|CRUSH|MILL|GRIND|FEED|DIVERT|YIELD|REJOIN|RESUME_MILL|RESUME_CRUSH|RESUME_SAW|RESUME_TUNNEL|BASIN|JOIN|MILL_JOIN|DRAW_IE|DRAW_CREATE|MIX|STACK_GRIND|RESUME_BASIN),){0,16}(?:PICKUP|COLLECT|PULL|SPOUT|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER|(?:(?:HOPPER|PULL),)?(?:RESLOT,)?DRAIN)$/.test(path),
+    '终点须为 PICKUP、COLLECT、PULL、SPOUT、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER、DRAIN、HOPPER,DRAIN、PULL,DRAIN 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、RELOAD、RESLOT、DISPATCH、RELAY、HOPPER,RELAY、PULL,RELAY、BELT、SWITCH、PROCESS、SAW、CRUSH、MILL、GRIND、FEED、DIVERT、YIELD、REJOIN、RESUME_MILL、RESUME_CRUSH、RESUME_SAW、RESUME_TUNNEL、BASIN、JOIN、MILL_JOIN、DRAW_IE、DRAW_CREATE、MIX、STACK_GRIND、RESUME_BASIN 或 EJECT');
   const steps=path.split(','),offset=new Map(events.map((e,i)=>[e,i]));
   const progress=new Map(),seen={},locations={};
   const inbound=new Map();
@@ -25,7 +25,7 @@ function trace(rewards,host,start,path){
         let n=0;
         if(offset.get(e)>=start){
           n=progress.get(k)||0;
-          if(steps[n]===e.action&&['DRAIN','RELAY'].includes(steps[n+1]))n++;
+          if(steps[n]===e.action&&['DRAIN','RELAY','RESLOT'].includes(steps[n+1]))n++;
         }
         return [k,{progress:n,item:material.get(k)}];
       })));
@@ -42,6 +42,7 @@ function trace(rewards,host,start,path){
       if(proof)assert(prior,'漏斗转运未保留入槽时的物资归属');
       const n=prior?prior.progress:progress.get(k)||0;
       if(steps[n]!==e.action)continue;
+      if(e.action==='RESLOT'){prior.progress++;continue}
       if(!parts){progress.set(k,n+1);continue}
       if(n!==steps.length-1)continue;
       const part=parts[i],source=rewards.samples[part.sample-1];
@@ -75,6 +76,7 @@ function check(before,after,path){
   const proof=trace(d.sideRewards,d.host,start,path),gaps=[];
   if(!proof.arrivals)gaps.push('noLinkedRoute');
   if(path.split(',').some(s=>s==='REJOIN'||s.startsWith('RESUME_'))&&!(d.batch?.resumes>a.batch?.resumes))gaps.push('noResumeBoundary');
+  if(d.sideRewards?.receipts?.slice(start).some(e=>e.action==='QUEUE_GAP'))gaps.push('unconfirmedQueue');
   if(proof.unpriced)gaps.push('missingPrice');
   if(z.after.discovery.session.needsReview||z.missingPending)gaps.push('review');
   return {...proof,inTransit:z.after.discovery.arrivals?.ground.inTransit||0,openStacks:z.after.discovery.arrivals?.ground.openStacks||0,gaps};

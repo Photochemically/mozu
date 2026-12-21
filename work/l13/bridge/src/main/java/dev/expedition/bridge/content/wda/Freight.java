@@ -18,6 +18,7 @@ import static dev.expedition.bridge.content.wda.RewardReceipts.Action.*;
 public final class Freight {
     final ExternalDraw draws=new ExternalDraw();
     final HopperLots lots=new HopperLots();
+    final FreightChunks chunks=new FreightChunks();
     final BasinFreight basins=new BasinFreight();
     final MillFreight mills=new MillFreight();
     final FreightMachines machines=new FreightMachines(this);
@@ -267,8 +268,8 @@ public final class Freight {
     void endTick(){draws.reset();lots.endTick();basins.endTick();mills.endTick();machines.endTick();copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
     // Weak keys and weak stack/level handles only. During pause these
     // references are visible solely to the server-side controller writer.
-    void pause(){endTick();tickets.clear();lots.clear();basins.water.clear();}
-    void stop(){pause();machines.clear();rides.clear();}
+    void pause(){endTick();tickets.clear();chunks.clear();basins.water.clear();}
+    void stop(){pause();lots.clear();machines.clear();rides.clear();}
     private static String host(ServerLevel level){return level.dimension().location().toString();}
 
     private static void begin(Entity entity,Action path){

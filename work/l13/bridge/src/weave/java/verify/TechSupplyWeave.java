@@ -162,6 +162,24 @@ final class TechSupplyWeave {
                 "beforeIntake","collecting","afterIntake","collected");
         guard(hopper,named?"pushItemsTick":"m_155573_","expedition$deferTransfer",false);
         guard(hopper,named?"entityInside":"m_155567_","expedition$deferPickup",false);
+        String recovery="dev/expedition/bridge/content/wda/HopperRecovery";
+        delegates(hopper,"expedition$saveSlot","write",recovery);
+        delegates(hopper,"expedition$readSlot","read",recovery);
+        delegates(hopper,"expedition$resumeSlot","done",recovery);
+        for(String method:new String[]{named?"load":"m_142466_",named?"saveAdditional":"m_183515_"}){
+            var slot=hopper.methods.stream().filter(q->q.name.equals(method)).findFirst().orElseThrow();
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(hopper.name,slot);
+            boolean nativeInventory=false,verified=false;
+            for(var op:slot.instructions){
+                if(op instanceof MethodInsnNode c){
+                    if(c.owner.endsWith("/ContainerHelper"))nativeInventory=true;
+                    if(c.owner.equals(hopper.name)&&c.name.contains(method.equals("load")||method.equals("m_142466_")
+                            ?"expedition$readSlot":"expedition$saveSlot"))verified=nativeInventory;
+                }
+                if(op.getOpcode()==Opcodes.RETURN&&!verified)throw new AssertionError("Missing hopper inventory proof "+method);
+            }
+        }
+        System.out.println("Verified hopper inventory save/load and resume "+(named?"named":"SRG"));
         guard(box,unpack.name,"expedition$deferOpening",true);
         boolean cleared=false,filled=false;
         for(var op:unpack.instructions) {
@@ -728,6 +746,16 @@ final class TechSupplyWeave {
             }
         }
         if(!removed)throw new AssertionError("Missing source departure");
+        var inventory=nodes.get(belt+"transport.BeltInventory");
+        if(!inventory.interfaces.contains("dev/expedition/bridge/content/wda/BeltRecovery$Waiting"))
+            throw new AssertionError("Queue view not applied");
+        var storage=inventory.methods.stream().filter(x->x.name.equals("write")).findFirst().orElseThrow();
+        boolean serializesItems=false;
+        for(var op:storage.instructions)if(op instanceof FieldInsnNode f&&f.owner.equals(inventory.name)){
+            if(f.name.equals("items"))serializesItems=true;
+            if(f.name.equals("toInsert"))throw new AssertionError("Revisit queue recovery: native serialization changed");
+        }
+        if(!serializesItems)throw new AssertionError("Belt inventory shape");
         // The hopper relay relies on this exact native argument becoming the queued stack.
         var segment=provider.getClassNode(belt+"transport.ItemHandlerBeltSegment",false);
         var insert=segment.methods.stream().filter(x->x.name.equals("insertItem")).findFirst().orElseThrow();

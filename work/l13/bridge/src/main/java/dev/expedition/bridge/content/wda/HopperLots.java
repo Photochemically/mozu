@@ -68,6 +68,9 @@ final class HopperLots {
                 var target=x.get();return target!=null&&eligible.test(target);
             });
         }
+        DrainPlan resumable(){
+            return remaining>0&&boxes.isEmpty()&&!ids.isEmpty()?new DrainPlan(ids,ordinary):null;
+        }
         DrainPlan complete(){
             if(remaining!=0||boxes.isEmpty()||boxes.stream().anyMatch(x->x.get()==null))return null;
             return new DrainPlan(ids,ordinary,counts.size()==1?List.of():counts);
@@ -77,7 +80,8 @@ final class HopperLots {
         final Ground first;
         final Progress progress;
         WeakReference<ItemStack> stack;
-        Lot(Ground first,int n){this.first=first;progress=new Progress(n);}
+        Lot(Ground first,int n){this(first,new Progress(n));}
+        Lot(Ground first,Progress progress){this.first=first;this.progress=progress;}
         boolean matches(ItemStack original,ItemStack sample){
             return stack.get()==original&&GroundSensors.same(first,sample,progress.remaining);
         }
@@ -116,6 +120,24 @@ final class HopperLots {
             if(!lot.first.host().equals(g.host())||!lot.progress.add(r.size(),n))return;
             lot.stack=new WeakReference<>(h.getItem(i));slots[i]=lot;
         }catch(RuntimeException|LinkageError bad){stock.remove(h);}
+    }
+    HopperStamp stamp(HopperBlockEntity h,BuildingDiscovery d,String host,int i){
+        var slots=stock.get(h);if(slots==null||slots[i]==null)return null;
+        var lot=slots[i];var plan=lot.progress.resumable();if(plan==null)return null;
+        var current=h.getItem(i);
+        if(!lot.matches(current,current)||!lot.first.host().equals(host))return null;
+        var r=d.rewards.receipts;
+        var snapshot=new HopperStamp.Stock(host,r.size(),lot.progress.remaining,plan);
+        if(r.trail.inspect(snapshot).first()!=lot.first)return null;
+        return new HopperStamp(d.id,d.epoch(),h.getBlockPos().asLong(),i,snapshot);
+    }
+    void recover(HopperBlockEntity h,BuildingDiscovery d,HopperStamp stamp,ItemStack live,long tick){
+        var slots=stock.computeIfAbsent(h,x->new Lot[5]);int i=stamp.slot();
+        var book=d.rewards.receipts;var snapshot=stamp.stock();var saved=book.trail.inspect(snapshot);
+        if(slots[i]!=null||!GroundSensors.same(saved.first(),live,snapshot.left()))return;
+        var lot=new Lot(saved.first(),saved.progress());lot.stack=new WeakReference<>(live);
+        book.add(new Event(lot.first.ref(),Action.RESLOT,0,tick,null,null,snapshot.save()));
+        slots[i]=lot;d.rewardChanged();
     }
     void begin(HopperBlockEntity h,ServerLevel level){
         if(sender!=null){stock.remove(sender);endTick();return;}

@@ -21,11 +21,11 @@ public abstract class BeltSwitchPathMixin {
     @Inject(method="write",at=@At("TAIL"),require=1,allow=1)
     private void expedition$stamp(CompoundTag tag,boolean client,CallbackInfo ci){
         if(!client && inventory!=null && tag.contains("Inventory"))
-            BeltRecovery.write((BlockEntity)(Object)this,tag,inventory.getTransportedItems());
+            BeltRecovery.write((BlockEntity)(Object)this,tag,inventory.getTransportedItems(),inventory);
     }
     @Inject(method="read",at=@At("RETURN"),require=1)
     private void expedition$restore(CompoundTag tag,boolean client,CallbackInfo ci){
-        if(!client)expedition$pending=inventory!=null && tag.contains("expedition_bridge:freight_v1")
+        if(!client)expedition$pending=inventory!=null && (tag.contains("expedition_bridge:freight_v1")||tag.contains("expedition_bridge:unconfirmed_queue_v1"))
                 ?BeltRecovery.read(tag,inventory.getTransportedItems()):null;
     }
     @Inject(method="tick",at=@At("HEAD"),require=1,allow=1)

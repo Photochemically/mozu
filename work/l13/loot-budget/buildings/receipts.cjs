@@ -29,12 +29,14 @@ function replay(rewards,host='minecraft:overworld',observe,measured){
     const {sample,slot,amount,actor,action,window}=e;
     const gain=action==='STORE'||action==='PICKUP'||action==='COLLECT',user=gain||action==='FULL';
     const relay=action==='DISPATCH'||action==='DELIVER'||action==='RELAY';
-    const transform=['JOIN','MILL_JOIN','DRAW_IE','DRAW_CREATE','PROCESS','SWITCH','FEED','REJOIN','RESUME_MILL','RESUME_CRUSH','RESUME_SAW','RESUME_TUNNEL','RESUME_BASIN','MIX','STACK_GRIND','YIELD','GRIND','DIVERT'].includes(action);
+    const transform=['RELOAD','QUEUE_GAP','JOIN','MILL_JOIN','DRAW_IE','DRAW_CREATE','PROCESS','SWITCH','FEED','REJOIN','RESUME_MILL','RESUME_CRUSH','RESUME_SAW','RESUME_TUNNEL','RESUME_BASIN','MIX','STACK_GRIND','YIELD','GRIND','DIVERT'].includes(action);
     const motion=transform||relay||['MERGE','TRAVEL','BELT','SAW','MILL','CRUSH','BASIN','EJECT'].includes(action);
     const device=['HOPPER','SPOUT','PULL','CART','FUNNEL','ENGINEERING','BELT_FUNNEL'].includes(action);
     const taking=device||action==='COLLECT'||action==='PICKUP'||action==='REVIEW';
     keys(e,['sample','slot','amount','action','window',...(own(e,'branch')?['branch']:[]),...(action==='MIX'||action==='STACK_GRIND'?['inputs','products']:action==='PROCESS'?['product']:action==='YIELD'||action==='GRIND'?['products']:[]),...(user?['actor']:[]),...(motion?['motion']:[]),
       ...(action==='MIX'&&own(e,'water')?['water']:[]),
+      ...(action==='MIX'&&own(e,'lava')?['lava']:[]),
+      ...(action==='RESLOT'?['host','through','left','loads','ordinary']:[]),
       ...(action==='DRAIN'?['loads','ordinary','intake',...(own(e,'targets')?['targets']:[])]:[]),...(taking&&own(e,'parts')?['parts']:[]),...(relay||taking&&action!=='REVIEW'&&own(e,'intake')?['intake']:[])]);
     uint(sample,256,1);uint(slot,63);uint(window,Math.floor((2**63-1)/12000));
     if(own(e,'branch')){uint(e.branch,65536,1);assert((e.branch-1)%4096<index)}
@@ -44,6 +46,7 @@ function replay(rewards,host='minecraft:overworld',observe,measured){
       for(const p of physical.relay(e,index+1)||[])result.attribution[p.origin].device36-=p.value36;
       continue;
     }
+    if(action==='RESLOT'){assert(line&&amount===0);physical.reslot(e,index+1);continue}
     if(action==='DRAIN'){assert(line&&amount===0);physical.drain(e);continue}
     assert(line&&!line.closed&&(relay?line.remaining===0:line.remaining>0),'到账未关联有效来源或已结束');
     uint(amount,action==='STORE'?line.remaining:gain||device?65536:0,gain||device?1:0);
@@ -55,7 +58,8 @@ function replay(rewards,host='minecraft:overworld',observe,measured){
       case 'STORE':case 'FULL':
         assert(line.personal&&!line.ground&&!line.direct,'不允许直接到账');line.direct=true;break;
       case 'DROP':assert(!line.ground);line.ground=true;physical.drop(e,index+1);continue;
-      case 'JOIN':case 'MILL_JOIN':case 'DRAW_IE':case 'DRAW_CREATE':case 'MIX':case 'STACK_GRIND':case 'RESUME_BASIN':case 'FEED':case 'YIELD':case 'GRIND':case 'REJOIN':case 'RESUME_MILL':case 'RESUME_CRUSH':case 'RESUME_SAW':case 'RESUME_TUNNEL':case 'DIVERT':case 'PROCESS':case 'SWITCH':physical.change(e,index+1);continue;
+      case 'QUEUE_GAP':physical.gap(e);result.review++;line.closed=true;continue;
+      case 'RELOAD':case 'JOIN':case 'MILL_JOIN':case 'DRAW_IE':case 'DRAW_CREATE':case 'MIX':case 'STACK_GRIND':case 'RESUME_BASIN':case 'FEED':case 'YIELD':case 'GRIND':case 'REJOIN':case 'RESUME_MILL':case 'RESUME_CRUSH':case 'RESUME_SAW':case 'RESUME_TUNNEL':case 'DIVERT':case 'PROCESS':case 'SWITCH':physical.change(e,index+1);continue;
       case 'DISPATCH':case 'DELIVER':{
         physical.forward(e);
         if(action==='DISPATCH'&&line.basis?.components)for(const p of physical.origins(line,1))

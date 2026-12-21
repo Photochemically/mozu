@@ -101,18 +101,31 @@ public final class NaturalBuildings {
         return s!=null && s.run.observing() && event.getLevel()==s.level && s.level.getServer().isSameThread()
                 && event.getChunk() instanceof LevelChunk;
     }
+    private static FreightChunks passage(net.minecraftforge.event.level.ChunkEvent event){
+        if(!(event.getLevel() instanceof ServerLevel level)||!(event.getChunk() instanceof LevelChunk))return null;
+        var d=tracking(level);return d==null||d.rewards.receipts.empty()?null:d.freight.chunks;
+    }
+    private static String host(net.minecraftforge.event.level.ChunkEvent event){
+        return ((ServerLevel)event.getLevel()).dimension().location().toString();
+    }
     @SubscribeEvent public void loaded(net.minecraftforge.event.level.ChunkEvent.Load event){
+        var pass=passage(event);
+        if(pass!=null)pass.arrive(host(event),event.getChunk().getPos().toLong(),event.getChunk());
         var s=current;
         if(inspecting(s,event))s.run.reloaded(event.getChunk().getPos().toLong());
     }
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public void unloading(net.minecraftforge.event.level.ChunkEvent.Unload event){
+        var pass=passage(event);
+        if(pass!=null)pass.leave(host(event),event.getChunk().getPos().toLong(),event.getChunk());
         var s=current;if(!inspecting(s,event))return;
         try{s.run.unloading((LevelChunk)event.getChunk(),s.level);}
         catch(RuntimeException | LinkageError error){s.run.reloaded(event.getChunk().getPos().toLong());}
     }
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public void serialized(net.minecraftforge.event.level.ChunkDataEvent.Save event){
+        var pass=passage(event);
+        if(pass!=null)pass.save(host(event),event.getChunk().getPos().toLong(),event.getChunk(),event.getData());
         var s=current;if(!inspecting(s,event))return;
         var key=event.getChunk().getPos().toLong();
         try{

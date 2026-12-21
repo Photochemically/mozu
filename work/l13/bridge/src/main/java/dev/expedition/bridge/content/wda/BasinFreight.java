@@ -141,7 +141,7 @@ public final class BasinFreight {
         }
     }
     public static boolean observing(){return NaturalBuildings.freight()!=null;}
-    public static void start(BlockEntity tile,boolean liquid,int required){
+    public static void start(BlockEntity tile,boolean liquid,int required,String recipe){
         var f=NaturalBuildings.freight();
         if(f==null||!(tile instanceof Slots b))return;
         var map=f.basins.processing;
@@ -149,7 +149,7 @@ public final class BasinFreight {
         if(!tracked(f,b.expedition$inputs())&&!tracked(f,b.expedition$outputs()))return;
         var p=new Process(f,b.expedition$inputs(),b.expedition$outputs());
         p.side=b.expedition$overflow();
-        if(liquid)p.debit=f.basins.water.take(tile,b,required);
+        if(liquid)p.debit=f.basins.water.take(tile,b,required,recipe);
         p.blocked=(liquid&&p.debit==null)||!p.side.isEmpty();map.put(tile,p);
     }
     public static void accepted(BlockEntity tile,List<ItemStack> actual,boolean fluid,boolean ok){
@@ -162,7 +162,7 @@ public final class BasinFreight {
         var f=NaturalBuildings.freight();if(f==null)return;
         var p=f.basins.processing.remove(tile);
         if(p!=null){
-            if(p.debit!=null&&!p.debit.consumed(tile))p.blocked=true;
+            if(p.debit!=null&&!p.debit.consumed())p.blocked=true;
             p.post(MIX,ok);
         }
     }
@@ -234,10 +234,12 @@ public final class BasinFreight {
                     prior.add(s.before.isEmpty()?0:s.verify(d,level).number());
                     products.add(new YieldPlan.Output(NativeTransfers.identity(change.live),change.units));
                 }
-                var plan=new MixPlan(inputs,new YieldPlan(products),prior,debit!=null);
+                var plan=new MixPlan(inputs,new YieldPlan(products),prior,debit!=null&&debit.lava()==null,
+                        debit==null?null:debit.lava());
                 int branch=r.size()+1;var g=initial.ride.g();var first=spent.get(0);
                 r.add(new Event(g.ref(),kind,0,level.getGameTime(),null,null,plan.save(),
                         new GroundTrail.Motion(g.number(),branch,first.units,first.live.getCount(),g.host())));
+                if(debit!=null)debit.posted(owner.basins.water,branch);
                 for(var change:spent){
                     owner.rides.remove(change.slot.original);
                     if(!change.live.isEmpty())owner.rides.put(change.live,new Freight.Ride(change.slot.ride.g(),

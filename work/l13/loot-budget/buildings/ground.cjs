@@ -37,10 +37,47 @@ function cost(line,n){
   if(line.basis?.components)return [...components(line,n).values()].reduce((a,v)=>a+v,0);
   return line.basis?share(line.basis.total,line.basis.units,line.basis.units-line.remaining,n):n*(line.unit||0);
 }
+// The source budget stays in 1/36 points. Player-supplied inputs are a
+// separate ledger in 1/36000 points. Never pay or deduct them as loot.
+function expense(line,n=line.remaining){
+  const f=line.fuel;
+  return n&&f?share(f.total,f.units,f.units-line.remaining,n):0;
+}
+const stones=new Map([
+  ['andesite','gravel'],['diorite','calcite'],['granite','red_sand']
+].map(([name,base])=>['create:compacting/'+name+'_from_flint',{base:'minecraft:'+base,out:'minecraft:'+name}]));
 function trail(lines,origin,observe){
+  const buckets=new Map(),productShares=[];
+  const fluid={lavaMb:0,buckets:0,spent36000:0,device36000:0,player36000:0,pending36000:0,review36000:0};
+  function charge(e,id,inputs){
+    if(!Object.hasOwn(e,'lava'))return 0;
+    const {recipe,before,previous}=e.lava,s=stones.get(recipe);
+    assert(e.action==='MIX'&&!Object.hasOwn(e,'water')&&s&&pos(previous)&&pos(before)&&before%100===0&&before>=100&&before<=1000);
+    const saved=previous&&buckets.get(previous),host=e.motion.host;
+    if(previous)assert(saved&&saved.left===before&&saved.host===host);
+    else assert.equal(before,1000);
+    assert.deepEqual(e.lava,{recipe,before,previous,left:before-100,cost36000:3600,...(previous?{}:{returned:'minecraft:bucket'})});
+    let flint=0,base=0;
+    for(const {line,n} of inputs){
+      if(line.item==='minecraft:flint')flint+=n;
+      else if(line.item===s.base)base+=n;
+      else assert.fail('岩浆配方含未确认的原料');
+    }
+    assert(flint===2&&base===1&&e.products.length===1&&e.products[0].item===s.out&&e.products[0].count===1);
+    if(previous)buckets.delete(previous);else fluid.buckets++;
+    if(before>100)buckets.set(id,{host,left:before-100});
+    fluid.lavaMb+=100;fluid.spent36000+=3600;
+    return 3600;
+  }
+  // Gross and net here describe only this processing step, not a new
+  // receipt. Previously stacked output must not be counted again.
+  function product(id,branch,p,gross,paid){
+    productShares.push({event:id,branch,product:p.item,count:p.count,source36:gross,
+      expense36000:paid,net36000:gross===null?null:gross*1000-paid});
+  }
   assert(hosts.has(origin));
   const loads=new Map(),handoffs=new Map(),bundles=new Map(),byLine=new Map();
-  const report={relayed:0,splits:[],waterMb:0,returnedBuckets:0,joined:0,ieDraws:0,createDraws:0,drained:0,ordinaryDrained:0,merges:0,mixed:0,untracked:0,transfers:0,paths:{},basins:0,recipes:0,combined:0,spout:0,pull:0,hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
+  const report={fluid,productShares,reloaded:0,restoredSlots:0,queueGaps:0,relayed:0,splits:[],waterMb:0,returnedBuckets:0,joined:0,ieDraws:0,createDraws:0,drained:0,ordinaryDrained:0,merges:0,mixed:0,untracked:0,transfers:0,paths:{},basins:0,recipes:0,combined:0,spout:0,pull:0,hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
     unpricedDevice:0,pickupByDimension:{},deviceByDimension:{},openStacks:0,
     switches:0,diverted:0,rejoined:0,feeds:0,saws:0,crushers:0,mills:0,cycles:0,joinedInputs:0,collected:0,batches:0,processed:0,split:0,products:{},observedUnits:0,ordinaryTaken:0,legacyPickups:0,quarantined:0};
   const bind=g=>{
@@ -86,6 +123,7 @@ function trail(lines,origin,observe){
         &&e.products.length===1&&e.products[0].item==='create:dough'&&e.products[0].count===1,'面团的材料或数量不符');
       report.waterMb+=1000;report.returnedBuckets++;
     }
+    const debit=inputs.reduce((sum,x)=>sum+expense(x.line,x.n),charge(e,id,inputs));
     const total=e.products.reduce((n,p)=>n+p.count,0);
     let offset=0;
     const products=e.products.map((p,i)=>{
@@ -93,7 +131,9 @@ function trail(lines,origin,observe){
       assert(typeof p.item==='string'&&p.item.length<=160&&p.item!=='minecraft:air'&&
         /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(p.item)&&pos(p.count)&&p.count>=1&&p.count<=64&&pos(p.prior));
       const prior=p.prior?get(p.prior):null,units=p.count+(prior?.line.remaining||0);
+      const paid=share(debit,total,offset,p.count);
       const values=divide(pool,total,offset,p.count);offset+=p.count;
+      if(debit||e.products.length>1)product(id,id+i*4096,p,[...values.values()].reduce((a,v)=>a+v,0),paid);
       if(prior){
         assert((e.action==='MIX'?['MIX','RESUME_BASIN']:['GRIND','STACK_GRIND','RESUME_MILL'])
           .includes(prior.g.location),'并入了其他机器的输出');
@@ -102,6 +142,7 @@ function trail(lines,origin,observe){
       }
       const child={...inputs[0].line,branch:id+i*4096,item:p.item,remaining:units,basis:{units,components:values}};
       assert(!lines.has(key(child))&&!bundles.has(child.branch));
+      child.fuel={units,total:paid+(prior?expense(prior.line):0)};
       return {prior,child,p};
     });
     for(const {g,line,n} of inputs){
@@ -134,12 +175,17 @@ function trail(lines,origin,observe){
       for(const line of [src,dst])addValues(values,components(line,line.remaining));
       const child={...src,branch:id,remaining:units,basis:{units,components:values}},out=key(child);
       assert(!lines.has(out)&&!bundles.has(id));
+      child.fuel={units,total:expense(src)+expense(dst)};
       src.remaining=dst.remaining=0;unbind(b);unbind(old);
       lines.set(out,child);bind({...old,id,lines:[out],location:e.action});
       report.joined++;observe?.(e,[out],null,k,null,child.item,parents);return;
     }
     assert(b?.transit&&b.lines[0]===k&&m.host===b.host&&m.into===id&&!bundles.has(id)
       &&pos(m.base)&&pos(m.count)&&m.count>0&&size(b)===m.count+m.base,'换带或加工没有同一在途物堆');
+    if(e.action==='RELOAD'){
+      assert(!m.base&&!b.plain&&b.lines.length===1);
+      unbind(b);bind({...b,id});report.reloaded++;observe?.(e,b.lines);return;
+    }
     if(e.action==='MIX'||e.action==='STACK_GRIND')return blend(e,id,b);
     if(e.action==='REJOIN'||e.action.startsWith('RESUME_')){
       if(b.location==='JOIN')assert.equal(e.action,'RESUME_BASIN');
@@ -166,12 +212,16 @@ function trail(lines,origin,observe){
       if(inputs.length>1)assert(!inputs.some(x=>x.basis?.components));
       const total=inputs.reduce((sum,x)=>sum+cost(x,inputs.length===1?m.count:x.remaining),0);
       let offset=0;
+      const debit=inputs.reduce((sum,x)=>sum+expense(x,inputs.length===1?m.count:x.remaining),0);
       for(const x of inputs)x.remaining=inputs.length===1?m.base:0;
       if(!m.base)unbind(b);
       for(const [i,p] of e.products.entries()){
         const branch=id+4096*i,child={...source,branch,item:p.item,remaining:p.count,
           basis:{units:p.count,total:share(total,units,offset,p.count)}};
         if(parts)child.basis={units:p.count,components:divide(parts,units,offset,p.count)};
+        const paid=share(debit,units,offset,p.count);
+        child.fuel={units:p.count,total:paid};
+        if(debit||e.products.length>1)product(id,branch,p,source.unit?cost(child,p.count):null,paid);
         const out=key(child);assert(!lines.has(out)&&!bundles.has(branch));
         lines.set(out,child);bind({...b,id:branch,lines:[out],location:e.action});
         report.products[p.item]=(report.products[p.item]||0)+p.count;
@@ -196,6 +246,7 @@ function trail(lines,origin,observe){
         if(source.basis?.components)child.basis={units:m.count,components:components(source,m.count)};
         else if(source.basis)child.basis={units:m.count,total:cost(source,m.count)};
         const out=key(child);assert(!lines.has(out));
+        child.fuel={units:m.count,total:expense(source,m.count)};
         source.remaining=m.base;lines.set(out,child);next.lines=[out];report.split++;
       }else if(!divert)for(const line of b.lines)lines.get(line).item=e.product;
       if(draw)report[e.action==='DRAW_IE'?'ieDraws':'createDraws']++;
@@ -243,6 +294,37 @@ function trail(lines,origin,observe){
       return {origin,root,item:original,personal,value36};
     });
   }
+  function compatible(load,e){
+    if(!load.group)return;
+    assert.equal(load.group.ordinary,e.ordinary);
+    assert.deepEqual(e.loads.slice(0,load.group.loads.length),load.group.loads);
+  }
+  function reslot(e,id){
+    assert(pos(e.through)&&e.through<id&&pos(e.left)&&e.left>0&&pos(e.ordinary)&&e.ordinary<64
+      &&Array.isArray(e.loads)&&e.loads.length>0&&e.loads.length<=64);
+    let last=0,first,total=e.ordinary;
+    for(const loadId of e.loads){
+      const load=loads.get(loadId);
+      assert(pos(loadId)&&loadId>last&&load&&load.host===e.host&&(load.after||loadId)<=e.through);
+      first??=load;last=loadId;compatible(load,e);
+      assert(first.item===load.item&&(!load.sent||(!e.ordinary&&e.loads.length===1&&load.single)));
+      total+=load.event.amount;
+    }
+    assert(total<=64&&total-first.sent===e.left&&key(first.event)===key(e));
+    const proof=[],refs=[];
+    for(const loadId of e.loads){
+      const load=loads.get(loadId);load.group=e;load.after=id;handoffs.delete(loadId);
+      for(const p of load.parts){proof.push(load.event);refs.push(key(p))}
+    }
+    report.restoredSlots++;observe?.(e,refs,null,null,null,null,null,null,proof);
+  }
+  function gap(e){
+    const m=e.motion,g=bundles.get(m.from);
+    assert(g?.transit&&g.lines.length===1&&!g.plain&&key(e)===g.lines[0]);
+    assert.deepEqual(m,{from:g.id,into:0,count:size(g),base:0,host:g.host});
+    fluid.review36000+=expense(lines.get(g.lines[0]));
+    report.queueGaps++;report.quarantined+=size(g);unbind(g);
+  }
   function drain(e){
     assert(pos(e.ordinary)&&e.ordinary<64&&Array.isArray(e.loads)&&e.loads.length&&e.loads.length<=64);
     let last=0,total=e.ordinary,first=null;
@@ -250,7 +332,7 @@ function trail(lines,origin,observe){
     for(const id of e.loads){
       const load=loads.get(id);
       assert(pos(id)&&id>last&&load&&!load.sent,'缺失、乱序或重复转运收据');last=id;
-      first??=load;assert(first.item===load.item&&first.host===load.host);
+      compatible(load,e);first??=load;assert(first.item===load.item&&first.host===load.host);
       total+=load.event.amount;
       parts.push(...load.parts);prices.push(...load.prices);sources.push(...load.sources);
       for(const p of load.parts)proof.push(load.event);
@@ -272,6 +354,7 @@ function trail(lines,origin,observe){
   function relay(e,id){
     const m=e.motion,load=loads.get(m.from);
     assert(load?.single&&key(load.head)===key(e),'缺失、重复或有歧义的传送带入料');
+    assert(!load.group||(!load.group.ordinary&&load.group.loads.length===1));
     const host=load.host,base=load.event.amount-load.sent-1;
     assert(base>=0&&!bundles.has(id));
     assert.deepEqual(m,{from:m.from,into:id,count:1,base,host});
@@ -281,10 +364,11 @@ function trail(lines,origin,observe){
     const parent={...load.head,remaining:load.head.remaining-load.sent};
     const child={...parent,remaining:1,branch:id},out=key(child);
     assert(!lines.has(out));
+    child.fuel={units:1,total:expense(parent,1)};fluid.device36000-=child.fuel.total;
     if(parent.basis?.components)child.basis={units:1,components:components(parent,1)};
     else if(parent.basis)child.basis={units:1,total:cost(parent,1)};
     lines.set(out,child);bind({id,host,plain:0,transit:true,routed:true,location:'RELAY',lines:[out]});
-    handoffs.delete(m.from);load.sent++;
+    handoffs.delete(m.from);load.sent++;load.after=id;
     if(!base)loads.delete(m.from);
     report[load.event.action.toLowerCase()]--;report.deviceByDimension[host]--;report.relayed++;
     if(parent.unit)report.device36-=cost(parent,1);else report.unpricedDevice--;
@@ -301,6 +385,7 @@ function trail(lines,origin,observe){
     if(e.action==='DISPATCH'){
       const line=lines.get(k);
       line.remaining++;bind({...g,transit:true,routed:true,location:'DISPATCH'});
+      fluid.device36000-=expense(line,1);
       report.dispatched++;report.deviceByDimension[g.host]--;
       if(line.unit)report.device36-=cost(line,1);else report.unpricedDevice--;
       observe?.(e,g.lines);
@@ -334,6 +419,8 @@ function trail(lines,origin,observe){
     const rest=[],parts=[];
     for(const k of g.lines){
       const l=lines.get(k),n=Math.min(l.remaining,left);
+      if(review)fluid.review36000+=expense(l);
+      else if(n)fluid[e.action==='PICKUP'||e.action==='COLLECT'?'player36000':'device36000']+=expense(l,n);
       if(review||n)parts.push(part(l,n));
       if(!review&&n<l.remaining)rest.push(k);
       left-=n;
@@ -355,9 +442,12 @@ function trail(lines,origin,observe){
     return parts;
   }
   function finish(){
+    for(const g of bundles.values())for(const k of g.lines)fluid.pending36000+=expense(lines.get(k));
+    assert(Object.values(fluid).every(pos)&&fluid.spent36000===fluid.player36000+fluid.pending36000+
+      fluid.device36000+fluid.review36000,'流体成本未守恒');
     report.inTransit=[...bundles.values()].filter(g=>g.transit).length;
     report.openStacks=bundles.size-report.inTransit;return report;
   }
-  return {drop,move,change,release,forward,drain,relay,finish,report,origins};
+  return {drop,move,change,release,forward,drain,relay,reslot,gap,finish,report,origins};
 }
 module.exports={trail,key,cost,share,divide};

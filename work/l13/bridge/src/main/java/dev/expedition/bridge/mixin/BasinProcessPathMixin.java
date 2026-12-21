@@ -16,10 +16,10 @@ public abstract class BasinProcessPathMixin {
     private static void expedition$beforeRecipe(BasinBlockEntity tile,Recipe<?> recipe,boolean simulation,CallbackInfoReturnable<Boolean> ci){
         if(simulation||!BasinFreight.observing())return;
         if(recipe instanceof BasinRecipe b&&!b.getFluidIngredients().isEmpty()){
-            int required=b.getFluidIngredients().size()==1&&dev.expedition.bridge.content.wda.BasinWater.DOUGH.equals(recipe.getId().toString())
+            int required=b.getFluidIngredients().size()==1
                     ?b.getFluidIngredients().get(0).getRequiredAmount():0;
-            BasinFreight.start(tile,true,required);
-        }else BasinFreight.start(tile,false,0);
+            BasinFreight.start(tile,true,required,recipe.getId().toString());
+        }else BasinFreight.start(tile,false,0,"");
     }
     @Inject(method="apply(Lcom/simibubi/create/content/processing/basin/BasinBlockEntity;Lnet/minecraft/world/item/crafting/Recipe;Z)Z",at=@At("RETURN"),require=1)
     private static void expedition$recipeResult(BasinBlockEntity tile,Recipe<?> recipe,boolean simulation,CallbackInfoReturnable<Boolean> ci){

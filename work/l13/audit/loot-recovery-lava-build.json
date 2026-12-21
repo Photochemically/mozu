@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-21",
+  "base": "4f358b2cc480015e969d5103f51ba34bd4f72089",
+  "scope": "B4 witnessed clean/dirty chunk recovery, pending belt loss, original hopper stock, three lava presses and downstream yield allocation",
+  "environment": "Minecraft 1.20.1, Forge 47.4.10, Create 6.0.8, JDK 17, offline",
+  "gameStarted": false,
+  "installed": false,
+  "runtimeVerified": false,
+  "java": {
+    "tasks": "build exportB4Receipts verifyTechSupplies verifyJei --continue",
+    "classes": 242,
+    "tests": 1490,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": [
+      "Named and SRG hopper save, load, pickup and transfer paths",
+      "Create queue exclusion from native belt serialization and existing processing paths",
+      "JEI absent, client, only, server"
+    ],
+    "snapshotGate": "verifyB4Receipts --continue",
+    "warnings": "Two existing Forge context getter removal warnings in ExpeditionBridge"
+  },
+  "jar": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2475110,
+    "sha256": "6234e65fd7415adab7b367b5c559c518af38d3f41c031ce5cc1e402b478e9f20",
+    "entries": 1221
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "files": 30,
+    "tests": 300,
+    "passed": 300,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "synthetic": {
+    "script": "work/l13/loot-budget/buildings/kiln-check.cjs",
+    "modes": [
+      "both",
+      "slot"
+    ],
+    "gaps": [],
+    "slotOnlyRejectsFullClaim": true,
+    "restoredSlots": 1,
+    "reloaded": 1,
+    "source36": 36,
+    "lavaMb": 200,
+    "returnedBuckets": 1,
+    "parked": {
+      "device36000": 3600,
+      "player36000": 3600
+    },
+    "paid": {
+      "device36000": 0,
+      "player36000": 7200
+    },
+    "unchangedAfterReload": true
+  },
+  "stress": {
+    "script": "work/l13/loot-budget/buildings/freight-stress.cjs",
+    "seed": 20261221,
+    "batches": 1024,
+    "inputs": 5555,
+    "ingredients": 16884,
+    "ordinary": 28341,
+    "known36": 8368094,
+    "splitCases": 1023,
+    "reverseOrder": {
+      "relayed": 8374,
+      "hopper": 4216,
+      "pull": 4158,
+      "viaBelt36": 4186649
+    }
+  },
+  "previousSnapshots": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "remaining": [
+    "Real hand fill, two compactions, locked hopper, same-session belt unload and live pickup",
+    "Queue gaps with no surviving save evidence, partial multi-box transfers and repeated reloads before resume",
+    "Mixed tanks, automated fills, interrupted tank provenance, reusable containers and fluid outputs",
+    "Multiplayer and in-world acceptance"
+  ],
+  "byproducts": {
+    "script": "work/l13/loot-budget/buildings/kiln-stress.cjs",
+    "splits": 496,
+    "source36": 36,
+    "expense36000": 7200,
+    "reverseDelivery": true
+  }
+}

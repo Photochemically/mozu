@@ -4,11 +4,12 @@ import net.minecraft.nbt.CompoundTag;
 import java.util.*;
 import static dev.expedition.bridge.content.wda.RewardReceipts.*;
 
-/** Private controller-side proof. Only the next confirmed session can use it.
+/** Private proof for the next confirmed session or a witnessed unload.
  * Require the original controller, an unchanged in-flight branch, and one
  * unambiguous serialized inventory slot. Never match nearby similar items. */
 record BeltStamp(String run,int epoch,String host,long controller,int index,int bundle,
                  int through,Ref source,int count) {
+    static final String QUEUED="expedition_bridge:unconfirmed_queue_v1";
     static final String KEY="expedition_bridge:freight_v1";
     BeltStamp {
         if(!run.matches("[0-9a-f]{16}") || epoch<0 || epoch==Integer.MAX_VALUE || !Cargo.vanilla(host)
@@ -36,7 +37,10 @@ record BeltStamp(String run,int epoch,String host,long controller,int index,int 
             throw new IllegalArgumentException("Ambiguous controller stamp");
     }
     GroundTrail.Ground match(BuildingDiscovery d,String dimension,long pos){
-        if(!d.observing()||!run.equals(d.id)||epoch+1!=d.epoch()||!host.equals(dimension)||controller!=pos)return null;
+        return match(d,dimension,pos,false);
+    }
+    GroundTrail.Ground match(BuildingDiscovery d,String dimension,long pos,boolean crossing){
+        if(!d.observing()||!run.equals(d.id)||(crossing?epoch:epoch+1)!=d.epoch()||!host.equals(dimension)||controller!=pos)return null;
         var r=d.rewards.receipts;var g=r.trail.onBelt(bundle);
         if(g==null||g.plain()!=0||g.refs().size()!=1||!g.ref().equals(source)||!host.equals(g.host())
                 ||r.trail.count(g)!=count||!r.unchanged(g,through)||r.size()>=MAX)return null;
@@ -46,7 +50,16 @@ record BeltStamp(String run,int epoch,String host,long controller,int index,int 
         return consume(d,dimension,pos,tick,Action.REJOIN);
     }
     GroundTrail.Ground consume(BuildingDiscovery d,String dimension,long pos,long tick,Action action){
-        if(!action.reattaches()||match(d,dimension,pos)==null)return null;
+        return consume(d,dimension,pos,tick,action,null,null,null);
+    }
+    GroundTrail.Ground consume(BuildingDiscovery d,String dimension,long pos,long tick,Action action,
+                               Object chunk,String bank,CompoundTag tag){
+        boolean crossing=epoch==d.epoch();
+        if(!action.reattaches()||match(d,dimension,pos,crossing)==null)return null;
+        if(crossing){
+            if(chunk==null||!d.freight.chunks.claim(dimension,pos,chunk,bank,tag))return null;
+            action=Action.RELOAD;
+        }
         var r=d.rewards.receipts;int next=r.size()+1;
         r.add(new Event(source,action,0,tick,null,null,null,new GroundTrail.Motion(bundle,next,count,0,host)));
         d.rewardChanged();
