@@ -601,6 +601,12 @@ final class TechSupplyWeave {
         String belt="com.simibubi.create.content.kinetics.belt.";
         String basin="com.simibubi.create.content.processing.basin.Basin";
         String[][] paths={
+            {"blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","outputFluid","fill","iePump"},
+            {"blusunrize.immersiveengineering.common.blocks.metal.FluidPipeBlockEntity$PipeFluidHandler","fill","fill","iePipe"},
+            {"blusunrize.immersiveengineering.common.blocks.wooden.WoodenBarrelBlockEntity","tickServer","fill","ieBarrel"},
+            {"blusunrize.immersiveengineering.common.blocks.multiblocks.logic.CokeOvenLogic","tickServer","getStackInSlot","coal","getStackInSlot","fill","coked","canStart","fillFluidContainer","canEnd"},
+            {"com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity","continueProcessing","emptyItem","beginEmpty","emptyItem","fill","endEmpty"},
+            {"com.simibubi.create.content.fluids.spout.SpoutBlockEntity","whenItemHeld","fillCycle","handleProcessingOnItem","setFluid","endFill"},
             {"com.simibubi.create.content.fluids.FluidNetwork","tick","startPump","drainKind","drainAmount","fillTarget"},
             {basin+"Recipe","apply","beforeRecipe","extractItem","extractItem","getRequiredAmount","getFluidInTank","shrink","rollResults","acceptOutputs","recipeResult"},
             {basin+"BlockEntity","acceptOutputs","acceptOutputsInner","forbidInsertion","acceptedOutputs"},
@@ -666,7 +672,7 @@ final class TechSupplyWeave {
                 nodes.put(name,node);
                 int linked=0;
                 for(var method:node.methods)for(var ins:method.instructions)
-                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/BasinWater$Pump")||call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")||call.owner.endsWith("/BasinFreight")||call.owner.endsWith("/ExternalDraw")))linked++;
+                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/OvenWitness")||call.owner.contains("/LiquidLinks$")||call.owner.endsWith("/BasinWater$Pump")||call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")||call.owner.endsWith("/BasinFreight")||call.owner.endsWith("/ExternalDraw")))linked++;
                 if(linked==0)throw new AssertionError("Missing handoff "+name);
             }
             var m=node.methods.stream().filter(f->f.name.equals(path[1])
@@ -752,6 +758,36 @@ final class TechSupplyWeave {
         delegates(reservoir,"expedition$saveMachine","write",wet);
         delegates(reservoir,"expedition$readMachine","read",wet);
         delegates(reservoir,"expedition$resumeMachine","done",wet);
+        for(var s:new String[][]{
+            {"metal.FluidPumpBlockEntity","iePump"},{"metal.FluidPipeBlockEntity$PipeFluidHandler","iePipe"},
+            {"wooden.WoodenBarrelBlockEntity","ieBarrel"}}){
+            var owner=nodes.get("blusunrize.immersiveengineering.common.blocks."+s[0]);
+            delegates(owner,"expedition$"+s[1],"engineering","dev/expedition/bridge/content/wda/BasinWater$Pump");
+        }
+        String ieApi="blusunrize.immersiveengineering.";
+        var api=java.util.Map.of(
+                "common.blocks.multiblocks.logic.CokeOvenLogic$State",new String[]{"getTank","getInventory"},
+                "api.multiblocks.blocks.env.IMultiblockContext",new String[]{"getState","getLevel"},
+                "api.multiblocks.blocks.env.IMultiblockLevel",new String[]{"getRawLevel"});
+        for(var entry:api.entrySet()){
+            var cl=provider.getClassNode(ieApi+entry.getKey(),false);
+            for(var key:entry.getValue())if((cl.access&Opcodes.ACC_PUBLIC)==0||cl.methods.stream()
+                    .noneMatch(method->method.name.equals(key)&&method.desc.startsWith("()")
+                            &&(method.access&Opcodes.ACC_PUBLIC)!=0))throw new AssertionError("Missing public oven API "+key);
+        }
+        String wda="dev/expedition/bridge/content/wda/";
+        var oven=nodes.get(ieApi+"common.blocks.multiblocks.logic.CokeOvenLogic");
+        for(var key:new String[]{"coal","canStart","coked","canEnd"})
+            delegates(oven,"expedition$"+key,key.equals("coal")||key.equals("canStart")?"before":"finish",wda+"OvenWitness");
+        var drain=nodes.get("com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity");
+        delegates(drain,"expedition$beginEmpty","before",wda+"LiquidLinks$Empty");
+        delegates(drain,"expedition$endEmpty","finish",wda+"LiquidLinks$Empty");
+        var spout=nodes.get("com.simibubi.create.content.fluids.spout.SpoutBlockEntity");
+        delegates(spout,"expedition$fillCycle","before",wda+"LiquidLinks$Fill");
+        delegates(spout,"expedition$fillCycle","produced",wda+"LiquidLinks$Fill");
+        delegates(spout,"expedition$endFill","finish",wda+"LiquidLinks$Fill");
+        delegates(nodes.get("com.simibubi.create.content.fluids.spout.SpoutBlockEntity"),
+                "expedition$fillCycle","fillItem","com/simibubi/create/content/fluids/spout/FillingBySpout");
         var network=nodes.get("com.simibubi.create.content.fluids.FluidNetwork");
         for(String suffix:new String[]{"drainKind","drainAmount","fillTarget"}){
             var hook=network.methods.stream().filter(x->x.name.contains("expedition$"+suffix)).findFirst().orElseThrow();
@@ -760,6 +796,8 @@ final class TechSupplyWeave {
             for(var ins:hook.instructions)if(ins instanceof MethodInsnNode call
                     &&call.owner.endsWith("/IFluidHandler")&&call.name.equals(suffix.startsWith("drain")?"drain":"fill"))calls++;
             if(calls!=1)throw new AssertionError("Repeated native transfer "+suffix);
+            for(var call:suffix.startsWith("drain")?new String[]{"start","drained"}:new String[]{"before","after"})
+                delegates(network,"expedition$"+suffix,call,wda+"LiquidLinks$Transfer");
         }
         var inventory=nodes.get(belt+"transport.BeltInventory");
         if(!inventory.interfaces.contains("dev/expedition/bridge/content/wda/BeltRecovery$Waiting"))
@@ -787,7 +825,7 @@ final class TechSupplyWeave {
             }
         }
         if(guard<0||guard>=wrap||wrap>=enqueue||enqueue>=skip)throw new AssertionError("Belt argument or simulation changed");
-        System.out.println("Verified freight routes: hand water, recipe drain, hopper belt argument, Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, five machine buffers, basin mix and hopper extraction, side output, belt funnel, ground funnel and IE real insertion, IE conveyor draw and Create free funnel draw");
+        System.out.println("Verified freight routes: IE pump/pipe/barrel, coke oven and canning, drain/pump/spout, hand water, recipe drain, hopper belt argument, Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, five machine buffers, basin mix and hopper extraction, side output, belt funnel, ground funnel and IE real insertion, IE conveyor draw and Create free funnel draw");
     }
     private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {

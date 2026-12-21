@@ -212,6 +212,14 @@ final class RewardReceipts {
     // Fixed in-world windows. Initial progression, guides and achievements do not
     // crowd out optional supplies. Unpriced observations remain explicit in the export.
     int size(){return events.size();}
+    boolean onlyRecoverySince(int through){
+        if(through<0||through>size())return false;
+        for(int i=through;i<size();i++){
+            var action=events.get(i).action();
+            if(!action.reattaches()&&action!=Action.RESLOT)return false;
+        }
+        return true;
+    }
     boolean unchanged(GroundTrail.Ground g,int through){
         if(through<1+(g.number()-1)%MAX || through>events.size())return false;
         for(int i=through;i<events.size();i++){

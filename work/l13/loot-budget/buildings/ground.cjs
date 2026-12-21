@@ -49,7 +49,7 @@ const stones=new Map([
 function trail(lines,origin,observe){
   const buckets=new Map(),productShares=[];
   const fluid={lavaMb:0,buckets:0,spent36000:0,device36000:0,player36000:0,pending36000:0,review36000:0};
-  const supply={pipeIn:0,pipeUsed:0,handUsed:0,restored:0,dual:0,rows:[]};
+  const supply={pipeIn:0,pipeUsed:0,ieIn:0,ieUsed:0,handUsed:0,restored:0,dual:0,rows:[]};
   function supplied(e,id,inputs){
     assert(e.action==='MIX'&&!Object.hasOwn(e,'water')&&!Object.hasOwn(e,'lava'));
     const {recipe,doses}=e.supply,host=e.motion.host;
@@ -77,17 +77,22 @@ function trail(lines,origin,observe){
       assert(used>0&&!seen.has(name)&&[before,previous,pipedIn,handBefore].every(pos)
         &&before>=used&&before<=1000&&handBefore+pipedIn<=before);
       seen.add(name);
+      const ie=row.ieBefore??0,inlet=row.ieIn??0;
+      assert(pos(ie)&&pos(inlet)&&ie<=before-handBefore&&inlet<=pipedIn&&inlet<=ie
+        &&ie-inlet<=before-handBefore-pipedIn,'沉浸工程分量超过管道总量');
       const prior=lava?previous:'water/'+previous;
       if(previous){
         const last=buckets.get(prior);
-        assert(last&&last.host===host&&last.left+pipedIn===before&&last.hand===handBefore,'余液链中断或重复扣款');
+        assert(last&&last.host===host&&last.left+pipedIn===before&&last.hand===handBefore&&(last.ie??0)===ie-inlet,'余液链中断或重复扣款');
         buckets.delete(prior);
       }else assert(handBefore===1000||pipedIn===before);
       const handUsed=Math.floor(handBefore*used/before),pipeUsed=used-handUsed;
+      const ieUsed=ie?Math.floor(pipeUsed*ie/(before-handBefore)):0;
+      supply.ieIn+=inlet;supply.ieUsed+=ieUsed;
       const left=before-used,cost36000=lava?used*36:0,returned=!previous&&handBefore===1000;
       assert.deepEqual(row,{fluid:name,before,previous,pipedIn,handBefore,handUsed,pipeUsed,left,cost36000,
-        ...(returned?{returned:'minecraft:bucket'}:{}),...(row.restored===true?{restored:true}:{})});
-      if(left)buckets.set(lava?id:'water/'+id,{host,left,hand:handBefore-handUsed});
+        ...(ie?{ieBefore:ie,ieIn:inlet,ieUsed}:{}),...(returned?{returned:'minecraft:bucket'}:{}),...(row.restored===true?{restored:true}:{})});
+      if(left)buckets.set(lava?id:'water/'+id,{host,left,hand:handBefore-handUsed,ie:ie-ieUsed});
       if(lava){fluid.spent36000+=cost36000;fluid.lavaMb+=used;if(returned)fluid.buckets++;}
       else{report.waterMb+=used;if(returned)report.returnedBuckets++;}
       if(row.restored)supply.restored++;

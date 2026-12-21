@@ -146,6 +146,40 @@ class FreightRecoveryTest {
         assertNull(ticket.parked(copy,OVER,0));
         assertNull(new BeltStamp(copy.id,1,OVER,0,1,1,2,a,2).parked(copy,OVER,0));
     }
+    @Test void savingBeforeStatusNeverSelectsOrReopensASurvey(){
+        var a=start(2,true);f.d.witnessed=true;var db=new DiscoveryJournal();db.start(f.d);
+        var disk=db.save(new CompoundTag());var proof=new BeltStamp(f.d.id,0,OVER,0,1,1,2,a,2);
+        for(int i=0;i<3;i++){
+            var loaded=DiscoveryJournal.load(disk);var paused=loaded.unfinished();
+            var lookup=NaturalBuildings.pausedForSave(List.of(paused),f.d.id);
+            assertSame(paused,lookup);assertFalse(lookup.observing());assertFalse(loaded.isDirty());
+            assertNull(NaturalBuildings.pausedForSave(List.of(paused),"unknown"));
+            assertNull(NaturalBuildings.pausedForSave(List.of(paused,paused),f.d.id));
+            assertNotNull(proof.parked(lookup,OVER,0));assertEquals(0,lookup.epoch());
+            assertEquals(disk,loaded.save(new CompoundTag()));
+            if(i==2){
+                lookup.resume();assertNull(NaturalBuildings.pausedForSave(List.of(paused),f.d.id));
+                assertNotNull(proof.consume(lookup,OVER,0,20));assertNull(proof.consume(lookup,OVER,0,21));
+                lookup.end("operator");assertNull(NaturalBuildings.pausedForSave(List.of(paused),f.d.id));
+            }
+        }
+    }
+    @Test void firstFillMayFollowMachineReattachmentButNotASpentOrStaleCheckpoint(){
+        int base=LavaUseTest.material(r,f.gift(1),ITEM);var g=r.trail.onBelt(base);
+        var tank=new TankRecovery.Stamp(f.d.id,0,OVER,0,2,r.size(),FluidBill.Lot.pipe(FluidBill.LAVA,440));
+        var saved=BuildingDiscovery.restore(f.d.checkpoint());saved.resume();
+        assertTrue(tank.valid(saved,OVER,0,null));
+        assertFalse(saved.initialFillAtResume(1));
+        var proof=new BeltStamp(f.d.id,0,OVER,0,1,base,r.size(),g.ref(),4);
+        var item=proof.consume(saved,OVER,0,20,RESUME_BASIN);assertNotNull(item);
+        assertTrue(tank.valid(saved,OVER,0,null));
+        var feed=FluidBillTest.attach(saved.rewards.receipts,base+RewardReceipts.MAX,true);
+        assertTrue(tank.valid(saved,OVER,0,null));
+        FluidBillTest.charge(saved.rewards.receipts,item.number(),feed,2,0,
+                FluidBillTest.blend(tank.lot().reload(),FluidBill.Lot.pipe(FluidBill.WATER,500)));
+        assertFalse(tank.valid(saved,OVER,0,null));
+        saved.pause();saved.resume();assertFalse(tank.valid(saved,OVER,0,null));
+    }
     @Test void queueGapFreezesOnlyTheMissingBranch(){
         var a=start(2,true);var gap=new Event(a,QUEUE_GAP,0,20,null,null,null,new GroundTrail.Motion(1,0,2,0,OVER));
         r.add(gap);assertNull(r.trail.onBelt(1));assertThrows(IllegalArgumentException.class,()->r.add(gap));

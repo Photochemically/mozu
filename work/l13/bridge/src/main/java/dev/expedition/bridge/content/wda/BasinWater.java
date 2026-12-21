@@ -79,7 +79,8 @@ public final class BasinWater {
             this.owner=owner;this.store=store;this.fluid=fluid;this.hand=hand;
             for(int i=0;i<4;i++)before[i]=new View(store.getFluidInTank(i));
         }
-        void accept(int actual){
+        void accept(int actual){accept(actual,false);}
+        void accept(int actual,boolean ie){
             if(actual<=0||actual>1000)return;
             int changed=-1;
             for(int i=0;i<4;i++){
@@ -93,10 +94,10 @@ public final class BasinWater {
             var marks=owner.ready.computeIfAbsent(store,key->new HashMap<>());
             var old=marks.remove(changed);var was=before[changed];
             Lot lot;
-            if(was.amount==0)lot=hand?Lot.hand(fluid):Lot.pipe(fluid,actual);
+            if(was.amount==0)lot=hand?Lot.hand(fluid):ie?Lot.engineering(fluid,actual):Lot.pipe(fluid,actual);
             else{
                 if(old==null||old.live.get()!=was.stack||old.lot.amount()!=was.amount||!old.lot.fluid().equals(was.fluid))return;
-                lot=old.lot.topUp(actual);
+                lot=old.lot.topUp(actual,ie);
             }
             marks.put(changed,new Mark(changed,new WeakReference<>(store.getFluidInTank(changed)),lot));
         }
@@ -104,6 +105,24 @@ public final class BasinWater {
     // The pipe's executed drain is a finite allowance shared by all its
     // destinations. The simulation pass never creates a source or an inlet.
     public static final class Pump {
+        // Identify only the last hop. An IE pump feeding an IE pipe is
+        // counted once, at the actual basin. Never probe a foreign handler.
+        public static int engineering(IFluidHandler target,FluidStack stack,IFluidHandler.FluidAction action){
+            Inlet inlet=null;int limit=0;
+            try{
+                if(action.execute()){
+                    var f=NaturalBuildings.freight();
+                    if(f!=null&&basin(target)){
+                        String fluid=kind(stack);limit=stack.getAmount();
+                        if(fluid!=null)inlet=new Inlet(f.basins.water,target,fluid,false);
+                    }
+                }
+            }catch(RuntimeException|LinkageError ignored){}
+            int n=target.fill(stack,action);
+            if(inlet!=null&&n>0&&n<=limit)try{inlet.accept(n,true);}
+            catch(RuntimeException|LinkageError ignored){}
+            return n;
+        }
         private final BasinWater owner;
         private final String fluid;
         private int remaining;

@@ -80,8 +80,13 @@ if(require.main===module){
       const report=supply(a[0],...set,mode);
       console.log(JSON.stringify(report));assert.deepEqual(report.gaps,[]);
     }
+    const ie=series('engineering');
+    const proof=supply(a[0],...ie,'engineering');
+    console.log(JSON.stringify(proof));assert.deepEqual(proof.gaps,[]);
+    assert(supply(a[0],...ie,'restart').gaps.includes('wrongSuppliers'));
+    assert(supply(a[0],...pump,'engineering').gaps.includes('engineeringNotProven'));
     const sweep=require('./supply-stress.cjs');
-    console.log(JSON.stringify({fluids:sweep.fluids(pump[1]),partial:sweep.deliveries(part[1])}));
+    console.log(JSON.stringify({fluids:sweep.fluids(pump[1]),partial:sweep.deliveries(part[1]),suppliers:sweep.suppliers(ie[1])}));
     assert(supply(a[0],...pump,'unload').gaps.includes('boundary'));
     // Public replay variant only. The native same-session receipt and tank
     // tickets are exercised separately by Java tests, never by editing saves.
@@ -105,6 +110,19 @@ if(require.main===module){
     const invalid=structuredClone(part);
     for(const copy of invalid.slice(1))copy.buildingDiscovery.sideRewards.receipts.at(-2).delivered=[2];
     assert.throws(()=>supply(a[0],...invalid,'hopper'));
+    const cycle=['cycles-paid','cycles-reloaded'].map(p=>JSON.parse(fs.readFileSync(path.join(args[0],p+'.json'),'utf8')));
+    const cycles=require('./cycles.cjs').verify;
+    const result=cycles(a[0],...cycle);
+    assert.deepEqual(result.gaps,[]);assert.deepEqual(result.observed.linked,{OIL:1,HONEY:1});
+    assert.equal(result.observed.coalCans,1);
+    assert.deepEqual(cycles(a[0],...cycle,'wood').gaps,[]);
+    assert.equal(result.observed.linkedPlanks,8);
+    assert.deepEqual(cycles(a[0],...cycle,'bottles').gaps,['needFourBottles']);
+    console.log(JSON.stringify(result));
+    const loose=structuredClone(cycle);
+    for(const copy of loose)for(const row of copy.buildingDiscovery.liquidJournal.rows)delete row.previous;
+    assert.deepEqual(cycles(a[0],...loose).gaps,['needCoalAndCan','needLinkedCycle']);
+    assert.throws(()=>cycles(a[0],cycle[0],loose[1]));
     const fired=['fired-paused','fired-paid','fired-reloaded'].map(p=>JSON.parse(fs.readFileSync(path.join(args[0],p+'.json'),'utf8')));
     const kiln=require('./kiln-check.cjs').verify;
     for(const mode of ['both','slot'])assert.deepEqual(kiln(a[0],...fired,mode).gaps,[]);

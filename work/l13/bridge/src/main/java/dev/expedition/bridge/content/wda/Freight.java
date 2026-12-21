@@ -17,6 +17,7 @@ import static dev.expedition.bridge.content.wda.RewardReceipts.Action.*;
  * search by position for a disappeared stack, or pin a belt/chunk in memory. */
 public final class Freight {
     final ExternalDraw draws=new ExternalDraw();
+    final LiquidLinks liquids=new LiquidLinks();
     final HopperLots lots=new HopperLots();
     final FreightChunks chunks=new FreightChunks();
     final BasinFreight basins=new BasinFreight();
@@ -268,7 +269,7 @@ public final class Freight {
     void endTick(){draws.reset();lots.endTick();basins.endTick();mills.endTick();machines.endTick();copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
     // Weak keys and weak stack/level handles only. During pause these
     // references are visible solely to the server-side controller writer.
-    void pause(){endTick();tickets.clear();chunks.clear();}
+    void pause(){endTick();tickets.clear();chunks.clear();liquids.clear();}
     void stop(){pause();basins.water.clear();lots.clear();machines.clear();rides.clear();}
     private static String host(ServerLevel level){return level.dimension().location().toString();}
 

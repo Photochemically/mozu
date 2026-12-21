@@ -20,7 +20,10 @@ public final class BeltRecovery {
         tag.remove(BeltStamp.KEY);tag.remove(BeltStamp.QUEUED);
         if(!(inventory instanceof Waiting queue))return;
         if(!(belt.getLevel() instanceof ServerLevel level)||belt.isRemoved()||items.size()>256)return;
-        var d=NaturalBuildings.saving(level);if(d==null)return;
+        var d=NaturalBuildings.pendingSave(level,paused==null?null:
+                !paused.pending.isEmpty()?paused.pending.get(0).stamp.run():
+                !paused.gaps.isEmpty()?paused.gaps.get(0).run():null);
+        if(d==null)return;
         try{
             var raw=tag.getCompound("Inventory").getList("Items",Tag.TAG_COMPOUND);
             if(raw.size()!=items.size())return;

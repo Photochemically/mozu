@@ -86,6 +86,35 @@ class FluidBillTest {
         assertThrows(IllegalArgumentException.class,()->new Lot(WATER,250,100,0,150,false));
         assertThrows(IllegalArgumentException.class,()->new Lot(LAVA,200,100,4,120,false));
     }
+    @Test void engineeringSharesRemainInsideThePipeAllowance(){
+        for(int n=1;n<=100;n++){
+            var lot=new Lot(LAVA,900,900,7,0,true).topUp(n,true);
+            if(n<100)lot=lot.topUp(100-n);
+            int manual=0,other=0;
+            for(int i=1;i<=10;i++){
+                assertEquals(lot,Lot.read(lot.save()));var debit=new Dose(lot,100);
+                manual+=debit.manual();other+=debit.engineering();
+                assertTrue(debit.manual()+debit.engineering()<=100);
+                lot=debit.remaining(10+i);
+            }
+            assertNull(lot);assertEquals(n,other);assertEquals(900,manual);
+        }
+        assertThrows(IllegalArgumentException.class,()->new Lot(LAVA,1000,900,1,100,true,50,0));
+    }
+    @Test void previousPipeCannotBeReassignedToAnotherSupplier(){
+        var f=new RewardReceiptTest();var r=f.receipts;
+        int base=LavaUseTest.material(r,f.gift(1),ITEM);
+        var first=blend(Lot.pipe(LAVA,500),Lot.engineering(WATER,600));
+        int id=charge(r,base,base+RewardReceipts.MAX,2,0,first);
+        var left=first.doses().get(0).remaining(id).topUp(60,true);
+        assertFalse(r.trail.unspent(OVER,new Lot(WATER,350,0,id,0,false)));
+        assertTrue(r.trail.unspent(OVER,left));
+        var refill=blend(left,first.doses().get(1).remaining(id).reload());
+        assertEquals(refill,FluidBill.read(refill.save()));
+        int made=charge(r,base,base+RewardReceipts.MAX,0,id,refill);
+        MixPlanTest.collect(r,made,f.player);
+        assertEquals(r.report(),BuildingDiscovery.restore(f.d.checkpoint()).rewards.receipts.report());
+    }
     @Test void wrongLiquidOrRecipeCannotBeInferred(){
         assertThrows(IllegalArgumentException.class,()->blend(Lot.pipe(WATER,400),Lot.hand(WATER)));
         assertThrows(IllegalArgumentException.class,()->new FluidBill(TRIAL,List.of(new Dose(Lot.hand(LAVA),100))));

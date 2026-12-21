@@ -78,10 +78,17 @@ final class BuildingDiscovery {
     final Mode mode;
     private boolean running=true;
     private boolean paused;
+    // Transient boundary. Reattaching machine slots must not invalidate an
+    // unspent first fill saved in the same checkpoint.
+    private int resumedAt=-1;
+    boolean initialFillAtResume(int through){
+        return observing()&&through==resumedAt&&rewards.receipts.onlyRecoverySince(through);
+    }
     boolean balanced;
     int scale;
     // Older experiments have no proof of the identity of individual signed groups.
     // Retain their weaker count check, never fabricate retrospective witnesses.
+    final LiquidJournal liquids=new LiquidJournal();
     boolean witnessed;
     private record Pin(UUID token,String group,int floor,int order,boolean detached,ListTag decisions) {}
     private final Map<String,Pin> pins=new TreeMap<>();
@@ -176,7 +183,7 @@ final class BuildingDiscovery {
     }
     void resume(){
         if(!running || !paused)throw new IllegalStateException("没有可续办的观测");
-        resumes=Math.incrementExact(resumes);freight.stop();paused=false;dirty.run();
+        resumes=Math.incrementExact(resumes);resumedAt=rewards.receipts.size();freight.stop();paused=false;dirty.run();
     }
     BuildingPass pass(){
         if(active==null)throw new IllegalStateException("不在分批核对中");
@@ -361,6 +368,7 @@ final class BuildingDiscovery {
         if(witnessed)out.put("Pins",savePins());
         if(balanced)out.putBoolean("Balanced",true);
         if(scale!=0)out.putInt("Scale",scale);
+        if(!liquids.empty())out.put("LiquidJournal",liquids.save());
         if(!rewards.empty())out.put("SideRewards",rewards.save());
         observed.forEach((k,v)->out.putInt("Native_"+k.name(),v));
         out.putLongArray("Empty",empty);out.put("Rows",rows);
@@ -434,6 +442,9 @@ final class BuildingDiscovery {
         check(d.scale==0 || (d.scale==2 || d.scale==3 || d.scale==4) && d.balanced);
         if(n.contains("Pins"))d.readPins(n.getList("Pins",Tag.TAG_COMPOUND));
         check(!d.balanced || d.witnessed && d.mode==Mode.SETTLE && d.filter.equals("all"));
+        if(n.contains("LiquidJournal")){
+            check(d.witnessed);d.liquids.restore(n.getCompound("LiquidJournal"));
+        }
         if(n.contains("SideRewards"))d.rewards.restore(d,n.getCompound("SideRewards"));
         d.paused=true;
         check(d.checkpoint().equals(n));
@@ -469,6 +480,7 @@ final class BuildingDiscovery {
             if(scale!=0)out.addProperty("scale",scale);
             out.addProperty("decisions",pins.values().stream().mapToInt(p->p.decisions.size()).sum());
         }
+        if(!liquids.empty())out.add("liquidJournal",liquids.report());
         if(!rewards.empty())out.add("sideRewards",rewards.report());
         out.add("batch",progress);
         return out;

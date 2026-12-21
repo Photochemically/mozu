@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-21",
+  "base": "25f38708ed3d28be043e6f64ae40bb3c0e4254db",
+  "scope": "Opt-in B4 paused freight, final inlet attribution, coke byproducts, reusable containers and spout debits",
+  "environment": "Minecraft 1.20.1, Forge 47.4.10, Create 6.0.8, Immersive Engineering 10.2.0-183, JDK 17, offline",
+  "gameStarted": false,
+  "installed": false,
+  "runtimeVerified": false,
+  "productionRewardsChanged": false,
+  "java": {
+    "tasks": [
+      "build",
+      "exportB4Receipts",
+      "verifyB4Receipts",
+      "verifyTechSupplies",
+      "verifyJei"
+    ],
+    "classes": 244,
+    "tests": 1509,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": [
+      "Named and SRG tech supplies, SRG production classes for mod logistics",
+      "IE pump, pipe and barrel final fill redirects, coke oven recipe and canning positions, public state accessors",
+      "Create drain execution, FluidNetwork transfer and spout conversion, one native fillItem delegate",
+      "JEI absent, client, only, server"
+    ],
+    "warnings": "Existing Forge removal warnings in ExpeditionBridge, optional IE targets absent in named-only check"
+  },
+  "jar": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2545222,
+    "sha256": "9312fe8dbc1f2cad4144174c69b42619df977b22ecb17af05100f9cb61f8d68c",
+    "entries": 1251
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "files": 32,
+    "tests": 319,
+    "passed": 319,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "synthetic": {
+    "source": "BalanceReceiptFixture and freight-check.cjs, plus isolated logic tests",
+    "resavesBeforeSelection": 3,
+    "supplier": {
+      "waterIeMb": 500,
+      "lavaIeMb": 10,
+      "lavaHandMb": 190,
+      "returnedBuckets": 1,
+      "total36000": 7200,
+      "source36": 36,
+      "extraCredits": 0,
+      "negativeControl": "Create-only rejected in engineering mode"
+    },
+    "cycles": {
+      "coal": 2,
+      "oilMb": 1000,
+      "coalCans": 1,
+      "standaloneLoops": [
+        "OIL",
+        "HONEY"
+      ],
+      "oakPlanks": 8,
+      "spoutOilMb": 1000,
+      "observationOnly": true,
+      "independentTests": [
+        "One honey bucket yields four bottles in replay",
+        "Missing links, changed dimensions, incompatible liquids, duplicate predecessors and edited logs rejected",
+        "No attribution across an unobserved transfer from oven output slot to drain"
+      ]
+    },
+    "supplyStress": {
+      "script": "work/l13/loot-budget/buildings/supply-stress.cjs",
+      "suppliers": {
+        "trials": 3485,
+        "refused": 600
+      },
+      "fluids": {
+        "trials": 2004,
+        "fractional": 349,
+        "noTopUp": 4
+      },
+      "partial": {
+        "trials": 2016,
+        "rejected": 55
+      }
+    }
+  },
+  "remaining": [
+    "Confirm server startup and repeated saves before selecting paused surveys with real hopper, machine, tank and belt slots",
+    "Live IE inlet order, real chocolate, honey and creosote conversions and residual state on chunk unload",
+    "Not tracing moving buckets, split outlets, partial consumption while pumping, identical fluids across several basin slots or tagged fluids",
+    "No production pricing changes or replacement for isolated multiplayer acceptance"
+  ]
+}

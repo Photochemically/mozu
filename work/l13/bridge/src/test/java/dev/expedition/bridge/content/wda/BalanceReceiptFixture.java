@@ -143,8 +143,10 @@ public final class BalanceReceiptFixture {
         basin(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         freight(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         flow(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
+        cycles(dir,BuildingDiscovery.restore(again.checkpoint()),loaded);
         partial(dir,BuildingDiscovery.restore(again.checkpoint()),loaded);
-        pumped(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
+        pumped(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me,false);
+        pumped(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me,true);
         fired(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         machines(dir,again,loaded,fixture.me,fixture.friend);
         guarded(dir,3);
@@ -293,6 +295,13 @@ public final class BalanceReceiptFixture {
         assertEquals(book.report(),reload.rewards.receipts.report());
         Files.writeString(dir.resolve("flow-reloaded.json"),export(reload,ledger));
     }
+    private static void cycles(Path dir,BuildingDiscovery run,ExteriorLedger ledger) throws IOException {
+        run.reconcile(ledger);run.resume();
+        LiquidJournalTest.sample(run.liquids);
+        Files.writeString(dir.resolve("cycles-paid.json"),export(run,ledger));
+        run.pause();var again=BuildingDiscovery.restore(run.checkpoint());again.reconcile(ledger);
+        Files.writeString(dir.resolve("cycles-reloaded.json"),export(again,ledger));
+    }
     private static void partial(Path dir,BuildingDiscovery run,ExteriorLedger ledger) throws IOException {
         run.reconcile(ledger);run.resume();
         var book=run.rewards.receipts;
@@ -319,7 +328,8 @@ public final class BalanceReceiptFixture {
         assertEquals(book.report(),reloaded.rewards.receipts.report());
         Files.writeString(dir.resolve("partial-reloaded.json"),export(reloaded,ledger));
     }
-    private static void pumped(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID player) throws IOException {
+    private static void pumped(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID player,boolean ie) throws IOException {
+        String prefix=ie?"engineering":"pump";
         run.reconcile(ledger);run.resume();
         var book=run.rewards.receipts;
         String root="minecraft:archaeology/trail_ruins_common",item="minecraft:clay";
@@ -327,7 +337,7 @@ public final class BalanceReceiptFixture {
         int p=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,java.util.UUID.randomUUID()));
         int sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,p,0,null));
         int flint=LavaUseTest.material(book,new RewardReceipts.Ref(sample,0),item);
-        var supply=FluidBillTest.blend(FluidBill.Lot.hand(FluidBill.LAVA),FluidBill.Lot.pipe(FluidBill.WATER,600));
+        var supply=FluidBillTest.blend(FluidBill.Lot.hand(FluidBill.LAVA),ie?FluidBill.Lot.engineering(FluidBill.WATER,600):FluidBill.Lot.pipe(FluidBill.WATER,600));
         int made=FluidBillTest.charge(book,flint,flint+RewardReceipts.MAX,2,0,supply);
         var lava=supply.doses().get(0).remaining(made);
         var water=supply.doses().get(1).remaining(made);
@@ -335,17 +345,17 @@ public final class BalanceReceiptFixture {
         var other=new TankRecovery.Stamp(run.id,run.epoch(),run.host,0,3,book.size(),water);
         run.pause();
         var next=BuildingDiscovery.restore(run.checkpoint());next.reconcile(ledger);
-        Files.writeString(dir.resolve("pump-paused.json"),export(next,ledger));
+        Files.writeString(dir.resolve(prefix+"-paused.json"),export(next,ledger));
         next.resume();book=next.rewards.receipts;
         assertTrue(ticket.valid(next,run.host,0,null)&&other.valid(next,run.host,0,null));
         int a=FluidBillTest.attach(book,flint,true),b=FluidBillTest.attach(book,flint+RewardReceipts.MAX,true);
         int c=FluidBillTest.attach(book,made,true);
-        int out=FluidBillTest.charge(book,a,b,0,c,FluidBillTest.blend(lava.reload().topUp(100),water.reload()));
+        int out=FluidBillTest.charge(book,a,b,0,c,FluidBillTest.blend(lava.reload().topUp(100,ie),water.reload()));
         MixPlanTest.collect(book,out,player);
-        Files.writeString(dir.resolve("pump-paid.json"),export(next,ledger));
+        Files.writeString(dir.resolve(prefix+"-paid.json"),export(next,ledger));
         next.pause();var reloaded=BuildingDiscovery.restore(next.checkpoint());reloaded.reconcile(ledger);
         assertEquals(book.report(),reloaded.rewards.receipts.report());
-        Files.writeString(dir.resolve("pump-reloaded.json"),export(reloaded,ledger));
+        Files.writeString(dir.resolve(prefix+"-reloaded.json"),export(reloaded,ledger));
     }
     private static void fired(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID player) throws IOException {
         run.reconcile(ledger);run.resume();

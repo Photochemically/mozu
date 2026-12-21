@@ -667,3 +667,25 @@ test('管道纯岩浆从半罐开始，旧版手倒凭证不能消费新管道�
   const g=replay(f).result.ground;
   assert.deepEqual([g.supply.pipeUsed,g.supply.pipeIn,g.fluid.buckets,g.fluid.pending36000],[200,561,0,7200]);
 });
+
+function alternating(){
+  const f=dualRun(),a=f.receipts[7].supply.doses,b=f.receipts[8].supply.doses;
+  Object.assign(a[1],{ieBefore:600,ieIn:600,ieUsed:250});
+  Object.assign(b[0],{ieBefore:350,ieIn:0,ieUsed:250});
+  Object.assign(b[1],{ieBefore:40,ieIn:40,ieUsed:4});
+  return f;
+}
+test('IE 是管道份额的子集，不重复计料或凭空返桶',()=>{
+  const r=replay(alternating()).result,g=r.ground;
+  assert.deepEqual([g.supply.ieIn,g.supply.ieUsed,g.supply.pipeUsed,g.supply.handUsed],[640,504,510,190]);
+  assert.equal(g.fluid.player36000,7200);assert.equal(g.fluid.buckets,1);
+  assert.equal(r.known36,replay(dualRun()).result.known36);
+});
+test('沉浸工程余量不能改写来源、倒扣或凭空接入',()=>{
+  for(const change of [
+    a=>a[0].ieBefore--,a=>a[0].ieUsed--,a=>a[1].ieUsed++,a=>a[1].ieIn++,
+    a=>a[1].ieIn=-1,a=>a[1].ieBefore=101,a=>delete a[0].ieBefore,a=>a[1].ieIn=0.5
+  ]){
+    const f=alternating();change(f.receipts[8].supply.doses);assert.throws(()=>replay(f));
+  }
+});

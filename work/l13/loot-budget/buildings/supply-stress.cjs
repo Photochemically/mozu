@@ -79,4 +79,38 @@ function deliveries(snapshot){
   }
   return {trials,rejected};
 }
-module.exports={fluids,deliveries};
+// Keep the physical receipts and prices fixed while varying which last hop
+// delivered water and which delivered the lava top-up. Derive shares from
+// the complementary Create fraction, independently of ground.cjs.
+function suppliers(snapshot){
+  const {host,sideRewards}=snapshot.buildingDiscovery;
+  const f=structuredClone(sideRewards),ref=replay(sideRewards,host).result;
+  const doses=f.receipts.filter(e=>e.supply?.recipe==='expedition_test:b4/trace_blend').slice(-2);
+  const liquid=(n,k)=>doses[n].supply.doses.find(d=>d.fluid==='minecraft:'+k);
+  const a=liquid(0,'water'),b=liquid(1,'water'),c=liquid(1,'lava');
+  assert.deepEqual([a.before,b.before,c.pipedIn,c.pipeUsed],[600,350,100,10]);
+  function apply(row,before,add,total){
+    const used=row.pipeUsed-Math.ceil(row.pipeUsed*(total-before)/total);
+    if(before)Object.assign(row,{ieBefore:before,ieIn:add,ieUsed:used});
+    else {delete row.ieBefore;delete row.ieIn;delete row.ieUsed;}
+    return before-used;
+  }
+  let trials=0,refused=0;
+  for(let water=0;water<=600;water++)for(let lava=0;lava<=100;lava++){
+    if(![0,1,300,599,600].includes(water)&&![0,1,50,99,100].includes(lava))continue;
+    const carry=apply(a,water,water,600);
+    const left=apply(b,carry,0,350)+apply(c,lava,lava,100);
+    const {ground,known36}=replay(f,host).result;
+    assert.equal(ground.supply.ieIn,water+lava);
+    assert.equal(ground.supply.ieUsed+left,ground.supply.ieIn);
+    assert.equal(ground.supply.pipeUsed,510);assert.equal(ground.supply.handUsed,190);
+    assert.equal(known36,ref.known36);assert.deepEqual(ground.fluid,ref.ground.fluid);
+    trials++;
+    if(lava===50&&carry>0){
+      apply(b,carry-1,0,350);
+      assert.throws(()=>replay(f,host));refused++;
+    }
+  }
+  return {trials,refused};
+}
+module.exports={fluids,deliveries,suppliers};

@@ -182,17 +182,17 @@ final class GroundTrail {
         return g;
     }
     // Only one later recipe can spend the balance of a witnessed bucket.
-    private record Remainder(String host,int amount,int hand){}
+    private record Remainder(String host,int amount,int hand,int engineering){}
     private record Tank(int event,String fluid){}
     private final Map<Tank,Remainder> stock=new HashMap<>();
     boolean unspent(String host,FluidBill.Lot lot){
-        return lot.previous()==0||new Remainder(host,lot.amount()-lot.added(),lot.hand())
+        return lot.previous()==0||new Remainder(host,lot.amount()-lot.added(),lot.hand(),lot.ie()-lot.ieAdded())
                 .equals(stock.get(new Tank(lot.previous(),lot.fluid())));
     }
     private void post(String host,int event,FluidBill.Dose debit){
         var l=debit.lot();
         stock.remove(new Tank(l.previous(),l.fluid()));
-        if(debit.left()>0)stock.put(new Tank(event,l.fluid()),new Remainder(host,debit.left(),l.hand()-debit.manual()));
+        if(debit.left()>0)stock.put(new Tank(event,l.fluid()),new Remainder(host,debit.left(),l.hand()-debit.manual(),l.ie()-debit.engineering()));
     }
     private void mix(Event e,Ground anchor){
         var plan=MixPlan.read(e.identity());var m=e.motion();

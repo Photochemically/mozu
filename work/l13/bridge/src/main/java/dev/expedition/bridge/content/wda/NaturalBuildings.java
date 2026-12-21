@@ -73,7 +73,27 @@ public final class NaturalBuildings {
         var s=current;
         return s!=null && s.level.getServer()==server?s.run.report():null;
     }
+    // Keep deserialized, paused journals available to native save hooks before
+    // the operator selects one. Never attach a session or run discovery here.
+    private record Parked(MinecraftServer server,List<BuildingDiscovery> runs){}
+    private static volatile Parked parked;
+    @SubscribeEvent public void started(net.minecraftforge.event.server.ServerStartedEvent event){
+        var server=event.getServer();
+        var root=server.getWorldPath(LevelResource.ROOT);
+        try{DevelopmentWorldGate.require(root);}catch(java.io.IOException|RuntimeException absent){return;}
+        var surveys=new java.util.ArrayList<BuildingDiscovery>();
+        for(var level:server.getAllLevels())try{
+            if(!Cargo.vanilla(level.dimension().location().toString()))continue;
+            var file=net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(),root)
+                    .resolve("data").resolve(DiscoveryJournal.NAME+".dat");
+            if(!java.nio.file.Files.isRegularFile(file,java.nio.file.LinkOption.NOFOLLOW_LINKS))continue;
+            var db=DiscoveryJournal.open(level,false);var run=db==null?null:db.unfinished();
+            if(run!=null&&run.witnessed&&run.paused())surveys.add(run);
+        }catch(RuntimeException|LinkageError invalid){/* never repair or replace an unreadable journal */}
+        if(!surveys.isEmpty())parked=new Parked(server,List.copyOf(surveys));
+    }
     @SubscribeEvent public void stopped(ServerStoppedEvent event){
+        var p=parked;if(p!=null&&p.server==event.getServer())parked=null;
         var s=current;
         if(s!=null && s.level.getServer()==event.getServer())current=null;
     }
@@ -147,6 +167,22 @@ public final class NaturalBuildings {
         var s=current;
         return s!=null && level.getServer()==s.level.getServer() && level.getServer().isSameThread()
                 && s.run.running() && Cargo.vanilla(level.dimension().location().toString())?s.run:null;
+    }
+    static BuildingDiscovery pendingSave(ServerLevel level,String run){
+        var d=saving(level);
+        if(run==null||d!=null&&d.id.equals(run))return d;
+        var p=parked;
+        if(p==null||p.server!=level.getServer()||!p.server.isSameThread()
+                ||!Cargo.vanilla(level.dimension().location().toString()))return null;
+        return pausedForSave(p.runs,run);
+    }
+    static BuildingDiscovery pausedForSave(List<BuildingDiscovery> runs,String run){
+        BuildingDiscovery found=null;
+        for(var candidate:runs)if(candidate.id.equals(run)){
+            if(found!=null||!candidate.running()||!candidate.paused()||!candidate.witnessed)return null;
+            found=candidate;
+        }
+        return found;
     }
     static BuildingDiscovery tracking(ServerLevel level){
         var s=current;

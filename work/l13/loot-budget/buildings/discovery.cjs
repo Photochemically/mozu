@@ -6,6 +6,7 @@ const filters=new Set(['all','city','rail','room',...Object.keys(policy.families
 const failures=['CHANGED','UNSUPPORTED','CONFLICT','LIMIT','ERROR','expired'];
 const counters=['NO_EVIDENCE','UNLOADED','NOT_READY','chunks','rejectedChunks','sites','pending','attempts','retries','abandoned','groups','registered',...failures];
 const side=require('./side.cjs');
+const cycles=require('./cycles.cjs');
 const nativeRoots={PYRAMID:'desert',WELL:'',OCEAN_COLD:'ocean',OCEAN_WARM:'ocean',TRAIL_COMMON:'',TRAIL_RARE:'',TEMPLE:'jungle'};
 function batch(d){
   const p=d.batch;
@@ -30,7 +31,7 @@ function batch(d){
 }
 function validate(d){
   assert(d && typeof d==='object' && !Array.isArray(d));
-  assert.deepEqual(Object.keys(d).sort(),[...counters,...(d.scale?['scale']:[]),...(d.witnessed?['witnessed']:[]),...(d.balanced?['balanced','decisions']:[]),...(Object.hasOwn(d,'sideRewards')?['sideRewards']:[]),...(Object.hasOwn(d,'batch')?['batch']:[]),'run','host','mode','running','stopped','filter'].sort());
+  assert.deepEqual(Object.keys(d).sort(),[...counters,...(d.scale?['scale']:[]),...(d.witnessed?['witnessed']:[]),...(d.balanced?['balanced','decisions']:[]),...(Object.hasOwn(d,'liquidJournal')?['liquidJournal']:[]),...(Object.hasOwn(d,'sideRewards')?['sideRewards']:[]),...(Object.hasOwn(d,'batch')?['batch']:[]),'run','host','mode','running','stopped','filter'].sort());
   assert(typeof d.run==='string' && /^[a-f0-9]{16}$/.test(d.run));
   assert(['minecraft:overworld','minecraft:the_nether','minecraft:the_end'].includes(d.host));
   assert(['SURVEY','SETTLE'].includes(d.mode));
@@ -72,6 +73,9 @@ function summarize(snapshot,groups){
   if(!active && !sessions.size && !Object.hasOwn(snapshot,'exteriorIntegrity'))return;
   const out={batches:[...sessions.values()]};
   if(active){
+    if(Object.hasOwn(d,'liquidJournal')){
+      assert(d.witnessed);out.liquids=cycles.summary(d.liquidJournal);
+    }
     if(Object.hasOwn(d,'sideRewards'))out.rewards=side.summary(d);
     const batch=sessions.get(d.run);
     if(batch)assert(batch.host===d.host && batch.mode===d.mode,'自动登记与当前账本矛盾');
@@ -82,7 +86,7 @@ function summarize(snapshot,groups){
     const missingGroups=d.groups-(batch?.groups??0),missingSites=d.registered-(batch?.sites??0);
     assert(missingGroups>=0 && missingGroups<=missingSites && missingSites<=256*missingGroups,'本轮签发量与账本不符');
     // A whole PENDING group may have been explicitly cancelled. Never count it as delivered.
-    out.session={...d,missingGroups,missingSites,needsReview:!!(out.rewards?.skipped||out.rewards?.rejected||out.rewards?.altered||missingGroups||d.ERROR||d.rejectedChunks||d.LIMIT)};
+    out.session={...d,missingGroups,missingSites,needsReview:!!(out.liquids?.limited||out.rewards?.skipped||out.rewards?.rejected||out.rewards?.altered||missingGroups||d.ERROR||d.rejectedChunks||d.LIMIT)};
   }
   Object.assign(out,require('./receipts.cjs').inspect(snapshot));
   if(out.session&&(out.integrity?.issues.length||out.arrivals?.review||out.arrivals?.refused||out.arrivals?.unknown||out.arrivals?.ground?.unpricedDevice||out.personal?.reserved36))
@@ -92,6 +96,7 @@ function summarize(snapshot,groups){
 function transition(a,b){
   if(!a || !b || a.run!==b.run)return;
   side.transition(a,b);
+  cycles.transition(a,b);
   if(!a.running)assert.deepEqual(b,a,'已停的自动观测仍有进展');
   if(a.balanced)assert(b.decisions>=a.decisions);
   for(const k of ['host','mode','filter','witnessed','balanced','scale'])assert.equal(a[k],b[k]);

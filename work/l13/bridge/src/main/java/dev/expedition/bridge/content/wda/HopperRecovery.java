@@ -51,7 +51,8 @@ public final class HopperRecovery {
     public void retain(HopperBlockEntity h,CompoundTag tag){
         if(tag.contains(HopperStamp.KEY)||tag.contains("LootTable")||h.isRemoved()
                 ||!(h.getLevel() instanceof ServerLevel l))return;
-        var d=NaturalBuildings.saving(l);if(d==null||d.observing())return;
+        if(pending.isEmpty())return;
+        var d=NaturalBuildings.pendingSave(l,pending.get(0).proof.run());if(d==null||d.observing())return;
         try{
             var list=new ListTag();
             for(var row:pending){

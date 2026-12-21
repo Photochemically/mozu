@@ -44,7 +44,9 @@ public final class MachineRecovery {
     public static void write(BlockEntity tile,CompoundTag n,MachineRecovery paused){
         n.remove(MachineStamp.KEY);
         if(!(tile.getLevel() instanceof ServerLevel l)||tile.isRemoved())return;
-        var d=NaturalBuildings.saving(l);if(d==null)return;
+        var d=NaturalBuildings.pendingSave(l,paused==null||paused.waiting.isEmpty()?null:
+                paused.waiting.get(0).stamp.ticket().run());
+        if(d==null)return;
         try{
             var result=new ListTag();var r=d.rewards.receipts;
             var buffers=buffers(tile);

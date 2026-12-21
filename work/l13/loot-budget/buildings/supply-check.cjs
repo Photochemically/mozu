@@ -7,7 +7,7 @@ const {trace}=require('./route.cjs');
 // Keep per-run observations separate. An unrelated delivery or a second
 // machine resuming somewhere else is never proof of this recipe's inputs.
 function verify(a,b,c,d,mode){
-  assert(['hopper','restart','unload'].includes(mode),'选择 hopper、restart 或 unload');
+  assert(['hopper','restart','unload','engineering'].includes(mode),'选择 hopper、restart、unload 或 engineering');
   const [start,parked,paid,last]=[a,b,c,d].map(x=>x.buildingDiscovery),gaps=new Set();
   assert([start,parked,paid,last].every(x=>x?.witnessed&&x.run===start.run&&x.host===start.host&&x.batch),'需要同一调查的完整快照');
   for(const pair of [[a,b],[b,c],[c,d]]){
@@ -53,6 +53,8 @@ function verify(a,b,c,d,mode){
     if(lava.returned!=='minecraft:bucket'||water.pipedIn!==water.before||water.before<500||
         !back.restored||!other.restored||back.pipedIn!==100||other.pipedIn!==0||
         back.previous!==one.motion.into||other.previous!==one.motion.into)gaps.add('missingTankWitness');
+    if(mode==='engineering'&&(water.ieIn!==water.before||water.ieUsed!==250||other.ieUsed!==250
+        ||back.ieIn!==100||back.ieUsed!==10))gaps.add('engineeringNotProven');
     const renewed=id=>restored.find(p=>p.motion.from===id)?.motion.into;
     if(one.products[0].prior||!two.products[0].prior||two.products[0].prior!==renewed(one.motion.into)
         ||one.inputs.length!==two.inputs.length||
@@ -70,7 +72,9 @@ function verify(a,b,c,d,mode){
       ||g.fluid.spent36000-o.fluid.spent36000!==7200||g.fluid.player36000-o.fluid.player36000!==7200
       ||g.fluid.buckets-o.fluid.buckets!==1||g.waterMb-o.waterMb!==500||g.returnedBuckets!==o.returnedBuckets
       ||g.supply.pipeUsed-o.supply.pipeUsed!==510||g.supply.handUsed-o.supply.handUsed!==190)gaps.add('incorrectTotals');
-  return {mode,volumes,gaps:[...gaps]};
+  const ieUsed=g.supply.ieUsed-o.supply.ieUsed;
+  if(mode==='engineering'?ieUsed!==510:ieUsed!==0)gaps.add('wrongSuppliers');
+  return {mode,volumes,ieUsed,gaps:[...gaps]};
 }
 if(require.main===module)try{
   const [mode,...paths]=process.argv.slice(2);

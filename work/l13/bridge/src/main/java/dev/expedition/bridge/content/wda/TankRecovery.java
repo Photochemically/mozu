@@ -40,7 +40,7 @@ public final class TankRecovery {
             if(!d.observing()||!run.equals(d.id)||!host.equals(dimension)||pos!=block
                     ||book.size()<through||!book.trail.unspent(host,lot))return false;
             if(epoch==d.epoch())return d.freight.chunks.claim(host,pos,chunk,KEY,save());
-            return epoch+1==d.epoch()&&(lot.previous()>0||through==book.size());
+            return epoch+1==d.epoch()&&(lot.previous()>0||d.initialFillAtResume(through));
         }
     }
     private record Row(Stamp stamp,BasinWater.Mark mark){}
@@ -50,7 +50,9 @@ public final class TankRecovery {
         if(!(tile instanceof BasinFreight.Slots b))return;
         n.remove(KEY);
         if(tile.isRemoved()||!(tile.getLevel() instanceof ServerLevel l))return;
-        var d=NaturalBuildings.saving(l);if(d==null)return;
+        var d=NaturalBuildings.pendingSave(l,waiting==null||waiting.rows.isEmpty()?null:
+                waiting.rows.get(0).stamp.run());
+        if(d==null)return;
         try{
             String host=l.dimension().location().toString();long pos=tile.getBlockPos().asLong();
             var store=b.expedition$fluids();if(!BasinWater.basin(store))return;
@@ -66,6 +68,7 @@ public final class TankRecovery {
                 for(var row:waiting.rows){
                     var s=row.stamp;
                     if(s.run.equals(d.id)&&s.epoch==d.epoch()&&s.host.equals(host)&&s.pos==pos
+                            &&s.through<=d.rewards.receipts.size()&&d.rewards.receipts.trail.unspent(host,s.lot)
                             &&s.matches(n)&&row.mark.matches(store))data.add(s.save());
                 }
             }

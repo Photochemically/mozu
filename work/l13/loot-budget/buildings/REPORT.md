@@ -82,6 +82,38 @@
 
 可在有支撑的空位用 `/setblock ~2 ~ ~ minecraft:suspicious_gravel{LootTable:"minecraft:archaeology/trail_ruins_common",LootTableSeed:92L} keep`。按原版单次抽取预测，小麦可试 92、93、95，黏土可试 16、17。以[原件核查](machines.test.cjs)和实际掉落为准，抽取或路由不符时记录缺样。
 
+<a id="liquid-loops"></a>
+## 沉浸工程供液、回收桶瓶和未选回调查时存盘
+
+2026-12-21，基线 `25f3870`。只在带开发标记的隔离世界主动开调查。处理器沿用原版或模组自身的执行结果。桥接不灌液、不改容器，不替玩家补发或扣费。以下均待真实机器合测。
+
+### 供液及再次存盘
+
+- [沉浸工程的泵](../../bridge/src/main/java/dev/expedition/bridge/mixin/EngineeringPumpSupplyMixin.java)、[管道](../../bridge/src/main/java/dev/expedition/bridge/mixin/EngineeringPipeSupplyMixin.java)和[储液桶](../../bridge/src/main/java/dev/expedition/bridge/mixin/EngineeringBarrelSupplyMixin.java)只在实际向搅拌盆输入槽注入无标签水、岩浆时建立记录。跳过探测，保留实际调用及返回值。泵经管道入盆只记末端一次。中转后由机械动力泵入盆，按机械动力计。未证明上游液源或玩家身份。
+- `ieBefore`、`ieIn`、`ieUsed` 分别为扣料前沉浸工程的份额、上次加工后新增量和本次实耗，均含在管道份额内。先分手倒与管道，再在管道实耗内按沉浸工程占比向下取整，余数留槽。沉浸工程份额为零时省略字段，旧报告照常读取。槽位和前次余量同时复核，缺少来源时不猜。两锅 500 mB 水和 200 mB 岩浆的试验中，若 500 mB 水与 10 mB 岩浆来自沉浸工程，实耗合计仍为 700 mB。
+- [启动时](../../bridge/src/main/java/dev/expedition/bridge/content/wda/NaturalBuildings.java)仅在开发标记有效时查找三维度已有的调查文件。保留暂停记录用于机器存盘，不创建调查文件、选择会话或自行续办。按同一服务器、唯一批次、原维度、位置、轮次、原槽及实物复查传送带、原版漏斗、机器和余液。变动或读不出的凭据不用于认领。暂停不会冻结机器。离线测试经过三次调查存取，尚需核对真实区块的保存次序。
+- 首次加工前的输入液槽与原料可同时回载。只有保存时的收据进度与明确续办的起点一致，且此后只有允许的重连动作，才接受该首罐。已用过的余液继续按前一次加工记录核销。重启时已提交的记录可恢复。旧版桥接不能保证读取新增字段，切换前保留隔离存档副本。
+
+### 副产物与可循环容器
+
+[焦炉](../../bridge/src/main/java/dev/expedition/bridge/content/wda/OvenWitness.java)分别围住配方结算和自动装桶调用，按入料减少一、产物增加一及同一油槽的差额核实。即使同刻装桶也记录两步。[分液池和注液器](../../bridge/src/main/java/dev/expedition/bridge/content/wda/LiquidLinks.java)观察空容器、成品及实收实扣，要求物品和液体种类相符。
+
+| 记录 | 实体变化 | 计量边界 |
+| --- | --- | --- |
+| `COKE` | 一份煤、煤块或原木转为焦煤、焦煤块或木炭，同时产杂酚油 500、5,000 或 250 mB | 单列固体与油。仅从空槽开始、连续有证据的煤炭来源可折算已装桶油量 |
+| `CAN` | 焦炉槽 2 消耗空桶，槽 3 得到杂酚油桶，罐内减少 1,000 mB | 取走的油是已有副产物的一部分，不再加一笔收益 |
+| `EMPTY`、`FILL` | 水、岩浆、杂酚油、植物油、乙醇、生物柴油、蜂蜜、巧克力按每桶 1,000 mB，蜂蜜和建筑工人茶按每瓶 250 mB | 分开统计返空和用空。连续供液到注液器后，同容器回灌、蜂蜜桶转四瓶均可追踪。空容器的实物身份不跨设备推定 |
+| `TREAT` | 每块原版橡木板实耗 125 mB 杂酚油，得到一块水平防腐木板 | 仅测试这一种有估价的木板。连续八次才算一整桶。取自[独立估算](fluids.json)的三种每块成本为 9、18、27 个 1/36 点，不并入焦炉产值或个人收入 |
+
+[公开记录](../../bridge/src/main/java/dev/expedition/bridge/content/wda/LiquidJournal.java)在 `buildingDiscovery.liquidJournal` 中列出动作、路线、所在维度、槽内前后量和可选的前次序号。最多 2,048 行，溢出会标记 `limited` 并提示复查。没有记录则省略。相同液体、相同数量本身不能证明货源。液体从空槽接收、机械动力实际抽取到单一目标、到量后才开始加工，才可以连续核验。多次小额输送必须能核对原液与剩余数量。先消耗再补满、分流多台、混入其他来源或跨暂停丢失运行时关联时，后续单机动作可以保留，不能以此证明完整链路。已完成的记录随调查保存。没有追踪满桶从焦炉物品槽到分液池的搬运，也没有给旧存油、标签药液和未核价副产物定价。
+
+### 合并到下一次隔离验收
+
+1. **未选回即再次保存**。复用[下方重进组](#pump-supply)。在第一锅完成后停机并暂停，保存退出。重进并加载机器所在区块，全程不发调查命令，仍停机，直接保存退出。再次重进后才用 `/expedition test building auto status` 选回原调查，确认仍暂停，导出 B。之后按原步骤明确续办并完成 C、D。可将这一步放入漏斗组。另测首次加工前即暂停的对照时，检查首罐、物品槽及第一锅实耗，不能用两锅中断的脚本替代这一观察。
+2. **沉浸工程组**。沿用重进组四份快照和独立配方。水与第二锅前补入的 100 mB 岩浆均由沉浸工程末端直接送入，首桶岩浆仍手倒。完成后运行 `node supply-check.cjs engineering A.json B.json C.json D.json`，要求 `ieUsed=510` 且 `gaps` 为空。原机械动力组应为 0，不接受混用对照。
+3. **焦炉与回灌**。另开 `/expedition test building auto survey`，停用专用配方。用 `/expedition audit snapshot` 导出 A。空焦炉烧两份煤，容器输入放一个空桶，观察两份焦煤和一桶油。将油桶单独送入空分液池，机械动力泵直连空注液器，仅一个出口。等全桶输完再送一个空桶，确认分液池退桶、注液器产出满桶。导出 B，正常存退，重进后用 `auto status` 选回，保持暂停，导出 C。执行 `node cycles.cjs A.json B.json C.json both`。这三份快照与供液四份对照分开。`both` 只要求焦炉装桶与一次有证据的同种回灌，两个独立观察不能证明中间搬运。可只验 `oven` 或 `loop`。
+4. **可选分次加工**。在同一调查导出 B 前，用独立的空设备再泵一桶杂酚油并送八块橡木板，或泵一桶蜂蜜并送四个玻璃瓶。先泵满再逐份加工。对同一组三份快照分别执行 `node cycles.cjs A.json B.json C.json wood` 或末参数 `bottles`。核对余液为零、实物数正确、退出码 0 且 `gaps` 为空。所有模式都要求重载后记录不变。中途换罐、使用观察前已有的液体应无法证明完整来源。超限、路径不明或漏记均保留复查。
+
 <a id="pump-supply"></a>
 ## 部分分送、机械泵供液和余液恢复
 
@@ -92,7 +124,7 @@
 | 原版方块漏斗已向箱子送出部分货物 | [分送记录](../../bridge/src/main/java/dev/expedition/bridge/content/wda/HopperLots.java)按首次接收顺序记录每个目标的已收数量。最多 8 个可直接核实的目标。已送总数加原槽余量必须与同批货物及混装普通物资的总数相符。多笔收据按组恢复。单张独立回带凭据不能再算作箱子已收。 |
 | 收货方较晚加载 | 调查中首次需要记录部分交付时，桥接在接收容器的 Forge 持久数据中保存随机标记。漏斗另存原位置、该标记和最后一次核对的同物品数量，均不进公开快照。回载核对原槽实物和各接收方。邻区未加载时最多延后 200 次恢复检查，不强载区块，也不阻塞原版物流。重放、目标被替换、数量变化或投递证据不足时不认领。 |
 | 分送完成 | [槽位凭据](../../bridge/src/main/java/dev/expedition/bridge/content/wda/HopperStamp.java)在 `RESLOT.delivered` 中公开各处已收件数，后续记录不得倒退或转移旧份额。整槽排完才出 `DRAIN`。只收一箱时省略 `targets`。普通物资不变成奖励，同一张设备收据不重复入账。 |
-| 自动供液 | [泵送观测](../../bridge/src/main/java/dev/expedition/bridge/mixin/PumpSupplyPathMixin.java)只观察 Create 6.0.8 的 `FluidNetwork.tick`。模拟不入账。实抽额度由各出口共享。按每次实际接收量扣减，只有核实同一处理器里单个输入槽的增量，才建立来源。外部接口第 0、1 槽是输出，2、3 槽是输入。额外管网、同液多槽、带标签液体或无法解释的旧液不猜来源。 |
+| 自动供液 | [泵送观测](../../bridge/src/main/java/dev/expedition/bridge/mixin/PumpSupplyPathMixin.java)观察 Create 6.0.8 的 `FluidNetwork.tick`。沉浸工程末端见[新增对照](#liquid-loops)。模拟不入账。实抽额度由各出口共享。按每次实际接收量扣减，只有核实同一处理器里单个输入槽的增量，才建立来源。外部接口第 0、1 槽是输出，2、3 槽是输入。额外管网、同液多槽、带标签液体或无法解释的旧液不猜来源。 |
 | 混合及计费 | [逐液记录](../../bridge/src/main/java/dev/expedition/bridge/content/wda/FluidBill.java)区分水、岩浆，两种液体在不同输入槽核算。生存手倒整桶入空槽有返桶证据，泵送不返桶。管道可分次灌入或给已观测的同液余量补充。实耗中手倒量取 `floor(本次实耗 × 槽内手倒量 / 槽内总量)`，余下归管道。整除余数留在后续库存。每 mB 岩浆计 36/36,000 点，水沿用本情景零净成本，按加工产物实际交付转移成本，不改变战利品原价。 |
 | 跨卸载及存档重进 | [余液凭据](../../bridge/src/main/java/dev/expedition/bridge/content/wda/TankRecovery.java)比对调查批次、维度、原位置、输入槽、原生 `InputTanks`、当前流体对象及账本余额。按上次加工编号与液种独立核销。两种液体可共用一个上次编号，各自只能续用一次。同局还须核验[卸载和新加载的区块](#recovery-lava)。跨重启只认下一次明确续办。暂停中重复保存须仍是读入的同一物资，不能拿同名替代物续账。 |
 
@@ -100,13 +132,13 @@
 
 ### 下次低频合测
 
-三组分别启动隔离调查，不能把不同批次或模式的快照拼接。先停机，清空无关物资，远离常驻加载区。每组在原维度执行 `/expedition test building auto survey`，用 `/expedition audit snapshot` 导出 A。B 为中断，C 为实收，D 均在 C 后正常保存退出再重进、保持暂停且不碰货物时导出。每次重新进入世界后，先立即在原维度用 `/expedition test building auto status` 选回原调查，确认 `batch.paused=true` 再导出或再次存退。刚重启时服务端尚未选中调查，不能保证选择前的再次存盘保留私人凭据。初次加工前跨重启的液体还须满足账本进度未改变，不能套用已有加工余量的结论。在 [supply-check.cjs](supply-check.cjs) 所在目录运行 `node supply-check.cjs MODE A.json B.json C.json D.json`，将 MODE 和路径替换为本组实值。要求退出码 0 且 `gaps` 为空。D 导出并核验后，若要在同一世界另起一组，先确认没有其他未完成任务，再用 `/expedition test building auto stop` 结束本组。停止会放弃尚未登记的候选，不能用来代替暂停。
+三组分别启动隔离调查，不能把不同批次或模式的快照拼接。先停机，清空无关物资，远离常驻加载区。每组在原维度执行 `/expedition test building auto survey`，用 `/expedition audit snapshot` 导出 A。B 为中断，C 为实收，D 均在 C 后正常保存退出再重进、保持暂停且不碰货物时导出。每次重新进入世界后，先立即在原维度用 `/expedition test building auto status` 选回原调查，确认 `batch.paused=true` 再导出或再次存退。[未选回即再次存盘](#liquid-loops)对照例外，该组先停机再多存退一次，随后才选回。首罐回载只允许同批物资重连，不能穿插别的实收。在 [supply-check.cjs](supply-check.cjs) 所在目录运行 `node supply-check.cjs MODE A.json B.json C.json D.json`，将 MODE 和路径替换为本组实值。要求退出码 0 且 `gaps` 为空。D 导出并核验后，若要在同一世界另起一组，先确认没有其他未完成任务，再用 `/expedition test building auto stop` 结束本组。停止会放弃尚未登记的候选，不能用来代替暂停。
 
 1. **漏斗组 `hopper`**。先把两块普通黏土放进原版方块漏斗同一槽，出料侧先放实心方块防止先吐货。按[机械锯样本](#split)的考古方法让一块真实奖励黏土直接落进漏斗。确认同槽共三块后锁住，出料侧换空木桶，短暂解锁只送一块便重新锁住。应为桶一、漏斗二。执行 `/expedition test building auto pause`，保存退出再进入，暂停中导出 B。保持锁定，执行 `/expedition test building auto resume confirm`，等两边加载完毕再解锁。送完余下两块后导出 C。期望 `delivered=[1]`、恢复余量 2，单桶最后共三块，普通货 2、设备收入仅 1 点、玩家无新增。多箱回放另验两处收货分别为 1 和 2。负例用新调查替换收货桶，即使同位置同数量也不能判为原目标。
 2. **双液重进组 `restart`**。只在可丢弃世界启用 [lava-pack](lava-pack/pack.mcmeta) 和 [pump-pack](pump-pack/pack.mcmeta)，停用 `split-pack`。沿用[锯出两份石材原料的布置](#recovery-lava)，把压机换成动力搅拌器，无侧出料或下方抽取。供液管道分开，液源和搅拌器分别可停机。导出 A 后生存手倒一桶岩浆入空盆，核对返桶。机械泵向另一槽送水 500 到 1,000 mB 后停泵。用真实考古黏土锯出四份燧石和两份沙砾直接落盆。只完成一次[混合配方](pump-pack/data/expedition_test/recipes/b4/trace_blend.json)就停机，留两份燧石、一份沙砾和一份成品。若已连续完成两次，重新取样。照漏斗组暂停、退出、重进、导出 B，可再做一次暂停保存重进。明确续办，等机器区块恢复运行，再用机械泵补入 100 mB 岩浆到满并停泵。水不再补充。第二锅完成后空手一次取走两份安山岩，导出 C。期望两种余液和三个物品槽全部续接，第二锅岩浆手倒占 90 mB、泵送占 10 mB。两锅共消耗水 500 mB、返一只空桶，原价共 1 点、另列加工投入 0.2 点。
 3. **同局卸载组 `unload`**。另起双液调查。第一锅停机后保持调查运行并导出 B，不执行暂停或续办。所有玩家离开并让机器区块自然卸载，回来后等机器开始运行，再补液和加工，按上组收货导出 C。物品槽必须出现同局 `RELOAD`，两个液槽仍需各自恢复。仅走出视野或仅重启不能代验此组。完成后停用隔离配方包。
 
-[离线对照](freight-check.cjs)使用 Java 导出的漏斗和双液重进样本。同局组另以快照副本模拟重连接口，不代替实机卸载。[边界回放](supply-stress.cjs)遍历 2 至 64 件的各分送中断点及两种供液的补量边界。未覆盖其他模组管道、液体产物、奶与蜂蜜、可循环容器、超限收货点或没有保存证据的中断。以上未实机验收。
+[离线对照](freight-check.cjs)使用 Java 导出的漏斗和双液重进样本。同局组另以快照副本模拟重连接口，不代替实机卸载。[边界回放](supply-stress.cjs)遍历 2 至 64 件的各分送中断点及两种供液的补量边界。沉浸工程供液、焦炉与部分桶瓶另见[液体核验](#liquid-loops)。未覆盖其余管道、奶、超限收货点或没有保存证据的中断。以上未实机验收。
 
 <a id="recovery-lava"></a>
 ## 物流中断、区块回载与非零流体成本
