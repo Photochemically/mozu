@@ -35,6 +35,12 @@ public final class AcceptanceCommands {
                         .executes(c->outerLoot(c.getSource(),op,BlockPosArgument.getBlockPos(c,"pos"),name.equals("exterior_cart")))));
             test.then(outer);
         }
+        var transport=Commands.literal("transport")
+                .then(Commands.literal("track").then(Commands.argument("pos",BlockPosArgument.blockPos())
+                        .executes(c->transport(c.getSource(),"track",BlockPosArgument.getBlockPos(c,"pos")))));
+        for(String op:java.util.List.of("check","status","clear"))
+            transport.then(Commands.literal(op).executes(c->transport(c.getSource(),op,null)));
+        test.then(transport);
         test.then(Commands.literal("overflow")
                 .then(Commands.literal("run").executes(c->overflow(c.getSource(),null)))
                 .then(Commands.literal("pair").then(Commands.argument("peer",net.minecraft.commands.arguments.EntityArgument.player())
@@ -86,6 +92,15 @@ public final class AcceptanceCommands {
         // Also check execution, not only Brigadier discovery/parse. No command can enable this marker.
         if(!source.hasPermission(4))throw new IllegalStateException("需要4级管理员权限");
         DevelopmentWorldGate.require(source.getServer().getWorldPath(LevelResource.ROOT));
+    }
+    private int transport(CommandSourceStack source,String op,BlockPos pos){
+        try{
+            require(source);
+            var player=source.getPlayerOrException();
+            if(source.source!=player || player.serverLevel()!=source.getLevel())throw new IllegalStateException("请由本人直接执行");
+            var text=dev.expedition.bridge.content.wda.TransportProbe.command(player,op,pos);
+            source.sendSuccess(()->Component.literal(text),false);return 1;
+        }catch(Exception error){return failure(source,error);}
     }
     private int overflow(CommandSourceStack source,net.minecraft.server.level.ServerPlayer peer){
         try{

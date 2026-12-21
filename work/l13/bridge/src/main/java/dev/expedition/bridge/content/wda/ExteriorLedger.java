@@ -109,7 +109,7 @@ final class ExteriorLedger extends SavedData {
         }
         LateEvidence menu;
         boolean forgeScreen;
-        String menuPath;
+        String menuPath,menuOwner;
         final Map<String,OpeningGrant> deliveries=new LinkedHashMap<>();
         int extraDebit(){
             int sum=menu==null?0:menu.debit36();
@@ -124,13 +124,15 @@ final class ExteriorLedger extends SavedData {
             if(deliveries.isEmpty())return true;
             if(!acceptsDelivery() || deliveries.size()>OpeningGrant.MAX || extraDebit()>Math.max(0,cap-heldBase()))return false;
             for(var g:deliveries.values())
-                if(!g.valid(mode,site.table) || g.room()>Math.max(0,cap-heldBase()-menu.debit36()))return false;
+                if(((g.proof()==OpeningGrant.Proof.LEGACY)!=(menuOwner==null)) || !g.valid(mode,site.table) || g.room()>Math.max(0,cap-heldBase()-menu.debit36()))return false;
             return true;
         }
         int headroom(){
             int cap=pool==null?site.rule().cap36():Math.min(limit,pool.available(this).total());
             return Math.max(0,cap-heldBase()-extraDebit());
         }
+        boolean settled(){return state==State.FINAL;}
+        int paidUnits(){return paid;}
         private int heldBase(){return mode==Mode.SETTLE?paid+retained():planned;}
         Risk risk;
         Share share;
@@ -192,6 +194,7 @@ final class ExteriorLedger extends SavedData {
             if(menu!=null)out.add("menu",menu.report());
             if(forgeScreen)out.addProperty("forgeScreen",true);
             if(menuPath!=null)out.addProperty("menuPath",menuPath);
+            if(menuOwner!=null)out.addProperty("menuOwner",menuOwner);
             if(!deliveries.isEmpty()){
                 var rows=new com.google.gson.JsonArray();
                 deliveries.values().forEach(g->rows.add(g.report(mode)));
@@ -223,6 +226,7 @@ final class ExteriorLedger extends SavedData {
             var rule=site.rule();
             if(sources!=null && !sources.valid(site,risk,limit,protectedCost,state,mode,player,raw,planned))return false;
             if(!validParcel())return false;
+            if(menuOwner!=null && (menuPath==null || !Set.of("PLAYER_SLOTS","OPENER_ONLY").contains(menuOwner)))return false;
             if(menuPath!=null && (menu==null || !player
                     || !Set.of(LateEvidence.Status.ADDED,LateEvidence.Status.CLEAN,LateEvidence.Status.MIXED).contains(menu.status())
                     || !HandlerPath.valid(menuPath,dev.expedition.bridge.domain.EngineerLoot.crate(site.kind),
@@ -324,7 +328,7 @@ final class ExteriorLedger extends SavedData {
     OpeningGrant enqueue(Entry e,OpeningGrant.Offer offer){
         if(get(e.site.key)!=e || !e.acceptsDelivery() || !offer.fits(e.site.table)
                 || e.deliveries.size()>=OpeningGrant.MAX)return null;
-        var g=OpeningGrant.waitFor(offer);
+        var g=e.menuOwner==null?OpeningGrant.waitFor(offer):OpeningGrant.bound(offer);
         if(e.deliveries.putIfAbsent(offer.key(),g)!=null)return null;
         setDirty();return g;
     }
@@ -336,6 +340,9 @@ final class ExteriorLedger extends SavedData {
     }
     OpeningGrant start(Entry e,OpeningGrant g){return advance(e,g,g.start(e.mode,e.headroom()));}
     OpeningGrant end(Entry e,OpeningGrant g,int paid){return advance(e,g,g.end(e.mode,paid));}
+    void detach(Entry e,OpeningGrant g,OpeningGrant.Proof proof){
+        advance(e,g,g.stop(OpeningGrant.State.DETACHED,proof));
+    }
     void stop(Entry e,OpeningGrant g,OpeningGrant.State why){advance(e,g,g.stop(why));}
     @Override public CompoundTag save(CompoundTag root) {
         var rows=new ListTag();
@@ -350,6 +357,7 @@ final class ExteriorLedger extends SavedData {
             if(e.menu!=null)n.put("Menu",e.menu.save());
             if(e.forgeScreen)n.putBoolean("ForgeScreen",true);
             if(e.menuPath!=null)n.putString("MenuPath",e.menuPath);
+            if(e.menuOwner!=null)n.putString("MenuOwner",e.menuOwner);
             if(!e.deliveries.isEmpty()){
                 var list=new ListTag();e.deliveries.values().forEach(g->list.add(g.save()));
                 n.put("Deliveries",list);
@@ -399,6 +407,7 @@ final class ExteriorLedger extends SavedData {
             e.interrupted=e.state==State.HELD || e.menu!=null && e.menu.status()==LateEvidence.Status.OBSERVING;
             e.forgeScreen=n.getBoolean("ForgeScreen");
             if(n.contains("MenuPath"))e.menuPath=n.getString("MenuPath");
+            if(n.contains("MenuOwner"))e.menuOwner=n.getString("MenuOwner");
             if(n.contains("Deliveries")){
                 var grants=n.getList("Deliveries",Tag.TAG_COMPOUND);
                 if(grants.isEmpty() || grants.size()>OpeningGrant.MAX)throw new IllegalArgumentException("Invalid reward list");

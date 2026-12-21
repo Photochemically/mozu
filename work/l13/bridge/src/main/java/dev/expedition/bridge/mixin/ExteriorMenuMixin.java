@@ -10,6 +10,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerPlayer.class)
 public abstract class ExteriorMenuMixin implements MenuWindow.Scope {
+    @Unique private long expedition$menuEpoch;
+    @Override public long expedition$epoch(){return expedition$menuEpoch;}
+    @Override public void expedition$changedMenu(){expedition$menuEpoch++;}
     @Unique private MenuWindow expedition$activeMenu;
     @Override public MenuWindow expedition$window(){return expedition$activeMenu;}
     @Override public void expedition$window(MenuWindow current){expedition$activeMenu=current;}

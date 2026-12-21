@@ -25,6 +25,7 @@ final class TechSupplyWeave {
         if(!named){
             verifyCrate(provider,tx,env);
             verifySpecialInventory(provider,tx,env,routing);
+            verifyTransport(provider,tx,env);
         }
         routing.verify(named);
         String gem="dev/expedition/bridge/content/wda/GemFill";
@@ -393,6 +394,35 @@ final class TechSupplyWeave {
         }
         if(captured!=1 || adds!=1)throw new AssertionError("Changed append path");
         delegates(mod,hook,"appended");
+    }
+
+    private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
+            throws Exception {
+        String name="com.simibubi.create.content.contraptions.MountedStorageManager";
+        var node=provider.getClassNode(name,false);
+        if(!tx.transformClass(env,name,node))throw new AssertionError("Missing Create transport hooks");
+        var order=new java.util.ArrayList<String>();
+        for(String method:new String[]{"addBlock","unmount"}){
+            var m=node.methods.stream().filter(f->f.name.equals(method)).findFirst().orElseThrow();
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,m);
+            for(var op:m.instructions)if(op instanceof MethodInsnNode call){
+                if(call.owner.equals(node.name) && call.name.equals("addStorage") && call.desc.contains("MountedItemStorage;"))
+                    order.add("store");
+                if(call.owner.endsWith("/MountedItemStorage") && call.name.equals("unmount"))order.add("handoff");
+                for(String marker:new String[]{"mounted","beforeLanding","afterLanding"})
+                    if(call.owner.equals(node.name) && call.name.contains("expedition$"+marker))order.add(marker);
+            }
+        }
+        if(!order.equals(java.util.List.of("store","mounted","beforeLanding","handoff","afterLanding")))
+            throw new AssertionError("Unexpected transfer order "+order);
+        int mounted=0,landed=0,positions=0;
+        for(var method:node.methods)for(var op:method.instructions)if(op instanceof MethodInsnNode call){
+            if(call.owner.endsWith("/TransportProbe") && call.name.equals("mount"))mounted++;
+            if(call.owner.endsWith("/TransportProbe") && call.name.equals("land"))landed++;
+            if(method.name.contains("Landing") && call.owner.endsWith("$StructureBlockInfo") && call.name.equals("f_74675_"))positions++;
+        }
+        if(mounted!=1 || landed!=2 || positions!=2)throw new AssertionError("Unbound transfer or unmapped position");
+        System.out.println("Verified custom Create manager mount and both sides of item unmount in SRG");
     }
 
     private static void verifySpecialInventory(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,RouteExecution routing)

@@ -348,6 +348,7 @@ public final class ExteriorFill {
             trial.complete(gifts,roll.overfull);
             return;
         }
+        TransportProbe.opened(box,roll.entry);
         if(parcel!=null && ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player)
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("箱位不足，首取奖励已保留。请留出 "
                     +parcel.slots()+" 个空位后使用 /expedition test recovery claim "+roll.entry.label()));

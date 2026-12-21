@@ -128,6 +128,8 @@ public final class StateAuditCommands {
                 report.add("exteriorLoot",dev.expedition.bridge.content.wda.ExteriorFill.snapshot(server));
                 var overflow=dev.expedition.bridge.content.wda.OverflowProbe.snapshot(server);
                 if(overflow!=null)report.add("overflowProbe",overflow);
+                var transport=dev.expedition.bridge.content.wda.TransportProbe.snapshot(server);
+                if(transport!=null)report.add("transportProbe",transport);
                 report.getAsJsonArray("limitations").add("exteriorLoot covers individually enrolled physical containers only. no_player does not identify a device. Only FINAL has a measured charge.");
             }
             report.add("cageWatch",CageWatch.snapshot(server,id));

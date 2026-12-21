@@ -30,6 +30,10 @@ test('现场核对需要同档两份，整组到账和提前关窗分开',()=>{
   const {inspect}=require('./probe.cjs'),a=pilot(),b=pilot();
   b.sample='c';delete b.building;delete b.forgeScreen;
   for(const g of b.deliveries.slice(1))Object.assign(g,{state:'DETACHED',sent:0,debit36:0,room36:0});
+  for(const item of [a,b]){
+    item.menuPath='slot';item.menuOwner='PLAYER_SLOTS';
+    for(const g of item.deliveries)g.proof=g.state==='PAID'?'READ_BACK':'MENU_CLOSED';
+  }
   const s=snap(a);s.exteriorLoot.push(b);
   const out=inspect(s,s);
   assert.deepEqual(out.gaps,[]);assert.equal(out.needsReview,false);

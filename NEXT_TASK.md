@@ -12,7 +12,7 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 
 加入[怪物房、工程师木箱与同步追加](work/l13/loot-budget/compat/REPORT.md#field)。新区域怪物房对照旧箱，住宅用两只箱分测亲开和设备，额外样本再试打包。查 `compat.coverage`、`needsReview` 及首开和重载间的差异。未观察到同步追加就保留缺项。
 
-合并[自定义菜单与发奖对照](work/l13/loot-budget/delivery/REPORT.md#field)，不开独立测试轮。仅在隔离实例临时使用试验脚本，做无标签、保持打开和提前关闭三组。用 `delivery/probe.cjs` 检查首开后与重载后全量快照，区分未请求、未确认、额度不足和已送达。同时按[处理器和暂存核对](work/l13/loot-budget/rescue/REPORT.md#field)看 `menuPath`、隐藏格、本人限领、重载后余额和中断样本。没遇到真实个人溢出时保留待验，不为随机事件重开。已有[可重复满箱对照](work/l13/loot-budget/rescue/OVERFLOW.md#field)。主世界用 `/expedition test overflow run` 或两人在线时用 `pair 玩家名`，成功后同次导出全量快照并用 `rescue/probe.cjs` 核对。暂不另开小测。下一批优先补真实菜单和延迟写入的玩家归属证据，核实设备搬运前后原库存是否仍有效。含暂存的账本不能用旧桥接降级。
+合并[自定义菜单与发奖对照](work/l13/loot-budget/delivery/REPORT.md#field)，不开独立测试轮。仅在隔离实例临时使用试验脚本，做无标签、保持打开和提前关闭三组。用 `delivery/probe.cjs` 检查首开后与重载后全量快照，区分未请求、未确认、额度不足和已送达。同时按[处理器和暂存核对](work/l13/loot-budget/rescue/REPORT.md#field)看 `menuPath`、隐藏格、本人限领、重载后余额和中断样本。没遇到真实个人溢出时保留待验，不为随机事件重开。已有[可重复满箱对照](work/l13/loot-budget/rescue/OVERFLOW.md#field)。主世界用 `/expedition test overflow run` 或两人在线时用 `pair 玩家名`，成功后同次导出全量快照并用 `rescue/probe.cjs` 核对。暂不另开小测。已加入[菜单与机械搬运核对](work/l13/loot-budget/delivery/OWNERSHIP.md#field)。复用实际首开箱，先核对 `menuOwner` 和 `proof`，再同次开服完成一次异地搬运，用 `transport.cjs` 比较装载前、落地后两份全量快照。下一批优先核实实机菜单是否能绑定、落地前后是否沿用同一移动存储，缺证据时再决定是否扩展。不要用旧桥接读取含新发奖凭据或暂存的试验存档。
 
 2026-12-18 [指南与进度修正](PROGRESS.md#zh-guide-20261218)已构建，未部署。并入下次隔离合测，不单独开游戏。核对简中书页是否截断，已有旧指南的玩家只补发新版一次。用未完成初期加工的角色仅获得四种工件中的一种，检查进度与一次性奖励，重登不再奖励。JEI 检查见下方合测第 5 项。
 

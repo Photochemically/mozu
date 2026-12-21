@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "c9f76257e4e44ce72e0bb8a5299db5b89992cc53",
+  "scope": "B4 real-menu recipient verification, delayed disbursement and opt-in Create transport observation",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "lostCities": "7.5.7",
+  "immersiveEngineering": "10.2.0-183",
+  "kubejs": "2001.6.5-build.26",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "mixin": [
+    "named Forge without optional Apotheosis, IE or Create inventory hooks",
+    "SRG + Apotheosis 7.4.8 + Immersive Engineering 10.2.0-183 + Create 6.0.8"
+  ],
+  "weave": [
+    "pending unpack after null test",
+    "hopper transfer and pickup",
+    "InvWrapper insert and extract",
+    "both CompoundContainer fields",
+    "native chest vehicle clearing before fill",
+    "per-context pre-shuffle and both returns",
+    "signed building context before the generated list",
+    "AffixConvertLootModifier head and return",
+    "AffixLootModifier and GemLootModifier append identity",
+    "top-level generated list and direct raw child entry and return",
+    "same list before Forge modifier invocation",
+    "delivery priority after shuffle before iteration",
+    "monster room chest placement local and successful spawner setup",
+    "per-player menu head and all ordinary returns around Forge open event",
+    "IE inventory list access and block drop before packing",
+    "bind the vanilla menu before Forge event dispatch",
+    "NetworkHooks consumer overload before menu creation, bind before Forge open and all three normal exits",
+    "RangedWrapper, CombinedInvWrapper and RecipeWrapper routes and field bindings",
+    "post-shuffle available slots and unique overfill warning before the first of two returns",
+    "IE 27-slot owner constructor and inventory capability",
+    "Create version, forward, mounted backing and equal-size factory",
+    "IE wrapping range and allowInsert plus GUI backing",
+    "Defined transformed Forge routing classes and executed range and split boundaries",
+    "Executed transformed SRG Create and IE wrappers with size-only children: 54 slot mappings, both insertion permissions and [4,6)",
+    "SRG Create 6.0.8 MountedStorageManager after item storage registration, before and after the item-specific unmount invocation; verified both mapped local positions"
+  ],
+  "javaTests": {
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includes": {
+      "AutomationAccessTest": 7,
+      "ExteriorSettlementTest": 11,
+      "BuildingPoolTest": 7,
+      "BuildingLoadTest": 7,
+      "ExteriorSourcesTest": 14,
+      "ExteriorCompatTest": 16,
+      "OpeningGrantTest": 15,
+      "PersonalParcelTest": 11,
+      "HandlerPathTest": 4,
+      "ExteriorCopyCheckTest": 4,
+      "ParcelTransferTest": 6,
+      "OverflowMatrixTest": 3,
+      "DeliverySessionTest": 8,
+      "TransportEvidenceTest": 5
+    },
+    "classes": 225,
+    "tests": 1348
+  },
+  "node": {
+    "tests": 84,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-budget/exterior/exterior.test.cjs",
+      "loot-budget/buildings/buildings.test.cjs",
+      "loot-budget/sources/sources.test.cjs",
+      "loot-budget/compat/compat.test.cjs",
+      "loot-budget/delivery/delivery.test.cjs",
+      "loot-budget/rescue/rescue.test.cjs",
+      "loot-budget/rescue/probe.test.cjs",
+      "loot-budget/delivery/ownership.test.cjs"
+    ],
+    "verification": "Eight affected suites. The ownership suite ran again after adding a unique per-run ID; all eight passed, counted once."
+  },
+  "originals": {
+    "runner": "loot-budget/delivery/audit.cjs",
+    "archives": 25,
+    "openEventReferences": 3,
+    "forgeScreenCandidates": 24,
+    "checkedModuleFiles": 14,
+    "matchingModuleFiles": 0
+  },
+  "insertion": {
+    "trials": 4096,
+    "slots": [
+      27,
+      36
+    ],
+    "test": "randomizedInventoryWritesConserveOriginalAndArrivals",
+    "scope": "synthetic slot callbacks, empty, partial, full and incompatible stacks"
+  },
+  "crossCheck": {
+    "source": "Three synthetic snapshots produced by Java using a settled test ledger, a synthetic slot route and a transport manifest. NBT reload between exports. No game, actual player or contraption.",
+    "observations": 5,
+    "changedSlots": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "owner": "PLAYER_SLOTS",
+    "proofs": [
+      "READ_BACK",
+      "READ_BACK",
+      "READ_BACK"
+    ],
+    "paid36": 126,
+    "accounted36": 126,
+    "workflow": "ExteriorLedger -> delivery/transport.cjs and delivery/probe.cjs"
+  },
+  "runtime": {
+    "gameStarted": false,
+    "installed": false,
+    "worldModified": false,
+    "productionSettingsChanged": false,
+    "accepted": false
+  },
+  "pending": [
+    "Real vanilla and Forge events with KubeJS, wrong owner, shared box and early menu closure, delayed inventory mutation and disconnect",
+    "Actual mounted chest or barrel after destination placement, handler continuity and re-created manager cases",
+    "Real process restart and player/world save skew"
+  ],
+  "ledger": {
+    "legacy": [
+      1,
+      2
+    ],
+    "withPersonalParcels": 3,
+    "claimRequiresOriginalOwner": true,
+    "automaticReplay": false,
+    "deliveryVersions": [
+      1,
+      2
+    ],
+    "legacyDeliveryProofInferred": false
+  },
+  "create": "6.0.8",
+  "transport": {
+    "explicitCommandOnly": true,
+    "observationOnly": true,
+    "physicalSlots": 27,
+    "maxBytesPerSample": 1048576,
+    "requiresSameServerSession": true,
+    "fieldCommandExecuted": false
+  },
+  "jar": {
+    "bytes": 2124306,
+    "sha256": "11122181fa5bce22af216c11758e455b39becc52da2a2ec4f3597e0a1a7d14d0"
+  }
+}

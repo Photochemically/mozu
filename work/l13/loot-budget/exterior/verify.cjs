@@ -24,7 +24,7 @@ function verify(snapshot) {
     seen.add(sample);
     assert((byHost[host]=(byHost[host]||0)+1)<=256,'维度登记超限');
     assert(['SURVEY','SETTLE'].includes(mode)&&['PENDING','HELD','FINAL'].includes(state),'非法模式或阶段');
-    assert.deepEqual(Object.keys(row).sort(),[...identity,'state',...['deliveries','forgeScreen','interrupted','parcel','menuPath'].filter(k=>Object.hasOwn(row,k)),...(Object.hasOwn(row,'menu')?['menu']:[]),...(Object.hasOwn(row,'building')?['building']:[]),...(Object.hasOwn(row,'sources')?['sources']:[]),...(state==='PENDING'?[]:common),
+    assert.deepEqual(Object.keys(row).sort(),[...identity,'state',...['deliveries','forgeScreen','interrupted','parcel','menuPath','menuOwner'].filter(k=>Object.hasOwn(row,k)),...(Object.hasOwn(row,'menu')?['menu']:[]),...(Object.hasOwn(row,'building')?['building']:[]),...(Object.hasOwn(row,'sources')?['sources']:[]),...(state==='PENDING'?[]:common),
       ...(state==='FINAL'?['paid36']:[])].sort(),'未完成记录不能推断实付');
     sources.check(row);rescue.check(row);
     const key=host+' '+profile+' '+mode+(row.building?' building':'');
@@ -50,7 +50,7 @@ function verify(snapshot) {
   const grouped=buildings.check(rows);
   return {samples:rows.length,groups,...(grouped.length?{buildings:grouped}:{}),
     ...(rows.some(r=>r.menuPath||r.interrupted||r.parcel||r.deliveries||r.sources?.personal>r.sources?.paidPersonal)?{recovery:rescue.audit(rows)}:{}),
-    ...(rows.some(r=>r.forgeScreen||r.deliveries)?{delivery:grants.summarize(rows)}:{}),
+    ...(rows.some(r=>r.forgeScreen||r.deliveries||r.menuOwner)?{delivery:grants.summarize(rows)}:{}),
     ...(rows.some(r=>r.menu||r.profile==='engineer'||r.building?.family==='room')?{compat:compat.summary(rows)}:{}),
     ...(rows.some(r=>r.sources)?{sources:sources.summarize(rows)}:{})};
 }

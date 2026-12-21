@@ -21,10 +21,13 @@ function inspect(first,last){
     const [paper,torch,bread]=grants;
     const stop=grants.slice(1).every(g=>g.state==='DETACHED'&&g.sent===0);
     const cancelled=paper.sent===1&&stop;
+    const verified=grants.every(g=>g.proof==='READ_BACK');
+    const earlyClose=paper.proof==='READ_BACK' && grants.slice(1).every(g=>g.proof==='MENU_CLOSED');
     const delivered=grants.every(g=>g.sent===g.count&&g.state==='PAID');
-    const outcome=grants.some(live)?'waiting':!stable?'compareAgain':delivered?'delivered':cancelled?'detached':'review';
+    const outcome=grants.some(live)?'waiting':!stable?'compareAgain':delivered?(verified?'delivered':'unproven'):cancelled?(earlyClose?'detached':'otherDetach'):'review';
     results.push({sample:row.sample,mode:row.mode,route:row.forgeScreen?'forge':'vanilla',outcome,
       paper:paper.sent,torch:torch.sent,bread:bread.sent,states:grants.map(g=>g.state),
+      binding:grants.map(g=>g.proof??'LEGACY'),menuPath:row.menuPath??null,menuOwner:row.menuOwner??null,
       paid36:grants.reduce((s,g)=>s+g.unit36*g.sent,0),accounted36:grants.reduce((s,g)=>s+g.debit36,0)});
   }
   const gaps=[];

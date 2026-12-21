@@ -16,6 +16,8 @@ import static dev.expedition.bridge.content.wda.ExteriorLedger.*;
 /** The short gap after native fill, before the player can click. One stack of frames per opening player. */
 public final class MenuWindow {
     public interface Scope {
+        long expedition$epoch();
+        void expedition$changedMenu();
         MenuWindow expedition$window();
         void expedition$window(MenuWindow current);
     }
@@ -24,13 +26,22 @@ public final class MenuWindow {
     private final List<Watch> sites=new ArrayList<>(2);
     private final boolean forge;
     private AbstractContainerMenu bound;
+    private final Map<Container,DeliverySession> sessions=new IdentityHashMap<>();
     private final Map<String,OpeningGrant.Offer> requested=new LinkedHashMap<>();
     private MenuWindow(MenuWindow parent,boolean forge){this.parent=parent;this.forge=forge;}
     public static void enter(Scope scope){scope.expedition$window(new MenuWindow(scope.expedition$window(),false));}
     public static void enterForge(Scope scope){scope.expedition$window(new MenuWindow(scope.expedition$window(),true));}
     public static void bind(ServerPlayer player){
-        var frame=((Scope)(Object)player).expedition$window();
-        if(frame!=null)frame.bound=player.containerMenu;
+        var scope=(Scope)(Object)player;
+        scope.expedition$changedMenu();
+        var frame=scope.expedition$window();
+        if(frame==null)return;
+        frame.bound=player.containerMenu;
+        for(var w:frame.sites){
+            try{
+                if(present(player,w.box))frame.sessions.put(w.box,DeliverySession.capture(player,frame.bound,w.box));
+            }catch(RuntimeException unsupported){frame.sessions.remove(w.box);}
+        }
     }
     public static void exitForge(ServerPlayer player){
         var scope=(Scope)(Object)player;
@@ -42,7 +53,9 @@ public final class MenuWindow {
         var frame=((Scope)(Object)player).expedition$window();
         if(frame==null || frame.bound!=menu || frame.sites.size()!=1 || frame.requested.size()>=OpeningGrant.MAX)return false;
         var w=frame.sites.get(0);
-        if(!connected(player,menu,w.box))return false;
+        var session=frame.sessions.get(w.box);
+        if(session==null || session.player()!=player
+                || session.check(player.serverLevel().getServer(),w.entry)!=OpeningGrant.Proof.CHECKED)return false;
         var offer=OpeningGrant.Offer.of(w.entry.site.table(),key,id,to,count,delay);
         return frame.requested.putIfAbsent(key,offer)==null;
     }
@@ -69,13 +82,16 @@ public final class MenuWindow {
         catch(RuntimeException unsupported){ledger.completeMenu(entry,empty(Status.UNSUPPORTED));}
     }
     static boolean connected(ServerPlayer player,AbstractContainerMenu menu,Container box){
+        return present(player,box) && HandlerPath.connected(menu,box);
+    }
+    static boolean present(ServerPlayer player,Container box){
         if(box instanceof RandomizableContainerBlockEntity block){
             var level=player.serverLevel();
             if(block.getLevel()!=level || block.isRemoved() || !level.hasChunkAt(block.getBlockPos())
                     || level.getBlockEntity(block.getBlockPos())!=block)return false;
         } else if(!(box instanceof MinecartChest cart) || !cart.isAlive() || cart.level()!=player.serverLevel()
                 || player.serverLevel().getEntity(cart.getUUID())!=cart)return false;
-        return HandlerPath.connected(menu,box);
+        return true;
     }
     public static void exit(ServerPlayer player,Scope scope,OptionalInt result){
         var frame=scope.expedition$window();
@@ -84,6 +100,8 @@ public final class MenuWindow {
         for(var w:frame.sites){
             LateEvidence evidence;
             String path=null;
+            var session=frame.sessions.get(w.box);
+            String owner=null;
             try{
                 var menu=player.containerMenu;
                 if(result.isEmpty() || menu!=frame.bound || menu.containerId!=result.getAsInt() || !connected(player,menu,w.box))
@@ -93,13 +111,16 @@ public final class MenuWindow {
                     evidence=diff(w.before,after,ItemStack::isSameItemSameTags,w.entry.headroom());
                     path=HandlerPath.first(menu,w.box);
                     if(path==null)evidence=empty(Status.UNBOUND);
+                    else if(session!=null && session.check(player.serverLevel().getServer(),w.entry)==OpeningGrant.Proof.CHECKED)
+                        owner=session.initial().evidence();
                 }
-            }catch(RuntimeException unsupported){evidence=empty(Status.UNSUPPORTED);}
+            }catch(RuntimeException unsupported){path=null;owner=null;evidence=empty(Status.UNSUPPORTED);}
             w.ledger.completeMenu(w.entry,evidence);
             w.entry.menuPath=path;
+            w.entry.menuOwner=owner;
             // New deliveries observe the completed synchronous debit. Never count their writes in both windows.
-            if(frame.sites.size()==1 && !frame.requested.isEmpty() && w.entry.acceptsDelivery())
-                OpeningRewards.dispatch(player,frame.bound,w.box,w.ledger,w.entry,frame.requested.values());
+            if(owner!=null && frame.sites.size()==1 && !frame.requested.isEmpty() && w.entry.acceptsDelivery())
+                OpeningRewards.dispatch(session,w.ledger,w.entry,frame.requested.values());
         }
     }
 }

@@ -115,6 +115,44 @@ public final class HandlerPath {
         }
         return -1;
     }
+    // Player wrappers are read for ownership only. They never become signed box targets.
+    private static net.minecraft.world.entity.player.Inventory playerSource(Slot slot){
+        if(slot.container instanceof net.minecraft.world.entity.player.Inventory inventory)return inventory;
+        var hop=view(slot,slot.getSlotIndex());
+        for(int depth=0;hop!=null && hop.handler!=null && depth<=8;depth++){
+            var h=hop.handler;
+            if(h instanceof InvWrapper w && w.getInv() instanceof net.minecraft.world.entity.player.Inventory inv)return inv;
+            if(!(h instanceof Layer route))return null;
+            if(link(h.getClass().getName())==null && h.getClass()!=PlayerInvWrapper.class
+                    && h.getClass()!=PlayerMainInvWrapper.class && h.getClass()!=PlayerOffhandInvWrapper.class
+                    && h.getClass()!=PlayerArmorInvWrapper.class)return null;
+            hop=route.expedition$route(hop.index);
+        }
+        return null;
+    }
+    // Capture active physical mappings, not item contents. Some screens only expose a few slots.
+    static DeliverySession.View routes(AbstractContainerMenu menu,Container box,
+                                                         net.minecraft.world.entity.player.Inventory owner){
+        var result=new java.util.ArrayList<DeliverySession.Route>();
+        var path=new StringBuilder();
+        if(menu.slots.size()>1024)return null;
+        boolean hasOwner=false;
+        for(var slot:menu.slots){
+            var inv=playerSource(slot);
+            if(inv!=null){
+                if(inv!=owner)return null;
+                if(slot.isActive())hasOwner=true;
+                continue;
+            }
+            if(!slot.isActive())continue;
+            path.setLength(0);
+            int index=resolve(slot,box,path,false);
+            if(index<0)continue;
+            var v=view(slot,slot.getSlotIndex());
+            result.add(new DeliverySession.Route(slot,v==null?slot.container:v.handler,slot.getSlotIndex(),index,path.toString()));
+        }
+        return new DeliverySession.View(java.util.List.copyOf(result),hasOwner);
+    }
     static String first(AbstractContainerMenu menu,Container box){
         var path=new StringBuilder();
         for(var slot:menu.slots){

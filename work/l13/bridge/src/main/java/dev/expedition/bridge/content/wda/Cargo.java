@@ -14,6 +14,19 @@ import static dev.expedition.bridge.content.wda.ExteriorFill.*;
 
 /** Block tickets are positional. Chest minecarts keep the original dimension's account while on the move. */
 public final class Cargo {
+    // Synchronous writes only. No tickets or chunks are held while a delayed offer waits.
+    private static final ThreadLocal<Set<Object>> WRITES=new ThreadLocal<>();
+    static boolean beginWrite(Object box){
+        var active=WRITES.get();
+        if(active==null){active=Collections.newSetFromMap(new IdentityHashMap<>());WRITES.set(active);}
+        return active.add(box);
+    }
+    static void endWrite(Object box){
+        var active=WRITES.get();
+        if(active==null || !active.remove(box))throw new IllegalStateException("Unbalanced inventory guard");
+        if(active.isEmpty())WRITES.remove();
+    }
+    static boolean writing(Object box){var active=WRITES.get();return active!=null && active.contains(box);}
     static boolean vanilla(String host){
         return switch(host){case "minecraft:overworld","minecraft:the_nether","minecraft:the_end"->true;default->false;};
     }
@@ -27,6 +40,7 @@ public final class Cargo {
         var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
         if(chunk==null)return false;
         var entity=chunk.getBlockEntities().get(pos);
+        if(entity!=null && writing(entity))return true;
         if(entity instanceof RandomizableContainerBlockEntity block && !block.isRemoved() && !kind(block).equals("unsupported"))
             return locked(block.saveWithoutMetadata());
         if(entity!=null)return false;
