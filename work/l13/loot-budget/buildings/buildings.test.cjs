@@ -225,3 +225,52 @@ test('a survey can show a proposed restoration but never an applied restoration'
   assert.equal(v.evidence.restorePlanned,2);assert.equal(v.evidence.restoreInSettlement,0);
   assert(v.gaps.includes('restoreInSettlement'));assert(v.gaps.includes('SETTLE'));
 });
+
+function journal(){
+  const a=captured();
+  a.buildingDiscovery.chunks=22;
+  a.buildingDiscovery.batch={cursor:8,length:19,deferrals:2,deferred:0,resumes:0,slices:1,paused:false,nativeOnly:{}};
+  return a;
+}
+test('saved discovery pauses, restarts the current pass and refuses unconfirmed progress',()=>{
+  const a=journal(),paused=journal();
+  Object.assign(paused.buildingDiscovery.batch,{paused:true,cursor:0,length:0});
+  assert(review(a,paused).gaps.includes('autoPaused'));
+  const bad=structuredClone(paused);
+  bad.buildingDiscovery.batch.paused=false;
+  assert.throws(()=>compare(paused,bad));
+  bad.buildingDiscovery.batch.resumes=1;compare(paused,bad);
+  const deferred=structuredClone(bad);
+  deferred.buildingDiscovery.batch.deferred=1;
+  assert(review(bad,deferred).gaps.includes('waitingForGeneration'));
+  assert.throws(()=>compare(deferred,a));
+});
+test('a pending slice cannot be finished, beyond coverage or parked at the same time',()=>{
+  const a=journal();assert(review(a).gaps.includes('inProgressSlice'));
+  for(const patch of [{cursor:9},{length:8},{length:24},{resumes:-1},{deferred:1},{paused:true},{slices:0}]){
+    const bad=journal();Object.assign(bad.buildingDiscovery.batch,patch);assert.throws(()=>verify(bad));
+  }
+  assert.throws(()=>compare(a,captured()));
+});
+test('archaeology and temple observations never become ordinary or payable samples',()=>{
+  const a=journal();a.buildingDiscovery.filter='all';
+  const obs=a.buildingDiscovery.batch.nativeOnly={TEMPLE:1,PYRAMID:2,TRAIL_RARE:7};
+  const v=verify(a);assert.equal(v.samples,2);assert.equal(v.discovery.batches[0].debited36,920);
+  const b=structuredClone(a);delete b.buildingDiscovery.batch.nativeOnly.TEMPLE;
+  assert.throws(()=>compare(a,b));
+  a.buildingDiscovery.filter='city';assert.throws(()=>verify(a));
+  a.buildingDiscovery.filter='all';obs.TEMPLE=-1;assert.throws(()=>verify(a));
+  delete obs.TEMPLE;obs.UNKNOWN=1;assert.throws(()=>verify(a));
+});
+test('signed compact containers are accounted within one building with exact menu bounds',()=>{
+  const a=journal(),[h,d]=a.exteriorLoot;
+  h.kind='hopper';d.kind='dropper';
+  const out=review(a,structuredClone(a));
+  assert.equal(out.compat.coverage.hopper.stable,1);assert.equal(out.compat.coverage.dropper.final,1);
+  assert.equal(out.buildings,1);assert.equal(out.byGrade['SETTLE 2'].paid36,920);
+  for(const [r,slots] of [[h,5],[d,9]]){
+    r.access='player';r.menu={status:'MIXED',added:slots*64,removed:1,value36:1000,unpriced:0,debit36:0};
+    verify(a);r.menu.added++;assert.throws(()=>verify(a));delete r.menu;
+  }
+  h.kind='dispenser';assert.throws(()=>verify(a));
+});

@@ -24,8 +24,9 @@ public final class LootProbe {
             throw new IllegalArgumentException("未找到已加载的箱子或木桶");
         var state=box.getBlockState();
         if(!state.is(Blocks.CHEST) && !state.is(Blocks.TRAPPED_CHEST) && !state.is(Blocks.BARREL)
-                && !dev.expedition.bridge.domain.EngineerLoot.crate(ExteriorFill.kind(box)))
-            throw new IllegalArgumentException("只支持原版箱桶或已核验的工程木箱");
+                && !dev.expedition.bridge.domain.EngineerLoot.crate(ExteriorFill.kind(box))
+                && !dev.expedition.bridge.domain.EngineerLoot.small(ExteriorFill.kind(box)))
+            throw new IllegalArgumentException("只支持原版箱桶、漏斗、投掷器或已核验的工程木箱");
         return box;
     }
     private static String signed(ServerLevel level,RandomizableContainerBlockEntity box) {

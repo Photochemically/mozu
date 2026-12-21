@@ -28,9 +28,21 @@ public final class EngineerLoot {
         };
     }
     public static boolean crate(String kind){return "crate".equals(kind) || "reinforced".equals(kind);}
+    public static boolean small(String kind){return "hopper".equals(kind) || "dropper".equals(kind);}
+    public static int slots(String kind){
+        return switch(kind){
+            case "hopper" -> 5;
+            case "dropper" -> 9;
+            case "chest","trapped","barrel","crate","reinforced","cart" -> 27;
+            default -> -1;
+        };
+    }
     public static ExteriorBudget.Rule rule(String host,String table,String kind){
         if(crate(kind))return ROOT.equals(table) && "minecraft:overworld".equals(host)
                 ?new ExteriorBudget.Rule("engineer",RULES.get("limit").getAsInt()*36):null;
+        // Only ordinary eligible tables on a real block. No extension to mechanisms,
+        // archaeological loot, minecart-only tables or chest-only monster rooms.
+        if(small(kind))return "minecraft:chests/simple_dungeon".equals(table)?null:ExteriorBudget.find(host,table,false);
         if(!"chest".equals(kind) && !"trapped".equals(kind) && !"barrel".equals(kind) && !"cart".equals(kind))return null;
         return ExteriorBudget.find(host,table,kind.equals("cart"));
     }

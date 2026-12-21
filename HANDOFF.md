@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 分段核验、续办和特殊容器](PROGRESS.md#b4-segmented-20261221)已通过离线回归。重启后先查当前维度的 `auto status`，按[合测步骤](work/l13/loot-budget/buildings/REPORT.md#segmented)确认续办。尚未安装。
+
 2026-12-21 [B4 新区块自动识别](PROGRESS.md#b4-discovery-20261221)已通过离线验证。[指令与验收](work/l13/loot-budget/buildings/REPORT.md#automatic)区分本次排队和历史账本。默认关闭，尚未安装，留待低频合测。
 
 2026-12-21 [B4 外部补价、缺项明细及 JEI 兼容](PROGRESS.md#b4-prices-jei-20261221)已通过离线回归。下轮按[合测清单](NEXT_TASK.md#b4-followup-20261221)核对新箱和客户端，保留旧账本。

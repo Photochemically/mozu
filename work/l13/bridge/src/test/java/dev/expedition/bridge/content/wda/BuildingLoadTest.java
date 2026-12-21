@@ -88,6 +88,7 @@ class BuildingLoadTest {
     @Test void physicalFloorsAndRailIdentityCannotLeakAcrossLevels() {
         var a=new CityFootprint.Area(Footprint.city("tower",0,0,0,0,1,1),70,5,2);
         assertEquals(-1,a.floor(64));assertEquals(3,a.floor(89));
+        assertEquals(-2,a.floor(63));assertEquals(-1,a.floor(69));assertEquals(0,a.floor(70));
         assertFalse(a.accepts(57));assertTrue(a.accepts(58));assertFalse(a.accepts(106));
         var site=new Site("minecraft:overworld","b:4","chest","lostcities:chests/raildungeonchest",33);
         var rail=new Member(site,-2);

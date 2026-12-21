@@ -78,7 +78,7 @@ public final class OpeningRewards {
             }
             Container target=o.to()==To.PLAYER?s.inventory():s.box();
             int size=o.to()==To.PLAYER?s.inventory().items.size():target.getContainerSize();
-            if(size!=(o.to()==To.PLAYER?36:27) || target.getMaxStackSize()!=64){
+            if(size!=(o.to()==To.PLAYER?36:dev.expedition.bridge.domain.EngineerLoot.slots(e.site.kind())) || target.getMaxStackSize()!=64){
                 l.stop(e,g,STOPPED);return;
             }
             // Hold BEFORE mutation: a nested open cannot reuse these units. Never retry an uncertain write.

@@ -2,6 +2,9 @@ package dev.expedition.bridge.content.wda;
 
 import com.google.gson.JsonObject;
 import dev.expedition.bridge.content.wda.BuildingDiscovery.Stamp;
+import dev.expedition.bridge.content.wda.BuildingDiscovery.NativeSource;
+import net.minecraft.world.level.block.entity.BrushableBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import dev.expedition.bridge.content.wda.ExteriorLedger.*;
 import dev.expedition.bridge.diagnostics.DevelopmentWorldGate;
 import net.minecraft.core.BlockPos;
@@ -16,7 +19,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import java.util.*;
 
-/** Session-only opt-in. The promotion hook only takes immutable facts from the chunk being built. */
+/** Explicit opt-in. Reloaded observations stay paused. The promotion hook only takes immutable facts from the chunk being built. */
 public final class NaturalBuildings {
     private record Session(ServerLevel level,BuildingDiscovery run){}
     private static volatile Session current;
@@ -25,22 +28,39 @@ public final class NaturalBuildings {
         var server=level.getServer();
         if(!server.isSameThread())throw new IllegalStateException("需在服务端主线程执行");
         DevelopmentWorldGate.require(server.getWorldPath(LevelResource.ROOT));
-        var old=current;
-        if(op.equals("status") || op.equals("stop")){
-            if(old==null || old.level.getServer()!=server)return "尚未开启本轮建筑试验";
-            if(op.equals("stop"))old.run.end("operator");
-            return old.run.summary();
-        }
-        if(old!=null && old.run.running())throw new IllegalStateException("请先停止现有建筑试验，已签发的预算不会随停止而删除");
         var host=level.dimension().location().toString();
         if(!Cargo.vanilla(host))throw new IllegalArgumentException("仅限原版三维度");
+        var old=current;
+        if(old!=null && old.level.getServer()==server && old.run.observing() && old.level!=level)
+            throw new IllegalStateException("请先回到正在观测的维度暂停或停止");
+        var db=DiscoveryJournal.open(level,op.equals("survey") || op.equals("settle"));
+        var run=db==null?null:db.unfinished();
+        if(op.equals("status") || op.equals("stop") || op.equals("pause") || op.equals("resume")){
+            if(run==null)return old!=null && old.level==level?old.run.summary():"此维度尚无待处理的建筑试验";
+            current=new Session(level,run);
+            if(op.equals("stop"))run.end("operator");
+            if(op.equals("pause"))run.pause();
+            if(op.equals("resume")){
+                // An unreadable payment ledger must not be mistaken for a new world.
+                var ledger=ExteriorFill.read(level);
+                if(ledger==null){
+                    var root=server.getWorldPath(LevelResource.ROOT);
+                    ExteriorLedger.requireNew(net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(),root));
+                }
+                run.reconcile(ledger);
+                run.resume();
+            }
+            return run.summary();
+        }
         var mode=switch(op){
             case "survey" -> Mode.SURVEY;
             case "settle" -> Mode.SETTLE;
             default -> throw new IllegalArgumentException("未知观测模式");
         };
-        current=new Session(level,new BuildingDiscovery(host,mode,filter));
-        return current.run.summary()+" 只观察之后生成的新区块，重启后停止。";
+        var next=new BuildingDiscovery(host,mode,filter);
+        db.start(next);
+        current=new Session(level,next);
+        return next.summary()+" 只观察之后生成的新区块，重启后暂停，可确认续办。";
     }
 
     public static JsonObject snapshot(MinecraftServer server){
@@ -53,9 +73,13 @@ public final class NaturalBuildings {
     }
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event){
         var s=current;
-        if(s==null || !s.run.running() || event.phase!=TickEvent.Phase.END || event.getServer()!=s.level.getServer())return;
+        if(s==null || !s.run.observing() || event.phase!=TickEvent.Phase.END || event.getServer()!=s.level.getServer())return;
         var server=event.getServer();
         if(server.getLevel(s.level.dimension())!=s.level){s.run.end("dimension");return;}
+        if(server.getTickCount()%100==0){
+            try{DevelopmentWorldGate.require(server.getWorldPath(LevelResource.ROOT));}
+            catch(Exception missing){s.run.end("marker");return;}
+        }
         s.run.tick(s.level.getGameTime(),stamp->{
             try{DevelopmentWorldGate.require(server.getWorldPath(LevelResource.ROOT));}
             catch(Exception missing){
@@ -82,19 +106,25 @@ public final class NaturalBuildings {
         var site=new Site(host,"c:"+n.getUUID("UUID"),"cart",n.getString("LootTable"),n.getLong("LootTableSeed"));
         if(site.rule()!=null)stamps.add(new Stamp(site,pos.asLong()));
     }
-    private static String packedKind(String id){
+    static String packedKind(String id){
         return switch(id){
             case "minecraft:chest" -> "chest";
             case "minecraft:trapped_chest" -> "trapped";
             case "minecraft:barrel" -> "barrel";
+            case "minecraft:dropper" -> "dropper";
+            case "minecraft:hopper" -> "hopper";
             case "immersiveengineering:crate" -> "crate";
             case "immersiveengineering:reinforced_crate" -> "reinforced";
             default -> "unsupported";
         };
     }
+    private static void note(List<NativeSource> observations,String id,CompoundTag tag){
+        var source=NativeSource.of(id,tag.getString("LootTable"));
+        if(source!=null)observations.add(source);
+    }
     public static void promoted(ServerLevel level,ProtoChunk proto){
         var s=current;
-        if(s==null || s.level!=level || !level.getServer().isSameThread() || !s.run.running()
+        if(s==null || s.level!=level || !level.getServer().isSameThread() || !s.run.observing()
                 || proto instanceof ImposterProtoChunk)return;
         var run=s.run;
         if(!run.canCapture()){run.rejectChunk();return;}
@@ -104,18 +134,27 @@ public final class NaturalBuildings {
             var live=proto.getBlockEntities();var packed=proto.getBlockEntityNbts();
             if((long)live.size()+packed.size()+proto.getEntities().size()>2048){run.rejectChunk();return;}
             var stamps=new ArrayList<Stamp>();
+            var nativeOnly=new ArrayList<NativeSource>();
             for(var e:live.entrySet()){
-                if(!(e.getValue() instanceof RandomizableContainerBlockEntity box))continue;
+                var block=e.getValue();
+                if(block.getClass()==BrushableBlockEntity.class){
+                    note(nativeOnly,"minecraft:brushable_block",block.saveWithoutMetadata());continue;
+                }
+                if(block.getClass()==DispenserBlockEntity.class){
+                    note(nativeOnly,"minecraft:dispenser",block.saveWithoutMetadata());continue;
+                }
+                if(!(block instanceof RandomizableContainerBlockEntity box))continue;
                 String kind=ExteriorFill.kind(box);
                 if(!kind.equals("unsupported"))block(stamps,run.host,e.getKey(),kind,box.saveWithoutMetadata());
             }
             for(var e:packed.entrySet()){
                 if(live.containsKey(e.getKey()))continue;
                 var n=e.getValue();
+                note(nativeOnly,n.getString("id"),n);
                 block(stamps,run.host,e.getKey(),packedKind(n.getString("id")),n);
             }
             for(var entity:proto.getEntities())cart(stamps,run.host,entity);
-            run.capture(proto.getPos().toLong(),stamps,level.getGameTime());
+            run.capture(proto.getPos().toLong(),stamps,level.getGameTime(),nativeOnly);
         }catch(RuntimeException | LinkageError error){run.rejectChunk();}
     }
 }

@@ -60,9 +60,10 @@ public final class MenuWindow {
         return frame.requested.putIfAbsent(key,offer)==null;
     }
     private static List<Stack<ItemStack>> read(Container box,Site site,boolean price){
-        if(box.getContainerSize()!=27)throw new IllegalArgumentException("Unsupported physical inventory");
+        int size=EngineerLoot.slots(site.kind());
+        if(size<1 || box.getContainerSize()!=size)throw new IllegalArgumentException("Unsupported physical inventory");
         var result=new ArrayList<Stack<ItemStack>>();
-        for(int i=0;i<27;i++){
+        for(int i=0;i<size;i++){
             var stack=box.getItem(i);if(stack.isEmpty())continue;
             String id=Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"");
             if(id.isEmpty())throw new IllegalArgumentException("Unregistered item");

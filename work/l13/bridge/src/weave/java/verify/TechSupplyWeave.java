@@ -152,6 +152,7 @@ final class TechSupplyWeave {
         var unpack=box.methods.stream().filter(m->m.name.equals(named?"unpackLootTable":"m_59640_")).findFirst().orElseThrow();
         if(!tx.transformClass(env,box.name.replace('/','.'),box))throw new AssertionError("Missing unopened-box guard");
         var hopper=provider.getClassNode("net.minecraft.world.level.block.entity.HopperBlockEntity",false);
+        verifyCompact(provider,box,hopper,unpack,named);
         if(!tx.transformClass(env,hopper.name.replace('/','.'),hopper))throw new AssertionError("Missing hopper guard");
         guard(hopper,named?"pushItemsTick":"m_155573_","expedition$deferTransfer",false);
         guard(hopper,named?"entityInside":"m_155567_","expedition$deferPickup",false);
@@ -208,6 +209,40 @@ final class TechSupplyWeave {
             }
         if(begins!=1 || rolls!=1 || shuffles!=1 || priority!=1 || iterators!=1)throw new AssertionError("Unexpected roll count");
         delegates(table,"expedition$beginRoll","begin");
+    }
+    private static void verifyCompact(IClassBytecodeProvider provider,ClassNode box,ClassNode hopper,
+            MethodNode unpack,boolean named)throws Exception {
+        String path="net.minecraft.world.level.block.entity.";
+        var dropper=provider.getClassNode(path+"DropperBlockEntity",false);
+        var parent=provider.getClassNode(path+"DispenserBlockEntity",false);
+        if(!dropper.superName.equals(parent.name) || !parent.superName.equals(box.name) || !hopper.superName.equals(box.name))
+            throw new AssertionError("Small container inheritance mismatch");
+        String size=named?"getContainerSize":"m_6643_";
+        for(var type:java.util.List.of(hopper,parent,dropper)){
+            if(type.methods.stream().anyMatch(m->m.name.equals(unpack.name) && m.desc.equals(unpack.desc)))
+                throw new AssertionError("Custom unpack bypass "+type.name);
+            var method=type.methods.stream().filter(m->m.name.equals(size) && m.desc.equals("()I")).findFirst();
+            if(type==dropper){
+                if(method.isPresent())throw new AssertionError("Custom dropper size");
+                continue;
+            }
+            var code=method.orElseThrow().instructions;
+            var ops=java.util.Arrays.stream(code.toArray()).filter(i->i.getOpcode()>=0).toList();
+            if(type==hopper){
+                if(ops.size()!=4 || !(ops.get(1) instanceof FieldInsnNode items) || items.getOpcode()!=Opcodes.GETFIELD
+                        || !(ops.get(2) instanceof MethodInsnNode read) || !read.name.equals("size")
+                        || ops.get(3).getOpcode()!=Opcodes.IRETURN)throw new AssertionError("Hopper storage changed");
+                boolean initialized=false;
+                for(var m:type.methods)if(m.name.equals("<init>"))for(var op:m.instructions)
+                    if(op instanceof FieldInsnNode write && write.getOpcode()==Opcodes.PUTFIELD && write.name.equals(items.name)
+                            && write.getPrevious() instanceof MethodInsnNode make && make.owner.equals("net/minecraft/core/NonNullList")
+                            && make.getPrevious().getPrevious().getOpcode()==Opcodes.ICONST_5)initialized=true;
+                if(!initialized)throw new AssertionError("Hopper backing slots changed");
+            }else if(ops.size()!=2 || ops.get(1).getOpcode()!=Opcodes.IRETURN
+                    || !(ops.get(0) instanceof IntInsnNode literal && literal.operand==9))
+                throw new AssertionError("Unsupported compact container size "+type.name);
+        }
+        System.out.println("Verified compact loot containers 5/9 and inherited unpack: "+(named?"named":"SRG"));
     }
     private static void verifyFreshChunk(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
                                          boolean named)throws Exception{

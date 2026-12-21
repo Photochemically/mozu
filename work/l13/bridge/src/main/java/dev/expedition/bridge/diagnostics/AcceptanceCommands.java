@@ -60,7 +60,7 @@ public final class AcceptanceCommands {
             building.then(Commands.literal(op).then(Commands.argument("pos",BlockPosArgument.blockPos())
                 .executes(c->buildingLoot(c.getSource(),op,BlockPosArgument.getBlockPos(c,"pos")))));
         var automatic=Commands.literal("auto");
-        for(String op:java.util.List.of("status","stop","nearby"))
+        for(String op:java.util.List.of("status","stop","pause","nearby"))
             automatic.then(Commands.literal(op).executes(c->autoLoot(c.getSource(),op,"all")));
         for(String op:java.util.List.of("survey","settle")){
             var start=Commands.literal(op.equals("survey")?"survey":"confirm")
@@ -69,6 +69,8 @@ public final class AcceptanceCommands {
                             .executes(c->autoLoot(c.getSource(),op,StringArgumentType.getString(c,"family"))));
             automatic.then(op.equals("survey")?start:Commands.literal("settle").then(start));
         }
+        automatic.then(Commands.literal("resume").then(Commands.literal("confirm")
+                .executes(c->autoLoot(c.getSource(),"resume","all"))));
         building.then(automatic);
         test.then(building);
         test.then(Commands.literal("list").executes(c->list(c.getSource())));

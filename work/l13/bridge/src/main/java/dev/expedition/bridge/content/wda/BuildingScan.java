@@ -110,12 +110,38 @@ public final class BuildingScan {
         if(discovery!=null)discovery.checkChunk(x,z,family,rows.stream().map(Found::stamp).toList());
         return rows;
     }
-    private void preflight(int x0,int z0,int x1,int z1){
-        if(discovery==null)return;
-        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
-            discovery.requireChunk(x,z);
-            loaded(x,z);
-        }
+    // Promotion evidence supplies the complete list of eligible original targets. Large buildings
+    // verify inventory-bearing chunks in bounded slices. Unloaded empty corners need no tickets.
+    private void segmented(Collection<Long> coords,boolean carts,CityFootprint.Area city,boolean rail)
+            throws ReflectiveOperationException {
+        var area=List.copyOf(coords);
+        discovery.requireCoverage(area);
+        discovery.pass().scan(group,area,k->{
+            int x=ChunkPos.getX(k),z=ChunkPos.getZ(k);
+            if(level.getChunkSource().getChunkNow(x,z)==null && discovery.expected(k,family).isEmpty())return 0;
+            int initial=checked;
+            candidates(x,z,carts);
+            if(city!=null && !city.footprint().equals(CityFootprint.read(level,x,z,rail).footprint()))
+                throw new Reject(CONFLICT,"楼体覆盖变化");
+            return checked-initial;
+        });
+    }
+    // Never issue against a saved stamp alone. Reacquire every target, including earlier slices,
+    // and confirm its current table, seed, vehicle identity and location on the commit tick.
+    private Found original(Stamp stamp){
+        var pos=BlockPos.of(stamp.position());
+        var c=loaded(pos.getX()>>4,pos.getZ()>>4);
+        if(stamp.site().kind().equals("cart") && !level.areEntitiesLoaded(stamp.chunk())
+                || c.getBlockEntityNbt(pos)!=null)throw new Reject(WAITING,"箱位尚未就绪");
+        Found f;
+        try{f=anchor(pos);}
+        catch(IllegalArgumentException missing){throw new Reject(CHANGED,"原始箱位已消耗或移走");}
+        if(!stamp.equals(f.stamp()))throw new Reject(CHANGED,"分段后原始箱位已变化");
+        return f;
+    }
+    private void choose(Found f,int floor){
+        if(chosen.size()>=256)throw new Reject(LIMIT,"建筑成员超出试验上限");
+        chosen.add(new Selected(f,new Member(f.site,floor)));
     }
     private void room(Found origin,boolean cancel) {
         if(!RoomOrigin.source(origin.site))throw new IllegalArgumentException("仅允许主世界原版怪物房箱");
@@ -139,30 +165,42 @@ public final class BuildingScan {
     // The same inclusion rule as start(): a box must be inside a piece. Empty corners
     // of the enclosing rectangle cannot own any member. Never truncate an oversized set.
     static Map<Long,List<BoundingBox>> footprint(List<BoundingBox> pieces){
+        return footprint(pieces,false);
+    }
+    static Map<Long,List<BoundingBox>> footprint(List<BoundingBox> pieces,boolean segmented){
+        int cap=segmented?BuildingPass.MAX_CHUNKS:256;
         var out=new LinkedHashMap<Long,List<BoundingBox>>();
         int visits=0;
         if(pieces.isEmpty())throw new Reject(UNSUPPORTED,"缺少结构拼片");
         for(var piece:pieces){
             int x0=piece.minX()>>4,x1=piece.maxX()>>4,z0=piece.minZ()>>4,z1=piece.maxZ()>>4;
-            if((long)(x1-x0+1)*(z1-z0+1)>256)throw new Reject(LIMIT,"单个拼片超出扫描范围");
+            if((long)(x1-x0+1)*(z1-z0+1)>cap)throw new Reject(LIMIT,"单个拼片超出扫描范围");
             for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
                 var bucket=out.computeIfAbsent(ChunkPos.asLong(x,z),k->new ArrayList<>());
-                if(out.size()>256 || ++visits>8192)throw new Reject(LIMIT,"拼片覆盖超出本轮试验上限");
+                if(out.size()>cap || ++visits>8192)throw new Reject(LIMIT,"拼片覆盖超出本轮试验上限");
                 bucket.add(piece);
             }
         }
         return out;
     }
-    private void vanilla(Found origin,Risk risk) {
+    private void vanilla(Found origin,Risk risk) throws ReflectiveOperationException {
         var anchor=start(origin.pos,risk);
         if(anchor==null)throw new IllegalStateException("未找到真实结构拼片，保留逐箱方式");
         group=anchor.key;
-        var parts=footprint(anchor.start.getPieces().stream().map(p->p.getBoundingBox()).toList());
-        for(long coord:parts.keySet()){
-            int x=ChunkPos.getX(coord),z=ChunkPos.getZ(coord);
-            if(discovery!=null)discovery.requireChunk(x,z);
-            loaded(x,z);
+        var parts=footprint(anchor.start.getPieces().stream().map(p->p.getBoundingBox()).toList(),discovery!=null);
+        if(discovery!=null){
+            segmented(parts.keySet(),origin.box instanceof MinecartChest,null,false);
+            for(var part:parts.entrySet())for(var s:discovery.expected(part.getKey(),family)){
+                var pos=BlockPos.of(s.position());
+                if(part.getValue().stream().noneMatch(piece->piece.isInside(pos)))continue;
+                var f=original(s);
+                var owner=start(pos,ExteriorStructure.vanilla(f.site.table()));
+                if(owner==null || !group.equals(owner.key))throw new Reject(CONFLICT,"拼片起点发生变化");
+                choose(f,0);
+            }
+            return;
         }
+        for(long coord:parts.keySet())loaded(ChunkPos.getX(coord),ChunkPos.getZ(coord));
         for(var part:parts.entrySet()){
             int x=ChunkPos.getX(part.getKey()),z=ChunkPos.getZ(part.getKey());
             for(var f:candidates(x,z,origin.box instanceof MinecartChest)) {
@@ -180,7 +218,23 @@ public final class BuildingScan {
         var a=CityFootprint.read(level,origin.pos.getX()>>4,origin.pos.getZ()>>4,rail);
         var fp=a.footprint();int layer=a.floor(origin.pos.getY());
         group=(rail?"rail/":"city/")+fp.id().replace("%","%25").replace("/","%2F")+"/"+fp.x()+"/"+fp.z()+(rail?"/"+layer:"");
-        preflight(fp.x(),fp.z(),fp.x()+fp.width()-1,fp.z()+fp.depth()-1);
+        if(discovery!=null){
+            var area=new ArrayList<Long>();
+            for(int x=fp.x();x<fp.x()+fp.width();x++)for(int z=fp.z();z<fp.z()+fp.depth();z++)
+                area.add(ChunkPos.asLong(x,z));
+            segmented(area,false,a,rail);
+            for(long k:area){
+                var list=discovery.expected(k,family);
+                if(list.isEmpty())continue;
+                var info=CityFootprint.read(level,ChunkPos.getX(k),ChunkPos.getZ(k),rail);
+                if(!fp.equals(info.footprint()))throw new Reject(CONFLICT,"楼体资料发生变化");
+                for(var s:list){
+                    int y=BlockPos.getY(s.position()),floor=info.floor(y);
+                    if(rail?floor==layer:info.accepts(y))choose(original(s),floor);
+                }
+            }
+            return;
+        }
         for(int x=fp.x();x<fp.x()+fp.width();x++)for(int z=fp.z();z<fp.z()+fp.depth();z++) {
             loaded(x,z);
             var info=CityFootprint.read(level,x,z,rail);
@@ -197,7 +251,25 @@ public final class BuildingScan {
             var result=Cargo.cancelCarts(level,pos);
             if(result!=null)return result;
         }
-        collect(anchor(pos),op.equals("cancel"));
+        var source=anchor(pos);
+        if((op.equals("cancel") || op.equals("preview")) && !(source.box instanceof MinecartChest)){
+            var ledger=read(level);
+            var e=ledger==null?null:ledger.get(source.site.key());
+            if(e!=null && e.discovery!=null){
+                // Large automatic groups may exceed the manual footprint limit. Only the
+                // exact original still-pending members can be inspected or withdrawn here.
+                if(!e.ready(source.site,ticket(source.box)))throw new Reject(CONFLICT,"待开箱凭证不匹配");
+                group=e.pool.id;
+                for(var member:e.pool.entries){
+                    if(!member.site.key().startsWith("b:"))throw new Reject(CONFLICT,"登记类型不一致");
+                    var original=original(new Stamp(member.site,Long.parseLong(member.site.key().substring(2))));
+                    if(!member.ready(original.site,ticket(original.box)))throw new Reject(CONFLICT,"整组未保持待开状态");
+                    choose(original,member.floor);
+                }
+                return apply(op);
+            }
+        }
+        collect(source,op.equals("cancel"));
         return apply(op);
     }
     private void collect(Found origin,boolean cancel) throws ReflectiveOperationException {
@@ -267,14 +339,7 @@ public final class BuildingScan {
         var scan=new BuildingScan(level);
         if(!scan.host.equals(evidence.host) || !evidence.running())throw new Reject(CHANGED,"观测已结束或维度不符");
         scan.discovery=evidence;scan.family=seed.family();
-        var pos=BlockPos.of(seed.position());
-        var chunk=scan.loaded(pos.getX()>>4,pos.getZ()>>4);
-        if(("cart".equals(seed.site().kind()) && !level.areEntitiesLoaded(chunk.getPos().toLong()))
-                || chunk.getBlockEntityNbt(pos)!=null)throw new Reject(WAITING,"箱位尚未就绪");
-        Found origin;
-        try{origin=scan.anchor(pos);}
-        catch(IllegalArgumentException missing){throw new Reject(CHANGED,"原始箱位已消耗或移走");}
-        if(!seed.equals(origin.stamp()))throw new Reject(CHANGED,"候选箱位已变化");
+        var origin=scan.original(seed);
         scan.collect(origin,false);
         var confirmed=scan.chosen.stream().map(s->s.found.stamp()).toList();
         evidence.requireGroup(seed,confirmed);

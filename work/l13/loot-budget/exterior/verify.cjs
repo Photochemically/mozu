@@ -73,7 +73,7 @@ function verify(snapshot) {
   return {samples:rows.length,groups,...(coverage?{discovery:coverage}:{}),...(rows.some(r=>r.unpriced)?{priceGaps}:{}),...(grouped.length?{buildings:grouped}:{}),
     ...(rows.some(r=>r.menuPath||r.interrupted||r.parcel||r.deliveries||r.sources?.personal>r.sources?.paidPersonal)?{recovery:rescue.audit(rows)}:{}),
     ...(rows.some(r=>r.forgeScreen||r.deliveries||r.menuOwner)?{delivery:grants.summarize(rows)}:{}),
-    ...(rows.some(r=>r.menu||r.profile==='engineer'||r.building?.family==='room')?{compat:compat.summary(rows)}:{}),
+    ...(rows.some(r=>r.menu||r.profile==='engineer'||r.building?.family==='room'||['hopper','dropper'].includes(r.kind))?{compat:compat.summary(rows)}:{}),
     ...(rows.some(r=>r.sources)?{sources:sources.summarize(rows)}:{})};
 }
 function compare(first,last) {

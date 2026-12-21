@@ -57,6 +57,8 @@ public final class ExteriorFill {
         if(s.is(Blocks.CHEST))return "chest";
         if(s.is(Blocks.TRAPPED_CHEST))return "trapped";
         if(s.is(Blocks.BARREL))return "barrel";
+        if(s.is(Blocks.HOPPER) && box.getClass()==net.minecraft.world.level.block.entity.HopperBlockEntity.class)return "hopper";
+        if(s.is(Blocks.DROPPER) && box.getClass()==net.minecraft.world.level.block.entity.DropperBlockEntity.class)return "dropper";
         if(!EngineerLoot.CLASS.equals(box.getClass().getName()))return "unsupported";
         return EngineerLoot.kind(box.getClass().getName(),Objects.toString(ForgeRegistries.BLOCKS.getKey(s.getBlock()),""));
     }
@@ -289,6 +291,7 @@ public final class ExteriorFill {
             if((block.isRemoved() || level.getBlockEntity(block.getBlockPos())!=block) && !CrateAccess.dropping(block))return;
         }
         var site=binding.site();
+        if(box.getContainerSize()!=EngineerLoot.slots(site.kind()))return;
         UUID token=binding.token();
         try {DevelopmentWorldGate.require(level.getServer().getWorldPath(LevelResource.ROOT));}
         catch(Exception e){ExpeditionBridge.LOGGER.warn("Exterior pilot marker unavailable, preserving native fill");return;}

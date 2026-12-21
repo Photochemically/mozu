@@ -25,7 +25,7 @@ public final class CityFootprint {
         return (int)call(part,"ILostChunkInfo$MultiBuildingInfo",key);
     }
     record Area(Footprint footprint,int ground,int floors,int cellars) {
-        int floor(int y){return (y-ground)/6;}
+        int floor(int y){return Math.floorDiv(y-ground,6);}
         boolean accepts(int y){return y>=ground-6*cellars && y<ground+6*(floors+1);}
     }
     static Area read(Level level,int x,int z,boolean rail) throws ReflectiveOperationException {

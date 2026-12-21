@@ -11,7 +11,8 @@ function eligible(r,rules){
   }else{
     const p=rules.roots[r.root];
     assert(p?.hosts?.includes(r.host)&&r.profile===p.profile&&rules.limits[r.profile]*36===r.cap36,'来源、宿主或上限不符');
-    assert(['barrel','chest','trapped','cart'].includes(r.kind)&&
+    const small=['hopper','dropper'].includes(r.kind);
+    assert((['barrel','chest','trapped','cart'].includes(r.kind)||small&&r.root!==room)&&
       (r.kind==='cart')===(r.root==='minecraft:chests/abandoned_mineshaft'),'容器类型不符');
   }
 }
@@ -29,7 +30,8 @@ function menu(r){
   assert(r.state==='FINAL'&&m&&typeof m==='object','尚未首开');
   assert.deepEqual(Object.keys(m).sort(),['added','debit36','removed','status','unpriced','value36']);
   for(const key of ['added','removed','unpriced','value36','debit36'])assert(Number.isSafeInteger(m[key])&&m[key]>=0);
-  assert(m.unpriced<=m.added&&m.added<=1728&&m.removed<=1728);
+  const capacity=64*(r.kind==='hopper'?5:r.kind==='dropper'?9:27);
+  assert(m.unpriced<=m.added&&m.added<=capacity&&m.removed<=capacity);
   assert.equal(m.status==='NO_PLAYER',r.access==='no_player');
   if(m.status==='ADDED')assert(m.added>0&&!m.removed);
   else {
@@ -64,11 +66,12 @@ function summary(rows){
 // Registration can be observed before any roll. A second export can show stability, not prove a reboot.
 function coverage(rows,prior){
   const tally=()=>({registered:0,final:0,stable:0,player:0,noPlayer:0,menuRead:0});
-  const counts={room:tally(),crate:tally(),menuAddition:tally()};
+  const counts={room:tally(),crate:tally(),menuAddition:tally(),hopper:tally(),dropper:tally()};
   for(const r of rows){
     const kinds=[];
     if(r.building?.family==='room')kinds.push('room');
     if(crates.includes(r.kind))kinds.push('crate');
+    if(['hopper','dropper'].includes(r.kind))kinds.push(r.kind);
     if(r.menu?.status==='ADDED')kinds.push('menuAddition');
     for(const key of kinds){
       const out=counts[key];

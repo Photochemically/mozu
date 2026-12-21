@@ -5,15 +5,37 @@ const policy=require('../../bridge/src/main/resources/b4/exterior-buildings-v1.j
 const filters=new Set(['all','city','rail','room',...Object.keys(policy.families)]);
 const failures=['CHANGED','UNSUPPORTED','CONFLICT','LIMIT','ERROR','expired'];
 const counters=['NO_EVIDENCE','UNLOADED','NOT_READY','chunks','rejectedChunks','sites','pending','attempts','retries','abandoned','groups','registered',...failures];
+const nativeRoots={PYRAMID:'desert',WELL:'',OCEAN_COLD:'ocean',OCEAN_WARM:'ocean',TRAIL_COMMON:'',TRAIL_RARE:'',TEMPLE:'jungle'};
+function batch(d){
+  const p=d.batch;
+  assert(p && typeof p==='object' && !Array.isArray(p));
+  assert.deepEqual(Object.keys(p).sort(),['cursor','deferrals','deferred','length','nativeOnly','paused','resumes','slices']);
+  for(const k of ['cursor','deferrals','deferred','length','resumes','slices'])
+    assert(Number.isSafeInteger(p[k])&&p[k]>=0&&p[k]<=2147483647,k);
+  assert(typeof p.paused==='boolean'&&(!p.paused||d.running));
+  assert(p.deferred<=Math.min(d.pending,p.deferrals)&&p.deferrals<=d.sites*4096);
+  assert(p.length===0?p.cursor===0:
+    d.running&&!p.paused&&d.pending>p.deferred&&p.length<=Math.min(1024,d.chunks)
+      &&p.cursor>0&&p.cursor%8===0&&p.cursor<p.length&&p.cursor/8<=p.slices,'分段游标无效');
+  assert(p.nativeOnly&&typeof p.nativeOnly==='object'&&!Array.isArray(p.nativeOnly));
+  let total=0;
+  for(const [name,count] of Object.entries(p.nativeOnly)){
+    assert(Object.hasOwn(nativeRoots,name)&&Number.isSafeInteger(count)&&count>0);
+    assert(d.host==='minecraft:overworld'&&(d.filter==='all'||nativeRoots[name]===d.filter));
+    total+=count;
+  }
+  assert(total<=d.chunks*2048);
+}
 function validate(d){
   assert(d && typeof d==='object' && !Array.isArray(d));
-  assert.deepEqual(Object.keys(d).sort(),[...counters,'run','host','mode','running','stopped','filter'].sort());
+  assert.deepEqual(Object.keys(d).sort(),[...counters,...(Object.hasOwn(d,'batch')?['batch']:[]),'run','host','mode','running','stopped','filter'].sort());
   assert(typeof d.run==='string' && /^[a-f0-9]{16}$/.test(d.run));
   assert(['minecraft:overworld','minecraft:the_nether','minecraft:the_end'].includes(d.host));
   assert(['SURVEY','SETTLE'].includes(d.mode));
   assert(filters.has(d.filter),'未知观测类别');
   assert(typeof d.running==='boolean' && (d.running?d.stopped==='': ['operator','dimension','marker'].includes(d.stopped)));
   for(const k of counters)assert(Number.isSafeInteger(d[k])&&d[k]>=0&&d[k]<=2147483647,k);
+  if(Object.hasOwn(d,"batch"))batch(d);
   const rejected=failures.reduce((n,k)=>n+d[k],0);
   assert(d.chunks<=4096 && d.sites<=Math.min(d.chunks*256,2048));
   assert(d.groups<=d.registered && d.registered<=256*d.groups);
@@ -61,6 +83,13 @@ function transition(a,b){
   if(!a || !b || a.run!==b.run)return;
   if(!a.running)assert.deepEqual(b,a,'已停的自动观测仍有进展');
   for(const k of ['host','mode','filter'])assert.equal(a[k],b[k]);
+  if(a.batch){
+    assert(b.batch,'新的续办信息消失');
+    for(const k of ['resumes','slices','deferrals'])assert(b.batch[k]>=a.batch[k],'续办计数回退');
+    for(const [name,n] of Object.entries(a.batch.nativeOnly))assert(b.batch.nativeOnly[name]>=n,'只读来源计数回退');
+    if(a.batch.paused && b.running && a.batch.resumes===b.batch.resumes)
+      assert.deepEqual(b,a,'未明确续办却继续登记');
+  }
   for(const k of counters)if(k!=='pending')assert(b[k]>=a[k],'自动观测计数回退 '+k);
 }
 module.exports={summarize,transition};

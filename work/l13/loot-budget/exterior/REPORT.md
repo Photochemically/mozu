@@ -61,10 +61,10 @@
 <a id="field"></a>
 ## 一次启动的验收顺序
 
-1. 使用明确标记的可丢弃隔离世界和权限 4，靠近未用原版箱、陷阱箱、木桶或运输矿车。无需开启正式地牢池或自然入口。站在同维度 12 格内。以下 X Y Z 均为容器所在格，矿车取实体脚下格，且格内只准一辆运输矿车。
+1. 使用明确标记的可丢弃隔离世界和权限 4，靠近未用原版箱、陷阱箱、木桶、运输矿车或[符合来源规则的小容器](../buildings/REPORT.md#segmented)。无需开启正式地牢池或自然入口。站在同维度 12 格内。以下 X Y Z 均为容器所在格，矿车取实体脚下格，且格内只准一辆运输矿车。
 2. 先用 `/expedition test exterior inspect X Y Z` 检查待填表、宿主和登记。矿车把 `exterior` 换为 `exterior_cart`。分别用 `survey` 和 `settle` 替换 `inspect` 登记两只未开样本。即使同种箱也不保证同一抽取。双箱按半箱分别登记，避免先读另一半。尚未触发时可用 `cancel` 撤销。命令不创建建筑，不打开箱子。
 3. 一只由玩家亲开，另一只用[设备探测](../automation/REPORT.md#field)或真实漏斗读取。未触发、被其他模组拒绝、无可填物、槽位不足分别记录。矿车在登记后移动，尝试由漏斗读取，重新 inspect 时用新位置。另选未登记箱作原掉落对照。
-4. 前后、重入与重载各导出 `/expedition audit snapshot`，**不带实例 UUID**。在本地执行 `node work/l13/loot-budget/exterior/verify.cjs 首次.json 重载.json`。只读 `exteriorLoot`。调查组扣减为零，结算组预留等于计划。`paid36` 不超过 `held36`，`unknownItems` 单独报告，`missingPending` 须核实是否主动撤销。不能以空数组证明试验通过。完整快照还含其他运行信息，不提交。
+4. 前后、重入与重载各导出 `/expedition audit snapshot`，**不带实例 UUID**。在本地执行 `node work/l13/loot-budget/exterior/verify.cjs 首次.json 重载.json`。核对 `exteriorLoot` 及可选的 `buildingDiscovery`。调查组扣减为零，结算组预留等于计划。`paid36` 不超过 `held36`，`unknownItems` 单独报告，`missingPending` 须核实是否主动撤销。不能以空数组证明试验通过。完整快照还含其他运行信息，不提交。
 5. 实机优先矿车、城市包装、堡垒宝藏、满箱与多人首开。若没有真实样本留待下一次。正式启用仍需评估建筑级身份、样本上限、容器拆运、战利品模组事后注入与原有存档。[指定建筑](../buildings/REPORT.md#field)可手动预览与整组登记，[自动登记](../buildings/REPORT.md#automatic)仅限隔离世界新生成区块。
 
 ## 离线复核

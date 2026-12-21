@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "6bb0da0e5fb89adef648c65233c7d38f212036c2",
+  "scope": "B4 segmented exterior verification, resumable generation evidence and small inventory support",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "jei": "15.24.0.151",
+  "javaTests": {
+    "tests": 1387,
+    "classes": 230,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "discoveryJournal": 11,
+    "compactLoot": 3
+  },
+  "buildTask": "build verifyTechSupplies verifyJei --offline --continue",
+  "mixin": {
+    "newChunkConstructorOnly": [
+      "named",
+      "srg"
+    ],
+    "compactSlotsAndInheritedUnpack": [
+      "named",
+      "srg"
+    ],
+    "loot": [
+      "named",
+      "srg"
+    ],
+    "jei": [
+      "client with Apotheosis",
+      "client JEI alone",
+      "client neither",
+      "server both present"
+    ]
+  },
+  "node": {
+    "suite": "loot-budget and integration/jei",
+    "files": 24,
+    "pass": 222,
+    "fail": 0,
+    "skipped": 0
+  },
+  "verification": {
+    "coverageCursorFixture": {
+      "chunks": 1024,
+      "chunksPerSlice": 8,
+      "slices": 128,
+      "objects": 8192,
+      "completedProbes": 1
+    },
+    "journal": [
+      "paused on reload",
+      "replay unfinished slice",
+      "wake on missing chunk",
+      "no retry reset",
+      "malformed proof rejected",
+      "ledger mismatch blocks resume"
+    ],
+    "mixedGroup": [
+      "chest",
+      "barrel",
+      "trapped",
+      "crate",
+      "reinforced",
+      "hopper",
+      "dropper"
+    ],
+    "nativeOnly": {
+      "archaeologyTables": 6,
+      "templeMechanism": 1
+    },
+    "historicalSnapshots": {
+      "inputs": 3,
+      "pairs": 2,
+      "recordsPerPair": 4,
+      "missing": 0,
+      "advanced": 0,
+      "automatic": false
+    }
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2177933,
+    "sha256": "8f8d61d7470f7aebd374ad96b58ae7d2d317192cf7736dfd7a25577ab86a4a07"
+  },
+  "installed": false,
+  "gameStarted": false,
+  "productionEnabled": false,
+  "pending": [
+    "game save timing, chunk availability and real coverage",
+    "exact target membership at final signature",
+    "small inventory access and automation order",
+    "live performance and multiplayer"
+  ]
+}

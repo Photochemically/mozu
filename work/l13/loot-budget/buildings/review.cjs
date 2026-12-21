@@ -46,6 +46,9 @@ function review(first,last){
     if(s && !after.discovery.batches.some(b=>b.run===s.run&&b.final))gaps.push('noSessionFinal');
     if(s?.needsReview)gaps.push('autoCoverage');
     if(s?.pending)gaps.push('autoQueue');
+    if(s?.batch?.paused)gaps.push('autoPaused');
+    if(s?.batch?.deferred)gaps.push('waitingForGeneration');
+    if(s?.batch?.cursor)gaps.push('inProgressSlice');
     if(s?.expired||s?.abandoned)gaps.push('incompleteAutoScan');
     if(s?.CHANGED||s?.UNSUPPORTED||s?.CONFLICT)gaps.push('autoRejected');
   }

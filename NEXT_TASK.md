@@ -17,7 +17,7 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 
 [单人小测](PROGRESS.md#b4-runtime-20261221)已收尾。已覆盖无标签对照、保持开窗、提前关窗、工程木箱、机械活塞搬运和正常读档。保留隔离桥接，勿用旧桥接读取含新凭据的存档。后续按现有低频安排合测，不为已通过的样本单独启动。
 
-[B4 自动建筑合测](work/l13/loot-budget/buildings/REPORT.md#automatic)与 JEI 和新价格一起验。先在有结构的隔离世界运行 `/expedition test building auto survey village`，再探索新区块。用 `status`、`nearby` 找待开组，导出登记、首开、重载三阶段的全量快照。随后对不同新建筑用 `settle confirm village` 做实际结算，检查其他成员预留、重开不重复、证据不全不签发。城市、矿井车、下界与末地分批收样。当前不要求单独启动。
+[B4 自动建筑合测](work/l13/loot-budget/buildings/REPORT.md#automatic)与 JEI 和新价格一起验。先在有结构的隔离世界运行 `/expedition test building auto survey village`，再探索新区块。用 `status`、`nearby` 找待开组，导出登记、首开、重载三阶段的全量快照。随后对不同新建筑用 `settle confirm village` 做实际结算，检查其他成员预留、重开不重复、证据不全不签发。同次按[分段、续办和小容器清单](work/l13/loot-budget/buildings/REPORT.md#segmented)核对一批暂停和重载，先用 `auto status`，再用 `auto resume confirm`。检查等待新区块时其他建筑正常登记、旧份额不变。人工漏斗和投掷器只验库存。城市、矿井车、下界与末地分批收样。当前不要求单独启动。
 
 1. [外部箱补价与缺项追踪](work/l13/loot-budget/exterior/REPORT.md#field-prices)随下一次合测。用新签发的村庄样本对照实际物品与报价，普通词缀盾牌合计 7.5 点，休眠之眼 2 点仍享受个人保护。核对新快照的 `unpriced`、`priceGaps` 与重载结果。旧箱 4 件未知不得回填，不得重新发奖。整栋转化与独立追加另取有来源凭据的自然样本。
 2. 同次检查 [JEI 列表、普通锻造、神化镶嵌及二次加载](work/integration/jei/REPORT.md#client-guard)。搜索可能较慢，记录实际体验与日志。现有隔离实例仍为 `f753ca6`，合测前更新，暂不单独开游戏。

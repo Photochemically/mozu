@@ -50,7 +50,7 @@ public final class HandlerPath {
     }
     static int physical(Container source,Container box,int index){
         if(index<0 || index>=54)return -1;
-        if(source==box)return index<27?index:-1;
+        if(source==box)return index<27 && index<box.getContainerSize()?index:-1;
         if(source instanceof Backing view && GUI.equals(source.getClass().getName()))
             return index<27 && EngineerLoot.CLASS.equals(box.getClass().getName()) && view.expedition$source()==box?index:-1;
         return source instanceof PendingInventory pair?pair.expedition$physical(box,index):-1;
