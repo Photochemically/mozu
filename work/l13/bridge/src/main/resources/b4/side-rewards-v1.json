@@ -1,0 +1,593 @@
+{
+  "version": 1,
+  "tables": {
+    "minecraft:archaeology/desert_pyramid": {
+      "kind": "brush",
+      "entries": {
+        "minecraft:archer_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:miner_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:prize_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:skull_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:diamond": {
+          "weight": 1,
+          "unit36": 360
+        },
+        "minecraft:tnt": {
+          "weight": 1,
+          "unit36": 216
+        },
+        "minecraft:gunpowder": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "minecraft:emerald": {
+          "weight": 1,
+          "unit36": 216
+        }
+      },
+      "total": 8,
+      "known36": 1296,
+      "unknownWeight": 0
+    },
+    "minecraft:archaeology/desert_well": {
+      "kind": "brush",
+      "entries": {
+        "minecraft:arms_up_pottery_sherd": {
+          "weight": 2,
+          "unit36": 108
+        },
+        "minecraft:brewer_pottery_sherd": {
+          "weight": 2,
+          "unit36": 108
+        },
+        "minecraft:brick": {
+          "weight": 1,
+          "unit36": 18
+        },
+        "minecraft:emerald": {
+          "weight": 1,
+          "unit36": 216
+        },
+        "minecraft:stick": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:suspicious_stew": {
+          "weight": 1,
+          "unit36": 36
+        }
+      },
+      "total": 8,
+      "known36": 711,
+      "unknownWeight": 0
+    },
+    "minecraft:archaeology/ocean_ruin_cold": {
+      "kind": "brush",
+      "entries": {
+        "minecraft:blade_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:explorer_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:mourner_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:plenty_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:iron_axe": {
+          "weight": 1,
+          "unit36": 216
+        },
+        "minecraft:emerald": {
+          "weight": 2,
+          "unit36": 216
+        },
+        "minecraft:wheat": {
+          "weight": 2,
+          "unit36": 36
+        },
+        "minecraft:wooden_hoe": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:coal": {
+          "weight": 2,
+          "unit36": 72
+        },
+        "minecraft:gold_nugget": {
+          "weight": 2,
+          "unit36": 36
+        }
+      },
+      "total": 15,
+      "known36": 1404,
+      "unknownWeight": 0
+    },
+    "minecraft:archaeology/ocean_ruin_warm": {
+      "kind": "brush",
+      "entries": {
+        "minecraft:angler_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:shelter_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:snort_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:sniffer_egg": {
+          "weight": 1,
+          "unit36": 432
+        },
+        "minecraft:iron_axe": {
+          "weight": 1,
+          "unit36": 216
+        },
+        "minecraft:emerald": {
+          "weight": 2,
+          "unit36": 216
+        },
+        "minecraft:wheat": {
+          "weight": 2,
+          "unit36": 36
+        },
+        "minecraft:wooden_hoe": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:coal": {
+          "weight": 2,
+          "unit36": 72
+        },
+        "minecraft:gold_nugget": {
+          "weight": 2,
+          "unit36": 36
+        }
+      },
+      "total": 15,
+      "known36": 1728,
+      "unknownWeight": 0
+    },
+    "minecraft:archaeology/trail_ruins_common": {
+      "kind": "brush",
+      "entries": {
+        "minecraft:emerald": {
+          "weight": 2,
+          "unit36": 216
+        },
+        "minecraft:wheat": {
+          "weight": 2,
+          "unit36": 36
+        },
+        "minecraft:wooden_hoe": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:clay": {
+          "weight": 2,
+          "unit36": 36
+        },
+        "minecraft:brick": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:yellow_dye": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:blue_dye": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:light_blue_dye": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:white_dye": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:orange_dye": {
+          "weight": 2,
+          "unit36": 18
+        },
+        "minecraft:red_candle": {
+          "weight": 2,
+          "unit36": 36
+        },
+        "minecraft:green_candle": {
+          "weight": 2,
+          "unit36": 36
+        },
+        "minecraft:purple_candle": {
+          "weight": 2,
+          "unit36": 36
+        },
+        "minecraft:brown_candle": {
+          "weight": 2,
+          "unit36": 36
+        },
+        "minecraft:magenta_stained_glass_pane": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:pink_stained_glass_pane": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:blue_stained_glass_pane": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:light_blue_stained_glass_pane": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:red_stained_glass_pane": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:yellow_stained_glass_pane": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:purple_stained_glass_pane": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:spruce_hanging_sign": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "minecraft:oak_hanging_sign": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "minecraft:gold_nugget": {
+          "weight": 1,
+          "unit36": 36
+        },
+        "minecraft:coal": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "minecraft:wheat_seeds": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:beetroot_seeds": {
+          "weight": 1,
+          "unit36": 36
+        },
+        "minecraft:dead_bush": {
+          "weight": 1,
+          "unit36": 9
+        },
+        "minecraft:flower_pot": {
+          "weight": 1,
+          "unit36": 36
+        },
+        "minecraft:string": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "minecraft:lead": {
+          "weight": 1,
+          "unit36": 72
+        }
+      },
+      "total": 45,
+      "known36": 1665,
+      "unknownWeight": 0
+    },
+    "minecraft:archaeology/trail_ruins_rare": {
+      "kind": "brush",
+      "entries": {
+        "minecraft:burn_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:danger_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:friend_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:heart_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:heartbreak_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:howl_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:sheaf_pottery_sherd": {
+          "weight": 1,
+          "unit36": 108
+        },
+        "minecraft:wayfinder_armor_trim_smithing_template": {
+          "weight": 1,
+          "unit36": 288
+        },
+        "minecraft:raiser_armor_trim_smithing_template": {
+          "weight": 1,
+          "unit36": 288
+        },
+        "minecraft:shaper_armor_trim_smithing_template": {
+          "weight": 1,
+          "unit36": 288
+        },
+        "minecraft:host_armor_trim_smithing_template": {
+          "weight": 1,
+          "unit36": 288
+        },
+        "minecraft:music_disc_relic": {
+          "weight": 1,
+          "unit36": 288
+        }
+      },
+      "total": 12,
+      "known36": 2196,
+      "unknownWeight": 0
+    },
+    "minecraft:chests/jungle_temple_dispenser": {
+      "kind": "trap"
+    },
+    "immersiveengineering:advancements/shader_epic": {
+      "kind": "award",
+      "entries": {
+        "immersiveengineering:shader_bag_epic": {
+          "weight": 1,
+          "unit36": 216
+        }
+      },
+      "total": 1,
+      "known36": 216,
+      "unknownWeight": 0
+    },
+    "immersiveengineering:advancements/shader_masterwork": {
+      "kind": "award",
+      "entries": {
+        "immersiveengineering:shader_bag_ie_masterwork": {
+          "weight": 1,
+          "unit36": 288
+        }
+      },
+      "total": 1,
+      "known36": 288,
+      "unknownWeight": 0
+    },
+    "immersiveengineering:advancements/shader_rare": {
+      "kind": "award",
+      "entries": {
+        "immersiveengineering:shader_bag_rare": {
+          "weight": 1,
+          "unit36": 144
+        }
+      },
+      "total": 1,
+      "known36": 144,
+      "unknownWeight": 0
+    },
+    "immersiveengineering:gameplay/hero_of_the_village/electrician": {
+      "kind": "gift",
+      "entries": {
+        "immersiveengineering:armor_faraday_helmet": {
+          "weight": 1,
+          "unit36": 180
+        },
+        "immersiveengineering:armor_faraday_chestplate": {
+          "weight": 1,
+          "unit36": 288
+        },
+        "immersiveengineering:armor_faraday_leggings": {
+          "weight": 1,
+          "unit36": 252
+        },
+        "immersiveengineering:armor_faraday_boots": {
+          "weight": 1,
+          "unit36": 144
+        }
+      },
+      "total": 4,
+      "known36": 864,
+      "unknownWeight": 0
+    },
+    "immersiveengineering:gameplay/hero_of_the_village/engineer": {
+      "kind": "gift",
+      "entries": {
+        "immersiveengineering:stick_treated": {
+          "weight": 1,
+          "unit36": 18
+        },
+        "immersiveengineering:stick_iron": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "immersiveengineering:stick_steel": {
+          "weight": 1,
+          "unit36": 180
+        }
+      },
+      "total": 3,
+      "known36": 270,
+      "unknownWeight": 0
+    },
+    "immersiveengineering:gameplay/hero_of_the_village/gunsmith": {
+      "kind": "gift",
+      "entries": {
+        "immersiveengineering:silver": {
+          "weight": 1,
+          "unit36": null
+        },
+        "immersiveengineering:dragons_breath": {
+          "weight": 1,
+          "unit36": null
+        },
+        "immersiveengineering:homing": {
+          "weight": 1,
+          "unit36": null
+        },
+        "immersiveengineering:toolupgrade_revolver_magazine": {
+          "weight": 1,
+          "unit36": null
+        }
+      },
+      "total": 4,
+      "known36": 0,
+      "unknownWeight": 4
+    },
+    "immersiveengineering:gameplay/hero_of_the_village/machinist": {
+      "kind": "gift",
+      "entries": {
+        "immersiveengineering:component_iron": {
+          "weight": 1,
+          "unit36": 432
+        },
+        "immersiveengineering:component_steel": {
+          "weight": 1,
+          "unit36": 720
+        }
+      },
+      "total": 2,
+      "known36": 1152,
+      "unknownWeight": 0
+    },
+    "immersiveengineering:gameplay/hero_of_the_village/outfitter": {
+      "kind": "gift",
+      "entries": {
+        "minecraft:white_banner": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "minecraft:orange_banner": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "minecraft:green_banner": {
+          "weight": 1,
+          "unit36": 72
+        },
+        "immersiveengineering:shader_bag_rare": {
+          "weight": 1,
+          "unit36": 144
+        },
+        "immersiveengineering:shader_bag_epic": {
+          "weight": 1,
+          "unit36": 216
+        }
+      },
+      "total": 5,
+      "known36": 576,
+      "unknownWeight": 0
+    },
+    "apotheosis:book": {
+      "kind": "guide",
+      "entries": {
+        "patchouli:guide_book": {
+          "weight": 1,
+          "unit36": null
+        }
+      },
+      "total": 1,
+      "known36": 0,
+      "unknownWeight": 1
+    },
+    "apotheosis:entity/treasure_goblin": {
+      "kind": "goblin"
+    },
+    "silentgear:starter_blueprints": {
+      "kind": "starter",
+      "pools": 7,
+      "entries": {
+        "silentgear:rod_blueprint": {
+          "pool": 0,
+          "weight": 1,
+          "poolWeight": 1,
+          "unit36": 99
+        },
+        "silentgear:pickaxe_blueprint": {
+          "pool": 1,
+          "weight": 1,
+          "poolWeight": 1,
+          "unit36": 140
+        },
+        "silentgear:shovel_blueprint": {
+          "pool": 2,
+          "weight": 1,
+          "poolWeight": 1,
+          "unit36": 59
+        },
+        "silentgear:axe_blueprint": {
+          "pool": 3,
+          "weight": 1,
+          "poolWeight": 1,
+          "unit36": 140
+        },
+        "silentgear:knife_blueprint": {
+          "pool": 4,
+          "weight": 1,
+          "poolWeight": 1,
+          "unit36": 50
+        },
+        "silentgear:sword_blueprint": {
+          "pool": 5,
+          "weight": 11,
+          "poolWeight": 31,
+          "unit36": 90
+        },
+        "silentgear:katana_blueprint": {
+          "pool": 5,
+          "weight": 5,
+          "poolWeight": 31,
+          "unit36": 131
+        },
+        "silentgear:machete_blueprint": {
+          "pool": 5,
+          "weight": 7,
+          "poolWeight": 31,
+          "unit36": 131
+        },
+        "silentgear:spear_blueprint": {
+          "pool": 5,
+          "weight": 8,
+          "poolWeight": 31,
+          "unit36": 59
+        },
+        "silentgear:shield_blueprint": {
+          "pool": 6,
+          "weight": 1,
+          "poolWeight": 1,
+          "unit36": 149
+        }
+      }
+    }
+  }
+}

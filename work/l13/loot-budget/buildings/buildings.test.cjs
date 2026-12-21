@@ -274,3 +274,38 @@ test('signed compact containers are accounted within one building with exact men
   }
   h.kind='dispenser';assert.throws(()=>verify(a));
 });
+
+test('remote block members keep shares, need a live witness and cannot change provenance',()=>{
+  const f=captured(),rows=f.exteriorLoot;
+  rows[0].building.detached=true;
+  const [g]=verify(f).buildings;
+  assert.equal(g.detached,1);assert.equal(g.detachedFinal,1);assert.equal(g.budget36,6127);
+  const copy=structuredClone(f);delete copy.exteriorLoot[0].building.detached;
+  assert.throws(()=>compare(f,copy));
+  rows[1].building.detached=true;assert.throws(()=>verify(f));
+  delete rows[1].building.detached;delete rows[0].building.discovery;
+  assert.throws(()=>verify(f));
+});
+test('side results stay out of whole-building charges and require append-only history',()=>{
+  const f=captured(),d=f.buildingDiscovery;
+  const sample={root:'minecraft:archaeology/desert_pyramid',stage:'SELECTED',items:[{item:'minecraft:diamond',count:1,unit36:360}],known36:360,unknown:0};
+  d.sideRewards={samples:[sample],skipped:0};
+  assert.throws(()=>verify(f));d.filter='all';
+  const next=structuredClone(f);
+  next.buildingDiscovery.sideRewards.samples.push({...sample,stage:'SPAWNED',parent:1});
+  const r=compare(f,next).after;
+  assert.equal(r.discovery.rewards.spawned,1);assert.equal(r.discovery.rewards.pending,0);
+  assert.equal(r.buildings[0].budget36,6127);assert.throws(()=>compare(next,f));
+  delete next.buildingDiscovery.sideRewards;assert.throws(()=>compare(f,next));
+});
+
+test('parked candidates are a disjoint pending subset, cleared by pause',()=>{
+  const a=journal(),batch=a.buildingDiscovery.batch;
+  batch.parked=1;
+  assert.throws(()=>verify(a)); // the single pending task is already scanning
+  Object.assign(batch,{cursor:0,length:0});
+  assert(review(a).gaps.includes('waitingForLoad'));
+  for(const patch of [{parked:2},{parked:0},{paused:true},{deferred:1}]){
+    const bad=structuredClone(a);Object.assign(bad.buildingDiscovery.batch,patch);assert.throws(()=>verify(bad));
+  }
+});

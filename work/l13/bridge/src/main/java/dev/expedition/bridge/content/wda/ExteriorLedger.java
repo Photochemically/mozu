@@ -54,6 +54,9 @@ final class ExteriorLedger extends SavedData {
             if(id.startsWith(RoomOrigin.PREFIX) && items.size()>2)throw new IllegalArgumentException("Oversized monster room");
             this.id=id;entries=List.copyOf(items);
             String run=entries.get(0).discovery;
+            if(entries.stream().allMatch(e->e.detached) || entries.stream().anyMatch(e->e.detached
+                    && (e.discovery==null || !e.site.key.startsWith("b:") || !(id.startsWith("vanilla/") || id.startsWith("city/")))))
+                throw new IllegalArgumentException("Missing live witness");
             if((run!=null && !run.matches("[0-9a-f]{16}")) || entries.stream().anyMatch(e->!Objects.equals(run,e.discovery)))
                 throw new IllegalArgumentException("Inconsistent discovery evidence");
             limits=ExteriorStructure.limits(entries.stream().map(e->e.risk).toList());
@@ -101,6 +104,7 @@ final class ExteriorLedger extends SavedData {
     static final class Entry {
         Pool pool;
         String discovery;
+        boolean detached;
         SourceReceipt sources;
         PriceGaps priceGaps;
         PersonalParcel parcel;
@@ -183,6 +187,7 @@ final class ExteriorLedger extends SavedData {
             if(pool!=null) {
                 var b=new com.google.gson.JsonObject();
                 if(discovery!=null)b.addProperty("discovery",discovery);
+                if(detached)b.addProperty("detached",true);
                 b.addProperty("id",pool.id);b.addProperty("family",risk.family());b.addProperty("grade",risk.grade());
                 b.addProperty("floor",floor);b.addProperty("sites",pool.entries.size());b.addProperty("limit36",risk.limit36());
                 b.addProperty("budget36",pool.limits.cap36());b.addProperty("dynamic36",pool.limits.dynamic36());
@@ -260,14 +265,24 @@ final class ExteriorLedger extends SavedData {
         return enroll(id,members,mode,null);
     }
     Pool enroll(String id,List<Member> members,Mode mode,String discovery) {
+        return enroll(id,members,mode,discovery,Map.of());
+    }
+    Pool enroll(String id,List<Member> members,Mode mode,String discovery,Map<String,UUID> detached) {
+        var tokens=new HashSet<>(detached.values());
+        if(tokens.contains(null) || tokens.size()!=detached.size()
+                || records.values().stream().anyMatch(e->tokens.contains(e.ticket)))
+            throw new IllegalArgumentException("Invalid remote token");
         if(members.isEmpty() || members.size()+records.size()>256 || pools.containsKey(id))
             throw new IllegalArgumentException("建筑已有登记、无待开箱或超过本维度的试验上限");
         var staged=new LinkedHashMap<String,Entry>();
         for(var member:members) {
-            var e=new Entry(member.site,UUID.randomUUID(),mode);e.member(id,member.floor);e.discovery=discovery;
+            var token=detached.get(member.site.key);
+            var e=new Entry(member.site,token==null?UUID.randomUUID():token,mode);
+            e.member(id,member.floor);e.discovery=discovery;e.detached=token!=null;
             if(!e.valid() || records.containsKey(e.site.key) || staged.put(e.site.key,e)!=null)
                 throw new IllegalArgumentException("重复或无效箱位，未登记整组");
         }
+        if(!staged.keySet().containsAll(detached.keySet()))throw new IllegalArgumentException("Extra remote member");
         var pool=new Pool(id,new ArrayList<>(staged.values()));
         records.putAll(staged);pools.put(id,pool);setDirty();return pool;
     }
@@ -376,6 +391,7 @@ final class ExteriorLedger extends SavedData {
             }
             if(e.pool!=null) {
                 if(e.discovery!=null)n.putString("Discovery",e.discovery);
+                if(e.detached)n.putBoolean("Detached",true);
                 n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
                 n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
                         e.share.base36(),e.share.dynamic36(),e.risk.grade(),e.risk.limit36()});
@@ -399,11 +415,13 @@ final class ExteriorLedger extends SavedData {
                 || (version==3?(!root.contains("ParcelCount",Tag.TAG_INT) || root.getInt("ParcelCount")<1):root.contains("ParcelCount"))
                 || !(root.get("Entries") instanceof ListTag list) || list.size()>256)
             throw new IllegalArgumentException("Invalid exterior ledger");
+        var tickets=new HashSet<UUID>();
         for(var tag:list) {
             if(!(tag instanceof CompoundTag n) || !n.contains("Seed",Tag.TAG_LONG) || !n.contains("Player",Tag.TAG_BYTE))
                 throw new IllegalArgumentException("Invalid exterior record");
             var site=new Site(n.getString("Host"),n.getString("Key"),n.getString("Kind"),n.getString("Table"),n.getLong("Seed"));
             var e=new Entry(site,n.getUUID("Ticket"),Mode.valueOf(n.getString("Mode")));
+            if(!tickets.add(e.ticket))throw new IllegalArgumentException("Duplicate exterior ticket");
             e.state=State.valueOf(n.getString("State"));e.player=n.getBoolean("Player");
             int[] a=n.getIntArray("Costs");
             if(a.length!=7)throw new IllegalArgumentException("Invalid exterior cost fields");
@@ -431,10 +449,15 @@ final class ExteriorLedger extends SavedData {
                     if(e.deliveries.putIfAbsent(g.offer().key(),g)!=null)throw new IllegalArgumentException("Duplicate reward");
                 }
             }
+            if(n.contains("Detached")){
+                if(!n.contains("Detached",Tag.TAG_BYTE) || n.getByte("Detached")!=1)throw new IllegalArgumentException("Bad witness");
+                e.detached=true;
+            }
             if(n.contains("Discovery")){
                 if(!n.contains("Group",Tag.TAG_STRING))throw new IllegalArgumentException("Orphan discovery evidence");
                 e.discovery=n.getString("Discovery");
             }
+            if(e.detached && e.discovery==null)throw new IllegalArgumentException("Missing discovery");
             if(n.contains("Group") || n.contains("Terms") || n.contains("Limits")) {
                 if(version<2)throw new IllegalArgumentException("Group in legacy record");
                 String group=n.getString("Group");e.restore(group,n.getIntArray("Terms"));

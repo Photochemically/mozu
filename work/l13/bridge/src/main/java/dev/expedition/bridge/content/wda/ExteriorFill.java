@@ -69,9 +69,11 @@ public final class ExteriorFill {
     }
     static UUID ticket(Container box) {
         var n=data(box);
-        return n.hasUUID(ExteriorLedger.MARK)?n.getUUID(ExteriorLedger.MARK):null;
+        if(n.contains(ExteriorLedger.MARK))return n.hasUUID(ExteriorLedger.MARK)?n.getUUID(ExteriorLedger.MARK):null;
+        return n.hasUUID(DetachedSites.MARK)?n.getUUID(DetachedSites.MARK):null;
     }
     static void mark(Container box,ServerLevel level,UUID id) {
+        data(box).remove(DetachedSites.MARK);
         if(id==null)data(box).remove(ExteriorLedger.MARK);else data(box).putUUID(ExteriorLedger.MARK,id);
         // setChanged() would notify comparators and could consume the unopened table during enrolment.
         if(box instanceof RandomizableContainerBlockEntity block)level.getChunkAt(block.getBlockPos()).setUnsaved(true);

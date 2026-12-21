@@ -28,7 +28,8 @@ public final class BuildingScan {
     private BuildingDiscovery discovery;
     private String family;
     private record Selected(Found found,Member member) {}
-    private record Anchor(String key,StructureStart start) {}
+    private record Anchor(String key,List<BoundingBox> pieces) {}
+    private final Map<String,UUID> remote=new HashMap<>();
     private final ServerLevel level;
     private final String host;
     private final List<Selected> chosen=new ArrayList<>();
@@ -77,11 +78,19 @@ public final class BuildingScan {
             if(!ExteriorStructure.matches(risk,id))continue;
             for(long coord:link.getValue()) {
                 var home=new net.minecraft.world.level.ChunkPos(coord);
-                var s=loaded(home.x,home.z).getStartForStructure(link.getKey());
-                if(s==null || !s.isValid() || !home.equals(s.getChunkPos()) || s.getStructure()!=link.getKey()
-                        || s.getPieces().stream().noneMatch(part->part.getBoundingBox().isInside(p)))continue;
+                var c=level.getChunkSource().getChunkNow(home.x,home.z);
+                List<BoundingBox> boxes;
+                if(c==null){
+                    boxes=discovery==null?null:discovery.detached.home(coord,id);
+                    if(boxes==null)throw new Reject(Delay.UNLOADED,"起点未加载且缺少本轮卸载记录");
+                }else{
+                    var s=c.getStartForStructure(link.getKey());
+                    if(s==null || !s.isValid() || !home.equals(s.getChunkPos()) || s.getStructure()!=link.getKey())continue;
+                    boxes=s.getPieces().stream().map(part->part.getBoundingBox()).toList();
+                }
+                if(boxes.stream().noneMatch(part->part.isInside(p)))continue;
                 if(unique!=null)throw new IllegalStateException("同类结构重叠，无法唯一确定箱位归属");
-                unique=new Anchor("vanilla/"+id+"/"+home.x+"/"+home.z,s);
+                unique=new Anchor(DetachedSites.group(id,coord),boxes);
             }
         }
         return unique;
@@ -118,7 +127,10 @@ public final class BuildingScan {
         discovery.requireCoverage(area);
         discovery.pass().scan(group,area,k->{
             int x=ChunkPos.getX(k),z=ChunkPos.getZ(k);
-            if(level.getChunkSource().getChunkNow(x,z)==null && discovery.expected(k,family).isEmpty())return 0;
+            if(level.getChunkSource().getChunkNow(x,z)==null){
+                var expected=discovery.expected(k,family);
+                if(expected.isEmpty() || !carts && expected.stream().allMatch(discovery.detached::contains))return expected.size();
+            }
             int initial=checked;
             candidates(x,z,carts);
             if(city!=null && !city.footprint().equals(CityFootprint.read(level,x,z,rail).footprint()))
@@ -126,8 +138,16 @@ public final class BuildingScan {
             return checked-initial;
         });
     }
-    // Never issue against a saved stamp alone. Reacquire every target, including earlier slices,
-    // and confirm its current table, seed, vehicle identity and location on the commit tick.
+    // A loaded stamp always needs a live recheck. An absent block must have both
+    // unload witnesses, a unique owner, and an unused nonce in this observation.
+    private boolean detached(Stamp s,int floor){
+        if(level.getChunkSource().getChunkNow(ChunkPos.getX(s.chunk()),ChunkPos.getZ(s.chunk()))!=null)return false;
+        var token=discovery.detached.find(s,group.startsWith("city/")?"city":group);
+        if(token==null)throw new Reject(Delay.UNLOADED,"离线箱位缺少同组凭证");
+        remote.put(s.site().key(),token);
+        choose(new Found(null,s.site(),BlockPos.of(s.position())),floor);
+        return true;
+    }
     private Found original(Stamp stamp){
         var pos=BlockPos.of(stamp.position());
         var c=loaded(pos.getX()>>4,pos.getZ()>>4);
@@ -187,12 +207,13 @@ public final class BuildingScan {
         var anchor=start(origin.pos,risk);
         if(anchor==null)throw new IllegalStateException("未找到真实结构拼片，保留逐箱方式");
         group=anchor.key;
-        var parts=footprint(anchor.start.getPieces().stream().map(p->p.getBoundingBox()).toList(),discovery!=null);
+        var parts=footprint(anchor.pieces,discovery!=null);
         if(discovery!=null){
             segmented(parts.keySet(),origin.box instanceof MinecartChest,null,false);
             for(var part:parts.entrySet())for(var s:discovery.expected(part.getKey(),family)){
                 var pos=BlockPos.of(s.position());
                 if(part.getValue().stream().noneMatch(piece->piece.isInside(pos)))continue;
+                if(detached(s,0))continue;
                 var f=original(s);
                 var owner=start(pos,ExteriorStructure.vanilla(f.site.table()));
                 if(owner==null || !group.equals(owner.key))throw new Reject(CONFLICT,"拼片起点发生变化");
@@ -230,7 +251,7 @@ public final class BuildingScan {
                 if(!fp.equals(info.footprint()))throw new Reject(CONFLICT,"楼体资料发生变化");
                 for(var s:list){
                     int y=BlockPos.getY(s.position()),floor=info.floor(y);
-                    if(rail?floor==layer:info.accepts(y))choose(original(s),floor);
+                    if((rail?floor==layer:info.accepts(y)) && !detached(s,floor))choose(original(s),floor);
                 }
             }
             return;
@@ -296,7 +317,7 @@ public final class BuildingScan {
             var e=ledger==null?null:ledger.get(f.site.key());
             if(cancel) {
                 if(e==null || e.pool!=existing || !e.ready(f.site,ticket(f.box)))throw new IllegalStateException("票据已变化，不能整组撤销");
-            } else if(e!=null || hasMark(f.box) || (discovery!=null && f.box instanceof MinecartChest
+            } else if(e!=null || f.box!=null && hasMark(f.box) || (discovery!=null && f.box instanceof MinecartChest
                     && Cargo.account(level,f.site.key())!=null))conflicts++;
         }
         String summary=group+" 待开 "+members.size()+"，档位 "+grades.stream().map(Risk::grade).distinct().sorted().toList()
@@ -309,11 +330,17 @@ public final class BuildingScan {
         if(conflicts!=0 || existing!=null)throw new Reject(CONFLICT,"与已有登记冲突，未签发");
         if(ledger!=null && ledger.entries().size()+members.size()>256)throw new Reject(LIMIT,"本维度试验账本容量不足");
         if(ledger==null)ledger=createLedger(level);
-        var pool=ledger.enroll(group,members,Mode.valueOf(op.toUpperCase(Locale.ROOT)),discovery==null?null:discovery.id);
+        var pool=ledger.enroll(group,members,Mode.valueOf(op.toUpperCase(Locale.ROOT)),discovery==null?null:discovery.id,remote);
         try {
             for(var row:chosen){
                 var found=row.found;
                 var token=ledger.get(found.site.key()).ticket;
+                if(found.box==null){
+                    if(level.getChunkSource().getChunkNow(found.pos.getX()>>4,found.pos.getZ()>>4)!=null
+                            || !token.equals(discovery.detached.find(found.stamp(),group.startsWith("city/")?"city":group)))
+                        throw new Reject(CHANGED,"远端签发前凭证失效");
+                    continue;
+                }
                 if(discovery==null)mark(found.box,level,token);
                 else {
                     var c=loaded(found.pos.getX()>>4,found.pos.getZ()>>4);
@@ -328,7 +355,7 @@ public final class BuildingScan {
                 }
             }
         } catch(RuntimeException | LinkageError error) {
-            for(var row:chosen)if(ledger.get(row.found.site.key()).ticket.equals(ticket(row.found.box)))
+            for(var row:chosen)if(row.found.box!=null && ledger.get(row.found.site.key()).ticket.equals(ticket(row.found.box)))
                 data(row.found.box).remove(ExteriorLedger.MARK);
             ledger.withdraw(pool);
             throw error;

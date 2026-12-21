@@ -47,6 +47,13 @@ public final class ExteriorStructure {
         return id!=null && (Set.of("all","room","city","rail").contains(id)
                 || CONFIG.getAsJsonObject("families").has(id));
     }
+    public static boolean observedStart(String filter,String structure){
+        if(!structure.startsWith("minecraft:"))return false;
+        var id=new JsonPrimitive(structure.substring(10));
+        for(var row:CONFIG.getAsJsonObject("families").entrySet())
+            if((filter.equals("all") || filter.equals(row.getKey())) && row.getValue().getAsJsonArray().contains(id))return true;
+        return false;
+    }
     public static boolean matches(Risk risk,String structure) {
         return risk!=null && structure.startsWith("minecraft:")
             && CONFIG.getAsJsonObject("families").getAsJsonArray(risk.family)!=null

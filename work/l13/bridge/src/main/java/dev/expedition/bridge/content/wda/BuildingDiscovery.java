@@ -57,6 +57,13 @@ final class BuildingDiscovery {
     }
     private record Task(Stamp stamp,int attempt,long at){}
     private record Waiting(Task task,long missing){}
+    private final Map<Long,Map<String,Task>> parked=new HashMap<>();
+    void reloaded(long key){
+        detached.invalidate(key);
+        var waiting=parked.remove(key);
+        if(waiting!=null){queue.addAll(waiting.values());dirty.run();}
+    }
+    int parkedCount(){return parked.values().stream().mapToInt(Map::size).sum();}
     private final Map<String,Waiting> deferred=new HashMap<>();
     private int deferredTotal;
     private static final class NeedCoverage extends RuntimeException {
@@ -81,7 +88,8 @@ final class BuildingDiscovery {
     void pause(){
         if(!observing())throw new IllegalStateException("没有可暂停的观测");
         if(active!=null)queue.add(active);
-        active=null;pass=null;paused=true;dirty.run();
+        parked.values().forEach(list->queue.addAll(list.values()));parked.clear();
+        active=null;pass=null;paused=true;detached.clear();dirty.run();
     }
     // A dimension's SavedData files are not an atomic pair. Do not repair an older or
     // partially written account by replaying the observation against surviving boxes.
@@ -111,6 +119,14 @@ final class BuildingDiscovery {
         if(all==null)throw new Reject(Delay.NO_EVIDENCE,"缺少本轮生成证据");
         return all.stream().filter(s->family.equals(s.family())).toList();
     }
+    final SideRewards rewards=new SideRewards();
+    void rewardChanged(){dirty.run();}
+    final DetachedSites detached=new DetachedSites();
+    void unloading(net.minecraft.world.level.chunk.LevelChunk c,net.minecraft.server.level.ServerLevel level){
+        var stamps=footprint.get(c.getPos().toLong());
+        if(stamps!=null)detached.unload(c,level,this,stamps.stream().filter(s->pending.contains(s.site.key())
+                && !s.site.kind().equals("cart") && !s.family().equals("room") && !s.family().equals("rail")).toList());
+    }
     private String stopped="";
     private int chunks,sites,abandoned,rejectedChunks,attempts,retries,expired,registered,groups;
     private final Map<Delay,Integer> waits=new EnumMap<>(Delay.class);
@@ -130,7 +146,7 @@ final class BuildingDiscovery {
     boolean running(){return running;}
     private void stop(String why){
         running=false;stopped=why;paused=false;pass=null;active=null;dirty.run();
-        footprint.clear();seen.clear();queue.clear();pending.clear();deferred.clear();
+        parked.clear();detached.clear();footprint.clear();seen.clear();queue.clear();pending.clear();deferred.clear();
     }
     void end(String why){if(running){abandoned=pending.size();stop(why);}}
     void rejectChunk(){rejectedChunks++;dirty.run();}
@@ -195,6 +211,12 @@ final class BuildingDiscovery {
         while(active!=null || !queue.isEmpty() && queue.peek().at<=now){
             var task=active==null?queue.remove():active;
             if(!pending.contains(task.stamp.site.key()))continue;
+            if(detached.contains(task.stamp)){
+                // A live member drives registration. Keep the remote member eligible without
+                // attempting a lookup or spending an unloaded retry on its behalf.
+                parked.computeIfAbsent(task.stamp.chunk(),k->new HashMap<>()).put(task.stamp.site.key(),task);
+                active=null;pass=null;dirty.run();return;
+            }
             active=task;
             dirty.run();
             attempts++;
@@ -202,6 +224,11 @@ final class BuildingDiscovery {
                 var confirmed=action.enroll(task.stamp);
                 for(var stamp:confirmed){
                     pending.remove(stamp.site.key());deferred.remove(stamp.site.key());
+                    var away=parked.get(stamp.chunk());
+                    if(away!=null){
+                        away.remove(stamp.site.key());
+                        if(away.isEmpty())parked.remove(stamp.chunk());
+                    }
                 }
                 groups++;registered+=confirmed.size();
             }catch(NeedCoverage missing){
@@ -241,6 +268,7 @@ final class BuildingDiscovery {
         var tasks=new HashMap<String,Task>();
         for(var t:queue)if(pending.contains(t.stamp.site.key()))tasks.put(t.stamp.site.key(),t);
         if(active!=null)tasks.put(active.stamp.site.key(),active);
+        parked.values().forEach(tasks::putAll);
         deferred.forEach((key,w)->tasks.put(key,w.task));
         if(!tasks.keySet().equals(pending))throw new IllegalStateException("Lost discovery task");
         var empty=new ArrayList<Long>();
@@ -257,6 +285,7 @@ final class BuildingDiscovery {
                 rows.add(n);
             }
         }
+        if(!rewards.empty())out.put("SideRewards",rewards.save());
         observed.forEach((k,v)->out.putInt("Native_"+k.name(),v));
         out.putLongArray("Empty",empty);out.put("Rows",rows);
         out.putInt("Deferrals",deferredTotal);
@@ -324,6 +353,7 @@ final class BuildingDiscovery {
             check(v>0 && source.accepts(d.host,d.filter));observed+=v;d.observed.put(source,v);
         }
         check(observed<=2048L*d.chunks);
+        if(n.contains("SideRewards"))d.rewards.restore(d,n.getCompound("SideRewards"));
         d.paused=true;
         check(d.checkpoint().equals(n));
         return d;
@@ -342,6 +372,7 @@ final class BuildingDiscovery {
         for(var r:Reason.values())if(r!=Reason.WAITING)out.addProperty(r.name(),denied.getOrDefault(r,0));
         var progress=new JsonObject();
         progress.addProperty("paused",paused);
+        if(!parked.isEmpty())progress.addProperty("parked",parkedCount());
         progress.addProperty("resumes",resumes);
         progress.addProperty("deferred",deferred.size());
         progress.addProperty("deferrals",deferredTotal);
@@ -351,13 +382,14 @@ final class BuildingDiscovery {
         var nativeOnly=new JsonObject();
         observed.forEach((k,v)->nativeOnly.addProperty(k.name(),v));
         progress.add("nativeOnly",nativeOnly);
+        if(!rewards.empty())out.add("sideRewards",rewards.report());
         out.add("batch",progress);
         return out;
     }
     String summary(){
         return host+" "+mode+" "+filter+" "+(paused?"暂停中，需 resume confirm":running?"观测中":"已停止 "+stopped)+"，新区块 "+chunks+"，候选 "+sites
             +"，已登记 "+groups+" 组 "+registered+" 箱，排队 "+pending.size()+"，超时 "+expired
-            +"，等新区块 "+deferred.size()+"，续办 "+resumes+"，分段让出 "+slices+(pass==null?"":"，本栋 "+pass.cursor()+"/"+pass.length())
+            +"，等箱位回载 "+parkedCount()+"，等新区块 "+deferred.size()+"，续办 "+resumes+"，分段让出 "+slices+(pass==null?"":"，本栋 "+pass.cursor()+"/"+pass.length())
             +"，仅观察 "+observed+"，等待原因 "+waits+"，跳过区块 "+rejectedChunks+"，拒绝 "+denied+"。已签发预算独立保留。";
     }
 }

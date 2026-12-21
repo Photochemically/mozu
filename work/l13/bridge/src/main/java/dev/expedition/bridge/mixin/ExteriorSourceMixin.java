@@ -34,4 +34,8 @@ public abstract class ExteriorSourceMixin {
             ObjectArrayList<ItemStack> generated) {
         RawLoot.modifiers((LootTable)(Object)this,ctx,generated);
     }
+    @Inject(method={"getRandomItems(Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;","m_230922_(Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"},at=@At("RETURN"),require=1,allow=1,remap=false)
+    private void expedition$sideResult(LootContext ctx,CallbackInfoReturnable<ObjectArrayList<ItemStack>> ci){
+        dev.expedition.bridge.content.wda.NativeRewards.generated(ctx.getLevel(),(LootTable)(Object)this,ci.getReturnValue());
+    }
 }

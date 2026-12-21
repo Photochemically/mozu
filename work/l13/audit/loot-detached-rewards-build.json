@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "509964ad73a3317beecbdba3aad6e102348a3a65",
+  "scope": "B4 unloaded members, original archaeology selections and native reward samples",
+  "verification": "offline only",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "jei": "15.24.0.151",
+  "fullBeforeStarterPackage": {
+    "tasks": "build verifyTechSupplies verifyJei --offline --continue",
+    "java": {
+      "tests": 1399,
+      "classes": 232,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "node": {
+      "scope": "loot-budget and integration/jei",
+      "files": 25,
+      "pass": 228,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "finalAfterStarterPackage": {
+    "tasks": "test --tests *SideRewardsTest --tests *DetachedSitesTest --tests *BuildingDiscoveryTest verifyTechSupplies verifyJei --offline --continue",
+    "java": {
+      "tests": 29,
+      "classes": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "node": {
+      "scope": "loot-budget/buildings",
+      "files": 2,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0
+    },
+    "artifact": {
+      "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+      "bytes": 2207843,
+      "sha256": "dca823feec2a973f3cce5bc182e1b79fc0ed62a6cb1fbcbb8b8153edba91139f"
+    }
+  },
+  "mixin": {
+    "brushSelectedAndSpawned": [
+      "named",
+      "srg"
+    ],
+    "lootResultAfterModifiers": [
+      "named",
+      "srg"
+    ],
+    "forgeUnloadEventOrder": [
+      "named",
+      "srg"
+    ],
+    "jei": [
+      "absent",
+      "jei-only",
+      "jei-client",
+      "jei-server"
+    ]
+  },
+  "resources": {
+    "observedRoots": 18,
+    "brushRoots": 6,
+    "brushEntries": 77,
+    "brushItems": 63,
+    "unknownBrushItems": 0,
+    "blueprintPools": 7,
+    "blueprintItems": 10
+  },
+  "previousSnapshots": {
+    "compared": 2,
+    "entries": 4,
+    "provesNewHooks": false
+  },
+  "limits": [
+    "development world only",
+    "live seed and matching original evidence required",
+    "no transaction across save files",
+    "generated result is not proof of inventory delivery"
+  ],
+  "installed": false,
+  "minecraftStarted": false,
+  "productionEnabled": false
+}

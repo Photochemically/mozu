@@ -22,6 +22,7 @@ function risk(root,floor,group='') {
 }
 function samePart(a,b) {
   assert.equal(!!a.building,!!b.building,'建筑归属改变');
+  if(a.building)assert.equal(a.building.detached,b.building.detached,'卸载凭证来源发生变化');
   if(a.building)assert.equal(a.building.discovery,b.building.discovery,'自动登记批次改变');
   if(a.building)for(const key of fixed)assert.equal(a.building[key],b.building[key],'登记份额改变');
   if(a.building&&a.state==='HELD')for(const key of variable)
@@ -32,8 +33,9 @@ function check(rows) {
   for(const row of rows) {
     if(!Object.hasOwn(row,'building'))continue;
     const b=row.building;
+    if(Object.hasOwn(b,'detached'))assert(b.detached===true && b.discovery && row.kind!=='cart' && /^(vanilla|city)\//.test(b.id),'无效离线成员');
     if(Object.hasOwn(b,'discovery'))assert(typeof b.discovery==='string' && /^[a-f0-9]{16}$/.test(b.discovery),'无效自动登记批次');
-    assert.deepEqual(Object.keys(b).sort(),[...fixed,...(b.discovery?['discovery']:[]),...(row.state==='PENDING'?[]:variable),
+    assert.deepEqual(Object.keys(b).sort(),[...fixed,...(b.discovery?['discovery']:[]),...(b.detached?['detached']:[]),...(row.state==='PENDING'?[]:variable),
       ...(row.state==='FINAL'?['paidBonus36']:[])].sort(),'建筑回执不完整');
     const [family,grade,cap]=risk(row.root,b.floor,b.id);
     assert.deepEqual([b.family,b.grade,b.limit36],[family,grade,cap*36]);
@@ -97,7 +99,9 @@ function check(rows) {
     assert.equal(total,cap,'份额总和不符');
     for(const r of members)assert.equal(r.building.dynamic36,bonus);
     assert(used+reserved<=cap+exempt&&dynamic+reservedDynamic<=bonus,'建筑总额或神化子额度透支');
-    report.push({building,mode,...(discovery?{discovery}:{}),sites:members.length,pending,held,budget36:cap,reserved36:reserved,
+    const remote=members.filter(r=>r.building.detached);
+    assert(remote.length<members.length,'整栋缺少现场箱位');
+    report.push({building,mode,...(remote.length?{detached:remote.length,detachedFinal:remote.filter(r=>r.state==='FINAL').length}:{}),...(discovery?{discovery}:{}),sites:members.length,pending,held,budget36:cap,reserved36:reserved,
       debited36:used,protectedException36:exempt,dynamic36:bonus,dynamicReserved36:reservedDynamic,dynamicDebit36:dynamic,
       wouldRestore:restored,wouldBlock:refused,uncertain});
   }

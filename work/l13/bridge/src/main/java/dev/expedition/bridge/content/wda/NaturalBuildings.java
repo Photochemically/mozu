@@ -90,6 +90,35 @@ public final class NaturalBuildings {
         });
     }
 
+    private static boolean inspecting(Session s,net.minecraftforge.event.level.ChunkEvent event){
+        return s!=null && s.run.observing() && event.getLevel()==s.level && s.level.getServer().isSameThread()
+                && event.getChunk() instanceof LevelChunk;
+    }
+    @SubscribeEvent public void loaded(net.minecraftforge.event.level.ChunkEvent.Load event){
+        var s=current;
+        if(inspecting(s,event))s.run.reloaded(event.getChunk().getPos().toLong());
+    }
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public void unloading(net.minecraftforge.event.level.ChunkEvent.Unload event){
+        var s=current;if(!inspecting(s,event))return;
+        try{s.run.unloading((LevelChunk)event.getChunk(),s.level);}
+        catch(RuntimeException | LinkageError error){s.run.reloaded(event.getChunk().getPos().toLong());}
+    }
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public void serialized(net.minecraftforge.event.level.ChunkDataEvent.Save event){
+        var s=current;if(!inspecting(s,event))return;
+        var key=event.getChunk().getPos().toLong();
+        try{
+            if(s.run.detached.awaiting(key))s.run.detached.serialized(key,event.getData());
+            else s.run.reloaded(key);
+        }
+        catch(RuntimeException | LinkageError error){s.run.reloaded(key);}
+    }
+
+    static BuildingDiscovery active(ServerLevel level){
+        var s=current;
+        return s!=null && s.level==level && s.run.observing() && level.getServer().isSameThread()?s.run:null;
+    }
     static void block(List<Stamp> stamps,String host,BlockPos pos,String kind,CompoundTag n){
         if(!n.contains("LootTable",Tag.TAG_STRING))return;
         var site=new Site(host,"b:"+pos.asLong(),kind,n.getString("LootTable"),n.getLong("LootTableSeed"));

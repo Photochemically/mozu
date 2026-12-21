@@ -19,6 +19,8 @@ final class TechSupplyWeave {
         var routing=new RouteExecution();
         verifyHandlers(provider,tx,env,routing,named);
         verifySource(node,named);
+        verifyBrush(provider,tx,env,named);
+        verifyUnload(provider,named);
         verifyRoom(provider,tx,env,named);
         verifyFreshChunk(provider,tx,env,named);
         verifyMenu(provider,tx,env,named);
@@ -419,7 +421,59 @@ final class TechSupplyWeave {
         System.out.println("Verified monster room position capture and successful spawner boundary");
     }
 
+    private static void verifyUnload(IClassBytecodeProvider provider,boolean named)throws Exception {
+        var map=provider.getClassNode("net.minecraft.server.level.ChunkMap",false);
+        int saved=0,unloaded=0;
+        for(var m:map.methods){
+            var trace=new java.util.ArrayList<String>();
+            for(var op:m.instructions)if(op instanceof MethodInsnNode c){
+                if(c.name.equals("<init>") && c.owner.endsWith("/ChunkEvent$Unload"))trace.add("unload");
+                if(c.name.equals("<init>") && c.owner.endsWith("/ChunkDataEvent$Save"))trace.add("event");
+                if(c.owner.equals(map.name) && c.name.equals(named?"save":"m_140258_"))trace.add("save");
+                if(c.owner.endsWith("/ServerLevel") && c.desc.equals("(Lnet/minecraft/world/level/chunk/LevelChunk;)V"))trace.add("clear");
+                if(c.owner.endsWith("/ChunkSerializer") && c.name.equals(named?"write":"m_63454_"))trace.add("serialize");
+                if(c.owner.equals(map.name) && c.desc.equals("(Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/nbt/CompoundTag;)V"))trace.add("write");
+            }
+            if(trace.equals(java.util.List.of("unload","save","clear")))unloaded++;
+            if(trace.equals(java.util.List.of("serialize","event","write")))saved++;
+        }
+        if(saved!=1 || unloaded!=1)throw new AssertionError("Unknown Forge unload order "+unloaded+"/"+saved);
+        System.out.println("Verified Forge unload, serialized witness and brush result: "+(named?"named":"SRG"));
+    }
+    private static void verifyBrush(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
+            throws Exception {
+        String name="net.minecraft.world.level.block.entity.BrushableBlockEntity";
+        var node=provider.getClassNode(name,false);
+        if(!tx.transformClass(env,name,node))throw new AssertionError("No brush transformation");
+        delegates(node,"expedition$selected","selected","dev/expedition/bridge/content/wda/NativeRewards");
+        var selected=new java.util.ArrayList<String>();var dropped=new java.util.ArrayList<String>();
+        String hook=named?"expedition$brushNamed":"expedition$brushSrg";
+        int delegates=0;
+        for(var m:node.methods){
+            boolean select=m.name.equals(named?"unpackLootTable":"m_276797_");
+            boolean drop=m.name.equals(named?"dropContent":"m_276934_");
+            boolean handler=m.name.endsWith(hook);
+            if(!select && !drop && !handler)continue;
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,m);
+            for(var op:m.instructions){
+                if(select && op instanceof FieldInsnNode f && f.getOpcode()==Opcodes.PUTFIELD){
+                    if(f.name.equals(named?"item":"f_276563_"))selected.add("item");
+                    if(f.name.equals(named?"lootTable":"f_276466_"))selected.add("clear");
+                }
+                if(op instanceof MethodInsnNode c){
+                    if(select && c.name.endsWith("expedition$selected"))selected.add("select");
+                    if(drop && c.name.endsWith(hook))delegates++;
+                    if(c.name.equals(named?"addFreshEntity":"m_7967_"))dropped.add(handler?"spawn":"duplicate");
+                    if(handler && c.owner.endsWith("/NativeRewards") && c.name.equals("dropped"))dropped.add("observe");
+                }
+            }
+        }
+        if(delegates!=1 || !selected.equals(java.util.List.of("item","select","clear"))
+                || !dropped.equals(java.util.List.of("spawn","observe")))
+            throw new AssertionError("Brush route "+delegates+" "+selected+" "+dropped);
+    }
     private static void verifySource(ClassNode table,boolean named)throws Exception {
+        delegates(table,"expedition$sideResult","generated","dev/expedition/bridge/content/wda/NativeRewards");
         int top=0,raw=0;
         for(var method:table.methods) {
             boolean list=method.name.equals(named?"getRandomItems":"m_230922_") && method.desc.startsWith("(Lnet/minecraft/world/level/storage/loot/LootContext;)");
@@ -433,13 +487,14 @@ final class TechSupplyWeave {
                     if(c.name.endsWith("expedition$childBegin"))order.add("enter");
                     if(c.name.endsWith("expedition$childEnd"))order.add("exit");
                     if(c.name.endsWith("expedition$beforeModifiers"))order.add("snapshot");
+                    if(c.name.endsWith("expedition$sideResult"))order.add("result");
                     if(c.owner.equals(table.name) && c.name.equals(named?"getRandomItemsRaw":"m_79131_"))order.add("draw");
                     if(c.owner.equals("net/minecraftforge/common/ForgeHooks") && c.name.equals("modifyLoot"))order.add("modify");
                 }
                 if(op.getOpcode()==Opcodes.RETURN)order.add("return");
             }
             if(list) {
-                if(!order.equals(java.util.List.of("capture","draw","snapshot","modify")))throw new AssertionError(order);
+                if(!order.equals(java.util.List.of("capture","draw","snapshot","modify","result")))throw new AssertionError(order);
                 top++;
             } else {
                 if(!order.equals(java.util.List.of("enter","exit","return")))throw new AssertionError(order);

@@ -35,6 +35,15 @@ public final class Cargo {
         var tags=saved.getCompound("ForgeData");
         return tags.contains(ExteriorLedger.MARK) || tags.contains(GemLedger.MARK) || TechClaim.marked(tags);
     }
+    private static boolean locked(ServerLevel level,BlockPos pos,String kind,CompoundTag n){
+        if(locked(n))return true;
+        var data=n.getCompound("ForgeData");
+        if(!data.hasUUID(DetachedSites.MARK) || !n.contains("LootTable"))return false;
+        var ledger=read(level);
+        var site=new Site(level.dimension().location().toString(),"b:"+pos.asLong(),kind,n.getString("LootTable"),n.getLong("LootTableSeed"));
+        var entry=ledger==null?null:ledger.get(site.key());
+        return entry!=null && entry.detached && entry.ready(site,data.getUUID(DetachedSites.MARK));
+    }
     public static boolean pendingAt(ServerLevel level,BlockPos pos) {
         if(!level.getServer().isSameThread())return false;
         var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
@@ -42,10 +51,10 @@ public final class Cargo {
         var entity=chunk.getBlockEntities().get(pos);
         if(entity!=null && writing(entity))return true;
         if(entity instanceof RandomizableContainerBlockEntity block && !block.isRemoved() && !kind(block).equals("unsupported"))
-            return locked(block.saveWithoutMetadata());
+            return locked(level,pos,kind(block),block.saveWithoutMetadata());
         if(entity!=null)return false;
         var packed=chunk.getBlockEntityNbt(pos);
-        return packed!=null && locked(packed);
+        return packed!=null && locked(level,pos,NaturalBuildings.packedKind(packed.getString("id")),packed);
     }
     record Binding(ExteriorLedger ledger,Entry entry,Site site,UUID token) {}
     static Binding match(ExteriorLedger ledger,String host,Site requested,UUID token){

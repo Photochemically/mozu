@@ -36,6 +36,15 @@ function review(first,last){
     }
   }
   const gaps=[];
+  const remote=groups.reduce((n,g)=>n+(g.detached||0),0);
+  const remoteFinal=groups.reduce((n,g)=>n+(g.detachedFinal||0),0);
+  if(remote && remoteFinal<remote)gaps.push('unopenedRemote');
+  const rewards=after.discovery?.rewards;
+  if(rewards){
+    if(rewards.pending)gaps.push('pendingBrush');
+    if(rewards.rejected||rewards.skipped||rewards.altered)gaps.push('sideReview');
+    if(Object.keys(rewards.unknownItems).length)gaps.push('unpricedSide');
+  }
   if(!groups.length)gaps.push('noBuildings');
   if(after.discovery){
     const s=after.discovery.session;
@@ -46,6 +55,7 @@ function review(first,last){
     if(s && !after.discovery.batches.some(b=>b.run===s.run&&b.final))gaps.push('noSessionFinal');
     if(s?.needsReview)gaps.push('autoCoverage');
     if(s?.pending)gaps.push('autoQueue');
+    if(s?.batch?.parked)gaps.push('waitingForLoad');
     if(s?.batch?.paused)gaps.push('autoPaused');
     if(s?.batch?.deferred)gaps.push('waitingForGeneration');
     if(s?.batch?.cursor)gaps.push('inProgressSlice');
@@ -77,7 +87,7 @@ function review(first,last){
     if(!Object.entries(awards.byPath).some(([name,v])=>name.endsWith('/'+k)&&v.sent>0))gaps.push(k);
   if(awards.offers && awards.stable!==awards.offers)gaps.push('stableDeliveries');
   return {...(after.discovery?{discovery:after.discovery}:{}),...(after.priceGaps?{priceGaps:after.priceGaps}:{}),...(after.recovery?{recovery:after.recovery}:{}),...(after.delivery?{delivery:awards}:{}),...(after.compat?{compat:after.compat}:{}),...(sources?{allExteriorSources:sources}:{}),buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
-    pending,held,missingPendingAllScopes:comparison?.missingPending??null,evidence,gaps,byGrade,bySource};
+    ...(remote?{remote,remoteFinal}:{}),pending,held,missingPendingAllScopes:comparison?.missingPending??null,evidence,gaps,byGrade,bySource};
 }
 if(require.main===module){
   try{

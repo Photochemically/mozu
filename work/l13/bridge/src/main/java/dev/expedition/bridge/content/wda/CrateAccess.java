@@ -13,7 +13,7 @@ public final class CrateAccess {
     static boolean dropping(RandomizableContainerBlockEntity box){return DROP.get()==box;}
     public static void unpack(Object self,boolean drop){
         if(!(self instanceof RandomizableContainerBlockEntity box) || !(box.getLevel() instanceof ServerLevel level)
-                || !level.getServer().isSameThread() || !box.getPersistentData().hasUUID(ExteriorLedger.MARK)
+                || !level.getServer().isSameThread() || ExteriorFill.ticket(box)==null
                 || !EngineerLoot.crate(ExteriorFill.kind(box)) || DROP.get()==box)return;
         var pos=box.getBlockPos();
         if(!level.hasChunkAt(pos))return;
