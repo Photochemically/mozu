@@ -23,7 +23,9 @@ abstract class PendingHopperMixin {
     @Unique private HopperRecovery expedition$waiting;
     @Inject(method={"saveAdditional","m_183515_"},at=@At("RETURN"),require=1,allow=1,remap=false)
     private void expedition$saveSlot(CompoundTag tag,CallbackInfo ci){
-        HopperRecovery.write((HopperBlockEntity)(Object)this,tag);
+        var hopper=(HopperBlockEntity)(Object)this;
+        HopperRecovery.write(hopper,tag);
+        if(expedition$waiting!=null)expedition$waiting.retain(hopper,tag);
     }
     @Inject(method={"load","m_142466_"},at=@At("RETURN"),require=1,allow=1,remap=false)
     private void expedition$readSlot(CompoundTag tag,CallbackInfo ci){

@@ -601,6 +601,7 @@ final class TechSupplyWeave {
         String belt="com.simibubi.create.content.kinetics.belt.";
         String basin="com.simibubi.create.content.processing.basin.Basin";
         String[][] paths={
+            {"com.simibubi.create.content.fluids.FluidNetwork","tick","startPump","drainKind","drainAmount","fillTarget"},
             {basin+"Recipe","apply","beforeRecipe","extractItem","extractItem","getRequiredAmount","getFluidInTank","shrink","rollResults","acceptOutputs","recipeResult"},
             {basin+"BlockEntity","acceptOutputs","acceptOutputsInner","forbidInsertion","acceptedOutputs"},
             {basin+"BlockEntity","write","serializeNBT","serializeNBT","saveMachine"},
@@ -665,7 +666,7 @@ final class TechSupplyWeave {
                 nodes.put(name,node);
                 int linked=0;
                 for(var method:node.methods)for(var ins:method.instructions)
-                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")||call.owner.endsWith("/BasinFreight")||call.owner.endsWith("/ExternalDraw")))linked++;
+                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/BasinWater$Pump")||call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")||call.owner.endsWith("/BasinFreight")||call.owner.endsWith("/ExternalDraw")))linked++;
                 if(linked==0)throw new AssertionError("Missing handoff "+name);
             }
             var m=node.methods.stream().filter(f->f.name.equals(path[1])
@@ -746,6 +747,20 @@ final class TechSupplyWeave {
             }
         }
         if(!removed)throw new AssertionError("Missing source departure");
+        var reservoir=nodes.get(basin+"BlockEntity");
+        String wet="dev/expedition/bridge/content/wda/TankRecovery";
+        delegates(reservoir,"expedition$saveMachine","write",wet);
+        delegates(reservoir,"expedition$readMachine","read",wet);
+        delegates(reservoir,"expedition$resumeMachine","done",wet);
+        var network=nodes.get("com.simibubi.create.content.fluids.FluidNetwork");
+        for(String suffix:new String[]{"drainKind","drainAmount","fillTarget"}){
+            var hook=network.methods.stream().filter(x->x.name.contains("expedition$"+suffix)).findFirst().orElseThrow();
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(network.name,hook);
+            int calls=0;
+            for(var ins:hook.instructions)if(ins instanceof MethodInsnNode call
+                    &&call.owner.endsWith("/IFluidHandler")&&call.name.equals(suffix.startsWith("drain")?"drain":"fill"))calls++;
+            if(calls!=1)throw new AssertionError("Repeated native transfer "+suffix);
+        }
         var inventory=nodes.get(belt+"transport.BeltInventory");
         if(!inventory.interfaces.contains("dev/expedition/bridge/content/wda/BeltRecovery$Waiting"))
             throw new AssertionError("Queue view not applied");

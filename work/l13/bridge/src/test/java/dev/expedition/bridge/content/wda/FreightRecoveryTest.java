@@ -97,6 +97,55 @@ class FreightRecoveryTest {
         assertThrows(IllegalArgumentException.class,()->r.trail.inspect(new HopperStamp.Stock(OVER,4,5,plan)));
         assertEquals(0,r.earned(f.player,0,r.size()));
     }
+    @Test void interruptedDeliveriesRemainBoundAndCannotBecomeBeltCredit(){
+        var a=start(5,false);var plan=new DrainPlan(List.of(2),0);
+        var stock=new HopperStamp.Stock(OVER,2,3,plan,List.of(2));
+        r.add(new Event(a,RESLOT,0,14,null,null,stock.save()));
+        assertThrows(IllegalArgumentException.class,()->r.trail.inspect(new HopperStamp.Stock(OVER,3,4,plan,List.of(1))));
+        assertThrows(IllegalArgumentException.class,()->r.add(new Event(a,RELAY,0,15,null,null,null,
+                new GroundTrail.Motion(2,4,1,4,OVER),new GroundTrail.Intake(OVER,5,4,1))));
+        var next=new HopperStamp.Stock(OVER,3,1,plan,List.of(2,2));
+        r.add(new Event(a,RESLOT,0,16,null,null,next.save()));
+        for(var targets:List.of(List.<Integer>of(),List.of(1,4),List.of(4,1))){
+            assertThrows(IllegalArgumentException.class,()->r.add(new Event(a,DRAIN,0,17,null,null,
+                    new DrainPlan(List.of(2),0,targets).save(),null,new GroundTrail.Intake(OVER,5,0,5))));
+        }
+        r.add(new Event(a,DRAIN,0,17,null,null,new DrainPlan(List.of(2),0,List.of(3,2)).save(),null,new GroundTrail.Intake(OVER,5,0,5)));
+        assertFalse(r.trail.pendingLoad(2));assertEquals(0,r.earned(f.player,0,r.size()));
+        assertEquals(r.report(),BuildingDiscovery.restore(f.d.checkpoint()).rewards.receipts.report());
+    }
+    @Test void receiverIdentityIsPrivateAndUnique(){
+        start(6,false);var plan=new DrainPlan(List.of(2),1);
+        var row=new HopperStamp.Stock(OVER,2,4,plan,List.of(2,1));
+        var first=new HopperStamp.Receiver(4,id,10);
+        var second=new HopperStamp.Receiver(5,UUID.randomUUID(),1);
+        var s=new HopperStamp(f.d.id,0,0,2,row,List.of(first,second));var list=new ListTag();list.add(s.save());
+        assertEquals(List.of(s),HopperStamp.read(list));
+        var json=new com.google.gson.JsonObject();row.report(json);assertFalse(json.toString().contains(id.toString()));
+        assertEquals("[2,1]",json.get("delivered").toString());
+        for(var bad:List.of(first,new HopperStamp.Receiver(7,id,1),new HopperStamp.Receiver(0,UUID.randomUUID(),1)))
+            assertThrows(IllegalArgumentException.class,()->new HopperStamp(f.d.id,0,0,2,row,List.of(first,bad)));
+        assertThrows(IllegalArgumentException.class,()->r.trail.inspect(new HopperStamp.Stock(OVER,2,5,plan,List.of(2,1))));
+    }
+    @Test void pausedSaveDoesNotRenewOrSpendAParkedShipment(){
+        var a=start(2,true);var ticket=new BeltStamp(f.d.id,0,OVER,0,1,1,2,a,2);
+        assertNull(ticket.parked(f.d,OVER,0));
+        var copy=BuildingDiscovery.restore(f.d.checkpoint());
+        for(int i=0;i<3;i++){
+            assertNotNull(ticket.parked(copy,OVER,0));
+            assertNull(ticket.parked(copy,OVER,1));
+            assertNull(ticket.parked(copy,"minecraft:the_end",0));
+            assertNull(ticket.consume(copy,OVER,0,21));
+            assertEquals(2,copy.rewards.receipts.size());
+            copy=BuildingDiscovery.restore(copy.checkpoint());
+        }
+        copy.resume();
+        assertNull(ticket.parked(copy,OVER,0));
+        assertNotNull(ticket.consume(copy,OVER,0,23));
+        copy.pause();
+        assertNull(ticket.parked(copy,OVER,0));
+        assertNull(new BeltStamp(copy.id,1,OVER,0,1,1,2,a,2).parked(copy,OVER,0));
+    }
     @Test void queueGapFreezesOnlyTheMissingBranch(){
         var a=start(2,true);var gap=new Event(a,QUEUE_GAP,0,20,null,null,null,new GroundTrail.Motion(1,0,2,0,OVER));
         r.add(gap);assertNull(r.trail.onBelt(1));assertThrows(IllegalArgumentException.class,()->r.add(gap));

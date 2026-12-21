@@ -66,7 +66,7 @@ final class FreightChunks {
             }
         }catch(RuntimeException bad){remove(k);}
     }
-    private static final List<String> BANKS=List.of(BeltStamp.KEY,MachineStamp.KEY,HopperStamp.KEY,BeltStamp.QUEUED);
+    private static final List<String> BANKS=List.of(BeltStamp.KEY,MachineStamp.KEY,HopperStamp.KEY,TankRecovery.KEY,BeltStamp.QUEUED);
     void arrive(String host,long key,Object fresh){
         var k=new Key(host,key);var p=passages.get(k);
         if(p==null)return;

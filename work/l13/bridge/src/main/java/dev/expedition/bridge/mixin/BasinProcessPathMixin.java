@@ -18,6 +18,11 @@ public abstract class BasinProcessPathMixin {
         if(recipe instanceof BasinRecipe b&&!b.getFluidIngredients().isEmpty()){
             int required=b.getFluidIngredients().size()==1
                     ?b.getFluidIngredients().get(0).getRequiredAmount():0;
+            if(dev.expedition.bridge.content.wda.FluidBill.TRIAL.equals(recipe.getId().toString())
+                    &&b.getFluidIngredients().size()==2){
+                int x=b.getFluidIngredients().get(0).getRequiredAmount(),y=b.getFluidIngredients().get(1).getRequiredAmount();
+                if(x==100&&y==250||x==250&&y==100)required=350;
+            }
             BasinFreight.start(tile,true,required,recipe.getId().toString());
         }else BasinFreight.start(tile,false,0,"");
     }

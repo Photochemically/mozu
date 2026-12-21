@@ -16,7 +16,7 @@ public final class BeltRecovery {
     public interface Waiting { List<TransportedItemStack> expedition$awaiting(); }
     private final List<BeltStamp> gaps=new ArrayList<>();
     private BeltRecovery(){}
-    public static void write(BlockEntity belt,CompoundTag tag,List<TransportedItemStack> items,Object inventory){
+    public static void write(BlockEntity belt,CompoundTag tag,List<TransportedItemStack> items,Object inventory,BeltRecovery paused){
         tag.remove(BeltStamp.KEY);tag.remove(BeltStamp.QUEUED);
         if(!(inventory instanceof Waiting queue))return;
         if(!(belt.getLevel() instanceof ServerLevel level)||belt.isRemoved()||items.size()>256)return;
@@ -54,6 +54,20 @@ public final class BeltRecovery {
                     for(var entry:missing)rows.add(entry.save());
                     tag.put(BeltStamp.QUEUED,rows);
                 }
+            }
+            if(paused!=null&&!d.observing()&&stamps.isEmpty()&&!tag.contains(BeltStamp.QUEUED)){
+                String host=level.dimension().location().toString();long pos=belt.getBlockPos().asLong();
+                for(var row:paused.pending){
+                    var token=row.token.get();var proof=row.stamp;int i=proof.index();
+                    if(token==null||i>=items.size()||items.get(i)!=token||token.stack!=row.item.get()
+                            ||!raw.getCompound(i).equals(token.serializeNBT()))continue;
+                    var g=proof.parked(d,host,pos);
+                    if(g!=null&&GroundSensors.same(g,token.stack,proof.count()))stamps.add(proof);
+                }
+                // A missing queued item remains negative evidence only.
+                var absent=new ListTag();
+                for(var gap:paused.gaps)if(gap.parked(d,host,pos)!=null)absent.add(gap.save());
+                if(!absent.isEmpty())tag.put(BeltStamp.QUEUED,absent);
             }
             if(!stamps.isEmpty()){
                 BeltStamp.unique(stamps);var list=new ListTag();

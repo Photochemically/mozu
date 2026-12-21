@@ -103,7 +103,7 @@ public final class NaturalBuildings {
     }
     private static FreightChunks passage(net.minecraftforge.event.level.ChunkEvent event){
         if(!(event.getLevel() instanceof ServerLevel level)||!(event.getChunk() instanceof LevelChunk))return null;
-        var d=tracking(level);return d==null||d.rewards.receipts.empty()?null:d.freight.chunks;
+        var d=tracking(level);return d==null||d.rewards.receipts.empty()&&d.freight.basins.water.ready.isEmpty()?null:d.freight.chunks;
     }
     private static String host(net.minecraftforge.event.level.ChunkEvent event){
         return ((ServerLevel)event.getLevel()).dimension().location().toString();

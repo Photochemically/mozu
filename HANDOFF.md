@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-21 [B4 物流中断与岩浆分账](PROGRESS.md#b4-recovery-lava-20261221)已离线验证，未安装。[四快照核验](work/l13/loot-budget/buildings/REPORT.md#recovery-lava)与[分流、水桶面团](work/l13/loot-budget/buildings/REPORT.md#relay-water)并入下一次低频合测。未核实的队列和跨重载余液不自动补偿，正式开关不变。
+2026-12-21 [B4 分送和双液恢复](PROGRESS.md#b4-pump-supply-20261221)已离线验证，未安装。按[漏斗、重进、同局卸载三组](work/l13/loot-budget/buildings/REPORT.md#pump-supply)与[上批岩浆压制](work/l13/loot-budget/buildings/REPORT.md#recovery-lava)合测。收货方或余液缺证据时不补发。正式开关不变。
 
 2026-12-21 [B4 黄铜隧道、机械锯和停带恢复](PROGRESS.md#b4-split-20261221)已离线验证。按[隔离世界四份快照](work/l13/loot-budget/buildings/REPORT.md#split)安排下一次低频合测，专用配方未安装。
 

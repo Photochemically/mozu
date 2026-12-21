@@ -73,6 +73,38 @@ if(require.main===module){
   console.log(JSON.stringify(result));
   if(result.gaps.length)process.exitCode=2;
   if(args.length===1){
+    const supply=require('./supply-check.cjs').verify;
+    const series=key=>['paused','paid','reloaded'].map(p=>JSON.parse(fs.readFileSync(path.join(args[0],key+'-'+p+'.json'),'utf8')));
+    const pump=series('pump'),part=series('partial');
+    for(const [mode,set] of [['restart',pump],['hopper',part]]){
+      const report=supply(a[0],...set,mode);
+      console.log(JSON.stringify(report));assert.deepEqual(report.gaps,[]);
+    }
+    const sweep=require('./supply-stress.cjs');
+    console.log(JSON.stringify({fluids:sweep.fluids(pump[1]),partial:sweep.deliveries(part[1])}));
+    assert(supply(a[0],...pump,'unload').gaps.includes('boundary'));
+    // Public replay variant only. The native same-session receipt and tank
+    // tickets are exercised separately by Java tests, never by editing saves.
+    const local=structuredClone(pump);
+    local[0].buildingDiscovery.batch.paused=false;
+    for(const copy of local.slice(1)){
+      const x=copy.buildingDiscovery;x.batch.resumes--;
+      for(const event of x.sideRewards.receipts.slice(local[0].buildingDiscovery.sideRewards.receipts.length))
+        if(event.action==='RESUME_BASIN')event.action='RELOAD';
+    }
+    assert.deepEqual(supply(a[0],...local,'unload').gaps,[]);
+    assert(supply(a[0],...local,'restart').gaps.includes('boundary'));
+    for(const change of [q=>q[0].handUsed++,q=>q[1].previous--,q=>q[0].pipedIn++,q=>q[1].returned='minecraft:bucket']){
+      const invalid=structuredClone(pump);
+      for(const copy of invalid.slice(1))change(copy.buildingDiscovery.sideRewards.receipts.at(-2).supply.doses);
+      assert.throws(()=>supply(a[0],...invalid,'restart'));
+    }
+    const noRestore=structuredClone(pump);
+    for(const copy of noRestore.slice(1))delete copy.buildingDiscovery.sideRewards.receipts.at(-2).supply.doses[0].restored;
+    assert(supply(a[0],...noRestore,'restart').gaps.includes('missingTankWitness'));
+    const invalid=structuredClone(part);
+    for(const copy of invalid.slice(1))copy.buildingDiscovery.sideRewards.receipts.at(-2).delivered=[2];
+    assert.throws(()=>supply(a[0],...invalid,'hopper'));
     const fired=['fired-paused','fired-paid','fired-reloaded'].map(p=>JSON.parse(fs.readFileSync(path.join(args[0],p+'.json'),'utf8')));
     const kiln=require('./kiln-check.cjs').verify;
     for(const mode of ['both','slot'])assert.deepEqual(kiln(a[0],...fired,mode).gaps,[]);

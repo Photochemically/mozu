@@ -34,8 +34,10 @@ function replay(rewards,host='minecraft:overworld',observe,measured){
     const device=['HOPPER','SPOUT','PULL','CART','FUNNEL','ENGINEERING','BELT_FUNNEL'].includes(action);
     const taking=device||action==='COLLECT'||action==='PICKUP'||action==='REVIEW';
     keys(e,['sample','slot','amount','action','window',...(own(e,'branch')?['branch']:[]),...(action==='MIX'||action==='STACK_GRIND'?['inputs','products']:action==='PROCESS'?['product']:action==='YIELD'||action==='GRIND'?['products']:[]),...(user?['actor']:[]),...(motion?['motion']:[]),
+      ...(action==='MIX'&&own(e,'supply')?['supply']:[]),
       ...(action==='MIX'&&own(e,'water')?['water']:[]),
       ...(action==='MIX'&&own(e,'lava')?['lava']:[]),
+      ...(action==='RESLOT'&&own(e,'delivered')?['delivered']:[]),
       ...(action==='RESLOT'?['host','through','left','loads','ordinary']:[]),
       ...(action==='DRAIN'?['loads','ordinary','intake',...(own(e,'targets')?['targets']:[])]:[]),...(taking&&own(e,'parts')?['parts']:[]),...(relay||taking&&action!=='REVIEW'&&own(e,'intake')?['intake']:[])]);
     uint(sample,256,1);uint(slot,63);uint(window,Math.floor((2**63-1)/12000));

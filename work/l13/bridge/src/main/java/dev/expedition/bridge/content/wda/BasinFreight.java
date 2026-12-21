@@ -234,8 +234,8 @@ public final class BasinFreight {
                     prior.add(s.before.isEmpty()?0:s.verify(d,level).number());
                     products.add(new YieldPlan.Output(NativeTransfers.identity(change.live),change.units));
                 }
-                var plan=new MixPlan(inputs,new YieldPlan(products),prior,debit!=null&&debit.lava()==null,
-                        debit==null?null:debit.lava());
+                var plan=new MixPlan(inputs,new YieldPlan(products),prior,debit!=null&&debit.water(),
+                        debit==null?null:debit.lava(),debit==null||debit.classic()?null:debit.bill());
                 int branch=r.size()+1;var g=initial.ride.g();var first=spent.get(0);
                 r.add(new Event(g.ref(),kind,0,level.getGameTime(),null,null,plan.save(),
                         new GroundTrail.Motion(g.number(),branch,first.units,first.live.getCount(),g.host())));

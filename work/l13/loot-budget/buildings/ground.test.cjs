@@ -600,3 +600,70 @@ test('拒绝冒用岩浆余量、伪造空桶和错误配方',()=>{
     const f=fired();change(f.receipts.at(-1));assert.throws(()=>replay(f));
   }
 });
+
+test('多次恢复部分分送只结算一次，不能减少旧箱收货或改走传送带',()=>{
+  const f=input();f.samples[0].items[0].count=5;
+  const resumed=(through,left,delivered)=>e(1,'RESLOT',0,{host,loads:[2],ordinary:0,through,left,delivered});
+  const done=targets=>e(1,'DRAIN',0,{loads:[2],ordinary:0,...measure(host,5),...(targets?{targets}:{})});
+  f.receipts=[drop(1),e(1,'HOPPER',5,measure(host,5)),resumed(2,3,[2])];
+  for(const bad of [resumed(3,4,[1]),resumed(3,3,[]),resumed(3,2,[3,0]),resumed(3,1,[2]),relay(1,2,4,4)])
+    assert.throws(()=>replay({...f,receipts:[...f.receipts,bad]}));
+  f.receipts.push(resumed(3,1,[2,2]));
+  for(const bad of [done(),done([1,4]),done([4,1])])assert.throws(()=>replay({...f,receipts:[...f.receipts,bad]}));
+  f.receipts.push(done([3,2]));
+  const g=replay(f).result.ground;
+  assert.deepEqual([g.partialSlots,g.drained,g.device36],[2,5,3600]);
+  assert.throws(()=>replay({...f,receipts:[...f.receipts,done([3,2])]}));
+});
+
+const dual='expedition_test:b4/trace_blend';
+function bill(doses){return {recipe:dual,doses}}
+function dose(name,before,previous,pipedIn,handBefore,restored=false){
+  const lava=name==='lava',used=lava?100:250;
+  const handUsed=Math.floor(handBefore*used/before);
+  return {fluid:'minecraft:'+name,before,previous,pipedIn,handBefore,handUsed,pipeUsed:used-handUsed,
+    left:before-used,cost36000:lava?3600:0,...(!previous&&handBefore===1000?{returned:'minecraft:bucket'}:{}),
+    ...(restored?{restored:true}:{})};
+}
+function dualRun(){
+  const f=fired(),[a,b]=f.receipts.slice(-2);
+  delete a.lava;delete b.lava;
+  a.supply=bill([dose('lava',1000,0,0,1000),dose('water',600,0,600,0)]);
+  b.supply=bill([dose('water',350,8,0,0,true),dose('lava',1000,8,100,900,true)]);
+  f.receipts.push(e(1,'COLLECT',2,{branch:9,actor:1,...measure(host,2)}));
+  return f;
+}
+test('双液复用同一上笔编号，独立核销水与岩浆，泵送不返空桶',()=>{
+  const fixture=require('./pump-pack/data/expedition_test/recipes/b4/trace_blend.json');
+  assert.equal(fixture.type,'create:mixing');
+  assert.deepEqual(fixture.ingredients.filter(x=>x.fluid).map(x=>[x.fluid,x.amount]),
+    [['minecraft:lava',100],['minecraft:water',250]]);
+  const r=replay(dualRun()).result,g=r.ground;
+  assert.deepEqual([g.supply.dual,g.supply.pipeIn,g.supply.pipeUsed,g.supply.handUsed,g.supply.restored],[2,700,510,190,2]);
+  assert.deepEqual([g.fluid.player36000,g.fluid.buckets,g.waterMb,g.returnedBuckets,r.known36],[7200,1,500,0,37]);
+});
+test('双液不接受漏项、重复、未证实补液或归属错误',()=>{
+  for(const change of [
+    q=>q.splice(0,1),q=>q[0]=q[1],q=>q[1].handBefore--,q=>q[1].pipeUsed--,q=>q[0].restored=false,
+    q=>q[0].previous=3,q=>q[1].previous=6,q=>q[1].pipedIn--,q=>q[0].fluid='minecraft:milk',q=>q[1].left--,
+    q=>q[1].returned='minecraft:bucket',q=>q[0].cost36000=3600
+  ]){
+    const f=dualRun();change(f.receipts[8].supply.doses);assert.throws(()=>replay(f));
+  }
+});
+test('独立水桶和管道供水可分别识别，不能推断自动供水返桶',()=>{
+  const f=dualRun();const a=f.receipts[7],b=f.receipts[8];
+  a.supply.doses[1]=dose('water',1000,0,0,1000);
+  b.supply.doses[0]=dose('water',750,8,0,750,true);
+  const g=replay(f).result.ground;assert.equal(g.returnedBuckets,1);assert.equal(g.supply.handUsed,690);
+  a.supply.doses[1].returned='minecraft:air';assert.throws(()=>replay(f));
+});
+test('管道纯岩浆从半罐开始，旧版手倒凭证不能消费新管道余量',()=>{
+  const f=fired(),[a,b]=f.receipts.slice(-2);
+  a.supply={recipe:a.lava.recipe,doses:[dose('lava',1000,0,1000,0)]};delete a.lava;
+  assert.throws(()=>replay(f));
+  a.supply.doses[0]=dose('lava',540,0,540,0);
+  b.supply={recipe:b.lava.recipe,doses:[dose('lava',461,8,21,0)]};delete b.lava;
+  const g=replay(f).result.ground;
+  assert.deepEqual([g.supply.pipeUsed,g.supply.pipeIn,g.fluid.buckets,g.fluid.pending36000],[200,561,0,7200]);
+});

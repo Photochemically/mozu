@@ -66,7 +66,10 @@ final class GroundTrail {
     }
     private final Map<Integer,Integer> custody=new HashMap<>();
     private final Map<Integer,DrainPlan> grouped=new HashMap<>();
-    private void compatible(int id,DrainPlan current){
+    private final Map<Integer,HopperStamp.Stock> partial=new HashMap<>();
+    private void compatible(int id,DrainPlan current,List<Integer> delivered){
+        var prev=partial.get(id);
+        check(prev==null||prev.follows(delivered));
         var known=grouped.get(id);if(known==null)return;
         int n=known.receipts().size();
         check(current.ordinary()==known.ordinary()&&current.receipts().size()>=n
@@ -79,22 +82,23 @@ final class GroundTrail {
         Ground first=null;
         for(int id:plan.receipts()){
             var row=loads.get(id);
-            compatible(id,plan);
+            compatible(id,plan,stock.delivered());
             check(row!=null&&stock.through()>=custody.getOrDefault(id,id)&&row.g.host.equals(stock.host()));
             if(first==null)first=row.g;
             check(row.g.identity.equals(first.identity)&&progress.add(id,row.units));
             if(row.relayed>0){
-                check(plan.receipts().size()==1&&row.g.refs.size()==1);
+                check(stock.sent()==0&&plan.receipts().size()==1&&row.g.refs.size()==1);
                 for(int i=0;i<row.relayed;i++)check(progress.relay(progress.remaining-1));
             }
         }
-        check(first!=null&&progress.remaining==stock.left());
+        check(first!=null&&progress.remaining==stock.left()+stock.sent());
         return new Inventory(first,progress);
     }
     void reslot(Event event){
         var stock=HopperStamp.Stock.read(event.identity());var saved=inspect(stock);
         check(saved.first.ref().equals(event.ref()));
         for(int id:stock.plan().receipts()){
+            if(stock.sent()>0)partial.put(id,stock);
             custody.put(id,book.size()+1);grouped.put(id,stock.plan());handoffs.remove(id);
         }
     }
@@ -104,7 +108,7 @@ final class GroundTrail {
         int n=plan.ordinary();Ground first=null;
         for(int id:plan.receipts()){
             var row=loads.get(id);
-            compatible(id,plan);
+            compatible(id,plan,plan.targets().isEmpty()?List.of(measured.before):plan.targets());
             check(row!=null&&row.relayed==0&&row.g.host.equals(measured.host));
             if(first==null)first=row.g;
             check(row.g.identity.equals(first.identity));
@@ -123,7 +127,7 @@ final class GroundTrail {
                 &&m.into==book.size()+1&&!bundles.containsKey(m.into)&&m.count==1
                 &&m.base==load.units-load.relayed-1&&intake.before==m.base+1&&intake.left==m.base);
         var group=grouped.get(m.from);
-        check(group==null||group.ordinary()==0&&group.receipts().size()==1);
+        check(!partial.containsKey(m.from)&&(group==null||group.ordinary()==0&&group.receipts().size()==1));
         var ref=book.releaseUnit(event.ref(),load.offset+load.relayed);
         var next=new Ground(m.into,load.g.uuid,m.host,load.g.identity,List.of(ref),0,true);
         bundles.put(m.into,next);transit.put(m.into,Action.RELAY);lines.put(ref,next);
@@ -178,8 +182,18 @@ final class GroundTrail {
         return g;
     }
     // Only one later recipe can spend the balance of a witnessed bucket.
-    private record Remainder(String host,int amount){}
-    private final Map<Integer,Remainder> lavaLeft=new HashMap<>();
+    private record Remainder(String host,int amount,int hand){}
+    private record Tank(int event,String fluid){}
+    private final Map<Tank,Remainder> stock=new HashMap<>();
+    boolean unspent(String host,FluidBill.Lot lot){
+        return lot.previous()==0||new Remainder(host,lot.amount()-lot.added(),lot.hand())
+                .equals(stock.get(new Tank(lot.previous(),lot.fluid())));
+    }
+    private void post(String host,int event,FluidBill.Dose debit){
+        var l=debit.lot();
+        stock.remove(new Tank(l.previous(),l.fluid()));
+        if(debit.left()>0)stock.put(new Tank(event,l.fluid()),new Remainder(host,debit.left(),l.hand()-debit.manual()));
+    }
     private void mix(Event e,Ground anchor){
         var plan=MixPlan.read(e.identity());var m=e.motion();
         check(plan.inputs().get(0).bundle()==m.from&&plan.inputs().get(0).units()==m.count);
@@ -193,10 +207,13 @@ final class GroundTrail {
                     ||location==(basin?Action.RESUME_BASIN:Action.RESUME_MILL));
             check(count(g)>=d.units()&&count(g)<=64);inputs.add(g);
         }
-        var lava=plan.lava();
-        if(lava!=null){
-            check(basin&&(lava.previous()==0||new Remainder(m.host,lava.before()).equals(lavaLeft.get(lava.previous()))));
-            lava.checkInputs(inputs.stream().map(g->g.identity.getString("id")).toList(),plan.inputs());
+        var bill=plan.supply();var lava=plan.lava();
+        if(lava!=null)bill=new FluidBill(lava.recipe(),List.of(new FluidBill.Dose(
+                new FluidBill.Lot(FluidBill.LAVA,lava.before(),lava.before(),lava.previous(),0,false),100)));
+        if(bill!=null){
+            check(basin);
+            for(var d:bill.doses())check(unspent(m.host,d.lot()));
+            bill.checkInputs(inputs.stream().map(g->g.identity.getString("id")).toList(),plan.inputs());
         }
         if(plan.water())check(basin&&"create:wheat_flour".equals(inputs.get(0).identity.getString("id")));
         for(int i=0;i<plan.prior().size();i++){
@@ -212,10 +229,7 @@ final class GroundTrail {
             previous.add(before);
         }
         book.blend(e.ref(),plan,inputs,previous);
-        if(lava!=null){
-            lavaLeft.remove(lava.previous());
-            if(lava.left()>0)lavaLeft.put(m.into,new Remainder(m.host,lava.left()));
-        }
+        if(bill!=null)for(var d:bill.doses())post(m.host,m.into,d);
         for(var g:inputs)if(count(g)==0)remove(g);
         for(var g:previous)if(g!=null)remove(g);
         for(int i=0;i<previous.size();i++){

@@ -49,12 +49,60 @@ const stones=new Map([
 function trail(lines,origin,observe){
   const buckets=new Map(),productShares=[];
   const fluid={lavaMb:0,buckets:0,spent36000:0,device36000:0,player36000:0,pending36000:0,review36000:0};
+  const supply={pipeIn:0,pipeUsed:0,handUsed:0,restored:0,dual:0,rows:[]};
+  function supplied(e,id,inputs){
+    assert(e.action==='MIX'&&!Object.hasOwn(e,'water')&&!Object.hasOwn(e,'lava'));
+    const {recipe,doses}=e.supply,host=e.motion.host;
+    assert.deepEqual(Object.keys(e.supply).sort(),['doses','recipe']);
+    const trial=recipe==='expedition_test:b4/trace_blend',dough=recipe==='create:mixing/dough_by_mixing';
+    const s=stones.get(trial?'create:compacting/andesite_from_flint':recipe);
+    assert(Array.isArray(doses)&&doses.length===(trial?2:1)&&(s||dough));
+    if(trial)supply.dual++;
+    assert(e.products.length===1&&e.products[0].count===1&&e.products[0].item===(dough?'create:dough':s.out));
+    if(dough)assert(inputs.length===1&&inputs[0].n===1&&inputs[0].line.item==='create:wheat_flour');
+    else{
+      let flint=0,base=0;
+      for(const {line,n} of inputs){
+        if(line.item==='minecraft:flint')flint+=n;
+        else if(line.item===s.base)base+=n;
+        else assert.fail('混料来源不符');
+      }
+      assert(flint===2&&base===1);
+    }
+    const seen=new Set();let debit=0;
+    for(const row of doses){
+      const {fluid:name,before,previous,pipedIn,handBefore}=row;
+      const lava=name==='minecraft:lava',water=name==='minecraft:water';
+      const used=water?(trial?250:dough?1000:0):lava&&!dough?100:0;
+      assert(used>0&&!seen.has(name)&&[before,previous,pipedIn,handBefore].every(pos)
+        &&before>=used&&before<=1000&&handBefore+pipedIn<=before);
+      seen.add(name);
+      const prior=lava?previous:'water/'+previous;
+      if(previous){
+        const last=buckets.get(prior);
+        assert(last&&last.host===host&&last.left+pipedIn===before&&last.hand===handBefore,'余液链中断或重复扣款');
+        buckets.delete(prior);
+      }else assert(handBefore===1000||pipedIn===before);
+      const handUsed=Math.floor(handBefore*used/before),pipeUsed=used-handUsed;
+      const left=before-used,cost36000=lava?used*36:0,returned=!previous&&handBefore===1000;
+      assert.deepEqual(row,{fluid:name,before,previous,pipedIn,handBefore,handUsed,pipeUsed,left,cost36000,
+        ...(returned?{returned:'minecraft:bucket'}:{}),...(row.restored===true?{restored:true}:{})});
+      if(left)buckets.set(lava?id:'water/'+id,{host,left,hand:handBefore-handUsed});
+      if(lava){fluid.spent36000+=cost36000;fluid.lavaMb+=used;if(returned)fluid.buckets++;}
+      else{report.waterMb+=used;if(returned)report.returnedBuckets++;}
+      if(row.restored)supply.restored++;
+      supply.pipeIn+=pipedIn;supply.pipeUsed+=pipeUsed;supply.handUsed+=handUsed;debit+=cost36000;
+      supply.rows.push({event:id,recipe,...row});
+    }
+    return debit;
+  }
   function charge(e,id,inputs){
+    if(Object.hasOwn(e,'supply'))return supplied(e,id,inputs);
     if(!Object.hasOwn(e,'lava'))return 0;
     const {recipe,before,previous}=e.lava,s=stones.get(recipe);
     assert(e.action==='MIX'&&!Object.hasOwn(e,'water')&&s&&pos(previous)&&pos(before)&&before%100===0&&before>=100&&before<=1000);
     const saved=previous&&buckets.get(previous),host=e.motion.host;
-    if(previous)assert(saved&&saved.left===before&&saved.host===host);
+    if(previous)assert(saved&&saved.left===before&&saved.hand===before&&saved.host===host);
     else assert.equal(before,1000);
     assert.deepEqual(e.lava,{recipe,before,previous,left:before-100,cost36000:3600,...(previous?{}:{returned:'minecraft:bucket'})});
     let flint=0,base=0;
@@ -65,7 +113,7 @@ function trail(lines,origin,observe){
     }
     assert(flint===2&&base===1&&e.products.length===1&&e.products[0].item===s.out&&e.products[0].count===1);
     if(previous)buckets.delete(previous);else fluid.buckets++;
-    if(before>100)buckets.set(id,{host,left:before-100});
+    if(before>100)buckets.set(id,{host,left:before-100,hand:before-100});
     fluid.lavaMb+=100;fluid.spent36000+=3600;
     return 3600;
   }
@@ -77,7 +125,7 @@ function trail(lines,origin,observe){
   }
   assert(hosts.has(origin));
   const loads=new Map(),handoffs=new Map(),bundles=new Map(),byLine=new Map();
-  const report={fluid,productShares,reloaded:0,restoredSlots:0,queueGaps:0,relayed:0,splits:[],waterMb:0,returnedBuckets:0,joined:0,ieDraws:0,createDraws:0,drained:0,ordinaryDrained:0,merges:0,mixed:0,untracked:0,transfers:0,paths:{},basins:0,recipes:0,combined:0,spout:0,pull:0,hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
+  const report={fluid,supply,productShares,reloaded:0,restoredSlots:0,partialSlots:0,queueGaps:0,relayed:0,splits:[],waterMb:0,returnedBuckets:0,joined:0,ieDraws:0,createDraws:0,drained:0,ordinaryDrained:0,merges:0,mixed:0,untracked:0,transfers:0,paths:{},basins:0,recipes:0,combined:0,spout:0,pull:0,hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
     unpricedDevice:0,pickupByDimension:{},deviceByDimension:{},openStacks:0,
     switches:0,diverted:0,rejoined:0,feeds:0,saws:0,crushers:0,mills:0,cycles:0,joinedInputs:0,collected:0,batches:0,processed:0,split:0,products:{},observedUnits:0,ordinaryTaken:0,legacyPickups:0,quarantined:0};
   const bind=g=>{
@@ -296,6 +344,10 @@ function trail(lines,origin,observe){
   }
   function compatible(load,e){
     if(!load.group)return;
+    if(load.group.delivered){
+      const counts=e.action==='DRAIN'?(e.targets??[e.intake.before]):e.delivered;
+      assert(Array.isArray(counts)&&load.group.delivered.every((n,i)=>counts[i]>=n),'旧分送记录不可减少或丢弃');
+    }
     assert.equal(load.group.ordinary,e.ordinary);
     assert.deepEqual(e.loads.slice(0,load.group.loads.length),load.group.loads);
   }
@@ -310,7 +362,14 @@ function trail(lines,origin,observe){
       assert(first.item===load.item&&(!load.sent||(!e.ordinary&&e.loads.length===1&&load.single)));
       total+=load.event.amount;
     }
-    assert(total<=64&&total-first.sent===e.left&&key(first.event)===key(e));
+    let sent=0;
+    if(Object.hasOwn(e,'delivered')){
+      assert(!first.sent&&Array.isArray(e.delivered)&&e.delivered.length>0&&e.delivered.length<=8
+        &&e.delivered.every(n=>pos(n)&&n>=1&&n<64));
+      sent=e.delivered.reduce((a,n)=>a+n,0);
+      report.partialSlots++;
+    }
+    assert(total<=64&&total-first.sent-sent===e.left&&key(first.event)===key(e));
     const proof=[],refs=[];
     for(const loadId of e.loads){
       const load=loads.get(loadId);load.group=e;load.after=id;handoffs.delete(loadId);
@@ -354,7 +413,7 @@ function trail(lines,origin,observe){
   function relay(e,id){
     const m=e.motion,load=loads.get(m.from);
     assert(load?.single&&key(load.head)===key(e),'缺失、重复或有歧义的传送带入料');
-    assert(!load.group||(!load.group.ordinary&&load.group.loads.length===1));
+    assert(!load.group||(!load.group.delivered&&!load.group.ordinary&&load.group.loads.length===1));
     const host=load.host,base=load.event.amount-load.sent-1;
     assert(base>=0&&!bundles.has(id));
     assert.deepEqual(m,{from:m.from,into:id,count:1,base,host});

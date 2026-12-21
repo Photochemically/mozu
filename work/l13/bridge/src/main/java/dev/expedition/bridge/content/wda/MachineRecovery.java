@@ -41,7 +41,7 @@ public final class MachineRecovery {
         if(machine instanceof Tunnel t)return Map.of(TUNNEL,new Buffer(List.of(t.expedition$bufferedStack())));
         return Map.of();
     }
-    public static void write(BlockEntity tile,CompoundTag n){
+    public static void write(BlockEntity tile,CompoundTag n,MachineRecovery paused){
         n.remove(MachineStamp.KEY);
         if(!(tile.getLevel() instanceof ServerLevel l)||tile.isRemoved())return;
         var d=NaturalBuildings.saving(l);if(d==null)return;
@@ -64,6 +64,16 @@ public final class MachineRecovery {
                             g.number(),r.size(),g.ref(),stack.getCount());
                     if(result.size()>=64)return;
                     result.add(new MachineStamp(bank,proof).save());
+                }
+            }
+            if(paused!=null&&!d.observing()&&result.isEmpty()){
+                String host=l.dimension().location().toString();long pos=tile.getBlockPos().asLong();
+                for(var row:paused.waiting){
+                    var stamp=row.stamp;var proof=stamp.ticket();var inv=buffers.get(stamp.bank());
+                    int i=proof.index();var item=row.item.get();
+                    if(inv==null||item==null||i>=inv.slots()||inv.item(i)!=item||!inv.matches(stamp.bank(),n,i,item))continue;
+                    var g=proof.parked(d,host,pos);
+                    if(g!=null&&GroundSensors.same(g,item,proof.count()))result.add(stamp.save());
                 }
             }
             if(!result.isEmpty()){

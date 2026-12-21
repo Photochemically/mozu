@@ -41,6 +41,16 @@ record BeltStamp(String run,int epoch,String host,long controller,int index,int 
     }
     GroundTrail.Ground match(BuildingDiscovery d,String dimension,long pos,boolean crossing){
         if(!d.observing()||!run.equals(d.id)||(crossing?epoch:epoch+1)!=d.epoch()||!host.equals(dimension)||controller!=pos)return null;
+        return outstanding(d);
+    }
+    // Re-save the very same proof while paused. This is read-only and
+    // never authorizes a transition or advances the epoch.
+    GroundTrail.Ground parked(BuildingDiscovery d,String dimension,long pos){
+        if(!d.running()||d.observing()||!run.equals(d.id)||epoch!=d.epoch()
+                ||!host.equals(dimension)||controller!=pos)return null;
+        return outstanding(d);
+    }
+    private GroundTrail.Ground outstanding(BuildingDiscovery d){
         var r=d.rewards.receipts;var g=r.trail.onBelt(bundle);
         if(g==null||g.plain()!=0||g.refs().size()!=1||!g.ref().equals(source)||!host.equals(g.host())
                 ||r.trail.count(g)!=count||!r.unchanged(g,through)||r.size()>=MAX)return null;

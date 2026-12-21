@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-21",
+  "base": "261936c0f2319bd0dfe0dc52edfb6da74fc5931b",
+  "scope": "B4 opt-in freight survey, partially delivered hopper slots, pump debits, mixed inputs and paused or unloaded balances",
+  "environment": "Minecraft 1.20.1, Forge 47.4.10, Create 6.0.8, JDK 17, offline",
+  "gameStarted": false,
+  "installed": false,
+  "runtimeVerified": false,
+  "java": {
+    "tasks": "build --continue",
+    "classes": 243,
+    "tests": 1498,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "targeted": {
+      "classes": 5,
+      "tests": 51,
+      "failed": 0,
+      "skipped": 0,
+      "additionalToTotal": false
+    },
+    "weave": [
+      "verifyTechSupplies Named and SRG on original classes, two FluidNetwork drain calls and one fill",
+      "Machine tank serialization and tick paths, original hopper and belt paths",
+      "verifyJei absent, client, only, server"
+    ],
+    "snapshotGate": "verifyB4Receipts and direct freight-check including supply-stress",
+    "warnings": "Two existing Forge context getter removal warnings in ExpeditionBridge"
+  },
+  "jar": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2509997,
+    "sha256": "0aff28391ae373ac666e29b2c5d657514860f98368e07f7616f3b0a9d534c744",
+    "entries": 1233
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "files": 31,
+    "tests": 309,
+    "passed": 309,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "runs": [
+      "30 files, 305 tests",
+      "pump-native.test.cjs, 4 tests against pinned Create 6.0.8"
+    ]
+  },
+  "synthetic": {
+    "script": "work/l13/loot-budget/buildings/supply-check.cjs",
+    "pump": {
+      "mode": "restart",
+      "volumes": {
+        "water": 600,
+        "topUp": 100,
+        "secondHand": 90,
+        "secondPipe": 10,
+        "remainingLava": 900,
+        "remainingWater": 100
+      },
+      "gaps": []
+    },
+    "part": {
+      "mode": "hopper",
+      "already": [
+        1
+      ],
+      "left": 2,
+      "targets": [
+        1,
+        2
+      ],
+      "gaps": []
+    },
+    "wrongModeRejected": [
+      "boundary",
+      "machineContinuity",
+      "unlinked"
+    ],
+    "unload": "Public replay variant plus separate Java ticket checks, no in-world unload",
+    "twoBlends": {
+      "waterPipeMb": 500,
+      "lavaHandMb": 190,
+      "lavaPipeMb": 10,
+      "returnedBuckets": 1,
+      "source36": 36,
+      "expense36000": 7200
+    },
+    "repeatedPauses": 3,
+    "unchangedAfterReload": true
+  },
+  "supplyStress": {
+    "script": "work/l13/loot-budget/buildings/supply-stress.cjs",
+    "fluids": {
+      "trials": 2004,
+      "fractional": 349,
+      "noTopUp": 4
+    },
+    "partial": {
+      "trials": 2016,
+      "rejected": 55
+    }
+  },
+  "stress": {
+    "script": "work/l13/loot-budget/buildings/freight-stress.cjs",
+    "seed": 20261221,
+    "batches": 1024,
+    "inputs": 5555,
+    "ingredients": 16884,
+    "ordinary": 28341,
+    "known36": 8368094,
+    "splitCases": 1023,
+    "reverseOrder": {
+      "relayed": 8374,
+      "hopper": 4216,
+      "pull": 4158,
+      "viaBelt36": 4186649
+    }
+  },
+  "previousSnapshots": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "byproducts": {
+    "script": "work/l13/loot-budget/buildings/kiln-stress.cjs",
+    "splits": 496,
+    "source36": 36,
+    "expense36000": 7200,
+    "reverseDelivery": true
+  },
+  "remaining": [
+    "Real hopper receiving, repeated saves and independent receiver load order",
+    "Live mechanical pump, basin mixer cadence, real chunk unload and multiplayer",
+    "Non-Create sources, other liquids, fluid outputs, unselected paused surveys and pre-recipe inventory changes",
+    "Unwitnessed queues or receiver changes do not authorize replacement goods"
+  ]
+}

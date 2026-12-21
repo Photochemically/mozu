@@ -268,8 +268,8 @@ public final class Freight {
     void endTick(){draws.reset();lots.endTick();basins.endTick();mills.endTick();machines.endTick();copying=null;switches.clear();attempts.clear();exits.clear();outlet=null;closeDispatch();}
     // Weak keys and weak stack/level handles only. During pause these
     // references are visible solely to the server-side controller writer.
-    void pause(){endTick();tickets.clear();chunks.clear();basins.water.clear();}
-    void stop(){pause();lots.clear();machines.clear();rides.clear();}
+    void pause(){endTick();tickets.clear();chunks.clear();}
+    void stop(){pause();basins.water.clear();lots.clear();machines.clear();rides.clear();}
     private static String host(ServerLevel level){return level.dimension().location().toString();}
 
     private static void begin(Entity entity,Action path){

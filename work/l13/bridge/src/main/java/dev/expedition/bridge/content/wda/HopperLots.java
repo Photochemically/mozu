@@ -76,7 +76,61 @@ final class HopperLots {
             return new DrainPlan(ids,ordinary,counts.size()==1?List.of():counts);
         }
     }
+    private static final String MARK="expedition_bridge:observed_receiver_v1";
+    private static boolean matches(ServerLevel level,RandomizableContainerBlockEntity box,
+                                   HopperStamp.Receiver saved,ItemStack item,int increment){
+        if(box.getBlockPos().asLong()!=saved.block()||!Freight.visible(box,level))return false;
+        var data=box.getPersistentData();
+        return data.hasUUID(MARK)&&data.getUUID(MARK).equals(saved.token())
+                &&NativeTransfers.count(box,item)==saved.held()+increment;
+    }
     private static final class Lot {
+        final List<HopperStamp.Receiver> destinations=new ArrayList<>();
+        boolean note(RandomizableContainerBlockEntity box,ServerLevel level,ItemStack sample,int held){
+            for(int i=0;i<destinations.size();i++){
+                var receiver=destinations.get(i);
+                var live=progress.boxes.get(i).get();
+                if(!(live instanceof RandomizableContainerBlockEntity target)
+                        ||!HopperLots.matches(level,target,receiver,sample,target==box?1:0))return false;
+                if(target==box)destinations.set(i,new HopperStamp.Receiver(receiver.block(),receiver.token(),held));
+            }
+            if(destinations.size()<progress.boxes.size()){
+                if(progress.boxes.size()>8)return false;
+                var tag=box.getPersistentData();
+                if(!tag.contains(MARK)){tag.putUUID(MARK,UUID.randomUUID());box.setChanged();}
+                if(!tag.hasUUID(MARK))return false;
+                var token=tag.getUUID(MARK);
+                if(destinations.stream().anyMatch(r->r.token().equals(token)))return false;
+                destinations.add(new HopperStamp.Receiver(box.getBlockPos().asLong(),token,held));
+            }
+            return true;
+        }
+        // A receiver across the chunk boundary can reload independently
+        // of its sender. Rebind only before the next verified one-item drain.
+        boolean reconnect(ServerLevel level,ItemStack sample){
+            for(int i=0;i<destinations.size();i++){
+                var old=progress.boxes.get(i).get();
+                if(old instanceof RandomizableContainerBlockEntity live&&!live.isRemoved())continue;
+                var saved=destinations.get(i);var pos=net.minecraft.core.BlockPos.of(saved.block());
+                var c=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+                if(c==null||!(c.getBlockEntities().get(pos) instanceof RandomizableContainerBlockEntity box)
+                        ||!HopperLots.matches(level,box,saved,sample,0))return false;
+                progress.boxes.set(i,new WeakReference<>(box));
+            }
+            return true;
+        }
+        boolean attach(ServerLevel level,HopperStamp stamp,ItemStack sample){
+            for(int i=0;i<stamp.receivers().size();i++){
+                var saved=stamp.receivers().get(i);var pos=net.minecraft.core.BlockPos.of(saved.block());
+                var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+                if(chunk==null||!(chunk.getBlockEntities().get(pos) instanceof RandomizableContainerBlockEntity box)
+                        ||!HopperLots.matches(level,box,saved,sample,0))return false;
+                for(int n=stamp.stock().delivered().get(i);n>0;n--)
+                    if(!progress.sent(box,progress.remaining-1))return false;
+                destinations.add(saved);
+            }
+            return progress.remaining==stamp.stock().left();
+        }
         final Ground first;
         final Progress progress;
         WeakReference<ItemStack> stack;
@@ -123,19 +177,22 @@ final class HopperLots {
     }
     HopperStamp stamp(HopperBlockEntity h,BuildingDiscovery d,String host,int i){
         var slots=stock.get(h);if(slots==null||slots[i]==null)return null;
-        var lot=slots[i];var plan=lot.progress.resumable();if(plan==null)return null;
+        var lot=slots[i];var p=lot.progress;
+        if(p.remaining<=0||p.ids.isEmpty()||p.counts.size()!=lot.destinations.size())return null;
+        var plan=new DrainPlan(p.ids,p.ordinary);
         var current=h.getItem(i);
         if(!lot.matches(current,current)||!lot.first.host().equals(host))return null;
         var r=d.rewards.receipts;
-        var snapshot=new HopperStamp.Stock(host,r.size(),lot.progress.remaining,plan);
+        var snapshot=new HopperStamp.Stock(host,r.size(),lot.progress.remaining,plan,p.counts);
         if(r.trail.inspect(snapshot).first()!=lot.first)return null;
-        return new HopperStamp(d.id,d.epoch(),h.getBlockPos().asLong(),i,snapshot);
+        return new HopperStamp(d.id,d.epoch(),h.getBlockPos().asLong(),i,snapshot,lot.destinations);
     }
     void recover(HopperBlockEntity h,BuildingDiscovery d,HopperStamp stamp,ItemStack live,long tick){
         var slots=stock.computeIfAbsent(h,x->new Lot[5]);int i=stamp.slot();
         var book=d.rewards.receipts;var snapshot=stamp.stock();var saved=book.trail.inspect(snapshot);
         if(slots[i]!=null||!GroundSensors.same(saved.first(),live,snapshot.left()))return;
         var lot=new Lot(saved.first(),saved.progress());lot.stack=new WeakReference<>(live);
+        if(!(h.getLevel() instanceof ServerLevel level)||!lot.attach(level,stamp,live))return;
         book.add(new Event(lot.first.ref(),Action.RESLOT,0,tick,null,null,snapshot.save()));
         slots[i]=lot;d.rewardChanged();
     }
@@ -160,7 +217,7 @@ final class HopperLots {
                     &&slot.progress.beltReceipt()!=0&&slot.first.refs().size()==1){
                 beltUnit=one;offer=new Offer(i,slot,null,0);
             }
-            if(box!=null&&box!=sender)offer=new Offer(i,slot,box,NativeTransfers.count(box,one));
+            if(box!=null&&box!=sender&&slot.reconnect(level,one))offer=new Offer(i,slot,box,NativeTransfers.count(box,one));
         }catch(RuntimeException|LinkageError bad){stock.remove(sender);endTick();}
     }
     void finish(HopperBlockEntity h,boolean ok){
@@ -200,6 +257,7 @@ final class HopperLots {
             }
             if(!Freight.visible(hit.box,level)||NativeTransfers.count(hit.box,sample)!=hit.prior+1
                     ||!lot.progress.sent(hit.box,rest.getCount()))return;
+            if((!rest.isEmpty()||!lot.destinations.isEmpty())&&!lot.note(hit.box,level,sample,hit.prior+1))return;
             if(!rest.isEmpty()){
                 if(rest==before.live[hit.slot])slots[hit.slot]=lot;
                 return;

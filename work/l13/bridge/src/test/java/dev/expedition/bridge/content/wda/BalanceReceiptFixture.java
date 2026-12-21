@@ -143,6 +143,8 @@ public final class BalanceReceiptFixture {
         basin(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         freight(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         flow(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
+        partial(dir,BuildingDiscovery.restore(again.checkpoint()),loaded);
+        pumped(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         fired(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         machines(dir,again,loaded,fixture.me,fixture.friend);
         guarded(dir,3);
@@ -290,6 +292,60 @@ public final class BalanceReceiptFixture {
         run.pause();var reload=BuildingDiscovery.restore(run.checkpoint());reload.reconcile(ledger);
         assertEquals(book.report(),reload.rewards.receipts.report());
         Files.writeString(dir.resolve("flow-reloaded.json"),export(reload,ledger));
+    }
+    private static void partial(Path dir,BuildingDiscovery run,ExteriorLedger ledger) throws IOException {
+        run.reconcile(ledger);run.resume();
+        var book=run.rewards.receipts;
+        String root="minecraft:archaeology/trail_ruins_common",item="minecraft:clay";
+        var data=java.util.List.of(new SideRewards.Line(item,1,SideRewards.base(root,item),false));
+        int p=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,java.util.UUID.randomUUID()));
+        int sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,p,0,null));
+        var source=new RewardReceipts.Ref(sample,0);var uuid=java.util.UUID.randomUUID();
+        book.add(RewardReceiptTest.ground(source,item,uuid));
+        book.withdraw(book.ground(uuid),new GroundTrail.Intake(run.host,1,0,1),RewardReceipts.Action.HOPPER,null,410);
+        var loads=java.util.List.of(book.size());
+        var slot=new HopperStamp.Stock(run.host,book.size(),2,new DrainPlan(loads,2),java.util.List.of(1));
+        var proof=new HopperStamp(run.id,run.epoch(),0,0,slot,java.util.List.of(new HopperStamp.Receiver(1,java.util.UUID.randomUUID(),1)));
+        run.pause();var next=BuildingDiscovery.restore(run.checkpoint());next.reconcile(ledger);
+        Files.writeString(dir.resolve("partial-paused.json"),export(next,ledger));
+        next.resume();book=next.rewards.receipts;
+        assertTrue(proof.valid(next,run.host,0,null));
+        book.add(new RewardReceipts.Event(source,RewardReceipts.Action.RESLOT,0,415,null,null,slot.save()));
+        var done=new DrainPlan(loads,2,java.util.List.of(1,2));
+        book.add(new RewardReceipts.Event(source,RewardReceipts.Action.DRAIN,0,418,null,null,done.save(),null,
+                new GroundTrail.Intake(run.host,3,0,3)));
+        Files.writeString(dir.resolve("partial-paid.json"),export(next,ledger));
+        next.pause();var reloaded=BuildingDiscovery.restore(next.checkpoint());reloaded.reconcile(ledger);
+        assertEquals(book.report(),reloaded.rewards.receipts.report());
+        Files.writeString(dir.resolve("partial-reloaded.json"),export(reloaded,ledger));
+    }
+    private static void pumped(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID player) throws IOException {
+        run.reconcile(ledger);run.resume();
+        var book=run.rewards.receipts;
+        String root="minecraft:archaeology/trail_ruins_common",item="minecraft:clay";
+        var data=java.util.List.of(new SideRewards.Line(item,1,SideRewards.base(root,item),false));
+        int p=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,java.util.UUID.randomUUID()));
+        int sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,p,0,null));
+        int flint=LavaUseTest.material(book,new RewardReceipts.Ref(sample,0),item);
+        var supply=FluidBillTest.blend(FluidBill.Lot.hand(FluidBill.LAVA),FluidBill.Lot.pipe(FluidBill.WATER,600));
+        int made=FluidBillTest.charge(book,flint,flint+RewardReceipts.MAX,2,0,supply);
+        var lava=supply.doses().get(0).remaining(made);
+        var water=supply.doses().get(1).remaining(made);
+        var ticket=new TankRecovery.Stamp(run.id,run.epoch(),run.host,0,2,book.size(),lava);
+        var other=new TankRecovery.Stamp(run.id,run.epoch(),run.host,0,3,book.size(),water);
+        run.pause();
+        var next=BuildingDiscovery.restore(run.checkpoint());next.reconcile(ledger);
+        Files.writeString(dir.resolve("pump-paused.json"),export(next,ledger));
+        next.resume();book=next.rewards.receipts;
+        assertTrue(ticket.valid(next,run.host,0,null)&&other.valid(next,run.host,0,null));
+        int a=FluidBillTest.attach(book,flint,true),b=FluidBillTest.attach(book,flint+RewardReceipts.MAX,true);
+        int c=FluidBillTest.attach(book,made,true);
+        int out=FluidBillTest.charge(book,a,b,0,c,FluidBillTest.blend(lava.reload().topUp(100),water.reload()));
+        MixPlanTest.collect(book,out,player);
+        Files.writeString(dir.resolve("pump-paid.json"),export(next,ledger));
+        next.pause();var reloaded=BuildingDiscovery.restore(next.checkpoint());reloaded.reconcile(ledger);
+        assertEquals(book.report(),reloaded.rewards.receipts.report());
+        Files.writeString(dir.resolve("pump-reloaded.json"),export(reloaded,ledger));
     }
     private static void fired(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID player) throws IOException {
         run.reconcile(ledger);run.resume();
