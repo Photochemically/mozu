@@ -133,6 +133,10 @@ public final class BuildingScan {
         }
     }
     private String run(String op,BlockPos pos) throws ReflectiveOperationException {
+        if(op.equals("cancel")){
+            var result=Cargo.cancelCarts(level,pos);
+            if(result!=null)return result;
+        }
         var origin=anchor(pos);
         var risk=ExteriorStructure.vanilla(origin.site.table());
         if(risk!=null)vanilla(origin,risk);

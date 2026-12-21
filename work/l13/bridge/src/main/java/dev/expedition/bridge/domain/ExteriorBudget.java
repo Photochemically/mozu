@@ -47,19 +47,26 @@ public final class ExteriorBudget {
     }
     public record Plan(int[] keep,int raw36,int kept36,int exempt36,int removed,int unknown,int watch) {}
     public static Plan plan(Rule rule,List<Line> rows) {
+        return plan(rule,rows,null,Set.of());
+    }
+    public static Plan plan(Rule rule,List<Line> rows,int[] maxima,Set<String> protectedIds) {
+        if(maxima!=null && maxima.length!=rows.size())throw new IllegalArgumentException("Line count changed");
         if(rows.size()>512)throw new IllegalArgumentException("Oversized roll");
         int[] keep=new int[rows.size()];
-        int raw=0,paid=0,unknown=0,watch=0;
+        int raw=0,paid=0,unknown=0,watch=0,removed=0;
         var order=new ArrayList<Integer>();
         for(int i=0;i<rows.size();i++) {
             var row=rows.get(i);
             raw+=row.cost36*row.count;
             if(TierCatalog.restricted(row.id))watch+=row.count;
-            if(row.cost36==0 || preserve(row.id)) {
+            int ceiling=maxima==null?row.count:maxima[i];
+            if(ceiling<0 || ceiling>row.count)throw new IllegalArgumentException("Invalid cap");
+            if(row.cost36==0 || preserve(row.id) || protectedIds.contains(row.id)) {
                 if(row.cost36==0)unknown+=row.count;
                 keep[i]=row.count;
                 paid+=row.cost36*row.count;
-            } else order.add(i);
+            } else if(ceiling>0)order.add(i);
+            else removed+=row.count;
         }
         int exempt=paid;
         // Prefer one of each valuable find over filling the entire container with a bulk stack.
@@ -70,10 +77,9 @@ public final class ExteriorBudget {
             var row=rows.get(i);
             if(seen.add(row.id) && paid+row.cost36<=rule.cap36){keep[i]++;paid+=row.cost36;}
         }
-        int removed=0;
         for(int i:order) {
             var row=rows.get(i);
-            int n=Math.min(row.count-keep[i],Math.max(0,rule.cap36-paid)/row.cost36);
+            int n=Math.min((maxima==null?row.count:maxima[i])-keep[i],Math.max(0,rule.cap36-paid)/row.cost36);
             keep[i]+=n;paid+=n*row.cost36;removed+=row.count-keep[i];
         }
         return new Plan(keep,raw,paid,exempt,removed,unknown,watch);

@@ -33,6 +33,14 @@ public abstract class TechSupplyFillMixin {
         ExteriorFill.before(container,(LootTable)(Object)this,seed,context,generated);
     }
 
+    @Inject(method={"fill","m_287188_"},at=@At(value="INVOKE",
+            target="Lit/unimi/dsi/fastutil/objects/ObjectArrayList;iterator()Lit/unimi/dsi/fastutil/objects/ObjectListIterator;"),
+            locals=LocalCapture.CAPTURE_FAILHARD,require=1,allow=1,remap=false)
+    private void expedition$prioritize(Container container,LootParams params,long seed,CallbackInfo ci,
+                                     LootContext context,ObjectArrayList<ItemStack> generated) {
+        ExteriorFill.prioritize(container,context,generated);
+    }
+
     @Inject(method={"fill","m_287188_"},at=@At("RETURN"),locals=LocalCapture.CAPTURE_FAILHARD,require=2,remap=false)
     private void expedition$techSupply(Container container,LootParams params,long seed,CallbackInfo ci,LootContext context) {
         ExteriorFill.after(container,context);

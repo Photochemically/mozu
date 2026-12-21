@@ -92,6 +92,7 @@ final class ExteriorLedger extends SavedData {
     }
     static final class Entry {
         Pool pool;
+        SourceReceipt sources;
         Risk risk;
         Share share;
         int floor,limit,dynamicLimit,asked,granted,paidBonus,conversion,extra,gem,restored,refused,ambiguous;
@@ -146,6 +147,7 @@ final class ExteriorLedger extends SavedData {
                 }
                 out.add("building",b);
             }
+            if(sources!=null)out.add("sources",sources.report());
             if(state==State.PENDING)return out;
             out.addProperty("access",player?"player":"no_player");out.addProperty("raw36",raw);
             out.addProperty("planned36",planned);out.addProperty("protected36",protectedCost);
@@ -166,6 +168,7 @@ final class ExteriorLedger extends SavedData {
         }
         private boolean valid() {
             var rule=site.rule();
+            if(sources!=null && !sources.valid(site,risk,limit,protectedCost,state,mode,player,raw,planned))return false;
             if(rule==null || !validBonus() || !Set.of("chest","trapped","barrel","cart").contains(site.kind)
                     || !site.key.startsWith(site.kind.equals("cart")?"c:":"b:"))return false;
             if(state==State.PENDING)return !player && (raw|planned|protectedCost|cut|unknown|watch|paid)==0;
@@ -244,6 +247,7 @@ final class ExteriorLedger extends SavedData {
             n.putString("Table",e.site.table);n.putLong("Seed",e.site.seed);n.putUUID("Ticket",e.ticket);
             n.putString("Mode",e.mode.name());n.putString("State",e.state.name());n.putBoolean("Player",e.player);
             n.putIntArray("Costs",new int[]{e.raw,e.planned,e.protectedCost,e.cut,e.unknown,e.watch,e.paid});
+            if(e.sources!=null)n.put("Sources",e.sources.save());
             if(e.pool!=null) {
                 n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
                 n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
@@ -269,6 +273,7 @@ final class ExteriorLedger extends SavedData {
             int[] a=n.getIntArray("Costs");
             if(a.length!=7)throw new IllegalArgumentException("Invalid exterior cost fields");
             e.raw=a[0];e.planned=a[1];e.protectedCost=a[2];e.cut=a[3];e.unknown=a[4];e.watch=a[5];e.paid=a[6];
+            if(n.contains("Sources"))e.sources=SourceReceipt.load(n.getCompound("Sources"));
             if(n.contains("Group") || n.contains("Terms") || n.contains("Limits")) {
                 if(version!=2)throw new IllegalArgumentException("Group in legacy record");
                 String group=n.getString("Group");e.restore(group,n.getIntArray("Terms"));

@@ -4,6 +4,7 @@ import dev.expedition.bridge.ExpeditionBridge;
 import dev.expedition.bridge.diagnostics.DevelopmentWorldGate;
 import dev.expedition.bridge.domain.BuildingBudget.*;
 import dev.expedition.bridge.domain.ExteriorBudget;
+import dev.expedition.bridge.domain.CityReward;
 import dev.expedition.bridge.domain.ExteriorStructure;
 import dev.expedition.bridge.domain.ExteriorStructure.*;
 import dev.expedition.bridge.content.wda.ExteriorLedger.*;
@@ -34,6 +35,8 @@ public final class ExteriorFill {
     private final Container container;
     private final BitSet empty=new BitSet();
     private final List<Integer> premiums=new ArrayList<>();
+    private final BitSet personal=new BitSet(),dust=new BitSet();
+    private final Set<String> protect=new HashSet<>();
     private final List<GoodsFill.Portion<ItemStack>> offers=new ArrayList<>();
     private ExteriorFill(ExteriorLedger ledger,Entry entry,Container container) {
         this.ledger=ledger;this.entry=entry;this.container=container;
@@ -111,9 +114,16 @@ public final class ExteriorFill {
         var site=new Site(host,key(box),kind(box),table,seed);
         var ledger=read(level);
         var existing=ledger==null?null:ledger.get(site.key());
+        if(vehicle) {
+            var found=Cargo.account(level,site.key());
+            if(found!=null) {
+                ledger=found.ledger();existing=found.entry();
+                if(Cargo.match(ledger,existing.site.host(),site,ticket(box))!=null)site=existing.site;
+            }
+        }
         if(op.equals("inspect")) {
             String pending=table.isEmpty()?"无待填充箱表":table+" "+(site.rule()==null?"范围外":site.rule().profile());
-            return host+" "+pending+" / "+(existing==null?"未登记":existing.summary());
+            return host+" "+pending+" / "+(existing==null?"未登记":existing.site.host()+" "+existing.summary());
         }
         if(site.rule()==null)throw new IllegalArgumentException("箱表已用、容器类型不符或不属于当前维度试点");
         if(op.equals("cancel")) {
@@ -138,17 +148,17 @@ public final class ExteriorFill {
     static boolean observes(Container box,LootTable table,long seed,LootContext ctx) {
         if(!(box instanceof RandomizableContainerBlockEntity || box instanceof MinecartChest)
                 || !ctx.getLevel().getServer().isSameThread() || table.getLootTableId()==null)return false;
-        String id=table.getLootTableId().toString(),host=ctx.getLevel().dimension().location().toString();
-        if(ExteriorBudget.find(host,id,box instanceof MinecartChest)==null)return false;
-        var ledger=read(ctx.getLevel());
-        var row=ledger==null?null:ledger.get(key(box));
-        return row!=null && row.pool!=null && row.ready(new Site(host,key(box),kind(box),id,seed),ticket(box));
+        return Cargo.resolve(ctx.getLevel(),box,table.getLootTableId().toString(),seed)!=null;
     }
     private boolean prepare(ServerLevel level,List<ItemStack> generated,Site site,UUID token,boolean player,ApoTrace trace) {
         if(generated.size()>512)return false;
         var rows=new ArrayList<Row>();
         var indices=new ArrayList<Integer>();
         var originals=new ArrayList<ItemStack>();
+        boolean city=entry.pool!=null && !CityReward.child(site.table()).isEmpty();
+        var high=new BitSet();
+        var delta=trace==null?null:trace.raw.delta(generated);
+        boolean known=true;
         int ambiguous=0;
         for(int i=0;i<generated.size();i++) {
             var stack=generated.get(i);
@@ -158,7 +168,12 @@ public final class ExteriorFill {
             String id=key.toString();
             int price=cost(id,stack),bonus=0,rank=-1;
             var source=Source.BASE;
-            var change=trace==null?null:trace.claim(generated,stack);
+            if(CityReward.personal(site.table(),player,id))protect.add(id);
+            var change=trace==null || entry.pool==null?null:trace.claim(generated,stack);
+            if(city && trace!=null && trace.raw.match(generated,stack,change)) {
+                high.set(rows.size());
+                if(id.equals(CityReward.DUST) && price==0)known=false;
+            }
             if(change!=null) {
                 rank=ExteriorStructure.rank(ApoTrace.rarity(stack));
                 if(change.source()==Source.CONVERSION) {
@@ -180,17 +195,21 @@ public final class ExteriorFill {
         }
         ExteriorBudget.Plan plan;
         boolean[] grants;
+        var window=CityReward.Window.NONE;
         if(entry.pool==null) {
-            plan=ExteriorBudget.plan(site.rule(),rows.stream().map(row->new ExteriorBudget.Line(row.id(),row.base36(),row.count())).toList());
+            plan=ExteriorBudget.plan(site.rule(),rows.stream().map(row->new ExteriorBudget.Line(row.id(),row.base36(),row.count())).toList(),null,protect);
             if(!ledger.hold(site,token,plan,player))return false;
             grants=new boolean[rows.size()];
         } else {
             var room=entry.pool.available(entry);
-            var result=ExteriorStructure.decide(entry.risk,room.total(),room.dynamic(),rows);
+            if(city && known && delta!=null && trace.raw.complete())
+                window=CityReward.plan(site.table(),entry.risk,room.total(),rows,high);
+            var result=ExteriorStructure.decide(entry.risk,room.total(),room.dynamic(),rows,window,protect);
             int issues=trace==null?1:trace.unresolved();
             if(!ledger.hold(site,token,room,result,Math.min(512,ambiguous+issues),player))return false;
             plan=result.plan();grants=result.bonus();
         }
+        entry.sources=SourceReceipt.capture(level.dimension().location().toString(),city,delta,window,high,rows,protect,plan.keep());
         mark(container,level,null);
         for(int i=0;i<container.getContainerSize();i++)if(container.getItem(i).isEmpty())empty.set(i);
         for(int i=rows.size()-1;i>=0;i--) {
@@ -202,7 +221,8 @@ public final class ExteriorFill {
             var original=originals.get(i);
             boolean restore=original!=null && !allow;
             if(restore || n!=row.count())generated.set(index,(restore?original:generated.get(index)).copyWithCount(n));
-            if(row.base36()+bonus==0)continue;
+            if(protect.contains(row.id()))personal.set(offers.size());
+            if(window.maxima()!=null && high.get(i) && row.id().equals(CityReward.DUST))dust.set(offers.size());
             offers.add(new GoodsFill.Portion<>(generated.get(index).copy(),new Offer(Group.BULK,row.base36()+bonus,0,0,false),n));
             premiums.add(bonus);
         }
@@ -213,12 +233,11 @@ public final class ExteriorFill {
         var level=ctx.getLevel();
         if(!(box instanceof RandomizableContainerBlockEntity || box instanceof MinecartChest)
                 || !level.getServer().isSameThread() || table.getLootTableId()==null)return;
-        String id=table.getLootTableId().toString(),host=level.dimension().location().toString();
-        if(ExteriorBudget.find(host,id,box instanceof MinecartChest)==null)return;
-        var ledger=read(level);
-        if(ledger==null)return;
-        var entry=ledger.get(key(box));
-        if(entry==null)return;
+        String id=table.getLootTableId().toString();
+        var binding=Cargo.resolve(level,box,id,seed);
+        if(binding==null)return;
+        var ledger=binding.ledger();
+        var entry=binding.entry();
         if(box instanceof MinecartChest cart) {
             if(cart.level()!=level || cart.getLootTable()!=null || level.getEntity(cart.getUUID())!=cart)return;
         } else {
@@ -226,16 +245,21 @@ public final class ExteriorFill {
             if(block.getLevel()!=level || block.isRemoved() || !level.hasChunkAt(block.getBlockPos())
                     || level.getBlockEntity(block.getBlockPos())!=block || block.saveWithoutMetadata().contains("LootTable"))return;
         }
-        var site=new Site(host,key(box),kind(box),id,seed);
-        UUID token=ticket(box);
-        if(!entry.ready(site,token))return;
+        var site=binding.site();
+        UUID token=binding.token();
         try {DevelopmentWorldGate.require(level.getServer().getWorldPath(LevelResource.ROOT));}
         catch(Exception e){ExpeditionBridge.LOGGER.warn("Exterior pilot marker unavailable, preserving native fill");return;}
         var roll=new ExteriorFill(ledger,entry,box);
         var trace=ApoTrace.detach(ctx);
-        if(roll.prepare(level,generated,site,token,ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player,entry.pool==null?null:trace))
+        if(roll.prepare(level,generated,site,token,ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player,trace))
             ((Scope)(Object)ctx).expedition$exterior(roll);
         else ExpeditionBridge.LOGGER.warn("Exterior pilot skipped unsupported roll {}",id);
+    }
+    public static void prioritize(Container box,LootContext ctx,List<ItemStack> generated) {
+        var roll=((Scope)(Object)ctx).expedition$exterior();
+        if(roll==null || roll.container!=box || roll.protect.isEmpty())return;
+        CityReward.overflow(generated,roll.empty.cardinality(),roll.entry.mode==Mode.SETTLE,roll.protect,
+                stack->Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),""));
     }
     public static void after(Container box,LootContext ctx) {
         var scope=(Scope)(Object)ctx;
@@ -249,8 +273,13 @@ public final class ExteriorFill {
         }
         int[] counts=new int[roll.offers.size()];
         int actual=GoodsFill.delivered(roll.offers,slots,ItemStack::isSameItemSameTags,counts).units();
-        int bonus=0;
-        for(int i=0;i<counts.length;i++)bonus+=counts[i]*roll.premiums.get(i);
+        int bonus=0,gifts=0,stars=0;
+        for(int i=0;i<counts.length;i++) {
+            bonus+=counts[i]*roll.premiums.get(i);
+            if(roll.personal.get(i))gifts+=counts[i];
+            if(roll.dust.get(i))stars+=counts[i];
+        }
+        roll.entry.sources.delivered(roll.entry.mode,gifts,stars);
         roll.ledger.finish(roll.entry,actual,bonus);
         ExpeditionBridge.LOGGER.info("Exterior pilot {} {}",roll.entry.site.host(),roll.entry.summary());
     }

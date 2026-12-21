@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "cda47ada1ae3eeac15dc20a13b9cded8e9a7774e",
+  "scope": "B4 exterior modifier deltas, personal offers, confirmed city treasure allocation and signed cargo",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "lostCities": "7.5.7",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "executed",
+  "mixin": [
+    "named (no Apotheosis)",
+    "SRG + Apotheosis 7.4.8"
+  ],
+  "weave": [
+    "pending unpack after null test",
+    "hopper transfer and pickup",
+    "InvWrapper insert and extract",
+    "both CompoundContainer fields",
+    "native chest vehicle clearing before fill",
+    "per-context pre-shuffle and both returns",
+    "signed building context before the generated list",
+    "AffixConvertLootModifier head and return",
+    "AffixLootModifier and GemLootModifier append identity",
+    "top-level generated list and direct raw child entry and return",
+    "same list before Forge modifier invocation",
+    "delivery priority after shuffle before iteration"
+  ],
+  "javaTests": {
+    "classes": 216,
+    "tests": 1276,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includes": {
+      "AutomationAccessTest": 7,
+      "ExteriorSettlementTest": 11,
+      "BuildingPoolTest": 7,
+      "BuildingLoadTest": 7,
+      "ExteriorSourcesTest": 14
+    }
+  },
+  "node": {
+    "tests": 196,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-static-sources-review/audit.test.cjs",
+      "loot-material-substitution-review/audit.test.cjs",
+      "loot-budget/displays/displays.test.cjs",
+      "loot-budget/materials/materials.test.cjs",
+      "loot-access-review/audit.test.cjs",
+      "loot-budget/contents/contents.test.cjs",
+      "loot-hopper-review/audit.test.cjs",
+      "loot-fixture-review/audit.test.cjs",
+      "loot-budget/recovery/recovery.test.cjs",
+      "loot-building-block-review/audit.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "external-loot-review/external-loot.test.cjs",
+      "loot-budget/automation/automation.test.cjs",
+      "loot-budget/exterior/exterior.test.cjs",
+      "loot-budget/buildings/buildings.test.cjs",
+      "loot-budget/sources/sources.test.cjs"
+    ],
+    "verification": "193 across 16 suites, followed by the 3 affected suites with 33 tests including 11 final source checks. 196 distinct."
+  },
+  "sourceReview": {
+    "runner": "loot-budget/sources/audit.cjs",
+    "archives": 25,
+    "globalDeclarations": 11,
+    "gearLoadTables": 5,
+    "gearPriceKeys": 8,
+    "additionalTargetCheck": "default extracted data, only minecraft:chests/spawn_bonus_chest, no direct match among signed roots",
+    "checked": "Modifier conditions, raw table reference, chest and minecart context, vehicle save/load and ForgeData transfer, Create movement entry points"
+  },
+  "city": {
+    "runner": "loot-budget/sources/simulate.cjs",
+    "draws": 6144,
+    "pairedDecisions": 36864,
+    "adjusted": 29574,
+    "extras": 64800,
+    "oldRetained": 36161,
+    "retained": 64800,
+    "positiveToZero": 0
+  },
+  "mixed": {
+    "runner": "loot-budget/sources/mix.cjs",
+    "layouts": [
+      3,
+      13,
+      32
+    ],
+    "scenarios": [
+      "no_literature",
+      "literature"
+    ],
+    "trialsPerCase": 1024,
+    "buildingCases": 6144,
+    "draws": 98304,
+    "positiveToZeroBothOrders": 0,
+    "assumesFullDelivery": true,
+    "includesRuntimeModifiers": false
+  },
+  "crossCheck": {
+    "source": "synthetic ExteriorLedger saved/reloaded and exported to buildings/review.cjs",
+    "groups": 1,
+    "sitesInGroup": 2,
+    "pending": 1,
+    "verifiedCityChild": 1,
+    "paidDust": 1,
+    "travelledStandaloneCart": 1,
+    "personalMissing": 1
+  },
+  "runtime": {
+    "gameStarted": false,
+    "installed": false,
+    "worldModified": false,
+    "productionSettingsChanged": false,
+    "accepted": false
+  },
+  "pending": [
+    "Live child IDs and modifier order with other packs enabled",
+    "Player opportunity and real slot overflow, creative, automation and multiplayer",
+    "Create assembly/disassembly and vanilla chest minecart transfer, cancellation and persistence",
+    "Unidentified structures and nonstandard carrier APIs, coverage before any wider activation"
+  ],
+  "jar": {
+    "bytes": 1983175,
+    "sha256": "5cc52cabcc12588b810b497e9727490ab085930f2a165a07b92adb4a2ce59683"
+  }
+}

@@ -32,7 +32,8 @@ public abstract class CreateDisassemblyGuardMixin {
             Map<?, ?> blocks = (Map<?, ?>) fieldInHierarchy(contraption, "blocks").get(contraption);
             for (Object key : blocks.keySet()) {
                 var target = applyTransform(transform, key);
-                if (target == null || ManagedDoorProtection.protectedAt(serverLevel, target)) {
+                if (target == null || ManagedDoorProtection.protectedAt(serverLevel, target)
+                        || dev.expedition.bridge.content.wda.Cargo.pendingAt(serverLevel,target)) {
                     ci.cancel();
                     return;
                 }

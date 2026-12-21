@@ -18,10 +18,11 @@ public final class ApoTrace {
     private final IdentityHashMap<ItemStack,Mark> changes=new IdentityHashMap<>();
     private boolean started,closed;
     private int uncertain;
-    private ApoTrace() {}
+    final RawLoot raw;
+    private ApoTrace(LootTable table) {raw=new RawLoot(RawLoot.id(table));}
     public static void begin(Container box,LootTable table,long seed,LootContext ctx) {
         if(ExteriorFill.observes(box,table,seed,ctx))
-            ((Scope)(Object)ctx).expedition$trace(new ApoTrace());
+            ((Scope)(Object)ctx).expedition$trace(new ApoTrace(table));
     }
     static ApoTrace detach(LootContext ctx) {
         var scope=(Scope)(Object)ctx;

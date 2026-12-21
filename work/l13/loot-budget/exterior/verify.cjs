@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const sources=require('../sources/verify.cjs');
 const buildings=require('../buildings/check.cjs');
 const rules=require('../../bridge/src/main/resources/b4/exterior-v1.json');
 function integer(value,max=32768) {
@@ -22,8 +23,9 @@ function verify(snapshot) {
     seen.add(sample);
     assert((byHost[host]=(byHost[host]||0)+1)<=256,'维度登记超限');
     assert(['SURVEY','SETTLE'].includes(mode)&&['PENDING','HELD','FINAL'].includes(state),'非法模式或阶段');
-    assert.deepEqual(Object.keys(row).sort(),[...identity,'state',...(Object.hasOwn(row,'building')?['building']:[]),...(state==='PENDING'?[]:common),
+    assert.deepEqual(Object.keys(row).sort(),[...identity,'state',...(Object.hasOwn(row,'building')?['building']:[]),...(Object.hasOwn(row,'sources')?['sources']:[]),...(state==='PENDING'?[]:common),
       ...(state==='FINAL'?['paid36']:[])].sort(),'未完成记录不能推断实付');
+    sources.check(row);
     const key=host+' '+profile+' '+mode+(row.building?' building':'');
     const g=groups[key]??={pending:0,held:0,final:0,noPlayer:0,player:0,unknownItems:0,watch:0,removed:0,
       protectedOver:0,plannedCut36:0,paid36:0,missingFromSlots36:0};
@@ -45,7 +47,8 @@ function verify(snapshot) {
     }
   }
   const grouped=buildings.check(rows);
-  return {samples:rows.length,groups,...(grouped.length?{buildings:grouped}:{})};
+  return {samples:rows.length,groups,...(grouped.length?{buildings:grouped}:{}),
+    ...(rows.some(r=>r.sources)?{sources:sources.summarize(rows)}:{})};
 }
 function compare(first,last) {
   const before=verify(first),after=verify(last);
@@ -55,7 +58,7 @@ function compare(first,last) {
     const row=current.get(prev.sample);
     if(!row&&prev.state==='PENDING'){missingPending++;continue}
     assert(row,'已消耗记录丢失');
-    buildings.samePart(prev,row);
+    buildings.samePart(prev,row);sources.same(prev,row);
     for(const k of identity)assert.equal(row[k],prev[k],'签发身份改变');
     if(prev.state==='FINAL')assert.deepEqual(row,prev,'已结算箱位改变');
     if(prev.state==='HELD') {

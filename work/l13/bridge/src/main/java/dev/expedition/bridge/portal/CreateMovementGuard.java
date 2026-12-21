@@ -22,7 +22,8 @@ public final class CreateMovementGuard {
         if (registered) return;
         try {
             BlockMovementChecks.registerMovementAllowedCheck((state, level, pos) ->
-                    decide(level instanceof ServerLevel serverLevel && ManagedDoorProtection.protectedAt(serverLevel, pos)));
+                    decide(level instanceof ServerLevel serverLevel && (ManagedDoorProtection.protectedAt(serverLevel, pos)
+                            || state.hasBlockEntity() && dev.expedition.bridge.content.wda.Cargo.pendingAt(serverLevel,pos))));
             registered = true;
         } catch (LinkageError missing) {
             // Optional dependency absent; keep the guard inactive without failing bridge loading.

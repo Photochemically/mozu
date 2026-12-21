@@ -1,5 +1,7 @@
 # B4 漏斗、设备与双箱
 
+[搬运补充](../sources/REPORT.md#field)覆盖待开标记的 Create 装配、拆卸目标和活塞检查。设备提取库存、挪动整只容器和运输矿车转移是不同路径。
+
 2026-12-21。独立开发，基线 `bee04f7`。已通过离线验证，未安装，未启动游戏。接续[首开路径核查](../../loot-access-review/REPORT.md)和[预装机关核查](../../loot-hopper-review/REPORT.md)。
 
 ## 结算时机

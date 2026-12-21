@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "tables": ["end_city_treasure", "buried_treasure", "shipwreck_treasure"],
+  "families": {
+    "street": [72, 1],
+    "upper": [80, 2],
+    "cellar": [84, 2]
+  }
+}

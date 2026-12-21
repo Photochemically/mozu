@@ -41,7 +41,13 @@ function review(first,last){
     if(!evidence[k])gaps.push(k);
   const count=k=>groups.reduce((sum,g)=>sum+g[k],0);
   const pending=count('pending'),held=count('held');
-  return {buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
+  const sources=after.sources;
+  if(sources){
+    if(!sources.verified)gaps.push('verifiedCityChild');
+    if(!sources.away)gaps.push('travelledCart');
+    if(!sources.playerOffers)gaps.push('personalOffers');
+  }
+  return {...(sources?{allExteriorSources:sources}:{}),buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
     pending,held,missingPendingAllScopes:comparison?.missingPending??null,evidence,gaps,byGrade,bySource};
 }
 if(require.main===module){
@@ -50,7 +56,9 @@ if(require.main===module){
     if(![1,2].includes(files.length))throw Error('请输入一到两份同档全量快照');
     const summary=review(...files.map(f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))));
     console.log(JSON.stringify(summary,null,2));
-    if(!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous)process.exitCode=2;
+    const s=summary.allExteriorSources;
+    if(!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous||
+       s&&(s.unknown||s.unproven||s.held||s.personalMissing||s.dustMissing))process.exitCode=2;
   }catch(e){console.error(e.code==='ERR_ASSERTION'?e.message:'请核对文件与外部建筑快照版本');process.exitCode=1}
 }
 module.exports={review};

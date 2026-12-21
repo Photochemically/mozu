@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "archives": 25,
+  "globalDeclarations": [
+    "apotheosis:affix_conversion",
+    "apotheosis:affix_hook",
+    "apotheosis:affix_loot",
+    "apotheosis:gems",
+    "apotheosis:warden_tendril",
+    "enigmaticlegacy:special_loot_modifier",
+    "immersiveengineering:hemp_from_grass",
+    "immersiveengineering:hemp_from_tall_grass",
+    "silentgear:bonus_drops_trait",
+    "silentgear:magmatic_smelting",
+    "tacz:loot_table_injector"
+  ],
+  "gearChildTables": [
+    "minecraft:chests/bastion_bridge",
+    "minecraft:chests/bastion_other",
+    "minecraft:chests/bastion_treasure",
+    "minecraft:chests/nether_bridge",
+    "minecraft:chests/ruined_portal"
+  ],
+  "hempTargets": [
+    "minecraft:grass",
+    "minecraft:tall_grass"
+  ],
+  "gearPrices": [
+    "silentgear:blaze_gold_ingot",
+    "silentgear:blaze_gold_nugget",
+    "silentgear:crimson_iron_ingot",
+    "silentgear:crimson_steel_dust",
+    "silentgear:crimson_steel_ingot",
+    "silentgear:golden_nether_banana",
+    "silentgear:nether_banana",
+    "silentgear:netherwood_sapling"
+  ],
+  "evidence": "Pinned originals; configuration, custom resources and runtime order are separate."
+}

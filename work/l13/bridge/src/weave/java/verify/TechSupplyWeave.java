@@ -17,6 +17,7 @@ final class TechSupplyWeave {
         if(!tx.transformClass(env,name,node))throw new AssertionError("No LootTable transformation");
         int calls=0,exits=0,handlers=0,pre=0,before=0,after=0;
         verifyHandlers(provider,tx,env,named);
+        verifySource(node,named);
         String gem="dev/expedition/bridge/content/wda/GemFill";
         String exterior="dev/expedition/bridge/content/wda/ExteriorFill";
         int outerBefore=0,outerAfter=0;
@@ -160,16 +161,25 @@ final class TechSupplyWeave {
         if(!ctx.interfaces.contains(TRACE+"$Scope") ||
                 ctx.methods.stream().filter(m->m.name.equals("expedition$trace")).count()!=2)
             throw new AssertionError("Missing building context");
-        int begins=0,rolls=0;
+        int begins=0,rolls=0,priority=0,shuffles=0,iterators=0;
         for(var op:table.methods.stream().filter(m->m.name.equals(fill)).findFirst().orElseThrow().instructions)
             if(op instanceof MethodInsnNode c) {
                 if(c.name.endsWith("expedition$beginRoll"))begins++;
+                if(c.owner.equals(table.name) && c.desc.startsWith("(Lit/unimi/dsi/fastutil/objects/ObjectArrayList;I"))shuffles++;
+                if(c.name.endsWith("expedition$prioritize")){
+                    if(shuffles!=1)throw new AssertionError("Supply priority before shuffle");
+                    priority++;
+                }
+                if(c.owner.endsWith("/ObjectArrayList") && c.name.equals("iterator")){
+                    if(priority!=1)throw new AssertionError("Missing overflow priority before item loop");
+                    iterators++;
+                }
                 if(c.owner.equals(table.name) && c.desc.endsWith("LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;")) {
                     if(begins!=1)throw new AssertionError("Record before generating items");
                     rolls++;
                 }
             }
-        if(begins!=1 || rolls!=1)throw new AssertionError("Unexpected roll count");
+        if(begins!=1 || rolls!=1 || shuffles!=1 || priority!=1 || iterators!=1)throw new AssertionError("Unexpected roll count");
         delegates(table,"expedition$beginRoll","begin");
     }
     private static void delegates(ClassNode owner,String suffix,String target)throws Exception {
@@ -202,6 +212,36 @@ final class TechSupplyWeave {
         if(starts!=1 || edits!=1 || ends<1 || ends!=returns)throw new AssertionError("Modifier changed");
         delegates(mod,"expedition$conversionStart","original");
         delegates(mod,"expedition$conversionEnd","converted");
+    }
+    private static void verifySource(ClassNode table,boolean named)throws Exception {
+        int top=0,raw=0;
+        for(var method:table.methods) {
+            boolean list=method.name.equals(named?"getRandomItems":"m_230922_") && method.desc.startsWith("(Lnet/minecraft/world/level/storage/loot/LootContext;)");
+            boolean child=method.name.equals(named?"getRandomItemsRaw":"m_79131_") && method.desc.startsWith("(Lnet/minecraft/world/level/storage/loot/LootContext;");
+            if(!list && !child)continue;
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(table.name,method);
+            var order=new java.util.ArrayList<String>();
+            for(var op:method.instructions) {
+                if(op instanceof MethodInsnNode c) {
+                    if(c.name.endsWith("expedition$rawBegin"))order.add("capture");
+                    if(c.name.endsWith("expedition$childBegin"))order.add("enter");
+                    if(c.name.endsWith("expedition$childEnd"))order.add("exit");
+                    if(c.name.endsWith("expedition$beforeModifiers"))order.add("snapshot");
+                    if(c.owner.equals(table.name) && c.name.equals(named?"getRandomItemsRaw":"m_79131_"))order.add("draw");
+                    if(c.owner.equals("net/minecraftforge/common/ForgeHooks") && c.name.equals("modifyLoot"))order.add("modify");
+                }
+                if(op.getOpcode()==Opcodes.RETURN)order.add("return");
+            }
+            if(list) {
+                if(!order.equals(java.util.List.of("capture","draw","snapshot","modify")))throw new AssertionError(order);
+                top++;
+            } else {
+                if(!order.equals(java.util.List.of("enter","exit","return")))throw new AssertionError(order);
+                raw++;
+            }
+        }
+        if(top!=1 || raw!=1)throw new AssertionError("Missing original roll boundary");
+        System.out.println("Verified signed city raw child boundaries before Forge global modifiers");
     }
     private static void verifyAppend(ClassNode mod,String hook)throws Exception {
         int adds=0,captured=0;

@@ -68,6 +68,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.ReinforcementEvents());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.MechanicEvents());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.portal.SpecialMobEvents());
+        MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.content.wda.Cargo());
         dev.expedition.bridge.portal.CombatCueChannel.register();
         dev.expedition.bridge.portal.BuildCueSync.register();
         MinecraftForge.EVENT_BUS.register(dev.expedition.bridge.portal.CombatCueSync.INSTANCE);

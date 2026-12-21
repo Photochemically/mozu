@@ -56,6 +56,9 @@ public final class ManagedDoorProtection {
                 && moving.getDirection()==event.getDirection() && moving.isExtending();
         var completed=finishesMoving?List.of(finish):List.<BlockPos>of();
         var footprint=BlockMutationFootprint.piston(event.getPos(),event.getDirection(),extending,moved,destroyed,completed);
+        if(footprint.stream().anyMatch(pos->dev.expedition.bridge.content.wda.Cargo.pendingAt(level,pos))) {
+            event.setCanceled(true);return;
+        }
         var affected=footprint.stream().filter(pos->protectedAt(level,pos)).toList();
         if(affected.isEmpty())return;
         // A protected piston base can only be a pinned machine device. Verify its motion

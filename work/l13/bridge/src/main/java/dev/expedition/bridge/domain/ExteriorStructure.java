@@ -109,6 +109,10 @@ public final class ExteriorStructure {
     public record Result(ExteriorBudget.Plan plan,boolean[] bonus,int asked36,int granted36,
                          int conversions,int extras,int gems,int downgraded,int refused) {}
     public static Result decide(Risk risk,int budget,int dynamic,List<Row> rows) {
+        return decide(risk,budget,dynamic,rows,CityReward.Window.NONE,Set.of());
+    }
+    public static Result decide(Risk risk,int budget,int dynamic,List<Row> rows,CityReward.Window window,Set<String> protectedIds) {
+        if(window.maxima()!=null && window.maxima().length!=rows.size())throw new IllegalArgumentException("Child size changed");
         if(budget<0 || budget>risk.limit36 || dynamic<0 || dynamic>Math.min(budget,risk.dynamic36()) || rows.size()>512)
             throw new IllegalArgumentException("Invalid building allowance");
         List<ExteriorBudget.Line> ordinary=new ArrayList<>();
@@ -123,7 +127,8 @@ public final class ExteriorStructure {
             if(r.source==Source.GEM){gem++;continue;}
             ordinary.add(new ExteriorBudget.Line(r.id,r.base36,r.count));index.add(i);
         }
-        var base=ExteriorBudget.plan(new ExteriorBudget.Rule(risk.family,budget),ordinary);
+        int[] maxima=window.maxima()==null?null:index.stream().mapToInt(i->window.maxima()[i]).toArray();
+        var base=ExteriorBudget.plan(new ExteriorBudget.Rule(risk.family,budget),ordinary,maxima,protectedIds);
         int[] keep=new int[rows.size()];boolean[] grant=new boolean[rows.size()];
         for(int i=0;i<index.size();i++)keep[index.get(i)]=base.keep()[i];
         int spent=0,downgraded=0,blocked=0;
