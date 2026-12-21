@@ -7,7 +7,7 @@ import net.minecraft.nbt.*;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
-/** Per-dimension, bounded acceptance records. No automatic enrolment or recovery of a consumed roll. */
+/** Per-dimension, bounded acceptance records. No re-enrolment or recovery of a consumed roll. */
 final class ExteriorLedger extends SavedData {
     static final String NAME="expedition_exterior_v1";
     static final String MARK="expedition_bridge:exterior_ticket_v1";
@@ -53,6 +53,9 @@ final class ExteriorLedger extends SavedData {
         Pool(String id,List<Entry> items) {
             if(id.startsWith(RoomOrigin.PREFIX) && items.size()>2)throw new IllegalArgumentException("Oversized monster room");
             this.id=id;entries=List.copyOf(items);
+            String run=entries.get(0).discovery;
+            if((run!=null && !run.matches("[0-9a-f]{16}")) || entries.stream().anyMatch(e->!Objects.equals(run,e.discovery)))
+                throw new IllegalArgumentException("Inconsistent discovery evidence");
             limits=ExteriorStructure.limits(entries.stream().map(e->e.risk).toList());
             for(int i=0;i<entries.size();i++) {
                 var e=entries.get(i);
@@ -97,6 +100,7 @@ final class ExteriorLedger extends SavedData {
     }
     static final class Entry {
         Pool pool;
+        String discovery;
         SourceReceipt sources;
         PriceGaps priceGaps;
         PersonalParcel parcel;
@@ -178,6 +182,7 @@ final class ExteriorLedger extends SavedData {
             out.addProperty("mode",mode.name());out.addProperty("state",state.name());
             if(pool!=null) {
                 var b=new com.google.gson.JsonObject();
+                if(discovery!=null)b.addProperty("discovery",discovery);
                 b.addProperty("id",pool.id);b.addProperty("family",risk.family());b.addProperty("grade",risk.grade());
                 b.addProperty("floor",floor);b.addProperty("sites",pool.entries.size());b.addProperty("limit36",risk.limit36());
                 b.addProperty("budget36",pool.limits.cap36());b.addProperty("dynamic36",pool.limits.dynamic36());
@@ -252,11 +257,14 @@ final class ExteriorLedger extends SavedData {
     Collection<Entry> entries(){return Collections.unmodifiableCollection(records.values());}
     final Map<String,Pool> pools=new LinkedHashMap<>();
     Pool enroll(String id,List<Member> members,Mode mode) {
+        return enroll(id,members,mode,null);
+    }
+    Pool enroll(String id,List<Member> members,Mode mode,String discovery) {
         if(members.isEmpty() || members.size()+records.size()>256 || pools.containsKey(id))
             throw new IllegalArgumentException("建筑已有登记、无待开箱或超过本维度的试验上限");
         var staged=new LinkedHashMap<String,Entry>();
         for(var member:members) {
-            var e=new Entry(member.site,UUID.randomUUID(),mode);e.member(id,member.floor);
+            var e=new Entry(member.site,UUID.randomUUID(),mode);e.member(id,member.floor);e.discovery=discovery;
             if(!e.valid() || records.containsKey(e.site.key) || staged.put(e.site.key,e)!=null)
                 throw new IllegalArgumentException("重复或无效箱位，未登记整组");
         }
@@ -367,6 +375,7 @@ final class ExteriorLedger extends SavedData {
                 n.put("Deliveries",list);
             }
             if(e.pool!=null) {
+                if(e.discovery!=null)n.putString("Discovery",e.discovery);
                 n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
                 n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
                         e.share.base36(),e.share.dynamic36(),e.risk.grade(),e.risk.limit36()});
@@ -421,6 +430,10 @@ final class ExteriorLedger extends SavedData {
                     if(!g.state().name().equals(grants.getCompound(i).getString("State")))ledger.setDirty();
                     if(e.deliveries.putIfAbsent(g.offer().key(),g)!=null)throw new IllegalArgumentException("Duplicate reward");
                 }
+            }
+            if(n.contains("Discovery")){
+                if(!n.contains("Group",Tag.TAG_STRING))throw new IllegalArgumentException("Orphan discovery evidence");
+                e.discovery=n.getString("Discovery");
             }
             if(n.contains("Group") || n.contains("Terms") || n.contains("Limits")) {
                 if(version<2)throw new IllegalArgumentException("Group in legacy record");

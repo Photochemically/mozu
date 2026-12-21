@@ -126,11 +126,13 @@ public final class StateAuditCommands {
             }
             if(id==null) {
                 report.add("exteriorLoot",dev.expedition.bridge.content.wda.ExteriorFill.snapshot(server));
+                var discovery=dev.expedition.bridge.content.wda.NaturalBuildings.snapshot(server);
+                if(discovery!=null)report.add("buildingDiscovery",discovery);
                 var overflow=dev.expedition.bridge.content.wda.OverflowProbe.snapshot(server);
                 if(overflow!=null)report.add("overflowProbe",overflow);
                 var transport=dev.expedition.bridge.content.wda.TransportProbe.snapshot(server);
                 if(transport!=null)report.add("transportProbe",transport);
-                report.getAsJsonArray("limitations").add("exteriorLoot covers individually enrolled physical containers only. no_player does not identify a device. Only FINAL has a measured charge.");
+                report.getAsJsonArray("limitations").add("exteriorLoot covers signed containers only. buildingDiscovery is session coverage, not proof of all generated structures. no_player does not identify a device. Only FINAL has a measured charge.");
             }
             report.add("cageWatch",CageWatch.snapshot(server,id));
             report.add("pocketSpawnWindow",PocketSpawnWatch.snapshot(server,id));

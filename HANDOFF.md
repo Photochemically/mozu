@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 新区块自动识别](PROGRESS.md#b4-discovery-20261221)已通过离线验证。[指令与验收](work/l13/loot-budget/buildings/REPORT.md#automatic)区分本次排队和历史账本。默认关闭，尚未安装，留待低频合测。
+
 2026-12-21 [B4 外部补价、缺项明细及 JEI 兼容](PROGRESS.md#b4-prices-jei-20261221)已通过离线回归。下轮按[合测清单](NEXT_TASK.md#b4-followup-20261221)核对新箱和客户端，保留旧账本。
 
 2026-12-21 [B4 单人小测与收尾](PROGRESS.md#b4-runtime-20261221)已完成。隔离实例保留 `f753ca6`，临时发奖脚本已停用。先看[实测范围](work/l13/loot-budget/delivery/OWNERSHIP.md#single-player-20261221)和[下一步](NEXT_TASK.md#b4-followup-20261221)。真人联机、真实溢出领取和异常恢复仍待验。各批离线构建与源码入口见[菜单和搬运](PROGRESS.md#b4-ownership-20261221)、[满箱对照](PROGRESS.md#b4-overflow-20261221)及[处理器与首取恢复](PROGRESS.md#b4-rescue-20261221)。

@@ -20,6 +20,7 @@ final class TechSupplyWeave {
         verifyHandlers(provider,tx,env,routing,named);
         verifySource(node,named);
         verifyRoom(provider,tx,env,named);
+        verifyFreshChunk(provider,tx,env,named);
         verifyMenu(provider,tx,env,named);
         verifyForgeScreen(provider,tx,env);
         if(!named){
@@ -207,6 +208,36 @@ final class TechSupplyWeave {
             }
         if(begins!=1 || rolls!=1 || shuffles!=1 || priority!=1 || iterators!=1)throw new AssertionError("Unexpected roll count");
         delegates(table,"expedition$beginRoll","begin");
+    }
+    private static void verifyFreshChunk(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
+                                         boolean named)throws Exception{
+        String name="net.minecraft.world.level.chunk.LevelChunk";
+        String desc="(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ProtoChunk;Lnet/minecraft/world/level/chunk/LevelChunk$PostLoadProcessor;)V";
+        var chunk=provider.getClassNode(name,false);
+        if(!tx.transformClass(env,name,chunk))throw new AssertionError("No chunk transformation");
+        delegates(chunk,"expedition$freshLoot","promoted","dev/expedition/bridge/content/wda/NaturalBuildings");
+        int hits=0,returns=0,construction=0;
+        for(var method:chunk.methods){
+            boolean target=method.name.equals("<init>") && method.desc.equals(desc);
+            boolean hook=false;
+            for(var op:method.instructions){
+                if(op instanceof MethodInsnNode call && call.name.endsWith("expedition$freshLoot")){
+                    if(!target)throw new AssertionError("Old chunk constructor was patched");
+                    hook=true;hits++;
+                }
+                if(target && op.getOpcode()==Opcodes.RETURN){
+                    if(!hook)throw new AssertionError("Missing fresh chunk hook");
+                    returns++;
+                }
+            }
+            if(target)new Analyzer<BasicValue>(new BasicVerifier()).analyze(chunk.name,method);
+        }
+        var map=provider.getClassNode("net.minecraft.server.level.ChunkMap",false);
+        for(var method:map.methods)for(var op:method.instructions)
+            if(op instanceof MethodInsnNode call && call.owner.equals(chunk.name)
+                    && call.name.equals("<init>") && call.desc.equals(desc))construction++;
+        if(hits!=1 || returns!=1 || construction!=1)throw new AssertionError("Promotion boundary changed");
+        System.out.println("Verified fresh LevelChunk promotion only: "+(named?"named":"SRG"));
     }
     private static void delegates(ClassNode owner,String suffix,String target)throws Exception {
         delegates(owner,suffix,target,TRACE);

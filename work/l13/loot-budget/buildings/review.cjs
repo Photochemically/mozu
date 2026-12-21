@@ -37,6 +37,18 @@ function review(first,last){
   }
   const gaps=[];
   if(!groups.length)gaps.push('noBuildings');
+  if(after.discovery){
+    const s=after.discovery.session;
+    if(!after.discovery.batches.some(b=>b.final))gaps.push('noAutoFinal');
+    if(s && !s.chunks)gaps.push('noFreshChunks');
+    if(s && !s.sites)gaps.push('noAutoCandidates');
+    if(s && !s.registered)gaps.push('noAutoGroups');
+    if(s && !after.discovery.batches.some(b=>b.run===s.run&&b.final))gaps.push('noSessionFinal');
+    if(s?.needsReview)gaps.push('autoCoverage');
+    if(s?.pending)gaps.push('autoQueue');
+    if(s?.expired||s?.abandoned)gaps.push('incompleteAutoScan');
+    if(s?.CHANGED||s?.UNSUPPORTED||s?.CONFLICT)gaps.push('autoRejected');
+  }
   for(const mode of ['SURVEY','SETTLE'])if(!input.some(r=>r.mode===mode&&r.state==='FINAL'))gaps.push(mode);
   for(let i=1;i<=5;i++)if(!input.some(r=>r.building.grade===i&&r.state==='FINAL'))gaps.push('grade'+i);
   for(const k of ['unchangedFinal','player','noPlayer','cart','conversions','extras','gems','restoreInSettlement','blockInSettlement'])
@@ -61,7 +73,7 @@ function review(first,last){
   for(const k of ['PLAYER/immediate','BOX/delayed','PLAYER/delayed'])
     if(!Object.entries(awards.byPath).some(([name,v])=>name.endsWith('/'+k)&&v.sent>0))gaps.push(k);
   if(awards.offers && awards.stable!==awards.offers)gaps.push('stableDeliveries');
-  return {...(after.recovery?{recovery:after.recovery}:{}),...(after.delivery?{delivery:awards}:{}),...(after.compat?{compat:after.compat}:{}),...(sources?{allExteriorSources:sources}:{}),buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
+  return {...(after.discovery?{discovery:after.discovery}:{}),...(after.priceGaps?{priceGaps:after.priceGaps}:{}),...(after.recovery?{recovery:after.recovery}:{}),...(after.delivery?{delivery:awards}:{}),...(after.compat?{compat:after.compat}:{}),...(sources?{allExteriorSources:sources}:{}),buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
     pending,held,missingPendingAllScopes:comparison?.missingPending??null,evidence,gaps,byGrade,bySource};
 }
 if(require.main===module){
@@ -71,7 +83,8 @@ if(require.main===module){
     const summary=review(...files.map(f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))));
     console.log(JSON.stringify(summary,null,2));
     const s=summary.allExteriorSources;
-    if(summary.recovery?.cases?.length||summary.delivery?.needsReview||summary.compat?.needsReview||!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous||
+    if(summary.discovery?.session?.needsReview||summary.gaps.includes('noSessionFinal')||
+       summary.recovery?.cases?.length||summary.delivery?.needsReview||summary.compat?.needsReview||!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous||
        s&&(s.unknown||s.unproven||s.held||s.personalMissing||s.dustMissing))process.exitCode=2;
   }catch(e){console.error(e.code==='ERR_ASSERTION'?e.message:'请核对文件与外部建筑快照版本');process.exitCode=1}
 }

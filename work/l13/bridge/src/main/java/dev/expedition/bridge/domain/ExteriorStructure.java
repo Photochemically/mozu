@@ -43,6 +43,10 @@ public final class ExteriorStructure {
             a=rules.getAsJsonArray("village/*");
         return a==null?null:new Risk(a.get(0).getAsString(),a.get(1).getAsInt(),36*a.get(2).getAsInt());
     }
+    public static boolean discoveryFamily(String id){
+        return id!=null && (Set.of("all","room","city","rail").contains(id)
+                || CONFIG.getAsJsonObject("families").has(id));
+    }
     public static boolean matches(Risk risk,String structure) {
         return risk!=null && structure.startsWith("minecraft:")
             && CONFIG.getAsJsonObject("families").getAsJsonArray(risk.family)!=null

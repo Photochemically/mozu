@@ -64,6 +64,65 @@ function pending(row){
   for(const k of 'access raw36 planned36 protected36 held36 wouldRemove removed unpriced watch paid36'.split(' '))delete row[k];
   for(const k of 'allowed36 bonusLimit36 asked36 granted36 paidBonus36 conversions extras gems wouldRestore wouldBlock ambiguous'.split(' '))delete row.building[k];
 }
+function captured(){
+  const f=sample(),run='12345678abcd9000';
+  for(const row of f.exteriorLoot)row.building.discovery=run;
+  f.buildingDiscovery={run,host:'minecraft:overworld',filter:'city',mode:'SETTLE',running:true,stopped:'',
+    chunks:3,rejectedChunks:0,sites:4,NO_EVIDENCE:1,UNLOADED:0,NOT_READY:0,attempts:3,retries:1,expired:0,abandoned:0,
+    registered:2,groups:1,pending:1,CHANGED:1,CONFLICT:0,UNSUPPORTED:0,LIMIT:0,ERROR:0};
+  return f;
+}
+test('a new run and its signed group have separate lifetimes and charges',()=>{
+  const f=captured(),g=verify(f).discovery;
+  assert.equal(g.session.pending,1);assert.equal(g.session.needsReview,false);
+  assert.equal(g.batches[0].final,2);assert.equal(g.batches[0].debited36,920);
+  const next=structuredClone(f);
+  delete next.buildingDiscovery;
+  assert.deepEqual(compare(f,next).after.discovery.batches,g.batches);
+  const another=captured();another.buildingDiscovery.run='8888888888888888';
+  assert(verify(another).discovery.session.needsReview);
+  const stopped=captured();
+  Object.assign(stopped.buildingDiscovery,{pending:0,abandoned:1,stopped:'operator',running:false});
+  assert.equal(compare(f,stopped).after.discovery.session.abandoned,1);
+  assert.throws(()=>compare(stopped,f));
+});
+test('discovery reviews never use a prior or manual success as session evidence',()=>{
+  const {review}=require('./review.cjs');
+  const f=captured(),s=f.buildingDiscovery;
+  const ok=review(f);
+  assert(ok.gaps.includes('autoQueue'));assert(ok.gaps.includes('autoRejected'));
+  assert(!ok.gaps.includes('noSessionFinal'));
+  Object.assign(s,{run:'0000000000000abc',sites:0,pending:0,groups:0,registered:0,chunks:0,CHANGED:0,retries:0,NO_EVIDENCE:0,attempts:0});
+  const empty=review(f);
+  for(const k of ['noFreshChunks','noAutoCandidates','noAutoGroups','noSessionFinal'])assert(empty.gaps.includes(k));
+  assert.equal(empty.evidence.final,2);
+  s.filter='village';s.expired=1;s.sites=1;s.attempts=8;s.retries=7;s.chunks=1;s.UNLOADED=8;
+  assert(review(f).gaps.includes('incompleteAutoScan'));
+});
+test('legacy manual, pure pending, empty observations and cancelled batches stay distinct',()=>{
+  assert(!verify(sample()).discovery);
+  const f=captured();
+  for(const row of f.exteriorLoot)pending(row);
+  assert.equal(verify(f).discovery.batches[0].pending,2);
+  const gone=structuredClone(f);gone.exteriorLoot=[];
+  const delta=compare(f,gone);
+  assert.equal(delta.missingPending,2);assert.equal(delta.after.discovery.session.missingSites,2);
+  assert.equal(delta.after.discovery.session.needsReview,true);
+  assert.equal(delta.after.discovery.batches.length,0);
+});
+test('auto proof omissions, reshuffled shares and impossible coverage are rejected',()=>{
+  for(const change of [f=>delete f.exteriorLoot[0].building.discovery,f=>f.exteriorLoot.reverse(),
+      f=>f.exteriorLoot[1].building.discovery='ffffffffffffffff',f=>f.buildingDiscovery.sites++,
+      f=>f.buildingDiscovery.mode='SURVEY',f=>f.buildingDiscovery.filter='end',f=>f.buildingDiscovery.filter='?',f=>f.buildingDiscovery.host='minecraft:the_end',
+      f=>f.buildingDiscovery.groups=0,f=>f.buildingDiscovery.attempts++,f=>f.buildingDiscovery.NO_EVIDENCE++,f=>f.buildingDiscovery.running=false,
+      f=>f.buildingDiscovery.chunks=4097,f=>f.buildingDiscovery.run=23,f=>f.buildingDiscovery.extra='no']){
+    const f=captured();change(f);assert.throws(()=>verify(f));
+  }
+  const older=captured();older.buildingDiscovery.chunks++;
+  assert.throws(()=>compare(older,captured()));
+  const manual=sample();for(const row of manual.exteriorLoot)pending(row);
+  assert.throws(()=>compare(manual,captured()));
+});
 test('pending shares remain unavailable, overflow and interrupted rolls are different',()=>{
   const a=sample(),[p,h]=a.exteriorLoot;pending(p);
   h.state='HELD';delete h.paid36;delete h.building.paidBonus36;

@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "ad7b8fa0be30b82c36f4390c2e4d40f38b184932",
+  "scope": "B4 automatic grouping of newly promoted exterior chunks in an opt-in isolated development world",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "jei": "15.24.0.151",
+  "javaTests": {
+    "tests": 1373,
+    "classes": 228,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildingDiscovery": 16
+  },
+  "buildTask": "build verifyTechSupplies verifyJei --offline --continue",
+  "mixin": {
+    "newChunkConstructorOnly": [
+      "named",
+      "srg"
+    ],
+    "loot": [
+      "named",
+      "srg"
+    ],
+    "jei": [
+      "client with Apotheosis",
+      "client JEI alone",
+      "client neither",
+      "server both present"
+    ]
+  },
+  "node": {
+    "suite": "loot-budget and integration/jei",
+    "files": 24,
+    "pass": 218,
+    "fail": 0,
+    "skipped": 0
+  },
+  "coverage": {
+    "vanillaFamilies": 16,
+    "vanillaStructureIds": 29,
+    "additionalFilters": [
+      "city",
+      "rail",
+      "room"
+    ],
+    "orderAndReloadFixtures": [
+      "village",
+      "bastion",
+      "end"
+    ],
+    "legacySnapshotPair": {
+      "records": 4,
+      "missing": 0,
+      "advanced": 0,
+      "automatic": false
+    },
+    "limits": {
+      "chunksPerBatch": 4096,
+      "candidatesPerBatch": 2048,
+      "candidatesPerChunk": 256,
+      "ledgerEntriesPerDimension": 256,
+      "attemptsPerCandidate": 8,
+      "probesPerTick": 1
+    }
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2158921,
+    "sha256": "b963606466ad6537495876eb7dac29fa925929825014e8a352d0454ce5bad9d9"
+  },
+  "installed": false,
+  "gameStarted": false,
+  "productionEnabled": false,
+  "pending": [
+    "natural generation timing and structure completeness",
+    "live survey and settlement, repeated open and reload",
+    "real carts, cities and nonstandard containers",
+    "server cost and multiplayer"
+  ]
+}

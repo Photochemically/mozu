@@ -5,6 +5,7 @@ const compat=require('../compat/check.cjs');
 const rescue=require('../rescue/check.cjs');
 const grants=require('../delivery/check.cjs');
 const buildings=require('../buildings/check.cjs');
+const discovery=require('../buildings/discovery.cjs');
 const rules=require('../../bridge/src/main/resources/b4/exterior-v1.json');
 function integer(value,max=32768) {
   assert(Number.isSafeInteger(value)&&value>=0&&value<=max,'计数或点数不合法');
@@ -68,7 +69,8 @@ function verify(snapshot) {
     }
   }
   const grouped=buildings.check(rows);
-  return {samples:rows.length,groups,...(rows.some(r=>r.unpriced)?{priceGaps}:{}),...(grouped.length?{buildings:grouped}:{}),
+  const coverage=discovery.summarize(snapshot,grouped);
+  return {samples:rows.length,groups,...(coverage?{discovery:coverage}:{}),...(rows.some(r=>r.unpriced)?{priceGaps}:{}),...(grouped.length?{buildings:grouped}:{}),
     ...(rows.some(r=>r.menuPath||r.interrupted||r.parcel||r.deliveries||r.sources?.personal>r.sources?.paidPersonal)?{recovery:rescue.audit(rows)}:{}),
     ...(rows.some(r=>r.forgeScreen||r.deliveries||r.menuOwner)?{delivery:grants.summarize(rows)}:{}),
     ...(rows.some(r=>r.menu||r.profile==='engineer'||r.building?.family==='room')?{compat:compat.summary(rows)}:{}),
@@ -76,6 +78,7 @@ function verify(snapshot) {
 }
 function compare(first,last) {
   const before=verify(first),after=verify(last);
+  discovery.transition(first.buildingDiscovery,last.buildingDiscovery);
   const current=new Map(last.exteriorLoot.map(v=>[v.sample,v]));
   let missingPending=0,advanced=0;
   for(const prev of first.exteriorLoot) {

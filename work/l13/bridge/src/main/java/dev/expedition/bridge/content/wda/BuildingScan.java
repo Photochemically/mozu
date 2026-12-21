@@ -12,13 +12,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import java.util.*;
+import dev.expedition.bridge.content.wda.BuildingDiscovery.*;
+import static dev.expedition.bridge.content.wda.BuildingDiscovery.Reason.*;
 import static dev.expedition.bridge.content.wda.ExteriorFill.*;
 
-/** Explicit all-or-none pilot, never a background world scan. Require a loaded footprint and one proven source. */
+/** Shared by the manual command and bounded new-chunk pilot. Neither path requests missing chunks. */
 public final class BuildingScan {
-    private record Found(Container box,Site site,BlockPos pos) {}
+    private record Found(Container box,Site site,BlockPos pos) {
+        Stamp stamp(){return new Stamp(site,pos.asLong());}
+    }
+    private BuildingDiscovery discovery;
+    private String family;
     private record Selected(Found found,Member member) {}
     private record Anchor(String key,StructureStart start) {}
     private final ServerLevel level;
@@ -30,7 +38,7 @@ public final class BuildingScan {
 
     private LevelChunk loaded(int x,int z) {
         var c=level.getChunkSource().getChunkNow(x,z);
-        if(c==null)throw new IllegalStateException("覆盖区或起始区块未加载，整组未写入。缺少区块 "+x+","+z);
+        if(c==null)throw new Reject(Delay.UNLOADED,"覆盖区或起始区块未加载，整组未写入。缺少区块 "+x+","+z);
         return c;
     }
     private Found readBox(Container box) {
@@ -83,29 +91,38 @@ public final class BuildingScan {
         List<Found> rows=new ArrayList<>();
         if(carts) {
             if(!level.areEntitiesLoaded(chunk.getPos().toLong()))
-                throw new IllegalStateException("矿车实体尚未加载完整，拒绝按部分车厢分配额度");
+                throw new Reject(WAITING,"矿车实体尚未加载完整，拒绝按部分车厢分配额度");
             var area=new AABB(x*16,level.getMinBuildHeight(),z*16,x*16+16,level.getMaxBuildHeight(),z*16+16);
             for(var cart:level.getEntitiesOfClass(MinecartChest.class,area,c->c.isAlive()
                     && (c.blockPosition().getX()>>4)==x && (c.blockPosition().getZ()>>4)==z)) {
-                if(++checked>8192)throw new IllegalStateException("运输矿车过多，拒绝不完整扫描");
+                if(++checked>8192)throw new Reject(LIMIT,"运输矿车过多，拒绝不完整扫描");
                 var f=readBox(cart);if(f!=null)rows.add(f);
             }
         } else {
             var blocks=chunk.getBlockEntities();
-            if(chunk.getBlockEntitiesPos().size()!=blocks.size())throw new IllegalStateException("存在尚未展开的方块实体，稍后再试");
-            if((checked+=blocks.size())>8192)throw new IllegalStateException("方块实体过多，拒绝不完整扫描");
+            if(chunk.getBlockEntitiesPos().size()!=blocks.size())throw new Reject(WAITING,"存在尚未展开的方块实体，稍后再试");
+            if((checked+=blocks.size())>8192)throw new Reject(LIMIT,"方块实体过多，拒绝不完整扫描");
             for(var b:blocks.values())if(b instanceof RandomizableContainerBlockEntity box && !box.isRemoved()
                     && !kind(box).equals("unsupported")) {
                 var f=readBox(box);if(f!=null)rows.add(f);
             }
         }
+        if(discovery!=null)discovery.checkChunk(x,z,family,rows.stream().map(Found::stamp).toList());
         return rows;
+    }
+    private void preflight(int x0,int z0,int x1,int z1){
+        if(discovery==null)return;
+        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
+            discovery.requireChunk(x,z);
+            loaded(x,z);
+        }
     }
     private void room(Found origin,boolean cancel) {
         if(!RoomOrigin.source(origin.site))throw new IllegalArgumentException("仅允许主世界原版怪物房箱");
         var proof=RoomOrigin.read((RandomizableContainerBlockEntity)origin.box);
         group=proof.group();
         var p=proof.center();
+        if(discovery!=null)for(var s:proof.boxes())discovery.requireChunk(s.pos().getX()>>4,s.pos().getZ()>>4);
         if(!cancel && !(loaded(p.getX()>>4,p.getZ()>>4).getBlockEntities().get(p)
                 instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity))
             throw new IllegalStateException("中心刷怪笼无法核对，请使用逐箱试验");
@@ -119,19 +136,43 @@ public final class BuildingScan {
             chosen.add(new Selected(f,new Member(f.site,0)));
         }
     }
+    // The same inclusion rule as start(): a box must be inside a piece. Empty corners
+    // of the enclosing rectangle cannot own any member. Never truncate an oversized set.
+    static Map<Long,List<BoundingBox>> footprint(List<BoundingBox> pieces){
+        var out=new LinkedHashMap<Long,List<BoundingBox>>();
+        int visits=0;
+        if(pieces.isEmpty())throw new Reject(UNSUPPORTED,"缺少结构拼片");
+        for(var piece:pieces){
+            int x0=piece.minX()>>4,x1=piece.maxX()>>4,z0=piece.minZ()>>4,z1=piece.maxZ()>>4;
+            if((long)(x1-x0+1)*(z1-z0+1)>256)throw new Reject(LIMIT,"单个拼片超出扫描范围");
+            for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
+                var bucket=out.computeIfAbsent(ChunkPos.asLong(x,z),k->new ArrayList<>());
+                if(out.size()>256 || ++visits>8192)throw new Reject(LIMIT,"拼片覆盖超出本轮试验上限");
+                bucket.add(piece);
+            }
+        }
+        return out;
+    }
     private void vanilla(Found origin,Risk risk) {
         var anchor=start(origin.pos,risk);
         if(anchor==null)throw new IllegalStateException("未找到真实结构拼片，保留逐箱方式");
         group=anchor.key;
-        var bounds=anchor.start.getBoundingBox();
-        int x0=bounds.minX()>>4,x1=bounds.maxX()>>4,z0=bounds.minZ()>>4,z1=bounds.maxZ()>>4;
-        if((long)(x1-x0+1)*(z1-z0+1)>256)throw new IllegalStateException("结构范围超过本轮 256 区块上限");
-        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++) {
+        var parts=footprint(anchor.start.getPieces().stream().map(p->p.getBoundingBox()).toList());
+        for(long coord:parts.keySet()){
+            int x=ChunkPos.getX(coord),z=ChunkPos.getZ(coord);
+            if(discovery!=null)discovery.requireChunk(x,z);
+            loaded(x,z);
+        }
+        for(var part:parts.entrySet()){
+            int x=ChunkPos.getX(part.getKey()),z=ChunkPos.getZ(part.getKey());
             for(var f:candidates(x,z,origin.box instanceof MinecartChest)) {
                 var rr=ExteriorStructure.vanilla(f.site.table());
-                if(rr==null || !rr.family().equals(risk.family()) || !bounds.isInside(f.pos))continue;
+                if(rr==null || !rr.family().equals(risk.family())
+                        || part.getValue().stream().noneMatch(piece->piece.isInside(f.pos)))continue;
                 var candidate=start(f.pos,rr);
-                if(candidate!=null && candidate.key.equals(group))chosen.add(new Selected(f,new Member(f.site,0)));
+                if(candidate==null || !candidate.key.equals(group))
+                    throw new Reject(CONFLICT,"拼片内的目标缺少一致的起点引用，整组未登记");
+                chosen.add(new Selected(f,new Member(f.site,0)));
             }
         }
     }
@@ -139,6 +180,7 @@ public final class BuildingScan {
         var a=CityFootprint.read(level,origin.pos.getX()>>4,origin.pos.getZ()>>4,rail);
         var fp=a.footprint();int layer=a.floor(origin.pos.getY());
         group=(rail?"rail/":"city/")+fp.id().replace("%","%25").replace("/","%2F")+"/"+fp.x()+"/"+fp.z()+(rail?"/"+layer:"");
+        preflight(fp.x(),fp.z(),fp.x()+fp.width()-1,fp.z()+fp.depth()-1);
         for(int x=fp.x();x<fp.x()+fp.width();x++)for(int z=fp.z();z<fp.z()+fp.depth();z++) {
             loaded(x,z);
             var info=CityFootprint.read(level,x,z,rail);
@@ -155,14 +197,20 @@ public final class BuildingScan {
             var result=Cargo.cancelCarts(level,pos);
             if(result!=null)return result;
         }
-        var origin=anchor(pos);
+        collect(anchor(pos),op.equals("cancel"));
+        return apply(op);
+    }
+    private void collect(Found origin,boolean cancel) throws ReflectiveOperationException {
         var risk=ExteriorStructure.vanilla(origin.site.table());
-        if(RoomOrigin.ROOT.equals(origin.site.table()))room(origin,op.equals("cancel"));
+        if(RoomOrigin.ROOT.equals(origin.site.table()))room(origin,cancel);
         else if(risk!=null)vanilla(origin,risk);
         else if(ExteriorStructure.city(origin.site.table(),0)!=null)city(origin,origin.site.rule().profile().equals("rail"));
         else throw new IllegalArgumentException("此来源无可靠建筑标识，请使用逐箱试验");
         if(chosen.stream().noneMatch(s->s.found.box==origin.box))throw new IllegalStateException("目标不在已核验的建筑范围内");
         chosen.sort(Comparator.comparing(s->s.member.site().key()));
+    }
+    private String apply(String op) {
+        if(chosen.size()>256)throw new Reject(LIMIT,"建筑成员超出试验上限");
         var members=chosen.stream().map(Selected::member).toList();
         var grades=members.stream().map(m->m.risk(group)).toList();
         var limits=ExteriorStructure.limits(grades);
@@ -176,7 +224,8 @@ public final class BuildingScan {
             var e=ledger==null?null:ledger.get(f.site.key());
             if(cancel) {
                 if(e==null || e.pool!=existing || !e.ready(f.site,ticket(f.box)))throw new IllegalStateException("票据已变化，不能整组撤销");
-            } else if(e!=null || hasMark(f.box))conflicts++;
+            } else if(e!=null || hasMark(f.box) || (discovery!=null && f.box instanceof MinecartChest
+                    && Cargo.account(level,f.site.key())!=null))conflicts++;
         }
         String summary=group+" 待开 "+members.size()+"，档位 "+grades.stream().map(Risk::grade).distinct().sorted().toList()
                 +"，预算 "+limits.cap36()+"/36，内含神化 "+limits.dynamic36()+"/36，冲突 "+conflicts;
@@ -185,17 +234,88 @@ public final class BuildingScan {
             ledger.withdraw(existing);for(var row:chosen)mark(row.found.box,level,null);
             return "已撤销 "+summary;
         }
-        if(conflicts!=0 || existing!=null)throw new IllegalStateException("与已有登记冲突，未签发");
+        if(conflicts!=0 || existing!=null)throw new Reject(CONFLICT,"与已有登记冲突，未签发");
+        if(ledger!=null && ledger.entries().size()+members.size()>256)throw new Reject(LIMIT,"本维度试验账本容量不足");
         if(ledger==null)ledger=createLedger(level);
-        var pool=ledger.enroll(group,members,Mode.valueOf(op.toUpperCase(Locale.ROOT)));
+        var pool=ledger.enroll(group,members,Mode.valueOf(op.toUpperCase(Locale.ROOT)),discovery==null?null:discovery.id);
         try {
-            for(var row:chosen)mark(row.found.box,level,ledger.get(row.found.site.key()).ticket);
-        } catch(RuntimeException error) {
+            for(var row:chosen){
+                var found=row.found;
+                var token=ledger.get(found.site.key()).ticket;
+                if(discovery==null)mark(found.box,level,token);
+                else {
+                    var c=loaded(found.pos.getX()>>4,found.pos.getZ()>>4);
+                    if(found.box instanceof MinecartChest cart){
+                        if(level.getEntity(cart.getUUID())!=cart || !cart.isAlive() || !cart.blockPosition().equals(found.pos))
+                            throw new Reject(CHANGED,"运输矿车已移动");
+                    }else if(c.getBlockEntities().get(found.pos)!=found.box)
+                        throw new Reject(CHANGED,"原箱已替换");
+                    if(!found.equals(readBox(found.box)) || hasMark(found.box))throw new Reject(CHANGED,"箱位状态已变化");
+                    data(found.box).putUUID(ExteriorLedger.MARK,token);
+                    c.setUnsaved(true);
+                }
+            }
+        } catch(RuntimeException | LinkageError error) {
+            for(var row:chosen)if(ledger.get(row.found.site.key()).ticket.equals(ticket(row.found.box)))
+                data(row.found.box).remove(ExteriorLedger.MARK);
             ledger.withdraw(pool);
-            for(var row:chosen)data(row.found.box).remove(ExteriorLedger.MARK);
             throw error;
         }
         return op+" "+summary;
+    }
+    static List<Stamp> discover(ServerLevel level,BuildingDiscovery evidence,Stamp seed) throws ReflectiveOperationException {
+        var scan=new BuildingScan(level);
+        if(!scan.host.equals(evidence.host) || !evidence.running())throw new Reject(CHANGED,"观测已结束或维度不符");
+        scan.discovery=evidence;scan.family=seed.family();
+        var pos=BlockPos.of(seed.position());
+        var chunk=scan.loaded(pos.getX()>>4,pos.getZ()>>4);
+        if(("cart".equals(seed.site().kind()) && !level.areEntitiesLoaded(chunk.getPos().toLong()))
+                || chunk.getBlockEntityNbt(pos)!=null)throw new Reject(WAITING,"箱位尚未就绪");
+        Found origin;
+        try{origin=scan.anchor(pos);}
+        catch(IllegalArgumentException missing){throw new Reject(CHANGED,"原始箱位已消耗或移走");}
+        if(!seed.equals(origin.stamp()))throw new Reject(CHANGED,"候选箱位已变化");
+        scan.collect(origin,false);
+        var confirmed=scan.chosen.stream().map(s->s.found.stamp()).toList();
+        evidence.requireGroup(seed,confirmed);
+        scan.apply(evidence.mode.name().toLowerCase(Locale.ROOT));
+        return confirmed;
+    }
+    /** Only loaded, still signed, pending sites. Never open a container or load a target chunk. */
+    public static String nearby(ServerPlayer player){
+        var level=player.serverLevel();var ledger=read(level);
+        if(ledger==null)return "本维度暂无自动登记";
+        var scan=new BuildingScan(level);
+        record Hit(Entry entry,BlockPos pos,double distance){}
+        var hits=new ArrayList<Hit>();
+        for(var e:ledger.entries()){
+            if(e.discovery==null || !e.ready(e.site,e.ticket))continue;
+            Container box;
+            try{
+                if(e.site.kind().equals("cart")){
+                    var entity=level.getEntity(UUID.fromString(e.site.key().substring(2)));
+                    if(!(entity instanceof MinecartChest cart) || !cart.isAlive())continue;
+                    box=cart;
+                }else{
+                    var p=BlockPos.of(Long.parseLong(e.site.key().substring(2)));
+                    var c=level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
+                    if(c==null || !(c.getBlockEntities().get(p) instanceof RandomizableContainerBlockEntity block)
+                            || block.isRemoved())continue;
+                    box=block;
+                }
+            }catch(IllegalArgumentException bad){continue;}
+            var f=scan.readBox(box);
+            if(f!=null && e.ready(f.site,ticket(box)))hits.add(new Hit(e,f.pos,f.pos.distSqr(player.blockPosition())));
+        }
+        if(hits.isEmpty())return "本维度已加载区域没有仍可核对的自动待开箱";
+        hits.sort(Comparator.comparingDouble(Hit::distance));
+        var rows=new ArrayList<String>();
+        for(var hit:hits.subList(0,Math.min(4,hits.size()))){
+            var e=hit.entry;
+            rows.add(e.mode+" "+e.risk.family()+" "+e.risk.grade()+" 级，"+e.site.kind()+" "+hit.pos.toShortString()
+                    +"，组内 "+e.pool.entries.size()+" 箱，样本 "+e.label());
+        }
+        return String.join("\n",rows);
     }
     public static String manage(ServerPlayer player,ServerLevel level,String op,BlockPos pos) throws ReflectiveOperationException {
         LootProbe.nearby(player,level,pos);

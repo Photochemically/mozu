@@ -22,6 +22,7 @@ function risk(root,floor,group='') {
 }
 function samePart(a,b) {
   assert.equal(!!a.building,!!b.building,'建筑归属改变');
+  if(a.building)assert.equal(a.building.discovery,b.building.discovery,'自动登记批次改变');
   if(a.building)for(const key of fixed)assert.equal(a.building[key],b.building[key],'登记份额改变');
   if(a.building&&a.state==='HELD')for(const key of variable)
     assert.equal(a.building[key],b.building[key],'已预留神化记录改变');
@@ -31,7 +32,8 @@ function check(rows) {
   for(const row of rows) {
     if(!Object.hasOwn(row,'building'))continue;
     const b=row.building;
-    assert.deepEqual(Object.keys(b).sort(),[...fixed,...(row.state==='PENDING'?[]:variable),
+    if(Object.hasOwn(b,'discovery'))assert(typeof b.discovery==='string' && /^[a-f0-9]{16}$/.test(b.discovery),'无效自动登记批次');
+    assert.deepEqual(Object.keys(b).sort(),[...fixed,...(b.discovery?['discovery']:[]),...(row.state==='PENDING'?[]:variable),
       ...(row.state==='FINAL'?['paidBonus36']:[])].sort(),'建筑回执不完整');
     const [family,grade,cap]=risk(row.root,b.floor,b.id);
     assert.deepEqual([b.family,b.grade,b.limit36],[family,grade,cap*36]);
@@ -52,13 +54,17 @@ function check(rows) {
   }
   const report=[];
   for(const [building,members] of groups) {
-    const mode=members[0].mode;
+    const mode=members[0].mode,discovery=members[0].building.discovery;
     const rates=members.map(r=>r.building.limit36).sort((a,b)=>b-a);
     const cap=rates.reduce((v,n,i)=>v+Math.floor(n*policy.marginalPercent[i===0?0:i<4?1:i<12?2:3]/100),0);
     let total=0,bonus=0,used=0,dynamic=0,exempt=0,reserved=0,reservedDynamic=0,pending=0,held=0,restored=0,refused=0,uncertain=0;
     const nominal=rates.reduce((s,x)=>s+x,0);
+    let left=nominal;
     for(const r of members) {
       const b=r.building;
+      assert.equal(b.discovery,discovery,'不能混合手工和自动批次');
+      if(discovery)assert.equal(b.share36,Math.floor((cap-total)*b.limit36/left),'自动份额分配或顺序变化');
+      left-=b.limit36;
       assert.equal(mode,r.mode);assert.equal(b.sites,members.length);assert.equal(b.budget36,cap);
       const dynamicLimit=Math.floor(b.limit36*policy.dynamicPercent[b.grade-1]/100);
       number(b.share36,b.limit36);
@@ -91,7 +97,7 @@ function check(rows) {
     assert.equal(total,cap,'份额总和不符');
     for(const r of members)assert.equal(r.building.dynamic36,bonus);
     assert(used+reserved<=cap+exempt&&dynamic+reservedDynamic<=bonus,'建筑总额或神化子额度透支');
-    report.push({building,mode,sites:members.length,pending,held,budget36:cap,reserved36:reserved,
+    report.push({building,mode,...(discovery?{discovery}:{}),sites:members.length,pending,held,budget36:cap,reserved36:reserved,
       debited36:used,protectedException36:exempt,dynamic36:bonus,dynamicReserved36:reservedDynamic,dynamicDebit36:dynamic,
       wouldRestore:restored,wouldBlock:refused,uncertain});
   }

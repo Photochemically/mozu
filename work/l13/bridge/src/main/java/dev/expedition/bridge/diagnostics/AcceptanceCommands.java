@@ -59,6 +59,17 @@ public final class AcceptanceCommands {
         for(String op:java.util.List.of("preview","survey","settle","cancel"))
             building.then(Commands.literal(op).then(Commands.argument("pos",BlockPosArgument.blockPos())
                 .executes(c->buildingLoot(c.getSource(),op,BlockPosArgument.getBlockPos(c,"pos")))));
+        var automatic=Commands.literal("auto");
+        for(String op:java.util.List.of("status","stop","nearby"))
+            automatic.then(Commands.literal(op).executes(c->autoLoot(c.getSource(),op,"all")));
+        for(String op:java.util.List.of("survey","settle")){
+            var start=Commands.literal(op.equals("survey")?"survey":"confirm")
+                    .executes(c->autoLoot(c.getSource(),op,"all"))
+                    .then(Commands.argument("family",StringArgumentType.word())
+                            .executes(c->autoLoot(c.getSource(),op,StringArgumentType.getString(c,"family"))));
+            automatic.then(op.equals("survey")?start:Commands.literal("settle").then(start));
+        }
+        building.then(automatic);
         test.then(building);
         test.then(Commands.literal("list").executes(c->list(c.getSource())));
         test.then(Commands.literal("gear_arrow").executes(c->gearArrow(c.getSource(),false))
@@ -119,6 +130,16 @@ public final class AcceptanceCommands {
             var text=dev.expedition.bridge.content.wda.ExteriorRecovery.execute(player,op,sample);
             source.sendSuccess(()->Component.literal(text),false);
             return 1;
+        }catch(Exception error){return failure(source,error);}
+    }
+    private int autoLoot(CommandSourceStack source,String op,String filter){
+        try{
+            require(source);
+            var player=source.getPlayerOrException();
+            if(source.source!=player || player.serverLevel()!=source.getLevel())throw new IllegalStateException("请由本人直接执行");
+            String result=op.equals("nearby")?dev.expedition.bridge.content.wda.BuildingScan.nearby(player):
+                    dev.expedition.bridge.content.wda.NaturalBuildings.command(source.getLevel(),op,filter);
+            source.sendSuccess(()->Component.literal(result),false);return 1;
         }catch(Exception error){return failure(source,error);}
     }
     private int buildingLoot(CommandSourceStack source,String op,BlockPos pos) {
