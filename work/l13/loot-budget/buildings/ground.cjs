@@ -5,8 +5,8 @@ const key=p=>p.sample+'/'+p.slot;
 const pos=n=>Number.isSafeInteger(n)&&n>=0;
 function trail(lines,origin,observe){
   assert(hosts.has(origin));
-  const bundles=new Map(),byLine=new Map();
-  const report={merges:0,mixed:0,untracked:0,transfers:0,paths:{},hopper:0,cart:0,device36:0,
+  const handoffs=new Map(),bundles=new Map(),byLine=new Map();
+  const report={merges:0,mixed:0,untracked:0,transfers:0,paths:{},hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
     unpricedDevice:0,pickupByDimension:{},deviceByDimension:{},openStacks:0,
     observedUnits:0,ordinaryTaken:0,legacyPickups:0,quarantined:0};
   const bind=g=>{
@@ -27,6 +27,13 @@ function trail(lines,origin,observe){
     assert(hosts.has(host)&&[from,into,count,base].every(pos)&&from!==into&&count>0&&count+base<=65536);
     const a=bundles.get(from),b=bundles.get(into),g=b||a;
     assert((!from||a&&size(a)===count)&&(!into||b&&size(b)===base)&&g.lines[0]===key(e),'无效实体或数量不守恒');
+    if(e.action==='BELT'||e.action==='EJECT'){
+      const enter=e.action==='BELT';
+      assert(from&&!into&&!base&&g.host===host&&!!g.transit!==enter,'传送带交接次序或维度错误');
+      g.transit=enter;g.routed=true;report[enter?'belts':'ejections']++;
+      observe?.(e,g.lines);return;
+    }
+    assert(!a?.transit&&!b?.transit,'传送中的物品不可参与地面合堆或跨维度移动');
     if(e.action==='TRAVEL'){
       assert(from&&!into&&!base&&g.host!==host);
       const route=g.host+'>'+host;
@@ -44,10 +51,28 @@ function trail(lines,origin,observe){
     observe?.(e,refs);
     bind({id:g.id,host,lines:refs,plain,routed:true});report.merges++;
   }
-  function release(e){
+  function forward(e){
+    const m=e.motion,g=handoffs.get(m.from),k=key(e);
+    assert(pos(m.from)&&g&&g.lines[0]===k&&!bundles.has(g.id)&&!byLine.has(k),'缺失或重复使用漏斗收据');
+    assert.deepEqual(m,{from:m.from,into:0,count:1,base:0,host:g.host});
+    assert.deepEqual(e.intake,{host:g.host,before:1,left:0,increase:1});
+    handoffs.delete(m.from);
+    report.hopper--;
+    if(e.action==='DISPATCH'){
+      const line=lines.get(k);
+      line.remaining++;bind({...g,transit:true,routed:true});
+      report.dispatched++;report.deviceByDimension[g.host]--;
+      if(line.unit)report.device36-=line.unit;else report.unpricedDevice--;
+      observe?.(e,g.lines);
+    }else{
+      report.delivered++;
+      observe?.(e,g.lines,[{sample:e.sample,slot:e.slot,amount:1}]);
+    }
+  }
+  function release(e,eventId){
     const g=byLine.get(key(e)),review=e.action==='REVIEW';
     if(!g){assert(review&&!Object.hasOwn(e,'parts'));return [e]}
-    assert(g.lines[0]===key(e));
+    assert(g.lines[0]===key(e)&&(review||!!g.transit===(e.action==='BELT_FUNNEL')));
     const tracked=size(g)-g.plain,head=lines.get(key(e));
     assert(review||e.amount<=tracked&&(e.amount===tracked||!g.plain&&g.lines.every(k=>
       lines.get(k).root===head.root&&lines.get(k).unit===head.unit)),'混合来源不能猜测部分归属');
@@ -72,14 +97,18 @@ function trail(lines,origin,observe){
     }
     if(parts.length>1)assert.deepEqual(e.parts,parts,'实体拆分凭据不符');
     else assert(!Object.hasOwn(e,'parts'));
+    if(e.action==='HOPPER'&&!g.plain&&tracked===1&&g.lines.length===1)handoffs.set(eventId,g);
     if(!review&&e.intake)observe?.(e,parts.map(key),parts);
     if(e.action==='PICKUP')report.pickupByDimension[g.host]=(report.pickupByDimension[g.host]||0)+e.amount;
-    if(e.action==='HOPPER'||e.action==='CART')
+    if(!review&&e.action!=='PICKUP')
       report.deviceByDimension[g.host]=(report.deviceByDimension[g.host]||0)+e.amount;
     unbind(g);if(rest.length)bind({...g,lines:rest,plain:0,routed:g.routed||!!e.intake});
     return parts;
   }
-  function finish(){report.openStacks=bundles.size;return report}
-  return {drop,move,release,finish,report};
+  function finish(){
+    report.inTransit=[...bundles.values()].filter(g=>g.transit).length;
+    report.openStacks=bundles.size-report.inTransit;return report;
+  }
+  return {drop,move,release,forward,finish,report};
 }
 module.exports={trail};

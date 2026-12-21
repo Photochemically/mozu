@@ -40,8 +40,14 @@ tasks.register('exportB4Receipts', JavaExec) {
     mainClass = 'dev.expedition.bridge.content.wda.BalanceReceiptFixture'
     args receiptsDir.get().asFile.absolutePath
 }
-tasks.register('verifyB4Receipts', Exec) {
+tasks.register('verifyB4Reserve', Exec) {
     dependsOn 'exportB4Receipts'
+    commandLine 'node', file('../loot-budget/buildings/reserve.cjs'),
+            receiptsDir.get().file('guard.json').asFile, receiptsDir.get().file('released.json').asFile,
+            receiptsDir.get().file('guarded-reload.json').asFile
+}
+tasks.register('verifyB4Receipts', Exec) {
+    dependsOn 'verifyB4Reserve'
     commandLine 'node', file('../loot-budget/buildings/arrivals.cjs'),
             receiptsDir.get().file('paid.json').asFile, receiptsDir.get().file('restored.json').asFile
 }

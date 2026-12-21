@@ -36,7 +36,19 @@ function profile(names){
   const d=draws(names),den=sum([...d.values()]);assert(Number.isSafeInteger(den)&&den>0);
   const mean=fn=>round(sum([...d].map(([n,w])=>fn(n)*w/den)));
   const grades=[1,2,3,4,5];
-  return {draws:names,weight:den,income:mean(n=>n/36),aboveGrace:mean(n=>Number(n>policy.grace*36)),
+  const ordered=[...d].sort(([a],[b])=>a-b);
+  function percentile(fraction){
+    let total=0;
+    for(const [n,w] of ordered){total+=w;if(total>=den*fraction)return round(n/36)}
+    throw new Error('weight overflow');
+  }
+  const graceSensitivity=[8,12,16].map(grace=>{
+    const room=(g,n)=>Math.max(0,policy.byGrade[g-1]-Math.max(0,n/36-grace));
+    return {grace,wholeUnits:grades.map(g=>mean(n=>Math.floor(room(g,n)))),
+      cannotBuyOne:grades.map(g=>mean(n=>Number(room(g,n)<1)))};
+  });
+  return {median:percentile(0.5),p90:percentile(0.9),graceSensitivity,
+    draws:names,weight:den,income:mean(n=>n/36),aboveGrace:mean(n=>Number(n>policy.grace*36)),
     oldRoom:mean(n=>allowance(0,n,0)/36),
     gradeRoom:grades.map(g=>mean(n=>allowance(g,n,0)/36)),
     zeroShare:grades.map(g=>mean(n=>Number(!allowance(g,n,0)))),
@@ -69,7 +81,11 @@ function calculate(){
   const cases={flat:{players:2,caps:flat},graded:{players:2,caps:graded},solo:{players:1,caps:graded},
     both20:{players:2,caps:caps(20)},reserved:{players:2,caps:graded,protect:1},
     shielded:{players:2,caps:graded,protect:2},saturated:{players:2,caps:graded,stress:true},
-    shielded_stress:{players:2,caps:graded,protect:2,stress:true}};
+    shielded_stress:{players:2,caps:graded,protect:2,stress:true},
+    guarded:{players:2,caps:graded,protect:3},guarded_stress:{players:2,caps:graded,protect:3,stress:true},
+    first20:{players:2,caps:caps(20),other:graded,protect:3},
+    second20:{players:2,caps:graded,other:caps(20),protect:3},
+    both20_guarded:{players:2,caps:caps(20),protect:3},solo_guarded:{players:1,caps:graded,protect:3}};
   const delivery=require('./project.cjs').calculate(cases);
   const external={},pressures=[];
   for(const row of rows){
@@ -81,7 +97,11 @@ function calculate(){
     if(Math.max(...avg)>row.limit)x.meanAboveLimit++;
     x.maximumRatio=Math.max(x.maximumRatio,round(Math.max(...avg)/row.limit));
   }
-  return {schema:1,kind:'offline_conditional_envelopes',policy,mainChestUpper,
+  const active=groups.filter(g=>g.topGrades[0]>=4).map(g=>g.name);
+  const verified=sum(active.flatMap(id=>['guarded','guarded_stress'].flatMap(key=>['forward','reverse']
+    .map(order=>delivery[id][key][order].verified))));
+  return {schema:2,kind:'offline_conditional_envelopes',policy,mainChestUpper,
+    carryPolicy:{scale:3,threshold:4,active,verified},
     sampledBuildingDraws:fixed.draws,groups,external,pressures,excluded:unknown,cases,delivery,
     scenarios:Object.fromEntries(Object.entries(patterns).map(([k,v])=>[k,profile(v)]))};
 }

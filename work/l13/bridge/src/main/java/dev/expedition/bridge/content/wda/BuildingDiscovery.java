@@ -78,7 +78,8 @@ final class BuildingDiscovery {
     final Mode mode;
     private boolean running=true;
     private boolean paused;
-    boolean balanced,tiered;
+    boolean balanced;
+    int scale;
     // Older experiments have no proof of the identity of individual signed groups.
     // Retain their weaker count check, never fabricate retrospective witnesses.
     boolean witnessed;
@@ -107,7 +108,7 @@ final class BuildingDiscovery {
         var next=new TreeMap<String,Pin>();
         for(var e:pool.entries){
             String key=e.site.key();
-            if(!id.equals(e.discovery) || !pending.contains(key) || mode!=e.mode || e.balanced!=balanced || e.tiered!=tiered
+            if(!id.equals(e.discovery) || !pending.contains(key) || mode!=e.mode || e.balanced!=balanced || e.scale!=scale
                     || pins.containsKey(key) || next.put(key,pin(e))!=null)
                 throw new IllegalStateException("本批签发凭证不匹配");
         }
@@ -152,7 +153,7 @@ final class BuildingDiscovery {
         if(!observing())throw new IllegalStateException("没有可暂停的观测");
         if(active!=null)queue.add(active);
         parked.values().forEach(list->queue.addAll(list.values()));parked.clear();
-        active=null;pass=null;paused=true;transfers.clear();sensors.clear();detached.clear();dirty.run();
+        active=null;pass=null;paused=true;transfers.clear();sensors.clear();freight.stop();detached.clear();dirty.run();
     }
     // A dimension's SavedData files are not an atomic pair. Do not repair an older or
     // partially written account by replaying the observation against surviving boxes.
@@ -161,7 +162,7 @@ final class BuildingDiscovery {
         for(var list:footprint.values())for(var stamp:list)originals.add(stamp.site);
         int signed=0;var ids=new HashSet<String>();
         if(ledger!=null)for(var e:ledger.entries())if(id.equals(e.discovery)){
-            if(e.balanced!=balanced || e.tiered!=tiered)throw new IllegalStateException("预算模式不一致");
+            if(e.balanced!=balanced || e.scale!=scale)throw new IllegalStateException("预算模式不一致");
             for(var q:e.supplements.values())q.reconcile(rewards.receipts);
             if(e.mode!=mode || e.pool==null || pending.contains(e.site.key()) || !originals.remove(e.site))
                 throw new IllegalStateException("观测与已签发箱位不一致，保留原账，拒绝续办");
@@ -189,6 +190,7 @@ final class BuildingDiscovery {
     final SideRewards rewards;
     final NativeTransfers transfers=new NativeTransfers();
     final GroundSensors sensors=new GroundSensors();
+    final Freight freight=new Freight();
     void rewardChanged(){dirty.run();}
     final DetachedSites detached=new DetachedSites();
     void unloading(net.minecraft.world.level.chunk.LevelChunk c,net.minecraft.server.level.ServerLevel level){
@@ -216,7 +218,7 @@ final class BuildingDiscovery {
     boolean running(){return running;}
     private void stop(String why){
         running=false;stopped=why;paused=false;pass=null;active=null;dirty.run();
-        parked.clear();transfers.clear();sensors.clear();detached.clear();footprint.clear();seen.clear();queue.clear();pending.clear();deferred.clear();
+        parked.clear();transfers.clear();sensors.clear();freight.stop();detached.clear();footprint.clear();seen.clear();queue.clear();pending.clear();deferred.clear();
     }
     void end(String why){if(running){abandoned=pending.size();stop(why);}}
     void rejectChunk(){rejectedChunks++;dirty.run();}
@@ -357,7 +359,7 @@ final class BuildingDiscovery {
         }
         if(witnessed)out.put("Pins",savePins());
         if(balanced)out.putBoolean("Balanced",true);
-        if(tiered)out.putInt("Scale",2);
+        if(scale!=0)out.putInt("Scale",scale);
         if(!rewards.empty())out.put("SideRewards",rewards.save());
         observed.forEach((k,v)->out.putInt("Native_"+k.name(),v));
         out.putLongArray("Empty",empty);out.put("Rows",rows);
@@ -427,8 +429,8 @@ final class BuildingDiscovery {
         }
         check(observed<=2048L*d.chunks);
         d.balanced=n.getBoolean("Balanced");
-        d.tiered=n.getInt("Scale")==2;
-        check(!d.tiered||d.balanced);
+        d.scale=n.getInt("Scale");
+        check(d.scale==0 || (d.scale==2 || d.scale==3) && d.balanced);
         if(n.contains("Pins"))d.readPins(n.getList("Pins",Tag.TAG_COMPOUND));
         check(!d.balanced || d.witnessed && d.mode==Mode.SETTLE && d.filter.equals("all"));
         if(n.contains("SideRewards"))d.rewards.restore(d,n.getCompound("SideRewards"));
@@ -463,7 +465,7 @@ final class BuildingDiscovery {
         if(witnessed)out.addProperty("witnessed",true);
         if(balanced){
             out.addProperty("balanced",true);
-            if(tiered)out.addProperty("scale",2);
+            if(scale!=0)out.addProperty("scale",scale);
             out.addProperty("decisions",pins.values().stream().mapToInt(p->p.decisions.size()).sum());
         }
         if(!rewards.empty())out.add("sideRewards",rewards.report());
@@ -471,7 +473,7 @@ final class BuildingDiscovery {
         return out;
     }
     String summary(){
-        return host+" "+mode+(tiered?" 分级个人补给":balanced?" 旧版个人补给":"")+" "+filter+" "+(paused?"暂停中，需 resume confirm":running?"观测中":"已停止 "+stopped)+"，新区块 "+chunks+"，候选 "+sites
+        return host+" "+mode+(scale==3?" 高阶预留":scale==2?" 分级个人补给":balanced?" 旧版个人补给":"")+" "+filter+" "+(paused?"暂停中，需 resume confirm":running?"观测中":"已停止 "+stopped)+"，新区块 "+chunks+"，候选 "+sites
             +"，已登记 "+groups+" 组 "+registered+" 箱，排队 "+pending.size()+"，超时 "+expired
             +"，等箱位回载 "+parkedCount()+"，等新区块 "+deferred.size()+"，续办 "+resumes+"，分段让出 "+slices+(pass==null?"":"，本栋 "+pass.cursor()+"/"+pass.length())
             +"，仅观察 "+observed+"，等待原因 "+waits+"，跳过区块 "+rejectedChunks+"，拒绝 "+denied+"。已签发预算独立保留。";

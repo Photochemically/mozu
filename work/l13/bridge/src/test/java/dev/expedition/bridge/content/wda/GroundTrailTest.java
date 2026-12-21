@@ -108,6 +108,75 @@ class GroundTrailTest {
         event.remove("Intake");
         assertThrows(IllegalArgumentException.class,()->BuildingDiscovery.restore(n));
     }
+    Event forward(Ref ref,Action action,int receipt,String dim){
+        return new Event(ref,action,0,11,null,null,null,
+                new GroundTrail.Motion(receipt,0,1,0,dim),new GroundTrail.Intake(dim,1,0,1));
+    }
+    @Test void relayUsesTheActualHopperReceiptOnlyOnce(){
+        var ref=spawn(a,1);take(r,a,1,HOPPER,null,10);
+        var event=forward(ref,DISPATCH,2,OVER);
+        assertThrows(IllegalArgumentException.class,()->r.add(forward(ref,DISPATCH,1,OVER)));
+        assertThrows(IllegalArgumentException.class,()->r.add(forward(ref,DISPATCH,2,NETHER)));
+        r.add(event);
+        assertTrue(restore().trail.travelling(1));assertEquals(1,r.remaining(ref));
+        ride(ref,EJECT,1,c);take(r,c,1,PICKUP,f.player,22);
+        assertEquals(720,restore().earned(f.player,0,r.size()));
+        assertThrows(IllegalArgumentException.class,()->r.add(event));
+        assertEquals(0,r.remaining(ref));
+    }
+    @Test void onwardInventoryDoesNotProduceExtraCredit(){
+        var ref=spawn(a,1);take(r,a,1,HOPPER,null,10);
+        r.add(forward(ref,DELIVER,2,OVER));
+        var saved=restore();
+        assertEquals(0,saved.remaining(ref));assertEquals(0,saved.earned(f.player,0,saved.size()));
+        assertThrows(IllegalArgumentException.class,()->saved.add(forward(ref,DISPATCH,2,OVER)));
+    }
+    @Test void multipleUnitsOrOtherDeviceCannotStartRelay(){
+        for(var id:List.of(a,b)){
+            int n=id==a?2:1;var ref=spawn(id,n);take(r,id,n,id==a?HOPPER:CART,null,10);
+            assertThrows(IllegalArgumentException.class,()->r.add(forward(ref,DELIVER,r.size(),OVER)));
+        }
+    }
+    void ride(Ref ref,Action action,int n,UUID dest){
+        r.add(new Event(ref,action,0,11,null,dest,null,new GroundTrail.Motion(1,0,n,0,OVER)));
+    }
+    @Test void beltDoesNotBecomeIncomeUntilConfirmedDelivery(){
+        var ref=spawn(a,3);ride(ref,BELT,3,null);
+        assertTrue(r.trail.travelling(1));assertNull(r.ground(a));
+        assertTrue(restore().trail.travelling(1));
+        assertEquals(0,r.earned(f.player,0,r.size()));
+        assertThrows(IllegalArgumentException.class,()->ride(ref,EJECT,3,a));
+        assertThrows(IllegalArgumentException.class,()->ride(ref,EJECT,4,c));
+        assertThrows(IllegalArgumentException.class,()->ride(ref,BELT,3,null));
+        assertThrows(IllegalArgumentException.class,()->travel(ref,c,1,3,END));
+        assertThrows(IllegalArgumentException.class,()->merge(ref,b,1,0,3,1));
+        assertThrows(IllegalArgumentException.class,()->r.add(gain(ref,PICKUP,3,f.player)));
+        ride(ref,EJECT,3,c);
+        assertThrows(IllegalArgumentException.class,()->ride(ref,EJECT,3,b));
+        take(r,c,1,ENGINEERING,null,13);take(r,c,1,FUNNEL,null,14);take(r,c,1,PICKUP,f.player,15);
+        var saved=restore();assertEquals(720,saved.earned(f.player,0,saved.size()));
+        assertEquals(0,saved.remaining(ref));
+    }
+    @Test void partialBeltOutletKeepsTheUnpaidRemainderInTransit(){
+        var one=spawn(a,2);var two=spawn(b,3);merge(one,a,2,1,3,2);
+        assertThrows(IllegalArgumentException.class,()->r.withdraw(r.ground(a),new GroundTrail.Intake(OVER,5,2,3),BELT_FUNNEL,null,20));
+        ride(one,BELT,5,null);
+        var g=r.trail.onBelt(1);
+        r.withdraw(g,new GroundTrail.Intake(OVER,5,2,3),BELT_FUNNEL,null,20);
+        assertNull(r.ground(a));assertEquals(two,restore().trail.onBelt(1).ref());
+        assertThrows(IllegalArgumentException.class,()->r.withdraw(g,new GroundTrail.Intake(OVER,5,2,3),BELT_FUNNEL,null,21));
+        ride(two,EJECT,2,c);take(r,c,2,PICKUP,f.player,22);
+        assertEquals(1440,restore().earned(f.player,0,r.size()));
+    }
+    @Test void brokenBeltOrAmbiguousDeviceFlowCannotBeReleased(){
+        var ref=spawn(a,2);ride(ref,BELT,2,null);
+        r.add(new Event(ref,REVIEW,0,14,null,null,null));
+        assertFalse(restore().trail.travelling(1));
+        assertThrows(IllegalArgumentException.class,()->ride(ref,EJECT,2,c));
+        var second=spawn(b,2);merge(second,b,0,4,1,2);
+        take(r,b,1,FUNNEL,null,18);
+        assertNull(restore().ground(b));assertTrue(r.report().toString().contains("REVIEW"));
+    }
     @Test void sameItemDifferentPriceNeverGuessesWhichPartialLineWasTaken(){
         var one=spawn(a,2);var two=line(f.d,GIFT,ITEM,3,800);
         r.add(ground(two,ITEM,b));merge(one,a,2,1,3,2);

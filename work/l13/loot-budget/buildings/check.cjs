@@ -39,7 +39,7 @@ function check(rows) {
     const b=row.building;
     if(Object.hasOwn(b,'detached'))assert(b.detached===true && b.discovery && row.kind!=='cart' && /^(vanilla|city)\//.test(b.id),'无效离线成员');
     if(Object.hasOwn(b,'discovery'))assert(typeof b.discovery==='string' && /^[a-f0-9]{16}$/.test(b.discovery),'无效自动登记批次');
-    if(Object.hasOwn(b,'scale'))assert(b.scale===2&&b.shared);
+    if(Object.hasOwn(b,'scale'))assert([2,3].includes(b.scale)&&b.shared);
     if(Object.hasOwn(b,'shared'))assert(b.discovery&&row.mode==='SETTLE'&&b.shared&&typeof b.shared==='object'&&!Array.isArray(b.shared));
     assert.deepEqual(Object.keys(b).sort(),[...fixed,...(b.scale?['scale']:[]),...(b.shared?['shared']:[]),...(b.discovery?['discovery']:[]),...(b.detached?['detached']:[]),...(row.state==='PENDING'?[]:variable),
       ...(row.state==='FINAL'?['paidBonus36']:[])].sort(),'建筑回执不完整');

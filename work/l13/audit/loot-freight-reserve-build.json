@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-21",
+  "base": "989b1c0466ebf652a50265339b73213d9cd34a50",
+  "scope": "B4 later chest protection, net device custody and cross-source balance",
+  "environment": "JDK 17 / Forge 1.20.1 / offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "gradle": {
+    "tasks": "build verifyB4Receipts verifyTechSupplies verifyJei --continue",
+    "tests": 1435,
+    "classes": 236,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "additional": "verifyB4Receipts with verifyB4Reserve",
+    "techSupplies": [
+      "named",
+      "SRG"
+    ],
+    "freightSrg": [
+      "Create belts and funnels",
+      "Forge hopper dispatch",
+      "IE real insert"
+    ],
+    "groundHooks": [
+      "ItemEntity.merge",
+      "ItemEntity.changeDimension before neighbour scan",
+      "HopperBlockEntity.addItem"
+    ],
+    "jeiCombinations": 4
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "files": 27,
+    "tests": 256,
+    "failures": 0,
+    "skipped": 0
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2300770,
+    "sha256": "aef4b097211627399cab06ec15123945e0528e3090fd5c990f2ffc38868f94bb"
+  },
+  "previousIsolatedPair": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "synthetic": {
+    "guard": {
+      "blocked": 1,
+      "paid": [
+        {
+          "held": "balance:paper",
+          "paid": "balance:bread",
+          "sent": 1,
+          "from": 11,
+          "to": 0,
+          "lockedBefore36": 8459,
+          "lockedAfter36": 0
+        }
+      ],
+      "gaps": []
+    },
+    "ground": {
+      "merges": 1,
+      "mixed": 0,
+      "untracked": 0,
+      "transfers": 1,
+      "paths": {
+        "minecraft:overworld>minecraft:the_nether": 1
+      },
+      "hopper": 2,
+      "dispatched": 1,
+      "delivered": 0,
+      "cart": 0,
+      "funnel": 0,
+      "engineering": 0,
+      "belt_funnel": 1,
+      "belts": 1,
+      "ejections": 2,
+      "inTransit": 0,
+      "device36": 2160,
+      "unpricedDevice": 0,
+      "pickupByDimension": {
+        "minecraft:the_nether": 1
+      },
+      "deviceByDimension": {
+        "minecraft:the_nether": 3
+      },
+      "openStacks": 0,
+      "observedUnits": 5,
+      "ordinaryTaken": 0,
+      "legacyPickups": 0,
+      "quarantined": 0
+    },
+    "routes": [
+      {
+        "path": "MERGE,TRAVEL,BELT,BELT_FUNNEL",
+        "amount": 1,
+        "value36": 720,
+        "gaps": []
+      },
+      {
+        "path": "MERGE,TRAVEL,BELT,EJECT,DISPATCH,EJECT,PICKUP",
+        "amount": 1,
+        "value36": 720,
+        "gaps": []
+      },
+      {
+        "path": "TRAVEL,MERGE,HOPPER",
+        "amount": 0,
+        "value36": 0,
+        "gaps": [
+          "noLinkedRoute"
+        ]
+      }
+    ],
+    "stable": true,
+    "earned36": 720,
+    "room36": 36,
+    "paper": 1,
+    "bread": 0
+  },
+  "model": {
+    "source": "../loot-budget/buildings/calibration.json",
+    "layouts": 12,
+    "draws": 19872,
+    "cases": [
+      "flat",
+      "graded",
+      "solo",
+      "both20",
+      "reserved",
+      "shielded",
+      "saturated",
+      "shielded_stress",
+      "guarded",
+      "guarded_stress",
+      "first20",
+      "second20",
+      "both20_guarded",
+      "solo_guarded"
+    ],
+    "policy": {
+      "version": 2,
+      "windowTicks": 12000,
+      "grace": 12,
+      "maximum": 24,
+      "byGrade": [
+        9,
+        12,
+        15,
+        19,
+        24
+      ]
+    },
+    "carryPolicy": {
+      "scale": 3,
+      "threshold": 4,
+      "active": [
+        "fortress",
+        "bastion",
+        "mansion",
+        "ancient",
+        "end"
+      ],
+      "verified": 40608
+    },
+    "assumptions": "Same fixed draws, full inventory acceptance, forward and reverse orders, no time-window transition"
+  },
+  "open": [
+    "Real same-stack belt and funnel routes",
+    "Ambiguous split or reloaded transport",
+    "High-tier opener participation and late supply volume",
+    "Live guest and device split",
+    "Portal and destination chunk lifecycle",
+    "Partial mixed stacks and interrupted transfers",
+    "Unobserved device exits and unsupported dimensions",
+    "Paired play and external building balance"
+  ]
+}

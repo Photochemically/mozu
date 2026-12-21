@@ -57,7 +57,7 @@ final class ExteriorLedger extends SavedData {
             if(entries.stream().allMatch(e->e.detached) || entries.stream().anyMatch(e->e.detached
                     && (e.discovery==null || !e.site.key.startsWith("b:") || !(id.startsWith("vanilla/") || id.startsWith("city/")))))
                 throw new IllegalArgumentException("Missing live witness");
-            if(entries.stream().anyMatch(e->e.balanced!=entries.get(0).balanced || e.tiered!=entries.get(0).tiered))
+            if(entries.stream().anyMatch(e->e.balanced!=entries.get(0).balanced || e.scale!=entries.get(0).scale))
                 throw new IllegalArgumentException("Mixed supplement controls");
             if((run!=null && !run.matches("[0-9a-f]{16}")) || entries.stream().anyMatch(e->!Objects.equals(run,e.discovery)))
                 throw new IllegalArgumentException("Inconsistent discovery evidence");
@@ -79,7 +79,7 @@ final class ExteriorLedger extends SavedData {
                 } else {
                     boolean actual=e.mode==Mode.SETTLE && e.state==State.FINAL;
                     // A protected map/template may exceed this site's allowance, never another site's reservation.
-                    funds-=Math.min(e.limit,(actual?e.heldBase():e.planned)+e.extraDebit());
+                    funds-=e.committed();
                     dynamic-=actual?e.paidBonus:e.granted;
                 }
             }
@@ -106,7 +106,8 @@ final class ExteriorLedger extends SavedData {
     static final class Entry {
         Pool pool;
         String discovery;
-        boolean detached,balanced,tiered;
+        boolean detached,balanced;
+        int scale;
         // Present only for a live, synchronous write. Never restore a callback.
         private BuildingDiscovery writingRun;
         final Map<String,SharedRewardLimit> supplements=new LinkedHashMap<>();
@@ -140,6 +141,10 @@ final class ExteriorLedger extends SavedData {
             for(var g:deliveries.values())
                 if(((g.proof()==OpeningGrant.Proof.LEGACY)!=(menuOwner==null)) || !g.valid(mode,site.table) || g.room()>Math.max(0,cap-heldBase()-menu.debit36()))return false;
             return true;
+        }
+        int committed(){
+            if(state==State.PENDING)return share.base36();
+            return Math.min(limit,(mode==Mode.SETTLE && state==State.FINAL?heldBase():planned)+extraDebit());
         }
         int headroom(){
             int cap=pool==null?site.rule().cap36():Math.min(limit,pool.available(this).total());
@@ -198,7 +203,7 @@ final class ExteriorLedger extends SavedData {
                     var shared=new com.google.gson.JsonObject();
                     supplements.forEach((k,q)->shared.add(k,q.report()));
                     b.add("shared",shared);
-                    if(tiered)b.addProperty("scale",2);
+                    if(scale!=0)b.addProperty("scale",scale);
                 }
                 b.addProperty("id",pool.id);b.addProperty("family",risk.family());b.addProperty("grade",risk.grade());
                 b.addProperty("floor",floor);b.addProperty("sites",pool.entries.size());b.addProperty("limit36",risk.limit36());
@@ -386,7 +391,7 @@ final class ExteriorLedger extends SavedData {
     OpeningGrant start(Entry e,OpeningGrant g,BuildingDiscovery d,UUID player,long now){
         if(!e.balanced || g.offer().to()!=OpeningGrant.To.PLAYER)return advance(e,g,g.start(e.mode,e.headroom()));
         var q=SharedRewardLimit.next(this,d,e,player,now);
-        var next=advance(e,g,g.start(e.mode,Math.min(e.headroom(),q.room())));
+        var next=advance(e,g,g.start(e.mode,Math.min(e.headroom(),q.available())));
         e.supplements.put(g.offer().key(),q);
         if(next.state()==OpeningGrant.State.WRITING)e.writingRun=d;
         d.decision(e);
@@ -422,7 +427,7 @@ final class ExteriorLedger extends SavedData {
                 if(e.balanced){
                     var shared=new ListTag();e.supplements.forEach((k,q)->shared.add(q.save(k)));
                     n.put("Shared",shared);
-                    if(e.tiered)n.putInt("Scale",2);
+                    if(e.scale!=0)n.putInt("Scale",e.scale);
                 }
                 n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
                 n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
@@ -434,8 +439,10 @@ final class ExteriorLedger extends SavedData {
         // Keep old ledgers readable, but do not let a pre-parcel reader silently discard escrow.
         int parcels=(int)records.values().stream().filter(e->e.parcel!=null).count();
         int shared=(int)records.values().stream().filter(e->e.balanced).count();
-        int scaled=(int)records.values().stream().filter(e->e.tiered).count();
-        root.putInt("Version",scaled>0?5:shared>0?4:parcels>0?3:pools.isEmpty()?1:2);
+        int scaled=(int)records.values().stream().filter(e->e.scale!=0).count();
+        int guarded=(int)records.values().stream().filter(e->e.scale==3).count();
+        if(guarded>0)root.putInt("GuardedCount",guarded);else root.remove("GuardedCount");
+        root.putInt("Version",guarded>0?6:scaled>0?5:shared>0?4:parcels>0?3:pools.isEmpty()?1:2);
         if(scaled>0)root.putInt("ScaledCount",scaled);else root.remove("ScaledCount");
         if(shared>0)root.putInt("SharedCount",shared);else root.remove("SharedCount");
         if(parcels>0)root.putInt("ParcelCount",parcels);else root.remove("ParcelCount");
@@ -447,8 +454,9 @@ final class ExteriorLedger extends SavedData {
         var limits=new HashMap<String,int[]>();
         int version=root.getInt("Version");
         int parcels=0;
-        if(!root.contains("Version",Tag.TAG_INT) || version<1 || version>5
-                || (version==5? !root.contains("ScaledCount",Tag.TAG_INT) || root.getInt("ScaledCount")<1:root.contains("ScaledCount"))
+        if(!root.contains("Version",Tag.TAG_INT) || version<1 || version>6
+                || (version==6? !root.contains("GuardedCount",Tag.TAG_INT) || root.getInt("GuardedCount")<1:root.contains("GuardedCount"))
+                || (version>=5? !root.contains("ScaledCount",Tag.TAG_INT) || root.getInt("ScaledCount")<1:root.contains("ScaledCount"))
                 || (version>=4? !root.contains("SharedCount",Tag.TAG_INT) || root.getInt("SharedCount")<1:root.contains("SharedCount"))
                 || (version==3 || version>=4 && root.contains("ParcelCount")?(!root.contains("ParcelCount",Tag.TAG_INT) || root.getInt("ParcelCount")<1):root.contains("ParcelCount"))
                 || !(root.get("Entries") instanceof ListTag list) || list.size()>256)
@@ -488,9 +496,10 @@ final class ExteriorLedger extends SavedData {
                 }
             }
             if(n.contains("Scale")){
-                if(version!=5 || !n.contains("Scale",Tag.TAG_INT) || n.getInt("Scale")!=2 || !n.contains("Shared"))
+                if(version<5 || !n.contains("Scale",Tag.TAG_INT)
+                        || !(n.getInt("Scale")==2 || n.getInt("Scale")==3 && version==6) || !n.contains("Shared"))
                     throw new IllegalArgumentException("Unsupported supplement scale");
-                e.tiered=true;
+                e.scale=n.getInt("Scale");
             }
             if(n.contains("Shared")){
                 if(version<4)throw new IllegalArgumentException("Unexpected shared terms");
@@ -515,9 +524,10 @@ final class ExteriorLedger extends SavedData {
         }
         if(root.getInt("SharedCount")!=ledger.records.values().stream().filter(e->e.balanced).count())
             throw new IllegalArgumentException("Missing shared records");
-        if(root.getInt("ScaledCount")!=ledger.records.values().stream().filter(e->e.tiered).count())
+        if(root.getInt("ScaledCount")!=ledger.records.values().stream().filter(e->e.scale!=0).count())
             throw new IllegalArgumentException("Missing scaled records");
-        SharedRewardLimit.validate(ledger.records.values());
+        if(root.getInt("GuardedCount")!=ledger.records.values().stream().filter(e->e.scale==3).count())
+            throw new IllegalArgumentException("Missing guarded records");
         if(parcels!=root.getInt("ParcelCount"))throw new IllegalArgumentException("Lost parcel record");
         if(version==2 && groups.isEmpty())throw new IllegalArgumentException("Missing building records");
         for(var pair:groups.entrySet()) {
@@ -529,6 +539,7 @@ final class ExteriorLedger extends SavedData {
             }
             ledger.pools.put(pair.getKey(),pool);
         }
+        SharedRewardLimit.validate(ledger.records.values());
         return ledger;
     }
 }

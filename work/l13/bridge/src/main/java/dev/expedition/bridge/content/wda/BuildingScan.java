@@ -331,7 +331,7 @@ public final class BuildingScan {
         if(ledger!=null && ledger.entries().size()+members.size()>256)throw new Reject(LIMIT,"本维度试验账本容量不足");
         if(ledger==null)ledger=createLedger(level);
         var pool=ledger.enroll(group,members,Mode.valueOf(op.toUpperCase(Locale.ROOT)),discovery==null?null:discovery.id,remote);
-        if(discovery!=null && discovery.balanced)pool.entries.forEach(e->{e.balanced=true;e.tiered=discovery.tiered;});
+        if(discovery!=null && discovery.balanced)pool.entries.forEach(e->{e.balanced=true;e.scale=discovery.scale;});
         try {
             for(var row:chosen){
                 var found=row.found;

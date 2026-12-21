@@ -1,0 +1,265 @@
+package dev.expedition.bridge.content.wda;
+
+import java.util.*;
+import java.lang.ref.WeakReference;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraftforge.items.*;
+import net.minecraftforge.items.wrapper.InvWrapper;
+import static dev.expedition.bridge.content.wda.GroundTrail.*;
+import static dev.expedition.bridge.content.wda.RewardReceipts.*;
+import static dev.expedition.bridge.content.wda.RewardReceipts.Action.*;
+
+/** Observe actual hand-offs. Never call insert/extract, open a sealed inventory,
+ * search by position for a disappeared stack, or pin a belt/chunk in memory. */
+public final class Freight {
+    private record Ride(Ground g,WeakReference<ItemStack> original,WeakReference<ServerLevel> level){}
+    private Attempt outlet;
+    private record Ticket(int receipt,Ground ground,int slot,WeakReference<ItemStack> unit){}
+    private final WeakHashMap<HopperBlockEntity,Ticket> tickets=new WeakHashMap<>();
+    private Ticket ticket;
+    private HopperBlockEntity origin;
+    private Attempt outbound;
+    private void closeDispatch(){origin=null;ticket=null;outbound=null;}
+    void remember(ServerLevel l,HopperBlockEntity hopper,RewardReceipts book,Ground g){
+        tickets.remove(hopper);
+        if(book.trail.candidate(book.size())!=g || !visible(hopper,l))return;
+        int occupied=-1;
+        for(int i=0;i<hopper.getContainerSize();i++)if(!hopper.getItem(i).isEmpty()){
+            if(occupied>=0 || !GroundSensors.same(g,hopper.getItem(i),1))return;
+            occupied=i;
+        }
+        if(occupied>=0)tickets.put(hopper,new Ticket(book.size(),g,occupied,new WeakReference<>(hopper.getItem(occupied))));
+    }
+    public static void pushing(HopperBlockEntity source){
+        if(!(source.getLevel() instanceof ServerLevel level))return;
+        var d=NaturalBuildings.tracking(level);if(d==null)return;
+        var f=d.freight;
+        if(f.origin!=null){f.closeDispatch();return;}
+        var t=f.tickets.get(source);if(t==null)return;
+        try{
+            if(!visible(source,level)||source.getItem(t.slot)!=t.unit.get()
+                    || !GroundSensors.same(t.ground,source.getItem(t.slot),1)
+                    || d.rewards.receipts.trail.candidate(t.receipt)!=t.ground){
+                f.tickets.remove(source);return;
+            }
+            for(int i=0;i<source.getContainerSize();i++)if(i!=t.slot&&!source.getItem(i).isEmpty()){
+                f.tickets.remove(source);return;
+            }
+            f.ticket=t;f.origin=source;
+        }catch(RuntimeException|LinkageError bad){f.closeDispatch();GroundSensors.skipped(d);}
+    }
+    public static void sending(BlockEntity from,IItemHandler handler,ItemStack one){
+        var f=NaturalBuildings.freight();if(f==null || f.origin==null || f.origin!=from)return;
+        try{
+            if(f.outbound!=null || !GroundSensors.same(f.ticket.ground,one,1)){f.closeDispatch();return;}
+            f.outbound=new Attempt(f.ticket.ground,one,DISPATCH);
+            bind(f.outbound,handler,(ServerLevel)from.getLevel());
+        }catch(RuntimeException|LinkageError bad){f.closeDispatch();}
+    }
+    public static void pushed(HopperBlockEntity source,boolean ok){
+        var f=NaturalBuildings.freight();if(f==null || f.origin!=source)return;
+        var p=f.outbound;var t=f.ticket;f.closeDispatch();
+        if(!ok || p==null || !(source.getLevel() instanceof ServerLevel level))return;
+        var d=NaturalBuildings.tracking(level);if(d==null || d.freight!=f)return;
+        f.tickets.remove(source);
+        try{
+            var old=t.unit.get();
+            if(old==null || !old.isEmpty() || !visible(source,level) || !source.getItem(t.slot).isEmpty()
+                    || p.conflict || d.rewards.receipts.trail.candidate(t.receipt)!=t.ground)return;
+            boolean belt=p.riding!=null && p.box==null && GroundSensors.same(p.g,p.original,1);
+            boolean box=p.riding==null && p.box!=null && p.box!=source && visible(p.box,level)
+                    && NativeTransfers.count(p.box,p.sample)==p.prior+1;
+            if(!belt && !box)return;
+            d.rewards.receipts.add(new Event(p.g.ref(),belt?DISPATCH:DELIVER,0,level.getGameTime(),null,null,null,
+                    new Motion(t.receipt,0,1,0,host(level)),new Intake(host(level),1,0,1)));
+            if(belt)f.rides.put(p.riding,new Ride(p.g,new WeakReference<>(p.original),new WeakReference<>(level)));
+            d.rewardChanged();
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+    private final WeakHashMap<Object,Ride> rides=new WeakHashMap<>();
+    private final IdentityHashMap<ItemEntity,Attempt> attempts=new IdentityHashMap<>();
+    private final IdentityHashMap<Object,ItemEntity> exits=new IdentityHashMap<>();
+    private static final class Attempt {
+        final Ground g; final ItemStack original,sample; final int size; final Action path;
+        Object riding; RandomizableContainerBlockEntity box;int prior;
+        boolean conflict,bound;
+        Attempt(Ground g,ItemStack original,Action path){
+            this.g=g;this.original=original;sample=original.copy();size=original.getCount();this.path=path;
+        }
+    }
+    void endTick(){attempts.clear();exits.clear();outlet=null;closeDispatch();}
+    void stop(){endTick();rides.clear();tickets.clear();}
+    private static String host(ServerLevel level){return level.dimension().location().toString();}
+
+    private static void begin(Entity entity,Action path){
+        if(!(entity instanceof ItemEntity item) || !(item.level() instanceof ServerLevel level))return;
+        var d=NaturalBuildings.tracking(level);if(d==null)return;
+        var r=d.rewards.receipts;var g=r.ground(item.getUUID());if(g==null)return;
+        try{
+            if(!GroundSensors.matches(r,g,level,item)){NativeTransfers.review(d,level,g.ref());return;}
+            var old=d.freight.attempts.putIfAbsent(item,new Attempt(g,item.getItem(),path));
+            if(old!=null)old.conflict=true;
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+    public static void direct(Entity entity){begin(entity,BELT);}
+    public static void funnel(Entity entity){begin(entity,FUNNEL);}
+    public static void engineering(ItemEntity item,IItemHandler handler){
+        begin(item,ENGINEERING);target(item.getItem(),handler,ENGINEERING);
+    }
+    public static void funnelTarget(ItemStack stack,IItemHandler handler){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        if(f.outlet!=null && !f.outlet.bound){
+            var p=f.outlet;p.bound=true;
+            try{
+                var ride=f.rides.get(p.riding);
+                if(ride==null || !ItemStack.isSameItemSameTags(stack,p.sample) || stack.isEmpty()
+                        || stack.getCount()>p.size)p.conflict=true;
+                else bind(p,handler,ride.level.get());
+            }catch(RuntimeException|LinkageError bad){p.conflict=true;}
+        }
+        target(stack,handler,FUNNEL);
+    }
+    private static void bind(Attempt p,IItemHandler handler,ServerLevel level){
+        if(level==null || handler==null || p.box!=null)return;
+        // Only unwrap known one-to-one Create views. Never query an unknown handler.
+        for(int depth=0;depth<4 && handler instanceof HandlerPath.Layer link;depth++){
+            String kind=HandlerPath.link(handler.getClass().getName());
+            if(!"version".equals(kind)&&!"create".equals(kind))return;
+            var hop=link.expedition$route(0);
+            if(hop==null || hop.index()!=0 || hop.handler()==null || hop.handler()==handler)return;
+            handler=hop.handler();
+        }
+        if(handler.getClass()!=InvWrapper.class
+                || !(((InvWrapper)handler).getInv() instanceof RandomizableContainerBlockEntity box)
+                || !visible(box,level))return;
+        p.prior=NativeTransfers.count(box,p.sample);p.box=box;
+    }
+    private static void target(ItemStack stack,IItemHandler handler,Action path){
+        var f=NaturalBuildings.freight();if(f==null||f.attempts.isEmpty())return;
+        for(var pair:f.attempts.entrySet()){
+            var p=pair.getValue();if(p.path!=path || p.original!=stack)continue;
+            try{
+                if(p.bound)p.conflict=true;
+                else{p.bound=true;bind(p,handler,(ServerLevel)pair.getKey().level());}
+            }catch(RuntimeException|LinkageError bad){p.conflict=true;}
+        }
+    }
+    private static boolean visible(RandomizableContainerBlockEntity box,ServerLevel level){
+        var type=box.getClass();
+        if(type!=HopperBlockEntity.class && type!=ChestBlockEntity.class && type!=TrappedChestBlockEntity.class
+                && type!=BarrelBlockEntity.class && type!=DispenserBlockEntity.class && type!=DropperBlockEntity.class)return false;
+        if(box.getLevel()!=level || box.isRemoved() || box.saveWithoutMetadata().contains("LootTable"))return false;
+        var pos=box.getBlockPos();
+        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+        return chunk!=null && chunk.getBlockEntities().get(pos)==box;
+    }
+    public static void queued(Object token,ItemStack stack,List<?> queue){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        if(f.outbound!=null && f.outbound.original==stack)f.bindRide(f.outbound,token,queue);
+        if(!f.attempts.isEmpty())for(var p:f.attempts.values())if(p.original==stack)f.bindRide(p,token,queue);
+    }
+    private void bindRide(Attempt p,Object token,List<?> queue){
+        if(p.riding!=null || queue.isEmpty() || queue.get(queue.size()-1)!=token || p.original.getCount()!=p.size
+                || rides.containsKey(token))p.conflict=true;
+        else p.riding=token;
+    }
+    public static void finish(Entity entity){
+        if(!(entity instanceof ItemEntity item)||!(item.level() instanceof ServerLevel level))return;
+        var d=NaturalBuildings.tracking(level);if(d==null)return;
+        var f=d.freight;var p=f.attempts.remove(item);if(p==null)return;
+        var r=d.rewards.receipts;var g=p.g;
+        if(g!=r.ground(item.getUUID()))return;
+        try{
+            int left=item.isRemoved()?0:item.getItem().getCount();
+            if(p.conflict || left>p.size || left==0&&!item.isRemoved() || left!=0&&(!GroundSensors.present(level,item)
+                    || !GroundSensors.same(g,item.getItem(),left))){
+                NativeTransfers.review(d,level,g.ref());return;
+            }
+            if(p.riding!=null && p.box==null && item.isRemoved() && GroundSensors.same(g,p.original,p.size)){
+                r.add(new Event(g.ref(),BELT,0,level.getGameTime(),null,null,null,
+                        new Motion(g.number(),0,p.size,0,host(level))));
+                f.rides.put(p.riding,new Ride(g,new WeakReference<>(p.original),new WeakReference<>(level)));
+                d.rewardChanged();return;
+            }
+            if(p.riding==null && p.box!=null && visible(p.box,level)){
+                int n=RewardReceipts.delta(p.prior,NativeTransfers.count(p.box,p.sample),p.size,left);
+                if(n>0){
+                    r.withdraw(g,new Intake(host(level),p.size,left,n),p.path,null,level.getGameTime());
+                    d.rewardChanged();return;
+                }
+                if(n<0){NativeTransfers.review(d,level,g.ref());return;}
+            }
+            if(p.riding!=null || left!=p.size)NativeTransfers.review(d,level,g.ref());
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+    // The belt funnel uses a copy and may replace token.stack after a partial
+    // insert. Match the specific token and wait for its final remainder.
+    public static void beforeOutlet(Object token,ItemStack stack){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        var ride=f.rides.get(token);if(ride==null)return;
+        var level=ride.level.get();if(level==null)return;
+        var d=NaturalBuildings.tracking(level);if(d==null||d.freight!=f)return;
+        var r=d.rewards.receipts;
+        try{
+            if(f.outlet!=null){
+                if(f.outlet.riding!=token){f.outlet.conflict=true;return;}
+                afterOutlet(token,stack);ride=f.rides.get(token);if(ride==null)return;
+            }
+            var g=ride.g;
+            if(stack!=ride.original.get() || r.trail.onBelt(g.number())!=g
+                    || !GroundSensors.same(g,stack,r.trail.count(g))){
+                f.rides.remove(token);NativeTransfers.review(d,level,g.ref());return;
+            }
+            f.outlet=new Attempt(g,stack,BELT_FUNNEL);f.outlet.riding=token;
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+    public static void afterOutlet(Object token,ItemStack stack){
+        var f=NaturalBuildings.freight();
+        if(f==null || f.outlet==null || f.outlet.riding!=token)return;
+        var p=f.outlet;f.outlet=null;
+        var ride=f.rides.get(token);if(ride==null)return;
+        var level=ride.level.get();if(level==null)return;
+        var d=NaturalBuildings.tracking(level);if(d==null||d.freight!=f)return;
+        var r=d.rewards.receipts;
+        try{
+            int left=stack.getCount();
+            boolean unchanged=left==p.size && stack==p.original;
+            boolean measured=p.box!=null && visible(p.box,level);
+            int n=measured?RewardReceipts.delta(p.prior,NativeTransfers.count(p.box,p.sample),p.size,left):-1;
+            if(!p.conflict && unchanged && (!measured || n==0))return;
+            f.rides.remove(token);
+            if(p.conflict || n<=0 || left!=0 && !GroundSensors.same(p.g,stack,left)){
+                NativeTransfers.review(d,level,p.g.ref());return;
+            }
+            r.withdraw(p.g,new Intake(host(level),p.size,left,n),BELT_FUNNEL,null,level.getGameTime());
+            var rest=r.trail.onBelt(p.g.number());
+            if(rest!=null)f.rides.put(token,new Ride(rest,new WeakReference<>(stack),ride.level));
+            d.rewardChanged();
+        }catch(RuntimeException|LinkageError bad){f.rides.remove(token);GroundSensors.skipped(d);}
+    }
+    public static void preparing(Object token,ItemEntity entity){
+        var f=NaturalBuildings.freight();
+        if(f!=null && f.rides.containsKey(token))f.exits.put(token,entity);
+    }
+    public static void ejected(Object token,ItemStack stack){
+        var f=NaturalBuildings.freight();if(f==null)return;
+        var item=f.exits.remove(token);if(item==null || !(item.level() instanceof ServerLevel level))return;
+        var d=NaturalBuildings.tracking(level);if(d==null || d.freight!=f)return;
+        var ride=f.rides.remove(token);if(ride==null)return;
+        var r=d.rewards.receipts;var g=ride.g;
+        if(!r.trail.travelling(g.number()))return;
+        try{
+            int size=r.trail.count(g);
+            if(stack!=ride.original.get() || !host(level).equals(g.host()) || item.getItem()!=stack
+                    || !GroundSensors.present(level,item) || !GroundSensors.same(g,stack,size)){
+                NativeTransfers.review(d,level,g.ref());return;
+            }
+            r.add(new Event(g.ref(),EJECT,0,level.getGameTime(),null,item.getUUID(),null,
+                    new Motion(g.number(),0,size,0,host(level))));d.rewardChanged();
+        }catch(RuntimeException|LinkageError bad){GroundSensors.skipped(d);}
+    }
+}

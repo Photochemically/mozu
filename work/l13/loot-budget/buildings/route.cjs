@@ -6,8 +6,8 @@ const {compare}=require('../exterior/verify.cjs'),{replay}=require('./receipts.c
 function trace(rewards,host,start,path){
   const events=rewards?.receipts||[];
   assert(Number.isSafeInteger(start)&&start>=0&&start<=events.length);
-  assert(/^(?:(?:MERGE|TRAVEL),){0,16}(?:PICKUP|CART|HOPPER)$/.test(path),
-    '终点须为 PICKUP、CART 或 HOPPER，途经步骤使用 MERGE 或 TRAVEL');
+  assert(/^(?:(?:MERGE|TRAVEL|BELT|EJECT|DISPATCH),){0,16}(?:PICKUP|CART|HOPPER|FUNNEL|ENGINEERING|BELT_FUNNEL|DELIVER)$/.test(path),
+    '终点须为 PICKUP、CART、HOPPER、FUNNEL、BELT_FUNNEL、DELIVER 或 ENGINEERING，途经步骤使用 MERGE、TRAVEL、DISPATCH、BELT 或 EJECT');
   const steps=path.split(','),offset=new Map(events.map((e,i)=>[e,i]));
   const progress=new Map(),seen={},locations={};
   let arrivals=0,amount=0,unpriced=0,value36=0;
@@ -39,7 +39,7 @@ function check(before,after,path){
   if(!proof.arrivals)gaps.push('noLinkedRoute');
   if(proof.unpriced)gaps.push('missingPrice');
   if(z.after.discovery.session.needsReview||z.missingPending)gaps.push('review');
-  return {...proof,openStacks:z.after.discovery.arrivals?.ground.openStacks||0,gaps};
+  return {...proof,inTransit:z.after.discovery.arrivals?.ground.inTransit||0,openStacks:z.after.discovery.arrivals?.ground.openStacks||0,gaps};
 }
 if(require.main===module)try{
   const args=process.argv.slice(2);assert.equal(args.length,3,'请输入路径、前快照、后快照');

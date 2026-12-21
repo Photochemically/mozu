@@ -125,7 +125,7 @@ class BuildingIntegrityTest {
         d.end("operator");assertFalse(SharedRewardLimit.active(d,first));
     }
     void enableScale(){
-        d.tiered=true;first.tiered=true;second.tiered=true;
+        d.scale=first.scale=second.scale=2;
     }
     @Test void fiveGradesShareOneWalletWithoutBorrowingFromTheFuture(){
         int[] expected={9,12,15,19,24};

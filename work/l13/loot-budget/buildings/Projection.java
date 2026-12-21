@@ -43,8 +43,8 @@ class Projection {
     record Band(String name,int players,int protect,boolean stressed,int[] caps) {
         static Band read(String line){
             var words=line.substring(1).split(" ");
-            int[] caps=new int[5];
-            for(int i=0;i<5;i++)caps[i]=Integer.parseInt(words[i+4]);
+            int[] caps=new int[10];
+            for(int i=0;i<10;i++)caps[i]=Integer.parseInt(words[i+4]);
             return new Band(words[0],Integer.parseInt(words[1]),Integer.parseInt(words[2]),words[3].equals("1"),caps);
         }
     }
@@ -52,6 +52,9 @@ class Projection {
         long spend,bonus,asked,over,restored,blocked,wiped,skipped,peak,emptySource;
         transient boolean fullCarry;
         transient Band band;
+        transient Stats control;
+        transient Result[] matched;
+        long verified;
         long issued,paidSites,zeroBuildings,firstPaid;
         private static int possibleCarry(Risk risk,Share share){
             var max=ExteriorStructure.available(risk,share,risk.limit36(),risk.dynamic36());
@@ -61,7 +64,9 @@ class Projection {
             int used=0,dynamic=0,extra=0,money=0,premium=0,paid=0;
             int[] personal=band==null?null:new int[band.players];
             int pending=0;
-            if(band!=null && band.protect==2)
+            if(band==null && !fullCarry)matched=new Result[group.size()];
+            boolean protect=band!=null && (band.protect==2 || band.protect==3 && risks.stream().anyMatch(x->x.grade()>=4));
+            if(protect)
                 for(int i=0;i<group.size();i++)pending+=possibleCarry(risks.get(i),pool.shares().get(i));
             for(int j=0;j<group.size();j++) {
                 int i=reverse?group.size()-1-j:j;
@@ -72,6 +77,14 @@ class Projection {
                 var rows=group.get(i);
                 var result=ExteriorStructure.decide(risk,budget.total(),budget.dynamic(),rows);
                 var p=result.plan();
+                if(matched!=null)matched[i]=result;
+                if(protect){
+                    var original=control.matched[i];
+                    if(!Arrays.equals(p.keep(),original.plan().keep()) || !Arrays.equals(result.bonus(),original.bonus())
+                            || p.kept36()!=original.plan().kept36() || result.granted36()!=original.granted36())
+                        throw new AssertionError("protected contents changed at "+i);
+                    verified++;
+                }
                 int exempt=Math.max(0,p.exempt36()-budget.total());
                 used+=p.kept36();dynamic+=result.granted36();extra+=exempt;
                 money-=p.kept36()-exempt;premium-=result.granted36();
@@ -79,11 +92,10 @@ class Projection {
                     // This site's primary contents are already settled. Future
                     // shares remain reserved. Instant, one-point, fully accepted
                     // probe; no other menu additions or intervening openings.
-                    int actor=j%band.players,cap=band.caps[risk.grade()-1];
+                    int actor=j%band.players,cap=band.caps[5*actor+risk.grade()-1];
                     int room=(band.protect==1?Math.min(share.base36(),budget.total()):budget.total())-p.kept36();
-                    if(band.protect==2){
-                        // Counterfactual only: reserve the maximum possible carry
-                        // for every unopened site before issuing any supplement.
+                    if(protect){
+                        // Reserve all remaining carry in guarded buildings.
                         pending-=possibleCarry(risk,share);
                         room=Math.min(room,money-pending);
                     }
@@ -148,6 +160,11 @@ class Projection {
             for(var band:experiments)cases.put(band.name,new Pair(band));
             var normal=new Pair();var stressed=new Pair();var full=new Pair();
             full.forward.fullCarry=full.reverse.fullCarry=true;
+            for(var band:experiments){
+                var other=band.stressed?stressed:normal;
+                var trial=cases.get(band.name);
+                trial.forward.control=other.forward;trial.reverse.control=other.reverse;
+            }
             for(int i=0;i<n;i++) {
                 var before=new ArrayList<List<Row>>();var after=new ArrayList<List<Row>>();
                 for(int j=0;j<size;j++) {

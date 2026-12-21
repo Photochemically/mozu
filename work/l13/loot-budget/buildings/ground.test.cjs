@@ -90,3 +90,61 @@ test('跨维度合堆只计算经过指定路线的来源，放在同一批的�
     e(1,'HOPPER',5,{...measure(nether,5),parts:[line(1,2),line(2,3)]})];
   assert.equal(trace(f,host,3,'TRAVEL,MERGE,HOPPER').amount,3);
 });
+test('合堆过门进入机械动力后，出带交给不同设备和玩家只结算一次',()=>{
+  const f=input(),step=k=>e(1,k,0,move(1,0,5,0,nether));
+  f.receipts.push(step('BELT'));
+  const held=replay(f).result;
+  assert.deepEqual([held.outstanding,held.ground.inTransit,held.ground.openStacks,held.known36],[5,1,0,0]);
+  f.receipts.push(step('EJECT'),e(1,'FUNNEL',1,measure(nether,5,4)),
+    e(1,'ENGINEERING',2,{...measure(nether,4,2),parts:[line(1,1),line(2,1)]}),
+    e(2,'PICKUP',2,{...measure(nether,2),actor:1}));
+  const z=replay(f),r=z.result.ground;
+  assert.deepEqual([r.belts,r.ejections,r.inTransit,r.funnel,r.engineering,r.device36],[1,1,0,1,2,2160]);
+  assert.equal(z.earned({actor:1,through:f.receipts.length,window:2}),1440);
+  const {trace}=require('./route.cjs');
+  for(const [action,n] of [['FUNNEL',1],['ENGINEERING',2],['PICKUP',2]])
+    assert.equal(trace(f,host,2,'MERGE,TRAVEL,BELT,EJECT,'+action).amount,n);
+});
+test('带上滞留、失去来源、重复抛出及伪造库存增量均不能算实收',()=>{
+  const f=input(),step=k=>e(1,k,0,move(1,0,5,0,nether));
+  for(const extra of [
+    [step('EJECT')],[step('BELT'),step('BELT')],[step('BELT'),step('EJECT'),step('EJECT')],
+    [step('BELT'),e(1,'EJECT',0,move(1,0,5,0,end))],[step('BELT'),e(1,'TRAVEL',0,move(1,0,5,0,end))],
+    [step('BELT'),e(1,'MERGE',0,move(0,1,1,5,nether))],[step('BELT'),e(1,'HOPPER',1,measure(nether,5,4))],
+    [e(1,'ENGINEERING',1,measure(nether,5,3))],[e(1,'FUNNEL',1,{...measure(nether,5,4),actor:1})]
+  ])assert.throws(()=>replay({...f,receipts:f.receipts.concat(extra)}));
+  f.receipts.push(step('BELT'),e(1,'REVIEW',0,{parts:[line(1),line(2)]}));
+  assert.equal(replay(f).result.ground.quarantined,5);
+});
+test('传送带漏斗部分提取后仅余量可以落地再发，未上带凭据不能伪造',()=>{
+  const f=input();
+  const taken=e(1,'BELT_FUNNEL',3,{...measure(nether,5,2),parts:[line(1,2),line(2,1)]});
+  assert.throws(()=>replay({...f,receipts:f.receipts.concat(taken)}));
+  f.receipts.push(e(1,'BELT',0,move(1,0,5,0,nether)),taken);
+  assert.equal(replay(f).result.ground.inTransit,1);
+  f.receipts.push(e(2,'EJECT',0,move(1,0,2,0,nether)),e(2,'PICKUP',2,{actor:1,...measure(nether,2)}));
+  const z=replay(f).result;
+  assert.deepEqual([z.ground.belt_funnel,z.ground.inTransit,z.ground.device36,z.known36],[3,0,2160,1440]);
+  assert.equal(require('./route.cjs').trace(f,host,0,'TRAVEL,BELT,BELT_FUNNEL').amount,3);
+});
+
+test('漏斗全件转出后按物品重新归属，出口复拾不重复记设备收益',()=>{
+  const {trace}=require('./route.cjs');
+  const f=input();f.samples.length=1;f.samples[0].items[0].count=1;
+  const send=e(1,'DISPATCH',0,{...move(2,0,1,0,host),...measure(host,1)});
+  f.receipts=[drop(1),e(1,'HOPPER',1,measure(host,1)),send];
+  const t=replay(f).result;
+  assert.deepEqual([t.ground.hopper,t.ground.inTransit,t.ground.device36,t.outstanding],[0,1,0,1]);
+  f.receipts.push(e(1,'EJECT',0,move(1,0,1,0,host)),e(1,'PICKUP',1,{actor:1,...measure(host,1)}));
+  const r=replay(f);assert.equal(r.result.picked,1);assert.equal(r.result.outstanding,0);
+  assert.equal(r.earned({through:5,window:2,actor:1}),720);
+  assert.equal(trace(f,host,0,'DISPATCH,EJECT,PICKUP').value36,720);
+  for(const invalid of [{...move(1,0,1,0,host)},measure(nether,1),measure(host,2)]){
+    const bad=structuredClone(f);Object.assign(bad.receipts[2],invalid);assert.throws(()=>replay(bad));
+  }
+  f.receipts.push(send);assert.throws(()=>replay(f));
+  f.receipts.splice(2,4,{...send,action:'DELIVER'});
+  const g=replay(f).result.ground;assert.deepEqual([g.hopper,g.delivered,g.device36],[0,1,720]);
+  assert.equal(trace(f,host,0,'DELIVER').amount,1);
+  f.receipts.push(send);assert.throws(()=>replay(f));
+});

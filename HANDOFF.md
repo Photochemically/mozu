@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-21 [B4 后开箱保护和下游物流](PROGRESS.md#b4-freight-20261221)已完成离线验证，未安装。新个人试验使用第三版。接力时按[三份快照和物流核验](work/l13/loot-budget/buildings/REPORT.md#freight)做低频合测。重点观察只开首箱的体验及机器转运途中重载的缺样。
+
 2026-12-21 [B4 掉落物转移与收益校准](PROGRESS.md#b4-trail-20261221)已离线验证，未安装。下次按[实物路径](work/l13/loot-budget/buildings/REPORT.md#ground)与[分档参数](work/l13/loot-budget/buildings/REPORT.md#calibration)合测。新个人试验批次启用分档，旧账沿用签发时版本。
 
 2026-12-21 [B4 非标准奖励到账和中断复核](PROGRESS.md#b4-receipts-20261221)已离线验证，未安装。下轮沿用[低频合测步骤](work/l13/loot-budget/buildings/REPORT.md#receipts)。个人限额只在独立试验批次启用，原生奖励不回收。

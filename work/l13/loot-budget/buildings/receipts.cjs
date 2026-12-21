@@ -28,13 +28,15 @@ function replay(rewards,host='minecraft:overworld',observe){
   for(const [index,e] of events.entries()){
     const {sample,slot,amount,actor,action,window}=e;
     const gain=action==='STORE'||action==='PICKUP',user=gain||action==='FULL';
-    const motion=action==='MERGE'||action==='TRAVEL',device=action==='HOPPER'||action==='CART';
+    const relay=action==='DISPATCH'||action==='DELIVER';
+    const motion=relay||['MERGE','TRAVEL','BELT','EJECT'].includes(action);
+    const device=['HOPPER','CART','FUNNEL','ENGINEERING','BELT_FUNNEL'].includes(action);
     const taking=device||action==='PICKUP'||action==='REVIEW';
     keys(e,['sample','slot','amount','action','window',...(user?['actor']:[]),...(motion?['motion']:[]),
-      ...(taking&&own(e,'parts')?['parts']:[]),...(taking&&action!=='REVIEW'&&own(e,'intake')?['intake']:[])]);
+      ...(taking&&own(e,'parts')?['parts']:[]),...(relay||taking&&action!=='REVIEW'&&own(e,'intake')?['intake']:[])]);
     uint(sample,256,1);uint(slot,63);uint(window,Math.floor((2**63-1)/12000));
     const line=lines.get(sample+'/'+slot);
-    assert(line&&!line.closed&&line.remaining>0,'到账未关联有效来源或已结束');
+    assert(line&&!line.closed&&(relay?line.remaining===0:line.remaining>0),'到账未关联有效来源或已结束');
     uint(amount,action==='STORE'?line.remaining:gain||device?65536:0,gain||device?1:0);
     if(user){
       uint(actor,first.size+1,1);
@@ -44,19 +46,20 @@ function replay(rewards,host='minecraft:overworld',observe){
       case 'STORE':case 'FULL':
         assert(line.personal&&!line.ground&&!line.direct,'不允许直接到账');line.direct=true;break;
       case 'DROP':assert(!line.ground);line.ground=true;physical.drop(e,index+1);continue;
-      case 'MERGE':case 'TRAVEL':physical.move(e);continue;
-      case 'PICKUP':case 'HOPPER':case 'CART':assert(line.ground,'无落地证据');break;
+      case 'DISPATCH':case 'DELIVER':physical.forward(e);continue;
+      case 'BELT':case 'EJECT':case 'MERGE':case 'TRAVEL':physical.move(e);continue;
+      case 'FUNNEL':case 'ENGINEERING':case 'BELT_FUNNEL':case 'PICKUP':case 'HOPPER':case 'CART':assert(line.ground,'无落地证据');break;
       case 'REVIEW':result.review++;break;
       case 'REFUSED':assert(!line.ground);line.closed=true;result.refused++;continue;
       default:assert.fail('未知到账动作');
     }
     if(action==='FULL')continue;
-    for(const part of taking?physical.release(e):[e]){
+    for(const part of taking?physical.release(e,index+1):[e]){
       const dest=lines.get(part.sample+'/'+part.slot),n=part.amount;
       if(action==='REVIEW'){dest.closed=true;continue}
       dest.remaining-=n;
       if(device){
-        physical.report[action==='HOPPER'?'hopper':'cart']+=n;
+        physical.report[action.toLowerCase()]+=n;
         if(dest.unit)physical.report.device36+=n*dest.unit;else physical.report.unpricedDevice+=n;
         continue;
       }
@@ -101,6 +104,25 @@ function integrity(snapshot){
   return {counts,issues,unverified:(counts.UNLOADED||0)+(counts.VEHICLE||0)+(counts.OTHER||0)};
 }
 
+function reserve(rows,row,q,g){
+  const guard=q.reserve;
+  keys(guard,['free36','locked36','pending']);
+  const {carryPercent}=require('../../bridge/src/main/resources/b4/exterior-buildings-v1.json');
+  const b=row.building,group=rows.filter(r=>r.host===row.host&&r.building?.id===b.id);
+  const high=group.some(r=>r.building.grade>=4);
+  let locked=0,free=b.budget36,last=-1;
+  assert(Array.isArray(guard.pending)&&guard.pending.length<group.length);
+  for(const i of guard.pending){
+    uint(i,group.length-1,last+1);last=i;
+    assert(group[i]!==row,'当前箱不能计入未开箱');
+    const item=group[i].building;
+    free-=item.share36;
+    if(high)locked+=Math.floor((item.limit36-item.share36)*carryPercent/100);
+  }
+  group.forEach((x,i)=>{if(x.state==='PENDING')assert(guard.pending.includes(i),'漏记待开箱')});
+  uint(guard.free36,free);assert.equal(guard.locked36,locked,'后续可借额度不符');
+  assert(g.room36<=Math.max(0,guard.free36-locked),'个人补给动用了后续箱位保护额');
+}
 function inspect(snapshot){
   const d=snapshot.buildingDiscovery,live=replay(d?.sideRewards,d?.host);
   const report={};
@@ -122,7 +144,13 @@ function inspect(snapshot){
     keys(b.shared,grants.map(g=>g.key));
     for(const g of grants){
       const q=b.shared[g.key];
-      keys(q,['window','through','actor','earned36','prior36','room36','sequence']);
+      keys(q,['window','through','actor','earned36','prior36','room36','sequence',...(b.scale===3?['reserve']:[])]);
+      if(b.scale===3){
+        reserve(snapshot.exteriorLoot,row,q,g);
+        budget.guarded=(budget.guarded||0)+1;
+        if(q.reserve.locked36>0 && Math.max(0,q.reserve.free36-q.reserve.locked36)<q.room36)
+          budget.carryLimited=(budget.carryLimited||0)+1;
+      }
       uint(q.window,Math.floor((2**63-1)/12000));uint(q.through,4096);uint(q.actor,q.through);
       uint(q.earned36);uint(q.prior36,864);uint(q.sequence,2047);uint(q.room36,864);
       if(!q.actor)assert.equal(q.earned36,0);

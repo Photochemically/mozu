@@ -52,6 +52,26 @@ final class GroundTrail {
     private final Map<UUID,Ground> entities=new HashMap<>();
     private final Map<Ref,Ground> lines=new HashMap<>();
     private final Map<Integer,Ground> bundles=new HashMap<>();
+    // A belt is not a terminal inventory. Private object identity is deliberately
+    // session-local. After a reload the pending stack is reported, not guessed.
+    // One unambiguous, whole unit may leave a hopper. Replay must consume
+    // the exact HOPPER event once. These numbers are not world identities.
+    private final Map<Integer,Ground> handoffs=new HashMap<>();
+    Ground candidate(int receipt){return handoffs.get(receipt);}
+    void forward(Event event){
+        var m=event.motion();var g=handoffs.get(m.from);
+        check(g!=null && g.ref().equals(event.ref()) && book.remaining(g.ref())==0
+                && m.into==0 && m.count==1 && m.base==0 && g.host.equals(m.host)
+                && !bundles.containsKey(g.number) && !lines.containsKey(g.ref())
+                && event.intake()!=null && event.intake().before()==1 && event.intake().host().equals(g.host));
+        handoffs.remove(m.from);
+        if(event.action()==Action.DISPATCH){
+            bind(g);entities.remove(g.uuid);transit.add(g.number);
+        }
+    }
+    private final Set<Integer> transit=new HashSet<>();
+    Ground onBelt(int number){return transit.contains(number)?bundles.get(number):null;}
+    boolean travelling(int number){return transit.contains(number);}
     private final Set<UUID> used=new HashSet<>();
     GroundTrail(RewardReceipts book){this.book=book;}
     private static void check(boolean ok){if(!ok)throw new IllegalArgumentException("Unproven ground transfer");}
@@ -67,7 +87,7 @@ final class GroundTrail {
         for(var r:g.refs)lines.put(r,g);
     }
     private void remove(Ground g){
-        entities.remove(g.uuid);bundles.remove(g.number);
+        entities.remove(g.uuid);bundles.remove(g.number);transit.remove(g.number);
         for(var r:g.refs)lines.remove(r);
     }
     void drop(Event e,String host,int number){
@@ -82,6 +102,19 @@ final class GroundTrail {
         var g=dst!=null?dst:src;
         check(g.ref().equals(e.ref()) && (src==null || count(src)==p.count)
                 && (dst==null || count(dst)==p.base));
+        if(e.action()==Action.BELT || e.action()==Action.EJECT){
+            check(src!=null && dst==null && p.base==0 && src.host.equals(p.host));
+            if(e.action()==Action.BELT){
+                check(!transit.contains(src.number) && entities.get(src.uuid)==src);
+                transit.add(src.number);entities.remove(src.uuid);
+            }else{
+                check(transit.contains(src.number) && !used.contains(e.entity()));
+                remove(src);
+                bind(new Ground(src.number,e.entity(),src.host,src.identity,src.refs,src.plain,true));
+            }
+            return;
+        }
+        check(!transit.contains(p.from) && !transit.contains(p.into));
         if(e.action()==Action.TRAVEL){
             check(src!=null && dst==null && p.base==0 && !src.host.equals(p.host)
                     && (e.entity().equals(src.uuid)||!used.contains(e.entity())));
@@ -111,7 +144,8 @@ final class GroundTrail {
         var ref=e.ref();int tracked=e.amount();boolean review=e.action()==Action.REVIEW;
         var g=lines.get(ref);
         if(g==null){check(review);return List.of(new Part(ref,0));}
-        check(g.ref().equals(ref));
+        boolean belt=e.action()==Action.BELT_FUNNEL;
+        check(g.ref().equals(ref) && (review || belt==transit.contains(g.number)));
         var intake=e.intake();
         if(intake!=null){
             check(intake.before==count(g) && intake.host.equals(g.host)
@@ -127,8 +161,13 @@ final class GroundTrail {
             if(n<book.remaining(r))rest.add(r);
             tracked-=n;
         }
+        if(e.action()==Action.HOPPER && g.plain==0 && available==1 && g.refs.size()==1)
+            handoffs.put(book.size()+1,g);
         remove(g);
-        if(!rest.isEmpty())bind(new Ground(g.number,g.uuid,g.host,g.identity,List.copyOf(rest),0,g.routed || intake!=null));
+        if(!rest.isEmpty()){
+            bind(new Ground(g.number,g.uuid,g.host,g.identity,List.copyOf(rest),0,g.routed || intake!=null));
+            if(belt){transit.add(g.number);entities.remove(g.uuid);}
+        }
         return List.copyOf(out);
     }
 }

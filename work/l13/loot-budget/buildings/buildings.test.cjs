@@ -462,3 +462,18 @@ test('成对定向核查不把旧的拾取或已结案的路线算进下一轮',
   assert.deepEqual(check(a,z,'PICKUP').gaps,['noLinkedRoute']);
   rr.receipts[0].window=1;assert.throws(()=>check(a,z,'HOPPER'));
 });
+
+test('保护批次必须携带可核的箱位顺序和余额，不接受挪用或跨版本置换',()=>{
+  const v=personalBatch();v.buildingDiscovery.scale=3;
+  for(const r of v.exteriorLoot)r.building.scale=3;
+  const b=v.exteriorLoot[0],q=b.building.shared['probe:paper'];
+  q.room36=144;Object.assign(b.deliveries[0],{room36:144,sent:4,debit36:144});
+  assert.throws(()=>verify(v));
+  q.reserve={free36:144,locked36:0,pending:[]};
+  assert.equal(verify(v).discovery.personal.debited36,144);
+  for(const bad of [{free36:143},{locked36:1},{pending:[0]},{pending:[1,1]}]){
+    const w=structuredClone(v);Object.assign(w.exteriorLoot[0].building.shared['probe:paper'].reserve,bad);
+    assert.throws(()=>verify(w));
+  }
+  v.exteriorLoot[1].building.scale=2;assert.throws(()=>verify(v));
+});

@@ -27,7 +27,7 @@ public final class BalanceReceiptFixture {
     }
     public static void main(String[] args) throws IOException {
         var dir=Files.createDirectories(Path.of(args[0]));
-        var fixture=new BuildingIntegrityTest();fixture.enableScale();
+        var fixture=new BuildingIntegrityTest();fixture.d.scale=fixture.first.scale=fixture.second.scale=3;
         var entry=fixture.first;
         var ledger=fixture.ledger;var run=fixture.d;
         fixture.open(entry);
@@ -42,7 +42,21 @@ public final class BalanceReceiptFixture {
                 new GroundTrail.Motion(2,1,2,2,run.host)));
         r.add(new RewardReceipts.Event(a,RewardReceipts.Action.TRAVEL,0,8,null,id,null,
                 new GroundTrail.Motion(1,0,4,0,"minecraft:the_nether")));
-        GroundTrailTest.take(r,id,3,RewardReceipts.Action.HOPPER,null,8);
+        r.add(new RewardReceipts.Event(a,RewardReceipts.Action.BELT,0,8,null,null,null,
+                new GroundTrail.Motion(1,0,4,0,"minecraft:the_nether")));
+        r.withdraw(r.trail.onBelt(1),new GroundTrail.Intake("minecraft:the_nether",4,3,1),
+                RewardReceipts.Action.BELT_FUNNEL,null,8);
+        id=java.util.UUID.randomUUID();
+        r.add(new RewardReceipts.Event(a,RewardReceipts.Action.EJECT,0,8,null,id,null,
+                new GroundTrail.Motion(1,0,3,0,"minecraft:the_nether")));
+        GroundTrailTest.take(r,id,2,RewardReceipts.Action.HOPPER,null,8);
+        GroundTrailTest.take(r,id,1,RewardReceipts.Action.HOPPER,null,9);
+        r.add(new RewardReceipts.Event(b2,RewardReceipts.Action.DISPATCH,0,9,null,null,null,
+                new GroundTrail.Motion(r.size(),0,1,0,"minecraft:the_nether"),
+                new GroundTrail.Intake("minecraft:the_nether",1,0,1)));
+        id=java.util.UUID.randomUUID();
+        r.add(new RewardReceipts.Event(b2,RewardReceipts.Action.EJECT,0,9,null,id,null,
+                new GroundTrail.Motion(1,0,1,0,"minecraft:the_nether")));
         GroundTrailTest.take(r,id,1,RewardReceipts.Action.PICKUP,fixture.me,9);
         assertEquals(720,r.earned(fixture.me,0,r.size()));
         entry.menuPath="slot";entry.menuOwner="PLAYER_SLOTS";
@@ -59,5 +73,46 @@ public final class BalanceReceiptFixture {
         restored.reconcile(loaded);assertTrue(restored.paused());
         Files.writeString(dir.resolve("paid.json"),before);
         Files.writeString(dir.resolve("restored.json"),export(restored,loaded));
+        guarded(dir);
+    }
+    // An empty 12-site bastion makes the effect of borrowing observable:
+    // the immediate claim must leave room, but the later one can spend again.
+    private static void guarded(Path dir) throws IOException {
+        var run=new BuildingDiscovery(BuildingPoolTest.N,Mode.SETTLE);
+        run.witnessed=true;run.balanced=true;run.scale=3;
+        var journal=new DiscoveryJournal();journal.start(run);
+        var ledger=new ExteriorLedger();
+        var sites=new java.util.ArrayList<BuildingDiscovery.Stamp>();
+        for(int i=0;i<12;i++){
+            long p=new net.minecraft.core.BlockPos(-16+i,64,64).asLong();
+            var site=new Site(run.host,"b:"+p,"chest",BuildingPoolTest.V+"bastion_other",4100+i);
+            sites.add(new BuildingDiscovery.Stamp(site,p));
+        }
+        run.capture(sites.get(0).chunk(),sites,0);
+        run.tick(10,stamp->{
+            var pool=ledger.enroll(BuildingPoolTest.CASTLE,sites.stream().map(s->new Member(s.site(),0)).toList(),run.mode,run.id);
+            for(var e:pool.entries){e.balanced=true;e.scale=3;}
+            run.signed(pool);return sites;
+        });
+        var who=java.util.UUID.randomUUID();
+        var first=ledger.get(sites.get(0).site().key());
+        openEmpty(ledger,first);
+        first.menuPath="slot";first.menuOwner="PLAYER_SLOTS";
+        var paper=ledger.enqueue(first,OpeningGrant.Offer.of(first.site.table(),"balance:paper","minecraft:paper",OpeningGrant.To.PLAYER,32,0));
+        var bread=ledger.enqueue(first,OpeningGrant.Offer.of(first.site.table(),"balance:bread","minecraft:bread",OpeningGrant.To.PLAYER,1,40));
+        assertEquals(OpeningGrant.State.CAPPED,ledger.start(first,paper,run,who,12).state());
+        Files.writeString(dir.resolve("guard.json"),export(run,ledger));
+        for(var s:sites.subList(1,sites.size()))openEmpty(ledger,ledger.get(s.site().key()));
+        var delayed=ledger.start(first,bread,run,who,52);
+        assertEquals(1,delayed.permitted(Mode.SETTLE));ledger.end(first,delayed,1);
+        Files.writeString(dir.resolve("released.json"),export(run,ledger));
+        var restored=DiscoveryJournal.load(journal.save(new CompoundTag())).unfinished();
+        var loaded=ExteriorLedger.load(ledger.save(new CompoundTag()));
+        restored.reconcile(loaded);
+        Files.writeString(dir.resolve("guarded-reload.json"),export(restored,loaded));
+    }
+    private static void openEmpty(ExteriorLedger ledger,Entry entry){
+        ExteriorCompatTest.open(ledger,entry,true,java.util.List.of());
+        ledger.completeMenu(entry,LateEvidence.empty(LateEvidence.Status.CLEAN));
     }
 }

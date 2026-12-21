@@ -8,7 +8,7 @@ import java.util.*;
  * later pickup are three observations of one line, not three awards. */
 final class RewardReceipts {
     static final int MAX=4096;
-    enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART }
+    enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER }
     record Ref(int sample,int slot){}
     record Event(Ref ref,Action action,int amount,long tick,UUID actor,UUID entity,CompoundTag identity,
                  GroundTrail.Motion motion,GroundTrail.Intake intake){
@@ -33,8 +33,10 @@ final class RewardReceipts {
     }
     void withdraw(GroundTrail.Ground g,GroundTrail.Intake intake,Action action,UUID actor,long tick){
         int physical=intake.increase();
-        check(g!=null && ground(g.uuid())==g && intake.before()==trail.count(g) && intake.host().equals(g.host())
-                && (action==Action.PICKUP || action==Action.HOPPER || action==Action.CART));
+        check(g!=null && (action==Action.BELT_FUNNEL?trail.onBelt(g.number()):ground(g.uuid()))==g
+                && intake.before()==trail.count(g) && intake.host().equals(g.host())
+                && (action==Action.PICKUP || action==Action.HOPPER || action==Action.CART
+                    || action==Action.FUNNEL || action==Action.ENGINEERING || action==Action.BELT_FUNNEL));
         if(physical<trail.count(g) && !trail.homogeneous(g)){
             add(new Event(g.ref(),Action.REVIEW,0,tick,null,null,null));return;
         }
@@ -77,19 +79,21 @@ final class RewardReceipts {
         var ref=e.ref;var s=source.sample(ref.sample);
         var kind=SideRewards.kind(s.root());
         int room=remaining(ref);
-        check(events.size()<MAX && room>0 && !frozen.contains(ref) && e.tick>=0);
+        boolean relay=e.action==Action.DISPATCH || e.action==Action.DELIVER;
+        check(events.size()<MAX && (relay?room==0:room>0) && !frozen.contains(ref) && e.tick>=0);
         boolean personal=protectedRoot(kind);
         check(personal && s.stage()==SideRewards.Stage.GENERATED
                 || kind.equals("gift") && s.stage()==SideRewards.Stage.GENERATED
                 || kind.equals("brush") && s.stage()==SideRewards.Stage.SPAWNED);
         boolean held=onGround.contains(ref);
-        boolean pickup=e.action==Action.PICKUP,device=e.action==Action.HOPPER||e.action==Action.CART;
-        boolean moving=e.action==Action.MERGE||e.action==Action.TRAVEL;
-        check(e.intake==null || pickup || device);
+        boolean pickup=e.action==Action.PICKUP,device=e.action==Action.HOPPER||e.action==Action.CART
+                ||e.action==Action.FUNNEL||e.action==Action.ENGINEERING||e.action==Action.BELT_FUNNEL;
+        boolean moving=e.action==Action.MERGE||e.action==Action.TRAVEL||e.action==Action.EJECT;
+        check(e.intake==null || pickup || device || relay);
         check((pickup||device||e.action==Action.STORE)?e.amount>0:e.amount==0);
         check((pickup||e.action==Action.STORE||e.action==Action.FULL)==(e.actor!=null));
         check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP)==(e.identity!=null)
-                && moving==(e.motion!=null));
+                && (moving||e.action==Action.BELT||relay)==(e.motion!=null));
         List<GroundTrail.Part> parts=List.of();
         switch(e.action){
             case STORE,FULL -> {
@@ -102,7 +106,7 @@ final class RewardReceipts {
                         && e.identity.getString("id").equals(line(ref).item()) && e.identity.getInt("Count")==1);
                 trail.drop(e,source.host,events.size()+1);onGround.add(ref);
             }
-            case PICKUP,HOPPER,CART -> {
+            case PICKUP,HOPPER,CART,FUNNEL,ENGINEERING,BELT_FUNNEL -> {
                 check(held);parts=trail.take(e);
             }
             case REFUSED -> {check(!held);frozen.add(ref);}
@@ -110,7 +114,13 @@ final class RewardReceipts {
                 parts=trail.take(e);
                 for(var part:parts)frozen.add(part.ref());
             }
-            case MERGE,TRAVEL -> {check(held);trail.move(e);}
+            case DISPATCH,DELIVER -> {
+                check(held && delivered.getOrDefault(ref,0)>0);trail.forward(e);
+                // Remove exactly the unit re-entering transit from net device
+                // custody. The historical hopper observation stays in the log.
+                if(e.action==Action.DISPATCH)delivered.merge(ref,-1,Integer::sum);
+            }
+            case MERGE,TRAVEL,BELT,EJECT -> {check(held);trail.move(e);}
         }
         if(e.actor!=null)players.computeIfAbsent(e.actor,k->players.size()+1);
         for(var part:parts)if(part.count()>0)delivered.merge(part.ref(),part.count(),Integer::sum);

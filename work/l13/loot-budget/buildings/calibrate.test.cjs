@@ -21,14 +21,36 @@ test('校准结果与原始权重、建筑样本及当前五档曲线完全一�
         assert(impact.issued>=0&&impact.issued<=(name==='flat'?g.oldTwo:g.newTwo));
         assert(Math.abs(impact.issued-impact.baseDisplaced-impact.net)<0.0011);
         assert(impact.paidSites<=g.sites*216&&impact.zeroBuildings<=216);
-        assert(impact.issued<=band.players*Math.max(...band.caps)/36);
+        assert(impact.issued<=band.players*Math.max(...band.caps,...(band.other||[]))/36);
         assert.equal(impact.emptyAfterCut,0);
         assert(impact.firstPaid<=216&&impact.firstPaid<=impact.paidSites);
-        if(band.protect===2)assert.equal(impact.baseDisplaced,0);
+        if(band.protect===2 || (band.protect===3 && g.topGrades[0]>=4)){
+          assert.equal(impact.verified,g.sites*216);
+          assert.equal(impact.baseDisplaced,0);
+        }
       }
     }
   }
   assert(r.delivery.village.flat.forward.issued>r.delivery.village.graded.forward.issued);
+  assert.deepEqual(r.carryPolicy.active,['fortress','bastion','mansion','ancient','end']);
+  for(const g of r.groups){
+    const v=r.delivery[g.name],high=g.topGrades[0]>=4;
+    assert.deepEqual(v.guarded,high?v.shielded:v.graded);
+    assert.deepEqual(v.guarded_stress,high?v.shielded_stress:v.saturated);
+    assert.deepEqual(v.both20_guarded.forward.baseDisplaced,high?0:v.both20.forward.baseDisplaced);
+  }
+  assert(r.delivery.end.saturated.forward.baseDisplaced>0);
+  assert.equal(r.delivery.end.guarded_stress.forward.baseDisplaced,0);
+  for(const row of Object.values(r.scenarios)){
+    assert(row.p90>=row.median);
+    const [tight,current,easy]=row.graceSensitivity;
+    assert.equal(current.grace,policy.grace);
+    for(let i=0;i<5;i++){
+      assert(tight.wholeUnits[i]<=current.wholeUnits[i]&&current.wholeUnits[i]<=easy.wholeUnits[i]);
+      assert(current.wholeUnits[i]<=row.gradeRoom[i]);
+      assert(tight.cannotBuyOne[i]>=current.cannotBuyOne[i]&&current.cannotBuyOne[i]>=easy.cannotBuyOne[i]);
+    }
+  }
   assert.equal(Object.values(r.external).reduce((v,e)=>v+e.tables,0),78);
 });
 test('未知价格主动排除，已知单表和组合严格按条目权重计算',()=>{

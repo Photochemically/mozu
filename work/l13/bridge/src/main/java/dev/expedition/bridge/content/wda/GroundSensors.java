@@ -20,14 +20,14 @@ public final class GroundSensors {
     private final Map<ItemEntity,Intake> intakes=new IdentityHashMap<>();
     void clear(){pairs.clear();intakes.clear();}
     private static String host(ServerLevel l){return l.dimension().location().toString();}
-    private static boolean present(ServerLevel l,ItemEntity e){
+    static boolean present(ServerLevel l,ItemEntity e){
         return e.level()==l && !e.isRemoved() && l.getEntity(e.getUUID())==e;
     }
     static boolean matches(RewardReceipts r,Ground g,ServerLevel level,ItemEntity entity){
         return g!=null && g==r.ground(entity.getUUID()) && g.host().equals(host(level))
                 && present(level,entity) && same(g,entity.getItem(),r.trail.count(g));
     }
-    private static boolean same(Ground g,ItemStack stack,int count){
+    static boolean same(Ground g,ItemStack stack,int count){
         return !stack.isEmpty() && stack.getCount()==count && g.identity().equals(NativeTransfers.identity(stack));
     }
     private static void reject(BuildingDiscovery d,ServerLevel l,Ground a,Ground b){
@@ -35,7 +35,7 @@ public final class GroundSensors {
         if(a!=null && a==r.ground(a.uuid()))NativeTransfers.review(d,l,a.ref());
         if(b!=null && b==r.ground(b.uuid()))NativeTransfers.review(d,l,b.ref());
     }
-    private static void skipped(BuildingDiscovery d){d.rewards.skip();d.rewardChanged();}
+    static void skipped(BuildingDiscovery d){d.rewards.skip();d.rewardChanged();}
     public static void merging(ItemEntity dst,ItemStack before,ItemEntity src,ItemStack offered){
         if(!(dst.level() instanceof ServerLevel l))return;
         var d=NaturalBuildings.tracking(l);if(d==null)return;
@@ -120,7 +120,11 @@ public final class GroundSensors {
             }
             int n=RewardReceipts.delta(p.before,NativeTransfers.count(c,p.sample),p.count,left);
             if(n<0){reject(d,l,p.ground,null);return;}
-            if(n>0){r.withdraw(p.ground,new GroundTrail.Intake(host(l),p.count,left,n),p.action,null,l.getGameTime());d.rewardChanged();}
+            if(n>0){
+                r.withdraw(p.ground,new GroundTrail.Intake(host(l),p.count,left,n),p.action,null,l.getGameTime());
+                d.rewardChanged();
+                if(p.box instanceof HopperBlockEntity hopper)d.freight.remember(l,hopper,r,p.ground);
+            }
         }catch(RuntimeException|LinkageError bad){reject(d,l,p.ground,null);skipped(d);}
     }
 }

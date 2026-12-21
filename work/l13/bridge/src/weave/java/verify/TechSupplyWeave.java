@@ -30,6 +30,7 @@ final class TechSupplyWeave {
             verifyCrate(provider,tx,env);
             verifySpecialInventory(provider,tx,env,routing);
             verifyTransport(provider,tx,env);
+            verifyFreight(provider,tx,env);
         }
         routing.verify(named);
         String gem="dev/expedition/bridge/content/wda/GemFill";
@@ -577,6 +578,54 @@ final class TechSupplyWeave {
         delegates(mod,hook,"appended");
     }
 
+    private static void verifyFreight(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
+            throws Exception {
+        String belt="com.simibubi.create.content.kinetics.belt.";
+        String[][] paths={
+            {"net.minecraftforge.items.VanillaInventoryCodeHooks","lambda$insertHook$2","beforeDispatch","putStackInInventoryAllSlots","afterDispatch"},
+            {"net.minecraftforge.items.VanillaInventoryCodeHooks","putStackInInventoryAllSlots","bindDispatch","insertStack"},
+            {belt+"BeltBlock","lambda$entityInside$0","beforeBelt","insertItem","afterBelt"},
+            {belt+"transport.BeltFunnelInteractionHandler","checkForFunnels","simulate","insert","beforeOutlet","insert","afterOutlet"},
+            {belt+"transport.BeltInventory","addItem","add","queued"},
+            {belt+"transport.BeltInventory","eject","prepareEjection","m_7967_","ejected"},
+            {"com.simibubi.create.content.logistics.funnel.FunnelBlock","m_7892_","beforeFunnel","tryInsert","afterFunnel"},
+            {"com.simibubi.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour","insert","funnelTarget","insertItemStacked"},
+            {"blusunrize.immersiveengineering.api.utils.ItemUtils","lambda$tryInsertEntity$0","insertItem","realInsertion","insertItem","afterInsertion"}
+        };
+        var nodes=new java.util.HashMap<String,ClassNode>();
+        for(var path:paths){
+            var name=path[0];var node=nodes.get(name);
+            if(node==null){
+                node=provider.getClassNode(name,false);
+                if(!tx.transformClass(env,name,node))throw new AssertionError("Missing logistics hook "+name);
+                nodes.put(name,node);
+                int linked=0;
+                for(var method:node.methods)for(var ins:method.instructions)
+                    if(ins instanceof MethodInsnNode call && call.owner.endsWith("/Freight"))linked++;
+                if(linked==0)throw new AssertionError("Missing handoff "+name);
+            }
+            var m=node.methods.stream().filter(f->f.name.equals(path[1])).findFirst().orElseThrow();
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,m);
+            int step=2,real=0;
+            for(var op:m.instructions)if(op instanceof MethodInsnNode c){
+                if(step<path.length && (c.name.equals(path[step]) || c.owner.equals(node.name)
+                        && c.name.contains("expedition$"+path[step])))step++;
+                if(path[1].equals("lambda$tryInsertEntity$0") && c.name.equals("insertItem")){
+                    int expected=real++==0?Opcodes.ICONST_1:Opcodes.ICONST_0;
+                    boolean found=false;
+                    for(var prev=op.getPrevious();prev!=null;prev=prev.getPrevious()){
+                        if(prev.getOpcode()==Opcodes.ICONST_0||prev.getOpcode()==Opcodes.ICONST_1){
+                            found=prev.getOpcode()==expected;break;
+                        }
+                    }
+                    if(!found)throw new AssertionError("IE simulation flag");
+                }
+            }
+            if(step!=path.length || path[1].equals("lambda$tryInsertEntity$0")&&real!=2)
+                throw new AssertionError("Unexpected freight order "+name+" "+path[1]+" step "+step);
+        }
+        System.out.println("Verified freight routes: Create belt entry, queue, exit, belt funnel, ground funnel and IE real insertion");
+    }
     private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {
         String name="com.simibubi.create.content.contraptions.MountedStorageManager";
