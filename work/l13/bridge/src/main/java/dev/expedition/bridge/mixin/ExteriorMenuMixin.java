@@ -20,6 +20,11 @@ public abstract class ExteriorMenuMixin implements MenuWindow.Scope {
         MenuWindow.enter(this);
     }
     @Inject(method={"openMenu(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;","m_5893_(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;"},
+        at=@At(value="INVOKE",target="Lnet/minecraftforge/eventbus/api/IEventBus;post(Lnet/minecraftforge/eventbus/api/Event;)Z"),remap=false,require=1,allow=1)
+    private void expedition$openBound(MenuProvider source,CallbackInfoReturnable<OptionalInt> ci){
+        MenuWindow.bind((ServerPlayer)(Object)this);
+    }
+    @Inject(method={"openMenu(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;","m_5893_(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;"},
         at=@At("RETURN"),remap=false,require=1)
     private void expedition$openEnd(MenuProvider source,CallbackInfoReturnable<OptionalInt> ci){
         MenuWindow.exit((ServerPlayer)(Object)this,this,ci.getReturnValue());

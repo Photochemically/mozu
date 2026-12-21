@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const sources=require('../sources/verify.cjs');
 const compat=require('../compat/check.cjs');
+const grants=require('../delivery/check.cjs');
 const buildings=require('../buildings/check.cjs');
 const rules=require('../../bridge/src/main/resources/b4/exterior-v1.json');
 function integer(value,max=32768) {
@@ -17,12 +18,12 @@ function verify(snapshot) {
   const byHost={},groups={};
   for(const row of rows) {
     const {sample,profile,mode,state,host}=row;
-    compat.eligible(row,rules);compat.menu(row);
+    compat.eligible(row,rules);compat.menu(row);grants.check(row);
     assert(typeof sample==='string'&&/^[a-f0-9]{1,16}$/.test(sample)&&!seen.has(sample),'重复或无效样本');
     seen.add(sample);
     assert((byHost[host]=(byHost[host]||0)+1)<=256,'维度登记超限');
     assert(['SURVEY','SETTLE'].includes(mode)&&['PENDING','HELD','FINAL'].includes(state),'非法模式或阶段');
-    assert.deepEqual(Object.keys(row).sort(),[...identity,'state',...(Object.hasOwn(row,'menu')?['menu']:[]),...(Object.hasOwn(row,'building')?['building']:[]),...(Object.hasOwn(row,'sources')?['sources']:[]),...(state==='PENDING'?[]:common),
+    assert.deepEqual(Object.keys(row).sort(),[...identity,'state',...['deliveries','forgeScreen'].filter(k=>Object.hasOwn(row,k)),...(Object.hasOwn(row,'menu')?['menu']:[]),...(Object.hasOwn(row,'building')?['building']:[]),...(Object.hasOwn(row,'sources')?['sources']:[]),...(state==='PENDING'?[]:common),
       ...(state==='FINAL'?['paid36']:[])].sort(),'未完成记录不能推断实付');
     sources.check(row);
     const key=host+' '+profile+' '+mode+(row.building?' building':'');
@@ -47,6 +48,7 @@ function verify(snapshot) {
   }
   const grouped=buildings.check(rows);
   return {samples:rows.length,groups,...(grouped.length?{buildings:grouped}:{}),
+    ...(rows.some(r=>r.forgeScreen||r.deliveries)?{delivery:grants.summarize(rows)}:{}),
     ...(rows.some(r=>r.menu||r.profile==='engineer'||r.building?.family==='room')?{compat:compat.summary(rows)}:{}),
     ...(rows.some(r=>r.sources)?{sources:sources.summarize(rows)}:{})};
 }
@@ -61,9 +63,7 @@ function compare(first,last) {
     buildings.samePart(prev,row);sources.same(prev,row);
     for(const k of identity)assert.equal(row[k],prev[k],'签发身份改变');
     if(prev.state==='FINAL'){
-      if(prev.menu?.status==='OBSERVING' && row.menu && row.menu.status!=='OUTSIDE_MENU')
-        assert.deepEqual({...row,menu:prev.menu},prev,'观察期间原结算变化');
-      else assert.deepEqual(row,prev,'已结算箱位改变');
+      grants.compare(prev,row);
     }
     if(prev.state==='HELD') {
       assert.notEqual(row.state,'PENDING','已消耗样本回退');

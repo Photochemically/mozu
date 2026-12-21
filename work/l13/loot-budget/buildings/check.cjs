@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const compat=require('../compat/check.cjs');
+const {debited}=require('../delivery/check.cjs');
 const policy=require('../../bridge/src/main/resources/b4/exterior-buildings-v1.json');
 const rules=require('../../bridge/src/main/resources/b4/exterior-v1.json');
 const number=(n,max=512)=>{assert(Number.isSafeInteger(n)&&n>=0&&n<=max,'计数超界');return n};
@@ -81,7 +82,7 @@ function check(rows) {
       }
       else held++;
       const settled=mode==='SETTLE'&&r.state==='FINAL';
-      used+=(settled?r.paid36:r.planned36)+(r.menu?.debit36??0);
+      used+=(settled?r.paid36:r.planned36)+(r.menu?.debit36??0)+debited(r);
       dynamic+=settled?b.paidBonus36:b.granted36;
       exempt+=Math.max(0,(settled?r.paid36:r.planned36)-b.allowed36);
       restored+=b.wouldRestore;refused+=b.wouldBlock;uncertain+=number(b.ambiguous);

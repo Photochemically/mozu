@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "428d807c88949a3c6d33bb7214bf3a1d0f864bd4",
+  "scope": "B4 custom screens, explicit immediate and delayed first-open supplies, direct inventory settlement",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "lostCities": "7.5.7",
+  "immersiveEngineering": "10.2.0-183",
+  "kubejs": "2001.6.5-build.26",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "executed",
+  "mixin": [
+    "named without optional Apotheosis and IE hooks",
+    "SRG + Apotheosis 7.4.8 + Immersive Engineering 10.2.0-183"
+  ],
+  "weave": [
+    "pending unpack after null test",
+    "hopper transfer and pickup",
+    "InvWrapper insert and extract",
+    "both CompoundContainer fields",
+    "native chest vehicle clearing before fill",
+    "per-context pre-shuffle and both returns",
+    "signed building context before the generated list",
+    "AffixConvertLootModifier head and return",
+    "AffixLootModifier and GemLootModifier append identity",
+    "top-level generated list and direct raw child entry and return",
+    "same list before Forge modifier invocation",
+    "delivery priority after shuffle before iteration",
+    "monster room chest placement local and successful spawner setup",
+    "per-player menu head and all ordinary returns around Forge open event",
+    "IE inventory list access and block drop before packing",
+    "bind the vanilla menu before Forge event dispatch",
+    "NetworkHooks consumer overload before menu creation, bind before Forge open and all three normal exits"
+  ],
+  "javaTests": {
+    "classes": 218,
+    "tests": 1307,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includes": {
+      "AutomationAccessTest": 7,
+      "ExteriorSettlementTest": 11,
+      "BuildingPoolTest": 7,
+      "BuildingLoadTest": 7,
+      "ExteriorSourcesTest": 14,
+      "ExteriorCompatTest": 16,
+      "OpeningGrantTest": 15
+    }
+  },
+  "node": {
+    "tests": 60,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-budget/exterior/exterior.test.cjs",
+      "loot-budget/buildings/buildings.test.cjs",
+      "loot-budget/sources/sources.test.cjs",
+      "loot-budget/compat/compat.test.cjs",
+      "loot-budget/delivery/delivery.test.cjs"
+    ],
+    "verification": "58 in 5 affected files. Final delivery file 13 tests including two additional field comparisons. 60 distinct. Probe callback tested with stub events, not live KubeJS."
+  },
+  "originals": {
+    "runner": "loot-budget/delivery/audit.cjs",
+    "archives": 25,
+    "openEventReferences": 3,
+    "forgeScreenCandidates": 24,
+    "checkedModuleFiles": 14,
+    "matchingModuleFiles": 0
+  },
+  "insertion": {
+    "trials": 4096,
+    "slots": [
+      27,
+      36
+    ],
+    "test": "randomizedInventoryWritesConserveOriginalAndArrivals",
+    "scope": "synthetic slot callbacks, empty, partial, full and incompatible stacks"
+  },
+  "crossCheck": {
+    "source": "Synthetic ExteriorLedger exported three times across two NBT round-trips, interpreted with buildings/review.cjs",
+    "groups": 2,
+    "sites": 4,
+    "paid": 1,
+    "partial": 1,
+    "stopped": 1,
+    "uncertain": 1,
+    "stableAfterFirst": 2,
+    "stableAfterSecond": 4,
+    "synchronousDebit36": 432,
+    "playerDebit36": 288,
+    "boxDebit36": 36,
+    "heldUncertain36": 144
+  },
+  "runtime": {
+    "gameStarted": false,
+    "installed": false,
+    "worldModified": false,
+    "productionSettingsChanged": false,
+    "accepted": false
+  },
+  "pending": [
+    "Forge class loading and interaction with other menu hooks, actual IE crate screen and native player GUI",
+    "KubeJS class filtering, handler order and isolated signed first-open probe",
+    "Full inventory, stacked insertions, simultaneous users, close, restart and interrupted delivery",
+    "Unknown timers, custom channels, unregistered providers and direct capability writes outside explicit offer"
+  ],
+  "jar": {
+    "bytes": 2039440,
+    "sha256": "28d8c63889dd34d54c3760dc049171af8fbfbd80ceac7f4bd5239d6b1ddbd26f"
+  }
+}

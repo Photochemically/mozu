@@ -10,7 +10,9 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 
 [外部单箱](work/l13/loot-budget/exterior/REPORT.md#field)、[建筑分组](work/l13/loot-budget/buildings/REPORT.md#field)及[动态注入、城市高价箱与搬运](work/l13/loot-budget/sources/REPORT.md#field)并入下一次低频合测，当前先不开游戏。优先找未开多层楼，预览同栋与邻楼，对照调查和结算、亲开与设备、神化原装备恢复、子表归属与个人物品入槽。另有样本再测 Create 装拆、矿车跨维度原账与整组撤销。用 `exterior/verify.cjs` 和 `buildings/review.cjs` 比较同档全量快照，留意 `allExteriorSources` 及 `gaps`。
 
-加入[怪物房、工程师木箱与同步追加](work/l13/loot-budget/compat/REPORT.md#field)。新区域怪物房对照旧箱，住宅用两只箱分测亲开和设备，额外样本再试打包。查 `compat.coverage`、`needsReview` 及首开和重载间的差异。未观察到同步追加就保留缺项。下一步离线优先核查绕开原版菜单的自定义入口、延迟发奖与直接写入的具体来源。先证明确有发奖和可靠归属，再决定是否接入。正式范围、额度和搬运规则待实付证据，不按试算直接开放。
+加入[怪物房、工程师木箱与同步追加](work/l13/loot-budget/compat/REPORT.md#field)。新区域怪物房对照旧箱，住宅用两只箱分测亲开和设备，额外样本再试打包。查 `compat.coverage`、`needsReview` 及首开和重载间的差异。未观察到同步追加就保留缺项。
+
+合并[自定义菜单与发奖对照](work/l13/loot-budget/delivery/REPORT.md#field)，不开独立测试轮。仅在隔离实例临时使用试验脚本，做无标签、保持打开和提前关闭三组。用 `delivery/probe.cjs` 检查首开后与重载后全量快照，区分未请求、未确认、额度不足和已送达。下批先查具体非标准来源及现有脚本接入价值，重点关注非标准物品处理器、装不下的个人首取奖励与中断记录的只读排查。无证据不拦截未知模组的异步写入，不按试算直接开放正式功能。
 
 2026-12-18 [指南与进度修正](PROGRESS.md#zh-guide-20261218)已构建，未部署。并入下次隔离合测，不单独开游戏。核对简中书页是否截断，已有旧指南的玩家只补发新版一次。用未完成初期加工的角色仅获得四种工件中的一种，检查进度与一次性奖励，重登不再奖励。JEI 检查见下方合测第 5 项。
 

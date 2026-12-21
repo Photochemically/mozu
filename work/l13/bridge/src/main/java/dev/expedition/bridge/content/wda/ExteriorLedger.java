@@ -99,7 +99,24 @@ final class ExteriorLedger extends SavedData {
         Pool pool;
         SourceReceipt sources;
         LateEvidence menu;
-        int extraDebit(){return menu==null?0:menu.debit36();}
+        boolean forgeScreen;
+        final Map<String,OpeningGrant> deliveries=new LinkedHashMap<>();
+        int extraDebit(){
+            int sum=menu==null?0:menu.debit36();
+            for(var g:deliveries.values())sum+=g.charged(mode);
+            return sum;
+        }
+        boolean acceptsDelivery(){
+            return player && state==State.FINAL && menu!=null &&
+                    (menu.status()==LateEvidence.Status.CLEAN || menu.status()==LateEvidence.Status.ADDED);
+        }
+        private boolean validDeliveries(int cap){
+            if(deliveries.isEmpty())return true;
+            if(!acceptsDelivery() || deliveries.size()>OpeningGrant.MAX || extraDebit()>Math.max(0,cap-heldBase()))return false;
+            for(var g:deliveries.values())
+                if(!g.valid(mode,site.table) || g.room()>Math.max(0,cap-heldBase()-menu.debit36()))return false;
+            return true;
+        }
         int headroom(){
             int cap=pool==null?site.rule().cap36():Math.min(limit,pool.available(this).total());
             return Math.max(0,cap-heldBase()-extraDebit());
@@ -161,6 +178,12 @@ final class ExteriorLedger extends SavedData {
             }
             if(sources!=null)out.add("sources",sources.report());
             if(menu!=null)out.add("menu",menu.report());
+            if(forgeScreen)out.addProperty("forgeScreen",true);
+            if(!deliveries.isEmpty()){
+                var rows=new com.google.gson.JsonArray();
+                deliveries.values().forEach(g->rows.add(g.report(mode)));
+                out.add("deliveries",rows);
+            }
             if(state==State.PENDING)return out;
             out.addProperty("access",player?"player":"no_player");out.addProperty("raw36",raw);
             out.addProperty("planned36",planned);out.addProperty("protected36",protectedCost);
@@ -179,15 +202,17 @@ final class ExteriorLedger extends SavedData {
                 +" paid36="+(state==State.FINAL?Integer.toString(paid):"?")+" wouldRemove="+cut
                 +" removed="+(mode==Mode.SETTLE?cut:0)+" unpriced="+unknown+" watch="+watch))
                 +(menu==null?"":" menu="+menu.status()+" added="+menu.added()+" removedLater="+menu.removed()
-                        +" lateValue36="+menu.value36()+" lateDebit36="+menu.debit36());
+                        +" lateValue36="+menu.value36()+" lateDebit36="+menu.debit36())
+                +(deliveries.isEmpty()?"":" offers="+deliveries.size()+" offerDebit36="+(extraDebit()-menu.debit36()));
         }
         private boolean valid() {
             var rule=site.rule();
             if(sources!=null && !sources.valid(site,risk,limit,protectedCost,state,mode,player,raw,planned))return false;
+            if(forgeScreen && (!player || menu==null || menu.status()==LateEvidence.Status.OUTSIDE_MENU))return false;
             if(menu!=null && (state!=State.FINAL || rule==null || !menu.valid(player,risk==null?rule.cap36():limit,heldBase())))return false;
             if(menu!=null && risk==null && menu.status()==LateEvidence.Status.ADDED
                     && menu.debit36()!=Math.min(menu.value36(),Math.max(0,rule.cap36()-heldBase())))return false;
-            if(rule==null || !validBonus()
+            if(rule==null || !validDeliveries(risk==null?rule.cap36():limit) || !validBonus()
                     || !site.key.startsWith(site.kind.equals("cart")?"c:":"b:"))return false;
             if(state==State.PENDING)return !player && (raw|planned|protectedCost|cut|unknown|watch|paid)==0;
             return protectedCost>=0 && protectedCost<=planned && planned<=Math.max(protectedCost,risk==null?rule.cap36():limit)
@@ -270,6 +295,22 @@ final class ExteriorLedger extends SavedData {
             throw new IllegalStateException("Invalid first-open handoff");
         e.menu=receipt;setDirty();
     }
+    OpeningGrant enqueue(Entry e,OpeningGrant.Offer offer){
+        if(get(e.site.key)!=e || !e.acceptsDelivery() || !offer.fits(e.site.table)
+                || e.deliveries.size()>=OpeningGrant.MAX)return null;
+        var g=OpeningGrant.waitFor(offer);
+        if(e.deliveries.putIfAbsent(offer.key(),g)!=null)return null;
+        setDirty();return g;
+    }
+    private OpeningGrant advance(Entry e,OpeningGrant current,OpeningGrant next){
+        String key=current.offer().key();
+        if(get(e.site.key)!=e || e.deliveries.get(key)!=current || !next.valid(e.mode,e.site.table))
+            throw new IllegalStateException("Stale reward");
+        e.deliveries.put(key,next);setDirty();return next;
+    }
+    OpeningGrant start(Entry e,OpeningGrant g){return advance(e,g,g.start(e.mode,e.headroom()));}
+    OpeningGrant end(Entry e,OpeningGrant g,int paid){return advance(e,g,g.end(e.mode,paid));}
+    void stop(Entry e,OpeningGrant g,OpeningGrant.State why){advance(e,g,g.stop(why));}
     @Override public CompoundTag save(CompoundTag root) {
         var rows=new ListTag();
         for(var e:records.values()) {
@@ -280,6 +321,11 @@ final class ExteriorLedger extends SavedData {
             n.putIntArray("Costs",new int[]{e.raw,e.planned,e.protectedCost,e.cut,e.unknown,e.watch,e.paid});
             if(e.sources!=null)n.put("Sources",e.sources.save());
             if(e.menu!=null)n.put("Menu",e.menu.save());
+            if(e.forgeScreen)n.putBoolean("ForgeScreen",true);
+            if(!e.deliveries.isEmpty()){
+                var list=new ListTag();e.deliveries.values().forEach(g->list.add(g.save()));
+                n.put("Deliveries",list);
+            }
             if(e.pool!=null) {
                 n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
                 n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
@@ -307,6 +353,15 @@ final class ExteriorLedger extends SavedData {
             e.raw=a[0];e.planned=a[1];e.protectedCost=a[2];e.cut=a[3];e.unknown=a[4];e.watch=a[5];e.paid=a[6];
             if(n.contains("Sources"))e.sources=SourceReceipt.load(n.getCompound("Sources"));
             if(n.contains("Menu"))e.menu=LateEvidence.load(n.getCompound("Menu"));
+            e.forgeScreen=n.getBoolean("ForgeScreen");
+            if(n.contains("Deliveries")){
+                var grants=n.getList("Deliveries",Tag.TAG_COMPOUND);
+                if(grants.isEmpty() || grants.size()>OpeningGrant.MAX)throw new IllegalArgumentException("Invalid reward list");
+                for(int i=0;i<grants.size();i++){
+                    var g=OpeningGrant.load(grants.getCompound(i));
+                    if(e.deliveries.putIfAbsent(g.offer().key(),g)!=null)throw new IllegalArgumentException("Duplicate reward");
+                }
+            }
             if(n.contains("Group") || n.contains("Terms") || n.contains("Limits")) {
                 if(version!=2)throw new IllegalArgumentException("Group in legacy record");
                 String group=n.getString("Group");e.restore(group,n.getIntArray("Terms"));

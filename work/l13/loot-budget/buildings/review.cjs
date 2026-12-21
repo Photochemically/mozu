@@ -2,6 +2,7 @@
 // Evidence inventory only. Do not infer an equipment change, full inventory or player ownership from a total.
 const {verify,compare}=require('../exterior/verify.cjs');
 const {coverage}=require('../compat/check.cjs');
+const delivery=require('../delivery/check.cjs');
 const fs=require('node:fs');
 function review(first,last){
   const comparison=last?compare(first,last):null;
@@ -22,7 +23,7 @@ function review(first,last){
     g.final++;evidence.final++;
     for(const k of ['raw36','planned36','paid36'])g[k]+=r[k];
     for(const k of ['allowed36','asked36','granted36','paidBonus36'])g[k]+=b[k];
-    if(prior.get(r.sample)?.state==='FINAL' && prior.get(r.sample).menu?.status!=='OBSERVING')evidence.unchangedFinal++;
+    if(delivery.stable(prior.get(r.sample)))evidence.unchangedFinal++;
     evidence[r.access==='player'?'player':'noPlayer']++;
     if(r.kind==='cart')evidence.cart++;
     if(r.paid36<r.held36)evidence.partialSlots++;
@@ -55,7 +56,12 @@ function review(first,last){
     if(!row.final)gaps.push(needed);
     else if(!row.stable)gaps.push(stable);
   }
-  return {...(after.compat?{compat:after.compat}:{}),...(sources?{allExteriorSources:sources}:{}),buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
+  const awards=delivery.summarize((last||first).exteriorLoot,prior);
+  if(!awards.forgeBound)gaps.push('customScreen');
+  for(const k of ['PLAYER/immediate','BOX/delayed','PLAYER/delayed'])
+    if(!Object.entries(awards.byPath).some(([name,v])=>name.endsWith('/'+k)&&v.sent>0))gaps.push(k);
+  if(awards.offers && awards.stable!==awards.offers)gaps.push('stableDeliveries');
+  return {...(after.delivery?{delivery:awards}:{}),...(after.compat?{compat:after.compat}:{}),...(sources?{allExteriorSources:sources}:{}),buildings:groups.length,sites:input.length,completeGroups:groups.filter(g=>!g.pending&&!g.held).length,
     pending,held,missingPendingAllScopes:comparison?.missingPending??null,evidence,gaps,byGrade,bySource};
 }
 if(require.main===module){
@@ -65,7 +71,7 @@ if(require.main===module){
     const summary=review(...files.map(f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))));
     console.log(JSON.stringify(summary,null,2));
     const s=summary.allExteriorSources;
-    if(summary.compat?.needsReview||!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous||
+    if(summary.delivery?.needsReview||summary.compat?.needsReview||!summary.evidence.final||summary.held||summary.missingPendingAllScopes||summary.evidence.ambiguous||
        s&&(s.unknown||s.unproven||s.held||s.personalMissing||s.dustMissing))process.exitCode=2;
   }catch(e){console.error(e.code==='ERR_ASSERTION'?e.message:'请核对文件与外部建筑快照版本');process.exitCode=1}
 }

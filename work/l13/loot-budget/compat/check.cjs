@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const engineer=require('../../bridge/src/main/resources/b4/engineer-v1.json');
+const {stable}=require('../delivery/check.cjs');
 const room='minecraft:chests/simple_dungeon';
 const crates=['crate','reinforced'];
 function eligible(r,rules){
@@ -77,7 +78,7 @@ function coverage(rows,prior){
       if(['CLEAN','ADDED','MIXED'].includes(r.menu?.status))out.menuRead++;
       const old=prior.get(r.sample);
       // review() already checked that a completed row is immutable.
-      if(old?.state==='FINAL' && old.menu?.status!=='OBSERVING')out.stable++;
+      if(stable(old))out.stable++;
     }
   }
   return counts;

@@ -20,6 +20,7 @@ final class TechSupplyWeave {
         verifySource(node,named);
         verifyRoom(provider,tx,env,named);
         verifyMenu(provider,tx,env,named);
+        verifyForgeScreen(provider,tx,env);
         if(!named)verifyCrate(provider,tx,env);
         String gem="dev/expedition/bridge/content/wda/GemFill";
         String exterior="dev/expedition/bridge/content/wda/ExteriorFill";
@@ -216,6 +217,36 @@ final class TechSupplyWeave {
         delegates(mod,"expedition$conversionStart","original");
         delegates(mod,"expedition$conversionEnd","converted");
     }
+    private static void verifyForgeScreen(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
+            throws Exception {
+        String name="net.minecraftforge.network.NetworkHooks";
+        var c=provider.getClassNode(name,false);
+        if(!tx.transformClass(env,name,c))throw new AssertionError("Missing Forge screen scope");
+        int overloads=0;
+        for(var m:c.methods)if(m.name.equals("openScreen")){
+            boolean leaf=m.desc.contains("Ljava/util/function/Consumer;");
+            int enter=0,created=0,bound=0,post=0,leave=0,returns=0;
+            for(var op:m.instructions){
+                if(op instanceof MethodInsnNode call){
+                    if(call.name.endsWith("expedition$screenStart"))enter++;
+                    if((call.name.equals("createMenu") || call.name.equals("m_7208_")) && enter==1)created++;
+                    if(call.name.endsWith("expedition$screenBound") && created==1)bound++;
+                    if(call.name.equals("post") && bound==1)post++;
+                    if(call.name.endsWith("expedition$screenEnd"))leave++;
+                }
+                if(op.getOpcode()==Opcodes.RETURN && leaf && ++returns!=leave)throw new AssertionError("Missing screen exit");
+            }
+            if(!leaf && enter+leave!=0)throw new AssertionError("Double Forge frame");
+            if(leaf){
+                new Analyzer<BasicValue>(new BasicVerifier()).analyze(c.name,m);
+                if(enter!=1 || created!=1 || bound!=1 || post!=1 || returns!=3 || leave!=3)
+                    throw new AssertionError("Forge screen order");
+            }
+            overloads++;
+        }
+        if(overloads!=3)throw new AssertionError("Missing Forge overloads");
+        System.out.println("Verified custom Forge screen and all exits before player interaction");
+    }
     private static void verifyMenu(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named) throws Exception {
         var name="net.minecraft.server.level.ServerPlayer";
         var player=provider.getClassNode(name,false);
@@ -224,12 +255,13 @@ final class TechSupplyWeave {
         var method=player.methods.stream().filter(m->m.name.equals(named?"openMenu":"m_5893_")
             && m.desc.equals("(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;")).findFirst().orElseThrow();
         new Analyzer<BasicValue>(new BasicVerifier()).analyze(player.name,method);
-        int begins=0,exits=0,ends=0;boolean created=false,posted=false,covered=false;
+        int begins=0,exits=0,ends=0;boolean created=false,bound=false,posted=false,covered=false;
         for(var op:method.instructions) {
             if(op instanceof MethodInsnNode c){
                 if(c.name.endsWith("expedition$openStart"))begins++;
                 if(c.name.equals(named?"createMenu":"m_7208_") && begins==1)created=true;
-                if(c.name.equals("post") && created)posted=true;
+                if(c.name.endsWith("expedition$openBound") && created)bound=true;
+                if(c.name.equals("post") && bound)posted=true;
                 if(c.name.endsWith("expedition$openEnd")){ends++;if(posted)covered=true;}
             }
             if(op.getOpcode()==Opcodes.ARETURN && ++exits!=ends)throw new AssertionError("Uncovered menu return");

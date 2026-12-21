@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "archives": 25,
+  "classes": [
+    "net.minecraftforge.network.NetworkHooks",
+    "net.minecraftforge.items.SlotItemHandler",
+    "net.minecraftforge.items.wrapper.InvWrapper",
+    "dev.architectury.event.forge.EventHandlerImplCommon",
+    "dev.latvian.mods.kubejs.player.KubeJSPlayerEventHandler",
+    "dev.latvian.mods.kubejs.player.InventoryEventJS",
+    "dev.latvian.mods.kubejs.core.PlayerKJS",
+    "dev.latvian.mods.kubejs.item.ItemHandlerUtils",
+    "dev.latvian.mods.kubejs.core.MinecraftEnvironmentKJS",
+    "dev.latvian.mods.kubejs.util.ScheduledEvents$ScheduledEvent",
+    "blusunrize.immersiveengineering.common.blocks.IEEntityBlock",
+    "com.aizistral.enigmaticlegacy.packets.server.PacketEnderRingKey"
+  ],
+  "openEventReferences": [
+    "blusunrize.immersiveengineering.common.gui.IEContainerMenu",
+    "com.aizistral.enigmaticlegacy.packets.server.PacketEnderRingKey",
+    "dev.architectury.event.forge.EventHandlerImplCommon"
+  ],
+  "forgeScreenCandidates": [
+    "blusunrize.immersiveengineering.common.blocks.IEEntityBlock",
+    "blusunrize.immersiveengineering.common.entities.IEMinecartEntity",
+    "blusunrize.immersiveengineering.common.items.IEBaseItem",
+    "com.simibubi.create.content.equipment.blueprint.BlueprintEntity",
+    "com.simibubi.create.content.equipment.toolbox.ToolboxBlock",
+    "com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour",
+    "com.simibubi.create.content.logistics.filter.FilterItem",
+    "com.simibubi.create.content.logistics.packagePort.PackagePortBlockEntity",
+    "com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity",
+    "com.simibubi.create.content.logistics.stockTicker.StockTickerBlock",
+    "com.simibubi.create.content.logistics.stockTicker.StockTickerInteractionHandler",
+    "com.simibubi.create.content.redstone.link.controller.LinkedControllerItem",
+    "com.simibubi.create.content.schematics.cannon.SchematicannonBlock",
+    "com.simibubi.create.content.schematics.table.SchematicTableBlock",
+    "com.simibubi.create.content.trains.schedule.ScheduleItem",
+    "com.tacz.guns.block.AbstractGunSmithTableBlock",
+    "dev.architectury.registry.menu.forge.MenuRegistryImpl",
+    "dev.shadowsoffire.placebo.menu.MenuUtil",
+    "fuzs.puzzleslib.impl.core.ForgeAbstractions",
+    "net.silentchaos512.gear.block.ModContainerBlock",
+    "net.silentchaos512.gear.block.compounder.CompounderBlock",
+    "net.silentchaos512.gear.block.press.MetalPressBlock",
+    "net.silentchaos512.gear.item.blueprint.book.BlueprintBookItem",
+    "top.theillusivec4.curios.common.network.client.CPacketOpenCurios"
+  ],
+  "checkedModuleFiles": 14,
+  "moduleMatches": [],
+  "note": "Class constants and selected bytecode paths only. No inference of live grants, script access or item ownership."
+}
