@@ -21,10 +21,14 @@ final class ExteriorLedger extends SavedData {
     enum Mode { SURVEY, SETTLE }
     enum State { PENDING, HELD, FINAL }
     record Site(String host,String key,String kind,String table,long seed) {
-        ExteriorBudget.Rule rule(){return ExteriorBudget.find(host,table,kind.equals("cart"));}
+        ExteriorBudget.Rule rule(){return dev.expedition.bridge.domain.EngineerLoot.rule(host,table,kind);}
     }
     record Member(Site site,int floor) {
         Risk risk(String id) {
+            if(id.startsWith(RoomOrigin.PREFIX)) {
+                if(floor!=0 || !RoomOrigin.member(id,site))throw new IllegalArgumentException("Invalid monster room source");
+                return ExteriorStructure.monsterRoom();
+            }
             String[] parts=id.split("/",-1);
             boolean rail=parts[0].equals("rail");
             if(parts.length!=(rail?5:4) || parts[1].isBlank() || id.length()>240 || Math.abs((long)floor)>128 || site.rule()==null
@@ -47,6 +51,7 @@ final class ExteriorLedger extends SavedData {
         final List<Entry> entries;
         final Limits limits;
         Pool(String id,List<Entry> items) {
+            if(id.startsWith(RoomOrigin.PREFIX) && items.size()>2)throw new IllegalArgumentException("Oversized monster room");
             this.id=id;entries=List.copyOf(items);
             limits=ExteriorStructure.limits(entries.stream().map(e->e.risk).toList());
             for(int i=0;i<entries.size();i++) {
@@ -66,7 +71,7 @@ final class ExteriorLedger extends SavedData {
                 } else {
                     boolean actual=e.mode==Mode.SETTLE && e.state==State.FINAL;
                     // A protected map/template may exceed this site's allowance, never another site's reservation.
-                    funds-=Math.min(e.limit,actual?e.paid:e.planned);
+                    funds-=Math.min(e.limit,(actual?e.paid:e.planned)+e.extraDebit());
                     dynamic-=actual?e.paidBonus:e.granted;
                 }
             }
@@ -82,7 +87,7 @@ final class ExteriorLedger extends SavedData {
                 if(e.limit>ceiling.total() || e.dynamicLimit>ceiling.dynamic())
                     throw new IllegalArgumentException("Invalid carry allowance");
                 boolean actual=e.mode==Mode.SETTLE && e.state==State.FINAL;
-                spent+=actual?e.paid:e.planned;
+                spent+=(actual?e.paid:e.planned)+e.extraDebit();
                 exception+=Math.max(0,(actual?e.paid:e.planned)-e.limit);
                 bonuses+=actual?e.paidBonus:e.granted;
             }
@@ -93,6 +98,13 @@ final class ExteriorLedger extends SavedData {
     static final class Entry {
         Pool pool;
         SourceReceipt sources;
+        LateEvidence menu;
+        int extraDebit(){return menu==null?0:menu.debit36();}
+        int headroom(){
+            int cap=pool==null?site.rule().cap36():Math.min(limit,pool.available(this).total());
+            return Math.max(0,cap-heldBase()-extraDebit());
+        }
+        private int heldBase(){return mode==Mode.SETTLE?paid:planned;}
         Risk risk;
         Share share;
         int floor,limit,dynamicLimit,asked,granted,paidBonus,conversion,extra,gem,restored,refused,ambiguous;
@@ -148,6 +160,7 @@ final class ExteriorLedger extends SavedData {
                 out.add("building",b);
             }
             if(sources!=null)out.add("sources",sources.report());
+            if(menu!=null)out.add("menu",menu.report());
             if(state==State.PENDING)return out;
             out.addProperty("access",player?"player":"no_player");out.addProperty("raw36",raw);
             out.addProperty("planned36",planned);out.addProperty("protected36",protectedCost);
@@ -164,12 +177,17 @@ final class ExteriorLedger extends SavedData {
                 +(state==State.PENDING?"":(" context="+(player?"player":"no_player")+" raw36="+raw
                 +" planned36="+planned+" protected36="+protectedCost+" held36="+held()
                 +" paid36="+(state==State.FINAL?Integer.toString(paid):"?")+" wouldRemove="+cut
-                +" removed="+(mode==Mode.SETTLE?cut:0)+" unpriced="+unknown+" watch="+watch));
+                +" removed="+(mode==Mode.SETTLE?cut:0)+" unpriced="+unknown+" watch="+watch))
+                +(menu==null?"":" menu="+menu.status()+" added="+menu.added()+" removedLater="+menu.removed()
+                        +" lateValue36="+menu.value36()+" lateDebit36="+menu.debit36());
         }
         private boolean valid() {
             var rule=site.rule();
             if(sources!=null && !sources.valid(site,risk,limit,protectedCost,state,mode,player,raw,planned))return false;
-            if(rule==null || !validBonus() || !Set.of("chest","trapped","barrel","cart").contains(site.kind)
+            if(menu!=null && (state!=State.FINAL || rule==null || !menu.valid(player,risk==null?rule.cap36():limit,heldBase())))return false;
+            if(menu!=null && risk==null && menu.status()==LateEvidence.Status.ADDED
+                    && menu.debit36()!=Math.min(menu.value36(),Math.max(0,rule.cap36()-heldBase())))return false;
+            if(rule==null || !validBonus()
                     || !site.key.startsWith(site.kind.equals("cart")?"c:":"b:"))return false;
             if(state==State.PENDING)return !player && (raw|planned|protectedCost|cut|unknown|watch|paid)==0;
             return protectedCost>=0 && protectedCost<=planned && planned<=Math.max(protectedCost,risk==null?rule.cap36():limit)
@@ -239,6 +257,19 @@ final class ExteriorLedger extends SavedData {
             throw new IllegalStateException("Invalid exterior settlement");
         e.state=State.FINAL;e.paid=actual;e.paidBonus=bonus;setDirty();
     }
+    boolean beginMenu(Entry e,boolean bound){
+        if(get(e.site.key)!=e || e.state!=State.FINAL || e.menu!=null)return false;
+        var status=!e.player?LateEvidence.Status.NO_PLAYER:bound?LateEvidence.Status.OBSERVING:LateEvidence.Status.OUTSIDE_MENU;
+        e.menu=LateEvidence.empty(status);setDirty();return status==LateEvidence.Status.OBSERVING;
+    }
+    void completeMenu(Entry e,LateEvidence receipt){
+        if(get(e.site.key)!=e || e.state!=State.FINAL || e.menu==null || e.menu.status()!=LateEvidence.Status.OBSERVING
+                || receipt.status()==LateEvidence.Status.OBSERVING || receipt.status()==LateEvidence.Status.OUTSIDE_MENU
+                || !receipt.valid(e.player,e.pool==null?e.site.rule().cap36():e.limit,e.heldBase())
+                || receipt.debit36()!=(receipt.status()==LateEvidence.Status.ADDED?Math.min(receipt.value36(),e.headroom()):0))
+            throw new IllegalStateException("Invalid first-open handoff");
+        e.menu=receipt;setDirty();
+    }
     @Override public CompoundTag save(CompoundTag root) {
         var rows=new ListTag();
         for(var e:records.values()) {
@@ -248,6 +279,7 @@ final class ExteriorLedger extends SavedData {
             n.putString("Mode",e.mode.name());n.putString("State",e.state.name());n.putBoolean("Player",e.player);
             n.putIntArray("Costs",new int[]{e.raw,e.planned,e.protectedCost,e.cut,e.unknown,e.watch,e.paid});
             if(e.sources!=null)n.put("Sources",e.sources.save());
+            if(e.menu!=null)n.put("Menu",e.menu.save());
             if(e.pool!=null) {
                 n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
                 n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
@@ -274,6 +306,7 @@ final class ExteriorLedger extends SavedData {
             if(a.length!=7)throw new IllegalArgumentException("Invalid exterior cost fields");
             e.raw=a[0];e.planned=a[1];e.protectedCost=a[2];e.cut=a[3];e.unknown=a[4];e.watch=a[5];e.paid=a[6];
             if(n.contains("Sources"))e.sources=SourceReceipt.load(n.getCompound("Sources"));
+            if(n.contains("Menu"))e.menu=LateEvidence.load(n.getCompound("Menu"));
             if(n.contains("Group") || n.contains("Terms") || n.contains("Limits")) {
                 if(version!=2)throw new IllegalArgumentException("Group in legacy record");
                 String group=n.getString("Group");e.restore(group,n.getIntArray("Terms"));

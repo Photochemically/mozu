@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "root": "immersiveengineering:chests/engineers_house",
+  "limit": 56,
+  "unit36": {
+    "immersiveengineering:stick_treated": 18,
+    "immersiveengineering:stick_iron": 72,
+    "immersiveengineering:stick_steel": 180,
+    "immersiveengineering:stick_aluminum": 72,
+    "immersiveengineering:hemp_fabric": 72,
+    "immersiveengineering:coal_coke": 108,
+    "immersiveengineering:component_iron": 432,
+    "immersiveengineering:component_steel": 720,
+    "immersiveengineering:ingot_aluminum": 144,
+    "immersiveengineering:nugget_lead": 16,
+    "immersiveengineering:nugget_silver": 20,
+    "immersiveengineering:nugget_nickel": 20,
+    "immersiveengineering:blueprint": 288
+  }
+}

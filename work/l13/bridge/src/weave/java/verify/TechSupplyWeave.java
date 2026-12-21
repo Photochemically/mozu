@@ -18,6 +18,9 @@ final class TechSupplyWeave {
         int calls=0,exits=0,handlers=0,pre=0,before=0,after=0;
         verifyHandlers(provider,tx,env,named);
         verifySource(node,named);
+        verifyRoom(provider,tx,env,named);
+        verifyMenu(provider,tx,env,named);
+        if(!named)verifyCrate(provider,tx,env);
         String gem="dev/expedition/bridge/content/wda/GemFill";
         String exterior="dev/expedition/bridge/content/wda/ExteriorFill";
         int outerBefore=0,outerAfter=0;
@@ -213,6 +216,75 @@ final class TechSupplyWeave {
         delegates(mod,"expedition$conversionStart","original");
         delegates(mod,"expedition$conversionEnd","converted");
     }
+    private static void verifyMenu(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named) throws Exception {
+        var name="net.minecraft.server.level.ServerPlayer";
+        var player=provider.getClassNode(name,false);
+        if(!tx.transformClass(env,name,player) || !player.interfaces.contains("dev/expedition/bridge/content/wda/MenuWindow$Scope"))
+            throw new AssertionError("Missing menu window");
+        var method=player.methods.stream().filter(m->m.name.equals(named?"openMenu":"m_5893_")
+            && m.desc.equals("(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;")).findFirst().orElseThrow();
+        new Analyzer<BasicValue>(new BasicVerifier()).analyze(player.name,method);
+        int begins=0,exits=0,ends=0;boolean created=false,posted=false,covered=false;
+        for(var op:method.instructions) {
+            if(op instanceof MethodInsnNode c){
+                if(c.name.endsWith("expedition$openStart"))begins++;
+                if(c.name.equals(named?"createMenu":"m_7208_") && begins==1)created=true;
+                if(c.name.equals("post") && created)posted=true;
+                if(c.name.endsWith("expedition$openEnd")){ends++;if(posted)covered=true;}
+            }
+            if(op.getOpcode()==Opcodes.ARETURN && ++exits!=ends)throw new AssertionError("Uncovered menu return");
+        }
+        if(begins!=1 || !covered || exits!=ends)throw new AssertionError("Menu handoff order");
+        System.out.println("Verified menu scope through Forge open event and all ordinary returns");
+    }
+
+    private static void verifyCrate(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env) throws Exception {
+        var name="blusunrize.immersiveengineering.common.blocks.wooden.WoodenCrateBlockEntity";
+        var box=provider.getClassNode(name,false);
+        if(!tx.transformClass(env,name,box))throw new AssertionError("Missing IE hooks");
+        int paths=0;
+        for(var m:box.methods)if(m.name.equals("getInventory") || m.name.equals("getBlockEntityDrop")){
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(box.name,m);
+            var want=m.name.equals("getInventory")?"expedition$engineerList":"expedition$engineerDrop";
+            boolean seen=false;
+            for(var op:m.instructions){
+                if(op instanceof MethodInsnNode call && call.name.endsWith(want)) {seen=true;paths++;}
+                if(!seen && op instanceof FieldInsnNode field && field.name.equals("inventory"))
+                    throw new AssertionError("IE list accessed before settlement");
+            }
+            if(!seen)throw new AssertionError(want);
+        }
+        if(paths!=2)throw new AssertionError("IE paths "+paths);
+        System.out.println("Verified engineer crate backing list and packing calls");
+    }
+
+    private static void verifyRoom(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named) throws Exception {
+        var prefix="net.minecraft.world.level.levelgen.feature.";
+        var scope=provider.getClassNode(prefix+"FeaturePlaceContext",false);
+        if(!tx.transformClass(env,prefix+"FeaturePlaceContext",scope)
+                || !scope.interfaces.contains("dev/expedition/bridge/content/wda/RoomOrigin$Scope"))
+            throw new AssertionError("Missing feature context scope");
+        var room=provider.getClassNode(prefix+"MonsterRoomFeature",false);
+        if(!tx.transformClass(env,prefix+"MonsterRoomFeature",room))throw new AssertionError("Missing room source");
+        var order=new java.util.ArrayList<String>();
+        for(var m:room.methods)if(m.name.equals(named?"place":"m_142674_") || m.name.contains("expedition$room")){
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(room.name,m);
+            for(var op:m.instructions)if(op instanceof MethodInsnNode c){
+                if(c.name.equals(named?"setLootTable":"m_222766_"))order.add("chest");
+                if(c.name.endsWith("expedition$roomPlaced")){
+                    var prior=c.getPrevious();
+                    while(prior!=null && prior.getOpcode()<0)prior=prior.getPrevious();
+                    if(!(prior instanceof VarInsnNode v) || v.var!=21)throw new AssertionError("Not the chest position");
+                    order.add("record");
+                }
+                if(c.name.equals(named?"setEntityId":"m_252803_"))order.add("spawner");
+                if(c.name.endsWith("expedition$roomFinish"))order.add("seal");
+            }
+        }
+        if(!order.equals(java.util.List.of("chest","record","spawner","seal")))throw new AssertionError(order);
+        System.out.println("Verified monster room position capture and successful spawner boundary");
+    }
+
     private static void verifySource(ClassNode table,boolean named)throws Exception {
         int top=0,raw=0;
         for(var method:table.methods) {

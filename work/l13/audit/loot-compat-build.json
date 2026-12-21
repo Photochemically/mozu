@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "7ff43b5f3955be1b9b587e15bd0c3546d3335ae0",
+  "scope": "B4 monster room source, engineering crates and synchronous first-open additions",
+  "validationMode": "offline",
+  "java": 17,
+  "forge": "1.20.1-47.4.10",
+  "apotheosis": "7.4.8",
+  "lostCities": "7.5.7",
+  "immersiveEngineering": "10.2.0-183",
+  "buildTask": "build verifyTechSupplies --offline --continue",
+  "compileJava": "executed",
+  "mixin": [
+    "named without optional Apotheosis and IE hooks",
+    "SRG + Apotheosis 7.4.8 + Immersive Engineering 10.2.0-183"
+  ],
+  "weave": [
+    "pending unpack after null test",
+    "hopper transfer and pickup",
+    "InvWrapper insert and extract",
+    "both CompoundContainer fields",
+    "native chest vehicle clearing before fill",
+    "per-context pre-shuffle and both returns",
+    "signed building context before the generated list",
+    "AffixConvertLootModifier head and return",
+    "AffixLootModifier and GemLootModifier append identity",
+    "top-level generated list and direct raw child entry and return",
+    "same list before Forge modifier invocation",
+    "delivery priority after shuffle before iteration",
+    "monster room chest placement local and successful spawner setup",
+    "per-player menu head and all ordinary returns around Forge open event",
+    "IE inventory list access and block drop before packing"
+  ],
+  "javaTests": {
+    "classes": 217,
+    "tests": 1292,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "includes": {
+      "AutomationAccessTest": 7,
+      "ExteriorSettlementTest": 11,
+      "BuildingPoolTest": 7,
+      "BuildingLoadTest": 7,
+      "ExteriorSourcesTest": 14,
+      "ExteriorCompatTest": 16
+    }
+  },
+  "node": {
+    "tests": 210,
+    "failures": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "files": [
+      "loot-static-sources-review/audit.test.cjs",
+      "loot-material-substitution-review/audit.test.cjs",
+      "loot-budget/displays/displays.test.cjs",
+      "loot-budget/materials/materials.test.cjs",
+      "loot-access-review/audit.test.cjs",
+      "loot-budget/contents/contents.test.cjs",
+      "loot-hopper-review/audit.test.cjs",
+      "loot-fixture-review/audit.test.cjs",
+      "loot-budget/recovery/recovery.test.cjs",
+      "loot-building-block-review/audit.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "external-loot-review/external-loot.test.cjs",
+      "loot-budget/automation/automation.test.cjs",
+      "loot-budget/exterior/exterior.test.cjs",
+      "loot-budget/buildings/buildings.test.cjs",
+      "loot-budget/sources/sources.test.cjs",
+      "loot-budget/compat/compat.test.cjs"
+    ],
+    "verification": "207 across 17 files, then 46 in 4 affected suites including two extra coverage cases. Final projection and compatibility suite 14 with an additional reverse-order test. 210 distinct."
+  },
+  "originals": {
+    "runner": "loot-budget/compat/audit.cjs",
+    "archives": 25,
+    "engineeringTemplates": 25,
+    "crateSites": 50,
+    "engineerEntries": 17,
+    "engineerIds": 15,
+    "weightedMean": 26.574074
+  },
+  "projection": {
+    "runner": "loot-budget/compat/project.cjs",
+    "layouts": 5,
+    "trialsPerLayout": 2048,
+    "boxDraws": 26624,
+    "accountingCases": 106496,
+    "orders": [
+      "forward",
+      "reverse"
+    ],
+    "scenarios": [
+      "base",
+      "three synthetic iron ingots per site"
+    ],
+    "positiveToZeroBaseBothOrders": 0,
+    "engineeringItems": {
+      "offered": 97218,
+      "kept": 96772,
+      "stressed": 96749,
+      "reverseKept": 96766,
+      "reverseStressed": 96760,
+      "blueprintsOffered": 3514,
+      "blueprintsKeptEachScenario": 3514
+    },
+    "assumesFullDelivery": true,
+    "includesRuntimeModifiers": false
+  },
+  "crossCheck": {
+    "source": "Synthetic ExteriorLedger exported before and after NBT round-trip to buildings/review.cjs",
+    "groups": 2,
+    "sitesInGroup": 4,
+    "pending": 1,
+    "stableFinal": 3,
+    "roomSites": 2,
+    "crateSites": 2,
+    "menuAdditions": 2,
+    "settlementDebit36": 432,
+    "surveyOutside36": 7352,
+    "needsReview": 1
+  },
+  "runtime": {
+    "gameStarted": false,
+    "installed": false,
+    "worldModified": false,
+    "productionSettingsChanged": false,
+    "accepted": false
+  },
+  "pending": [
+    "Fresh WorldGenRegion membership, both sides of a chunk edge, damaged or legacy locations",
+    "IE real inventory access, player, hopper, packing and replacing with a full mod pack",
+    "Actual synchronous additions, mixed slot changes, full slots, concurrent users, interrupted opening and world reload",
+    "No generic attribution of post-return tasks, private handlers or direct player rewards"
+  ],
+  "jar": {
+    "bytes": 2015686,
+    "sha256": "8eecebfb0b3dcb82c0eea95dc430d313eab4720bb1fceff4b40d8d38b1e0e6cf"
+  }
+}

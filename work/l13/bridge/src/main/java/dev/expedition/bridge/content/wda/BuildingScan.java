@@ -101,6 +101,24 @@ public final class BuildingScan {
         }
         return rows;
     }
+    private void room(Found origin,boolean cancel) {
+        if(!RoomOrigin.source(origin.site))throw new IllegalArgumentException("仅允许主世界原版怪物房箱");
+        var proof=RoomOrigin.read((RandomizableContainerBlockEntity)origin.box);
+        group=proof.group();
+        var p=proof.center();
+        if(!cancel && !(loaded(p.getX()>>4,p.getZ()>>4).getBlockEntities().get(p)
+                instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity))
+            throw new IllegalStateException("中心刷怪笼无法核对，请使用逐箱试验");
+        for(var stamp:proof.boxes()){
+            var pos=stamp.pos();
+            var entity=loaded(pos.getX()>>4,pos.getZ()>>4).getBlockEntities().get(pos);
+            if(!(entity instanceof RandomizableContainerBlockEntity box) || box.isRemoved() || !box.getBlockPos().equals(pos)
+                    || !RoomOrigin.read(box).equals(proof))throw new IllegalStateException("怪物房成员缺失或被移动");
+            var f=readBox(box);
+            if(f==null || !proof.owns(f.site))throw new IllegalStateException("怪物房已部分使用或箱表变化");
+            chosen.add(new Selected(f,new Member(f.site,0)));
+        }
+    }
     private void vanilla(Found origin,Risk risk) {
         var anchor=start(origin.pos,risk);
         if(anchor==null)throw new IllegalStateException("未找到真实结构拼片，保留逐箱方式");
@@ -139,7 +157,8 @@ public final class BuildingScan {
         }
         var origin=anchor(pos);
         var risk=ExteriorStructure.vanilla(origin.site.table());
-        if(risk!=null)vanilla(origin,risk);
+        if(RoomOrigin.ROOT.equals(origin.site.table()))room(origin,op.equals("cancel"));
+        else if(risk!=null)vanilla(origin,risk);
         else if(ExteriorStructure.city(origin.site.table(),0)!=null)city(origin,origin.site.rule().profile().equals("rail"));
         else throw new IllegalArgumentException("此来源无可靠建筑标识，请使用逐箱试验");
         if(chosen.stream().noneMatch(s->s.found.box==origin.box))throw new IllegalStateException("目标不在已核验的建筑范围内");

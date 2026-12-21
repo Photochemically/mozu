@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-21 [B4 动态注入、城市财宝与搬运](PROGRESS.md#b4-dynamic-sources-20261221)接续[建筑预算与神化控制](PROGRESS.md#b4-exterior-buildings-20261221)和[设备与外部单箱](PROGRESS.md#b4-automation-exterior-20261221)。见[试验范围和低频合测](work/l13/loot-budget/sources/REPORT.md#field)。当前未安装、未实机。
+2026-12-21 [B4 怪物房、工程师木箱与首开追加](PROGRESS.md#b4-compat-20261221)接续[动态注入、城市财宝与搬运](PROGRESS.md#b4-dynamic-sources-20261221)、[建筑预算与神化控制](PROGRESS.md#b4-exterior-buildings-20261221)和[设备与外部单箱](PROGRESS.md#b4-automation-exterior-20261221)。见[试验范围和低频合测](work/l13/loot-budget/compat/REPORT.md#field)。当前未安装、未实机。
 
 2026-12-20 [B4 大型建筑回收](PROGRESS.md#b4-harvest-20261220)已通过离线验证。依照[九类审查](PROGRESS.md#b4-building-block-review-20261220)与[展示物及供电](PROGRESS.md#b4-reviewed-sources-20261220)继续。`harvest-pack` 叠加在一份结构基础包上，15 种方块可结算，14 种只观察。新账户写 v7，旧实例不追扣。未安装，按[低频合测与批量核验](work/l13/loot-budget/harvest/REPORT.md#field)接力。
 

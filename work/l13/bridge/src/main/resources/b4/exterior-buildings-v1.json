@@ -1,6 +1,7 @@
 {
   "version": 1,
   "carryPercent": 50,
+  "monsterRoom": [2,84],
   "marginalPercent": [100, 85, 70, 58],
   "dynamicPercent": [8, 14, 20, 26, 32],
   "maxRarity": ["common", "uncommon", "rare", "epic", "mythic"],

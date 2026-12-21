@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "archives": 25,
+  "references": {
+    "random": [
+      "blusunrize.immersiveengineering.common.blocks.wooden.WoodenCrateBlockEntity",
+      "dev.shadowsoffire.apotheosis.adventure.gen.BossDungeonFeature",
+      "dev.shadowsoffire.apotheosis.adventure.gen.BossDungeonFeature2",
+      "dev.shadowsoffire.placebo.util.ChestBuilder",
+      "mcjty.lostcities.worldgen.LostCityTerrainFeature",
+      "net.mcreator.borninchaosv.block.entity.DarkIceBlockEntity",
+      "net.mcreator.borninchaosv.block.entity.FelSoilDestructibleBlockEntity",
+      "net.mcreator.borninchaosv.block.entity.PuddleofStimulationBlockEntity",
+      "net.mcreator.borninchaosv.block.entity.PuddleofintoxicationBlockEntity"
+    ],
+    "menu": [
+      "blusunrize.immersiveengineering.common.gui.IEContainerMenu",
+      "com.aizistral.enigmaticlegacy.packets.server.PacketEnderRingKey",
+      "dev.architectury.event.forge.EventHandlerImplCommon"
+    ],
+    "fill": [
+      "org.dimdev.dimdoors.pockets.TemplateUtils"
+    ],
+    "unpack": [
+      "com.aizistral.enigmaticlegacy.items.LootGenerator"
+    ]
+  },
+  "engineering": {
+    "templates": 25,
+    "sites": 50,
+    "items": [
+      {
+        "id": "immersiveengineering:stick_treated",
+        "weight": 20,
+        "min": 2,
+        "max": 7,
+        "unit36": 18
+      },
+      {
+        "id": "immersiveengineering:stick_iron",
+        "weight": 10,
+        "min": 1,
+        "max": 4,
+        "unit36": 72
+      },
+      {
+        "id": "immersiveengineering:stick_steel",
+        "weight": 6,
+        "min": 1,
+        "max": 4,
+        "unit36": 180
+      },
+      {
+        "id": "immersiveengineering:stick_aluminum",
+        "weight": 10,
+        "min": 1,
+        "max": 4,
+        "unit36": 72
+      },
+      {
+        "id": "immersiveengineering:hemp_fabric",
+        "weight": 10,
+        "min": 1,
+        "max": 3,
+        "unit36": 72
+      },
+      {
+        "id": "immersiveengineering:coal_coke",
+        "weight": 10,
+        "min": 1,
+        "max": 3,
+        "unit36": 108
+      },
+      {
+        "id": "immersiveengineering:component_iron",
+        "weight": 8,
+        "min": 1,
+        "max": 2,
+        "unit36": 432
+      },
+      {
+        "id": "immersiveengineering:component_steel",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "unit36": 720
+      },
+      {
+        "id": "minecraft:iron_ingot",
+        "weight": 10,
+        "min": 1,
+        "max": 4,
+        "unit36": 144
+      },
+      {
+        "id": "minecraft:copper_ingot",
+        "weight": 10,
+        "min": 1,
+        "max": 4,
+        "unit36": 108
+      },
+      {
+        "id": "immersiveengineering:ingot_aluminum",
+        "weight": 10,
+        "min": 1,
+        "max": 4,
+        "unit36": 144
+      },
+      {
+        "id": "immersiveengineering:nugget_lead",
+        "weight": 9,
+        "min": 1,
+        "max": 4,
+        "unit36": 16
+      },
+      {
+        "id": "immersiveengineering:nugget_silver",
+        "weight": 7,
+        "min": 1,
+        "max": 2,
+        "unit36": 20
+      },
+      {
+        "id": "immersiveengineering:nugget_nickel",
+        "weight": 7,
+        "min": 1,
+        "max": 2,
+        "unit36": 20
+      },
+      {
+        "id": "immersiveengineering:blueprint",
+        "weight": 4,
+        "min": 1,
+        "max": 1,
+        "unit36": 288
+      },
+      {
+        "id": "immersiveengineering:blueprint",
+        "weight": 4,
+        "min": 1,
+        "max": 1,
+        "unit36": 288
+      },
+      {
+        "id": "immersiveengineering:blueprint",
+        "weight": 4,
+        "min": 1,
+        "max": 1,
+        "unit36": 288
+      }
+    ],
+    "rolls": 4,
+    "total": 144,
+    "mean": 26.574074
+  },
+  "limit": "Direct class references only. No assumption of runtime injection or frequency."
+}

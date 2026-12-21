@@ -165,11 +165,20 @@ tasks.register('verifyCageMixins') { dependsOn 'verifyCagesNamed','verifyCagesSr
                 'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar'))
         mainClass = 'verify.P3Weave'
         args(named ? 'tech-named' : 'tech-srg')
+        def ie = file(System.getenv('MOZU_IE_JAR') ?: new File(System.getenv('MOZU_MODS') ?: 'libs',
+                'ImmersiveEngineering-1.20.1-10.2.0-183.jar'))
         def apo = file(System.getenv('MOZU_APO_JAR') ?: 'libs/Apotheosis-1.20.1-7.4.8.jar')
         javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
         classpath = files(sourceSets.weave.output, named ? sourceSets.main.output : tasks.named('jar').flatMap { it.archiveFile },
-                          named ? [] : [forge,apo], bic, mm, gecko, puzzles, configurations.testRuntimeClasspath)
+                          named ? [] : [forge,apo,ie], bic, mm, gecko, puzzles, configurations.testRuntimeClasspath)
         doFirst {
+            if (!named) {
+                def pins = new groovy.json.JsonSlurper().parse(file('../../mod-audit/manifest.json'))
+                def expected = pins.find { it.file.startsWith('ImmersiveEngineering-') }.sha256
+                if (!ie.isFile() || !expected.equalsIgnoreCase(java.security.MessageDigest.getInstance('SHA-256')
+                        .digest(ie.bytes).encodeHex().toString()))
+                    throw new GradleException("Set MOZU_IE_JAR to the pinned Immersive Engineering original")
+            }
             if (!named && (!apo.isFile() || java.security.MessageDigest.getInstance('SHA-256')
                     .digest(apo.bytes).encodeHex().toString() != '5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da'))
                 throw new GradleException("Check Apotheosis 7.4.8 fixture")

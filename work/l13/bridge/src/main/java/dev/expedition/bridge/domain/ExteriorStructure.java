@@ -29,7 +29,12 @@ public final class ExteriorStructure {
         return rarity!=null && rarity.startsWith("apotheosis:")?RARITY.indexOf(rarity.substring(11)):-1;
     }
     public static int premium36(int rank){return CONFIG.getAsJsonObject("premium").get(RARITY.get(rank)).getAsInt()*36;}
+    public static Risk monsterRoom() {
+        var row=CONFIG.getAsJsonArray("monsterRoom");
+        return new Risk("room",row.get(0).getAsInt(),36*row.get(1).getAsInt());
+    }
     public static Risk vanilla(String table) {
+        if(EngineerLoot.ROOT.equals(table))return EngineerLoot.risk();
         if(!table.startsWith(PREFIX))return null;
         var name=table.substring(PREFIX.length());
         var rules=CONFIG.getAsJsonObject("vanilla");

@@ -1,0 +1,528 @@
+{
+  "schema": 1,
+  "trials": 2048,
+  "draws": 26624,
+  "rows": [
+    {
+      "roots": [
+        "minecraft:chests/simple_dungeon"
+      ],
+      "limit36": 3024,
+      "raw": 68.8735,
+      "base": 62.8291,
+      "peak36": 3024,
+      "skipped": 508,
+      "empty": 0,
+      "blueprints": 0,
+      "retained": 0,
+      "stress": {
+        "base": 62.8291,
+        "charged": 8.3068,
+        "outside": 3.6932
+      },
+      "reverse": {
+        "base": 62.8291,
+        "empty": 0,
+        "peak36": 3024,
+        "skipped": 508,
+        "stress": {
+          "base": 62.8291,
+          "charged": 8.3068,
+          "outside": 3.6932
+        }
+      },
+      "engineering": []
+    },
+    {
+      "roots": [
+        "minecraft:chests/simple_dungeon",
+        "minecraft:chests/simple_dungeon"
+      ],
+      "limit36": 5594,
+      "raw": 137.6387,
+      "base": 122.2695,
+      "peak36": 5589,
+      "skipped": 1258,
+      "empty": 0,
+      "blueprints": 0,
+      "retained": 0,
+      "stress": {
+        "base": 122.0093,
+        "charged": 15.3241,
+        "outside": 8.6759
+      },
+      "reverse": {
+        "base": 122.2488,
+        "empty": 0,
+        "peak36": 5589,
+        "skipped": 1261,
+        "stress": {
+          "base": 122.0323,
+          "charged": 15.3191,
+          "outside": 8.6809
+        }
+      },
+      "engineering": []
+    },
+    {
+      "roots": [
+        "immersiveengineering:chests/engineers_house"
+      ],
+      "limit36": 2016,
+      "raw": 26.2721,
+      "base": 26.2001,
+      "peak36": 2016,
+      "skipped": 22,
+      "empty": 0,
+      "blueprints": 686,
+      "retained": 686,
+      "stress": {
+        "base": 26.2001,
+        "charged": 11.6022,
+        "outside": 0.3978
+      },
+      "reverse": {
+        "base": 26.2001,
+        "empty": 0,
+        "peak36": 2016,
+        "skipped": 22,
+        "stress": {
+          "base": 26.2001,
+          "charged": 11.6022,
+          "outside": 0.3978
+        }
+      },
+      "engineering": [
+        {
+          "id": "immersiveengineering:blueprint",
+          "offered": 686,
+          "kept": 686,
+          "stressed": 686,
+          "reverseKept": 686,
+          "reverseStressed": 686
+        },
+        {
+          "id": "immersiveengineering:coal_coke",
+          "offered": 1126,
+          "kept": 1125,
+          "stressed": 1125,
+          "reverseKept": 1125,
+          "reverseStressed": 1125
+        },
+        {
+          "id": "immersiveengineering:component_iron",
+          "offered": 647,
+          "kept": 646,
+          "stressed": 646,
+          "reverseKept": 646,
+          "reverseStressed": 646
+        },
+        {
+          "id": "immersiveengineering:component_steel",
+          "offered": 265,
+          "kept": 264,
+          "stressed": 264,
+          "reverseKept": 264,
+          "reverseStressed": 264
+        },
+        {
+          "id": "immersiveengineering:hemp_fabric",
+          "offered": 1224,
+          "kept": 1223,
+          "stressed": 1223,
+          "reverseKept": 1223,
+          "reverseStressed": 1223
+        },
+        {
+          "id": "immersiveengineering:ingot_aluminum",
+          "offered": 1485,
+          "kept": 1476,
+          "stressed": 1476,
+          "reverseKept": 1476,
+          "reverseStressed": 1476
+        },
+        {
+          "id": "immersiveengineering:nugget_lead",
+          "offered": 1399,
+          "kept": 1398,
+          "stressed": 1398,
+          "reverseKept": 1398,
+          "reverseStressed": 1398
+        },
+        {
+          "id": "immersiveengineering:nugget_nickel",
+          "offered": 583,
+          "kept": 583,
+          "stressed": 583,
+          "reverseKept": 583,
+          "reverseStressed": 583
+        },
+        {
+          "id": "immersiveengineering:nugget_silver",
+          "offered": 585,
+          "kept": 585,
+          "stressed": 585,
+          "reverseKept": 585,
+          "reverseStressed": 585
+        },
+        {
+          "id": "immersiveengineering:stick_aluminum",
+          "offered": 1405,
+          "kept": 1401,
+          "stressed": 1401,
+          "reverseKept": 1401,
+          "reverseStressed": 1401
+        },
+        {
+          "id": "immersiveengineering:stick_iron",
+          "offered": 1407,
+          "kept": 1407,
+          "stressed": 1407,
+          "reverseKept": 1407,
+          "reverseStressed": 1407
+        },
+        {
+          "id": "immersiveengineering:stick_steel",
+          "offered": 860,
+          "kept": 853,
+          "stressed": 853,
+          "reverseKept": 853,
+          "reverseStressed": 853
+        },
+        {
+          "id": "immersiveengineering:stick_treated",
+          "offered": 5157,
+          "kept": 5157,
+          "stressed": 5157,
+          "reverseKept": 5157,
+          "reverseStressed": 5157
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "offered": 1406,
+          "kept": 1401,
+          "stressed": 1401,
+          "reverseKept": 1401,
+          "reverseStressed": 1401
+        },
+        {
+          "id": "minecraft:iron_ingot",
+          "offered": 1374,
+          "kept": 1370,
+          "stressed": 1370,
+          "reverseKept": 1370,
+          "reverseStressed": 1370
+        }
+      ]
+    },
+    {
+      "roots": [
+        "immersiveengineering:chests/engineers_house",
+        "immersiveengineering:chests/engineers_house"
+      ],
+      "limit36": 3729,
+      "raw": 52.9328,
+      "base": 52.5748,
+      "peak36": 3640,
+      "skipped": 96,
+      "empty": 0,
+      "blueprints": 1404,
+      "retained": 1404,
+      "stress": {
+        "base": 52.5699,
+        "charged": 22.6951,
+        "outside": 1.3049
+      },
+      "reverse": {
+        "base": 52.5473,
+        "empty": 0,
+        "peak36": 3636,
+        "skipped": 90,
+        "stress": {
+          "base": 52.544,
+          "charged": 22.6858,
+          "outside": 1.3142
+        }
+      },
+      "engineering": [
+        {
+          "id": "immersiveengineering:blueprint",
+          "offered": 1404,
+          "kept": 1404,
+          "stressed": 1404,
+          "reverseKept": 1404,
+          "reverseStressed": 1404
+        },
+        {
+          "id": "immersiveengineering:coal_coke",
+          "offered": 2282,
+          "kept": 2275,
+          "stressed": 2275,
+          "reverseKept": 2275,
+          "reverseStressed": 2275
+        },
+        {
+          "id": "immersiveengineering:component_iron",
+          "offered": 1334,
+          "kept": 1313,
+          "stressed": 1313,
+          "reverseKept": 1313,
+          "reverseStressed": 1313
+        },
+        {
+          "id": "immersiveengineering:component_steel",
+          "offered": 557,
+          "kept": 554,
+          "stressed": 554,
+          "reverseKept": 552,
+          "reverseStressed": 552
+        },
+        {
+          "id": "immersiveengineering:hemp_fabric",
+          "offered": 2348,
+          "kept": 2346,
+          "stressed": 2345,
+          "reverseKept": 2344,
+          "reverseStressed": 2344
+        },
+        {
+          "id": "immersiveengineering:ingot_aluminum",
+          "offered": 2967,
+          "kept": 2946,
+          "stressed": 2946,
+          "reverseKept": 2946,
+          "reverseStressed": 2946
+        },
+        {
+          "id": "immersiveengineering:nugget_lead",
+          "offered": 2782,
+          "kept": 2777,
+          "stressed": 2777,
+          "reverseKept": 2782,
+          "reverseStressed": 2779
+        },
+        {
+          "id": "immersiveengineering:nugget_nickel",
+          "offered": 1193,
+          "kept": 1193,
+          "stressed": 1193,
+          "reverseKept": 1193,
+          "reverseStressed": 1193
+        },
+        {
+          "id": "immersiveengineering:nugget_silver",
+          "offered": 1173,
+          "kept": 1173,
+          "stressed": 1173,
+          "reverseKept": 1173,
+          "reverseStressed": 1173
+        },
+        {
+          "id": "immersiveengineering:stick_aluminum",
+          "offered": 2665,
+          "kept": 2654,
+          "stressed": 2654,
+          "reverseKept": 2649,
+          "reverseStressed": 2649
+        },
+        {
+          "id": "immersiveengineering:stick_iron",
+          "offered": 2784,
+          "kept": 2769,
+          "stressed": 2769,
+          "reverseKept": 2767,
+          "reverseStressed": 2766
+        },
+        {
+          "id": "immersiveengineering:stick_steel",
+          "offered": 1678,
+          "kept": 1662,
+          "stressed": 1661,
+          "reverseKept": 1664,
+          "reverseStressed": 1664
+        },
+        {
+          "id": "immersiveengineering:stick_treated",
+          "offered": 10083,
+          "kept": 10071,
+          "stressed": 10071,
+          "reverseKept": 10070,
+          "reverseStressed": 10069
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "offered": 2824,
+          "kept": 2792,
+          "stressed": 2791,
+          "reverseKept": 2790,
+          "reverseStressed": 2789
+        },
+        {
+          "id": "minecraft:iron_ingot",
+          "offered": 2816,
+          "kept": 2797,
+          "stressed": 2797,
+          "reverseKept": 2796,
+          "reverseStressed": 2796
+        }
+      ]
+    },
+    {
+      "roots": [
+        "minecraft:chests/village/village_plains_house",
+        "immersiveengineering:chests/engineers_house",
+        "immersiveengineering:chests/engineers_house",
+        "minecraft:chests/village/village_toolsmith",
+        "minecraft:chests/village/village_fisher",
+        "minecraft:chests/village/village_armorer",
+        "minecraft:chests/village/village_plains_house"
+      ],
+      "limit36": 10612,
+      "raw": 127.2413,
+      "base": 125.9571,
+      "peak36": 8444,
+      "skipped": 295,
+      "empty": 0,
+      "blueprints": 1424,
+      "retained": 1424,
+      "stress": {
+        "base": 125.9195,
+        "charged": 79.6871,
+        "outside": 4.3129
+      },
+      "reverse": {
+        "base": 125.9687,
+        "empty": 0,
+        "peak36": 8300,
+        "skipped": 289,
+        "stress": {
+          "base": 125.9452,
+          "charged": 79.7675,
+          "outside": 4.2325
+        }
+      },
+      "engineering": [
+        {
+          "id": "immersiveengineering:blueprint",
+          "offered": 1424,
+          "kept": 1424,
+          "stressed": 1424,
+          "reverseKept": 1424,
+          "reverseStressed": 1424
+        },
+        {
+          "id": "immersiveengineering:coal_coke",
+          "offered": 2337,
+          "kept": 2329,
+          "stressed": 2328,
+          "reverseKept": 2329,
+          "reverseStressed": 2329
+        },
+        {
+          "id": "immersiveengineering:component_iron",
+          "offered": 1357,
+          "kept": 1331,
+          "stressed": 1329,
+          "reverseKept": 1332,
+          "reverseStressed": 1332
+        },
+        {
+          "id": "immersiveengineering:component_steel",
+          "offered": 581,
+          "kept": 576,
+          "stressed": 576,
+          "reverseKept": 576,
+          "reverseStressed": 576
+        },
+        {
+          "id": "immersiveengineering:hemp_fabric",
+          "offered": 2313,
+          "kept": 2309,
+          "stressed": 2307,
+          "reverseKept": 2309,
+          "reverseStressed": 2309
+        },
+        {
+          "id": "immersiveengineering:ingot_aluminum",
+          "offered": 2955,
+          "kept": 2937,
+          "stressed": 2931,
+          "reverseKept": 2937,
+          "reverseStressed": 2937
+        },
+        {
+          "id": "immersiveengineering:nugget_lead",
+          "offered": 2577,
+          "kept": 2575,
+          "stressed": 2575,
+          "reverseKept": 2575,
+          "reverseStressed": 2575
+        },
+        {
+          "id": "immersiveengineering:nugget_nickel",
+          "offered": 1163,
+          "kept": 1163,
+          "stressed": 1163,
+          "reverseKept": 1163,
+          "reverseStressed": 1163
+        },
+        {
+          "id": "immersiveengineering:nugget_silver",
+          "offered": 1212,
+          "kept": 1211,
+          "stressed": 1211,
+          "reverseKept": 1211,
+          "reverseStressed": 1211
+        },
+        {
+          "id": "immersiveengineering:stick_aluminum",
+          "offered": 2736,
+          "kept": 2706,
+          "stressed": 2705,
+          "reverseKept": 2706,
+          "reverseStressed": 2706
+        },
+        {
+          "id": "immersiveengineering:stick_iron",
+          "offered": 2750,
+          "kept": 2720,
+          "stressed": 2719,
+          "reverseKept": 2720,
+          "reverseStressed": 2720
+        },
+        {
+          "id": "immersiveengineering:stick_steel",
+          "offered": 1635,
+          "kept": 1623,
+          "stressed": 1622,
+          "reverseKept": 1623,
+          "reverseStressed": 1623
+        },
+        {
+          "id": "immersiveengineering:stick_treated",
+          "offered": 10014,
+          "kept": 9976,
+          "stressed": 9968,
+          "reverseKept": 9976,
+          "reverseStressed": 9976
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "offered": 2834,
+          "kept": 2801,
+          "stressed": 2801,
+          "reverseKept": 2802,
+          "reverseStressed": 2802
+        },
+        {
+          "id": "minecraft:iron_ingot",
+          "offered": 2831,
+          "kept": 2790,
+          "stressed": 2792,
+          "reverseKept": 2790,
+          "reverseStressed": 2790
+        }
+      ]
+    }
+  ]
+}

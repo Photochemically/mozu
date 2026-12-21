@@ -1,11 +1,14 @@
 'use strict';
 const assert=require('node:assert/strict');
+const compat=require('../compat/check.cjs');
 const policy=require('../../bridge/src/main/resources/b4/exterior-buildings-v1.json');
 const rules=require('../../bridge/src/main/resources/b4/exterior-v1.json');
 const number=(n,max=512)=>{assert(Number.isSafeInteger(n)&&n>=0&&n<=max,'计数超界');return n};
 const fixed=['id','family','grade','floor','sites','limit36','budget36','dynamic36','share36','bonusShare36'];
 const variable=['allowed36','bonusLimit36','asked36','granted36','conversions','extras','gems','wouldRestore','wouldBlock','ambiguous'];
-function risk(root,floor) {
+function risk(root,floor,group='') {
+  if(root===compat.engineer.root){assert.equal(floor,0);return ['village',1,compat.engineer.limit]}
+  if(root===compat.room && group.startsWith('room/'))return ['room',...policy.monsterRoom];
   const rule=rules.roots[root];
   assert(rule&&Number.isInteger(floor)&&Math.abs(floor)<=128,'楼层或来源不符');
   if(['city','rail'].includes(rule.profile)){
@@ -29,16 +32,17 @@ function check(rows) {
     const b=row.building;
     assert.deepEqual(Object.keys(b).sort(),[...fixed,...(row.state==='PENDING'?[]:variable),
       ...(row.state==='FINAL'?['paidBonus36']:[])].sort(),'建筑回执不完整');
-    const [family,grade,cap]=risk(row.root,b.floor);
+    const [family,grade,cap]=risk(row.root,b.floor,b.id);
     assert.deepEqual([b.family,b.grade,b.limit36],[family,grade,cap*36]);
     const pieces=b.id.split('/');
-    assert(pieces.length===(family==='rail'?5:4)&&pieces[1].trim()&&
+    if(family==='room')compat.roomGroup(row);
+    else assert(pieces.length===(family==='rail'?5:4)&&pieces[1].trim()&&
       pieces.slice(2,4).every(x=>String(Number(x)|0)===x),'无效建筑身份');
     if(policy.families[family]) {
       assert.equal(pieces[0],'vanilla');
       assert(policy.families[family].some(name=>'minecraft:'+name===pieces[1]),'原版结构不匹配');
     } else {
-      assert.equal(pieces[0],rules.roots[row.root].profile);
+      if(family!=='room')assert.equal(pieces[0],rules.roots[row.root].profile);
       if(family==='rail'){assert.equal(pieces[1],'lostcities:rail');assert.equal(String(b.floor),pieces[4])}
     }
     const key=row.host+' '+b.id;
@@ -77,7 +81,7 @@ function check(rows) {
       }
       else held++;
       const settled=mode==='SETTLE'&&r.state==='FINAL';
-      used+=settled?r.paid36:r.planned36;
+      used+=(settled?r.paid36:r.planned36)+(r.menu?.debit36??0);
       dynamic+=settled?b.paidBonus36:b.granted36;
       exempt+=Math.max(0,(settled?r.paid36:r.planned36)-b.allowed36);
       restored+=b.wouldRestore;refused+=b.wouldBlock;uncertain+=number(b.ambiguous);

@@ -1,5 +1,7 @@
 # 依赖与接力环境还原
 
+B4 [容器兼容离线检查](work/l13/loot-budget/compat/REPORT.md)的 `verifyTechSupplies` 打包映射验证还需要 `ImmersiveEngineering-1.20.1-10.2.0-183.jar`。`MOZU_IE_JAR` 可指定其完整路径，也可从 `MOZU_MODS` 或默认桥接 `libs` 目录查找，指纹按[原件清单](work/mod-audit/manifest.json)校验。脚本审查需要 `MOZU_MODS` 指向有完整锁定模组的目录。保持原件在仓库外，开发映射仍验证不加载可选挂钩的路径。
+
 仓库不分发第三方模组 JAR、下载源码、JDK、Gradle 缓存或 Minecraft 数据。需要 Java 17、Node.js（本项目脚本仅用内置模块，无 npm 安装）、PowerShell，以及相同版本的合法模组副本。构建使用已提交的 Gradle 8.8 wrapper；第一次构建需要联网获取 Gradle/Forge/Maven 依赖，有缓存后才能使用 `--offline`。
 
 ## 最小桥接开发环境
