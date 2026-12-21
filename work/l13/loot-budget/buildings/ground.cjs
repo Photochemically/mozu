@@ -39,8 +39,8 @@ function cost(line,n){
 }
 function trail(lines,origin,observe){
   assert(hosts.has(origin));
-  const handoffs=new Map(),bundles=new Map(),byLine=new Map();
-  const report={merges:0,mixed:0,untracked:0,transfers:0,paths:{},basins:0,recipes:0,combined:0,spout:0,pull:0,hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
+  const loads=new Map(),handoffs=new Map(),bundles=new Map(),byLine=new Map();
+  const report={joined:0,ieDraws:0,createDraws:0,drained:0,ordinaryDrained:0,merges:0,mixed:0,untracked:0,transfers:0,paths:{},basins:0,recipes:0,combined:0,spout:0,pull:0,hopper:0,dispatched:0,delivered:0,cart:0,funnel:0,engineering:0,belt_funnel:0,belts:0,ejections:0,inTransit:0,device36:0,
     unpricedDevice:0,pickupByDimension:{},deviceByDimension:{},openStacks:0,
     switches:0,diverted:0,rejoined:0,feeds:0,saws:0,crushers:0,mills:0,cycles:0,joinedInputs:0,collected:0,batches:0,processed:0,split:0,products:{},observedUnits:0,ordinaryTaken:0,legacyPickups:0,quarantined:0};
   const bind=g=>{
@@ -74,7 +74,7 @@ function trail(lines,origin,observe){
     const inputs=e.inputs.map(d=>{
       assert.deepEqual(Object.keys(d).sort(),['bundle','units']);
       const {g,line}=get(d.bundle);
-      assert((e.action==='MIX'?['BASIN','RESUME_BASIN','FEED']:['MILL','RESUME_MILL','FEED'])
+      assert((e.action==='MIX'?['BASIN','JOIN','RESUME_BASIN','FEED']:['MILL','MILL_JOIN','RESUME_MILL','FEED'])
         .includes(g.location),'加工输入不在对应机器内');
       assert(pos(d.units)&&d.units>0&&d.units<=line.remaining);
       addValues(pool,components(line,d.units));
@@ -111,13 +111,35 @@ function trail(lines,origin,observe){
     if(e.action==='MIX')report.recipes++;else report.cycles++;
     report.batches++;
   }
+  const equipment=new Set(['BASIN','JOIN','MIX','MILL','MILL_JOIN','GRIND','STACK_GRIND','FEED',
+    'SAW','CRUSH','YIELD','RESUME_BASIN','RESUME_MILL','RESUME_CRUSH','RESUME_SAW']);
   function change(e,id){
     const k=key(e),m=e.motion,b=bundles.get(m.from);
     assert.deepEqual(Object.keys(m).sort(),['base','count','from','host','into']);
+    if(e.action==='JOIN'||e.action==='MILL_JOIN'){
+      const valid=e.action==='JOIN'?['BASIN','JOIN','FEED','RESUME_BASIN']:['MILL','MILL_JOIN','FEED','RESUME_MILL'];
+      const old=bundles.get(m.into);
+      assert(b&&old?.transit&&b!==old&&b.lines[0]===k&&!b.plain&&!old.plain&&b.host===m.host&&old.host===m.host
+        &&b.lines.length===1&&old.lines.length===1&&valid.includes(old.location)
+        &&size(b)===m.count&&size(old)===m.base&&m.count+m.base<=64&&m.count>0&&m.base>0,'入槽数量或来源不符');
+      const parents=[k,old.lines[0]],src=lines.get(k),dst=lines.get(old.lines[0]);
+      assert(src.unit>0&&dst.unit>0&&src.item===dst.item&&!src.closed&&!dst.closed);
+      const values=new Map(),units=m.count+m.base;
+      for(const line of [src,dst])addValues(values,components(line,line.remaining));
+      const child={...src,branch:id,remaining:units,basis:{units,components:values}},out=key(child);
+      assert(!lines.has(out)&&!bundles.has(id));
+      src.remaining=dst.remaining=0;unbind(b);unbind(old);
+      lines.set(out,child);bind({...old,id,lines:[out],location:e.action});
+      report.joined++;observe?.(e,[out],null,k,null,child.item,parents);return;
+    }
     assert(b?.transit&&b.lines[0]===k&&m.host===b.host&&m.into===id&&!bundles.has(id)
       &&pos(m.base)&&pos(m.count)&&m.count>0&&size(b)===m.count+m.base,'换带或加工没有同一在途物堆');
     if(e.action==='MIX'||e.action==='STACK_GRIND')return blend(e,id,b);
-    if(e.action==='RESUME_BASIN')assert(['MIX','BASIN','FEED','RESUME_BASIN'].includes(b.location));
+    if(e.action==='REJOIN'||e.action.startsWith('RESUME_')){
+      if(b.location==='JOIN')assert.equal(e.action,'RESUME_BASIN');
+      if(b.location==='MILL_JOIN')assert.equal(e.action,'RESUME_MILL');
+    }
+    if(e.action==='RESUME_BASIN')assert(['MIX','BASIN','JOIN','FEED','RESUME_BASIN'].includes(b.location));
     let next={...b,id,location:e.action};
     if(e.action==='YIELD'||e.action==='GRIND'){
       assert(!b.plain&&(e.action==='GRIND'?b.lines.length===1&&m.count===1:!m.base)&&Array.isArray(e.products)&&e.products.length>=1&&e.products.length<=16);
@@ -154,7 +176,11 @@ function trail(lines,origin,observe){
     if(['SWITCH','FEED','REJOIN','RESUME_MILL','RESUME_CRUSH','RESUME_SAW','RESUME_TUNNEL','RESUME_BASIN'].includes(e.action)){
       assert.equal(m.base,0);report[e.action==='SWITCH'?'switches':e.action==='FEED'?'feeds':'rejoined']++;
     }else{
-      const divert=e.action==='DIVERT';
+      const draw=e.action==='DRAW_IE'||e.action==='DRAW_CREATE',divert=draw||e.action==='DIVERT';
+      if(draw){
+        assert(m.count<=64&&(e.action!=='DRAW_IE'||m.count===1)&&equipment.has(b.location));
+        next.transit=false;next.routed=true;
+      }
       if(divert)assert(!b.plain&&b.lines.length===1);
       else assert(!b.plain&&typeof e.product==='string'&&e.product.length<=160&&e.product!=='minecraft:air'
         &&/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(e.product),'无效加工凭据');
@@ -166,7 +192,8 @@ function trail(lines,origin,observe){
         const out=key(child);assert(!lines.has(out));
         source.remaining=m.base;lines.set(out,child);next.lines=[out];report.split++;
       }else if(!divert)for(const line of b.lines)lines.get(line).item=e.product;
-      if(divert)report.diverted++;
+      if(draw)report[e.action==='DRAW_IE'?'ieDraws':'createDraws']++;
+      else if(divert)report.diverted++;
       else{report.processed++;report.products[e.product]=(report.products[e.product]||0)+m.count;}
     }
     if(!m.base)unbind(b);
@@ -210,12 +237,30 @@ function trail(lines,origin,observe){
       return {origin,root,item:original,personal,value36};
     });
   }
+  function drain(e){
+    assert(pos(e.ordinary)&&e.ordinary<64&&Array.isArray(e.loads)&&e.loads.length&&e.loads.length<=64);
+    let last=0,total=e.ordinary,first=null;
+    const parts=[],prices=[],sources=[],proof=[];
+    for(const id of e.loads){
+      const load=loads.get(id);
+      assert(pos(id)&&id>last&&load,'缺失、乱序或重复转运收据');last=id;
+      first??=load;assert(first.item===load.item&&first.host===load.host);
+      total+=load.event.amount;
+      parts.push(...load.parts);prices.push(...load.prices);sources.push(...load.sources);
+      for(const p of load.parts)proof.push(load.event);
+    }
+    assert(total<=64&&key(parts[0])===key(e));
+    assert.deepEqual(e.intake,{host:first.host,before:total,left:0,increase:total});
+    for(const id of e.loads){loads.delete(id);handoffs.delete(id)}
+    report.drained+=total-e.ordinary;report.ordinaryDrained+=e.ordinary;
+    observe?.(e,parts.map(key),parts,null,prices,null,null,sources,proof);
+  }
   function forward(e){
     const m=e.motion,g=handoffs.get(m.from),k=key(e);
     assert(pos(m.from)&&g&&g.lines[0]===k&&!bundles.has(g.id)&&!byLine.has(k),'缺失或重复使用漏斗收据');
     assert.deepEqual(m,{from:m.from,into:0,count:1,base:0,host:g.host});
     assert.deepEqual(e.intake,{host:g.host,before:1,left:0,increase:1});
-    handoffs.delete(m.from);
+    handoffs.delete(m.from);loads.delete(m.from);
     report.hopper--;
     if(e.action==='DISPATCH'){
       const line=lines.get(k);
@@ -233,8 +278,7 @@ function trail(lines,origin,observe){
     if(!g){assert(review&&!Object.hasOwn(e,'parts'));return [e]}
     assert(g.lines[0]===key(e)&&(review||!!g.transit===(e.action==='BELT_FUNNEL'||e.action==='SPOUT'||e.action==='PULL'||e.action==='COLLECT')));
     if(e.action==='SPOUT')assert(!g.plain&&g.lines.length===1&&e.intake&&['MIX','RESUME_BASIN'].includes(g.location));
-    if(e.action==='PULL')assert(!g.plain&&e.intake&&e.amount===1&&['BASIN','MIX','MILL','GRIND','STACK_GRIND','FEED',
-      'SAW','CRUSH','YIELD','RESUME_BASIN','RESUME_MILL','RESUME_CRUSH','RESUME_SAW'].includes(g.location));
+    if(e.action==='PULL')assert(!g.plain&&e.intake&&e.amount===1&&equipment.has(g.location));
     if(e.action==='COLLECT'){assert(!g.plain&&e.intake?.left===0);report.collected+=e.amount}
     const tracked=size(g)-g.plain,head=lines.get(key(e));
     assert(review||e.amount<=tracked&&(e.amount===tracked||!g.plain&&g.lines.every(k=>
@@ -261,7 +305,12 @@ function trail(lines,origin,observe){
     if(parts.length>1)assert.deepEqual(e.parts,parts,'实体拆分凭据不符');
     else assert(!Object.hasOwn(e,'parts'));
     if(e.action==='HOPPER'&&!g.plain&&tracked===1&&g.lines.length===1)handoffs.set(eventId,{...g,paid:cost(head,1),sources:origins(head,1)});
-    if(!review&&e.intake)observe?.(e,parts.map(key),parts,null,parts.map(p=>cost(lines.get(key(p)),p.amount)),null,null,parts.map(p=>origins(lines.get(key(p)),p.amount)));
+    if(!review&&e.intake){
+      const prices=parts.map(p=>cost(lines.get(key(p)),p.amount)),sources=parts.map(p=>origins(lines.get(key(p)),p.amount));
+      if((e.action==='HOPPER'||e.action==='PULL')&&!g.plain&&e.amount<=64)
+        loads.set(eventId,{item:head.item,host:g.host,event:e,parts,prices,sources});
+      observe?.(e,parts.map(key),parts,null,prices,null,null,sources);
+    }
     if(e.action==='PICKUP'||e.action==='COLLECT')report.pickupByDimension[g.host]=(report.pickupByDimension[g.host]||0)+e.amount;
     if(!review&&e.action!=='PICKUP'&&e.action!=='COLLECT')
       report.deviceByDimension[g.host]=(report.deviceByDimension[g.host]||0)+e.amount;
@@ -272,6 +321,6 @@ function trail(lines,origin,observe){
     report.inTransit=[...bundles.values()].filter(g=>g.transit).length;
     report.openStacks=bundles.size-report.inTransit;return report;
   }
-  return {drop,move,change,release,forward,finish,report,origins};
+  return {drop,move,change,release,forward,drain,finish,report,origins};
 }
 module.exports={trail,key,cost,share,divide};

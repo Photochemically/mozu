@@ -15,7 +15,7 @@ import static dev.expedition.bridge.content.wda.RewardReceipts.Action.*;
 /** Reads existing entities only. Never spawns, inserts, force-loads or cancels. */
 public final class GroundSensors {
     private record Pair(Ground dst,Ground src,ItemEntity other,int base,int count){}
-    private record Intake(Ground ground,Container box,ItemStack sample,int before,int count,Action action){}
+    private record Intake(Ground ground,Container box,ItemStack sample,int before,int count,Action action,HopperLots.View slots){}
     private final Map<ItemEntity,Pair> pairs=new IdentityHashMap<>();
     private final Map<ItemEntity,Intake> intakes=new IdentityHashMap<>();
     void clear(){pairs.clear();intakes.clear();}
@@ -104,7 +104,8 @@ public final class GroundSensors {
             var action=device(l,c);
             if(action==null)return; // do not read slots in unopened loot containers
             var sample=item.getItem().copy();
-            d.sensors.intakes.put(item,new Intake(g,c,sample,NativeTransfers.count(c,sample),sample.getCount(),action));
+            d.sensors.intakes.put(item,new Intake(g,c,sample,NativeTransfers.count(c,sample),sample.getCount(),action,
+                    c instanceof HopperBlockEntity h?new HopperLots.View(h):null));
         }catch(RuntimeException|LinkageError bad){reject(d,l,g,null);skipped(d);}
     }
     public static void collected(Container c,ItemEntity item,boolean removed){
@@ -123,7 +124,10 @@ public final class GroundSensors {
             if(n>0){
                 r.withdraw(p.ground,new GroundTrail.Intake(host(l),p.count,left,n),p.action,null,l.getGameTime());
                 d.rewardChanged();
-                if(p.box instanceof HopperBlockEntity hopper)d.freight.remember(l,hopper,r,p.ground);
+                if(p.box instanceof HopperBlockEntity hopper){
+                    d.freight.lots.arrive(hopper,p.slots,r,p.ground,n);
+                    d.freight.remember(l,hopper,r,p.ground);
+                }
             }
         }catch(RuntimeException|LinkageError bad){reject(d,l,p.ground,null);skipped(d);}
     }

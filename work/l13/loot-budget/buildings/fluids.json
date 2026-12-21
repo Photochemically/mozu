@@ -1,0 +1,1621 @@
+{
+  "version": 1,
+  "scope": "material-only",
+  "runtimeBilling": false,
+  "scale": 36,
+  "locked": {
+    "create": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+    "immersiveengineering": "061dd0e8e066dc39277736d5607a47a18fee4aff428de3363882f96e5c405aaa"
+  },
+  "bucket": {
+    "sizeMb": 1000,
+    "empty36": 72,
+    "net36": {
+      "minecraft:water": 0,
+      "minecraft:lava": 36
+    }
+  },
+  "routes": [
+    {
+      "id": "create:compacting/andesite_from_flint",
+      "inputs": [
+        {
+          "item": "minecraft:flint",
+          "count": 1,
+          "value36": 18
+        },
+        {
+          "item": "minecraft:flint",
+          "count": 1,
+          "value36": 18
+        },
+        {
+          "item": "minecraft:gravel",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:lava",
+          "mb": 100,
+          "value36": 3.6
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:andesite",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "minecraft:gravel"
+      ],
+      "knownInputs36": 39.6,
+      "total36": null
+    },
+    {
+      "id": "create:compacting/chocolate",
+      "inputs": [
+        {
+          "fluid": "create:chocolate",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:bar_of_chocolate",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "create:chocolate"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:compacting/diorite_from_flint",
+      "inputs": [
+        {
+          "item": "minecraft:flint",
+          "count": 1,
+          "value36": 18
+        },
+        {
+          "item": "minecraft:flint",
+          "count": 1,
+          "value36": 18
+        },
+        {
+          "item": "minecraft:calcite",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:lava",
+          "mb": 100,
+          "value36": 3.6
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:diorite",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "minecraft:calcite"
+      ],
+      "knownInputs36": 39.6,
+      "total36": null
+    },
+    {
+      "id": "create:compacting/granite_from_flint",
+      "inputs": [
+        {
+          "item": "minecraft:flint",
+          "count": 1,
+          "value36": 18
+        },
+        {
+          "item": "minecraft:flint",
+          "count": 1,
+          "value36": 18
+        },
+        {
+          "item": "minecraft:red_sand",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:lava",
+          "mb": 100,
+          "value36": 3.6
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:granite",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "minecraft:red_sand"
+      ],
+      "knownInputs36": 39.6,
+      "total36": null
+    },
+    {
+      "id": "create:compacting/honey",
+      "inputs": [
+        {
+          "fluid": "#forge:honey",
+          "mb": 1000,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:honey_block",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "#forge:honey"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:emptying/builders_tea",
+      "inputs": [
+        {
+          "item": "create:builders_tea",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:glass_bottle",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "create:tea",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "create:builders_tea"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:emptying/honey_bottle",
+      "inputs": [
+        {
+          "item": "minecraft:honey_bottle",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:glass_bottle",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "create:honey",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "minecraft:honey_bottle"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:filling/blaze_cake",
+      "inputs": [
+        {
+          "item": "create:blaze_cake_base",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:lava",
+          "mb": 250,
+          "value36": 9
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:blaze_cake",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "create:blaze_cake_base"
+      ],
+      "knownInputs36": 9,
+      "total36": null
+    },
+    {
+      "id": "create:filling/builders_tea",
+      "inputs": [
+        {
+          "item": "minecraft:glass_bottle",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "create:tea",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:builders_tea",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "minecraft:glass_bottle",
+        "create:tea"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:filling/chocolate_glazed_berries",
+      "inputs": [
+        {
+          "item": "minecraft:sweet_berries",
+          "count": 1,
+          "value36": 18
+        },
+        {
+          "fluid": "create:chocolate",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:chocolate_glazed_berries",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "create:chocolate"
+      ],
+      "knownInputs36": 18,
+      "total36": null
+    },
+    {
+      "id": "create:filling/compat/immersiveengineering/treated_wood_in_spout",
+      "inputs": [
+        {
+          "item": "#minecraft:planks",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "#forge:creosote",
+          "mb": 125,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "immersiveengineering:treated_wood_horizontal",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "#minecraft:planks",
+        "#forge:creosote"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:filling/glowstone",
+      "inputs": [
+        {
+          "item": "create:cinder_flour",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "create:potion",
+          "mb": 25,
+          "nbt": {
+            "Bottle": "REGULAR",
+            "Potion": "minecraft:night_vision"
+          },
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:glowstone_dust",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "create:cinder_flour",
+        "create:potion"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:filling/grass_block",
+      "inputs": [
+        {
+          "item": "minecraft:dirt",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:water",
+          "mb": 500,
+          "value36": 0
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:grass_block",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "minecraft:dirt"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:filling/gunpowder",
+      "inputs": [
+        {
+          "item": "create:cinder_flour",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "create:potion",
+          "mb": 25,
+          "nbt": {
+            "Bottle": "REGULAR",
+            "Potion": "minecraft:harming"
+          },
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:gunpowder",
+          "count": 1,
+          "value36": 72
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "create:cinder_flour",
+        "create:potion"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:filling/honey_bottle",
+      "inputs": [
+        {
+          "item": "minecraft:glass_bottle",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "#forge:honey",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:honey_bottle",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "minecraft:glass_bottle",
+        "#forge:honey"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:filling/honeyed_apple",
+      "inputs": [
+        {
+          "item": "minecraft:apple",
+          "count": 1,
+          "value36": 18
+        },
+        {
+          "fluid": "#forge:honey",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:honeyed_apple",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "#forge:honey"
+      ],
+      "knownInputs36": 18,
+      "total36": null
+    },
+    {
+      "id": "create:filling/redstone",
+      "inputs": [
+        {
+          "item": "create:cinder_flour",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "create:potion",
+          "mb": 25,
+          "nbt": {
+            "Bottle": "REGULAR",
+            "Potion": "minecraft:strength"
+          },
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:redstone",
+          "count": 1,
+          "value36": 108
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "create:cinder_flour",
+        "create:potion"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:filling/sweet_roll",
+      "inputs": [
+        {
+          "item": "minecraft:bread",
+          "count": 1,
+          "value36": 36
+        },
+        {
+          "fluid": "#forge:milk",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:sweet_roll",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "#forge:milk"
+      ],
+      "knownInputs36": 36,
+      "total36": null
+    },
+    {
+      "id": "create:mixing/cardboard_pulp",
+      "inputs": [
+        {
+          "item": "#create:pulpifiable",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "item": "#create:pulpifiable",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "item": "#create:pulpifiable",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "item": "#create:pulpifiable",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:water",
+          "mb": 250,
+          "value36": 0
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:pulp",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "#create:pulpifiable",
+        "#create:pulpifiable",
+        "#create:pulpifiable",
+        "#create:pulpifiable"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:mixing/chocolate",
+      "inputs": [
+        {
+          "item": "minecraft:sugar",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "item": "minecraft:cocoa_beans",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "#forge:milk",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "create:chocolate",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "heat": "heated",
+      "deterministic": true,
+      "missing": [
+        "minecraft:sugar",
+        "minecraft:cocoa_beans",
+        "#forge:milk"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:mixing/chocolate_melting",
+      "inputs": [
+        {
+          "item": "create:bar_of_chocolate",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "create:chocolate",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "heat": "heated",
+      "deterministic": true,
+      "missing": [
+        "create:bar_of_chocolate"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:mixing/dough_by_mixing",
+      "inputs": [
+        {
+          "item": "#forge:flour/wheat",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:water",
+          "mb": 1000,
+          "value36": 0
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:dough",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "#forge:flour/wheat"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:mixing/honey",
+      "inputs": [
+        {
+          "item": "minecraft:honey_block",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "create:honey",
+          "mb": 1000,
+          "value36": null
+        }
+      ],
+      "heat": "heated",
+      "deterministic": true,
+      "missing": [
+        "minecraft:honey_block"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:mixing/lava_from_cobble",
+      "inputs": [
+        {
+          "item": "#forge:cobblestone",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "minecraft:lava",
+          "mb": 50,
+          "value36": 1.8
+        }
+      ],
+      "heat": "superheated",
+      "deterministic": true,
+      "missing": [
+        "#forge:cobblestone"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:mixing/mud_by_mixing",
+      "inputs": [
+        {
+          "item": "#minecraft:convertable_to_mud",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:water",
+          "mb": 250,
+          "value36": 0
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:mud",
+          "count": 1,
+          "value36": null
+        }
+      ],
+      "heat": null,
+      "deterministic": true,
+      "missing": [
+        "#minecraft:convertable_to_mud"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    },
+    {
+      "id": "create:mixing/tea",
+      "inputs": [
+        {
+          "item": "#minecraft:leaves",
+          "count": 1,
+          "value36": null
+        },
+        {
+          "fluid": "minecraft:water",
+          "mb": 250,
+          "value36": 0
+        },
+        {
+          "fluid": "#forge:milk",
+          "mb": 250,
+          "value36": null
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "create:tea",
+          "mb": 500,
+          "value36": null
+        }
+      ],
+      "heat": "heated",
+      "deterministic": true,
+      "missing": [
+        "#minecraft:leaves",
+        "#forge:milk"
+      ],
+      "knownInputs36": 0,
+      "total36": null
+    }
+  ],
+  "excluded": [
+    "create:emptying/compat/alexsmobs/lava_bottle",
+    "create:emptying/compat/farmersdelight/milk_bottle",
+    "create:emptying/compat/neapolitan/milk_bottle",
+    "create:filling/compat/aether/aether_grass_block",
+    "create:filling/compat/alexsmobs/lava_bottle",
+    "create:filling/compat/biomeswevegone/lush_grass_block",
+    "create:filling/compat/farmersdelight/milk_bottle",
+    "create:filling/compat/neapolitan/milk_bottle",
+    "create:filling/compat/regions_unexplored/peat_grass_block",
+    "create:filling/compat/regions_unexplored/silt_grass_block",
+    "create:filling/compat/vampirism/cursed_grass",
+    "create:mixing/compat/ae2/fluix_crystal",
+    "create:mixing/compat/regions_unexplored/peat_mud",
+    "create:mixing/compat/regions_unexplored/silt_mud"
+  ],
+  "extract": [
+    {
+      "id": "immersiveengineering:fermenter/apple",
+      "fluid": "immersiveengineering:ethanol",
+      "mb": 80,
+      "input": {
+        "item": "minecraft:apple",
+        "count": 1,
+        "value36": 18
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": 18,
+      "perBucket36": 225
+    },
+    {
+      "id": "immersiveengineering:fermenter/beetroot",
+      "fluid": "immersiveengineering:ethanol",
+      "mb": 40,
+      "input": {
+        "item": "#forge:crops/beetroot",
+        "count": 1,
+        "value36": null
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": null,
+      "perBucket36": null
+    },
+    {
+      "id": "immersiveengineering:fermenter/glow_berries",
+      "fluid": "immersiveengineering:ethanol",
+      "mb": 100,
+      "input": {
+        "item": "minecraft:glow_berries",
+        "count": 1,
+        "value36": 18
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": 18,
+      "perBucket36": 180
+    },
+    {
+      "id": "immersiveengineering:fermenter/honey",
+      "fluid": "immersiveengineering:ethanol",
+      "mb": 250,
+      "input": {
+        "item": "minecraft:honey_bottle",
+        "count": 1,
+        "value36": null
+      },
+      "returns": {
+        "item": "minecraft:glass_bottle",
+        "count": 1,
+        "value36": null
+      },
+      "energy": 6400,
+      "input36": null,
+      "perBucket36": null
+    },
+    {
+      "id": "immersiveengineering:fermenter/melon_slice",
+      "fluid": "immersiveengineering:ethanol",
+      "mb": 20,
+      "input": {
+        "item": "minecraft:melon_slice",
+        "count": 1,
+        "value36": null
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": null,
+      "perBucket36": null
+    },
+    {
+      "id": "immersiveengineering:fermenter/potato",
+      "fluid": "immersiveengineering:ethanol",
+      "mb": 80,
+      "input": {
+        "item": "#forge:crops/potato",
+        "count": 1,
+        "value36": null
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": null,
+      "perBucket36": null
+    },
+    {
+      "id": "immersiveengineering:fermenter/sugar_cane",
+      "fluid": "immersiveengineering:ethanol",
+      "mb": 80,
+      "input": {
+        "item": "minecraft:sugar_cane",
+        "count": 1,
+        "value36": null
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": null,
+      "perBucket36": null
+    },
+    {
+      "id": "immersiveengineering:fermenter/sweet_berries",
+      "fluid": "immersiveengineering:ethanol",
+      "mb": 50,
+      "input": {
+        "item": "minecraft:sweet_berries",
+        "count": 1,
+        "value36": 18
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": 18,
+      "perBucket36": 360
+    },
+    {
+      "id": "immersiveengineering:squeezer/beetroot_seeds",
+      "fluid": "immersiveengineering:plantoil",
+      "mb": 60,
+      "input": {
+        "item": "minecraft:beetroot_seeds",
+        "count": 1,
+        "value36": 36
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": 36,
+      "perBucket36": 600
+    },
+    {
+      "id": "immersiveengineering:squeezer/hemp_seeds",
+      "fluid": "immersiveengineering:plantoil",
+      "mb": 120,
+      "input": {
+        "item": "immersiveengineering:seed",
+        "count": 1,
+        "value36": null
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": null,
+      "perBucket36": null
+    },
+    {
+      "id": "immersiveengineering:squeezer/melon_seeds",
+      "fluid": "immersiveengineering:plantoil",
+      "mb": 20,
+      "input": {
+        "item": "minecraft:melon_seeds",
+        "count": 1,
+        "value36": 36
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": 36,
+      "perBucket36": 1800
+    },
+    {
+      "id": "immersiveengineering:squeezer/pumpkin_seeds",
+      "fluid": "immersiveengineering:plantoil",
+      "mb": 40,
+      "input": {
+        "item": "minecraft:pumpkin_seeds",
+        "count": 1,
+        "value36": 36
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": 36,
+      "perBucket36": 900
+    },
+    {
+      "id": "immersiveengineering:squeezer/wheat_seeds",
+      "fluid": "immersiveengineering:plantoil",
+      "mb": 80,
+      "input": {
+        "item": "minecraft:wheat_seeds",
+        "count": 1,
+        "value36": 9
+      },
+      "returns": null,
+      "energy": 6400,
+      "input36": 9,
+      "perBucket36": 112.5
+    }
+  ],
+  "unknown": [
+    "immersiveengineering:fermenter/beetroot",
+    "immersiveengineering:fermenter/honey",
+    "immersiveengineering:fermenter/melon_slice",
+    "immersiveengineering:fermenter/potato",
+    "immersiveengineering:fermenter/sugar_cane",
+    "immersiveengineering:squeezer/hemp_seeds"
+  ],
+  "refinery": [
+    {
+      "id": "immersiveengineering:refinery/acetaldehyde",
+      "data": {
+        "type": "immersiveengineering:refinery",
+        "catalyst": {
+          "tag": "forge:plates/silver"
+        },
+        "energy": 120,
+        "input0": {
+          "amount": 8,
+          "tag": "forge:ethanol"
+        },
+        "result": {
+          "amount": 8,
+          "fluid": "immersiveengineering:acetaldehyde"
+        }
+      }
+    },
+    {
+      "id": "immersiveengineering:refinery/biodiesel",
+      "data": {
+        "type": "immersiveengineering:refinery",
+        "catalyst": {
+          "tag": "forge:dusts/saltpeter"
+        },
+        "energy": 80,
+        "input0": {
+          "amount": 8,
+          "tag": "forge:plantoil"
+        },
+        "input1": {
+          "amount": 8,
+          "tag": "forge:ethanol"
+        },
+        "result": {
+          "amount": 16,
+          "fluid": "immersiveengineering:biodiesel"
+        }
+      }
+    },
+    {
+      "id": "immersiveengineering:refinery/resin",
+      "data": {
+        "type": "immersiveengineering:refinery",
+        "energy": 240,
+        "input0": {
+          "amount": 12,
+          "tag": "forge:acetaldehyde"
+        },
+        "input1": {
+          "amount": 8,
+          "tag": "forge:creosote"
+        },
+        "result": {
+          "amount": 8,
+          "fluid": "immersiveengineering:phenolic_resin"
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "oil": "immersiveengineering:squeezer/beetroot_seeds",
+      "ethanol": "immersiveengineering:fermenter/apple",
+      "oilRuns": 4,
+      "ethanolRuns": 3,
+      "runs": 30,
+      "mb": 480,
+      "input36": 198,
+      "perBucket36": 412.5,
+      "energy": 47200
+    },
+    {
+      "oil": "immersiveengineering:squeezer/beetroot_seeds",
+      "ethanol": "immersiveengineering:fermenter/beetroot",
+      "oilRuns": 2,
+      "ethanolRuns": 3,
+      "runs": 15,
+      "mb": 240,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 33200
+    },
+    {
+      "oil": "immersiveengineering:squeezer/beetroot_seeds",
+      "ethanol": "immersiveengineering:fermenter/glow_berries",
+      "oilRuns": 10,
+      "ethanolRuns": 6,
+      "runs": 75,
+      "mb": 1200,
+      "input36": 468,
+      "perBucket36": 390,
+      "energy": 108400
+    },
+    {
+      "oil": "immersiveengineering:squeezer/beetroot_seeds",
+      "ethanol": "immersiveengineering:fermenter/honey",
+      "oilRuns": 50,
+      "ethanolRuns": 12,
+      "runs": 375,
+      "mb": 6000,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 426800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/beetroot_seeds",
+      "ethanol": "immersiveengineering:fermenter/melon_slice",
+      "oilRuns": 2,
+      "ethanolRuns": 6,
+      "runs": 15,
+      "mb": 240,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 52400
+    },
+    {
+      "oil": "immersiveengineering:squeezer/beetroot_seeds",
+      "ethanol": "immersiveengineering:fermenter/potato",
+      "oilRuns": 4,
+      "ethanolRuns": 3,
+      "runs": 30,
+      "mb": 480,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 47200
+    },
+    {
+      "oil": "immersiveengineering:squeezer/beetroot_seeds",
+      "ethanol": "immersiveengineering:fermenter/sugar_cane",
+      "oilRuns": 4,
+      "ethanolRuns": 3,
+      "runs": 30,
+      "mb": 480,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 47200
+    },
+    {
+      "oil": "immersiveengineering:squeezer/beetroot_seeds",
+      "ethanol": "immersiveengineering:fermenter/sweet_berries",
+      "oilRuns": 10,
+      "ethanolRuns": 12,
+      "runs": 75,
+      "mb": 1200,
+      "input36": 576,
+      "perBucket36": 480,
+      "energy": 146800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/hemp_seeds",
+      "ethanol": "immersiveengineering:fermenter/apple",
+      "oilRuns": 2,
+      "ethanolRuns": 3,
+      "runs": 30,
+      "mb": 480,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 34400
+    },
+    {
+      "oil": "immersiveengineering:squeezer/hemp_seeds",
+      "ethanol": "immersiveengineering:fermenter/beetroot",
+      "oilRuns": 1,
+      "ethanolRuns": 3,
+      "runs": 15,
+      "mb": 240,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 26800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/hemp_seeds",
+      "ethanol": "immersiveengineering:fermenter/glow_berries",
+      "oilRuns": 5,
+      "ethanolRuns": 6,
+      "runs": 75,
+      "mb": 1200,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 76400
+    },
+    {
+      "oil": "immersiveengineering:squeezer/hemp_seeds",
+      "ethanol": "immersiveengineering:fermenter/honey",
+      "oilRuns": 25,
+      "ethanolRuns": 12,
+      "runs": 375,
+      "mb": 6000,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 266800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/hemp_seeds",
+      "ethanol": "immersiveengineering:fermenter/melon_slice",
+      "oilRuns": 1,
+      "ethanolRuns": 6,
+      "runs": 15,
+      "mb": 240,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 46000
+    },
+    {
+      "oil": "immersiveengineering:squeezer/hemp_seeds",
+      "ethanol": "immersiveengineering:fermenter/potato",
+      "oilRuns": 2,
+      "ethanolRuns": 3,
+      "runs": 30,
+      "mb": 480,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 34400
+    },
+    {
+      "oil": "immersiveengineering:squeezer/hemp_seeds",
+      "ethanol": "immersiveengineering:fermenter/sugar_cane",
+      "oilRuns": 2,
+      "ethanolRuns": 3,
+      "runs": 30,
+      "mb": 480,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 34400
+    },
+    {
+      "oil": "immersiveengineering:squeezer/hemp_seeds",
+      "ethanol": "immersiveengineering:fermenter/sweet_berries",
+      "oilRuns": 5,
+      "ethanolRuns": 12,
+      "runs": 75,
+      "mb": 1200,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 114800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/melon_seeds",
+      "ethanol": "immersiveengineering:fermenter/apple",
+      "oilRuns": 4,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": 162,
+      "perBucket36": 1012.5,
+      "energy": 32800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/melon_seeds",
+      "ethanol": "immersiveengineering:fermenter/beetroot",
+      "oilRuns": 2,
+      "ethanolRuns": 1,
+      "runs": 5,
+      "mb": 80,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 19600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/melon_seeds",
+      "ethanol": "immersiveengineering:fermenter/glow_berries",
+      "oilRuns": 10,
+      "ethanolRuns": 2,
+      "runs": 25,
+      "mb": 400,
+      "input36": 396,
+      "perBucket36": 990,
+      "energy": 78800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/melon_seeds",
+      "ethanol": "immersiveengineering:fermenter/honey",
+      "oilRuns": 50,
+      "ethanolRuns": 4,
+      "runs": 125,
+      "mb": 2000,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 355600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/melon_seeds",
+      "ethanol": "immersiveengineering:fermenter/melon_slice",
+      "oilRuns": 2,
+      "ethanolRuns": 2,
+      "runs": 5,
+      "mb": 80,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 26000
+    },
+    {
+      "oil": "immersiveengineering:squeezer/melon_seeds",
+      "ethanol": "immersiveengineering:fermenter/potato",
+      "oilRuns": 4,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 32800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/melon_seeds",
+      "ethanol": "immersiveengineering:fermenter/sugar_cane",
+      "oilRuns": 4,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 32800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/melon_seeds",
+      "ethanol": "immersiveengineering:fermenter/sweet_berries",
+      "oilRuns": 10,
+      "ethanolRuns": 4,
+      "runs": 25,
+      "mb": 400,
+      "input36": 432,
+      "perBucket36": 1080,
+      "energy": 91600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/pumpkin_seeds",
+      "ethanol": "immersiveengineering:fermenter/apple",
+      "oilRuns": 2,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": 90,
+      "perBucket36": 562.5,
+      "energy": 20000
+    },
+    {
+      "oil": "immersiveengineering:squeezer/pumpkin_seeds",
+      "ethanol": "immersiveengineering:fermenter/beetroot",
+      "oilRuns": 1,
+      "ethanolRuns": 1,
+      "runs": 5,
+      "mb": 80,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 13200
+    },
+    {
+      "oil": "immersiveengineering:squeezer/pumpkin_seeds",
+      "ethanol": "immersiveengineering:fermenter/glow_berries",
+      "oilRuns": 5,
+      "ethanolRuns": 2,
+      "runs": 25,
+      "mb": 400,
+      "input36": 216,
+      "perBucket36": 540,
+      "energy": 46800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/pumpkin_seeds",
+      "ethanol": "immersiveengineering:fermenter/honey",
+      "oilRuns": 25,
+      "ethanolRuns": 4,
+      "runs": 125,
+      "mb": 2000,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 195600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/pumpkin_seeds",
+      "ethanol": "immersiveengineering:fermenter/melon_slice",
+      "oilRuns": 1,
+      "ethanolRuns": 2,
+      "runs": 5,
+      "mb": 80,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 19600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/pumpkin_seeds",
+      "ethanol": "immersiveengineering:fermenter/potato",
+      "oilRuns": 2,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 20000
+    },
+    {
+      "oil": "immersiveengineering:squeezer/pumpkin_seeds",
+      "ethanol": "immersiveengineering:fermenter/sugar_cane",
+      "oilRuns": 2,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 20000
+    },
+    {
+      "oil": "immersiveengineering:squeezer/pumpkin_seeds",
+      "ethanol": "immersiveengineering:fermenter/sweet_berries",
+      "oilRuns": 5,
+      "ethanolRuns": 4,
+      "runs": 25,
+      "mb": 400,
+      "input36": 252,
+      "perBucket36": 630,
+      "energy": 59600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/wheat_seeds",
+      "ethanol": "immersiveengineering:fermenter/apple",
+      "oilRuns": 1,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": 27,
+      "perBucket36": 168.75,
+      "energy": 13600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/wheat_seeds",
+      "ethanol": "immersiveengineering:fermenter/beetroot",
+      "oilRuns": 1,
+      "ethanolRuns": 2,
+      "runs": 10,
+      "mb": 160,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 20000
+    },
+    {
+      "oil": "immersiveengineering:squeezer/wheat_seeds",
+      "ethanol": "immersiveengineering:fermenter/glow_berries",
+      "oilRuns": 5,
+      "ethanolRuns": 4,
+      "runs": 50,
+      "mb": 800,
+      "input36": 117,
+      "perBucket36": 146.25,
+      "energy": 61600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/wheat_seeds",
+      "ethanol": "immersiveengineering:fermenter/honey",
+      "oilRuns": 25,
+      "ethanolRuns": 8,
+      "runs": 250,
+      "mb": 4000,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 231200
+    },
+    {
+      "oil": "immersiveengineering:squeezer/wheat_seeds",
+      "ethanol": "immersiveengineering:fermenter/melon_slice",
+      "oilRuns": 1,
+      "ethanolRuns": 4,
+      "runs": 10,
+      "mb": 160,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 32800
+    },
+    {
+      "oil": "immersiveengineering:squeezer/wheat_seeds",
+      "ethanol": "immersiveengineering:fermenter/potato",
+      "oilRuns": 1,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 13600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/wheat_seeds",
+      "ethanol": "immersiveengineering:fermenter/sugar_cane",
+      "oilRuns": 1,
+      "ethanolRuns": 1,
+      "runs": 10,
+      "mb": 160,
+      "input36": null,
+      "perBucket36": null,
+      "energy": 13600
+    },
+    {
+      "oil": "immersiveengineering:squeezer/wheat_seeds",
+      "ethanol": "immersiveengineering:fermenter/sweet_berries",
+      "oilRuns": 5,
+      "ethanolRuns": 8,
+      "runs": 50,
+      "mb": 800,
+      "input36": 189,
+      "perBucket36": 236.25,
+      "energy": 87200
+    }
+  ],
+  "ovens": [
+    {
+      "id": "immersiveengineering:cokeoven/charcoal",
+      "data": {
+        "type": "immersiveengineering:coke_oven",
+        "creosote": 250,
+        "input": {
+          "tag": "minecraft:logs"
+        },
+        "result": {
+          "item": "minecraft:charcoal"
+        },
+        "time": 900
+      }
+    },
+    {
+      "id": "immersiveengineering:cokeoven/coke",
+      "data": {
+        "type": "immersiveengineering:coke_oven",
+        "creosote": 500,
+        "input": {
+          "item": "minecraft:coal"
+        },
+        "result": {
+          "tag": "forge:coal_coke"
+        },
+        "time": 1800
+      }
+    },
+    {
+      "id": "immersiveengineering:cokeoven/coke_block",
+      "data": {
+        "type": "immersiveengineering:coke_oven",
+        "creosote": 5000,
+        "input": {
+          "item": "minecraft:coal_block"
+        },
+        "result": {
+          "tag": "forge:storage_blocks/coal_coke"
+        },
+        "time": 16200
+      }
+    }
+  ],
+  "treatedWood": {
+    "oven": "immersiveengineering:cokeoven/coke",
+    "wood": "create:filling/compat/immersiveengineering/treated_wood_in_spout",
+    "planks": 4,
+    "mb": 125,
+    "oak36": 9,
+    "source36": 72,
+    "scenarios": [
+      {
+        "fraction": 0,
+        "held36": 72,
+        "creosote36": 0,
+        "perPlank36": 9
+      },
+      {
+        "fraction": 0.5,
+        "held36": 36,
+        "creosote36": 36,
+        "perPlank36": 18
+      },
+      {
+        "fraction": 1,
+        "held36": 0,
+        "creosote36": 72,
+        "perPlank36": 27
+      }
+    ]
+  },
+  "biodiesel": {
+    "priced": 12,
+    "unknown": 28,
+    "min36": 146.25,
+    "max36": 1080
+  }
+}

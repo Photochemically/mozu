@@ -141,9 +141,59 @@ public final class BalanceReceiptFixture {
         assertEquals(book.report(),again.rewards.receipts.report());
         Files.writeString(dir.resolve("split-reloaded.json"),export(again,loaded));
         basin(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
+        freight(dir,BuildingDiscovery.restore(again.checkpoint()),loaded,fixture.me);
         machines(dir,again,loaded,fixture.me,fixture.friend);
         guarded(dir,3);
         guarded(Files.createDirectories(dir.resolve("opening")),4);
+    }
+    // Two separate drops per dye. Join each pair before the first roll, then
+    // split the same finished stack three ways, with one full hopper proof.
+    private static void freight(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID me) throws IOException{
+        run.reconcile(ledger);run.resume();
+        var r=run.rewards.receipts;
+        String root="minecraft:archaeology/trail_ruins_common";
+        var inputs=new java.util.ArrayList<MixPlan.Debit>();
+        for(String item:java.util.List.of("minecraft:blue_dye","minecraft:white_dye")){
+            int slot=0;
+            for(int i=0;i<2;i++){
+                var data=java.util.List.of(new SideRewards.Line(item,1,SideRewards.base(root,item),false));
+                int p=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SELECTED,data,0,1,java.util.UUID.randomUUID()));
+                int sample=run.rewards.append(run,new SideRewards.Sample(root,SideRewards.Stage.SPAWNED,data,p,0,null));
+                var ref=new RewardReceipts.Ref(sample,0);
+                r.add(RewardReceiptTest.ground(ref,item,java.util.UUID.randomUUID()));
+                int id=r.size();
+                r.add(GroundTrailTest.travelBelt(ref,i==0?RewardReceipts.Action.BASIN:RewardReceipts.Action.JOIN,id,slot,1,i,null));
+                slot=i==0?id:r.size();
+            }
+            inputs.add(new MixPlan.Debit(slot,1));
+        }
+        int prior=0;
+        for(int round=0;round<2;round++){
+            var out=new YieldPlan(java.util.List.of(new YieldPlan.Output(GroundTrailTest.product("minecraft:light_blue_dye"),2)));
+            var mix=new MixPlan(inputs,out,java.util.List.of(prior));
+            int first=inputs.get(0).bundle();
+            prior=r.size()+1;
+            r.add(GroundTrailTest.travelBelt(r.trail.onBelt(first).ref(),RewardReceipts.Action.MIX,first,prior,1,1-round,mix.save()));
+        }
+        var ref=r.trail.onBelt(prior).ref();
+        var id=java.util.UUID.randomUUID();
+        r.add(new RewardReceipts.Event(ref,RewardReceipts.Action.DRAW_IE,0,230,null,id,null,
+                new GroundTrail.Motion(prior,r.size()+1,1,3,run.host)));
+        var pulled=r.ground(id);
+        r.withdraw(pulled,new GroundTrail.Intake(run.host,1,0,1),RewardReceipts.Action.HOPPER,null,231);
+        int load=r.size();
+        r.withdraw(r.trail.onBelt(prior),new GroundTrail.Intake(run.host,3,2,1),RewardReceipts.Action.PULL,null,232);
+        var manifest=new DrainPlan(java.util.List.of(load,r.size()),2);
+        r.add(new RewardReceipts.Event(pulled.ref(),RewardReceipts.Action.DRAIN,0,233,null,null,manifest.save(),null,
+                new GroundTrail.Intake(run.host,4,0,4)));
+        var other=java.util.UUID.randomUUID();
+        r.add(new RewardReceipts.Event(ref,RewardReceipts.Action.DRAW_CREATE,0,234,null,other,null,
+                new GroundTrail.Motion(prior,r.size()+1,2,0,run.host)));
+        r.withdraw(r.ground(other),new GroundTrail.Intake(run.host,2,0,2),RewardReceipts.Action.PICKUP,me,235);
+        Files.writeString(dir.resolve("freight-paid.json"),export(run,ledger));
+        run.pause();var reload=BuildingDiscovery.restore(run.checkpoint());reload.reconcile(ledger);
+        assertEquals(r.report(),reload.rewards.receipts.report());
+        Files.writeString(dir.resolve("freight-reloaded.json"),export(reload,ledger));
     }
     // Mirror the two shapeless rolls in the field protocol. No Create or world is booted here.
     private static void basin(Path dir,BuildingDiscovery run,ExteriorLedger ledger,java.util.UUID me) throws IOException {

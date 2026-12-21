@@ -24,6 +24,9 @@ public abstract class SawFeedPathMixin {
         expedition$delivery=null;
         if(sim||!Freight.sawCandidate(source,source.stack))return;
         BlockEntity tile=((DirectBeltInputBehaviour)(Object)this).blockEntity;
+        if(tile instanceof MillstoneBlockEntity mill){
+            BasinFreight.receiving(source,mill.inputInv);expedition$delivery=source;return;
+        }
         if(tile instanceof BasinFreight.Slots b){
             BasinFreight.receiving(source,b.expedition$inputs());expedition$delivery=source;return;
         }
@@ -37,7 +40,8 @@ public abstract class SawFeedPathMixin {
         var delivery=expedition$delivery;expedition$delivery=null;
         if(sim||source!=delivery||!ci.getReturnValue().isEmpty())return;
         BlockEntity tile=((DirectBeltInputBehaviour)(Object)this).blockEntity;
-        if(tile instanceof BasinFreight.Slots){BasinFreight.received(source,source.stack,tile);return;}
+        if(tile instanceof MillstoneBlockEntity mill){BasinFreight.received(source,source.stack,tile,mill.inputInv);return;}
+        if(tile instanceof BasinFreight.Slots b){BasinFreight.received(source,source.stack,tile,b.expedition$inputs());return;}
         var inv=expedition$buffer(tile);if(inv==null)return;
         for(int i=1;i<inv.getSlots();i++)if(!inv.getStackInSlot(i).isEmpty())return;
         Freight.sawAccepted(source,source.stack,tile,inv.getStackInSlot(0));
@@ -45,7 +49,6 @@ public abstract class SawFeedPathMixin {
     @Unique private static IItemHandler expedition$buffer(BlockEntity tile){
         if(tile instanceof SawBlockEntity saw)return saw.inventory;
         if(tile instanceof CrushingWheelControllerBlockEntity crusher)return crusher.inventory;
-        if(tile instanceof MillstoneBlockEntity mill)return mill.inputInv;
         return null;
     }
 }

@@ -358,3 +358,64 @@ test('搅拌盆侧出到下盆只转在途，二次加工保留原来的豁免�
   assert.equal(earned({actor:2,through:11,window:2}),360);
   assert.deepEqual([z.protected36,z.eligible36,z.outstanding],[100,1440,0]);
 });
+
+function slotChain(){
+  const f=input();
+  f.samples[1].items[0].unit36=900;
+  f.receipts=[drop(1),e(1,'BASIN',0,move(1,0,2,0,host)),drop(2),e(2,'JOIN',0,move(3,1,3,2,host)),
+    e(2,'DRAW_IE',0,{branch:4,...move(4,5,1,4,host)}),e(2,'HOPPER',1,{branch:5,...measure(host,1)}),
+    e(2,'PULL',1,{branch:4,...measure(host,4,3)}),
+    e(2,'DRAW_CREATE',0,{branch:4,...move(4,8,3,0,host)}),
+    e(2,'PICKUP',3,{actor:1,branch:4,...measure(host,3)}),
+    e(2,'DRAIN',0,{branch:5,ordinary:2,loads:[6,7],...measure(host,4)})];
+  return f;
+}
+test('同料异价入槽合堆，抽取与混装转运只记一次来源价值',()=>{
+  const f=slotChain(),r=replay(f).result,g=r.ground;
+  assert.deepEqual([g.joined,g.ieDraws,g.createDraws,g.drained,g.ordinaryDrained],[1,1,1,2,2]);
+  assert.equal(g.device36,1656);assert.equal(r.known36,2484);assert.equal(r.outstanding,0);
+  for(const [k,v] of Object.entries({'1/0':1440,'2/0':2700}))
+    assert.equal(r.attribution[k].device36+r.attribution[k].player36,v);
+  const {trace}=require('./route.cjs');
+  const p=trace(f,host,0,'DRAW_IE,DRAIN');
+  assert.equal(p.amount,1);assert.equal(p.value36,828);
+  assert.equal(trace(f,host,0,'DRAW_CREATE,DRAIN').amount,0);
+  assert.equal(trace(f,host,0,'DRAIN').amount,2);
+  assert.equal(trace(f,host,0,'HOPPER,DRAIN').amount,1);
+  assert.equal(trace(f,host,0,'PULL,DRAIN').amount,1);
+  assert.equal(trace(f,host,0,'DRAW_IE,HOPPER,DRAIN').amount,1);
+  assert.equal(trace(f,host,0,'DRAW_IE,PULL,DRAIN').amount,0);
+  assert.equal(trace(f,host,6,'HOPPER,DRAIN').amount,0);
+  assert.equal(trace(f,host,6,'PULL,DRAIN').amount,1);
+  assert.throws(()=>trace(f,host,0,'PULL,PICKUP'));
+  assert.equal(trace(f,host,0,'JOIN,DRAW_CREATE,PICKUP').amount,3);
+  assert.equal(trace(f,host,5,'DRAW_IE,DRAIN').amount,0);
+});
+test('拒绝伪造合堆、抽取、普通库存、维度或重复转运',()=>{
+  for(const mut of [
+    f=>f.samples[0].items[0].item='minecraft:coal',f=>f.samples[0].items[0].unit36=null,
+    f=>f.receipts[3].motion.base=1,f=>f.receipts[1].action='BELT',
+    f=>f.receipts[4].motion.host=end,f=>f.receipts[7].action='DRAW_IE',
+    f=>f.receipts[9].ordinary=1,f=>f.receipts[9].loads=[7,6],f=>f.receipts[9].loads=[6,6],
+    f=>f.receipts[9].intake.host=end,f=>f.receipts.push(f.receipts.at(-1)),
+    f=>f.receipts[9].branch=4,f=>f.receipts[9].amount=2]){
+    const f=slotChain();mut(f);assert.throws(()=>replay(f));
+  }
+});
+test('混装终点保留单次多行实收的分摊，旧漏斗凭据不能被再次转发',()=>{
+  const f=input();
+  f.receipts.push(e(1,'HOPPER',5,{...measure(nether,5),parts:[line(1,2),line(2,3)]}),
+    e(1,'DRAIN',0,{...measure(nether,6),ordinary:1,loads:[5]}));
+  const {trace}=require('./route.cjs');assert.equal(trace(f,host,0,'DRAIN').value36,3600);
+  const a=slotChain();
+  a.receipts.push(e(2,'DELIVER',0,{branch:5,...move(6,0,1,0,host),...measure(host,1)}));
+  assert.throws(()=>replay(a));
+});
+
+test('研磨机进料合并与搅拌盆互斥',()=>{
+  const f=slotChain();f.receipts[1].action='MILL';
+  assert.throws(()=>replay(f));
+  f.receipts[3].action='MILL_JOIN';
+  assert.equal(replay(f).result.ground.joined,1);
+  f.receipts[1].action='BASIN';assert.throws(()=>replay(f));
+});

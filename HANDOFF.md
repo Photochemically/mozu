@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-21 [B4 搅拌盆、分账与自动抽取](PROGRESS.md#b4-basin-20261221)已离线验证，尚未安装。下次按[两轮染料与侧出口](work/l13/loot-budget/buildings/REPORT.md#basin)及[研磨成品留槽与重载](work/l13/loot-budget/buildings/REPORT.md#machines)分批采样，一次启动合测。结果与[上一批的研磨、粉碎](PROGRESS.md#b4-machines-20261221)分开记录。
+2026-12-21 [B4 同料合堆、漏斗转运与抽取](PROGRESS.md#b4-slot-flow-20261221)已离线验证，尚未安装。[新对照](work/l13/loot-budget/buildings/REPORT.md#slot-flow)与[上批搅拌盆](work/l13/loot-budget/buildings/REPORT.md#basin)、[研磨和粉碎](work/l13/loot-budget/buildings/REPORT.md#machines)安排同一次启动。流体仅试算，正式开关不变。
 
 2026-12-21 [B4 黄铜隧道、机械锯和停带恢复](PROGRESS.md#b4-split-20261221)已离线验证。按[隔离世界四份快照](work/l13/loot-budget/buildings/REPORT.md#split)安排下一次低频合测，专用配方未安装。
 

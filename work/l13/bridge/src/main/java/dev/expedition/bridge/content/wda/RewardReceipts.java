@@ -10,7 +10,7 @@ final class RewardReceipts {
     static final int MAX=4096;
     enum Action { STORE, FULL, DROP, PICKUP, REVIEW, REFUSED, MERGE, TRAVEL, HOPPER, CART, BELT, EJECT, FUNNEL, ENGINEERING, BELT_FUNNEL, DISPATCH, DELIVER, SWITCH, PROCESS, DIVERT, REJOIN, SAW, FEED, YIELD, MILL, CRUSH, GRIND, COLLECT,
         RESUME_MILL, RESUME_CRUSH, RESUME_SAW, RESUME_TUNNEL, RESUME_BASIN,
-        BASIN, MIX, STACK_GRIND, PULL, SPOUT;
+        BASIN, MIX, STACK_GRIND, PULL, SPOUT, JOIN, MILL_JOIN, DRAW_IE, DRAW_CREATE, DRAIN;
         boolean reattaches(){
             return this==REJOIN||this==RESUME_MILL||this==RESUME_CRUSH||this==RESUME_SAW||this==RESUME_TUNNEL||this==RESUME_BASIN;
         }
@@ -230,10 +230,16 @@ final class RewardReceipts {
         if(ref.branch!=0)check(e.action!=Action.DROP && e.action!=Action.STORE && e.action!=Action.FULL
                 && e.action!=Action.REFUSED);
         boolean beltChange=switch(e.action){
-            case SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,BASIN,MILL,CRUSH,SAW,FEED -> true;
+            case JOIN,MILL_JOIN,DRAW_IE,DRAW_CREATE,SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,BASIN,MILL,CRUSH,SAW,FEED -> true;
             default -> false;
         };
         boolean relay=e.action==Action.DISPATCH || e.action==Action.DELIVER;
+        if(e.action==Action.DRAIN){
+            check(events.size()<MAX&&e.tick>=0&&e.amount==0&&e.actor==null&&e.entity==null&&e.motion==null
+                    &&e.identity!=null&&e.intake!=null);
+            trail.drain(e);
+            events.add(e);allocations.add(List.of());measured.add(0L);return;
+        }
         check(events.size()<MAX && (relay?room==0:room>0) && !frozen.contains(ref) && e.tick>=0);
         boolean personal=protectedRoot(kind);
         check(personal && s.stage()==SideRewards.Stage.GENERATED
@@ -246,7 +252,7 @@ final class RewardReceipts {
         check(e.intake==null || pickup || device || relay);
         check((pickup||device||e.action==Action.STORE)?e.amount>0:e.amount==0);
         check((pickup||e.action==Action.STORE||e.action==Action.FULL)==(e.actor!=null));
-        check((moving||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP||e.action==Action.PROCESS||e.action==Action.YIELD||e.action==Action.GRIND||e.action==Action.MIX||e.action==Action.STACK_GRIND)==(e.identity!=null)
+        check((moving||e.action==Action.DRAW_IE||e.action==Action.DRAW_CREATE||e.action==Action.DROP)==(e.entity!=null) && (e.action==Action.DROP||e.action==Action.PROCESS||e.action==Action.YIELD||e.action==Action.GRIND||e.action==Action.MIX||e.action==Action.STACK_GRIND)==(e.identity!=null)
                 && (moving||e.action==Action.BELT||relay||beltChange)==(e.motion!=null));
         List<GroundTrail.Part> parts=List.of();
         switch(e.action){
@@ -269,7 +275,7 @@ final class RewardReceipts {
                 parts=trail.take(e);
                 for(var part:parts)frozen.add(part.ref());
             }
-            case SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,FEED -> {check(held);trail.change(e);}
+            case JOIN,MILL_JOIN,DRAW_IE,DRAW_CREATE,SWITCH,PROCESS,DIVERT,REJOIN,RESUME_MILL,RESUME_CRUSH,RESUME_SAW,RESUME_TUNNEL,RESUME_BASIN,MIX,STACK_GRIND,YIELD,GRIND,FEED -> {check(held);trail.change(e);}
             case DISPATCH,DELIVER -> {
                 check(held && delivered.getOrDefault(ref,0)>0);trail.forward(e);
                 // Remove exactly the unit re-entering transit from net device
@@ -322,6 +328,7 @@ final class RewardReceipts {
             if(e.ref.branch!=0)n.addProperty("branch",e.ref.branch);
             if(e.action==Action.YIELD || e.action==Action.GRIND)n.add("products",YieldPlan.read(e.identity).report());
             if(e.action==Action.MIX||e.action==Action.STACK_GRIND)MixPlan.read(e.identity).report(n);
+            if(e.action==Action.DRAIN)DrainPlan.read(e.identity).report(n);
             if(e.action==Action.PROCESS)n.addProperty("product",e.identity.getString("id"));
             n.addProperty("action",e.action.name());n.addProperty("amount",e.amount);
             n.addProperty("window",e.tick/SharedRewardLimit.TICKS);

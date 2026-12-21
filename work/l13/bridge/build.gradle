@@ -70,7 +70,12 @@ tasks.register('verifyB4Reserve', Exec) {
             receiptsDir.get().file('guard.json').asFile, receiptsDir.get().file('released.json').asFile,
             receiptsDir.get().file('guarded-reload.json').asFile
 }
+tasks.register('verifyB4Freight', Exec) {
+    dependsOn 'exportB4Receipts'
+    commandLine 'node', file('../loot-budget/buildings/freight-check.cjs'), receiptsDir.get().asFile
+}
 tasks.register('verifyB4Receipts', Exec) {
+    dependsOn 'verifyB4Freight'
     dependsOn 'verifyB4Reserve', 'verifyB4Opening', 'verifyB4Transit', 'verifyB4Split', 'verifyB4Machines', 'verifyB4Basin'
     commandLine 'node', file('../loot-budget/buildings/arrivals.cjs'),
             receiptsDir.get().file('paid.json').asFile, receiptsDir.get().file('restored.json').asFile

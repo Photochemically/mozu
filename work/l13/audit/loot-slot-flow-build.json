@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-21",
+  "base": "cef0ef226f8fa331117d4b90fb922bdb26e8d9ce",
+  "scope": "B4 input stack joins, mixed hopper relays, IE and Create draws, offline fluid costs",
+  "environment": "Minecraft 1.20.1, Forge 47.4.10, Create 6.0.8, JDK 17, offline",
+  "gameStarted": false,
+  "installed": false,
+  "runtimeVerified": false,
+  "java": {
+    "tasks": "build verifyB4Receipts verifyTechSupplies verifyJei --continue",
+    "classes": 240,
+    "tests": 1474,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": [
+      "Named and SRG vanilla guards",
+      "SRG Create basin and mill entry, direct input and side output, Forge hopper pull/push",
+      "SRG IE ExtractConveyor.tickServer lambda, Create FunnelBlockEntity.activateExtractor and InvManipulationBehaviour.extract",
+      "JEI absent, client, only, server"
+    ],
+    "afterOptionalGuard": {
+      "tasks": "assemble verifyB4Receipts verifyTechSupplies verifyJei --continue",
+      "reason": "Two optional extraction hooks now follow the existing PathMixin naming gate",
+      "initialMissingExtractorWarnings": 5,
+      "finalMissingExtractorWarnings": 0,
+      "fullUnitSuiteRepeated": false
+    }
+  },
+  "node": {
+    "scope": [
+      "work/l13/loot-budget",
+      "work/integration/jei"
+    ],
+    "files": 30,
+    "tests": 288,
+    "passed": 288,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "routeSplitRecheck": {
+      "folders": [
+        "buildings",
+        "exterior"
+      ],
+      "files": 8,
+      "tests": 97,
+      "passed": 97,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2434805,
+    "sha256": "8cfebae54e40cc3c977b18a222797bb2cd12c18b7ad5d245c6fb98bb7ff98dd2",
+    "includesTestPack": false
+  },
+  "synthetic": {
+    "task": "verifyB4Freight",
+    "source36": [
+      18,
+      18,
+      18,
+      18
+    ],
+    "joins": 2,
+    "cycles": 2,
+    "product": "minecraft:light_blue_dye",
+    "player": {
+      "createDrop": 2,
+      "value36": 36
+    },
+    "device": {
+      "ieDrop": 1,
+      "pull": 1,
+      "untracked": 2,
+      "value36": 36
+    },
+    "reloadedUnchanged": true,
+    "rejected": [
+      "Wrong input equipment",
+      "More than 64 units",
+      "IE multi-draw",
+      "Reused drop",
+      "Reordered and repeated loads",
+      "Delivery to different boxes",
+      "Unmatched inventory increase"
+    ]
+  },
+  "additionalOfflineCheck": {
+    "script": "work/l13/loot-budget/buildings/freight-stress.cjs",
+    "method": "Seeded LCG, 2-9 priced inputs per stack, synthetic mixed device routes, randomized preexisting goods, per-source conservation, route subtotals on every 16th batch",
+    "seed": 20261221,
+    "batches": 1024,
+    "inputs": 5555,
+    "ingredients": 16884,
+    "drawn": 4216,
+    "pulled": 4158,
+    "ordinary": 28341,
+    "known36": 8368094
+  },
+  "fluidModel": {
+    "artifact": "work/l13/loot-budget/buildings/fluids.json",
+    "charged": false,
+    "createRoutes": 26,
+    "extract": 13,
+    "refinery": 3,
+    "ovens": 3,
+    "biodiesel": {
+      "priced": 12,
+      "unknown": 28,
+      "min36": 146.25,
+      "max36": 1080
+    }
+  },
+  "previousSnapshots": {
+    "samples": 4,
+    "advanced": 0,
+    "missingPending": 0
+  },
+  "remaining": [
+    "In-world draw timing, factory backpressure, save ordering and multiplayer",
+    "Interrupted hopper lots, mixed destinations and unobserved handlers",
+    "Tank provenance and actual fluid billing"
+  ]
+}

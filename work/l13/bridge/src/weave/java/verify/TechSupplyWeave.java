@@ -632,6 +632,9 @@ final class TechSupplyWeave {
             {belt+"transport.BeltInventory","eject","prepareEjection","m_7967_","ejected"},
             {"com.simibubi.create.content.logistics.funnel.FunnelBlock","m_7892_","beforeFunnel","tryInsert","afterFunnel"},
             {"com.simibubi.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour","insert","funnelTarget","insertItemStacked"},
+            {"blusunrize.immersiveengineering.common.blocks.metal.conveyors.ExtractConveyor","lambda$tickServer$1","beforeConveyorDraw","extractItem","extractItem","observeConveyorDrop","m_7967_","onItemDeployed","afterConveyorDraw"},
+            {"com.simibubi.create.content.logistics.funnel.FunnelBlockEntity","activateExtractor","beforeFunnelDraw","extract","extract","observeFunnelDrop","m_7967_","afterFunnelDraw"},
+            {"com.simibubi.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour","extract","selectedExtractor","extract","extract"},
             {"blusunrize.immersiveengineering.api.utils.ItemUtils","lambda$tryInsertEntity$0","insertItem","realInsertion","insertItem","afterInsertion"}
         };
         var nodes=new java.util.HashMap<String,ClassNode>();
@@ -643,10 +646,11 @@ final class TechSupplyWeave {
                 nodes.put(name,node);
                 int linked=0;
                 for(var method:node.methods)for(var ins:method.instructions)
-                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")||call.owner.endsWith("/BasinFreight")))linked++;
+                    if(ins instanceof MethodInsnNode call && (call.owner.endsWith("/Freight")||call.owner.endsWith("/FreightMachines")||call.owner.endsWith("/MillFreight")||call.owner.endsWith("/BasinFreight")||call.owner.endsWith("/ExternalDraw")))linked++;
                 if(linked==0)throw new AssertionError("Missing handoff "+name);
             }
             var m=node.methods.stream().filter(f->f.name.equals(path[1])
+                    &&(!path[1].equals("extract")||f.desc.contains("Ljava/util/function/Predicate;"))
                     &&(!name.equals(basin+"Recipe")||f.desc.endsWith("Recipe;Z)Z"))).findFirst().orElseThrow();
             new Analyzer<BasicValue>(new BasicVerifier()).analyze(node.name,m);
             // A server save/read may return before the final packet branch.
@@ -723,7 +727,7 @@ final class TechSupplyWeave {
             }
         }
         if(!removed)throw new AssertionError("Missing source departure");
-        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, five machine buffers, basin mix and hopper extraction, side output, belt funnel, ground funnel and IE real insertion");
+        System.out.println("Verified freight routes: Create belt entry, copy, process, queue, exit, controller save/load, brass tunnel, saw intake and output, mill and crusher cycles, five machine buffers, basin mix and hopper extraction, side output, belt funnel, ground funnel and IE real insertion, IE conveyor draw and Create free funnel draw");
     }
     private static void verifyTransport(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env)
             throws Exception {

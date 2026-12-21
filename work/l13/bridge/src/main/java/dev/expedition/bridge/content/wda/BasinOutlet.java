@@ -15,10 +15,10 @@ final class BasinOutlet {
     // A lower basin is a transit step. Resolve only the exact capability
     // already used by Create, never an inventory found by item similarity.
     record Next(BlockEntity tile,IItemHandler target,BasinFreight.Snapshot inputs){
-        ItemStack accepted(ServerLevel level){
+        Slot accepted(ServerLevel level){
             if(tile.isRemoved()||tile.getLevel()!=level||!(tile instanceof BasinFreight.Slots next)
-                    ||!next.expedition$handles(target)||next.expedition$inputs()!=inputs.inv)return ItemStack.EMPTY;
-            return inputs.insertion();
+                    ||!next.expedition$handles(target)||next.expedition$inputs()!=inputs.inv)return null;
+            return inputs.growth();
         }
     }
     private final Next next;
@@ -49,8 +49,14 @@ final class BasinOutlet {
                 if(present&&!ItemStack.isSameItemSameTags(item,row.before()))throw new IllegalArgumentException();
                 int rest=present?item.getCount():0;
                 if(next!=null){
-                    var accepted=next.accepted(level);
-                    if(queue.size()!=1||rest!=0||!live.isEmpty()||accepted.isEmpty()||f.rides.containsKey(accepted)
+                    var slot=next.accepted(level);
+                    if(queue.size()!=1||rest!=0||!live.isEmpty()||slot==null)throw new IllegalArgumentException();
+                    var accepted=next.inputs.now(slot);
+                    if(slot.size()>0){
+                        BasinFreight.join(d,level,g,slot,accepted,RewardReceipts.Action.JOIN);
+                        f.rides.remove(item,ride);continue;
+                    }
+                    if(accepted.isEmpty()||f.rides.containsKey(accepted)
                             ||!GroundSensors.same(g,accepted,row.size()))throw new IllegalArgumentException();
                     int id=r.size()+1;
                     r.add(new RewardReceipts.Event(g.ref(),RewardReceipts.Action.FEED,0,level.getGameTime(),null,null,null,

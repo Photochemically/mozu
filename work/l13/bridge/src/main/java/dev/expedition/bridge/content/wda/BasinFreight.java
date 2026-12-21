@@ -80,18 +80,31 @@ public final class BasinFreight {
             }
         }
         ItemStack now(Slot s){return inv.getStackInSlot(s.index);}
-        ItemStack insertion(){
-            ItemStack added=ItemStack.EMPTY;
+        Slot growth(){
+            Slot added=null;
             for(var s:slots){
                 var stack=now(s);
                 if(ItemStack.matches(s.before,stack))continue;
-                if(!s.before.isEmpty()||!added.isEmpty())return ItemStack.EMPTY;
-                added=stack;
+                if(added!=null||stack.getCount()<=s.size()
+                        ||s.size()!=0&&!ItemStack.isSameItemSameTags(s.before,stack))return null;
+                added=s;
             }
             return added;
         }
     }
-    private static boolean tracked(Freight f,IItemHandler inv){
+    static void join(BuildingDiscovery d,ServerLevel level,GroundTrail.Ground incoming,Slot prior,ItemStack live,Action action){
+        var f=d.freight;var r=d.rewards.receipts;var old=prior.verify(d,level);
+        int n=r.trail.count(incoming);
+        require(old!=incoming&&prior.size()>0&&live.getCount()<=live.getMaxStackSize()
+                &&(live==prior.original||!f.rides.containsKey(live))
+                &&GroundSensors.same(incoming,live,prior.size()+n));
+        r.add(new Event(incoming.ref(),action,0,level.getGameTime(),null,null,null,
+                new GroundTrail.Motion(incoming.number(),old.number(),n,prior.size(),incoming.host())));
+        f.rides.remove(prior.original);
+        f.rides.put(live,new Freight.Ride(r.trail.onBelt(r.size()),new WeakReference<>(live),prior.ride.level()));
+        d.rewardChanged();
+    }
+    static boolean tracked(Freight f,IItemHandler inv){
         if(inv.getSlots()>64)return false;
         for(int i=0;i<inv.getSlots();i++)if(f.rides.containsKey(inv.getStackInSlot(i)))return true;
         return false;
@@ -101,19 +114,29 @@ public final class BasinFreight {
         if(f==null||!Freight.basinEnter(drop))return;
         f.basins.feeds.put(drop,new Snapshot(f,input));
     }
+    public static void millEnter(ItemEntity drop,IItemHandler input){
+        var f=NaturalBuildings.freight();if(f==null||!Freight.millEnter(drop))return;
+        f.basins.feeds.put(drop,new Snapshot(f,input));
+    }
     public static void entered(ItemEntity drop){
         var f=NaturalBuildings.freight();if(f==null)return;
         var saved=f.basins.feeds.remove(drop);
-        if(saved!=null)Freight.sawEntered(drop,saved.insertion());
+        if(saved!=null){
+            var slot=saved.growth();
+            Freight.sawEntered(drop,slot==null?ItemStack.EMPTY:saved.now(slot),slot);
+        }
     }
     public static void receiving(Object token,IItemHandler input){
         var f=NaturalBuildings.freight();if(f!=null)f.basins.feeds.put(token,new Snapshot(f,input));
     }
-    public static void received(Object token,ItemStack sent,BlockEntity tile){
+    public static void received(Object token,ItemStack sent,BlockEntity tile,IItemHandler input){
         var f=NaturalBuildings.freight();if(f==null)return;
         var saved=f.basins.feeds.remove(token);
-        if(saved!=null&&tile instanceof Slots slots&&slots.expedition$inputs()==saved.inv)
-            Freight.sawAccepted(token,sent,tile,saved.insertion());
+        if(saved!=null&&saved.inv==input){
+            var slot=saved.growth();
+            if(slot!=null&&slot.size()>0)f.joining(token,sent,tile,saved.now(slot),slot);
+            else if(slot!=null)Freight.sawAccepted(token,sent,tile,saved.now(slot));
+        }
     }
     public static boolean observing(){return NaturalBuildings.freight()!=null;}
     public static void start(BlockEntity tile,boolean liquid){
@@ -235,7 +258,7 @@ public final class BasinFreight {
             }catch(RuntimeException|LinkageError ignored){owner.rides.remove(s.original);}
         }
     }
-    private record Pull(BlockEntity tile,Snapshot view,int[] before){}
+    private record Pull(BlockEntity tile,Snapshot view,int[] before,HopperLots.View hopper){}
     public static void pulling(Object hopper,Pair<?,?> pair){
         var f=NaturalBuildings.freight();
         if(f==null||!(hopper instanceof HopperBlockEntity h)||!(h.getLevel() instanceof ServerLevel l))return;
@@ -246,7 +269,7 @@ public final class BasinFreight {
             if(!tracked(f,inv)||!Freight.visible(h,l))return;
             var snap=new Snapshot(f,inv);int[] before=new int[inv.getSlots()];
             for(var s:snap.slots)if(s.ride!=null)before[s.index]=NativeTransfers.count(h,s.before);
-            f.basins.pulls.put(h,new Pull(tile,snap,before));
+            f.basins.pulls.put(h,new Pull(tile,snap,before,new HopperLots.View(h)));
         }catch(RuntimeException|LinkageError ignored){f.basins.pulls.remove(h);}
     }
     public static void pulled(Object hopper,Pair<?,?> pair,boolean success){
@@ -268,6 +291,7 @@ public final class BasinFreight {
             require(RewardReceipts.delta(p.before[taken.index],NativeTransfers.count(h,taken.before),taken.size(),rest.getCount())==1);
             require(rest.isEmpty()||rest==taken.original||!f.rides.containsKey(rest));
             r.withdraw(g,new GroundTrail.Intake(g.host(),taken.size(),rest.getCount(),1),PULL,null,l.getGameTime());
+            f.lots.arrive(h,p.hopper,r,g,1);
             f.rides.remove(taken.original);
             if(!rest.isEmpty())f.rides.put(rest,new Freight.Ride(r.trail.onBelt(g.number()),new WeakReference<>(rest),taken.ride.level()));
             d.rewardChanged();
