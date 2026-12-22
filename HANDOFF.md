@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-22 [城市农场与共享压力](PROGRESS.md#l12-farm-20261222)已离线验证，未安装或实机验收。下一轮按[合测步骤](work/l12/README.md#farm)核对分层、同笼、多人和负载。保留[B4 验收与维护分流](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。
+2026-12-22 [城市单人合测已收尾](PROGRESS.md#l12-field-20261222)。[下一步](NEXT_TASK.md)优先处理[简中补译交付](work/integration/localization/HANDOFF.md#next-zh)。自然入场、精英、[农场与多人负载](work/l12/README.md#farm)仍待补样。保留[B4 验收与维护分流](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。
 
 2026-12-21 [B4 沉浸工程供液、焦炉与桶瓶](PROGRESS.md#b4-liquid-loops-20261221)已离线验证，未安装。[把重复存退与末端供液](work/l13/loot-budget/buildings/REPORT.md#liquid-loops)并入[分送及双液合测](work/l13/loot-budget/buildings/REPORT.md#pump-supply)，焦炉与回灌使用单独三份快照。重启后不会自行续办，缺少证据不补发。正式开关不变。
 

@@ -29,7 +29,7 @@
 
    **2026-12-11 已实施（静态，待实机）**：盘点完成（BiC 44 add_spawns / 41 forge:any、结构 12 刷怪笼+32 预置实体、无夜间 tick 直接生成；MM 程序化 addSpawn；神化不加实体类型）并落地环境刷怪守卫（`PositionCheck` 拒非原版敌对 NATURAL，结构/刷怪笼/袭击/转化/命令与友好实体/口袋/lostcity 均不受影响），隔离对照步骤就绪。待实机对照与结构内置怪逐结构定案（随建筑迁移批次）。见 [OVERWORLD_SPAWN_GUARD.md](work/l13/OVERWORLD_SPAWN_GUARD.md)。
 2. **非 WDA 建筑入池**。[隔离试点及 BiC 清单](work/l13/EXTERNAL_STRUCTURES.md)覆盖 31 个结构集、26 个被引用模板，平原马戏商队、猎犬丘、平原瞭望塔、平原黑暗塔和地狱南瓜接入隔离验收门，均待实机。[迁移审查](work/l13/structure-review/REPORT.md)另核对 23 个 BiC 结构集、4 个神化塔和 25 间 IE 职业房。[神化四塔](work/l13/EXTERNAL_STRUCTURES.md#神化塔隔离试点)已接入隔离门和[展示框批末检查](work/l13/apo-tower-review/REPORT.md)，先验针叶塔的四框与原箱，再对照繁茂塔、主塔和沙塔的通路与机关。[刷怪审查](work/l13/structure-spawn-review/REPORT.md)已核对 12 个笼的首次尝试与重置候选。[五处原笼适配](work/l13/structure-spawn-compat/REPORT.md)与[按笼观测](work/l13/EXTERNAL_STRUCTURES.md#cage-watch)待猎犬丘和两塔合测。猎犬丘先看普通猎犬实际入场、数量与材料收益，再判断是否适合作为附属遭遇。[商队](work/l13/caravan-review/REPORT.md)先核对小丑群体强化、死亡召唤与预置资源，按等级评估威胁和材料限制。[火井](work/l13/firewell-review/REPORT.md)暂保留原生成，P3 先验普通萤火。评估附属遭遇前另查常驻怪预算、熔岩引燃与箱子等级。[地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar)已做首召互斥与两次换形，[领主原件](work/l13/pumpkin-lord-review/REPORT.md)已复核，[仆从归属、限额和二代召唤](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)、[位移与范围再生](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-isolation)、[船与魔壤保护](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-property)及[闪电与延迟爆炸隔离](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-hazards)已做离线验证，[战马与无头实体退场、最终结算](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-finale)已接入，需合测，正式独立入口或附属遭遇仍待定。保留村庄职业房、[农场与墓碑](work/l13/farm-grave-review/REPORT.md)。着火转化与腐土交互已静态审查，工作站认领、召唤入场与机械手归属待合测。[瞭望塔](work/l13/lookout-review/REPORT.md)先核对低血和侵染转化、飞虫数量、三笼实际入场与两档箱表，再定分级。[黑暗塔](work/l13/dark-tower-review/REPORT.md)五级固定门只作验收，跨级前先调整试点身份校验、仆从额度与分级奖励。逐项实机通过且确定替代来源后才考虑屏蔽原生成，保留旧建筑和 Lost Cities。维度门入口沿用现行规则，Create 测试模板和工业多方块模板排除在建筑清单外。
-3. **简体中文**。前三批[14 份增量资源](work/integration/localization/COVERAGE.md)已离线核对。接下来按游戏可见性审查剩余非空缺键、同值英文、指南和硬编码提示。优先保留有效原译，逐行检查运行时参数、样式及换行，最后在实际资源包顺序下验收。
+3. **简体中文（近期优先）**。按[实机漏译排查清单](work/integration/localization/HANDOFF.md#next-zh)，先核对隔离安装和生效顺序，再补高频界面、物品、怪物、手册及动态提示。区分已有译文未安装、缺键、同值英文与硬编码文本。
 
 本批为需求与本机资源核查，三项均待实现。建筑清单是数据驱动资源的初筛，涉及代码注入和村庄拼图的来源另行核查。
 
@@ -48,7 +48,8 @@
 复用现有路线与工作包，不复制任务列表或另设完成率。
 
 - [当前 B1～B5 批次、依赖、退出条件与反馈工单](work/l13/FOLLOW_UP.md#后续交付批次与依赖)。
-- [L12 分区、战位、精英和据点](work/l12/README.md)与[刷怪农场、跨层、多人及开销](work/l12/README.md#farm)已接入。收尾核对实际强度、农场产量和双人服务器负载。
+- [L12 分区、战位、精英和据点](work/l12/README.md)完成[首轮单人抽测](PROGRESS.md#l12-field-20261222)。后续分开核对自然入场、精英分布、[刷怪农场与多人共享](work/l12/README.md#farm)及服务器负载。
+- [双人生存城市预设与超高楼入口](work/l12/README.md#city-profile)已列入后续开发，尚未实现。
 - [L12 六包、L13 十四包及已定玩法](outputs/L12-L13待办与决策清单.md)。
 - [完整整合开发计划](outputs/维度门-WDA口袋地牢整合-开发计划.md)。
 - [历史批次总览](outputs/开发批次与进度总览.md)：其中有日期的旧状态不覆盖当前记录。
