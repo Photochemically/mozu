@@ -194,6 +194,7 @@ public final class WdaStructurePlanner {
                 ApoTowerLayout.root(apo,perimeterPieces,environment),target,seed);
         if (bic!=null) perimeterLayout = switch(bic) {
             case HOUNDS -> HoundLayout.inspect(perimeterPieces,environment);
+            case FIREWELL -> FirewellLayout.inspect(perimeterPieces,environment);
             case PUMPKIN -> PumpkinLayout.inspect(perimeterPieces,environment);
             case CARAVAN -> CaravanLayout.inspect(perimeterPieces,environment);
             case DARK_TOWER -> DarkTowerLayout.inspect(perimeterPieces,environment);

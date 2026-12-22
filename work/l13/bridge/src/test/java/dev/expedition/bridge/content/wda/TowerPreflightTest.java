@@ -27,10 +27,33 @@ class TowerPreflightTest {
         assertEquals(1,all.get(0).getAsJsonObject().get("weight").getAsInt());
     }
 
+    @Test void entireBicReleaseIsPartitionedWithoutLosingFunctionalSites() throws Exception {
+        try(var jar=source()) {
+            String prefix="data/born_in_chaos_v1/worldgen/structure/";
+            var originals=jar.stream().map(java.util.jar.JarEntry::getName)
+                    .filter(n->n.startsWith(prefix) && n.endsWith(".json"))
+                    .map(n->n.substring(prefix.length(),n.length()-5)).toList();
+            assertEquals(31,originals.size());
+            int graves=0,routed=0;
+            for(var path:originals) {
+                var route=TowerRoutes.find(SourceDimensions.OVERWORLD,"born_in_chaos_v1:"+path);
+                if(path.equals("farm") || path.startsWith("grave")) {
+                    assertNull(route,path);
+                    if(!path.equals("farm"))graves++;
+                } else {
+                    assertNotNull(route,path);
+                    routed++;
+                }
+            }
+            assertEquals(11,routed);
+            assertEquals(19,graves);
+        }
+    }
+
     @Test void originalBicTowersHaveEquivalentJigsawsWithinEachFamily() throws Exception {
         var aliases=new HashSet<String>();
         try(var jar=source()) {
-            for(var route:List.of(TowerRoutes.DARK,TowerRoutes.LOOKOUT)) {
+            for(var route:List.of(TowerRoutes.DARK,TowerRoutes.LOOKOUT,TowerRoutes.CARAVAN,TowerRoutes.HOUNDS,TowerRoutes.PUMPKIN,TowerRoutes.FIREWELL)) {
                 var pilot=BicPilot.forTarget(route.destination.target());
                 var original=BicResources.forPilot(pilot);
                 JsonObject template=null,base=null;

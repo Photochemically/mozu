@@ -21,6 +21,11 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             "aae671e25d88311630b261dbc151946b9cd09c26a1ab8f7ff47b3e8a181eec27",
             "f1e09d79c491550973a36a03053e4574da2e850d75755ac9417b8109d3411896",
             Map.of("shater","37c752d921273b29d0946c4f8cec795c7c4a90ecf72129af50b66b50705a42e0"));
+    static final BicResources FIREWELL=new BicResources(BicPilot.FIREWELL,
+            "a568ceb58ceb66c8254a88f690cb7570ad0ff8ca63833cf1828049f4c89d5fe2",
+            "6ecf4bff1a10da3d4f15feecc5e92c0c18af3208f4614e43d5c25528bf2b1008",
+            "d60c675fceeb39badea71a2ab057361d5324d7f5b0a626ae84044f1385908c15",
+            Map.of("firewell_d","99f7e4a601e346a354234ef164c29396cf37a1ca4eb6573a41cdf26e7a4a4582"));
     static final BicResources PUMPKIN=new BicResources(BicPilot.PUMPKIN,
             "7d7eb33361e372cbc1873e0befeb6c97ac5ab6b5246ef824001c5de83c494e4b",
             "c480ccb97d426ad838ed505d17d9cd757b07b51bbea1b28c26f0f9e6d4d1a847",
@@ -53,6 +58,7 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
         return switch(pilot) {
             case CARAVAN -> CARAVAN;
             case HOUNDS -> HOUNDS;
+            case FIREWELL -> FIREWELL;
             case PUMPKIN -> PUMPKIN;
             case LOOKOUT -> LOOKOUT;
             case DARK_TOWER -> DARK_TOWER;

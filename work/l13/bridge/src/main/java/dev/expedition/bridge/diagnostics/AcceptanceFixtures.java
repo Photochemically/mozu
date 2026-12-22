@@ -164,6 +164,26 @@ public final class AcceptanceFixtures {
         return new Fixture(tower.gate,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,tower.spec()),256,
                 "神化 · "+description+"，四处宝石展示框与原箱");
     }
+    /** Exercise the exact versioned choices without enabling a random catalog or suppressing natural starts. */
+    private static List<Fixture> siteCases() {
+        var result=new ArrayList<Fixture>();
+        var doors=List.of(NaturalEntryPlan.Type.CHERRY,NaturalEntryPlan.Type.OAK,NaturalEntryPlan.Type.DARK_OAK,
+                NaturalEntryPlan.Type.WARPED,NaturalEntryPlan.Type.CRIMSON);
+        for(var route:TowerRoutes.values())if(ExternalSiteBatch.includes(route)) {
+            var spec=ExternalSiteBatch.spec(route);
+            for(var door:doors) {
+                var choice=new DungeonCatalog.Choice(door.tier,spec).pin(BUNDLED);
+                result.add(new Fixture("site_"+route.name().toLowerCase(Locale.ROOT)+"_"+door.tier,door,choice,256,
+                        "扩展候选对照 · "+spec.target()+" · "+door.tier+" 级，核对居民、分区与战斗预算"));
+            }
+        }
+        return List.copyOf(result);
+    }
+    private static final List<Fixture> SITE_CASES=siteCases();
+    public static List<Fixture> withSiteCases(){
+        return java.util.stream.Stream.concat(all().stream(),SITE_CASES.stream()).toList();
+    }
+
     private static final List<Fixture> ALL=List.of(
             tower(ApoTowerPilot.SPRUCE,"云杉塔"),
             tower(ApoTowerPilot.LEAF,"藤蔓塔"),
@@ -175,6 +195,8 @@ public final class AcceptanceFixtures {
                     "猎犬丘，三只常驻猎犬、原生猎犬笼及砂岩遮光回廊"),
             new Fixture(BicPilot.LOOKOUT.gate,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,BicPilot.LOOKOUT.spec()),256,
                     "Born in Chaos · 平原瞭望塔，螺旋楼梯、三处刷怪笼、五箱、四只预置怪及返回"),
+            new Fixture(BicPilot.FIREWELL.gate,NaturalEntryPlan.Type.WARPED,new DungeonCatalog.Choice(4,BicPilot.FIREWELL.spec()),256,
+                    "Born in Chaos · 火井，三只常驻萤火、八格岩浆源、井壁暗箱与干燥外环"),
             new Fixture(BicPilot.PUMPKIN.gate,NaturalEntryPlan.Type.CRIMSON,new DungeonCatalog.Choice(5,BicPilot.PUMPKIN.spec()),256,
                     "地狱南瓜，手挖或机械手召爵士，转化药剂召领主。每扇门仅选一路，阶段与奖励待专项验证"),
             new Fixture(BicPilot.DARK_TOWER.gate,NaturalEntryPlan.Type.CRIMSON,new DungeonCatalog.Choice(5,BicPilot.DARK_TOWER.spec()),256,

@@ -55,6 +55,7 @@ class FormalTierBaselineTest {
                     var json=JsonParser.parseReader(reader).getAsJsonObject();
                     if(file.getName().equals("settings.json")) {
                         assertEquals(1,DungeonSpecJson.integer(json,"schema"));
+                        assertFalse(json.has("external_site_batch"));
                         enabled=json.get("enabled").getAsBoolean();
                         var w=new ArrayList<Integer>();
                         for(var v:json.getAsJsonArray("unstable_tier_weights"))w.add(v.getAsBigDecimal().intValueExact());
@@ -70,6 +71,48 @@ class FormalTierBaselineTest {
             }
         }
         return new Loaded(enabled,unstable,entries);
+    }
+
+    @Test void firstExternalBatchPreservesEveryClassShareAndDoesNotDuplicateTickets() throws Exception {
+        var base=load();
+        var initial=new ArrayList<>(base.entries().values());
+        var dir=java.nio.file.Path.of("src/main/resources/data/expedition_bridge/expedition_dungeons");
+        var registry=MechanicRegistry.read(JsonParser.parseString(java.nio.file.Files.readString(dir.resolve("mechanics.json"))).getAsJsonObject());
+        var themes=dev.expedition.bridge.content.ExclusivePools.read(JsonParser.parseString(
+                java.nio.file.Files.readString(dir.resolve("settings.json"))).getAsJsonObject());
+        var pool=new DungeonCatalog(true,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,true);
+        assertTrue(pool.routesExternalSites());
+        assertEquals(34,pool.entries().size());
+        assertEquals(34,pool.entries().stream().map(DungeonSpec::target).distinct().count());
+        assertEquals(3,pool.entries().stream().filter(ExternalSiteBatch::candidate).count());
+        assertFalse(new DungeonCatalog(false,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,true).routesExternalSites());
+        Collections.reverse(initial);
+        var again=new DungeonCatalog(true,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,true);
+        assertEquals(pool.entries(),again.entries());
+        for(int tier=1;tier<=5;tier++) {
+            int[] totals=new int[4];
+            for(var spec:pool.entries()) {
+                char cls=ExternalSiteBatch.candidate(spec)?(spec.provider()==DungeonSpec.Provider.BIC?'M':'S'):
+                        CLASS_OF.get(spec.id().substring("expedition_bridge:".length()));
+                totals["SMLX".indexOf(cls)]+=spec.tierWeight(tier);
+                assertTrue(spec.tierWeight(tier)>0);
+            }
+            assertEquals(21000,Arrays.stream(totals).sum());
+            for(int i=0;i<4;i++)assertEquals(CLASS_PERCENT.get(tier)[i]*210,totals[i]);
+            var drawn=new HashSet<String>();
+            for(int seed=0;seed<4096;seed++) {
+                var choice=pool.select(PortalKind.EXPLORATION,tier,seed);
+                drawn.add(choice.content().id());
+                if(ExternalSiteBatch.candidate(choice.content()))
+                    assertEquals(tier>=4,choice.snapshot()!=null);
+                if(seed<50)assertEquals(choice,again.select(PortalKind.EXPLORATION,tier,seed));
+            }
+            assertEquals(34,drawn.size());
+        }
+        assertThrows(IllegalArgumentException.class,()->ExternalSiteBatch.expand(initial.subList(1,31)));
+        assertThrows(IllegalArgumentException.class,()->ExternalSiteBatch.expand(pool.entries()));
+        for(var route:TowerRoutes.values())if(!ExternalSiteBatch.includes(route))
+            assertThrows(IllegalArgumentException.class,()->ExternalSiteBatch.spec(route));
     }
 
     @Test void productionCatalogLoadsAndValidatesAsAnEnabledPool() throws Exception {

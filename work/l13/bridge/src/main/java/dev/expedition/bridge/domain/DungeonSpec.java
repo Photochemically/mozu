@@ -114,14 +114,20 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         }
         if(provider==Provider.WDA && (!target.startsWith("dungeons_arise:") || environment==null || exits<1 || exits>4))
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
-        if(provider==Provider.BIC) {
+        boolean external=ExternalSiteBatch.identity(id,provider,target);
+        if(external && (!tiers.equals(Set.of(1,2,3,4,5)) || weight!=1 || exits!=1 || tierWeights.size()!=5
+                || !encounterReplacements.isEmpty() || !encounterBudget.keySet().equals(Set.of(2,3,4,5))
+                || !encounters.keySet().equals(encounterBudget.keySet())
+                || !(provider==Provider.BIC?BicPilot.ENVIRONMENT:ApoTowerPilot.ENVIRONMENT).equals(environment)))
+            throw new IllegalArgumentException("Incomplete external site selection");
+        if(!external && provider==Provider.BIC) {
             var pilot=BicPilot.forTarget(target);
             if(pilot==null || !pilot.id.equals(id) || !tiers.equals(Set.of(pilot.tier)) || weight!=1
                     || !BicPilot.ENVIRONMENT.equals(environment) || exits!=1 || !tierWeights.isEmpty()
                     || !encounters.isEmpty() || !encounterReplacements.isEmpty() || !encounterBudget.isEmpty())
                 throw new IllegalArgumentException("Only frozen BiC acceptance fixtures are supported");
         }
-        if(provider==Provider.APOTHEOSIS) {
+        if(!external && provider==Provider.APOTHEOSIS) {
             var pilot=ApoTowerPilot.forTarget(target);
             if(pilot==null || !pilot.id.equals(id) || !tiers.equals(Set.of(4)) || weight!=1
                     || !ApoTowerPilot.ENVIRONMENT.equals(environment) || exits!=1 || !tierWeights.isEmpty()

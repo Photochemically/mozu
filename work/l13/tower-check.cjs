@@ -13,23 +13,47 @@ for (const suffix of ['plains', 'forest'])
 for (const suffix of ['spruce', 'main', 'sand', 'leaf'])
   known.set('apotheosis:tower_' + suffix, ['apo_' + suffix + '_iv', 'apotheosis:tower_' + suffix])
 
+const legacy = new Set(known.keys())
+for (const suffix of ['plains', 'savanna', 'taiga'])
+  known.set('born_in_chaos_v1:clown_caravan_' + suffix, ['bic_caravan_i', 'born_in_chaos_v1:clown_caravan_plains'])
+for (const [suffix,gate] of [['mound_of_hounds','bic_hounds_iii'],['infernal_pumpkin','bic_pumpkin_v'],['firewell','bic_firewell_iv']])
+  known.set('born_in_chaos_v1:' + suffix, [gate, 'born_in_chaos_v1:' + suffix])
+
 function check(report, id, home, here) {
-  assert.ok(known.has(id) && pair(home) && pair(here), '请指定已接入塔的注册名、起点和观察区块坐标')
+  const wda = /^dungeons_arise:[a-z0-9_./-]+$/.test(id)
+  assert.ok((wda || known.has(id)) && pair(home) && pair(here), '请指定已接入建筑的注册名、起点和观察区块坐标')
   assert.ok(report.source === 'current_server_memory' && report.reportSchema === 2 &&
     report.runtimeAcceptancePassed === false, '不支持的实例快照')
   const data = report.towerRouting
   const pending = reason => ({ status: 'INCOMPLETE', reason })
   if (!data || data.mode === 'OFF') return pending('未启用本次分流')
-  assert.ok(['REDIRECT', 'OBSERVE'].includes(data.mode) && typeof data.expired === 'boolean')
+  assert.ok(['REDIRECT', 'OBSERVE', 'REDIRECT_SITES', 'OBSERVE_SITES', 'CATALOG'].includes(data.mode) && typeof data.expired === 'boolean')
   if (data.expired) return pending('数据包已重载，需重启存档')
-  const redirect = data.mode === 'REDIRECT'
-  const row = data.sources[id]
-  assert.deepEqual([row.gate, row.target], known.get(id), '来源和口袋目标不匹配')
+  if (!wda && data.mode === 'CATALOG' && !['bic_caravan_i','apo_leaf_iv','apo_spruce_iv'].includes(known.get(id)[0]))
+    return pending('该建筑未纳入当前五级批次')
+  if (['REDIRECT', 'OBSERVE'].includes(data.mode) && !legacy.has(id))
+    return pending('旧塔楼试验不涵盖该建筑')
+  const rows = wda ? data.wda : data.sources
+  if (wda && (!rows || !Object.hasOwn(rows,id))) return pending('本次没有该 WDA 建筑的有效起点样本')
+  assert.ok(rows && Object.hasOwn(rows,id),'缺少目标建筑记录')
+  const row = rows[id]
   const {validStarts: n, suppressedStarts: denied, lastStartChunks: recent} = row
-  assert.ok(typeof row.preflight === 'boolean' && integer(n) && n >= 0 && integer(denied))
-  assert.equal(denied, redirect && row.preflight ? n : 0, '模式、预检与拦截次数冲突')
+  assert.ok(integer(n) && n >= 0 && integer(denied) && denied >= 0 && denied <= n)
   assert.ok(Array.isArray(recent) && recent.length === Math.min(n, 16) && recent.every(pair))
-  if (!row.preflight) return pending('原件或口袋未通过预检，保留该组自然建筑')
+  let redirect
+  if (wda) {
+    const exempt = ['greenwood_pub','merchant_campsite','monastery'].includes(id.split(':')[1])
+    assert.equal(row.functionalExemption, exempt, 'WDA 功能豁免与实际清单不一致')
+    if (exempt) assert.equal(denied,0,'功能建筑遭到拦截')
+    if (denied && denied !== n) return pending('同一来源混有多种结果，需独立会话复核')
+    redirect = denied > 0
+  } else {
+    redirect = ['REDIRECT','REDIRECT_SITES','CATALOG'].includes(data.mode)
+    assert.deepEqual([row.gate, row.target], known.get(id), '来源和口袋目标不匹配')
+    assert.equal(typeof row.preflight, 'boolean')
+    assert.equal(denied, redirect && row.preflight ? n : 0, '模式、预检与拦截次数冲突')
+    if (!row.preflight) return pending('原件或口袋未通过预检，保留该组自然建筑')
+  }
   const probe = data.probe
   if (!probe || probe.loaded !== true || probe.chunkX !== here[0] || probe.chunkZ !== here[1])
     return pending('没有在目标主世界区块读取引用')
@@ -38,14 +62,15 @@ function check(report, id, home, here) {
     row.startStates.every(s => ['UNLOADED','PRESENT','ABSENT'].includes(s)))
   assert.ok(integer(row.probeReferences) && row.probeReferences >= 0 && typeof row.probeStart === 'boolean')
   const matches = recent.map(([x,z],i) => x === home[0] && z === home[1] ? i : -1).filter(i => i >= 0)
-  if (!matches.length) return pending(n ? '最近记录中没有指定起点' : '本次会话没有该塔的有效生成')
+  if (!matches.length) return pending(n ? '最近记录中没有指定起点' : '本次会话没有该建筑的有效生成')
   const state = row.startStates[matches.at(-1)]
   if (state === 'UNLOADED') return pending('起点区块尚未加载')
   assert.equal(state, redirect ? 'ABSENT' : 'PRESENT', '起点登记和拦截结果冲突，请核实区块与模组')
   if (redirect && (row.probeStart || row.probeReferences))
-    return pending('指定起点已拦截，但观察区块仍有同种塔，需查邻塔或旧区块')
+    return pending('指定起点已拦截，但观察区块仍有同种建筑，需查相邻建筑或旧区块')
   return {status: redirect ? 'SUPPRESSED' : 'OBSERVED', id, home, here,
-    references: row.probeReferences, gate: row.gate, target: row.target}
+    references: row.probeReferences, ...(wda ? {functionalExemption:row.functionalExemption}
+      : {gate:data.mode==='CATALOG'?null:row.gate,target:row.target})}
 }
 
 module.exports = {check}

@@ -172,6 +172,7 @@ class AcceptanceFixturesTest {
                 assertEquals(1,templates.size());
                 var loot=templates.get(0).getAsJsonObject("loot");
                 if(pilot==BicPilot.HOUNDS || pilot==BicPilot.PUMPKIN) assertEquals(0,loot.size());
+                else if(pilot==BicPilot.FIREWELL) assertEquals(1,loot.get("minecraft:chests/firewell_d").getAsInt());
                 else if(pilot==BicPilot.CARAVAN) assertEquals(2,loot.get("minecraft:chests/shater").getAsInt());
                 else if(pilot==BicPilot.DARK_TOWER) {
                     assertEquals(4,loot.size());

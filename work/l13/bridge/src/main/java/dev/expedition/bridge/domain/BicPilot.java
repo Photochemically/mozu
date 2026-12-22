@@ -5,6 +5,7 @@ import java.util.Set;
 /** Fixed isolated fixtures only. Never inferred from a template name shared by several structures. */
 public enum BicPilot {
     CARAVAN("bic_caravan_i",1,"clown_caravan_plains","clown_caravan"),
+    FIREWELL("bic_firewell_iv",4,"firewell","firewell"),
     HOUNDS("bic_hounds_iii",3,"mound_of_hounds","mound_of_hounds"),
     LOOKOUT("bic_lookout_iv",4,"observation_tower_plains","lookout_tower"),
     DARK_TOWER("bic_dark_tower_v",5,"dark_tower_plain","dark_tower"),

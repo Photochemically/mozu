@@ -34,9 +34,22 @@ public final class DungeonCatalog {
     }
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
                           Map<NaturalEntryPlan.Type,List<String>> themes,MechanicRegistry mechanics) {
-        this.enabled=enabled;this.entries=entries.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
-        if(this.entries.stream().anyMatch(entry->entry.provider()==DungeonSpec.Provider.BIC || entry.provider()==DungeonSpec.Provider.APOTHEOSIS))
+        this(enabled,entries,unstableWeights,respawnRoster,themes,mechanics,false);
+    }
+
+    private final boolean externalSites;
+    public boolean routesExternalSites(){return enabled && externalSites;}
+
+    public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
+                          Map<NaturalEntryPlan.Type,List<String>> themes,MechanicRegistry mechanics,boolean externalSites) {
+        this.enabled=enabled;
+        this.externalSites=externalSites;
+        var baseline=entries.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
+        if(baseline.stream().anyMatch(entry->entry.provider()==DungeonSpec.Provider.BIC || entry.provider()==DungeonSpec.Provider.APOTHEOSIS))
             throw new IllegalArgumentException("External pilot must stay out of the selectable dungeon catalog");
+        this.entries=externalSites?ExternalSiteBatch.expand(baseline).stream().sorted(Comparator.comparing(DungeonSpec::id)).toList():baseline;
+        wdaTargets=this.entries.stream().filter(e->e.provider()==DungeonSpec.Provider.WDA)
+                .map(DungeonSpec::target).collect(java.util.stream.Collectors.toUnmodifiableSet());
         this.unstableWeights=List.copyOf(unstableWeights);
         this.respawnRoster=Objects.requireNonNull(respawnRoster);
         this.mechanics=Objects.requireNonNull(mechanics);
@@ -56,7 +69,8 @@ public final class DungeonCatalog {
         themes.forEach((type,ids)->{
             if(!type.exclusive() || ids.isEmpty() || ids.size()!=new HashSet<>(ids).size())
                 throw new IllegalArgumentException("Invalid exclusive pool "+type);
-            var candidates=this.entries.stream().filter(e->ids.contains(e.id())).toList();
+            // An overworld site batch must not reweight ember/echo or add a new themed destination.
+            var candidates=baseline.stream().filter(e->ids.contains(e.id())).toList();
             if(candidates.size()!=ids.size())throw new IllegalArgumentException("Unknown dungeon in "+type+" pool");
             for(var spec:candidates)for(int tier=type.tier;tier<=type.tier+1;tier++)
                 if(!spec.tiers().contains(tier)||spec.tierWeight(tier)<=0)
@@ -65,6 +79,9 @@ public final class DungeonCatalog {
         });
         exclusive=Map.copyOf(pools);
     }
+    private final Set<String> wdaTargets;
+    public boolean includesWda(String target){return enabled && wdaTargets.contains(target);}
+
     public boolean hasExclusivePools(){
         return exclusive.containsKey(NaturalEntryPlan.Type.EMBER) && exclusive.containsKey(NaturalEntryPlan.Type.ECHO);
     }

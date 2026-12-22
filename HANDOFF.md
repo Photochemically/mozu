@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-22 [专属城市与楼顶门单人合测](PROGRESS.md#skyline-journey-20261222)已结束，隔离实例使用 `cf2cc9e`，正式开关保持关闭。[塔类分流](PROGRESS.md#tower-routing-20261222)已进入隔离试验，未安装。按[下一任务](NEXT_TASK.md)继续分类功能性建筑，集中做[起点、楼顶与口袋对照](work/l13/EXTERNAL_STRUCTURES.md#同种子复现)。另跟踪[手册更新日志](work/integration/localization/HANDOFF.md#next-zh)和[B4 分级合测](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。
+2026-12-22 [专属城市与楼顶门单人合测](PROGRESS.md#skyline-journey-20261222)已结束，隔离实例使用 `cf2cc9e`，正式开关保持关闭。[建筑分流和五级扩展](PROGRESS.md#sites-v1-20261222)已离线验证，未安装。按[下一任务](NEXT_TASK.md)继续核查外部候选收益和战斗难度，集中做[起点、楼顶与口袋对照](work/l13/EXTERNAL_STRUCTURES.md#同种子复现)。另跟踪[手册更新日志](work/integration/localization/HANDOFF.md#next-zh)和[B4 分级合测](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。
 
 2026-12-21 [B4 沉浸工程供液、焦炉与桶瓶](PROGRESS.md#b4-liquid-loops-20261221)已离线验证，未安装。[把重复存退与末端供液](work/l13/loot-budget/buildings/REPORT.md#liquid-loops)并入[分送及双液合测](work/l13/loot-budget/buildings/REPORT.md#pump-supply)，焦炉与回灌使用单独三份快照。重启后不会自行续办，缺少证据不补发。正式开关不变。
 

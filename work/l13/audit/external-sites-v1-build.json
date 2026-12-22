@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-22",
+  "base": "ff638c42812b0888200c3c184003332609f4a823",
+  "scope": "Overworld WDA exemptions and valid draw consumption, BiC routes and firewell, optional external_sites_v1",
+  "enabledByDefault": false,
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "saveFormatChanged": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, WDA 2.1.58",
+  "tasks": [
+    "verifyTowerRoutingNamed",
+    "verifyTowerRoutingSrg",
+    "verifyCityProfile",
+    "build"
+  ],
+  "java": {
+    "classes": 271,
+    "tests": 1678,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "tests": 60,
+    "failures": 0,
+    "skipped": 0,
+    "files": [
+      "firewell-review/audit-firewell.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs"
+    ]
+  },
+  "jar": {
+    "bytes": 2854564,
+    "sha256": "3d1ef855bb3537b036118c48d3b59dea8e5d727b5c619a95e02bad90a9d04df2"
+  },
+  "evidence": {
+    "wda": {
+      "setMembers": 37,
+      "exempt": [
+        "greenwood_pub",
+        "merchant_campsite",
+        "monastery"
+      ],
+      "eligibleWithCatalog": 24,
+      "notInCatalog": 10
+    },
+    "bic": {
+      "sources": 31,
+      "protected": 20,
+      "routable": 11,
+      "pocketTargets": 6
+    },
+    "isolated": {
+      "legacySources": 9,
+      "expandedSources": 15,
+      "expandedTargets": 10
+    },
+    "catalog": {
+      "defaultEntries": 31,
+      "optionalEntries": 34,
+      "sizeCounts": [
+        15,
+        14,
+        3,
+        2
+      ],
+      "weightPerTier": 21000,
+      "ordinarySeedsPerTier": 4096,
+      "externalFixtureChoices": 15,
+      "budgetSeedsPerCombatChoice": 256
+    },
+    "weave": "Sponge named and SRG. Verify WDA deferral at head and consumption of a valid draw before start registration."
+  },
+  "pending": [
+    "Same-seed natural generation and WDA workstation checks",
+    "Caravan and tower B4 loot controls, residents, support waves, access and reload",
+    "Firewell lava and resident behavior, remaining candidate adaptations"
+  ]
+}

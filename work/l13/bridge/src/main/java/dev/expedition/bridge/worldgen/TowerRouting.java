@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import dev.expedition.bridge.ExpeditionBridge;
 import dev.expedition.bridge.content.wda.TowerPreflight;
+import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.diagnostics.AcceptanceFixtures;
 import dev.expedition.bridge.domain.TowerRoutes;
 import net.minecraft.core.BlockPos;
@@ -33,12 +34,17 @@ public final class TowerRouting {
             mode=TowerTrial.read(server.getWorldPath(LevelResource.ROOT));
         } catch(IOException|RuntimeException badOptIn) {
             ExpeditionBridge.LOGGER.warn("Tower trial disabled: {}",badOptIn.toString());
-            return;
+            mode=null;
+        }
+        if(NaturalEntryConfig.enabled() && DungeonCatalogLoader.current().routesExternalSites()) {
+            if(mode!=null)throw new IllegalStateException("Do not mix the production site batch with isolated structure trials");
+            mode=TowerTrial.Mode.CATALOG;
         }
         if(mode==null)return;
         var ready=EnumSet.noneOf(TowerRoutes.class);
         var pocket=server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(ModDimensions.DUNGEON.location());
         for(var route:TowerRoutes.values()) {
+            if(!mode.includes(route))continue;
             try {
                 var gate=fixture(route);
                 if(pocket==null || pocket.type().value().height()<gate.minimumPocketHeight())
@@ -46,6 +52,8 @@ public final class TowerRouting {
                 TowerPreflight.verify(server,route);
                 ready.add(route);
             } catch(IOException|RuntimeException incompatible) {
+                if(mode==TowerTrial.Mode.CATALOG)
+                    throw new IllegalStateException("Cannot enable unverified external site "+route,incompatible);
                 ExpeditionBridge.LOGGER.warn("Retaining natural starts for {}: {}",route,incompatible.toString());
             }
         }
@@ -58,11 +66,18 @@ public final class TowerRouting {
     private static TowerTrial trial(MinecraftServer server) {
         var session=sessions.get(server);
         if(session==null)return null;
-        if(session.resources()!=server.getResourceManager())session.trial().expire();
+        if(session.resources()!=server.getResourceManager()
+                || session.trial().catalog() && !DungeonCatalogLoader.current().routesExternalSites())session.trial().expire();
         return session.trial();
     }
 
     public static boolean active(){return !sessions.isEmpty();}
+
+    public static void observeWda(ServerLevel level,ResourceLocation id,ChunkPos chunk,boolean consumed) {
+        if(level.dimension()!=Level.OVERWORLD || !"dungeons_arise".equals(id.getNamespace()))return;
+        var trial=trial(level.getServer());
+        if(trial!=null)trial.observeWda(id.getPath(),chunk.x,chunk.z,consumed);
+    }
 
     public static boolean beforeWrite(ServerLevel level,ResourceLocation id,ChunkPos chunk) {
         if(level.dimension()!=Level.OVERWORLD)return false;
@@ -80,7 +95,7 @@ public final class TowerRouting {
     public static AcceptanceFixtures.Fixture redirected(ServerLevel level,ResourceLocation source) {
         var trial=trial(level.getServer());
         var route=trial==null?null:trial.deniedRoute(level.dimension().location().toString(),source.toString());
-        if(route==null)throw new IllegalStateException("本次主世界测试尚未拦截该塔，或资源已重载。请检查建筑分流快照。");
+        if(route==null)throw new IllegalStateException("本次主世界测试尚未拦截该建筑，或资源已重载。请检查建筑分流快照。");
         return fixture(route);
     }
 
@@ -103,7 +118,7 @@ public final class TowerRouting {
         probe.addProperty("loaded",local!=null);
         if(local==null)return out;
         var registry=viewer.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        for(var entry:out.getAsJsonObject("sources").entrySet()) {
+        for(var category:List.of("sources","wda"))if(out.has(category))for(var entry:out.getAsJsonObject(category).entrySet()) {
             var structure=registry.get(ResourceLocation.parse(entry.getKey()));
             if(structure==null)continue; // missing registry evidence is not an empty index
             var row=entry.getValue().getAsJsonObject();

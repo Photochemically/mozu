@@ -101,7 +101,7 @@ public final class AcceptanceCommands {
         natural.then(Commands.literal("export").executes(c->naturalExport(c.getSource())));
         test.then(natural);
         var entrance=Commands.literal("entrance");
-        for(var fixture:AcceptanceFixtures.all())entrance.then(Commands.literal(fixture.id())
+        for(var fixture:AcceptanceFixtures.withSiteCases())entrance.then(Commands.literal(fixture.id())
                 .then(Commands.argument("pos",BlockPosArgument.blockPos())
                         .executes(c->place(c.getSource(),fixture,BlockPosArgument.getBlockPos(c,"pos"),fixture.defaultSeed()))
                         .then(Commands.argument("seed",LongArgumentType.longArg())
@@ -263,7 +263,7 @@ public final class AcceptanceCommands {
     private int list(CommandSourceStack source) {
         try {
             require(source);
-            for(var f:AcceptanceFixtures.all())source.sendSuccess(()->Component.literal(f.id()+"："+f.purpose()+"；目标="
+            for(var f:AcceptanceFixtures.withSiteCases())source.sendSuccess(()->Component.literal(f.id()+"："+f.purpose()+"；目标="
                     +(f.choice()==null?NativeRewardRoomProvider.TEMPLATE:f.choice().content().target())
                     +"；探索高度至少"+f.minimumPocketHeight()),false);
             source.sendSuccess(()->Component.literal("案例使用临时等级与固定内容；不验证随机目录、门密度或最终平衡。"),false);return 1;

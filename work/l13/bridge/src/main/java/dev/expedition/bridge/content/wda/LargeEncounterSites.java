@@ -47,6 +47,19 @@ final class LargeEncounterSites {
         }
     }
 
+    /** Feet on the flat apron, off the central approach and outside even the rotated piece.
+     * Each group has its own elite cap. The arrival is always on the east side. */
+    static List<Sector> external(dev.expedition.bridge.domain.IslandPlan island) {
+        var box=island.building();
+        int x=box.minX(),y=island.entryY(),north=box.minZ(),south=box.maxZ();
+        if(island.padding()<6 || box.width()<9 || box.depth()<9)
+            throw new IllegalStateException("External site lacks its audited apron");
+        return List.of(new Sector(List.of(new BlockPos(x-3,y,north+2),new BlockPos(x-3,y,north-2),
+                        new BlockPos(x,y,north-4),new BlockPos(x-5,y,north-5))),
+                new Sector(List.of(new BlockPos(x-3,y,south-2),new BlockPos(x-3,y,south+2),
+                        new BlockPos(x,y,south+4),new BlockPos(x-5,y,south+5))));
+    }
+
     private static Sector tower(ThornbornLayout.Landing frame,List<Cell> feet) {
         return new Sector(feet.stream().map(p->pos(frame.at(p.x(),p.y(),p.z()))).toList());
     }

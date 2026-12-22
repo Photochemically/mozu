@@ -22,11 +22,12 @@ final class ApoTowerObservation {
     }
 
     static ApoTowerPilot pilot(PortalRecord portal) {
-        if(portal==null || portal.kind()!=PortalKind.EXPLORATION || portal.selection()==null
-                || portal.effectiveTier()!=4)return null;
+        if(portal==null || portal.kind()==PortalKind.GOLD || portal.selection()==null)return null;
         var spec=portal.selection().content();
         var pilot=ApoTowerPilot.forTarget(spec.target());
-        return pilot!=null && pilot.spec().equals(spec)?pilot:null;
+        if(pilot!=null && dev.expedition.bridge.domain.ExternalSiteBatch.candidate(spec)
+                && spec.tiers().contains(portal.effectiveTier()))return pilot;
+        return pilot!=null && portal.kind()==PortalKind.EXPLORATION && portal.effectiveTier()==4 && pilot.spec().equals(spec)?pilot:null;
     }
 
     // Use the east edge of the indexed building, not the smaller physical template.

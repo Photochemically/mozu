@@ -25,7 +25,11 @@ class TowerTrialTest {
         assertEquals(TowerTrial.Mode.REDIRECT,TowerTrial.read(root));
         Files.writeString(file,ON.replace("redirect","observe"));
         assertEquals(TowerTrial.Mode.OBSERVE,TowerTrial.read(root));
-        for(String invalid:List.of("x".repeat(1025),ON.replace("redirect","all"),
+        Files.writeString(file,ON.replace("redirect","observe_sites"));
+        assertEquals(TowerTrial.Mode.OBSERVE_SITES,TowerTrial.read(root));
+        Files.writeString(file,ON.replace("redirect","redirect_sites"));
+        assertEquals(TowerTrial.Mode.REDIRECT_SITES,TowerTrial.read(root));
+        for(String invalid:List.of("x".repeat(1025),ON.replace("redirect","all"),ON.replace("redirect","catalog"),
                 ON.replace("1","1.1"),ON.replace("1","\"1\""),ON.replace("1","1,\"all\":true"),
                 ON.replace("1","1,\"schema\":1"),ON.replace("1","1,\"mode\":\"observe\""))) {
             Files.writeString(file,invalid);
@@ -33,9 +37,9 @@ class TowerTrialTest {
         }
     }
 
-    private TowerTrial redirect(){return new TowerTrial(TowerTrial.Mode.REDIRECT,EnumSet.allOf(TowerRoutes.class));}
+    private TowerTrial redirect(){return new TowerTrial(TowerTrial.Mode.REDIRECT_SITES,EnumSet.allOf(TowerRoutes.class));}
 
-    @Test void nineExactIdsSixExistingGatesNoNewDrawTicketsOrDuplicateIdentities() {
+    @Test void fifteenExactIdsTenGatesNoNewDrawTicketsOrDuplicateIdentities() {
         var trial=redirect();
         var gates=new HashSet<String>();
         var ids=new HashSet<String>();
@@ -57,8 +61,8 @@ class TowerTrialTest {
                 assertEquals(family==DARK,BossEncounter.tower(record));
             }
         }
-        assertEquals(6,gates.size());
-        assertEquals(9,ids.size());
+        assertEquals(10,gates.size());
+        assertEquals(15,ids.size());
         assertEquals(DARK,find(OVERWORLD,FOREST));
         assertEquals(BicPilot.DARK_TOWER.target,find(OVERWORLD,FOREST).destination.target());
     }
@@ -66,7 +70,7 @@ class TowerTrialTest {
     @Test void functionalBuildingsAndOtherDimensionsNeverRoutedEvenAfterRealDenial() {
         var trial=redirect();
         for(String id:List.of("minecraft:village_plains","lostcities:city","immersiveengineering:engineers_house",
-                "born_in_chaos_v1:farm","born_in_chaos_v1:clown_caravan_plains","born_in_chaos_v1:firewell",
+                "born_in_chaos_v1:farm","born_in_chaos_v1:clown_caravan_desert","born_in_chaos_v1:firewell_copy",
                 "born_in_chaos_v1:grave_memesus","born_in_chaos_v1:dark_tower",FOREST+"_copy","other:dark_tower_forest",
                 "apotheosis:tower_other","dimdoors:enclosed_gateway","dungeons_arise:keep_kayra"))
             assertFalse(trial.beforeWrite(OVERWORLD,id,4,-8));
@@ -77,6 +81,18 @@ class TowerTrialTest {
             assertNull(trial.deniedRoute(dimension,FOREST));
         }
         assertEquals(1,trial.snapshot().getAsJsonObject("sources").getAsJsonObject(FOREST).get("validStarts").getAsInt());
+    }
+
+    @Test void legacyModesDoNotExpandAndNewObservationNeverSuppresses() {
+        for(var mode:List.of(TowerTrial.Mode.OBSERVE,TowerTrial.Mode.REDIRECT,TowerTrial.Mode.OBSERVE_SITES)) {
+            var trial=new TowerTrial(mode,EnumSet.allOf(TowerRoutes.class));
+            for(var route:List.of(CARAVAN,HOUNDS,PUMPKIN,FIREWELL))for(var id:route.sources) {
+                assertFalse(trial.beforeWrite(OVERWORLD,id,9,-6));
+                assertNull(trial.deniedRoute(OVERWORLD,id));
+                assertFalse(redirect().beforeWrite(SourceDimensions.NETHER,id,9,-6));
+            }
+            assertEquals(mode==TowerTrial.Mode.OBSERVE_SITES?15:9,trial.snapshot().getAsJsonObject("sources").size());
+        }
     }
 
     @Test void observationReportsValidStartsButNeverUnlocksRedirection() {
@@ -99,6 +115,35 @@ class TowerTrialTest {
         assertTrue(trial.snapshot().get("expired").getAsBoolean());
         assertNull(trial.deniedRoute(OVERWORLD,FOREST));
         assertNull(redirect().deniedRoute(OVERWORLD,FOREST));
+    }
+
+    @Test void catalogModeIsNotAFileModeOrADeveloperGateAndOnlyCoversFiveSources() {
+        var trial=new TowerTrial(TowerTrial.Mode.CATALOG,EnumSet.allOf(TowerRoutes.class));
+        for(var route:values())for(var id:route.sources) {
+            assertEquals(Set.of(SPRUCE,LEAF,CARAVAN).contains(route),trial.beforeWrite(OVERWORLD,id,0,-1));
+            assertNull(trial.deniedRoute(OVERWORLD,id));
+        }
+        assertEquals(5,trial.snapshot().getAsJsonObject("sources").size());
+        trial.expire();
+        assertFalse(trial.beforeWrite(OVERWORLD,SPRUCE.sources.get(0),3,4));
+    }
+
+    @Test void wdaSamplesAreDistinctFromTowerDenialsAndExpireWithTheSession() {
+        var trial=redirect();
+        for(int i=0;i<26;i++)trial.observeWda("merchant_campsite",i,-i,false);
+        trial.observeWda("illager_fort",9,1,true);
+        trial.expire();
+        trial.observeWda("merchant_campsite",9,1,false);
+        var rows=trial.snapshot().getAsJsonObject("wda");
+        var camp=rows.getAsJsonObject("dungeons_arise:merchant_campsite");
+        assertTrue(camp.get("functionalExemption").getAsBoolean());
+        assertEquals(26,camp.get("validStarts").getAsInt());
+        assertEquals(0,camp.get("suppressedStarts").getAsInt());
+        assertEquals(TowerTrial.HISTORY,camp.getAsJsonArray("lastStartChunks").size());
+        assertEquals(1,rows.getAsJsonObject("dungeons_arise:illager_fort").get("suppressedStarts").getAsInt());
+        var old=new TowerTrial(TowerTrial.Mode.OBSERVE,Set.of());
+        old.observeWda("merchant_campsite",0,0,false);
+        assertFalse(old.snapshot().has("wda"));
     }
 
     @Test void concurrentChunksKeepBoundedSamplesAndExactCounts() throws Exception {

@@ -14,15 +14,31 @@ import java.util.*;
 /** Explicit per-save test, independent of production entrance generation. No chunk, entity or server references. */
 final class TowerTrial {
     static final String FILE="expedition-tower-routing.json";
-    enum Mode { OBSERVE, REDIRECT }
+    enum Mode {
+        OBSERVE, REDIRECT, OBSERVE_SITES, REDIRECT_SITES, CATALOG;
+        boolean includes(TowerRoutes route) {
+            if(this==CATALOG)return dev.expedition.bridge.domain.ExternalSiteBatch.includes(route);
+            return switch(route) {
+                case DARK, LOOKOUT, SPRUCE, LEAF, MAIN, SAND -> true;
+                case CARAVAN, HOUNDS, PUMPKIN, FIREWELL -> this==OBSERVE_SITES || this==REDIRECT_SITES;
+            };
+        }
+        boolean redirects(){return this==REDIRECT || this==REDIRECT_SITES || this==CATALOG;}
+    }
     static final int HISTORY=16;
     private static final class Counter {
         long valid,denied;
         final ArrayDeque<Long> recent=new ArrayDeque<>();
+        void sample(int x,int z) {
+            valid++;
+            if(recent.size()==HISTORY)recent.removeFirst();
+            recent.addLast(((long)x<<32)|(z&0xffffffffL));
+        }
     }
     private final Mode mode;
     private final Set<TowerRoutes> ready;
     private final Map<String,Counter> counts=new TreeMap<>();
+    private final Map<String,Counter> wda=new TreeMap<>();
     private boolean expired;
 
     static Mode read(Path root) throws IOException {
@@ -47,6 +63,8 @@ final class TowerTrial {
                     mode=switch(reader.nextString()){
                         case "observe" -> Mode.OBSERVE;
                         case "redirect" -> Mode.REDIRECT;
+                        case "observe_sites" -> Mode.OBSERVE_SITES;
+                        case "redirect_sites" -> Mode.REDIRECT_SITES;
                         default -> throw new IllegalArgumentException("Unknown tower trial mode");
                     };
                 else throw new IllegalArgumentException("Invalid tower trial field "+name);
@@ -61,27 +79,35 @@ final class TowerTrial {
     TowerTrial(Mode mode,Set<TowerRoutes> ready) {
         this.mode=Objects.requireNonNull(mode);
         this.ready=Set.copyOf(ready);
-        for(var route:TowerRoutes.values())for(var id:route.sources)counts.put(id,new Counter());
+        for(var route:TowerRoutes.values())if(mode.includes(route))for(var id:route.sources)counts.put(id,new Counter());
     }
 
     // Only called for valid starts, just before vanilla would write them. No I/O on worldgen workers.
     synchronized boolean beforeWrite(String dimension,String id,int x,int z) {
         var route=TowerRoutes.find(dimension,id);
-        if(expired || route==null)return false;
+        if(expired || route==null || !mode.includes(route))return false;
         var count=counts.get(id);
-        count.valid++;
-        if(count.recent.size()==HISTORY)count.recent.removeFirst();
-        count.recent.addLast(((long)x<<32)|(z&0xffffffffL));
-        if(mode!=Mode.REDIRECT || !ready.contains(route))return false;
+        count.sample(x,z);
+        if(!mode.redirects() || !ready.contains(route))return false;
         count.denied++;
         return true;
     }
+
+    // WDA follows the natural-entrance switch only. Trial modes can observe but never override it.
+    synchronized void observeWda(String path,int x,int z,boolean consumed) {
+        if(expired || mode==Mode.REDIRECT || mode==Mode.OBSERVE)return;
+        var count=wda.computeIfAbsent(path,k->new Counter());
+        count.sample(x,z);
+        if(consumed)count.denied++;
+    }
+
+    boolean catalog(){return mode==Mode.CATALOG;}
 
     synchronized void expire(){expired=true;}
 
     synchronized TowerRoutes deniedRoute(String dimension,String id) {
         var route=TowerRoutes.find(dimension,id);
-        return !expired && route!=null && counts.get(id).denied>0?route:null;
+        return mode!=Mode.CATALOG && !expired && route!=null && mode.includes(route) && counts.get(id).denied>0?route:null;
     }
 
     synchronized JsonObject snapshot() {
@@ -95,18 +121,32 @@ final class TowerTrial {
             row.addProperty("preflight",ready.contains(route));
             row.addProperty("gate",route.gate);
             row.addProperty("target",route.destination.target());
-            row.addProperty("validStarts",count.valid);
-            row.addProperty("suppressedStarts",count.denied);
-            var examples=new JsonArray();
-            for(long point:count.recent) {
-                var pair=new JsonArray();
-                pair.add((int)(point>>32));pair.add((int)point);
-                examples.add(pair);
-            }
-            row.add("lastStartChunks",examples);
+            addCounts(row,count);
             sources.add(id,row);
         });
         out.add("sources",sources);
+        if(mode!=Mode.REDIRECT && mode!=Mode.OBSERVE) {
+            var records=new JsonObject();
+            wda.forEach((path,count)->{
+                var row=new JsonObject();
+                row.addProperty("functionalExemption",dev.expedition.bridge.domain.NaturalGenerationRules.functionalWda(path));
+                addCounts(row,count);
+                records.add("dungeons_arise:"+path,row);
+            });
+            out.add("wda",records);
+        }
         return out;
+    }
+
+    private static void addCounts(JsonObject row,Counter count) {
+        row.addProperty("validStarts",count.valid);
+        row.addProperty("suppressedStarts",count.denied);
+        var examples=new JsonArray();
+        for(long point:count.recent) {
+            var pair=new JsonArray();
+            pair.add((int)(point>>32));pair.add((int)point);
+            examples.add(pair);
+        }
+        row.add("lastStartChunks",examples);
     }
 }

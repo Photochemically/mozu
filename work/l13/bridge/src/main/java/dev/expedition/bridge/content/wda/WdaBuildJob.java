@@ -106,7 +106,7 @@ final class WdaBuildJob {
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
         budgetConfig=EncounterBudget.configFor(spec,tier);
         explicitSites=budgetConfig!=null && spec.encounterSites().configured();
-        lateEncounters=plan.plague()!=null || explicitSites;
+        lateEncounters=plan.plague()!=null || explicitSites || ExternalSiteBatch.candidate(spec);
         if(budgetConfig!=null) {
             EncounterPolicy.validateBudget(budgetConfig);
             if(explicitSites || dev.expedition.bridge.domain.SpecialMobCompat.in(budgetConfig))
@@ -116,7 +116,8 @@ final class WdaBuildJob {
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
             if(keepType.test(id)) {
                 // Kept hostile template mobs are existing threats: the budget folds them in before any draw.
-                if(budgetConfig!=null && entity instanceof Enemy)keptHostiles++;
+                if(budgetConfig!=null && (entity instanceof Enemy || plan.perimeterLayout() instanceof CaravanLayout
+                        && id.equals("born_in_chaos_v1:zombie_clown_not_despawn")))keptHostiles++;
                 return true;
             }
             filteredEntities++;
@@ -125,7 +126,8 @@ final class WdaBuildJob {
         };
         water=new IslandCursor(plan.island(),true);
         fluidTicks=new ConstructionFluidBuffer(portal.destination().bounds(),plan.island().waterDepth()>0 || plan.well()!=null || plan.plague()!=null || plan.perimeterLayout() instanceof ShirazLayout || WindmillLayout.TARGET.equals(plan.id().toString())
-                || plan.perimeterLayout() instanceof MonasteryLayout || plan.perimeterLayout() instanceof BanditLayout || plan.perimeterLayout() instanceof VillageLayout || plan.perimeterLayout() instanceof BathhouseLayout || plan.perimeterLayout() instanceof WishingWellLayout,plan.well()!=null || plan.perimeterLayout() instanceof ShirazLayout);
+                || plan.perimeterLayout() instanceof MonasteryLayout || plan.perimeterLayout() instanceof BanditLayout || plan.perimeterLayout() instanceof VillageLayout || plan.perimeterLayout() instanceof BathhouseLayout || plan.perimeterLayout() instanceof WishingWellLayout,
+                plan.well()!=null || plan.perimeterLayout() instanceof ShirazLayout || plan.perimeterLayout() instanceof FirewellLayout);
         var b=plan.island().building();
         minChunkX=Math.floorDiv(b.minX(),16);maxChunkX=Math.floorDiv(b.maxX(),16);
         minChunkZ=Math.floorDiv(b.minZ(),16);maxChunkZ=Math.floorDiv(b.maxZ(),16);
@@ -235,9 +237,9 @@ final class WdaBuildJob {
                 throw new IllegalStateException("Dark tower boss is not a mob");
             dev.expedition.bridge.portal.BossDefeatEvents.bindTower(boss,portal);
         }
-        if(plan.perimeterLayout() instanceof HoundLayout
+        if((plan.perimeterLayout() instanceof HoundLayout || plan.perimeterLayout() instanceof FirewellLayout)
                 && (!(entity instanceof net.minecraft.world.entity.Mob resident) || !resident.isPersistenceRequired()))
-            throw new IllegalStateException("Hound resident lost persistence");
+            throw new IllegalStateException("BiC resident lost persistence");
         bicInhabitants.add(spawn);
     }
 
@@ -325,7 +327,8 @@ final class WdaBuildJob {
                         throw new IllegalStateException("Original monastery inhabitants were not placed exactly");
                     if (plan.perimeterLayout() instanceof ColiseumLayout arena && !arena.matchesEntities(coliseumInhabitants,keepType))
                         throw new IllegalStateException("Original coliseum inhabitants were not placed exactly");
-                    if (plan.perimeterLayout() instanceof BicLayout bic && !bic.matchesEntities(bicInhabitants))
+                    if (plan.perimeterLayout() instanceof BicLayout bic && !(bic instanceof CaravanLayout caravan
+                            ? caravan.matchesEntities(bicInhabitants,keepType) : bic.matchesEntities(bicInhabitants)))
                         throw new IllegalStateException("Original BiC inhabitants or item frame missing or misplaced");
                     if (plan.perimeterLayout() instanceof FortLayout fort && !fort.matchesEntities(fortInhabitants,keepType))
                         throw new IllegalStateException("Original fort inhabitants missing or misplaced");
@@ -472,6 +475,7 @@ final class WdaBuildJob {
             var spec=portal.selection().content();
             var layout=this.plan.perimeterLayout();
             var sectors=explicitSites ? LargeEncounterSites.explicit(layout,spec.encounterSites())
+                    : ExternalSiteBatch.candidate(spec) ? LargeEncounterSites.external(this.plan.island())
                     : LargeEncounterSites.forLayout(layout,budgetConfig);
             boolean asylum=this.plan.plague()!=null && budgetConfig.role("elite")!=null
                     && budgetConfig.sizeBonus()==EncounterScale.L.bonus();

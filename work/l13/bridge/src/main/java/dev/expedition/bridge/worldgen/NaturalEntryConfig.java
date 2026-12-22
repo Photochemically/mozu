@@ -13,7 +13,7 @@ public final class NaturalEntryConfig {
     static {
         var b=new ForgeConfigSpec.Builder();b.push("natural_entrances");
         ENABLED=b.comment("Development gate: requires a complete enabled dungeon catalog. Restart required. No retro-generation.",
-                "Suppresses native DD gateways and WDA natural structure starts in all three managed dimensions.").define("enabled",false);
+                "Replaces DD gateways and WDA starts. Overworld WDA keeps functional and uncatalogued structures.").define("enabled",false);
         REGION=b.comment("Layout settings are pinned on first use in each save. Use a fresh test world to tune them.").defineInRange("region_chunks",12,4,64);
         MIN=b.defineInRange("min_attempts",1,1,4);MAX=b.defineInRange("max_attempts",2,1,4);
         DISTANCE=b.defineInRange("minimum_distance_blocks",48,16,256);

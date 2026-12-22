@@ -23,7 +23,7 @@ final class TowerRoutingWeave {
         if(captures!=1)throw new AssertionError("Level capture count "+captures);
         var generator=transform(provider,tx,env,BASE+"chunk.ChunkGenerator");
         var target=named?"tryGenerateStructure":"m_223104_";
-        int links=0,sites=0;
+        int links=0,sites=0,delayed=0,consumed=0;
         for(var m:generator.methods) {
             boolean hook=m.name.endsWith("expedition$routeTower");
             if(m.name.equals(target)||hook)new Analyzer<BasicValue>(new BasicVerifier()).analyze(generator.name,m);
@@ -40,6 +40,17 @@ final class TowerRoutingWeave {
                     if(!hook)throw new AssertionError("Wrong policy caller");
                     links++;
                 }
+                if(call.owner.equals("dev/expedition/bridge/domain/NaturalGenerationRules")) {
+                    if(call.name.equals("deferred") && m.name.endsWith("expedition$replaceNaturalStarts"))delayed++;
+                    if(call.name.equals("consumeValidDraw") && hook) {
+                        var next=call.getNext();
+                        while(next!=null && !(next instanceof MethodInsnNode))next=next.getNext();
+                        if(!(next instanceof MethodInsnNode box) || !box.owner.equals("java/lang/Boolean")
+                                || !box.name.equals("valueOf") || next.getPrevious().getOpcode()!=Opcodes.ICONST_1)
+                            throw new AssertionError("WDA draw must succeed without a retry");
+                        consumed++;
+                    }
+                }
                 if(call.name.endsWith("expedition$replaceNaturalStarts"))head=p;
                 if(call.name.equals(named?"generate":"m_226596_"))generate=p;
                 if(call.name.equals(named?"isValid":"m_73603_"))valid=p;
@@ -48,6 +59,7 @@ final class TowerRoutingWeave {
             if(m.name.equals(target) && !(0<=head && head<generate && generate<valid && valid<route && route<cancel && cancel<store))
                 throw new AssertionError("Missing cancellable hook after validity and before storing start");
         }
+        if(delayed!=1 || consumed!=1)throw new AssertionError("WDA routing order or valid draw changed");
         if(sites!=1 || links!=1)throw new AssertionError("Unexpected tower injection counts "+sites+"/"+links);
         System.out.println("Verified "+(named?"named":"SRG")+" level capture, original WDA/DD filter and valid tower interception before write");
     }

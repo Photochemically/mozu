@@ -16,6 +16,12 @@ public final class TowerPreflight {
     private TowerPreflight(){}
     record Pins(String structure,String pool) {}
     static final Map<String,Pins> ALIASES=Map.of(
+        "born_in_chaos_v1:clown_caravan_savanna",new Pins(
+            "2a585bf48b5a2357a38fb2a372cf33fbda453cdf4f657e0bae35c39cced36942",
+            "3cc953b78a1a6970ef3d8376ca0f49052d1178c0a7fde4abd001549a0b116c4f"),
+        "born_in_chaos_v1:clown_caravan_taiga",new Pins(
+            "3c280b4bbc021672d2819c4d4c56a0fbe0334a3c4a6e89ee7883ed9bdb38c8fc",
+            "afaaec8b6cd7610d744885af32d0e3573cc8a1a80ddd686ca4318c0a16e131ae"),
         "born_in_chaos_v1:dark_tower_forest",new Pins(
             "28ec18fc0733fda3e1b69321b3f8f4c36764191a10b11f14d9c9137c2c71fb47",
             "673e979bc3effe49d0b2fb407a7d0e579c7ec583c284953380873b5a608d68c1"),

@@ -17,6 +17,51 @@ test('森林塔实际拦截且不再引用，指向平原塔的同一验收门',
   assert.equal(read().status,'SUPPRESSED')
   assert.equal(read().gate,'bic_dark_tower_v')
 })
+test('新来源只在对应试验范围内判定，别名必须指向同一商队',()=>{
+  for(const [suffix,gate,target] of [
+    ...['plains','savanna','taiga'].map(s=>['clown_caravan_'+s,'bic_caravan_i','clown_caravan_plains']),
+    ['mound_of_hounds','bic_hounds_iii'],['infernal_pumpkin','bic_pumpkin_v'],['firewell','bic_firewell_iv']
+  ]){
+    const {row,data,report}=sample(),key='born_in_chaos_v1:'+suffix
+    const read=()=>check(report,key,home,here).status
+    row.gate=gate; row.target='born_in_chaos_v1:'+(target||suffix)
+    data.sources={[key]:row}
+    assert.equal(read(),'INCOMPLETE')
+    data.mode='CATALOG'
+    assert.equal(read(),target?'SUPPRESSED':'INCOMPLETE')
+    data.mode='REDIRECT_SITES'
+    assert.equal(read(),'SUPPRESSED')
+    data.mode='OBSERVE_SITES'
+    assert.throws(read)
+    row.suppressedStarts=0; row.startStates=['PRESENT']
+    assert.equal(read(),'OBSERVED')
+    row.target='born_in_chaos_v1:farm'
+    assert.throws(read)
+  }
+})
+
+test('WDA 依实际起点和豁免核对，不能以试验模式推断已停生',()=>{
+  const {report,data,row}=sample()
+  data.mode='REDIRECT_SITES'
+  for(const name of ['greenwood_pub','merchant_campsite','monastery']) {
+    const key='dungeons_arise:'+name
+    const read=()=>check(report,key,home,here)
+    assert.equal(read().status,'INCOMPLETE')
+    data.wda={[key]:{...row,functionalExemption:true,suppressedStarts:0,startStates:['PRESENT']}}
+    assert.equal(read().status,'OBSERVED')
+    data.wda[key].suppressedStarts=1
+    assert.throws(read)
+    data.wda[key].functionalExemption=false
+    assert.throws(read)
+  }
+  const key='dungeons_arise:illager_fort'
+  const read=()=>check(report,key,home,here)
+  data.wda={[key]:{...row,functionalExemption:false}}
+  assert.equal(read().status,'SUPPRESSED')
+  data.wda[key].validStarts=2; data.wda[key].lastStartChunks=[here,home]
+  assert.equal(read().status,'INCOMPLETE')
+})
+
 test('纯观察只核实起点存在',()=>{
   const {read,row,data}=sample()
   data.mode='OBSERVE'; row.suppressedStarts=0; row.startStates=['PRESENT']; row.probeReferences=1

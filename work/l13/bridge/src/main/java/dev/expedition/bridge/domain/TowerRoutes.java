@@ -6,6 +6,10 @@ import java.util.*;
 public enum TowerRoutes {
     DARK(BicPilot.DARK_TOWER,"born_in_chaos_v1:dark_tower_forest","born_in_chaos_v1:dark_tower_taiga"),
     LOOKOUT(BicPilot.LOOKOUT,"born_in_chaos_v1:observation_tower_forest"),
+    CARAVAN(BicPilot.CARAVAN,"born_in_chaos_v1:clown_caravan_savanna","born_in_chaos_v1:clown_caravan_taiga"),
+    HOUNDS(BicPilot.HOUNDS),
+    PUMPKIN(BicPilot.PUMPKIN),
+    FIREWELL(BicPilot.FIREWELL),
     SPRUCE(ApoTowerPilot.SPRUCE),
     LEAF(ApoTowerPilot.LEAF),
     MAIN(ApoTowerPilot.MAIN),

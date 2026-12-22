@@ -4,6 +4,24 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NaturalGenerationRulesTest {
+    @Test void validOverworldDrawNeedsAnEnabledTargetAndNeverConsumesFunctionalBuildings() {
+        String dim="minecraft:overworld",ns="dungeons_arise";
+        var names=java.util.List.of("greenwood_pub","merchant_campsite","monastery","keep_kayra");
+        var entries=names.stream().map(name->new DungeonSpec("test:"+name,DungeonSpec.Provider.WDA,ns+":"+name,
+                java.util.Set.of(1,2,3,4,5),1,BicPilot.ENVIRONMENT,1)).toList();
+        var on=new DungeonCatalog(true,entries,java.util.List.of(1,1,1,1,1));
+        var off=new DungeonCatalog(false,entries,java.util.List.of());
+        for(var name:names) {
+            boolean allowed=name.equals("keep_kayra");
+            assertEquals(allowed,NaturalGenerationRules.suppress(true,dim,ns,name));
+            assertEquals(allowed,NaturalGenerationRules.consumeValidDraw(true,dim,ns,name,on));
+            assertFalse(NaturalGenerationRules.consumeValidDraw(true,dim,ns,name,off));
+            assertFalse(NaturalGenerationRules.consumeValidDraw(false,dim,ns,name,on));
+            assertFalse(NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.END,ns,name,on));
+        }
+        assertFalse(NaturalGenerationRules.consumeValidDraw(true,dim,ns,"missing",on));
+        assertFalse(NaturalGenerationRules.deferred(dim,"dimdoors"));
+    }
     @Test void suppressesWdaAndAllSevenNativeOverworldGatewayStructures() {
         assertTrue(NaturalGenerationRules.suppress(true,"minecraft:overworld","dungeons_arise","keep_kayra"));
         for(String name:new String[]{"enclosed_gateway","enclosed_endstone_gateway","enclosed_mud_gateway","enclosed_prismarine_gateway",

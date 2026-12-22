@@ -127,7 +127,11 @@ public final class EncounterPolicy {
     public static boolean keepsTemplateEntity(DungeonSpec spec, int tier, String entityTypeId) {
         var roster = spec.encounters().getOrDefault(tier, List.of());
         if (roster.isEmpty()) return true;
-        if (roster.contains(HOSTILE_ONLY)) return !NON_HOSTILE.contains(entityTypeId);
+        if (roster.contains(HOSTILE_ONLY)) {
+            if("minecraft:zombie_horse".equals(entityTypeId) && ExternalSiteBatch.candidate(spec)
+                    && spec.provider()==DungeonSpec.Provider.BIC)return false;
+            return !NON_HOSTILE.contains(entityTypeId);
+        }
         return true; // Unknown tokens are rejected at configuration time; never delete on doubt.
     }
 

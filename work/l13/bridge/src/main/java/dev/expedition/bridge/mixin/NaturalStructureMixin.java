@@ -1,6 +1,7 @@
 package dev.expedition.bridge.mixin;
 
 import dev.expedition.bridge.domain.NaturalGenerationRules;
+import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.worldgen.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.*;
@@ -26,7 +27,9 @@ public abstract class NaturalStructureMixin {
         var key=entry.structure().unwrapKey();
         if(level!=null && key.isPresent()) {
             var id=key.get().location();
-            if(NaturalGenerationRules.suppress(true,level.dimension().location().toString(),id.getNamespace(),id.getPath()))result.setReturnValue(false);
+            var dimension=level.dimension().location().toString();
+            if(!NaturalGenerationRules.deferred(dimension,id.getNamespace())
+                    && NaturalGenerationRules.suppress(true,dimension,id.getNamespace(),id.getPath()))result.setReturnValue(false);
         }
     }
 
@@ -39,11 +42,21 @@ public abstract class NaturalStructureMixin {
     private void expedition$routeTower(StructureSet.StructureSelectionEntry entry,StructureManager manager,
             RegistryAccess registries,RandomState random,StructureTemplateManager templates,long seed,ChunkAccess chunk,
             ChunkPos pos,SectionPos section,CallbackInfoReturnable<Boolean> result) {
-        if(!TowerRouting.active())return;
+        boolean natural=NaturalEntryConfig.enabled();
+        if(!natural && !TowerRouting.active())return;
         var level=expedition$generationLevel(manager);
         var key=entry.structure().unwrapKey();
-        if(level!=null && key.isPresent() && TowerRouting.beforeWrite(level,key.get().location(),pos))
-            result.setReturnValue(false);
+        if(level==null || key.isEmpty())return;
+        var id=key.get().location();
+        // false would retry another member of the same weighted set and buff functional sites.
+        // Only consume a *valid*, catalogued overworld WDA draw, without installing a start.
+        var dimension=level.dimension().location().toString();
+        if(NaturalGenerationRules.deferred(dimension,id.getNamespace())) {
+            boolean consumed=NaturalGenerationRules.consumeValidDraw(natural,dimension,id.getNamespace(),id.getPath(),
+                    DungeonCatalogLoader.current());
+            if(consumed)result.setReturnValue(true);
+            if(TowerRouting.active())TowerRouting.observeWda(level,id,pos,consumed);
+        } else if(TowerRouting.active() && TowerRouting.beforeWrite(level,id,pos))result.setReturnValue(false);
     }
 
     @Unique private static ServerLevel expedition$generationLevel(StructureManager manager) {
