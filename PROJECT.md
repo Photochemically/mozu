@@ -8,9 +8,11 @@
 
 [分次探索与复查](work/l12/README.md#roof-coverage)将主世界普通候选的邻区块检查结果与实际门位分开。生成线程只交接几何信息，服务端先登记合格屋面，再按区域记录已处理的区块。只有主世界待办引用的检查标记进入 `CityRoofCoverageV1`。间距、当前屋面、实体占位及已登记入口始终优先，重试不绕过传送账本。现场预览和两种放门路径共用选址逻辑。
 
+2026-12-22 [专属预设与绯红门单人合测](PROGRESS.md#skyline-journey-20261222)已核对完整八层楼手动放门、同楼去重、营地往返与重载。正式自然入口及候选池保持关闭。[其他模组建筑迁移](work/l13/EXTERNAL_STRUCTURES.md#overworld-buildings)仍处于规划阶段，保留原版、Lost Cities 和功能性建筑。
+
 2026-12-22 [L12 隔离单人实测](PROGRESS.md#l12-field-20261222)验证了城市分区样本、据点保护与重载、同笼对照和跨层压力。夜间只见位置拒绝，未取得自然入场样本。多人共享、农场产量与服务器性能仍待验收。
 
-[简中补译交付](work/integration/localization/HANDOFF.md#next-zh)按构建清单及模组指纹单独核验客户端资源。语言表包含神化固定精英名，沉浸工程手册走独立文本路径。隔离实例已核对 18 份文件，界面待验。[动画兼容工具](work/integration/client-repair/README.md)仅从本机原件生成可选资源包，与通用联动包分开。
+[简中补译交付](work/integration/localization/HANDOFF.md#next-zh)按构建清单及模组指纹单独核验客户端资源。语言表包含神化固定精英名，沉浸工程手册走独立文本路径。隔离实例的 18 份资源均匹配。JEI 按键及工程师手册通过单人抽查，独立版本日志的正文仍为英文。[动画兼容工具](work/integration/client-repair/README.md)仅从本机原件生成可选资源包，与通用联动包分开。
 
 2026-12-18 [可选 JEI 信息页](work/integration/jei/REPORT.md)及[简中补译](work/integration/localization/COVERAGE.md)通过联动包生成器交付。JEI 独立开关控制 14 项材料信息和 3 个按键译名。客户端脚本按模组预加载条件跳过，并检查事件组。默认指南共 35 页，指南发放标记 0.2.3 独立于联动包版本 0.2.2。[初期加工](work/integration/modules/progression.json)按四种工件任选一种检测，沿用原进度 ID。
 

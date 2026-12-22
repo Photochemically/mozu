@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-22",
+  "scope": "Isolated single-player Lost Cities profiles, manual rooftop entrance, WDA return and save reload, client localization spot check",
+  "result": "PASS_WITHIN_TESTED_SCOPE",
+  "testedCommit": "cf2cc9e8d7bbd850576bd852eb5d82ea115c0647",
+  "buildReceipt": "journey-closeout-build.json",
+  "jarSha256": "aca80d19d8440ba0be80ecf35b583a0f4431856b9bb192b0696bd96c711e53a8",
+  "formalCatalogEnabled": false,
+  "naturalEntrancesEnabled": false,
+  "performance": {
+    "scope": "Last 100 Lost Cities terrain timings for each matched start/end segment. Single run, unequal sample counts, same seed group, view and simulation distances. No TPS or FPS inference.",
+    "heapMaxGiB": 4,
+    "view": 12,
+    "simulation": 12,
+    "default": {
+      "addedSamples": 633,
+      "window": 100,
+      "averageMillis": 36.07,
+      "p95Millis": 95,
+      "peakMillis": 242
+    },
+    "mozu_survival": {
+      "addedSamples": 1055,
+      "window": 100,
+      "averageMillis": 28.82,
+      "p95Millis": 89,
+      "peakMillis": 220
+    }
+  },
+  "rooftop": {
+    "profile": "mozu_survival",
+    "rejected": {
+      "floors": 8,
+      "door": "GOLD",
+      "status": "UNSAFE",
+      "safetyChecks": 63,
+      "structureReference": "born_in_chaos_v1:dark_tower_forest",
+      "placementTested": false
+    },
+    "accepted": {
+      "floors": 8,
+      "door": "CRIMSON",
+      "fixture": "camp_v",
+      "manual": true,
+      "preview": "READY",
+      "placed": "NEW",
+      "duplicateRejected": true,
+      "beforeSave": "READY",
+      "afterReload": "READY",
+      "physicalChecked": true,
+      "revisitReports": 4
+    }
+  },
+  "build": {
+    "structure": "dungeons_arise:merchant_campsite",
+    "tier": 5,
+    "buildReports": 1,
+    "plannedPieces": 32,
+    "placedChunks": 63,
+    "indexedChunks": 63,
+    "elapsedMilliseconds": 25237.1057,
+    "queueTicksOver50ms": 2,
+    "finalizationMilliseconds": 1345.6381
+  },
+  "journey": {
+    "snapshots": 9,
+    "ledgerLoads": 2,
+    "issues": [],
+    "missing": [],
+    "matchedExitTargetsPerLoad": 2,
+    "afterReloadIndoorSnapshots": 2,
+    "confirmedSecondStage": true,
+    "defeatedBossCount": 1,
+    "finalParticipant": "EXITED",
+    "finalDimension": "minecraft:overworld",
+    "finalTravelOperations": 0,
+    "finalPositionInReturnArea": true,
+    "finalChest": {
+      "stone": 1,
+      "map": 0
+    },
+    "buildingLoot": "ledger_unavailable"
+  },
+  "client": {
+    "matchingResources": 18,
+    "expectedResources": 18,
+    "jeiBindings": "user_confirmed",
+    "engineersManual": "user_spot_check",
+    "remainingEnglish": "Immersive Engineering 1.20.1-10.2.0-182 changelog body"
+  },
+  "notVerified": [
+    "Natural entrance queue and special gate closure",
+    "Multiplayer and interrupted saves",
+    "B4 tier settlement, growth floor and actual boss reward delivery",
+    "Complete translation and performance across seeds"
+  ]
+}
