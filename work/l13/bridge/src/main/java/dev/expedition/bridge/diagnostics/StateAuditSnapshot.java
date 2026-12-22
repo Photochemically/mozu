@@ -15,13 +15,13 @@ public final class StateAuditSnapshot {
         var limits=new JsonArray();
         for(var value:List.of("Only explicit apoTower observations include live frame, block and chest counts; no reward refresh verdict",
                 "Boss IDs are recorded state, not proof of final-death handling",
-                "No rift target or destination safety inspection","No chunk loading or teleport performed"))limits.add(value);
+                "Only resident links can be inspected. Actual travel and landing safety are not verified","No chunk loading or teleport performed"))limits.add(value);
         root.add("limitations",limits);
         var rows=new JsonArray();var ids=new HashSet<UUID>();
         portals.stream().sorted(Comparator.comparing(p->p.id().toString())).forEach(p->{
             ids.add(p.id());var row=new JsonObject();row.addProperty("id",p.id().toString());row.addProperty("kind",p.kind().name());
             row.addProperty("doorType",p.door().name());row.addProperty("phase",p.phase().name());row.addProperty("configuredTier",p.tier());row.addProperty("effectiveTier",p.effectiveTier());
-            row.addProperty("seed",p.seed());row.addProperty("structure",p.structureId());row.addProperty("failure",p.failure());
+            row.addProperty("seed",p.seed());row.addProperty("seedExact",Long.toString(p.seed()));row.addProperty("structure",p.structureId());row.addProperty("failure",p.failure());
             row.add("entrance",site(p.entrance()));
             if(p.destination()!=null) {
                 var d=p.destination();var destination=new JsonObject();destination.addProperty("dimension",d.dimension());
@@ -36,7 +36,7 @@ public final class StateAuditSnapshot {
             }
             var participants=new JsonArray();p.visits().snapshot().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e->{
                 var participant=new JsonObject();participant.addProperty("player",e.getKey().toString());participant.addProperty("presence",e.getValue().name());
-                participant.addProperty("temporarilyInLivingSpace",p.livingVisitors().contains(e.getKey()));
+                participant.addProperty("temporarilyInLivingSpace",p.inLivingSpace(e.getKey()));
                 var anchor=p.returnAnchor(e.getKey());if(anchor!=null) {
                     participant.add("sourceAnchor",site(anchor));
                     // Legacy field name retained for existing readers; same value as sourceAnchor.

@@ -14,13 +14,19 @@ public final class PortalCheckpoint {
     private PortalCheckpoint() {}
     public static void write(MinecraftServer server, ExpeditionSavedData data) throws IOException {
         if(!server.isSameThread())throw new IllegalStateException("Checkpoint off server thread");
-        var directory=server.getWorldPath(LevelResource.ROOT).resolve("data");
+        store(data,server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(ExpeditionSavedData.NAME+".dat"),
+                SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+    }
+    static void store(ExpeditionSavedData data,java.nio.file.Path target,int version) throws IOException {
+        // A failed explicit checkpoint must be retried even when the caller just
+        // committed a different snapshot. Clear dirty only after replacement.
+        data.setDirty();
+        var directory=target.toAbsolutePath().getParent();
         Files.createDirectories(directory);
-        var target=directory.resolve("expedition_bridge.dat");
         var temporary=Files.createTempFile(directory,"expedition_bridge-",".tmp");
         try {
             var root=new CompoundTag();root.put("data",data.save(new CompoundTag()));
-            root.putInt("DataVersion",SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+            root.putInt("DataVersion",version);
             NbtIo.writeCompressed(root,temporary.toFile());
             // Fail before allocation if the filesystem cannot safely replace our own checkpoint.
             Files.move(temporary,target,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);

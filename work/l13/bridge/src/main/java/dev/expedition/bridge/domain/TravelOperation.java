@@ -14,6 +14,20 @@ public final class TravelOperation {
     private State state;
     private PortalRecord.Site landing;
     private long releaseAfter;
+    // Ephemeral only. A restart always requires a fresh durable acknowledgement.
+    private boolean entryWritten;
+    @FunctionalInterface public interface Checkpoint { void save() throws java.io.IOException; }
+    public void checkpointEntry(PortalRecord record,Checkpoint checkpoint) throws java.io.IOException {
+        if(route!=TravelRoute.of(record.kind(),true)||state!=State.PREPARED||!portal.equals(record.id()))
+            throw new IllegalStateException("Invalid exploration entry intent");
+        if(entryWritten&&anchor.equals(record.returnAnchor(player))
+                &&record.visits().presence(player)==VisitLedger.Presence.ENTERING)return;
+        entryWritten=false;
+        record.bindReturnAnchor(player,anchor);
+        record.visits().entryIntent(player);
+        checkpoint.save();
+        entryWritten=true;
+    }
     public TravelOperation(UUID id,UUID player,UUID portal,TravelRoute route,PortalRecord.Site source,
                            PortalRecord.Site anchor,Outcome outcome,State state,PortalRecord.Site landing,long releaseAfter) {
         this.id=Objects.requireNonNull(id);this.player=Objects.requireNonNull(player);this.portal=Objects.requireNonNull(portal);
@@ -47,7 +61,7 @@ public final class TravelOperation {
         if(landing==null)throw new IllegalStateException("Missing landing intent");
         if(state==State.LANDED)return;
         // Keep this server tick journaled, including duplicate upper/lower door callbacks.
-        state=State.LANDED;releaseAfter=Math.addExact(now,1);
+        releaseAfter=Math.addExact(now,1);state=State.LANDED;
     }
     public boolean mayRelease(boolean clearOfTriggers,long now) {
         return state==State.LANDED && now>=releaseAfter && clearOfTriggers;

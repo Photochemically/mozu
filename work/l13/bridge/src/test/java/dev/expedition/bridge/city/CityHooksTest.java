@@ -102,8 +102,10 @@ class CityHooksTest {
     }
     @Test void roofAuditCannotRequestChunksMaterializeEntitiesOrWriteDoors() throws Exception {
         var audit="dev/expedition/bridge/city/RoofAudit";
-        ordered(audit,"inspect","atRoof","getChunkNow","getBlockState","getBlockState","getBlockEntities","getDestination","portalId","classify");
-        for(var method:load(audit).methods)for(var ins:method.instructions)if(ins instanceof MethodInsnNode call)
+        var physical="dev/expedition/bridge/portal/EntranceInspection";
+        ordered(audit,"inspect","atRoof","inspect","classify");
+        ordered(physical,"inspect","getChunkNow","getBlockState","getBlockState","getBlockEntities","getDestination","portalId","classify");
+        for(var owner:List.of(audit,physical))for(var method:load(owner).methods)for(var ins:method.instructions)if(ins instanceof MethodInsnNode call)
             assertFalse(Set.of("getChunk","getBlockEntity","setBlock","setBlockState","setDestination","setDirty").contains(call.name));
     }
     @Test void crowdAndThreatChecksUseTheBoundedLevelAccessor() throws Exception {

@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-22 [城市预设与楼顶门](PROGRESS.md#skyline-20261222)已加入[分次加载与屋面复查](PROGRESS.md#roof-coverage-20261222)，未安装。[下一步](NEXT_TASK.md)按[新世界对照](work/l12/README.md#skyline-test)合测。此前[城市单人合测](PROGRESS.md#l12-field-20261222)使用 onlycities，不能替代专属预设验收。[简中补译已交付隔离客户端，动画仅离线验证](PROGRESS.md#zh-field-20261222)。保留[B4 验收与维护分流](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。
+2026-12-22 [L13 传送与恢复](PROGRESS.md#journey-closeout-20261222)和[L12 夜间与楼顶复查](PROGRESS.md#city-closeout-20261222)已离线验证，未安装。隔离实例上次部署的是 `8c21d40`。按[下一任务](NEXT_TASK.md)将[快照对照](work/l13/STATE_AUDIT.md#compare)与[城市预设实测](work/l12/README.md#skyline-test)合并安排。此前[城市单人合测](PROGRESS.md#l12-field-20261222)使用 onlycities，不能替代专属预设验收。[简中补译已交付隔离客户端，动画仅离线验证](PROGRESS.md#zh-field-20261222)。保留[B4 验收与维护分流](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。
 
 2026-12-21 [B4 沉浸工程供液、焦炉与桶瓶](PROGRESS.md#b4-liquid-loops-20261221)已离线验证，未安装。[把重复存退与末端供液](work/l13/loot-budget/buildings/REPORT.md#liquid-loops)并入[分送及双液合测](work/l13/loot-budget/buildings/REPORT.md#pump-supply)，焦炉与回灌使用单独三份快照。重启后不会自行续办，缺少证据不补发。正式开关不变。
 

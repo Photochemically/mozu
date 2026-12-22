@@ -190,6 +190,7 @@ public final class PortalRecord {
         if(site==null || site.dimension()==null || site.dimension().isBlank())throw new IllegalArgumentException("Invalid return anchor");
         returnAnchors.put(Objects.requireNonNull(player),site);
     }
+    public boolean inLivingSpace(UUID player){return livingVisitors.contains(player);}
     public Set<UUID> livingVisitors(){return Set.copyOf(livingVisitors);}
     public void livingVisit(UUID player,boolean visiting) {
         if(!returnAnchors.containsKey(player))throw new IllegalStateException("Living-space visit without exploration context");

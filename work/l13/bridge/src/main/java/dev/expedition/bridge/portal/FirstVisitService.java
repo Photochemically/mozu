@@ -109,11 +109,10 @@ public final class FirstVisitService {
         active.remove(server);
         if(build!=null && portal.phase()==PortalRecord.Phase.READY)build.cue().publish(server,BuildProgress.READY);
         var data=ExpeditionSavedData.get(server);
-        for(var op:data.travel().operations()) {
-            if(!op.portal().equals(portal.id()) || !op.route().entering() || op.route().living()
-                    || op.state()!=TravelOperation.State.PREPARED || op.outcome()!=TravelOperation.Outcome.DESTINATION)continue;
-            var player=server.getPlayerList().getPlayer(op.player());
-            if(player==null || !player.isAlive() || portal.visits().snapshot().get(op.player())!=VisitLedger.Presence.ENTERING || !nearEntrance(player,portal))continue;
+        for(var player:List.copyOf(server.getPlayerList().getPlayers())) {
+            if(!player.isAlive()||portal.visits().presence(player.getUUID())!=VisitLedger.Presence.ENTERING||!nearEntrance(player,portal))continue;
+            var op=data.travel().pending(player.getUUID(),portal.id(),TravelRoute.of(portal.kind(),true));
+            if(op==null||op.outcome()!=TravelOperation.Outcome.DESTINATION)continue;
             try { ManagedTransit.enterResolved(player,portal,op); }
             catch(Exception failure){ExpeditionBridge.LOGGER.error("Prepared instance {} remains ready; player transit can retry",portal.id(),failure);}
         }
@@ -139,7 +138,7 @@ public final class FirstVisitService {
                     portal.id(),portal.generationAttempts(),PortalRecord.MAX_GENERATION_ATTEMPTS,failure);
         var failed=portal.phase()==PortalRecord.Phase.FAILED;
         for(var player:server.getPlayerList().getPlayers())
-            if(portal.visits().snapshot().get(player.getUUID())==VisitLedger.Presence.ENTERING)
+            if(portal.visits().presence(player.getUUID())==VisitLedger.Presence.ENTERING)
                 player.sendSystemMessage(Component.literal(failed
                         ?"空间生成失败，已停止等待并保留现场。实例："+portal.id()+"。请联系管理员；不会自动重建。"
                         :"空间生成暂时失败，可以稍后重试；内容和入口不会改变。实例："+portal.id()));

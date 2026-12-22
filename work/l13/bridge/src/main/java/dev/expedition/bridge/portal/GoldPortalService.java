@@ -35,6 +35,7 @@ public final class GoldPortalService {
         BuildCueSync cue=null;
         try {
             if(portal.phase()==PortalRecord.Phase.NEW) {
+                if(data.travel().hasLanded(player.getUUID()))throw new TravelLedger.ArrivalNotClearedException();
                 cue=new BuildCueSync(portal);
                 cue.publish(server,BuildProgress.START);
                 REWARD.validate(server,portal);
@@ -51,7 +52,7 @@ public final class GoldPortalService {
                 if(portal.phase()==PortalRecord.Phase.READY)cue.publish(server,BuildProgress.READY);
                 cue=null;
             }
-            if(portal.exits().isEmpty())return false; // Legacy dev rooms require explicit migration; never leave their chain routes active.
+            if(portal.phase()!=PortalRecord.Phase.READY||portal.exits().isEmpty())return false; // Legacy dev rooms require explicit migration; never leave their chain routes active.
             return ManagedTransit.enterGold(player,portal);
         } catch(TravelLedger.ArrivalNotClearedException waiting) {
             TransitNotice.waiting(player);return false;

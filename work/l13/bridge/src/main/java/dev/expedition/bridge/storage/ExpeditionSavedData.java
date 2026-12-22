@@ -14,8 +14,12 @@ import java.util.*;
 
 public final class ExpeditionSavedData extends SavedData {
     public static final int SCHEMA=8;
+    static final String NAME="expedition_bridge";
     // Keep existing worlds on v7 until a distinct door would otherwise be mistaken for its tier.
     private boolean typedDoors;
+    // Local observation only. Not serialized: a second export from the same load is not a reload test.
+    private final UUID loadId=UUID.randomUUID();
+    public UUID loadId(){return loadId;}
     public int saveSchema(){return typedDoors?SCHEMA:7;}
     private final Map<UUID,PortalRecord> records=new LinkedHashMap<>();
     private final Map<String,UUID> entrances=new HashMap<>();
@@ -54,7 +58,27 @@ public final class ExpeditionSavedData extends SavedData {
 
     public static ExpeditionSavedData get(MinecraftServer server) {
         if(!server.isSameThread())throw new IllegalStateException("Portal state accessed off the server thread");
-        return server.overworld().getDataStorage().computeIfAbsent(ExpeditionSavedData::load,ExpeditionSavedData::new,"expedition_bridge");
+        var storage=server.overworld().getDataStorage();
+        var loaded=storage.get(ExpeditionSavedData::load,NAME);
+        if(loaded!=null)return loaded;
+        // DimensionDataStorage also reports null on decompression / parse errors.
+        // Never let computeIfAbsent replace an unreadable world ledger with an empty one.
+        return storage.computeIfAbsent(ExpeditionSavedData::load,()->createIfAbsent(
+                server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)),NAME);
+    }
+    static ExpeditionSavedData createIfAbsent(java.nio.file.Path root) {
+        var file=root.resolve("data").resolve(NAME+".dat");
+        if(!java.nio.file.Files.notExists(file,java.nio.file.LinkOption.NOFOLLOW_LINKS))
+            throw new IllegalStateException("探索账本存在或无法确认文件状态，已拒绝覆盖。请保留存档并检查之前的读取错误。");
+        return new ExpeditionSavedData();
+    }
+    /** Vanilla's regular save path must preserve the same atomicity as pre-teleport writes. */
+    @Override public void save(java.io.File file) {
+        if(!isDirty())return;
+        try { PortalCheckpoint.store(this,file.toPath(),net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion()); }
+        catch(java.io.IOException failure){
+            dev.expedition.bridge.ExpeditionBridge.LOGGER.error("Cannot replace exploration ledger, keeping dirty for retry",failure);
+        }
     }
     private static void checkList(CompoundTag tag,String key) {
         if(tag.contains(key) && (!(tag.get(key) instanceof ListTag list)
@@ -62,17 +86,31 @@ public final class ExpeditionSavedData extends SavedData {
             throw new IllegalArgumentException("Invalid saved "+key+" list");
     }
     public static ExpeditionSavedData load(CompoundTag tag) {
+        if(!tag.contains("Schema",Tag.TAG_INT))throw new IllegalStateException("Missing or invalid expedition save version");
         int schema=tag.getInt("Schema");
         if(schema<1 || schema>SCHEMA)throw new IllegalStateException("Unsupported expedition save schema; refusing to discard portal state");
         var data=new ExpeditionSavedData();
         data.typedDoors=schema>=8;
+        if(schema>=7)for(String name:List.of("Portals","Travel","NaturalPolicies","NaturalAttempts","PendingChunks"))
+            if(!tag.contains(name))throw new IllegalArgumentException("Missing "+name+" ledger");
         checkList(tag,"Portals");
+        if(schema>=2)checkList(tag,"Travel");
         for(Tag child:tag.getList("Portals",Tag.TAG_COMPOUND)) {
             if(data.typedDoors!=((CompoundTag)child).contains("DoorType"))
                 throw new IllegalArgumentException("Missing or unexpected saved door type");
             if(schema>=6 && !((CompoundTag)child).contains("ProtectedBlocks"))
                 throw new IllegalArgumentException("Missing saved block protection; refusing to discard it");
-            PortalRecord record=PortalNbt.read((CompoundTag)child,schema<7);
+            var saved=(CompoundTag)child;
+            for(var name:List.of("Participants","ReturnAnchors","Exits","InternalLinks")){
+                if(schema>=7&&!saved.contains(name))throw new IllegalArgumentException("Missing "+name);
+                checkList(saved,name);
+            }
+            if(schema>=7&&(!saved.contains("Attempts",Tag.TAG_INT)||!saved.contains("Tier",Tag.TAG_INT)))
+                throw new IllegalArgumentException("Missing attempt count or tier");
+            if(schema>=7&&(!saved.contains("HasArrived",Tag.TAG_BYTE)||!saved.contains("Seed",Tag.TAG_LONG)
+                    ||!saved.contains("DefeatedBosses",Tag.TAG_LIST)))
+                throw new IllegalArgumentException("Missing visit history, boss history or instance seed");
+            PortalRecord record=PortalNbt.read(saved,schema<7);
             record.recoverInterruptedGeneration(); data.add(record);
         }
         if(schema>=2)for(Tag child:tag.getList("Travel",Tag.TAG_COMPOUND)) {

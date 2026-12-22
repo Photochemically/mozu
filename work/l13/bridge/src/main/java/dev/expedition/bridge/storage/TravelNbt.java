@@ -13,6 +13,9 @@ final class TravelNbt {
     }
     static TravelOperation read(CompoundTag tag) {return read(tag,false);}
     static TravelOperation read(CompoundTag tag,boolean legacyOverworld) {
+        if((tag.contains("Landing")&&!tag.contains("Landing",Tag.TAG_COMPOUND))
+                ||!tag.contains("ReleaseAfter",Tag.TAG_LONG)||tag.getLong("ReleaseAfter")<0)
+            throw new IllegalArgumentException("Invalid saved transit destination or release time");
         var route=TravelRoute.valueOf(tag.getString("Route"));
         return new TravelOperation(tag.getUUID("Id"),tag.getUUID("Player"),tag.getUUID("Portal"),route,
                 PortalNbt.readSite(tag.getCompound("Source")),PortalNbt.readAnchor(tag.getCompound("Anchor"),legacyOverworld && !route.living()),

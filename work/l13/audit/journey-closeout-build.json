@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-22",
+  "base": "66759ee646fe154ec52603a2b5e6f126a877457d",
+  "scope": "L13 travel journal, visitor isolation, interruption recovery, loaded entrance and route inspection, repeat-visit and reload comparison",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 Dimensional Doors 5.4.4 JDK 17 Gradle 8.8 offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "saveFormatChanged": false,
+  "tasks": [
+    "build",
+    "verifyL12City",
+    "verifyCityProfile",
+    "verifyCageMixins"
+  ],
+  "java": {
+    "tests": 1660,
+    "classes": 267,
+    "cityPackageTests": 106,
+    "addedTests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "journey": 11,
+    "auditAndWda": 5,
+    "city": 35,
+    "failures": 0,
+    "skipped": 0,
+    "additionalTests": [
+      "journey-check.test.cjs",
+      "audit-lib.test.cjs",
+      "summarize-wda-builds.test.cjs"
+    ]
+  },
+  "proof": {
+    "reobfuscatedSavedDataFileOverride": "m_77757_(java.io.File)",
+    "forgeParentSignatureMatches": true,
+    "cityProfile": true,
+    "citySpawnInterception": [
+      "named",
+      "SRG"
+    ],
+    "cageWeave": {
+      "named": {
+        "targets": 4,
+        "links": 10
+      },
+      "SRG": {
+        "targets": 9,
+        "links": 19
+      }
+    },
+    "unchangedEntryCallbacks": 600,
+    "successfulIntentWrites": 1,
+    "syntheticPlayers": 5000,
+    "activeOperations": 10000,
+    "participantTransitions": 10000
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2814096,
+    "entries": 1395,
+    "sha256": "aca80d19d8440ba0be80ecf35b583a0f4431856b9bb192b0696bd96c711e53a8"
+  },
+  "limitations": [
+    "No Minecraft boot, no changes to an instance. File replacement is not a transaction across DD, chunks and player saves.",
+    "Mixin harness excludes unrelated Born in Chaos, Immersive Engineering and Mutant Monsters classes. No full-pack loading claim.",
+    "Real travel, restart, multiplayer, interruptions and timings need field evidence."
+  ]
+}

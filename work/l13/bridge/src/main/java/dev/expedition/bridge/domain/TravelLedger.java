@@ -8,31 +8,58 @@ public final class TravelLedger {
         public ArrivalNotClearedException(){super("Previous transit must finish and clear the portal trigger before another transit");}
     }
     private final Map<UUID,TravelOperation> active=new LinkedHashMap<>();
+    // One draw per player, instance and direction. Independent of the exit used to retry.
+    private record RouteKey(UUID portal,TravelRoute route) {}
+    private final Map<UUID,Map<RouteKey,TravelOperation>> byPlayer=new HashMap<>();
     public Collection<TravelOperation> operations(){return List.copyOf(active.values());}
+    public TravelOperation owned(UUID player,UUID id) {
+        var op=active.get(id);
+        return op!=null&&op.player().equals(player)?op:null;
+    }
+    public TravelOperation pending(UUID player,UUID portal,TravelRoute route) {
+        var routes=byPlayer.get(player);
+        if(routes==null)return null;
+        var op=routes.get(new RouteKey(portal,route));
+        return op!=null&&op.state()==TravelOperation.State.PREPARED?op:null;
+    }
     public void restore(TravelOperation op) {
-        if(active.containsKey(op.id()) || active.values().stream().anyMatch(old->old.player().equals(op.player())
-                && old.matches(op.portal(),op.route(),op.source())))throw new IllegalArgumentException("Duplicate transit identity or trigger");
+        if(active.containsKey(op.id()))throw new IllegalArgumentException("Duplicate transit identity");
+        var routes=byPlayer.computeIfAbsent(op.player(),k->new HashMap<>());
+        if(routes.putIfAbsent(new RouteKey(op.portal(),op.route()),op)!=null)
+            throw new IllegalArgumentException("Duplicate transit for this player, portal and route");
         active.put(op.id(),op);
     }
     public TravelOperation begin(UUID player,UUID portal,TravelRoute route,PortalRecord.Site source,
                                  PortalRecord.Site anchor,IntSupplier draw) {
-        var existing=active.values().stream().filter(op->op.player().equals(player) && op.portal().equals(portal) && op.route()==route
-                && (op.matches(portal,route,source) || op.state()==TravelOperation.State.PREPARED)).findFirst().orElse(null);
-        if(existing!=null) {
-            return existing; // Includes retries after restart and repeated callbacks after success.
+        var routes=byPlayer.get(player);
+        if(routes!=null){
+            var existing=routes.get(new RouteKey(portal,route));
+            // Only an exact duplicate of the completed callback may pass the arrival guard.
+            if(existing!=null&&existing.state()==TravelOperation.State.LANDED&&existing.matches(portal,route,source))return existing;
+            if(hasLanded(player))throw new ArrivalNotClearedException();
+            if(existing!=null)return existing;
         }
-        if(active.values().stream().anyMatch(op->op.player().equals(player) && op.state()==TravelOperation.State.LANDED))
-            throw new ArrivalNotClearedException();
         int sample=route.limboBasisPoints()==0?9999:draw.getAsInt();
         if(sample<0 || sample>=10000)throw new IllegalArgumentException("Invalid probability sample");
         var outcome=sample<route.limboBasisPoints()?TravelOperation.Outcome.LIMBO:TravelOperation.Outcome.DESTINATION;
         var op=new TravelOperation(UUID.randomUUID(),player,portal,route,source,anchor,outcome,TravelOperation.State.PREPARED,null,0);
-        active.put(op.id(),op);return op;
+        restore(op);return op;
     }
     public boolean hasLanded(UUID player) {
-        return active.values().stream().anyMatch(op->op.player().equals(player) && op.state()==TravelOperation.State.LANDED);
+        var routes=byPlayer.get(player);
+        if(routes!=null)for(var op:routes.values())if(op.state()==TravelOperation.State.LANDED)return true;
+        return false;
     }
     public boolean releaseIfClear(UUID player,boolean clearOfTriggers,long now) {
-        return active.values().removeIf(op->op.player().equals(player) && op.mayRelease(clearOfTriggers,now));
+        var routes=byPlayer.get(player);
+        if(routes==null||!clearOfTriggers)return false;
+        boolean changed=false;
+        for(var it=routes.values().iterator();it.hasNext();){
+            var op=it.next();
+            if(!op.mayRelease(true,now))continue;
+            it.remove();active.remove(op.id());changed=true;
+        }
+        if(routes.isEmpty())byPlayer.remove(player);
+        return changed;
     }
 }

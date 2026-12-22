@@ -1,6 +1,8 @@
 package dev.expedition.bridge.city;
 
 import com.google.gson.Gson;
+import dev.expedition.bridge.portal.EntranceInspection;
+import static dev.expedition.bridge.portal.EntranceInspection.State.*;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -21,13 +23,14 @@ class SkylineReportTest {
                 48,here,context,here?new SkylineReport.Geometry(-3,4,2,1,71,8,null):null,null);
     }
     @Test void ledgerAloneNeverProvesAPhysicalDoorOrItsRemoval(){
-        assertEquals(RoofAudit.INTACT,RoofAudit.classify(false,true,true,true,true));
-        assertEquals(RoofAudit.WRONG_TARGET,RoofAudit.classify(false,true,true,true,false));
-        assertEquals(RoofAudit.NO_RIFT,RoofAudit.classify(false,true,true,false,false));
-        assertEquals(RoofAudit.BROKEN_HALVES,RoofAudit.classify(false,true,false,true,true));
-        assertEquals(RoofAudit.CLOSED_REMNANT,RoofAudit.classify(true,true,false,false,false));
-        assertEquals(RoofAudit.CLOSED_REMNANT,RoofAudit.classify(true,false,false,true,true));
-        assertEquals(RoofAudit.CLOSED_CLEAR,RoofAudit.classify(true,false,false,false,false));
+        assertEquals(RoofAudit.INTACT,RoofAudit.classify(false,new EntranceInspection(INTACT,true,true)));
+        assertEquals(RoofAudit.WRONG_TARGET,RoofAudit.classify(false,new EntranceInspection(WRONG_TARGET,true,true)));
+        assertEquals(RoofAudit.NO_RIFT,RoofAudit.classify(false,new EntranceInspection(NO_RIFT,true,false)));
+        assertEquals(RoofAudit.BROKEN_HALVES,RoofAudit.classify(false,new EntranceInspection(LOWER_ONLY,true,true)));
+        assertEquals(RoofAudit.CLOSED_REMNANT,RoofAudit.classify(true,new EntranceInspection(MISMATCH,true,false)));
+        assertEquals(RoofAudit.CLOSED_REMNANT,RoofAudit.classify(true,new EntranceInspection(MISMATCH,false,true)));
+        assertEquals(RoofAudit.CLOSED_CLEAR,RoofAudit.classify(true,new EntranceInspection(CLEAR,false,false)));
+        assertEquals(RoofAudit.UNLOADED,RoofAudit.classify(true,new EntranceInspection(UNLOADED,false,false)));
     }
     static void samples(Path dir) throws Exception {
         for(boolean preset:List.of(false,true))for(boolean end:List.of(false,true)){

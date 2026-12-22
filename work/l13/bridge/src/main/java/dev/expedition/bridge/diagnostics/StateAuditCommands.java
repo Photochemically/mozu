@@ -116,7 +116,22 @@ public final class StateAuditCommands {
             var operations=data.travel().operations().stream().filter(o->id==null||o.portal().equals(id)).toList();
             if(operations.size()>10000)throw new IllegalArgumentException("传送记录超过10000，请指定实例UUID导出");
             var report=StateAuditSnapshot.capture(portals,operations);
+            var entries=new JsonArray();
+            for(var portal:portals){
+                var status=new JsonObject();
+                status.addProperty("portal",portal.id().toString());
+                try {
+                    var level=server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(portal.entrance().dimension())));
+                    var view=dev.expedition.bridge.portal.EntranceInspection.inspect(level,portal);
+                    status.addProperty("state",view.state().name());
+                    status.addProperty("retirement",view.retirement(portal).name());
+                }catch(RuntimeException failure){status.addProperty("state","UNAVAILABLE");}
+                entries.add(status);
+            }
+            report.add("entranceChecks",entries);
             if(id!=null) {
+                report.add("routeChecks",RouteInspection.capture(
+                        server.getLevel(org.dimdev.dimdoors.world.ModDimensions.DUNGEON),data.get(id)));
                 report.add("pocketPopulation",dev.expedition.bridge.portal.PocketCensus.snapshot(server,data.get(id)));
                 dev.expedition.bridge.content.wda.ApoTowerAudit.append(report,server,data.get(id));
                 report.add("buildingLoot",dev.expedition.bridge.content.wda.GemFill.snapshot(server,data.get(id)));
@@ -138,6 +153,7 @@ public final class StateAuditCommands {
             report.add("cageWatch",CageWatch.snapshot(server,id));
             report.add("pocketSpawnWindow",PocketSpawnWatch.snapshot(server,id));
             report.addProperty("capturedAtUtc",java.time.Instant.now().toString());report.addProperty("gameTime",server.overworld().getGameTime());
+            report.addProperty("ledgerLoadId",data.loadId().toString());
             report.addProperty("saveSchema",data.saveSchema());report.addProperty("scope",id==null?"all_instances":id.toString());
             report.addProperty("catalogEnabled",DungeonCatalogLoader.current().enabled());
             report.addProperty("naturalEntrancesEnabled",NaturalEntryConfig.ENABLED.get());

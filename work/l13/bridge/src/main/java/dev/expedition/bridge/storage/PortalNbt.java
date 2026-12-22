@@ -33,7 +33,7 @@ public final class PortalNbt {
         record.visits().snapshot().forEach((player,presence)->{CompoundTag v=new CompoundTag();v.putUUID("Player",player);v.putString("State",presence.name());visits.add(v);});
         tag.put("Participants",visits);
         ListTag anchors=new ListTag();record.returnAnchors().forEach((player,anchor)->{
-            var a=new CompoundTag();a.putUUID("Player",player);a.put("Site",site(anchor));a.putBoolean("InLivingSpace",record.livingVisitors().contains(player));anchors.add(a);
+            var a=new CompoundTag();a.putUUID("Player",player);a.put("Site",site(anchor));a.putBoolean("InLivingSpace",record.inLivingSpace(player));anchors.add(a);
         });tag.put("ReturnAnchors",anchors);
         ListTag exits=new ListTag();record.exits().forEach(exit->exits.add(site(exit)));tag.put("Exits",exits);
         ListTag links=new ListTag();record.internalLinks().forEach((source,target)->{
@@ -116,10 +116,15 @@ public final class PortalNbt {
     }
     public static PortalRecord read(CompoundTag tag) {return read(tag,false);}
     static PortalRecord read(CompoundTag tag,boolean legacy) {
+        for(String key:java.util.List.of("Destination","Selection","MachineOrigin"))
+            if(tag.contains(key)&&!tag.contains(key,Tag.TAG_COMPOUND))throw new IllegalArgumentException("Invalid "+key);
+        if(tag.contains("DefeatedBosses")&&(!(tag.get("DefeatedBosses") instanceof ListTag cleared)
+                ||(!cleared.isEmpty()&&cleared.getElementType()!=Tag.TAG_STRING)))
+            throw new IllegalArgumentException("Malformed saved boss completion list");
         PortalRecord.Destination destination=null;
         if(tag.contains("Destination",Tag.TAG_COMPOUND)) {
             var d=tag.getCompound("Destination");int[] b=d.getIntArray("Bounds");
-            if(b.length!=6)throw new IllegalArgumentException("Invalid saved pocket bounds");
+            if(b.length!=6||!d.contains("Pocket",Tag.TAG_INT))throw new IllegalArgumentException("Invalid saved pocket identity or bounds");
             destination=new PortalRecord.Destination(d.getString("Dimension"),d.getInt("Pocket"),new BlockBounds(b[0],b[1],b[2],b[3],b[4],b[5]),readSite(d.getCompound("Arrival")));
         }
         Map<UUID,VisitLedger.Presence> visits=new LinkedHashMap<>();
@@ -173,6 +178,8 @@ public final class PortalNbt {
             if(record.returnAnchor(player)!=null)throw new IllegalArgumentException("Duplicate return anchor");
             record.bindReturnAnchor(player,readAnchor(a.getCompound("Site"),
                     legacy && SourceDimensions.OVERWORLD.equals(record.entrance().dimension())));
+            if((!legacy||a.contains("InLivingSpace"))&&!a.contains("InLivingSpace",Tag.TAG_BYTE))
+                throw new IllegalArgumentException("Invalid living-space absence");
             if(a.getBoolean("InLivingSpace"))record.livingVisit(player,true);
         }
         for(Tag child:tag.getList("Exits",Tag.TAG_COMPOUND))record.registerExit(readSite((CompoundTag)child));
@@ -259,6 +266,8 @@ public final class PortalNbt {
         return readSite(tag);
     }
     static PortalRecord.Site readSite(CompoundTag tag) {
+        if(!tag.contains("X",Tag.TAG_INT)||!tag.contains("Y",Tag.TAG_INT)||!tag.contains("Z",Tag.TAG_INT))
+            throw new IllegalArgumentException("Missing saved site coordinates");
         if(!tag.contains("Dimension",Tag.TAG_STRING)||tag.getString("Dimension").isBlank())throw new IllegalArgumentException("Missing saved dimension");
         return new PortalRecord.Site(tag.getString("Dimension"),tag.getInt("X"),tag.getInt("Y"),tag.getInt("Z"));
     }
