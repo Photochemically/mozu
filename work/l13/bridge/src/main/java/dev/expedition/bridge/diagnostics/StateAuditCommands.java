@@ -157,6 +157,8 @@ public final class StateAuditCommands {
             report.addProperty("saveSchema",data.saveSchema());report.addProperty("scope",id==null?"all_instances":id.toString());
             report.addProperty("catalogEnabled",DungeonCatalogLoader.current().enabled());
             report.addProperty("naturalEntrancesEnabled",NaturalEntryConfig.ENABLED.get());
+            report.add("towerRouting",dev.expedition.bridge.worldgen.TowerRouting.snapshot(
+                    source.getLevel(),BlockPos.containing(source.getPosition())));
             report.add("activeWdaBuild",WdaBuildQueue.INSTANCE.activeReport(server,id));
             report.getAsJsonArray("limitations").add("activeWdaBuild is the current queue only; null does not prove completion. Terminal measurements are local wda-build-*.json files");
             try {

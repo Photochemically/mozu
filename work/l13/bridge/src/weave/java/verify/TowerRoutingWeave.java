@@ -1,0 +1,61 @@
+package verify;
+
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.*;
+import org.objectweb.asm.tree.analysis.*;
+import org.spongepowered.asm.service.IClassBytecodeProvider;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
+
+/** Exercise actual Forge classes with Sponge. A head cancellation cannot tell invalid terrain from a valid tower. */
+final class TowerRoutingWeave {
+    private static final String BASE="net.minecraft.world.level.";
+    static void verify(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named) throws Exception {
+        var manager=transform(provider,tx,env,BASE+"StructureManager");
+        if(!manager.interfaces.contains("dev/expedition/bridge/worldgen/StructureLevelAccess"))
+            throw new AssertionError("No structure level bridge");
+        int captures=0;
+        for(var m:manager.methods)for(var i:m.instructions)
+            if(i instanceof MethodInsnNode call && call.name.endsWith("expedition$captureLevel")) {
+                if(!m.name.equals("<init>"))throw new AssertionError("Level capture outside constructor");
+                captures++;
+            }
+        if(captures!=1)throw new AssertionError("Level capture count "+captures);
+        var generator=transform(provider,tx,env,BASE+"chunk.ChunkGenerator");
+        var target=named?"tryGenerateStructure":"m_223104_";
+        int links=0,sites=0;
+        for(var m:generator.methods) {
+            boolean hook=m.name.endsWith("expedition$routeTower");
+            if(m.name.equals(target)||hook)new Analyzer<BasicValue>(new BasicVerifier()).analyze(generator.name,m);
+            int head=-1,generate=-1,valid=-1,route=-1,store=-1,cancel=-1;
+            for(int p=0;p<m.instructions.size();p++) {
+                var i=m.instructions.get(p);
+                if(i.getOpcode()==Opcodes.IRETURN && route>=0 && store<0)cancel=p;
+                if(!(i instanceof MethodInsnNode call))continue;
+                if(call.name.endsWith("expedition$routeTower")) {
+                    if(!m.name.equals(target))throw new AssertionError("Wrong routing site "+m.name);
+                    sites++;route=p;
+                }
+                if(call.owner.equals("dev/expedition/bridge/worldgen/TowerRouting") && call.name.equals("beforeWrite")) {
+                    if(!hook)throw new AssertionError("Wrong policy caller");
+                    links++;
+                }
+                if(call.name.endsWith("expedition$replaceNaturalStarts"))head=p;
+                if(call.name.equals(named?"generate":"m_226596_"))generate=p;
+                if(call.name.equals(named?"isValid":"m_73603_"))valid=p;
+                if(call.name.equals(named?"setStartForStructure":"m_220516_"))store=p;
+            }
+            if(m.name.equals(target) && !(0<=head && head<generate && generate<valid && valid<route && route<cancel && cancel<store))
+                throw new AssertionError("Missing cancellable hook after validity and before storing start");
+        }
+        if(sites!=1 || links!=1)throw new AssertionError("Unexpected tower injection counts "+sites+"/"+links);
+        System.out.println("Verified "+(named?"named":"SRG")+" level capture, original WDA/DD filter and valid tower interception before write");
+    }
+
+    private static ClassNode transform(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,String name)
+            throws Exception {
+        var type=provider.getClassNode(name,false);
+        if(!tx.transformClass(env,name,type))throw new AssertionError("Missing mixin "+name);
+        return type;
+    }
+}

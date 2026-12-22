@@ -76,6 +76,11 @@ public final class AcceptanceCommands {
         building.then(automatic);
         test.then(building);
         test.then(Commands.literal("list").executes(c->list(c.getSource())));
+        test.then(Commands.literal("redirected")
+                .then(Commands.argument("structure",ResourceLocationArgument.id())
+                        .then(Commands.argument("pos",BlockPosArgument.blockPos())
+                                .executes(c->redirected(c.getSource(),ResourceLocationArgument.getId(c,"structure"),
+                                        BlockPosArgument.getBlockPos(c,"pos"))))));
         test.then(Commands.literal("rooftop").then(Commands.literal("confirm").executes(c->rooftop(c.getSource()))));
         test.then(Commands.literal("gear_arrow").executes(c->gearArrow(c.getSource(),false))
                 .then(Commands.literal("held").executes(c->gearArrow(c.getSource(),true))));
@@ -272,6 +277,13 @@ public final class AcceptanceCommands {
             var trial=dev.expedition.bridge.city.CityRoofs.trial(player.serverLevel(),player.blockPosition());
             var fixture=AcceptanceFixtures.rooftop(trial.proposal().type());
             return place(source,fixture,trial.pos(),trial.proposal().contentSeed(),trial.proposal());
+        } catch(Exception error){return failure(source,error);}
+    }
+    private int redirected(CommandSourceStack source,ResourceLocation id,BlockPos pos) {
+        try {
+            require(source);
+            var fixture=dev.expedition.bridge.worldgen.TowerRouting.redirected(source.getLevel(),id);
+            return place(source,fixture,pos,fixture.defaultSeed());
         } catch(Exception error){return failure(source,error);}
     }
     private int place(CommandSourceStack source,AcceptanceFixtures.Fixture fixture,BlockPos pos,long seed) {

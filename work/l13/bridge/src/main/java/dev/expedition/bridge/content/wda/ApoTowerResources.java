@@ -6,6 +6,7 @@ import net.minecraft.core.registries.*;
 import net.minecraft.nbt.*;
 import net.minecraft.resources.*;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.pools.*;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
@@ -53,10 +54,15 @@ record ApoTowerResources(String template,String structure,String pool) {
         return pilot.target.equals(tag.getString("location")) && PROCESSOR.equals(tag.getString("processors"));
     }
 
-    ApoTowerLayout prepare(ApoTowerPilot pilot, WdaTemplatePiece root, ServerLevel target, long seed) {
-        var server=target.getServer();
+    private record Verified(StructureTemplate original,CompoundTag saved,StructureProcessor processor) {}
+
+    void validate(ApoTowerPilot pilot,MinecraftServer server) {
+        verify(pilot,server);
+    }
+
+    private Verified verify(ApoTowerPilot pilot,MinecraftServer server) {
         var key=ResourceLocation.parse(pilot.target);
-        var list=target.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST).get(ResourceLocation.parse(PROCESSOR));
+        var list=server.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST).get(ResourceLocation.parse(PROCESSOR));
         if(list==null || list.list().size()!=1 || !PROCESSOR_CLASS.equals(list.list().get(0).getClass().getName()))
             throw new IllegalArgumentException("Missing or changed Apotheosis adventure processor");
         var processor=list.list().get(0);
@@ -75,16 +81,21 @@ record ApoTowerResources(String template,String structure,String pool) {
             var active=manager.get(key).orElseThrow().save(new CompoundTag());
             if(!sameTemplate(saved,active))throw new IllegalArgumentException("Shadowed Apotheosis tower");
 
-            // Forge invokes entity processors before clipping to the current chunk. Roll on private
-            // copies in local space once, then move both anchors and facings with the reservation.
-            var frames=ApoTowerFrames.roll(saved,seed,(info,randomSeed)->processor.processEntity(
-                    target,net.minecraft.core.BlockPos.ZERO,info,info,
-                    new StructurePlaceSettings().setRandom(RandomSource.create(randomSeed)),original));
-            saved.put("entities",new ListTag());
-            return new ApoTowerLayout(pilot,root.origin(),root.rotation(),manager.readStructure(saved),frames);
+            return new Verified(original,saved,processor);
         } catch(IOException e) {
             throw new IllegalArgumentException("Cannot read Apotheosis tower",e);
         }
+    }
+
+    ApoTowerLayout prepare(ApoTowerPilot pilot, WdaTemplatePiece root, ServerLevel target, long seed) {
+        var verified=verify(pilot,target.getServer());
+        var saved=verified.saved();
+        // Only the actual build rolls gems. The migration preflight never calls a processor.
+        var frames=ApoTowerFrames.roll(saved,seed,(info,randomSeed)->verified.processor().processEntity(
+                target,net.minecraft.core.BlockPos.ZERO,info,info,
+                new StructurePlaceSettings().setRandom(RandomSource.create(randomSeed)),verified.original()));
+        saved.put("entities",new ListTag());
+        return new ApoTowerLayout(pilot,root.origin(),root.rotation(),target.getServer().getStructureManager().readStructure(saved),frames);
     }
 
     static boolean sameTemplate(CompoundTag expected, CompoundTag active) {

@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-22",
+  "base": "e74d89c709e9ed82722a5b1a38ad1897bec52a1f",
+  "scope": "Isolated overworld tower observation and suppression, canonical pocket fixture mapping, WDA functional leads",
+  "enabledByDefault": false,
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "saveFormatChanged": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, WDA 2.1.58",
+  "tasks": [
+    "verifyTowerRoutingNamed",
+    "verifyTowerRoutingSrg",
+    "verifyCityProfile",
+    "build"
+  ],
+  "java": {
+    "classes": 269,
+    "tests": 1668,
+    "addedTests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs"
+    ],
+    "tests": 21,
+    "failures": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 2836304,
+    "sha256": "3b78f9c9a0bf7db94eed789533449aae733edf5c953428f59a487c04aa963805"
+  },
+  "evidence": {
+    "towerSources": 9,
+    "pocketFixtures": 6,
+    "wdaSetEntries": 37,
+    "wdaVillagerReview": [
+      "greenwood_pub",
+      "merchant_campsite",
+      "monastery"
+    ],
+    "weave": "Sponge on named and reobfuscated classes. Level capture and original start filter retained. Single cancellable injection after valid start and before manager write."
+  },
+  "pending": [
+    "Actual loaded registry preflight, same-seed start and roof reference checks",
+    "Pocket creation, original rewards, return and reload",
+    "Trade and workstation checks, WDA exemptions and five-tier production routing"
+  ]
+}

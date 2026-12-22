@@ -39,6 +39,7 @@ public final class NaturalEntryEvents {
     private record Key(MinecraftServer server,String dimension){}
 
     @SubscribeEvent public void starting(ServerAboutToStartEvent event) {
+        TowerRouting.starting(event.getServer());
         CityRoofs.starting(event.getServer());
         if(!NaturalEntryConfig.enabled())return;
         NaturalEntryConfig.policy();NaturalEntranceFactory.validateBlocks();
@@ -184,6 +185,7 @@ public final class NaturalEntryEvents {
         observed.remove(event.getServer());queues.remove(event.getServer());
         plans.keySet().removeIf(key->key.server()==event.getServer());
         priorities.remove(event.getServer());
+        TowerRouting.stopped(event.getServer());
         CityRoofs.stopped(event.getServer());
     }
 }

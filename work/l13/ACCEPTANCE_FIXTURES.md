@@ -1,5 +1,7 @@
 # 隔离验收入口与开发辅助模块
 
+2026-12-22 [塔类分流对照](EXTERNAL_STRUCTURES.md#同种子复现)使用独立测试文件。只有本次主世界会话实际拦截了对应来源，才能通过 `/expedition test redirected <结构ID> <位置>` 复用原验收门。无需开启正式目录或自然入口。
+
 2026-12-15 新增四级堡垒 `fort_sites_iv`。在隔离开发世界执行 `/expedition test entrance fort_sites_iv ~ ~ ~4`，用生成报告核对原守军扣点、两翼脚位和受阻退款。详见[堡垒合测步骤](ECOSYSTEM_EXTENSION.md#fort-sites)。未安装，随下次低频合测进行。
 
 2026-12-12 复验新增 [camp_respawn、camp_elite 和 camp_boss](DUNGEON_MONSTER_ECOSYSTEM.md#下次隔离小测)。命令仅供带开发标记的隔离世界。旧案例与种子继续保留。

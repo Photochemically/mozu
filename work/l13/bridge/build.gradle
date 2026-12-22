@@ -237,6 +237,24 @@ tasks.register('verifyP3Mixins', JavaExec) {
 }
 tasks.register('verifyCageMixins') { dependsOn 'verifyCagesNamed','verifyCagesSrg' }
 
+['Named','Srg'].each { mapping ->
+    tasks.register("verifyTowerRouting${mapping}", JavaExec) {
+        def named = mapping == 'Named'
+        dependsOn 'weaveClasses', (named ? 'classes' : 'reobfJar')
+        def forge=file(System.getenv('MOZU_FORGE_SRG_JAR') ?: new File(gradle.gradleUserHomeDir,
+                'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar'))
+        mainClass = 'verify.P3Weave'
+        args(named ? 'routing-named' : 'routing-srg')
+        javaLauncher = javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(17) }
+        classpath = files(sourceSets.weave.output, named ? sourceSets.main.output : tasks.named('jar').flatMap { it.archiveFile },
+                          named ? [] : [forge], configurations.testRuntimeClasspath)
+        doFirst {
+            if(!named && !forge.isFile())throw new GradleException('Missing Forge SRG for tower checks')
+        }
+    }
+}
+tasks.register('verifyTowerRouting') { dependsOn 'verifyTowerRoutingNamed','verifyTowerRoutingSrg' }
+
 tasks.register('verifyCityProfile', JavaExec) {
     dependsOn 'weaveClasses','reobfJar'
     def forge=file(System.getenv('MOZU_FORGE_SRG_JAR') ?: new File(gradle.gradleUserHomeDir,
