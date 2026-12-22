@@ -5,6 +5,7 @@ import dev.expedition.bridge.domain.SourceDimensions;
 import dev.expedition.bridge.domain.TravelLedger;
 import dev.expedition.bridge.domain.NaturalEntryPlan;
 import dev.expedition.bridge.city.RoofBook;
+import dev.expedition.bridge.city.RoofCoverage;
 import dev.expedition.bridge.domain.EntranceIndex;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
@@ -25,6 +26,8 @@ public final class ExpeditionSavedData extends SavedData {
     private final Set<UUID> naturalAttempts=new LinkedHashSet<>();
     private final RoofBook roofs=new RoofBook(this::setDirty);
     public RoofBook roofs(){return roofs;}
+    private final RoofCoverage coverage=new RoofCoverage(this::setDirty);
+    public RoofCoverage roofCoverage(){return coverage;}
     /** Pending natural-entrance chunks, keyed per dimension so identical chunk positions never collide. */
     public record PendingChunk(String dimension,long chunk) {}
     private final Set<PendingChunk> pendingNaturalChunks=new LinkedHashSet<>();
@@ -45,6 +48,7 @@ public final class ExpeditionSavedData extends SavedData {
     public boolean naturalPending(String dimension,long chunk){return pendingNaturalChunks.contains(new PendingChunk(dimension,chunk));}
     public void naturalPending(long chunk,boolean pending){naturalPending(SourceDimensions.OVERWORLD,chunk,pending);}
     public void naturalPending(String dimension,long chunk,boolean pending) {
+        if(!pending&&SourceDimensions.OVERWORLD.equals(dimension))coverage.finish(chunk);
         if(pending?pendingNaturalChunks.add(new PendingChunk(dimension,chunk)):pendingNaturalChunks.remove(new PendingChunk(dimension,chunk)))setDirty();
     }
 
@@ -114,6 +118,8 @@ public final class ExpeditionSavedData extends SavedData {
         for(var pending:data.pendingNaturalChunks)
             if(data.naturalPolicies.get(pending.dimension())==null)throw new IllegalArgumentException("Pending natural chunks without pinned policy for "+pending.dimension());
         data.roofs.read(tag);
+        data.coverage.read(tag,data.naturalPolicy()==null?0:data.naturalPolicy().minDistance(),
+                data.pendingNaturalChunks.stream().filter(p->SourceDimensions.OVERWORLD.equals(p.dimension())).mapToLong(PendingChunk::chunk));
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag) {
@@ -129,6 +135,7 @@ public final class ExpeditionSavedData extends SavedData {
                 .forEach(entry->{var t=new CompoundTag();t.putString("Dimension",entry.dimension());t.putLong("Chunk",entry.chunk());pending.add(t);});
         tag.put("PendingChunks",pending);
         roofs.write(tag);
+        coverage.write(tag);
         return tag;
     }
     public void add(PortalRecord record) {

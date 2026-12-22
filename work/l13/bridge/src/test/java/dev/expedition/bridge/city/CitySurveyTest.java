@@ -99,6 +99,7 @@ class CitySurveyTest {
     public static void main(String[] args) throws Exception {
         var dir=Files.createDirectories(Path.of(args[0]));
         CityTraceTest.writeSamples(dir);
+        SkylineReportTest.samples(dir);
         for(String phase:List.of("dark","lit","occupied","living","reload","street","excluded")) {
             var g=new Grid();
             if(phase.equals("dark"))g.room.light=0;

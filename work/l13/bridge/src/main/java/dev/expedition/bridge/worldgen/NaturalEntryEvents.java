@@ -39,6 +39,7 @@ public final class NaturalEntryEvents {
     private record Key(MinecraftServer server,String dimension){}
 
     @SubscribeEvent public void starting(ServerAboutToStartEvent event) {
+        CityRoofs.starting(event.getServer());
         if(!NaturalEntryConfig.enabled())return;
         NaturalEntryConfig.policy();NaturalEntranceFactory.validateBlocks();
         if(!DungeonCatalogLoader.current().enabled() || !DungeonCatalogLoader.current().hasExclusivePools())throw new IllegalStateException("Natural entrances require a complete enabled dungeon catalog with ember and echo pools; refusing a partially enabled world");
@@ -82,9 +83,15 @@ public final class NaturalEntryEvents {
         var priority=overworld?priorities.computeIfAbsent(server,key->new RoofPriority()):null;
         var incoming=observed.getOrDefault(server,Map.of()).get(dimension);
         var dimensionQueues=queues.computeIfAbsent(server,s->new LinkedHashMap<>());
-        if(incoming!=null)for(int i=0;i<64;i++) {
+        boolean batch=incoming!=null&&!incoming.isEmpty();
+        boolean track=overworld&&batch&&SkylineHooks.active(level);
+        if(batch)for(int i=0;i<64;i++) {
             var load=incoming.poll();if(load==null)break;
             if(overworld) {
+                if(track) {
+                    CityRoofs.accept(level,load.chunk());
+                    data.roofCoverage().observe(load.chunk());
+                }
                 data.roofs().wake(load.chunk());
                 priority.loaded(load.chunk(),pending->{
                     if(data.naturalPending(dimension,pending))
@@ -93,6 +100,8 @@ public final class NaturalEntryEvents {
             }
             int x=ChunkPos.getX(load.chunk()),z=ChunkPos.getZ(load.chunk());
             if(load.fresh() && !plan.chunk(x,z).isEmpty())data.naturalPending(dimension,load.chunk(),true);
+            if(track&&data.naturalPending(dimension,load.chunk()))
+                data.roofCoverage().watch(load.chunk(),policy.minDistance());
             // A newly available neighbor can complete a deferred probe. Only already
             // journaled chunks may be retried, never an old unexplored proposal.
             int reach=dimension.equals(SourceDimensions.OVERWORLD)?0:1;
@@ -102,42 +111,66 @@ public final class NaturalEntryEvents {
                     dimensionQueues.computeIfAbsent(dimension,d->new LinkedHashSet<>()).add(pending);
             }
         }
-        if(overworld)CityRoofs.tick(level,data,policy.minDistance());
+        if(overworld){
+            CityRoofs.tick(level,data);
+            priority.retries().resume(level.getGameTime(),source->{
+                if(data.naturalPending(dimension,source))
+                    dimensionQueues.computeIfAbsent(dimension,d->new LinkedHashSet<>()).add(source);
+                else priority.retries().cancel(source);
+            });
+        }
         var queue=dimensionQueues.get(dimension);if(queue==null || queue.isEmpty())return true;
         // One candidate chunk per tick per dimension; no getChunk/force-load calls for abandoned work.
         var iterator=queue.iterator();long key=iterator.next();iterator.remove();
         if(overworld)priority.forget(key);
-        var chunk=level.getChunkSource().getChunkNow(ChunkPos.getX(key),ChunkPos.getZ(key));if(chunk==null)return true;
+        boolean city=overworld&&(batch?track:SkylineHooks.active(level));
+        var chunk=level.getChunkSource().getChunkNow(ChunkPos.getX(key),ChunkPos.getZ(key));
+        if(chunk==null){
+            if(city&&data.naturalPending(dimension,key))priority.retries().later(key,level.getGameTime());
+            return true;
+        }
         try {
-            if(!DungeonCatalogLoader.current().enabled())return true; // Keep pending metadata for a later load; never select an alternative pool.
+            if(!DungeonCatalogLoader.current().enabled()){
+                if(overworld)priority.retries().cancel(key);
+                return true; // Keep pending metadata for a later load; never select an alternative pool.
+            }
             boolean deferred=false;
+            dev.expedition.bridge.city.CityPlan.Sample sample=null;
             for(var candidate:plan.chunk(chunk.getPos().x,chunk.getPos().z)) {
                 if(data.naturalAttempted(candidate.id()))continue;
+                // A deterministic layout loser cannot become valid on a later
+                // load. Avoid waiting for distant chunks or looking up LC data.
+                if(city&&!plan.survivesSpacing(candidate)){data.recordNaturalAttempt(candidate.id());continue;}
                 if(!NaturalEntranceSite.probeReady(dimension,candidate.x(),candidate.z(),
                         (x,z)->level.getChunkSource().getChunkNow(x,z)!=null)) {
                     deferred=true;
                     continue;
                 }
-                if(overworld&&SkylineHooks.active(level)){
+                if(city){
                     // A normal surface roll must never put a second entrance on
                     // a roof, or award one to a shorter or ruined building.
-                    var sample=CityFootprint.survey(level,candidate.chunkX(),candidate.chunkZ());
+                    if(sample==null)sample=CityFootprint.survey(level,candidate.chunkX(),candidate.chunkZ());
                     if(sample.column()==null){deferred=true;continue;}
                     if(!Skyline.ordinarySite(sample)){data.recordNaturalAttempt(candidate.id());continue;}
-                    var result=priority.check(candidate.x(),candidate.z(),policy.minDistance(),data.roofs(),
-                            (x,z)->level.getChunkSource().getChunkNow(x,z)!=null);
+                    data.roofCoverage().watch(key,policy.minDistance());
+                    var result=priority.check(candidate.x(),candidate.z(),policy.minDistance(),data.roofs(),data.roofCoverage()::seen);
                     if(result==RoofPriority.Result.WAIT){deferred=true;continue;}
                     if(result==RoofPriority.Result.RESERVED){data.recordNaturalAttempt(candidate.id());continue;}
                 }
                 data.recordNaturalAttempt(candidate.id());PortalCheckpoint.write(server,data);
-                if(!plan.survivesSpacing(candidate))continue;
+                if(!city&&!plan.survivesSpacing(candidate))continue;
                 boolean nearby=data.nearby(dimension,candidate.x(),candidate.z(),policy.minDistance());
                 if(nearby)continue; // Includes closed/failed entrances; closing does not open a refill slot.
                 var site=NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension);if(site.isEmpty())continue;
                 NaturalEntranceFactory.place(level,site.get(),candidate);
             }
+            if(overworld){
+                if(sample!=null&&sample.column()==null)priority.retries().later(key,level.getGameTime());
+                else priority.retries().cancel(key);
+            }
             if(!deferred)data.naturalPending(dimension,key,false);
         } catch(Exception failure) {
+            if(overworld)priority.retries().cancel(key);
             // Consumed attempt and any allocated identity stay intact; never replay a partially written entrance.
             ExpeditionBridge.LOGGER.error("Natural entrance chunk {} in {} failed; retained attempt journal, no automatic rebuild",chunk.getPos(),dimension,failure);
         }

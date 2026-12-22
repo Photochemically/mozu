@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-22",
+  "base": "ae62269255f9be097301d56ce3db3c2d089b83e1",
+  "scope": "L12 progressive overworld spacing, roof inspections and paired timing reports",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 Lost Cities 7.5.7 JDK 17 Gradle 8.8 offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "profile": "mozu_survival",
+  "exactAboveGroundFloors": 8,
+  "allowRuin": false,
+  "auxiliarySaveField": "CityRoofCoverageV1",
+  "temporaryRetry": {"ticks": 20, "limitPerLoad": 3, "persistTimer": false},
+  "offlineCoverageWalk": {
+    "model": "Standalone RoofCoverage check, not game chunk generation. Iterate chunk x then z from -256 through 255. Java Random(1222), watch before observing when nextInt(96) == 0. Release in shuffled order using the same stream.",
+    "chunks": 262144,
+    "spacingBlocks": 256,
+    "watchedSources": 2689,
+    "peakSavedRegions": 256,
+    "finalSavedRegions": 0,
+    "finalRecentRegions": 64
+  },
+  "roofScan": {
+    "exhaustiveComparisons": 256,
+    "templatePairs": 230,
+    "flatOccupiedAllDirections": {"spacing": 144, "safety": 192, "occupancy": 144},
+    "flatFirstLaneClear": {"spacing": 1, "safety": 2, "occupancy": 1}
+  },
+  "reportVersion": 2,
+  "tasks": ["test", "verifyL12City", "verifyCityProfile", "verifyCageMixins", "jar", "reobfJar"],
+  "java": {"tests": 1615, "classes": 261, "cityPackageTests": 91, "failures": 0, "errors": 0, "skipped": 0},
+  "node": {"tests": 26, "failures": 0, "skipped": 0},
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2770876,
+    "entries": 1371,
+    "sha256": "ca758e22af0b116aec755f76e4bbe576845b8dda2fa9e77539095fde0ee24f41"
+  },
+  "pending": [
+    "Real Lost Cities world selection and matching fresh generation samples",
+    "Unload and rejoin under reduced view distance with natural entrances enabled in a disposable world",
+    "Player occupancy, building damage, multiplayer ordering and special gate closure"
+  ]
+}

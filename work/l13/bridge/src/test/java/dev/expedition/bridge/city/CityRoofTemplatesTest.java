@@ -59,6 +59,10 @@ class CityRoofTemplatesTest {
                 var lower=parts.get(pair.floor());var upper=parts.get(pair.roof());
                 var site=RoofSite.find(section,0,(x,z)->section.roof()+(upper[x][z]>0?upper[x][z]:
                         lower[x][z]>0?lower[x][z]-6:-99),s->true);
+                RoofSite.Test allow=(x,y,z)->true;
+                var survey=RoofSite.survey(section,0,(x,z)->section.roof()+(upper[x][z]>0?upper[x][z]:
+                        lower[x][z]>0?lower[x][z]-6:-99),allow,allow,allow);
+                assertEquals(site.orElse(null),survey.site());
                 if(site.isPresent()){hits++;covered.add(pair.roof());}
             }
             System.out.println("Potential lanes "+hits+"/"+pairs.size()+" combinations, "+covered.size()+" roof parts");

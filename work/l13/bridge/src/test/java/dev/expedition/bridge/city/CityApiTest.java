@@ -64,9 +64,11 @@ class CityApiTest {
     }
     @Test void noDirectLostCitiesLinkOrChunkRequestOrInventoryRead() throws Exception {
         for(var type:List.of(CityMetadata.class,CityBlocks.class,CitySurvey.class,CityCommands.class,
-                CityTiming.class,SkylineReport.class,SkylineHooks.class,RoofBook.class,RoofPriority.class,RoofSite.class)){
+                CityTiming.class,SkylineReport.class,SkylineHooks.class,RoofBook.class,RoofPriority.class,RoofSite.class,
+                RoofCoverage.class,CityRoofs.Inbox.class,CityRoofs.Recent.class,CityRoofs.class,
+                dev.expedition.bridge.worldgen.EntranceRetries.class)){
             var cls=new ClassNode();
-            try(var in=type.getResourceAsStream(type.getSimpleName()+".class")){
+            try(var in=type.getResourceAsStream("/"+type.getName().replace('.','/')+".class")){
                 new ClassReader(in).accept(cls,ClassReader.SKIP_DEBUG|ClassReader.SKIP_FRAMES);
             }
             for(var method:cls.methods)for(var step:method.instructions)if(step instanceof MethodInsnNode call){

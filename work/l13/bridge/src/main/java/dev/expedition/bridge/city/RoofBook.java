@@ -1,13 +1,14 @@
 package dev.expedition.bridge.city;
 
 import dev.expedition.bridge.domain.ExteriorStructure.Footprint;
+import dev.expedition.bridge.worldgen.EntranceRetries;
 import net.minecraft.nbt.*;
 import java.util.*;
 
 /** Server-thread journal. Only unfulfilled, actually generated roof sections
  * live here. The ordinary attempt/portal index owns permanent tombstones. */
 public final class RoofBook {
-    public enum State { WAITING, NO_SITE, SPACING, WRITE_ERROR }
+    public enum State { WAITING, NO_SITE, SPACING, WRITE_ERROR, OCCUPIED }
     public record Section(Footprint root,int x,int z,int ground,int floors,int ruin) {
         public Section {
             if(root==null||root.id()==null||root.id().isBlank()||root.width()<1||root.width()>16
@@ -24,13 +25,18 @@ public final class RoofBook {
     public record Entry(Section section,State state) {}
     private final Map<Long,Entry> pending=new LinkedHashMap<>();
     private final LinkedHashSet<Long> ready=new LinkedHashSet<>();
+    private final EntranceRetries retries=new EntranceRetries();
     private final Runnable dirty;
     public RoofBook(Runnable dirty){this.dirty=dirty;}
     static long pack(int x,int z){return Integer.toUnsignedLong(x)|((long)z<<32);}
     public Entry get(long chunk){return pending.get(chunk);}
     public int size(){return pending.size();}
     public int ready(){return ready.size();}
-    public void wake(long chunk){if(pending.containsKey(chunk))ready.add(chunk);}
+    public void wake(long chunk){
+        if(pending.containsKey(chunk)){retries.cancel(chunk);ready.add(chunk);}
+    }
+    void retry(Section s,long now){if(pending.containsKey(s.chunk()))retries.later(s.chunk(),now);}
+    void resume(long now){retries.resume(now,ready::add);}
     Section poll() {
         if(ready.isEmpty())return null;
         var it=ready.iterator();var key=it.next();it.remove();
@@ -43,6 +49,7 @@ public final class RoofBook {
         wake(s.chunk());
     }
     boolean blocked(Section s,State reason) {
+        if(reason!=State.OCCUPIED)retries.cancel(s.chunk());
         var entry=Objects.requireNonNull(get(s.chunk()));
         if(entry.state()==reason)return false;
         pending.put(s.chunk(),new Entry(s,reason));dirty.run();return true;
@@ -52,7 +59,7 @@ public final class RoofBook {
         for(int x=f.x();x<f.x()+f.width();x++)for(int z=f.z();z<f.z()+f.depth();z++) {
             var key=pack(x,z);var entry=get(key);
             if(entry!=null&&entry.section().root().equals(f)){
-                pending.remove(key);ready.remove(key);dirty.run();
+                pending.remove(key);ready.remove(key);retries.cancel(key);dirty.run();
             }
         }
     }

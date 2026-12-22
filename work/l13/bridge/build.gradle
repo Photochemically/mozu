@@ -43,7 +43,7 @@ tasks.register('exportL12City', JavaExec) {
 tasks.register('checkL12Reports', Exec) {
     dependsOn 'exportL12City'
     environment 'MOZU_CITY_COMMAND', cityDir.get().file('spawner.txt').asFile.absolutePath
-    commandLine 'node', '--test', file('../../l12/city.test.cjs'), file('../../l12/spawns.test.cjs')
+    commandLine 'node', '--test', file('../../l12/city.test.cjs'), file('../../l12/spawns.test.cjs'), file('../../l12/skyline.test.cjs')
     environment 'MOZU_CITY_SAMPLES', cityDir.get().asFile.absolutePath
 }
 
