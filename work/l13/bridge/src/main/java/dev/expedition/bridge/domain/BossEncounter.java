@@ -47,6 +47,33 @@ public final class BossEncounter {
         return killed && dead && (CALLER.equals(root) ? STAGE_TWO : root).equals(current);
     }
 
+    /** Validate the stored role, both transformation stages and the actual
+     * pocket. A bound budget mob must not settle another pocket's fight. */
+    public static boolean member(PortalRecord portal,String root,int index,String type,int x,int y,int z) {
+        if(portal==null||index<0||portal.destination()==null||portal.selection()==null||portal.kind()==PortalKind.GOLD
+                ||!portal.destination().bounds().contains(x,y,z))return false;
+        if(TOWER_CALLER.equals(root))return towerMember(portal,index,type);
+        var config=portal.encounterConfig();
+        return root!=null&&config!=null&&config.role("boss")!=null&&config.role("boss").entities().contains(root)
+                &&(root.equals(type)||CALLER.equals(root)&&STAGE_TWO.equals(type));
+    }
+
+    public static boolean lastForm(PortalRecord p,String root,String type) {
+        return TOWER_CALLER.equals(root)?tower(p)&&towerTerminal(root,type,true,true)
+                :p!=null&&p.kind()!=PortalKind.GOLD&&pinnedTerminal(p.encounterConfig(),root,type,true,true);
+    }
+
+    public static boolean alreadySettled(PortalRecord p,String root,int index) {
+        if(p==null||index<0)return false;
+        if(TOWER_CALLER.equals(root))return index==0&&tower(p)&&p.defeatedBosses().contains(TOWER_ID);
+        // A budget has at most one boss. Reassigning a failed generation
+        // must not turn a different placement index into a second reward.
+        return p.defeatedBosses().stream().anyMatch(BossEncounter::budgetId);
+    }
+    static boolean budgetId(String value) {
+        return value!=null&&!TOWER_ID.equals(value)&&value.equals(encounterIdFromTag(TAG_PREFIX+value));
+    }
+
     public static final String TAG_PREFIX = "expedition_bridge:boss_";
 
     private BossEncounter() {}

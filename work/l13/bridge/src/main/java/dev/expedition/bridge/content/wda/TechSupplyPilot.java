@@ -29,13 +29,16 @@ import java.util.*;
 /** Optional, development-world-only B4 pilot. No loot table replacement, chunk scan or second native roll. */
 public final class TechSupplyPilot {
     record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems,boolean extended,
-                    StructureMaterials.Rules materials) {
+                    StructureMaterials.Rules materials,boolean growth) {
+        Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems,boolean extended,
+                 StructureMaterials.Rules materials) {this(legacy,monastery,gems,extended,materials,false);}
         Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems,boolean extended) {
             this(legacy,monastery,gems,extended,null);
         }
         Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems){this(legacy,monastery,gems,false);}
         Profiles {
             if(extended && (gems==null || !gems.settlement()))throw new IllegalArgumentException("Missing settlement");
+            if(growth && !extended)throw new IllegalArgumentException("Missing tier pilot");
             if(materials!=null && !extended)throw new IllegalArgumentException("Structure materials require tiers");
         }
         Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery){this(legacy,monastery,null);}
@@ -72,6 +75,7 @@ public final class TechSupplyPilot {
                     var gems=resources.get(ResourceLocation.parse("expedition_bridge:gems"));
                     var settlement=resources.get(ResourceLocation.parse("expedition_bridge:settlement"));
                     var tiers=resources.get(ResourceLocation.parse("expedition_bridge:tiers"));
+                    boolean growth=GrowthFloor.enabled(resources.get(ResourceLocation.parse("expedition_bridge:growth")),tiers!=null);
                     var survey=resources.get(ResourceLocation.parse("expedition_bridge:material_survey"));
                     var settle=resources.get(ResourceLocation.parse("expedition_bridge:material_settle"));
                     var harvest=resources.get(ResourceLocation.parse("expedition_bridge:material_harvest"));
@@ -79,7 +83,7 @@ public final class TechSupplyPilot {
                     active=config==null && monastery==null && gems==null && settlement==null && tiers==null && materials==null?null:new Profiles(
                             config==null?null:TechSupplies.read(config.getAsJsonObject()),
                             monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()),
-                            budget(gems,settlement,tiers),tiers!=null,materials);
+                            budget(gems,settlement,tiers),tiers!=null,materials,growth);
                 }
             });
         }
@@ -119,6 +123,7 @@ public final class TechSupplyPilot {
         this.supplement=rules.supplies(portal.structureId(),portal.effectiveTier());
         this.monastery=rules.replaces(portal.structureId(),portal.effectiveTier());
         this.gems=rules.tracksGems(portal.structureId())?new GemLedger.Account(portal,rules.gems()):null;
+        if(rules.growth()&&gems!=null&&gems.tier>=3)gems.enableFloor();
         this.materials=gems!=null && rules.materials()!=null?new MaterialCapture(rules.materials(),portal.structureId()):null;
     }
 

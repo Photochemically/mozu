@@ -49,6 +49,7 @@ public final class StateAuditSnapshot {
             var visitors=new JsonArray();p.livingVisitors().stream().sorted().forEach(id->visitors.add(id.toString()));row.add("livingVisitors",visitors);
             var exits=new JsonArray();p.exits().stream().sorted(Comparator.comparing(PortalRecord.Site::key)).forEach(s->exits.add(site(s)));row.add("exits",exits);
             var bosses=new JsonArray();p.defeatedBosses().stream().sorted().forEach(bosses::add);row.add("recordedDefeatedBossIds",bosses);
+            if(p.bossDropPermit()!=null)row.addProperty("bossDropPermit",p.bossDropPermit());
             if(p.pumpkin()!=null) {
                 var trigger=p.pumpkin();
                 var altar=new JsonObject();

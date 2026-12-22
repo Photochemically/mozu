@@ -30,6 +30,20 @@ public final class PortalRecord {
     private final long seed;
     private final VisitLedger visits;
     private final Set<String> defeatedBosses;
+    // Nonempty Forge drop batch, not proof of entity spawn or player pickup.
+    private String bossDropPermit;
+    public String bossDropPermit(){return bossDropPermit;}
+    public void restoreBossDropPermit(String id){
+        if(bossDropPermit!=null||!(BossEncounter.TOWER_ID.equals(id)||BossEncounter.budgetId(id))||kind==PortalKind.GOLD)
+            throw new IllegalArgumentException("Invalid boss drop permit");
+        bossDropPermit=id;
+    }
+    public boolean permitBossDrops(String root,int index,String form){
+        if(phase!=Phase.READY||index<0||bossDropPermit!=null||BossEncounter.alreadySettled(this,root,index)
+                ||BossEncounter.TOWER_CALLER.equals(root)&&index!=0||!BossEncounter.lastForm(this,root,form))return false;
+        bossDropPermit=BossEncounter.idFor(root,index);
+        return true;
+    }
     private final PocketMovement.Window movement=new PocketMovement.Window();
     public PocketMovement.Window movement(){return movement;}
     private final SpecialFamilyLedger specialFamilies=new SpecialFamilyLedger();

@@ -67,13 +67,9 @@ public final class BossDefeatEvents {
         if(p==null || p.kind()==PortalKind.GOLD || p.selection()==null || p.destination()==null
                 || p.destination().nativePocketId()!=tag.getInt("Pocket")
                 || !GoldPortalService.nativeIdentityMatches(level.getServer(),p))return null;
-        if(BossEncounter.TOWER_CALLER.equals(tag.getString("Root"))) {
-            var pos=mob.blockPosition();
-            return BossEncounter.towerMember(p,tag.getInt("Index"),type(mob))
-                    && p.destination().bounds().contains(pos.getX(),pos.getY(),pos.getZ()) ? p : null;
-        }
-        var cfg=EncounterBudget.configFor(p.selection().content(),p.effectiveTier());
-        return cfg!=null && cfg.role("boss")!=null && cfg.role("boss").entities().contains(tag.getString("Root")) ? p : null;
+        var pos=mob.blockPosition();
+        return BossEncounter.member(p,tag.getString("Root"),tag.getInt("Index"),type(mob),
+                pos.getX(),pos.getY(),pos.getZ())?p:null;
     }
 
     // A stale entity chunk must not pay out a second time after the ledger has been saved.
@@ -83,9 +79,26 @@ public final class BossDefeatEvents {
                 || !level.dimension().equals(ModDimensions.DUNGEON) || !(event.getEntity() instanceof Mob mob)
                 || !mob.getPersistentData().contains(KEY))return;
         var tag=mob.getPersistentData().getCompound(KEY);
-        if(!BossEncounter.TOWER_CALLER.equals(tag.getString("Root")))return;
         var p=owner(level,mob,tag);
-        if(p!=null && p.defeatedBosses().contains(BossEncounter.TOWER_ID))event.setCanceled(true);
+        if(BossEncounter.alreadySettled(p,tag.getString("Root"),tag.getInt("Index")))event.setCanceled(true);
+    }
+
+    // Forge publishes the native item batch before the final KILLED callback.
+    // An empty or already cancelled event does not consume the permit. Do not
+    // treat this as a kill, award new items, or interfere with other mobs.
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public void drops(net.minecraftforge.event.entity.living.LivingDropsEvent event) {
+        if(event.isCanceled()||event.getDrops().isEmpty()||!(event.getEntity() instanceof Mob mob)
+                ||!(mob.level() instanceof ServerLevel level)||!level.dimension().equals(ModDimensions.DUNGEON)
+                ||!mob.getPersistentData().contains(KEY))return;
+        var tag=mob.getPersistentData().getCompound(KEY);
+        var p=owner(level,mob,tag);
+        if(p==null)return;
+        if(!mob.isDeadOrDying()||!p.permitBossDrops(tag.getString("Root"),tag.getInt("Index"),type(mob))){
+            event.setCanceled(true);
+            return;
+        }
+        ExpeditionSavedData.get(level.getServer()).setDirty();
     }
 
     private static boolean trackedCaller(Mob mob) {
@@ -165,7 +178,8 @@ public final class BossDefeatEvents {
                 ? BossEncounter.towerTerminal(root,type(mob),true,mob.isDeadOrDying())
                 : BossEncounter.pinnedTerminal(EncounterBudget.configFor(p.selection().content(),p.effectiveTier()),
                         root,type(mob),true,mob.isDeadOrDying());
-        if(terminal && p.recordBossDefeat(BossEncounter.idFor(root,tag.getInt("Index"))))
+        if(terminal && p.phase()==PortalRecord.Phase.READY && !BossEncounter.alreadySettled(p,root,tag.getInt("Index"))
+                && p.recordBossDefeat(BossEncounter.idFor(root,tag.getInt("Index"))))
             ExpeditionSavedData.get(level.getServer()).setDirty();
     }
 }

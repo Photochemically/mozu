@@ -74,7 +74,12 @@ tasks.register('verifyB4Freight', Exec) {
     dependsOn 'exportB4Receipts'
     commandLine 'node', file('../loot-budget/buildings/freight-check.cjs'), receiptsDir.get().asFile
 }
+tasks.register('verifyB4Growth', Exec) {
+    dependsOn 'exportB4Receipts'
+    commandLine 'node', file('../loot-budget/tiers/growth-check.cjs'), '--fixture', receiptsDir.get().asFile
+}
 tasks.register('verifyB4Receipts', Exec) {
+    dependsOn 'verifyB4Growth'
     dependsOn 'verifyB4Freight'
     dependsOn 'verifyB4Reserve', 'verifyB4Opening', 'verifyB4Transit', 'verifyB4Split', 'verifyB4Machines', 'verifyB4Basin'
     commandLine 'node', file('../loot-budget/buildings/arrivals.cjs'),
@@ -83,7 +88,8 @@ tasks.register('verifyB4Receipts', Exec) {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
-    inputs.files('../tech-loot/pilot-pack/data/expedition_bridge/expedition_tech/pilot.json',
+    inputs.files('../loot-budget/tiers/growth-pack/data/expedition_bridge/expedition_tech/growth.json',
+            '../tech-loot/pilot-pack/data/expedition_bridge/expedition_tech/pilot.json',
             '../loot-budget/first-open/pilot-pack/data/expedition_bridge/expedition_tech/gems.json',
             '../loot-gem-review/results.json', '../loot-budget/policy.json',
             '../loot-building-block-review/results.json',

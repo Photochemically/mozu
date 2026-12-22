@@ -111,6 +111,11 @@ public final class GemFill {
         claim.accessed(ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.player.Player);
         box.getPersistentData().remove(GemLedger.MARK);
         level.getChunkAt(pos).setUnsaved(true);
+        if(claim.suppressReplay(generated)) {
+            ((Scope)(Object)ctx).expedition$gemFill(null);
+            ExpeditionBridge.LOGGER.warn("Suppressed stale signed fill {} at {}",owner,pos);
+            return;
+        }
         if(cost>0 && claim.reject())generated.remove(index);
         if(claim.settlesGoods()) {
             if(roll==null) {
@@ -125,6 +130,30 @@ public final class GemFill {
                 claim.decision,cost,claim.account.remaining());
     }
 
+    // Signed vanilla chests/barrels only. Preserve all pre-existing stacks,
+    // including one free slot for a technology bonus delivered by the next hook.
+    private static void tryGrowth(RandomizableContainerBlockEntity box,GemLedger.Receipt claim) {
+        if(box.isRemoved()||box.getLevel()==null||box.getLevel().getBlockEntity(box.getBlockPos())!=box)return;
+        var id=net.minecraft.resources.ResourceLocation.parse(GrowthFloor.ITEM);
+        if(!ForgeRegistries.ITEMS.containsKey(id)) {
+            ExpeditionBridge.LOGGER.warn("Growth pilot {} skipped missing registered item {}",claim.account.id,id);
+            return;
+        }
+        var item=ForgeRegistries.ITEMS.getValue(id);
+        if(item==null||item==net.minecraft.world.item.Items.AIR)return;
+        int empty=0,slot=-1;
+        for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i).isEmpty()) {empty++;slot=i;}
+        int dest=slot;
+        claim.growth(empty,box.getContainerSize(),()->{
+            if(box.isRemoved()||dest<0||!box.getItem(dest).isEmpty())return false;
+            var reward=new ItemStack(item);
+            box.setItem(dest,reward);
+            box.setChanged();
+            var actual=box.getItem(dest);
+            return actual.getCount()==1&&actual.is(item)&&!actual.hasTag();
+        });
+    }
+
     public static void after(Container box,LootContext ctx) {
         var scope=(Scope)(Object)ctx;
         var roll=scope.expedition$gemFill();
@@ -137,6 +166,7 @@ public final class GemFill {
             for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i)==roll.added) {slot=i;break;}
         var actual=roll.goods==null?BuildingBudget.Usage.ZERO:roll.goods.actual(box);
         int paid=claim.finish(slot>=0,actual);
+        if(claim.awaitingGrowth())tryGrowth((RandomizableContainerBlockEntity)box,claim);
         if(roll.goods!=null && claim.account.extended && (roll.goods.restricted()>0 || roll.goods.nuggets()>0))
             ExpeditionBridge.LOGGER.info("Tier pilot {} at {} target={} tier={} blockedLow={} offeredGoldNuggets={} paid36={}",
                     claim.account.id,((RandomizableContainerBlockEntity)box).getBlockPos(),claim.account.target,

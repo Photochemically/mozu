@@ -1,4 +1,10 @@
-# 下一任务 · 猎犬丘、两塔原笼与神化四塔低频合测
+# 下一任务 · L12 城市区域识别与 B4 低频合测
+
+2026-12-22。按[B4 收尾与维护清单](work/l13/loot-budget/CLOSEOUT.md)结束本轮离线开发。下一项独立开发优先 L12-A，先只读复核 Lost Cities 建筑、街道与生活区的判定能力，区分城市收益分档和实际战斗危险区，排除 L13 实例。不恢复主世界模组敌怪，不叠加神化或按天强化。若 B4 发现可复现的刷取、存档或成长阻断问题，优先修复。
+
+下次安排一次合测。先核对隔离物品脚本和开发世界标记，再按清单跑低级门、两栋 V 级修道院、重进和重载。如有余力携带首领终态、自然建筑和 JEI 对照。多人另在有两位真人时补测。缺少的注册和贴图可用 [预检工具](work/l13/loot-budget/tiers/growth-preflight.cjs) 重新暂存，当前未安装。以下清单保留具体步骤，不要求每轮全部执行。
+
+## 合测备选与历史步骤
 
 B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/REPORT.md#field)合并[增补展示与供电](work/l13/loot-budget/recovery/REPORT.md#field)、[原展示组](work/l13/loot-budget/displays/REPORT.md#field)与[实放方块](work/l13/loot-budget/materials/REPORT.md#field)。先备份隔离标记世界。保留 `harvest-pack`，先配 `survey-pack`，再停用调查包、改配 `settle-pack`。两份基础包不能同时启用。用同种子、新位置和新实例，优先 `material_nest_iv` 或 `display_bath_ii`。`infested_iv` 核对神殿灯芯。调查组结构零扣，结算组查展示药效、封存书架、挖掘与供能。先看是否有目标拼片，再取首开前后与重载的定向快照。用 `batch.cjs` 区分命中、缺样、已改动和未加载。沿用低频合测，暂不为此单独启动。旧桥接缺方块及 v7 读档支持，回退须还原完整备份。
 
@@ -21,7 +27,7 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 
 [中断恢复与岩浆分账](work/l13/loot-budget/buildings/REPORT.md#recovery-lava)并入同批低频合测。另用隔离配方包，不与 `split-pack` 同开。先验两次压制、一件留漏斗、另一件归玩家，重进后再验回带、区块卸载、取货和末次重载。用 [kiln-check.cjs](work/l13/loot-budget/buildings/kiln-check.cjs) 查四份快照，`slot` 不能代验 `both`。
 
-[分送与自动供液](work/l13/loot-budget/buildings/REPORT.md#pump-supply)已具备合测条件。无需单独开游戏。优先核对漏斗送一留二、接收方后加载、替换木桶拒认，以及双液第一锅停机、暂停重进、补液后第二锅。再开独立同局卸载组。重进先在原维度用 `/expedition test building auto status` 选回记录。每组四份快照交给 [supply-check.cjs](work/l13/loot-budget/buildings/supply-check.cjs)，不得拿重启结果代验卸载。隔离配方不进正式包。[本轮合测扩展](work/l13/loot-budget/buildings/REPORT.md#liquid-loops)安排未选调查时再次存退、首罐与原料同步回载、沉浸工程末端对照，另用三份快照核验焦炉副产物、回灌和分次用液。下批先查满桶跨设备搬运、液体分流或未泵满就消耗、跨卸载的在途瓶液，再处理接收箱继续出货、同液多槽及未落盘队列。[流体成本试算](work/l13/loot-budget/buildings/REPORT.md#fluid-study)仍需扩展未核价副产物和其他容器。首箱记录另统计满包、本箱无余量、无保护压力和实际预支次数。未签发远端证明仍需重复卸载验证。不要仅凭表结果扩大扣款范围。
+[分送与自动供液](work/l13/loot-budget/buildings/REPORT.md#pump-supply)已具备合测条件。无需单独开游戏。优先核对漏斗送一留二、接收方后加载、替换木桶拒认，以及双液第一锅停机、暂停重进、补液后第二锅。再开独立同局卸载组。重进先在原维度用 `/expedition test building auto status` 选回记录。每组四份快照交给 [supply-check.cjs](work/l13/loot-budget/buildings/supply-check.cjs)，不得拿重启结果代验卸载。隔离配方不进正式包。[本轮合测扩展](work/l13/loot-budget/buildings/REPORT.md#liquid-loops)安排未选调查时再次存退、首罐与原料同步回载、沉浸工程末端对照，另用三份快照核验焦炉副产物、回灌和分次用液。满桶跨设备搬运、液体分流、未泵满就消耗、在途瓶液、接收箱继续出货、同液多槽及未落盘队列已转[维护清单](work/l13/loot-budget/CLOSEOUT.md#维护清单)，有复现证据再排期。[流体成本试算](work/l13/loot-budget/buildings/REPORT.md#fluid-study)仍需扩展未核价副产物和其他容器。首箱记录另统计满包、本箱无余量、无保护压力和实际预支次数。未签发远端证明仍需重复卸载验证。不要仅凭表结果扩大扣款范围。
 
 [B4 自动建筑合测](work/l13/loot-budget/buildings/REPORT.md#automatic)与 JEI 和新价格一起验。先在有结构的隔离世界运行 `/expedition test building auto survey village`，再探索新区块。用 `status`、`nearby` 找待开组，导出登记、首开、重载三阶段的全量快照。随后对不同新建筑用 `settle confirm village` 做实际结算，检查其他成员预留、重开不重复、证据不全不签发。同次按[分段、续办和小容器清单](work/l13/loot-budget/buildings/REPORT.md#segmented)核对一批暂停和重载，先用 `auto status`，再用 `auto resume confirm`。检查等待新区块时其他建筑正常登记、旧份额不变。人工漏斗和投掷器只验库存。城市、矿井车、下界与末地分批收样。当前不要求单独启动。
 

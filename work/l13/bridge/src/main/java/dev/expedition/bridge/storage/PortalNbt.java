@@ -110,6 +110,7 @@ public final class PortalNbt {
             }
             tag.put("PumpkinTrigger",t);
         }
+        if(record.bossDropPermit()!=null)tag.putString("BossDropPermit",record.bossDropPermit());
         ListTag bosses=new ListTag(); record.defeatedBosses().forEach(id->bosses.add(StringTag.valueOf(id)));tag.put("DefeatedBosses",bosses);
         return tag;
     }
@@ -135,6 +136,7 @@ public final class PortalNbt {
         var record=new PortalRecord(tag.getUUID("Id"),door,tier,readSite(tag.getCompound("Entrance")),
                 tag.getLong("Seed"),PortalRecord.Phase.valueOf(tag.getString("Phase")),destination,tag.getString("Structure"),new VisitLedger(visits,tag.getBoolean("HasArrived")),bosses,tag.getString("Failure"));
         record.restoreAttempts(tag.getInt("Attempts"));
+        if(tag.contains("BossDropPermit"))record.restoreBossDropPermit(tag.getString("BossDropPermit"));
         if(tag.contains("MachineOrigin",Tag.TAG_COMPOUND))record.restoreMachineOrigin(readSite(tag.getCompound("MachineOrigin")));
         if(tag.contains("Selection",Tag.TAG_COMPOUND)) {
             var s=tag.getCompound("Selection");record.restoreSelection(new DungeonCatalog.Choice(s.getInt("Tier"),

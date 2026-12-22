@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-22",
+  "base": "601714ee7bd7313498c15e2383f6e8395279dfc1",
+  "scope": "B4 boss drop permission and death evidence, signed replay protection, opt-in first-fill growth trial and validation tools",
+  "environment": "Minecraft 1.20.1, Forge 47.4.10, JDK 17, offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionPoolsEnabled": false,
+  "java": {
+    "tasks": [
+      "build",
+      "reobfJar",
+      "verifyTechSupplies",
+      "verifyJei",
+      "verifyB4Receipts",
+      "verifyB4Growth"
+    ],
+    "classes": 246,
+    "tests": 1522,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "added": {
+      "BossSettlementTest": 4,
+      "GrowthFloorTest": 9
+    },
+    "weave": [
+      "tech supplies named",
+      "tech supplies SRG",
+      "JEI absent",
+      "JEI client",
+      "JEI only",
+      "JEI server"
+    ]
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2555446,
+    "sha256": "3287afc01dfdbc9538ef55b9f2b8085e8f5b90cba7c4ce9e6ee6da33695f3b90",
+    "entries": 1253,
+    "shipsTrialPack": false
+  },
+  "node": {
+    "firstRun": {
+      "files": 33,
+      "tests": 325,
+      "pass": 324,
+      "fail": 1,
+      "skipped": 0
+    },
+    "retry": {
+      "test": "buildings/calibrate.test.cjs",
+      "reason": "Projection.java ETIMEDOUT during interruption",
+      "changedSettings": false,
+      "pass": 1
+    },
+    "later": {
+      "test": "tiers/growth-preflight.test.cjs",
+      "pass": 2
+    },
+    "uniquePassed": 327
+  },
+  "offlineEvidence": {
+    "catalogTargets": 25,
+    "legacySettlementTargets": 2,
+    "tables": 89,
+    "growthTrialDefault": false,
+    "growthCost36": 792,
+    "observedFixture": [
+      "V DRY 0 to 55",
+      "V PLACED 55 to 0",
+      "unchanged after both reloads and signed replay"
+    ],
+    "itemScriptVersionAtInspection": "0.2.1",
+    "missingItemAndTexture": true,
+    "overlayStagedOnly": true
+  },
+  "pending": [
+    "physical drops and receipt timing",
+    "real chest fill, hopper and save/reload",
+    "two-player isolation",
+    "production growth materials and progression routes including gold eligibility"
+  ],
+  "maintenance": "../loot-budget/CLOSEOUT.md"
+}

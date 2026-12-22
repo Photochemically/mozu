@@ -13,6 +13,7 @@ import java.util.*;
 final class GemLedger extends SavedData {
     static final String NAME="expedition_gem_budget";
     static final String MARK="expedition_bridge:gem_source_v1";
+    private int growthOrder,growthCredit;
     private final Map<UUID,Account> accounts=new HashMap<>();
 
     record Position(int x,int y,int z) {
@@ -49,6 +50,25 @@ final class GemLedger extends SavedData {
         private Usage limits,paid=Usage.ZERO;
         private MaterialReceipt materials;
         private boolean sealed;
+        private GrowthFloor floor;
+        void enableFloor() {
+            if(sealed||!rules.settlement()||tier<3||tier>5||floor!=null)
+                throw new IllegalStateException("Invalid growth opt-in");
+            floor=GrowthFloor.ARMED;
+        }
+        private boolean detailed(){return extended||floor!=null;}
+        private Entry floorSite() {
+            if(floor.site()<0||floor.site()>=entries.size())throw new IllegalArgumentException("Invalid growth site");
+            return new ArrayList<>(entries.values()).get(floor.site());
+        }
+        private void validateFloor() {
+            if(floor==null||floor.state()==GrowthFloor.State.ARMED)return;
+            var e=floorSite();
+            if(!e.used||!e.finalized||e.nuggets!=0
+                    ||(floor.charged()&&(e.goods.units()<GrowthFloor.COST||e.goods.growth()<1))
+                    ||(floor.state()==GrowthFloor.State.EXISTING&&paid.growth()<1))
+                throw new IllegalArgumentException("Missing growth debit or final receipt");
+        }
 
         Account(PortalRecord p,GemBudget.Rules rules) {
             this(p.id(),p.destination().nativePocketId(),p.effectiveTier(),p.structureId(),rules);
@@ -156,6 +176,7 @@ final class GemLedger extends SavedData {
                     paid=materials.debit();
                     if(!paid.fits(limits) || remainingUnits()<0)throw new IllegalArgumentException("Invalid structure debit");
                 }
+                if(floor!=null&&floor.charged())limits=GrowthFloor.allowOne(limits);
                 for(var e:entries.values()) {
                     if(!e.goods.fits(limits))throw new IllegalArgumentException("Invalid site usage");
                     if(!e.used)futureWeight+=BuildingBudget.weight(e.table);
@@ -163,6 +184,7 @@ final class GemLedger extends SavedData {
                     if(!paid.fits(limits) || remainingUnits()<0)throw new IllegalArgumentException("Overspent building");
                 }
             }
+            validateFloor();
             sealed=true;
         }
     }
@@ -196,6 +218,43 @@ final class GemLedger extends SavedData {
             setDirty();
         }
         boolean reject(){return decision==Decision.OVER_BUDGET || decision==Decision.OVER_TIER || decision==Decision.REPLAY;}
+        // Only reachable after matching owner, pocket, coordinates, table and seed.
+        // Discard the new roll, never touch the inventory or another container.
+        boolean suppressReplay(List<?> generated) {
+            if(!account.rules.settlement()||decision!=Decision.REPLAY)return false;
+            generated.clear();
+            return true;
+        }
+        boolean awaitingGrowth() {
+            return closed&&reserved&&entry.finalized&&entry.nuggets==0&&account.floor==GrowthFloor.ARMED;
+        }
+        void growth(int empty,int size,java.util.function.BooleanSupplier place) {
+            if(!awaitingGrowth()||empty<0||empty>=size)return;
+            var a=account;
+            // A pending native reservation is not a delivered growth drop.
+            if(a.entries.values().stream().anyMatch(e->e.used&&!e.finalized&&e.goods.growth()>0))return;
+            boolean existing=a.paid.growth()>0;
+            if(!existing&&(empty<1+(entry.bonus==null?0:1)
+                    ||!GrowthFloor.affordable(a.tier,a.limits,a.paid,a.spent+a.bonusPoints,
+                        entry.table,a.futureWeight,a.target)))return;
+            var ticket=GrowthFloor.next(a.tier,Math.incrementExact(growthOrder),growthCredit,
+                    new ArrayList<>(a.entries.values()).indexOf(entry),existing);
+            growthOrder=ticket.order();
+            growthCredit=ticket.after();
+            a.floor=ticket;
+            setDirty();
+            if(!ticket.charged())return;
+            var charge=new Usage(GrowthFloor.COST,1,0,0,0,0,0,0,0);
+            a.limits=GrowthFloor.allowOne(a.limits);
+            a.paid=a.paid.plus(charge);
+            entry.goods=entry.goods.plus(charge);
+            // Debit before any inventory callback. Ambiguous writes stay HELD,
+            // including a save inside the callback. Never issue them twice.
+            if(place.getAsBoolean()) {
+                a.floor=ticket.placed();
+                setDirty();
+            }
+        }
         boolean settlesGoods(){return account.rules.settlement();}
         Plan hold(List<Line> lines) {return hold(lines,0);}
         Plan hold(List<Line> lines,int restricted) {
@@ -332,6 +391,11 @@ final class GemLedger extends SavedData {
         out.addProperty("status","registered");
         out.addProperty("mode",a.extended?"tiers":a.rules.settlement()?"settlement":"gems");
         out.addProperty("tier",a.tier);out.addProperty("target",a.target);
+        if(a.floor!=null) {
+            var report=a.floor.report();
+            if(a.floor.site()>=0)report.add("site",at(new ArrayList<>(a.entries.keySet()).get(a.floor.site())));
+            out.add("growthFloor",report);
+        }
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         out.addProperty("gemCap",a.cap);out.addProperty("gemDebits",a.spent);
         if(a.rules.settlement()) {
@@ -355,7 +419,7 @@ final class GemLedger extends SavedData {
             blocked+=e.blockedLow;
             if(e.finalized && e.nuggets>0)nuggets+=e.goods.units()/24;
             if(e.bonusPaid)supplyPaid+=TierCatalog.bonus(e.bonus,a.tier);
-            if(a.extended && (!e.finalized || (e.bonus!=null && !e.bonusPaid)))pending++;
+            if(a.detailed() && (!e.finalized || (e.bonus!=null && !e.bonusPaid)))pending++;
             if(rows.size()>=256)continue;
             var pos=pair.getKey();
             var row=new JsonObject();
@@ -363,7 +427,7 @@ final class GemLedger extends SavedData {
             row.addProperty("table",e.table);row.addProperty("gemPoints",e.cost);
             row.addProperty("access",status(e));
             if(a.rules.settlement())row.addProperty("goods36",e.goods.units());
-            if(a.extended) {
+            if(a.detailed()) {
                 row.addProperty("finalized",e.finalized);row.addProperty("blockedLow",e.blockedLow);
                 row.addProperty("offeredGoldNuggets",e.nuggets);
                 row.addProperty("supplyPaid",e.bonusPaid);
@@ -372,7 +436,7 @@ final class GemLedger extends SavedData {
             rows.add(row);
         }
         out.addProperty("usedSites",used);out.addProperty("truncated",rows.size()<used);out.add("used",rows);
-        if(a.extended) {
+        if(a.detailed()) {
             out.addProperty("pendingSites",pending);out.addProperty("blockedLow",blocked);
             out.addProperty("deliveredGoldNuggets",nuggets);
             out.addProperty("supplyPaid36",supplyPaid*BuildingBudget.UNIT);
@@ -384,7 +448,13 @@ final class GemLedger extends SavedData {
         boolean shared=accounts.values().stream().anyMatch(a->a.rules.settlement());
         boolean extended=accounts.values().stream().anyMatch(a->a.extended);
         int mode=accounts.values().stream().filter(a->a.materials!=null).mapToInt(a->a.materials.mode()).max().orElse(0);
-        root.putInt("Version",mode>0?mode+1:extended?3:shared?2:1);
+        int armed=(int)accounts.values().stream().filter(a->a.floor!=null).count();
+        root.putInt("Version",armed>0?8:mode>0?mode+1:extended?3:shared?2:1);
+        if(armed>0) {
+            root.putInt("GrowthCount",armed);
+            root.putInt("GrowthOrder",growthOrder);
+            root.putInt("GrowthCredit",growthCredit);
+        }
         ListTag groups=new ListTag();
         for(var a:accounts.values()) {
             var n=new CompoundTag();
@@ -392,6 +462,7 @@ final class GemLedger extends SavedData {
             n.putString("Target",a.target);n.putInt("Share",a.rules.percent());
             if(shared)n.putInt("Mode",a.materials!=null?a.materials.mode():a.extended?2:a.rules.settlement()?1:0);
             if(a.extended || a.materials!=null)n.putInt("Total36",a.limits.units());
+            if(a.floor!=null)n.put("Growth",a.floor.save());
             if(a.materials!=null)n.put("Materials",a.materials.save());
             if(a.rules.settlement())n.putInt("Gates",a.mask);
             var sites=new ListTag();
@@ -403,7 +474,7 @@ final class GemLedger extends SavedData {
                 if(e.access!=Access.UNKNOWN)s.putString("Access",e.access.name());
                 if(e.peer!=null)s.putIntArray("Peer",new int[]{e.peer.x,e.peer.y,e.peer.z});
                 if(a.rules.settlement())s.putIntArray("Goods",e.goods.fields());
-                if(a.extended && e.used) {
+                if(a.detailed() && e.used) {
                     s.putInt("BlockedLow",e.blockedLow);
                     s.putInt("Nuggets",e.nuggets);
                     s.putBoolean("Final",e.finalized);
@@ -424,17 +495,26 @@ final class GemLedger extends SavedData {
     static GemLedger load(CompoundTag root) {
         var ledger=new GemLedger();
         int version=integer(root,"Version");
-        if(version<1 || version>7)throw new IllegalArgumentException("Unsupported gem ledger");
+        var sequence=new TreeMap<Integer,GrowthFloor>();
+        int armed=0;
+        if(version<1 || version>8||version<8&&(root.contains("GrowthOrder")||root.contains("GrowthCredit")||root.contains("GrowthCount")))throw new IllegalArgumentException("Unsupported gem ledger");
         for(Tag tag:list(root,"Accounts")) {
             var n=(CompoundTag)tag;
             int mode=version==1?0:integer(n,"Mode");
-            if(mode<0 || mode>=version || (mode>0)!=n.contains("Gates") || (version==1 && n.contains("Mode"))
+            if(mode<0 || mode>6 || mode>=version || (mode>0)!=n.contains("Gates") || (version==1 && n.contains("Mode"))
                     || (mode>=2)!=n.contains("Total36") || (mode>=3)!=n.contains("Materials"))
                 throw new IllegalArgumentException("Invalid ledger mode");
             var a=new Account(n.getUUID("Portal"),integer(n,"Pocket"),integer(n,"Tier"),
                     n.getString("Target"),new GemBudget.Rules(integer(n,"Share"),mode>0));
             if(mode<3 && a.extended!=(mode==2))throw new IllegalArgumentException("Wrong catalog");
             if(mode>0)a.mask=integer(n,"Gates");
+            if(n.contains("Growth")) {
+                if(version!=8||!a.rules.settlement())throw new IllegalArgumentException("Unexpected growth profile");
+                a.floor=GrowthFloor.load(n.getCompound("Growth"),a.tier);
+                armed++;
+                if(a.floor.order()>0&&sequence.putIfAbsent(a.floor.order(),a.floor)!=null)
+                    throw new IllegalArgumentException("Duplicate growth serial");
+            }
             for(Tag raw:list(n,"Sites")) {
                 var s=(CompoundTag)raw;
                 var pos=new Position(integer(s,"X"),integer(s,"Y"),integer(s,"Z"));
@@ -464,12 +544,12 @@ final class GemLedger extends SavedData {
                             s.getString("Bonus"),integer(s,"BonusCount"))))
                         throw new IllegalArgumentException("Invalid supply reservation");
                 }
-                if(a.extended && e.used) {
+                if(a.detailed() && e.used) {
                     e.blockedLow=integer(s,"BlockedLow");
                     e.nuggets=integer(s,"Nuggets");
                     e.finalized=flag(s,"Final");
                     e.bonusPaid=flag(s,"BonusPaid");
-                    if(e.blockedLow<0 || (a.tier>2 && e.blockedLow!=0) || (e.bonusPaid && (!e.finalized || e.bonus==null))
+                    if(!a.extended&&(e.nuggets!=0||e.blockedLow!=0)||e.blockedLow<0 || (a.tier>2 && e.blockedLow!=0) || (e.bonusPaid && (!e.finalized || e.bonus==null))
                             || e.nuggets<0 || e.nuggets>3 || (e.nuggets>0 && (!BuildingBudget.metal(a.target)
                             || e.goods.units()>e.nuggets*24 || e.goods.units()%24!=0)))
                         throw new IllegalArgumentException("Invalid supply audit");
@@ -489,6 +569,16 @@ final class GemLedger extends SavedData {
             a.seal(true);
             if(a.spent>a.cap || (mode>=2 && integer(n,"Total36")!=a.limits.units()))
                 throw new IllegalArgumentException("Invalid account budget");
+        }
+        if(version==8) {
+            for(var ticket:sequence.values()) {
+                if(ticket.order()!=++ledger.growthOrder||ticket.before()!=ledger.growthCredit)
+                    throw new IllegalArgumentException("Broken growth sequence");
+                ledger.growthCredit=ticket.after();
+            }
+            if(armed==0||armed!=integer(root,"GrowthCount")||ledger.growthOrder!=integer(root,"GrowthOrder")
+                    ||ledger.growthCredit!=integer(root,"GrowthCredit"))
+                throw new IllegalArgumentException("Incomplete growth ledger");
         }
         ledger.setDirty(false);
         return ledger;

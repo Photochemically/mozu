@@ -27,6 +27,7 @@ public final class BalanceReceiptFixture {
     }
     public static void main(String[] args) throws IOException {
         var dir=Files.createDirectories(Path.of(args[0]));
+        new GrowthFloorTest().exportReceipts(dir);
         var fixture=new BuildingIntegrityTest();fixture.d.scale=fixture.first.scale=fixture.second.scale=3;
         var entry=fixture.first;
         var ledger=fixture.ledger;var run=fixture.d;

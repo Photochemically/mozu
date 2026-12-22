@@ -6,6 +6,8 @@ B4 战利品模型复用[单表抽取](work/l13/loot-valuation/REPORT.md)、[整
 
 [首开宝石试点](work/l13/loot-budget/first-open/REPORT.md)单独由隔离世界标记和测试包启用。只登记新建宫殿与强盗塔的已放置箱桶。按战利品上下文追踪神化追加的独立宝石，分槽前占额，成功入槽后记账。[整栋首开结算](work/l13/loot-budget/settlement/REPORT.md)另有独立测试包。按实放箱位权重预留，81 项费率与可核实的追加宝石共用总额。口袋维度独立保存 `expedition_gem_budget`，整栋账户启用 v2，旧宝石账户仍按原规则结算。主账本与正式箱不变。[双箱和自动化](work/l13/loot-access-review/REPORT.md)按实际首填的方块坐标分别结算，试点只从自身状态推算配对位置供诊断。
 
+[B4 收尾与维护清单](work/l13/loot-budget/CLOSEOUT.md)汇总当前验收边界。绑定首领的原生物品批次和最终死亡分别持久化。整栋结算凭据阻断同箱签名重放。可选成长试验复用 27 个 WDA 目标与整栋余额，按实例首次合格结算累计共享进度，账本 v8 保留顺序与未确认写入。未改正式材料配方、金门原箱、正式候选池和自然入口。
+
 [WDA 分级首开](work/l13/loot-budget/tiers/REPORT.md)在独立试验包中复用两图模式，另给 25 个建筑目录绑定 75 张表。扩展账户启用 v3，按已有规模或实际登记数确定额度，合计原物资、追加宝石及启用的科技补给。指定实例快照 `buildingLoot` 只读账本。旧两图费率、正式候选和世界配置不变。
 
 [结构物资试验](work/l13/loot-budget/materials/REPORT.md)沿用 27 图首开与隔离开发标记，只读登记与分级结算二选一。结算组在模板展示实体进入世界前核对[已定价展示槽](work/l13/loot-budget/displays/REPORT.md)，按实际交付扣费，再为通过施工复核的可采方块扣账。箱表沿用同一栋的余额与稀有份额。[增补组](work/l13/loot-budget/recovery/REPORT.md)在旧展示组后按槽位与药效结算，蚀败之楼的独立红石灯供电块排在普通结构材料后。超额供电块换成无物品的神殿灯芯。未启用回收叠加包时，增补展示或供电记录写 v6。[漏斗](work/l13/loot-hopper-review/REPORT.md)只记录索引时仍在无表漏斗内的钻石，零扣款，旧实例不补记。[静态来源](work/l13/loot-static-sources-review/REPORT.md)和[替代审查](work/l13/loot-material-substitution-review/REPORT.md)只提供校验依据，模板计数不进入实际余额。[物品内容评估](work/l13/loot-budget/contents/REPORT.md)单独复算 44 种展示物、药效和预装库存，排除已定价的展示槽和载体本身。[机关本体审查](work/l13/loot-fixture-review/REPORT.md)按位置核对材料与机关，按实体索引或容器坐标及槽号关联内容。制作成本、可拆解产物和既有单价分别记录，离线审查本身不执行扣款。[大型建筑可拆材料审查](work/l13/loot-building-block-review/REPORT.md)逐片记录九类方块，区分工具条件、直接分解、除蜡刮除和机器加工。该清单不作为实放账本。
