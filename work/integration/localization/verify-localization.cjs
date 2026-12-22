@@ -17,7 +17,15 @@ function verify(dir) {
   const paths = ['born_in_chaos_v1','dimdoors','dungeons_arise','silentgear','immersiveengineering','enigmaticlegacy',
     'curios','apotheosis','attributeslib','create','patchouli','placebo','cloth-config2','caelus']
     .map(ns => 'kubejs/assets/' + ns + '/lang/zh_cn.json');
-  assert.deepEqual(added.sort(), paths.sort());
+  assert.deepEqual(report.ieManual, {english:84, inherited:81, added:['clinker_brick.txt','dyes.txt','electromagnet.txt']});
+  const manuals=report.ieManual.added.map(file=>'kubejs/assets/immersiveengineering/manual/zh_cn/'+file);
+  assert.deepEqual(added.sort(), [...paths,...manuals].sort());
+  for (const file of manuals) {
+    const {content,modules}=enabled.files.get(file);
+    assert.deepEqual(modules,[moduleId]);
+    assert.equal(content,definition.resources[file]);
+    assert.equal(typeof content,'string');
+  }
   for (const [key, value] of disabled.files) assert.deepEqual(enabled.files.get(key), value, key);
   for (const key of paths) {
     const {content, modules} = enabled.files.get(key);
@@ -93,7 +101,9 @@ function verify(dir) {
   assert.equal(held.length,34);
   assert.equal(report.namespaces.geckolib.deferred,31);
   for (const key of held) for(const delta of Object.values(definition.resources))assert.ok(!Object.hasOwn(delta,key),key);
-  assert.equal(Object.values(definition.resources).reduce((n,delta)=>n+Object.keys(delta).length,0),1793);
+  assert.deepEqual(report.apothFixedNames, ['Craig the Eternal','Honeyed Archer','Undead Knight','Withering Archer']);
+  assert.equal(ap['Honeyed Archer'],'蜜糖射手');
+  assert.equal(paths.reduce((n,file)=>n+Object.keys(definition.resources[file]).length,0),1797);
   const expected = {
     born_in_chaos_v1:[867,3,0],dimdoors:[501,4,0],dungeons_arise:[2,0,0],
     silentgear:[293,21,0],immersiveengineering:[61,60,1],enigmaticlegacy:[44,46,13],
@@ -107,7 +117,8 @@ function verify(dir) {
       row.commentKeys + row.upstreamLatin + row.upstreamFormat + row.deferred, ns);
     for(const field of ['upstreamLatin','upstreamFormat','deferred'])
       assert.equal(row[field],row[field+'Keys']?.length || 0, ns+' '+field);
-    assert.equal(Object.keys(definition.resources['kubejs/assets/' + ns + '/lang/zh_cn.json'] || {}).length, written, ns);
+    const addedFromData = ns === 'apotheosis' ? report.apothFixedNames.length : 0;
+    assert.equal(Object.keys(definition.resources['kubejs/assets/' + ns + '/lang/zh_cn.json'] || {}).length, written + addedFromData, ns);
   }
   for (const [ns,expectedDupes] of Object.entries(upstreamDupes))
     assert.deepEqual(report.namespaces[ns].upstreamDuplicateKeys,expectedDupes,ns);
@@ -126,7 +137,7 @@ function verify(dir) {
   if (pack && config.modules.dimension_materials) {
     assert.equal(JSON.parse(pack.content)['material.expedition.stable_fabric'], dd['item.dimdoors.stable_fabric']);
   }
-  console.log('Validated seventeen pinned namespaces and fourteen Chinese overlays, including build enabled and disabled.',
+  console.log('Validated seventeen pinned namespaces, fourteen Chinese overlays and three IE manual pages, including build enabled and disabled.',
     {defaultEnabled: config.modules[moduleId] === true, enabled: enabled.files.size, disabled: disabled.files.size});
 }
 

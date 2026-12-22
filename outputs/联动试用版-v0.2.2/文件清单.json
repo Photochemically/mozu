@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "kubejs/assets/apotheosis/lang/zh_cn.json",
-      "sha256": "ae445004b33018b18c2995ab7bcd5ab7a9d0236cee786d1e153bcf318d3f705e",
+      "sha256": "f10615ea63e1395fb3c4d3b7193fac61962ec0b7443f9f95659cbb58331637e2",
       "modules": [
         "localization_zh_cn"
       ]
@@ -140,6 +140,27 @@
     {
       "path": "kubejs/assets/immersiveengineering/lang/zh_cn.json",
       "sha256": "1d3af8d071e701d904ae1c2a9dc93128f6800ae1d8471f7551eb5435b3837a38",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/immersiveengineering/manual/zh_cn/clinker_brick.txt",
+      "sha256": "c9276054b93d831f7977a78a1358f23d99aefa091c53c06faa8188822926994a",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/immersiveengineering/manual/zh_cn/dyes.txt",
+      "sha256": "c467b610185266021cd86998c5d2e33774eadb516a95811d3feb41038f6dfaad",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/immersiveengineering/manual/zh_cn/electromagnet.txt",
+      "sha256": "31d2e35c7a194c7d7d1c01408f903c1ce221d246b95cee280374cbdd159b8db8",
       "modules": [
         "localization_zh_cn"
       ]

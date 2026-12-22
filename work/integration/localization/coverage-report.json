@@ -536,5 +536,20 @@
     "itemGroup.geckolib.geckolib_examples"
    ]
   }
- }
+ },
+ "ieManual": {
+  "english": 84,
+  "inherited": 81,
+  "added": [
+   "clinker_brick.txt",
+   "dyes.txt",
+   "electromagnet.txt"
+  ]
+ },
+ "apothFixedNames": [
+  "Craig the Eternal",
+  "Honeyed Archer",
+  "Undead Knight",
+  "Withering Archer"
+ ]
 }

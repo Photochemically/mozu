@@ -2,7 +2,9 @@
 
 [L12 城市危险](work/l12/README.md)复用 Lost Cities 接口，限定主世界和独立失落城市维度。按区域、据点、[战位与精英](work/l12/README.md#formation)及[农场与跨层压力](work/l12/README.md#farm)限制已有候选。服务器按维度共享活怪与 200 刻入场额度，按对象确认刻末在场或当刻离场。固定笼按已核实方块位置另计。楼板只分隔附近压力，观察窗口按管理员隔离。保持神化原有属性和掉落，独立于 B4、L13、人数和天数。
 
-2026-12-22 [L12 隔离单人实测](PROGRESS.md#l12-field-20261222)验证了城市分区样本、据点保护与重载、同笼对照和跨层压力。夜间只见位置拒绝，未取得自然入场样本。多人共享、农场产量与服务器性能仍待验收。隔离客户端的[简中补译交付](work/integration/localization/HANDOFF.md#next-zh)列为近期优先任务。
+2026-12-22 [L12 隔离单人实测](PROGRESS.md#l12-field-20261222)验证了城市分区样本、据点保护与重载、同笼对照和跨层压力。夜间只见位置拒绝，未取得自然入场样本。多人共享、农场产量与服务器性能仍待验收。
+
+[简中补译交付](work/integration/localization/HANDOFF.md#next-zh)按构建清单及模组指纹单独核验客户端资源。语言表包含神化固定精英名，沉浸工程手册走独立文本路径。隔离实例已核对 18 份文件，界面待验。[动画兼容工具](work/integration/client-repair/README.md)仅从本机原件生成可选资源包，与通用联动包分开。
 
 2026-12-18 [可选 JEI 信息页](work/integration/jei/REPORT.md)及[简中补译](work/integration/localization/COVERAGE.md)通过联动包生成器交付。JEI 独立开关控制 14 项材料信息和 3 个按键译名。客户端脚本按模组预加载条件跳过，并检查事件组。默认指南共 35 页，指南发放标记 0.2.3 独立于联动包版本 0.2.2。[初期加工](work/integration/modules/progression.json)按四种工件任选一种检测，沿用原进度 ID。
 

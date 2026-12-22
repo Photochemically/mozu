@@ -1690,6 +1690,9 @@
    "trait.silentgear.widen": "拓宽",
    "trait.silentgear.widen.desc": "增加锤与开掘铲的效果半径"
   },
+  "kubejs/assets/immersiveengineering/manual/zh_cn/clinker_brick.txt": "熟料砖\n把烧过头的砖用在门面上\n<&smoker_recipe>\n烧砖时，离炉火太近的砖容易焦黑，表面还会结出一层玻璃质的硬壳。过去一窑砖总难免要烧坏几块，如今反倒有人专门追求这种斑驳的色泽。\n\n想用这种砖砌外墙，把红砖块放进§2烟熏炉§r，就能制成§2熟料砖§r。\n<&variants>\n用白色陶瓦搭配熟料砖，还能做出两种装饰。用§2熟料砖角石§r收住墙角，在窗下砌一排§2熟料砖窗台§r。\n<&cut_variants>\n熟料砖也能做成楼梯、台阶和墙。\n\n§2熟料砖墙§r的顶端带有一道略微突出的砖沿。\n",
+  "kubejs/assets/immersiveengineering/manual/zh_cn/dyes.txt": "工业染料\n真的一点儿也不危险吗？\n在工程师的调色盘上，铅占了两个位置。用它可以批量制作红色和白色染料。\n\n至于黄色，所需的其他原料仍然难以大量取得，暂时还得另想办法。\n<&lead_white>铅制的白色颜料叫作§l铅白§r。按图示配方，铅粉、腐肉和乙醇可以合成一批白色染料。\n\n一次就能得到 16 份，再也不用为了磨骨粉四处追着骷髅跑了。\n<&lead_red>把铅粒放入§2熔炉§r，便能得到红色染料。这种颜料也叫§l铅丹§r。\n\n这样一来，即使不用花田或园艺玻璃罩种植红花，也能备足红色染料。\n",
+  "kubejs/assets/immersiveengineering/manual/zh_cn/electromagnet.txt": "电磁铁\n不同寻常的吸引力\n<&recipe>把导线绕在铁芯上，就做成了电磁铁。线圈通电时会产生磁场，把附近的掉落物吸到磁铁旁。\n把它安在刷怪塔的收集处，就能把散落各处的战利品集中起来。<br>\n电磁铁通电后持续工作，收到红石信号时停机。若想让它只在收到信号时工作，手持工程师螺丝刀，潜行并右击电磁铁即可反转控制方式。\n",
   "kubejs/assets/immersiveengineering/lang/zh_cn.json": {
    "entity.immersiveengineering.fusilier": "火枪手",
    "entity.immersiveengineering.commando": "突击兵",
@@ -1812,7 +1815,11 @@
   "kubejs/assets/apotheosis/lang/zh_cn.json": {
    "key.apotheosis.world_tiers_arent_real": "世界层级不可用提示",
    "message.apotheosis.world_tiers_arent_real": "世界层级仅在 Minecraft 1.21.1 及以上版本可用。当前版本的神化按维度划分成长阶段。",
-   "text.apotheosis.gems_returned": "合成时返还宝石"
+   "text.apotheosis.gems_returned": "合成时返还宝石",
+   "Craig the Eternal": "永恒者克雷格",
+   "Honeyed Archer": "蜜糖射手",
+   "Undead Knight": "亡灵骑士",
+   "Withering Archer": "凋零射手"
   },
   "kubejs/assets/attributeslib/lang/zh_cn.json": {
    "attributeslib.gui.formula.base": "基础值",

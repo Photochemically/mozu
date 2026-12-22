@@ -394,6 +394,52 @@ function overlay(ns, {en, zh}, translations) {
   return {delta, counts, latinEvidence, formatEvidence, deferred};
 }
 
+// IE's ManualEntryBuilder loads one localized text file per entry, separately
+// from lang/*.json. Keep the recipe links in the mod's own manual metadata.
+function manualDelta(jar, files) {
+  const base = 'assets/immersiveengineering/manual/';
+  const available = new Set(jar.names);
+  const index = JSON.parse(jar.read(base+'autoload.json'));
+  const indexed = new Set(Object.values(index).flatMap(section => section.entry_list || []));
+  const english = jar.names.filter(p => p.startsWith(base+'en_us/') && p.endsWith('.txt'));
+  const missing = english.filter(p => !available.has(p.replace('/en_us/', '/zh_cn/')))
+    .map(p => p.slice((base+'en_us/').length)).sort();
+  if (JSON.stringify(missing) !== JSON.stringify(Object.keys(files).sort())) throw Error('IE manual coverage changed');
+  const resources = {};
+  for (const filename of missing) {
+    const id = filename.slice(0,-4);
+    if (!/^[a-z0-9_]+$/.test(id) || !indexed.has(id)) throw Error('Not an IE manual entry: '+id);
+    const definitions = JSON.parse(jar.read(base+id+'.json'));
+    const source = jar.read(base+'en_us/'+filename).toString('utf8');
+    const zh = files[filename].replace(/\r\n/g,'\n');
+    const [title,subtitle,...body] = zh.split('\n');
+    if (/[\x00\r\uFFFD\uFEFF]/.test(zh) || ![title,subtitle,body.join('')].every(t => t && /\p{Script=Han}/u.test(t)))
+      throw Error('Invalid IE manual text: '+id);
+    const tags = text => text.match(/<[^>\r\n]+>|§./g) || [];
+    if (JSON.stringify(tags(zh)) !== JSON.stringify(tags(source))) throw Error('IE manual markup changed: '+id);
+    for (const [,key] of zh.matchAll(/<&([^>]+)>/g))
+      if (!Object.hasOwn(definitions,key)) throw Error('Unknown IE manual anchor: '+key);
+    resources['kubejs/'+base+'zh_cn/'+filename] = zh;
+  }
+  return {resources, coverage:{english:english.length, inherited:english.length-missing.length, added:missing}};
+}
+
+// ApothMiniboss passes fixed data names to Component.translatable. These
+// keys do not appear in en_us.json. Random names and unnamed entries stay untouched.
+function fixedNames(jar, langs, names) {
+  const used = new Set();
+  for (const file of jar.names.filter(f => /^data\/apotheosis\/minibosses\/.*\.json$/.test(f))) {
+    const {name} = JSON.parse(jar.read(file));
+    if (!name || name === 'use_name_generation') continue;
+    if (Object.hasOwn(langs.en,name) || Object.hasOwn(langs.zh,name)) throw Error('Existing miniboss key: '+name);
+    if (!Object.hasOwn(names,name)) throw Error('Missing miniboss name: '+name);
+    validate(name,name,names[name]);
+    used.add(name);
+  }
+  if (used.size !== Object.keys(names).length) throw Error('Stale miniboss translation');
+  return [...used].sort();
+}
+
 function assembleModule(dir) {
   const tables = Object.fromEntries(Object.keys(groups).map(ns => [ns, Object.create(null)]));
   for (const file of fs.readdirSync(sourceDir).filter(f => f.endsWith('.json')).sort()) {
@@ -408,8 +454,21 @@ function assembleModule(dir) {
   const resources = {}, requires = [], report = {namespaces: {}};
   for (const [ns, group] of Object.entries(groups)) {
     const jar = checkedJar(dir, manifest.find(p => p.file === group.jar));
+    if (ns === 'immersiveengineering') {
+      const pages = path.join(__dirname,'../assets/manual/zh_cn');
+      const loaded = Object.fromEntries(fs.readdirSync(pages).filter(s => s.endsWith('.txt'))
+        .map(file => [file,fs.readFileSync(path.join(pages,file),'utf8')]));
+      const manual = manualDelta(jar, loaded);
+      Object.assign(resources,manual.resources);
+      report.ieManual = manual.coverage;
+    }
     const langs = languages(jar, ns);
     const {delta, counts, latinEvidence, formatEvidence, deferred} = overlay(ns, langs, tables[ns]);
+    if (ns === 'apotheosis') {
+      const names = read(path.join(sourceDir,'names/apotheosis.json'));
+      report.apothFixedNames = fixedNames(jar, langs, names);
+      for (const key of report.apothFixedNames) delta[key]=names[key];
+    }
     if (deferred.length !== (reviewOnly[ns]?.length || 0) ||
         latinEvidence.length !== (upstreamLatin[ns]?.keys.size || 0) ||
         formatEvidence.length !== (upstreamFormat[ns]?.size || 0)) throw Error(ns + ' stale review list');
@@ -435,4 +494,4 @@ if (require.main === module) {
   fs.writeFileSync(reportPath, encode(report));
   console.table(report.namespaces);
 }
-module.exports = {assembleModule, checkedJar, languages, manifest, parseJson, validate, overlay, upstreamDupes, upstreamLatin, upstreamFormat, modulePath, reportPath, read, encode};
+module.exports = {assembleModule, manualDelta, fixedNames, checkedJar, languages, manifest, parseJson, validate, overlay, upstreamDupes, upstreamLatin, upstreamFormat, modulePath, reportPath, read, encode};

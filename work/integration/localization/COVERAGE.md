@@ -90,6 +90,12 @@ JEI 作为新增可选依赖单独审查，不入 25 个锁定模组清单。JEI
 
 因 JEI 接入，神化 `text.apotheosis.gems_returned`（AdventureJEIPlugin 的 WithdrawalExtension 展示“合成时返还宝石”）从暂缓改为发布。当前通用汉化发布 1,793 条，另有 34 条草稿。JEI 自身 3 键另计。分类标题、动态说明与条件配方仍需在简中界面逐项核对，原件有译文不能证明界面一定采用。
 
+## 第五批 · 数据定义的名称与手册正文（2026-12-22）
+
+- 神化 7.4.8 的 `ApothMiniboss` 对固定名调用 `Component.translatable`，翻译键直接取自 `data/apotheosis/minibosses`。逐文件比对 [4 个名称](src/names/apotheosis.json)，忽略空名和随机名分支。名称计入单独的 `apothFixedNames`，不改变按英文表统计的分母。通用发布 1,793 + 4 = 1,797 条，另有 JEI 3 条。
+- 沉浸工程的 `ManualEntryBuilder` 先读当前语言的手册正文，再回退到英文。原件 84 篇英文中 81 篇有同名中文文件，补入 [熟料砖](../assets/manual/zh_cn/clinker_brick.txt)、[工业染料](../assets/manual/zh_cn/dyes.txt)和[电磁铁](../assets/manual/zh_cn/electromagnet.txt)。校验目录、入口定义及正文标记顺序，沿用原配方和插图。已有中文文件仍可能含英文段落。
+- KubeJS 对语言 JSON 单独遍历，对手册按普通资源读取。字节码和[交付测试](delivery.test.cjs)覆盖两条路径。文件已在隔离实例核对，文字显示与资源优先级待实机确认。
+
 ## 后续批次
 
 以下 34 条译源仍通过参数、样式与编码校验，组装时按精确清单从发布资源和依赖中排除。可在[逐键回执](coverage-report.json)的 deferredKeys 下查到。
