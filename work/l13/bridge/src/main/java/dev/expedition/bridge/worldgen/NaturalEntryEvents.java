@@ -122,10 +122,11 @@ public final class NaturalEntryEvents {
         var queue=dimensionQueues.get(dimension);if(queue==null || queue.isEmpty())return true;
         // One candidate chunk per tick per dimension; no getChunk/force-load calls for abandoned work.
         var iterator=queue.iterator();long key=iterator.next();iterator.remove();
-        if(overworld)priority.forget(key);
+        if(overworld)priority.detach(key);
         boolean city=overworld&&(batch?track:SkylineHooks.active(level));
         var chunk=level.getChunkSource().getChunkNow(ChunkPos.getX(key),ChunkPos.getZ(key));
         if(chunk==null){
+            if(overworld)priority.forget(key);
             if(city&&data.naturalPending(dimension,key))priority.retries().later(key,level.getGameTime());
             return true;
         }
@@ -168,9 +169,12 @@ public final class NaturalEntryEvents {
                 if(sample!=null&&sample.column()==null)priority.retries().later(key,level.getGameTime());
                 else priority.retries().cancel(key);
             }
-            if(!deferred)data.naturalPending(dimension,key,false);
+            if(!deferred){
+                if(overworld)priority.forget(key);
+                data.naturalPending(dimension,key,false);
+            }
         } catch(Exception failure) {
-            if(overworld)priority.retries().cancel(key);
+            if(overworld){priority.forget(key);priority.retries().cancel(key);}
             // Consumed attempt and any allocated identity stay intact; never replay a partially written entrance.
             ExpeditionBridge.LOGGER.error("Natural entrance chunk {} in {} failed; retained attempt journal, no automatic rebuild",chunk.getPos(),dimension,failure);
         }

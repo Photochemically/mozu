@@ -1,5 +1,7 @@
 package dev.expedition.bridge.mixin;
 
+import dev.expedition.bridge.city.CitySpawnGuard;
+import dev.expedition.bridge.city.CityNight.Step;
 import dev.expedition.bridge.diagnostics.DimensionSpawnWatch;
 import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
 import net.minecraft.core.BlockPos;
@@ -27,7 +29,7 @@ import java.util.Optional;
  * Observes the natural spawner without changing any decision: a category attempt entering
  * the position search, the candidate-list roll (selected entity or empty roll), a selected
  * natural candidate before ground checks, and the actual vanilla results after Forge
- * listeners. Both watches exit on their own null-window check.
+ * listeners. Inactive watches short-circuit without sampling.
  */
 @Mixin(value = NaturalSpawner.class, remap = false)
 public abstract class NaturalSpawnObservationMixin {
@@ -38,6 +40,7 @@ public abstract class NaturalSpawnObservationMixin {
     private static void expedition$categoryAttempt(MobCategory category, ServerLevel level, ChunkAccess chunk,
             BlockPos pos, NaturalSpawner.SpawnPredicate predicate, NaturalSpawner.AfterSpawnCallback callback, CallbackInfo ci) {
         DimensionSpawnWatch.categoryAttempt(level, category, pos);
+        CitySpawnGuard.observe(level,category,pos,Step.SEARCH);
     }
 
     @Inject(method = {
@@ -70,6 +73,7 @@ public abstract class NaturalSpawnObservationMixin {
             MobCategory category, RandomSource random, BlockPos pos,
             CallbackInfoReturnable<Optional<MobSpawnSettings.SpawnerData>> result) {
         DimensionSpawnWatch.selection(level, category, pos, result.getReturnValue());
+        CitySpawnGuard.observe(level,category,pos,result.getReturnValue().isPresent()?Step.DRAW:Step.EMPTY_DRAW);
     }
 
     @Inject(method = {"isValidSpawnPostitionForType", "m_220421_"}, at = @At("HEAD"), remap = false)
@@ -86,6 +90,7 @@ public abstract class NaturalSpawnObservationMixin {
             double distance, CallbackInfoReturnable<Boolean> result) {
         PocketSpawnWatch.typeResult(level, candidate.type, pos, result.getReturnValueZ());
         DimensionSpawnWatch.typeResult(level, candidate.type, pos, result.getReturnValueZ());
+        CitySpawnGuard.observe(level,category,pos,result.getReturnValueZ()?Step.TYPE_PASS:Step.TYPE_FAIL);
     }
 
     @Inject(method = {"isValidPositionForMob", "m_46991_"}, at = @At("HEAD"), remap = false)
@@ -98,5 +103,6 @@ public abstract class NaturalSpawnObservationMixin {
     private static void expedition$positionResult(ServerLevel level, Mob mob, double distance, CallbackInfoReturnable<Boolean> result) {
         PocketSpawnWatch.positionResult(level, mob, result.getReturnValueZ());
         DimensionSpawnWatch.positionResult(level, mob, result.getReturnValueZ());
+        CitySpawnGuard.observe(level,mob.getType().getCategory(),mob.blockPosition(),result.getReturnValueZ()?Step.MOB_PASS:Step.MOB_FAIL);
     }
 }

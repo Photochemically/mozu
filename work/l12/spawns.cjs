@@ -1,6 +1,7 @@
 'use strict';
 // Read one fixed-radius observation at a time. Two exports can include the same events.
 const assert=require('node:assert/strict'),fs=require('node:fs');
+const nightAudit=require('./night.cjs');
 const direct={APOTH_NATURAL:'NATURAL',APOTH_MOUNT:'NATURAL',APOTH_SUPPORT:'SUMMON',MUTANT_MINION:'SUMMON',SLIME_SPLIT:'SUMMON',INFESTED_BLOCK:'SUMMON'};
 const categories={...direct,NATURAL:'NATURAL',SPAWNER:'CAGE',MOB_SUMMONED:'SUMMON',REINFORCEMENT:'SUMMON',
   EVENT:'EVENT',PATROL:'PATROL',STRUCTURE:'STRUCTURE',CHUNK_GENERATION:'STRUCTURE',JOCKEY:'TRANSFORM',
@@ -62,9 +63,9 @@ function check(d,k,f,base){
   if(d.schema===1)return base;
   const s=f.stock,specials=stock(s,f.counts),p=d.formation;
   assert(roles.includes(k.role));
-  if(d.schema===3)load(d,f.load,f.counts,k);
+  if(d.schema>=3)load(d,f.load,f.counts,k);
   if(base!=='PASS')return base;
-  if(d.schema===3&&k.source==='CAGE'){
+  if(d.schema>=3&&k.source==='CAGE'){
     const gate=farmReason(d.farm,k,f.load.cages);
     if(gate!=='PASS')return gate;
   }
@@ -82,8 +83,10 @@ function check(d,k,f,base){
 }
 function token(v){assert(typeof v==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(v));}
 function inspect(d){
-  assert([1,2,3].includes(d.schema));
-  if(d.schema===3){
+  assert([1,2,3,4].includes(d.schema));
+  if(d.schema===4)nightAudit.validate(d);
+  else assert(!Object.hasOwn(d,'night'));
+  if(d.schema>=3){
     token(d.windowId);
     assert.equal(typeof d.farm.separateFloors,'boolean');
     for(const name of ['perCage','district','dimension'])assert(number(d.farm[name])<=512);
@@ -101,7 +104,7 @@ function inspect(d){
   const center=d.initial.position;point(center);assert.deepEqual(center,d.current.position);
   for(const p of [d.initial,d.current]){
     if(d.schema>=2)stock(p.stock,p.natural);
-    if(d.schema===3)load(d,p.load,p.natural);
+    if(d.schema>=3)load(d,p.load,p.natural);
     assert.equal(p.band,classify(p,p.room));
     assert.equal(p.localLimit,limit(r,p.band));
     assert.equal(p.forecast.NATURAL,reason(r,p.band,'NATURAL',p.natural,false));
@@ -111,9 +114,11 @@ function inspect(d){
     initial:d.initial.band,current:d.current.band,stages:{},joins:0,managedPresent:0,unverifiedPresent:0,
     apothPresent:0,rolesPresent:{},directPresent:{},bossRefused:0,departed:0,bossReasons:{},cityDenied:0,wouldDeny:0,otherCancelled:0,missing:0,pending:0,overridden:0,
     dropped:number(d.dropped),groups:[],runtimeAcceptancePassed:false};
-  const seenKeys=new Set();
+  const seenKeys=new Set(),witnesses=new Set();
   for(const row of d.rows){
     const k=row.key;
+    if(d.schema===4)assert.equal(typeof k.night,'boolean');
+    else assert(!Object.hasOwn(k,'night'));
     const id=JSON.stringify(Object.entries(k).sort(([a],[b])=>a.localeCompare(b)));
     assert(!seenKeys.has(id),'Duplicate bucket');seenKeys.add(id);
     const preflight=k.stage==='BOSS_REJECTED';
@@ -130,9 +135,19 @@ function inspect(d){
     summary.stages[k.stage]=(summary.stages[k.stage]||0)+n;
     if(d.schema<3)assert(!k.cage&&!row.first?.load&&!Object.hasOwn(row,'departed'));
     if(k.cage!=null){assert.equal(k.source,'CAGE');point(k.cage);}
-    const departed=d.schema===3?number(row.departed):0;
+    const departed=d.schema>=3?number(row.departed):0;
     if(departed)assert(k.stage==='JOIN'&&!k.deny&&!k.priorCancel&&!row.first.exempt&&k.band!=='OUTSIDE');
     const total=departed+number(row.present)+number(row.cancelled)+number(row.missing)+number(row.pending);
+    if(row.witness!=null){
+      const {event,outcome}=row.witness;
+      assert(d.schema===4&&k.stage==='JOIN'&&k.band!=='OUTSIDE'&&row.first.exempt===false);
+      token(event);assert(!witnesses.has(event)&&event!==d.windowId);witnesses.add(event);
+      if(outcome==null)assert.equal(row.pending,n);
+      else{
+        assert(['PRESENT','CANCELLED','DEPARTED','MISSING'].includes(outcome));
+        assert(number(row[outcome.toLowerCase()])>0);
+      }
+    }
     if(k.stage!=='JOIN'&&!preflight){
       classify(k,'UNCHECKED');assert.equal(total,0);assert(!row.first&&!k.deny&&!k.wouldDeny&&!k.priorCancel&&!k.control&&!k.reason&&!k.band);
       continue;
@@ -142,10 +157,10 @@ function inspect(d){
     assert(Number.isSafeInteger(f.tick)&&f.tick>=d.start&&f.tick<=d.until&&f.tick<d.start+2400);
     assert(Math.abs(p.y-center.y)<=10&&(p.x-center.x)**2+(p.z-center.z)**2<=32**2);
     if(f.controlEvent!=null){
-      assert.equal(d.schema,3);assert.equal(k.source,'CAGE');assert.equal(k.entity,'minecraft:zombie');token(f.controlEvent);
+      assert(d.schema>=3);assert.equal(k.source,'CAGE');assert.equal(k.entity,'minecraft:zombie');token(f.controlEvent);
     }
     if(k.control){
-      if(d.schema===3)token(f.controlEvent);
+      if(d.schema>=3)token(f.controlEvent);
       assert.equal(k.source,'CAGE');assert.equal(k.entity,'minecraft:zombie');
       assert.deepEqual(p,center);
     }
@@ -181,7 +196,7 @@ function inspect(d){
 // admission site, never to the observer's initial or final position.
 function bands(d){
   const {dimension,mode,center,ticks,evidence,dropped}=inspect(d);
-  assert(d.schema>=2,'Role breakdown requires a version 2 or 3 report');
+  assert(d.schema>=2,'Role breakdown requires a version 2 or later report');
   const rows={};let outside=0;
   for(const row of d.rows){
     const k=row.key;
@@ -217,7 +232,7 @@ function bands(d){
 // missing physical owner cannot be reconstructed from a destination.
 function farms(d){
   const {dimension,center,ticks,mode,evidence,dropped}=inspect(d);
-  assert.equal(d.schema,3,'Farm audit requires a version 3 report');
+  assert(d.schema>=3,'Farm audit requires a version 3 or later report');
   const origins={};
   for(const row of d.rows){
     const k=row.key;
@@ -238,13 +253,14 @@ function farms(d){
   }
   return {dimension,center,ticks,mode,evidence,dropped,limits:d.farm,origins,runtimeAcceptancePassed:false};
 }
+function night(d){inspect(d);return nightAudit.review(d);}
 if(require.main===module){
-  if(['bands','farms'].includes(process.argv[2])&&process.argv.length===4){
-    const reader=process.argv[2]==='bands'?bands:farms;
+  if(['bands','farms','night'].includes(process.argv[2])&&process.argv.length===4){
+    const reader={bands,farms,night}[process.argv[2]];
     console.log(JSON.stringify(reader(JSON.parse(fs.readFileSync(process.argv[3],'utf8'))),null,2));
   }else{
-    if(process.argv.length!==3)throw new Error('node work/l12/spawns.cjs [bands|farms] <city-spawns-....json>');
+    if(process.argv.length!==3)throw new Error('node work/l12/spawns.cjs [bands|farms|night] <city-spawns-....json>');
     console.log(JSON.stringify(inspect(JSON.parse(fs.readFileSync(process.argv[2],'utf8'))),null,2));
   }
 }
-module.exports={inspect,bands,farms};
+module.exports={inspect,bands,farms,night};

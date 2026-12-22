@@ -18,7 +18,16 @@ class SkylineReportTest {
         return new SkylineReport(2,preset?Skyline.NAME:"default",false,timing,here?List.of(tower):List.of(),
                 0,here?"TOWER":preset?"NOT_TOWER":"OTHER_PROFILE",here?tower:null,here?spot:null,
                 here?new RoofSite.Survey(spot,RoofSite.Result.READY,1,2,1):null,new RoofCoverage.Stats(0,0,0),
-                48,here,context,here?new SkylineReport.Geometry(-3,4,2,1,71,8,null):null);
+                48,here,context,here?new SkylineReport.Geometry(-3,4,2,1,71,8,null):null,null);
+    }
+    @Test void ledgerAloneNeverProvesAPhysicalDoorOrItsRemoval(){
+        assertEquals(RoofAudit.INTACT,RoofAudit.classify(false,true,true,true,true));
+        assertEquals(RoofAudit.WRONG_TARGET,RoofAudit.classify(false,true,true,true,false));
+        assertEquals(RoofAudit.NO_RIFT,RoofAudit.classify(false,true,true,false,false));
+        assertEquals(RoofAudit.BROKEN_HALVES,RoofAudit.classify(false,true,false,true,true));
+        assertEquals(RoofAudit.CLOSED_REMNANT,RoofAudit.classify(true,true,false,false,false));
+        assertEquals(RoofAudit.CLOSED_REMNANT,RoofAudit.classify(true,false,false,true,true));
+        assertEquals(RoofAudit.CLOSED_CLEAR,RoofAudit.classify(true,false,false,false,false));
     }
     static void samples(Path dir) throws Exception {
         for(boolean preset:List.of(false,true))for(boolean end:List.of(false,true)){

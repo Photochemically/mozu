@@ -110,7 +110,7 @@ public final class CityRoofs {
             var spot=survey.site();
             if(spot==null)throw new IllegalStateException(survey.result().message);
             var pos=new BlockPos(spot.x(),spot.y(),spot.z());
-            if(Math.abs(feet.getY()-pos.getY())>6)throw new IllegalStateException("请到楼顶后再试");
+            if(!s.atRoof(feet.getY()))throw new IllegalStateException("请到楼顶后再试");
             return new Trial(Skyline.candidate(level.getSeed(),s.root().x(),s.root().z(),spot.x(),spot.z(),spot.facing()),pos);
         }
         throw new IllegalStateException("请到本次运行中新生成并由 skyline 记录的完整八层楼顶");

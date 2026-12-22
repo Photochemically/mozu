@@ -111,11 +111,13 @@ final class CityBlocks implements View {
     }
     @Override public boolean enemyInside(Map<Cell,Integer> ceiling) {
         var bounds=new AABB(origin).inflate(RADIUS,0,RADIUS).expandTowards(0,MAX_CEILING,0);
-        return !level.getEntitiesOfClass(Mob.class,bounds,mob->{
+        var threat=new java.util.ArrayList<Mob>(1);
+        level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),bounds,mob->{
             if(!mob.isAlive()||!CitySpawnGuard.hostile(mob))return false;
             var p=mob.blockPosition();int dy=p.getY()-origin.getY();
             var h=ceiling.get(new Cell(p.getX(),p.getZ()));
             return h!=null&&dy>=0&&dy<h;
-        }).isEmpty();
+        },threat,1);
+        return !threat.isEmpty();
     }
 }

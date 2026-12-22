@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-22",
+  "base": "8c21d40e70331e1c78cbb3f26550e0ba9130075c",
+  "scope": "L12 night observations, overlapping operator windows, population and roof search bounds, physical entrance audit",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 Lost Cities 7.5.7 JDK 17 Gradle 8.8 offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "saveFormatChanged": false,
+  "tasks": [
+    "build",
+    "verifyL12City",
+    "verifyCityProfile",
+    "verifyCageMixins"
+  ],
+  "java": {
+    "tests": 1630,
+    "classes": 262,
+    "cityPackageTests": 106,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "reportTests": 35,
+    "catalogAndEcologyTests": 4,
+    "failures": 0,
+    "skipped": 0
+  },
+  "injection": {
+    "naturalSpawner": [
+      "named",
+      "SRG"
+    ],
+    "cityHooks": [
+      "categoryAttempt",
+      "selected",
+      "typeResult",
+      "positionResult"
+    ],
+    "cageLinks": {
+      "named": 10,
+      "srg": 19
+    },
+    "lostCities": {
+      "getMaxfloors": 2,
+      "generateBuilding": 1
+    }
+  },
+  "diagnostics": {
+    "citySpawns": 4,
+    "skyline": 2,
+    "nightTicks": [
+      13000,
+      22999
+    ],
+    "windowTicks": 2400,
+    "frameInterval": 20,
+    "windowLimit": 4
+  },
+  "synthetic": {
+    "districtAdmissionComparisons": 7500,
+    "shuffledVisits": 120,
+    "model": "Negative X candidate (-8,8), one new conflicting neighbor per wake-up, X then Z, no reservations. Coverage predicate calls, not elapsed time.",
+    "orderedWalk": [
+      {
+        "spacing": 16,
+        "neighbors": 9,
+        "previous": 54,
+        "current": 26
+      },
+      {
+        "spacing": 48,
+        "neighbors": 37,
+        "previous": 740,
+        "current": 110
+      },
+      {
+        "spacing": 256,
+        "neighbors": 853,
+        "previous": 365084,
+        "current": 2558
+      }
+    ]
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2793927,
+    "entries": 1384,
+    "sha256": "abce6a41f238444502d4a02ffda5160d0636cab2653cd79635a5e07ec1b660e8"
+  },
+  "limitations": [
+    "Controlled Mixin harness logs missing optional classes outside the targets. No full client boot.",
+    "Launcher blocked the previous field session before Forge. This batch did not modify the isolated instance.",
+    "Pending live preset selection, rooftop travel and reload, natural city admissions, multiplayer, actual timings and localization."
+  ]
+}

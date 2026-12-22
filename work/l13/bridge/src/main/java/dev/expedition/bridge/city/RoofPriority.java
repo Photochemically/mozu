@@ -14,16 +14,36 @@ public final class RoofPriority {
     public EntranceRetries retries(){return retries;}
     private final Map<Long,Set<Long>> onLoad=new HashMap<>();
     private final Map<Long,Set<Long>> bySource=new HashMap<>();
+    // A cursor only saves work on intermediate WAITs. Before a definitive
+    // result the skipped prefix is checked again, including pending roofs.
+    // A different candidate in the same chunk can evict this hint safely.
+    private record Cursor(int x,int z,int distance,int offset,long additions){}
+    private final Map<Long,Cursor> progress=new LinkedHashMap<>(){
+        @Override protected boolean removeEldestEntry(Map.Entry<Long,Cursor> eldest){return size()>1024;}
+    };
+    int cursors(){return progress.size();}
     public Result check(int x,int z,int distance,RoofBook book,BiPredicate<Integer,Integer> observed) {
         if(distance<16||distance>256)throw new IllegalArgumentException("Invalid spacing");
         int cx=x>>4,cz=z>>4,reach=(distance+15)/16;
-        for(int dx=-reach;dx<=reach;dx++)for(int dz=-reach;dz<=reach;dz++) {
-            int nx=cx+dx,nz=cz+dz;
+        int side=reach*2+1;
+        long source=RoofBook.pack(cx,cz);
+        var hint=progress.remove(source);
+        int start=hint!=null && hint.x==x && hint.z==z && hint.distance==distance
+                && hint.additions==book.additions()?hint.offset:0;
+        var later=scan(x,z,distance,book,observed,reach,side,start,side*side,source);
+        if(start==0||later==Result.WAIT)return later;
+        var earlier=scan(x,z,distance,book,observed,reach,side,0,start,source);
+        return earlier==Result.CLEAR?later:earlier;
+    }
+    private Result scan(int x,int z,int distance,RoofBook book,BiPredicate<Integer,Integer> observed,
+                        int reach,int side,int start,int end,long source){
+        for(int i=start;i<end;i++){
+            int nx=(x>>4)+i/side-reach,nz=(z>>4)+i%side-reach;
             if(!RoofSite.conflicts(x,z,distance,nx,nz))continue;
             long key=RoofBook.pack(nx,nz);
             if(book.get(key)!=null)return Result.RESERVED;
             if(!observed.test(nx,nz)){
-                long source=RoofBook.pack(cx,cz);
+                progress.put(source,new Cursor(x,z,distance,i,book.additions()));
                 onLoad.computeIfAbsent(key,k->new HashSet<>()).add(source);
                 bySource.computeIfAbsent(source,k->new HashSet<>()).add(key);
                 return Result.WAIT;
@@ -41,6 +61,11 @@ public final class RoofPriority {
         }
     }
     public void forget(long source) {
+        progress.remove(source);
+        detach(source);
+    }
+    /** Remove stale wake-up subscriptions, keep the last offset while resident. */
+    public void detach(long source) {
         var keys=bySource.remove(source);
         if(keys==null)return;
         for(long key:keys){

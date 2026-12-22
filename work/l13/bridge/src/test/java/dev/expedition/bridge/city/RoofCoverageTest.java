@@ -73,6 +73,83 @@ class RoofCoverageTest {
         for(int x=-32;x<32;x++)for(int z=-32;z<32;z++)assertTrue(data.roofCoverage().seen(x,z));
         data.naturalPending(key(-1,-1),false);assertFalse(data.save(new CompoundTag()).contains(KEY));
     }
+    @Test void orderedIncrementalLoadChecksEachNeighbourAtMostThreeTimes(){
+        for(int distance:List.of(16,48,256)){
+            var queue=new RoofPriority();var book=new RoofBook(()->{});
+            int[] checks={0};int n=0;var verified=new HashSet<Long>();long source=key(-1,0);
+            var wake=new ArrayList<Long>();
+            for(int x=-17;x<=15;x++)for(int z=-16;z<=16;z++){
+                if(!RoofSite.conflicts(-8,8,distance,x,z))continue;
+                queue.detach(source);
+                assertEquals(RoofPriority.Result.WAIT,queue.check(-8,8,distance,book,(a,b)->{
+                    checks[0]++;return verified.contains(key(a,b));
+                }));
+                assertTrue(verified.add(key(x,z)));n++;
+                queue.loaded(key(x,z),wake::add);
+                assertEquals(n,wake.size());assertEquals(source,wake.get(n-1));
+                assertEquals(1,queue.cursors());
+            }
+            assertEquals(RoofPriority.Result.CLEAR,queue.check(-8,8,distance,book,(a,b)->{
+                checks[0]++;return verified.contains(key(a,b));
+            }));
+            assertEquals(Map.of(16,9,48,37,256,853).get(distance).intValue(),n);
+            assertEquals(3*n-1,checks[0]);
+            assertEquals(0,queue.cursors());
+        }
+    }
+    @Test void shuffledVisitsAndLostCursorsAgreeWithFullScanIncludingNewPriorityRoofs(){
+        var rng=new Random(1222);
+        for(int trial=0;trial<120;trial++){
+            int x=rng.nextInt(128)-64,z=rng.nextInt(128)-64,distance=rng.nextInt(113)+16;
+            int reach=(distance+15)/16;
+            var neighbors=new ArrayList<Long>();
+            for(int i=(x>>4)-reach;i<=(x>>4)+reach;i++)for(int k=(z>>4)-reach;k<=(z>>4)+reach;k++)
+                if(RoofSite.conflicts(x,z,distance,i,k))neighbors.add(key(i,k));
+            var order=new ArrayList<>(neighbors);
+            Collections.shuffle(order,rng);
+            var observed=new HashSet<Long>();var book=new RoofBook(()->{});
+            var queue=new RoofPriority();
+            long source=key(x>>4,z>>4);
+            for(int step=0;step<=order.size();step++){
+                if(step>0)observed.add(order.get(step-1));
+                if(step==order.size()/2&&trial%2==0){
+                    long k=order.get(0);
+                    book.add(part((int)k,(int)(k>>32),0));
+                }
+                if(rng.nextInt(7)==0)queue.forget(source);
+                else queue.detach(source);
+                var expected=RoofPriority.Result.CLEAR;
+                for(long k:neighbors){
+                    if(book.get(k)!=null){expected=RoofPriority.Result.RESERVED;break;}
+                    if(!observed.contains(k)){expected=RoofPriority.Result.WAIT;break;}
+                }
+                assertEquals(expected,queue.check(x,z,distance,book,(a,b)->observed.contains(key(a,b))));
+            }
+        }
+    }
+    @Test void newReservationOrMissingEarlyEvidenceCannotBeHiddenByProgress(){
+        var queue=new RoofPriority();var book=new RoofBook(()->{});
+        var source=key(0,0);
+        assertEquals(RoofPriority.Result.WAIT,queue.check(8,8,48,book,(x,z)->x!=1||z!=0));
+        queue.detach(source);
+        assertEquals(RoofPriority.Result.WAIT,queue.check(8,8,48,book,(x,z)->x!=-1||z!=0));
+        queue.detach(source);
+        assertEquals(RoofPriority.Result.WAIT,queue.check(8,8,48,book,(x,z)->x!=1));
+        book.add(part(-2,0,0));queue.detach(source);
+        assertEquals(RoofPriority.Result.RESERVED,queue.check(8,8,48,book,(x,z)->x!=1));
+        assertEquals(0,queue.cursors());
+    }
+    @Test void cursorsAreBoundedDisposableAndNeverReusedForAnotherDoor(){
+        var queue=new RoofPriority();var book=new RoofBook(()->{});
+        for(int i=0;i<1100;i++)queue.check(i*16,8,48,book,(x,z)->false);
+        assertEquals(1024,queue.cursors());
+        queue.forget(key(1099,0));assertEquals(1023,queue.cursors());
+        var order=new ArrayList<Long>();
+        queue.check(-8,8,48,book,(x,z)->x!=1);
+        queue.detach(key(-1,0));
+        queue.check(-7,8,48,book,(x,z)->{order.add(key(x,z));return false;});
+        assertEquals(1,order.size());assertTrue((int)(long)order.get(0)<-1);
+    }
     @Test void noHistoryForIdleWorldOrUnrelatedRegions(){
         var data=world(48);data.setDirty(false);
         for(int i=0;i<1500;i++)data.roofCoverage().observe(key(i*32,0));

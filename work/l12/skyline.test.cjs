@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {inspect,compare}=require('./skyline.cjs');
+const {inspect,compare,revisit}=require('./skyline.cjs');
 const fixture=()=>['default-start','default-end','survival-start','survival-end'].map(name=>
   JSON.parse(fs.readFileSync(path.join(process.env.MOZU_CITY_SAMPLES||
   path.resolve(__dirname,'../l13/bridge/build/tmp/l12City'),'sky-'+name+'.json'),'utf8')));
@@ -44,4 +44,37 @@ test('no mixing stale windows, restarts, different origins, views, seeds, player
   }
   const rows=fixture();rows[0].run.seedGroup=rows[1].run.seedGroup='other';
   assert.throws(()=>compare(...rows));
+});
+function journey(door='CRIMSON',phase='READY'){
+  const s=fixture()[3];s.local.proposedDoor=door;
+  function copy(time,state,session){
+    const t=structuredClone(s);delete t.inspection;delete t.possibleSite;
+    Object.assign(t.local,{entranceX:-25,entranceY:119,entranceZ:71,state});
+    t.physical=state==='CLOSED'?'CLOSED_CLEAR':'INTACT';
+    t.run.gameTime=time;
+    if(session){t.run.session=session;t.observedHere=false;t.recent=[];}
+    return t;
+  }
+  return [s,copy(640,'NEW'),copy(700,phase),copy(740,phase,'reloaded')];
+}
+test('trial recheck keeps old v2 records separate from intact halves and closed special doors',()=>{
+  for(const door of ['CRIMSON','GOLD','UNSTABLE']){
+    const rows=journey(door,door==='CRIMSON'?'READY':'CLOSED');
+    const out=revisit(...rows);
+    assert.equal(out.comparedSavePhase,true);assert.equal(out.physicalChecked,true);
+    assert.equal(out.runtimeAcceptancePassed,false);
+    for(const row of rows)delete row.physical;
+    rows.splice(2,1);
+    assert.equal(revisit(...rows).physicalChecked,false);assert.equal(revisit(...rows).comparedSavePhase,false);
+  }
+});
+test('a missing half, wrong link, state rollback, other roof or same session cannot prove restoration',()=>{
+  for(const change of [s=>s.physical='NO_RIFT',s=>s.physical='BROKEN_HALVES',s=>s.physical='WRONG_TARGET',
+    s=>s.physical='UNLOADED',s=>s.local.state='FAILED',s=>s.local.state='NEW',s=>s.local.entranceX--,
+    s=>s.run.session=fixture()[3].run.session,s=>s.run.seedGroup='other',s=>s.local.building='other',
+    s=>s.local.proposedDoor='UNSTABLE',s=>s.geometry.width++,s=>s.run.gameTime=641]){
+    const rows=journey();change(rows[3]);assert.throws(()=>revisit(...rows));
+  }
+  const gold=journey('GOLD','CLOSED');gold[3].physical='CLOSED_REMNANT';
+  assert.throws(()=>revisit(...gold));assert.throws(()=>revisit(...journey('CRIMSON','CLOSED')));
 });

@@ -33,6 +33,36 @@ import static dev.expedition.bridge.city.CityTrace.*;
 public final class CitySpawnGuard {
     public static final CitySpawnGuard INSTANCE=new CitySpawnGuard();
     private CitySpawnGuard(){}
+    private volatile boolean observing;
+
+    // Reuse the existing vanilla probes. A closed watch never performs a
+    // dimension lookup, terrain read, player scan or per-attempt allocation.
+    public static void observe(ServerLevel level,MobCategory category,BlockPos at,CityNight.Step step){
+        if(category!=MobCategory.MONSTER||!INSTANCE.observing||!level.getServer().isSameThread())return;
+        var s=INSTANCE.sessions.get(level);
+        if(s==null||!s.watching(level,at))return;
+        try {
+            long tick=now(level),time=level.getDayTime();
+            var p=point(at);
+            var zone=s.sample(level,at).zone(p.y());
+            for(var w:s.windows.all())if(w.accepts(tick,p))
+                w.night.phase(step,zone,time,tick,p,()->light(level,at));
+        } catch(RuntimeException|LinkageError e){s.warn(e);}
+    }
+    private static int light(ServerLevel level,BlockPos at){
+        if(level.isOutsideBuildHeight(at))return -1;
+        var chunk=level.getChunkSource().getChunkNow(at.getX()>>4,at.getZ()>>4);
+        return chunk!=null&&chunk.isLightCorrect()?level.getBrightness(LightLayer.BLOCK,at):-1;
+    }
+    static CityNight.Frame frame(ServerLevel level,Point center){
+        var at=pos(center);
+        double d=Double.POSITIVE_INFINITY;
+        for(var p:level.players())if(p.isAlive()&&!p.isSpectator())
+            d=Math.min(d,p.distanceToSqr(center.x()+0.5,center.y(),center.z()+0.5));
+        return new CityNight.Frame(now(level),Math.floorMod(level.getDayTime(),24000),CityNight.range(d),
+                level.isPositionEntityTicking(at),level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING),
+                level.getDifficulty()==net.minecraft.world.Difficulty.PEACEFUL,light(level,at));
+    }
     private final Map<ServerLevel,Session> sessions=new IdentityHashMap<>();
     private static long now(ServerLevel level){return level.getServer().getTickCount();}
     private static String dimension(ServerLevel level){return level.dimension().location().toString();}
@@ -82,7 +112,7 @@ public final class CitySpawnGuard {
         final Policy formation;
         final CityFarm.Limits farm;
         final CityWindows windows=new CityWindows();
-        long quickStops,roomScans,populationScans,visited,deckReads,reused,columnsHit,columnsMiss;
+        long quickStops,roomScans,populationScans,visited,deckReads,reused,columnsHit,columnsMiss,capped;
         final IdentityHashMap<Mob,Check> approved=new IdentityHashMap<>();
         final Set<Mob> supporting=Collections.newSetFromMap(new IdentityHashMap<>());
         final CityOrigins<Mob> origins=new CityOrigins<>();
@@ -98,7 +128,7 @@ public final class CitySpawnGuard {
         String workload(){
             return "本维度本次加载累计 · 规划命中 "+columnsHit+"，查询 "+columnsMiss+"，查房 "+roomScans
                     +"，敌怪扫描 "+populationScans+" 次，共 "+visited+" 只次，楼板读取 "+deckReads
-                    +"，提前拦截 "+quickStops+"，骑乘复用 "+reused+"。含管理员预判，不代表耗时。";
+                    +"，达街区扫描上限 "+capped+"，提前拦截 "+quickStops+"，骑乘复用 "+reused+"。含管理员预判，不代表耗时。";
         }
         void warn(Throwable error) {
             if(!warned){
@@ -142,16 +172,20 @@ public final class CitySpawnGuard {
         private record Census(CityPressure.Window window,Stock stock,int separated){
             Load load(Source source){return new Load(window.traffic(),separated,window.across(source));}
         }
-        private Census census(ServerLevel level,Point at,Point cage) {
+        private Census census(ServerLevel level,Point at,Point cage,boolean detailed) {
             var floors=farm.separateFloors()?new CityFloors(new CityBlocks(level,pos(at))::deck):null;
             var live=new CityPressure.Live<Mob>(at,floors);
             var box=new AABB(pos(at)).inflate(CityPressure.DISTRICT,CityPressure.DISTRICT_Y,CityPressure.DISTRICT);
             populationScans++;
-            for(var m:level.getEntitiesOfClass(Mob.class,box,e->e.isAlive()&&hostile(e))){
-                var location=point(m.blockPosition());
-                visited++;
-                if(at.district(location))live.add(m,location,unit(m,mark(m)));
-            }
+            int limit=CityPressure.scanLimit(rules,detailed);
+            var nearby=new ArrayList<Mob>();
+            // Only count qualifying feet inside the cylinder toward the cutoff.
+            // Wide bounding boxes at corners and other floors must not stop the scan.
+            level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),box,
+                    e->e.isAlive()&&hostile(e)&&at.district(point(e.blockPosition())),nearby,limit);
+            if(nearby.size()>=limit)capped++;
+            visited+=nearby.size();
+            for(var m:nearby)live.add(m,point(m.blockPosition()),unit(m,mark(m)));
             var window=pressure.window(now(level),live,cage);
             if(floors!=null)deckReads+=floors.reads();
             return new Census(window,live.stock(),live.separated());
@@ -159,7 +193,7 @@ public final class CitySpawnGuard {
         Preview preview(ServerLevel level,BlockPos at){
             var site=site(level,at,true);
             var band=site.band();var here=point(at);
-            var nearby=site.zone.urban()?census(level,here,null):null;
+            var nearby=site.zone.urban()?census(level,here,null,true):null;
             var forecast=new EnumMap<Source,Reason>(Source.class);
             Count natural=Count.EMPTY;
             var load=nearby==null?Load.EMPTY:nearby.load(Source.NATURAL);
@@ -172,13 +206,16 @@ public final class CitySpawnGuard {
             return new Preview(here,site.status,site.zone,site.room,band,rules.local(band),natural,
                     nearby==null?Stock.EMPTY:nearby.stock,forecast,load);
         }
-        boolean watching(ServerLevel level,BlockPos p){return windows.watching(now(level),point(p));}
+        boolean watching(ServerLevel level,BlockPos p){
+            long tick=now(level);
+            return windows.active(tick)&&windows.watching(tick,point(p));
+        }
         void stage(ServerLevel level,Mob mob,String raw,Stage stage,Point cage) {
             var p=mob.blockPosition();
             if(!watching(level,p))return;
             var site=site(level,p,false);
             var key=new Key(stage,site.status,site.zone,id(mob),mark(mob),raw,Source.of(raw),
-                    null,null,null,false,false,false,false,cage);
+                    null,null,null,false,false,false,false,cage,CityNight.night(level.getDayTime()));
             var here=point(p);
             for(var w:windows.all())if(w.accepts(now(level),here))w.record(key,null);
         }
@@ -195,7 +232,7 @@ public final class CitySpawnGuard {
             Load load=Load.EMPTY;
             if(!exempt&&band!=Band.OUTSIDE&&band!=Band.SHELTER){
                 if(preceding==null){
-                    var nearby=census(level,here,cage);
+                    var nearby=census(level,here,cage,windows.watching(now(level),here));
                     counts=nearby.window.forSource(source);
                     stock=nearby.stock;
                     load=nearby.load(source);
@@ -279,14 +316,16 @@ public final class CitySpawnGuard {
             boolean preflight=event==null;
             var v=result.verdict;
             boolean tagged=Source.of(raw)==Source.CAGE&&mob.getType()==EntityType.ZOMBIE&&mob.getTags().contains("L12C");
+            UUID shared=!preflight&&!result.exempt&&v.band()!=Band.OUTSIDE
+                    ?windows.overlap(now(level),result.point):null;
             var evidence=new Evidence(now(level),result.point,result.site.room,result.counts,result.stock,result.exempt,
                     result.load,tagged?UUID.randomUUID():null);
             for(var w:windows.all()){
                 if(!w.accepts(now(level),result.point))continue;
                 var key=new Key(preflight?Stage.BOSS_REJECTED:Stage.JOIN,result.site.status,result.site.zone,id(mob),
                         result.mark,raw==null?"UNVERIFIED":raw,Source.of(raw),result.unit.role(),v.band(),v.reason(),
-                        !preflight&&event.isCanceled()&&!v.deny(),v.deny(),v.wouldDeny(),tagged&&w.center.equals(result.point),result.cage);
-                var row=w.record(key,evidence);
+                        !preflight&&event.isCanceled()&&!v.deny(),v.deny(),v.wouldDeny(),tagged&&w.center.equals(result.point),result.cage,CityNight.night(level.getDayTime()));
+                var row=w.record(key,evidence,shared);
                 if(!preflight&&row!=null)arrivals.add(new Arrival(mob,event,row));
             }
         }
@@ -297,6 +336,10 @@ public final class CitySpawnGuard {
             for(var a:arrivals)a.tally.finish(level.getEntity(a.mob.getUUID())==a.mob,a.event.isCanceled(),pressure.departed(a.mob));
             pressure.settle(now(level),m->level.getEntity(m.getUUID())==m);
             arrivals.clear();
+            if(windows.active(now(level)))for(var w:windows.all())if(w.due(now(level))){
+                try{w.frame(frame(level,w.center));}
+                catch(RuntimeException|LinkageError e){warn(e);}
+            }
         }
     }
 
@@ -373,7 +416,12 @@ public final class CitySpawnGuard {
     }
     @SubscribeEvent public void end(TickEvent.ServerTickEvent event) {
         if(event.phase!=TickEvent.Phase.END)return;
-        sessions.forEach((level,s)->{if(level.getServer()==event.getServer())s.finish(level);});
+        boolean active=false;
+        for(var e:sessions.entrySet()){
+            if(e.getKey().getServer()==event.getServer())e.getValue().finish(e.getKey());
+            if(e.getValue().windows.active(now(e.getKey())))active=true;
+        }
+        observing=active;
     }
     @SubscribeEvent public void chunk(net.minecraftforge.event.level.ChunkEvent.Unload event) {
         if(event.getLevel() instanceof ServerLevel level&&level.getServer().isSameThread()){
@@ -384,7 +432,7 @@ public final class CitySpawnGuard {
     @SubscribeEvent public void unload(LevelEvent.Unload event) {
         if(event.getLevel() instanceof ServerLevel level&&level.getServer().isSameThread())sessions.remove(level);
     }
-    @SubscribeEvent public void stopped(ServerStoppedEvent event) {sessions.clear();}
+    @SubscribeEvent public void stopped(ServerStoppedEvent event) {sessions.clear();observing=false;}
 
     Policy formation(ServerLevel level){return session(level).formation;}
     Rules settings(ServerLevel level){return session(level).rules;}
@@ -398,6 +446,7 @@ public final class CitySpawnGuard {
         var initial=s.preview(level,p);
         if(!s.windows.begin(owner,now(level),new CityTrace(dimension(level),now(level),s.rules,s.formation,s.farm,initial)))
             throw new CityWindows.Full();
+        observing=true;
         return initial;
     }
     Report report(ServerLevel level,UUID owner) {

@@ -94,7 +94,7 @@ public final class CityCommands {
                     +" · 另层 "+f.load().otherFloor()+"，近 200 刻笼入场（街区/全维）"
                     +f.load().cages().district()+"/"+f.load().cages().dimension()
                     +" · 普通近战自然生成预判 "+f.forecast().get(CityDanger.Source.NATURAL)
-                    +(start?"。开始本维度新观察，半径 32 格、高差 10 格，最多 2400 刻。用 /expedition city report 导出。":"")),false);
+                    +(start?"。观察半径 32 格、高差 10 格，最多 2400 刻。测自然刷怪请用非旁观模式离开中心 25～40 格，再用 /expedition city report 导出。":"")),false);
             return 1;
         } catch(RuntimeException|LinkageError e){
             if(e instanceof CityWindows.Full){
@@ -121,6 +121,14 @@ public final class CityCommands {
             String result="L12 观察 "+(report.until()-report.start())+" 刻，入场事件 "+seen+"，入场拦截 "+denied+"，另拦截神化首领候选 "+bosses
                     +"，刻末在场 "+present+"，当刻已离场 "+departed+"，待确认 "+pending+"，超限未记 "+report.dropped()+"。已导出 "+path.getFileName();
             source.sendSuccess(()->Component.literal(result),false);
+            var frames=report.night().frames().stream().filter(f->CityNight.night(f.clock())).toList();
+            var phases=report.night().phases().stream().filter(r->r.key().night()&&r.key().zone().urban()).toList();
+            int attempts=phases.stream().filter(r->r.key().step()==CityNight.Step.TYPE_PASS||r.key().step()==CityNight.Step.TYPE_FAIL)
+                    .mapToInt(CityNight.Row::count).sum();
+            int live=report.rows().stream().filter(r->r.key().night()&&r.key().zone().urban()&&r.key().stage()==CityTrace.Stage.JOIN
+                    &&"NATURAL".equals(r.key().raw())&&!r.key().deny()&&!r.first().exempt()).mapToInt(CityTrace.Row::present).sum();
+            source.sendSuccess(()->Component.literal("夜间中心采样 "+frames.size()+" 次，城市内怪物类型检查 "+attempts
+                    +" 次，受控自然入场且刻末在场 "+live+" 只。各阶段分别计数。"),false);
             return 1;
         } catch(IOException|RuntimeException|LinkageError e) {
             ExpeditionBridge.LOGGER.warn("L12 city report failed",e);

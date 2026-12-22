@@ -27,6 +27,19 @@ class CityHooksTest {
         }
         fail(owner+"."+method+" expected "+Arrays.toString(names));
     }
+    @Test void cityObservationsUseExistingVanillaHooksAndDoNotDecideSpawns() throws Exception {
+        var mixin="dev/expedition/bridge/mixin/NaturalSpawnObservationMixin";
+        for(String method:List.of("categoryAttempt","selected","typeResult","positionResult")){
+            var hook=load(mixin).methods.stream().filter(m->m.name.equals("expedition$"+method)).findFirst().orElseThrow();
+            int calls=0;
+            for(var ins:hook.instructions)if(ins instanceof MethodInsnNode call){
+                if(call.owner.endsWith("/city/CitySpawnGuard")&&call.name.equals("observe"))calls++;
+                assertFalse(List.of("cancel","setReturnValue","setCanceled","setResult").contains(call.name));
+            }
+            assertEquals(1,calls,method);
+        }
+        ordered("dev/expedition/bridge/city/CitySpawnGuard","observe","isSameThread","watching","sample","accepts","phase");
+    }
     @Test void actualForgeJoinOccursBeforeInsertionAndTheAddedFlag() throws Exception {
         ordered("net/minecraft/world/level/entity/PersistentEntitySectionManager","addEntity","post","addEntityWithoutEvent");
         ordered("net/minecraft/server/level/ServerLevel","addEntity","addNewEntity","onAddedToWorld");
@@ -57,7 +70,16 @@ class CityHooksTest {
         ordered(guard,"leaving","getLevel","isSameThread","leave");
         ordered(guard+"$Session","join","watching","site","urban","saturated","setCanceled","evaluate","reserve");
         ordered(guard+"$Session","finish","departed","finish","settle");
-        ordered(guard+"$Session","census","getEntitiesOfClass","district","window");
+        var session=guard+"$Session";
+        ordered(session,"census","scanLimit","getEntities","add","window");
+        // The cylinder test must run in the bounded query's predicate, before
+        // the engine counts matches. Rejecting corners afterwards undercounts.
+        var query=load(session).methods.stream().filter(m->m.name.equals("census")).findFirst().orElseThrow();
+        var filter=Arrays.stream(query.instructions.toArray()).filter(i->i instanceof InvokeDynamicInsnNode d&&d.name.equals("test")
+                &&d.bsmArgs[2] instanceof org.objectweb.asm.Type t&&t.getDescriptor().equals("(Lnet/minecraft/world/entity/Mob;)Z"))
+                .map(i->(Handle)((InvokeDynamicInsnNode)i).bsmArgs[1]).findFirst().orElseThrow();
+        assertEquals(session,filter.getOwner());
+        ordered(session,filter.getName(),"isAlive","hostile","blockPosition","district");
         ordered(guard+"$Session","preview","census","forSource","gate");
         ordered("dev/expedition/bridge/city/CityBlocks","deck","loaded","getBlockState","solid");
     }
@@ -76,6 +98,21 @@ class CityHooksTest {
                         "setSpawnCancelled","setResult","setHealth","getAttribute","addFreshEntity","discard","getAllEntities")
                         .contains(c.name),c.owner+"."+c.name);
             }
+        }
+    }
+    @Test void roofAuditCannotRequestChunksMaterializeEntitiesOrWriteDoors() throws Exception {
+        var audit="dev/expedition/bridge/city/RoofAudit";
+        ordered(audit,"inspect","atRoof","getChunkNow","getBlockState","getBlockState","getBlockEntities","getDestination","portalId","classify");
+        for(var method:load(audit).methods)for(var ins:method.instructions)if(ins instanceof MethodInsnNode call)
+            assertFalse(Set.of("getChunk","getBlockEntity","setBlock","setBlockState","setDestination","setDirty").contains(call.name));
+    }
+    @Test void crowdAndThreatChecksUseTheBoundedLevelAccessor() throws Exception {
+        var owner="dev/expedition/bridge/city/";
+        for(var name:List.of("CitySpawnGuard$Session","CityBlocks")){
+            var path=load(owner+name);
+            var method=path.methods.stream().filter(m->m.name.equals(name.equals("CityBlocks")?"enemyInside":"census")).findFirst().orElseThrow();
+            assertTrue(Arrays.stream(method.instructions.toArray()).anyMatch(i->i instanceof MethodInsnNode n
+                    &&n.name.equals("getEntities")&&n.desc.endsWith("Ljava/util/List;I)V")));
         }
     }
     @Test void vanillaSpecialOriginsAreExplicitAndRaidWavesStartBeforeFinalize() throws Exception {

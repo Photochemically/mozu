@@ -26,6 +26,10 @@ public final class RoofBook {
     private final Map<Long,Entry> pending=new LinkedHashMap<>();
     private final LinkedHashSet<Long> ready=new LinkedHashSet<>();
     private final EntranceRetries retries=new EntranceRetries();
+    // A transient scan may skip a previously checked prefix only while no
+    // new reservation has appeared. The journal itself remains authoritative.
+    private long additions;
+    long additions(){return additions;}
     private final Runnable dirty;
     public RoofBook(Runnable dirty){this.dirty=dirty;}
     static long pack(int x,int z){return Integer.toUnsignedLong(x)|((long)z<<32);}
@@ -44,7 +48,7 @@ public final class RoofBook {
     }
     void add(Section s) {
         var prev=pending.putIfAbsent(s.chunk(),new Entry(s,State.WAITING));
-        if(prev==null)dirty.run();
+        if(prev==null){additions++;dirty.run();}
         else if(!prev.section().equals(s))throw new IllegalStateException("Conflicting city roof geometry");
         wake(s.chunk());
     }
@@ -84,6 +88,7 @@ public final class RoofBook {
             var s=new Section(new Footprint(t.getString("Building"),a[0],a[1],a[2],a[3]),a[4],a[5],a[6],a[7],a[8]);
             if(pending.putIfAbsent(s.chunk(),new Entry(s,State.valueOf(t.getString("State"))))!=null)
                 throw new IllegalArgumentException("Duplicate city roof section");
+            additions++;
         }
     }
 }

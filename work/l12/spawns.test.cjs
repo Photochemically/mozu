@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {inspect,bands,farms}=require('./spawns.cjs');
+const {inspect,bands,farms,night}=require('./spawns.cjs');
 const read=name=>JSON.parse(fs.readFileSync(path.join(process.env.MOZU_CITY_SAMPLES||
   path.resolve(__dirname,'../l13/bridge/build/tmp/l12City'),'spawn-'+name+'.json'),'utf8'));
 const cage=d=>d.rows.find(row=>row.key.source==='CAGE');
@@ -72,7 +72,10 @@ test('replay checks policy, distinct sources, within-radius populations and real
   }
 });
 test('legacy reports remain readable without making up formation details',()=>{
-  const d=read('enforce');d.schema=2;
+  const d=read('enforce');d.schema=3;delete d.night;
+  for(const row of d.rows)delete row.key.night;
+  assert.equal(bands(d).rows.BUILDING.managedPresent,1);
+  assert.throws(()=>night(d));d.schema=2;
   delete d.farm;delete d.windowId;delete d.initial.load;delete d.current.load;
   for(const row of d.rows){delete row.departed;delete row.key.cage;if(row.first){delete row.first.load;delete row.first.controlEvent;}}
   assert.equal(bands(d).rows.BUILDING.managedPresent,1);assert.throws(()=>farms(d));
@@ -146,4 +149,69 @@ test('two real windows witness one control, never combine unrelated attempts or 
       d=>cage(d).key.cage.z++,d=>d.dropped++]){
     const d=read('shared');change(d);assert.throws(()=>control.shared(a,d));
   }
+});
+
+test('night window uses real sites, distinguishes searches and returns, and excludes daylight',()=>{
+  const d=night(read('night'));
+  assert.equal(d.verdict,'PRESENT');assert.equal(d.conditions.samples,2);
+  assert.equal(d.conditions.night,1);assert.equal(d.conditions.unlitInRange,1);
+  assert.equal(d.urban.calls.TYPE_FAIL,2);assert.equal(d.urban.calls.SEARCH,1);
+  assert.equal(d.byZone.OUTSIDE.calls.SEARCH,1);assert.equal(d.byZone.STREET.calls.TYPE_FAIL,1);
+  assert(!d.byZone.CELLAR);assert.equal(d.urban.active,1);assert.equal(d.urban.elite,1);
+  assert.equal(d.urban.l12Cancelled,1);assert.equal(d.urban.byReason.LOCAL,1);
+  assert.equal(d.runtimeAcceptancePassed,false);
+});
+test('no draw, no join, cancelled, pending, departed and missing evidence stay distinct',()=>{
+  const d=read('night'),r=d.rows.find(r=>r.key.night&&r.present);
+  r.present=0;r.pending=1;assert.equal(night(d).verdict,'INCOMPLETE');
+  r.pending=0;r.missing=1;assert.equal(night(d).verdict,'INCOMPLETE');
+  r.missing=0;r.departed=1;assert.equal(night(d).verdict,'LEFT_SAME_TICK');
+  d.rows=d.rows.filter(a=>a!==r);assert.equal(night(d).verdict,'CITY_CANCELLED');
+  d.rows=[];assert.equal(night(d).verdict,'NO_JOIN');
+  d.night.phases=[];assert.equal(night(d).verdict,'NO_CITY_SAMPLE');
+  d.night.frames=[];assert.equal(night(d).verdict,'NO_NIGHT_SAMPLE');
+  d.dropped=1;assert.equal(night(d).verdict,'INCOMPLETE');
+});
+test('prior cancellation never supplies success or hides incomplete natural events',()=>{
+  const d=read('night'),r=d.rows.find(r=>r.key.night&&r.present);
+  d.rows=[r];r.key.priorCancel=true;r.first.exempt=true;r.key.reason='EXEMPT';
+  r.present=0;r.pending=1;assert.equal(night(d).verdict,'INCOMPLETE');
+  r.pending=0;r.cancelled=1;assert.equal(night(d).verdict,'OTHER_CANCELLED');
+  assert.equal(night(d).urban.l12Cancelled,0);
+});
+test('another mod, a cage or a command cannot supply natural night evidence',()=>{
+  const d=read('night'),r=d.rows.find(r=>r.key.night&&r.present);
+  d.rows=[r];r.key.raw='APOTH_NATURAL';r.key.mark='APOTH_BOSS';
+  assert.equal(night(d).verdict,'NO_JOIN');
+  r.key.raw='SPAWNER';r.key.source='CAGE';
+  assert.equal(night(d).urban.active,0);
+  r.key.raw='COMMAND';r.key.source='MANUAL';r.first.exempt=true;r.key.reason='EXEMPT';
+  assert.equal(night(d).urban.joins,0);
+});
+test('night reader rejects duplicate or impossible phase and ambient evidence',()=>{
+  for(const change of [d=>d.night.frames.reverse(),d=>d.night.frames[1].tick++,d=>d.night.frames[0].clock=24000,
+    d=>d.night.frames[0].nearest='PLAYER',d=>d.night.frames[0].spawning=1,d=>d.night.frames[0].blockLight=16,
+    d=>d.night.phases.push(d.night.phases[0]),d=>d.night.phases[0].count=0,d=>d.night.phases[0].firstPoint.y+=11,
+    d=>d.night.phases[0].firstPoint.z+=33,d=>d.night.phases[0].firstTick+=100,d=>delete d.rows[0].key.night]){
+    const d=read('night');change(d);assert.throws(()=>inspect(d));
+  }
+});
+test('overlapping floors share one anonymous admission even with multiple outcomes in the group',()=>{
+  const a=read('overlap-71'),b=read('overlap-77');
+  const result=control.overlap(a,b);
+  assert.equal(result.matchedExamples,1);
+  assert.equal(result.matches[0].outcome,'PRESENT');
+  assert.equal(result.matches[0].point.y,71);
+  assert.equal(result.runtimeAcceptancePassed,false);
+  b.rows[0].seen--;b.rows[0].cancelled--;
+  assert.deepEqual(control.overlap(a,b),result);
+});
+test('overlap evidence never infers matches from coordinates, replays or inconsistent results',()=>{
+  for(const change of [b=>delete b.rows[0].witness,b=>b.rows[0].witness.event='00000000-0000-0000-0000-000000000123',
+    b=>b.rows[0].witness.outcome='CANCELLED',b=>b.rows[0].first.point.z++,b=>b.rows[0].witness.outcome='DEPARTED',
+    b=>b.rows[0].first.tick++,b=>b.dropped++,b=>b.rows[0].key.night=false,b=>b.rows[0].witness.event=b.windowId]){
+    const a=read('overlap-71'),b=read('overlap-77');change(b);
+    assert.throws(()=>control.overlap(a,b));
+  }
+  const a=read('overlap-71');assert.throws(()=>control.overlap(a,a));
 });

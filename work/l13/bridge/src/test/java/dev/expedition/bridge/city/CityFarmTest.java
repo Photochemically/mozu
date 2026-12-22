@@ -120,6 +120,34 @@ class CityFarmTest {
         assertTrue(pressure.saturated(202,LOW,Source.CAGE,CAGE,RULES,FARM));
         assertFalse(pressure.saturated(203,LOW,Source.CAGE,CAGE,RULES,FARM));
     }
+    @Test void crowdedDistrictCutoffNeverChangesAdmissionEvenWithMultiStoreyPressure(){
+        var rules=Rules.defaults();
+        assertEquals(Integer.MAX_VALUE,scanLimit(rules,true));
+        assertEquals(Integer.MAX_VALUE,scanLimit(CityDangerTest.mode(Mode.OBSERVE),false));
+        assertEquals(Integer.MAX_VALUE,scanLimit(CityDangerTest.mode(Mode.OFF),false));
+        var random=new Random(1222);
+        for(int i=0;i<1500;i++){
+            int cap=1+random.nextInt(64);
+            var r=new Rules(Mode.ENFORCE,2,3,5,7,9,cap,8,4,4,5,56);
+            var at=new Point(0,60,0);
+            var district=new ArrayList<Point>();
+            var capped=new ArrayList<Point>();
+            int count=random.nextInt(180);
+            for(int n=0;n<count;n++){
+                var p=new Point(random.nextInt(69)-34,random.nextInt(25)+48,random.nextInt(69)-34);
+                if(!at.district(p))continue;
+                district.add(p);
+                if(capped.size()<scanLimit(r,false))capped.add(p);
+            }
+            assertEquals(Math.min(cap,district.size()),capped.size());
+            for(var band:List.of(Band.QUIET,Band.LIT,Band.STREET,Band.BUILDING,Band.DEEP)){
+                var a=decide(r,band,Source.NATURAL,false,new Count((int)district.stream().filter(at::local).count(),district.size(),0,0));
+                var b=decide(r,band,Source.NATURAL,false,new Count((int)capped.stream().filter(at::local).count(),capped.size(),0,0));
+                assertEquals(a.deny(),b.deny());
+                if(!a.deny())assertEquals(district,capped);
+            }
+        }
+    }
     @Test void extraLimitsRespectObservationProtectionAndExemption(){
         var over=new CityFarm.Traffic(4,5,10);
         var pass=decide(RULES,Band.DEEP,Source.CAGE,false,Count.EMPTY);

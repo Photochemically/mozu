@@ -35,7 +35,7 @@ function compare(secure,lit){
     const rows=summary.groups.filter(g=>g.control);
     assert.equal(rows.length,1,'需要一组目标格 L12C 僵尸入场记录');
     const g=rows[0];
-    if(secure.schema===3){
+    if(secure.schema>=3){
       assert(g.cage,'需要核实刷怪笼方块坐标');
       const {x,y,z}=summary.center,dx=Math.abs(g.cage.x-x),dz=Math.abs(g.cage.z-z);
       assert(g.cage.y===y&&dx+dz===7&&dx*dz===0);
@@ -51,7 +51,7 @@ function compare(secure,lit){
 // independent session tokens, not names, UUIDs of players, or wall clocks.
 function shared(left,right){
   const a=inspect(left),b=inspect(right);
-  assert.equal(left.schema,3);assert.equal(right.schema,3);
+  assert(left.schema>=3);assert.equal(left.schema,right.schema);
   assert.notEqual(left.windowId,right.windowId,'同一窗口的重复导出');
   assert.equal(a.dimension,b.dimension);assert.deepEqual(a.center,b.center);
   for(const k of ['rules','formation','farm'])assert.deepEqual(left[k],right[k]);
@@ -73,10 +73,38 @@ function shared(left,right){
   return {dimension:a.dimension,center:a.center,block:r.key.cage,windows:2,uniqueAttempts:1,
     present:r.present,cancelled:r.cancelled,runtimeAcceptancePassed:false};
 }
-module.exports={plan,compare,shared};
+// Compare the first decision of a matching group, never two aggregate
+// totals. Different centers and start times can give different later counts.
+function overlap(left,right){
+  const a=inspect(left),b=inspect(right);
+  for(const d of [left,right])assert.equal(d.schema,4);
+  assert.notEqual(left.windowId,right.windowId,'同一窗口的重复导出');
+  assert.equal(a.dimension,b.dimension);
+  for(const k of ['rules','formation','farm'])assert.deepEqual(left[k],right[k]);
+  for(const s of [a,b]){
+    assert.equal(s.mode,'ENFORCE');assert.equal(s.evidence,'OBSERVED');
+    assert.equal(s.missing,0,'有入场记录未能核实');
+  }
+  const events=new Map(right.rows.filter(r=>r.witness).map(r=>[r.witness.event,r]));
+  const matches=[];
+  for(const r of left.rows){
+    if(!r.witness||!events.has(r.witness.event))continue;
+    const other=events.get(r.witness.event);
+    assert.deepEqual(r.witness,other.witness,'同次入场的刻末状态不一致');
+    assert.deepEqual(r.first,other.first,'同次入场的压力或坐标不一致');
+    // control is relative to the observation center, not the spawn location.
+    assert.deepEqual({...r.key,control:false},{...other.key,control:false},'同次入场的判定不一致');
+    matches.push({tick:r.first.tick,point:r.first.point,source:r.key.raw,entity:r.key.entity,
+      band:r.key.band,reason:r.key.reason,outcome:r.witness.outcome});
+  }
+  assert(matches.length,'两份报告没有共同的分组首例，无法推断共享结果');
+  return {dimension:a.dimension,centers:[a.center,b.center],matchedExamples:matches.length,matches,
+    runtimeAcceptancePassed:false};
+}
+module.exports={plan,compare,shared,overlap};
 if(require.main===module){
   const [mode,file,last]=process.argv.slice(2),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
-  assert(['plan','compare','shared'].includes(mode));
-  const result=mode==='plan'?plan(read(file),last):(mode==='shared'?shared:compare)(read(file),read(last));
+  assert(['plan','compare','shared','overlap'].includes(mode));
+  const result=mode==='plan'?plan(read(file),last):({shared,compare,overlap})[mode](read(file),read(last));
   console.log(JSON.stringify(result,null,2));
 }

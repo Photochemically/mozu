@@ -77,6 +77,10 @@ class RoofBookTest {
     }
     @Test void onlyExactlyEightAboveGroundFloorsAndNoRuinQualify() {
         var section=part(-1,-2);
+        assertFalse(section.atRoof(section.roof()-1));
+        assertTrue(section.atRoof(section.roof()));
+        assertTrue(section.atRoof(section.roof()+6));
+        assertFalse(section.atRoof(section.roof()+7));
         for(int f=0;f<=256;f++){
             int floors=f;
             assertEquals(f==8,Skyline.rooftop(f,-1));

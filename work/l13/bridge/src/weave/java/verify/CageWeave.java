@@ -13,6 +13,7 @@ final class CageWeave {
 
     static void verify(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
             throws Exception {
+        verifyCitySpawnHooks(provider,tx,env,named);
         var targets=new LinkedHashMap<String,List<String>>();
         var tick=named?"serverTick":"m_151311_";
         var delay=named?"delay":"m_151350_";
@@ -96,6 +97,49 @@ final class CageWeave {
             }
         }
         return seen && dimensions==1;
+    }
+
+    // The city view shares the pocket and dimension probes. Inspect the
+    // transformed overload and all return sites in both actual mappings.
+    private static void verifyCitySpawnHooks(IClassBytecodeProvider provider,IMixinTransformer tx,
+                                              MixinEnvironment env,boolean named) throws Exception {
+        var target="net.minecraft.world.level.NaturalSpawner";
+        var cls=provider.getClassNode(target,false);
+        var expected=Map.of("categoryAttempt",named?"spawnCategoryForPosition":"m_47038_",
+                "selected",named?"getRandomSpawnMobAt":"m_220429_",
+                "typeResult",named?"isValidSpawnPostitionForType":"m_220421_",
+                "positionResult",named?"isValidPositionForMob":"m_46991_");
+        if(!tx.transformClass(env,target,cls))throw new AssertionError("Missing "+target);
+        var found=new HashSet<String>();
+        for(var handler:cls.methods){
+            int observers=calls(handler,"dev/expedition/bridge/city/CitySpawnGuard","observe");
+            if(observers==0)continue;
+            String marker="expedition$";
+            int start=handler.name.lastIndexOf(marker);
+            if(start<0||observers!=1)throw new AssertionError(handler.name);
+            String hook=handler.name.substring(start+marker.length());
+            if(!found.add(hook)||!expected.containsKey(hook))throw new AssertionError(hook);
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,handler);
+            int paths=0;
+            for(var caller:cls.methods){
+                int calls=calls(caller,cls.name,handler.name);
+                if(calls==0)continue;
+                paths++;
+                if(!caller.name.equals(expected.get(hook)))throw new AssertionError(caller.name+" / "+hook);
+                new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,caller);
+                if(hook.equals("categoryAttempt")){
+                    if(calls!=1||!caller.desc.contains("NaturalSpawner$SpawnPredicate;"))throw new AssertionError(caller.desc);
+                }else{
+                    int returns=0;
+                    for(var ins:caller.instructions)if(ins.getOpcode()==org.objectweb.asm.Opcodes.IRETURN ||
+                            ins.getOpcode()==org.objectweb.asm.Opcodes.ARETURN)returns++;
+                    if(calls!=returns)throw new AssertionError(hook+" covered "+calls+" / "+returns);
+                }
+            }
+            if(paths!=1)throw new AssertionError(hook+" overloads: "+paths);
+        }
+        if(!found.equals(expected.keySet()))throw new AssertionError(found.toString());
+        System.out.println("Verified city spawn search and draw/type/mob returns on NaturalSpawner "+(named?"named":"SRG"));
     }
 
     private static int calls(MethodNode method,String owner,String name){

@@ -24,7 +24,7 @@ class CityTraceTest {
         return new CityTrace("lostcities:lostcity",100,rules,CityFormation.Policy.defaults(),CityFarm.Limits.defaults(),preview(State.DARK,rules));
     }
     static Key position(String id,Stage stage) {
-        return new Key(stage,Status.OK,Zone.STREET,id,Mark.NONE,"NATURAL",Source.NATURAL,null,null,null,false,false,false,false,null);
+        return new Key(stage,Status.OK,Zone.STREET,id,Mark.NONE,"NATURAL",Source.NATURAL,null,null,null,false,false,false,false,null,false);
     }
     static Tally attempt(CityTrace trace,String raw,State room,Mark mark,Count counts,boolean prior) {
         return attempt(trace,raw,room,mark,counts,prior,UUID.randomUUID());
@@ -35,7 +35,7 @@ class CityTraceTest {
         boolean exempt=prior||!source.managed();
         var v=decide(trace.rules,b,source,exempt,counts);
         return trace.record(new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"minecraft:zombie",mark,
-                raw==null?"UNVERIFIED":raw,source,CityFormation.Role.FRONT,b,v.reason(),prior,v.deny(),v.wouldDeny(),source==Source.CAGE,source==Source.CAGE?new Point(4,71,22):null),
+                raw==null?"UNVERIFIED":raw,source,CityFormation.Role.FRONT,b,v.reason(),prior,v.deny(),v.wouldDeny(),source==Source.CAGE,source==Source.CAGE?new Point(4,71,22):null,false),
                 new Evidence(110,CENTER,room,counts,CityFormation.Stock.EMPTY,exempt,
                         source==Source.CAGE?new Load(new CityFarm.Traffic(counts.source(),counts.source(),counts.source()),0,0):Load.EMPTY,source==Source.CAGE?event:null));
     }
@@ -107,6 +107,31 @@ class CityTraceTest {
         assertNotEquals(report.windowId(),windows.get(a).report(125,preview(State.DARK,R)).windowId());
         assertNull(new CityWindows().get(a));
     }
+    @Test void onlyTheFirstActualOverlappingJoinCanBeComparedAcrossWindows(){
+        var windows=new CityWindows();
+        var one=sample(R);var two=sample(R);
+        assertTrue(windows.begin(new UUID(0,1),100,one));
+        assertNull(windows.overlap(110,CENTER));
+        assertTrue(windows.begin(new UUID(0,2),100,two));
+        assertNull(windows.overlap(110,new Point(-3,82,22)));
+        assertNull(windows.overlap(2500,CENTER));
+        var event=windows.overlap(110,CENTER);
+        assertNotNull(event);
+        assertNotEquals(event,windows.overlap(110,CENTER));
+        var k=new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"minecraft:zombie",Mark.NONE,
+                "NATURAL",Source.NATURAL,CityFormation.Role.FRONT,Band.BUILDING,Reason.PASS,false,false,false,false,null,true);
+        var e=new Evidence(110,CENTER,State.DARK,Count.EMPTY,CityFormation.Stock.EMPTY,false,Load.EMPTY);
+        var tally=one.record(k,e,event);
+        assertSame(tally,one.record(k,e,windows.overlap(110,CENTER)));
+        assertNull(tally.row(k).witness().outcome());
+        tally.finish(false,false,true);tally.finish(true,false);
+        assertEquals(new Witness(event,Outcome.DEPARTED),tally.row(k).witness());
+        assertEquals(1,tally.row(k).present());
+        two.record(k,e).finish(true,false);
+        var later=two.record(k,e,event);later.finish(true,false);
+        assertNull(later.row(k).witness());
+        assertThrows(IllegalArgumentException.class,()->one.record(position("minecraft:zombie",Stage.POSITION),null,event));
+    }
     @Test void activeWindowsSurviveOverflowAndExpiredSlotsRecycle(){
         var windows=new CityWindows();
         for(int i=0;i<CityWindows.MAX;i++)assertTrue(windows.begin(new UUID(1,i),100,sample(R)));
@@ -131,23 +156,58 @@ class CityTraceTest {
             var traffic=new CityFarm.Traffic(i,i,i);
             var v=CityFarm.gate(R.mode(),decide(R,Band.BUILDING,Source.CAGE,false,n),Source.CAGE,CityFarm.Limits.defaults(),cage,traffic);
             var key=new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"minecraft:zombie",Mark.NONE,"SPAWNER",
-                    Source.CAGE,CityFormation.Role.FRONT,v.band(),v.reason(),false,v.deny(),v.wouldDeny(),false,cage);
+                    Source.CAGE,CityFormation.Role.FRONT,v.band(),v.reason(),false,v.deny(),v.wouldDeny(),false,cage,false);
             w.record(key,new Evidence(110+i,CENTER,State.DARK,n,CityFormation.Stock.EMPTY,false,
                     new Load(traffic,1,i))).finish(false,v.deny(),!v.deny());
         }
         return w;
     }
     static void writeSamples(Path dir) throws Exception {
+        var windows=new CityWindows();
+        for(int i=0;i<2;i++){
+            var p=preview(State.DARK,R);
+            var pos=new Point(-3,71+6*i,22);
+            var initial=new Preview(pos,p.status(),p.zone(),p.room(),p.band(),p.localLimit(),p.natural(),p.stock(),p.forecast(),p.load());
+            windows.begin(new UUID(0,i),100,new CityTrace("lostcities:lostcity",100,R,CityFormation.Policy.defaults(),CityFarm.Limits.defaults(),initial));
+        }
+        var token=windows.overlap(110,CENTER);
+        for(var w:windows.all()){
+            var k=new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"minecraft:zombie",Mark.NONE,
+                    "NATURAL",Source.NATURAL,CityFormation.Role.FRONT,Band.BUILDING,Reason.PASS,false,false,false,false,null,true);
+            var e=new Evidence(110,CENTER,State.DARK,Count.EMPTY,CityFormation.Stock.EMPTY,false,Load.EMPTY);
+            w.record(k,e,token).finish(true,false);
+            w.record(k,e).finish(false,true);
+            var p=preview(State.DARK,R);
+            var current=new Preview(w.center,p.status(),p.zone(),p.room(),p.band(),p.localLimit(),p.natural(),p.stock(),p.forecast(),p.load());
+            Files.writeString(dir.resolve("spawn-overlap-"+w.center.y()+".json"),new Gson().toJson(w.report(130,current)));
+        }
+        var night=sample(R);
+        night.frame(new CityNight.Frame(100,12999,CityNight.Range.CLOSE,true,true,false,11));
+        night.frame(new CityNight.Frame(120,13000,CityNight.Range.IN_RANGE,true,true,false,0));
+        for(var step:CityNight.Step.values())night.night.phase(step,Zone.BUILDING,14000,121,CENTER,()->0);
+        night.night.phase(CityNight.Step.TYPE_FAIL,Zone.STREET,14000,122,CENTER,()->2);
+        night.night.phase(CityNight.Step.SEARCH,Zone.OUTSIDE,14000,123,CENTER,()->0);
+        night.night.phase(CityNight.Step.MOB_PASS,Zone.CELLAR,0,124,CENTER,()->0);
+        attempt(night,"NATURAL",State.DARK,Mark.NONE,Count.EMPTY,false).finish(true,false);
+        for(boolean deny:List.of(true,false)){
+            var counts=deny?new Count(7,7,0,0):Count.EMPTY;
+            var k=new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"minecraft:zombie",Mark.APOTH_MINIBOSS,
+                    "NATURAL",Source.NATURAL,CityFormation.Role.FRONT,Band.BUILDING,deny?Reason.LOCAL:Reason.PASS,
+                    false,deny,deny,false,null,true);
+            night.record(k,new Evidence(130,CENTER,State.DARK,counts,CityFormation.Stock.EMPTY,false,Load.EMPTY))
+                    .finish(!deny,deny);
+        }
+        Files.writeString(dir.resolve("spawn-night.json"),new Gson().toJson(night.report(139,preview(State.DARK,R))));
         Files.writeString(dir.resolve("spawn-farm.json"),new Gson().toJson(farmSample().report(120,preview(State.DARK,R))));
         var group=sample(R);
         group.record(new Key(Stage.BOSS_REJECTED,Status.OK,Zone.BUILDING,"minecraft:stray",Mark.APOTH_BOSS,
-                "APOTH_NATURAL",Source.NATURAL,CityFormation.Role.RANGED,Band.BUILDING,Reason.ELITE,false,true,true,false,null),
+                "APOTH_NATURAL",Source.NATURAL,CityFormation.Role.RANGED,Band.BUILDING,Reason.ELITE,false,true,true,false,null,false),
                 new Evidence(110,CENTER,State.UNCHECKED,new Count(2,2,0,0),new CityFormation.Stock(1,1,0,0,0,1),false,Load.EMPTY));
         group.record(new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"mutantmonsters:creeper_minion",Mark.NONE,
-                "MUTANT_MINION",Source.SUMMON,CityFormation.Role.BLAST,Band.BUILDING,Reason.ROLE,false,true,true,false,null),
+                "MUTANT_MINION",Source.SUMMON,CityFormation.Role.BLAST,Band.BUILDING,Reason.ROLE,false,true,true,false,null,false),
                 new Evidence(111,CENTER,State.DARK,new Count(1,1,1,1),new CityFormation.Stock(0,0,0,1,0,0),false,Load.EMPTY)).finish(false,true);
         group.record(new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"minecraft:slime",Mark.NONE,
-                "SLIME_SPLIT",Source.SUMMON,CityFormation.Role.FRONT,Band.BUILDING,Reason.PASS,false,false,false,false,null),
+                "SLIME_SPLIT",Source.SUMMON,CityFormation.Role.FRONT,Band.BUILDING,Reason.PASS,false,false,false,false,null,false),
                 new Evidence(112,CENTER,State.DARK,Count.EMPTY,CityFormation.Stock.EMPTY,false,Load.EMPTY)).finish(true,false);
         Files.writeString(dir.resolve("spawn-formation.json"),new Gson().toJson(group.report(120,preview(State.DARK,R))));
         for(var state:List.of(State.LIVING,State.LIT)){

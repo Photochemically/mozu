@@ -60,6 +60,12 @@ final class CityPressure<T> {
         return requested==actual || (requested==Source.EVENT&&actual==Source.PATROL)
                 ||(requested==Source.PATROL&&actual==Source.EVENT);
     }
+    // Only an enforcing, unwatched admission can truncate the live search.
+    // The district cap is independent of decks, nearby roles and pending joins.
+    // Every diagnostic and observation still reports exact totals.
+    static int scanLimit(Rules rules,boolean detailed){
+        return rules.mode()==Mode.ENFORCE&&!detailed?rules.district():Integer.MAX_VALUE;
+    }
     // Simulate the first hostile member of a natural mount/rider pair.
     // Nothing reaches the real ledger until the pair has cleared all gates.
     static Count afterCompanion(Count n){
