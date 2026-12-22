@@ -50,6 +50,7 @@ public final class ExpeditionBridge {
         MinecraftForge.EVENT_BUS.register(new NaturalEntryEvents());
         MinecraftForge.EVENT_BUS.register(new PlanningAuditCommands());
         MinecraftForge.EVENT_BUS.register(new StateAuditCommands());
+        MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.city.CityCommands());
         // Forge 6.0.5 names generated listeners by the simple class name, not the enclosing class.
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.diagnostics.PocketSpawnWatch.PocketSpawnEvents());
         MinecraftForge.EVENT_BUS.register(new dev.expedition.bridge.diagnostics.DimensionSpawnWatch.DimensionSpawnEvents());

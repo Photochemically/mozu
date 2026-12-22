@@ -31,6 +31,21 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 17
 }
+// Reuse the exact records exported by the command, without booting a game.
+def cityDir = layout.buildDirectory.dir('tmp/l12City')
+tasks.register('exportL12City', JavaExec) {
+    dependsOn testClasses
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.expedition.bridge.city.CitySurveyTest'
+    args cityDir.get().asFile.absolutePath
+}
+tasks.register('verifyL12City', Exec) {
+    dependsOn 'exportL12City'
+    commandLine 'node', '--test', file('../../l12/city.test.cjs')
+    environment 'MOZU_CITY_SAMPLES', cityDir.get().asFile.absolutePath
+}
+
 // The same synthetic ledger crosses the Java save/reload boundary and the public JS reader.
 def receiptsDir = layout.buildDirectory.dir('tmp/b4Receipts')
 tasks.register('exportB4Receipts', JavaExec) {
@@ -99,7 +114,7 @@ tasks.named('test', Test) {
             '../loot-budget/monastery/pilot-pack/data/expedition_bridge/expedition_tech/monastery.json',
             '../loot-budget/monastery/sample.json').withPathSensitivity(PathSensitivity.RELATIVE)
     // Changing or removing an optional original must invalidate an earlier green or skipped run.
-    ['MOZU_BIC_JAR', 'MOZU_APO_JAR'].each { key ->
+    ['MOZU_BIC_JAR', 'MOZU_APO_JAR', 'MOZU_LOSTCITIES_JAR'].each { key ->
         def original = System.getenv(key)
         inputs.property(key + '_provided', original != null && !original.isBlank())
         if (original != null && !original.isBlank()) {

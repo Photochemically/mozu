@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-22",
+  "base": "56bcd728cdc9952a15f04863dfb5e4b7f7c8fb2b",
+  "scope": "L12-A command-only survey of the planned city column and local shelter evidence",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "spawnRulesChanged": false,
+  "rewardRulesChanged": false,
+  "api": {
+    "file": "lostcities-1.20-7.5.7.jar",
+    "sha256": "1a473ca9e7a1040d5e3b402a42eddd7b2fc34a5f270f9c6d0c604f0c0faa8009",
+    "buildings": 37,
+    "multi": 14,
+    "layout": {
+      "2x2": 11,
+      "2x1": 1,
+      "3x3": 2
+    },
+    "parts": 207,
+    "references": 276,
+    "distinctUsed": 135,
+    "large": [
+      {
+        "name": "cabin",
+        "slices": 8
+      },
+      {
+        "name": "highway_gas_station",
+        "slices": 7
+      },
+      {
+        "name": "highway_restaurant",
+        "slices": 7
+      },
+      {
+        "name": "oilrig00",
+        "slices": 21
+      },
+      {
+        "name": "oilrig01",
+        "slices": 22
+      },
+      {
+        "name": "oilrig10",
+        "slices": 22
+      },
+      {
+        "name": "oilrig11",
+        "slices": 22
+      },
+      {
+        "name": "radiotower",
+        "slices": 24
+      },
+      {
+        "name": "top1x1_5",
+        "slices": 8
+      }
+    ],
+    "palettes": 30,
+    "glassPane": 10,
+    "ironBars": 14,
+    "literalVanillaBedFiles": 0,
+    "runtimeAcceptancePassed": false
+  },
+  "java": {
+    "classes": 249,
+    "tests": 1539,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "city": {
+      "CityRecognitionTest": 9,
+      "CitySurveyTest": 6,
+      "CityApiTest": 2
+    },
+    "tasks": [
+      "build",
+      "reobfJar",
+      "verifyL12City",
+      "verifyB4Receipts",
+      "verifyTechSuppliesSrg",
+      "verifyTechSuppliesNamed",
+      "verifyJei"
+    ],
+    "previousAttempt": "1538 tests passed before pane changes. SRG verification failed with a misconfigured fixture path. Corrected path, kept the pinned hash, and repeated full validation on the final revision."
+  },
+  "node": {
+    "cityReader": 4,
+    "catalog": 2,
+    "syntheticReports": 7
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2600822,
+    "sha256": "9afebba826f87919a306a2ce811adf5918936530b3c159095c6a639a8264cf13",
+    "entries": 1281
+  },
+  "assumptions": {
+    "dimensions": [
+      "minecraft:overworld",
+      "lostcities:lostcity"
+    ],
+    "roomRadius": 12,
+    "roomAreaLimit": 192,
+    "minimumArea": 6,
+    "ceilingLimit": 7,
+    "blockLightMin": 1,
+    "blockLightPeak": 8
+  },
+  "pending": [
+    "API connection and world identity with real profiles",
+    "street and building matches in situ",
+    "actual shelter and threat transitions",
+    "two-player, chunk and performance checks"
+  ]
+}

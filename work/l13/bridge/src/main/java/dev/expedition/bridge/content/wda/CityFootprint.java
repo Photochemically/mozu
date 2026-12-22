@@ -15,6 +15,10 @@ public final class CityFootprint {
         if(ModList.get().isLoaded("lostcities"))
             InterModComms.sendTo("lostcities","getLostCities",()->(Function<Object,Void>)value->{api=value;return null;});
     }
+    /** Optional connection shared with the read-only urban survey. */
+    public static dev.expedition.bridge.city.CityPlan.Sample survey(net.minecraft.server.level.ServerLevel level,int x,int z) {
+        return dev.expedition.bridge.city.CityMetadata.sample(api,level,x,z);
+    }
     private static Class<?> type(String name) throws ClassNotFoundException {
         return Class.forName("mcjty.lostcities.api."+name);
     }

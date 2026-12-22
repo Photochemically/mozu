@@ -1,5 +1,7 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
+[L12-A 城市调查](work/l12/README.md)复用已有 Lost Cities 可选接口。城市分区和据点现场证据分开处理，按坐标读当前城市楼层或街面，局部检测围合、照明、家具与威胁。只读管理员命令不接入刷怪事件，不把 B4 收益档次当作战斗难度。限定主世界和失落城市独立维度，保留所有 L13 排他边界。
+
 2026-12-18 [可选 JEI 信息页](work/integration/jei/REPORT.md)及[简中补译](work/integration/localization/COVERAGE.md)通过联动包生成器交付。JEI 独立开关控制 14 项材料信息和 3 个按键译名。客户端脚本按模组预加载条件跳过，并检查事件组。默认指南共 35 页，指南发放标记 0.2.3 独立于联动包版本 0.2.2。[初期加工](work/integration/modules/progression.json)按四种工件任选一种检测，沿用原进度 ID。
 
 B4 战利品模型复用[单表抽取](work/l13/loot-valuation/REPORT.md)、[整栋箱位](work/l13/loot-valuation/building/REPORT.md)和[外部箱条件](work/l13/external-loot-review/REPORT.md)。[城市星尘审计](work/l13/city-progression-review/REPORT.md)分开检查选表、实体事件、加工与进度发奖。[跨阶段预算](work/l13/loot-budget/REPORT.md)计算组命中率，[大型建筑分配](work/l13/loot-budget/large/REPORT.md)模拟共享额度、限件和拆解回收。[材料加工审计](work/l13/material-bypass-review/REPORT.md)核对两步内的加工途径，每项原料按设备替代方案取一次增值，燃料情景独立。[铁料对照](work/l13/loot-budget/iron/REPORT.md)复用同一批箱位，按整栋共享预算比较炼钢、回收和部分搜刮，空桶动态回收作为条件情景。[寂静装备箭](work/l13/loot-budget/gear-arrow/REPORT.md)区分部件装配、礼物选阶与标签直接生成。离线替代仅对后者试算，开发世界另有箭标签诊断。257 项基础字典、[首批补充估价](work/l13/loot-price-review/REPORT.md)及宫殿 13 项分开维护。[三座建筑装备审计](work/l13/loot-gear-review/REPORT.md)按原表、子表和追加池分开保留耐久及条件附魔，复用现有价格与标签情景，神化取顶层规则。[灾厄堡垒木桶估价](work/l13/loot-budget/fort/REPORT.md)限定来源和烟花数据。[附魔与词缀分配](work/l13/loot-budget/quality/REPORT.md)复用整栋分配器，在抽样时携带条目状态，按件取使用与回收的较高值，跨箱共享附魔书上限。[独立宝石](work/l13/loot-gem-review/REPORT.md)分开计算原箱、全局追加与展示框，按整栋顶层箱位试算填箱前增量，宝石与拆解回收择一估价。[词缀拆解](work/l13/loot-salvage-review/REPORT.md)核对耐久与回收去向。上述离线模型不直接改变游戏掉率。
