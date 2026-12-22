@@ -24,7 +24,67 @@ public final class CityCommands {
                     .then(Commands.argument("feet",BlockPosArgument.blockPos())
                             .executes(c->run(c.getSource(),BlockPosArgument.getBlockPos(c,"feet"),export))));
         }
+        for(String key:new String[]{"pressure","watch"}) {
+            boolean start=key.equals("watch");
+            city.then(Commands.literal(key)
+                    .executes(c->forecast(c.getSource(),BlockPos.containing(c.getSource().getPosition()),start))
+                    .then(Commands.argument("feet",BlockPosArgument.blockPos())
+                            .executes(c->forecast(c.getSource(),BlockPosArgument.getBlockPos(c,"feet"),start))));
+        }
+        city.then(Commands.literal("report").executes(c->report(c.getSource())));
         event.getDispatcher().register(Commands.literal("expedition").requires(s->s.hasPermission(2)).then(city));
+    }
+    private static Path write(CommandSourceStack source,String prefix,Object result) throws IOException {
+        var dir=source.getServer().getWorldPath(LevelResource.ROOT).resolve("expedition_reports");
+        Files.createDirectories(dir);
+        var path=dir.resolve(prefix+UUID.randomUUID()+".json");
+        var tmp=Files.createTempFile(dir,".city-",".tmp");
+        try {
+            Files.writeString(tmp,new GsonBuilder().setPrettyPrinting().create().toJson(result));
+            try {Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE);}
+            catch(AtomicMoveNotSupportedException e){Files.move(tmp,path);}
+        } finally {Files.deleteIfExists(tmp);}
+        return path;
+    }
+    private static int forecast(CommandSourceStack source,BlockPos feet,boolean start) {
+        try {
+            var guard=CitySpawnGuard.INSTANCE;
+            var f=start?guard.begin(source.getLevel(),feet):guard.preview(source.getLevel(),feet);
+            if(f==null){
+                source.sendFailure(Component.literal("此维度不适用 L12，或本世界已关闭城市限额。"));return 0;
+            }
+            var r=guard.settings(source.getLevel());
+            String local=f.localLimit()<0?"无城市限额":"附近 "+f.natural().local()+"/"+f.localLimit()
+                    +"，街区 "+f.natural().district()+"/"+r.district()+"，全维城市近 200 刻 "+f.natural().dimension()+"/"+r.dimension();
+            source.sendSuccess(()->Component.literal("L12 "+r.mode()+" · "+f.status()+" · "+f.zone()+" · "+f.band()+" · "+local
+                    +" · 自然生成预判 "+f.forecast().get(CityDanger.Source.NATURAL)
+                    +(start?"。开始本维度新观察，半径 32 格、高差 10 格，最多 2400 刻。用 /expedition city report 导出。":"")),false);
+            return 1;
+        } catch(RuntimeException|LinkageError e){
+            ExpeditionBridge.LOGGER.warn("L12 pressure preview failed",e);
+            source.sendFailure(Component.literal("城市压力预判失败，请检查日志。"));return 0;
+        }
+    }
+    private static int report(CommandSourceStack source){
+        try {
+            var report=CitySpawnGuard.INSTANCE.report(source.getLevel());
+            if(report==null){
+                source.sendFailure(Component.literal("本维度还没有观察记录，请先用 /expedition city watch。"));return 0;
+            }
+            var path=write(source,"city-spawns-",report);
+            int seen=0,present=0,denied=0,pending=0;
+            for(var row:report.rows())if(row.key().stage()==CityTrace.Stage.JOIN){
+                seen+=row.seen();present+=row.present();pending+=row.pending();
+                if(row.key().deny())denied+=row.seen();
+            }
+            String result="L12 观察 "+(report.until()-report.start())+" 刻，入场事件 "+seen+"，城市拦截 "+denied
+                    +"，刻末在场 "+present+"，待确认 "+pending+"，超限未记 "+report.dropped()+"。已导出 "+path.getFileName();
+            source.sendSuccess(()->Component.literal(result),false);
+            return 1;
+        } catch(IOException|RuntimeException|LinkageError e) {
+            ExpeditionBridge.LOGGER.warn("L12 city report failed",e);
+            source.sendFailure(Component.literal("城市观察报告导出失败。"));return 0;
+        }
     }
     private static String place(CitySurvey.Row row) {
         return switch(row.status()) {
@@ -77,15 +137,7 @@ public final class CityCommands {
             var result=CitySurvey.inspect(source.getLevel(),feet,export);
             source.sendSuccess(()->Component.literal(label(result)),false);
             if(export) {
-                var dir=source.getServer().getWorldPath(LevelResource.ROOT).resolve("expedition_reports");
-                Files.createDirectories(dir);
-                var path=dir.resolve("city-"+UUID.randomUUID()+".json");
-                var tmp=Files.createTempFile(dir,".city-",".tmp");
-                try {
-                    Files.writeString(tmp,new GsonBuilder().setPrettyPrinting().create().toJson(result));
-                    try {Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE);}
-                    catch(AtomicMoveNotSupportedException e){Files.move(tmp,path);}
-                } finally {Files.deleteIfExists(tmp);}
+                var path=write(source,"city-",result);
                 source.sendSuccess(()->Component.literal("已导出城市调查 "+path.getFileName()+"，未改变刷怪或战利品。"),false);
             }
             return result.focus().status()==CityPlan.Status.OK?1:0;

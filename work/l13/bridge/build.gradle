@@ -40,10 +40,19 @@ tasks.register('exportL12City', JavaExec) {
     mainClass = 'dev.expedition.bridge.city.CitySurveyTest'
     args cityDir.get().asFile.absolutePath
 }
-tasks.register('verifyL12City', Exec) {
+tasks.register('checkL12Reports', Exec) {
     dependsOn 'exportL12City'
-    commandLine 'node', '--test', file('../../l12/city.test.cjs')
+    environment 'MOZU_CITY_COMMAND', cityDir.get().file('spawner.txt').asFile.absolutePath
+    commandLine 'node', '--test', file('../../l12/city.test.cjs'), file('../../l12/spawns.test.cjs')
     environment 'MOZU_CITY_SAMPLES', cityDir.get().asFile.absolutePath
+}
+
+tasks.register('verifyL12City', JavaExec) {
+    dependsOn 'checkL12Reports'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.expedition.bridge.city.CityCageFixture'
+    args cityDir.get().file('spawner.txt').asFile.absolutePath
 }
 
 // The same synthetic ledger crosses the Java save/reload boundary and the public JS reader.

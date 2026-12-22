@@ -42,6 +42,7 @@ public final class ExpeditionBridge {
         PocketIdentity.registerType();
         ManagedEntranceTarget.registerType();
         ManagedExitTarget.registerType();
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER,dev.expedition.bridge.city.CityConfig.SPEC,"expedition-city.toml");
         MinecraftForge.EVENT_BUS.register(new TravelEvents());
         MinecraftForge.EVENT_BUS.register(new PortalVisitEvents());
         MinecraftForge.EVENT_BUS.register(new DungeonCatalogLoader.Events());
@@ -76,6 +77,7 @@ public final class ExpeditionBridge {
         dev.expedition.bridge.portal.BuildCueSync.register();
         MinecraftForge.EVENT_BUS.register(dev.expedition.bridge.portal.CombatCueSync.INSTANCE);
         MinecraftForge.EVENT_BUS.register(new OverworldSpawnGuard());
+        MinecraftForge.EVENT_BUS.register(dev.expedition.bridge.city.CitySpawnGuard.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WdaBuildQueue.INSTANCE);
         CreateMovementGuard.register();
         LOGGER.info("Expedition bridge development build; gameplay activation requires a reviewed dungeon catalog.");

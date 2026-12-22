@@ -68,8 +68,7 @@ public final class CityPlan {
         }
     }
 
-    // This preview only controls eligibility for future L12 logic. It never
-    // cancels vanilla spawns, counts chests or adjusts the strength of a mob.
+    // Survey terminology is independent of the live admission limits in CityDanger.
     public enum Priority { OUT_OF_SCOPE, UNKNOWN, BASELINE, STREET_WATCH, BUILDING_WATCH, INTERIOR_WATCH,
                            LIT_ROOM, LIVING, CONTESTED }
     public static Priority priority(Zone zone,CityRoom.Result room) {

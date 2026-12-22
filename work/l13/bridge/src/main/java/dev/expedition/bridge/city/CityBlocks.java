@@ -6,8 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.*;
@@ -23,10 +21,18 @@ import static dev.expedition.bridge.city.CityRoom.*;
 final class CityBlocks implements View {
     private final ServerLevel level;
     private final BlockPos origin;
+    // A View lives only for one synchronous flood fill. Reuse each loaded
+    // chunk during that walk, never a light value, threat or ownership result.
+    private final Map<Long,LevelChunk> chunks=new java.util.HashMap<>();
     CityBlocks(ServerLevel level,BlockPos origin){this.level=level;this.origin=origin;}
     private LevelChunk loaded(BlockPos p) {
         if(level.isOutsideBuildHeight(p)||!level.getWorldBorder().isWithinBounds(p))return null;
-        var chunk=level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
+        long key=net.minecraft.world.level.ChunkPos.asLong(p);
+        var chunk=chunks.get(key);
+        if(chunk==null){
+            chunk=level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
+            if(chunk!=null)chunks.put(key,chunk);
+        }
         return chunk!=null&&chunk.isLightCorrect()?chunk:null;
     }
     private static boolean solid(BlockState state,BlockPos pos){
@@ -99,7 +105,7 @@ final class CityBlocks implements View {
     @Override public boolean enemyInside(Map<Cell,Integer> ceiling) {
         var bounds=new AABB(origin).inflate(RADIUS,0,RADIUS).expandTowards(0,MAX_CEILING,0);
         return !level.getEntitiesOfClass(Mob.class,bounds,mob->{
-            if(!mob.isAlive()||(!(mob instanceof Enemy)&&mob.getType().getCategory()!=MobCategory.MONSTER))return false;
+            if(!mob.isAlive()||!CitySpawnGuard.hostile(mob))return false;
             var p=mob.blockPosition();int dy=p.getY()-origin.getY();
             var h=ceiling.get(new Cell(p.getX(),p.getZ()));
             return h!=null&&dy>=0&&dy<h;

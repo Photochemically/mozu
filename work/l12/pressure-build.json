@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-22",
+  "base": "4992264051e894aead197a9e1c3110e77dd913d7",
+  "scope": "L12-B/C/E city admission limits, shelter and field evidence",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "spawnRulesChanged": true,
+  "additionalSpawns": false,
+  "rewardRulesChanged": false,
+  "productionSwitchesChanged": false,
+  "cityDimensions": [
+    "minecraft:overworld",
+    "lostcities:lostcity"
+  ],
+  "rules": {
+    "mode": "ENFORCE",
+    "lit": 2,
+    "quiet": 3,
+    "street": 5,
+    "building": 7,
+    "deep": 9,
+    "district": 22,
+    "natural": 8,
+    "cage": 4,
+    "summon": 4,
+    "event": 5,
+    "dimension": 56
+  },
+  "bounds": {
+    "localRadius": 12,
+    "localVertical": 4,
+    "districtRadius": 32,
+    "districtVertical": 10,
+    "windowTicks": 200,
+    "traceTicks": 2400
+  },
+  "java": {
+    "errors": 0,
+    "classes": 253,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 1559,
+    "city": {
+      "CitySurveyTest": 6,
+      "CityHooksTest": 4,
+      "CityDangerTest": 6,
+      "CityRecognitionTest": 9,
+      "CityPressureTest": 6,
+      "CityTraceTest": 4,
+      "CityApiTest": 2
+    },
+    "tasks": [
+      "build",
+      "verifyL12City",
+      "verifyB4Receipts",
+      "verifyTechSuppliesNamed",
+      "verifyTechSuppliesSrg",
+      "verifyJei",
+      "reobfJar"
+    ],
+    "corrections": [
+      "Verified VillageSiege.trySpawn mapping",
+      "Distinguished the chunk unload event accessor from chunk requests"
+    ]
+  },
+  "node": {
+    "survey": 4,
+    "spawn": 6,
+    "catalog": 2,
+    "javaFixtures": {
+      "survey": 7,
+      "spawn": 6
+    },
+    "minecraftSpawnDataDecode": true
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2655433,
+    "entries": 1314,
+    "sha256": "50324bc1fe72424c3a491eeadeea8b49b49d61c885dd11f62b441796eec58ab7"
+  },
+  "pending": [
+    "Live city coverage and original spawner control",
+    "Apotheosis direct additions and raid boundaries",
+    "Reload, automation farms and concurrent player load"
+  ]
+}

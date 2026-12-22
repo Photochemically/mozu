@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-22 [L12-A 城市区域与生活区识别](PROGRESS.md#l12-areas-20261222)已离线验证，未安装、未实机验收。使用[区域调查与比较工具](work/l12/README.md)，下一轮优先城市分来源计数。保留[B4 验收与维护分流](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。
+2026-12-22 [城市敌怪限额与据点保护](PROGRESS.md#l12-pressure-20261222)已离线验证，未安装、未实机验收。下轮结合[定点记录与对照](work/l12/README.md#control)核对真实生成来源、神化替换与据点。保留[B4 验收与维护分流](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。
 
 2026-12-21 [B4 沉浸工程供液、焦炉与桶瓶](PROGRESS.md#b4-liquid-loops-20261221)已离线验证，未安装。[把重复存退与末端供液](work/l13/loot-budget/buildings/REPORT.md#liquid-loops)并入[分送及双液合测](work/l13/loot-budget/buildings/REPORT.md#pump-supply)，焦炉与回灌使用单独三份快照。重启后不会自行续办，缺少证据不补发。正式开关不变。
 

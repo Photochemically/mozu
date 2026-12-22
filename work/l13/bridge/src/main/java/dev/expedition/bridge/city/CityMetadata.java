@@ -6,7 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import static dev.expedition.bridge.city.CityPlan.*;
 
-/** Optional 7.5.7 adapter. Read only while handling a server-thread survey.
+/** Optional 7.5.7 adapter. Read only on the server thread for loaded city columns.
  * The public API does not distinguish parks or the two highway heights.
  * Restrict the concrete hints to the reviewed BuildingInfo representation. */
 public final class CityMetadata {
