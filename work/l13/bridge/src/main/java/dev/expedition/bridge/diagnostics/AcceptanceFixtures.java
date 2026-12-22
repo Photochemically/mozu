@@ -44,6 +44,14 @@ public final class AcceptanceFixtures {
                 default -> DEFAULT_SEED;
             };
         }
+        PortalRecord roofRecord(PortalRecord.Site entrance,NaturalEntryPlan.Candidate proposal) {
+            if(!entrance.dimension().equals(SourceDimensions.OVERWORLD)||!entrance.dimension().equals(proposal.dimension())
+                    ||entrance.x()!=proposal.x()||entrance.z()!=proposal.z()||door!=proposal.type()||this!=rooftop(door))
+                throw new IllegalArgumentException("楼顶验收门不匹配");
+            var record=new PortalRecord(proposal.id(),door,door.tier,entrance,proposal.contentSeed());
+            if(choice!=null)record.selectContent(choice);
+            return record;
+        }
         public PortalRecord record(PortalRecord.Site entrance,long seed) {
             if(!SourceDimensions.isManagedEntrance(entrance.dimension()))
                 throw new IllegalArgumentException("验收门仅供主世界、下界或末地");
@@ -278,6 +286,15 @@ public final class AcceptanceFixtures {
                     "IV级双突变苦力怕：独立仆从名额、双槽排斥付费机制、普通成员护甲对照，种子 20261026"));
     private AcceptanceFixtures(){}
     public static List<Fixture> all(){return ALL;}
+    static Fixture rooftop(NaturalEntryPlan.Type type) {
+        String id=switch(type){
+            case CRIMSON->"camp_v";
+            case GOLD->"gold_reward";
+            case UNSTABLE->"bamboo_unstable";
+            default->throw new IllegalArgumentException("不支持的楼顶验收门型");
+        };
+        return ALL.stream().filter(f->f.id().equals(id)&&f.door()==type).findFirst().orElseThrow();
+    }
     private static Fixture nativeRoom(String id,NaturalEntryPlan.Type type,int tier,String target,String purpose) {
         var spec=new DungeonSpec("expedition_bridge:acceptance/"+id,DungeonSpec.Provider.NATIVE,"dimdoors:"+target,Set.of(tier),1,null,0);
         return new Fixture(id,type,new DungeonCatalog.Choice(tier,spec),256,purpose);

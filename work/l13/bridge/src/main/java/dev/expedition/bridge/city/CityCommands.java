@@ -37,6 +37,22 @@ public final class CityCommands {
             return 1;
         }));
         city.then(Commands.literal("report").executes(c->report(c.getSource())));
+        city.then(Commands.literal("skyline").executes(c->{
+            var source=c.getSource();
+            if(source.getLevel().dimension()!=net.minecraft.world.level.Level.OVERWORLD) {
+                source.sendFailure(Component.literal("城市预设调查只在主世界进行"));return 0;
+            }
+            var pos=BlockPos.containing(source.getPosition());
+            try {
+                var result=SkylineReport.inspect(source.getLevel(),pos.getX()>>4,pos.getZ()>>4);
+                var path=write(source,"skyline-",result);
+                source.sendSuccess(()->Component.literal(result.label()+" · "+path.getFileName()),false);
+                return 1;
+            } catch(IOException|RuntimeException problem) {
+                ExpeditionBridge.LOGGER.error("City skyline report failed",problem);
+                source.sendFailure(Component.literal("城市预设报告未能导出，详情见服务端日志"));return 0;
+            }
+        }));
         event.getDispatcher().register(Commands.literal("expedition").requires(s->s.hasPermission(2)).then(city));
     }
     private static Path write(CommandSourceStack source,String prefix,Object result) throws IOException {

@@ -76,6 +76,7 @@ public final class AcceptanceCommands {
         building.then(automatic);
         test.then(building);
         test.then(Commands.literal("list").executes(c->list(c.getSource())));
+        test.then(Commands.literal("rooftop").then(Commands.literal("confirm").executes(c->rooftop(c.getSource()))));
         test.then(Commands.literal("gear_arrow").executes(c->gearArrow(c.getSource(),false))
                 .then(Commands.literal("held").executes(c->gearArrow(c.getSource(),true))));
         test.then(Commands.literal("respawn")
@@ -263,14 +264,28 @@ public final class AcceptanceCommands {
             source.sendSuccess(()->Component.literal("案例使用临时等级与固定内容；不验证随机目录、门密度或最终平衡。"),false);return 1;
         }catch(Exception error){return failure(source,error);}
     }
+    private int rooftop(CommandSourceStack source) {
+        try {
+            require(source);
+            var player=source.getPlayerOrException();
+            if(source.source!=player||player.serverLevel()!=source.getLevel())throw new IllegalStateException("请由本人直接执行");
+            var trial=dev.expedition.bridge.city.CityRoofs.trial(player.serverLevel(),player.blockPosition());
+            var fixture=AcceptanceFixtures.rooftop(trial.proposal().type());
+            return place(source,fixture,trial.pos(),trial.proposal().contentSeed(),trial.proposal());
+        } catch(Exception error){return failure(source,error);}
+    }
     private int place(CommandSourceStack source,AcceptanceFixtures.Fixture fixture,BlockPos pos,long seed) {
+        return place(source,fixture,pos,seed,null);
+    }
+    private int place(CommandSourceStack source,AcceptanceFixtures.Fixture fixture,BlockPos pos,long seed,NaturalEntryPlan.Candidate roof) {
         try {
             require(source);
             var server=source.getServer();var level=source.getLevel();
             var dimension=level.dimension().location().toString();
             if(!server.isSameThread() || !SourceDimensions.isManagedEntrance(dimension))throw new IllegalStateException("请在主世界、下界或末地执行");
             var data=ExpeditionSavedData.get(server);
-            var record=fixture.record(new PortalRecord.Site(dimension,pos.getX(),pos.getY(),pos.getZ()),seed);
+            var site=new PortalRecord.Site(dimension,pos.getX(),pos.getY(),pos.getZ());
+            var record=roof==null?fixture.record(site,seed):fixture.roofRecord(site,roof);
             var existing=data.get(record.id());
             if(existing!=null) {
                 source.sendSuccess(()->Component.literal("已有案例 "+fixture.id()+"，实例="+existing.id()+"，状态="+existing.phase()
@@ -295,7 +310,7 @@ public final class AcceptanceCommands {
                 if(budget!=null)DungeonCatalogLoader.validateBudgetMechanics(budget,choice.snapshot());
             }
             // No natural attempt/policy is recorded, and no production catalog is enabled or replaced.
-            ManagedEntrancePlacement.place(level,pos,fixture.door(),0,record);
+            ManagedEntrancePlacement.place(level,pos,fixture.door(),roof==null?0:roof.facing(),record);
             ExpeditionBridge.LOGGER.info("Acceptance entrance {} id={} source={} seed={} selection={}; lazy generation retained",
                     fixture.id(),record.id(),record.entrance(),seed,record.selection());
             source.sendSuccess(()->Component.literal("已放置验收门 "+fixture.id()+"，实例="+record.id()+"，维度="+dimension+"，位置="+pos.toShortString()

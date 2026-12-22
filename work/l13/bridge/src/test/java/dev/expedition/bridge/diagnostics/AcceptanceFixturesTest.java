@@ -11,6 +11,27 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AcceptanceFixturesTest {
+    @Test void rooftopCasesCarryTheBuildingIdentityAndCannotSwitchTypeOrPosition() {
+        var seen=EnumSet.noneOf(NaturalEntryPlan.Type.class);
+        for(int x=-15;x<=15;x++){
+            var candidate=dev.expedition.bridge.city.Skyline.candidate(123,x,0,x*16+7,7);
+            if(!seen.add(candidate.type()))continue;
+            var fixture=AcceptanceFixtures.rooftop(candidate.type());
+            var pos=new PortalRecord.Site(SourceDimensions.OVERWORLD,candidate.x(),111,7);
+            var portal=fixture.roofRecord(pos,candidate);
+            assertEquals(candidate.id(),portal.id());assertEquals(candidate.type(),portal.door());
+            assertNull(portal.destination());assertEquals(PortalRecord.Phase.NEW,portal.phase());
+            assertEquals(candidate.type()==NaturalEntryPlan.Type.GOLD,portal.selection()==null);
+            var data=new ExpeditionSavedData();data.add(portal);
+            var loaded=ExpeditionSavedData.load(data.save(new CompoundTag()));
+            assertEquals(candidate.type(),loaded.get(portal.id()).door());
+            assertFalse(loaded.naturalAttempted(portal.id()));
+            assertThrows(IllegalArgumentException.class,()->fixture.roofRecord(site,candidate));
+            assertThrows(IllegalArgumentException.class,()->loaded.add(fixture.roofRecord(pos,candidate)));
+        }
+        assertEquals(Set.of(NaturalEntryPlan.Type.CRIMSON,NaturalEntryPlan.Type.GOLD,NaturalEntryPlan.Type.UNSTABLE),seen);
+        assertThrows(IllegalArgumentException.class,()->AcceptanceFixtures.rooftop(NaturalEntryPlan.Type.CHERRY));
+    }
     private final PortalRecord.Site site=new PortalRecord.Site("minecraft:overworld",4,70,4);
     private static PortalRecord.Site sample(NaturalEntryPlan.Type door,int x) {
         return new PortalRecord.Site(switch(door){

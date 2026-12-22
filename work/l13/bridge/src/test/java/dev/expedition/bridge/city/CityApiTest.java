@@ -63,7 +63,8 @@ class CityApiTest {
         }
     }
     @Test void noDirectLostCitiesLinkOrChunkRequestOrInventoryRead() throws Exception {
-        for(var type:List.of(CityMetadata.class,CityBlocks.class,CitySurvey.class,CityCommands.class)){
+        for(var type:List.of(CityMetadata.class,CityBlocks.class,CitySurvey.class,CityCommands.class,
+                CityTiming.class,SkylineReport.class,SkylineHooks.class,RoofBook.class,RoofPriority.class,RoofSite.class)){
             var cls=new ClassNode();
             try(var in=type.getResourceAsStream(type.getSimpleName()+".class")){
                 new ClassReader(in).accept(cls,ClassReader.SKIP_DEBUG|ClassReader.SKIP_FRAMES);

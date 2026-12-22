@@ -64,6 +64,10 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         getInternal.setAccessible(true);
         var tx=((IMixinTransformerFactory)getInternal.invoke(svc,IMixinTransformerFactory.class)).createTransformer();
         Mixins.addConfiguration("expedition_bridge.mixins.json");
+        if(args.length==1&&"city-srg".equals(args[0])) {
+            SkylineWeave.verify(provider,tx,env);
+            return;
+        }
         if(jei){
             JeiWeave.verify(provider,tx,env,args[0]);
             return;

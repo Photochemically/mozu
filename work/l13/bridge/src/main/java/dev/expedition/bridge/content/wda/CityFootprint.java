@@ -22,6 +22,9 @@ public final class CityFootprint {
     private static Class<?> type(String name) throws ClassNotFoundException {
         return Class.forName("mcjty.lostcities.api."+name);
     }
+    public static dev.expedition.bridge.city.CityTiming.Sample timing(net.minecraft.server.level.ServerLevel level) {
+        return dev.expedition.bridge.city.CityTiming.inspect(api,level);
+    }
     private static Object call(Object target,String type,String method) throws ReflectiveOperationException {
         return type(type).getMethod(method).invoke(target);
     }

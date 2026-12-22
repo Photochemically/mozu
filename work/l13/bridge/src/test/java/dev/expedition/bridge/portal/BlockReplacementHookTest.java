@@ -66,11 +66,32 @@ class BlockReplacementHookTest {
     @Test void lowLevelLookupNeverReadsOrLoadsChunksAndEntranceWritersUseNarrowPermissions() throws Exception {
         var lookup=calls(BRIDGE+"portal/ManagedDoorProtection","recordedAt");
         assertFalse(lookup.stream().anyMatch(c->Set.of("getBlockEntity","getBlockState","getChunk","getChunkAt").contains(c.name)));
-        for(var entry:Map.of("ManagedEntrancePlacement","place","GoldEntranceFactory","place","PortalVisitEvents","removeLoadedEntrance").entrySet()) {
+        for(var entry:Map.of("ManagedEntrancePlacement","placeChecked","GoldEntranceFactory","place","PortalVisitEvents","removeLoadedEntrance").entrySet()) {
             var writes=calls(BRIDGE+"portal/"+entry.getKey(),entry.getValue());
             assertFalse(writes.stream().anyMatch(c->c.name.equals("setBlock")));
             assertEquals(2,writes.stream().filter(c->c.owner.equals(BRIDGE+"portal/ManagedBlockWrites")&&c.name.equals("setEntranceBlock")).count());
         }
+    }
+    @Test void onlyRoofProposalsRequestAnAttemptInThePrePlacementCheckpoint() throws Exception {
+        String entrance=BRIDGE+"portal/ManagedEntrancePlacement",factory=BRIDGE+"portal/NaturalEntranceFactory";
+        for(String method:List.of("place","placeRoof")) {
+            var calls=calls(factory,method);
+            var delegate=calls.get(first(calls,"placeCandidate"));
+            assertEquals(factory,delegate.owner);
+            assertEquals(method.equals("placeRoof")?Opcodes.ICONST_1:Opcodes.ICONST_0,delegate.getPrevious().getOpcode());
+            assertFalse(calls.stream().anyMatch(c->c.name.equals("setBlock")||c.name.equals("setEntranceBlock")));
+        }
+        var direct=calls(entrance,"place");
+        assertEquals(1,direct.size());
+        assertEquals("placeChecked",direct.get(0).name);
+        assertEquals(Opcodes.ICONST_0,direct.get(0).getPrevious().getOpcode());
+        var candidate=calls(factory,"placeCandidate");
+        assertEquals(entrance,candidate.get(first(candidate,"placeChecked")).owner);
+        assertTrue(first(candidate,"naturalAttempted")<first(candidate,"placeChecked"));
+        var checked=calls(entrance,"placeChecked");
+        int journal=first(checked,"recordNaturalAttempt"),checkpoint=first(checked,"write");
+        assertTrue(first(checked,"add")<journal && journal<checkpoint && checkpoint<first(checked,"setEntranceBlock"));
+        assertTrue(checked.get(checkpoint).owner.endsWith("/PortalCheckpoint"));
     }
     @Test void pinnedPistonRetractionCanFinishTwoMovingEntitiesAfterThePreEvent() throws Exception {
         var calls=calls(MC+"world/level/block/piston/PistonBaseBlock","triggerEvent");

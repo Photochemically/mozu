@@ -16,6 +16,9 @@ import java.io.IOException;
 public final class ManagedEntrancePlacement {
     private ManagedEntrancePlacement(){}
     public static PortalRecord place(ServerLevel level,BlockPos pos,NaturalEntryPlan.Type type,int facing,PortalRecord portal) throws IOException {
+        return placeChecked(level,pos,type,facing,portal,false);
+    }
+    static PortalRecord placeChecked(ServerLevel level,BlockPos pos,NaturalEntryPlan.Type type,int facing,PortalRecord portal,boolean journalRoof) throws IOException {
         var dimension=level.dimension().location().toString();
         if(!level.getServer().isSameThread() || !SourceDimensions.isManagedEntrance(dimension) || facing<0 || facing>3
                 || portal.phase()!=PortalRecord.Phase.NEW || portal.destination()!=null
@@ -27,6 +30,7 @@ public final class ManagedEntrancePlacement {
         var block=BuiltInRegistries.BLOCK.get(ResourceLocation.parse(type.block));
         if(!(block instanceof org.dimdev.dimdoors.block.door.DimensionalDoorBlock))throw new IllegalStateException("Required native door unavailable: "+type.block);
         var data=ExpeditionSavedData.get(level.getServer());data.add(portal);
+        if(journalRoof)data.recordNaturalAttempt(portal.id());
         Direction[] directions={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
         var lower=block.defaultBlockState().setValue(DoorBlock.FACING,directions[facing]).setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER);
         try {

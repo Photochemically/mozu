@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-22",
+  "base": "c00715ebb37127fcf36561e6e4a27f6aa13ecd89",
+  "scope": "L12 optional survival profile, maximum-height rooftop gates and bounded scheduling",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "lostCities": {
+    "version": "1.20-7.5.7",
+    "sha256": "1a473ca9e7a1040d5e3b402a42eddd7b2fc34a5f270f9c6d0c604f0c0faa8009",
+    "registeredAndOriginalUnchanged": true,
+    "transformedReturnSites": {"BuildingInfo.getMaxfloors": 2, "LostCityTerrainFeature.generateBuilding": 1},
+    "timingRing": ["partial", "wrapped"],
+    "potentialLanePairs": 230,
+    "testedTemplatePairs": 230,
+    "roofParts": 21
+  },
+  "profile": {
+    "name": "mozu_survival",
+    "dimension": "minecraft:overworld",
+    "exactAboveGroundFloors": 8,
+    "minimumFeetAboveLocalGround": 48,
+    "allowRuin": false,
+    "weights": {"CRIMSON": 1, "GOLD": 1, "UNSTABLE": 1},
+    "sectionsPerTick": 1,
+    "recentBuildings": 32,
+    "regionsCachedPerDimension": 64
+  },
+  "syntheticFlatComparison": {
+    "chunksPerProfile": 589824,
+    "default": {"centres": 5927, "city": 293522, "buildings": 87901, "sixOrMore": 3134, "eight": 0, "centreChecks": 289},
+    "mozu_survival": {"centres": 3554, "city": 217646, "buildings": 65299, "sixOrMore": 174, "eight": 14, "centreChecks": 225},
+    "limitations": "Synthetic occupancy and floor draws. Does not measure real gates, city coverage or server latency."
+  },
+  "offlineHints": {"seed": 1222, "within96Chunks": 2, "within384Chunks": 21, "confirmedBuildings": null},
+  "tasks": ["test", "verifyL12City", "verifyCityProfile", "verifyCageMixins", "jar", "reobfJar"],
+  "java": {"tests": 1603, "classes": 258, "cityPackageTests": 79, "failures": 0, "errors": 0, "skipped": 0},
+  "node": {"tests": 21, "failures": 0, "skipped": 0},
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2749808,
+    "entries": 1359,
+    "sha256": "d2f3e8bfcd836ee2e3255b68db90e62e5216ee1826a14f9cca4f2eadf6e51143"
+  },
+  "pending": [
+    "Client selector and preserved world choice, actual generation timings and coverage",
+    "Intact eighth-storey roof vs shorter buildings and damage",
+    "Natural scheduling order, multiplayer return, closure and save recovery"
+  ]
+}

@@ -237,6 +237,24 @@ tasks.register('verifyP3Mixins', JavaExec) {
 }
 tasks.register('verifyCageMixins') { dependsOn 'verifyCagesNamed','verifyCagesSrg' }
 
+tasks.register('verifyCityProfile', JavaExec) {
+    dependsOn 'weaveClasses','reobfJar'
+    def forge=file(System.getenv('MOZU_FORGE_SRG_JAR') ?: new File(gradle.gradleUserHomeDir,
+            'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar'))
+    def lc=file(System.getenv('MOZU_LOSTCITIES_JAR') ?: 'libs/lostcities-1.20-7.5.7.jar')
+    mainClass='verify.P3Weave'
+    args 'city-srg'
+    javaLauncher=javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(17) }
+    classpath=files(sourceSets.weave.output,tasks.named('jar').flatMap { it.archiveFile },lc,forge,configurations.testRuntimeClasspath)
+    doFirst {
+        def pins=new groovy.json.JsonSlurper().parse(file('../../mod-audit/manifest.json'))
+        def pin=pins.find{it.file=='lostcities-1.20-7.5.7.jar'}
+        if(!forge.isFile()||!lc.isFile()||!pin||!java.security.MessageDigest.getInstance('SHA-256')
+                .digest(lc.bytes).encodeHex().toString().equalsIgnoreCase(pin.sha256))
+            throw new GradleException('Expected pinned Lost Cities 7.5.7 and Forge SRG')
+    }
+}
+
 ['Named','Srg'].each { mapping ->
     tasks.register("verifyTechSupplies${mapping}", JavaExec) {
         def named = mapping == 'Named'

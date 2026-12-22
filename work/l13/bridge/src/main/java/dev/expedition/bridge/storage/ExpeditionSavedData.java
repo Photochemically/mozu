@@ -4,6 +4,8 @@ import dev.expedition.bridge.domain.PortalRecord;
 import dev.expedition.bridge.domain.SourceDimensions;
 import dev.expedition.bridge.domain.TravelLedger;
 import dev.expedition.bridge.domain.NaturalEntryPlan;
+import dev.expedition.bridge.city.RoofBook;
+import dev.expedition.bridge.domain.EntranceIndex;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -16,9 +18,13 @@ public final class ExpeditionSavedData extends SavedData {
     public int saveSchema(){return typedDoors?SCHEMA:7;}
     private final Map<UUID,PortalRecord> records=new LinkedHashMap<>();
     private final Map<String,UUID> entrances=new HashMap<>();
+    private final EntranceIndex index=new EntranceIndex();
+    public boolean nearby(String dimension,int x,int z,int distance){return index.nearby(dimension,x,z,distance);}
     private final TravelLedger travel=new TravelLedger();
     private final Map<String,NaturalEntryPlan.Policy> naturalPolicies=new LinkedHashMap<>();
     private final Set<UUID> naturalAttempts=new LinkedHashSet<>();
+    private final RoofBook roofs=new RoofBook(this::setDirty);
+    public RoofBook roofs(){return roofs;}
     /** Pending natural-entrance chunks, keyed per dimension so identical chunk positions never collide. */
     public record PendingChunk(String dimension,long chunk) {}
     private final Set<PendingChunk> pendingNaturalChunks=new LinkedHashSet<>();
@@ -107,6 +113,7 @@ public final class ExpeditionSavedData extends SavedData {
         }
         for(var pending:data.pendingNaturalChunks)
             if(data.naturalPolicies.get(pending.dimension())==null)throw new IllegalArgumentException("Pending natural chunks without pinned policy for "+pending.dimension());
+        data.roofs.read(tag);
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag) {
@@ -120,12 +127,15 @@ public final class ExpeditionSavedData extends SavedData {
         tag.put("NaturalAttempts",attempts);
         ListTag pending=new ListTag();pendingNaturalChunks.stream().sorted(Comparator.comparing(PendingChunk::dimension).thenComparingLong(PendingChunk::chunk))
                 .forEach(entry->{var t=new CompoundTag();t.putString("Dimension",entry.dimension());t.putLong("Chunk",entry.chunk());pending.add(t);});
-        tag.put("PendingChunks",pending);return tag;
+        tag.put("PendingChunks",pending);
+        roofs.write(tag);
+        return tag;
     }
     public void add(PortalRecord record) {
         if(records.containsKey(record.id())||entrances.containsKey(record.entrance().key()))throw new IllegalArgumentException("Duplicate portal identity or entrance");
         if(record.door().exclusive())typedDoors=true;
-        records.put(record.id(),record);entrances.put(record.entrance().key(),record.id());setDirty();
+        records.put(record.id(),record);entrances.put(record.entrance().key(),record.id());
+        index.add(record.entrance());setDirty();
     }
     public PortalRecord get(UUID id) { return records.get(id); }
     public PortalRecord at(PortalRecord.Site site) { return records.get(entrances.get(site.key())); }

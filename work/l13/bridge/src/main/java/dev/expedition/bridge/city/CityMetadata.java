@@ -27,6 +27,11 @@ public final class CityMetadata {
         if(highway&&level<0)return null;
         return Math.toIntExact(ground+6L*((long)level-cityLevel));
     }
+    static Footprint footprint(Object id,int x,int z,Object multi) throws ReflectiveOperationException {
+        return multi==null?Footprint.city(id.toString(),x,z,0,0,1,1):
+                Footprint.city(read(multi,"buildingType").toString(),x,z,number(multi,"offsetX"),
+                        number(multi,"offsetZ"),number(multi,"w"),number(multi,"h"));
+    }
     static Sample decode(Object chunk,int x,int z) throws ReflectiveOperationException {
         if(chunk==null||!chunk.getClass().getName().equals(LC+"worldgen.lost.BuildingInfo"))
             return Sample.miss(Status.INCOMPATIBLE);
@@ -46,9 +51,7 @@ public final class CityMetadata {
             int ruined=number(chunk,"getRuinLevel");
             if(ruined!=-1)ruin=ruined;
             var multi=read(chunk,"getMultiBuildingInfo");
-            part=multi==null?Footprint.city(id.toString(),x,z,0,0,1,1):
-                    Footprint.city(read(multi,"buildingType").toString(),x,z,number(multi,"offsetX"),
-                            number(multi,"offsetZ"),number(multi,"w"),number(multi,"h"));
+            part=footprint(id,x,z,multi);
         } else {
             var type=(Enum<?>)chunk.getClass().getField("streetType").get(chunk);
             // Do not ask elevated parks to inspect their neighbours. The enum alone

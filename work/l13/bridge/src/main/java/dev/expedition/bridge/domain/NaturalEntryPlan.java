@@ -68,7 +68,19 @@ public final class NaturalEntryPlan {
         this.typeWeights=policy.weights();
     }
     public String dimension(){return dimension;}
-    public List<Candidate> region(int x,int z) {
+    public Policy policy(){return policy;}
+    // Server plans live for a save. Keep a bounded, per-plan cache of immutable
+    // regions so visiting 144 default chunks does not re-roll a region 144 times.
+    private final Map<Long,List<Candidate>> regions=new LinkedHashMap<>(64,0.75f,true);
+    public synchronized List<Candidate> region(int x,int z) {
+        long index=((long)x<<32)|Integer.toUnsignedLong(z);
+        var cached=regions.get(index);if(cached!=null)return cached;
+        var value=roll(x,z);
+        if(regions.size()>=64)regions.remove(regions.keySet().iterator().next());
+        regions.put(index,value);
+        return value;
+    }
+    private List<Candidate> roll(int x,int z) {
         long cell=mix(seed^salt^mix(x)^Long.rotateLeft(mix(z),32)^0x454e545259L);
         var random=new Random(cell);int count=policy.minAttempts()+random.nextInt(policy.maxAttempts()-policy.minAttempts()+1);
         var out=new ArrayList<Candidate>();
@@ -87,8 +99,10 @@ public final class NaturalEntryPlan {
         return List.copyOf(out);
     }
     public List<Candidate> chunk(int x,int z) {
-        return region(Math.floorDiv(x,policy.regionChunks()),Math.floorDiv(z,policy.regionChunks())).stream()
-                .filter(c->c.chunkX()==x && c.chunkZ()==z).toList();
+        var rows=region(Math.floorDiv(x,policy.regionChunks()),Math.floorDiv(z,policy.regionChunks()));
+        for(var row:rows)if(row.chunkX()==x&&row.chunkZ()==z)
+            return rows.stream().filter(c->c.chunkX()==x && c.chunkZ()==z).toList();
+        return List.of();
     }
     public boolean survivesSpacing(Candidate candidate) {
         if(!candidate.dimension().equals(dimension))throw new IllegalArgumentException("Candidate from another dimension");
