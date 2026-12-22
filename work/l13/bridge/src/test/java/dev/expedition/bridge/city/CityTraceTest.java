@@ -18,13 +18,13 @@ class CityTraceTest {
         Band b=band(Zone.BUILDING,room);
         Map<Source,Reason> forecasts=new EnumMap<>(Source.class);
         for(var s:Source.values())if(s.managed())forecasts.put(s,decide(rules,b,s,false,Count.EMPTY).reason());
-        return new Preview(CENTER,Status.OK,Zone.BUILDING,room,b,rules.local(b),Count.EMPTY,forecasts);
+        return new Preview(CENTER,Status.OK,Zone.BUILDING,room,b,rules.local(b),Count.EMPTY,CityFormation.Stock.EMPTY,forecasts);
     }
     static CityTrace sample(Rules rules) {
-        return new CityTrace("lostcities:lostcity",100,rules,preview(State.DARK,rules));
+        return new CityTrace("lostcities:lostcity",100,rules,CityFormation.Policy.defaults(),preview(State.DARK,rules));
     }
     static Key position(String id,Stage stage) {
-        return new Key(stage,Status.OK,Zone.STREET,id,Mark.NONE,"NATURAL",Source.NATURAL,null,null,false,false,false,false);
+        return new Key(stage,Status.OK,Zone.STREET,id,Mark.NONE,"NATURAL",Source.NATURAL,null,null,null,false,false,false,false);
     }
     static Tally attempt(CityTrace trace,String raw,State room,Mark mark,Count counts,boolean prior) {
         var source=Source.of(raw);
@@ -32,8 +32,8 @@ class CityTraceTest {
         boolean exempt=prior||!source.managed();
         var v=decide(trace.rules,b,source,exempt,counts);
         return trace.record(new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"minecraft:zombie",mark,
-                raw==null?"UNVERIFIED":raw,source,b,v.reason(),prior,v.deny(),v.wouldDeny(),source==Source.CAGE),
-                new Evidence(110,CENTER,room,counts,exempt));
+                raw==null?"UNVERIFIED":raw,source,CityFormation.Role.FRONT,b,v.reason(),prior,v.deny(),v.wouldDeny(),source==Source.CAGE),
+                new Evidence(110,CENTER,room,counts,CityFormation.Stock.EMPTY,exempt));
     }
     static CityTrace cases(Rules rules) {
         var w=sample(rules);
@@ -87,9 +87,20 @@ class CityTraceTest {
         assertEquals(2,r.rows().get(0).seen());
     }
     static void writeSamples(Path dir) throws Exception {
+        var group=sample(R);
+        group.record(new Key(Stage.BOSS_REJECTED,Status.OK,Zone.BUILDING,"minecraft:stray",Mark.APOTH_BOSS,
+                "APOTH_NATURAL",Source.NATURAL,CityFormation.Role.RANGED,Band.BUILDING,Reason.ELITE,false,true,true,false),
+                new Evidence(110,CENTER,State.UNCHECKED,new Count(2,2,0,0),new CityFormation.Stock(1,1,0,0,0,1),false));
+        group.record(new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"mutantmonsters:creeper_minion",Mark.NONE,
+                "MUTANT_MINION",Source.SUMMON,CityFormation.Role.BLAST,Band.BUILDING,Reason.ROLE,false,true,true,false),
+                new Evidence(111,CENTER,State.DARK,new Count(1,1,1,1),new CityFormation.Stock(0,0,0,1,0,0),false)).finish(false,true);
+        group.record(new Key(Stage.JOIN,Status.OK,Zone.BUILDING,"minecraft:slime",Mark.NONE,
+                "SLIME_SPLIT",Source.SUMMON,CityFormation.Role.FRONT,Band.BUILDING,Reason.PASS,false,false,false,false),
+                new Evidence(112,CENTER,State.DARK,Count.EMPTY,CityFormation.Stock.EMPTY,false)).finish(true,false);
+        Files.writeString(dir.resolve("spawn-formation.json"),new Gson().toJson(group.report(120,preview(State.DARK,R))));
         for(var state:List.of(State.LIVING,State.LIT)){
             var p=preview(state,R);
-            var w=new CityTrace("lostcities:lostcity",100,R,p);
+            var w=new CityTrace("lostcities:lostcity",100,R,CityFormation.Policy.defaults(),p);
             boolean protectedSite=state==State.LIVING;
             attempt(w,"SPAWNER",state,Mark.NONE,Count.EMPTY,false).finish(!protectedSite,protectedSite);
             Files.writeString(dir.resolve("spawn-control-"+state+".json"),new Gson().toJson(w.report(600,p)));

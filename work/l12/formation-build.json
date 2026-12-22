@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-22",
+  "base": "827428be05f446a29cfa1c8b4ecfc1b209100540",
+  "scope": "L12-B/C/D/F urban composition and direct arrivals",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "spawnRulesChanged": true,
+  "additionalSpawns": false,
+  "attributeScaling": false,
+  "rewardRulesChanged": false,
+  "productionSwitchesChanged": false,
+  "cityDimensions": [
+    "minecraft:overworld",
+    "lostcities:lostcity"
+  ],
+  "rules": {
+    "mode": "ENFORCE",
+    "lit": 2,
+    "quiet": 3,
+    "street": 5,
+    "building": 7,
+    "deep": 9,
+    "district": 22,
+    "natural": 8,
+    "cage": 4,
+    "summon": 4,
+    "event": 5,
+    "dimension": 56
+  },
+  "formation": {
+    "districtElite": 3,
+    "bands": {
+      "BUILDING": {
+        "elite": 1,
+        "specialists": 4,
+        "ranged": 2,
+        "blast": 1,
+        "control": 1,
+        "flank": 2
+      },
+      "DEEP": {
+        "elite": 2,
+        "specialists": 5,
+        "ranged": 3,
+        "blast": 2,
+        "control": 2,
+        "flank": 3
+      },
+      "LIT": {
+        "elite": 0,
+        "specialists": 1,
+        "ranged": 1,
+        "blast": 0,
+        "control": 0,
+        "flank": 1
+      },
+      "QUIET": {
+        "elite": 1,
+        "specialists": 1,
+        "ranged": 1,
+        "blast": 1,
+        "control": 0,
+        "flank": 1
+      },
+      "STREET": {
+        "elite": 1,
+        "specialists": 3,
+        "ranged": 2,
+        "blast": 1,
+        "control": 1,
+        "flank": 2
+      }
+    }
+  },
+  "trace": {
+    "schema": 2,
+    "legacyRead": 1,
+    "preflight": "BOSS_REJECTED",
+    "maxTicks": 2400,
+    "localRadius": 12,
+    "localVertical": 4,
+    "districtRadius": 32,
+    "districtVertical": 10
+  },
+  "directOrigins": {
+    "NATURAL": [
+      "APOTH_NATURAL",
+      "APOTH_MOUNT"
+    ],
+    "SUMMON": [
+      "APOTH_SUPPORT",
+      "MUTANT_MINION",
+      "SLIME_SPLIT",
+      "INFESTED_BLOCK"
+    ]
+  },
+  "java": {
+    "errors": 0,
+    "skipped": 0,
+    "tests": 1574,
+    "failures": 0,
+    "classes": 254,
+    "cityTests": 52,
+    "city": {
+      "CityRecognitionTest": 9,
+      "CitySurveyTest": 6,
+      "CityApiTest": 2,
+      "CityFormationTest": 13,
+      "CityHooksTest": 6,
+      "CityPressureTest": 6,
+      "CityDangerTest": 6,
+      "CityTraceTest": 4
+    },
+    "tasks": [
+      "build",
+      "verifyL12City",
+      "verifyB4Receipts",
+      "verifyTechSuppliesNamed",
+      "verifyTechSuppliesSrg",
+      "verifyJei",
+      "verifyP3Mixins",
+      "reobfJar"
+    ],
+    "corrections": [
+      "Verified PhantomSpawner under levelgen",
+      "Pinned the three Born in Chaos procedures at 3, 2 and 2 summon calls"
+    ]
+  },
+  "weave": {
+    "namedAndSrg": [
+      "slime",
+      "infested_block"
+    ],
+    "srg": [
+      "Apotheosis boss predicate (2 returns)",
+      "Apotheosis independent support, first vehicle untouched"
+    ],
+    "p3": {
+      "targets": 8,
+      "calls": 15
+    }
+  },
+  "node": {
+    "survey": 4,
+    "spawn": 12,
+    "catalog": 2,
+    "ecology": 2,
+    "javaFixtures": {
+      "survey": 7,
+      "spawn": 7
+    },
+    "minecraftSpawnDataDecode": true
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2681103,
+    "entries": 1328,
+    "sha256": "ba1b033b098e34ceed31f3f94347288888bd8cdac6b23f8cf949d4f384515dcb"
+  },
+  "pending": [
+    "Live urban samples, actual equipment and mounted announcements",
+    "Spawner, infestation, split, patrol and raid outcomes",
+    "Cross-floor pressure, farm impact, concurrent players and load"
+  ]
+}

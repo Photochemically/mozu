@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 final class TechSupplyWeave {
     static void verify(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
             throws Exception {
+        CityWeave.verify(provider,tx,env,named);
         var name="net.minecraft.world.level.storage.loot.LootTable";
         var node=provider.getClassNode(name,false);
         var fill=named?"fill":"m_287188_";

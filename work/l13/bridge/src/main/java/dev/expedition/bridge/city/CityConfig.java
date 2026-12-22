@@ -8,6 +8,14 @@ public final class CityConfig {
     public static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.EnumValue<Mode> MODE;
     private static final ForgeConfigSpec.IntValue LIT,QUIET,STREET,BUILDING,DEEP,DISTRICT,NATURAL,CAGE,SUMMON,EVENT,DIMENSION;
+    private static final ForgeConfigSpec.IntValue DISTRICT_ELITE;
+    private static final java.util.Map<Band,Row> ROWS=new java.util.EnumMap<>(Band.class);
+    private record Row(ForgeConfigSpec.IntValue elite,ForgeConfigSpec.IntValue specialists,
+                       ForgeConfigSpec.IntValue ranged,ForgeConfigSpec.IntValue blast,
+                       ForgeConfigSpec.IntValue control,ForgeConfigSpec.IntValue flank){
+        CityFormation.Limits read(){return new CityFormation.Limits(elite.get(),specialists.get(),
+                ranged.get(),blast.get(),control.get(),flank.get());}
+    }
     static {
         var b=new ForgeConfigSpec.Builder();
         var r=Rules.defaults();
@@ -31,7 +39,28 @@ public final class CityConfig {
         SUMMON=b.defineInRange("summon_reinforcement",r.summon(),1,512);
         EVENT=b.defineInRange("event_patrol",r.event(),1,512);
         DIMENSION=b.defineInRange("dimension_total",r.dimension(),1,512);
+        b.pop();
+        var formation=CityFormation.Policy.defaults();
+        b.comment("Live caps for new hostile arrivals. Zero suppresses this role. No added spawns.",
+                "Elites overlap roles. Specialists are ranged, blast, control and flank combined.").push("formation");
+        DISTRICT_ELITE=b.defineInRange("district_elite",formation.districtElite(),0,512);
+        for(var band:CityFormation.Policy.defaultBands()){
+            b.push(band.name().toLowerCase(java.util.Locale.ROOT));
+            var row=formation.bands().get(band);
+            ROWS.put(band,new Row(b.defineInRange("elite",row.elite(),0,512),
+                    b.defineInRange("specialists",row.specialists(),0,512),
+                    b.defineInRange("ranged",row.ranged(),0,512),
+                    b.defineInRange("blast",row.blast(),0,512),
+                    b.defineInRange("control",row.control(),0,512),
+                    b.defineInRange("flank",row.flank(),0,512)));
+            b.pop();
+        }
         b.pop();SPEC=b.build();
+    }
+    static CityFormation.Policy formation(){
+        var out=new java.util.EnumMap<Band,CityFormation.Limits>(Band.class);
+        ROWS.forEach((k,v)->out.put(k,v.read()));
+        return new CityFormation.Policy(DISTRICT_ELITE.get(),out);
     }
     static Rules rules(){
         return new Rules(MODE.get(),LIT.get(),QUIET.get(),STREET.get(),BUILDING.get(),DEEP.get(),

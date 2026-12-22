@@ -160,7 +160,7 @@ public final class SpecialMobEvents {
 
     /** One durable seat per confirmed summon. Native owner and bridge family must agree. */
     public static boolean admitMinion(Level level,Mob root,Entity child) {
-        if(!SpecialMobFamily.isRoot(root))return level.addFreshEntity(child);
+        if(!SpecialMobFamily.isRoot(root))return dev.expedition.bridge.city.CityDirect.minion(level,root,child);
         if(!(level instanceof ServerLevel server) || !(child instanceof TamableAnimal minion)
                 || !SpecialMobCompat.MUTANT_CREEPER.equals(id(root.getType())))return false;
         var state=SpecialMobFamily.state(root);

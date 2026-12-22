@@ -10,6 +10,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.item.Items;
+import static dev.expedition.bridge.city.CityFormation.*;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
@@ -35,7 +37,8 @@ public final class CitySpawnGuard {
     private static BlockPos pos(Point p){return new BlockPos(p.x(),p.y(),p.z());}
     static boolean hostile(Mob mob){
         return !(mob instanceof TamableAnimal pet&&pet.isTame())
-                &&(mob instanceof Enemy||mob.getType().getCategory()==MobCategory.MONSTER);
+                &&(mob instanceof Enemy||mob.getType().getCategory()==MobCategory.MONSTER
+                   ||mob instanceof TamableAnimal&&CityDirect.MINION.equals(id(mob)));
     }
     private static boolean excluded(Mob mob,Source source){
         // Protect progression and wave accounting. Vexes and reinforcements remain managed.
@@ -43,22 +46,39 @@ public final class CitySpawnGuard {
                 ||mob instanceof Raider raid&&(raid.hasActiveRaid()||source==Source.EVENT)
                 ||mob.isPassenger()||mob.isVehicle();
     }
-    private static Mark mark(Mob mob){
-        var nbt=mob.getPersistentData();
+    static String id(Mob mob){return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();}
+    static Mark marker(net.minecraft.nbt.CompoundTag nbt){
+        // Apotheosis 7.4.8 stores an ID at finalize, then true at initBoss.
         return nbt.getBoolean("apoth.boss")?Mark.APOTH_BOSS:
-                !nbt.getString("apoth.miniboss").isEmpty()?Mark.APOTH_MINIBOSS:Mark.NONE;
+                nbt.getBoolean("apoth.miniboss")||!nbt.getString("apoth.miniboss").isBlank()?Mark.APOTH_MINIBOSS:Mark.NONE;
+    }
+    private static Mark mark(Mob mob){return marker(mob.getPersistentData());}
+    static Unit classify(String id,boolean ranged,Mark mark,String pending){
+        // The two locked overworld archer templates equip at LOWEST, after admission.
+        boolean deferredBow=mark==Mark.APOTH_MINIBOSS&&("minecraft:skeleton".equals(id)||"minecraft:stray".equals(id))
+                &&("apotheosis:overworld/honeyed_archer".equals(pending)||"apotheosis:overworld/undead_knight".equals(pending));
+        return new Unit(role(id,ranged||deferredBow),mark!=Mark.NONE);
+    }
+    private static Unit unit(Mob mob,Mark mark){
+        boolean ranged=mob instanceof net.minecraft.world.entity.monster.RangedAttackMob
+                &&(mob.isHolding(Items.BOW)||mob.isHolding(Items.CROSSBOW)||mob.isHolding(Items.TRIDENT));
+        return classify(id(mob),ranged,mark,mark==Mark.APOTH_MINIBOSS?mob.getPersistentData().getString("apoth.miniboss"):"");
     }
     private Session session(ServerLevel level){
         if(!level.getServer().isSameThread()||!CityPlan.accepts(dimension(level)))return null;
-        return sessions.computeIfAbsent(level,k->new Session(CityConfig.rules()));
+        return sessions.computeIfAbsent(level,k->new Session(CityConfig.rules(),CityConfig.formation()));
     }
     private record Stamp(long tick,CityPlan.Sample sample) {}
     private record Site(CityPlan.Status status,CityPlan.Zone zone,CityRoom.State room){
         Band band(){return CityDanger.band(zone,room);}
     }
+    private record Check(Site site,Point point,Unit unit,Mark mark,Count counts,Stock stock,boolean exempt,Verdict verdict) {}
     private record Arrival(Mob mob,EntityJoinLevelEvent event,Tally tally) {}
     private static final class Session {
         final Rules rules;
+        final Policy formation;
+        final IdentityHashMap<Mob,Check> approved=new IdentityHashMap<>();
+        final Set<Mob> supporting=Collections.newSetFromMap(new IdentityHashMap<>());
         final CityOrigins<Mob> origins=new CityOrigins<>();
         final CityPressure<Mob> pressure=new CityPressure<>();
         final List<Arrival> arrivals=new ArrayList<>();
@@ -67,7 +87,7 @@ public final class CitySpawnGuard {
         };
         CityTrace trace;
         boolean warned;
-        Session(Rules rules){this.rules=rules;}
+        Session(Rules rules,Policy formation){this.rules=rules;this.formation=formation;}
         void warn(Throwable error) {
             if(!warned){
                 warned=true;
@@ -104,7 +124,7 @@ public final class CitySpawnGuard {
             var live=new CityPressure.Live<Mob>(at);
             var box=new AABB(pos(at)).inflate(CityPressure.DISTRICT,CityPressure.DISTRICT_Y,CityPressure.DISTRICT);
             for(var m:level.getEntitiesOfClass(Mob.class,box,e->e.isAlive()&&hostile(e)))
-                live.add(m,point(m.blockPosition()));
+                live.add(m,point(m.blockPosition()),unit(m,mark(m)));
             return live;
         }
         Preview preview(ServerLevel level,BlockPos at){
@@ -118,7 +138,7 @@ public final class CitySpawnGuard {
                 if(source==Source.NATURAL)natural=counts;
                 forecast.put(source,decide(rules,band,source,false,counts).reason());
             }
-            return new Preview(here,site.status,site.zone,site.room,band,rules.local(band),natural,forecast);
+            return new Preview(here,site.status,site.zone,site.room,band,rules.local(band),natural,nearby.stock(),forecast);
         }
         boolean watching(ServerLevel level,BlockPos p){return trace!=null&&trace.accepts(now(level),point(p));}
         void stage(ServerLevel level,Mob mob,String raw,Stage stage) {
@@ -126,43 +146,121 @@ public final class CitySpawnGuard {
             if(!watching(level,p))return;
             var site=site(level,p,false);
             trace.record(new Key(stage,site.status,site.zone,BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString(),
-                    mark(mob),raw,Source.of(raw),null,null,false,false,false,false),null);
+                    mark(mob),raw,Source.of(raw),null,null,null,false,false,false,false),null);
         }
-        void join(ServerLevel level,Mob mob,String raw,EntityJoinLevelEvent event) {
-            var p=mob.blockPosition();var here=point(p);
-            boolean watch=watching(level,p),prior=event.isCanceled();
+        Check evaluate(ServerLevel level,Mob mob,String raw,BlockPos p,boolean exempt,Unit preceding){
+            var here=point(p);
             var source=Source.of(raw);
-            boolean exempt=prior||!source.managed()||excluded(mob,source);
-            if(exempt&&!watch)return;
             var site=site(level,p,!exempt);
             Band band=site.band();
-            if(band==Band.OUTSIDE&&!watch)return;
-            long time=now(level);
-            Count counts=exempt||band==Band.OUTSIDE||band==Band.SHELTER?Count.EMPTY:
-                    pressure.count(time,source,live(level,here));
-            var verdict=decide(rules,band,source,exempt,counts);
-            if(verdict.deny())event.setCanceled(true);
-            else if(!exempt&&band!=Band.OUTSIDE)pressure.reserve(time,mob,here,source);
-            if(watch){
-                var key=new Key(Stage.JOIN,site.status,site.zone,BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString(),
-                        mark(mob),raw==null?"UNVERIFIED":raw,source,band,verdict.reason(),prior,verdict.deny(),verdict.wouldDeny(),
-                        source==Source.CAGE&&mob.getType()==EntityType.ZOMBIE&&trace.center.equals(here)
-                                &&mob.getTags().contains("L12C"));
-                var row=trace.record(key,new Evidence(time,here,site.room,counts,exempt));
-                if(row!=null)arrivals.add(new Arrival(mob,event,row));
+            if(band==Band.OUTSIDE&&!watching(level,p))return null;
+            var marker="APOTH_NATURAL".equals(raw)?Mark.APOTH_BOSS:mark(mob);
+            var candidate=unit(mob,marker);
+            boolean skip=exempt||band==Band.OUTSIDE||band==Band.SHELTER;
+            var nearby=skip?new CityPressure.Live<Mob>(here):live(level,here);
+            Count counts=skip?Count.EMPTY:pressure.count(now(level),source,nearby);
+            Stock stock=nearby.stock();
+            if(!skip&&preceding!=null){
+                counts=CityPressure.afterCompanion(counts);
+                stock=stock.include(preceding,true);
             }
+            boolean foreign=source==Source.NATURAL&&level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)
+                    &&!id(mob).startsWith("minecraft:");
+            var verdict=check(rules.mode(),decide(rules,band,source,exempt,counts),
+                    formation,stock,candidate,foreign);
+            return new Check(site,here,candidate,marker,counts,stock,exempt,verdict);
+        }
+        // In 7.4.8 a mounted boss returns the vehicle from createBoss. Test
+        // both slots before either add, then use the same decision exactly once.
+        boolean natural(ServerLevel level,Mob root){
+            Mob rider=null;
+            if(root.isVehicle()){
+                if(root.getPassengers().size()!=1||!(root.getFirstPassenger() instanceof Mob passenger)
+                        ||!hostile(passenger)||mark(passenger)!=Mark.APOTH_BOSS)return true;
+                rider=passenger;
+            }
+            String raw=rider==null?"APOTH_NATURAL":"APOTH_MOUNT";
+            var p=root.blockPosition();
+            var first=evaluate(level,root,raw,p,false,null);
+            if(first==null)return true;
+            if(first.verdict.deny()){
+                log(level,root,raw,null,first);
+                return false;
+            }
+            if(rider!=null){
+                var second=evaluate(level,rider,"APOTH_NATURAL",p,false,first.unit);
+                if(second==null)return true;
+                if(second.verdict.deny()){
+                    log(level,rider,"APOTH_NATURAL",null,second);
+                    return false;
+                }
+                approved.put(rider,second);
+                origins.mark(now(level),rider,"APOTH_NATURAL",false);
+            }
+            approved.put(root,first);
+            origins.mark(now(level),root,raw,false);
+            return true;
+        }
+        void join(ServerLevel level,Mob mob,String raw,EntityJoinLevelEvent event) {
+            var result=approved.remove(mob);
+            if(event.isCanceled()||result==null||!("APOTH_NATURAL".equals(raw)||"APOTH_MOUNT".equals(raw))){
+                boolean exempt=event.isCanceled()||!Source.of(raw).managed()||excluded(mob,Source.of(raw));
+                if(exempt&&!watching(level,mob.blockPosition()))return;
+                result=evaluate(level,mob,raw,mob.blockPosition(),exempt,null);
+            }
+            if(result==null)return;
+            if(result.verdict.deny())event.setCanceled(true);
+            else if(!result.exempt&&result.verdict.band()!=Band.OUTSIDE){
+                pressure.reserve(now(level),mob,result.point,Source.of(raw),result.unit);
+                if(result.mark==Mark.APOTH_MINIBOSS)supporting.add(mob);
+            }
+            log(level,mob,raw,event,result);
+        }
+        private void log(ServerLevel level,Mob mob,String raw,EntityJoinLevelEvent event,Check result){
+            if(trace==null||!trace.accepts(now(level),result.point))return;
+            boolean preflight=event==null;
+            var v=result.verdict;
+            var key=new Key(preflight?Stage.BOSS_REJECTED:Stage.JOIN,result.site.status,result.site.zone,id(mob),
+                    result.mark,raw==null?"UNVERIFIED":raw,Source.of(raw),result.unit.role(),v.band(),v.reason(),
+                    !preflight&&event.isCanceled()&&!v.deny(),v.deny(),v.wouldDeny(),Source.of(raw)==Source.CAGE
+                            &&mob.getType()==EntityType.ZOMBIE&&trace.center.equals(result.point)
+                            &&mob.getTags().contains("L12C"));
+            var row=trace.record(key,new Evidence(now(level),result.point,result.site.room,result.counts,result.stock,result.exempt));
+            if(!preflight&&row!=null)arrivals.add(new Arrival(mob,event,row));
         }
         void finish(ServerLevel level) {
             origins.clear();
+            supporting.clear();
+            approved.clear();
             pressure.settle(now(level),m->level.getEntity(m.getUUID())==m);
             for(var a:arrivals)a.tally.finish(level.getEntity(a.mob.getUUID())==a.mob,a.event.isCanceled());
             arrivals.clear();
         }
     }
 
+    // These method-specific calls prove newly constructed mobs; a persistent
+    // tag alone must never turn a transfer or load into a fresh admission.
+    static boolean direct(ServerLevel level,Mob mob,String raw,Mob parent){
+        var s=INSTANCE.session(level);
+        if(s==null||s.rules.mode()==Mode.OFF||mob.isAddedToWorld()||mob.level()!=level||!hostile(mob))return true;
+        if("APOTH_SUPPORT".equals(raw)&&!s.supporting.contains(parent))return true;
+        if("APOTH_NATURAL".equals(raw)){
+            try {
+                return s.natural(level,mob);
+            } catch(RuntimeException|LinkageError e){s.warn(e);return true;}
+        }
+        s.origins.mark(now(level),mob,raw,false);
+        return true;
+    }
+
     private void tag(MobSpawnEvent event,MobSpawnType type,Stage stage,boolean denied) {
-        if(!(event.getLevel() instanceof ServerLevel level)||!level.getServer().isSameThread()
-                ||!hostile(event.getEntity()))return;
+        var access=event.getLevel();
+        // Apotheosis light overrides pass a LyingLevel, never use its light
+        // for the actual room. Do not treat worldgen regions as live worlds.
+        if(!(access instanceof ServerLevel)&&!(type==MobSpawnType.SPAWNER&&access.getClass().getName()
+                .equals("dev.shadowsoffire.apotheosis.spawn.spawner.LyingLevel")))return;
+        var level=access.getLevel();
+        if(!level.getServer().isSameThread()||event.getEntity().level()!=level||!hostile(event.getEntity()))return;
         var s=session(level);
         if(s==null||s.rules.mode()==Mode.OFF)return;
         s.origins.mark(now(level),event.getEntity(),type.name(),denied);
@@ -181,7 +279,9 @@ public final class CitySpawnGuard {
         boolean stop=event.getEntity().isSpawnCancelled();
         tag(event,event.getSpawnType(),stop?Stage.SPAWN_STOPPED:Stage.FINALIZE,stop);
     }
-    @SubscribeEvent(priority=EventPriority.LOWEST,receiveCanceled=true)
+    // Delayed miniboss conversion creates its support at LOWEST. Reject the
+    // parent first so a denied parent cannot leave its entourage behind.
+    @SubscribeEvent(priority=EventPriority.LOW,receiveCanceled=true)
     public void joining(EntityJoinLevelEvent event) {
         if(!(event.getLevel() instanceof ServerLevel level)||!level.getServer().isSameThread()
                 ||!(event.getEntity() instanceof Mob mob)||!hostile(mob))return;
@@ -207,12 +307,13 @@ public final class CitySpawnGuard {
     }
     @SubscribeEvent public void stopped(ServerStoppedEvent event) {sessions.clear();}
 
+    Policy formation(ServerLevel level){return session(level).formation;}
     Rules settings(ServerLevel level){return session(level).rules;}
     Preview begin(ServerLevel level,BlockPos p) {
         var s=session(level);
         if(s==null||s.rules.mode()==Mode.OFF)return null;
         var initial=s.preview(level,p);
-        s.trace=new CityTrace(dimension(level),now(level),s.rules,initial);
+        s.trace=new CityTrace(dimension(level),now(level),s.rules,s.formation,initial);
         return initial;
     }
     Report report(ServerLevel level) {

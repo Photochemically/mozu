@@ -26,6 +26,7 @@ function plan(d,side='east'){
 }
 function compare(secure,lit){
   const a=inspect(secure),b=inspect(lit);
+  assert.equal(secure.schema,lit.schema);assert.deepEqual(secure.formation,lit.formation);
   assert.deepEqual(a.center,b.center);assert.equal(a.dimension,b.dimension);assert.deepEqual(secure.rules,lit.rules);
   for(const [summary,expected,reason] of [[a,'SHELTER','PROTECTED'],[b,'LIT','PASS']]){
     assert.equal(summary.mode,'ENFORCE');assert.equal(summary.evidence,'OBSERVED');

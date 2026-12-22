@@ -46,6 +46,15 @@ public final class CityCommands {
         } finally {Files.deleteIfExists(tmp);}
         return path;
     }
+    static String composition(CityTrace.Preview f,CityFormation.Policy policy){
+        var limit=policy.bands().get(f.band());
+        if(limit==null)return "";
+        var s=f.stock();
+        return " · 精英 "+s.elite()+"/"+limit.elite()+"，街区精英 "+s.districtElite()+"/"+policy.districtElite()
+                +" · 特殊战位 "+s.specialists()+"/"+limit.specialists()
+                +"（远程 "+s.ranged()+"/"+limit.ranged()+"，爆破 "+s.blast()+"/"+limit.blast()
+                +"，控制 "+s.control()+"/"+limit.control()+"，机动 "+s.flank()+"/"+limit.flank()+"）";
+    }
     private static int forecast(CommandSourceStack source,BlockPos feet,boolean start) {
         try {
             var guard=CitySpawnGuard.INSTANCE;
@@ -57,7 +66,8 @@ public final class CityCommands {
             String local=f.localLimit()<0?"无城市限额":"附近 "+f.natural().local()+"/"+f.localLimit()
                     +"，街区 "+f.natural().district()+"/"+r.district()+"，全维城市近 200 刻 "+f.natural().dimension()+"/"+r.dimension();
             source.sendSuccess(()->Component.literal("L12 "+r.mode()+" · "+f.status()+" · "+f.zone()+" · "+f.band()+" · "+local
-                    +" · 自然生成预判 "+f.forecast().get(CityDanger.Source.NATURAL)
+                    +composition(f,guard.formation(source.getLevel()))
+                    +" · 普通近战自然生成预判 "+f.forecast().get(CityDanger.Source.NATURAL)
                     +(start?"。开始本维度新观察，半径 32 格、高差 10 格，最多 2400 刻。用 /expedition city report 导出。":"")),false);
             return 1;
         } catch(RuntimeException|LinkageError e){
@@ -77,7 +87,9 @@ public final class CityCommands {
                 seen+=row.seen();present+=row.present();pending+=row.pending();
                 if(row.key().deny())denied+=row.seen();
             }
-            String result="L12 观察 "+(report.until()-report.start())+" 刻，入场事件 "+seen+"，城市拦截 "+denied
+            int bosses=report.rows().stream().filter(row->row.key().stage()==CityTrace.Stage.BOSS_REJECTED)
+                    .mapToInt(CityTrace.Row::seen).sum();
+            String result="L12 观察 "+(report.until()-report.start())+" 刻，入场事件 "+seen+"，入场拦截 "+denied+"，另拦截神化首领候选 "+bosses
                     +"，刻末在场 "+present+"，待确认 "+pending+"，超限未记 "+report.dropped()+"。已导出 "+path.getFileName();
             source.sendSuccess(()->Component.literal(result),false);
             return 1;

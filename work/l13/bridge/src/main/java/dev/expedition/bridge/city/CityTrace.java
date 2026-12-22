@@ -8,12 +8,12 @@ import static dev.expedition.bridge.city.CityPressure.Point;
  * coordinates: e.g. a siege zombie moves AFTER finalizeSpawn. */
 final class CityTrace {
     static final int DURATION=2400,MAX_KEYS=2048;
-    enum Stage { POSITION, POSITION_DENIED, FINALIZE, SPAWN_STOPPED, JOIN }
+    enum Stage { POSITION, POSITION_DENIED, FINALIZE, SPAWN_STOPPED, BOSS_REJECTED, JOIN }
     enum Mark { NONE, APOTH_BOSS, APOTH_MINIBOSS }
     enum Outcome { PRESENT, CANCELLED, MISSING }
     record Key(Stage stage,CityPlan.Status status,CityPlan.Zone zone,String entity,Mark mark,
-               String raw,Source source,Band band,Reason reason,boolean priorCancel,boolean deny,boolean wouldDeny,boolean control) {}
-    record Evidence(long tick,Point point,CityRoom.State room,Count counts,boolean exempt) {}
+               String raw,Source source,CityFormation.Role role,Band band,Reason reason,boolean priorCancel,boolean deny,boolean wouldDeny,boolean control) {}
+    record Evidence(long tick,Point point,CityRoom.State room,Count counts,CityFormation.Stock stock,boolean exempt) {}
     record Row(Key key,int seen,int present,int cancelled,int missing,int pending,Evidence first) {}
     static final class Tally {
         int seen,present,cancelled,missing;
@@ -33,17 +33,19 @@ final class CityTrace {
         return visible?Outcome.PRESENT:cancelled?Outcome.CANCELLED:Outcome.MISSING;
     }
     record Preview(Point position,CityPlan.Status status,CityPlan.Zone zone,CityRoom.State room,
-                   Band band,int localLimit,Count natural,Map<Source,Reason> forecast) {}
+                   Band band,int localLimit,Count natural,CityFormation.Stock stock,Map<Source,Reason> forecast) {}
     record Report(int schema,String dimension,long start,long until,long exportedAt,int radius,int vertical,
-                  Rules rules,Preview initial,Preview current,List<Row> rows,int dropped,boolean runtimeAcceptancePassed) {}
+                  Rules rules,CityFormation.Policy formation,Preview initial,Preview current,List<Row> rows,int dropped,boolean runtimeAcceptancePassed) {}
     final Point center;
     final Rules rules;
+    private final CityFormation.Policy formation;
     private final String dimension;
     private final long start;
     private final Preview initial;
     private final Map<Key,Tally> totals=new LinkedHashMap<>();
     private int dropped;
-    CityTrace(String dimension,long start,Rules rules,Preview initial) {
+    CityTrace(String dimension,long start,Rules rules,CityFormation.Policy formation,Preview initial) {
+        this.formation=formation;
         this.dimension=dimension;this.start=start;this.initial=initial;
         this.rules=rules;center=initial.position;
     }
@@ -51,13 +53,13 @@ final class CityTrace {
         return tick>=start&&tick-start<DURATION&&center.district(pos);
     }
     Tally record(Key key,Evidence sample) {
-        if((key.stage==Stage.JOIN)!=(sample!=null))throw new IllegalArgumentException("Unexpected city evidence");
+        if((key.stage==Stage.JOIN||key.stage==Stage.BOSS_REJECTED)!=(sample!=null))throw new IllegalArgumentException("Unexpected city evidence");
         if(totals.size()>=MAX_KEYS&&!totals.containsKey(key)){dropped++;return null;}
         var row=totals.computeIfAbsent(key,k->new Tally());
         if(row.seen++==0)row.first=sample;return row;
     }
     Report report(long now,Preview current){
-        return new Report(1,dimension,start,Math.min(now,start+DURATION),now,CityPressure.DISTRICT,CityPressure.DISTRICT_Y,
-                rules,initial,current,totals.entrySet().stream().map(e->e.getValue().row(e.getKey())).toList(),dropped,false);
+        return new Report(2,dimension,start,Math.min(now,start+DURATION),now,CityPressure.DISTRICT,CityPressure.DISTRICT_Y,
+                rules,formation,initial,current,totals.entrySet().stream().map(e->e.getValue().row(e.getKey())).toList(),dropped,false);
     }
 }

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {inspect}=require('./spawns.cjs');
+const {inspect,bands}=require('./spawns.cjs');
 const read=name=>JSON.parse(fs.readFileSync(path.join(process.env.MOZU_CITY_SAMPLES||
   path.resolve(__dirname,'../l13/bridge/build/tmp/l12City'),'spawn-'+name+'.json'),'utf8'));
 const cage=d=>d.rows.find(row=>row.key.source==='CAGE');
@@ -55,4 +55,46 @@ test('living versus lit requires the same target and one actually cancelled vers
     d=>{cage(d).present--;cage(d).missing++;},d=>d.rules.event++,d=>d.dimension='minecraft:overworld']){
     const d=read('control-LIT');change(d);assert.throws(()=>control.compare(a,d));
   }
+});
+test('preflight refusal never invents a join, late cancellation or second counted elite',()=>{
+  const d=read('formation'),s=inspect(d);
+  assert.equal(s.bossRefused,1);assert.deepEqual(s.bossReasons,{ELITE:1});
+  assert.equal(s.joins,2);assert.equal(s.cityDenied,1);assert.equal(s.apothPresent,0);
+  assert.deepEqual(s.directPresent,{SLIME_SPLIT:1});assert.deepEqual(s.rolesPresent,{FRONT:1});
+  d.rows=d.rows.slice(0,1);assert.equal(inspect(d).evidence,'NO_JOIN');
+});
+test('replay checks policy, distinct sources, within-radius populations and real outcomes',()=>{
+  for(const change of [d=>d.formation.bands.BUILDING.elite++,d=>delete d.formation.bands.STREET,
+    d=>d.rows[0].cancelled++,d=>d.rows[0].first.stock.districtElite++,
+    d=>d.rows[0].key.mark='NONE',d=>d.rows[1].key.role='FRONT',d=>d.rows[1].first.stock.blast++,
+    d=>d.rows[2].key.source='NATURAL',d=>d.rows[2].key.role='UNKNOWN',d=>delete d.current.stock]){
+    const d=read('formation');change(d);assert.throws(()=>inspect(d));
+  }
+});
+test('legacy reports remain readable without making up formation details',()=>{
+  const d=read('enforce');d.schema=1;delete d.formation;delete d.initial.stock;delete d.current.stock;
+  for(const row of d.rows){delete row.key.role;if(row.first)delete row.first.stock;}
+  const a=inspect(d);assert.deepEqual(a.rolesPresent,{});assert.equal(a.joins,8);
+  d.rows[0].key.role='FRONT';assert.throws(()=>inspect(d));
+});
+test('separate rooms in one observation, exclude manual, unknown and previously cancelled mobs from role counts',()=>{
+  const d=bands(read('enforce')),r=d.rows.BUILDING;
+  assert.equal(r.joins,7);assert.equal(r.exempt,3);assert.equal(r.unverified,1);
+  assert.equal(r.elitePresent,1);assert.equal(r.managedPresent,1);assert.equal(r.otherCancelled,1);
+  assert.deepEqual(r.byRole,{FRONT:1});assert.deepEqual(r.byOrigin,{NATURAL:1});
+  assert.equal(d.rows.SHELTER.cancelledByCity.PROTECTED,1);
+  assert.equal(bands(read('observe')).rows.SHELTER.wouldDeny,1);
+});
+test('no fake elite counts, no fake successful cancellation after override',()=>{
+  const d=read('formation'),r=bands(d).rows.BUILDING;
+  assert.deepEqual(r.refusedBoss,{ELITE:1});assert.equal(r.elitePresent,0);
+  assert.deepEqual(r.cancelledByCity,{ROLE:1});assert.deepEqual(r.byOrigin,{SLIME_SPLIT:1});
+  d.rows[1].cancelled=0;d.rows[1].present=1;
+  const overridden=bands(d);assert.equal(overridden.evidence,'CHECK_OVERRIDE');
+  assert.equal(overridden.rows.BUILDING.override,1);assert.deepEqual(overridden.rows.BUILDING.cancelledByCity,{});
+});
+test('no samples or pending arrivals are never inferred to be balanced',()=>{
+  assert.deepEqual(bands(read('empty')).rows,{});
+  assert.equal(bands(read('pending')).rows.SHELTER.pending,1);
+  assert.equal(bands(read('pending')).runtimeAcceptancePassed,false);
 });

@@ -17,9 +17,9 @@ public final class CityDanger {
         static Source of(String reason) {
             if(reason==null)return UNVERIFIED;
             return switch(reason) {
-                case "NATURAL" -> NATURAL;
+                case "NATURAL","APOTH_NATURAL","APOTH_MOUNT" -> NATURAL;
                 case "SPAWNER" -> CAGE;
-                case "MOB_SUMMONED","REINFORCEMENT" -> SUMMON;
+                case "MOB_SUMMONED","REINFORCEMENT","APOTH_SUPPORT","MUTANT_MINION","SLIME_SPLIT","INFESTED_BLOCK" -> SUMMON;
                 case "EVENT" -> EVENT;
                 case "PATROL" -> PATROL;
                 case "CHUNK_GENERATION","STRUCTURE" -> STRUCTURE;
@@ -66,7 +66,7 @@ public final class CityDanger {
             default -> -1;
         };}
     }
-    public enum Reason { OFF, OUTSIDE, EXEMPT, PROTECTED, LOCAL, DISTRICT, SOURCE, DIMENSION, PASS }
+    public enum Reason { OFF, OUTSIDE, EXEMPT, PROTECTED, LOCAL, DISTRICT, SOURCE, DIMENSION, MOD_NATURAL, ELITE, DISTRICT_ELITE, ROLE, SPECIALISTS, PASS }
     public record Count(int local,int district,int source,int dimension) {
         public Count {
             if(local<0||district<local||source<0||dimension<source)throw new IllegalArgumentException("Invalid pressure");

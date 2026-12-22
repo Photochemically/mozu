@@ -16,7 +16,7 @@ final class CityPressure<T> {
         boolean local(Point p){return within(p,LOCAL,LOCAL_Y);}
         boolean district(Point p){return within(p,DISTRICT,DISTRICT_Y);}
     }
-    private record Admission(long tick,Point point,Source source) {}
+    private record Admission(long tick,Point point,Source source,CityFormation.Unit unit) {}
     private final ArrayDeque<Admission> recent=new ArrayDeque<>();
     private final IdentityHashMap<T,Admission> pending=new IdentityHashMap<>();
     private long last=Long.MIN_VALUE;
@@ -27,9 +27,12 @@ final class CityPressure<T> {
     }
     // A later listener can still cancel the join. Do not charge it to future ticks.
     void reserve(long tick,T identity,Point where,Source reason) {
+        reserve(tick,identity,where,reason,CityFormation.Unit.BASIC);
+    }
+    void reserve(long tick,T identity,Point where,Source reason,CityFormation.Unit unit) {
         expire(tick);
         if(!reason.managed())throw new IllegalArgumentException("Unmanaged reservation");
-        pending.putIfAbsent(identity,new Admission(tick,where,reason));
+        pending.putIfAbsent(identity,new Admission(tick,where,reason,unit));
     }
     void settle(long tick,Predicate<T> visible) {
         expire(tick);
@@ -46,15 +49,25 @@ final class CityPressure<T> {
         return requested==actual || (requested==Source.EVENT&&actual==Source.PATROL)
                 ||(requested==Source.PATROL&&actual==Source.EVENT);
     }
+    // Simulate the first hostile member of a natural mount/rider pair.
+    // Nothing reaches the real ledger until the pair has cleared all gates.
+    static Count afterCompanion(Count n){
+        return new Count(n.local()+1,n.district()+1,n.source()+1,n.dimension()+1);
+    }
     static final class Live<T> {
         private final Point point;
         private int local,district;
         private final Set<T> seen=Collections.newSetFromMap(new IdentityHashMap<>());
         Live(Point point){this.point=point;}
-        void add(T id,Point at) {
-            if(!seen.add(id))return;
-            if(point.district(at))district++;
-            if(point.local(at))local++;
+        private CityFormation.Stock stock=CityFormation.Stock.EMPTY;
+        CityFormation.Stock stock(){return stock;}
+        void add(T id,Point at){add(id,at,CityFormation.Unit.BASIC);}
+        void add(T id,Point at,CityFormation.Unit unit) {
+            if(!seen.add(id)||!point.district(at))return;
+            boolean near=point.local(at);
+            district++;
+            if(near)local++;
+            stock=stock.include(unit,near);
         }
     }
     Count count(long tick,Source source,Live<T> live) {
@@ -65,7 +78,7 @@ final class CityPressure<T> {
             var row=e.getValue();
             if(matches(source,row.source)&&live.point.local(row.point))used++;
             // During a nested add the first mob may not yet be in the spatial index.
-            live.add(e.getKey(),row.point);
+            live.add(e.getKey(),row.point,row.unit);
         }
         return new Count(live.local,live.district,used,recent.size()+pending.size());
     }

@@ -49,7 +49,9 @@ class CityHooksTest {
         String guard="dev/expedition/bridge/city/CitySpawnGuard";
         ordered(guard+"$Session","sample","isPositionEntityTicking","areEntitiesLoaded","getChunkNow","survey");
         ordered(guard,"joining","loadedFromDisk","take","isAddedToWorld","join");
-        ordered(guard+"$Session","join","site","decide","setCanceled");
+        ordered(guard+"$Session","evaluate","site","decide","check");
+        ordered(guard+"$Session","join","evaluate","setCanceled");
+        ordered(guard+"$Session","natural","getFirstPassenger","evaluate","evaluate","put","mark");
         for(String suffix:List.of("","$Session")){
             for(var method:load(guard+suffix).methods)for(var ins:method.instructions)if(ins instanceof MethodInsnNode c){
                 // ChunkEvent already carries the object being unloaded. Its accessor never requests a chunk.
@@ -60,16 +62,78 @@ class CityHooksTest {
             }
         }
     }
+    @Test void vanillaSpecialOriginsAreExplicitAndRaidWavesStartBeforeFinalize() throws Exception {
+        String prefix="net/minecraft/world/";
+        for(var row:List.of(
+                "entity/raid/Raid joinRaid EVENT",
+                "level/levelgen/PatrolSpawner spawnPatrolMember PATROL",
+                "entity/ai/village/VillageSiege trySpawn EVENT",
+                "level/levelgen/PhantomSpawner tick NATURAL",
+                "entity/monster/Evoker$EvokerSummonSpellGoal performSpellCasting MOB_SUMMONED",
+                "entity/monster/Zombie hurt REINFORCEMENT")){
+            var args=row.split(" ");
+            var owner=load(prefix+args[0]);
+            assertTrue(owner.methods.stream().filter(m->m.name.equals(args[1])).flatMap(m->Arrays.stream(m.instructions.toArray()))
+                    .anyMatch(i->i instanceof FieldInsnNode f&&f.owner.endsWith("/MobSpawnType")&&args[2].equals(f.name)),row);
+        }
+        ordered(prefix+"entity/raid/Raid","joinRaid","setCurrentRaid","finalizeSpawn","addFreshEntityWithPassengers");
+    }
+    private static ClassNode original(JarFile jar,String path)throws Exception{
+        var n=new ClassNode();
+        try(var in=jar.getInputStream(Objects.requireNonNull(jar.getJarEntry(path+".class"),path))){
+            new ClassReader(in).accept(n,ClassReader.SKIP_FRAMES);
+        }
+        return n;
+    }
+    @Test void pinnedBicSummonsUseExplicitOriginsAndNightWarningIsSeparate() throws Exception {
+        String path=System.getenv("MOZU_BIC_JAR");
+        assumeTrue(path!=null&&!path.isBlank());
+        assertEquals("9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+                HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of(path)))));
+        String base="net/mcreator/borninchaosv/procedures/";
+        try(var jar=new JarFile(path)){
+            for(var test:Map.of("Bonecall",3,"BonecallerSupRan",2,"BonescallerKoghdaSushchnostRaniena",2).entrySet()){
+                int calls=0;
+                for(var m:original(jar,base+test.getKey()+"Procedure").methods)for(var ins:m.instructions){
+                    if(ins instanceof MethodInsnNode call&&call.owner.endsWith("/EntityType")&&call.name.equals("m_262496_")){
+                        var arg=ins.getPrevious();
+                        while(arg!=null&&arg.getOpcode()<0)arg=arg.getPrevious();
+                        assertTrue(arg instanceof FieldInsnNode f&&f.owner.endsWith("/MobSpawnType")&&"MOB_SUMMONED".equals(f.name));
+                        calls++;
+                    }
+                }
+                assertEquals(test.getValue().intValue(),calls,test.getKey());
+            }
+            var calls=new HashSet<String>();
+            for(var m:original(jar,base+"BadFeelingactivationProcedure").methods)for(var ins:m.instructions)
+                if(ins instanceof MethodInsnNode call)calls.add(call.name);
+            assertTrue(calls.containsAll(List.of("m_5594_","m_7785_","m_5661_")));
+            assertTrue(Collections.disjoint(calls,Set.of("m_262496_","m_7967_","m_47205_")));
+        }
+    }
     @Test void optionalApotheosisOriginalWritesBothObservedMarkers() throws Exception {
         String path=System.getenv("MOZU_APO_JAR");
         assumeTrue(path!=null&&!path.isBlank());
         assertEquals("5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of(path)))));
         try(var jar=new JarFile(path)){
-            for(var test:Map.of("BossEvents","apoth.miniboss","ApothBoss","apoth.boss").entrySet()){
-                var n=new ClassNode();
-                try(var in=jar.getInputStream(jar.getJarEntry("dev/shadowsoffire/apotheosis/adventure/boss/"+test.getKey()+".class"))){
-                    new ClassReader(in).accept(n,ClassReader.SKIP_FRAMES);
+            var wrapper=original(jar,"dev/shadowsoffire/apotheosis/spawn/spawner/LyingLevel");
+            assertTrue(wrapper.methods.stream().filter(m->m.name.equals("m_6018_"))
+                    .flatMap(m->Arrays.stream(m.instructions.toArray()))
+                    .anyMatch(i->i instanceof FieldInsnNode f&&f.name.equals("wrapped")&&f.desc.endsWith("/ServerLevel;")));
+            for(var test:Map.of("BossEvents","apoth.miniboss","ApothBoss","apoth.boss","ApothMiniboss","apoth.miniboss").entrySet()){
+                var n=original(jar,"dev/shadowsoffire/apotheosis/adventure/boss/"+test.getKey());
+                if(test.getKey().equals("BossEvents")){
+                    var order=new ArrayList<String>();
+                    for(var m:n.methods)for(var ins:m.instructions){
+                        if(ins instanceof MethodInsnNode call){
+                            if(call.name.equals("canSpawn"))assertEquals("naturalBosses",m.name);
+                            if(m.name.equals("naturalBosses")&&Set.of("canSpawn","m_47205_","setResult","forEach").contains(call.name))
+                                order.add(call.name);
+                        }else if(ins instanceof FieldInsnNode f&&m.name.equals("naturalBosses")&&f.name.equals("bossSpawnCooldown"))
+                            order.add(f.name);
+                    }
+                    assertEquals(List.of("canSpawn","m_47205_","setResult","forEach","bossSpawnCooldown"),order);
                 }
                 String desc=test.getKey().equals("BossEvents")?"(Ljava/lang/String;Ljava/lang/String;)V":"(Ljava/lang/String;Z)V";
                 boolean write=false;
