@@ -1,6 +1,6 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-[L12 城市危险](work/l12/README.md)复用 Lost Cities 接口，限定主世界和独立失落城市维度。区域、据点、附近与街区压力、200 刻分来源限额之后，按[特殊战位与精英上限](work/l12/README.md#formation)约束已有候选。Forge 处理常规来源，少量定点兼容处理原件直接加入及神化首领广播前的骑乘组。按实体身份去重，刻末确认。沿用神化属性和原有掉落，独立于 B4、L13、人数与天数。
+[L12 城市危险](work/l12/README.md)复用 Lost Cities 接口，限定主世界和独立失落城市维度。按区域、据点、[战位与精英](work/l12/README.md#formation)及[农场与跨层压力](work/l12/README.md#farm)限制已有候选。服务器按维度共享活怪与 200 刻入场额度，按对象确认刻末在场或当刻离场。固定笼按已核实方块位置另计。楼板只分隔附近压力，观察窗口按管理员隔离。保持神化原有属性和掉落，独立于 B4、L13、人数和天数。
 
 2026-12-18 [可选 JEI 信息页](work/integration/jei/REPORT.md)及[简中补译](work/integration/localization/COVERAGE.md)通过联动包生成器交付。JEI 独立开关控制 14 项材料信息和 3 个按键译名。客户端脚本按模组预加载条件跳过，并检查事件组。默认指南共 35 页，指南发放标记 0.2.3 独立于联动包版本 0.2.2。[初期加工](work/integration/modules/progression.json)按四种工件任选一种检测，沿用原进度 ID。
 

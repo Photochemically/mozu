@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {inspect,bands}=require('./spawns.cjs');
+const {inspect,bands,farms}=require('./spawns.cjs');
 const read=name=>JSON.parse(fs.readFileSync(path.join(process.env.MOZU_CITY_SAMPLES||
   path.resolve(__dirname,'../l13/bridge/build/tmp/l12City'),'spawn-'+name+'.json'),'utf8'));
 const cage=d=>d.rows.find(row=>row.key.source==='CAGE');
@@ -72,7 +72,11 @@ test('replay checks policy, distinct sources, within-radius populations and real
   }
 });
 test('legacy reports remain readable without making up formation details',()=>{
-  const d=read('enforce');d.schema=1;delete d.formation;delete d.initial.stock;delete d.current.stock;
+  const d=read('enforce');d.schema=2;
+  delete d.farm;delete d.windowId;delete d.initial.load;delete d.current.load;
+  for(const row of d.rows){delete row.departed;delete row.key.cage;if(row.first){delete row.first.load;delete row.first.controlEvent;}}
+  assert.equal(bands(d).rows.BUILDING.managedPresent,1);assert.throws(()=>farms(d));
+  d.schema=1;delete d.formation;delete d.initial.stock;delete d.current.stock;
   for(const row of d.rows){delete row.key.role;if(row.first)delete row.first.stock;}
   const a=inspect(d);assert.deepEqual(a.rolesPresent,{});assert.equal(a.joins,8);
   d.rows[0].key.role='FRONT';assert.throws(()=>inspect(d));
@@ -97,4 +101,49 @@ test('no samples or pending arrivals are never inferred to be balanced',()=>{
   assert.deepEqual(bands(read('empty')).rows,{});
   assert.equal(bands(read('pending')).rows.SHELTER.pending,1);
   assert.equal(bands(read('pending')).runtimeAcceptancePassed,false);
+});
+test('same-tick departure, failed spawn and live counts remain separate',()=>{
+  const d=read('farm'),r=farms(d).origins['4 71 22'];
+  assert.equal(r.attempts,5);assert.equal(r.departed,4);assert.equal(r.present,0);
+  assert.deepEqual(r.blocked,{CAGE_ORIGIN:1});assert.equal(r.missing,0);
+  assert.equal(inspect(d).departed,4);assert.equal(bands(d).rows.BUILDING.departed,4);
+  assert.equal(r.firstByGroup[1].load.otherFloorSource,4);
+  assert.equal(r.firstByGroup[1].load.otherFloor,1);
+});
+test('replay rejects fabricated per-cage attribution, double outcomes and impossible floor counts',()=>{
+  for(const change of [d=>delete d.rows[1].key.cage,d=>d.rows[1].first.load.cages.origin++,
+    d=>d.rows[0].first.load.otherFloor++,d=>d.rows[1].first.load.otherFloorSource++,
+    d=>d.farm.perCage=0,d=>d.farm.separateFloors=false,d=>d.rows[1].key.reason='CAGE_DISTRICT',
+    d=>d.rows[0].missing++,d=>{d.rows[1].cancelled=0;d.rows[1].departed++;},
+    d=>d.farm.district=-1,d=>delete d.current.load]){
+    const d=read('farm');change(d);assert.throws(()=>farms(d));
+  }
+});
+test('shared limits still apply without a stationary origin',()=>{
+  const d=read('farm');const denied=d.rows[1];delete denied.key.cage;denied.first.load.cages.origin=0;
+  d.farm.district=4;denied.key.reason='CAGE_DISTRICT';
+  assert.deepEqual(farms(d).origins.UNKNOWN.blocked,{CAGE_DISTRICT:1});
+  d.farm.district=0;d.farm.dimension=4;denied.key.reason='CAGE_TOTAL';
+  assert.deepEqual(farms(d).origins.UNKNOWN.blocked,{CAGE_TOTAL:1});
+  d.rules.mode='OBSERVE';denied.key.deny=false;denied.present=1;denied.cancelled=0;
+  const r=farms(d).origins.UNKNOWN;assert.equal(r.wouldDeny,1);assert.equal(r.present,1);
+  assert.deepEqual(r.blocked,{});
+});
+test('a real shelter control needs the same verified block and load policy',()=>{
+  const a=read('control-LIVING');
+  for(const change of [d=>delete cage(d).key.cage,d=>cage(d).key.cage.x-=14,
+    d=>cage(d).key.cage.y++,d=>d.farm.perCage++]) {
+    const d=read('control-LIT');change(d);assert.throws(()=>control.compare(a,d));
+  }
+});
+test('two real windows witness one control, never combine unrelated attempts or repeated exports',()=>{
+  const a=read('control-LIT'),b=read('shared');
+  const summary=control.shared(a,b);
+  assert.equal(summary.windows,2);assert.equal(summary.uniqueAttempts,1);assert.equal(summary.present,1);
+  assert.throws(()=>control.shared(a,a));
+  for(const change of [d=>d.windowId=a.windowId,d=>cage(d).first.controlEvent=d.windowId,
+      d=>cage(d).first.tick++,d=>d.rules.event++,d=>delete cage(d).first.controlEvent,
+      d=>cage(d).key.cage.z++,d=>d.dropped++]){
+    const d=read('shared');change(d);assert.throws(()=>control.shared(a,d));
+  }
 });

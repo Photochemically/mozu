@@ -8,6 +8,8 @@ public final class CityConfig {
     public static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.EnumValue<Mode> MODE;
     private static final ForgeConfigSpec.IntValue LIT,QUIET,STREET,BUILDING,DEEP,DISTRICT,NATURAL,CAGE,SUMMON,EVENT,DIMENSION;
+    private static final ForgeConfigSpec.BooleanValue FLOORS;
+    private static final ForgeConfigSpec.IntValue PER_CAGE,DISTRICT_CAGES,DIMENSION_CAGES;
     private static final ForgeConfigSpec.IntValue DISTRICT_ELITE;
     private static final java.util.Map<Band,Row> ROWS=new java.util.EnumMap<>(Band.class);
     private record Row(ForgeConfigSpec.IntValue elite,ForgeConfigSpec.IntValue specialists,
@@ -40,6 +42,14 @@ public final class CityConfig {
         EVENT=b.defineInRange("event_patrol",r.event(),1,512);
         DIMENSION=b.defineInRange("dimension_total",r.dimension(),1,512);
         b.pop();
+        var farm=CityFarm.Limits.defaults();
+        FLOORS=b.comment("A verified continuous full floor separates local pressure only. District caps always apply.")
+                .define("separate_floors",farm.separateFloors());
+        b.comment("Extra spawner admissions per 200 ticks. Zero disables that extra limit, never the basic caps.").push("farm");
+        PER_CAGE=b.defineInRange("per_block",farm.perCage(),0,512);
+        DISTRICT_CAGES=b.defineInRange("district",farm.district(),0,512);
+        DIMENSION_CAGES=b.defineInRange("dimension_total",farm.dimension(),0,512);
+        b.pop();
         var formation=CityFormation.Policy.defaults();
         b.comment("Live caps for new hostile arrivals. Zero suppresses this role. No added spawns.",
                 "Elites overlap roles. Specialists are ranged, blast, control and flank combined.").push("formation");
@@ -56,6 +66,9 @@ public final class CityConfig {
             b.pop();
         }
         b.pop();SPEC=b.build();
+    }
+    static CityFarm.Limits farm(){
+        return new CityFarm.Limits(FLOORS.get(),PER_CAGE.get(),DISTRICT_CAGES.get(),DIMENSION_CAGES.get());
     }
     static CityFormation.Policy formation(){
         var out=new java.util.EnumMap<Band,CityFormation.Limits>(Band.class);

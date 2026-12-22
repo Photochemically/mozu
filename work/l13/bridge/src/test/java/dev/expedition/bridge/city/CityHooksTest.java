@@ -45,10 +45,26 @@ class CityHooksTest {
         assertTrue(mob.methods.stream().anyMatch(m->m.name.equals("readAdditionalSaveData")&&Arrays.stream(m.instructions.toArray())
                 .anyMatch(i->i instanceof LdcInsnNode s&&"forge:spawn_type".equals(s.cst))));
     }
+    @Test void realCageOwnerTrackingEndAndAdmissionBoundaries() throws Exception {
+        var guard="dev/expedition/bridge/city/CitySpawnGuard";
+        var base="net/minecraft/world/level/";
+        assertTrue(load(base+"block/entity/SpawnerBlockEntity$1").methods.stream().anyMatch(m->m.name.equals("getSpawnerBlockEntity")));
+        assertTrue(load("net/minecraft/world/entity/vehicle/MinecartSpawner$1").methods.stream().anyMatch(m->m.name.equals("getSpawnerEntity")));
+        ordered("net/minecraft/server/level/ServerLevel$EntityCallbacks","onTrackingEnd","onRemovedFromWorld","<init>","post");
+        ordered(guard,"position","getSpawner","tag");
+        ordered(guard,"initialize","getSpawner","tag");
+        ordered(guard,"cage","getSpawnerBlockEntity","isRemoved","getLevel","getSpawner","getBlockPos");
+        ordered(guard,"leaving","getLevel","isSameThread","leave");
+        ordered(guard+"$Session","join","watching","site","urban","saturated","setCanceled","evaluate","reserve");
+        ordered(guard+"$Session","finish","departed","finish","settle");
+        ordered(guard+"$Session","census","getEntitiesOfClass","district","window");
+        ordered(guard+"$Session","preview","census","forSource","gate");
+        ordered("dev/expedition/bridge/city/CityBlocks","deck","loaded","getBlockState","solid");
+    }
     @Test void neverForceALoadOrIssueRewardOrTouchMobStats() throws Exception {
         String guard="dev/expedition/bridge/city/CitySpawnGuard";
         ordered(guard+"$Session","sample","isPositionEntityTicking","areEntitiesLoaded","getChunkNow","survey");
-        ordered(guard,"joining","loadedFromDisk","take","isAddedToWorld","join");
+        ordered(guard,"joining","loadedFromDisk","consume","isAddedToWorld","join");
         ordered(guard+"$Session","evaluate","site","decide","check");
         ordered(guard+"$Session","join","evaluate","setCanceled");
         ordered(guard+"$Session","natural","getFirstPassenger","evaluate","evaluate","put","mark");
@@ -117,6 +133,12 @@ class CityHooksTest {
         assertEquals("5ed8c17cf62837bb649d1054e3e4fe93c4d9bdec98fe9f332e2637a260da30da",
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of(path)))));
         try(var jar=new JarFile(path)){
+            var logic=original(jar,"dev/shadowsoffire/apotheosis/spawn/spawner/ApothSpawnerTile$SpawnerLogicExt");
+            for(var name:List.of("getSpawnerBlockEntity","checkSpawnPositionSpawner","m_151311_"))
+                assertTrue(logic.methods.stream().anyMatch(m->m.name.equals(name)),name);
+            var calls=logic.methods.stream().filter(m->m.name.equals("m_151311_")).flatMap(m->Arrays.stream(m.instructions.toArray()))
+                    .filter(i->i instanceof MethodInsnNode).map(i->((MethodInsnNode)i).name).toList();
+            assertTrue(calls.containsAll(List.of("checkSpawnPositionSpawner","onFinalizeSpawnSpawner","m_8860_")));
             var wrapper=original(jar,"dev/shadowsoffire/apotheosis/spawn/spawner/LyingLevel");
             assertTrue(wrapper.methods.stream().filter(m->m.name.equals("m_6018_"))
                     .flatMap(m->Arrays.stream(m.instructions.toArray()))

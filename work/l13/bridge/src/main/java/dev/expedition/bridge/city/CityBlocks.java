@@ -35,6 +35,13 @@ final class CityBlocks implements View {
         }
         return chunk!=null&&chunk.isLightCorrect()?chunk:null;
     }
+    boolean deck(CityPressure.Point at){
+        var p=new BlockPos(at.x(),at.y(),at.z());
+        var chunk=loaded(p);
+        if(chunk==null)return false;
+        var state=chunk.getBlockState(p);
+        return !spawner(state)&&!wet(state)&&solid(state,p);
+    }
     private static boolean solid(BlockState state,BlockPos pos){
         return state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE,pos);
     }

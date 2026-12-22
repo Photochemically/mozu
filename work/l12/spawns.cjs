@@ -43,11 +43,31 @@ function stock(s,c){
   assert(s.districtElite-s.elite<=c.district-c.local);
   return specials;
 }
+function load(d,s,c,k={}){
+  assert(number(s.otherFloor)<=c.district-c.local);
+  assert(number(s.otherFloorSource)+c.source<=c.dimension);
+  if(!d.farm.separateFloors)assert.equal(s.otherFloor+s.otherFloorSource,0);
+  const t=s.cages;
+  assert(number(t.dimension)<=c.dimension&&number(t.origin)<=t.dimension&&number(t.district)<=t.dimension);
+  if(!k.cage)assert.equal(t.origin,0);
+  if(k.source==='CAGE')assert(c.source+s.otherFloorSource<=t.district);
+}
+function farmReason(limits,k,t){
+  if(k.cage&&limits.perCage&&t.origin>=limits.perCage)return 'CAGE_ORIGIN';
+  if(limits.district&&t.district>=limits.district)return 'CAGE_DISTRICT';
+  if(limits.dimension&&t.dimension>=limits.dimension)return 'CAGE_TOTAL';
+  return 'PASS';
+}
 function check(d,k,f,base){
   if(d.schema===1)return base;
   const s=f.stock,specials=stock(s,f.counts),p=d.formation;
   assert(roles.includes(k.role));
+  if(d.schema===3)load(d,f.load,f.counts,k);
   if(base!=='PASS')return base;
+  if(d.schema===3&&k.source==='CAGE'){
+    const gate=farmReason(d.farm,k,f.load.cages);
+    if(gate!=='PASS')return gate;
+  }
   const row=p.bands[k.band],role=k.role.toLowerCase();
   if(k.source==='NATURAL'&&d.dimension==='minecraft:overworld'&&!k.entity.startsWith('minecraft:'))return 'MOD_NATURAL';
   if(k.mark!=='NONE'){
@@ -60,9 +80,15 @@ function check(d,k,f,base){
   }
   return base;
 }
+function token(v){assert(typeof v==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(v));}
 function inspect(d){
-  assert([1,2].includes(d.schema));
-  if(d.schema===2)policy(d.formation);
+  assert([1,2,3].includes(d.schema));
+  if(d.schema===3){
+    token(d.windowId);
+    assert.equal(typeof d.farm.separateFloors,'boolean');
+    for(const name of ['perCage','district','dimension'])assert(number(d.farm[name])<=512);
+  }else assert(!d.windowId&&!d.farm&&!d.initial.load&&!d.current.load);
+  if(d.schema>=2)policy(d.formation);
   else assert(!d.formation&&!d.current.stock&&!d.initial.stock);
   assert.equal(d.runtimeAcceptancePassed,false);
   assert(['minecraft:overworld','lostcities:lostcity'].includes(d.dimension));
@@ -74,7 +100,8 @@ function inspect(d){
     assert(number(r[name])>=1&&r[name]<=512);
   const center=d.initial.position;point(center);assert.deepEqual(center,d.current.position);
   for(const p of [d.initial,d.current]){
-    if(d.schema===2)stock(p.stock,p.natural);
+    if(d.schema>=2)stock(p.stock,p.natural);
+    if(d.schema===3)load(d,p.load,p.natural);
     assert.equal(p.band,classify(p,p.room));
     assert.equal(p.localLimit,limit(r,p.band));
     assert.equal(p.forecast.NATURAL,reason(r,p.band,'NATURAL',p.natural,false));
@@ -82,7 +109,7 @@ function inspect(d){
   assert(Array.isArray(d.rows)&&d.rows.length<=2048);
   const summary={dimension:d.dimension,center,ticks:d.until-d.start,mode:r.mode,
     initial:d.initial.band,current:d.current.band,stages:{},joins:0,managedPresent:0,unverifiedPresent:0,
-    apothPresent:0,rolesPresent:{},directPresent:{},bossRefused:0,bossReasons:{},cityDenied:0,wouldDeny:0,otherCancelled:0,missing:0,pending:0,overridden:0,
+    apothPresent:0,rolesPresent:{},directPresent:{},bossRefused:0,departed:0,bossReasons:{},cityDenied:0,wouldDeny:0,otherCancelled:0,missing:0,pending:0,overridden:0,
     dropped:number(d.dropped),groups:[],runtimeAcceptancePassed:false};
   const seenKeys=new Set();
   for(const row of d.rows){
@@ -101,7 +128,11 @@ function inspect(d){
     for(const flag of [k.deny,k.wouldDeny,k.priorCancel,k.control])assert.equal(typeof flag,'boolean');
     const n=number(row.seen);assert(n>0);
     summary.stages[k.stage]=(summary.stages[k.stage]||0)+n;
-    const total=number(row.present)+number(row.cancelled)+number(row.missing)+number(row.pending);
+    if(d.schema<3)assert(!k.cage&&!row.first?.load&&!Object.hasOwn(row,'departed'));
+    if(k.cage!=null){assert.equal(k.source,'CAGE');point(k.cage);}
+    const departed=d.schema===3?number(row.departed):0;
+    if(departed)assert(k.stage==='JOIN'&&!k.deny&&!k.priorCancel&&!row.first.exempt&&k.band!=='OUTSIDE');
+    const total=departed+number(row.present)+number(row.cancelled)+number(row.missing)+number(row.pending);
     if(k.stage!=='JOIN'&&!preflight){
       classify(k,'UNCHECKED');assert.equal(total,0);assert(!row.first&&!k.deny&&!k.wouldDeny&&!k.priorCancel&&!k.control&&!k.reason&&!k.band);
       continue;
@@ -110,32 +141,36 @@ function inspect(d){
     const f=row.first,p=f.point;point(p);assert.equal(typeof f.exempt,'boolean');
     assert(Number.isSafeInteger(f.tick)&&f.tick>=d.start&&f.tick<=d.until&&f.tick<d.start+2400);
     assert(Math.abs(p.y-center.y)<=10&&(p.x-center.x)**2+(p.z-center.z)**2<=32**2);
+    if(f.controlEvent!=null){
+      assert.equal(d.schema,3);assert.equal(k.source,'CAGE');assert.equal(k.entity,'minecraft:zombie');token(f.controlEvent);
+    }
     if(k.control){
+      if(d.schema===3)token(f.controlEvent);
       assert.equal(k.source,'CAGE');assert.equal(k.entity,'minecraft:zombie');
       assert.deepEqual(p,center);
     }
     if(k.priorCancel||!Object.hasOwn(cap,k.source))assert(f.exempt);
     assert.equal(k.band,classify(k,f.room));
     assert.equal(k.reason,check(d,k,f,reason(r,k.band,k.source,f.counts,f.exempt)));
-    assert.equal(k.wouldDeny,['LOCAL','SOURCE','DISTRICT','DIMENSION','PROTECTED','MOD_NATURAL','ROLE','ELITE','DISTRICT_ELITE','SPECIALISTS'].includes(k.reason));
+    assert.equal(k.wouldDeny,['LOCAL','SOURCE','DISTRICT','DIMENSION','CAGE_ORIGIN','CAGE_DISTRICT','CAGE_TOTAL','PROTECTED','MOD_NATURAL','ROLE','ELITE','DISTRICT_ELITE','SPECIALISTS'].includes(k.reason));
     assert.equal(k.deny,k.wouldDeny&&r.mode==='ENFORCE');
     if(preflight){
       summary.bossRefused+=n;
       summary.bossReasons[k.reason]=(summary.bossReasons[k.reason]||0)+n;
       continue;
     }
-    if(d.schema===2&&row.present){
+    if(d.schema>=2&&row.present){
       summary.rolesPresent[k.role]=(summary.rolesPresent[k.role]||0)+row.present;
       if(Object.hasOwn(direct,k.raw))summary.directPresent[k.raw]=(summary.directPresent[k.raw]||0)+row.present;
     }
-    summary.joins+=n;summary.pending+=row.pending;summary.missing+=row.missing;
+    summary.departed+=departed;summary.joins+=n;summary.pending+=row.pending;summary.missing+=row.missing;
     if(k.deny){summary.cityDenied+=n;summary.overridden+=row.present;}
     else summary.otherCancelled+=row.cancelled;
     if(k.wouldDeny)summary.wouldDeny+=n;
     if(!f.exempt&&k.band!=='OUTSIDE')summary.managedPresent+=row.present;
     if(k.source==='UNVERIFIED')summary.unverifiedPresent+=row.present;
     if(k.mark!=='NONE')summary.apothPresent+=row.present;
-    summary.groups.push({control:k.control,zone:k.zone,band:k.band,entity:k.entity,source:k.raw,mark:k.mark,role:k.role,
+    summary.groups.push({control:k.control,cage:k.cage,departed,zone:k.zone,band:k.band,entity:k.entity,source:k.raw,mark:k.mark,role:k.role,
       reason:k.reason,seen:n,present:row.present,cancelled:row.cancelled,missing:row.missing,pending:row.pending});
   }
   summary.evidence=summary.overridden?'CHECK_OVERRIDE':summary.pending||summary.dropped?'INCOMPLETE':
@@ -146,7 +181,7 @@ function inspect(d){
 // admission site, never to the observer's initial or final position.
 function bands(d){
   const {dimension,mode,center,ticks,evidence,dropped}=inspect(d);
-  assert.equal(d.schema,2,'Role breakdown requires a version 2 report');
+  assert(d.schema>=2,'Role breakdown requires a version 2 or 3 report');
   const rows={};let outside=0;
   for(const row of d.rows){
     const k=row.key;
@@ -157,7 +192,7 @@ function bands(d){
     if(k.stage==='BOSS_REJECTED'){
       r.refusedBoss[k.reason]=(r.refusedBoss[k.reason]||0)+row.seen;continue;
     }
-    r.joins+=row.seen;
+    r.departed=(r.departed||0)+(row.departed||0);r.joins+=row.seen;
     if(row.first.exempt){
       r.exempt+=row.seen;
       if(k.source==='UNVERIFIED')r.unverified+=row.seen;
@@ -178,12 +213,38 @@ function bands(d){
   }
   return {dimension,mode,center,ticks,evidence,dropped,outside,rows,runtimeAcceptancePassed:false};
 }
+// Group by block, never by player or by the observer's coordinates. A
+// missing physical owner cannot be reconstructed from a destination.
+function farms(d){
+  const {dimension,center,ticks,mode,evidence,dropped}=inspect(d);
+  assert.equal(d.schema,3,'Farm audit requires a version 3 report');
+  const origins={};
+  for(const row of d.rows){
+    const k=row.key;
+    if(k.source!=='CAGE'||k.stage!=='JOIN')continue;
+    const name=k.cage?[k.cage.x,k.cage.y,k.cage.z].join(' '):'UNKNOWN';
+    const r=origins[name]??={attempts:0,excluded:0,present:0,departed:0,overridden:0,pending:0,
+      missing:0,blocked:{},otherCancelled:0,wouldDeny:0,firstByGroup:[]};
+    r.attempts+=row.seen;
+    if(row.first.exempt||k.band==='OUTSIDE'){r.excluded+=row.seen;continue;}
+    for(const metric of ['present','departed','pending','missing'])r[metric]+=row[metric];
+    if(k.deny){
+      if(row.cancelled)r.blocked[k.reason]=(r.blocked[k.reason]||0)+row.cancelled;
+      r.overridden+=row.present;
+    }else r.otherCancelled+=row.cancelled;
+    if(k.wouldDeny)r.wouldDeny+=row.seen;
+    const {point,counts,load}=row.first;
+    r.firstByGroup.push({entity:k.entity,band:k.band,reason:k.reason,point,counts,load});
+  }
+  return {dimension,center,ticks,mode,evidence,dropped,limits:d.farm,origins,runtimeAcceptancePassed:false};
+}
 if(require.main===module){
-  if(process.argv[2]==='bands'&&process.argv.length===4){
-    console.log(JSON.stringify(bands(JSON.parse(fs.readFileSync(process.argv[3],'utf8'))),null,2));
+  if(['bands','farms'].includes(process.argv[2])&&process.argv.length===4){
+    const reader=process.argv[2]==='bands'?bands:farms;
+    console.log(JSON.stringify(reader(JSON.parse(fs.readFileSync(process.argv[3],'utf8'))),null,2));
   }else{
-    if(process.argv.length!==3)throw new Error('node work/l12/spawns.cjs [bands] <city-spawns-....json>');
+    if(process.argv.length!==3)throw new Error('node work/l12/spawns.cjs [bands|farms] <city-spawns-....json>');
     console.log(JSON.stringify(inspect(JSON.parse(fs.readFileSync(process.argv[2],'utf8'))),null,2));
   }
 }
-module.exports={inspect,bands};
+module.exports={inspect,bands,farms};

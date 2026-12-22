@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-22",
+  "base": "d5b400a748f04ee8195596d0b60c59e92ecb06a8",
+  "scope": "L12-C/E/F stationary spawners, floor pressure, shared admission and bounded observation",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 offline",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "spawnRulesChanged": true,
+  "additionalSpawns": false,
+  "attributeScaling": false,
+  "rewardRulesChanged": false,
+  "productionSwitchesChanged": false,
+  "cityDimensions": [
+    "minecraft:overworld",
+    "lostcities:lostcity"
+  ],
+  "rules": {
+    "mode": "ENFORCE",
+    "lit": 2,
+    "quiet": 3,
+    "street": 5,
+    "building": 7,
+    "deep": 9,
+    "district": 22,
+    "natural": 8,
+    "cage": 4,
+    "summon": 4,
+    "event": 5,
+    "dimension": 56
+  },
+  "farm": {
+    "separateFloors": true,
+    "perCage": 4,
+    "district": 12,
+    "dimension": 28
+  },
+  "trace": {
+    "schema": 3,
+    "legacyRead": [
+      1,
+      2
+    ],
+    "windowsPerDimension": 4,
+    "durationTicks": 2400,
+    "rollingTicks": 200,
+    "deckReadCap": 256
+  },
+  "java": {
+    "classes": 255,
+    "tests": 1588,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "cityTests": 66,
+    "city": {
+      "CitySurveyTest": 6,
+      "CityHooksTest": 7,
+      "CityTraceTest": 7,
+      "CityFormationTest": 13,
+      "CityFarmTest": 10,
+      "CityPressureTest": 6,
+      "CityRecognitionTest": 9,
+      "CityDangerTest": 6,
+      "CityApiTest": 2
+    },
+    "tasks": [
+      "build",
+      "verifyL12City",
+      "verifyB4Receipts",
+      "verifyTechSuppliesNamed",
+      "verifyTechSuppliesSrg",
+      "verifyJei",
+      "verifyP3Mixins",
+      "reobfJar"
+    ]
+  },
+  "node": {
+    "survey": 4,
+    "spawn": 17,
+    "catalog": 2,
+    "ecology": 2,
+    "javaFixtures": {
+      "survey": 7,
+      "spawn": 9
+    },
+    "minecraftSpawnDataDecode": true
+  },
+  "synthetic": {
+    "fixedCage": {
+      "requests": 2048,
+      "earlyRefusals": 2044
+    },
+    "shared": {
+      "windows": 2,
+      "uniqueAttempts": 1
+    },
+    "immediateDeparture": {
+      "departed": 4,
+      "blocked": {
+        "CAGE_ORIGIN": 1
+      }
+    },
+    "serverTimingMeasured": false
+  },
+  "artifact": {
+    "name": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 2700431,
+    "entries": 1337,
+    "sha256": "c1cc8e7d2e23ab012ce06533595e029734babf4c8db62954e7374ca9f457d8a5"
+  },
+  "pending": [
+    "Real cage output, origin and same-tick tracking end",
+    "Live floor and room comparison",
+    "Independent operator reports, concurrency and server load"
+  ]
+}

@@ -66,7 +66,7 @@ public final class CityDanger {
             default -> -1;
         };}
     }
-    public enum Reason { OFF, OUTSIDE, EXEMPT, PROTECTED, LOCAL, DISTRICT, SOURCE, DIMENSION, MOD_NATURAL, ELITE, DISTRICT_ELITE, ROLE, SPECIALISTS, PASS }
+    public enum Reason { OFF, OUTSIDE, EXEMPT, PROTECTED, LOCAL, DISTRICT, SOURCE, DIMENSION, CAGE_ORIGIN, CAGE_DISTRICT, CAGE_TOTAL, MOD_NATURAL, ELITE, DISTRICT_ELITE, ROLE, SPECIALISTS, PASS }
     public record Count(int local,int district,int source,int dimension) {
         public Count {
             if(local<0||district<local||source<0||dimension<source)throw new IllegalArgumentException("Invalid pressure");

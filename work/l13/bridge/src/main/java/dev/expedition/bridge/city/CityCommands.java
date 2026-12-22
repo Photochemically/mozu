@@ -31,6 +31,11 @@ public final class CityCommands {
                     .then(Commands.argument("feet",BlockPosArgument.blockPos())
                             .executes(c->forecast(c.getSource(),BlockPosArgument.getBlockPos(c,"feet"),start))));
         }
+        city.then(Commands.literal("load").executes(c->{
+            var source=c.getSource();
+            source.sendSuccess(()->Component.literal(CitySpawnGuard.INSTANCE.workload(source.getLevel())),false);
+            return 1;
+        }));
         city.then(Commands.literal("report").executes(c->report(c.getSource())));
         event.getDispatcher().register(Commands.literal("expedition").requires(s->s.hasPermission(2)).then(city));
     }
@@ -55,10 +60,13 @@ public final class CityCommands {
                 +"（远程 "+s.ranged()+"/"+limit.ranged()+"，爆破 "+s.blast()+"/"+limit.blast()
                 +"，控制 "+s.control()+"/"+limit.control()+"，机动 "+s.flank()+"/"+limit.flank()+"）";
     }
+    private static UUID observer(CommandSourceStack source){
+        return source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p?p.getUUID():null;
+    }
     private static int forecast(CommandSourceStack source,BlockPos feet,boolean start) {
         try {
             var guard=CitySpawnGuard.INSTANCE;
-            var f=start?guard.begin(source.getLevel(),feet):guard.preview(source.getLevel(),feet);
+            var f=start?guard.begin(source.getLevel(),feet,observer(source)):guard.preview(source.getLevel(),feet);
             if(f==null){
                 source.sendFailure(Component.literal("此维度不适用 L12，或本世界已关闭城市限额。"));return 0;
             }
@@ -67,30 +75,35 @@ public final class CityCommands {
                     +"，街区 "+f.natural().district()+"/"+r.district()+"，全维城市近 200 刻 "+f.natural().dimension()+"/"+r.dimension();
             source.sendSuccess(()->Component.literal("L12 "+r.mode()+" · "+f.status()+" · "+f.zone()+" · "+f.band()+" · "+local
                     +composition(f,guard.formation(source.getLevel()))
+                    +" · 另层 "+f.load().otherFloor()+"，近 200 刻笼入场（街区/全维）"
+                    +f.load().cages().district()+"/"+f.load().cages().dimension()
                     +" · 普通近战自然生成预判 "+f.forecast().get(CityDanger.Source.NATURAL)
                     +(start?"。开始本维度新观察，半径 32 格、高差 10 格，最多 2400 刻。用 /expedition city report 导出。":"")),false);
             return 1;
         } catch(RuntimeException|LinkageError e){
+            if(e instanceof CityWindows.Full){
+                source.sendFailure(Component.literal("本维度的四个观察窗口均在使用，请在窗口结束后重试。"));return 0;
+            }
             ExpeditionBridge.LOGGER.warn("L12 pressure preview failed",e);
             source.sendFailure(Component.literal("城市压力预判失败，请检查日志。"));return 0;
         }
     }
     private static int report(CommandSourceStack source){
         try {
-            var report=CitySpawnGuard.INSTANCE.report(source.getLevel());
+            var report=CitySpawnGuard.INSTANCE.report(source.getLevel(),observer(source));
             if(report==null){
-                source.sendFailure(Component.literal("本维度还没有观察记录，请先用 /expedition city watch。"));return 0;
+                source.sendFailure(Component.literal("你在本维度还没有观察记录，请先用 /expedition city watch。"));return 0;
             }
             var path=write(source,"city-spawns-",report);
-            int seen=0,present=0,denied=0,pending=0;
+            int seen=0,present=0,denied=0,pending=0,departed=0;
             for(var row:report.rows())if(row.key().stage()==CityTrace.Stage.JOIN){
-                seen+=row.seen();present+=row.present();pending+=row.pending();
+                seen+=row.seen();present+=row.present();pending+=row.pending();departed+=row.departed();
                 if(row.key().deny())denied+=row.seen();
             }
             int bosses=report.rows().stream().filter(row->row.key().stage()==CityTrace.Stage.BOSS_REJECTED)
                     .mapToInt(CityTrace.Row::seen).sum();
             String result="L12 观察 "+(report.until()-report.start())+" 刻，入场事件 "+seen+"，入场拦截 "+denied+"，另拦截神化首领候选 "+bosses
-                    +"，刻末在场 "+present+"，待确认 "+pending+"，超限未记 "+report.dropped()+"。已导出 "+path.getFileName();
+                    +"，刻末在场 "+present+"，当刻已离场 "+departed+"，待确认 "+pending+"，超限未记 "+report.dropped()+"。已导出 "+path.getFileName();
             source.sendSuccess(()->Component.literal(result),false);
             return 1;
         } catch(IOException|RuntimeException|LinkageError e) {
