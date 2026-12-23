@@ -55,6 +55,7 @@ final class WdaBuildJob {
     private WdaBoardingJob boarding;
     private WdaInteriorSitesJob interior;
     private FoundryRoute foundry;
+    private MiningRoute mining;
     private PlagueContentCheck plagueCheck;
     private TyphonDiveSitesJob dive;
     private BooleanSupplier perimeterStep;
@@ -107,8 +108,8 @@ final class WdaBuildJob {
                 fleet==null?null:Set.copyOf(plan.perimeterLayout() instanceof ShipLayout ship?
                 ship.crew(tier):((LookoutLayout)plan.perimeterLayout()).crew(tier));
         supplies=TechSupplyPilot.begin(world,portal,plan.id().toString());
-        if(plan.foundry()!=null && (supplies==null||supplies.stock==null))
-            throw new IllegalStateException("Missing foundry settlement");
+        if((plan.foundry()!=null||plan.mining()!=null) && (supplies==null||supplies.stock==null))
+            throw new IllegalStateException("Missing underground settlement");
         lootRepair=WdaLootRepair.begin(world,portal,plan);
         // Encounter rosters and budgets are pinned with the selection: re-entry and reload never re-roll them.
         keepType=id->EncounterPolicy.keepsTemplateEntity(spec,tier,id);
@@ -162,7 +163,7 @@ final class WdaBuildJob {
             return false;
         };
         water=new IslandCursor(plan.island(),true);
-        fluidTicks=new ConstructionFluidBuffer(portal.destination().bounds(),plan.island().waterDepth()>0 || plan.foundry()!=null || plan.well()!=null || plan.plague()!=null || plan.perimeterLayout() instanceof ShirazLayout || WindmillLayout.TARGET.equals(plan.id().toString())
+        fluidTicks=new ConstructionFluidBuffer(portal.destination().bounds(),plan.island().waterDepth()>0 || plan.mining()!=null || plan.foundry()!=null || plan.well()!=null || plan.plague()!=null || plan.perimeterLayout() instanceof ShirazLayout || WindmillLayout.TARGET.equals(plan.id().toString())
                 || plan.perimeterLayout() instanceof MonasteryLayout || plan.perimeterLayout() instanceof BanditLayout || plan.perimeterLayout() instanceof VillageLayout || plan.perimeterLayout() instanceof BathhouseLayout || plan.perimeterLayout() instanceof WishingWellLayout,
                 plan.foundry()!=null || plan.well()!=null || plan.perimeterLayout() instanceof ShirazLayout || plan.perimeterLayout() instanceof FirewellLayout);
         var b=plan.island().building();
@@ -189,7 +190,7 @@ final class WdaBuildJob {
     // Never batch native structure placement, fluid release or a transition between stages.
     boolean canBatch() {
         if(stage==Stage.ISLAND)return terrain.canBatch();
-        if(stage==Stage.PERIMETER_ROUTE||stage==Stage.INTERIOR_SITES&&foundry!=null)return true;
+        if(stage==Stage.PERIMETER_ROUTE||stage==Stage.INTERIOR_SITES&&(foundry!=null||mining!=null))return true;
         if(stage!=Stage.INDEX || indexedChunks>=structureChunks())return false;
         var source=world.getChunkSource();
         var anchor=indexGrid.anchorFor(chunkX,chunkZ);
@@ -202,6 +203,7 @@ final class WdaBuildJob {
     long maxUnitNanos() { return maxUnitNanos; }
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
+        if(mining!=null&&stage==Stage.CONTENT_READY)mining.report(report);
         if(foundry!=null&&stage==Stage.CONTENT_READY)foundry.report(report);
         if(fleetChecked){
             var site=FleetSite.selected(portal.selection().content());
@@ -225,7 +227,7 @@ final class WdaBuildJob {
         report.progress(stage.name(),blocks,chunkPlacements,
                 structureChunks(),indexedChunks,fluidTicks.remaining());
     }
-    List<PortalRecord.Site> interiorSites(){return foundry!=null?foundry.sites():dive!=null?dive.sites():interior==null?List.of():interior.sites();}
+    List<PortalRecord.Site> interiorSites(){return mining!=null?mining.sites():foundry!=null?foundry.sites():dive!=null?dive.sites():interior==null?List.of():interior.sites();}
     private final Set<BlockPos> delayedSignals=new java.util.LinkedHashSet<>();
     void recordSignal(BlockPos pos){delayedSignals.add(pos.immutable());}
     void restoreSignals() {
@@ -358,6 +360,7 @@ final class WdaBuildJob {
                                 : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
                         keepEntity);
                 region.observeContainers(supplies,lootRepair);
+                if(plan.mining()!=null)region.mineTracks();
                 // Keep native block entities, entities, processors, jigsaw replacement and afterPlace behavior.
                 if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
                     tower.place(region,clip,RandomSource.create(portal.seed() ^ chunk.toLong()));
@@ -398,7 +401,10 @@ final class WdaBuildJob {
                     if (plan.perimeterLayout() instanceof VillageLayout village && !village.matchesTurtles(villageTurtles,keepType))
                         throw new IllegalStateException("Original village turtles missing or misplaced");
                     stage = Stage.INDEX;
-                    if(plan.foundry()!=null){
+                    if(plan.mining()!=null){
+                        stage=Stage.INTERIOR_SITES;
+                        mining=new MiningRoute(plan.mining(),portal,world);
+                    } else if(plan.foundry()!=null){
                         stage=Stage.INTERIOR_SITES;
                         foundry=new FoundryRoute(plan.foundry(),world,portal,plan.island());
                     } else if (plan.plague() != null) {
@@ -444,7 +450,7 @@ final class WdaBuildJob {
                 return;
             }
             if(stage==Stage.INTERIOR_SITES) {
-                if(foundry!=null?foundry.step(128,budgetNanos):interior.step(256,budgetNanos)){stage=Stage.INDEX;rewind();}
+                if(mining!=null?mining.step(false,budgetNanos):foundry!=null?foundry.step(128,budgetNanos):interior.step(256,budgetNanos)){stage=Stage.INDEX;rewind();}
                 return;
             }
             if(stage==Stage.DIVE_SITES) {
@@ -495,7 +501,7 @@ final class WdaBuildJob {
                 if(supplies!=null)supplies.index(chunk);
                 indexedChunks++;
                 if(!advance()) {
-                    if(foundry!=null||interior!=null||dive!=null)portal.resolveWdaStartRoomArrival(interiorSites().get(0));
+                    if(mining!=null||foundry!=null||interior!=null||dive!=null)portal.resolveWdaStartRoomArrival(interiorSites().get(0));
                     var a=portal.destination().arrival();var feet=new BlockPos(a.x(),a.y(),a.z());
                     if(!world.getBlockState(feet).isAir() || !world.getBlockState(feet.above()).isAir()
                             || !world.getBlockState(feet.below()).isFaceSturdy(world,feet.below(),Direction.UP)
@@ -521,6 +527,7 @@ final class WdaBuildJob {
                     }
                     fieldsComplete=true;
                 }
+                if(mining!=null)supplies.fieldAccount().endow(plan.mining().receipt.endow(portal.effectiveTier()));
                 if(foundry!=null)supplies.fieldAccount().endow(FoundryReceipt.from(plan.foundry()).endow(portal.effectiveTier()));
                 if(supplies!=null)supplies.finish(world);
                 if(lootRepair!=null)lootRepair.finish(portal.id());
@@ -540,6 +547,7 @@ final class WdaBuildJob {
                 }
                 if(fluidTicks.remaining()==0){
                     if(foundry!=null)foundry.verify();
+                    if(mining!=null&&!mining.step(true,budgetNanos))return;
                     stage=Stage.CONTENT_READY;
                 }
             }

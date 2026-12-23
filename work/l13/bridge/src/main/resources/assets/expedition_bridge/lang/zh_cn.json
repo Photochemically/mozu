@@ -1,4 +1,7 @@
 {
+  "block.expedition_bridge.mine_magma": "矿井岩浆块（拆除不掉落）",
+  "block.expedition_bridge.mine_rail": "矿井铁轨（拆除不掉落）",
+  "block.expedition_bridge.mine_powered_rail": "矿井动力铁轨（拆除不掉落）",
   "block.expedition_bridge.archive_shelf": "封存书架",
   "block.expedition_bridge.temple_power": "神殿灯芯",
   "block.expedition_bridge.ember_door": "余烬之门",

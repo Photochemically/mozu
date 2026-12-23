@@ -79,6 +79,7 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
                 expand?root.get("external_site_batch").getAsString():null,
                 root.has("field_edition")?root.get("field_edition").getAsString():"");
         if(candidate.fields())dev.expedition.bridge.content.wda.FieldResources.validate(manager);
+        if(candidate.includesWda(MiningSite.TARGET))dev.expedition.bridge.content.wda.MiningLayout.validate(manager);
         if(candidate.includesWda(FoundryBudget.START)){
             if(!candidate.fields()||manager.getResource(ResourceLocation.parse("expedition_bridge:expedition_tech/tiers.json")).isEmpty())
                 throw new IllegalArgumentException("Foundry catalog requires grass_v1 and the tier settlement pack");

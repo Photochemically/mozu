@@ -228,6 +228,8 @@ final class GemLedger extends SavedData {
                         throw new IllegalArgumentException("Missing external stock or conflicting settlement");
                     initial.validate(target,tier,count(),cap);
                     if(initial.foundry()!=null)foundryShares();
+                    if(initial.mining()!=null&&!rootCounts().equals(initial.mining().tables()))
+                        throw new IllegalArgumentException("Mine originals differ from registered tables");
                     if(DarkSite.target(target)&&!rootCounts().equals(DarkSite.ROOTS))
                         throw new IllegalArgumentException("Tower table mix changed");
                     var fleet=FleetSite.find(target);
@@ -474,6 +476,7 @@ final class GemLedger extends SavedData {
         }
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         if(a.initial!=null)out.add("initial",a.initial.snapshot());
+        if(a.initial!=null&&a.initial.mining()!=null)out.add("mining",a.initial.mining().snapshot(a.tier));
         if(a.initial!=null&&a.initial.foundry()!=null){
             var forge=a.initial.foundry().snapshot(a.tier);
             forge.addProperty("chestFragments",a.entries.values().stream().mapToInt(e->e.foundry.fragments()).sum());

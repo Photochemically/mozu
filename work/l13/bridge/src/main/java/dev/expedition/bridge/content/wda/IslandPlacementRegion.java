@@ -23,6 +23,8 @@ final class IslandPlacementRegion extends WorldGenRegion {
     private final boolean voidTerrain;
     private final Consumer<Entity> afterAdded;
     private final Predicate<Entity> entityFilter;
+    private boolean mineTracks;
+    void mineTracks(){mineTracks=true;}
     private TechSupplyPilot supplies;
     private WdaLootRepair lootRepair;
     void observeContainers(TechSupplyPilot supplies,WdaLootRepair lootRepair){
@@ -52,6 +54,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
         return clip.isInside(pos);
     }
     @Override public boolean setBlock(BlockPos pos,BlockState state,int flags,int recursion) {
+        if(mineTracks)state=MineRails.convert(state);
         if(!ensureCanWrite(pos) || !target.setBlock(pos,state,flags,recursion))return false;
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,state.getBlock());
         if(supplies!=null && supplies.stock!=null && (state.is(net.minecraft.world.level.block.Blocks.BREWING_STAND)

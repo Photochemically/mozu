@@ -26,7 +26,7 @@ public final class InteriorBlockRules {
         // Every vanilla upside-down stair shape includes the complete upper half cube. Normal stairs do not.
         if(id.startsWith("minecraft:") && id.endsWith("_stairs") && stairHalf.equals("top"))return Type.SUPPORT;
         if(id.startsWith("minecraft:") && id.endsWith("_carpet"))return Type.FLOOR_DECOR;
-        if(Set.of("minecraft:rail","minecraft:powered_rail","minecraft:detector_rail","minecraft:activator_rail").contains(id))return Type.PASSABLE;
+        if(Set.of("expedition_bridge:mine_rail","expedition_bridge:mine_powered_rail","minecraft:rail","minecraft:powered_rail","minecraft:detector_rail","minecraft:activator_rail").contains(id))return Type.PASSABLE;
         return Type.BLOCKED;
     }
 }

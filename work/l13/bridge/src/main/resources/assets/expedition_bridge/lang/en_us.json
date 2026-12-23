@@ -1,4 +1,7 @@
 {
+  "block.expedition_bridge.mine_magma": "Mine Magma Block (No Drops)",
+  "block.expedition_bridge.mine_rail": "Mine Rail (No Drops)",
+  "block.expedition_bridge.mine_powered_rail": "Mine Powered Rail (No Drops)",
   "block.expedition_bridge.archive_shelf": "Sealed Bookshelf",
   "block.expedition_bridge.temple_power": "Temple Lamp Core",
   "block.expedition_bridge.ember_door": "Ember Door",

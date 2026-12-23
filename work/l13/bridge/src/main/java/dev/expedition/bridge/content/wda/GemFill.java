@@ -75,6 +75,7 @@ public final class GemFill {
             var stored=level.getDataStorage().get(GemLedger::load,GemLedger.NAME);
             if(stored!=null) {
                 var loot=stored.snapshot(portal);
+                MiningCart.observe(loot,level,portal);
                 HarvestInspection.append(loot,portal,level);
                 HopperTrace.append(loot,portal,level);
                 return loot;

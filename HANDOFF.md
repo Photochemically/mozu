@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-23 [铸造厂口袋](PROGRESS.md#foundry-v6-20261223)仅完成离线验证。下一项为矿井。参阅[地下探索合测](work/l13/FOUNDRY.md#acceptance)与[接力清单](NEXT_TASK.md)。
+2026-12-23 [地下矿井](PROGRESS.md#mining-v7-20261223)和[铸造厂](PROGRESS.md#foundry-v6-20261223)只完成离线验证。下一项优先鸟舍。地下图[联合验收](work/l13/MINING.md#acceptance)与[接力清单](NEXT_TASK.md)已更新。
 
 2026-12-23 [黑暗塔、地狱南瓜和铸造厂](PROGRESS.md#dark-v5-20261223)与[瞭望塔和三艘船](PROGRESS.md#fleet-v4-20261223)均未安装。后续开发见[任务清单](NEXT_TASK.md)。[隔离合测步骤](work/l13/DARK_SETTLEMENT.md#下轮低频合测)已备好。正式池与自然入口保持关闭。
 

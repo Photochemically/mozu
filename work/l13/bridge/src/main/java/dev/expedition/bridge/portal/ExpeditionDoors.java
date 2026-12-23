@@ -26,6 +26,7 @@ public final class ExpeditionDoors {
                 .pushReaction(PushReaction.BLOCK).noLootTable()));
         BLOCKS.register("archive_shelf",()->new Block(BlockBehaviour.Properties.copy(Blocks.BOOKSHELF)
                 .pushReaction(PushReaction.BLOCK).noLootTable()));
+        dev.expedition.bridge.content.wda.MineRails.register(BLOCKS);
         BLOCKS.register(bus);
         bus.addListener(ExpeditionDoors::attachRifts);
     }

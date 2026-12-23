@@ -76,6 +76,8 @@ final class GoodsFill {
                 String rarity=affix!=null&&affix.contains("rarity")?affix.getString("rarity"):null;
                 if(!id.equals("apotheosis:gem"))offer=balance!=null
                         ?FoundrySite.price(claim.account.tier,id,rarity,offer)
+                        :dev.expedition.bridge.domain.MiningSite.target(claim.account.target)
+                        ?dev.expedition.bridge.domain.MiningSite.price(claim.account.tier,id,rarity,offer)
                         :dev.expedition.bridge.domain.DarkSite.target(claim.account.target)
                         ?ExternalLoot.dark(claim.account.tier,id,rarity,offer)
                         :dev.expedition.bridge.domain.FleetSite.find(claim.account.target)!=null

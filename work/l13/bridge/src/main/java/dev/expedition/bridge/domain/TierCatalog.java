@@ -47,7 +47,7 @@ public final class TierCatalog {
     public static int units(String target,int tier,int sites) {
         if(!supports(target) || tier<1 || tier>5 || sites<1)throw new IllegalArgumentException("Invalid tier scope");
         if(ExternalLoot.supports(target))return DATA.getAsJsonObject("capacities")
-                .getAsJsonArray(FoundrySite.target(target)?"X":DarkSite.target(target)||ExternalLoot.caravan(target)||FleetSite.find(target)!=null?"M":"S").get(tier-1).getAsInt();
+                .getAsJsonArray(MiningSite.target(target)||FoundrySite.target(target)?"X":DarkSite.target(target)||ExternalLoot.caravan(target)||FleetSite.find(target)!=null?"M":"S").get(tier-1).getAsInt();
         var size=TARGETS.getAsJsonObject(target).get("size");
         String band=size.isJsonNull()?(sites<=6?"S":sites<=16?"M":sites<=40?"L":"X"):size.getAsString();
         return DATA.getAsJsonObject("capacities").getAsJsonArray(band).get(tier-1).getAsInt();

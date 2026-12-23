@@ -17,6 +17,8 @@ public final class AcceptanceFixtures {
     public record Fixture(String id,NaturalEntryPlan.Type door,DungeonCatalog.Choice choice,int minimumPocketHeight,String purpose) {
         public long defaultSeed() {
             return switch(id) {
+                // (0,0), constant height. The rotation draw is followed by ticket 5 of 7 (descent).
+                case "mining_1","mining_2","mining_3","mining_4","mining_5" -> 20261224L;
                 case "loot_house_i" -> 20261104L;
                 case "loot_fort_ii" -> 20261105L;
                 case "loot_towers_iii" -> 20261107L;
@@ -178,6 +180,8 @@ public final class AcceptanceFixtures {
             }
         }
         for(var door:doors){
+            result.add(new Fixture("mining_"+door.tier,door,new DungeonCatalog.Choice(door.tier,MiningSite.spec()),256,
+                    "地下矿井 · "+door.tier+" 级，核对矿轨、跨层通路、运输矿车、骨笼和整栋收益"));
             result.add(new Fixture("foundry_"+door.tier,door,new DungeonCatalog.Choice(door.tier,FoundrySite.spec()),256,
                     "地下铸造厂 · "+door.tier+" 级，核对双层三出口、熔岩、梯井、刷怪笼和原料配额"));
             var choice=new DungeonCatalog.Choice(door.tier,ExternalSiteBatch.dark()).pin(BUNDLED);

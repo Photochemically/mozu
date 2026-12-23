@@ -97,7 +97,8 @@ public final class WdaBuildQueue {
             report.begin("PREPARATION",System.nanoTime(),0);
             portal.pinMechanics(DungeonCatalogLoader.current().mechanics());
             validateBeforeAllocation(portal.selection(),structure.toString());
-            if(FoundrySite.target(structure.toString()))TechSupplyPilot.requireFoundry(server);
+            if(FoundrySite.target(structure.toString())||MiningSite.target(structure.toString()))
+                TechSupplyPilot.requireUnderground(server,structure.toString());
             portal.preparationStarted(structure.toString());PortalCheckpoint.write(server,data);
             report.end(System.nanoTime());report.begin("PLANNING",System.nanoTime(),0);
             long planningStarted=System.nanoTime();

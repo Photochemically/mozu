@@ -24,6 +24,14 @@ public final class WdaStructurePlan {
     private LighthouseLayout lighthouse;
     private PerimeterLayout perimeterLayout;
     private PlagueLayout plague;
+    private MiningLayout mining;
+    MiningLayout mining(){return mining;}
+    WdaStructurePlan mining(MiningLayout layout){
+        if(MiningSite.target(id.toString())!=(layout!=null)||relocated||mining!=null)
+            throw new IllegalArgumentException("Unexpected mining attachment");
+        mining=layout;
+        return this;
+    }
     private FoundryLayout foundry;
     FoundryLayout foundry(){return foundry;}
     WdaStructurePlan foundry(FoundryLayout layout){
@@ -93,6 +101,7 @@ public final class WdaStructurePlan {
         if(dive!=null)dive=dive.move(x,y,z);
         if (lighthouse != null) lighthouse = lighthouse.move(x, y, z);
         if (perimeterLayout != null) perimeterLayout = perimeterLayout.move(x,y,z);
+        if(mining!=null)mining=mining.move(x,y,z);
         if(foundry!=null)foundry=foundry.move(x,y,z);
         if (plague != null) plague = plague.move(x,y,z);
         if (!lootSites.isEmpty()) lootSites=lootSites.stream().map(site->site.move(x,y,z)).toList();

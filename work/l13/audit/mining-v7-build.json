@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-23",
+  "base": "edb8e0bd8d0c4257052f877105d4e4e51ee377d4",
+  "scope": "Opt-in external_sites_v7 WDA mine, connected rail bed, three exits, one funded chest cart and tiered salvage.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "saveExtension": "Optional InitialV1.MiningV1.Parts for signed pocket accounts, one UUID-bound cart and three block-only registrations. Keep the new registrations with worlds that contain mines.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release",
+  "tasks": [
+    "verifyTowerRouting",
+    "verifyTechSupplies",
+    "verifyP3Mixins",
+    "verifyCityProfile",
+    "build",
+    "verifyCageMixins"
+  ],
+  "java": {
+    "classes": 285,
+    "tests": 1760,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cageMixins": {
+    "named": {
+      "targets": 4,
+      "links": 10
+    },
+    "srg": {
+      "targets": 9,
+      "links": 19
+    }
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs"
+    ],
+    "tests": 208,
+    "pass": 208,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 3096387,
+    "sha256": "3cf10d7db0b6ddf8662d6fd8037f7aa7830f7fef2323c6bd9ffc135559521c79"
+  },
+  "offlineChecks": {
+    "candidateCount": 45,
+    "weightedSitesPerTier": 22800,
+    "mapsBySize": [
+      19,
+      19,
+      3,
+      4
+    ],
+    "miningGates": 5,
+    "fixtureSeed": 20261224,
+    "templates": 8,
+    "originalPools": 2,
+    "pinnedResources": 11,
+    "mainVariants": 4,
+    "rotations": 4,
+    "orientedSocketChecks": 144,
+    "originalTemplateTotals": {
+      "powered": 120,
+      "ordinary": 37,
+      "ironOre": 52,
+      "coalOre": 31,
+      "barrels": 11,
+      "chest": 1,
+      "cartEntities": 0,
+      "bubbleBases": 2,
+      "magmaWithoutDrops": 322
+    },
+    "prepaidCartsPerMine": 1,
+    "buildingPointsByTier": [
+      90,
+      165,
+      270,
+      450,
+      720
+    ]
+  },
+  "pending": [
+    "Full native assembly, live fluid updates and minecart driving across junctions and grades",
+    "Unloading, extracting and reloading shared freight, rail drops, multiplayer, actual first-fill and cage spawns",
+    "First generation performance and real portal traversal"
+  ]
+}

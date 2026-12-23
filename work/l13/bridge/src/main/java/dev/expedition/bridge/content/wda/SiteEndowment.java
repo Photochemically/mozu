@@ -6,7 +6,8 @@ import java.util.*;
 import net.minecraft.nbt.CompoundTag;
 
 /** Pinned v1 debit for already placed contents. Chest claims can neither spend nor refund it. */
-record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry) {
+record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry,MiningReceipt mining) {
+    SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry){this(stock36,frames,foundry,null);}
     SiteEndowment(int stock36,List<Integer> frames){this(stock36,frames,null);}
     SiteEndowment {frames=List.copyOf(frames);}
     int gems(){return frames.stream().mapToInt(Integer::intValue).sum();}
@@ -23,6 +24,12 @@ record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry) {
         return new SiteEndowment(0,kept);
     }
     void validate(String target,int tier,int count,int cap) {
+        if(mining!=null||MiningSite.target(target)){
+            if(mining==null||!MiningSite.target(target)||!equals(mining.endow(tier))
+                    ||count!=mining.barrels()+mining.descent())
+                throw new IllegalArgumentException("Invalid mine endowment");
+            return;
+        }
         if(foundry!=null||FoundrySite.target(target)){
             if(foundry==null||!FoundrySite.target(target)||!equals(foundry.endow(tier))
                     ||count!=foundry.tables().values().stream().mapToInt(Integer::intValue).sum())
@@ -52,6 +59,7 @@ record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry) {
     CompoundTag save(){
         var n=new CompoundTag();
         n.putInt("Stock36",stock36);
+        if(mining!=null)n.put("MiningV1",mining.save());
         if(foundry!=null)n.put("FoundryV1",foundry.save());
         n.putIntArray("Frames",frames.stream().mapToInt(Integer::intValue).toArray());
         return n;
@@ -59,7 +67,8 @@ record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry) {
     static SiteEndowment load(CompoundTag n){
         if(!n.contains("Stock36",3)||!n.contains("Frames",11))throw new IllegalArgumentException("Missing site debit");
         return new SiteEndowment(n.getInt("Stock36"),Arrays.stream(n.getIntArray("Frames")).boxed().toList(),
-                n.contains("FoundryV1")?FoundryReceipt.load(n.getCompound("FoundryV1")):null);
+                n.contains("FoundryV1")?FoundryReceipt.load(n.getCompound("FoundryV1")):null,
+                n.contains("MiningV1")?MiningReceipt.load(n.getCompound("MiningV1")):null);
     }
     JsonObject snapshot(){
         var out=new JsonObject();
@@ -70,7 +79,7 @@ record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry) {
         out.add("frameCosts",costs);
         out.addProperty("framesKept",frames.stream().filter(i->i>0).count());
         out.addProperty("framesEmpty",frames.stream().filter(i->i==0).count());
-        out.addProperty("stockRemoved",foundry==null&&frames.isEmpty()&&stock36==stock(1)?7:0);
+        out.addProperty("stockRemoved",mining==null&&foundry==null&&frames.isEmpty()&&stock36==stock(1)?7:0);
         return out;
     }
 }

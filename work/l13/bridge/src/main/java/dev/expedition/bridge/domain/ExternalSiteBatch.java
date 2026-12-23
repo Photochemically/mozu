@@ -9,6 +9,7 @@ public final class ExternalSiteBatch {
     public static final String VERSION_2="external_sites_v2";
     public static final String VERSION_3="external_sites_v3";
     public static final String VERSION_4="external_sites_v4";
+    public static final String VERSION_7="external_sites_v7";
     public static final String VERSION_6="external_sites_v6";
     public static final String VERSION_5="external_sites_v5";
     private static final String PREFIX="expedition_bridge:external_v1/";
@@ -146,6 +147,23 @@ public final class ExternalSiteBatch {
     }
     static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers,boolean hounds,boolean fleet,boolean dark) {
         return expand(base,towers,hounds,fleet,dark,false);
+    }
+    static List<DungeonSpec> withMine(List<DungeonSpec> previous){
+        // V7: 19 small, 19 medium, 3 large, 4 huge. 228 is their least common multiple.
+        var out=new ArrayList<DungeonSpec>();
+        for(var e:previous){
+            var weights=e.tierWeights().equals(FoundrySite.spec().tierWeights())?MiningSite.spec().tierWeights()
+                    :e.tierWeights().stream().map(w->Math.multiplyExact(w,2)/3).toList();
+            out.add(new DungeonSpec(e.id(),e.provider(),e.target(),e.tiers(),e.weight(),e.environment(),e.exits(),
+                    weights,e.encounters(),e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
+        }
+        out.add(MiningSite.spec());
+        for(int tier=1;tier<=5;tier++){
+            int t=tier;
+            if(out.size()!=45||out.stream().mapToInt(e->e.tierWeight(t)).sum()!=22800)
+                throw new IllegalArgumentException("Invalid mine expansion weights");
+        }
+        return List.copyOf(out);
     }
     static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers,boolean hounds,boolean fleet,boolean dark,boolean foundry) {
         if(foundry&&!dark)throw new IllegalArgumentException("Foundry requires tower baseline");

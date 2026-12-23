@@ -2,6 +2,11 @@
 
 2026-12-23 [樱花门与分区驻军](FIELD_EDITION.md)为新版选图规则。樱花门固定职业房，配套建筑限三种小中型目标。下文全图五级权重适用于旧目录，抽到一级的不稳定门不获得职业房。
 
+<a id="external-v7"></a>
+## 第七批地下候选（2026-12-23，离线）
+
+`external_sites_v7` 在第六批基础上加入[矿井](MINING.md)。小、中、大、特大共 19、19、3、4 张。各档总票数 22800，四张特大图各分 171、285、456、627、855 票，保留特大组 3%、5%、8%、11%、15% 和其他尺寸组份额。旧版目录及已保存的选择不重算。仍要求 `grass_v1`、分级包和隔离开发世界。一级固定验收门只测试分级下限，普通樱花门不抽矿井。未启用正式入口。
+
 <a id="external-v6"></a>
 ## 第六批地下候选（2026-12-23，离线）
 
@@ -170,7 +175,7 @@
 ### 可交付地图与候选清单
 
 - 分档表内的 **29 座地图** 进入加权池配置：S 11、M 13、L 3、X 2（见上表）。
-- 基础目录外的 10 座中，[第四批](#external-v4)已接 `illager_corsair`、`illager_galley`、`undead_pirate_ship`，实走船舱待验。其余 7 座保留原来源。`aviary`、`heavenly_challenger`、`heavenly_conqueror`、`heavenly_rider` 待核对空中平台和防坠，`foundry`、`mining_system` 待核对矿道、机关、分散出口及高阶收益，`keep_kayra` 需要 512 格高口袋试验包和整座拼装验收。
+- 基础目录外的 10 座中，[第四批](#external-v4)已接三艘船，[第六批](#external-v6)加入铸造厂，[第七批](#external-v7)加入矿井，均待实机。其余 5 座保留原来源。`aviary`、`heavenly_challenger`、`heavenly_conqueror`、`heavenly_rider` 待核对平台和防坠，`keep_kayra` 需要 512 格高口袋试验包和整座拼装验收。
 
 ### 每图权重（档内均分换算正整数，比例精确）
 
