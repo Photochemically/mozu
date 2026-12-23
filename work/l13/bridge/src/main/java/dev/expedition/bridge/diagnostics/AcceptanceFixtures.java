@@ -180,6 +180,9 @@ public final class AcceptanceFixtures {
             }
         }
         for(var door:doors){
+            result.add(new Fixture("pumpkin_"+door.tier,door,
+                    new DungeonCatalog.Choice(door.tier,ExternalSiteBatch.pumpkin()).pin(BUNDLED),256,
+                    "地狱南瓜 · "+door.tier+" 级，"+(door.tier==5?"真人触发爵士或领主，核对仆从与终态":"核对守卫和封存祭坛")));
             result.add(new Fixture("kayra_"+door.tier,door,
                     new DungeonCatalog.Choice(door.tier,KayraSite.spec()).pin(BUNDLED),512,
                     "凯拉要塞 · "+door.tier+" 级，核对跨层梯井、驻军、原笼和整栋回收"));

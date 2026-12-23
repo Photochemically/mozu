@@ -22,7 +22,7 @@ public abstract class PumpkinBreakMixin extends Block {
     private void expedition$pumpkinBreak(BlockState state,Level world,BlockPos pos,Player player,
             boolean harvest,FluidState fluid,CallbackInfoReturnable<Boolean> cir) {
         if(world instanceof ServerLevel level && PumpkinSummons.managed(level,pos,false))
-            cir.setReturnValue(PumpkinSummons.fire(level,pos,state,null,
+            cir.setReturnValue(PumpkinSummons.fire(level,pos,state,player,null,
                     ()->super.onDestroyedByPlayer(state,world,pos,player,harvest,fluid)));
     }
 }

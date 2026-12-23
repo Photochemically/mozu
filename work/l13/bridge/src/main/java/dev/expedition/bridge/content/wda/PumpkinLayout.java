@@ -18,6 +18,13 @@ record PumpkinLayout(BlockPos origin,Rotation rotation) implements BicLayout {
     @Override public PumpkinLayout move(int x,int y,int z){return new PumpkinLayout(origin.offset(x,y,z),rotation);}
     @Override public boolean matchesEntities(List<Spawn> actual){return actual.isEmpty();}
     BlockPos altar(){return block(2,1,2);}
+    // Global axes: the exit remains due east through every template rotation.
+    List<LargeEncounterSites.Sector> guards(){
+        var c=altar();
+        return List.of(-1,1).stream().map(side->new LargeEncounterSites.Sector(List.of(
+                c.offset(-9,0,side*7),c.offset(-4,0,side*11),
+                c.offset(2,0,side*12),c.offset(-13,0,side*11)))).toList();
+    }
     BlockBounds arena(){
         var p=altar();
         int r=PumpkinTrigger.ARENA_RADIUS;
@@ -35,7 +42,8 @@ record PumpkinLayout(BlockPos origin,Rotation rotation) implements BicLayout {
     @Override public BooleanSupplier survey(ServerLevel level,IslandPlan island,int exits) {
         var p=altar();
         if(!PumpkinTrigger.BLOCK.equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString())
-                || !level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK) || !level.getBlockState(p.above()).isAir())
+                || !level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK) || !level.getBlockState(p.above()).isAir()
+                || !level.getBlockState(p.above(2)).isAir())
             throw new IllegalStateException("Missing original infernal pumpkin");
         for(var candle:CANDLES) {
             var state=level.getBlockState(block(candle.x,1,candle.z));

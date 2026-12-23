@@ -117,7 +117,8 @@ public final class PumpkinFollowers {
                     && !level.getBlockCollisions(null,box).iterator().hasNext() && !level.containsAnyLiquid(box);
         }
         public boolean allowed(){
-            return clear(pos,type.getDimensions().makeBoundingBox(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5));
+            return PumpkinSite.affordable(portal,Kind.find(PumpkinPhases.id(type)))
+                    && clear(pos,type.getDimensions().makeBoundingBox(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5));
         }
         public boolean checkpoint(){return PumpkinPhases.checkpoint(level,portal);}
         public Result insert(Entry ticket) {

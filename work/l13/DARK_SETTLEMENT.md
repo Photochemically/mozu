@@ -20,7 +20,7 @@
 
 ## 地狱南瓜
 
-保留[祭坛与分支判定](EXTERNAL_STRUCTURES.md#pumpkin-altar)。仅处理隔离五级门中通过口袋、来源和登记身份核对的最终头部。骑手、身体和坐骑不结算。两条原生掉落表和奖品概率不变，不额外补发。Forge 掉落事件在死亡确认前到达时，先记录同一头部的物品 ID 和件数，写入 `PumpkinTrigger.RewardV1`。重复事件、记录失败时拒绝放行。已取消事件记为取消。旧记录没有这个字段时不追发。
+沿用[原祭坛分支判定](EXTERNAL_STRUCTURES.md#pumpkin-altar)。旧五级对照与[第十一批五级祭坛](PUMPKIN_SITE.md)只对通过口袋、来源和登记身份核对的最终头部结算。骑手、身体和坐骑不结算。两条原生掉落表和奖品概率不变，不额外补发。Forge 掉落事件在死亡确认前到达时，先记录同一头部的物品 ID 和件数，写入 `PumpkinTrigger.RewardV1`。重复事件、记录失败时拒绝放行。已取消事件记为取消。旧记录没有这个字段时不追发。
 
 快照 `pumpkinTrigger.rewardV1` 区分掉落观察、确认死亡和最终移除。只有同一头部已确认死亡，且死亡动画达到 20 刻并以 KILLED 移除才记击败。记录反映监听时的候选物品，后续事件取消、物品实体实际生成和玩家拾取仍需对照。零掉落规则、其他模组直接发奖及极端断电窗口不承诺补偿。
 
@@ -39,5 +39,5 @@
 只在开发标记的隔离世界，按[船队验收](FLEET.md#acceptance)共用一次重载。以上均为下一次验收准备。
 
 1. 先启用[分级试验包](loot-budget/tiers/pilot-pack/pack.mcmeta)。用 `/expedition test entrance site_dark_2 ~ ~ ~4` 和另一个位置的 `site_dark_5`。首次进入未开箱时导出单门快照，运行 `node fleet-check.cjs 终态生成报告.json 首开前.json`。核楼梯、笼、桶、酿造台、五级转阶段。开箱后和重载后各导一次，运行 `node site-loot-check.cjs 首开前.json 开箱后.json 重载后.json`。缺箱记录为待查。
-2. 两处 `bic_pumpkin_v` 分别手挖和使用原转化药剂。核对中间形态没有提前完成，终态移除后拾取并记数。使用 `/expedition audit snapshot <实例UUID>`，重载后重复导出。运行 `node dark-check.cjs pumpkin 最终移除后.json 重载后.json`。如有其他模组更改掉落，单独对照事件、实际物品和击败记录。
+2. 按[三扇门合测](PUMPKIN_SITE.md#acceptance)使用一次四级和两次五级的新祭坛。旧 `bic_pumpkin_v` 可作原行为对照。核对中间形态没有提前完成，终态移除后拾取并记数。使用 `/expedition audit snapshot <实例UUID>`，重载后重复导出。运行 `node dark-check.cjs pumpkin 最终移除后.json 重载后.json`。如有其他模组更改掉落，单独对照事件、实际物品和击败记录。
 3. 在前往未开箱的自然铸造厂前，用 `/expedition test building auto survey foundry` 只读试算，另一次独立样本才用 `/expedition test building auto settle confirm foundry`。查看 `/expedition test building auto status`，登记完再开箱。用无参数的 `/expedition audit snapshot` 导出，运行 `node dark-check.cjs foundry 全局.json`。核对多箱份额、卸载、相反开箱顺序及重载，不把调查结果视为真实扣减。未知拼片、过大范围或证据不足时保留原状。

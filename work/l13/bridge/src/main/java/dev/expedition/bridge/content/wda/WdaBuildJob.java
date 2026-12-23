@@ -620,6 +620,7 @@ final class WdaBuildJob {
             var spec=portal.selection().content();
             var layout=this.plan.perimeterLayout();
             var sectors=kayra!=null?kayra.layout.groups:explicitSites ? LargeEncounterSites.explicit(layout,spec.encounterSites())
+                    : layout instanceof PumpkinLayout shrine && PumpkinSite.selected(spec) ? shrine.guards()
                     : ExternalSiteBatch.candidate(spec) ? LargeEncounterSites.external(this.plan.island())
                     : LargeEncounterSites.forLayout(layout,budgetConfig);
             boolean asylum=this.plan.plague()!=null && budgetConfig.role("elite")!=null

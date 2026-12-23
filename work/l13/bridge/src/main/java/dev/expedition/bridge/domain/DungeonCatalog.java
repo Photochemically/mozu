@@ -45,7 +45,8 @@ public final class DungeonCatalog {
         this(enabled,entries,unstableWeights,respawnRoster,themes,mechanics,false);
     }
 
-    private final boolean externalSites,towers,hounds,fleet,dark;
+    private final boolean externalSites,towers,hounds,fleet,dark,pumpkin;
+    public boolean routesPumpkin(){return enabled&&pumpkin;}
     public boolean routesDark(){return enabled&&dark;}
     public boolean routesFleet(){return enabled&&fleet;}
     public boolean routesHounds(){return enabled&&hounds;}
@@ -68,7 +69,8 @@ public final class DungeonCatalog {
         if(!fields&&!edition.isEmpty())throw new IllegalArgumentException("Unknown field edition");
         this.enabled=enabled;
         this.externalSites=version!=null;
-        boolean keep=ExternalSiteBatch.VERSION_10.equals(version);
+        pumpkin=ExternalSiteBatch.VERSION_11.equals(version);
+        boolean keep=pumpkin||ExternalSiteBatch.VERSION_10.equals(version);
         boolean airships=keep||ExternalSiteBatch.VERSION_9.equals(version);
         boolean aviary=airships||ExternalSiteBatch.VERSION_8.equals(version);
         boolean mining=aviary||ExternalSiteBatch.VERSION_7.equals(version);
@@ -87,6 +89,7 @@ public final class DungeonCatalog {
         if(aviary)expanded=ExternalSiteBatch.withAviary(expanded);
         if(airships)expanded=ExternalSiteBatch.withAirships(expanded);
         if(keep)expanded=ExternalSiteBatch.withKeep(expanded);
+        if(pumpkin)expanded=ExternalSiteBatch.withPumpkin(expanded);
         for(var entry:expanded)if(KayraSite.target(entry.target())&&!KayraSite.selected(entry))
             throw new IllegalArgumentException("Unverified keep layout");
         this.entries=expanded.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();

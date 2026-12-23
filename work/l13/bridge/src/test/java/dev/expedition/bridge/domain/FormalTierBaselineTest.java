@@ -73,6 +73,67 @@ class FormalTierBaselineTest {
         return new Loaded(enabled,unstable,entries);
     }
 
+    private static Set<String> bundledStarts(String file) throws Exception {
+        var ids=new TreeSet<String>();
+        try(var jar=new java.util.jar.JarFile(file)){
+            for(var entry:jar.stream().filter(e->e.getName().matches("data/[^/]+/worldgen/structure_set/.+\\.json")).toList()){
+                try(var reader=new InputStreamReader(jar.getInputStream(entry),StandardCharsets.UTF_8)){
+                    for(var row:JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("structures"))
+                        assertTrue(ids.add(row.getAsJsonObject().get("structure").getAsString()));
+                }
+            }
+        }
+        return ids;
+    }
+
+    @Test void elevenCoversTheRealStartsAndRetainsOnlyTheIntendedFarm() throws Exception {
+        var bic=System.getenv("MOZU_BIC_JAR");
+        var apo=System.getenv("MOZU_APO_JAR");
+        var ie=System.getenv("MOZU_IE_JAR");
+        org.junit.jupiter.api.Assumptions.assumeTrue(bic!=null && apo!=null && ie!=null);
+        var base=load();
+        var pool=new DungeonCatalog(true,base.entries().values(),base.unstable(),InstanceRespawnRoster.defaults(),
+                Map.of(),FieldEditionTest.MECHANICS,ExternalSiteBatch.VERSION_11,FieldEdition.VERSION);
+        var wda=bundledStarts("libs/DungeonsArise-1.20.x-2.1.58-release.jar");
+        assertEquals(37,wda.size());
+        for(String id:wda){
+            assertTrue(pool.includesWda(id),id);
+            assertTrue(NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.OVERWORLD,"dungeons_arise",
+                    id.substring(id.indexOf(':')+1),pool));
+            assertEquals(1,pool.entries().stream().filter(s->s.target().equals(id)).count());
+        }
+        var all=bundledStarts(bic);
+        assertEquals(31,all.size());
+        all.addAll(bundledStarts(apo));
+        assertEquals(35,all.size());
+        int graves=0;
+        var groups=EnumSet.noneOf(TowerRoutes.class);
+        for(var id:all){
+            var key=id.split(":");
+            var route=TowerRoutes.find(SourceDimensions.OVERWORLD,id);
+            if(FieldTemplates.grave(SourceDimensions.OVERWORLD,key[0],key[1])){
+                graves++;assertNull(route);continue;
+            }
+            if(id.equals("born_in_chaos_v1:farm")){assertNull(route);continue;}
+            assertNotNull(route,id);groups.add(route);
+            assertEquals(1,pool.entries().stream().filter(s->s.target().equals(route.destination.target())).count());
+        }
+        assertEquals(19,graves);
+        assertEquals(EnumSet.allOf(TowerRoutes.class),groups);
+        try(var jar=new java.util.jar.JarFile(ie)){
+            String prefix="data/immersiveengineering/structures/";
+            var houses=jar.stream().map(java.util.jar.JarEntry::getName)
+                    .filter(s->s.startsWith(prefix+"village/houses/") && s.endsWith(".nbt")).toList();
+            assertEquals(25,houses.size());
+            for(String house:houses)assertTrue(dev.expedition.bridge.worldgen.CareerPiece.matches(
+                    "immersiveengineering",house.substring(prefix.length(),house.length()-4)),house);
+        }
+        for(int seed=0;seed<512;seed++){
+            var cherry=pool.select(PortalKind.EXPLORATION,1,seed);
+            assertTrue(cherry.hasHouse() && FieldEdition.CHERRY.contains(cherry.content().target()));
+        }
+    }
+
     @Test void firstExternalBatchPreservesEveryClassShareAndDoesNotDuplicateTickets() throws Exception {
         verifyBatch(false,34,210);
     }
@@ -90,6 +151,7 @@ class FormalTierBaselineTest {
         verifyBatch(true,46,1140);
         verifyBatch(true,49,1140);
         verifyBatch(true,50,7980);
+        verifyBatch(true,51,7980);
     }
     private void verifyBatch(boolean traps,int total,int scale) throws Exception {
         var base=load();
@@ -99,15 +161,17 @@ class FormalTierBaselineTest {
         var themes=dev.expedition.bridge.content.ExclusivePools.read(JsonParser.parseString(
                 java.nio.file.Files.readString(dir.resolve("settings.json"))).getAsJsonObject());
         String version=total==50?ExternalSiteBatch.VERSION_10:total==49?ExternalSiteBatch.VERSION_9:total==46?ExternalSiteBatch.VERSION_8:total==45?ExternalSiteBatch.VERSION_7:total==44?ExternalSiteBatch.VERSION_6:total==43?ExternalSiteBatch.VERSION_5:total==42?ExternalSiteBatch.VERSION_4:total==38?ExternalSiteBatch.VERSION_3:traps?ExternalSiteBatch.VERSION_2:ExternalSiteBatch.VERSION;
+        if(total==51)version=ExternalSiteBatch.VERSION_11;
         var pool=new DungeonCatalog(true,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,version);
+        assertEquals(total==51,pool.routesPumpkin());
         assertEquals(traps,pool.routesTrappedTowers());
         assertEquals(total>=38,pool.routesHounds());
         assertEquals(total>=42,pool.routesFleet());
         assertEquals(total>=43,pool.routesDark());
         assertEquals(total>=44,pool.includesWda(FoundryBudget.START));
         assertEquals(total>=46,pool.includesWda(AviarySite.TARGET));
-        assertEquals(total==50,pool.includesWda(KayraSite.TARGET));
-        assertEquals(total==50,NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.OVERWORLD,"dungeons_arise","keep_kayra",pool));
+        assertEquals(total>=50,pool.includesWda(KayraSite.TARGET));
+        assertEquals(total>=50,NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.OVERWORLD,"dungeons_arise","keep_kayra",pool));
         for(var ship:SkySite.values())assertEquals(total>=49,pool.includesWda(ship.target));
         assertFalse(NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.END,"dungeons_arise","aviary",pool));
         assertEquals(total>=45,pool.includesWda(MiningSite.TARGET));
@@ -119,7 +183,7 @@ class FormalTierBaselineTest {
         assertTrue(pool.routesExternalSites());
         assertEquals(total,pool.entries().size());
         assertEquals(total,pool.entries().stream().map(DungeonSpec::target).distinct().count());
-        assertEquals(Math.min(43,total)-31,pool.entries().stream().filter(ExternalSiteBatch::candidate).count());
+        assertEquals(Math.min(43,total)-31+(total==51?1:0),pool.entries().stream().filter(ExternalSiteBatch::candidate).count());
         assertFalse(new DungeonCatalog(false,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,true).routesExternalSites());
         Collections.reverse(initial);
         var again=new DungeonCatalog(true,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,version);

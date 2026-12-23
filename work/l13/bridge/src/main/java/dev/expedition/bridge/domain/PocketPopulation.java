@@ -20,7 +20,7 @@ public final class PocketPopulation {
     private final Map<ResourceLocation,Integer> types=new HashMap<>();
     private final Set<UUID> summons=new HashSet<>();
 
-    public enum Vote { UNCONFIGURED, ROSTER, PRIOR_DENIAL, NATIVE_PREDICATE, WEIGHT, TOTAL_CAP, TYPE_CAP, SUMMON_CAP, ALLOW }
+    public enum Vote { UNCONFIGURED, ROSTER, PRIOR_DENIAL, NATIVE_PREDICATE, WEIGHT, TOTAL_CAP, TYPE_CAP, SUMMON_CAP, ALTAR, ALLOW }
     public record Count(int total,int type,int summons) {}
     public static boolean managedChild(ResourceLocation id) {
         // Excludes the phase replacement, which inherits the existing boss's slot.

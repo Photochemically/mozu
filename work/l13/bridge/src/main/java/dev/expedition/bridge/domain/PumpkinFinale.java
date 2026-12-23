@@ -19,6 +19,10 @@ public final class PumpkinFinale {
         };
     }
     public static boolean completed(PortalRecord portal) {
+        // A one-use gate may be closed after victory. Its final receipt is still final.
+        if(PumpkinSite.selected(portal) && (portal.phase()==PortalRecord.Phase.CLOSING
+                || portal.phase()==PortalRecord.Phase.CLOSED))
+            return portal.defeatedBosses().stream().anyMatch(id->PumpkinSite.matchesDeath(portal,id));
         var chain=chain(portal);
         return chain!=null && chain.acceptedDeath()!=null
                 && portal.defeatedBosses().contains(encounter(portal.pumpkin().claim().branch()));

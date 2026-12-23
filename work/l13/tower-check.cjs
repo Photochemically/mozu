@@ -27,14 +27,16 @@ function check(report, id, home, here) {
   const data = report.towerRouting
   const pending = reason => ({ status: 'INCOMPLETE', reason })
   if (!data || data.mode === 'OFF') return pending('未启用本次分流')
-  const catalog = ['CATALOG','CATALOG_V2','CATALOG_V3','CATALOG_V4','CATALOG_V5'].includes(data.mode)
+  const batchIndex = ['CATALOG','CATALOG_V2','CATALOG_V3','CATALOG_V4','CATALOG_V5','CATALOG_V11'].indexOf(data.mode)
+  const catalog = batchIndex >= 0
   assert.ok((catalog||['REDIRECT', 'OBSERVE', 'REDIRECT_SITES', 'OBSERVE_SITES'].includes(data.mode)) && typeof data.expired === 'boolean')
   if (data.expired) return pending('数据包已重载，需重启存档')
   const batch = ['bic_caravan_i','apo_leaf_iv','apo_spruce_iv']
-  if (catalog && data.mode!=='CATALOG') batch.push('apo_main_iv','apo_sand_iv','bic_firewell_iv')
-  if (['CATALOG_V3','CATALOG_V4','CATALOG_V5'].includes(data.mode)) batch.push('bic_hounds_iii')
-  if (['CATALOG_V4','CATALOG_V5'].includes(data.mode)) batch.push('bic_lookout_iv')
-  if (data.mode==='CATALOG_V5') batch.push('bic_dark_tower_v')
+  if (batchIndex >= 1) batch.push('apo_main_iv','apo_sand_iv','bic_firewell_iv')
+  if (batchIndex >= 2) batch.push('bic_hounds_iii')
+  if (batchIndex >= 3) batch.push('bic_lookout_iv')
+  if (batchIndex >= 4) batch.push('bic_dark_tower_v')
+  if (batchIndex >= 5) batch.push('bic_pumpkin_v')
   if (!wda && catalog && !batch.includes(known.get(id)[0]))
     return pending('该建筑未纳入当前五级批次')
   if (['REDIRECT', 'OBSERVE'].includes(data.mode) && !legacy.has(id))

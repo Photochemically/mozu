@@ -2,6 +2,7 @@
 // Audit proposals and building reservations only. Neither a grant nor a client pickup is inferred.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {parse}=require('./field-check.cjs');
+const site=require('./pumpkin-check.cjs');
 function current(r){
   assert.ok(r.reportSchema===2&&r.runtimeAcceptancePassed===false&&r.source==='current_server_memory');
   assert.ok(r.ledgerLoadId&&Number.isSafeInteger(r.gameTime));
@@ -15,7 +16,17 @@ function pumpkin(reports){
     const p=r.portals[0],a=p.pumpkinTrigger;
     assert.ok(r.scope===p.id&&p.phase==='READY'&&p.effectiveTier===5);
     assert.equal(p.structure,'born_in_chaos_v1:infernal_pumpkin');
-    assert.equal(p.selection.id,'expedition_bridge:acceptance/bic_pumpkin_v');
+    let followers;
+    if(p.selection.id===site.ID){
+      site.inspect(r);
+      followers=a.minions.members.map(({state,...x})=>x);
+      if(i){
+        const before=reports[0].portals[0].pumpkinTrigger.minions;
+        assert.ok(before&&before.members.length===followers.length);
+        for(const [j,m] of before.members.entries())
+          if(m.state!=='ACTIVE')assert.equal(a.minions.members[j].state,m.state,'已退场仆从状态变化');
+      }
+    }else assert.equal(p.selection.id,'expedition_bridge:acceptance/bic_pumpkin_v');
     assert.equal(p.destination.dimension,'dimdoors:dungeon_pockets');
     assert.ok(a.state==='JOINED'&&['SIR','LORD'].includes(a.branch));
     const family=a.branch.toLowerCase(),id='bic_pumpkin_'+family;
@@ -34,7 +45,7 @@ function pumpkin(reports){
     assert.ok(reward.proposedItems&&typeof reward.proposedItems==='object'&&!Array.isArray(reward.proposedItems));
     for(const [key,n] of Object.entries(reward.proposedItems))
       assert.ok(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(key)&&Number.isSafeInteger(n)&&n>0);
-    const pair=[r.scope,p.seedExact,p.destination,a.source,a.rootUuid,a.stageAdmissions,reward];
+    const pair=[r.scope,p.selection.id,p.seedExact,p.destination,a.source,a.branch,a.rootUuid,a.stageAdmissions,followers,reward];
     if(i)assert.deepEqual(pair,identity,'首领、来源或掉落观察已改变');
     else {identity=pair;first=reward;}
   }

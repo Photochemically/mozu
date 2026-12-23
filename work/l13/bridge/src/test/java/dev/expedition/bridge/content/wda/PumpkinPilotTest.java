@@ -43,6 +43,8 @@ class PumpkinPilotTest {
     @Test void realTemplateHasOneAltarAndEightLitCandleGroups() throws Exception {
         try(var jar=source()) {
             var pins=BicResources.forPilot(PUMPKIN);
+            for(var head:BicResources.HEADS.entrySet())
+                checked(jar,"born_in_chaos_v1/loot_tables/entities/"+head.getKey()+".json",head.getValue());
             checked(jar,"born_in_chaos_v1/worldgen/structure/infernal_pumpkin.json",pins.structureSha());
             checked(jar,"born_in_chaos_v1/worldgen/template_pool/infernal_pumpkin.json",pins.poolSha());
             var bytes=checked(jar,"born_in_chaos_v1/structures/pumkin_evil.nbt",pins.templateSha());
@@ -85,6 +87,14 @@ class PumpkinPilotTest {
             assertEquals(49,island.coreMaxX()-island.coreMinX()+1);
             assertEquals(layout.altar().getX()+19,island.entryX());
             assertEquals(layout.altar().getZ(),island.entryZ());
+            var guards=layout.guards().stream().flatMap(g->g.feet().stream()).toList();
+            assertEquals(8,new HashSet<>(guards).size());
+            for(var foot:guards){
+                assertEquals(island.entryY(),foot.getY());
+                assertTrue(layout.arena().contains(foot.getX(),foot.getY(),foot.getZ()));
+                assertTrue(Math.abs(foot.getZ()-island.entryZ())>=7);
+                assertTrue(foot.distSqr(new BlockPos(island.entryX(),island.entryY(),island.entryZ()))>=144);
+            }
             var fixture=AcceptanceFixtures.all().stream().filter(f->f.id().equals(PUMPKIN.gate)).findFirst().orElseThrow();
             var p=fixture.record(new PortalRecord.Site("minecraft:overworld",0,72,8),AcceptanceFixtures.DEFAULT_SEED);
             String dim="dimdoors:dungeon_pockets";

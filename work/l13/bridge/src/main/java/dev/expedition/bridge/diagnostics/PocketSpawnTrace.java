@@ -10,7 +10,7 @@ import dev.expedition.bridge.domain.PocketPopulation.Vote;
 /** Terminal results are exclusive. Predicate and roster votes remain independent evidence. */
 final class PocketSpawnTrace {
     enum Outcome {
-        BEFORE_PLACEMENT, NATIVE_PREDICATE, ROSTER, WEIGHT, TOTAL_CAP, TYPE_CAP, OTHER_PLACEMENT_DENIAL,
+        BEFORE_PLACEMENT, NATIVE_PREDICATE, ROSTER, WEIGHT, TOTAL_CAP, TYPE_CAP, ALTAR, OTHER_PLACEMENT_DENIAL,
         AFTER_PLACEMENT, BEFORE_POSITION, POSITION_RULES, OTHER_POSITION_DENIAL,
         FINALIZE_CANCELLED, JOIN_CANCELLED, ADD_FAILED, ADD_UNCONFIRMED, ADDED_OUTSIDE, SPAWNED
     }
@@ -39,6 +39,7 @@ final class PocketSpawnTrace {
                 case PRIOR_DENIAL -> Outcome.OTHER_PLACEMENT_DENIAL;
                 case NATIVE_PREDICATE -> Outcome.NATIVE_PREDICATE;
                 case WEIGHT -> Outcome.WEIGHT;
+                case ALTAR -> Outcome.ALTAR;
                 case TOTAL_CAP -> Outcome.TOTAL_CAP;
                 case TYPE_CAP -> Outcome.TYPE_CAP;
                 default -> failedTypeCheck(true,predicate,finalVote,roster);

@@ -34,6 +34,9 @@ public final class PumpkinTrigger {
     private Claim claim;
     private PumpkinChain chain;
     private State state;
+    // Derived from the pinned tier on every bind, including a save reload.
+    private boolean sealed;
+    void seal(){sealed=true;}
 
     public PumpkinTrigger(PortalRecord.Site site,int pocket,State state,Claim claim) {
         this(site,pocket,state,claim,java.util.List.of());
@@ -58,7 +61,7 @@ public final class PumpkinTrigger {
     private static final DungeonSpec PILOT_SPEC=BicPilot.PUMPKIN.spec();
 
     public static boolean pilot(PortalRecord portal) {
-        return portal!=null && portal.kind()==PortalKind.EXPLORATION && portal.selection()!=null
+        return PumpkinSite.selected(portal) || portal!=null && portal.kind()==PortalKind.EXPLORATION && portal.selection()!=null
                 && portal.effectiveTier()==BicPilot.PUMPKIN.tier && PILOT_SPEC.equals(portal.selection().content());
     }
 
@@ -72,6 +75,7 @@ public final class PumpkinTrigger {
 
     /** A copied or spent S block can still be mined without invoking its summon procedure. */
     public Use use(PortalRecord.Site at,Branch branch,boolean peaceful,boolean defeated) {
+        if(sealed && site.equals(at))return Use.DENY;
         if(!site.equals(at) || state==State.JOINED || defeated)
             return branch==Branch.SIR?Use.MINE_ONLY:Use.DENY;
         return state==State.ARMED && !peaceful ? Use.SUMMON:Use.DENY;
@@ -107,7 +111,7 @@ public final class PumpkinTrigger {
     }
 
     public Result attempt(PortalRecord.Site at,Branch branch,Attempt action) {
-        if(state!=State.ARMED || !site.equals(at))return Result.DENIED;
+        if(sealed || state!=State.ARMED || !site.equals(at))return Result.DENIED;
         claim=new Claim(branch,UUID.randomUUID());
         state=State.CLAIMED;
         // Record the chosen branch and root UUID before ANY removal or entity callback.

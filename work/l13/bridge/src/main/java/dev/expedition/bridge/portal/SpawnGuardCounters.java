@@ -50,7 +50,7 @@ public final class SpawnGuardCounters {
         json.addProperty("limboRosterDenied", LIMBO_ROSTER_DENIED.get());
         json.addProperty("limboRosterAllowed", LIMBO_ROSTER_ALLOWED.get());
         var limits=new JsonObject();
-        for(var vote:new Vote[]{Vote.WEIGHT,Vote.TYPE_CAP,Vote.TOTAL_CAP})
+        for(var vote:new Vote[]{Vote.WEIGHT,Vote.TYPE_CAP,Vote.TOTAL_CAP,Vote.ALTAR})
             limits.addProperty(vote.name(),throttled.get(vote).get());
         json.add("pocketThrottled",limits);
         var children=new JsonObject();

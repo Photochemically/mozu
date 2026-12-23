@@ -83,6 +83,24 @@ class TowerTrialTest {
         assertEquals(1,trial.snapshot().getAsJsonObject("sources").getAsJsonObject(FOREST).get("validStarts").getAsInt());
     }
 
+    @Test void eleventhCatalogCoversFifteenVerifiedStartsAndRetainsTheFarm(){
+        var trial=new TowerTrial(TowerTrial.Mode.CATALOG_V11,EnumSet.allOf(TowerRoutes.class));
+        var partial=new TowerTrial(TowerTrial.Mode.CATALOG_V11,EnumSet.complementOf(EnumSet.of(PUMPKIN)));
+        assertTrue(trial.pumpkinCatalog()&&trial.darkCatalog()&&trial.fleetCatalog()&&trial.houndCatalog()&&trial.trappedCatalog());
+        assertFalse(trial.beforeWrite(OVERWORLD,"born_in_chaos_v1:farm",0,0));
+        int n=0;
+        for(var route:TowerRoutes.values())for(String id:route.sources){
+            assertTrue(trial.beforeWrite(OVERWORLD,id,0,0));
+            assertEquals(route!=PUMPKIN,partial.beforeWrite(OVERWORLD,id,0,0));
+            assertFalse(trial.beforeWrite(SourceDimensions.NETHER,id,0,0));
+            assertFalse(trial.beforeWrite(SourceDimensions.END,id,0,0));
+            assertNull(trial.deniedRoute(OVERWORLD,id));
+            n++;
+        }
+        assertEquals(15,n);
+        trial.expire();
+        assertFalse(trial.beforeWrite(OVERWORLD,PUMPKIN.destination.target(),0,0));
+    }
     @Test void fifthCatalogRedirectsTheThreeDarkStartsButNotTheAltar(){
         var full=new TowerTrial(TowerTrial.Mode.CATALOG_V5,EnumSet.allOf(TowerRoutes.class));
         var missing=new TowerTrial(TowerTrial.Mode.CATALOG_V5,Set.of());

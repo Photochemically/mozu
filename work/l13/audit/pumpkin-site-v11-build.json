@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-24",
+  "base": "49199cc6efc33594dceb71bb46de0bda4a7fbffe",
+  "scope": "Optional external_sites_v11, tiered infernal altar, follower accounting, exact interaction protection, structure routing and offline report checks.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release",
+  "tasks": [
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting"
+  ],
+  "java": {
+    "classes": 292,
+    "tests": 1804,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mixins": {
+    "cages": {
+      "named": {
+        "targets": 4,
+        "links": 10
+      },
+      "srg": {
+        "targets": 9,
+        "links": 19
+      }
+    },
+    "elixir": {
+      "namedControl": 1,
+      "srg": 1
+    },
+    "followers": {
+      "targets": 6,
+      "calls": 17,
+      "controls": 2
+    },
+    "p3Srg": {
+      "targets": 10,
+      "calls": 17
+    }
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs"
+    ],
+    "tests": 239,
+    "pass": 239,
+    "failed": 0,
+    "skipped": 0,
+    "rerunAfterRoutingUpdate": {
+      "file": "tower-check.test.cjs",
+      "pass": 11
+    }
+  },
+  "jar": {
+    "bytes": 3244375,
+    "sha256": "d14b98aba9b1bd97cc4f681553cbbab3e5200b625113ed9ab280b85022132239"
+  },
+  "coverage": {
+    "catalog": 51,
+    "bySize": [
+      20,
+      19,
+      5,
+      7
+    ],
+    "ticketsPerTier": 798000,
+    "structureSetIds": {
+      "wda": 37,
+      "bic": 31,
+      "apotheosis": 4
+    },
+    "externalStarts": 15,
+    "externalTargets": 10,
+    "graveSites": 19,
+    "overworldFarmRetained": true,
+    "careerHouseVariants": 25
+  },
+  "dryRun": {
+    "seeds": [
+      0,
+      4095
+    ],
+    "positions": 8,
+    "retainedHostiles": 0,
+    "source": "EncounterBudget.select using the bundled registry. No terrain or placement.",
+    "tiers": {
+      "II": {
+        "planned": 12288,
+        "mechanicPoints": 0,
+        "used": 12288
+      },
+      "III": {
+        "planned": 20480,
+        "mechanicPoints": 0,
+        "used": 28408
+      },
+      "IV": {
+        "planned": 16849,
+        "mechanicPoints": 15193,
+        "used": 49146,
+        "oneElite": 4096
+      },
+      "V": {
+        "planned": 17076,
+        "mechanicPoints": 16531,
+        "used": 57329,
+        "oneElite": 1597,
+        "twoElites": 2499
+      }
+    },
+    "syntheticChecks": "Five Java build and audit pairs with simulated altar columns and placements. Both branches with simulated admissions, one follower and a proposed drop passed the Java-to-Node terminal reload comparison. No game run or pickup evidence."
+  },
+  "pending": [
+    "IV seal and wave safety",
+    "V hand and elixir interactions, concurrent claims, both live splits, drops and save reload",
+    "New chunk routing and other pending field retests"
+  ]
+}

@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-24 [地狱南瓜分级与建筑覆盖](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并。旧工程门不能代替新目录的祭坛验收。未安装，未启用正式生成。
+
 2026-12-23 [七图实机与集中修复](PROGRESS.md#seven-field-20261223)已收尾。六图能返回，鸟舍生成失败。修复版只做了离线回归。下轮按[复查清单](work/l13/SEVEN_FIELD.md#recheck)共用一次读档。开发接力见 [NEXT_TASK](NEXT_TASK.md)。
 
 2026-12-23 [黑暗塔、地狱南瓜](PROGRESS.md#dark-v5-20261223)与[瞭望塔和水面船队](PROGRESS.md#fleet-v4-20261223)仍待[隔离合测](work/l13/DARK_SETTLEMENT.md#下轮低频合测)。正式池与自然入口保持关闭。

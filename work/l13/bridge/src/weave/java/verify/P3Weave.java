@@ -122,8 +122,11 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         verifyFollowers(provider,tx,env,bic,named,isolation);
         int total=0;
         checks.put(bic+"procedures.StimulatingsurgePriNalozhieniiEffiektaProcedure",Map.of("execute","caravanSurge"));
+        checks.put(bic+"item.TransmutingElixirItem",Map.of(named?"useOn":"m_6225_","pumpkinItem"));
         for(var item:checks.entrySet()){
             var cls=provider.getClassNode(item.getKey(),false);
+            if(named && item.getKey().endsWith(".TransmutingElixirItem"))
+                for(var m:cls.methods)if(m.name.equals("m_6225_"))m.name="useOn";
             // Rename just the target on a fresh copy of the pinned mod class for the named control.
             if(named && item.getKey().endsWith(".FirelightDeathTimeIsReachedProcedure")) {
                 int writes=0;
@@ -166,6 +169,9 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             } else if(item.getKey().endsWith(".StimulatingsurgePriNalozhieniiEffiektaProcedure")) {
                 requireOrder(cls,"execute","expedition$caravanSurge","m_7292_");
                 requireOrder(cls,"expedition$caravanSurge","intercept","cancel");
+            } else if(item.getKey().endsWith(".TransmutingElixirItem")) {
+                requireOrder(cls,named?"useOn":"m_6225_","expedition$pumpkinItem","execute");
+                requireOrder(cls,"expedition$pumpkinItem","useElixir","setReturnValue");
             } else if(item.getKey().endsWith(".InfernalEvilPumpkinSBlock")) {
                 requireOrder(cls,"onDestroyedByPlayer","expedition$pumpkinBreak","onDestroyedByPlayer","execute");
                 requireOrder(cls,"expedition$pumpkinBreak","managed","fire","setReturnValue");

@@ -24,7 +24,8 @@ import org.dimdev.dimdoors.world.level.registry.DimensionalRegistry;
 public final class ManagedDoorProtection {
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void breakBlock(BlockEvent.BreakEvent event) {
-        if(event.getLevel() instanceof ServerLevel level && protectedAt(level,event.getPos())) event.setCanceled(true);
+        if(event.getLevel() instanceof ServerLevel level && protectedAt(level,event.getPos())
+                && !PumpkinSummons.canBreak(level,event.getPos(),event.getPlayer(),event.getState()))event.setCanceled(true);
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void explosion(ExplosionEvent.Detonate event) {
@@ -114,7 +115,8 @@ public final class ManagedDoorProtection {
             var pocket=DimensionalRegistry.getPocketDirectory(ModDimensions.DUNGEON).getPocketAt(pos);
             if(pocket!=null && pocket.hasAddon(PocketIdentity.ID)) {
                 PocketIdentity identity=pocket.getAddon(PocketIdentity.ID);owner=data.get(identity.portalId());
-                if(owner!=null && owner.isProtectedBlock(site(level,pos)))return true;
+                if(owner!=null && (owner.isProtectedBlock(site(level,pos)) || owner.pumpkin()!=null
+                        && dev.expedition.bridge.domain.PumpkinSite.protectedCell(owner,site(level,pos))))return true;
             }
         }
         for(int dy=-1;dy<=1;dy++) {

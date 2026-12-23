@@ -1,11 +1,11 @@
 # 下一任务 · 主世界建筑分流与低频合测
 
-2026-12-23 [七图合测](work/l13/SEVEN_FIELD.md)已收尾。隔离实例使用 `9bc70a9`，本次修复版未安装。保留测试世界及其 512 格高度包、分级包和鸟舍失败现场。正式池和自然入口保持关闭，当前无需重开游戏。
+2026-12-24 [第十一批南瓜](work/l13/PUMPKIN_SITE.md)和[七图修复](work/l13/SEVEN_FIELD.md)均未安装。隔离实例上轮使用 `9bc70a9`。保留测试世界及其 512 格高度包、分级包和鸟舍失败现场。正式池和自然入口保持关闭，当前无需重开游戏。
 
 ## 下一开发项
 
 1. [下轮合测](work/l13/SEVEN_FIELD.md#recheck)以新鸟舍、新凯拉、原矿井和原铸造厂为主。查南瓜、挂画、击败登记、遮挡箱、弯轨、原泊位和前五箱出货。原存档已正常关服，六图账本一致，全部快照仍共用一次读档。集中保存并退到标题画面一次，再进同一世界核对读档编号、标记和高处区块。三船复用原门。择机补凯拉二级、18 处未确认箱位及同种子耗时，不重置旧门。
-2. [储备图](work/l13/structure-review/RESERVE.md)的十个 WDA 起点均有可选实现，仍有未测项目。后续开发优先补地狱南瓜分级生态与祭坛安全，继续保留主世界来源。按[低频合测](work/l13/DARK_SETTLEMENT.md#下轮低频合测)核实两条原生死亡掉落和残留实体，与[船队](work/l13/FLEET.md#acceptance)、[职业箱、整墓、驻军](work/l13/FIELD_EDITION.md#下轮低频合测)、[猎犬丘](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)按需共用重载。当前不开游戏，不更换隔离实例。
+2. [储备图](work/l13/structure-review/RESERVE.md)的十个 WDA 起点均有可选实现。[祭坛合测](work/l13/PUMPKIN_SITE.md#acceptance)优先一扇 `pumpkin_4` 和两扇不同的 `pumpkin_5`。验证封存、真人选择、两条首领链、仆从、掉落、重载和残留。与[黑暗塔](work/l13/DARK_SETTLEMENT.md#下轮低频合测)、[船队](work/l13/FLEET.md#acceptance)、[职业箱、整墓、驻军](work/l13/FIELD_EDITION.md#下轮低频合测)及[猎犬丘](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)按需共用重载。后续开发优先检查多人同时触发、分支中断和已付款仆从重入，再做正式分流前的隔离整包对照。未验收前不启用正式开关。
 3. 后续合测用 [扩展对照门](work/l13/ACCEPTANCE_FIXTURES.md#sites-v1)抽测 `site_caravan_4`、`site_main_2` 和 `site_firewell_3`。预先核对分级包，首次进入、开完原箱、重载再开各导出一次，执行 [site-loot-check](work/l13/site-loot-check.cjs)。另看小丑有效强化数、展示框与机关、暗箱可达和三处 WDA 工作站认领与补货。按[分流对照](work/l13/EXTERNAL_STRUCTURES.md#同种子复现)用新建的同种子 `mozu_survival` 隔离副本复查[第二处楼顶线索](work/l12/README.md#skyline-test)。比较结构引用、实际屋面、选址结果及对应口袋的加载和战利品。旧区块保留原建筑与安全拒绝。避免用删除注册、跳过安全检查或强放门解决冲突。新生成布局可能变化，原坐标不保证仍有八层楼。
 4. [B4 分级和成长试验](work/l13/loot-budget/CLOSEOUT.md)另用新实例。外部首开验收只需分级包，成长保底另验。此次营地未启用对应数据包，隔离客户端预检缺钢织星线注册及贴图。下轮合测前按清单复核并准备，保留本次原箱对照。
 

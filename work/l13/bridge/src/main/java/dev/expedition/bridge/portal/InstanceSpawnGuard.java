@@ -1,5 +1,7 @@
 package dev.expedition.bridge.portal;
 
+import dev.expedition.bridge.domain.PumpkinSite;
+
 import com.mojang.logging.LogUtils;
 import com.google.gson.JsonObject;
 import dev.expedition.bridge.content.DungeonCatalogLoader;
@@ -69,10 +71,12 @@ public final class InstanceSpawnGuard {
             double rate=Double.NaN;
             Vote vote;
             // Preserve a prior veto and do not run a population query on invalid light/terrain.
-            if(!filters)vote=Vote.UNCONFIGURED;
+            boolean reserved=PumpkinSite.reserveSpawn(owner,pos.getX(),pos.getZ());
+            if(!filters && !reserved)vote=Vote.UNCONFIGURED;
             else if(event.getResult()==Event.Result.DENY)vote=Vote.PRIOR_DENIAL;
             else if(!event.getDefaultResult() && event.getResult()!=Event.Result.ALLOW)vote=Vote.NATIVE_PREDICATE;
-            else if(!listed)vote=Vote.ROSTER;
+            else if(filters && !listed)vote=Vote.ROSTER;
+            else if(reserved)vote=Vote.ALTAR;
             else {
                 rate=rate(roster,level.getBiome(pos).value(),tier,door,content,type);
                 if(!InstanceRespawnRoster.passesRate(rate,type,pos.getX(),pos.getY(),pos.getZ()))vote=Vote.WEIGHT;
@@ -83,6 +87,11 @@ public final class InstanceSpawnGuard {
                 }
             }
             PocketSpawnWatch.placement(event,filters,listed,vote,rate,count,caps,tier,type);
+            if(vote==Vote.ALTAR){
+                SpawnGuardCounters.throttle(vote);
+                event.setResult(Event.Result.DENY);
+                return;
+            }
             if(!filters || vote==Vote.PRIOR_DENIAL)return;
             if(vote==Vote.NATIVE_PREDICATE) {
                 if(!listed)event.setResult(Event.Result.DENY);

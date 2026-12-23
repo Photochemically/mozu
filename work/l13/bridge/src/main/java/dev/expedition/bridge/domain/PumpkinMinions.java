@@ -67,7 +67,7 @@ public final class PumpkinMinions {
         if(occupied()>liveLimit())throw new IllegalArgumentException("Too many pumpkin minions");
     }
 
-    // Engineering caps for bic_pumpkin_v only. A Lord hit can already produce four attempts.
+    // Shared engineering caps. The v11 site adds a cumulative cost limit per branch.
     private static final int SIR_LIMIT=4,LORD_LIMIT=8;
     public static final int MAX_HISTORY=LORD_LIMIT*3;
     public int liveLimit(){return root.branch()==Branch.SIR?SIR_LIMIT:LORD_LIMIT;}

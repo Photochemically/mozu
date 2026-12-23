@@ -39,7 +39,7 @@ public final class PortalRecord {
         bossDropPermit=id;
     }
     public boolean permitBossDrops(String root,int index,String form){
-        if(phase!=Phase.READY||index<0||bossDropPermit!=null||BossEncounter.alreadySettled(this,root,index)
+        if(phase!=Phase.READY||PumpkinSite.selected(this)||index<0||bossDropPermit!=null||BossEncounter.alreadySettled(this,root,index)
                 ||BossEncounter.TOWER_CALLER.equals(root)&&index!=0||!BossEncounter.lastForm(this,root,form))return false;
         bossDropPermit=BossEncounter.idFor(root,index);
         return true;
@@ -140,10 +140,13 @@ public final class PortalRecord {
     public PumpkinTrigger pumpkin(){return pumpkin;}
     public void bindPumpkin(PumpkinTrigger trigger) {
         if(!PumpkinTrigger.pilot(this) || pumpkin!=null || destination==null
-                || (phase!=Phase.GENERATING && phase!=Phase.READY && phase!=Phase.FAILED)
+                || (phase!=Phase.GENERATING && phase!=Phase.READY && phase!=Phase.FAILED
+                    && !(kind==PortalKind.UNSTABLE && (phase==Phase.CLOSING || phase==Phase.CLOSED)))
                 || (phase==Phase.GENERATING && trigger.state()!=PumpkinTrigger.State.ARMED)
                 || !BicPilot.PUMPKIN.target.equals(structureId) || !trigger.aligned(destination))
             throw new IllegalArgumentException("Foreign or duplicate pumpkin trigger");
+        PumpkinSite.validateBinding(this,trigger);
+        if(PumpkinSite.selected(this) && !PumpkinSite.active(this))trigger.seal();
         pumpkin=trigger;
     }
     public Site machineOrigin() { return machineOrigin; }
@@ -256,7 +259,11 @@ public final class PortalRecord {
             throw new IllegalStateException("Only unfinished start-room WDA content can resolve its arrival");
         destination=new Destination(destination.dimension(),destination.nativePocketId(),destination.bounds(),arrival);
     }
-    public void generationComplete() { require(Phase.GENERATING); phase=Phase.READY; }
+    public void generationComplete() {
+        require(Phase.GENERATING);
+        if(PumpkinSite.selected(this) && pumpkin==null)throw new IllegalStateException("Missing altar binding");
+        phase=Phase.READY;
+    }
     public void generationFailed(String reason) {
         if (phase!=Phase.NEW && phase!=Phase.PREPARING && phase!=Phase.RESERVED && phase!=Phase.GENERATING)
             throw new IllegalStateException("Cannot fail generation from " + phase);
@@ -280,6 +287,7 @@ public final class PortalRecord {
     public void entranceRemoved() { require(Phase.CLOSING); phase=Phase.CLOSED; }
     public boolean recordBossDefeat(String encounterId) {
         if (encounterId==null || encounterId.isBlank()) throw new IllegalArgumentException("Empty encounter ID");
+        if(PumpkinSite.selected(this) && (phase!=Phase.READY || !PumpkinSite.matchesDeath(this,encounterId)))return false;
         return defeatedBosses.add(encounterId);
     }
     private void require(Phase expected) {

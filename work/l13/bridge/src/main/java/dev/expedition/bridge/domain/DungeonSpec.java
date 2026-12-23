@@ -145,6 +145,9 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
                 throw new IllegalArgumentException("Invalid foundry layout");
         }
         boolean external=ExternalSiteBatch.identity(id,provider,target);
+        if(PumpkinSite.ID.equals(id) && (!external || !tierWeights.equals(PumpkinSite.WEIGHTS)
+                || !ExternalSiteBatch.matchesPumpkin(encounters,encounterBudget)))
+            throw new IllegalArgumentException("Invalid altar identity or extra boss budget");
         var fleet=FleetSite.find(target);
         if(external && (!tiers.equals(Set.of(1,2,3,4,5)) || weight!=1 || exits!=(fleet==null?1:fleet.exits()) || tierWeights.size()!=5
                 || !encounterReplacements.isEmpty() || !encounterBudget.keySet().equals(Set.of(2,3,4,5))

@@ -199,6 +199,7 @@ public final class ReinforcementEvents {
 
     private static final int[] DX={1,1,0,-1,-1,-1,0,1}, DZ={0,1,1,1,0,-1,-1,-1};
     static boolean awayFromDoors(PortalRecord p,BlockPos feet) {
+        if(PumpkinSite.reserveSpawn(p,feet.getX(),feet.getZ()))return false;
         if(near(p.destination().arrival(),feet))return false;
         for(var exit:p.exits())if(near(exit,feet))return false;
         return true;

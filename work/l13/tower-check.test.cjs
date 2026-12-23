@@ -71,6 +71,14 @@ test('新来源只在对应试验范围内判定，别名必须指向同一商�
     data.mode='CATALOG_V3'
     assert.equal(read(),suffix==='infernal_pumpkin'?'INCOMPLETE':'SUPPRESSED')
     if(suffix==='mound_of_hounds')assert.equal(check(report,key,home,here).gate,null)
+    data.mode='CATALOG_V5'
+    assert.equal(read(),suffix==='infernal_pumpkin'?'INCOMPLETE':'SUPPRESSED')
+    data.mode='CATALOG_V11'
+    assert.equal(read(),'SUPPRESSED')
+    assert.equal(check(report,key,home,here).gate,null)
+    data.expired=true
+    assert.equal(read(),'INCOMPLETE')
+    data.expired=false
     data.mode='REDIRECT_SITES'
     assert.equal(read(),'SUPPRESSED')
     data.mode='OBSERVE_SITES'

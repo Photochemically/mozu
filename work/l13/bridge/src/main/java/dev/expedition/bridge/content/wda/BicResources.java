@@ -26,6 +26,9 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             "6ecf4bff1a10da3d4f15feecc5e92c0c18af3208f4614e43d5c25528bf2b1008",
             "d60c675fceeb39badea71a2ab057361d5324d7f5b0a626ae84044f1385908c15",
             Map.of("firewell_d","99f7e4a601e346a354234ef164c29396cf37a1ca4eb6573a41cdf26e7a4a4582"));
+    static final Map<String,String> HEADS=Map.of(
+            "pumpkinhead","4692be97c58614b044e5036f6d8af31c596288f851e94501f66934b3aec6fbd7",
+            "lord_pumpkinhead_head","2de83bc86295c8baab5a1710981febdf939805955875a0d153d2d0d7bc20eff2");
     static final BicResources PUMPKIN=new BicResources(BicPilot.PUMPKIN,
             "7d7eb33361e372cbc1873e0befeb6c97ac5ab6b5246ef824001c5de83c494e4b",
             "c480ccb97d426ad838ed505d17d9cd757b07b51bbea1b28c26f0f9e6d4d1a847",
@@ -73,6 +76,13 @@ record BicResources(BicPilot pilot,String templateSha,String structureSha,String
             for(var entry:loot.entrySet())
                 read(server,"minecraft:loot_tables/chests/"+entry.getKey()+".json",entry.getValue());
             if(pilot==BicPilot.PUMPKIN) {
+                if(!BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse("born_in_chaos_v1:transmuting_elixir")))
+                    throw new IllegalArgumentException("Missing altar elixir");
+                for(var follower:dev.expedition.bridge.domain.PumpkinMinions.Kind.values())
+                    if(!BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(follower.type)))
+                        throw new IllegalArgumentException("Missing altar follower "+follower.type);
+                for(var head:HEADS.entrySet())
+                    read(server,"born_in_chaos_v1:loot_tables/entities/"+head.getKey()+".json",head.getValue());
                 for(var branch:dev.expedition.bridge.domain.PumpkinTrigger.Branch.values()) {
                     if(!BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(branch.root)))
                         throw new IllegalArgumentException("Missing pumpkin root "+branch.root);

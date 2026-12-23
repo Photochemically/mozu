@@ -249,6 +249,7 @@ public final class PortalNbt {
                     throw new IllegalArgumentException("Invalid pumpkin head death");
             }
         }
+        PumpkinSite.validateRestored(record);
         return record;
     }
     private static PumpkinMinions.History readMinions(CompoundTag tag) {

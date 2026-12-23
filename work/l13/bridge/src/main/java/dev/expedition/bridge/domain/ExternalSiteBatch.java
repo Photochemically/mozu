@@ -10,6 +10,7 @@ public final class ExternalSiteBatch {
     public static final String VERSION_3="external_sites_v3";
     public static final String VERSION_4="external_sites_v4";
     public static final String VERSION_10="external_sites_v10";
+    public static final String VERSION_11="external_sites_v11";
     public static final String VERSION_9="external_sites_v9";
     public static final String VERSION_8="external_sites_v8";
     public static final String VERSION_7="external_sites_v7";
@@ -63,6 +64,7 @@ public final class ExternalSiteBatch {
 
     /** Check the saved identity without consulting today's pool or replacing a saved combat recipe. */
     static boolean identity(String id,DungeonSpec.Provider provider,String target) {
+        if(PumpkinSite.ID.equals(id))return provider==DungeonSpec.Provider.BIC && BicPilot.PUMPKIN.target.equals(target);
         if(DarkSite.target(target))return provider==DungeonSpec.Provider.BIC && DarkSite.ID.equals(id);
         FleetSite site=FleetSite.find(target);
         if(site!=null)return site.id.equals(id)&&provider==site.provider();
@@ -150,6 +152,44 @@ public final class ExternalSiteBatch {
     }
     static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers,boolean hounds,boolean fleet,boolean dark) {
         return expand(base,towers,hounds,fleet,dark,false);
+    }
+    private static final class PumpkinGuards {
+        static final Map<Integer,EncounterBudget.Config> BY_TIER=pumpkinBudgets();
+    }
+    private static Map<Integer,EncounterBudget.Config> pumpkinBudgets(){
+        var budgets=new TreeMap<Integer,EncounterBudget.Config>();
+        for(int tier=2;tier<=5;tier++){
+            var base=budget(tier,false,false,false,null);
+            // V has a native battle after the guards. Do not stack generic waves on top of its followers.
+            if(tier==5)base=new EncounterBudget.Config(26-PumpkinSite.BOSS_POINTS,base.roles(),1,base.leadRole(),
+                    base.mechanics(),base.mechanicNoneWeight(),0,0);
+            EncounterScale.validatePool(tier,base);
+            budgets.put(tier,base);
+        }
+        return Map.copyOf(budgets);
+    }
+    static boolean matchesPumpkin(Map<Integer,List<String>> encounters,Map<Integer,EncounterBudget.Config> budgets){
+        return HOSTILE.equals(encounters) && PumpkinGuards.BY_TIER.equals(budgets);
+    }
+    public static DungeonSpec pumpkin(){
+        return new DungeonSpec(PumpkinSite.ID,DungeonSpec.Provider.BIC,BicPilot.PUMPKIN.target,TIERS,1,
+                BicPilot.ENVIRONMENT,1,PumpkinSite.WEIGHTS,HOSTILE,Map.of(),PumpkinGuards.BY_TIER);
+    }
+    static List<DungeonSpec> withPumpkin(List<DungeonSpec> previous){
+        // Only S changes, 19 * 420 == 20 * 399. Do not classify maps by a single tier.
+        var original=Arrays.stream(Size.S.percent).map(p->p*420).boxed().toList();
+        var out=new ArrayList<DungeonSpec>();
+        int count=0;
+        for(var e:previous){
+            if(!original.equals(e.tierWeights())){out.add(e);continue;}
+            count++;
+            out.add(new DungeonSpec(e.id(),e.provider(),e.target(),e.tiers(),e.weight(),e.environment(),e.exits(),
+                    PumpkinSite.WEIGHTS,e.encounters(),e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
+        }
+        out.add(pumpkin());
+        if(count!=19 || out.size()!=51 || out.stream().map(DungeonSpec::target).distinct().count()!=51)
+            throw new IllegalArgumentException("Invalid small site batch");
+        return List.copyOf(out);
     }
     static List<DungeonSpec> withKeep(List<DungeonSpec> previous){
         // Seven equal X tickets. Scale the other classes by seven to avoid rounding drift.

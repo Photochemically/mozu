@@ -133,6 +133,8 @@ public final class StateAuditCommands {
                 report.add("routeChecks",RouteInspection.capture(
                         server.getLevel(org.dimdev.dimdoors.world.ModDimensions.DUNGEON),data.get(id)));
                 report.add("pocketPopulation",dev.expedition.bridge.portal.PocketCensus.snapshot(server,data.get(id)));
+                if(dev.expedition.bridge.domain.PumpkinSite.selected(data.get(id)))
+                    report.add("pumpkinInspection",dev.expedition.bridge.portal.PumpkinSummons.inspect(server,data.get(id)));
                 dev.expedition.bridge.content.wda.ApoTowerAudit.append(report,server,data.get(id));
                 report.add("buildingLoot",dev.expedition.bridge.content.wda.GemFill.snapshot(server,data.get(id)));
                 if(report.getAsJsonObject("buildingLoot").has("harvestInspection"))

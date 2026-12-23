@@ -56,6 +56,18 @@ public final class StateAuditSnapshot {
                 altar.add("source",site(trigger.site()));
                 altar.addProperty("pocket",trigger.pocket());
                 altar.addProperty("state",trigger.state().name());
+                if(PumpkinSite.selected(p)){
+                    var ecology=new JsonObject();
+                    ecology.addProperty("tier",p.effectiveTier());
+                    ecology.addProperty("bossEnabled",PumpkinSite.active(p));
+                    ecology.addProperty("coreProtected",PumpkinSite.protectedCell(p,trigger.site()));
+                    ecology.addProperty("guardPoints",p.encounterConfig()==null?0:p.encounterConfig().battlePoints());
+                    ecology.addProperty("bossReserve",PumpkinSite.active(p)?PumpkinSite.BOSS_POINTS:0);
+                    int cap=trigger.claim()==null?0:PumpkinSite.limit(trigger.claim().branch());
+                    ecology.addProperty("followerLimit",cap);
+                    ecology.addProperty("followerSpent",trigger.chain()==null?0:PumpkinSite.spent(trigger.chain().minions()));
+                    altar.add("ecologyV1",ecology);
+                }
                 if(trigger.claim()!=null) {
                     altar.addProperty("branch",trigger.claim().branch().name());
                     altar.addProperty("rootType",trigger.claim().branch().root);
@@ -107,6 +119,7 @@ public final class StateAuditSnapshot {
                         e.addProperty("parentUuid",member.parent().toString());
                         e.addProperty("entityUuid",member.entity().toString());
                         e.addProperty("type",member.kind().type);
+                        if(PumpkinSite.selected(p))e.addProperty("cost",PumpkinSite.cost(member.kind()));
                         e.addProperty("state",member.state().name());
                         members.add(e);
                     }
