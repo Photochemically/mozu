@@ -28,6 +28,22 @@ public final class ExpeditionDoors {
                 .pushReaction(PushReaction.BLOCK).noLootTable()));
         BLOCKS.register("aviary_obsidian",()->new Block(BlockBehaviour.Properties.copy(Blocks.OBSIDIAN)
                 .pushReaction(PushReaction.BLOCK).noLootTable()));
+        for(var block:java.util.List.of(Blocks.DIAMOND_BLOCK,
+                Blocks.NETHERITE_BLOCK,
+                Blocks.RAW_GOLD_BLOCK,
+                Blocks.RAW_IRON_BLOCK,
+                Blocks.EMERALD_BLOCK,
+                Blocks.LAPIS_BLOCK,
+                Blocks.DEEPSLATE_DIAMOND_ORE,
+                Blocks.NETHER_GOLD_ORE,
+                Blocks.DEEPSLATE_COAL_ORE,
+                Blocks.WAXED_COPPER_BLOCK)){
+            var name=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+            BLOCKS.register("keep_"+name,()->new Block(BlockBehaviour.Properties.copy(block)
+                    .pushReaction(PushReaction.BLOCK).noLootTable()));
+        }
+        BLOCKS.register("keep_magma_block",()->new net.minecraft.world.level.block.MagmaBlock(
+                BlockBehaviour.Properties.copy(Blocks.MAGMA_BLOCK).pushReaction(PushReaction.BLOCK).noLootTable()));
         BLOCKS.register("sky_gold_block",()->new Block(BlockBehaviour.Properties.copy(Blocks.GOLD_BLOCK)
                 .pushReaction(PushReaction.BLOCK).noLootTable()));
         BLOCKS.register("sky_coal_block",()->new Block(BlockBehaviour.Properties.copy(Blocks.COAL_BLOCK)

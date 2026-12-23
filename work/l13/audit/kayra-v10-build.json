@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-23",
+  "base": "9eb837f2e11d2862296e4c1badea6ff9ce9aeb4c",
+  "scope": "Opt-in external_sites_v10 Kayra keep. Full native start, chunked palette processing, 512-high pocket checks, four ladder shafts, guard wings, 84 signed loot sites and physical stock limits.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "saveExtension": "Existing signed accounts and garrison markers. Preserve the 11 new keep_* decorative block registrations. No migration of existing worlds or replacement of perimeter probes.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release",
+  "tasks": [
+    "verifyTowerRouting",
+    "verifyTechSupplies",
+    "verifyP3Mixins",
+    "verifyCityProfile",
+    "build",
+    "verifyCageMixins"
+  ],
+  "java": {
+    "classes": 288,
+    "tests": 1787,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cageMixins": {
+    "named": {
+      "targets": 4,
+      "links": 10
+    },
+    "srg": {
+      "targets": 9,
+      "links": 19
+    }
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs"
+    ],
+    "tests": 230,
+    "pass": 230,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 3216608,
+    "sha256": "5e82559c452beb79e91ed0166908df5a2caab2301d35822db20a4ef8c2932d57"
+  },
+  "offlineChecks": {
+    "candidateCount": 50,
+    "wdaTargets": 39,
+    "wdaStructureSetSources": 37,
+    "mapsBySize": [
+      19,
+      19,
+      5,
+      7
+    ],
+    "totalTicketsPerTier": 798000,
+    "keepTickets": [
+      3420,
+      5700,
+      9120,
+      12540,
+      17100
+    ],
+    "requiredHeight": 512,
+    "rootSize": [
+      163,
+      250,
+      163
+    ],
+    "reservedEnvelope": [
+      223,
+      314,
+      223
+    ],
+    "resourcePins": 19,
+    "serializedBlocks": 1236233,
+    "expectedPieces": 169,
+    "expectedCages": 168,
+    "unmatchedSideJoints": 1,
+    "paintings": 20,
+    "frogsTierOne": 24,
+    "ladderShafts": 4,
+    "checkedCells": 968,
+    "routeSurvey": "kayra-routes.json",
+    "guardWings": 12,
+    "guardTargets": [
+      0,
+      18,
+      36,
+      47,
+      60
+    ],
+    "lootTables": 6,
+    "lootSites": 84,
+    "doubleChests": 5,
+    "stockCategories": 15,
+    "remainingAfterStock": [
+      52,
+      85,
+      112,
+      198,
+      356
+    ],
+    "stockPoints": [
+      92,
+      118,
+      178,
+      262,
+      364
+    ],
+    "diamonds": [
+      0,
+      0,
+      3,
+      9,
+      15
+    ],
+    "fragmentUnits": [
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    "physicalPotionCounts": [
+      17,
+      26,
+      43,
+      60,
+      77
+    ],
+    "keepSliceWeave": [
+      "named",
+      "srg"
+    ]
+  },
+  "pending": [
+    "Native WDA start and child sockets in a disposable 512-high world, animation-independent timing, memory and TPS",
+    "Vertical traversal, 18 unconfirmed chest positions, original paintings and trap behavior, fluid and inventory updates",
+    "Actual guard distribution, cage passenger limits, boss transition and cross-floor waking",
+    "First-open and double chest settlement, multiplayer, automation, re-entry and persisted high sections"
+  ]
+}

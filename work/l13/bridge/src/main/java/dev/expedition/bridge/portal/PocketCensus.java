@@ -87,7 +87,7 @@ public final class PocketCensus {
             result.add("caravanSurge",surge);
         }
         var watch=new JsonArray();
-        boolean field=portal.selection()!=null&&!portal.selection().field().isEmpty();
+        boolean field=portal.selection()!=null&&portal.selection().watchesGarrison();
         for(var uuid:pop.ids()) {
             var entity=level.getEntity(uuid);
             if(entity instanceof Mob mob) {

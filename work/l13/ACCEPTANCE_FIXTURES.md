@@ -2,6 +2,10 @@
 
 新增 [18 个职业房与驻军对照](FIELD_EDITION.md#下轮低频合测)。沿用原命令及安全检查。终态生成报告与单实例快照配合 `field-check.cjs` 核查。固定验收门不改变自然生成开关。
 
+## 第十批凯拉要塞
+
+新增 `kayra_1` 至 `kayra_5`，仅在 512 格探索口袋与分级结算就绪后使用。旧 `crimson_keep` 仍测外围。按[凯拉要塞合测](KAYRA.md#acceptance)优先核对五级与二级。使用 [kayra-check.cjs](kayra-check.cjs) 对齐原件方向、驻军、整栋预算与重载快照。
+
 ## 第九批空中舰船
 
 新增 `sky_rider_1` 至 `sky_rider_5`、`sky_conqueror_1` 至 `sky_conqueror_5`、`sky_challenger_1` 至 `sky_challenger_5`。开启隔离分级包后按[舰船合测](SKY.md#acceptance)抽测。联合使用终态报告、同实例三次快照与 [sky-check.cjs](sky-check.cjs)。

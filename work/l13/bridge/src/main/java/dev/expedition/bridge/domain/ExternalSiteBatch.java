@@ -9,6 +9,7 @@ public final class ExternalSiteBatch {
     public static final String VERSION_2="external_sites_v2";
     public static final String VERSION_3="external_sites_v3";
     public static final String VERSION_4="external_sites_v4";
+    public static final String VERSION_10="external_sites_v10";
     public static final String VERSION_9="external_sites_v9";
     public static final String VERSION_8="external_sites_v8";
     public static final String VERSION_7="external_sites_v7";
@@ -149,6 +150,23 @@ public final class ExternalSiteBatch {
     }
     static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers,boolean hounds,boolean fleet,boolean dark) {
         return expand(base,towers,hounds,fleet,dark,false);
+    }
+    static List<DungeonSpec> withKeep(List<DungeonSpec> previous){
+        // Seven equal X tickets. Scale the other classes by seven to avoid rounding drift.
+        var out=new ArrayList<DungeonSpec>();
+        var giant=SkySite.CHALLENGER.spec().tierWeights();
+        for(var e:previous){
+            var weights=e.tierWeights().stream().map(w->w*(e.tierWeights().equals(giant)?6:7)).toList();
+            out.add(new DungeonSpec(e.id(),e.provider(),e.target(),e.tiers(),e.weight(),e.environment(),e.exits(),
+                    weights,e.encounters(),e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
+        }
+        out.add(KayraSite.spec());
+        for(int i=1;i<=5;i++){
+            int t=i;
+            if(out.size()!=50||out.stream().mapToInt(e->e.tierWeight(t)).sum()!=798000)
+                throw new IllegalArgumentException("Keep tier weights changed");
+        }
+        return List.copyOf(out);
     }
     static List<DungeonSpec> withAirships(List<DungeonSpec> previous){
         // Same 114000 tickets. Split the large group five ways and the huge group six ways.

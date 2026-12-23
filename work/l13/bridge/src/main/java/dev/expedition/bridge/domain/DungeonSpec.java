@@ -116,6 +116,10 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
         // Older READY snapshots can use the same target with a custom arrival. Only a V9
         // identifier promises this layout. New catalog entries and reservations check both.
+        if(KayraSite.ID.equals(id)&&(!KayraSite.target(target)||provider!=Provider.WDA
+                ||!KayraSite.ENV.equals(environment)||exits!=4||!tiers.equals(Set.of(1,2,3,4,5))
+                ||!encounters.isEmpty()||!encounterReplacements.isEmpty()||!encounterBudget.isEmpty()))
+            throw new IllegalArgumentException("Invalid keep layout");
         for(var ship:SkySite.values())if(ship.id.equals(id)){
             if(!ship.target.equals(target)||!ship.id.equals(id)||provider!=Provider.WDA
                     ||!SkySite.ENV.equals(environment)||exits!=ship.exits()||!tiers.equals(Set.of(1,2,3,4,5))

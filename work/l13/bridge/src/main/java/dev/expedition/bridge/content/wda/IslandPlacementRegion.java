@@ -23,6 +23,9 @@ final class IslandPlacementRegion extends WorldGenRegion {
     private final boolean voidTerrain;
     private final Consumer<Entity> afterAdded;
     private final Predicate<Entity> entityFilter;
+    KayraSlices kayraSlices;
+    private KayraRun kayra;
+    void kayra(KayraRun run){kayra=run;kayraSlices=run.slices;}
     private SkyRun sky;
     void sky(SkyRun run){sky=run;}
     private AviaryRun aviary;
@@ -64,6 +67,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
             if(sky.preserve(pos,state))return true;
             state=sky.convert(pos,state);
         }
+        if(kayra!=null)state=kayra.convert(pos,state);
         if(aviary!=null)state=aviary.convert(pos,state);
         if(!target.setBlock(pos,state,flags,recursion))return false;
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,state.getBlock());
@@ -87,6 +91,8 @@ final class IslandPlacementRegion extends WorldGenRegion {
         return true;
     }
     private boolean entityInClip(Entity entity){
+        if(kayra!=null && entity instanceof net.minecraft.world.entity.decoration.Painting painting)
+            return ensureCanWrite(kayra.anchor(painting));
         if(aviary!=null && entity instanceof net.minecraft.world.entity.decoration.Painting painting)
             return ensureCanWrite(aviary.anchor(painting));
         return ensureCanWrite(entity.blockPosition());

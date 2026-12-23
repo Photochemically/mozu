@@ -14,6 +14,16 @@ final class CageWeave {
     static void verify(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
             throws Exception {
         verifyCitySpawnHooks(provider,tx,env,named);
+        String template="net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate";
+        var target=provider.getClassNode(template,false);
+        if(!tx.transformClass(env,template,target))throw new AssertionError("Missing keep weave");
+        var place=target.methods.stream().filter(m->m.name.equals(named?"placeInWorld":"m_230328_")).findFirst().orElseThrow();
+        var hook=target.methods.stream().filter(m->m.name.contains("expedition$kayraSlice")).findFirst().orElseThrow();
+        if(calls(place,target.name,hook.name)!=1||calls(hook,"dev/expedition/bridge/content/wda/KayraSlices","pick")!=1)
+            throw new AssertionError("Wrong keep slice injection");
+        // The in-memory node precedes the launcher's max stack recomputation for ModifyArg.
+        for(var m:List.of(place,hook))new Analyzer<BasicValue>(new BasicVerifier()).analyzeAndComputeMaxs(target.name,m);
+        System.out.println("Keep template slice verified "+(named?"named":"SRG"));
         var targets=new LinkedHashMap<String,List<String>>();
         var tick=named?"serverTick":"m_151311_";
         var delay=named?"delay":"m_151350_";

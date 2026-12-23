@@ -89,6 +89,7 @@ class FormalTierBaselineTest {
         verifyBatch(true,45,228);
         verifyBatch(true,46,1140);
         verifyBatch(true,49,1140);
+        verifyBatch(true,50,7980);
     }
     private void verifyBatch(boolean traps,int total,int scale) throws Exception {
         var base=load();
@@ -97,7 +98,7 @@ class FormalTierBaselineTest {
         var registry=MechanicRegistry.read(JsonParser.parseString(java.nio.file.Files.readString(dir.resolve("mechanics.json"))).getAsJsonObject());
         var themes=dev.expedition.bridge.content.ExclusivePools.read(JsonParser.parseString(
                 java.nio.file.Files.readString(dir.resolve("settings.json"))).getAsJsonObject());
-        String version=total==49?ExternalSiteBatch.VERSION_9:total==46?ExternalSiteBatch.VERSION_8:total==45?ExternalSiteBatch.VERSION_7:total==44?ExternalSiteBatch.VERSION_6:total==43?ExternalSiteBatch.VERSION_5:total==42?ExternalSiteBatch.VERSION_4:total==38?ExternalSiteBatch.VERSION_3:traps?ExternalSiteBatch.VERSION_2:ExternalSiteBatch.VERSION;
+        String version=total==50?ExternalSiteBatch.VERSION_10:total==49?ExternalSiteBatch.VERSION_9:total==46?ExternalSiteBatch.VERSION_8:total==45?ExternalSiteBatch.VERSION_7:total==44?ExternalSiteBatch.VERSION_6:total==43?ExternalSiteBatch.VERSION_5:total==42?ExternalSiteBatch.VERSION_4:total==38?ExternalSiteBatch.VERSION_3:traps?ExternalSiteBatch.VERSION_2:ExternalSiteBatch.VERSION;
         var pool=new DungeonCatalog(true,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,version);
         assertEquals(traps,pool.routesTrappedTowers());
         assertEquals(total>=38,pool.routesHounds());
@@ -105,7 +106,9 @@ class FormalTierBaselineTest {
         assertEquals(total>=43,pool.routesDark());
         assertEquals(total>=44,pool.includesWda(FoundryBudget.START));
         assertEquals(total>=46,pool.includesWda(AviarySite.TARGET));
-        for(var ship:SkySite.values())assertEquals(total==49,pool.includesWda(ship.target));
+        assertEquals(total==50,pool.includesWda(KayraSite.TARGET));
+        assertEquals(total==50,NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.OVERWORLD,"dungeons_arise","keep_kayra",pool));
+        for(var ship:SkySite.values())assertEquals(total>=49,pool.includesWda(ship.target));
         assertFalse(NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.END,"dungeons_arise","aviary",pool));
         assertEquals(total>=45,pool.includesWda(MiningSite.TARGET));
         assertEquals(total>=45,NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.OVERWORLD,"dungeons_arise","mining_system",pool));
@@ -125,7 +128,7 @@ class FormalTierBaselineTest {
             int[] totals=new int[4];
             for(var spec:pool.entries()) {
                 var sky=SkySite.find(spec.target());
-                char cls=sky!=null?(sky==SkySite.CHALLENGER?'X':'L'):AviarySite.selected(spec)||FoundrySite.selected(spec)||MiningSite.selected(spec)?'X':ExternalSiteBatch.candidate(spec)?(ExternalLoot.caravan(spec.target())||DarkSite.selected(spec)||FleetSite.selected(spec)!=null?'M':'S'):
+                char cls=sky!=null?(sky==SkySite.CHALLENGER?'X':'L'):KayraSite.selected(spec)||AviarySite.selected(spec)||FoundrySite.selected(spec)||MiningSite.selected(spec)?'X':ExternalSiteBatch.candidate(spec)?(ExternalLoot.caravan(spec.target())||DarkSite.selected(spec)||FleetSite.selected(spec)!=null?'M':'S'):
                         CLASS_OF.get(spec.id().substring("expedition_bridge:".length()));
                 totals["SMLX".indexOf(cls)]+=spec.tierWeight(tier);
                 assertTrue(spec.tierWeight(tier)>0);

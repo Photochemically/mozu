@@ -180,6 +180,9 @@ public final class AcceptanceFixtures {
             }
         }
         for(var door:doors){
+            result.add(new Fixture("kayra_"+door.tier,door,
+                    new DungeonCatalog.Choice(door.tier,KayraSite.spec()).pin(BUNDLED),512,
+                    "凯拉要塞 · "+door.tier+" 级，核对跨层梯井、驻军、原笼和整栋回收"));
             for(var ship:SkySite.values())result.add(new Fixture("sky_"+ship.name+"_"+door.tier,door,
                     new DungeonCatalog.Choice(door.tier,ship.spec()),256,
                     "空中舰船 "+ship.name+" · "+door.tier+" 级，核对登船、跨层、撤离、骑乘和货舱"));

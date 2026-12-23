@@ -46,6 +46,8 @@ public final class TierCatalog {
     /** Candidate maps without an encounter size use signed chest/barrel halves, never template counts. */
     public static int units(String target,int tier,int sites) {
         if(!supports(target) || tier<1 || tier>5 || sites<1)throw new IllegalArgumentException("Invalid tier scope");
+        if(KayraSite.target(target))return DATA.getAsJsonObject("capacities").getAsJsonArray("X")
+                .get(tier-1).getAsInt()+KayraSite.allowance36(tier);
         var ship=SkySite.find(target);
         if(ship!=null)return DATA.getAsJsonObject("capacities").getAsJsonArray(ship==SkySite.CHALLENGER?"X":"L")
                 .get(tier-1).getAsInt()+ship.allowance36(tier);

@@ -65,6 +65,7 @@ public final class WdaStructurePlanner {
     private WdaStructurePlan plan(MinecraftServer server,ResourceLocation id,long seed,Environment environment,
                                   dev.expedition.bridge.domain.FleetSite fleet) {
         boolean ship=fleet!=null && fleet!=dev.expedition.bridge.domain.FleetSite.LOOKOUT;
+        boolean keep=KayraSite.target(id.toString())&&environment.entryMode()==DungeonSpec.EntryMode.START_ROOM;
         var sky=SkySite.find(id.toString());
         if(sky!=null)SkyLayout.validate(server.getResourceManager(),sky);
         boolean aviary=AviarySite.target(id.toString());
@@ -107,6 +108,10 @@ public final class WdaStructurePlanner {
         if (isLighthouse) LighthouseLayout.validateEnvironment(environment.surface(), environment.entryMode(), environment.boarding());
         var world=server.overworld();var target=server.getLevel(ModDimensions.DUNGEON);
         if(target==null)throw new IllegalStateException("Dungeon dimension unavailable");
+        if(keep){
+            KayraSite.height(target.getHeight());
+            KayraLayout.validate(server.getResourceManager());
+        }
         var registries=server.registryAccess();
         var gaps=WdaKnownResourceGaps.missing(id.toString(),
                 pool->registries.registryOrThrow(Registries.TEMPLATE_POOL).containsKey(ResourceLocation.parse(pool)),
@@ -121,6 +126,8 @@ public final class WdaStructurePlanner {
         boolean aerial=environment.surface()==IslandPlan.Surface.VOID;
         if ((mining || foundry || bic!=null || apo!=null || id.toString().equals(BathhouseLayout.TARGET) || fishingHut || wishingWell || giantMushroom || treeHouse || temple || pub || village || bandit || towers || coliseum || monastery || hind || infested || plague || shiraz || thornborn || fort) && !type.toString().equals("minecraft:jigsaw"))
             throw new IllegalArgumentException("Expected the original jigsaw generator for " + id);
+        if(keep&&!type.toString().equals("dungeons_arise:generic_structures"))
+            throw new IllegalArgumentException("Changed keep generator");
         if (isLighthouse && !type.toString().equals("dungeons_arise:generic_structures")) {
             throw new IllegalArgumentException("Lighthouse requires the native custom height check");
         }
@@ -187,7 +194,7 @@ public final class WdaStructurePlanner {
                 continue;
             }
             var tag = validateElement(server,registries,pool.getElement());
-            if (sky!=null || aviary || mining || foundry || ship || windmill || merchantCamp || illagerCamp || groundHouse || fishingHut || wishingWell || giantMushroom || treeHouse || temple || pub || village || bandit || towers || coliseum || monastery || hind || infested || plague || shiraz || thornborn || fort || bath != null) {
+            if (keep || sky!=null || aviary || mining || foundry || ship || windmill || merchantCamp || illagerCamp || groundHouse || fishingHut || wishingWell || giantMushroom || treeHouse || temple || pub || village || bandit || towers || coliseum || monastery || hind || infested || plague || shiraz || thornborn || fort || bath != null) {
                 if (bath != null) bath.read(server, pool, tag);
                 else if (pubPlanner != null) pubPlanner.read(server,pool,tag);
                 else if (villagePlanner != null) villagePlanner.validate(pool,tag);
@@ -260,6 +267,7 @@ public final class WdaStructurePlanner {
         var lighthouse = isLighthouse ? LighthousePlanner.prepare(server, start, environment.firstFreeY(), complete) : null;
         // Special rigid graphs retain every native coordinate; derive only their audited background ground height.
         var forge=foundry?FoundryLayout.inspect(perimeterPieces,environment):null;
+        var citadel=keep?KayraLayout.inspect(perimeterPieces,environment):null;
         var airship=sky==null?null:SkyLayout.inspect(sky,perimeterPieces,environment);
         var gallery=aviary?AviaryLayout.inspect(perimeterPieces,environment):null;
         var tracks=mining?MiningLayout.inspect(perimeterPieces,environment):null;
@@ -283,7 +291,7 @@ public final class WdaStructurePlanner {
         } else if(plagueLayout!=null) {
             InteriorRoom.requireRockCover(island);
             rooms.addAll(plagueLayout.rooms());
-        } else if(environment.entryMode().interior() && dive==null && !aviary && sky==null) {
+        } else if(environment.entryMode().interior() && dive==null && !aviary && sky==null && !keep) {
             if(!aerial && ladder==null && mine==null && well==null)InteriorRoom.requireRockCover(island);
             int index=0;
             for(var piece:start.getPieces()) {
@@ -304,7 +312,7 @@ public final class WdaStructurePlanner {
         }
         var gateBridges=aerial && AerialContentPolicy.needsGateBridge(id.toString())?MechanicalBridgePlanner.prepare(server,start):null;
         return new WdaStructurePlan(id,start,island,environment.boarding(),environment.entryMode(),rooms,gateBridges,ladder,mine,well,dive,lighthouse,perimeterLayout,plagueLayout,
-                WdaLootRepair.sites(id.toString(),perimeterPieces)).foundry(forge).mining(tracks).aviary(gallery).sky(airship);
+                WdaLootRepair.sites(id.toString(),perimeterPieces)).foundry(forge).mining(tracks).aviary(gallery).sky(airship).kayra(citadel);
     }
 
     private CompoundTag validateElement(MinecraftServer server,RegistryAccess registries,StructurePoolElement element) {

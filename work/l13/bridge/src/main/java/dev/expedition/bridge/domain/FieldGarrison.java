@@ -9,6 +9,8 @@ public enum FieldGarrison {
     MEDIUM_II(2,2,12,0,0,0,0,0),
     MEDIUM_III(3,2,10,5,3,0,0,8),
     LARGE_IV(4,6,17,7,5,3,0,16),
+    KEEP_II(2,10,18,0,0,0,0,0),
+    KEEP_IV(4,10,24,12,7,4,0,18),
     GIANT_III(3,10,22,9,5,0,0,10),
     GIANT_V(5,10,30,15,8,6,12,26);
 
@@ -35,6 +37,9 @@ public enum FieldGarrison {
     public List<String> ranks(){return ranks;}
     public static FieldGarrison forMap(String target,int tier) {
         return switch(target) {
+            case KayraSite.TARGET -> switch(tier){
+                case 2->KEEP_II;case 3->GIANT_III;case 4->KEEP_IV;case 5->GIANT_V;default->null;
+            };
             case "dungeons_arise:merchant_campsite" -> tier==2?CAMP_II:tier==5?CAMP_V:null;
             case "dungeons_arise:monastery","dungeons_arise:greenwood_pub" -> tier==2?MEDIUM_II:tier==3?MEDIUM_III:null;
             case "dungeons_arise:ceryneian_hind","dungeons_arise:plague_asylum","dungeons_arise:infested_temple" -> tier==4?LARGE_IV:null;

@@ -27,7 +27,7 @@ WDA 2.1.58 共 39 座建筑。39 座有原模板路线或入口几何证据，0 
 | illager_windmill | jigsaw | WORLD_SURFACE_WG -2 | 草地（测试） | perimeter 双侧石阶 | 原模板 · [16 组塔身与田地组合](audit/windmill-entry-audit.json) | 原生随机田地、实际灌溉、战斗机关和双人重启 |
 | infested_temple | jigsaw | WORLD_SURFACE_WG 54 | 草地／岩地，按原基座对齐 | perimeter 原西侧台阶至底层外廊 | 原模板 · [24 组四层外壳、12 层内部及原房间/刷怪件](audit/infested-entry-audit.json) | 原生完整率、实际台阶和内部/上层通行、原战斗和双人重启 |
 | jungle_tree_house | jigsaw | WORLD_SURFACE_WG -5 | 草地／岩地，随首件对齐 | perimeter 原树干至木平台 | 原模板 · [64 组两种首件与敌人分布](audit/tree-house-entry-audit.json) | 原生拼装、实际跳跃、上层探索、战斗和双人重启 |
-| keep_kayra | WDA | 绝对 54 | 岩地（测试） | perimeter | 原模板 · [原主件低层路线](audit/keep-kayra-ground-evidence.json) | 超高整座拼装、上下层实际通行和高度包 |
+| keep_kayra | WDA | 绝对 54 | 岩岛 · 512 | start_room（旧 perimeter 保留） | [原主件低层](audit/keep-kayra-ground-evidence.json) · [四处出口与梯井](KAYRA.md) | 原生拼装、跨层通行、18 个箱位、高处重载与负载 |
 | lighthouse | WDA | WORLD_SURFACE_WG -1 | 草地／岩地 | perimeter 原台阶 | 原模板 · [16 组完整两件](audit/lighthouse-entry-audit.json) | 原生实际生成、梯脚以上攀爬与塔顶灯组 |
 | mechanical_nest | jigsaw | 绝对 190 | 悬空 | start_deck 原桥 | 原模板 · [96 组直接桥段（含拒绝样例）](audit/mechanical-bridge-audit.json) | 闸门和完整桥图的实际通行 |
 | merchant_campsite | jigsaw | WORLD_SURFACE_WG 0 | 草地（测试） | perimeter 街道与帐篷 | 原模板 · [64 组街道与帐篷组合](audit/merchant-camp-entry-audit.json) | 原生随机营地、开门交易、战利品和双人重启 |

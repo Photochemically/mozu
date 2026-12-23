@@ -7,8 +7,9 @@ public final class DungeonCatalog {
     public record Choice(int tier,DungeonSpec content,MechanicRegistry snapshot,String field) {
         public Choice(int tier,DungeonSpec content,MechanicRegistry snapshot){this(tier,content,snapshot,"");}
         public boolean hasHouse(){return FieldEdition.JOBS.contains(field);}
+        public boolean watchesGarrison(){return !field.isEmpty()||KayraSite.selected(content);}
         public EncounterBudget.Config encounter(){
-            var group=field.isEmpty()?null:FieldGarrison.forMap(content.target(),tier);
+            var group=!watchesGarrison()?null:FieldGarrison.forMap(content.target(),tier);
             return group==null?EncounterBudget.configFor(content,tier):group.config(content.target());
         }
         public Choice(int tier,DungeonSpec content){this(tier,content,null);}
@@ -67,7 +68,8 @@ public final class DungeonCatalog {
         if(!fields&&!edition.isEmpty())throw new IllegalArgumentException("Unknown field edition");
         this.enabled=enabled;
         this.externalSites=version!=null;
-        boolean airships=ExternalSiteBatch.VERSION_9.equals(version);
+        boolean keep=ExternalSiteBatch.VERSION_10.equals(version);
+        boolean airships=keep||ExternalSiteBatch.VERSION_9.equals(version);
         boolean aviary=airships||ExternalSiteBatch.VERSION_8.equals(version);
         boolean mining=aviary||ExternalSiteBatch.VERSION_7.equals(version);
         boolean foundry=mining||ExternalSiteBatch.VERSION_6.equals(version);
@@ -84,6 +86,9 @@ public final class DungeonCatalog {
         if(mining)expanded=ExternalSiteBatch.withMine(expanded);
         if(aviary)expanded=ExternalSiteBatch.withAviary(expanded);
         if(airships)expanded=ExternalSiteBatch.withAirships(expanded);
+        if(keep)expanded=ExternalSiteBatch.withKeep(expanded);
+        for(var entry:expanded)if(KayraSite.target(entry.target())&&!KayraSite.selected(entry))
+            throw new IllegalArgumentException("Unverified keep layout");
         this.entries=expanded.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
         for(var entry:this.entries)SkySite.validateSelection(entry);
         wdaTargets=this.entries.stream().filter(e->e.provider()==DungeonSpec.Provider.WDA)

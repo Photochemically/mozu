@@ -35,7 +35,7 @@ public final class FieldWatch {
     private static PortalRecord owner(ServerLevel world,Mob mob){
         var portal=InstanceSpawnGuard.ownerAt(world,mob.blockPosition());
         if(portal==null || portal.phase()!=PortalRecord.Phase.READY || portal.selection()==null
-                || portal.selection().field().isEmpty())return null;
+                || !portal.selection().watchesGarrison())return null;
         // Old staged residents had a waiting tag only. Never issue a new identity to a copied record.
         if(!mob.getPersistentData().contains(RECORD))bind(mob,portal);
         return matches(mob.getPersistentData().getCompound(RECORD),mob,portal)?portal:null;

@@ -1,5 +1,16 @@
 {
   "replace": false,
   "values": ["dimdoors:block_ag_dim_dimdoors_gold_door", "expedition_bridge:temple_power", "expedition_bridge:archive_shelf", "expedition_bridge:aviary_obsidian",
-    "expedition_bridge:sky_gold_block", "expedition_bridge:sky_coal_block", "expedition_bridge:sky_bone_block"]
+    "expedition_bridge:sky_gold_block", "expedition_bridge:sky_coal_block", "expedition_bridge:sky_bone_block",
+    "expedition_bridge:keep_diamond_block",
+    "expedition_bridge:keep_netherite_block",
+    "expedition_bridge:keep_raw_gold_block",
+    "expedition_bridge:keep_raw_iron_block",
+    "expedition_bridge:keep_emerald_block",
+    "expedition_bridge:keep_lapis_block",
+    "expedition_bridge:keep_deepslate_diamond_ore",
+    "expedition_bridge:keep_nether_gold_ore",
+    "expedition_bridge:keep_deepslate_coal_ore",
+    "expedition_bridge:keep_waxed_copper_block",
+    "expedition_bridge:keep_magma_block"]
 }

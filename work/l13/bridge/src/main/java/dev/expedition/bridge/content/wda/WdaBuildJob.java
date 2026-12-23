@@ -56,6 +56,7 @@ final class WdaBuildJob {
     private WdaInteriorSitesJob interior;
     private FoundryRoute foundry;
     private final AviaryRun aviary;
+    private final KayraRun kayra;
     private final SkyRun sky;
     private MiningRoute mining;
     private PlagueContentCheck plagueCheck;
@@ -110,9 +111,10 @@ final class WdaBuildJob {
                 fleet==null?null:Set.copyOf(plan.perimeterLayout() instanceof ShipLayout ship?
                 ship.crew(tier):((LookoutLayout)plan.perimeterLayout()).crew(tier));
         supplies=TechSupplyPilot.begin(world,portal,plan.id().toString());
+        kayra=plan.kayra()==null?null:new KayraRun(plan.kayra(),portal,world);
         sky=plan.sky()==null?null:new SkyRun(plan.sky(),portal,world);
         aviary=plan.aviary()==null?null:new AviaryRun(plan.aviary(),portal,world);
-        if((sky!=null||aviary!=null||plan.foundry()!=null||plan.mining()!=null) && (supplies==null||supplies.stock==null))
+        if((kayra!=null||sky!=null||aviary!=null||plan.foundry()!=null||plan.mining()!=null) && (supplies==null||supplies.stock==null))
             throw new IllegalStateException("Missing tier settlement");
         lootRepair=WdaLootRepair.begin(world,portal,plan);
         // Encounter rosters and budgets are pinned with the selection: re-entry and reload never re-roll them.
@@ -132,6 +134,7 @@ final class WdaBuildJob {
                 dev.expedition.bridge.domain.EncounterScale.validatePool(tier,budgetConfig);
         }
         keepEntity=entity->{
+            if(kayra!=null)return kayra.keep(entity);
             if(sky!=null)return sky.keep(entity);
             if(aviary!=null)return aviary.keep(entity);
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
@@ -169,9 +172,9 @@ final class WdaBuildJob {
             return false;
         };
         water=new IslandCursor(plan.island(),true);
-        fluidTicks=new ConstructionFluidBuffer(portal.destination().bounds(),plan.island().waterDepth()>0 || sky!=null || aviary!=null || plan.mining()!=null || plan.foundry()!=null || plan.well()!=null || plan.plague()!=null || plan.perimeterLayout() instanceof ShirazLayout || WindmillLayout.TARGET.equals(plan.id().toString())
+        fluidTicks=new ConstructionFluidBuffer(portal.destination().bounds(),plan.island().waterDepth()>0 || kayra!=null || sky!=null || aviary!=null || plan.mining()!=null || plan.foundry()!=null || plan.well()!=null || plan.plague()!=null || plan.perimeterLayout() instanceof ShirazLayout || WindmillLayout.TARGET.equals(plan.id().toString())
                 || plan.perimeterLayout() instanceof MonasteryLayout || plan.perimeterLayout() instanceof BanditLayout || plan.perimeterLayout() instanceof VillageLayout || plan.perimeterLayout() instanceof BathhouseLayout || plan.perimeterLayout() instanceof WishingWellLayout,
-                plan.foundry()!=null || plan.well()!=null || plan.perimeterLayout() instanceof ShirazLayout || plan.perimeterLayout() instanceof FirewellLayout);
+                kayra!=null || plan.foundry()!=null || plan.well()!=null || plan.perimeterLayout() instanceof ShirazLayout || plan.perimeterLayout() instanceof FirewellLayout);
         var b=plan.island().building();
         minChunkX=Math.floorDiv(b.minX(),16);maxChunkX=Math.floorDiv(b.maxX(),16);
         minChunkZ=Math.floorDiv(b.minZ(),16);maxChunkZ=Math.floorDiv(b.maxZ(),16);
@@ -196,7 +199,7 @@ final class WdaBuildJob {
     // Never batch native structure placement, fluid release or a transition between stages.
     boolean canBatch() {
         if(stage==Stage.ISLAND)return terrain.canBatch();
-        if(stage==Stage.PERIMETER_ROUTE||stage==Stage.INTERIOR_SITES&&(sky!=null||aviary!=null||foundry!=null||mining!=null))return true;
+        if(stage==Stage.PERIMETER_ROUTE||stage==Stage.INTERIOR_SITES&&(kayra!=null||sky!=null||aviary!=null||foundry!=null||mining!=null))return true;
         if(stage!=Stage.INDEX || indexedChunks>=structureChunks())return false;
         var source=world.getChunkSource();
         var anchor=indexGrid.anchorFor(chunkX,chunkZ);
@@ -209,6 +212,7 @@ final class WdaBuildJob {
     long maxUnitNanos() { return maxUnitNanos; }
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
+        if(kayra!=null&&stage==Stage.CONTENT_READY)kayra.report(report);
         if(sky!=null&&stage==Stage.CONTENT_READY)sky.report(report);
         if(aviary!=null&&stage==Stage.CONTENT_READY)aviary.report(report);
         if(mining!=null&&stage==Stage.CONTENT_READY)mining.report(report);
@@ -228,14 +232,14 @@ final class WdaBuildJob {
             report.encounter(budgetConfig,encounterPlan,keptHostiles,encounterPositions,
                     placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false,(a,b)->false) : placedPlan);
             if(explicitSites)report.explicitSites(portal.selection().content().encounterSites().sectors().size(),placedFeet);
-            if(fieldSquad()&&fieldPositions!=null)report.garrison(fieldPositions.probes(),fieldPositions.surveyed(),placedFeet);
+            if(fieldSquad()&&fieldPositions!=null)report.garrison(fieldPositions.probes(),fieldPositions.surveyed(),placedFeet,kayra!=null);
             placedPlan=null;
             encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
         }
         report.progress(stage.name(),blocks,chunkPlacements,
                 structureChunks(),indexedChunks,fluidTicks.remaining());
     }
-    List<PortalRecord.Site> interiorSites(){return sky!=null?sky.sites():aviary!=null?aviary.sites():mining!=null?mining.sites():foundry!=null?foundry.sites():dive!=null?dive.sites():interior==null?List.of():interior.sites();}
+    List<PortalRecord.Site> interiorSites(){return kayra!=null?kayra.sites():sky!=null?sky.sites():aviary!=null?aviary.sites():mining!=null?mining.sites():foundry!=null?foundry.sites():dive!=null?dive.sites():interior==null?List.of():interior.sites();}
     private final Set<BlockPos> delayedSignals=new java.util.LinkedHashSet<>();
     void recordSignal(BlockPos pos){delayedSignals.add(pos.immutable());}
     void restoreSignals() {
@@ -358,7 +362,7 @@ final class WdaBuildJob {
                 var placementChunk=world.getChunk(chunkX,chunkZ);
                 var region=new IslandPlacementRegion(world,placementChunk,portal.destination().bounds(),
                         clip,plan.island().levels(),portal.seed(),!plan.island().hasTerrain(),
-                        sky!=null?sky::placed:aviary!=null?aviary::placed:plan.perimeterLayout() instanceof WishingWellLayout ? this::recordWellEntity
+                        kayra!=null?kayra::placed:sky!=null?sky::placed:aviary!=null?aviary::placed:plan.perimeterLayout() instanceof WishingWellLayout ? this::recordWellEntity
                                 : plan.perimeterLayout() instanceof TreeHouseLayout ? this::recordTreeEntity
                                 : plan.perimeterLayout() instanceof VillageLayout ? this::recordVillageEntity
                                 : plan.perimeterLayout() instanceof BanditLayout ? this::recordBanditEntity
@@ -368,6 +372,7 @@ final class WdaBuildJob {
                                 : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
                         keepEntity);
                 region.observeContainers(supplies,lootRepair);
+                if(kayra!=null)region.kayra(kayra);
                 if(sky!=null)region.sky(sky);
                 if(aviary!=null)region.aviary(aviary);
                 if(plan.mining()!=null)region.mineTracks();
@@ -411,7 +416,9 @@ final class WdaBuildJob {
                     if (plan.perimeterLayout() instanceof VillageLayout village && !village.matchesTurtles(villageTurtles,keepType))
                         throw new IllegalStateException("Original village turtles missing or misplaced");
                     stage = Stage.INDEX;
-                    if(sky!=null){
+                    if(kayra!=null){
+                        kayra.originals();stage=Stage.INTERIOR_SITES;
+                    }else if(sky!=null){
                         sky.originals();
                         stage=Stage.INTERIOR_SITES;
                     }else if(aviary!=null){
@@ -466,7 +473,7 @@ final class WdaBuildJob {
                 return;
             }
             if(stage==Stage.INTERIOR_SITES) {
-                if(sky!=null?sky.step(false,budgetNanos):aviary!=null?aviary.step(false,budgetNanos):mining!=null?mining.step(false,budgetNanos):foundry!=null?foundry.step(128,budgetNanos):interior.step(256,budgetNanos)){stage=Stage.INDEX;rewind();}
+                if(kayra!=null?kayra.step(false,budgetNanos):sky!=null?sky.step(false,budgetNanos):aviary!=null?aviary.step(false,budgetNanos):mining!=null?mining.step(false,budgetNanos):foundry!=null?foundry.step(128,budgetNanos):interior.step(256,budgetNanos)){stage=Stage.INDEX;rewind();}
                 return;
             }
             if(stage==Stage.DIVE_SITES) {
@@ -517,7 +524,7 @@ final class WdaBuildJob {
                 if(supplies!=null)supplies.index(chunk);
                 indexedChunks++;
                 if(!advance()) {
-                    if(sky!=null||aviary!=null||mining!=null||foundry!=null||interior!=null||dive!=null)portal.resolveWdaStartRoomArrival(interiorSites().get(0));
+                    if(kayra!=null||sky!=null||aviary!=null||mining!=null||foundry!=null||interior!=null||dive!=null)portal.resolveWdaStartRoomArrival(interiorSites().get(0));
                     var a=portal.destination().arrival();var feet=new BlockPos(a.x(),a.y(),a.z());
                     if(!world.getBlockState(feet).isAir() || !world.getBlockState(feet.above()).isAir()
                             || !world.getBlockState(feet.below()).isFaceSturdy(world,feet.below(),Direction.UP)
@@ -534,15 +541,16 @@ final class WdaBuildJob {
                     if(annex!=null&&!annex.step(doors,started,budgetNanos))return;
                     if(fieldSquad()){
                         if(fieldPositions==null){
-                            var seeds=plan.plague()!=null?LargeEncounterSites.forPlague(plan.plague(),doors,this::clearSite,12)
+                            var seeds=kayra!=null?kayra.layout.groups:plan.plague()!=null?LargeEncounterSites.forPlague(plan.plague(),doors,this::clearSite,12)
                                     :LargeEncounterSites.forLayout(plan.perimeterLayout(),budgetConfig);
                             fieldPositions=new FieldPositions(seeds,replacedSpawns,budgetConfig.garrison().ranks().size(),plan.plague());
                         }
                         if(!fieldPositions.step(started,budgetNanos,p->LargeEncounterSites.awayFromDoors(p,doors)
-                                && (annex==null||!annex.closeToFeature(p)) && clearSite(p)))return;
+                                && (annex==null||!annex.closeToFeature(p)) && (kayra==null||kayra.layout.clearApproach(p)) && clearSite(p)))return;
                     }
                     fieldsComplete=true;
                 }
+                if(kayra!=null)supplies.fieldAccount().endow(new SiteEndowment(KayraSite.stock36(portal.effectiveTier()),List.of()));
                 if(sky!=null)supplies.fieldAccount().endow(new SiteEndowment(plan.sky().ship.stock36(portal.effectiveTier()),List.of()));
                 if(aviary!=null)supplies.fieldAccount().endow(new SiteEndowment(AviarySite.stock36(portal.effectiveTier()),List.of()));
                 if(mining!=null)supplies.fieldAccount().endow(plan.mining().receipt.endow(portal.effectiveTier()));
@@ -565,6 +573,7 @@ final class WdaBuildJob {
                 }
                 if(fluidTicks.remaining()==0){
                     if(foundry!=null)foundry.verify();
+                    if(kayra!=null&&!kayra.step(true,budgetNanos))return;
                     if(sky!=null&&!sky.step(true,budgetNanos))return;
                     if(aviary!=null&&!aviary.step(true,budgetNanos))return;
                     if(mining!=null&&!mining.step(true,budgetNanos))return;
@@ -607,7 +616,7 @@ final class WdaBuildJob {
         if(budgetConfig!=null) {
             var spec=portal.selection().content();
             var layout=this.plan.perimeterLayout();
-            var sectors=explicitSites ? LargeEncounterSites.explicit(layout,spec.encounterSites())
+            var sectors=kayra!=null?kayra.layout.groups:explicitSites ? LargeEncounterSites.explicit(layout,spec.encounterSites())
                     : ExternalSiteBatch.candidate(spec) ? LargeEncounterSites.external(this.plan.island())
                     : LargeEncounterSites.forLayout(layout,budgetConfig);
             boolean asylum=this.plan.plague()!=null && budgetConfig.role("elite")!=null

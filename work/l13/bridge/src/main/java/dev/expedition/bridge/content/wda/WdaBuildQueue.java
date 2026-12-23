@@ -69,6 +69,8 @@ public final class WdaBuildQueue {
     static void validateBeforeAllocation(DungeonCatalog.Choice choice,String target) {
         if(choice==null || !choice.content().provider().usesStructurePipeline() || !choice.content().target().equals(target))
             throw new IllegalArgumentException("Missing or mismatched pinned structure selection");
+        if(KayraSite.target(target)&&choice.content().environment().entryMode().interior()&&!KayraSite.selected(choice.content()))
+            throw new IllegalArgumentException("Unverified keep entry");
         SkySite.validateSelection(choice.content());
         var cfg=choice.encounter();
         if(cfg!=null) {
@@ -98,7 +100,7 @@ public final class WdaBuildQueue {
             report.begin("PREPARATION",System.nanoTime(),0);
             portal.pinMechanics(DungeonCatalogLoader.current().mechanics());
             validateBeforeAllocation(portal.selection(),structure.toString());
-            if(SkySite.find(structure.toString())!=null||AviarySite.target(structure.toString())||FoundrySite.target(structure.toString())||MiningSite.target(structure.toString()))
+            if(KayraSite.selected(portal.selection().content())||SkySite.find(structure.toString())!=null||AviarySite.target(structure.toString())||FoundrySite.target(structure.toString())||MiningSite.target(structure.toString()))
                 TechSupplyPilot.requireTierStock(server,structure.toString());
             portal.preparationStarted(structure.toString());PortalCheckpoint.write(server,data);
             report.end(System.nanoTime());report.begin("PLANNING",System.nanoTime(),0);

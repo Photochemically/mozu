@@ -4,10 +4,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NaturalGenerationRulesTest {
+    @Test void singleDoorPlaceholderDoesNotMakeTheKeepEligibleForWorldSuppression(){
+        var stub=new DungeonSpec("test:keep_kayra",DungeonSpec.Provider.WDA,KayraSite.TARGET,
+                java.util.Set.of(1,2,3,4,5),1,BicPilot.ENVIRONMENT,1);
+        assertThrows(IllegalArgumentException.class,()->new DungeonCatalog(true,java.util.List.of(stub),java.util.List.of(1,1,1,1,1)));
+    }
     @Test void validOverworldDrawNeedsAnEnabledTargetAndNeverConsumesFunctionalBuildings() {
         String dim="minecraft:overworld",ns="dungeons_arise";
         var names=java.util.List.of("greenwood_pub","merchant_campsite","monastery","keep_kayra");
-        var entries=names.stream().map(name->new DungeonSpec("test:"+name,DungeonSpec.Provider.WDA,ns+":"+name,
+        var entries=names.stream().map(name->name.equals("keep_kayra")?KayraSite.spec():new DungeonSpec("test:"+name,DungeonSpec.Provider.WDA,ns+":"+name,
                 java.util.Set.of(1,2,3,4,5),1,BicPilot.ENVIRONMENT,1)).toList();
         var on=new DungeonCatalog(true,entries,java.util.List.of(1,1,1,1,1));
         var off=new DungeonCatalog(false,entries,java.util.List.of());

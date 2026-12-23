@@ -15,7 +15,17 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
     private static volatile DungeonCatalog current=DungeonCatalog.disabled();
     public DungeonCatalogLoader(){super(new Gson(),"expedition_dungeons");}
     public static DungeonCatalog current(){return current;}
+    private static void requireKeepHeight(DungeonCatalog catalog,net.minecraft.server.MinecraftServer server){
+        if(server==null||!catalog.includesWda(KayraSite.TARGET))return;
+        var dimension=server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.LEVEL_STEM)
+                .get(org.dimdev.dimdoors.world.ModDimensions.DUNGEON.location());
+        KayraSite.height(dimension==null?0:dimension.type().value().height());
+    }
     public static final class Events {
+        @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+        public void starting(net.minecraftforge.event.server.ServerAboutToStartEvent event){
+            requireKeepHeight(current,event.getServer());
+        }
         @SubscribeEvent public void reload(AddReloadListenerEvent event){event.addListener(new DungeonCatalogLoader());}
         @SubscribeEvent public void stopped(ServerStoppedEvent event){current=DungeonCatalog.disabled();}
     }
@@ -79,6 +89,12 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
                 expand?root.get("external_site_batch").getAsString():null,
                 root.has("field_edition")?root.get("field_edition").getAsString():"");
         if(candidate.fields())dev.expedition.bridge.content.wda.FieldResources.validate(manager);
+        if(candidate.includesWda(KayraSite.TARGET)){
+            if(!candidate.fields()||manager.getResource(ResourceLocation.parse("expedition_bridge:expedition_tech/tiers.json")).isEmpty())
+                throw new IllegalArgumentException("Keep catalog requires grass_v1 and the tier settlement pack");
+            requireKeepHeight(candidate,net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
+            dev.expedition.bridge.content.wda.KayraLayout.validate(manager);
+        }
         for(var ship:SkySite.values())if(candidate.includesWda(ship.target))
             dev.expedition.bridge.content.wda.SkyLayout.validate(manager,ship);
         if(candidate.includesWda(AviarySite.TARGET))dev.expedition.bridge.content.wda.AviaryLayout.validate(manager);

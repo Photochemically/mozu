@@ -223,16 +223,16 @@ final class GemLedger extends SavedData {
                 if(!restoring && materials==null)mask=gates(Set.of());
                 int units=units();
                 var ship=SkySite.find(target);
-                if(extended)cap=(units-(ship==null?0:ship.allowance36(tier)))*rules.percent()/3600;
+                if(extended)cap=(units-(KayraSite.target(target)?KayraSite.allowance36(tier):ship==null?0:ship.allowance36(tier)))*rules.percent()/3600;
                 if(ExternalLoot.supports(target)) {
                     if(initial==null||materials!=null||!extended||bonusPoints!=0)
                         throw new IllegalArgumentException("Missing external stock or conflicting settlement");
                     initial.validate(target,tier,count(),cap);
                     if(initial.foundry()!=null)foundryShares();
-                    if(ship!=null||AviarySite.target(target)){
+                    if(KayraSite.target(target)||ship!=null||AviarySite.target(target)){
                         var boxes=new ArrayList<FoundryBudget.Chest>();
                         entries.forEach((p,e)->boxes.add(new FoundryBudget.Chest(ticket(p),e.table,e.seed)));
-                        var shares=ship!=null?ship.shares(tier,boxes):AviarySite.shares(tier,boxes);
+                        var shares=KayraSite.target(target)?KayraSite.shares(tier,boxes):ship!=null?ship.shares(tier,boxes):AviarySite.shares(tier,boxes);
                         entries.forEach((p,e)->e.foundry=shares.get(ticket(p)));
                     }
                     if(initial.mining()!=null&&!rootCounts().equals(initial.mining().tables()))
@@ -484,9 +484,15 @@ final class GemLedger extends SavedData {
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         if(a.initial!=null)out.add("initial",a.initial.snapshot());
         var ship=SkySite.find(a.target);
-        if(ship!=null||AviarySite.target(a.target)){
+        boolean keep=KayraSite.target(a.target);
+        if(keep||ship!=null||AviarySite.target(a.target)){
             var bird=new JsonObject();
-            if(ship==null)bird.addProperty("shelves",AviarySite.shelves(a.tier));
+            if(keep){
+                bird.addProperty("allowance36",KayraSite.allowance36(a.tier));
+                bird.addProperty("potions",KayraSite.potions(a.tier));
+                for(var block:List.of("bookshelf","coal_block","gold_block","magma_block","raw_iron_block"))
+                    bird.addProperty(block,KayraSite.keep(block,a.tier));
+            }else if(ship==null)bird.addProperty("shelves",AviarySite.shelves(a.tier));
             else{
                 bird.addProperty("ship",ship.name);bird.addProperty("allowance36",ship.allowance36(a.tier));
                 for(var block:List.of("gold_block","coal_block","bone_block"))
@@ -497,7 +503,7 @@ final class GemLedger extends SavedData {
             var tables=new JsonObject();
             a.rootCounts().forEach(tables::addProperty);
             bird.add("tables",tables);
-            out.add(ship==null?"aviary":"airship",bird);
+            out.add(keep?"kayra":ship==null?"aviary":"airship",bird);
         }
         if(a.initial!=null&&a.initial.mining()!=null)out.add("mining",a.initial.mining().snapshot(a.tier));
         if(a.initial!=null&&a.initial.foundry()!=null){

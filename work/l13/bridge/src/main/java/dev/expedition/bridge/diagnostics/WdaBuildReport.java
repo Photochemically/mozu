@@ -90,6 +90,7 @@ public final class WdaBuildReport {
         identity.addProperty("plannedPieceCount",pieces);identity.add("buildingBounds",new Gson().toJsonTree(building));
         identity.add("reservedBounds",new Gson().toJsonTree(reserved));
     }
+    public void kayra(JsonObject data){identity.add("kayra",data);}
     public void airship(JsonObject data){identity.add("airship",data);}
     public void aviary(JsonObject data){identity.add("aviary",data);}
     public void mining(JsonObject data){identity.add("mining",data);}
@@ -191,8 +192,11 @@ public final class WdaBuildReport {
         identity.add("field",f);
     }
     public void garrison(int probes,List<List<net.minecraft.core.BlockPos>> wings,List<Cell> placedFeet){
+        garrison(probes,wings,placedFeet,false);
+    }
+    public void garrison(int probes,List<List<net.minecraft.core.BlockPos>> wings,List<Cell> placedFeet,boolean keep){
         var data=identity.getAsJsonObject("encounterBudget");
-        data.addProperty("siteSource","grass_v1");
+        data.addProperty("siteSource",keep?"kayra_v10":"grass_v1");
         data.addProperty("fieldProbes",probes);
         var groups=new JsonArray();
         for(var sites:wings){

@@ -24,6 +24,13 @@ public final class WdaStructurePlan {
     private LighthouseLayout lighthouse;
     private PerimeterLayout perimeterLayout;
     private PlagueLayout plague;
+    private KayraLayout kayra;
+    KayraLayout kayra(){return kayra;}
+    WdaStructurePlan kayra(KayraLayout value){
+        if((KayraSite.target(id.toString())&&entryMode==DungeonSpec.EntryMode.START_ROOM)!=(value!=null)||relocated||kayra!=null)
+            throw new IllegalArgumentException("Unexpected keep attachment");
+        kayra=value;return this;
+    }
     private SkyLayout sky;
     SkyLayout sky(){return sky;}
     WdaStructurePlan sky(SkyLayout layout){
@@ -117,6 +124,7 @@ public final class WdaStructurePlan {
         if(dive!=null)dive=dive.move(x,y,z);
         if (lighthouse != null) lighthouse = lighthouse.move(x, y, z);
         if (perimeterLayout != null) perimeterLayout = perimeterLayout.move(x,y,z);
+        if(kayra!=null)kayra=kayra.move(x,y,z);
         if(sky!=null)sky=sky.move(x,y,z);
         if(aviary!=null)aviary=aviary.move(x,y,z);
         if(mining!=null)mining=mining.move(x,y,z);
