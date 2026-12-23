@@ -6,6 +6,7 @@ import java.util.*;
 public final class ExternalSiteBatch {
     private ExternalSiteBatch(){}
     public static final String VERSION="external_sites_v1";
+    public static final String VERSION_2="external_sites_v2";
     private static final String PREFIX="expedition_bridge:external_v1/";
     private static final Set<Integer> TIERS=Set.of(1,2,3,4,5);
     private static final Map<Integer,List<String>> HOSTILE=Map.of(2,List.of(EncounterPolicy.HOSTILE_ONLY),
@@ -23,6 +24,12 @@ public final class ExternalSiteBatch {
             this.percent=percent;
             this.weights=Arrays.stream(percent).map(v->v*210/expanded).boxed().toList();
         }
+        List<Integer> weights(boolean towers) {
+            if(!towers)return weights;
+            // S18 M14 L3 X2. Use 126 for an exact common denominator.
+            int count=switch(this){case S->18;case M->14;default->original;};
+            return Arrays.stream(percent).map(p->p*126/count).boxed().toList();
+        }
         boolean matches(DungeonSpec spec,long[] totals) {
             for(int i=0;i<5;i++)if(100L*original*spec.tierWeight(i+1)!=totals[i]*percent[i])return false;
             return true;
@@ -32,19 +39,25 @@ public final class ExternalSiteBatch {
     public static boolean includes(TowerRoutes route) {
         return route==TowerRoutes.CARAVAN || route==TowerRoutes.LEAF || route==TowerRoutes.SPRUCE;
     }
-    private static String id(String target){return PREFIX+target.substring(target.indexOf(':')+1);}
+    public static boolean includes(TowerRoutes route,boolean towers) {
+        return includes(route)||towers&&(route==TowerRoutes.MAIN||route==TowerRoutes.SAND||route==TowerRoutes.FIREWELL);
+    }
+    private static String id(String target){
+        boolean second=ApoTowerPilot.MAIN.target.equals(target)||ApoTowerPilot.SAND.target.equals(target)||BicPilot.FIREWELL.target.equals(target);
+        return (second?"expedition_bridge:external_v2/":PREFIX)+target.substring(target.indexOf(':')+1);
+    }
 
     /** Check the saved identity without consulting today's pool or replacing a saved combat recipe. */
     static boolean identity(String id,DungeonSpec.Provider provider,String target) {
         if(provider!=DungeonSpec.Provider.APOTHEOSIS && provider!=DungeonSpec.Provider.BIC)return false;
         if(!id.equals(id(target)))return false;
-        return provider==DungeonSpec.Provider.BIC && BicPilot.CARAVAN.target.equals(target)
+        return provider==DungeonSpec.Provider.BIC && (BicPilot.CARAVAN.target.equals(target)||BicPilot.FIREWELL.target.equals(target))
                 || provider==DungeonSpec.Provider.APOTHEOSIS &&
-                (ApoTowerPilot.LEAF.target.equals(target) || ApoTowerPilot.SPRUCE.target.equals(target));
+                ApoTowerPilot.forTarget(target)!=null;
     }
     public static boolean candidate(DungeonSpec spec){return identity(spec.id(),spec.provider(),spec.target());}
 
-    private static EncounterBudget.Config budget(int tier,boolean caravan) {
+    private static EncounterBudget.Config budget(int tier,boolean caravan,boolean well) {
         var roles=new HashMap<String,EncounterBudget.Role>();
         roles.put("melee",new EncounterBudget.Role("melee",1,2,4,List.of("minecraft:zombie")));
         if(tier>=3)roles.put("ranged",new EncounterBudget.Role("ranged",2,2,2,List.of("minecraft:skeleton")));
@@ -53,8 +66,10 @@ public final class ExternalSiteBatch {
         int waves=tier<4?0:tier-3;
         int points=switch(tier){case 2->3;case 3->7;case 4->15;case 5->24;default->throw new IllegalArgumentException();};
         var size=caravan?EncounterScale.M:EncounterScale.S;
+        if(well)points+=2; // Pay for the native firelights before choosing the opening leader.
+        int retained=well?SpecialMobCompat.minimumCost("melee",SpecialMobCompat.FIRELIGHT):caravan?tier:1;
         var mechanics=tier<4?List.<String>of():List.of("armor","tough","frenzy");
-        var result=new EncounterBudget.Config(size.opening(points,tier,waves),roles,caravan?2:1,
+        var result=new EncounterBudget.Config(size.opening(points,tier,waves),roles,retained,
                 tier>=4?"elite":tier==3?"ranged":"melee",mechanics,tier>=4?4:null,size.bonus(),waves);
         EncounterScale.validatePool(tier,result);
         EncounterPolicy.validateBudget(result);
@@ -62,17 +77,23 @@ public final class ExternalSiteBatch {
     }
 
     public static DungeonSpec spec(TowerRoutes route) {
-        if(!includes(route))throw new IllegalArgumentException("Unreviewed external site "+route);
+        return spec(route,false);
+    }
+    public static DungeonSpec spec(TowerRoutes route,boolean towers) {
+        if(!includes(route,towers))throw new IllegalArgumentException("Unreviewed external site "+route);
         var original=route.destination;
         boolean caravan=route==TowerRoutes.CARAVAN;
         var budgets=new TreeMap<Integer,EncounterBudget.Config>();
-        for(int tier=2;tier<=5;tier++)budgets.put(tier,budget(tier,caravan));
+        for(int tier=2;tier<=5;tier++)budgets.put(tier,budget(tier,caravan,route==TowerRoutes.FIREWELL));
         return new DungeonSpec(id(original.target()),original.provider(),original.target(),TIERS,1,
-                original.environment(),1,(caravan?Size.M:Size.S).weights,HOSTILE,Map.of(),budgets);
+                original.environment(),1,(caravan?Size.M:Size.S).weights(towers),HOSTILE,Map.of(),budgets);
     }
 
     /** Fail on a changed balance table instead of silently replacing pack-specific weights. */
     public static List<DungeonSpec> expand(List<DungeonSpec> base) {
+        return expand(base,false);
+    }
+    public static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers) {
         if(base.stream().map(DungeonSpec::target).distinct().count()!=base.size())
             throw new IllegalArgumentException("Duplicate baseline map");
         var totals=new long[5];
@@ -86,11 +107,11 @@ public final class ExternalSiteBatch {
                     .orElseThrow(()->new IllegalArgumentException("Unknown baseline weights for "+e.id()));
             counts.merge(size,1,Integer::sum);
             result.add(new DungeonSpec(e.id(),e.provider(),e.target(),e.tiers(),e.weight(),e.environment(),e.exits(),
-                    size.weights,e.encounters(),e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
+                    size.weights(towers),e.encounters(),e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
         }
         for(var s:Size.values())if(counts.getOrDefault(s,0)!=s.original)
             throw new IllegalArgumentException("Incomplete baseline for "+s);
-        for(var route:TowerRoutes.values())if(includes(route))result.add(spec(route));
+        for(var route:TowerRoutes.values())if(includes(route,towers))result.add(spec(route,towers));
         return List.copyOf(result);
     }
 }

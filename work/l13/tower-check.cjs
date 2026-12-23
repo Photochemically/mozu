@@ -27,9 +27,12 @@ function check(report, id, home, here) {
   const data = report.towerRouting
   const pending = reason => ({ status: 'INCOMPLETE', reason })
   if (!data || data.mode === 'OFF') return pending('未启用本次分流')
-  assert.ok(['REDIRECT', 'OBSERVE', 'REDIRECT_SITES', 'OBSERVE_SITES', 'CATALOG'].includes(data.mode) && typeof data.expired === 'boolean')
+  assert.ok(['REDIRECT', 'OBSERVE', 'REDIRECT_SITES', 'OBSERVE_SITES', 'CATALOG', 'CATALOG_V2'].includes(data.mode) && typeof data.expired === 'boolean')
   if (data.expired) return pending('数据包已重载，需重启存档')
-  if (!wda && data.mode === 'CATALOG' && !['bic_caravan_i','apo_leaf_iv','apo_spruce_iv'].includes(known.get(id)[0]))
+  const catalog = ['CATALOG','CATALOG_V2'].includes(data.mode)
+  const batch = ['bic_caravan_i','apo_leaf_iv','apo_spruce_iv']
+  if (data.mode === 'CATALOG_V2') batch.push('apo_main_iv','apo_sand_iv','bic_firewell_iv')
+  if (!wda && catalog && !batch.includes(known.get(id)[0]))
     return pending('该建筑未纳入当前五级批次')
   if (['REDIRECT', 'OBSERVE'].includes(data.mode) && !legacy.has(id))
     return pending('旧塔楼试验不涵盖该建筑')
@@ -48,7 +51,7 @@ function check(report, id, home, here) {
     if (denied && denied !== n) return pending('同一来源混有多种结果，需独立会话复核')
     redirect = denied > 0
   } else {
-    redirect = ['REDIRECT','REDIRECT_SITES','CATALOG'].includes(data.mode)
+    redirect = ['REDIRECT','REDIRECT_SITES','CATALOG','CATALOG_V2'].includes(data.mode)
     assert.deepEqual([row.gate, row.target], known.get(id), '来源和口袋目标不匹配')
     assert.equal(typeof row.preflight, 'boolean')
     assert.equal(denied, redirect && row.preflight ? n : 0, '模式、预检与拦截次数冲突')
@@ -70,7 +73,7 @@ function check(report, id, home, here) {
     return pending('指定起点已拦截，但观察区块仍有同种建筑，需查相邻建筑或旧区块')
   return {status: redirect ? 'SUPPRESSED' : 'OBSERVED', id, home, here,
     references: row.probeReferences, ...(wda ? {functionalExemption:row.functionalExemption}
-      : {gate:data.mode==='CATALOG'?null:row.gate,target:row.target})}
+      : {gate:catalog?null:row.gate,target:row.target})}
 }
 
 module.exports = {check}

@@ -38,6 +38,10 @@ public final class GemFill {
         scope.expedition$gemFill(roll);
     }
 
+    private static boolean isGem(ItemStack stack) {
+        return "apotheosis:gem".equals(Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),""));
+    }
+
     static int price(ItemStack stack) {
         var tag=stack.getTag();
         if(tag==null || stack.getCount()!=1 ||
@@ -63,7 +67,8 @@ public final class GemFill {
         var result=new com.google.gson.JsonObject();
         if(portal.destination()==null || !TechSupplies.DIMENSION.equals(portal.destination().dimension())
                 || portal.kind()==PortalKind.GOLD || portal.selection()==null
-                || portal.selection().content().provider()!=DungeonSpec.Provider.WDA) {
+                || (portal.selection().content().provider()!=DungeonSpec.Provider.WDA
+                && !ExternalSiteBatch.candidate(portal.selection().content()))) {
             result.addProperty("status","not_applicable");return result;
         }
         for(var level:server.getAllLevels())if(TechSupplies.DIMENSION.equals(level.dimension().location().toString())) {
@@ -86,10 +91,10 @@ public final class GemFill {
                 || !level.getServer().isSameThread()
                 || !TechSupplies.DIMENSION.equals(level.dimension().location().toString()))return;
         var id=table.getLootTableId();
-        if(id==null || !"dungeons_arise".equals(id.getNamespace())
+        if(id==null
                 || !(GemBudget.eligible("dungeons_arise:shiraz_palace",id.toString())
                     || GemBudget.eligible("dungeons_arise:bandit_towers",id.toString()) || TierCatalog.recognizes(id.toString()))
-                || !(box.getBlockState().is(Blocks.CHEST) || box.getBlockState().is(Blocks.BARREL)))return;
+                || !(box.getBlockState().is(Blocks.CHEST) || box.getBlockState().is(Blocks.TRAPPED_CHEST) || box.getBlockState().is(Blocks.BARREL)))return;
         var pos=box.getBlockPos();
         if(!level.hasChunkAt(pos) || level.getBlockEntity(pos)!=box)return;
         var saved=box.saveWithoutMetadata();
@@ -101,8 +106,23 @@ public final class GemFill {
         var site=new TechSupplies.Site(pos.getX(),pos.getY(),pos.getZ(),id.toString());
         if(!owner.equals(GemLedger.marker(data,site,portal)))return;
         var roll=((Scope)(Object)ctx).expedition$gemFill();
+        // Native random_gem entries do not go through the global modifier. For these two
+        // signed roots choose one affordable original stack across both paths, never re-roll.
+        boolean external=ExternalLoot.supports(portal.structureId());
+        if(external) {
+            roll=new GemFill();
+            int available=ledger(level).available(owner);
+            for(var stack:generated)if(isGem(stack)) {
+                int points=price(stack);
+                if(points>roll.quote && GemBudget.decide(portal.effectiveTier(),available,points)==GemBudget.Decision.HOLD) {
+                    roll.quote=points;
+                    roll.added=stack;
+                }
+            }
+        }
         int index=roll==null?-1:uniqueIndex(generated,roll.added);
-        int cost=roll==null?0:(roll.ambiguous || index<0 || price(roll.added)!=roll.quote?-1:roll.quote);
+        int cost=roll==null || (external && roll.added==null)?0:
+                (roll.ambiguous || index<0 || price(roll.added)!=roll.quote?-1:roll.quote);
         var claim=ledger(level).open(portal,site,seed,owner,cost);
         if(claim==null) {
             ExpeditionBridge.LOGGER.warn("Gem pilot {} unverified source at {} table={}",owner,pos,id);
@@ -116,7 +136,11 @@ public final class GemFill {
             ExpeditionBridge.LOGGER.warn("Suppressed stale signed fill {} at {}",owner,pos);
             return;
         }
-        if(cost>0 && claim.reject())generated.remove(index);
+        if(external) {
+            ((Scope)(Object)ctx).expedition$gemFill(roll);
+            for(int i=generated.size()-1;i>=0;i--)if(isGem(generated.get(i))
+                    && (i!=index||claim.decision!=GemBudget.Decision.HOLD))generated.remove(i);
+        } else if(cost>0 && claim.reject())generated.remove(index);
         if(claim.settlesGoods()) {
             if(roll==null) {
                 roll=new GemFill();

@@ -46,6 +46,12 @@ final class GemLedger extends SavedData {
         final GemBudget.Rules rules;
         private final Map<Position,Entry> entries=new LinkedHashMap<>();
         private int spent,mask,futureWeight;
+        private SiteEndowment initial;
+        void endow(SiteEndowment value) {
+            if(sealed||!extended||initial!=null||materials!=null||!ExternalLoot.supports(target))
+                throw new IllegalStateException("Unexpected initial stock");
+            initial=Objects.requireNonNull(value);
+        }
         private long gateSeed;
         private Usage limits,paid=Usage.ZERO;
         private MaterialReceipt materials;
@@ -170,6 +176,13 @@ final class GemLedger extends SavedData {
                 if(!restoring && materials==null)mask=gates(Set.of());
                 int units=units();
                 if(extended)cap=units*rules.percent()/3600;
+                if(ExternalLoot.supports(target)) {
+                    if(initial==null||materials!=null||!extended||bonusPoints!=0)
+                        throw new IllegalArgumentException("Missing external stock or conflicting settlement");
+                    initial.validate(target,tier,count(),cap);
+                    spent=Math.addExact(spent,initial.gems());
+                    paid=new Usage(initial.stock36(),0,0,0,0,0,0,0,0);
+                }
                 if(spent>cap)throw new IllegalArgumentException("Gem cap exceeded");
                 limits=BuildingBudget.limits(units,tier,mask);
                 if(materials!=null) {
@@ -301,6 +314,8 @@ final class GemLedger extends SavedData {
         return e!=null && !e.used && e.table.equals(site.table()) && e.seed==seed;
     }
 
+    int available(UUID owner){var a=accounts.get(owner);return a==null?0:a.remaining();}
+
     Receipt open(PortalRecord portal,Site site,long seed,UUID marker,int price) {
         Account a=accounts.get(marker);
         if(a==null || !a.matches(portal,site,PortalRecord.Phase.READY))return null;
@@ -397,6 +412,7 @@ final class GemLedger extends SavedData {
             out.add("growthFloor",report);
         }
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
+        if(a.initial!=null)out.add("initial",a.initial.snapshot());
         out.addProperty("gemCap",a.cap);out.addProperty("gemDebits",a.spent);
         if(a.rules.settlement()) {
             int structure=a.materials==null?0:a.materials.debit().units();
@@ -463,6 +479,7 @@ final class GemLedger extends SavedData {
             if(shared)n.putInt("Mode",a.materials!=null?a.materials.mode():a.extended?2:a.rules.settlement()?1:0);
             if(a.extended || a.materials!=null)n.putInt("Total36",a.limits.units());
             if(a.floor!=null)n.put("Growth",a.floor.save());
+            if(a.initial!=null)n.put("InitialV1",a.initial.save());
             if(a.materials!=null)n.put("Materials",a.materials.save());
             if(a.rules.settlement())n.putInt("Gates",a.mask);
             var sites=new ListTag();
@@ -507,6 +524,7 @@ final class GemLedger extends SavedData {
             var a=new Account(n.getUUID("Portal"),integer(n,"Pocket"),integer(n,"Tier"),
                     n.getString("Target"),new GemBudget.Rules(integer(n,"Share"),mode>0));
             if(mode<3 && a.extended!=(mode==2))throw new IllegalArgumentException("Wrong catalog");
+            if(n.contains("InitialV1"))a.endow(SiteEndowment.load(n.getCompound("InitialV1")));
             if(mode>0)a.mask=integer(n,"Gates");
             if(n.contains("Growth")) {
                 if(version!=8||!a.rules.settlement())throw new IllegalArgumentException("Unexpected growth profile");

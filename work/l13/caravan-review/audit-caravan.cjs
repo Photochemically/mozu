@@ -457,6 +457,7 @@ function bridgeSources() {
   return {
     pilot: java('domain/BicPilot'),
     layout: java('content/wda/CaravanLayout'),
+    build: java('content/wda/WdaBuildJob'), surge: java('portal/CaravanSurge'),
     probe: java('content/wda/CaravanProbe'),
     route: java('content/wda/CaravanRoute'),
     population: java('domain/PocketPopulation'), guard: java('portal/InstanceSpawnGuard'),
@@ -473,7 +474,16 @@ function checkBridge(src) {
     ['7,1,7','minecraft:zombie_horse'], ['24,3,15','minecraft:panda'], ['6,4,11','minecraft:item_frame']]) {
     assert.ok(src.layout.includes('newSpawn(block(' + pos + '),"' + id + '")'));
   }
-  assert.ok(src.layout.includes('actual.size()==expected.size()&&expected.equals(newHashSet<>(actual))'));
+  assert.ok(src.layout.includes('returnmatchesEntities(actual,id->true);'));
+  assert.ok(src.layout.includes('expected.stream().filter(s->keep.test(s.id())).collect(java.util.stream.Collectors.toSet())'));
+  assert.ok(src.layout.includes('actual.size()==retained.size()&&retained.equals(newHashSet<>(actual))'));
+  assert.ok(src.build.includes('caravan.matchesEntities(bicInhabitants,keepType)'));
+  assert.ok(src.build.includes('CaravanSurge.bind(clown,portal,true,1)'));
+  assert.ok(src.build.includes('CaravanSurge.bind(mob,portal,false,'));
+  for(const part of ['member(state,owner.id(),leader.getUUID(),true)',
+    'member(m.getPersistentData().getCompound(KEY),owner.id(),m.getUUID(),false)',
+    'InstanceSpawnGuard.ownerAt(level,m.blockPosition())==owner','allies(tier,cfg.retainedCost())'])
+    assert.ok(src.surge.includes(part),part);
   // 探针验证原箱表名，不能据此推断重载或重建行为。
   assert.ok(src.probe.includes('"minecraft:chests/shater".equals(chest.saveWithoutMetadata().getString("LootTable"))'));
 

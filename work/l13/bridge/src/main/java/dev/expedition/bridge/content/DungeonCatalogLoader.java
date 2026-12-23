@@ -73,9 +73,10 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         roster=roster.withContent(contentRosters);
         boolean expand=root.has("external_site_batch");
         if(expand && (!root.get("external_site_batch").isJsonPrimitive()
-                || !ExternalSiteBatch.VERSION.equals(root.get("external_site_batch").getAsString())))
+                || !root.getAsJsonPrimitive("external_site_batch").isString()))
             throw new IllegalArgumentException("Unknown external site batch");
-        var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root),mechanics,expand);
+        var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root),mechanics,
+                expand?root.get("external_site_batch").getAsString():null);
         if(expand)for(var e:candidate.entries())if(ExternalSiteBatch.candidate(e))
             for(var config:e.encounterBudget().values()) {
                 validateBudgetEntities(config);
@@ -84,7 +85,7 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         if(dev.expedition.bridge.worldgen.NaturalEntryConfig.enabled() && (!enabled || !candidate.hasExclusivePools()))
             throw new IllegalArgumentException("Natural entrances require an enabled catalog and both exclusive pools");
         current=candidate;
-        ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,entries.size(),candidate.respawnRoster().pocketByTier().size());
+        ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,candidate.entries().size(),candidate.respawnRoster().pocketByTier().size());
     }
     public static void validateBudgetEntities(EncounterBudget.Config budget) {
         EncounterPolicy.validateBudget(budget);

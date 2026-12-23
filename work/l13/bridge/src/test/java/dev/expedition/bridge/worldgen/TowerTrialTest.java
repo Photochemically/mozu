@@ -128,6 +128,16 @@ class TowerTrialTest {
         assertFalse(trial.beforeWrite(OVERWORLD,SPRUCE.sources.get(0),3,4));
     }
 
+    @Test void secondBatchRoutesOnlyEightVerifiedSourcesAndDoesNotExposeFixedGates() {
+        var trial=new TowerTrial(TowerTrial.Mode.CATALOG_V2,EnumSet.allOf(TowerRoutes.class));
+        assertTrue(trial.catalog()&&trial.trappedCatalog());
+        for(var route:values())for(var id:route.sources) {
+            assertEquals(Set.of(MAIN,SAND,SPRUCE,LEAF,CARAVAN,FIREWELL).contains(route),trial.beforeWrite(OVERWORLD,id,0,0));
+            assertNull(trial.deniedRoute(OVERWORLD,id));
+        }
+        assertEquals(8,trial.snapshot().getAsJsonObject("sources").size());
+    }
+
     @Test void wdaSamplesAreDistinctFromTowerDenialsAndExpireWithTheSession() {
         var trial=redirect();
         for(int i=0;i<26;i++)trial.observeWda("merchant_campsite",i,-i,false);

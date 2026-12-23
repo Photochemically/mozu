@@ -7,7 +7,9 @@
 
 - `/expedition test entrance bic_firewell_iv ~ ~ ~4`。检查井外围安全落点、三只常驻萤火与完整井壁。首次开箱前记录暗箱和覆盖物，观察岩浆泄漏、死亡写火及重入。井内有岩浆，不从井口落下。
 - `/expedition test entrance site_caravan_1 ~ ~ ~4` 与 `site_caravan_2`。常驻小丑与展示框应在两级都出现，熊猫和两匹僵尸马仅一级保留。二级小丑应已消耗 2 点，再核对额外近战和原箱、桶。
-- `site_spruce_4` 与 `site_leaf_5`。观察入口净空、远侧两组战位、精英分配和有限增援，核对原箱及四框。三组均支持后缀 `1` 到 `5`。用实际案例名替换入口命令中的门名。
+- `site_spruce_4` 与 `site_leaf_5`。观察入口净空、远侧两组战位、精英分配和有限增援，核对原箱及四框。新增 `site_main_2`、`site_sand_4`、`site_firewell_3`，六组均支持后缀 `1` 到 `5`。用实际案例名替换入口命令中的门名。
+- [分级试验](FORMAL_TIERS.md#external-v2)只在隔离世界使用。先核对 `/datapack list enabled` 包含 [tiers 包](loot-budget/tiers/pilot-pack/pack.mcmeta)，不要以已有门重测首次生成。建议抽测商队四级、石砖塔二级、火井三级。商队核对 `pocketPopulation.caravanSurge` 的 `leaderLoaded`、`pulses` 和 `lastAllies`，引近初始队员后触发一次，四级额外受益不超过 2 人。低级原住怪数量、商队预装材料和火井两只萤火分别核对。玩家不进入井口，检查外围通道和暗箱。
+- 用同一 UUID 的单实例导出，按顺序记录未动展示框和箱子时、所有原箱首开后、保存退出重载再开后。保持首开前四框与机关区块已加载。执行 `node work/l13/site-loot-check.cjs 初始.json 首开.json 重载.json`。`CONSISTENT` 只代表账本相符。未加载、未证实重载、还有未开箱位等为 `INCOMPLETE`，矛盾返回非零。玩家取走物资后不应重新填充。未启用分级包的原样门不适用。
 - 首次进入、返回与重载时复用[快照](STATE_AUDIT.md)，核对实例、选择和更改未刷新。固定门能验证具体候选，不能证明随机抽取或 B4 收益平衡。
 
 2026-12-22 [塔类分流对照](EXTERNAL_STRUCTURES.md#同种子复现)使用独立测试文件。只有本次主世界会话实际拦截了对应来源，才能通过 `/expedition test redirected <结构ID> <位置>` 复用原验收门。无需开启正式目录或自然入口。

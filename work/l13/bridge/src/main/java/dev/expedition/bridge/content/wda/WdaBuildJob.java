@@ -114,9 +114,15 @@ final class WdaBuildJob {
         }
         keepEntity=entity->{
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+            if(plan.perimeterLayout() instanceof FirewellLayout well && FirewellLayout.RESIDENT.equals(id)
+                    && !well.keep(entity.blockPosition(),FirewellLayout.residents(spec,tier))) {
+                filteredEntities++;
+                return false;
+            }
             if(keepType.test(id)) {
                 // Kept hostile template mobs are existing threats: the budget folds them in before any draw.
-                if(budgetConfig!=null && (entity instanceof Enemy || plan.perimeterLayout() instanceof CaravanLayout
+                if(budgetConfig!=null && (entity instanceof Enemy || plan.perimeterLayout() instanceof FirewellLayout
+                        && FirewellLayout.RESIDENT.equals(id) || plan.perimeterLayout() instanceof CaravanLayout
                         && id.equals("born_in_chaos_v1:zombie_clown_not_despawn")))keptHostiles++;
                 return true;
             }
@@ -232,6 +238,11 @@ final class WdaBuildJob {
     private void recordBicEntity(Entity entity) {
         var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         var spawn=new BicLayout.Spawn(entity.blockPosition(),type);
+        if(supplies!=null && supplies.stock!=null && entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame)
+            supplies.stock.frame(frame);
+        if(plan.perimeterLayout() instanceof CaravanLayout && entity instanceof net.minecraft.world.entity.Mob clown
+                && type.equals(dev.expedition.bridge.portal.CaravanSurge.CLOWN))
+            dev.expedition.bridge.portal.CaravanSurge.bind(clown,portal,true,1);
         if(plan.perimeterLayout() instanceof DarkTowerLayout tower && tower.boss().equals(spawn)) {
             if(!(entity instanceof net.minecraft.world.entity.Mob boss))
                 throw new IllegalStateException("Dark tower boss is not a mob");
@@ -328,7 +339,9 @@ final class WdaBuildJob {
                     if (plan.perimeterLayout() instanceof ColiseumLayout arena && !arena.matchesEntities(coliseumInhabitants,keepType))
                         throw new IllegalStateException("Original coliseum inhabitants were not placed exactly");
                     if (plan.perimeterLayout() instanceof BicLayout bic && !(bic instanceof CaravanLayout caravan
-                            ? caravan.matchesEntities(bicInhabitants,keepType) : bic.matchesEntities(bicInhabitants)))
+                            ? caravan.matchesEntities(bicInhabitants,keepType) : bic instanceof FirewellLayout well
+                        ? well.matches(bicInhabitants,FirewellLayout.residents(portal.selection().content(),portal.effectiveTier()))
+                        : bic.matchesEntities(bicInhabitants)))
                         throw new IllegalStateException("Original BiC inhabitants or item frame missing or misplaced");
                     if (plan.perimeterLayout() instanceof FortLayout fort && !fort.matchesEntities(fortInhabitants,keepType))
                         throw new IllegalStateException("Original fort inhabitants missing or misplaced");
@@ -390,8 +403,11 @@ final class WdaBuildJob {
                     if (perimeterStep.getAsBoolean()) {
                         if(plan.perimeterLayout() instanceof PumpkinLayout pumpkin)pumpkin.bind(portal);
                         else if(plan.perimeterLayout() instanceof BicLayout bic)TowerCages.bind(world,portal,bic);
-                        if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
-                            ApoTowerFrames.attach(world,tower.frames(),tower.origin(),tower.rotation(),portal.destination().bounds());
+                        if(plan.perimeterLayout() instanceof ApoTowerLayout tower) {
+                            tower.adaptTrap(world,portal.selection().content(),portal.effectiveTier());
+                            ApoTowerFrames.attach(world,supplies!=null && supplies.stock!=null?supplies.stock.filter(tower.frames()):tower.frames(),
+                                tower.origin(),tower.rotation(),portal.destination().bounds());
+                        }
                         stage = Stage.INDEX;
                         rewind();
                         break;
@@ -557,6 +573,9 @@ final class WdaBuildJob {
                     dev.expedition.bridge.portal.MechanicState.bind(mob,portal.id(),actual,i,
                             guard<0 ? null : candidates.get(guard).getUUID(),
                             partner<0 ? null : candidates.get(partner).getUUID());
+                    if(plan.perimeterLayout() instanceof CaravanLayout)
+                        dev.expedition.bridge.portal.CaravanSurge.bind(mob,portal,false,
+                                actual.registry().nativeCount(actual.squad().get(i))+actual.squadMechanics().get(i).size()+(guard<0?0:1));
                     // P1 special-mob families (SPECIAL_MOB_COMPAT.md): siamese skeletons,
                     // phantom creepers and mutant zombies bind a family identity before their
                     // native splits/copies/summons can fire.

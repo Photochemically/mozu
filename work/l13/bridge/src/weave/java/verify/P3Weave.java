@@ -121,6 +121,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         verifyPumpkins(isolation,bic,named);
         verifyFollowers(provider,tx,env,bic,named,isolation);
         int total=0;
+        checks.put(bic+"procedures.StimulatingsurgePriNalozhieniiEffiektaProcedure",Map.of("execute","caravanSurge"));
         for(var item:checks.entrySet()){
             var cls=provider.getClassNode(item.getKey(),false);
             // Rename just the target on a fresh copy of the pinned mod class for the named control.
@@ -162,6 +163,9 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
                     throw new AssertionError("Unresolved lightning shadow "+copper);
                 requireOrder(cls,"expedition$blockFire","expedition$managed","cancel");
                 requireOrder(cls,"expedition$blockRod","expedition$managed","cancel");
+            } else if(item.getKey().endsWith(".StimulatingsurgePriNalozhieniiEffiektaProcedure")) {
+                requireOrder(cls,"execute","expedition$caravanSurge","m_7292_");
+                requireOrder(cls,"expedition$caravanSurge","intercept","cancel");
             } else if(item.getKey().endsWith(".InfernalEvilPumpkinSBlock")) {
                 requireOrder(cls,"onDestroyedByPlayer","expedition$pumpkinBreak","onDestroyedByPlayer","execute");
                 requireOrder(cls,"expedition$pumpkinBreak","managed","fire","setReturnValue");

@@ -32,19 +32,22 @@ public final class TierCatalog {
             return data;
         } catch(IOException e){throw new UncheckedIOException(e);}
     }
-    public static boolean supports(String target) {return target!=null && TARGETS.has(target);}
-    public static boolean recognizes(String root){return root!=null && TABLES.has(root);}
+    public static boolean supports(String target) {return target!=null && (TARGETS.has(target) || ExternalLoot.supports(target));}
+    public static boolean recognizes(String root){return root!=null && (TABLES.has(root) || ExternalLoot.table(root)!=null);}
     public static boolean eligible(String target,String root) {
+        if(ExternalLoot.supports(target))return ExternalLoot.eligible(target,root);
         return supports(target) && recognizes(root)
                 && TARGETS.getAsJsonObject(target).getAsJsonArray("roots").contains(new JsonPrimitive(root));
     }
-    static JsonObject table(String root){return TABLES.getAsJsonObject(root);}
+    static JsonObject table(String root){return TABLES.has(root)?TABLES.getAsJsonObject(root):ExternalLoot.table(root);}
     static JsonObject item(String id){return ITEMS.getAsJsonObject(id);}
     static boolean restricted(String id){return RESTRICTED.contains(id);}
 
     /** Candidate maps without an encounter size use signed chest/barrel halves, never template counts. */
     public static int units(String target,int tier,int sites) {
         if(!supports(target) || tier<1 || tier>5 || sites<1)throw new IllegalArgumentException("Invalid tier scope");
+        if(ExternalLoot.supports(target))return DATA.getAsJsonObject("capacities")
+                .getAsJsonArray(ExternalLoot.caravan(target)?"M":"S").get(tier-1).getAsInt();
         var size=TARGETS.getAsJsonObject(target).get("size");
         String band=size.isJsonNull()?(sites<=6?"S":sites<=16?"M":sites<=40?"L":"X"):size.getAsString();
         return DATA.getAsJsonObject("capacities").getAsJsonArray(band).get(tier-1).getAsInt();

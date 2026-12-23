@@ -76,9 +76,22 @@ public final class PocketCensus {
         result.add("typeCaps",individualCaps);
         result.add("targetWeights",rates);
         var bosses=new JsonArray();
+        var surge=new JsonObject();
+        if(portal.selection()!=null && ExternalSiteBatch.candidate(portal.selection().content())
+                && ExternalLoot.caravan(portal.structureId())){
+            var cfg=EncounterBudget.configFor(portal.selection().content(),portal.effectiveTier());
+            int cost=cfg==null?0:cfg.retainedCost();
+            surge.addProperty("retainedCost",cost);
+            surge.addProperty("maxAllies",CaravanSurge.allies(portal.effectiveTier(),cost));
+            surge.addProperty("leaderLoaded",false);
+            result.add("caravanSurge",surge);
+        }
         for(var uuid:pop.ids()) {
             var entity=level.getEntity(uuid);
-            if(entity instanceof Mob mob)BossDefeatEvents.describe(mob,portal,bosses);
+            if(entity instanceof Mob mob) {
+                BossDefeatEvents.describe(mob,portal,bosses);
+                if(surge.has("leaderLoaded"))CaravanSurge.describe(mob,portal,surge);
+            }
         }
         result.add("activeBosses",bosses);
         return result;

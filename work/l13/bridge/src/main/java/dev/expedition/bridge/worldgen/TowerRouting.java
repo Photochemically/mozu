@@ -38,7 +38,7 @@ public final class TowerRouting {
         }
         if(NaturalEntryConfig.enabled() && DungeonCatalogLoader.current().routesExternalSites()) {
             if(mode!=null)throw new IllegalStateException("Do not mix the production site batch with isolated structure trials");
-            mode=TowerTrial.Mode.CATALOG;
+            mode=DungeonCatalogLoader.current().routesTrappedTowers()?TowerTrial.Mode.CATALOG_V2:TowerTrial.Mode.CATALOG;
         }
         if(mode==null)return;
         var ready=EnumSet.noneOf(TowerRoutes.class);
@@ -52,7 +52,7 @@ public final class TowerRouting {
                 TowerPreflight.verify(server,route);
                 ready.add(route);
             } catch(IOException|RuntimeException incompatible) {
-                if(mode==TowerTrial.Mode.CATALOG)
+                if(mode.production())
                     throw new IllegalStateException("Cannot enable unverified external site "+route,incompatible);
                 ExpeditionBridge.LOGGER.warn("Retaining natural starts for {}: {}",route,incompatible.toString());
             }
@@ -67,7 +67,8 @@ public final class TowerRouting {
         var session=sessions.get(server);
         if(session==null)return null;
         if(session.resources()!=server.getResourceManager()
-                || session.trial().catalog() && !DungeonCatalogLoader.current().routesExternalSites())session.trial().expire();
+                || session.trial().catalog() && (!DungeonCatalogLoader.current().routesExternalSites()
+                || session.trial().trappedCatalog()!=DungeonCatalogLoader.current().routesTrappedTowers()))session.trial().expire();
         return session.trial();
     }
 

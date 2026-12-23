@@ -21,8 +21,22 @@ record FirewellLayout(BlockPos origin,Rotation rotation) implements BicLayout {
     @Override public FirewellLayout move(int x,int y,int z){return new FirewellLayout(origin.offset(x,y,z),rotation);}
 
     @Override public boolean matchesEntities(List<Spawn> actual) {
-        return actual.size()==3 && Set.of(new Spawn(block(4,2,5),RESIDENT),new Spawn(block(5,2,5),RESIDENT),
-                new Spawn(block(7,3,5),RESIDENT)).equals(new HashSet<>(actual));
+        return matches(actual,3);
+    }
+
+    static int residents(DungeonSpec spec,int tier){
+        return ExternalSiteBatch.candidate(spec)&&BicPilot.FIREWELL.target.equals(spec.target())?Math.min(3,tier-1):3;
+    }
+    private List<Spawn> original(){
+        return List.of(new Spawn(block(4,2,5),RESIDENT),new Spawn(block(5,2,5),RESIDENT),new Spawn(block(7,3,5),RESIDENT));
+    }
+    boolean keep(BlockPos feet,int count){
+        int rank=original().indexOf(new Spawn(feet,RESIDENT));
+        if(rank<0)throw new IllegalStateException("Firewell resident moved");
+        return rank<count;
+    }
+    boolean matches(List<Spawn> actual,int count) {
+        return actual.size()==count && new HashSet<>(original().subList(0,count)).equals(new HashSet<>(actual));
     }
 
     DryPerimeterRoute route(IslandPlan island,int exits,InteriorSiteSearch.Probe world) {

@@ -77,10 +77,11 @@ final class ApoTowerFrames {
         for(var local:frames) {
             var spec=local.relocate(origin,rotation,bounds);
             var frame=new ItemFrame(world,spec.anchor(),spec.facing());
-            var item=ItemStack.of(spec.item());
-            if(item.isEmpty() || !frame.survives())
+            boolean empty=spec.item().isEmpty();
+            var item=empty?ItemStack.EMPTY:ItemStack.of(spec.item());
+            if((!empty && item.isEmpty()) || !frame.survives())
                 throw new IllegalStateException("Missing tower gem or backing at "+spec.anchor());
-            frame.setItem(item,false);
+            if(!empty)frame.setItem(item,false);
             specs.add(spec);
             staged.add(frame);
         }
@@ -89,7 +90,7 @@ final class ApoTowerFrames {
             return frame.isAddedToWorld() && !frame.isRemoved() && frame.level()==world
                     && world.getEntity(frame.getUUID())==frame && spec.anchor().equals(frame.getPos())
                     && spec.facing()==frame.getDirection() && !frame.isInvisible() && frame.survives()
-                    && spec.item().equals(frame.getItem().serializeNBT());
+                    && (spec.item().isEmpty()?frame.getItem().isEmpty():spec.item().equals(frame.getItem().serializeNBT()));
         },frame->{
             // Never discard a different entity occupying the same UUID.
             if(frame.isAddedToWorld() || world.getEntity(frame.getUUID())==frame)frame.discard();

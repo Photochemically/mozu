@@ -17,6 +17,15 @@ function changed(lines, pattern, replacement) {
 }
 
 test('fixed gate, exact layout, chest keys and conditional child cap are present', () => checkBridge(bridgeSources()));
+test('reject missing filters, duplicated residents and foreign surge recipients',()=>{
+  for(const [key,part] of [['layout','actual.size()==retained.size()'],['layout','keep.test(s.id())'],
+      ['build','caravan.matchesEntities(bicInhabitants,keepType)'],['build','CaravanSurge.bind(clown,portal,true,1)'],
+      ['surge','ownerAt(level,m.blockPosition())==owner'],['surge','allies(tier,cfg.retainedCost())']]) {
+    const src=bridgeSources()
+    src[key]=src[key].replaceAll(part,'missing')
+    assert.throws(()=>checkBridge(src),assert.AssertionError)
+  }
+})
 test('reject a probe checking the wrong chest table', () => {
   const src = bridgeSources();
   src.probe = src.probe.replace('"minecraft:chests/shater".equals', '"minecraft:chests/other".equals');

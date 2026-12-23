@@ -28,12 +28,14 @@ class ExternalSiteTest {
             assertEquals(tier,portal.effectiveTier());
             var cfg=spec.encounterBudget().get(tier);
             if(tier==1){assertNull(cfg);continue;}
-            boolean caravan=spec.provider()==DungeonSpec.Provider.BIC;
+            boolean caravan=ExternalLoot.caravan(spec.target());
+            boolean well=ExternalLoot.well(spec.target());
+            int natives=well?FirewellLayout.residents(spec,tier):caravan?1:0;
             assertEquals(EncounterScale.maxWaves(tier),cfg.reinforcementWaves());
-            assertEquals(List.of(3,7,15,24).get(tier-2)+(caravan?2:0),cfg.battlePoints());
+            assertEquals(List.of(3,7,15,24).get(tier-2)+(caravan||well?2:0),cfg.battlePoints());
             for(int seed=0;seed<256;seed++) {
-                var plan=EncounterBudget.select(cfg,seed,caravan?1:0,8,"default",choice.snapshot());
-                assertEquals(caravan?2:0,plan.pointsDeducted());
+                var plan=EncounterBudget.select(cfg,seed,natives,8,"default",choice.snapshot());
+                assertEquals(well?natives*3:caravan?tier:0,plan.pointsDeducted());
                 assertTrue(plan.usedBudget()+cfg.reservePoints()<=cfg.battlePoints());
                 assertEquals(plan.usedBudget(),plan.pointsDeducted()+plan.mechanicPoints()
                         +plan.squadRoles().stream().mapToInt(r->cfg.role(r).cost()).sum());
@@ -44,7 +46,7 @@ class ExternalSiteTest {
                 assertEquals(tier>=4,plan.squadRoles().contains("elite"));
             }
         }
-        assertEquals(15,ledger.records().size());
+        assertEquals(30,ledger.records().size());
         var restored=ExpeditionSavedData.load(ledger.save(new CompoundTag()));
         for(var p:ledger.records())assertEquals(p.selection(),restored.get(p.id()).selection());
     }
@@ -65,8 +67,26 @@ class ExternalSiteTest {
         }
     }
 
+    @Test void wellSelectionUsesRotatedOriginalFeetNotChunkArrivalOrder(){
+        var spec=ExternalSiteBatch.spec(TowerRoutes.FIREWELL,true);
+        for(var rotation:Rotation.values()){
+            var layout=new FirewellLayout(new BlockPos(-27,63,16),rotation);
+            var original=List.of(layout.block(7,3,5),layout.block(5,2,5),layout.block(4,2,5));
+            for(int tier=1;tier<=5;tier++){
+                int count=FirewellLayout.residents(spec,tier);
+                assertEquals(Math.min(3,tier-1),count);
+                assertEquals(3,FirewellLayout.residents(BicPilot.FIREWELL.spec(),tier));
+                var kept=original.stream().filter(p->layout.keep(p,count))
+                        .map(p->new BicLayout.Spawn(p,FirewellLayout.RESIDENT)).toList();
+                assertTrue(layout.matches(kept,count));
+                assertFalse(layout.matches(kept,(count+1)%4));
+                assertThrows(IllegalStateException.class,()->layout.keep(layout.block(7,3,6),count));
+            }
+        }
+    }
+
     @Test void exteriorSectorsAlwaysHaveClearFootprintsAwayFromEntrance() {
-        for(int[] size:List.of(new int[]{9,9},new int[]{11,11},new int[]{31,32},new int[]{32,31})) {
+        for(int[] size:List.of(new int[]{9,9},new int[]{10,10},new int[]{11,11},new int[]{31,32},new int[]{32,31})) {
             var b=new BlockBounds(-300,63,52,-301+size[0],100,51+size[1]);
             var island=new IslandPlan(b,64,8,6,8,IslandPlan.Surface.GRASS);
             var feet=new HashSet<BlockPos>();

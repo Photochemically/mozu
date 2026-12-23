@@ -1,6 +1,7 @@
 package dev.expedition.bridge.content.wda;
 
 import dev.expedition.bridge.domain.BuildingBudget;
+import dev.expedition.bridge.domain.ExternalLoot;
 import dev.expedition.bridge.domain.BuildingBudget.*;
 import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceLocation;
@@ -64,10 +65,17 @@ final class GoodsFill {
             var stack=generated.get(i);
             if(stack.isEmpty())continue;
             var offer=quote(claim.account.tier,stack,claim.account.extended);
+            if(ExternalLoot.supports(claim.account.target)) {
+                var id=Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"");
+                var tag=stack.getTag();
+                var affix=tag==null?null:tag.getCompound("affix_data");
+                if(!id.equals("apotheosis:gem"))offer=ExternalLoot.adjust(claim.account.tier,id,
+                        affix!=null&&affix.contains("rarity")?affix.getString("rarity"):null,offer);
+            }
             if(stack.getCount()>64 && offer!=Offer.BLOCK)continue;
             if(claim.account.extended && claim.account.tier<3 && offer==Offer.BLOCK) {
                 var id=ForgeRegistries.ITEMS.getKey(stack.getItem());
-                if(id!=null && BuildingBudget.restricted(claim.account.tier,id.toString(),true))
+                if(id!=null && (ExternalLoot.supports(claim.account.target)||BuildingBudget.restricted(claim.account.tier,id.toString(),true)))
                     blocked+=stack.getCount();
             }
             // Include pass-through stacks in the plan so they count toward coverage.

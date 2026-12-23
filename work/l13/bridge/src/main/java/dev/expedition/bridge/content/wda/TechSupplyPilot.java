@@ -110,6 +110,7 @@ public final class TechSupplyPilot {
     private final boolean monastery,supplement;
     private final GemLedger.Account gems;
     final MaterialCapture materials;
+    final SiteStock stock;
     private final Map<Long,Set<BlockPos>> gemSites=new HashMap<>();
     private final Set<BlockPos> writes=new HashSet<>();
     private final List<TechSupplies.Site> sites=new ArrayList<>();
@@ -124,7 +125,8 @@ public final class TechSupplyPilot {
         this.monastery=rules.replaces(portal.structureId(),portal.effectiveTier());
         this.gems=rules.tracksGems(portal.structureId())?new GemLedger.Account(portal,rules.gems()):null;
         if(rules.growth()&&gems!=null&&gems.tier>=3)gems.enableFloor();
-        this.materials=gems!=null && rules.materials()!=null?new MaterialCapture(rules.materials(),portal.structureId()):null;
+        this.stock=gems!=null && ExternalLoot.supports(gems.target)?new SiteStock(gems):null;
+        this.materials=stock==null && gems!=null && rules.materials()!=null?new MaterialCapture(rules.materials(),portal.structureId()):null;
     }
 
     static TechSupplyPilot begin(ServerLevel level,PortalRecord portal,String target) {
@@ -184,6 +186,7 @@ public final class TechSupplyPilot {
             var positions=gemSites.remove(chunk.getPos().toLong());
             if(positions==null)return;
             for(var pos:positions) {
+                if(stock!=null)stock.observe(chunk,pos);
                 var box=container(chunk,pos);
                 if(box==null || box.isRemoved() || !pos.equals(box.getBlockPos()))continue;
                 var saved=box.saveWithoutMetadata();
@@ -229,8 +232,9 @@ public final class TechSupplyPilot {
     void finish(ServerLevel level) {
         if(materials!=null && !materials.done())throw new IllegalStateException("Incomplete structure settlement");
         if(gems!=null) {
+            if(stock!=null)stock.finish();
             boolean registered=GemFill.ledger(level).register(gems);
-            if(materials!=null && !registered)throw new IllegalStateException("Duplicate structure account");
+            if((materials!=null || stock!=null) && !registered)throw new IllegalStateException("Duplicate structure account");
             ExpeditionBridge.LOGGER.info("Gem pilot {} tier={} sources={} cap={} registered={} settlement={} total36={} target={} reservedSupply={} available36={}",
                     portal.id(),gems.tier,gems.count(),gems.cap,registered,gems.rules.settlement(),gems.totalUnits(),
                     gems.target,gems.bonusPoints(),gems.remainingUnits());
@@ -245,7 +249,7 @@ public final class TechSupplyPilot {
 
     private static RandomizableContainerBlockEntity container(LevelChunk chunk,BlockPos pos) {
         var state=chunk.getBlockState(pos);
-        if(!state.is(Blocks.CHEST) && !state.is(Blocks.BARREL))return null;
+        if(!state.is(Blocks.CHEST) && !state.is(Blocks.TRAPPED_CHEST) && !state.is(Blocks.BARREL))return null;
         return chunk.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity box?box:null;
     }
 

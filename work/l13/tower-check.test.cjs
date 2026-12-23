@@ -17,6 +17,19 @@ test('森林塔实际拦截且不再引用，指向平原塔的同一验收门',
   assert.equal(read().status,'SUPPRESSED')
   assert.equal(read().gate,'bic_dark_tower_v')
 })
+test('新塔和火井只在第二批正式目录分流，禁止发放工程对照门',()=>{
+  for(const [key,gate] of [['apotheosis:tower_main','apo_main_iv'],['apotheosis:tower_sand','apo_sand_iv'],
+    ['born_in_chaos_v1:firewell','bic_firewell_iv']]) {
+    const {row,data,report}=sample()
+    row.gate=gate; row.target=key
+    data.sources={[key]:row}
+    data.mode='CATALOG'
+    assert.equal(check(report,key,home,here).status,'INCOMPLETE')
+    data.mode='CATALOG_V2'
+    assert.equal(check(report,key,home,here).status,'SUPPRESSED')
+    assert.equal(check(report,key,home,here).gate,null)
+  }
+})
 test('新来源只在对应试验范围内判定，别名必须指向同一商队',()=>{
   for(const [suffix,gate,target] of [
     ...['plains','savanna','taiga'].map(s=>['clown_caravan_'+s,'bic_caravan_i','clown_caravan_plains']),

@@ -15,15 +15,16 @@ import java.util.*;
 final class TowerTrial {
     static final String FILE="expedition-tower-routing.json";
     enum Mode {
-        OBSERVE, REDIRECT, OBSERVE_SITES, REDIRECT_SITES, CATALOG;
+        OBSERVE, REDIRECT, OBSERVE_SITES, REDIRECT_SITES, CATALOG, CATALOG_V2;
+        boolean production(){return this==CATALOG||this==CATALOG_V2;}
         boolean includes(TowerRoutes route) {
-            if(this==CATALOG)return dev.expedition.bridge.domain.ExternalSiteBatch.includes(route);
+            if(production())return dev.expedition.bridge.domain.ExternalSiteBatch.includes(route,this==CATALOG_V2);
             return switch(route) {
                 case DARK, LOOKOUT, SPRUCE, LEAF, MAIN, SAND -> true;
                 case CARAVAN, HOUNDS, PUMPKIN, FIREWELL -> this==OBSERVE_SITES || this==REDIRECT_SITES;
             };
         }
-        boolean redirects(){return this==REDIRECT || this==REDIRECT_SITES || this==CATALOG;}
+        boolean redirects(){return this==REDIRECT || this==REDIRECT_SITES || production();}
     }
     static final int HISTORY=16;
     private static final class Counter {
@@ -101,13 +102,14 @@ final class TowerTrial {
         if(consumed)count.denied++;
     }
 
-    boolean catalog(){return mode==Mode.CATALOG;}
+    boolean catalog(){return mode.production();}
+    boolean trappedCatalog(){return mode==Mode.CATALOG_V2;}
 
     synchronized void expire(){expired=true;}
 
     synchronized TowerRoutes deniedRoute(String dimension,String id) {
         var route=TowerRoutes.find(dimension,id);
-        return mode!=Mode.CATALOG && !expired && route!=null && mode.includes(route) && counts.get(id).denied>0?route:null;
+        return !catalog() && !expired && route!=null && mode.includes(route) && counts.get(id).denied>0?route:null;
     }
 
     synchronized JsonObject snapshot() {

@@ -56,6 +56,22 @@ record ApoTowerLayout(ApoTowerPilot pilot, BlockPos origin, Rotation rotation, S
     }
 
     private BlockPos at(BlockPos local) { return local.rotate(rotation).offset(origin); }
+    static boolean soften(ApoTowerPilot pilot,DungeonSpec spec,int tier) {
+        return (pilot==MAIN||pilot==SAND)&&pilot.target.equals(spec.target())&&ExternalSiteBatch.candidate(spec)
+                &&(tier==1||tier==2);
+    }
+    // Survey the untouched trap first. Never replace the trapped chest or its table/seed.
+    void adaptTrap(ServerLevel world,DungeonSpec spec,int tier) {
+        if(!soften(pilot,spec,tier))return;
+        var finish=(pilot==MAIN?Blocks.STONE_BRICKS:Blocks.CUT_SANDSTONE).defaultBlockState();
+        for(var local:TRAPS) {
+            var pos=at(local);
+            if(!world.getBlockState(pos).is(Blocks.TNT)||!world.setBlock(pos,finish,18)
+                    ||!world.getBlockState(pos).equals(finish))
+                throw new IllegalStateException("Tower trap adaptation failed at "+pos);
+        }
+    }
+
     private Cell entry(int x) {
         var p=at(new BlockPos(x,1,pilot==SPRUCE?5:4));
         return new Cell(p.getX(),p.getY(),p.getZ());

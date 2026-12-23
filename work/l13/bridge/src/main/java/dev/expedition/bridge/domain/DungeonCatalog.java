@@ -37,17 +37,25 @@ public final class DungeonCatalog {
         this(enabled,entries,unstableWeights,respawnRoster,themes,mechanics,false);
     }
 
-    private final boolean externalSites;
+    private final boolean externalSites,towers;
+    public boolean routesTrappedTowers(){return enabled&&towers;}
     public boolean routesExternalSites(){return enabled && externalSites;}
 
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
                           Map<NaturalEntryPlan.Type,List<String>> themes,MechanicRegistry mechanics,boolean externalSites) {
+        this(enabled,entries,unstableWeights,respawnRoster,themes,mechanics,externalSites?ExternalSiteBatch.VERSION:null);
+    }
+    public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
+                          Map<NaturalEntryPlan.Type,List<String>> themes,MechanicRegistry mechanics,String version) {
         this.enabled=enabled;
-        this.externalSites=externalSites;
+        this.externalSites=version!=null;
+        this.towers=ExternalSiteBatch.VERSION_2.equals(version);
+        if(externalSites&&!towers&&!ExternalSiteBatch.VERSION.equals(version))
+            throw new IllegalArgumentException("Unknown external site batch");
         var baseline=entries.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
         if(baseline.stream().anyMatch(entry->entry.provider()==DungeonSpec.Provider.BIC || entry.provider()==DungeonSpec.Provider.APOTHEOSIS))
             throw new IllegalArgumentException("External pilot must stay out of the selectable dungeon catalog");
-        this.entries=externalSites?ExternalSiteBatch.expand(baseline).stream().sorted(Comparator.comparing(DungeonSpec::id)).toList():baseline;
+        this.entries=externalSites?ExternalSiteBatch.expand(baseline,towers).stream().sorted(Comparator.comparing(DungeonSpec::id)).toList():baseline;
         wdaTargets=this.entries.stream().filter(e->e.provider()==DungeonSpec.Provider.WDA)
                 .map(DungeonSpec::target).collect(java.util.stream.Collectors.toUnmodifiableSet());
         this.unstableWeights=List.copyOf(unstableWeights);

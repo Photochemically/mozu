@@ -54,6 +54,8 @@ final class IslandPlacementRegion extends WorldGenRegion {
     @Override public boolean setBlock(BlockPos pos,BlockState state,int flags,int recursion) {
         if(!ensureCanWrite(pos) || !target.setBlock(pos,state,flags,recursion))return false;
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,state.getBlock());
+        if(supplies!=null && supplies.stock!=null && (state.is(net.minecraft.world.level.block.Blocks.BREWING_STAND)
+                || state.is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST)))supplies.placed(pos);
         if((supplies!=null || lootRepair!=null) && (state.is(net.minecraft.world.level.block.Blocks.CHEST)
                 || state.is(net.minecraft.world.level.block.Blocks.BARREL))) {
             if(supplies!=null)supplies.placed(pos);

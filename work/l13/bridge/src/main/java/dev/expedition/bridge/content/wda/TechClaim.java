@@ -15,7 +15,8 @@ final class TechClaim {
     static boolean matches(PortalRecord portal,String target,PortalRecord.Phase phase) {
         return portal!=null && portal.phase()==phase && portal.kind()!=PortalKind.GOLD
                 && portal.destination()!=null && TechSupplies.DIMENSION.equals(portal.destination().dimension())
-                && portal.selection()!=null && portal.selection().content().provider()==DungeonSpec.Provider.WDA
+                && portal.selection()!=null && (portal.selection().content().provider()==DungeonSpec.Provider.WDA
+                ? !ExternalLoot.supports(target) : ExternalSiteBatch.candidate(portal.selection().content()))
                 && target.equals(portal.structureId()) && target.equals(portal.selection().content().target());
     }
 
