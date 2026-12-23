@@ -187,7 +187,10 @@ class KayraPocketTest {
                 var offer=new Offer(Group.BULK,36,0,0,false);
                 var held=claim.hold(List.of(new Line(offer,64))).held();
                 claim.finish(false,held);
-                if(++index%12==0){
+                if(tier==5 && index<5)assertTrue(held.units()>=25*BuildingBudget.UNIT);
+                if(tier==5 && index==5)assertTrue(held.units()<12*BuildingBudget.UNIT);
+                ++index;
+                if(index==4 || index%12==0){
                     var restored=GemLedger.load(GemLedgerTest.round(ledger.save(new CompoundTag())));
                     assertEquals(ledger.snapshot(p),restored.snapshot(p));
                     assertTrue(restored.snapshot(p).get("remaining36").getAsInt()>=0);

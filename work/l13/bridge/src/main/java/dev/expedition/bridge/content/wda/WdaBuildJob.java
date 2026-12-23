@@ -89,7 +89,7 @@ final class WdaBuildJob {
     private FieldPositions fieldPositions;
     private boolean fieldsComplete;
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan) {
-        this.world=world;this.portal=portal;this.plan=plan;island=new IslandCursor(plan.island());
+        this.world=world;this.portal=portal;this.plan=plan;island=IslandCursor.foundation(plan.island());
         terrain=new TerrainChunkWindow(plan.island(),new TerrainChunkWindow.Access() {
             public void request(IslandCursor.Chunk chunk) {
                 var pos=new ChunkPos(chunk.x(),chunk.z());
@@ -328,6 +328,9 @@ final class WdaBuildJob {
                 var cursor=stage==Stage.ISLAND?island:water;
                 var chunk=stage==Stage.ISLAND && cursor.hasNext()?cursor.peekChunk():null;
                 if(chunk!=null && !terrain.ready(chunk,world.getServer().getTickCount()))return;
+                // Only cache the read side for this one pinned chunk and step. All writes still go
+                // through ServerLevel, including light, block protection and client notifications.
+                var pinned=chunk!=null && !terrain.fallback()?world.getChunkSource().getChunkNow(chunk.x(),chunk.z()):null;
                 int written=0;
                 while(written<maxBlocks && (written==0 || System.nanoTime()-started<budgetNanos) && cursor.hasNext()) {
                     // Stop before the next chunk. A cold target must never be synchronously loaded
@@ -335,7 +338,7 @@ final class WdaBuildJob {
                     if(chunk!=null && !terrain.fallback() && !chunk.equals(cursor.peekChunk()))break;
                     var c=cursor.next();var pos=new BlockPos(c.x(),c.y(),c.z());
                     var state=material(cursor.material(c));
-                    var existing=world.getBlockState(pos);
+                    var existing=pinned==null?world.getBlockState(pos):pinned.getBlockState(pos);
                     // Earlier water sources may fill later cells through fluid ticks. Never replace another fluid/block.
                     if(stage==Stage.WATER && existing.getBlock()==Blocks.WATER) {
                         if(!existing.equals(state) && !world.setBlock(pos,state,2|16))

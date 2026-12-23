@@ -1,6 +1,6 @@
 # 云端鸟舍 · 完整空中口袋
 
-2026-12-23 离线阶段。可选目录 `external_sites_v8` 在第七批之后加入 WDA 2.1.58-release 的 `dungeons_arise:aviary`。仍需 `grass_v1`、分级结算包和隔离开发世界。正式池、自然入口开关未开启。隔离实例未更新。
+2026-12-23 [首轮五级生成失败](SEVEN_FIELD.md)，旧实例保留。装饰南瓜、挂画和盖顶箱修复版待[新门复查](SEVEN_FIELD.md#recheck)。可选目录 `external_sites_v8` 在第七批之后加入 WDA 2.1.58-release 的 `dungeons_arise:aviary`。仍需 `grass_v1`、分级结算包和隔离开发世界。正式池、自然入口开关未开启。
 
 ## 原件与路线
 

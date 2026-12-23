@@ -154,7 +154,7 @@ public final class BuildingBudget {
     public record Line(Offer offer,int count) {
         public Line {if(count<1 || count>64)throw new IllegalArgumentException("Invalid generated stack");}
     }
-    public record Plan(int[] kept,Usage held,int nuggets) {}
+    public record Plan(int[] kept,Usage held,int nuggets,boolean consolation) {}
     private static int priority(Offer offer) {
         if(RARE.contains(offer.group))return offer.group.ordinal();
         if(offer.book)return 4;
@@ -173,6 +173,15 @@ public final class BuildingBudget {
     // Pilot only. In these two metal-rich maps a draw can consist entirely of forbidden equipment.
     // No new roll. A naturally empty source, any surviving stack or a replay never earns extra material.
     public static Plan plan(List<Line> lines,Usage limits,Usage paid,int gemPoints,int weight,int future,String target) {
+        return plan(lines,limits,paid,gemPoints,weight,future,target,0);
+    }
+
+    // One draw per signed physical source, whether opened by hand or by automation.
+    // This changes spending order only. Rare gates, material shares and total limits still apply.
+    public static Plan plan(List<Line> lines,Usage limits,Usage paid,int gemPoints,int weight,int future,
+                            String target,int ordinal) {
+        boolean expedition=ordinal>0 && (KayraSite.target(target)||MiningSite.target(target)
+                ||FoundrySite.target(target)||AviarySite.target(target)||SkySite.find(target)!=null);
         boolean metal=metal(target);
         int remaining=limits.units-paid.units-gemPoints*UNIT;
         if(remaining<0 || weight<1 || future<0 || !paid.fits(limits))
@@ -182,6 +191,10 @@ public final class BuildingBudget {
         boolean covered=lines.stream().anyMatch(row->row.offer.group==Group.OTHER);
         int normal=covered?fair:Math.min(remaining,fair+fair/4);
         int rare=remaining-Math.min(future*UNIT,remaining/3);
+        if(expedition && ordinal<=5){
+            normal=Math.max(normal,Math.min(60*UNIT,remaining/8));
+            rare=remaining;
+        }
         int available=metal?remaining-Math.min(remaining/3,future*24):remaining;
         var order=new ArrayList<Integer>();
         for(int i=0;i<lines.size();i++) {
@@ -216,6 +229,9 @@ public final class BuildingBudget {
             nuggets=Math.min(3,available/gold.price);
             held=gold.charge(nuggets);
         }
-        return new Plan(kept,held,nuggets);
+        // No bonus for a naturally empty source, a replay, or a box that kept any loot.
+        boolean token=expedition && remaining==0 && !covered && !lines.isEmpty()
+                && Arrays.stream(kept).allMatch(n->n==0);
+        return new Plan(kept,held,nuggets,token);
     }
 }

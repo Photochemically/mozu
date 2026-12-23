@@ -9,6 +9,13 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
 /** Inspect actual injected bytecode, including the production-only Apotheosis implementation. */
 final class CageWeave {
+    private static void verifySite(ClassNode node,String target,String hook,String owner,String method) throws Exception {
+        var caller=node.methods.stream().filter(m->m.name.equals(target)).findFirst().orElseThrow();
+        var handler=node.methods.stream().filter(m->m.name.contains("expedition$"+hook)).findFirst().orElseThrow();
+        if(calls(caller,node.name,handler.name)!=1 || calls(handler,"dev/expedition/bridge/content/wda/"+owner,method)!=1)
+            throw new AssertionError("Incorrect site hook "+hook);
+        for(var m:List.of(caller,handler))new Analyzer<BasicValue>(new BasicVerifier()).analyzeAndComputeMaxs(node.name,m);
+    }
     private static final String WATCH="dev/expedition/bridge/diagnostics/CageWatch";
 
     static void verify(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
@@ -24,6 +31,15 @@ final class CageWeave {
         // The in-memory node precedes the launcher's max stack recomputation for ModifyArg.
         for(var m:List.of(place,hook))new Analyzer<BasicValue>(new BasicVerifier()).analyzeAndComputeMaxs(target.name,m);
         System.out.println("Keep template slice verified "+(named?"named":"SRG"));
+        verifySite(target,named?"createEntityIgnoreException":"m_74543_","painting","TemplateDecor","beforeEntity");
+        for(var block:List.of("ChestBlock","CarvedPumpkinBlock")){
+            String name="net.minecraft.world.level.block."+block;
+            var type=provider.getClassNode(name,false);
+            if(!tx.transformClass(env,name,type))throw new AssertionError("Missing hook "+name);
+            if(block.equals("ChestBlock"))verifySite(type,named?"isBlockedChestByBlock":"m_51499_","treasureLid","TreasureLid","accessible");
+            else verifySite(type,named?"onPlace":"m_6807_","decor","TemplateDecor","decorative");
+        }
+        System.out.println("Verified painting, pumpkin and chest hooks "+(named?"named":"SRG"));
         var targets=new LinkedHashMap<String,List<String>>();
         var tick=named?"serverTick":"m_151311_";
         var delay=named?"delay":"m_151350_";

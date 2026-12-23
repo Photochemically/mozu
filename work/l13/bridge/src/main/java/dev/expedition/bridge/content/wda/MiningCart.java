@@ -60,7 +60,10 @@ final class MiningCart {
         var cargo=MiningSite.supplies(portal.effectiveTier(),stock.get("ironOre").getAsInt(),stock.get("coalOre").getAsInt());
         view.addProperty("state","loaded");
         view.addProperty("x",p.getX());view.addProperty("y",p.getY());view.addProperty("z",p.getZ());
-        view.addProperty("atBerth",p.asLong()==data.getLong("Berth"));
+        var home=BlockPos.of(data.getLong("Berth"));
+        var berth=new JsonArray();berth.add(home.getX());berth.add(home.getY());berth.add(home.getZ());
+        view.add("berth",berth);
+        view.addProperty("atBerth",p.equals(home));
         view.addProperty("originalContents",matches(cart,load(cargo)));
         view.addProperty("empty",cart.isEmpty());
     }

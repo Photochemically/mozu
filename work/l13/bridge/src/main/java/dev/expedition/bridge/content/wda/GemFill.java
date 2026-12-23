@@ -140,6 +140,7 @@ public final class GemFill {
             return;
         }
         claim.accessed(ctx.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.player.Player);
+        if(claim.decision!=GemBudget.Decision.REPLAY)TreasureLid.remember(box.getPersistentData(),id.toString());
         box.getPersistentData().remove(GemLedger.MARK);
         level.getChunkAt(pos).setUnsaved(true);
         if(claim.suppressReplay(generated)) {

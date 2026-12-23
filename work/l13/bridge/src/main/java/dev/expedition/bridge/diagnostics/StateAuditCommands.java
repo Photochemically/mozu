@@ -197,7 +197,9 @@ public final class StateAuditCommands {
                 try {Files.move(temp,target,StandardCopyOption.ATOMIC_MOVE);}
                 catch(AtomicMoveNotSupportedException ignored){Files.move(temp,target);}
             } finally {Files.deleteIfExists(temp);}
-            source.sendSuccess(()->Component.literal("已导出 "+portals.size()+" 个实例的当前记录："+target+"。这是诊断快照，不是验收通过报告。"),false);
+            source.sendSuccess(()->Component.literal("已导出 "+portals.size()+" 个实例的诊断快照 "+target
+                    +"。本次读档编号 "+data.loadId().toString().substring(0,8)
+                    +"。测重载时请保存并退到标题画面，再进同一世界，确认编号已变化。"),false);
             return 1;
         } catch(Exception error) {
             ExpeditionBridge.LOGGER.error("Cannot export state audit",error);source.sendFailure(Component.literal("导出失败："+error.getMessage()));return 0;

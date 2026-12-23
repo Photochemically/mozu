@@ -95,8 +95,14 @@ function check(build,...audits){
       assert.equal(cart.state,'loaded');
       assert.equal(cart.originalContents,!i,'矿车内容与全取后重载的对照不一致');
       assert.equal(cart.empty,!!i,'请先核对原货，再取净矿车，不要另存物品');
-      if(cart.atBerth)assert.deepEqual(xyz(cart),xyz(f.cartSite),'矿车泊位不匹配');
-      else pending.add('矿车已移动，未核实原泊位');
+      const expected=xyz(f.cartSite);
+      xyz(cart).forEach((v,k)=>number(v,bounds[k],bounds[k+3]));
+      assert.equal(cart.atBerth,key(cart)===key(f.cartSite),'矿车泊位不匹配');
+      if(cart.berth!==undefined)assert.deepEqual(cart.berth,expected,'原泊位签名不匹配');
+      if(!cart.atBerth){
+        if(!i)pending.add('首次观察时矿车已离开装车点');
+        else if(cart.berth===undefined)pending.add('矿车已移动，未核实原泊位');
+      }
     }
     const counts={...h.tables};
     for(const [id,count] of Object.entries(counts)){assert.ok(tables.has(id));number(count,1);}

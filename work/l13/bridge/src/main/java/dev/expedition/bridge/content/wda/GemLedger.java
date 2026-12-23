@@ -46,7 +46,7 @@ final class GemLedger extends SavedData {
         final String target;
         final GemBudget.Rules rules;
         private final Map<Position,Entry> entries=new LinkedHashMap<>();
-        private int spent,mask,futureWeight;
+        private int spent,mask,futureWeight,opened;
         private SiteEndowment initial;
         void endow(SiteEndowment value) {
             if(sealed||!extended||initial!=null||materials!=null||!ExternalLoot.supports(target))
@@ -260,6 +260,7 @@ final class GemLedger extends SavedData {
                 for(var e:entries.values()) {
                     if(!e.goods.fits(limits))throw new IllegalArgumentException("Invalid site usage");
                     if(!e.used)futureWeight+=BuildingBudget.weight(e.table);
+                    else opened++;
                     paid=paid.plus(e.goods);
                     if(!paid.fits(limits) || remainingUnits()<0)throw new IllegalArgumentException("Overspent building");
                 }
@@ -278,7 +279,9 @@ final class GemLedger extends SavedData {
     }
 
     static UUID marker(CompoundTag data,Site site,PortalRecord portal) {
-        var m=data.getCompound(MARK);
+        return sourceOwner(data.getCompound(MARK),site,portal);
+    }
+    private static UUID sourceOwner(CompoundTag m,Site site,PortalRecord portal) {
         if(portal==null || portal.destination()==null || !m.hasUUID("Portal"))return null;
         for(String key:List.of("X","Y","Z","Pocket"))if(!m.contains(key,Tag.TAG_INT))return null;
         if(m.getInt("X")!=site.x() || m.getInt("Y")!=site.y() || m.getInt("Z")!=site.z()
@@ -291,7 +294,10 @@ final class GemLedger extends SavedData {
         final Account account;
         private final Entry entry;
         private boolean closed,reserved;
-        Receipt(Account a,Entry e,Decision decision) {this.account=a;this.entry=e;this.decision=decision;}
+        private final int ordinal;
+        Receipt(Account a,Entry e,Decision decision) {
+            this.account=a;this.entry=e;this.decision=decision;this.ordinal=a.opened;
+        }
         void accessed(boolean withPlayer) {
             if(decision==Decision.REPLAY || closed || entry.access!=Access.UNKNOWN)return;
             entry.access=withPlayer?Access.PLAYER:Access.NO_PLAYER;
@@ -344,7 +350,7 @@ final class GemLedger extends SavedData {
             reserved=true;
             if(decision==Decision.REPLAY)return BuildingBudget.plan(lines,account.limits,account.limits,0,1,0);
             var plan=BuildingBudget.plan(lines,account.limits,account.paid,account.spent+account.bonusPoints,
-                    BuildingBudget.weight(entry.table),account.futureWeight,account.extended?account.target:null);
+                    BuildingBudget.weight(entry.table),account.futureWeight,account.extended?account.target:null,ordinal);
             entry.goods=plan.held();
             entry.nuggets=plan.nuggets();
             entry.blockedLow=restricted;
@@ -376,6 +382,18 @@ final class GemLedger extends SavedData {
         }
     }
 
+    boolean lid(PortalRecord portal,Site site,CompoundTag data,CompoundTag unopened) {
+        boolean used=unopened==null;
+        if(data.contains(MARK)==used || data.contains(TreasureLid.OPENED)!=used)return false;
+        var owner=sourceOwner(data.getCompound(used?TreasureLid.OPENED:MARK),site,portal);
+        var a=accounts.get(owner);
+        if(a==null || !a.matches(portal,site,PortalRecord.Phase.READY))return false;
+        if(!TreasureLid.eligible(site.table()) || !a.eligible(site.table()))return false;
+        var e=a.entries.get(new Position(site));
+        return e!=null && e.peer==null && e.used==used && e.table.equals(site.table())
+                && (used || e.table.equals(unopened.getString("LootTable")) && e.seed==unopened.getLong("LootTableSeed"));
+    }
+
     boolean pending(PortalRecord portal,Site site,long seed,UUID marker) {
         Account a=accounts.get(marker);
         if(a==null || !a.matches(portal,site,PortalRecord.Phase.READY))return false;
@@ -393,7 +411,10 @@ final class GemLedger extends SavedData {
         if(e.used)return new Receipt(a,e,Decision.REPLAY);
         Decision decision=GemBudget.decide(a.tier,a.remaining(),price);
         e.used=true;
-        if(a.rules.settlement())a.futureWeight-=BuildingBudget.weight(e.table);
+        if(a.rules.settlement()){
+            a.futureWeight-=BuildingBudget.weight(e.table);
+            a.opened++;
+        }
         if(decision==Decision.HOLD) {
             e.cost=price;
             a.spent+=price;

@@ -53,7 +53,16 @@ test('mine track variants cover every turn and power state with no custom items 
       [...shapes,'north_east','south_west','south_east','north_west'].map(x=>'shape='+x):
       [false,true].flatMap(power=>shapes.map(x=>'powered='+power+',shape='+x));
     assert.deepEqual(Object.keys(variants).sort(),states.sort());
-    for(const v of Object.values(variants))assert.ok(v.model.startsWith('minecraft:block/'));
+    for(const [state,v] of Object.entries(variants)){
+      if(key==='mine_magma'){assert.equal(v.model,'minecraft:block/magma_block');continue;}
+      const shape=state.split('shape=')[1];
+      const suffix=shape.startsWith('ascending_')?(/north|east/.test(shape)?'_raised_ne':'_raised_sw'):
+        shapes.includes(shape)?'':'_corner';
+      const name=key.slice(5)+(state.startsWith('powered=true')?'_on':'')+suffix;
+      assert.equal(v.model,'expedition_bridge:block/mine_'+name);
+      assert.deepEqual(read('assets/expedition_bridge/models/block/mine_'+name+'.json'),
+        {parent:'minecraft:block/'+name,render_type:'minecraft:cutout'});
+    }
     for(const lang of ['zh_cn','en_us'])assert.ok(read('assets/expedition_bridge/lang/'+lang+'.json')['block.expedition_bridge.'+key]);
     for(const folder of ['data/expedition_bridge/loot_tables/blocks','assets/expedition_bridge/models/item'])
       assert.equal(fs.existsSync(path.join(res,folder,key+'.json')),false);
@@ -87,6 +96,16 @@ function reports(){
   }
   return [build,snap(0),snap(1),snap(2)];
 }
+test('after collection a moved cart must retain the signed original berth within the same pocket',()=>{
+  const a=reports();
+  for(const s of a.slice(2))Object.assign(s.buildingLoot.mineCart,{x:34,z:3,atBerth:false,berth:[33,21,2]});
+  assert.equal(check(...a).status,'CONSISTENT');
+  a[3].buildingLoot.mineCart.berth[2]++;
+  assert.throws(()=>check(...a),/原泊位/);
+  a[3].buildingLoot.mineCart.berth[2]--;
+  a[3].buildingLoot.mineCart.x=999;
+  assert.throws(()=>check(...a));
+});
 test('initial and reopened records distinguish first payout from a second debit',()=>{
   const a=reports();
   const first=check(...a.slice(0,2));

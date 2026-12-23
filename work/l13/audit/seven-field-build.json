@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-23",
+  "base": "9bc70a986c999b5aebf1686e1bf8a53faf21ea8d",
+  "scope": "Seven-map field trial follow-up. The trial used the prior binary. Only offline checks cover this build.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "saveExtension": "New covered chest markers retain original cover and position, independent of the one-time loot claim. No edits to existing saves, no inferred boss defeats and no retry of failed instances.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release",
+  "tasks": [
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting"
+  ],
+  "java": {
+    "classes": 291,
+    "tests": 1795,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cageMixins": {
+    "named": {
+      "targets": 4,
+      "links": 10
+    },
+    "srg": {
+      "targets": 9,
+      "links": 19
+    }
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs"
+    ],
+    "tests": 235,
+    "pass": 235,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 3230102,
+    "sha256": "e78e4f492cc6246dc67df5f7cd361585813f34439b952308d1395fbe0ffb6e27"
+  },
+  "offlineChecks": {
+    "paintingPumpkinChestWeave": [
+      "named",
+      "srg"
+    ],
+    "mineRailVariants": 22,
+    "mineRailCutoutModels": 10,
+    "earlyBudgetSlots": 5,
+    "earlyBudgetMaps": 7
+  },
+  "runtimeBaseline": {
+    "installedJar": {
+      "bytes": 3216608,
+      "sha256": "5e82559c452beb79e91ed0166908df5a2caab2301d35822db20a4ef8c2932d57"
+    },
+    "buildReports": 7,
+    "scopedSnapshots": 27,
+    "distinctLedgerLoads": 1,
+    "ready": 6,
+    "exited": 6,
+    "failed": 1,
+    "failedTarget": "dungeons_arise:aviary",
+    "completedAviaryChunks": 59,
+    "plannedAviaryChunks": 81,
+    "signedSites": 192,
+    "settledSites": 34,
+    "unopenedWithOriginalTableSeedAndSource": 158,
+    "savedPlayerInOverworld": true,
+    "runtimeAcceptancePassed": false
+  },
+  "pending": [
+    "Fresh aviary completion and painting placement",
+    "Fresh Kayra final defeat and no respawn after loading the save again",
+    "Covered chests, repeat opens, early spending and rail rendering",
+    "Minecart contents and berth, upper sections and markers across distinct integrated-server loads",
+    "Comparable same-seed generation timings, multiplayer and automation"
+  ]
+}

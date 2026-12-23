@@ -10,8 +10,9 @@ public final class IslandCursor implements Iterator<IslandCursor.Cell> {
     private Chunk chunk;
     private final IslandPlan plan;
     private final boolean fluids;
+    private final boolean roofFirst;
     private final int minChunkX,maxChunkX,maxChunkZ;
-    private int chunkX,chunkZ,column=256,x,y,z,top;
+    private int chunkX,chunkZ,column=256,x,y,z,top,bottom;
     private boolean active;
     private final long totalColumns;
     private long scanned;
@@ -24,7 +25,14 @@ public final class IslandCursor implements Iterator<IslandCursor.Cell> {
         this(plan,false);
     }
     public IslandCursor(IslandPlan plan,boolean fluids) {
-        this.plan=plan;this.fluids=fluids;var b=plan.terrainBounds();
+        this(plan,fluids,false);
+    }
+    /** Set the maximum height once per deep stone column. No falling blocks or fluid here. */
+    public static IslandCursor foundation(IslandPlan plan){
+        return new IslandCursor(plan,false,plan.surface()==IslandPlan.Surface.ROCK);
+    }
+    private IslandCursor(IslandPlan plan,boolean fluids,boolean roofFirst) {
+        this.plan=plan;this.fluids=fluids;this.roofFirst=roofFirst;var b=plan.terrainBounds();
         minChunkX=Math.floorDiv(b.minX(),16);maxChunkX=Math.floorDiv(b.maxX(),16);
         maxChunkZ=Math.floorDiv(b.maxZ(),16);chunkX=minChunkX-1;chunkZ=Math.floorDiv(b.minZ(),16);
         totalColumns=plan.hasTerrain() && (!fluids || plan.waterDepth()>0)
@@ -44,7 +52,7 @@ public final class IslandCursor implements Iterator<IslandCursor.Cell> {
             }
             x=chunkX*16+(column&15);z=chunkZ*16+(column>>>4);column++;scanned++;
             var c=fluids?plan.fluidColumn(x,z):plan.solidColumn(x,z);
-            if(c!=null){y=c.bottom();top=c.top();active=true;return true;}
+            if(c!=null){y=bottom=c.bottom();top=c.top();active=true;return true;}
         }
     }
     public Chunk peekChunk() {
@@ -61,6 +69,8 @@ public final class IslandCursor implements Iterator<IslandCursor.Cell> {
     }
     @Override public Cell next() {
         if(!hasNext())throw new NoSuchElementException();
-        return new Cell(x,y++,z);
+        int height=roofFirst?top-(y-bottom):y;
+        y++;
+        return new Cell(x,height,z);
     }
 }

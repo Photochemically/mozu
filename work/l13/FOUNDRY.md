@@ -1,6 +1,6 @@
 # 地下铸造厂口袋
 
-2026-12-23 仅离线验证。沿用 WDA 2.1.58-release 的 `dungeons_arise:foundry`。不安装、不改存档，不启用随机目录和自然入口。主世界旧样本仍走[外部建筑账本](DARK_SETTLEMENT.md#铸造厂)，新口袋只走分级账本。
+2026-12-23 [七图合测](SEVEN_FIELD.md)已实测五级。沿用 WDA 2.1.58-release 的 `dungeons_arise:foundry`。梯井、两处出口和一只原箱有实测，黑曜石下的宝箱与厚岩加载耗时待[复查](SEVEN_FIELD.md#recheck)。主世界旧样本仍走[外部建筑账本](DARK_SETTLEMENT.md#铸造厂)，新口袋只走分级账本。正式开关关闭。
 
 ## 生成与路线
 

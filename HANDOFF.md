@@ -1,8 +1,8 @@
 # 开发交接入口
 
-2026-12-23 [凯拉要塞](PROGRESS.md#kayra-v10-20261223)、[三艘空中舰船](PROGRESS.md#sky-v9-20261223)、鸟舍、矿井和铸造厂完成离线验证，未安装。见[空中与地下图合测](work/l13/SKY.md#acceptance)及[接力清单](NEXT_TASK.md)。下一批在[512 高度隔离世界](work/l13/KAYRA.md#acceptance)核对原生拼装、驻军与整栋收益。
+2026-12-23 [七图实机与集中修复](PROGRESS.md#seven-field-20261223)已收尾。六图能返回，鸟舍生成失败。修复版只做了离线回归。下轮按[复查清单](work/l13/SEVEN_FIELD.md#recheck)共用一次读档。开发接力见 [NEXT_TASK](NEXT_TASK.md)。
 
-2026-12-23 [黑暗塔、地狱南瓜和铸造厂](PROGRESS.md#dark-v5-20261223)与[瞭望塔和三艘船](PROGRESS.md#fleet-v4-20261223)均未安装。后续开发见[任务清单](NEXT_TASK.md)。[隔离合测步骤](work/l13/DARK_SETTLEMENT.md#下轮低频合测)已备好。正式池与自然入口保持关闭。
+2026-12-23 [黑暗塔、地狱南瓜](PROGRESS.md#dark-v5-20261223)与[瞭望塔和水面船队](PROGRESS.md#fleet-v4-20261223)仍待[隔离合测](work/l13/DARK_SETTLEMENT.md#下轮低频合测)。正式池与自然入口保持关闭。
 
 2026-12-23 [三座完整墓地、跨层唤醒与猎犬丘](PROGRESS.md#field-wake-20261223)已离线验证，未安装。下一项见[接力清单](NEXT_TASK.md)。后续集中核对[职业箱、整墓与驻军](work/l13/FIELD_EDITION.md#下轮低频合测)和[原笼](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)。
 

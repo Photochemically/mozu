@@ -5,6 +5,7 @@ import dev.expedition.bridge.domain.TerrainLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -30,6 +31,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
     void sky(SkyRun run){sky=run;}
     private AviaryRun aviary;
     void aviary(AviaryRun run){aviary=run;}
+    boolean hasGallery(){return aviary!=null;}
     private boolean mineTracks;
     void mineTracks(){mineTracks=true;}
     private TechSupplyPilot supplies;
@@ -69,7 +71,10 @@ final class IslandPlacementRegion extends WorldGenRegion {
         }
         if(kayra!=null)state=kayra.convert(pos,state);
         if(aviary!=null)state=aviary.convert(pos,state);
-        if(!target.setBlock(pos,state,flags,recursion))return false;
+        if(state.getBlock() instanceof CarvedPumpkinBlock){
+            var decor=state;
+            if(!TemplateDecor.place(target,pos,decor,()->target.setBlock(pos,decor,flags,recursion)))return false;
+        }else if(!target.setBlock(pos,state,flags,recursion))return false;
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,state.getBlock());
         if(supplies!=null && supplies.stock!=null && (state.is(net.minecraft.world.level.block.Blocks.BREWING_STAND)
                 || state.is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST)))supplies.placed(pos);

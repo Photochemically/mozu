@@ -115,6 +115,17 @@ test('all rotations and tiers with before, first-open, restart and same-site evi
     assert.equal(check(args[0],args[1]).comparison,'INITIAL_ONLY');
   }
 });
+test('a garrison may stand outside the keep wall only within its wing and pocket',()=>{
+  const rows=sample();
+  const point=rows[0].encounterBudget.fieldWings[5].placed[0];
+  point[0]=-102;
+  assert.doesNotThrow(()=>check(...rows));
+  rows[1].portals[0].destination.bounds[0]=-101;
+  assert.throws(()=>check(...rows));
+  rows[1].portals[0].destination.bounds[0]=-125;
+  point[0]=-121;
+  assert.throws(()=>check(...rows));
+});
 test('reject wrong frame, duplicate guards, changed receipt, missing slices or forged quota',()=>{
   for(const edit of [
     ([b])=>b.kayra.slices--,([b])=>b.kayra.height=511,([b])=>b.kayra.frogs++,

@@ -174,12 +174,15 @@ public final class BossDefeatEvents {
         var p=owner(level,mob,tag);
         if(p==null)return;
         var root=tag.getString("Root");
-        boolean terminal=BossEncounter.TOWER_CALLER.equals(root)
-                ? BossEncounter.towerTerminal(root,type(mob),true,mob.isDeadOrDying())
-                : BossEncounter.pinnedTerminal(EncounterBudget.configFor(p.selection().content(),p.effectiveTier()),
-                        root,type(mob),true,mob.isDeadOrDying());
-        if(terminal && p.phase()==PortalRecord.Phase.READY && !BossEncounter.alreadySettled(p,root,tag.getInt("Index"))
-                && p.recordBossDefeat(BossEncounter.idFor(root,tag.getInt("Index"))))
+        if(settleKilled(p,root,tag.getInt("Index"),type(mob),mob.isDeadOrDying()))
             ExpeditionSavedData.get(level.getServer()).setDirty();
+    }
+
+    // KILLED and owner are verified above. Field garrisons live in the pinned selection,
+    // not in the raw dungeon spec. Use the same final form as the drop permit.
+    static boolean settleKilled(PortalRecord p,String root,int index,String type,boolean dead) {
+        return dead && index>=0 && p.phase()==PortalRecord.Phase.READY && BossEncounter.lastForm(p,root,type)
+                && !BossEncounter.alreadySettled(p,root,index)
+                && p.recordBossDefeat(BossEncounter.idFor(root,index));
     }
 }

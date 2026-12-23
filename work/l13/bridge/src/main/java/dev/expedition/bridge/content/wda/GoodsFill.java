@@ -128,6 +128,9 @@ final class GoodsFill {
                 if(count!=rows.get(i).count())generated.set(index,stack.copy());
             }
         }
+        // One incidental stick only when the whole original roll was removed at zero balance.
+        if(plan.consolation() && generated.isEmpty())
+            generated.add(new ItemStack(net.minecraft.world.item.Items.STICK));
         if(plan.nuggets()>0) {
             var gold=new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET,plan.nuggets());
             var rate=BuildingBudget.quote(1,"minecraft:gold_nugget",0,false,null);

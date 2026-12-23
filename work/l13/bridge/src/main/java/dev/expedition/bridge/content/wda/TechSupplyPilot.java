@@ -204,6 +204,12 @@ public final class TechSupplyPilot {
                 if(signed)chunk.setUnsaved(true);
                 // Report each original half separately. Derive its expected neighbour without loading it.
                 var state=box.getBlockState();
+                if(signed && state.is(Blocks.CHEST) && state.getValue(ChestBlock.TYPE)==ChestType.SINGLE
+                        && TreasureLid.eligible(site.table())){
+                    var cover=chunk.getBlockState(pos.above()).getBlock();
+                    TreasureLid.record(box.getPersistentData(),site.table(),
+                            net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(cover).toString());
+                }
                 if(state.is(Blocks.CHEST) && state.getValue(ChestBlock.TYPE)!=ChestType.SINGLE) {
                     var peer=pos.relative(ChestBlock.getConnectedDirection(state));
                     if(signed)gems.expectPeer(site,new GemLedger.Position(peer.getX(),peer.getY(),peer.getZ()));

@@ -9,7 +9,7 @@ function number(n,min=0,max=Number.MAX_SAFE_INTEGER){
   assert.ok(Number.isSafeInteger(n)&&n>=min&&n<=max,'invalid integer '+n);
   return n;
 }
-function guards(g,t,data,inside,min,at,pending){
+function guards(g,t,data,bounds,min,at,pending){
   if(t===1){assert.equal(g,undefined);return;}
   assert.equal(g.siteSource,'kayra_v10');
   const target=[0,18,36,47,60][t-1];
@@ -23,7 +23,9 @@ function guards(g,t,data,inside,min,at,pending){
     number(w.available,w.placed.length,24);
     for(const pos of w.placed){
       const [x,y,z]=pos;
-      inside({dimension,x,y,z});
+      // FieldPositions can flood onto the surrounding island, never past the pocket.
+      assert.equal(pos.length,3);
+      pos.forEach((v,k)=>number(v,bounds[k],bounds[k+3]));
       assert.equal(y,min[1]+data.groups[i][0][1]);
       assert.ok(data.groups[i].slice(0,4).map(at).some(p=>(x-p.x)**2+(z-p.z)**2<=225));
       for(const access of data.shafts.map(at))
@@ -112,7 +114,7 @@ function check(build,...audits){
     assert.equal(h.diamonds,[0,0,3,9,15][t-1]);
     assert.equal(h.fragments,t===5?8:0);
     assert.deepEqual(h.tables,mix);
-    if(!i)guards(build.encounterBudget,t,data,inside,min,at,pending);
+    if(!i)guards(build.encounterBudget,t,data,bounds,min,at,pending);
     const counts={...h.tables};
     const shares=new Map();
     for(const [table,n] of Object.entries(counts)){

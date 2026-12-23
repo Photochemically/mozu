@@ -8,6 +8,32 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BossLifecycleTest {
+    @Test void kayraUsesThePinnedGarrisonForTheKillEvenAfterTheDropPermitAndReload(){
+        var f=dev.expedition.bridge.diagnostics.AcceptanceFixtures.withSiteCases().stream()
+                .filter(g->g.id().equals("kayra_5")).findFirst().orElseThrow();
+        var p=f.record(new PortalRecord.Site(SourceDimensions.OVERWORLD,0,64,0),f.defaultSeed());
+        var dim=TechSupplies.DIMENSION;
+        p.reserve(KayraSite.TARGET,new PortalRecord.Destination(dim,18,new BlockBounds(0,0,0,270,511,270),
+                new PortalRecord.Site(dim,1,64,1)));
+        p.generationStarted();p.resolveWdaStartRoomArrival(new PortalRecord.Site(dim,71,9,75));
+        var root=BossEncounter.CALLER;var stage=BossEncounter.STAGE_TWO;
+        assertTrue(BossEncounter.member(p,root,0,stage,80,90,80));
+        assertFalse(BossDefeatEvents.settleKilled(p,root,0,stage,true));
+        for(int i=0;i<4;i++)p.registerExit(new PortalRecord.Site(dim,80,64+30*i,80));
+        p.generationComplete();
+        assertFalse(BossDefeatEvents.settleKilled(p,root,0,root,true));
+        assertFalse(BossDefeatEvents.settleKilled(p,root,0,stage,false));
+        assertFalse(BossDefeatEvents.settleKilled(p,"minecraft:zombie",0,"minecraft:zombie",true));
+        assertTrue(p.permitBossDrops(root,0,stage));
+        assertTrue(p.defeatedBosses().isEmpty());
+        assertTrue(BossDefeatEvents.settleKilled(p,root,0,stage,true));
+        var data=new dev.expedition.bridge.storage.ExpeditionSavedData();data.add(p);
+        var q=dev.expedition.bridge.storage.ExpeditionSavedData.load(data.save(new CompoundTag())).get(p.id());
+        assertEquals(java.util.Set.of("budget_boss_0"),q.defeatedBosses());
+        assertFalse(q.permitBossDrops(root,0,stage));
+        assertFalse(BossDefeatEvents.settleKilled(q,root,0,stage,true));
+        assertFalse(BossDefeatEvents.settleKilled(q,root,1,stage,true));
+    }
     // Forge normally supplies isCancelable via its runtime transformer.
     private static LivingDeathEvent death() {
         return new LivingDeathEvent(null,null) {
