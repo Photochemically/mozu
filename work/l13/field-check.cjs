@@ -10,6 +10,8 @@ const templates = new Map(fs.readFileSync(path.join(__dirname, 'bridge/src/main/
     return [id, { tier:+tier, cost:+cost }];
   }));
 const fauna = new Set(['grave_mike_and_rory', 'grave_nino_4416', 'grave_the_gentleman_frog']);
+const companions=new Set(['grave_mike_and_rory','grave_the_gentleman_frog']);
+const animalAllowed=(id,tier,funded)=>tier===1||!fauna.has(id)||(funded===true&&tier>=3&&companions.has(id));
 const rates = new Map(fs.readFileSync(path.join(__dirname,'bridge/src/main/resources/b4/field-stock-v1.tsv'),'utf8')
   .trim().split(/\r?\n/).map(line=>{
     const [id,terrain,total,growth,apex,artifact,gear,loose,potential,books,secondary]=line.split('\t');
@@ -28,11 +30,18 @@ function fieldFixed(ledger){
   assert.equal(s.house36,s.house?108:0);
   assert.ok(count(s.opened)<=s.crates && s.crates<=count(ledger.signedSites));
   assert.ok(Array.isArray(s.graves)&&s.graves.length<=3&&new Set(s.graves).size===s.graves.length);
-  assert.ok(s.graves.every(id=>rates.has(id)&&templates.get(id).tier<=tier&&(tier===1||!fauna.has(id))));
+  assert.ok(s.graves.every(id=>rates.has(id)&&templates.get(id).tier<=tier&&animalAllowed(id,tier,true)));
+  const pair=s.graves.includes('grave_tem_187');
+  assert.equal(s.wholePlot,pair||s.graves.some(id=>companions.has(id))?1:undefined);
+  assert.deepEqual([s.scrapPieces,s.pairApex,s.pairGrowth],pair?[2,1,1]:[undefined,undefined,undefined]);
   const sum=fn=>s.graves.reduce((n,id)=>n+fn(id),0);
   assert.equal(s.credits,sum(id=>templates.get(id).cost));
   assert.ok(s.credits<=[1,2,4,6,8][t]);
-  for(const [group,caps] of Object.entries(rules.pieces))assert.ok(sum(id=>rates.get(id)[group])<=caps[t]);
+  for(const [group,caps] of Object.entries(rules.pieces)){
+    const paid=sum(id=>rates.get(id)[group])+(pair?(group==='growth'?1:group==='apex'?-1:0):0);
+    assert.ok(paid<=caps[t]);
+    if(pair)assert.ok(count(ledger[group])>=paid&&ledger[group]<=caps[t]);
+  }
   assert.ok(sum(id=>rates.get(id).loose)<=rules.looseDiamondUnits[t]);
   assert.ok(sum(id=>rates.get(id).potential)<=rules.diamondWithSalvage[t]);
   assert.equal(s.terrain36,sum(id=>rates.get(id).terrain));
@@ -96,6 +105,24 @@ function coverage(b,summary){
   summary.failedPlacement=b.unplacedMembers;
   if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
 }
+function watches(pop,b,summary){
+  if(!pop?.fieldWatch)return;
+  assert.ok(pop.available===true&&pop.loadedOnly===true&&Array.isArray(pop.fieldWatch));
+  const slots=new Map(),ids=new Set(),signals={WAIT:0,NEAR:0,VISIBLE:0,HIT:0};
+  for(const wing of b.fieldWings)for(const [,y] of wing.placed)slots.set(y,(slots.get(y)||0)+1);
+  for(const row of pop.fieldWatch){
+    assert.ok(typeof row.unit==='string'&&row.unit.length>0&&!ids.has(row.unit));
+    ids.add(row.unit);
+    assert.ok(Number.isSafeInteger(row.currentY)&&slots.get(row.startY)>0);
+    slots.set(row.startY,slots.get(row.startY)-1);
+    assert.ok(Object.hasOwn(signals,row.signal));
+    assert.equal(row.waiting,row.signal==='WAIT');
+    assert.equal(row.noAI,row.waiting);
+    signals[row.signal]++;
+  }
+  summary.signals=signals;
+  summary.unobserved=b.placedMembers-ids.size;
+}
 const groups = [
   // Maps, tier, total points, ranks (melee, ranged, mobile, elite, boss), boss cost
   [['merchant_campsite'], 2, 10, [10,0,0,0,0], 0],
@@ -146,7 +173,7 @@ function check(r, a) {
     let price=0;
     for(const id of f.planned) {
       const site=templates.get(id);
-      assert.ok(site && site.tier>0 && site.tier<=tier && (tier===1 || !fauna.has(id)));
+      assert.ok(site && site.tier>0 && site.tier<=tier && animalAllowed(id,tier,f.budgeted));
       price+=site.cost;
     }
     assert.ok(price<=[0,1,2,4,6,8][tier]);
@@ -192,7 +219,10 @@ function check(r, a) {
     summary.retained=b.retainedHostiles;
     summary.placed=b.placedMembers;
     if(f?.budgeted!==undefined || b.fieldWings!==undefined)assert.equal(b.siteSource,'grass_v1');
-    if(b.siteSource==='grass_v1')coverage(b,summary);
+    if(b.siteSource==='grass_v1'){
+      coverage(b,summary);
+      watches(a.pocketPopulation,b,summary);
+    }
     assert.ok(summary.placed<=Math.max(0,summary.target-summary.retained));
     if (summary.placed+summary.retained!==summary.target) pending.push('实际人数偏离目标，核对原怪和安全站位');
     if (boss && (b.bossStatus!=='placed'||b.placedRoles.boss!==1)) pending.push('首领未确认落位');
@@ -200,13 +230,32 @@ function check(r, a) {
   return summary;
 }
 // Two snapshots across a reload with no new openings. Ignore clocks, player positions and live AI.
-function repeat(build,before,after){
+function wake(build,before,after){
   const left=check(build,before),right=check(build,after);
+  const previous=new Map((before.pocketPopulation?.fieldWatch??[]).map(r=>[r.unit,r]));
+  let compared=0,awakened=0;
+  for(const now of after.pocketPopulation?.fieldWatch??[]){
+    const prior=previous.get(now.unit);
+    if(!prior)continue;
+    assert.equal(now.startY,prior.startY);
+    if(!prior.waiting)assert.equal(now.signal,prior.signal);
+    compared++;
+    if(prior.waiting&&!now.waiting)awakened++;
+  }
   assert.equal(left.portal,right.portal);
   assert.equal(left.tier,right.tier);
   const destination=before.portals[0].destination;
   assert.ok(Number.isSafeInteger(destination.nativePocketId)&&destination.nativePocketId>=0);
   assert.equal(after.portals[0].destination.nativePocketId,destination.nativePocketId);
+  return {...right,compared,awakened};
+}
+function compareWake(build,before,after){
+  const result=wake(build,before,after);
+  assert.ok(result.signals&&result.compared>0,'两份快照需要有共同加载的驻军');
+  return result;
+}
+function repeat(build,before,after){
+  const right=wake(build,before,after);
   const a=before.buildingLoot,b=after.buildingLoot;
   assert.ok(build.field?.budgeted&&a?.field&&b?.field,'需要启用分级预算的两份附属账本');
   for(const ledger of [a,b]){
@@ -220,9 +269,11 @@ function repeat(build,before,after){
     assert.deepEqual(a[key],b[key],'重载后账本发生变化 '+key);
   return {...right,unchangedLedger:true};
 }
-module.exports={check,parse,fieldFixed,careerRoot,repeat};
+module.exports={check,parse,fieldFixed,careerRoot,repeat,compareWake};
 if(require.main===module){
-  assert.ok([4,5].includes(process.argv.length),'node field-check.cjs wda-build-*.json state-*.json [state-after-reload.json]');
-  const inspect=process.argv.length===5?repeat:check;
-  console.log(JSON.stringify(inspect(...process.argv.slice(2).map(f=>parse(fs.readFileSync(f,'utf8')))),null,2));
+  const args=process.argv.slice(2),watch=args[0]==='--watch';
+  if(watch)args.shift();
+  assert.ok(args.length===3||(!watch&&args.length===2),'node field-check.cjs [--watch] wda-build-*.json state-*.json [state-after.json]');
+  const inspect=watch?compareWake:args.length===3?repeat:check;
+  console.log(JSON.stringify(inspect(...args.map(f=>parse(fs.readFileSync(f,'utf8')))),null,2));
 }

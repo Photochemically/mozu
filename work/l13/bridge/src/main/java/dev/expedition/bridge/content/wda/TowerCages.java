@@ -4,6 +4,8 @@ import dev.expedition.bridge.domain.*;
 import dev.expedition.bridge.portal.GoldPortalService;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import java.util.UUID;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +16,7 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.phys.AABB;
 import org.dimdev.dimdoors.world.ModDimensions;
 
-/** The pinned BiC fixtures are the sole issuers. No modification of SpawnData or the spawn pool. */
+/** Only verified original positions issue bindings. No modification of SpawnData or the spawn pool. */
 public final class TowerCages {
     private TowerCages(){}
 
@@ -28,13 +30,19 @@ public final class TowerCages {
                 case DARK_TOWER -> layout instanceof DarkTowerLayout;
                 case CARAVAN, PUMPKIN, FIREWELL -> false;
             };
-            if(!originalLayout)continue;
+            boolean required=site==TowerCageSite.HOUND&&HoundLayout.managed(portal.selection().content());
             var pos=layout.block(site.x,site.y,site.z);
-            if(!inside(portal.destination().bounds(),pos) || !level.hasChunkAt(pos)
+            if(!originalLayout || !inside(portal.destination().bounds(),pos) || !level.hasChunkAt(pos)
                     || !(level.getBlockEntity(pos) instanceof SpawnerBlockEntity cage)
-                    || !site.original(cage.saveWithId(),true))continue;
+                    || !site.original(cage.saveWithId(),true)){
+                if(required)throw new IllegalStateException("Cannot authenticate original mound spawner");
+                continue;
+            }
             var ledger=TowerCageLedger.get(level);
-            if(!ledger.valid())continue;
+            if(!ledger.valid()){
+                if(required)throw new IllegalStateException("Cannot sign mound spawner");
+                continue;
+            }
             UUID token=UUID.randomUUID();
             ledger.bind(pos.asLong(),new TowerCageLedger.Binding(portal.id(),token,site));
             cage.getPersistentData().putUUID(TowerCageLedger.TOKEN,token);
@@ -74,12 +82,60 @@ public final class TowerCages {
                 || !GoldPortalService.nativeIdentityMatches(level.getServer(),portal))return null;
         var bounds=portal.destination().bounds();
         if(!inside(bounds,source) || !inside(bounds,pos) || !site.original(cage.saveWithId(),false))return null;
-        return new CagePredicate(level,site.entity,pos.getX(),pos.getY(),pos.getZ(),()->full(level,bounds,type));
+        if(site==TowerCageSite.HOUND && HoundLayout.managed(portal.selection().content())){
+            int cap=HoundLayout.cageLimit(portal.effectiveTier());
+            return new CagePredicate(level,site.entity,pos.getX(),pos.getY(),pos.getZ(),
+                    ()->cap==0||full(level,bounds,type,cap,true),true);
+        }
+        return new CagePredicate(level,site.entity,pos.getX(),pos.getY(),pos.getZ(),()->full(level,bounds,type,6,false));
+    }
+
+    /** Explicit scoped snapshots only. Unloaded chunks are not evidence of a broken seal or a death. */
+    public static void describeMound(ServerLevel level,PortalRecord portal,JsonObject population){
+        var choice=portal.selection();
+        if(choice==null || !HoundLayout.managed(choice.content()))return;
+        var report=new JsonObject();
+        population.add("houndMound",report);
+        int tier=choice.tier();
+        report.addProperty("originalResidents",HoundLayout.residents(choice.content(),tier));
+        report.addProperty("cageLimit",HoundLayout.cageLimit(tier));
+        var ledger=TowerCageLedger.get(level);
+        var positions=ledger.positions(portal.id(),TowerCageSite.HOUND);
+        var b=portal.destination().bounds();
+        String state=ledger.valid()?"unbound":"invalid_ledger";
+        if(positions.size()>1)state="ambiguous";
+        else if(positions.size()==1){
+            var p=BlockPos.of(positions.get(0));
+            if(!inside(b,p))state="outside";
+            else if(!level.hasChunkAt(p))state="unloaded";
+            else if(level.getBlockEntity(p) instanceof SpawnerBlockEntity cage
+                    && ledger.match(p.asLong(),cage.getPersistentData())!=null
+                    && TowerCageSite.HOUND.original(cage.saveWithId(),false))state="verified";
+            else state="changed";
+        }
+        report.addProperty("cage",state);
+        var box=new AABB(b.minX(),b.minY(),b.minZ(),b.maxX()+1d,b.maxY()+1d,b.maxZ()+1d);
+        var residents=new JsonArray();
+        int ordinary=0;
+        for(var mob:level.getEntitiesOfClass(Mob.class,box,m->m.isAlive()&&inside(b,m.blockPosition()))){
+            var type=String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()));
+            if(TowerCageSite.HOUND.entity.equals(type))ordinary++;
+            if(HoundLayout.RESIDENT.equals(type)){
+                var row=new JsonObject();
+                row.addProperty("unit",mob.getUUID().toString());
+                row.addProperty("persistent",mob.isPersistenceRequired());
+                residents.add(row);
+            }
+        }
+        report.add("loadedResidents",residents);
+        report.addProperty("loadedOrdinary",ordinary);
     }
 
     /** Supplement the native nearby check only for this adaptation. No forced chunks or permanent quota. */
-    private static boolean full(ServerLevel level,BlockBounds b,EntityType<?> type) {
+    private static boolean full(ServerLevel level,BlockBounds b,EntityType<?> type,int cap,boolean residents) {
         var box=new AABB(b.minX(),b.minY(),b.minZ(),b.maxX()+1d,b.maxY()+1d,b.maxZ()+1d);
-        return level.getEntitiesOfClass(Mob.class,box,m->m.getType()==type && m.isAlive() && inside(b,m.blockPosition())).size()>=6;
+        return level.getEntitiesOfClass(Mob.class,box,m->m.isAlive() && inside(b,m.blockPosition())
+                && (m.getType()==type || residents && HoundLayout.RESIDENT.equals(
+                        String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()))))).size()>=cap;
     }
 }

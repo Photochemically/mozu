@@ -105,7 +105,7 @@ final class FieldAnnex {
             for(var site:occupied)ground.exclude(site.minX()-x0,site.minZ()-z0,site.width(),site.depth(),4);
             for(var door:doors)ground.exclude(door.x()-x0,door.z()-z0,1,1,6);
             int tier=portal.effectiveTier();
-            var options=FieldTemplates.graves(tier);
+            var options=FieldTemplates.graves(tier,budget!=null);
             if(budget!=null){
                 for(var site:options)if(!budget.permits(site.name()))unfunded.add(site.name());
                 options=options.stream().filter(site->!unfunded.contains(site.name())).toList();

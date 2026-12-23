@@ -41,6 +41,7 @@ abstract class TowerRoute implements BooleanSupplier {
         if(!"minecraft:barrel".equals(tag.getString("id")) || tag.contains("LootTable")
                 || tag.getList("Items",Tag.TAG_COMPOUND).size()!=slots)
             throw new IllegalStateException("Missing stocked tower barrel or contents at "+p);
+        TowerBarrels.verify(layout,x,y,z,tag);
     }
 
     final void cage(int x,int y,int z,String current,String candidate) {

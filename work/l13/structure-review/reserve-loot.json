@@ -1,0 +1,1276 @@
+{
+  "schema": 1,
+  "installed": false,
+  "runtimeVerified": false,
+  "variants": [
+    "withoutOptionalTags",
+    "withOptionalTags"
+  ],
+  "sources": {
+    "runtimeDictionary": 98,
+    "economicModel": 80,
+    "proposal": 25
+  },
+  "proposed36": {
+    "minecraft:anvil": 4464,
+    "minecraft:azalea_leaves": 3,
+    "minecraft:basalt": 9,
+    "minecraft:blackstone": 9,
+    "minecraft:blaze_rod": 180,
+    "minecraft:bone_block": 108,
+    "minecraft:brewing_stand": 207,
+    "minecraft:chain": 176,
+    "minecraft:cooked_porkchop": 18,
+    "minecraft:crimson_fungus": 18,
+    "minecraft:crimson_nylium": 18,
+    "minecraft:crimson_roots": 3,
+    "minecraft:glow_lichen": 9,
+    "minecraft:glowstone": 36,
+    "minecraft:granite": 9,
+    "minecraft:magma_block": 36,
+    "minecraft:piglin_banner_pattern": 288,
+    "minecraft:pumpkin": 18,
+    "minecraft:red_wool": 9,
+    "minecraft:rose_bush": 3,
+    "minecraft:skeleton_skull": 288,
+    "minecraft:soul_lantern": 72,
+    "minecraft:soul_sand": 36,
+    "minecraft:spruce_wood": 96,
+    "minecraft:sugar": 36
+  },
+  "maps": {
+    "dungeons_arise:aviary": {
+      "dungeons_arise:chests/aviary/aviary_barrels": {
+        "expectedBasePoints": [
+          147.422094,
+          147.422094
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_horse_armor",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_scrap",
+          "minecraft:totem_of_undying",
+          "minecraft:wither_skeleton_skull",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          1.660959,
+          1.660959
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.524148,
+            "growth": 0.014106,
+            "artifact": 0.012261,
+            "gear": 0.117773
+          },
+          {
+            "apex": 0.524148,
+            "growth": 0.014106,
+            "artifact": 0.012261,
+            "gear": 0.117773
+          }
+        ],
+        "proposed": [
+          "minecraft:brewing_stand",
+          "minecraft:sugar"
+        ]
+      },
+      "dungeons_arise:chests/aviary/aviary_normal": {
+        "expectedBasePoints": [
+          348.881585,
+          348.881585
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_ingot",
+          "minecraft:netherite_scrap",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          5.183686,
+          5.183686
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.426653,
+            "growth": 0.014106,
+            "artifact": 0.132231,
+            "gear": 0.852962
+          },
+          {
+            "apex": 0.426653,
+            "growth": 0.014106,
+            "artifact": 0.132231,
+            "gear": 0.852962
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/aviary/aviary_treasure": {
+        "expectedBasePoints": [
+          408.364205,
+          408.364205
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_ingot",
+          "minecraft:netherite_scrap",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          16.293312,
+          16.293312
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.532872,
+            "growth": 0.014106,
+            "artifact": 0.132231,
+            "gear": 0.852962
+          },
+          {
+            "apex": 0.532872,
+            "growth": 0.014106,
+            "artifact": 0.132231,
+            "gear": 0.852962
+          }
+        ],
+        "proposed": []
+      }
+    },
+    "dungeons_arise:foundry": {
+      "dungeons_arise:chests/foundry/foundry_chains": {
+        "expectedBasePoints": [
+          74.953704,
+          74.953704
+        ],
+        "rareOrRestricted": [
+          "minecraft:netherite_scrap"
+        ],
+        "looseDiamonds": [
+          5.555556,
+          5.555556
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.111111,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0.111111,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": [
+          "minecraft:blackstone",
+          "minecraft:chain",
+          "minecraft:granite"
+        ]
+      },
+      "dungeons_arise:chests/foundry/foundry_lava_pit": {
+        "expectedBasePoints": [
+          219.445537,
+          219.445537
+        ],
+        "rareOrRestricted": [
+          "minecraft:ancient_debris",
+          "minecraft:diamond_pickaxe",
+          "minecraft:netherite_scrap",
+          "minecraft:netherite_upgrade_smithing_template"
+        ],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.261798,
+            "growth": 0,
+            "artifact": 0.036732,
+            "gear": 0.134831
+          },
+          {
+            "apex": 0.261798,
+            "growth": 0,
+            "artifact": 0.036732,
+            "gear": 0.134831
+          }
+        ],
+        "proposed": [
+          "minecraft:blaze_rod",
+          "minecraft:bone_block",
+          "minecraft:chain",
+          "minecraft:cooked_porkchop",
+          "minecraft:magma_block",
+          "minecraft:piglin_banner_pattern"
+        ]
+      },
+      "dungeons_arise:chests/foundry/foundry_normal": {
+        "expectedBasePoints": [
+          293.945537,
+          293.945537
+        ],
+        "rareOrRestricted": [
+          "minecraft:ancient_debris",
+          "minecraft:diamond_pickaxe",
+          "minecraft:netherite_scrap",
+          "minecraft:netherite_upgrade_smithing_template"
+        ],
+        "looseDiamonds": [
+          5,
+          5
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.496387,
+            "growth": 0,
+            "artifact": 0.036732,
+            "gear": 0.134831
+          },
+          {
+            "apex": 0.496387,
+            "growth": 0,
+            "artifact": 0.036732,
+            "gear": 0.134831
+          }
+        ],
+        "proposed": [
+          "minecraft:bone_block",
+          "minecraft:chain",
+          "minecraft:cooked_porkchop",
+          "minecraft:piglin_banner_pattern"
+        ]
+      },
+      "dungeons_arise:chests/foundry/foundry_passage_exterior": {
+        "expectedBasePoints": [
+          94.547364,
+          94.547364
+        ],
+        "rareOrRestricted": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_horse_armor",
+          "minecraft:enchanted_golden_apple"
+        ],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0.129071,
+            "gear": 0.075536
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0.129071,
+            "gear": 0.075536
+          }
+        ],
+        "proposed": [
+          "minecraft:basalt",
+          "minecraft:blackstone"
+        ]
+      },
+      "dungeons_arise:chests/foundry/foundry_passage_normal": {
+        "expectedBasePoints": [
+          223.934385,
+          223.934385
+        ],
+        "rareOrRestricted": [
+          "minecraft:ancient_debris",
+          "minecraft:diamond_pickaxe",
+          "minecraft:netherite_scrap",
+          "minecraft:netherite_upgrade_smithing_template"
+        ],
+        "looseDiamonds": [
+          4.545455,
+          4.545455
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.325,
+            "growth": 0,
+            "artifact": 0.036732,
+            "gear": 0.27
+          },
+          {
+            "apex": 0.325,
+            "growth": 0,
+            "artifact": 0.036732,
+            "gear": 0.27
+          }
+        ],
+        "proposed": [
+          "minecraft:anvil",
+          "minecraft:blaze_rod",
+          "minecraft:brewing_stand",
+          "minecraft:cooked_porkchop",
+          "minecraft:crimson_fungus",
+          "minecraft:crimson_nylium",
+          "minecraft:crimson_roots",
+          "minecraft:glowstone",
+          "minecraft:magma_block",
+          "minecraft:soul_sand"
+        ]
+      },
+      "dungeons_arise:chests/foundry/foundry_treasure": {
+        "expectedBasePoints": [
+          801.826871,
+          801.826871
+        ],
+        "rareOrRestricted": [
+          "minecraft:ancient_debris",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_ingot",
+          "minecraft:netherite_scrap",
+          "minecraft:netherite_upgrade_smithing_template",
+          "silentgear:crimson_steel_dust",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          10.6,
+          10.6
+        ],
+        "hitByClass": [
+          {
+            "apex": 1,
+            "growth": 0.154948,
+            "artifact": 0.529404,
+            "gear": 0.914816
+          },
+          {
+            "apex": 1,
+            "growth": 0.154948,
+            "artifact": 0.529404,
+            "gear": 0.914816
+          }
+        ],
+        "proposed": []
+      }
+    },
+    "dungeons_arise:heavenly_challenger": {
+      "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_normal": {
+        "expectedBasePoints": [
+          348.881585,
+          348.881585
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_ingot",
+          "minecraft:netherite_scrap",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          5.183686,
+          5.183686
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.426653,
+            "growth": 0.014106,
+            "artifact": 0.132231,
+            "gear": 0.852962
+          },
+          {
+            "apex": 0.426653,
+            "growth": 0.014106,
+            "artifact": 0.132231,
+            "gear": 0.852962
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_supply": {
+        "expectedBasePoints": [
+          127.68003,
+          127.68003
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_horse_armor",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:totem_of_undying",
+          "minecraft:wither_skeleton_skull",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          0.410959,
+          0.410959
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.036924,
+            "growth": 0.014106,
+            "artifact": 0.012261,
+            "gear": 0.117773
+          },
+          {
+            "apex": 0.036924,
+            "growth": 0.014106,
+            "artifact": 0.012261,
+            "gear": 0.117773
+          }
+        ],
+        "proposed": [
+          "minecraft:brewing_stand",
+          "minecraft:sugar"
+        ]
+      },
+      "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_theater": {
+        "expectedBasePoints": [
+          183.01227,
+          183.01227
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_horse_armor",
+          "minecraft:netherite_hoe",
+          "minecraft:netherite_scrap",
+          "minecraft:totem_of_undying",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          1.449772,
+          1.449772
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.671053,
+            "growth": 0.02106,
+            "artifact": 0,
+            "gear": 0.169724
+          },
+          {
+            "apex": 0.671053,
+            "growth": 0.02106,
+            "artifact": 0,
+            "gear": 0.169724
+          }
+        ],
+        "proposed": [
+          "minecraft:red_wool",
+          "minecraft:rose_bush"
+        ]
+      },
+      "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_treasure": {
+        "expectedBasePoints": [
+          449.015149,
+          449.015149
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_boots",
+          "minecraft:netherite_helmet",
+          "minecraft:netherite_ingot",
+          "minecraft:netherite_pickaxe",
+          "minecraft:netherite_scrap",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          4.976176,
+          4.976176
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.723307,
+            "growth": 0.014106,
+            "artifact": 0.28,
+            "gear": 0.785393
+          },
+          {
+            "apex": 0.723307,
+            "growth": 0.014106,
+            "artifact": 0.28,
+            "gear": 0.785393
+          }
+        ],
+        "proposed": []
+      }
+    },
+    "dungeons_arise:heavenly_conqueror": {
+      "dungeons_arise:chests/heavenly_conqueror/heavenly_conqueror_barrels": {
+        "expectedBasePoints": [
+          181.582208,
+          181.582208
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_horse_armor",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:totem_of_undying",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          0.616438,
+          0.616438
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.007937,
+            "growth": 0.02106,
+            "artifact": 0.00924,
+            "gear": 0.169724
+          },
+          {
+            "apex": 0.007937,
+            "growth": 0.02106,
+            "artifact": 0.00924,
+            "gear": 0.169724
+          }
+        ],
+        "proposed": [
+          "minecraft:pumpkin"
+        ]
+      },
+      "dungeons_arise:chests/heavenly_conqueror/heavenly_conqueror_normal": {
+        "expectedBasePoints": [
+          201.592723,
+          201.592723
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_horse_armor",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_scrap",
+          "minecraft:totem_of_undying",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          5.249669,
+          5.249669
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.358927,
+            "growth": 0.014106,
+            "artifact": 0.012064,
+            "gear": 0.117773
+          },
+          {
+            "apex": 0.358927,
+            "growth": 0.014106,
+            "artifact": 0.012064,
+            "gear": 0.117773
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/heavenly_conqueror/heavenly_conqueror_treasure": {
+        "expectedBasePoints": [
+          437.389999,
+          437.389999
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_scrap",
+          "minecraft:totem_of_undying",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          18.116438,
+          18.116438
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.549967,
+            "growth": 0.02106,
+            "artifact": 0.010539,
+            "gear": 1
+          },
+          {
+            "apex": 0.549967,
+            "growth": 0.02106,
+            "artifact": 0.010539,
+            "gear": 1
+          }
+        ],
+        "proposed": []
+      }
+    },
+    "dungeons_arise:heavenly_rider": {
+      "dungeons_arise:chests/heavenly_rider/heavenly_rider_barrels": {
+        "expectedBasePoints": [
+          181.582208,
+          181.582208
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_horse_armor",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:totem_of_undying",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          0.616438,
+          0.616438
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.007937,
+            "growth": 0.02106,
+            "artifact": 0.00924,
+            "gear": 0.169724
+          },
+          {
+            "apex": 0.007937,
+            "growth": 0.02106,
+            "artifact": 0.00924,
+            "gear": 0.169724
+          }
+        ],
+        "proposed": [
+          "minecraft:pumpkin"
+        ]
+      },
+      "dungeons_arise:chests/heavenly_rider/heavenly_rider_normal": {
+        "expectedBasePoints": [
+          181.582208,
+          181.582208
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_horse_armor",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:totem_of_undying",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          0.616438,
+          0.616438
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.007937,
+            "growth": 0.02106,
+            "artifact": 0.00924,
+            "gear": 0.169724
+          },
+          {
+            "apex": 0.007937,
+            "growth": 0.02106,
+            "artifact": 0.00924,
+            "gear": 0.169724
+          }
+        ],
+        "proposed": [
+          "minecraft:pumpkin"
+        ]
+      },
+      "dungeons_arise:chests/heavenly_rider/heavenly_rider_treasure": {
+        "expectedBasePoints": [
+          503.836969,
+          503.836969
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_horse_armor",
+          "minecraft:diamond_leggings",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:totem_of_undying",
+          "silentgear:crimson_steel_ingot"
+        ],
+        "looseDiamonds": [
+          12.283105,
+          12.283105
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.090909,
+            "growth": 0.02106,
+            "artifact": 0.010539,
+            "gear": 1
+          },
+          {
+            "apex": 0.090909,
+            "growth": 0.02106,
+            "artifact": 0.010539,
+            "gear": 1
+          }
+        ],
+        "proposed": []
+      }
+    },
+    "dungeons_arise:illager_corsair": {
+      "dungeons_arise:chests/illager_corsair/illager_corsair_barrels": {
+        "expectedBasePoints": [
+          33.84375,
+          33.84375
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": [
+          "minecraft:spruce_wood"
+        ]
+      },
+      "dungeons_arise:chests/illager_corsair/illager_corsair_supply": {
+        "expectedBasePoints": [
+          11.781269,
+          11.781269
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/illager_corsair/illager_corsair_treasure": {
+        "expectedBasePoints": [
+          105.391667,
+          105.391667
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0.75,
+          0.75
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": [
+          "minecraft:skeleton_skull"
+        ]
+      }
+    },
+    "dungeons_arise:illager_galley": {
+      "dungeons_arise:chests/illager_galley/illager_galley_barrels": {
+        "expectedBasePoints": [
+          33.84375,
+          33.84375
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": [
+          "minecraft:spruce_wood"
+        ]
+      },
+      "dungeons_arise:chests/illager_galley/illager_galley_supply": {
+        "expectedBasePoints": [
+          11.781269,
+          11.781269
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/illager_galley/illager_galley_treasure": {
+        "expectedBasePoints": [
+          105.391667,
+          105.391667
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0.75,
+          0.75
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": [
+          "minecraft:skeleton_skull"
+        ]
+      }
+    },
+    "dungeons_arise:keep_kayra": {
+      "dungeons_arise:chests/keep_kayra/keep_kayra_garden_normal": {
+        "expectedBasePoints": [
+          186.961538,
+          186.961538
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword"
+        ],
+        "looseDiamonds": [
+          5.192308,
+          5.192308
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0.384615
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0.384615
+          }
+        ],
+        "proposed": [
+          "minecraft:azalea_leaves",
+          "minecraft:glow_lichen",
+          "minecraft:soul_lantern"
+        ]
+      },
+      "dungeons_arise:chests/keep_kayra/keep_kayra_garden_treasure": {
+        "expectedBasePoints": [
+          210.571543,
+          210.571543
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:enchanted_golden_apple",
+          "minecraft:netherite_leggings"
+        ],
+        "looseDiamonds": [
+          5.192308,
+          5.192308
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.004425,
+            "growth": 0,
+            "artifact": 0.074732,
+            "gear": 0.442478
+          },
+          {
+            "apex": 0.004425,
+            "growth": 0,
+            "artifact": 0.074732,
+            "gear": 0.442478
+          }
+        ],
+        "proposed": [
+          "minecraft:azalea_leaves",
+          "minecraft:glow_lichen",
+          "minecraft:soul_lantern"
+        ]
+      },
+      "dungeons_arise:chests/keep_kayra/keep_kayra_library_normal": {
+        "expectedBasePoints": [
+          141.957317,
+          141.957317
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          2.439024,
+          2.439024
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/keep_kayra/keep_kayra_library_treasure": {
+        "expectedBasePoints": [
+          197.001895,
+          197.001895
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:netherite_helmet"
+        ],
+        "looseDiamonds": [
+          5.769231,
+          5.769231
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.018868,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0.377358
+          },
+          {
+            "apex": 0.018868,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0.377358
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/keep_kayra/keep_kayra_normal": {
+        "expectedBasePoints": [
+          122.069616,
+          122.069616
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_helmet"
+        ],
+        "looseDiamonds": [
+          1.764706,
+          1.764706
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0.077562
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0.077562
+          }
+        ],
+        "proposed": [
+          "minecraft:azalea_leaves"
+        ]
+      },
+      "dungeons_arise:chests/keep_kayra/keep_kayra_treasure": {
+        "expectedBasePoints": [
+          174.078947,
+          174.078947
+        ],
+        "rareOrRestricted": [
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_sword",
+          "minecraft:netherite_boots"
+        ],
+        "looseDiamonds": [
+          4,
+          4
+        ],
+        "hitByClass": [
+          {
+            "apex": 0.017544,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0.350877
+          },
+          {
+            "apex": 0.017544,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0.350877
+          }
+        ],
+        "proposed": [
+          "minecraft:azalea_leaves"
+        ]
+      }
+    },
+    "dungeons_arise:mining_system": {
+      "dungeons_arise:chests/mining_system/mining_system_barrels": {
+        "expectedBasePoints": [
+          62.654383,
+          62.654383
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/mining_system/mining_system_treasure": {
+        "expectedBasePoints": [
+          266.144836,
+          266.144836
+        ],
+        "rareOrRestricted": [
+          "enigmaticlegacy:earth_heart",
+          "enigmaticlegacy:magnet_ring",
+          "enigmaticlegacy:unholy_grail",
+          "minecraft:diamond_boots",
+          "minecraft:diamond_chestplate",
+          "minecraft:diamond_helmet",
+          "minecraft:diamond_leggings",
+          "minecraft:diamond_pickaxe",
+          "minecraft:enchanted_golden_apple"
+        ],
+        "looseDiamonds": [
+          5.737755,
+          5.737755
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0.114152,
+            "gear": 0.436289
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0.114152,
+            "gear": 0.436289
+          }
+        ],
+        "proposed": []
+      }
+    },
+    "dungeons_arise:undead_pirate_ship": {
+      "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels": {
+        "expectedBasePoints": [
+          34.14375,
+          34.14375
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0.03,
+          0.03
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": [
+          "minecraft:spruce_wood"
+        ]
+      },
+      "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_enchants": {
+        "expectedBasePoints": [
+          13.041667,
+          13.041667
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply": {
+        "expectedBasePoints": [
+          11.781269,
+          11.781269
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          0,
+          0
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": []
+      },
+      "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_treasure": {
+        "expectedBasePoints": [
+          225.116667,
+          225.116667
+        ],
+        "rareOrRestricted": [],
+        "looseDiamonds": [
+          2,
+          2
+        ],
+        "hitByClass": [
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          },
+          {
+            "apex": 0,
+            "growth": 0,
+            "artifact": 0,
+            "gear": 0
+          }
+        ],
+        "proposed": [
+          "minecraft:skeleton_skull"
+        ]
+      }
+    }
+  }
+}

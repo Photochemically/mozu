@@ -9,10 +9,19 @@ public final class CagePredicate {
     private final String entity;
     private final int x,y,z;
     private final BooleanSupplier limit;
-    private boolean used,adapted,full;
+    private final boolean strict;
+    private boolean used,adapted,full,checked;
 
     CagePredicate(Object level,String entity,int x,int y,int z,BooleanSupplier limit) {
+        this(level,entity,x,y,z,limit,false);
+    }
+    CagePredicate(Object level,String entity,int x,int y,int z,BooleanSupplier limit,boolean strict) {
+        this.strict=strict;
         this.level=level;this.entity=entity;this.x=x;this.y=y;this.z=z;this.limit=limit;
+    }
+    private boolean capped(){
+        if(!checked){full=limit.getAsBoolean();checked=true;}
+        return full;
     }
 
     public boolean adapted(){return adapted;}
@@ -22,7 +31,11 @@ public final class CagePredicate {
         var outer=ACTIVE.get();
         if(call==null && outer==null)return original.getAsBoolean();
         ACTIVE.set(call);
-        try {return original.getAsBoolean();}
+        try {
+            boolean allowed=original.getAsBoolean();
+            // A Forge ALLOW or another earlier return may skip BiC's dimension predicate.
+            return allowed && (call==null || !call.strict || !call.capped());
+        }
         finally {if(outer==null)ACTIVE.remove();else ACTIVE.set(outer);}
     }
 
@@ -38,8 +51,7 @@ public final class CagePredicate {
         if(call==null || call.used || call.level!=level || !call.entity.equals(entity)
                 || x!=call.x || y!=call.y || z!=call.z)return false;
         call.used=true;
-        call.full=call.limit.getAsBoolean();
-        call.adapted=!call.full;
+        call.adapted=!call.capped();
         return call.adapted;
     }
 }

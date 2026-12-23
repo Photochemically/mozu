@@ -128,18 +128,92 @@ class FieldStockTest {
         assertEquals(972,restored.snapshot(p).get("remaining36").getAsInt());
         assertTrue(restored.pending(p,crate(0),9,p.id()));
     }
-    @Test void constrainedPhysicalStockCannotRaiseDiamondOrApexCeilings(){
+    @Test void allNineteenHaveAFundedTierWithoutRaisingAnyOrdinaryCeiling(){
         var excluded=new TreeSet<String>();
         FieldTemplates.ALL.forEach((id,s)->{if(!s.house())excluded.add(id);});
-        for(int tier=1;tier<=5;tier++)for(long seed=0;seed<128;seed++){
+        for(int tier=1;tier<=5;tier++)for(long seed=0;seed<512&&!excluded.isEmpty();seed++){
             int cap=tier==1?1620:GemBudget.units(GemLedgerTest.PALACE,tier);
             var stock=new FieldStock(tier==1?FieldEdition.CHERRY.get(2):GemLedgerTest.PALACE,tier,
                     tier==1?FieldTemplates.house("engineer",seed).id():"",seed);
             var limits=BuildingBudget.limits(cap,tier,15);
-            for(var site:FieldTemplates.graves(tier))if(stock.permits(site.name(),Usage.ZERO,0,limits))
+            for(var site:FieldTemplates.graves(tier,true))if(stock.permits(site.name(),Usage.ZERO,0,limits))
                 excluded.remove(site.name());
         }
-        assertEquals(Set.of("grave_mike_and_rory","grave_the_gentleman_frog","grave_tem_187"),excluded);
+        assertEquals(Set.of(),excluded);
+    }
+    @Test void onlyFixedCompanionPlotsCanUseTheFundedException(){
+        for(int t=2;t<=5;t++){
+            assertTrue(FieldTemplates.graves(t).stream().noneMatch(s->FieldTemplates.ANIMALS.contains(s.name())));
+            var names=new TreeSet<String>();
+            FieldTemplates.graves(t,true).forEach(s->{if(FieldTemplates.ANIMALS.contains(s.name()))names.add(s.name());});
+            assertEquals(t==2?Set.of():FieldTemplates.COMPANIONS,names);
+        }
+        var stock=new FieldStock(GemLedgerTest.PALACE,3,"",58);
+        stock.record("grave_the_gentleman_frog");
+        stock.record("grave_mike_and_rory");
+        assertEquals(1,stock.debit().loose());
+        assertEquals(4347,stock.debit().units());
+        assertEquals(stock.debit(),FieldStock.load(GemLedgerTest.PALACE,3,stock.save()).debit());
+        assertThrows(IllegalArgumentException.class,()->FieldStock.load(GemLedgerTest.PALACE,2,stock.save()));
+    }
+    @Test void pairedScrapsRequireAllThreeGatesAndLeaveNoSecondApex() throws Exception {
+        String name="grave_tem_187",target=GemLedgerTest.PALACE;
+        var limits=BuildingBudget.limits(target,5,15);
+        for(long seed=0;seed<4096;seed++){
+            var stock=new FieldStock(target,5,"",seed);
+            if(!stock.permits(name,Usage.ZERO,0,limits))continue;
+            for(var g:List.of(Group.GROWTH,Group.ARTIFACT,Group.APEX))
+                assertFalse(stock.permits(name,Usage.ZERO,0,BuildingBudget.limits(target,5,15^(1<<g.ordinal()))));
+            var other=new Offer(Group.APEX,360,0,0,false).charge(1);
+            assertFalse(stock.permits(name,other,0,limits));
+            assertFalse(stock.permits(name,Usage.ZERO,limits.units()-14187,limits));
+            stock.record(name);
+            assertEquals(new Usage(10641,1,1,1,0,0,0,0,432),stock.debit());
+            stock.validate(0,Usage.ZERO,0,limits);
+            assertFalse(stock.debit().plus(other).fits(limits));
+            var n=GemLedgerTest.round(stock.save());
+            assertEquals(stock.debit(),FieldStock.load(target,5,n).debit());
+            n.remove("WholePlot");
+            assertThrows(IllegalArgumentException.class,()->FieldStock.load(target,5,n));
+            return;
+        }
+        fail("No whole plot could pass the seeded gates");
+    }
+    @Test void realSelectionSurveyAndLedgerRoundTripAllThreeFormerConflicts() throws Exception {
+        var missing=new TreeSet<>(FieldTemplates.COMPANIONS);
+        missing.add("grave_tem_187");
+        var target=GemLedgerTest.PALACE;
+        var spec=new DungeonSpec("expedition_bridge:whole_plot",DungeonSpec.Provider.WDA,target,Set.of(5),
+                1,new DungeonSpec.Environment(96,8,6,24,IslandPlan.Surface.GRASS),2);
+        for(long seed=0;seed<16384&&!missing.isEmpty();seed++){
+            var p=new PortalRecord(new UUID(16,seed),PortalKind.EXPLORATION,5,
+                    new PortalRecord.Site("minecraft:overworld",1,64,1),seed);
+            p.selectContent(new DungeonCatalog.Choice(5,spec,null,FieldEdition.VERSION));
+            p.reserve(target,new PortalRecord.Destination(TechSupplies.DIMENSION,18,new BlockBounds(-10,0,-10,180,120,40),
+                    new PortalRecord.Site(TechSupplies.DIMENSION,1,64,1)));
+            p.generationStarted();
+            var a=new GemLedger.Account(p,RULES);
+            a.beginField(p);
+            if(missing.stream().noneMatch(a::permits))continue;
+            var pool=FieldTemplates.graves(5,true).stream().filter(s->a.permits(s.name())).toList();
+            var lawn=new GrassSurvey(48,16);
+            for(int z=0;z<16;z++)for(int x=0;x<48;x++)lawn.sample(x,z,true);
+            var ids=new ArrayList<String>();
+            for(var plot:lawn.plan(5,seed,pool).plots()){
+                var id=plot.site().name();
+                if(a.permits(id)){a.memorial(id);ids.add(id);}
+            }
+            if(Collections.disjoint(ids,missing))continue;
+            var ledger=new GemLedger();
+            assertTrue(ledger.register(a));
+            p.generationComplete();
+            var before=ledger.snapshot(p);
+            var after=GemLedger.load(GemLedgerTest.round(ledger.save(new CompoundTag()))).snapshot(p);
+            assertEquals(before.get("field"),after.get("field"));
+            assertEquals(before.get("remaining36"),after.get("remaining36"));
+            missing.removeAll(ids);
+        }
+        assertTrue(missing.isEmpty(),missing.toString());
     }
     @Test void lateDebitsCannotStripOrDoubleChargeWholePlots() throws Exception {
         var p=start(3,FieldEdition.VERSION);

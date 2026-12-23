@@ -15,10 +15,11 @@ import java.util.*;
 final class TowerTrial {
     static final String FILE="expedition-tower-routing.json";
     enum Mode {
-        OBSERVE, REDIRECT, OBSERVE_SITES, REDIRECT_SITES, CATALOG, CATALOG_V2;
-        boolean production(){return this==CATALOG||this==CATALOG_V2;}
+        OBSERVE, REDIRECT, OBSERVE_SITES, REDIRECT_SITES, CATALOG, CATALOG_V2, CATALOG_V3;
+        boolean production(){return this==CATALOG||this==CATALOG_V2||this==CATALOG_V3;}
         boolean includes(TowerRoutes route) {
-            if(production())return dev.expedition.bridge.domain.ExternalSiteBatch.includes(route,this==CATALOG_V2);
+            if(production())return dev.expedition.bridge.domain.ExternalSiteBatch.includes(route,this!=CATALOG)
+                    || this==CATALOG_V3&&route==TowerRoutes.HOUNDS;
             return switch(route) {
                 case DARK, LOOKOUT, SPRUCE, LEAF, MAIN, SAND -> true;
                 case CARAVAN, HOUNDS, PUMPKIN, FIREWELL -> this==OBSERVE_SITES || this==REDIRECT_SITES;
@@ -104,7 +105,8 @@ final class TowerTrial {
     }
 
     boolean catalog(){return mode.production();}
-    boolean trappedCatalog(){return mode==Mode.CATALOG_V2;}
+    boolean trappedCatalog(){return mode==Mode.CATALOG_V2||mode==Mode.CATALOG_V3;}
+    boolean houndCatalog(){return mode==Mode.CATALOG_V3;}
 
     synchronized void expire(){expired=true;}
 

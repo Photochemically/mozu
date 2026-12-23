@@ -169,8 +169,8 @@ public final class AcceptanceFixtures {
         var result=new ArrayList<Fixture>();
         var doors=List.of(NaturalEntryPlan.Type.CHERRY,NaturalEntryPlan.Type.OAK,NaturalEntryPlan.Type.DARK_OAK,
                 NaturalEntryPlan.Type.WARPED,NaturalEntryPlan.Type.CRIMSON);
-        for(var route:TowerRoutes.values())if(ExternalSiteBatch.includes(route,true)) {
-            var spec=ExternalSiteBatch.spec(route,!ExternalSiteBatch.includes(route));
+        for(var route:TowerRoutes.values())if(ExternalSiteBatch.includes(route,true)||route==TowerRoutes.HOUNDS) {
+            var spec=ExternalSiteBatch.spec(route,!ExternalSiteBatch.includes(route),route==TowerRoutes.HOUNDS);
             for(var door:doors) {
                 var choice=new DungeonCatalog.Choice(door.tier,spec).pin(BUNDLED);
                 result.add(new Fixture("site_"+route.name().toLowerCase(Locale.ROOT)+"_"+door.tier,door,choice,256,

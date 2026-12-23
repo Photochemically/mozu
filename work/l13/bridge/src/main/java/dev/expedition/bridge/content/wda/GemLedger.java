@@ -465,6 +465,7 @@ final class GemLedger extends SavedData {
             out.addProperty("supply36",a.bonusPoints*BuildingBudget.UNIT);
             out.addProperty("remaining36",a.remainingUnits());
             out.addProperty("growth",a.paid.growth());out.addProperty("apex",a.paid.apex());
+            out.addProperty("artifact",a.paid.artifact());out.addProperty("gear",a.paid.gear());
             out.addProperty("looseDiamonds",a.paid.loose());out.addProperty("recoverableTotal",a.paid.potential());
         }
         int used=0,pending=0,blocked=0,nuggets=0,supplyPaid=0;

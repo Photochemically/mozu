@@ -25,9 +25,33 @@ record HoundLayout(BlockPos origin,Rotation rotation) implements BicLayout {
     }
 
     @Override public boolean matchesEntities(List<Spawn> actual) {
-        var expected=Set.of(new Spawn(block(3,1,1),RESIDENT),new Spawn(block(1,1,1),RESIDENT),
+        return matches(actual,3);
+    }
+
+    static boolean managed(DungeonSpec spec){
+        return BicPilot.HOUNDS.target.equals(spec.target()) && ExternalSiteBatch.candidate(spec);
+    }
+    static int residents(DungeonSpec spec,int tier){
+        return managed(spec)?Math.min(3,tier-1):3;
+    }
+    static int cageLimit(int tier){
+        return switch(tier){
+            case 1,2->0;
+            case 3,4,5->tier+1;
+            default->throw new IllegalArgumentException("Invalid mound tier");
+        };
+    }
+    List<Spawn> original(){
+        return List.of(new Spawn(block(3,1,1),RESIDENT),new Spawn(block(1,1,1),RESIDENT),
                 new Spawn(block(3,1,0),RESIDENT));
-        return actual.size()==expected.size() && expected.equals(new HashSet<>(actual));
+    }
+    boolean keep(BlockPos at,int count){
+        int index=original().indexOf(new Spawn(at,RESIDENT));
+        if(index<0)throw new IllegalStateException("Unexpected hound resident");
+        return index<count;
+    }
+    boolean matches(List<Spawn> actual,int count){
+        return actual.size()==count && new HashSet<>(original().subList(0,count)).equals(new HashSet<>(actual));
     }
 
     BlockBounds shelter() {

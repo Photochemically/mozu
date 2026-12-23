@@ -52,7 +52,7 @@ final class FieldStock {
         // A fixed allowance for one station (including multi-block halves) and both crate shells.
         // It is not a second inventory charge or a payment for villager trades.
         paid=new Usage(house36(),0,0,0,0,0,0,0,0);
-        for(var site:FieldTemplates.graves(tier))eligible.add(site.name());
+        for(var site:FieldTemplates.graves(tier,true))eligible.add(site.name());
     }
     boolean matches(PortalRecord portal){
         var choice=portal.selection();
@@ -67,8 +67,21 @@ final class FieldStock {
         return eligible.contains(id)&&graves.size()<3&&!graves.contains(id)
                 &&credits+FieldTemplates.ALL.get(id).credits()<=GrassSurvey.allowance(tier);
     }
+    private static final String PAIR="grave_tem_187";
+    // Two separately slotted scraps are one indivisible V-only lot. Reserve one additional
+    // growth slot as well as the sole apex slot and the artifact, without discounting any units.
+    private Usage charge(String id){
+        var raw=RATES.get(id).usage();
+        if(!PAIR.equals(id))return raw;
+        if(tier!=5 || raw.apex()!=2 || raw.growth()!=0 || raw.artifact()!=1 || raw.units()!=10641)
+            throw new IllegalArgumentException("Unrecognized paired memorial");
+        return new Usage(raw.units(),1,1,raw.artifact(),raw.gear(),raw.loose(),raw.potential(),raw.books(),raw.secondary());
+    }
+    private boolean special(){
+        return graves.contains(PAIR)||graves.stream().anyMatch(FieldTemplates.COMPANIONS::contains);
+    }
     boolean permits(String id,Usage existing,int reserved,Usage limit){
-        return accepts(id)&&fits(paid.plus(RATES.get(id).usage()),existing,reserved,limit);
+        return accepts(id)&&fits(paid.plus(charge(id)),existing,reserved,limit);
     }
     private boolean fits(Usage value,Usage existing,int reserved,Usage limit){
         // Protect at least a quarter of the unallocated budget for unopened main/IE sites.
@@ -81,7 +94,7 @@ final class FieldStock {
         graves.add(id);
         credits+=FieldTemplates.ALL.get(id).credits();
         var rate=RATES.get(id);
-        paid=paid.plus(rate.usage());
+        paid=paid.plus(charge(id));
         terrain+=rate.terrain();
     }
     void validate(int count,Usage existing,int reserved,Usage limit){
@@ -93,6 +106,7 @@ final class FieldStock {
         n.putString("House",house);
         n.putLong("Seed",seed);
         n.putIntArray("Paid",paid.fields());
+        if(special())n.putInt("WholePlot",1);
         var list=new ListTag();
         for(String id:graves)list.add(StringTag.valueOf(id));
         n.put("Graves",list);
@@ -105,6 +119,8 @@ final class FieldStock {
             throw new IllegalArgumentException("Invalid field record");
         var stock=new FieldStock(target,tier,n.getString("House"),n.getLong("Seed"));
         for(int i=0;i<list.size();i++)stock.record(list.getString(i));
+        if(stock.special()? !n.contains("WholePlot",Tag.TAG_INT)||n.getInt("WholePlot")!=1 : n.contains("WholePlot"))
+            throw new IllegalArgumentException("Wrong whole plot policy");
         if(!Arrays.equals(n.getIntArray("Paid"),stock.paid.fields()))throw new IllegalArgumentException("Wrong field debit");
         return stock;
     }
@@ -115,6 +131,12 @@ final class FieldStock {
         out.addProperty("house36",house36());
         out.addProperty("credits",credits);out.addProperty("fixed36",paid.units()-terrain-house36());
         out.addProperty("terrain36",terrain);out.addProperty("total36",paid.units()+charged);
+        if(special())out.addProperty("wholePlot",1);
+        if(graves.contains(PAIR)){
+            out.addProperty("scrapPieces",2);
+            out.addProperty("pairApex",1);
+            out.addProperty("pairGrowth",1);
+        }
         var ids=new JsonArray();
         graves.forEach(ids::add);
         out.add("graves",ids);

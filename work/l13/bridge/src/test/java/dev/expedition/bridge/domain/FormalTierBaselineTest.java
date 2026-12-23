@@ -79,6 +79,9 @@ class FormalTierBaselineTest {
     @Test void trappedBatchPreservesClassSharesAndHasNoDuplicateTickets() throws Exception {
         verifyBatch(true,37,126);
     }
+    @Test void moundBatchKeepsTheOriginalSizeShares() throws Exception {
+        verifyBatch(true,38,798);
+    }
     private void verifyBatch(boolean traps,int total,int scale) throws Exception {
         var base=load();
         var initial=new ArrayList<>(base.entries().values());
@@ -86,9 +89,10 @@ class FormalTierBaselineTest {
         var registry=MechanicRegistry.read(JsonParser.parseString(java.nio.file.Files.readString(dir.resolve("mechanics.json"))).getAsJsonObject());
         var themes=dev.expedition.bridge.content.ExclusivePools.read(JsonParser.parseString(
                 java.nio.file.Files.readString(dir.resolve("settings.json"))).getAsJsonObject());
-        String version=traps?ExternalSiteBatch.VERSION_2:ExternalSiteBatch.VERSION;
+        String version=total==38?ExternalSiteBatch.VERSION_3:traps?ExternalSiteBatch.VERSION_2:ExternalSiteBatch.VERSION;
         var pool=new DungeonCatalog(true,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,version);
         assertEquals(traps,pool.routesTrappedTowers());
+        assertEquals(total==38,pool.routesHounds());
         assertThrows(IllegalArgumentException.class,()->new DungeonCatalog(true,initial,base.unstable(),
                 InstanceRespawnRoster.defaults(),themes,registry,"external_sites_v0"));
         assertTrue(pool.routesExternalSites());

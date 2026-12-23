@@ -1,7 +1,17 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {check,parse,repeat}=require('./field-check.cjs');
+const {check,parse,repeat,fieldFixed}=require('./field-check.cjs');
+test('intact paired scraps debit apex, growth and artifact without hiding the second scrap',()=>{
+  const field={house:'',crates:0,opened:0,house36:0,crate36:0,terrain36:36,fixed36:10605,total36:10641,
+    wholePlot:1,graves:['grave_tem_187'],credits:8,pairApex:1,pairGrowth:1,scrapPieces:2};
+  const ledger={tier:5,signedSites:0,cap36:25920,supply36:0,used:[],growth:1,artifact:1,gear:0,apex:1,field};
+  assert.equal(fieldFixed(ledger),10641);
+  for(const row of [{growth:0},{artifact:0},{apex:2},{cap36:14187},{tier:4}])
+    assert.throws(()=>fieldFixed({...ledger,...row}));
+  for(const row of [{wholePlot:undefined},{scrapPieces:1},{pairApex:2},{pairGrowth:0}])
+    assert.throws(()=>fieldFixed({...ledger,field:{...field,...row}}));
+});
 
 function pair() {
   const structure='dungeons_arise:small_prairie_house';
@@ -97,6 +107,26 @@ test('resident coverage rejects repeated feet, inflated counts and impossible su
     plannedPoints:10,usedPoints:10,refundedPoints:0,siteSource:'grass_v1',fieldProbes:74,
     fieldWings:[{available:10,placed}]};
   assert.equal(check(b,a).levels,1);
+  const row={unit:'a',startY:20,currentY:20,signal:'VISIBLE',waiting:false,noAI:false};
+  a.pocketPopulation={available:true,loadedOnly:true,fieldWatch:[row]};
+  assert.equal(check(b,a).signals.VISIBLE,1);
+  assert.equal(check(b,a).unobserved,9);
+  const {compareWake}=require('./field-check.cjs');
+  p.destination.nativePocketId=1;
+  const asleep=structuredClone(a);
+  Object.assign(asleep.pocketPopulation.fieldWatch[0],{waiting:true,noAI:true,signal:'WAIT'});
+  assert.equal(compareWake(b,asleep,a).awakened,1);
+  assert.equal(compareWake(b,a,structuredClone(a)).compared,1);
+  assert.throws(()=>compareWake(b,a,asleep));
+  asleep.pocketPopulation.fieldWatch=[];
+  assert.throws(()=>compareWake(b,a,asleep));
+  for(const fields of [{startY:23},{waiting:true},{signal:'NEVER'},{noAI:true}]){
+    a.pocketPopulation.fieldWatch=[{...row,...fields}];
+    assert.throws(()=>check(b,a));
+  }
+  a.pocketPopulation.fieldWatch=[row,row];
+  assert.throws(()=>check(b,a));
+  a.pocketPopulation.fieldWatch=[row];
   for(const change of [{fieldProbes:4},{fieldProbes:4097},{positions:11},{fieldWings:[]}])
     assert.throws(()=>check({...b,encounterBudget:{...ledger,...change}},a));
   placed[1]=[0,20,1];

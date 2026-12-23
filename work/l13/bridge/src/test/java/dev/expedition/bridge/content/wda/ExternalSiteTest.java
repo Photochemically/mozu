@@ -30,12 +30,13 @@ class ExternalSiteTest {
             if(tier==1){assertNull(cfg);continue;}
             boolean caravan=ExternalLoot.caravan(spec.target());
             boolean well=ExternalLoot.well(spec.target());
-            int natives=well?FirewellLayout.residents(spec,tier):caravan?1:0;
+            boolean mound=HoundLayout.managed(spec);
+            int natives=mound?HoundLayout.residents(spec,tier):well?FirewellLayout.residents(spec,tier):caravan?1:0;
             assertEquals(EncounterScale.maxWaves(tier),cfg.reinforcementWaves());
             assertEquals(List.of(3,7,15,24).get(tier-2)+(caravan||well?2:0),cfg.battlePoints());
             for(int seed=0;seed<256;seed++) {
                 var plan=EncounterBudget.select(cfg,seed,natives,8,"default",choice.snapshot());
-                assertEquals(well?natives*3:caravan?tier:0,plan.pointsDeducted());
+                assertEquals(mound?natives*2:well?natives*3:caravan?tier:0,plan.pointsDeducted());
                 assertTrue(plan.usedBudget()+cfg.reservePoints()<=cfg.battlePoints());
                 assertEquals(plan.usedBudget(),plan.pointsDeducted()+plan.mechanicPoints()
                         +plan.squadRoles().stream().mapToInt(r->cfg.role(r).cost()).sum());
@@ -46,7 +47,7 @@ class ExternalSiteTest {
                 assertEquals(tier>=4,plan.squadRoles().contains("elite"));
             }
         }
-        assertEquals(30,ledger.records().size());
+        assertEquals(35,ledger.records().size());
         var restored=ExpeditionSavedData.load(ledger.save(new CompoundTag()));
         for(var p:ledger.records())assertEquals(p.selection(),restored.get(p.id()).selection());
     }
@@ -86,7 +87,7 @@ class ExternalSiteTest {
     }
 
     @Test void exteriorSectorsAlwaysHaveClearFootprintsAwayFromEntrance() {
-        for(int[] size:List.of(new int[]{9,9},new int[]{10,10},new int[]{11,11},new int[]{31,32},new int[]{32,31})) {
+        for(int[] size:List.of(new int[]{9,9},new int[]{10,10},new int[]{11,11},new int[]{21,21},new int[]{31,32},new int[]{32,31})) {
             var b=new BlockBounds(-300,63,52,-301+size[0],100,51+size[1]);
             var island=new IslandPlan(b,64,8,6,8,IslandPlan.Surface.GRASS);
             var feet=new HashSet<BlockPos>();

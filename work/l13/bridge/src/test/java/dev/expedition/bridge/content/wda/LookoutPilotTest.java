@@ -153,6 +153,19 @@ class LookoutPilotTest {
                 .getCompound("data").getCompound("entity").putString("id","born_in_chaos_v1:restless_spirit");
         assertThrows(IllegalStateException.class,probe::survey);
         probe.entities.put(top,before.get(top).copy());
+        var barrel=t.at(2,25,9);
+        assertTrue(TowerBarrels.verify(t,2,25,9,probe.saved(barrel))>0);
+        for(String key:List.of("id","Slot","Count")){
+            var items=probe.saved(barrel).getList("Items",Tag.TAG_COMPOUND);
+            var first=items.getCompound(0);
+            switch(key){
+                case "id"->first.putString(key,"minecraft:diamond");
+                case "Count"->first.putByte(key,(byte)41);
+                case "Slot"->first.putByte(key,items.getCompound(1).getByte(key));
+            }
+            assertThrows(IllegalStateException.class,probe::survey);
+            probe.entities.put(barrel,before.get(barrel).copy());
+        }
         probe.saved(t.at(2,26,9)).remove("Items");
         assertThrows(IllegalStateException.class,probe::survey);
     }

@@ -3,7 +3,7 @@ package dev.expedition.bridge.content.wda;
 import dev.expedition.bridge.domain.*;
 import net.minecraft.nbt.*;
 
-/** Only pinned BiC fixtures. No inference from a nearby mob or a shared template. */
+/** Only pinned BiC fixtures and the versioned mound. No inference from nearby mobs. */
 enum TowerCageSite {
     HOUND(BicPilot.HOUNDS,2,0,3,"dread_hound",null),
     LOWER(BicPilot.LOOKOUT,4,10,4,"restless_spirit",null),
@@ -19,6 +19,7 @@ enum TowerCageSite {
     }
 
     boolean matches(DungeonCatalog.Choice choice) {
+        if(this==HOUND && choice!=null && HoundLayout.managed(choice.content()))return true;
         return choice!=null && choice.tier()==pilot.tier && choice.content().provider()==DungeonSpec.Provider.BIC
                 && pilot.id.equals(choice.content().id()) && pilot.target.equals(choice.content().target());
     }

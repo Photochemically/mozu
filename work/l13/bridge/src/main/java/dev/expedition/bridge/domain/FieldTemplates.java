@@ -38,7 +38,13 @@ public final class FieldTemplates {
     }
     public static final Map<String,Site> ALL=read();
     public static List<GrassSurvey.Footprint> graves(int tier) {
-        return ALL.values().stream().filter(s->!s.house() && tier>=s.tier() && (tier==1||!ANIMALS.contains(s.id())))
+        return graves(tier,false);
+    }
+    // Only intact, hash-locked memorial fauna. This does not allow residents, trades or ambient spawns.
+    public static final Set<String> COMPANIONS=Set.of("grave_mike_and_rory","grave_the_gentleman_frog");
+    public static List<GrassSurvey.Footprint> graves(int tier,boolean funded) {
+        return ALL.values().stream().filter(s->!s.house() && tier>=s.tier() && (tier==1||!ANIMALS.contains(s.id())
+                || funded && tier>=3 && COMPANIONS.contains(s.id())))
                 .map(Site::footprint).toList();
     }
     public static Site house(String job,long seed) {

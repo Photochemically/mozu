@@ -2,6 +2,15 @@
 
 新增 [18 个职业房与驻军对照](FIELD_EDITION.md#下轮低频合测)。沿用原命令及安全检查。终态生成报告与单实例快照配合 `field-check.cjs` 核查。固定验收门不改变自然生成开关。
 
+<a id="hounds-v3"></a>
+## 猎犬丘新版分级对照
+
+下轮集中合测可选 `/expedition test entrance site_hounds_2 ~ ~ ~4` 和另一处安全空地的 `site_hounds_4`。后缀 1～5 均支持。沿用下节权限和隔离要求。原 `bic_hounds_iii` 仅作旧组对照。
+
+1. 首次进门不攻击、不拆笼、不照明，靠近丘内笼。记录本实例 UUID 和终态生成报告。执行 `/expedition test cages start`，再用 `/expedition test cages status` 观察有效尝试，结束用 `/expedition test cages stop`。二级留一只常驻，普通猎犬不得入场。四级留三只常驻，检查亮度、同类上限与普通猎犬入场。无尝试或原生提前拒绝不能证明限额生效。
+2. 执行 `/expedition audit snapshot <实例UUID>`，重载后到相同位置再导出一次。保存两份快照和终态生成报告，在本目录执行 `node mound-check.cjs 生成报告.json 重载前.json 重载后.json`。检查原笼签名、常驻身份、已加载数量与开局预算。真实笼生需要观测中的 `ADDED_INSIDE` 和同源坐标。脚本不能由一个怪物的存在推断来源。
+3. 核对正常拆笼、照明、离开及重新进入后无原阵容重发。拆除后原签名须失效，不再使用要求原笼完整的对照脚本。
+
 <a id="sites-v1"></a>
 ## 外部候选与火井合测
 

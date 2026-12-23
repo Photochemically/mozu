@@ -84,6 +84,18 @@ class HoundPilotTest {
                         (int)pos.getDouble(2)),data.getString("id")));
             }
             assertTrue(layout.matchesEntities(actual));
+            var spec=ExternalSiteBatch.spec(TowerRoutes.HOUNDS,true,true);
+            for(int tier=1;tier<=5;tier++){
+                int n=HoundLayout.residents(spec,tier);
+                var residents=actual.stream().filter(s->layout.keep(s.feet(),n)).toList();
+                assertTrue(layout.matches(residents,n));
+                assertEquals(List.of(0,1,2,3,3).get(tier-1),residents.size());
+                assertEquals(List.of(0,0,4,5,6).get(tier-1),HoundLayout.cageLimit(tier));
+                var selection=new DungeonCatalog.Choice(tier,spec);
+                for(var site:TowerCageSite.values())assertEquals(site==TowerCageSite.HOUND,site.matches(selection));
+            }
+            assertEquals(3,HoundLayout.residents(HOUNDS.spec(),3));
+            assertThrows(IllegalStateException.class,()->layout.keep(layout.block(4,1,4),2));
             var first=actual.remove(0);
             assertFalse(layout.matchesEntities(actual));
             actual.add(new BicLayout.Spawn(first.feet(),TowerCageSite.HOUND.entity));

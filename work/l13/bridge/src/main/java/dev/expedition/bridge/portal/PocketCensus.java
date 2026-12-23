@@ -86,13 +86,18 @@ public final class PocketCensus {
             surge.addProperty("leaderLoaded",false);
             result.add("caravanSurge",surge);
         }
+        var watch=new JsonArray();
+        boolean field=portal.selection()!=null&&!portal.selection().field().isEmpty();
         for(var uuid:pop.ids()) {
             var entity=level.getEntity(uuid);
             if(entity instanceof Mob mob) {
                 BossDefeatEvents.describe(mob,portal,bosses);
+                if(field)FieldWatch.describe(mob,portal,watch);
                 if(surge.has("leaderLoaded"))CaravanSurge.describe(mob,portal,surge);
             }
         }
+        if(field)result.add("fieldWatch",watch);
+        dev.expedition.bridge.content.wda.TowerCages.describeMound(level,portal,result);
         result.add("activeBosses",bosses);
         return result;
     }

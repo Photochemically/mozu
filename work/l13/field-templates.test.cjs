@@ -104,6 +104,13 @@ test('all 19 actual overworld start keys resolve to complete graves with origina
       slots += nbt.Items.length;
     }
     const ch = stock.filter(b => b.nbt.id === 'minecraft:chest');
+    if(id==='grave_tem_187')assert.deepEqual(ch.flatMap(b=>b.nbt.Items)
+      .filter(i=>i.id==='minecraft:netherite_scrap').map(i=>i.Count),[1,1]);
+    if(id==='grave_mike_and_rory'||id==='grave_the_gentleman_frog'){
+      assert.deepEqual(t.entities.map(e=>e.nbt.id).sort(),id==='grave_mike_and_rory'?
+        ['minecraft:axolotl','minecraft:bee']:['minecraft:frog']);
+      assert.ok(t.entities.every(e=>!e.nbt.Passengers?.length));
+    }
     assert.equal(ch.length, grave.stockedBlocks['minecraft:chest'], id);
     assert.equal(Math.min(...ch.map(b => b.pos[1])) + 1, +row[5], id);
     chests += ch.length;

@@ -23,6 +23,11 @@ class ExternalLootTest {
     @Test void sharedBudgetBindsStockNativeChestAndFrameReceiptsAcrossReload() throws Exception {
         for(var gate:AcceptanceFixtures.withSiteCases())if(gate.id().startsWith("site_")) {
             var p=build(gate.id());
+            if(BicPilot.HOUNDS.target.equals(p.structureId())){
+                assertFalse(ExternalLoot.supports(p.structureId()));
+                assertFalse(TierCatalog.supports(p.structureId()));
+                continue; // No original boxes or displays to sign on this map.
+            }
             int tier=p.effectiveTier();
             boolean camp=ExternalLoot.caravan(p.structureId()),well=ExternalLoot.well(p.structureId());
             String table=well?ExternalLoot.WELL:camp?ExternalLoot.CAMP:ExternalLoot.TOWER;

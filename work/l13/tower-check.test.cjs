@@ -17,7 +17,7 @@ test('森林塔实际拦截且不再引用，指向平原塔的同一验收门',
   assert.equal(read().status,'SUPPRESSED')
   assert.equal(read().gate,'bic_dark_tower_v')
 })
-test('新塔和火井只在第二批正式目录分流，禁止发放工程对照门',()=>{
+test('新塔和火井从第二批正式目录开始分流，禁止发放工程对照门',()=>{
   for(const [key,gate] of [['apotheosis:tower_main','apo_main_iv'],['apotheosis:tower_sand','apo_sand_iv'],
     ['born_in_chaos_v1:firewell','bic_firewell_iv']]) {
     const {row,data,report}=sample()
@@ -26,6 +26,9 @@ test('新塔和火井只在第二批正式目录分流，禁止发放工程对�
     data.mode='CATALOG'
     assert.equal(check(report,key,home,here).status,'INCOMPLETE')
     data.mode='CATALOG_V2'
+    assert.equal(check(report,key,home,here).status,'SUPPRESSED')
+    assert.equal(check(report,key,home,here).gate,null)
+    data.mode='CATALOG_V3'
     assert.equal(check(report,key,home,here).status,'SUPPRESSED')
     assert.equal(check(report,key,home,here).gate,null)
   }
@@ -42,6 +45,11 @@ test('新来源只在对应试验范围内判定，别名必须指向同一商�
     assert.equal(read(),'INCOMPLETE')
     data.mode='CATALOG'
     assert.equal(read(),target?'SUPPRESSED':'INCOMPLETE')
+    data.mode='CATALOG_V2'
+    assert.equal(read(),target||suffix==='firewell'?'SUPPRESSED':'INCOMPLETE')
+    data.mode='CATALOG_V3'
+    assert.equal(read(),suffix==='infernal_pumpkin'?'INCOMPLETE':'SUPPRESSED')
+    if(suffix==='mound_of_hounds')assert.equal(check(report,key,home,here).gate,null)
     data.mode='REDIRECT_SITES'
     assert.equal(read(),'SUPPRESSED')
     data.mode='OBSERVE_SITES'

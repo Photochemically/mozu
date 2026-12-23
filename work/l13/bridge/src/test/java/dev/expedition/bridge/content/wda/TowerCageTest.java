@@ -69,7 +69,19 @@ class TowerCageTest {
         assertFalse(call());
     }
 
-    @Test void onlyThreeIsolatedPilotSelectionsAreIssuers(){
+    @Test void strictMoundLimitAlsoBeatsAnEarlyForgeAllowAndIsEvaluatedOnce(){
+        int[] calls={0};
+        var limited=new CagePredicate(world,spirit,1,2,3,()->{calls[0]++;return true;},true);
+        assertFalse(CagePredicate.evaluate(limited,()->true));
+        assertTrue(limited.full());
+        assertEquals(1,calls[0]);
+        var permitted=new CagePredicate(world,spirit,1,2,3,()->{calls[0]++;return false;},true);
+        assertTrue(CagePredicate.evaluate(permitted,this::call));
+        assertEquals(2,calls[0]);
+        assertFalse(CagePredicate.evaluate(permitted,()->false));
+        assertTrue(CagePredicate.evaluate(slot(true),()->true));
+    }
+    @Test void onlyThreeOriginalPilotSelectionsAreIssuers(){
         assertEquals(5,TowerCageSite.values().length);
         for(var site:TowerCageSite.values()){
             assertFalse(site.matches(null));
@@ -84,6 +96,9 @@ class TowerCageTest {
         var entry=new TowerCageLedger.Binding(UUID.randomUUID(),UUID.randomUUID(),TowerCageSite.BABY);
         var marker=new CompoundTag();
         ledger.bind(12,entry);
+        assertEquals(List.of(12L),ledger.positions(entry.portal(),TowerCageSite.BABY));
+        assertEquals(List.of(),ledger.positions(entry.portal(),TowerCageSite.HOUND));
+        assertEquals(List.of(),ledger.positions(UUID.randomUUID(),TowerCageSite.BABY));
         assertNull(ledger.match(12,marker));
         marker.putUUID(TowerCageLedger.TOKEN,UUID.randomUUID());
         assertNull(ledger.match(12,marker));

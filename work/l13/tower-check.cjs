@@ -27,11 +27,12 @@ function check(report, id, home, here) {
   const data = report.towerRouting
   const pending = reason => ({ status: 'INCOMPLETE', reason })
   if (!data || data.mode === 'OFF') return pending('未启用本次分流')
-  assert.ok(['REDIRECT', 'OBSERVE', 'REDIRECT_SITES', 'OBSERVE_SITES', 'CATALOG', 'CATALOG_V2'].includes(data.mode) && typeof data.expired === 'boolean')
+  const catalog = ['CATALOG','CATALOG_V2','CATALOG_V3'].includes(data.mode)
+  assert.ok((catalog||['REDIRECT', 'OBSERVE', 'REDIRECT_SITES', 'OBSERVE_SITES'].includes(data.mode)) && typeof data.expired === 'boolean')
   if (data.expired) return pending('数据包已重载，需重启存档')
-  const catalog = ['CATALOG','CATALOG_V2'].includes(data.mode)
   const batch = ['bic_caravan_i','apo_leaf_iv','apo_spruce_iv']
-  if (data.mode === 'CATALOG_V2') batch.push('apo_main_iv','apo_sand_iv','bic_firewell_iv')
+  if (catalog && data.mode!=='CATALOG') batch.push('apo_main_iv','apo_sand_iv','bic_firewell_iv')
+  if (data.mode==='CATALOG_V3') batch.push('bic_hounds_iii')
   if (!wda && catalog && !batch.includes(known.get(id)[0]))
     return pending('该建筑未纳入当前五级批次')
   if (['REDIRECT', 'OBSERVE'].includes(data.mode) && !legacy.has(id))
@@ -56,7 +57,7 @@ function check(report, id, home, here) {
     if (denied && denied !== n) return pending('同一来源混有多种结果，需独立会话复核')
     redirect = denied > 0
   } else {
-    redirect = ['REDIRECT','REDIRECT_SITES','CATALOG','CATALOG_V2'].includes(data.mode)
+    redirect = catalog || ['REDIRECT','REDIRECT_SITES'].includes(data.mode)
     assert.deepEqual([row.gate, row.target], known.get(id), '来源和口袋目标不匹配')
     assert.equal(typeof row.preflight, 'boolean')
     assert.equal(denied, redirect && row.preflight ? n : 0, '模式、预检与拦截次数冲突')

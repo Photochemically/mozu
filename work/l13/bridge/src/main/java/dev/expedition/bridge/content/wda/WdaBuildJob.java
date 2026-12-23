@@ -119,6 +119,11 @@ final class WdaBuildJob {
         }
         keepEntity=entity->{
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+            if(plan.perimeterLayout() instanceof HoundLayout mound && HoundLayout.RESIDENT.equals(id)
+                    && !mound.keep(entity.blockPosition(),HoundLayout.residents(spec,tier))){
+                filteredEntities++;
+                return false;
+            }
             if(plan.perimeterLayout() instanceof FirewellLayout well && FirewellLayout.RESIDENT.equals(id)
                     && !well.keep(entity.blockPosition(),FirewellLayout.residents(spec,tier))) {
                 filteredEntities++;
@@ -126,7 +131,8 @@ final class WdaBuildJob {
             }
             if(keepType.test(id)) {
                 // Kept hostile template mobs are existing threats: the budget folds them in before any draw.
-                if(budgetConfig!=null && (entity instanceof Enemy || plan.perimeterLayout() instanceof FirewellLayout
+                if(budgetConfig!=null && (entity instanceof Enemy || plan.perimeterLayout() instanceof HoundLayout
+                        && HoundLayout.RESIDENT.equals(id) || plan.perimeterLayout() instanceof FirewellLayout
                         && FirewellLayout.RESIDENT.equals(id) || plan.perimeterLayout() instanceof CaravanLayout
                         && id.equals("born_in_chaos_v1:zombie_clown_not_despawn")))keptHostiles++;
                 return true;
@@ -348,6 +354,8 @@ final class WdaBuildJob {
                     if (plan.perimeterLayout() instanceof BicLayout bic && !(bic instanceof CaravanLayout caravan
                             ? caravan.matchesEntities(bicInhabitants,keepType) : bic instanceof FirewellLayout well
                         ? well.matches(bicInhabitants,FirewellLayout.residents(portal.selection().content(),portal.effectiveTier()))
+                        : bic instanceof HoundLayout mound
+                        ? mound.matches(bicInhabitants,HoundLayout.residents(portal.selection().content(),portal.effectiveTier()))
                         : bic.matchesEntities(bicInhabitants)))
                         throw new IllegalStateException("Original BiC inhabitants or item frame missing or misplaced");
                     if (plan.perimeterLayout() instanceof FortLayout fort && !fort.matchesEntities(fortInhabitants,keepType))
@@ -617,7 +625,7 @@ final class WdaBuildJob {
                     skeleton.setDropChance(EquipmentSlot.MAINHAND,0.0f);
                 }
                 mob.setPersistenceRequired();
-                if(fieldSquad())dev.expedition.bridge.portal.FieldWatch.stage(mob);
+                if(fieldSquad())dev.expedition.bridge.portal.FieldWatch.stage(mob,portal);
                 if(!world.addFreshEntity(mob))throw new IllegalStateException("Server rejected hostile replacement at "+mob.blockPosition());
                 spawned.add(mob);
             }

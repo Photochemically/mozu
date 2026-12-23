@@ -49,6 +49,11 @@ final class TowerCageLedger extends SavedData {
         return ledger;
     }
     boolean valid(){return valid;}
+    // Only read during a scoped operator audit. Do not create or bind cages from saved tile data.
+    List<Long> positions(UUID portal,TowerCageSite site){
+        return entries.entrySet().stream().filter(e->e.getValue().portal.equals(portal)&&e.getValue().site==site)
+                .map(Map.Entry::getKey).sorted().toList();
+    }
     @Override public CompoundTag save(CompoundTag tag) {
         if(!valid)throw new IllegalStateException("Refusing to overwrite invalid cage data");
         var list=new ListTag();
