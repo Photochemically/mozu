@@ -6,7 +6,8 @@ import java.util.*;
 import net.minecraft.nbt.CompoundTag;
 
 /** Pinned v1 debit for already placed contents. Chest claims can neither spend nor refund it. */
-record SiteEndowment(int stock36,List<Integer> frames) {
+record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry) {
+    SiteEndowment(int stock36,List<Integer> frames){this(stock36,frames,null);}
     SiteEndowment {frames=List.copyOf(frames);}
     int gems(){return frames.stream().mapToInt(Integer::intValue).sum();}
     // 144 renewable supplies at 2/36, four awkward potions at 1/2 and one displayed iron tool at 4.
@@ -22,6 +23,12 @@ record SiteEndowment(int stock36,List<Integer> frames) {
         return new SiteEndowment(0,kept);
     }
     void validate(String target,int tier,int count,int cap) {
+        if(foundry!=null||FoundrySite.target(target)){
+            if(foundry==null||!FoundrySite.target(target)||!equals(foundry.endow(tier))
+                    ||count!=foundry.tables().values().stream().mapToInt(Integer::intValue).sum())
+                throw new IllegalArgumentException("Inconsistent foundry stock");
+            return;
+        }
         if(DarkSite.target(target)){
             if(count!=9||stock36!=DarkSite.stock36(tier)||!frames.isEmpty())
                 throw new IllegalArgumentException("Invalid tower stock");
@@ -45,12 +52,14 @@ record SiteEndowment(int stock36,List<Integer> frames) {
     CompoundTag save(){
         var n=new CompoundTag();
         n.putInt("Stock36",stock36);
+        if(foundry!=null)n.put("FoundryV1",foundry.save());
         n.putIntArray("Frames",frames.stream().mapToInt(Integer::intValue).toArray());
         return n;
     }
     static SiteEndowment load(CompoundTag n){
         if(!n.contains("Stock36",3)||!n.contains("Frames",11))throw new IllegalArgumentException("Missing site debit");
-        return new SiteEndowment(n.getInt("Stock36"),Arrays.stream(n.getIntArray("Frames")).boxed().toList());
+        return new SiteEndowment(n.getInt("Stock36"),Arrays.stream(n.getIntArray("Frames")).boxed().toList(),
+                n.contains("FoundryV1")?FoundryReceipt.load(n.getCompound("FoundryV1")):null);
     }
     JsonObject snapshot(){
         var out=new JsonObject();
@@ -61,7 +70,7 @@ record SiteEndowment(int stock36,List<Integer> frames) {
         out.add("frameCosts",costs);
         out.addProperty("framesKept",frames.stream().filter(i->i>0).count());
         out.addProperty("framesEmpty",frames.stream().filter(i->i==0).count());
-        out.addProperty("stockRemoved",frames.isEmpty()&&stock36==stock(1)?7:0);
+        out.addProperty("stockRemoved",foundry==null&&frames.isEmpty()&&stock36==stock(1)?7:0);
         return out;
     }
 }

@@ -2,9 +2,13 @@
 
 新增 [18 个职业房与驻军对照](FIELD_EDITION.md#下轮低频合测)。沿用原命令及安全检查。终态生成报告与单实例快照配合 `field-check.cjs` 核查。固定验收门不改变自然生成开关。
 
+## 第六批地下铸造厂
+
+`foundry_1` 至 `foundry_5` 使用同一起点和分级结算，见[步骤与报告比对](FOUNDRY.md#acceptance)。优先对照 II、V，补刷和长期流动需实际观察。原有测试门和普通樱花门选图不变。
+
 ## 第五批黑暗塔与首领掉落
 
-新增 `site_dark_1` 至 `site_dark_5`，原 `bic_dark_tower_v` 不改。地狱南瓜继续使用 `bic_pumpkin_v`，铸造厂走原外部建筑登记。详见[隔离操作和快照核验](DARK_SETTLEMENT.md#下轮低频合测)。
+新增 `site_dark_1` 至 `site_dark_5`，原 `bic_dark_tower_v` 不改。地狱南瓜继续使用 `bic_pumpkin_v`，主世界铸造厂走原外部建筑登记。详见[隔离操作和快照核验](DARK_SETTLEMENT.md#下轮低频合测)。
 
 <a id="fleet-v4"></a>
 ## 瞭望塔与三艘船的五级对照

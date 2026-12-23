@@ -130,6 +130,14 @@ public final class TechSupplyPilot {
         this.materials=stock==null && gems!=null && rules.materials()!=null?new MaterialCapture(rules.materials(),portal.structureId()):null;
     }
 
+    static void requireFoundry(net.minecraft.server.MinecraftServer server) {
+        var profile=active;
+        if(profile==null||!profile.extended()||!profile.tracksGems(FoundryBudget.START))
+            throw new IllegalStateException("Foundry requires the tier settlement pilot before reservation");
+        try{DevelopmentWorldGate.require(server.getWorldPath(LevelResource.ROOT));}
+        catch(IOException ex){throw new java.io.UncheckedIOException(ex);}
+    }
+
     static TechSupplyPilot begin(ServerLevel level,PortalRecord portal,String target) {
         var rules=active;
         if(rules==null || !TechClaim.matches(portal,target,PortalRecord.Phase.GENERATING)

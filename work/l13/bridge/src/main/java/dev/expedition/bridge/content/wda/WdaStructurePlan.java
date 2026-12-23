@@ -24,6 +24,14 @@ public final class WdaStructurePlan {
     private LighthouseLayout lighthouse;
     private PerimeterLayout perimeterLayout;
     private PlagueLayout plague;
+    private FoundryLayout foundry;
+    FoundryLayout foundry(){return foundry;}
+    WdaStructurePlan foundry(FoundryLayout layout){
+        if(FoundrySite.target(id.toString())!=(layout!=null)||relocated||foundry!=null)
+            throw new IllegalArgumentException("Unexpected foundry attachment");
+        foundry=layout;
+        return this;
+    }
     private List<WdaLootRepair.Site> lootSites;
     private boolean relocated;
     WdaStructurePlan(ResourceLocation id,StructureStart start,IslandPlan island,boolean boarding,DungeonSpec.EntryMode entryMode,List<InteriorRoom> rooms,MechanicalBridgeLayout gateBridges,BlimpLadderLayout ladder,MushroomMineLayout mine,ScorchedWellLayout well,TyphonDiveLayout dive,LighthouseLayout lighthouse,PerimeterLayout perimeterLayout,PlagueLayout plague,List<WdaLootRepair.Site> lootSites) {
@@ -85,6 +93,7 @@ public final class WdaStructurePlan {
         if(dive!=null)dive=dive.move(x,y,z);
         if (lighthouse != null) lighthouse = lighthouse.move(x, y, z);
         if (perimeterLayout != null) perimeterLayout = perimeterLayout.move(x,y,z);
+        if(foundry!=null)foundry=foundry.move(x,y,z);
         if (plague != null) plague = plague.move(x,y,z);
         if (!lootSites.isEmpty()) lootSites=lootSites.stream().map(site->site.move(x,y,z)).toList();
         relocated=true;

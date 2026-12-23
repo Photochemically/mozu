@@ -1,0 +1,1100 @@
+{
+  "pins": {
+    "dungeons_arise:structures/foundry/foundry_blaze_0.nbt": "1ba31f5a4e51a2f91b6caa94dbbc4b796429a1c53743a6d597a67d31e8c8a8d5",
+    "dungeons_arise:structures/foundry/foundry_corridor_0.nbt": "83ee20901a26442597d9bdc507fa6a79f40227a8b70a3a957f9c662c95dfa047",
+    "dungeons_arise:structures/foundry/foundry_corridor_1.nbt": "56a3825a2c1119b4d97fc40d67164fbee4a7c4dbbbd84bb551443b5dd6f6b392",
+    "dungeons_arise:structures/foundry/foundry_corridor_2_stairway.nbt": "a216b3eebc0a9eda5ebdda1c00fefd4d6cb6da1bd2670b0ff71f78cb84841988",
+    "dungeons_arise:structures/foundry/foundry_corridor_3_passages.nbt": "7eec1f76f668bf85644117b01b43e3b59a7af1e49a81ab1720f86773b6aca25d",
+    "dungeons_arise:structures/foundry/foundry_corridor_4_door.nbt": "5a929649db0e149b5269f22333a14bba0d776d15ecbbc94c1df4800805d7e18d",
+    "dungeons_arise:structures/foundry/foundry_corridor_chain_0.nbt": "8d34e085463fe533eff57c6a9300f248d374f0014e8192cbd320721a55124dab",
+    "dungeons_arise:structures/foundry/foundry_corridor_chain_1.nbt": "d280bb9a3763d5c85fdb6ae58556481e7b9c415a25a5748df6418dbec1ac2b45",
+    "dungeons_arise:structures/foundry/foundry_corridor_chain_2.nbt": "c3a1372b216a0047d0e2dc4dfa8f343d49467dfc56576989496eaef6be71a29b",
+    "dungeons_arise:structures/foundry/foundry_corridor_chain_3.nbt": "fb0b5e27fc1e67d1d421138c3c56d8be40a8b9e1f00a86d85d460e81be6a8579",
+    "dungeons_arise:structures/foundry/foundry_corridor_chain_4.nbt": "2b9d193172a76fe14e1b6b404d537a49d6ae3fbdccf69bede87d6899726eb8bc",
+    "dungeons_arise:structures/foundry/foundry_corridor_chain_5_blaze.nbt": "db5edf44ced8cc634c6796f43bc34d5d9f9dd25419424fb738ab3103b215c044",
+    "dungeons_arise:structures/foundry/foundry_corridor_chain_6_chest.nbt": "9f64249d576a512993cb6b67a01c0db6394b4f794a29363a09a5e903fb67db8c",
+    "dungeons_arise:structures/foundry/foundry_corridor_crossing_0.nbt": "1b9608a269e0597ece68a3da040ccc8c77a2d63afe5919be33f7505621192eae",
+    "dungeons_arise:structures/foundry/foundry_corridor_crossing_1.nbt": "b4ccfabd4598bd6e59d07885209d0f0764f6e5a8f7639f43d6224defeff50512",
+    "dungeons_arise:structures/foundry/foundry_corridor_crossing_2.nbt": "0b6c292b3811b5f6394b354acbeae475514d8c238a59e07ac52b87b74d927c51",
+    "dungeons_arise:structures/foundry/foundry_corridor_crossing_3.nbt": "853c95c6653ee03908877bff3b8a9b7fe827bce26640903b344bbb44631596ab",
+    "dungeons_arise:structures/foundry/foundry_corridor_crossing_4.nbt": "8fa255b100193a6fde4a1c202232f2c66d4c005c3438006352f5fd4cad8cbdf3",
+    "dungeons_arise:structures/foundry/foundry_corridor_gear_0.nbt": "b370800ea593e4271a352a4531590ebbe44a55104a23e0a8d417193c8f5a7edd",
+    "dungeons_arise:structures/foundry/foundry_corridor_gear_1.nbt": "b0ff981976c98a6e3a31a6c1cfb483655dad9dc21ad3e90f0f32db09fab863e9",
+    "dungeons_arise:structures/foundry/foundry_corridor_lava_pit_0.nbt": "31f259228a16750a2182d056eda8778c55febee4fc7666958ea13a92b07bab68",
+    "dungeons_arise:structures/foundry/foundry_corridor_pedestal_0.nbt": "2c8de349338c9d8a342deabedcf5e7aae0039e1180b802927c8cb2ce2721bfec",
+    "dungeons_arise:structures/foundry/foundry_corridor_pedestal_1.nbt": "c4208ab04058bdecc99ad0ad2ce38cf9fcf6dc55683c8fe6dcc9206d7b9ee7f5",
+    "dungeons_arise:structures/foundry/foundry_corridor_pedestal_2.nbt": "f006833dbbf72a17ae8177f562d8892fc2d917af005b0132e6fc4bd1ec414ac0",
+    "dungeons_arise:structures/foundry/foundry_corridor_pedestal_3.nbt": "bbaa4557e4b7aea5d4a8c569c8fa3587dcd4850afdb5941e68dc02c28a10209f",
+    "dungeons_arise:structures/foundry/foundry_corridor_pedestal_4.nbt": "4c88f7819f4ce47a252668e99af66189b7b73575ffb6d720494b1cb39f7ef4a4",
+    "dungeons_arise:structures/foundry/foundry_corridor_terminator_0.nbt": "0cd037f54e74b5edd222501cff334c04f3250a9f1e1b50b33082406fa10f1260",
+    "dungeons_arise:structures/foundry/foundry_corridor_terminator_1.nbt": "5cdde8e95ca99a3bc3d8a88271af2cad74558aa0ac5f8d66e96cc755ed8bd477",
+    "dungeons_arise:structures/foundry/foundry_crossing_start_0.nbt": "5508fdbbe23d2c2fc780fe48a23f9d621456ca6e0aa6ac196e72cf59f1017277",
+    "dungeons_arise:structures/foundry/foundry_magma_0.nbt": "23143d1393ba1cca856a570f7666aa0ee26333178e806500a509a8f0dd93cf7a",
+    "dungeons_arise:structures/foundry/foundry_magma_1.nbt": "5f637fb428f886dbd85a5517099172bbcdd71563e3cb7040739507712e926059",
+    "dungeons_arise:structures/foundry/foundry_passage_0_stairway.nbt": "d672477895dee978ca353e69fb5453040363ad8ff3c42c0bd847e0eb5c589565",
+    "dungeons_arise:structures/foundry/foundry_passage_0_stairway_exterior.nbt": "778e27b7783d7fc58574e97ff5f9432fa536cdacde0da675f289fc986751e702",
+    "dungeons_arise:structures/foundry/foundry_passage_1_quad.nbt": "21b20aaddb581af5a19431ec0cd44142c80413d2a5fe4ee358118eb08235ce9f",
+    "dungeons_arise:structures/foundry/foundry_passage_1_quad_exterior.nbt": "2dacd2dbd1b9f875847a3c7f653c1663c9f7a9408288bc01b3cc3f0fcef23981",
+    "dungeons_arise:structures/foundry/foundry_passage_2_straight.nbt": "6481fc35bd26a0b9f79d54f88cef4d657d498c4eaf5a06a75bbc1df693bfe220",
+    "dungeons_arise:structures/foundry/foundry_passage_2_straight_exterior.nbt": "52d3c42b610f67075394d72e51d2566abea6f8279507e519da9bb721e94cfd1c",
+    "dungeons_arise:structures/foundry/foundry_passage_3_exterior_spawner.nbt": "31eec8279b23d1aa345765a447524a33d73b28a92726798298d3d421872bae23",
+    "dungeons_arise:structures/foundry/foundry_passage_3_terminator.nbt": "a5b50e60b2afda5ec8e89e4c4bbdd0ae964ce8fcaec2542d5421bcbd780176bc",
+    "dungeons_arise:structures/foundry/foundry_passage_4_terminator.nbt": "c130c1ff9aebde3965e7629cccfb2f7ba965b4b0b5e5583a9e36dc06c2cc9c3c",
+    "dungeons_arise:structures/foundry/foundry_passage_5_straight_debris.nbt": "a0847b1f1370fd5c08e6e00d71c1e7956cd637809b51b917a3998ec6198d7b9e",
+    "dungeons_arise:structures/foundry/foundry_passage_6_stairway.nbt": "a49f6e61f6dd92103b09bc346ee0a8bf487c21645dafdd728a58e8d80de1571e",
+    "dungeons_arise:structures/foundry/foundry_piglin_0.nbt": "8c6f1377198ba32f062e0d8eeae1640076c4847c48c760c3efbf6d611ec06caf",
+    "dungeons_arise:structures/foundry/foundry_wither_skeleton_0.nbt": "f76831d0292d71e38812223cb82bb314c452e3af082f1d3fa5a04ae517d61f02",
+    "dungeons_arise:structures/foundry/foundry_wither_skeleton_1.nbt": "b2fef86ad573126b5145b65aef198e527a963159ec046ad1dc8be9be8372fbde",
+    "dungeons_arise:structures/foundry/foundry_wither_skeleton_2.nbt": "d44544137c19fec3a1245d029a4190d4eb6debbfe046e664ef88ebea77269b6c",
+    "dungeons_arise:structures/foundry/foundry_wither_skeleton_3.nbt": "8450729254bb89e9a57e2263f784fafec6ff34cf75f54542a89d6c290a18cd03",
+    "dungeons_arise:worldgen/structure/foundry.json": "e6d56df957b655a6f40b4d23f9dc44a60a54f6a6b174eea1f84fdc052647a8a3",
+    "dungeons_arise:worldgen/template_pool/underworld/foundry/foundry_corridor_deco.json": "183301ec9653e78fa49055d175857834d7ab81abfee7bc52b7c191fe899875bc",
+    "dungeons_arise:worldgen/template_pool/underworld/foundry/foundry_corridor_terminators.json": "6f06fe3cc64be09e42ead0a689c92be5443a85735cef0098271a5fe01af5b075",
+    "dungeons_arise:worldgen/template_pool/underworld/foundry/foundry_corridors.json": "f83a62f570c95b40598bab3105700e912bece05ed542d70146ee4cb83c4264d4",
+    "dungeons_arise:worldgen/template_pool/underworld/foundry/foundry_passage_terminators.json": "9f162a209d23fbc6137a1a2fbc218d8ca3115f22aaea4894f66cab502acaa76f",
+    "dungeons_arise:worldgen/template_pool/underworld/foundry/foundry_passages.json": "ea2a2798eef1879631899185de3548854cc12b629b1889a9288c76f1d09f4186",
+    "dungeons_arise:worldgen/template_pool/underworld/foundry/foundry_spawners.json": "2944d0ab64eba18706fd2e18a948c1403b66393e6fbbad829431f1864ded4e92",
+    "dungeons_arise:worldgen/template_pool/underworld/foundry/foundry_start.json": "87a72856ff396c1bef697474806f5b0316e46b3b7d8aa27117ea2853d399b7c6"
+  },
+  "parts": {
+    "dungeons_arise:foundry/foundry_blaze_0": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          0,
+          0,
+          "cage",
+          "minecraft:blaze"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_0": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          15,
+          4,
+          15,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_normal"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_1": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          3,
+          12,
+          4,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          5,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          11,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          12,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          18,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          19,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          25,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          26,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          4,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          5,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          11,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          12,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          18,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          19,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          25,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          26,
+          "block",
+          "minecraft:campfire"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_2_stairway": {
+      "size": [
+        31,
+        39,
+        31
+      ],
+      "sites": [
+        [
+          3,
+          13,
+          4,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          13,
+          5,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          13,
+          4,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          13,
+          5,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          15,
+          11,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          15,
+          12,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          15,
+          11,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          15,
+          12,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          17,
+          18,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          17,
+          19,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          17,
+          18,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          17,
+          19,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          19,
+          25,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          19,
+          26,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          19,
+          25,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          19,
+          26,
+          "block",
+          "minecraft:campfire"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_3_passages": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          15,
+          4,
+          15,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_normal"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_4_door": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          14,
+          11,
+          11,
+          "block",
+          "minecraft:gold_block"
+        ],
+        [
+          16,
+          11,
+          19,
+          "block",
+          "minecraft:gold_block"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_chain_0": {
+      "size": [
+        3,
+        13,
+        3
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_chain_1": {
+      "size": [
+        3,
+        13,
+        3
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_chain_2": {
+      "size": [
+        3,
+        13,
+        3
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_chain_3": {
+      "size": [
+        3,
+        13,
+        3
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_chain_4": {
+      "size": [
+        3,
+        13,
+        3
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_chain_5_blaze": {
+      "size": [
+        3,
+        13,
+        3
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_chain_6_chest": {
+      "size": [
+        3,
+        13,
+        3
+      ],
+      "sites": [
+        [
+          1,
+          5,
+          1,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_chains"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_crossing_0": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          15,
+          4,
+          15,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_normal"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_crossing_1": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          15,
+          4,
+          15,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_normal"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_crossing_2": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          26,
+          4,
+          15,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_treasure"
+        ],
+        [
+          3,
+          12,
+          4,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          5,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          11,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          12,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          18,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          19,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          25,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          3,
+          12,
+          26,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          4,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          5,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          11,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          12,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          18,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          19,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          25,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          27,
+          12,
+          26,
+          "block",
+          "minecraft:campfire"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_crossing_3": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          15,
+          4,
+          15,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_treasure"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_crossing_4": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_gear_0": {
+      "size": [
+        23,
+        13,
+        2
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_gear_1": {
+      "size": [
+        23,
+        13,
+        2
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_lava_pit_0": {
+      "size": [
+        31,
+        31,
+        31
+      ],
+      "sites": [
+        [
+          6,
+          5,
+          15,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_lava_pit"
+        ],
+        [
+          24,
+          5,
+          15,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_lava_pit"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_pedestal_0": {
+      "size": [
+        1,
+        6,
+        1
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_pedestal_1": {
+      "size": [
+        1,
+        6,
+        1
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_pedestal_2": {
+      "size": [
+        1,
+        6,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          3,
+          0,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_lava_pit"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_pedestal_3": {
+      "size": [
+        1,
+        6,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          3,
+          0,
+          "block",
+          "minecraft:gold_block"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_pedestal_4": {
+      "size": [
+        1,
+        6,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          3,
+          0,
+          "block",
+          "minecraft:ancient_debris"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_corridor_terminator_0": {
+      "size": [
+        31,
+        31,
+        1
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_corridor_terminator_1": {
+      "size": [
+        31,
+        31,
+        2
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_crossing_start_0": {
+      "size": [
+        31,
+        48,
+        31
+      ],
+      "sites": [
+        [
+          6,
+          4,
+          6,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          6,
+          4,
+          24,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          24,
+          4,
+          6,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          24,
+          4,
+          24,
+          "block",
+          "minecraft:campfire"
+        ],
+        [
+          9,
+          32,
+          15,
+          "block",
+          "minecraft:dispenser"
+        ],
+        [
+          15,
+          32,
+          9,
+          "block",
+          "minecraft:dispenser"
+        ],
+        [
+          15,
+          32,
+          21,
+          "block",
+          "minecraft:dispenser"
+        ],
+        [
+          21,
+          32,
+          15,
+          "block",
+          "minecraft:dispenser"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_magma_0": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          0,
+          0,
+          "cage",
+          "minecraft:magma_cube"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_magma_1": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          0,
+          0,
+          "cage",
+          "minecraft:magma_cube"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_passage_0_stairway": {
+      "size": [
+        13,
+        18,
+        13
+      ],
+      "sites": [
+        [
+          10,
+          2,
+          10,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_passage_normal"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_passage_0_stairway_exterior": {
+      "size": [
+        13,
+        18,
+        13
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_passage_1_quad": {
+      "size": [
+        13,
+        13,
+        13
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_passage_1_quad_exterior": {
+      "size": [
+        13,
+        13,
+        13
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_passage_2_straight": {
+      "size": [
+        13,
+        13,
+        13
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_passage_2_straight_exterior": {
+      "size": [
+        13,
+        13,
+        13
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_passage_3_exterior_spawner": {
+      "size": [
+        13,
+        13,
+        13
+      ],
+      "sites": [
+        [
+          6,
+          2,
+          6,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_passage_exterior"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_passage_3_terminator": {
+      "size": [
+        13,
+        13,
+        13
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_passage_4_terminator": {
+      "size": [
+        6,
+        13,
+        13
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_passage_5_straight_debris": {
+      "size": [
+        13,
+        13,
+        13
+      ],
+      "sites": [
+        [
+          4,
+          1,
+          1,
+          "block",
+          "minecraft:ancient_debris"
+        ],
+        [
+          5,
+          1,
+          11,
+          "block",
+          "minecraft:ancient_debris"
+        ],
+        [
+          6,
+          1,
+          1,
+          "block",
+          "minecraft:ancient_debris"
+        ],
+        [
+          6,
+          1,
+          11,
+          "block",
+          "minecraft:gold_ore"
+        ],
+        [
+          4,
+          2,
+          11,
+          "block",
+          "minecraft:ancient_debris"
+        ],
+        [
+          5,
+          2,
+          1,
+          "block",
+          "minecraft:gold_ore"
+        ],
+        [
+          7,
+          2,
+          1,
+          "block",
+          "minecraft:ancient_debris"
+        ],
+        [
+          7,
+          2,
+          11,
+          "block",
+          "minecraft:gold_ore"
+        ],
+        [
+          8,
+          2,
+          1,
+          "block",
+          "minecraft:gold_ore"
+        ],
+        [
+          8,
+          2,
+          11,
+          "block",
+          "minecraft:ancient_debris"
+        ],
+        [
+          6,
+          2,
+          6,
+          "box",
+          "dungeons_arise:chests/foundry/foundry_passage_normal"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_passage_6_stairway": {
+      "size": [
+        13,
+        18,
+        13
+      ],
+      "sites": []
+    },
+    "dungeons_arise:foundry/foundry_piglin_0": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          0,
+          0,
+          "cage",
+          "minecraft:piglin_brute"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_wither_skeleton_0": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          0,
+          0,
+          "cage",
+          "minecraft:wither_skeleton"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_wither_skeleton_1": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          0,
+          0,
+          "cage",
+          "minecraft:hoglin"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_wither_skeleton_2": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          0,
+          0,
+          "cage",
+          "minecraft:wither_skeleton"
+        ]
+      ]
+    },
+    "dungeons_arise:foundry/foundry_wither_skeleton_3": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "sites": [
+        [
+          0,
+          0,
+          0,
+          "cage",
+          "minecraft:phantom"
+        ]
+      ]
+    }
+  }
+}

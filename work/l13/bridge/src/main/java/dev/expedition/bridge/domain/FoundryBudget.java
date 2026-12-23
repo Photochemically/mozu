@@ -72,26 +72,36 @@ public final class FoundryBudget {
     // Native rows get first claim, so a bonus cannot displace a real find. Use exact item units.
     public static int[] maxima(Quota quota,List<Row> rows){
         int[] maxima=new int[rows.size()];
-        int fragments=quota.fragments,diamonds=quota.diamonds;
+        var balance=new Balance(quota);
         for(boolean extra:new boolean[]{false,true})for(int i=0;i<rows.size();i++){
             var row=rows.get(i);
             if((row.source()==Source.EXTRA||row.source()==Source.GEM)!=extra)continue;
-            int metal=switch(row.id()){
+            maxima[i]=balance.take(row.id(),row.count());
+        }
+        return maxima;
+    }
+    /** Per opening, never reused after the signed site is consumed. */
+    public static final class Balance {
+        private int fragments,diamonds;
+        public Balance(Quota q){fragments=q.fragments;diamonds=q.diamonds;}
+        public int take(String id,int count){
+            if(count<1)throw new IllegalArgumentException("Invalid stack count");
+            int metal=switch(id){
                 case "minecraft:netherite_block" -> 36;
                 case "minecraft:netherite_ingot" -> 4;
                 case "minecraft:ancient_debris","minecraft:netherite_scrap" -> 1;
                 default -> 0;
             };
-            int stone=switch(row.id()){
+            int stone=switch(id){
                 case "minecraft:diamond_block" -> 9;
                 case "minecraft:diamond" -> 1;
                 default -> 0;
             };
-            int n=row.count();
+            int n=count;
             if(metal>0)n=Math.min(n,fragments/metal);
             if(stone>0)n=Math.min(n,diamonds/stone);
-            fragments-=n*metal;diamonds-=n*stone;maxima[i]=n;
+            fragments-=n*metal;diamonds-=n*stone;
+            return n;
         }
-        return maxima;
     }
 }

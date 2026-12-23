@@ -4,8 +4,8 @@
 
 ## 下一开发项
 
-1. [黑暗塔、南瓜和铸造厂](PROGRESS.md#dark-v5-20261223)本批未安装。下一步推进铸造厂完整拼图、厚岩岛、熔岩隔离和上岸路线，复用本批按拼片收费与多箱配额。地狱南瓜继续用隔离五级门核实两条原生死亡掉落和残留实体，分级生态与祭坛安全完成前保留主世界来源。
-2. [储备图](work/l13/structure-review/RESERVE.md)仍有 7 张待迁移，含铸造厂、矿道、四张空中图和需要更高口袋的凯拉要塞。下轮[低频合测](work/l13/DARK_SETTLEMENT.md#下轮低频合测)和[船队](work/l13/FLEET.md#acceptance)、[职业箱、整墓、驻军](work/l13/FIELD_EDITION.md#下轮低频合测)、[猎犬丘](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)按需抽样，共用重载。当前不开游戏，不更换隔离实例。
+1. [铸造厂口袋](PROGRESS.md#foundry-v6-20261223)未安装。下一步优先推进矿井 `mining_system`，复用厚岩包覆和分段路径核验，专项检查原轨道、矿车箱、木支架、断头支路、可拆资源和跨层步行。铸造厂固定门与[三份快照比对](work/l13/FOUNDRY.md#acceptance)可并入下轮地下图合测。地狱南瓜继续用隔离五级门核实两条原生死亡掉落和残留实体，分级生态与祭坛安全完成前保留主世界来源。
+2. [储备图](work/l13/structure-review/RESERVE.md)仍有 6 张待迁移，含矿道、四张空中图和需要更高口袋的凯拉要塞。下轮[低频合测](work/l13/DARK_SETTLEMENT.md#下轮低频合测)和[船队](work/l13/FLEET.md#acceptance)、[职业箱、整墓、驻军](work/l13/FIELD_EDITION.md#下轮低频合测)、[猎犬丘](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)按需抽样，共用重载。当前不开游戏，不更换隔离实例。
 3. 后续合测用 [扩展对照门](work/l13/ACCEPTANCE_FIXTURES.md#sites-v1)抽测 `site_caravan_4`、`site_main_2` 和 `site_firewell_3`。预先核对分级包，首次进入、开完原箱、重载再开各导出一次，执行 [site-loot-check](work/l13/site-loot-check.cjs)。另看小丑有效强化数、展示框与机关、暗箱可达和三处 WDA 工作站认领与补货。按[分流对照](work/l13/EXTERNAL_STRUCTURES.md#同种子复现)用新建的同种子 `mozu_survival` 隔离副本复查[第二处楼顶线索](work/l12/README.md#skyline-test)。比较结构引用、实际屋面、选址结果及对应口袋的加载和战利品。旧区块保留原建筑与安全拒绝。避免用删除注册、跳过安全检查或强放门解决冲突。新生成布局可能变化，原坐标不保证仍有八层楼。
 4. [B4 分级和成长试验](work/l13/loot-budget/CLOSEOUT.md)另用新实例。外部首开验收只需分级包，成长保底另验。此次营地未启用对应数据包，隔离客户端预检缺钢织星线注册及贴图。下轮合测前按清单复核并准备，保留本次原箱对照。
 

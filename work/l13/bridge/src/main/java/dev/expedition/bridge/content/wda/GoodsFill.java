@@ -2,6 +2,8 @@ package dev.expedition.bridge.content.wda;
 
 import dev.expedition.bridge.domain.BuildingBudget;
 import dev.expedition.bridge.domain.ExternalLoot;
+import dev.expedition.bridge.domain.FoundryBudget;
+import dev.expedition.bridge.domain.FoundrySite;
 import dev.expedition.bridge.domain.BuildingBudget.*;
 import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceLocation;
@@ -60,7 +62,8 @@ final class GoodsFill {
     GoodsFill(Container box,List<ItemStack> generated,GemLedger.Receipt claim) {
         var rows=new ArrayList<Line>();
         var indices=new ArrayList<Integer>();
-        int blocked=0;
+        int blocked=0,trimmed=0;
+        var balance=claim.quota()==null?null:new FoundryBudget.Balance(claim.quota());
         for(int i=0;i<generated.size();i++) {
             var stack=generated.get(i);
             if(stack.isEmpty())continue;
@@ -71,11 +74,22 @@ final class GoodsFill {
                 var tag=stack.getTag();
                 var affix=tag==null?null:tag.getCompound("affix_data");
                 String rarity=affix!=null&&affix.contains("rarity")?affix.getString("rarity"):null;
-                if(!id.equals("apotheosis:gem"))offer=dev.expedition.bridge.domain.DarkSite.target(claim.account.target)
+                if(!id.equals("apotheosis:gem"))offer=balance!=null
+                        ?FoundrySite.price(claim.account.tier,id,rarity,offer)
+                        :dev.expedition.bridge.domain.DarkSite.target(claim.account.target)
                         ?ExternalLoot.dark(claim.account.tier,id,rarity,offer)
                         :dev.expedition.bridge.domain.FleetSite.find(claim.account.target)!=null
                         ?ExternalLoot.fleet(claim.account.tier,id,rarity,offer)
                         :ExternalLoot.adjust(claim.account.tier,id,rarity,offer);
+            }
+            if(balance!=null&&offer!=Offer.BLOCK){
+                int n=balance.take(Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),""),stack.getCount());
+                if(n==0||n>64)offer=Offer.BLOCK;
+                else if(n<stack.getCount()){
+                    trimmed+=stack.getCount()-n;
+                    stack=stack.copyWithCount(n);
+                    generated.set(i,stack);
+                }
             }
             if(stack.getCount()>64 && offer!=Offer.BLOCK)continue;
             if(claim.account.extended && claim.account.tier<3 && offer==Offer.BLOCK) {
@@ -89,7 +103,7 @@ final class GoodsFill {
         }
         var plan=claim.hold(rows,blocked);
         held=plan.held();
-        int withheld=0;
+        int withheld=trimmed;
         for(int i=rows.size()-1;i>=0;i--) {
             if(rows.get(i).offer()==Offer.PASS)continue;
             int index=indices.get(i),count=plan.kept()[i];

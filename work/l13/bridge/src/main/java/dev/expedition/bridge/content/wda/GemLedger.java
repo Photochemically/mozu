@@ -22,6 +22,7 @@ final class GemLedger extends SavedData {
 
     enum Access { UNKNOWN, PLAYER, NO_PLAYER }
     private static final class Entry {
+        FoundryBudget.Quota foundry;
         Access access=Access.UNKNOWN;
         Position peer;
         final String table;
@@ -151,6 +152,20 @@ final class GemLedger extends SavedData {
             row.peer=neighbour;
         }
         int count(){return entries.size();}
+        private boolean empty(){
+            return count()==0&&materials==null&&!fieldReady()&&(initial==null||initial.foundry()==null);
+        }
+        private static UUID ticket(Position p){
+            return new UUID(((long)p.x<<32)|(p.z&0xffffffffL),p.y);
+        }
+        private void foundryShares(){
+            var receipt=initial.foundry();
+            if(!rootCounts().equals(receipt.tables()))throw new IllegalArgumentException("Foundry chest tables changed");
+            var boxes=new ArrayList<FoundryBudget.Chest>();
+            entries.forEach((p,e)->boxes.add(new FoundryBudget.Chest(ticket(p),e.table,e.seed)));
+            var shares=FoundryBudget.shares(boxes,FoundrySite.keep(tier,receipt.original()));
+            entries.forEach((p,e)->e.foundry=FoundrySite.allowance(tier,shares.get(ticket(p))));
+        }
         private Map<String,Integer> rootCounts(){
             var actual=new TreeMap<String,Integer>();
             entries.values().forEach(e->actual.merge(e.table,1,Integer::sum));
@@ -212,6 +227,7 @@ final class GemLedger extends SavedData {
                     if(initial==null||materials!=null||!extended||bonusPoints!=0)
                         throw new IllegalArgumentException("Missing external stock or conflicting settlement");
                     initial.validate(target,tier,count(),cap);
+                    if(initial.foundry()!=null)foundryShares();
                     if(DarkSite.target(target)&&!rootCounts().equals(DarkSite.ROOTS))
                         throw new IllegalArgumentException("Tower table mix changed");
                     var fleet=FleetSite.find(target);
@@ -245,7 +261,7 @@ final class GemLedger extends SavedData {
     }
 
     boolean register(Account a) {
-        if(a.sealed || (a.count()==0 && a.materials==null&&!a.fieldReady()) || accounts.containsKey(a.id))return false;
+        if(a.sealed || a.empty() || accounts.containsKey(a.id))return false;
         a.seal(false);
         accounts.put(a.id,a);
         setDirty();
@@ -311,6 +327,7 @@ final class GemLedger extends SavedData {
             }
         }
         boolean settlesGoods(){return account.rules.settlement();}
+        FoundryBudget.Quota quota(){return entry.foundry;}
         boolean career(){return EngineerLoot.ROOT.equals(entry.table);}
         Plan hold(List<Line> lines) {return hold(lines,0);}
         Plan hold(List<Line> lines,int restricted) {
@@ -457,6 +474,12 @@ final class GemLedger extends SavedData {
         }
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         if(a.initial!=null)out.add("initial",a.initial.snapshot());
+        if(a.initial!=null&&a.initial.foundry()!=null){
+            var forge=a.initial.foundry().snapshot(a.tier);
+            forge.addProperty("chestFragments",a.entries.values().stream().mapToInt(e->e.foundry.fragments()).sum());
+            forge.addProperty("chestDiamonds",a.entries.values().stream().mapToInt(e->e.foundry.diamonds()).sum());
+            out.add("foundry",forge);
+        }
         if(DarkSite.target(a.target)||FleetSite.find(a.target)!=null) {
             var mix=new JsonObject();
             a.rootCounts().forEach(mix::addProperty);
@@ -501,6 +524,10 @@ final class GemLedger extends SavedData {
             row.addProperty("x",pos.x);row.addProperty("y",pos.y);row.addProperty("z",pos.z);
             row.addProperty("table",e.table);row.addProperty("gemPoints",e.cost);
             row.addProperty("access",status(e));
+            if(e.foundry!=null){
+                row.addProperty("fragmentQuota",e.foundry.fragments());
+                row.addProperty("diamondQuota",e.foundry.diamonds());
+            }
             if(a.rules.settlement())row.addProperty("goods36",e.goods.units());
             if(a.detailed()) {
                 row.addProperty("finalized",e.finalized);row.addProperty("blockedLow",e.blockedLow);
@@ -656,7 +683,7 @@ final class GemLedger extends SavedData {
                 if(a.materials.harvest()!=null)a.materials.harvest().validate(a::free);
                 if(a.materials.mode()!=mode)throw new IllegalArgumentException("Wrong display mode");
             }
-            if((a.count()==0 && a.materials==null&&!a.fieldReady()) || ledger.accounts.putIfAbsent(a.id,a)!=null)
+            if(a.empty() || ledger.accounts.putIfAbsent(a.id,a)!=null)
                 throw new IllegalArgumentException("Repeated or empty gem account");
             a.seal(true);
             if(a.spent>a.cap || (mode>=2 && integer(n,"Total36")!=a.limits.units()))

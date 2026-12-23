@@ -85,6 +85,7 @@ class FormalTierBaselineTest {
     @Test void fleetBatchKeepsSizeSharesAndBothHullStartsShareOneTicket() throws Exception {
         verifyBatch(true,42,342);
         verifyBatch(true,43,342);
+        verifyBatch(true,44,342);
     }
     private void verifyBatch(boolean traps,int total,int scale) throws Exception {
         var base=load();
@@ -93,19 +94,21 @@ class FormalTierBaselineTest {
         var registry=MechanicRegistry.read(JsonParser.parseString(java.nio.file.Files.readString(dir.resolve("mechanics.json"))).getAsJsonObject());
         var themes=dev.expedition.bridge.content.ExclusivePools.read(JsonParser.parseString(
                 java.nio.file.Files.readString(dir.resolve("settings.json"))).getAsJsonObject());
-        String version=total==43?ExternalSiteBatch.VERSION_5:total==42?ExternalSiteBatch.VERSION_4:total==38?ExternalSiteBatch.VERSION_3:traps?ExternalSiteBatch.VERSION_2:ExternalSiteBatch.VERSION;
+        String version=total==44?ExternalSiteBatch.VERSION_6:total==43?ExternalSiteBatch.VERSION_5:total==42?ExternalSiteBatch.VERSION_4:total==38?ExternalSiteBatch.VERSION_3:traps?ExternalSiteBatch.VERSION_2:ExternalSiteBatch.VERSION;
         var pool=new DungeonCatalog(true,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,version);
         assertEquals(traps,pool.routesTrappedTowers());
         assertEquals(total>=38,pool.routesHounds());
         assertEquals(total>=42,pool.routesFleet());
-        assertEquals(total==43,pool.routesDark());
+        assertEquals(total>=43,pool.routesDark());
+        assertEquals(total==44,pool.includesWda(FoundryBudget.START));
+        assertEquals(total==44,NaturalGenerationRules.consumeValidDraw(true,SourceDimensions.OVERWORLD,"dungeons_arise","foundry",pool));
         for(var site:FleetSite.values())if(site!=FleetSite.LOOKOUT)assertEquals(total>=42,pool.includesWda(site.target));
         assertThrows(IllegalArgumentException.class,()->new DungeonCatalog(true,initial,base.unstable(),
                 InstanceRespawnRoster.defaults(),themes,registry,"external_sites_v0"));
         assertTrue(pool.routesExternalSites());
         assertEquals(total,pool.entries().size());
         assertEquals(total,pool.entries().stream().map(DungeonSpec::target).distinct().count());
-        assertEquals(total-31,pool.entries().stream().filter(ExternalSiteBatch::candidate).count());
+        assertEquals(Math.min(43,total)-31,pool.entries().stream().filter(ExternalSiteBatch::candidate).count());
         assertFalse(new DungeonCatalog(false,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,true).routesExternalSites());
         Collections.reverse(initial);
         var again=new DungeonCatalog(true,initial,base.unstable(),InstanceRespawnRoster.defaults(),themes,registry,version);
@@ -113,7 +116,7 @@ class FormalTierBaselineTest {
         for(int tier=1;tier<=5;tier++) {
             int[] totals=new int[4];
             for(var spec:pool.entries()) {
-                char cls=ExternalSiteBatch.candidate(spec)?(ExternalLoot.caravan(spec.target())||DarkSite.selected(spec)||FleetSite.selected(spec)!=null?'M':'S'):
+                char cls=FoundrySite.selected(spec)?'X':ExternalSiteBatch.candidate(spec)?(ExternalLoot.caravan(spec.target())||DarkSite.selected(spec)||FleetSite.selected(spec)!=null?'M':'S'):
                         CLASS_OF.get(spec.id().substring("expedition_bridge:".length()));
                 totals["SMLX".indexOf(cls)]+=spec.tierWeight(tier);
                 assertTrue(spec.tierWeight(tier)>0);

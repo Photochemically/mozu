@@ -90,6 +90,14 @@ public final class WdaBuildReport {
         identity.addProperty("plannedPieceCount",pieces);identity.add("buildingBounds",new Gson().toJsonTree(building));
         identity.add("reservedBounds",new Gson().toJsonTree(reserved));
     }
+    public void foundry(JsonObject data,String rotation,dev.expedition.bridge.domain.BoardingRouteSearch.Cell foot,
+                        int upper,int lower,java.util.List<dev.expedition.bridge.domain.PortalRecord.Site> exits){
+        data.addProperty("rotation",rotation);
+        data.add("shaftFoot",new Gson().toJsonTree(foot));
+        data.addProperty("upperSteps",upper);data.addProperty("lowerSteps",lower);
+        data.add("plannedExits",new Gson().toJsonTree(exits));
+        identity.add("foundry",data);
+    }
     public void fleet(int tier,int retained,int cages,int boxes,int stock,dev.expedition.bridge.domain.BoardingRouteSearch.Plan route){
         var data=new JsonObject();
         data.addProperty("tier",tier);

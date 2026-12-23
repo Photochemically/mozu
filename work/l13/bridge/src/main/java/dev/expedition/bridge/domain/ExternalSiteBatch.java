@@ -9,6 +9,7 @@ public final class ExternalSiteBatch {
     public static final String VERSION_2="external_sites_v2";
     public static final String VERSION_3="external_sites_v3";
     public static final String VERSION_4="external_sites_v4";
+    public static final String VERSION_6="external_sites_v6";
     public static final String VERSION_5="external_sites_v5";
     private static final String PREFIX="expedition_bridge:external_v1/";
     private static final Set<Integer> TIERS=Set.of(1,2,3,4,5);
@@ -144,6 +145,10 @@ public final class ExternalSiteBatch {
         return expand(base,towers,hounds,fleet,false);
     }
     static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers,boolean hounds,boolean fleet,boolean dark) {
+        return expand(base,towers,hounds,fleet,dark,false);
+    }
+    static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers,boolean hounds,boolean fleet,boolean dark,boolean foundry) {
+        if(foundry&&!dark)throw new IllegalArgumentException("Foundry requires tower baseline");
         if(dark&&!fleet)throw new IllegalArgumentException("Dark tower requires fleet baseline");
         if(base.stream().map(DungeonSpec::target).distinct().count()!=base.size())
             throw new IllegalArgumentException("Duplicate baseline map");
@@ -158,7 +163,7 @@ public final class ExternalSiteBatch {
                     .orElseThrow(()->new IllegalArgumentException("Unknown baseline weights for "+e.id()));
             counts.merge(size,1,Integer::sum);
             result.add(new DungeonSpec(e.id(),e.provider(),e.target(),e.tiers(),e.weight(),e.environment(),e.exits(),
-                    fleet?size.fleetWeights(dark):size.weights(towers,hounds),e.encounters(),e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
+                    foundry&&size==Size.X?FoundrySite.spec().tierWeights():fleet?size.fleetWeights(dark):size.weights(towers,hounds),e.encounters(),e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
         }
         for(var s:Size.values())if(counts.getOrDefault(s,0)!=s.original)
             throw new IllegalArgumentException("Incomplete baseline for "+s);
@@ -169,6 +174,7 @@ public final class ExternalSiteBatch {
         }
         if(fleet)for(var site:FleetSite.values())result.add(fleet(site,dark));
         if(dark)result.add(dark());
+        if(foundry)result.add(FoundrySite.spec());
         if(result.stream().map(DungeonSpec::target).distinct().count()!=result.size())
             throw new IllegalArgumentException("Duplicate expanded map");
         return List.copyOf(result);

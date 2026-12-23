@@ -54,12 +54,13 @@ final class FleetCages {
         var site=FleetSite.selected(portal.selection().content());
         var b=portal.destination().bounds();
         boolean dark=DarkSite.selected(portal);
-        if((site==null&&!dark)||!inside(b,source))return null;
+        boolean foundry=FoundrySite.selected(portal.selection().content());
+        if((site==null&&!dark&&!foundry)||!inside(b,source))return null;
         boolean expected=key.equals(n.getString("Initial"))
                 || site==FleetSite.LOOKOUT && n.getBoolean("Upper") && key.equals("minecraft:vex");
         int limit=expected && portal.phase()==PortalRecord.Phase.READY && inside(b,pos)
                 && GoldPortalService.nativeIdentityMatches(level.getServer(),portal)
-                ?(dark?DarkSite.cap(portal.effectiveTier(),key):site.cap(portal.effectiveTier(),key)):0;
+                ?(foundry?FoundrySite.cap(portal.effectiveTier(),key):dark?DarkSite.cap(portal.effectiveTier(),key):site.cap(portal.effectiveTier(),key)):0;
         boolean adapted=false;
         if(limit>0 && (key.equals(TowerCageSite.LOWER.entity)||dark&&key.startsWith("born_in_chaos_v1:"))){
             var link=TowerCageLedger.get(level).match(source.asLong(),marker);

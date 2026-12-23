@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-23",
+  "base": "687a63290aa13650b2ba023519f5bca741538a08",
+  "scope": "Opt-in external_sites_v6 underground WDA foundry, thick rock island, ladder and two-deck route checks, tiered spawners and shared building loot.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "saveExtension": "Optional InitialV1.FoundryV1 for signed pocket accounts. Existing exterior groups and older candidate selections are unchanged.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release",
+  "tasks": [
+    "verifyTowerRouting",
+    "verifyTechSupplies",
+    "verifyP3Mixins",
+    "verifyCityProfile",
+    "build",
+    "verifyCageMixins"
+  ],
+  "java": {
+    "classes": 283,
+    "tests": 1746,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cageMixins": {
+    "named": {
+      "targets": 4,
+      "links": 10
+    },
+    "srg": {
+      "targets": 9,
+      "links": 19
+    }
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs"
+    ],
+    "tests": 202,
+    "pass": 202,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 3052536,
+    "sha256": "d671de78b9349cae22d3e72cc6ef18494f39a8c62e93e007c489c63335c53360"
+  },
+  "offlineChecks": {
+    "candidateCount": 44,
+    "weightedSitesPerTier": 34200,
+    "mapsBySize": [
+      19,
+      19,
+      3,
+      3
+    ],
+    "foundryGates": 5,
+    "templates": 47,
+    "templatesReferencedByOriginalPools": 45,
+    "originalPools": 7,
+    "pinnedResources": 55,
+    "lowerVariants": 11,
+    "upperVariants": 3,
+    "rotations": 4,
+    "openLowerSockets": 28,
+    "sealedLowerSockets": 2,
+    "templatesWithLava": 17,
+    "buildingPointsByTier": [
+      90,
+      165,
+      270,
+      450,
+      720
+    ],
+    "originalLootTables": 6,
+    "prices": 118
+  },
+  "pending": [
+    "Actual random jigsaw generation, full placement timing and traversal, including the ladder and three exits",
+    "Fluid stability after scheduled updates, cage conditions, live population and multiplayer",
+    "Physical stock and shared budget for real chest opens, re-entry and reload"
+  ]
+}

@@ -178,6 +178,8 @@ public final class AcceptanceFixtures {
             }
         }
         for(var door:doors){
+            result.add(new Fixture("foundry_"+door.tier,door,new DungeonCatalog.Choice(door.tier,FoundrySite.spec()),256,
+                    "地下铸造厂 · "+door.tier+" 级，核对双层三出口、熔岩、梯井、刷怪笼和原料配额"));
             var choice=new DungeonCatalog.Choice(door.tier,ExternalSiteBatch.dark()).pin(BUNDLED);
             result.add(new Fixture("site_dark_"+door.tier,door,choice,256,"黑暗塔 · "+door.tier+" 级，核对楼层常驻、八笼、召唤和整栋费用"));
         }
