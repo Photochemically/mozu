@@ -37,6 +37,27 @@ final class LargeEncounterSites {
     static final List<Cell> LOWER=List.of(new Cell(3,1,6),new Cell(13,1,6),new Cell(6,1,13),new Cell(10,1,13));
     static final List<Cell> UPPER=List.of(new Cell(8,9,3),new Cell(3,9,8),new Cell(13,9,8),new Cell(8,9,13));
     static final List<Cell> ROOF=List.of(new Cell(5,2,6),new Cell(6,2,11),new Cell(11,2,6),new Cell(10,2,11));
+    // Complete 3x3 birch floors in the second and third tiers, away from native encounter sockets.
+    static final List<Cell> PALACE_HIGH=List.of(
+            new Cell(130,52,117),new Cell(134,52,117),new Cell(127,52,114),new Cell(132,52,121),
+            new Cell(12,65,21),new Cell(8,65,21),new Cell(12,65,17),new Cell(16,65,21),
+            new Cell(27,52,18),new Cell(23,52,18),new Cell(27,52,14),new Cell(27,52,22),
+            new Cell(130,65,119),new Cell(132,65,115),new Cell(134,65,119),new Cell(136,65,115),
+            new Cell(12,52,21),new Cell(12,52,17),new Cell(12,52,25),new Cell(16,52,20),
+            new Cell(27,65,18),new Cell(23,65,18),new Cell(27,65,14),new Cell(31,65,19));
+
+    private static List<Sector> templeFloors(InfestedLayout temple){
+        var floors=new ArrayList<Sector>();
+        // The 39x39 inserts alternate (12,12) and a half-turn around (50,50).
+        for(int i=0;i<12;i++){
+            int y=1+8*i;
+            boolean flip=(i&1)!=0;
+            int start=(i%4<2)?0:4;
+            floors.add(new Sector(INFESTED.subList(start,start+4).stream()
+                    .map(p->pos(temple.at(flip?62-p.x():p.x(),y,flip?62-p.z():p.z()))).toList()));
+        }
+        return List.copyOf(floors);
+    }
 
     /** A sector is one physical floor, wing or room. Missing feet never shift sector boundaries. */
     record Sector(List<BlockPos> feet) {
@@ -87,11 +108,20 @@ final class LargeEncounterSites {
         if(cfg==null || cfg.role("elite")==null && cfg.garrison()==null)return List.of();
         if(layout instanceof HindLayout hind && cfg.sizeBonus()==EncounterScale.L.bonus())
             return sectors(HIND,p->pos(hind.at(p.x(),p.y(),p.z())));
-        if(layout instanceof ShirazLayout palace && cfg.sizeBonus()==EncounterScale.X.bonus())
-            return sectors(PALACE,p->pos(palace.at(p.x(),p.y(),p.z())));
+        if(layout instanceof ShirazLayout palace && cfg.sizeBonus()==EncounterScale.X.bonus()){
+            var anchors=new ArrayList<>(PALACE);
+            if(cfg.garrison()!=null)anchors.addAll(PALACE_HIGH);
+            return sectors(anchors,p->pos(palace.at(p.x(),p.y(),p.z())));
+        }
         if(layout instanceof InfestedLayout infested && cfg.sizeBonus()==EncounterScale.L.bonus())
-            return sectors(INFESTED,p->pos(infested.at(p.x(),p.y(),p.z())));
+            return cfg.garrison()!=null?templeFloors(infested):sectors(INFESTED,p->pos(infested.at(p.x(),p.y(),p.z())));
         if(layout instanceof ThornbornLayout thorn && cfg.sizeBonus()==EncounterScale.X.bonus()) {
+            if(cfg.garrison()!=null){
+                var all=new ArrayList<Sector>();
+                for(var floor:List.of(LOWER,UPPER,ROOF))for(var pair:thorn.towers())
+                    all.add(tower(floor==ROOF?pair.roof():pair.main(),floor));
+                return List.copyOf(all);
+            }
             var root=thorn.towers().get(0);
             if(thorn.towers().size()==1)return List.of(tower(root.main(),LOWER),
                     tower(root.roof(),ROOF),tower(root.main(),UPPER));
@@ -125,6 +155,10 @@ final class LargeEncounterSites {
     /** Bounded room-local search after the real doors have been selected. No unchecked padding. */
     static List<Sector> forPlague(PlagueLayout layout,List<PortalRecord.Site> doors,
                                   java.util.function.Predicate<BlockPos> clear) {
+        return forPlague(layout,doors,clear,4);
+    }
+    static List<Sector> forPlague(PlagueLayout layout,List<PortalRecord.Site> doors,
+                                  java.util.function.Predicate<BlockPos> clear,int limit) {
         if(doors.isEmpty())throw new IllegalStateException("Missing final asylum entrance");
         var order=layout.rooms().stream().skip(1)
                 .sorted(Comparator.<InteriorRoom>comparingInt(r->-r.bounds().width()*r.bounds().depth())).toList();
@@ -132,7 +166,7 @@ final class LargeEncounterSites {
         var occupied=new HashSet<BlockPos>();
         int probes=0;
         for(var room:order) {
-            if(result.size()==4 || probes>=512)break;
+            if(result.size()==limit || probes>=512)break;
             var b=room.bounds();
             int cx=b.minX()+(b.width()-1)/2,cy=b.minY()+1,cz=b.minZ()+(b.depth()-1)/2;
             var feet=new ArrayList<BlockPos>();
@@ -155,6 +189,13 @@ final class LargeEncounterSites {
             if(!feet.isEmpty())result.add(new Sector(feet));
         }
         return List.copyOf(result);
+    }
+
+    static boolean roomSpace(InteriorRoom room,BlockPos p){
+        var b=room.bounds();
+        if(!b.contains(p.getX()-1,p.getY()-1,p.getZ()-1) || !b.contains(p.getX()+1,p.getY()+2,p.getZ()+1))return false;
+        return room.passages().stream().noneMatch(q->Math.abs(q.x()-p.getX())<=2
+                && Math.abs(q.z()-p.getZ())<=2 && Math.abs(q.y()-p.getY())<=2);
     }
 
     /** One leader per real sector. A failed fit for a large mob does not consume an

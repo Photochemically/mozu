@@ -26,8 +26,11 @@ final class FieldAnnex {
     private final IslandPlan island;
     private final int x0,z0,width,depth,y;
     private final GrassSurvey ground;
+    private final GemLedger.Account budget;
     private final List<BlockBounds> occupied=new ArrayList<>();
     private final List<String> placed=new ArrayList<>();
+    private final List<String> unfunded=new ArrayList<>();
+    private final List<String> exhausted=new ArrayList<>();
     private int cursor,next;
     private GrassSurvey.Result result;
     private boolean houseDone;
@@ -36,10 +39,13 @@ final class FieldAnnex {
     private int waiting;
 
     void report(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
-        if(waiting>0||result!=null)report.field(portal.selection().field(),house==null?null:house.id(),houseDone,result,placed);
+        if(waiting>0||result!=null)report.field(portal.selection().field(),house==null?null:house.id(),houseDone,
+                result,placed,budget!=null,unfunded,exhausted);
     }
 
-    FieldAnnex(ServerLevel world,PortalRecord portal,WdaStructurePlan plan){
+    FieldAnnex(ServerLevel world,PortalRecord portal,WdaStructurePlan plan,GemLedger.Account budget){
+        this.budget=budget;
+        if(budget!=null)budget.beginField(portal);
         this.world=world;this.portal=portal;this.plan=plan;this.island=plan.island();y=island.firstFreeY();
         var b=island.building();
         // The career annex needs a wider apron. Ignore all additional land for rolls.
@@ -99,7 +105,12 @@ final class FieldAnnex {
             for(var site:occupied)ground.exclude(site.minX()-x0,site.minZ()-z0,site.width(),site.depth(),4);
             for(var door:doors)ground.exclude(door.x()-x0,door.z()-z0,1,1,6);
             int tier=portal.effectiveTier();
-            result=ground.plan(tier,portal.seed(),FieldTemplates.graves(tier));
+            var options=FieldTemplates.graves(tier);
+            if(budget!=null){
+                for(var site:options)if(!budget.permits(site.name()))unfunded.add(site.name());
+                options=options.stream().filter(site->!unfunded.contains(site.name())).toList();
+            }
+            result=ground.plan(tier,portal.seed(),options);
             ExpeditionBridge.LOGGER.info("Field {} usable {}/{} chance {}/10000, career {}, memorials {}",
                     portal.id(),result.usable(),result.ground(),result.chancePerTenThousand(),
                     house==null?"-":house.id(),result.plots());
@@ -108,7 +119,9 @@ final class FieldAnnex {
         if(next<result.plots().size()){
             var plot=result.plots().get(next++);
             var site=FieldTemplates.ALL.get(plot.site().name());
-            place(site,new BlockPos(x0+plot.x(),y-site.buried(),z0+plot.z()));
+            if(budget==null || budget.permits(site.id()))
+                place(site,new BlockPos(x0+plot.x(),y-site.buried(),z0+plot.z()));
+            else exhausted.add(site.id());
             return false;
         }
         return true;
@@ -147,7 +160,10 @@ final class FieldAnnex {
                 throw new IllegalStateException("Failed complete field placement "+site.id());
             verifyPlacement(site,start,nbt);
             occupied.add(b);
-            if(!site.house())placed.add(site.id());
+            if(!site.house()){
+                if(budget!=null)budget.memorial(site.id());
+                placed.add(site.id());
+            }
         }catch(IOException e){throw new UncheckedIOException(e);}
     }
 
@@ -163,7 +179,20 @@ final class FieldAnnex {
             var at=start.offset(loc.getInt(0),loc.getInt(1),loc.getInt(2));
             if(site.house()){
                 if(tag.getString("id").equals("minecraft:bed") && world.getBlockState(at).getBlock() instanceof BedBlock)beds++;
-                if(tag.getString("id").equals("immersiveengineering:woodencrate") && world.getBlockEntity(at)!=null)crates++;
+                if(tag.getString("id").equals("immersiveengineering:woodencrate")
+                        && world.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity crate){
+                    if(budget!=null){
+                        var saved=crate.saveWithoutMetadata();
+                        var table=saved.getString("LootTable");
+                        var key=new TechSupplies.Site(at.getX(),at.getY(),at.getZ(),table);
+                        if(!EngineerLoot.ROOT.equals(table) || !GemFill.careerCrate(crate)
+                                || !budget.stamp(portal,key,saved.getLong("LootTableSeed"),crate.getPersistentData()))
+                            throw new IllegalStateException("Unverified career crate at "+at);
+                        crate.setChanged();
+                        world.getChunkAt(at).setUnsaved(true);
+                    }
+                    crates++;
+                }
                 continue;
             }
             var items=tag.getList("Items",Tag.TAG_COMPOUND);

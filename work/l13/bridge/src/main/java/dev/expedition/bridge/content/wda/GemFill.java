@@ -84,19 +84,29 @@ public final class GemFill {
         result.addProperty("status","dimension_unavailable");return result;
     }
 
+    static boolean careerCrate(RandomizableContainerBlockEntity box){
+        return "crate".equals(EngineerLoot.kind(box.getClass().getName(),
+                Objects.toString(ForgeRegistries.BLOCKS.getKey(box.getBlockState().getBlock()),"")));
+    }
+
     // Called after all global modifiers, while the unsplit output still has object identity.
     public static void before(Container container,LootTable table,long seed,LootContext ctx,List<ItemStack> generated) {
-        if(!(container instanceof RandomizableContainerBlockEntity box) || box.isRemoved()
+        if(!(container instanceof RandomizableContainerBlockEntity box)
                 || !(box.getLevel() instanceof ServerLevel level) || ctx.getLevel()!=level
                 || !level.getServer().isSameThread()
                 || !TechSupplies.DIMENSION.equals(level.dimension().location().toString()))return;
         var id=table.getLootTableId();
-        if(id==null
-                || !(GemBudget.eligible("dungeons_arise:shiraz_palace",id.toString())
+        if(id==null)return;
+        boolean career=EngineerLoot.ROOT.equals(id.toString());
+        if(career){
+            if(!careerCrate(box))return;
+        }else if(!(GemBudget.eligible("dungeons_arise:shiraz_palace",id.toString())
                     || GemBudget.eligible("dungeons_arise:bandit_towers",id.toString()) || TierCatalog.recognizes(id.toString()))
                 || !(box.getBlockState().is(Blocks.CHEST) || box.getBlockState().is(Blocks.TRAPPED_CHEST) || box.getBlockState().is(Blocks.BARREL)))return;
         var pos=box.getBlockPos();
-        if(!level.hasChunkAt(pos) || level.getBlockEntity(pos)!=box)return;
+        if(!level.hasChunkAt(pos))return;
+        var present=level.getBlockEntity(pos);
+        if((box.isRemoved()||present!=box) && !(career&&CrateAccess.dropping(box)&&(present==null||present==box)))return;
         var saved=box.saveWithoutMetadata();
         var data=saved.getCompound("ForgeData");
         var source=data.getCompound(GemLedger.MARK);
@@ -108,7 +118,7 @@ public final class GemFill {
         var roll=((Scope)(Object)ctx).expedition$gemFill();
         // Native random_gem entries do not go through the global modifier. For these two
         // signed roots choose one affordable original stack across both paths, never re-roll.
-        boolean external=ExternalLoot.supports(portal.structureId());
+        boolean external=career||ExternalLoot.supports(portal.structureId());
         if(external) {
             roll=new GemFill();
             int available=ledger(level).available(owner);

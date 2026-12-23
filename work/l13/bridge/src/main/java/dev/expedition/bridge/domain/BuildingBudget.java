@@ -108,6 +108,7 @@ public final class BuildingBudget {
         return TABLES.has(root)?TABLES.getAsJsonObject(root):TierCatalog.table(root);
     }
     public static int weight(String table) {
+        if(EngineerLoot.ROOT.equals(table))return 1;
         return rates(table).get("priority").getAsBoolean()?3:1;
     }
 

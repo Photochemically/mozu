@@ -65,6 +65,7 @@ final class GoodsFill {
             var stack=generated.get(i);
             if(stack.isEmpty())continue;
             var offer=quote(claim.account.tier,stack,claim.account.extended);
+            if(claim.career())offer=FieldStock.career(Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),""),offer);
             if(ExternalLoot.supports(claim.account.target)) {
                 var id=Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"");
                 var tag=stack.getTag();

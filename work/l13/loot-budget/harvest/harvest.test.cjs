@@ -41,6 +41,16 @@ test('single-instance reads compare Java survey, first payment and replay withou
   const swap=report('replay');swap.buildingLoot.used[0].x++;
   assert.throws(()=>compare(c,swap),/已用箱位消失/);
 });
+test('field endowment is not an opened chest or a second harvest allowance',()=>{
+  const r=report(),l=r.buildingLoot;
+  l.field={house:'',house36:0,crates:0,opened:0,crate36:0,graves:['grave_feral'],
+    credits:3,terrain36:108,fixed36:927,total36:1035};
+  l.remaining36-=1035;l.goods36+=1035;
+  assert.equal(verify(r).ledger,'balanced');
+  assert.throws(()=>compare(report(),r),/附属物资/);
+  l.goods36+=1035;l.remaining36-=1035;
+  assert.throws(()=>verify(r));
+});
 test('unloaded, mined and missing samples never become confirmed block matches',()=>{
   for(const status of ['changed','unloaded','outside']) {
     const r=report(),inspection=r.buildingLoot.harvestInspection,s=inspection.samples[0];

@@ -143,9 +143,14 @@ public final class WdaBuildReport {
     }
 
     public void field(String job,String house,boolean resident,dev.expedition.bridge.domain.GrassSurvey.Result result,
-                      List<String> placed) {
+                      List<String> placed,boolean budgeted,List<String> unfunded,List<String> exhausted) {
         var f=new JsonObject();
         f.addProperty("edition","grass_v1");
+        f.addProperty("budgeted",budgeted);
+        if(budgeted){
+            f.add("unfunded",new Gson().toJsonTree(unfunded));
+            f.add("exhausted",new Gson().toJsonTree(exhausted));
+        }
         if(house!=null){
             f.addProperty("job",job);f.addProperty("house",house);f.addProperty("residentAdded",resident);
         }
@@ -156,6 +161,24 @@ public final class WdaBuildReport {
             f.add("placed",new Gson().toJsonTree(placed));
         }
         identity.add("field",f);
+    }
+    public void garrison(int probes,List<List<net.minecraft.core.BlockPos>> wings,List<Cell> placedFeet){
+        var data=identity.getAsJsonObject("encounterBudget");
+        data.addProperty("siteSource","grass_v1");
+        data.addProperty("fieldProbes",probes);
+        var groups=new JsonArray();
+        for(var sites:wings){
+            var group=new JsonObject();
+            group.addProperty("available",sites.size());
+            var feet=new JsonArray();
+            for(var p:sites)if(placedFeet.contains(new Cell(p.getX(),p.getY(),p.getZ()))){
+                var xyz=new JsonArray();xyz.add(p.getX());xyz.add(p.getY());xyz.add(p.getZ());
+                feet.add(xyz);
+            }
+            group.add("placed",feet);
+            groups.add(group);
+        }
+        data.add("fieldWings",groups);
     }
     public void explicitSites(int sectors,List<Cell> placedFeet) {
         var data=identity.getAsJsonObject("encounterBudget");

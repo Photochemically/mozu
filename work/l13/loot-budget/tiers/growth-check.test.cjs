@@ -20,6 +20,16 @@ function sample(i=2) {
       access,used,gemCap:54,gemDebits:0,supply36:0,cap36:12960,goods36:cost,remaining36:12960-cost,
       growth:i===1?0:1,growthFloor,pendingSites:0}};
 }
+test('whole grave debit remains separate from the delivered growth award across reload',()=>{
+  const d=sample(),l=d.buildingLoot;
+  l.field={house:'',house36:0,crates:0,opened:0,crate36:0,graves:['grave_feral'],
+    credits:3,terrain36:108,fixed36:927,total36:1035};
+  l.remaining36-=1035;l.goods36+=1035;
+  assert.equal(inspect(d).debit36,792);
+  repeat(d,structuredClone(d));
+  l.field.fixed36++;
+  assert.throws(()=>inspect(d));
+});
 test('full catalog uses both original tables and extended accounts',()=>{
   const choices=Object.keys(tiers.targets);
   assert.equal(choices.length,25);

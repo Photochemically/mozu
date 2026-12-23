@@ -55,6 +55,28 @@ final class GemLedger extends SavedData {
         private long gateSeed;
         private Usage limits,paid=Usage.ZERO;
         private MaterialReceipt materials;
+        private FieldStock field;
+        private int crates;
+        void beginField(PortalRecord portal){
+            if(sealed || field!=null || !rules.settlement() || !TechClaim.matches(portal,target,PortalRecord.Phase.GENERATING)
+                    || !portal.id().equals(id) || portal.seed()!=gateSeed || portal.effectiveTier()!=tier
+                    || portal.destination().nativePocketId()!=pocket || portal.selection().field().isEmpty())
+                throw new IllegalArgumentException("Invalid field owner");
+            field=new FieldStock(target,tier,portal.selection().hasHouse()
+                    ?FieldTemplates.house(portal.selection().field(),gateSeed).id():"",gateSeed);
+        }
+        boolean fieldReady(){return field!=null&&!field.empty();}
+        private int reserved36(){return bonusPoints*BuildingBudget.UNIT+(field==null?0:field.house36());}
+        boolean permits(String grave){
+            if(sealed||field==null)return false;
+            int gates=materials==null?gates(Set.of()):mask;
+            return field.permits(grave,materials==null?Usage.ZERO:materials.debit(),bonusPoints*BuildingBudget.UNIT,
+                    BuildingBudget.limits(units(),tier,gates));
+        }
+        void memorial(String grave){
+            if(!permits(grave))throw new IllegalStateException("Cannot fund field memorial");
+            field.record(grave);
+        }
         private boolean sealed;
         private GrowthFloor floor;
         void enableFloor() {
@@ -90,10 +112,12 @@ final class GemLedger extends SavedData {
         private boolean matches(PortalRecord portal,Site site,PortalRecord.Phase phase) {
             return TechClaim.matches(portal,target,phase) && portal.id().equals(id)
                     && portal.destination().nativePocketId()==pocket && portal.effectiveTier()==tier
+                    && (field==null||field.matches(portal))
                     && portal.destination().bounds().contains(site.x(),site.y(),site.z());
         }
 
         private boolean eligible(String table) {
+            if(EngineerLoot.ROOT.equals(table))return field!=null && crates<field.crates();
             return extended?TierCatalog.eligible(target,table):GemBudget.eligible(target,table);
         }
         // Supply pilots overlap only fixed-size targets. Never stamp an unfunded award.
@@ -103,15 +127,17 @@ final class GemLedger extends SavedData {
             if(!extended || sealed || materials!=null || e==null || e.bonus!=null || !e.table.equals(site.table())
                     || !TechSupplies.eligible(target,e.table))return false;
             int points=TierCatalog.bonus(bonus,tier);
-            if((bonusPoints+points)*BuildingBudget.UNIT>TierCatalog.units(target,tier,count()))return false;
+            if(reserved36()+points*BuildingBudget.UNIT>units())return false;
             e.bonus=bonus;
             bonusPoints+=points;
             return true;
         }
         boolean stamp(PortalRecord portal,Site site,long seed,CompoundTag data) {
-            if(sealed || materials!=null || data.contains(MARK) || !matches(portal,site,PortalRecord.Phase.GENERATING)
+            boolean career=EngineerLoot.ROOT.equals(site.table());
+            if(sealed || (materials!=null&&!career) || data.contains(MARK) || !matches(portal,site,PortalRecord.Phase.GENERATING)
                     || !eligible(site.table())
                     || entries.putIfAbsent(new Position(site),new Entry(site.table(),seed))!=null)return false;
+            if(career)crates++;
             var mark=new CompoundTag();
             mark.putUUID("Portal",id);mark.putInt("Pocket",pocket);
             mark.putInt("X",site.x());mark.putInt("Y",site.y());mark.putInt("Z",site.z());
@@ -129,9 +155,10 @@ final class GemLedger extends SavedData {
         int totalUnits(){return limits==null?0:limits.units();}
         int remainingUnits(){return limits==null?0:limits.units()-paid.units()-(spent+bonusPoints)*BuildingBudget.UNIT;}
         int remaining(){return limits==null?cap-spent:Math.min(cap-spent,remainingUnits()/BuildingBudget.UNIT);}
-        private int units(){return extended?TierCatalog.units(target,tier,Math.max(1,count())):GemBudget.units(target,tier);}
+        private int units(){return extended?TierCatalog.units(target,tier,Math.max(1,count()-crates)):GemBudget.units(target,tier);}
         private int gates(Set<Group> physical) {
-            return BuildingBudget.gates(entries.values().stream().map(e->e.table).sorted().toList(),tier,gateSeed,physical);
+            return BuildingBudget.gates(entries.values().stream().map(e->e.table)
+                    .filter(table->!EngineerLoot.ROOT.equals(table)).sorted().toList(),tier,gateSeed,physical);
         }
         MaterialReceipt prepare(PortalRecord portal,StructureMaterials.Rules policy,
                                 Collection<StructureMaterials.Source> blocks,List<MaterialReceipt.Evidence> observations) {
@@ -162,7 +189,7 @@ final class GemLedger extends SavedData {
             var groups=policy.settle()?DisplayRewards.groups(observations):EnumSet.noneOf(Group.class);
             if(policy.settle() && blocks.stream().anyMatch(s->s.kind().apex()))groups.add(Group.APEX);
             mask=gates(groups);
-            int reserved=bonusPoints*BuildingBudget.UNIT;
+            int reserved=reserved36();
             materials=MaterialReceipt.allocate(policy,blocks,observations,tier,BuildingBudget.limits(units(),tier,mask),
                     reserved,observations.stream().anyMatch(e->e.entity()!=null),input,id->{
                         var p=net.minecraft.core.BlockPos.of(id);
@@ -189,6 +216,10 @@ final class GemLedger extends SavedData {
                     paid=materials.debit();
                     if(!paid.fits(limits) || remainingUnits()<0)throw new IllegalArgumentException("Invalid structure debit");
                 }
+                if(field!=null){
+                    field.validate(crates,paid,bonusPoints*BuildingBudget.UNIT,limits);
+                    paid=paid.plus(field.debit());
+                }
                 if(floor!=null&&floor.charged())limits=GrowthFloor.allowOne(limits);
                 for(var e:entries.values()) {
                     if(!e.goods.fits(limits))throw new IllegalArgumentException("Invalid site usage");
@@ -203,7 +234,7 @@ final class GemLedger extends SavedData {
     }
 
     boolean register(Account a) {
-        if(a.sealed || (a.count()==0 && a.materials==null) || accounts.containsKey(a.id))return false;
+        if(a.sealed || (a.count()==0 && a.materials==null&&!a.fieldReady()) || accounts.containsKey(a.id))return false;
         a.seal(false);
         accounts.put(a.id,a);
         setDirty();
@@ -269,6 +300,7 @@ final class GemLedger extends SavedData {
             }
         }
         boolean settlesGoods(){return account.rules.settlement();}
+        boolean career(){return EngineerLoot.ROOT.equals(entry.table);}
         Plan hold(List<Line> lines) {return hold(lines,0);}
         Plan hold(List<Line> lines,int restricted) {
             if(closed || reserved || !settlesGoods())throw new IllegalStateException("Invalid goods reservation");
@@ -400,7 +432,8 @@ final class GemLedger extends SavedData {
         var a=accounts.get(portal.id());
         if(a==null) {out.addProperty("status","unregistered");return out;}
         if(!TechClaim.matches(portal,a.target,PortalRecord.Phase.READY)
-                || portal.destination().nativePocketId()!=a.pocket || a.tier!=portal.effectiveTier()) {
+                || portal.destination().nativePocketId()!=a.pocket || a.tier!=portal.effectiveTier()
+                || a.field!=null&&!a.field.matches(portal)) {
             out.addProperty("status","mismatch");return out;
         }
         out.addProperty("status","registered");
@@ -413,6 +446,14 @@ final class GemLedger extends SavedData {
         }
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         if(a.initial!=null)out.add("initial",a.initial.snapshot());
+        if(a.field!=null){
+            int opened=0,charged=0;
+            for(var e:a.entries.values())if(EngineerLoot.ROOT.equals(e.table)&&e.used){
+                opened++;
+                charged+=e.goods.units()+e.cost*BuildingBudget.UNIT;
+            }
+            out.add("field",a.field.snapshot(opened,charged));
+        }
         out.addProperty("gemCap",a.cap);out.addProperty("gemDebits",a.spent);
         if(a.rules.settlement()) {
             int structure=a.materials==null?0:a.materials.debit().units();
@@ -465,8 +506,10 @@ final class GemLedger extends SavedData {
         boolean extended=accounts.values().stream().anyMatch(a->a.extended);
         int mode=accounts.values().stream().filter(a->a.materials!=null).mapToInt(a->a.materials.mode()).max().orElse(0);
         int armed=(int)accounts.values().stream().filter(a->a.floor!=null).count();
-        root.putInt("Version",armed>0?8:mode>0?mode+1:extended?3:shared?2:1);
-        if(armed>0) {
+        int fields=(int)accounts.values().stream().filter(a->a.field!=null).count();
+        root.putInt("Version",fields>0?9:armed>0?8:mode>0?mode+1:extended?3:shared?2:1);
+        if(fields>0)root.putInt("FieldCount",fields);
+        if(armed>0 || fields>0) {
             root.putInt("GrowthCount",armed);
             root.putInt("GrowthOrder",growthOrder);
             root.putInt("GrowthCredit",growthCredit);
@@ -480,6 +523,7 @@ final class GemLedger extends SavedData {
             if(a.extended || a.materials!=null)n.putInt("Total36",a.limits.units());
             if(a.floor!=null)n.put("Growth",a.floor.save());
             if(a.initial!=null)n.put("InitialV1",a.initial.save());
+            if(a.field!=null)n.put("FieldV1",a.field.save());
             if(a.materials!=null)n.put("Materials",a.materials.save());
             if(a.rules.settlement())n.putInt("Gates",a.mask);
             var sites=new ListTag();
@@ -514,7 +558,10 @@ final class GemLedger extends SavedData {
         int version=integer(root,"Version");
         var sequence=new TreeMap<Integer,GrowthFloor>();
         int armed=0;
-        if(version<1 || version>8||version<8&&(root.contains("GrowthOrder")||root.contains("GrowthCredit")||root.contains("GrowthCount")))throw new IllegalArgumentException("Unsupported gem ledger");
+        int fields=0;
+        if(version<1 || version>9 || (version==9)!=root.contains("FieldCount")
+                || version<8&&(root.contains("GrowthOrder")||root.contains("GrowthCredit")||root.contains("GrowthCount")))
+            throw new IllegalArgumentException("Unsupported gem ledger");
         for(Tag tag:list(root,"Accounts")) {
             var n=(CompoundTag)tag;
             int mode=version==1?0:integer(n,"Mode");
@@ -525,9 +572,14 @@ final class GemLedger extends SavedData {
                     n.getString("Target"),new GemBudget.Rules(integer(n,"Share"),mode>0));
             if(mode<3 && a.extended!=(mode==2))throw new IllegalArgumentException("Wrong catalog");
             if(n.contains("InitialV1"))a.endow(SiteEndowment.load(n.getCompound("InitialV1")));
+            if(n.contains("FieldV1")){
+                if(version!=9||mode==0||ExternalLoot.supports(a.target))throw new IllegalArgumentException("Unexpected field profile");
+                a.field=FieldStock.load(a.target,a.tier,n.getCompound("FieldV1"));
+                fields++;
+            }
             if(mode>0)a.mask=integer(n,"Gates");
             if(n.contains("Growth")) {
-                if(version!=8||!a.rules.settlement())throw new IllegalArgumentException("Unexpected growth profile");
+                if(version<8||!a.rules.settlement())throw new IllegalArgumentException("Unexpected growth profile");
                 a.floor=GrowthFloor.load(n.getCompound("Growth"),a.tier);
                 armed++;
                 if(a.floor.order()>0&&sequence.putIfAbsent(a.floor.order(),a.floor)!=null)
@@ -556,6 +608,10 @@ final class GemLedger extends SavedData {
                         || !a.eligible(e.table) || a.entries.putIfAbsent(pos,e)!=null
                         || (e.cost!=0 && (!e.used || GemBudget.decide(a.tier,Integer.MAX_VALUE,e.cost)!=Decision.HOLD)))
                     throw new IllegalArgumentException("Invalid gem source");
+                if(EngineerLoot.ROOT.equals(e.table)){
+                    if(e.peer!=null)throw new IllegalArgumentException("Paired career crate");
+                    a.crates++;
+                }
                 if(s.contains("Bonus") || s.contains("BonusCount")) {
                     var site=new Site(pos.x,pos.y,pos.z,e.table);
                     if(!s.contains("Bonus",Tag.TAG_STRING) || !a.fund(new TechSupplies.Award(site,
@@ -577,24 +633,25 @@ final class GemLedger extends SavedData {
             }
             if(mode>=3) {
                 a.materials=MaterialReceipt.load(n.getCompound("Materials"),a.tier,
-                        BuildingBudget.limits(a.units(),a.tier,a.mask),a.bonusPoints*BuildingBudget.UNIT);
+                        BuildingBudget.limits(a.units(),a.tier,a.mask),a.reserved36());
                 a.materials.validateTarget(a.target);
                 if(a.materials.harvest()!=null)a.materials.harvest().validate(a::free);
                 if(a.materials.mode()!=mode)throw new IllegalArgumentException("Wrong display mode");
             }
-            if((a.count()==0 && a.materials==null) || ledger.accounts.putIfAbsent(a.id,a)!=null)
+            if((a.count()==0 && a.materials==null&&!a.fieldReady()) || ledger.accounts.putIfAbsent(a.id,a)!=null)
                 throw new IllegalArgumentException("Repeated or empty gem account");
             a.seal(true);
             if(a.spent>a.cap || (mode>=2 && integer(n,"Total36")!=a.limits.units()))
                 throw new IllegalArgumentException("Invalid account budget");
         }
-        if(version==8) {
+        if(version==9 && (fields==0||fields!=integer(root,"FieldCount")))throw new IllegalArgumentException("Missing field receipt");
+        if(version>=8) {
             for(var ticket:sequence.values()) {
                 if(ticket.order()!=++ledger.growthOrder||ticket.before()!=ledger.growthCredit)
                     throw new IllegalArgumentException("Broken growth sequence");
                 ledger.growthCredit=ticket.after();
             }
-            if(armed==0||armed!=integer(root,"GrowthCount")||ledger.growthOrder!=integer(root,"GrowthOrder")
+            if((armed==0&&version==8)||armed!=integer(root,"GrowthCount")||ledger.growthOrder!=integer(root,"GrowthOrder")
                     ||ledger.growthCredit!=integer(root,"GrowthCredit"))
                 throw new IllegalArgumentException("Incomplete growth ledger");
         }

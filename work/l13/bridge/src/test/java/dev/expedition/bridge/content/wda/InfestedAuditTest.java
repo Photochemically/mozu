@@ -117,6 +117,7 @@ class InfestedAuditTest {
             var parts=assemble(templates,r,variant);var m=new Model(parts,surface);
             checkRoofLights(parts,m);
             if(surface==IslandPlan.Surface.ROCK)LargeEncounterSitesTest.checkAssembled(m.layout,m);
+            FieldCoverage.perimeter(m.layout,m.reserved,m);
             var before=new HashMap<>(m.placed);
             for(int exits=1;exits<=4;exits++)m.survey(exits);
             assertEquals(before,m.placed);assertEquals(Y-10,m.reserved.firstFreeY());assertEquals(63,m.reserved.building().width());assertEquals(63,m.reserved.building().depth());assertEquals(128,m.reserved.building().height());

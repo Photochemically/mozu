@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {check,parse}=require('./field-check.cjs');
+const {check,parse,repeat}=require('./field-check.cjs');
 
 function pair() {
   const structure='dungeons_arise:small_prairie_house';
@@ -52,4 +52,53 @@ test('giant V checks cost, actual places, shortfall, refunds and missing leader'
   Object.assign(ledger,{placedRoles:{...roles,boss:0},usedPoints:126,refundedPoints:12,placedMembers:59,
     unplacedMembers:1,bossStatus:'planned_not_committed'});
   assert.equal(check(b,a).pending.length,2);
+});
+
+test('verified field stock and two signed crates are included once, with the same portal budget',()=>{
+  const [b,a]=pair();
+  Object.assign(b.field,{budgeted:true,unfunded:['grave_the_gentleman_frog'],exhausted:[]});
+  assert.throws(()=>check(b,a));
+  const field={house:b.field.house,credits:1,graves:b.field.placed,crates:2,opened:2,
+    house36:108,fixed36:468,terrain36:81,crate36:216,total36:873};
+  a.buildingLoot={status:'registered',tier:1,target:b.structure,field,signedSites:3,
+    used:[72,144].map(goods36=>({table:'immersiveengineering:chests/engineers_house',goods36,gemPoints:0})),
+    goods36:873,gemDebits:0,supply36:0,cap36:1080,remaining36:207};
+  assert.equal(check(b,a).field36,873);
+  a.portals[0].destination.nativePocketId=17;
+  Object.assign(a.buildingLoot,{usedSites:2,truncated:false,access:{player:1,noPlayer:1,unknown:0,
+    signedPairs:0,oneUsed:0,bothUsed:0,unpairedHalves:0,pairs:[],pairsTruncated:false,
+    pendingExamples:[{x:2,y:70,z:3,table:'dungeons_arise:chests/small_prairie_house/small_prairie_house_normal'}]}});
+  a.buildingLoot.used.forEach((r,i)=>Object.assign(r,{x:i,y:70,z:3,access:i?'player':'no_player'}));
+  assert.equal(repeat(b,a,structuredClone(a)).unchangedLedger,true);
+  const moved=structuredClone(a);
+  moved.buildingLoot.used[0].z++;
+  assert.throws(()=>repeat(b,a,moved));
+  const other=structuredClone(a);
+  other.portals[0].destination.nativePocketId++;
+  assert.throws(()=>repeat(b,a,other));
+  const duplicate=structuredClone(a);
+  duplicate.buildingLoot.used[0].x++;
+  assert.throws(()=>check(b,duplicate));
+  for(const change of [{opened:1},{crates:3},{graves:[]},{total36:0},{fixed36:467},{crate36:433}])
+    assert.throws(()=>check(b,{...a,buildingLoot:{...a.buildingLoot,field:{...field,...change}}}));
+  a.buildingLoot.remaining36-=549;
+  assert.throws(()=>check(b,a));
+});
+
+test('resident coverage rejects repeated feet, inflated counts and impossible surveys',()=>{
+  const [b,a]=pair(),p=a.portals[0];
+  p.effectiveTier=2;p.doorType='OAK';
+  p.structure=p.selection.target=b.structure='dungeons_arise:merchant_campsite';
+  b.field={edition:'grass_v1',ground:100,usable:0,chancePerTenThousand:0,planned:[],placed:[]};
+  const placed=Array.from({length:10},(_,i)=>[0,20,3*i]);
+  const ledger=b.encounterBudget={battlePoints:10,budget:10,reservedPoints:0,reinforcementWaves:0,retainedCost:1,
+    retainedHostiles:0,deducted:0,positions:10,plannedMembers:10,placedMembers:10,unplacedMembers:0,
+    plannedRoles:{melee:10},placedRoles:{melee:10},plannedMechanicPoints:0,placedMechanicPoints:0,
+    plannedPoints:10,usedPoints:10,refundedPoints:0,siteSource:'grass_v1',fieldProbes:74,
+    fieldWings:[{available:10,placed}]};
+  assert.equal(check(b,a).levels,1);
+  for(const change of [{fieldProbes:4},{fieldProbes:4097},{positions:11},{fieldWings:[]}])
+    assert.throws(()=>check({...b,encounterBudget:{...ledger,...change}},a));
+  placed[1]=[0,20,1];
+  assert.throws(()=>check(b,a));
 });

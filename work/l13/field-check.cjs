@@ -3,12 +3,99 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const {checkAccess}=require('./loot-budget/automation/access.cjs');
 const templates = new Map(fs.readFileSync(path.join(__dirname, 'bridge/src/main/resources/field-v1.tsv'), 'utf8')
   .trim().split(/\r?\n/).map(row => {
     const [id, , , , , , , tier, cost] = row.split('\t');
     return [id, { tier:+tier, cost:+cost }];
   }));
 const fauna = new Set(['grave_mike_and_rory', 'grave_nino_4416', 'grave_the_gentleman_frog']);
+const rates = new Map(fs.readFileSync(path.join(__dirname,'bridge/src/main/resources/b4/field-stock-v1.tsv'),'utf8')
+  .trim().split(/\r?\n/).map(line=>{
+    const [id,terrain,total,growth,apex,artifact,gear,loose,potential,books,secondary]=line.split('\t');
+    return [id,{terrain:+terrain,total:+total,growth:+growth,apex:+apex,artifact:+artifact,
+      gear:+gear,loose:+loose,potential:+potential,books:+books,secondary:+secondary}];
+  }));
+const rules=require('./bridge/src/main/resources/b4/settlement-v1.json');
+const careerRoot='immersiveengineering:chests/engineers_house';
+function fieldFixed(ledger){
+  if(!Object.hasOwn(ledger,'field'))return 0;
+  const s=ledger.field,tier=ledger.tier,t=tier-1;
+  assert.ok(count(tier)>=1&&tier<=5 && typeof s.house==='string');
+  if(s.house)assert.ok(tier===1 && templates.get(s.house)?.tier===0 &&
+    ['dungeons_arise:small_prairie_house','dungeons_arise:merchant_campsite','dungeons_arise:monastery'].includes(ledger.target));
+  assert.equal(s.crates,s.house?2:0);
+  assert.equal(s.house36,s.house?108:0);
+  assert.ok(count(s.opened)<=s.crates && s.crates<=count(ledger.signedSites));
+  assert.ok(Array.isArray(s.graves)&&s.graves.length<=3&&new Set(s.graves).size===s.graves.length);
+  assert.ok(s.graves.every(id=>rates.has(id)&&templates.get(id).tier<=tier&&(tier===1||!fauna.has(id))));
+  const sum=fn=>s.graves.reduce((n,id)=>n+fn(id),0);
+  assert.equal(s.credits,sum(id=>templates.get(id).cost));
+  assert.ok(s.credits<=[1,2,4,6,8][t]);
+  for(const [group,caps] of Object.entries(rules.pieces))assert.ok(sum(id=>rates.get(id)[group])<=caps[t]);
+  assert.ok(sum(id=>rates.get(id).loose)<=rules.looseDiamondUnits[t]);
+  assert.ok(sum(id=>rates.get(id).potential)<=rules.diamondWithSalvage[t]);
+  assert.equal(s.terrain36,sum(id=>rates.get(id).terrain));
+  assert.equal(count(s.fixed36)+s.terrain36,sum(id=>rates.get(id).total));
+  const base=s.house36+s.fixed36+s.terrain36;
+  assert.equal(s.total36,base+count(s.crate36));
+  assert.ok((base-s.house36)*4<=3*(count(ledger.cap36)-count(ledger.structure36??0)-count(ledger.supply36)-s.house36));
+  if(!ledger.truncated){
+    const crates=ledger.used.filter(row=>row.table===careerRoot);
+    assert.equal(crates.length,s.opened);
+    assert.equal(crates.reduce((n,row)=>n+count(row.goods36)+36*count(row.gemPoints),0),s.crate36);
+  }
+  return base;
+}
+function budget(f,ledger,tier,target,summary){
+  assert.ok(Array.isArray(f.unfunded) && Array.isArray(f.exhausted));
+  for(const list of [f.unfunded,f.exhausted]){
+    assert.equal(list.length,new Set(list).size);
+    assert.ok(list.every(id=>rates.has(id)&&!f.placed.includes(id)));
+  }
+  assert.ok(f.unfunded.every(id=>!f.planned.includes(id)) && f.exhausted.every(id=>f.planned.includes(id)));
+  if(!f.house && !f.placed.length && !ledger?.field)return;
+  assert.ok(ledger?.status==='registered' && ledger.tier===tier && ledger.target===target);
+  const s=ledger.field;
+  assert.equal(s?.house,f.house??'');
+  assert.deepEqual(s.graves,f.placed);
+  const fixed=fieldFixed(ledger);
+  if(!ledger.truncated){
+    checkAccess(ledger);
+    assert.equal(ledger.used.reduce((n,row)=>n+count(row.goods36),0)+fixed,ledger.goods36);
+    assert.equal(ledger.used.reduce((n,row)=>n+count(row.gemPoints),0),ledger.gemDebits);
+  }else summary.pending.push('箱位明细截断，待独立核对职业房木箱');
+  assert.equal(count(ledger.cap36),count(ledger.goods36)+36*count(ledger.gemDebits)
+    +count(ledger.structure36??0)+count(ledger.supply36)+count(ledger.remaining36));
+  assert.ok(s.total36<=ledger.goods36+36*ledger.gemDebits);
+  summary.field36=s.total36;
+  summary.opened=s.opened;
+  if(s.opened<s.crates)summary.pending.push('尚有职业房木箱未开');
+  if(ledger.pendingSites)summary.pending.push('有未完成结算的箱位');
+}
+function coverage(b,summary){
+  assert.ok(Array.isArray(b.fieldWings)&&count(b.fieldProbes)<=4096);
+  let available=0,wings=0;
+  const feet=[];
+  for(const w of b.fieldWings){
+    available+=count(w.available);
+    assert.ok(Array.isArray(w.placed)&&w.placed.length<=w.available && w.available<=24);
+    if(w.placed.length)wings++;
+    for(const xyz of w.placed){
+      assert.ok(Array.isArray(xyz)&&xyz.length===3&&xyz.every(Number.isSafeInteger));
+      assert.ok(feet.every(q=>xyz.reduce((s,x,i)=>s+(x-q[i])**2,0)>=9));
+      feet.push(xyz);
+    }
+  }
+  assert.ok(available<=b.fieldProbes);
+  assert.equal(available,b.positions);
+  assert.equal(feet.length,b.placedMembers);
+  summary.wings=wings;
+  summary.levels=new Set(feet.map(p=>p[1])).size;
+  summary.missingPositions=Math.max(0,summary.target-summary.retained-b.positions);
+  summary.failedPlacement=b.unplacedMembers;
+  if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
+}
 const groups = [
   // Maps, tier, total points, ranks (melee, ranged, mobile, elite, boss), boss cost
   [['merchant_campsite'], 2, 10, [10,0,0,0,0], 0],
@@ -64,7 +151,13 @@ function check(r, a) {
     }
     assert.ok(price<=[0,1,2,4,6,8][tier]);
     assert.deepEqual(f.placed,f.planned.filter(id=>f.placed.includes(id)));
-    if(f.placed.length!==f.planned.length) pending.push('计划墓地有未落地项，查占位日志');
+    if(f.budgeted!==undefined){
+      assert.equal(typeof f.budgeted,'boolean');
+      summary.budgeted=f.budgeted;
+    }
+    if(f.budgeted)budget(f,a.buildingLoot,tier,r.structure,summary);
+    else if(a.buildingLoot?.field)assert.fail('附属预算标记与账本不一致');
+    if(f.placed.length+(f.exhausted?.length??0)!==f.planned.length)pending.push('计划墓地有未落地项，查占位日志');
     summary.chance=f.chancePerTenThousand/10000;
     summary.graves=f.placed;
   }
@@ -98,14 +191,38 @@ function check(r, a) {
     summary.target=caps.reduce((a,b)=>a+b,0);
     summary.retained=b.retainedHostiles;
     summary.placed=b.placedMembers;
+    if(f?.budgeted!==undefined || b.fieldWings!==undefined)assert.equal(b.siteSource,'grass_v1');
+    if(b.siteSource==='grass_v1')coverage(b,summary);
     assert.ok(summary.placed<=Math.max(0,summary.target-summary.retained));
     if (summary.placed+summary.retained!==summary.target) pending.push('实际人数偏离目标，核对原怪和安全站位');
     if (boss && (b.bossStatus!=='placed'||b.placedRoles.boss!==1)) pending.push('首领未确认落位');
   } else assert.ok(summary.house, '仅适用于本批 18 扇验收门');
   return summary;
 }
-module.exports={check,parse};
+// Two snapshots across a reload with no new openings. Ignore clocks, player positions and live AI.
+function repeat(build,before,after){
+  const left=check(build,before),right=check(build,after);
+  assert.equal(left.portal,right.portal);
+  assert.equal(left.tier,right.tier);
+  const destination=before.portals[0].destination;
+  assert.ok(Number.isSafeInteger(destination.nativePocketId)&&destination.nativePocketId>=0);
+  assert.equal(after.portals[0].destination.nativePocketId,destination.nativePocketId);
+  const a=before.buildingLoot,b=after.buildingLoot;
+  assert.ok(build.field?.budgeted&&a?.field&&b?.field,'需要启用分级预算的两份附属账本');
+  for(const ledger of [a,b]){
+    assert.ok(ledger.truncated===false&&ledger.access,'需要完整箱位明细');
+    assert.equal(ledger.field.opened,ledger.field.crates,'先打开两只木箱，再做重载对照');
+    assert.ok(ledger.field.crates||ledger.field.graves.length,'没有职业房或已放置的墓地');
+    assert.equal(ledger.pendingSites??0,0);
+  }
+  for(const key of ['field','mode','signedSites','usedSites','used','access','cap36','goods36','supply36',
+      'structure36','gemCap','gemDebits','remaining36','growthFloor'])
+    assert.deepEqual(a[key],b[key],'重载后账本发生变化 '+key);
+  return {...right,unchangedLedger:true};
+}
+module.exports={check,parse,fieldFixed,careerRoot,repeat};
 if(require.main===module){
-  assert.equal(process.argv.length,4,'node field-check.cjs wda-build-*.json state-*.json');
-  console.log(JSON.stringify(check(...process.argv.slice(2).map(f=>parse(fs.readFileSync(f,'utf8')))),null,2));
+  assert.ok([4,5].includes(process.argv.length),'node field-check.cjs wda-build-*.json state-*.json [state-after-reload.json]');
+  const inspect=process.argv.length===5?repeat:check;
+  console.log(JSON.stringify(inspect(...process.argv.slice(2).map(f=>parse(fs.readFileSync(f,'utf8')))),null,2));
 }

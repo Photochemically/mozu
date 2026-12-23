@@ -4,7 +4,7 @@
 
 ## 下一开发项
 
-1. [新版樱花门与驻军](work/l13/FIELD_EDITION.md)已接入离线候选，未安装。先核对职业房木箱、墓地原装物资、挖掘产物和 B4 整栋预算的衔接，保留物品原貌。再扩展其他有实际室外草地的地图，复核高层塔楼安全站位不足、分区唤醒和首领落位。保持攻血倍率不变。下轮低频合测从 `field_engineer`、`field_monastery_3`、`field_shiraz_palace_5` 选样，保留终态生成报告和同实例快照，运行 [field-check](work/l13/field-check.cjs)。五职业交易、原件完整性、实际驻军人数及重载另验。当前不启动游戏。
+1. [附属预算与大型驻军](PROGRESS.md#field-budget-20261223)已离线验证，未安装。先复核整墓硬上限与 3 座暂不可支付模板、设备和腐土拆取估值，继续核对交易、追加奖励与跨层唤醒。保留完整原件和现有攻血。下一轮[低频合测](work/l13/FIELD_EDITION.md#下轮低频合测)在建门前启用分级试验包，选 `field_engineer` 试手开与自动取物、重载前后对账，选 `field_shiraz_palace_5` 和收容所或神殿复核实际落位、精英、首领和激活。保留同实例生成报告与快照，用 [field-check](work/l13/field-check.cjs) 核验。当前不启动游戏。
 2. [第二批外部候选与首次收益](PROGRESS.md#sites-v2-20261223)已离线验证，未安装。后续处理猎犬丘的刷怪笼身份、居民重载与低阶安全，再处理瞭望塔的楼层通路、笼与预装物资。黑暗塔、地狱南瓜涉及首领和召唤链，需独立校验低级变体。上述四张图的七个自然来源仍保留。[10 个 WDA 来源](work/l13/EXTERNAL_STRUCTURES.md#wda-usage)先按地面、空中、水域和地下环境核对模板及收益。原版、LC 和小农场保留，三处 WDA 功能建筑、职业房与完整墓地按新版分流。
 3. 后续合测用 [扩展对照门](work/l13/ACCEPTANCE_FIXTURES.md#sites-v1)抽测 `site_caravan_4`、`site_main_2` 和 `site_firewell_3`。预先核对分级包，首次进入、开完原箱、重载再开各导出一次，执行 [site-loot-check](work/l13/site-loot-check.cjs)。另看小丑有效强化数、展示框与机关、暗箱可达和三处 WDA 工作站认领与补货。按[分流对照](work/l13/EXTERNAL_STRUCTURES.md#同种子复现)用新建的同种子 `mozu_survival` 隔离副本复查[第二处楼顶线索](work/l12/README.md#skyline-test)。比较结构引用、实际屋面、选址结果及对应口袋的加载和战利品。旧区块保留原建筑与安全拒绝。避免用删除注册、跳过安全检查或强放门解决冲突。新生成布局可能变化，原坐标不保证仍有八层楼。
 4. [B4 分级和成长试验](work/l13/loot-budget/CLOSEOUT.md)另用新实例。外部首开验收只需分级包，成长保底另验。此次营地未启用对应数据包，隔离客户端预检缺钢织星线注册及贴图。下轮合测前按清单复核并准备，保留本次原箱对照。

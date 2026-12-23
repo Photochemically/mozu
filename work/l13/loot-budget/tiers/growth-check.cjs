@@ -2,6 +2,7 @@
 // Inspect one specified instance. A memory snapshot can never certify item pickup.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {checkAccess}=require('../automation/access.cjs');
+const {fieldFixed}=require('../../field-check.cjs');
 const catalog=require('../../bridge/src/main/resources/b4/tiers-v1.json');
 const base=require('../../bridge/src/main/resources/b4/settlement-v1.json');
 const item='kubejs:expedition_steelwoven_fiber';
@@ -33,7 +34,7 @@ function inspect(doc) {
   const spec=scope(l.target,l.tier,l.signedSites);
   assert.equal(l.mode,spec.mode);assert.equal(l.cap36,spec.cap);
   assert.equal(l.gemDebits,l.used.reduce((a,r)=>a+n(r.gemPoints),0));n(l.gemDebits,n(l.gemCap));
-  assert.equal(l.goods36,l.used.reduce((a,r)=>a+n(r.goods36),0));
+  assert.equal(l.goods36,l.used.reduce((a,r)=>a+n(r.goods36),fieldFixed(l)));
   assert.equal(n(l.goods36)+n(l.structure36??0)+n(l.supply36)+36*l.gemDebits+n(l.remaining36),spec.cap);
   assert.equal(l.pendingSites,0,'存在未确认原箱或补给');
   for(const r of l.used) {
@@ -76,7 +77,7 @@ function repeat(a,b) {
   const first=inspect(a),second=inspect(b);
   assert.deepEqual(first,second);
   assert(!first.requiresReview&&first.order>0,'没有可复验的已完成回执');
-  for(const key of ['target','mode','signedSites','usedSites','used','growthFloor','goods36','remaining36','structure36','gemDebits','supply36'])
+  for(const key of ['target','mode','signedSites','usedSites','used','field','growthFloor','goods36','remaining36','structure36','gemDebits','supply36'])
     assert.deepEqual(a.buildingLoot[key],b.buildingLoot[key],key);
   assert.equal(portal(a).destination.nativePocketId,portal(b).destination.nativePocketId);
   return second;

@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import dev.expedition.bridge.domain.InteriorRoom;
 
 /** Bounded flood on the same level as a reviewed anchor. Never search through a solid wall. */
 final class FieldPositions {
@@ -13,26 +14,39 @@ final class FieldPositions {
         final Queue<BlockPos> queue=new ArrayDeque<>();
         final Set<BlockPos> seen=new HashSet<>();
         final List<BlockPos> sites=new ArrayList<>();
-        Wing(List<BlockPos> positions){
+        final List<BlockPos> visited=new ArrayList<>();
+        final InteriorRoom room;
+        Wing(List<BlockPos> positions,InteriorRoom room){
+            this.room=room;
             roots=positions;
             for(var p:positions)offer(p);
         }
         void offer(BlockPos p){
-            if(seen.add(p))queue.add(p);
+            if(seen.add(p)&&(room==null||LargeEncounterSites.roomSpace(room,p)))queue.add(p);
         }
     }
     private final List<Wing> wings=new ArrayList<>();
     private final List<BlockPos> accepted=new ArrayList<>();
-    private final int maxPerWing;
+    private int maxPerWing;
+    private final int target;
     private final Map<BlockPos,Boolean> safe=new HashMap<>();
     private int turn;
     FieldPositions(List<LargeEncounterSites.Sector> groups,List<BlockPos> residents,int count){
-        for(var group:groups)wings.add(new Wing(group.feet()));
-        if(groups.isEmpty())for(var p:residents.stream().distinct().sorted().limit(32).toList()){
+        this(groups,residents,count,null);
+    }
+    FieldPositions(List<LargeEncounterSites.Sector> groups,List<BlockPos> residents,int count,PlagueLayout asylum){
+        target=count;
+        for(var group:groups){
+            var owner=asylum==null?null:asylum.rooms().stream().skip(1)
+                    .filter(room->group.feet().stream().allMatch(p->LargeEncounterSites.roomSpace(room,p)))
+                    .findFirst().orElseThrow();
+            wings.add(new Wing(group.feet(),owner));
+        }
+        if(asylum==null&&groups.isEmpty())for(var p:residents.stream().distinct().sorted().limit(32).toList()){
             // The original villager itself may have stood on a path block with fractional footing.
             var origins=new ArrayList<BlockPos>();origins.add(p);
             for(var d:DIRECTIONS)origins.add(p.relative(d));
-            wings.add(new Wing(origins));
+            wings.add(new Wing(origins,null));
         }
         maxPerWing=wings.isEmpty()?0:Math.min(24,Math.max(4,(count+wings.size()-1)/wings.size()+4));
     }
@@ -44,9 +58,18 @@ final class FieldPositions {
                 var w=wings.get(turn++%wings.size());
                 if(!w.queue.isEmpty() && w.sites.size()<maxPerWing){selected=w;break;}
             }
-            if(selected==null||safe.size()>=4096)return true;
+            if(safe.size()>=4096)return finish();
+            if(selected==null){
+                // A short or sealed wing can yield its unused capacity, never its reserved cells.
+                if(accepted.size()<target && maxPerWing<24 && wings.stream().anyMatch(w->!w.queue.isEmpty())){
+                    maxPerWing=Math.min(24,maxPerWing+4);
+                    continue;
+                }
+                return finish();
+            }
             var p=selected.queue.remove();
             if(safe.computeIfAbsent(p,clear::test)){
+                if(selected.room!=null)selected.visited.add(p);
                 if(accepted.stream().noneMatch(q->p.distSqr(q)<9)){
                     accepted.add(p);selected.sites.add(p);
                 }
@@ -59,6 +82,33 @@ final class FieldPositions {
         }
         return wings.isEmpty();
     }
+    // In tight rooms a centre-first pick can block four safe corners. Repack only already
+    // inspected cells. No extra world reads and no transfer through a passage or a wall.
+    private boolean finish(){
+        for(var wing:wings){
+            if(accepted.size()>=target)break;
+            if(wing.room==null || wing.visited.size()<=wing.sites.size())continue;
+            accepted.removeAll(wing.sites);
+            var order=Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getZ);
+            for(var direction:List.of(order,order.reversed())){
+                wing.visited.sort(direction);
+                var packed=new ArrayList<BlockPos>();
+                for(var p:wing.visited){
+                    if(packed.size()>=maxPerWing)break;
+                    if(packed.stream().noneMatch(q->q.distSqr(p)<9) && accepted.stream().noneMatch(q->q.distSqr(p)<9))
+                        packed.add(p);
+                }
+                if(packed.size()>wing.sites.size()){
+                    wing.sites.clear();
+                    wing.sites.addAll(packed);
+                }
+            }
+            accepted.addAll(wing.sites);
+        }
+        return true;
+    }
+    int probes(){return safe.size();}
+    List<List<BlockPos>> surveyed(){return wings.stream().map(w->List.copyOf(w.sites)).toList();}
     List<LargeEncounterSites.Sector> sectors(){
         var result=new ArrayList<LargeEncounterSites.Sector>();
         // Round-robin across wings first. Heavy roles go to distinct clusters before ordinary guards.

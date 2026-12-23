@@ -168,7 +168,7 @@ class LargeEncounterSitesTest {
         }
     }
 
-    private static boolean clear(WdaTemplateFixture.Terrain model,BlockPos p) {
+    static boolean clear(WdaTemplateFixture.Terrain model,BlockPos p) {
         return LargeEncounterSites.clearFootprint(p,(cell,floor,body)->{
             var key=new Cell(cell.getX(),cell.getY(),cell.getZ());
             var state=model.placed.get(key);
@@ -222,6 +222,7 @@ class LargeEncounterSitesTest {
     }
 
     static void checkAsylum(PlagueLayout layout,WdaTemplateFixture.Terrain model,List<PortalRecord.Site> doors) {
+        FieldCoverage.run(PlagueLayout.TARGET,null,layout,doors,p->clear(model,p));
         var areas=LargeEncounterSites.forPlague(layout,doors,p->clear(model,p));
         assertEquals(areas,LargeEncounterSites.forPlague(layout,doors,p->clear(model,p)));
         assertEquals(4,areas.size(),"asylum room coverage");

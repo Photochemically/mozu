@@ -61,6 +61,7 @@ class HindAuditTest {
         var templates=templates("ceryneian_hind");var rows=new ArrayList<Map<String,Object>>();
         for(var r:Rotation.values())for(var surface:List.of(IslandPlan.Surface.GRASS,IslandPlan.Surface.ROCK))for(int ground:new int[]{Y,Y+32}){
             var parts=assemble(templates,r,ground);var m=new Model(parts,surface,ground);var before=new HashMap<>(m.placed);
+            FieldCoverage.perimeter(m.layout,m.reserved,m);
             for(int exits=1;exits<=4;exits++)m.survey(exits);
             assertEquals(before,m.placed);assertEquals(4523,m.layout.features().size());assertEquals(4523*4,m.featureChecks);
             assertEquals(144,Math.max(m.reserved.building().width(),m.reserved.building().depth()));

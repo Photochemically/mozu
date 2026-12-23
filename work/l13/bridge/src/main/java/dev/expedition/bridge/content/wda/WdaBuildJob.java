@@ -109,7 +109,7 @@ final class WdaBuildJob {
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
         budgetConfig=selection.encounter();
         annex=!selection.field().isEmpty() && plan.island().surface()==IslandPlan.Surface.GRASS
-                ?new FieldAnnex(world,portal,plan):null;
+                ?new FieldAnnex(world,portal,plan,supplies==null?null:supplies.fieldAccount()):null;
         explicitSites=budgetConfig!=null && spec.encounterSites().configured();
         lateEncounters=plan.plague()!=null || explicitSites || ExternalSiteBatch.candidate(spec) || fieldSquad();
         if(budgetConfig!=null) {
@@ -181,6 +181,7 @@ final class WdaBuildJob {
             report.encounter(budgetConfig,encounterPlan,keptHostiles,encounterPositions,
                     placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false,(a,b)->false) : placedPlan);
             if(explicitSites)report.explicitSites(portal.selection().content().encounterSites().sectors().size(),placedFeet);
+            if(fieldSquad()&&fieldPositions!=null)report.garrison(fieldPositions.probes(),fieldPositions.surveyed(),placedFeet);
             placedPlan=null;
             encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
         }
@@ -456,9 +457,9 @@ final class WdaBuildJob {
                     if(annex!=null&&!annex.step(doors,started,budgetNanos))return;
                     if(fieldSquad()){
                         if(fieldPositions==null){
-                            var seeds=plan.plague()!=null?LargeEncounterSites.forPlague(plan.plague(),doors,this::clearSite)
+                            var seeds=plan.plague()!=null?LargeEncounterSites.forPlague(plan.plague(),doors,this::clearSite,12)
                                     :LargeEncounterSites.forLayout(plan.perimeterLayout(),budgetConfig);
-                            fieldPositions=new FieldPositions(seeds,replacedSpawns,budgetConfig.garrison().ranks().size());
+                            fieldPositions=new FieldPositions(seeds,replacedSpawns,budgetConfig.garrison().ranks().size(),plan.plague());
                         }
                         if(!fieldPositions.step(started,budgetNanos,p->LargeEncounterSites.awayFromDoors(p,doors)
                                 && (annex==null||!annex.closeToFeature(p)) && clearSite(p)))return;
@@ -637,7 +638,7 @@ final class WdaBuildJob {
         // Initialize only after the whole batch succeeded. Zero attempts is an observable state.
         if(actual!=null)for(var mob:candidates)
             dev.expedition.bridge.portal.SpecialMobFamily.registerOpening(mob,portal);
-        if(explicitSites)placedFeet=candidates.stream().map(Entity::blockPosition)
+        if(explicitSites||fieldSquad())placedFeet=candidates.stream().map(Entity::blockPosition)
                 .map(q->new BoardingRouteSearch.Cell(q.getX(),q.getY(),q.getZ())).toList();
         placedPlan=actual;
         spawnedReplacements=candidates.size();

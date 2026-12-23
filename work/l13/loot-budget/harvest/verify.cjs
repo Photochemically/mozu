@@ -37,8 +37,9 @@ function addPos(set,p) {
   assert(!set.has(key),'重复位置 '+key);
   set.add(key);
 }
+const {fieldFixed,careerRoot}=require('../../field-check.cjs');
 function readCapacity(loot) {
-  const t=number(loot,'tier',5,1)-1,n=number(loot,'signedSites');
+  const t=number(loot,'tier',5,1)-1,n=number(loot,'signedSites')-(loot.field?.crates??0);
   if(loot.target==='dungeons_arise:bandit_towers'||loot.target==='dungeons_arise:shiraz_palace') {
     eq(loot.mode,'settlement','两图账本模式');
     return [30,55,90,150,240][t]*(loot.target.endsWith(':bandit_towers')?3:6)*18;
@@ -56,12 +57,12 @@ function checkFunds(loot,occupied) {
   assert(number(loot,'usedSites')<=loot.signedSites,'使用箱位超过登记数量');
   eq(loot.truncated,false,'快照箱位被截断，无法精确核验');
   assert(Array.isArray(loot.used)&&loot.used.length===loot.usedSites,'缺少已用箱位');
-  let goods=0,gems=0,pending=0,paidSupply=0,blocked=0;
+  let goods=fieldFixed(loot),gems=0,pending=0,paidSupply=0,blocked=0;
   for(const site of loot.used) {
     addPos(occupied,site);
     goods+=number(site,'goods36',cap);gems+=number(site,'gemPoints',loot.gemCap);
     if(loot.mode==='tiers') {
-      assert(catalog.targets[loot.target].roots.includes(site.table),'非本图箱表');
+      assert(catalog.targets[loot.target].roots.includes(site.table)||(loot.field?.crates===2&&site.table===careerRoot),'非本图箱表');
       eq(typeof site.finalized,'boolean','缺首开状态');eq(typeof site.supplyPaid,'boolean','缺预留状态');
       if(!site.finalized||(site.supply36&&!site.supplyPaid))pending++;
       if(site.supplyPaid)paidSupply+=number(site,'supply36',cap,1);
@@ -190,7 +191,7 @@ function verify(report) {
   assert(h&&m.receiptSchema===4&&['survey','settle'].includes(m.mode),'不是本轮调查或结算实例');
   const occupied=new Set(),cap=checkFunds(l,occupied),prior=checkPrior(m,occupied);
   const reserved=number(m,'reserved36',cap);
-  assert(reserved>=l.supply36,'预留少于当前补给');
+  assert(reserved>=l.supply36+(l.field?.house36??0),'预留少于当前补给和职业房');
   eq(m.ceiling36,Math.min(cap-reserved,Math.floor(cap*number(m,'maxPercent',50,1)/100)),'结构上限');
   const left=m.ceiling36-prior-m.display36;
   eq(h.ceiling36,Math.min(left,Math.floor(cap*number(h,'maxPercent',m.maxPercent,1)/100)),'回收上限');
@@ -219,6 +220,8 @@ function compare(before,after) {
     assert(a.target===b.target&&a.tier===b.tier&&a.mode===b.mode&&first.cap36===last.cap36
       &&first.signedSites===last.signedSites,'同一实例的目标、等级、签发或上限改变');
     assert(same(first.structureMaterials,last.structureMaterials),'同一实例的结构回执已改变');
+    for(const key of ['house','crates','house36','graves','terrain36','fixed36','credits'])
+      assert(same(first.field?.[key],last.field?.[key]),'同一实例的附属物资已改变');
     const used=new Map(last.used.map(r=>[coord(r),r]));
     for(const row of first.used) {
       const now=used.get(coord(row));

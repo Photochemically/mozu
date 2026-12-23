@@ -104,6 +104,7 @@ class ShirazAuditTest {
         var rows=new ArrayList<Map<String,Object>>();var seen=new TreeSet<String>();
         for(var r:Rotation.values())for(var surface:List.of(IslandPlan.Surface.GRASS,IslandPlan.Surface.ROCK))for(int variant=0;variant<3;variant++) {
             var parts=assemble(r,variant);var m=new Model(parts,surface);for(int exits=1;exits<=4;exits++)m.survey(exits);
+            FieldCoverage.palace(m);
             assertEquals(88,parts.size());assertEquals(9,m.writes);assertTrue(m.overrides.isEmpty());assertEquals(2286,m.layout.features().size());assertEquals(Y+16,m.island.firstFreeY());
             assertEquals(144,m.island.building().width());assertEquals(96,m.island.building().height());assertEquals(144,m.island.building().depth());assertEquals(m.layout.features().size()*4,m.checks);
             for(var p:parts)seen.add(p.t().key());rows.add(Map.of("rotation",r,"surface",surface,"variant",variant,"pieces",88,"sourceContentChecks",2286,"scaffolds",9,"groundY",m.island.firstFreeY(),"exitCounts",List.of(1,2,3,4)));

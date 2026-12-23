@@ -6,6 +6,13 @@ const test = require('node:test');
 const { createHash } = require('node:crypto');
 const { archive, readNbt } = require('./audit-lib.cjs');
 const graves = require('./farm-grave-review/farm-grave-review.json').graves.perGrave;
+const { compile,output } = require('./field-stock.cjs');
+
+test('all fixed stock and soil costs recompile from pinned originals without guessed fallback',()=>{
+  const raw=compile();
+  assert.equal(raw,fs.readFileSync(output,'utf8').replaceAll('\r\n','\n'));
+  assert.equal(raw.trim().split('\n').length,19);
+});
 
 const mods = process.env.MOZU_MODS;
 assert.ok(mods, 'Set MOZU_MODS to the read-only directory of locked mods');
@@ -64,6 +71,10 @@ test('career crate pool and fixed grave slots do not directly contain restricted
   for (const entry of pool.entries) {
     assert.equal(entry.type, 'minecraft:item');
     assert.ok(!growth.includes(entry.name));
+    const base='./bridge/src/main/resources/b4/';
+    assert.ok(require(base+'engineer-v1.json').unit36[entry.name]>0 ||
+      require(base+'settlement-v1.json').items[entry.name]?.cost>0 ||
+      require(base+'tiers-v1.json').items[entry.name]?.cost>0,entry.name);
   }
   for (const grave of graves) {
     const t = readNbt(bic.read(grave.nbtFile));

@@ -1,0 +1,266 @@
+{
+  "date": "2026-12-23",
+  "base": "312eb278bba14f29695f6c7783748ddcdf16fb77",
+  "scope": "Opt-in grass_v1 and tier pilot. Shared IE first-fill and fixed memorial debits, scoped audit, cross-floor garrison surveys and distribution.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "saveExtension": "Gem ledger version 9 when a field receipt exists. Reads versions 1-8 without retroactive debits.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183",
+  "tasks": [
+    "verifyTowerRouting",
+    "verifyTechSupplies",
+    "verifyP3Mixins",
+    "verifyCityProfile",
+    "build"
+  ],
+  "java": {
+    "classes": 277,
+    "tests": 1709,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs"
+    ],
+    "tests": 153,
+    "pass": 153,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 2943624,
+    "sha256": "f52ef6ac7ab9ca9f8200429b35c10d62e46bba6d838c75eb9a74021732bd1d13"
+  },
+  "originalResources": {
+    "houseVariants": 25,
+    "crates": 50,
+    "graves": 19,
+    "stockedChests": 37,
+    "stockedBrewingStands": 1,
+    "stockedSlots": 738,
+    "animals": 4
+  },
+  "limits": [
+    "Only verified template slots and signed first fills are priced. No retrospective or per-player awards. Trades, base building timber and post-fill injections require further review.",
+    "The active tier pilot can fund 16 of 19 templates under eligible caps. No incomplete memorials. Original templates remain unchanged.",
+    "Offline named/SRG and IE verification targets passed. Missing optional mod classes are reported by partial verification classpaths.",
+    "Positions are tested on fixture terrain with reviewed material approximations, no other mobs or actual collision boxes. No evidence of live AI, successful entity creation, route traversal or real-world distribution."
+  ],
+  "blockedWithTierPilot": [
+    "grave_mike_and_rory",
+    "grave_the_gentleman_frog",
+    "grave_tem_187"
+  ],
+  "placements": {
+    "cases": 400,
+    "meaning": "Ranges over original-template fixtures. Ranks before retained hostiles, body fit or activation. Probes exclude asylum seed search.",
+    "byMapTier": {
+      "ceryneian_hind_4": {
+        "cases": 16,
+        "target": [
+          32,
+          32
+        ],
+        "placed": [
+          32,
+          32
+        ],
+        "wings": [
+          3,
+          3
+        ],
+        "levels": [
+          1,
+          1
+        ],
+        "sites": [
+          45,
+          45
+        ],
+        "probes": [
+          475,
+          484
+        ]
+      },
+      "infested_temple_4": {
+        "cases": 24,
+        "target": [
+          32,
+          32
+        ],
+        "placed": [
+          32,
+          32
+        ],
+        "wings": [
+          12,
+          12
+        ],
+        "levels": [
+          12,
+          12
+        ],
+        "sites": [
+          84,
+          84
+        ],
+        "probes": [
+          835,
+          929
+        ]
+      },
+      "plague_asylum_4": {
+        "cases": 56,
+        "target": [
+          32,
+          32
+        ],
+        "placed": [
+          32,
+          32
+        ],
+        "wings": [
+          7,
+          7
+        ],
+        "levels": [
+          2,
+          3
+        ],
+        "sites": [
+          32,
+          38
+        ],
+        "probes": [
+          265,
+          400
+        ]
+      },
+      "shiraz_palace_3": {
+        "cases": 24,
+        "target": [
+          36,
+          36
+        ],
+        "placed": [
+          36,
+          36
+        ],
+        "wings": [
+          10,
+          10
+        ],
+        "levels": [
+          4,
+          4
+        ],
+        "sites": [
+          80,
+          80
+        ],
+        "probes": [
+          742,
+          763
+        ]
+      },
+      "shiraz_palace_5": {
+        "cases": 24,
+        "target": [
+          60,
+          60
+        ],
+        "placed": [
+          60,
+          60
+        ],
+        "wings": [
+          10,
+          10
+        ],
+        "levels": [
+          4,
+          4
+        ],
+        "sites": [
+          100,
+          100
+        ],
+        "probes": [
+          1017,
+          1055
+        ]
+      },
+      "thornborn_towers_3": {
+        "cases": 128,
+        "target": [
+          36,
+          36
+        ],
+        "placed": [
+          36,
+          36
+        ],
+        "wings": [
+          6,
+          6
+        ],
+        "levels": [
+          3,
+          3
+        ],
+        "sites": [
+          50,
+          50
+        ],
+        "probes": [
+          682,
+          696
+        ]
+      },
+      "thornborn_towers_5": {
+        "cases": 128,
+        "target": [
+          60,
+          60
+        ],
+        "placed": [
+          60,
+          60
+        ],
+        "wings": [
+          6,
+          6
+        ],
+        "levels": [
+          3,
+          3
+        ],
+        "sites": [
+          62,
+          62
+        ],
+        "probes": [
+          912,
+          912
+        ]
+      }
+    }
+  }
+}

@@ -89,6 +89,7 @@ class ThornbornAuditTest {
         var seen=new TreeSet<String>();var rows=new ArrayList<Map<String,Object>>();for(var surface:List.of(IslandPlan.Surface.GRASS,IslandPlan.Surface.ROCK))for(var r:Rotation.values())for(int v=0;v<16;v++){
             var parts=assemble(r,v);var m=new Model(parts,surface);
             if(surface==IslandPlan.Surface.ROCK)LargeEncounterSitesTest.checkAssembled(m.layout,m);
+            FieldCoverage.perimeter(m.layout,m.reserved,m);
             var original=new HashMap<>(m.placed);for(int exits=1;exits<=4;exits++)m.survey(exits);
             assertFalse(m.scaffolds.isEmpty());assertEquals(parts.stream().mapToInt(p->p.bounds().minY()).min().orElseThrow(),m.layout.groundY());
             for(var e:original.entrySet())if(!m.scaffolds.contains(e.getKey()))assertEquals(e.getValue(),m.placed.get(e.getKey()));

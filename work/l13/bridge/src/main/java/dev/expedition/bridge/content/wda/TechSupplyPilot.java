@@ -109,6 +109,7 @@ public final class TechSupplyPilot {
     private final Profiles rules;
     private final boolean monastery,supplement;
     private final GemLedger.Account gems;
+    GemLedger.Account fieldAccount(){return rules.extended()?gems:null;}
     final MaterialCapture materials;
     final SiteStock stock;
     private final Map<Long,Set<BlockPos>> gemSites=new HashMap<>();
@@ -234,7 +235,7 @@ public final class TechSupplyPilot {
         if(gems!=null) {
             if(stock!=null)stock.finish();
             boolean registered=GemFill.ledger(level).register(gems);
-            if((materials!=null || stock!=null) && !registered)throw new IllegalStateException("Duplicate structure account");
+            if((materials!=null || stock!=null || gems.fieldReady()) && !registered)throw new IllegalStateException("Duplicate structure account");
             ExpeditionBridge.LOGGER.info("Gem pilot {} tier={} sources={} cap={} registered={} settlement={} total36={} target={} reservedSupply={} available36={}",
                     portal.id(),gems.tier,gems.count(),gems.cap,registered,gems.rules.settlement(),gems.totalUnits(),
                     gems.target,gems.bonusPoints(),gems.remainingUnits());
