@@ -180,6 +180,8 @@ public final class AcceptanceFixtures {
             }
         }
         for(var door:doors){
+            result.add(new Fixture("aviary_"+door.tier,door,new DungeonCatalog.Choice(door.tier,AviarySite.spec()),256,
+                    "云端鸟舍 · "+door.tier+" 级，核对天井、廊桥、笼群、水晶与四层出口"));
             result.add(new Fixture("mining_"+door.tier,door,new DungeonCatalog.Choice(door.tier,MiningSite.spec()),256,
                     "地下矿井 · "+door.tier+" 级，核对矿轨、跨层通路、运输矿车、骨笼和整栋收益"));
             result.add(new Fixture("foundry_"+door.tier,door,new DungeonCatalog.Choice(door.tier,FoundrySite.spec()),256,

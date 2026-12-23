@@ -228,6 +228,12 @@ final class GemLedger extends SavedData {
                         throw new IllegalArgumentException("Missing external stock or conflicting settlement");
                     initial.validate(target,tier,count(),cap);
                     if(initial.foundry()!=null)foundryShares();
+                    if(AviarySite.target(target)){
+                        var boxes=new ArrayList<FoundryBudget.Chest>();
+                        entries.forEach((p,e)->boxes.add(new FoundryBudget.Chest(ticket(p),e.table,e.seed)));
+                        var shares=AviarySite.shares(tier,boxes);
+                        entries.forEach((p,e)->e.foundry=shares.get(ticket(p)));
+                    }
                     if(initial.mining()!=null&&!rootCounts().equals(initial.mining().tables()))
                         throw new IllegalArgumentException("Mine originals differ from registered tables");
                     if(DarkSite.target(target)&&!rootCounts().equals(DarkSite.ROOTS))
@@ -476,6 +482,16 @@ final class GemLedger extends SavedData {
         }
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         if(a.initial!=null)out.add("initial",a.initial.snapshot());
+        if(AviarySite.target(a.target)){
+            var bird=new JsonObject();
+            bird.addProperty("shelves",AviarySite.shelves(a.tier));
+            bird.addProperty("diamonds",a.entries.values().stream().mapToInt(e->e.foundry.diamonds()).sum());
+            bird.addProperty("fragments",a.entries.values().stream().mapToInt(e->e.foundry.fragments()).sum());
+            var tables=new JsonObject();
+            a.rootCounts().forEach(tables::addProperty);
+            bird.add("tables",tables);
+            out.add("aviary",bird);
+        }
         if(a.initial!=null&&a.initial.mining()!=null)out.add("mining",a.initial.mining().snapshot(a.tier));
         if(a.initial!=null&&a.initial.foundry()!=null){
             var forge=a.initial.foundry().snapshot(a.tier);

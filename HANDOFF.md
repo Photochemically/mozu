@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-23 [地下矿井](PROGRESS.md#mining-v7-20261223)和[铸造厂](PROGRESS.md#foundry-v6-20261223)只完成离线验证。下一项优先鸟舍。地下图[联合验收](work/l13/MINING.md#acceptance)与[接力清单](NEXT_TASK.md)已更新。
+2026-12-23 [云端鸟舍](PROGRESS.md#aviary-v8-20261223)、矿井和铸造厂完成离线验证，未安装。见[空中与地下图合测](work/l13/AVIARY.md#acceptance)及[接力清单](NEXT_TASK.md)。下一项建议先做 `heavenly_rider`。
 
 2026-12-23 [黑暗塔、地狱南瓜和铸造厂](PROGRESS.md#dark-v5-20261223)与[瞭望塔和三艘船](PROGRESS.md#fleet-v4-20261223)均未安装。后续开发见[任务清单](NEXT_TASK.md)。[隔离合测步骤](work/l13/DARK_SETTLEMENT.md#下轮低频合测)已备好。正式池与自然入口保持关闭。
 

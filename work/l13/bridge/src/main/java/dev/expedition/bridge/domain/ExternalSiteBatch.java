@@ -9,6 +9,7 @@ public final class ExternalSiteBatch {
     public static final String VERSION_2="external_sites_v2";
     public static final String VERSION_3="external_sites_v3";
     public static final String VERSION_4="external_sites_v4";
+    public static final String VERSION_8="external_sites_v8";
     public static final String VERSION_7="external_sites_v7";
     public static final String VERSION_6="external_sites_v6";
     public static final String VERSION_5="external_sites_v5";
@@ -147,6 +148,23 @@ public final class ExternalSiteBatch {
     }
     static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers,boolean hounds,boolean fleet,boolean dark) {
         return expand(base,towers,hounds,fleet,dark,false);
+    }
+    static List<DungeonSpec> withAviary(List<DungeonSpec> previous){
+        // Multiply non-X tickets by five, X by four. The fifth X takes exactly one fifth of its class.
+        var out=new ArrayList<DungeonSpec>();
+        for(var e:previous){
+            int factor=e.tierWeights().equals(MiningSite.spec().tierWeights())?4:5;
+            out.add(new DungeonSpec(e.id(),e.provider(),e.target(),e.tiers(),e.weight(),e.environment(),e.exits(),
+                    e.tierWeights().stream().map(w->Math.multiplyExact(w,factor)).toList(),e.encounters(),
+                    e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
+        }
+        out.add(AviarySite.spec());
+        for(int tier=1;tier<=5;tier++){
+            int t=tier;
+            if(out.size()!=46||out.stream().mapToInt(e->e.tierWeight(t)).sum()!=114000)
+                throw new IllegalArgumentException("Invalid aviary expansion weights");
+        }
+        return List.copyOf(out);
     }
     static List<DungeonSpec> withMine(List<DungeonSpec> previous){
         // V7: 19 small, 19 medium, 3 large, 4 huge. 228 is their least common multiple.

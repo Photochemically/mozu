@@ -55,13 +55,14 @@ final class FleetCages {
         var b=portal.destination().bounds();
         boolean dark=DarkSite.selected(portal);
         boolean mining=MiningSite.selected(portal.selection().content());
+        boolean aviary=AviarySite.selected(portal.selection().content());
         boolean foundry=FoundrySite.selected(portal.selection().content());
-        if((site==null&&!dark&&!foundry&&!mining)||!inside(b,source))return null;
+        if((site==null&&!dark&&!foundry&&!mining&&!aviary)||!inside(b,source))return null;
         boolean expected=key.equals(n.getString("Initial"))
                 || site==FleetSite.LOOKOUT && n.getBoolean("Upper") && key.equals("minecraft:vex");
         int limit=expected && portal.phase()==PortalRecord.Phase.READY && inside(b,pos)
                 && GoldPortalService.nativeIdentityMatches(level.getServer(),portal)
-                ?(mining?MiningSite.cap(portal.effectiveTier(),key):foundry?FoundrySite.cap(portal.effectiveTier(),key):dark?DarkSite.cap(portal.effectiveTier(),key):site.cap(portal.effectiveTier(),key)):0;
+                ?(aviary?AviarySite.cap(portal.effectiveTier(),key):mining?MiningSite.cap(portal.effectiveTier(),key):foundry?FoundrySite.cap(portal.effectiveTier(),key):dark?DarkSite.cap(portal.effectiveTier(),key):site.cap(portal.effectiveTier(),key)):0;
         boolean adapted=false;
         if(limit>0 && (key.equals(TowerCageSite.LOWER.entity)||dark&&key.startsWith("born_in_chaos_v1:"))){
             var link=TowerCageLedger.get(level).match(source.asLong(),marker);
@@ -72,6 +73,11 @@ final class FleetCages {
         return new CagePredicate(level,adapted?key:"",pos.getX(),pos.getY(),pos.getZ(),()->{
             if(limit<=0)return true;
             var area=new AABB(b.minX(),b.minY(),b.minZ(),b.maxX()+1d,b.maxY()+1d,b.maxZ()+1d);
+            if(aviary&&n.getBoolean("Guardian")){
+                int riders=AviarySite.cap(portal.effectiveTier(),"minecraft:guardian");
+                if(riders==0||level.getEntitiesOfClass(Mob.class,area,m->m.isAlive()&&m.getType()==EntityType.GUARDIAN
+                        &&inside(b,m.blockPosition())).size()>=riders)return true;
+            }
             return level.getEntitiesOfClass(Mob.class,area,m->m.isAlive() && m.getType()==type
                     && inside(b,m.blockPosition())).size()>=limit;
         },true);

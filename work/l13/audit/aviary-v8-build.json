@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-23",
+  "base": "59bb4d6081c30ac1c2b5db8b3ca674024b2a948e",
+  "scope": "Opt-in external_sites_v8 WDA aviary, guarded galleries, seven stops, four exits, cage limits, signed tiered stock and 37 shared containers.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "saveExtension": "Uses existing InitialV1 and signed site records. Keep the block-only aviary_obsidian registration with worlds containing this structure.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release",
+  "tasks": [
+    "verifyTowerRouting",
+    "verifyTechSupplies",
+    "verifyP3Mixins",
+    "verifyCityProfile",
+    "build",
+    "verifyCageMixins"
+  ],
+  "java": {
+    "classes": 286,
+    "tests": 1769,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cageMixins": {
+    "named": {
+      "targets": 4,
+      "links": 10
+    },
+    "srg": {
+      "targets": 9,
+      "links": 19
+    }
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs"
+    ],
+    "tests": 214,
+    "pass": 214,
+    "failed": 0,
+    "skipped": 0,
+    "verification": "208 existing checks plus 6 aviary tests. The aviary suite was rerun after the painting anchor and per-table quota checks."
+  },
+  "jar": {
+    "bytes": 3129430,
+    "sha256": "e46c501587a50ca264cbe75dff4135ac846aebf4a9d916b55fdcebdb657cd5b3"
+  },
+  "offlineChecks": {
+    "candidateCount": 46,
+    "weightedSitesPerTier": 114000,
+    "mapsBySize": [
+      19,
+      19,
+      3,
+      5
+    ],
+    "aviaryGates": 5,
+    "fixtureSeed": 20261104,
+    "templates": 32,
+    "originalPools": 3,
+    "pinnedResources": 39,
+    "nativeMain": 27,
+    "cages": 36,
+    "rotations": 4,
+    "landingHeights": [
+      9,
+      26,
+      36,
+      56,
+      70,
+      82,
+      93
+    ],
+    "exitHeights": [
+      9,
+      36,
+      56,
+      93
+    ],
+    "contacts": 20,
+    "originalTemplateTotals": {
+      "chests": 17,
+      "barrels": 20,
+      "bookshelves": 1572,
+      "obsidian": 955,
+      "crystalRecords": 15,
+      "distinctCrystals": 13,
+      "paintings": 16,
+      "stands": 8,
+      "turtles": 1
+    },
+    "buildingPointsByTier": [
+      90,
+      165,
+      270,
+      450,
+      720
+    ],
+    "prepaidPoints": [
+      58,
+      64,
+      70,
+      76,
+      82
+    ],
+    "diamondQuota": [
+      0,
+      0,
+      3,
+      6,
+      9
+    ],
+    "fragmentQuota": [
+      0,
+      0,
+      1,
+      2,
+      5
+    ]
+  },
+  "pending": [
+    "Real native jigsaw generation, construction cost, fluid and hanging entity stability across chunk seams",
+    "Survival traversal of shaft, platform connections and return gates, original cliff hazards",
+    "Cage spawns and guardian passengers, crystal effects, loot fills, shared replay and reload checks"
+  ]
+}

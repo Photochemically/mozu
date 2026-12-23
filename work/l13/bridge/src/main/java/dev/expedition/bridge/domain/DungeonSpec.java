@@ -114,6 +114,12 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         }
         if(provider==Provider.WDA && (!target.startsWith("dungeons_arise:") || environment==null || exits<1 || exits>4))
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
+        if(AviarySite.target(target)||AviarySite.ID.equals(id)){
+            if(!AviarySite.target(target)||!AviarySite.ID.equals(id)||provider!=Provider.WDA
+                    ||!AviarySite.ENV.equals(environment)||exits!=4||!tiers.equals(Set.of(1,2,3,4,5))
+                    ||!encounters.isEmpty()||!encounterReplacements.isEmpty()||!encounterBudget.isEmpty())
+                throw new IllegalArgumentException("Invalid aviary layout");
+        }
         if(MiningSite.target(target)||MiningSite.ID.equals(id)){
             if(!MiningSite.target(target)||!MiningSite.ID.equals(id)||provider!=Provider.WDA
                     ||!MiningSite.ENV.equals(environment)||exits!=3||!tiers.equals(Set.of(1,2,3,4,5))

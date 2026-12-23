@@ -36,6 +36,11 @@ record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry,Min
                 throw new IllegalArgumentException("Inconsistent foundry stock");
             return;
         }
+        if(AviarySite.target(target)){
+            if(count!=37||stock36!=AviarySite.stock36(tier)||!frames.isEmpty())
+                throw new IllegalArgumentException("Invalid aviary stock");
+            return;
+        }
         if(DarkSite.target(target)){
             if(count!=9||stock36!=DarkSite.stock36(tier)||!frames.isEmpty())
                 throw new IllegalArgumentException("Invalid tower stock");

@@ -90,6 +90,7 @@ public final class WdaBuildReport {
         identity.addProperty("plannedPieceCount",pieces);identity.add("buildingBounds",new Gson().toJsonTree(building));
         identity.add("reservedBounds",new Gson().toJsonTree(reserved));
     }
+    public void aviary(JsonObject data){identity.add("aviary",data);}
     public void mining(JsonObject data){identity.add("mining",data);}
     public void foundry(JsonObject data,String rotation,dev.expedition.bridge.domain.BoardingRouteSearch.Cell foot,
                         int upper,int lower,java.util.List<dev.expedition.bridge.domain.PortalRecord.Site> exits){

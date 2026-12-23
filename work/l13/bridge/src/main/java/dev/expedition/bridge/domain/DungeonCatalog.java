@@ -67,7 +67,8 @@ public final class DungeonCatalog {
         if(!fields&&!edition.isEmpty())throw new IllegalArgumentException("Unknown field edition");
         this.enabled=enabled;
         this.externalSites=version!=null;
-        boolean mining=ExternalSiteBatch.VERSION_7.equals(version);
+        boolean aviary=ExternalSiteBatch.VERSION_8.equals(version);
+        boolean mining=aviary||ExternalSiteBatch.VERSION_7.equals(version);
         boolean foundry=mining||ExternalSiteBatch.VERSION_6.equals(version);
         this.dark=foundry||ExternalSiteBatch.VERSION_5.equals(version);
         this.fleet=dark||ExternalSiteBatch.VERSION_4.equals(version);
@@ -79,7 +80,9 @@ public final class DungeonCatalog {
         if(baseline.stream().anyMatch(entry->entry.provider()==DungeonSpec.Provider.BIC || entry.provider()==DungeonSpec.Provider.APOTHEOSIS))
             throw new IllegalArgumentException("External pilot must stay out of the selectable dungeon catalog");
         var expanded=externalSites?ExternalSiteBatch.expand(baseline,towers,hounds,fleet,dark,foundry):baseline;
-        this.entries=(mining?ExternalSiteBatch.withMine(expanded):expanded).stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
+        if(mining)expanded=ExternalSiteBatch.withMine(expanded);
+        if(aviary)expanded=ExternalSiteBatch.withAviary(expanded);
+        this.entries=expanded.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
         wdaTargets=this.entries.stream().filter(e->e.provider()==DungeonSpec.Provider.WDA)
                 .map(DungeonSpec::target).collect(java.util.stream.Collectors.toUnmodifiableSet());
         this.unstableWeights=List.copyOf(unstableWeights);

@@ -130,10 +130,10 @@ public final class TechSupplyPilot {
         this.materials=stock==null && gems!=null && rules.materials()!=null?new MaterialCapture(rules.materials(),portal.structureId()):null;
     }
 
-    static void requireUnderground(net.minecraft.server.MinecraftServer server,String target) {
+    static void requireTierStock(net.minecraft.server.MinecraftServer server,String target) {
         var profile=active;
         if(profile==null||!profile.extended()||!profile.tracksGems(target))
-            throw new IllegalStateException("Underground pocket requires the tier settlement pilot before reservation");
+            throw new IllegalStateException("This structure requires the tier settlement pilot before reservation");
         try{DevelopmentWorldGate.require(server.getWorldPath(LevelResource.ROOT));}
         catch(IOException ex){throw new java.io.UncheckedIOException(ex);}
     }

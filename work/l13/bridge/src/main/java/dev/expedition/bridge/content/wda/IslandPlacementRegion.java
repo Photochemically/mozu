@@ -23,6 +23,8 @@ final class IslandPlacementRegion extends WorldGenRegion {
     private final boolean voidTerrain;
     private final Consumer<Entity> afterAdded;
     private final Predicate<Entity> entityFilter;
+    private AviaryRun aviary;
+    void aviary(AviaryRun run){aviary=run;}
     private boolean mineTracks;
     void mineTracks(){mineTracks=true;}
     private TechSupplyPilot supplies;
@@ -55,7 +57,9 @@ final class IslandPlacementRegion extends WorldGenRegion {
     }
     @Override public boolean setBlock(BlockPos pos,BlockState state,int flags,int recursion) {
         if(mineTracks)state=MineRails.convert(state);
-        if(!ensureCanWrite(pos) || !target.setBlock(pos,state,flags,recursion))return false;
+        if(!ensureCanWrite(pos))return false;
+        if(aviary!=null)state=aviary.convert(pos,state);
+        if(!target.setBlock(pos,state,flags,recursion))return false;
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,state.getBlock());
         if(supplies!=null && supplies.stock!=null && (state.is(net.minecraft.world.level.block.Blocks.BREWING_STAND)
                 || state.is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST)))supplies.placed(pos);
@@ -76,8 +80,13 @@ final class IslandPlacementRegion extends WorldGenRegion {
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,null);
         return true;
     }
+    private boolean entityInClip(Entity entity){
+        if(aviary!=null && entity instanceof net.minecraft.world.entity.decoration.Painting painting)
+            return ensureCanWrite(aviary.anchor(painting));
+        return ensureCanWrite(entity.blockPosition());
+    }
     @Override public boolean addFreshEntity(Entity entity) {
-        if(!ensureCanWrite(entity.blockPosition()))return false;
+        if(!entityInClip(entity))return false;
         if(entityFilter!=null && !entityFilter.test(entity)){entity.discard();return true;}
         if(supplies!=null && supplies.materials!=null && supplies.materials.defer(entity,afterAdded))return true;
         if(!target.addFreshEntity(entity))return false;
@@ -86,7 +95,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
         return true;
     }
     @Override public void addFreshEntityWithPassengers(Entity entity) {
-        if(!ensureCanWrite(entity.blockPosition()))throw new IllegalStateException("Template entity outside placement chunk");
+        if(!entityInClip(entity))throw new IllegalStateException("Template entity outside placement chunk");
         // Passengers may cross a chunk edge with their vehicle; do not silently drop those riders.
         entity.getSelfAndPassengers().forEach(part->{
             var p=part.blockPosition();

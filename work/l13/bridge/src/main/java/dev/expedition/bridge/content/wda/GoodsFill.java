@@ -74,7 +74,9 @@ final class GoodsFill {
                 var tag=stack.getTag();
                 var affix=tag==null?null:tag.getCompound("affix_data");
                 String rarity=affix!=null&&affix.contains("rarity")?affix.getString("rarity"):null;
-                if(!id.equals("apotheosis:gem"))offer=balance!=null
+                if(!id.equals("apotheosis:gem"))offer=dev.expedition.bridge.domain.AviarySite.target(claim.account.target)
+                        ?dev.expedition.bridge.domain.AviarySite.price(claim.account.tier,id,rarity,offer)
+                        :balance!=null
                         ?FoundrySite.price(claim.account.tier,id,rarity,offer)
                         :dev.expedition.bridge.domain.MiningSite.target(claim.account.target)
                         ?dev.expedition.bridge.domain.MiningSite.price(claim.account.tier,id,rarity,offer)
