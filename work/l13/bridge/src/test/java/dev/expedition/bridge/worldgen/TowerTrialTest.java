@@ -140,10 +140,10 @@ class TowerTrialTest {
 
     @Test void wdaSamplesAreDistinctFromTowerDenialsAndExpireWithTheSession() {
         var trial=redirect();
-        for(int i=0;i<26;i++)trial.observeWda("merchant_campsite",i,-i,false);
-        trial.observeWda("illager_fort",9,1,true);
+        for(int i=0;i<26;i++)trial.observeWda("merchant_campsite",i,-i,false,false);
+        trial.observeWda("illager_fort",9,1,true,false);
         trial.expire();
-        trial.observeWda("merchant_campsite",9,1,false);
+        trial.observeWda("merchant_campsite",9,1,false,true);
         var rows=trial.snapshot().getAsJsonObject("wda");
         var camp=rows.getAsJsonObject("dungeons_arise:merchant_campsite");
         assertTrue(camp.get("functionalExemption").getAsBoolean());
@@ -152,8 +152,22 @@ class TowerTrialTest {
         assertEquals(TowerTrial.HISTORY,camp.getAsJsonArray("lastStartChunks").size());
         assertEquals(1,rows.getAsJsonObject("dungeons_arise:illager_fort").get("suppressedStarts").getAsInt());
         var old=new TowerTrial(TowerTrial.Mode.OBSERVE,Set.of());
-        old.observeWda("merchant_campsite",0,0,false);
+        old.observeWda("merchant_campsite",0,0,false,false);
         assertFalse(old.snapshot().has("wda"));
+    }
+
+    @Test void fieldDrawsKeepThePolicyAtTheTimeOfTheRoll(){
+        var trial=redirect();
+        for(String name:List.of("merchant_campsite","monastery","greenwood_pub")){
+            trial.observeWda(name,3,7,true,true);
+            var row=trial.snapshot().getAsJsonObject("wda").getAsJsonObject("dungeons_arise:"+name);
+            assertEquals(1,row.get("fieldStarts").getAsInt());
+            assertFalse(row.get("functionalExemption").getAsBoolean());
+            trial.observeWda(name,-2,8,false,false);
+            var mixed=trial.snapshot().getAsJsonObject("wda").getAsJsonObject("dungeons_arise:"+name);
+            assertEquals(1,mixed.get("fieldStarts").getAsInt());
+            assertEquals(2,mixed.get("validStarts").getAsInt());
+        }
     }
 
     @Test void concurrentChunksKeepBoundedSamplesAndExactCounts() throws Exception {

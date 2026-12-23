@@ -45,9 +45,14 @@ function check(report, id, home, here) {
   assert.ok(Array.isArray(recent) && recent.length === Math.min(n, 16) && recent.every(pair))
   let redirect
   if (wda) {
-    const exempt = ['greenwood_pub','merchant_campsite','monastery'].includes(id.split(':')[1])
+    const fields = row.fieldStarts ?? 0
+    assert.ok(integer(fields) && fields >= 0 && fields <= n)
+    if (fields && fields !== n) return pending('同一来源混有新旧目录，需独立会话复核')
+    const functional = ['greenwood_pub','merchant_campsite','monastery'].includes(id.split(':')[1])
+    const exempt = functional && !fields
     assert.equal(row.functionalExemption, exempt, 'WDA 功能豁免与实际清单不一致')
     if (exempt) assert.equal(denied,0,'功能建筑遭到拦截')
+    if (functional && fields && denied !== n) return pending('新版目录下仍有功能建筑未分流，核对候选及实际起点')
     if (denied && denied !== n) return pending('同一来源混有多种结果，需独立会话复核')
     redirect = denied > 0
   } else {

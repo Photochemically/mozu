@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-23",
+  "base": "10ccce582b64b51088f65c28c7e92daad1c7ab2c",
+  "scope": "Opt-in grass_v1. Cherry profession annex, intact memorials by free outdoor grass coverage, gated village and start routing, encounter formations, diagnostics and fixtures.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "saveExtension": "Selection.FieldV1 on applicable new choices. Missing field keeps the legacy version. Staged mobs use expedition_field_waiting_v1.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183",
+  "tasks": [
+    "verifyTowerRouting",
+    "verifyTechSupplies",
+    "verifyP3Mixins",
+    "verifyCityProfile",
+    "build"
+  ],
+  "java": {
+    "classes": 276,
+    "tests": 1700,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs"
+    ],
+    "tests": 130,
+    "pass": 130,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 2927930,
+    "sha256": "1119b13422945e8165b79ecafcc555812bc4096b501d9e0c4ab8ccf66912f7c7"
+  },
+  "originalResources": {
+    "houseVariants": 25,
+    "crates": 50,
+    "graves": 19,
+    "stockedChests": 37,
+    "stockedBrewingStands": 1,
+    "stockedSlots": 738,
+    "animals": 4
+  },
+  "fixtures": {
+    "careers": 5,
+    "garrisonTierMapPairs": 13,
+    "seedsPerPair": 256,
+    "cherrySeeds": 4096
+  },
+  "limits": [
+    "No production switches, installation or gameplay. Template and Mixin checks cannot establish travel, staffing or survival in game.",
+    "Memorials only on eligible WDA grass islands. No new B4 account for annexes. Actual stock, POI claims, mob activation, refunds and first-open delivery need isolated verification."
+  ]
+}

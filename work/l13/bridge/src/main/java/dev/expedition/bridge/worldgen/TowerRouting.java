@@ -74,10 +74,10 @@ public final class TowerRouting {
 
     public static boolean active(){return !sessions.isEmpty();}
 
-    public static void observeWda(ServerLevel level,ResourceLocation id,ChunkPos chunk,boolean consumed) {
+    public static void observeWda(ServerLevel level,ResourceLocation id,ChunkPos chunk,boolean consumed,boolean fields) {
         if(level.dimension()!=Level.OVERWORLD || !"dungeons_arise".equals(id.getNamespace()))return;
         var trial=trial(level.getServer());
-        if(trial!=null)trial.observeWda(id.getPath(),chunk.x,chunk.z,consumed);
+        if(trial!=null)trial.observeWda(id.getPath(),chunk.x,chunk.z,consumed,fields);
     }
 
     public static boolean beforeWrite(ServerLevel level,ResourceLocation id,ChunkPos chunk) {

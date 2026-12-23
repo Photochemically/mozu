@@ -19,6 +19,7 @@ public final class PortalNbt {
         if(record.machineOrigin()!=null)tag.put("MachineOrigin",site(record.machineOrigin()));
         if(record.selection()!=null) {
             var s=new CompoundTag();s.putInt("Tier",record.selection().tier());s.putString("Id",record.selection().content().id());
+            if(!record.selection().field().isEmpty())s.putString("FieldV1",record.selection().field());
             s.putString("Snapshot",DungeonSpecJson.write(record.selection().content()).toString());
             if(record.selection().snapshot()!=null)s.putString("Mechanics",record.selection().snapshot().snapshot().toString());
             tag.put("Selection",s);
@@ -144,9 +145,13 @@ public final class PortalNbt {
         if(tag.contains("BossDropPermit"))record.restoreBossDropPermit(tag.getString("BossDropPermit"));
         if(tag.contains("MachineOrigin",Tag.TAG_COMPOUND))record.restoreMachineOrigin(readSite(tag.getCompound("MachineOrigin")));
         if(tag.contains("Selection",Tag.TAG_COMPOUND)) {
-            var s=tag.getCompound("Selection");record.restoreSelection(new DungeonCatalog.Choice(s.getInt("Tier"),
+            var s=tag.getCompound("Selection");
+            if(s.contains("FieldV1")&&(!s.contains("FieldV1",Tag.TAG_STRING)||s.getString("FieldV1").isEmpty()))
+                throw new IllegalArgumentException("Invalid field selection marker");
+            record.restoreSelection(new DungeonCatalog.Choice(s.getInt("Tier"),
                     DungeonSpecJson.readSnapshot(s.getString("Id"),JsonParser.parseString(s.getString("Snapshot")).getAsJsonObject()),
-                    s.contains("Mechanics",Tag.TAG_STRING) ? MechanicRegistry.read(JsonParser.parseString(s.getString("Mechanics")).getAsJsonObject()) : null));
+                    s.contains("Mechanics",Tag.TAG_STRING) ? MechanicRegistry.read(JsonParser.parseString(s.getString("Mechanics")).getAsJsonObject()) : null,
+                    s.getString("FieldV1")));
         }
         if(tag.contains("SpecialFamilies")) {
             if(!(tag.get("SpecialFamilies") instanceof ListTag rows) || rows.getElementType()!=Tag.TAG_COMPOUND)

@@ -21,7 +21,7 @@ test('WDA release separates natural membership from registered maps',()=>{
   for(const e of entries)assert.ok(e.weight>0 && catalog.structures.some(s=>s.id===e.structure))
 })
 
-test('functional buildings retain the original draws, and unadapted structures have no replacement ticket',()=>{
+test('legacy keeps three functional draws, grass_v1 routes all adapted natural WDA starts',()=>{
   const fs=require('node:fs')
   const dir=path.join(__dirname,'../bridge/src/main/resources/data/expedition_bridge/expedition_dungeons')
   const targets=new Set(fs.readdirSync(dir).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(fs.readFileSync(path.join(dir,f),'utf8')))
@@ -32,6 +32,7 @@ test('functional buildings retain the original draws, and unadapted structures h
   assert.equal(major.reduce((sum,s)=>sum+s.weight,0),41)
   assert.deepEqual(exempt.map(id=>major.find(s=>s.structure===id).weight),[2,3,1])
   assert.equal(entries.filter(e=>!exempt.includes(e.structure)&&targets.has(e.structure)).length,24)
+  assert.equal(entries.filter(e=>targets.has(e.structure)).length,27)
   assert.deepEqual(entries.filter(e=>!targets.has(e.structure)).map(e=>e.structure.split(':')[1]).sort(),
     ['aviary','foundry','heavenly_challenger','heavenly_conqueror','heavenly_rider','illager_corsair',
       'illager_galley','keep_kayra','mining_system','undead_pirate_ship'])

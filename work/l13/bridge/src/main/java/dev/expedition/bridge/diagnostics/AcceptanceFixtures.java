@@ -177,7 +177,18 @@ public final class AcceptanceFixtures {
                         "扩展候选对照 · "+spec.target()+" · "+door.tier+" 级，核对居民、分区与战斗预算"));
             }
         }
+        for(String job:FieldEdition.JOBS)result.add(field("small_prairie_house",doors.get(0),job,"field_"+job));
+        for(String name:List.of("merchant_campsite","monastery","greenwood_pub","infested_temple","plague_asylum",
+                "ceryneian_hind","shiraz_palace","thornborn_towers"))
+            for(var door:doors)if(FieldGarrison.forMap("dungeons_arise:"+name,door.tier)!=null)
+                result.add(field(name,door,FieldEdition.VERSION,"field_"+name+"_"+door.tier));
         return List.copyOf(result);
+    }
+    private static Fixture field(String name,NaturalEntryPlan.Type type,String field,String id){
+        var spec=wdaCatalogEntry(id,type,type.tier,name,"").choice().content();
+        var choice=new DungeonCatalog.Choice(type.tier,spec,null,field).pin(BUNDLED);
+        String purpose=choice.hasHouse()?"樱花职业房 · "+field:"分区驻军 · "+name+" · "+type.tier+" 级";
+        return new Fixture(id,type,choice,name.equals("infested_temple")||name.equals("thornborn_towers")?512:256,purpose);
     }
     private static final List<Fixture> SITE_CASES=siteCases();
     public static List<Fixture> withSiteCases(){

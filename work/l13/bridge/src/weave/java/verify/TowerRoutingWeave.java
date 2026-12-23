@@ -22,6 +22,21 @@ final class TowerRoutingWeave {
             }
         if(captures!=1)throw new AssertionError("Level capture count "+captures);
         var generator=transform(provider,tx,env,BASE+"chunk.ChunkGenerator");
+        var single=transform(provider,tx,env,BASE+"levelgen.structure.pools.SinglePoolElement");
+        if(!single.interfaces.contains("dev/expedition/bridge/worldgen/CareerPiece"))
+            throw new AssertionError("Missing IE template capture");
+        int pieces=0;
+        for(var m:single.methods)if(m.name.equals("<init>"))for(var i:m.instructions)
+            if(i instanceof MethodInsnNode call && call.name.contains("expedition$"))pieces++;
+        if(pieces!=1)throw new AssertionError("IE key capture count "+pieces);
+        var placer=transform(provider,tx,env,BASE+"levelgen.structure.pools.JigsawPlacement$Placer");
+        int intercepted=0;
+        for(var m:placer.methods)if(m.name.equals(named?"tryPlacingChildren":"m_227264_")){
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(placer.name,m);
+            for(var i:m.instructions)if(i instanceof MethodInsnNode call &&
+                    call.name.endsWith(named?"expedition$shuffleNamed":"expedition$shuffleSrg"))intercepted++;
+        }
+        if(intercepted!=2)throw new AssertionError("Expected primary and fallback village draws, got "+intercepted);
         var target=named?"tryGenerateStructure":"m_223104_";
         int links=0,sites=0,delayed=0,consumed=0;
         for(var m:generator.methods) {

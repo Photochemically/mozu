@@ -53,7 +53,11 @@ public final class EncounterBudget {
     /** budget is the opening ceiling after reserving all waves. Legacy entries have no reserve. */
     public record Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
                          List<String> mechanics,Integer mechanicNoneWeight,int sizeBonus,int reinforcementWaves,
-                         List<String> openingRoles) {
+                         List<String> openingRoles,FieldGarrison garrison) {
+        public Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
+                      List<String> mechanics,Integer mechanicNoneWeight,int sizeBonus,int reinforcementWaves,List<String> openingRoles) {
+            this(budget,roles,retainedCost,leadRole,mechanics,mechanicNoneWeight,sizeBonus,reinforcementWaves,openingRoles,null);
+        }
         public Config(int budget,Map<String,Role> roles,int retainedCost,String leadRole,
                       List<String> mechanics,Integer mechanicNoneWeight,int sizeBonus,int reinforcementWaves) {
             this(budget,roles,retainedCost,leadRole,mechanics,mechanicNoneWeight,sizeBonus,reinforcementWaves,List.of());
@@ -304,7 +308,7 @@ public final class EncounterBudget {
         var ranks=EncounterScale.formation(cfg);
         int reserved=0,required=0;
         if(!ranks.isEmpty()) {
-            positionCount=Math.min(positionCount,Math.max(0,ranks.size()+1-keptHostileThreats));
+            positionCount=Math.min(positionCount,Math.max(0,ranks.size()+(cfg.garrison()==null?1:0)-keptHostileThreats));
             var needed=new HashMap<String,Integer>();
             for(String name:ranks) {
                 Role role=cfg.role(name);

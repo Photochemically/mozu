@@ -28,6 +28,11 @@ public abstract class NaturalStructureMixin {
         if(level!=null && key.isPresent()) {
             var id=key.get().location();
             var dimension=level.dimension().location().toString();
+            if(DungeonCatalogLoader.current().fields() && dev.expedition.bridge.domain.FieldTemplates.grave(
+                    dimension,id.getNamespace(),id.getPath())) {
+                result.setReturnValue(false);
+                return;
+            }
             if(!NaturalGenerationRules.deferred(dimension,id.getNamespace())
                     && NaturalGenerationRules.suppress(true,dimension,id.getNamespace(),id.getPath()))result.setReturnValue(false);
         }
@@ -52,10 +57,10 @@ public abstract class NaturalStructureMixin {
         // Only consume a *valid*, catalogued overworld WDA draw, without installing a start.
         var dimension=level.dimension().location().toString();
         if(NaturalGenerationRules.deferred(dimension,id.getNamespace())) {
-            boolean consumed=NaturalGenerationRules.consumeValidDraw(natural,dimension,id.getNamespace(),id.getPath(),
-                    DungeonCatalogLoader.current());
+            var catalog=DungeonCatalogLoader.current();
+            boolean consumed=NaturalGenerationRules.consumeValidDraw(natural,dimension,id.getNamespace(),id.getPath(),catalog);
             if(consumed)result.setReturnValue(true);
-            if(TowerRouting.active())TowerRouting.observeWda(level,id,pos,consumed);
+            if(TowerRouting.active())TowerRouting.observeWda(level,id,pos,consumed,natural&&catalog.fields());
         } else if(TowerRouting.active() && TowerRouting.beforeWrite(level,id,pos))result.setReturnValue(false);
     }
 

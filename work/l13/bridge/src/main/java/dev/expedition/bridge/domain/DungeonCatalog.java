@@ -4,15 +4,22 @@ import java.util.*;
 
 /** Deterministic weighted choice; resource iteration order cannot change a seeded selection. */
 public final class DungeonCatalog {
-    public record Choice(int tier,DungeonSpec content,MechanicRegistry snapshot) {
+    public record Choice(int tier,DungeonSpec content,MechanicRegistry snapshot,String field) {
+        public Choice(int tier,DungeonSpec content,MechanicRegistry snapshot){this(tier,content,snapshot,"");}
+        public boolean hasHouse(){return FieldEdition.JOBS.contains(field);}
+        public EncounterBudget.Config encounter(){
+            var group=field.isEmpty()?null:FieldGarrison.forMap(content.target(),tier);
+            return group==null?EncounterBudget.configFor(content,tier):group.config(content.target());
+        }
         public Choice(int tier,DungeonSpec content){this(tier,content,null);}
         /** Older unbuilt choices acquire a registry exactly once before allocation. */
         public Choice pin(MechanicRegistry registry) {
-            var cfg=content.encounterBudget().get(tier);
+            var cfg=encounter();
             if(snapshot!=null || cfg==null || cfg.mechanics().isEmpty())return this;
-            return new Choice(tier,content,Objects.requireNonNull(registry));
+            return new Choice(tier,content,Objects.requireNonNull(registry),field);
         }
         public Choice {
+            FieldEdition.validate(field,content,tier);
             if(tier<1 || tier>5 || !content.tiers().contains(tier))throw new IllegalArgumentException("Content is not eligible for tier");
         }
     }
@@ -47,6 +54,14 @@ public final class DungeonCatalog {
     }
     public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
                           Map<NaturalEntryPlan.Type,List<String>> themes,MechanicRegistry mechanics,String version) {
+        this(enabled,entries,unstableWeights,respawnRoster,themes,mechanics,version,"");
+    }
+    private final boolean fields;
+    public boolean fields(){return enabled&&fields;}
+    public DungeonCatalog(boolean enabled,Collection<DungeonSpec> entries,List<Integer> unstableWeights,InstanceRespawnRoster respawnRoster,
+                          Map<NaturalEntryPlan.Type,List<String>> themes,MechanicRegistry mechanics,String version,String edition) {
+        fields=FieldEdition.VERSION.equals(edition);
+        if(!fields&&!edition.isEmpty())throw new IllegalArgumentException("Unknown field edition");
         this.enabled=enabled;
         this.externalSites=version!=null;
         this.towers=ExternalSiteBatch.VERSION_2.equals(version);
@@ -86,6 +101,11 @@ public final class DungeonCatalog {
             pools.put(type,candidates);
         });
         exclusive=Map.copyOf(pools);
+        if(fields)for(var target:FieldEdition.CHERRY) {
+            var eligible=this.entries.stream().filter(e->e.target().equals(target)).toList();
+            if(eligible.size()!=1)throw new IllegalArgumentException("Expected one field candidate for "+target);
+            FieldEdition.checkCherry(eligible.get(0));
+        }
     }
     private final Set<String> wdaTargets;
     public boolean includesWda(String target){return enabled && wdaTargets.contains(target);}
@@ -110,6 +130,11 @@ public final class DungeonCatalog {
         if(!enabled || kind==PortalKind.GOLD)throw new IllegalStateException("Exploration catalog unavailable for this entrance");
         var random=new Random(seed^0x504f434b45544cL);
         int tier=fixedTier;
+        if(fields && kind==PortalKind.EXPLORATION && tier==1) {
+            var target=FieldEdition.cherryTarget(random.nextInt(100));
+            return new Choice(1,entries.stream().filter(e->e.target().equals(target)).findFirst().orElseThrow(),
+                    null,FieldEdition.job(seed)).pin(mechanics);
+        }
         if(kind==PortalKind.UNSTABLE) {
             if(unstableWeights.isEmpty())throw new IllegalStateException("Unstable tier weights have not been configured");
             tier=weighted(unstableWeights,random.nextLong(unstableWeights.stream().mapToLong(Integer::longValue).sum()))+1;
@@ -120,7 +145,8 @@ public final class DungeonCatalog {
     }
     private Choice draw(List<DungeonSpec> pool,int tier,Random random) {
         var weights=pool.stream().map(spec->spec.tierWeight(tier)).toList();
-        return new Choice(tier,pool.get(weighted(weights,random.nextLong(weights.stream().mapToLong(Integer::longValue).sum())))).pin(mechanics);
+        var chosen=pool.get(weighted(weights,random.nextLong(weights.stream().mapToLong(Integer::longValue).sum())));
+        return new Choice(tier,chosen,null,fields&&FieldEdition.supports(chosen)?FieldEdition.VERSION:"").pin(mechanics);
     }
     static int weighted(List<Integer> weights,long sample) {
         if(sample<0)throw new IllegalArgumentException("Invalid weighted sample");

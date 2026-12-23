@@ -78,6 +78,9 @@ final class WdaBuildJob {
     private EncounterBudget.Plan encounterPlan,placedPlan;
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
 
+    private final FieldAnnex annex;
+    private FieldPositions fieldPositions;
+    private boolean fieldsComplete;
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan) {
         this.world=world;this.portal=portal;this.plan=plan;island=new IslandCursor(plan.island());
         terrain=new TerrainChunkWindow(plan.island(),new TerrainChunkWindow.Access() {
@@ -104,9 +107,11 @@ final class WdaBuildJob {
         replacementRoster=EncounterPolicy.replacementRoster(spec,tier);
         if(replaceHostiles && replacementRoster.isEmpty())
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
-        budgetConfig=EncounterBudget.configFor(spec,tier);
+        budgetConfig=selection.encounter();
+        annex=!selection.field().isEmpty() && plan.island().surface()==IslandPlan.Surface.GRASS
+                ?new FieldAnnex(world,portal,plan):null;
         explicitSites=budgetConfig!=null && spec.encounterSites().configured();
-        lateEncounters=plan.plague()!=null || explicitSites || ExternalSiteBatch.candidate(spec);
+        lateEncounters=plan.plague()!=null || explicitSites || ExternalSiteBatch.candidate(spec) || fieldSquad();
         if(budgetConfig!=null) {
             EncounterPolicy.validateBudget(budgetConfig);
             if(explicitSites || dev.expedition.bridge.domain.SpecialMobCompat.in(budgetConfig))
@@ -171,6 +176,7 @@ final class WdaBuildJob {
     long maxUnitNanos() { return maxUnitNanos; }
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
+        if(annex!=null)annex.report(report);
         if(encounterPlan!=null) {
             report.encounter(budgetConfig,encounterPlan,keptHostiles,encounterPositions,
                     placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false,(a,b)->false) : placedPlan);
@@ -443,7 +449,22 @@ final class WdaBuildJob {
                 } else return;
             }
             if(stage==Stage.INDEX) {
-                if(supplies!=null && supplies.materials!=null && !supplies.materials.step(world,maxBlocks,started,budgetNanos))return;
+                if(supplies!=null && supplies.materials!=null && !supplies.materials.done()
+                        && !supplies.materials.step(world,maxBlocks,started,budgetNanos))return;
+                if(!fieldsComplete && (annex!=null||fieldSquad())){
+                    var doors=fieldDoors();
+                    if(annex!=null&&!annex.step(doors,started,budgetNanos))return;
+                    if(fieldSquad()){
+                        if(fieldPositions==null){
+                            var seeds=plan.plague()!=null?LargeEncounterSites.forPlague(plan.plague(),doors,this::clearSite)
+                                    :LargeEncounterSites.forLayout(plan.perimeterLayout(),budgetConfig);
+                            fieldPositions=new FieldPositions(seeds,replacedSpawns,budgetConfig.garrison().ranks().size());
+                        }
+                        if(!fieldPositions.step(started,budgetNanos,p->LargeEncounterSites.awayFromDoors(p,doors)
+                                && (annex==null||!annex.closeToFeature(p)) && clearSite(p)))return;
+                    }
+                    fieldsComplete=true;
+                }
                 if(supplies!=null)supplies.finish(world);
                 if(lootRepair!=null)lootRepair.finish(portal.id());
                 if(lateEncounters)spawnReplacements();
@@ -481,6 +502,13 @@ final class WdaBuildJob {
      * spawned mobs back and records the reason. Nothing re-runs on re-entry, so counts can never
      * duplicate.
      */
+    private boolean fieldSquad(){return budgetConfig!=null&&budgetConfig.garrison()!=null;}
+    private List<PortalRecord.Site> fieldDoors(){
+        if(!interiorSites().isEmpty())return interiorSites();
+        var dim=portal.destination().dimension();
+        return plan.island().perimeterSites(portal.selection().content().exits()).stream()
+                .map(c->new PortalRecord.Site(dim,c.x(),c.y(),c.z())).toList();
+    }
     private void spawnReplacements() {
         if(replacedSpawns.isEmpty() && budgetConfig==null)return;
         var bounds=portal.destination().bounds();
@@ -495,14 +523,15 @@ final class WdaBuildJob {
                     : LargeEncounterSites.forLayout(layout,budgetConfig);
             boolean asylum=this.plan.plague()!=null && budgetConfig.role("elite")!=null
                     && budgetConfig.sizeBonus()==EncounterScale.L.bonus();
-            if(asylum) {
+            if(fieldSquad())sectors=fieldPositions.sectors();
+            else if(asylum) {
                 var doors=interiorSites();
                 if(doors.isEmpty() || !doors.get(0).equals(portal.destination().arrival()))
                     throw new IllegalStateException("Asylum encounter requires the resolved interior arrival");
                 sectors=LargeEncounterSites.forPlague(this.plan.plague(),doors,this::clearSite);
             }
             // A completely obstructed layout must not fall back to filtered NPC coordinates.
-            fixedSites=explicitSites || asylum || !sectors.isEmpty();
+            fixedSites=fieldSquad() || explicitSites || asylum || !sectors.isEmpty();
             var positions=new ArrayList<>(replacedSpawns);
             encounterPositions=fixedSites?sectors.stream().mapToInt(area->area.feet().size()).sum():positions.size();
             if(!fixedSites)positions.sort(Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ));
@@ -587,6 +616,7 @@ final class WdaBuildJob {
                     skeleton.setDropChance(EquipmentSlot.MAINHAND,0.0f);
                 }
                 mob.setPersistenceRequired();
+                if(fieldSquad())dev.expedition.bridge.portal.FieldWatch.stage(mob);
                 if(!world.addFreshEntity(mob))throw new IllegalStateException("Server rejected hostile replacement at "+mob.blockPosition());
                 spawned.add(mob);
             }
@@ -655,7 +685,7 @@ final class WdaBuildJob {
             if(!bounds.contains(min.getX(),min.getY(),min.getZ())
                     || !bounds.contains(max.getX(),max.getY(),max.getZ())
                     || !world.noCollision(mob,body)
-                    || (explicitSites && !world.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,body).isEmpty())
+                    || ((explicitSites||fieldSquad()) && !world.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,body).isEmpty())
                     || candidates.stream().anyMatch(other->other.getBoundingBox().intersects(body)))continue;
             boolean dry=true;
             for(var cell:BlockPos.betweenClosed(min,max)) {

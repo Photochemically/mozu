@@ -69,7 +69,7 @@ public final class WdaBuildQueue {
     static void validateBeforeAllocation(DungeonCatalog.Choice choice,String target) {
         if(choice==null || !choice.content().provider().usesStructurePipeline() || !choice.content().target().equals(target))
             throw new IllegalArgumentException("Missing or mismatched pinned structure selection");
-        var cfg=EncounterBudget.configFor(choice.content(),choice.tier());
+        var cfg=choice.encounter();
         if(cfg!=null) {
             DungeonCatalogLoader.validateBudgetEntities(cfg);
             if(!cfg.mechanics().isEmpty()) {
@@ -100,6 +100,11 @@ public final class WdaBuildQueue {
             portal.preparationStarted(structure.toString());PortalCheckpoint.write(server,data);
             report.end(System.nanoTime());report.begin("PLANNING",System.nanoTime(),0);
             long planningStarted=System.nanoTime();
+            if(portal.selection().hasHouse()){
+                var e=environment;
+                environment=new WdaStructurePlanner.Environment(e.firstFreeY(),Math.max(15,e.padding()),e.rim(),
+                        e.foundationDepth(),e.surface(),e.waterDepth(),e.boarding(),e.entryMode());
+            }
             var plan=new WdaStructurePlanner().prepare(server,structure,portal.seed(),environment);
             report.end(System.nanoTime());report.begin("ALLOCATION",System.nanoTime(),0);
             ExpeditionBridge.LOGGER.info("WDA native planning for {}: {} pieces, {} ms, full bounds {}",

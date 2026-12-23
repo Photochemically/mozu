@@ -142,6 +142,21 @@ public final class WdaBuildReport {
         identity.add("encounterBudget",data);
     }
 
+    public void field(String job,String house,boolean resident,dev.expedition.bridge.domain.GrassSurvey.Result result,
+                      List<String> placed) {
+        var f=new JsonObject();
+        f.addProperty("edition","grass_v1");
+        if(house!=null){
+            f.addProperty("job",job);f.addProperty("house",house);f.addProperty("residentAdded",resident);
+        }
+        if(result!=null){
+            f.addProperty("ground",result.ground());f.addProperty("usable",result.usable());
+            f.addProperty("chancePerTenThousand",result.chancePerTenThousand());
+            f.add("planned",new Gson().toJsonTree(result.plots().stream().map(p->p.site().name()).toList()));
+            f.add("placed",new Gson().toJsonTree(placed));
+        }
+        identity.add("field",f);
+    }
     public void explicitSites(int sectors,List<Cell> placedFeet) {
         var data=identity.getAsJsonObject("encounterBudget");
         data.addProperty("siteSource","encounter_sites");

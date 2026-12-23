@@ -76,7 +76,17 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
                 || !root.getAsJsonPrimitive("external_site_batch").isString()))
             throw new IllegalArgumentException("Unknown external site batch");
         var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root),mechanics,
-                expand?root.get("external_site_batch").getAsString():null);
+                expand?root.get("external_site_batch").getAsString():null,
+                root.has("field_edition")?root.get("field_edition").getAsString():"");
+        if(candidate.fields())dev.expedition.bridge.content.wda.FieldResources.validate(manager);
+        if(candidate.fields())for(var e:candidate.entries())for(int tier:e.tiers()){
+            var field=FieldGarrison.forMap(e.target(),tier);
+            if(field==null)continue;
+            var config=field.config(e.target());
+            EncounterScale.validatePool(tier,config);
+            validateBudgetEntities(config);
+            validateBudgetMechanics(config,mechanics);
+        }
         if(expand)for(var e:candidate.entries())if(ExternalSiteBatch.candidate(e))
             for(var config:e.encounterBudget().values()) {
                 validateBudgetEntities(config);

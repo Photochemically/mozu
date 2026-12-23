@@ -84,7 +84,7 @@ final class LargeEncounterSites {
     }
 
     static List<Sector> forLayout(PerimeterLayout layout,EncounterBudget.Config cfg) {
-        if(cfg==null || cfg.role("elite")==null)return List.of();
+        if(cfg==null || cfg.role("elite")==null && cfg.garrison()==null)return List.of();
         if(layout instanceof HindLayout hind && cfg.sizeBonus()==EncounterScale.L.bonus())
             return sectors(HIND,p->pos(hind.at(p.x(),p.y(),p.z())));
         if(layout instanceof ShirazLayout palace && cfg.sizeBonus()==EncounterScale.X.bonus())

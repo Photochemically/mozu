@@ -44,6 +44,7 @@ public enum EncounterScale {
             "melee","melee");
 
     static List<String> formation(EncounterBudget.Config cfg) {
+        if(cfg.garrison()!=null)return cfg.garrison().ranks();
         if(!cfg.openingRoles().isEmpty())return cfg.openingRoles();
         if(cfg.role("elite")==null)return List.of();
         boolean boss=cfg.role("boss")!=null;
@@ -73,7 +74,19 @@ public enum EncounterScale {
                     throw new IllegalArgumentException("Entity "+id+" outside tier "+tier);
             }
         }
-        if(tier>=4 && (cfg.sizeBonus()==L.bonus || cfg.sizeBonus()==X.bonus)) {
+        if(cfg.garrison()!=null) {
+            var field=cfg.garrison();
+            if(tier!=field.tier || cfg.sizeBonus()!=field.bonus || !cfg.openingRoles().isEmpty()
+                    || cfg.reinforcementWaves()!=maxWaves(tier) || !field.ranks().get(0).equals(cfg.leadRole())
+                    || !cfg.roles().keySet().equals(new HashSet<>(field.ranks()))
+                    || cfg.roles().values().stream().anyMatch(r->r.cap()!=Collections.frequency(field.ranks(),r.name()))
+                    || field.ranks().stream().mapToLong(r->cfg.role(r).cost()).sum()+field.mechanics!=cfg.budget())
+                throw new IllegalArgumentException("Field rank or cost mismatch");
+            if(tier>=4){
+                requireSupport(cfg,"melee","minecraft:zombie",1);
+                requireSupport(cfg,"ranged","minecraft:skeleton",2);
+            }
+        } else if(tier>=4 && (cfg.sizeBonus()==L.bonus || cfg.sizeBonus()==X.bonus)) {
             var ranks=formation(cfg);
             if(ranks.isEmpty() || (tier==5)!=(cfg.role("boss")!=null)
                     || !ranks.get(0).equals(cfg.leadRole()) || cfg.role("elite").cap()!=2)

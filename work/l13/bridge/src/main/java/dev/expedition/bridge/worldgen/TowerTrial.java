@@ -28,7 +28,7 @@ final class TowerTrial {
     }
     static final int HISTORY=16;
     private static final class Counter {
-        long valid,denied;
+        long valid,denied,fieldStarts;
         final ArrayDeque<Long> recent=new ArrayDeque<>();
         void sample(int x,int z) {
             valid++;
@@ -95,10 +95,11 @@ final class TowerTrial {
     }
 
     // WDA follows the natural-entrance switch only. Trial modes can observe but never override it.
-    synchronized void observeWda(String path,int x,int z,boolean consumed) {
+    synchronized void observeWda(String path,int x,int z,boolean consumed,boolean fields) {
         if(expired || mode==Mode.REDIRECT || mode==Mode.OBSERVE)return;
         var count=wda.computeIfAbsent(path,k->new Counter());
         count.sample(x,z);
+        if(fields)count.fieldStarts++;
         if(consumed)count.denied++;
     }
 
@@ -131,7 +132,9 @@ final class TowerTrial {
             var records=new JsonObject();
             wda.forEach((path,count)->{
                 var row=new JsonObject();
-                row.addProperty("functionalExemption",dev.expedition.bridge.domain.NaturalGenerationRules.functionalWda(path));
+                row.addProperty("fieldStarts",count.fieldStarts);
+                row.addProperty("functionalExemption",count.fieldStarts==0
+                        && dev.expedition.bridge.domain.NaturalGenerationRules.functionalWda(path));
                 addCounts(row,count);
                 records.add("dungeons_arise:"+path,row);
             });

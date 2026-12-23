@@ -160,6 +160,7 @@ public final class PortalRecord {
     public DungeonCatalog.Choice selection(){return selection;}
     public int effectiveTier(){return selection==null?tier:selection.tier();}
     public void selectContent(DungeonCatalog.Choice choice) {
+        if(choice.hasHouse()&&door!=NaturalEntryPlan.Type.CHERRY)throw new IllegalArgumentException("Cherry career outside cherry entrance");
         if(kind==PortalKind.GOLD || (kind==PortalKind.EXPLORATION && tier!=choice.tier()))throw new IllegalArgumentException("Content tier does not match entrance");
         if(selection!=null && !selection.equals(choice))throw new IllegalStateException("Instance content is already pinned");
         if(selection==null && phase!=Phase.NEW)throw new IllegalStateException("Cannot assign content after generation started");
@@ -170,6 +171,7 @@ public final class PortalRecord {
         selection=selection.pin(registry);
     }
     public void restoreSelection(DungeonCatalog.Choice choice) {
+        if(choice.hasHouse()&&door!=NaturalEntryPlan.Type.CHERRY)throw new IllegalArgumentException("Unexpected career in saved entrance");
         if(selection!=null || kind==PortalKind.GOLD || (kind==PortalKind.EXPLORATION && tier!=choice.tier()))
             throw new IllegalArgumentException("Invalid saved content selection");
         selection=Objects.requireNonNull(choice);
@@ -177,7 +179,7 @@ public final class PortalRecord {
     public VisitLedger visits() { return visits; }
     public ReinforcementLedger reinforcements(){return reinforcements;}
     public EncounterBudget.Config encounterConfig() {
-        return selection==null?null:EncounterBudget.configFor(selection.content(),effectiveTier());
+        return selection==null?null:selection.encounter();
     }
     public int reinforcementLimit() {
         var cfg=encounterConfig();

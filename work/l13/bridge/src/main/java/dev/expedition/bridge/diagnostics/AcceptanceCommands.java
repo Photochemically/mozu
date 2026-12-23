@@ -318,7 +318,11 @@ public final class AcceptanceCommands {
                     .forEach(dev.expedition.bridge.content.DungeonCatalogLoader::validateBudgetEntities);
             if(fixture.choice()!=null) {
                 var choice=fixture.choice();
-                var budget=EncounterBudget.configFor(choice.content(),choice.tier());
+                var budget=choice.encounter();
+                if(!choice.field().isEmpty()){
+                    dev.expedition.bridge.content.wda.FieldResources.validate(server.getResourceManager());
+                    if(budget!=null)DungeonCatalogLoader.validateBudgetEntities(budget);
+                }
                 if(budget!=null)DungeonCatalogLoader.validateBudgetMechanics(budget,choice.snapshot());
             }
             // No natural attempt/policy is recorded, and no production catalog is enabled or replaced.

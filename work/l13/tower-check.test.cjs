@@ -53,6 +53,23 @@ test('新来源只在对应试验范围内判定，别名必须指向同一商�
   }
 })
 
+test('新版 WDA 分流三种功能建筑，不能混用旧版记录',()=>{
+  const {report,data,row}=sample()
+  data.mode='REDIRECT_SITES'
+  for(const name of ['greenwood_pub','merchant_campsite','monastery']){
+    const key='dungeons_arise:'+name
+    const read=()=>check(report,key,home,here)
+    data.wda={[key]:{...row,functionalExemption:false,fieldStarts:1}}
+    assert.equal(read().status,'SUPPRESSED')
+    data.wda[key].suppressedStarts=0
+    assert.equal(read().status,'INCOMPLETE')
+    Object.assign(data.wda[key],{validStarts:2,lastStartChunks:[here,home]})
+    assert.equal(read().status,'INCOMPLETE')
+    data.wda[key].fieldStarts=3
+    assert.throws(read)
+  }
+})
+
 test('WDA 依实际起点和豁免核对，不能以试验模式推断已停生',()=>{
   const {report,data,row}=sample()
   data.mode='REDIRECT_SITES'

@@ -8,7 +8,9 @@
 
 [分次探索与复查](work/l12/README.md#roof-coverage)将主世界普通候选的邻区块检查结果与实际门位分开。生成线程只交接几何信息，服务端先登记合格屋面，再按区域记录已处理的区块。只有主世界待办引用的检查标记进入 `CityRoofCoverageV1`。间距、当前屋面、实体占位及已登记入口始终优先，重试不绕过传送账本。现场预览和两种放门路径共用选址逻辑。
 
-2026-12-22 [专属预设与绯红门单人合测](PROGRESS.md#skyline-journey-20261222)已核对完整八层楼手动放门、同楼去重、营地往返与重载。正式自然入口及候选池保持关闭。[建筑分流](work/l13/EXTERNAL_STRUCTURES.md#塔类对照与分流)在主世界有效起点登记前检查来源，保留原版、Lost Cities、功能建筑及无候选的 WDA。WDA 已有可选目标时消费原抽选，避免加权结构集重试。隔离对照覆盖 15 个外部来源及 10 个固定目标，旧模式仍限 9 个塔来源。启动时按族预检，快照区分有效起点、实际拦截、已加载引用与未加载状态。[五级扩展](work/l13/FORMAL_TIERS.md#external-v2)按版本从 31 张基础地图组装 34 或 37 张候选，默认不启用，固定试验门仍禁止进入随机目录。第二批能承接 8 个来源。商队编队按口袋、实体和原生机制位限制受击强化，火井居民和两座塔的机关按实际等级适配。
+2026-12-22 [专属预设与绯红门单人合测](PROGRESS.md#skyline-journey-20261222)已核对完整八层楼手动放门、同楼去重、营地往返与重载。正式自然入口及候选池保持关闭。[建筑分流](work/l13/EXTERNAL_STRUCTURES.md#塔类对照与分流)在主世界有效起点登记前检查来源，保留原版、Lost Cities、小农场及无候选的 WDA。WDA 已有可选目标时消费原抽选，避免加权结构集重试。隔离对照覆盖 15 个外部来源及 10 个固定目标，旧模式仍限 9 个塔来源。启动时按族预检，快照区分有效起点、实际拦截、已加载引用与未加载状态。[五级扩展](work/l13/FORMAL_TIERS.md#external-v2)按版本从 31 张基础地图组装 34 或 37 张候选，默认不启用，固定试验门仍禁止进入随机目录。第二批能承接 8 个来源。商队编队按口袋、实体和原生机制位限制受击强化，火井居民和两座塔的机关按实际等级适配。
+
+2026-12-23 [职业房、完整墓地和驻军](work/l13/FIELD_EDITION.md)通过独立目录选项 `grass_v1` 接入。新樱花门在配套小中型场景中固定生成一间职业房。WDA 草地岛按实测可放整墓的空地率抽选，怪物按地图与等级以安全站位、保留原怪和机制成本约束人数。职业及规则版本随选图写入 `Selection.FieldV1`，无此标记的旧选图不升级。新目录分流三处 WDA、五类沉浸工程职业房和 19 座 BiC 墓地。仅改新生成流程，旧存档不追补。
 
 [外部建筑战利品](work/l13/FORMAL_TIERS.md#external-v2)复用 B4 已签名的首次开箱账本。仅限有开发标记且启用分级包后新生成的分级地图。`InitialV1` 记录商队初始存货和四塔展示费，原箱和展示共用总额及宝石分额。原样试验门、普通主世界容器和旧 WDA 记录不增加这项扣款。单实例快照可以[核对三次收支](work/l13/ACCEPTANCE_FIXTURES.md#sites-v1)。
 
@@ -62,7 +64,7 @@ B4 战利品模型复用[单表抽取](work/l13/loot-valuation/REPORT.md)、[整
 
 [地狱南瓜验收门](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-altar)保留原件，单独扩大草地战斗场地。仅固定工程实例在 `PortalRecord` 内保存可选的 `PumpkinTrigger`。两个 BiC 回调共用同一处祭坛、触发分支和首个实体 UUID，移除前写入记录，服务器核实入场后才记为 `JOINED`。不靠进度或首次召唤推定击败，不改原生战利品。分支确认后由 `PumpkinChain` 在原生换形前登记四个后继角色，`PumpkinPhases` 验证同一口袋的父代、成员身份和服务端实际入列。两次换形各保留原阈值和后续回调。[仆从归属与限额](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-followers)由同一实例的 `PumpkinMinions` 记录，仅在六个原过程按真实父代接入。存档扩展可选的 `PumpkinTrigger.Minions`，旧档不收编既有实体。[位移与范围再生](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-isolation)复用这两份归属记录，分别在原生传送、受击选址和施加再生处校验，观测计数不入档。[船与魔壤保护](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-property)在原过程的删船、船咒和魔壤写入处分别核对，旧魔壤的定时破坏按位置隔离。[转阶段闪电与延迟爆炸](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-hazards)按实例和参与者隔离。闪电与携带者的 Forge 持久数据记录入口实例、口袋、根首领和自身 UUID。两类爆炸使用单次伤害来源传递归属，沿用原威力，关闭地形破坏。[最终结算](work/l13/EXTERNAL_STRUCTURES.md#pumpkin-finale)把原生死亡确认与头颅退场分开。既有阶段记录内可选保存已确认死亡的头颅 UUID，分支完成复用 `DefeatedBosses`。仅按身份移除对应战马和无头实体，不新增奖励。
 
-[农场与墓碑审查](work/l13/farm-grave-review/REPORT.md)单独追踪模板实体、触发召唤、进度、固定容器和条件掉落。当前保留主世界生成。`OverworldSpawnGuard` 限制自然敌怪，着火和掘土引发的 `MOB_SUMMONED` 需单独评估。
+[农场与墓碑审查](work/l13/farm-grave-review/REPORT.md)单独追踪模板实体、触发召唤、进度、固定容器和条件掉落。小农场留主世界，墓地随新版迁入口袋。`OverworldSpawnGuard` 限制自然敌怪，着火和掘土引发的 `MOB_SUMMONED` 需单独评估。
 
 2026-12-15 整合 [简中补译](work/integration/localization/HANDOFF.md) 和[堡垒双翼站位](work/l13/ECOSYSTEM_EXTENSION.md#fort-sites)。联动源码 0.2.2 已启用可关闭的 `localization_zh_cn`。第三批汉化复核后，17 个命名空间参与语言校验，其中 14 份简中增量资源随 KubeJS 组装。35 条未确认会显示的译文只保留在源码中。安装资源依赖以 Forge 模组 ID 为准，资源路径沿用各自命名空间。修正范围和上游例外由[语言校验](work/integration/localization/COVERAGE.md)记录。堡垒试点仍限独立验收门，正式地牢池与自然入口保持关闭。未安装，未实机。
 
