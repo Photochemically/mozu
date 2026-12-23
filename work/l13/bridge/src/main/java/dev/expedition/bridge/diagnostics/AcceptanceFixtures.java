@@ -177,6 +177,11 @@ public final class AcceptanceFixtures {
                         "扩展候选对照 · "+spec.target()+" · "+door.tier+" 级，核对居民、分区与战斗预算"));
             }
         }
+        for(var site:FleetSite.values())for(var door:doors){
+            var choice=new DungeonCatalog.Choice(door.tier,ExternalSiteBatch.fleet(site)).pin(BUNDLED);
+            result.add(new Fixture(site.gate+"_"+door.tier,door,choice,256,
+                    "瞭望塔与船队 · "+site.target+" · "+door.tier+" 级，核对原笼、驻军、通路及整栋账本"));
+        }
         for(String job:FieldEdition.JOBS)result.add(field("small_prairie_house",doors.get(0),job,"field_"+job));
         for(String name:List.of("merchant_campsite","monastery","greenwood_pub","infested_temple","plague_asylum",
                 "ceryneian_hind","shiraz_palace","thornborn_towers"))

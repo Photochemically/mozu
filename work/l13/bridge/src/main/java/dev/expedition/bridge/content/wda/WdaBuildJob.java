@@ -63,6 +63,8 @@ final class WdaBuildJob {
     private final StructureIndexGrid indexGrid;
     private final Set<StructureIndexGrid.Anchor> indexed=new HashSet<>();
     private final Predicate<Entity> keepEntity;
+    private final Set<BicLayout.Spawn> fleetCrew;
+    private boolean fleetChecked;
     private final Predicate<String> keepType;
     private final List<String> replacementRoster;
     private final boolean replaceHostiles;
@@ -99,6 +101,9 @@ final class WdaBuildJob {
         var selection=portal.selection();
         if(selection==null)throw new IllegalStateException("WDA build requires a pinned selection");
         var spec=selection.content();var tier=selection.tier();
+        var fleet=FleetSite.selected(spec);
+        fleetCrew=fleet==null?null:Set.copyOf(plan.perimeterLayout() instanceof ShipLayout ship?
+                ship.crew(tier):((LookoutLayout)plan.perimeterLayout()).crew(tier));
         supplies=TechSupplyPilot.begin(world,portal,plan.id().toString());
         lootRepair=WdaLootRepair.begin(world,portal,plan);
         // Encounter rosters and budgets are pinned with the selection: re-entry and reload never re-roll them.
@@ -119,6 +124,17 @@ final class WdaBuildJob {
         }
         keepEntity=entity->{
             var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+            if(fleetCrew!=null){
+                if(!fleetCrew.contains(new BicLayout.Spawn(entity.blockPosition(),id))){
+                    filteredEntities++;
+                    return false;
+                }
+                if(!(entity instanceof net.minecraft.world.entity.Mob mob))
+                    throw new IllegalStateException("Invalid fleet inhabitant");
+                mob.setPersistenceRequired();
+                keptHostiles++;
+                return true;
+            }
             if(plan.perimeterLayout() instanceof HoundLayout mound && HoundLayout.RESIDENT.equals(id)
                     && !mound.keep(entity.blockPosition(),HoundLayout.residents(spec,tier))){
                 filteredEntities++;
@@ -182,6 +198,14 @@ final class WdaBuildJob {
     long maxUnitNanos() { return maxUnitNanos; }
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
+        if(fleetChecked){
+            var site=FleetSite.selected(portal.selection().content());
+            report.fleet(portal.effectiveTier(),bicInhabitants.size(),
+                    plan.perimeterLayout() instanceof ShipLayout ship?ship.cages().size():3,
+                    site.count(),supplies!=null && supplies.stock!=null?site.stock36():-1,
+                    boarding==null?null:boarding.route());
+            fleetChecked=false;
+        }
         if(annex!=null)annex.report(report);
         if(encounterPlan!=null) {
             report.encounter(budgetConfig,encounterPlan,keptHostiles,encounterPositions,
@@ -251,6 +275,8 @@ final class WdaBuildJob {
     private void recordBicEntity(Entity entity) {
         var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         var spawn=new BicLayout.Spawn(entity.blockPosition(),type);
+        // Match the original placement for accounting even when a low ceiling needs a vertical correction.
+        if(plan.perimeterLayout() instanceof ShipLayout ship)ship.settleOfficer(world,spawn,entity);
         if(supplies!=null && supplies.stock!=null && entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame)
             supplies.stock.frame(frame);
         if(plan.perimeterLayout() instanceof CaravanLayout && entity instanceof net.minecraft.world.entity.Mob clown
@@ -321,7 +347,7 @@ final class WdaBuildJob {
                                 : plan.perimeterLayout() instanceof BanditLayout ? this::recordBanditEntity
                                 : plan.perimeterLayout() instanceof MonasteryLayout ? this::recordMonasteryEntity
                                 : plan.perimeterLayout() instanceof ColiseumLayout ? this::recordColiseumEntity
-                                : plan.perimeterLayout() instanceof BicLayout ? this::recordBicEntity
+                                : plan.perimeterLayout() instanceof BicLayout || fleetCrew!=null ? this::recordBicEntity
                                 : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
                         keepEntity);
                 region.observeContainers(supplies,lootRepair);
@@ -351,7 +377,9 @@ final class WdaBuildJob {
                         throw new IllegalStateException("Original monastery inhabitants were not placed exactly");
                     if (plan.perimeterLayout() instanceof ColiseumLayout arena && !arena.matchesEntities(coliseumInhabitants,keepType))
                         throw new IllegalStateException("Original coliseum inhabitants were not placed exactly");
-                    if (plan.perimeterLayout() instanceof BicLayout bic && !(bic instanceof CaravanLayout caravan
+                    if(fleetCrew!=null && (bicInhabitants.size()!=fleetCrew.size() || !fleetCrew.equals(new HashSet<>(bicInhabitants))))
+                        throw new IllegalStateException("Missing, repeated or shifted fleet crew");
+                    if (fleetCrew==null && plan.perimeterLayout() instanceof BicLayout bic && !(bic instanceof CaravanLayout caravan
                             ? caravan.matchesEntities(bicInhabitants,keepType) : bic instanceof FirewellLayout well
                         ? well.matches(bicInhabitants,FirewellLayout.residents(portal.selection().content(),portal.effectiveTier()))
                         : bic instanceof HoundLayout mound
@@ -418,6 +446,13 @@ final class WdaBuildJob {
                     if (perimeterStep.getAsBoolean()) {
                         if(plan.perimeterLayout() instanceof PumpkinLayout pumpkin)pumpkin.bind(portal);
                         else if(plan.perimeterLayout() instanceof BicLayout bic)TowerCages.bind(world,portal,bic);
+                        if(fleetCrew!=null)FleetCages.bind(world,portal,plan.perimeterLayout());
+                        if(plan.perimeterLayout() instanceof ShipLayout){
+                            boarding=new WdaBoardingJob(world,portal,plan.island());
+                            stage=Stage.BOARDING;
+                            rewind();
+                            break;
+                        }
                         if(plan.perimeterLayout() instanceof ApoTowerLayout tower) {
                             tower.adaptTrap(world,portal.selection().content(),portal.effectiveTier());
                             ApoTowerFrames.attach(world,supplies!=null && supplies.stock!=null?supplies.stock.filter(tower.frames()):tower.frames(),
@@ -477,6 +512,7 @@ final class WdaBuildJob {
                 if(supplies!=null)supplies.finish(world);
                 if(lootRepair!=null)lootRepair.finish(portal.id());
                 if(lateEncounters)spawnReplacements();
+                fleetChecked=fleetCrew!=null;
                 fluidTicks.beginRelease();
                 stage=Stage.FLUID_RELEASE;
                 return;

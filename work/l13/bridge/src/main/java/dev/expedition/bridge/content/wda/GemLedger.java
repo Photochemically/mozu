@@ -151,6 +151,11 @@ final class GemLedger extends SavedData {
             row.peer=neighbour;
         }
         int count(){return entries.size();}
+        private Map<String,Integer> rootCounts(){
+            var actual=new TreeMap<String,Integer>();
+            entries.values().forEach(e->actual.merge(e.table,1,Integer::sum));
+            return actual;
+        }
         int bonusPoints(){return bonusPoints;}
         int totalUnits(){return limits==null?0:limits.units();}
         int remainingUnits(){return limits==null?0:limits.units()-paid.units()-(spent+bonusPoints)*BuildingBudget.UNIT;}
@@ -207,6 +212,10 @@ final class GemLedger extends SavedData {
                     if(initial==null||materials!=null||!extended||bonusPoints!=0)
                         throw new IllegalArgumentException("Missing external stock or conflicting settlement");
                     initial.validate(target,tier,count(),cap);
+                    var fleet=FleetSite.find(target);
+                    if(fleet!=null){
+                        if(!rootCounts().equals(fleet.roots))throw new IllegalArgumentException("Fleet table mix changed");
+                    }
                     spent=Math.addExact(spent,initial.gems());
                     paid=new Usage(initial.stock36(),0,0,0,0,0,0,0,0);
                 }
@@ -446,6 +455,12 @@ final class GemLedger extends SavedData {
         }
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         if(a.initial!=null)out.add("initial",a.initial.snapshot());
+        if(FleetSite.find(a.target)!=null) {
+            var mix=new JsonObject();
+            a.rootCounts().forEach(mix::addProperty);
+            out.add("signedTables",mix);
+            out.addProperty("salvageIncluded36",FleetSite.find(a.target).salvage36());
+        }
         if(a.field!=null){
             int opened=0,charged=0;
             for(var e:a.entries.values())if(EngineerLoot.ROOT.equals(e.table)&&e.used){

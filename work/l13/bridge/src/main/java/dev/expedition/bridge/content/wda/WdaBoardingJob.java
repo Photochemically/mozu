@@ -14,6 +14,7 @@ final class WdaBoardingJob {
     private final BoardingRouteSearch search;
     private BoardingRouteSearch.Plan route;
     private int placed;
+    BoardingRouteSearch.Plan route(){return route;}
     WdaBoardingJob(ServerLevel world,PortalRecord portal,IslandPlan island) {
         this.world=world;search=new BoardingRouteSearch(island,portal.destination().bounds(),this::probe);
     }

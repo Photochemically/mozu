@@ -19,15 +19,22 @@ record LookoutLayout(BlockPos origin, Rotation rotation) implements BicLayout {
         return new LookoutLayout(origin.offset(x,y,z),rotation);
     }
 
-    @Override public boolean matchesEntities(List<Spawn> actual) {
-        var expected=Set.of(new Spawn(block(6,1,8),"born_in_chaos_v1:door_knight_not_despawn"),
+    List<Spawn> crew(int tier){
+        return List.of(new Spawn(block(9,29,10),"minecraft:spider"),
+                new Spawn(block(6,1,8),"born_in_chaos_v1:door_knight_not_despawn"),
                 new Spawn(block(6,25,2),"born_in_chaos_v1:decaying_zombie_not_despawn"),
-                new Spawn(block(4,25,9),"born_in_chaos_v1:decaying_zombie_not_despawn"),
-                new Spawn(block(9,29,10),"minecraft:spider"));
+                new Spawn(block(4,25,9),"born_in_chaos_v1:decaying_zombie_not_despawn"))
+                .subList(0,dev.expedition.bridge.domain.FleetSite.LOOKOUT.natives(tier));
+    }
+    @Override public boolean matchesEntities(List<Spawn> actual) {
+        var expected=Set.copyOf(crew(5));
         return actual.size()==expected.size() && expected.equals(new HashSet<>(actual));
     }
 
     @Override public BooleanSupplier survey(ServerLevel world,IslandPlan island,int exits) {
+        var bell=block(6,41,6);
+        if(!world.hasChunkAt(bell)||!world.getBlockState(bell).is(net.minecraft.world.level.block.Blocks.BELL))
+            throw new IllegalStateException("Missing lookout bell at "+bell);
         return new LookoutRoute(this,island,exits,new LookoutProbe(world));
     }
 }

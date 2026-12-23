@@ -15,12 +15,37 @@ public final class ExternalLoot {
     public static boolean caravan(String target){return BicPilot.CARAVAN.target.equals(target);}
     public static final String WELL="minecraft:chests/firewell_d";
     public static boolean well(String target){return BicPilot.FIREWELL.target.equals(target);}
-    public static boolean supports(String target){return caravan(target)||well(target)||ApoTowerPilot.forTarget(target)!=null;}
-    static JsonObject table(String root){return CAMP.equals(root)||TOWER.equals(root)||WELL.equals(root)?RATES:null;}
-    static boolean eligible(String target,String root){return well(target)?WELL.equals(root):caravan(target)?CAMP.equals(root):
+    public static boolean supports(String target){return FleetSite.find(target)!=null||caravan(target)||well(target)||ApoTowerPilot.forTarget(target)!=null;}
+    static JsonObject table(String root){
+        for(var site:FleetSite.values())if(site.roots.containsKey(root))return RATES;
+        return CAMP.equals(root)||TOWER.equals(root)||WELL.equals(root)?RATES:null;
+    }
+    static boolean eligible(String target,String root){
+        var fleet=FleetSite.find(target);
+        if(fleet!=null)return fleet.roots.containsKey(root);
+        return well(target)?WELL.equals(root):caravan(target)?CAMP.equals(root):
             ApoTowerPilot.forTarget(target)!=null && TOWER.equals(root);}
 
     private static Offer value(int points){return new Offer(Group.BULK,points*UNIT,0,0,false);}
+    // Only new claims get the additional food, nautical supplies and ornament prices.
+    public static Offer fleet(int tier,String id,String rarity,Offer base){
+        var offer=adjust(tier,id,rarity,base);
+        if(offer!=Offer.PASS || !id.startsWith("minecraft:"))return offer;
+        int cost=switch(id.substring(10)){
+            case "spruce_wood" -> 96;
+            case "skeleton_skull" -> 288;
+            case "milk_bucket","water_bucket" -> 216;
+            case "barrel","leather_horse_armor" -> 108;
+            case "flint_and_steel" -> 81;
+            case "pufferfish","honey_bottle","mushroom_stew","cooked_cod","cooked_salmon","bread",
+                 "baked_potato","honeycomb" -> 36;
+            case "cod","salmon","tropical_fish","porkchop","beef","mutton","apple","potato" -> 18;
+            case "red_mushroom","brown_mushroom","flint","arrow","wheat" -> 9;
+            case "poisonous_potato","wheat_seeds","stone" -> 3;
+            default -> 0;
+        };
+        return cost>0?new Offer(Group.BULK,cost,0,0,false):offer;
+    }
     public static Offer adjust(int tier,String id,String rarity,Offer base) {
         if(base==Offer.BLOCK)return base;
         if(rarity!=null) {

@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-23 [瞭望塔和三艘船](PROGRESS.md#fleet-v4-20261223)已离线验证，未安装。接下来按[任务清单](NEXT_TASK.md)推进黑暗塔与高档材料约束。[四门抽测](work/l13/FLEET.md#acceptance)已备有新门、落点和原箱核验，仍待隔离合测。正式池与自然入口保持关闭。
+
 2026-12-23 [三座完整墓地、跨层唤醒与猎犬丘](PROGRESS.md#field-wake-20261223)已离线验证，未安装。下一项见[接力清单](NEXT_TASK.md)。后续集中核对[职业箱、整墓与驻军](work/l13/FIELD_EDITION.md#下轮低频合测)和[原笼](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)。
 
 2026-12-22 [专属城市与楼顶门单人合测](PROGRESS.md#skyline-journey-20261222)已结束，隔离实例使用 `cf2cc9e`，正式开关保持关闭。[建筑分流和五级扩展](PROGRESS.md#sites-v1-20261222)已离线验证，未安装。按[下一任务](NEXT_TASK.md)继续核查外部候选收益和战斗难度，集中做[起点、楼顶与口袋对照](work/l13/EXTERNAL_STRUCTURES.md#同种子复现)。另跟踪[手册更新日志](work/integration/localization/HANDOFF.md#next-zh)和[B4 分级合测](work/l13/loot-budget/CLOSEOUT.md)。以下为历史批次。

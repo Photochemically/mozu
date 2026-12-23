@@ -81,6 +81,12 @@ final class SiteStock {
         return List.copyOf(result);
     }
     void finish(){
+        var fleet=FleetSite.find(account.target);
+        if(fleet!=null){
+            // LookoutRoute has already matched every stocked barrel to its slot digest.
+            account.endow(new SiteEndowment(fleet.stock36(),List.of()));
+            return;
+        }
         if(ExternalLoot.well(account.target)){
             account.endow(new SiteEndowment(0,List.of()));
             return;

@@ -70,8 +70,10 @@ final class GoodsFill {
                 var id=Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"");
                 var tag=stack.getTag();
                 var affix=tag==null?null:tag.getCompound("affix_data");
-                if(!id.equals("apotheosis:gem"))offer=ExternalLoot.adjust(claim.account.tier,id,
-                        affix!=null&&affix.contains("rarity")?affix.getString("rarity"):null,offer);
+                String rarity=affix!=null&&affix.contains("rarity")?affix.getString("rarity"):null;
+                if(!id.equals("apotheosis:gem"))offer=dev.expedition.bridge.domain.FleetSite.find(claim.account.target)!=null
+                        ?ExternalLoot.fleet(claim.account.tier,id,rarity,offer)
+                        :ExternalLoot.adjust(claim.account.tier,id,rarity,offer);
             }
             if(stack.getCount()>64 && offer!=Offer.BLOCK)continue;
             if(claim.account.extended && claim.account.tier<3 && offer==Offer.BLOCK) {

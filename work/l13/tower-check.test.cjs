@@ -33,6 +33,18 @@ test('新塔和火井从第二批正式目录开始分流，禁止发放工程�
     assert.equal(check(report,key,home,here).gate,null)
   }
 })
+test('第四批才放行瞭望塔的两个已预检起点，黑暗塔仍保留',()=>{
+  for(const suffix of ['plains','forest']){
+    const {row,data,report}=sample(),key='born_in_chaos_v1:observation_tower_'+suffix
+    row.gate='bic_lookout_iv'; row.target='born_in_chaos_v1:observation_tower_plains'
+    data.sources={[key]:row}; data.mode='CATALOG_V3'
+    assert.equal(check(report,key,home,here).status,'INCOMPLETE')
+    data.mode='CATALOG_V4'
+    assert.equal(check(report,key,home,here).status,'SUPPRESSED')
+  }
+  const s=sample();s.data.mode='CATALOG_V4'
+  assert.equal(s.read().status,'INCOMPLETE')
+})
 test('新来源只在对应试验范围内判定，别名必须指向同一商队',()=>{
   for(const [suffix,gate,target] of [
     ...['plains','savanna','taiga'].map(s=>['clown_caravan_'+s,'bic_caravan_i','clown_caravan_plains']),

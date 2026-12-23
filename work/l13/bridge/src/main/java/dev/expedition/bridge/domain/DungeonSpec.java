@@ -115,10 +115,11 @@ public record DungeonSpec(String id,Provider provider,String target,Set<Integer>
         if(provider==Provider.WDA && (!target.startsWith("dungeons_arise:") || environment==null || exits<1 || exits>4))
             throw new IllegalArgumentException("WDA needs explicit environment and 1..4 exits");
         boolean external=ExternalSiteBatch.identity(id,provider,target);
-        if(external && (!tiers.equals(Set.of(1,2,3,4,5)) || weight!=1 || exits!=1 || tierWeights.size()!=5
+        var fleet=FleetSite.find(target);
+        if(external && (!tiers.equals(Set.of(1,2,3,4,5)) || weight!=1 || exits!=(fleet==null?1:fleet.exits()) || tierWeights.size()!=5
                 || !encounterReplacements.isEmpty() || !encounterBudget.keySet().equals(Set.of(2,3,4,5))
                 || !encounters.keySet().equals(encounterBudget.keySet())
-                || !(provider==Provider.BIC?BicPilot.ENVIRONMENT:ApoTowerPilot.ENVIRONMENT).equals(environment)))
+                || !(fleet!=null?fleet.environment():provider==Provider.BIC?BicPilot.ENVIRONMENT:ApoTowerPilot.ENVIRONMENT).equals(environment)))
             throw new IllegalArgumentException("Incomplete external site selection");
         if(!external && provider==Provider.BIC) {
             var pilot=BicPilot.forTarget(target);

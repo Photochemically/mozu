@@ -50,6 +50,39 @@ function snapshots(which='tower_main') {
   })
 }
 
+test('四栋建筑核对签名分布、实开、预装扣费和冒用其他箱表',()=>{
+  const ships=require('./bridge/src/main/resources/fleet-v4.json').maps
+  const lookout='born_in_chaos_v1:observation_tower_plains'
+  for(const t of [lookout,...Object.keys(ships)]){
+    const tables=ships[t]?ships[t].boxes.map(r=>r[4]):
+      [...Array(4).fill('minecraft:chests/basic_chest'),'minecraft:chests/chest_level_1']
+    const mix={}
+    for(const table of tables)mix[table]=(mix[table]||0)+1
+    const data=snapshots('firewell')
+    for(const [i,r] of data.entries()){
+      const p=r.portals[0],b=r.buildingLoot
+      p.structure=b.target=p.selection.target=t
+      p.selection.id='expedition_bridge:external_v4/'+t.split(':')[1]
+      p.selection.provider=t===lookout?'BIC':'WDA'
+      b.signedTables={...mix}
+      b.cap36=2970;b.gemCap=Math.floor(2970*15/3600)
+      b.salvageIncluded36=t===lookout?72:t.endsWith('corsair')?477:t.endsWith('galley')?0:531
+      b.signedSites=tables.length;b.initial.initialStock36=(t===lookout?528:0)+b.salvageIncluded36
+      b.used=i?tables.map((table,n)=>({x:n%10,y:2,z:Math.floor(n/10),goods36:36,gemPoints:0,table,finalized:true})):[]
+      b.usedSites=b.used.length
+      b.goods36=b.initial.initialStock36+b.usedSites*36
+      b.remaining36=b.cap36-b.goods36
+    }
+    assert.equal(check(data).sites,tables.length)
+    assert.equal(check(data).status,'CONSISTENT')
+    data[0].buildingLoot.signedTables[tables[0]]++
+    assert.throws(()=>check(data),/组合不符/)
+    data[0].buildingLoot.signedTables={...mix}
+    data[1].buildingLoot.used[0].table=tables.find(k=>k!==tables[0])
+    assert.throws(()=>check(data),/串表/)
+  }
+})
+
 test('区分三种来源和重载缺证',()=>{
   for(const which of ['clown_caravan_plains','tower_main','firewell']){
     const data=snapshots(which)

@@ -2,6 +2,13 @@
 
 2026-12-23 [樱花门与分区驻军](FIELD_EDITION.md)为新版选图规则。樱花门固定职业房，配套建筑限三种小中型目标。下文全图五级权重适用于旧目录，抽到一级的不稳定门不获得职业房。
 
+<a id="external-v4"></a>
+## 第四批外部候选与水面船（2026-12-23，离线）
+
+可选 `external_site_batch` 值 `external_sites_v4` 在第三批上增加瞭望塔、两艘灾厄船和亡灵海盗船。小、中、大、特大分别有 19、18、3、2 张，合计 42 张。各级组内票数按原百分数乘 342 再除以该组地图数，每级总计 34200。保留原分档占比、专属门名单和 `grass_v1` 的樱花门限制。11 个非 WDA 来源可对接 8 张候选，另外 3 张船计入 WDA。目录默认关闭。
+
+[四图分级及整栋结算](FLEET.md)列出原件常驻、原笼和有限援军。分级试验包独立于候选目录，开固定门无需改变自然入口或目录开关。以下按版本保留旧规则。
+
 <a id="external-v3"></a>
 ## 第三批外部候选与猎犬丘（2026-12-23，离线）
 
@@ -153,7 +160,7 @@
 ### 可交付地图与候选清单
 
 - 分档表内的 **29 座地图** 进入加权池配置：S 11、M 13、L 3、X 2（见上表）。
-- 以下 **10 座留候选清单**（未进入池配置，理由单列）：`aviary`、`heavenly_challenger`、`heavenly_conqueror`、`heavenly_rider`（空中图完整平台连通与坠落待验）；`illager_corsair`、`illager_galley`、`undead_pirate_ship`（登船随机附属件与船舱待验）；`foundry`、`mining_system`（完整矿道、机关与分散出口待验）；`keep_kayra`（需 512 格高口袋试验包与整座拼装验收）。候选清单不删除、不锁权重；验证通过后再按当时基线补入。
+- 基础目录外的 10 座中，[第四批](#external-v4)已接 `illager_corsair`、`illager_galley`、`undead_pirate_ship`，实走船舱待验。其余 7 座保留原来源。`aviary`、`heavenly_challenger`、`heavenly_conqueror`、`heavenly_rider` 待核对空中平台和防坠，`foundry`、`mining_system` 待核对矿道、机关、分散出口及高阶收益，`keep_kayra` 需要 512 格高口袋试验包和整座拼装验收。
 
 ### 每图权重（档内均分换算正整数，比例精确）
 

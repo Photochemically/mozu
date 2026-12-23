@@ -2,6 +2,11 @@
 
 新增 [18 个职业房与驻军对照](FIELD_EDITION.md#下轮低频合测)。沿用原命令及安全检查。终态生成报告与单实例快照配合 `field-check.cjs` 核查。固定验收门不改变自然生成开关。
 
+<a id="fleet-v4"></a>
+## 瞭望塔与三艘船的五级对照
+
+[20 扇新门与快照核验](FLEET.md#acceptance)支持 `site_lookout`、`site_corsair`、`site_galley`、`site_pirate` 分别加后缀 `_1` 至 `_5`。下一轮可以抽测四门共用一次重载。先核对分级包，再建新门。不要把 `bic_lookout_iv` 的原件对照当作新版试验。
+
 <a id="hounds-v3"></a>
 ## 猎犬丘新版分级对照
 

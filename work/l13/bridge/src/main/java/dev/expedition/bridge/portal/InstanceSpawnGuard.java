@@ -6,6 +6,7 @@ import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.content.PocketIdentity;
 import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
 import dev.expedition.bridge.domain.PortalKind;
+import dev.expedition.bridge.domain.FleetSite;
 import dev.expedition.bridge.domain.BossEncounter;
 import dev.expedition.bridge.domain.PortalRecord;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
@@ -129,6 +130,33 @@ public final class InstanceSpawnGuard {
         if(event.getLevel() instanceof ServerLevel level && level.dimension().equals(ModDimensions.DUNGEON)
                 && event.getEntity() instanceof Mob mob && level.getServer().isSameThread())
             PocketCensus.removed(mob.getUUID());
+    }
+
+    // Conversion and infection can both fire in the same tick, without MOB_SUMMONED.
+    // Count live mobs including non-Enemy variants. Never load chunks or modify an old pilot.
+    @SubscribeEvent(priority=EventPriority.LOW)
+    public void fleetFollowup(EntityJoinLevelEvent event){
+        if(event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
+                || level.dimension()!=ModDimensions.DUNGEON || !(event.getEntity() instanceof Mob mob)
+                || !level.getServer().isSameThread() || mob.getSpawnType()==MobSpawnType.COMMAND
+                || mob.getSpawnType()==MobSpawnType.SPAWN_EGG)return;
+        var type=typeId(mob.getType());
+        if(type==null||!"born_in_chaos_v1".equals(type.getNamespace())||!FleetSite.secondary(type.toString()))return;
+        var portal=ownerAt(level,mob.blockPosition());
+        if(portal==null||portal.phase()!=PortalRecord.Phase.READY||portal.selection()==null
+                || FleetSite.selected(portal.selection().content())!=FleetSite.LOOKOUT)return;
+        var b=portal.destination().bounds();
+        var box=new net.minecraft.world.phys.AABB(b.minX(),b.minY(),b.minZ(),b.maxX()+1d,b.maxY()+1d,b.maxZ()+1d);
+        int same=0,total=0;
+        for(var other:level.getEntitiesOfClass(Mob.class,box,m->m!=mob&&m.isAlive())){
+            var p=other.blockPosition();
+            if(!b.contains(p.getX(),p.getY(),p.getZ()))continue;
+            if(FleetSite.secondary(String.valueOf(typeId(other.getType())))){
+                total++;
+                if(other.getType()==mob.getType())same++;
+            }
+        }
+        if(!FleetSite.secondaryAllowed(portal.effectiveTier(),type.toString(),same,total))event.setCanceled(true);
     }
 
     @SubscribeEvent(priority=EventPriority.HIGH,receiveCanceled=true)

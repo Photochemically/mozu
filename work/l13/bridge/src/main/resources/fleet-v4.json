@@ -1,0 +1,294 @@
+{
+  "pins": {
+    "dungeons_arise:worldgen/structure/illager_corsair.json": "2346fc77d74a5ae068553ca7bb073c9f97d0e7d82f99b2399ba39abf246213d3",
+    "dungeons_arise:worldgen/template_pool/aquatic/illager_corsair/illager_corsair_spawners.json": "517bc64b75b0642a1f53ac38730caa04486cc66b30ea8a59fe541fccd113a6a5",
+    "dungeons_arise:structures/illager_corsair/illager_corsair_evoker_0.nbt": "57739cc8b285e7f62ad804c42b8162264fff580438b26fe6b746127afe9cf810",
+    "dungeons_arise:structures/illager_corsair/illager_corsair_vindicator_spawner_0.nbt": "227df976f5e96c1c7abcde4371685dd199f32cf418d794d2a4c66bf137aa418f",
+    "dungeons_arise:structures/illager_corsair/illager_corsair_pillager_0.nbt": "6eff5031ef7d716f5121d2e4f9fe2593e55a9d2fc76423d5d7c12b5e309de323",
+    "dungeons_arise:worldgen/template_pool/aquatic/illager_corsair/illager_corsair_main.json": "0111d0076044057d9943e161df646baf94be002996ab95b319541bc5636167e3",
+    "dungeons_arise:structures/illager_corsair/illager_corsair_part_0.nbt": "0ffa0ef9ae80665fa9c353ab5c7ec1bffe19e10c8b773fcfdb17a11bbcf7c79e",
+    "dungeons_arise:structures/illager_corsair/illager_corsair_part_1.nbt": "9ef801b1458eb187bb9dbbbc6dcb4d4c0e84c529c2aa8f94967186f6d409d0d4",
+    "dungeons_arise:loot_tables/chests/illager_corsair/illager_corsair_treasure.json": "ea62386ef90eb8baa1316e1b1dd10ea47eb2aa1b6409022aedf7d5acfc5c5eb4",
+    "dungeons_arise:loot_tables/chests/illager_corsair/illager_corsair_barrels.json": "b55d4d5acaca532949db0a6d617d9c35bfc6cc37c0b4100e1ab6dbbcfa857274",
+    "dungeons_arise:loot_tables/chests/illager_corsair/illager_corsair_supply.json": "d13d428e1c9a98d2bbe83bfeaf3c9d349adfb23240abad0ec3c892a1a8829967",
+    "dungeons_arise:worldgen/structure/illager_galley.json": "a20258b6ecea2670aa07f82d5a100d806ccec24dded80b430fb3e2519f1fa9c5",
+    "dungeons_arise:worldgen/template_pool/aquatic/illager_galley/illager_galley_spawners.json": "35624802c0139a5fe5e4e351f7eb22ec4af3cb10f59b34af54aead443289a650",
+    "dungeons_arise:structures/illager_galley/illager_galley_vindicator_spawner_0.nbt": "1bdbb5904e08c005d77c14cf57dae04bc3b5c0b8f46bdaf5c0a9ae4bb5d4f0a6",
+    "dungeons_arise:structures/illager_galley/illager_galley_pillager_0.nbt": "5b954e6c9a153dc96aee542ae8e2813d5466cd4bdc9d7627224d581e8e589b37",
+    "dungeons_arise:worldgen/template_pool/aquatic/illager_galley/illager_galley_main.json": "e95dd40d1f79862c86210469d5099a1ac6e9820a8e8aa205f3061bce6acefb9c",
+    "dungeons_arise:structures/illager_galley/illager_galley_part_0.nbt": "2c9ffcc34c925591d473c7457a436981055cb31f755343e045c50f9d8d013e75",
+    "dungeons_arise:structures/illager_galley/illager_galley_part_1.nbt": "3d16c532accd418b367cbe09e51d1891de4babcf4850540b09236f593188cfab",
+    "dungeons_arise:loot_tables/chests/illager_galley/illager_galley_supply.json": "d13d428e1c9a98d2bbe83bfeaf3c9d349adfb23240abad0ec3c892a1a8829967",
+    "dungeons_arise:loot_tables/chests/illager_galley/illager_galley_treasure.json": "ea62386ef90eb8baa1316e1b1dd10ea47eb2aa1b6409022aedf7d5acfc5c5eb4",
+    "dungeons_arise:loot_tables/chests/illager_galley/illager_galley_barrels.json": "b55d4d5acaca532949db0a6d617d9c35bfc6cc37c0b4100e1ab6dbbcfa857274",
+    "dungeons_arise:worldgen/structure/undead_pirate_ship.json": "f589e5a1e180ef76b590cda966da4566562d16f31ee686b051ae7ad053fab859",
+    "dungeons_arise:worldgen/template_pool/aquatic/undead_pirate_ship/undead_pirate_ship_spawners.json": "d78948a9ff8693518255f4f98e52c481740e85e1a7ae7cc2114f85fa2927b48d",
+    "dungeons_arise:structures/undead_pirate_ship/undead_pirate_ship_captain_0.nbt": "c7f790a5d8bf7e5b0a7c913e354345227e83176db166f9633a906fa71b6c29cf",
+    "dungeons_arise:structures/undead_pirate_ship/undead_pirate_ship_dolphin_rider_0.nbt": "1f9b876cb636d613be0e47da963f52244d3223d6db1ab032fe8efbe5e26e5d7c",
+    "dungeons_arise:structures/undead_pirate_ship/undead_pirate_ship_skeleton_juggernaut_0.nbt": "8c2947b654d62d07451c5c64374cca3d8feb055d215ee4be279641cb0c09731f",
+    "dungeons_arise:structures/undead_pirate_ship/undead_pirate_ship_skeleton_juggernaut_1.nbt": "7c7633cb61709997f1b3b280ac0b87da6fce4c7cb1a7b7fbcd21ccc3d0376469",
+    "dungeons_arise:structures/undead_pirate_ship/undead_pirate_ship_ranged_skeleton_0.nbt": "61d29d193d1139b67226abf029f5b776a5efae41eb5aceaf490bcc9e2a907837",
+    "dungeons_arise:worldgen/template_pool/aquatic/undead_pirate_ship/undead_pirate_ship_main.json": "b5ba412b992c3666bdbdfa7330a830f154b9192ba4ffaabc188c783d3287f623",
+    "dungeons_arise:structures/undead_pirate_ship/undead_pirate_ship_part_0.nbt": "ba25d48fb64bb6f5a4173a32e12e7773d75c432e796bbb5ae067c0d8c67fc7f8",
+    "dungeons_arise:structures/undead_pirate_ship/undead_pirate_ship_part_1.nbt": "37ef6f4972c94afb67d5a690a01f1306e3ef29e3a91f1596a36fe29f2f45d3aa",
+    "dungeons_arise:loot_tables/chests/undead_pirate_ship/undead_pirate_ship_barrels.json": "5327fbe8b84681f20a8fbc633b9cf5ad1d1bd63bb1963568a56729fe87039ca2",
+    "dungeons_arise:loot_tables/chests/undead_pirate_ship/undead_pirate_ship_treasure.json": "4aef4aadfe6ff5e4a891accd34d8ca8fa8a886a57edf11fe48a9517956502346",
+    "dungeons_arise:loot_tables/chests/undead_pirate_ship/undead_pirate_ship_enchants.json": "f5fbac4fe3f17e55bda166166426d42d44e79fbbd9ad8215d552f9b6a3b276ad",
+    "dungeons_arise:loot_tables/chests/undead_pirate_ship/undead_pirate_ship_supply.json": "d13d428e1c9a98d2bbe83bfeaf3c9d349adfb23240abad0ec3c892a1a8829967"
+  },
+  "maps": {
+    "dungeons_arise:illager_corsair": {
+      "children": {
+        "dungeons_arise:illager_corsair/illager_corsair_evoker_0": {
+          "socket": "dungeons_arise:evoker",
+          "cage": false,
+          "type": "minecraft:evoker",
+          "passengers": []
+        },
+        "dungeons_arise:illager_corsair/illager_corsair_vindicator_spawner_0": {
+          "socket": "dungeons_arise:vindicator",
+          "cage": true,
+          "type": "minecraft:vindicator",
+          "passengers": []
+        },
+        "dungeons_arise:illager_corsair/illager_corsair_pillager_0": {
+          "socket": "dungeons_arise:ranged_pillager",
+          "cage": false,
+          "type": "minecraft:pillager",
+          "passengers": []
+        }
+      },
+      "joints": [
+        [24, 3, 8, "dungeons_arise:vindicator"],
+        [21, 7, 5, "dungeons_arise:evoker"],
+        [28, 8, 17, "dungeons_arise:ranged_pillager"],
+        [29, 8, 18, "dungeons_arise:ranged_pillager"],
+        [30, 8, 19, "dungeons_arise:ranged_pillager"],
+        [17, 11, 6, "dungeons_arise:ranged_pillager"],
+        [18, 11, 7, "dungeons_arise:ranged_pillager"],
+        [22, 11, 1, "dungeons_arise:ranged_pillager"],
+        [23, 11, 2, "dungeons_arise:ranged_pillager"],
+        [33, 8, 12, "dungeons_arise:ranged_pillager"],
+        [34, 8, 13, "dungeons_arise:ranged_pillager"],
+        [35, 8, 14, "dungeons_arise:ranged_pillager"],
+        [36, 8, 22, "dungeons_arise:ranged_pillager"],
+        [38, 8, 20, "dungeons_arise:ranged_pillager"]
+      ],
+      "boxes": [
+        [24, 2, 8, "minecraft:chest", "dungeons_arise:chests/illager_corsair/illager_corsair_treasure"],
+        [20, 6, 8, "minecraft:chest", "dungeons_arise:chests/illager_corsair/illager_corsair_treasure"],
+        [24, 6, 4, "minecraft:chest", "dungeons_arise:chests/illager_corsair/illager_corsair_treasure"],
+        [25, 7, 14, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_barrels"],
+        [30, 7, 9, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_barrels"],
+        [31, 7, 20, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_barrels"],
+        [17, 10, 4, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_barrels"],
+        [20, 10, 1, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_barrels"],
+        [21, 10, 1, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_barrels"],
+        [33, 4, 18, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_supply"],
+        [34, 4, 17, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_supply"],
+        [33, 5, 18, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_supply"],
+        [34, 5, 17, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_supply"],
+        [32, 7, 11, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_barrels"],
+        [36, 7, 15, "minecraft:barrel", "dungeons_arise:chests/illager_corsair/illager_corsair_barrels"]
+      ],
+      "salvage": [
+        [23, 4, 11, "minecraft:coal_block"],
+        [26, 4, 14, "minecraft:coal_block"],
+        [27, 4, 7, "minecraft:coal_block"],
+        [28, 4, 16, "minecraft:coal_block"],
+        [30, 4, 10, "minecraft:coal_block"],
+        [23, 4, 12, "minecraft:dispenser"],
+        [26, 4, 15, "minecraft:dispenser"],
+        [28, 4, 7, "minecraft:dispenser"],
+        [28, 4, 17, "minecraft:dispenser"],
+        [31, 4, 10, "minecraft:dispenser"],
+        [31, 4, 20, "minecraft:dispenser"],
+        [32, 4, 12, "minecraft:coal_block"],
+        [33, 4, 19, "minecraft:hay_block"],
+        [33, 4, 20, "minecraft:hay_block"],
+        [35, 4, 17, "minecraft:hay_block"],
+        [36, 4, 18, "minecraft:hay_block"],
+        [33, 5, 20, "minecraft:hay_block"],
+        [35, 5, 17, "minecraft:hay_block"],
+        [36, 5, 17, "minecraft:hay_block"],
+        [33, 4, 12, "minecraft:dispenser"],
+        [34, 4, 21, "minecraft:dispenser"],
+        [35, 4, 15, "minecraft:dispenser"],
+        [36, 4, 15, "minecraft:dispenser"],
+        [37, 4, 18, "minecraft:dispenser"]
+      ]
+    },
+    "dungeons_arise:illager_galley": {
+      "children": {
+        "dungeons_arise:illager_galley/illager_galley_vindicator_spawner_0": {
+          "socket": "dungeons_arise:vindicator",
+          "cage": true,
+          "type": "minecraft:vindicator",
+          "passengers": []
+        },
+        "dungeons_arise:illager_galley/illager_galley_pillager_0": {
+          "socket": "dungeons_arise:ranged_pillager",
+          "cage": false,
+          "type": "minecraft:pillager",
+          "passengers": []
+        }
+      },
+      "joints": [
+        [21, 6, 13, "dungeons_arise:ranged_pillager"],
+        [21, 6, 17, "dungeons_arise:ranged_pillager"],
+        [24, 6, 12, "dungeons_arise:ranged_pillager"],
+        [24, 6, 18, "dungeons_arise:ranged_pillager"],
+        [30, 6, 11, "dungeons_arise:ranged_pillager"],
+        [30, 6, 19, "dungeons_arise:ranged_pillager"],
+        [37, 2, 15, "dungeons_arise:vindicator"],
+        [39, 6, 14, "dungeons_arise:ranged_pillager"],
+        [39, 6, 16, "dungeons_arise:ranged_pillager"]
+      ],
+      "boxes": [
+        [20, 3, 14, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_supply"],
+        [20, 3, 16, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_supply"],
+        [21, 3, 16, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_supply"],
+        [22, 3, 13, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_supply"],
+        [22, 3, 17, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_supply"],
+        [21, 5, 15, "minecraft:chest", "dungeons_arise:chests/illager_galley/illager_galley_treasure"],
+        [27, 5, 11, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_barrels"],
+        [27, 5, 19, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_barrels"],
+        [40, 2, 15, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_barrels"],
+        [32, 5, 19, "minecraft:barrel", "dungeons_arise:chests/illager_galley/illager_galley_barrels"],
+        [38, 5, 15, "minecraft:chest", "dungeons_arise:chests/illager_galley/illager_galley_treasure"]
+      ],
+      "salvage": []
+    },
+    "dungeons_arise:undead_pirate_ship": {
+      "children": {
+        "dungeons_arise:undead_pirate_ship/undead_pirate_ship_captain_0": {
+          "socket": "dungeons_arise:captain",
+          "cage": false,
+          "type": "minecraft:skeleton",
+          "passengers": []
+        },
+        "dungeons_arise:undead_pirate_ship/undead_pirate_ship_dolphin_rider_0": {
+          "socket": "dungeons_arise:dolphin_spawner",
+          "cage": true,
+          "type": "minecraft:dolphin",
+          "passengers": [
+            "minecraft:skeleton"
+          ]
+        },
+        "dungeons_arise:undead_pirate_ship/undead_pirate_ship_skeleton_juggernaut_0": {
+          "socket": "dungeons_arise:spawner",
+          "cage": true,
+          "type": "minecraft:skeleton",
+          "passengers": [
+            "minecraft:parrot"
+          ]
+        },
+        "dungeons_arise:undead_pirate_ship/undead_pirate_ship_skeleton_juggernaut_1": {
+          "socket": "dungeons_arise:spawner",
+          "cage": true,
+          "type": "minecraft:skeleton",
+          "passengers": [
+            "minecraft:silverfish"
+          ]
+        },
+        "dungeons_arise:undead_pirate_ship/undead_pirate_ship_ranged_skeleton_0": {
+          "socket": "dungeons_arise:ranged_skeleton",
+          "cage": false,
+          "type": "minecraft:skeleton",
+          "passengers": []
+        }
+      },
+      "joints": [
+        [6, 0, 9, "dungeons_arise:dolphin_spawner"],
+        [6, 0, 21, "dungeons_arise:dolphin_spawner"],
+        [23, 1, 15, "dungeons_arise:spawner"],
+        [13, 2, 15, "dungeons_arise:spawner"],
+        [22, 4, 15, "dungeons_arise:spawner"],
+        [11, 9, 15, "dungeons_arise:captain"],
+        [19, 10, 11, "dungeons_arise:ranged_skeleton"],
+        [19, 10, 19, "dungeons_arise:ranged_skeleton"],
+        [30, 10, 11, "dungeons_arise:ranged_skeleton"],
+        [30, 10, 19, "dungeons_arise:ranged_skeleton"],
+        [17, 12, 11, "dungeons_arise:ranged_skeleton"],
+        [17, 12, 19, "dungeons_arise:ranged_skeleton"],
+        [9, 13, 12, "dungeons_arise:ranged_skeleton"],
+        [9, 13, 18, "dungeons_arise:ranged_skeleton"],
+        [11, 13, 11, "dungeons_arise:ranged_skeleton"],
+        [11, 13, 19, "dungeons_arise:ranged_skeleton"],
+        [7, 14, 14, "dungeons_arise:ranged_skeleton"],
+        [7, 14, 16, "dungeons_arise:ranged_skeleton"],
+        [51, 0, 15, "dungeons_arise:dolphin_spawner"],
+        [43, 10, 12, "dungeons_arise:ranged_skeleton"],
+        [43, 10, 18, "dungeons_arise:ranged_skeleton"],
+        [39, 11, 11, "dungeons_arise:ranged_skeleton"],
+        [39, 11, 19, "dungeons_arise:ranged_skeleton"],
+        [41, 11, 12, "dungeons_arise:ranged_skeleton"],
+        [41, 11, 18, "dungeons_arise:ranged_skeleton"],
+        [35, 34, 16, "dungeons_arise:ranged_skeleton"],
+        [37, 34, 14, "dungeons_arise:ranged_skeleton"],
+        [37, 34, 16, "dungeons_arise:ranged_skeleton"]
+      ],
+      "boxes": [
+        [18, 1, 14, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [20, 1, 16, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [26, 1, 14, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [27, 1, 16, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [28, 1, 15, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [29, 1, 16, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [20, 4, 15, "minecraft:chest", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_treasure"],
+        [11, 7, 15, "minecraft:chest", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_treasure"],
+        [17, 7, 17, "minecraft:chest", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_enchants"],
+        [19, 8, 11, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [19, 8, 19, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [22, 8, 11, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [25, 8, 11, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [25, 8, 19, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [30, 8, 11, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [30, 8, 19, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [17, 9, 13, "minecraft:chest", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_enchants"],
+        [10, 12, 15, "minecraft:chest", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_treasure"],
+        [39, 4, 13, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply"],
+        [39, 4, 17, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply"],
+        [40, 4, 13, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply"],
+        [40, 4, 17, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply"],
+        [41, 4, 17, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply"],
+        [40, 5, 13, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply"],
+        [40, 5, 17, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply"],
+        [41, 5, 17, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply"],
+        [33, 8, 11, "minecraft:barrel", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels"],
+        [35, 33, 14, "minecraft:chest", "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_treasure"]
+      ],
+      "salvage": [
+        [18, 1, 16, "minecraft:coal_block"],
+        [19, 1, 14, "minecraft:coal_block"],
+        [26, 1, 16, "minecraft:coal_block"],
+        [28, 1, 16, "minecraft:coal_block"],
+        [30, 1, 15, "minecraft:coal_block"],
+        [26, 2, 13, "minecraft:coal_block"],
+        [27, 2, 17, "minecraft:coal_block"],
+        [28, 2, 16, "minecraft:coal_block"],
+        [17, 7, 13, "minecraft:bookshelf"],
+        [17, 7, 18, "minecraft:bookshelf"],
+        [17, 8, 12, "minecraft:bookshelf"],
+        [17, 8, 13, "minecraft:bookshelf"],
+        [17, 9, 12, "minecraft:bookshelf"],
+        [17, 9, 18, "minecraft:bookshelf"],
+        [22, 4, 13, "minecraft:player_head"],
+        [26, 4, 13, "minecraft:player_head"],
+        [26, 4, 17, "minecraft:player_head"],
+        [30, 4, 17, "minecraft:player_head"],
+        [16, 7, 18, "minecraft:player_head"],
+        [17, 9, 17, "minecraft:player_head"],
+        [34, 4, 17, "minecraft:player_head"],
+        [42, 4, 15, "minecraft:player_head"],
+        [40, 5, 16, "minecraft:player_head"],
+        [42, 5, 14, "minecraft:player_head"],
+        [43, 5, 15, "minecraft:player_head"],
+        [41, 6, 16, "minecraft:player_head"],
+        [43, 6, 14, "minecraft:player_head"],
+        [43, 6, 16, "minecraft:player_head"],
+        [44, 6, 15, "minecraft:player_head"]
+      ]
+    }
+  }
+}

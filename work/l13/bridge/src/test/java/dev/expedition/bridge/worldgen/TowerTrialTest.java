@@ -83,6 +83,21 @@ class TowerTrialTest {
         assertEquals(1,trial.snapshot().getAsJsonObject("sources").getAsJsonObject(FOREST).get("validStarts").getAsInt());
     }
 
+    @Test void fleetRedirectsBothLookoutAliasesOnlyAfterPreflight(){
+        var full=new TowerTrial(TowerTrial.Mode.CATALOG_V4,EnumSet.allOf(TowerRoutes.class));
+        var missing=new TowerTrial(TowerTrial.Mode.CATALOG_V4,Set.of());
+        assertTrue(full.fleetCatalog());
+        assertTrue(full.houndCatalog());
+        for(var id:LOOKOUT.sources){
+            assertTrue(full.beforeWrite(OVERWORLD,id,1,2));
+            assertNull(full.deniedRoute(OVERWORLD,id));
+            assertFalse(missing.beforeWrite(OVERWORLD,id,1,2));
+            assertFalse(full.beforeWrite(SourceDimensions.NETHER,id,1,2));
+        }
+        for(var id:DARK.sources)assertFalse(full.beforeWrite(OVERWORLD,id,1,2));
+        full.expire();
+        assertFalse(full.beforeWrite(OVERWORLD,LOOKOUT.sources.get(0),1,2));
+    }
     @Test void onlyVerifiedThirdCatalogCanRedirectMoundsAndNeverOtherDimensions(){
         var id=HOUNDS.sources.get(0);
         for(var mode:List.of(TowerTrial.Mode.CATALOG,TowerTrial.Mode.CATALOG_V2,TowerTrial.Mode.CATALOG_V3)){

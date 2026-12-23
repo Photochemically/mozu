@@ -19,6 +19,7 @@ enum TowerCageSite {
     }
 
     boolean matches(DungeonCatalog.Choice choice) {
+        if(pilot==BicPilot.LOOKOUT && choice!=null && FleetSite.selected(choice.content())==FleetSite.LOOKOUT)return true;
         if(this==HOUND && choice!=null && HoundLayout.managed(choice.content()))return true;
         return choice!=null && choice.tier()==pilot.tier && choice.content().provider()==DungeonSpec.Provider.BIC
                 && pilot.id.equals(choice.content().id()) && pilot.target.equals(choice.content().target());

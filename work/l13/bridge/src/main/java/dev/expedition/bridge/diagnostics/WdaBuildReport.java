@@ -90,6 +90,23 @@ public final class WdaBuildReport {
         identity.addProperty("plannedPieceCount",pieces);identity.add("buildingBounds",new Gson().toJsonTree(building));
         identity.add("reservedBounds",new Gson().toJsonTree(reserved));
     }
+    public void fleet(int tier,int retained,int cages,int boxes,int stock,dev.expedition.bridge.domain.BoardingRouteSearch.Plan route){
+        var data=new JsonObject();
+        data.addProperty("tier",tier);
+        data.addProperty("retained",retained);
+        data.addProperty("boundCages",cages);
+        data.addProperty("checkedBoxes",boxes);
+        data.addProperty("settlementEnabled",stock>=0);
+        if(stock>=0)data.addProperty("stock36",stock);
+        if(route!=null){
+            data.addProperty("steps",route.feet().size());
+            data.addProperty("supports",route.additions().size());
+            data.addProperty("deckCells",route.deckCells());
+            data.add("shore",new Gson().toJsonTree(route.shore()));
+            data.add("landing",new Gson().toJsonTree(route.landing()));
+        }
+        identity.add("fleet",data);
+    }
     /** Safe-position filtering places a prefix of the planned squad. A rolled-back batch commits zero. */
     public void encounter(EncounterBudget.Config cfg,EncounterBudget.Plan plan,int retained,int positions,int placed) {
         encounter(cfg,plan,retained,positions,plan.placed(cfg,placed,(g,i)->true,(g,i)->true));

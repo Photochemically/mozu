@@ -1,0 +1,186 @@
+{
+  "runtimeVerified": false,
+  "scope": "Adjacent positions only. Strict supports and air; interactive estimate allows ladders, opened gates, doors and hatches, and approximates stairs and slabs. No swimming, digging, block updates or opening simulation.",
+  "landings": {
+    "illager_corsair": [
+      [
+        17,
+        11,
+        1
+      ],
+      [
+        17,
+        11,
+        1
+      ],
+      [
+        17,
+        11,
+        1
+      ],
+      [
+        17,
+        11,
+        1
+      ]
+    ],
+    "illager_galley": [
+      [
+        37,
+        5,
+        20
+      ],
+      [
+        36,
+        5,
+        10
+      ],
+      [
+        37,
+        5,
+        10
+      ],
+      [
+        36,
+        5,
+        20
+      ]
+    ],
+    "undead_pirate_ship": [
+      [
+        38,
+        11,
+        17
+      ],
+      [
+        38,
+        11,
+        13
+      ],
+      [
+        38,
+        11,
+        13
+      ],
+      [
+        38,
+        11,
+        17
+      ]
+    ]
+  },
+  "sites": {
+    "illager_corsair": {
+      "boxes": 15,
+      "routes": {
+        "17,11,1": {
+          "strictCells": 38,
+          "strictNear": 3,
+          "interactive": {
+            "cells": 319,
+            "near": 15,
+            "manual": []
+          }
+        }
+      }
+    },
+    "illager_galley": {
+      "boxes": 11,
+      "routes": {
+        "37,5,20": {
+          "strictCells": 135,
+          "strictNear": 5,
+          "interactive": {
+            "cells": 245,
+            "near": 7,
+            "manual": [
+              "20,3,14",
+              "20,3,16",
+              "22,3,13",
+              "22,3,17"
+            ]
+          }
+        },
+        "36,5,10": {
+          "strictCells": 135,
+          "strictNear": 5,
+          "interactive": {
+            "cells": 245,
+            "near": 7,
+            "manual": [
+              "20,3,14",
+              "20,3,16",
+              "22,3,13",
+              "22,3,17"
+            ]
+          }
+        },
+        "37,5,10": {
+          "strictCells": 135,
+          "strictNear": 5,
+          "interactive": {
+            "cells": 245,
+            "near": 7,
+            "manual": [
+              "20,3,14",
+              "20,3,16",
+              "22,3,13",
+              "22,3,17"
+            ]
+          }
+        },
+        "36,5,20": {
+          "strictCells": 135,
+          "strictNear": 5,
+          "interactive": {
+            "cells": 245,
+            "near": 7,
+            "manual": [
+              "20,3,14",
+              "20,3,16",
+              "22,3,13",
+              "22,3,17"
+            ]
+          }
+        }
+      }
+    },
+    "undead_pirate_ship": {
+      "boxes": 28,
+      "routes": {
+        "38,11,17": {
+          "strictCells": 23,
+          "strictNear": 0,
+          "interactive": {
+            "cells": 557,
+            "near": 22,
+            "manual": [
+              "17,9,13",
+              "40,4,17",
+              "41,4,17",
+              "40,5,17",
+              "41,5,17",
+              "35,33,14"
+            ]
+          }
+        },
+        "38,11,13": {
+          "strictCells": 23,
+          "strictNear": 0,
+          "interactive": {
+            "cells": 557,
+            "near": 22,
+            "manual": [
+              "17,9,13",
+              "40,4,17",
+              "41,4,17",
+              "40,5,17",
+              "41,5,17",
+              "35,33,14"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

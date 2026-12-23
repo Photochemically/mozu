@@ -105,7 +105,8 @@ public final class WdaBuildQueue {
                 environment=new WdaStructurePlanner.Environment(e.firstFreeY(),Math.max(15,e.padding()),e.rim(),
                         e.foundationDepth(),e.surface(),e.waterDepth(),e.boarding(),e.entryMode());
             }
-            var plan=new WdaStructurePlanner().prepare(server,structure,portal.seed(),environment);
+            var plan=new WdaStructurePlanner().prepare(server,structure,portal.seed(),environment,
+                    dev.expedition.bridge.domain.FleetSite.selected(portal.selection().content()));
             report.end(System.nanoTime());report.begin("ALLOCATION",System.nanoTime(),0);
             ExpeditionBridge.LOGGER.info("WDA native planning for {}: {} pieces, {} ms, full bounds {}",
                     portal.id(),plan.start().getPieces().size(),(System.nanoTime()-planningStarted)/1_000_000.0,plan.island().completeBounds());

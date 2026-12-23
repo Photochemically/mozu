@@ -29,6 +29,8 @@ class ExternalLootTest {
                 continue; // No original boxes or displays to sign on this map.
             }
             int tier=p.effectiveTier();
+            var fleet=FleetSite.selected(p.selection().content());
+            if(fleet!=null){verifyFleet(p,fleet);continue;}
             boolean camp=ExternalLoot.caravan(p.structureId()),well=ExternalLoot.well(p.structureId());
             String table=well?ExternalLoot.WELL:camp?ExternalLoot.CAMP:ExternalLoot.TOWER;
             var a=new GemLedger.Account(p,new GemBudget.Rules(15,true));
@@ -62,6 +64,46 @@ class ExternalLootTest {
             assertThrows(IllegalArgumentException.class,()->GemLedger.load(saved));
             n.remove("InitialV1");
             assertThrows(IllegalArgumentException.class,()->GemLedger.load(saved));
+        }
+    }
+    private void verifyFleet(PortalRecord p,FleetSite fleet)throws Exception{
+        var a=new GemLedger.Account(p,new GemBudget.Rules(15,true));
+        var ledger=new GemLedger();
+        var sites=new ArrayList<Site>();
+        assertFalse(a.stamp(p,site(0,ExternalLoot.CAMP),17,new CompoundTag()));
+        for(var root:new TreeMap<>(fleet.roots).entrySet())for(int i=0;i<root.getValue();i++){
+            var next=site(sites.size(),root.getKey());
+            assertTrue(a.stamp(p,next,17,new CompoundTag()));
+            assertFalse(a.stamp(p,next,17,new CompoundTag()));
+            sites.add(next);
+        }
+        new SiteStock(a).finish();
+        assertTrue(ledger.register(a));
+        p.generationComplete();
+        int capacity=List.of(1620,2970,4860,8100,12960).get(p.effectiveTier()-1);
+        int cost=switch(fleet){case LOOKOUT->600;case CORSAIR->477;case PIRATE->531;case GALLEY->0;};
+        assertEquals(capacity-cost,a.remainingUnits());
+        Collections.reverse(sites);
+        for(var next:sites){
+            var claim=ledger.open(p,next,17,p.id(),4);
+            var held=claim.hold(List.of(new Line(new Offer(Group.BULK,36,0,0,false),64))).held();
+            cost+=held.units();
+            claim.finish(false,held);
+            assertEquals(capacity-cost,a.remainingUnits());
+            assertTrue(cost<=capacity);
+        }
+        var restored=GemLedger.load(GemLedgerTest.round(ledger.save(new CompoundTag())));
+        assertEquals(ledger.snapshot(p),restored.snapshot(p));
+        for(var next:sites)assertEquals(GemBudget.Decision.REPLAY,restored.open(p,next,17,p.id(),4).decision);
+    }
+    @Test void fleetRejectsWrongTablesEvenWhenPhysicalCountMatches(){
+        for(var fleet:FleetSite.values()){
+            var p=build(fleet.gate+"_3");
+            var a=new GemLedger.Account(p,new GemBudget.Rules(15,true));
+            for(int i=0;i<fleet.count();i++)
+                assertTrue(a.stamp(p,site(i,fleet.roots.keySet().iterator().next()),17,new CompoundTag()));
+            new SiteStock(a).finish();
+            assertThrows(IllegalArgumentException.class,()->new GemLedger().register(a));
         }
     }
     @Test void wrongCountOrMissingReceiptCannotOpenTheBuilding(){

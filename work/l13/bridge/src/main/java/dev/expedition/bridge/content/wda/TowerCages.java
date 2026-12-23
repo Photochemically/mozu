@@ -30,17 +30,18 @@ public final class TowerCages {
                 case DARK_TOWER -> layout instanceof DarkTowerLayout;
                 case CARAVAN, PUMPKIN, FIREWELL -> false;
             };
-            boolean required=site==TowerCageSite.HOUND&&HoundLayout.managed(portal.selection().content());
+            boolean required=site==TowerCageSite.HOUND&&HoundLayout.managed(portal.selection().content())
+                    || FleetSite.selected(portal.selection().content())==FleetSite.LOOKOUT;
             var pos=layout.block(site.x,site.y,site.z);
             if(!originalLayout || !inside(portal.destination().bounds(),pos) || !level.hasChunkAt(pos)
                     || !(level.getBlockEntity(pos) instanceof SpawnerBlockEntity cage)
                     || !site.original(cage.saveWithId(),true)){
-                if(required)throw new IllegalStateException("Cannot authenticate original mound spawner");
+                if(required)throw new IllegalStateException("Cannot authenticate original spawner "+site);
                 continue;
             }
             var ledger=TowerCageLedger.get(level);
             if(!ledger.valid()){
-                if(required)throw new IllegalStateException("Cannot sign mound spawner");
+                if(required)throw new IllegalStateException("Cannot sign spawner "+site);
                 continue;
             }
             UUID token=UUID.randomUUID();
@@ -67,11 +68,13 @@ public final class TowerCages {
                 || !(spawner.getSpawnerBlockEntity() instanceof SpawnerBlockEntity cage)
                 || cage.isRemoved() || cage.getLevel()!=level || cage.getSpawner()!=spawner)return null;
         var key=BuiltInRegistries.ENTITY_TYPE.getKey(type);
-        if(key==null || !"born_in_chaos_v1".equals(key.getNamespace()))return null;
+        if(key==null)return null;
         var source=cage.getBlockPos();
         if(!level.hasChunkAt(source) || !level.hasChunkAt(pos) || level.getBlockEntity(source)!=cage
                 || !cage.getBlockState().is(Blocks.SPAWNER))return null;
         var marker=cage.getPersistentData();
+        if(marker.contains(FleetCages.KEY))return FleetCages.resolve(level,cage,type,key.toString(),pos);
+        if(!"born_in_chaos_v1".equals(key.getNamespace()))return null;
         if(!marker.hasUUID(TowerCageLedger.TOKEN))return null;
         var binding=TowerCageLedger.get(level).match(source.asLong(),marker);
         if(binding==null)return null;
@@ -80,6 +83,7 @@ public final class TowerCages {
         var portal=ExpeditionSavedData.get(level.getServer()).get(binding.portal());
         if(portal==null || portal.phase()!=PortalRecord.Phase.READY || !site.matches(portal.selection())
                 || !GoldPortalService.nativeIdentityMatches(level.getServer(),portal))return null;
+        if(FleetSite.selected(portal.selection().content())==FleetSite.LOOKOUT)return null;
         var bounds=portal.destination().bounds();
         if(!inside(bounds,source) || !inside(bounds,pos) || !site.original(cage.saveWithId(),false))return null;
         if(site==TowerCageSite.HOUND && HoundLayout.managed(portal.selection().content())){

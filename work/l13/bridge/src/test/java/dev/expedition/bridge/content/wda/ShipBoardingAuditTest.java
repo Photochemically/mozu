@@ -45,7 +45,13 @@ class ShipBoardingAuditTest {
                             if(id.equals("minecraft:structure_void"))continue;
                             if(id.equals("minecraft:jigsaw")) {
                                 var finalState=b.getCompound("nbt").getString("final_state");
-                                if(finalState.equals("minecraft:structure_void"))continue;
+                                if(finalState.equals("minecraft:structure_void")){
+                                    // Spawner children replace the joint itself. Entity children leave its support intact.
+                                    String target=b.getCompound("nbt").getString("target");
+                                    if(Set.of("dungeons_arise:spawner","dungeons_arise:dolphin_spawner","dungeons_arise:vindicator").contains(target))
+                                        assertNull(cells.put(c,BoardingRouteSearch.Block.BLOCKED));
+                                    continue;
+                                }
                                 id=finalState;
                             }
                             var kind=BoardingBlockRules.classify(id,props.getString("type"),props.getString("waterlogged").equals("true"),
@@ -72,7 +78,7 @@ class ShipBoardingAuditTest {
             }
         }
         assertEquals(12,rows.size());report.add("cases",rows);report.addProperty("runtimeAccepted",false);report.addProperty("formalPoolEnrollment",false);
-        report.addProperty("scope","Original joined main shells only; excludes random spawner/entity pieces, actual collision engine and player traversal");
+        report.addProperty("scope","Joined main shells including occupied spawner sockets. Excludes entity motion, actual collision engine and player traversal.");
         Files.createDirectories(Path.of("build/reports"));Files.writeString(Path.of("build/reports/ship-boarding-audit.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));
     }
 }

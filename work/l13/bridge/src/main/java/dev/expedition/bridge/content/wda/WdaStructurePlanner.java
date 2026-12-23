@@ -37,7 +37,11 @@ public final class WdaStructurePlanner {
                              long terrainBoxVolumeUpperBound,long islandChunkFootprint) {}
 
     public WdaStructurePlan prepare(MinecraftServer server,ResourceLocation id,long seed,Environment environment) {
-        var plan=plan(server,id,seed,environment);var target=server.getLevel(ModDimensions.DUNGEON);
+        return prepare(server,id,seed,environment,null);
+    }
+    WdaStructurePlan prepare(MinecraftServer server,ResourceLocation id,long seed,Environment environment,
+                             dev.expedition.bridge.domain.FleetSite fleet) {
+        var plan=plan(server,id,seed,environment,fleet);var target=server.getLevel(ModDimensions.DUNGEON);
         ReservationGeometry.plan(plan.island().completeBounds(),16,target.getMinBuildHeight(),target.getMaxBuildHeight());
         return plan;
     }
@@ -56,6 +60,12 @@ public final class WdaStructurePlanner {
     }
 
     private WdaStructurePlan plan(MinecraftServer server,ResourceLocation id,long seed,Environment environment) {
+        return plan(server,id,seed,environment,null);
+    }
+    private WdaStructurePlan plan(MinecraftServer server,ResourceLocation id,long seed,Environment environment,
+                                  dev.expedition.bridge.domain.FleetSite fleet) {
+        boolean ship=fleet!=null && fleet!=dev.expedition.bridge.domain.FleetSite.LOOKOUT;
+        if(ship)ShipLayout.validate(server.getResourceManager(),fleet);
         if(!server.isSameThread())throw new IllegalStateException("Structure planning off server thread");
         // Match catalog bounds even when a diagnostic command supplies values directly.
         new DungeonSpec.Environment(environment.firstFreeY(),environment.padding(),environment.rim(),environment.foundationDepth(),environment.surface(),environment.waterDepth(),environment.boarding(),environment.entryMode());
@@ -157,7 +167,7 @@ public final class WdaStructurePlanner {
                 continue;
             }
             var tag = validateElement(server,registries,pool.getElement());
-            if (windmill || merchantCamp || illagerCamp || groundHouse || fishingHut || wishingWell || giantMushroom || treeHouse || temple || pub || village || bandit || towers || coliseum || monastery || hind || infested || plague || shiraz || thornborn || fort || bath != null) {
+            if (ship || windmill || merchantCamp || illagerCamp || groundHouse || fishingHut || wishingWell || giantMushroom || treeHouse || temple || pub || village || bandit || towers || coliseum || monastery || hind || infested || plague || shiraz || thornborn || fort || bath != null) {
                 if (bath != null) bath.read(server, pool, tag);
                 else if (pubPlanner != null) pubPlanner.read(server,pool,tag);
                 else if (villagePlanner != null) villagePlanner.validate(pool,tag);
@@ -190,6 +200,7 @@ public final class WdaStructurePlanner {
         }
         if (windmill) WindmillLayout.validate(perimeterPieces, environment);
         PerimeterLayout perimeterLayout = null;
+        if(ship)perimeterLayout=ShipLayout.inspect(fleet,perimeterPieces,environment);
         if (apo!=null) perimeterLayout=ApoTowerResources.pins(apo).prepare(apo,
                 ApoTowerLayout.root(apo,perimeterPieces,environment),target,seed);
         if (bic!=null) perimeterLayout = switch(bic) {

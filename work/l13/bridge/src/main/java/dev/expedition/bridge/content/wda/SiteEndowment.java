@@ -22,6 +22,12 @@ record SiteEndowment(int stock36,List<Integer> frames) {
         return new SiteEndowment(0,kept);
     }
     void validate(String target,int tier,int count,int cap) {
+        var fleet=FleetSite.find(target);
+        if(fleet!=null){
+            if(count!=fleet.count()||stock36!=fleet.stock36()||!frames.isEmpty())
+                throw new IllegalArgumentException("Wrong ship or lookout endowment");
+            return;
+        }
         if(ExternalLoot.well(target)){
             if(count!=1||stock36!=0||!frames.isEmpty())throw new IllegalArgumentException("Wrong well receipt");
             return;

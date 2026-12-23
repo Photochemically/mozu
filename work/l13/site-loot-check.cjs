@@ -5,6 +5,16 @@ const points = [4,6,10,16,24,40]
 const rarities = ['common','uncommon','rare','epic','mythic','ancient']
 const integer = n => Number.isSafeInteger(n) && n >= 0
 const sorted = rows => rows.slice().sort((a,b)=>a.x-b.x || a.y-b.y || a.z-b.z)
+const lookout='born_in_chaos_v1:observation_tower_plains'
+const fleet=new Map([[lookout,{'minecraft:chests/basic_chest':4,'minecraft:chests/chest_level_1':1}]])
+const salvage=new Map([[lookout,72]])
+for(const [target,ship] of Object.entries(require('./bridge/src/main/resources/fleet-v4.json').maps)){
+  const mix={}
+  for(const [,,,,root] of ship.boxes)mix[root]=(mix[root]||0)+1
+  fleet.set(target,mix)
+  const prices={coal_block:36,hay_block:9,dispenser:18,bookshelf:18,player_head:9}
+  salvage.set(target,ship.salvage.reduce((sum,r)=>sum+prices[r[3].split(':')[1]],0))
+}
 
 function check(reports) {
   assert.equal(reports.length,3,'依次提供初始、首开和重载快照')
@@ -20,11 +30,12 @@ function check(reports) {
     assert.ok(integer(tier)&&tier>=1&&tier<=5&&tier===p.effectiveTier&&p.structure===t&&p.selection.target===t)
     const camp=t==='born_in_chaos_v1:clown_caravan_plains', well=t==='born_in_chaos_v1:firewell'
     const tower=/^apotheosis:tower_(spruce|leaf|main|sand)$/.test(t)
-    assert.ok(camp||tower||well)
+    const mix=fleet.get(t)
+    assert.ok(camp||tower||well||mix)
     const trapped=tower&&/(main|sand)$/.test(t)
-    const v=trapped||well?2:1
+    const v=mix?4:trapped||well?2:1
     assert.equal(p.selection.id,'expedition_bridge:external_v'+v+'/'+t.split(':')[1])
-    assert.equal(p.selection.provider,tower?'APOTHEOSIS':'BIC')
+    assert.equal(p.selection.provider,mix&&t!==lookout?'WDA':tower?'APOTHEOSIS':'BIC')
     const key=[p.id,p.seedExact,p.destination,p.selection,tier,b.gemCap]
     if (i) assert.deepEqual(key,identity,'实例或宝石份额改变')
     identity=key
@@ -34,9 +45,10 @@ function check(reports) {
     if(i===2&&r.ledgerLoadId===epoch)pending.add('未观察到存档重载')
     epoch=r.ledgerLoadId
     const a=b.initial
-    assert.equal(b.cap36,[30,55,90,150,240][tier-1]*(camp?54:36))
+    assert.equal(b.cap36,[30,55,90,150,240][tier-1]*(camp||mix?54:36))
     assert.ok(integer(b.gemCap)&&Array.from({length:16},(_,k)=>Math.floor(b.cap36*(10+k)/3600)).includes(b.gemCap))
-    assert.equal(a.initialStock36,camp?(tier<3?504:1512):0)
+    if(mix)assert.equal(b.salvageIncluded36,salvage.get(t))
+    assert.equal(a.initialStock36,camp?(tier<3?504:1512):(t===lookout?528:0)+(salvage.get(t)||0))
     assert.equal(a.stockRemoved,camp&&tier<3?7:0)
     assert.equal(a.frameCosts.length,tower?4:0)
     const allowed=n=>n===0||points.slice(0,tier).includes(n)
@@ -63,7 +75,9 @@ function check(reports) {
         }
       }
     }
-    assert.equal(b.signedSites,camp?2:1)
+    if(mix)assert.deepEqual(b.signedTables,mix,'整栋原表组合不符')
+    const outstanding={...mix}
+    assert.equal(b.signedSites,mix?Object.values(mix).reduce((s,n)=>s+n,0):camp?2:1)
     assert.equal(b.truncated,false)
     assert.equal(b.usedSites,b.used.length)
     assert.ok(b.usedSites<=b.signedSites)
@@ -73,7 +87,11 @@ function check(reports) {
     let goods=a.initialStock36,gems=a.framePoints
     const bounds=p.destination.bounds
     for (const row of b.used) {
-      assert.equal(row.table,camp?'minecraft:chests/shater':well?'minecraft:chests/firewell_d':'apotheosis:chests/tome_tower')
+      if(mix){
+        assert.ok(Object.hasOwn(outstanding,row.table)&&outstanding[row.table]>0,'超额或串表')
+        outstanding[row.table]--
+      }
+      else assert.equal(row.table,camp?'minecraft:chests/shater':well?'minecraft:chests/firewell_d':'apotheosis:chests/tome_tower')
       const xyz=[row.x,row.y,row.z]
       assert.ok(xyz.every((n,k)=>Number.isSafeInteger(n)&&n>=bounds[k]&&n<=bounds[k+3]))
       unique.add(xyz.join(','))
