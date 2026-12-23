@@ -1,6 +1,7 @@
 package dev.expedition.bridge.content.wda;
 
 import dev.expedition.bridge.domain.ExteriorStructure;
+import dev.expedition.bridge.domain.FoundryBudget;
 import dev.expedition.bridge.domain.ExteriorStructure.Risk;
 import dev.expedition.bridge.content.wda.ExteriorLedger.*;
 import net.minecraft.core.BlockPos;
@@ -35,6 +36,7 @@ public final class BuildingScan {
     private final List<Selected> chosen=new ArrayList<>();
     private int checked;
     private String group;
+    private FoundryBudget.Stock stock;
     private BuildingScan(ServerLevel level){this.level=level;host=level.dimension().location().toString();}
 
     private LevelChunk loaded(int x,int z) {
@@ -79,6 +81,8 @@ public final class BuildingScan {
             for(long coord:link.getValue()) {
                 var home=new net.minecraft.world.level.ChunkPos(coord);
                 var c=level.getChunkSource().getChunkNow(home.x,home.z);
+                boolean needStock=group==null&&FoundryBudget.START.equals(id);
+                net.minecraft.world.level.levelgen.structure.StructureStart loadedStart=null;
                 List<BoundingBox> boxes;
                 if(c==null){
                     boxes=discovery==null?null:discovery.detached.home(coord,id);
@@ -87,10 +91,15 @@ public final class BuildingScan {
                     var s=c.getStartForStructure(link.getKey());
                     if(s==null || !s.isValid() || !home.equals(s.getChunkPos()) || s.getStructure()!=link.getKey())continue;
                     boxes=s.getPieces().stream().map(part->part.getBoundingBox()).toList();
+                    loadedStart=s;
                 }
                 if(boxes.stream().noneMatch(part->part.isInside(p)))continue;
                 if(unique!=null)throw new IllegalStateException("同类结构重叠，无法唯一确定箱位归属");
                 unique=new Anchor(DetachedSites.group(id,coord),boxes);
+                if(needStock){
+                    stock=loadedStart==null?discovery.detached.foundry(coord):FoundryStock.inspect(level,loadedStart);
+                    if(stock==null)throw new Reject(CONFLICT,"铸造厂拼片或处理器未核实，未登记");
+                }
             }
         }
         return unique;
@@ -281,6 +290,7 @@ public final class BuildingScan {
                 // exact original still-pending members can be inspected or withdrawn here.
                 if(!e.ready(source.site,ticket(source.box)))throw new Reject(CONFLICT,"待开箱凭证不匹配");
                 group=e.pool.id;
+                stock=e.foundryStock;
                 for(var member:e.pool.entries){
                     if(!member.site.key().startsWith("b:"))throw new Reject(CONFLICT,"登记类型不一致");
                     var original=original(new Stamp(member.site,Long.parseLong(member.site.key().substring(2))));
@@ -306,7 +316,7 @@ public final class BuildingScan {
         if(chosen.size()>256)throw new Reject(LIMIT,"建筑成员超出试验上限");
         var members=chosen.stream().map(Selected::member).toList();
         var grades=members.stream().map(m->m.risk(group)).toList();
-        var limits=ExteriorStructure.limits(grades);
+        var limits=ExteriorStructure.limits(grades,stock);
         var ledger=read(level);
         var existing=ledger==null?null:ledger.pools.get(group);
         boolean cancel=op.equals("cancel");
@@ -330,7 +340,7 @@ public final class BuildingScan {
         if(conflicts!=0 || existing!=null)throw new Reject(CONFLICT,"与已有登记冲突，未签发");
         if(ledger!=null && ledger.entries().size()+members.size()>256)throw new Reject(LIMIT,"本维度试验账本容量不足");
         if(ledger==null)ledger=createLedger(level);
-        var pool=ledger.enroll(group,members,Mode.valueOf(op.toUpperCase(Locale.ROOT)),discovery==null?null:discovery.id,remote);
+        var pool=ledger.enroll(group,members,Mode.valueOf(op.toUpperCase(Locale.ROOT)),discovery==null?null:discovery.id,remote,stock);
         if(discovery!=null && discovery.balanced)pool.entries.forEach(e->{e.balanced=true;e.scale=discovery.scale;});
         try {
             for(var row:chosen){

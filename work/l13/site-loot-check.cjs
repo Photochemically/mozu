@@ -7,7 +7,10 @@ const integer = n => Number.isSafeInteger(n) && n >= 0
 const sorted = rows => rows.slice().sort((a,b)=>a.x-b.x || a.y-b.y || a.z-b.z)
 const lookout='born_in_chaos_v1:observation_tower_plains'
 const fleet=new Map([[lookout,{'minecraft:chests/basic_chest':4,'minecraft:chests/chest_level_1':1}]])
-const salvage=new Map([[lookout,72]])
+const dark='born_in_chaos_v1:dark_tower_plain'
+fleet.set(dark,{'minecraft:chests/basic_chest':2,'minecraft:chests/chest_level_1':3,
+  'minecraft:chests/chest_level_2':2,'minecraft:chests/chest_level_3':2})
+const salvage=new Map([[lookout,72],[dark,207]])
 for(const [target,ship] of Object.entries(require('./bridge/src/main/resources/fleet-v4.json').maps)){
   const mix={}
   for(const [,,,,root] of ship.boxes)mix[root]=(mix[root]||0)+1
@@ -33,9 +36,9 @@ function check(reports) {
     const mix=fleet.get(t)
     assert.ok(camp||tower||well||mix)
     const trapped=tower&&/(main|sand)$/.test(t)
-    const v=mix?4:trapped||well?2:1
+    const v=t===dark?5:mix?4:trapped||well?2:1
     assert.equal(p.selection.id,'expedition_bridge:external_v'+v+'/'+t.split(':')[1])
-    assert.equal(p.selection.provider,mix&&t!==lookout?'WDA':tower?'APOTHEOSIS':'BIC')
+    assert.equal(p.selection.provider,mix&&t!==lookout&&t!==dark?'WDA':tower?'APOTHEOSIS':'BIC')
     const key=[p.id,p.seedExact,p.destination,p.selection,tier,b.gemCap]
     if (i) assert.deepEqual(key,identity,'实例或宝石份额改变')
     identity=key
@@ -48,7 +51,7 @@ function check(reports) {
     assert.equal(b.cap36,[30,55,90,150,240][tier-1]*(camp||mix?54:36))
     assert.ok(integer(b.gemCap)&&Array.from({length:16},(_,k)=>Math.floor(b.cap36*(10+k)/3600)).includes(b.gemCap))
     if(mix)assert.equal(b.salvageIncluded36,salvage.get(t))
-    assert.equal(a.initialStock36,camp?(tier<3?504:1512):(t===lookout?528:0)+(salvage.get(t)||0))
+    assert.equal(a.initialStock36,t===dark?[675,1107,2547,4059,4059][tier-1]:camp?(tier<3?504:1512):(t===lookout?528:0)+(salvage.get(t)||0))
     assert.equal(a.stockRemoved,camp&&tier<3?7:0)
     assert.equal(a.frameCosts.length,tower?4:0)
     const allowed=n=>n===0||points.slice(0,tier).includes(n)

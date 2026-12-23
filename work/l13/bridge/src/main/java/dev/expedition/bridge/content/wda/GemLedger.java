@@ -212,6 +212,8 @@ final class GemLedger extends SavedData {
                     if(initial==null||materials!=null||!extended||bonusPoints!=0)
                         throw new IllegalArgumentException("Missing external stock or conflicting settlement");
                     initial.validate(target,tier,count(),cap);
+                    if(DarkSite.target(target)&&!rootCounts().equals(DarkSite.ROOTS))
+                        throw new IllegalArgumentException("Tower table mix changed");
                     var fleet=FleetSite.find(target);
                     if(fleet!=null){
                         if(!rootCounts().equals(fleet.roots))throw new IllegalArgumentException("Fleet table mix changed");
@@ -455,11 +457,11 @@ final class GemLedger extends SavedData {
         }
         out.addProperty("signedSites",a.count());out.add("access",accessReport(a));
         if(a.initial!=null)out.add("initial",a.initial.snapshot());
-        if(FleetSite.find(a.target)!=null) {
+        if(DarkSite.target(a.target)||FleetSite.find(a.target)!=null) {
             var mix=new JsonObject();
             a.rootCounts().forEach(mix::addProperty);
             out.add("signedTables",mix);
-            out.addProperty("salvageIncluded36",FleetSite.find(a.target).salvage36());
+            out.addProperty("salvageIncluded36",DarkSite.target(a.target)?207:FleetSite.find(a.target).salvage36());
         }
         if(a.field!=null){
             int opened=0,charged=0;

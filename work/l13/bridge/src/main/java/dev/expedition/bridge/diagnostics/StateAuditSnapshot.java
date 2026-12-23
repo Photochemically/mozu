@@ -62,6 +62,19 @@ public final class StateAuditSnapshot {
                     altar.addProperty("rootUuid",trigger.claim().entity().toString());
                     altar.addProperty("encounterId",PumpkinFinale.encounter(trigger.claim().branch()));
                     altar.addProperty("defeated",PumpkinFinale.completed(p));
+                    var drops=trigger.chain()==null?null:trigger.chain().reward();
+                    if(drops!=null){
+                        var receipt=new com.google.gson.JsonObject();
+                        receipt.addProperty("head",drops.head().toString());
+                        receipt.addProperty("type",drops.type());
+                        receipt.addProperty("cancelledAtObservation",drops.cancelled());
+                        receipt.addProperty("stage",PumpkinFinale.completed(p)?"FINAL":
+                                trigger.chain().acceptedDeath()!=null?"DEATH_ACCEPTED":"DROPS_OBSERVED");
+                        var items=new com.google.gson.JsonObject();
+                        drops.items().forEach(items::addProperty);
+                        receipt.add("proposedItems",items);
+                        altar.add("rewardV1",receipt);
+                    }
                     if(trigger.chain()!=null && trigger.chain().acceptedDeath()!=null)
                         altar.addProperty("acceptedHeadDeathUuid",trigger.chain().acceptedDeath().toString());
                 }

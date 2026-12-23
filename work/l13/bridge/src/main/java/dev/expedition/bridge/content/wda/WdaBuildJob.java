@@ -102,7 +102,8 @@ final class WdaBuildJob {
         if(selection==null)throw new IllegalStateException("WDA build requires a pinned selection");
         var spec=selection.content();var tier=selection.tier();
         var fleet=FleetSite.selected(spec);
-        fleetCrew=fleet==null?null:Set.copyOf(plan.perimeterLayout() instanceof ShipLayout ship?
+        fleetCrew=DarkSite.selected(spec)?Set.copyOf(((DarkTowerLayout)plan.perimeterLayout()).crew(tier)):
+                fleet==null?null:Set.copyOf(plan.perimeterLayout() instanceof ShipLayout ship?
                 ship.crew(tier):((LookoutLayout)plan.perimeterLayout()).crew(tier));
         supplies=TechSupplyPilot.begin(world,portal,plan.id().toString());
         lootRepair=WdaLootRepair.begin(world,portal,plan);
@@ -200,9 +201,11 @@ final class WdaBuildJob {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
         if(fleetChecked){
             var site=FleetSite.selected(portal.selection().content());
+            boolean dark=DarkSite.selected(portal);
+            int stock=dark?DarkSite.stock36(portal.effectiveTier()):site.stock36();
             report.fleet(portal.effectiveTier(),bicInhabitants.size(),
-                    plan.perimeterLayout() instanceof ShipLayout ship?ship.cages().size():3,
-                    site.count(),supplies!=null && supplies.stock!=null?site.stock36():-1,
+                    plan.perimeterLayout() instanceof ShipLayout ship?ship.cages().size():dark?8:3,
+                    dark?9:site.count(),supplies!=null && supplies.stock!=null?stock:-1,
                     boarding==null?null:boarding.route());
             fleetChecked=false;
         }
@@ -447,6 +450,8 @@ final class WdaBuildJob {
                         if(plan.perimeterLayout() instanceof PumpkinLayout pumpkin)pumpkin.bind(portal);
                         else if(plan.perimeterLayout() instanceof BicLayout bic)TowerCages.bind(world,portal,bic);
                         if(fleetCrew!=null)FleetCages.bind(world,portal,plan.perimeterLayout());
+                        if(fleetCrew!=null&&plan.perimeterLayout() instanceof DarkTowerLayout dark)
+                            TowerBarrels.settleDark(world,dark,portal.effectiveTier());
                         if(plan.perimeterLayout() instanceof ShipLayout){
                             boarding=new WdaBoardingJob(world,portal,plan.island());
                             stage=Stage.BOARDING;

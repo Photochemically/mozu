@@ -2,6 +2,8 @@
 
 2026-12-23 离线调查以 31 张基础目录为准。10 个 WDA 起点中，三艘船另已进入[可选第四批](../FLEET.md)。第四批外仍保留原来源。其余 7 个起点继续保留自然生成。下列调查和逐表结果保留原比较基线。
 
+[铸造厂的后续处理](../DARK_SETTLEMENT.md#铸造厂)只在外部建筑试验中按实际起点、拼片和箱位结算。以下仍列原始抽取期望，未扣除任何配额。
+
 ## WDA 的 37 张表
 
 [调查程序](reserve-loot.cjs)核对 WDA 2.1.58-release 原件指纹，从自然起点中排除已有候选，再检查[模板目录](../audit/content-catalog-audit.json)列出的每个根表。运行 `node reserve-loot.cjs` 只读复算，`node --test reserve-loot.test.cjs` 比对[逐表结果](reserve-loot.json)。需要本地锁定原件和既有战利品调查的依赖。

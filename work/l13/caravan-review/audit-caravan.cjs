@@ -492,8 +492,11 @@ function checkBridge(src) {
   assert.ok(src.population.includes('Set.of(IMP,"born_in_chaos_v1:maggot")'));
   assert.ok(src.summons.includes('mob.getSpawnType()==MobSpawnType.MOB_SUMMONED'));
   for (const part of ['!TowerSummons.summoned(mob)', 'PocketPopulation.managedChild(id,true)',
-    'ownerAt(level,mob.blockPosition())', '!roster.filtersPocket(tier,door,content)',
-    'PocketPopulation.limit(PocketCensus.get(level,portal).count(id),roster.capsFor(door,content),tier,id,true)',
+    'ownerAt(level,mob.blockPosition())', 'booleanconfigured=roster.filtersPocket(tier,door,content)',
+    'if(!configured&&!DarkSite.selected(portal))return;',
+    'varcount=PocketCensus.get(level,portal).count(id);',
+    'DarkSite.selected(portal)&&count.summons()>=DarkSite.summons(tier)?Vote.SUMMON_CAP',
+    'configured?PocketPopulation.limit(count,roster.capsFor(door,content),tier,id,true):Vote.ALLOW',
     'if(decision!=Vote.ALLOW&&decision!=Vote.PRIOR_DENIAL)event.setCanceled(true)']) assert.ok(src.guard.includes(part), part);
   return {
     gate: 'bic_caravan_i', tier: 1, target: 'born_in_chaos_v1:clown_caravan_plains', template: 'born_in_chaos_v1:clown_caravan',

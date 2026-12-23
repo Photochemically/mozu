@@ -30,7 +30,7 @@ class ExternalLootTest {
             }
             int tier=p.effectiveTier();
             var fleet=FleetSite.selected(p.selection().content());
-            if(fleet!=null){verifyFleet(p,fleet);continue;}
+            if(fleet!=null||DarkSite.selected(p)){verifyFleet(p,fleet);continue;}
             boolean camp=ExternalLoot.caravan(p.structureId()),well=ExternalLoot.well(p.structureId());
             String table=well?ExternalLoot.WELL:camp?ExternalLoot.CAMP:ExternalLoot.TOWER;
             var a=new GemLedger.Account(p,new GemBudget.Rules(15,true));
@@ -71,7 +71,7 @@ class ExternalLootTest {
         var ledger=new GemLedger();
         var sites=new ArrayList<Site>();
         assertFalse(a.stamp(p,site(0,ExternalLoot.CAMP),17,new CompoundTag()));
-        for(var root:new TreeMap<>(fleet.roots).entrySet())for(int i=0;i<root.getValue();i++){
+        for(var root:new TreeMap<>(fleet==null?DarkSite.ROOTS:fleet.roots).entrySet())for(int i=0;i<root.getValue();i++){
             var next=site(sites.size(),root.getKey());
             assertTrue(a.stamp(p,next,17,new CompoundTag()));
             assertFalse(a.stamp(p,next,17,new CompoundTag()));
@@ -81,7 +81,7 @@ class ExternalLootTest {
         assertTrue(ledger.register(a));
         p.generationComplete();
         int capacity=List.of(1620,2970,4860,8100,12960).get(p.effectiveTier()-1);
-        int cost=switch(fleet){case LOOKOUT->600;case CORSAIR->477;case PIRATE->531;case GALLEY->0;};
+        int cost=fleet==null?List.of(675,1107,2547,4059,4059).get(p.effectiveTier()-1):switch(fleet){case LOOKOUT->600;case CORSAIR->477;case PIRATE->531;case GALLEY->0;};
         assertEquals(capacity-cost,a.remainingUnits());
         Collections.reverse(sites);
         for(var next:sites){
@@ -95,6 +95,15 @@ class ExternalLootTest {
         var restored=GemLedger.load(GemLedgerTest.round(ledger.save(new CompoundTag())));
         assertEquals(ledger.snapshot(p),restored.snapshot(p));
         for(var next:sites)assertEquals(GemBudget.Decision.REPLAY,restored.open(p,next,17,p.id(),4).decision);
+    }
+    @Test void wrongDarkMixCannotDisguiseASecondTreasureOrBypassAnOldGate(){
+        var p=build("site_dark_5");
+        var a=new GemLedger.Account(p,new GemBudget.Rules(15,true));
+        for(int i=0;i<9;i++)assertTrue(a.stamp(p,site(i,"minecraft:chests/chest_level_3"),17,new CompoundTag()));
+        new SiteStock(a).finish();
+        assertThrows(IllegalArgumentException.class,()->new GemLedger().register(a));
+        assertFalse(ExternalSiteBatch.candidate(BicPilot.DARK_TOWER.spec()));
+        assertFalse(DarkSite.selected(BicPilot.DARK_TOWER.spec()));
     }
     @Test void fleetRejectsWrongTablesEvenWhenPhysicalCountMatches(){
         for(var fleet:FleetSite.values()){

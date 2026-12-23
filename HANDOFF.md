@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-23 [瞭望塔和三艘船](PROGRESS.md#fleet-v4-20261223)已离线验证，未安装。接下来按[任务清单](NEXT_TASK.md)推进黑暗塔与高档材料约束。[四门抽测](work/l13/FLEET.md#acceptance)已备有新门、落点和原箱核验，仍待隔离合测。正式池与自然入口保持关闭。
+2026-12-23 [黑暗塔、地狱南瓜和铸造厂](PROGRESS.md#dark-v5-20261223)与[瞭望塔和三艘船](PROGRESS.md#fleet-v4-20261223)均未安装。后续开发见[任务清单](NEXT_TASK.md)。[隔离合测步骤](work/l13/DARK_SETTLEMENT.md#下轮低频合测)已备好。正式池与自然入口保持关闭。
 
 2026-12-23 [三座完整墓地、跨层唤醒与猎犬丘](PROGRESS.md#field-wake-20261223)已离线验证，未安装。下一项见[接力清单](NEXT_TASK.md)。后续集中核对[职业箱、整墓与驻军](work/l13/FIELD_EDITION.md#下轮低频合测)和[原笼](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)。
 

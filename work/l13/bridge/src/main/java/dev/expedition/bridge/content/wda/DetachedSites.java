@@ -1,6 +1,7 @@
 package dev.expedition.bridge.content.wda;
 
 import dev.expedition.bridge.domain.ExteriorStructure;
+import dev.expedition.bridge.domain.FoundryBudget;
 import dev.expedition.bridge.content.wda.BuildingDiscovery.Stamp;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -20,7 +21,11 @@ import java.util.*;
 final class DetachedSites {
     static final String MARK="expedition_bridge:exterior_unloaded_v1";
     record Seal(Stamp stamp,String owner,UUID token){}
-    private record Pending(List<Seal> sites,Map<String,List<BoundingBox>> homes){}
+    private record Pending(List<Seal> sites,Map<String,List<BoundingBox>> homes,FoundryBudget.Stock stock){}
+    FoundryBudget.Stock foundry(long key){
+        var proof=sealed.get(key);
+        return proof==null?null:proof.stock;
+    }
     private final Map<Long,Pending> saving=new HashMap<>(),sealed=new HashMap<>();
     private int pieces;
 
@@ -73,6 +78,7 @@ final class DetachedSites {
         long key=chunk.getPos().toLong();
         invalidate(key);
         var homes=new HashMap<String,List<BoundingBox>>();
+        FoundryBudget.Stock stock=null;
         var registry=level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         int used=0;
         for(var e:chunk.getAllStarts().entrySet()){
@@ -81,6 +87,10 @@ final class DetachedSites {
                     || start.getStructure()!=e.getKey() || start.getPieces().size()>16384-pieces-used)continue;
             var boxes=start.getPieces().stream().map(p->p.getBoundingBox())
                     .map(p->new BoundingBox(p.minX(),p.minY(),p.minZ(),p.maxX(),p.maxY(),p.maxZ())).toList();
+            if(FoundryBudget.START.equals(id)){
+                stock=FoundryStock.inspect(level,start);
+                if(stock==null)continue;
+            }
             homes.put(group(id,key),boxes);used+=boxes.size();
         }
         var sites=new ArrayList<Seal>();
@@ -100,12 +110,15 @@ final class DetachedSites {
             }
         }
         if(sites.isEmpty() && homes.isEmpty())return;
-        begin(key,sites,homes);
+        begin(key,sites,homes,stock);
         chunk.setUnsaved(true);
     }
     void begin(long key,List<Seal> sites,Map<String,List<BoundingBox>> homes){
+        begin(key,sites,homes,null);
+    }
+    private void begin(long key,List<Seal> sites,Map<String,List<BoundingBox>> homes,FoundryBudget.Stock stock){
         invalidate(key);
-        saving.put(key,new Pending(List.copyOf(sites),Map.copyOf(homes)));
+        saving.put(key,new Pending(List.copyOf(sites),Map.copyOf(homes),stock));
         for(var boxes:homes.values())pieces+=boxes.size();
     }
     // LOWEST save event. Only amend the chunk being serialized; never request a chunk.

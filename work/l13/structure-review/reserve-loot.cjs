@@ -29,7 +29,7 @@ band(207,'brewing_stand');
 band(288,'piglin_banner_pattern skeleton_skull');
 band(31*iron,'anvil');
 
-function generate(){
+function generate(observe){
   const jar=archive(path.join(__dirname,'../bridge/libs/DungeonsArise-1.20.x-2.1.58-release.jar'));
   assert.equal(jar.sha256,catalog.inputs.wda.sha256);
   const natural=new Set(jar.names.filter(k=>/^data\/dungeons_arise\/worldgen\/structure_set\/.*\.json$/.test(k))
@@ -57,6 +57,7 @@ function generate(){
       assert.ok(jar.names.includes('data/'+root.replace(':','/loot_tables/')+'.json'));
       const results=variants.map(m=>m(root));
       const possible=new Set(results.flatMap(r=>[...r.items.keys()]));
+      if(observe)observe(spec.id,root,new Map([...possible].map(id=>[id,seen.get(id).price36])));
       const expected=results.map(v=>round(Object.values(v.points).reduce((sum,n)=>sum+n,0)));
       const groups=['apex','growth','artifact','gear'];
       const risks=[...possible].filter(id=>groups.includes((original.items[id]??tiers.items[id])?.group)

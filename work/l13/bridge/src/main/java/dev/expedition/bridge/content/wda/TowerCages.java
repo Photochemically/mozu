@@ -31,7 +31,7 @@ public final class TowerCages {
                 case CARAVAN, PUMPKIN, FIREWELL -> false;
             };
             boolean required=site==TowerCageSite.HOUND&&HoundLayout.managed(portal.selection().content())
-                    || FleetSite.selected(portal.selection().content())==FleetSite.LOOKOUT;
+                    || FleetSite.selected(portal.selection().content())==FleetSite.LOOKOUT||DarkSite.selected(portal);
             var pos=layout.block(site.x,site.y,site.z);
             if(!originalLayout || !inside(portal.destination().bounds(),pos) || !level.hasChunkAt(pos)
                     || !(level.getBlockEntity(pos) instanceof SpawnerBlockEntity cage)
@@ -83,7 +83,7 @@ public final class TowerCages {
         var portal=ExpeditionSavedData.get(level.getServer()).get(binding.portal());
         if(portal==null || portal.phase()!=PortalRecord.Phase.READY || !site.matches(portal.selection())
                 || !GoldPortalService.nativeIdentityMatches(level.getServer(),portal))return null;
-        if(FleetSite.selected(portal.selection().content())==FleetSite.LOOKOUT)return null;
+        if(FleetSite.selected(portal.selection().content())==FleetSite.LOOKOUT||DarkSite.selected(portal))return null;
         var bounds=portal.destination().bounds();
         if(!inside(bounds,source) || !inside(bounds,pos) || !site.original(cage.saveWithId(),false))return null;
         if(site==TowerCageSite.HOUND && HoundLayout.managed(portal.selection().content())){

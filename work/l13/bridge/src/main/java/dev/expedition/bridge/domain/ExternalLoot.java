@@ -15,12 +15,18 @@ public final class ExternalLoot {
     public static boolean caravan(String target){return BicPilot.CARAVAN.target.equals(target);}
     public static final String WELL="minecraft:chests/firewell_d";
     public static boolean well(String target){return BicPilot.FIREWELL.target.equals(target);}
-    public static boolean supports(String target){return FleetSite.find(target)!=null||caravan(target)||well(target)||ApoTowerPilot.forTarget(target)!=null;}
+    public static boolean supports(String target){return DarkSite.target(target)||FleetSite.find(target)!=null||caravan(target)||well(target)||ApoTowerPilot.forTarget(target)!=null;}
     static JsonObject table(String root){
+        if(root!=null&&DarkSite.ROOTS.containsKey(root)){
+            var rates=RATES.deepCopy();
+            rates.addProperty("priority",root.endsWith("_2")||root.endsWith("_3"));
+            return rates;
+        }
         for(var site:FleetSite.values())if(site.roots.containsKey(root))return RATES;
         return CAMP.equals(root)||TOWER.equals(root)||WELL.equals(root)?RATES:null;
     }
     static boolean eligible(String target,String root){
+        if(DarkSite.target(target))return root!=null&&DarkSite.ROOTS.containsKey(root);
         var fleet=FleetSite.find(target);
         if(fleet!=null)return fleet.roots.containsKey(root);
         return well(target)?WELL.equals(root):caravan(target)?CAMP.equals(root):
@@ -45,6 +51,24 @@ public final class ExternalLoot {
             default -> 0;
         };
         return cost>0?new Offer(Group.BULK,cost,0,0,false):offer;
+    }
+    public static Offer dark(int tier,String id,String rarity,Offer base){
+        if(base==Offer.BLOCK)return base;
+        var quote=switch(id){
+            case "born_in_chaos_v1:nightmare_claw","born_in_chaos_v1:dark_rod" ->
+                    tier<3?Offer.BLOCK:new Offer(Group.GROWTH,10*UNIT,0,0,false);
+            case "born_in_chaos_v1:death_totem","born_in_chaos_v1:nightmare_scythe","born_in_chaos_v1:great_reaper_axe",
+                 "born_in_chaos_v1:dark_ritual_dagger","born_in_chaos_v1:skullbreaker_hammer" ->
+                    tier<5?Offer.BLOCK:new Offer(Group.APEX,32*UNIT,0,0,false);
+            case "minecraft:enchanted_golden_apple" -> tier<4?Offer.BLOCK:new Offer(Group.APEX,24*UNIT,0,0,false);
+            case "minecraft:music_disc_11" -> value(5);
+            case "minecraft:golden_horse_armor","minecraft:iron_horse_armor" -> value(6);
+            case "minecraft:rotten_flesh" -> new Offer(Group.BULK,3,0,0,false);
+            default -> fleet(tier,id,null,base);
+        };
+        if(quote==Offer.BLOCK)return quote;
+        if(base.price()>quote.price())quote=base;
+        return rarity==null?quote:adjust(tier,id,rarity,quote);
     }
     public static Offer adjust(int tier,String id,String rarity,Offer base) {
         if(base==Offer.BLOCK)return base;

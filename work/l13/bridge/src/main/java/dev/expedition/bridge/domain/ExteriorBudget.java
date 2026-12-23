@@ -19,6 +19,8 @@ public final class ExteriorBudget {
     }
     public record Rule(String profile,int cap36) {}
     public static Rule find(String host,String table,boolean cart) {
+        if(!cart && "minecraft:overworld".equals(host) && FoundryBudget.limit(table)>0)
+            return new Rule(FoundryBudget.FAMILY,FoundryBudget.limit(table));
         if(cart!=table.equals("minecraft:chests/abandoned_mineshaft"))return null;
         var row=RULES.getAsJsonObject("roots").getAsJsonObject(table);
         if(row==null || !row.getAsJsonArray("hosts").contains(new JsonPrimitive(host)))return null;

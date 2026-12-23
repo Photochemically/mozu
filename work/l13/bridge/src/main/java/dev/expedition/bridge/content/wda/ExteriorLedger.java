@@ -1,6 +1,7 @@
 package dev.expedition.bridge.content.wda;
 
 import dev.expedition.bridge.domain.ExteriorBudget;
+import dev.expedition.bridge.domain.FoundryBudget;
 import dev.expedition.bridge.domain.ExteriorStructure;
 import dev.expedition.bridge.domain.ExteriorStructure.*;
 import net.minecraft.nbt.*;
@@ -61,12 +62,18 @@ final class ExteriorLedger extends SavedData {
                 throw new IllegalArgumentException("Mixed supplement controls");
             if((run!=null && !run.matches("[0-9a-f]{16}")) || entries.stream().anyMatch(e->!Objects.equals(run,e.discovery)))
                 throw new IllegalArgumentException("Inconsistent discovery evidence");
-            limits=ExteriorStructure.limits(entries.stream().map(e->e.risk).toList());
+            var stock=entries.get(0).foundryStock;
+            if(entries.stream().anyMatch(e->!Objects.equals(stock,e.foundryStock)))
+                throw new IllegalArgumentException("Inconsistent foundry materials");
+            limits=ExteriorStructure.limits(entries.stream().map(e->e.risk).toList(),stock);
+            var quotas=FoundryBudget.FAMILY.equals(entries.get(0).risk.family())?FoundryBudget.shares(entries.stream()
+                    .map(e->new FoundryBudget.Chest(e.ticket,e.site.table,e.site.seed)).toList(),stock):Map.<UUID,FoundryBudget.Quota>of();
             for(int i=0;i<entries.size();i++) {
                 var e=entries.get(i);
                 if(e.mode!=entries.get(0).mode || !e.site.host.equals(entries.get(0).site.host))
                     throw new IllegalArgumentException("Mixed settlement modes or hosts");
                 e.pool=this;e.share=limits.shares().get(i);
+                e.foundry=quotas.get(e.ticket);
             }
         }
         // Only real unspent units can subsidize another box. Survey uses the proposed debits.
@@ -182,6 +189,8 @@ final class ExteriorLedger extends SavedData {
         private int heldBase(){return mode==Mode.SETTLE?paid+retained():planned;}
         Risk risk;
         Share share;
+        FoundryBudget.Quota foundry;
+        FoundryBudget.Stock foundryStock;
         int floor,limit,dynamicLimit,asked,granted,paidBonus,conversion,extra,gem,restored,refused,ambiguous;
         void member(String group,int floor) {
             this.floor=floor;risk=new Member(site,floor).risk(group);
@@ -236,6 +245,14 @@ final class ExteriorLedger extends SavedData {
                 b.addProperty("floor",floor);b.addProperty("sites",pool.entries.size());b.addProperty("limit36",risk.limit36());
                 b.addProperty("budget36",pool.limits.cap36());b.addProperty("dynamic36",pool.limits.dynamic36());
                 b.addProperty("share36",share.base36());b.addProperty("bonusShare36",share.dynamic36());
+                if(foundry!=null){
+                    b.addProperty("foundryScrapUnits",foundry.fragments());
+                    b.addProperty("foundryLooseDiamonds",foundry.diamonds());
+                    b.addProperty("foundryDebris",foundryStock.debris());
+                    b.addProperty("foundryGoldBlocks",foundryStock.goldBlocks());
+                    b.addProperty("foundryGoldOre",foundryStock.goldOre());
+                    b.addProperty("foundryStock36",foundryStock.units());
+                }
                 if(state!=State.PENDING) {
                     b.addProperty("allowed36",limit);b.addProperty("bonusLimit36",dynamicLimit);
                     b.addProperty("asked36",asked);b.addProperty("granted36",granted);
@@ -280,6 +297,7 @@ final class ExteriorLedger extends SavedData {
         }
         private boolean valid() {
             var rule=site.rule();
+            if((FoundryBudget.limit(site.table)>0)!=(foundryStock!=null)||foundryStock!=null&&risk==null)return false;
             if(sources!=null && !sources.valid(site,risk,limit,protectedCost,state,mode,player,raw,planned))return false;
             if(priceGaps!=null && (state==State.PENDING || priceGaps.size()!=unknown))return false;
             if(!validParcel())return false;
@@ -312,6 +330,9 @@ final class ExteriorLedger extends SavedData {
         return enroll(id,members,mode,discovery,Map.of());
     }
     Pool enroll(String id,List<Member> members,Mode mode,String discovery,Map<String,UUID> detached) {
+        return enroll(id,members,mode,discovery,detached,null);
+    }
+    Pool enroll(String id,List<Member> members,Mode mode,String discovery,Map<String,UUID> detached,FoundryBudget.Stock stock) {
         var tokens=new HashSet<>(detached.values());
         if(tokens.contains(null) || tokens.size()!=detached.size()
                 || records.values().stream().anyMatch(e->tokens.contains(e.ticket)))
@@ -322,7 +343,7 @@ final class ExteriorLedger extends SavedData {
         for(var member:members) {
             var token=detached.get(member.site.key);
             var e=new Entry(member.site,token==null?UUID.randomUUID():token,mode);
-            e.member(id,member.floor);e.discovery=discovery;e.detached=token!=null;
+            e.member(id,member.floor);e.discovery=discovery;e.detached=token!=null;e.foundryStock=stock;
             if(!e.valid() || records.containsKey(e.site.key) || staged.put(e.site.key,e)!=null)
                 throw new IllegalArgumentException("重复或无效箱位，未登记整组");
         }
@@ -457,6 +478,7 @@ final class ExteriorLedger extends SavedData {
                     if(e.scale!=0)n.putInt("Scale",e.scale);
                 }
                 n.putString("Group",e.pool.id);n.putIntArray("Terms",e.terms());
+                if(e.foundryStock!=null)n.putIntArray("FoundryStockV1",e.foundryStock.pack());
                 n.putIntArray("Limits",new int[]{e.pool.entries.size(),e.pool.limits.cap36(),e.pool.limits.dynamic36(),
                         e.share.base36(),e.share.dynamic36(),e.risk.grade(),e.risk.limit36()});
             }
@@ -497,6 +519,7 @@ final class ExteriorLedger extends SavedData {
                 throw new IllegalArgumentException("Invalid exterior record");
             var site=new Site(n.getString("Host"),n.getString("Key"),n.getString("Kind"),n.getString("Table"),n.getLong("Seed"));
             var e=new Entry(site,n.getUUID("Ticket"),Mode.valueOf(n.getString("Mode")));
+            if(n.contains("FoundryStockV1"))e.foundryStock=FoundryBudget.Stock.unpack(n.getIntArray("FoundryStockV1"));
             if(!tickets.add(e.ticket))throw new IllegalArgumentException("Duplicate exterior ticket");
             e.state=State.valueOf(n.getString("State"));e.player=n.getBoolean("Player");
             int[] a=n.getIntArray("Costs");

@@ -24,8 +24,10 @@ public final class TowerSummons {
     enum Action { NATIVE, REJECT, BIND }
 
     static Action decide(PortalRecord from,PortalRecord to,String parent,String child) {
-        if(!BossEncounter.tower(from) && !BossEncounter.tower(to))return Action.NATIVE;
+        if(!BossEncounter.callerTower(from) && !BossEncounter.callerTower(to))return Action.NATIVE;
         if(from==null || from!=to)return Action.REJECT;
+        if(dev.expedition.bridge.domain.DarkSite.selected(from)
+                && (from.effectiveTier()<4||from.effectiveTier()<5&&PocketPopulation.IMP.equals(child)))return Action.REJECT;
         boolean valid=switch(parent) {
             case "born_in_chaos_v1:bonescaller_not_despawn" -> PocketPopulation.BABY.equals(child);
             case BossEncounter.TOWER_CALLER, BossEncounter.STAGE_TWO -> PocketPopulation.IMP.equals(child);

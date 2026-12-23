@@ -32,13 +32,14 @@ class ExternalSiteTest {
             boolean well=ExternalLoot.well(spec.target());
             boolean mound=HoundLayout.managed(spec);
             var fleet=FleetSite.selected(spec);
-            int natives=fleet!=null?fleet.natives(tier):mound?HoundLayout.residents(spec,tier):well?FirewellLayout.residents(spec,tier):caravan?1:0;
+            boolean dark=DarkSite.selected(spec);
+            int natives=dark?DarkSite.residents(tier):fleet!=null?fleet.natives(tier):mound?HoundLayout.residents(spec,tier):well?FirewellLayout.residents(spec,tier):caravan?1:0;
             assertEquals(EncounterScale.maxWaves(tier),cfg.reinforcementWaves());
-            assertEquals(fleet==null?List.of(3,7,15,24).get(tier-2)+(caravan||well?2:0)
+            assertEquals(dark?List.of(3,13,33,60).get(tier-2):fleet==null?List.of(3,7,15,24).get(tier-2)+(caravan||well?2:0)
                     :natives*fleet.cost()+List.of(1,3,9,16).get(tier-2),cfg.battlePoints());
             for(int seed=0;seed<256;seed++) {
                 var plan=EncounterBudget.select(cfg,seed,natives,8,"default",choice.snapshot());
-                assertEquals(fleet!=null?natives*fleet.cost():mound?natives*2:well?natives*3:caravan?tier:0,plan.pointsDeducted());
+                assertEquals(dark?natives*DarkSite.cost(tier):fleet!=null?natives*fleet.cost():mound?natives*2:well?natives*3:caravan?tier:0,plan.pointsDeducted());
                 assertTrue(plan.usedBudget()+cfg.reservePoints()<=cfg.battlePoints());
                 assertEquals(plan.usedBudget(),plan.pointsDeducted()+plan.mechanicPoints()
                         +plan.squadRoles().stream().mapToInt(r->cfg.role(r).cost()).sum());
@@ -49,7 +50,7 @@ class ExternalSiteTest {
                 assertEquals(tier>=4,plan.squadRoles().contains("elite"));
             }
         }
-        assertEquals(55,ledger.records().size());
+        assertEquals(60,ledger.records().size());
         var restored=ExpeditionSavedData.load(ledger.save(new CompoundTag()));
         for(var p:ledger.records())assertEquals(p.selection(),restored.get(p.id()).selection());
     }

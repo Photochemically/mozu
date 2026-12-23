@@ -81,6 +81,10 @@ final class SiteStock {
         return List.copyOf(result);
     }
     void finish(){
+        if(DarkSite.target(account.target)){
+            account.endow(new SiteEndowment(DarkSite.stock36(account.tier),List.of()));
+            return;
+        }
         var fleet=FleetSite.find(account.target);
         if(fleet!=null){
             // LookoutRoute has already matched every stocked barrel to its slot digest.

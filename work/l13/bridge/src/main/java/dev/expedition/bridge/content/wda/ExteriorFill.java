@@ -4,6 +4,7 @@ import dev.expedition.bridge.ExpeditionBridge;
 import dev.expedition.bridge.diagnostics.DevelopmentWorldGate;
 import dev.expedition.bridge.domain.BuildingBudget.*;
 import dev.expedition.bridge.domain.ExteriorBudget;
+import dev.expedition.bridge.domain.FoundryBudget;
 import dev.expedition.bridge.domain.CityReward;
 import dev.expedition.bridge.domain.EngineerLoot;
 import dev.expedition.bridge.domain.ExteriorStructure;
@@ -203,7 +204,8 @@ public final class ExteriorFill {
             var key=ForgeRegistries.ITEMS.getKey(stack.getItem());
             if(key==null || stack.getCount()>64)return false;
             String id=key.toString();
-            int price=Math.max(cost(id,stack),EngineerLoot.price(site.table(),id)),bonus=0,rank=-1;
+            int floor=entry.foundry==null?EngineerLoot.price(site.table(),id):FoundryBudget.floor(id);
+            int price=Math.max(cost(id,stack),floor),bonus=0,rank=-1;
             var source=Source.BASE;
             if(CityReward.personal(site.table(),player,id))protect.add(id);
             var change=trace==null || entry.pool==null?null:trace.claim(generated,stack);
@@ -214,11 +216,12 @@ public final class ExteriorFill {
             if(change!=null) {
                 rank=ExteriorStructure.rank(ApoTrace.rarity(stack));
                 if(change.source()==Source.CONVERSION) {
-                    int original=Math.max(cost(id,change.base()),EngineerLoot.price(site.table(),id));
+                    int original=Math.max(cost(id,change.base()),floor);
                     bonus=dynamicCharge(change.source(),rank,original,price);
                     price=original;source=Source.CONVERSION;
                 } else if(change.source()==Source.EXTRA) {
                     int plain=Math.max(ExteriorBudget.price(id),dev.expedition.bridge.domain.BuildingBudget.quote(5,id,0,false,null,true).price());
+                    if(entry.foundry!=null)plain=Math.max(plain,floor);
                     bonus=dynamicCharge(change.source(),rank,plain,price);price=0;source=Source.EXTRA;
                     if(plain==0)ambiguous++;
                 } else if(price>0 && id.equals("apotheosis:gem")) {
@@ -242,7 +245,8 @@ public final class ExteriorFill {
             var room=entry.pool.available(entry);
             if(city && known && delta!=null && trace.raw.complete())
                 window=CityReward.plan(site.table(),entry.risk,room.total(),rows,high);
-            var result=ExteriorStructure.decide(entry.risk,room.total(),room.dynamic(),rows,window,guaranteed);
+            var result=entry.foundry==null?ExteriorStructure.decide(entry.risk,room.total(),room.dynamic(),rows,window,guaranteed)
+                    :ExteriorStructure.foundry(entry.risk,room.total(),room.dynamic(),rows,entry.foundry,guaranteed);
             int issues=trace==null?1:trace.unresolved();
             if(!ledger.hold(site,token,room,result,Math.min(512,ambiguous+issues),player))return false;
             plan=result.plan();grants=result.bonus();

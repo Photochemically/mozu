@@ -35,7 +35,7 @@ public final class PocketCensus {
         return cache.computeIfAbsent(portal.id(),id->{
             var bounds=portal.destination().bounds();
             var box=new AABB(bounds.minX(),bounds.minY(),bounds.minZ(),bounds.maxX()+1.0,bounds.maxY()+1.0,bounds.maxZ()+1.0);
-            var entry=new Entry(bounds,new PocketPopulation(BossEncounter.tower(portal)));
+            var entry=new Entry(bounds,new PocketPopulation(BossEncounter.callerTower(portal)));
             level.getEntitiesOfClass(Mob.class,box,m->m instanceof Enemy && m.isAlive()).forEach(entry::add);
             return entry;
         }).population();

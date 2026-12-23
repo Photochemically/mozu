@@ -9,10 +9,14 @@ public final class BossEncounter {
 
     // A template resident is not a roll in the encounter budget. No role whitelist expansion.
     public static boolean tower(PortalRecord portal) {
+        if(DarkSite.selected(portal))return portal.effectiveTier()==5;
         return portal!=null && portal.selection()!=null && portal.effectiveTier()==BicPilot.DARK_TOWER.tier
                 && portal.selection().content().provider()==DungeonSpec.Provider.BIC
                 && BicPilot.DARK_TOWER.id.equals(portal.selection().content().id())
                 && BicPilot.DARK_TOWER.target.equals(portal.selection().content().target());
+    }
+    public static boolean callerTower(PortalRecord p){
+        return tower(p)||DarkSite.selected(p);
     }
 
     public static boolean towerMember(PortalRecord portal,int index,String type) {

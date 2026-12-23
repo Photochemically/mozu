@@ -71,7 +71,9 @@ final class GoodsFill {
                 var tag=stack.getTag();
                 var affix=tag==null?null:tag.getCompound("affix_data");
                 String rarity=affix!=null&&affix.contains("rarity")?affix.getString("rarity"):null;
-                if(!id.equals("apotheosis:gem"))offer=dev.expedition.bridge.domain.FleetSite.find(claim.account.target)!=null
+                if(!id.equals("apotheosis:gem"))offer=dev.expedition.bridge.domain.DarkSite.target(claim.account.target)
+                        ?ExternalLoot.dark(claim.account.tier,id,rarity,offer)
+                        :dev.expedition.bridge.domain.FleetSite.find(claim.account.target)!=null
                         ?ExternalLoot.fleet(claim.account.tier,id,rarity,offer)
                         :ExternalLoot.adjust(claim.account.tier,id,rarity,offer);
             }

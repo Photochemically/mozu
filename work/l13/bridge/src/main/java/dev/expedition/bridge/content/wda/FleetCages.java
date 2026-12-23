@@ -18,6 +18,11 @@ final class FleetCages {
     static void bind(ServerLevel level,PortalRecord portal,PerimeterLayout layout){
         Map<BlockPos,String> sites;
         if(layout instanceof ShipLayout ship)sites=ship.cages();
+        else if(layout instanceof DarkTowerLayout t)sites=Map.of(
+                t.block(14,2,12),TowerCageSite.BABY.entity,t.block(13,7,6),"minecraft:zombie",
+                t.block(6,9,8),TowerCageSite.DECREPIT.entity,t.block(13,12,6),"minecraft:spider",
+                t.block(9,13,14),"minecraft:cave_spider",t.block(12,17,6),"minecraft:stray",
+                t.block(6,20,10),"minecraft:vex",t.block(10,35,11),"minecraft:spider");
         else {
             var tower=(LookoutLayout)layout;
             sites=Map.of(tower.block(4,10,4),TowerCageSite.LOWER.entity,
@@ -48,13 +53,15 @@ final class FleetCages {
         if(portal==null||portal.selection()==null||portal.destination()==null)return null;
         var site=FleetSite.selected(portal.selection().content());
         var b=portal.destination().bounds();
-        if(site==null||!inside(b,source))return null;
+        boolean dark=DarkSite.selected(portal);
+        if((site==null&&!dark)||!inside(b,source))return null;
         boolean expected=key.equals(n.getString("Initial"))
                 || site==FleetSite.LOOKOUT && n.getBoolean("Upper") && key.equals("minecraft:vex");
         int limit=expected && portal.phase()==PortalRecord.Phase.READY && inside(b,pos)
-                && GoldPortalService.nativeIdentityMatches(level.getServer(),portal)?site.cap(portal.effectiveTier(),key):0;
+                && GoldPortalService.nativeIdentityMatches(level.getServer(),portal)
+                ?(dark?DarkSite.cap(portal.effectiveTier(),key):site.cap(portal.effectiveTier(),key)):0;
         boolean adapted=false;
-        if(limit>0 && key.equals(TowerCageSite.LOWER.entity)){
+        if(limit>0 && (key.equals(TowerCageSite.LOWER.entity)||dark&&key.startsWith("born_in_chaos_v1:"))){
             var link=TowerCageLedger.get(level).match(source.asLong(),marker);
             adapted=link!=null && link.portal().equals(portal.id()) && link.site().matches(portal.selection())
                     && link.site().entity.equals(key) && link.site().original(cage.saveWithId(),false);

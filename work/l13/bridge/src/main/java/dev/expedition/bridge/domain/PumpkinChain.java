@@ -42,6 +42,34 @@ public final class PumpkinChain {
     private boolean busy;
     // Proof that Monster.die accepted this exact head. It may still be animating or unloaded.
     private UUID acceptedDeath;
+    public record Reward(UUID head,String type,boolean cancelled,Map<String,Integer> items) {
+        public Reward {
+            Objects.requireNonNull(head);
+            Objects.requireNonNull(type);
+            if(items.size()>512)throw new IllegalArgumentException("Too many pumpkin drop kinds");
+            items=Collections.unmodifiableMap(new TreeMap<>(items));
+            items.forEach((key,n)->{
+                if(key.length()>512||!key.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||n==null||n<1)
+                    throw new IllegalArgumentException("Invalid pumpkin drop");
+            });
+        }
+    }
+    private Reward reward;
+    public Reward reward(){return reward;}
+    public boolean recordDrops(Reward proposed,java.util.function.BooleanSupplier checkpoint){
+        if(!reserve(proposed))return false;
+        if(!checkpoint.getAsBoolean()){
+            // A later ordinary world save must not make a rejected event look deliverable.
+            reward=new Reward(proposed.head(),proposed.type(),true,proposed.items());
+            return false;
+        }
+        return !proposed.cancelled();
+    }
+    public boolean reserve(Reward proposed) {
+        if(reward!=null||acceptedDeath!=null||!joinedHead(proposed.head(),proposed.type()))return false;
+        reward=proposed;
+        return true;
+    }
     private long retryAfter=Long.MIN_VALUE;
 
     public PumpkinChain(Claim root,List<Entry> saved) {

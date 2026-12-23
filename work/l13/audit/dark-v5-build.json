@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-23",
+  "base": "0ff5028b5fa5b743dc600221250004920ffeb1d9",
+  "scope": "Opt-in external_sites_v5 dark tower, terminal pumpkin drop reservation and natural foundry group pilot.",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "saveExtension": "Optional PumpkinTrigger.RewardV1 and mandatory FoundryStockV1 for newly enrolled grouped foundry samples. Legacy tower and altar records retain their original semantics.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release",
+  "tasks": [
+    "verifyTowerRouting",
+    "verifyTechSupplies",
+    "verifyP3Mixins",
+    "verifyCityProfile",
+    "build",
+    "verifyCageMixins"
+  ],
+  "java": {
+    "classes": 282,
+    "tests": 1738,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cageMixins": {
+    "named": {
+      "targets": 4,
+      "links": 10
+    },
+    "srg": {
+      "targets": 9,
+      "links": 19
+    }
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs"
+    ],
+    "tests": 196,
+    "pass": 196,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 3018255,
+    "sha256": "40811690f8330e3a5702af7486885c325a87cd1988b72fed004417240fd04d04"
+  },
+  "offlineChecks": {
+    "candidateCount": 43,
+    "weightedSitesPerTier": 34200,
+    "mapsBySize": [
+      19,
+      19,
+      3,
+      2
+    ],
+    "tieredExternalGates": 60,
+    "dark": {
+      "crew": [
+        0,
+        2,
+        5,
+        8,
+        11
+      ],
+      "boxes": 9,
+      "cages": 8,
+      "barrels": 13,
+      "prepaid36": [
+        675,
+        1107,
+        2547,
+        4059,
+        4059
+      ]
+    },
+    "pumpkin": {
+      "branches": 2,
+      "observedDropsAreNotPickupProof": true
+    },
+    "foundry": {
+      "naturalRoots": 6,
+      "prices": 118,
+      "templateFiles": 47,
+      "templatesReferencedByOriginalPools": 45,
+      "buildingCapBeforePhysical36": 17280,
+      "fragmentUnits": 4,
+      "looseDiamonds": 9
+    }
+  },
+  "pending": [
+    "Real tiered tower placement, cages, summons, original boxes and reload",
+    "Actual pumpkin death, event interop, drops and pickup for both branches",
+    "Natural foundry membership, original pieces, first open, automation and unload/reload",
+    "Pumpkin full tiering and foundry pocket migration"
+  ]
+}

@@ -83,6 +83,19 @@ class TowerTrialTest {
         assertEquals(1,trial.snapshot().getAsJsonObject("sources").getAsJsonObject(FOREST).get("validStarts").getAsInt());
     }
 
+    @Test void fifthCatalogRedirectsTheThreeDarkStartsButNotTheAltar(){
+        var full=new TowerTrial(TowerTrial.Mode.CATALOG_V5,EnumSet.allOf(TowerRoutes.class));
+        var missing=new TowerTrial(TowerTrial.Mode.CATALOG_V5,Set.of());
+        assertTrue(full.darkCatalog()&&full.fleetCatalog()&&full.trappedCatalog());
+        int count=0;
+        for(var route:TowerRoutes.values())for(var id:route.sources){
+            assertFalse(missing.beforeWrite(OVERWORLD,id,1,2));
+            assertFalse(full.beforeWrite(SourceDimensions.NETHER,id,1,2));
+            assertEquals(route!=TowerRoutes.PUMPKIN,full.beforeWrite(OVERWORLD,id,1,2));
+            if(route!=TowerRoutes.PUMPKIN)count++;
+        }
+        assertEquals(14,count);
+    }
     @Test void fleetRedirectsBothLookoutAliasesOnlyAfterPreflight(){
         var full=new TowerTrial(TowerTrial.Mode.CATALOG_V4,EnumSet.allOf(TowerRoutes.class));
         var missing=new TowerTrial(TowerTrial.Mode.CATALOG_V4,Set.of());

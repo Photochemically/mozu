@@ -34,6 +34,7 @@ public final class ExteriorStructure {
         return new Risk("room",row.get(0).getAsInt(),36*row.get(1).getAsInt());
     }
     public static Risk vanilla(String table) {
+        if(FoundryBudget.limit(table)>0)return new Risk(FoundryBudget.FAMILY,5,FoundryBudget.limit(table));
         if(EngineerLoot.ROOT.equals(table))return EngineerLoot.risk();
         if(!table.startsWith(PREFIX))return null;
         var name=table.substring(PREFIX.length());
@@ -44,10 +45,11 @@ public final class ExteriorStructure {
         return a==null?null:new Risk(a.get(0).getAsString(),a.get(1).getAsInt(),36*a.get(2).getAsInt());
     }
     public static boolean discoveryFamily(String id){
-        return id!=null && (Set.of("all","room","city","rail").contains(id)
+        return id!=null && (Set.of("all","room","city","rail",FoundryBudget.FAMILY).contains(id)
                 || CONFIG.getAsJsonObject("families").has(id));
     }
     public static boolean observedStart(String filter,String structure){
+        if(FoundryBudget.START.equals(structure))return "all".equals(filter)||FoundryBudget.FAMILY.equals(filter);
         if(!structure.startsWith("minecraft:"))return false;
         var id=new JsonPrimitive(structure.substring(10));
         for(var row:CONFIG.getAsJsonObject("families").entrySet())
@@ -55,6 +57,7 @@ public final class ExteriorStructure {
         return false;
     }
     public static boolean matches(Risk risk,String structure) {
+        if(risk!=null&&FoundryBudget.FAMILY.equals(risk.family))return FoundryBudget.START.equals(structure);
         return risk!=null && structure.startsWith("minecraft:")
             && CONFIG.getAsJsonObject("families").getAsJsonArray(risk.family)!=null
             && CONFIG.getAsJsonObject("families").getAsJsonArray(risk.family).contains(new JsonPrimitive(structure.substring(10)));
@@ -93,6 +96,9 @@ public final class ExteriorStructure {
     public record Limits(int cap36,int dynamic36,List<Share> shares) {}
     // Compute by value, not coordinates or opening sequence. Do not give two first allowances to a double chest.
     public static Limits limits(List<Risk> sites) {
+        return limits(sites,null);
+    }
+    public static Limits limits(List<Risk> sites,FoundryBudget.Stock stock) {
         if(sites.isEmpty() || sites.size()>256)throw new IllegalArgumentException("Invalid building size");
         var sorted=sites.stream().sorted(Comparator.comparingInt(Risk::limit36).reversed()).toList();
         int nominal=0,cap=0;
@@ -101,6 +107,11 @@ public final class ExteriorStructure {
             int weight=sorted.get(i).limit36;
             nominal+=weight;cap+=weight*percent/100;
         }
+        if(sites.stream().anyMatch(s->FoundryBudget.FAMILY.equals(s.family))){
+            if(sites.stream().anyMatch(s->!FoundryBudget.FAMILY.equals(s.family)))
+                throw new IllegalArgumentException("Mixed foundry sources");
+            cap=Math.max(0,Math.min(cap,FoundryBudget.CAP)-(stock==null?0:stock.units()));
+        }else if(stock!=null)throw new IllegalArgumentException("Unexpected structure debit");
         int remaining=cap,left=nominal,dynamic=0;
         List<Share> shares=new ArrayList<>();
         for(var site:sites) {
@@ -128,7 +139,16 @@ public final class ExteriorStructure {
         return decide(risk,budget,dynamic,rows,CityReward.Window.NONE,Set.of());
     }
     public static Result decide(Risk risk,int budget,int dynamic,List<Row> rows,CityReward.Window window,Set<String> protectedIds) {
-        if(window.maxima()!=null && window.maxima().length!=rows.size())throw new IllegalArgumentException("Child size changed");
+        return decide(risk,budget,dynamic,rows,window.maxima(),protectedIds,false);
+    }
+    public static Result foundry(Risk risk,int budget,int dynamic,List<Row> rows,FoundryBudget.Quota quota,Set<String> protectedIds){
+        if(!FoundryBudget.FAMILY.equals(risk.family)||quota==null)throw new IllegalArgumentException("Missing foundry identity");
+        for(var row:rows)if(row.base36()+row.bonus36()<FoundryBudget.floor(row.id))
+            throw new IllegalArgumentException("Unpriced foundry row");
+        return decide(risk,budget,dynamic,rows,FoundryBudget.maxima(quota,rows),protectedIds,true);
+    }
+    private static Result decide(Risk risk,int budget,int dynamic,List<Row> rows,int[] caps,Set<String> protectedIds,boolean foundry) {
+        if(caps!=null && caps.length!=rows.size())throw new IllegalArgumentException("Child size changed");
         if(budget<0 || budget>risk.limit36 || dynamic<0 || dynamic>Math.min(budget,risk.dynamic36()) || rows.size()>512)
             throw new IllegalArgumentException("Invalid building allowance");
         List<ExteriorBudget.Line> ordinary=new ArrayList<>();
@@ -143,7 +163,7 @@ public final class ExteriorStructure {
             if(r.source==Source.GEM){gem++;continue;}
             ordinary.add(new ExteriorBudget.Line(r.id,r.base36,r.count));index.add(i);
         }
-        int[] maxima=window.maxima()==null?null:index.stream().mapToInt(i->window.maxima()[i]).toArray();
+        int[] maxima=caps==null?null:index.stream().mapToInt(i->caps[i]).toArray();
         var base=ExteriorBudget.plan(new ExteriorBudget.Rule(risk.family,budget),ordinary,maxima,protectedIds);
         int[] keep=new int[rows.size()];boolean[] grant=new boolean[rows.size()];
         for(int i=0;i<index.size();i++)keep[index.get(i)]=base.keep()[i];
@@ -151,7 +171,7 @@ public final class ExteriorStructure {
         for(var source:List.of(Source.CONVERSION,Source.GEM,Source.EXTRA))for(int i=0;i<rows.size();i++) {
             var r=rows.get(i);
             if(r.source!=source)continue;
-            if(r.rank<=risk.maxRank() && spent+r.bonus36<=dynamic && spent+r.bonus36+base.kept36()<=budget
+            if((!foundry||caps[i]>0) && r.rank<=risk.maxRank() && spent+r.bonus36<=dynamic && spent+r.bonus36+base.kept36()<=budget
                     && (source!=Source.CONVERSION || keep[i]>0)) {
                 spent+=r.bonus36;grant[i]=true;keep[i]=1;
             } else if(source==Source.CONVERSION) {

@@ -31,6 +31,37 @@ public final class PumpkinFinaleEvents {
         return false;
     }
 
+    // Forge posts this inside super.die, before afterDeath. Do not roll a table or grant a replacement.
+    @SubscribeEvent(priority=EventPriority.LOWEST,receiveCanceled=true)
+    public void drops(net.minecraftforge.event.entity.living.LivingDropsEvent event) {
+        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level)
+                ||level.dimension()!=ModDimensions.DUNGEON)return;
+        var id=type(mob);
+        if(!Role.HEAD.type(PumpkinTrigger.Branch.SIR).equals(id)
+                &&!Role.HEAD.type(PumpkinTrigger.Branch.LORD).equals(id))return;
+        if(!PumpkinPhases.managedSplit(mob))return;
+        var p=owner(level,mob);
+        if(!PumpkinFinale.canDie(p,mob.getUUID(),id)||!mob.isDeadOrDying()||level.getEntity(mob.getUUID())!=mob
+                ||p.pumpkin().chain().reward()!=null){
+            event.setCanceled(true);
+            return;
+        }
+        var items=new java.util.TreeMap<String,Integer>();
+        for(var entity:event.getDrops()){
+            var stack=entity.getItem();
+            if(stack.isEmpty())continue;
+            var key=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+            if(key==null||key.toString().length()>512||items.size()>=512&&!items.containsKey(key.toString())
+                    ||Integer.MAX_VALUE-items.getOrDefault(key.toString(),0)<stack.getCount()){
+                event.setCanceled(true);
+                return;
+            }
+            items.merge(key.toString(),stack.getCount(),Integer::sum);
+        }
+        if(!p.pumpkin().chain().recordDrops(new PumpkinChain.Reward(mob.getUUID(),id,event.isCanceled(),items),
+                ()->PumpkinPhases.checkpoint(level,p)))event.setCanceled(true);
+    }
+
     /** Monster.die returns early when Forge vetoes a death. BiC otherwise still invokes its advancement. */
     public static boolean afterDeath(Mob mob,boolean accepted) {
         if(!(mob.level() instanceof ServerLevel level) || !PumpkinPhases.managedSplit(mob))return true;

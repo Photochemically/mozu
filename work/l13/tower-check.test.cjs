@@ -33,6 +33,15 @@ test('新塔和火井从第二批正式目录开始分流，禁止发放工程�
     assert.equal(check(report,key,home,here).gate,null)
   }
 })
+test('第五批三个黑暗塔起点必须通过预检且没有写入或残留引用',()=>{
+  for(const suffix of ['plain','forest','taiga']){
+    const {row,data,report}=sample(),key='born_in_chaos_v1:dark_tower_'+suffix
+    data.sources={[key]:row}; data.mode='CATALOG_V5'
+    assert.equal(check(report,key,home,here).status,'SUPPRESSED')
+    row.probeReferences=1
+    assert.notEqual(check(report,key,home,here).status,'SUPPRESSED')
+  }
+})
 test('第四批才放行瞭望塔的两个已预检起点，黑暗塔仍保留',()=>{
   for(const suffix of ['plains','forest']){
     const {row,data,report}=sample(),key='born_in_chaos_v1:observation_tower_'+suffix

@@ -37,11 +37,13 @@ function check(build,a){
   assert.ok(a.scope&&a.scope===build.portal&&a.portalCount===1&&a.portals.length===1);
   const p=a.portals[0],tier=p.effectiveTier,target=p.structure;
   assert.ok(p.id===a.scope&&p.phase==='READY'&&p.destination?.dimension==='dimdoors:dungeon_pockets');
-  assert.ok(Number.isInteger(tier)&&tier>=1&&tier<=5&&Object.hasOwn(specs,target));
+  const dark=target==='born_in_chaos_v1:dark_tower_plain';
+  assert.ok(Number.isInteger(tier)&&tier>=1&&tier<=5&&(dark||Object.hasOwn(specs,target)));
   assert.ok(typeof p.seedExact==='string'&&p.seedExact===build.seed&&build.structure===target);
-  const [crew,pieces,cages,boxes,stock]=specs[target],tower=pieces===1,f=build.fleet;
+  const [crew,pieces,cages,boxes,stock]=dark?[[0,2,5,8,11],1,8,9,[675,1107,2547,4059,4059][tier-1]]:specs[target];
+  const tower=pieces===1,f=build.fleet;
   assert.ok(p.selection.target===target&&p.selection.provider===(tower?'BIC':'WDA'));
-  assert.equal(p.selection.id,'expedition_bridge:external_v4/'+target.split(':')[1]);
+  assert.equal(p.selection.id,'expedition_bridge:external_v'+(dark?5:4)+'/'+target.split(':')[1]);
   assert.equal(build.plannedPieceCount,pieces);
   assert.equal(f.tier,tier);
   assert.equal(f.retained,crew[tier-1]);
@@ -61,7 +63,7 @@ function check(build,a){
   if(tier===1)assert.equal(plan,undefined);
   else{
     assert.equal(plan.retainedHostiles,f.retained);
-    assert.equal(plan.retainedCost,tower?3:2);
+    assert.equal(plan.retainedCost,dark?tier-1:tower?3:2);
     assert.equal(plan.deducted,plan.retainedCost*f.retained);
     assert.equal(plan.reinforcementWaves,Math.max(0,tier-3));
     assert.equal(plan.reservedPoints,3*plan.reinforcementWaves);
@@ -75,10 +77,12 @@ function check(build,a){
   assert.equal(f.stock36,stock);
   assert.ok(b.status==='registered'&&b.mode==='tiers'&&b.target===target&&b.tier===tier);
   assert.equal(b.signedSites,boxes);
-  const mix=tower?{'minecraft:chests/basic_chest':4,'minecraft:chests/chest_level_1':1}:{};
+  const mix=dark?{'minecraft:chests/basic_chest':2,'minecraft:chests/chest_level_1':3,
+    'minecraft:chests/chest_level_2':2,'minecraft:chests/chest_level_3':2}:
+    tower?{'minecraft:chests/basic_chest':4,'minecraft:chests/chest_level_1':1}:{};
   if(!tower)for(const [,,,,table] of hulls[target].boxes)mix[table]=(mix[table]||0)+1;
   assert.deepEqual(b.signedTables,mix);
-  assert.equal(b.salvageIncluded36,tower?72:stock);
+  assert.equal(b.salvageIncluded36,dark?207:tower?72:stock);
   assert.equal(b.truncated,false);
   assert.equal(b.pendingSites,0);
   assert.deepEqual(b.used,[]);

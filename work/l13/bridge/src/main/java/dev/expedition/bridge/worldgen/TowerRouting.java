@@ -38,7 +38,8 @@ public final class TowerRouting {
         }
         if(NaturalEntryConfig.enabled() && DungeonCatalogLoader.current().routesExternalSites()) {
             if(mode!=null)throw new IllegalStateException("Do not mix the production site batch with isolated structure trials");
-            mode=DungeonCatalogLoader.current().routesFleet()?TowerTrial.Mode.CATALOG_V4:
+            mode=DungeonCatalogLoader.current().routesDark()?TowerTrial.Mode.CATALOG_V5:
+                    DungeonCatalogLoader.current().routesFleet()?TowerTrial.Mode.CATALOG_V4:
                     DungeonCatalogLoader.current().routesHounds()?TowerTrial.Mode.CATALOG_V3:
                     DungeonCatalogLoader.current().routesTrappedTowers()?TowerTrial.Mode.CATALOG_V2:TowerTrial.Mode.CATALOG;
         }
@@ -72,7 +73,8 @@ public final class TowerRouting {
                 || session.trial().catalog() && (!DungeonCatalogLoader.current().routesExternalSites()
                 || session.trial().trappedCatalog()!=DungeonCatalogLoader.current().routesTrappedTowers()
                 || session.trial().houndCatalog()!=DungeonCatalogLoader.current().routesHounds()
-                || session.trial().fleetCatalog()!=DungeonCatalogLoader.current().routesFleet()))session.trial().expire();
+                || session.trial().fleetCatalog()!=DungeonCatalogLoader.current().routesFleet()
+                || session.trial().darkCatalog()!=DungeonCatalogLoader.current().routesDark()))session.trial().expire();
         return session.trial();
     }
 

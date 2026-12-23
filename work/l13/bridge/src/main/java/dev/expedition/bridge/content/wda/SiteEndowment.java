@@ -22,6 +22,11 @@ record SiteEndowment(int stock36,List<Integer> frames) {
         return new SiteEndowment(0,kept);
     }
     void validate(String target,int tier,int count,int cap) {
+        if(DarkSite.target(target)){
+            if(count!=9||stock36!=DarkSite.stock36(tier)||!frames.isEmpty())
+                throw new IllegalArgumentException("Invalid tower stock");
+            return;
+        }
         var fleet=FleetSite.find(target);
         if(fleet!=null){
             if(count!=fleet.count()||stock36!=fleet.stock36()||!frames.isEmpty())

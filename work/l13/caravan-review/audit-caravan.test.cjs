@@ -41,7 +41,9 @@ test('reject a bridge that drops the not-despawn clown check', () => {
 
 test('reject missing horse position or missing maggot cap path', () => {
   for (const [key, pattern] of [['layout', 'block(7,1,5)'], ['population', 'born_in_chaos_v1:maggot'],
-    ['guard', 'PocketPopulation.limit('], ['summons', 'MobSpawnType.MOB_SUMMONED']]) {
+    ['guard', 'PocketPopulation.limit('], ['guard','if(!configured&&!DarkSite.selected(portal))return;'],
+    ['guard','configured?PocketPopulation.limit(count,'], ['guard','count.summons()>=DarkSite.summons(tier)'],
+    ['summons', 'MobSpawnType.MOB_SUMMONED']]) {
     const src = bridgeSources();
     src[key] = src[key].replaceAll(pattern, 'missing');
     assert.throws(() => checkBridge(src), assert.AssertionError);

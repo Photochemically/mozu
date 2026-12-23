@@ -90,6 +90,17 @@ public final class PortalNbt {
                     stages.add(e);
                 }
                 t.put("Stages",stages);
+                var reward=trigger.chain().reward();
+                if(reward!=null){
+                    var r=new CompoundTag();
+                    r.putUUID("Head",reward.head());
+                    r.putString("Type",reward.type());
+                    r.putBoolean("Cancelled",reward.cancelled());
+                    var drops=new CompoundTag();
+                    reward.items().forEach(drops::putInt);
+                    r.put("Items",drops);
+                    t.put("RewardV1",r);
+                }
                 if(trigger.chain().acceptedDeath()!=null)t.putUUID("AcceptedHeadDeath",trigger.chain().acceptedDeath());
             }
             if(trigger.chain()!=null && trigger.chain().minions().attempts()!=0) {
@@ -216,6 +227,21 @@ public final class PortalNbt {
                     t.getUUID("Entity")):null;
             record.bindPumpkin(new PumpkinTrigger(readSite(t),t.getInt("Pocket"),
                     PumpkinTrigger.State.valueOf(t.getString("State")),claim,readStages(t,claim),readMinions(t)));
+            if(t.contains("RewardV1")){
+                var chain=record.pumpkin().chain();
+                var r=t.getCompound("RewardV1");
+                if(chain==null||!r.hasUUID("Head")||!r.contains("Items",Tag.TAG_COMPOUND)
+                        ||!r.contains("Cancelled",Tag.TAG_BYTE)||(r.getByte("Cancelled")&~1)!=0)
+                    throw new IllegalArgumentException("Malformed pumpkin receipt");
+                var items=new TreeMap<String,Integer>();
+                var drops=r.getCompound("Items");
+                for(var key:drops.getAllKeys()){
+                    if(!drops.contains(key,Tag.TAG_INT))throw new IllegalArgumentException("Invalid drop quantity");
+                    items.put(key,drops.getInt(key));
+                }
+                if(!chain.reserve(new PumpkinChain.Reward(r.getUUID("Head"),r.getString("Type"),r.getBoolean("Cancelled"),items)))
+                    throw new IllegalArgumentException("Pumpkin receipt belongs to a different head");
+            }
             if(t.contains("AcceptedHeadDeath")) {
                 var chain=record.pumpkin().chain();
                 if(chain==null || !t.hasUUID("AcceptedHeadDeath") ||

@@ -7,6 +7,7 @@ import dev.expedition.bridge.content.PocketIdentity;
 import dev.expedition.bridge.diagnostics.PocketSpawnWatch;
 import dev.expedition.bridge.domain.PortalKind;
 import dev.expedition.bridge.domain.FleetSite;
+import dev.expedition.bridge.domain.DarkSite;
 import dev.expedition.bridge.domain.BossEncounter;
 import dev.expedition.bridge.domain.PortalRecord;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
@@ -167,14 +168,17 @@ public final class InstanceSpawnGuard {
         var id=typeId(mob.getType());
         if(!PocketPopulation.managedChild(id,true))return;
         var portal=ownerAt(level,mob.blockPosition());
-        if(portal==null || !PocketPopulation.managedChild(id,BossEncounter.tower(portal)))return;
+        if(portal==null || !PocketPopulation.managedChild(id,BossEncounter.callerTower(portal)))return;
         var roster=DungeonCatalogLoader.current().respawnRoster();
         int tier=portal.effectiveTier();
         String door=doorKey(portal);
         String content=contentKey(portal);
-        if(!roster.filtersPocket(tier,door,content))return;
-        var decision=event.isCanceled() ? Vote.PRIOR_DENIAL
-                : PocketPopulation.limit(PocketCensus.get(level,portal).count(id),roster.capsFor(door,content),tier,id,true);
+        boolean configured=roster.filtersPocket(tier,door,content);
+        if(!configured&&!DarkSite.selected(portal))return;
+        var count=PocketCensus.get(level,portal).count(id);
+        var decision=event.isCanceled()?Vote.PRIOR_DENIAL
+                :DarkSite.selected(portal)&&count.summons()>=DarkSite.summons(tier)?Vote.SUMMON_CAP
+                :configured?PocketPopulation.limit(count,roster.capsFor(door,content),tier,id,true):Vote.ALLOW;
         SpawnGuardCounters.summon(decision);
         summons.begin(portal.id(),mob,decision,event::isCanceled);
         if(decision!=Vote.ALLOW && decision!=Vote.PRIOR_DENIAL)event.setCanceled(true);

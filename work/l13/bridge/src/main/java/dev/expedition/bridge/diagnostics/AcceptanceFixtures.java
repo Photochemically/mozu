@@ -177,6 +177,10 @@ public final class AcceptanceFixtures {
                         "扩展候选对照 · "+spec.target()+" · "+door.tier+" 级，核对居民、分区与战斗预算"));
             }
         }
+        for(var door:doors){
+            var choice=new DungeonCatalog.Choice(door.tier,ExternalSiteBatch.dark()).pin(BUNDLED);
+            result.add(new Fixture("site_dark_"+door.tier,door,choice,256,"黑暗塔 · "+door.tier+" 级，核对楼层常驻、八笼、召唤和整栋费用"));
+        }
         for(var site:FleetSite.values())for(var door:doors){
             var choice=new DungeonCatalog.Choice(door.tier,ExternalSiteBatch.fleet(site)).pin(BUNDLED);
             result.add(new Fixture(site.gate+"_"+door.tier,door,choice,256,

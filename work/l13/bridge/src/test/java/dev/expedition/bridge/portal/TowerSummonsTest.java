@@ -21,6 +21,24 @@ class TowerSummonsTest {
         return r;
     }
 
+    @Test void v5DarkTowersKeepOrdinaryCallersSeparateFromFinalBossDeath(){
+        var other=instance(BicPilot.DARK_TOWER);
+        for(int tier=1;tier<=5;tier++){
+            var p=new PortalRecord(UUID.randomUUID(),PortalKind.EXPLORATION,tier,
+                    new PortalRecord.Site("minecraft:overworld",-5,70,6),71);
+            p.selectContent(new DungeonCatalog.Choice(tier,ExternalSiteBatch.dark()));
+            assertTrue(callerTower(p));
+            assertEquals(tier==5,tower(p));
+            assertEquals(tier==5,towerMember(p,0,TOWER_CALLER));
+            assertEquals(tier==5,towerMember(p,0,STAGE_TWO));
+            assertEquals(tier>=4?BIND:REJECT,TowerSummons.decide(p,p,CALLER_SMALL,BABY));
+            assertEquals(tier==5?BIND:REJECT,TowerSummons.decide(p,p,STAGE_TWO,IMP));
+            assertEquals(REJECT,TowerSummons.decide(p,other,CALLER_SMALL,BABY));
+            assertEquals(REJECT,TowerSummons.decide(other,p,STAGE_TWO,IMP));
+            assertEquals(List.of(0,0,0,3,6).get(tier-1),DarkSite.summons(tier));
+        }
+    }
+
     @Test void parentsMayNotCrossBetweenTwoTowersOrEnterFromAnUnownedCell() {
         var a=instance(BicPilot.DARK_TOWER);
         var b=instance(BicPilot.DARK_TOWER);

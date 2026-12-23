@@ -24,6 +24,49 @@ class PumpkinFinaleTest {
         Return reload(PumpkinChain.Role role){return onReturn(p,chain().get(role).entity(),chain().type(role));}
     }
 
+    @Test void dropProposalSurvivesTheGapBeforeDeathButNeverFinishesTheEncounter(){
+        for(var branch:PumpkinTrigger.Branch.values()){
+            var a=new Arena(branch);
+            var drops=new PumpkinChain.Reward(a.head(),a.headType(),branch==LORD,Map.of("minecraft:gold_ingot",3));
+            assertFalse(a.chain().reserve(new PumpkinChain.Reward(a.root(),a.headType(),false,Map.of())));
+            assertTrue(a.chain().reserve(drops));
+            for(int stage=0;stage<3;stage++){
+                a.restart();
+                assertEquals(drops,a.chain().reward());
+                assertFalse(a.chain().reserve(drops));
+                var receipt=StateAuditSnapshot.capture(List.of(a.p),List.of()).getAsJsonArray("portals").get(0)
+                        .getAsJsonObject().getAsJsonObject("pumpkinTrigger").getAsJsonObject("rewardV1");
+                assertEquals(List.of("DROPS_OBSERVED","DEATH_ACCEPTED","FINAL").get(stage),receipt.get("stage").getAsString());
+                assertEquals(3,receipt.getAsJsonObject("proposedItems").get("minecraft:gold_ingot").getAsInt());
+                assertEquals(stage==2,completed(a.p));
+                if(stage==0)assertTrue(a.acceptHit());
+                if(stage==1)assertTrue(a.complete());
+            }
+        }
+    }
+    @Test void failedReceiptOrCancelledEventNeverReleasesOrRetriesLoot(){
+        for(boolean cancelled:List.of(true,false)){
+            var a=new Arena(SIR);
+            var proposed=new PumpkinChain.Reward(a.head(),a.headType(),cancelled,Map.of("minecraft:apple",1));
+            assertFalse(a.chain().recordDrops(proposed,()->cancelled));
+            a.restart();
+            assertTrue(a.chain().reward().cancelled());
+            assertFalse(a.chain().recordDrops(proposed,()->fail("Duplicate checkpoint")));
+            assertTrue(a.acceptHit());
+            assertTrue(a.complete());
+        }
+    }
+    @Test void corruptRewardOrWrongHeadFailsClosed(){
+        var a=new Arena(LORD);
+        assertTrue(a.chain().reserve(new PumpkinChain.Reward(a.head(),a.headType(),false,Map.of())));
+        var nbt=PortalNbt.write(a.p);
+        var r=nbt.getCompound("PumpkinTrigger").getCompound("RewardV1");
+        r.putUUID("Head",UUID.randomUUID());
+        assertThrows(IllegalArgumentException.class,()->PortalNbt.read(nbt));
+        r.putUUID("Head",a.head());
+        r.getCompound("Items").putInt("minecraft:gold_ingot",-1);
+        assertThrows(IllegalArgumentException.class,()->PortalNbt.read(nbt));
+    }
     @Test void bothHeadsRecordOneDistinctEncounterOnlyAfterActualRemoval() {
         for(var branch:PumpkinTrigger.Branch.values()) {
             var a=new Arena(branch);
