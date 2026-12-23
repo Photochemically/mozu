@@ -79,6 +79,8 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
                 expand?root.get("external_site_batch").getAsString():null,
                 root.has("field_edition")?root.get("field_edition").getAsString():"");
         if(candidate.fields())dev.expedition.bridge.content.wda.FieldResources.validate(manager);
+        for(var ship:SkySite.values())if(candidate.includesWda(ship.target))
+            dev.expedition.bridge.content.wda.SkyLayout.validate(manager,ship);
         if(candidate.includesWda(AviarySite.TARGET))dev.expedition.bridge.content.wda.AviaryLayout.validate(manager);
         if(candidate.includesWda(MiningSite.TARGET))dev.expedition.bridge.content.wda.MiningLayout.validate(manager);
         if(candidate.includesWda(FoundryBudget.START)){

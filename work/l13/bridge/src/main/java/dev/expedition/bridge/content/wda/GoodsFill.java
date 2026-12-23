@@ -74,7 +74,9 @@ final class GoodsFill {
                 var tag=stack.getTag();
                 var affix=tag==null?null:tag.getCompound("affix_data");
                 String rarity=affix!=null&&affix.contains("rarity")?affix.getString("rarity"):null;
-                if(!id.equals("apotheosis:gem"))offer=dev.expedition.bridge.domain.AviarySite.target(claim.account.target)
+                if(!id.equals("apotheosis:gem"))offer=dev.expedition.bridge.domain.SkySite.find(claim.account.target)!=null
+                        ?dev.expedition.bridge.domain.SkySite.price(claim.account.tier,id,rarity,offer)
+                        :dev.expedition.bridge.domain.AviarySite.target(claim.account.target)
                         ?dev.expedition.bridge.domain.AviarySite.price(claim.account.tier,id,rarity,offer)
                         :balance!=null
                         ?FoundrySite.price(claim.account.tier,id,rarity,offer)
@@ -87,7 +89,10 @@ final class GoodsFill {
                         :ExternalLoot.adjust(claim.account.tier,id,rarity,offer);
             }
             if(balance!=null&&offer!=Offer.BLOCK){
-                int n=balance.take(Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),""),stack.getCount());
+                var itemId=Objects.toString(ForgeRegistries.ITEMS.getKey(stack.getItem()),"");
+                int n=dev.expedition.bridge.domain.SkySite.find(claim.account.target)!=null
+                        ?dev.expedition.bridge.domain.SkySite.take(balance,itemId,stack.getCount())
+                        :balance.take(itemId,stack.getCount());
                 if(n==0||n>64)offer=Offer.BLOCK;
                 else if(n<stack.getCount()){
                     trimmed+=stack.getCount()-n;

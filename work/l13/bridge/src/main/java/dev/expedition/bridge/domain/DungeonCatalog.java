@@ -67,7 +67,8 @@ public final class DungeonCatalog {
         if(!fields&&!edition.isEmpty())throw new IllegalArgumentException("Unknown field edition");
         this.enabled=enabled;
         this.externalSites=version!=null;
-        boolean aviary=ExternalSiteBatch.VERSION_8.equals(version);
+        boolean airships=ExternalSiteBatch.VERSION_9.equals(version);
+        boolean aviary=airships||ExternalSiteBatch.VERSION_8.equals(version);
         boolean mining=aviary||ExternalSiteBatch.VERSION_7.equals(version);
         boolean foundry=mining||ExternalSiteBatch.VERSION_6.equals(version);
         this.dark=foundry||ExternalSiteBatch.VERSION_5.equals(version);
@@ -82,7 +83,9 @@ public final class DungeonCatalog {
         var expanded=externalSites?ExternalSiteBatch.expand(baseline,towers,hounds,fleet,dark,foundry):baseline;
         if(mining)expanded=ExternalSiteBatch.withMine(expanded);
         if(aviary)expanded=ExternalSiteBatch.withAviary(expanded);
+        if(airships)expanded=ExternalSiteBatch.withAirships(expanded);
         this.entries=expanded.stream().sorted(Comparator.comparing(DungeonSpec::id)).toList();
+        for(var entry:this.entries)SkySite.validateSelection(entry);
         wdaTargets=this.entries.stream().filter(e->e.provider()==DungeonSpec.Provider.WDA)
                 .map(DungeonSpec::target).collect(java.util.stream.Collectors.toUnmodifiableSet());
         this.unstableWeights=List.copyOf(unstableWeights);

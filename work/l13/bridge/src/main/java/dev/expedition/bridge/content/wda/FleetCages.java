@@ -55,14 +55,15 @@ final class FleetCages {
         var b=portal.destination().bounds();
         boolean dark=DarkSite.selected(portal);
         boolean mining=MiningSite.selected(portal.selection().content());
+        var ship=SkySite.find(portal.structureId());
         boolean aviary=AviarySite.selected(portal.selection().content());
         boolean foundry=FoundrySite.selected(portal.selection().content());
-        if((site==null&&!dark&&!foundry&&!mining&&!aviary)||!inside(b,source))return null;
+        if((site==null&&ship==null&&!dark&&!foundry&&!mining&&!aviary)||!inside(b,source))return null;
         boolean expected=key.equals(n.getString("Initial"))
                 || site==FleetSite.LOOKOUT && n.getBoolean("Upper") && key.equals("minecraft:vex");
         int limit=expected && portal.phase()==PortalRecord.Phase.READY && inside(b,pos)
                 && GoldPortalService.nativeIdentityMatches(level.getServer(),portal)
-                ?(aviary?AviarySite.cap(portal.effectiveTier(),key):mining?MiningSite.cap(portal.effectiveTier(),key):foundry?FoundrySite.cap(portal.effectiveTier(),key):dark?DarkSite.cap(portal.effectiveTier(),key):site.cap(portal.effectiveTier(),key)):0;
+                ?(ship!=null?ship.cap(portal.effectiveTier(),key):aviary?AviarySite.cap(portal.effectiveTier(),key):mining?MiningSite.cap(portal.effectiveTier(),key):foundry?FoundrySite.cap(portal.effectiveTier(),key):dark?DarkSite.cap(portal.effectiveTier(),key):site.cap(portal.effectiveTier(),key)):0;
         boolean adapted=false;
         if(limit>0 && (key.equals(TowerCageSite.LOWER.entity)||dark&&key.startsWith("born_in_chaos_v1:"))){
             var link=TowerCageLedger.get(level).match(source.asLong(),marker);
@@ -73,6 +74,16 @@ final class FleetCages {
         return new CagePredicate(level,adapted?key:"",pos.getX(),pos.getY(),pos.getZ(),()->{
             if(limit<=0)return true;
             var area=new AABB(b.minX(),b.minY(),b.minZ(),b.maxX()+1d,b.maxY()+1d,b.maxZ()+1d);
+            if(ship!=null){
+                if(!ship.selected(portal.selection().content())||!n.contains("SkyRider",8))return true;
+                var rider=n.getString("SkyRider");
+                if(!rider.isEmpty()&&!rider.equals("minecraft:potion")){
+                    int seats=ship.cap(portal.effectiveTier(),rider);
+                    if(seats==0||level.getEntitiesOfClass(Mob.class,area,m->m.isAlive()&&inside(b,m.blockPosition())
+                            &&(rider.equals("minecraft:slime")?m.getType()==EntityType.SLIME:
+                            m.getType()==EntityType.WITHER_SKELETON)).size()>=seats)return true;
+                }
+            }
             if(aviary&&n.getBoolean("Guardian")){
                 int riders=AviarySite.cap(portal.effectiveTier(),"minecraft:guardian");
                 if(riders==0||level.getEntitiesOfClass(Mob.class,area,m->m.isAlive()&&m.getType()==EntityType.GUARDIAN

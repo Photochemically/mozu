@@ -16,7 +16,7 @@ final class TechClaim {
         return portal!=null && portal.phase()==phase && portal.kind()!=PortalKind.GOLD
                 && portal.destination()!=null && TechSupplies.DIMENSION.equals(portal.destination().dimension())
                 && portal.selection()!=null && (portal.selection().content().provider()==DungeonSpec.Provider.WDA
-                ? AviarySite.selected(portal.selection().content()) || MiningSite.selected(portal.selection().content()) || FoundrySite.selected(portal.selection().content()) || !ExternalLoot.supports(target) || FleetSite.selected(portal.selection().content())!=null
+                ? SkySite.find(target)!=null&&SkySite.find(target).selected(portal.selection().content()) || AviarySite.selected(portal.selection().content()) || MiningSite.selected(portal.selection().content()) || FoundrySite.selected(portal.selection().content()) || !ExternalLoot.supports(target) || FleetSite.selected(portal.selection().content())!=null
                 : ExternalSiteBatch.candidate(portal.selection().content()))
                 && target.equals(portal.structureId()) && target.equals(portal.selection().content().target());
     }

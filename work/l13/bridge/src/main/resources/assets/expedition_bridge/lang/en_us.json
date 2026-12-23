@@ -1,4 +1,7 @@
 {
+  "block.expedition_bridge.sky_gold_block": "Gilded hull (no drops)",
+  "block.expedition_bridge.sky_coal_block": "Decorative ship coal (no drops)",
+  "block.expedition_bridge.sky_bone_block": "Bone hull trim (no drops)",
   "block.expedition_bridge.aviary_obsidian": "Aviary Obsidian (No Drops)",
   "block.expedition_bridge.mine_magma": "Mine Magma Block (No Drops)",
   "block.expedition_bridge.mine_rail": "Mine Rail (No Drops)",

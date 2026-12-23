@@ -9,6 +9,7 @@ public final class ExternalSiteBatch {
     public static final String VERSION_2="external_sites_v2";
     public static final String VERSION_3="external_sites_v3";
     public static final String VERSION_4="external_sites_v4";
+    public static final String VERSION_9="external_sites_v9";
     public static final String VERSION_8="external_sites_v8";
     public static final String VERSION_7="external_sites_v7";
     public static final String VERSION_6="external_sites_v6";
@@ -148,6 +149,24 @@ public final class ExternalSiteBatch {
     }
     static List<DungeonSpec> expand(List<DungeonSpec> base,boolean towers,boolean hounds,boolean fleet,boolean dark) {
         return expand(base,towers,hounds,fleet,dark,false);
+    }
+    static List<DungeonSpec> withAirships(List<DungeonSpec> previous){
+        // Same 114000 tickets. Split the large group five ways and the huge group six ways.
+        var out=new ArrayList<DungeonSpec>();
+        var large=Arrays.stream(Size.L.percent).map(p->380*p).boxed().toList();
+        for(var e:previous){
+            var weights=e.tierWeights().equals(AviarySite.spec().tierWeights())?SkySite.CHALLENGER.spec().tierWeights():
+                    e.tierWeights().equals(large)?SkySite.RIDER.spec().tierWeights():e.tierWeights();
+            out.add(new DungeonSpec(e.id(),e.provider(),e.target(),e.tiers(),e.weight(),e.environment(),e.exits(),
+                    weights,e.encounters(),e.encounterReplacements(),e.encounterBudget(),e.encounterSites()));
+        }
+        for(var ship:SkySite.values())out.add(ship.spec());
+        for(int i=1;i<=5;i++){
+            int t=i;
+            if(out.size()!=49||out.stream().mapToInt(e->e.tierWeight(t)).sum()!=114000)
+                throw new IllegalArgumentException("Airship tier weights changed");
+        }
+        return List.copyOf(out);
     }
     static List<DungeonSpec> withAviary(List<DungeonSpec> previous){
         // Multiply non-X tickets by five, X by four. The fifth X takes exactly one fifth of its class.

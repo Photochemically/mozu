@@ -36,6 +36,12 @@ record SiteEndowment(int stock36,List<Integer> frames,FoundryReceipt foundry,Min
                 throw new IllegalArgumentException("Inconsistent foundry stock");
             return;
         }
+        var ship=SkySite.find(target);
+        if(ship!=null){
+            if(count!=ship.boxes()||stock36!=ship.stock36(tier)||!frames.isEmpty())
+                throw new IllegalArgumentException("Invalid airship endowment");
+            return;
+        }
         if(AviarySite.target(target)){
             if(count!=37||stock36!=AviarySite.stock36(tier)||!frames.isEmpty())
                 throw new IllegalArgumentException("Invalid aviary stock");

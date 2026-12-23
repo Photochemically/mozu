@@ -2,6 +2,10 @@
 
 新增 [18 个职业房与驻军对照](FIELD_EDITION.md#下轮低频合测)。沿用原命令及安全检查。终态生成报告与单实例快照配合 `field-check.cjs` 核查。固定验收门不改变自然生成开关。
 
+## 第九批空中舰船
+
+新增 `sky_rider_1` 至 `sky_rider_5`、`sky_conqueror_1` 至 `sky_conqueror_5`、`sky_challenger_1` 至 `sky_challenger_5`。开启隔离分级包后按[舰船合测](SKY.md#acceptance)抽测。联合使用终态报告、同实例三次快照与 [sky-check.cjs](sky-check.cjs)。
+
 ## 第八批云端鸟舍
 
 `aviary_1` 至 `aviary_5` 使用默认种子 20261104。优先五级，三级对照。按[高空路线与共享首开](AVIARY.md#acceptance)核对四个出口、七个停靠高度和真实挂画位置，配对同一实例的终态报告与开箱前、开箱后、重载后三份快照。与地下图共用隔离启动。

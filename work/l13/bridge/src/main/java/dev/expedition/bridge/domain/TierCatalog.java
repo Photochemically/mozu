@@ -46,6 +46,9 @@ public final class TierCatalog {
     /** Candidate maps without an encounter size use signed chest/barrel halves, never template counts. */
     public static int units(String target,int tier,int sites) {
         if(!supports(target) || tier<1 || tier>5 || sites<1)throw new IllegalArgumentException("Invalid tier scope");
+        var ship=SkySite.find(target);
+        if(ship!=null)return DATA.getAsJsonObject("capacities").getAsJsonArray(ship==SkySite.CHALLENGER?"X":"L")
+                .get(tier-1).getAsInt()+ship.allowance36(tier);
         if(ExternalLoot.supports(target))return DATA.getAsJsonObject("capacities")
                 .getAsJsonArray(AviarySite.target(target)||MiningSite.target(target)||FoundrySite.target(target)?"X":DarkSite.target(target)||ExternalLoot.caravan(target)||FleetSite.find(target)!=null?"M":"S").get(tier-1).getAsInt();
         var size=TARGETS.getAsJsonObject(target).get("size");

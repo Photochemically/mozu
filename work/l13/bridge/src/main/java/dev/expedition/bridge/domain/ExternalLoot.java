@@ -15,11 +15,11 @@ public final class ExternalLoot {
     public static boolean caravan(String target){return BicPilot.CARAVAN.target.equals(target);}
     public static final String WELL="minecraft:chests/firewell_d";
     public static boolean well(String target){return BicPilot.FIREWELL.target.equals(target);}
-    public static boolean supports(String target){return AviarySite.target(target)||MiningSite.target(target)||FoundrySite.target(target)||DarkSite.target(target)||FleetSite.find(target)!=null||caravan(target)||well(target)||ApoTowerPilot.forTarget(target)!=null;}
+    public static boolean supports(String target){return SkySite.find(target)!=null||AviarySite.target(target)||MiningSite.target(target)||FoundrySite.target(target)||DarkSite.target(target)||FleetSite.find(target)!=null||caravan(target)||well(target)||ApoTowerPilot.forTarget(target)!=null;}
     static JsonObject table(String root){
-        if(AviarySite.table(root)||MiningSite.table(root)||FoundryBudget.limit(root)>0){
+        if(SkySite.table(root)||AviarySite.table(root)||MiningSite.table(root)||FoundryBudget.limit(root)>0){
             var rates=RATES.deepCopy();
-            rates.addProperty("priority",root.endsWith("_treasure"));
+            rates.addProperty("priority",root.endsWith("_treasure")||root.endsWith("_theater"));
             return rates;
         }
         if(root!=null&&DarkSite.ROOTS.containsKey(root)){
@@ -31,6 +31,8 @@ public final class ExternalLoot {
         return CAMP.equals(root)||TOWER.equals(root)||WELL.equals(root)?RATES:null;
     }
     static boolean eligible(String target,String root){
+        var ship=SkySite.find(target);
+        if(ship!=null)return root!=null&&ship.tables.containsKey(root);
         if(AviarySite.target(target))return AviarySite.table(root);
         if(MiningSite.target(target))return MiningSite.table(root);
         if(FoundrySite.target(target))return FoundryBudget.limit(root)>0;

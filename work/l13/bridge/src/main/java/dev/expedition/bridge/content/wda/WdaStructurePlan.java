@@ -24,6 +24,14 @@ public final class WdaStructurePlan {
     private LighthouseLayout lighthouse;
     private PerimeterLayout perimeterLayout;
     private PlagueLayout plague;
+    private SkyLayout sky;
+    SkyLayout sky(){return sky;}
+    WdaStructurePlan sky(SkyLayout layout){
+        if((SkySite.find(id.toString())!=null)!=(layout!=null)||relocated||sky!=null)
+            throw new IllegalArgumentException("Unexpected airship attachment");
+        sky=layout;
+        return this;
+    }
     private AviaryLayout aviary;
     AviaryLayout aviary(){return aviary;}
     WdaStructurePlan aviary(AviaryLayout layout){
@@ -109,6 +117,7 @@ public final class WdaStructurePlan {
         if(dive!=null)dive=dive.move(x,y,z);
         if (lighthouse != null) lighthouse = lighthouse.move(x, y, z);
         if (perimeterLayout != null) perimeterLayout = perimeterLayout.move(x,y,z);
+        if(sky!=null)sky=sky.move(x,y,z);
         if(aviary!=null)aviary=aviary.move(x,y,z);
         if(mining!=null)mining=mining.move(x,y,z);
         if(foundry!=null)foundry=foundry.move(x,y,z);

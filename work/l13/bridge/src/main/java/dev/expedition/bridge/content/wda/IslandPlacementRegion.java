@@ -23,6 +23,8 @@ final class IslandPlacementRegion extends WorldGenRegion {
     private final boolean voidTerrain;
     private final Consumer<Entity> afterAdded;
     private final Predicate<Entity> entityFilter;
+    private SkyRun sky;
+    void sky(SkyRun run){sky=run;}
     private AviaryRun aviary;
     void aviary(AviaryRun run){aviary=run;}
     private boolean mineTracks;
@@ -58,6 +60,10 @@ final class IslandPlacementRegion extends WorldGenRegion {
     @Override public boolean setBlock(BlockPos pos,BlockState state,int flags,int recursion) {
         if(mineTracks)state=MineRails.convert(state);
         if(!ensureCanWrite(pos))return false;
+        if(sky!=null){
+            if(sky.preserve(pos,state))return true;
+            state=sky.convert(pos,state);
+        }
         if(aviary!=null)state=aviary.convert(pos,state);
         if(!target.setBlock(pos,state,flags,recursion))return false;
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,state.getBlock());

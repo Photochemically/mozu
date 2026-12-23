@@ -28,6 +28,12 @@ public final class ExpeditionDoors {
                 .pushReaction(PushReaction.BLOCK).noLootTable()));
         BLOCKS.register("aviary_obsidian",()->new Block(BlockBehaviour.Properties.copy(Blocks.OBSIDIAN)
                 .pushReaction(PushReaction.BLOCK).noLootTable()));
+        BLOCKS.register("sky_gold_block",()->new Block(BlockBehaviour.Properties.copy(Blocks.GOLD_BLOCK)
+                .pushReaction(PushReaction.BLOCK).noLootTable()));
+        BLOCKS.register("sky_coal_block",()->new Block(BlockBehaviour.Properties.copy(Blocks.COAL_BLOCK)
+                .pushReaction(PushReaction.BLOCK).noLootTable()));
+        BLOCKS.register("sky_bone_block",()->new net.minecraft.world.level.block.RotatedPillarBlock(
+                BlockBehaviour.Properties.copy(Blocks.BONE_BLOCK).pushReaction(PushReaction.BLOCK).noLootTable()));
         dev.expedition.bridge.content.wda.MineRails.register(BLOCKS);
         BLOCKS.register(bus);
         bus.addListener(ExpeditionDoors::attachRifts);

@@ -1,4 +1,7 @@
 {
+  "block.expedition_bridge.sky_gold_block": "舰船饰金块（拆除不掉落）",
+  "block.expedition_bridge.sky_coal_block": "舰船装饰煤炭块（拆除不掉落）",
+  "block.expedition_bridge.sky_bone_block": "舰船装饰骨块（拆除不掉落）",
   "block.expedition_bridge.aviary_obsidian": "鸟舍黑曜石（拆除不掉落）",
   "block.expedition_bridge.mine_magma": "矿井岩浆块（拆除不掉落）",
   "block.expedition_bridge.mine_rail": "矿井铁轨（拆除不掉落）",

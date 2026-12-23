@@ -180,6 +180,9 @@ public final class AcceptanceFixtures {
             }
         }
         for(var door:doors){
+            for(var ship:SkySite.values())result.add(new Fixture("sky_"+ship.name+"_"+door.tier,door,
+                    new DungeonCatalog.Choice(door.tier,ship.spec()),256,
+                    "空中舰船 "+ship.name+" · "+door.tier+" 级，核对登船、跨层、撤离、骑乘和货舱"));
             result.add(new Fixture("aviary_"+door.tier,door,new DungeonCatalog.Choice(door.tier,AviarySite.spec()),256,
                     "云端鸟舍 · "+door.tier+" 级，核对天井、廊桥、笼群、水晶与四层出口"));
             result.add(new Fixture("mining_"+door.tier,door,new DungeonCatalog.Choice(door.tier,MiningSite.spec()),256,
