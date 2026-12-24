@@ -133,6 +133,8 @@ public final class FieldInspection {
         var offers=((FieldOffers)v).expedition$existingOffers();
         out.addProperty("offers",offers==null?-1:offers.size());
         out.addProperty("used",FieldOffers.used(v));
+        out.addProperty("trades",v.getPersistentData().getInt(FieldOffers.TRADES));
+        if(v.getPersistentData().contains(FieldOffers.LAST_TRADE))out.addProperty("lastTrade",v.getPersistentData().getLong(FieldOffers.LAST_TRADE));
         out.addProperty("refills",v.getPersistentData().getInt(FieldOffers.REFILLS));
         if(v.getPersistentData().contains(FieldOffers.LAST))out.addProperty("lastRefill",v.getPersistentData().getLong(FieldOffers.LAST));
         return status(out,"SEEN");

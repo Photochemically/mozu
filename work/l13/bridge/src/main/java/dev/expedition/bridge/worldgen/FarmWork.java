@@ -1,0 +1,85 @@
+package dev.expedition.bridge.worldgen;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+public final class FarmWork {
+    // ResetProfession can erase both original offers on the very first brain tick of a level-one farmer.
+    // Never touch the POI manager during worldgen. Consume the one-shot before consulting a loaded station.
+    static boolean begin(CompoundTag mark){
+        if(!mark.getBoolean("routed")||!mark.getBoolean("jobCleared")||!"PENDING".equals(mark.getString("arrival")))return false;
+        mark.putString("arrival","SKIPPED");
+        return true;
+    }
+    @SubscribeEvent public void arrival(LivingEvent.LivingTickEvent event){
+        if(!(event.getEntity() instanceof Villager farmer)||!farmer.getTags().contains(FarmSite.FARMER)
+                ||!(farmer.level() instanceof ServerLevel level)||level.dimension()!=Level.OVERWORLD)return;
+        var data=farmer.getPersistentData();
+        var mark=data.getCompound(FarmSite.FARM);
+        if(!begin(mark))return;
+        var audit=TowerRouting.audit(level.getServer());
+        var site=FarmSite.read(data);
+        if(audit==null||!audit.routed()||site==null||!farmer.isAlive()||farmer.isBaby()||farmer.isNoAi()
+                ||farmer.getVillagerData().getProfession()!=VillagerProfession.FARMER
+                ||!site.station().closerThan(farmer.blockPosition(),6))return;
+        var brain=farmer.getBrain();
+        if(brain.hasMemoryValue(MemoryModuleType.JOB_SITE)||brain.hasMemoryValue(MemoryModuleType.POTENTIAL_JOB_SITE)){
+            mark.putString("arrival","ASSIGNED");return;
+        }
+        var at=site.station();
+        var block=loaded(level,at);
+        if(block==null||!block.is(Blocks.COMPOSTER)){
+            mark.putString("arrival",block==null?"UNLOADED":"MISSING");return;
+        }
+        var poi=level.getPoiManager();
+        if(poi.take(VillagerProfession.FARMER.heldJobSite(),(type,p)->at.equals(p),at,1).isEmpty()){
+            mark.putString("arrival","UNAVAILABLE");return;
+        }
+        boolean bound=false;
+        try{
+            var job=GlobalPos.of(level.dimension(),at);
+            brain.setMemory(MemoryModuleType.JOB_SITE,job);
+            bound=brain.getMemory(MemoryModuleType.JOB_SITE).filter(job::equals).isPresent();
+            mark.putString("arrival",bound?"CLAIMED":"SKIPPED");
+        }finally{
+            if(!bound)poi.release(at);
+        }
+    }
+    public static BlockState loaded(ServerLevel world,BlockPos p){
+        var chunk=world.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
+        return chunk==null?null:chunk.getBlockState(p);
+    }
+    enum Phase { EMPTY, MATURE, NEW, OTHER }
+    static Phase phase(BlockState state){
+        if(state.isAir())return Phase.EMPTY;
+        if(state.getBlock() instanceof CropBlock crop){
+            if(crop.isMaxAge(state))return Phase.MATURE;
+            if(crop.getAge(state)==0)return Phase.NEW;
+        }
+        return Phase.OTHER;
+    }
+    static void transition(CompoundTag mark,Phase before,Phase after,long tick){
+        if(before==Phase.MATURE&&(after==Phase.EMPTY||after==Phase.NEW))advance(mark,"harvests",tick);
+        if(after==Phase.NEW&&(before==Phase.EMPTY||before==Phase.MATURE))advance(mark,"plantings",tick);
+    }
+    private static void advance(CompoundTag tag,String key,long tick){
+        int n=tag.getInt(key);
+        if(n>=0&&n<Integer.MAX_VALUE)tag.putInt(key,n+1);
+        tag.putLong(key+"At",tick);
+    }
+    public static void observe(Villager farmer,BlockState before,BlockState after,long tick){
+        if(after==null||after==before)return;
+        transition(farmer.getPersistentData().getCompound(FarmSite.FARM),phase(before),phase(after),tick);
+    }
+}

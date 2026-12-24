@@ -208,7 +208,7 @@ function compare(control,routed,reloaded,layout){
     proposed,placed,moved,doors,jobs,reasons,verifiedAfterReload:verified,unresolved,missing,
     runtimeAcceptancePassed:false};
 }
-module.exports={compare,locate};
+module.exports={compare,locate,inspect};
 if(require.main===module){
   const files=process.argv.slice(2);
   let layout;

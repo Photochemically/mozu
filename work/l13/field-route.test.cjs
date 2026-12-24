@@ -179,6 +179,17 @@ test('first visit, untouched crates and a later refill precede a clean restart',
   Object.assign(l.field,{opened:0,crate36:0,total36:657});
   const run=()=>verify(...args,undefined,before);
   assert.deepEqual(run().pending,[]);
+  c.trades=0;
+  const [now,later]=args.slice(3,5).map(r=>r.fieldInspection.career);
+  now.trades=0;later.trades=0;
+  assert.ok(run().pending.includes('未记录到实际成交'));
+  for(const r of [now,later])Object.assign(r,{trades:1,lastTrade:800});
+  assert.deepEqual(run().pending,[]);
+  now.lastTrade=later.lastTrade=906;
+  assert.ok(run().pending.includes('未观察到首次入门后的新补货'));
+  now.lastTrade=800;later.trades=0;delete later.lastTrade;
+  assert.throws(run,/成交记录回退/);
+  Object.assign(later,{trades:1,lastTrade:800});
   before.gameTime=905;assert.ok(run().pending.includes('未观察到首次入门后的新补货'));
   before.gameTime=1000;assert.throws(run);
   before.gameTime=720;before.ledgerLoadId=randomUUID();assert.throws(run);

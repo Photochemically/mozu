@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-24 [自然门与口袋核验](PROGRESS.md#field-route-20261224)离线通过。下次按[双世界准备](work/l13/ROUTING_PAIR.md)和[职业房与墓地步骤](work/l13/FIELD_ROUTE.md)集中取样。旧七图保存现场，正式目录与自然入口保持关闭。
+2026-12-24 [村庄与 C1 小农场](PROGRESS.md#village-farm-20261224)和[口袋附属建筑](PROGRESS.md#field-route-20261224)均已离线核对。下次按[双世界准备](work/l13/ROUTING_PAIR.md)、[村庄与农场](work/l13/VILLAGE_FARM.md)和[职业房与墓地步骤](work/l13/FIELD_ROUTE.md)集中取样。旧七图保存现场，正式目录与自然入口保持关闭。
 
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。
 

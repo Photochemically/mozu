@@ -15,6 +15,10 @@ public abstract class FieldRestockMixin extends AbstractVillager implements Fiel
     protected FieldRestockMixin(EntityType<? extends AbstractVillager> type,Level level){super(type,level);}
     @Override public MerchantOffers expedition$existingOffers(){return super.offers;}
     @Unique private int expedition$beforeRefill;
+    @Inject(method={"rewardTradeXp","m_8058_"},at=@At("RETURN"),require=1,allow=1,remap=false)
+    private void expedition$onTrade(net.minecraft.world.item.trading.MerchantOffer trade,CallbackInfo ci){
+        FieldOffers.traded((Villager)(Object)this,trade);
+    }
     @Inject(method={"restock()V","m_35510_()V"},at=@At("HEAD"),require=1,allow=1,remap=false)
     private void expedition$beforeRestock(CallbackInfo ci){
         expedition$beforeRefill=FieldOffers.used((Villager)(Object)this);

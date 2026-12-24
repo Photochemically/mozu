@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-24",
+  "base": "8204bc9ecaef229a13dafca06087a3d6a78a81ff",
+  "scope": "Vanilla village IE pool filter, retained C1 farm, one-time composter claim, resident trades, field work and reload comparisons",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151",
+  "tasks": [
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei"
+  ],
+  "java": {
+    "classes": 297,
+    "tests": 1830,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs"
+    ],
+    "tests": 282,
+    "pass": 282,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "jar": {
+    "bytes": 3326841,
+    "sha256": "75bbc9513989eaeab7490813b64d8cf5993d0253ddd391479ccf1081938a53fe"
+  },
+  "offline": {
+    "farmWeave": [
+      "named",
+      "SRG"
+    ],
+    "vanillaHousingPools": 5,
+    "careerVariants": 25,
+    "rotations": 4,
+    "farmlandCells": 37,
+    "stock": [
+      "26 potato",
+      "15 beetroot"
+    ],
+    "randomSpreadParametersChecked": true,
+    "predictedWindows": 8,
+    "terrainChecked": false,
+    "liveFarmChecked": false
+  },
+  "preflight": {
+    "schema": 1,
+    "pinned": 25,
+    "jei": true,
+    "source": {
+      "wda": 37,
+      "bic": 31,
+      "apotheosis": 4,
+      "graves": 19,
+      "careerHouses": 25,
+      "farmRetained": true
+    },
+    "candidateSha256": "75bbc9513989eaeab7490813b64d8cf5993d0253ddd391479ccf1081938a53fe",
+    "baseMaps": 31,
+    "mixins": 135,
+    "installedMatches": false,
+    "naturalEnabled": false,
+    "worldChecked": true,
+    "activeFilePacks": 1,
+    "height512": true,
+    "tiers15": true,
+    "catalogEnabled": false,
+    "v11": false,
+    "grass": false,
+    "blockers": [
+      "candidate_not_installed",
+      "catalog_closed",
+      "development_world",
+      "missing_grass",
+      "missing_v11",
+      "natural_closed"
+    ],
+    "offlinePrerequisitesMet": false,
+    "runtimeAcceptancePassed": false
+  },
+  "strictExit": 2,
+  "pending": [
+    "Fresh paired worlds with same village and real IE house in control",
+    "Actual resident, local POI ticket, original trades, subsequent refill, harvest and replant in retained C1",
+    "Return after reload and verify both residents and real cherry house activity"
+  ]
+}

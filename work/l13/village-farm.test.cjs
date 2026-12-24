@@ -1,0 +1,131 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const path=require('node:path');
+const {triplet}=require('./routing-pair.fixtures.cjs');
+const {verify,at,site}=require('./village-farm.cjs');
+const {areas,start,sets}=require('./farm-scout.cjs');
+const {archive}=require('./audit-lib.cjs');
+
+const q=r=>r.towerRouting.comparison,c=r=>q(r).chunks[0],farm=r=>c(r).farms[0],farmer=r=>farm(r).farmers[0];
+const pool='minecraft:village/plains/houses';
+function fixture(){
+  const [a,b,z]=triplet();
+  for(const [i,r] of [a,b,z].entries()){
+    r.gameTime=i===2?2200:100;
+    q(r).housingPools=i===2?{}:{[pool]:{draws:2,input:70,output:i===0?70:58,vanilla:55,careers:{plains_engineer:12}}};
+    c(r).villages=[{id:'minecraft:village_plains',pieces:12,vanillaHouses:6,careers:i===0?[{name:'plains_engineer',origin:[0,80,0]}]:[]}];
+  }
+  const f={origin:[-16,70,0],rotation:'NONE',station:[-7,71,4],home:[-3,72,9],water:[-12,70,6],chest:[-5,72,9],
+    bed:'PRESENT',crate:'PRESENT',irrigation:'PRESENT',mobGriefing:true,randomTickSpeed:3,unloaded:0,wet:37,farmland:37,
+    ripe:37,growing:0,empty:0,other:0,wheat:37,lit:37,poi:'OCCUPIED',compost:3,free:0,capacity:1,spirits:[randomUUID()],
+    farmers:[{id:randomUUID(),position:[-4,72,4],profession:'minecraft:farmer',tagged:true,routed:true,
+      jobCleared:true,homeCleared:true,arrival:'CLAIMED',job:'LOCAL',home:'LOCAL',initialized:true,seedItems:0,
+      offers:['potato','beetroot'].map((s,i)=>({input:'minecraft:'+s,base:i?15:26,output:'minecraft:emerald',quantity:1,uses:0,limit:16})),
+      trades:0,lastTrade:0,refills:0,lastRefill:0,harvests:0,harvestsAt:0,plantings:0,plantingsAt:0}]};
+  c(b).farms=[f];c(a).farms=[structuredClone(f)];
+  Object.assign(farmer(a),{id:randomUUID(),routed:false,jobCleared:false,homeCleared:false,arrival:'CONTROL',job:'ELSEWHERE'});
+  farm(a).spirits=[randomUUID()];
+  const w=structuredClone(b);
+  w.gameTime=1600;
+  Object.assign(farmer(w),{trades:1,lastTrade:350,refills:1,lastRefill:600,harvests:1,harvestsAt:800,plantings:1,plantingsAt:800});
+  c(z).farms=structuredClone(c(w).farms);
+  return [a,b,w,z];
+}
+test('locked random spread parameters and negative cell floors, never claiming a valid biome',()=>{
+  const vanilla=path.join(process.env.GRADLE_USER_HOME||path.join(__dirname,'gradle-cache'),'caches/forge_gradle/minecraft_repo/versions/1.20.1/client.jar');
+  for(const [kind,jar,key] of [['farm',process.env.MOZU_BIC_JAR,'born_in_chaos_v1/worldgen/structure_set/farm'],
+                               ['village',vanilla,'minecraft/worldgen/structure_set/villages']]){
+    const {placement}=JSON.parse(archive(jar).read('data/'+key+'.json'));
+    const [spacing,separation,salt]=sets[kind];
+    assert.deepEqual(placement,{type:'minecraft:random_spread',spacing,separation,salt});
+    for(const cell of [0,-5,2]){
+      const [x,z]=start('-9223372036854775808',cell,-1,kind);
+      assert.equal(Math.floor(x/spacing),cell);assert.equal(Math.floor(z/spacing),-1);
+    }
+  }
+  const s=areas('-9303127');
+  assert.equal(s.windows.length,8);
+  assert.deepEqual(s.windows[0],{center:[1880,-3512],farmChunk:[116,-219],villageChunk:[118,-221],gap:2,distance:219});
+  assert.ok(!s.terrainChecked&&!s.biomesChecked&&!s.runtimeAcceptancePassed);
+  assert.throws(()=>areas('9223372036854775808'));
+});
+test('full village and farm samples, separate modes and partial evidence',()=>{
+  const [a,b,w,z]=fixture(),out=verify(a,b,w,z);
+  assert.deepEqual(out.pending,[]);assert.deepEqual(out.changed,[]);
+  assert.equal(out.runtimeAcceptancePassed,false);
+  assert.equal(out.farms[0].activity.harvests,1);assert.equal(out.farms[0].reload.refills,1);
+  assert.deepEqual(out.village.same[0].sessionCandidates,['plains_engineer']);
+  assert.ok(verify(a,b).pending.length>=3);
+  assert.deepEqual(verify(a,b,undefined,z,'village').pending,[]);
+  assert.deepEqual(verify(a,b,w,z,'farm').pending,[]);
+});
+test('reject broader filtering, missing original house details, incorrect accounting and replay',()=>{
+  for(const edit of [
+    (a,b)=>q(b).housingPools[pool].output--,(a,b)=>q(b).housingPools[pool].careers.plains_engineer++,
+    a=>q(a).housingPools[pool].vanilla=60,a=>q(a).housingPools['other:houses']=q(a).housingPools[pool],
+    a=>delete c(a).villages,a=>c(a).villages[0].careers[0].name='plains_random',
+    (a,b)=>c(b).careerPieces++,(a,b,w,z)=>c(z).villages[0].vanillaHouses--,
+    (a,b,w,z)=>c(z).fresh=true,(a,b,w)=>q(w).session=randomUUID(),
+    (a,b,w,z)=>z.ledgerLoadId=b.ledgerLoadId,(a,b,w,z)=>q(z).seedGroup=randomUUID()
+  ]){
+    const f=fixture();edit(...f);assert.throws(()=>verify(...f));
+  }
+});
+test('no attribution to an unrelated session pool, existing chunks or a village without its own evidence',()=>{
+  for(const change of [a=>c(a).fresh=false,(a,b)=>c(b).villages[0].vanillaHouses=0,
+    (a,b)=>q(b).housingPools[pool].careers={plains_machinist:12},a=>q(a).housingPools[pool].vanilla=0]){
+    const f=fixture();change(...f);assert.ok(verify(...f.slice(0,2)).pending.some(x=>x.includes('同址的原版住宅')));
+  }
+});
+test('altered provenance, duplicate entities, incorrect rotations and non-monotonic progress rejected',()=>{
+  for(const change of [
+    a=>farmer(a).jobCleared=true,(a,b)=>farmer(b).homeCleared=false,(a,b)=>farm(b).chest[1]++,
+    (a,b,w)=>farm(w).spirits.push(randomUUID()),(a,b,w)=>farm(w).farmers.push(farmer(b)),
+    (a,b,w,z)=>farmer(z).arrival='PENDING',a=>farmer(a).arrival='CLAIMED',
+    (a,b,w)=>farmer(w).id=randomUUID(),(a,b,w,z)=>farm(z).spirits=[randomUUID()],
+    (a,b,w)=>farmer(w).harvestsAt=1700,(a,b,w)=>farmer(w).lastTrade=53,(a,b,w,z)=>farmer(z).trades=0,
+    (a,b,w,z)=>farmer(z).lastRefill++,(a,b,w,z)=>farm(z).ripe--,(a,b)=>farm(b).free=1,
+    (a,b)=>farm(b).wheat=38,(a,b)=>farmer(b).offers[0].uses=17
+  ]){
+    const f=fixture();change(...f);assert.throws(()=>verify(...f));
+  }
+});
+test('trade list, ripe wheat, an occupied POI or a single snapshot do not prove work',()=>{
+  for(const [change,message] of [
+    [r=>Object.assign(farmer(r),{trades:0,lastTrade:0}),'尚无新交易'],
+    [r=>farmer(r).lastTrade=750,'成交后完成补货'],
+    [r=>Object.assign(farmer(r),{plantings:0,plantingsAt:0}),'收割或补种'],
+    [r=>farmer(r).job='ELSEWHERE','认领与占用'],[r=>farmer(r).offers.pop(),'交易不齐'],
+    [r=>farmer(r).offers[0].base++,'交易不齐'],[r=>farmer(r).offers[1].quantity++,'交易不齐'],
+    [r=>farm(r).spirits=[],'原南瓜'],[r=>farm(r).farmers=[],'带来源的农夫'],
+    [r=>farm(r).bed='UNLOADED','未加载']
+  ]){
+    const f=fixture();change(f[2]);change(f[3]);assert.ok(verify(...f).pending.some(x=>x.includes(message)),message);
+  }
+});
+test('zero-XP control can lose stock; assigned routed farmer needs independent ticket and activity evidence',()=>{
+  const [a,b,w,z]=fixture();
+  Object.assign(farmer(a),{profession:'minecraft:none',offers:[],initialized:false});
+  farmer(b).arrival='PENDING';farmer(w).arrival=farmer(z).arrival='UNAVAILABLE';
+  const report=verify(a,b,w,z);
+  assert.deepEqual(report.pending,[]);
+  assert.equal(report.farms[0].control.original,false);
+  assert.equal(report.farms[0].activity.original,true);
+  assert.ok(report.farms[0].activity.hints.some(x=>x.includes('UNAVAILABLE')));
+  Object.assign(farm(w),{poi:'UNCLAIMED',free:1});
+  assert.ok(verify(a,b,w,z).pending.some(x=>x.includes('认领与占用')));
+});
+test('report missing physical blocks separately from conditions that merit investigation',()=>{
+  const f=fixture();
+  Object.assign(farm(f[2]),{mobGriefing:false,randomTickSpeed:0,lit:0,wet:0,crate:'CHANGED',irrigation:'DRY'});
+  const r=verify(...f);
+  assert.equal(r.changed.length,2);assert.ok(r.farms[0].activity.hints.length>=4);
+  const row=farm(f[1]);
+  for(const [rotation,expected] of [['CLOCKWISE_90',[-20,71,9]],['COUNTERCLOCKWISE_90',[-12,71,-9]],['CLOCKWISE_180',[-25,71,-4]]]){
+    row.rotation=rotation;
+    assert.deepEqual(at(row,9,1,4),expected);
+    assert.throws(()=>site(row,'routed',100));
+  }
+});

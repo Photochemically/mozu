@@ -1,0 +1,245 @@
+'use strict';
+// Paired, same-chunk observations plus time-separated activity from the same stamped C1 resident.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {parse}=require('./field-check.cjs');
+const {compare,inspect}=require('./routing-pair.cjs');
+const farm='born_in_chaos_v1:farm';
+const house=/^(plains|snowy|savanna|desert|taiga)_(engineer|machinist|electrician|outfitter|gunsmith)$/;
+const pool=/^minecraft:village\/(plains|snowy|savanna|desert|taiga)\/houses$/;
+const village=/^minecraft:village_(plains|snowy|savanna|desert|taiga)$/;
+const nat=n=>assert.ok(Number.isSafeInteger(n)&&n>=0,'invalid count');
+const pos=p=>assert.ok(Array.isArray(p)&&p.length===3&&p.every(Number.isSafeInteger),'invalid coordinate');
+const uuid=id=>assert.match(id,/^(?![0-]+$)[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
+function housing(run){
+  const q=run.q,removed=q.side==='routed',names=new Map();
+  let count=0,vanilla=0;
+  for(const [key,v] of Object.entries(q.housingPools)){
+    assert.match(key,pool);
+    [v.draws,v.input,v.output,v.vanilla].forEach(nat);
+    assert.ok(v.draws>0);
+    let offered=0;
+    for(const [name,n] of Object.entries(v.careers)){
+      assert.match(name,house);nat(n);assert.ok(n>0);
+      names.set(name,(names.get(name)||0)+n);
+      offered+=n;
+    }
+    assert.ok(v.input>=v.vanilla+offered,'候选明细超出总数');
+    assert.equal(v.output,v.input-(removed?offered:0),'住宅池额外减少或过滤不完整');
+    count+=offered;vanilla+=v.vanilla;
+  }
+  assert.equal(q.careerOffers,count);
+  assert.equal(q.careerFiltered,removed?count:0);
+  for(const cell of run.chunks.values()){
+    const detailed=cell.villages??[];
+    assert.deepEqual(detailed.map(x=>x.id).sort(),cell.starts.filter(id=>village.test(id)).sort(),'缺少实际村庄拼图记录');
+    let careers=0;
+    for(const v of detailed){
+      nat(v.pieces);nat(v.vanillaHouses);
+      assert.ok(v.pieces>0&&v.pieces>=v.vanillaHouses+v.careers.length);
+      assert.equal(new Set(v.careers.map(s=>s.origin.join(','))).size,v.careers.length);
+      for(const c of v.careers){assert.match(c.name,house);pos(c.origin);careers++;}
+    }
+    assert.equal(cell.careerPieces,careers);
+  }
+  return {vanilla,careers:Object.fromEntries(names)};
+}
+function villages(a,b,again){
+  const control=housing(a),routed=housing(b),same=[],pending=[];
+  if(again)housing(again);
+  for(const [k,l] of a.chunks){
+    const r=b.chunks.get(k);
+    if(!l.fresh||!r?.fresh)continue;
+    for(const v of l.villages??[]){
+      const dest=r.villages?.find(x=>x.id===v.id);
+      if(!dest)continue;
+      assert.equal(dest.careers.length,0,'分流后仍有 IE 职业房');
+      const filtered=v.careers.map(x=>x.name);
+      const theme=v.id.split('_')[1],poolKey='minecraft:village/'+theme+'/houses';
+      const drawn=filtered.filter(name=>a.q.housingPools[poolKey]?.careers[name]>0&&b.q.housingPools[poolKey]?.careers[name]>0
+        &&a.q.housingPools[poolKey].vanilla&&b.q.housingPools[poolKey].vanilla);
+      const later=again?.chunks.get(k);
+      if(later){
+        assert.equal(later.fresh,false);
+        assert.deepEqual(later.villages?.find(x=>x.id===v.id),dest,'重载后村庄拼图改变');
+      }
+      same.push({chunk:k,id:v.id,vanillaBefore:v.vanillaHouses,vanillaAfter:dest.vanillaHouses,
+        controlHouses:filtered,sessionCandidates:drawn,reloaded:!!later});
+    }
+  }
+  const samples=same.filter(s=>s.sessionCandidates.length&&s.vanillaBefore&&s.vanillaAfter);
+  if(!samples.length||!control.vanilla||!routed.vanilla)pending.push('缺少双方同址的原版住宅与对照组 IE 职业房');
+  if(!samples.some(s=>s.reloaded))pending.push('尚缺该村庄重载记录');
+  return {control,routed,same,pending};
+}
+function at(row,x,y,z){
+  const [a,b,c]=row.origin;
+  switch(row.rotation){
+    case 'NONE':return [a+x,b+y,c+z];
+    case 'CLOCKWISE_90':return [a-z,b+y,c+x];
+    case 'CLOCKWISE_180':return [a-x,b+y,c-z];
+    case 'COUNTERCLOCKWISE_90':return [a+z,b+y,c-x];
+    default:assert.fail('unknown rotation');
+  }
+}
+const history={trades:'lastTrade',refills:'lastRefill',harvests:'harvestsAt',plantings:'plantingsAt'};
+function site(row,side,time){
+  const pending=[],changed=[],hints=[];
+  nat(time);pos(row.origin);
+  for(const [key,p] of Object.entries({station:[9,1,4],home:[13,2,9],chest:[11,2,9],water:[4,0,6]}))
+    assert.deepEqual(row[key],at(row,...p),'模板坐标不符 '+key);
+  for(const key of ['bed','crate','irrigation']){
+    const value=row[key];
+    assert.ok(['UNLOADED','PRESENT',key==='irrigation'?'DRY':'CHANGED'].includes(value));
+    if(value==='UNLOADED')pending.push(key+' 未加载');
+    else if(value!=='PRESENT')changed.push(key);
+  }
+  for(const n of [row.unloaded,row.wet,row.farmland,row.ripe,row.growing,row.empty,row.other,row.wheat,row.lit,row.randomTickSpeed])nat(n);
+  assert.equal(row.ripe+row.growing+row.empty+row.other+row.unloaded,37,'耕地列数不符');
+  assert.ok(row.wet<=row.farmland&&row.farmland<=37-row.unloaded&&row.wheat<=row.ripe+row.growing&&row.lit<=37-row.unloaded);
+  if(row.unloaded)pending.push('田地未全部加载');
+  if(row.farmland<37-row.unloaded)changed.push('耕地缺失');
+  if(!row.wet||row.wet<row.farmland)hints.push('检查灌溉');
+  if(!row.lit)hints.push('当前光照不足，白天再看');
+  if(!row.randomTickSpeed)hints.push('随机刻关闭');
+  assert.equal(typeof row.mobGriefing,'boolean');
+  if(!row.mobGriefing)hints.push('生物破坏规则关闭，另查模组干预');
+  if(!row.ripe)hints.push('当前没有成熟作物');
+  assert.ok(['UNLOADED','UNCLAIMED','OCCUPIED','BLOCK_MISSING','POI_MISSING'].includes(row.poi));
+  if(['OCCUPIED','UNCLAIMED'].includes(row.poi)){
+    [row.compost,row.free,row.capacity].forEach(nat);
+    assert.ok(row.compost<=8&&row.capacity>0&&row.free<=row.capacity);
+    assert.equal(row.free<row.capacity,row.poi==='OCCUPIED');
+  }else if(row.poi==='UNLOADED')pending.push('堆肥桶未加载');
+  else changed.push(row.poi);
+  assert.ok(row.farmers.length<=1&&row.spirits.length<=1,'同址原生实体重复');
+  row.spirits.forEach(uuid);
+  if(!row.spirits.length)pending.push('范围内未见原南瓜之灵');
+  const f=row.farmers[0];
+  const result={origin:row.origin,rotation:row.rotation,station:row.station,poi:row.poi,
+    farmland:row.farmland,moist:row.wet,lit:row.lit,wheat:row.wheat,ripe:row.ripe,seedlings:row.growing,
+    spiritSeen:!!row.spirits.length,pending,changed,hints};
+  if(!f){pending.push('范围内未见带来源的农夫');return result;}
+  uuid(f.id);pos(f.position);
+  assert.equal(f.tagged,true);
+  assert.equal(f.routed,side==='routed');
+  assert.equal(f.jobCleared,f.routed);assert.equal(f.homeCleared,f.routed);
+  if(f.routed){
+    assert.ok(['PENDING','CLAIMED','ASSIGNED','UNAVAILABLE','SKIPPED','MISSING','UNLOADED'].includes(f.arrival));
+    if(f.arrival!=='CLAIMED')hints.push('首次认岗 '+f.arrival+'，单独核对后续自然认岗');
+    if(f.arrival==='PENDING')pending.push('尚未执行首次认岗');
+  }else assert.equal(f.arrival,'CONTROL');
+  nat(f.seedItems);
+  if(!f.seedItems)hints.push('农夫当前没有可识别的种植物品');
+  for(const k of ['job','home'])assert.ok(['LOCAL','NONE','ELSEWHERE'].includes(f[k]));
+  if(f.profession!=='minecraft:farmer')pending.push('原村民当前不是农夫');
+  if(f.job!=='LOCAL'||row.poi!=='OCCUPIED')pending.push('未同时确认本站认领与占用');
+  if(f.home!=='LOCAL')hints.push('尚未认领本地床');
+  assert.equal(typeof f.initialized,'boolean');
+  assert.ok(f.initialized||!f.offers.length);
+  for(const o of f.offers){
+    [o.base,o.quantity,o.uses,o.limit].forEach(nat);
+    assert.ok(o.limit>0&&o.uses<=o.limit&&o.base>0&&o.quantity>0);
+    assert.ok(typeof o.input==='string'&&typeof o.output==='string');
+  }
+  const orders=f.offers.filter(x=>x.output==='minecraft:emerald').map(x=>x.input);
+  const original=[['minecraft:potato',26],['minecraft:beetroot',15]].every(([id,count])=>
+    f.offers.some(o=>o.input===id&&o.base===count&&o.output==='minecraft:emerald'&&o.quantity===1&&o.limit===16));
+  if(!original)(f.routed?pending:hints).push('原两笔农产品交易不齐');
+  for(const [k,t] of Object.entries(history)){
+    nat(f[k]);nat(f[t]);assert.ok(f[t]<=time&&(f[k]||f[t]===0));
+  }
+  return {...result,profession:f.profession,job:f.job,home:f.home,arrival:f.arrival,original,orders,seedItems:f.seedItems,
+    trades:f.trades,refills:f.refills,harvests:f.harvests,plantings:f.plantings};
+}
+function progress(a,b,lo,hi){
+  const f=a.farmers[0],g=b.farmers[0];
+  assert.deepEqual(a.origin,b.origin);assert.equal(a.rotation,b.rotation);
+  if(a.spirits.length&&b.spirits.length)assert.equal(a.spirits[0],b.spirits[0],'南瓜之灵身份改变');
+  if(!f||!g)return;
+  assert.equal(f.id,g.id,'原农夫被更换');
+  if(f.arrival!=='PENDING')assert.equal(g.arrival,f.arrival,'首次认岗结果改变');
+  for(const [key,t] of Object.entries(history)){
+    assert.ok(g[key]>=f[key]&&g[t]>=f[t]&&g[t]<=hi,key+' 记录回退');
+    if(g[key]===f[key])assert.equal(g[t],f[t]);
+    else assert.ok(g[t]>=lo,key+' 时间异常');
+  }
+}
+function verify(control,routed,activity,reload,mode='both'){
+  assert.ok(['farm','village','both'].includes(mode));
+  const baseline=compare(control,routed);
+  const a=inspect(control,'control'),b=inspect(routed,'routed'),
+    w=activity&&inspect(activity,'routed'),z=reload&&inspect(reload,'routed');
+  for(const r of [w,z])if(r){
+    assert.equal(r.q.pair,b.q.pair);assert.equal(r.q.seedGroup,b.q.seedGroup);
+    assert.notEqual(r.load,a.load);assert.notEqual(r.q.session,a.q.session);
+  }
+  if(w){
+    assert.equal(w.load,b.load);assert.equal(w.q.session,b.q.session);
+    assert.ok(activity.gameTime>routed.gameTime);
+  }
+  if(z){
+    assert.notEqual(z.load,b.load);assert.notEqual(z.q.session,b.q.session);
+    assert.ok(reload.gameTime>=(activity??routed).gameTime);
+  }
+  const out={mode,pending:[],changed:[],otherPairGaps:baseline.missing,runtimeAcceptancePassed:false};
+  if(mode!=='farm'){
+    out.village=villages(a,b,z);out.pending.push(...out.village.pending);
+    if(mode==='village')return out;
+  }
+  out.farms=[];
+  for(const [k,l] of a.chunks){
+    const r=b.chunks.get(k);
+    if(!l.fresh||!r?.fresh||!a.observed.get(k)?.has(farm)||!b.observed.get(k)?.has(farm))continue;
+    const one=cell=>{
+      if(!cell)return;
+      assert.ok(cell.starts.includes(farm)&&cell.farms?.length===1,'缺少原小农场拼图或重复写入');
+      return cell.farms[0];
+    };
+    const left=one(l),first=one(r),work=one(w?.chunks.get(k)),later=one(z?.chunks.get(k));
+    assert.equal(left.rotation,first.rotation);
+    assert.ok([0,2].every(i=>left.origin[i]===first.origin[i]),'同址农场水平位置改变');
+    if(later)assert.equal(z.chunks.get(k).fresh,false,'重载重新生成');
+    const c=site(left,'control',control.gameTime),i=site(first,'routed',routed.gameTime);
+    if(left.farmers.length&&first.farmers.length)assert.notEqual(left.farmers[0].id,first.farmers[0].id,'两个世界共用农夫');
+    const row={chunk:k,control:c,initial:i};
+    if(work){
+      row.activity=site(work,'routed',activity.gameTime);
+      progress(first,work,routed.gameTime,activity.gameTime);
+      const person=work.farmers[0],initial=first.farmers[0];
+      if(person&&initial){
+        if(person.trades<=initial.trades||person.lastTrade<=routed.gameTime)out.pending.push(k+' 尚无新交易');
+        if(person.refills<=initial.refills||person.lastRefill<=person.lastTrade)out.pending.push(k+' 需在成交后完成补货');
+        if(!person.harvests||!person.plantings)out.pending.push(k+' 缺少原农夫在本田的收割或补种');
+      }
+    }else out.pending.push(k+' 缺少同一会话的交易与耕作快照');
+    if(later){
+      row.reload=site(later,'routed',reload.gameTime);
+      progress(first,later,routed.gameTime,reload.gameTime);
+      if(work)progress(work,later,activity.gameTime,reload.gameTime);
+    }else out.pending.push(k+' 缺少重载后的农场');
+    for(const stage of ['control','initial','activity','reload'])if(row[stage]){
+      const part=row[stage];
+      out.changed.push(...part.changed.map(x=>k+' '+stage+' '+x));
+      for(const p of part.pending){
+        if(['control','initial'].includes(stage)&&['未同时确认本站认领与占用','原村民当前不是农夫'].includes(p))continue;
+        if(stage==='initial'&&p==='尚未执行首次认岗')continue;
+        out.pending.push(k+' '+stage+' '+p);
+      }
+    }
+    out.farms.push(row);
+  }
+  if(!out.farms.length)out.pending.push('缺少双方同址的新小农场有效起点');
+  return out;
+}
+module.exports={verify,housing,site,at};
+if(require.main===module){
+  const [mode,...paths]=process.argv.slice(2);
+  assert.ok(paths.length>=2&&paths.length<=(mode==='village'?3:4),
+    'village-farm.cjs farm|both control.json routed.json [activity.json [reload.json]] | village control.json routed.json [reload.json]');
+  const [a,b,c,d]=paths.map(p=>parse(fs.readFileSync(p,'utf8')));
+  const out=mode==='village'?verify(a,b,undefined,c,mode):verify(a,b,c,d,mode);
+  console.log(JSON.stringify(out,null,2));
+  if(out.changed.length)process.exitCode=1;
+  else if(out.pending.length)process.exitCode=2;
+}

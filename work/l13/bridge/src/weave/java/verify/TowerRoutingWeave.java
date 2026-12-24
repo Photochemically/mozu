@@ -51,6 +51,7 @@ final class TowerRoutingWeave {
         for(var m:single.methods)if(m.name.equals("<init>"))for(var i:m.instructions)
             if(i instanceof MethodInsnNode call && call.name.contains("expedition$"))pieces++;
         if(pieces!=1)throw new AssertionError("IE key capture count "+pieces);
+        farms(provider,tx,env,named,resident,single);
         var placer=transform(provider,tx,env,BASE+"levelgen.structure.pools.JigsawPlacement$Placer");
         int intercepted=0;
         for(var m:placer.methods)if(m.name.equals(named?"tryPlacingChildren":"m_227264_")){
@@ -99,6 +100,48 @@ final class TowerRoutingWeave {
         if(delayed!=1 || consumed!=1)throw new AssertionError("WDA routing order or valid draw changed");
         if(sites!=1 || links!=1)throw new AssertionError("Unexpected tower injection counts "+sites+"/"+links);
         System.out.println("Verified "+(named?"named":"SRG")+" level capture, original WDA/DD filter and valid tower interception before write");
+    }
+
+    private static void farms(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,
+                              boolean named,ClassNode resident,ClassNode single)throws Exception{
+        int hooks=0,xp=0,trades=0,callbacks=0;
+        String reward=named?"rewardTradeXp":"m_8058_";
+        var base=provider.getClassNode("net.minecraft.world.entity.npc.AbstractVillager",false);
+        for(var m:base.methods){
+            boolean increased=false;
+            for(var i:m.instructions)if(i instanceof MethodInsnNode call){
+                if(call.name.equals(named?"increaseUses":"m_45374_"))increased=true;
+                if(call.name.equals(reward)&&increased)xp++;
+            }
+        }
+        for(var m:resident.methods)if(m.name.equals(reward))for(var i:m.instructions)
+            if(i instanceof MethodInsnNode c&&c.name.endsWith("expedition$onTrade"))trades++;
+        for(var m:single.methods)if(m.name.equals(named?"getSettings":"m_207169_"))for(var i:m.instructions)
+            if(i instanceof MethodInsnNode c&&c.name.endsWith("expedition$farmSettings"))hooks++;
+        var template=provider.getClassNode(BASE+"levelgen.structure.templatesystem.StructureTemplate",false);
+        for(var m:template.methods)if(m.name.equals("processEntityInfos"))for(var i:m.instructions)
+            if(i instanceof MethodInsnNode c&&c.name.equals("processEntity"))callbacks++;
+        if(hooks!=1||xp!=1||trades!=1||callbacks!=1)
+            throw new AssertionError("Farm settings, use, trade and processor: "+hooks+"/"+xp+"/"+trades+"/"+callbacks);
+        var worker=transform(provider,tx,env,"net.minecraft.world.entity.ai.behavior.HarvestFarmland");
+        int before=0,after=0,exits=0,reads=0,actions=0;
+        for(var m:worker.methods){
+            if(m.name.endsWith("expedition$workStart"))for(var i:m.instructions)
+                if(i instanceof FieldInsnNode f&&f.getOpcode()==Opcodes.GETFIELD&&f.name.equals(named?"aboveFarmlandPos":"f_23159_"))reads++;
+            if(!m.name.equals(named?"tick":"m_6725_")||!m.desc.contains("npc/Villager;"))continue;
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(worker.name,m);
+            for(var i:m.instructions){
+                if(i.getOpcode()==Opcodes.RETURN)exits++;
+                if(i instanceof MethodInsnNode c){
+                    if(c.name.endsWith("expedition$workStart"))before++;
+                    if(c.name.endsWith("expedition$workEnd"))after++;
+                    if(c.owner.endsWith("/ServerLevel")&&c.desc.endsWith(")Z")&&before==1)actions++;
+                }
+            }
+        }
+        if(before!=1||after!=exits||exits<1||reads<1||actions!=3)throw new AssertionError(
+            "Harvest observation: "+before+"/"+after+"/"+exits+"/"+reads+"/"+actions);
+        System.out.println("Verified "+(named?"named":"SRG")+" C1 placement, trade and field work");
     }
 
     private static ClassNode transform(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,String name)

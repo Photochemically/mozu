@@ -123,9 +123,9 @@ public final class TowerRouting {
         var a=audit(server);
         return a!=null && a.routed()?a.catalog():DungeonCatalog.disabled();
     }
-    public static void careers(MinecraftServer server,int offered,int removed){
+    public static void careers(MinecraftServer server,String pool,VillageHousing.Draw<?> draw){
         var a=audit(server);
-        if(a!=null)a.careers(offered,removed);
+        if(a!=null)a.housing(pool,draw);
     }
 
     /** Works from inside a pocket even when the source chunk is unloaded. Never reads source blocks. */

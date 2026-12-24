@@ -74,6 +74,12 @@ function career(a,summary,houseBox){
   Object.assign(summary.career,{position:c.position,home:c.insideHouse,offers:c.offers,used:c.used,refills:c.refills});
   if(!c.tagged)return;
   nat(c.refills);
+  if(c.trades!==undefined){
+    nat(c.trades);
+    summary.career.trades=c.trades;
+    if(c.trades){nat(c.lastTrade);assert.ok(c.lastTrade<=a.gameTime);}
+    else {assert.equal(c.lastTrade,undefined);summary.pending.push('未记录到实际成交');}
+  }
   if(c.offers===-1)assert.equal(c.used,-1);
   else {nat(c.offers);nat(c.used);}
   if(c.offers<1)summary.pending.push(c.offers===-1?'交易尚未初始化':'没有可用交易');
@@ -184,10 +190,14 @@ function verify(control,routed,build,a,after,layout,before){
     assert.deepEqual(before.buildingLoot.field,zero,'附属建筑的固定成本改变');
     result.initial={sites:first.sites,career:first.career};
     result.changed.push(...first.changed.map(x=>'首次入门 '+x));
-    for(const x of first.pending)if(!['尚有职业房木箱未开','交易尚未初始化','未观测到消耗后补货'].includes(x))
+    for(const x of first.pending)if(!['尚有职业房木箱未开','交易尚未初始化','未观测到消耗后补货','未记录到实际成交'].includes(x))
       result.pending.push('首次入门 '+x);
+    if(first.career.trades!==undefined&&!(first.career.trades===0&&result.career.trades>0
+        &&a.fieldInspection.career.lastTrade>before.gameTime))
+      result.pending.push('未观察到首次入门后的新交易');
     if(!(first.career.refills===0&&first.career.used<=0&&result.career.refills>0
-        &&a.fieldInspection.career.lastRefill>before.gameTime))
+        &&a.fieldInspection.career.lastRefill>before.gameTime
+        &&(result.career.trades===undefined||a.fieldInspection.career.lastRefill>a.fieldInspection.career.lastTrade)))
       result.pending.push('未观察到首次入门后的新补货');
   }
   if(layout&&build.field.house){
@@ -215,6 +225,11 @@ function verify(control,routed,build,a,after,layout,before){
     assert.deepEqual(cost(a),cost(after),'重载前后两箱扣款发生转移');
   }
   const c=a.fieldInspection.career,d=after.fieldInspection.career;
+  if(c?.trades!==undefined&&d?.status==='SEEN'){
+    assert.ok(d.trades>=c.trades,'成交记录回退');
+    if(d.trades===c.trades)assert.equal(d.lastTrade,c.lastTrade);
+    else assert.ok(d.lastTrade>=a.gameTime);
+  }
   if(c?.refills&&d?.status==='SEEN'){
     assert.ok(d.refills>=c.refills&&d.lastRefill>=c.lastRefill,'补货记录回退');
     if(c.refills===d.refills)assert.equal(c.lastRefill,d.lastRefill);

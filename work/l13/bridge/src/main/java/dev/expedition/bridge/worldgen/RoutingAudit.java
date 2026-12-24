@@ -21,6 +21,21 @@ final class RoutingAudit {
     private final LinkedHashSet<Long> fresh=new LinkedHashSet<>();
     private final LinkedHashMap<UUID,String> decisions=new LinkedHashMap<>();
     private long offered,removed;
+    private static final class PoolCounts {
+        long draws,input,output,vanilla;
+        final Map<String,Long> careers=new TreeMap<>();
+    }
+    private final Map<String,PoolCounts> pools=new TreeMap<>();
+    synchronized void housing(String key,VillageHousing.Draw<?> draw){
+        if(!VillageHousing.pool(key))throw new IllegalArgumentException("Unexpected housing pool");
+        careers(draw.count(),draw.original()-draw.pieces().size());
+        var row=pools.computeIfAbsent(key,k->new PoolCounts());
+        row.draws++;
+        row.input+=draw.original();
+        row.output+=draw.pieces().size();
+        row.vanilla+=draw.vanilla();
+        draw.offered().forEach((name,count)->row.careers.merge(name,count.longValue(),Long::sum));
+    }
     private final UUID session=UUID.randomUUID();
 
     RoutingAudit(RoutingPair pair,DungeonCatalog catalog,NaturalEntryPlan.Policy policy){
@@ -90,6 +105,7 @@ final class RoutingAudit {
         out.addProperty("maps",catalog.entries().size());
         synchronized(this){
             out.addProperty("careerOffers",offered);out.addProperty("careerFiltered",removed);
+            out.add("housingPools",new Gson().toJsonTree(pools));
         }
         var data=ExpeditionSavedData.get(level.getServer());
         var pinned=data.naturalPolicy();
@@ -105,6 +121,8 @@ final class RoutingAudit {
             long key=ChunkPos.asLong(x,z);
             item.addProperty("fresh",recent(key));
             var starts=new JsonArray();
+            var villages=new JsonArray();
+            var farms=new JsonArray();
             int careers=0;
             for(var entry:chunk.getAllStarts().entrySet()){
                 var start=entry.getValue();
@@ -112,12 +130,37 @@ final class RoutingAudit {
                 var id=registry.getKey(entry.getKey());
                 if(id==null)continue;
                 starts.add(id.toString());
-                if(id.getNamespace().equals("minecraft")&&id.getPath().startsWith("village_"))
+                if(id.getNamespace().equals("minecraft")&&id.getPath().startsWith("village_")){
+                    var detail=new JsonObject();
+                    var houses=new JsonArray();
+                    int vanilla=0;
                     for(var piece:start.getPieces())if(piece instanceof PoolElementStructurePiece part
-                            && part.getElement() instanceof CareerPiece career && career.expedition$isCareer())careers++;
+                            && part.getElement() instanceof CareerPiece career){
+                        if(VillageHousing.vanillaHouse(career.expedition$templateKey()))vanilla++;
+                        if(career.expedition$isCareer()){
+                            careers++;
+                            var house=new JsonObject();
+                            house.addProperty("name",VillageHousing.career(career.expedition$templateKey()));
+                            house.add("origin",FarmInspection.point(part.getPosition()));
+                            houses.add(house);
+                        }
+                    }
+                    detail.addProperty("id",id.toString());
+                    detail.addProperty("pieces",start.getPieces().size());
+                    detail.addProperty("vanillaHouses",vanilla);
+                    detail.add("careers",houses);
+                    villages.add(detail);
+                }
+                if("born_in_chaos_v1:farm".equals(id.toString()))
+                    for(var piece:start.getPieces())if(piece instanceof PoolElementStructurePiece part
+                            && part.getElement() instanceof CareerPiece element
+                            && "born_in_chaos_v1:mini_ferma".equals(element.expedition$templateKey()))
+                        farms.add(FarmInspection.capture(level,part.getPosition(),part.getRotation()));
             }
             item.add("starts",starts);
             item.addProperty("careerPieces",careers);
+            if(!villages.isEmpty())item.add("villages",villages);
+            if(!farms.isEmpty())item.add("farms",farms);
             var slots=new JsonArray();
             for(var c:plan.chunk(x,z)){
                 var record=data.get(c.id());
