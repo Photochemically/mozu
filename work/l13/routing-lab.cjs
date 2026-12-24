@@ -93,7 +93,7 @@ function scout(seed,careers=false,settlements=false){
   const windows=[];
   for(const line of text.trim().split(/\r?\n/)){
     const [id,x,z,door,n,wild,extra]=line.split(' ');
-    if(id==='CENTER')windows.push({centerX:+x,centerZ:+z,blockX:16*x+8,blockZ:16*z+8,slots:[],careers:[]});
+    if(id==='CENTER')windows.push({centerX:+x,centerZ:+z,blockX:16*x+8,blockZ:16*z+8,slots:[],careers:[],...(door==='TICKET'?{ticketTargets:[]}:{})});
     else if(id==='CAREER'){
       const window=windows.at(-1),s=window.slots.at(-1),draw=cherry(x),roll=random(x,0x47524156454cn)(10000);
       check(s.door==='CHERRY'&&s.spaced&&draw.job===z&&draw.map===door&&roll===+n,'career_prediction_mismatch');
@@ -109,8 +109,18 @@ function scout(seed,careers=false,settlements=false){
   for(const w of windows){
     const nearby=farms.find(f=>f.center[0]===w.blockX&&f.center[1]===w.blockZ);
     if(nearby)w.potentialConflict=nearby;
+    if(w.ticketTargets){
+      check(settlements&&!nearby,'unexpected_ticket_window');
+      for(const s of w.slots){
+        if(!s.spaced||!s.wildTicket||Math.max(Math.abs((s.x>>4)-w.centerX),Math.abs((s.z>>4)-w.centerZ))>4)continue;
+        w.ticketTargets.push({id:s.id,x:s.x,z:s.z,door:s.door,
+          shortPads:s.pads.filter(p=>((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2<=16).slice(0,4)});
+      }
+      check(w.ticketTargets.length>0,'ticket_target_missing');
+    }
   }
-  check(windows.length>=3&&windows.length<=(careers?8:3)+targets.length&&windows.every(w=>w.slots.length),'layout_preview');
+  const targeted=windows.filter(w=>w.ticketTargets).length;
+  check(targeted<=2&&windows.length>=3+targeted&&windows.length<=(careers?8:3)+targets.length+targeted&&windows.every(w=>w.slots.length),'layout_preview');
   return windows;
 }
 function pairMarkers(a,b,control,routed,id,settlements=false){
@@ -132,7 +142,9 @@ function prepare(instance,jar,control,routed,settlements=false){
     write(dir,path.join(side,dev),{schema:1,purpose:'l13_disposable_acceptance',allow_test_entrances:true});
     write(dir,path.join(side,marker),m);
   }
-  return {dir,bridge:a.bridge,centers:windows.map(w=>[w.blockX,w.blockZ]),installed:false,runtimeAcceptancePassed:false};
+  return {dir,bridge:a.bridge,centers:windows.filter(w=>!w.ticketTargets).map(w=>[w.blockX,w.blockZ]),
+    ...(settlements?{targetedOnly:windows.filter(w=>w.ticketTargets).map(w=>[w.blockX,w.blockZ])}:{}),
+    installed:false,runtimeAcceptancePassed:false};
 }
 module.exports={prepare,pack,inspectSave,scout,pairMarkers};
 if(require.main===module){

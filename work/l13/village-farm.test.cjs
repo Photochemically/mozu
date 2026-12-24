@@ -10,6 +10,28 @@ const {archive}=require('./audit-lib.cjs');
 
 const q=r=>r.towerRouting.comparison,c=r=>q(r).chunks[0],farm=r=>c(r).farms[0],farmer=r=>farm(r).farmers[0];
 const pool='minecraft:village/plains/houses';
+test('farm walking, local employment, real work and later reload are separate evidence',()=>{
+  const group=fixture(),[,b,w,z]=group;
+  for(const r of group)farm(r).access={room:'CLEAR',door:'CLEAR',stairs:'CLEAR',station:'CLEAR',field:'CLEAR'};
+  const read=()=>site(farm(b),'routed',b.gameTime);
+  assert.equal(read().stationWorkAt,undefined);
+  farmer(b).firstAccess='WEB';assert.throws(read,/首次通行/);
+  farmer(b).arrival='OBSTRUCTED';assert.equal(read().firstAccess,'WEB');
+  farmer(b).arrival='CLAIMED';for(const r of [b,w,z])farmer(r).firstAccess='CLEAR';
+  assert.ok(read().hints.some(t=>t.includes('实际工作')));
+  farm(b).access.door='WEB';farm(b).access.field='UNLOADED';
+  assert.ok(read().changed.some(t=>t.includes('西侧门')));
+  assert.ok(read().pending.some(t=>t.includes('田边')));
+  farm(b).access.door='OK';assert.throws(read,/通路状态/);farm(b).access.door='CLEAR';
+  farm(b).access.field='CLEAR';
+  farmer(b).stationWorkAt=101;assert.throws(read,/到岗时间/);
+  for(const r of [b,w,z])farmer(r).stationWorkAt=99;
+  assert.equal(read().stationWorkAt,99);verify(...group);
+  delete farmer(z).firstAccess;assert.throws(()=>verify(...group),/首次通行/);
+  farmer(z).firstAccess='CLEAR';
+  delete farmer(z).stationWorkAt;
+  assert.throws(()=>verify(...group),/首次到岗/);
+});
 function fixture(){
   const [a,b,z]=triplet();
   for(const [i,r] of [a,b,z].entries()){

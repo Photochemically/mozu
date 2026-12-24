@@ -66,8 +66,30 @@ class RoutingScout {
             var farm=new Window(x,z,slots,0,Map.of());
             if(farm.separate(selected))selected.add(farm);
         }
+        // Targeted evidence, never a density sample. Preserve all original control and farm centers.
+        int untargeted=selected.size();
+        if(plan.policy().settlements()){
+            record Ranked(Window window,int score){}
+            var ranked=new ArrayList<Ranked>();
+            for(var w:windows){
+                if(!w.separate(selected))continue;
+                int value=0;
+                for(var c:w.slots){
+                    if(Math.max(Math.abs(c.chunkX()-w.x),Math.abs(c.chunkZ()-w.z))>4
+                            ||!NaturalEntryPlan.wildernessTicket(c)||!plan.survivesSpacing(c))continue;
+                    value+=100+plan.surfaceOptions(c).size()+plan.wildernessPads(c).size();
+                }
+                if(value>0)ranked.add(new Ranked(w,value));
+            }
+            ranked.sort(Comparator.comparingInt(Ranked::score).reversed());
+            for(var r:ranked){
+                if(r.window().separate(selected))selected.add(r.window());
+                if(selected.size()>=untargeted+2)break;
+            }
+        }
+        int index=0;
         for(var w:selected){
-            System.out.println("CENTER "+w.x+" "+w.z);
+            System.out.println("CENTER "+w.x+" "+w.z+(index++>=untargeted?" TICKET":""));
             for(var c:w.slots){
                 var options=plan.surfaceOptions(c);
                 System.out.println(c.id()+" "+c.x()+" "+c.z()+" "+c.type()+" "+options.size()

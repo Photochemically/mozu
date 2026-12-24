@@ -1,0 +1,348 @@
+{
+  "date": "2026-12-24",
+  "base": "edc7ac76a6c4ed70d805720dcd6800e011aef5b8",
+  "scope": "Ticketed wild placements, village passage and terrain-matching roads, C1 approach and local work evidence",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151, Dimensional Doors 5.4.4",
+  "tasks": [
+    "verifyL12City",
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei",
+    "verifyRiftFaces"
+  ],
+  "java": {
+    "classes": 302,
+    "tests": 1877,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs",
+      "settlement-replay.test.cjs"
+    ],
+    "tests": 357,
+    "pass": 357,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "jar": {
+    "bytes": 3524492,
+    "sha256": "0a0b5ae9c937e109081529e7c87a6a13da83bdb479be00f46b0bd4ef2f0d64fb"
+  },
+  "offline": {
+    "cityHooks": [
+      "StructureAvoidance.hasAvoidedStructure",
+      "LostCityFeature.place"
+    ],
+    "relocationWeave": [
+      "named",
+      "SRG"
+    ],
+    "optionalClassLookupWarningsSameAsPrevious": true,
+    "markerVersion": 2,
+    "padRadius": 8,
+    "wildRadius": 4,
+    "wildLimit": 4,
+    "wildDivisor": 128,
+    "minimumDefaultDistance": 48,
+    "legacyReadback": {
+      "controlFull": 8,
+      "routedFull": 9,
+      "farmRows": 6,
+      "routedFreshChunks": 1173,
+      "proposals": 19,
+      "placed": 3,
+      "placedUnknown": 3
+    },
+    "archivedFarms": [
+      {
+        "source": "former routed",
+        "rotation": "NONE",
+        "columns": 17,
+        "grassAtFoot": 1,
+        "station": true
+      },
+      {
+        "source": "former control",
+        "rotation": "CLOCKWISE_90",
+        "columns": 17,
+        "grassAtFoot": 0,
+        "station": true
+      },
+      {
+        "source": "former control",
+        "rotation": "NONE",
+        "columns": 17,
+        "grassAtFoot": 1,
+        "station": true
+      }
+    ],
+    "farmerObservation": "Past block states only. One routed location shared with control, previously cleared by hand. No new AI result.",
+    "estimate": {
+      "terrainEstimateOnly": true,
+      "fullChunks": 15137,
+      "original": {
+        "all": {
+          "draws": 1400,
+          "spaced": 585,
+          "prior": 19,
+          "placed": 19,
+          "referenceReads": 1295,
+          "priorReads": 1333,
+          "reads": 1254,
+          "reused": 423,
+          "unknown": 1
+        },
+        "rows": {
+          "PROTECTED": {
+            "draws": 390,
+            "spaced": 171,
+            "prior": 0,
+            "placed": 0,
+            "referenceReads": 0,
+            "priorReads": 0,
+            "reads": 0,
+            "reused": 0,
+            "unknown": 0
+          },
+          "OTHER": {
+            "draws": 617,
+            "spaced": 249,
+            "prior": 0,
+            "placed": 0,
+            "referenceReads": 0,
+            "priorReads": 0,
+            "reads": 0,
+            "reused": 0,
+            "unknown": 0
+          },
+          "PARK_LIKE": {
+            "draws": 36,
+            "spaced": 20,
+            "prior": 4,
+            "placed": 4,
+            "referenceReads": 806,
+            "priorReads": 806,
+            "reads": 761,
+            "reused": 375,
+            "unknown": 0
+          },
+          "PAVING": {
+            "draws": 38,
+            "spaced": 15,
+            "prior": 11,
+            "placed": 11,
+            "referenceReads": 347,
+            "priorReads": 347,
+            "reads": 326,
+            "reused": 2,
+            "unknown": 0
+          },
+          "OPEN_LIKE": {
+            "draws": 280,
+            "spaced": 117,
+            "prior": 0,
+            "placed": 0,
+            "referenceReads": 0,
+            "priorReads": 0,
+            "reads": 0,
+            "reused": 0,
+            "unknown": 0,
+            "tickets": 0,
+            "safe": 0,
+            "safeIgnoringTicket": 14,
+            "nearIgnoringTicket": 18
+          },
+          "VILLAGE": {
+            "draws": 39,
+            "spaced": 13,
+            "prior": 4,
+            "placed": 4,
+            "referenceReads": 142,
+            "priorReads": 180,
+            "reads": 167,
+            "reused": 46,
+            "unknown": 1
+          }
+        }
+      },
+      "additional": {
+        "all": {
+          "draws": 45393,
+          "spaced": 18363,
+          "prior": 513,
+          "placed": 519,
+          "referenceReads": 40202,
+          "priorReads": 40204,
+          "reads": 34208,
+          "reused": 9523,
+          "unknown": 16
+        },
+        "rows": {
+          "OTHER": {
+            "draws": 19067,
+            "spaced": 7637,
+            "prior": 0,
+            "placed": 0,
+            "referenceReads": 0,
+            "priorReads": 0,
+            "reads": 0,
+            "reused": 0,
+            "unknown": 0
+          },
+          "PROTECTED": {
+            "draws": 13078,
+            "spaced": 5239,
+            "prior": 0,
+            "placed": 0,
+            "referenceReads": 0,
+            "priorReads": 0,
+            "reads": 0,
+            "reused": 0,
+            "unknown": 0
+          },
+          "PARK_LIKE": {
+            "draws": 998,
+            "spaced": 425,
+            "prior": 143,
+            "placed": 143,
+            "referenceReads": 22403,
+            "priorReads": 22403,
+            "reads": 18289,
+            "reused": 6944,
+            "unknown": 0
+          },
+          "OPEN_LIKE": {
+            "draws": 10029,
+            "spaced": 4178,
+            "prior": 1,
+            "placed": 11,
+            "referenceReads": 971,
+            "priorReads": 422,
+            "reads": 738,
+            "reused": 147,
+            "unknown": 0,
+            "tickets": 57,
+            "safe": 5,
+            "safeIgnoringTicket": 539,
+            "nearIgnoringTicket": 854
+          },
+          "PAVING": {
+            "draws": 1137,
+            "spaced": 457,
+            "prior": 319,
+            "placed": 319,
+            "referenceReads": 12279,
+            "priorReads": 12279,
+            "reads": 11270,
+            "reused": 1670,
+            "unknown": 0
+          },
+          "VILLAGE": {
+            "draws": 1084,
+            "spaced": 427,
+            "prior": 50,
+            "placed": 46,
+            "referenceReads": 4549,
+            "priorReads": 5100,
+            "reads": 3911,
+            "reused": 762,
+            "unknown": 16
+          }
+        }
+      },
+      "samples": [
+        {
+          "full": 3402,
+          "additional": 32,
+          "withTicket": 5,
+          "withOldOpenSite": 0,
+          "withNewOpenSite": 0
+        },
+        {
+          "full": 6994,
+          "additional": 32,
+          "withTicket": 22,
+          "withOldOpenSite": 1,
+          "withNewOpenSite": 5
+        },
+        {
+          "full": 4741,
+          "additional": 32,
+          "withTicket": 18,
+          "withOldOpenSite": 0,
+          "withNewOpenSite": 5
+        }
+      ],
+      "definitions": {
+        "prior": "Previous policy and scan",
+        "placed": "Modeled passes, one per draw, not observed doors",
+        "referenceReads": "Same revised sites and checks with previous scan order and height invalidation. All individual pass decisions identical.",
+        "safe": "Revised outdoor grass rules without extra pads, after ticket",
+        "nearIgnoringTicket": "Eligibility sensitivity only. No ticket override in game."
+      },
+      "caveats": [
+        "32 additional draws per fixed landscape. World samples and seeds overlap.",
+        "Open, paved and park areas are approximated by materials. Other and protected terrain excluded.",
+        "No live entities, LC plans, roof priorities, player traffic or server timings. No population inference."
+      ]
+    }
+  },
+  "pending": [
+    "Fresh paired worlds, unselected field windows separate from targeted ticket probes",
+    "Verify C1 station access, actual work, restocking, trade retention and harvest after reload",
+    "Compare generation time and actual placement density under the same preset and view distance"
+  ]
+}

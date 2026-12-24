@@ -59,16 +59,16 @@ class SettlementTest {
         }
         assertTrue(winners>500&&extra>5000);
     }
-    @Test void noExtraPadInLegacyOrEvenTicketedWilderness(){
+    @Test void onlyTicketedWildernessHasShortPrefixAndTheLegacyPlanHasNone(){
         var before=new NaturalEntryPlan(712,old);
         var plan=new NaturalEntryPlan(712,policy);
         assertThrows(IllegalArgumentException.class,()->before.settlementPads(before.region(0,0).get(0)));
         for(int i=-2000;i<2000;i++)for(var c:plan.region(i,-1)){
-            if(!NaturalEntryPlan.wildernessTicket(c)||plan.settlementPads(c).isEmpty())continue;
+            if(plan.wildernessPads(c).isEmpty())continue;
             var pad=plan.settlementPads(c).get(0);
             for(var land:Land.values()){
                 var survey=new Survey(land,null,List.of(),null);
-                assertEquals(land==Land.CITY||land==Land.VILLAGE,belongs(plan,survey,c,pad));
+                assertEquals(land==Land.CITY||land==Land.VILLAGE||land==Land.WILD,belongs(plan,survey,c,pad));
             }
             assertThrows(IllegalArgumentException.class,()->plan.settlementPads(pad));
             assertTrue(belongs(plan,new Survey(Land.WILD,null,List.of(),null),c,c));
@@ -90,7 +90,75 @@ class SettlementTest {
         assertEquals(Rejection.OK,inspect(blocked,Land.CITY,-2,0,2));
         assertEquals(Rejection.OK,inspect(grass,Land.VILLAGE,1,-1,2));
         assertEquals(Rejection.SPACE,inspect(grass,Land.VILLAGE,0,0,2));
-        assertEquals(Rejection.SPACE,inspect(grass,Land.WILD,0,1,2));
+        assertEquals(Rejection.OK,inspect(grass,Land.WILD,0,1,2));
+        assertEquals(Rejection.SPACE,inspect(grass,Land.WILD,0,0,2));
+        assertEquals(Rejection.LANE,inspect(blocked,Land.VILLAGE,1,-2,1));
+        assertEquals(Rejection.OK,inspect(blocked,Land.VILLAGE,2,-2,1));
+    }
+    @Test void wildPrefixNeverRerollsAndRequiresTicketAtWrite(){
+        var plan=new NaturalEntryPlan(19081,policy);
+        var wild=new Survey(Land.WILD,null,List.of(),null);
+        int hits=0,full=0;
+        for(int i=-4000;i<4000;i++)for(var c:plan.region(i,i/7)){
+            var shortList=plan.wildernessPads(c);
+            if(!NaturalEntryPlan.wildernessTicket(c)){
+                assertTrue(shortList.isEmpty());
+                assertFalse(belongs(plan,wild,c,c));
+                continue;
+            }
+            var pads=plan.settlementPads(c);
+            var near=pads.stream().filter(a->{
+                int x=c.x()-a.x(),z=c.z()-a.z();
+                return x*x+z*z<=16;
+            }).limit(4).toList();
+            assertEquals(near,shortList);
+            for(var p:pads)assertEquals(near.contains(p),belongs(plan,wild,c,p));
+            if(!shortList.isEmpty())hits++;
+            if(shortList.size()==4)full++;
+        }
+        assertTrue(hits>5&&full>0);
+    }
+    @Test void noEntranceBetweenHousesOrAcrossAVillagePinchPoint(){
+        var pos=new BlockPos(-16,64,0);
+        var left=new BoundingBox(-28,61,-6,-21,65,6);
+        var right=new BoundingBox(-12,63,1,-7,65,6);
+        assertFalse(villageEdge(List.of(right,left),pos));
+        assertFalse(villageEdge(List.of(left,right),pos));
+        assertTrue(villageEdge(List.of(left,new BoundingBox(-9,61,0,-1,65,3)),pos));
+        assertTrue(villageEdge(List.of(left,new BoundingBox(-12,80,1,-8,81,6)),pos));
+        assertFalse(villageEdge(List.of(new BoundingBox(-17,64,-9,-15,66,-4),
+                new BoundingBox(-16,65,6,-15,67,7)),pos));
+    }
+    @Test void projectedRoadStillProtectsFarmAtDifferentPlanHeight(){
+        var farm=new BoundingBox(80,104,-10,97,113,2);
+        var road=new BoundingBox(82,58,-5,83,60,15);
+        assertFalse(FarmSeparation.conflict(farm,List.of(FarmSeparation.projection(road,false))));
+        assertTrue(FarmSeparation.conflict(farm,List.of(FarmSeparation.projection(road,true))));
+        assertEquals(58,road.minY());
+    }
+    @Test void anchorIndexMatchesEveryOriginalIntersectionAtSignedBoundaries(){
+        var random=new Random(256L);
+        for(int i=0;i<120;i++){
+            var home=new ChunkPos(i-61,12-i);
+            var pieces=new ArrayList<BoundingBox>();
+            for(int p=0;p<i%39;p++){
+                int x=home.getMinBlockX()+random.nextInt(200)-100,z=home.getMinBlockZ()+random.nextInt(200)-100;
+                pieces.add(new BoundingBox(x,42,z,x+random.nextInt(28),56,z+random.nextInt(27)));
+            }
+            var mask=new FarmSeparation.Anchors(home,pieces);
+            for(var alt:FarmSeparation.alternatives(home)){
+                int x=alt.getMinBlockX(),z=alt.getMinBlockZ();
+                assertEquals(pieces.stream().anyMatch(p->p.intersects(x-1,z-1,x+1,z+1)),mask.occupied(alt));
+            }
+        }
+    }
+    @Test void structureLabelReuseIncludesNegativesAndIsLocalToOneCheck(){
+        var seen=new int[1];
+        var labels=new SettlementReserve.Labels<String>(id->{seen[0]++;return id.equals("ok")?id:null;});
+        for(int i=0;i<9;i++){assertNull(labels.get("other"));assertEquals("ok",labels.get("ok"));}
+        assertEquals(2,seen[0]);
+        assertNull(labels.get(new String("other")));assertEquals(3,seen[0]);
+        assertEquals("changed",new SettlementReserve.Labels<String>(s->"changed").get("other"));
     }
     @Test void lanesBothWaysAndGrassNeverInsideDoor(){
         for(int facing=0;facing<4;facing++){

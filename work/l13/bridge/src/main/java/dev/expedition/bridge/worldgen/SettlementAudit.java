@@ -46,6 +46,8 @@ final class SettlementAudit {
         var out=new JsonObject();
         out.addProperty("version",2);
         out.addProperty("padRadius",NaturalEntryPlan.PAD_RADIUS);
+        out.addProperty("wildRadius",NaturalEntryPlan.WILD_RADIUS);
+        out.addProperty("wildLimit",NaturalEntryPlan.WILD_LIMIT);
         out.addProperty("wildDivisor",NaturalEntryPlan.WILD_DIVISOR);
         var gson=new Gson();
         out.add("farmConflicts",gson.toJsonTree(farms.values()));

@@ -28,17 +28,56 @@ public final class FarmSeparation {
         return (b.minX()>>4)>=home.x-8&&(b.maxX()>>4)<=home.x+8
                 &&(b.minZ()>>4)>=home.z-8&&(b.maxZ()>>4)<=home.z+8;
     }
+    // Terrain-matching village roads are projected per column, so the stored
+    // start height cannot exclude a path on a steep slope. Never mutate a live box.
+    static BoundingBox projection(BoundingBox box,boolean terrain){
+        return terrain?new BoundingBox(box.minX(),-1_000_000,box.minZ(),box.maxX(),1_000_000,box.maxZ()):box;
+    }
+    static BoundingBox protectedBox(StructurePiece piece){
+        return projection(piece.getBoundingBox(),piece instanceof PoolElementStructurePiece p
+                &&p.getElement().getProjection()==net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.Projection.TERRAIN_MATCHING);
+    }
     static boolean conflict(BoundingBox farm,List<BoundingBox> pieces){
         for(var p:pieces)if(p.intersects(farm.minX()-2,farm.minZ()-2,farm.maxX()+2,farm.maxZ()+2)
                 &&farm.minY()<=p.maxY()+6&&p.minY()<=farm.maxY()+6)return true;
         return false;
     }
-    static List<ChunkPos> alternatives(ChunkPos origin){
+    private static final List<ChunkPos> OFFSETS=offsets();
+    private static List<ChunkPos> offsets(){
         var out=new ArrayList<ChunkPos>();
         for(int dx=-SEARCH;dx<=SEARCH;dx++)for(int dz=-SEARCH;dz<=SEARCH;dz++)
-            if(dx!=0||dz!=0)out.add(new ChunkPos(origin.x+dx,origin.z+dz));
-        out.sort(Comparator.comparingInt(p->(p.x-origin.x)*(p.x-origin.x)+(p.z-origin.z)*(p.z-origin.z)));
-        return out;
+            if(dx!=0||dz!=0)out.add(new ChunkPos(dx,dz));
+        out.sort(Comparator.comparingInt(p->p.x*p.x+p.z*p.z));
+        return List.copyOf(out);
+    }
+    static List<ChunkPos> alternatives(ChunkPos origin){
+        return new AbstractList<>(){
+            public int size(){return OFFSETS.size();}
+            public ChunkPos get(int index){
+                var offset=OFFSETS.get(index);
+                return new ChunkPos(origin.x+offset.x,origin.z+offset.z);
+            }
+        };
+    }
+    // Exact index for the 3x3 anchor prefilter. Test the rotated footprint again
+    // after planning. Negative coordinates use floor division, never truncation.
+    static final class Anchors {
+        private static final int SIDE=2*SEARCH+1;
+        private final int firstX,firstZ;
+        private final BitSet busy=new BitSet(SIDE*SIDE);
+        Anchors(ChunkPos home,List<BoundingBox> pieces){
+            firstX=home.x-SEARCH;firstZ=home.z-SEARCH;
+            for(var p:pieces){
+                int x0=Math.max(0,((p.minX()+14)>>4)-firstX),x1=Math.min(SIDE-1,((p.maxX()+1)>>4)-firstX);
+                int z0=Math.max(0,((p.minZ()+14)>>4)-firstZ),z1=Math.min(SIDE-1,((p.maxZ()+1)>>4)-firstZ);
+                if(z0>z1)continue;
+                for(int x=x0;x<=x1;x++)busy.set(x*SIDE+z0,x*SIDE+z1+1);
+            }
+        }
+        boolean occupied(ChunkPos candidate){
+            int x=candidate.x-firstX,z=candidate.z-firstZ;
+            return x<0||z<0||x>=SIDE||z>=SIDE||busy.get(x*SIDE+z);
+        }
     }
     static int range(ChunkPos a,ChunkPos b){
         return Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z));
@@ -86,7 +125,7 @@ public final class FarmSeparation {
                         ||!key.location().getPath().startsWith("village_")
                         ||!(e.structure().value() instanceof JigsawStructure village))continue;
                 var start=plan(village,home);
-                if(start.isValid())for(var piece:start.getPieces())boxes.add(piece.getBoundingBox());
+                if(start.isValid())for(var piece:start.getPieces())boxes.add(protectedBox(piece));
             }
             return boxes;
         }
@@ -122,12 +161,12 @@ public final class FarmSeparation {
             if(!conflict(farm.getPieces().get(0).getBoundingBox(),pieces))return farm;
             pieces.addAll(context.villages(state,pos,VILLAGE_REACH,VILLAGE_REACH+SEARCH));
             var otherFarms=neighbors(state,pos,seed);
+            var occupied=new Anchors(pos,pieces);
             int tries=0;
             for(var alt:alternatives(pos)){
                 if(!owns(pos,alt,otherFarms))continue;
                 // Skip sites embedded in development before spending another biome/terrain query.
-                if(pieces.stream().anyMatch(p->p.intersects(alt.getMinBlockX()-1,alt.getMinBlockZ()-1,
-                        alt.getMinBlockX()+1,alt.getMinBlockZ()+1)))continue;
+                if(occupied.occupied(alt))continue;
                 if(tries>=LIMIT)break;
                 tries++;
                 var moved=context.plan(farm.getStructure(),alt);

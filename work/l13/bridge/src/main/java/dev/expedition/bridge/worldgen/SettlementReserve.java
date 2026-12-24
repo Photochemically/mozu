@@ -23,13 +23,33 @@ public final class SettlementReserve {
             if((i!=0||j!=0)&&occupied.test(x+i,z+j))return true;
         return false;
     }
-    private static String protection(WorldGenRegion region,ChunkAccess chunk){
-        if(chunk==null||chunk.getAllReferences().isEmpty())return null;
+    // A reference frequently occurs in several of the same nine chunks. Resolve
+    // its tag once per buffer check, never across reloads, workers or worlds.
+    static final class Labels<T> {
+        private final java.util.function.Function<T,String> lookup;
+        private java.util.IdentityHashMap<T,String> known;
+        Labels(java.util.function.Function<T,String> lookup){this.lookup=lookup;}
+        String get(T value){
+            if(known==null)known=new java.util.IdentityHashMap<>(4);
+            if(known.containsKey(value))return known.get(value);
+            String result=lookup.apply(value);
+            known.put(value,result);
+            return result;
+        }
+    }
+    private static String label(WorldGenRegion region,Structure structure){
         var registry=region.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var id=registry.getKey(structure);
+        if(id==null)return null;
+        String key=id.toString();
+        return protects(key,village(registry,structure))?key:null;
+    }
+    private static String protection(WorldGenRegion region,ChunkAccess chunk,Labels<Structure> labels){
+        if(chunk==null||chunk.getAllReferences().isEmpty())return null;
         for(var ref:chunk.getAllReferences().entrySet()){
             if(ref.getValue().isEmpty())continue;
-            var id=registry.getKey(ref.getKey());
-            if(id!=null&&protects(id.toString(),village(registry,ref.getKey())))return id.toString();
+            var id=labels==null?label(region,ref.getKey()):labels.get(ref.getKey());
+            if(id!=null)return id;
         }
         return null;
     }
@@ -38,10 +58,11 @@ public final class SettlementReserve {
     }
     public static boolean buffer(WorldGenRegion region,ChunkAccess chunk){
         if(chunk==null||!TowerRouting.settlements(region.getLevel()))return false;
-        if(protection(region,chunk)!=null)return true;
+        var labels=new Labels<Structure>(s->label(region,s));
+        if(protection(region,chunk,labels)!=null)return true;
         var at=chunk.getPos();
         return near(at.x,at.z,(x,z)->{
-            var id=protection(region,existing(region,x,z));
+            var id=protection(region,existing(region,x,z),labels);
             if(id==null)return false;
             var audit=TowerRouting.audit(region.getLevel().getServer());
             if(audit!=null)audit.districts.buffer(at.toLong(),x,z,id);
@@ -52,7 +73,7 @@ public final class SettlementReserve {
         var world=region.getLevel();
         if(!TowerRouting.settlements(world))return false;
         var at=region.getCenter();
-        var id=protection(region,existing(region,at.x,at.z));
+        var id=protection(region,existing(region,at.x,at.z),null);
         if(id==null)return false;
         var audit=TowerRouting.audit(world.getServer());
         if(audit!=null)audit.districts.preserved(at.toLong(),id);

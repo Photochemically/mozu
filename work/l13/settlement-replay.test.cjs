@@ -38,6 +38,25 @@ function field(...changes){
   const edits=new Map(changes.map(([x,y,z,b])=>[[x,y,z].join(),b]));
   return {y:()=>64,block:(x,y,z)=>edits.get([x,y,z].join())??(y<64?'grass_block':'air')};
 }
+test('rural draw keeps only the first four legal pads at most four blocks from the door',()=>{
+  const {nearby}=require('./settlement-replay.cjs');
+  assert.deepEqual(nearby({legacy:[0x75],pads:[0x35,0x95,0xb7]}),[0x35,0x95]);
+  assert.deepEqual(nearby({legacy:[0x75],pads:[0x55,0x73,0x77,0x95,0x57,0x97]}),[0x55,0x73,0x77,0x95]);
+});
+test('village bypass and terrain probes do not mix heights or overwrite older columns',()=>{
+  const west=[0,63,3,2,66,7],east=[10,63,7,12,69,8];
+  assert.equal(sample(field(),6,6,'VILLAGE',[west,east],0,true),'corridor');
+  assert.equal(sample(field([8,64,7,'stone']),6,6,'VILLAGE',[west],0,true),'clearance');
+  const counts={reads:0,reused:0},visit=meter(counts);
+  visit(1,2,3);visit(4,5,6);visit(1,2,3);visit(1,4,3);
+  assert.deepEqual(counts,{reads:3,reused:1});
+  const misses={reads:0,reused:0};
+  assert.equal(sample(field([6,64,6,'cobweb']),6,6,'OPEN_LIKE',[],1,true,meter(misses)),'protected');
+  assert.equal(misses.reads,1);
+  const reference={reads:0,reused:0};
+  assert.equal(sample(field([6,64,6,'cobweb']),6,6,'OPEN_LIKE',[],1,true,meter(reference,true),false,true),'protected');
+  assert.equal(reference.reads,13);
+});
 test('protect mixed references and reject a village without near level pieces',()=>{
   const t=field();
   const refs={'minecraft:village_plains':['1']};
@@ -49,11 +68,13 @@ test('protect mixed references and reject a village without near level pieces',(
   assert.equal(sample(t,6,6,'VILLAGE',[[-3,62,0,2,67,3]],0,true),'pass');
   assert.equal(sample(t,6,6,'PAVING',[],0,true),'street');
 });
-test('settlement-only clear grass, requiring solid rim, both ends and hazard exclusion',()=>{
+test('grass on the sides only, requiring solid rim, both ends and hazard exclusion',()=>{
   const check=(edit,mode=true,kind='PARK_LIKE')=>sample(field(edit),6,6,kind,[],0,mode);
   assert.equal(check([5,64,6,'grass']),'pass');
   assert.equal(check([5,64,6,'grass'],false),'clearance');
-  assert.equal(check([5,64,6,'grass'],true,'OPEN_LIKE'),'clearance');
+  assert.equal(check([5,64,6,'grass'],true,'OPEN_LIKE'),'pass');
+  assert.equal(sample(field([5,64,6,'grass']),6,6,'OPEN_LIKE',[],0,true,null,true),'clearance');
+  assert.equal(check([6,64,6,'fern'],true,'OPEN_LIKE'),'clearance');
   assert.equal(check([6,64,6,'grass']),'clearance');
   assert.equal(check([4,63,4,'air']),'rim');
   assert.equal(check([6,65,4,'stone']),'clearance');

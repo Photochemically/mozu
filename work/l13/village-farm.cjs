@@ -137,13 +137,36 @@ function site(row,side,time){
     }
     result.soilLoss=row.soilLoss;result.spawnWeb=row.spawnWeb;
   }
+  if('access' in row){
+    const labels={room:'室内通道',door:'西侧门',stairs:'台阶',station:'堆肥桶前',field:'田边'};
+    assert.deepEqual(Object.keys(row.access).sort(),Object.keys(labels).sort(),'通路字段不全');
+    for(const [part,label] of Object.entries(labels)){
+      const state=row.access[part];
+      assert.ok(['CLEAR','UNLOADED','WEB','BLOCKED'].includes(state),'通路状态不明');
+      if(state==='UNLOADED')pending.push(label+'未加载');
+      else if(state!=='CLEAR')changed.push(label+(state==='WEB'?'有蛛网':'原通路受阻或改建'));
+    }
+    result.access=row.access;
+  }
   if(!f){pending.push('范围内未见带来源的农夫');return result;}
   uuid(f.id);pos(f.position);
+  if('firstAccess' in f){
+    const allowed={CLEAR:['CLAIMED','UNAVAILABLE','SKIPPED'],UNLOADED:['UNLOADED'],WEB:['OBSTRUCTED'],BLOCKED:['OBSTRUCTED']};
+    assert.ok(row.access&&f.routed&&Object.hasOwn(allowed,f.firstAccess)&&allowed[f.firstAccess].includes(f.arrival),
+      '首次通行与认岗结果矛盾');
+    result.firstAccess=f.firstAccess;
+  }
+  if('stationWorkAt' in f){
+    assert.ok(row.access&&f.routed,'非分流农夫记录到岗');
+    nat(f.stationWorkAt);assert.ok(f.stationWorkAt<=time,'到岗时间晚于导出');
+    result.stationWorkAt=f.stationWorkAt;
+  }else if(row.access&&side==='routed')hints.push('尚未见农夫在原堆肥桶实际工作');
+  if(f.arrival==='OBSTRUCTED')assert.ok('firstAccess' in f,'缺少首次受阻的通路检查');
   assert.equal(f.tagged,true);
   assert.equal(f.routed,side==='routed');
   assert.equal(f.jobCleared,f.routed);assert.equal(f.homeCleared,f.routed);
   if(f.routed){
-    assert.ok(['PENDING','CLAIMED','ASSIGNED','UNAVAILABLE','SKIPPED','MISSING','UNLOADED'].includes(f.arrival));
+    assert.ok(['PENDING','CLAIMED','ASSIGNED','UNAVAILABLE','SKIPPED','MISSING','UNLOADED','OBSTRUCTED'].includes(f.arrival));
     if(f.arrival!=='CLAIMED')hints.push('首次认岗 '+f.arrival+'，单独核对后续自然认岗');
     if(f.arrival==='PENDING')pending.push('尚未执行首次认岗');
   }else assert.equal(f.arrival,'CONTROL');
@@ -176,6 +199,8 @@ function progress(a,b,lo,hi){
   if(a.spirits.length&&b.spirits.length)assert.equal(a.spirits[0],b.spirits[0],'南瓜之灵身份改变');
   if(!f||!g)return;
   assert.equal(f.id,g.id,'原农夫被更换');
+  if('firstAccess' in f)assert.equal(g.firstAccess,f.firstAccess,'首次通行记录变化');
+  if('stationWorkAt' in f)assert.equal(g.stationWorkAt,f.stationWorkAt,'首次到岗记录变化');
   if(f.arrival!=='PENDING')assert.equal(g.arrival,f.arrival,'首次认岗结果改变');
   for(const [key,t] of Object.entries(history)){
     assert.ok(g[key]>=f[key]&&g[t]>=f[t]&&g[t]<=hi,key+' 记录回退');

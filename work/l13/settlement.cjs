@@ -2,7 +2,7 @@
 // Read-only paired reports. No extrapolation from possible starts and no claim of runtime acceptance.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {parse}=require('./field-check.cjs');
-const {inspect,compare,extended}=require('./routing-pair.cjs');
+const {inspect,compare,extended,locate}=require('./routing-pair.cjs');
 const {site}=require('./village-farm.cjs');
 const farm='born_in_chaos_v1:farm',int=Number.isSafeInteger;
 const key=r=>r.x+','+r.z;
@@ -65,11 +65,23 @@ function remember(seen,next){
 function distribution(seen,chunks){
   const table={},chosen=[],decisions={},shift={base:0,axial:0,extended:0};
   const add=(o,k,n=1)=>{o[k]=(o[k]||0)+n};
+  const wilderness={observed:0,denied:0,tickets:0,waiting:0,placed:0,shiftedNear:0,rejected:0,unexplained:0};
   let reads=0,hits=0,open=0,unexplained=0,placedUnknown=0,spaced=0;
   for(const s of seen.values()){
     const land=s.land??'UNKNOWN';
     const row=table[land]??={slots:0,spaced:0,open:0,placed:0,byDecision:{},probes:{},tested:0};
     row.slots++;
+    if(land==='WILD'){
+      wilderness.observed++;
+      if(!s.wildTicket)wilderness.denied++;
+      else{
+        wilderness.tickets++;
+        if(s.matches){wilderness.placed++;if(extended(s))wilderness.shiftedNear++;}
+        else if(!s.attempted)wilderness.waiting++;
+        else if(s.decision==='UNOBSERVED')wilderness.unexplained++;
+        else wilderness.rejected++;
+      }
+    }
     if(s.spaced){spaced++;row.spaced++;}
     if(!s.attempted){row.open++;open++;}
     if(s.attempted&&!s.matches&&s.decision==='UNOBSERVED')unexplained++;
@@ -87,7 +99,7 @@ function distribution(seen,chunks){
   }
   const placed=chosen.length;
   return {freshChunks:chunks.size,slots:seen.size,spaced,open,unexplained,placed,placedUnknown,decisions,table,shift,
-    fieldChecks:{columnsRead:reads,reused:hits},doorsPerThousandFreshChunks:chunks.size?1000*placed/chunks.size:null,
+    wilderness,fieldChecks:{columnsRead:reads,reused:hits},doorsPerThousandFreshChunks:chunks.size?1000*placed/chunks.size:null,
     observedSettlementShare:placed&&!placedUnknown?((table.CITY?.placed||0)+(table.VILLAGE?.placed||0))/placed:null};
 }
 // Deduplicated, routed-only field observation. This can also read historical v1 exports.
@@ -98,7 +110,7 @@ function field(reports){
   let cohort;
   for(const report of reports){
     const {q,chunks:window}=inspect(report,'routed');
-    const id=[q.pair,q.seedGroup,q.settlements?.version??1,q.settlements?.padRadius??0];
+    const id=[q.pair,q.seedGroup,q.settlements?.version??1,q.settlements?.padRadius??0,q.settlements?.wildRadius??0];
     cohort??=id;assert.deepEqual(id,cohort,'混用布局或世界');
     const stats=q.settlements?.villagePreviews;
     if(stats){
@@ -113,7 +125,7 @@ function field(reports){
     }
   }
   const totals=[...sessions.values()].reduce((sum,v)=>({hits:sum.hits+v.hits,misses:sum.misses+v.misses}),{hits:0,misses:0});
-  return {layout:cohort[2],padRadius:cohort[3],reports:reports.length,...distribution(seen,chunks),
+  return {layout:cohort[2],padRadius:cohort[3],wildRadius:cohort[4],reports:reports.length,...distribution(seen,chunks),
     previewSessions:sessions.size,villagePreviewTotals:sessions.size?totals:null,runtimeAcceptancePassed:false};
 }
 function summarize(groups){
@@ -125,8 +137,9 @@ function summarize(groups){
     const a=inspect(control,'control'),b=inspect(routed,'routed'),z=reload&&inspect(reload,'routed');
     compare(control,routed,reload);
     pair??=b.q.pair;seedGroup??=b.q.seedGroup;
-    layout??=b.q.settlements?.padRadius??0;
-    assert.equal(b.q.settlements?.padRadius??0,layout,'混用选址版本');
+    const revision=[b.q.settlements?.padRadius??0,b.q.settlements?.wildRadius??0];
+    layout??=revision;
+    assert.deepEqual(revision,layout,'混用选址版本');
     assert.equal(b.q.pair,pair,'混用双世界');assert.equal(b.q.seedGroup,seedGroup);
     evidence(a,false);evidence(b,true);if(z)evidence(z,true);
     const s=b.q.settlements;
@@ -152,9 +165,11 @@ function summarize(groups){
         assert.equal(c.farms?.length,1,'缺少完整小农场');
         const f=c.farms[0];
         assert.ok(Array.isArray(f.soilLoss),'缺少田地明细');
+        if(s.wildRadius)assert.ok(f.access,'缺少农场通路');
         const [x,,y]=f.origin;
         if(!moves.has(k)&&(x!==c.x*16||y!==c.z*16))pending.add(k+' 需导出换址时的报告');
         const state=site(f,'routed',routed.gameTime);
+        if(s.wildRadius&&state.arrival==='CLAIMED')assert.equal(state.firstAccess,'CLEAR','认岗前缺少通行证据');
         for(const msg of state.changed)changed.add(k+' '+msg);
         for(const msg of state.pending)pending.add(k+' '+msg);
         farms.add(k);
@@ -163,10 +178,16 @@ function summarize(groups){
           assert.equal(re.farms?.length,1);
           const r=re.farms[0];
           assert.deepEqual(r.origin,f.origin);assert.equal(r.rotation,f.rotation);
+          if(s.wildRadius)assert.ok(r.access,'缺少重载农场通路');
           const check=site(r,'routed',reload.gameTime);
           for(const msg of check.changed)changed.add(k+' 重载 '+msg);
           for(const msg of check.pending)pending.add(k+' 重载 '+msg);
-          if(f.farmers.length&&r.farmers.length)assert.equal(r.farmers[0].id,f.farmers[0].id);
+          if(f.farmers.length&&r.farmers.length){
+            assert.equal(r.farmers[0].id,f.farmers[0].id);
+            if(state.firstAccess!==undefined)assert.equal(check.firstAccess,state.firstAccess,'首次通行记录变化');
+            if(state.stationWorkAt!==undefined)assert.equal(check.stationWorkAt,state.stationWorkAt,'首次到岗记录变化');
+          }
+          if(s.wildRadius&&check.stationWorkAt===undefined)pending.add(k+' 重载时尚无原站实际工作证据');
           after.add(k);
         }
       }
@@ -195,9 +216,40 @@ function summarize(groups){
     sample,observedSettlementShare:sample.observedSettlementShare,
     changed:[...changed],pending:[...pending]};
 }
-module.exports={summarize,field};
+// Only for deliberately selected ticket windows. These are biased; do not
+// report doors per thousand chunks or merge with the ordinary field sample.
+function targets(layout,report){
+  const {q,slots,chunks}=inspect(report,'routed');
+  assert.equal(q.settlements?.wildRadius,4,'需要新版野外选址');
+  locate(report,layout);
+  const windows=layout.windows.filter(w=>w.centerX===q.centerX&&w.centerZ===q.centerZ);
+  assert.equal(windows.length,1,'抽样中心重复');
+  const w=windows[0];
+  const predicted=w.slots.filter(s=>s.wildTicket&&s.spaced&&distance(s.x>>4,s.z>>4,w.centerX,w.centerZ)<=4)
+    .map(s=>({id:s.id,x:s.x,z:s.z,door:s.door,shortPads:s.pads.filter(p=>
+      ((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2<=16).slice(0,4)}));
+  assert.ok(predicted.length&&w.ticketTargets?.length,'请选择定向窗口');
+  assert.deepEqual(w.ticketTargets,predicted,'目标清单变化');
+  const observations=predicted.map(p=>{
+    const slot=slots.get(p.id),chunk=chunks.get((p.x>>4)+','+(p.z>>4));
+    if(!slot)return {...p,outcome:'NOT_OBSERVED'};
+    const outcome=!chunk.fresh?'PRIOR_CHUNK':!slot.land||slot.land==='UNRESOLVED'?'UNKNOWN':
+      slot.land!=='WILD'?'NOT_WILD':slot.matches?'PLACED':!slot.attempted?'PENDING':
+      slot.decision==='UNOBSERVED'?'UNKNOWN':'REFUSED';
+    return {...p,outcome,land:slot.land,decision:slot.decision,probes:slot.probes,
+      ...(slot.matches?{position:[slot.placedX,slot.placedY,slot.placedZ]}:{})};
+  });
+  return {targetedOnly:true,runtimeAcceptancePassed:false,observations};
+}
+module.exports={summarize,field,targets};
 if(require.main===module){
   const paths=process.argv.slice(2);
+  if(paths[0]==='--targets'){
+    assert.equal(paths.length,3,'settlement.cjs --targets layout.json routed.json');
+    const samples=targets(JSON.parse(fs.readFileSync(paths[1],'utf8')),parse(fs.readFileSync(paths[2],'utf8')));
+    console.log(JSON.stringify(samples,null,2));
+    return;
+  }
   if(paths[0]==='--field'){
     const report=field(paths.slice(1).map(p=>parse(fs.readFileSync(p,'utf8'))));
     console.log(JSON.stringify(report,null,2));

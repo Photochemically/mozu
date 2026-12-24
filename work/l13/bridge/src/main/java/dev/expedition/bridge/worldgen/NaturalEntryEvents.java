@@ -227,7 +227,7 @@ public final class NaturalEntryEvents {
                 boolean waiting=false;
                 if(site.isEmpty() && overworld && catalog.routesPumpkin() && (district!=null||chunk.getAllReferences().isEmpty())){
                     var options=new ArrayList<>(plan.surfaceOptions(candidate));
-                    if(district!=null&&district.settled())options.addAll(plan.settlementPads(candidate));
+                    if(district!=null)options.addAll(district.settled()?plan.settlementPads(candidate):plan.wildernessPads(candidate));
                     for(var alternative:options){
                         if(alternative==candidate)continue;
                         if(data.nearby(dimension,alternative.x(),alternative.z(),policy.minDistance())){

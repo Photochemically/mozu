@@ -53,6 +53,74 @@ class FarmSiteTest {
             return NbtIo.readCompressed(in);
         }
     }
+    @Test void actualC1WalkwayMatchesEveryRotation()throws Exception{
+        var template=source();
+        var palette=template.getList("palette",Tag.TAG_COMPOUND);
+        var blocks=new HashMap<BlockPos,CompoundTag>();
+        for(var element:template.getList("blocks",Tag.TAG_COMPOUND)){
+            var b=(CompoundTag)element;
+            var p=b.getList("pos",Tag.TAG_INT);
+            blocks.put(new BlockPos(p.getInt(0),p.getInt(1),p.getInt(2)),palette.getCompound(b.getInt("state")));
+        }
+        for(var rotation:Rotation.values()){
+            var site=new FarmSite(new BlockPos(-16,79,32),rotation);
+            var seen=new HashSet<BlockPos>();
+            var route=FarmAccess.trace((x,y,z,step)->{
+                var p=new BlockPos(x,y,z);
+                assertTrue(seen.add(site.at(x,y,z)));
+                var floor=blocks.get(p.below());
+                String expected=switch(step){
+                    case ROOM -> "spruce_planks";
+                    case DOOR -> "bricks";
+                    case LANDING,HALF -> "spruce_slab";
+                    case EARTH -> "coarse_dirt";
+                    case PATH -> "grass_path";
+                };
+                assertEquals("minecraft:"+expected,floor.getString("Name"));
+                if(expected.equals("spruce_slab"))assertEquals(z==8?"top":"bottom",floor.getCompound("Properties").getString("type"));
+                for(int dy=0;dy<2;dy++){
+                    var state=blocks.get(p.above(dy));
+                    if(step==FarmAccess.Step.DOOR){
+                        assertEquals("minecraft:spruce_door",state.getString("Name"));
+                        assertEquals(dy==0?"lower":"upper",state.getCompound("Properties").getString("half"));
+                        assertEquals("west",state.getCompound("Properties").getString("facing"));
+                    }else assertEquals("minecraft:air",state.getString("Name"));
+                }
+                return FarmAccess.State.CLEAR;
+            });
+            assertEquals(17,seen.size());
+            assertTrue(seen.contains(site.station().relative(rotation.rotate(net.minecraft.core.Direction.SOUTH))));
+            assertEquals(FarmAccess.State.CLEAR,route.toJob());assertEquals(route.toJob(),route.toField());
+        }
+    }
+    @Test void realGrassAtFootOfStairsIsNotAWebOrAWall(){
+        for(var step:FarmAccess.Step.values()){
+            assertEquals(step==FarmAccess.Step.EARTH||step==FarmAccess.Step.PATH,FarmAccess.open(step,false,true));
+            assertTrue(FarmAccess.open(step,true,false));
+            assertFalse(FarmAccess.open(step,false,false));
+        }
+        var route=FarmAccess.trace((x,y,z,step)->FarmAccess.open(step,x!=9||z!=6,x==9&&z==6)
+                ?FarmAccess.State.CLEAR:FarmAccess.State.BLOCKED);
+        assertEquals(FarmAccess.State.CLEAR,route.toJob());
+        assertEquals(FarmAccess.State.CLEAR,route.toField());
+        var caught=FarmAccess.trace((x,y,z,step)->x==9&&z==6?FarmAccess.State.WEB:FarmAccess.State.CLEAR);
+        assertEquals(FarmAccess.State.WEB,caught.toJob());assertEquals(caught.toJob(),caught.toField());
+    }
+    @Test void routeAlternativesAndHazardsAreSeparateFromWorking(){
+        var clear=FarmAccess.State.CLEAR;
+        var web=FarmAccess.State.WEB;
+        assertEquals(clear,FarmAccess.trace((x,y,z,k)->x==12&&z==6?web:clear).toJob());
+        assertEquals(web,FarmAccess.trace((x,y,z,k)->x==12&&z==4?web:clear).toJob());
+        assertEquals(web,FarmAccess.trace((x,y,z,k)->x>=11&&z==5?web:clear).toField());
+        var closed=FarmAccess.trace((x,y,z,k)->k==FarmAccess.Step.DOOR?FarmAccess.State.BLOCKED:clear);
+        assertEquals(FarmAccess.State.BLOCKED,closed.toJob());assertEquals(closed.toJob(),closed.toField());
+        var missing=FarmAccess.trace((x,y,z,k)->x==7?FarmAccess.State.UNLOADED:clear);
+        assertEquals(clear,missing.toJob());assertEquals(FarmAccess.State.UNLOADED,missing.toField());
+        assertEquals(web,FarmAccess.trace((x,y,z,k)->x==9&&z==5?web:clear).toJob());
+        assertEquals(clear,FarmAccess.trace((x,y,z,k)->x==9&&z==5?web:clear).toField());
+        assertFalse(FarmWork.recent(-1,0));assertFalse(FarmWork.recent(4,3));assertFalse(FarmWork.recent(2,4));
+        assertTrue(FarmWork.recent(3,4));assertTrue(FarmWork.recent(4,4));
+    }
     @Test void templateIsUnchangedAndOnlyTwoRecognizedMemoriesCleared()throws Exception{
         var original=source().getList("entities",Tag.TAG_COMPOUND);
         assertEquals(2,original.size());

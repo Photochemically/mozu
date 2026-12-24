@@ -49,6 +49,51 @@ test('reject forged pads or final decisions, invalid counts and radial jumps',()
   slot(b).land='WILD';slot(b).wildTicket=true;c(b).land.villages=0;
   assert.throws(()=>inspect(b,'routed'),/pad_site/);
 });
+test('ticketed wilderness shift must be in the short prefix, unique and from the same revision',()=>{
+  const {field}=require('./settlement.cjs');
+  const [a,b,z]=calibrated();
+  for(const r of [a,b,z]){
+    Object.assign(q(r).settlements,{wildRadius:4,wildLimit:4});
+    slot(r).wildTicket=true;
+    c(r).land.villages=0;
+  }
+  slot(b).land='WILD';
+  const row=field([b,z,b]).wilderness;
+  assert.deepEqual(row,{observed:1,denied:0,tickets:1,waiting:0,placed:1,shiftedNear:1,rejected:0,unexplained:0});
+  assert.equal(compare(a,b,z).placed,1);
+  const {id,x,z:z0,door,spaced,alternates,wildTicket,pads}=slot(b);
+  const layout={schema:1,pair:q(b).pair,settlements:2,windows:[{centerX:-1,centerZ:0,
+    slots:[{id,x,z:z0,door,spaced,alternates,wildTicket,pads}],
+    ticketTargets:[{id,x,z:z0,door,shortPads:[0x95,0x97]}]}]};
+  const {targets}=require('./settlement.cjs');
+  assert.equal(targets(layout,b).observations[0].outcome,'PLACED');
+  assert.equal(targets(layout,z).observations[0].outcome,'PRIOR_CHUNK');
+  const other=structuredClone(b);slot(other).land='CITY';
+  assert.equal(targets(layout,other).observations[0].outcome,'NOT_WILD');
+  assert.equal(targets(layout,b).doorsPerThousandFreshChunks,undefined);
+  layout.windows[0].ticketTargets[0].shortPads.push(0x35);
+  assert.throws(()=>targets(layout,b),/目标清单变化/);
+  const old=calibrated()[1];
+  assert.throws(()=>field([b,old]),/混用布局/);
+  q(z).settlements.wildLimit=5;assert.throws(()=>inspect(z,'routed'),/wild_limits/);
+  slot(b).placedX=-13;slot(b).placedZ=5;
+  assert.throws(()=>inspect(b,'routed'),/pad_site/);
+  slot(b).pads=[0x75,0x95,0x73,0x77,0x97];
+  slot(b).placedX=-7;slot(b).placedZ=7;
+  assert.throws(()=>inspect(b,'routed'),/pad_site/);
+  slot(b).pads=[0x95,0x75];assert.throws(()=>inspect(b,'routed'),/pad_tie_order/);
+});
+test('ticket winners with no valid ground have to exhaust the short list only',()=>{
+  const {field}=require('./settlement.cjs');
+  const [,b]=calibrated();
+  Object.assign(q(b).settlements,{wildRadius:4,wildLimit:4});
+  c(b).land.villages=0;slot(b).wildTicket=true;
+  refused(b,'WILD','TERRAIN');
+  slot(b).probes={attempts:{SPACE:5},reads:12,hits:5};
+  assert.equal(field([b,b]).wilderness.rejected,1);
+  slot(b).probes.attempts.SPACE=4;assert.throws(()=>inspect(b,'routed'),/probe_truncated/);
+  slot(b).probes.attempts.SPACE=6;assert.throws(()=>inspect(b,'routed'),/probe_count/);
+});
 test('terrain consumes the entire legal search, retries do not accumulate rejected positions',()=>{
   const [a,b]=calibrated();
   refused(b,'VILLAGE','TERRAIN');
@@ -175,6 +220,17 @@ test('the Java settlement scout includes independent rural rolls and nearby pote
   assert.ok(windows.some(w=>w.potentialConflict&&w.potentialConflict.gap<=4));
   assert.ok(windows.every(w=>w.slots.every(s=>typeof s.wildTicket==='boolean')));
   assert.ok(windows.flatMap(w=>w.slots).length>150);
+  const selected=windows.filter(w=>w.ticketTargets);
+  assert.equal(selected.length,2);
+  for(const w of selected){
+    for(const other of windows)if(other!==w)
+      assert.ok(Math.max(Math.abs(w.centerX-other.centerX),Math.abs(w.centerZ-other.centerZ))>=36);
+    for(const target of w.ticketTargets){
+      const s=w.slots.find(p=>p.id===target.id);
+      assert.ok(s.wildTicket&&s.spaced&&target.shortPads.length<=4);
+      assert.deepEqual(require('./settlement-replay.cjs').nearby({legacy:[((s.x&15)<<4)|(s.z&15)],pads:s.pads}),target.shortPads);
+    }
+  }
   const [,b]=pair(),{id,x,z,door,spaced,alternates,wildTicket}=slot(b);
   const layout={schema:1,pair:q(b).pair,settlements:2,windows:[{centerX:-1,centerZ:0,slots:[{id,x,z,door,spaced,alternates,wildTicket}]}]};
   assert.equal(locate(b,layout).doors.length,1);

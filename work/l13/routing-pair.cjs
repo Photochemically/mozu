@@ -28,19 +28,21 @@ function extended(s){
   const x=Math.abs(s.placedX-s.x),z=Math.abs(s.placedZ-s.z);
   return !!s.matches&&x*x+z*z>0&&x*x+z*z!==9;
 }
-function checkPads(s){
+function checkPads(s,rural){
   const {pads,decision:d,probes:p,land}=s;
   if(s.attempted&&d!=='SPACING'&&d!=='UNOBSERVED')check(land!==undefined,'land_missing');
   const town=land==='CITY'||land==='VILLAGE';
   check(Array.isArray(pads)&&pads.length<=64&&(!pads.length||s.spaced)&&new Set(pads).size===pads.length,'pad_list');
-  let previous=0;
+  let previous=0,previousCode=-1,short=0;
   for(const code of pads){
     const x=code>>4,z=code&15,r=(x-(s.x&15))**2+(z-(s.z&15))**2;
     check(count(code)&&code<=255&&padAxis.has(x)&&padAxis.has(z)&&r>0&&r!==9&&r<=64&&r>=previous,'pad_geometry');
-    previous=r;
+    if(rural)check(r>previous||code>previousCode,'pad_tie_order');
+    if(rural&&s.wildTicket&&r<=16&&short<4)short++;
+    previous=r;previousCode=code;
   }
   const index=pads.indexOf(((s.placedX&15)<<4)|(s.placedZ&15));
-  if(extended(s))check(index>=0&&(town||d==='UNOBSERVED'&&land===undefined),'pad_site');
+  if(extended(s))check(index>=0&&(town||land==='WILD'&&index<short||d==='UNOBSERVED'&&land===undefined),'pad_site');
   if(p===undefined){
     check(!['TERRAIN','SHIFTED','PLACED'].includes(d),'probes_missing');
     return;
@@ -52,7 +54,7 @@ function checkPads(s){
     check(outcomes.has(why)&&count(n)&&n>0,'probe_reason');
     tests+=n;
   }
-  const possible=1+s.alternates+(town?pads.length:0);
+  const possible=1+s.alternates+(town?pads.length:short);
   check(tests>0&&tests<=possible&&count(p.hits)&&count(p.reads)&&p.hits+p.reads<=25*tests
     &&(!p.hits||p.reads>0),'probe_count');
   check((p.attempts.OK||0)===(s.matches?1:0)&&(!s.matches||p.hits+p.reads>=25)
@@ -63,7 +65,7 @@ function checkPads(s){
     else check(s.placedX===s.x&&s.placedZ===s.z?tests===1:tests>=2&&tests<=1+s.alternates,'probe_order');
   }
 }
-function slot(s,c,routed,v2,calibrated){
+function slot(s,c,routed,v2,calibrated,rural){
   const {id,x,z,door,spaced,alternates,t,map,job}=proposal(s);
   const inside=v=>int(v)&&(v&15)>=2&&(v&15)<=13;
   check(uuid(id)&&inside(x)&&inside(z)&&Math.floor(x/16)===c.x&&Math.floor(z/16)===c.z&&roles.includes(door),'slot_identity');
@@ -94,7 +96,7 @@ function slot(s,c,routed,v2,calibrated){
       check(!c.land.farms&&!c.land.other,'protected_ref');
       check((s.land==='VILLAGE')===(c.land.villages>0),'village_label');
     }
-    checkPads(s);
+    checkPads(s,rural);
   }
   else check(s.pads===undefined&&s.probes===undefined,'unexpected_probes');
   if(!routed)check(!s.attempted&&!s.pendingChunk&&d==='UNOBSERVED','control_wrote');
@@ -121,6 +123,8 @@ function inspect(r,side){
   check(q?.schema===1&&q.side===side&&uuid(q.pair)&&uuid(q.session)&&uuid(q.seedGroup)&&q.maps===51
     &&route.mode===(routed?'REDIRECT_SITES':'OBSERVE_SITES')&&route.expired===false,'inactive_trial');
   const v2=q.settlements!==undefined,calibrated=q.settlements?.padRadius!==undefined;
+  const rural=q.settlements?.wildRadius!==undefined||q.settlements?.wildLimit!==undefined;
+  if(rural)check(calibrated&&q.settlements.wildRadius===4&&q.settlements.wildLimit===4,'wild_limits');
   if(calibrated){
     const stats=q.settlements.villagePreviews;
     check(q.settlements.padRadius===8&&stats&&count(stats.hits)&&count(stats.misses)&&count(stats.entries)
@@ -149,7 +153,7 @@ function inspect(r,side){
       check(!c.starts.some(x=>gateway.has(x)||ids.includes(x)&&x!==farm),'routed_start_leak');
     }
     for(const s of c.slots){
-      slot(s,c,routed,v2,calibrated);
+      slot(s,c,routed,v2,calibrated,rural);
       check(!slots.has(s.id),'duplicate_entry');
       if(s.matches)for(const p of slots.values())if(p.matches)
         check(Math.hypot(s.placedX-p.placedX,s.placedZ-p.placedZ)>=q.policy.minDistance,'entry_spacing');
@@ -214,7 +218,8 @@ function locate(report,layout){
 function compare(control,routed,reloaded,layout){
   const a=inspect(control,'control'),b=inspect(routed,'routed'),again=reloaded&&inspect(reloaded,'routed');
   const runs=again?[a,b,again]:[a,b];
-  check(runs.every(r=>r.q.settlements?.version===a.q.settlements?.version&&r.q.settlements?.padRadius===a.q.settlements?.padRadius),'different_layout_version');
+  check(runs.every(r=>r.q.settlements?.version===a.q.settlements?.version&&r.q.settlements?.padRadius===a.q.settlements?.padRadius
+    &&r.q.settlements?.wildRadius===a.q.settlements?.wildRadius),'different_layout_version');
   if(layout)for(const run of runs)verifyPlan(run,layout);
   for(const k of ['session','load'])check(new Set(runs.map(r=>k==='load'?r.load:r.q.session)).size===runs.length,'same_session');
   for(const k of ['pair','seedGroup','centerX','centerZ'])check(runs.every(r=>r.q[k]===a.q[k]),'different_pair_or_center');

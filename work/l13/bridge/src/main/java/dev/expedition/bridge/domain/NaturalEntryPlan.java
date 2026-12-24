@@ -158,14 +158,33 @@ public final class NaturalEntryPlan {
         }
         return List.copyOf(options);
     }
-    /** Extra landing pads are for confirmed settlements only. Preserve every old draw and
+    /** Keep the full grid for towns and a short prefix for ticketed open sites. Preserve every draw and
      * its four axial moves. Each extra pad leaves room even if a neighbour also moves 8. */
     public static final int PAD_RADIUS=8;
     private static final int[] PAD_AXIS={2,3,5,7,9,11,12,13};
-    public List<Candidate> settlementPads(Candidate base) {
+    public static final int WILD_RADIUS=4,WILD_LIMIT=4;
+    // The 16x16 local offsets never depend on a seed. Sort once by r², x, z. Do not retain candidates or levels.
+    private static final class Grid {
+        static final int[][] CODES=build();
+        private static int[][] build(){
+            int[][] grid=new int[256][];
+            for(int center=0;center<grid.length;center++){
+                var sorted=new ArrayList<Integer>();
+                for(int i:PAD_AXIS)for(int j:PAD_AXIS){
+                    int dx=i-(center>>4),dz=j-(center&15),r=dx*dx+dz*dz;
+                    if(r>0&&r!=9&&r<=PAD_RADIUS*PAD_RADIUS)sorted.add((r<<8)|(i<<4)|j);
+                }
+                grid[center]=sorted.stream().mapToInt(Integer::intValue).sorted().toArray();
+            }
+            return grid;
+        }
+    }
+    public List<Candidate> settlementPads(Candidate base){return pads(base,false);}
+    public List<Candidate> wildernessPads(Candidate base){return pads(base,true);}
+    private List<Candidate> pads(Candidate base,boolean wild) {
         if(!policy.settlements()||!dimension.equals(base.dimension())
                 ||!region(base.regionX(),base.regionZ()).contains(base))throw new IllegalArgumentException("Not a settlement draw");
-        if(!survivesSpacing(base))return List.of();
+        if((wild&&!wildernessTicket(base))||!survivesSpacing(base))return List.of();
         int margin=policy.minDistance()+PAD_RADIUS,side=policy.regionChunks()*16;
         int reach=(margin+side-1)/side;
         var near=new ArrayList<Candidate>();
@@ -175,16 +194,14 @@ public final class NaturalEntryPlan {
                         &&survivesSpacing(other))
                     near.add(other);
         var pads=new ArrayList<Candidate>();
-        for(int i:PAD_AXIS)for(int j:PAD_AXIS){
-            int x=(base.chunkX()<<4)+i,z=(base.chunkZ()<<4)+j;
-            int dx=x-base.x(),dz=z-base.z(),r=dx*dx+dz*dz;
-            if(r==0||r==9||r>PAD_RADIUS*PAD_RADIUS)continue;
+        for(int code:Grid.CODES[padCode(base)]){
+            if(wild&&((code>>8)>WILD_RADIUS*WILD_RADIUS||pads.size()>=WILD_LIMIT))break;
+            int x=(base.chunkX()<<4)+((code>>4)&15),z=(base.chunkZ()<<4)+(code&15);
             boolean clear=true;
             for(var other:near)if(tooClose(x,z,other.x(),other.z(),margin)){clear=false;break;}
             if(clear)pads.add(new Candidate(base.regionX(),base.regionZ(),base.slot(),x,z,base.priority(),
                     base.contentSeed(),base.type(),base.facing(),base.id(),dimension,base.door()));
         }
-        pads.sort(Comparator.comparingInt(p->(p.x()-base.x())*(p.x()-base.x())+(p.z()-base.z())*(p.z()-base.z())));
         return List.copyOf(pads);
     }
     public static int padCode(Candidate pad){return ((pad.x()&15)<<4)|(pad.z()&15);}

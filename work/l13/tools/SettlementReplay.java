@@ -12,7 +12,7 @@ class SettlementReplay {
         var input=new BufferedReader(new InputStreamReader(System.in));
         long seed=Long.parseLong(input.readLine());
         int panel=Integer.parseInt(args[0]);
-        if(panel!=0&&panel!=8)throw new IllegalArgumentException("layout count");
+        if(panel!=0&&panel!=8&&panel!=32)throw new IllegalArgumentException("layout count");
         var plans=new NaturalEntryPlan[panel+1];
         for(int i=0;i<=panel;i++)plans[i]=new NaturalEntryPlan(seed+0x9e3779b97f4a7c15L*i,
                 NaturalEntryPlan.Policy.defaults().forSettlements());
@@ -23,7 +23,7 @@ class SettlementReplay {
                 var plan=plans[i];
                 var options=plan.surfaceOptions(c);
                 System.out.println(i+" "+line+" "+c.facing()+" "+NaturalEntryPlan.wildernessTicket(c)
-                        +" "+list(options)+" "+list(plan.settlementPads(c)));
+                        +" "+list(options)+" "+list(plan.settlementPads(c))+" "+list(plan.wildernessPads(c)));
             }
         }
     }

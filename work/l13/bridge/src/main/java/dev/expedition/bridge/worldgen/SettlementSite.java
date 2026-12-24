@@ -62,12 +62,21 @@ public final class SettlementSite {
     // house and meeting point, even for terrain-matching paths with an approximate bounding Y.
     static boolean villageEdge(List<BoundingBox> pieces,BlockPos feet){
         boolean local=false;
+        int sides=0;
         for(var piece:pieces){
             int dx=Math.max(0,Math.max(piece.minX()-feet.getX(),feet.getX()-piece.maxX()));
             int dz=Math.max(0,Math.max(piece.minZ()-feet.getZ(),feet.getZ()-piece.maxZ()));
             int gap=Math.max(dx,dz);
             if(gap<=3)return false;
-            if(gap<=12&&feet.getY()>=piece.minY()-6&&feet.getY()<=piece.maxY()+6)local=true;
+            if(gap<=12&&feet.getY()>=piece.minY()-6&&feet.getY()<=piece.maxY()+6){
+                local=true;
+                // Leave narrow passages between opposite houses or paths untouched.
+                if(gap<=6){
+                    if(dz<=1)sides|=feet.getX()<piece.minX()?1:2;
+                    if(dx<=1)sides|=feet.getZ()<piece.minZ()?4:8;
+                    if((sides&3)==3||(sides&12)==12)return false;
+                }
+            }
         }
         return local;
     }
@@ -120,7 +129,10 @@ public final class SettlementSite {
         if(value.utility())return Rejection.UTILITY;
         if(!value.solid())return inner?Rejection.FLOOR:Rejection.RIM;
         if(inner&&land==Land.VILLAGE&&!value.natural())return Rejection.VILLAGE_FLOOR;
-        if((inner||lane(dx,dz,facing))&&!clear(dx==0&&dz==0,land==Land.VILLAGE||land==Land.CITY,value.air(),value.walkable()))
+        // Villagers need two side lanes around the door, whichever way it opens.
+        boolean crossing=land==Land.VILLAGE&&(Math.abs(dx)<=1||Math.abs(dz)<=1);
+        if((inner||crossing||lane(dx,dz,facing))&&!clear(dx==0&&dz==0,
+                land==Land.VILLAGE||land==Land.CITY||land==Land.WILD,value.air(),value.walkable()))
             return inner?Rejection.SPACE:Rejection.LANE;
         return Rejection.OK;
     }
@@ -130,7 +142,8 @@ public final class SettlementSite {
         private final Survey survey;
         private final Tile[] tiles=new Tile[256];
         private final EnumMap<Rejection,Integer> attempts=new EnumMap<>(Rejection.class);
-        private int height=Integer.MIN_VALUE,reads,hits;
+        private final int[] sampledY=new int[256];
+        private int reads,hits;
         Probe(ServerLevel level,LevelChunk chunk,Survey survey){
             this.level=level;this.chunk=chunk;this.survey=survey;
         }
@@ -138,7 +151,8 @@ public final class SettlementSite {
         Evidence evidence(){return new Evidence(Map.copyOf(attempts),reads,hits);}
         private Tile tile(BlockPos pos){
             int key=((pos.getX()&15)<<4)|(pos.getZ()&15);
-            if(tiles[key]!=null){hits++;return tiles[key];}
+            if(tiles[key]!=null&&sampledY[key]==pos.getY()){hits++;return tiles[key];}
+            sampledY[key]=pos.getY();
             reads++;
             var below=pos.below();
             var floor=chunk.getBlockState(below);
@@ -164,8 +178,9 @@ public final class SettlementSite {
             if(pos.getY()<=level.getMinBuildHeight()||pos.getY()+2>=level.getMaxBuildHeight())return refuse(Rejection.HEIGHT);
             if(!level.getWorldBorder().isWithinBounds(pos.offset(-2,0,-2))
                     ||!level.getWorldBorder().isWithinBounds(pos.offset(2,0,2)))return refuse(Rejection.BORDER);
-            if(height!=pos.getY()){height=pos.getY();Arrays.fill(tiles,null);}
-            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
+            // Reject a bad footing or occupied doorway before scanning the outer ring.
+            for(int ring=0;ring<=2;ring++)for(int dx=-ring;dx<=ring;dx++)for(int dz=-ring;dz<=ring;dz++){
+                if(Math.max(Math.abs(dx),Math.abs(dz))!=ring)continue;
                 var value=tile(pos.offset(dx,0,dz));
                 var reason=inspect(value,survey.land(),dx,dz,c.facing());
                 if(reason!=Rejection.OK)return refuse(reason);
@@ -180,8 +195,10 @@ public final class SettlementSite {
     }
     record Evidence(Map<Rejection,Integer> attempts,int reads,int hits){}
     static boolean belongs(NaturalEntryPlan plan,Survey district,NaturalEntryPlan.Candidate base,NaturalEntryPlan.Candidate actual){
-        return base.id().equals(actual.id())&&(plan.surfaceOptions(base).contains(actual)
-                ||district.settled()&&plan.settlementPads(base).contains(actual));
+        if(!district.possible()||!base.id().equals(actual.id())
+                ||!district.settled()&&!NaturalEntryPlan.wildernessTicket(base))return false;
+        return plan.surfaceOptions(base).contains(actual)
+                ||(district.settled()?plan.settlementPads(base):plan.wildernessPads(base)).contains(actual);
     }
     /** Fail closed at the actual write, including stale references or a changed catalog. */
     public static boolean recheck(ServerLevel level,BlockPos pos,NaturalEntryPlan.Candidate c){
@@ -212,7 +229,7 @@ public final class SettlementSite {
                 if(home==null)return "UNLOADED";
                 var start=home.getStartForStructure(e.getKey());
                 if(start==null||!start.isValid()||start.getChunkPos().toLong()!=key||start.getPieces().isEmpty())return "INVALID";
-                for(var p:start.getPieces())(isVillage?village:farm).add(p.getBoundingBox());
+                for(var p:start.getPieces())(isVillage?village:farm).add(isVillage?FarmSeparation.protectedBox(p):p.getBoundingBox());
             }
         }
         return farm.stream().anyMatch(b->FarmSeparation.conflict(b,village))?"CONFLICT":"CLEAR";

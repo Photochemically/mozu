@@ -47,6 +47,7 @@ final class FarmInspection {
             }
         }
         out.addProperty("poi",poi);
+        out.add("access",new Gson().toJsonTree(FarmAccess.inspect(world,f)));
         var head=FarmWork.loaded(world,f.home());
         var foot=FarmWork.loaded(world,f.at(13,2,8));
         out.add("home",point(f.home()));
@@ -121,6 +122,8 @@ final class FarmInspection {
         r.addProperty("id",v.getUUID().toString());r.add("position",point(v.blockPosition()));
         r.addProperty("profession",BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).toString());
         r.addProperty("tagged",v.getTags().contains(FarmSite.FARMER));
+        if(mark.contains("firstAccess"))r.addProperty("firstAccess",mark.getString("firstAccess"));
+        if(mark.contains("stationWorkAt"))r.addProperty("stationWorkAt",mark.getLong("stationWorkAt"));
         r.addProperty("arrival",mark.contains("arrival")?mark.getString("arrival"):"CONTROL");
         for(String key:new String[]{"routed","jobCleared","homeCleared"})r.addProperty(key,mark.getBoolean(key));
         r.addProperty("job",claim(v.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null),world,f.station()));

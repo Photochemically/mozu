@@ -64,29 +64,39 @@ const support=new Set([...natural,'stone','cobblestone','stone_bricks','cracked_
 const forbidden=/water|lava|campfire|cactus|magma|powder_snow|_bed$|rail|_door|wheat|carrots|potatoes|beetroots|sapling|farmland|dirt_path|composter|grindstone|_table|stonecutter|loom|cauldron|cobweb|pressure_plate|button|redstone|berry_bush|pointed_dripstone|^fire$|soul_fire|wither_rose|campfire|_fence|_wall|iron_bars|chest|barrel|bell/;
 const isAir=s=>s==='air'||s==='cave_air';
 // Model the Java probe's column reuse. This does not time a server or cache mutable world state.
-function meter(totals){
-  const seen=new Set();
+function meter(totals,previous=false){
+  const seen=new Map();
   let height;
   return (x,y,z)=>{
-    if(height!==y){height=y;seen.clear();}
+    if(previous&&height!==y){height=y;seen.clear();}
     const k=x*16+z;
-    if(seen.has(k))totals.reused++;
-    else {totals.reads++;seen.add(k);}
+    if(seen.get(k)===y)totals.reused++;
+    else {totals.reads++;seen.set(k,y);}
   };
 }
-function sample(t,x,z,land,boxes,facing,strict,visitColumn){
+const scan=[];
+for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)scan.push([dx,dz]);
+const rings=[...scan].sort(([x,z],[a,b])=>Math.max(Math.abs(x),Math.abs(z))-Math.max(Math.abs(a),Math.abs(b)));
+function sample(t,x,z,land,boxes,facing,strict,visitColumn,previous=false,rowMajor=previous){
   const y=t.y(x,z);
   if(land==='VILLAGE'){
-    let near=false;
+    let near=false,sides=0;
     for(const [a,b,c,d,e,f] of boxes){
       const gap=Math.max(a-x,x-d,c-z,z-f);
       if(gap<=3)return 'piece';
-      if(gap<=12&&y>=b-6&&y<=e+6)near=true;
+      if(gap<=12&&y>=b-6&&y<=e+6){
+        near=true;
+        if(!previous&&gap<=6){
+          if(Math.max(c-z,z-f)<=1)sides|=x<a?1:2;
+          if(Math.max(a-x,x-d)<=1)sides|=z<c?4:8;
+          if((sides&3)===3||(sides&12)===12)return 'corridor';
+        }
+      }
     }
     if(!near)return 'far';
   }
   if(land==='PAVING'&&Math.min(x,z,15-x,15-z)>3)return 'street';
-  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+  for(const [i,j] of rowMajor?scan:rings){
     visitColumn?.(x+i,y,z+j);
     const s=t.block(x+i,y-1,z+j),inner=Math.abs(i)<2&&Math.abs(j)<2;
     if(inner&&(!support.has(s)||land==='VILLAGE'&&!natural.has(s)))return 'support';
@@ -95,8 +105,9 @@ function sample(t,x,z,land,boxes,facing,strict,visitColumn){
     for(let k=-1;k<=2;k++){
       const b=t.block(x+i,y+k,z+j);
       if(forbidden.test(b))return 'protected';
-      const foliage=strict&&land!=='OPEN_LIKE'&&(i||j)&&['grass','tall_grass','fern'].includes(b);
-      if(k>=0&&!isAir(b)&&!foliage&&(inner||strict&&(facing%2?j===0:i===0)))return 'clearance';
+      const foliage=strict&&(!previous||land!=='OPEN_LIKE')&&(i||j)&&['grass','tall_grass','fern'].includes(b);
+      const crossing=!previous&&land==='VILLAGE'&&(Math.abs(i)<=1||Math.abs(j)<=1);
+      if(k>=0&&!isAir(b)&&!foliage&&(inner||strict&&(crossing||(facing%2?j===0:i===0))))return 'clearance';
     }
   }
   return 'pass';
@@ -115,17 +126,23 @@ function district(t,c){
   return green>=128?'OPEN_LIKE':'OTHER';
 }
 function rolls(seed,keys,panel=0){
-  assert.ok(panel===0||panel===8);
+  assert.ok(panel===0||panel===8||panel===32);
   if(!keys.length)return [];
   const bin=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin','java'):'java';
-  const args=['-cp','bridge/build/classes/java/main','tools/SettlementReplay.java',String(panel)];
+  const args=['-Xmx384m','-cp','bridge/build/classes/java/main','tools/SettlementReplay.java',String(panel)];
   const text=execFileSync(bin,args,{cwd:__dirname,windowsHide:true,encoding:'utf8',timeout:90000,
     input:seed+'\n'+keys.join('\n')+'\n',maxBuffer:32*1024*1024});
   const decode=s=>s?s.split(',').map(Number):[];
   return text.split(/\r?\n/).filter(Boolean).map(line=>{
-    const [index,at,face,ticket,legacy,pads]=line.split(' ');
-    return {index:+index,at,face:+face,ticket:ticket==='true',legacy:decode(legacy),pads:decode(pads)};
+    const [index,at,face,ticket,legacy,pads,wild]=line.split(' ');
+    const row={index:+index,at,face:+face,ticket:ticket==='true',legacy:decode(legacy),pads:decode(pads)};
+    assert.deepEqual(decode(wild),row.ticket?nearby(row):[],'野外扩选与 Java 不符');
+    return row;
   });
+}
+function nearby(r){
+  const center=r.legacy[0];
+  return r.pads.filter(p=>((p>>4)-(center>>4))**2+((p&15)-(center&15))**2<=16).slice(0,4);
 }
 // Counterfactual only. Probe the original and axial spots for open ground to estimate
 // how much terrain could survive independently of the ticket. Never award a new draw.
@@ -147,11 +164,16 @@ function run(world,panel=0,hints=false){
     sites.set(key,kind);
   });
   const hits=rolls(seed,[...sites.keys()],panel),byKind={},stress={},selected=new Map();
+  const openLayouts=Array.from({length:panel+1},()=>({spaced:0,tickets:0,prior:0,admitted:0}));
   for(const r of hits){
     const kind=sites.get(r.at);
     const k=(r.index?stress:byKind)[kind]??={draws:0,spaced:0,tickets:0,unknown:0,basic:0,safe:0,extended:0};
     k.draws++;if(!r.legacy.length)continue;
     k.spaced++;if(r.ticket)k.tickets++;
+    if(kind==='OPEN_LIKE'){
+      openLayouts[r.index].spaced++;
+      if(r.ticket)openLayouts[r.index].tickets++;
+    }
     if(kind==='PROTECTED'||kind==='OTHER')continue;
     if(!selected.has(r.at))selected.set(r.at,[]);
     selected.get(r.at).push(r);
@@ -170,13 +192,26 @@ function run(world,panel=0,hints=false){
     for(const r of selected.get(key)){
       const k=entry(r);
       if(kind==='OPEN_LIKE'){
-        k.safeIgnoringTicket=(k.safeIgnoringTicket??0)+Number(openOpportunity(t,r));
+        const primary=openOpportunity(t,r);
+        const short=primary||nearby(r).some(p=>sample(t,p>>4,p&15,kind,[],r.face,true)==='pass');
+        k.safeIgnoringTicket=(k.safeIgnoringTicket??0)+Number(primary);
+        k.nearIgnoringTicket=(k.nearIgnoringTicket??0)+Number(short);
         if(!r.ticket)continue;
+        if(short)openLayouts[r.index].admitted++;
       }
+      const before=meter(k.oldColumns??={reads:0,reused:0},true);
+      const oldPass=p=>sample(t,p>>4,p&15,kind,boxes,r.face,true,before,true)==='pass';
+      const prior=r.legacy.some(oldPass)||kind!=='OPEN_LIKE'&&r.pads.some(oldPass);
+      k.previous=(k.previous??0)+Number(prior);
+      if(kind==='OPEN_LIKE'&&prior)openLayouts[r.index].prior++;
+      // Same permissions, candidate order and terrain, varying only the scan/cache.
+      const rowMajor=meter(k.referenceColumns??={reads:0,reused:0},true);
       const visitColumn=meter(k.columns??={reads:0,reused:0});
       const pass=(p,strict)=>{
         const why=sample(t,p>>4,p&15,kind,boxes,r.face,strict,strict?visitColumn:null);
         if(strict){
+          const reference=sample(t,p>>4,p&15,kind,boxes,r.face,true,rowMajor,false,true);
+          assert.equal(why==='pass',reference==='pass','扫描次序改变了落点资格');
           const attempts=k.probes??={};
           attempts[why]=(attempts[why]||0)+1;
           if(why==='pass'&&hints&&r.index===0&&leads.length<96){
@@ -188,16 +223,21 @@ function run(world,panel=0,hints=false){
       if(r.legacy.some(p=>pass(p,false)))k.basic++;
       const safe=r.legacy.some(p=>pass(p,true));
       if(safe)k.safe++;
-      if(safe||kind!=='OPEN_LIKE'&&r.pads.some(p=>pass(p,true)))k.extended++;
+      if(safe||(kind==='OPEN_LIKE'?nearby(r):r.pads).some(p=>pass(p,true)))k.extended++;
     }
   },selected);
-  return {full,draws:hits.filter(r=>!r.index).length,total,byKind,...(panel?{counterfactualLayouts:panel,stress}:{}),
+  for(const [i,kind] of [byKind,stress].entries()){
+    const rows=i?openLayouts.slice(1):openLayouts.slice(0,1),open=kind.OPEN_LIKE;
+    for(const [name,col] of [['prior','previous'],['admitted','extended'],['tickets','tickets'],['spaced','spaced']])
+      assert.equal(rows.reduce((n,r)=>n+r[name],0),open?.[col]??0,'野外布局汇总不一致');
+  }
+  return {full,openLayouts,draws:hits.filter(r=>!r.index).length,total,byKind,...(panel?{counterfactualLayouts:panel,stress}:{}),
     ...(hints?{leads}:{}),terrainEstimateOnly:true,runtimeAcceptancePassed:false};
 }
-module.exports={unpack,surface,meter,sample,openOpportunity,district,rolls,run};
+module.exports={unpack,surface,meter,sample,openOpportunity,district,rolls,nearby,run};
 if(require.main===module){
   const flags=process.argv.slice(3);
-  assert.ok(process.argv[2]&&flags.every(x=>['--hints','--panel'].includes(x)),
-    'settlement-replay.cjs <closed disposable world folder> [--panel] [--hints]');
-  console.log(JSON.stringify(run(process.argv[2],flags.includes('--panel')?8:0,flags.includes('--hints')),null,2));
+  assert.ok(process.argv[2]&&flags.every(x=>['--hints','--panel','--panel32'].includes(x)),
+    'settlement-replay.cjs <closed disposable world folder> [--panel|--panel32] [--hints]');
+  console.log(JSON.stringify(run(process.argv[2],flags.includes('--panel32')?32:flags.includes('--panel')?8:0,flags.includes('--hints')),null,2));
 }

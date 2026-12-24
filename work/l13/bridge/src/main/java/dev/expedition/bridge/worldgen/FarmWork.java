@@ -27,12 +27,21 @@ public final class FarmWork {
                 ||!(farmer.level() instanceof ServerLevel level)||level.dimension()!=Level.OVERWORLD)return;
         var data=farmer.getPersistentData();
         var mark=data.getCompound(FarmSite.FARM);
-        if(!begin(mark))return;
+        if(!begin(mark)){
+            if(mark.getBoolean("trackStation")&&!mark.contains("stationWorkAt")
+                    &&farmer.getVillagerData().getProfession()==VillagerProfession.FARMER){
+                long work=farmer.getBrain().getMemory(MemoryModuleType.LAST_WORKED_AT_POI).orElse(-1L);
+                if(recent(work,level.getGameTime()))observeWork(level,farmer,data,mark,work);
+            }
+            return;
+        }
         var audit=TowerRouting.audit(level.getServer());
         var site=FarmSite.read(data);
         if(!(audit!=null?audit.routed():TowerRouting.settlements(level))||site==null||!farmer.isAlive()||farmer.isBaby()||farmer.isNoAi()
                 ||farmer.getVillagerData().getProfession()!=VillagerProfession.FARMER
                 ||!site.station().closerThan(farmer.blockPosition(),6))return;
+        boolean routedSite=TowerRouting.settlements(level);
+        if(routedSite)mark.putBoolean("trackStation",true);
         var brain=farmer.getBrain();
         if(brain.hasMemoryValue(MemoryModuleType.JOB_SITE)||brain.hasMemoryValue(MemoryModuleType.POTENTIAL_JOB_SITE)){
             mark.putString("arrival","ASSIGNED");return;
@@ -41,6 +50,17 @@ public final class FarmWork {
         var block=loaded(level,at);
         if(block==null||!block.is(Blocks.COMPOSTER)){
             mark.putString("arrival",block==null?"UNLOADED":"MISSING");return;
+        }
+        // Never displace a resident or reserve on behalf of an unrelated villager.
+        // The older trial retains its exact behavior. Keep the one-shot for the
+        // original trades even when the field branch alone is obstructed.
+        if(routedSite){
+            var route=FarmAccess.inspect(level,site).toJob();
+            mark.putString("firstAccess",route.name());
+            if(route!=FarmAccess.State.CLEAR){
+                mark.putString("arrival",route==FarmAccess.State.UNLOADED?"UNLOADED":"OBSTRUCTED");
+                return;
+            }
         }
         var poi=level.getPoiManager();
         if(poi.take(VillagerProfession.FARMER.heldJobSite(),(type,p)->at.equals(p),at,1).isEmpty()){
@@ -55,6 +75,20 @@ public final class FarmWork {
         }finally{
             if(!bound)poi.release(at);
         }
+    }
+    // LivingTick precedes the villager brain. A past memory from another
+    // workstation or a resident merely walking past cannot prove work here.
+    static boolean recent(long work,long now){return work>=0&&work<=now&&now-work<=1;}
+    private static void observeWork(ServerLevel level,Villager farmer,CompoundTag data,CompoundTag mark,long work){
+        var site=FarmSite.read(data);
+        if(site==null||farmer.isBaby()||!farmer.isAlive()||farmer.isNoAi())return;
+        var pos=site.station();
+        if(!pos.closerToCenterThan(farmer.position(),1.75)
+                ||!farmer.getBrain().getMemory(MemoryModuleType.JOB_SITE).filter(GlobalPos.of(level.dimension(),pos)::equals).isPresent())return;
+        var state=loaded(level,pos);
+        if(state!=null&&state.is(Blocks.COMPOSTER)&&level.getPoiManager().getType(pos)
+                .filter(VillagerProfession.FARMER.heldJobSite()).isPresent()&&level.getPoiManager().getFreeTickets(pos)==0)
+            mark.putLong("stationWorkAt",work);
     }
     public static BlockState loaded(ServerLevel world,BlockPos p){
         var chunk=world.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
