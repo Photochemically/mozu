@@ -24,6 +24,8 @@ final class IslandPlacementRegion extends WorldGenRegion {
     private final boolean voidTerrain;
     private final Consumer<Entity> afterAdded;
     private final Predicate<Entity> entityFilter;
+    private ResidentPlacement residents;
+    void residents(ResidentPlacement value){residents=value;}
     KayraSlices kayraSlices;
     private KayraRun kayra;
     void kayra(KayraRun run){kayra=run;kayraSlices=run.slices;}
@@ -75,6 +77,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
             var decor=state;
             if(!TemplateDecor.place(target,pos,decor,()->target.setBlock(pos,decor,flags,recursion)))return false;
         }else if(!target.setBlock(pos,state,flags,recursion))return false;
+        if(residents!=null)residents.wrote(pos,state);
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,state.getBlock());
         if(supplies!=null && supplies.stock!=null && (state.is(net.minecraft.world.level.block.Blocks.BREWING_STAND)
                 || state.is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST)))supplies.placed(pos);
@@ -87,11 +90,13 @@ final class IslandPlacementRegion extends WorldGenRegion {
     }
     @Override public boolean removeBlock(BlockPos pos,boolean moving) {
         if(!ensureCanWrite(pos) || !target.removeBlock(pos,moving))return false;
+        if(residents!=null)residents.wrote(pos,null);
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,null);
         return true;
     }
     @Override public boolean destroyBlock(BlockPos pos,boolean drops,Entity entity,int recursion) {
         if(!ensureCanWrite(pos) || !target.destroyBlock(pos,drops,entity,recursion))return false;
+        if(residents!=null)residents.wrote(pos,null);
         if(supplies!=null && supplies.materials!=null)supplies.materials.wrote(pos,null);
         return true;
     }
@@ -107,6 +112,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
         if(entityFilter!=null && !entityFilter.test(entity)){entity.discard();return true;}
         if(supplies!=null && supplies.materials!=null && supplies.materials.defer(entity,afterAdded))return true;
         if(!target.addFreshEntity(entity))return false;
+        if(residents!=null)residents.accepted(entity);
         if(afterAdded!=null)afterAdded.accept(entity);
         if(supplies!=null && supplies.materials!=null)supplies.materials.accepted(entity);
         return true;
@@ -133,6 +139,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
         kept.forEach(part -> {
             if(supplies!=null && supplies.materials!=null && supplies.materials.defer(part,afterAdded))return;
             if(!target.addFreshEntity(part))throw new IllegalStateException("Server rejected a template entity");
+            if(residents!=null)residents.accepted(part);
             if(afterAdded!=null)afterAdded.accept(part);
             if(supplies!=null && supplies.materials!=null)supplies.materials.accepted(part);
         });

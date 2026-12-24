@@ -54,6 +54,8 @@ public final class FieldInspection {
             for(var plot:trace.plots())rows.add(inspect(world,trace,plot));
             out.add("sites",rows);
             if(trace.resident()!=null)out.add("career",career(world,trace,portal));
+            if(ResidentTrace.applies(portal.selection()))
+                out.add("residents",ResidentInspection.capture(world,portal));
             return status(out,"OBSERVED");
         }catch(RuntimeException|IOException invalid){
             out.addProperty("errorType",invalid.getClass().getSimpleName());

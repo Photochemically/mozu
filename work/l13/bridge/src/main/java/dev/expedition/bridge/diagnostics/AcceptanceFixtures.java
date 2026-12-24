@@ -204,6 +204,14 @@ public final class AcceptanceFixtures {
                     "瞭望塔与船队 · "+site.target+" · "+door.tier+" 级，核对原笼、驻军、通路及整栋账本"));
         }
         for(String job:FieldEdition.JOBS)result.add(field("small_prairie_house",doors.get(0),job,"field_"+job));
+        // The inn is not in the cherry pool. Freeze the tier-I unstable outcome, without a career annex.
+        result.add(field("merchant_campsite",doors.get(0),"engineer","resident_camp"));
+        result.add(field("monastery",doors.get(0),"machinist","resident_abbey"));
+        var inn=field("greenwood_pub",doors.get(0),FieldEdition.VERSION,"resident_pub");
+        result.add(new Fixture(inn.id(),NaturalEntryPlan.Type.UNSTABLE,inn.choice(),256,"酒馆 I · 不稳定门，核对原居民及其岗位"));
+        result.add(field("merchant_campsite",doors.get(1),FieldEdition.VERSION,"resident_camp_ii"));
+        result.add(field("monastery",doors.get(1),FieldEdition.VERSION,"resident_abbey_ii"));
+        result.add(field("greenwood_pub",doors.get(1),FieldEdition.VERSION,"resident_pub_ii"));
         for(String name:List.of("merchant_campsite","monastery","greenwood_pub","infested_temple","plague_asylum",
                 "ceryneian_hind","shiraz_palace","thornborn_towers"))
             for(var door:doors)if(FieldGarrison.forMap("dungeons_arise:"+name,door.tier)!=null)
@@ -213,7 +221,8 @@ public final class AcceptanceFixtures {
     private static Fixture field(String name,NaturalEntryPlan.Type type,String field,String id){
         var spec=wdaCatalogEntry(id,type,type.tier,name,"").choice().content();
         var choice=new DungeonCatalog.Choice(type.tier,spec,null,field).pin(BUNDLED);
-        String purpose=choice.hasHouse()?"樱花职业房 · "+field:"分区驻军 · "+name+" · "+type.tier+" 级";
+        String purpose=id.startsWith("resident_")?"原居民和岗位 · "+name+" · "+type.tier+" 级":
+                choice.hasHouse()?"樱花职业房 · "+field:"分区驻军 · "+name+" · "+type.tier+" 级";
         return new Fixture(id,type,choice,name.equals("infested_temple")||name.equals("thornborn_towers")?512:256,purpose);
     }
     private static final List<Fixture> SITE_CASES=siteCases();

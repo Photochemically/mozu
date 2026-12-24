@@ -191,6 +191,10 @@ public final class WdaBuildReport {
         }
         identity.add("field",f);
     }
+    public void residents(dev.expedition.bridge.domain.ResidentTrace trace){
+        if(!trace.run().equals(run)||!trace.portal().equals(portal))throw new IllegalArgumentException("Foreign resident trace");
+        identity.add("residents",new Gson().toJsonTree(trace));
+    }
     public void fieldTrace(dev.expedition.bridge.domain.FieldTrace trace,List<String> obstructed,
                            dev.expedition.bridge.domain.GrassSurvey.Window window){
         if(!trace.run().equals(run)||!trace.portal().equals(portal))throw new IllegalArgumentException("Foreign field trace");

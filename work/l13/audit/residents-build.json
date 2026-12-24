@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-24",
+  "base": "fa0839a09cd1fff01ec526024a846a83823e100f",
+  "scope": "WDA native villagers, retained job sites, trade and refill evidence, hostile controls and reload comparison",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151",
+  "tasks": [
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei"
+  ],
+  "java": {
+    "classes": 298,
+    "tests": 1837,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs"
+    ],
+    "tests": 290,
+    "pass": 290,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "jar": {
+    "bytes": 3349748,
+    "sha256": "410cd0089489074e5567a2b8eefec93fdd0d204f853381ad5283cd0aca946fc2"
+  },
+  "offline": {
+    "tradeWeave": [
+      "named",
+      "SRG"
+    ],
+    "sources": {
+      "maps": {
+        "merchant_campsite": {
+          "pools": 4,
+          "templates": 11,
+          "unreferenced": [
+            "dungeons_arise:merchant_campsite/merchant_campsite_tent_4"
+          ],
+          "sites": {
+            "minecraft:bell": 1,
+            "minecraft:brown_bed": 5,
+            "minecraft:crafting_table": 2,
+            "minecraft:damaged_anvil": 1,
+            "minecraft:furnace": 1,
+            "minecraft:light_blue_bed": 2
+          },
+          "populations": {
+            "minecraft:villager": 1
+          },
+          "villagers": {
+            "dungeons_arise:merchant_campsite/merchant_campsite_villager_normal_0": 1
+          },
+          "potential": [],
+          "spawnerTypes": {}
+        },
+        "greenwood_pub": {
+          "pools": 6,
+          "templates": 35,
+          "unreferenced": [
+            "dungeons_arise:greenwood_pub/greenwood_pub_furniture_1",
+            "dungeons_arise:greenwood_pub/greenwood_pub_hallway_1"
+          ],
+          "sites": {
+            "minecraft:cauldron": 2,
+            "minecraft:barrel": 49,
+            "minecraft:smoker": 1,
+            "minecraft:lectern": 2,
+            "minecraft:bell": 1,
+            "minecraft:lime_bed": 3,
+            "minecraft:cyan_bed": 1,
+            "minecraft:light_gray_bed": 1,
+            "minecraft:brewing_stand": 11,
+            "minecraft:water_cauldron": 4
+          },
+          "populations": {
+            "minecraft:villager": 18,
+            "minecraft:item_frame": 2,
+            "minecraft:vindicator": 2
+          },
+          "villagers": {
+            "dungeons_arise:greenwood_pub/greenwood_pub_0": 17,
+            "dungeons_arise:greenwood_pub/greenwood_pub_room_3": 1
+          },
+          "potential": [
+            "-101,-37,-208",
+            "-94,-32,-210",
+            "-110,-38,-206",
+            "-110,-38,-206",
+            "-101,-37,-208"
+          ],
+          "spawnerTypes": {
+            "minecraft:skeleton": 1,
+            "minecraft:zombie": 1
+          }
+        },
+        "monastery": {
+          "pools": 8,
+          "templates": 20,
+          "unreferenced": [],
+          "sites": {
+            "minecraft:barrel": 3,
+            "minecraft:cyan_bed": 5,
+            "minecraft:lectern": 2,
+            "minecraft:brewing_stand": 2,
+            "minecraft:bell": 1
+          },
+          "populations": {
+            "minecraft:villager": 1,
+            "minecraft:iron_golem": 1
+          },
+          "villagers": {
+            "dungeons_arise:monastery/villager_normal_0": 1
+          },
+          "potential": [],
+          "spawnerTypes": {}
+        }
+      },
+      "perDistinctTemplate": true,
+      "runtimeAcceptancePassed": false
+    },
+    "gates": 6,
+    "liveTradingChecked": false
+  },
+  "preflight": {
+    "schema": 1,
+    "pinned": 25,
+    "jei": true,
+    "source": {
+      "wda": 37,
+      "bic": 31,
+      "apotheosis": 4,
+      "graves": 19,
+      "careerHouses": 25,
+      "farmRetained": true
+    },
+    "candidateSha256": "410cd0089489074e5567a2b8eefec93fdd0d204f853381ad5283cd0aca946fc2",
+    "baseMaps": 31,
+    "mixins": 135,
+    "installedMatches": false,
+    "naturalEnabled": false,
+    "worldChecked": true,
+    "activeFilePacks": 1,
+    "height512": true,
+    "tiers15": true,
+    "catalogEnabled": false,
+    "v11": false,
+    "grass": false,
+    "blockers": [
+      "candidate_not_installed",
+      "catalog_closed",
+      "development_world",
+      "missing_grass",
+      "missing_v11",
+      "natural_closed"
+    ],
+    "offlinePrerequisitesMet": false,
+    "runtimeAcceptancePassed": false
+  },
+  "strictExit": 2,
+  "pending": [
+    "Real WDA body placement and occupational memory",
+    "In-pocket activity at original POI, reassignment, stock reset and reload",
+    "Compare actual paired hostile filters in fresh gated cases"
+  ]
+}

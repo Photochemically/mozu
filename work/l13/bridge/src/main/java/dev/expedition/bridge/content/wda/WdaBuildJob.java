@@ -86,6 +86,7 @@ final class WdaBuildJob {
     private long blocks,chunkPlacements,indexedChunks,maxUnitNanos;
 
     private final FieldAnnex annex;
+    private final ResidentPlacement residents;
     private FieldPositions fieldPositions;
     private boolean fieldsComplete;
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan,java.util.UUID run) {
@@ -126,6 +127,7 @@ final class WdaBuildJob {
         budgetConfig=selection.encounter();
         annex=!selection.field().isEmpty() && plan.island().surface()==IslandPlan.Surface.GRASS
                 ?new FieldAnnex(world,portal,plan,supplies==null?null:supplies.fieldAccount(),run):null;
+        residents=annex!=null&&ResidentTrace.applies(selection)?new ResidentPlacement(portal,run):null;
         explicitSites=budgetConfig!=null && spec.encounterSites().configured();
         lateEncounters=plan.plague()!=null || explicitSites || ExternalSiteBatch.candidate(spec) || fieldSquad();
         if(budgetConfig!=null) {
@@ -169,6 +171,7 @@ final class WdaBuildJob {
             }
             filteredEntities++;
             if(replaceHostiles||budgetConfig!=null)replacedSpawns.add(entity.blockPosition().immutable());
+            if(residents!=null)residents.filtered(entity);
             return false;
         };
         water=new IslandCursor(plan.island(),true);
@@ -228,6 +231,7 @@ final class WdaBuildJob {
             fleetChecked=false;
         }
         if(annex!=null)annex.report(report);
+        if(portal.residentTrace()!=null)report.residents(portal.residentTrace());
         if(encounterPlan!=null) {
             report.encounter(budgetConfig,encounterPlan,keptHostiles,encounterPositions,
                     placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false,(a,b)->false) : placedPlan);
@@ -375,6 +379,7 @@ final class WdaBuildJob {
                                 : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
                         keepEntity);
                 region.observeContainers(supplies,lootRepair);
+                region.residents(residents);
                 if(kayra!=null)region.kayra(kayra);
                 if(sky!=null)region.sky(sky);
                 if(aviary!=null)region.aviary(aviary);
@@ -580,6 +585,7 @@ final class WdaBuildJob {
                     if(sky!=null&&!sky.step(true,budgetNanos))return;
                     if(aviary!=null&&!aviary.step(true,budgetNanos))return;
                     if(mining!=null&&!mining.step(true,budgetNanos))return;
+                    if(residents!=null)residents.seal();
                     stage=Stage.CONTENT_READY;
                 }
             }

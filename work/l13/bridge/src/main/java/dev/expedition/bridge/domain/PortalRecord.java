@@ -66,6 +66,13 @@ public final class PortalRecord {
     private String failure;
     private DungeonCatalog.Choice selection;
     private FieldTrace fieldTrace;
+    private ResidentTrace residentTrace;
+    public ResidentTrace residentTrace(){return residentTrace;}
+    public void bindResidentTrace(ResidentTrace trace){
+        if(residentTrace!=null||fieldTrace==null)throw new IllegalStateException("Unexpected WDA resident receipt");
+        trace.validate(this);
+        residentTrace=trace;
+    }
     public FieldTrace fieldTrace(){return fieldTrace;}
     public void bindFieldTrace(FieldTrace trace){
         if(fieldTrace!=null||!(phase==Phase.GENERATING||phase==Phase.READY||phase==Phase.FAILED
@@ -143,7 +150,7 @@ public final class PortalRecord {
         if(destination==null)throw new IllegalStateException("No reservation to reassign; use adminRetry");
         if(pumpkin!=null && pumpkin.state()!=PumpkinTrigger.State.ARMED)
             throw new IllegalStateException("Cannot rearm a committed pumpkin encounter in a new pocket");
-        destination=null;machineOrigin=null;pumpkin=null;fieldTrace=null;exits.clear();internalLinks.clear();protectedBlocks.clear();
+        destination=null;machineOrigin=null;pumpkin=null;fieldTrace=null;residentTrace=null;exits.clear();internalLinks.clear();protectedBlocks.clear();
         generationAttempts=0;failure="";structureId="";phase=Phase.NEW;
     }
     public PumpkinTrigger pumpkin(){return pumpkin;}

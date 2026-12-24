@@ -87,6 +87,7 @@ function inspectCandidate(z){
   for(const name of ['portal/PumpkinRecovery','portal/PumpkinSummons','portal/PumpkinFollowers','worldgen/TowerRouting',
       'domain/ExternalSiteBatch','diagnostics/StateAuditCommands','worldgen/RoutingPair','worldgen/RoutingAudit',
       'content/wda/FieldInspection','domain/FieldTrace','storage/FieldTraceNbt','worldgen/VillageHousing',
+      'content/wda/ResidentInspection','content/wda/ResidentPlacement','domain/ResidentTrace','storage/ResidentTraceNbt',
       'worldgen/FarmInspection','worldgen/FarmSite','worldgen/FarmWork','worldgen/FarmProcessor'])
     ensure(names.has(pkg+name+'.class'),'bridge_class_missing');
   ensure(z.read(pkg+'domain/ExternalSiteBatch.class').includes('external_sites_v11'),'old_catalog');
