@@ -19,7 +19,7 @@ public final class NaturalEntranceFactory {
         return placeCandidate(level,pos,candidate,false);
     }
     public static PortalRecord placeRoof(ServerLevel level,BlockPos pos,NaturalEntryPlan.Candidate candidate) throws IOException {
-        if(!dev.expedition.bridge.worldgen.NaturalEntryConfig.enabled()||
+        if(!dev.expedition.bridge.worldgen.TowerRouting.entries(level)||
                 !dev.expedition.bridge.city.SkylineHooks.active(level)||
                 !candidate.equals(dev.expedition.bridge.city.Skyline.candidate(level.getSeed(),candidate.regionX(),candidate.regionZ(),
                         candidate.x(),candidate.z(),candidate.facing())))

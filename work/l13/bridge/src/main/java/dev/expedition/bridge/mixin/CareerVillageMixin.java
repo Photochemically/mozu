@@ -1,6 +1,5 @@
 package dev.expedition.bridge.mixin;
 
-import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.worldgen.*;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -29,9 +28,19 @@ public abstract class CareerVillageMixin {
         return expedition$careers(pool.getShuffledTemplates(random));
     }
     @Unique private List<StructurePoolElement> expedition$careers(List<StructurePoolElement> shuffled) {
-        if(!DungeonCatalogLoader.current().fields() || !NaturalEntryConfig.enabled())return shuffled;
+        if(!NaturalEntryConfig.enabled() && !TowerRouting.active())return shuffled;
         var server=ServerLifecycleHooks.getCurrentServer();
         if(server==null||server.overworld()==null||server.overworld().getChunkSource().getGenerator()!=chunkGenerator)return shuffled;
-        return shuffled.stream().filter(e->!(e instanceof CareerPiece c && c.expedition$isCareer())).toList();
+        boolean compare=TowerRouting.paired(server);
+        boolean filter=TowerRouting.placing(server)&&TowerRouting.catalog(server).fields();
+        if(!compare&&!filter)return shuffled;
+        int offered=0;
+        for(var piece:shuffled)if(piece instanceof CareerPiece c && c.expedition$isCareer())offered++;
+        if(offered==0)return shuffled;
+        if(compare)TowerRouting.careers(server,offered,filter?offered:0);
+        if(!filter)return shuffled;
+        var copy=new java.util.ArrayList<>(shuffled);
+        copy.removeIf(e->e instanceof CareerPiece c && c.expedition$isCareer());
+        return copy;
     }
 }

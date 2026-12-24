@@ -48,7 +48,7 @@ function pinned(rows){
   return {pinned:pins.length,jei:rows.some(r=>r.file.toLowerCase()===JEI.file),installed};
 }
 const owns=name=>/^data\/(?:born_in_chaos_v1|apotheosis|dungeons_arise|immersiveengineering|dimdoors)\/(?:worldgen\/(?:structure_set|structure|template_pool|processor_list)|structures|loot_tables|tags\/worldgen|dimension_type|dimension)\//.test(name);
-function origins(jars){
+function sourceIndex(jars){
   const starts=new Map(),houses=new Set(),owned=new Set();
   for(const z of jars)for(const name of z.names){
     if(name.endsWith('/')||!owns(name))continue;
@@ -70,6 +70,10 @@ function origins(jars){
   ensure(wda?.size===37&&bic?.size===31&&apo?.size===4&&houses.size===25,'source_count');
   const graves=[...bic].filter(x=>x.startsWith('born_in_chaos_v1:grave')).length;
   ensure(graves===19&&bic.has('born_in_chaos_v1:farm')&&bic.has('born_in_chaos_v1:infernal_pumpkin'),'field_partition');
+  return {wda,bic,apo,graves,houses};
+}
+function origins(jars){
+  const {wda,bic,apo,graves,houses}=sourceIndex(jars);
   return {wda:wda.size,bic:bic.size,apotheosis:apo.size,graves,careerHouses:houses.size,farmRetained:true};
 }
 function inspectCandidate(z){
@@ -81,7 +85,7 @@ function inspectCandidate(z){
   for(const hook of [...mix.mixins,...mix.client])ensure(names.has(prefix+hook+'.class'),'mixin_class_missing');
   const pkg='dev/expedition/bridge/';
   for(const name of ['portal/PumpkinRecovery','portal/PumpkinSummons','portal/PumpkinFollowers','worldgen/TowerRouting',
-      'domain/ExternalSiteBatch','diagnostics/StateAuditCommands'])
+      'domain/ExternalSiteBatch','diagnostics/StateAuditCommands','worldgen/RoutingPair','worldgen/RoutingAudit'])
     ensure(names.has(pkg+name+'.class'),'bridge_class_missing');
   ensure(z.read(pkg+'domain/ExternalSiteBatch.class').includes('external_sites_v11'),'old_catalog');
   const data=z.names.filter(x=>x.startsWith(catalog)&&x.endsWith('.json'));
@@ -205,6 +209,7 @@ function audit(instance,candidate,world){
       if(!active.mods.includes('mod:'+mod))hazards.add('mod_data_missing');
     if(fs.existsSync(path.join(world,'expedition-development-world.json')))hazards.add('development_world');
     if(fs.existsSync(path.join(world,'expedition-tower-routing.json')))hazards.add('trial_marker');
+    if(fs.existsSync(path.join(world,'expedition-routing-pair.json')))hazards.add('comparison_marker');
   }else hazards.add('world_unchecked');
   const {risks,...overlay}=overlays(layers,defaults);
   risks.forEach(x=>hazards.add(x));
@@ -212,7 +217,7 @@ function audit(instance,candidate,world){
     naturalEnabled:enabled,worldChecked:!!world,activeFilePacks:packs,...overlay,blockers:[...hazards].sort(),
     offlinePrerequisitesMet:hazards.size===0,runtimeAcceptancePassed:false};
 }
-module.exports={audit,pinned,origins,inspectCandidate,overlays,natural,worldLayers};
+module.exports={audit,pinned,origins,sourceIndex,inspectCandidate,overlays,natural,worldLayers};
 if(require.main===module){
   const args=process.argv.slice(2);
   function get(key){const i=args.indexOf(key);if(i>=0){ensure(args[i+1]&&!args[i+1].startsWith('--'),'missing_argument');return args[i+1];}}

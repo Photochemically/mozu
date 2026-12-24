@@ -63,7 +63,7 @@ public final class CityRoofs {
         var s=inbox.take(chunk);
         if(s==null||!SkylineHooks.active(level))return;
         RECENT.computeIfAbsent(server,k->new Recent()).add(level.getSeed(),s);
-        if(!NaturalEntryConfig.enabled())return; // diagnostic geometry only, never replay on enable
+        if(!dev.expedition.bridge.worldgen.TowerRouting.entries(level))return; // diagnostic geometry only, never replay on enable
         var data=ExpeditionSavedData.get(server);
         var id=s.id(level.getSeed());
         if(!data.naturalAttempted(id)&&data.get(id)==null)data.roofs().add(s);
@@ -96,7 +96,7 @@ public final class CityRoofs {
      * performs its permission and development-world checks before calling. */
     public record Trial(NaturalEntryPlan.Candidate proposal,BlockPos pos) {}
     public static Trial trial(ServerLevel level,BlockPos feet) {
-        if(NaturalEntryConfig.enabled()||!SkylineHooks.active(level))
+        if(dev.expedition.bridge.worldgen.TowerRouting.placing(level.getServer())||!SkylineHooks.active(level))
             throw new IllegalStateException("需要独立的 mozu_survival 主世界，并保持自然入口关闭");
         var data=ExpeditionSavedData.get(level.getServer());
         var rows=RECENT.get(level.getServer());
@@ -122,7 +122,7 @@ public final class CityRoofs {
     public static void tick(ServerLevel level,ExpeditionSavedData data) {
         var book=data.roofs();
         book.resume(level.getGameTime());
-        if(book.ready()==0||!DungeonCatalogLoader.current().enabled()||!SkylineHooks.active(level))return;
+        if(book.ready()==0||!dev.expedition.bridge.worldgen.TowerRouting.catalog(level.getServer()).enabled()||!SkylineHooks.active(level))return;
         var s=book.poll();
         var id=s.id(level.getSeed());
         if(data.get(id)!=null||data.naturalAttempted(id)){book.finish(s);return;}

@@ -7,6 +7,7 @@ import dev.expedition.bridge.content.wda.TowerPreflight;
 import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.diagnostics.AcceptanceFixtures;
 import dev.expedition.bridge.domain.TowerRoutes;
+import dev.expedition.bridge.domain.DungeonCatalog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -24,11 +25,19 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Server-specific opt-in. Unarmed, invalid or changed resources leave natural generation untouched. */
 public final class TowerRouting {
     private TowerRouting(){}
-    private record Session(ResourceManager resources,TowerTrial trial){}
+    private record Session(ResourceManager resources,TowerTrial trial,DungeonCatalog baseline,RoutingAudit audit){}
     private static final Map<MinecraftServer,Session> sessions=new ConcurrentHashMap<>();
 
     static void starting(MinecraftServer server) {
         stopped(server);
+        RoutingPair pair;
+        try {
+            var options=server.getWorldData().worldGenOptions();
+            pair=RoutingPair.read(server.getWorldPath(LevelResource.ROOT),options.seed(),
+                    options.generateStructures(),NaturalEntryConfig.enabled());
+        }catch(IOException|RuntimeException bad){
+            throw new IllegalStateException("Invalid isolated routing comparison. Refusing to mix world modes",bad);
+        }
         TowerTrial.Mode mode;
         try {
             mode=TowerTrial.read(server.getWorldPath(LevelResource.ROOT));
@@ -44,6 +53,11 @@ public final class TowerRouting {
                     DungeonCatalogLoader.current().routesHounds()?TowerTrial.Mode.CATALOG_V3:
                     DungeonCatalogLoader.current().routesTrappedTowers()?TowerTrial.Mode.CATALOG_V2:TowerTrial.Mode.CATALOG;
         }
+        RoutingAudit audit=null;
+        if(pair!=null){
+            mode=pair.routed()?TowerTrial.Mode.REDIRECT_SITES:TowerTrial.Mode.OBSERVE_SITES;
+            audit=new RoutingAudit(pair,DungeonCatalogLoader.comparison(server),NaturalEntryConfig.policy());
+        }
         if(mode==null)return;
         var ready=EnumSet.noneOf(TowerRoutes.class);
         var pocket=server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(ModDimensions.DUNGEON.location());
@@ -56,12 +70,13 @@ public final class TowerRouting {
                 TowerPreflight.verify(server,route);
                 ready.add(route);
             } catch(IOException|RuntimeException incompatible) {
-                if(mode.production())
+                if(mode.production() || pair!=null)
                     throw new IllegalStateException("Cannot enable unverified external site "+route,incompatible);
                 ExpeditionBridge.LOGGER.warn("Retaining natural starts for {}: {}",route,incompatible.toString());
             }
         }
-        sessions.put(server,new Session(server.getResourceManager(),new TowerTrial(mode,ready)));
+        sessions.put(server,new Session(server.getResourceManager(),new TowerTrial(mode,ready,pair!=null),
+                DungeonCatalogLoader.current(),audit));
         ExpeditionBridge.LOGGER.info("Overworld tower trial {}, verified pocket routes {}",mode,ready);
     }
 
@@ -71,6 +86,7 @@ public final class TowerRouting {
         var session=sessions.get(server);
         if(session==null)return null;
         if(session.resources()!=server.getResourceManager()
+                || session.audit()!=null && (session.baseline()!=DungeonCatalogLoader.current() || NaturalEntryConfig.enabled())
                 || session.trial().catalog() && (!DungeonCatalogLoader.current().routesExternalSites()
                 || session.trial().trappedCatalog()!=DungeonCatalogLoader.current().routesTrappedTowers()
                 || session.trial().houndCatalog()!=DungeonCatalogLoader.current().routesHounds()
@@ -81,6 +97,36 @@ public final class TowerRouting {
     }
 
     public static boolean active(){return !sessions.isEmpty();}
+
+    static RoutingAudit audit(MinecraftServer server){
+        var session=sessions.get(server);
+        if(session==null || session.audit()==null)return null;
+        var active=trial(server);
+        if(active!=session.trial() || active.expired())return null;
+        return session.audit();
+    }
+    public static boolean paired(MinecraftServer server){
+        var s=sessions.get(server);
+        return s!=null && s.audit()!=null;
+    }
+    public static boolean placing(MinecraftServer server){
+        if(!paired(server))return NaturalEntryConfig.enabled();
+        var a=audit(server);
+        return a!=null && a.routed();
+    }
+    public static boolean entries(ServerLevel level){
+        var server=level.getServer();
+        return (!paired(server)||level.dimension()==Level.OVERWORLD) && placing(server);
+    }
+    public static DungeonCatalog catalog(MinecraftServer server){
+        if(!paired(server))return DungeonCatalogLoader.current();
+        var a=audit(server);
+        return a!=null && a.routed()?a.catalog():DungeonCatalog.disabled();
+    }
+    public static void careers(MinecraftServer server,int offered,int removed){
+        var a=audit(server);
+        if(a!=null)a.careers(offered,removed);
+    }
 
     public static void observeWda(ServerLevel level,ResourceLocation id,ChunkPos chunk,boolean consumed,boolean fields) {
         if(level.dimension()!=Level.OVERWORLD || !"dungeons_arise".equals(id.getNamespace()))return;
@@ -118,6 +164,8 @@ public final class TowerRouting {
         var out=trial.snapshot();
         if(viewer.dimension()!=Level.OVERWORLD)return out;
         var here=new ChunkPos(position);
+        var audit=audit(viewer.getServer());
+        if(audit!=null)out.add("comparison",audit.snapshot(viewer,here));
         var probe=new JsonObject();
         probe.addProperty("chunkX",here.x);
         probe.addProperty("chunkZ",here.z);
@@ -127,7 +175,7 @@ public final class TowerRouting {
         probe.addProperty("loaded",local!=null);
         if(local==null)return out;
         var registry=viewer.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        for(var category:List.of("sources","wda"))if(out.has(category))for(var entry:out.getAsJsonObject(category).entrySet()) {
+        for(var category:List.of("sources","wda","fieldSites"))if(out.has(category))for(var entry:out.getAsJsonObject(category).entrySet()) {
             var structure=registry.get(ResourceLocation.parse(entry.getKey()));
             if(structure==null)continue; // missing registry evidence is not an empty index
             var row=entry.getValue().getAsJsonObject();

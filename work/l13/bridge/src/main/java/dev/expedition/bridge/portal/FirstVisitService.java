@@ -30,7 +30,8 @@ public final class FirstVisitService {
             message(player,"这处空间生成失败，已停止等待并保留现场。请联系管理员；不会自动重建。");return false;
         }
         if(portal.phase()!=PortalRecord.Phase.NEW && portal.phase()!=PortalRecord.Phase.GENERATING && portal.phase()!=PortalRecord.Phase.READY)return false;
-        if(portal.phase()==PortalRecord.Phase.NEW && portal.selection()==null && !DungeonCatalogLoader.current().enabled()) {
+        var catalog=dev.expedition.bridge.worldgen.TowerRouting.catalog(server);
+        if(portal.phase()==PortalRecord.Phase.NEW && portal.selection()==null && !catalog.enabled()) {
             message(player,"这扇探索门尚未开放。");return false;
         }
         try {
@@ -41,7 +42,7 @@ public final class FirstVisitService {
             if(portal.phase()==PortalRecord.Phase.READY)return ManagedTransit.enterResolved(player,portal,operation);
             if(portal.phase()==PortalRecord.Phase.NEW) {
                 if(portal.selection()==null) {
-                    portal.selectContent(DungeonCatalogLoader.current().select(portal));
+                    portal.selectContent(catalog.select(portal));
                     data.setDirty();PortalCheckpoint.write(server,data);
                 }
                 if(active.containsKey(server) || WdaBuildQueue.INSTANCE.busy(server)) {

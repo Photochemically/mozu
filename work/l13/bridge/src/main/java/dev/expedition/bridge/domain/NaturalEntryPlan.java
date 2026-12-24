@@ -114,6 +114,29 @@ public final class NaturalEntryPlan {
             }
         return true;
     }
+    /** A failed surface probe may move once, never into another chunk or into a neighbour's possible move. */
+    public List<Candidate> surfaceOptions(Candidate base){
+        if(!dimension.equals(SourceDimensions.OVERWORLD)||!dimension.equals(base.dimension())||
+                !region(base.regionX(),base.regionZ()).contains(base))throw new IllegalArgumentException("Foreign surface draw");
+        if(!survivesSpacing(base))return List.of();
+        var options=new ArrayList<Candidate>();
+        options.add(base);
+        int radius=3,margin=policy.minDistance()+radius;
+        int reach=(margin+policy.regionChunks()*16-1)/(policy.regionChunks()*16);
+        for(int i=0;i<4;i++){
+            int side=(base.facing()+i)&3;
+            int x=base.x()+(side==1?radius:side==3?-radius:0);
+            int z=base.z()+(side==2?radius:side==0?-radius:0);
+            if((x>>4)!=base.chunkX()||(z>>4)!=base.chunkZ()||(x&15)<2||(x&15)>13||(z&15)<2||(z&15)>13)continue;
+            boolean clear=true;
+            for(int dx=-reach;clear&&dx<=reach;dx++)for(int dz=-reach;clear&&dz<=reach;dz++)
+                for(var other:region(base.regionX()+dx,base.regionZ()+dz))
+                    if(!other.id().equals(base.id())&&tooClose(x,z,other.x(),other.z(),margin)){clear=false;break;}
+            if(clear)options.add(new Candidate(base.regionX(),base.regionZ(),base.slot(),x,z,base.priority(),
+                    base.contentSeed(),base.type(),base.facing(),base.id(),dimension,base.door()));
+        }
+        return List.copyOf(options);
+    }
     private static boolean precedes(Candidate a,Candidate b) {
         int compare=Long.compareUnsigned(a.priority(),b.priority());
         if(compare!=0)return compare<0;

@@ -22,13 +22,14 @@ public abstract class NaturalStructureMixin {
     private void expedition$replaceNaturalStarts(StructureSet.StructureSelectionEntry entry,StructureManager manager,
             RegistryAccess registries,RandomState random,StructureTemplateManager templates,long seed,ChunkAccess chunk,
             ChunkPos pos,SectionPos section,CallbackInfoReturnable<Boolean> result) {
-        if(!NaturalEntryConfig.enabled())return;
+        if(!NaturalEntryConfig.enabled() && !TowerRouting.active())return;
         var level=expedition$generationLevel(manager);
         var key=entry.structure().unwrapKey();
-        if(level!=null && key.isPresent()) {
+        if(level!=null && key.isPresent() && TowerRouting.entries(level)) {
             var id=key.get().location();
             var dimension=level.dimension().location().toString();
-            if(DungeonCatalogLoader.current().fields() && dev.expedition.bridge.domain.FieldTemplates.grave(
+            // The pair measures valid graves at the write site. Legacy production rules stay unchanged.
+            if(!TowerRouting.paired(level.getServer()) && DungeonCatalogLoader.current().fields() && dev.expedition.bridge.domain.FieldTemplates.grave(
                     dimension,id.getNamespace(),id.getPath())) {
                 result.setReturnValue(false);
                 return;
@@ -57,7 +58,8 @@ public abstract class NaturalStructureMixin {
         // Only consume a *valid*, catalogued overworld WDA draw, without installing a start.
         var dimension=level.dimension().location().toString();
         if(NaturalGenerationRules.deferred(dimension,id.getNamespace())) {
-            var catalog=DungeonCatalogLoader.current();
+            natural=TowerRouting.entries(level);
+            var catalog=TowerRouting.catalog(level.getServer());
             boolean consumed=NaturalGenerationRules.consumeValidDraw(natural,dimension,id.getNamespace(),id.getPath(),catalog);
             if(consumed)result.setReturnValue(true);
             if(TowerRouting.active())TowerRouting.observeWda(level,id,pos,consumed,natural&&catalog.fields());

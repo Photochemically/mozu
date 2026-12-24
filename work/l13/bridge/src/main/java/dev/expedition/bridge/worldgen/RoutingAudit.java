@@ -1,0 +1,132 @@
+package dev.expedition.bridge.worldgen;
+
+import com.google.gson.*;
+import dev.expedition.bridge.city.SkylineHooks;
+import dev.expedition.bridge.domain.*;
+import dev.expedition.bridge.portal.EntranceInspection;
+import dev.expedition.bridge.storage.ExpeditionSavedData;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+
+/** Session-only evidence for an isolated pair. No chunk, player or block entity references retained. */
+final class RoutingAudit {
+    static final int HISTORY=8192,RADIUS=8;
+    private final RoutingPair pair;
+    private final DungeonCatalog catalog;
+    private final NaturalEntryPlan.Policy policy;
+    private final LinkedHashSet<Long> fresh=new LinkedHashSet<>();
+    private final LinkedHashMap<UUID,String> decisions=new LinkedHashMap<>();
+    private long offered,removed;
+    private final UUID session=UUID.randomUUID();
+
+    RoutingAudit(RoutingPair pair,DungeonCatalog catalog,NaturalEntryPlan.Policy policy){
+        this.pair=pair;this.catalog=catalog;this.policy=policy;
+    }
+    DungeonCatalog catalog(){return catalog;}
+    boolean routed(){return pair.routed();}
+    synchronized void careers(int candidates,int filtered){
+        if(candidates<0||filtered!=(routed()?candidates:0))throw new IllegalArgumentException("Invalid career filter");
+        offered+=candidates;removed+=filtered;
+    }
+    synchronized void fresh(long chunk){
+        fresh.add(chunk);
+        if(fresh.size()>HISTORY)fresh.remove(fresh.iterator().next());
+    }
+    synchronized boolean recent(long chunk){return fresh.contains(chunk);}
+    void note(NaturalEntryPlan.Candidate candidate,String reason){
+        decisions.put(candidate.id(),reason);
+        if(decisions.size()>1024)decisions.remove(decisions.keySet().iterator().next());
+    }
+
+    static JsonObject proposal(DungeonCatalog catalog,NaturalEntryPlan plan,NaturalEntryPlan.Candidate c,PortalRecord record){
+        var row=new JsonObject();
+        row.addProperty("id",c.id().toString());
+        row.addProperty("x",c.x());row.addProperty("z",c.z());
+        row.addProperty("door",c.type().name());
+        var options=plan.surfaceOptions(c);
+        row.addProperty("spaced",!options.isEmpty());
+        row.addProperty("alternates",Math.max(0,options.size()-1));
+        var type=c.type();
+        int tier=type.naturalTier(c.contentSeed());
+        if(type.kind!=PortalKind.GOLD){
+            var choice=catalog.select(type.kind,tier,c.contentSeed());
+            row.addProperty("predictedTier",choice.tier());
+            row.addProperty("predictedMap",choice.content().target());
+            if(choice.hasHouse())row.addProperty("job",choice.field());
+        }
+        if(record!=null){
+            var at=record.entrance();
+            boolean match=record.id().equals(c.id()) && record.door()==type && c.dimension().equals(at.dimension())
+                    && record.tier()==tier && c.contentSeed()==record.seed()
+                    && options.stream().anyMatch(o->o.x()==at.x()&&o.z()==at.z());
+            if(record.selection()!=null){
+                var choice=record.selection();
+                match&=type.kind!=PortalKind.GOLD && choice.tier()==row.get("predictedTier").getAsInt()
+                        && choice.content().target().equals(row.get("predictedMap").getAsString())
+                        && choice.hasHouse()==row.has("job") && (!choice.hasHouse()||choice.field().equals(row.get("job").getAsString()));
+            }
+            row.addProperty("matches",match);
+            row.addProperty("placedX",at.x());row.addProperty("placedY",at.y());row.addProperty("placedZ",at.z());
+            row.addProperty("phase",record.phase().name());
+        }
+        return row;
+    }
+
+    JsonObject snapshot(ServerLevel level,ChunkPos center){
+        var out=new JsonObject();
+        out.addProperty("schema",1);out.addProperty("session",session.toString());
+        out.addProperty("pair",pair.id().toString());out.addProperty("side",routed()?"routed":"control");
+        out.addProperty("seedGroup",UUID.nameUUIDFromBytes(("city-layout/"+level.getSeed()).getBytes(StandardCharsets.UTF_8)).toString());
+        out.addProperty("cityPreset",SkylineHooks.active(level));
+        out.addProperty("centerX",center.x);out.addProperty("centerZ",center.z);out.addProperty("radius",RADIUS);
+        out.addProperty("maps",catalog.entries().size());
+        synchronized(this){
+            out.addProperty("careerOffers",offered);out.addProperty("careerFiltered",removed);
+        }
+        var data=ExpeditionSavedData.get(level.getServer());
+        var pinned=data.naturalPolicy();
+        var plan=new NaturalEntryPlan(level.getSeed(),pinned==null?policy:pinned);
+        out.add("policy",new Gson().toJsonTree(plan.policy()));
+        var samples=new JsonArray();
+        var registry=level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        for(int x=center.x-RADIUS;x<=center.x+RADIUS;x++)for(int z=center.z-RADIUS;z<=center.z+RADIUS;z++){
+            var chunk=level.getChunkSource().getChunkNow(x,z);
+            if(chunk==null)continue;
+            var item=new JsonObject();
+            item.addProperty("x",x);item.addProperty("z",z);
+            long key=ChunkPos.asLong(x,z);
+            item.addProperty("fresh",recent(key));
+            var starts=new JsonArray();
+            int careers=0;
+            for(var entry:chunk.getAllStarts().entrySet()){
+                var start=entry.getValue();
+                if(!start.isValid()||!chunk.getPos().equals(start.getChunkPos()))continue;
+                var id=registry.getKey(entry.getKey());
+                if(id==null)continue;
+                starts.add(id.toString());
+                if(id.getNamespace().equals("minecraft")&&id.getPath().startsWith("village_"))
+                    for(var piece:start.getPieces())if(piece instanceof PoolElementStructurePiece part
+                            && part.getElement() instanceof CareerPiece career && career.expedition$isCareer())careers++;
+            }
+            item.add("starts",starts);
+            item.addProperty("careerPieces",careers);
+            var slots=new JsonArray();
+            for(var c:plan.chunk(x,z)){
+                var record=data.get(c.id());
+                var row=proposal(catalog,plan,c,record);
+                row.addProperty("attempted",data.naturalAttempted(c.id()));
+                row.addProperty("pendingChunk",data.naturalPending(c.dimension(),key));
+                row.addProperty("decision",decisions.getOrDefault(c.id(),"UNOBSERVED"));
+                if(record!=null)row.addProperty("physical",EntranceInspection.inspect(level,record).state().name());
+                slots.add(row);
+            }
+            item.add("slots",slots);samples.add(item);
+        }
+        out.add("chunks",samples);
+        return out;
+    }
+}

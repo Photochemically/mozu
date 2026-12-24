@@ -2,7 +2,7 @@ package dev.expedition.bridge.city;
 
 import dev.expedition.bridge.content.wda.CityFootprint;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
-import dev.expedition.bridge.worldgen.NaturalEntryConfig;
+import dev.expedition.bridge.worldgen.TowerRouting;
 import net.minecraft.server.level.ServerLevel;
 import java.util.*;
 
@@ -16,7 +16,7 @@ record SkylineReport(int version,String profile,boolean enabled,CityTiming.Sampl
             var server=level.getServer();var players=server.getPlayerList();
             var group=UUID.nameUUIDFromBytes(("city-layout/"+level.getSeed()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             return new Run(CityRoofs.session(server),group,level.getGameTime(),x,z,players.getViewDistance(),
-                    players.getSimulationDistance(),NaturalEntryConfig.enabled(),players.getPlayerCount());
+                    players.getSimulationDistance(),TowerRouting.entries(level),players.getPlayerCount());
         }
     }
     record Geometry(int rootX,int rootZ,int width,int depth,int ground,int floors,Integer ruinY) {
@@ -33,7 +33,7 @@ record SkylineReport(int version,String profile,boolean enabled,CityTiming.Sampl
         var existing=data.get(p.id());
         var pending=data.roofs().get(s.chunk());
         var state=existing!=null?existing.phase().name():data.naturalAttempted(p.id())?"ATTEMPTED":
-                !NaturalEntryConfig.enabled()?"PREVIEW":pending==null?"UNTRACKED":pending.state().name();
+                !TowerRouting.entries(level)?"PREVIEW":pending==null?"UNTRACKED":pending.state().name();
         var site=existing==null?null:existing.entrance();
         return new Tower(s.x()*16+8,s.z()*16+8,s.roof(),s.floors(),r.id(),p.type().name(),state,
                 site==null?null:site.x(),site==null?null:site.y(),site==null?null:site.z());
@@ -41,7 +41,7 @@ record SkylineReport(int version,String profile,boolean enabled,CityTiming.Sampl
     static SkylineReport inspect(ServerLevel level,int x,int z) {
         var profile=SkylineHooks.selected(level);
         boolean active=Skyline.NAME.equals(profile);
-        boolean enabled=active&&NaturalEntryConfig.enabled();
+        boolean enabled=active&&TowerRouting.entries(level);
         var data=ExpeditionSavedData.get(level.getServer());
         var recent=CityRoofs.recent(level.getServer()).stream().map(s->tower(level,data,s)).toList();
         var sample=CityFootprint.survey(level,x,z);

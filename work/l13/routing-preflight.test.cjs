@@ -28,6 +28,8 @@ test('real structure sets cover 72 origins with a retained farm, 19 graves and 2
     assert.equal(z.sha256,p.sha256.toLowerCase());return z;
   });
   assert.deepEqual(origins(jars),{wda:37,bic:31,apotheosis:4,graves:19,careerHouses:25,farmRetained:true});
+  const {wda,bic,apo}=require('./routing-preflight.cjs').sourceIndex(jars);
+  assert.deepEqual([...wda,...bic,...apo].sort(),require('./routing-sources.json'));
   assert.throws(()=>origins([...jars,jars[0]]),/duplicate_original_resource/);
   assert.throws(()=>origins(jars.slice(1)),/source_count/);
 });

@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-24 [新世界分流对照](PROGRESS.md#routing-pair-20261224)已做离线验证。下次按[准备与判读](work/l13/ROUTING_PAIR.md)使用两个全新同种子世界。旧七图保存现场，正式目录与自然入口保持关闭。
+
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。
 
 2026-12-23 [七图实机与集中修复](PROGRESS.md#seven-field-20261223)已收尾。六图能返回，鸟舍生成失败。修复版只做了离线回归。下轮按[复查清单](work/l13/SEVEN_FIELD.md#recheck)共用一次读档。开发接力见 [NEXT_TASK](NEXT_TASK.md)。

@@ -88,11 +88,24 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         var candidate=new DungeonCatalog(enabled,entries,weights,roster,ExclusivePools.read(root),mechanics,
                 expand?root.get("external_site_batch").getAsString():null,
                 root.has("field_edition")?root.get("field_edition").getAsString():"");
+        validateSites(candidate,manager,net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer(),expand);
+        if(dev.expedition.bridge.worldgen.NaturalEntryConfig.enabled() && (!enabled || !candidate.hasExclusivePools()))
+            throw new IllegalArgumentException("Natural entrances require an enabled catalog and both exclusive pools");
+        current=candidate;
+        ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,candidate.entries().size(),candidate.respawnRoster().pocketByTier().size());
+    }
+    public static DungeonCatalog comparison(net.minecraft.server.MinecraftServer server){
+        var candidate=current.comparisonCopy();
+        validateSites(candidate,server.getResourceManager(),server,true);
+        return candidate;
+    }
+    private static void validateSites(DungeonCatalog candidate,ResourceManager manager,net.minecraft.server.MinecraftServer server,boolean expand){
+        var mechanics=candidate.mechanics();
         if(candidate.fields())dev.expedition.bridge.content.wda.FieldResources.validate(manager);
         if(candidate.includesWda(KayraSite.TARGET)){
             if(!candidate.fields()||manager.getResource(ResourceLocation.parse("expedition_bridge:expedition_tech/tiers.json")).isEmpty())
                 throw new IllegalArgumentException("Keep catalog requires grass_v1 and the tier settlement pack");
-            requireKeepHeight(candidate,net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
+            requireKeepHeight(candidate,server);
             dev.expedition.bridge.content.wda.KayraLayout.validate(manager);
         }
         for(var ship:SkySite.values())if(candidate.includesWda(ship.target))
@@ -118,10 +131,6 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
                 validateBudgetEntities(config);
                 validateBudgetMechanics(config,mechanics);
             }
-        if(dev.expedition.bridge.worldgen.NaturalEntryConfig.enabled() && (!enabled || !candidate.hasExclusivePools()))
-            throw new IllegalArgumentException("Natural entrances require an enabled catalog and both exclusive pools");
-        current=candidate;
-        ExpeditionBridge.LOGGER.info("Exploration catalog: enabled={}, entries={}, roster tiers={}; existing instance selections retained",enabled,candidate.entries().size(),candidate.respawnRoster().pocketByTier().size());
     }
     public static void validateBudgetEntities(EncounterBudget.Config budget) {
         EncounterPolicy.validateBudget(budget);

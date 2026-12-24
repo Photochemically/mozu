@@ -6,7 +6,6 @@ import dev.expedition.bridge.city.RoofPriority;
 import dev.expedition.bridge.city.SkylineHooks;
 import dev.expedition.bridge.city.Skyline;
 import dev.expedition.bridge.content.wda.CityFootprint;
-import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.domain.*;
 import dev.expedition.bridge.portal.NaturalEntranceFactory;
 import dev.expedition.bridge.storage.*;
@@ -41,13 +40,19 @@ public final class NaturalEntryEvents {
     @SubscribeEvent public void starting(ServerAboutToStartEvent event) {
         TowerRouting.starting(event.getServer());
         CityRoofs.starting(event.getServer());
-        if(!NaturalEntryConfig.enabled())return;
+        if(!TowerRouting.placing(event.getServer()))return;
         NaturalEntryConfig.policy();NaturalEntranceFactory.validateBlocks();
-        if(!DungeonCatalogLoader.current().enabled() || !DungeonCatalogLoader.current().hasExclusivePools())throw new IllegalStateException("Natural entrances require a complete enabled dungeon catalog with ember and echo pools; refusing a partially enabled world");
+        var catalog=TowerRouting.catalog(event.getServer());
+        if(!catalog.enabled() || !catalog.hasExclusivePools())throw new IllegalStateException("Natural entrances require a complete enabled dungeon catalog with ember and echo pools; refusing a partially enabled world");
     }
     @SubscribeEvent public void loaded(ChunkEvent.Load event) {
-        if(!NaturalEntryConfig.enabled() || !(event.getLevel() instanceof ServerLevel level)
+        if(!(event.getLevel() instanceof ServerLevel level)
                 || !(event.getChunk() instanceof LevelChunk chunk))return;
+        if(level.dimension()==Level.OVERWORLD && event.isNewChunk()){
+            var audit=TowerRouting.audit(level.getServer());
+            if(audit!=null)audit.fresh(chunk.getPos().toLong());
+        }
+        if(!TowerRouting.entries(level))return;
         var dimension=level.dimension().location().toString();
         if(!SourceDimensions.isManagedEntrance(dimension))return;
         // Forge warns that chunks may not be FULL here. No world queries, SavedData access, writes or chunk references retained.
@@ -56,15 +61,16 @@ public final class NaturalEntryEvents {
                 .add(new Observed(chunk.getPos().toLong(),event.isNewChunk()));
     }
     @SubscribeEvent public void unload(ChunkEvent.Unload event) {
-        if(!NaturalEntryConfig.enabled()||!(event.getLevel() instanceof ServerLevel level)
+        if(!(event.getLevel() instanceof ServerLevel level)||!TowerRouting.entries(level)
                 ||level.dimension()!=Level.OVERWORLD||!level.getServer().isSameThread())return;
         var priority=priorities.get(level.getServer());
         if(priority!=null)priority.forget(event.getChunk().getPos().toLong());
     }
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event) {
-        if(event.phase!=TickEvent.Phase.END || !NaturalEntryConfig.enabled())return;
+        if(event.phase!=TickEvent.Phase.END || !TowerRouting.placing(event.getServer()))return;
         var server=event.getServer();
         for(var dimension:DIMENSIONS) {
+            if(TowerRouting.paired(server)&&!dimension.equals(SourceDimensions.OVERWORLD))continue;
             if(!process(server,dimension))return;
         }
     }
@@ -132,17 +138,23 @@ public final class NaturalEntryEvents {
             return true;
         }
         try {
-            if(!DungeonCatalogLoader.current().enabled()){
+            var catalog=TowerRouting.catalog(server);
+            if(!catalog.enabled()){
                 if(overworld)priority.retries().cancel(key);
                 return true; // Keep pending metadata for a later load; never select an alternative pool.
             }
             boolean deferred=false;
             dev.expedition.bridge.city.CityPlan.Sample sample=null;
+            var audit=TowerRouting.audit(server);
             for(var candidate:plan.chunk(chunk.getPos().x,chunk.getPos().z)) {
                 if(data.naturalAttempted(candidate.id()))continue;
                 // A deterministic layout loser cannot become valid on a later
                 // load. Avoid waiting for distant chunks or looking up LC data.
-                if(city&&!plan.survivesSpacing(candidate)){data.recordNaturalAttempt(candidate.id());continue;}
+                if(!plan.survivesSpacing(candidate)){
+                    data.recordNaturalAttempt(candidate.id());
+                    if(audit!=null)audit.note(candidate,"SPACING");
+                    continue;
+                }
                 if(!NaturalEntranceSite.probeReady(dimension,candidate.x(),candidate.z(),
                         (x,z)->level.getChunkSource().getChunkNow(x,z)!=null)) {
                     deferred=true;
@@ -152,19 +164,56 @@ public final class NaturalEntryEvents {
                     // A normal surface roll must never put a second entrance on
                     // a roof, or award one to a shorter or ruined building.
                     if(sample==null)sample=CityFootprint.survey(level,candidate.chunkX(),candidate.chunkZ());
-                    if(sample.column()==null){deferred=true;continue;}
-                    if(!Skyline.ordinarySite(sample)){data.recordNaturalAttempt(candidate.id());continue;}
+                    if(sample.column()==null){deferred=true;if(audit!=null)audit.note(candidate,"WAIT_CITY");continue;}
+                    if(!Skyline.ordinarySite(sample)){
+                        data.recordNaturalAttempt(candidate.id());
+                        if(audit!=null)audit.note(candidate,"CITY");
+                        continue;
+                    }
                     data.roofCoverage().watch(key,policy.minDistance());
                     var result=priority.check(candidate.x(),candidate.z(),policy.minDistance(),data.roofs(),data.roofCoverage()::seen);
-                    if(result==RoofPriority.Result.WAIT){deferred=true;continue;}
-                    if(result==RoofPriority.Result.RESERVED){data.recordNaturalAttempt(candidate.id());continue;}
+                    if(result==RoofPriority.Result.WAIT){deferred=true;if(audit!=null)audit.note(candidate,"WAIT_ROOF");continue;}
+                    if(result==RoofPriority.Result.RESERVED){
+                        data.recordNaturalAttempt(candidate.id());
+                        if(audit!=null)audit.note(candidate,"ROOF");
+                        continue;
+                    }
                 }
-                data.recordNaturalAttempt(candidate.id());PortalCheckpoint.write(server,data);
-                if(!city&&!plan.survivesSpacing(candidate))continue;
                 boolean nearby=data.nearby(dimension,candidate.x(),candidate.z(),policy.minDistance());
-                if(nearby)continue; // Includes closed/failed entrances; closing does not open a refill slot.
-                var site=NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension);if(site.isEmpty())continue;
-                NaturalEntranceFactory.place(level,site.get(),candidate);
+                if(nearby){
+                    data.recordNaturalAttempt(candidate.id());
+                    PortalCheckpoint.write(server,data);
+                    if(audit!=null)audit.note(candidate,"NEARBY");
+                    continue;
+                }
+                // One slot and content seed, even on uneven ground. Never work around an existing door,
+                // protected structure or roof. Additional probes are restricted to the new overworld catalog.
+                var chosen=candidate;
+                var site=NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension);
+                boolean waiting=false;
+                if(site.isEmpty() && overworld && catalog.routesPumpkin() && chunk.getAllReferences().isEmpty()){
+                    for(var alternative:plan.surfaceOptions(candidate)){
+                        if(alternative==candidate || data.nearby(dimension,alternative.x(),alternative.z(),policy.minDistance()))continue;
+                        var spot=NaturalEntranceSite.findForDimension(level,alternative.x(),alternative.z(),dimension);
+                        if(spot.isEmpty())continue;
+                        if(city){
+                            var clearance=priority.check(alternative.x(),alternative.z(),policy.minDistance(),data.roofs(),data.roofCoverage()::seen);
+                            if(clearance==RoofPriority.Result.WAIT){waiting=true;break;}
+                            if(clearance!=RoofPriority.Result.CLEAR)continue;
+                        }
+                        site=spot;chosen=alternative;break;
+                    }
+                }
+                if(waiting){deferred=true;if(audit!=null)audit.note(candidate,"WAIT_ROOF");continue;}
+                data.recordNaturalAttempt(candidate.id());
+                PortalCheckpoint.write(server,data);
+                if(site.isEmpty()){
+                    if(audit!=null)audit.note(candidate,chunk.getAllReferences().isEmpty()?"TERRAIN":"STRUCTURE");
+                    continue;
+                }
+                if(audit!=null)audit.note(candidate,"WRITING");
+                NaturalEntranceFactory.place(level,site.get(),chosen);
+                if(audit!=null)audit.note(candidate,chosen==candidate?"PLACED":"SHIFTED");
             }
             if(overworld){
                 if(sample!=null&&sample.column()==null)priority.retries().later(key,level.getGameTime());

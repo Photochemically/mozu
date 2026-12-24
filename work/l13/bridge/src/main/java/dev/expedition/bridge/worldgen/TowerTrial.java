@@ -46,6 +46,8 @@ final class TowerTrial {
     private final Set<TowerRoutes> ready;
     private final Map<String,Counter> counts=new TreeMap<>();
     private final Map<String,Counter> wda=new TreeMap<>();
+    private final Map<String,Counter> fields=new TreeMap<>();
+    private final boolean comparison;
     private boolean expired;
 
     static Mode read(Path root) throws IOException {
@@ -84,6 +86,11 @@ final class TowerTrial {
     }
 
     TowerTrial(Mode mode,Set<TowerRoutes> ready) {
+        this(mode,ready,false);
+    }
+
+    TowerTrial(Mode mode,Set<TowerRoutes> ready,boolean comparison) {
+        this.comparison=comparison;
         this.mode=Objects.requireNonNull(mode);
         this.ready=Set.copyOf(ready);
         for(var route:TowerRoutes.values())if(mode.includes(route))for(var id:route.sources)counts.put(id,new Counter());
@@ -91,6 +98,15 @@ final class TowerTrial {
 
     // Only called for valid starts, just before vanilla would write them. No I/O on worldgen workers.
     synchronized boolean beforeWrite(String dimension,String id,int x,int z) {
+        if(comparison && !expired && "minecraft:overworld".equals(dimension) && id.startsWith("born_in_chaos_v1:")){
+            boolean farm="born_in_chaos_v1:farm".equals(id);
+            if(farm || dev.expedition.bridge.domain.FieldTemplates.grave(dimension,"born_in_chaos_v1",id.substring(id.indexOf(':')+1))){
+                var row=fields.computeIfAbsent(id,k->new Counter());
+                row.sample(x,z);
+                if(!farm && mode.redirects()){row.denied++;return true;}
+                return false;
+            }
+        }
         var route=TowerRoutes.find(dimension,id);
         if(expired || route==null || !mode.includes(route))return false;
         var count=counts.get(id);
@@ -100,7 +116,7 @@ final class TowerTrial {
         return true;
     }
 
-    // WDA follows the natural-entrance switch only. Trial modes can observe but never override it.
+    // Count the actual decision from the world-specific policy. Legacy trials only observe WDA.
     synchronized void observeWda(String path,int x,int z,boolean consumed,boolean fields) {
         if(expired || mode==Mode.REDIRECT || mode==Mode.OBSERVE)return;
         var count=wda.computeIfAbsent(path,k->new Counter());
@@ -117,6 +133,7 @@ final class TowerTrial {
     boolean pumpkinCatalog(){return mode==Mode.CATALOG_V11;}
 
     synchronized void expire(){expired=true;}
+    synchronized boolean expired(){return expired;}
 
     synchronized TowerRoutes deniedRoute(String dimension,String id) {
         var route=TowerRoutes.find(dimension,id);
@@ -138,6 +155,16 @@ final class TowerTrial {
             sources.add(id,row);
         });
         out.add("sources",sources);
+        if(comparison){
+            var sites=new JsonObject();
+            fields.forEach((id,count)->{
+                var row=new JsonObject();
+                row.addProperty("functionalExemption",id.equals("born_in_chaos_v1:farm"));
+                addCounts(row,count);
+                sites.add(id,row);
+            });
+            out.add("fieldSites",sites);
+        }
         if(mode!=Mode.REDIRECT && mode!=Mode.OBSERVE) {
             var records=new JsonObject();
             wda.forEach((path,count)->{

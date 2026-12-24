@@ -133,6 +133,16 @@ public final class DungeonCatalog {
     private final Set<String> wdaTargets;
     public boolean includesWda(String target){return enabled && wdaTargets.contains(target);}
 
+    /** A separate, immutable copy for a marked pair. The installed catalog remains disabled. */
+    public DungeonCatalog comparisonCopy(){
+        if(enabled || fields || externalSites || entries.size()!=31 || !hasExclusivePools())
+            throw new IllegalStateException("Comparison requires the closed, unexpanded catalog");
+        var pools=new EnumMap<NaturalEntryPlan.Type,List<String>>(NaturalEntryPlan.Type.class);
+        exclusive.forEach((door,list)->pools.put(door,list.stream().map(DungeonSpec::id).toList()));
+        return new DungeonCatalog(true,entries,unstableWeights,respawnRoster,pools,mechanics,
+                ExternalSiteBatch.VERSION_11,FieldEdition.VERSION);
+    }
+
     public boolean hasExclusivePools(){
         return exclusive.containsKey(NaturalEntryPlan.Type.EMBER) && exclusive.containsKey(NaturalEntryPlan.Type.ECHO);
     }

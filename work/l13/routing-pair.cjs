@@ -1,0 +1,226 @@
+'use strict';
+// Compare current-memory exports. No world reads or player identities needed here.
+const fs=require('node:fs'),{isDeepStrictEqual:equal}=require('node:util');
+const {parse}=require('./field-check.cjs');
+const ids=require('./routing-sources.json');
+const farm='born_in_chaos_v1:farm',graves=new Set(ids.filter(x=>x.startsWith('born_in_chaos_v1:grave')));
+const wda=new Set(ids.filter(x=>x.startsWith('dungeons_arise:')));
+const external=ids.filter(x=>!wda.has(x)&&!graves.has(x)&&x!==farm);
+const houses=['engineer','machinist','electrician','outfitter','gunsmith'];
+const cherry=['small_prairie_house','merchant_campsite','monastery'].map(x=>'dungeons_arise:'+x);
+const fixed=['CHERRY','OAK','DARK_OAK','WARPED','CRIMSON'];
+const gateway=new Set(['gateway','endstone_gateway','mud_gateway','prismarine_gateway','quartz_gateway','red_sandstone_gateway','sandstone_gateway']
+  .map(path=>'dimdoors:enclosed_'+path));
+const roles=[...fixed,'GOLD','UNSTABLE'];
+const policy={regionChunks:12,minAttempts:1,maxAttempts:2,minDistance:48,weights:[150,300,300,150,50,25,25]};
+const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x)&&!/^[0-]+$/.test(x);
+const int=Number.isSafeInteger,count=x=>int(x)&&x>=0;
+function check(ok,why){if(!ok)throw Error(why);}
+const key=(x,z)=>x+','+z;
+const increment=(obj,name)=>{obj[name]=(obj[name]||0)+1;};
+function proposal(s){
+  const {id,x,z,door,spaced,alternates,predictedTier:t,predictedMap:map,job}=s;
+  return {id,x,z,door,spaced,alternates,t,map,job};
+}
+function slot(s,c,routed){
+  const {id,x,z,door,spaced,alternates,t,map,job}=proposal(s);
+  const inside=v=>int(v)&&(v&15)>=2&&(v&15)<=13;
+  check(uuid(id)&&inside(x)&&inside(z)&&Math.floor(x/16)===c.x&&Math.floor(z/16)===c.z&&roles.includes(door),'slot_identity');
+  check(typeof spaced==='boolean'&&count(alternates)&&alternates<=4&&(spaced||!alternates),'slot_layout');
+  if(door==='GOLD')check(t===undefined&&map===undefined,'gold_prediction');
+  else check(int(t)&&t>=1&&t<=5&&typeof map==='string'&&map.includes(':')
+        &&(door==='UNSTABLE'||t===fixed.indexOf(door)+1),'wrong_tier');
+  check(door==='CHERRY'?houses.includes(job)&&cherry.includes(map):job===undefined,'career_allocation');
+  const d=s.decision;
+  check(typeof s.attempted==='boolean'&&typeof s.pendingChunk==='boolean','attempt_missing');
+  check(['UNOBSERVED','SPACING','CITY','ROOF','NEARBY','STRUCTURE','TERRAIN','WAIT_CITY','WAIT_ROOF','PLACED','SHIFTED'].includes(d),'decision_invalid_or_interrupted');
+  if(!routed)check(!s.attempted&&!s.pendingChunk&&d==='UNOBSERVED','control_wrote');
+  if(d!=='UNOBSERVED'){
+    check(spaced===(d!=='SPACING'),'spacing_conflict');
+    check(s.attempted!==d.startsWith('WAIT_'),'attempt_conflict');
+  }
+  if(s.matches===undefined){
+    check(!['phase','placedX','placedY','placedZ','physical'].some(k=>k in s)
+       &&d!=='PLACED'&&d!=='SHIFTED','missing_record');
+    return;
+  }
+  check(routed&&s.attempted&&spaced&&s.matches===true&&s.physical==='INTACT'
+     &&['NEW','GENERATING','READY'].includes(s.phase),'broken_or_unexpected_entry');
+  const dx=Math.abs(x-s.placedX),dz=Math.abs(z-s.placedZ),moved=dx+dz>0;
+  check(inside(s.placedX)&&inside(s.placedZ)&&int(s.placedY)&&Math.floor(s.placedX/16)===c.x&&Math.floor(s.placedZ/16)===c.z
+    &&(!moved||alternates>0&&dx+dz===3&&dx*dz===0)
+    &&(d==='UNOBSERVED'||d===(moved?'SHIFTED':'PLACED')),'unsafe_shift');
+}
+function inspect(r,side){
+  const routed=side==='routed',route=r.towerRouting,q=route?.comparison;
+  check(r.reportSchema===2&&r.source==='current_server_memory'&&r.runtimeAcceptancePassed===false
+       &&r.scope==='all_instances'&&uuid(r.ledgerLoadId)&&r.catalogEnabled===false&&r.naturalEntrancesEnabled===false,'wrong_export');
+  check(q?.schema===1&&q.side===side&&uuid(q.pair)&&uuid(q.session)&&uuid(q.seedGroup)&&q.maps===51
+    &&route.mode===(routed?'REDIRECT_SITES':'OBSERVE_SITES')&&route.expired===false,'inactive_trial');
+  check(q.cityPreset===true&&equal(q.policy,policy)&&q.radius===8&&int(q.centerX)&&int(q.centerZ)
+     &&route.probe?.loaded===true&&q.centerX===route.probe.chunkX&&q.centerZ===route.probe.chunkZ,'incorrect_layout');
+  check(count(q.careerOffers)&&q.careerFiltered===(routed?q.careerOffers:0),'career_filter');
+  const chunks=new Map(),slots=new Map(),observed=new Map();
+  for(const c of q.chunks){
+    const k=key(c.x,c.z);
+    check(int(c.x)&&int(c.z)&&Math.max(Math.abs(c.x-q.centerX),Math.abs(c.z-q.centerZ))<=8
+      &&typeof c.fresh==='boolean'&&!chunks.has(k),'invalid_chunk');
+    chunks.set(k,c);
+    check(Array.isArray(c.starts)&&c.starts.every(x=>typeof x==='string')&&new Set(c.starts).size===c.starts.length
+      &&count(c.careerPieces)&&(!c.careerPieces||c.starts.some(x=>x.startsWith('minecraft:village_'))),'invalid_start');
+    if(c.fresh&&routed){
+      check(!c.careerPieces,'career_leak');
+      check(!c.starts.some(x=>gateway.has(x)||ids.includes(x)&&x!==farm),'routed_start_leak');
+    }
+    for(const s of c.slots){
+      slot(s,c,routed);
+      check(!slots.has(s.id),'duplicate_entry');
+      if(s.matches)for(const p of slots.values())if(p.matches)
+        check(Math.hypot(s.placedX-p.placedX,s.placedZ-p.placedZ)>=q.policy.minDistance,'entry_spacing');
+      slots.set(s.id,s);
+    }
+  }
+  check(chunks.has(key(q.centerX,q.centerZ)),'center_missing');
+  check(equal(Object.keys(route.sources).sort(),external),'external_index');
+  for(const group of ['sources','wda','fieldSites'])for(const [id,row] of Object.entries(route[group])){
+    if(group==='sources')check(row.preflight===true&&typeof row.gate==='string'&&typeof row.target==='string','preflight_failed');
+    if(group==='wda')check(wda.has(id)&&row.fieldStarts===(routed?row.validStarts:0)
+      &&row.functionalExemption===(!routed&&['greenwood_pub','monastery','merchant_campsite'].includes(id.split(':')[1])),'wda_fields');
+    if(group==='fieldSites')check((graves.has(id)||id===farm)&&row.functionalExemption===(id===farm),'farm_policy');
+    const deny=routed&&id!==farm;
+    check(count(row.validStarts)&&row.suppressedStarts===(deny?row.validStarts:0),'suppression_count');
+    check(row.lastStartChunks.length===Math.min(16,row.validStarts)&&row.startStates?.length===row.lastStartChunks.length,'missing_probes');
+    for(const [i,pos] of row.lastStartChunks.entries()){
+      check(Array.isArray(pos)&&pos.length===2&&pos.every(int),'bad_position');
+      const k=key(...pos),state=row.startStates[i];
+      check(state==='UNLOADED'||state===(deny?'ABSENT':'PRESENT'),'start_mismatch');
+      const c=chunks.get(k);
+      if(!c||state==='UNLOADED')continue;
+      check(c.starts.includes(id)===(state==='PRESENT'),'start_evidence_conflict');
+      if(!observed.has(k))observed.set(k,new Set());
+      observed.get(k).add(id);
+    }
+  }
+  return {chunks,slots,observed,q,load:r.ledgerLoadId};
+}
+function verifyPlan(run,layout){
+  const q=run.q;
+  check(layout.schema===1&&layout.pair===q.pair,'wrong_layout_file');
+  const window=layout.windows.find(w=>w.centerX===q.centerX&&w.centerZ===q.centerZ);
+  check(window,'outside_layout');
+  const seen=new Map();
+  for(const s of window.slots){
+    const k=key(Math.floor(s.x/16),Math.floor(s.z/16));
+    if(!seen.has(k))seen.set(k,[]);
+    seen.get(k).push(s);
+  }
+  for(const [k,c] of run.chunks){
+    const actual=c.slots.map(({id,x,z,door,spaced,alternates})=>({id,x,z,door,spaced,alternates}));
+    check(equal(actual,seen.get(k)||[]),'offline_layout_mismatch');
+  }
+}
+function locate(report,layout){
+  const run=inspect(report,'routed');
+  if(layout)verifyPlan(run,layout);
+  const doors=[];
+  for(const s of run.slots.values())if(s.matches)doors.push({
+    door:s.door,position:[s.placedX,s.placedY,s.placedZ],phase:s.phase,
+    forecast:{tier:s.predictedTier,map:s.predictedMap,job:s.job},
+    newChunkThisSession:run.chunks.get(key(Math.floor(s.x/16),Math.floor(s.z/16))).fresh
+  });
+  return {doors,runtimeAcceptancePassed:false};
+}
+function compare(control,routed,reloaded,layout){
+  const a=inspect(control,'control'),b=inspect(routed,'routed'),again=reloaded&&inspect(reloaded,'routed');
+  const runs=again?[a,b,again]:[a,b];
+  if(layout)for(const run of runs)verifyPlan(run,layout);
+  for(const k of ['session','load'])check(new Set(runs.map(r=>k==='load'?r.load:r.q.session)).size===runs.length,'same_session');
+  for(const k of ['pair','seedGroup','centerX','centerZ'])check(runs.every(r=>r.q[k]===a.q[k]),'different_pair_or_center');
+  for(const id of external)for(const k of ['gate','target'])
+    check([routed,...(again?[reloaded]:[])].every(r=>r.towerRouting.sources[id][k]===control.towerRouting.sources[id][k]),'external_mapping_drift');
+  const paired={},doors={},reasons={},jobs={},missing=[],legacy=[];
+  const vanilla={shared:{},onlyControl:{},onlyRouted:{}},otherOrigins=new Set();
+  let fresh=0,villages=0,careerPieces=0,common=0,placed=0,moved=0,verified=0,proposed=0,unresolved=0;
+  for(const [k,l] of a.chunks){
+    const c=b.chunks.get(k);
+    if(!c)continue;
+    common++;
+    check(equal(l.slots.map(proposal),c.slots.map(proposal)),'changed_draw');
+    if(!c.fresh||!l.fresh){
+      if(c.starts.some(x=>ids.includes(x)&&x!==farm)||c.careerPieces)legacy.push(k);
+      continue;
+    }
+    fresh++;
+    const after=again?.chunks.get(k);
+    if(after){
+      check(!after.fresh,'regenerated_on_reload');
+      check(equal(c.slots.map(proposal),after.slots.map(proposal)),'changed_after_reload');
+      check(equal([...c.starts].sort(),[...after.starts].sort())&&c.careerPieces===after.careerPieces,'starts_changed_after_reload');
+      for(const s of c.slots)if(s.attempted){
+        const p=again.slots.get(s.id);
+        check(p?.attempted&&!!p.matches===!!s.matches,'changed_attempt_after_reload');
+      }
+    }
+    for(const id of new Set([...l.starts,...c.starts])){
+      if(id.startsWith('minecraft:')){
+        const group=!l.starts.includes(id)?vanilla.onlyRouted:!c.starts.includes(id)?vanilla.onlyControl:vanilla.shared;
+        increment(group,id);
+      }else if(!ids.includes(id))otherOrigins.add(id);
+    }
+    if(l.starts.some(x=>x.startsWith('minecraft:village_')&&c.starts.includes(x))){
+      villages++;careerPieces+=l.careerPieces;
+    }
+    for(const id of a.observed.get(k)||[])if(b.observed.get(k)?.has(id))increment(paired,id);
+    for(const s of c.slots){
+      proposed++;
+      increment(reasons,s.decision);
+      if(!s.attempted||s.decision==='UNOBSERVED'&&!s.matches)unresolved++;
+      if(!s.matches)continue;
+      placed++;increment(doors,s.door);
+      if(s.job)increment(jobs,s.job);
+      if(s.placedX!==s.x||s.placedZ!==s.z)moved++;
+      if(again){
+        const p=again.slots.get(s.id);
+        if(!again.chunks.has(k))continue;
+        check(p?.matches&&equal(proposal(s),proposal(p))&&p.placedX===s.placedX&&p.placedY===s.placedY&&p.placedZ===s.placedZ,
+          'lost_or_replaced_entry');
+        verified++;
+      }
+    }
+  }
+  if(!fresh)missing.push('shared_new_chunks');
+  for(const [label,test] of Object.entries({
+    farm:id=>id===farm,memorial:id=>graves.has(id),external:id=>external.includes(id),wda:id=>wda.has(id),
+    camp:id=>id==='dungeons_arise:merchant_campsite',pub:id=>id==='dungeons_arise:greenwood_pub',monastery:id=>id==='dungeons_arise:monastery'
+  }))if(!Object.keys(paired).some(test))missing.push(label);
+  if(!careerPieces||!b.q.careerFiltered)missing.push('career_piece_comparison');
+  if(!placed)missing.push('natural_entrance');
+  if(!doors.CHERRY)missing.push('cherry_assignment');
+  if(!verified||verified!==placed)missing.push('reload');
+  if(unresolved)missing.push('pending_or_unobserved');
+  if(Object.keys(vanilla.onlyControl).length||Object.keys(vanilla.onlyRouted).length)missing.push('review_vanilla_differences');
+  return {schema:1,comparedOfflineLayout:!!layout,common,fresh,paired,legacy,vanilla,otherOrigins:[...otherOrigins].sort(),villages,careerPieces,
+    offers:[a.q.careerOffers,b.q.careerOffers],filtered:b.q.careerFiltered,
+    proposed,placed,moved,doors,jobs,reasons,verifiedAfterReload:verified,unresolved,missing,
+    runtimeAcceptancePassed:false};
+}
+module.exports={compare,locate};
+if(require.main===module){
+  const files=process.argv.slice(2);
+  let layout;
+  if(files[0]==='--layout'){
+    files.shift();layout=JSON.parse(fs.readFileSync(files.shift(),'utf8'));
+    check(layout?.schema===1,'layout_required');
+  }
+  if(files.length===2&&files[0]==='locate'){
+    const result=locate(parse(fs.readFileSync(files[1],'utf8')),layout);
+    console.log(JSON.stringify(result,null,2));
+    if(!result.doors.length)process.exitCode=2;
+    return;
+  }
+  if(files.length<2||files.length>3)throw Error('routing-pair.cjs [--layout layout.json] <control.json> <routed.json> [reloaded.json]');
+  const [control,routed,again]=files.map(f=>parse(fs.readFileSync(f,'utf8')));
+  const result=compare(control,routed,again,layout);
+  console.log(JSON.stringify(result,null,2));
+  if(result.missing.length)process.exitCode=2;
+}

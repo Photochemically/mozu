@@ -1,11 +1,13 @@
-# 下一任务 · 主世界建筑分流与低频合测
+# 下一任务 · 新世界分流对照与七图复查
+
+[双世界对照](work/l13/ROUTING_PAIR.md)已完成离线准备。下次获准测试后，单独建两份同种子普通地形的 `mozu_survival` 世界，使用组合包和各自分组。优先核实小农场、职业房、同址拦截及地面门的实物与重载。缺少稀有样本时记录坐标留到后续，不为补样重置区块。继续开发可先处理实物去向核对，把自然门与入门后的职业房、工作站和整墓报告按实例串联起来。
 
 2026-12-24 [多人祭坛及恢复](work/l13/PUMPKIN_RECOVERY.md)、[第十一批南瓜](work/l13/PUMPKIN_SITE.md)和[七图修复](work/l13/SEVEN_FIELD.md)均未安装。隔离实例上轮使用 `9bc70a9`。保留测试世界及其 512 格高度包、分级包和鸟舍失败现场。正式池和自然入口保持关闭，当前无需重开游戏。
 
 ## 下一开发项
 
 1. [下轮合测](work/l13/SEVEN_FIELD.md#recheck)以新鸟舍、新凯拉、原矿井和原铸造厂为主。查南瓜、挂画、击败登记、遮挡箱、弯轨、原泊位和前五箱出货。原存档已正常关服，六图账本一致，全部快照仍共用一次读档。集中保存并退到标题画面一次，再进同一世界核对读档编号、标记和高处区块。三船复用原门。择机补凯拉二级、18 处未确认箱位及同种子耗时，不重置旧门。
-2. [储备图](work/l13/structure-review/RESERVE.md)的十个 WDA 起点均有可选实现。[祭坛合测](work/l13/PUMPKIN_SITE.md#acceptance)优先一扇 `pumpkin_4` 和两扇不同的 `pumpkin_5`。有第二位真人时复用其中一扇做[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)，保留触发前、入场后及队友重进三份单门快照。中断先导出核对，不强退或重建。与[黑暗塔](work/l13/DARK_SETTLEMENT.md#下轮低频合测)、[船队](work/l13/FLEET.md#acceptance)、[职业箱、整墓、驻军](work/l13/FIELD_EDITION.md#下轮低频合测)及[猎犬丘](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)按需共用重载。后续开发优先准备独立新世界的分流对照，核查实际覆盖、保留农场和职业房去向。先运行[整包检查](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)，不在七图世界开启正式分流。
+2. [储备图](work/l13/structure-review/RESERVE.md)的十个 WDA 起点均有可选实现。[祭坛合测](work/l13/PUMPKIN_SITE.md#acceptance)优先一扇 `pumpkin_4` 和两扇不同的 `pumpkin_5`。有第二位真人时复用其中一扇做[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)，保留触发前、入场后及队友重进三份单门快照。中断先导出核对，不强退或重建。与[黑暗塔](work/l13/DARK_SETTLEMENT.md#下轮低频合测)、[船队](work/l13/FLEET.md#acceptance)、[职业箱、整墓、驻军](work/l13/FIELD_EDITION.md#下轮低频合测)及[猎犬丘](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)按需共用重载。先运行[整包检查](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)，不在七图世界开启正式分流。
 3. 后续合测用 [扩展对照门](work/l13/ACCEPTANCE_FIXTURES.md#sites-v1)抽测 `site_caravan_4`、`site_main_2` 和 `site_firewell_3`。预先核对分级包，首次进入、开完原箱、重载再开各导出一次，执行 [site-loot-check](work/l13/site-loot-check.cjs)。另看小丑有效强化数、展示框与机关、暗箱可达和三处 WDA 工作站认领与补货。按[分流对照](work/l13/EXTERNAL_STRUCTURES.md#同种子复现)用新建的同种子 `mozu_survival` 隔离副本复查[第二处楼顶线索](work/l12/README.md#skyline-test)。比较结构引用、实际屋面、选址结果及对应口袋的加载和战利品。旧区块保留原建筑与安全拒绝。避免用删除注册、跳过安全检查或强放门解决冲突。新生成布局可能变化，原坐标不保证仍有八层楼。
 4. [B4 分级和成长试验](work/l13/loot-budget/CLOSEOUT.md)另用新实例。外部首开验收只需分级包，成长保底另验。此次营地未启用对应数据包，隔离客户端预检缺钢织星线注册及贴图。下轮合测前按清单复核并准备，保留本次原箱对照。
 
