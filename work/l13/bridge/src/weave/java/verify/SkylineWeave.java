@@ -12,6 +12,8 @@ final class SkylineWeave {
     static void verify(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env) throws Exception {
         check(provider,tx,env,"lost.BuildingInfo","getMaxfloors","height","maxFloors",2);
         check(provider,tx,env,"LostCityTerrainFeature","generateBuilding","roof","generated",1);
+        check(provider,tx,env,"lost.StructureAvoidance","hasAvoidedStructure","reserve","reserve",1);
+        check(provider,tx,env,"LostCityFeature","m_142674_","preserve","preserve",1);
         var setup=Class.forName("mcjty.lostcities.config.ProfileSetup");
         var defaults=setup.getDeclaredMethod("initStandardProfiles");
         defaults.setAccessible(true);defaults.invoke(null);

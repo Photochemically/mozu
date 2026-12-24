@@ -4,7 +4,14 @@ import java.util.*;
 
 /** Pure deterministic proposals; spacing is resolved without loading neighboring chunks. */
 public final class NaturalEntryPlan {
-    public record Policy(int regionChunks,int minAttempts,int maxAttempts,int minDistance,List<Integer> weights) {
+    public record Policy(int regionChunks,int minAttempts,int maxAttempts,int minDistance,List<Integer> weights,boolean settlements) {
+        public Policy(int regionChunks,int minAttempts,int maxAttempts,int minDistance,List<Integer> weights){
+            this(regionChunks,minAttempts,maxAttempts,minDistance,weights,false);
+        }
+        // Store the actual cell size. A pinned plan must never be subdivided again on reload.
+        public Policy forSettlements(){
+            return settlements?this:new Policy(Math.max(4,regionChunks/3),minAttempts,maxAttempts,minDistance,weights,true);
+        }
         public Policy {
             weights=List.copyOf(weights);
             if(regionChunks<4 || regionChunks>64 || minAttempts<1 || maxAttempts<minAttempts || maxAttempts>4
@@ -61,7 +68,9 @@ public final class NaturalEntryPlan {
     public NaturalEntryPlan(long seed,Policy policy){this(seed,policy,SourceDimensions.OVERWORLD);}
     public NaturalEntryPlan(long seed,Policy policy,String dimension) {
         this.seed=seed;this.policy=Objects.requireNonNull(policy);this.dimension=Objects.requireNonNull(dimension);
-        this.salt=SourceDimensions.planSalt(dimension);
+        if(policy.settlements()&&!SourceDimensions.OVERWORLD.equals(dimension))
+            throw new IllegalArgumentException("Settlement layout outside overworld");
+        this.salt=SourceDimensions.planSalt(dimension)^(policy.settlements()?0x534554544c4532L:0L);
         var profile=SourceDimensions.profile(dimension);
         this.firstDoor=profile.first();
         // Profiles supply defaults when a world is initialized. Never bypass its saved weights.
@@ -136,6 +145,12 @@ public final class NaturalEntryPlan {
                     base.contentSeed(),base.type(),base.facing(),base.id(),dimension,base.door()));
         }
         return List.copyOf(options);
+    }
+    // Terrain and village metadata are consulted only for the winning proposal in the loaded chunk.
+    // Use a separate salt; do not consume a door type, tier or map draw.
+    public static final int WILD_DIVISOR=128;
+    public static boolean wildernessTicket(Candidate c){
+        return Long.remainderUnsigned(mix(c.priority()^0x57494c4432L),WILD_DIVISOR)==0;
     }
     private static boolean precedes(Candidate a,Candidate b) {
         int compare=Long.compareUnsigned(a.priority(),b.priority());

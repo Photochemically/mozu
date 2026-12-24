@@ -33,6 +33,36 @@ function fixture(){
   c(z).farms=structuredClone(c(w).farms);
   return [a,b,w,z];
 }
+test('second layout accepts a fully moved farm and verifies its new plot on reload',()=>{
+  const [a,b,w,z]=fixture();
+  for(const r of [a,b,w,z]){
+    q(r).settlements={version:2,wildDivisor:128,preserved:[],buffers:[],farmConflicts:[]};
+    q(r).policy={...q(r).policy,regionChunks:4,settlements:true};
+    c(r).slots=[];c(r).land={villages:1,farms:0,other:0};
+    if(r===a)continue;
+    if(r!==z)q(r).settlements.farmConflicts.push({x:-1,z:0,targetX:-3,targetZ:0,attempts:4});
+    const f=farm(r);
+    for(const key of ['origin','station','home','water','chest'])f[key][0]-=32;
+    farmer(r).position[0]-=32;
+    f.soilLoss=[];f.spawnWeb='CLEAR';f.farmerSpawn=at(f,12,2,4);farmer(r).web='CLEAR';
+  }
+  const result=verify(a,b,w,z,'farm');
+  assert.deepEqual(result.changed,[]);
+  assert.equal(result.farms[0].relocated.targetX,-3);
+  q(b).settlements.farmConflicts[0].targetZ=1;
+  assert.throws(()=>verify(a,b,w,z,'farm'),/换址坐标/);
+});
+test('web, missing field tile, unloaded and forged damage evidence remain distinct',()=>{
+  const [,b]=fixture(),f=farm(b);
+  Object.assign(f,{spawnWeb:'WEB',farmerSpawn:at(f,12,2,4),farmland:36,wet:36,
+    soilLoss:[{at:at(f,3,0,3),replacement:'minecraft:dirt_path'}]});
+  farmer(b).web='CLEAR';
+  const row=site(f,'routed',100);
+  assert.equal(row.changed.length,2);
+  assert.equal(row.soilLoss[0].replacement,'minecraft:dirt_path');
+  f.soilLoss[0].at=at(f,4,0,6);
+  assert.throws(()=>site(f,'routed',100),/未知或重复/);
+});
 test('locked random spread parameters and negative cell floors, never claiming a valid biome',()=>{
   const vanilla=path.join(process.env.GRADLE_USER_HOME||path.join(__dirname,'gradle-cache'),'caches/forge_gradle/minecraft_repo/versions/1.20.1/client.jar');
   for(const [kind,jar,key] of [['farm',process.env.MOZU_BIC_JAR,'born_in_chaos_v1/worldgen/structure_set/farm'],

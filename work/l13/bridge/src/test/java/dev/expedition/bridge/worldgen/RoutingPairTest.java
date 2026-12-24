@@ -31,6 +31,13 @@ class RoutingPairTest {
         Files.writeString(root.resolve(DevelopmentWorldGate.FILE),
                 "{\"schema\":1,\"purpose\":\"l13_disposable_acceptance\",\"allow_test_entrances\":true}");
         assertEquals(new RoutingPair(id,true),RoutingPair.read(root,Long.MIN_VALUE,true,false));
+        Files.writeString(file,input.replace("pair_1","pair_2"));
+        assertEquals(new RoutingPair(id,true,true),RoutingPair.read(root,Long.MIN_VALUE,true,false));
+        Files.writeString(file,marker(root,"control").replace("pair_1","pair_2"));
+        assertEquals(new RoutingPair(id,false,true),RoutingPair.read(root,Long.MIN_VALUE,true,false));
+        Files.writeString(file,input.replace("pair_1","pair_3"));
+        assertThrows(IllegalArgumentException.class,()->RoutingPair.read(root,Long.MIN_VALUE,true,false));
+        Files.writeString(file,input);
         assertThrows(IllegalArgumentException.class,()->RoutingPair.read(root,42,true,false));
         assertThrows(IllegalArgumentException.class,()->RoutingPair.read(root,Long.MIN_VALUE,false,false));
         assertThrows(IllegalArgumentException.class,()->RoutingPair.read(root,Long.MIN_VALUE,true,true));

@@ -1,5 +1,7 @@
 # 开发交接入口
 
+2026-12-24 [城市避让与聚落入口](PROGRESS.md#settlement-20261224)已离线验证。新对照按[第二版隔离流程](work/l13/SETTLEMENTS.md#sampling)，不覆盖旧世界、旧标记或已锁定的门位布局。
+
 2026-12-24 [分流小测与离线修复](PROGRESS.md#field-recovery-20261224)已收尾。隔离实例仍是旧桥接。下次按[合测清单](work/l13/FIELD_ROUTE.md#recheck-field)用新址验职业房、完整墓地与裂隙，保留两扇失败门。不重测已通过的酒馆贸易。正式目录和自然入口保持关闭。
 
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。

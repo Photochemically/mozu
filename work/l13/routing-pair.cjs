@@ -20,9 +20,9 @@ const key=(x,z)=>x+','+z;
 const increment=(obj,name)=>{obj[name]=(obj[name]||0)+1;};
 function proposal(s){
   const {id,x,z,door,spaced,alternates,predictedTier:t,predictedMap:map,job}=s;
-  return {id,x,z,door,spaced,alternates,t,map,job};
+  return {id,x,z,door,spaced,alternates,t,map,job,wildTicket:s.wildTicket};
 }
-function slot(s,c,routed){
+function slot(s,c,routed,v2){
   const {id,x,z,door,spaced,alternates,t,map,job}=proposal(s);
   const inside=v=>int(v)&&(v&15)>=2&&(v&15)<=13;
   check(uuid(id)&&inside(x)&&inside(z)&&Math.floor(x/16)===c.x&&Math.floor(z/16)===c.z&&roles.includes(door),'slot_identity');
@@ -33,7 +33,21 @@ function slot(s,c,routed){
   check(door==='CHERRY'?houses.includes(job)&&cherry.includes(map):job===undefined,'career_allocation');
   const d=s.decision;
   check(typeof s.attempted==='boolean'&&typeof s.pendingChunk==='boolean','attempt_missing');
-  check(['UNOBSERVED','SPACING','CITY','ROOF','NEARBY','STRUCTURE','TERRAIN','WAIT_CITY','WAIT_ROOF','PLACED','SHIFTED'].includes(d),'decision_invalid_or_interrupted');
+  check(['UNOBSERVED','SPACING','CITY','ROOF','NEARBY','STRUCTURE','TERRAIN','WAIT_CITY','WAIT_ROOF','PLACED','SHIFTED'].includes(d)||v2&&['WILDERNESS','WAIT_VILLAGE'].includes(d),'decision_invalid_or_interrupted');
+  if(v2){
+    check(typeof s.wildTicket==='boolean','ticket_missing');
+    const site=s.land;
+    if(site!==undefined)check(routed&&spaced&&['CITY','WILD','VILLAGE','BUILDING','OTHER_STRUCTURE','UNRESOLVED'].includes(site),'land_invalid');
+    if(d==='WILDERNESS')check(site==='WILD'&&!s.wildTicket,'wild_refusal');
+    if(d==='WAIT_VILLAGE')check(site==='UNRESOLVED'&&c.land.villages>0&&s.pendingChunk,'village_missing');
+    if(site==='WILD'&&!s.wildTicket)check(d==='WILDERNESS'||d==='UNOBSERVED'&&!s.matches,'wild_roll');
+    if(d==='PLACED'||d==='SHIFTED'||s.matches&&site!==undefined)
+      check(['CITY','VILLAGE','WILD'].includes(site),'land_missing');
+    if(s.matches){
+      check(!c.land.farms&&!c.land.other,'protected_ref');
+      if(site!==undefined)check((site==='VILLAGE')===(c.land.villages>0),'village_label');
+    }
+  }else check(s.land===undefined&&s.wildTicket===undefined,'unexpected_layout');
   if(!routed)check(!s.attempted&&!s.pendingChunk&&d==='UNOBSERVED','control_wrote');
   if(d!=='UNOBSERVED'){
     check(spaced===(d!=='SPACING'),'spacing_conflict');
@@ -57,7 +71,10 @@ function inspect(r,side){
        &&r.scope==='all_instances'&&uuid(r.ledgerLoadId)&&r.catalogEnabled===false&&r.naturalEntrancesEnabled===false,'wrong_export');
   check(q?.schema===1&&q.side===side&&uuid(q.pair)&&uuid(q.session)&&uuid(q.seedGroup)&&q.maps===51
     &&route.mode===(routed?'REDIRECT_SITES':'OBSERVE_SITES')&&route.expired===false,'inactive_trial');
-  check(q.cityPreset===true&&equal(q.policy,policy)&&q.radius===8&&int(q.centerX)&&int(q.centerZ)
+  const v2=q.settlements!==undefined;
+  if(v2)check(q.settlements?.version===2&&q.settlements.wildDivisor===128
+      &&Array.isArray(q.settlements.buffers)&&Array.isArray(q.settlements.preserved)&&Array.isArray(q.settlements.farmConflicts),'layout_version');
+  check(q.cityPreset===true&&equal(q.policy,v2?{...policy,regionChunks:4,settlements:true}:policy)&&q.radius===8&&int(q.centerX)&&int(q.centerZ)
      &&route.probe?.loaded===true&&q.centerX===route.probe.chunkX&&q.centerZ===route.probe.chunkZ,'incorrect_layout');
   check(count(q.careerOffers)&&q.careerFiltered===(routed?q.careerOffers:0),'career_filter');
   const chunks=new Map(),slots=new Map(),observed=new Map();
@@ -66,6 +83,11 @@ function inspect(r,side){
     check(int(c.x)&&int(c.z)&&Math.max(Math.abs(c.x-q.centerX),Math.abs(c.z-q.centerZ))<=8
       &&typeof c.fresh==='boolean'&&!chunks.has(k),'invalid_chunk');
     chunks.set(k,c);
+    if(v2){
+      check(c.land&&[c.land.villages,c.land.farms,c.land.other].every(count),'land_counts');
+      const both=c.land.villages&&c.land.farms;
+      check(both?['CLEAR','CONFLICT','UNLOADED','INVALID'].includes(c.land.overlap):c.land.overlap===undefined,'land_overlap');
+    }
     check(Array.isArray(c.starts)&&c.starts.every(x=>typeof x==='string')&&new Set(c.starts).size===c.starts.length
       &&count(c.careerPieces)&&(!c.careerPieces||c.starts.some(x=>x.startsWith('minecraft:village_'))),'invalid_start');
     if(c.fresh&&routed){
@@ -73,7 +95,7 @@ function inspect(r,side){
       check(!c.starts.some(x=>gateway.has(x)||ids.includes(x)&&x!==farm),'routed_start_leak');
     }
     for(const s of c.slots){
-      slot(s,c,routed);
+      slot(s,c,routed,v2);
       check(!slots.has(s.id),'duplicate_entry');
       if(s.matches)for(const p of slots.values())if(p.matches)
         check(Math.hypot(s.placedX-p.placedX,s.placedZ-p.placedZ)>=q.policy.minDistance,'entry_spacing');
@@ -105,7 +127,7 @@ function inspect(r,side){
 }
 function verifyPlan(run,layout){
   const q=run.q;
-  check(layout.schema===1&&layout.pair===q.pair,'wrong_layout_file');
+  check(layout.schema===1&&layout.pair===q.pair&&layout.settlements===q.settlements?.version,'wrong_layout_file');
   const window=layout.windows.find(w=>w.centerX===q.centerX&&w.centerZ===q.centerZ);
   check(window,'outside_layout');
   const seen=new Map();
@@ -115,7 +137,8 @@ function verifyPlan(run,layout){
     seen.get(k).push(s);
   }
   for(const [k,c] of run.chunks){
-    const actual=c.slots.map(({id,x,z,door,spaced,alternates})=>({id,x,z,door,spaced,alternates}));
+    const actual=c.slots.map(({id,x,z,door,spaced,alternates,wildTicket})=>({id,x,z,door,spaced,alternates,
+      ...(q.settlements?{wildTicket}:{})}));
     check(equal(actual,seen.get(k)||[]),'offline_layout_mismatch');
     if(window.careers)for(const s of c.slots)if(s.door==='CHERRY'&&s.spaced){
       const hits=window.careers.filter(h=>h.id===s.id);
@@ -137,6 +160,7 @@ function locate(report,layout){
 function compare(control,routed,reloaded,layout){
   const a=inspect(control,'control'),b=inspect(routed,'routed'),again=reloaded&&inspect(reloaded,'routed');
   const runs=again?[a,b,again]:[a,b];
+  check(runs.every(r=>r.q.settlements?.version===a.q.settlements?.version),'different_layout_version');
   if(layout)for(const run of runs)verifyPlan(run,layout);
   for(const k of ['session','load'])check(new Set(runs.map(r=>k==='load'?r.load:r.q.session)).size===runs.length,'same_session');
   for(const k of ['pair','seedGroup','centerX','centerZ'])check(runs.every(r=>r.q[k]===a.q[k]),'different_pair_or_center');

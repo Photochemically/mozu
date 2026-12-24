@@ -44,12 +44,16 @@ public final class RoofPriority {
             if(book.get(key)!=null)return Result.RESERVED;
             if(!observed.test(nx,nz)){
                 progress.put(source,new Cursor(x,z,distance,i,book.additions()));
-                onLoad.computeIfAbsent(key,k->new HashSet<>()).add(source);
-                bySource.computeIfAbsent(source,k->new HashSet<>()).add(key);
+                await(source,key);
                 return Result.WAIT;
             }
         }
         return Result.CLEAR;
+    }
+    /** Also wake a deferred village reference when its actual start chunk becomes resident. */
+    public void await(long source,long key){
+        onLoad.computeIfAbsent(key,k->new HashSet<>()).add(source);
+        bySource.computeIfAbsent(source,k->new HashSet<>()).add(key);
     }
     public void loaded(long key,LongConsumer revisit) {
         retries.cancel(key);

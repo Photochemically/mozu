@@ -1,0 +1,48 @@
+package dev.expedition.bridge.worldgen;
+
+import com.google.gson.*;
+import dev.expedition.bridge.domain.NaturalEntryPlan;
+import java.util.*;
+import net.minecraft.world.level.ChunkPos;
+
+/** Bounded and session-local. Neither worldgen workers nor snapshot readers keep live world objects. */
+final class SettlementAudit {
+    record Shift(int x,int z,Integer targetX,Integer targetZ,int attempts){}
+    record Protected(int x,int z,String structure){}
+    record Buffer(int x,int z,int neighborX,int neighborZ,String structure){}
+    private final Map<Long,Buffer> buffer=new LinkedHashMap<>();
+    synchronized void buffer(long chunk,int x,int z,String structure){
+        put(buffer,chunk,new Buffer(ChunkPos.getX(chunk),ChunkPos.getZ(chunk),x,z,structure),256);
+    }
+    private final Map<Long,Shift> farms=new LinkedHashMap<>();
+    private final Map<Long,Protected> protectedChunks=new LinkedHashMap<>();
+    private final Map<UUID,SettlementSite.Land> land=new LinkedHashMap<>();
+    private static <K,V> void put(Map<K,V> map,K key,V v,int limit){
+        map.put(key,v);
+        if(map.size()>limit)map.remove(map.keySet().iterator().next());
+    }
+    synchronized void farm(ChunkPos from,ChunkPos to,int attempts){
+        put(farms,from.toLong(),new Shift(from.x,from.z,to==null?null:to.x,to==null?null:to.z,attempts),64);
+    }
+    synchronized void preserved(long packed,String structure){
+        put(protectedChunks,packed,new Protected(ChunkPos.getX(packed),ChunkPos.getZ(packed),structure),256);
+    }
+    void observe(NaturalEntryPlan.Candidate c,SettlementSite.Land value){
+        put(land,c.id(),value,2048);
+    }
+    void annotate(JsonObject row,NaturalEntryPlan.Candidate c){
+        row.addProperty("wildTicket",NaturalEntryPlan.wildernessTicket(c));
+        var kind=land.get(c.id());
+        if(kind!=null)row.addProperty("land",kind.name());
+    }
+    synchronized JsonObject snapshot(){
+        var out=new JsonObject();
+        out.addProperty("version",2);
+        out.addProperty("wildDivisor",NaturalEntryPlan.WILD_DIVISOR);
+        var gson=new Gson();
+        out.add("farmConflicts",gson.toJsonTree(farms.values()));
+        out.add("buffers",gson.toJsonTree(buffer.values()));
+        out.add("preserved",gson.toJsonTree(protectedChunks.values()));
+        return out;
+    }
+}

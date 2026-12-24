@@ -37,7 +37,7 @@ public abstract class CareerVillageMixin {
         var key=server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL).getKey(pool);
         if(key==null||!VillageHousing.pool(key.toString()))return shuffled;
         var draw=VillageHousing.select(key.toString(),shuffled,e->e instanceof CareerPiece c?c.expedition$templateKey():"",filter);
-        if(compare)TowerRouting.careers(server,key.toString(),draw);
+        if(compare&&!FarmSeparation.previewing())TowerRouting.careers(server,key.toString(),draw);
         return draw.pieces();
     }
 }

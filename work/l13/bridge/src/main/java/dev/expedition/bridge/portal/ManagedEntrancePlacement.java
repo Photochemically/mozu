@@ -16,17 +16,23 @@ import java.io.IOException;
 public final class ManagedEntrancePlacement {
     private ManagedEntrancePlacement(){}
     public static PortalRecord place(ServerLevel level,BlockPos pos,NaturalEntryPlan.Type type,int facing,PortalRecord portal) throws IOException {
-        return placeChecked(level,pos,type,facing,portal,false);
+        return placeChecked(level,pos,type,facing,portal,false,null);
     }
-    static PortalRecord placeChecked(ServerLevel level,BlockPos pos,NaturalEntryPlan.Type type,int facing,PortalRecord portal,boolean journalRoof) throws IOException {
+    static PortalRecord placeChecked(ServerLevel level,BlockPos pos,NaturalEntryPlan.Type type,int facing,PortalRecord portal,boolean journalRoof,NaturalEntryPlan.Candidate settlement) throws IOException {
         var dimension=level.dimension().location().toString();
         if(!level.getServer().isSameThread() || !SourceDimensions.isManagedEntrance(dimension) || facing<0 || facing>3
                 || portal.phase()!=PortalRecord.Phase.NEW || portal.destination()!=null
                 || portal.door()!=type || !type.allowedIn(dimension)
                 || !portal.entrance().equals(new PortalRecord.Site(dimension,pos.getX(),pos.getY(),pos.getZ())))
             throw new IllegalArgumentException("新入口记录、门型、来源维度或坐标不匹配");
-        var check=NaturalEntranceSite.check(level,pos,dimension);
-        if(check!=NaturalEntranceSite.Check.OK)throw new IllegalArgumentException(check.message);
+        if(settlement!=null){
+            if(journalRoof||!settlement.id().equals(portal.id())||settlement.type()!=type||settlement.facing()!=facing
+                    ||!dev.expedition.bridge.worldgen.SettlementSite.recheck(level,pos,settlement))
+                throw new IllegalArgumentException("聚落入口未通过最终复核");
+        }else{
+            var check=NaturalEntranceSite.check(level,pos,dimension);
+            if(check!=NaturalEntranceSite.Check.OK)throw new IllegalArgumentException(check.message);
+        }
         var block=BuiltInRegistries.BLOCK.get(ResourceLocation.parse(type.block));
         if(!(block instanceof org.dimdev.dimdoors.block.door.DimensionalDoorBlock))throw new IllegalStateException("Required native door unavailable: "+type.block);
         var data=ExpeditionSavedData.get(level.getServer());data.add(portal);

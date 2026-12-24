@@ -43,7 +43,8 @@ public final class ExpeditionMixinPlugin implements IMixinConfigPlugin {
             return loader.getResource(targetClassName.replace('.','/')+".class")!=null
                 && loader.getResource("dev/shadowsoffire/apotheosis/adventure/socket/SocketingRecipe.class")!=null;
         }
-        if(mixinClassName.startsWith("dev.expedition.bridge.mixin.") && mixinClassName.endsWith("PathMixin"))
+        if(mixinClassName.startsWith("dev.expedition.bridge.mixin.") && (mixinClassName.endsWith("PathMixin")
+                ||mixinClassName.endsWith(".CityReserveMixin")||mixinClassName.endsWith(".CityFeatureMixin")))
             return ExpeditionMixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.','/')+".class")!=null;
         if(mixinClassName.equals("dev.expedition.bridge.mixin.EngineerCrateMixin"))
             return ExpeditionMixinPlugin.class.getClassLoader().getResource(

@@ -43,6 +43,8 @@ final class RoutingAudit {
     }
     DungeonCatalog catalog(){return catalog;}
     boolean routed(){return pair.routed();}
+    boolean settlements(){return pair.settlements();}
+    final SettlementAudit districts=new SettlementAudit();
     synchronized void careers(int candidates,int filtered){
         if(candidates<0||filtered!=(routed()?candidates:0))throw new IllegalArgumentException("Invalid career filter");
         offered+=candidates;removed+=filtered;
@@ -109,8 +111,11 @@ final class RoutingAudit {
         }
         var data=ExpeditionSavedData.get(level.getServer());
         var pinned=data.naturalPolicy();
-        var plan=new NaturalEntryPlan(level.getSeed(),pinned==null?policy:pinned);
+        var requested=pair.settlements()&&SkylineHooks.active(level)?policy.forSettlements():policy;
+        var plan=new NaturalEntryPlan(level.getSeed(),pinned==null?requested:pinned);
         out.add("policy",new Gson().toJsonTree(plan.policy()));
+        if(!plan.policy().settlements())out.getAsJsonObject("policy").remove("settlements");
+        if(pair.settlements())out.add("settlements",districts.snapshot());
         var samples=new JsonArray();
         var registry=level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         for(int x=center.x-RADIUS;x<=center.x+RADIUS;x++)for(int z=center.z-RADIUS;z<=center.z+RADIUS;z++){
@@ -157,6 +162,7 @@ final class RoutingAudit {
                             && "born_in_chaos_v1:mini_ferma".equals(element.expedition$templateKey()))
                         farms.add(FarmInspection.capture(level,part.getPosition(),part.getRotation()));
             }
+            if(pair.settlements())item.add("land",SettlementSite.describe(level,chunk));
             item.add("starts",starts);
             item.addProperty("careerPieces",careers);
             if(!villages.isEmpty())item.add("villages",villages);
@@ -165,6 +171,7 @@ final class RoutingAudit {
             for(var c:plan.chunk(x,z)){
                 var record=data.get(c.id());
                 var row=proposal(catalog,plan,c,record);
+                if(plan.policy().settlements())districts.annotate(row,c);
                 row.addProperty("attempted",data.naturalAttempted(c.id()));
                 row.addProperty("pendingChunk",data.naturalPending(c.dimension(),key));
                 row.addProperty("decision",decisions.getOrDefault(c.id(),"UNOBSERVED"));

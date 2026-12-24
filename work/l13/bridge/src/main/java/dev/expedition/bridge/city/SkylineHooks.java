@@ -40,6 +40,12 @@ public final class SkylineHooks {
         return Skyline.NAME.equals(Api.NAME.invoke(Api.PROFILE.get(b)))
                 && Level.OVERWORLD.equals(Api.DIM.invoke(Api.COORD.get(b)));
     }
+    public static boolean reserve(net.minecraft.server.level.WorldGenRegion region,ChunkAccess chunk){
+        return dev.expedition.bridge.worldgen.SettlementReserve.buffer(region,chunk);
+    }
+    public static boolean preserve(net.minecraft.server.level.WorldGenRegion region){
+        return dev.expedition.bridge.worldgen.SettlementReserve.direct(region);
+    }
     public static int maxFloors(Object b,int original) {
         try {
             if(!matches(b)||!Api.HAS_BUILDING.getBoolean(b)||!(boolean)Api.IS_CITY.invoke(b))return original;

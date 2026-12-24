@@ -45,6 +45,8 @@ public final class ExpeditionSavedData extends SavedData {
         return initializeNaturalPolicy(SourceDimensions.OVERWORLD,configured);
     }
     public NaturalEntryPlan.Policy initializeNaturalPolicy(String dimension,NaturalEntryPlan.Policy configured) {
+        if(configured.settlements()&&!SourceDimensions.OVERWORLD.equals(dimension))
+            throw new IllegalArgumentException("Only the overworld supports settlement layouts");
         var pinned=naturalPolicies.get(dimension);
         if(pinned==null){naturalPolicies.put(dimension,Objects.requireNonNull(configured));setDirty();}
         return naturalPolicies.get(dimension);
@@ -134,7 +136,9 @@ public final class ExpeditionSavedData extends SavedData {
                 for(Tag child:tag.getList("NaturalPolicies",Tag.TAG_COMPOUND)) {
                     var policy=(CompoundTag)child;
                     String dimension=policy.getString("Dimension");
-                    if(!SourceDimensions.isManagedEntrance(dimension) || data.naturalPolicies.putIfAbsent(dimension,NaturalEntryNbt.read(policy.getCompound("Policy")))!=null)
+                    var layout=NaturalEntryNbt.read(policy.getCompound("Policy"));
+                    if(!SourceDimensions.isManagedEntrance(dimension) || layout.settlements()&&!SourceDimensions.OVERWORLD.equals(dimension)
+                            || data.naturalPolicies.putIfAbsent(dimension,layout)!=null)
                         throw new IllegalArgumentException("Duplicate or invalid saved natural policy");
                 }
             }

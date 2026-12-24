@@ -10,7 +10,7 @@ function start(seed,rx,rz,kind){
   const next=random(BigInt.asIntN(64,mixed).toString(),0n);
   return [rx*spacing+next(limit),rz*spacing+next(limit)];
 }
-function areas(seed){
+function areas(seed,conflicts=false){
   assert.equal(BigInt.asIntN(64,BigInt(seed)).toString(),seed);
   const candidates=[];
   for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){
@@ -20,7 +20,7 @@ function areas(seed){
     for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){
       const [a,b]=start(seed,Math.floor(x/34)+u,Math.floor(z/34)+v,'village');
       const gap=Math.max(Math.abs(x-a),Math.abs(z-b));
-      if(gap>12||gap<2)continue;
+      if(conflicts?gap>4:gap>12||gap<2)continue;
       const mx=Math.floor((x+a)/2),mz=Math.floor((z+b)/2);
       candidates.push({center:[16*mx+8,16*mz+8],farmChunk:[x,z],villageChunk:[a,b],gap,distance});
     }

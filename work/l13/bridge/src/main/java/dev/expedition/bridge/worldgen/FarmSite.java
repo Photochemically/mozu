@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.*;
 import net.minecraft.world.level.block.Rotation;
 
-/** Coordinates in the pinned rigid mini_ferma template. Only new entities in paired worldgen get a stamp. */
+/** Coordinates in the pinned rigid mini_ferma template. Only original entities in paired or approved settlement generation get a stamp. */
 public record FarmSite(BlockPos origin,Rotation rotation) {
     public static final String FARM="expedition_bridge:c1_v1", FARMER="expedition_bridge.c1_farmer";
     public static final String SPIRIT="born_in_chaos_v1:pumpkin_spirit";

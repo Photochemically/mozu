@@ -39,6 +39,19 @@ public abstract class NaturalStructureMixin {
         }
     }
 
+    // Only the one C1 jigsaw is eligible. Replace its local result before validity, reference
+    // installation and before the audit of valid starts. The original weighted draw is never repeated.
+    @ModifyVariable(method={"tryGenerateStructure","m_223104_"},at=@At("STORE"),index=15,require=1,allow=1,remap=false)
+    private net.minecraft.world.level.levelgen.structure.StructureStart expedition$siteFarm(
+            net.minecraft.world.level.levelgen.structure.StructureStart start,StructureSet.StructureSelectionEntry entry,
+            StructureManager manager,RegistryAccess registries,RandomState random,StructureTemplateManager templates,
+            long seed,ChunkAccess chunk,ChunkPos pos,SectionPos section){
+        if(!TowerRouting.active()||!start.isValid()||!FarmSeparation.isFarm(entry))return start;
+        var level=expedition$generationLevel(manager);
+        if(level==null||!TowerRouting.settlements(level))return start;
+        return FarmSeparation.fit(level,(ChunkGenerator)(Object)this,registries,random,templates,seed,chunk,pos,start);
+    }
+
     // Only count valid starts, immediately before vanilla installs one. Neither failed
     // biome/terrain checks nor direct pocket generation ever reach this instruction.
     @Inject(method={"tryGenerateStructure","m_223104_"},at={

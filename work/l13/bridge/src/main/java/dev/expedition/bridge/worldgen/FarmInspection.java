@@ -62,6 +62,7 @@ final class FarmInspection {
         var source=FarmWork.loaded(world,f.water());
         out.add("water",point(f.water()));
         out.addProperty("irrigation",source==null?"UNLOADED":source.getFluidState().is(FluidTags.WATER)?"PRESENT":"DRY");
+        var damage=new JsonArray();
         int unloaded=0,soil=0,wet=0,ripe=0,young=0,empty=0,other=0,wheat=0,lit=0;
         for(int x=2;x<=6;x++)for(int z=3;z<=10;z++)if(FarmSite.tilled(x,z)){
             var bed=f.at(x,0,z);
@@ -72,6 +73,11 @@ final class FarmInspection {
                 soil++;
                 if(base.getValue(FarmBlock.MOISTURE)>0)wet++;
             }
+            else {
+                var loss=new JsonObject();loss.add("at",point(bed));
+                loss.addProperty("replacement",BuiltInRegistries.BLOCK.getKey(base.getBlock()).toString());
+                damage.add(loss);
+            }
             if(world.getMaxLocalRawBrightness(bed.above())>=9)lit++;
             if(top.is(Blocks.WHEAT))wheat++;
             if(top.getBlock() instanceof CropBlock crop){
@@ -79,6 +85,9 @@ final class FarmInspection {
             }else if(top.isAir())empty++;
             else other++;
         }
+        out.add("soilLoss",damage);
+        out.add("farmerSpawn",point(f.at(12,2,4)));
+        out.addProperty("spawnWeb",web(world,f.at(12,2,4)));
         out.addProperty("unloaded",unloaded);out.addProperty("farmland",soil);out.addProperty("wet",wet);
         out.addProperty("lit",lit);out.addProperty("ripe",ripe);out.addProperty("growing",young);
         out.addProperty("empty",empty);out.addProperty("other",other);out.addProperty("wheat",wheat);
@@ -94,6 +103,12 @@ final class FarmInspection {
         out.add("farmers",farmers);out.add("spirits",spirits);
         return out;
     }
+    private static String web(ServerLevel level,BlockPos pos){
+        var feet=FarmWork.loaded(level,pos);
+        var head=FarmWork.loaded(level,pos.above());
+        if(feet==null||head==null)return "UNLOADED";
+        return feet.is(Blocks.COBWEB)||head.is(Blocks.COBWEB)?"WEB":"CLEAR";
+    }
     private static String claim(GlobalPos value,ServerLevel world,BlockPos expected){
         if(value==null)return "NONE";
         return value.equals(GlobalPos.of(world.dimension(),expected))?"LOCAL":"ELSEWHERE";
@@ -102,6 +117,7 @@ final class FarmInspection {
         var r=new JsonObject();
         var tag=v.getPersistentData();
         var mark=tag.getCompound(FarmSite.FARM);
+        r.addProperty("web",web(world,v.blockPosition()));
         r.addProperty("id",v.getUUID().toString());r.add("position",point(v.blockPosition()));
         r.addProperty("profession",BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).toString());
         r.addProperty("tagged",v.getTags().contains(FarmSite.FARMER));

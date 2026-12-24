@@ -83,14 +83,16 @@ function inspect(instance,jar,name){
   const files=names.map(k=>crypto.createHash('sha256').update(layer.read(k)).digest('hex'));
   return {settings,files,bridge:result.candidateSha256};
 }
-function scout(seed,careers=false){
+function scout(seed,careers=false,settlements=false){
   check(typeof seed==='string'&&BigInt.asIntN(64,BigInt(seed)).toString()===seed,'seed_invalid');
   const java=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin','java'):'java';
-  const text=execFileSync(java,['-cp','bridge/build/classes/java/main','tools/RoutingScout.java',...(careers?['careers']:[])],
+  const farms=settlements?require('./farm-scout.cjs').areas(seed,true).windows:[];
+  const targets=farms.map(w=>'farm:'+w.center.map(x=>Math.floor(x/16)).join(':'));
+  const text=execFileSync(java,['-cp','bridge/build/classes/java/main','tools/RoutingScout.java',...(careers?['careers']:[]),...(settlements?['settlements',...targets]:[])],
     {cwd:__dirname,encoding:'utf8',input:seed+'\n',timeout:60000,windowsHide:true});
   const windows=[];
   for(const line of text.trim().split(/\r?\n/)){
-    const [id,x,z,door,n]=line.split(' ');
+    const [id,x,z,door,n,wild]=line.split(' ');
     if(id==='CENTER')windows.push({centerX:+x,centerZ:+z,blockX:16*x+8,blockZ:16*z+8,slots:[],careers:[]});
     else if(id==='CAREER'){
       const window=windows.at(-1),s=window.slots.at(-1),draw=cherry(x),roll=random(x,0x47524156454cn)(10000);
@@ -98,25 +100,33 @@ function scout(seed,careers=false){
       const central=Math.max(Math.abs((s.x>>4)-window.centerX),Math.abs((s.z>>4)-window.centerZ))<=5;
       window.careers.push({id:s.id,x:s.x,z:s.z,central,...draw,roll});
     }
-    else windows.at(-1).slots.push({id,x:+x,z:+z,door,spaced:+n>0,alternates:Math.max(0,n-1)});
+    else {
+      if(settlements)check(wild==='true'||wild==='false','ticket_preview');
+      windows.at(-1).slots.push({id,x:+x,z:+z,door,spaced:+n>0,alternates:Math.max(0,n-1),
+        ...(settlements?{wildTicket:wild==='true'}:{})});
+    }
   }
-  check(windows.length>=3&&windows.length<=(careers?8:3)&&windows.every(w=>w.slots.length),'layout_preview');
+  for(const w of windows){
+    const nearby=farms.find(f=>f.center[0]===w.blockX&&f.center[1]===w.blockZ);
+    if(nearby)w.potentialConflict=nearby;
+  }
+  check(windows.length>=3&&windows.length<=(careers?8:3)+targets.length&&windows.every(w=>w.slots.length),'layout_preview');
   return windows;
 }
-function pairMarkers(a,b,control,routed,id){
+function pairMarkers(a,b,control,routed,id,settlements=false){
   check(control.toLowerCase()!==routed.toLowerCase(),'same_save');
   check(equal(a,b),'unequal_pair_settings');
   return Object.entries({control,routed}).map(([side,world])=>({
-    format:'mozu_v11_pair_1',pair:id,side,world,seed:a.settings.gen.seed
+    format:settlements?'mozu_v11_pair_2':'mozu_v11_pair_1',pair:id,side,world,seed:a.settings.gen.seed
   }));
 }
-function prepare(instance,jar,control,routed){
+function prepare(instance,jar,control,routed,settlements=false){
   check(control.toLowerCase()!==routed.toLowerCase(),'same_save');
   const a=inspect(instance,jar,control), b=inspect(instance,jar,routed);
-  const markers=pairMarkers(a,b,control,routed,crypto.randomUUID());
-  const windows=scout(a.settings.gen.seed,true);
+  const markers=pairMarkers(a,b,control,routed,crypto.randomUUID(),settlements);
+  const windows=scout(a.settings.gen.seed,true,settlements);
   const {dir}=stage();
-  write(dir,'layout.json',{schema:1,pair:markers[0].pair,windows});
+  write(dir,'layout.json',{schema:1,pair:markers[0].pair,windows,...(settlements?{settlements:2}:{})});
   for(const m of markers){
     const side=m.side;
     write(dir,path.join(side,dev),{schema:1,purpose:'l13_disposable_acceptance',allow_test_entrances:true});
@@ -135,6 +145,8 @@ if(require.main===module){
     const missing=['engineer','machinist','electrician','outfitter','gunsmith'].filter(x=>!jobs.has(x));
     console.log(JSON.stringify({windows,missing,terrainChecked:false,runtimeAcceptancePassed:false},null,2));
   }
+  else if(cmd==='scout-settlements'&&args.length===1)console.log(JSON.stringify(scout(args[0],true,true),null,2));
+  else if(cmd==='settlements'&&args.length===4)console.log(JSON.stringify(prepare(...args,true)));
   else if(cmd==='prepare'&&args.length===4)console.log(JSON.stringify(prepare(...args)));
-  else throw Error('routing-lab.cjs pack | scout <seed> | careers <seed> | prepare <instance> <candidate.jar> <control folder name> <routed folder name>');
+  else throw Error('routing-lab.cjs pack | scout <seed> | scout-settlements <seed> | careers <seed> | (prepare|settlements) <instance> <candidate.jar> <control folder name> <routed folder name>');
 }

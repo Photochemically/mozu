@@ -30,7 +30,7 @@ public final class FarmWork {
         if(!begin(mark))return;
         var audit=TowerRouting.audit(level.getServer());
         var site=FarmSite.read(data);
-        if(audit==null||!audit.routed()||site==null||!farmer.isAlive()||farmer.isBaby()||farmer.isNoAi()
+        if(!(audit!=null?audit.routed():TowerRouting.settlements(level))||site==null||!farmer.isAlive()||farmer.isBaby()||farmer.isNoAi()
                 ||farmer.getVillagerData().getProfession()!=VillagerProfession.FARMER
                 ||!site.station().closerThan(farmer.blockPosition(),6))return;
         var brain=farmer.getBrain();

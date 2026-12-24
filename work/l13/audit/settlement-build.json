@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-24",
+  "base": "e03fef3014cd628b8f2776949e3bd094f2f0ef7e",
+  "scope": "Avoid village and C1 overlap in mozu_survival, protect active plots and concentrate ordinary overworld entrances in settlements",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151, Dimensional Doors 5.4.4",
+  "tasks": [
+    "verifyL12City",
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei",
+    "verifyRiftFaces"
+  ],
+  "java": {
+    "classes": 302,
+    "tests": 1861,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs"
+    ],
+    "tests": 341,
+    "pass": 341,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "jar": {
+    "bytes": 3493993,
+    "sha256": "300296349d4af39398e9e0df0ae5511a917d44b0dded0ec497d7d7cf281f7173"
+  },
+  "offline": {
+    "cityReportsIncludedInNode": 35,
+    "cityHooks": [
+      "StructureAvoidance.hasAvoidedStructure",
+      "LostCityFeature.place"
+    ],
+    "relocationWeave": [
+      "named",
+      "SRG"
+    ],
+    "markerVersion": 2,
+    "legacyReportsRead": {
+      "control": 8,
+      "routed": 9
+    },
+    "farmRoadConflictCases": 2,
+    "simulation": {
+      "seeds": 8,
+      "gridCellsPerSeed": 4096,
+      "raw": 49201,
+      "spaced": 19873,
+      "hypotheticalLandPercent": {
+        "city": 6,
+        "village": 4,
+        "wilderness": 90
+      },
+      "wildDivisor": 128,
+      "remainingBeforeSiteChecks": {
+        "city": 1226,
+        "village": 811,
+        "wilderness": 147
+      },
+      "actualTerrain": false
+    }
+  },
+  "pending": [
+    "Fresh paired worlds, verify direct and buffered city protection, inspect nearby village pieces after relocation",
+    "Confirm 37 field cells, farmer access without clearing webs, POIs and original trades across reload",
+    "Measure actual city, village and wilderness density across seeds, roof priority, chunk latency and restart stability"
+  ]
+}

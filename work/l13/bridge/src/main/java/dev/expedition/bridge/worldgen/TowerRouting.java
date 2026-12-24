@@ -114,6 +114,20 @@ public final class TowerRouting {
         var a=audit(server);
         return a!=null && a.routed();
     }
+    /** Old comparison markers retain their exact baseline. Never arm a control, a foreign
+     * dimension, an expired comparison or a profile owned by a different mod. */
+    public static boolean settlements(ServerLevel level){
+        if(level.dimension()!=Level.OVERWORLD || !active())return false;
+        var server=level.getServer();
+        if(paired(server)){
+            var a=audit(server);
+            if(a==null||!a.routed()||!a.settlements())return false;
+        }else{
+            var current=trial(server);
+            if(!NaturalEntryConfig.enabled()||current==null||current.expired()||!catalog(server).routesPumpkin())return false;
+        }
+        return dev.expedition.bridge.city.SkylineHooks.active(level);
+    }
     public static boolean entries(ServerLevel level){
         var server=level.getServer();
         return (!paired(server)||level.dimension()==Level.OVERWORLD) && placing(server);

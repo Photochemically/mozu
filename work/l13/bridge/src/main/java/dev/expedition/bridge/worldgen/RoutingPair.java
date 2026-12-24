@@ -8,7 +8,8 @@ import java.nio.file.*;
 import java.util.*;
 
 /** A lab-only, per-save switch. Not an option in the published catalog or the common config. */
-record RoutingPair(UUID id,boolean routed) {
+record RoutingPair(UUID id,boolean routed,boolean settlements) {
+    RoutingPair(UUID id,boolean routed){this(id,routed,false);}
     static final String FILE="expedition-routing-pair.json";
     static RoutingPair read(Path root,long seed,boolean structures,boolean natural) throws IOException {
         root=root.toAbsolutePath().normalize();
@@ -33,7 +34,7 @@ record RoutingPair(UUID id,boolean routed) {
             if(in.peek()!=JsonToken.END_DOCUMENT)throw new IllegalArgumentException("Trailing comparison data");
         }
         if(!values.keySet().equals(Set.of("format","pair","world","seed","side"))
-                || !"mozu_v11_pair_1".equals(values.get("format"))
+                || !Set.of("mozu_v11_pair_1","mozu_v11_pair_2").contains(values.get("format"))
                 || !root.getFileName().toString().equals(values.get("world"))
                 || !Long.toString(seed).equals(values.get("seed")))
             throw new IllegalArgumentException("The comparison marker does not belong to this save");
@@ -44,6 +45,6 @@ record RoutingPair(UUID id,boolean routed) {
             case "control" -> false;
             case "routed" -> true;
             default -> throw new IllegalArgumentException("Unknown comparison side");
-        });
+        },"mozu_v11_pair_2".equals(values.get("format")));
     }
 }

@@ -119,6 +119,24 @@ function site(row,side,time){
   const result={origin:row.origin,rotation:row.rotation,station:row.station,poi:row.poi,
     farmland:row.farmland,moist:row.wet,lit:row.lit,wheat:row.wheat,ripe:row.ripe,seedlings:row.growing,
     spiritSeen:!!row.spirits.length,pending,changed,hints};
+  if('soilLoss' in row){
+    assert.equal(row.soilLoss.length,37-row.unloaded-row.farmland,'耕地损失与实测不符');
+    const expected=new Set();
+    for(let x=2;x<=6;x++)for(let z=3;z<=10;z++)if(!(z===3&&(x===2||x===4)||z===6&&x===4))
+      expected.add(at(row,x,0,z).join(','));
+    for(const loss of row.soilLoss){
+      pos(loss.at);assert.ok(expected.delete(loss.at.join(',')),'未知或重复田格');
+      assert.match(loss.replacement,/^[a-z0-9_.-]+:[a-z0-9_./-]+$/);
+      assert.notEqual(loss.replacement,'minecraft:farmland');
+    }
+    assert.deepEqual(row.farmerSpawn,at(row,12,2,4));
+    for(const web of [row.spawnWeb,...row.farmers.map(v=>v.web)]){
+      assert.ok(['CLEAR','WEB','UNLOADED'].includes(web));
+      if(web==='UNLOADED')pending.push('未读到农夫或初始站位');
+      if(web==='WEB')changed.push('农夫或初始站位有蛛网');
+    }
+    result.soilLoss=row.soilLoss;result.spawnWeb=row.spawnWeb;
+  }
   if(!f){pending.push('范围内未见带来源的农夫');return result;}
   uuid(f.id);pos(f.position);
   assert.equal(f.tagged,true);
@@ -171,6 +189,7 @@ function verify(control,routed,activity,reload,mode='both'){
   const a=inspect(control,'control'),b=inspect(routed,'routed'),
     w=activity&&inspect(activity,'routed'),z=reload&&inspect(reload,'routed');
   for(const r of [w,z])if(r){
+    assert.equal(r.q.settlements?.version,b.q.settlements?.version);
     assert.equal(r.q.pair,b.q.pair);assert.equal(r.q.seedGroup,b.q.seedGroup);
     assert.notEqual(r.load,a.load);assert.notEqual(r.q.session,a.q.session);
   }
@@ -197,12 +216,21 @@ function verify(control,routed,activity,reload,mode='both'){
       return cell.farms[0];
     };
     const left=one(l),first=one(r),work=one(w?.chunks.get(k)),later=one(z?.chunks.get(k));
-    assert.equal(left.rotation,first.rotation);
-    assert.ok([0,2].every(i=>left.origin[i]===first.origin[i]),'同址农场水平位置改变');
+    const shift=b.q.settlements?.farmConflicts.find(s=>s.x===r.x&&s.z===r.z);
+    if(shift){
+      assert.ok(Number.isSafeInteger(shift.targetX)&&Number.isSafeInteger(shift.targetZ)
+        &&Math.max(Math.abs(shift.targetX-r.x),Math.abs(shift.targetZ-r.z))<=5
+        &&(shift.targetX!==r.x||shift.targetZ!==r.z),'无效农场换址');
+      assert.deepEqual([first.origin[0],first.origin[2]],[16*shift.targetX,16*shift.targetZ],'换址坐标不符');
+    }else{
+      assert.equal(left.rotation,first.rotation);
+      assert.ok([0,2].every(i=>left.origin[i]===first.origin[i]),'同址农场水平位置改变');
+    }
     if(later)assert.equal(z.chunks.get(k).fresh,false,'重载重新生成');
     const c=site(left,'control',control.gameTime),i=site(first,'routed',routed.gameTime);
     if(left.farmers.length&&first.farmers.length)assert.notEqual(left.farmers[0].id,first.farmers[0].id,'两个世界共用农夫');
     const row={chunk:k,control:c,initial:i};
+    if(shift)row.relocated=shift;
     if(work){
       row.activity=site(work,'routed',activity.gameTime);
       progress(first,work,routed.gameTime,activity.gameTime);
@@ -220,7 +248,8 @@ function verify(control,routed,activity,reload,mode='both'){
     }else out.pending.push(k+' 缺少重载后的农场');
     for(const stage of ['control','initial','activity','reload'])if(row[stage]){
       const part=row[stage];
-      out.changed.push(...part.changed.map(x=>k+' '+stage+' '+x));
+      if(stage==='control'&&b.q.settlements)row.controlDamage=part.changed;
+      else out.changed.push(...part.changed.map(x=>k+' '+stage+' '+x));
       for(const p of part.pending){
         if(['control','initial'].includes(stage)&&['未同时确认本站认领与占用','原村民当前不是农夫'].includes(p))continue;
         if(stage==='initial'&&p==='尚未执行首次认岗')continue;

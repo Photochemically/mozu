@@ -84,12 +84,18 @@ class BlockReplacementHookTest {
         var direct=calls(entrance,"place");
         assertEquals(1,direct.size());
         assertEquals("placeChecked",direct.get(0).name);
-        assertEquals(Opcodes.ICONST_0,direct.get(0).getPrevious().getOpcode());
+        // Diagnostic placement cannot claim either roof journaling or a settlement clearance.
+        var district=direct.get(0).getPrevious();
+        assertEquals(Opcodes.ACONST_NULL,district.getOpcode());
+        assertEquals(Opcodes.ICONST_0,district.getPrevious().getOpcode());
         var candidate=calls(factory,"placeCandidate");
         assertEquals(entrance,candidate.get(first(candidate,"placeChecked")).owner);
         assertTrue(first(candidate,"naturalAttempted")<first(candidate,"placeChecked"));
         var checked=calls(entrance,"placeChecked");
         int journal=first(checked,"recordNaturalAttempt"),checkpoint=first(checked,"write");
+        assertTrue(first(checked,"recheck")<first(checked,"add"));
+        assertTrue(checked.get(first(checked,"recheck")).owner.endsWith("/SettlementSite"));
+        assertTrue(first(checked,"check")<first(checked,"add"));
         assertTrue(first(checked,"add")<journal && journal<checkpoint && checkpoint<first(checked,"setEntranceBlock"));
         assertTrue(checked.get(checkpoint).owner.endsWith("/PortalCheckpoint"));
     }

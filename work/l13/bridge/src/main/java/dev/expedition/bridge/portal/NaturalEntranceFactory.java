@@ -39,6 +39,8 @@ public final class NaturalEntranceFactory {
         var type=candidate.type();
         var portal=new PortalRecord(candidate.id(),type,type.naturalTier(candidate.contentSeed()),
                 new PortalRecord.Site(level.dimension().location().toString(),pos.getX(),pos.getY(),pos.getZ()),candidate.contentSeed());
-        return ManagedEntrancePlacement.placeChecked(level,pos,type,candidate.facing(),portal,roof);
+        boolean settlements=!roof&&SourceDimensions.OVERWORLD.equals(candidate.dimension())
+                &&data.naturalPolicy()!=null&&data.naturalPolicy().settlements();
+        return ManagedEntrancePlacement.placeChecked(level,pos,type,candidate.facing(),portal,roof,settlements?candidate:null);
     }
 }

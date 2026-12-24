@@ -19,7 +19,9 @@ class RoutingScout {
     private static int first(long seed){return new Random(seed^0x47524156454cL).nextInt(10000);}
     public static void main(String[] args) throws Exception {
         long seed=Long.parseLong(new BufferedReader(new InputStreamReader(System.in)).readLine());
-        var plan=new NaturalEntryPlan(seed,NaturalEntryPlan.Policy.defaults());
+        var flags=Arrays.asList(args);
+        var policy=NaturalEntryPlan.Policy.defaults();
+        var plan=new NaturalEntryPlan(seed,flags.contains("settlements")?policy.forSettlements():policy);
         var windows=new ArrayList<Window>();
         // Look well beyond the origin. A world with an unusual spawn still needs a fresh-chunk check.
         for(int x=168;x<=344;x+=8)for(int z=168;z<=344;z+=8){
@@ -45,7 +47,7 @@ class RoutingScout {
             if(selected.size()==3)break;
         }
         // Preserve all three original control centers. Only suggest additional, still disjoint areas for gaps.
-        if(args.length==1&&args[0].equals("careers")){
+        if(flags.contains("careers")){
             var missing=new HashSet<>(FieldEdition.JOBS);
             for(var w:selected)missing.removeAll(w.rolls.keySet());
             while(!missing.isEmpty()){
@@ -56,11 +58,20 @@ class RoutingScout {
                 missing.removeAll(next.rolls.keySet());
             }
         }
+        for(String flag:flags)if(flag.startsWith("farm:")){
+            String[] values=flag.split(":");
+            int x=Integer.parseInt(values[1]),z=Integer.parseInt(values[2]);
+            var slots=new ArrayList<NaturalEntryPlan.Candidate>();
+            for(int i=x-8;i<=x+8;i++)for(int j=z-8;j<=z+8;j++)slots.addAll(plan.chunk(i,j));
+            var farm=new Window(x,z,slots,0,Map.of());
+            if(farm.separate(selected))selected.add(farm);
+        }
         for(var w:selected){
             System.out.println("CENTER "+w.x+" "+w.z);
             for(var c:w.slots){
                 var options=plan.surfaceOptions(c);
-                System.out.println(c.id()+" "+c.x()+" "+c.z()+" "+c.type()+" "+options.size());
+                System.out.println(c.id()+" "+c.x()+" "+c.z()+" "+c.type()+" "+options.size()
+                        +(plan.policy().settlements()?" "+NaturalEntryPlan.wildernessTicket(c):""));
                 if(c.type()==NaturalEntryPlan.Type.CHERRY&&!options.isEmpty()){
                     long s=c.contentSeed();
                     String map=FieldEdition.cherryTarget(new Random(s^0x504f434b45544cL).nextInt(100));

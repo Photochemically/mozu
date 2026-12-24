@@ -89,6 +89,12 @@ public final class NaturalEntranceSite {
     public static boolean safe(ServerLevel level,BlockPos pos) {return baseCheck(level,pos)==Check.OK;}
 
     private static Check baseCheck(ServerLevel level,BlockPos pos) {
+        var status=terrain(level,pos);
+        if(status!=Check.OK)return status;
+        return level.structureManager().getAllStructuresAt(pos).isEmpty()?Check.OK:Check.STRUCTURE;
+    }
+
+    static Check terrain(ServerLevel level,BlockPos pos) {
         if(pos.getY()<=level.getMinBuildHeight() || pos.getY()+2>=level.getMaxBuildHeight())return Check.HEIGHT;
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++) {
             var p=pos.offset(dx,0,dz);
@@ -101,8 +107,7 @@ public final class NaturalEntranceSite {
                     || floor.is(Blocks.CAMPFIRE) || floor.is(Blocks.SOUL_CAMPFIRE))return Check.FLOOR;
             for(int dy=0;dy<3;dy++)if(!level.getBlockState(p.above(dy)).isAir())return Check.SPACE;
         }
-        // Existing structure references in this already-loaded chunk make the site ineligible, avoiding entrances on roofs or machinery.
-        return level.structureManager().getAllStructuresAt(pos).isEmpty()?Check.OK:Check.STRUCTURE;
+        return Check.OK;
     }
 
     /**

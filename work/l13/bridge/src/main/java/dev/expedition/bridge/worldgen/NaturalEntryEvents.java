@@ -80,6 +80,7 @@ public final class NaturalEntryEvents {
         var data=ExpeditionSavedData.get(server);
         var plan=plans.computeIfAbsent(new Key(server,dimension),k->{
             var configured=NaturalEntryConfig.policy(dimension);
+            if(TowerRouting.settlements(level))configured=configured.forSettlements();
             var pinned=data.initializeNaturalPolicy(dimension,configured);
             if(!pinned.equals(configured))
                 ExpeditionBridge.LOGGER.warn("This save keeps its pinned natural entrance layout for {}; changed config applies to fresh worlds only",dimension);
@@ -143,7 +144,9 @@ public final class NaturalEntryEvents {
                 if(overworld)priority.retries().cancel(key);
                 return true; // Keep pending metadata for a later load; never select an alternative pool.
             }
+            if(policy.settlements()&&(!city||!TowerRouting.settlements(level)))return true;
             boolean deferred=false;
+            SettlementSite.Survey district=null;
             dev.expedition.bridge.city.CityPlan.Sample sample=null;
             var audit=TowerRouting.audit(server);
             for(var candidate:plan.chunk(chunk.getPos().x,chunk.getPos().z)) {
@@ -165,6 +168,25 @@ public final class NaturalEntryEvents {
                     // a roof, or award one to a shorter or ruined building.
                     if(sample==null)sample=CityFootprint.survey(level,candidate.chunkX(),candidate.chunkZ());
                     if(sample.column()==null){deferred=true;if(audit!=null)audit.note(candidate,"WAIT_CITY");continue;}
+                    if(policy.settlements()){
+                        if(district==null)district=SettlementSite.survey(level,chunk,sample.column());
+                        if(audit!=null)audit.districts.observe(candidate,district.land());
+                        if(district.waitFor()!=null){
+                            priority.await(key,district.waitFor());
+                            deferred=true;
+                            if(audit!=null)audit.note(candidate,"WAIT_VILLAGE");
+                            continue;
+                        }
+                        if(!district.possible()||district.land()==SettlementSite.Land.WILD&&!NaturalEntryPlan.wildernessTicket(candidate)){
+                            data.recordNaturalAttempt(candidate.id());
+                            if(audit!=null)audit.note(candidate,switch(district.land()){
+                                case WILD->"WILDERNESS";
+                                case BUILDING->"CITY";
+                                default->"STRUCTURE";
+                            });
+                            continue;
+                        }
+                    }
                     if(!Skyline.ordinarySite(sample)){
                         data.recordNaturalAttempt(candidate.id());
                         if(audit!=null)audit.note(candidate,"CITY");
@@ -189,12 +211,14 @@ public final class NaturalEntryEvents {
                 // One slot and content seed, even on uneven ground. Never work around an existing door,
                 // protected structure or roof. Additional probes are restricted to the new overworld catalog.
                 var chosen=candidate;
-                var site=NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension);
+                var site=district==null?NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension)
+                        :Optional.ofNullable(SettlementSite.locate(level,chunk,district,candidate.x(),candidate.z()));
                 boolean waiting=false;
-                if(site.isEmpty() && overworld && catalog.routesPumpkin() && chunk.getAllReferences().isEmpty()){
+                if(site.isEmpty() && overworld && catalog.routesPumpkin() && (district!=null||chunk.getAllReferences().isEmpty())){
                     for(var alternative:plan.surfaceOptions(candidate)){
                         if(alternative==candidate || data.nearby(dimension,alternative.x(),alternative.z(),policy.minDistance()))continue;
-                        var spot=NaturalEntranceSite.findForDimension(level,alternative.x(),alternative.z(),dimension);
+                        var spot=district==null?NaturalEntranceSite.findForDimension(level,alternative.x(),alternative.z(),dimension)
+                                :Optional.ofNullable(SettlementSite.locate(level,chunk,district,alternative.x(),alternative.z()));
                         if(spot.isEmpty())continue;
                         if(city){
                             var clearance=priority.check(alternative.x(),alternative.z(),policy.minDistance(),data.roofs(),data.roofCoverage()::seen);
@@ -208,7 +232,7 @@ public final class NaturalEntryEvents {
                 data.recordNaturalAttempt(candidate.id());
                 PortalCheckpoint.write(server,data);
                 if(site.isEmpty()){
-                    if(audit!=null)audit.note(candidate,chunk.getAllReferences().isEmpty()?"TERRAIN":"STRUCTURE");
+                    if(audit!=null)audit.note(candidate,district!=null||chunk.getAllReferences().isEmpty()?"TERRAIN":"STRUCTURE");
                     continue;
                 }
                 if(audit!=null)audit.note(candidate,"WRITING");

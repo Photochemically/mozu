@@ -61,15 +61,17 @@ final class TowerRoutingWeave {
         }
         if(intercepted!=2)throw new AssertionError("Expected primary and fallback village draws, got "+intercepted);
         var target=named?"tryGenerateStructure":"m_223104_";
-        int links=0,sites=0,delayed=0,consumed=0;
+        int links=0,sites=0,delayed=0,consumed=0,shift=0,fit=0;
         for(var m:generator.methods) {
             boolean hook=m.name.endsWith("expedition$routeTower");
             if(m.name.equals(target)||hook)new Analyzer<BasicValue>(new BasicVerifier()).analyze(generator.name,m);
-            int head=-1,generate=-1,valid=-1,route=-1,store=-1,cancel=-1;
+            int head=-1,generate=-1,valid=-1,route=-1,store=-1,cancel=-1,adjust=-1;
             for(int p=0;p<m.instructions.size();p++) {
                 var i=m.instructions.get(p);
                 if(i.getOpcode()==Opcodes.IRETURN && route>=0 && store<0)cancel=p;
                 if(!(i instanceof MethodInsnNode call))continue;
+                if(call.name.endsWith("expedition$siteFarm")){shift++;adjust=p;}
+                if(m.name.endsWith("expedition$siteFarm")&&call.owner.endsWith("/FarmSeparation")&&call.name.equals("fit"))fit++;
                 if(call.name.endsWith("expedition$routeTower")) {
                     if(!m.name.equals(target))throw new AssertionError("Wrong routing site "+m.name);
                     sites++;route=p;
@@ -94,9 +96,11 @@ final class TowerRoutingWeave {
                 if(call.name.equals(named?"isValid":"m_73603_"))valid=p;
                 if(call.name.equals(named?"setStartForStructure":"m_220516_"))store=p;
             }
-            if(m.name.equals(target) && !(0<=head && head<generate && generate<valid && valid<route && route<cancel && cancel<store))
+            if(m.name.equals(target) && !(0<=head && head<generate && generate<adjust && adjust<valid && valid<route && route<cancel && cancel<store))
                 throw new AssertionError("Missing cancellable hook after validity and before storing start");
         }
+        if(shift!=1||fit!=1)throw new AssertionError("C1 relocation not anchored to generated start");
+        System.out.println("Verified "+(named?"named":"SRG")+" C1 relocation between generation and validation");
         if(delayed!=1 || consumed!=1)throw new AssertionError("WDA routing order or valid draw changed");
         if(sites!=1 || links!=1)throw new AssertionError("Unexpected tower injection counts "+sites+"/"+links);
         System.out.println("Verified "+(named?"named":"SRG")+" level capture, original WDA/DD filter and valid tower interception before write");
