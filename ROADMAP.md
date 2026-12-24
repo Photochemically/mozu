@@ -1,6 +1,14 @@
 # 路线图入口
 
+## 主世界城市、村庄与自然门选址
+
+2026-12-24 列入下一阶段的[城市与村庄避让、聚落优先落门](work/l12/README.md#settlement-entries)。保护村庄和功能建筑的道路、房屋、工位与农田。普通自然门大多出现在城市或村庄内，野外只留少量偶遇。保留最高层楼顶专属门规则。本轮对照期间不切换生成策略。
+
 三维度日常遇敌以各自原版体验为目标。结合[自然刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)和[候选表审查](work/l13/NETHER_END_SPAWN_REVIEW.md)再调数值。[下界与末地外岛入口](work/l13/FORMAL_TIERS.md)已有权重规则和四态贴图。2026-12-12 [固定验收门往返及旧档重载](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)完成单人验证。[专属门](work/l13/CROSS_DIMENSION_ENTRIES.md#exclusive-doors)已经完成首批静态开发，另验自然队列、危险地形和多人。
+
+## L13 维度门表现
+
+2026-12-24 [七类常规门及两类专属门的裂隙和粒子](work/l13/FOLLOW_UP.md#door-visuals)与[职业房区块读取修复](work/l13/FOLLOW_UP.md#cherry-house-20261224)离线验证通过。下一步按[合测清单](work/l13/FIELD_ROUTE.md#recheck-field)验收。
 
 ## L13 战斗与怪物协同
 

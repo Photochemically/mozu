@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
 import net.minecraft.world.phys.AABB;
 import java.io.*;
@@ -37,8 +38,13 @@ final class FieldAnnex {
     private UUID residentId;
     private FieldTrace.Point claimedStation;
     private Set<BlockPos> stationBlocks=Set.of();
-    private boolean sealed;
-    private int cursor,next;
+    private boolean inspecting,sealed;
+    private final FieldWindow chunks;
+    private final BlockBounds area;
+    private final List<IslandCursor.Chunk> tiles;
+    private final Map<String,Integer> rejected=new TreeMap<>();
+    private int cursor,next,clearColumns;
+    private String lastBlockage;
     private GrassSurvey.Result result;
     private GrassSurvey.Window window;
     private boolean houseDone;
@@ -47,12 +53,16 @@ final class FieldAnnex {
     private int waiting;
 
     void report(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
-        if(waiting>0||result!=null)report.field(portal.selection().field(),house==null?null:house.id(),houseDone,
+        if(!inspecting)return;
+        report.field(portal.selection().field(),house==null?null:house.id(),houseDone,
                 result,placed,budget!=null,unfunded,exhausted);
+        report.fieldSurvey(chunks.requests(),chunks.cold(),chunks.waits(),clearColumns,rejected,lastBlockage);
         if(sealed)report.fieldTrace(portal.fieldTrace(),obstructed,window);
     }
 
-    FieldAnnex(ServerLevel world,PortalRecord portal,WdaStructurePlan plan,GemLedger.Account budget,UUID run){
+    FieldAnnex(ServerLevel world,PortalRecord portal,WdaStructurePlan plan,GemLedger.Account budget,UUID run,
+               TerrainChunkWindow.Access access){
+        chunks=new FieldWindow(access);
         this.run=run;
         this.budget=budget;
         if(budget!=null)budget.beginField(portal);
@@ -63,6 +73,8 @@ final class FieldAnnex {
         x0=b.minX()-edge;z0=b.minZ()-edge;
         width=b.width()+2*edge;depth=b.depth()+2*edge;
         ground=new GrassSurvey(width,depth);
+        area=new BlockBounds(x0,y,z0,x0+width-1,y,z0+depth-1);
+        tiles=FieldWindow.tiles(area);
         if(portal.selection().hasHouse()){
             house=FieldTemplates.house(portal.selection().field(),portal.seed());
             houseOrigin=new BlockPos(b.maxX()+4,y-house.buried(),b.minZ()-11);
@@ -80,7 +92,9 @@ final class FieldAnnex {
     }
     boolean step(List<PortalRecord.Site> doors,long started,long nanos) {
         if(sealed)return true;
+        inspecting=true;
         if(!houseDone){
+            if(!ready(house,houseOrigin))return false;
             if(waiting==0){
                 place(house,houseOrigin);
                 waiting=1;
@@ -91,18 +105,27 @@ final class FieldAnnex {
                 return false;
             }
             houseDone=true;
+            release();
             return false;
         }
-        if(cursor<width*depth){
-            int end=Math.min(cursor+2048,width*depth);
+        if(cursor<tiles.size()){
+            int batchStart=(cursor/FieldWindow.LIMIT)*FieldWindow.LIMIT;
+            int end=Math.min(tiles.size(),batchStart+FieldWindow.LIMIT);
+            if(!chunks.ready(tiles.subList(batchStart,end),world.getServer().getTickCount()))return false;
             do {
-                int dx=cursor%width,dz=cursor/width;
+                var tile=tiles.get(cursor);
+                var chunk=loaded(tile.x(),tile.z());
+                FieldWindow.scan(area,tile,(x,z)->{
+                    var column=island.column(x,z);
+                    if(column==null)return;
+                    String reason=column.bottom()>y-4?"shallow":obstruction(chunk,x,z);
+                    if(reason==null)clearColumns++;
+                    else rejected.merge(reason,1,Integer::sum);
+                    ground.sample(x-x0,z-z0,reason==null);
+                });
                 cursor++;
-                int x=x0+dx,z=z0+dz;
-                var column=island.column(x,z);
-                if(column==null)continue;
-                ground.sample(dx,dz,column.bottom()<=y-4 && clear(x,z));
-            }while(cursor<end && (cursor%32!=0 || System.nanoTime()-started<nanos));
+            }while(cursor<end && System.nanoTime()-started<nanos);
+            if(cursor==end)release();
             return false;
         }
         if(result==null){
@@ -129,11 +152,15 @@ final class FieldAnnex {
             return false;
         }
         if(next<result.plots().size()){
-            var plot=result.plots().get(next++);
+            var plot=result.plots().get(next);
             var site=FieldTemplates.ALL.get(plot.site().name());
-            if(budget==null || budget.permits(site.id()))
-                place(site,new BlockPos(x0+plot.x(),y-site.buried(),z0+plot.z()));
-            else exhausted.add(site.id());
+            if(budget==null || budget.permits(site.id())){
+                var start=new BlockPos(x0+plot.x(),y-site.buried(),z0+plot.z());
+                if(!ready(site,start))return false;
+                place(site,start);
+            }else exhausted.add(site.id());
+            release();
+            next++;
             return false;
         }
         portal.bindFieldTrace(new FieldTrace(portal.id(),portal.destination().nativePocketId(),portal.seed(),
@@ -141,25 +168,54 @@ final class FieldAnnex {
         sealed=true;
         return true;
     }
-    private boolean clear(int x,int z){
-        if(world.getHeight(Heightmap.Types.WORLD_SURFACE,x,z)!=y)return false;
+    void release(){chunks.close();}
+    private boolean ready(FieldTemplates.Site site,BlockPos start){
+        var b=box(site,start);
+        // Outside sites already have a verdict. Do not request those chunks; let
+        // conflict reject the house or skip an optional grave without writing.
+        return !portal.destination().bounds().contains(b)
+                || chunks.ready(FieldWindow.tiles(b),world.getServer().getTickCount());
+    }
+    private LevelChunk loaded(int cx,int cz){
+        var chunk=world.getChunkSource().getChunkNow(cx,cz);
+        if(chunk==null)throw new IllegalStateException("Lost held field chunk "+cx+","+cz);
+        return chunk;
+    }
+    private String obstruction(LevelChunk chunk,int x,int z){
+        // Level.getHeight returns minBuildHeight for an absent chunk. ChunkAccess returns
+        // the highest occupied block instead of the first free Y.
+        if(chunk.getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15)!=y-1)return "height";
         var surface=new BlockPos(x,y-1,z);
-        return world.getBlockState(surface).is(Blocks.GRASS_BLOCK)
-                && world.getBlockState(surface.below()).is(Blocks.DIRT)
-                && world.getBlockState(surface.below(2)).is(Blocks.DIRT);
+        if(!chunk.getBlockState(surface).is(Blocks.GRASS_BLOCK))return "grass";
+        if(!chunk.getBlockState(surface.below()).is(Blocks.DIRT))return "upperDirt";
+        if(!chunk.getBlockState(surface.below(2)).is(Blocks.DIRT))return "lowerDirt";
+        return null;
+    }
+    private String conflict(BlockBounds b){
+        if(!portal.destination().bounds().contains(b))return "outside reservation";
+        if(occupied.stream().anyMatch(b::intersects))return "occupied plot";
+        var living=world.getEntitiesOfClass(LivingEntity.class,new AABB(b.minX(),b.minY(),b.minZ(),
+                b.maxX()+1,b.maxY()+1,b.maxZ()+1));
+        if(!living.isEmpty())return "living entity at "+living.get(0).blockPosition();
+        for(int x=b.minX();x<=b.maxX();x++)for(int z=b.minZ();z<=b.maxZ();z++){
+            var chunk=loaded(x>>4,z>>4);
+            var reason=obstruction(chunk,x,z);
+            if(reason!=null){
+                var p=new BlockPos(x,y-1,z);
+                return reason+" at "+p+" top="+chunk.getHeight(Heightmap.Types.WORLD_SURFACE,x&15,z&15)
+                        +" layers="+chunk.getBlockState(p)+"/"+chunk.getBlockState(p.below())+"/"+chunk.getBlockState(p.below(2));
+            }
+        }
+        return null;
     }
     private void place(FieldTemplates.Site site,BlockPos start){
         var b=box(site,start);
-        boolean clear=portal.destination().bounds().contains(b) && occupied.stream().noneMatch(b::intersects)
-                && world.getEntitiesOfClass(LivingEntity.class,new AABB(b.minX(),b.minY(),b.minZ(),
-                        b.maxX()+1,b.maxY()+1,b.maxZ()+1)).isEmpty();
-        for(int x=b.minX();clear&&x<=b.maxX();x++)for(int z=b.minZ();z<=b.maxZ();z++){
-            if(!clear(x,z)){clear=false;break;}
-        }
-        if(!clear){
-            if(site.house())throw new IllegalStateException("Blocked required house at "+start);
+        var reason=conflict(b);
+        if(reason!=null){
+            lastBlockage=site.id()+" "+reason;
+            if(site.house())throw new IllegalStateException("Blocked required house at "+start+": "+lastBlockage);
             obstructed.add(site.id());
-            ExpeditionBridge.LOGGER.info("Skipped occupied memorial {} in {}",site.id(),portal.id());
+            ExpeditionBridge.LOGGER.info("Skipped memorial in {}: {}",portal.id(),lastBlockage);
             return;
         }
         try {

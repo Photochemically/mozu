@@ -160,6 +160,7 @@ function check(r, a, {annexOnly=false}={}) {
   const summary = { portal:p.id, name, tier, pending, runtimeAcceptancePassed:false };
   if (name!=='plague_asylum'||annexOnly) {
     assert.equal(f?.edition,'grass_v1');
+    if(f.survey)summary.survey=require('./field-survey.cjs').inspectSurvey(r,tier);
     assert.ok(count(f.ground)>0 && count(f.usable)<=f.ground);
     assert.equal(f.chancePerTenThousand,Math.min(9000,Math.floor(10000*f.usable/f.ground)));
     if (p.doorType==='CHERRY') {

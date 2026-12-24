@@ -33,6 +33,7 @@ final class IslandPlacementRegion extends WorldGenRegion {
     void sky(SkyRun run){sky=run;}
     private AviaryRun aviary;
     void aviary(AviaryRun run){aviary=run;}
+    boolean pubFrames;
     boolean hasGallery(){return aviary!=null;}
     private boolean mineTracks;
     void mineTracks(){mineTracks=true;}

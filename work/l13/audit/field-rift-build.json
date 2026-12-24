@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-24",
+  "base": "167346d4fdaf8f0dd496ad977a1942c4960731df",
+  "scope": "Loaded field windows for houses, open ground and whole memorials, pub frame anchors, repeatable acceptance fixtures and managed entrance visuals",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151, Dimensional Doors 5.4.4",
+  "tasks": [
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei",
+    "verifyRiftFaces"
+  ],
+  "java": {
+    "classes": 301,
+    "tests": 1848,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs"
+    ],
+    "tests": 293,
+    "pass": 293,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "jar": {
+    "bytes": 3458931,
+    "sha256": "e256621abc48911871981e62a4f90b451055c3bc5e63c0d87ccbabf5c8df7c40"
+  },
+  "offline": {
+    "templateWeave": [
+      "named",
+      "SRG"
+    ],
+    "ddRenderer": {
+      "clientHooks": 1,
+      "serverHooks": 0,
+      "nativeFallback": true
+    },
+    "riftAtlases": {
+      "themes": 9,
+      "framesPerRow": 16,
+      "states": 3,
+      "particleSprites": 9,
+      "pillowCheck": true,
+      "packagedBytesMatched": true
+    },
+    "fixtures": [
+      {
+        "id": "resident_camp",
+        "seed": "20261104"
+      },
+      {
+        "id": "recheck_abbey_electrician",
+        "seed": "8327802557136489818"
+      },
+      {
+        "id": "recheck_pub_grave",
+        "seed": "20263778",
+        "firstDraw": 0,
+        "requiresEligiblePlotAndBudget": true
+      }
+    ]
+  },
+  "priorRuntime": {
+    "build": "residents-build.json",
+    "failedBeforeHouse": [
+      "monastery",
+      "merchant_campsite"
+    ],
+    "observedGroundAfterSave": [
+      90,
+      72
+    ],
+    "pubCandidateColumnsPerInstance": 109,
+    "pubEligibleAreaPerInstance": 0,
+    "pubResidentsI": 19,
+    "pubFilteredII": 19,
+    "leatherworkerTrades": 4,
+    "leatherworkerRestocks": 1
+  },
+  "pending": [
+    "New sites for both failed houses with job claims, trades, reload and natural routing",
+    "Full grave footprint, stock and budget in a new pub and no stale frame warnings",
+    "Check managed door faces from both sides, effects, depth, particle settings, frame time and native DD fallback in game"
+  ]
+}

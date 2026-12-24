@@ -35,6 +35,9 @@ public final class ExpeditionSavedData extends SavedData {
     /** Pending natural-entrance chunks, keyed per dimension so identical chunk positions never collide. */
     public record PendingChunk(String dimension,long chunk) {}
     private final Set<PendingChunk> pendingNaturalChunks=new LinkedHashSet<>();
+    public void visitNearby(String dimension,int x,int z,int distance,java.util.function.Predicate<PortalRecord> stop){
+        index.anyNearby(dimension,x,z,distance,site->stop.test(at(site)));
+    }
     public TravelLedger travel(){return travel;}
     public NaturalEntryPlan.Policy naturalPolicy(){return naturalPolicy(SourceDimensions.OVERWORLD);}
     public NaturalEntryPlan.Policy naturalPolicy(String dimension){return naturalPolicies.get(dimension);}
@@ -56,6 +59,11 @@ public final class ExpeditionSavedData extends SavedData {
         if(pending?pendingNaturalChunks.add(new PendingChunk(dimension,chunk)):pendingNaturalChunks.remove(new PendingChunk(dimension,chunk)))setDirty();
     }
 
+    /** Visual sampling must not create a ledger in a world without entrances. */
+    public static ExpeditionSavedData existing(MinecraftServer server) {
+        if(!server.isSameThread())throw new IllegalStateException("Portal state accessed off the server thread");
+        return server.overworld().getDataStorage().get(ExpeditionSavedData::load,NAME);
+    }
     public static ExpeditionSavedData get(MinecraftServer server) {
         if(!server.isSameThread())throw new IllegalStateException("Portal state accessed off the server thread");
         var storage=server.overworld().getDataStorage();

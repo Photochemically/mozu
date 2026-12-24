@@ -12,6 +12,11 @@ public final class EntranceIndex {
                 .computeIfAbsent(cell(site.x()>>6,site.z()>>6),k->new ArrayList<>()).add(site);
     }
     public boolean nearby(String dimension,int x,int z,int distance) {
+        return anyNearby(dimension,x,z,distance,site->true);
+    }
+
+    /** Traverse only adjacent buckets. Stop immediately when the recipient's limit is reached. */
+    public boolean anyNearby(String dimension,int x,int z,int distance,java.util.function.Predicate<PortalRecord.Site> match) {
         var cells=sites.get(dimension);
         if(cells==null)return false;
         if(distance<1||distance>256)throw new IllegalArgumentException("Bad entrance radius");
@@ -19,7 +24,7 @@ public final class EntranceIndex {
             for(int cz=(int)(((long)z-distance)>>6);cz<=((long)z+distance)>>6;cz++) {
                 var bucket=cells.get(cell(cx,cz));
                 if(bucket!=null)for(var site:bucket)
-                    if(NaturalEntryPlan.tooClose(x,z,site.x(),site.z(),distance))return true;
+                    if(NaturalEntryPlan.tooClose(x,z,site.x(),site.z(),distance)&&match.test(site))return true;
             }
         return false;
     }

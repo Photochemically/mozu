@@ -191,6 +191,16 @@ public final class WdaBuildReport {
         }
         identity.add("field",f);
     }
+    public void fieldSurvey(int requests,int cold,int waits,int clear,java.util.Map<String,Integer> rejected,String blockage){
+        var survey=new JsonObject();
+        survey.addProperty("requestedChunks",requests);
+        survey.addProperty("coldAtRequest",cold);
+        survey.addProperty("waitSteps",waits);
+        survey.addProperty("clearBeforeExclusions",clear);
+        survey.add("excludedColumns",new Gson().toJsonTree(rejected));
+        if(blockage!=null)survey.addProperty("lastBlockage",blockage);
+        identity.getAsJsonObject("field").add("survey",survey);
+    }
     public void residents(dev.expedition.bridge.domain.ResidentTrace trace){
         if(!trace.run().equals(run)||!trace.portal().equals(portal))throw new IllegalArgumentException("Foreign resident trace");
         identity.add("residents",new Gson().toJsonTree(trace));

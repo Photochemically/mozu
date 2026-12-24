@@ -327,6 +327,26 @@ tasks.register('verifyCityProfile', JavaExec) {
 }
 tasks.register('verifyTechSupplies') { dependsOn 'verifyTechSuppliesNamed','verifyTechSuppliesSrg' }
 
+// Use the actual DD client class and the reobfuscated bridge. Never start a game.
+['Client','Server'].each { side ->
+    tasks.register("verifyRift${side}", JavaExec) {
+        dependsOn 'weaveClasses','reobfJar'
+        mainClass = 'verify.P3Weave'
+        args 'rift-' + side.toLowerCase(Locale.ROOT)
+        def dd = file('libs/dimdoors-5.4.4.jar')
+        classpath = files(sourceSets.weave.output, tasks.named('jar').flatMap { it.archiveFile },
+                dd, bic, mm, gecko, puzzles, file(System.getenv('MOZU_IE_JAR') ?: new File(
+                System.getenv('MOZU_MODS') ?: 'libs','ImmersiveEngineering-1.20.1-10.2.0-183.jar')),
+                configurations.testRuntimeClasspath)
+        doFirst {
+            if (!dd.isFile() || java.security.MessageDigest.getInstance('SHA-256').digest(dd.bytes).encodeHex().toString()
+                    != 'ee8193a36d07827e52d540a81d07460e3b47a0bda6366adef1873d9b02a83b52')
+                throw new GradleException('Check Dimensional Doors 5.4.4 fixture')
+        }
+    }
+}
+tasks.register('verifyRiftFaces') { dependsOn 'verifyRiftClient','verifyRiftServer' }
+
 // Optional client fixture. The bridge has no JEI or Apotheosis compile/runtime dependency.
 ['Client','Server','Only','Absent'].each { scenario ->
     tasks.register("verifyJei${scenario}", JavaExec) {

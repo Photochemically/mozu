@@ -57,6 +57,11 @@ public final class BuildCueRenderer {
 
     private BuildCueRenderer() {}
 
+    static BuildCueTimeline timeline(BlockPos pos,dev.expedition.bridge.domain.NaturalEntryPlan.Type door){
+        var entry=ACTIVE.get(pos);
+        return entry!=null&&entry.door.door()==door?entry.animation:null;
+    }
+
     @SubscribeEvent public static void receive(BuildCueSync.Received event) {
         var mc=Minecraft.getInstance();
         var world=mc.level;

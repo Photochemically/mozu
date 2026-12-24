@@ -27,6 +27,26 @@ class TemplateDecorTest {
         assertTrue(TemplateDecor.place(level,pos,state,()->true));
         assertFalse(TemplateDecor.decorative(level,pos,state));
     }
+    @Test void pubCorrectsOnlyTheTwoUpwardFramesAndKeepsContents(){
+        for(int[] xyz:new int[][]{{-99,-32,-208},{-106,-32,-216}}){
+            var tag=new CompoundTag();
+            tag.putString("id","minecraft:item_frame");
+            tag.putInt("TileX",xyz[0]);tag.putInt("TileY",xyz[1]);tag.putInt("TileZ",xyz[2]);
+            tag.putByte("Facing",(byte)1);
+            var food=new CompoundTag();food.putString("id","minecraft:cookie");tag.put("Item",food);
+            var pos=new ListTag();
+            for(double d:new double[]{-261.5,69.03125,236.5})pos.add(DoubleTag.valueOf(d));
+            tag.put("Pos",pos);
+            var copy=tag.copy();TemplateDecor.alignPubFrame(copy);
+            assertEquals(-262,copy.getInt("TileX"));assertEquals(69,copy.getInt("TileY"));assertEquals(236,copy.getInt("TileZ"));
+            assertEquals(food,copy.get("Item"));assertEquals(xyz[0],tag.getInt("TileX"));
+            for(String other:new String[]{"Facing","TileZ","TileY","TileX","id","Pos"}){
+                var unrelated=tag.copy();unrelated.remove(other);
+                var before=unrelated.copy();TemplateDecor.alignPubFrame(unrelated);
+                assertEquals(before,unrelated);
+            }
+        }
+    }
     @Test void onlyPaintingsTakeTheTransformedCoordinatesBeforeLoad(){
         var tag=new CompoundTag();var pos=new ListTag();
         for(double d:new double[]{-0.25,409.75,45})pos.add(DoubleTag.valueOf(d));

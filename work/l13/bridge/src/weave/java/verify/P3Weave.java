@@ -59,7 +59,8 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         transition.invoke(null,MixinEnvironment.Phase.DEFAULT);
         var env=MixinEnvironment.getCurrentEnvironment();
         boolean jei=args.length==1 && args[0].startsWith("jei-");
-        env.setSide(jei && !args[0].equals("jei-server") ? MixinEnvironment.Side.CLIENT : MixinEnvironment.Side.SERVER);
+        boolean rifts=args.length==1&&args[0].startsWith("rift-");
+        env.setSide((rifts&&args[0].equals("rift-client")) || jei && !args[0].equals("jei-server") ? MixinEnvironment.Side.CLIENT : MixinEnvironment.Side.SERVER);
         var getInternal=MixinServiceAbstract.class.getDeclaredMethod("getInternal",Class.class);
         getInternal.setAccessible(true);
         var tx=((IMixinTransformerFactory)getInternal.invoke(svc,IMixinTransformerFactory.class)).createTransformer();
@@ -70,6 +71,10 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         }
         if(args.length==1&&"city-srg".equals(args[0])) {
             SkylineWeave.verify(provider,tx,env);
+            return;
+        }
+        if(rifts){
+            RiftWeave.verify(provider,tx,env,args[0].equals("rift-client"));
             return;
         }
         if(jei){

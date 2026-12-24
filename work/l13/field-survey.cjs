@@ -94,4 +94,34 @@ function replay(window,tier,seed,unfunded,ground){
   }
   return plan();
 }
-module.exports={replay};
+// New reports also retain physical rejection counts. Check both the pre-exclusion
+// denominator and the eligible footprint union; a zero draw threshold alone is ambiguous.
+function inspectSurvey(build,tier){
+  const f=build.field,w=f.window,s=f.survey;
+  const count=n=>assert.ok(Number.isSafeInteger(n)&&n>=0);
+  count(s.waitSteps);count(s.requestedChunks);count(s.clearBeforeExclusions);
+  count(s.coldAtRequest);assert.ok(s.coldAtRequest<=s.requestedChunks);
+  let sampled=s.clearBeforeExclusions;
+  for(const [key,n] of Object.entries(s.excludedColumns)){
+    assert.ok(['height','shallow','grass','upperDirt','lowerDirt'].includes(key));
+    count(n);sampled+=n;
+  }
+  assert.equal(sampled,f.ground,'调查列数不守恒');
+  const span=(start,size)=>Math.floor((start+size-1)/16)-Math.floor(start/16)+1;
+  const rectangles=span(w.x,w.width)*span(w.z,w.depth);
+  const attempts=(f.house?1:0)+f.planned.length-(f.exhausted??[]).length;
+  assert.ok(s.requestedChunks>=rectangles+attempts&&s.requestedChunks<=rectangles+6*attempts,
+    '调查或落地区块未完整请求');
+  const result=replay(w,tier,build.seed,f.unfunded??[],f.ground);
+  assert.ok(s.clearBeforeExclusions>=result.available);
+  assert.equal(result.usable,f.usable);
+  assert.equal(result.chance,f.chancePerTenThousand);
+  assert.deepEqual(result.plots.map(p=>p.id),f.planned);
+  assert.deepEqual(result.plots.filter(p=>f.placed.includes(p.id)),f.trace.plots.filter(p=>p.id!==f.house));
+  assert.deepEqual(f.obstructed,f.planned.filter(id=>!f.placed.includes(id)&&!(f.exhausted??[]).includes(id)));
+  assert.equal(typeof s.lastBlockage==='string',f.obstructed.length>0);
+  const outcome=f.placed.length?'placed':f.obstructed.length?'obstructed':f.planned.length?'unfunded':
+    !result.available?'no-open-ground':!result.usable?'no-funded-fit':!result.chance?'rounded-down':'miss';
+  return {...s,available:result.available,usable:result.usable,draws:result.draws,outcome};
+}
+module.exports={replay,inspectSurvey};

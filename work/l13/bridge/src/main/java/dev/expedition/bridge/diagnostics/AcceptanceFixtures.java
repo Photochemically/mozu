@@ -19,6 +19,8 @@ public final class AcceptanceFixtures {
             return switch(id) {
                 // (0,0), constant height. The rotation draw is followed by ticket 5 of 7 (descent).
                 case "mining_1","mining_2","mining_3","mining_4","mining_5" -> 20261224L;
+                case "recheck_abbey_electrician" -> 8327802557136489818L;
+                case "recheck_pub_grave" -> 20263778L; // first memorial roll 0, still requires eligible land and budget
                 case "loot_house_i" -> 20261104L;
                 case "loot_fort_ii" -> 20261105L;
                 case "loot_towers_iii" -> 20261107L;
@@ -207,6 +209,9 @@ public final class AcceptanceFixtures {
         // The inn is not in the cherry pool. Freeze the tier-I unstable outcome, without a career annex.
         result.add(field("merchant_campsite",doors.get(0),"engineer","resident_camp"));
         result.add(field("monastery",doors.get(0),"machinist","resident_abbey"));
+        // Fresh identities for the failed natural entrance and a separate positive ground control.
+        result.add(field("monastery",doors.get(0),"electrician","recheck_abbey_electrician"));
+        result.add(field("greenwood_pub",doors.get(1),FieldEdition.VERSION,"recheck_pub_grave"));
         var inn=field("greenwood_pub",doors.get(0),FieldEdition.VERSION,"resident_pub");
         result.add(new Fixture(inn.id(),NaturalEntryPlan.Type.UNSTABLE,inn.choice(),256,"酒馆 I · 不稳定门，核对原居民及其岗位"));
         result.add(field("merchant_campsite",doors.get(1),FieldEdition.VERSION,"resident_camp_ii"));

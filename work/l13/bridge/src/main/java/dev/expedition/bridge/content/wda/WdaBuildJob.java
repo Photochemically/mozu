@@ -91,7 +91,7 @@ final class WdaBuildJob {
     private boolean fieldsComplete;
     WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan,java.util.UUID run) {
         this.world=world;this.portal=portal;this.plan=plan;island=IslandCursor.foundation(plan.island());
-        terrain=new TerrainChunkWindow(plan.island(),new TerrainChunkWindow.Access() {
+        var chunkAccess=new TerrainChunkWindow.Access() {
             public void request(IslandCursor.Chunk chunk) {
                 var pos=new ChunkPos(chunk.x(),chunk.z());
                 world.getChunkSource().addRegionTicket(TERRAIN_TICKET,pos,0,pos);
@@ -103,7 +103,8 @@ final class WdaBuildJob {
                 var pos=new ChunkPos(chunk.x(),chunk.z());
                 world.getChunkSource().removeRegionTicket(TERRAIN_TICKET,pos,0,pos);
             }
-        });
+        };
+        terrain=new TerrainChunkWindow(plan.island(),chunkAccess);
         var selection=portal.selection();
         if(selection==null)throw new IllegalStateException("WDA build requires a pinned selection");
         var spec=selection.content();var tier=selection.tier();
@@ -126,7 +127,7 @@ final class WdaBuildJob {
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
         budgetConfig=selection.encounter();
         annex=!selection.field().isEmpty() && plan.island().surface()==IslandPlan.Surface.GRASS
-                ?new FieldAnnex(world,portal,plan,supplies==null?null:supplies.fieldAccount(),run):null;
+                ?new FieldAnnex(world,portal,plan,supplies==null?null:supplies.fieldAccount(),run,chunkAccess):null;
         residents=annex!=null&&ResidentTrace.applies(selection)?new ResidentPlacement(portal,run):null;
         explicitSites=budgetConfig!=null && spec.encounterSites().configured();
         lateEncounters=plan.plague()!=null || explicitSites || ExternalSiteBatch.candidate(spec) || fieldSquad();
@@ -209,7 +210,7 @@ final class WdaBuildJob {
         return source.getChunkNow(chunkX,chunkZ)!=null
                 && (indexed.contains(anchor) || source.getChunkNow(anchor.x(),anchor.z())!=null);
     }
-    void releaseTerrain() { terrain.close(); }
+    void releaseTerrain() { try { terrain.close(); } finally { if(annex!=null)annex.release(); } }
     long blocks() { return blocks; }
     long chunkPlacements() { return chunkPlacements; }
     long maxUnitNanos() { return maxUnitNanos; }
@@ -380,6 +381,7 @@ final class WdaBuildJob {
                         keepEntity);
                 region.observeContainers(supplies,lootRepair);
                 region.residents(residents);
+                region.pubFrames=ResidentTrace.PUB.equals(portal.structureId());
                 if(kayra!=null)region.kayra(kayra);
                 if(sky!=null)region.sky(sky);
                 if(aviary!=null)region.aviary(aviary);
