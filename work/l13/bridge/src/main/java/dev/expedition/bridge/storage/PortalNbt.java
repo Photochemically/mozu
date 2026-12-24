@@ -76,6 +76,14 @@ public final class PortalNbt {
             if(trigger.claim()!=null) {
                 t.putString("Branch",trigger.claim().branch().name());
                 t.putUUID("Entity",trigger.claim().entity());
+                if(trigger.actor()!=null){
+                    var operator=new CompoundTag();
+                    operator.putUUID("Player",trigger.actor());
+                    operator.putUUID("Ticket",trigger.claim().entity());
+                    operator.putString("Branch",trigger.claim().branch().name());
+                    operator.putString("Step",trigger.beforeAdmission()?"PREPARED":"ADMISSION");
+                    t.put("OperatorV1",operator);
+                }
             }
             if(trigger.chain()!=null && !trigger.chain().entries().isEmpty()) {
                 var stages=new ListTag();
@@ -225,8 +233,19 @@ public final class PortalNbt {
                     || (t.contains("Entity") && !t.hasUUID("Entity")))throw new IllegalArgumentException("Invalid pumpkin trigger");
             var claim=t.hasUUID("Entity")?new PumpkinTrigger.Claim(PumpkinTrigger.Branch.valueOf(t.getString("Branch")),
                     t.getUUID("Entity")):null;
-            record.bindPumpkin(new PumpkinTrigger(readSite(t),t.getInt("Pocket"),
-                    PumpkinTrigger.State.valueOf(t.getString("State")),claim,readStages(t,claim),readMinions(t)));
+            var altar=new PumpkinTrigger(readSite(t),t.getInt("Pocket"),
+                    PumpkinTrigger.State.valueOf(t.getString("State")),claim,readStages(t,claim),readMinions(t));
+            if(t.contains("OperatorV1")){
+                var operator=t.getCompound("OperatorV1");
+                var step=operator.getString("Step");
+                if(claim==null || !operator.hasUUID("Player") || !operator.hasUUID("Ticket")
+                        || !claim.entity().equals(operator.getUUID("Ticket"))
+                        || !claim.branch().name().equals(operator.getString("Branch"))
+                        || !("PREPARED".equals(step) || "ADMISSION".equals(step)))
+                    throw new IllegalArgumentException("Invalid pumpkin operator");
+                altar.restoreOperator(operator.getUUID("Player"),"PREPARED".equals(step));
+            }
+            record.bindPumpkin(altar);
             if(t.contains("RewardV1")){
                 var chain=record.pumpkin().chain();
                 var r=t.getCompound("RewardV1");

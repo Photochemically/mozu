@@ -45,7 +45,8 @@ function pumpkin(reports){
     assert.ok(reward.proposedItems&&typeof reward.proposedItems==='object'&&!Array.isArray(reward.proposedItems));
     for(const [key,n] of Object.entries(reward.proposedItems))
       assert.ok(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(key)&&Number.isSafeInteger(n)&&n>0);
-    const pair=[r.scope,p.selection.id,p.seedExact,p.destination,a.source,a.branch,a.rootUuid,a.stageAdmissions,followers,reward];
+    const pair=[r.scope,p.selection.id,p.seedExact,p.destination,a.source,a.branch,a.rootUuid,a.operatorUuid,a.admissionStep,
+      a.stageAdmissions,followers,reward];
     if(i)assert.deepEqual(pair,identity,'首领、来源或掉落观察已改变');
     else {identity=pair;first=reward;}
   }

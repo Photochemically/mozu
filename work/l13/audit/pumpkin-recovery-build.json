@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-24",
+  "base": "e32517309e58f9a7cae68f40e4aba08697bbc523",
+  "scope": "v11 cooperative altar, admission journal and recovery, follower reload, isolated pack preflight",
+  "installed": false,
+  "gameStarted": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151",
+  "tasks": [
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei"
+  ],
+  "java": {
+    "classes": 293,
+    "tests": 1811,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs"
+    ],
+    "tests": 250,
+    "pass": 250,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "verified": {
+    "followers": {
+      "namedAndSrg": true,
+      "targets": 6,
+      "calls": 17,
+      "controls": 2
+    },
+    "phaseChanges": {
+      "namedAndSrg": true,
+      "targets": 4,
+      "calls": 12
+    },
+    "p3Srg": {
+      "targets": 10,
+      "calls": 17
+    },
+    "towerRoutingNamedAndSrg": true,
+    "jeiCombinations": 4
+  },
+  "jar": {
+    "bytes": 3256297,
+    "sha256": "9ee5f423a829dfb50722aba28f61da5fb3d4d81066c77f052044e30bb952a360"
+  },
+  "readOnlyIsolatedCheck": {
+    "schema": 1,
+    "pinned": 25,
+    "jei": true,
+    "source": {
+      "wda": 37,
+      "bic": 31,
+      "apotheosis": 4,
+      "graves": 19,
+      "careerHouses": 25,
+      "farmRetained": true
+    },
+    "candidateSha256": "9ee5f423a829dfb50722aba28f61da5fb3d4d81066c77f052044e30bb952a360",
+    "baseMaps": 31,
+    "mixins": 133,
+    "installedMatches": false,
+    "naturalEnabled": false,
+    "worldChecked": true,
+    "activeFilePacks": 1,
+    "height512": true,
+    "tiers15": true,
+    "catalogEnabled": false,
+    "v11": false,
+    "grass": false,
+    "blockers": [
+      "candidate_not_installed",
+      "catalog_closed",
+      "development_world",
+      "missing_grass",
+      "missing_v11",
+      "natural_closed"
+    ],
+    "offlinePrerequisitesMet": false,
+    "runtimeAcceptancePassed": false
+  },
+  "strictExit": 2,
+  "pending": [
+    "two real players and actual item use",
+    "native entity chunk reload and interrupted saves",
+    "fresh-world generation and routing with the complete pack"
+  ]
+}

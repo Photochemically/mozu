@@ -26,8 +26,11 @@ public final class PumpkinSite {
         return Math.abs(dx)<=5 && dz<=5 || dx>5 && dx<=ARENA_RADIUS+7 && dz<=3;
     }
     public static boolean participant(PortalRecord p,UUID player){
+        return present(p,player) && p.pumpkin().state()==State.ARMED;
+    }
+    public static boolean present(PortalRecord p,UUID player){
         return active(p) && p.phase()==PortalRecord.Phase.READY && p.pumpkin()!=null &&
-                p.pumpkin().state()==State.ARMED && p.defeatedBosses().isEmpty() && player!=null &&
+                p.defeatedBosses().isEmpty() && player!=null &&
                 p.visits().presence(player)==VisitLedger.Presence.ACTIVE && !p.inLivingSpace(player);
     }
 
@@ -59,6 +62,8 @@ public final class PumpkinSite {
                 && spent(altar.chain().minions())+cost(kind)<=limit(altar.claim().branch());
     }
     static void validateBinding(PortalRecord p,PumpkinTrigger altar){
+        if(altar.actor()!=null && (!active(p) || !p.visits().hasParticipant(altar.actor())))
+            throw new IllegalArgumentException("Unknown altar operator");
         if(!selected(p))return;
         if(altar.state()!=State.ARMED && !active(p)
                 || altar.chain()!=null && spent(altar.chain().minions())>limit(altar.claim().branch()))

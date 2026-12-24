@@ -69,6 +69,10 @@ public final class StateAuditSnapshot {
                     altar.add("ecologyV1",ecology);
                 }
                 if(trigger.claim()!=null) {
+                    if(trigger.actor()!=null){
+                        altar.addProperty("operatorUuid",trigger.actor().toString());
+                        altar.addProperty("admissionStep",trigger.beforeAdmission()?"PREPARED":"ADMISSION");
+                    }
                     altar.addProperty("branch",trigger.claim().branch().name());
                     altar.addProperty("rootType",trigger.claim().branch().root);
                     altar.addProperty("rootUuid",trigger.claim().entity().toString());

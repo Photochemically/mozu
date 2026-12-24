@@ -28,6 +28,10 @@ public final class PumpkinTrigger {
         boolean restore();
         Result insert(Claim claim);
     }
+    public interface Recovery {
+        boolean verifyOrRestore();
+        boolean checkpoint();
+    }
 
     private final PortalRecord.Site site;
     private final int pocket;
@@ -36,6 +40,18 @@ public final class PumpkinTrigger {
     private State state;
     // Derived from the pinned tier on every bind, including a save reload.
     private boolean sealed;
+    private UUID actor;
+    private boolean beforeAdmission,busy;
+    private long lastAttemptTick=Long.MIN_VALUE;
+    public UUID actor(){return actor;}
+    public boolean beforeAdmission(){return beforeAdmission;}
+    public boolean busy(){return busy;}
+    public void restoreOperator(UUID player,boolean prepared){
+        if(busy || actor!=null || claim==null || prepared && state!=State.CLAIMED)
+            throw new IllegalArgumentException("Invalid pumpkin operator journal");
+        actor=Objects.requireNonNull(player);
+        beforeAdmission=prepared;
+    }
     void seal(){sealed=true;}
 
     public PumpkinTrigger(PortalRecord.Site site,int pocket,State state,Claim claim) {
@@ -100,7 +116,7 @@ public final class PumpkinTrigger {
 
     /** Only after a world lookup of the marked, living entity in its original pocket. */
     public boolean confirm(UUID id,String type) {
-        if(state!=State.CLAIMED || !matches(id,type))return false;
+        if(busy || beforeAdmission || state!=State.CLAIMED || !matches(id,type))return false;
         joined();
         return true;
     }
@@ -111,8 +127,26 @@ public final class PumpkinTrigger {
     }
 
     public Result attempt(PortalRecord.Site at,Branch branch,Attempt action) {
-        if(sealed || state!=State.ARMED || !site.equals(at))return Result.DENIED;
+        return run(at,branch,null,action);
+    }
+
+    /** The server thread serializes clicks. Also exclude nested callbacks and two choices in one tick. */
+    public Result attemptPlayer(PortalRecord portal,PortalRecord.Site at,Branch branch,UUID player,long tick,Attempt action){
+        if(!PumpkinSite.participant(portal,player) || portal.pumpkin()!=this || !site.equals(at)
+                || busy || lastAttemptTick==tick)return Result.DENIED;
+        lastAttemptTick=tick;
+        return run(at,branch,player,action);
+    }
+    private Result run(PortalRecord.Site at,Branch branch,UUID player,Attempt action){
+        if(busy || sealed || state!=State.ARMED || !site.equals(at))return Result.DENIED;
+        busy=true;
+        try{return claimAndInsert(branch,player,action);}
+        finally{busy=false;}
+    }
+    private Result claimAndInsert(Branch branch,UUID player,Attempt action){
         claim=new Claim(branch,UUID.randomUUID());
+        actor=player;
+        beforeAdmission=player!=null;
         state=State.CLAIMED;
         // Record the chosen branch and root UUID before ANY removal or entity callback.
         if(!action.checkpoint()) {
@@ -120,6 +154,14 @@ public final class PumpkinTrigger {
             return Result.RETRY;
         }
         if(!action.remove())return action.unchanged()?retry(action):Result.UNCERTAIN;
+        // Before invoking any entity code durably close the only provably safe re-arm window.
+        if(beforeAdmission){
+            beforeAdmission=false;
+            if(!action.checkpoint()){
+                beforeAdmission=true;
+                return action.restore() && action.unchanged()?retry(action):Result.UNCERTAIN;
+            }
+        }
         var result=action.insert(claim);
         if(result==Result.JOINED) {
             joined();
@@ -136,5 +178,23 @@ public final class PumpkinTrigger {
         action.checkpoint();
         return Result.RETRY;
     }
-    private void release(){state=State.ARMED;claim=null;}
+    /** No world search, elapsed time or empty chunk can prove that an add did not happen. */
+    public boolean recoverPrepared(UUID ticket,Recovery recovery){
+        if(busy || !beforeAdmission || state!=State.CLAIMED || !claim.entity().equals(ticket))return false;
+        busy=true;
+        try{
+            if(!recovery.verifyOrRestore())return false;
+            var original=claim;
+            var player=actor;
+            release();
+            boolean saved=false;
+            try{return saved=recovery.checkpoint();}
+            finally{
+                if(!saved){
+                    state=State.CLAIMED;claim=original;actor=player;beforeAdmission=true;
+                }
+            }
+        }finally{busy=false;}
+    }
+    private void release(){state=State.ARMED;claim=null;actor=null;beforeAdmission=false;}
 }

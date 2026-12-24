@@ -62,6 +62,7 @@ public final class PumpkinSummons {
         var s=p.pumpkin().site();
         var pos=new BlockPos(s.x(),s.y(),s.z());
         if(level==null || InstanceSpawnGuard.ownerAt(level,pos)!=p)return out;
+        PumpkinRecovery.inspect(out,level,p);
         var chunk=level.getChunkSource().getChunkNow(s.x()>>4,s.z()>>4);
         if(chunk==null){out.addProperty("status","UNLOADED");return out;}
         out.addProperty("status","OBSERVED");
@@ -78,7 +79,7 @@ public final class PumpkinSummons {
     private static boolean authorized(ServerLevel level,BlockPos pos,PortalRecord p,Player player){
         return player instanceof ServerPlayer sp && !(sp instanceof FakePlayer) && sp.level()==level
                 && sp.isAlive() && !sp.isSpectator() && level.getServer().getPlayerList().getPlayer(sp.getUUID())==sp
-                && PumpkinSite.participant(p,sp.getUUID()) && InstanceSpawnGuard.ownerAt(level,sp.blockPosition())==p
+                && PumpkinSite.present(p,sp.getUUID()) && InstanceSpawnGuard.ownerAt(level,sp.blockPosition())==p
                 && sp.canReach(pos,0) && level.getWorldBorder().isWithinBounds(pos);
     }
 
@@ -87,7 +88,8 @@ public final class PumpkinSummons {
         if(level.dimension()!=ModDimensions.DUNGEON || !PumpkinTrigger.BLOCK.equals(id(state)))return false;
         var p=InstanceSpawnGuard.ownerAt(level,pos);
         if(!PumpkinSite.selected(p) || p.pumpkin()==null || !origin(level,pos,p))return false;
-        if(authorized(level,pos,p,player) && level.getDifficulty()!=Difficulty.PEACEFUL)return true;
+        if(authorized(level,pos,p,player) && PumpkinSite.participant(p,player.getUUID())
+                && level.getDifficulty()!=Difficulty.PEACEFUL)return true;
         feedback(player,p);
         return false;
     }
@@ -131,7 +133,9 @@ public final class PumpkinSummons {
         var action=new AltarAction(level,pos,original,portal,remove,potion,actor);
         Result result;
         try {
-            result=portal.pumpkin().attempt(site,branch,action);
+            result=PumpkinSite.selected(portal)
+                    ?portal.pumpkin().attemptPlayer(portal,site,branch,actor.getUUID(),level.getGameTime(),action)
+                    :portal.pumpkin().attempt(site,branch,action);
         } catch(RuntimeException failure) {
             // Never run BiC again as a fallback after a callback has started.
             ExpeditionBridge.LOGGER.error("Interrupted pumpkin trigger for {} at {}",portal.id(),pos,failure);
@@ -160,8 +164,17 @@ public final class PumpkinSummons {
                 return false;
             }
         }
+        private boolean stillAuthorized(){
+            if(!PumpkinSite.selected(portal))return true;
+            return level.getDifficulty()!=Difficulty.PEACEFUL && authorized(level,pos,portal,actor)
+                    && actor.getUUID().equals(portal.pumpkin().actor())
+                    && GoldPortalService.nativeIdentityMatches(level.getServer(),portal)
+                    && InstanceSpawnGuard.ownerAt(level,pos)==portal
+                    && (potion==null || !potion.isEmpty() && (actor.getMainHandItem()==potion || actor.getOffhandItem()==potion)
+                        && ELIXIR.equals(BuiltInRegistries.ITEM.getKey(potion.getItem()).toString()));
+        }
         public boolean remove(){
-            return unchanged() && ExactBlockWrite.run(level,pos,original,Blocks.AIR.defaultBlockState(),removal::getAsBoolean)
+            return stillAuthorized() && unchanged() && ExactBlockWrite.run(level,pos,original,Blocks.AIR.defaultBlockState(),removal::getAsBoolean)
                     && level.getBlockState(pos).isAir();
         }
         public boolean unchanged(){return level.hasChunkAt(pos) && level.getBlockState(pos)==original;}
@@ -171,7 +184,7 @@ public final class PumpkinSummons {
         }
 
         public Result insert(Claim claim) {
-            if(!level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)
+            if(!stillAuthorized() || !level.hasChunkAt(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)
                     || (potion!=null && potion.isEmpty()))return Result.RETRY;
             var type=BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(claim.branch().root));
             if(type.isEmpty() || level.getEntity(claim.entity())!=null)return Result.UNCERTAIN;
@@ -182,16 +195,15 @@ public final class PumpkinSummons {
                     || !level.noCollision(mob,box) || level.containsAnyLiquid(box)
                     || !level.getBlockState(pos).isAir() || InstanceSpawnGuard.ownerAt(level,mob.blockPosition())!=portal)
                 return Result.RETRY;
-            if(PumpkinSite.selected(portal) && (!level.getEntitiesOfClass(LivingEntity.class,box,e->e.isAlive()&&!e.isSpectator()).isEmpty()
-                    || actor==null || !actor.isAlive() || actor.level()!=level
-                    || portal.visits().presence(actor.getUUID())!=VisitLedger.Presence.ACTIVE
-                    || potion!=null && (potion.isEmpty() || actor.getMainHandItem()!=potion && actor.getOffhandItem()!=potion)))
+            if(PumpkinSite.selected(portal) && (!stillAuthorized()
+                    || !level.getEntitiesOfClass(LivingEntity.class,box,e->e.isAlive()&&!e.isSpectator()).isEmpty()))
                 return Result.RETRY;
             mob.setUUID(claim.entity());
             mob.setPersistenceRequired();
             var mark=new CompoundTag();
             mark.putUUID("Portal",portal.id());
             mark.putInt("Pocket",portal.destination().nativePocketId());
+            if(portal.pumpkin().actor()!=null)mark.putUUID("Operator",portal.pumpkin().actor());
             mob.getPersistentData().put(MARK,mark);
             boolean added=level.addFreshEntity(mob);
             var actual=level.getEntity(claim.entity());
@@ -203,12 +215,19 @@ public final class PumpkinSummons {
         }
     }
 
-    private static boolean present(PortalRecord p,Mob mob,Entity actual) {
+    static boolean present(PortalRecord p,Mob mob,Entity actual) {
         var tag=mob.getPersistentData().getCompound(MARK);
-        return actual==mob && mob.isAlive() && tag.hasUUID("Portal") && p.id().equals(tag.getUUID("Portal"))
+        return actual==mob && mob.isAlive() && mob.isAddedToWorld() && !mob.isRemoved()
+                && !PumpkinFollowers.marked(mob) && !PumpkinPhases.phaseMarked(mob)
+                && operatorMatches(p,tag) && tag.hasUUID("Portal") && p.id().equals(tag.getUUID("Portal"))
                 && tag.contains("Pocket",net.minecraft.nbt.Tag.TAG_INT) && p.pumpkin().pocket()==tag.getInt("Pocket")
                 && p.pumpkin().matches(mob.getUUID(),BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString())
                 && TowerSummons.fits(p.destination().bounds(),mob.getBoundingBox());
+    }
+
+    static boolean operatorMatches(PortalRecord p,CompoundTag tag){
+        var actor=p.pumpkin().actor();
+        return actor==null?!tag.contains("Operator"):tag.hasUUID("Operator") && actor.equals(tag.getUUID("Operator"));
     }
 
     /** Join events can still be vetoed. Finish only after the live world returns this exact object. */
@@ -224,7 +243,7 @@ public final class PumpkinSummons {
                     || !GoldPortalService.nativeIdentityMatches(server,p)
                     || !present(p,mob,level.getEntity(mob.getUUID())))return;
             if(p.pumpkin().confirm(mob.getUUID(),BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString()))
-                ExpeditionSavedData.get(server).setDirty();
+                PumpkinPhases.checkpoint(level,p);
             PumpkinPhases.retireStale(level,p,mob);
         }));
     }

@@ -52,12 +52,22 @@ public final class PumpkinFollowers {
             ExpeditionSavedData.get(level.getServer()).setDirty();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public void reload(EntityJoinLevelEvent event) {
         if(!event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
                 || level.dimension()!=ModDimensions.DUNGEON || !(event.getEntity() instanceof Mob mob)
                 || !mob.getPersistentData().contains(MARK))return;
         var server=level.getServer();
+        // Block an exact terminal replay before it can tick or emit another death callback.
+        // Positive admission still waits for the entity manager and all other join handlers.
+        if(server.isSameThread()){
+            var bound=member(level,mob);
+            if(bound!=null && bound.pumpkin().chain().minions().retired(mob.getUUID(),
+                    mob.getPersistentData().getCompound(MARK).getUUID("Parent"),PumpkinPhases.id(mob.getType()))){
+                event.setCanceled(true);
+                return;
+            }
+        }
         server.tell(new TickTask(server.getTickCount(),()->{
             if(mob.isRemoved() || !mob.isAddedToWorld() || level.getEntity(mob.getUUID())!=mob)return;
             var portal=member(level,mob);
@@ -70,7 +80,7 @@ public final class PumpkinFollowers {
                 // Exact, already retired lineage only. Discard bypasses loot and the Bruiser death callback.
                 mob.discard();
             } else if(mob.isAlive() && ledger.recover(mob.getUUID(),parent,type)) {
-                ExpeditionSavedData.get(server).setDirty();
+                PumpkinPhases.checkpoint(level,portal);
             }
         }));
     }

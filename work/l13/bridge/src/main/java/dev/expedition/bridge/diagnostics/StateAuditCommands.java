@@ -7,6 +7,7 @@ import dev.expedition.bridge.content.OrphanPocketScanner;
 import dev.expedition.bridge.content.wda.WdaBuildQueue;
 import dev.expedition.bridge.domain.PortalRecord;
 import dev.expedition.bridge.portal.ManagedEntranceTarget;
+import dev.expedition.bridge.portal.PumpkinRecovery;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import dev.expedition.bridge.storage.PortalCheckpoint;
 import dev.expedition.bridge.worldgen.NaturalEntryConfig;
@@ -37,9 +38,28 @@ public final class StateAuditCommands {
                                 .executes(c->recover(c.getSource(),UuidArgument.getUuid(c,"portal"),null))
                                 .then(Commands.literal("retry").executes(c->recover(c.getSource(),UuidArgument.getUuid(c,"portal"),true)))
                                 .then(Commands.literal("reassign").executes(c->recover(c.getSource(),UuidArgument.getUuid(c,"portal"),false)))))
+                        .then(Commands.literal("altar").then(Commands.argument("portal",UuidArgument.uuid())
+                                .then(Commands.literal("reconcile").then(Commands.argument("ticket",UuidArgument.uuid())
+                                        .executes(c->altar(c,false))))
+                                .then(Commands.literal("restore").then(Commands.argument("ticket",UuidArgument.uuid())
+                                        .then(Commands.literal("confirm").executes(c->altar(c,true)))))))
                         .then(Commands.literal("pockets").executes(c->pockets(c.getSource())))));
     }
     /** Reconciles the native pocket directory against the journal; read-only, no removal path exists. */
+    private int altar(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context,boolean restore) {
+        var source=context.getSource();
+        try {
+            int changes=PumpkinRecovery.run(source.getServer(),UuidArgument.getUuid(context,"portal"),
+                    UuidArgument.getUuid(context,"ticket"),restore);
+            source.sendSuccess(()->Component.literal(restore?"祭坛已复原，请重新导出核对。":
+                    "已补记 "+changes+" 个在场实体，未观测到的记录保持原状。"),true);
+            return changes;
+        } catch(IllegalArgumentException | IllegalStateException ex) {
+            source.sendFailure(Component.literal("祭坛操作未完成。"+ex.getMessage()));
+            return 0;
+        }
+    }
+
     private int pockets(CommandSourceStack source) {
         var server=source.getServer();
         try {

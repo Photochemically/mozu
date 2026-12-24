@@ -88,3 +88,105 @@ test('weighted cost still binds after retirement and the same bruiser cannot pro
   m.members[2].parentUuid='root';
   assert.equal(inspect(r).points,23);
 });
+
+const {diagnose,compare}=require('./pumpkin-recovery-check.cjs');
+function claim(step){
+  const [r]=initial(5),p=r.portals[0],a=p.pumpkinTrigger;
+  p.participants=['one','two'].map(player=>({player,presence:'ACTIVE',temporarilyInLivingSpace:false}));
+  Object.assign(a,{state:'CLAIMED',operatorUuid:'one',admissionStep:step,rootUuid:'r',rootType:ns+'sir_pumpkinhead',
+    branch:'SIR',encounterId:'bic_pumpkin_sir',defeated:false});
+  a.ecologyV1.followerLimit=12;
+  r.pumpkinInspection.trackedV1=[{role:'ROOT',entityUuid:'r',evidence:'NOT_OBSERVED'}];
+  return r;
+}
+function live(){
+  const r=claim('ADMISSION'),a=r.portals[0].pumpkinTrigger,c=r.pumpkinInspection;
+  a.state='JOINED';a.ecologyV1.coreProtected=false;c.core='minecraft:air';c.lockedCells=0;
+  c.trackedV1[0].evidence='LIVE';
+  a.minions={totalLimit:12,liveLimit:4,attempts:1,blocked:0,refused:0,pending:1,confirmed:0,occupied:1,
+    members:[{parentUuid:'r',entityUuid:'m',state:'PENDING',type:ns+'mr_pumpkin',cost:1}]};
+  a.ecologyV1.followerSpent=1;
+  c.trackedV1.push({role:'FOLLOWER',entityUuid:'m',evidence:'NOT_OBSERVED'});
+  return r;
+}
+test('only the prepared phase and a loaded intact column warrant a site check',()=>{
+  const r=claim('PREPARED');
+  assert.equal(diagnose(r).assessment,'CHECK_SITE_BEFORE_RESTORE');
+  assert.equal(diagnose(r).active,2);
+  assert.throws(()=>inspect(r));
+  assert.equal(compare(r,initial(5)[0]).after.state,'ARMED');
+  r.pumpkinInspection.status='UNLOADED';
+  assert.equal(diagnose(r).assessment,'HOLD');
+  assert.throws(()=>compare(r,initial(5)[0]));
+  const u=claim('ADMISSION');
+  assert.equal(diagnose(u).assessment,'HOLD');
+  assert.throws(()=>compare(u,initial(5)[0]));
+  u.pumpkinInspection.trackedV1[0].evidence='LIVE';
+  assert.equal(diagnose(u).assessment,'RECONCILE_ORIGINALS');
+  assert.equal(compare(u,live()).after.pending,1);
+});
+test('missing, retired, mismatched and live entities cannot be conflated after reload',()=>{
+  const r=live(),s=structuredClone(r),m=s.portals[0].pumpkinTrigger.minions;
+  s.ledgerLoadId='next';s.portals[0].participants[0].presence='DISCONNECTED';
+  assert.equal(diagnose(r).assessment,'HOLD');assert.throws(()=>inspect(r));
+  for(const evidence of ['MISMATCH','OTHER_DIMENSION','RETIRED_PRESENT']){
+    s.pumpkinInspection.trackedV1[1].evidence=evidence;
+    assert.equal(diagnose(s).assessment,'MANUAL_REVIEW');assert.throws(()=>compare(r,s));
+  }
+  s.pumpkinInspection.trackedV1[1].evidence='LIVE';
+  assert.equal(diagnose(s).observedPending,1);
+  m.members[0].state='ACTIVE';m.pending=0;m.confirmed=1;
+  assert.ok(compare(r,s).ledgerReloaded);
+  assert.equal(inspect(s).points,1);
+  assert.throws(()=>compare(s,r));
+  for(const edit of [x=>x.portals[0].pumpkinTrigger.operatorUuid='two',x=>x.pumpkinInspection.trackedV1.pop(),
+    x=>x.pumpkinInspection.trackedV1[1].entityUuid='r',x=>x.portals[0].participants.shift(),
+    x=>x.portals[0].pumpkinTrigger.minions.members[0].parentUuid='other']){
+    const bad=structuredClone(s);edit(bad);assert.throws(()=>compare(r,bad));
+  }
+});
+test('terminal receipts bind the operator, including after the original player exits',()=>{
+  const pair=finale('LORD');
+  for(const r of pair){
+    const p=r.portals[0],a=p.pumpkinTrigger;
+    p.participants=['one','two'].map(player=>({player,presence:'EXITED',temporarilyInLivingSpace:false}));
+    a.operatorUuid='one';a.admissionStep='ADMISSION';
+    r.pumpkinInspection.trackedV1=[{role:'ROOT',entityUuid:'root'},...a.stageAdmissions,
+      {role:'FOLLOWER',entityUuid:'f'}].map(({role,entityUuid})=>({role,entityUuid,evidence:'NOT_OBSERVED'}));
+  }
+  pumpkin(pair);
+  pair[1].portals[0].pumpkinTrigger.operatorUuid='two';
+  assert.throws(()=>pumpkin(pair));
+});
+test('two visitors, exactly one observed operator and the same surviving teammate after a real reload',()=>{
+  const {cooperative}=require('./pumpkin-recovery-check.cjs');
+  const [start]=initial(5),s=live(),p=s.portals[0],m=p.pumpkinTrigger.minions;
+  start.portals[0].participants=structuredClone(p.participants);
+  m.members[0].state='ACTIVE';m.pending=0;m.confirmed=1;
+  s.pumpkinInspection.trackedV1[1].evidence='LIVE';
+  const r=structuredClone(s);r.ledgerLoadId='second';r.portals[0].participants[0].presence='EXITED';
+  assert.equal(cooperative(start,s,r).teammateReturned,true);
+  for(const edit of [x=>x.ledgerLoadId='first',x=>x.portals[0].participants[1].player='substitute',
+    x=>x.portals[0].participants[0].presence='ACTIVE',x=>x.portals[0].participants[1].temporarilyInLivingSpace=true,
+    x=>x.pumpkinInspection.trackedV1[0].evidence='NOT_OBSERVED',x=>x.pumpkinInspection.core=ns+'infernal_evil_pumpkin_s']){
+    const bad=structuredClone(r);edit(bad);assert.throws(()=>cooperative(start,s,bad));
+  }
+  start.portals[0].participants.pop();
+  assert.throws(()=>cooperative(start,s,r));
+});
+test('an interrupted successor cannot issue followers or be silently replaced on reload',()=>{
+  const [r,s]=finale('LORD');
+  const a=r.portals[0].pumpkinTrigger;
+  a.stageAdmissions[1].status='PENDING';
+  assert.throws(()=>diagnose(r));
+  a.stageAdmissions.length=2;
+  delete a.rewardV1;delete a.acceptedHeadDeathUuid;a.defeated=false;
+  r.portals[0].recordedDefeatedBossIds=[];
+  assert.throws(()=>diagnose(r));
+  a.minions.members[0].parentUuid='root';
+  assert.equal(diagnose(r).assessment,'MANUAL_REVIEW');
+  const copy=structuredClone(r);
+  copy.portals[0].pumpkinTrigger.stageAdmissions[1].entityUuid='new';
+  assert.throws(()=>compare(r,copy));
+  assert.throws(()=>compare(s,r));
+});

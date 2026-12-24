@@ -24,6 +24,7 @@ import org.dimdev.dimdoors.world.ModDimensions;
 /** Only descendants of a registered acceptance altar participate. A joined entity is not a defeat. */
 public final class PumpkinPhases {
     private static final String MARK="expedition_bridge:pumpkin_phase";
+    static boolean phaseMarked(Entity e){return e.getPersistentData().contains(MARK);}
 
     static String id(EntityType<?> type){return BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();}
     static boolean marked(Entity entity) {
@@ -59,11 +60,11 @@ public final class PumpkinPhases {
         if(mob.level()!=level || level.dimension()!=ModDimensions.DUNGEON || !level.getServer().isSameThread())return null;
         var data=mob.getPersistentData();
         boolean root=data.contains(PumpkinSummons.MARK);
-        if(root==data.contains(MARK))return null;
+        if(root==data.contains(MARK) || PumpkinFollowers.marked(mob))return null;
         var mark=data.getCompound(root?PumpkinSummons.MARK:MARK);
         var p=checkedPortal(level,mob,mark);
         if(p==null)return null;
-        if(root)return p.pumpkin().matches(mob.getUUID(),id(mob.getType()))?p:null;
+        if(root)return PumpkinSummons.operatorMatches(p,mark) && p.pumpkin().matches(mob.getUUID(),id(mob.getType()))?p:null;
         var claim=p.pumpkin().claim();
         if(!mark.hasUUID("Parent") || !mark.hasUUID("Root") || !mark.getUUID("Root").equals(claim.entity())
                 || !mark.getString("Branch").equals(claim.branch().name()))return null;
@@ -211,7 +212,7 @@ public final class PumpkinPhases {
             var role=Role.valueOf(tag.getString("Role"));
             UUID parent=tag.getUUID("Parent");
             if(p.pumpkin().chain().recover(role,parent,mob.getUUID(),id(mob.getType()))) {
-                ExpeditionSavedData.get(server).setDirty();
+                checkpoint(level,p);
                 if(level.getEntity(parent) instanceof Mob stale)retireStale(level,p,stale);
             }
             retireStale(level,p,mob);
