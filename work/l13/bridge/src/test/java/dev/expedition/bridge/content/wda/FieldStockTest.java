@@ -57,6 +57,14 @@ class FieldStockTest {
             var restored=GemLedger.load(root);
             var snapshot=restored.snapshot(p);
             var field=snapshot.getAsJsonObject("field");
+            var sites=snapshot.getAsJsonArray("careerSites");
+            assertEquals(2,sites.size());
+            for(var item:sites){
+                var point=item.getAsJsonObject();
+                assertEquals(point.get("x").getAsInt()==0,point.get("used").getAsBoolean());
+                assertEquals(70,point.get("y").getAsInt());
+                assertEquals(4,point.get("z").getAsInt());
+            }
             assertEquals(1,field.get("opened").getAsInt());
             assertEquals(675,field.get("total36").getAsInt());
             assertEquals(405,snapshot.get("remaining36").getAsInt());

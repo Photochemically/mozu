@@ -11,6 +11,28 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 final class TowerRoutingWeave {
     private static final String BASE="net.minecraft.world.level.";
     static void verify(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named) throws Exception {
+        var resident=transform(provider,tx,env,"net.minecraft.world.entity.npc.Villager");
+        if(!resident.interfaces.contains("dev/expedition/bridge/content/wda/FieldOffers"))
+            throw new AssertionError("Missing villager observer");
+        int reads=0;
+        for(var m:resident.methods)if(m.name.equals("expedition$existingOffers")){
+            for(var i:m.instructions){
+                if(i instanceof MethodInsnNode)throw new AssertionError("Offer observation must not initialize offers");
+                if(i instanceof FieldInsnNode f&&f.getOpcode()==Opcodes.GETFIELD&&f.name.equals(named?"offers":"f_35261_"))reads++;
+            }
+        }
+        if(reads!=1)throw new AssertionError("Missing original offer field "+reads);
+        int before=0,after=0,resets=0;
+        for(var m:resident.methods)if(m.name.equals(named?"restock":"m_35510_")&&m.desc.equals("()V")){
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(resident.name,m);
+            for(var i:m.instructions)if(i instanceof MethodInsnNode call){
+                if(call.name.endsWith("expedition$beforeRestock"))before++;
+                if(call.owner.endsWith("/MerchantOffer")&&call.desc.equals("()V")&&before==1&&after==0)resets++;
+                if(call.name.endsWith("expedition$afterRestock"))after++;
+            }
+        }
+        if(before!=1||after!=1||resets!=1)throw new AssertionError("Missing original restock hooks "+before+"/"+resets+"/"+after);
+        System.out.println("Verified "+(named?"named":"SRG")+" offer read and villager restock");
         var manager=transform(provider,tx,env,BASE+"StructureManager");
         if(!manager.interfaces.contains("dev/expedition/bridge/worldgen/StructureLevelAccess"))
             throw new AssertionError("No structure level bridge");

@@ -31,8 +31,16 @@ final class FieldAnnex {
     private final List<String> placed=new ArrayList<>();
     private final List<String> unfunded=new ArrayList<>();
     private final List<String> exhausted=new ArrayList<>();
+    private final List<String> obstructed=new ArrayList<>();
+    private final List<FieldTrace.Plot> verified=new ArrayList<>();
+    private final UUID run;
+    private UUID residentId;
+    private FieldTrace.Point claimedStation;
+    private Set<BlockPos> stationBlocks=Set.of();
+    private boolean sealed;
     private int cursor,next;
     private GrassSurvey.Result result;
+    private GrassSurvey.Window window;
     private boolean houseDone;
     private BlockPos houseOrigin;
     private FieldTemplates.Site house;
@@ -41,9 +49,11 @@ final class FieldAnnex {
     void report(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         if(waiting>0||result!=null)report.field(portal.selection().field(),house==null?null:house.id(),houseDone,
                 result,placed,budget!=null,unfunded,exhausted);
+        if(sealed)report.fieldTrace(portal.fieldTrace(),obstructed,window);
     }
 
-    FieldAnnex(ServerLevel world,PortalRecord portal,WdaStructurePlan plan,GemLedger.Account budget){
+    FieldAnnex(ServerLevel world,PortalRecord portal,WdaStructurePlan plan,GemLedger.Account budget,UUID run){
+        this.run=run;
         this.budget=budget;
         if(budget!=null)budget.beginField(portal);
         this.world=world;this.portal=portal;this.plan=plan;this.island=plan.island();y=island.firstFreeY();
@@ -69,6 +79,7 @@ final class FieldAnnex {
         return false;
     }
     boolean step(List<PortalRecord.Site> doors,long started,long nanos) {
+        if(sealed)return true;
         if(!houseDone){
             if(waiting==0){
                 place(house,houseOrigin);
@@ -110,6 +121,7 @@ final class FieldAnnex {
                 for(var site:options)if(!budget.permits(site.name()))unfunded.add(site.name());
                 options=options.stream().filter(site->!unfunded.contains(site.name())).toList();
             }
+            window=ground.window(x0,y,z0);
             result=ground.plan(tier,portal.seed(),options);
             ExpeditionBridge.LOGGER.info("Field {} usable {}/{} chance {}/10000, career {}, memorials {}",
                     portal.id(),result.usable(),result.ground(),result.chancePerTenThousand(),
@@ -124,6 +136,9 @@ final class FieldAnnex {
             else exhausted.add(site.id());
             return false;
         }
+        portal.bindFieldTrace(new FieldTrace(portal.id(),portal.destination().nativePocketId(),portal.seed(),
+                run,verified,residentId,claimedStation));
+        sealed=true;
         return true;
     }
     private boolean clear(int x,int z){
@@ -143,6 +158,7 @@ final class FieldAnnex {
         }
         if(!clear){
             if(site.house())throw new IllegalStateException("Blocked required house at "+start);
+            obstructed.add(site.id());
             ExpeditionBridge.LOGGER.info("Skipped occupied memorial {} in {}",site.id(),portal.id());
             return;
         }
@@ -159,6 +175,17 @@ final class FieldAnnex {
             if(!template.placeInWorld(world,start,start,settings,RandomSource.create(seed),2))
                 throw new IllegalStateException("Failed complete field placement "+site.id());
             verifyPlacement(site,start,nbt);
+            var plot=new FieldTrace.Plot(site.id(),point(start));
+            var stations=new HashSet<BlockPos>();
+            for(var mark:FieldMarkers.read(nbt,plot)){
+                if(mark.role()!=FieldMarkers.Role.STATION&&mark.role()!=FieldMarkers.Role.MEMORIAL)continue;
+                var pos=FieldInspection.pos(mark.at());
+                if(!FieldInspection.matches(mark,world.getBlockState(pos)))
+                    throw new IllegalStateException("Missing career or memorial landmark in "+site.id()+" at "+pos);
+                if(mark.role()==FieldMarkers.Role.STATION)stations.add(pos);
+            }
+            if(site.house())stationBlocks=Set.copyOf(stations);
+            verified.add(plot);
             occupied.add(b);
             if(!site.house()){
                 if(budget!=null)budget.memorial(site.id());
@@ -213,12 +240,13 @@ final class FieldAnnex {
         if(site.house()?beds!=2||crates!=2:stock==0)throw new IllegalStateException("Incomplete field site "+site.id());
     }
 
+    private static FieldTrace.Point point(BlockPos p){return new FieldTrace.Point(p.getX(),p.getY(),p.getZ());}
     private boolean resident(){
         var job=BuiltInRegistries.VILLAGER_PROFESSION.getOptional(ResourceLocation.parse(
                 "immersiveengineering:"+portal.selection().field())).orElseThrow();
         var b=box(house,houseOrigin);
         var poi=world.getPoiManager();
-        var claimed=poi.take(job.heldJobSite(),(type,p)->b.contains(p.getX(),p.getY(),p.getZ()),houseOrigin,20);
+        var claimed=poi.take(job.heldJobSite(),(type,p)->stationBlocks.contains(p),houseOrigin,20);
         if(claimed.isEmpty())return false;
         var station=claimed.get();
         boolean added=false;
@@ -226,6 +254,7 @@ final class FieldAnnex {
             Villager villager=Objects.requireNonNull(EntityType.VILLAGER.create(world));
             villager.setVillagerData(new VillagerData(VillagerType.PLAINS,job,1));
             villager.setPersistenceRequired();
+            villager.addTag(FieldOffers.RESIDENT);
             var brain=villager.getBrain();
             brain.setMemory(MemoryModuleType.JOB_SITE,GlobalPos.of(world.dimension(),station));
             villager.refreshBrain(world);
@@ -237,6 +266,8 @@ final class FieldAnnex {
                 if(!world.noCollision(villager,villager.getBoundingBox()))continue;
                 if(!world.addFreshEntity(villager))throw new IllegalStateException("Career resident rejected");
                 added=true;
+                residentId=villager.getUUID();
+                claimedStation=point(station);
                 return true;
             }
             throw new IllegalStateException("No safe career resident footing");

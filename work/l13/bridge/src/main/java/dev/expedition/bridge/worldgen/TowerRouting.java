@@ -128,6 +128,23 @@ public final class TowerRouting {
         if(a!=null)a.careers(offered,removed);
     }
 
+    /** Works from inside a pocket even when the source chunk is unloaded. Never reads source blocks. */
+    public static JsonObject fieldSource(MinecraftServer server,dev.expedition.bridge.domain.PortalRecord portal){
+        var data=dev.expedition.bridge.storage.ExpeditionSavedData.get(server);
+        var level=server.overworld();
+        var audit=audit(server);
+        var out=audit==null?new JsonObject():audit.context(level);
+        out.addProperty("attempted",data.naturalAttempted(portal.id()));
+        var at=portal.entrance();
+        if(audit!=null&&audit.routed()&&data.naturalPolicy()!=null
+                &&dev.expedition.bridge.domain.SourceDimensions.OVERWORLD.equals(at.dimension())){
+            var plan=new dev.expedition.bridge.domain.NaturalEntryPlan(level.getSeed(),data.naturalPolicy());
+            for(var c:plan.chunk(at.x()>>4,at.z()>>4))if(c.id().equals(portal.id()))
+                out.add("slot",RoutingAudit.proposal(audit.catalog(),plan,c,portal));
+        }
+        return out;
+    }
+
     public static void observeWda(ServerLevel level,ResourceLocation id,ChunkPos chunk,boolean consumed,boolean fields) {
         if(level.dimension()!=Level.OVERWORLD || !"dungeons_arise".equals(id.getNamespace()))return;
         var trial=trial(level.getServer());

@@ -145,7 +145,7 @@ function parse(raw) {
     return String(value);
   });
 }
-function check(r, a) {
+function check(r, a, {annexOnly=false}={}) {
   assert.ok(r.reportSchema===1 && r.runtimeAcceptancePassed===false && r.state==='READY' && r.portalPhaseAtFinish==='READY');
   assert.ok(a.reportSchema===2 && a.source==='current_server_memory' && a.runtimeAcceptancePassed===false);
   assert.ok(a.scope && a.portalCount===1 && a.portals.length===1);
@@ -158,7 +158,7 @@ function check(r, a) {
   assert.ok(r.structure.startsWith('dungeons_arise:'));
   const name=r.structure.split(':')[1], f=r.field, pending=[];
   const summary = { portal:p.id, name, tier, pending, runtimeAcceptancePassed:false };
-  if (name!=='plague_asylum') {
+  if (name!=='plague_asylum'||annexOnly) {
     assert.equal(f?.edition,'grass_v1');
     assert.ok(count(f.ground)>0 && count(f.usable)<=f.ground);
     assert.equal(f.chancePerTenThousand,Math.min(9000,Math.floor(10000*f.usable/f.ground)));
@@ -188,6 +188,7 @@ function check(r, a) {
     summary.chance=f.chancePerTenThousand/10000;
     summary.graves=f.placed;
   }
+  if(annexOnly)return summary;
   const profile=groups.find(([names,t])=>names.includes(name)&&t===tier);
   if(profile){
     const [, , points, caps, boss]=profile, b=r.encounterBudget;

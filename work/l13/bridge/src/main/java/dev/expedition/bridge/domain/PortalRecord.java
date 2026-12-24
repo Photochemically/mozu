@@ -65,6 +65,15 @@ public final class PortalRecord {
     private String structureId;
     private String failure;
     private DungeonCatalog.Choice selection;
+    private FieldTrace fieldTrace;
+    public FieldTrace fieldTrace(){return fieldTrace;}
+    public void bindFieldTrace(FieldTrace trace){
+        if(fieldTrace!=null||!(phase==Phase.GENERATING||phase==Phase.READY||phase==Phase.FAILED
+                ||kind==PortalKind.UNSTABLE&&(phase==Phase.CLOSING||phase==Phase.CLOSED)))
+            throw new IllegalStateException("Invalid field receipt phase or duplicate binding");
+        trace.validate(this);
+        fieldTrace=trace;
+    }
 
     public PortalRecord(UUID id, PortalKind kind, int tier, Site entrance, long seed) {
         this(id,kind,tier,entrance,seed,Phase.NEW,null,"",new VisitLedger(),Set.of(),"");
@@ -134,7 +143,7 @@ public final class PortalRecord {
         if(destination==null)throw new IllegalStateException("No reservation to reassign; use adminRetry");
         if(pumpkin!=null && pumpkin.state()!=PumpkinTrigger.State.ARMED)
             throw new IllegalStateException("Cannot rearm a committed pumpkin encounter in a new pocket");
-        destination=null;machineOrigin=null;pumpkin=null;exits.clear();internalLinks.clear();protectedBlocks.clear();
+        destination=null;machineOrigin=null;pumpkin=null;fieldTrace=null;exits.clear();internalLinks.clear();protectedBlocks.clear();
         generationAttempts=0;failure="";structureId="";phase=Phase.NEW;
     }
     public PumpkinTrigger pumpkin(){return pumpkin;}

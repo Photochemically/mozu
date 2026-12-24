@@ -80,12 +80,13 @@ function inspectCandidate(z){
   const mix=json(z.read('expedition_bridge.mixins.json'));
   ensure(mix.required===true&&mix.injectors.defaultRequire===1&&equal(mix,read(base,'expedition_bridge.mixins.json')),'weak_mixin_config');
   const names=new Set(z.names),prefix=mix.package.replaceAll('.','/')+'/';
-  for(const hook of ['NaturalStructure','CareerVillage','CareerPiece','PumpkinBreak','PumpkinElixir','PumpkinPhases','PumpkinFinale','PumpkinFollowers'])
+  for(const hook of ['NaturalStructure','CareerVillage','CareerPiece','FieldRestock','PumpkinBreak','PumpkinElixir','PumpkinPhases','PumpkinFinale','PumpkinFollowers'])
     ensure(mix.mixins.includes(hook+'Mixin'),'required_mixin_missing');
   for(const hook of [...mix.mixins,...mix.client])ensure(names.has(prefix+hook+'.class'),'mixin_class_missing');
   const pkg='dev/expedition/bridge/';
   for(const name of ['portal/PumpkinRecovery','portal/PumpkinSummons','portal/PumpkinFollowers','worldgen/TowerRouting',
-      'domain/ExternalSiteBatch','diagnostics/StateAuditCommands','worldgen/RoutingPair','worldgen/RoutingAudit'])
+      'domain/ExternalSiteBatch','diagnostics/StateAuditCommands','worldgen/RoutingPair','worldgen/RoutingAudit',
+      'content/wda/FieldInspection','domain/FieldTrace','storage/FieldTraceNbt'])
     ensure(names.has(pkg+name+'.class'),'bridge_class_missing');
   ensure(z.read(pkg+'domain/ExternalSiteBatch.class').includes('external_sites_v11'),'old_catalog');
   const data=z.names.filter(x=>x.startsWith(catalog)&&x.endsWith('.json'));

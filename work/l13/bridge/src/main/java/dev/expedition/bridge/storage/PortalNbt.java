@@ -17,6 +17,7 @@ public final class PortalNbt {
         tag.putString("Phase",record.phase().name()); tag.putString("Structure",record.structureId()); tag.putString("Failure",record.failure());
         tag.putInt("Attempts",record.generationAttempts());
         if(record.machineOrigin()!=null)tag.put("MachineOrigin",site(record.machineOrigin()));
+        if(record.fieldTrace()!=null)tag.put("FieldTraceV1",FieldTraceNbt.write(record.fieldTrace()));
         if(record.selection()!=null) {
             var s=new CompoundTag();s.putInt("Tier",record.selection().tier());s.putString("Id",record.selection().content().id());
             if(!record.selection().field().isEmpty())s.putString("FieldV1",record.selection().field());
@@ -269,6 +270,7 @@ public final class PortalNbt {
             }
         }
         PumpkinSite.validateRestored(record);
+        if(tag.contains("FieldTraceV1"))record.bindFieldTrace(FieldTraceNbt.read(tag.getCompound("FieldTraceV1")));
         return record;
     }
     private static PumpkinMinions.History readMinions(CompoundTag tag) {

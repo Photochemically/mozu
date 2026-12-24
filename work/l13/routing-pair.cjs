@@ -117,6 +117,10 @@ function verifyPlan(run,layout){
   for(const [k,c] of run.chunks){
     const actual=c.slots.map(({id,x,z,door,spaced,alternates})=>({id,x,z,door,spaced,alternates}));
     check(equal(actual,seen.get(k)||[]),'offline_layout_mismatch');
+    if(window.careers)for(const s of c.slots)if(s.door==='CHERRY'&&s.spaced){
+      const hits=window.careers.filter(h=>h.id===s.id);
+      check(hits.length===1&&hits[0].map===s.predictedMap&&hits[0].job===s.job,'offline_career_mismatch');
+    }
   }
 }
 function locate(report,layout){
@@ -124,7 +128,7 @@ function locate(report,layout){
   if(layout)verifyPlan(run,layout);
   const doors=[];
   for(const s of run.slots.values())if(s.matches)doors.push({
-    door:s.door,position:[s.placedX,s.placedY,s.placedZ],phase:s.phase,
+    portal:s.id,door:s.door,position:[s.placedX,s.placedY,s.placedZ],phase:s.phase,
     forecast:{tier:s.predictedTier,map:s.predictedMap,job:s.job},
     newChunkThisSession:run.chunks.get(key(Math.floor(s.x/16),Math.floor(s.z/16))).fresh
   });

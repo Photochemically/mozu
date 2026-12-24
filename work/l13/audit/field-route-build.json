@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-24",
+  "base": "1014bae1cbaff8925ce6e5a1082b20d842fbd9fc",
+  "scope": "Natural entrance, WDA field receipt, career resident and station, refill, signed crates and grave survey replay",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151",
+  "tasks": [
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei"
+  ],
+  "java": {
+    "classes": 296,
+    "tests": 1823,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs"
+    ],
+    "tests": 274,
+    "pass": 274,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "jar": {
+    "bytes": 3299438,
+    "sha256": "6d968558e7df5df94d51d462e93a01804ad95967752cbf497b50dc1b22ea61f4"
+  },
+  "offline": {
+    "restockWeave": [
+      "named",
+      "SRG"
+    ],
+    "templateLandmarks": 5122,
+    "houses": 25,
+    "stationBlocks": 35,
+    "memorials": 19,
+    "fixedStockContainers": 38,
+    "surveyCrossCheckPlots": 3,
+    "exampleWindows": 5,
+    "predictedProfessions": 5,
+    "terrainChecked": false
+  },
+  "preflight": {
+    "schema": 1,
+    "pinned": 25,
+    "jei": true,
+    "source": {
+      "wda": 37,
+      "bic": 31,
+      "apotheosis": 4,
+      "graves": 19,
+      "careerHouses": 25,
+      "farmRetained": true
+    },
+    "candidateSha256": "6d968558e7df5df94d51d462e93a01804ad95967752cbf497b50dc1b22ea61f4",
+    "baseMaps": 31,
+    "mixins": 134,
+    "installedMatches": false,
+    "naturalEnabled": false,
+    "worldChecked": true,
+    "activeFilePacks": 1,
+    "height512": true,
+    "tiers15": true,
+    "catalogEnabled": false,
+    "v11": false,
+    "grass": false,
+    "blockers": [
+      "candidate_not_installed",
+      "catalog_closed",
+      "development_world",
+      "missing_grass",
+      "missing_v11",
+      "natural_closed"
+    ],
+    "offlinePrerequisitesMet": false,
+    "runtimeAcceptancePassed": false
+  },
+  "strictExit": 2,
+  "pending": [
+    "Fresh control and routed worlds, real terrain and successful natural placement",
+    "Workstation claim, trading, actual refill, crate delivery and reload",
+    "Whole outdoor grave and fixed charges on a real draw"
+  ]
+}

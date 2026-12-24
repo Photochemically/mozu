@@ -134,7 +134,7 @@ public final class WdaBuildQueue {
             writeManifest(server,portal,plan);
             portal.generationStarted();PortalCheckpoint.write(server,data);
             var result=new CompletableFuture<ContentResult>();
-            var job=new WdaBuildJob(world,portal,plan);
+            var job=new WdaBuildJob(world,portal,plan,report.runId());
             report.planned(plan.start().getPieces().size(),plan.island().building(),reservation.allocation());
             report.end(System.nanoTime());job.describeProgress(report);
             pending.put(server,new Pending(job,result,report,new WdaTickPacer()));

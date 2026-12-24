@@ -88,7 +88,7 @@ final class WdaBuildJob {
     private final FieldAnnex annex;
     private FieldPositions fieldPositions;
     private boolean fieldsComplete;
-    WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan) {
+    WdaBuildJob(ServerLevel world,PortalRecord portal,WdaStructurePlan plan,java.util.UUID run) {
         this.world=world;this.portal=portal;this.plan=plan;island=IslandCursor.foundation(plan.island());
         terrain=new TerrainChunkWindow(plan.island(),new TerrainChunkWindow.Access() {
             public void request(IslandCursor.Chunk chunk) {
@@ -125,7 +125,7 @@ final class WdaBuildJob {
             throw new IllegalStateException("Hostile replacement needs a pinned roster");
         budgetConfig=selection.encounter();
         annex=!selection.field().isEmpty() && plan.island().surface()==IslandPlan.Surface.GRASS
-                ?new FieldAnnex(world,portal,plan,supplies==null?null:supplies.fieldAccount()):null;
+                ?new FieldAnnex(world,portal,plan,supplies==null?null:supplies.fieldAccount(),run):null;
         explicitSites=budgetConfig!=null && spec.encounterSites().configured();
         lateEncounters=plan.plague()!=null || explicitSites || ExternalSiteBatch.candidate(spec) || fieldSquad();
         if(budgetConfig!=null) {

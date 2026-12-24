@@ -11,6 +11,11 @@ public final class GrassSurvey {
     }
     public record Plot(Footprint site,int x,int z){}
     public record Result(int ground,int usable,int chancePerTenThousand,List<Plot> plots) {}
+    /** Row-major columns after route exclusions, before the first draw. Only the local build report retains this. */
+    public record Window(int x,int y,int z,int width,int depth,String open){}
+    public Window window(int x,int y,int z){
+        return new Window(x,y,z,width,depth,Base64.getEncoder().encodeToString(grass.toByteArray()));
+    }
     private final int width,depth;
     private final BitSet grass=new BitSet();
     private int ground;

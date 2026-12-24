@@ -541,10 +541,19 @@ final class GemLedger extends SavedData {
         }
         if(a.field!=null){
             int opened=0,charged=0;
-            for(var e:a.entries.values())if(EngineerLoot.ROOT.equals(e.table)&&e.used){
-                opened++;
-                charged+=e.goods.units()+e.cost*BuildingBudget.UNIT;
+            var sites=new JsonArray();
+            for(var pair:a.entries.entrySet()){
+                var e=pair.getValue();
+                if(!EngineerLoot.ROOT.equals(e.table))continue;
+                var site=at(pair.getKey());
+                site.addProperty("used",e.used);
+                sites.add(site);
+                if(e.used){
+                    opened++;
+                    charged+=e.goods.units()+e.cost*BuildingBudget.UNIT;
+                }
             }
+            out.add("careerSites",sites);
             out.add("field",a.field.snapshot(opened,charged));
         }
         out.addProperty("gemCap",a.cap);out.addProperty("gemDebits",a.spent);

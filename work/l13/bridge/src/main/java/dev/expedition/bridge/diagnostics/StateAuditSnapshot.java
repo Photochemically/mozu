@@ -32,6 +32,7 @@ public final class StateAuditSnapshot {
             if(p.selection()!=null) {
                 var selected=new JsonObject();selected.addProperty("id",p.selection().content().id());
                 selected.addProperty("provider",p.selection().content().provider().name());selected.addProperty("target",p.selection().content().target());
+                if(!p.selection().field().isEmpty())selected.addProperty("field",p.selection().field());
                 row.add("selection",selected);
             }
             var participants=new JsonArray();p.visits().snapshot().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e->{

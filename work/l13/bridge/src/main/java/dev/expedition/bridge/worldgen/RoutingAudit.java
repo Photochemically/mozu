@@ -76,11 +76,15 @@ final class RoutingAudit {
         return row;
     }
 
-    JsonObject snapshot(ServerLevel level,ChunkPos center){
+    JsonObject context(ServerLevel level){
         var out=new JsonObject();
         out.addProperty("schema",1);out.addProperty("session",session.toString());
         out.addProperty("pair",pair.id().toString());out.addProperty("side",routed()?"routed":"control");
         out.addProperty("seedGroup",UUID.nameUUIDFromBytes(("city-layout/"+level.getSeed()).getBytes(StandardCharsets.UTF_8)).toString());
+        return out;
+    }
+    JsonObject snapshot(ServerLevel level,ChunkPos center){
+        var out=context(level);
         out.addProperty("cityPreset",SkylineHooks.active(level));
         out.addProperty("centerX",center.x);out.addProperty("centerZ",center.z);out.addProperty("radius",RADIUS);
         out.addProperty("maps",catalog.entries().size());

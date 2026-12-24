@@ -157,6 +157,8 @@ public final class StateAuditCommands {
                     report.add("pumpkinInspection",dev.expedition.bridge.portal.PumpkinSummons.inspect(server,data.get(id)));
                 dev.expedition.bridge.content.wda.ApoTowerAudit.append(report,server,data.get(id));
                 report.add("buildingLoot",dev.expedition.bridge.content.wda.GemFill.snapshot(server,data.get(id)));
+                if(data.get(id).selection()!=null&&!data.get(id).selection().field().isEmpty())
+                    report.add("fieldInspection",dev.expedition.bridge.content.wda.FieldInspection.capture(server,data.get(id)));
                 if(report.getAsJsonObject("buildingLoot").has("harvestInspection"))
                     report.getAsJsonArray("limitations").add("harvestInspection samples loaded blocks only. Changes may reflect mining or weathering. Unloaded examples are inconclusive.");
                 report.getAsJsonArray("limitations").add("buildingLoot is a first-fill ledger, not inventory. Debits include reservations. Only tiers tracks confirmed delivery and low-tier rejections.");
