@@ -16,7 +16,8 @@ final class SettlementAudit {
     }
     private final Map<Long,Shift> farms=new LinkedHashMap<>();
     private final Map<Long,Protected> protectedChunks=new LinkedHashMap<>();
-    private final Map<UUID,SettlementSite.Land> land=new LinkedHashMap<>();
+    private record Observation(SettlementSite.Land land,SettlementSite.Evidence evidence){}
+    private final Map<UUID,Observation> land=new LinkedHashMap<>();
     private static <K,V> void put(Map<K,V> map,K key,V v,int limit){
         map.put(key,v);
         if(map.size()>limit)map.remove(map.keySet().iterator().next());
@@ -28,16 +29,23 @@ final class SettlementAudit {
         put(protectedChunks,packed,new Protected(ChunkPos.getX(packed),ChunkPos.getZ(packed),structure),256);
     }
     void observe(NaturalEntryPlan.Candidate c,SettlementSite.Land value){
-        put(land,c.id(),value,2048);
+        put(land,c.id(),new Observation(value,null),2048);
+    }
+    void probes(NaturalEntryPlan.Candidate c,SettlementSite.Evidence result){
+        land.computeIfPresent(c.id(),(id,old)->new Observation(old.land(),result));
     }
     void annotate(JsonObject row,NaturalEntryPlan.Candidate c){
         row.addProperty("wildTicket",NaturalEntryPlan.wildernessTicket(c));
         var kind=land.get(c.id());
-        if(kind!=null)row.addProperty("land",kind.name());
+        if(kind!=null){
+            row.addProperty("land",kind.land().name());
+            if(kind.evidence()!=null)row.add("probes",new Gson().toJsonTree(kind.evidence()));
+        }
     }
     synchronized JsonObject snapshot(){
         var out=new JsonObject();
         out.addProperty("version",2);
+        out.addProperty("padRadius",NaturalEntryPlan.PAD_RADIUS);
         out.addProperty("wildDivisor",NaturalEntryPlan.WILD_DIVISOR);
         var gson=new Gson();
         out.add("farmConflicts",gson.toJsonTree(farms.values()));

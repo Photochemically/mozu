@@ -12,8 +12,24 @@ import static dev.expedition.bridge.city.CityPlan.*;
 public final class CityMetadata {
     private CityMetadata() {}
     private static final String LC="mcjty.lostcities.";
+    // LC is optional. Resolve only methods actually used by the concrete loaded class.
+    // Cache public accessors alone. World ownership and live values are checked on each read.
+    private static final ClassValue<java.util.concurrent.ConcurrentMap<String,java.lang.reflect.Method>> ACCESSORS=new ClassValue<>(){
+        @Override protected java.util.concurrent.ConcurrentMap<String,java.lang.reflect.Method> computeValue(Class<?> type){
+            return new java.util.concurrent.ConcurrentHashMap<>();
+        }
+    };
+    private static java.lang.reflect.Method accessor(Class<?> type,String name,Class<?>... signature)throws NoSuchMethodException{
+        // All names at these private call sites have exactly one signature.
+        var map=ACCESSORS.get(type);
+        var cached=map.get(name);
+        if(cached!=null)return cached;
+        var method=type.getMethod(name,signature);
+        map.putIfAbsent(name,method);
+        return method;
+    }
     private static Object read(Object obj,String name) throws ReflectiveOperationException {
-        return obj.getClass().getMethod(name).invoke(obj);
+        return accessor(obj.getClass(),name).invoke(obj);
     }
     private static int number(Object obj,String name) throws ReflectiveOperationException {
         return (int)read(obj,name);
@@ -74,14 +90,14 @@ public final class CityMetadata {
         if(api==null)return Sample.miss(Status.NO_API);
         if(level.getChunkSource().getChunkNow(x,z)==null)return Sample.miss(Status.UNLOADED);
         try {
-            var info=Class.forName(LC+"api.ILostCities").getMethod("getLostInfo",Level.class).invoke(api,level);
+            var info=accessor(Class.forName(LC+"api.ILostCities"),"getLostInfo",Level.class).invoke(api,level);
             if(info==null)return Sample.miss(Status.NO_PROFILE);
             // LostCitiesImp caches by dimension. Never borrow another save's metadata.
             var source=read(info,"dimensionInfo");
             if(!level.dimension().equals(read(source,"getType"))||level.getSeed()!=(long)read(source,"getSeed")
                     ||!(read(source,"getWorld") instanceof WorldGenLevel world)||world.getLevel()!=level)
                 return Sample.miss(Status.INCOMPATIBLE);
-            var chunk=info.getClass().getMethod("getChunkInfo",int.class,int.class).invoke(info,x,z);
+            var chunk=accessor(info.getClass(),"getChunkInfo",int.class,int.class).invoke(info,x,z);
             return decode(chunk,x,z);
         } catch(ReflectiveOperationException|RuntimeException|LinkageError incompatible) {
             return Sample.miss(Status.INCOMPATIBLE);

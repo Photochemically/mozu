@@ -113,7 +113,19 @@ public final class NaturalEntryPlan {
             return rows.stream().filter(c->c.chunkX()==x && c.chunkZ()==z).toList();
         return List.of();
     }
-    public boolean survivesSpacing(Candidate candidate) {
+    // Snapshot export, fallback pads and adjacent region probes frequently ask about the
+    // same immutable draw. Cache only the mathematical decision, never the environment.
+    private final Map<Candidate,Boolean> winners=new LinkedHashMap<>(256,0.75f,true);
+    public synchronized boolean survivesSpacing(Candidate candidate) {
+        if(!policy.settlements())return evaluateSpacing(candidate);
+        var found=winners.get(candidate);
+        if(found!=null)return found;
+        boolean result=evaluateSpacing(candidate);
+        if(winners.size()>=512)winners.remove(winners.keySet().iterator().next());
+        winners.put(candidate,result);
+        return result;
+    }
+    private boolean evaluateSpacing(Candidate candidate) {
         if(!candidate.dimension().equals(dimension))throw new IllegalArgumentException("Candidate from another dimension");
         int reach=(policy.minDistance()+policy.regionChunks()*16-1)/(policy.regionChunks()*16);
         for(int dx=-reach;dx<=reach;dx++)for(int dz=-reach;dz<=reach;dz++)
@@ -146,6 +158,36 @@ public final class NaturalEntryPlan {
         }
         return List.copyOf(options);
     }
+    /** Extra landing pads are for confirmed settlements only. Preserve every old draw and
+     * its four axial moves. Each extra pad leaves room even if a neighbour also moves 8. */
+    public static final int PAD_RADIUS=8;
+    private static final int[] PAD_AXIS={2,3,5,7,9,11,12,13};
+    public List<Candidate> settlementPads(Candidate base) {
+        if(!policy.settlements()||!dimension.equals(base.dimension())
+                ||!region(base.regionX(),base.regionZ()).contains(base))throw new IllegalArgumentException("Not a settlement draw");
+        if(!survivesSpacing(base))return List.of();
+        int margin=policy.minDistance()+PAD_RADIUS,side=policy.regionChunks()*16;
+        int reach=(margin+side-1)/side;
+        var near=new ArrayList<Candidate>();
+        for(int i=-reach;i<=reach;i++)for(int j=-reach;j<=reach;j++)
+            for(var other:region(base.regionX()+i,base.regionZ()+j))
+                if(!other.id().equals(base.id())&&tooClose(base.x(),base.z(),other.x(),other.z(),margin+PAD_RADIUS)
+                        &&survivesSpacing(other))
+                    near.add(other);
+        var pads=new ArrayList<Candidate>();
+        for(int i:PAD_AXIS)for(int j:PAD_AXIS){
+            int x=(base.chunkX()<<4)+i,z=(base.chunkZ()<<4)+j;
+            int dx=x-base.x(),dz=z-base.z(),r=dx*dx+dz*dz;
+            if(r==0||r==9||r>PAD_RADIUS*PAD_RADIUS)continue;
+            boolean clear=true;
+            for(var other:near)if(tooClose(x,z,other.x(),other.z(),margin)){clear=false;break;}
+            if(clear)pads.add(new Candidate(base.regionX(),base.regionZ(),base.slot(),x,z,base.priority(),
+                    base.contentSeed(),base.type(),base.facing(),base.id(),dimension,base.door()));
+        }
+        pads.sort(Comparator.comparingInt(p->(p.x()-base.x())*(p.x()-base.x())+(p.z()-base.z())*(p.z()-base.z())));
+        return List.copyOf(pads);
+    }
+    public static int padCode(Candidate pad){return ((pad.x()&15)<<4)|(pad.z()&15);}
     // Terrain and village metadata are consulted only for the winning proposal in the loaded chunk.
     // Use a separate salt; do not consume a door type, tier or map draw.
     public static final int WILD_DIVISOR=128;

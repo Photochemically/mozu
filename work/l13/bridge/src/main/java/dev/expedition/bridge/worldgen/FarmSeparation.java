@@ -72,10 +72,23 @@ public final class FarmSeparation {
         return b.getYSpan()==10&&Math.min(b.getXSpan(),b.getZSpan())==13&&Math.max(b.getXSpan(),b.getZSpan())==18;
     }
     private record Context(ChunkGenerator generator,RegistryAccess registry,RandomState random,
-                           StructureTemplateManager templates,long seed,ChunkAccess chunk){
+                           StructureTemplateManager templates,long seed,ChunkAccess chunk,VillagePreviews previews){
         StructureStart plan(Structure structure,ChunkPos target){
             return structure.generate(registry,generator,generator.getBiomeSource(),random,templates,seed,
                     target,0,chunk,structure.biomes()::contains);
+        }
+        List<BoundingBox> preview(StructureSet set,ChunkPos home){
+            var boxes=new ArrayList<BoundingBox>();
+            // A union also covers biome boundaries where two center templates are legal.
+            for(var e:set.structures()){
+                var key=e.structure().unwrapKey().orElse(null);
+                if(key==null||!key.location().getNamespace().equals("minecraft")
+                        ||!key.location().getPath().startsWith("village_")
+                        ||!(e.structure().value() instanceof JigsawStructure village))continue;
+                var start=plan(village,home);
+                if(start.isValid())for(var piece:start.getPieces())boxes.add(piece.getBoundingBox());
+            }
+            return boxes;
         }
         List<BoundingBox> villages(ChunkGeneratorStructureState state,ChunkPos pos,int inner,int radius){
             var boxes=new ArrayList<BoundingBox>();
@@ -89,15 +102,8 @@ public final class FarmSeparation {
                         var home=grid.getPotentialStructureChunk(seed,x*size,z*size);
                         int range=Math.max(Math.abs(home.x-pos.x),Math.abs(home.z-pos.z));
                         if(range<=inner||range>radius||!grid.isStructureChunk(state,home.x,home.z))continue;
-                        // A union also covers biome boundaries where two center templates are legal.
-                        for(var e:set.structures()){
-                            var key=e.structure().unwrapKey().orElse(null);
-                            if(key==null||!key.location().getNamespace().equals("minecraft")
-                                    ||!key.location().getPath().startsWith("village_")
-                                    ||!(e.structure().value() instanceof JigsawStructure village))continue;
-                            var start=plan(village,home);
-                            if(start.isValid())for(var piece:start.getPieces())boxes.add(piece.getBoundingBox());
-                        }
+                        var plans=previews==null?preview(set,home):previews.nearby(home.toLong(),()->preview(set,home));
+                        boxes.addAll(plans);
                     }
             }
             return boxes;
@@ -107,7 +113,7 @@ public final class FarmSeparation {
             StructureTemplateManager templates,long seed,ChunkAccess chunk,ChunkPos pos,StructureStart farm){
         if(previewing()||!known(farm)||level.getSeed()!=seed||level.getChunkSource().getGenerator()!=generator
                 ||!pos.equals(farm.getChunkPos())||!pos.equals(chunk.getPos()))return farm;
-        var context=new Context(generator,registry,random,templates,seed,chunk);
+        var context=new Context(generator,registry,random,templates,seed,chunk,TowerRouting.previews(level.getServer()));
         var audit=TowerRouting.audit(level.getServer());
         PREVIEW.set(true);
         try{

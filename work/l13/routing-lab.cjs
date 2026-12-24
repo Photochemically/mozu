@@ -92,7 +92,7 @@ function scout(seed,careers=false,settlements=false){
     {cwd:__dirname,encoding:'utf8',input:seed+'\n',timeout:60000,windowsHide:true});
   const windows=[];
   for(const line of text.trim().split(/\r?\n/)){
-    const [id,x,z,door,n,wild]=line.split(' ');
+    const [id,x,z,door,n,wild,extra]=line.split(' ');
     if(id==='CENTER')windows.push({centerX:+x,centerZ:+z,blockX:16*x+8,blockZ:16*z+8,slots:[],careers:[]});
     else if(id==='CAREER'){
       const window=windows.at(-1),s=window.slots.at(-1),draw=cherry(x),roll=random(x,0x47524156454cn)(10000);
@@ -101,9 +101,9 @@ function scout(seed,careers=false,settlements=false){
       window.careers.push({id:s.id,x:s.x,z:s.z,central,...draw,roll});
     }
     else {
-      if(settlements)check(wild==='true'||wild==='false','ticket_preview');
+      if(settlements)check((wild==='true'||wild==='false')&&/^p(?:\d+(?:,\d+)*)?$/.test(extra),'ticket_preview');
       windows.at(-1).slots.push({id,x:+x,z:+z,door,spaced:+n>0,alternates:Math.max(0,n-1),
-        ...(settlements?{wildTicket:wild==='true'}:{})});
+        ...(settlements?{wildTicket:wild==='true',pads:extra.length>1?extra.slice(1).split(',').map(Number):[]}:{})});
     }
   }
   for(const w of windows){

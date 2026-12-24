@@ -1,0 +1,566 @@
+{
+  "date": "2026-12-24",
+  "base": "65531baaeb96fcd940b7ed05b843c0702fd0d4dc",
+  "scope": "Calibrate settlement pads on archived terrain, verify actual placements separately, guard approaches and reuse village plans",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151, Dimensional Doors 5.4.4",
+  "tasks": [
+    "verifyL12City",
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei",
+    "verifyRiftFaces"
+  ],
+  "java": {
+    "classes": 302,
+    "tests": 1869,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs",
+      "settlement-replay.test.cjs"
+    ],
+    "tests": 352,
+    "pass": 352,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "runs": {
+      "combined": 351,
+      "updatedReplay": 6,
+      "overlap": 5
+    }
+  },
+  "jar": {
+    "bytes": 3510315,
+    "sha256": "443e1941a4adaf8ab4f23d6ff51a0cc0559925ec7368bbdabf96e0f980d2cdc6"
+  },
+  "offline": {
+    "cityReportsIncludedInNode": 35,
+    "cityHooks": [
+      "StructureAvoidance.hasAvoidedStructure",
+      "LostCityFeature.place"
+    ],
+    "relocationWeave": [
+      "named",
+      "SRG"
+    ],
+    "optionalClassLookupWarningsSameAsPrevious": true,
+    "markerVersion": 2,
+    "padRadius": 8,
+    "wildDivisor": 128,
+    "minimumDefaultDistance": 48,
+    "legacyRoutedFreshOnly": {
+      "layout": 1,
+      "padRadius": 0,
+      "reports": 9,
+      "freshChunks": 1173,
+      "slots": 19,
+      "spaced": 18,
+      "open": 0,
+      "unexplained": 0,
+      "placed": 3,
+      "placedUnknown": 3,
+      "decisions": {
+        "TERRAIN": 7,
+        "CITY": 4,
+        "SHIFTED": 2,
+        "STRUCTURE": 4,
+        "PLACED": 1,
+        "SPACING": 1
+      },
+      "table": {
+        "UNKNOWN": {
+          "slots": 19,
+          "spaced": 18,
+          "open": 0,
+          "placed": 3,
+          "byDecision": {
+            "TERRAIN": 7,
+            "CITY": 4,
+            "SHIFTED": 2,
+            "STRUCTURE": 4,
+            "PLACED": 1,
+            "SPACING": 1
+          },
+          "probes": {},
+          "tested": 0
+        }
+      },
+      "shift": {
+        "base": 1,
+        "axial": 2,
+        "extended": 0
+      },
+      "fieldChecks": {
+        "columnsRead": 0,
+        "reused": 0
+      },
+      "doorsPerThousandFreshChunks": 2.557544757033248,
+      "observedSettlementShare": null,
+      "previewSessions": 0,
+      "villagePreviewTotals": null,
+      "runtimeAcceptancePassed": false
+    },
+    "estimate": {
+      "terrainEstimateOnly": true,
+      "basic": "v2 grid, previous sample positions and modeled checks",
+      "safe": "v2, same positions with revised clearance",
+      "extended": "v2, revised clearance plus settlement-only fallback pads",
+      "panel": "Eight counterfactual placement seeds per fixed terrain, no new terrain generated",
+      "caveats": [
+        "Partial archived chunks, overlapping seeds and areas, no population inference",
+        "Village pieces only when available, city and open land by material signature, no live LC metadata or entities",
+        "No live return checks, roof reservations, neighbor availability or server timings. Open ground ignoring ticket is diagnostic only"
+      ],
+      "samples": [
+        {
+          "source": "historical routed",
+          "full": 4741,
+          "original": {
+            "draws": 431,
+            "spaced": 185,
+            "basic": 2,
+            "safe": 2,
+            "extended": 6,
+            "reads": 528,
+            "reused": 165,
+            "byKind": {
+              "OPEN_LIKE": {
+                "draws": 98,
+                "spaced": 45,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0,
+                "safeIgnoringTicket": 3
+              },
+              "OTHER": {
+                "draws": 190,
+                "spaced": 74,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "PARK_LIKE": {
+                "draws": 10,
+                "spaced": 7,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 1,
+                "safe": 0,
+                "extended": 2
+              },
+              "PAVING": {
+                "draws": 8,
+                "spaced": 3,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 1,
+                "safe": 1,
+                "extended": 2
+              },
+              "PROTECTED": {
+                "draws": 105,
+                "spaced": 49,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "VILLAGE": {
+                "draws": 20,
+                "spaced": 7,
+                "tickets": 0,
+                "unknown": 1,
+                "basic": 0,
+                "safe": 1,
+                "extended": 2
+              }
+            }
+          },
+          "panel": {
+            "draws": 3536,
+            "spaced": 1411,
+            "basic": 17,
+            "safe": 16,
+            "extended": 40,
+            "reads": 3022,
+            "reused": 524,
+            "byKind": {
+              "OPEN_LIKE": {
+                "draws": 862,
+                "spaced": 355,
+                "tickets": 6,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0,
+                "safeIgnoringTicket": 22
+              },
+              "OTHER": {
+                "draws": 1441,
+                "spaced": 548,
+                "tickets": 6,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "PARK_LIKE": {
+                "draws": 70,
+                "spaced": 34,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 10,
+                "safe": 7,
+                "extended": 14
+              },
+              "PAVING": {
+                "draws": 82,
+                "spaced": 32,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 7,
+                "safe": 7,
+                "extended": 21
+              },
+              "PROTECTED": {
+                "draws": 944,
+                "spaced": 382,
+                "tickets": 3,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "VILLAGE": {
+                "draws": 137,
+                "spaced": 60,
+                "tickets": 1,
+                "unknown": 4,
+                "basic": 0,
+                "safe": 2,
+                "extended": 5
+              }
+            }
+          }
+        },
+        {
+          "source": "historical control",
+          "full": 6994,
+          "original": {
+            "draws": 648,
+            "spaced": 270,
+            "basic": 3,
+            "safe": 3,
+            "extended": 9,
+            "reads": 559,
+            "reused": 88,
+            "byKind": {
+              "OPEN_LIKE": {
+                "draws": 138,
+                "spaced": 56,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0,
+                "safeIgnoringTicket": 3
+              },
+              "OTHER": {
+                "draws": 259,
+                "spaced": 106,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "PARK_LIKE": {
+                "draws": 18,
+                "spaced": 10,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 1,
+                "safe": 0,
+                "extended": 2
+              },
+              "PAVING": {
+                "draws": 20,
+                "spaced": 7,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 2,
+                "safe": 2,
+                "extended": 5
+              },
+              "PROTECTED": {
+                "draws": 194,
+                "spaced": 85,
+                "tickets": 1,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "VILLAGE": {
+                "draws": 19,
+                "spaced": 6,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 1,
+                "extended": 2
+              }
+            }
+          },
+          "panel": {
+            "draws": 5218,
+            "spaced": 2097,
+            "basic": 26,
+            "safe": 24,
+            "extended": 56,
+            "reads": 4853,
+            "reused": 927,
+            "byKind": {
+              "OPEN_LIKE": {
+                "draws": 1236,
+                "spaced": 515,
+                "tickets": 8,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0,
+                "safeIgnoringTicket": 34
+              },
+              "OTHER": {
+                "draws": 2018,
+                "spaced": 792,
+                "tickets": 5,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "PARK_LIKE": {
+                "draws": 115,
+                "spaced": 55,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 13,
+                "safe": 9,
+                "extended": 18
+              },
+              "PAVING": {
+                "draws": 128,
+                "spaced": 47,
+                "tickets": 1,
+                "unknown": 0,
+                "basic": 13,
+                "safe": 13,
+                "extended": 31
+              },
+              "PROTECTED": {
+                "draws": 1591,
+                "spaced": 631,
+                "tickets": 2,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "VILLAGE": {
+                "draws": 130,
+                "spaced": 57,
+                "tickets": 1,
+                "unknown": 1,
+                "basic": 0,
+                "safe": 2,
+                "extended": 7
+              }
+            }
+          }
+        },
+        {
+          "source": "earlier city preset",
+          "full": 3402,
+          "original": {
+            "draws": 321,
+            "spaced": 130,
+            "basic": 2,
+            "safe": 1,
+            "extended": 4,
+            "reads": 246,
+            "reused": 25,
+            "byKind": {
+              "OPEN_LIKE": {
+                "draws": 44,
+                "spaced": 16,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0,
+                "safeIgnoringTicket": 1
+              },
+              "OTHER": {
+                "draws": 168,
+                "spaced": 69,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "PARK_LIKE": {
+                "draws": 8,
+                "spaced": 3,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 1,
+                "safe": 0,
+                "extended": 0
+              },
+              "PAVING": {
+                "draws": 10,
+                "spaced": 5,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 1,
+                "safe": 1,
+                "extended": 4
+              },
+              "PROTECTED": {
+                "draws": 91,
+                "spaced": 37,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              }
+            }
+          },
+          "panel": {
+            "draws": 2570,
+            "spaced": 1017,
+            "basic": 8,
+            "safe": 10,
+            "extended": 24,
+            "reads": 1526,
+            "reused": 402,
+            "byKind": {
+              "OPEN_LIKE": {
+                "draws": 368,
+                "spaced": 145,
+                "tickets": 1,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0,
+                "safeIgnoringTicket": 11
+              },
+              "OTHER": {
+                "draws": 1313,
+                "spaced": 515,
+                "tickets": 2,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              },
+              "PARK_LIKE": {
+                "draws": 51,
+                "spaced": 17,
+                "tickets": 0,
+                "unknown": 0,
+                "basic": 1,
+                "safe": 2,
+                "extended": 5
+              },
+              "PAVING": {
+                "draws": 61,
+                "spaced": 26,
+                "tickets": 1,
+                "unknown": 0,
+                "basic": 7,
+                "safe": 8,
+                "extended": 19
+              },
+              "PROTECTED": {
+                "draws": 777,
+                "spaced": 314,
+                "tickets": 2,
+                "unknown": 0,
+                "basic": 0,
+                "safe": 0,
+                "extended": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "pending": [
+    "Fresh paired settlement worlds, check successful pads and safety with actual entities and transport",
+    "Check rural frequency and site vetoes for several seeds including wilderness-heavy windows",
+    "Measure startup, generation ticks, preview cache reuse, actual placement density and persistence after reload"
+  ]
+}

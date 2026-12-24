@@ -23,7 +23,15 @@ public final class SettlementSite {
     enum Land { VILLAGE,CITY,WILD,BUILDING,OTHER_STRUCTURE,UNRESOLVED }
     record Survey(Land land,CityPlan.Column column,List<BoundingBox> pieces,Long waitFor){
         Survey{pieces=List.copyOf(pieces);}
-        boolean possible(){return land==Land.CITY||land==Land.VILLAGE||land==Land.WILD;}
+        boolean settled(){return land==Land.CITY||land==Land.VILLAGE;}
+        boolean possible(){return settled()||land==Land.WILD;}
+    }
+    static boolean foreign(ServerLevel level,LevelChunk chunk){
+        if(chunk.getAllReferences().isEmpty())return false;
+        var registry=level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        for(var ref:chunk.getAllReferences().entrySet())
+            if(!ref.getValue().isEmpty()&&!SettlementReserve.village(registry,ref.getKey()))return true;
+        return false;
     }
     static Survey survey(ServerLevel level,LevelChunk chunk,CityPlan.Column column){
         var registry=level.registryAccess().registryOrThrow(Registries.STRUCTURE);
@@ -84,7 +92,11 @@ public final class SettlementSite {
     }
     private static boolean utility(net.minecraft.world.level.block.state.BlockState state){
         var b=state.getBlock();
-        return state.hasBlockEntity()||state.is(BlockTags.BEDS)||state.is(BlockTags.RAILS)
+        return state.hasBlockEntity()||net.minecraft.world.entity.ai.village.poi.PoiTypes.hasPoi(state)
+                ||state.is(BlockTags.FIRE)||state.is(BlockTags.FENCES)||state.is(BlockTags.WALLS)||state.is(BlockTags.FENCE_GATES)
+                ||state.is(Blocks.SWEET_BERRY_BUSH)||state.is(Blocks.WITHER_ROSE)||state.is(Blocks.POINTED_DRIPSTONE)
+                ||state.is(Blocks.IRON_BARS)||state.is(Blocks.POWDER_SNOW)||state.is(Blocks.CACTUS)
+                ||state.is(Blocks.MAGMA_BLOCK)||b instanceof CampfireBlock||state.is(Blocks.REDSTONE_WIRE)||state.is(BlockTags.BEDS)||state.is(BlockTags.RAILS)
                 ||state.is(BlockTags.DOORS)||state.is(BlockTags.CROPS)||state.is(BlockTags.SAPLINGS)
                 ||state.is(Blocks.FARMLAND)||state.is(Blocks.DIRT_PATH)||state.is(Blocks.COMPOSTER)
                 ||state.is(Blocks.GRINDSTONE)||state.is(Blocks.SMITHING_TABLE)||state.is(Blocks.FLETCHING_TABLE)
@@ -93,23 +105,83 @@ public final class SettlementSite {
                 ||!state.getFluidState().isEmpty()||b instanceof BasePressurePlateBlock||b instanceof ButtonBlock
                 ||state.isSignalSource();
     }
-    static BlockPos locate(ServerLevel level,LevelChunk chunk,Survey survey,int x,int z){
-        if(!survey.possible()||chunk.getPos().x!=(x>>4)||chunk.getPos().z!=(z>>4))return null;
-        var pos=new BlockPos(x,chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x&15,z&15)+1,z);
-        if(!geometry(survey,pos)||NaturalEntranceSite.terrain(level,pos)!=NaturalEntranceSite.Check.OK)return null;
-        // All probes remain in the resident chunk. No clearing vegetation or breaking machines.
-        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
-            for(int dy=-1;dy<=2;dy++){
-                var p=pos.offset(dx,dy,dz);
-                var state=chunk.getBlockState(p);
-                if(utility(state))return null;
-                if(dy<0&&survey.land()==Land.VILLAGE&&Math.abs(dx)<=1&&Math.abs(dz)<=1
-                        &&!state.is(Blocks.GRASS_BLOCK)&&!state.is(Blocks.DIRT)&&!state.is(Blocks.COARSE_DIRT)
-                        &&!state.is(Blocks.SAND)&&!state.is(Blocks.SNOW_BLOCK)&&!state.is(Blocks.PODZOL))return null;
-            }
+    static boolean lane(int dx,int dz,int facing){
+        return (facing&1)==0?dx==0:dz==0;
+    }
+    static boolean clear(boolean center,boolean settlement,boolean air,boolean grass){
+        return air||(!center&&settlement&&grass);
+    }
+    enum Rejection { GEOMETRY,HEIGHT,BORDER,FLOOR,RIM,VILLAGE_FLOOR,UTILITY,SPACE,LANE,OCCUPIED,NEARBY,RESERVED,WAIT,OK }
+    // Per synchronous selection only. Adjacent pads may share 20 of their 25 columns.
+    // Do not retain level, blocks or players in the session or reuse samples at write time.
+    record Tile(boolean solid,boolean natural,boolean utility,boolean air,boolean walkable){}
+    static Rejection inspect(Tile value,Land land,int dx,int dz,int facing){
+        boolean inner=Math.abs(dx)<=1&&Math.abs(dz)<=1;
+        if(value.utility())return Rejection.UTILITY;
+        if(!value.solid())return inner?Rejection.FLOOR:Rejection.RIM;
+        if(inner&&land==Land.VILLAGE&&!value.natural())return Rejection.VILLAGE_FLOOR;
+        if((inner||lane(dx,dz,facing))&&!clear(dx==0&&dz==0,land==Land.VILLAGE||land==Land.CITY,value.air(),value.walkable()))
+            return inner?Rejection.SPACE:Rejection.LANE;
+        return Rejection.OK;
+    }
+    static final class Probe {
+        private final ServerLevel level;
+        private final LevelChunk chunk;
+        private final Survey survey;
+        private final Tile[] tiles=new Tile[256];
+        private final EnumMap<Rejection,Integer> attempts=new EnumMap<>(Rejection.class);
+        private int height=Integer.MIN_VALUE,reads,hits;
+        Probe(ServerLevel level,LevelChunk chunk,Survey survey){
+            this.level=level;this.chunk=chunk;this.survey=survey;
         }
-        return level.getEntities((net.minecraft.world.entity.Entity)null,new AABB(pos).inflate(1,0,1).expandTowards(0,2,0),
-                e->e.isAlive()&&!e.isSpectator()).isEmpty()?pos:null;
+        void note(Rejection reason){attempts.merge(reason,1,Integer::sum);}
+        Evidence evidence(){return new Evidence(Map.copyOf(attempts),reads,hits);}
+        private Tile tile(BlockPos pos){
+            int key=((pos.getX()&15)<<4)|(pos.getZ()&15);
+            if(tiles[key]!=null){hits++;return tiles[key];}
+            reads++;
+            var below=pos.below();
+            var floor=chunk.getBlockState(below);
+            boolean solid=!(floor.getBlock() instanceof FallingBlock)&&!floor.is(BlockTags.LEAVES)
+                    &&floor.isFaceSturdy(level,below,net.minecraft.core.Direction.UP)&&floor.isCollisionShapeFullBlock(level,below);
+            boolean natural=floor.is(Blocks.GRASS_BLOCK)||floor.is(Blocks.DIRT)||floor.is(Blocks.COARSE_DIRT)
+                    ||floor.is(Blocks.SNOW_BLOCK)||floor.is(Blocks.PODZOL);
+            boolean blocked=utility(floor),empty=true,walkable=true;
+            for(int dy=0;dy<3;dy++){
+                var state=chunk.getBlockState(pos.above(dy));
+                if(state.isAir())continue;
+                blocked|=utility(state);
+                empty=false;
+                walkable&=state.is(Blocks.GRASS)||state.is(Blocks.TALL_GRASS)||state.is(Blocks.FERN);
+            }
+            return tiles[key]=new Tile(solid,natural,blocked,empty,walkable);
+        }
+        BlockPos locate(NaturalEntryPlan.Candidate c){
+            int x=c.x(),z=c.z();
+            if(!survey.possible()||chunk.getPos().x!=c.chunkX()||chunk.getPos().z!=c.chunkZ())return refuse(Rejection.GEOMETRY);
+            var pos=new BlockPos(x,chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x&15,z&15)+1,z);
+            if(!geometry(survey,pos))return refuse(Rejection.GEOMETRY);
+            if(pos.getY()<=level.getMinBuildHeight()||pos.getY()+2>=level.getMaxBuildHeight())return refuse(Rejection.HEIGHT);
+            if(!level.getWorldBorder().isWithinBounds(pos.offset(-2,0,-2))
+                    ||!level.getWorldBorder().isWithinBounds(pos.offset(2,0,2)))return refuse(Rejection.BORDER);
+            if(height!=pos.getY()){height=pos.getY();Arrays.fill(tiles,null);}
+            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
+                var value=tile(pos.offset(dx,0,dz));
+                var reason=inspect(value,survey.land(),dx,dz,c.facing());
+                if(reason!=Rejection.OK)return refuse(reason);
+            }
+            int rx=(c.facing()&1)==1?2:1,rz=3-rx;
+            var bounds=new AABB(pos).inflate(rx,0,rz).expandTowards(0,2,0);
+            if(!level.getEntities((net.minecraft.world.entity.Entity)null,bounds,e->e.isAlive()&&!e.isSpectator()).isEmpty())
+                return refuse(Rejection.OCCUPIED);
+            return pos;
+        }
+        private BlockPos refuse(Rejection why){note(why);return null;}
+    }
+    record Evidence(Map<Rejection,Integer> attempts,int reads,int hits){}
+    static boolean belongs(NaturalEntryPlan plan,Survey district,NaturalEntryPlan.Candidate base,NaturalEntryPlan.Candidate actual){
+        return base.id().equals(actual.id())&&(plan.surfaceOptions(base).contains(actual)
+                ||district.settled()&&plan.settlementPads(base).contains(actual));
     }
     /** Fail closed at the actual write, including stale references or a changed catalog. */
     public static boolean recheck(ServerLevel level,BlockPos pos,NaturalEntryPlan.Candidate c){
@@ -118,11 +190,15 @@ public final class SettlementSite {
         if(data==null||data.naturalPolicy()==null||!data.naturalPolicy().settlements()
                 ||!data.naturalAttempted(c.id())||data.nearby(c.dimension(),c.x(),c.z(),data.naturalPolicy().minDistance()))return false;
         var plan=new NaturalEntryPlan(level.getSeed(),data.naturalPolicy());
-        if(plan.chunk(c.chunkX(),c.chunkZ()).stream().noneMatch(base->base.id().equals(c.id())&&plan.surfaceOptions(base).contains(c)))return false;
+        var priority=new dev.expedition.bridge.city.RoofPriority();
+        if(priority.check(c.x(),c.z(),plan.policy().minDistance(),data.roofs(),data.roofCoverage()::seen)
+                !=dev.expedition.bridge.city.RoofPriority.Result.CLEAR)return false;
         var chunk=level.getChunkSource().getChunkNow(c.chunkX(),c.chunkZ());
         if(chunk==null)return false;
         var s=survey(level,chunk,CityFootprint.survey(level,c.chunkX(),c.chunkZ()).column());
-        return (s.land()!=Land.WILD||NaturalEntryPlan.wildernessTicket(c))&&pos.equals(locate(level,chunk,s,c.x(),c.z()));
+        return s.possible()&&(s.settled()||NaturalEntryPlan.wildernessTicket(c))
+                &&plan.chunk(c.chunkX(),c.chunkZ()).stream().anyMatch(base->belongs(plan,s,base,c))
+                &&pos.equals(new Probe(level,chunk,s).locate(c));
     }
 
     // Only compare shared references. A village's large enclosing box alone is not a collision.

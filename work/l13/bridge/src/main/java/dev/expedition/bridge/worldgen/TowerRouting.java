@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Server-specific opt-in. Unarmed, invalid or changed resources leave natural generation untouched. */
 public final class TowerRouting {
     private TowerRouting(){}
-    private record Session(ResourceManager resources,TowerTrial trial,DungeonCatalog baseline,RoutingAudit audit){}
+    private record Session(ResourceManager resources,TowerTrial trial,DungeonCatalog baseline,RoutingAudit audit,VillagePreviews previews){}
     private static final Map<MinecraftServer,Session> sessions=new ConcurrentHashMap<>();
 
     static void starting(MinecraftServer server) {
@@ -76,7 +76,7 @@ public final class TowerRouting {
             }
         }
         sessions.put(server,new Session(server.getResourceManager(),new TowerTrial(mode,ready,pair!=null),
-                DungeonCatalogLoader.current(),audit));
+                DungeonCatalogLoader.current(),audit,new VillagePreviews()));
         ExpeditionBridge.LOGGER.info("Overworld tower trial {}, verified pocket routes {}",mode,ready);
     }
 
@@ -98,6 +98,11 @@ public final class TowerRouting {
 
     public static boolean active(){return !sessions.isEmpty();}
 
+    static VillagePreviews previews(MinecraftServer server){
+        var s=sessions.get(server);
+        if(s==null||s.trial().expired()||s.resources()!=server.getResourceManager())return null;
+        return s.previews();
+    }
     static RoutingAudit audit(MinecraftServer server){
         var session=sessions.get(server);
         if(session==null || session.audit()==null)return null;

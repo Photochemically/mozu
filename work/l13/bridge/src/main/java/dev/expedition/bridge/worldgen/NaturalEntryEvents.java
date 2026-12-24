@@ -166,6 +166,16 @@ public final class NaturalEntryEvents {
                 if(city){
                     // A normal surface roll must never put a second entrance on
                     // a roof, or award one to a shorter or ruined building.
+                    // A foreign reference vetoes the entire column. Resolve this before querying
+                    // LC or waiting on a missing village start in the same chunk.
+                    if(policy.settlements()&&SettlementSite.foreign(level,chunk)){
+                        data.recordNaturalAttempt(candidate.id());
+                        if(audit!=null){
+                            audit.districts.observe(candidate,SettlementSite.Land.OTHER_STRUCTURE);
+                            audit.note(candidate,"STRUCTURE");
+                        }
+                        continue;
+                    }
                     if(sample==null)sample=CityFootprint.survey(level,candidate.chunkX(),candidate.chunkZ());
                     if(sample.column()==null){deferred=true;if(audit!=null)audit.note(candidate,"WAIT_CITY");continue;}
                     if(policy.settlements()){
@@ -204,33 +214,50 @@ public final class NaturalEntryEvents {
                 boolean nearby=data.nearby(dimension,candidate.x(),candidate.z(),policy.minDistance());
                 if(nearby){
                     data.recordNaturalAttempt(candidate.id());
-                    PortalCheckpoint.write(server,data);
+                    if(district==null)PortalCheckpoint.write(server,data);
                     if(audit!=null)audit.note(candidate,"NEARBY");
                     continue;
                 }
                 // One slot and content seed, even on uneven ground. Never work around an existing door,
                 // protected structure or roof. Additional probes are restricted to the new overworld catalog.
+                var probe=district==null?null:new SettlementSite.Probe(level,chunk,district);
                 var chosen=candidate;
                 var site=district==null?NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension)
-                        :Optional.ofNullable(SettlementSite.locate(level,chunk,district,candidate.x(),candidate.z()));
+                        :Optional.ofNullable(probe.locate(candidate));
                 boolean waiting=false;
                 if(site.isEmpty() && overworld && catalog.routesPumpkin() && (district!=null||chunk.getAllReferences().isEmpty())){
-                    for(var alternative:plan.surfaceOptions(candidate)){
-                        if(alternative==candidate || data.nearby(dimension,alternative.x(),alternative.z(),policy.minDistance()))continue;
+                    var options=new ArrayList<>(plan.surfaceOptions(candidate));
+                    if(district!=null&&district.settled())options.addAll(plan.settlementPads(candidate));
+                    for(var alternative:options){
+                        if(alternative==candidate)continue;
+                        if(data.nearby(dimension,alternative.x(),alternative.z(),policy.minDistance())){
+                            if(probe!=null)probe.note(SettlementSite.Rejection.NEARBY);
+                            continue;
+                        }
                         var spot=district==null?NaturalEntranceSite.findForDimension(level,alternative.x(),alternative.z(),dimension)
-                                :Optional.ofNullable(SettlementSite.locate(level,chunk,district,alternative.x(),alternative.z()));
+                                :Optional.ofNullable(probe.locate(alternative));
                         if(spot.isEmpty())continue;
                         if(city){
                             var clearance=priority.check(alternative.x(),alternative.z(),policy.minDistance(),data.roofs(),data.roofCoverage()::seen);
                             if(clearance==RoofPriority.Result.WAIT){waiting=true;break;}
-                            if(clearance!=RoofPriority.Result.CLEAR)continue;
+                            if(clearance!=RoofPriority.Result.CLEAR){
+                                if(probe!=null)probe.note(SettlementSite.Rejection.RESERVED);
+                                continue;
+                            }
                         }
                         site=spot;chosen=alternative;break;
                     }
                 }
+                if(probe!=null&&audit!=null){
+                    if(waiting)probe.note(SettlementSite.Rejection.WAIT);
+                    else if(site.isPresent())probe.note(SettlementSite.Rejection.OK);
+                    audit.districts.probes(candidate,probe.evidence());
+                }
                 if(waiting){deferred=true;if(audit!=null)audit.note(candidate,"WAIT_ROOF");continue;}
                 data.recordNaturalAttempt(candidate.id());
-                PortalCheckpoint.write(server,data);
+                // Empty v2 attempts dirty the save like SPACING/CITY. No ledger fsync on a
+                // refusal. Keep the preflight journal and the pre-block checkpoint on success.
+                if(district==null||site.isPresent())PortalCheckpoint.write(server,data);
                 if(site.isEmpty()){
                     if(audit!=null)audit.note(candidate,district!=null||chunk.getAllReferences().isEmpty()?"TERRAIN":"STRUCTURE");
                     continue;

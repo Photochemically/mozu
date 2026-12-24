@@ -20,9 +20,50 @@ const key=(x,z)=>x+','+z;
 const increment=(obj,name)=>{obj[name]=(obj[name]||0)+1;};
 function proposal(s){
   const {id,x,z,door,spaced,alternates,predictedTier:t,predictedMap:map,job}=s;
-  return {id,x,z,door,spaced,alternates,t,map,job,wildTicket:s.wildTicket};
+  return {id,x,z,door,spaced,alternates,t,map,job,wildTicket:s.wildTicket,pads:s.pads};
 }
-function slot(s,c,routed,v2){
+const padAxis=new Set([2,3,5,7,9,11,12,13]);
+const outcomes=new Set(['GEOMETRY','HEIGHT','BORDER','FLOOR','RIM','VILLAGE_FLOOR','UTILITY','SPACE','LANE','OCCUPIED','NEARBY','RESERVED','WAIT','OK']);
+function extended(s){
+  const x=Math.abs(s.placedX-s.x),z=Math.abs(s.placedZ-s.z);
+  return !!s.matches&&x*x+z*z>0&&x*x+z*z!==9;
+}
+function checkPads(s){
+  const {pads,decision:d,probes:p,land}=s;
+  if(s.attempted&&d!=='SPACING'&&d!=='UNOBSERVED')check(land!==undefined,'land_missing');
+  const town=land==='CITY'||land==='VILLAGE';
+  check(Array.isArray(pads)&&pads.length<=64&&(!pads.length||s.spaced)&&new Set(pads).size===pads.length,'pad_list');
+  let previous=0;
+  for(const code of pads){
+    const x=code>>4,z=code&15,r=(x-(s.x&15))**2+(z-(s.z&15))**2;
+    check(count(code)&&code<=255&&padAxis.has(x)&&padAxis.has(z)&&r>0&&r!==9&&r<=64&&r>=previous,'pad_geometry');
+    previous=r;
+  }
+  const index=pads.indexOf(((s.placedX&15)<<4)|(s.placedZ&15));
+  if(extended(s))check(index>=0&&(town||d==='UNOBSERVED'&&land===undefined),'pad_site');
+  if(p===undefined){
+    check(!['TERRAIN','SHIFTED','PLACED'].includes(d),'probes_missing');
+    return;
+  }
+  check(s.spaced&&(town||land==='WILD'&&s.wildTicket)&&['PLACED','SHIFTED','TERRAIN','WAIT_ROOF','UNOBSERVED'].includes(d)
+    &&p?.attempts&&typeof p.attempts==='object'&&!Array.isArray(p.attempts),'probe_source');
+  let tests=0;
+  for(const [why,n] of Object.entries(p.attempts)){
+    check(outcomes.has(why)&&count(n)&&n>0,'probe_reason');
+    tests+=n;
+  }
+  const possible=1+s.alternates+(town?pads.length:0);
+  check(tests>0&&tests<=possible&&count(p.hits)&&count(p.reads)&&p.hits+p.reads<=25*tests
+    &&(!p.hits||p.reads>0),'probe_count');
+  check((p.attempts.OK||0)===(s.matches?1:0)&&(!s.matches||p.hits+p.reads>=25)
+    &&(d==='UNOBSERVED'||(p.attempts.WAIT||0)===(d==='WAIT_ROOF'?1:0)),'probe_result');
+  if(d==='TERRAIN')check(tests===possible,'probe_truncated');
+  if(s.matches){
+    if(extended(s))check(tests===2+s.alternates+index,'pad_order');
+    else check(s.placedX===s.x&&s.placedZ===s.z?tests===1:tests>=2&&tests<=1+s.alternates,'probe_order');
+  }
+}
+function slot(s,c,routed,v2,calibrated){
   const {id,x,z,door,spaced,alternates,t,map,job}=proposal(s);
   const inside=v=>int(v)&&(v&15)>=2&&(v&15)<=13;
   check(uuid(id)&&inside(x)&&inside(z)&&Math.floor(x/16)===c.x&&Math.floor(z/16)===c.z&&roles.includes(door),'slot_identity');
@@ -48,6 +89,14 @@ function slot(s,c,routed,v2){
       if(site!==undefined)check((site==='VILLAGE')===(c.land.villages>0),'village_label');
     }
   }else check(s.land===undefined&&s.wildTicket===undefined,'unexpected_layout');
+  if(calibrated){
+    if(['VILLAGE','WILD','CITY'].includes(s.land)){
+      check(!c.land.farms&&!c.land.other,'protected_ref');
+      check((s.land==='VILLAGE')===(c.land.villages>0),'village_label');
+    }
+    checkPads(s);
+  }
+  else check(s.pads===undefined&&s.probes===undefined,'unexpected_probes');
   if(!routed)check(!s.attempted&&!s.pendingChunk&&d==='UNOBSERVED','control_wrote');
   if(d!=='UNOBSERVED'){
     check(spaced===(d!=='SPACING'),'spacing_conflict');
@@ -62,7 +111,7 @@ function slot(s,c,routed,v2){
      &&['NEW','GENERATING','READY'].includes(s.phase),'broken_or_unexpected_entry');
   const dx=Math.abs(x-s.placedX),dz=Math.abs(z-s.placedZ),moved=dx+dz>0;
   check(inside(s.placedX)&&inside(s.placedZ)&&int(s.placedY)&&Math.floor(s.placedX/16)===c.x&&Math.floor(s.placedZ/16)===c.z
-    &&(!moved||alternates>0&&dx+dz===3&&dx*dz===0)
+    &&(!moved||alternates>0&&dx+dz===3&&dx*dz===0||calibrated&&extended(s))
     &&(d==='UNOBSERVED'||d===(moved?'SHIFTED':'PLACED')),'unsafe_shift');
 }
 function inspect(r,side){
@@ -71,7 +120,12 @@ function inspect(r,side){
        &&r.scope==='all_instances'&&uuid(r.ledgerLoadId)&&r.catalogEnabled===false&&r.naturalEntrancesEnabled===false,'wrong_export');
   check(q?.schema===1&&q.side===side&&uuid(q.pair)&&uuid(q.session)&&uuid(q.seedGroup)&&q.maps===51
     &&route.mode===(routed?'REDIRECT_SITES':'OBSERVE_SITES')&&route.expired===false,'inactive_trial');
-  const v2=q.settlements!==undefined;
+  const v2=q.settlements!==undefined,calibrated=q.settlements?.padRadius!==undefined;
+  if(calibrated){
+    const stats=q.settlements.villagePreviews;
+    check(q.settlements.padRadius===8&&stats&&count(stats.hits)&&count(stats.misses)&&count(stats.entries)
+      &&stats.entries<=Math.min(64,stats.misses)&&(routed||!stats.misses&&!stats.hits),'preview_stats');
+  }
   if(v2)check(q.settlements?.version===2&&q.settlements.wildDivisor===128
       &&Array.isArray(q.settlements.buffers)&&Array.isArray(q.settlements.preserved)&&Array.isArray(q.settlements.farmConflicts),'layout_version');
   check(q.cityPreset===true&&equal(q.policy,v2?{...policy,regionChunks:4,settlements:true}:policy)&&q.radius===8&&int(q.centerX)&&int(q.centerZ)
@@ -95,7 +149,7 @@ function inspect(r,side){
       check(!c.starts.some(x=>gateway.has(x)||ids.includes(x)&&x!==farm),'routed_start_leak');
     }
     for(const s of c.slots){
-      slot(s,c,routed,v2);
+      slot(s,c,routed,v2,calibrated);
       check(!slots.has(s.id),'duplicate_entry');
       if(s.matches)for(const p of slots.values())if(p.matches)
         check(Math.hypot(s.placedX-p.placedX,s.placedZ-p.placedZ)>=q.policy.minDistance,'entry_spacing');
@@ -137,8 +191,8 @@ function verifyPlan(run,layout){
     seen.get(k).push(s);
   }
   for(const [k,c] of run.chunks){
-    const actual=c.slots.map(({id,x,z,door,spaced,alternates,wildTicket})=>({id,x,z,door,spaced,alternates,
-      ...(q.settlements?{wildTicket}:{})}));
+    const actual=c.slots.map(({id,x,z,door,spaced,alternates,wildTicket,pads})=>({id,x,z,door,spaced,alternates,
+      ...(q.settlements?{wildTicket}:{}),...(pads?{pads}:{})}));
     check(equal(actual,seen.get(k)||[]),'offline_layout_mismatch');
     if(window.careers)for(const s of c.slots)if(s.door==='CHERRY'&&s.spaced){
       const hits=window.careers.filter(h=>h.id===s.id);
@@ -160,7 +214,7 @@ function locate(report,layout){
 function compare(control,routed,reloaded,layout){
   const a=inspect(control,'control'),b=inspect(routed,'routed'),again=reloaded&&inspect(reloaded,'routed');
   const runs=again?[a,b,again]:[a,b];
-  check(runs.every(r=>r.q.settlements?.version===a.q.settlements?.version),'different_layout_version');
+  check(runs.every(r=>r.q.settlements?.version===a.q.settlements?.version&&r.q.settlements?.padRadius===a.q.settlements?.padRadius),'different_layout_version');
   if(layout)for(const run of runs)verifyPlan(run,layout);
   for(const k of ['session','load'])check(new Set(runs.map(r=>k==='load'?r.load:r.q.session)).size===runs.length,'same_session');
   for(const k of ['pair','seedGroup','centerX','centerZ'])check(runs.every(r=>r.q[k]===a.q[k]),'different_pair_or_center');
@@ -232,7 +286,7 @@ function compare(control,routed,reloaded,layout){
     proposed,placed,moved,doors,jobs,reasons,verifiedAfterReload:verified,unresolved,missing,
     runtimeAcceptancePassed:false};
 }
-module.exports={compare,locate,inspect};
+module.exports={extended,compare,locate,inspect};
 if(require.main===module){
   const files=process.argv.slice(2);
   let layout;

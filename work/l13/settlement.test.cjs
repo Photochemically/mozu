@@ -5,6 +5,93 @@ const {inspect,compare,locate}=require('./routing-pair.cjs');
 const {scout,pairMarkers}=require('./routing-lab.cjs');
 const {summarize}=require('./settlement.cjs');
 const q=r=>r.towerRouting.comparison,c=r=>q(r).chunks[0],slot=r=>c(r).slots[0];
+function calibrated(){
+  const rows=pair();
+  for(const [i,r] of rows.entries()){
+    Object.assign(q(r).settlements,{padRadius:8,villagePreviews:{hits:i,misses:i,entries:i}});
+    slot(r).pads=[0x95,0x97,0x35];
+    if(i)Object.assign(slot(r),{placedX:-7,placedZ:7});
+    if(i===1)slot(r).probes={attempts:{RIM:1,UTILITY:1,GEOMETRY:1,SPACE:1,OK:1},reads:39,hits:10};
+  }
+  return rows;
+}
+test('confirm pad, cached column counters, overlapping exports and separate session history',()=>{
+  const group=calibrated(),[,b,z]=group;
+  const {field}=require('./settlement.cjs');
+  const combined=summarize([group,group]);
+  const summary=field([b,z,b]);
+  assert.equal(combined.sample.shift.extended,1);
+  assert.equal(combined.sample.table.VILLAGE.probes.UTILITY,1);
+  assert.equal(summary.table.VILLAGE.tested,5);
+  assert.equal(summary.table.VILLAGE.placed,1);
+  assert.equal(summary.doorsPerThousandFreshChunks,1000);
+  assert.deepEqual(summary.fieldChecks,{columnsRead:39,reused:10});
+  assert.deepEqual(summary.villagePreviewTotals,{hits:3,misses:3});
+  assert.equal(summary.observedSettlementShare,1);
+  assert.equal(summary.runtimeAcceptancePassed,false);
+  assert.equal(field([triplet()[1]]).observedSettlementShare,null);
+  assert.throws(()=>field([pair()[1],b]),/混用/);
+});
+test('reject forged pads or final decisions, invalid counts and radial jumps',()=>{
+  for(const [change,why] of [
+    [s=>s.pads.push(0x95),/pad_list/],[s=>s.pads.reverse(),/pad_geometry/],
+    [s=>s.pads.push(0x11),/pad_geometry/],[s=>s.pads=[0xb5],/pad_geometry/],
+    [s=>s.pads.splice(1,1),/pad_site/],[s=>s.placedX+=16,/unsafe_shift/],
+    [s=>delete s.probes,/probes_missing/],[s=>s.probes.reads=999,/probe_count/],
+    [s=>s.probes.attempts.OK=2,/probe_result/],[s=>s.probes.attempts.SPACE=2,/pad_order/],
+    [s=>s.probes.attempts.RIM=0,/probe_reason/]
+  ]){
+    const [,b]=calibrated();change(slot(b));assert.throws(()=>inspect(b,'routed'),why);
+  }
+  const [a,b]=calibrated();
+  q(a).settlements.villagePreviews={hits:0,misses:1,entries:1};
+  assert.throws(()=>inspect(a,'control'),/preview_stats/);
+  slot(b).land='WILD';slot(b).wildTicket=true;c(b).land.villages=0;
+  assert.throws(()=>inspect(b,'routed'),/pad_site/);
+});
+test('terrain consumes the entire legal search, retries do not accumulate rejected positions',()=>{
+  const [a,b]=calibrated();
+  refused(b,'VILLAGE','TERRAIN');
+  slot(b).probes={attempts:{FLOOR:3,LANE:1},reads:30,hits:8};
+  assert.throws(()=>inspect(b,'routed'),/probe_truncated/);
+  slot(b).probes.attempts.GEOMETRY=2;
+  const earlier=structuredClone(b);
+  refused(earlier,'VILLAGE','WAIT_ROOF');
+  slot(earlier).probes={attempts:{FLOOR:1,WAIT:1},reads:26,hits:0};
+  const result=summarize([[a,earlier],[a,b]]);
+  assert.equal(result.sample.table.VILLAGE.tested,6);
+  assert.equal(result.sample.open,0);
+  assert.equal(result.sample.placed,0);
+  const drift=structuredClone(b);
+  slot(drift).probes.hits++;
+  assert.throws(()=>summarize([[a,b],[a,drift]]),/终态/);
+});
+test('cross-check pad coordinates against Java preflight, including denial on reload',()=>{
+  const [a,b,z]=calibrated();
+  const {id,x,z:zz,door,spaced,alternates,wildTicket,pads}=slot(b);
+  const sample={id,x,z:zz,door,spaced,alternates,wildTicket,pads:[...pads]};
+  const layout={schema:1,pair:q(b).pair,settlements:2,windows:[{centerX:-1,centerZ:0,slots:[sample]}]};
+  assert.equal(compare(a,b,z,layout).verifiedAfterReload,1);
+  sample.pads.pop();
+  assert.throws(()=>compare(a,b,z,layout),/offline_layout_mismatch/);
+  slot(z).pads.pop();
+  assert.throws(()=>compare(a,b,z),/changed_after_reload/);
+});
+test('new observations cannot mix old radius, relabel villages or lose settled evidence',()=>{
+  const [a,b]=calibrated();
+  const old=structuredClone([a,b]);
+  for(const r of old){
+    delete q(r).settlements.padRadius;
+    delete q(r).settlements.villagePreviews;
+    delete slot(r).pads;delete slot(r).probes;
+  }
+  slot(old[1]).placedX=-5;slot(old[1]).placedZ=5;
+  assert.throws(()=>summarize([[a,b],old]),/混用选址/);
+  refused(b,'CITY','TERRAIN');
+  assert.throws(()=>inspect(b,'routed'),/village_label/);
+  delete slot(b).land;
+  assert.throws(()=>inspect(b,'routed'),/land_missing/);
+});
 function pair(){
   const all=triplet();
   for(const [i,r] of all.entries()){

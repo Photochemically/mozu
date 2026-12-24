@@ -109,6 +109,28 @@ class RoutingPairTest {
         for(int i=0;i<=RoutingAudit.HISTORY;i++)audit.fresh(i);
         assertFalse(audit.recent(0));assertTrue(audit.recent(1));
     }
+    @Test void settlementPadsInReportAreTheOnesAllowedByThisSeed()throws Exception{
+        var catalog=closed().comparisonCopy();
+        var plan=new NaturalEntryPlan(-9303127,NaturalEntryPlan.Policy.defaults().forSettlements());
+        for(int i=-100;i<100;i++)for(var c:plan.region(i,0)){
+            var pads=plan.settlementPads(c);
+            if(pads.isEmpty()||c.type().kind==PortalKind.GOLD)continue;
+            var p=pads.get(0);
+            var record=new PortalRecord(c.id(),c.type(),c.type().naturalTier(c.contentSeed()),
+                    new PortalRecord.Site(c.dimension(),p.x(),64,p.z()),c.contentSeed());
+            record.selectContent(catalog.select(record));
+            var row=RoutingAudit.proposal(catalog,plan,c,PortalNbt.read(PortalNbt.write(record)));
+            assertTrue(row.get("matches").getAsBoolean());
+            var list=row.getAsJsonArray("pads");
+            assertEquals(pads.size(),list.size());
+            assertEquals(NaturalEntryPlan.padCode(p),list.get(0).getAsInt());
+            var other=new PortalRecord(c.id(),c.type(),c.type().naturalTier(c.contentSeed()),
+                    new PortalRecord.Site(c.dimension(),p.x()+16,64,p.z()),c.contentSeed());
+            assertFalse(RoutingAudit.proposal(catalog,plan,c,other).get("matches").getAsBoolean());
+            return;
+        }
+        fail("no extended choices");
+    }
     @Test void surfaceFallbacksKeepContentSpacingAndStableIdentitiesAcrossNegativeChunks()throws Exception{
         var catalog=closed().comparisonCopy();
         var plan=new NaturalEntryPlan(-9303127,NaturalEntryPlan.Policy.defaults());

@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-24 [城市避让与聚落入口](PROGRESS.md#settlement-20261224)已离线验证。新对照按[第二版隔离流程](work/l13/SETTLEMENTS.md#sampling)，不覆盖旧世界、旧标记或已锁定的门位布局。
+2026-12-24 [聚落选址校准与建筑生成优化](PROGRESS.md#calibrated-20261224)已离线验证。新对照按[第二版隔离流程](work/l13/SETTLEMENTS.md#sampling)，不覆盖旧世界、旧标记或已锁定的门位布局。
 
 2026-12-24 [分流小测与离线修复](PROGRESS.md#field-recovery-20261224)已收尾。隔离实例仍是旧桥接。下次按[合测清单](work/l13/FIELD_ROUTE.md#recheck-field)用新址验职业房、完整墓地与裂隙，保留两扇失败门。不重测已通过的酒馆贸易。正式目录和自然入口保持关闭。
 

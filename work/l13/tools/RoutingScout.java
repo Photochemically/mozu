@@ -71,7 +71,9 @@ class RoutingScout {
             for(var c:w.slots){
                 var options=plan.surfaceOptions(c);
                 System.out.println(c.id()+" "+c.x()+" "+c.z()+" "+c.type()+" "+options.size()
-                        +(plan.policy().settlements()?" "+NaturalEntryPlan.wildernessTicket(c):""));
+                        +(plan.policy().settlements()?" "+NaturalEntryPlan.wildernessTicket(c)+" p"+plan.settlementPads(c)
+                            .stream().map(p->Integer.toString(NaturalEntryPlan.padCode(p)))
+                            .collect(java.util.stream.Collectors.joining(",")):""));
                 if(c.type()==NaturalEntryPlan.Type.CHERRY&&!options.isEmpty()){
                     long s=c.contentSeed();
                     String map=FieldEdition.cherryTarget(new Random(s^0x504f434b45544cL).nextInt(100));

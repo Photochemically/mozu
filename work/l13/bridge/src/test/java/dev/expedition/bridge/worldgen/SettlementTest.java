@@ -16,6 +16,131 @@ import static dev.expedition.bridge.worldgen.SettlementSite.*;
 
 class SettlementTest {
     final NaturalEntryPlan.Policy old=NaturalEntryPlan.Policy.defaults(), policy=old.forSettlements();
+    @Test void actualPadSpacingForBothDirectionsAndNegativeChunks(){
+        int winners=0,extra=0;
+        for(int distance:new int[]{16,48,64,83,128}){
+            var p=new NaturalEntryPlan.Policy(4,1,2,distance,policy.weights(),true);
+            var plan=new NaturalEntryPlan(-9723L,p);
+            var groups=new ArrayList<List<NaturalEntryPlan.Candidate>>();
+            for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++)for(var c:plan.region(x,z)){
+                var pads=plan.settlementPads(c);
+                if(!plan.survivesSpacing(c)){assertTrue(pads.isEmpty());continue;}
+                winners++;extra+=pads.size();
+                var options=new ArrayList<>(plan.surfaceOptions(c));
+                var slots=new HashSet<Integer>();
+                options.forEach(a->slots.add(NaturalEntryPlan.padCode(a)));
+                int prev=0;
+                for(var a:pads){
+                    int r=(a.x()-c.x())*(a.x()-c.x())+(a.z()-c.z())*(a.z()-c.z());
+                    assertTrue(r>=prev&&r>0&&r<=64&&r!=9);
+                    prev=r;
+                    assertEquals(c.id(),a.id());assertEquals(c.facing(),a.facing());
+                    assertEquals(c.contentSeed(),a.contentSeed());assertEquals(c.door(),a.door());
+                    assertEquals(c.type(),a.type());assertEquals(c.priority(),a.priority());
+                    assertEquals(c.chunkX(),a.chunkX());assertEquals(c.chunkZ(),a.chunkZ());
+                    assertTrue(slots.add(NaturalEntryPlan.padCode(a)));
+                    assertTrue((a.x()&15)>=2&&(a.x()&15)<=13&&(a.z()&15)>=2&&(a.z()&15)<=13);
+                }
+                options.addAll(pads);
+                for(var other:groups){
+                    var base=other.get(0);
+                    if(!NaturalEntryPlan.tooClose(base.x(),base.z(),c.x(),c.z(),distance+16))continue;
+                    for(var a:other)for(var b:options)
+                        assertFalse(NaturalEntryPlan.tooClose(a.x(),a.z(),b.x(),b.z(),distance));
+                }
+                groups.add(options);
+            }
+            // Results survive LRU eviction. A changed source cannot substitute a stored UUID.
+            var fresh=new NaturalEntryPlan(-9723L,p);
+            for(var bucket:groups){
+                var c=bucket.get(0);
+                assertEquals(fresh.settlementPads(c),plan.settlementPads(c));
+            }
+        }
+        assertTrue(winners>500&&extra>5000);
+    }
+    @Test void noExtraPadInLegacyOrEvenTicketedWilderness(){
+        var before=new NaturalEntryPlan(712,old);
+        var plan=new NaturalEntryPlan(712,policy);
+        assertThrows(IllegalArgumentException.class,()->before.settlementPads(before.region(0,0).get(0)));
+        for(int i=-2000;i<2000;i++)for(var c:plan.region(i,-1)){
+            if(!NaturalEntryPlan.wildernessTicket(c)||plan.settlementPads(c).isEmpty())continue;
+            var pad=plan.settlementPads(c).get(0);
+            for(var land:Land.values()){
+                var survey=new Survey(land,null,List.of(),null);
+                assertEquals(land==Land.CITY||land==Land.VILLAGE,belongs(plan,survey,c,pad));
+            }
+            assertThrows(IllegalArgumentException.class,()->plan.settlementPads(pad));
+            assertTrue(belongs(plan,new Survey(Land.WILD,null,List.of(),null),c,c));
+            return;
+        }
+        fail("missing wilderness ticket");
+    }
+    @Test void rejectCliffsBlockedExitsProtectedEquipmentAndPavedVillageInteriors(){
+        var open=new Tile(true,true,false,true,true);
+        var gap=new Tile(false,true,false,true,true);
+        var blocked=new Tile(true,true,false,false,false);
+        var grass=new Tile(true,true,false,false,true);
+        assertEquals(Rejection.OK,inspect(open,Land.CITY,0,0,0));
+        assertEquals(Rejection.FLOOR,inspect(gap,Land.VILLAGE,0,1,2));
+        assertEquals(Rejection.RIM,inspect(gap,Land.CITY,2,2,3));
+        assertEquals(Rejection.UTILITY,inspect(new Tile(true,true,true,true,true),Land.CITY,-2,-2,0));
+        assertEquals(Rejection.VILLAGE_FLOOR,inspect(new Tile(true,false,false,true,true),Land.VILLAGE,1,1,0));
+        assertEquals(Rejection.LANE,inspect(blocked,Land.CITY,-2,0,3));
+        assertEquals(Rejection.OK,inspect(blocked,Land.CITY,-2,0,2));
+        assertEquals(Rejection.OK,inspect(grass,Land.VILLAGE,1,-1,2));
+        assertEquals(Rejection.SPACE,inspect(grass,Land.VILLAGE,0,0,2));
+        assertEquals(Rejection.SPACE,inspect(grass,Land.WILD,0,1,2));
+    }
+    @Test void lanesBothWaysAndGrassNeverInsideDoor(){
+        for(int facing=0;facing<4;facing++){
+            assertEquals(facing%2==0,lane(0,2,facing));assertEquals(facing%2==0,lane(0,-2,facing));
+            assertEquals(facing%2==1,lane(-2,0,facing));assertEquals(facing%2==1,lane(2,0,facing));
+        }
+        assertTrue(clear(false,true,false,true));
+        assertFalse(clear(true,true,false,true));
+        assertFalse(clear(false,false,false,true));
+        assertFalse(clear(false,true,false,false));
+        assertTrue(clear(true,true,true,false));
+    }
+    @Test void previewCacheNeverSharesMutablePieceOrLeaksAcrossSessions(){
+        var cache=new VillagePreviews();
+        var original=new BoundingBox(1,2,3,4,5,6);
+        cache.nearby(-1,()->List.of(original));
+        original.move(10,0,0);
+        var hit=cache.nearby(-1,()->fail("planned twice"));
+        assertEquals(1,hit.get(0).minX());
+        hit.get(0).move(10,0,0);
+        assertEquals(1,cache.nearby(-1,()->fail("planned twice")).get(0).minX());
+        assertEquals(new VillagePreviews.Stats(2,1,1),cache.stats());
+        assertTrue(new VillagePreviews().nearby(-1,List::of).isEmpty());
+        for(int i=0;i<200;i++)cache.nearby(i,List::of);
+        assertEquals(64,cache.stats().entries());
+        assertTrue(cache.nearby(-1,List::of).isEmpty());
+    }
+    @Test void previewExceptionOrOversizeDoesNotPoisonLaterWork(){
+        var cache=new VillagePreviews();
+        assertThrows(IllegalStateException.class,()->cache.nearby(0,()->{throw new IllegalStateException();}));
+        var large=Collections.nCopies(513,new BoundingBox(1,2,3,4,5,6));
+        assertSame(large,cache.nearby(0,()->large));
+        assertEquals(0,cache.stats().entries());
+        assertTrue(cache.nearby(0,List::of).isEmpty());
+        assertTrue(cache.nearby(0,()->fail("empty plan lost")).isEmpty());
+    }
+    @Test void waitAndRetryKeepOnlyTheFinalSiteEvidence(){
+        var audit=new SettlementAudit();
+        var c=new NaturalEntryPlan(7,policy).region(0,0).get(0);
+        audit.observe(c,Land.VILLAGE);
+        audit.probes(c,new Evidence(Map.of(Rejection.WAIT,1),25,0));
+        audit.observe(c,Land.VILLAGE);
+        var a=new JsonObject();audit.annotate(a,c);assertFalse(a.has("probes"));
+        audit.probes(c,new Evidence(Map.of(Rejection.RIM,2,Rejection.OK,1),40,12));
+        var b=new JsonObject();audit.annotate(b,c);
+        var evidence=b.getAsJsonObject("probes");
+        assertEquals(12,evidence.get("hits").getAsInt());
+        assertEquals(2,evidence.getAsJsonObject("attempts").get("RIM").getAsInt());
+        assertFalse(evidence.getAsJsonObject("attempts").has("WAIT"));
+    }
     @Test void oldWorldAndNewWorldKeepTheirOwnPlans(){
         assertFalse(NaturalEntryNbt.write(old).contains("SettlementLayout"));
         assertEquals(4,policy.regionChunks());

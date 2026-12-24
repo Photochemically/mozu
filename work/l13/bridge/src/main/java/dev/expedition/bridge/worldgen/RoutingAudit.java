@@ -65,6 +65,12 @@ final class RoutingAudit {
         row.addProperty("x",c.x());row.addProperty("z",c.z());
         row.addProperty("door",c.type().name());
         var options=plan.surfaceOptions(c);
+        var pads=plan.policy().settlements()?plan.settlementPads(c):List.<NaturalEntryPlan.Candidate>of();
+        if(plan.policy().settlements()){
+            var codes=new JsonArray();
+            for(var pad:pads)codes.add(NaturalEntryPlan.padCode(pad));
+            row.add("pads",codes);
+        }
         row.addProperty("spaced",!options.isEmpty());
         row.addProperty("alternates",Math.max(0,options.size()-1));
         var type=c.type();
@@ -79,7 +85,8 @@ final class RoutingAudit {
             var at=record.entrance();
             boolean match=record.id().equals(c.id()) && record.door()==type && c.dimension().equals(at.dimension())
                     && record.tier()==tier && c.contentSeed()==record.seed()
-                    && options.stream().anyMatch(o->o.x()==at.x()&&o.z()==at.z());
+                    && (options.stream().anyMatch(o->o.x()==at.x()&&o.z()==at.z())
+                        ||pads.stream().anyMatch(o->o.x()==at.x()&&o.z()==at.z()));
             if(record.selection()!=null){
                 var choice=record.selection();
                 match&=type.kind!=PortalKind.GOLD && choice.tier()==row.get("predictedTier").getAsInt()
@@ -115,7 +122,12 @@ final class RoutingAudit {
         var plan=new NaturalEntryPlan(level.getSeed(),pinned==null?requested:pinned);
         out.add("policy",new Gson().toJsonTree(plan.policy()));
         if(!plan.policy().settlements())out.getAsJsonObject("policy").remove("settlements");
-        if(pair.settlements())out.add("settlements",districts.snapshot());
+        if(pair.settlements()){
+            var area=districts.snapshot();
+            var previews=TowerRouting.previews(level.getServer());
+            if(previews!=null)area.add("villagePreviews",new Gson().toJsonTree(previews.stats()));
+            out.add("settlements",area);
+        }
         var samples=new JsonArray();
         var registry=level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         for(int x=center.x-RADIUS;x<=center.x+RADIUS;x++)for(int z=center.z-RADIUS;z<=center.z+RADIUS;z++){

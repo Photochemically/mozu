@@ -1,10 +1,10 @@
 # 下一任务 · 职业房、整墓与裂隙合测，兼顾七图复查
 
-[本轮分流小测已收尾](PROGRESS.md#field-recovery-20261224)。隔离实例仍为[上一批](work/l13/audit/residents-build.json)。[聚落选址桥接](work/l13/audit/settlement-build.json)包含[职业房与裂隙修复](work/l13/audit/field-rift-build.json)，仅离线验证。保持游戏关闭，等用户安排再安装合测。保留 A2、B 和七图旧世界、测试包及开发标记，不动既有失败记录，正式目录和自然入口开关仍关。
+[本轮分流小测已收尾](PROGRESS.md#field-recovery-20261224)。隔离实例仍为[上一批](work/l13/audit/residents-build.json)。[聚落选址校准版桥接](work/l13/audit/settlement-calibration-build.json)包含[职业房与裂隙修复](work/l13/audit/field-rift-build.json)，仅离线验证。保持游戏关闭，等用户安排再安装合测。保留 A2、B 和七图旧世界、测试包及开发标记，不动既有失败记录，正式目录和自然入口开关仍关。
 
 1. [复测步骤](work/l13/FIELD_ROUTE.md#recheck-field)优先用新址的一级营地和电工修道院，核对本体居民、职业房、工位、两只木箱、交易与重载。补同种子二级过滤对照。旧自然修道院失败门不能作新样本。
 2. 二级酒馆换种子看完整墓地、预算与食物展示框。沿途验[裂隙、进度和粒子](work/l13/FOLLOW_UP.md#door-visuals)。酒馆皮匠成交补货及重载已有记录，无需重做。无实物或未达到条件时保留报告，不以空样本签收。
-3. 按[新版聚落对照](work/l13/SETTLEMENTS.md#sampling)用新建同种子世界复查废弃村道压田、农夫缺失或被困、换址后工作站和城市退让。统计城市、村庄和野外实际门数及重载变化。保留原 A2、B，不升级标记。正式分流未开启。
+3. 按[新版聚落对照](work/l13/SETTLEMENTS.md#sampling)用新建同种子世界复查废弃村道压田、农夫缺失或被困、换址后工作站和城市退让。新生成 `layout.json`，用[分区统计](work/l13/SETTLEMENTS.md#calibration)核对原位与扩展落点、两侧通行和旧门重载。分别取城区、村庄和大片野外新窗口，记录实际门数、野外抽签后地形拒绝、缓存命中与区块生成耗时。保留原 A2、B，不升级标记。正式分流未开启。
 
 ## 下一开发项
 

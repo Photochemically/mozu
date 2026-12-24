@@ -2,7 +2,7 @@
 // Read-only paired reports. No extrapolation from possible starts and no claim of runtime acceptance.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {parse}=require('./field-check.cjs');
-const {inspect,compare}=require('./routing-pair.cjs');
+const {inspect,compare,extended}=require('./routing-pair.cjs');
 const {site}=require('./village-farm.cjs');
 const farm='born_in_chaos_v1:farm',int=Number.isSafeInteger;
 const key=r=>r.x+','+r.z;
@@ -42,15 +42,91 @@ function evidence(run,routed){
     }
   }
 }
+// One observation per deterministic slot. Never multiply outcomes across overlapping exports.
+// Unknown histories and pending chunks stay visible and never count as failed terrain.
+function remember(seen,next){
+  const prev=seen.get(next.id);
+  if(prev){
+    for(const k of ['x','z','door','wildTicket','spaced','alternates','pads','predictedTier','predictedMap','job'])
+      assert.deepEqual(prev[k],next[k],'同一候选的预排变化');
+    if(prev.attempted){
+      if(!next.attempted)return;
+      for(const k of ['matches','placedX','placedY','placedZ'])assert.equal(prev[k],next[k],'重复记录落点冲突');
+      if(prev.land&&next.land)assert.equal(prev.land,next.land,'落门区域变化');
+      if(prev.decision!=='UNOBSERVED'&&next.decision!=='UNOBSERVED'){
+        assert.equal(prev.decision,next.decision,'终态冲突');
+        assert.deepEqual(prev.probes,next.probes,'终态选址证据变化');
+      }
+      if(prev.decision!=='UNOBSERVED'||next.decision==='UNOBSERVED'&&prev.land)return;
+    }
+  }
+  seen.set(next.id,next);
+}
+function distribution(seen,chunks){
+  const table={},chosen=[],decisions={},shift={base:0,axial:0,extended:0};
+  const add=(o,k,n=1)=>{o[k]=(o[k]||0)+n};
+  let reads=0,hits=0,open=0,unexplained=0,placedUnknown=0,spaced=0;
+  for(const s of seen.values()){
+    const land=s.land??'UNKNOWN';
+    const row=table[land]??={slots:0,spaced:0,open:0,placed:0,byDecision:{},probes:{},tested:0};
+    row.slots++;
+    if(s.spaced){spaced++;row.spaced++;}
+    if(!s.attempted){row.open++;open++;}
+    if(s.attempted&&!s.matches&&s.decision==='UNOBSERVED')unexplained++;
+    add(decisions,s.decision);add(row.byDecision,s.decision);
+    if(s.probes){
+      reads+=s.probes.reads;hits+=s.probes.hits;
+      for(const [why,n] of Object.entries(s.probes.attempts)){add(row.probes,why,n);row.tested+=n;}
+    }
+    if(!s.matches)continue;
+    for(const p of chosen)assert.ok(Math.hypot(s.placedX-p.placedX,s.placedZ-p.placedZ)>=48,'相邻窗口的门过近');
+    chosen.push(s);
+    if(land==='UNKNOWN')placedUnknown++;
+    row.placed++;
+    add(shift,extended(s)?'extended':s.placedX===s.x&&s.placedZ===s.z?'base':'axial');
+  }
+  const placed=chosen.length;
+  return {freshChunks:chunks.size,slots:seen.size,spaced,open,unexplained,placed,placedUnknown,decisions,table,shift,
+    fieldChecks:{columnsRead:reads,reused:hits},doorsPerThousandFreshChunks:chunks.size?1000*placed/chunks.size:null,
+    observedSettlementShare:placed&&!placedUnknown?((table.CITY?.placed||0)+(table.VILLAGE?.placed||0))/placed:null};
+}
+// Deduplicated, routed-only field observation. This can also read historical v1 exports.
+// Does not replace the paired farm, career, structure and restart checks below.
+function field(reports){
+  assert.ok(reports.length);
+  const seen=new Map(),chunks=new Map(),sessions=new Map();
+  let cohort;
+  for(const report of reports){
+    const {q,chunks:window}=inspect(report,'routed');
+    const id=[q.pair,q.seedGroup,q.settlements?.version??1,q.settlements?.padRadius??0];
+    cohort??=id;assert.deepEqual(id,cohort,'混用布局或世界');
+    const stats=q.settlements?.villagePreviews;
+    if(stats){
+      const old=sessions.get(q.session);
+      if(!old||old.hits+old.misses<stats.hits+stats.misses)sessions.set(q.session,stats);
+    }
+    for(const [k,c] of window)if(c.fresh){
+      const list=c.slots.map(s=>s.id);
+      if(chunks.has(k))assert.deepEqual(chunks.get(k),list,'同一区块的候选缺失');
+      chunks.set(k,list);
+      for(const s of c.slots)remember(seen,s);
+    }
+  }
+  const totals=[...sessions.values()].reduce((sum,v)=>({hits:sum.hits+v.hits,misses:sum.misses+v.misses}),{hits:0,misses:0});
+  return {layout:cohort[2],padRadius:cohort[3],reports:reports.length,...distribution(seen,chunks),
+    previewSessions:sessions.size,villagePreviewTotals:sessions.size?totals:null,runtimeAcceptancePassed:false};
+}
 function summarize(groups){
   assert.ok(groups.length);
   const seen=new Map(),chunks=new Set(),preserved=new Set(),buffers=new Set(),moves=new Map();
   const changed=new Set(),pending=new Set(),farms=new Set(),after=new Set(),village=new Set();
-  let pair,seedGroup;
+  let pair,seedGroup,layout;
   for(const [control,routed,reload] of groups){
     const a=inspect(control,'control'),b=inspect(routed,'routed'),z=reload&&inspect(reload,'routed');
     compare(control,routed,reload);
     pair??=b.q.pair;seedGroup??=b.q.seedGroup;
+    layout??=b.q.settlements?.padRadius??0;
+    assert.equal(b.q.settlements?.padRadius??0,layout,'混用选址版本');
     assert.equal(b.q.pair,pair,'混用双世界');assert.equal(b.q.seedGroup,seedGroup);
     evidence(a,false);evidence(b,true);if(z)evidence(z,true);
     const s=b.q.settlements;
@@ -94,32 +170,18 @@ function summarize(groups){
           after.add(k);
         }
       }
-      for(const proposal of c.slots){
-        const prev=seen.get(proposal.id);
-        if(prev){
-          for(const p of ['x','z','door','wildTicket','spaced'])assert.equal(prev[p],proposal[p]);
-          if(prev.attempted&&proposal.attempted){
-            for(const p of ['matches','placedX','placedY','placedZ'])assert.equal(prev[p],proposal[p]);
-            if(prev.land||!proposal.land)continue;
-          }
-          if(prev.attempted&&!proposal.attempted)continue;
-        }
-        seen.set(proposal.id,proposal);
-      }
+      for(const proposal of c.slots)remember(seen,proposal);
     }
   }
-  const byLand={},decisions={},actual={CITY:0,VILLAGE:0,WILD:0,UNKNOWN:0},doors=[];
-  let open=0;
-  for(const s of seen.values()){
-    const label=s.land??'UNKNOWN';
-    if(!s.attempted)open++;
-    byLand[label]=(byLand[label]||0)+1;
-    decisions[s.decision]=(decisions[s.decision]||0)+1;
-    if(!s.matches)continue;
-    for(const p of doors)assert.ok(Math.hypot(s.placedX-p.x,s.placedZ-p.z)>=48,'相邻窗口的门过近');
-    doors.push({x:s.placedX,y:s.placedY,z:s.placedZ,kind:s.door,land:label});
-    actual[label]++;
+  const sample=distribution(seen,chunks);
+  const {decisions,open}=sample,byLand={},actual={CITY:0,VILLAGE:0,WILD:0,UNKNOWN:0},doors=[];
+  for(const [land,row] of Object.entries(sample.table))byLand[land]=row.slots;
+  for(const s of seen.values())if(s.matches){
+    const land=s.land??'UNKNOWN';
+    doors.push({x:s.placedX,y:s.placedY,z:s.placedZ,kind:s.door,land});
+    actual[land]++;
   }
+  if(sample.unexplained)pending.add('缺少已消费候选的拒绝原因');
   if(!chunks.size)pending.add('缺少双方同址新区块');
   if(!village.size)pending.add('缺少保留的村庄起点');
   if(!farms.size||after.size<farms.size)pending.add('缺少农场或重载');
@@ -130,12 +192,17 @@ function summarize(groups){
   return {runtimeAcceptancePassed:false,pairedFreshChunks:chunks.size,protected:preserved.size,buffered:buffers.size,
     villageStarts:village.size,farms:farms.size,reloadedFarms:after.size,conflicts:[...moves.values()],
     slots:seen.size,byLand,decisions,open,actual,doors,
-    observedSettlementShare:doors.length&&!actual.UNKNOWN?(actual.VILLAGE+actual.CITY)/doors.length:null,
+    sample,observedSettlementShare:sample.observedSettlementShare,
     changed:[...changed],pending:[...pending]};
 }
-module.exports={summarize};
+module.exports={summarize,field};
 if(require.main===module){
   const paths=process.argv.slice(2);
+  if(paths[0]==='--field'){
+    const report=field(paths.slice(1).map(p=>parse(fs.readFileSync(p,'utf8'))));
+    console.log(JSON.stringify(report,null,2));
+    return;
+  }
   const step=paths[0]==='--reload'?3:2;
   if(step===3)paths.shift();
   assert.ok(paths.length&&paths.length%step===0,'settlement.cjs [--reload] A.json B.json [B-reload.json] ...');

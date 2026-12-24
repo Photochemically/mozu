@@ -2,7 +2,7 @@
 
 ## 主世界城市、村庄与自然门选址
 
-2026-12-24 [城市与村庄避让、聚落优先落门](work/l12/README.md#settlement-entries)已完成首轮实现与离线验证。下一步用[同种子新世界](work/l13/SETTLEMENTS.md#sampling)核对实际保护范围、农夫生产与分区落门比例。最高层楼顶专属门独立验收。
+2026-12-24 [城市与村庄避让、聚落优先落门](work/l12/README.md#settlement-entries)已完成[首轮实地形回放](work/l13/SETTLEMENTS.md#calibration)。下一步用[同种子新世界](work/l13/SETTLEMENTS.md#sampling)核对实际保护范围、农夫生产与分区落门比例。最高层楼顶专属门独立验收。
 
 三维度日常遇敌以各自原版体验为目标。结合[自然刷怪样本](work/l13/DIMENSION_SPAWN_OBSERVATION.md#field-20261212)和[候选表审查](work/l13/NETHER_END_SPAWN_REVIEW.md)再调数值。[下界与末地外岛入口](work/l13/FORMAL_TIERS.md)已有权重规则和四态贴图。2026-12-12 [固定验收门往返及旧档重载](work/l13/CROSS_DIMENSION_ENTRIES.md#field-20261212)完成单人验证。[专属门](work/l13/CROSS_DIMENSION_ENTRIES.md#exclusive-doors)已经完成首批静态开发，另验自然队列、危险地形和多人。
 
