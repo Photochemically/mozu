@@ -1,8 +1,6 @@
 # 开发交接入口
 
-2026-12-24 [野外短距选址、村道与农夫到岗保护](PROGRESS.md#wild-access-20261224)已离线验证。野外定向窗口仅作功能复核，不并入密度样本。新对照按[第二版隔离流程](work/l13/SETTLEMENTS.md#sampling)，不覆盖旧世界、旧标记或已锁定的门位布局。
-
-2026-12-24 [分流小测与离线修复](PROGRESS.md#field-recovery-20261224)已收尾。隔离实例仍是旧桥接。下次按[合测清单](work/l13/FIELD_ROUTE.md#recheck-field)用新址验职业房、完整墓地与裂隙，保留两扇失败门。不重测已通过的酒馆贸易。正式目录和自然入口保持关闭。
+2026-12-26 [A3/B2 实测与修复](PROGRESS.md#ab-field-20261226)已收尾。职业房、完整墓地与展示框已有重载样本。驻军、返回门显示和野外落点已做离线修复，未安装。下次按[接力清单](NEXT_TASK.md)合并复查。正式目录与自然入口保持关闭。
 
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。
 

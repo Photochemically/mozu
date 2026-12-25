@@ -75,12 +75,18 @@ test('ticketed wilderness shift must be in the short prefix, unique and from the
   assert.throws(()=>targets(layout,b),/目标清单变化/);
   const old=calibrated()[1];
   assert.throws(()=>field([b,old]),/混用布局/);
+  const earlier=structuredClone(b);
   q(z).settlements.wildLimit=5;assert.throws(()=>inspect(z,'routed'),/wild_limits/);
   slot(b).placedX=-13;slot(b).placedZ=5;
   assert.throws(()=>inspect(b,'routed'),/pad_site/);
   slot(b).pads=[0x75,0x95,0x73,0x77,0x97];
   slot(b).placedX=-7;slot(b).placedZ=7;
   assert.throws(()=>inspect(b,'routed'),/pad_site/);
+  const more=structuredClone(b);
+  Object.assign(q(more).settlements,{wildRadius:8,wildLimit:32});
+  slot(more).probes.attempts={FLOOR:5+slot(more).alternates,OK:1};
+  assert.doesNotThrow(()=>inspect(more,'routed'));
+  assert.throws(()=>field([earlier,more]),/混用布局/);
   slot(b).pads=[0x95,0x75];assert.throws(()=>inspect(b,'routed'),/pad_tie_order/);
 });
 test('ticket winners with no valid ground have to exhaust the short list only',()=>{
@@ -227,7 +233,7 @@ test('the Java settlement scout includes independent rural rolls and nearby pote
       assert.ok(Math.max(Math.abs(w.centerX-other.centerX),Math.abs(w.centerZ-other.centerZ))>=36);
     for(const target of w.ticketTargets){
       const s=w.slots.find(p=>p.id===target.id);
-      assert.ok(s.wildTicket&&s.spaced&&target.shortPads.length<=4);
+      assert.ok(s.wildTicket&&s.spaced&&target.shortPads.length<=32);
       assert.deepEqual(require('./settlement-replay.cjs').nearby({legacy:[((s.x&15)<<4)|(s.z&15)],pads:s.pads}),target.shortPads);
     }
   }

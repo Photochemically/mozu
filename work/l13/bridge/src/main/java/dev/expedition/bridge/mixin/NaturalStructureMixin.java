@@ -17,6 +17,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value=ChunkGenerator.class,remap=false)
 public abstract class NaturalStructureMixin {
+    // ChunkEvent.Load.isNewChunk reports promotion to FULL, not when structures were chosen.
+    @Inject(method={"createStructures","m_255037_"},at=@At("HEAD"),require=1,allow=1,remap=false)
+    private void expedition$structurePass(RegistryAccess registries,ChunkGeneratorStructureState state,
+            StructureManager manager,ChunkAccess chunk,StructureTemplateManager templates,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci){
+        if(TowerRouting.active()&&chunk.getAllStarts().isEmpty())
+            TowerRouting.structurePass(expedition$generationLevel(manager),chunk.getPos());
+    }
+
     // Official development name and exact SRG production name; require one matching target, not two.
     @Inject(method={"tryGenerateStructure","m_223104_"},at=@At("HEAD"),cancellable=true,require=1,allow=1,remap=false)
     private void expedition$replaceNaturalStarts(StructureSet.StructureSelectionEntry entry,StructureManager manager,

@@ -110,6 +110,11 @@ public final class TowerRouting {
         if(active!=session.trial() || active.expired())return null;
         return session.audit();
     }
+    public static void structurePass(ServerLevel level,ChunkPos pos){
+        if(level==null||level.dimension()!=Level.OVERWORLD)return;
+        var trial=audit(level.getServer());
+        if(trial!=null)trial.generating(pos.toLong());
+    }
     public static boolean paired(MinecraftServer server){
         var s=sessions.get(server);
         return s!=null && s.audit()!=null;

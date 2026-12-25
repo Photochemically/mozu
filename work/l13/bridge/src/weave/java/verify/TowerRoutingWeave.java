@@ -61,7 +61,7 @@ final class TowerRoutingWeave {
         }
         if(intercepted!=2)throw new AssertionError("Expected primary and fallback village draws, got "+intercepted);
         var target=named?"tryGenerateStructure":"m_223104_";
-        int links=0,sites=0,delayed=0,consumed=0,shift=0,fit=0;
+        int links=0,sites=0,delayed=0,consumed=0,shift=0,fit=0,passes=0,records=0;
         for(var m:generator.methods) {
             boolean hook=m.name.endsWith("expedition$routeTower");
             if(m.name.equals(target)||hook)new Analyzer<BasicValue>(new BasicVerifier()).analyze(generator.name,m);
@@ -70,6 +70,12 @@ final class TowerRoutingWeave {
                 var i=m.instructions.get(p);
                 if(i.getOpcode()==Opcodes.IRETURN && route>=0 && store<0)cancel=p;
                 if(!(i instanceof MethodInsnNode call))continue;
+                if(call.name.endsWith("expedition$structurePass")){
+                    if(!m.name.equals(named?"createStructures":"m_255037_"))throw new AssertionError("Wrong structure capture");
+                    passes++;
+                }
+                if(m.name.endsWith("expedition$structurePass")&&call.owner.endsWith("/TowerRouting")
+                        &&call.name.equals("structurePass"))records++;
                 if(call.name.endsWith("expedition$siteFarm")){shift++;adjust=p;}
                 if(m.name.endsWith("expedition$siteFarm")&&call.owner.endsWith("/FarmSeparation")&&call.name.equals("fit"))fit++;
                 if(call.name.endsWith("expedition$routeTower")) {
@@ -99,6 +105,7 @@ final class TowerRoutingWeave {
             if(m.name.equals(target) && !(0<=head && head<generate && generate<adjust && adjust<valid && valid<route && route<cancel && cancel<store))
                 throw new AssertionError("Missing cancellable hook after validity and before storing start");
         }
+        if(passes!=1||records!=1)throw new AssertionError("Missing structure pass evidence");
         if(shift!=1||fit!=1)throw new AssertionError("C1 relocation not anchored to generated start");
         System.out.println("Verified "+(named?"named":"SRG")+" C1 relocation between generation and validation");
         if(delayed!=1 || consumed!=1)throw new AssertionError("WDA routing order or valid draw changed");

@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import dev.expedition.bridge.domain.InteriorRoom;
 
-/** Bounded flood on the same level as a reviewed anchor. Never search through a solid wall. */
+/** Only filtered template entities need a ground projection. Flood on the resolved level only. */
 final class FieldPositions {
     private static final Direction[] DIRECTIONS={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
     private static final class Wing {
@@ -25,6 +25,7 @@ final class FieldPositions {
             if(seen.add(p)&&(room==null||LargeEncounterSites.roomSpace(room,p)))queue.add(p);
         }
     }
+    private final boolean residentSeeds;
     private final List<Wing> wings=new ArrayList<>();
     private final List<BlockPos> accepted=new ArrayList<>();
     private int maxPerWing;
@@ -36,13 +37,14 @@ final class FieldPositions {
     }
     FieldPositions(List<LargeEncounterSites.Sector> groups,List<BlockPos> residents,int count,PlagueLayout asylum){
         target=count;
+        residentSeeds=asylum==null && groups.isEmpty();
         for(var group:groups){
             var owner=asylum==null?null:asylum.rooms().stream().skip(1)
                     .filter(room->group.feet().stream().allMatch(p->LargeEncounterSites.roomSpace(room,p)))
                     .findFirst().orElseThrow();
             wings.add(new Wing(group.feet(),owner));
         }
-        if(asylum==null&&groups.isEmpty())for(var p:residents.stream().distinct().sorted().limit(32).toList()){
+        if(residentSeeds)for(var p:residents.stream().distinct().sorted().limit(32).toList()){
             // The original villager itself may have stood on a path block with fractional footing.
             var origins=new ArrayList<BlockPos>();origins.add(p);
             for(var d:DIRECTIONS)origins.add(p.relative(d));
@@ -51,6 +53,17 @@ final class FieldPositions {
         maxPerWing=wings.isEmpty()?0:Math.min(24,Math.max(4,(count+wings.size()-1)/wings.size()+4));
     }
     boolean step(long started,long nanos,Predicate<BlockPos> clear){
+        return step(started,nanos,clear,p->false);
+    }
+    // Some WDA entities settle up to two blocks after being spawned. A filtered
+    // entity never ticks, so follow its air column, stopping at the first obstacle.
+    // The resulting feet still require the full safety and ownership check.
+    static BlockPos settle(BlockPos start,Predicate<BlockPos> air){
+        var p=start;
+        for(int i=0;i<2 && air.test(p.below());i++)p=p.below();
+        return p;
+    }
+    boolean step(long started,long nanos,Predicate<BlockPos> clear,Predicate<BlockPos> air){
         int remaining=96;
         while(remaining-->0 && !wings.isEmpty()){
             Wing selected=null;
@@ -67,7 +80,8 @@ final class FieldPositions {
                 }
                 return finish();
             }
-            var p=selected.queue.remove();
+            var candidate=selected.queue.remove();
+            var p=residentSeeds && selected.roots.contains(candidate)?settle(candidate,air):candidate;
             if(safe.computeIfAbsent(p,clear::test)){
                 if(selected.room!=null)selected.visited.add(p);
                 if(accepted.stream().noneMatch(q->p.distSqr(q)<9)){

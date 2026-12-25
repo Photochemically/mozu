@@ -109,12 +109,12 @@ class SettlementTest {
             var pads=plan.settlementPads(c);
             var near=pads.stream().filter(a->{
                 int x=c.x()-a.x(),z=c.z()-a.z();
-                return x*x+z*z<=16;
-            }).limit(4).toList();
+                return x*x+z*z<=64;
+            }).limit(32).toList();
             assertEquals(near,shortList);
             for(var p:pads)assertEquals(near.contains(p),belongs(plan,wild,c,p));
             if(!shortList.isEmpty())hits++;
-            if(shortList.size()==4)full++;
+            if(shortList.size()==32)full++;
         }
         assertTrue(hits>5&&full>0);
     }
@@ -385,5 +385,20 @@ class SettlementTest {
         System.out.println("Settlement model raw="+raw+" spaced="+spaced+" cities="+city+" villages="+towns+" wilderness="+wild);
         assertTrue(wild>0&&wild*9<towns+city);
         assertTrue(types.size()>=3);
+    }
+
+    @Test void b2CherryCandidatesKeepTheirOriginalDrawAndCanReachTheSafePads(){
+        var plan=new NaturalEntryPlan(-9303127,policy);
+        for(int[] row:List.of(new int[]{4364,4954,29,4357,4953},new int[]{5050,4072,24,5047,4076})){
+            var c=plan.chunk(row[0]>>4,row[1]>>4).stream().filter(v->v.x()==row[0]&&v.z()==row[1]).findFirst().orElseThrow();
+            assertEquals(NaturalEntryPlan.Type.CHERRY,c.type());
+            var pads=plan.wildernessPads(c);
+            assertEquals(32,pads.size());
+            var p=pads.get(row[2]-1);
+            assertEquals(row[3],p.x());assertEquals(row[4],p.z());
+            assertEquals(c.id(),p.id());assertEquals(c.contentSeed(),p.contentSeed());
+            assertEquals(c.facing(),p.facing());assertEquals(c.type(),p.type());
+            assertEquals(c.chunkX(),p.chunkX());assertEquals(c.chunkZ(),p.chunkZ());
+        }
     }
 }

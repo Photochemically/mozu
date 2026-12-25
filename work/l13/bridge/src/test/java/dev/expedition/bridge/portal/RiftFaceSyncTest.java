@@ -47,4 +47,20 @@ class RiftFaceSyncTest {
         assertEquals(List.of(-65,-64),selected);
         assertFalse(index.nearby("c",-64,0,49));
     }
+
+    @Test void exitNeedsExactPhysicalBlockAndKeepsSourceArtwork(){
+        var pos=new BlockPos(1,70,-2);
+        var exit=new Face(pos,Type.UNSTABLE,false,1573);
+        assertTrue(exit.matches(Type.CHERRY.block,1573));
+        assertFalse(exit.matches(Type.UNSTABLE.block,1572));
+        assertFalse(new Face(pos,Type.UNSTABLE,false).matches(Type.CHERRY.block,1573));
+        var view=new View(ResourceLocation.parse("dimdoors:dungeon"),List.of(exit,new Face(pos.above(),Type.GOLD,false,0)));
+        var buf=new FriendlyByteBuf(Unpooled.buffer());
+        try{
+            view.encode(buf);
+            assertEquals(view,View.decode(buf));
+            assertFalse(buf.isReadable());
+        }finally{buf.release();}
+        assertThrows(IllegalArgumentException.class,()->new Face(pos,Type.GOLD,true,10));
+    }
 }

@@ -181,3 +181,16 @@ test('report missing physical blocks separately from conditions that merit inves
     assert.throws(()=>site(row,'routed',100));
   }
 });
+
+test('farm-specific removal evidence remains distinct from a current sighting',()=>{
+  const [,b]=fixture(),row=farm(b),id=farmer(b).id;
+  row.farmers=[];
+  row.farmerEvents=[{id,time:b.gameTime,event:'UNLOADED_TO_CHUNK',x:1,y:2,z:3}];
+  const read=()=>site(row,'routed',b.gameTime);
+  assert.ok(read().pending.some(s=>s.includes('未见带来源')));
+  assert.ok(read().hints.some(s=>s.includes('UNLOADED_TO_CHUNK')));
+  row.farmerEvents[0].event='KILLED';
+  assert.ok(read().hints.some(s=>s.includes('KILLED')));
+  row.farmerEvents[0].time++;
+  assert.throws(read,/离场记录异常/);
+});

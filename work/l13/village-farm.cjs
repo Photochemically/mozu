@@ -49,7 +49,7 @@ function villages(a,b,again){
   if(again)housing(again);
   for(const [k,l] of a.chunks){
     const r=b.chunks.get(k);
-    if(!l.fresh||!r?.fresh)continue;
+    if(!l.fresh||!r?.fresh||l.startsThisSession===false||r.startsThisSession===false)continue;
     for(const v of l.villages??[]){
       const dest=r.villages?.find(x=>x.id===v.id);
       if(!dest)continue;
@@ -148,6 +148,20 @@ function site(row,side,time){
     }
     result.access=row.access;
   }
+  if(row.farmerEvents!==undefined){
+    const events=row.farmerEvents;
+    assert.ok(Array.isArray(events)&&events.length<=8);
+    for(const e of events){
+      uuid(e.id);nat(e.time);pos([e.x,e.y,e.z]);
+      assert.ok(e.time<=time&&['TICK','LEFT','KILLED','DISCARDED','UNLOADED_TO_CHUNK','UNLOADED_WITH_PLAYER',
+        'CHANGED_DIMENSION'].includes(e.event),'农夫离场记录异常');
+    }
+    result.farmerEvents=events;
+    if(!f){
+      const last=events.at(-1);
+      hints.push(last?'本次会话最后记录 '+last.event+' @ '+[last.x,last.y,last.z].join(','):'本次会话未记到原农夫活动');
+    }
+  }
   if(!f){pending.push('范围内未见带来源的农夫');return result;}
   uuid(f.id);pos(f.position);
   if('firstAccess' in f){
@@ -234,7 +248,7 @@ function verify(control,routed,activity,reload,mode='both'){
   out.farms=[];
   for(const [k,l] of a.chunks){
     const r=b.chunks.get(k);
-    if(!l.fresh||!r?.fresh||!a.observed.get(k)?.has(farm)||!b.observed.get(k)?.has(farm))continue;
+    if(!l.fresh||!r?.fresh||l.startsThisSession===false||r.startsThisSession===false||!a.observed.get(k)?.has(farm)||!b.observed.get(k)?.has(farm))continue;
     const one=cell=>{
       if(!cell)return;
       assert.ok(cell.starts.includes(farm)&&cell.farms?.length===1,'缺少原小农场拼图或重复写入');

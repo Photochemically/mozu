@@ -47,7 +47,8 @@ public final class ManagedEntrancePlacement {
             rift.setDestination(new ManagedEntranceTarget(portal.id()));rift.register();rift.setChanged();
             if(!ManagedBlockWrites.setEntranceBlock(level,portal,pos.above(),lower.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),18))
                 throw new IllegalStateException("Entrance upper half placement failed");
-            level.blockUpdated(pos,block);level.blockUpdated(pos.above(),block);return portal;
+            level.blockUpdated(pos,block);level.blockUpdated(pos.above(),block);
+            RiftFaceSync.placed(level,pos);return portal;
         } catch(IOException|RuntimeException failure) {
             portal.quarantine(failure.toString());data.setDirty();
             try{PortalCheckpoint.write(level.getServer(),data);}catch(IOException save){failure.addSuppressed(save);}

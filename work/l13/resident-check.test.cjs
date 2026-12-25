@@ -25,6 +25,8 @@ function fixture(name=pub,tier=1){
   const build={portal,structure,seed,runId,field,residents:trace,state:'READY',portalPhaseAtFinish:'READY',
     plannedPieceCount:7,buildingBounds:{minX:10,minY:64,minZ:12,maxX:39,maxY:98,maxZ:40},
     reportSchema:1,runtimeAcceptancePassed:false,reservedBounds:{minX:0,minY:0,minZ:0,maxX:95,maxY:160,maxZ:95}};
+  if(tier===2)build.encounterBudget={siteSource:'grass_v1',fieldProbes:48,positions:4,retainedHostiles:0,
+    plannedMembers:2,placedMembers:2,unplacedMembers:0,budget:10,usedPoints:3,deducted:0};
   const site=body?{kind:'JOB',at:station,block,status:'OCCUPIED',free:0,capacity:1,poi:'minecraft:fisherman'}:
     {kind:'UTILITY',at:station,block,status:'PRESENT'};
   const villager={id,status:'SEEN',position:spawn,baby:false,noAi:false,home:'NONE',potential:'NONE',
@@ -151,5 +153,20 @@ test('tier controls require independent pockets in one session and translation-i
     two.plannedPieceCount++;
     assert.ok(pair(one,a,two,b).pending.length);
     b.ledgerLoadId=randomUUID();assert.throws(()=>pair(one,a,two,b));
+  }
+});
+
+test('filtering passes independently of the B2 zero-site failure and a placement veto',()=>{
+  for(const name of [camp,abbey,pub]){
+    const [b,a]=fixture(name,2);
+    Object.assign(b.encounterBudget,{positions:0,plannedMembers:0,placedMembers:0,usedPoints:0});
+    assert.equal(inspect(b,a).filtered,3);
+    assert.deepEqual(inspect(b,a).pending,['驻军未找到安全站位']);
+    b.encounterBudget.positions=2;
+    assert.deepEqual(inspect(b,a).pending,['已有站位但无新增驻军']);
+    b.encounterBudget.placedMembers=2;
+    assert.throws(()=>inspect(b,a),/驻军统计矛盾/);
+    delete b.encounterBudget;
+    assert.deepEqual(inspect(b,a).pending,['缺少二级驻军落位记录']);
   }
 });

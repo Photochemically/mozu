@@ -142,7 +142,7 @@ function rolls(seed,keys,panel=0){
 }
 function nearby(r){
   const center=r.legacy[0];
-  return r.pads.filter(p=>((p>>4)-(center>>4))**2+((p&15)-(center&15))**2<=16).slice(0,4);
+  return r.pads.filter(p=>((p>>4)-(center>>4))**2+((p&15)-(center&15))**2<=64).slice(0,32);
 }
 // Counterfactual only. Probe the original and axial spots for open ground to estimate
 // how much terrain could survive independently of the ticket. Never award a new draw.

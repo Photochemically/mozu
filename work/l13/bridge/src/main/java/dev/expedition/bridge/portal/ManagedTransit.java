@@ -85,6 +85,7 @@ public final class ManagedTransit {
         if(world==null || !SafeLanding.safe(player,world,new BlockPos(landing.x(),landing.y(),landing.z())))return false;
         var data=ExpeditionSavedData.get(player.server);op.bindLanding(landing);data.setDirty();PortalCheckpoint.write(player.server,data);
         player.getPersistentData().putUUID(TravelEvents.PLAYER_MARKER,op.id());
+        RiftFaceSync.approaching(player,world,landing);
         player.stopRiding();player.teleportTo(world,landing.x()+0.5,landing.y(),landing.z()+0.5,yaw,pitch);
         if(!atLanding(player,op))return false;
         // Only managed arrivals use the one-tick guard. Native living-space travel keeps its own cooldown.

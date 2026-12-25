@@ -125,6 +125,20 @@ function inspect(build,a){
   }else{
     assert.equal(out.original,0,'敌对等级保留了模板村民');
     if(!t.filtered)out.pending.push('未抽中可验证过滤的模板村民');
+    // The absence of villagers says nothing about the replacement squad.
+    const b=build.encounterBudget;
+    if(b?.siteSource==='grass_v1'){
+      for(const k of ['fieldProbes','positions','retainedHostiles','plannedMembers','placedMembers',
+          'unplacedMembers','budget','usedPoints','deducted'])nat(b[k]);
+      assert.ok(b.fieldProbes<=4096&&b.positions<=b.fieldProbes&&b.plannedMembers<=b.positions
+        &&b.placedMembers+b.unplacedMembers===b.plannedMembers&&b.deducted<=b.usedPoints
+        &&b.usedPoints<=b.budget&&b.usedPoints-b.deducted>=b.placedMembers,'驻军统计矛盾');
+      out.garrison={probed:b.fieldProbes,available:b.positions,retained:b.retainedHostiles,
+        placed:b.placedMembers,used:b.usedPoints,budget:b.budget};
+      if(b.deducted<b.budget&&!b.placedMembers)
+        out.pending.push(!b.positions?'驻军未找到安全站位':'已有站位但无新增驻军');
+      if(b.unplacedMembers)out.pending.push('计划驻军未全部落位');
+    }else if(t.tier===2)out.pending.push('缺少二级驻军落位记录');
   }
   if(!t.sites.length)out.pending.push('缺少原建筑设施');
   out.workstations=o.residents.sites.filter(s=>s.kind==='JOB'||s.kind==='UTILITY');
@@ -198,7 +212,7 @@ function pair(one,a,two,b){
   for(const key of ['portal','runId'])assert.notEqual(one[key],two[key]);
   assert.notEqual(one.residents.pocket,two.residents.pocket);
   const comparable=JSON.stringify(layout(one))===JSON.stringify(layout(two));
-  const result={name:left.name,original:left.original,filtered:right.filtered,comparable,
+  const result={name:left.name,original:left.original,filtered:right.filtered,comparable,garrison:right.garrison,
     pending:[],changed:[],runtimeAcceptancePassed:false};
   for(const k of ['pending','changed'])for(const side of [left,right])
     result[k].push(...side[k].map(s=>side.tier+' 级 '+s));

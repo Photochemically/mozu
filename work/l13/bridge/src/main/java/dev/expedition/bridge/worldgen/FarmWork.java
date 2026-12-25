@@ -22,9 +22,22 @@ public final class FarmWork {
         mark.putString("arrival","SKIPPED");
         return true;
     }
+    @SubscribeEvent public void departure(net.minecraftforge.event.entity.EntityLeaveLevelEvent event){
+        if(!(event.getEntity() instanceof Villager farmer)||!farmer.getTags().contains(FarmSite.FARMER)
+                ||!(event.getLevel() instanceof ServerLevel level)||level.dimension()!=Level.OVERWORLD)return;
+        var reason=farmer.getRemovalReason();
+        record(level,farmer,reason==null?"LEFT":reason.name());
+    }
+    private static void record(ServerLevel level,Villager farmer,String event){
+        var audit=TowerRouting.audit(level.getServer());
+        if(audit==null)return;
+        var site=FarmSite.read(farmer.getPersistentData());
+        if(site!=null)audit.districts.farmer(site,farmer.getUUID(),level.getGameTime(),event,farmer.blockPosition());
+    }
     @SubscribeEvent public void arrival(LivingEvent.LivingTickEvent event){
         if(!(event.getEntity() instanceof Villager farmer)||!farmer.getTags().contains(FarmSite.FARMER)
                 ||!(farmer.level() instanceof ServerLevel level)||level.dimension()!=Level.OVERWORLD)return;
+        if(farmer.tickCount==1)record(level,farmer,"TICK");
         var data=farmer.getPersistentData();
         var mark=data.getCompound(FarmSite.FARM);
         if(!begin(mark)){

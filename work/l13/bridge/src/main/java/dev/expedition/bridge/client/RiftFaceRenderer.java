@@ -26,42 +26,36 @@ import org.dimdev.dimdoors.block.entity.EntranceRiftBlockEntity;
 public final class RiftFaceRenderer {
     private RiftFaceRenderer(){}
     private record Entry(RiftFaceSync.Face face,RiftMotion motion){}
-    private static final Map<BlockPos,Entry> faces=new HashMap<>();
+    private static final RiftViews<Entry> views=new RiftViews<>();
     private static final Map<Type,ResourceLocation> textures=new EnumMap<>(Type.class);
     static {
         for(var type:Type.values())textures.put(type,ResourceLocation.fromNamespaceAndPath(
                 ExpeditionBridge.MOD_ID,"textures/rift/"+type.name().toLowerCase(Locale.ROOT)+".png"));
     }
-    private static long seen;
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){faces.clear();}
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){views.clear();}
     @SubscribeEvent public static void unload(LevelEvent.Unload event){
-        if(event.getLevel().isClientSide())faces.clear();
+        if(event.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel level)
+            views.remove(level.dimension().location());
+    }
+    @SubscribeEvent public static void tick(net.minecraftforge.event.TickEvent.ClientTickEvent event){
+        if(event.phase==net.minecraftforge.event.TickEvent.Phase.END&&!Minecraft.getInstance().isPaused())views.tick();
     }
     @SubscribeEvent public static void receive(RiftFaceSync.Received event){
-        var level=Minecraft.getInstance().level;
-        if(level==null||!level.dimension().location().equals(event.view.dimension()))return;
-        var next=new HashMap<BlockPos,Entry>();
-        for(var face:event.view.faces()){
-            var old=faces.get(face.pos());
-            next.put(face.pos(),old!=null&&old.face.equals(face)?old:new Entry(face,new RiftMotion()));
-        }
-        faces.clear();
-        faces.putAll(next);
-        seen=level.getGameTime();
+        views.accept(event.view,(face,old)->old!=null&&old.face.equals(face)?old:new Entry(face,new RiftMotion()));
     }
 
     public static boolean draw(EntranceRiftBlockEntity rift,float partial,PoseStack pose,MultiBufferSource buffers){
         var pos=rift.getBlockPos();
-        var entry=faces.get(pos);
-        if(entry==null||rift.isRemoved())return false;
         var mc=Minecraft.getInstance();
         var level=mc.level;
-        if(level==null||rift.getLevel()!=level||level.getGameTime()<seen
-                ||level.getGameTime()-seen>4*RiftFaceSync.PERIOD)return false;
+        if(level==null||rift.isRemoved()||rift.getLevel()!=level)return false;
+        var entry=views.get(level.dimension().location(),pos);
+        if(entry==null)return false;
         var state=rift.getBlockState();
         var door=entry.face.door();
         if(!(state.getBlock() instanceof DoorBlock)||state.getValue(DoorBlock.HALF)!=DoubleBlockHalf.LOWER
-                ||!BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(door.block))return false;
+                ||!entry.face.matches(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(),
+                        BuiltInRegistries.BLOCK.getId(state.getBlock())))return false;
         double distance=mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(pos.getX()+.5,pos.getY()+1,pos.getZ()+.5);
         if(distance>RiftFaceSync.RANGE*RiftFaceSync.RANGE)return false;
 

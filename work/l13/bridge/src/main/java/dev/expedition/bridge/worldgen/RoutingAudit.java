@@ -19,6 +19,14 @@ final class RoutingAudit {
     private final DungeonCatalog catalog;
     private final NaturalEntryPlan.Policy policy;
     private final LinkedHashSet<Long> fresh=new LinkedHashSet<>();
+    // A protochunk can have finished its structures before the A/B markers
+    // were installed and only reach FULL much later. Never infer one from the other.
+    private final LinkedHashSet<Long> starts=new LinkedHashSet<>();
+    synchronized void generating(long key){
+        starts.add(key);
+        if(starts.size()>HISTORY)starts.remove(starts.iterator().next());
+    }
+    synchronized boolean witnessed(long key){return starts.contains(key);}
     private final LinkedHashMap<UUID,String> decisions=new LinkedHashMap<>();
     private long offered,removed;
     private static final class PoolCounts {
@@ -128,6 +136,7 @@ final class RoutingAudit {
             if(previews!=null)area.add("villagePreviews",new Gson().toJsonTree(previews.stats()));
             out.add("settlements",area);
         }
+        out.addProperty("startEvidence",1);
         var samples=new JsonArray();
         var registry=level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         for(int x=center.x-RADIUS;x<=center.x+RADIUS;x++)for(int z=center.z-RADIUS;z<=center.z+RADIUS;z++){
@@ -137,6 +146,7 @@ final class RoutingAudit {
             item.addProperty("x",x);item.addProperty("z",z);
             long key=ChunkPos.asLong(x,z);
             item.addProperty("fresh",recent(key));
+            item.addProperty("startsThisSession",witnessed(key));
             var starts=new JsonArray();
             var villages=new JsonArray();
             var farms=new JsonArray();

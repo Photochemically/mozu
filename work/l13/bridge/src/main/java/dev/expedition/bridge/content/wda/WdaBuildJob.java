@@ -556,7 +556,9 @@ final class WdaBuildJob {
                             fieldPositions=new FieldPositions(seeds,replacedSpawns,budgetConfig.garrison().ranks().size(),plan.plague());
                         }
                         if(!fieldPositions.step(started,budgetNanos,p->LargeEncounterSites.awayFromDoors(p,doors)
-                                && (annex==null||!annex.closeToFeature(p)) && (kayra==null||kayra.layout.clearApproach(p)) && clearSite(p)))return;
+                                && (annex==null||!annex.closeToFeature(p)) && (kayra==null||kayra.layout.clearApproach(p)) && clearSite(p),
+                                p->portal.destination().bounds().contains(p.getX(),p.getY(),p.getZ())
+                                        && world.getBlockState(p).isAir()))return;
                     }
                     fieldsComplete=true;
                 }
@@ -633,7 +635,13 @@ final class WdaBuildJob {
                     : LargeEncounterSites.forLayout(layout,budgetConfig);
             boolean asylum=this.plan.plague()!=null && budgetConfig.role("elite")!=null
                     && budgetConfig.sizeBonus()==EncounterScale.L.bonus();
-            if(fieldSquad())sectors=fieldPositions.sectors();
+            if(fieldSquad()){
+                sectors=fieldPositions.sectors();
+                if(sectors.isEmpty() && !replacedSpawns.isEmpty())
+                    dev.expedition.bridge.ExpeditionBridge.LOGGER.warn(
+                            "No safe garrison sites for {} after {} probes from {} filtered entities",
+                            portal.id(),fieldPositions.probes(),replacedSpawns.size());
+            }
             else if(asylum) {
                 var doors=interiorSites();
                 if(doors.isEmpty() || !doors.get(0).equals(portal.destination().arrival()))

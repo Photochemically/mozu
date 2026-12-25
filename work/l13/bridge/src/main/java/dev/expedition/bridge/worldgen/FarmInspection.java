@@ -101,6 +101,8 @@ final class FarmInspection {
             if(entity instanceof Villager v)farmers.add(resident(world,v,f));
             else spirits.add(entity.getUUID().toString());
         }
+        var audit=TowerRouting.audit(world.getServer());
+        if(audit!=null)out.add("farmerEvents",new com.google.gson.Gson().toJsonTree(audit.districts.events(f)));
         out.add("farmers",farmers);out.add("spirits",spirits);
         return out;
     }

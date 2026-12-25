@@ -14,6 +14,22 @@ final class SettlementAudit {
     synchronized void buffer(long chunk,int x,int z,String structure){
         put(buffer,chunk,new Buffer(ChunkPos.getX(chunk),ChunkPos.getZ(chunk),x,z,structure),256);
     }
+    record FarmerEvent(UUID id,long time,String event,int x,int y,int z){}
+    // Diagnostic history only. Join can be cancelled, so record the first actual tick instead.
+    private final Map<FarmSite,ArrayDeque<FarmerEvent>> farmers=new LinkedHashMap<>();
+    synchronized void farmer(FarmSite site,UUID id,long tick,String event,net.minecraft.core.BlockPos pos){
+        var rows=farmers.get(site);
+        if(rows==null){
+            rows=new ArrayDeque<>();
+            put(farmers,site,rows,128);
+        }
+        if(rows.size()==8)rows.removeFirst();
+        rows.addLast(new FarmerEvent(id,tick,event,pos.getX(),pos.getY(),pos.getZ()));
+    }
+    synchronized List<FarmerEvent> events(FarmSite site){
+        var rows=farmers.get(site);
+        return rows==null?List.of():List.copyOf(rows);
+    }
     private final Map<Long,Shift> farms=new LinkedHashMap<>();
     private final Map<Long,Protected> protectedChunks=new LinkedHashMap<>();
     private record Observation(SettlementSite.Land land,SettlementSite.Evidence evidence){}

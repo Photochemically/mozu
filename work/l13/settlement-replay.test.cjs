@@ -38,10 +38,12 @@ function field(...changes){
   const edits=new Map(changes.map(([x,y,z,b])=>[[x,y,z].join(),b]));
   return {y:()=>64,block:(x,y,z)=>edits.get([x,y,z].join())??(y<64?'grass_block':'air')};
 }
-test('rural draw keeps only the first four legal pads at most four blocks from the door',()=>{
+test('rural draw keeps only the first 32 legal pads at most eight blocks from the door',()=>{
   const {nearby}=require('./settlement-replay.cjs');
-  assert.deepEqual(nearby({legacy:[0x75],pads:[0x35,0x95,0xb7]}),[0x35,0x95]);
-  assert.deepEqual(nearby({legacy:[0x75],pads:[0x55,0x73,0x77,0x95,0x57,0x97]}),[0x55,0x73,0x77,0x95]);
+  assert.deepEqual(nearby({legacy:[0x75],pads:[0x35,0x95,0xb7,0xff]}),[0x35,0x95,0xb7]);
+  assert.deepEqual(nearby({legacy:[0x75],pads:[0x55,0x73,0x77,0x95,0x57,0x97]}),[0x55,0x73,0x77,0x95,0x57,0x97]);
+  const pads=Array.from({length:40},(_,i)=>0x50+(i%8)+16*Math.floor(i/8));
+  assert.deepEqual(nearby({legacy:[0x75],pads}),pads.slice(0,32));
 });
 test('village bypass and terrain probes do not mix heights or overwrite older columns',()=>{
   const west=[0,63,3,2,66,7],east=[10,63,7,12,69,8];

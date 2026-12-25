@@ -52,4 +52,41 @@ class FieldPositionsTest {
         assertTrue(blocked.step(System.nanoTime(),Long.MAX_VALUE,p->false));
         assertTrue(blocked.sectors().isEmpty());
     }
+
+    @Test void settleOnlyThroughAirAndStopAtFirstSurface(){
+        var root=new BlockPos(5,47,8);
+        for(int gap=0;gap<=3;gap++){
+            int floor=46-gap;
+            assertEquals(root.below(Math.min(gap,2)),FieldPositions.settle(root,p->p.getY()>floor));
+        }
+        assertEquals(root,FieldPositions.settle(root,p->p.getY()!=46));
+        var hole=new FieldPositions(List.of(),List.of(root),8);
+        while(!hole.step(System.nanoTime(),1,p->p.getY()==44,p->true)){}
+        assertTrue(hole.sectors().isEmpty());
+    }
+    @Test void campAndAbbeyTemplatesFallBeforeFloodingButNeverHopBetweenFloors(){
+        for(int y:List.of(47,50,63)){
+            var root=new BlockPos(-8,y,12);
+            var survey=new FieldPositions(List.of(),List.of(root,root),10);
+            while(!survey.step(System.nanoTime(),1,p->p.getY()==y-2 && p.getX()<-5,
+                    p->p.getY()>y-3)){}
+            var feet=survey.sectors().stream().flatMap(s->s.feet().stream()).toList();
+            assertTrue(feet.size()>=10);
+            assertEquals(root.below(2),feet.get(0));
+            assertTrue(feet.stream().allMatch(p->p.getY()==y-2 && p.getX()<-5));
+            assertTrue(survey.probes()<=4096);
+        }
+    }
+    @Test void explicitAnchorsAndHorizontalExpansionNeverProbeForLowerFloors(){
+        var root=new BlockPos(0,47,0);
+        var fixed=new FieldPositions(List.of(new LargeEncounterSites.Sector(List.of(root))),List.of(root),8);
+        while(!fixed.step(System.nanoTime(),1,p->false,p->fail("fixed anchors are exact"))){}
+        assertTrue(fixed.sectors().isEmpty());
+        var villagers=new FieldPositions(List.of(),List.of(root),6);
+        while(!villagers.step(System.nanoTime(),1,p->p.getX()<2,p->{
+            assertTrue(Math.abs(p.getX())+Math.abs(p.getZ())<=1);
+            return false;
+        })){}
+        assertFalse(villagers.sectors().isEmpty());
+    }
 }

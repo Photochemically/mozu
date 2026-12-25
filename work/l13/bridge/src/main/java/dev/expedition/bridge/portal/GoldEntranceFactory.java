@@ -44,6 +44,7 @@ public final class GoldEntranceFactory {
                 throw new IllegalStateException("Reward door has no native rift block entity");
             rift.setDestination(new ManagedEntranceTarget(portal.id()));rift.register();rift.setChanged();
             level.blockUpdated(pos,door);level.blockUpdated(pos.above(),door);
+            RiftFaceSync.placed(level,pos);
             return portal;
         } catch(RuntimeException failure) {
             portal.generationFailed(failure.toString());data.setDirty();

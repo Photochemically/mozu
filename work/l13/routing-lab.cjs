@@ -114,7 +114,7 @@ function scout(seed,careers=false,settlements=false){
       for(const s of w.slots){
         if(!s.spaced||!s.wildTicket||Math.max(Math.abs((s.x>>4)-w.centerX),Math.abs((s.z>>4)-w.centerZ))>4)continue;
         w.ticketTargets.push({id:s.id,x:s.x,z:s.z,door:s.door,
-          shortPads:s.pads.filter(p=>((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2<=16).slice(0,4)});
+          shortPads:s.pads.filter(p=>((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2<=64).slice(0,32)});
       }
       check(w.ticketTargets.length>0,'ticket_target_missing');
     }

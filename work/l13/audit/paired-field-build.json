@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-26",
+  "base": "8d971c6e6f7836b219ac2ecd09521c5409a88ba0",
+  "scope": "Filtered resident ground anchors, managed return surfaces and arrival, fresh structure evidence, C1 lifecycle and ticketed fallback sites",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151, Dimensional Doors 5.4.4",
+  "tasks": [
+    "verifyL12City",
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei",
+    "verifyRiftFaces"
+  ],
+  "java": {
+    "classes": 303,
+    "tests": 1884,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "firstPass": {
+      "passed": 1882,
+      "skipped": 2
+    },
+    "rerun": {
+      "classes": [
+        "FieldMarkersTest",
+        "FormalTierBaselineTest"
+      ],
+      "passed": 13,
+      "skipped": 0,
+      "reason": "Set MOZU_IE_JAR to the pinned Immersive Engineering original and recheck the two affected suites. Count distinct class and test names once."
+    }
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs",
+      "settlement-replay.test.cjs"
+    ],
+    "tests": 360,
+    "pass": 360,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "jar": {
+    "bytes": 3533994,
+    "sha256": "53f40228dcba595869a97b64b82de69eea7763f40c1961fa38f0f127803c0d77"
+  },
+  "offline": {
+    "structurePassWeave": [
+      "named",
+      "SRG"
+    ],
+    "ddRenderer": [
+      "client",
+      "server"
+    ],
+    "riftFaceProtocol": "2",
+    "residentSeedProbe": {
+      "projectDown": 2,
+      "source": "Matching original villager spawn offsets over saved II geometry. Before flood, body collision, full budget and annex exclusions.",
+      "camp": {
+        "roots": 48,
+        "before": 0,
+        "after": 15
+      },
+      "monasteryVillagersOnly": {
+        "roots": 30,
+        "before": 0,
+        "after": 24
+      }
+    },
+    "wild": {
+      "radius": 8,
+      "limit": 32,
+      "divisor": 128,
+      "fullChunks": 6088,
+      "openLike": 1489,
+      "original": {
+        "spaced": 54,
+        "tickets": 2,
+        "estimated": 2,
+        "firstPassingRanks": [
+          29,
+          24
+        ]
+      },
+      "additional8": {
+        "spaced": 460,
+        "tickets": 3,
+        "estimated": 2
+      },
+      "caveat": "Targeted windows included. Static heightmap and block checks only. No density or real placement claim."
+    }
+  },
+  "testedPriorBuild": {
+    "version": "8d971c6",
+    "jar": {
+      "bytes": 3524492,
+      "sha256": "0a0b5ae9c937e109081529e7c87a6a13da83bdb479be00f46b0bd4ef2f0d64fb"
+    },
+    "results": "../../../PROGRESS.md#ab-field-20261226",
+    "ledger36": {
+      "camp": 308,
+      "monastery": 482,
+      "pub": 1278,
+      "pubRemaining": 1692
+    }
+  },
+  "pending": [
+    "Fresh II camp and monastery squad placement",
+    "First frame and both directions of a managed door",
+    "C1 source-specific presence after relocation",
+    "Paired fresh generation and natural cherry site, independently sampled density"
+  ]
+}

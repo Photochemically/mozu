@@ -58,4 +58,20 @@ public record EntranceInspection(State state,boolean doorPresent,boolean riftPre
             default -> Action.WAIT;
         };
     }
+
+    /** Only called for recorded exits of an identity-checked pocket. */
+    static int returnBlock(ServerLevel level,PortalRecord owner,PortalRecord.Site site,BlockPos pos){
+        if(!site.dimension().equals(level.dimension().location().toString())
+                ||level.isOutsideBuildHeight(pos)||level.isOutsideBuildHeight(pos.above()))return -1;
+        var chunk=level.getChunkSource().getChunkNow(site.x()>>4,site.z()>>4);
+        if(chunk==null)return -1;
+        var lower=chunk.getBlockState(pos);
+        var upper=chunk.getBlockState(pos.above());
+        if(!(lower.getBlock() instanceof DimensionalDoorBlock)||!upper.is(lower.getBlock())
+                ||lower.getValue(DoorBlock.HALF)!=DoubleBlockHalf.LOWER||upper.getValue(DoorBlock.HALF)!=DoubleBlockHalf.UPPER
+                ||lower.getValue(DoorBlock.FACING)!=upper.getValue(DoorBlock.FACING)
+                ||!(chunk.getBlockEntities().get(pos) instanceof EntranceRiftBlockEntity rift)||rift.isRemoved()
+                ||!(rift.getDestination() instanceof ManagedExitTarget link)||!owner.id().equals(link.portalId()))return -1;
+        return BuiltInRegistries.BLOCK.getId(lower.getBlock());
+    }
 }

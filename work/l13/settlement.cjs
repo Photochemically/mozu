@@ -135,7 +135,9 @@ function summarize(groups){
   let pair,seedGroup,layout;
   for(const [control,routed,reload] of groups){
     const a=inspect(control,'control'),b=inspect(routed,'routed'),z=reload&&inspect(reload,'routed');
-    compare(control,routed,reload);
+    const {unwitnessed}=compare(control,routed,reload);
+    for(const [side,keys] of Object.entries(unwitnessed))if(keys.length)
+      pending.add(side+' 结构生成时段未取证 '+keys.length+' 区块');
     pair??=b.q.pair;seedGroup??=b.q.seedGroup;
     const revision=[b.q.settlements?.padRadius??0,b.q.settlements?.wildRadius??0];
     layout??=revision;
@@ -153,7 +155,7 @@ function summarize(groups){
     }
     for(const [k,c] of b.chunks){
       const l=a.chunks.get(k);
-      if(!c.fresh||!l?.fresh)continue;
+      if(!c.fresh||!l?.fresh||c.startsThisSession===false||l.startsThisSession===false)continue;
       chunks.add(k);
       if(c.land.overlap==='UNLOADED')pending.add(k+' 共同引用起点未加载');
       else if(c.land.overlap&&c.land.overlap!=='CLEAR')changed.add(k+' 农场与村庄仍冲突或起点异常');
@@ -220,14 +222,14 @@ function summarize(groups){
 // report doors per thousand chunks or merge with the ordinary field sample.
 function targets(layout,report){
   const {q,slots,chunks}=inspect(report,'routed');
-  assert.equal(q.settlements?.wildRadius,4,'需要新版野外选址');
+  assert.ok(q.settlements?.wildRadius,'需要新版野外选址');
   locate(report,layout);
   const windows=layout.windows.filter(w=>w.centerX===q.centerX&&w.centerZ===q.centerZ);
   assert.equal(windows.length,1,'抽样中心重复');
   const w=windows[0];
   const predicted=w.slots.filter(s=>s.wildTicket&&s.spaced&&distance(s.x>>4,s.z>>4,w.centerX,w.centerZ)<=4)
     .map(s=>({id:s.id,x:s.x,z:s.z,door:s.door,shortPads:s.pads.filter(p=>
-      ((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2<=16).slice(0,4)}));
+      ((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2<=q.settlements.wildRadius**2).slice(0,q.settlements.wildLimit)}));
   assert.ok(predicted.length&&w.ticketTargets?.length,'请选择定向窗口');
   assert.deepEqual(w.ticketTargets,predicted,'目标清单变化');
   const observations=predicted.map(p=>{

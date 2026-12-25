@@ -108,6 +108,10 @@ class RoutingPairTest {
         assertThrows(IllegalArgumentException.class,()->audit.careers(5,1));
         for(int i=0;i<=RoutingAudit.HISTORY;i++)audit.fresh(i);
         assertFalse(audit.recent(0));assertTrue(audit.recent(1));
+        assertFalse(audit.witnessed(1));
+        for(int i=0;i<=RoutingAudit.HISTORY;i++)audit.generating(i);
+        assertFalse(audit.witnessed(0));assertTrue(audit.witnessed(1));
+        audit.generating(-77);assertFalse(audit.recent(-77));assertTrue(audit.witnessed(-77));
     }
     @Test void settlementPadsInReportAreTheOnesAllowedByThisSeed()throws Exception{
         var catalog=closed().comparisonCopy();
@@ -176,5 +180,17 @@ class RoutingPairTest {
                 "doors",doors,"jobs",jobs,"maps",maps.size(),"tiers",tiers)));
         var other=new NaturalEntryPlan(1,NaturalEntryPlan.Policy.defaults(),SourceDimensions.NETHER);
         assertThrows(IllegalArgumentException.class,()->other.surfaceOptions(other.region(0,0).get(0)));
+    }
+
+    @Test void farmObservationsAreBoundedByOriginAndSession(){
+        var audit=new SettlementAudit();
+        var pos=new net.minecraft.core.BlockPos(1380,73,6692);
+        var a=new FarmSite(pos,net.minecraft.world.level.block.Rotation.NONE);
+        var b=new FarmSite(pos,net.minecraft.world.level.block.Rotation.CLOCKWISE_90);
+        for(int i=0;i<9;i++)audit.farmer(a,java.util.UUID.randomUUID(),i,"TICK",pos);
+        assertEquals(8,audit.events(a).size());
+        assertEquals(1,audit.events(a).get(0).time());
+        assertTrue(audit.events(b).isEmpty());
+        assertTrue(new SettlementAudit().events(a).isEmpty());
     }
 }

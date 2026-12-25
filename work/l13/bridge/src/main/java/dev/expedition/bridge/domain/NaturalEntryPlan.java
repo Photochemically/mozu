@@ -158,11 +158,11 @@ public final class NaturalEntryPlan {
         }
         return List.copyOf(options);
     }
-    /** Keep the full grid for towns and a short prefix for ticketed open sites. Preserve every draw and
+    /** Keep the full grid for towns and a bounded prefix for ticketed open sites. Preserve every draw and
      * its four axial moves. Each extra pad leaves room even if a neighbour also moves 8. */
     public static final int PAD_RADIUS=8;
     private static final int[] PAD_AXIS={2,3,5,7,9,11,12,13};
-    public static final int WILD_RADIUS=4,WILD_LIMIT=4;
+    public static final int WILD_RADIUS=8,WILD_LIMIT=32;
     // The 16x16 local offsets never depend on a seed. Sort once by r², x, z. Do not retain candidates or levels.
     private static final class Grid {
         static final int[][] CODES=build();

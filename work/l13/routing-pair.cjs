@@ -38,7 +38,7 @@ function checkPads(s,rural){
     const x=code>>4,z=code&15,r=(x-(s.x&15))**2+(z-(s.z&15))**2;
     check(count(code)&&code<=255&&padAxis.has(x)&&padAxis.has(z)&&r>0&&r!==9&&r<=64&&r>=previous,'pad_geometry');
     if(rural)check(r>previous||code>previousCode,'pad_tie_order');
-    if(rural&&s.wildTicket&&r<=16&&short<4)short++;
+    if(rural&&s.wildTicket&&r<=rural.wildRadius**2&&short<rural.wildLimit)short++;
     previous=r;previousCode=code;
   }
   const index=pads.indexOf(((s.placedX&15)<<4)|(s.placedZ&15));
@@ -123,8 +123,9 @@ function inspect(r,side){
   check(q?.schema===1&&q.side===side&&uuid(q.pair)&&uuid(q.session)&&uuid(q.seedGroup)&&q.maps===51
     &&route.mode===(routed?'REDIRECT_SITES':'OBSERVE_SITES')&&route.expired===false,'inactive_trial');
   const v2=q.settlements!==undefined,calibrated=q.settlements?.padRadius!==undefined;
-  const rural=q.settlements?.wildRadius!==undefined||q.settlements?.wildLimit!==undefined;
-  if(rural)check(calibrated&&q.settlements.wildRadius===4&&q.settlements.wildLimit===4,'wild_limits');
+  const rural=(q.settlements?.wildRadius!==undefined||q.settlements?.wildLimit!==undefined)?q.settlements:null;
+  if(rural)check(calibrated&&(rural.wildRadius===4&&rural.wildLimit===4
+    ||rural.wildRadius===8&&rural.wildLimit===32),'wild_limits');
   if(calibrated){
     const stats=q.settlements.villagePreviews;
     check(q.settlements.padRadius===8&&stats&&count(stats.hits)&&count(stats.misses)&&count(stats.entries)
@@ -135,7 +136,8 @@ function inspect(r,side){
   check(q.cityPreset===true&&equal(q.policy,v2?{...policy,regionChunks:4,settlements:true}:policy)&&q.radius===8&&int(q.centerX)&&int(q.centerZ)
      &&route.probe?.loaded===true&&q.centerX===route.probe.chunkX&&q.centerZ===route.probe.chunkZ,'incorrect_layout');
   check(count(q.careerOffers)&&q.careerFiltered===(routed?q.careerOffers:0),'career_filter');
-  const chunks=new Map(),slots=new Map(),observed=new Map();
+  check(q.startEvidence===undefined||q.startEvidence===1,'unknown_start_evidence');
+  const chunks=new Map(),slots=new Map(),observed=new Map(),unwitnessed=[];
   for(const c of q.chunks){
     const k=key(c.x,c.z);
     check(int(c.x)&&int(c.z)&&Math.max(Math.abs(c.x-q.centerX),Math.abs(c.z-q.centerZ))<=8
@@ -148,7 +150,9 @@ function inspect(r,side){
     }
     check(Array.isArray(c.starts)&&c.starts.every(x=>typeof x==='string')&&new Set(c.starts).size===c.starts.length
       &&count(c.careerPieces)&&(!c.careerPieces||c.starts.some(x=>x.startsWith('minecraft:village_'))),'invalid_start');
-    if(c.fresh&&routed){
+    check(q.startEvidence===1?typeof c.startsThisSession==='boolean':c.startsThisSession===undefined,'start_evidence_missing');
+    if(c.fresh&&c.startsThisSession===false)unwitnessed.push(k);
+    if(routed&&(q.startEvidence===1?c.startsThisSession:c.fresh)){
       check(!c.careerPieces,'career_leak');
       check(!c.starts.some(x=>gateway.has(x)||ids.includes(x)&&x!==farm),'routed_start_leak');
     }
@@ -181,7 +185,7 @@ function inspect(r,side){
       observed.get(k).add(id);
     }
   }
-  return {chunks,slots,observed,q,load:r.ledgerLoadId};
+  return {chunks,slots,observed,q,unwitnessed,load:r.ledgerLoadId};
 }
 function verifyPlan(run,layout){
   const q=run.q;
@@ -218,7 +222,7 @@ function locate(report,layout){
 function compare(control,routed,reloaded,layout){
   const a=inspect(control,'control'),b=inspect(routed,'routed'),again=reloaded&&inspect(reloaded,'routed');
   const runs=again?[a,b,again]:[a,b];
-  check(runs.every(r=>r.q.settlements?.version===a.q.settlements?.version&&r.q.settlements?.padRadius===a.q.settlements?.padRadius
+  check(runs.every(r=>r.q.startEvidence===a.q.startEvidence&&r.q.settlements?.version===a.q.settlements?.version&&r.q.settlements?.padRadius===a.q.settlements?.padRadius
     &&r.q.settlements?.wildRadius===a.q.settlements?.wildRadius),'different_layout_version');
   if(layout)for(const run of runs)verifyPlan(run,layout);
   for(const k of ['session','load'])check(new Set(runs.map(r=>k==='load'?r.load:r.q.session)).size===runs.length,'same_session');
@@ -233,7 +237,7 @@ function compare(control,routed,reloaded,layout){
     if(!c)continue;
     common++;
     check(equal(l.slots.map(proposal),c.slots.map(proposal)),'changed_draw');
-    if(!c.fresh||!l.fresh){
+    if(!c.fresh||!l.fresh||c.startsThisSession===false||l.startsThisSession===false){
       if(c.starts.some(x=>ids.includes(x)&&x!==farm)||c.careerPieces)legacy.push(k);
       continue;
     }
@@ -276,6 +280,8 @@ function compare(control,routed,reloaded,layout){
     }
   }
   if(!fresh)missing.push('shared_new_chunks');
+  const unwitnessed={control:a.unwitnessed,routed:b.unwitnessed};
+  if(a.unwitnessed.length||b.unwitnessed.length)missing.push('unwitnessed_structure_pass');
   for(const [label,test] of Object.entries({
     farm:id=>id===farm,memorial:id=>graves.has(id),external:id=>external.includes(id),wda:id=>wda.has(id),
     camp:id=>id==='dungeons_arise:merchant_campsite',pub:id=>id==='dungeons_arise:greenwood_pub',monastery:id=>id==='dungeons_arise:monastery'
@@ -286,7 +292,7 @@ function compare(control,routed,reloaded,layout){
   if(!verified||verified!==placed)missing.push('reload');
   if(unresolved)missing.push('pending_or_unobserved');
   if(Object.keys(vanilla.onlyControl).length||Object.keys(vanilla.onlyRouted).length)missing.push('review_vanilla_differences');
-  return {schema:1,comparedOfflineLayout:!!layout,common,fresh,paired,legacy,vanilla,otherOrigins:[...otherOrigins].sort(),villages,careerPieces,
+  return {schema:1,comparedOfflineLayout:!!layout,common,fresh,paired,legacy,unwitnessed,vanilla,otherOrigins:[...otherOrigins].sort(),villages,careerPieces,
     offers:[a.q.careerOffers,b.q.careerOffers],filtered:b.q.careerFiltered,
     proposed,placed,moved,doors,jobs,reasons,verifiedAfterReload:verified,unresolved,missing,
     runtimeAcceptancePassed:false};

@@ -136,3 +136,22 @@ test('missing slots on both sides are detected by an independent pre-visit plan'
   cell(a).slots=[];cell(b).slots=[];
   assert.throws(()=>compare(a,b,null,plan),/offline_layout_mismatch/);
 });
+
+test('FULL after arming cannot date a pre-existing structure start or prove suppression',()=>{
+  const [a,b,z]=triplet();
+  for(const r of [a,b,z]){
+    view(r).startEvidence=1;
+    cell(r).startsThisSession=r!==z;
+  }
+  assert.equal(compare(a,b,z).fresh,1);
+  cell(b).starts.push('dungeons_arise:bathhouse');
+  assert.throws(()=>compare(a,b,z),/routed_start_leak/);
+  cell(b).startsThisSession=false;
+  const report=compare(a,b,z);
+  assert.equal(report.fresh,0);
+  assert.deepEqual(report.paired,{});
+  assert.equal(report.unwitnessed.routed.length,1);
+  assert.ok(report.missing.includes('unwitnessed_structure_pass'));
+  delete cell(b).startsThisSession;
+  assert.throws(()=>compare(a,b,z),/start_evidence_missing/);
+});
