@@ -62,6 +62,13 @@ class FarmSiteTest {
             var p=b.getList("pos",Tag.TAG_INT);
             blocks.put(new BlockPos(p.getInt(0),p.getInt(1),p.getInt(2)),palette.getCompound(b.getInt("state")));
         }
+        for(int z=3;z<=10;z++){
+            assertEquals("minecraft:wheat",blocks.get(new BlockPos(6,1,z)).getString("Name"));
+            assertTrue(Set.of("minecraft:grass_block","minecraft:coarse_dirt","minecraft:grass_path")
+                    .contains(blocks.get(new BlockPos(7,0,z)).getString("Name")));
+            assertTrue(Set.of("minecraft:air","minecraft:grass").contains(blocks.get(new BlockPos(7,1,z)).getString("Name")));
+            assertEquals("minecraft:air",blocks.get(new BlockPos(7,2,z)).getString("Name"));
+        }
         for(int z=8;z<=9;z++){
             var state=blocks.get(new BlockPos(13,2,z));
             assertEquals("minecraft:brown_bed",state.getString("Name"));
@@ -386,5 +393,48 @@ class FarmSiteTest {
             assertTrue(FarmProtection.productive(f,f.home(),FarmProtection.Asset.BED));
             assertTrue(FarmProtection.productive(f,f.at(10,2,8),FarmProtection.Asset.DOOR));
         }
+    }
+
+    @Test void idleHintsRequireRealRestAndAreBoundedAcrossReload(){
+        var m=new CompoundTag();
+        FarmNight.observe(m,15000,1000,true,false);
+        assertNull(FarmShift.due(m,26700,2400));
+        FarmNight.observe(m,24050,2000,false,true);
+        assertNull(FarmShift.due(m,24100,2400));
+        assertNull(FarmShift.due(m,26700,2001));
+        assertNull(FarmShift.due(m,50700,2400));
+        assertNull(FarmShift.due(m,33000,2400));
+        assertEquals(FarmShift.Task.STATION,FarmShift.due(m,26700,2400));
+        FarmShift.sent(m,FarmShift.Task.STATION,2400);
+        assertNull(FarmShift.due(m,26750,2450));
+        FarmShift.sent(m,FarmShift.Task.STATION,2600);
+        assertNull(FarmShift.due(m.copy(),27600,3000));
+        FarmWork.creditStation(m,2820);
+        assertEquals(FarmShift.Task.FIELD,FarmShift.due(m,27600,3000));
+        FarmShift.sent(m,FarmShift.Task.FIELD,3000);
+        FarmWork.transition(m,MATURE,EMPTY,3100);
+        assertEquals(FarmShift.Task.FIELD,FarmShift.due(m,28100,3260));
+        FarmWork.transition(m,EMPTY,NEW,3300);
+        assertNull(FarmShift.due(m,28500,3400));
+        FarmNight.observe(m,39000,14500,true,false);
+        FarmNight.observe(m,49000,24500,false,true);
+        assertEquals(FarmShift.Task.STATION,FarmShift.due(m,52000,27000));
+        FarmShift.sent(m,FarmShift.Task.STATION,27000);
+        assertEquals(1,m.getInt("STATION"));assertEquals(0,m.getInt("FIELD"));
+    }
+    @Test void dryPathMustRemainContinuousAndOnlyASeedHolderPrefersBareSoil(){
+        var blocked=new HashSet<Integer>();
+        FarmShift.Margin path=new FarmShift.Margin(){
+            public boolean clear(int z){return !blocked.contains(z);}
+            public FarmWork.Phase crop(int z){return z==10?EMPTY:z==4?MATURE:OTHER;}
+        };
+        assertEquals(10,FarmShift.margin(path,true));
+        assertEquals(4,FarmShift.margin(path,false));
+        blocked.add(7);
+        assertEquals(4,FarmShift.margin(path,true));
+        blocked.add(5);
+        assertEquals(-1,FarmShift.margin(path,true));
+        blocked.clear();blocked.add(6);
+        assertEquals(-1,FarmShift.margin(path,true));
     }
 }

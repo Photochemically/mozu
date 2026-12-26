@@ -129,17 +129,19 @@ function district(t,c){
   if(paved>=48)return green>=64?'PARK_LIKE':'PAVING';
   return green>=128?'OPEN_LIKE':'OTHER';
 }
-function rolls(seed,keys,panel=0){
+function rolls(seed,keys,panel=0,identity=false){
   assert.ok(panel===0||panel===8||panel===32);
   if(!keys.length)return [];
   const bin=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin','java'):'java';
   const args=['-Xmx384m','-cp','bridge/build/classes/java/main','tools/SettlementReplay.java',String(panel)];
+  if(identity)args.push('--identity');
   const text=execFileSync(bin,args,{cwd:__dirname,windowsHide:true,encoding:'utf8',timeout:90000,
     input:seed+'\n'+keys.join('\n')+'\n',maxBuffer:32*1024*1024});
   const decode=s=>s?s.split(',').map(Number):[];
   return text.split(/\r?\n/).filter(Boolean).map(line=>{
-    const [index,at,face,ticket,legacy,pads,wild]=line.split(' ');
+    const [index,at,face,ticket,legacy,pads,wild,id,block,kind,tier,contentSeed,spaced]=line.split(' ');
     const row={index:+index,at,face:+face,ticket:ticket==='true',legacy:decode(legacy),pads:decode(pads)};
+    if(identity)Object.assign(row,{id,block,kind,tier:+tier,contentSeed,spaced:spaced==='true'});
     assert.deepEqual(decode(wild),row.ticket?nearby(row):[],'野外扩选与 Java 不符');
     return row;
   });

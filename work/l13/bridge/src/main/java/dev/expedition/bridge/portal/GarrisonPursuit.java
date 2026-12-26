@@ -22,6 +22,9 @@ final class GarrisonPursuit {
         BlockPos last;
         long checked,next;
         Path assisted;
+        BlockPos goal;
+        int index;
+        long progress;
     }
     // Neither the samples nor vanilla Path retain a reference to their owner.
     private final Map<Mob,Motion> motion=new WeakHashMap<>();
@@ -40,11 +43,19 @@ final class GarrisonPursuit {
             else if(!(mob.getTarget() instanceof ServerPlayer p)||!p.getUUID().equals(m.target)
                     ||p.level()!=world||!p.isAlive()||p.isSpectator()||p.isCreative()
                     ||mob.isPassenger()||mob.isLeashed()||mob.isNoAi()||!same(world,mob,id,p)
-                    ||!nextSafe(world,mob,m.assisted)){
+                    ||drifted(m.goal,p.blockPosition())||!nextSafe(world,mob,m.assisted)
+                    ||m.index==m.assisted.getNextNodeIndex()&&world.getGameTime()-m.progress>=40){
                 nav.stop();
-                motion.remove(mob);
+                m.assisted=null;
+                m.last=null;
+                m.next=world.getGameTime()+delay(mob.getUUID());
                 return;
-            }else return;
+            }else{
+                if(m.index!=m.assisted.getNextNodeIndex()){
+                    m.index=m.assisted.getNextNodeIndex();m.progress=world.getGameTime();
+                }
+                return;
+            }
         }
         if(!nav.isDone()||!(mob.getTarget() instanceof ServerPlayer target)||!eligible(world,mob,target))return;
         long now=world.getGameTime();
@@ -56,6 +67,28 @@ final class GarrisonPursuit {
         boolean stalled=here.equals(m.last)&&target.getUUID().equals(m.target)&&now-m.checked==10;
         m.last=here;m.target=target.getUUID();m.checked=now;
         if(stalled)requests.offer(new Ticket(id,mob.getUUID(),m.target,now));
+    }
+    static boolean drifted(BlockPos goal,BlockPos now){
+        return Math.abs(goal.getY()-now.getY())>=2||goal.distSqr(now)>16;
+    }
+    static int delay(UUID unit){return 10+Math.floorMod(unit.hashCode(),20);}
+    // Bound inspection independently of the number of players, loaded floors
+    // and units in the dungeon. Never keep mob references across searches.
+    private static Traffic traffic(ServerLevel level,Mob mob,PortalRecord portal,Terrain terrain){
+        var nearby=new ArrayList<Mob>();
+        level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
+                mob.getBoundingBox().inflate(5,4,5),
+                other->other!=mob&&other.isAlive()&&!other.isRemoved()&&FieldWatch.active(other,portal),
+                nearby,24);
+        var traffic=new Traffic();
+        for(var other:nearby){
+            traffic.occupy(node(terrain,other.blockPosition()));
+            var path=other.getNavigation().getPath();
+            if(path==null||path.isDone())continue;
+            int first=path.getNextNodeIndex();
+            for(int i=first;i<Math.min(first+3,path.getNodeCount());i++)traffic.lead(path.getNodePos(i));
+        }
+        return traffic;
     }
     private static boolean nextSafe(ServerLevel world,Mob mob,Path path){
         var portal=InstanceSpawnGuard.ownerAt(world,mob.blockPosition());
@@ -82,8 +115,13 @@ final class GarrisonPursuit {
         m.next=level.getGameTime()+60;
         var cells=new HashMap<BlockPos,Cell>();
         Terrain terrain=pos->cells.computeIfAbsent(pos,key->survey(level,portal,key));
-        var plan=search(terrain,node(terrain,m.last),node(terrain,p.blockPosition()));
+        var traffic=traffic(level,mob,portal,terrain);
+        var plan=search(terrain,node(terrain,m.last),node(terrain,p.blockPosition()),traffic);
         if(plan.steps().isEmpty())return plan.limited()?Outcome.LIMITED:Outcome.BLOCKED;
+        if(traffic.yieldFirst(plan.steps())){
+            m.next=level.getGameTime()+delay(t.unit());
+            return Outcome.CONGESTED;
+        }
         var nodes=new ArrayList<Node>();
         for(var pos:plan.steps()){
             if(InstanceSpawnGuard.ownerAt(level,pos)!=portal)return Outcome.INVALID;
@@ -95,6 +133,9 @@ final class GarrisonPursuit {
         var nav=mob.getNavigation();
         if(!nav.moveTo(path,1.0)||nav.getPath()!=path)return Outcome.REJECTED;
         m.assisted=path;
+        m.index=path.getNextNodeIndex();
+        m.progress=level.getGameTime();
+        m.goal=p.blockPosition().immutable();
         return Outcome.STARTED;
     }
     private static Cell survey(ServerLevel level,PortalRecord portal,BlockPos pos){

@@ -329,3 +329,33 @@ test('calibrated exports retain the old reader but isolate 28 and 32 detail coho
   assert.throws(()=>field([b,z]),/混用布局/);
   assert.throws(()=>compare(a,b,z),/different_layout_version/);
 });
+
+test('dequeued cohort survives window changes and counts only final native placements once per session',()=>{
+  const {field}=require('./settlement.cjs');
+  const [a,b,z]=calibrated();
+  const start={revision:13,chunks:10,capped:false,candidates:4,
+    byLand:{UNKNOWN:{WAIT:1,SPACING:1},WILD:{WILDERNESS:1},VILLAGE:{WRITING:1}}};
+  const end={revision:14,chunks:10,capped:false,candidates:4,
+    byLand:{UNKNOWN:{WAIT:1,SPACING:1},WILD:{WILDERNESS:1},VILLAGE:{SHIFTED:1}}};
+  const later=structuredClone(b);
+  q(b).settlements.census=start;
+  q(later).settlements.census=end;
+  q(z).settlements.census={revision:4,chunks:2,capped:false,candidates:1,byLand:{WILD:{PLACED:1,tickets:1}}};
+  assert.equal(field([b]).census.placed,0);
+  assert.equal(field([b]).census.writing,1);
+  const result=field([later,b,later,z]).census;
+  assert.equal(result.sessions,2);
+  assert.equal(result.placed,2);assert.equal(result.settlementShare,0.5);
+  assert.equal(result.waiting,1);assert.equal(result.resolved,4);
+  for(const delta of [{revision:13},{chunks:8193},{capped:true},{candidates:5},
+    {byLand:{WILD:{PLACED:1},UNKNOWN:{WAIT:1,SPACING:2}}},
+    {byLand:{UNKNOWN:{WAIT:1,SPACING:2},BUILDING:{PLACED:1}}}]){
+    q(later).settlements.census={...end,...delta};
+    assert.throws(()=>field([later]),/census/);
+  }
+  q(a).settlements.census=start;
+  assert.throws(()=>inspect(a,'control'),/census/);
+  q(later).settlements.census={...end,byLand:{...end.byLand,UNKNOWN:{WAIT:1,SPACING:1},WILD:{WILDERNESS:1},VILLAGE:{PLACED:1}}};
+  const conflict=structuredClone(later);q(conflict).settlements.census=end;
+  assert.throws(()=>field([later,conflict]),/冲突/);
+});

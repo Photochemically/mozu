@@ -12,7 +12,19 @@ final class GarrisonRoute {
     enum Cell { CLEAR, FLOOR, HALF, BLOCKED }
     interface Terrain { Cell at(BlockPos p); }
     record Plan(List<BlockPos> steps,int visited,boolean limited){}
-    private record Step(BlockPos pos,Step parent,int length,int score){}
+    private record Step(BlockPos pos,Step parent,int length,int cost,int score){}
+    /** Per search, not a persistent reservation. Only nearby guards in this
+     * pocket contribute. Busy squares are expensive but still traversable. */
+    static final class Traffic {
+        private final Set<BlockPos> bodies=new HashSet<>(),leading=new HashSet<>();
+        void occupy(BlockPos p){bodies.add(p.immutable());}
+        void lead(BlockPos p){leading.add(p.immutable());}
+        int cost(BlockPos p){return (bodies.contains(p)?5:0)+(leading.contains(p)?3:0);}
+        boolean yieldFirst(List<BlockPos> steps){
+            for(int i=0;i<Math.min(2,steps.size());i++)if(cost(steps.get(i))>0)return true;
+            return false;
+        }
+    }
     private static final Direction[] HORIZONTAL={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
     private static final int[] HEIGHTS={0,1,-1};
 
@@ -40,6 +52,9 @@ final class GarrisonRoute {
         return Math.abs(p.getX()-target.getX())+Math.abs(p.getZ()-target.getZ());
     }
     static Plan search(Terrain terrain,BlockPos start,BlockPos target){
+        return search(terrain,start,target,new Traffic());
+    }
+    static Plan search(Terrain terrain,BlockPos start,BlockPos target,Traffic traffic){
         int rise=Math.abs(start.getY()-target.getY());
         if(rise<2||rise>10||start.distSqr(target)>400||!stand(terrain,start)||!stand(terrain,target))
             return new Plan(List.of(),0,false);
@@ -47,12 +62,12 @@ final class GarrisonRoute {
                 .thenComparingInt(s->-s.length).thenComparing(Step::pos));
         var best=new HashMap<BlockPos,Integer>();
         best.put(start,0);
-        frontier.add(new Step(start,null,0,0));
+        frontier.add(new Step(start,null,0,0,0));
         int visits=0;
         while(!frontier.isEmpty()&&visits<MAX_VISITS){
             var step=frontier.poll();
             var pos=step.pos;
-            if(best.get(pos)<step.length)continue;
+            if(best.get(pos)<step.cost)continue;
             visits++;
             if(pos.getY()==target.getY()&&distance(pos,target)<=1){
                 var path=new ArrayDeque<BlockPos>();
@@ -65,11 +80,12 @@ final class GarrisonRoute {
                 for(int dy:HEIGHTS){
                     var at=next.above(dy);
                     int length=step.length+1;
-                    if(best.getOrDefault(at,Integer.MAX_VALUE)<=length||!edge(terrain,pos,at))continue;
+                    int cost=step.cost+1+traffic.cost(at);
+                    if(best.getOrDefault(at,Integer.MAX_VALUE)<=cost||!edge(terrain,pos,at))continue;
                     int horizontal=distance(at,target),vertical=Math.abs(at.getY()-target.getY());
                     if(length+Math.max(horizontal-1,vertical)>MAX_STEPS)continue;
-                    best.put(at,length);
-                    frontier.add(new Step(at,step,length,length+horizontal+vertical));
+                    best.put(at,cost);
+                    frontier.add(new Step(at,step,length,cost,cost+Math.max(horizontal-1,vertical)));
                 }
             }
         }
@@ -77,20 +93,40 @@ final class GarrisonRoute {
     }
 
     record Ticket(UUID pocket,UUID unit,UUID target,long tick){}
-    enum Outcome { INVALID, LIMITED, BLOCKED, STARTED, REJECTED }
-    record Stats(long offered,int pending,long stale,long limited,long blocked,long started,long rejected,long overflow){}
+    enum Outcome { INVALID, LIMITED, BLOCKED, STARTED, REJECTED, CONGESTED }
+    record Stats(long offered,int pending,long stale,long limited,long blocked,long started,long rejected,long overflow,long congested){}
     static final class Queue {
         private static final int PER_POCKET=128, POCKETS=128;
         private static final class Lane {
             final LinkedHashMap<UUID,Ticket> units=new LinkedHashMap<>();
-            long offered,stale,limited,blocked,started,rejected,overflow;
+            long offered,stale,limited,blocked,started,rejected,overflow,congested;
+            // Rotate by existing combat target without changing any AI targets.
+            final LinkedHashMap<UUID,LinkedHashSet<UUID>> players=new LinkedHashMap<>();
+            void put(Ticket ticket){
+                var old=units.put(ticket.unit,ticket);
+                if(old!=null){
+                    if(old.target.equals(ticket.target))return;
+                    var group=players.get(old.target);
+                    group.remove(old.unit);
+                    if(group.isEmpty())players.remove(old.target);
+                }
+                players.computeIfAbsent(ticket.target,k->new LinkedHashSet<>()).add(ticket.unit);
+            }
+            Ticket take(){
+                var player=players.keySet().iterator().next();
+                var group=players.remove(player);
+                var unit=group.iterator().next();
+                group.remove(unit);
+                if(!group.isEmpty())players.put(player,group);
+                return units.remove(unit);
+            }
         }
         private final LinkedHashMap<UUID,Lane> lanes=new LinkedHashMap<>(16,0.75f,true);
         private final ArrayDeque<UUID> ready=new ArrayDeque<>();
         private long last=Long.MIN_VALUE;
         Stats stats(UUID id){
             var l=lanes.get(id);
-            return l==null?null:new Stats(l.offered,l.units.size(),l.stale,l.limited,l.blocked,l.started,l.rejected,l.overflow);
+            return l==null?null:new Stats(l.offered,l.units.size(),l.stale,l.limited,l.blocked,l.started,l.rejected,l.overflow,l.congested);
         }
         void offer(Ticket ticket){
             var lane=lanes.get(ticket.pocket);
@@ -102,10 +138,10 @@ final class GarrisonRoute {
                 }
                 lanes.put(ticket.pocket,lane=new Lane());
             }
-            if(lane.units.replace(ticket.unit,ticket)!=null)return;
+            if(lane.units.containsKey(ticket.unit)){lane.put(ticket);return;}
             if(lane.units.size()>=PER_POCKET){lane.overflow++;return;}
             if(lane.units.isEmpty())ready.addLast(ticket.pocket);
-            lane.units.put(ticket.unit,ticket);
+            lane.put(ticket);
             lane.offered++;
         }
         void run(long now,java.util.function.Function<Ticket,Outcome> attempt){
@@ -114,11 +150,12 @@ final class GarrisonRoute {
             for(int left=Math.min(ready.size(),GLOBAL);left>0;left--){
                 var id=ready.removeFirst();
                 var lane=lanes.get(id);
-                var ticket=lane.units.remove(lane.units.keySet().iterator().next());
+                var ticket=lane.take();
                 if(!lane.units.isEmpty())ready.addLast(id);
                 var result=now<ticket.tick||now-ticket.tick>=10?Outcome.INVALID:attempt.apply(ticket);
                 switch(result){
                     case STARTED -> lane.started++;
+                    case CONGESTED -> lane.congested++;
                     case REJECTED -> lane.rejected++;
                     case BLOCKED -> lane.blocked++;
                     case INVALID -> lane.stale++;

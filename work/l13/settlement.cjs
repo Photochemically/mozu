@@ -119,16 +119,52 @@ function distribution(seen,chunks){
     wilderness,fieldChecks:{columnsRead:reads,reused:hits},doorsPerThousandFreshChunks:chunks.size?1000*placed/chunks.size:null,
     observedSettlementShare:placed&&!placedUnknown?((table.CITY?.placed||0)+(table.VILLAGE?.placed||0))/placed:null};
 }
+function sessionSummary(sessions){
+  if(!sessions.size)return null;
+  const result={sessions:sessions.size,chunks:0,cappedSessions:0,candidates:0,placed:0,waiting:0,writing:0,byLand:{}};
+  for(const rows of sessions.values()){
+    let prior;
+    for(const item of rows.sort((a,b)=>a.revision-b.revision)){
+      if(prior){
+        if(prior.revision===item.revision)assert.deepEqual(prior,item,'同版全程统计冲突');
+        assert.ok(item.chunks>=prior.chunks&&item.candidates>=prior.candidates&&(!prior.capped||item.capped),'全程统计回退');
+        for(const [land,counts] of Object.entries(prior.byLand))
+          for(const [k,n] of Object.entries(counts))if(k!=='WAIT'&&k!=='WRITING')
+            assert.ok(item.byLand[land]?.[k]>=n,'终态统计回退');
+      }
+      prior=item;
+    }
+    const totals=require('./routing-pair.cjs').census({census:prior});
+    for(const key of ['placed','waiting','writing'])result[key]+=totals[key];
+    result.cappedSessions+=Number(prior.capped);
+    result.chunks+=prior.chunks;
+    result.candidates+=prior.candidates;
+    for(const [land,counts] of Object.entries(prior.byLand)){
+      const group=result.byLand[land]??={};
+      for(const [k,n] of Object.entries(counts))group[k]=(group[k]??0)+n;
+    }
+  }
+  result.resolved=result.candidates-result.waiting-result.writing;
+  result.placedPerThousandChunks=result.chunks?1000*result.placed/result.chunks:null;
+  const wild=result.byLand.WILD;
+  result.settlementShare=result.placed?1-((wild?.PLACED??0)+(wild?.SHIFTED??0))/result.placed:null;
+  return result;
+}
 // Deduplicated, routed-only field observation. This can also read historical v1 exports.
 // Does not replace the paired farm, career, structure and restart checks below.
 function field(reports){
   assert.ok(reports.length);
   const seen=new Map(),chunks=new Map(),sessions=new Map();
+  const scans=new Map();
   let cohort;
   for(const report of reports){
     const {q,chunks:window}=inspect(report,'routed');
     const id=[q.pair,q.seedGroup,q.settlements?.version??1,q.settlements?.padRadius??0,q.settlements?.wildRadius??0,q.settlements?.infillLimit??0,q.settlements?.infillChecks??0];
     cohort??=id;assert.deepEqual(id,cohort,'混用布局或世界');
+    if(q.settlements?.census){
+      if(!scans.has(q.session))scans.set(q.session,[]);
+      scans.get(q.session).push(q.settlements.census);
+    }
     const stats=q.settlements?.villagePreviews;
     if(stats){
       const old=sessions.get(q.session);
@@ -143,7 +179,7 @@ function field(reports){
   }
   const totals=[...sessions.values()].reduce((sum,v)=>({hits:sum.hits+v.hits,misses:sum.misses+v.misses}),{hits:0,misses:0});
   return {layout:cohort[2],padRadius:cohort[3],wildRadius:cohort[4],infillLimit:cohort[5],infillChecks:cohort[6],reports:reports.length,...distribution(seen,chunks),
-    previewSessions:sessions.size,villagePreviewTotals:sessions.size?totals:null,runtimeAcceptancePassed:false};
+    census:sessionSummary(scans),previewSessions:sessions.size,villagePreviewTotals:sessions.size?totals:null,runtimeAcceptancePassed:false};
 }
 function summarize(groups){
   assert.ok(groups.length);

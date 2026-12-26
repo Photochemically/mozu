@@ -134,6 +134,33 @@ function slot(s,c,routed,v2,calibrated,rural){
     &&(!moved||alternates>0&&dx+dz===3&&dx*dz===0||calibrated&&extended(s))
     &&(d==='UNOBSERVED'||d===(moved?'SHIFTED':'PLACED')),'unsafe_shift');
 }
+// First fresh chunks dequeued in one session. No sample from an old or
+// unloaded window is inserted retroactively. WRITING is not a successful door.
+function census(s){
+  const c=s.census;
+  check(c&&count(c.chunks)&&c.chunks<=8192&&typeof c.capped==='boolean'&&(!c.capped||c.chunks===8192)
+    &&count(c.candidates)&&c.candidates<=2*c.chunks&&count(c.revision)&&c.byLand&&typeof c.byLand==='object'
+    &&!Array.isArray(c.byLand),'census_header');
+  let total=0,placed=0,waiting=0,writing=0;
+  const final=['ROOF','NEARBY','CITY','TERRAIN','WRITING','PLACED','SHIFTED'];
+  const allowed=new Map([['UNKNOWN',['WAIT','SPACING']],['OTHER_STRUCTURE',['STRUCTURE']],['BUILDING',['CITY']],
+    ['WILD',[...final,'WILDERNESS','tickets']],['CITY',final],['VILLAGE',final]]);
+  for(const [land,counts] of Object.entries(c.byLand)){
+    check(allowed.has(land)&&counts&&typeof counts==='object'&&!Array.isArray(counts)&&Object.keys(counts).length,'census_land');
+    let n=0;
+    for(const [name,v] of Object.entries(counts)){
+      check(allowed.get(land).includes(name)&&count(v)&&v>0&&v<=c.candidates,'census_count');
+      if(name!=='tickets')n+=v;
+    }
+    if(land==='WILD')check(n===(counts.tickets??0)+(counts.WILDERNESS??0),'census_wild');
+    total+=n;
+    placed+=(counts.PLACED??0)+(counts.SHIFTED??0);
+    waiting+=counts.WAIT??0;
+    writing+=counts.WRITING??0;
+  }
+  check(total===c.candidates&&c.revision===c.chunks+Number(c.capped)+total-waiting+placed,'census_balance');
+  return {placed,waiting,writing};
+}
 function inspect(r,side){
   const routed=side==='routed',route=r.towerRouting,q=route?.comparison;
   check(r.reportSchema===2&&r.source==='current_server_memory'&&r.runtimeAcceptancePassed===false
@@ -151,6 +178,10 @@ function inspect(r,side){
     const stats=q.settlements.villagePreviews;
     check(q.settlements.padRadius===8&&stats&&count(stats.hits)&&count(stats.misses)&&count(stats.entries)
       &&stats.entries<=Math.min(64,stats.misses)&&(routed||!stats.misses&&!stats.hits),'preview_stats');
+  }
+  if(v2&&q.settlements&&'census' in q.settlements){
+    check(routed,'census_side');
+    census(q.settlements);
   }
   if(v2)check(q.settlements?.version===2&&q.settlements.wildDivisor===128
       &&Array.isArray(q.settlements.buffers)&&Array.isArray(q.settlements.preserved)&&Array.isArray(q.settlements.farmConflicts),'layout_version');
@@ -320,7 +351,7 @@ function compare(control,routed,reloaded,layout){
     proposed,placed,moved,doors,jobs,reasons,verifiedAfterReload:verified,unresolved,missing,
     runtimeAcceptancePassed:false};
 }
-module.exports={extended,compare,locate,inspect};
+module.exports={census,extended,compare,locate,inspect};
 if(require.main===module){
   const files=process.argv.slice(2);
   let layout;

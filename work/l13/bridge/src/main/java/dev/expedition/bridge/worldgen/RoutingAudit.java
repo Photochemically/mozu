@@ -52,6 +52,7 @@ final class RoutingAudit {
     DungeonCatalog catalog(){return catalog;}
     boolean routed(){return pair.routed();}
     boolean settlements(){return pair.settlements();}
+    final SettlementCensus census=new SettlementCensus();
     final SettlementAudit districts=new SettlementAudit();
     synchronized void careers(int candidates,int filtered){
         if(candidates<0||filtered!=(routed()?candidates:0))throw new IllegalArgumentException("Invalid career filter");
@@ -63,6 +64,8 @@ final class RoutingAudit {
     }
     synchronized boolean recent(long chunk){return fresh.contains(chunk);}
     void note(NaturalEntryPlan.Candidate candidate,String reason){
+        if(routed()&&settlements()&&candidate.dimension().equals("minecraft:overworld"))
+            census.note(candidate.id(),reason,districts.observed(candidate.id()));
         decisions.put(candidate.id(),reason);
         if(decisions.size()>1024)decisions.remove(decisions.keySet().iterator().next());
     }
@@ -132,6 +135,7 @@ final class RoutingAudit {
         if(!plan.policy().settlements())out.getAsJsonObject("policy").remove("settlements");
         if(pair.settlements()){
             var area=districts.snapshot();
+            if(routed()&&plan.policy().settlements())area.add("census",census.snapshot());
             var previews=TowerRouting.previews(level.getServer());
             if(previews!=null)area.add("villagePreviews",new Gson().toJsonTree(previews.stats()));
             out.add("settlements",area);

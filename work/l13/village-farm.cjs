@@ -99,7 +99,15 @@ function restState(row,f,time){
   if(r.mornings)assert.ok(r.nightAt!==r.morningAt&&(r.mornings<r.nights||r.morningAt>r.nightAt)
     &&r.morningAt-r.nightAt<=24000,'过夜时间矛盾');
   const morning=!!r.mornings&&r.morningAt>r.nightAt;
-  const after=t=>morning&&t>r.morningAt;
+  if('sameDay' in r)assert.ok(typeof r.sameDay==='boolean'&&(!r.sameDay||morning&&time-r.morningAt<24000),'苏醒日期异常');
+  if(['hintAt','hintMorning','lastHint','stationHints','fieldHints'].some(k=>k in r)){
+    for(const k of ['hintAt','hintMorning','stationHints','fieldHints'])nat(r[k]);
+    assert.ok('sameDay' in r&&r.hintMorning>0&&r.hintMorning<=r.morningAt&&r.hintAt>=r.hintMorning+100
+      &&r.hintAt-r.hintMorning<24000&&r.hintAt<=time&&(r.hintMorning===r.morningAt||r.hintAt<r.morningAt)
+      &&r.stationHints<=2&&r.fieldHints<=2
+      &&(r.lastHint==='STATION'&&r.stationHints>0||r.lastHint==='FIELD'&&r.fieldHints>0),'引导记录异常');
+  }
+  const after=t=>morning&&r.sameDay!==false&&t>r.morningAt;
   return {...r,morning,workAfter:after(f.lastStationWorkAt??f.stationWorkAt),
     harvestAfter:after(f.harvestsAt),plantAfter:after(f.plantingsAt),refillAfter:after(f.lastRefill)};
 }
@@ -112,6 +120,16 @@ function checkRest(f,g,lo){
     assert.ok(b[key]>=a[key],'过夜计数回退');
     if(b[key]===a[key])assert.equal(b[at],a[at],'未新增过夜却改变时间');
     else assert.ok(b[at]>=lo&&b[at]>(a[at]??-1),'新增过夜时间倒退');
+  }
+  if(a.hintAt!==undefined||b.hintAt!==undefined){
+    if(a.hintAt===b.hintAt){
+      for(const k of ['hintMorning','stationHints','fieldHints','lastHint'])assert.equal(b[k],a[k],'引导记录变化');
+    }else{
+      assert.ok(b.hintAt>=lo&&b.hintAt>=(a.hintAt??-200)+200&&b.hintMorning>=(a.hintMorning??0),'引导时间回退');
+      const same=b.hintMorning===a.hintMorning;
+      const station=b.stationHints-(same?a.stationHints:0),field=b.fieldHints-(same?a.fieldHints:0);
+      assert.ok(station>=0&&field>=0&&(b.lastHint==='FIELD'?field:station)>0,'引导计数回退');
+    }
   }
   if(b.nights===a.nights)assert.equal(a.nightDay,b.nightDay,'过夜日期变化');
   else assert.ok(b.nightDay-(a.nightDay??-1)>=b.nights-a.nights,'过夜日期倒退');

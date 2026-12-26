@@ -23,7 +23,9 @@ class SettlementReplay {
                 var plan=plans[i];
                 var options=plan.surfaceOptions(c);
                 System.out.println(i+" "+line+" "+c.facing()+" "+NaturalEntryPlan.wildernessTicket(c)
-                        +" "+list(options)+" "+list(plan.settlementPads(c))+" "+list(plan.wildernessPads(c)));
+                        +" "+list(options)+" "+list(plan.settlementPads(c))+" "+list(plan.wildernessPads(c))
+                        +(args.length>1?" "+c.id()+" "+c.type().block+" "+c.type().kind+" "
+                        +c.type().naturalTier(c.contentSeed())+" "+c.contentSeed()+" "+plan.survivesSpacing(c):""));
             }
         }
     }

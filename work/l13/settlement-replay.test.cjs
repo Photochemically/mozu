@@ -112,3 +112,63 @@ test('projected village union excludes protected pieces and keeps the full edge 
     assert.equal(mask.possible(x*16+z),gap>3&&gap<=12);
   }
 });
+
+function ledgerFixture(){
+  const id=[-1,1,2,3],uuid='ffffffff-0000-0001-0000-000200000003',block='dimdoors:example';
+  const Entrance={Dimension:'minecraft:overworld',X:-9,Y:15,Z:4};
+  const portal={Id:id,Kind:'EXPLORATION',Tier:2,Seed:'-1777777777777777777',Entrance};
+  const data={NaturalAttempts:[{Id:id}],Portals:[portal,{Id:[1,2,3,4]}]};
+  const candidate={id:uuid,at:'-1,0',legacy:[0x74],pads:[],block,spaced:true,
+    tier:2,kind:'EXPLORATION',contentSeed:portal.Seed,ticket:false};
+  const chunk={structures:{References:{}},block_entities:[{x:-9,y:15,z:4,id:'dimdoors:entrance_rift',
+    closing:0,data:{destination:{type:'expedition_bridge:managed_entrance',portal:uuid}}}],
+    sections:['lower','upper'].map((half,Y)=>({Y,block_states:{palette:[{Name:block,Properties:{half,facing:'north'}}]}}))};
+  const saved=new Map([[candidate.at,chunk]]);
+  const seen=new Map();
+  const read=()=>require('./settlement-ledger.cjs').reconcile(data,[candidate],saved,seen);
+  return {candidate,data,seen,saved,chunk,read,portal};
+}
+test('ledger requires an exact journal, a matching door across the section boundary and its own live link',()=>{
+  const {read,chunk,saved,candidate}=ledgerFixture();
+  assert.equal(read().otherPortals,1);assert.equal(read().present,1);
+  assert.equal(read().complete,true);assert.equal(read().runtimeAcceptancePassed,false);
+  const rift=chunk.block_entities[0];
+  rift.data.destination.portal='other';
+  assert.equal(read().linkMismatch,1);
+  rift.data.destination.portal=candidate.id;rift.closing=1;
+  assert.equal(read().complete,false);
+  chunk.sections[1].block_states.palette[0].Properties.half='lower';
+  assert.equal(read().blockMismatch,1);
+  saved.clear();assert.equal(read().missingChunk,1);
+});
+test('no inferred wild placements or duplicate attempts and no cross-seed matches',()=>{
+  const {read,candidate,portal,chunk,data,seen}=ledgerFixture();
+  assert.equal(read().land.cityByExclusion,1);
+  candidate.ticket=true;assert.equal(read().land.unknown,1);
+  const row={placedX:-9,placedY:15,placedZ:4,land:'WILD'};
+  seen.set(candidate.id,row);assert.equal(read().land.WILD,1);
+  candidate.ticket=false;assert.throws(read,/eligibility/);
+  seen.clear();chunk.structures.References['minecraft:village_plains']=[1];
+  assert.equal(read().land.villageReferences,1);
+  assert.deepEqual(read().byReference.village,{eligible:1,ticketBits:0,present:1});
+  chunk.structures.References['mod:other']=[1];
+  assert.equal(read().byReference.other.present,1);
+  assert.equal(read().land.unknown,1);
+  delete chunk.structures.References['mod:other'];
+  seen.set(candidate.id,{...row,land:'VILLAGE'});assert.equal(read().land.VILLAGE,1);
+  portal.Entrance.X=-25;assert.throws(read,/proposal/);
+  portal.Entrance.X=-9;portal.Seed='-1777777777777777778';assert.throws(read,/proposal/);
+  portal.Seed=candidate.contentSeed;data.NaturalAttempts.push(data.NaturalAttempts[0]);assert.throws(read,/duplicate/);
+  data.NaturalAttempts.length=0;assert.throws(read,/journal/);
+});
+test('unmatched attempts, layout changes and non-overworld journals are not silently dropped',()=>{
+  const {read,data}=ledgerFixture();
+  const {policy}=require('./settlement-ledger.cjs');
+  data.NaturalAttempts.push({Id:[22,22,22,22]});
+  assert.equal(read().complete,false);assert.equal(read().unmatchedAttempts,1);
+  const pin={Dimension:'minecraft:overworld',Policy:{MinAttempts:1,MaxAttempts:2,MinDistance:48,
+    Weights:[150,300,300,150,50,25,25],RegionChunks:4,SettlementLayout:2}};
+  data.NaturalPolicies=[pin];policy(data);
+  pin.Policy.MinDistance=51;assert.throws(()=>policy(data),/policy/);
+  data.NaturalPolicies.push(pin);assert.throws(()=>policy(data),/single-dimension/);
+});

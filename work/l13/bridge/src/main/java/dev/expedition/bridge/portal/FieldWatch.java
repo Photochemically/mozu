@@ -35,6 +35,10 @@ public final class FieldWatch {
         return n.hasUUID("Unit") && mob.getUUID().equals(n.getUUID("Unit"))
                 && n.hasUUID("Portal") && portal.id().equals(n.getUUID("Portal"));
     }
+    static boolean active(Mob mob,PortalRecord portal){
+        return !mob.getTags().contains(WAITING)&&mob.getPersistentData().contains(RECORD)
+                &&matches(mob.getPersistentData().getCompound(RECORD),mob,portal);
+    }
     static PortalRecord owner(ServerLevel world,Mob mob){
         var portal=InstanceSpawnGuard.ownerAt(world,mob.blockPosition());
         if(portal==null || portal.phase()!=PortalRecord.Phase.READY || portal.selection()==null

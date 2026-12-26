@@ -107,7 +107,12 @@ public final class NaturalEntryEvents {
                 });
             }
             int x=ChunkPos.getX(load.chunk()),z=ChunkPos.getZ(load.chunk());
-            if(load.fresh() && !plan.chunk(x,z).isEmpty())data.naturalPending(dimension,load.chunk(),true);
+            if(load.fresh()){
+                var proposals=plan.chunk(x,z);
+                var audit=overworld&&policy.settlements()?TowerRouting.audit(server):null;
+                if(audit!=null&&audit.routed()&&audit.settlements())audit.census.accept(load.chunk(),proposals);
+                if(!proposals.isEmpty())data.naturalPending(dimension,load.chunk(),true);
+            }
             if(track&&data.naturalPending(dimension,load.chunk()))
                 data.roofCoverage().watch(load.chunk(),policy.minDistance());
             // A newly available neighbor can complete a deferred probe. Only already

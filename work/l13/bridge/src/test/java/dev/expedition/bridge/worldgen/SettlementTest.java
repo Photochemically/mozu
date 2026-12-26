@@ -503,4 +503,25 @@ class SettlementTest {
         }
         assertTrue(checked>0);
     }
+
+    @Test void cohortTracksFirstWriteOnlyAndDoesNotLoseAnUnloadedSite(){
+        var book=new SettlementCensus();
+        var c=new NaturalEntryPlan(11,policy).region(0,0).get(0);
+        book.accept(0,List.of(c));book.accept(0,List.of(c));
+        book.note(c.id(),"WAIT_CITY",null);
+        assertEquals(1,book.snapshot().getAsJsonObject("byLand").getAsJsonObject("UNKNOWN").get("WAIT").getAsInt());
+        book.note(c.id(),"WRITING",Land.CITY);
+        book.note(c.id(),"WAIT_ROOF",null);
+        assertEquals(1,book.snapshot().getAsJsonObject("byLand").getAsJsonObject("CITY").get("WRITING").getAsInt());
+        for(int i=1;i<=8192;i++)book.accept(i,List.of());
+        book.note(c.id(),"SHIFTED",Land.CITY);
+        var before=book.snapshot();
+        book.note(c.id(),"PLACED",Land.VILLAGE);
+        book.note(UUID.randomUUID(),"PLACED",Land.CITY);
+        assertEquals(before,book.snapshot());
+        assertEquals(8192,before.get("chunks").getAsInt());
+        assertTrue(before.get("capped").getAsBoolean());
+        assertEquals(1,before.get("candidates").getAsInt());
+        assertEquals(1,before.getAsJsonObject("byLand").getAsJsonObject("CITY").get("SHIFTED").getAsInt());
+    }
 }

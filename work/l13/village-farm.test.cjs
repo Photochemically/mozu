@@ -296,3 +296,28 @@ test('a subsequent night cannot reuse last morning or historical production',()=
   const state=verify(...group).farms[0].activity.rest;
   assert.ok(!state.morning&&!state.harvestAfter&&!state.plantAfter&&!state.refillAfter);
 });
+
+test('morning hints are bounded per shift, persist and do not manufacture production',()=>{
+  const group=fixture(),[,b,w,z]=group;
+  for(const r of group)farm(r).access={room:'CLEAR',door:'CLEAR',stairs:'CLEAR',station:'CLEAR',field:'CLEAR'};
+  for(const r of [b,w,z]){
+    farmer(r).rest={lodging:'CLAIMED',nights:1,nightDay:2,nightAt:80,sleepingHere:r===b,
+      mornings:r===b?0:1,sameDay:r!==b,...(r===b?{}:{morningAt:500,hintMorning:500,
+        hintAt:720,stationHints:1,fieldHints:0,lastHint:'STATION'})};
+    farmer(r).stationWorkAt=61;
+  }
+  const row=verify(...group).farms[0];
+  assert.equal(row.activity.rest.workAfter,false);
+  assert.ok(row.activity.rest.harvestAfter);
+  const old=farmer(z).rest;
+  for(const delta of [{stationHints:0},{stationHints:2},{hintAt:500},{hintAt:1700,stationHints:3},
+    {hintAt:1700,fieldHints:1},{lastHint:'FIELD'},{sameDay:1},{hintAt:undefined}]){
+    farmer(z).rest={...old,...delta};
+    assert.throws(()=>verify(...group));
+  }
+  farmer(z).rest={...old,sameDay:false};
+  assert.equal(verify(...group).farms[0].reload.rest.harvestAfter,false);
+  farmer(z).rest={...old,hintAt:2100,hintMorning:1800,nightDay:3,nightAt:1700,morningAt:1800,
+    nights:2,mornings:2,lastHint:'FIELD',stationHints:0,fieldHints:1};
+  assert.equal(verify(...group).farms[0].reload.rest.fieldHints,1);
+});

@@ -149,7 +149,9 @@ function watches(pop,b,summary){
     assert.ok(v&&Array.isArray(pop.fieldWatch),'missing path population');
     for(const key of ['offered','pending','stale','limited','blocked','started','rejected','overflow'])
       assert.ok(Number.isSafeInteger(v[key])&&v[key]>=0,'invalid field paths '+key);
-    assert.ok(v.pending<=128&&v.offered===v.pending+v.stale+v.limited+v.blocked+v.started+v.rejected,
+    const congested='congested' in v?v.congested:0;
+    assert.ok(Number.isSafeInteger(congested)&&congested>=0,'invalid field paths congested');
+    assert.ok(v.pending<=128&&v.offered===v.pending+v.stale+v.limited+v.blocked+v.started+v.rejected+congested,
       'field path balance');
     summary.paths={...v};
   }

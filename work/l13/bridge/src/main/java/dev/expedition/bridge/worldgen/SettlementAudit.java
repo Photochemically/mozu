@@ -75,6 +75,7 @@ final class SettlementAudit {
     synchronized void preserved(long packed,String structure){
         put(protectedChunks,packed,new Protected(ChunkPos.getX(packed),ChunkPos.getZ(packed),structure),256);
     }
+    SettlementSite.Land observed(UUID id){var value=land.get(id);return value==null?null:value.land();}
     void observe(NaturalEntryPlan.Candidate c,SettlementSite.Land value){
         put(land,c.id(),new Observation(value,null),2048);
     }

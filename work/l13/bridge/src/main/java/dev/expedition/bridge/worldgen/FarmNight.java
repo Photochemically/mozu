@@ -70,6 +70,7 @@ final class FarmNight {
         if(attempt)assign(level,v,site,mark);
         if(!v.getBrain().getMemory(MemoryModuleType.HOME).filter(GlobalPos.of(level.dimension(),site.home())::equals).isPresent())return;
         observe(mark,level.getDayTime(),level.getGameTime(),asleep(level,v,site),!v.isSleeping());
+        FarmShift.consider(level,v,site,mark);
     }
     // Count a pair of observations only. Never infer survival through unsampled nights.
     static void observe(CompoundTag m,long time,long tick,boolean resting,boolean awake){
@@ -98,6 +99,7 @@ final class FarmNight {
         rest.addProperty("sleepingHere",asleep(world,v,site));
         rest.addProperty("nights",m.getInt("nights"));rest.addProperty("mornings",m.getInt("mornings"));
         for(var key:new String[]{"nightAt","nightDay","morningAt"})if(m.contains(key))rest.addProperty(key,m.getLong(key));
+        FarmShift.describe(rest,world,m);
         row.add("rest",rest);
     }
 }

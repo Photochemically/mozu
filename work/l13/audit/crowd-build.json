@@ -1,0 +1,226 @@
+{
+  "date": "2026-12-26",
+  "base": "fc16ede9b85d562e20b25097d50cadb563ac2166",
+  "scope": "Garrison stair traffic and target scheduling, actual settlement placement, overnight C1 work",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "java": {
+    "classes": 306,
+    "tests": 1928,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 3616001,
+    "sha256": "6ef5ae1699059d5fe1eab3e16a00a75800c33d1e9d9fe51a43ed3c21ce6f5af0"
+  },
+  "pursuit": {
+    "tool": "tools/PursuitReplay.java",
+    "model": "Skewed burst at tick zero. All pending refreshed each ten ticks. Measured dispatch vs calculated FIFO. No entity movement or timing.",
+    "nearbyLimit": 24,
+    "leadSteps": 3,
+    "yieldSteps": 2,
+    "retryCooldownTicks": [
+      10,
+      29
+    ],
+    "stalledNodeTicks": 40,
+    "scenarios": [
+      {
+        "pockets": 1,
+        "unitsEach": 72,
+        "playersEach": 1,
+        "peak": 1,
+        "fifoLastPlayerFirstTick": 0,
+        "lastPlayerFirstTick": 0,
+        "allServedTick": 71
+      },
+      {
+        "pockets": 1,
+        "unitsEach": 72,
+        "playersEach": 3,
+        "peak": 1,
+        "fifoLastPlayerFirstTick": 71,
+        "lastPlayerFirstTick": 2,
+        "allServedTick": 71
+      },
+      {
+        "pockets": 1,
+        "unitsEach": 72,
+        "playersEach": 6,
+        "peak": 1,
+        "fifoLastPlayerFirstTick": 71,
+        "lastPlayerFirstTick": 5,
+        "allServedTick": 71
+      },
+      {
+        "pockets": 12,
+        "unitsEach": 72,
+        "playersEach": 1,
+        "peak": 2,
+        "fifoLastPlayerFirstTick": 5,
+        "lastPlayerFirstTick": 5,
+        "allServedTick": 431
+      },
+      {
+        "pockets": 12,
+        "unitsEach": 72,
+        "playersEach": 3,
+        "peak": 2,
+        "fifoLastPlayerFirstTick": 431,
+        "lastPlayerFirstTick": 17,
+        "allServedTick": 431
+      },
+      {
+        "pockets": 12,
+        "unitsEach": 72,
+        "playersEach": 6,
+        "peak": 2,
+        "fifoLastPlayerFirstTick": 431,
+        "lastPlayerFirstTick": 35,
+        "allServedTick": 431
+      }
+    ]
+  },
+  "ledger": {
+    "source": "B2 legacy closed world, targeted travel, not a random sample. settlement-ledger.cjs --reports",
+    "exit": 2,
+    "fullChunks": 6088,
+    "usable": 9,
+    "excluded": {
+      "routed_start_leak": 2
+    },
+    "candidates": 563,
+    "journaled": 477,
+    "unmatchedAttempts": 0,
+    "outsideJournal": 86,
+    "spacingEligible": 186,
+    "spacingRejected": 291,
+    "spacingEligibleWithoutPortal": 181,
+    "portals": 5,
+    "otherPortals": 5,
+    "present": 5,
+    "shift": {
+      "primary": 2,
+      "axial": 1,
+      "extended": 2
+    },
+    "land": {
+      "CITY": 2,
+      "VILLAGE": 2,
+      "WILD": 0,
+      "villageReferences": 0,
+      "cityByExclusion": 1,
+      "unknown": 0
+    },
+    "byReference": {
+      "none": {
+        "eligible": 112,
+        "ticketBits": 3,
+        "present": 3
+      },
+      "other": {
+        "eligible": 68,
+        "ticketBits": 1,
+        "present": 0
+      },
+      "village": {
+        "eligible": 6,
+        "ticketBits": 0,
+        "present": 2
+      }
+    },
+    "complete": true,
+    "runtimeAcceptancePassed": false
+  },
+  "farm": {
+    "workWindow": [
+      2600,
+      8800
+    ],
+    "endExclusive": true,
+    "stationHintsMax": 2,
+    "fieldHintsMax": 2,
+    "pauseTicks": 200,
+    "targetLifetimeTicks": 100,
+    "workInferredFromMovement": false
+  },
+  "pending": [
+    "Live path progress and simultaneous pursuit, load and congestion",
+    "Unbiased fresh settlement sessions, bathhouse leakage and actual wilderness placements",
+    "C1 sleep, morning job, harvest and replant continuity across reload"
+  ],
+  "focusedNode": {
+    "postReferenceGrouping": 45,
+    "failed": 0
+  },
+  "warnings": "Offline Mixin checks retain 53 previously reported missing types. C1 and routing checks passed. Gradle deprecations remain.",
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151, Dimensional Doors 5.4.4",
+  "tasks": [
+    "verifyL12City",
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei",
+    "verifyRiftFaces"
+  ],
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs",
+      "settlement-replay.test.cjs"
+    ],
+    "tests": 385,
+    "pass": 385,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

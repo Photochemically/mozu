@@ -53,14 +53,21 @@ class GarrisonRouteTest {
         queue.offer(new Ticket(id(1),id(1),id(9),1));
         for(int tick=1;tick<=2;tick++){
             queue.run(tick,t->{
-                order.add(t.pocket());if(t.pocket().equals(id(1)))assertEquals(id(9),t.target());
+                order.add(t.pocket());assertEquals(id(8),t.target());
+                if(t.pocket().equals(id(1)))assertEquals(id(2),t.unit());
                 return Outcome.BLOCKED;
             });
             queue.run(tick,t->fail("same tick"));
         }
         assertEquals(List.of(id(1),id(2),id(3),id(4)),order);
-        queue.run(10,t->fail("stale"));
-        assertEquals(new Stats(4,2,1,0,1,0,0,0),queue.stats(id(1)));
+        // The retargeted guard now belongs to a second player queue. Its
+        // refreshed request is still valid at tick 10, unlike the old group.
+        queue.run(10,t->{
+            assertEquals(id(1),t.pocket());assertEquals(id(1),t.unit());
+            assertEquals(id(9),t.target());return Outcome.BLOCKED;
+        });
+        assertEquals(1,queue.stats(id(2)).stale());
+        assertEquals(new Stats(4,2,0,0,2,0,0,0,0),queue.stats(id(1)));
     }
 
     @Test void aBottomSlabIsNotASpringboardForAOneAndAHalfBlockJump(){
@@ -115,5 +122,53 @@ class GarrisonRouteTest {
                 assertTrue(search(p->t.at(p)==Cell.HALF?Cell.BLOCKED:t.at(p),start,end).steps().isEmpty());
             }
         }
+    }
+
+    @Test void secondGuardPrefersOtherStairAndNarrowHallQueuesBehindLeader(){
+        Terrain wide=p->{
+            if(p.getX()<0||p.getX()>5||Math.abs(p.getZ())>1)return Cell.BLOCKED;
+            if(p.getZ()==0&&p.getX()>0&&p.getX()<5)return Cell.BLOCKED;
+            return p.getY()==Math.max(0,p.getX()-1)-1?Cell.FLOOR:Cell.CLEAR;
+        };
+        var end=A.east(5).above(4);
+        var leader=search(wide,A,end);
+        assertTrue(leader.steps().size()>3);
+        var traffic=new Traffic();
+        traffic.occupy(leader.steps().get(0));
+        traffic.lead(leader.steps().get(1));traffic.lead(leader.steps().get(2));
+        var follower=search(wide,A,end,traffic);
+        assertFalse(traffic.yieldFirst(follower.steps()));
+        assertEquals(-leader.steps().get(0).getZ(),follower.steps().get(0).getZ());
+        var narrow=hall(Set.of());
+        var only=search(narrow,A,B);
+        var queue=new Traffic();
+        queue.lead(only.steps().get(0));
+        assertTrue(queue.yieldFirst(search(narrow,A,B,queue).steps()));
+        assertFalse(new Traffic().yieldFirst(only.steps()));
+    }
+    @Test void targetRotationDoesNotStarveSecondPlayerOrKeepFormerTarget(){
+        var q=new GarrisonRoute.Queue();
+        for(int i=1;i<=72;i++)q.offer(new Ticket(id(1),id(i),id(101),100));
+        q.offer(new Ticket(id(1),id(72),id(102),100));
+        q.offer(new Ticket(id(1),id(71),id(103),100));
+        q.offer(new Ticket(id(1),id(71),id(103),101));
+        var targets=new ArrayList<UUID>();
+        for(int tick=101;tick<=104;tick++)q.run(tick,t->{
+            targets.add(t.target());return Outcome.CONGESTED;
+        });
+        assertEquals(List.of(id(101),id(102),id(103),id(101)),targets);
+        assertEquals(4,q.stats(id(1)).congested());
+        assertEquals(68,q.stats(id(1)).pending());
+        assertEquals(72,q.stats(id(1)).offered());
+        for(int tick=110;tick<200;tick++)q.run(tick,t->fail("stale"));
+        assertEquals(68,q.stats(id(1)).stale());
+    }
+    @Test void staleAssistedRouteYieldsToTargetMovementAndRetriesAreStaggered(){
+        assertFalse(GarrisonPursuit.drifted(A,A.above()));
+        assertTrue(GarrisonPursuit.drifted(A,A.below(2)));
+        assertTrue(GarrisonPursuit.drifted(A,A.west(5)));
+        var delays=new HashSet<Integer>();
+        for(int n=0;n<72;n++)delays.add(GarrisonPursuit.delay(id(n)));
+        assertEquals(20,delays.size());assertEquals(10,Collections.min(delays));assertEquals(29,Collections.max(delays));
     }
 }

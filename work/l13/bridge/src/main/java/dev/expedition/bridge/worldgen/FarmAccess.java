@@ -79,4 +79,7 @@ final class FarmAccess {
     static boolean bedside(ServerLevel level,FarmSite f){
         return pass(level,f.at(12,2,8),Step.ROOM,f.rotation().rotate(Direction.WEST))==State.CLEAR;
     }
+    static boolean margin(ServerLevel level,FarmSite f,int z){
+        return z>=3&&z<=10&&pass(level,f.at(7,1,z),Step.PATH,f.rotation().rotate(Direction.WEST))==State.CLEAR;
+    }
 }
