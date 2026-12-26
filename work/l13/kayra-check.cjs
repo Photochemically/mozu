@@ -1,7 +1,7 @@
 'use strict';
 // Pair a terminal build report with the initial audit. Optional follow-ups must be from the same save.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {parse,denseProfile,verifyBudget,coverage}=require('./field-check.cjs');
+const {parse,denseProfile,verifyBudget,coverage,watches,transitions}=require('./field-check.cjs');
 const manifest=require('./bridge/src/main/resources/kayra-v10.json');
 const dimension='dimdoors:dungeon_pockets';
 const xyz=p=>[p.x,p.y,p.z],key=p=>xyz(p).join();
@@ -87,10 +87,16 @@ function check(build,...audits){
   assert.equal(sites.size,data.boxes.length);
   const pending=new Set();
   let identity,time,load,opened,formation;
+  const observations=[];
   for(const [i,a] of audits.entries()){
     assert.ok(a.reportSchema===2&&a.runtimeAcceptancePassed===false&&a.source==='current_server_memory'
       &&a.portalCount===1&&a.portals.length===1&&a.scope&&a.scope===build.portal);
     const p=a.portals[0],b=a.buildingLoot,t=number(p.effectiveTier,1,5);
+    if(build.encounterBudget?.fieldWings){
+      const report={};
+      watches(a.pocketPopulation,build.encounterBudget,report);
+      if(report.signals)observations.push({index:i,...report});
+    }
     assert.ok(p.id===a.scope&&p.phase==='READY'&&p.structure===target&&p.destination.dimension===dimension
       &&typeof p.seedExact==='string'&&p.seedExact===build.seed&&p.selection.target===target
       &&p.selection.id==='expedition_bridge:external_v10/keep_kayra'&&p.selection.provider==='WDA');
@@ -172,12 +178,26 @@ function check(build,...audits){
   const budget36={total:last.cap36,prepaid:f.stock36,openedGoods:last.goods36-f.stock36,
     gems:36*last.gemDebits,remaining:last.remaining36};
   return {status:pending.size?'INCOMPLETE':'CONSISTENT',pending:[...pending],tier:identity[1],exits,
-    garrisonEdition:build.encounterBudget?.garrisonEdition,...formation,
+    garrisonEdition:build.encounterBudget?.garrisonEdition,...formation,...(observations.length?{observations}:{}),
     comparison:audits.length===1?'INITIAL_ONLY':'INITIAL_OPENED_RELOADED',
     budget36,points:Object.fromEntries(Object.entries(budget36).map(([k,v])=>[k,v/36])),
     opened:opened?.length??0,boxes:sites.size,rotation:f.rotation,guards:build.encounterBudget?.placedMembers??0,
     inspectInGame:require('./audit/kayra-routes.json').unconfirmed.map(at),
     traversalVerified:false,fallSafetyVerified:false,runtimeAcceptancePassed:false};
 }
-module.exports={check};
-if(require.main===module)console.log(JSON.stringify(check(...process.argv.slice(2).map(file=>parse(fs.readFileSync(file,'utf8')))),null,2));
+function compareWake(build,before,after){
+  const first=check(build,before),last=check(build,after);
+  assert.equal(first.tier,last.tier);
+  assert.deepEqual(before.portals[0].destination,after.portals[0].destination);
+  const delta=transitions(before,after);
+  assert.ok(first.observations&&last.observations&&delta.compared>0,'需要同一批加载的凯拉驻军');
+  return {tier:first.tier,comparison:'GARRISON_ONLY',...delta,
+    before:first.observations[0],after:last.observations[0],
+    pending:[...new Set([...first.pending,...last.pending])],runtimeAcceptancePassed:false};
+}
+module.exports={check,compareWake};
+if(require.main===module){
+  const args=process.argv.slice(2),watch=args[0]==='--watch';
+  if(watch){args.shift();assert.equal(args.length,3,'--watch 需要首建和前后两次快照');}
+  console.log(JSON.stringify((watch?compareWake:check)(...args.map(file=>parse(fs.readFileSync(file,'utf8')))),null,2));
+}

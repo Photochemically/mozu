@@ -1,6 +1,8 @@
 package dev.expedition.bridge.portal;
 
 import com.google.gson.*;
+import java.util.*;
+import net.minecraftforge.event.TickEvent;
 import dev.expedition.bridge.domain.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +17,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 public final class FieldWatch {
     private static final String WAITING="expedition_field_waiting_v1";
     private static final String RECORD="expedition_bridge:field_watch";
+    static boolean sleeping(Mob mob){return mob.isNoAi()&&mob.getTags().contains(WAITING);}
     public static void stage(Mob mob,PortalRecord portal){
         if(mob.isNoAi() || !mob.addTag(WAITING))return;
         bind(mob,portal);
@@ -57,10 +60,20 @@ public final class FieldWatch {
         row.addProperty("noAI",mob.isNoAi());
         rows.add(row);
     }
+    // One queue per active dungeon level. Values never hold a Level, Mob or Player.
+    private static final Map<ServerLevel,GarrisonSight> queues=Collections.synchronizedMap(new WeakHashMap<>());
+    private static GarrisonSight.Eyes eyes(Mob m,net.minecraft.world.entity.player.Player p){
+        return new GarrisonSight.Eyes(m.getX(),m.getEyeY(),m.getZ(),p.getX(),p.getEyeY(),p.getZ());
+    }
+    static void describeChecks(ServerLevel world,PortalRecord portal,JsonObject out){
+        var q=queues.get(world);
+        var stats=q==null?null:q.stats(portal.id());
+        if(stats!=null)out.add("fieldSight",new Gson().toJsonTree(stats));
+    }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void near(LivingEvent.LivingTickEvent event){
         if(!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel world)
-                || !mob.getTags().contains(WAITING) || (mob.tickCount+mob.getId())%5!=0
+                || !mob.getTags().contains(WAITING) || !mob.isAlive() || (mob.tickCount+mob.getId())%5!=0
                 || world.dimension()!=ModDimensions.DUNGEON)return;
         PortalRecord portal=null;
         for(var p:world.players()){
@@ -68,15 +81,41 @@ public final class FieldWatch {
             var signal=GarrisonWake.probe(p.distanceToSqr(mob),p.getY()-mob.getY());
             if(signal==GarrisonWake.WAIT)continue;
             if(portal==null && (portal=owner(world,mob))==null)return;
-            boolean same=portal==InstanceSpawnGuard.ownerAt(world,p.blockPosition());
-            if(!same)continue;
-            boolean visible=signal==GarrisonWake.VISIBLE && world.hasChunksAt(mob.blockPosition(),p.blockPosition())
-                    && mob.hasLineOfSight(p);
-            if(signal.allows(same,visible)){
+            if(portal!=InstanceSpawnGuard.ownerAt(world,p.blockPosition()))continue;
+            if(signal==GarrisonWake.NEAR){
                 awaken(mob,signal);
                 return;
             }
+            queues.computeIfAbsent(world,k->new GarrisonSight()).request(portal.id(),
+                    new GarrisonSight.Pair(mob.getUUID(),p.getUUID()),eyes(mob,p),world.getGameTime());
         }
+    }
+    private static final GarrisonSight.Evaluation INVALID=new GarrisonSight.Evaluation(GarrisonSight.Result.INVALID,null);
+    private static final GarrisonSight.Evaluation UNLOADED=new GarrisonSight.Evaluation(GarrisonSight.Result.UNLOADED,null);
+    private static final GarrisonSight.Evaluation VISIBLE=new GarrisonSight.Evaluation(GarrisonSight.Result.VISIBLE,null);
+
+    private static GarrisonSight.Evaluation inspect(ServerLevel world,UUID portalId,GarrisonSight.Pair pair){
+        if(!(world.getEntity(pair.unit()) instanceof Mob mob)||!mob.isAlive()||mob.isRemoved()
+                ||!mob.getTags().contains(WAITING))return INVALID;
+        var p=world.getPlayerByUUID(pair.player());
+        if(p==null||!p.isAlive()||p.isRemoved()||p.isSpectator()||p.level()!=world
+                ||GarrisonWake.probe(p.distanceToSqr(mob),p.getY()-mob.getY())!=GarrisonWake.VISIBLE)return INVALID;
+        var a=mob.blockPosition();
+        var b=p.blockPosition();
+        if(!world.hasChunksAt(Math.min(a.getX(),b.getX()),Math.min(a.getY(),b.getY()),Math.min(a.getZ(),b.getZ()),
+                Math.max(a.getX(),b.getX()),Math.max(a.getY(),b.getY()),Math.max(a.getZ(),b.getZ())))return UNLOADED;
+        var portal=owner(world,mob);
+        if(portal==null||!portalId.equals(portal.id())||portal!=InstanceSpawnGuard.ownerAt(world,p.blockPosition()))return INVALID;
+        if(!mob.hasLineOfSight(p))return new GarrisonSight.Evaluation(GarrisonSight.Result.BLOCKED,eyes(mob,p));
+        awaken(mob,GarrisonWake.VISIBLE);
+        return VISIBLE;
+    }
+    @SubscribeEvent
+    public void end(TickEvent.LevelTickEvent event){
+        if(event.phase!=TickEvent.Phase.END || !(event.level instanceof ServerLevel world)
+                ||world.dimension()!=ModDimensions.DUNGEON)return;
+        var q=queues.get(world);
+        if(q!=null)q.drain(world.getGameTime(),(id,pair)->inspect(world,id,pair));
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void hit(LivingHurtEvent event){

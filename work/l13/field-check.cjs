@@ -144,6 +144,17 @@ function coverage(b,summary){
   if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
 }
 function watches(pop,b,summary){
+  if(pop&&'fieldSight' in pop){
+    const v=pop.fieldSight;
+    assert.ok(v&&Array.isArray(pop.fieldWatch),'missing field watch');
+    for(const key of ['queued','repeated','cached','overflow','outstanding','invalid','unloaded','blocked','visible','peak'])
+      assert.ok(Number.isSafeInteger(v[key])&&v[key]>=0,'invalid field sight '+key);
+    assert.ok(v.outstanding<=512&&v.peak<=4&&v.peak<=v.blocked+v.visible
+      &&(v.peak>0)===(v.blocked+v.visible>0),'sight limits');
+    assert.equal(v.queued,v.outstanding+v.invalid+v.unloaded+v.blocked+v.visible,'sight accounting');
+    if(v.cached)assert.ok(v.blocked>0,'sight cache without a blocked pair');
+    summary.sight=v;
+  }
   if(!pop?.fieldWatch)return;
   assert.ok(pop.available===true&&pop.loadedOnly===true&&Array.isArray(pop.fieldWatch));
   const slots=new Map(),ids=new Set(),signals={WAIT:0,NEAR:0,VISIBLE:0,HIT:0};
@@ -300,9 +311,14 @@ function check(r, a, {annexOnly=false}={}) {
   } else assert.ok(summary.house, '仅适用于本批 18 扇验收门');
   return summary;
 }
-// Two snapshots across a reload with no new openings. Ignore clocks, player positions and live AI.
-function wake(build,before,after){
-  const left=check(build,before),right=check(build,after);
+// Match actual observed units. Queue totals are session-local, not a substitute for the same UUID.
+function transitions(before,after){
+  if('gameTime' in before||'gameTime' in after)assert.ok(Number.isSafeInteger(before.gameTime)
+    &&Number.isSafeInteger(after.gameTime)&&after.gameTime>=before.gameTime,'驻军快照时间倒退');
+  const destination=before.portals[0].destination;
+  assert.ok(Number.isSafeInteger(destination.nativePocketId)&&destination.nativePocketId>=0);
+  assert.equal(after.portals[0].destination.nativePocketId,destination.nativePocketId);
+  const bySignal={VISIBLE:0,NEAR:0,HIT:0};
   const previous=new Map((before.pocketPopulation?.fieldWatch??[]).map(r=>[r.unit,r]));
   let compared=0,awakened=0;
   for(const now of after.pocketPopulation?.fieldWatch??[]){
@@ -311,14 +327,15 @@ function wake(build,before,after){
     assert.equal(now.startY,prior.startY);
     if(!prior.waiting)assert.equal(now.signal,prior.signal);
     compared++;
-    if(prior.waiting&&!now.waiting)awakened++;
+    if(prior.waiting&&!now.waiting){awakened++;bySignal[now.signal]++;}
   }
+  return {compared,awakened,bySignal};
+}
+function wake(build,before,after){
+  const left=check(build,before),right=check(build,after);
   assert.equal(left.portal,right.portal);
   assert.equal(left.tier,right.tier);
-  const destination=before.portals[0].destination;
-  assert.ok(Number.isSafeInteger(destination.nativePocketId)&&destination.nativePocketId>=0);
-  assert.equal(after.portals[0].destination.nativePocketId,destination.nativePocketId);
-  return {...right,compared,awakened};
+  return {...right,...transitions(before,after)};
 }
 function compareWake(build,before,after){
   const result=wake(build,before,after);
@@ -340,7 +357,7 @@ function repeat(build,before,after){
     assert.deepEqual(a[key],b[key],'重载后账本发生变化 '+key);
   return {...right,unchangedLedger:true};
 }
-module.exports={check,parse,denseProfile,verifyBudget,coverage,fieldFixed,careerRoot,repeat,compareWake};
+module.exports={watches,transitions,check,parse,denseProfile,verifyBudget,coverage,fieldFixed,careerRoot,repeat,compareWake};
 if(require.main===module){
   const args=process.argv.slice(2),watch=args[0]==='--watch';
   if(watch)args.shift();

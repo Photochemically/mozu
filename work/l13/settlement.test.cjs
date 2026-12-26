@@ -277,3 +277,36 @@ test('only villages may report horizontal exclusions and a sealed window cannot 
   p.sealed=false;
   assert.throws(()=>inspect(b,'routed'),/probe_truncated/);
 });
+
+test('ranked village infill stops only after 32 detail checks and accounts for every filtered pad',()=>{
+  const [,b]=calibrated(),s=slot(b);
+  Object.assign(q(b).settlements,{wildRadius:8,wildLimit:32,infillLimit:80,infillChecks:32});
+  const {infill}=require('./settlement-grid.cjs');
+  const r=p=>((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2;
+  const more=Array.from({length:256},(_,i)=>i).filter(p=>(p>>4)>=2&&(p>>4)<=13&&(p&15)>=2&&(p&15)<=13
+    &&![0,9].includes(r(p))&&infill(p,s.x,s.z)===2).sort((a,b)=>r(a)-r(b)||a-b);
+  refused(b,'VILLAGE','TERRAIN');
+  s.pads.push(...more.slice(0,50));
+  Object.assign(s.probes,{attempts:{GEOMETRY:14,SPACE:s.alternates+4+32},sealed:false,clipped:14,
+    extraClipped:14,extraTried:32,capped:true});
+  const read=()=>inspect(b,'routed');
+  read();
+  s.probes.capped=false;assert.throws(read,/probe_truncated/);
+  s.probes.capped=true;
+  for(const patch of [{extraTried:33},{extraClipped:13},{clipped:13},{extraTried:31}]){
+    const old={...s.probes};Object.assign(s.probes,patch);
+    assert.throws(read,/invalid_infill_checks/);s.probes=old;
+  }
+  q(b).settlements.infillChecks=33;assert.throws(read,/infill_limit/);
+  delete q(b).settlements.infillChecks;q(b).settlements.infillLimit=48;
+  s.pads.pop();s.pads.pop();
+  assert.throws(read,/unexpected_infill_checks/);
+});
+test('infill replay crosses old rank limit on clipped plots but never borrows a 33rd check',()=>{
+  const {infillTrial}=require('./settlement-replay.cjs');
+  const order=Array.from({length:80},(_,i)=>i);
+  const mask={possible:p=>p>=40};
+  assert.deepEqual(infillTrial(order,mask,p=>p===66),{tried:27,visited:67,success:true,capped:false});
+  assert.deepEqual(infillTrial(order,mask,p=>p===72),{tried:32,visited:72,success:false,capped:true});
+  assert.deepEqual(infillTrial(order,null,p=>p===32),{tried:32,visited:32,success:false,capped:true});
+});

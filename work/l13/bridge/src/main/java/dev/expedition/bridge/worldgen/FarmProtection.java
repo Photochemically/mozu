@@ -133,4 +133,47 @@ public final class FarmProtection {
             if(audit!=null&&mob.getTarget()!=farmer)audit.districts.target(site,true);
         }
     }
+
+    // Close the gap until the next pursuit sweep when a worker walks home.
+    // Only direct melee from the same four vanilla pursuers. No generic invulnerability.
+    @SubscribeEvent(priority=EventPriority.LOW)
+    public void melee(net.minecraftforge.event.entity.living.LivingAttackEvent event){
+        if(!(event.getEntity() instanceof Villager farmer)||!(farmer.level() instanceof ServerLevel level)
+                ||!(event.getSource().getDirectEntity() instanceof Zombie zombie)
+                ||zombie!=event.getSource().getEntity()||zombie.level()!=level||!localThreat(zombie)
+                ||!event.getSource().is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK))return;
+        var site=shelter(level,farmer);
+        if(site==null)return;
+        event.setCanceled(true);
+        var audit=TowerRouting.audit(level.getServer());
+        if(audit!=null)audit.districts.defended(site,true);
+    }
+    enum Asset { STATION, CROP, SOIL }
+    static boolean productive(FarmSite site,BlockPos pos,Asset kind){
+        return switch(kind){
+            case STATION -> site.station().equals(pos);
+            case CROP -> site.crop(pos);
+            case SOIL -> site.crop(pos.above());
+        };
+    }
+    // Preserve live production cells only. No change to loot, entities,
+    // player demolition, redstone TNT, or any block outside a verified plot.
+    @SubscribeEvent(priority=EventPriority.LOW)
+    public void blast(net.minecraftforge.event.level.ExplosionEvent.Detonate event){
+        if(!(event.getLevel() instanceof ServerLevel level)||level.dimension()!=Level.OVERWORLD
+                ||!(event.getExplosion().getExploder() instanceof net.minecraft.world.entity.monster.Enemy)
+                ||!level.getServer().isSameThread()||event.getAffectedBlocks().isEmpty()||!TowerRouting.settlements(level))return;
+        event.getAffectedBlocks().removeIf(pos->{
+            var live=FarmWork.loaded(level,pos);
+            if(live==null)return false;
+            Asset kind=live.is(Blocks.FARMLAND)?Asset.SOIL:live.is(Blocks.COMPOSTER)?Asset.STATION:
+                    live.getBlock() instanceof net.minecraft.world.level.block.CropBlock?Asset.CROP:null;
+            if(kind==null)return false;
+            var site=find(level,pos,kind==Asset.SOIL);
+            if(site==null||!productive(site,pos,kind))return false;
+            var audit=TowerRouting.audit(level.getServer());
+            if(audit!=null)audit.districts.defended(site,false);
+            return true;
+        });
+    }
 }

@@ -132,6 +132,13 @@ final class FarmInspection {
         r.addProperty("tagged",v.getTags().contains(FarmSite.FARMER));
         if(mark.contains("firstAccess"))r.addProperty("firstAccess",mark.getString("firstAccess"));
         if(mark.contains("stationWorkAt"))r.addProperty("stationWorkAt",mark.getLong("stationWorkAt"));
+        if(mark.contains("stationVisits")){
+            r.addProperty("stationVisits",mark.getInt("stationVisits"));
+            r.addProperty("lastStationWorkAt",mark.getLong("lastStationWorkAt"));
+        }
+        if(mark.getBoolean("routed"))for(String key:new String[]{"immediateReplants","bareHarvests"}){
+            r.addProperty(key,mark.getInt(key));r.addProperty(key+"At",mark.getLong(key+"At"));
+        }
         r.addProperty("arrival",mark.contains("arrival")?mark.getString("arrival"):"CONTROL");
         for(String key:new String[]{"routed","jobCleared","homeCleared"})r.addProperty(key,mark.getBoolean(key));
         r.addProperty("job",claim(v.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null),world,f.station()));

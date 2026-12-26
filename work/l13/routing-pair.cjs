@@ -70,7 +70,14 @@ function checkPads(s,rural){
     &&(!p.hits||p.reads>0),'probe_count');
   check((p.attempts.OK||0)===(s.matches?1:0)&&(!s.matches||p.hits+p.reads>=25)
     &&(d==='UNOBSERVED'||(p.attempts.WAIT||0)===(d==='WAIT_ROOF'?1:0)),'probe_result');
-  if(d==='TERRAIN')check(p.sealed||tests===possible,'probe_truncated');
+  if(rural?.infillChecks!==undefined){
+    const {extraTried:n,extraClipped:m,capped}=p;
+    const used=Math.max(0,tests-(possible-(town?extra:0)));
+    check(count(n)&&count(m)&&n<=rural.infillChecks&&m<=p.clipped&&n+m===used&&typeof capped==='boolean'
+      &&(!used||!s.matches||n>0)&&(!capped||town&&!p.sealed&&!s.matches&&n===rural.infillChecks
+      &&tests<possible&&['TERRAIN','UNOBSERVED'].includes(d)),'invalid_infill_checks');
+  }else check(!('extraTried' in p||'extraClipped' in p||'capped' in p),'unexpected_infill_checks');
+  if(d==='TERRAIN')check(p.sealed||p.capped||tests===possible,'probe_truncated');
   if(s.matches){
     if(extended(s))check(tests===2+s.alternates+index,'pad_order');
     else check(s.placedX===s.x&&s.placedZ===s.z?tests===1:tests>=2&&tests<=1+s.alternates,'probe_order');
@@ -135,7 +142,9 @@ function inspect(r,side){
     &&route.mode===(routed?'REDIRECT_SITES':'OBSERVE_SITES')&&route.expired===false,'inactive_trial');
   const v2=q.settlements!==undefined,calibrated=q.settlements?.padRadius!==undefined;
   const rural=(q.settlements?.wildRadius!==undefined||q.settlements?.wildLimit!==undefined)?q.settlements:null;
-  if(q.settlements?.infillLimit!==undefined)check(rural?.wildRadius===8&&rural.infillLimit===48,'infill_limit');
+  if(q.settlements?.infillLimit!==undefined||q.settlements?.infillChecks!==undefined)
+    check(rural?.wildRadius===8&&(rural.infillLimit===48&&rural.infillChecks===undefined
+      ||rural.infillLimit===80&&rural.infillChecks===32),'infill_limit');
   if(rural)check(calibrated&&(rural.wildRadius===4&&rural.wildLimit===4
     ||rural.wildRadius===8&&rural.wildLimit===32),'wild_limits');
   if(calibrated){

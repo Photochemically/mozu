@@ -164,6 +164,18 @@ function villageMask(boxes){
   }
   return {empty:!rows.some(Boolean),possible:p=>!!(rows[p&15]&(1<<(p>>4)))};
 }
+// Compare identical draws and terrain. The first 48 ranks reproduce the
+// previous settlement policy. A clipped rank never consumes a detail check.
+function infillTrial(pads,mask,pass,details=32){
+  let tried=0,visited=0;
+  for(const pad of pads){
+    if(tried>=details)return {tried,visited,capped:true,success:false};
+    visited++;
+    if(!mask||mask.possible(pad))tried++;
+    if(pass(pad))return {tried,visited,capped:false,success:true};
+  }
+  return {tried,visited,capped:false,success:false};
+}
 function run(world,panel=0,hints=false){
   const leads=[];
   const seed=readNbt(fs.readFileSync(path.join(world,'level.dat'))).Data.WorldGenSettings.seed;
@@ -257,12 +269,23 @@ function run(world,panel=0,hints=false){
       const original=safe||(open?nearby(r):r.pads).some(p=>(open||!isExtra(p))&&pass(p,true));
       k.beforeInfill=(k.beforeInfill??0)+Number(original);
       if(original)k.extended++;
-      else if(!open){
-        for(const p of r.pads){
-          if(!isExtra(p))continue;
-          k.extraTests=(k.extraTests??0)+1;
-          if(pass(p,true)){k.extended++;break;}
-        }
+      if(!open){
+        const pads=r.pads.filter(isExtra);
+        const eligible=p=>!mask||mask.possible(p);
+        const legacy=original||pads.slice(0,48).some(p=>{
+          if(!eligible(p))return false;
+          k.legacy48Details=(k.legacy48Details??0)+1;
+          return sample(t,p>>4,p&15,kind,boxes,r.face,true)==='pass';
+        });
+        k.legacy48=(k.legacy48??0)+Number(legacy);
+        if(original)continue;
+        const next=infillTrial(pads,mask,p=>pass(p,true));
+        k.extraTests=(k.extraTests??0)+next.visited;
+        k.extraDetails=(k.extraDetails??0)+next.tried;
+        k.capped=(k.capped??0)+Number(next.capped);
+        k.lost=(k.lost??0)+Number(legacy&&!next.success);
+        k.gained=(k.gained??0)+Number(!legacy&&next.success);
+        if(next.success)k.extended++;
       }
     }
   },selected);
@@ -274,7 +297,7 @@ function run(world,panel=0,hints=false){
   return {full,openLayouts,draws:hits.filter(r=>!r.index).length,total,byKind,...(panel?{counterfactualLayouts:panel,stress}:{}),
     ...(hints?{leads}:{}),terrainEstimateOnly:true,runtimeAcceptancePassed:false};
 }
-module.exports={villageMask,blocks,visit,unpack,surface,meter,sample,openOpportunity,district,rolls,nearby,run};
+module.exports={infillTrial,villageMask,blocks,visit,unpack,surface,meter,sample,openOpportunity,district,rolls,nearby,run};
 if(require.main===module){
   const flags=process.argv.slice(3);
   assert.ok(process.argv[2]&&flags.every(x=>['--hints','--panel','--panel32'].includes(x)),

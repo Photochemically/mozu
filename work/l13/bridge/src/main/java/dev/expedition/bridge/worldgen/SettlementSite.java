@@ -172,6 +172,20 @@ public final class SettlementSite {
         }
         boolean empty(){return empty;}
     }
+    enum Step { CHECK, SKIP, STOP }
+    static final class Infill {
+        int tried,clipped;
+        boolean capped;
+        Step next(boolean extra,boolean possible){
+            if(extra&&tried>=NaturalEntryPlan.INFILL_CHECKS){capped=true;return Step.STOP;}
+            if(!possible){
+                if(extra)clipped++;
+                return Step.SKIP;
+            }
+            if(extra)tried++;
+            return Step.CHECK;
+        }
+    }
     static final class Probe {
         private final ServerLevel level;
         private final LevelChunk chunk;
@@ -188,17 +202,19 @@ public final class SettlementSite {
             if(mask==null)mask=new VillageMask(chunk.getPos(),survey.pieces());
             return !mask.empty();
         }
-        boolean clipped(NaturalEntryPlan.Candidate candidate){
-            if(mask==null||mask.possible(candidate.x(),candidate.z()))return false;
-            clipped++;
-            note(Rejection.GEOMETRY);
-            return true;
+        private final Infill infill=new Infill();
+        Step next(NaturalEntryPlan.Candidate base,NaturalEntryPlan.Candidate candidate){
+            var step=infill.next(NaturalEntryPlan.infill(base,candidate),
+                    mask==null||mask.possible(candidate.x(),candidate.z()));
+            if(step==Step.SKIP){clipped++;note(Rejection.GEOMETRY);}
+            return step;
         }
         Probe(ServerLevel level,LevelChunk chunk,Survey survey){
             this.level=level;this.chunk=chunk;this.survey=survey;
         }
         void note(Rejection reason){attempts.merge(reason,1,Integer::sum);}
-        Evidence evidence(){return new Evidence(Map.copyOf(attempts),reads,hits,clipped,mask!=null&&mask.empty());}
+        Evidence evidence(){return new Evidence(Map.copyOf(attempts),reads,hits,clipped,mask!=null&&mask.empty(),
+                infill.tried,infill.clipped,infill.capped);}
         private Tile tile(BlockPos pos){
             int key=((pos.getX()&15)<<4)|(pos.getZ()&15);
             if(tiles[key]!=null&&sampledY[key]==pos.getY()){hits++;return tiles[key];}
@@ -243,8 +259,8 @@ public final class SettlementSite {
         }
         private BlockPos refuse(Rejection why){note(why);return null;}
     }
-    record Evidence(Map<Rejection,Integer> attempts,int reads,int hits,int clipped,boolean sealed){
-        Evidence(Map<Rejection,Integer> attempts,int reads,int hits){this(attempts,reads,hits,0,false);}
+    record Evidence(Map<Rejection,Integer> attempts,int reads,int hits,int clipped,boolean sealed,int extraTried,int extraClipped,boolean capped){
+        Evidence(Map<Rejection,Integer> attempts,int reads,int hits){this(attempts,reads,hits,0,false,0,0,false);}
     }
     static boolean belongs(NaturalEntryPlan plan,Survey district,NaturalEntryPlan.Candidate base,NaturalEntryPlan.Candidate actual){
         if(!district.possible()||!base.id().equals(actual.id())

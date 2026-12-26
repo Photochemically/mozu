@@ -274,4 +274,56 @@ class FarmSiteTest {
         assertNull(events.get(6).lastDamage());
         assertEquals("minecraft:zombie",events.get(7).actor());
     }
+
+    @Test void stationCountsDistinctVerifiedWorkAndMigratesFirstVisitOnly(){
+        var mark=new CompoundTag();
+        for(long time:new long[]{-1,0,0,55,54,55})FarmWork.creditStation(mark,time);
+        assertEquals(0,mark.getLong("stationWorkAt"));
+        assertEquals(55,mark.getLong("lastStationWorkAt"));
+        assertEquals(2,mark.getInt("stationVisits"));
+        var older=new CompoundTag();
+        older.putLong("stationWorkAt",100);
+        FarmWork.creditStation(older,100);
+        assertFalse(older.contains("stationVisits"));
+        FarmWork.creditStation(older,150);
+        assertEquals(2,older.getInt("stationVisits"));
+        assertEquals(100,older.getLong("stationWorkAt"));
+        var saved=older.copy();
+        FarmWork.creditStation(saved,150);
+        assertEquals(older,saved);
+    }
+    @Test void laterPlantingIsNotSameActionReplant(){
+        var mark=new CompoundTag();
+        FarmWork.transition(mark,MATURE,NEW,4);
+        assertFalse(mark.contains("immediateReplants"));
+        mark.putBoolean("routed",true);
+        FarmWork.transition(mark,MATURE,EMPTY,10);
+        FarmWork.transition(mark,EMPTY,NEW,11);
+        FarmWork.transition(mark,MATURE,NEW,12);
+        assertEquals(1,mark.getInt("bareHarvests"));
+        assertEquals(10,mark.getLong("bareHarvestsAt"));
+        assertEquals(1,mark.getInt("immediateReplants"));
+        assertEquals(12,mark.getLong("immediateReplantsAt"));
+        assertEquals(3,mark.getInt("plantings"));
+    }
+    @Test void blastProtectionFollowsOriginalRotatedProductionCellsOnly(){
+        for(var rotation:Rotation.values()){
+            var site=new FarmSite(farm.origin(),rotation);
+            int stations=0,crops=0,soils=0;
+            for(int i=-1;i<=18;i++)for(int j=-1;j<=13;j++)for(int y=-1;y<=4;y++){
+                var pos=site.at(i,y,j);
+                if(FarmProtection.productive(site,pos,FarmProtection.Asset.STATION))stations++;
+                if(FarmProtection.productive(site,pos,FarmProtection.Asset.CROP))crops++;
+                if(FarmProtection.productive(site,pos,FarmProtection.Asset.SOIL))soils++;
+            }
+            assertEquals(1,stations);assertEquals(37,crops);assertEquals(37,soils);
+        }
+    }
+    @Test void preventionEventsRemainIndependentAndSessionLocal(){
+        var a=new SettlementAudit();
+        a.defended(farm,true);a.target(farm,false);a.defended(farm,false);
+        a.prevented(farm,true);a.target(farm,true);a.defended(farm,false);
+        assertEquals(new SettlementAudit.Protection(1,0,1,1,1,2),a.prevented(farm));
+        assertEquals(new SettlementAudit.Protection(0,0),new SettlementAudit().prevented(farm));
+    }
 }

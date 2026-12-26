@@ -39,7 +39,7 @@ class SettlementTest {
                     pass=next;
                     if(dense)extraCount++;
                     if(!dense)assertEquals(0,extraCount);
-                    assertTrue(extraCount<=48);
+                    assertTrue(extraCount<=NaturalEntryPlan.INFILL_LIMIT);
                     int r=(a.x()-c.x())*(a.x()-c.x())+(a.z()-c.z())*(a.z()-c.z());
                     assertTrue(r>=prev&&r>0&&r<=(dense?242:64)&&r!=9);
                     prev=r;
@@ -474,5 +474,33 @@ class SettlementTest {
             assertEquals(!any,mask.empty());
             assertFalse(mask.possible(x-1,z+2));
         }
+    }
+
+    @Test void onlyUnmaskedInfillConsumesExtraChecks(){
+        var b=new SettlementSite.Infill();
+        for(int i=0;i<48;i++)assertEquals(SettlementSite.Step.SKIP,b.next(true,false));
+        for(int i=0;i<32;i++)assertEquals(SettlementSite.Step.CHECK,b.next(true,true));
+        assertEquals(48,b.clipped);
+        assertEquals(32,b.tried);
+        assertFalse(b.capped);
+        assertEquals(SettlementSite.Step.STOP,b.next(true,false));
+        assertTrue(b.capped);
+        assertEquals(SettlementSite.Step.CHECK,b.next(false,true));
+        assertEquals(32,b.tried);
+    }
+
+    @Test void cityPrefixHasSameRankAndDoesNotSpendExtraOnAxialShifts(){
+        var plan=new NaturalEntryPlan(-9723L,policy);
+        int checked=0;
+        for(int i=-4;i<=4;i++)for(var c:plan.region(i,0)){
+            var all=plan.settlementPads(c);
+            var city=plan.cityPads(c);
+            assertEquals(all.subList(0,city.size()),city);
+            for(var axial:plan.surfaceOptions(c))assertFalse(NaturalEntryPlan.infill(c,axial));
+            long n=all.stream().filter(p->NaturalEntryPlan.infill(c,p)).count();
+            assertEquals(Math.min(33,n),city.stream().filter(p->NaturalEntryPlan.infill(c,p)).count());
+            if(n>33)checked++;
+        }
+        assertTrue(checked>0);
     }
 }

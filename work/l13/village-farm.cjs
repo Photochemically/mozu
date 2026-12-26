@@ -82,6 +82,7 @@ function at(row,x,y,z){
     default:assert.fail('unknown rotation');
   }
 }
+const cropActions={immediateReplants:'immediateReplantsAt',bareHarvests:'bareHarvestsAt'};
 const history={trades:'lastTrade',refills:'lastRefill',harvests:'harvestsAt',plantings:'plantingsAt'};
 function site(row,side,time){
   const pending=[],changed=[],hints=[];
@@ -127,6 +128,11 @@ function site(row,side,time){
       const {blockedTargets,releasedTargets}=row.prevented;
       nat(blockedTargets);nat(releasedTargets);
       Object.assign(counters,{blockedTargets,releasedTargets});
+    }
+    if('stoppedMelee' in row.prevented||'sparedBlocks' in row.prevented){
+      const {stoppedMelee,sparedBlocks}=row.prevented;
+      nat(stoppedMelee);nat(sparedBlocks);
+      Object.assign(counters,{stoppedMelee,sparedBlocks});
     }
     assert.ok(side==='routed'||Object.values(counters).every(n=>n===0),'对照组不应拦截');
   }
@@ -202,6 +208,14 @@ function site(row,side,time){
     nat(f.stationWorkAt);assert.ok(f.stationWorkAt<=time,'到岗时间晚于导出');
     result.stationWorkAt=f.stationWorkAt;
   }else if(row.access&&side==='routed')hints.push('尚未见农夫在原堆肥桶实际工作');
+  if('stationVisits' in f||'lastStationWorkAt' in f){
+    nat(f.stationVisits);nat(f.lastStationWorkAt);
+    assert.ok(f.stationVisits>0&&f.lastStationWorkAt<=time&&f.stationWorkAt<=f.lastStationWorkAt
+      &&(f.stationVisits===1)===(f.stationWorkAt===f.lastStationWorkAt)
+      &&f.stationVisits<=f.lastStationWorkAt-f.stationWorkAt+1,'反复到岗时间或次数异常');
+    result.stationVisits=f.stationVisits;
+    result.lastStationWorkAt=f.lastStationWorkAt;
+  }
   if(f.arrival==='OBSTRUCTED')assert.ok('firstAccess' in f,'缺少首次受阻的通路检查');
   assert.equal(f.tagged,true);
   assert.equal(f.routed,side==='routed');
@@ -231,6 +245,17 @@ function site(row,side,time){
   for(const [k,t] of Object.entries(history)){
     nat(f[k]);nat(f[t]);assert.ok(f[t]<=time&&(f[k]||f[t]===0));
   }
+  if(Object.keys(cropActions).some(k=>k in f||cropActions[k] in f)){
+    assert.ok(f.routed,'对照组出现分流耕作记录');
+    for(const [k,t] of Object.entries(cropActions)){
+      nat(f[k]);nat(f[t]);
+      assert.ok(f[t]<=f.harvestsAt&&(f[k]||!f[t]),'收割分项时间异常');
+      result[k]=f[k];result[t]=f[t];
+    }
+    assert.ok(f.immediateReplants+f.bareHarvests<=f.harvests&&f.immediateReplants<=f.plantings
+      &&f.immediateReplantsAt<=f.plantingsAt,'补种与收割分项不符');
+    if(f.bareHarvestsAt>f.plantingsAt)hints.push('最近一次收割后暂未见补种，请对照空田和余种');
+  }
   return {...result,profession:f.profession,job:f.job,home:f.home,arrival:f.arrival,original,orders,seedItems:f.seedItems,
     trades:f.trades,refills:f.refills,harvests:f.harvests,plantings:f.plantings};
 }
@@ -243,11 +268,23 @@ function progress(a,b,lo,hi){
   if('firstAccess' in f)assert.equal(g.firstAccess,f.firstAccess,'首次通行记录变化');
   if('stationWorkAt' in f)assert.equal(g.stationWorkAt,f.stationWorkAt,'首次到岗记录变化');
   if(f.arrival!=='PENDING')assert.equal(g.arrival,f.arrival,'首次认岗结果改变');
-  for(const [key,t] of Object.entries(history)){
+  const counters={...history};
+  if('stationVisits' in f)counters.stationVisits='lastStationWorkAt';
+  if('immediateReplants' in f)Object.assign(counters,cropActions);
+  for(const [key,t] of Object.entries(counters)){
     assert.ok(g[key]>=f[key]&&g[t]>=f[t]&&g[t]<=hi,key+' 记录回退');
     if(g[key]===f[key])assert.equal(g[t],f[t]);
-    else assert.ok(g[t]>=lo,key+' 时间异常');
+    else assert.ok(g[t]>=lo&&(key!=='stationVisits'||g[t]>f[t]),key+' 时间异常');
   }
+  // Report only activity observed between exports. A reload with unchanged totals
+  // proves persistence but must not count as another shift.
+  const diff={};
+  for(const key of Object.keys(counters))diff[key]=g[key]-f[key];
+  if('immediateReplants' in diff){
+    assert.ok(diff.immediateReplants+diff.bareHarvests===diff.harvests
+      &&diff.immediateReplants<=diff.plantings,'新增耕作与分项不符');
+  }
+  return diff;
 }
 function verify(control,routed,activity,reload,mode='both'){
   assert.ok(['farm','village','both'].includes(mode));
@@ -299,7 +336,7 @@ function verify(control,routed,activity,reload,mode='both'){
     if(shift)row.relocated=shift;
     if(work){
       row.activity=site(work,'routed',activity.gameTime);
-      progress(first,work,routed.gameTime,activity.gameTime);
+      row.sinceInitial=progress(first,work,routed.gameTime,activity.gameTime);
       const person=work.farmers[0],initial=first.farmers[0];
       if(person&&initial){
         if(person.trades<=initial.trades||person.lastTrade<=routed.gameTime)out.pending.push(k+' 尚无新交易');
@@ -310,7 +347,7 @@ function verify(control,routed,activity,reload,mode='both'){
     if(later){
       row.reload=site(later,'routed',reload.gameTime);
       progress(first,later,routed.gameTime,reload.gameTime);
-      if(work)progress(work,later,activity.gameTime,reload.gameTime);
+      if(work)row.sinceActivity=progress(work,later,activity.gameTime,reload.gameTime);
     }else out.pending.push(k+' 缺少重载后的农场');
     for(const stage of ['control','initial','activity','reload'])if(row[stage]){
       const part=row[stage];

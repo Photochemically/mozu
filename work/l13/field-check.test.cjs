@@ -185,3 +185,16 @@ test('position shortage, skipped slots and collision failures are distinct from 
   Object.assign(g,{plannedMechanicPoints:17,plannedPoints:74,refundedPoints:4});
   assert.throws(()=>verifyBudget(profile,g,4,stats));
 });
+
+test('sight counters balance per session and never substitute for observed mob state',()=>{
+  const {watches}=require('./field-check.cjs');
+  const fieldSight={queued:7,repeated:11,cached:9,overflow:0,outstanding:1,invalid:1,unloaded:1,blocked:3,visible:1,peak:4};
+  const report={},check=delta=>watches({available:true,loadedOnly:true,fieldWatch:[],fieldSight:{...fieldSight,...delta}},
+    {placedMembers:7,fieldWings:[]},report);
+  check({});
+  assert.equal(report.signals.VISIBLE,0);
+  assert.equal(report.sight.visible,1);
+  assert.equal(report.unobserved,7);
+  for(const delta of [{peak:5},{queued:8},{unloaded:-1},{queued:519,outstanding:513},{cached:1,blocked:0,visible:4}])
+    assert.throws(()=>check(delta),/sight/);
+});

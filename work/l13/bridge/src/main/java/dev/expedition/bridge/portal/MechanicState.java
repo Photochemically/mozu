@@ -50,6 +50,12 @@ public final class MechanicState {
 
     private MechanicState(){}
 
+    // The tags only skip work. Each enabled path still checks the paid NBT assignment.
+    static boolean needsTick(java.util.Set<String> tags){
+        return tags.contains(GUARDED)||tags.contains(TAG_PREFIX+GUARD)||tags.contains(TAG_PREFIX+STRONG)
+                ||tags.contains(TAG_PREFIX+FRENZY)||tags.contains(TAG_PREFIX+ADAPTATION);
+    }
+
     public static String tag(String id){return TAG_PREFIX+id;}
 
     public static boolean has(Mob mob,String id) {

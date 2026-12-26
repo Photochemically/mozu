@@ -90,6 +90,8 @@ function distribution(seen,chunks){
     if(s.probes){
       reads+=s.probes.reads;hits+=s.probes.hits;
       if(s.probes.sealed)add(row,'sealed');
+      if(s.probes.capped)add(row,'capped');
+      for(const key of ['extraTried','extraClipped'])if(key in s.probes)add(row,key,s.probes[key]);
       if(s.probes.clipped)add(row,'clipped',s.probes.clipped);
       for(const [why,n] of Object.entries(s.probes.attempts)){add(row.probes,why,n);row.tested+=n;}
     }

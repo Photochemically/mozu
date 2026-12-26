@@ -163,14 +163,15 @@ public final class NaturalEntryPlan {
     public static final int PAD_RADIUS=8;
     // Wilderness and historical placements use the original sparse grid.
     // Settlements may then try farther grid points followed by interleaved rows.
-    public static final int INFILL_LIMIT=48;
+    public static final int INFILL_LIMIT=80, INFILL_CHECKS=32;
     private static final int INFILL_FLAG=1<<16;
     private static boolean sparse(int axis){return axis==2||axis==12||(axis&1)!=0;}
     private static boolean interleaved(int code){return !sparse(code>>4)||!sparse(code&15);}
     public static final int WILD_RADIUS=8,WILD_LIMIT=32;
     public static boolean infill(Candidate base,Candidate pad){
         int x=base.x()-pad.x(),z=base.z()-pad.z();
-        return interleaved(padCode(pad))||x*x+z*z>PAD_RADIUS*PAD_RADIUS;
+        int r=x*x+z*z;
+        return r!=0&&r!=9&&(interleaved(padCode(pad))||r>PAD_RADIUS*PAD_RADIUS);
     }
     // Sort local offsets once by pass, r², x, z. Do not retain candidates or levels.
     private static final class Grid {
@@ -191,9 +192,12 @@ public final class NaturalEntryPlan {
             return grid;
         }
     }
-    public List<Candidate> settlementPads(Candidate base){return pads(base,false);}
-    public List<Candidate> wildernessPads(Candidate base){return pads(base,true);}
-    private List<Candidate> pads(Candidate base,boolean wild) {
+    public List<Candidate> settlementPads(Candidate base){return pads(base,false,INFILL_LIMIT);}
+    /** Without a village mask the first 32 infill sites consume the entire
+     * check allowance. Retain one sentinel to record a truncated search. */
+    public List<Candidate> cityPads(Candidate base){return pads(base,false,INFILL_CHECKS+1);}
+    public List<Candidate> wildernessPads(Candidate base){return pads(base,true,0);}
+    private List<Candidate> pads(Candidate base,boolean wild,int limit) {
         if(!policy.settlements()||!dimension.equals(base.dimension())
                 ||!region(base.regionX(),base.regionZ()).contains(base))throw new IllegalArgumentException("Not a settlement draw");
         if((wild&&!wildernessTicket(base))||!survivesSpacing(base))return List.of();
@@ -211,7 +215,7 @@ public final class NaturalEntryPlan {
         int extra=0;
         for(int code:Grid.CODES[padCode(base)]){
             boolean dense=code>=INFILL_FLAG;
-            if(dense&&(wild||extra>=INFILL_LIMIT))break;
+            if(dense&&(wild||extra>=limit))break;
             if(wild&&((code>>8)>WILD_RADIUS*WILD_RADIUS||pads.size()>=WILD_LIMIT))break;
             int x=(base.chunkX()<<4)+((code>>4)&15),z=(base.chunkZ()<<4)+(code&15);
             boolean clear=true;

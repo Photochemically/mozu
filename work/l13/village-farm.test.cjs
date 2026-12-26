@@ -235,3 +235,33 @@ test('plot vitals and incoming pursuit are checked independently of sightings an
   e.lastDamage='minecraft:mob_attack';
   assert.equal(read().farmerEvents[0].actor,e.actor);
 });
+
+test('old production is never counted twice and station visits cannot regress on reload',()=>{
+  const group=fixture(),[,b,w,z]=group;
+  for(const r of group)farm(r).access={room:'CLEAR',door:'CLEAR',stairs:'CLEAR',station:'CLEAR',field:'CLEAR'};
+  for(const r of [b,w,z])Object.assign(farmer(r),{
+    stationWorkAt:91,lastStationWorkAt:r===b?91:550,stationVisits:r===b?1:2,
+    immediateReplants:r===b?0:1,immediateReplantsAt:r===b?0:800,bareHarvests:0,bareHarvestsAt:0
+  });
+  const row=verify(...group).farms[0];
+  assert.equal(row.sinceInitial.immediateReplants,1);assert.equal(row.sinceInitial.stationVisits,1);
+  assert.equal(row.sinceActivity.harvests,0);assert.equal(row.sinceActivity.stationVisits,0);
+  const old=structuredClone(farmer(z));
+  for(const patch of [{lastStationWorkAt:92},{stationVisits:3},{immediateReplants:2},
+      {stationVisits:1,lastStationWorkAt:91},{bareHarvestsAt:900}]){
+    Object.assign(farmer(z),patch);assert.throws(()=>verify(...group));
+    Object.assign(farmer(z),old);
+  }
+  Object.assign(farmer(z),{harvests:2,harvestsAt:2000,bareHarvests:1,bareHarvestsAt:2000});
+  const later=verify(...group).farms[0];
+  assert.ok(later.reload.hints.some(h=>h.includes('空田')));
+  assert.equal(later.sinceActivity.bareHarvests,1);
+});
+test('melee saves and production cells are session evidence, not a kill verdict',()=>{
+  const [a,b]=fixture();
+  for(const r of [a,b])farm(r).prevented={trampling:0,naturalHostiles:0,stoppedMelee:1,sparedBlocks:3};
+  assert.throws(()=>site(farm(a),'control',a.gameTime),/对照组/);
+  assert.equal(site(farm(b),'routed',b.gameTime).preventedThisSession.sparedBlocks,3);
+  delete farm(b).prevented.stoppedMelee;
+  assert.throws(()=>site(farm(b),'routed',b.gameTime));
+});

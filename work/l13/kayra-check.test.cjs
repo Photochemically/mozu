@@ -189,3 +189,26 @@ test('expanded keep checks the full cost, spacing and every reload edition',()=>
   g.fieldWings[0].placed[4][2]++;
   assert.throws(()=>check(b,states[0]));
 });
+
+test('compare the same keep guard before opening any boxes and separate the wake cause',()=>{
+  const {compareWake}=require('./kayra-check.cjs');
+  const [b,a]=sample(5,0);
+  const y=b.encounterBudget.fieldWings[0].placed[0][1];
+  a.portals[0].destination.nativePocketId=7;
+  a.pocketPopulation={available:true,loadedOnly:true,fieldWatch:[
+    {unit:'keep-1',startY:y,currentY:y,waiting:true,noAI:true,signal:'WAIT'}]};
+  const z=structuredClone(a);
+  z.gameTime++;
+  const unit=z.pocketPopulation.fieldWatch[0];
+  Object.assign(unit,{waiting:false,noAI:false,signal:'VISIBLE'});
+  const result=compareWake(b,a,z);
+  assert.equal(result.compared,1);
+  assert.equal(result.bySignal.VISIBLE,1);assert.equal(result.runtimeAcceptancePassed,false);
+  unit.signal='NEAR';assert.equal(compareWake(b,a,z).bySignal.VISIBLE,0);
+  unit.unit='different';assert.throws(()=>compareWake(b,a,z),/同一批/);
+  unit.unit='keep-1';
+  z.gameTime=1;assert.throws(()=>compareWake(b,a,z),/时间倒退/);
+  z.gameTime=102;
+  z.portals[0].destination.nativePocketId=8;
+  assert.throws(()=>compareWake(b,a,z));
+});

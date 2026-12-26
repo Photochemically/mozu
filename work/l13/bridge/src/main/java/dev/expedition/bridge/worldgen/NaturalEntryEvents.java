@@ -228,9 +228,15 @@ public final class NaturalEntryEvents {
                 if(site.isEmpty() && overworld && catalog.routesPumpkin() && (district!=null||chunk.getAllReferences().isEmpty())
                         &&(probe==null||probe.alternatives())){
                     var options=new ArrayList<>(plan.surfaceOptions(candidate));
-                    if(district!=null)options.addAll(district.settled()?plan.settlementPads(candidate):plan.wildernessPads(candidate));
+                    if(district!=null)options.addAll(!district.settled()?plan.wildernessPads(candidate):
+                            district.land()==SettlementSite.Land.VILLAGE?plan.settlementPads(candidate):plan.cityPads(candidate));
                     for(var alternative:options){
-                        if(alternative==candidate||probe!=null&&probe.clipped(alternative))continue;
+                        if(alternative==candidate)continue;
+                        if(probe!=null){
+                            var step=probe.next(candidate,alternative);
+                            if(step==SettlementSite.Step.STOP)break;
+                            if(step==SettlementSite.Step.SKIP)continue;
+                        }
                         if(data.nearby(dimension,alternative.x(),alternative.z(),policy.minDistance())){
                             if(probe!=null)probe.note(SettlementSite.Rejection.NEARBY);
                             continue;

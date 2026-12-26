@@ -53,10 +53,10 @@ public final class FarmWork {
         var mark=data.getCompound(FarmSite.FARM);
         if(mark.getBoolean("routed"))FarmProtection.returnToPlot(level,farmer);
         if(!begin(mark)){
-            if(mark.getBoolean("trackStation")&&!mark.contains("stationWorkAt")
+            if(mark.getBoolean("trackStation")
                     &&farmer.getVillagerData().getProfession()==VillagerProfession.FARMER){
                 long work=farmer.getBrain().getMemory(MemoryModuleType.LAST_WORKED_AT_POI).orElse(-1L);
-                if(recent(work,level.getGameTime()))observeWork(level,farmer,data,mark,work);
+                if(recent(work,level.getGameTime())&&unseen(mark,work))observeWork(level,farmer,data,mark,work);
             }
             return;
         }
@@ -113,7 +113,19 @@ public final class FarmWork {
         var state=loaded(level,pos);
         if(state!=null&&state.is(Blocks.COMPOSTER)&&level.getPoiManager().getType(pos)
                 .filter(VillagerProfession.FARMER.heldJobSite()).isPresent()&&level.getPoiManager().getFreeTickets(pos)==0)
-            mark.putLong("stationWorkAt",work);
+            creditStation(mark,work);
+    }
+    static boolean unseen(CompoundTag mark,long work){
+        return work>=0&&(!mark.contains("stationWorkAt")||work>mark.getLong("stationWorkAt")
+                &&(!mark.contains("lastStationWorkAt")||work>mark.getLong("lastStationWorkAt")));
+    }
+    static void creditStation(CompoundTag mark,long work){
+        if(!unseen(mark,work))return;
+        // An older worker proves one previous visit, regardless of how long it has existed.
+        int n=mark.contains("stationWorkAt")?Math.max(1,mark.getInt("stationVisits")):0;
+        if(!mark.contains("stationWorkAt"))mark.putLong("stationWorkAt",work);
+        if(n<Integer.MAX_VALUE)mark.putInt("stationVisits",n+1);
+        mark.putLong("lastStationWorkAt",work);
     }
     public static BlockState loaded(ServerLevel world,BlockPos p){
         var chunk=world.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
@@ -129,7 +141,10 @@ public final class FarmWork {
         return Phase.OTHER;
     }
     static void transition(CompoundTag mark,Phase before,Phase after,long tick){
-        if(before==Phase.MATURE&&(after==Phase.EMPTY||after==Phase.NEW))advance(mark,"harvests",tick);
+        if(before==Phase.MATURE&&(after==Phase.EMPTY||after==Phase.NEW)){
+            advance(mark,"harvests",tick);
+            if(mark.getBoolean("routed"))advance(mark,after==Phase.NEW?"immediateReplants":"bareHarvests",tick);
+        }
         if(after==Phase.NEW&&(before==Phase.EMPTY||before==Phase.MATURE))advance(mark,"plantings",tick);
     }
     private static void advance(CompoundTag tag,String key,long tick){

@@ -33,7 +33,8 @@ final class SettlementAudit {
         var rows=farmers.get(site);
         return rows==null?List.of():List.copyOf(rows);
     }
-    record Protection(int trampling,int naturalHostiles,int blockedTargets,int releasedTargets){
+    record Protection(int trampling,int naturalHostiles,int blockedTargets,int releasedTargets,int stoppedMelee,int sparedBlocks){
+        Protection(int crops,int spawns,int blocked,int released){this(crops,spawns,blocked,released,0,0);}
         Protection(int crops,int spawns){this(crops,spawns,0,0);}
     }
     synchronized void target(FarmSite site,boolean released){
@@ -41,7 +42,7 @@ final class SettlementAudit {
         int blocked=old.blockedTargets(),cleared=old.releasedTargets();
         if(released&&cleared<Integer.MAX_VALUE)cleared++;
         if(!released&&blocked<Integer.MAX_VALUE)blocked++;
-        put(protection,site,new Protection(old.trampling(),old.naturalHostiles(),blocked,cleared),128);
+        put(protection,site,new Protection(old.trampling(),old.naturalHostiles(),blocked,cleared,old.stoppedMelee(),old.sparedBlocks()),128);
     }
     private final Map<FarmSite,Protection> protection=new LinkedHashMap<>();
     synchronized Protection prevented(FarmSite site){return protection.getOrDefault(site,new Protection(0,0));}
@@ -50,7 +51,15 @@ final class SettlementAudit {
         int crops=old.trampling(),spawns=old.naturalHostiles();
         if(soil&&crops<Integer.MAX_VALUE)crops++;
         if(!soil&&spawns<Integer.MAX_VALUE)spawns++;
-        put(protection,site,new Protection(crops,spawns,old.blockedTargets(),old.releasedTargets()),128);
+        put(protection,site,new Protection(crops,spawns,old.blockedTargets(),old.releasedTargets(),old.stoppedMelee(),old.sparedBlocks()),128);
+    }
+    synchronized void defended(FarmSite site,boolean melee){
+        var old=prevented(site);
+        int hits=old.stoppedMelee(),blocks=old.sparedBlocks();
+        if(melee&&hits<Integer.MAX_VALUE)hits++;
+        if(!melee&&blocks<Integer.MAX_VALUE)blocks++;
+        put(protection,site,new Protection(old.trampling(),old.naturalHostiles(),old.blockedTargets(),
+                old.releasedTargets(),hits,blocks),128);
     }
     private final Map<Long,Shift> farms=new LinkedHashMap<>();
     private final Map<Long,Protected> protectedChunks=new LinkedHashMap<>();
@@ -85,6 +94,7 @@ final class SettlementAudit {
         out.addProperty("version",2);
         out.addProperty("padRadius",NaturalEntryPlan.PAD_RADIUS);
         out.addProperty("infillLimit",NaturalEntryPlan.INFILL_LIMIT);
+        out.addProperty("infillChecks",NaturalEntryPlan.INFILL_CHECKS);
         out.addProperty("wildRadius",NaturalEntryPlan.WILD_RADIUS);
         out.addProperty("wildLimit",NaturalEntryPlan.WILD_LIMIT);
         out.addProperty("wildDivisor",NaturalEntryPlan.WILD_DIVISOR);

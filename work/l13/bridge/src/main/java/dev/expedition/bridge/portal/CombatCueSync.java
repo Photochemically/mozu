@@ -18,7 +18,7 @@ public final class CombatCueSync {
     private static final class Watch {
         final Map<ServerPlayer,CombatCue> last=new IdentityHashMap<>();
         int pulses;
-        boolean initial;
+        boolean initial,asleep;
     }
     private final Map<Mob,Watch> watches=new IdentityHashMap<>();
     private CombatCueSync() {}
@@ -69,6 +69,12 @@ public final class CombatCueSync {
         return CombatCue.from(view,raging,mob.getHealth()<=mob.getMaxHealth()*0.5f,guardianPresent);
     }
 
+    // Sleeping units can still display paid traits. Update their steady state
+    // less often, but never delay first contact, a pulse, wake-up or removal.
+    static boolean due(long tick,int id,boolean asleep,boolean urgent){
+        return urgent||(tick+id)%(asleep?10:2)==0;
+    }
+
     // MechanicEvents settles cancelled/accepted hits at NORMAL before this projection runs.
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public void flush(TickEvent.ServerTickEvent event) {
@@ -79,8 +85,10 @@ public final class CombatCueSync {
             var mob=entry.getKey();
             var watch=entry.getValue();
             if(mob.isRemoved()) { it.remove(); continue; }
-            if(!watch.initial && watch.pulses==0 && mob.isAlive()
-                    && (mob.level().getGameTime()+mob.getId())%2!=0)continue;
+            boolean asleep=FieldWatch.sleeping(mob);
+            if(!due(mob.level().getGameTime(),mob.getId(),asleep,watch.initial||watch.pulses!=0
+                    ||!mob.isAlive()||watch.asleep!=asleep))continue;
+            watch.asleep=asleep;
             CombatCue current=null;
             var viewers=watch.last.entrySet().iterator();
             while(viewers.hasNext()) {

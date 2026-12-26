@@ -96,7 +96,10 @@ public final class PocketCensus {
                 if(surge.has("leaderLoaded"))CaravanSurge.describe(mob,portal,surge);
             }
         }
-        if(field)result.add("fieldWatch",watch);
+        if(field){
+            result.add("fieldWatch",watch);
+            FieldWatch.describeChecks(level,portal,result);
+        }
         dev.expedition.bridge.content.wda.TowerCages.describeMound(level,portal,result);
         result.add("activeBosses",bosses);
         return result;
