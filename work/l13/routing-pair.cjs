@@ -144,7 +144,7 @@ function inspect(r,side){
   const rural=(q.settlements?.wildRadius!==undefined||q.settlements?.wildLimit!==undefined)?q.settlements:null;
   if(q.settlements?.infillLimit!==undefined||q.settlements?.infillChecks!==undefined)
     check(rural?.wildRadius===8&&(rural.infillLimit===48&&rural.infillChecks===undefined
-      ||rural.infillLimit===80&&rural.infillChecks===32),'infill_limit');
+      ||rural.infillLimit===80&&[28,32].includes(rural.infillChecks)),'infill_limit');
   if(rural)check(calibrated&&(rural.wildRadius===4&&rural.wildLimit===4
     ||rural.wildRadius===8&&rural.wildLimit===32),'wild_limits');
   if(calibrated){
@@ -245,7 +245,8 @@ function compare(control,routed,reloaded,layout){
   const runs=again?[a,b,again]:[a,b];
   check(runs.every(r=>r.q.startEvidence===a.q.startEvidence&&r.q.settlements?.version===a.q.settlements?.version&&r.q.settlements?.padRadius===a.q.settlements?.padRadius
     &&r.q.settlements?.wildRadius===a.q.settlements?.wildRadius
-    &&r.q.settlements?.infillLimit===a.q.settlements?.infillLimit),'different_layout_version');
+    &&r.q.settlements?.infillLimit===a.q.settlements?.infillLimit
+    &&r.q.settlements?.infillChecks===a.q.settlements?.infillChecks),'different_layout_version');
   if(layout)for(const run of runs)verifyPlan(run,layout);
   for(const k of ['session','load'])check(new Set(runs.map(r=>k==='load'?r.load:r.q.session)).size===runs.length,'same_session');
   for(const k of ['pair','seedGroup','centerX','centerZ'])check(runs.every(r=>r.q[k]===a.q[k]),'different_pair_or_center');

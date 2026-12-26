@@ -62,6 +62,13 @@ class FarmSiteTest {
             var p=b.getList("pos",Tag.TAG_INT);
             blocks.put(new BlockPos(p.getInt(0),p.getInt(1),p.getInt(2)),palette.getCompound(b.getInt("state")));
         }
+        for(int z=8;z<=9;z++){
+            var state=blocks.get(new BlockPos(13,2,z));
+            assertEquals("minecraft:brown_bed",state.getString("Name"));
+            assertEquals(z==9?"head":"foot",state.getCompound("Properties").getString("part"));
+            assertEquals("south",state.getCompound("Properties").getString("facing"));
+            assertEquals("minecraft:spruce_planks",blocks.get(new BlockPos(13,1,z)).getString("Name"));
+        }
         for(var rotation:Rotation.values()){
             var site=new FarmSite(new BlockPos(-16,79,32),rotation);
             var seen=new HashSet<BlockPos>();
@@ -134,6 +141,8 @@ class FarmSiteTest {
         assertTrue(b.getCompound("Brain").getCompound("memories").isEmpty());
         var tag=b.getCompound("ForgeData").getCompound(FarmSite.FARM);
         assertTrue(tag.getBoolean("jobCleared")&&tag.getBoolean("homeCleared"));
+        assertEquals("PENDING",tag.getString("lodging"));
+        assertFalse(a.getCompound("ForgeData").getCompound(FarmSite.FARM).contains("lodging"));
         assertEquals(farm,FarmSite.read(b.getCompound("ForgeData")));
         assertSame(b,farm.stamp(b,FarmSite.FARMER_POS,true));
         assertSame(input,farm.stamp(input,BlockPos.ZERO,true));
@@ -325,5 +334,57 @@ class FarmSiteTest {
         a.prevented(farm,true);a.target(farm,true);a.defended(farm,false);
         assertEquals(new SettlementAudit.Protection(1,0,1,1,1,2),a.prevented(farm));
         assertEquals(new SettlementAudit.Protection(0,0),new SettlementAudit().prevented(farm));
+    }
+
+    @Test void bedClaimWaitsForInitialJobAndIsNeverRepeated(){
+        var m=new CompoundTag();
+        m.putString("lodging","PENDING");m.putString("arrival","PENDING");
+        for(var flag:List.of("routed","jobCleared","homeCleared","trackStation"))m.putBoolean(flag,true);
+        assertFalse(FarmNight.begin(m));assertEquals("PENDING",m.getString("lodging"));
+        m.putString("arrival","CLAIMED");
+        for(var key:List.of("routed","jobCleared","homeCleared","trackStation","lodging","arrival")){
+            var wrong=m.copy();wrong.remove(key);
+            assertFalse(FarmNight.begin(wrong));
+        }
+        assertTrue(FarmNight.begin(m));
+        assertFalse(FarmNight.begin(m.copy()));
+    }
+    @Test void restCountsOnlyObservedConsecutiveNightsAndMornings(){
+        var m=new CompoundTag();
+        FarmNight.observe(m,7000,110,true,false);
+        FarmNight.observe(m,13000,120,false,false);
+        assertFalse(m.contains("nightAt"));
+        FarmNight.observe(m,13000,130,true,false);
+        FarmNight.observe(m,18000,300,true,false);
+        FarmNight.observe(m,19000,320,false,true);
+        assertEquals(130,m.getLong("nightAt"));assertFalse(m.contains("morningAt"));
+        var loaded=m.copy();
+        FarmNight.observe(loaded,24010,600,false,true);
+        FarmNight.observe(loaded,25000,800,false,true);
+        assertEquals(600,loaded.getLong("morningAt"));
+        FarmNight.observe(loaded,39000,540,true,false);
+        FarmNight.observe(loaded,14000,880,true,false);
+        assertEquals(1,loaded.getInt("nights"));
+        FarmNight.observe(loaded,39000,900,true,false);
+        FarmNight.observe(loaded,48000,30000,false,true);
+        FarmNight.observe(loaded,73000,31000,false,true);
+        assertEquals(1,loaded.getInt("mornings"));
+        FarmNight.observe(loaded,88000,33000,true,false);
+        FarmNight.observe(loaded,96000,42000,false,true);
+        assertEquals(3,loaded.getInt("nights"));assertEquals(2,loaded.getInt("mornings"));
+    }
+    @Test void protectionStopsAtTheOriginalBedroom(){
+        for(var rotation:Rotation.values()){
+            var f=new FarmSite(farm.origin(),rotation);
+            int beds=0,doors=0;
+            for(int x=0;x<18;x++)for(int y=1;y<=4;y++)for(int z=0;z<13;z++){
+                var p=f.at(x,y,z);
+                if(FarmProtection.productive(f,p,FarmProtection.Asset.DOOR))doors++;
+                if(FarmProtection.productive(f,p,FarmProtection.Asset.BED))beds++;
+            }
+            assertEquals(2,beds);assertEquals(2,doors);
+            assertTrue(FarmProtection.productive(f,f.home(),FarmProtection.Asset.BED));
+            assertTrue(FarmProtection.productive(f,f.at(10,2,8),FarmProtection.Asset.DOOR));
+        }
     }
 }

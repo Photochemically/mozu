@@ -52,6 +52,7 @@ public final class FarmWork {
         var data=farmer.getPersistentData();
         var mark=data.getCompound(FarmSite.FARM);
         if(mark.getBoolean("routed"))FarmProtection.returnToPlot(level,farmer);
+        if(mark.contains("lodging"))FarmNight.tick(level,farmer,data,mark);
         if(!begin(mark)){
             if(mark.getBoolean("trackStation")
                     &&farmer.getVillagerData().getProfession()==VillagerProfession.FARMER){

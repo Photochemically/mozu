@@ -163,7 +163,7 @@ public final class NaturalEntryPlan {
     public static final int PAD_RADIUS=8;
     // Wilderness and historical placements use the original sparse grid.
     // Settlements may then try farther grid points followed by interleaved rows.
-    public static final int INFILL_LIMIT=80, INFILL_CHECKS=32;
+    public static final int INFILL_LIMIT=80, INFILL_CHECKS=28;
     private static final int INFILL_FLAG=1<<16;
     private static boolean sparse(int axis){return axis==2||axis==12||(axis&1)!=0;}
     private static boolean interleaved(int code){return !sparse(code>>4)||!sparse(code&15);}
@@ -193,7 +193,7 @@ public final class NaturalEntryPlan {
         }
     }
     public List<Candidate> settlementPads(Candidate base){return pads(base,false,INFILL_LIMIT);}
-    /** Without a village mask the first 32 infill sites consume the entire
+    /** Without a village mask the first 28 infill sites consume the entire
      * check allowance. Retain one sentinel to record a truncated search. */
     public List<Candidate> cityPads(Candidate base){return pads(base,false,INFILL_CHECKS+1);}
     public List<Candidate> wildernessPads(Candidate base){return pads(base,true,0);}

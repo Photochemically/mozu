@@ -12,7 +12,6 @@ import net.minecraft.world.entity.npc.*;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.AABB;
 
 /** Scoped to loaded chunks around a real start, never opens a chest, saves an entity or creates an offer. */
@@ -52,9 +51,7 @@ final class FarmInspection {
         var foot=FarmWork.loaded(world,f.at(13,2,8));
         out.add("home",point(f.home()));
         out.addProperty("bed",head==null||foot==null?"UNLOADED":
-            head.is(Blocks.BROWN_BED)&&foot.is(Blocks.BROWN_BED)&&head.getValue(BedBlock.PART)==BedPart.HEAD
-            &&foot.getValue(BedBlock.PART)==BedPart.FOOT&&head.getValue(BedBlock.FACING)==foot.getValue(BedBlock.FACING)
-            &&f.at(13,2,8).relative(foot.getValue(BedBlock.FACING)).equals(f.home())?"PRESENT":"CHANGED");
+            FarmNight.intact(f,head,foot)?"PRESENT":"CHANGED");
         var storage=world.getChunkSource().getChunkNow(f.crate().getX()>>4,f.crate().getZ()>>4);
         out.add("chest",point(f.crate()));
         out.addProperty("crate",storage==null?"UNLOADED":storage.getBlockState(f.crate()).is(Blocks.CHEST)
@@ -126,6 +123,7 @@ final class FarmInspection {
         var mark=tag.getCompound(FarmSite.FARM);
         r.addProperty("web",web(world,v.blockPosition()));
         r.addProperty("health",v.getHealth());r.addProperty("maxHealth",v.getMaxHealth());
+        FarmNight.describe(r,world,v,f,mark);
         r.addProperty("insidePlot",f.workingArea(v.blockPosition()));
         r.addProperty("id",v.getUUID().toString());r.add("position",point(v.blockPosition()));
         r.addProperty("profession",BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).toString());

@@ -265,3 +265,34 @@ test('melee saves and production cells are session evidence, not a kill verdict'
   delete farm(b).prevented.stoppedMelee;
   assert.throws(()=>site(farm(b),'routed',b.gameTime));
 });
+
+test('sleep at the stamped home, next morning and new production are separate observations',()=>{
+  const group=fixture(),[,b,w,z]=group;
+  for(const r of group)farm(r).access={room:'CLEAR',door:'CLEAR',stairs:'CLEAR',station:'CLEAR',field:'CLEAR'};
+  for(const r of [b,w,z]){
+    farmer(r).rest={lodging:'CLAIMED',nights:1,nightDay:2,nightAt:80,sleepingHere:r===b,
+      mornings:r===b?0:1,...(r===b?{}:{morningAt:500})};
+    farmer(r).stationWorkAt=61;
+  }
+  let row=verify(...group).farms[0];
+  assert.equal(row.activity.rest.morning,true);
+  assert.equal(row.sinceInitial.mornings,1);assert.equal(row.sinceActivity.mornings,0);
+  assert.equal(row.sinceInitial.nights,0);
+  assert.equal(row.activity.rest.workAfter,false);
+  assert.ok(row.activity.rest.harvestAfter&&row.activity.rest.plantAfter&&row.activity.rest.refillAfter);
+  for(const r of [w,z])Object.assign(farmer(r),{stationVisits:2,lastStationWorkAt:540});
+  assert.ok(verify(...group).farms[0].reload.rest.workAfter);
+  const good=structuredClone(farmer(z).rest);
+  for(const change of [{morningAt:2222},{lodging:'ASSIGNED'},{mornings:0},{nightAt:70},{nightDay:1},{mornings:2}]){
+    farmer(z).rest={...good,...change};
+    assert.throws(()=>verify(...group));
+  }
+  delete farmer(z).rest;assert.throws(()=>verify(...group),/过夜/);
+});
+test('a subsequent night cannot reuse last morning or historical production',()=>{
+  const group=fixture(),[,b,w,z]=group;
+  farmer(b).rest={lodging:'PENDING',sleepingHere:false,nights:0,mornings:0};
+  for(const r of [w,z])farmer(r).rest={lodging:'CLAIMED',sleepingHere:true,nights:2,nightDay:4,nightAt:1500,mornings:1,morningAt:350};
+  const state=verify(...group).farms[0].activity.rest;
+  assert.ok(!state.morning&&!state.harvestAfter&&!state.plantAfter&&!state.refillAfter);
+});

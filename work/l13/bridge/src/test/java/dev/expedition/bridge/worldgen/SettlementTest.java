@@ -479,14 +479,14 @@ class SettlementTest {
     @Test void onlyUnmaskedInfillConsumesExtraChecks(){
         var b=new SettlementSite.Infill();
         for(int i=0;i<48;i++)assertEquals(SettlementSite.Step.SKIP,b.next(true,false));
-        for(int i=0;i<32;i++)assertEquals(SettlementSite.Step.CHECK,b.next(true,true));
+        for(int i=0;i<28;i++)assertEquals(SettlementSite.Step.CHECK,b.next(true,true));
         assertEquals(48,b.clipped);
-        assertEquals(32,b.tried);
+        assertEquals(28,b.tried);
         assertFalse(b.capped);
         assertEquals(SettlementSite.Step.STOP,b.next(true,false));
         assertTrue(b.capped);
         assertEquals(SettlementSite.Step.CHECK,b.next(false,true));
-        assertEquals(32,b.tried);
+        assertEquals(28,b.tried);
     }
 
     @Test void cityPrefixHasSameRankAndDoesNotSpendExtraOnAxialShifts(){
@@ -498,8 +498,8 @@ class SettlementTest {
             assertEquals(all.subList(0,city.size()),city);
             for(var axial:plan.surfaceOptions(c))assertFalse(NaturalEntryPlan.infill(c,axial));
             long n=all.stream().filter(p->NaturalEntryPlan.infill(c,p)).count();
-            assertEquals(Math.min(33,n),city.stream().filter(p->NaturalEntryPlan.infill(c,p)).count());
-            if(n>33)checked++;
+            assertEquals(Math.min(29,n),city.stream().filter(p->NaturalEntryPlan.infill(c,p)).count());
+            if(n>29)checked++;
         }
         assertTrue(checked>0);
     }

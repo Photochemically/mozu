@@ -59,6 +59,6 @@ class GarrisonReplay {
     }
     public static void main(String[] args){
         System.out.println("["+String.join(",",run(1,12,1,false),run(1,72,2,false),
-                run(1,72,2,true),run(12,72,2,true))+"]");
+                run(1,72,2,true),run(12,72,2,true),run(1,72,6,true))+"]");
     }
 }

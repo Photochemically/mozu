@@ -35,7 +35,7 @@ public final class FarmProtection {
     static boolean protects(FarmSite site,BlockPos pos,boolean soil,boolean station,boolean water){
         return station&&water&&(soil?site.crop(pos.above()):site.workingArea(pos));
     }
-    private static FarmSite find(ServerLevel level,BlockPos pos,boolean soil){
+    static FarmSite find(ServerLevel level,BlockPos pos,boolean soil){
         if(level.dimension()!=Level.OVERWORLD||!TowerRouting.active()||!level.getServer().isSameThread())return null;
         var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
         if(chunk==null||chunk.getAllReferences().isEmpty())return null;
@@ -148,13 +148,28 @@ public final class FarmProtection {
         var audit=TowerRouting.audit(level.getServer());
         if(audit!=null)audit.districts.defended(site,true);
     }
-    enum Asset { STATION, CROP, SOIL }
+    enum Asset { STATION, CROP, SOIL, DOOR, BED }
     static boolean productive(FarmSite site,BlockPos pos,Asset kind){
         return switch(kind){
             case STATION -> site.station().equals(pos);
             case CROP -> site.crop(pos);
+            case DOOR -> site.at(10,2,8).equals(pos)||site.at(10,3,8).equals(pos);
+            case BED -> site.home().equals(pos)||site.at(13,2,8).equals(pos);
             case SOIL -> site.crop(pos.above());
         };
+    }
+    // The Forge hook used by BreakDoorGoal checks before the breaking animation starts.
+    @SubscribeEvent(priority=EventPriority.LOW)
+    public void door(net.minecraftforge.event.entity.living.LivingDestroyBlockEvent event){
+        if(!(event.getEntity() instanceof Zombie z)||!localThreat(z)||!(z.level() instanceof ServerLevel level))return;
+        var pos=event.getPos();
+        var site=find(level,pos,false);
+        if(site!=null&&productive(site,pos,Asset.DOOR)&&FarmAccess.door(level,site))event.setCanceled(true);
+    }
+    private static boolean bedroom(ServerLevel level,FarmSite site,BlockPos pos,Asset kind,boolean floor){
+        if(!productive(site,floor?pos.above():pos,kind))return false;
+        if(kind==Asset.DOOR)return FarmAccess.door(level,site);
+        return kind==Asset.BED&&FarmNight.intact(site,FarmWork.loaded(level,site.home()),FarmWork.loaded(level,site.at(13,2,8)));
     }
     // Preserve live production cells only. No change to loot, entities,
     // player demolition, redstone TNT, or any block outside a verified plot.
@@ -166,11 +181,17 @@ public final class FarmProtection {
         event.getAffectedBlocks().removeIf(pos->{
             var live=FarmWork.loaded(level,pos);
             if(live==null)return false;
-            Asset kind=live.is(Blocks.FARMLAND)?Asset.SOIL:live.is(Blocks.COMPOSTER)?Asset.STATION:
+            boolean floor=live.is(Blocks.SPRUCE_PLANKS)||live.is(Blocks.BRICKS);
+            Asset kind=live.is(Blocks.SPRUCE_DOOR)||live.is(Blocks.BRICKS)?Asset.DOOR:
+                    live.is(Blocks.BROWN_BED)||live.is(Blocks.SPRUCE_PLANKS)?Asset.BED:
+                    live.is(Blocks.FARMLAND)?Asset.SOIL:live.is(Blocks.COMPOSTER)?Asset.STATION:
                     live.getBlock() instanceof net.minecraft.world.level.block.CropBlock?Asset.CROP:null;
             if(kind==null)return false;
             var site=find(level,pos,kind==Asset.SOIL);
-            if(site==null||!productive(site,pos,kind))return false;
+            if(site==null)return false;
+            if(kind==Asset.DOOR||kind==Asset.BED){
+                if(!bedroom(level,site,pos,kind,floor))return false;
+            }else if(!productive(site,pos,kind))return false;
             var audit=TowerRouting.audit(level.getServer());
             if(audit!=null)audit.districts.defended(site,false);
             return true;

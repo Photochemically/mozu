@@ -84,6 +84,38 @@ function at(row,x,y,z){
 }
 const cropActions={immediateReplants:'immediateReplantsAt',bareHarvests:'bareHarvestsAt'};
 const history={trades:'lastTrade',refills:'lastRefill',harvests:'harvestsAt',plantings:'plantingsAt'};
+function restState(row,f,time){
+  const r=f.rest;
+  assert.ok(f.routed&&r&&['PENDING','CLAIMED','ASSIGNED','SKIPPED','OBSTRUCTED','UNAVAILABLE'].includes(r.lodging)
+    &&typeof r.sleepingHere==='boolean'&&(!r.sleepingHere||row.bed==='PRESENT'),'住宿状态异常');
+  if(r.lodging==='CLAIMED')assert.equal(f.arrival,'CLAIMED','未认岗先认床');
+  nat(r.nights);nat(r.mornings);
+  assert.ok(r.mornings<=r.nights&&!!r.nights===('nightDay' in r),'过夜次数不符');
+  if(r.nights)nat(r.nightDay);
+  for(const [count,at] of [['nights','nightAt'],['mornings','morningAt']]){
+    assert.equal(!!r[count],at in r,'缺少过夜时间');
+    if(r[count]){nat(r[at]);assert.ok(r[at]<=time,'过夜时间晚于导出');}
+  }
+  if(r.mornings)assert.ok(r.nightAt!==r.morningAt&&(r.mornings<r.nights||r.morningAt>r.nightAt)
+    &&r.morningAt-r.nightAt<=24000,'过夜时间矛盾');
+  const morning=!!r.mornings&&r.morningAt>r.nightAt;
+  const after=t=>morning&&t>r.morningAt;
+  return {...r,morning,workAfter:after(f.lastStationWorkAt??f.stationWorkAt),
+    harvestAfter:after(f.harvestsAt),plantAfter:after(f.plantingsAt),refillAfter:after(f.lastRefill)};
+}
+function checkRest(f,g,lo){
+  if(!f.rest)return;
+  const a=f.rest,b=g.rest;
+  assert.ok(b&&f.id===g.id,'过夜身份或记录缺失');
+  if(a.lodging!=='PENDING')assert.equal(a.lodging,b.lodging,'首次住宿记录改变');
+  for(const [key,at] of [['nights','nightAt'],['mornings','morningAt']]){
+    assert.ok(b[key]>=a[key],'过夜计数回退');
+    if(b[key]===a[key])assert.equal(b[at],a[at],'未新增过夜却改变时间');
+    else assert.ok(b[at]>=lo&&b[at]>(a[at]??-1),'新增过夜时间倒退');
+  }
+  if(b.nights===a.nights)assert.equal(a.nightDay,b.nightDay,'过夜日期变化');
+  else assert.ok(b.nightDay-(a.nightDay??-1)>=b.nights-a.nights,'过夜日期倒退');
+}
 function site(row,side,time){
   const pending=[],changed=[],hints=[];
   nat(time);pos(row.origin);
@@ -256,6 +288,12 @@ function site(row,side,time){
       &&f.immediateReplantsAt<=f.plantingsAt,'补种与收割分项不符');
     if(f.bareHarvestsAt>f.plantingsAt)hints.push('最近一次收割后暂未见补种，请对照空田和余种');
   }
+  if('rest' in f){
+    result.rest=restState(row,f,time);
+    if(f.home!=='LOCAL')hints.push('当前未认领本屋床位，请检查床和实际睡眠');
+    if(result.rest.morning&&!(result.rest.workAfter&&result.rest.harvestAfter&&result.rest.plantAfter))
+      hints.push('已观察到次日起床，仍待新到岗、收割和补种');
+  }
   return {...result,profession:f.profession,job:f.job,home:f.home,arrival:f.arrival,original,orders,seedItems:f.seedItems,
     trades:f.trades,refills:f.refills,harvests:f.harvests,plantings:f.plantings};
 }
@@ -265,6 +303,7 @@ function progress(a,b,lo,hi){
   if(a.spirits.length&&b.spirits.length)assert.equal(a.spirits[0],b.spirits[0],'南瓜之灵身份改变');
   if(!f||!g)return;
   assert.equal(f.id,g.id,'原农夫被更换');
+  checkRest(f,g,lo);
   if('firstAccess' in f)assert.equal(g.firstAccess,f.firstAccess,'首次通行记录变化');
   if('stationWorkAt' in f)assert.equal(g.stationWorkAt,f.stationWorkAt,'首次到岗记录变化');
   if(f.arrival!=='PENDING')assert.equal(g.arrival,f.arrival,'首次认岗结果改变');
@@ -284,6 +323,10 @@ function progress(a,b,lo,hi){
     assert.ok(diff.immediateReplants+diff.bareHarvests===diff.harvests
       &&diff.immediateReplants<=diff.plantings,'新增耕作与分项不符');
   }
+  if(f.rest&&g.rest){
+    diff.nights=g.rest.nights-f.rest.nights;
+    diff.mornings=g.rest.mornings-f.rest.mornings;
+  }
   return diff;
 }
 function verify(control,routed,activity,reload,mode='both'){
@@ -292,7 +335,8 @@ function verify(control,routed,activity,reload,mode='both'){
   const a=inspect(control,'control'),b=inspect(routed,'routed'),
     w=activity&&inspect(activity,'routed'),z=reload&&inspect(reload,'routed');
   for(const r of [w,z])if(r){
-    assert.equal(r.q.settlements?.version,b.q.settlements?.version);
+    for(const k of ['version','padRadius','wildRadius','infillLimit','infillChecks'])
+      assert.equal(r.q.settlements?.[k],b.q.settlements?.[k],'农场选址版本不一致 '+k);
     assert.equal(r.q.pair,b.q.pair);assert.equal(r.q.seedGroup,b.q.seedGroup);
     assert.notEqual(r.load,a.load);assert.notEqual(r.q.session,a.q.session);
   }
@@ -364,7 +408,7 @@ function verify(control,routed,activity,reload,mode='both'){
   if(!out.farms.length)out.pending.push('缺少双方同址的新小农场有效起点');
   return out;
 }
-module.exports={verify,housing,site,at};
+module.exports={verify,housing,site,at,checkRest};
 if(require.main===module){
   const [mode,...paths]=process.argv.slice(2);
   assert.ok(paths.length>=2&&paths.length<=(mode==='village'?3:4),

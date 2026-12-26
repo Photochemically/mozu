@@ -35,7 +35,7 @@ public final class FieldWatch {
         return n.hasUUID("Unit") && mob.getUUID().equals(n.getUUID("Unit"))
                 && n.hasUUID("Portal") && portal.id().equals(n.getUUID("Portal"));
     }
-    private static PortalRecord owner(ServerLevel world,Mob mob){
+    static PortalRecord owner(ServerLevel world,Mob mob){
         var portal=InstanceSpawnGuard.ownerAt(world,mob.blockPosition());
         if(portal==null || portal.phase()!=PortalRecord.Phase.READY || portal.selection()==null
                 || !portal.selection().watchesGarrison())return null;
@@ -62,10 +62,13 @@ public final class FieldWatch {
     }
     // One queue per active dungeon level. Values never hold a Level, Mob or Player.
     private static final Map<ServerLevel,GarrisonSight> queues=Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<ServerLevel,GarrisonPursuit> paths=Collections.synchronizedMap(new WeakHashMap<>());
     private static GarrisonSight.Eyes eyes(Mob m,net.minecraft.world.entity.player.Player p){
         return new GarrisonSight.Eyes(m.getX(),m.getEyeY(),m.getZ(),p.getX(),p.getEyeY(),p.getZ());
     }
     static void describeChecks(ServerLevel world,PortalRecord portal,JsonObject out){
+        var pursuit=paths.get(world);
+        if(pursuit!=null)pursuit.describe(portal.id(),out);
         var q=queues.get(world);
         var stats=q==null?null:q.stats(portal.id());
         if(stats!=null)out.add("fieldSight",new Gson().toJsonTree(stats));
@@ -73,8 +76,18 @@ public final class FieldWatch {
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void near(LivingEvent.LivingTickEvent event){
         if(!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel world)
-                || !mob.getTags().contains(WAITING) || !mob.isAlive() || (mob.tickCount+mob.getId())%5!=0
+                || (mob.tickCount+mob.getId())%5!=0 || !mob.isAlive()
                 || world.dimension()!=ModDimensions.DUNGEON)return;
+        if(!mob.getTags().contains(WAITING)){
+            if((mob.tickCount+mob.getId())%10==0&&mob.getType()==net.minecraft.world.entity.EntityType.ZOMBIE
+                    &&mob.getPersistentData().contains(RECORD)){
+                var mark=mob.getPersistentData().getCompound(RECORD);
+                if(mark.hasUUID("Unit")&&mob.getUUID().equals(mark.getUUID("Unit"))&&mark.hasUUID("Portal")
+                        &&!GarrisonWake.WAIT.name().equals(mark.getString("Signal")))
+                    paths.computeIfAbsent(world,k->new GarrisonPursuit()).observe(world,mob,mark.getUUID("Portal"));
+            }
+            return;
+        }
         PortalRecord portal=null;
         for(var p:world.players()){
             if(!p.isAlive() || p.isSpectator())continue;
@@ -116,6 +129,8 @@ public final class FieldWatch {
                 ||world.dimension()!=ModDimensions.DUNGEON)return;
         var q=queues.get(world);
         if(q!=null)q.drain(world.getGameTime(),(id,pair)->inspect(world,id,pair));
+        var pursuit=paths.get(world);
+        if(pursuit!=null)pursuit.end(world);
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public void hit(LivingHurtEvent event){

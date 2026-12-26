@@ -117,6 +117,12 @@ test('resident coverage rejects repeated feet, inflated counts and impossible su
   Object.assign(asleep.pocketPopulation.fieldWatch[0],{waiting:true,noAI:true,signal:'WAIT'});
   assert.equal(compareWake(b,asleep,a).awakened,1);
   assert.equal(compareWake(b,a,structuredClone(a)).compared,1);
+  const higher=structuredClone(a);
+  higher.pocketPopulation.fieldWatch[0].currentY+=3;
+  assert.equal(compareWake(b,asleep,higher).elevation.up,1);
+  assert.equal(compareWake(b,higher,a).elevation.down,1);
+  assert.equal(compareWake(b,asleep,asleep).elevation.waiting,1);
+  assert.equal(compareWake(b,a,a).elevation.withinOne,1);
   assert.throws(()=>compareWake(b,a,asleep));
   asleep.pocketPopulation.fieldWatch=[];
   assert.throws(()=>compareWake(b,a,asleep));
@@ -197,4 +203,15 @@ test('sight counters balance per session and never substitute for observed mob s
   assert.equal(report.unobserved,7);
   for(const delta of [{peak:5},{queued:8},{unloaded:-1},{queued:519,outstanding:513},{cached:1,blocked:0,visible:4}])
     assert.throws(()=>check(delta),/sight/);
+});
+
+test('walking requests preserve the queue balance without counting overflow as a failed path',()=>{
+  const {watches}=require('./field-check.cjs');
+  const fieldPaths={offered:17,pending:2,stale:3,limited:2,blocked:3,started:6,rejected:1,overflow:8};
+  const report={},check=delta=>watches({available:true,loadedOnly:true,fieldWatch:[],fieldPaths:{...fieldPaths,...delta}},
+    {placedMembers:7,fieldWings:[]},report);
+  check({});
+  assert.equal(report.paths.started,6);
+  for(const delta of [{offered:18},{pending:129,offered:144},{stale:-1},{started:0.1},{blocked:undefined}])
+    assert.throws(()=>check(delta),/path/);
 });

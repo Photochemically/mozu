@@ -73,4 +73,10 @@ final class FarmAccess {
         return part.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER);
     }
     private static boolean matching(BlockState lower,BlockState upper){return lower!=null&&lower==upper;}
+    static boolean door(ServerLevel level,FarmSite f){
+        return pass(level,f.at(10,2,8),Step.DOOR,f.rotation().rotate(Direction.WEST))==State.CLEAR;
+    }
+    static boolean bedside(ServerLevel level,FarmSite f){
+        return pass(level,f.at(12,2,8),Step.ROOM,f.rotation().rotate(Direction.WEST))==State.CLEAR;
+    }
 }

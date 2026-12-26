@@ -4,7 +4,7 @@ const {infill,prefix}=require('./settlement-grid.cjs');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {parse}=require('./field-check.cjs');
 const {inspect,compare,extended,locate}=require('./routing-pair.cjs');
-const {site}=require('./village-farm.cjs');
+const {site,checkRest}=require('./village-farm.cjs');
 const farm='born_in_chaos_v1:farm',int=Number.isSafeInteger;
 const key=r=>r.x+','+r.z;
 const distance=(x,z,a,b)=>Math.max(Math.abs(x-a),Math.abs(z-b));
@@ -83,7 +83,10 @@ function distribution(seen,chunks){
         else wilderness.rejected++;
       }
     }
-    if(s.spaced){spaced++;row.spaced++;}
+    if(s.spaced){
+      spaced++;row.spaced++;
+      if(s.matches||s.attempted&&s.decision!=='UNOBSERVED'&&!s.decision.startsWith('WAIT_'))add(row,'resolved');
+    }
     if(!s.attempted){row.open++;open++;}
     if(s.attempted&&!s.matches&&s.decision==='UNOBSERVED')unexplained++;
     add(decisions,s.decision);add(row.byDecision,s.decision);
@@ -103,8 +106,16 @@ function distribution(seen,chunks){
     if(extended(s)&&infill(((s.placedX&15)<<4)|(s.placedZ&15),s.x,s.z))add(row,'infillPlaced');
     add(shift,extended(s)?'extended':s.placedX===s.x&&s.placedZ===s.z?'base':'axial');
   }
+  // Denied wilderness rolls count as a resolved candidate. Waiting/unobserved
+  // or non-fresh chunks are never silently charged as a failed site.
+  const calibration={};
+  for(const land of ['VILLAGE','CITY','WILD']){
+    const r=table[land],resolved=r?.resolved??0,placed=r?.placed??0;
+    calibration[land]={spaced:r?.spaced??0,resolved,pending:(r?.spaced??0)-resolved,placed,
+      placementRate:resolved?placed/resolved:null,capped:r?.capped??0};
+  }
   const placed=chosen.length;
-  return {freshChunks:chunks.size,slots:seen.size,spaced,open,unexplained,placed,placedUnknown,decisions,table,shift,
+  return {freshChunks:chunks.size,slots:seen.size,spaced,open,unexplained,placed,placedUnknown,decisions,table,shift,calibration,
     wilderness,fieldChecks:{columnsRead:reads,reused:hits},doorsPerThousandFreshChunks:chunks.size?1000*placed/chunks.size:null,
     observedSettlementShare:placed&&!placedUnknown?((table.CITY?.placed||0)+(table.VILLAGE?.placed||0))/placed:null};
 }
@@ -116,7 +127,7 @@ function field(reports){
   let cohort;
   for(const report of reports){
     const {q,chunks:window}=inspect(report,'routed');
-    const id=[q.pair,q.seedGroup,q.settlements?.version??1,q.settlements?.padRadius??0,q.settlements?.wildRadius??0,q.settlements?.infillLimit??0];
+    const id=[q.pair,q.seedGroup,q.settlements?.version??1,q.settlements?.padRadius??0,q.settlements?.wildRadius??0,q.settlements?.infillLimit??0,q.settlements?.infillChecks??0];
     cohort??=id;assert.deepEqual(id,cohort,'混用布局或世界');
     const stats=q.settlements?.villagePreviews;
     if(stats){
@@ -131,7 +142,7 @@ function field(reports){
     }
   }
   const totals=[...sessions.values()].reduce((sum,v)=>({hits:sum.hits+v.hits,misses:sum.misses+v.misses}),{hits:0,misses:0});
-  return {layout:cohort[2],padRadius:cohort[3],wildRadius:cohort[4],infillLimit:cohort[5],reports:reports.length,...distribution(seen,chunks),
+  return {layout:cohort[2],padRadius:cohort[3],wildRadius:cohort[4],infillLimit:cohort[5],infillChecks:cohort[6],reports:reports.length,...distribution(seen,chunks),
     previewSessions:sessions.size,villagePreviewTotals:sessions.size?totals:null,runtimeAcceptancePassed:false};
 }
 function summarize(groups){
@@ -145,7 +156,7 @@ function summarize(groups){
     for(const [side,keys] of Object.entries(unwitnessed))if(keys.length)
       pending.add(side+' 结构生成时段未取证 '+keys.length+' 区块');
     pair??=b.q.pair;seedGroup??=b.q.seedGroup;
-    const revision=[b.q.settlements?.padRadius??0,b.q.settlements?.wildRadius??0,b.q.settlements?.infillLimit??0];
+    const revision=[b.q.settlements?.padRadius??0,b.q.settlements?.wildRadius??0,b.q.settlements?.infillLimit??0,b.q.settlements?.infillChecks??0];
     layout??=revision;
     assert.deepEqual(revision,layout,'混用选址版本');
     assert.equal(b.q.pair,pair,'混用双世界');assert.equal(b.q.seedGroup,seedGroup);
@@ -192,6 +203,7 @@ function summarize(groups){
           for(const msg of check.pending)pending.add(k+' 重载 '+msg);
           if(f.farmers.length&&r.farmers.length){
             assert.equal(r.farmers[0].id,f.farmers[0].id);
+            checkRest(f.farmers[0],r.farmers[0],routed.gameTime);
             if(state.firstAccess!==undefined)assert.equal(check.firstAccess,state.firstAccess,'首次通行记录变化');
             if(state.stationWorkAt!==undefined)assert.equal(check.stationWorkAt,state.stationWorkAt,'首次到岗记录变化');
           }

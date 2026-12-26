@@ -144,6 +144,15 @@ function coverage(b,summary){
   if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
 }
 function watches(pop,b,summary){
+  if(pop&&'fieldPaths' in pop){
+    const v=pop.fieldPaths;
+    assert.ok(v&&Array.isArray(pop.fieldWatch),'missing path population');
+    for(const key of ['offered','pending','stale','limited','blocked','started','rejected','overflow'])
+      assert.ok(Number.isSafeInteger(v[key])&&v[key]>=0,'invalid field paths '+key);
+    assert.ok(v.pending<=128&&v.offered===v.pending+v.stale+v.limited+v.blocked+v.started+v.rejected,
+      'field path balance');
+    summary.paths={...v};
+  }
   if(pop&&'fieldSight' in pop){
     const v=pop.fieldSight;
     assert.ok(v&&Array.isArray(pop.fieldWatch),'missing field watch');
@@ -320,6 +329,8 @@ function transitions(before,after){
   assert.equal(after.portals[0].destination.nativePocketId,destination.nativePocketId);
   const bySignal={VISIBLE:0,NEAR:0,HIT:0};
   const previous=new Map((before.pocketPopulation?.fieldWatch??[]).map(r=>[r.unit,r]));
+  // Observed displacement can also come from ordinary AI, falls or knockback.
+  const elevation={up:0,down:0,withinOne:0,waiting:0};
   let compared=0,awakened=0;
   for(const now of after.pocketPopulation?.fieldWatch??[]){
     const prior=previous.get(now.unit);
@@ -328,8 +339,10 @@ function transitions(before,after){
     if(!prior.waiting)assert.equal(now.signal,prior.signal);
     compared++;
     if(prior.waiting&&!now.waiting){awakened++;bySignal[now.signal]++;}
+    const dy=now.currentY-prior.currentY;
+    elevation[now.waiting?'waiting':dy>=2?'up':dy<=-2?'down':'withinOne']++;
   }
-  return {compared,awakened,bySignal};
+  return {compared,awakened,bySignal,elevation};
 }
 function wake(build,before,after){
   const left=check(build,before),right=check(build,after);

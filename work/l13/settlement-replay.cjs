@@ -166,7 +166,7 @@ function villageMask(boxes){
 }
 // Compare identical draws and terrain. The first 48 ranks reproduce the
 // previous settlement policy. A clipped rank never consumes a detail check.
-function infillTrial(pads,mask,pass,details=32){
+function infillTrial(pads,mask,pass,details=28){
   let tried=0,visited=0;
   for(const pad of pads){
     if(tried>=details)return {tried,visited,capped:true,success:false};
@@ -280,6 +280,15 @@ function run(world,panel=0,hints=false){
         k.legacy48=(k.legacy48??0)+Number(legacy);
         if(original)continue;
         const next=infillTrial(pads,mask,p=>pass(p,true));
+        const limits=k.limits??={};
+        for(const limit of [20,24,28,32]){
+          const trial=limit===28?next:infillTrial(pads,mask,p=>eligible(p)&&sample(t,p>>4,p&15,kind,boxes,r.face,true)==='pass',limit);
+          const stats=limits[limit]??={details:0,success:0,capped:0};
+          stats.details+=trial.tried;stats.success+=Number(trial.success);stats.capped+=Number(trial.capped);
+          // Prefix order is shared, so any opening gained at 32 is a real loss at 28.
+          if(limit>28)assert.ok(!next.success||trial.success);
+          if(limit<28)assert.ok(!trial.success||next.success);
+        }
         k.extraTests=(k.extraTests??0)+next.visited;
         k.extraDetails=(k.extraDetails??0)+next.tried;
         k.capped=(k.capped??0)+Number(next.capped);

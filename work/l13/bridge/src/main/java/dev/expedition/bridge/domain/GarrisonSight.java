@@ -18,6 +18,8 @@ public final class GarrisonSight {
                         long invalid,long unloaded,long blocked,long visible,int peak){}
     private record Miss(long tick,Eyes eyes){}
     private static final class Lane {
+        // Only one successful sight check is needed, regardless of player count.
+        final Map<UUID,Set<Pair>> byUnit=new HashMap<>();
         final LinkedHashMap<Pair,Long> work=new LinkedHashMap<>();
         final LinkedHashMap<Pair,Miss> misses=new LinkedHashMap<>();
         long queued,repeated,cached,overflow,invalid,unloaded,blocked,visible;
@@ -55,6 +57,7 @@ public final class GarrisonSight {
         if(lane.work.size()>=MAX_PAIRS){lane.overflow++;return;}
         if(lane.work.isEmpty())active.addLast(id);
         lane.work.put(pair,tick);
+        lane.byUnit.computeIfAbsent(pair.unit,k->new HashSet<>()).add(pair);
         lane.queued++;
     }
     /** Each active pocket visits the front once per round. Re-offering a
@@ -67,18 +70,25 @@ public final class GarrisonSight {
             var id=active.removeFirst();
             var lane=lanes.get(id);
             int rays=0;
-            var it=lane.work.entrySet().iterator();
-            for(int left=LOCAL;left>0&&remaining>0&&it.hasNext();left--,remaining--){
-                var item=it.next();
-                var pair=item.getKey();
-                long seen=item.getValue();
-                it.remove();
+            for(int left=LOCAL;left>0&&remaining>0&&!lane.work.isEmpty();left--,remaining--){
+                var pair=lane.work.keySet().iterator().next();
+                long seen=lane.work.remove(pair);
+                var others=lane.byUnit.get(pair.unit);
+                others.remove(pair);
+                if(others.isEmpty())lane.byUnit.remove(pair.unit);
                 if(tick<seen||tick-seen>=FRESH){lane.invalid++;continue;}
                 var outcome=inspect.apply(id,pair);
                 switch(outcome.result){
                     case INVALID -> lane.invalid++;
                     case UNLOADED -> lane.unloaded++;
-                    case VISIBLE -> {lane.visible++;rays++;}
+                    case VISIBLE -> {
+                        lane.visible++;rays++;
+                        // The unit has left WAITING. Its other player pairs are now invalid;
+                        // drop them immediately without spending another inspection slot.
+                        for(var stale:others)lane.work.remove(stale);
+                        lane.invalid+=others.size();
+                        lane.byUnit.remove(pair.unit);
+                    }
                     case BLOCKED -> {
                         rays++;lane.blocked++;
                         if(lane.misses.size()>=MAX_PAIRS)lane.misses.remove(lane.misses.keySet().iterator().next());

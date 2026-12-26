@@ -24,6 +24,8 @@ test('confirm pad, cached column counters, overlapping exports and separate sess
   assert.equal(combined.sample.table.VILLAGE.probes.UTILITY,1);
   assert.equal(summary.table.VILLAGE.tested,5);
   assert.equal(summary.table.VILLAGE.placed,1);
+  assert.deepEqual(summary.calibration.VILLAGE,{spaced:1,resolved:1,pending:0,placed:1,placementRate:1,capped:0});
+  assert.equal(summary.calibration.CITY.placementRate,null);
   assert.equal(summary.doorsPerThousandFreshChunks,1000);
   assert.deepEqual(summary.fieldChecks,{columnsRead:39,reused:10});
   assert.deepEqual(summary.villagePreviewTotals,{hits:3,misses:3});
@@ -59,6 +61,7 @@ test('ticketed wilderness shift must be in the short prefix, unique and from the
   }
   slot(b).land='WILD';
   const row=field([b,z,b]).wilderness;
+  assert.equal(field([b,z,b]).calibration.WILD.placementRate,1);
   assert.deepEqual(row,{observed:1,denied:0,tickets:1,waiting:0,placed:1,shiftedNear:1,rejected:0,unexplained:0});
   assert.equal(compare(a,b,z).placed,1);
   const {id,x,z:z0,door,spaced,alternates,wildTicket,pads}=slot(b);
@@ -109,7 +112,12 @@ test('terrain consumes the entire legal search, retries do not accumulate reject
   const earlier=structuredClone(b);
   refused(earlier,'VILLAGE','WAIT_ROOF');
   slot(earlier).probes={attempts:{FLOOR:1,WAIT:1},reads:26,hits:0};
+  const {field}=require('./settlement.cjs');
+  const pending=field([earlier]).calibration.VILLAGE;
+  assert.equal(pending.pending,1);assert.equal(pending.placementRate,null);
   const result=summarize([[a,earlier],[a,b]]);
+  assert.equal(result.sample.calibration.VILLAGE.placementRate,0);
+  assert.equal(result.sample.calibration.VILLAGE.resolved,1);
   assert.equal(result.sample.table.VILLAGE.tested,6);
   assert.equal(result.sample.open,0);
   assert.equal(result.sample.placed,0);
@@ -302,11 +310,22 @@ test('ranked village infill stops only after 32 detail checks and accounts for e
   s.pads.pop();s.pads.pop();
   assert.throws(read,/unexpected_infill_checks/);
 });
-test('infill replay crosses old rank limit on clipped plots but never borrows a 33rd check',()=>{
+test('infill replay crosses old rank limit on clipped plots but never borrows a 29th check',()=>{
   const {infillTrial}=require('./settlement-replay.cjs');
   const order=Array.from({length:80},(_,i)=>i);
   const mask={possible:p=>p>=40};
   assert.deepEqual(infillTrial(order,mask,p=>p===66),{tried:27,visited:67,success:true,capped:false});
-  assert.deepEqual(infillTrial(order,mask,p=>p===72),{tried:32,visited:72,success:false,capped:true});
-  assert.deepEqual(infillTrial(order,null,p=>p===32),{tried:32,visited:32,success:false,capped:true});
+  assert.deepEqual(infillTrial(order,mask,p=>p===68),{tried:28,visited:68,success:false,capped:true});
+  assert.deepEqual(infillTrial(order,null,p=>p===28),{tried:28,visited:28,success:false,capped:true});
+});
+
+test('calibrated exports retain the old reader but isolate 28 and 32 detail cohorts',()=>{
+  const {field}=require('./settlement.cjs');
+  const [a,b,z]=calibrated();
+  for(const r of [a,b,z])Object.assign(q(r).settlements,{wildRadius:8,wildLimit:32,infillLimit:80,infillChecks:28});
+  Object.assign(slot(b).probes,{extraTried:0,extraClipped:0,capped:false,clipped:0,sealed:false});
+  assert.equal(field([b,z]).infillChecks,28);
+  q(z).settlements.infillChecks=32;
+  assert.throws(()=>field([b,z]),/混用布局/);
+  assert.throws(()=>compare(a,b,z),/different_layout_version/);
 });

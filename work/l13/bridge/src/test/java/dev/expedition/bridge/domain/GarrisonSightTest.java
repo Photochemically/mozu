@@ -11,21 +11,22 @@ class GarrisonSightTest {
     static Eyes at(int v){return new Eyes(1,2,3,4,5,v);}
     static Evaluation visible(){return new Evaluation(Result.VISIBLE,null);}
     @Test void denseKeepAgainstTwoPlayersMakesProgressUnderRecurringOffers(){
-        var done=new HashSet<Pair>();
+        var done=new HashSet<UUID>();
         for(int tick=0;tick<40;tick++){
             if(tick%5==0)for(int n=0;n<72;n++)for(int player=80;player<82;player++){
                 var p=pair(n,player);
-                if(!done.contains(p))q.request(id(0),p,at(0),tick);
+                if(!done.contains(p.unit()))q.request(id(0),p,at(0),tick);
             }
             int before=done.size();
-            q.drain(tick,(key,p)->{assertTrue(done.add(p));return visible();});
+            q.drain(tick,(key,p)->{assertTrue(done.add(p.unit()));return visible();});
             assertTrue(done.size()-before<=4);
             q.drain(tick,(key,p)->fail("second drain in same tick"));
         }
-        assertEquals(144,done.size());
+        assertEquals(72,done.size());
         var stats=q.stats(id(0));
         assertEquals(144,stats.queued());
-        assertEquals(144,stats.visible());
+        assertEquals(72,stats.visible());
+        assertEquals(72,stats.invalid());
         assertEquals(4,stats.peak());
         assertTrue(stats.repeated()>0);
         assertEquals(0,stats.outstanding());
@@ -70,5 +71,19 @@ class GarrisonSightTest {
         q.drain(1,(k,p)->{assertTrue(p.unit().getLeastSignificantBits()<4);return visible();});
         q.request(id(1),pair(512,600),at(0),2);
         assertEquals(509,q.stats(id(1)).outstanding());
+    }
+
+    @Test void blockedPlayerDoesNotHideAnotherAndVisibleCancelsOnlySameUnit(){
+        for(int n=0;n<2;n++)for(int p=0;p<20;p++)q.request(id(0),pair(n,p),at(p),0);
+        var seen=new ArrayList<Pair>();
+        q.drain(0,(k,p)->{
+            seen.add(p);
+            return p.player().equals(id(0))?new Evaluation(Result.BLOCKED,at(0)):visible();
+        });
+        assertEquals(List.of(pair(0,0),pair(0,1),pair(1,0),pair(1,1)),seen);
+        var stats=q.stats(id(0));
+        assertEquals(2,stats.visible());
+        assertEquals(36,stats.invalid());
+        assertEquals(0,stats.outstanding());
     }
 }

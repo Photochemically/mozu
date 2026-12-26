@@ -73,6 +73,7 @@ public record FarmSite(BlockPos origin,Rotation rotation) {
             mark.putBoolean("homeCleared",bed&&routed);
             if(job&&routed)mark.putString("arrival","PENDING");
             if(job&&routed)memories.remove("minecraft:job_site");
+            if(job&&bed&&routed)mark.putString("lodging","PENDING");
             if(bed&&routed)memories.remove("minecraft:home");
         }
         var tags=copy.getList("Tags",Tag.TAG_STRING);
