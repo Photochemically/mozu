@@ -1,4 +1,5 @@
 'use strict';
+const {prefix}=require('./settlement-grid.cjs');
 // Offline staging only. Every output is new, beneath the ignored bridge build directory.
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
 const {isDeepStrictEqual:equal}=require('node:util');
@@ -89,7 +90,7 @@ function scout(seed,careers=false,settlements=false){
   const farms=settlements?require('./farm-scout.cjs').areas(seed,true).windows:[];
   const targets=farms.map(w=>'farm:'+w.center.map(x=>Math.floor(x/16)).join(':'));
   const text=execFileSync(java,['-cp','bridge/build/classes/java/main','tools/RoutingScout.java',...(careers?['careers']:[]),...(settlements?['settlements',...targets]:[])],
-    {cwd:__dirname,encoding:'utf8',input:seed+'\n',timeout:60000,windowsHide:true});
+    {cwd:__dirname,encoding:'utf8',input:seed+'\n',timeout:60000,maxBuffer:4*1024*1024,windowsHide:true});
   const windows=[];
   for(const line of text.trim().split(/\r?\n/)){
     const [id,x,z,door,n,wild,extra]=line.split(' ');
@@ -114,7 +115,7 @@ function scout(seed,careers=false,settlements=false){
       for(const s of w.slots){
         if(!s.spaced||!s.wildTicket||Math.max(Math.abs((s.x>>4)-w.centerX),Math.abs((s.z>>4)-w.centerZ))>4)continue;
         w.ticketTargets.push({id:s.id,x:s.x,z:s.z,door:s.door,
-          shortPads:s.pads.filter(p=>((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2<=64).slice(0,32)});
+          shortPads:prefix(s.pads,s.x,s.z)});
       }
       check(w.ticketTargets.length>0,'ticket_target_missing');
     }

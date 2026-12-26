@@ -19,13 +19,21 @@ public record FarmSite(BlockPos origin,Rotation rotation) {
     static boolean tilled(int x,int z){
         return x>=2&&x<=6&&z>=3&&z<=10&&!(z==3&&(x==2||x==4))&&!(z==6&&x==4);
     }
-    public boolean crop(BlockPos at){
-        if(at==null||at.getY()!=origin.getY()+1)return false;
-        var local=at.subtract(origin).rotate(switch(rotation){
+    private BlockPos local(BlockPos at){
+        return at.subtract(origin).rotate(switch(rotation){
             case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
             case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
             default -> rotation;
         });
+    }
+    boolean workingArea(BlockPos at){
+        var cell=local(at);
+        return cell.getX()>=0&&cell.getX()<18&&cell.getZ()>=0&&cell.getZ()<13
+                &&cell.getY()>=1&&cell.getY()<=4;
+    }
+    public boolean crop(BlockPos at){
+        if(at==null||at.getY()!=origin.getY()+1)return false;
+        var local=local(at);
         return tilled(local.getX(),local.getZ());
     }
     public static FarmSite read(CompoundTag data){

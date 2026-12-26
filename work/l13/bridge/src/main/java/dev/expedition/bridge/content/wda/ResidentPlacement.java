@@ -53,6 +53,7 @@ final class ResidentPlacement {
         }
         if(!sites.isEmpty())sites.remove(pos);
     }
+    List<BlockPos> fixtures(){return List.copyOf(sites.keySet());}
     void seal(){
         var rows=sites.entrySet().stream().map(e->new ResidentTrace.Site(point(e.getKey()),e.getValue())).toList();
         portal.bindResidentTrace(new ResidentTrace(portal.id(),portal.destination().nativePocketId(),portal.seed(),

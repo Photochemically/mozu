@@ -127,7 +127,13 @@ test('resident coverage rejects repeated feet, inflated counts and impossible su
   a.pocketPopulation.fieldWatch=[row,row];
   assert.throws(()=>check(b,a));
   a.pocketPopulation.fieldWatch=[row];
-  for(const change of [{fieldProbes:4},{fieldProbes:4097},{positions:11},{fieldWings:[]}])
+  const surveyed={...ledger,fieldClear:19,fieldPassages:24};
+  const spare=check({...b,encounterBudget:{...surveyed,positions:12,
+    fieldWings:[...ledger.fieldWings,{available:0,placed:[]},{available:2,placed:[]}]}},a);
+  assert.deepEqual(spare.allocation,{wanted:10,searchGroups:3,usedGroups:1,noSpace:0,notPlanned:0,failed:0,missing:0});
+  assert.ok(!spare.pending.includes('部分驻军区没有实际落位'));
+  assert.deepEqual(check({...b,encounterBudget:surveyed},a).fieldCells,{clear:19,passages:24,blocked:31,spaced:10});
+  for(const change of [{...surveyed,pubReserve:"YARD",pubYardSites:2},{fieldClear:3,fieldPassages:1},{fieldClear:10,fieldPassages:65},{fieldClear:10},{fieldProbes:4},{fieldProbes:4097},{positions:11},{fieldWings:[]}])
     assert.throws(()=>check({...b,encounterBudget:{...ledger,...change}},a));
   placed[1]=[0,20,1];
   assert.throws(()=>check(b,a));

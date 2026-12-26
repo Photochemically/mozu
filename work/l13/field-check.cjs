@@ -97,13 +97,34 @@ function coverage(b,summary){
     }
   }
   assert.ok(available<=b.fieldProbes);
+  if(b.fieldClear!==undefined||b.fieldPassages!==undefined||b.pubReserve!==undefined||b.pubYardSites!==undefined){
+    const clear=count(b.fieldClear),passages=count(b.fieldPassages);
+    assert.ok(available<=clear&&clear+passages<=b.fieldProbes,'通行格不能计为驻军候选');
+    summary.fieldCells={clear,passages,blocked:b.fieldProbes-clear-passages,spaced:available};
+    if(b.pubReserve!==undefined||b.pubYardSites!==undefined){
+      assert.equal(summary.name,'greenwood_pub');
+      const yard=count(b.pubYardSites);
+      assert.ok(b.pubReserve==='ROOMS'&&yard===0||b.pubReserve==='YARD'&&yard<=available);
+      Object.assign(summary.fieldCells,{reserve:b.pubReserve,yard});
+    }
+  }
   assert.equal(available,b.positions);
   assert.equal(feet.length,b.placedMembers);
   summary.wings=wings;
   summary.levels=new Set(feet.map(p=>p[1])).size;
   summary.missingPositions=Math.max(0,summary.target-summary.retained-b.positions);
   summary.failedPlacement=b.unplacedMembers;
-  if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
+  // Filtered residents seed a search. They do not each own an authored deployment zone.
+  if(summary.fieldCells&&['merchant_campsite','monastery','greenwood_pub'].includes(summary.name)){
+    const wanted=Math.max(0,summary.target-summary.retained);
+    assert.ok(b.plannedMembers<=wanted,'计划超出扣除原怪后的全图名额');
+    const allocation=summary.allocation={
+      wanted,searchGroups:b.fieldWings.length,usedGroups:wings,
+      noSpace:summary.missingPositions,notPlanned:Math.min(wanted,available)-b.plannedMembers,
+      failed:b.unplacedMembers,missing:wanted-b.placedMembers
+    };
+    assert.equal(allocation.noSpace+allocation.notPlanned+allocation.failed,allocation.missing);
+  }else if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
 }
 function watches(pop,b,summary){
   if(!pop?.fieldWatch)return;

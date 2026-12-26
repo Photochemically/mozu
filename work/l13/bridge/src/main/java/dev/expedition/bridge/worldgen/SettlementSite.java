@@ -50,7 +50,15 @@ public final class SettlementSite {
                 for(var p:start.getPieces())pieces.add(p.getBoundingBox());
             }
         }
-        return new Survey(classify(column,!pieces.isEmpty()),column,pieces,null);
+        var land=classify(column,!pieces.isEmpty());
+        // A village reference still excludes wilderness when none of its pieces
+        // are in range. Only trim the work done per pad, never change its land.
+        if(land==Land.VILLAGE)pieces.removeIf(box->!inRange(chunk.getPos(),box));
+        return new Survey(land,column,pieces,null);
+    }
+    static boolean inRange(ChunkPos at,BoundingBox box){
+        int x=at.getMinBlockX(),z=at.getMinBlockZ();
+        return box.intersects(x+2-12,z+2-12,x+13+12,z+13+12);
     }
     static Land classify(CityPlan.Column column,boolean village){
         if(column==null)return Land.UNRESOLVED;

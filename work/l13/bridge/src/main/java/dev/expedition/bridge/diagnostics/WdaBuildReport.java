@@ -213,6 +213,15 @@ public final class WdaBuildReport {
         field.add("window",new Gson().toJsonTree(window));
         field.add("obstructed",new Gson().toJsonTree(obstructed));
     }
+    public void fieldCells(int clear,int passages,int stage,int yard){
+        var data=identity.getAsJsonObject("encounterBudget");
+        data.addProperty("fieldClear",clear);
+        data.addProperty("fieldPassages",passages);
+        if(stage!=0){
+            data.addProperty("pubReserve",stage==1?"ROOMS":"YARD");
+            data.addProperty("pubYardSites",yard);
+        }
+    }
     public void garrison(int probes,List<List<net.minecraft.core.BlockPos>> wings,List<Cell> placedFeet){
         garrison(probes,wings,placedFeet,false);
     }

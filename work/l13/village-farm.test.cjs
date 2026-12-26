@@ -194,3 +194,16 @@ test('farm-specific removal evidence remains distinct from a current sighting',(
   row.farmerEvents[0].time++;
   assert.throws(read,/离场记录异常/);
 });
+
+test('protection records are local observations, never evidence of a worker or a control intervention',()=>{
+  const [a,b]=fixture(),row=farm(b);
+  row.prevented={trampling:3,naturalHostiles:2};
+  row.farmers=[];
+  const result=site(row,'routed',b.gameTime);
+  assert.deepEqual(result.preventedThisSession,row.prevented);
+  assert.ok(result.pending.some(s=>s.includes('未见带来源')));
+  farm(a).prevented=row.prevented;
+  assert.throws(()=>site(farm(a),'control',a.gameTime),/对照组/);
+  row.prevented.trampling=-1;
+  assert.throws(()=>site(row,'routed',b.gameTime));
+});

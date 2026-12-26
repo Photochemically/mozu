@@ -135,6 +135,13 @@ function inspect(build,a){
         &&b.usedPoints<=b.budget&&b.usedPoints-b.deducted>=b.placedMembers,'驻军统计矛盾');
       out.garrison={probed:b.fieldProbes,available:b.positions,retained:b.retainedHostiles,
         placed:b.placedMembers,used:b.usedPoints,budget:b.budget};
+      if(b.fieldClear!==undefined||b.fieldPassages!==undefined||b.pubReserve!==undefined||b.pubYardSites!==undefined){
+        const full=check(build,a);
+        assert.ok(full.fieldCells,'缺少巡查格明细');
+        Object.assign(out.garrison,{cells:full.fieldCells,target:full.target,shortfall:full.missingPositions,allocation:full.allocation});
+        if(full.missingPositions>0&&b.positions)out.pending.push('可用站位少于驻军目标');
+        if(full.allocation.notPlanned>0)out.pending.push('安全站位未用足，核对编队和剩余点数');
+      }
       if(b.deducted<b.budget&&!b.placedMembers)
         out.pending.push(!b.positions?'驻军未找到安全站位':'已有站位但无新增驻军');
       if(b.unplacedMembers)out.pending.push('计划驻军未全部落位');
@@ -220,7 +227,7 @@ function pair(one,a,two,b){
   else if(left.original!==right.filtered)result.pending.push('两侧人数不同，复查实际拼图和生成记录');
   return result;
 }
-module.exports={inspect,verify,pair};
+module.exports={inspect,verify,pair,layout};
 if(require.main===module){
   const args=process.argv.slice(2);
   const paired=args[0]==='--pair';

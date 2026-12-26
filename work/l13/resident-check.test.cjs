@@ -170,3 +170,38 @@ test('filtering passes independently of the B2 zero-site failure and a placement
     assert.deepEqual(inspect(b,a).pending,['缺少二级驻军落位记录']);
   }
 });
+
+test('terrain projection distinguishes an aisle, protected door, wet floor and genuine deployment cell',()=>{
+  const {flags}=require('./resident-ground.cjs');
+  const p=[-2,10,5],floor=(x,y)=>y===9?'stone':'air';
+  assert.equal(flags(floor,p,[]),3);
+  const sign=(x,y)=>y===10?'spruce_wall_sign':floor(x,y);
+  assert.equal(flags(sign,p,[]),0);
+  assert.equal(flags(sign,p,[],true),6);
+  assert.equal(flags((x,y)=>y===10?'water':floor(x,y),p,[],true),0);
+  assert.equal(flags(floor,p,[[0,10,5]]),2);
+  assert.equal(flags(floor,p,[[80,10,5],[1,10,5]]),2);
+  assert.equal(flags((x,y)=>x===-1?'unknown':floor(x,y),p,[]),6);
+  assert.equal(flags((x,y)=>y===9?'dirt_path':'air',p,[]),6);
+  assert.equal(flags((x,y)=>y===9?'water':'air',p,[]),2);
+  assert.equal(flags((x,y)=>y===10?'stone':'air',p,[]),0);
+});
+
+test('pub reserve is reported separately from actual placements and previous floor surveys',()=>{
+  const [b,a]=fixture(pub,2),budget=b.encounterBudget;
+  Object.assign(budget,{fieldClear:25,fieldPassages:10,pubReserve:'YARD',pubYardSites:3,battlePoints:12,
+    budget:12,reinforcementWaves:0,reservedPoints:0,retainedCost:1,plannedMembers:2,placedMembers:2,
+    plannedRoles:{melee:2},placedRoles:{melee:2},plannedMechanicPoints:0,placedMechanicPoints:0,
+    plannedPoints:2,usedPoints:2,refundedPoints:0,fieldWings:[{available:4,placed:[[20,70,20],[24,70,22]]}]});
+  const out=inspect(b,a);
+  assert.equal(out.garrison.cells.yard,3);
+  assert.equal(out.garrison.shortfall,8);
+  assert.deepEqual(out.garrison.allocation,{wanted:12,searchGroups:1,usedGroups:1,noSpace:8,notPlanned:2,failed:0,missing:10});
+  assert.ok(out.pending.includes('安全站位未用足，核对编队和剩余点数'));
+  const mixed={...budget,plannedMembers:3,plannedRoles:{melee:3},plannedPoints:3,refundedPoints:1,unplacedMembers:1};
+  assert.deepEqual(inspect({...b,encounterBudget:mixed},a).garrison.allocation,
+    {wanted:12,searchGroups:1,usedGroups:1,noSpace:8,notPlanned:1,failed:1,missing:10});
+  assert.ok(out.pending.includes('可用站位少于驻军目标'));
+  for(const change of [{pubYardSites:5},{pubReserve:'ROOMS'},{fieldClear:2},{fieldPassages:27}])
+    assert.throws(()=>inspect({...b,encounterBudget:{...budget,...change}},a));
+});

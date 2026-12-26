@@ -102,7 +102,11 @@ final class FarmInspection {
             else spirits.add(entity.getUUID().toString());
         }
         var audit=TowerRouting.audit(world.getServer());
-        if(audit!=null)out.add("farmerEvents",new com.google.gson.Gson().toJsonTree(audit.districts.events(f)));
+        if(audit!=null){
+            var gson=new Gson();
+            out.add("farmerEvents",gson.toJsonTree(audit.districts.events(f)));
+            out.add("prevented",gson.toJsonTree(audit.districts.prevented(f)));
+        }
         out.add("farmers",farmers);out.add("spirits",spirits);
         return out;
     }

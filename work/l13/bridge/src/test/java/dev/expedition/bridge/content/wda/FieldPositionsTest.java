@@ -89,4 +89,82 @@ class FieldPositionsTest {
         })){}
         assertFalse(villagers.sectors().isEmpty());
     }
+
+    @Test void narrowAislesReachOpenRoomsButNeverSupplyFeetOrCrossVoids(){
+        var seed=new BlockPos(1,20,0);
+        var survey=new FieldPositions(List.of(),List.of(seed),8);
+        while(!survey.step(System.nanoTime(),1,p->p.getX()>=5&&p.getX()!=10&&Math.abs(p.getZ())<=4,
+                p->false,p->p.getZ()==0&&p.getX()>=0&&p.getX()<5)){}
+        var feet=survey.sectors().stream().flatMap(s->s.feet().stream()).toList();
+        assertTrue(feet.size()>=6);
+        assertEquals(5,survey.passages());
+        assertEquals(45,survey.clearCells());
+        assertTrue(feet.stream().allMatch(p->p.getX()>=5&&p.getX()<10&&p.getY()==20));
+        var fixed=new FieldPositions(List.of(new LargeEncounterSites.Sector(List.of(seed))),List.of(seed),6);
+        assertTrue(fixed.step(System.nanoTime(),Long.MAX_VALUE,p->false,p->false,p->fail("authored sector")));
+        assertEquals(0,fixed.passages());
+    }
+    @Test void repackTightResidentRoomsWithoutCrossingAnotherWing(){
+        var seed=BlockPos.ZERO;
+        var survey=new FieldPositions(List.of(),List.of(seed),4);
+        while(!survey.step(System.nanoTime(),Long.MAX_VALUE,
+                p->Math.abs(p.getX())<=2&&Math.abs(p.getZ())<=2)){}
+        assertEquals(4,survey.sectors().get(0).feet().size());
+        assertEquals(25,survey.clearCells());
+    }
+    @Test void firstPairReachesDistantWingAndIgnoresEntityOrdering(){
+        var left=BlockPos.ZERO;
+        var right=left.east(22);
+        var middle=left.east(6);
+        for(var seeds:List.of(List.of(left,middle,right),List.of(right,middle,left))){
+            var survey=new FieldPositions(List.of(),seeds,2);
+            while(!survey.step(System.nanoTime(),Long.MAX_VALUE,seeds::contains)){}
+            var chosen=new ArrayList<BlockPos>();
+            LargeEncounterSites.place(survey.sectors(),List.of("guard","guard"),(slot,p)->chosen.add(p));
+            assertEquals(List.of(left,right),chosen);
+        }
+    }
+
+    @Test void pubChecksRoomsBeforeYardAndKeepsExistingThreats(){
+        var seat=new BlockPos(0,68,0);
+        var bed=seat.east(6);
+        var survey=new FieldPositions(List.of(),List.of(seat),3);
+        survey.pubReserve(List.of(bed),62,2,p->fail("existing guards and one indoor site suffice"));
+        while(!survey.step(System.nanoTime(),1,p->p.equals(bed.east()))){}
+        assertEquals(1,survey.reserveStage());
+        assertEquals(0,survey.yardSites());
+        assertEquals(List.of(bed.east()),survey.sectors().get(0).feet());
+    }
+    @Test void pubLawnIsExactAndNeverBorrowsBasementOrUnsafePositions(){
+        var seat=new BlockPos(0,68,0);
+        var survey=new FieldPositions(List.of(),List.of(seat,seat.below(20)),12);
+        var lawn=Set.of(new BlockPos(3,62,0),new BlockPos(-7,62,0));
+        while(!survey.step(System.nanoTime(),1,p->p.getY()<=62&&p.getY()>=59&&p.getX()!=-7,
+                p->true,p->false)){}
+        assertEquals(0,survey.reserveStage());
+        var pub=new FieldPositions(List.of(),List.of(seat,seat.below(20)),12);
+        pub.pubReserve(List.of(),62,0,lawn::contains);
+        while(!pub.step(System.nanoTime(),1,p->p.getY()<=62&&p.getY()>=59&&p.getX()!=-7,
+                p->true,p->false)){}
+        assertEquals(2,pub.reserveStage());
+        assertEquals(1,pub.yardSites());
+        assertEquals(List.of(new BlockPos(3,62,0)),pub.sectors().get(0).feet());
+        var basement=new FieldPositions(List.of(),List.of(seat.below(20)),12);
+        basement.pubReserve(List.of(seat),62,0,p->fail("no above-ground resident"));
+        assertTrue(basement.step(System.nanoTime(),Long.MAX_VALUE,p->false));
+        assertEquals(0,basement.reserveStage());
+    }
+
+    @Test void pubWallSignPermitsAccessToFloorButNeverADeploymentCell(){
+        var seat=new BlockPos(1,69,2);
+        var sign=seat.east().below();
+        var aisle=sign.north();
+        var test=new FieldPositions(List.of(),List.of(seat),2);
+        while(!test.step(System.nanoTime(),1,p->p.equals(aisle),sign::equals,sign::equals)){}
+        assertEquals(1,test.passages());
+        assertEquals(List.of(aisle),test.sectors().get(0).feet());
+        var water=new FieldPositions(List.of(),List.of(seat),2);
+        while(!water.step(System.nanoTime(),1,p->p.equals(aisle),p->false,sign::equals)){}
+        assertTrue(water.sectors().isEmpty());
+    }
 }

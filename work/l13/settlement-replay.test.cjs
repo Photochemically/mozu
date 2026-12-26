@@ -42,8 +42,10 @@ test('rural draw keeps only the first 32 legal pads at most eight blocks from th
   const {nearby}=require('./settlement-replay.cjs');
   assert.deepEqual(nearby({legacy:[0x75],pads:[0x35,0x95,0xb7,0xff]}),[0x35,0x95,0xb7]);
   assert.deepEqual(nearby({legacy:[0x75],pads:[0x55,0x73,0x77,0x95,0x57,0x97]}),[0x55,0x73,0x77,0x95,0x57,0x97]);
-  const pads=Array.from({length:40},(_,i)=>0x50+(i%8)+16*Math.floor(i/8));
+  const axis=[2,3,5,7,9,11,12,13];
+  const pads=axis.flatMap(x=>axis.map(z=>(x<<4)|z)).filter(p=>((p>>4)-7)**2+((p&15)-5)**2<=64);
   assert.deepEqual(nearby({legacy:[0x75],pads}),pads.slice(0,32));
+  assert.deepEqual(nearby({legacy:[0x75],pads:[0x35,0x64,0x86]}),[0x35]);
 });
 test('village bypass and terrain probes do not mix heights or overwrite older columns',()=>{
   const west=[0,63,3,2,66,7],east=[10,63,7,12,69,8];

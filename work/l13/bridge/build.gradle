@@ -385,3 +385,12 @@ tasks.register('inspectExteriorCopy', JavaExec) {
         if (project.hasProperty('b4Player')) args project.file(project.property('b4Player')).absolutePath
     }
 }
+
+// Local terrain masks only. Never invoked by build, never boot a game or read a live world.
+tasks.register('replayFieldSites', JavaExec) {
+    dependsOn testClasses
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.expedition.bridge.content.wda.FieldReplay'
+    standardInput = System.in
+}

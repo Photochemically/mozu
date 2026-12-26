@@ -30,6 +30,16 @@ final class SettlementAudit {
         var rows=farmers.get(site);
         return rows==null?List.of():List.copyOf(rows);
     }
+    record Protection(int trampling,int naturalHostiles){}
+    private final Map<FarmSite,Protection> protection=new LinkedHashMap<>();
+    synchronized Protection prevented(FarmSite site){return protection.getOrDefault(site,new Protection(0,0));}
+    synchronized void prevented(FarmSite site,boolean soil){
+        var old=prevented(site);
+        int crops=old.trampling(),spawns=old.naturalHostiles();
+        if(soil&&crops<Integer.MAX_VALUE)crops++;
+        if(!soil&&spawns<Integer.MAX_VALUE)spawns++;
+        put(protection,site,new Protection(crops,spawns),128);
+    }
     private final Map<Long,Shift> farms=new LinkedHashMap<>();
     private final Map<Long,Protected> protectedChunks=new LinkedHashMap<>();
     private record Observation(SettlementSite.Land land,SettlementSite.Evidence evidence){}
@@ -62,6 +72,7 @@ final class SettlementAudit {
         var out=new JsonObject();
         out.addProperty("version",2);
         out.addProperty("padRadius",NaturalEntryPlan.PAD_RADIUS);
+        out.addProperty("infillLimit",NaturalEntryPlan.INFILL_LIMIT);
         out.addProperty("wildRadius",NaturalEntryPlan.WILD_RADIUS);
         out.addProperty("wildLimit",NaturalEntryPlan.WILD_LIMIT);
         out.addProperty("wildDivisor",NaturalEntryPlan.WILD_DIVISOR);

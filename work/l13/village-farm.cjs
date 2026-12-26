@@ -119,6 +119,12 @@ function site(row,side,time){
   const result={origin:row.origin,rotation:row.rotation,station:row.station,poi:row.poi,
     farmland:row.farmland,moist:row.wet,lit:row.lit,wheat:row.wheat,ripe:row.ripe,seedlings:row.growing,
     spiritSeen:!!row.spirits.length,pending,changed,hints};
+  if('prevented' in row){
+    const {trampling,naturalHostiles}=row.prevented;
+    nat(trampling);nat(naturalHostiles);
+    assert.ok(side==='routed'||!trampling&&!naturalHostiles,'对照组不应拦截');
+    result.preventedThisSession={trampling,naturalHostiles};
+  }
   if('soilLoss' in row){
     assert.equal(row.soilLoss.length,37-row.unloaded-row.farmland,'耕地损失与实测不符');
     const expected=new Set();

@@ -243,3 +243,21 @@ test('the Java settlement scout includes independent rural rolls and nearby pote
   layout.windows[0].slots[0].wildTicket=true;
   assert.throws(()=>locate(b,layout),/offline_layout_mismatch/);
 });
+
+test('infill is a separate settlement-only pass, never a wilderness extension or mixed cohort',()=>{
+  const {field}=require('./settlement.cjs');
+  const [,b]=calibrated(),s=slot(b);
+  Object.assign(q(b).settlements,{wildRadius:8,wildLimit:32,infillLimit:48});
+  const old=structuredClone(b);delete q(old).settlements.infillLimit;
+  assert.throws(()=>field([old,b]),/混用布局/);
+  s.pads.push(0x84,0x86);
+  Object.assign(s,{placedX:-8,placedZ:6});
+  s.probes.attempts={FLOOR:s.alternates+5,OK:1};
+  assert.equal(field([b]).table.VILLAGE.infillPlaced,1);
+  s.pads.push(0x55);
+  assert.throws(()=>inspect(b,'routed'),/pad_order/);s.pads.pop();
+  s.land='WILD';s.wildTicket=true;c(b).land.villages=0;
+  assert.throws(()=>inspect(b,'routed'),/pad_site/);
+  q(b).settlements.infillLimit=49;
+  assert.throws(()=>inspect(b,'routed'),/infill_limit/);
+});

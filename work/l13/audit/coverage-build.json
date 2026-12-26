@@ -1,0 +1,307 @@
+{
+  "date": "2026-12-26",
+  "base": "51fec363771ad9181f804ac1bbc8b915a4ef08e6",
+  "scope": "Filtered resident search, settlement infill, working C1 plots and survival-area protection",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151, Dimensional Doors 5.4.4",
+  "tasks": [
+    "replayFieldSites",
+    "verifyL12City",
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei",
+    "verifyRiftFaces"
+  ],
+  "java": {
+    "classes": 303,
+    "tests": 1894,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs",
+      "settlement-replay.test.cjs"
+    ],
+    "tests": 364,
+    "pass": 364,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "jar": {
+    "bytes": 3546434,
+    "sha256": "62b2f84492bc9844a554068fc203420972b50b74fc12473ee309b92456f63333"
+  },
+  "readOnlyReplay": {
+    "tier2": [
+      {
+        "target": "dungeons_arise:merchant_campsite",
+        "wanted": 10,
+        "seeds": 10,
+        "fixed": {
+          "probed": 48,
+          "passableOnly": 0,
+          "clear": 0,
+          "sites": 0,
+          "possible": 0,
+          "levels": 0,
+          "yard": 0
+        },
+        "grounded": {
+          "probed": 172,
+          "passableOnly": 0,
+          "clear": 95,
+          "sites": 16,
+          "possible": 10,
+          "levels": 1,
+          "yard": 0
+        },
+        "connected": {
+          "probed": 363,
+          "passableOnly": 32,
+          "clear": 218,
+          "sites": 34,
+          "possible": 10,
+          "levels": 1,
+          "yard": 0
+        },
+        "reserve": {
+          "probed": 363,
+          "passableOnly": 32,
+          "clear": 218,
+          "sites": 34,
+          "possible": 10,
+          "levels": 1,
+          "yard": 0
+        }
+      },
+      {
+        "target": "dungeons_arise:monastery",
+        "wanted": 12,
+        "seeds": 6,
+        "fixed": {
+          "probed": 30,
+          "passableOnly": 0,
+          "clear": 0,
+          "sites": 0,
+          "possible": 0,
+          "levels": 0,
+          "yard": 0
+        },
+        "grounded": {
+          "probed": 367,
+          "passableOnly": 0,
+          "clear": 301,
+          "sites": 36,
+          "possible": 12,
+          "levels": 2,
+          "yard": 0
+        },
+        "connected": {
+          "probed": 369,
+          "passableOnly": 7,
+          "clear": 301,
+          "sites": 36,
+          "possible": 12,
+          "levels": 2,
+          "yard": 0
+        },
+        "reserve": {
+          "probed": 369,
+          "passableOnly": 7,
+          "clear": 301,
+          "sites": 36,
+          "possible": 12,
+          "levels": 2,
+          "yard": 0
+        }
+      },
+      {
+        "target": "dungeons_arise:greenwood_pub",
+        "wanted": 10,
+        "seeds": 15,
+        "fixed": {
+          "probed": 72,
+          "passableOnly": 0,
+          "clear": 0,
+          "sites": 0,
+          "possible": 0,
+          "levels": 0,
+          "yard": 0
+        },
+        "grounded": {
+          "probed": 69,
+          "passableOnly": 0,
+          "clear": 0,
+          "sites": 0,
+          "possible": 0,
+          "levels": 0,
+          "yard": 0
+        },
+        "connected": {
+          "probed": 294,
+          "passableOnly": 68,
+          "clear": 67,
+          "sites": 12,
+          "possible": 10,
+          "levels": 2,
+          "yard": 0
+        },
+        "reserve": {
+          "probed": 294,
+          "passableOnly": 68,
+          "clear": 67,
+          "sites": 12,
+          "possible": 10,
+          "levels": 2,
+          "yard": 0
+        }
+      }
+    ],
+    "limitations": "Tier I positions projected on saved II terrain. Fixed, grounded, connected and reserve are offline scenarios. No live hitboxes, AI or real spawn success. Pub uses B instead of B2.",
+    "settlements": {
+      "infillLimit": 48,
+      "wildDivisor": 128,
+      "wildRadius": 8,
+      "wildLimit": 32,
+      "columns": [
+        "village",
+        "parkLike",
+        "paving",
+        "openLike"
+      ],
+      "A3": {
+        "original": {
+          "before": [
+            2,
+            1,
+            1,
+            0
+          ],
+          "after": [
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        "additional32": {
+          "before": [
+            30,
+            27,
+            41,
+            7
+          ],
+          "after": [
+            35,
+            29,
+            42,
+            7
+          ],
+          "extraProbes": [
+            6620,
+            1227,
+            301,
+            0
+          ],
+          "wildTickets": 13
+        }
+      },
+      "B2": {
+        "original": {
+          "before": [
+            1,
+            1,
+            1,
+            2
+          ],
+          "after": [
+            1,
+            2,
+            3,
+            2
+          ]
+        },
+        "additional32": {
+          "before": [
+            37,
+            43,
+            74,
+            10
+          ],
+          "after": [
+            39,
+            48,
+            80,
+            10
+          ],
+          "extraProbes": [
+            6822,
+            2220,
+            660,
+            0
+          ],
+          "wildTickets": 19,
+          "unknownVillageStarts": 31
+        }
+      },
+      "limitations": "Targeted terrain windows, approximate surface classes. No live city plans, entity or roof reservations. No density or timing claim."
+    }
+  },
+  "pending": [
+    "Fresh II garrisons, retained entities, expense and reload",
+    "Managed rift on arrival and return",
+    "Ordinary town and wilderness placement on fresh worlds",
+    "Original farmer and actual C1 protections under relocation"
+  ]
+}

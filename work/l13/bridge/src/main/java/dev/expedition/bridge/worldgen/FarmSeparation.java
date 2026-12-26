@@ -103,7 +103,7 @@ public final class FarmSeparation {
         }
         return homes;
     }
-    private static boolean known(StructureStart start){
+    static boolean known(StructureStart start){
         if(!(start.getStructure() instanceof JigsawStructure)||start.getPieces().size()!=1
                 ||!(start.getPieces().get(0) instanceof PoolElementStructurePiece p)
                 ||!(p.getElement() instanceof CareerPiece c)||!"born_in_chaos_v1:mini_ferma".equals(c.expedition$templateKey()))return false;

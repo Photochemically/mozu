@@ -29,10 +29,19 @@ class SettlementTest {
                 var options=new ArrayList<>(plan.surfaceOptions(c));
                 var slots=new HashSet<Integer>();
                 options.forEach(a->slots.add(NaturalEntryPlan.padCode(a)));
-                int prev=0;
+                var axis=Set.of(2,3,5,7,9,11,12,13);
+                int prev=0,extraCount=0,pass=0;
                 for(var a:pads){
+                    boolean dense=NaturalEntryPlan.infill(c,a);
+                    int next=!dense?0:axis.contains(a.x()&15)&&axis.contains(a.z()&15)?1:2;
+                    assertTrue(next>=pass);
+                    if(next!=pass)prev=0;
+                    pass=next;
+                    if(dense)extraCount++;
+                    if(!dense)assertEquals(0,extraCount);
+                    assertTrue(extraCount<=48);
                     int r=(a.x()-c.x())*(a.x()-c.x())+(a.z()-c.z())*(a.z()-c.z());
-                    assertTrue(r>=prev&&r>0&&r<=64&&r!=9);
+                    assertTrue(r>=prev&&r>0&&r<=(dense?242:64)&&r!=9);
                     prev=r;
                     assertEquals(c.id(),a.id());assertEquals(c.facing(),a.facing());
                     assertEquals(c.contentSeed(),a.contentSeed());assertEquals(c.door(),a.door());
@@ -109,7 +118,7 @@ class SettlementTest {
             var pads=plan.settlementPads(c);
             var near=pads.stream().filter(a->{
                 int x=c.x()-a.x(),z=c.z()-a.z();
-                return x*x+z*z<=64;
+                return x*x+z*z<=64&&!NaturalEntryPlan.infill(c,a);
             }).limit(32).toList();
             assertEquals(near,shortList);
             for(var p:pads)assertEquals(near.contains(p),belongs(plan,wild,c,p));
@@ -399,6 +408,44 @@ class SettlementTest {
             assertEquals(c.id(),p.id());assertEquals(c.contentSeed(),p.contentSeed());
             assertEquals(c.facing(),p.facing());assertEquals(c.type(),p.type());
             assertEquals(c.chunkX(),p.chunkX());assertEquals(c.chunkZ(),p.chunkZ());
+        }
+    }
+
+    @Test void townInfillComesLastAndCanNeverBeBorrowedByTicketedWilderness(){
+        var plan=new NaturalEntryPlan(712,policy);
+        var sparse=Set.of(2,3,5,7,9,11,12,13);
+        int hits=0;
+        for(int i=-1200;i<1200;i++)for(var c:plan.region(i,2)){
+            if(!plan.survivesSpacing(c)||!NaturalEntryPlan.wildernessTicket(c))continue;
+            var pads=plan.settlementPads(c);
+            var original=pads.stream().filter(p->sparse.contains(p.x()&15)&&sparse.contains(p.z()&15)
+                    &&(p.x()-c.x())*(p.x()-c.x())+(p.z()-c.z())*(p.z()-c.z())<=64).toList();
+            assertEquals(original,pads.subList(0,original.size()));
+            assertEquals(original.stream().limit(32).toList(),plan.wildernessPads(c));
+            if(original.size()==pads.size())continue;
+            var extra=pads.get(original.size());
+            for(var land:Land.values())
+                assertEquals(land==Land.CITY||land==Land.VILLAGE,belongs(plan,new Survey(land,null,List.of(),null),c,extra));
+            hits++;
+        }
+        assertTrue(hits>1);
+    }
+
+    @Test void pruningBoxesNeverChangesVillageProtectionAtAChunkBoundary(){
+        var at=new ChunkPos(-5,3);
+        int x=at.getMinBlockX(),z=at.getMinBlockZ();
+        var random=new Random(12);
+        for(int i=0;i<128;i++){
+            var pieces=new ArrayList<BoundingBox>();
+            for(int j=0;j<5;j++){
+                int a=x-25+random.nextInt(70),b=z-25+random.nextInt(70);
+                pieces.add(new BoundingBox(a,64,b,a+random.nextInt(7),68,b+random.nextInt(8)));
+            }
+            var kept=pieces.stream().filter(box->inRange(at,box)).toList();
+            for(int a=2;a<=13;a++)for(int b=2;b<=13;b++){
+                var p=new BlockPos(x+a,64,z+b);
+                assertEquals(villageEdge(pieces,p),villageEdge(kept,p));
+            }
         }
     }
 }

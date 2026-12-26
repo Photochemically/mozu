@@ -1,4 +1,5 @@
 'use strict';
+const {infill,prefix}=require('./settlement-grid.cjs');
 // Read-only paired reports. No extrapolation from possible starts and no claim of runtime acceptance.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {parse}=require('./field-check.cjs');
@@ -95,6 +96,7 @@ function distribution(seen,chunks){
     chosen.push(s);
     if(land==='UNKNOWN')placedUnknown++;
     row.placed++;
+    if(extended(s)&&infill(((s.placedX&15)<<4)|(s.placedZ&15),s.x,s.z))add(row,'infillPlaced');
     add(shift,extended(s)?'extended':s.placedX===s.x&&s.placedZ===s.z?'base':'axial');
   }
   const placed=chosen.length;
@@ -110,7 +112,7 @@ function field(reports){
   let cohort;
   for(const report of reports){
     const {q,chunks:window}=inspect(report,'routed');
-    const id=[q.pair,q.seedGroup,q.settlements?.version??1,q.settlements?.padRadius??0,q.settlements?.wildRadius??0];
+    const id=[q.pair,q.seedGroup,q.settlements?.version??1,q.settlements?.padRadius??0,q.settlements?.wildRadius??0,q.settlements?.infillLimit??0];
     cohort??=id;assert.deepEqual(id,cohort,'混用布局或世界');
     const stats=q.settlements?.villagePreviews;
     if(stats){
@@ -125,7 +127,7 @@ function field(reports){
     }
   }
   const totals=[...sessions.values()].reduce((sum,v)=>({hits:sum.hits+v.hits,misses:sum.misses+v.misses}),{hits:0,misses:0});
-  return {layout:cohort[2],padRadius:cohort[3],wildRadius:cohort[4],reports:reports.length,...distribution(seen,chunks),
+  return {layout:cohort[2],padRadius:cohort[3],wildRadius:cohort[4],infillLimit:cohort[5],reports:reports.length,...distribution(seen,chunks),
     previewSessions:sessions.size,villagePreviewTotals:sessions.size?totals:null,runtimeAcceptancePassed:false};
 }
 function summarize(groups){
@@ -139,7 +141,7 @@ function summarize(groups){
     for(const [side,keys] of Object.entries(unwitnessed))if(keys.length)
       pending.add(side+' 结构生成时段未取证 '+keys.length+' 区块');
     pair??=b.q.pair;seedGroup??=b.q.seedGroup;
-    const revision=[b.q.settlements?.padRadius??0,b.q.settlements?.wildRadius??0];
+    const revision=[b.q.settlements?.padRadius??0,b.q.settlements?.wildRadius??0,b.q.settlements?.infillLimit??0];
     layout??=revision;
     assert.deepEqual(revision,layout,'混用选址版本');
     assert.equal(b.q.pair,pair,'混用双世界');assert.equal(b.q.seedGroup,seedGroup);
@@ -228,8 +230,7 @@ function targets(layout,report){
   assert.equal(windows.length,1,'抽样中心重复');
   const w=windows[0];
   const predicted=w.slots.filter(s=>s.wildTicket&&s.spaced&&distance(s.x>>4,s.z>>4,w.centerX,w.centerZ)<=4)
-    .map(s=>({id:s.id,x:s.x,z:s.z,door:s.door,shortPads:s.pads.filter(p=>
-      ((p>>4)-(s.x&15))**2+((p&15)-(s.z&15))**2<=q.settlements.wildRadius**2).slice(0,q.settlements.wildLimit)}));
+    .map(s=>({id:s.id,x:s.x,z:s.z,door:s.door,shortPads:prefix(s.pads,s.x,s.z,q.settlements.wildRadius,q.settlements.wildLimit)}));
   assert.ok(predicted.length&&w.ticketTargets?.length,'请选择定向窗口');
   assert.deepEqual(w.ticketTargets,predicted,'目标清单变化');
   const observations=predicted.map(p=>{

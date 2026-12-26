@@ -159,20 +159,32 @@ public final class NaturalEntryPlan {
         return List.copyOf(options);
     }
     /** Keep the full grid for towns and a bounded prefix for ticketed open sites. Preserve every draw and
-     * its four axial moves. Each extra pad leaves room even if a neighbour also moves 8. */
+     * its four axial moves. Infill avoids the full legal rectangle of each nearby winner. */
     public static final int PAD_RADIUS=8;
-    private static final int[] PAD_AXIS={2,3,5,7,9,11,12,13};
+    // Wilderness and historical placements use the original sparse grid.
+    // Settlements may then try farther grid points followed by interleaved rows.
+    public static final int INFILL_LIMIT=48;
+    private static final int INFILL_FLAG=1<<16;
+    private static boolean sparse(int axis){return axis==2||axis==12||(axis&1)!=0;}
+    private static boolean interleaved(int code){return !sparse(code>>4)||!sparse(code&15);}
     public static final int WILD_RADIUS=8,WILD_LIMIT=32;
-    // The 16x16 local offsets never depend on a seed. Sort once by r², x, z. Do not retain candidates or levels.
+    public static boolean infill(Candidate base,Candidate pad){
+        int x=base.x()-pad.x(),z=base.z()-pad.z();
+        return interleaved(padCode(pad))||x*x+z*z>PAD_RADIUS*PAD_RADIUS;
+    }
+    // Sort local offsets once by pass, r², x, z. Do not retain candidates or levels.
     private static final class Grid {
         static final int[][] CODES=build();
         private static int[][] build(){
             int[][] grid=new int[256][];
             for(int center=0;center<grid.length;center++){
                 var sorted=new ArrayList<Integer>();
-                for(int i:PAD_AXIS)for(int j:PAD_AXIS){
+                for(int i=2;i<=13;i++)for(int j=2;j<=13;j++){
                     int dx=i-(center>>4),dz=j-(center&15),r=dx*dx+dz*dz;
-                    if(r>0&&r!=9&&r<=PAD_RADIUS*PAD_RADIUS)sorted.add((r<<8)|(i<<4)|j);
+                    int code=(i<<4)|j;
+                    if(r==0||r==9)continue;
+                    int pass=interleaved(code)?2:r>PAD_RADIUS*PAD_RADIUS?1:0;
+                    sorted.add((pass*INFILL_FLAG)|(r<<8)|code);
                 }
                 grid[center]=sorted.stream().mapToInt(Integer::intValue).sorted().toArray();
             }
@@ -186,19 +198,32 @@ public final class NaturalEntryPlan {
                 ||!region(base.regionX(),base.regionZ()).contains(base))throw new IllegalArgumentException("Not a settlement draw");
         if((wild&&!wildernessTicket(base))||!survivesSpacing(base))return List.of();
         int margin=policy.minDistance()+PAD_RADIUS,side=policy.regionChunks()*16;
+        // Both final sites stay inside their original regions. Beyond this
+        // ring even the two closest region boundaries clear the sparse margin.
         int reach=(margin+side-1)/side;
         var near=new ArrayList<Candidate>();
         for(int i=-reach;i<=reach;i++)for(int j=-reach;j<=reach;j++)
             for(var other:region(base.regionX()+i,base.regionZ()+j))
-                if(!other.id().equals(base.id())&&tooClose(base.x(),base.z(),other.x(),other.z(),margin+PAD_RADIUS)
+                if(!other.id().equals(base.id())&&tooClose(base.x(),base.z(),other.x(),other.z(),policy.minDistance()+32)
                         &&survivesSpacing(other))
                     near.add(other);
         var pads=new ArrayList<Candidate>();
+        int extra=0;
         for(int code:Grid.CODES[padCode(base)]){
+            boolean dense=code>=INFILL_FLAG;
+            if(dense&&(wild||extra>=INFILL_LIMIT))break;
             if(wild&&((code>>8)>WILD_RADIUS*WILD_RADIUS||pads.size()>=WILD_LIMIT))break;
             int x=(base.chunkX()<<4)+((code>>4)&15),z=(base.chunkZ()<<4)+(code&15);
             boolean clear=true;
-            for(var other:near)if(tooClose(x,z,other.x(),other.z(),margin)){clear=false;break;}
+            for(var other:near){
+                // Preserve old permissions for the original grid. Only new choices
+                // must clear even the nearest legal corner of a neighbour's chunk.
+                int cornerX=(other.chunkX()<<4),cornerZ=(other.chunkZ()<<4);
+                if(dense?tooClose(x,z,Math.max(cornerX+2,Math.min(x,cornerX+13)),
+                        Math.max(cornerZ+2,Math.min(z,cornerZ+13)),policy.minDistance())
+                        :tooClose(x,z,other.x(),other.z(),margin)){clear=false;break;}
+            }
+            if(clear&&dense)extra++;
             if(clear)pads.add(new Candidate(base.regionX(),base.regionZ(),base.slot(),x,z,base.priority(),
                     base.contentSeed(),base.type(),base.facing(),base.id(),dimension,base.door()));
         }

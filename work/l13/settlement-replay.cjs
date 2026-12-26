@@ -1,4 +1,5 @@
 'use strict';
+const {infill,prefix}=require('./settlement-grid.cjs');
 // Read completed overworld Anvil chunks only. Never edit terrain or launch the game.
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),assert=require('node:assert/strict');
 const {readNbt}=require('./audit-lib.cjs');
@@ -17,6 +18,9 @@ function unpack(words,bits,count){
 function surface(chunk){
   assert.equal(chunk.yPos,-4,'only 1.20.1 standard overworld heights');
   const height=unpack(chunk.Heightmaps.MOTION_BLOCKING_NO_LEAVES,9,256);
+  return {y:(x,z)=>height[x+z*16]-64,block:blocks(chunk)};
+}
+function blocks(chunk){
   const sections=new Map();
   for(const {Y,block_states:b} of chunk.sections)if(b?.palette){
     const ids=b.palette.map(p=>p.Properties?.waterlogged==='true'?'water':p.Name==='minecraft:smooth_stone_slab'&&p.Properties?.type==='double'?'double_slab':p.Name.replace(/^minecraft:/,''));
@@ -28,7 +32,7 @@ function surface(chunk){
       return ids[blocks[i]];
     });
   }
-  return {y:(x,z)=>height[x+z*16]-64,block:(x,y,z)=>sections.get(y>>4)?.(x+(z<<4)+((y&15)<<8))??'unknown'};
+  return (x,y,z)=>sections.get(y>>4)?.(x+(z<<4)+((y&15)<<8))??'unknown';
 }
 function visit(dir,consumer,selected){
   const regions=path.join(dir,'region');
@@ -142,7 +146,7 @@ function rolls(seed,keys,panel=0){
 }
 function nearby(r){
   const center=r.legacy[0];
-  return r.pads.filter(p=>((p>>4)-(center>>4))**2+((p&15)-(center&15))**2<=64).slice(0,32);
+  return prefix(r.pads,center>>4,center&15);
 }
 // Counterfactual only. Probe the original and axial spots for open ground to estimate
 // how much terrain could survive independently of the ticket. Never award a new draw.
@@ -199,9 +203,10 @@ function run(world,panel=0,hints=false){
         if(!r.ticket)continue;
         if(short)openLayouts[r.index].admitted++;
       }
+      const isExtra=p=>infill(p,r.legacy[0]>>4,r.legacy[0]&15);
       const before=meter(k.oldColumns??={reads:0,reused:0},true);
       const oldPass=p=>sample(t,p>>4,p&15,kind,boxes,r.face,true,before,true)==='pass';
-      const prior=r.legacy.some(oldPass)||kind!=='OPEN_LIKE'&&r.pads.some(oldPass);
+      const prior=r.legacy.some(oldPass)||kind!=='OPEN_LIKE'&&r.pads.some(p=>!isExtra(p)&&oldPass(p));
       k.previous=(k.previous??0)+Number(prior);
       if(kind==='OPEN_LIKE'&&prior)openLayouts[r.index].prior++;
       // Same permissions, candidate order and terrain, varying only the scan/cache.
@@ -223,7 +228,17 @@ function run(world,panel=0,hints=false){
       if(r.legacy.some(p=>pass(p,false)))k.basic++;
       const safe=r.legacy.some(p=>pass(p,true));
       if(safe)k.safe++;
-      if(safe||(kind==='OPEN_LIKE'?nearby(r):r.pads).some(p=>pass(p,true)))k.extended++;
+      const open=kind==='OPEN_LIKE';
+      const original=safe||(open?nearby(r):r.pads).some(p=>(open||!isExtra(p))&&pass(p,true));
+      k.beforeInfill=(k.beforeInfill??0)+Number(original);
+      if(original)k.extended++;
+      else if(!open){
+        for(const p of r.pads){
+          if(!isExtra(p))continue;
+          k.extraTests=(k.extraTests??0)+1;
+          if(pass(p,true)){k.extended++;break;}
+        }
+      }
     }
   },selected);
   for(const [i,kind] of [byKind,stress].entries()){
@@ -234,7 +249,7 @@ function run(world,panel=0,hints=false){
   return {full,openLayouts,draws:hits.filter(r=>!r.index).length,total,byKind,...(panel?{counterfactualLayouts:panel,stress}:{}),
     ...(hints?{leads}:{}),terrainEstimateOnly:true,runtimeAcceptancePassed:false};
 }
-module.exports={unpack,surface,meter,sample,openOpportunity,district,rolls,nearby,run};
+module.exports={blocks,visit,unpack,surface,meter,sample,openOpportunity,district,rolls,nearby,run};
 if(require.main===module){
   const flags=process.argv.slice(3);
   assert.ok(process.argv[2]&&flags.every(x=>['--hints','--panel','--panel32'].includes(x)),

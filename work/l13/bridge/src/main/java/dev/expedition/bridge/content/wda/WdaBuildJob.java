@@ -237,7 +237,11 @@ final class WdaBuildJob {
             report.encounter(budgetConfig,encounterPlan,keptHostiles,encounterPositions,
                     placedPlan==null ? encounterPlan.placed(budgetConfig,0,(a,b)->false,(a,b)->false) : placedPlan);
             if(explicitSites)report.explicitSites(portal.selection().content().encounterSites().sectors().size(),placedFeet);
-            if(fieldSquad()&&fieldPositions!=null)report.garrison(fieldPositions.probes(),fieldPositions.surveyed(),placedFeet,kayra!=null);
+            if(fieldSquad()&&fieldPositions!=null){
+                report.garrison(fieldPositions.probes(),fieldPositions.surveyed(),placedFeet,kayra!=null);
+                report.fieldCells(fieldPositions.clearCells(),fieldPositions.passages(),
+                        fieldPositions.reserveStage(),fieldPositions.yardSites());
+            }
             placedPlan=null;
             encounterPlan=null; // The batch is synchronous. Preserve one immutable summary in the report.
         }
@@ -554,11 +558,15 @@ final class WdaBuildJob {
                             var seeds=kayra!=null?kayra.layout.groups:plan.plague()!=null?LargeEncounterSites.forPlague(plan.plague(),doors,this::clearSite,12)
                                     :LargeEncounterSites.forLayout(plan.perimeterLayout(),budgetConfig);
                             fieldPositions=new FieldPositions(seeds,replacedSpawns,budgetConfig.garrison().ranks().size(),plan.plague());
+                            if(residents!=null&&ResidentTrace.PUB.equals(portal.structureId()))
+                                fieldPositions.pubReserve(residents.fixtures(),plan.island().firstFreeY(),keptHostiles,this::pubLawn);
                         }
-                        if(!fieldPositions.step(started,budgetNanos,p->LargeEncounterSites.awayFromDoors(p,doors)
-                                && (annex==null||!annex.closeToFeature(p)) && (kayra==null||kayra.layout.clearApproach(p)) && clearSite(p),
+                        java.util.function.Predicate<BlockPos> allowed=p->LargeEncounterSites.awayFromDoors(p,doors)
+                                && (annex==null||!annex.closeToFeature(p)) && (kayra==null||kayra.layout.clearApproach(p));
+                        if(!fieldPositions.step(started,budgetNanos,p->allowed.test(p)&&clearSite(p),
                                 p->portal.destination().bounds().contains(p.getX(),p.getY(),p.getZ())
-                                        && world.getBlockState(p).isAir()))return;
+                                        && fieldOpen(p),
+                                p->allowed.test(p)&&fieldPassage(p)))return;
                     }
                     fieldsComplete=true;
                 }
@@ -815,6 +823,36 @@ final class WdaBuildJob {
             if(dry)return true;
         }
         return false;
+    }
+    private boolean pubLawn(BlockPos pos){
+        var box=plan.island().building();
+        int x=pos.getX(),z=pos.getZ();
+        if(x<=box.minX()||x>=box.maxX()||z<=box.minZ()||z>=box.maxZ())return false;
+        for(var p:BlockPos.betweenClosed(pos.offset(-1,0,-1),pos.offset(1,0,1))){
+            if(!world.getBlockState(p.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+                    ||!world.getBlockState(p).isAir()||!world.getBlockState(p.above()).isAir())return false;
+        }
+        return true;
+    }
+    // WDA seats use dry wall signs for armrests. They have no collision,
+    // but are not air. Never consider the sign itself a valid spawn cell.
+    private boolean fieldOpen(BlockPos pos){
+        var state=world.getBlockState(pos);
+        return state.isAir()||ResidentTrace.PUB.equals(portal.structureId())
+                &&state.getBlock() instanceof net.minecraft.world.level.block.WallSignBlock
+                &&state.getFluidState().isEmpty()&&state.getCollisionShape(world,pos).isEmpty();
+    }
+    private boolean fieldPassage(BlockPos pos) {
+        var bounds=portal.destination().bounds();
+        var entry=portal.destination().arrival();
+        if(pos.distSqr(new BlockPos(entry.x(),entry.y(),entry.z()))<144
+                || !bounds.contains(pos.getX(),pos.getY()-1,pos.getZ())
+                || !bounds.contains(pos.getX(),pos.getY()+1,pos.getZ()))return false;
+        var floor=world.getBlockState(pos.below());
+        if(!floor.getFluidState().isEmpty() || dev.expedition.bridge.portal.SafeLanding.hazardous(floor)
+                || !(floor.is(net.minecraft.world.level.block.Blocks.DIRT_PATH)
+                    || floor.isFaceSturdy(world,pos.below(),Direction.UP)))return false;
+        return fieldOpen(pos)&&fieldOpen(pos.above());
     }
     private boolean clearSite(BlockPos pos) {
         var entry=portal.destination().arrival();

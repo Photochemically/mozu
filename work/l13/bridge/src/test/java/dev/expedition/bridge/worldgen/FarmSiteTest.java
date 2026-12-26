@@ -205,4 +205,37 @@ class FarmSiteTest {
         assertEquals(2,tag.getInt("plantings"));assertEquals(2,tag.getInt("harvests"));
         assertEquals(4,tag.getLong("harvestsAt"));assertEquals(6,tag.getLong("plantingsAt"));
     }
+
+    @Test void exactWorkingZoneAndOriginalSoilOnlyForAllRotations(){
+        for(var rotation:Rotation.values()){
+            var site=new FarmSite(farm.origin(),rotation);
+            int total=0;
+            for(int x=-1;x<=18;x++)for(int z=-1;z<=13;z++){
+                var soil=site.at(x,0,z);
+                boolean plot=FarmProtection.protects(site,soil,true,true,true);
+                if(plot)total++;
+                assertEquals(FarmSite.tilled(x,z),plot);
+                assertFalse(FarmProtection.protects(site,soil.above(),true,true,true));
+                for(int y=0;y<=5;y++){
+                    var pos=site.at(x,y,z);
+                    assertEquals(x>=0&&x<18&&z>=0&&z<13&&y>0&&y<=4,
+                            FarmProtection.protects(site,pos,false,true,true));
+                    assertFalse(FarmProtection.protects(site,pos,false,false,true));
+                    assertFalse(FarmProtection.protects(site,pos,true,true,false));
+                }
+            }
+            assertEquals(37,total);
+        }
+    }
+    @Test void noSpawnerOrScriptedOrPassiveFilterAndNoGlobalCounters(){
+        for(var source:net.minecraft.world.entity.MobSpawnType.values())
+            for(var category:net.minecraft.world.entity.MobCategory.values())
+                assertEquals(source.name().equals("NATURAL")&&category.name().equals("MONSTER"),
+                        FarmProtection.eligible(source,category));
+        var audit=new SettlementAudit();
+        audit.prevented(farm,true);audit.prevented(farm,false);audit.prevented(farm,false);
+        assertEquals(new SettlementAudit.Protection(1,2),audit.prevented(farm));
+        assertEquals(new SettlementAudit.Protection(0,0),audit.prevented(new FarmSite(farm.origin().east(),farm.rotation())));
+        assertEquals(new SettlementAudit.Protection(0,0),new SettlementAudit().prevented(farm));
+    }
 }
