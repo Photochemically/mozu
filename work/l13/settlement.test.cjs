@@ -261,3 +261,19 @@ test('infill is a separate settlement-only pass, never a wilderness extension or
   q(b).settlements.infillLimit=49;
   assert.throws(()=>inspect(b,'routed'),/infill_limit/);
 });
+
+test('only villages may report horizontal exclusions and a sealed window cannot place',()=>{
+  const group=calibrated(),[,b]=group;
+  const p=slot(b).probes;
+  p.clipped=1;p.sealed=false;
+  assert.equal(summarize([group]).sample.table.VILLAGE.clipped,1);
+  p.clipped=2;
+  assert.throws(()=>summarize([group]),/invalid_village_mask/);
+  p.clipped=0;p.sealed=true;
+  assert.throws(()=>summarize([group]),/invalid_village_mask/);
+  refused(b,'VILLAGE','TERRAIN');
+  Object.assign(p,{attempts:{GEOMETRY:1},hits:0,reads:0});
+  assert.doesNotThrow(()=>inspect(b,'routed'));
+  p.sealed=false;
+  assert.throws(()=>inspect(b,'routed'),/probe_truncated/);
+});

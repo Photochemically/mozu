@@ -238,4 +238,40 @@ class FarmSiteTest {
         assertEquals(new SettlementAudit.Protection(0,0),audit.prevented(new FarmSite(farm.origin().east(),farm.rotation())));
         assertEquals(new SettlementAudit.Protection(0,0),new SettlementAudit().prevented(farm));
     }
+
+    @Test void shelterNeedsTheOriginalRoutedWorkerOnItsOwnPlot(){
+        var mark=new CompoundTag();
+        mark.putBoolean("jobCleared",true);
+        for(var rotation:Rotation.values()){
+            var site=new FarmSite(new BlockPos(-39,64,17),rotation);
+            var here=site.at(12,2,4);
+            mark.putBoolean("routed",false);
+            assertFalse(FarmProtection.belongs(site,here,mark,null));
+            mark.putBoolean("routed",true);
+            assertTrue(FarmProtection.belongs(site,here,mark,null));
+            assertTrue(FarmProtection.belongs(site,here,mark,site.station()));
+            assertFalse(FarmProtection.belongs(site,here,mark,site.station().north()));
+            assertFalse(FarmProtection.belongs(site,site.at(18,2,4),mark,null));
+            assertFalse(FarmProtection.belongs(site,here.above(3),mark,null));
+            assertFalse(FarmProtection.belongs(null,here,mark,null));
+            mark.putBoolean("jobCleared",false);
+            assertFalse(FarmProtection.belongs(site,here,mark,null));
+            mark.putBoolean("jobCleared",true);
+        }
+    }
+    @Test void pressureAndDepartureEvidenceAreLocalAndBounded(){
+        var site=new FarmSite(BlockPos.ZERO,Rotation.NONE);
+        var audit=new SettlementAudit();
+        audit.target(site,false);audit.target(site,true);audit.prevented(site,true);audit.target(site,false);
+        assertEquals(new SettlementAudit.Protection(1,0,2,1),audit.prevented(site));
+        assertEquals(0,new SettlementAudit().prevented(site).blockedTargets());
+        var id=UUID.randomUUID();
+        for(int i=0;i<9;i++)audit.farmer(site,id,i,"TICK",site.station());
+        audit.farmer(site,id,9,"KILLED",site.station(),"minecraft:mob_attack","minecraft:zombie");
+        var events=audit.events(site);
+        assertEquals(8,events.size());
+        assertEquals(2,events.get(0).time());
+        assertNull(events.get(6).lastDamage());
+        assertEquals("minecraft:zombie",events.get(7).actor());
+    }
 }

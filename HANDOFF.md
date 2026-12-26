@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-26 [A3/B2 实测](PROGRESS.md#ab-field-20261226)已收尾。职业房、完整墓地与展示框已有重载样本。[驻军、聚落入口和小农场保护](PROGRESS.md#coverage-20261226)已离线回放或回归，与返回门显示修复一并待实机，未安装。按[接力清单](NEXT_TASK.md)合并复查。正式目录与自然入口保持关闭。
+2026-12-26 [A3/B2 实测](PROGRESS.md#ab-field-20261226)已收尾。职业房、完整墓地与展示框已有重载样本。[二级驻军、入口与农田](PROGRESS.md#coverage-20261226)及[大型图驻军、村庄筛查与农夫追击](PROGRESS.md#density-20261226)已离线回放或回归。与返回门显示修复一并待实机，未安装。按[接力清单](NEXT_TASK.md)合并复查。正式目录与自然入口保持关闭。
 
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。
 

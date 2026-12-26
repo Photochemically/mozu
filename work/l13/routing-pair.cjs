@@ -60,12 +60,17 @@ function checkPads(s,rural){
     check(outcomes.has(why)&&count(n)&&n>0,'probe_reason');
     tests+=n;
   }
+  if('clipped' in p||'sealed' in p){
+    check(count(p.clipped)&&p.clipped<=(p.attempts.GEOMETRY??0)&&typeof p.sealed==='boolean'
+      &&(!(p.sealed||p.clipped)||land==='VILLAGE')
+      &&(!p.sealed||!p.clipped&&tests===1&&p.attempts.GEOMETRY===1&&!p.reads&&!p.hits&&d==='TERRAIN'&&!s.matches),'invalid_village_mask');
+  }
   const possible=1+s.alternates+(town?pads.length:short);
   check(tests>0&&tests<=possible&&count(p.hits)&&count(p.reads)&&p.hits+p.reads<=25*tests
     &&(!p.hits||p.reads>0),'probe_count');
   check((p.attempts.OK||0)===(s.matches?1:0)&&(!s.matches||p.hits+p.reads>=25)
     &&(d==='UNOBSERVED'||(p.attempts.WAIT||0)===(d==='WAIT_ROOF'?1:0)),'probe_result');
-  if(d==='TERRAIN')check(tests===possible,'probe_truncated');
+  if(d==='TERRAIN')check(p.sealed||tests===possible,'probe_truncated');
   if(s.matches){
     if(extended(s))check(tests===2+s.alternates+index,'pad_order');
     else check(s.placedX===s.x&&s.placedZ===s.z?tests===1:tests>=2&&tests<=1+s.alternates,'probe_order');

@@ -26,7 +26,7 @@ final class FieldPositions {
             if(seen.add(p)&&(room==null||LargeEncounterSites.roomSpace(room,p)))queue.add(p);
         }
     }
-    private final boolean residentSeeds;
+    private final boolean residentSeeds, dense, asylumRooms;
     private final List<Wing> wings=new ArrayList<>();
     private final List<BlockPos> accepted=new ArrayList<>();
     private int maxPerWing;
@@ -86,13 +86,25 @@ final class FieldPositions {
         this(groups,residents,count,null);
     }
     FieldPositions(List<LargeEncounterSites.Sector> groups,List<BlockPos> residents,int count,PlagueLayout asylum){
+        this(groups,residents,count,asylum,false);
+    }
+    FieldPositions(List<LargeEncounterSites.Sector> groups,List<BlockPos> residents,int count,PlagueLayout asylum,boolean dense){
+        this(groups,residents,count,asylum,dense,null);
+    }
+    FieldPositions(List<LargeEncounterSites.Sector> groups,List<BlockPos> residents,int count,PlagueLayout asylum,
+                   boolean dense,KayraLayout keep){
+        this.dense=dense;
+        asylumRooms=asylum!=null;
         target=count;
         residentSeeds=asylum==null && groups.isEmpty();
         for(var group:groups){
             var owner=asylum==null?null:asylum.rooms().stream().skip(1)
                     .filter(room->group.feet().stream().allMatch(p->LargeEncounterSites.roomSpace(room,p)))
                     .findFirst().orElseThrow();
-            wings.add(new Wing(group.feet(),owner));
+            // The pinned keep has two additional surveyed pads on each floor.
+            // Recheck all six in-world; deployment still uses sectors of at most four.
+            var roots=keep!=null&&dense?keep.fullGroups.get(wings.size()):group.feet();
+            wings.add(new Wing(roots,owner));
         }
         if(residentSeeds)for(var p:residents.stream().distinct().sorted().limit(32).toList()){
             // The original villager itself may have stood on a path block with fractional footing.
@@ -145,9 +157,9 @@ final class FieldPositions {
             }
             var p=residentSeeds&&!selected.yard&&selected.roots.contains(candidate)?settle(candidate,air):candidate;
             var cell=safe.computeIfAbsent(p,q->clear.test(q)?Cell.SITE:
-                    residentSeeds&&walk.test(q)?Cell.PASSAGE:Cell.BLOCKED);
+                    (residentSeeds||dense&&asylumRooms)&&walk.test(q)?Cell.PASSAGE:Cell.BLOCKED);
             if(cell==Cell.SITE){
-                if(selected.room!=null||residentSeeds)selected.visited.add(p);
+                if(selected.room!=null||residentSeeds||dense)selected.visited.add(p);
                 if(accepted.stream().noneMatch(q->p.distSqr(q)<9)){
                     accepted.add(p);selected.sites.add(p);
                 }
@@ -167,10 +179,16 @@ final class FieldPositions {
     private boolean finish(){
         for(var wing:wings){
             if(accepted.size()>=target)break;
-            if((wing.room==null&&!residentSeeds) || wing.visited.size()<=wing.sites.size())continue;
+            if((wing.room==null&&!residentSeeds&&!dense) || wing.visited.size()<=wing.sites.size())continue;
             accepted.removeAll(wing.sites);
             var order=Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(BlockPos::getZ);
-            for(var direction:List.of(order,order.reversed())){
+            var other=Comparator.comparingInt((BlockPos p)->p.getZ()).thenComparingInt(BlockPos::getX);
+            // Only refill a short formation, within the same surveyed component.
+            var xz=Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparing(Comparator.<BlockPos>comparingInt(BlockPos::getZ).reversed());
+            var zx=Comparator.<BlockPos>comparingInt(BlockPos::getZ).thenComparing(Comparator.<BlockPos>comparingInt(BlockPos::getX).reversed());
+            var orders=dense?List.of(order,order.reversed(),other,other.reversed(),xz,xz.reversed(),zx,zx.reversed())
+                    :List.of(order,order.reversed());
+            for(var direction:orders){
                 wing.visited.sort(direction);
                 var packed=new ArrayList<BlockPos>();
                 for(var p:wing.visited){

@@ -28,11 +28,22 @@ public final class FarmWork {
         var reason=farmer.getRemovalReason();
         record(level,farmer,reason==null?"LEFT":reason.name());
     }
+    @SubscribeEvent public void conversion(net.minecraftforge.event.entity.living.LivingConversionEvent.Post event){
+        if(event.getEntity() instanceof Villager farmer&&farmer.getTags().contains(FarmSite.FARMER)
+                &&event.getOutcome() instanceof net.minecraft.world.entity.monster.ZombieVillager
+                &&farmer.level() instanceof ServerLevel level&&level.dimension()==Level.OVERWORLD)
+            record(level,farmer,"CONVERTED");
+    }
     private static void record(ServerLevel level,Villager farmer,String event){
         var audit=TowerRouting.audit(level.getServer());
         if(audit==null)return;
         var site=FarmSite.read(farmer.getPersistentData());
-        if(site!=null)audit.districts.farmer(site,farmer.getUUID(),level.getGameTime(),event,farmer.blockPosition());
+        if(site==null)return;
+        var damage="KILLED".equals(event)?farmer.getLastDamageSource():null;
+        var kind=damage==null?null:damage.typeHolder().unwrapKey().map(k->k.location().toString()).orElse(null);
+        var actor=kind==null||damage.getEntity()==null?null:
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(damage.getEntity().getType()).toString();
+        audit.districts.farmer(site,farmer.getUUID(),level.getGameTime(),event,farmer.blockPosition(),kind,actor);
     }
     @SubscribeEvent public void arrival(LivingEvent.LivingTickEvent event){
         if(!(event.getEntity() instanceof Villager farmer)||!farmer.getTags().contains(FarmSite.FARMER)
@@ -40,6 +51,7 @@ public final class FarmWork {
         if(farmer.tickCount==1)record(level,farmer,"TICK");
         var data=farmer.getPersistentData();
         var mark=data.getCompound(FarmSite.FARM);
+        if(mark.getBoolean("routed"))FarmProtection.returnToPlot(level,farmer);
         if(!begin(mark)){
             if(mark.getBoolean("trackStation")&&!mark.contains("stationWorkAt")
                     &&farmer.getVillagerData().getProfession()==VillagerProfession.FARMER){

@@ -222,7 +222,11 @@ class LargeEncounterSitesTest {
     }
 
     static void checkAsylum(PlagueLayout layout,WdaTemplateFixture.Terrain model,List<PortalRecord.Site> doors) {
-        FieldCoverage.run(PlagueLayout.TARGET,null,layout,doors,p->clear(model,p));
+        FieldCoverage.run(PlagueLayout.TARGET,null,layout,doors,p->clear(model,p),p->{
+            var key=new Cell(p.getX(),p.getY(),p.getZ());
+            return model.at(key)==InteriorBlockRules.Type.AIR&&model.at(key.move(0,1,0))==InteriorBlockRules.Type.AIR
+                    &&model.at(key.move(0,-1,0))==InteriorBlockRules.Type.SUPPORT;
+        });
         var areas=LargeEncounterSites.forPlague(layout,doors,p->clear(model,p));
         assertEquals(areas,LargeEncounterSites.forPlague(layout,doors,p->clear(model,p)));
         assertEquals(4,areas.size(),"asylum room coverage");

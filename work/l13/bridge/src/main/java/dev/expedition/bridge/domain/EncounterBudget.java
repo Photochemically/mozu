@@ -318,6 +318,10 @@ public final class EncounterBudget {
                 reserved+=role.cost();
             }
         }
+        // A blocked position must not silently turn its body cost into more
+        // abilities for the remaining members. Keep legacy rolls reproducible.
+        if(cfg.garrison()!=null&&cfg.garrison().dense())
+            remaining=Math.min(remaining,reserved+cfg.garrison().mechanics);
         var squad=new ArrayList<String>();
         var squadRoles=new ArrayList<String>();
         var squadMechanics=new ArrayList<List<String>>();

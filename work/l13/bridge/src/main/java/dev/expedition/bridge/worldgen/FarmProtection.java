@@ -6,6 +6,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -19,7 +25,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /** The C1 exemption follows its real, possibly shifted piece. It is never a
  * chunk-wide sanctuary. Missing references, unloaded starts and disused plots
- * keep vanilla behavior. Neither path acquires a chunk ticket or repairs blocks. */
+ * keep vanilla behavior. No path acquires a chunk ticket or repairs blocks. */
 public final class FarmProtection {
     private static final ResourceLocation FARM=java.util.Objects.requireNonNull(ResourceLocation.tryParse(SettlementReserve.FARM));
 
@@ -80,5 +86,51 @@ public final class FarmProtection {
     private static void record(ServerLevel level,FarmSite site,boolean soil){
         var audit=TowerRouting.audit(level.getServer());
         if(audit!=null)audit.districts.prevented(site,soil);
+    }
+
+    private static boolean localThreat(Zombie zombie){
+        var type=zombie.getType();
+        return type==EntityType.ZOMBIE||type==EntityType.HUSK||type==EntityType.DROWNED||type==EntityType.ZOMBIE_VILLAGER;
+    }
+    static boolean belongs(FarmSite site,BlockPos feet,net.minecraft.nbt.CompoundTag mark,BlockPos job){
+        return site!=null&&mark.getBoolean("routed")&&mark.getBoolean("jobCleared")&&site.workingArea(feet)
+                &&(job==null||site.station().equals(job));
+    }
+    private static FarmSite shelter(ServerLevel level,Villager farmer){
+        if(!farmer.getTags().contains(FarmSite.FARMER)||farmer.level()!=level||level.dimension()!=Level.OVERWORLD
+                ||!level.getServer().isSameThread()||!farmer.isAlive()||farmer.isBaby()||farmer.isNoAi())return null;
+        var role=farmer.getVillagerData().getProfession();
+        if(role!=VillagerProfession.FARMER && role!=VillagerProfession.NONE)return null;
+        var job=farmer.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null);
+        if(job!=null&&job.dimension()!=level.dimension())return null;
+        var data=farmer.getPersistentData();
+        var site=FarmSite.read(data);
+        var feet=farmer.blockPosition();
+        if(!belongs(site,feet,data.getCompound(FarmSite.FARM),job==null?null:job.pos()))return null;
+        return site.equals(find(level,feet,false))?site:null;
+    }
+    @SubscribeEvent(priority=EventPriority.LOW)
+    public void targeting(LivingChangeTargetEvent event){
+        if(!(event.getNewTarget() instanceof Villager farmer)||!(event.getEntity() instanceof Zombie zombie)
+                ||!localThreat(zombie)||!(zombie.level() instanceof ServerLevel level))return;
+        var site=shelter(level,farmer);
+        if(site==null)return;
+        event.setCanceled(true);
+        var audit=TowerRouting.audit(level.getServer());
+        if(audit!=null)audit.districts.target(site,false);
+    }
+    // A worker may walk back into the plot with an existing pursuer. Do not
+    // interrupt a mob targeting anyone else or bypass other mods' target events.
+    static void returnToPlot(ServerLevel level,Villager farmer){
+        if((farmer.tickCount+farmer.getId())%20!=0)return;
+        var site=shelter(level,farmer);
+        if(site==null)return;
+        for(var mob:level.getEntitiesOfClass(Zombie.class,farmer.getBoundingBox().inflate(8,4,8),
+                z->localThreat(z)&&z.getTarget()==farmer)){
+            if(mob.getTarget()!=farmer)continue;
+            mob.setTarget(null);
+            var audit=TowerRouting.audit(level.getServer());
+            if(audit!=null&&mob.getTarget()!=farmer)audit.districts.target(site,true);
+        }
     }
 }

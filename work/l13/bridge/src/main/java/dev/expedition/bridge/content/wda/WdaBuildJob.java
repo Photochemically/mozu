@@ -557,7 +557,8 @@ final class WdaBuildJob {
                         if(fieldPositions==null){
                             var seeds=kayra!=null?kayra.layout.groups:plan.plague()!=null?LargeEncounterSites.forPlague(plan.plague(),doors,this::clearSite,12)
                                     :LargeEncounterSites.forLayout(plan.perimeterLayout(),budgetConfig);
-                            fieldPositions=new FieldPositions(seeds,replacedSpawns,budgetConfig.garrison().ranks().size(),plan.plague());
+                            fieldPositions=new FieldPositions(seeds,replacedSpawns,budgetConfig.garrison().ranks().size(),plan.plague(),
+                                    budgetConfig.garrison().dense(),kayra==null?null:kayra.layout);
                             if(residents!=null&&ResidentTrace.PUB.equals(portal.structureId()))
                                 fieldPositions.pubReserve(residents.fixtures(),plan.island().firstFreeY(),keptHostiles,this::pubLawn);
                         }

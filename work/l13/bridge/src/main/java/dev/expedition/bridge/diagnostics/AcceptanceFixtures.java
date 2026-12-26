@@ -186,7 +186,7 @@ public final class AcceptanceFixtures {
                     new DungeonCatalog.Choice(door.tier,ExternalSiteBatch.pumpkin()).pin(BUNDLED),256,
                     "地狱南瓜 · "+door.tier+" 级，"+(door.tier==5?"真人触发爵士或领主，核对仆从与终态":"核对守卫和封存祭坛")));
             result.add(new Fixture("kayra_"+door.tier,door,
-                    new DungeonCatalog.Choice(door.tier,KayraSite.spec()).pin(BUNDLED),512,
+                    DungeonCatalog.Choice.fresh(door.tier,KayraSite.spec(),"",BUNDLED),512,
                     "凯拉要塞 · "+door.tier+" 级，核对跨层梯井、驻军、原笼和整栋回收"));
             for(var ship:SkySite.values())result.add(new Fixture("sky_"+ship.name+"_"+door.tier,door,
                     new DungeonCatalog.Choice(door.tier,ship.spec()),256,
@@ -225,7 +225,7 @@ public final class AcceptanceFixtures {
     }
     private static Fixture field(String name,NaturalEntryPlan.Type type,String field,String id){
         var spec=wdaCatalogEntry(id,type,type.tier,name,"").choice().content();
-        var choice=new DungeonCatalog.Choice(type.tier,spec,null,field).pin(BUNDLED);
+        var choice=DungeonCatalog.Choice.fresh(type.tier,spec,field,BUNDLED);
         String purpose=id.startsWith("resident_")?"原居民和岗位 · "+name+" · "+type.tier+" 级":
                 choice.hasHouse()?"樱花职业房 · "+field:"分区驻军 · "+name+" · "+type.tier+" 级";
         return new Fixture(id,type,choice,name.equals("infested_temple")||name.equals("thornborn_towers")?512:256,purpose);

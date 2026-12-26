@@ -4,23 +4,37 @@ import java.util.*;
 
 /** Deterministic weighted choice; resource iteration order cannot change a seeded selection. */
 public final class DungeonCatalog {
-    public record Choice(int tier,DungeonSpec content,MechanicRegistry snapshot,String field) {
+    public record Choice(int tier,DungeonSpec content,MechanicRegistry snapshot,String field,boolean dense) {
+        // Existing serialized choices and test baselines default to the original edition.
+        public Choice(int tier,DungeonSpec content,MechanicRegistry snapshot,String field){
+            this(tier,content,snapshot,field,false);
+        }
+        public static Choice fresh(int tier,DungeonSpec spec,String field,MechanicRegistry registry){
+            var original=FieldGarrison.forMap(spec.target(),tier);
+            boolean expand=original!=null&&original.current(spec.target())!=original&&(!field.isEmpty()||KayraSite.selected(spec));
+            return new Choice(tier,spec,null,field,expand).pin(registry);
+        }
         public Choice(int tier,DungeonSpec content,MechanicRegistry snapshot){this(tier,content,snapshot,"");}
         public boolean hasHouse(){return FieldEdition.JOBS.contains(field);}
         public boolean watchesGarrison(){return !field.isEmpty()||KayraSite.selected(content);}
         public EncounterBudget.Config encounter(){
             var group=!watchesGarrison()?null:FieldGarrison.forMap(content.target(),tier);
-            return group==null?EncounterBudget.configFor(content,tier):group.config(content.target());
+            return group==null?EncounterBudget.configFor(content,tier):(dense?group.current(content.target()):group).config(content.target());
         }
         public Choice(int tier,DungeonSpec content){this(tier,content,null);}
         /** Older unbuilt choices acquire a registry exactly once before allocation. */
         public Choice pin(MechanicRegistry registry) {
             var cfg=encounter();
             if(snapshot!=null || cfg==null || cfg.mechanics().isEmpty())return this;
-            return new Choice(tier,content,Objects.requireNonNull(registry),field);
+            return new Choice(tier,content,Objects.requireNonNull(registry),field,dense);
         }
         public Choice {
             FieldEdition.validate(field,content,tier);
+            if(dense){
+                var base=FieldGarrison.forMap(content.target(),tier);
+                if(base==null||base.current(content.target())==base||field.isEmpty()&&!KayraSite.selected(content))
+                    throw new IllegalArgumentException("Unknown garrison upgrade");
+            }
             if(tier<1 || tier>5 || !content.tiers().contains(tier))throw new IllegalArgumentException("Content is not eligible for tier");
         }
     }
@@ -179,7 +193,7 @@ public final class DungeonCatalog {
     private Choice draw(List<DungeonSpec> pool,int tier,Random random) {
         var weights=pool.stream().map(spec->spec.tierWeight(tier)).toList();
         var chosen=pool.get(weighted(weights,random.nextLong(weights.stream().mapToLong(Integer::longValue).sum())));
-        return new Choice(tier,chosen,null,fields&&FieldEdition.supports(chosen)?FieldEdition.VERSION:"").pin(mechanics);
+        return Choice.fresh(tier,chosen,fields&&FieldEdition.supports(chosen)?FieldEdition.VERSION:"",mechanics);
     }
     static int weighted(List<Integer> weights,long sample) {
         if(sample<0)throw new IllegalArgumentException("Invalid weighted sample");

@@ -125,6 +125,8 @@ final class FarmInspection {
         var tag=v.getPersistentData();
         var mark=tag.getCompound(FarmSite.FARM);
         r.addProperty("web",web(world,v.blockPosition()));
+        r.addProperty("health",v.getHealth());r.addProperty("maxHealth",v.getMaxHealth());
+        r.addProperty("insidePlot",f.workingArea(v.blockPosition()));
         r.addProperty("id",v.getUUID().toString());r.add("position",point(v.blockPosition()));
         r.addProperty("profession",BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).toString());
         r.addProperty("tagged",v.getTags().contains(FarmSite.FARMER));

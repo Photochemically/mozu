@@ -115,7 +115,8 @@ function coverage(b,summary){
   summary.missingPositions=Math.max(0,summary.target-summary.retained-b.positions);
   summary.failedPlacement=b.unplacedMembers;
   // Filtered residents seed a search. They do not each own an authored deployment zone.
-  if(summary.fieldCells&&['merchant_campsite','monastery','greenwood_pub'].includes(summary.name)){
+  const dense=b.garrisonEdition===2;
+  if(dense||summary.fieldCells&&['merchant_campsite','monastery','greenwood_pub'].includes(summary.name)){
     const wanted=Math.max(0,summary.target-summary.retained);
     assert.ok(b.plannedMembers<=wanted,'计划超出扣除原怪后的全图名额');
     const allocation=summary.allocation={
@@ -124,7 +125,23 @@ function coverage(b,summary){
       failed:b.unplacedMembers,missing:wanted-b.placedMembers
     };
     assert.equal(allocation.noSpace+allocation.notPlanned+allocation.failed,allocation.missing);
-  }else if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
+    if(!dense)return;
+    // Count placements, never current sightings. Retained entities have no
+    // assigned wing and must not be inferred from missing actor IDs.
+    const floors=new Map();
+    for(const [,y] of feet)floors.set(y,1+(floors.get(y)??0));
+    summary.deployment={
+      byY:[...floors.entries()].sort((a,b)=>a[0]-b[0]),
+      perWing:b.fieldWings.map(w=>w.placed.length),
+      mechanics:b.placedMechanicPoints,refunded:b.refundedPoints
+    };
+    const reference={infested_temple:[12,12],plague_asylum:[7,2],ceryneian_hind:[3,1],
+      shiraz_palace:[10,4],thornborn_towers:[6,3],keep_kayra:[12,10]}[summary.name];
+    // Optional branches and live obstructions can legitimately reduce this.
+    if(reference&&(wings<reference[0]||floors.size<reference[1]))
+      summary.pending.push('分区或标高覆盖低于原件样本，核对本次拼图');
+  }
+  if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
 }
 function watches(pop,b,summary){
   if(!pop?.fieldWatch)return;
@@ -154,6 +171,58 @@ const groups = [
   [['shiraz_palace','thornborn_towers'], 3, 60, [22,9,5,0,0], 0],
   [['shiraz_palace','thornborn_towers'], 5, 144, [30,15,8,6,1], 12]
 ];
+const giant=['shiraz_palace','thornborn_towers','keep_kayra'];
+const upgraded=[
+  [['infested_temple','ceryneian_hind'],4,82,[23,8,6,3,0],0,16],
+  [['plague_asylum'],4,78,[19,8,6,3,0],0,16],
+  [giant,3,70,[28,10,6,0,0],0,10],
+  [['keep_kayra'],4,110,[31,14,7,4,0],0,18],
+  [giant,5,160,[38,18,9,6,1],12,26]
+];
+function denseProfile(name,tier,b,selection){
+  const edition=selection.garrisonEdition;
+  assert.equal(b?.garrisonEdition,edition,'驻军版本与选图不符');
+  if(edition===undefined)return null;
+  assert.equal(edition,2,'未知驻军版本');
+  const profile=upgraded.find(([names,t])=>names.includes(name)&&t===tier);
+  assert.ok(profile,'地图或等级没有此驻军版本');
+  return profile;
+}
+function verifyBudget(profile,b,tier,summary){
+  const [, , points, caps, boss]=profile;
+  assert.equal(b.battlePoints,points);
+  assert.equal(b.reinforcementWaves,Math.max(0,tier-3));
+  assert.equal(b.reservedPoints,3*b.reinforcementWaves);
+  assert.equal(b.budget,points-b.reservedPoints);
+  assert.equal(b.retainedCost,1);
+  assert.equal(b.deducted,Math.min(b.budget,count(b.retainedHostiles)));
+  const roles=['melee','ranged','mobile','elite','boss'];
+  for(const prefix of ['planned','placed']){
+    const rows=b[prefix+'Roles'];
+    assert.ok(Object.keys(rows).every(k=>roles.includes(k)));
+    let used=b.deducted+count(b[prefix+'MechanicPoints']), members=0;
+    for(const [i,key] of roles.entries()){
+      const n=count(rows[key]??0);
+      assert.ok(n<=caps[i] && n<=(b.plannedRoles[key]??0));
+      used+=n*[1,2,2,4,boss][i];
+      members+=n;
+    }
+    assert.equal(members,b[prefix+'Members']);
+    assert.equal(used,prefix==='planned'?b.plannedPoints:b.usedPoints);
+    assert.ok(used<=b.budget);
+  }
+  assert.equal(b.refundedPoints,b.plannedPoints-b.usedPoints);
+  assert.equal(b.unplacedMembers,b.plannedMembers-b.placedMembers);
+  assert.ok(b.plannedMembers<=count(b.positions));
+  summary.target=caps.reduce((a,b)=>a+b,0);
+  summary.retained=b.retainedHostiles;
+  summary.placed=b.placedMembers;
+  if(profile[5]!==undefined){
+    assert.ok(b.plannedMechanicPoints<=profile[5]&&b.placedMechanicPoints<=b.plannedMechanicPoints);
+    assert.ok(b.plannedMembers<=Math.max(0,summary.target-summary.retained));
+    assert.ok(count(b.refundedPoints)<=b.budget);
+  }
+}
 function count(n) {
   assert.ok(Number.isSafeInteger(n) && n >= 0, '缺失或无效计数');
   return n;
@@ -211,36 +280,15 @@ function check(r, a, {annexOnly=false}={}) {
     summary.graves=f.placed;
   }
   if(annexOnly)return summary;
-  const profile=groups.find(([names,t])=>names.includes(name)&&t===tier);
+  const upgrade=denseProfile(name,tier,r.encounterBudget,p.selection);
+  const profile=upgrade??groups.find(([names,t])=>names.includes(name)&&t===tier);
   if(profile){
-    const [, , points, caps, boss]=profile, b=r.encounterBudget;
-    assert.equal(b.battlePoints,points);
-    assert.equal(b.reinforcementWaves,Math.max(0,tier-3));
-    assert.equal(b.reservedPoints,3*b.reinforcementWaves);
-    assert.equal(b.budget,points-b.reservedPoints);
-    assert.equal(b.retainedCost,1);
-    assert.equal(b.deducted,Math.min(b.budget,count(b.retainedHostiles)));
-    const roles=['melee','ranged','mobile','elite','boss'];
-    for(const prefix of ['planned','placed']){
-      const rows=b[prefix+'Roles'];
-      assert.ok(Object.keys(rows).every(k=>roles.includes(k)));
-      let used=b.deducted+count(b[prefix+'MechanicPoints']), members=0;
-      for(const [i,key] of roles.entries()){
-        const n=count(rows[key]??0);
-        assert.ok(n<=caps[i] && n<=(b.plannedRoles[key]??0));
-        used+=n*[1,2,2,4,boss][i];
-        members+=n;
-      }
-      assert.equal(members,b[prefix+'Members']);
-      assert.equal(used,prefix==='planned'?b.plannedPoints:b.usedPoints);
-      assert.ok(used<=b.budget);
+    const b=r.encounterBudget;
+    verifyBudget(profile,b,tier,summary);
+    if(upgrade){
+      assert.equal(b.siteSource,'grass_v1');
+      summary.garrisonEdition=2;
     }
-    assert.equal(b.refundedPoints,b.plannedPoints-b.usedPoints);
-    assert.equal(b.unplacedMembers,b.plannedMembers-b.placedMembers);
-    assert.ok(b.plannedMembers<=count(b.positions));
-    summary.target=caps.reduce((a,b)=>a+b,0);
-    summary.retained=b.retainedHostiles;
-    summary.placed=b.placedMembers;
     if(f?.budgeted!==undefined || b.fieldWings!==undefined)assert.equal(b.siteSource,'grass_v1');
     if(b.siteSource==='grass_v1'){
       coverage(b,summary);
@@ -248,7 +296,7 @@ function check(r, a, {annexOnly=false}={}) {
     }
     assert.ok(summary.placed<=Math.max(0,summary.target-summary.retained));
     if (summary.placed+summary.retained!==summary.target) pending.push('实际人数偏离目标，核对原怪和安全站位');
-    if (boss && (b.bossStatus!=='placed'||b.placedRoles.boss!==1)) pending.push('首领未确认落位');
+    if (profile[4] && (b.bossStatus!=='placed'||b.placedRoles.boss!==1)) pending.push('首领未确认落位');
   } else assert.ok(summary.house, '仅适用于本批 18 扇验收门');
   return summary;
 }
@@ -292,7 +340,7 @@ function repeat(build,before,after){
     assert.deepEqual(a[key],b[key],'重载后账本发生变化 '+key);
   return {...right,unchangedLedger:true};
 }
-module.exports={check,parse,fieldFixed,careerRoot,repeat,compareWake};
+module.exports={check,parse,denseProfile,verifyBudget,coverage,fieldFixed,careerRoot,repeat,compareWake};
 if(require.main===module){
   const args=process.argv.slice(2),watch=args[0]==='--watch';
   if(watch)args.shift();

@@ -21,6 +21,7 @@ public final class PortalNbt {
         if(record.residentTrace()!=null)tag.put("ResidentsV1",ResidentTraceNbt.write(record.residentTrace()));
         if(record.selection()!=null) {
             var s=new CompoundTag();s.putInt("Tier",record.selection().tier());s.putString("Id",record.selection().content().id());
+            if(record.selection().dense())s.putInt("GarrisonEdition",2);
             if(!record.selection().field().isEmpty())s.putString("FieldV1",record.selection().field());
             s.putString("Snapshot",DungeonSpecJson.write(record.selection().content()).toString());
             if(record.selection().snapshot()!=null)s.putString("Mechanics",record.selection().snapshot().snapshot().toString());
@@ -169,10 +170,13 @@ public final class PortalNbt {
             var s=tag.getCompound("Selection");
             if(s.contains("FieldV1")&&(!s.contains("FieldV1",Tag.TAG_STRING)||s.getString("FieldV1").isEmpty()))
                 throw new IllegalArgumentException("Invalid field selection marker");
+            boolean dense=s.contains("GarrisonEdition");
+            if(dense&&(!s.contains("GarrisonEdition",Tag.TAG_INT)||s.getInt("GarrisonEdition")!=2))
+                throw new IllegalArgumentException("Unsupported garrison edition");
             record.restoreSelection(new DungeonCatalog.Choice(s.getInt("Tier"),
                     DungeonSpecJson.readSnapshot(s.getString("Id"),JsonParser.parseString(s.getString("Snapshot")).getAsJsonObject()),
                     s.contains("Mechanics",Tag.TAG_STRING) ? MechanicRegistry.read(JsonParser.parseString(s.getString("Mechanics")).getAsJsonObject()) : null,
-                    s.getString("FieldV1")));
+                    s.getString("FieldV1"),dense));
         }
         if(tag.contains("SpecialFamilies")) {
             if(!(tag.get("SpecialFamilies") instanceof ListTag rows) || rows.getElementType()!=Tag.TAG_COMPOUND)

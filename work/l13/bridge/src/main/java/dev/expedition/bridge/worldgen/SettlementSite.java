@@ -144,6 +144,34 @@ public final class SettlementSite {
             return inner?Rejection.SPACE:Rejection.LANE;
         return Rejection.OK;
     }
+    // Reject only positions whose X/Z makes villageEdge impossible at ANY
+    // elevation. A positive bit never replaces the Y, junction or floor checks.
+    static final class VillageMask {
+        private final int[] rows=new int[16];
+        private final int x,z;
+        private final boolean empty;
+        VillageMask(ChunkPos chunk,List<BoundingBox> pieces){
+            x=chunk.getMinBlockX();z=chunk.getMinBlockZ();
+            for(var piece:pieces)fill(piece,12,true);
+            for(var piece:pieces)fill(piece,3,false);
+            int any=0;
+            for(int row:rows)any|=row;
+            empty=any==0;
+        }
+        private void fill(BoundingBox piece,int radius,boolean include){
+            int left=Math.max(2,piece.minX()-x-radius),right=Math.min(13,piece.maxX()-x+radius);
+            if(left>right)return;
+            int mask=(2<<right)-(1<<left);
+            int end=Math.min(13,piece.maxZ()-z+radius);
+            for(int i=Math.max(2,piece.minZ()-z-radius);i<=end;i++)
+                rows[i]=include?rows[i]|mask:rows[i]&~mask;
+        }
+        boolean possible(int px,int pz){
+            int dx=px-x,dz=pz-z;
+            return dx>=2&&dx<=13&&dz>=2&&dz<=13&&(rows[dz]&(1<<dx))!=0;
+        }
+        boolean empty(){return empty;}
+    }
     static final class Probe {
         private final ServerLevel level;
         private final LevelChunk chunk;
@@ -151,12 +179,26 @@ public final class SettlementSite {
         private final Tile[] tiles=new Tile[256];
         private final EnumMap<Rejection,Integer> attempts=new EnumMap<>(Rejection.class);
         private final int[] sampledY=new int[256];
-        private int reads,hits;
+        private int reads,hits,clipped;
+        private VillageMask mask;
+        // Lazy: a successful primary site and the independent write recheck
+        // never pay to prepare alternatives.
+        boolean alternatives(){
+            if(survey.land()!=Land.VILLAGE)return true;
+            if(mask==null)mask=new VillageMask(chunk.getPos(),survey.pieces());
+            return !mask.empty();
+        }
+        boolean clipped(NaturalEntryPlan.Candidate candidate){
+            if(mask==null||mask.possible(candidate.x(),candidate.z()))return false;
+            clipped++;
+            note(Rejection.GEOMETRY);
+            return true;
+        }
         Probe(ServerLevel level,LevelChunk chunk,Survey survey){
             this.level=level;this.chunk=chunk;this.survey=survey;
         }
         void note(Rejection reason){attempts.merge(reason,1,Integer::sum);}
-        Evidence evidence(){return new Evidence(Map.copyOf(attempts),reads,hits);}
+        Evidence evidence(){return new Evidence(Map.copyOf(attempts),reads,hits,clipped,mask!=null&&mask.empty());}
         private Tile tile(BlockPos pos){
             int key=((pos.getX()&15)<<4)|(pos.getZ()&15);
             if(tiles[key]!=null&&sampledY[key]==pos.getY()){hits++;return tiles[key];}
@@ -201,7 +243,9 @@ public final class SettlementSite {
         }
         private BlockPos refuse(Rejection why){note(why);return null;}
     }
-    record Evidence(Map<Rejection,Integer> attempts,int reads,int hits){}
+    record Evidence(Map<Rejection,Integer> attempts,int reads,int hits,int clipped,boolean sealed){
+        Evidence(Map<Rejection,Integer> attempts,int reads,int hits){this(attempts,reads,hits,0,false);}
+    }
     static boolean belongs(NaturalEntryPlan plan,Survey district,NaturalEntryPlan.Candidate base,NaturalEntryPlan.Candidate actual){
         if(!district.possible()||!base.id().equals(actual.id())
                 ||!district.settled()&&!NaturalEntryPlan.wildernessTicket(base))return false;

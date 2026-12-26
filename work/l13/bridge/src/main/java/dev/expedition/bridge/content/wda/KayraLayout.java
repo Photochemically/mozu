@@ -42,6 +42,7 @@ public final class KayraLayout {
     final List<Box> boxes=new ArrayList<>();
     final Map<BlockPos,BlockPos> paintings=new HashMap<>();
     final List<LargeEncounterSites.Sector> groups=new ArrayList<>();
+    final List<List<BlockPos>> fullGroups=new ArrayList<>();
     final List<Cage> cages=new ArrayList<>();
     private final Set<BlockPos> approaches=new HashSet<>();
     boolean clearApproach(BlockPos p){return !approaches.contains(p);}
@@ -72,8 +73,10 @@ public final class KayraLayout {
             cages.add(new Cage(at(vec(e)),v.get("mob").getAsString(),v.get("rider").getAsString()));
         }
         for(var e:DATA.getAsJsonArray("groups")){
-            var feet=e.getAsJsonArray().asList().stream().limit(4).map(p->at(vec(p))).toList();
-            groups.add(new LargeEncounterSites.Sector(feet));
+            var feet=e.getAsJsonArray().asList().stream().map(p->at(vec(p))).toList();
+            if(feet.size()!=6||new HashSet<>(feet).size()!=6)throw new IllegalStateException("Incomplete keep survey");
+            fullGroups.add(feet);
+            groups.add(new LargeEncounterSites.Sector(feet.subList(0,4)));
         }
         for(var e:DATA.getAsJsonArray("fixtures")){
             var row=e.getAsJsonArray();

@@ -1,7 +1,7 @@
 'use strict';
 // Pair a terminal build report with the initial audit. Optional follow-ups must be from the same save.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {parse}=require('./field-check.cjs');
+const {parse,denseProfile,verifyBudget,coverage}=require('./field-check.cjs');
 const manifest=require('./bridge/src/main/resources/kayra-v10.json');
 const dimension='dimdoors:dungeon_pockets';
 const xyz=p=>[p.x,p.y,p.z],key=p=>xyz(p).join();
@@ -9,10 +9,17 @@ function number(n,min=0,max=Number.MAX_SAFE_INTEGER){
   assert.ok(Number.isSafeInteger(n)&&n>=min&&n<=max,'invalid integer '+n);
   return n;
 }
-function guards(g,t,data,bounds,min,at,pending){
+function guards(g,t,data,bounds,min,at,pending,profile){
   if(t===1){assert.equal(g,undefined);return;}
   assert.equal(g.siteSource,'kayra_v10');
-  const target=[0,18,36,47,60][t-1];
+  const summary={name:'keep_kayra',pending:[]};
+  if(profile){
+    verifyBudget(profile,g,t,summary);
+    coverage(g,summary);
+    for(const issue of summary.pending)pending.add(issue);
+    if(t===5&&g.bossStatus!=='placed')pending.add('首领未确认落位');
+  }
+  const target=summary.target??[0,18,36,47,60][t-1];
   number(g.plannedMembers,0,target);
   number(g.placedMembers,0,g.plannedMembers);
   number(g.plannedPoints,0,g.budget);
@@ -27,7 +34,7 @@ function guards(g,t,data,bounds,min,at,pending){
       assert.equal(pos.length,3);
       pos.forEach((v,k)=>number(v,bounds[k],bounds[k+3]));
       assert.equal(y,min[1]+data.groups[i][0][1]);
-      assert.ok(data.groups[i].slice(0,4).map(at).some(p=>(x-p.x)**2+(z-p.z)**2<=225));
+      assert.ok(data.groups[i].slice(0,profile?6:4).map(at).some(p=>(x-p.x)**2+(z-p.z)**2<=225));
       for(const access of data.shafts.map(at))
         assert.ok(Math.max(Math.abs(x-access.x),Math.abs(z-access.z))>2||y<access.y-2||y>access.y+42);
       assert.ok(!occupied.has(pos.join()));occupied.add(pos.join());
@@ -37,6 +44,7 @@ function guards(g,t,data,bounds,min,at,pending){
   assert.equal(Object.values(g.placedRoles).reduce((sum,n)=>sum+number(n),0),g.placedMembers);
   if(g.placedMembers<target||g.fieldWings.some(w=>!w.placed.length))pending.add('驻军或楼层覆盖不足');
   if((g.placedRoles.boss??0)!==(t===5?1:0)||(g.placedRoles.elite??0)!==[0,0,0,4,6][t-1])pending.add('首领或精英数量待核');
+  if(profile)return {allocation:summary.allocation,deployment:summary.deployment};
 }
 function check(build,...audits){
   assert.ok([1,3].includes(audits.length));
@@ -78,7 +86,7 @@ function check(build,...audits){
   const sites=new Map(data.boxes.map(p=>[key(at(p)),p[3]]));
   assert.equal(sites.size,data.boxes.length);
   const pending=new Set();
-  let identity,time,load,opened;
+  let identity,time,load,opened,formation;
   for(const [i,a] of audits.entries()){
     assert.ok(a.reportSchema===2&&a.runtimeAcceptancePassed===false&&a.source==='current_server_memory'
       &&a.portalCount===1&&a.portals.length===1&&a.scope&&a.scope===build.portal);
@@ -114,7 +122,8 @@ function check(build,...audits){
     assert.equal(h.diamonds,[0,0,3,9,15][t-1]);
     assert.equal(h.fragments,t===5?8:0);
     assert.deepEqual(h.tables,mix);
-    if(!i)guards(build.encounterBudget,t,data,bounds,min,at,pending);
+    const profile=denseProfile('keep_kayra',t,build.encounterBudget,p.selection);
+    if(!i)formation=guards(build.encounterBudget,t,data,bounds,min,at,pending,profile);
     const counts={...h.tables};
     const shares=new Map();
     for(const [table,n] of Object.entries(counts)){
@@ -163,6 +172,7 @@ function check(build,...audits){
   const budget36={total:last.cap36,prepaid:f.stock36,openedGoods:last.goods36-f.stock36,
     gems:36*last.gemDebits,remaining:last.remaining36};
   return {status:pending.size?'INCOMPLETE':'CONSISTENT',pending:[...pending],tier:identity[1],exits,
+    garrisonEdition:build.encounterBudget?.garrisonEdition,...formation,
     comparison:audits.length===1?'INITIAL_ONLY':'INITIAL_OPENED_RELOADED',
     budget36,points:Object.fromEntries(Object.entries(budget36).map(([k,v])=>[k,v/36])),
     opened:opened?.length??0,boxes:sites.size,rotation:f.rotation,guards:build.encounterBudget?.placedMembers??0,

@@ -225,11 +225,12 @@ public final class NaturalEntryEvents {
                 var site=district==null?NaturalEntranceSite.findForDimension(level,candidate.x(),candidate.z(),dimension)
                         :Optional.ofNullable(probe.locate(candidate));
                 boolean waiting=false;
-                if(site.isEmpty() && overworld && catalog.routesPumpkin() && (district!=null||chunk.getAllReferences().isEmpty())){
+                if(site.isEmpty() && overworld && catalog.routesPumpkin() && (district!=null||chunk.getAllReferences().isEmpty())
+                        &&(probe==null||probe.alternatives())){
                     var options=new ArrayList<>(plan.surfaceOptions(candidate));
                     if(district!=null)options.addAll(district.settled()?plan.settlementPads(candidate):plan.wildernessPads(candidate));
                     for(var alternative:options){
-                        if(alternative==candidate)continue;
+                        if(alternative==candidate||probe!=null&&probe.clipped(alternative))continue;
                         if(data.nearby(dimension,alternative.x(),alternative.z(),policy.minDistance())){
                             if(probe!=null)probe.note(SettlementSite.Rejection.NEARBY);
                             continue;

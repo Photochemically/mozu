@@ -125,6 +125,7 @@ public final class WdaBuildReport {
     }
     public void encounter(EncounterBudget.Config cfg,EncounterBudget.Plan plan,int retained,int positions,EncounterBudget.Plan actual) {
         var data=new JsonObject();
+        if(cfg.garrison()!=null&&cfg.garrison().dense())data.addProperty("garrisonEdition",2);
         data.addProperty("budget",cfg.budget());
         data.addProperty("sizeBonus",cfg.sizeBonus());
         data.addProperty("battlePoints",cfg.battlePoints());

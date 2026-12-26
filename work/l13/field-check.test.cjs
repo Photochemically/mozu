@@ -138,3 +138,50 @@ test('resident coverage rejects repeated feet, inflated counts and impossible su
   placed[1]=[0,20,1];
   assert.throws(()=>check(b,a));
 });
+
+test('second edition asylum uses its own physical capacity and a paired selection',()=>{
+  const [b,a]=pair(),p=a.portals[0];
+  p.effectiveTier=4;p.doorType='WARPED';
+  p.structure=p.selection.target=b.structure='dungeons_arise:plague_asylum';
+  p.selection.garrisonEdition=2;
+  const roles={melee:19,ranged:8,mobile:6,elite:3};
+  const g=b.encounterBudget={garrisonEdition:2,siteSource:'grass_v1',battlePoints:78,budget:75,reservedPoints:3,
+    reinforcementWaves:1,retainedCost:1,retainedHostiles:0,deducted:0,positions:36,plannedMembers:36,
+    placedMembers:36,unplacedMembers:0,plannedRoles:roles,placedRoles:roles,plannedMechanicPoints:16,
+    placedMechanicPoints:16,plannedPoints:75,usedPoints:75,refundedPoints:0,fieldProbes:100,
+    fieldWings:Array.from({length:7},(_,i)=>({available:i?5:6,
+      placed:Array.from({length:i?5:6},(_,j)=>[3*i,64,3*j])}))};
+  const flat=check(b,a);
+  assert.equal(flat.target,36);
+  assert.deepEqual(flat.deployment.byY,[[64,36]]);
+  assert.ok(flat.pending.some(row=>row.includes('标高')));
+  for(const p of g.fieldWings[1].placed)p[1]=69;
+  assert.equal(check(b,a).pending.length,0);
+  delete p.selection.garrisonEdition;
+  assert.throws(()=>check(b,a),/驻军版本/);
+  p.selection.garrisonEdition=g.garrisonEdition=3;
+  assert.throws(()=>check(b,a),/未知驻军/);
+  p.selection.garrisonEdition=g.garrisonEdition=2;
+  g.battlePoints=82;
+  assert.throws(()=>check(b,a));
+});
+
+test('position shortage, skipped slots and collision failures are distinct from retained mobs',()=>{
+  const {coverage,denseProfile,verifyBudget}=require('./field-check.cjs');
+  const profile=denseProfile('infested_temple',4,{garrisonEdition:2},{garrisonEdition:2});
+  const g={garrisonEdition:2,retainedHostiles:2,retainedCost:1,deducted:2,plannedMembers:33,placedMembers:32,
+    battlePoints:82,budget:79,reservedPoints:3,reinforcementWaves:1,positions:35,fieldProbes:250,unplacedMembers:1,
+    plannedRoles:{melee:17,ranged:8,mobile:5,elite:3},placedRoles:{melee:16,ranged:8,mobile:5,elite:3},
+    plannedMechanicPoints:16,placedMechanicPoints:14,plannedPoints:73,usedPoints:70,refundedPoints:3,
+    fieldWings:Array.from({length:12},(_,i)=>({available:i===11?2:3,
+      placed:Array.from({length:i<8?3:2},(_,j)=>[3*j,i*5,7])}))};
+  const stats={name:'infested_temple',pending:[]};
+  verifyBudget(profile,g,4,stats);
+  coverage(g,stats);
+  assert.deepEqual(stats.allocation,{wanted:38,searchGroups:12,usedGroups:12,noSpace:3,notPlanned:2,failed:1,missing:6});
+  assert.equal(stats.deployment.refunded,3);
+  assert.deepEqual(stats.pending,[]);
+  // A plausible grand total must not hide a seventeenth ability point.
+  Object.assign(g,{plannedMechanicPoints:17,plannedPoints:74,refundedPoints:4});
+  assert.throws(()=>verifyBudget(profile,g,4,stats));
+});

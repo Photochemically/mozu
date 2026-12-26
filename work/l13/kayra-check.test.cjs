@@ -163,3 +163,29 @@ test('short garrison or missing reload remains inconclusive',()=>{
   g.placedMembers--;g.placedRoles.melee--;g.fieldWings[1].placed.pop();
   assert.equal(check(...a).status,'INCOMPLETE');
 });
+
+test('expanded keep checks the full cost, spacing and every reload edition',()=>{
+  const [b,...states]=sample();
+  const g=b.encounterBudget;
+  for(const a of states)a.portals[0].selection.garrisonEdition=2;
+  const roles={melee:38,ranged:18,mobile:9,elite:6,boss:1};
+  Object.assign(g,{garrisonEdition:2,battlePoints:160,budget:154,reservedPoints:6,reinforcementWaves:2,
+    retainedCost:1,deducted:0,positions:72,plannedMembers:72,placedMembers:72,unplacedMembers:0,plannedRoles:roles,
+    placedRoles:roles,plannedMechanicPoints:26,placedMechanicPoints:26,plannedPoints:154,usedPoints:154,
+    refundedPoints:0,fieldProbes:160,bossStatus:'placed'});
+  for(const [i,w] of g.fieldWings.entries())
+    w.placed=manifest.groups[i].map(([x,y,z])=>[x-100,y+10,z+40]);
+  const result=check(b,...states);
+  assert.equal(result.status,'CONSISTENT');
+  assert.deepEqual(result.deployment.perWing,Array(12).fill(6));
+  assert.equal(result.deployment.byY.length,10);
+  assert.equal(result.allocation.missing,0);
+  delete states[2].portals[0].selection.garrisonEdition;
+  assert.throws(()=>check(b,...states),/驻军版本/);
+  g.usedPoints--;
+  assert.throws(()=>check(b,states[0]));
+  g.usedPoints++;
+  g.fieldWings[0].placed[4]=[...g.fieldWings[0].placed[5]];
+  g.fieldWings[0].placed[4][2]++;
+  assert.throws(()=>check(b,states[0]));
+});

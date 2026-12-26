@@ -207,3 +207,31 @@ test('protection records are local observations, never evidence of a worker or a
   row.prevented.trampling=-1;
   assert.throws(()=>site(row,'routed',b.gameTime));
 });
+
+test('plot vitals and incoming pursuit are checked independently of sightings and conversion',()=>{
+  const [a,b]=fixture(),row=farm(b),f=farmer(b);
+  const read=()=>site(row,'routed',b.gameTime);
+  row.prevented={trampling:0,naturalHostiles:0,blockedTargets:4,releasedTargets:1};
+  farm(a).prevented=row.prevented;
+  assert.throws(()=>site(farm(a),'control',a.gameTime),/对照组/);
+  Object.assign(f,{position:at(row,12,2,4),health:18,maxHealth:20,insidePlot:true});
+  assert.equal(read().vitals.health,18);
+  assert.equal(read().preventedThisSession.releasedTargets,1);
+  f.position=at(row,12,5,4);
+  assert.throws(read,/农场边界/);
+  f.insidePlot=false;
+  assert.ok(read().hints.some(x=>x.includes('离开工作')));
+  f.health=0;
+  assert.ok(read().pending.some(x=>x.includes('生命为零')));
+  row.farmers=[];
+  const e={id:f.id,time:b.gameTime,x:0,y:64,z:1,event:'CONVERTED'};
+  row.farmerEvents=[e,{...e,event:'DISCARDED'}];
+  assert.ok(read().hints.some(x=>x.includes('转化')));
+  assert.ok(read().pending.some(x=>x.includes('未见带来源')));
+  e.actor='minecraft:zombie';
+  assert.throws(read);
+  e.event='KILLED';
+  assert.throws(read);
+  e.lastDamage='minecraft:mob_attack';
+  assert.equal(read().farmerEvents[0].actor,e.actor);
+});

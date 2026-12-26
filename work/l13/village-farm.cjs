@@ -122,8 +122,13 @@ function site(row,side,time){
   if('prevented' in row){
     const {trampling,naturalHostiles}=row.prevented;
     nat(trampling);nat(naturalHostiles);
-    assert.ok(side==='routed'||!trampling&&!naturalHostiles,'对照组不应拦截');
-    result.preventedThisSession={trampling,naturalHostiles};
+    const counters=result.preventedThisSession={trampling,naturalHostiles};
+    if('blockedTargets' in row.prevented||'releasedTargets' in row.prevented){
+      const {blockedTargets,releasedTargets}=row.prevented;
+      nat(blockedTargets);nat(releasedTargets);
+      Object.assign(counters,{blockedTargets,releasedTargets});
+    }
+    assert.ok(side==='routed'||Object.values(counters).every(n=>n===0),'对照组不应拦截');
   }
   if('soilLoss' in row){
     assert.equal(row.soilLoss.length,37-row.unloaded-row.farmland,'耕地损失与实测不符');
@@ -160,16 +165,32 @@ function site(row,side,time){
     for(const e of events){
       uuid(e.id);nat(e.time);pos([e.x,e.y,e.z]);
       assert.ok(e.time<=time&&['TICK','LEFT','KILLED','DISCARDED','UNLOADED_TO_CHUNK','UNLOADED_WITH_PLAYER',
-        'CHANGED_DIMENSION'].includes(e.event),'农夫离场记录异常');
+        'CHANGED_DIMENSION','CONVERTED'].includes(e.event),'农夫离场记录异常');
+      if('actor' in e||'lastDamage' in e){
+        assert.equal(e.event,'KILLED');
+        const key=/^[a-z0-9_.-]+:[a-z0-9_./-]+$/;
+        assert.match(e.lastDamage,key);
+        if('actor' in e)assert.match(e.actor,key);
+      }
     }
     result.farmerEvents=events;
     if(!f){
+      if(events.some(e=>e.event==='CONVERTED'))hints.push('本次会话观察到原农夫转化为僵尸村民');
       const last=events.at(-1);
       hints.push(last?'本次会话最后记录 '+last.event+' @ '+[last.x,last.y,last.z].join(','):'本次会话未记到原农夫活动');
     }
   }
   if(!f){pending.push('范围内未见带来源的农夫');return result;}
   uuid(f.id);pos(f.position);
+  if('health' in f||'maxHealth' in f||'insidePlot' in f){
+    const {health,maxHealth,insidePlot}=f;
+    assert.ok(Number.isFinite(health)&&Number.isFinite(maxHealth)&&health>=0&&maxHealth>0,'生命记录异常');
+    const lo=at(row,0,1,0),hi=at(row,17,4,12);
+    assert.equal(insidePlot,f.position.every((n,i)=>n>=Math.min(lo[i],hi[i])&&n<=Math.max(lo[i],hi[i])),'农场边界不符');
+    result.vitals={health,maxHealth,insidePlot};
+    if(!health)pending.push('原农夫当前生命为零');
+    if(!insidePlot)hints.push('原农夫已离开工作范围');
+  }
   if('firstAccess' in f){
     const allowed={CLEAR:['CLAIMED','UNAVAILABLE','SKIPPED'],UNLOADED:['UNLOADED'],WEB:['OBSTRUCTED'],BLOCKED:['OBSTRUCTED']};
     assert.ok(row.access&&f.routed&&Object.hasOwn(allowed,f.firstAccess)&&allowed[f.firstAccess].includes(f.arrival),

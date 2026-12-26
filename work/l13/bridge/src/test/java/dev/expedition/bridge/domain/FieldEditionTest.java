@@ -120,4 +120,63 @@ class FieldEditionTest {
             }
         }
     }
+
+    @Test void onlyFreshSelectionsExpandAndOldUnbuiltGatesRetainTheirBudget(){
+        int cases=0;
+        for(var fixture:dev.expedition.bridge.diagnostics.AcceptanceFixtures.withSiteCases()){
+            if(!fixture.id().startsWith("field_")&&!fixture.id().startsWith("kayra_"))continue;
+            var selected=fixture.choice();
+            var old=new DungeonCatalog.Choice(selected.tier(),selected.content(),null,selected.field()).pin(MECHANICS);
+            var site=new PortalRecord.Site("minecraft:overworld",0,71,0);
+            var saved=PortalNbt.write(fixture.record(site,fixture.defaultSeed()));
+            var tag=saved.getCompound("Selection");
+            assertEquals(selected.dense(),tag.contains("GarrisonEdition"));
+            if(!selected.dense()){
+                tag.putInt("GarrisonEdition",2);
+                assertThrows(IllegalArgumentException.class,()->PortalNbt.read(saved));
+                continue;
+            }
+            cases++;
+            assertEquals(selected,PortalNbt.read(saved).selection());
+            tag.putString("GarrisonEdition","2");
+            assertThrows(IllegalArgumentException.class,()->PortalNbt.read(saved));
+            tag.putInt("GarrisonEdition",3);
+            assertThrows(IllegalArgumentException.class,()->PortalNbt.read(saved));
+            tag.remove("GarrisonEdition");
+            var resumed=PortalNbt.read(saved).selection();
+            assertFalse(resumed.dense());
+            assertEquals(old.encounter(),resumed.encounter());
+            var cfg=selected.encounter();
+            var baseline=old.encounter();
+            var expected=switch(cfg.garrison()){
+                case ASYLUM_IV_2 -> List.of(36,78);
+                case LARGE_IV_2 -> List.of(40,82);
+                case GIANT_III_2 -> List.of(44,70);
+                case KEEP_IV_2 -> List.of(56,110);
+                case GIANT_V_2 -> List.of(72,160);
+                default -> throw new AssertionError();
+            };
+            assertEquals(expected,List.of(cfg.garrison().ranks().size(),cfg.battlePoints()));
+            assertEquals(baseline.garrison().mechanics,cfg.garrison().mechanics);
+            assertEquals(baseline.reservePoints(),cfg.reservePoints());
+            EncounterScale.validatePool(selected.tier(),cfg);
+            for(int seed=0;seed<96;seed++){
+                int retained=seed%5,capacity=seed%2==0?100:19;
+                var result=EncounterBudget.select(cfg,seed,retained,capacity,EncounterBudget.environmentKey(selected.content()),MECHANICS);
+                assertEquals(Math.min(expected.get(0)-retained,capacity),result.squad().size());
+                assertEquals(retained,result.pointsDeducted());
+                assertTrue(result.mechanicPoints()<=cfg.garrison().mechanics);
+                var survivors=java.util.stream.IntStream.range(0,result.squad().size()).filter(i->i%4!=0).boxed().toList();
+                var finalPlan=result.placedSlots(cfg,survivors,(i,k)->true,(i,k)->true);
+                assertTrue(finalPlan.mechanicPoints()<=result.mechanicPoints());
+                assertTrue(finalPlan.usedBudget()<=result.usedBudget());
+                assertTrue(result.usedBudget()<=cfg.budget());
+                for(var role:List.of("boss","elite"))
+                    assertEquals(Collections.frequency(baseline.garrison().ranks(),role),Collections.frequency(result.squadRoles(),role));
+                for(int i=0;i<result.squad().size();i++)assertTrue(MECHANICS.nativeCount(result.squad().get(i))+
+                        result.squadMechanics().get(i).size()+(result.guards().get(i)>=0?1:0)<=2);
+            }
+        }
+        assertEquals(10,cases);
+    }
 }

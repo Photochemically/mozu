@@ -1,0 +1,273 @@
+{
+  "date": "2026-12-26",
+  "base": "98f848293b2c99d99b8bc128bd662f287625b86e",
+  "scope": "Edition 2 field and keep formations, lazy village footprint filtering and local C1 worker protection",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "environment": "Minecraft 1.20.1 Forge 47.4.10 JDK 17 Gradle 8.8 offline, Born in Chaos 1.7.5, Apotheosis 7.4.8, Lost Cities 7.5.7, Immersive Engineering 10.2.0-183, WDA 2.1.58-release, JEI 15.24.0.151, Dimensional Doors 5.4.4",
+  "tasks": [
+    "verifyL12City",
+    "build",
+    "verifyCageMixins",
+    "verifyP3Mixins",
+    "verifyTechSupplies",
+    "verifyCityProfile",
+    "verifyTowerRouting",
+    "verifyJei",
+    "verifyRiftFaces"
+  ],
+  "java": {
+    "classes": 303,
+    "tests": 1899,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs",
+      "settlement-replay.test.cjs"
+    ],
+    "tests": 370,
+    "pass": 370,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "jar": {
+    "bytes": 3554741,
+    "sha256": "69e3f2b42d5bc11ff383a468829ed74a6c8b9d1721dd082a9de43913db5a2b5f"
+  },
+  "formations": {
+    "selection": "Selection.GarrisonEdition=2 only for fresh matching choices; absent preserves original",
+    "profiles": 10,
+    "seedsPerProfile": 96,
+    "retainedRange": [
+      0,
+      4
+    ],
+    "positionCaps": [
+      19,
+      100
+    ],
+    "capacityOnly": true,
+    "surveyKey": "WDA map, tier, target. XML rows only. Some layouts repeat across tiers. All reached their target with the fixture terrain and clearance model.",
+    "survey": {
+      "ceryneian_hind_4_32": {
+        "samples": 16,
+        "minWings": 3,
+        "minLevels": 1,
+        "maxLevels": 1,
+        "minSpaced": 45,
+        "maxProbes": 484
+      },
+      "ceryneian_hind_4_40": {
+        "samples": 16,
+        "minWings": 3,
+        "minLevels": 1,
+        "maxLevels": 1,
+        "minSpaced": 54,
+        "maxProbes": 519
+      },
+      "infested_temple_4_32": {
+        "samples": 24,
+        "minWings": 12,
+        "minLevels": 12,
+        "maxLevels": 12,
+        "minSpaced": 84,
+        "maxProbes": 929
+      },
+      "infested_temple_4_40": {
+        "samples": 24,
+        "minWings": 12,
+        "minLevels": 12,
+        "maxLevels": 12,
+        "minSpaced": 96,
+        "maxProbes": 1061
+      },
+      "plague_asylum_4_32": {
+        "samples": 56,
+        "minWings": 7,
+        "minLevels": 2,
+        "maxLevels": 3,
+        "minSpaced": 32,
+        "maxProbes": 400
+      },
+      "plague_asylum_4_36": {
+        "samples": 56,
+        "minWings": 7,
+        "minLevels": 2,
+        "maxLevels": 3,
+        "minSpaced": 36,
+        "maxProbes": 521
+      },
+      "shiraz_palace_3_36": {
+        "samples": 24,
+        "minWings": 10,
+        "minLevels": 4,
+        "maxLevels": 4,
+        "minSpaced": 80,
+        "maxProbes": 763
+      },
+      "shiraz_palace_3_44": {
+        "samples": 24,
+        "minWings": 10,
+        "minLevels": 4,
+        "maxLevels": 4,
+        "minSpaced": 90,
+        "maxProbes": 938
+      },
+      "shiraz_palace_5_60": {
+        "samples": 24,
+        "minWings": 10,
+        "minLevels": 4,
+        "maxLevels": 4,
+        "minSpaced": 100,
+        "maxProbes": 1055
+      },
+      "shiraz_palace_5_72": {
+        "samples": 24,
+        "minWings": 10,
+        "minLevels": 4,
+        "maxLevels": 4,
+        "minSpaced": 120,
+        "maxProbes": 1310
+      },
+      "thornborn_towers_3_36": {
+        "samples": 128,
+        "minWings": 6,
+        "minLevels": 3,
+        "maxLevels": 3,
+        "minSpaced": 50,
+        "maxProbes": 696
+      },
+      "thornborn_towers_3_44": {
+        "samples": 128,
+        "minWings": 6,
+        "minLevels": 3,
+        "maxLevels": 3,
+        "minSpaced": 54,
+        "maxProbes": 784
+      },
+      "thornborn_towers_5_60": {
+        "samples": 128,
+        "minWings": 6,
+        "minLevels": 3,
+        "maxLevels": 3,
+        "minSpaced": 62,
+        "maxProbes": 912
+      },
+      "thornborn_towers_5_72": {
+        "samples": 128,
+        "minWings": 6,
+        "minLevels": 3,
+        "maxLevels": 3,
+        "minSpaced": 74,
+        "maxProbes": 912
+      }
+    },
+    "keep": {
+      "rotations": 4,
+      "pads": 72,
+      "wings": 12,
+      "elevations": 10,
+      "legacyInitialReport": 60,
+      "limits": "Pinned pads with door, ladder and spacing checks. No live entity collision simulated."
+    }
+  },
+  "village": {
+    "source": "settlement-replay.cjs --panel32",
+    "maskTestWindows": 128,
+    "unit": "alternate coordinates; sealed counts positions omitted in fully excluded windows",
+    "A3": {
+      "full": 3261,
+      "original": {
+        "alternatives": 134,
+        "sealed": 15,
+        "clipped": 91,
+        "kept": 28,
+        "passes": 2
+      },
+      "panel32": {
+        "alternatives": 11760,
+        "sealed": 6087,
+        "clipped": 3665,
+        "kept": 2008,
+        "passes": 35
+      }
+    },
+    "B2": {
+      "full": 6088,
+      "original": {
+        "alternatives": 180,
+        "sealed": 15,
+        "clipped": 97,
+        "kept": 68,
+        "passes": 1
+      },
+      "panel32": {
+        "alternatives": 12124,
+        "sealed": 6662,
+        "clipped": 3564,
+        "kept": 1898,
+        "passes": 39
+      }
+    },
+    "limitations": "Read-only targeted terrain samples. Not elapsed time, FPS or production density. No live city, roof or entity checks."
+  },
+  "farms": {
+    "legacyObservedRows": 6,
+    "legacyRowsWithOriginalFarmer": 5,
+    "missingCause": "unknown",
+    "sessionOnly": true
+  },
+  "pending": [
+    "Fresh formation placement, collisions, combat balance and reload",
+    "Natural entry sites, main-thread time and actual spacing on unmodified terrain",
+    "Same worker across dusk, dawn and reload, blocked targeting, release on return and unprotected controls"
+  ]
+}

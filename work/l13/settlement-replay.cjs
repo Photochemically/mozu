@@ -153,6 +153,17 @@ function nearby(r){
 function openOpportunity(t,r){
   return r.legacy.some(p=>sample(t,p>>4,p&15,'OPEN_LIKE',[],r.face,true)==='pass');
 }
+function villageMask(boxes){
+  const rows=new Uint16Array(16);
+  for(const r of [12,3])for(const [a,,c,d,,f] of boxes){
+    const left=Math.max(2,a-r),right=Math.min(13,d+r);
+    if(left>right)continue;
+    const bits=(2<<right)-(1<<left);
+    for(let z=Math.max(2,c-r);z<=Math.min(13,f+r);z++)
+      rows[z]=r===12?rows[z]|bits:rows[z]&~bits;
+  }
+  return {empty:!rows.some(Boolean),possible:p=>!!(rows[p&15]&(1<<(p>>4)))};
+}
 function run(world,panel=0,hints=false){
   const leads=[];
   const seed=readNbt(fs.readFileSync(path.join(world,'level.dat'))).Data.WorldGenSettings.seed;
@@ -193,6 +204,7 @@ function run(world,panel=0,hints=false){
       if(!pieces){for(const r of selected.get(key))entry(r).unknown++;return;}
       for(const [a,b,g,d,e,f] of pieces)boxes.push([a-c.xPos*16,b,g-c.zPos*16,d-c.xPos*16,e,f-c.zPos*16]);
     }
+    const mask=kind==='VILLAGE'?villageMask(boxes):null;
     for(const r of selected.get(key)){
       const k=entry(r);
       if(kind==='OPEN_LIKE'){
@@ -213,6 +225,19 @@ function run(world,panel=0,hints=false){
       const rowMajor=meter(k.referenceColumns??={reads:0,reused:0},true);
       const visitColumn=meter(k.columns??={reads:0,reused:0});
       const pass=(p,strict)=>{
+        if(strict&&mask&&p!==r.legacy[0]){
+          const work=k.prefilter??={alternatives:0,sealed:0,clipped:0,kept:0};
+          work.alternatives++;
+          if(!mask.possible(p)){
+            // In production neither of these reference checks runs for a rejected pad.
+            const baseline=sample(t,p>>4,p&15,kind,boxes,r.face,true,rowMajor,false,true);
+            assert.ok(['piece','far','corridor'].includes(baseline),'村庄平面筛查误删可用候选');
+            if(mask.empty)work.sealed++;
+            else work.clipped++;
+            return false;
+          }
+          work.kept++;
+        }
         const why=sample(t,p>>4,p&15,kind,boxes,r.face,strict,strict?visitColumn:null);
         if(strict){
           const reference=sample(t,p>>4,p&15,kind,boxes,r.face,true,rowMajor,false,true);
@@ -249,7 +274,7 @@ function run(world,panel=0,hints=false){
   return {full,openLayouts,draws:hits.filter(r=>!r.index).length,total,byKind,...(panel?{counterfactualLayouts:panel,stress}:{}),
     ...(hints?{leads}:{}),terrainEstimateOnly:true,runtimeAcceptancePassed:false};
 }
-module.exports={blocks,visit,unpack,surface,meter,sample,openOpportunity,district,rolls,nearby,run};
+module.exports={villageMask,blocks,visit,unpack,surface,meter,sample,openOpportunity,district,rolls,nearby,run};
 if(require.main===module){
   const flags=process.argv.slice(3);
   assert.ok(process.argv[2]&&flags.every(x=>['--hints','--panel','--panel32'].includes(x)),

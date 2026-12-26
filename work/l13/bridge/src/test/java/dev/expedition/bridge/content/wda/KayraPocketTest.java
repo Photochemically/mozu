@@ -149,7 +149,8 @@ class KayraPocketTest {
             else EncounterScale.validatePool(tier,cfg);
             if(tier>1)for(int seed=0;seed<24;seed++){
                 var plan=EncounterBudget.select(cfg,seed,0,80,EncounterBudget.environmentKey(p.selection().content()),p.selection().snapshot());
-                assertEquals(new int[]{0,18,36,47,60}[tier-1],plan.squad().size());
+                assertEquals(new int[]{0,18,44,56,72}[tier-1],plan.squad().size());
+                assertEquals(tier>=3,p.selection().dense());
                 assertEquals(tier==5?1:0,Collections.frequency(plan.squadRoles(),"boss"));
                 assertEquals(tier==5?6:tier==4?4:0,Collections.frequency(plan.squadRoles(),"elite"));
                 assertTrue(plan.usedBudget()<=cfg.budget());
@@ -217,5 +218,30 @@ class KayraPocketTest {
         assertEquals(0,KayraSite.take(balance,"minecraft:diamond",1));
         assertEquals(1,KayraSite.take(balance,"minecraft:netherite_leggings",1));
         assertEquals(0,KayraSite.take(balance,"minecraft:netherite_boots",1));
+    }
+
+    @Test void theTwelveKeepWingsCanFieldSixEachWithoutRelyingOnUnsurveyedFloor(){
+        for(var r:Rotation.values()){
+            var layout=KayraLayout.inspect(graph(r,3),ENV).move(800,-64,168);
+            var doors=layout.doors.stream().map(p->new PortalRecord.Site(TechSupplies.DIMENSION,p.getX(),p.getY(),p.getZ())).toList();
+            var surveyed=new HashSet<BlockPos>();
+            layout.fullGroups.forEach(surveyed::addAll);
+            assertEquals(72,surveyed.size());
+            var guards=FieldGarrison.GIANT_V_2.ranks();
+            var search=new FieldPositions(layout.groups,List.of(),guards.size(),null,true,layout);
+            int turns=0;
+            while(!search.step(System.nanoTime(),Long.MAX_VALUE,
+                    p->surveyed.contains(p)&&layout.clearApproach(p)&&LargeEncounterSites.awayFromDoors(p,doors)))
+                assertTrue(++turns<60);
+            assertEquals(12,search.surveyed().size());
+            assertTrue(search.surveyed().stream().allMatch(row->row.size()==6));
+            var used=new HashSet<BlockPos>();
+            assertEquals(72,LargeEncounterSites.place(search.sectors(),guards,(index,p)->{
+                assertTrue(used.stream().noneMatch(q->p.distSqr(q)<9));
+                return used.add(p);
+            }).size());
+            assertEquals(surveyed,used);
+            assertEquals(10,used.stream().map(BlockPos::getY).distinct().count());
+        }
     }
 }

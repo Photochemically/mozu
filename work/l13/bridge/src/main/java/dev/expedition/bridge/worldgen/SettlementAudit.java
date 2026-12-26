@@ -14,23 +14,35 @@ final class SettlementAudit {
     synchronized void buffer(long chunk,int x,int z,String structure){
         put(buffer,chunk,new Buffer(ChunkPos.getX(chunk),ChunkPos.getZ(chunk),x,z,structure),256);
     }
-    record FarmerEvent(UUID id,long time,String event,int x,int y,int z){}
+    record FarmerEvent(UUID id,long time,String event,int x,int y,int z,String lastDamage,String actor){}
     // Diagnostic history only. Join can be cancelled, so record the first actual tick instead.
     private final Map<FarmSite,ArrayDeque<FarmerEvent>> farmers=new LinkedHashMap<>();
     synchronized void farmer(FarmSite site,UUID id,long tick,String event,net.minecraft.core.BlockPos pos){
+        farmer(site,id,tick,event,pos,null,null);
+    }
+    synchronized void farmer(FarmSite site,UUID id,long tick,String event,net.minecraft.core.BlockPos pos,String lastDamage,String actor){
         var rows=farmers.get(site);
         if(rows==null){
             rows=new ArrayDeque<>();
             put(farmers,site,rows,128);
         }
         if(rows.size()==8)rows.removeFirst();
-        rows.addLast(new FarmerEvent(id,tick,event,pos.getX(),pos.getY(),pos.getZ()));
+        rows.addLast(new FarmerEvent(id,tick,event,pos.getX(),pos.getY(),pos.getZ(),lastDamage,actor));
     }
     synchronized List<FarmerEvent> events(FarmSite site){
         var rows=farmers.get(site);
         return rows==null?List.of():List.copyOf(rows);
     }
-    record Protection(int trampling,int naturalHostiles){}
+    record Protection(int trampling,int naturalHostiles,int blockedTargets,int releasedTargets){
+        Protection(int crops,int spawns){this(crops,spawns,0,0);}
+    }
+    synchronized void target(FarmSite site,boolean released){
+        var old=prevented(site);
+        int blocked=old.blockedTargets(),cleared=old.releasedTargets();
+        if(released&&cleared<Integer.MAX_VALUE)cleared++;
+        if(!released&&blocked<Integer.MAX_VALUE)blocked++;
+        put(protection,site,new Protection(old.trampling(),old.naturalHostiles(),blocked,cleared),128);
+    }
     private final Map<FarmSite,Protection> protection=new LinkedHashMap<>();
     synchronized Protection prevented(FarmSite site){return protection.getOrDefault(site,new Protection(0,0));}
     synchronized void prevented(FarmSite site,boolean soil){
@@ -38,7 +50,7 @@ final class SettlementAudit {
         int crops=old.trampling(),spawns=old.naturalHostiles();
         if(soil&&crops<Integer.MAX_VALUE)crops++;
         if(!soil&&spawns<Integer.MAX_VALUE)spawns++;
-        put(protection,site,new Protection(crops,spawns),128);
+        put(protection,site,new Protection(crops,spawns,old.blockedTargets(),old.releasedTargets()),128);
     }
     private final Map<Long,Shift> farms=new LinkedHashMap<>();
     private final Map<Long,Protected> protectedChunks=new LinkedHashMap<>();

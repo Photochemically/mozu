@@ -100,3 +100,15 @@ test('signed seed and same-chunk replay are reproducible, with eight independent
     for(const p of sites)assert.ok((p>>4)>=2&&(p>>4)<=13&&(p&15)>=2&&(p&15)<=13);
   }
 });
+
+test('projected village union excludes protected pieces and keeps the full edge ring',()=>{
+  const {villageMask}=require('./settlement-replay.cjs');
+  assert.equal(villageMask([]).empty,true);
+  assert.equal(villageMask([[2,32,2,13,39,13]]).empty,true);
+  const boxes=[[-10,58,2,-3,61,8],[9,190,-4,12,195,2],[20,69,16,24,78,23]];
+  const mask=villageMask(boxes);
+  for(let x=2;x<=13;x++)for(let z=2;z<=13;z++){
+    const gap=Math.min(...boxes.map(([a,,c,d,,f])=>Math.max(a-x,c-z,x-d,z-f)));
+    assert.equal(mask.possible(x*16+z),gap>3&&gap<=12);
+  }
+});

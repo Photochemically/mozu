@@ -448,4 +448,31 @@ class SettlementTest {
             }
         }
     }
+
+    @Test void masksAreAnExactHorizontalPrefilterIncludingNegativeChunkEdges(){
+        var random=new Random(7732);
+        for(int i=0;i<128;i++){
+            var at=new ChunkPos(i-94,51-i);
+            int x=at.getMinBlockX(),z=at.getMinBlockZ();
+            var pieces=new ArrayList<BoundingBox>();
+            for(int j=0;j<i%15;j++){
+                int a=x-19+random.nextInt(49),b=z-19+random.nextInt(49);
+                pieces.add(new BoundingBox(a,64,b,a+random.nextInt(11),70,b+random.nextInt(10)));
+            }
+            var mask=new VillageMask(at,pieces);
+            boolean any=false;
+            for(int a=0;a<16;a++)for(int b=0;b<16;b++){
+                int px=x+a,pz=z+b;
+                boolean allowed=a>=2&&a<=13&&b>=2&&b<=13
+                        &&pieces.stream().anyMatch(box->box.intersects(px-12,pz-12,px+12,pz+12))
+                        &&pieces.stream().noneMatch(box->box.intersects(px-3,pz-3,px+3,pz+3));
+                assertEquals(allowed,mask.possible(px,pz));
+                any|=allowed;
+                if(a>=2&&a<=13&&b>=2&&b<=13)for(int y:new int[]{55,58,65,76,78})
+                    if(villageEdge(pieces,new BlockPos(px,y,pz)))assertTrue(allowed);
+            }
+            assertEquals(!any,mask.empty());
+            assertFalse(mask.possible(x-1,z+2));
+        }
+    }
 }

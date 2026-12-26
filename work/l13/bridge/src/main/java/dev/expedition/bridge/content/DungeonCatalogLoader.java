@@ -121,7 +121,7 @@ public final class DungeonCatalogLoader extends SimpleJsonResourceReloadListener
         if(candidate.fields())for(var e:candidate.entries())for(int tier:e.tiers()){
             var field=FieldGarrison.forMap(e.target(),tier);
             if(field==null)continue;
-            var config=field.config(e.target());
+            var config=field.current(e.target()).config(e.target());
             EncounterScale.validatePool(tier,config);
             validateBudgetEntities(config);
             validateBudgetMechanics(config,mechanics);
