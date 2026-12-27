@@ -1,9 +1,9 @@
-# 下一任务 · 收容所防下沉复查、生成性能和多人验收
+# 下一任务 · 凯拉生成性能、追击辅助和多人验收
 
-[B3 单人复测](PROGRESS.md#b3-recheck-20261227)已正常保存退出。隔离实例现装 151329b。保留 B3、旧七图、其他对照世界及旧失败门。旧塔、收容所的早期缺样保留，本轮两个读档已分别取齐四扇门两侧记录，无需为历史缺样重测。
+[收容所与七图复查](PROGRESS.md#field-close-20261227)已正常保存退出。隔离实例现装 d19dd48，已恢复原测试包。保留 B3、七图、其他对照世界和历史失败门。无需单独开游戏。
 
-1. [防下沉与生成优化](PROGRESS.md#pursuit-window-20261227)和[落点、楼梯及箱位复核](PROGRESS.md#landing-storage-20261227)已完成离线回归，隔离实例尚未更新。等用户安排再换桥接，优先用 B3 原四级收容所，不重建。先备好受保护样本和切创造撤离方式。沿 [Z229 梯井](work/l13/FIELD_EDITION.md#stairs)由 (193,63,229) 到 (214,72,229)，确认站稳，在触发眩晕前后导出。核对 `chillingImpact` 两个玩家计数同步增加，`impactWindow.lastVictim` 匹配两端同一玩家。同列站稳时看高度差、木板支撑和 `playerFooting` 的身体占位。若再次黑屏，立即撤离，记录两端方块、最后来源和实际高度。没有命中不签收。对照同编号普通僵尸的玩家目标、路线和真实位移，原版正常上楼不要求辅助接管。农夫旧档复工已通过，新农场完整过夜并入后续合测。
-2. 仅需性能对照时，在隔离副本做同种子、同工作量的五级荆棘塔与鸟舍首次生成。用 [v2 分段汇总](work/l13/WDA_RUNTIME_BATCH1.md#windowed-v2)检查超时后恢复、放置峰值、超 50 毫秒次数及鸟舍调色板计数，旧实例重进不能代替首建。[鸟舍](work/l13/AVIARY.md#acceptance)复用 B3 原门补连续梯井和防坠。凯拉、原矿井、铸造厂和祭坛另按下方清单集中安排。返回门日夜抽样已做，后续只补普通 DD 门、樱花门、低粒子和连续转场。
+1. 优先拆分凯拉规划（10.89 秒）和结构放置（单次峰值 1.75 秒）的耗时，定位最慢模板与区块。按[分段汇总](work/l13/WDA_RUNTIME_BATCH1.md#windowed-v2)分开看总耗时、队列和结构峰值。鸟舍筛选已减少，检查其余耗时。三图未触发同步回退，超时后恢复另验。追查幽匿感测体缺 selector 的来源，先对照原模板和落盘数据。
+2. [Z229 梯井](work/l13/FIELD_EDITION.md#stairs)已见受击站稳和普通僵尸上楼。复核中途丢目标、折返与 RANGE，保留正常原版寻路。下次只补持续停滞时的辅助启动、真实位移与窄路排队。出现暗画面时先核实身体占位和落脚再撤离。鸟舍补连续梯井和防坠。旧农夫复工已通过，新农场完整过夜并入后续合测。
 3. 有第二人时补[等候、占位和独立回程](work/l13/WDA_RUNTIME_BATCH1.md#landing-claims)，按 `journey-check.cjs --party` 分三次导出，另看实际站位与取消传送。下界边界、末地折跃门附近和生活空间断链只在可控隔离副本安排。正式分流另备干净隔离副本做[严格预检](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)，保持正式开关关闭。
 
 ## 下次低频复测
@@ -12,12 +12,12 @@
 2. 顺路看[门内外显示](work/l13/FOLLOW_UP.md#door-visuals)，聚焦连续转场、樱花门与普通 DD 门，已有四、五级单帧样本不重复。已通过的交易、双箱与展示框免重复。职业房报价留到模块化阶段。
 3. 需要验证生成时才开[新配对世界](work/l13/SETTLEMENTS.md#sampling)。区分结构生成和完整加载，检查出生区边缘浴场、换址农夫到岗及离场记录。顺路核对[在用田地与工作区](work/l13/VILLAGE_FARM.md#working-plot)的保护边界。聚落候补改为 80 个排位、28 次详查。按本版重做 layout.json，分开统计常规路线和定向取样，查聚落补选是否占用村道、楼顶或邻门间距。B3 两处定向野外候选均已移位落门。只在规则变化后重测确定性与不安全地形拒绝。旧区块不补门。
 
-4. 四、五级落位和跨层位移已抽查，优先排查上方平台问题。仅在新建逻辑变化时选新 `field_plague_asylum_4` 和 `field_thornborn_towers_5`，或在原定 512 测试世界把新 `kayra_5` 纳入同一轮。首进不战斗先导出，配对终态生成报告和单门快照，查[分区与点数](work/l13/FIELD_EDITION.md#density)。新门查两份报告中的版本 2，缺员查原怪、空位、规划和碰撞，勿以视野内人头替代。趁未开箱在完整楼板下和楼梯口各导出，按[跨层对照](work/l13/FIELD_EDITION.md#sight)核对同一只驻军的唤醒原因，楼板遮挡不应触发可见唤醒。追加[同一僵尸跨层追击](work/l13/FIELD_EDITION.md#stairs)观察。已有战斗目标、普通寻路停滞时，看导航请求、实际升降与现场通行。窄路观察[排队避让](work/l13/FIELD_EDITION.md#crowd)并对照导航接受与实际移动。多人可选，缺席不阻塞其他项目。旧凯拉不填版本、不补兵，重载后核对旧账。现有高度不足的世界不要原地改高。
+4. 仅在新建逻辑变化时补四、五级[驻军密度](work/l13/FIELD_EDITION.md#density)与[楼板遮挡](work/l13/FIELD_EDITION.md#sight)。首进配对终态报告与单门快照，查原怪、空位、规划和碰撞，按同一驻军核对唤醒原因。对照[窄路避让](work/l13/FIELD_EDITION.md#crowd)。旧凯拉不补兵，不改旧世界高度。
 5. 新村庄只在原定 A/B 抽样时看 `sealed`、`clipped`、`capped`、`extraTried` 与实际落门位置。先在常规探索结束时导出，看窗口 `calibration` 和会话 `census`，再另做定向抽样。关服后[只读核对](work/l13/SETTLEMENTS.md#census)实际门块、链接和排除项。修正后新农场从黄昏连续观察到次日，在原农夫附近保持区块加载。按[住宿与生产](work/l13/VILLAGE_FARM.md#overnight)核实本屋实际入睡、次日起床和新工作，旧交易不计入。记录同一居民的生命、多次到岗、追击及近战拦截、收割和当场补种的增量。存退后复核身份与计数，留意空田和余种。[次日行走引导](work/l13/VILLAGE_FARM.md#shift)和实际工作分别记录，重载不重发已用额度。对照组拦截应为零。追击未发生时标为未观察，不主动伤害农夫。
 
 ## 下一开发项
 
-1. [下轮合测](work/l13/SEVEN_FIELD.md#recheck)以新凯拉、原矿井和原铸造厂为主。查南瓜、击败登记、遮挡箱、弯轨、原泊位和前五箱出货。原存档已正常关服，六图账本一致，全部快照仍共用一次读档。集中保存并退到标题画面一次，再进同一世界核对读档编号、标记和高处区块。三船复用原门。正常关服后加 `--storage` 读实物，已核过的旧档箱位不再逐箱操作。择机补凯拉二级、18 处未确认箱位及同种子耗时，不重置旧门。
+1. [七图复查](work/l13/SEVEN_FIELD.md#recheck)已核对新凯拉最终击败和四只旧遮挡箱跨读档结算。先只读排查旧失败鸟舍的 PREPARED 行程，不释放、不追认旧凯拉。按需复用新凯拉和新鸟舍补首箱、南瓜与前五箱收益，三船补配对读档，矿井补弯轨与原泊位。关服后加 `--storage` 核对实物。择机补凯拉二级与 18 处未确认箱位。
 2. [储备图](work/l13/structure-review/RESERVE.md)的十个 WDA 起点均有可选实现。[祭坛合测](work/l13/PUMPKIN_SITE.md#acceptance)优先一扇 `pumpkin_4` 和两扇不同的 `pumpkin_5`。有第二位真人时复用其中一扇做[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)，保留触发前、入场后及队友重进三份单门快照。中断先导出核对，不强退或重建。与[黑暗塔](work/l13/DARK_SETTLEMENT.md#下轮低频合测)、[船队](work/l13/FLEET.md#acceptance)、[职业箱、整墓、驻军](work/l13/FIELD_EDITION.md#下轮低频合测)及[猎犬丘](work/l13/ACCEPTANCE_FIXTURES.md#hounds-v3)按需共用重载。先运行[整包检查](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)，不在七图世界开启正式分流。
 3. 后续合测用 [扩展对照门](work/l13/ACCEPTANCE_FIXTURES.md#sites-v1)抽测 `site_caravan_4`、`site_main_2` 和 `site_firewell_3`。预先核对分级包，首次进入、开完原箱、重载再开各导出一次，执行 [site-loot-check](work/l13/site-loot-check.cjs)。另看小丑有效强化数、展示框与机关、暗箱可达和三处 WDA 工作站认领与补货。按[分流对照](work/l13/EXTERNAL_STRUCTURES.md#同种子复现)用新建的同种子 `mozu_survival` 隔离副本复查[第二处楼顶线索](work/l12/README.md#skyline-test)。比较结构引用、实际屋面、选址结果及对应口袋的加载和战利品。旧区块保留原建筑与安全拒绝。避免用删除注册、跳过安全检查或强放门解决冲突。新生成布局可能变化，原坐标不保证仍有八层楼。
 4. [B4 分级和成长试验](work/l13/loot-budget/CLOSEOUT.md)另用新实例。外部首开验收只需分级包，成长保底另验。此次营地未启用对应数据包，隔离客户端预检缺钢织星线注册及贴图。下轮合测前按清单复核并准备，保留本次原箱对照。
@@ -65,7 +65,7 @@ B4 下次低频合测按[大型建筑回收步骤](work/l13/loot-budget/harvest/
 [B4 自动建筑合测](work/l13/loot-budget/buildings/REPORT.md#automatic)与 JEI 和新价格一起验。先在有结构的隔离世界运行 `/expedition test building auto survey village`，再探索新区块。用 `status`、`nearby` 找待开组，导出登记、首开、重载三阶段的全量快照。随后对不同新建筑用 `settle confirm village` 做实际结算，检查其他成员预留、重开不重复、证据不全不签发。同次按[分段、续办和小容器清单](work/l13/loot-budget/buildings/REPORT.md#segmented)核对一批暂停和重载，先用 `auto status`，再用 `auto resume confirm`。检查等待新区块时其他建筑正常登记、旧份额不变。人工漏斗和投掷器只验库存。城市、矿井车、下界与末地分批收样。当前不要求单独启动。
 
 1. [外部箱补价与缺项追踪](work/l13/loot-budget/exterior/REPORT.md#field-prices)随下一次合测。用新签发的村庄样本对照实际物品与报价，普通词缀盾牌合计 7.5 点，休眠之眼 2 点仍享受个人保护。核对新快照的 `unpriced`、`priceGaps` 与重载结果。旧箱 4 件未知不得回填，不得重新发奖。整栋转化与独立追加另取有来源凭据的自然样本。
-2. 同次检查 [JEI 列表、普通锻造、神化镶嵌及二次加载](work/integration/jei/REPORT.md#client-guard)。搜索可能较慢，记录实际体验与日志。现有隔离实例仍为 `f753ca6`，合测前更新，暂不单独开游戏。
+2. 同次检查 [JEI 列表、普通锻造、神化镶嵌及二次加载](work/integration/jei/REPORT.md#client-guard)。搜索可能较慢，记录实际体验与日志。合测前核对已安装桥接与目标版本，暂不单独开游戏。
 3. 有两名真人时按[菜单与搬运步骤](work/l13/loot-budget/delivery/OWNERSHIP.md#field)补换人开箱、提前关闭后另一人留窗、断开和重连。[`overflow pair`](work/l13/loot-budget/rescue/OVERFLOW.md#field) 仍使用临时背包，不能替代[真实本人领取](work/l13/loot-budget/rescue/REPORT.md#field)。有实际个人暂存再验他人拒领、本人限领、恢复与余额，另留专服重启和异常写入。其他处理器、双箱和自然建筑来源随对应样本验证。
 
 ## 指南、进度与其他待验项目
