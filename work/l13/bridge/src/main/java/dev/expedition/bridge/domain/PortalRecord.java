@@ -153,6 +153,30 @@ public final class PortalRecord {
         destination=null;machineOrigin=null;pumpkin=null;fieldTrace=null;residentTrace=null;exits.clear();internalLinks.clear();protectedBlocks.clear();
         generationAttempts=0;failure="";structureId="";phase=Phase.NEW;
     }
+    /** Keep this object identity (also referenced by live indices). Restore every
+     * field touched by either admin action if atomic journal replacement fails. */
+    public void reopen(RecoveryReview.Action action,TravelOperation.Checkpoint checkpoint) throws java.io.IOException {
+        var oldDestination=destination;
+        var oldOrigin=machineOrigin;
+        var oldPumpkin=pumpkin;
+        var oldField=fieldTrace;
+        var oldResidents=residentTrace;
+        var oldExits=new LinkedHashSet<>(exits);
+        var oldLinks=new LinkedHashMap<>(internalLinks);
+        var oldProtection=new LinkedHashSet<>(protectedBlocks);
+        int attempts=generationAttempts;
+        String reason=failure,structure=structureId;
+        if(action==RecoveryReview.Action.RETRY)adminRetry();
+        else if(action==RecoveryReview.Action.REASSIGN)adminReassign();
+        else throw new IllegalStateException("Cannot reopen a held portal");
+        try {checkpoint.save();}
+        catch(java.io.IOException|RuntimeException ex){
+            phase=Phase.FAILED;destination=oldDestination;machineOrigin=oldOrigin;pumpkin=oldPumpkin;
+            fieldTrace=oldField;residentTrace=oldResidents;generationAttempts=attempts;failure=reason;structureId=structure;
+            exits.addAll(oldExits);internalLinks.putAll(oldLinks);protectedBlocks.addAll(oldProtection);
+            throw ex;
+        }
+    }
     public PumpkinTrigger pumpkin(){return pumpkin;}
     public void bindPumpkin(PumpkinTrigger trigger) {
         if(!PumpkinTrigger.pilot(this) || pumpkin!=null || destination==null

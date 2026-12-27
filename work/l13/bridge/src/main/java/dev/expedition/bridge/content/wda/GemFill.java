@@ -63,6 +63,18 @@ public final class GemFill {
         return level.getDataStorage().computeIfAbsent(GemLedger::load,GemLedger::new,GemLedger.NAME);
     }
 
+    /** Never create an empty account book to authorize recovery. Treat unreadable data as unknown. */
+    public static boolean clearForRecovery(ServerLevel level,PortalRecord portal){
+        var dest=portal.destination();
+        if(level==null||dest==null||!dest.dimension().equals(level.dimension().location().toString()))return false;
+        var ledger=level.getDataStorage().get(GemLedger::load,GemLedger.NAME);
+        if(ledger!=null)return !ledger.conflictsWithRecovery(portal.id(),dest.nativePocketId());
+        var root=level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+        var file=net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(),root)
+                .resolve("data").resolve(GemLedger.NAME+".dat");
+        return java.nio.file.Files.notExists(file,java.nio.file.LinkOption.NOFOLLOW_LINKS);
+    }
+
     public static com.google.gson.JsonObject snapshot(net.minecraft.server.MinecraftServer server,PortalRecord portal) {
         var result=new com.google.gson.JsonObject();
         if(portal.destination()==null || !TechSupplies.DIMENSION.equals(portal.destination().dimension())

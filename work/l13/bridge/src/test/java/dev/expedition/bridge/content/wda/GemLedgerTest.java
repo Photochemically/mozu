@@ -51,6 +51,15 @@ class GemLedgerTest {
         return a;
     }
 
+    @Test void accountByIdOrByPocketPreventsRecovery() throws Exception {
+        var ledger=new GemLedger();
+        assertFalse(ledger.conflictsWithRecovery(ID,18));
+        issue(ledger,stage(3),1);
+        var loaded=GemLedger.load(round(ledger.save(new CompoundTag())));
+        assertTrue(loaded.conflictsWithRecovery(UUID.randomUUID(),18));
+        assertTrue(loaded.conflictsWithRecovery(ID,20));
+        assertFalse(loaded.conflictsWithRecovery(UUID.randomUUID(),20));
+    }
     @Test void optInStrictConfigAndPriorPilotsStayDistinct() throws IOException {
         var json=JsonParser.parseString(Files.readString(Path.of("../loot-budget/first-open/pilot-pack/data/expedition_bridge/expedition_tech/gems.json"))).getAsJsonObject();
         assertEquals(RULES,GemBudget.read(json));

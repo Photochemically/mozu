@@ -69,7 +69,7 @@ public final class WdaBuildReport {
     private JsonObject queueSummary() {
         var q=new JsonObject();
         if(!phases.isEmpty()) {
-            q.addProperty("scheduler","windowed-v3");
+            q.addProperty("scheduler","windowed-v4");
             var detail=new JsonObject();
             phases.forEach((name,p)->{
                 var row=new JsonObject();
@@ -140,6 +140,10 @@ public final class WdaBuildReport {
         plan.addProperty("graphMs",graph/1e6);
         plan.addProperty("inspectMs",after/1e6);
         identity.add("planningWork",plan);
+    }
+    public void nativeSlices(long pauses,long maxNanos){
+        identity.addProperty("placementPauses",pauses);
+        identity.addProperty("peakPlacementSliceMs",maxNanos/1e6);
     }
     public void placementProfile(long count,long first,long total,long peak,long ordinal){
         var row=new JsonObject();

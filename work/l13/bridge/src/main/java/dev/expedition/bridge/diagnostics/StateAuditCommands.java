@@ -6,7 +6,11 @@ import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.content.OrphanPocketScanner;
 import dev.expedition.bridge.content.wda.WdaBuildQueue;
 import dev.expedition.bridge.domain.PortalRecord;
-import dev.expedition.bridge.portal.ManagedEntranceTarget;
+import dev.expedition.bridge.portal.EntranceInspection;
+import dev.expedition.bridge.portal.FirstVisitService;
+import dev.expedition.bridge.portal.GoldPortalService;
+import dev.expedition.bridge.domain.RecoveryReview;
+import dev.expedition.bridge.content.wda.GemFill;
 import dev.expedition.bridge.portal.PumpkinRecovery;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
 import dev.expedition.bridge.storage.PortalCheckpoint;
@@ -22,7 +26,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
-import org.dimdev.dimdoors.block.entity.EntranceRiftBlockEntity;
+import net.minecraft.server.MinecraftServer;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -80,47 +84,60 @@ public final class StateAuditCommands {
             source.sendFailure(Component.literal("对账失败："+error.getMessage()));return 0;
         }
     }
+    private static RecoveryReview recoveryCheck(MinecraftServer server,ExpeditionSavedData data,PortalRecord portal){
+        var review=RecoveryReview.inspect(portal,data.travel(),data.records());
+        if(review.action()==RecoveryReview.Action.HOLD)throw new IllegalStateException(review.reason());
+        if(data.get(portal.id())!=portal||data.at(portal.entrance())!=portal
+                ||WdaBuildQueue.INSTANCE.busy(server)||FirstVisitService.INSTANCE.busy(server))
+            throw new IllegalStateException("生成队列忙或实例归属变化");
+        var site=portal.entrance();
+        var source=server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(site.dimension())));
+        var entry=EntranceInspection.inspect(source,portal).state();
+        if(entry!=EntranceInspection.State.INTACT)throw new IllegalStateException("无法确认完整原门，请加载并核对入口 "+entry);
+        if(review.action()==RecoveryReview.Action.REASSIGN){
+            var pocket=server.getLevel(org.dimdev.dimdoors.world.ModDimensions.DUNGEON);
+            if(!GoldPortalService.nativeIdentityMatches(server,portal))
+                throw new IllegalStateException("原生预留的身份或边界不符");
+            if(server.getPlayerList().getPlayers().stream().anyMatch(player->GoldPortalService.inside(portal,player)))
+                throw new IllegalStateException("旧空间里还有玩家");
+            if(!GemFill.clearForRecovery(pocket,portal))throw new IllegalStateException("已有整栋收益账户或账本无法核实");
+        }
+        return review;
+    }
+    private final Set<MinecraftServer> recovering=Collections.newSetFromMap(new IdentityHashMap<>());
     /** Admin recovery for failed exploration instances. Never deletes old spaces or resets visits/rewards. */
     private int recover(CommandSourceStack source,UUID id,Boolean retry) {
         var server=source.getServer();
         try {
             var data=ExpeditionSavedData.get(server);var portal=data.get(id);
             if(portal==null)throw new IllegalArgumentException("没有这个探索实例："+id);
-            if(retry==null) {
-                var plan=portal.phase()!=PortalRecord.Phase.FAILED?"无需恢复"
-                        :portal.destination()==null?(portal.generationAttempts()==PortalRecord.MAX_GENERATION_ATTEMPTS?"可用 retry：已达到分配前重试上限":"未能确认分配状态，继续隔离")
-                        :"可用 reassign：旧空间保留，下次进入使用新的独立预留";
+            if(retry==null){
+                String status;
+                try {
+                    var review=recoveryCheck(server,data,portal);
+                    status="核对通过，可用 "+review.action().name().toLowerCase(Locale.ROOT)+"，保留未落地行程 "+review.held()+" 笔";
+                } catch(IllegalStateException blocked){status="不执行恢复。"+blocked.getMessage();}
+                var note=status;
                 source.sendSuccess(()->Component.literal("实例 "+id+" 状态="+portal.phase()+" 尝试="+portal.generationAttempts()+"/"
-                        +PortalRecord.MAX_GENERATION_ATTEMPTS+" 原因="+portal.failure()+"。建议："+plan),false);
+                        +PortalRecord.MAX_GENERATION_ATTEMPTS+" 原因="+portal.failure()+"。"+note),false);
                 return 1;
             }
-            if(WdaBuildQueue.INSTANCE.busy(server))throw new IllegalStateException("另一处空间正在生成，稍后再操作");
-            if(retry) {
-                portal.adminRetry();
-                data.setDirty();PortalCheckpoint.write(server,data);
-                source.sendSuccess(()->Component.literal("已允许重试。内容、种子与旅程记录保留；玩家再次进门将重新尝试生成。"),false);
+            if(!recovering.add(server))throw new IllegalStateException("正在处理恢复");
+            try {
+                var review=recoveryCheck(server,data,portal);
+                if(review.action()!=(retry?RecoveryReview.Action.RETRY:RecoveryReview.Action.REASSIGN))
+                    throw new IllegalStateException("恢复方式不符，请重新查看核对结果");
+                if(!retry){
+                    var old=portal.destination();
+                    if(!server.saveEverything(true,true,true))throw new IOException("未能保存旧口袋预留，继续隔离");
+                    if(!review.equals(recoveryCheck(server,data,portal))||portal.destination()!=old)
+                        throw new IllegalStateException("保存期间实例发生变化");
+                }
+                portal.reopen(review.action(),()->PortalCheckpoint.write(server,data));
+                source.sendSuccess(()->Component.literal("已允许再次生成。保留原内容、种子和 "+review.held()
+                        +" 笔未落地行程。不会删除旧空间。"),false);
                 return 1;
-            }
-            // Reassign keeps the old space untouched but requires the physical entrance to still be managed.
-            var e=portal.entrance();
-            var level=server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(e.dimension())));
-            if(level==null)throw new IllegalStateException("入口维度未加载，无法核对入口状态");
-            var chunk=level.getChunkSource().getChunkNow(e.x()>>4,e.z()>>4);
-            if(chunk==null)throw new IllegalStateException("入口区块未加载，无法核对入口状态；请先加载该区域");
-            var blockEntity=level.getBlockEntity(new BlockPos(e.x(),e.y(),e.z()));
-            if(!(blockEntity instanceof EntranceRiftBlockEntity rift)
-                    || !(rift.getDestination() instanceof ManagedEntranceTarget target) || !target.portalId().equals(portal.id()))
-                throw new IllegalStateException("入口已不再是受管探索门，拒绝重新指派");
-            if(portal.phase()!=PortalRecord.Phase.FAILED || portal.destination()==null
-                    || !dev.expedition.bridge.portal.GoldPortalService.nativeIdentityMatches(server,portal))
-                throw new IllegalStateException("无法确认旧口袋预留，继续隔离");
-            // Persist the native allocation before dropping the old destination from the bridge journal.
-            if(!server.saveEverything(true,true,true))
-                throw new IOException("未能保存旧口袋预留，继续隔离");
-            portal.adminReassign();
-            data.setDirty();PortalCheckpoint.write(server,data);
-            source.sendSuccess(()->Component.literal("已重新指派。旧空间保留不删除；内容、种子、旅程与奖励记录保留；玩家下次进入将使用新的独立预留。"),false);
-            return 1;
+            } finally {recovering.remove(server);}
         } catch(Exception error) {
             ExpeditionBridge.LOGGER.error("Cannot recover exploration instance {}",id,error);
             source.sendFailure(Component.literal("恢复失败："+error.getMessage()));return 0;

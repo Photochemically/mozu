@@ -401,6 +401,9 @@ final class GemLedger extends SavedData {
         return e!=null && !e.used && e.table.equals(site.table()) && e.seed==seed;
     }
 
+    boolean conflictsWithRecovery(UUID portal,int pocket){
+        return accounts.containsKey(portal)||accounts.values().stream().anyMatch(a->a.pocket==pocket);
+    }
     int available(UUID owner){var a=accounts.get(owner);return a==null?0:a.remaining();}
 
     Receipt open(PortalRecord portal,Site site,long seed,UUID marker,int price) {

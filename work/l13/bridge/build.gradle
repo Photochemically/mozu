@@ -33,6 +33,13 @@ tasks.withType(JavaCompile).configureEach {
 }
 // Reuse the exact records exported by the command, without booting a game.
 def cityDir = layout.buildDirectory.dir('tmp/l12City')
+// Optional offline rehearsal runs only on the explicit, closed test world.
+tasks.register('reviewFailedGates', JavaExec) {
+    dependsOn testClasses
+    mainClass = 'dev.expedition.bridge.content.wda.FailedGateRehearsal'
+    classpath = sourceSets.test.runtimeClasspath
+}
+
 tasks.register('exportL12City', JavaExec) {
     dependsOn testClasses
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }

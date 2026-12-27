@@ -43,11 +43,15 @@ test('material profiles live outside bridge resources and must include exactly t
 });
 test('placement is acknowledged first, post-route sources are validated before a single publish',()=>{
   const region=wda('IslandPlacementRegion');
-  order(region,'!ensureCanWrite(pos)||!target.setBlock(pos,state,flags,recursion))returnfalse;',
+  order(region,'if(!ensureCanWrite(pos))returnfalse;',
+    'if(!TemplateDecor.place(target,pos,decor,()->target.setBlock(pos,decor,flags,recursion)))returnfalse;',
+    'elseif(!target.setBlock(pos,state,flags,recursion))returnfalse;',
     'supplies.materials.wrote(pos,state.getBlock())','!target.addFreshEntity(entity))returnfalse;',
     'supplies.materials.accepted(entity)','!target.addFreshEntity(part))throw','supplies.materials.accepted(part)');
   const job=wda('WdaBuildJob');
-  order(job,'region.observeContainers(supplies,lootRepair)','plan.start().placeInChunk(',
+  order(wda('NativeChunk'),'if(current!=loaded)throw','cursor.run(','keep.prefix(','piece.postProcess(','getStructure().afterPlace(');
+  order(job,'region.observeContainers(supplies,lootRepair)','nativeChunk=newNativeChunk(','plan.start().placeInChunk(',
+    'if(!nativeChunk.advance(','pauses++;return;','nativeChunk=null;',
     'supplies.observe(placementChunk)','indexedChunks<structureChunks()','lootRepair.index(chunk,portal.id())',
     'supplies.index(chunk)','if(!advance())','supplies.prepareMaterials()','!supplies.materials.step(world,maxBlocks,started,budgetNanos))return;',
     'supplies.finish(world)','fluidTicks.beginRelease()');

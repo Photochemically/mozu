@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-27",
+  "base": "14b8b276e12ebf82b7d4b21b44e6fc30f9883791",
+  "scope": "windowed-v4 and guarded admin recovery",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "productionSwitchesChanged": false,
+  "runtimeVerified": false,
+  "java": {
+    "jdk": 17,
+    "offline": true,
+    "tasks": [
+      "verifyCageMixins",
+      "reviewFailedGates",
+      "test",
+      "build"
+    ],
+    "classes": 318,
+    "tests": 2003,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": [
+      "named",
+      "SRG"
+    ],
+    "limits": "Isolated fixtures warn on unrelated missing classes"
+  },
+  "node": {
+    "files": [
+      "loot-budget/materials/materials.test.cjs",
+      "foundry-check.test.cjs",
+      "sky-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "build-review.test.cjs",
+      "seven-save-check.test.cjs",
+      "journey-check.test.cjs",
+      "field-check.test.cjs",
+      "kayra-check.test.cjs",
+      "summarize-wda-builds.test.cjs"
+    ],
+    "passed": 105,
+    "failed": 0,
+    "skipped": 0
+  },
+  "originalFileModel": {
+    "calls": 192,
+    "dry": 544919,
+    "tail": 691314,
+    "maxTail": 18268,
+    "splitChunks": 78,
+    "scope": "Kayra raw order only, not a runtime timing or a guaranteed split"
+  },
+  "readOnlyRehearsal": {
+    "journalCandidates": 1,
+    "retainedDraws": 1,
+    "heldGates": 0,
+    "checkpointRollback": true,
+    "copyReadback": "NEW",
+    "liveEntranceOccupancyAndRegistryVerified": false
+  },
+  "jar": {
+    "file": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 3696747,
+    "sha256": "c43fdb6fcbab51013344233239ac3c6497ef154d32f424d361899e4fbce664ed"
+  }
+}

@@ -113,6 +113,11 @@ public final class WdaStructurePlanner {
         var world=server.overworld();var target=server.getLevel(ModDimensions.DUNGEON);
         if(target==null)throw new IllegalStateException("Dungeon dimension unavailable");
         if(keep){
+            // The original single-element pool names the empty list. Do not bypass
+            // any data-pack override while splitting off ordinary dry blocks.
+            if(!server.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST)
+                    .getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.PROCESSOR_LIST,ResourceLocation.parse("minecraft:empty")))
+                    .list().isEmpty())throw new IllegalArgumentException("Modified keep processors");
             KayraSite.height(target.getHeight());
             KayraLayout.validate(server.getResourceManager());
         }

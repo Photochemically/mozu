@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {survey,output}=require('./kayra-map.cjs'),{check}=require('./kayra-check.cjs');
-const {data:manifest,routes,fluids,component,nearby,unconfirmed,scratch}=survey(),res=path.dirname(output);
+const {data:manifest,routes,fluids,component,nearby,unconfirmed,scratch,rawOrder}=survey(),res=path.dirname(output);
 test('pinned native pools, compatible joints, double chests and occupied fixtures',()=>{
   assert.deepEqual(manifest,require(output));
   assert.equal(Object.keys(manifest.pins).length,19);
@@ -13,6 +13,12 @@ test('pinned native pools, compatible joints, double chests and occupied fixture
   assert.equal(manifest.stock.bookshelf.count,9068);
   assert.deepEqual(fluids,{water:6740,lava:212,bubble_column:412,waterlogged:68});
 });
+test('raw file replay retains the complete tail after every dry prefix',()=>{
+  assert.deepEqual(rawOrder,{calls:192,dry:544919,tail:691314,maxTail:18268,splitChunks:78});
+  assert.equal(rawOrder.tail+rawOrder.dry,scratch.after);
+  assert.ok(rawOrder.dry<=rawOrder.calls*3072&&rawOrder.dry>=rawOrder.calls*1024);
+});
+
 test('real keep palette clips scratch capacity and pins the obsolete vibration',()=>{
   assert.equal(scratch.visits,144);
   assert.equal(scratch.before,1236233*144);

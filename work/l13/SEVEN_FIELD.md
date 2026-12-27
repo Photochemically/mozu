@@ -57,6 +57,8 @@
 
 只读复核旧门，分配后第 60 个区块中断，已有目的地，无到达标记、无实际落点，来访者为 DISCONNECTED。进入行程 PREPARED 已锁定 DESTINATION，既未证实玩家落入该空间，也不能作为废弃预留释放。新检查器在行程账本一致时将这种失败门的进入记录计入 travelBreakdown.heldBeforeArrival。本档为 1，otherPending 为 0，landed 为 0（后者包含在 otherPending 中）。pendingTravel 仍为 1，仍返回 2。保留原门、预留和行程，禁止据此直接删档、清账或重抽。后续恢复只在独立副本按[失败门流程](FAILED_GATE_RECOVERY.md)核对。
 
+2026-12-27 [只读恢复演练](FAILED_GATE_RECOVERY.md#safe-reopen)加载七图实际账本。旧鸟舍未匹配收益账户，模拟保存失败后门状态与原账一致。重新指派仅发生在内存副本，读回后为 NEW、无目的地，原行程保留。旧世界仍为 FAILED。
+
 <a id="recheck"></a>
 ## 下轮低频复查
 

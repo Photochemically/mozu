@@ -25,6 +25,18 @@ final class CageWeave {
     static void verify(IClassBytecodeProvider provider,IMixinTransformer tx,MixinEnvironment env,boolean named)
             throws Exception {
         verifyCitySpawnHooks(provider,tx,env,named);
+        // NativeChunk deliberately mirrors just this traversal. Fail the compatibility
+        // check if a Forge update changes the order or introduces a second callback.
+        var vanilla=provider.getClassNode("net.minecraft.world.level.levelgen.structure.StructureStart",false);
+        var loop=vanilla.methods.stream().filter(m->m.name.equals(named?"placeInChunk":"m_226850_")).findFirst().orElseThrow();
+        var nativeOrder=new ArrayList<String>();
+        for(var step:loop.instructions)if(step instanceof MethodInsnNode method){
+            if(method.owner.endsWith("/StructurePiece")&&method.name.equals(named?"postProcess":"m_213694_"))nativeOrder.add("piece");
+            if(method.owner.endsWith("/Structure")&&method.name.equals(named?"afterPlace":"m_214110_"))nativeOrder.add("finish");
+            if(method.owner.endsWith("/BoundingBox")&&method.desc.endsWith("/BoundingBox;)Z"))nativeOrder.add("clip");
+        }
+        if(!nativeOrder.equals(List.of("clip","piece","finish")))throw new AssertionError("Native traversal changed "+nativeOrder);
+        System.out.println("Ordered native chunk traversal verified "+(named?"named":"SRG"));
         String template="net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate";
         var target=provider.getClassNode(template,false);
         if(!tx.transformClass(env,template,target))throw new AssertionError("Missing keep weave");

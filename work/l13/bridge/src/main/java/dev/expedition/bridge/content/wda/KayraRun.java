@@ -20,6 +20,7 @@ final class KayraRun {
     final KayraLayout layout;
     final KayraSlices slices;
     private final ServerLevel world;
+    private final net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template;
     private final PortalRecord portal;
     private final int tier;
     private final InteriorBlockProbe probe;
@@ -40,7 +41,7 @@ final class KayraRun {
         this.layout=layout;this.world=world;this.portal=portal;
         tier=portal.effectiveTier();probe=new InteriorBlockProbe(world);
         slices=new KayraSlices(layout.fixtures,tier);
-        var template=world.getServer().getStructureManager().get(ResourceLocation.parse(KayraLayout.MAIN)).orElseThrow();
+        template=world.getServer().getStructureManager().get(ResourceLocation.parse(KayraLayout.MAIN)).orElseThrow();
         slices.bind(layout.base,layout.rotation,((KayraSlices.Source)template).expedition$keepPalette());
         for(var e:KayraLayout.DATA.getAsJsonObject("stock").entrySet()){
             var name=e.getKey();
@@ -156,6 +157,18 @@ final class KayraRun {
     List<PortalRecord.Site> sites(){
         return layout.doors.stream().map(p->new PortalRecord.Site(world.dimension().location().toString(),
                 p.getX(),p.getY(),p.getZ())).toList();
+    }
+    boolean prefix(IslandPlacementRegion region,net.minecraft.world.level.levelgen.structure.BoundingBox clip,
+                   BlockPos pivot,net.minecraft.util.RandomSource random,net.minecraft.world.level.ChunkPos chunk){
+        if(world.getServer().getStructureManager().get(ResourceLocation.parse(KayraLayout.MAIN)).orElseThrow()!=template)
+            throw new IllegalStateException("Keep changed during placement");
+        return slices.prefix(chunk.toLong(),()->{
+            // A single fixed palette, no block entities, fluids or jigsaw/structure
+            // markers in this prefix. Keep the ordinary piece call for the entire tail.
+            var settings=new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                    .setBoundingBox(clip).setRotation(layout.rotation).setKnownShape(true).setIgnoreEntities(true);
+            return template.placeInWorld(region,layout.base,pivot,settings,random,18);
+        });
     }
     void report(WdaBuildReport report){
         if(phase!=3)throw new IllegalStateException("Unverified keep");

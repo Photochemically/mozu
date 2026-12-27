@@ -69,6 +69,13 @@ class TransitHooksTest {
         ordered(calls("content/wda/CrateAccess","unpack"),"marker","pending","requireAccess","unpackLootTable");
         ordered(calls("content/wda/TechSupplyPilot","requireAccess"),"releaseSession","require");
     }
+    @Test void reassignRechecksAfterNativeSaveAndCommitsInsideRollbackBoundary() throws Exception {
+        String c="diagnostics/StateAuditCommands";
+        ordered(calls(c,"recover"),"recoveryCheck","saveEverything","recoveryCheck","reopen");
+        ordered(calls(c,"recoveryCheck"),"inspect","busy","inspect","nativeIdentityMatches","clearForRecovery");
+        ordered(calls("content/wda/WdaBuildJob","step"),"ready","getChunk","advance","observe","close");
+        ordered(calls("content/wda/KayraRun","prefix"),"getStructureManager","get","prefix");
+    }
     @Test void keepReadPrecedesReservationAndCannotAllocateOnWorkerOrStop() throws Exception {
         String queue="content/wda/WdaBuildQueue";
         ordered(calls(queue,"enqueue"),"validateBeforeAllocation","preparationStarted","write","validate","bodyTemplates","submit","put");

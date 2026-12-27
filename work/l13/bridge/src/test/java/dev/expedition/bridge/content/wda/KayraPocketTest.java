@@ -132,6 +132,19 @@ class KayraPocketTest {
             assertThrows(IllegalStateException.class,()->slices.take(ORIGIN,turn,source,first));
             var rest=expected.get(ChunkPos.asLong(ORIGIN.getX()>>4,ORIGIN.getZ()>>4));
             rest.addAll(Collections.nCopies(source.size()-all.size(),all.get(0)));
+            long big=ChunkPos.asLong(ORIGIN.getX()>>4,ORIGIN.getZ()>>4);
+            assertThrows(IllegalStateException.class,()->slices.prefix(big,b->true,()->true));
+            for(int n=0;n<2;n++){
+                var prefix=List.copyOf(rest.subList(0,3072));
+                assertTrue(slices.prefix(big,b->true,()->{
+                    assertThrows(IllegalStateException.class,()->slices.take(ORIGIN,turn,padded,big+1));
+                    assertEquals(prefix,slices.take(ORIGIN,turn,padded,big));
+                    assertThrows(IllegalStateException.class,()->slices.take(ORIGIN,turn,padded,big));
+                    return true;
+                }));
+                rest.subList(0,3072).clear();
+            }
+            assertFalse(slices.prefix(big,b->false,()->fail("wet block passed")));
             expected.forEach((key,v)->assertEquals(v,slices.take(ORIGIN,turn,padded,key)));
             assertThrows(IllegalStateException.class,()->slices.take(ORIGIN,turn,padded,expected.firstKey()));
             assertEquals(expected.size(),slices.verify());

@@ -17,6 +17,67 @@ class FailedGateRecoveryTest {
     }
     private PortalRecord fresh() { return new PortalRecord(UUID.randomUUID(),PortalKind.EXPLORATION,3,ENTRANCE,42); }
 
+    private PortalRecord partial(){
+        var r=fresh();
+        r.selectContent(new DungeonCatalog.Choice(3,camp()));
+        r.reserve(camp().target(),DEST);r.generationStarted();
+        r.installProtectedBlocks(List.of(DEST.arrival()));
+        r.registerExit(new PortalRecord.Site(DEST.dimension(),201,11,110));
+        r.quarantine("partial");
+        return r;
+    }
+    private TravelOperation hold(PortalRecord r,TravelLedger ledger) throws Exception {
+        var op=ledger.begin(UUID.randomUUID(),r.id(),TravelRoute.EXPLORATION_ENTER,ENTRANCE,ENTRANCE,()->9999);
+        op.checkpointEntry(r,()->{});
+        r.visits().disconnected(op.player());
+        return op;
+    }
+    @Test void failedReassignmentRollsBackAndTwoDrawsSurviveRetry() throws Exception {
+        var r=partial();var ledger=new TravelLedger();
+        var a=hold(r,ledger);var b=hold(r,ledger);
+        var plan=RecoveryReview.inspect(r,ledger,List.of(r));
+        assertEquals(RecoveryReview.Action.REASSIGN,plan.action());
+        assertEquals(2,plan.held());
+        var exits=r.exits();var protectedSites=r.protectedBlocks();
+        assertThrows(java.io.IOException.class,()->r.reopen(plan.action(),()->{
+            assertNull(r.destination());throw new java.io.IOException("unwritable");
+        }));
+        assertEquals(DEST,r.destination());assertEquals("partial",r.failure());
+        assertEquals(PortalRecord.Phase.FAILED,r.phase());assertEquals(exits,r.exits());assertEquals(protectedSites,r.protectedBlocks());
+        r.reopen(plan.action(),()->{});
+        for(var op:List.of(a,b))assertSame(op,ledger.begin(op.player(),r.id(),op.route(),ENTRANCE,ENTRANCE,()->fail("reroll")));
+        assertEquals(PortalRecord.Phase.NEW,r.phase());
+        assertEquals(RecoveryReview.Action.HOLD,RecoveryReview.inspect(r,ledger,List.of(r)).action());
+    }
+    @Test void unsafeVisitorsAndLandingIntentBlockReassignment() throws Exception {
+        var r=partial();var ledger=new TravelLedger();
+        var op=hold(r,ledger);
+        assertEquals(RecoveryReview.Action.HOLD,RecoveryReview.inspect(r,new TravelLedger(),List.of(r)).action());
+        assertTrue(ledger.acquire(op.player(),op));
+        assertEquals(RecoveryReview.Action.HOLD,RecoveryReview.inspect(r,ledger,List.of(r)).action());
+        ledger.release(op);
+        op.bindLanding(new PortalRecord.Site("dimdoors:dungeon_pockets",111,11,111));
+        assertEquals(RecoveryReview.Action.HOLD,RecoveryReview.inspect(r,ledger,List.of(r)).action());
+        op.landed(9);
+        assertEquals(RecoveryReview.Action.HOLD,RecoveryReview.inspect(r,ledger,List.of(r)).action());
+    }
+    @Test void foreignClaimsAndCompletedVisitsAreNeverRegenerated(){
+        var r=partial();var ledger=new TravelLedger();
+        assertEquals(RecoveryReview.Action.HOLD,RecoveryReview.inspect(r,ledger,List.of(r,partial())).action());
+        var player=UUID.randomUUID();r.visits().entered(player);r.visits().confirmedSafeExit(player);
+        assertEquals(RecoveryReview.Action.HOLD,RecoveryReview.inspect(r,ledger,List.of(r)).action());
+    }
+    @Test void noRetryWithAmbiguousAllocationOrUnwritableJournal(){
+        var r=fresh();var ledger=new TravelLedger();
+        for(int i=0;i<3;i++)r.retryableFailure("preflight");
+        var plan=RecoveryReview.inspect(r,ledger,List.of(r));
+        assertEquals(RecoveryReview.Action.RETRY,plan.action());
+        assertThrows(IllegalStateException.class,()->r.reopen(plan.action(),()->{throw new IllegalStateException();}));
+        assertEquals(3,r.generationAttempts());assertEquals("preflight",r.failure());
+        var unknown=fresh();unknown.preparationStarted(camp().target());unknown.recoverInterruptedGeneration();
+        assertEquals(RecoveryReview.Action.HOLD,RecoveryReview.inspect(unknown,ledger,List.of(unknown)).action());
+    }
+
     @Test void preAllocationFailureRetriesKeepPinnedContentAndSeed() {
         var r=fresh();var spec=camp();r.selectContent(new DungeonCatalog.Choice(3,spec));
         r.preparationStarted(spec.target());

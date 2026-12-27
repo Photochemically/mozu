@@ -37,6 +37,8 @@ public final class KayraSlices {
     }
     boolean ready(){return source!=null&&indexed==source.size();}
     void describe(com.google.gson.JsonObject view){
+        view.addProperty("dryPrefixes",prefixes);
+        view.addProperty("dryBlocks",prefixBlocks);
         view.addProperty("indexBatches",batches);
         view.addProperty("indexMilliseconds",nanos/1e6);
         view.addProperty("indexPeakMilliseconds",peak/1e6);
@@ -76,7 +78,42 @@ public final class KayraSlices {
     private final Set<Long> consumed=new HashSet<>();
     private BlockPos base;
     private Rotation rotation;
-    private int supplied;
+    private int supplied,prefixes,prefixBlocks;
+    private List<StructureBlockInfo> partial;
+    private long partialKey;
+    private boolean claimed;
+    static int dryRun(int remaining,java.util.function.IntPredicate dry){
+        if(remaining<=4096)return 0;
+        int n=0;
+        while(n<3072&&dry.test(n))n++;
+        return n<1024?0:n;
+    }
+    boolean prefix(long key,java.util.function.BooleanSupplier place){
+        return prefix(key,block->{
+            var state=block.state();
+            return block.nbt()==null&&!state.hasBlockEntity()&&state.getFluidState().isEmpty()
+                    &&!(state.getBlock() instanceof LiquidBlockContainer)
+                    &&!state.is(Blocks.JIGSAW)&&!state.is(Blocks.STRUCTURE_BLOCK)&&!state.is(Blocks.STRUCTURE_VOID);
+        },place);
+    }
+    boolean prefix(long key,java.util.function.Predicate<StructureBlockInfo> dry,java.util.function.BooleanSupplier place){
+        if(!ready()||partial!=null||consumed.contains(key))throw new IllegalStateException("Invalid keep prefix");
+        var part=buckets.get(key);
+        if(part==null)return false;
+        int size=dryRun(part.size(),i->dry.test(part.get(i)));
+        if(size==0)return false;
+        partialKey=key;
+        partial=part.subList(0,size);
+        claimed=false;
+        try {
+            if(!place.getAsBoolean()||!claimed)throw new IllegalStateException("Native keep prefix was not consumed");
+            buckets.put(key,part.subList(size,part.size()));
+            supplied+=size;
+            prefixBlocks+=size;
+            prefixes++;
+            return true;
+        } finally { partial=null; }
+    }
     private final Map<BlockPos,KayraLayout.Payload> payloads;
     private final Set<BlockPos> inspected=new HashSet<>();
     private final int tier;
@@ -115,6 +152,12 @@ public final class KayraSlices {
     }
     List<StructureBlockInfo> take(BlockPos origin,Rotation turn,List<StructureBlockInfo> blocks,long chunk){
         if(!ready()||source!=blocks)throw new IllegalStateException("Unprepared or replaced keep palette");
+        if(partial!=null){
+            if(claimed||chunk!=partialKey||!origin.equals(base)||rotation!=turn)
+                throw new IllegalStateException("Misrouted or duplicate keep prefix");
+            claimed=true;
+            return partial;
+        }
         if(!origin.equals(base)||rotation!=turn||!consumed.add(chunk))
             throw new IllegalStateException("Unexpected repeat or relocated keep slice");
         var part=buckets.remove(chunk);

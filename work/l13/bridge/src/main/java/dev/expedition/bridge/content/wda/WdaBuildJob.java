@@ -29,7 +29,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.Comparator;
 
-/** Cooperative server-thread job. A native template/chunk call is indivisible, so the time budget is a soft limit. */
+/** Cooperative server-thread job. Native piece calls have soft deadlines. */
 final class WdaBuildJob {
     enum Stage { ISLAND, WATER, STRUCTURE, BOARDING, INTERIOR_SITES, DIVE_SITES, PERIMETER_ROUTE, PLAGUE_CONTENT, INDEX, FLUID_RELEASE, CONTENT_READY }
     final PortalRecord portal;
@@ -39,7 +39,8 @@ final class WdaBuildJob {
     private static final TicketType<ChunkPos> TERRAIN_TICKET = TicketType.create(
             "expedition_bridge_terrain", Comparator.comparingLong((ChunkPos p)->p.toLong()), TerrainChunkWindow.TICKET_TIMEOUT);
     private final TerrainChunkWindow terrain,basin,placement,references;
-    private long firstPlacement,totalPlacement,peakPlacement,peakOrdinal;
+    private long firstPlacement,totalPlacement,peakPlacement,peakOrdinal,chunkWork,peakSlice,pauses;
+    private NativeChunk nativeChunk;
     private final IslandCursor island;
     private final IslandCursor water;
     private final ConstructionFluidBuffer fluidTicks;
@@ -228,6 +229,7 @@ final class WdaBuildJob {
         report.chunkWindow("WATER",basin.requests(),basin.waitTicks(),basin.syncSteps(),basin.resumedSteps());
         report.chunkWindow("STRUCTURE",placement.requests(),placement.waitTicks(),placement.syncSteps(),placement.resumedSteps());
         report.chunkWindow("INDEX",references.requests(),references.waitTicks(),references.syncSteps(),references.resumedSteps());
+        if(stage==Stage.STRUCTURE||stage==Stage.CONTENT_READY)report.nativeSlices(pauses,peakSlice);
         if(chunkPlacements>0&&(stage==Stage.STRUCTURE||stage==Stage.CONTENT_READY))
             report.placementProfile(chunkPlacements,firstPlacement,totalPlacement,peakPlacement,peakOrdinal);
         if(kayra!=null&&stage==Stage.CONTENT_READY)kayra.report(report);
@@ -392,34 +394,52 @@ final class WdaBuildJob {
                 var clip=new BoundingBox(chunk.getMinBlockX(),world.getMinBuildHeight(),chunk.getMinBlockZ(),
                         chunk.getMaxBlockX(),world.getMaxBuildHeight()-1,chunk.getMaxBlockZ());
                 var placementChunk=world.getChunk(chunkX,chunkZ);
-                var region=new IslandPlacementRegion(world,placementChunk,portal.destination().bounds(),
-                        clip,plan.island().levels(),portal.seed(),!plan.island().hasTerrain(),
-                        kayra!=null?kayra::placed:sky!=null?sky::placed:aviary!=null?aviary::placed:plan.perimeterLayout() instanceof WishingWellLayout ? this::recordWellEntity
-                                : plan.perimeterLayout() instanceof TreeHouseLayout ? this::recordTreeEntity
-                                : plan.perimeterLayout() instanceof VillageLayout ? this::recordVillageEntity
-                                : plan.perimeterLayout() instanceof BanditLayout ? this::recordBanditEntity
-                                : plan.perimeterLayout() instanceof MonasteryLayout ? this::recordMonasteryEntity
-                                : plan.perimeterLayout() instanceof ColiseumLayout ? this::recordColiseumEntity
-                                : plan.perimeterLayout() instanceof BicLayout || fleetCrew!=null ? this::recordBicEntity
-                                : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
-                        keepEntity);
-                region.observeContainers(supplies,lootRepair);
-                region.residents(residents);
-                region.pubFrames=ResidentTrace.PUB.equals(portal.structureId());
-                if(kayra!=null)region.kayra(kayra);
-                if(sky!=null)region.sky(sky);
-                if(aviary!=null)region.aviary(aviary);
-                if(plan.mining()!=null)region.mineTracks();
                 long placementStart=System.nanoTime();
-                // Keep native block entities, entities, processors, jigsaw replacement and afterPlace behavior.
-                if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
-                    tower.place(region,clip,RandomSource.create(portal.seed() ^ chunk.toLong()));
-                else plan.start().placeInChunk(region,world.structureManager(),world.getChunkSource().getGenerator(),
-                        RandomSource.create(portal.seed() ^ chunk.toLong()),clip,chunk);
-                if(plan.perimeterLayout() instanceof HoundLayout hounds)hounds.place(region,clip);
+                if(nativeChunk==null){
+                    var region=new IslandPlacementRegion(world,placementChunk,portal.destination().bounds(),
+                            clip,plan.island().levels(),portal.seed(),!plan.island().hasTerrain(),
+                            kayra!=null?kayra::placed:sky!=null?sky::placed:aviary!=null?aviary::placed:plan.perimeterLayout() instanceof WishingWellLayout ? this::recordWellEntity
+                                    : plan.perimeterLayout() instanceof TreeHouseLayout ? this::recordTreeEntity
+                                    : plan.perimeterLayout() instanceof VillageLayout ? this::recordVillageEntity
+                                    : plan.perimeterLayout() instanceof BanditLayout ? this::recordBanditEntity
+                                    : plan.perimeterLayout() instanceof MonasteryLayout ? this::recordMonasteryEntity
+                                    : plan.perimeterLayout() instanceof ColiseumLayout ? this::recordColiseumEntity
+                                    : plan.perimeterLayout() instanceof BicLayout || fleetCrew!=null ? this::recordBicEntity
+                                    : plan.perimeterLayout() instanceof FortLayout ? this::recordFortEntity : null,
+                            keepEntity);
+                    region.observeContainers(supplies,lootRepair);
+                    region.residents(residents);
+                    region.pubFrames=ResidentTrace.PUB.equals(portal.structureId());
+                    if(kayra!=null)region.kayra(kayra);
+                    if(sky!=null)region.sky(sky);
+                    if(aviary!=null)region.aviary(aviary);
+                    if(plan.mining()!=null)region.mineTracks();
+                    if(kayra!=null||aviary!=null||sky!=null||foundry!=null||mining!=null||plan.perimeterLayout() instanceof ThornbornLayout)
+                        nativeChunk=new NativeChunk(placementChunk,region,clip,plan.start(),portal.seed(),kayra);
+                    else if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
+                        tower.place(region,clip,RandomSource.create(portal.seed() ^ chunk.toLong()));
+                    else plan.start().placeInChunk(region,world.structureManager(),world.getChunkSource().getGenerator(),
+                            RandomSource.create(portal.seed() ^ chunk.toLong()),clip,chunk);
+                    if(plan.perimeterLayout() instanceof HoundLayout hounds)hounds.place(region,clip);
+                }
+                // Re-check the ticket and chunk identity on each continuation. Do not
+                // scan inventories, increment the chunk count or advance prematurely.
+                if(nativeChunk!=null){
+                    if(!nativeChunk.advance(world,placementChunk,placementStart+12_000_000L)){
+                        long slice=System.nanoTime()-placementStart;
+                        peakSlice=Math.max(peakSlice,slice);
+                        chunkWork+=slice;
+                        pauses++;
+                        return;
+                    }
+                    nativeChunk=null;
+                }
                 if(supplies!=null)supplies.observe(placementChunk);
                 chunkPlacements++;
                 long spent=System.nanoTime()-placementStart;
+                peakSlice=Math.max(peakSlice,spent);
+                spent+=chunkWork;
+                chunkWork=0;
                 totalPlacement+=spent;
                 if(chunkPlacements==1)firstPlacement=spent;
                 if(peakOrdinal==0||spent>peakPlacement){peakPlacement=spent;peakOrdinal=chunkPlacements;}

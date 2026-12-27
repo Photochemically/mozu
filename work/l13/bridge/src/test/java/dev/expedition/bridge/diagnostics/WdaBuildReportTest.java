@@ -11,8 +11,12 @@ class WdaBuildReportTest {
         r.begin("TEMPLATE_WAIT",0,0);r.end(30_000_000L);
         r.begin("PLANNING",30_000_000L,0);
         r.nativePlanning(1_000_000L,2_000_000L,3_000_000L);r.end(36_000_000L);
+        r.nativeSlices(2,300_000L);
         r.placementProfile(1,500_000L,500_000L,500_000L,1);
         var a=r.snapshot(40_000_000L);
+        r.nativeSlices(3,400_000L);
+        assertEquals(2,a.get("placementPauses").getAsInt());
+        assertEquals(0.3,a.get("peakPlacementSliceMs").getAsDouble());
         r.placementProfile(2,500_000L,1_500_000L,1_000_000L,2);
         assertEquals(1,a.getAsJsonObject("placementWork").get("peakOrdinal").getAsInt());
         assertEquals(2,a.getAsJsonObject("planningWork").get("graphMs").getAsDouble());
@@ -114,7 +118,7 @@ class WdaBuildReportTest {
         report.chunkWindow("INDEX",4,0,0,0);
         report.queueTick(2,5_000_000,0,"INDEX","BACKPRESSURE");
         var after=report.snapshot(67_000_000).getAsJsonObject("queueWork");
-        assertEquals("windowed-v3",after.get("scheduler").getAsString());
+        assertEquals("windowed-v4",after.get("scheduler").getAsString());
         assertEquals(1,before.getAsJsonObject("phases").getAsJsonObject("STRUCTURE").get("waitTicks").getAsInt());
         var phases=after.getAsJsonObject("phases");
         var row=phases.getAsJsonObject("STRUCTURE");

@@ -16,9 +16,9 @@ const causes = new Set(['STEP_BOUNDARY','NO_START','COUNT','SLOW_STEP','SERVER_T
 const queued = new Set([...windows,'BOARDING','INTERIOR_SITES','DIVE_SITES','PERIMETER_ROUTE','PLAGUE_CONTENT','FLUID_RELEASE'])
 const sum = a => a.reduce((n,v) => n+v,0)
 const fallback = r => Object.values(r.queueWork.phases).some(p => p.synchronousFallback)
-function consistent(q, timings, chunks) {
+function consistent(q, timings, chunks, pauses) {
   if (!q?.scheduler) return !q?.phases
-  if (!['windowed-v1','windowed-v2','windowed-v3'].includes(q.scheduler) || !q.phases || typeof q.phases !== 'object') return false
+  if (!['windowed-v1','windowed-v2','windowed-v3','windowed-v4'].includes(q.scheduler) || !q.phases || typeof q.phases !== 'object') return false
   const rows = Object.entries(q.phases)
   if (!['ISLAND','STRUCTURE','INDEX','FLUID_RELEASE'].every(k=>Object.hasOwn(q.phases,k))) return false
   for(const [stage,p] of rows) {
@@ -39,7 +39,8 @@ function consistent(q, timings, chunks) {
   }
   const total = key=>sum(rows.map(([,row])=>row[key]))
   const structure=q.phases.STRUCTURE
-  return structure.ticks===structure.steps && structure.steps-structure.waitTicks===chunks
+  if(q.scheduler==='windowed-v4'&&!natural(pauses))return false
+  return structure.ticks===structure.steps && structure.steps-structure.waitTicks===chunks+(q.scheduler==='windowed-v4'?pauses:0)
     && q.phases.INDEX.steps-q.phases.INDEX.waitTicks>=chunks
     && q.phases.ISLAND.waitTicks===q.terrainWaitTicks
     && q.phases.ISLAND.synchronousFallback===q.terrainSynchronousFallback
@@ -49,7 +50,8 @@ function consistent(q, timings, chunks) {
 }
 
 function profile(r,chunks){
-  if(r.queueWork?.scheduler!=='windowed-v3')return true
+  const sliced=r.queueWork?.scheduler==='windowed-v4'
+  if(!sliced&&r.queueWork?.scheduler!=='windowed-v3')return true
   const p=r.planningWork,c=r.placementWork
   const one=stage=>r.timings.filter(t=>t?.stage===stage)
   const plan=one('PLANNING'),place=one('STRUCTURE'),wait=one('TEMPLATE_WAIT')
@@ -57,6 +59,15 @@ function profile(r,chunks){
       wait.some(t=>t.samples!==1||!duration(t.measuredMilliseconds)))return false
   if(![p.preflightMs,p.graphMs,p.inspectMs,c.firstMs,c.totalMs,c.peakMs,
        plan[0].measuredMilliseconds,place[0].measuredMilliseconds].every(duration))return false
+  if(sliced){
+    const peak=r.peakPlacementSliceMs
+    if(!duration(peak)||peak>c.peakMs+1e-6||peak*(1+r.placementPauses)+1e-6<c.peakMs||
+      peak*(chunks+r.placementPauses)+1e-6<c.totalMs)return false
+    if(r.kayra){
+      const {dryPrefixes:n,dryBlocks:blocks}=r.kayra
+      if(!natural(n)||!natural(blocks)||blocks<1024*n||blocks>3072*n||blocks>=1236233)return false
+    }
+  }
   if(r.aviary&&!wait.length)return false
   if(r.kayra){
     const k=r.kayra
@@ -86,7 +97,7 @@ function summarize(reports) {
         || !Number.isSafeInteger(p.terrainBlocksWritten) || p.terrainBlocksWritten < 0
         || !Number.isSafeInteger(r.plannedPieceCount) || r.plannedPieceCount < 1
         || typeof r.structure !== 'string' || !r.runId || seen.has(r.runId)
-        || !/^-?\d+$/.test(String(r.seed)) || !Array.isArray(r.timings) || !consistent(q,r.timings,chunks) || !profile(r,chunks)) {
+        || !/^-?\d+$/.test(String(r.seed)) || !Array.isArray(r.timings) || !consistent(q,r.timings,chunks,r.placementPauses) || !profile(r,chunks)) {
       excluded++
       continue
     }
@@ -102,7 +113,8 @@ function summarize(reports) {
     const [structure, seed, pieces, blocks, chunks, scheduling, points] = signature
     const metric = get => median(rows.map(get))
     const stage = name => metric(r => r.timings.find(t => t?.stage === name)?.measuredMilliseconds)
-    const rolling = scheduling === 'windowed-v2' || scheduling === 'windowed-v3'
+    const profiled = scheduling === 'windowed-v3' || scheduling === 'windowed-v4'
+    const rolling = scheduling === 'windowed-v2' || profiled
     const detailed = rolling || scheduling === 'windowed-v1'
     const windowsMetric = get => detailed ? metric(r=>sum(Object.values(r.queueWork.phases).map(get))) : null
     return {structure, seed, pieces, blocks, chunks, scheduling, points, samples: rows.length,
@@ -113,7 +125,9 @@ function summarize(reports) {
       inspectMs: metric(r=>r.planningWork?.inspectMs), preflightMs: metric(r=>r.planningWork?.preflightMs),
       firstChunkMs: metric(r=>r.placementWork?.firstMs), peakChunkMs: metric(r=>r.placementWork?.peakMs),
       // An ordinal is a location, so count the hottest positions instead of averaging them.
-      peakOrdinals: scheduling==='windowed-v3'?rows.reduce((counts,r)=>{
+      placementPauses: metric(r=>r.placementPauses), peakPlacementSliceMs: metric(r=>r.peakPlacementSliceMs),
+      dryBlocks: metric(r=>r.kayra?.dryBlocks), dryPrefixes: metric(r=>r.kayra?.dryPrefixes),
+      peakOrdinals: profiled?rows.reduce((counts,r)=>{
         const n=r.placementWork.peakOrdinal
         counts[n]=(counts[n]??0)+1
         return counts

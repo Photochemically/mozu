@@ -73,6 +73,7 @@ public final class FirstVisitService {
             message(player,"空间暂不可用。已有地牢不会被重置。");return false;
         }
     }
+    public boolean busy(MinecraftServer server){return active.containsKey(server);}
     private void start(MinecraftServer server,PortalRecord portal,TravelOperation first) throws Exception {
         var data=ExpeditionSavedData.get(server);var spec=portal.selection().content();
         portal.beginRetryAttempt();
