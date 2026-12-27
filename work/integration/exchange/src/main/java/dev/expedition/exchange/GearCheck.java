@@ -16,21 +16,24 @@ public final class GearCheck {
     static final int MAX_BYTES=65536;
     private static final Map<UUID,Sample> baseline=new HashMap<>();
 
-    record Sample(String item, int enchantability, int durability, Tag enchants, Tag affixes) {
+    record Sample(String item, int enchantability, int durability, int damage, int prior, Tag enchants, Tag affixes) {
         static Sample read(String item, int value, int durability, CompoundTag root) {
-            if (!item.startsWith("silentgear:") || durability<=0) return null;
+            if ((!item.startsWith("silentgear:") && !Maintenance.accepts(item)) || durability<=0) return null;
+            int damage=root==null?0:root.getInt("Damage");
+            int prior=root==null?0:root.getInt("RepairCost");
             Tag enchants=root==null?null:root.get("Enchantments");
             Tag affixes=root==null?null:root.get("affix_data");
             if ((enchants!=null && enchants.getId()!=Tag.TAG_LIST)
                     || (affixes!=null && affixes.getId()!=Tag.TAG_COMPOUND)) return null;
             long bytes=(enchants==null?0L:enchants.sizeInBytes())+(affixes==null?0L:affixes.sizeInBytes());
             if (bytes>MAX_BYTES) return null;
-            return new Sample(item,value,durability,enchants==null?null:enchants.copy(),affixes==null?null:affixes.copy());
+            return new Sample(item,value,durability,damage,prior,enchants==null?null:enchants.copy(),affixes==null?null:affixes.copy());
         }
 
         String diff(Sample now) {
             if (!item.equals(now.item)) throw new IllegalArgumentException("Different item type");
             return "附魔值 "+enchantability+" → "+now.enchantability+"，最大耐久 "+durability+" → "+now.durability
+                +"，损耗 "+damage+" → "+now.damage+"，铁砧既有费用 "+prior+" → "+now.prior
                 +"。附魔"+change(enchants,now.enchants)+"，神化数据（含孔位与宝石）"+change(affixes,now.affixes)+"。";
         }
 
@@ -50,14 +53,15 @@ public final class GearCheck {
         if (action.equals("mark")) baseline.remove(id);
         var hand=player.getMainHandItem();
         String key=BuiltInRegistries.ITEM.getKey(hand.getItem()).toString();
-        if (!key.startsWith("silentgear:")) return reply(player,"请主手持有寂静装备成品。",0);
+        if (!key.startsWith("silentgear:") && !Exchange.loaded.service().targets().containsKey(key))
+            return reply(player,"请主手持有寂静装备成品或已支持的工业装备。",0);
         // Some integrations create empty tags in their getters. Query only a copy.
         var copy=hand.copy();
         Sample now=Sample.read(key,copy.getEnchantmentValue(),copy.getMaxDamage(),hand.getTag());
-        if (now==null) return reply(player,"需要有耐久的寂静装备，且强化数据格式与大小正常。",0);
+        if (now==null) return reply(player,"需要有耐久的装备，且强化数据格式与大小正常。",0);
         if (action.equals("mark")) {
             baseline.put(id,now);
-            return reply(player,"已记录 "+key+"。完成换件后，拿同一件装备执行 /mozu gear compare。退出服务器后记录清除。",1);
+            return reply(player,"已记录 "+key+"。换件或维护后，拿同一件装备执行 /mozu gear compare。退出服务器后记录清除。",1);
         }
         if (action.equals("compare")) {
             var old=baseline.get(id);
@@ -66,7 +70,8 @@ public final class GearCheck {
             return reply(player,old.diff(now)+"请确认比较的是同一件装备。",1);
         }
         return reply(player,"附魔值 "+now.enchantability()+"，最大耐久 "+now.durability()
-            +"。用 /mozu gear mark 记录，换件后用 /mozu gear compare 核对。",1);
+            +"，损耗 "+now.damage()+"，铁砧既有费用 "+now.prior()
+            +"。用 /mozu gear mark 记录，换件或维护后用 /mozu gear compare 核对。",1);
     }
 
     private static int reply(ServerPlayer player,String text,int status) {

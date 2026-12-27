@@ -20,11 +20,18 @@ function plan(src=originals()){
   for(const [tag,items] of Object.entries(proof.tags))for(const item of items)cases.push(['tag',item,tag]);
   for(const [name,r] of Object.entries(a.recipes)){
     if(!['industrial_alloys','gear_alloys','wire_weaving','slate_processing','dark_lining','workshop_assembly','woven_transport',
-      'workshop_recovery','sigil_workshop','sheet_finishing',
+      'workshop_recovery','sigil_workshop','sheet_finishing','advanced_metallurgy','industrial_kits','powder_finishing','affix_grading',
       'astral_fiber','steelwoven_fiber','apotheosis_support','resource_processing'].some(id=>
         a.modules.find(m=>m.id===id)?.recipes?.[name]))continue;
     const out=(r.results??[r.result])[0];
     cases.push(['recipe','expedition:'+name,out.item,out.count??1,r.type]);
+  }
+  const tiers=['common','uncommon','rare','epic','mythic'];
+  if(a.modules.some(m=>m.id==='affix_salvage'))for(const tier of tiers)
+    cases.push(['salvage','apotheosis:salvaging/'+tier+'_material','apotheosis:'+tier+'_material',1,tier==='common'?1:2]);
+  if(a.modules.some(m=>m.id==='affix_grading')){
+    for(const [i,dust] of ['glowing','blazing','glittery'].entries())cases.push(['grade','silentgear:'+dust+'_dust',i+1]);
+    for(const [i,tier] of tiers.slice(2).entries())cases.push(['grade','apotheosis:'+tier+'_material',i+2]);
   }
   return cases;
 }
@@ -38,6 +45,11 @@ function inspect(event, cases, stamp){
     try {
       if(row[0]==='tag'){
         if(!Ingredient.of('#'+row[2]).test(Item.of(row[1])))throw Error('tag '+row[2]);
+      }else if(row[0]==='grade'){
+        const Grader=Java.loadClass('net.silentchaos512.gear.block.grader.GraderTileEntity');
+        const sample=Item.of(row[1]);
+        if(sample.isEmpty()||!Ingredient.of('#silentgear:grader_catalysts').test(sample)
+            ||Grader.getCatalystTier(sample)!==row[2])throw Error('wrong catalyst tier');
       }else if(row[0]==='material'){
         const Manager=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialManager');
         const Instance=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialInstance');
@@ -52,6 +64,14 @@ function inspect(event, cases, stamp){
         const lookup=server.getRecipeManager().byKey(new RL(row[1]));
         if(!lookup.isPresent())throw Error('missing');
         const recipe=lookup.get();
+        if(row[0]==='salvage'){
+          const outputs=recipe.getOutputs();
+          if(outputs.size()!==1)throw Error('duplicate salvage output');
+          const output=outputs.get(0);
+          if(output.getMin()!==row[3]||output.getMax()!==row[4]||output.getStack().getCount()!==1||
+              !output.getStack().getItem().equals(Item.of(row[2]).getItem()))throw Error('unexpected salvage rule');
+          return;
+        }
         const stack=row[4]==='immersiveengineering:arc_furnace'?recipe.getBaseOutputs().get(0):
           recipe.getResultItem(server.registryAccess());
         if(!stack||stack.isEmpty()||!stack.getItem().equals(Item.of(row[2]).getItem())||stack.getCount()!==row[3])

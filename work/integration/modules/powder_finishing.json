@@ -1,0 +1,303 @@
+{
+  "id": "powder_finishing",
+  "title": "工业磨粉与高阶部件",
+  "requires": [
+    "create",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "mill_crimson_steel": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "ingredients": [
+        {
+          "item": "silentgear:crimson_steel_ingot"
+        },
+        {
+          "item": "silentgear:crimson_steel_ingot"
+        },
+        {
+          "item": "minecraft:flint"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:crimson_steel_dust",
+          "count": 2
+        }
+      ]
+    },
+    "mill_azure_electrum": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "ingredients": [
+        {
+          "item": "silentgear:azure_electrum_ingot"
+        },
+        {
+          "item": "silentgear:azure_electrum_ingot"
+        },
+        {
+          "item": "minecraft:flint"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:azure_electrum_dust",
+          "count": 2
+        }
+      ]
+    },
+    "mill_tyrian_steel": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "ingredients": [
+        {
+          "item": "silentgear:tyrian_steel_ingot"
+        },
+        {
+          "item": "silentgear:tyrian_steel_ingot"
+        },
+        {
+          "item": "minecraft:flint"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:tyrian_steel_dust",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "materials": {
+    "crimson_steel_finish": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:iron",
+      "availability": {
+        "tier": 4,
+        "categories": [
+          "metal"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": false
+      },
+      "crafting_items": {
+        "main": {
+          "item": "silentgear:crimson_steel_dust"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.crimson_steel_finish"
+      },
+      "stats": {
+        "lining": {
+          "armor_durability": {
+            "mul1": 0.12
+          },
+          "armor_toughness": {
+            "add": 0.25
+          }
+        }
+      },
+      "model": {
+        "main/fragment": [
+          {
+            "texture": "silentgear:dust",
+            "color": "#B8494A"
+          }
+        ],
+        "lining/part": [
+          {
+            "texture": "silentgear:lining_cloth",
+            "color": "#B8494A"
+          }
+        ]
+      }
+    },
+    "azure_electrum_finish": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:iron",
+      "availability": {
+        "tier": 4,
+        "categories": [
+          "metal"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": false
+      },
+      "crafting_items": {
+        "main": {
+          "item": "silentgear:azure_electrum_dust"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.azure_electrum_finish"
+      },
+      "stats": {
+        "coating": {
+          "enchantment_value": {
+            "add": 5
+          },
+          "repair_efficiency": {
+            "mul1": 0.12
+          },
+          "durability": {
+            "mul2": -0.05
+          },
+          "armor_durability": {
+            "mul2": -0.05
+          }
+        }
+      },
+      "model": {
+        "main/fragment": [
+          {
+            "texture": "silentgear:dust",
+            "color": "#51BBD7"
+          }
+        ],
+        "coating/all": [
+          {
+            "texture": "silentgear:main_generic_hc",
+            "color": "#51BBD7"
+          },
+          {
+            "texture": "silentgear:_highlight"
+          }
+        ],
+        "coating/part": [
+          {
+            "texture": "silentgear:coating_material",
+            "color": "#51BBD7"
+          },
+          {
+            "texture": "silentgear:coating_jar"
+          }
+        ]
+      }
+    },
+    "tyrian_steel_finish": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:iron",
+      "availability": {
+        "tier": 4,
+        "categories": [
+          "metal"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": false
+      },
+      "crafting_items": {
+        "main": {
+          "item": "silentgear:tyrian_steel_dust"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.tyrian_steel_finish"
+      },
+      "stats": {
+        "coating": {
+          "durability": {
+            "mul2": 0.12
+          },
+          "armor_durability": {
+            "mul2": 0.12
+          },
+          "armor_toughness": {
+            "add": 1.5
+          }
+        }
+      },
+      "model": {
+        "main/fragment": [
+          {
+            "texture": "silentgear:dust",
+            "color": "#9262C4"
+          }
+        ],
+        "coating/all": [
+          {
+            "texture": "silentgear:main_generic_hc",
+            "color": "#9262C4"
+          },
+          {
+            "texture": "silentgear:_highlight"
+          }
+        ],
+        "coating/part": [
+          {
+            "texture": "silentgear:coating_material",
+            "color": "#9262C4"
+          },
+          {
+            "texture": "silentgear:coating_jar"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.crimson_steel_finish": "深红钢粉",
+      "material.expedition.azure_electrum_finish": "蔚蓝琥珀金粉",
+      "material.expedition.tyrian_steel_finish": "泰瑞恩钢粉"
+    },
+    "en_us": {
+      "material.expedition.crimson_steel_finish": "Crimson Steel Dust",
+      "material.expedition.azure_electrum_finish": "Azure Electrum Dust",
+      "material.expedition.tyrian_steel_finish": "Tyrian Steel Dust"
+    }
+  },
+  "jeiInfo": {
+    "silentgear:crimson_steel_dust": [
+      "工作盆混合两锭同种合金与一份燧石，得到两份粉。请用未分级的普通锭。",
+      "衬里提高护甲耐久，兼顾少量韧性。"
+    ],
+    "silentgear:azure_electrum_dust": [
+      "工作盆混合两锭同种合金与一份燧石，得到两份粉。请用未分级的普通锭。",
+      "涂层提升附魔值和修理效率，略减耐久。"
+    ],
+    "silentgear:tyrian_steel_dust": [
+      "工作盆混合两锭同种合金与一份燧石，得到两份粉。请用未分级的普通锭。",
+      "涂层提升耐久和护甲韧性，不增加附魔值。"
+    ]
+  },
+  "tooltips": {
+    "silentgear:crimson_steel_dust": [
+      "衬里提高护甲耐久，兼顾少量韧性。"
+    ],
+    "silentgear:azure_electrum_dust": [
+      "涂层提升附魔值和修理效率，略减耐久。"
+    ],
+    "silentgear:tyrian_steel_dust": [
+      "涂层提升耐久和护甲韧性，不增加附魔值。"
+    ]
+  },
+  "guidePages": [
+    "从主材到表层\n\n工作盆用一份燧石将两锭同种合金研磨成两份粉。研磨不保留材料分级。深红钢粉衬里增加护甲耐久和少量韧性。\n\n蔚蓝琥珀金粉涂层着重附魔值和修理效率，但会损失少量耐久。",
+    "泰瑞恩钢涂层\n\n把泰瑞恩钢磨粉后用于涂层，增强耐久与护甲韧性。原有金属锭仍用于主体等部件。\n\n两种新涂层不能同时使用。换件前先检查装备上的附魔和神化记录。"
+  ]
+}

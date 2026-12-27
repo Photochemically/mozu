@@ -1,0 +1,176 @@
+{
+  "id": "advanced_metallurgy",
+  "title": "烈焰金到泰瑞恩钢",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "blaze_gold_heated": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "tag": "forge:ingots/gold"
+        },
+        {
+          "item": "minecraft:blaze_powder"
+        },
+        {
+          "item": "minecraft:blaze_powder"
+        },
+        {
+          "item": "minecraft:blaze_powder"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:blaze_gold_ingot",
+          "count": 1
+        }
+      ]
+    },
+    "blaze_gold_arc": {
+      "type": "immersiveengineering:arc_furnace",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "input": {
+        "tag": "forge:ingots/gold"
+      },
+      "additives": [
+        {
+          "base_ingredient": {
+            "item": "minecraft:blaze_powder"
+          },
+          "count": 3
+        }
+      ],
+      "energy": 38400,
+      "time": 75,
+      "results": [
+        {
+          "item": "silentgear:blaze_gold_ingot",
+          "count": 1
+        }
+      ]
+    },
+    "shell_compacting": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "ingredients": [
+        {
+          "item": "minecraft:obsidian"
+        },
+        {
+          "item": "minecraft:shulker_shell"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:crushed_shulker_shell"
+        }
+      ]
+    },
+    "tyrian_superheated": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "heatRequirement": "superheated",
+      "ingredients": [
+        {
+          "item": "silentgear:crushed_shulker_shell"
+        },
+        {
+          "tag": "forge:ingots/crimson_steel"
+        },
+        {
+          "tag": "forge:ingots/azure_electrum"
+        },
+        {
+          "item": "minecraft:netherite_scrap"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:tyrian_steel_ingot",
+          "count": 4
+        }
+      ]
+    },
+    "tyrian_arc": {
+      "type": "immersiveengineering:arc_furnace",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "input": {
+        "item": "silentgear:crushed_shulker_shell"
+      },
+      "additives": [
+        {
+          "tag": "forge:ingots/crimson_steel"
+        },
+        {
+          "tag": "forge:ingots/azure_electrum"
+        },
+        {
+          "item": "minecraft:netherite_scrap"
+        }
+      ],
+      "energy": 153600,
+      "time": 200,
+      "results": [
+        {
+          "item": "silentgear:tyrian_steel_ingot",
+          "count": 4
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "silentgear:blaze_gold_ingot": [
+      "金锭和三份烈焰粉可在加热工作盆或电弧炉合金化。",
+      "寂静装备的金属复合工艺更省烈焰粉。"
+    ],
+    "silentgear:crushed_shulker_shell": [
+      "一块黑曜石配一个潜影壳，可在工作盆辊压成一个碎潜影壳。",
+      "电弧炉以碎潜影壳为主输入，另放两种合金和下界合金碎片。"
+    ],
+    "silentgear:tyrian_steel_ingot": [
+      "深红钢锭、蔚蓝琥珀金锭、碎潜影壳和下界合金碎片各一，得到四锭。",
+      "可用超级加热的工作盆或电弧炉，保留原有金属复合路线。"
+    ]
+  },
+  "tooltips": {
+    "silentgear:tyrian_steel_ingot": [
+      "末地与下界的材料在超级加热工作盆或电弧炉合流。"
+    ]
+  },
+  "guidePages": [
+    "两条合金产线\n\n金锭和三份烈焰粉可在加热工作盆或电弧炉炼出烈焰金。若想节省烈焰粉，仍可选金属复合工艺。\n\n黑曜石和潜影壳可在工作盆辊压成碎潜影壳。",
+    "跨维度冶炼\n\n深红钢锭、蔚蓝琥珀金锭、碎潜影壳与下界合金碎片各一，产出四锭泰瑞恩钢。\n\n选择超级加热的工作盆，或将碎潜影壳作为电弧炉主料，其余三样作为添加剂。"
+  ]
+}

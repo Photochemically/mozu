@@ -66,18 +66,18 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
             };
         }
     }
-    private static void require(boolean ok, String what) {
+    static void require(boolean ok, String what) {
         if (!ok) throw new IllegalArgumentException(what);
     }
-    private static void fields(JsonObject obj, String... keys) {
+    static void fields(JsonObject obj, String... keys) {
         require(obj.keySet().equals(Set.of(keys)), "Missing or unexpected exchange field");
     }
-    private static int integer(JsonObject data, String field, int max) {
+    static int integer(JsonObject data, String field, int max) {
         var value = data.getAsJsonPrimitive(field);
-        require(value.isNumber() && value.getAsString().matches("[1-9][0-9]?") && value.getAsInt() <= max, field);
+        require(value.isNumber() && value.getAsString().matches("[1-9][0-9]{0,2}") && value.getAsInt() <= max, field);
         return value.getAsInt();
     }
-    private static List<JsonElement> entries(JsonElement data, String key) {
+    static List<JsonElement> entries(JsonElement data, String key) {
         if (data == null) return List.of();
         var root = data.getAsJsonObject();
         fields(root, "schema", key);
@@ -132,17 +132,21 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
     }
 
     // The JSON listener may omit a file after a syntax error. Distinguish that from a disabled module.
-    record Load(Catalog catalog, List<String> invalid) {}
+    record Load(Catalog catalog, List<String> invalid, Maintenance service) {
+        Load(Catalog catalog, List<String> invalid) { this(catalog,invalid,Maintenance.EMPTY); }
+    }
     static Load load(java.util.function.Function<String,JsonElement> files, Predicate<String> present,
                      java.util.function.BiConsumer<String,RuntimeException> report) {
         Catalog current=EMPTY;
+        Maintenance service=Maintenance.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand")) {
+        for (String name : List.of("careers","choices","demand","service")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
                 require(data!=null,"Unreadable exchange resource");
                 if (name.equals("careers")) current=read(data,null);
+                else if (name.equals("service")) service=Maintenance.read(data);
                 else if (name.equals("choices")) current=new Catalog(current.orders,read(null,data).nodes,List.of());
                 else {
                     require(!bad.contains("careers"),"Cannot check demand against invalid orders");
@@ -153,7 +157,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                 report.accept(name,invalid);
             }
         }
-        return new Load(current,List.copyOf(bad));
+        return new Load(current,List.copyOf(bad),service);
     }
 
     Catalog withDemand(JsonElement data) {

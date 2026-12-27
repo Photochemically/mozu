@@ -36,7 +36,7 @@ function inspect(config=cfg) {
   contains('Exchange$1',['expedition:expedition_exchange/','Catalog','m_213713_']);
   contains('Catalog',['careers','choices','demand','Unreadable exchange resource']);
   contains('GearCheck',['getEnchantmentValue','compare','PlayerLoggedOutEvent','ServerStoppedEvent']);
-  contains('GearCheck$Sample',['affix_data','Enchantments']);
+  contains('GearCheck$Sample',['affix_data','Enchantments','RepairCost','Damage']);
   contains('Claims',['expedition_exchange:choices']);
   const built=assemble(config), records={};
   const manifest=JSON.parse(fs.readFileSync(path.join(base,'文件清单.json'),'utf8'));
@@ -53,6 +53,11 @@ function inspect(config=cfg) {
   const jobs=payload('expedition_exchange/careers').orders;
   const demand=payload('expedition_exchange/demand').demand;
   contains('Catalog$Demand',['minecraft:emerald','present','matches']);
+  const service=payload('expedition_exchange/service').service;
+  const targets=new Set(service.flatMap(s=>s.targets));
+  assert.deepEqual([service.length,targets.size],[5,14]);
+  contains('ServiceAnvil',['AnvilUpdateEvent','setMaterialCost','setCost','setOutput','preview']);
+  contains('Maintenance',['service','material','targets']);
   const nodes=payload('expedition_exchange/choices').nodes;
   const criteria=[...new Set(nodes.flatMap(n=>n.requirements.flat()))].sort();
   for (const id of criteria){
@@ -62,7 +67,7 @@ function inspect(config=cfg) {
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[15,10,4,6]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length,
-    choices:nodes.length,advancements:criteria.length,records,
+    service:targets.size,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }
 

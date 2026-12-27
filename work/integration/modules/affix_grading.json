@@ -1,0 +1,146 @@
+{
+  "id": "affix_grading",
+  "title": "神化拆解材料与分级机",
+  "requires": [
+    "silentgear",
+    "apotheosis",
+    "create"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/silentgear/tags/items/grader_catalysts/tier2.json": {
+      "replace": false,
+      "values": [
+        {
+          "id": "apotheosis:rare_material",
+          "required": false
+        }
+      ]
+    },
+    "kubejs/data/silentgear/tags/items/grader_catalysts/tier3.json": {
+      "replace": false,
+      "values": [
+        {
+          "id": "apotheosis:epic_material",
+          "required": false
+        }
+      ]
+    },
+    "kubejs/data/silentgear/tags/items/grader_catalysts/tier4.json": {
+      "replace": false,
+      "values": [
+        {
+          "id": "apotheosis:mythic_material",
+          "required": false
+        }
+      ]
+    }
+  },
+  "recipes": {
+    "reclaim_glowing_dust": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "apotheosis:common_material"
+        },
+        {
+          "tag": "forge:gems/quartz"
+        },
+        {
+          "tag": "forge:dusts/glowstone"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:glowing_dust",
+          "count": 4
+        }
+      ]
+    },
+    "reclaim_blazing_dust": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "apotheosis:uncommon_material"
+        },
+        {
+          "tag": "forge:dusts/blaze_gold"
+        },
+        {
+          "tag": "forge:dusts/glowstone"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:blazing_dust",
+          "count": 4
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "apotheosis:rare_material": [
+      "发光水晶碎片可作材料分级机的 2 阶催化剂。"
+    ],
+    "apotheosis:epic_material": [
+      "玄奥沙可作材料分级机的 3 阶催化剂。"
+    ],
+    "apotheosis:mythic_material": [
+      "神铸珍珠可作材料分级机的 4 阶催化剂。"
+    ],
+    "apotheosis:common_material": [
+      "神秘废金属与荧石粉、石英各一份，加热混合得到四份荧光粉。"
+    ],
+    "apotheosis:uncommon_material": [
+      "陈旧布匹与烈焰金粉、荧石粉各一份，加热混合得到四份烈焰尘。"
+    ]
+  },
+  "jeiInfo": {
+    "apotheosis:rare_material": [
+      "发光水晶碎片可作材料分级机的 2 阶催化剂。",
+      "一次消耗一份。更高阶催化剂提高分级中值，仍可能无法升等。"
+    ],
+    "apotheosis:epic_material": [
+      "玄奥沙可作材料分级机的 3 阶催化剂。",
+      "一次消耗一份。更高阶催化剂提高分级中值，仍可能无法升等。"
+    ],
+    "apotheosis:mythic_material": [
+      "神铸珍珠可作材料分级机的 4 阶催化剂。",
+      "一次消耗一份。更高阶催化剂提高分级中值，仍可能无法升等。"
+    ],
+    "apotheosis:common_material": [
+      "神秘废金属与荧石粉、石英各一份，加热混合得到四份荧光粉。",
+      "保留神化原有的重铸用途。"
+    ],
+    "apotheosis:uncommon_material": [
+      "陈旧布匹与烈焰金粉、荧石粉各一份，加热混合得到四份烈焰尘。",
+      "保留神化原有的重铸用途。"
+    ]
+  },
+  "guidePages": [
+    "拆解后的去向\n\n在加热工作盆中，把一份神秘废金属与荧石粉、石英混合，得到四份荧光粉。陈旧布匹配烈焰金粉和荧石粉，得到四份烈焰尘。\n\n两种粉分别用于一、二阶材料分级。",
+    "直接分级\n\n发光水晶碎片可作二阶分级催化剂，玄奥沙为三阶，神铸珍珠为四阶。\n\n分级机每次尝试都会消耗催化剂，未必升等。保留部分珍珠用于原来的强化工艺。"
+  ]
+}

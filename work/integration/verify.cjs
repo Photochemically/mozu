@@ -40,7 +40,14 @@ test('模块迁移保留第一阶段所有配方、材料和城市规则；覆�
     if (entry.path.includes('/data/')) assert.equal(hash(built.files.get(entry.path).content),entry.sha256,entry.path);
   }
   for (const rel of built.files.keys()) {
-    if (rel.includes('/data/') && !rel.startsWith('kubejs/data/expedition/')) assert.equal(rel,'kubejs/data/lostcities/lostcities/conditions/chestloot.json');
+    if (rel.includes('/data/') && !rel.startsWith('kubejs/data/expedition/')) {
+      const owner=built.files.get(rel).modules;
+      if(/^kubejs\/data\/apotheosis\/recipes\/salvaging\/(common|uncommon|rare|epic|mythic)_material\.json$/.test(rel))
+        assert.deepEqual(owner,['affix_salvage']);
+      else if(/^kubejs\/data\/silentgear\/tags\/items\/grader_catalysts\/tier[234]\.json$/.test(rel))
+        assert.deepEqual(owner,['affix_grading']);
+      else assert.equal(rel,'kubejs/data/lostcities/lostcities/conditions/chestloot.json');
+    }
     assert(!rel.includes('runtime_probe'));
   }
 });
@@ -51,7 +58,7 @@ const knownItems = new Set(indexes.flatMap(p=>{const m=p.match(/^assets\/([^/]+)
 for(const[p,v]of sourceData.filter(([p])=>/\/lang\/en_us\.json$/.test(p))) for(const key of Object.keys(v)) {
   const m=key.match(/^(?:item|block)\.([^.]+)\.(.+)$/);if(m)knownItems.add(m[1]+':'+m[2]);
 }
-for(const id of ['copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp','iron_nugget','dragon_breath','amethyst_shard'])knownItems.add('minecraft:'+id);
+for(const id of ['copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp','iron_nugget','dragon_breath','amethyst_shard','obsidian','shulker_shell','netherite_scrap','end_rod','blaze_powder'])knownItems.add('minecraft:'+id);
 for(const id of built.items.keys())knownItems.add('kubejs:'+id);
 function allItemRefs(value,result = new Set()) {
   if(!value || typeof value!=='object')return result;
@@ -62,6 +69,9 @@ function allItemRefs(value,result = new Set()) {
   return result;
 }
 test('新增配方和材料的物品引用在本地模组资源中有依据；自定义物品均已定义',()=>{
+  const service=built.files.get('kubejs/data/expedition/expedition_exchange/service.json');
+  if(service)for(const row of JSON.parse(service.content).service)
+    for(const id of [...row.targets,row.material])assert(knownItems.has(id),id);
   for(const id of allItemRefs({recipes:built.recipes,materials:built.materials}))assert(knownItems.has(id),id);
   for (const item of built.items.values()) {
     const match=item.texture.match(/^expedition:item\/([a-z0-9_]+)$/);
@@ -151,7 +161,7 @@ test('新材料限定部件种类；特性与属性来自已有材料系统；�
   const traits=new Set(existing.flatMap(m=>Object.values(m.traits||{}).flat().map(t=>t.name)));
   const stats=new Set(existing.flatMap(m=>Object.values(m.stats||{}).flatMap(s=>Object.keys(s))));
   const textures=new Set(existing.flatMap(m=>Object.values(m.model||{}).flat().map(t=>t.texture)));
-  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber','hemp_fabric','dark_plate','rose_tip','sturdy_lining','electrum_binding','enduring_lining','sigil_coating']){
+  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber','hemp_fabric','dark_plate','rose_tip','sturdy_lining','electrum_binding','enduring_lining','sigil_coating','crimson_steel_finish','azure_electrum_finish','tyrian_steel_finish']){
     const m=built.materials[name];
     if(!m)continue;
     for(const key of Object.values(m.stats).flatMap(s=>Object.keys(s)))assert(stats.has(key),key);
@@ -196,7 +206,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2};
+  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -358,6 +368,28 @@ test('玩家指南章节齐全且无内部编号/命令/权重/未开放内容',
   ];
   for (const re of banned) assert(!re.test(text), `forbidden content in guide: ${re}`);
 });
-const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
+const overrides=[...built.files.keys()].filter(key=>key.startsWith('kubejs/data/apotheosis/recipes/salvaging/'));
+const catalysts=[...built.files.keys()].filter(key=>key.startsWith('kubejs/data/silentgear/tags/items/grader_catalysts/'));
+const serviceFile=built.files.get('kubejs/data/expedition/expedition_exchange/service.json');
+const serviceIds=serviceFile?JSON.parse(serviceFile.content).service.flatMap(group=>group.targets):[];
+test('五档词缀拆解、分级标签与工业维护按模块隔离',()=>{
+  const enabled=config.modules;
+  assert.equal(overrides.length,enabled.affix_salvage?5:0);
+  for(const file of overrides){
+    const row=JSON.parse(built.files.get(file).content);
+    const tier=path.basename(file,'_material.json');
+    assert.deepEqual(row,{type:'apotheosis:salvaging',conditions:[{type:'apotheosis:module',module:'adventure'}],
+      input:{type:'apotheosis:affix_item',rarity:'apotheosis:'+tier},
+      outputs:[{stack:{item:'apotheosis:'+tier+'_material'},min_count:1,max_count:tier==='common'?1:2}]});
+  }
+  assert.equal(catalysts.length,enabled.affix_grading?3:0);
+  for(const file of catalysts){
+    const tier={tier2:'rare',tier3:'epic',tier4:'mythic'}[path.basename(file,'.json')];
+    assert.deepEqual(JSON.parse(built.files.get(file).content),{replace:false,values:[{id:'apotheosis:'+tier+'_material',required:false}]});
+  }
+  assert.equal(serviceIds.length,enabled.industrial_service?14:0);
+  assert.equal(new Set(serviceIds).size,serviceIds.length);
+});
+const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,salvageOverrides:overrides.length,catalystTags:catalysts.length,serviceTargets:serviceIds.length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
 fs.writeFileSync(path.join(output,'静态检查结果.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

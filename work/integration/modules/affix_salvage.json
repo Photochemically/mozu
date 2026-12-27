@@ -1,0 +1,123 @@
+{
+  "id": "affix_salvage",
+  "title": "神化拆解回流控制",
+  "requires": [
+    "apotheosis"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/apotheosis/recipes/salvaging/common_material.json": {
+      "type": "apotheosis:salvaging",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "input": {
+        "type": "apotheosis:affix_item",
+        "rarity": "apotheosis:common"
+      },
+      "outputs": [
+        {
+          "min_count": 1,
+          "max_count": 1,
+          "stack": {
+            "item": "apotheosis:common_material"
+          }
+        }
+      ]
+    },
+    "kubejs/data/apotheosis/recipes/salvaging/uncommon_material.json": {
+      "type": "apotheosis:salvaging",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "input": {
+        "type": "apotheosis:affix_item",
+        "rarity": "apotheosis:uncommon"
+      },
+      "outputs": [
+        {
+          "min_count": 1,
+          "max_count": 2,
+          "stack": {
+            "item": "apotheosis:uncommon_material"
+          }
+        }
+      ]
+    },
+    "kubejs/data/apotheosis/recipes/salvaging/rare_material.json": {
+      "type": "apotheosis:salvaging",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "input": {
+        "type": "apotheosis:affix_item",
+        "rarity": "apotheosis:rare"
+      },
+      "outputs": [
+        {
+          "min_count": 1,
+          "max_count": 2,
+          "stack": {
+            "item": "apotheosis:rare_material"
+          }
+        }
+      ]
+    },
+    "kubejs/data/apotheosis/recipes/salvaging/epic_material.json": {
+      "type": "apotheosis:salvaging",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "input": {
+        "type": "apotheosis:affix_item",
+        "rarity": "apotheosis:epic"
+      },
+      "outputs": [
+        {
+          "min_count": 1,
+          "max_count": 2,
+          "stack": {
+            "item": "apotheosis:epic_material"
+          }
+        }
+      ]
+    },
+    "kubejs/data/apotheosis/recipes/salvaging/mythic_material.json": {
+      "type": "apotheosis:salvaging",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "input": {
+        "type": "apotheosis:affix_item",
+        "rarity": "apotheosis:mythic"
+      },
+      "outputs": [
+        {
+          "min_count": 1,
+          "max_count": 2,
+          "stack": {
+            "item": "apotheosis:mythic_material"
+          }
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "词缀装备拆解\n\n普通档装备回收一份神秘废金属。其余四档同阶材料最多两份。只要损失耐久，回收上限就降为一份。\n\n宝石拆粉和重铸用料维持原规则。拆解会消耗装备，先处理想保留的宝石。"
+  ]
+}

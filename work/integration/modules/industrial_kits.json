@@ -1,0 +1,102 @@
+{
+  "id": "industrial_kits",
+  "title": "修理包批量装配",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "assemble_crimson_kit": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        " R ",
+        "MXM",
+        "MCM"
+      ],
+      "key": {
+        "R": {
+          "tag": "forge:rods/blaze"
+        },
+        "X": {
+          "tag": "forge:ingots/blaze_gold"
+        },
+        "M": {
+          "tag": "forge:ingots/crimson_steel"
+        },
+        "C": {
+          "item": "immersiveengineering:component_steel"
+        }
+      },
+      "result": {
+        "item": "silentgear:crimson_repair_kit"
+      }
+    },
+    "assemble_azure_kit": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        " R ",
+        "MXM",
+        "MCM"
+      ],
+      "key": {
+        "R": {
+          "item": "minecraft:end_rod"
+        },
+        "X": {
+          "tag": "forge:gems/emerald"
+        },
+        "M": {
+          "tag": "forge:ingots/azure_electrum"
+        },
+        "C": {
+          "item": "immersiveengineering:component_steel"
+        }
+      },
+      "result": {
+        "item": "silentgear:azure_repair_kit"
+      }
+    }
+  },
+  "jeiInfo": {
+    "silentgear:crimson_repair_kit": [
+      "在动力合成器用钢机械零件替换原配方最下排正中的合金锭。",
+      "只装配空包，不附送维修材料。"
+    ],
+    "silentgear:azure_repair_kit": [
+      "在动力合成器用钢机械零件替换原配方最下排正中的合金锭。",
+      "只装配空包，不附送维修材料。"
+    ]
+  },
+  "tooltips": {
+    "immersiveengineering:component_steel": [
+      "可在动力合成器中代替一锭深红钢或蔚蓝琥珀金来制作修理包。"
+    ]
+  },
+  "guidePages": [
+    "出发前装配\n\n动力合成器能用一个钢机械零件替代一锭主合金，装配深红修理包或蔚蓝维修包。保留原配方的中心材料和上方支杆。\n\n新包还需装填。材料等级、效率和修复过程仍由寂静装备决定。"
+  ]
+}

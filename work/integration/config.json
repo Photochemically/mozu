@@ -1,6 +1,6 @@
 {
-  "version": "0.5.0",
-  "guideVersion": "0.5.0",
+  "version": "0.6.0",
+  "guideVersion": "0.6.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -34,6 +34,12 @@
     "electrum_binding": true,
     "enduring_lining": true,
     "sigil_coating": true,
-    "sheet_finishing": true
+    "sheet_finishing": true,
+    "advanced_metallurgy": true,
+    "industrial_kits": true,
+    "powder_finishing": true,
+    "affix_salvage": true,
+    "affix_grading": true,
+    "industrial_service": true
   }
 }

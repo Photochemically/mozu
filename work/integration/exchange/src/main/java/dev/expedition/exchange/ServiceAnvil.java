@@ -1,0 +1,91 @@
+package dev.expedition.exchange;
+
+import java.util.Objects;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.AnvilUpdateEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+public final class ServiceAnvil {
+    private ServiceAnvil() {}
+
+    static boolean onlyDamageChanged(CompoundTag before,CompoundTag after,int expected) {
+        if(before==null || after==null || !after.contains("Damage",3) || after.getInt("Damage")!=expected) return false;
+        var copy=before.copy();
+        copy.putInt("Damage",expected);
+        return Objects.equals(copy,after);
+    }
+
+    static boolean unchangedName(String requested,String current,boolean named) {
+        return requested==null || (requested.isBlank()?!named:requested.equals(current));
+    }
+
+    private static String id(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    static long supported(Maintenance service) {
+        return service.targets().entrySet().stream().filter(entry->{
+            var left=Exchange.stack(new Catalog.Bundle(entry.getKey(),1));
+            var part=Exchange.stack(new Catalog.Bundle(entry.getValue().material(),1));
+            return !left.isEmpty() && left.isDamageableItem() && !part.isEmpty()
+                && !left.getItem().isValidRepairItem(left,part);
+        }).count();
+    }
+
+    private static Maintenance.Rule match(ItemStack stack) {
+        if(stack.getCount()!=1 || !stack.isDamageableItem()) return null;
+        return Exchange.loaded.service().targets().get(id(stack));
+    }
+
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void update(AnvilUpdateEvent event) {
+        if(!(event.getPlayer() instanceof ServerPlayer) || !event.getOutput().isEmpty()) return;
+        if(event.getRight().isEmpty() || !Exchange.loaded.service().targets().containsKey(id(event.getLeft()))) return;
+        var left=event.getLeft().copy();
+        var right=event.getRight().copy();
+        var rule=match(left);
+        if(rule==null || !left.isDamaged() || right.isEmpty() || right.hasTag() || !rule.material().equals(id(right))
+            || left.getItem().isValidRepairItem(left,right)
+            || !unchangedName(event.getName(),left.getHoverName().getString(),left.hasCustomHoverName())) return;
+        int prior=left.getBaseRepairCost();
+        if(prior<0 || event.getCost()<0) return;
+        var price=rule.quote(left.getMaxDamage(),left.getDamageValue(),right.getCount(),Math.max(prior,event.getCost()));
+        if(price==null) return;
+        var output=left.copy();
+        int remaining=left.getDamageValue()-price.restored();
+        output.setDamageValue(remaining);
+        if(output.getDamageValue()!=remaining || !onlyDamageChanged(left.getTag(),output.getTag(),remaining)) return;
+        // Forge populates the result slot and charges the material/level cost only on take.
+        event.setCost(price.cost());
+        event.setMaterialCost(price.units());
+        event.setOutput(output);
+    }
+
+    static int preview(ServerPlayer player) {
+        var left=player.getMainHandItem().copy();
+        var rule=match(left);
+        if(rule==null) {
+            player.sendSystemMessage(Component.literal("主手物品没有工业维护方案。可用 /mozu check 核对载入状态。"));
+            return 0;
+        }
+        var part=Exchange.stack(new Catalog.Bundle(rule.material(),1));
+        if(part.isEmpty() || left.getItem().isValidRepairItem(left,part)) {
+            player.sendSystemMessage(Component.literal("材料缺失或该组合已有原生修理方式。"));
+            return 0;
+        }
+        var q=rule.quote(left.getMaxDamage(),left.getDamageValue(),rule.limit(),left.getBaseRepairCost());
+        var message=Component.literal("铁砧维护 · ").append(part.getHoverName());
+        if(q==null) {
+            player.sendSystemMessage(message.append(left.isDamaged()?" · 已超出费用范围":" · 耐久已满"));
+            return 0;
+        }
+        player.sendSystemMessage(message.append(" ×"+q.units()+" 可恢复 "+q.restored()+" 点耐久，预计消耗 "+q.cost()
+            +" 级。请用普通材料，实际费用以铁砧为准。"));
+        return 1;
+    }
+}

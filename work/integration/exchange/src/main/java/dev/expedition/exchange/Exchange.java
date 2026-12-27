@@ -46,6 +46,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(Exchange.class);
         MinecraftForge.EVENT_BUS.register(CareerOrders.class);
         MinecraftForge.EVENT_BUS.register(GearCheck.class);
+        MinecraftForge.EVENT_BUS.register(ServiceAnvil.class);
     }
 
     @SubscribeEvent public static void reload(AddReloadListenerEvent event) {
@@ -56,8 +57,8 @@ public final class Exchange {
                     name->manager.getResource(ResourceLocation.parse("expedition:expedition_exchange/"+name+".json")).isPresent(),
                     (name,error)->LogUtils.getLogger().error("Expedition Exchange disabled "+name,error));
                 var parsed=catalog();
-                LogUtils.getLogger().info("Expedition Exchange loaded {} orders, {} requests and {} reward nodes",
-                    parsed.orders().size(),parsed.demand().size(),parsed.nodes().size());
+                LogUtils.getLogger().info("Expedition Exchange loaded {} orders, {} requests, {} reward nodes and {} service targets",
+                    parsed.orders().size(),parsed.demand().size(),parsed.nodes().size(),loaded.service().targets().size());
             }
         });
     }
@@ -90,6 +91,7 @@ public final class Exchange {
                 return catalog().nodes().isEmpty() && !catalog().professions().isEmpty()?1:list(player);
             })
             .then(gear)
+            .then(literal("service").executes(c->ServiceAnvil.preview(c.getSource().getPlayerOrException())))
             .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))
             .then(literal("orders").executes(c->orders(c.getSource().getPlayerOrException(),null))
                 .then(argument("job",StringArgumentType.word())
@@ -155,14 +157,16 @@ public final class Exchange {
         }
         long present=criteria.stream().filter(id->player.server.getAdvancements()
                 .getAdvancement(ResourceLocation.parse(id))!=null).count();
+        int expected=state.service().targets().size();
+        long supported=ServiceAnvil.supported(state.service());
         String summary="委托 "+rows+"/"+active.orders().size()+" · 收购 "+requests+"/"+active.demand().size()+" · 选择 "+valid+"/"+active.nodes().size()
-            +" · 进度 "+present+"/"+criteria.size();
+            +" · 维护 "+supported+"/"+expected+" · 进度 "+present+"/"+criteria.size();
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=state.invalid().isEmpty() && (rows+valid+requests)>0 && requests==active.demand().size()
+        boolean ok=state.invalid().isEmpty() && supported==expected && (rows+valid+requests+expected)>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
-        LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{}",
-                rows,active.orders().size(),requests,active.demand().size(),valid,active.nodes().size(),present,criteria.size());
+        LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
+                rows,active.orders().size(),requests,active.demand().size(),valid,active.nodes().size(),present,criteria.size(),supported,expected);
         return ok?1:0;
     }
 

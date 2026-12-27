@@ -1,8 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前重点为[工坊经济与强化兼容](work/integration/ECONOMY.md)。联动包与指南为 0.5.0。沿用[首批材料](work/integration/MATERIALS.md)和[个人成长](work/integration/EXCHANGE.md)。独立 Forge 组件 expedition_exchange 读取委托、收购和个人选择三份可选数据，交易沿用原版库存，领取按玩家存档。装备对照只留在当前会话。机器回收、板材定型、神化和寂静装备部件复用已有接口，不按成就锁配方。KubeJS 升级脚本不包含 JAR。
+当前重点为[高阶工艺与装备维护](work/integration/WORKSHOP.md)。联动包、指南和独立 Forge 组件 expedition_exchange 版本为 0.6.0。沿用[材料身份](work/integration/MATERIALS.md)、[个人成长](work/integration/EXCHANGE.md)和[工坊经济](work/integration/ECONOMY.md)。组件分别读取委托、收购、个人选择和维护数据。交易沿用原库存，奖励按玩家存档，维护由铁砧菜单结算，装备对照仅存于当前会话。合金、修理包、粉末部件、拆解与分级采用原生配方和标签，不按成就锁配方。KubeJS 升级脚本不包含 JAR。
 
-L13 暂时冻结新增功能，保留低频合测、多人和发布验收。[离线结果](PROGRESS.md#economy-050)与实机分开。隔离实例仍是联动 0.2.1、单独汉化与 v4 桥接。
+L13 暂时冻结新增功能，保留低频合测、多人和发布验收。[离线结果](PROGRESS.md#workshop-060)与实机分开。隔离实例仍是联动 0.2.1、单独汉化与 v4 桥接。
 
 L13 [特殊建筑与完整分流条件](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)将发布前的原件、候选包、有效配置和存档核对与启动时的注册表校验分开。仅在完整 v11 会话中允许无开发标记的分级口袋结算，外部试点沿用隔离限制。[多人传送](work/l13/WDA_RUNTIME_BATCH1.md#landing-claims)分开保存每位玩家的行程。回程检查落点依赖的相邻区块，临时占位后复查离开位置与目的地，取消或异常会释放。关服后可按[七图实物核对](work/l13/SEVEN_FIELD.md#recheck)读取登记容器和运输矿车。正式开关保持关闭。[当前离线结果](PROGRESS.md#landing-storage-20261227)不替代真人并发和无标记发布世界验收。
 
