@@ -39,6 +39,11 @@ final class CageWeave {
         System.out.println("Ordered native chunk traversal verified "+(named?"named":"SRG"));
         String template="net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate";
         var target=provider.getClassNode(template,false);
+        var paletteField=target.fields.stream().filter(f->f.name.equals(named?"palettes":"f_74482_")
+                && f.desc.equals("Ljava/util/List;")).findFirst().orElseThrow();
+        // Reproduce the full pack's widened SRG field. Vanilla named stays private.
+        if(!named)paletteField.access=(paletteField.access&~(org.objectweb.asm.Opcodes.ACC_PRIVATE
+                |org.objectweb.asm.Opcodes.ACC_PROTECTED))|org.objectweb.asm.Opcodes.ACC_PUBLIC;
         if(!tx.transformClass(env,template,target))throw new AssertionError("Missing keep weave");
         var place=target.methods.stream().filter(m->m.name.equals(named?"placeInWorld":"m_230328_")).findFirst().orElseThrow();
         var hook=target.methods.stream().filter(m->m.name.contains("expedition$kayraSlice")).findFirst().orElseThrow();
@@ -46,9 +51,10 @@ final class CageWeave {
             throw new AssertionError("Wrong keep slice injection");
         var palette=target.methods.stream().filter(m->m.name.equals("expedition$keepPalette")).findFirst().orElseThrow();
         if(!target.interfaces.contains("dev/expedition/bridge/content/wda/KayraSlices$Source")
+                ||calls(palette,"java/lang/reflect/Field","get")!=1
+                ||calls(palette,"java/lang/Class","getDeclaredField")!=2
                 ||java.util.stream.StreamSupport.stream(palette.instructions.spliterator(),false)
-                    .noneMatch(i->i instanceof FieldInsnNode f && f.owner.equals(target.name)
-                        &&f.name.equals(named?"palettes":"f_74482_")))throw new AssertionError("Unbound keep palette");
+                    .noneMatch(i->i instanceof org.objectweb.asm.tree.LdcInsnNode c && paletteField.name.equals(c.cst)))throw new AssertionError("Unbound keep palette");
         new Analyzer<BasicValue>(new BasicVerifier()).analyzeAndComputeMaxs(target.name,palette);
         int empties=0,arrays=0,processed=0;
         boolean sliced=false;

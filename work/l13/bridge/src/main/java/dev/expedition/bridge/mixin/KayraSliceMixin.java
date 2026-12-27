@@ -14,13 +14,20 @@ import org.spongepowered.asm.mixin.injection.*;
 
 @Mixin(value=StructureTemplate.class,remap=false)
 public abstract class KayraSliceMixin implements KayraSlices.Source {
-    @org.spongepowered.asm.mixin.Shadow(aliases={"f_74482_"},remap=false)
-    @org.spongepowered.asm.mixin.Final
-    private List<StructureTemplate.Palette> palettes;
-
+    // Other mods can widen the field before Mixin runs. A @Shadow alias then
+    // aborts startup. Read it once per keep from inside the transformed owner,
+    // where both private and widened fields are accessible without setAccessible.
     @Override public List<StructureBlockInfo> expedition$keepPalette(){
-        if(palettes.size()!=1)throw new IllegalStateException("Expected a single keep palette");
-        return palettes.get(0).blocks();
+        try {
+            java.lang.reflect.Field field;
+            try { field=StructureTemplate.class.getDeclaredField("f_74482_"); }
+            catch(NoSuchFieldException named){ field=StructureTemplate.class.getDeclaredField("palettes"); }
+            if(field.get(this) instanceof List<?> values && values.size()==1
+                    && values.get(0) instanceof StructureTemplate.Palette palette)return palette.blocks();
+            throw new IllegalStateException("Expected a single keep palette");
+        } catch(ReflectiveOperationException ex){
+            throw new IllegalStateException("Cannot read keep palette",ex);
+        }
     }
 
     @Inject(method={"createEntityIgnoreException","m_74543_"},at=@At("HEAD"),require=1,allow=1,remap=false)
