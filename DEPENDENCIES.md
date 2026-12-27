@@ -28,7 +28,7 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
-`node work/integration/build.cjs` 可独立从已提交源文件生成当前配置版本的安装内容（现为 0.6.0，只写仓库 outputs，不自动安装）。交易、个人领取、工业维护和换件对照另需用同一份 Gradle 工具构建[独立组件](work/integration/WORKSHOP.md#build)，并校验组件和数据。[经济回归](work/integration/economy.test.cjs)和[工艺回归](work/integration/workshop.test.cjs)使用 MOZU_MODS_DIR 下清单中的 25 份锁定原件、Forge universal 和 1.20.1 原版 client.jar（默认同一 Gradle 缓存，可用 MOZU_MC_JAR 指定）。锁定原件、材料回归及可选只读检查见[材料与工艺](work/integration/MATERIALS.md)。当前校验入口为 `work/integration/verify.cjs`，历史 `work/verify-integration.cjs` 依赖 v0.1.0 安装内容。完整校验 还依赖原模组资源提取缓存；需先提供清单中的完整模组集。两个提取脚本只读取 JAR，不运行模组：
+`node work/integration/build.cjs` 可独立从已提交源文件生成当前配置版本的安装内容（现为 0.7.0，只写仓库 outputs，不自动安装）。交易、个人领取、工业维护、换件与修理包保护另需用同一份 Gradle 工具构建[独立组件](work/integration/CIRCULAR.md#build)，并校验组件和数据。[回收与换件回归](work/integration/circular.test.cjs)、[经济回归](work/integration/economy.test.cjs)和[工艺回归](work/integration/workshop.test.cjs)使用 MOZU_MODS_DIR 下清单中的 25 份锁定原件、Forge universal 和 1.20.1 原版 client.jar（默认同一 Gradle 缓存，可用 MOZU_MC_JAR 指定）。独立组件的 verifyPartSwaps 任务另核验寂静装备、寂静核心库与沉浸工程三个原件指纹，在字节码上验证重映射后的注入。锁定原件、材料回归及可选只读检查见[材料与工艺](work/integration/MATERIALS.md)。当前校验入口为 `work/integration/verify.cjs`，历史 `work/verify-integration.cjs` 依赖 v0.1.0 安装内容。完整校验 还依赖原模组资源提取缓存；需先提供清单中的完整模组集。两个提取脚本只读取 JAR，不运行模组：
 
 ```powershell
 .\work\inspect-mods.ps1 -ModsPath 'D:\MinecraftInstance\mods'

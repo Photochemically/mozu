@@ -1,0 +1,165 @@
+{
+  "id": "rift_metallurgy",
+  "title": "裂隙冶金与编织",
+  "requires": [
+    "dimdoors",
+    "silentgear",
+    "immersiveengineering",
+    "create",
+    "enigmaticlegacy"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "rift_electrum_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "dimdoors"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "tag": "forge:ingots/azure_silver"
+        },
+        {
+          "tag": "forge:ingots/azure_silver"
+        },
+        {
+          "tag": "forge:ingots/azure_silver"
+        },
+        {
+          "tag": "forge:ingots/azure_silver"
+        },
+        {
+          "tag": "forge:ingots/gold"
+        },
+        {
+          "item": "dimdoors:rift_pearl"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:azure_electrum_ingot"
+        }
+      ]
+    },
+    "rift_electrum_arc": {
+      "type": "immersiveengineering:arc_furnace",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "dimdoors"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "input": {
+        "base_ingredient": {
+          "tag": "forge:ingots/azure_silver"
+        },
+        "count": 4
+      },
+      "additives": [
+        {
+          "tag": "forge:ingots/gold"
+        },
+        {
+          "item": "dimdoors:rift_pearl"
+        }
+      ],
+      "energy": 64000,
+      "time": 125,
+      "results": [
+        {
+          "item": "silentgear:azure_electrum_ingot"
+        }
+      ]
+    },
+    "rift_rod_weaving": {
+      "type": "dimdoors:shaped_tesselating",
+      "pattern": [
+        "  B",
+        "APA",
+        "B  "
+      ],
+      "key": {
+        "B": {
+          "item": "minecraft:blaze_rod"
+        },
+        "A": {
+          "item": "enigmaticlegacy:astral_dust"
+        },
+        "P": {
+          "item": "dimdoors:rift_pearl"
+        }
+      },
+      "weavingtime": 500,
+      "result": {
+        "item": "enigmaticlegacy:ender_rod",
+        "count": 3
+      }
+    },
+    "astral_rod_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "minecraft:blaze_rod"
+        },
+        {
+          "item": "minecraft:blaze_rod"
+        },
+        {
+          "item": "enigmaticlegacy:astral_dust"
+        },
+        {
+          "item": "enigmaticlegacy:astral_dust"
+        },
+        {
+          "item": "minecraft:ender_pearl"
+        }
+      ],
+      "results": [
+        {
+          "item": "enigmaticlegacy:ender_rod",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "dimdoors:rift_pearl": [
+      "4 蔚蓝银锭、1 金锭与 1 裂隙珍珠可炼出 1 蔚蓝琥珀金锭。",
+      "在加热工作盆或电弧炉中使用。裂隙珍珠需要稳定构造和末影珍珠。"
+    ],
+    "enigmaticlegacy:ender_rod": [
+      "星尘和烈焰棒各二，配普通末影珍珠加热搅拌得两根末影棍。",
+      "改用裂隙珍珠并在维度门的织造设备加工，同批可得三根。"
+    ]
+  },
+  "tooltips": {
+    "dimdoors:rift_pearl": [
+      "4 蔚蓝银锭、1 金锭与 1 裂隙珍珠可炼出 1 蔚蓝琥珀金锭。"
+    ],
+    "enigmaticlegacy:ender_rod": [
+      "星尘和烈焰棒各二，配普通末影珍珠加热搅拌得两根末影棍。"
+    ]
+  },
+  "guidePages": [
+    "裂隙珍珠的选择\n\n用四根世界纤维织出稳定构造，再配一颗末影珍珠织成裂隙珍珠。\n\n用它和四锭蔚蓝银、一锭金加热搅拌或电弧冶炼，可省一锭金。珍珠也能配两份星尘和两根烈焰棒，织出三根末影棍。"
+  ]
+}

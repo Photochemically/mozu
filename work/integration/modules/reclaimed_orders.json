@@ -1,0 +1,114 @@
+{
+  "id": "reclaimed_orders",
+  "title": "边角料加工委托",
+  "requires": [
+    "expedition_exchange",
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/refit.json": {
+      "schema": 1,
+      "orders": [
+        {
+          "job": "engineer",
+          "level": 2,
+          "emeralds": 1,
+          "input": {
+            "item": "minecraft:iron_nugget",
+            "count": 18
+          },
+          "result": {
+            "item": "create:iron_sheet",
+            "count": 2
+          },
+          "uses": 4,
+          "xp": 5
+        },
+        {
+          "job": "machinist",
+          "level": 4,
+          "emeralds": 2,
+          "input": {
+            "item": "immersiveengineering:nugget_steel",
+            "count": 18
+          },
+          "result": {
+            "item": "immersiveengineering:component_steel",
+            "count": 1
+          },
+          "uses": 2,
+          "xp": 10
+        },
+        {
+          "job": "electrician",
+          "level": 2,
+          "emeralds": 1,
+          "input": {
+            "item": "immersiveengineering:nugget_electrum",
+            "count": 9
+          },
+          "result": {
+            "item": "immersiveengineering:wire_electrum",
+            "count": 2
+          },
+          "uses": 4,
+          "xp": 5
+        },
+        {
+          "job": "outfitter",
+          "level": 2,
+          "emeralds": 1,
+          "input": {
+            "item": "immersiveengineering:hemp_fiber",
+            "count": 8
+          },
+          "result": {
+            "item": "immersiveengineering:hemp_fabric",
+            "count": 1
+          },
+          "uses": 4,
+          "xp": 5
+        },
+        {
+          "job": "gunsmith",
+          "level": 4,
+          "emeralds": 2,
+          "input": {
+            "item": "create:brass_nugget",
+            "count": 36
+          },
+          "result": {
+            "item": "create:brass_sheet",
+            "count": 4
+          },
+          "uses": 2,
+          "xp": 10
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "出门前的零料加工\n\n樱花门职业房里，结构工程师收 18 铁粒压两张铁板，电工收 9 琥珀金粒拉两根线，皮肤商收 8 工业大麻纤维织一块布。三项均需二级，另付 1 颗绿宝石。",
+    "高级加工委托\n\n四级机械师能用 18 钢粒装配一个钢机械零件。四级军火商能用 36 黄铜粒压四张黄铜板。两项另付 2 颗绿宝石。\n\n以上为基础报价，折扣只作用于绿宝石。用 /mozu orders 查看。"
+  ],
+  "jeiInfo": {
+    "immersiveengineering:nugget_steel": [
+      "四级机械师可代工。18 钢粒和 2 颗绿宝石换一个钢机械零件。",
+      "代工只在职业房提供，零件可用于钢甲维护。"
+    ],
+    "immersiveengineering:nugget_electrum": [
+      "二级电工可代工。9 琥珀金粒和 1 颗绿宝石换两根琥珀金线。",
+      "琥珀金线还可用于寂静装备的绑定结。"
+    ]
+  },
+  "tooltips": {
+    "immersiveengineering:nugget_steel": [
+      "四级机械师可代工。18 钢粒和 2 颗绿宝石换一个钢机械零件。"
+    ],
+    "immersiveengineering:nugget_electrum": [
+      "二级电工可代工。9 琥珀金粒和 1 颗绿宝石换两根琥珀金线。"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "version": "0.6.0",
-  "guideVersion": "0.6.0",
+  "version": "0.7.0",
+  "guideVersion": "0.7.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -40,6 +40,11 @@
     "powder_finishing": true,
     "affix_salvage": true,
     "affix_grading": true,
-    "industrial_service": true
+    "industrial_service": true,
+    "reclaimed_orders": true,
+    "site_recovery": true,
+    "rift_metallurgy": true,
+    "ether_industry": true,
+    "otherworld_parts": true
   }
 }

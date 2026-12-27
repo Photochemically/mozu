@@ -50,7 +50,14 @@ function inspect(config=cfg) {
     records[rel]=digest;
     return JSON.parse(bytes);
   };
-  const jobs=payload('expedition_exchange/careers').orders;
+  assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin']);
+  contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
+  contains('KitStorage',['Storage','silentgear:azure_repair_kit']);
+  contains('Catalog',['refit','withRefit','Direct refit buyback']);
+  const extra=payload('expedition_exchange/refit').orders;
+  assert.equal(extra.length,5);
+  const jobs=payload('expedition_exchange/careers').orders.concat(extra);
   const demand=payload('expedition_exchange/demand').demand;
   contains('Catalog$Demand',['minecraft:emerald','present','matches']);
   const service=payload('expedition_exchange/service').service;
@@ -65,7 +72,7 @@ function inspect(config=cfg) {
     const a=payload('advancements/'+id.slice(11));
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
-  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[15,10,4,6]);
+  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[20,10,4,6]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length,
     service:targets.size,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};

@@ -9,6 +9,7 @@ const {sources}=require('./economy.cjs');
 const {archive}=require('../l13/audit-lib.cjs');
 const config=require('./config.json'),built=assemble(),src=sources(),proof=audit(src,built);
 const ids=['advanced_metallurgy','industrial_kits','powder_finishing','affix_salvage','affix_grading','industrial_service'];
+const later=["reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts"];
 const mod=prefix=>path.join(process.env.MOZU_MODS_DIR,src.files.find(f=>f.startsWith(prefix)));
 function bytecode(prefix,...names){
   const exe=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javap.exe':'javap'):'javap';
@@ -26,7 +27,7 @@ test('0.5 data and assets are intact and six switches remove only their own cont
       assert.equal(createHash('sha256').update(built.files.get(row.path).content).digest('hex'),row.sha256,row.path);
   }
   const disable=names=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(id=>[id,false]))}});
-  const before=disable(ids);
+  const before=disable([...ids,...later]);
   assert.deepEqual(built.items,before.items);
   assert.deepEqual([before.modules.length,before.files.size,before.book.pages.length,before.jeiInfo.size],[33,136,62,39]);
   for(const id of ids){

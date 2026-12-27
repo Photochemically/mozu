@@ -194,7 +194,9 @@ function runArc(mode){
 }
 test('dynamic IE cache adapter is evidence only and a simulated hit reports actual output',()=>{
   const ids=probe.targets();
-  assert.equal(ids.length,35);
+  assert.equal(ids.length,51);
+  for(const item of ['immersiveengineering:wirecoil_steel','immersiveengineering:alu_scaffolding_grate_top',
+      'create:brass_sheet','silentgear:very_crude_repair_kit'])assert(ids.includes(item));
   assert(ids.includes("silentgear:azure_repair_kit")&&ids.includes("create:copper_diving_helmet"));
   assert.equal(probe.result(runArc('clear')).needsReview,false);
   const report=probe.result(runArc('hit'));

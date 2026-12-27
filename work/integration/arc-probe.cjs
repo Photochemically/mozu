@@ -11,7 +11,10 @@ function targets(built=assemble()){
   const parts=Object.values(built.modules.find(m=>m.id==='workshop_recovery').recipes);
   const kits=Object.values(built.modules.find(m=>m.id==='industrial_kits')?.recipes||{}).map(r=>r.result.item);
   const service=built.modules.some(m=>m.id==='industrial_service')?contract(built,'service').service.flatMap(r=>r.targets):[];
-  return [...new Set([...rows,...parts.map(r=>r.ingredients[0].item),...kits,...service])].sort();
+  const sites=Object.values(built.modules.find(m=>m.id==='site_recovery')?.recipes||{}).map(r=>r.ingredients[0].item);
+  const refit=built.modules.some(m=>m.id==='reclaimed_orders')?contract(built,'refit').orders.map(row=>row.result.item):[];
+  if(kits.length)kits.push(...['very_crude','crude','sturdy'].map(t=>'silentgear:'+t+'_repair_kit'));
+  return [...new Set([...sites,...refit,...rows,...parts.map(r=>r.ingredients[0].item),...kits,...service])].sort();
 }
 
 // Serialized for the pinned Rhino. Read the IE cache, not just the recipe manager's

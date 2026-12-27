@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dev.expedition'
-version = '0.6.0'
+version = '0.7.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }
 repositories { mavenCentral() }
@@ -26,7 +26,35 @@ test {
     systemProperty 'modulesDir', file('../modules').absolutePath
 }
 jar {
+    manifest.attributes(['MixinConfigs':'expedition_exchange.mixins.json'])
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     finalizedBy 'reobfJar'
+}
+
+// The test-only service operates on bytecode and uses the exact shipped archive.
+sourceSets {
+    weave {
+        java.srcDir '../../l13/bridge/src/weave/java'
+        java.include 'verify/P2Weave.java','verify/ExchangeWeave.java'
+        compileClasspath = configurations.testRuntimeClasspath
+    }
+}
+tasks.register('verifyPartSwaps', JavaExec) {
+    dependsOn 'weaveClasses','reobfJar'
+    mainClass='verify.ExchangeWeave'
+    javaLauncher=javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    def pins=new groovy.json.JsonSlurper().parse(file('../../mod-audit/manifest.json'))
+    def sources=pins.findAll { it.file.startsWith('silent-gear-') || it.file.startsWith('silent-lib-') || it.file.startsWith('ImmersiveEngineering-') }
+    def mods=System.getenv('MOZU_MODS_DIR')
+    def jars=sources.collect { new File(mods ?: 'libs',it.file) }
+    classpath=files(sourceSets.weave.output,tasks.named('jar').flatMap { it.archiveFile },jars,configurations.testRuntimeClasspath)
+    doFirst {
+        if(sources.size()!=3) throw new GradleException('Part or recycling fixtures missing')
+        jars.eachWithIndex { fixture,index ->
+            if(!fixture.isFile() || !java.security.MessageDigest.getInstance('SHA-256').digest(fixture.bytes)
+                .encodeHex().toString().equalsIgnoreCase(sources[index].sha256))
+                throw new GradleException('Wrong or missing pinned input '+fixture.name)
+        }
+    }
 }

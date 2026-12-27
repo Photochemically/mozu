@@ -1,0 +1,175 @@
+{
+  "id": "ether_industry",
+  "title": "以太冶炼与神秘工艺",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "enigmaticlegacy",
+    "apotheosis",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "etherium_arc": {
+      "type": "immersiveengineering:arc_furnace",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        }
+      ],
+      "input": {
+        "item": "enigmaticlegacy:etherium_ore"
+      },
+      "additives": [],
+      "energy": 102400,
+      "time": 200,
+      "results": [
+        {
+          "item": "enigmaticlegacy:etherium_ingot"
+        }
+      ]
+    },
+    "evil_ingot_arc": {
+      "type": "immersiveengineering:arc_furnace",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:evil_ingot"
+        }
+      ],
+      "input": {
+        "item": "minecraft:netherite_ingot"
+      },
+      "additives": [
+        {
+          "base_ingredient": {
+            "item": "enigmaticlegacy:evil_essence"
+          },
+          "count": 4
+        },
+        {
+          "base_ingredient": {
+            "item": "minecraft:ghast_tear"
+          },
+          "count": 4
+        }
+      ],
+      "energy": 204800,
+      "time": 400,
+      "results": [
+        {
+          "item": "enigmaticlegacy:evil_ingot"
+        }
+      ]
+    },
+    "infused_enchanter_pearl": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:enchanter_pearl"
+        },
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "heatRequirement": "superheated",
+      "ingredients": [
+        {
+          "item": "minecraft:emerald"
+        },
+        {
+          "item": "minecraft:ender_pearl"
+        },
+        {
+          "item": "minecraft:crying_obsidian"
+        },
+        {
+          "item": "enigmaticlegacy:evil_essence"
+        },
+        {
+          "item": "enigmaticlegacy:evil_essence"
+        },
+        {
+          "item": "apotheosis:gem_dust"
+        }
+      ],
+      "results": [
+        {
+          "item": "enigmaticlegacy:enchanter_pearl"
+        }
+      ]
+    },
+    "astral_azure_kit": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        " R ",
+        "MXM",
+        "MCM"
+      ],
+      "key": {
+        "R": {
+          "item": "enigmaticlegacy:ender_rod"
+        },
+        "X": {
+          "tag": "forge:gems/emerald"
+        },
+        "M": {
+          "tag": "forge:ingots/azure_electrum"
+        },
+        "C": {
+          "item": "immersiveengineering:component_steel"
+        }
+      },
+      "result": {
+        "item": "silentgear:azure_repair_kit"
+      }
+    }
+  },
+  "jeiInfo": {
+    "enigmaticlegacy:etherium_ingot": [
+      "电弧炉可把一块以太矿石炼成一锭以太。",
+      "保留熔炉和高炉工艺。电弧路线没有额外副产物。"
+    ],
+    "enigmaticlegacy:evil_ingot": [
+      "电弧炉可用下界合金锭、四份邪恶精髓与四滴恶魂之泪炼出一锭极恶锭。",
+      "原模组关闭此物品时，该加工路线也会关闭。"
+    ],
+    "enigmaticlegacy:enchanter_pearl": [
+      "超级加热时可用一份宝石粉替换两份烈焰粉。",
+      "仍需两份邪恶精髓，以及绿宝石、末影珍珠和哭泣的黑曜石各一。"
+    ]
+  },
+  "tooltips": {
+    "enigmaticlegacy:etherium_ingot": [
+      "电弧炉可把一块以太矿石炼成一锭以太。"
+    ],
+    "enigmaticlegacy:evil_ingot": [
+      "电弧炉可用下界合金锭、四份邪恶精髓与四滴恶魂之泪炼出一锭极恶锭。"
+    ],
+    "enigmaticlegacy:enchanter_pearl": [
+      "超级加热时可用一份宝石粉替换两份烈焰粉。"
+    ]
+  },
+  "guidePages": [
+    "异界工坊\n\n电弧炉能冶炼以太矿石。将一枚下界合金锭作为主输入，添加邪恶精髓和恶魂之泪各四份，可制成极恶锭。",
+    "把余料用到下一步\n\n附魔师的珍珠可在超级加热的工作盆中用一份宝石粉代替两份烈焰粉。\n\n蔚蓝维修包装配也可用末影棍替代末地烛，仍需绿宝石、钢机械零件和四锭蔚蓝琥珀金。"
+  ]
+}

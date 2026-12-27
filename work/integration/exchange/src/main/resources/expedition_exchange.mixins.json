@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "dev.expedition.exchange.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PartSwapMixin",
+    "PartUpgradeMixin",
+    "TraitRebuildMixin",
+    "ArcKitMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

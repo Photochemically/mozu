@@ -140,12 +140,16 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         Catalog current=EMPTY;
         Maintenance service=Maintenance.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service")) {
+        for (String name : List.of("careers","choices","demand","service","refit")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
                 require(data!=null,"Unreadable exchange resource");
                 if (name.equals("careers")) current=read(data,null);
+                else if (name.equals("refit")) {
+                    require(!bad.contains("careers") && !bad.contains("demand"),"Cannot verify refit offers");
+                    current=current.withRefit(data);
+                }
                 else if (name.equals("service")) service=Maintenance.read(data);
                 else if (name.equals("choices")) current=new Catalog(current.orders,read(null,data).nodes,List.of());
                 else {
@@ -158,6 +162,32 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
             }
         }
         return new Load(current,List.copyOf(bad),service);
+    }
+
+    // Check the optional extension after the original catalogs. Do not regenerate a resident's
+    // inventory or grant a second stock for the same material at a new price.
+    Catalog withRefit(JsonElement data) {
+        var all=new ArrayList<>(orders);
+        var extra=read(data,null).orders();
+        var jobs=new HashSet<String>();
+        for(var row:extra) {
+            var input=row.input().item();
+            var output=row.result().item();
+            require(jobs.add(row.job()) && (row.level()==2 || row.level()==4)
+                    && row.uses()<=(row.level()==2?4:2) && row.xp()<=10,"Invalid refit stock");
+            require(!input.equals("minecraft:emerald_block") && !output.equals("minecraft:emerald_block"),
+                    "Invalid refit currency");
+            for(var other:all) {
+                if(other.job().equals(row.job()))
+                    require(!other.input().item().equals(input) && row.level()!=other.level(),"Overlapping refit");
+            }
+            for(var purchase:demand)
+                require(!purchase.support().item().equals(output) && !purchase.goods().item().equals(output),
+                        "Direct refit buyback");
+            all.add(row);
+        }
+        all.sort(Comparator.comparingInt(Order::level));
+        return new Catalog(List.copyOf(all),nodes,demand);
     }
 
     Catalog withDemand(JsonElement data) {

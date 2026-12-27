@@ -21,7 +21,7 @@ test('all ten new routes have live source contracts, no registrations, rewards o
     assert(now,row.path);
     if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
   }
-  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service"].map(id=>[id,false]));
+  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts"].map(id=>[id,false]));
   const old=assemble({...config,modules:{...config.modules,...legacy,...Object.fromEntries(optional.map(id=>[id,false]))}});
   const previous=assemble({...config,modules:{...config.modules,...legacy}});
   assert.deepEqual(built.items,old.items);
@@ -142,6 +142,11 @@ function simulate(rows,inject){
       getCount:()=>row[3]+Number(inject==='extra'&&row[1].endsWith('_arc'))};
     return {isPresent:()=>row&&!(inject==='missing'&&key.id.endsWith('wire_weaving')),
       get:()=>({getOutputs:()=>({size:()=>1,get:()=>({getStack:()=>out,getMin:()=>row[3],getMax:()=>inject==='salvage'?4:row[4]})}),
+        getRollableResults:()=>({size:()=>row[5].length+Number(inject==='bonus'),get:i=>({
+          getChance:()=>inject==='chance'&&i===1?0.5:row[5][i][2],
+          getStack:()=>({isEmpty:()=>false,getCount:()=>row[5][i][1]+Number(inject==='secondary'&&i===1),
+            getItem:()=>({equals:id=>id===row[5][i][0]})})
+        })}),
         getResultItem:()=>out,getBaseOutputs:()=>({get:()=>out})})};
   }})};
   const log=s=>lines.push(s);
@@ -153,8 +158,8 @@ function simulate(rows,inject){
   return lines.join('\n');
 }
 test('standalone probe checks primary materials, tags and actual output counts in a simulated server',()=>{
-  assert.equal(checks.filter(c=>c[0]==='recipe').length,49);
-  assert.equal(checks.filter(c=>c[0]==='material').length,20);
+  assert.equal(checks.filter(c=>c[0]==='recipe').length,66);
+  assert.equal(checks.filter(c=>c[0]==='material').length,22);
   assert.equal(checks.filter(c=>c[0]==='salvage').length,5);
   assert.equal(checks.filter(c=>c[0]==='grade').length,6);
   assert(!checks.some(c=>c.includes('expedition:mutant_bone')));
@@ -163,7 +168,7 @@ test('standalone probe checks primary materials, tags and actual output counts i
 });
 test('probe result cannot reuse an earlier pass after missing recipe, drift, wrong slot or incomplete login',()=>{
   const ok=simulate(checks);
-  for(const fault of ['missing','tag','extra','wrongPart','grade','salvage']){
+  for(const fault of ['missing','tag','extra','wrongPart','grade','salvage','secondary','bonus','chance']){
     const next=simulate(checks,fault);
     assert.throws(()=>result(ok+'\n'+next,checks),/unresolved checks/);
   }

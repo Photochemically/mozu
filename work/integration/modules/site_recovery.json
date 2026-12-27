@@ -1,0 +1,246 @@
+{
+  "id": "site_recovery",
+  "title": "工地余料与旧线圈",
+  "requires": [
+    "immersiveengineering",
+    "create"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "recover_steel_scaffolding_standard": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:steel_scaffolding_standard"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 2
+        }
+      ]
+    },
+    "recover_alu_scaffolding_standard": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:alu_scaffolding_standard"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 1
+        }
+      ]
+    },
+    "recover_steel_scaffolding_grate_top": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:steel_scaffolding_grate_top"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 2
+        }
+      ]
+    },
+    "recover_alu_scaffolding_grate_top": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:alu_scaffolding_grate_top"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 1
+        }
+      ]
+    },
+    "recover_steel_scaffolding_wooden_top": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:steel_scaffolding_wooden_top"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 2
+        }
+      ]
+    },
+    "recover_alu_scaffolding_wooden_top": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:alu_scaffolding_wooden_top"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 1
+        }
+      ]
+    },
+    "recover_wirecoil_electrum": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wirecoil_electrum"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_electrum",
+          "count": 1
+        }
+      ]
+    },
+    "recover_wirecoil_copper": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wirecoil_copper"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 1
+        }
+      ]
+    },
+    "recover_wirecoil_steel": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wirecoil_steel"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 1
+        },
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:steel_scaffolding_standard": [
+      "三种完整钢脚手架均可送入粉碎轮，每块回收 2 钢粒。",
+      "木顶和格栅顶不影响返料，台阶先合回整块。"
+    ],
+    "immersiveengineering:alu_scaffolding_standard": [
+      "三种完整铝脚手架均可粉碎，每块回收 1 铝粒。",
+      "铝锭可拉线，供法拉第套装维护。"
+    ],
+    "immersiveengineering:wirecoil_copper": [
+      "每卷送进粉碎轮可回收 1 铜粒。",
+      "只接收指定种类的裸线圈，不含结构缆索或绝缘线圈。"
+    ],
+    "immersiveengineering:wirecoil_electrum": [
+      "每卷送进粉碎轮可回收 1 琥珀金粒。",
+      "只接收指定种类的裸线圈，不含结构缆索或绝缘线圈。"
+    ],
+    "immersiveengineering:wirecoil_steel": [
+      "每卷送进粉碎轮可回收 1 钢粒和 1 铝粒。",
+      "只接收指定种类的裸线圈，不含结构缆索或绝缘线圈。"
+    ]
+  },
+  "tooltips": {
+    "immersiveengineering:steel_scaffolding_standard": [
+      "三种完整钢脚手架均可送入粉碎轮，每块回收 2 钢粒。"
+    ],
+    "immersiveengineering:alu_scaffolding_standard": [
+      "三种完整铝脚手架均可粉碎，每块回收 1 铝粒。"
+    ],
+    "immersiveengineering:wirecoil_copper": [
+      "每卷送进粉碎轮可回收 1 铜粒。"
+    ],
+    "immersiveengineering:wirecoil_electrum": [
+      "每卷送进粉碎轮可回收 1 琥珀金粒。"
+    ],
+    "immersiveengineering:wirecoil_steel": [
+      "每卷送进粉碎轮可回收 1 钢粒和 1 铝粒。"
+    ]
+  },
+  "guidePages": [
+    "回收旧工地\n\n完整钢脚手架每块返两粒钢，铝架每块返一粒铝，三种顶面相同。台阶可先合回整块。\n\n低压、中压线圈各返一粒对应金属。高压线圈返钢、铝各一粒。粉碎只返材料，先取走需要保留的附加物。"
+  ]
+}

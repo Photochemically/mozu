@@ -4,10 +4,10 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="expedition_exchange"
-version="0.6.0"
+version="0.7.0"
 displayName="Expedition Exchange"
 displayTest="IGNORE_SERVER_VERSION"
-description='''Server-side career commissions and personal advancement choices for the Expedition integration data pack.'''
+description='''Career orders, personal rewards, industrial maintenance and Silent Gear part continuity.'''
 
 [[dependencies.expedition_exchange]]
 modId="forge"
