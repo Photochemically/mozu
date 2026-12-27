@@ -1,6 +1,6 @@
 # 开发交接入口
 
-2026-12-27 [B3 单人复测](PROGRESS.md#b3-recheck-20261227)已收尾。隔离实例现装 151329b。原农夫复工、驻军跨层、裂隙抽样、新旧塔与鸟舍往返见实测记录。收容所疑似卡入地板、辅助寻路、完整过夜及真人并发见[接力清单](NEXT_TASK.md)。正式目录与自然入口保持关闭。
+当前交接见[跨模组材料和工艺](work/integration/MATERIALS.md)、[离线验证](PROGRESS.md#materials-030)与[下一任务](NEXT_TASK.md)。L13 暂时冻结新增功能。隔离实例保留 [v4 副本实测](PROGRESS.md#v4-field-20261227)版本，[v5 离线优化](PROGRESS.md#terrain-pursuit-20261227)与新联动包均未安装，正式目录和自然入口仍关闭。
 
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。
 
@@ -114,7 +114,7 @@
 
 B1 单人小测已收尾：商人营地 READY、进出、标记石头返回后重进保留、新旧门立即回头返回均已确认。后续批次再验证完整重启、多人、其他 WDA 地图及 labfinal/Create/裂隙保护。
 
-双模板与背景板已并入[统合评估](CROSS_MOD_PROPERTIES.md#双模板与背景板)，待评审。现阶段仅分析和验证可行性。
+[双模板与背景板](CROSS_MOD_PROPERTIES.md#双模板与背景板)已进入[模块化首批开发](work/integration/MATERIALS.md)。以各功能模块维护配方和部件。
 
 Codex 与 DS 接力时查阅 [跨模组固有属性统合草案](CROSS_MOD_PROPERTIES.md)，认领范围并维护同一份证据与决策记录。
 

@@ -111,9 +111,12 @@ test('two independent recipes per step preserve duplicates, actual machine condi
 test('build refuses broken dependencies, explicitly disabled dependents emit no routes',()=>{
   assert.throws(()=>off('astral_fiber'),/requires enabled module/);
   assert.throws(()=>off('steelwoven_fiber'),/requires enabled module/);
-  const a=integration(off('jei_information','steelwoven_fiber'));
+  assert.throws(()=>off('jei_information','steelwoven_fiber'),/wire_weaving requires enabled module steelwoven_fiber/);
+  const reduced=off('jei_information','steelwoven_fiber','wire_weaving');
+  assert(!reduced.recipes.steelwoven_wire_weaving && !reduced.recipes.steelwoven_wire_mixing);
+  const a=integration(reduced);
   assert(a.recipes.astral_fiber && a.progression && !a.recipes.steelwoven_fiber);
-  const b=integration(off('jei_information','steelwoven_fiber','progression','astral_fiber'));
+  const b=integration(off('jei_information','steelwoven_fiber','wire_weaving','progression','astral_fiber'));
   assert.deepEqual(b.recipes,{});
   assert.equal(b.progression,null);
   assert.deepEqual(b.jei,{});

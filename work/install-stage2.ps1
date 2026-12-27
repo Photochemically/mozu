@@ -2,9 +2,14 @@
     [string]$PackageRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) 'outputs\联动试用版-v0.2.0'),
     [string]$PreviousPackageRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) 'outputs\联动试用版-v0.1.0'),
     [string]$InstanceRoot = 'C:\Users\hp\AppData\Roaming\.minecraft-forge-3',
+    [switch]$PreserveMatchingTranslations,
     [switch]$PreflightOnly
 )
 $ErrorActionPreference = 'Stop'
+if ($PreserveMatchingTranslations -and (!$PSBoundParameters.ContainsKey('InstanceRoot') -or
+    !$PSBoundParameters.ContainsKey('PackageRoot') -or !$PSBoundParameters.ContainsKey('PreviousPackageRoot'))) {
+    throw '保留单独安装的译文时须明确指定实例目录和新旧包目录'
+}
 $instancePath = [IO.Path]::GetFullPath($InstanceRoot).TrimEnd('\')
 $payloadPath = [IO.Path]::GetFullPath((Join-Path $PackageRoot '安装内容')).TrimEnd('\')
 $manifest = Get-Content -LiteralPath (Join-Path $PackageRoot '文件清单.json') -Raw -Encoding utf8 | ConvertFrom-Json
@@ -26,9 +31,35 @@ function Resolve-PayloadPath([string]$basePath, [string]$relative) {
     return $resolved
 }
 function Hash-File([string]$file) { return (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Test-ExistingTranslation($entry) {
+    if (@($entry.modules).Count -ne 1) { return $false }
+    if ($entry.modules[0] -ceq 'jei_information') {
+        return $entry.path -ceq 'kubejs/assets/jei/lang/zh_cn.json'
+    }
+    return $entry.modules[0] -ceq 'localization_zh_cn' -and (
+        $entry.path -cmatch '^kubejs/assets/[a-z0-9_-]+/lang/zh_cn\.json$' -or
+        $entry.path -cmatch '^kubejs/assets/immersiveengineering/manual/zh_cn/[a-z0-9_]+\.txt$'
+    )
+}
+function Test-StartupRegistration([string]$folder, [string]$owned, [string[]]$ids) {
+    foreach ($file in Get-ChildItem -LiteralPath $folder -Force) {
+        if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '启动脚本目录含链接，停止升级' }
+        if ($file.PSIsContainer) {
+            Test-StartupRegistration $file.FullName $owned $ids
+        } elseif ($file.FullName -ne $owned -and $file.Extension -eq '.js') {
+            $code = [IO.File]::ReadAllText($file.FullName)
+            foreach ($id in $ids) {
+                $pattern = '\.create\s*\(\s*["''\x60](?:kubejs:)?' + [regex]::Escape($id) + '["''\x60]'
+                if ($code -match $pattern) { throw "其他启动脚本可能重复注册 $id，请先核对 $($file.Name)" }
+            }
+        }
+    }
+}
 $old = @{}
+$translationsKept = 0
 $new = @{}
 foreach ($entry in $previous.files) {
+    if ($old.ContainsKey($entry.path)) { throw "重复旧版清单路径：$($entry.path)" }
     $target = Resolve-PayloadPath $instancePath $entry.path
     if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw "旧版文件缺失，停止覆盖：$target" }
     if ((Hash-File $target) -ne $entry.sha256) { throw "旧版文件已有改动，停止覆盖：$target" }
@@ -41,11 +72,26 @@ foreach ($entry in $manifest.files) {
     $source = Resolve-PayloadPath $payloadPath $entry.path
     $target = Resolve-PayloadPath $instancePath $entry.path
     if ((Hash-File $source) -ne $entry.sha256) { throw "发布文件指纹不符：$source" }
+    if ($entry.path -eq 'kubejs/startup_scripts/expedition_items.js') {
+        $ids = @([regex]::Matches([IO.File]::ReadAllText($source), 'event\.create\("(expedition_[a-z0-9_]+)"') | ForEach-Object { $_.Groups[1].Value })
+        $scripts = Split-Path -Parent $target
+        if ($ids.Count -and (Test-Path -LiteralPath $scripts)) {
+            Test-StartupRegistration $scripts $target $ids
+        }
+    }
     if ($old.ContainsKey($entry.path)) {
         if ($old[$entry.path].sha256 -eq $entry.sha256) { continue }
         $before = $old[$entry.path].sha256
     } else {
-        if (Test-Path -LiteralPath $target) { throw "新增文件与现有文件重名，停止覆盖：$target" }
+        if (Test-Path -LiteralPath $target) {
+            # A prior client-only language delivery is outside the upgrade and rollback sets.
+            if ($PreserveMatchingTranslations -and (Test-ExistingTranslation $entry) -and
+                    (Test-Path -LiteralPath $target -PathType Leaf) -and ((Hash-File $target) -eq $entry.sha256)) {
+                $translationsKept++
+                continue
+            }
+            throw "新增文件与现有文件重名，停止覆盖：$target"
+        }
         $before = $null
     }
     $changes += [pscustomobject]@{path=$entry.path;action='write';beforeSha256=$before;afterSha256=$entry.sha256}
@@ -56,7 +102,7 @@ foreach ($entry in $previous.files) {
     }
 }
 if ($PreflightOnly) {
-    [pscustomobject]@{status='preflight_passed';changedFiles=$changes.Count;preservedFiles=$manifest.files.Count-@($changes | Where-Object action -eq 'write').Count} | ConvertTo-Json
+    [pscustomobject]@{status='preflight_passed';existingTranslations=$translationsKept;changedFiles=$changes.Count;preservedFiles=$manifest.files.Count-@($changes | Where-Object action -eq 'write').Count} | ConvertTo-Json
     return
 }
 $taskRoot = Split-Path -Parent $PSScriptRoot

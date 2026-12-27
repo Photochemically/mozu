@@ -1,0 +1,94 @@
+{
+  "id": "hemp_grip",
+  "title": "坚韧布料握把",
+  "requires": [
+    "immersiveengineering",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "materials": {
+    "hemp_fabric": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:wood",
+      "availability": {
+        "tier": 1,
+        "categories": [
+          "organic",
+          "cloth"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": true
+      },
+      "crafting_items": {
+        "main": {
+          "item": "immersiveengineering:hemp_fabric"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.hemp_fabric"
+      },
+      "stats": {
+        "grip": {
+          "harvest_speed": {
+            "mul1": 0.18
+          },
+          "repair_efficiency": {
+            "mul1": 0.05
+          }
+        }
+      },
+      "traits": {
+        "grip": [
+          {
+            "name": "silentgear:flexible",
+            "level": 1
+          }
+        ]
+      },
+      "model": {
+        "main/fragment": [
+          {
+            "texture": "silentgear:cloth",
+            "color": "#BB9964"
+          }
+        ],
+        "grip/part": [
+          {
+            "texture": "silentgear:grip",
+            "color": "#BB9964"
+          }
+        ],
+        "grip/all": [
+          {
+            "texture": "silentgear:grip_wool",
+            "color": "#BB9964"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.hemp_fabric": "坚韧布料"
+    },
+    "en_us": {
+      "material.expedition.hemp_fabric": "Tough Fabric"
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:hemp_fabric": [
+      "可作寂静装备握把，偏重采掘速度，略微提高维修效率。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:hemp_fabric": [
+      "农作物也能做装备。用工业大麻纤维围住一根木棍，织成坚韧布料。",
+      "可制成寂静装备握把，适合常用的采掘工具。"
+    ]
+  },
+  "guidePages": [
+    "从田里到工坊\n\n用八份工业大麻纤维围住一根木棍，合成坚韧布料。用它制作寂静装备握把，可以提高采掘速度。\n\n若更在意维修效率，羊毛握把仍值得保留。"
+  ]
+}

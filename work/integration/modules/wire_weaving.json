@@ -1,0 +1,72 @@
+{
+  "id": "wire_weaving",
+  "title": "钢织星线单份工艺",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "dimdoors"
+  ],
+  "dependsOn": [
+    "steelwoven_fiber"
+  ],
+  "recipes": {
+    "steelwoven_wire_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "kubejs:expedition_astral_fiber"
+        },
+        {
+          "tag": "forge:wires/steel"
+        }
+      ],
+      "results": [
+        {
+          "item": "kubejs:expedition_steelwoven_fiber"
+        }
+      ]
+    },
+    "steelwoven_wire_weaving": {
+      "type": "dimdoors:shaped_tesselating",
+      "pattern": [
+        "AW"
+      ],
+      "key": {
+        "A": {
+          "item": "kubejs:expedition_astral_fiber"
+        },
+        "W": {
+          "tag": "forge:wires/steel"
+        }
+      },
+      "result": {
+        "item": "kubejs:expedition_steelwoven_fiber"
+      },
+      "weavingtime": 300
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:wire_steel": [
+      "1 根钢线与 1 份星纤维可制成 1 份钢织星线。"
+    ],
+    "kubejs:expedition_steelwoven_fiber": [
+      "单份工艺可用 1 星纤维和 1 钢线。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:wire_steel": [
+      "动力锯切 1 张钢板，或用线缆模具冲压 1 个钢锭，可得到 2 根钢线。",
+      "在维度织造设备里横排星纤维、钢线，各 1 份得到 1 份钢织星线。也能加热搅拌。"
+    ]
+  },
+  "guidePages": [
+    "只剩一份星纤维？\n\n把星纤维放在钢线左边织造，或将两者放入工作盆加热搅拌，得到一份钢织星线。\n\n用机械动力切钢板或用线缆模具冲压钢锭可得两根钢线。用剪线钳手工剪板只能得到一根。"
+  ]
+}

@@ -1,5 +1,7 @@
 # 路线图入口
 
+当前优先[跨模组材料与工艺](work/integration/MATERIALS.md)及[后续商人、节点奖励与合测](NEXT_TASK.md)。L13 暂时冻结新增功能。
+
 ## 主世界城市、村庄与自然门选址
 
 2026-12-24 [城市与村庄避让、聚落优先落门](work/l12/README.md#settlement-entries)已完成[野外分布回放、通行与到岗检查](work/l13/SETTLEMENTS.md#wild-access)。下一步用[同种子新世界](work/l13/SETTLEMENTS.md#sampling)核对实际保护范围、农夫生产与分区落门比例。最高层楼顶专属门独立验收。
@@ -49,9 +51,9 @@
 
 2026-11-28 已明确成就判阶段、工艺决定制作、节点可选装备或材料。早期开放弱跨侧工艺，少数后期可要求两侧工序。见 [阶段与工艺设计](CROSS_MOD_PROPERTIES.md#成就阶段与跨侧工艺)。
 
-双模板与背景板已并入[统合评估](CROSS_MOD_PROPERTIES.md#双模板与背景板)，待评审。现阶段仅分析和验证可行性。
+[双模板与背景板](CROSS_MOD_PROPERTIES.md#双模板与背景板)已进入[模块化首批开发](work/integration/MATERIALS.md)。以各功能模块维护配方和部件。
 
-[跨模组固有属性统合](CROSS_MOD_PROPERTIES.md) 已列入后续设计，排在本阶段审查与修复之后，待用户确认。
+
 
 复用现有路线与工作包，不复制任务列表或另设完成率。
 

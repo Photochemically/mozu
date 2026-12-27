@@ -1,0 +1,177 @@
+{
+  "id": "gear_alloys",
+  "title": "深红钢与蔚蓝琥珀金的工业冶炼",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "crimson_steel_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "tag": "forge:ingots/crimson_iron"
+        },
+        {
+          "tag": "forge:ingots/crimson_iron"
+        },
+        {
+          "tag": "forge:ingots/crimson_iron"
+        },
+        {
+          "tag": "forge:ingots/crimson_iron"
+        },
+        {
+          "tag": "forge:rods/blaze"
+        },
+        {
+          "tag": "forge:rods/blaze"
+        },
+        {
+          "item": "minecraft:magma_cream"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:crimson_steel_ingot"
+        }
+      ]
+    },
+    "crimson_steel_arc": {
+      "type": "immersiveengineering:arc_furnace",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "input": {
+        "base_ingredient": {
+          "tag": "forge:ingots/crimson_iron"
+        },
+        "count": 4
+      },
+      "additives": [
+        {
+          "base_ingredient": {
+            "tag": "forge:rods/blaze"
+          },
+          "count": 2
+        },
+        {
+          "item": "minecraft:magma_cream"
+        }
+      ],
+      "energy": 51200,
+      "time": 100,
+      "results": [
+        {
+          "item": "silentgear:crimson_steel_ingot"
+        }
+      ]
+    },
+    "azure_electrum_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "tag": "forge:ingots/azure_silver"
+        },
+        {
+          "tag": "forge:ingots/azure_silver"
+        },
+        {
+          "tag": "forge:ingots/azure_silver"
+        },
+        {
+          "tag": "forge:ingots/azure_silver"
+        },
+        {
+          "tag": "forge:ingots/gold"
+        },
+        {
+          "tag": "forge:ingots/gold"
+        },
+        {
+          "tag": "forge:ender_pearls"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:azure_electrum_ingot"
+        }
+      ]
+    },
+    "azure_electrum_arc": {
+      "type": "immersiveengineering:arc_furnace",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ],
+      "input": {
+        "base_ingredient": {
+          "tag": "forge:ingots/azure_silver"
+        },
+        "count": 4
+      },
+      "additives": [
+        {
+          "base_ingredient": {
+            "tag": "forge:ingots/gold"
+          },
+          "count": 2
+        },
+        {
+          "tag": "forge:ender_pearls"
+        }
+      ],
+      "energy": 51200,
+      "time": 100,
+      "results": [
+        {
+          "item": "silentgear:azure_electrum_ingot"
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "silentgear:crimson_steel_ingot": [
+      "加热搅拌或电弧炉冶炼，每锭消耗4 深红铁锭、2 烈焰棒、1 岩浆膏。"
+    ],
+    "silentgear:azure_electrum_ingot": [
+      "加热搅拌或电弧炉冶炼，每锭消耗4 蔚蓝银锭、2 金锭、1 末影珍珠。"
+    ]
+  },
+  "jeiInfo": {
+    "silentgear:crimson_steel_ingot": [
+      "每锭用料为4 深红铁锭、2 烈焰棒、1 岩浆膏。",
+      "可在工作盆中加热搅拌，或用电弧炉冶炼。",
+      "电弧炉将 4 枚主锭放在同一格，另两种材料分别放入添加剂槽。相同添加剂请叠在一起。"
+    ],
+    "silentgear:azure_electrum_ingot": [
+      "每锭用料为4 蔚蓝银锭、2 金锭、1 末影珍珠。",
+      "可在工作盆中加热搅拌，或用电弧炉冶炼。",
+      "电弧炉将 4 枚主锭放在同一格，另两种材料分别放入添加剂槽。相同添加剂请叠在一起。"
+    ]
+  },
+  "guidePages": [
+    "两种远征合金\n\n4 深红铁锭、2 烈焰棒和 1 岩浆膏制成 1 深红钢锭。\n\n4 蔚蓝银锭、2 金锭和 1 末影珍珠制成 1 蔚蓝琥珀金锭。\n\n可用加热工作盆或电弧炉。主锭叠在同一格，两种添加剂各占一格。"
+  ]
+}

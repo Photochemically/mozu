@@ -28,7 +28,7 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
-`node work/integration/build.cjs` 可独立从已提交源文件生成当前配置版本的安装内容（现为 0.2.2）（只写仓库 outputs，不自动安装）。当前校验入口为 `work/integration/verify.cjs`，历史 `work/verify-integration.cjs` 依赖 v0.1.0 安装内容。完整校验 还依赖原模组资源提取缓存；需先提供清单中的完整模组集。两个提取脚本只读取 JAR，不运行模组：
+`node work/integration/build.cjs` 可独立从已提交源文件生成当前配置版本的安装内容（现为 0.3.0）（只写仓库 outputs，不自动安装）。锁定原件、材料回归及可选只读检查见[材料与工艺](work/integration/MATERIALS.md)。当前校验入口为 `work/integration/verify.cjs`，历史 `work/verify-integration.cjs` 依赖 v0.1.0 安装内容。完整校验 还依赖原模组资源提取缓存；需先提供清单中的完整模组集。两个提取脚本只读取 JAR，不运行模组：
 
 ```powershell
 .\work\inspect-mods.ps1 -ModsPath 'D:\MinecraftInstance\mods'

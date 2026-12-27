@@ -1,0 +1,70 @@
+{
+  "id": "slate_processing",
+  "title": "宝石融合板岩压制",
+  "requires": [
+    "create",
+    "apotheosis"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "fused_slate_compacting": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "ingredients": [
+        {
+          "tag": "apotheosis:deepslate"
+        },
+        {
+          "tag": "apotheosis:deepslate"
+        },
+        {
+          "tag": "apotheosis:deepslate"
+        },
+        {
+          "tag": "apotheosis:deepslate"
+        },
+        {
+          "tag": "apotheosis:deepslate"
+        },
+        {
+          "tag": "apotheosis:deepslate"
+        },
+        {
+          "tag": "apotheosis:deepslate"
+        },
+        {
+          "tag": "apotheosis:deepslate"
+        },
+        {
+          "item": "apotheosis:gem_dust"
+        }
+      ],
+      "results": [
+        {
+          "item": "apotheosis:gem_fused_slate",
+          "count": 8
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "apotheosis:gem_dust": [
+      "神化冒险模块开启时，1 宝石粉与 8 深板岩可在工作盆压成 8 个宝石融合板岩。"
+    ]
+  },
+  "jeiInfo": {
+    "apotheosis:gem_dust": [
+      "需开启神化冒险模块。",
+      "用动力辊压机在工作盆里压制 8 块深板岩与 1 份宝石粉，得到 8 个宝石融合板岩。",
+      "深板岩可换成神化认可的深板岩圆石等变体。"
+    ]
+  },
+  "guidePages": [
+    "一份宝石粉的去向\n\n神化冒险模块开启后，把 8 块深板岩和 1 份宝石粉放进工作盆。上方的动力辊压机一次压出 8 块宝石融合板岩。\n\n手工合成的用量和产量相同。"
+  ]
+}

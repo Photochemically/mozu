@@ -24,6 +24,8 @@ function assemble(config = defaults) {
   }
   const items = new Map(), tooltips = new Map(), languages = {}, languageOwners = {};
   const recipes = {}, materials = {}, jeiInfo = new Map();
+  // Each production module owns its own notes, the existing JEI switch gates all of them.
+  const includeJei = modules.some(m => m.id === 'jei_information');
   for (const mod of modules) {
     for (const entry of mod.items || []) {
       if (!/^expedition_[a-z0-9_]+$/.test(entry.id) || items.has(entry.id)) throw Error(`Invalid or duplicate item: ${entry.id}`);
@@ -47,7 +49,7 @@ function assemble(config = defaults) {
       if (!tooltips.has(id)) tooltips.set(id,{lines:[],modules:[]});
       tooltips.get(id).lines.push(...lines); tooltips.get(id).modules.push(mod.id);
     }
-    for (const [id, lines] of Object.entries(mod.jeiInfo || {})) {
+    for (const [id, lines] of Object.entries(includeJei ? mod.jeiInfo || {} : {})) {
       if (!/^[a-z0-9_]+:[a-z0-9_]+$/.test(id)) throw Error(`Invalid JEI info item id: ${id}`);
       if (jeiInfo.has(id)) throw Error(`Duplicate JEI info entry: ${id}`);
       if (!Array.isArray(lines) || !lines.length || lines.some(l => typeof l !== 'string' || !l.length)) throw Error(`Invalid JEI info lines for ${id}`);

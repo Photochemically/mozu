@@ -51,7 +51,7 @@ const knownItems = new Set(indexes.flatMap(p=>{const m=p.match(/^assets\/([^/]+)
 for(const[p,v]of sourceData.filter(([p])=>/\/lang\/en_us\.json$/.test(p))) for(const key of Object.keys(v)) {
   const m=key.match(/^(?:item|block)\.([^.]+)\.(.+)$/);if(m)knownItems.add(m[1]+':'+m[2]);
 }
-for(const id of ['copper_ingot','iron_ingot','gunpowder','string','paper','flint','book','written_book'])knownItems.add('minecraft:'+id);
+for(const id of ['copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book'])knownItems.add('minecraft:'+id);
 for(const id of built.items.keys())knownItems.add('kubejs:'+id);
 function allItemRefs(value,result = new Set()) {
   if(!value || typeof value!=='object')return result;
@@ -100,7 +100,14 @@ function inputs(r){
   return r.ingredients || [r.input || r.ingredient];
 }
 function outputs(r){return r.results || [typeof r.result==='string'?{item:r.result}:r.result];}
-function quantities(ingredients){const result={};for(const i of ingredients)result[i.item]=(result[i.item]||0)+(i.count||1);return result;}
+function quantities(ingredients){
+  const result={};
+  for(const i of ingredients){
+    const key=i.item??'#'+i.tag;
+    result[key]=(result[key]||0)+(i.count??1);
+  }
+  return result;
+}
 test('暗金属新增加工与原有碎片、金属堆、粒、锭、块转换均守恒',()=>{
   const mass=Object.fromEntries(Object.entries({pieceofdarkmetal:1,pileof_dark_metal:9,dark_metal_nugget:1,dark_metal_ingot:9,dark_metal_block:81}).map(([id,n])=>['born_in_chaos_v1:'+id,n]));
   let checked=0;
@@ -144,14 +151,16 @@ test('新材料限定部件种类；特性与属性来自已有材料系统；�
   const traits=new Set(existing.flatMap(m=>Object.values(m.traits||{}).flat().map(t=>t.name)));
   const stats=new Set(existing.flatMap(m=>Object.values(m.stats||{}).flatMap(s=>Object.keys(s))));
   const textures=new Set(existing.flatMap(m=>Object.values(m.model||{}).flat().map(t=>t.texture)));
-  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber']){
+  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber','hemp_fabric','dark_plate']){
     const m=built.materials[name];
     if(!m)continue;
     for(const key of Object.values(m.stats).flatMap(s=>Object.keys(s)))assert(stats.has(key),key);
-    for(const trait of Object.values(m.traits).flat())assert(traits.has(trait.name),trait.name);
+    for(const trait of Object.values(m.traits||{}).flat())assert(traits.has(trait.name),trait.name);
     for(const layer of Object.values(m.model).flat())assert(textures.has(layer.texture),layer.texture);
     for(const id of allItemRefs(m.crafting_items))assert(!existing.some(e=>allItemRefs(e.crafting_items).has(id)),id);
   }
+  if(config.modules.dark_lining)assert.deepEqual(Object.keys(built.materials.dark_plate.stats),['lining']);
+  if(config.modules.hemp_grip)assert.deepEqual(Object.keys(built.materials.hemp_fabric.stats),['grip']);
   assert.deepEqual(Object.keys(built.materials.astral_fiber.stats).sort(),['binding','cord']);
   assert.deepEqual(Object.keys(built.materials.mutant_bone.stats),['rod']);
   assert.equal(built.materials.mutant_bone.crafting_items.main,undefined);
@@ -187,10 +196,17 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  assert.equal(built.jeiInfo.size, 14);
+  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1};
+  for(const [id,count] of Object.entries(notes))if(config.modules[id])
+    assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
-  const source = fs.readFileSync(path.join(__dirname,'modules/jei_information.json'),'utf8');
-  const ids = [...source.matchAll(/"([a-z0-9_]+:[a-z0-9_]+)"\s*:\s*\[/g)].map(match=>match[1]);
+  const ids = built.modules.filter(m=>m.jeiInfo).flatMap(m=>{
+    const source=fs.readFileSync(path.join(__dirname,'modules',m.id+'.json'),'utf8');
+    const matches=[...source.matchAll(/"([a-z0-9_]+:[a-z0-9_]+)"\s*:\s*\[/g)].map(match=>match[1]);
+    // Tooltips often refer to the same item. Count both sections explicitly.
+    assert.deepEqual(matches.sort(),[...Object.keys(m.jeiInfo),...Object.keys(m.tooltips||{})].sort());
+    return Object.keys(m.jeiInfo);
+  });
   assert.deepEqual(ids.sort(), [...built.jeiInfo.keys()].sort());
   const banned = [/掉率/, /爆率/, /概率/, /几率/, /必掉/, /必出/, /隐藏奖励/, /首领秘密/];
   for (const [id, v] of built.jeiInfo) {

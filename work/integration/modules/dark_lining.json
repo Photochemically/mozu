@@ -1,0 +1,127 @@
+{
+  "id": "dark_lining",
+  "title": "暗金属护甲板与复合衬里",
+  "requires": [
+    "create",
+    "born_in_chaos_v1",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "dark_plate_compacting": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "born_in_chaos_v1"
+        }
+      ],
+      "ingredients": [
+        {
+          "item": "born_in_chaos_v1:dark_metal_ingot"
+        },
+        {
+          "item": "born_in_chaos_v1:dark_metal_ingot"
+        },
+        {
+          "item": "born_in_chaos_v1:dark_metal_ingot"
+        },
+        {
+          "item": "born_in_chaos_v1:dark_metal_ingot"
+        },
+        {
+          "item": "born_in_chaos_v1:dark_metal_ingot"
+        },
+        {
+          "item": "born_in_chaos_v1:monster_skin"
+        },
+        {
+          "item": "born_in_chaos_v1:monster_skin"
+        },
+        {
+          "item": "born_in_chaos_v1:monster_skin"
+        },
+        {
+          "item": "born_in_chaos_v1:monster_skin"
+        }
+      ],
+      "results": [
+        {
+          "item": "born_in_chaos_v1:armor_plate_from_dark_metal"
+        }
+      ]
+    }
+  },
+  "materials": {
+    "dark_plate": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:wood",
+      "availability": {
+        "tier": 2,
+        "categories": [
+          "metal",
+          "cloth"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": true
+      },
+      "crafting_items": {
+        "main": {
+          "item": "born_in_chaos_v1:armor_plate_from_dark_metal"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.dark_plate"
+      },
+      "stats": {
+        "lining": {
+          "armor_toughness": {
+            "add": 0.5
+          },
+          "knockback_resistance": {
+            "add": 0.05
+          }
+        }
+      },
+      "model": {
+        "main/fragment": [
+          {
+            "texture": "silentgear:cloth",
+            "color": "#584A62"
+          }
+        ],
+        "lining/part": [
+          {
+            "texture": "silentgear:lining_cloth",
+            "color": "#584A62"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.dark_plate": "暗金属护甲板"
+    },
+    "en_us": {
+      "material.expedition.dark_plate": "Dark Metal Armor Plate"
+    }
+  },
+  "tooltips": {
+    "born_in_chaos_v1:armor_plate_from_dark_metal": [
+      "可作寂静装备衬里，增加护甲韧性和击退抗性。"
+    ]
+  },
+  "jeiInfo": {
+    "born_in_chaos_v1:armor_plate_from_dark_metal": [
+      "工作盆压制 5 个暗金属锭与 4 张怪物皮，得到 1 块护甲板。",
+      "可制作寂静装备衬里，兼顾护甲韧性与击退抗性。",
+      "也可留作原有暗金属盔甲的锻造材料。"
+    ]
+  },
+  "guidePages": [
+    "护甲板的两种用法\n\n5 暗金属锭和 4 张怪物皮可以手工合成或在工作盆中压成一块暗金属护甲板。\n\n保留它用于锻造，或把它制成寂静装备的衬里。衬里兼顾护甲韧性与击退抗性。"
+  ]
+}

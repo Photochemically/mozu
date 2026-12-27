@@ -1,0 +1,80 @@
+{
+  "id": "industrial_alloys",
+  "title": "工作盆合金",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "electrum_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "tag": "forge:ingots/gold"
+        },
+        {
+          "tag": "forge:ingots/silver"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:ingot_electrum",
+          "count": 2
+        }
+      ]
+    },
+    "constantan_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "tag": "forge:ingots/copper"
+        },
+        {
+          "tag": "forge:ingots/nickel"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:ingot_constantan",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:ingot_electrum": [
+      "加热搅拌 1 金锭和 1 银锭，得到 2 锭。"
+    ],
+    "immersiveengineering:ingot_constantan": [
+      "加热搅拌 1 铜锭和 1 镍锭，得到 2 锭。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:ingot_electrum": [
+      "金锭与银锭各 1 枚，在加热的工作盆中搅拌可得 2 枚琥珀金锭。",
+      "合金窑和电弧炉也能按相同比例冶炼。"
+    ],
+    "immersiveengineering:ingot_constantan": [
+      "铜锭与镍锭各 1 枚，在加热的工作盆中搅拌可得 2 枚康铜锭。",
+      "已有合金窑或电弧炉时，可直接沿用原产线。"
+    ]
+  },
+  "guidePages": [
+    "工作盆里的合金\n\n已有黄铜产线？换一组原料就能做另外两种合金。\n\n金锭配银锭，制成琥珀金。铜锭配镍锭，制成康铜。每种各放 1 锭，加热搅拌得到 2 锭。\n\n合金窑和电弧炉的产量相同。"
+  ]
+}

@@ -1,0 +1,165 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+const {assemble} = require('./build.cjs');
+const config = require('./config.json');
+const {originals,audit} = require('./materials.cjs');
+const src=originals(), built=assemble(), report=audit(src,built);
+const optional=['industrial_alloys','gear_alloys','wire_weaving','slate_processing','dark_lining','hemp_grip'];
+function rejects(edit) {
+  const a=assemble();
+  edit(a.recipes,a.materials);
+  assert.throws(()=>audit(src,a),{name:'AssertionError'});
+}
+test('all ten new routes have live source contracts, no registrations, rewards or old data changed',()=>{
+  const before=require('../../outputs/联动试用版-v0.2.2/文件清单.json');
+  const hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
+  for(const row of before.files){
+    const now=built.files.get(row.path);
+    assert(now,row.path);
+    if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
+  }
+  const old=assemble({...config,modules:{...config.modules,...Object.fromEntries(optional.map(id=>[id,false]))}});
+  assert.deepEqual(built.items,old.items);
+  assert.equal(old.jeiInfo.size,14);
+  assert.equal(old.book.pages.length,35);
+  assert.equal(Object.keys(report.recipes).length,10);
+  assert.deepEqual(Object.keys(built.recipes).filter(k=>!old.recipes[k]).sort(),Object.keys(report.recipes).sort());
+  assert.deepEqual(Object.keys(built.materials).filter(k=>!old.materials[k]).sort(),['dark_plate','hemp_fabric']);
+  for(const [file,row] of old.files)if(file.startsWith('kubejs/data/'))assert.deepEqual(row,built.files.get(file));
+});
+test('all independent switches remove their own recipes, equipment, guide, tooltips and JEI notes',()=>{
+  for(const id of optional){
+    const a=assemble({...config,modules:{...config.modules,[id]:false}});
+    const m=built.modules.find(x=>x.id===id);
+    for(const key of Object.keys(m.recipes||{}))assert(!a.recipes[key]);
+    for(const key of Object.keys(m.materials||{}))assert(!a.materials[key]);
+    for(const key of Object.keys(m.jeiInfo))assert(!a.jeiInfo.has(key));
+    for(const page of m.guidePages)assert(!a.book.pages.includes(JSON.stringify({text:page})));
+    for(const [item,rows] of Object.entries(m.tooltips))
+      for(const line of rows)assert(!a.files.get('kubejs/client_scripts/expedition_tooltips.js').content.includes(line),item);
+    for(const output of a.files.values())assert(!output.modules.includes(id));
+  }
+});
+test('Create and IE share sheet inputs, SG consumes the intended metals without merging alloys',()=>{
+  for(const metal of ['iron','gold','copper'])assert.equal(report.tags['forge:plates/'+metal].length,2);
+  for(const [key,values] of Object.entries(report.tags)){
+    if(key.startsWith('forge:ingots/')){
+      assert.equal(values.length,1);
+      const name=key.split('/')[1];
+      const expected=['iron','copper','gold'].includes(name)?'minecraft:'+name+'_ingot':
+        ['brass','zinc'].includes(name)?'create:'+name+'_ingot':
+        name.includes('_')?'silentgear:'+name+'_ingot':'immersiveengineering:ingot_'+name;
+      assert.deepEqual(values,[expected]);
+    }
+  }
+  assert.deepEqual(report.tags['forge:ender_pearls'],['minecraft:ender_pearl']);
+  assert.deepEqual(report.tags['forge:rods/blaze'],['minecraft:blaze_rod']);
+  rejects(r=>r.electrum_mixing.ingredients[1].tag='forge:ingots/azure_silver');
+  rejects(r=>r.constantan_mixing.results[0].count++);
+  rejects(r=>delete r.electrum_mixing.heatRequirement);
+});
+test('a drift in the original cost or an accidentally duplicated native route stops the review',()=>{
+  const target='data/immersiveengineering/recipes/alloysmelter/constantan.json';
+  assert.throws(()=>audit({...src,read:k=>k===target?{...src.read(k),input1:{tag:'forge:ingots/gold'}}:src.read(k)},built));
+  const data=new Map(src.data);
+  data.set('data/create/recipes/collision.json',JSON.stringify(built.recipes.crimson_steel_mixing));
+  assert.throws(()=>audit({...src,data},built),/duplicate native process/);
+});
+test('the arc furnace needs four in the input stack, two in one additive stack and the catalyst',()=>{
+  for(const name of ['azure_electrum','crimson_steel']){
+    const key=name+'_arc';
+    assert.equal(report.recipes[key].inputs.length,7);
+    assert.deepEqual(report.recipes[key],report.recipes[name+'_mixing']);
+    rejects(r=>r[key].input.count--);
+    rejects(r=>r[key].additives.pop());
+    rejects(r=>{const a=r[key].additives;a.splice(0,1,a[0].base_ingredient,a[0].base_ingredient);});
+    rejects(r=>r[key].energy=0);
+    rejects(r=>r[key].results[0].chance=0.5);
+    rejects(r=>r[name+'_mixing'].ingredients.splice(1,1));
+  }
+});
+test('pinned IE serializer and machine both read sized amounts, not just the JEI view',()=>{
+  const exe=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javap.exe':'javap'):'javap';
+  const jar=path.join(process.env.MOZU_MODS_DIR,src.files.find(f=>f.startsWith('ImmersiveEngineering-')));
+  const base='blusunrize.immersiveengineering.common.';
+  const code=execFileSync(exe,['-classpath',jar,'-p','-c',base+'crafting.IngredientWithSizeSerializer',
+    base+'crafting.serializers.ArcFurnaceRecipeSerializer',base+'blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic'],
+    {encoding:'utf8',maxBuffer:4e6});
+  assert(code.includes('String base_ingredient')&&code.includes('String count'));
+  assert.match(code,/String input[^]*IngredientWithSize\.deserialize[^]*String additives[^]*IngredientWithSize\.deserialize/);
+  assert.match(code,/getConsumedAdditives[^]*IngredientWithSize\.getCount[^]*\.setInputAmounts/);
+});
+test('single fibre route spends a full wire and half the batch weaving time',()=>{
+  assert.deepEqual(report.recipes.steelwoven_wire_mixing,report.recipes.steelwoven_wire_weaving);
+  rejects(r=>r.steelwoven_wire_weaving.weavingtime=1);
+  rejects(r=>r.steelwoven_wire_mixing.ingredients.pop());
+  rejects(r=>r.steelwoven_wire_weaving.result.count=2);
+  rejects(r=>r.steelwoven_fiber_mixing.ingredients[2].tag='forge:wires/steel');
+});
+test('slate still needs the adventure module and dust, and a plate still needs four hides and five ingots',()=>{
+  const plate=report.recipes.dark_plate_compacting.inputs,slate=report.recipes.fused_slate_compacting;
+  assert.equal(plate.filter(x=>x.endsWith(':monster_skin')).length,4);
+  assert.equal(plate.filter(x=>x.endsWith(':dark_metal_ingot')).length,5);
+  assert.equal(slate.outputs.length,8);
+  rejects(r=>delete r.fused_slate_compacting.conditions);
+  rejects(r=>r.fused_slate_compacting.ingredients.pop());
+  rejects(r=>r.dark_plate_compacting.ingredients.pop());
+});
+test('fabric and plate stay part-specific, existing stats retain their advantages',()=>{
+  rejects((r,m)=>m.hemp_fabric.stats.main={});
+  rejects((r,m)=>m.dark_plate.stats.lining.knockback_resistance.add=0.15);
+  rejects((r,m)=>m.hemp_fabric.stats.grip.repair_efficiency.mul1=0.3);
+});
+
+const {plan,script,result}=require('./material-probe.cjs');
+const checks=plan(src);
+function simulate(rows,inject){
+  const lines=[];
+  const materials=new Map(rows.filter(x=>x[0]==='material').map(x=>[x[1],x]));
+  const recipes=new Map(rows.filter(x=>x[0]==='recipe').map(x=>[x[1],x]));
+  const classes={
+    'net.minecraft.resources.ResourceLocation':class {constructor(id){this.id=id;}},
+    'net.silentchaos512.gear.gear.material.MaterialInstance':{of:mat=>mat},
+    'net.silentchaos512.gear.gear.material.MaterialManager':{from:item=>{
+      const row=materials.get(item.getItem());
+      return {getId:()=>row[2],getPartTypes:()=>({iterator:()=>{
+        const types=row[3].slice();
+        if(inject==='wrongPart'&&row[2]==='expedition:hemp_fabric')types.push('main');
+        return {hasNext:()=>types.length>0,next:()=>({getName:()=>'silentgear:'+types.pop()})};
+      }})};
+    }}
+  };
+  const server={registryAccess(){},getRecipeManager:()=>({byKey:key=>{
+    const row=recipes.get(key.id);
+    const out={getItem:()=>({equals:id=>id===row[2]}),isEmpty:()=>false,
+      getCount:()=>row[3]+Number(inject==='extra'&&row[1].endsWith('_arc'))};
+    return {isPresent:()=>row&&!(inject==='missing'&&key.id.endsWith('wire_weaving')),
+      get:()=>({getResultItem:()=>out,getBaseOutputs:()=>({get:()=>out})})};
+  }})};
+  const log=s=>lines.push(s);
+  require('node:vm').runInNewContext(script(rows),{
+    console:{info:log,error:log},Java:{loadClass:id=>classes[id]},PlayerEvents:{loggedIn:f=>f({server})},
+    Item:{of:id=>({getItem:()=>id})},
+    Ingredient:{of:tag=>({test:item=>!(inject==='tag'&&tag==='#forge:wires/steel')})}
+  });
+  return lines.join('\n');
+}
+test('standalone probe checks primary materials, tags and actual output counts in a simulated server',()=>{
+  assert.equal(checks.filter(c=>c[0]==='recipe').length,20);
+  assert.equal(checks.filter(c=>c[0]==='material').length,12);
+  assert(!checks.some(c=>c.includes('expedition:mutant_bone')));
+  assert(![...built.files.values()].some(row=>row.content.includes('MOZU_MATERIAL_')));
+  assert.equal(result(simulate(checks),checks).checked,checks.length);
+});
+test('probe result cannot reuse an earlier pass after missing recipe, drift, wrong slot or incomplete login',()=>{
+  const ok=simulate(checks);
+  for(const fault of ['missing','tag','extra','wrongPart']){
+    const next=simulate(checks,fault);
+    assert.throws(()=>result(ok+'\n'+next,checks),/unresolved checks/);
+  }
+  assert.throws(()=>result(ok+'\n'+ok.split('\n')[0],checks),/no completed/);
+  assert.throws(()=>result(ok,checks.slice(0,-1)),/no completed/);
+});

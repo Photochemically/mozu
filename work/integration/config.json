@@ -1,6 +1,6 @@
 {
-  "version": "0.2.2",
-  "guideVersion": "0.2.3",
+  "version": "0.3.0",
+  "guideVersion": "0.3.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -15,6 +15,12 @@
     "endgame_art": true,
     "progression": true,
     "steelwoven_fiber": true,
-    "localization_zh_cn": true
+    "localization_zh_cn": true,
+    "industrial_alloys": true,
+    "gear_alloys": true,
+    "wire_weaving": true,
+    "slate_processing": true,
+    "dark_lining": true,
+    "hemp_grip": true
   }
 }
