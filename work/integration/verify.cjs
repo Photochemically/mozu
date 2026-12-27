@@ -11,7 +11,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(output,'文件清单.json'
 const checks = [];
 function test(name, fn) { fn(); checks.push(name); }
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-const walk = dir => fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
+const walk = dir => fs.readdirSync(dir,{withFileTypes:true}).filter(e=>dir!==__dirname||e.name!=='exchange').flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
 test('源码与发布文件一致；JSON、JavaScript 语法、路径和文件指纹通过', () => {
   assert.equal(manifest.files.length,built.files.size);
   assert.equal(walk(root).length,built.files.size);
@@ -51,7 +51,7 @@ const knownItems = new Set(indexes.flatMap(p=>{const m=p.match(/^assets\/([^/]+)
 for(const[p,v]of sourceData.filter(([p])=>/\/lang\/en_us\.json$/.test(p))) for(const key of Object.keys(v)) {
   const m=key.match(/^(?:item|block)\.([^.]+)\.(.+)$/);if(m)knownItems.add(m[1]+':'+m[2]);
 }
-for(const id of ['copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book'])knownItems.add('minecraft:'+id);
+for(const id of ['copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp'])knownItems.add('minecraft:'+id);
 for(const id of built.items.keys())knownItems.add('kubejs:'+id);
 function allItemRefs(value,result = new Set()) {
   if(!value || typeof value!=='object')return result;
@@ -151,7 +151,7 @@ test('新材料限定部件种类；特性与属性来自已有材料系统；�
   const traits=new Set(existing.flatMap(m=>Object.values(m.traits||{}).flat().map(t=>t.name)));
   const stats=new Set(existing.flatMap(m=>Object.values(m.stats||{}).flatMap(s=>Object.keys(s))));
   const textures=new Set(existing.flatMap(m=>Object.values(m.model||{}).flat().map(t=>t.texture)));
-  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber','hemp_fabric','dark_plate']){
+  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber','hemp_fabric','dark_plate','rose_tip','sturdy_lining']){
     const m=built.materials[name];
     if(!m)continue;
     for(const key of Object.values(m.stats).flatMap(s=>Object.keys(s)))assert(stats.has(key),key);
@@ -196,7 +196,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1};
+  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -288,6 +288,43 @@ test('材料信息与织造顺序、数量、弹药型号及冒险模块条件�
     assert(info(r.ingredients[0].item).includes(out.count+' 发 '+label));
   }
   for (const id of ['apotheosis:gem_fused_slate','kubejs:expedition_sigil_blank']) assert(info(id).includes('神化冒险模块'));
+});
+test('交易引用和节点来源完整，组件数据没有缺失物品、悬空成就或空奖励',()=>{
+  const file=name=>JSON.parse(built.files.get('kubejs/data/expedition/expedition_exchange/'+name+'.json').content);
+  const vanilla=new Set('iron_ingot gold_ingot copper_block quartz slime_ball shield'.split(' ').map(id=>'minecraft:'+id));
+  function valid(id){
+    assert(knownItems.has(id)||vanilla.has(id),id);
+  }
+  function check(row){
+    valid(row.item);
+    assert(Number.isInteger(row.count)&&row.count>=1&&row.count<=64);
+  }
+  if(config.modules.career_orders){
+    const {orders}=file('careers');
+    assert.equal(orders.length,15);
+    for(const order of orders){
+      check(order.input);check(order.result);
+      assert(order.emeralds>0 && order.input.item!==order.result.item);
+    }
+  }
+  if(config.modules.milestone_choices){
+    const {nodes}=file('choices');
+    assert.equal(nodes.length,4);
+    for(const node of nodes){
+      check(node.gear);check(node.materials);
+      assert(node.requirements.length>0&&node.requirements.every(g=>g.length>0));
+      for(const id of node.requirements.flat()){
+        assert(/^expedition:progression\/[a-z_]+$/.test(id));
+        const path='kubejs/data/expedition/advancements/'+id.slice(11)+'.json';
+        assert(built.files.has(path),id);
+        const advancement=JSON.parse(built.files.get(path).content);
+        if(id.endsWith('/assembly')||id.endsWith('/resonance')){
+          for(const criterion of Object.values(advancement.criteria))
+            for(const row of criterion.conditions.items)row.items.forEach(valid);
+        }
+      }
+    }
+  }
 });
 test('初期加工四选一，中期同时持有，后期五个条件可分次达成', () => {
   const node=id=>JSON.parse(built.files.get('kubejs/data/expedition/advancements/progression/'+id+'.json').content);

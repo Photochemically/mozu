@@ -1,0 +1,68 @@
+'use strict';
+// Cross-check the reobfuscated companion and built server data without loading Forge.
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {archive}=require('../l13/audit-lib.cjs');
+const {assemble}=require('./build.cjs');
+const cfg=require('./config.json');
+const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+
+function inspect(config=cfg) {
+  const {version}=config;
+  assert(/^\d+\.\d+\.\d+$/.test(version));
+  const base=path.resolve(__dirname,'../../outputs/联动试用版-v'+version);
+  const file='expedition-exchange-'+version+'.jar';
+  const jar=archive(path.join(__dirname,'exchange/build/libs',file));
+  const text=key=>jar.read(key).toString('utf8');
+  const metadata=text('META-INF/mods.toml');
+  assert(metadata.includes('modId="expedition_exchange"') && metadata.includes('version="'+version+'"'));
+  assert(metadata.includes('versionRange="[1.20.1,1.20.2)"'));
+  const classes=jar.names.filter(k=>k.endsWith('.class'));
+  const prefix='dev/expedition/exchange/';
+  for (const name of classes){
+    assert(name.startsWith(prefix) && !name.includes('Test'),name);
+    const bytes=jar.read(name);
+    assert.equal(bytes.readUInt16BE(6),61,name);
+    assert(!/net\/minecraft\/client\/|dev\/expedition\/bridge\//.test(bytes.toString('latin1')),name);
+  }
+  function contains(cls,needles){
+    const pool=jar.read(prefix+cls+'.class').toString('latin1');
+    for (const word of needles)assert(pool.includes(word),cls+' missing '+word);
+  }
+  contains('CareerOrders',['expedition_bridge.field_resident','dimdoors:dungeon_pockets',
+    'PlayerInteractEvent$EntityInteract','m_6616_','m_45352_','m_45364_','m_45368_']);
+  contains('Exchange',['mozu','orders','rewards','check','PlayerPersisted','m_136041_','m_135996_',
+    'AdvancementEarnEvent','PlayerLoggedInEvent','RegisterCommandsEvent','AddReloadListenerEvent']);
+  contains('Exchange$1',['expedition:careers','expedition:choices']);
+  contains('Claims',['expedition_exchange:choices']);
+  const built=assemble(config), records={};
+  const manifest=JSON.parse(fs.readFileSync(path.join(base,'文件清单.json'),'utf8'));
+  assert.equal(manifest.version,version);
+  const payload=rel=>{
+    const pathInPack='kubejs/data/expedition/'+rel+'.json';
+    const bytes=fs.readFileSync(path.join(base,'安装内容',pathInPack));
+    assert.equal(bytes.toString('utf8'),built.files.get(pathInPack).content);
+    const digest=hash(bytes);
+    assert.equal(manifest.files.find(row=>row.path===pathInPack).sha256,digest);
+    records[rel]=digest;
+    return JSON.parse(bytes);
+  };
+  const jobs=payload('expedition_exchange/careers').orders;
+  const nodes=payload('expedition_exchange/choices').nodes;
+  const criteria=[...new Set(nodes.flatMap(n=>n.requirements.flat()))].sort();
+  for (const id of criteria){
+    assert(/^expedition:progression\/[a-z_]+$/.test(id));
+    const a=payload('advancements/'+id.slice(11));
+    assert(a.display.title.translate && Object.keys(a.criteria).length);
+  }
+  assert.deepEqual([jobs.length,nodes.length,criteria.length],[15,4,6]);
+  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,
+    choices:nodes.length,advancements:criteria.length,records,
+    scope:'Offline class and data checks only. Neither component was installed or launched.'};
+}
+
+module.exports={inspect};
+if(require.main===module){
+  const proof=inspect();
+  console.log(JSON.stringify(proof,null,2));
+}

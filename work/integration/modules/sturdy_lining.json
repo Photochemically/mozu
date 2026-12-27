@@ -1,0 +1,80 @@
+{
+  "id": "sturdy_lining",
+  "title": "坚固板部件",
+  "requires": [
+    "create",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "materials": {
+    "sturdy_lining": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:wood",
+      "availability": {
+        "tier": 2,
+        "categories": [
+          "metal",
+          "cloth"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": true
+      },
+      "crafting_items": {
+        "main": {
+          "item": "create:sturdy_sheet"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.sturdy_lining"
+      },
+      "stats": {
+        "lining": {
+          "armor_toughness": {
+            "add": 0.35
+          },
+          "magic_armor": {
+            "add": 1
+          }
+        }
+      },
+      "model": {
+        "main/fragment": [
+          {
+            "texture": "silentgear:metal",
+            "color": "#584963"
+          }
+        ],
+        "lining/part": [
+          {
+            "texture": "silentgear:lining_cloth",
+            "color": "#584963"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.sturdy_lining": "坚固板"
+    },
+    "en_us": {
+      "material.expedition.sturdy_lining": "Sturdy Sheet"
+    }
+  },
+  "tooltips": {
+    "create:sturdy_sheet": [
+      "可制寂静装备衬里，兼顾韧性与魔法护甲。"
+    ]
+  },
+  "jeiInfo": {
+    "create:sturdy_sheet": [
+      "需要机械动力的坚固板。提供少量韧性和魔法护甲。",
+      "与羊毛衬里不同，不提供击退抗性。"
+    ]
+  },
+  "guidePages": [
+    "熔岩与黑曜石\n\n把黑曜石粉送上装配线，注入半桶熔岩，辊压两次得到坚固板。可制成寂静装备衬里，增加少量韧性和魔法护甲。\n\n需要击退抗性时仍可选羊毛。"
+  ]
+}

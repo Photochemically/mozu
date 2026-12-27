@@ -1,0 +1,143 @@
+{
+  "id": "workshop_assembly",
+  "title": "跨厂零件与传输",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "mechanical_iron": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        " P ",
+        "PCP"
+      ],
+      "key": {
+        "P": {
+          "tag": "forge:plates/iron"
+        },
+        "C": {
+          "tag": "forge:ingots/copper"
+        }
+      },
+      "result": {
+        "item": "immersiveengineering:component_iron"
+      }
+    },
+    "mechanical_steel": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        " P ",
+        "PCP"
+      ],
+      "key": {
+        "P": {
+          "tag": "forge:plates/steel"
+        },
+        "C": {
+          "tag": "forge:ingots/copper"
+        }
+      },
+      "result": {
+        "item": "immersiveengineering:component_steel"
+      }
+    },
+    "mechanical_electronic": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        " T",
+        "WS"
+      ],
+      "key": {
+        "T": {
+          "item": "create:electron_tube"
+        },
+        "W": {
+          "tag": "forge:wires/electrum"
+        },
+        "S": {
+          "tag": "forge:treated_wood_slab"
+        }
+      },
+      "result": {
+        "item": "immersiveengineering:component_electronic"
+      }
+    },
+    "mechanical_conveyor": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        "FFF",
+        "IRI"
+      ],
+      "key": {
+        "F": {
+          "item": "immersiveengineering:hemp_fabric"
+        },
+        "I": {
+          "tag": "forge:ingots/iron"
+        },
+        "R": {
+          "tag": "forge:dusts/redstone"
+        }
+      },
+      "result": {
+        "item": "immersiveengineering:conveyor_basic",
+        "count": 8
+      }
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:component_steel": [
+      "动力合成器消耗三块钢板，工程蓝图只需两块。"
+    ],
+    "create:electron_tube": [
+      "可配琥珀金线与防腐木台阶装配电子元件。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:component_iron": [
+      "铁制和钢制机械零件均可用动力合成器装配。",
+      "每件要一枚铜锭和三块同材质金属板。工程蓝图省一块板，手工多用一块。"
+    ],
+    "create:electron_tube": [
+      "将机械动力电子管放在防腐木台阶上方，左下放琥珀金线，用动力合成器制成电子元件。",
+      "两种电子管各有用途，不能任意混用。"
+    ],
+    "immersiveengineering:conveyor_basic": [
+      "用三块坚韧布料代替三份皮革，动力合成器仍需两枚铁锭和一份红石粉，制成八段传送带。"
+    ]
+  },
+  "guidePages": [
+    "机械零件\n\n一枚铜锭配同种铁板或钢板制成机械零件。工作台需要四块板，动力合成器需要三块，用工程蓝图只需两块。\n\n机械动力的电子管还可以配琥珀金线和防腐木台阶，装配沉浸工程电子元件。",
+    "工业输送\n\n动力合成器可用三份坚韧布料替代三份皮革，配两枚铁锭和一份红石粉，装成八段沉浸工程传送带。\n\n这类传送带不与机械动力传送带混用。"
+  ]
+}

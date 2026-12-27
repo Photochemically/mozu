@@ -1,0 +1,282 @@
+package dev.expedition.exchange;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
+import java.util.Map;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.player.AdvancementEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+@Mod("expedition_exchange")
+public final class Exchange {
+    static volatile Catalog catalog = Catalog.EMPTY;
+    private static final String ROOT = "mozu";
+    private static final String PATH = "/mozu rewards ";
+    private static final String PERSISTED = Player.PERSISTED_NBT_TAG;
+
+    public Exchange() {
+        MinecraftForge.EVENT_BUS.register(Exchange.class);
+        MinecraftForge.EVENT_BUS.register(CareerOrders.class);
+    }
+
+    @SubscribeEvent public static void reload(AddReloadListenerEvent event) {
+        event.addListener(new SimpleJsonResourceReloadListener(new Gson(),"expedition_exchange") {
+            @Override protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+                catalog=Catalog.EMPTY;
+                try {
+                    Catalog parsed=Catalog.read(files.get(ResourceLocation.parse("expedition:careers")),
+                            files.get(ResourceLocation.parse("expedition:choices")));
+                    catalog=parsed;
+                    LogUtils.getLogger().info("Expedition Exchange loaded {} orders and {} reward nodes",
+                        parsed.orders().size(),parsed.nodes().size());
+                } catch (RuntimeException invalid) {
+                    LogUtils.getLogger().error("Expedition Exchange disabled due to invalid data",invalid);
+                }
+            }
+        });
+    }
+
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        catalog=Catalog.EMPTY;
+    }
+
+    static ItemStack stack(Catalog.Bundle spec) {
+        var item=BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(spec.item()));
+        if (item.isEmpty()) return ItemStack.EMPTY;
+        var result=new ItemStack(item.get(),spec.count());
+        return spec.count()<=result.getMaxStackSize()?result:ItemStack.EMPTY;
+    }
+
+    @SubscribeEvent public static void register(RegisterCommandsEvent event) {
+        var node=argument("node",StringArgumentType.word())
+            .suggests((c,b)-> SharedSuggestionProvider.suggest(catalog.nodes().stream().map(Catalog.Node::id),b));
+        for (String variant : new String[]{"gear","materials"}) {
+            node.then(literal(variant).then(literal("confirm").executes(c->
+                claim(c.getSource(),StringArgumentType.getString(c,"node"),variant))));
+        }
+        event.getDispatcher().register(literal(ROOT)
+            .executes(c->{
+                var player=c.getSource().getPlayerOrException();
+                if (!catalog.orders().isEmpty()) orders(player,null);
+                return catalog.nodes().isEmpty() && !catalog.orders().isEmpty()?1:list(player);
+            })
+            .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))
+            .then(literal("orders").executes(c->orders(c.getSource().getPlayerOrException(),null))
+                .then(argument("job",StringArgumentType.word())
+                    .suggests((c,b)->SharedSuggestionProvider.suggest(catalog.orders().stream().map(Catalog.Order::job).distinct(),b))
+                    .executes(c->orders(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"job")))))
+            .then(literal("rewards").executes(c->list(c.getSource().getPlayerOrException())).then(node)));
+    }
+
+    private static boolean done(ServerPlayer player, String id) {
+        var advancement=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(id));
+        return advancement!=null && player.getAdvancements().getOrStartProgress(advancement).isDone();
+    }
+
+    private static CompoundTag ledger(ServerPlayer player) {
+        CompoundTag root=player.getPersistentData();
+        if (root.contains(PERSISTED) && !root.contains(PERSISTED,Tag.TAG_COMPOUND)) return null;
+        return root.getCompound(PERSISTED);
+    }
+
+    private static Claims.Status status(ServerPlayer player, Catalog.Node node) {
+        var data=ledger(player);
+        return data==null ? Claims.Status.INVALID : Claims.status(data,node,id->done(player,id));
+    }
+
+    @SubscribeEvent public static void earned(AdvancementEvent.AdvancementEarnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
+        String key=event.getAdvancement().getId().toString();
+        if (!key.startsWith("expedition:progression/")) return;
+        for (var node : catalog.nodes()) {
+            if (node.requirements().stream().anyMatch(group->group.contains(key))
+                    && status(player,node)==Claims.Status.READY) { remind(player); return; }
+        }
+    }
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !(player instanceof FakePlayer)
+                && catalog.nodes().stream().anyMatch(n->status(player,n)==Claims.Status.READY)) remind(player);
+    }
+    private static void remind(ServerPlayer player) {
+        player.sendSystemMessage(Component.literal("远征奖励待选择  [查看 /mozu]")
+            .withStyle(s->s.withColor(ChatFormatting.GOLD).withClickEvent(
+                new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu"))));
+    }
+
+    private static int check(ServerPlayer player) {
+        Catalog active=catalog;
+        int rows=0,valid=0;
+        java.util.Set<String> criteria=new java.util.TreeSet<>();
+        for(var row:active.orders()) {
+            if (!stack(row.input()).isEmpty() && !stack(row.result()).isEmpty()
+                    && BuiltInRegistries.VILLAGER_PROFESSION.containsKey(
+                        ResourceLocation.parse("immersiveengineering:"+row.job()))) rows++;
+        }
+        for(var node:active.nodes()) {
+            if (!stack(node.gear()).isEmpty() && !stack(node.materials()).isEmpty()) valid++;
+            node.requirements().forEach(criteria::addAll);
+        }
+        long present=criteria.stream().filter(id->player.server.getAdvancements()
+                .getAdvancement(ResourceLocation.parse(id))!=null).count();
+        String summary="委托 "+rows+"/"+active.orders().size()+" · 选择 "+valid+"/"+active.nodes().size()
+            +" · 进度 "+present+"/"+criteria.size();
+        boolean ok=(rows+valid)>0 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
+        player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
+        LogUtils.getLogger().info("Expedition Exchange check orders={}/{} choices={}/{} advancements={}/{}",
+                rows,active.orders().size(),valid,active.nodes().size(),present,criteria.size());
+        return ok?1:0;
+    }
+
+    private static MutableComponent offerLabel(Catalog.Bundle bundle) {
+        var stack=stack(bundle);
+        return stack.isEmpty()? Component.literal("物品未加载").withStyle(ChatFormatting.RED)
+                : Component.empty().append(stack.getHoverName()).append(" ×"+stack.getCount());
+    }
+
+    private static int orders(ServerPlayer player, String job) {
+        if (catalog.orders().isEmpty()) return fail(player,"当前未启用职业房委托。");
+        if (job==null) {
+            var line=Component.literal("职业房委托 · 选择职业 ");
+            for (String name : catalog.orders().stream().map(Catalog.Order::job).distinct().toList()) {
+                line.append(Component.literal(" [").append(profession(name)).append("]").withStyle(s->
+                    s.withColor(ChatFormatting.AQUA).withClickEvent(
+                        new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu orders "+name))));
+            }
+            player.sendSystemMessage(line);
+            return 1;
+        }
+        var rows=catalog.orders().stream().filter(o->o.job().equals(job)).toList();
+        if (rows.isEmpty()) return fail(player,"没有找到这个职业的委托。");
+        player.sendSystemMessage(profession(job).append(" · 基础报价，实际价格与库存以交易窗口为准")
+            .withStyle(ChatFormatting.GOLD));
+        for (var row : rows) {
+            player.sendSystemMessage(Component.literal(row.level()+" 级 · "+row.emeralds()+" 绿宝石 + ")
+                .append(offerLabel(row.input())).append(" → ").append(offerLabel(row.result()))
+                .append("  每批 "+row.uses()+" 次"));
+        }
+        return 1;
+    }
+    private static MutableComponent profession(String name) {
+        return Component.literal(switch(name) {
+            case "engineer" -> "结构工程师";
+            case "machinist" -> "机械师";
+            case "electrician" -> "电工";
+            case "outfitter" -> "皮肤商";
+            case "gunsmith" -> "军火商";
+            default -> name;
+        });
+    }
+
+    private static MutableComponent button(Catalog.Node node, String option, boolean ready) {
+        var stack=stack(node.reward(option));
+        if (stack.isEmpty()) return Component.literal("[缺少物品]").withStyle(ChatFormatting.RED);
+        var text=Component.literal(option.equals("gear")?"[装备 ":"[材料 ").append(stack.getHoverName())
+            .append(" ×"+stack.getCount()+"]");
+        if (!ready) return text.withStyle(ChatFormatting.GRAY);
+        return text.withStyle(s->s.withColor(ChatFormatting.AQUA).withClickEvent(
+            new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,PATH+node.id()+" "+option+" confirm")));
+    }
+    private static int list(ServerPlayer player) {
+        if (catalog.nodes().isEmpty()) return fail(player,"当前没有启用节点奖励。");
+        player.sendSystemMessage(Component.literal("远征 · "+Catalog.stage(key->done(player,key)).title+" · 每行限领一次。点击选项后按回车确认。")
+                .withStyle(ChatFormatting.GOLD));
+        for (var node : catalog.nodes()) {
+            var status=status(player,node);
+            var line=Component.literal(node.title()+" ");
+            if (status==Claims.Status.CLAIMED) {
+                var option=ledger(player).getCompound(Claims.KEY).getString(node.id());
+                line.append(option.equals("gear")?"已领装备":"已领材料");
+            } else if (status==Claims.Status.INVALID) line.append("记录异常，已暂停");
+            else {
+                boolean ready=status==Claims.Status.READY;
+                line.append(ready?"可选 ":"未达成 ").append(button(node,"gear",ready)).append(" ")
+                    .append(button(node,"materials",ready));
+                if (!ready) for (var group : node.requirements()) {
+                    if (group.stream().anyMatch(id->done(player,id))) continue;
+                    line.append("\n  还需 ");
+                    boolean first=true;
+                    for (String key : group) {
+                        if (!first) line.append(" 或 ");
+                        first=false;
+                        var advancement=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(key));
+                        if (advancement==null || advancement.getDisplay()==null) line.append("未加载的进度");
+                        else line.append(advancement.getDisplay().getTitle());
+                    }
+                }
+            }
+            player.sendSystemMessage(line);
+        }
+        return 1;
+    }
+    private static int fail(ServerPlayer player,String message) {
+        player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.RED));
+        return 0;
+    }
+
+    private static int claim(CommandSourceStack source,String id,String option) throws CommandSyntaxException {
+        ServerPlayer player=source.getPlayerOrException();
+        if (player instanceof FakePlayer || player.isSpectator() || !player.isAlive() || player.isRemoved()
+                || player.containerMenu!=player.inventoryMenu || player.server.getPlayerList().getPlayer(player.getUUID())!=player)
+            return fail(player,"请以本人身份关闭容器后重试。");
+        var node=catalog.nodes().stream().filter(n->n.id().equals(id)).findFirst().orElse(null);
+        if (node==null) return fail(player,"该节点未启用。");
+        var ledger=ledger(player);
+        if (ledger==null) return fail(player,"个人记录异常，未发放。");
+        ItemStack payout=stack(node.reward(option));
+        if (payout.isEmpty()) return fail(player,"物品缺失或数量异常，未发放。");
+        var inventory=player.getInventory();
+        var result=Claims.deliver(ledger,node,option,key->done(player,key),new Claims.Inventory<ItemStack>() {
+            public int size() { return Math.min(36,inventory.items.size()); }
+            public ItemStack get(int i) { return inventory.items.get(i); }
+            public boolean empty(ItemStack slot) { return slot.isEmpty(); }
+            public int capacity(ItemStack slot) {
+                if (!slot.isEmpty() && !ItemStack.isSameItemSameTags(slot,payout)) return 0;
+                return Math.min(payout.getMaxStackSize(),inventory.getMaxStackSize()) - slot.getCount();
+            }
+            public ItemStack fill(ItemStack before,int n) {
+                return (before.isEmpty()?payout:before).copyWithCount(before.getCount()+n);
+            }
+            public void set(int i,ItemStack stack) { inventory.items.set(i,stack); }
+        });
+        if (result!=Claims.Status.PAID) return fail(player,switch (result) {
+            case CLAIMED -> "这个节点已经领取过了。";
+            case FULL -> "背包空间不足。没有扣除奖励，整理后可重试。";
+            case LOCKED -> "个人进度尚未满足。";
+            default -> "领奖记录异常，未发放。";
+        });
+        // The inventory and the persisted mark are serialized in the same player file.
+        player.getPersistentData().put(PERSISTED,ledger);
+        inventory.setChanged();
+        player.inventoryMenu.broadcastChanges();
+        player.sendSystemMessage(Component.literal("已领取 "+node.title()+" · ").append(payout.getHoverName())
+                .append(" ×"+payout.getCount()).withStyle(ChatFormatting.GREEN));
+        return 1;
+    }
+}

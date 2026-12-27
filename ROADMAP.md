@@ -1,6 +1,6 @@
 # 路线图入口
 
-当前优先[跨模组材料与工艺](work/integration/MATERIALS.md)及[后续商人、节点奖励与合测](NEXT_TASK.md)。L13 暂时冻结新增功能。
+当前推进[跨模组材料与工艺](work/integration/MATERIALS.md)、[职业房交易和个人成长](work/integration/EXCHANGE.md)。[后续经济校准和集中合测](NEXT_TASK.md)优先检查重复收益和职业差异。L13 暂时冻结新增功能。
 
 ## 主世界城市、村庄与自然门选址
 

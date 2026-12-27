@@ -1,0 +1,91 @@
+{
+  "id": "rose_tip",
+  "title": "磨制玫瑰石英部件",
+  "requires": [
+    "create",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "materials": {
+    "rose_tip": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:wood",
+      "availability": {
+        "tier": 1,
+        "categories": [
+          "gem"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": true
+      },
+      "crafting_items": {
+        "main": {
+          "item": "create:polished_rose_quartz"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.rose_tip"
+      },
+      "stats": {
+        "tip": {
+          "harvest_speed": {
+            "add": 1.5
+          },
+          "durability": {
+            "add": 32
+          }
+        }
+      },
+      "model": {
+        "main/fragment": [
+          {
+            "texture": "silentgear:metal",
+            "color": "#F2A1AC"
+          }
+        ],
+        "tip/all": [
+          {
+            "texture": "silentgear:tip_sharp",
+            "color": "#F2A1AC"
+          }
+        ],
+        "tip/part": [
+          {
+            "texture": "silentgear:tip_base"
+          },
+          {
+            "texture": "silentgear:tip",
+            "color": "#F2A1AC"
+          },
+          {
+            "texture": "silentgear:tip_shine"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.rose_tip": "磨制玫瑰石英"
+    },
+    "en_us": {
+      "material.expedition.rose_tip": "Polished Rose Quartz"
+    }
+  },
+  "tooltips": {
+    "create:polished_rose_quartz": [
+      "可制寂静装备尖端，偏向采掘效率。"
+    ]
+  },
+  "jeiInfo": {
+    "create:polished_rose_quartz": [
+      "研磨后可制作寂静装备尖端。采掘速度高于铁尖端，耐久加成更低。",
+      "不提供额外伤害或精准采集。"
+    ]
+  },
+  "guidePages": [
+    "玫瑰石英尖端\n\n除了装配电子管，磨制后的玫瑰石英还能用来做寂静装备尖端。它偏重采掘速度，耐久增量只有铁尖端的四分之一。"
+  ]
+}

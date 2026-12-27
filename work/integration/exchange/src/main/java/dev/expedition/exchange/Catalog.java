@@ -1,0 +1,118 @@
+package dev.expedition.exchange;
+
+import java.util.*;
+import java.util.function.Predicate;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+/** Two optional server data files. Never derive claim identity from names, positions or payouts. */
+record Catalog(List<Order> orders, List<Node> nodes) {
+    static final Catalog EMPTY = new Catalog(List.of(), List.of());
+    static final Set<String> JOBS = Set.of("engineer","machinist","electrician","outfitter","gunsmith");
+    static final Set<String> KEYS = Set.of("craft","field","works","master");
+    enum Stage {
+        START("起步"), EARLY("初期"), MID("中期"), LATE("后期");
+        final String title;
+        Stage(String title) { this.title=title; }
+    }
+    static Stage stage(Predicate<String> completed) {
+        String base="expedition:progression/";
+        if (completed.test(base+"late_tech") || completed.test(base+"resonance")) return Stage.LATE;
+        if (completed.test(base+"mid_processing")) return Stage.MID;
+        if (completed.test(base+"early_crafting") || completed.test(base+"early_expedition")) return Stage.EARLY;
+        return Stage.START;
+    }
+    record Bundle(String item, int count) {
+        static Bundle read(JsonObject data) {
+            fields(data,"item","count");
+            String item = data.get("item").getAsString();
+            require(item.matches("[a-z0-9_]+:[a-z0-9_]+") && !item.equals("minecraft:air"), "Invalid item");
+            return new Bundle(item, integer(data,"count",64));
+        }
+    }
+    record Order(String job, int level, int emeralds, Bundle input, Bundle result, int uses, int xp) {
+        boolean matches(String profession, int rank) {
+            return profession.equals("immersiveengineering:"+job) && level <= rank && rank <= 5;
+        }
+        boolean present(String first, String second, String output) {
+            // Restocks, demand, discounts and later balance changes must not add a fresh stock.
+            return first.equals("minecraft:emerald") && input.item().equals(second) && result.item().equals(output);
+        }
+    }
+    record Node(String id, String title, List<List<String>> requirements, Bundle gear, Bundle materials) {
+        boolean unlocked(Predicate<String> completed) {
+            return requirements.stream().allMatch(row -> row.stream().anyMatch(completed));
+        }
+        Bundle reward(String option) {
+            return switch (option) {
+                case "gear" -> gear;
+                case "materials" -> materials;
+                default -> throw new IllegalArgumentException("Unknown reward");
+            };
+        }
+    }
+    private static void require(boolean ok, String what) {
+        if (!ok) throw new IllegalArgumentException(what);
+    }
+    private static void fields(JsonObject obj, String... keys) {
+        require(obj.keySet().equals(Set.of(keys)), "Missing or unexpected exchange field");
+    }
+    private static int integer(JsonObject data, String field, int max) {
+        var value = data.getAsJsonPrimitive(field);
+        require(value.isNumber() && value.getAsString().matches("[1-9][0-9]?") && value.getAsInt() <= max, field);
+        return value.getAsInt();
+    }
+    private static List<JsonElement> entries(JsonElement data, String key) {
+        if (data == null) return List.of();
+        var root = data.getAsJsonObject();
+        fields(root, "schema", key);
+        integer(root, "schema", 1);
+        var rows = root.getAsJsonArray(key);
+        require(rows.size() > 0 && rows.size() <= 25, "Invalid catalog size");
+        var out = new ArrayList<JsonElement>();
+        rows.forEach(out::add);
+        return out;
+    }
+    static Catalog read(JsonElement trades, JsonElement growth) {
+        List<Order> orders = new ArrayList<>();
+        List<Node> nodes = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (var element : entries(trades,"orders")) {
+            var row = element.getAsJsonObject();
+            fields(row,"job","level","emeralds","input","result","uses","xp");
+            var job = row.get("job").getAsString();
+            var input = Bundle.read(row.getAsJsonObject("input"));
+            var output = Bundle.read(row.getAsJsonObject("result"));
+            int level = integer(row,"level",5);
+            require(JOBS.contains(job) && seen.add(job+level) && seen.add(job+"/"+input.item()), "Ambiguous job or input");
+            require(!input.item().equals(output.item()) && !"minecraft:emerald".equals(input.item())
+                && !"minecraft:emerald".equals(output.item()), "Circular order");
+            orders.add(new Order(job, level, integer(row,"emeralds",64), input, output,
+                integer(row,"uses",16), integer(row,"xp",30)));
+        }
+        for (var element : entries(growth,"nodes")) {
+            var row = element.getAsJsonObject();
+            fields(row,"id","title","requirements","gear","materials");
+            var id = row.get("id").getAsString();
+            var title = row.get("title").getAsString();
+            require(KEYS.contains(id) && seen.add(id) && !title.isBlank() && title.length() <= 24, "Invalid choice");
+            List<List<String>> criteria = new ArrayList<>();
+            for (var group : row.getAsJsonArray("requirements")) {
+                List<String> any = new ArrayList<>();
+                for (var criterion : group.getAsJsonArray()) {
+                    String key = criterion.getAsString();
+                    require(key.matches("expedition:progression/[a-z0-9_]+") && !any.contains(key), "Invalid criterion");
+                    any.add(key);
+                }
+                require(!any.isEmpty(), "Empty choice group");
+                criteria.add(List.copyOf(any));
+            }
+            require(!criteria.isEmpty(), "Free choice");
+            var gear = Bundle.read(row.getAsJsonObject("gear"));
+            var materials = Bundle.read(row.getAsJsonObject("materials"));
+            require(!gear.item().equals(materials.item()) && gear.count() == 1, "Invalid choice pair");
+            nodes.add(new Node(id, title, List.copyOf(criteria), gear, materials));
+        }
+        return new Catalog(List.copyOf(orders), List.copyOf(nodes));
+    }
+}

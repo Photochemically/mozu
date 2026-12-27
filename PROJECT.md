@@ -1,6 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前工作转向[跨模组材料与工艺](work/integration/MATERIALS.md)。L13 暂时冻结新功能，继续保留低频合测、多人和发布验收。联动包与指南版本为 0.3.0，和 L13 桥接独立构建。沿用原有模块、Forge 标签与寂静装备接口。新增工艺各自维护指南、提示及 JEI 说明，JEI 总开关统一控制说明脚本。隔离实例仅做[升级预检](PROGRESS.md#materials-030)，仍是联动 0.2.1 加单独汉化及现有 v4 桥接。
+当前重点为[职业房、个人成长和跨厂工艺](work/integration/EXCHANGE.md)。联动包与指南为 0.4.0。沿用[首批材料](work/integration/MATERIALS.md)的现有标签、工艺和寂静装备接口。独立 Forge 组件 expedition_exchange 读取联动包中两份可选数据，处理职业房追加报价与按个人成就领取，物品注册和合成不依赖领取状态。报价沿用原生村民库存，领取记录与玩家背包同档。KubeJS 升级脚本不包含 JAR。
+
+L13 暂时冻结新增功能，保留低频合测、多人和发布验收。[离线结果](PROGRESS.md#exchange-040)与实机分开。隔离实例仍是联动 0.2.1、单独汉化与 v4 桥接。
 
 L13 [特殊建筑与完整分流条件](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)将发布前的原件、候选包、有效配置和存档核对与启动时的注册表校验分开。仅在完整 v11 会话中允许无开发标记的分级口袋结算，外部试点沿用隔离限制。[多人传送](work/l13/WDA_RUNTIME_BATCH1.md#landing-claims)分开保存每位玩家的行程。回程检查落点依赖的相邻区块，临时占位后复查离开位置与目的地，取消或异常会释放。关服后可按[七图实物核对](work/l13/SEVEN_FIELD.md#recheck)读取登记容器和运输矿车。正式开关保持关闭。[当前离线结果](PROGRESS.md#landing-storage-20261227)不替代真人并发和无标记发布世界验收。
 

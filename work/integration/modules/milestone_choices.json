@@ -1,0 +1,231 @@
+{
+  "id": "milestone_choices",
+  "title": "个人里程碑与可选补给",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "silentgear",
+    "expedition_exchange"
+  ],
+  "dependsOn": [
+    "progression",
+    "steelwoven_fiber"
+  ],
+  "resources": {
+    "kubejs/data/expedition/advancements/progression/assembly.json": {
+      "parent": "expedition:progression/early_crafting",
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.assembly.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.assembly.desc"
+        },
+        "icon": {
+          "item": "create:electron_tube"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "tube": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "create:electron_tube"
+                ]
+              }
+            ]
+          }
+        },
+        "component": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "immersiveengineering:component_iron",
+                  "immersiveengineering:component_steel"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "requirements": [
+        [
+          "tube"
+        ],
+        [
+          "component"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/progression/resonance.json": {
+      "parent": "expedition:progression/mid_processing",
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.resonance.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.resonance.desc"
+        },
+        "icon": {
+          "item": "kubejs:expedition_steelwoven_fiber"
+        },
+        "frame": "challenge",
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "woven": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "kubejs:expedition_steelwoven_fiber"
+                ]
+              }
+            ]
+          }
+        },
+        "sheet": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "create:sturdy_sheet"
+                ]
+              }
+            ]
+          }
+        },
+        "alloy": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "silentgear:crimson_steel_ingot",
+                  "silentgear:azure_electrum_ingot"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "requirements": [
+        [
+          "woven"
+        ],
+        [
+          "sheet"
+        ],
+        [
+          "alloy"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/expedition_exchange/choices.json": {
+      "schema": 1,
+      "nodes": [
+        {
+          "id": "craft",
+          "title": "工坊起步",
+          "requirements": [
+            [
+              "expedition:progression/early_crafting"
+            ]
+          ],
+          "gear": {
+            "item": "create:goggles",
+            "count": 1
+          },
+          "materials": {
+            "item": "create:brass_ingot",
+            "count": 2
+          }
+        },
+        {
+          "id": "field",
+          "title": "初次远征",
+          "requirements": [
+            [
+              "expedition:progression/early_expedition"
+            ]
+          ],
+          "gear": {
+            "item": "minecraft:shield",
+            "count": 1
+          },
+          "materials": {
+            "item": "immersiveengineering:hemp_fabric",
+            "count": 2
+          }
+        },
+        {
+          "id": "works",
+          "title": "成熟工坊",
+          "requirements": [
+            [
+              "expedition:progression/mid_processing"
+            ],
+            [
+              "expedition:progression/assembly"
+            ]
+          ],
+          "gear": {
+            "item": "immersiveengineering:toolbox",
+            "count": 1
+          },
+          "materials": {
+            "item": "immersiveengineering:ingot_steel",
+            "count": 4
+          }
+        },
+        {
+          "id": "master",
+          "title": "高阶研习",
+          "requirements": [
+            [
+              "expedition:progression/late_tech",
+              "expedition:progression/resonance"
+            ]
+          ],
+          "gear": {
+            "item": "create:wand_of_symmetry",
+            "count": 1
+          },
+          "materials": {
+            "item": "kubejs:expedition_steelwoven_fiber",
+            "count": 2
+          }
+        }
+      ]
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "advancement.expedition.progression.assembly.title": "机电合流",
+      "advancement.expedition.progression.assembly.desc": "分别取得机械动力电子管及沉浸工程铁或钢制机械零件",
+      "advancement.expedition.progression.resonance.title": "星线与合金",
+      "advancement.expedition.progression.resonance.desc": "分别取得钢织星线、坚固板和深红钢锭或蔚蓝琥珀金锭"
+    },
+    "en_us": {
+      "advancement.expedition.progression.assembly.title": "Workshop junction",
+      "advancement.expedition.progression.assembly.desc": "Obtain a Create electron tube and an iron or steel IE mechanical component",
+      "advancement.expedition.progression.resonance.title": "Stellar workshop",
+      "advancement.expedition.progression.resonance.desc": "Obtain steelwoven fiber, a sturdy sheet and either a crimson steel or azure electrum ingot"
+    }
+  },
+  "guidePages": [
+    "挑选补给\n\n启用远征交易组件后，点击聊天里的远征奖励，或输入 /mozu。每行从装备和材料里选一项，点击后按回车确认。\n\n每人每行领一次。背包放不下时留待下次。已有成就的固定奖励照常发放。",
+    "机电合流\n\n机械动力电子管和沉浸工程机械零件各取得过一次，就能记录机电合流。铁制和钢制零件任选。\n\n初次加工和初次远征各有一份选择。成熟产线和机电合流都达成后，可以再选一份。",
+    "两条高阶路线\n\n工业巅峰或星线与合金，任一达成就可领取同一份高阶补给。\n\n后者要取得钢织星线、坚固板，再任选深红钢锭或蔚蓝琥珀金锭。顺序不限，交易所得也算。制作始终只看材料和工序。"
+  ]
+}

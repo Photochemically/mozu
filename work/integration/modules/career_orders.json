@@ -1,0 +1,248 @@
+{
+  "id": "career_orders",
+  "title": "樱花职业房委托",
+  "requires": [
+    "immersiveengineering",
+    "create",
+    "dimdoors",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/careers.json": {
+      "schema": 1,
+      "orders": [
+        {
+          "job": "engineer",
+          "level": 1,
+          "emeralds": 2,
+          "input": {
+            "item": "create:andesite_alloy",
+            "count": 2
+          },
+          "result": {
+            "item": "create:gearbox",
+            "count": 1
+          },
+          "uses": 5,
+          "xp": 3
+        },
+        {
+          "job": "engineer",
+          "level": 3,
+          "emeralds": 2,
+          "input": {
+            "item": "minecraft:iron_ingot",
+            "count": 4
+          },
+          "result": {
+            "item": "create:item_vault",
+            "count": 2
+          },
+          "uses": 3,
+          "xp": 10
+        },
+        {
+          "job": "engineer",
+          "level": 5,
+          "emeralds": 7,
+          "input": {
+            "item": "create:brass_casing",
+            "count": 3
+          },
+          "result": {
+            "item": "create:mechanical_crafter",
+            "count": 9
+          },
+          "uses": 2,
+          "xp": 15
+        },
+        {
+          "job": "machinist",
+          "level": 1,
+          "emeralds": 3,
+          "input": {
+            "item": "minecraft:gold_ingot",
+            "count": 2
+          },
+          "result": {
+            "item": "create:wrench",
+            "count": 1
+          },
+          "uses": 3,
+          "xp": 3
+        },
+        {
+          "job": "machinist",
+          "level": 3,
+          "emeralds": 3,
+          "input": {
+            "item": "minecraft:iron_ingot",
+            "count": 5
+          },
+          "result": {
+            "item": "create:mechanical_mixer",
+            "count": 1
+          },
+          "uses": 2,
+          "xp": 10
+        },
+        {
+          "job": "machinist",
+          "level": 5,
+          "emeralds": 5,
+          "input": {
+            "item": "create:precision_mechanism",
+            "count": 1
+          },
+          "result": {
+            "item": "create:mechanical_arm",
+            "count": 1
+          },
+          "uses": 2,
+          "xp": 15
+        },
+        {
+          "job": "electrician",
+          "level": 1,
+          "emeralds": 2,
+          "input": {
+            "item": "minecraft:quartz",
+            "count": 2
+          },
+          "result": {
+            "item": "create:polished_rose_quartz",
+            "count": 2
+          },
+          "uses": 5,
+          "xp": 3
+        },
+        {
+          "job": "electrician",
+          "level": 3,
+          "emeralds": 4,
+          "input": {
+            "item": "immersiveengineering:ingot_electrum",
+            "count": 1
+          },
+          "result": {
+            "item": "immersiveengineering:component_electronic",
+            "count": 2
+          },
+          "uses": 3,
+          "xp": 10
+        },
+        {
+          "job": "electrician",
+          "level": 5,
+          "emeralds": 5,
+          "input": {
+            "item": "create:brass_ingot",
+            "count": 2
+          },
+          "result": {
+            "item": "create:brass_funnel",
+            "count": 4
+          },
+          "uses": 2,
+          "xp": 15
+        },
+        {
+          "job": "outfitter",
+          "level": 1,
+          "emeralds": 1,
+          "input": {
+            "item": "minecraft:gold_ingot",
+            "count": 1
+          },
+          "result": {
+            "item": "create:goggles",
+            "count": 1
+          },
+          "uses": 3,
+          "xp": 3
+        },
+        {
+          "job": "outfitter",
+          "level": 3,
+          "emeralds": 2,
+          "input": {
+            "item": "immersiveengineering:hemp_fabric",
+            "count": 2
+          },
+          "result": {
+            "item": "create:belt_connector",
+            "count": 2
+          },
+          "uses": 4,
+          "xp": 10
+        },
+        {
+          "job": "outfitter",
+          "level": 5,
+          "emeralds": 3,
+          "input": {
+            "item": "dimdoors:world_thread",
+            "count": 4
+          },
+          "result": {
+            "item": "dimdoors:world_thread_boots",
+            "count": 1
+          },
+          "uses": 2,
+          "xp": 15
+        },
+        {
+          "job": "gunsmith",
+          "level": 1,
+          "emeralds": 2,
+          "input": {
+            "item": "minecraft:slime_ball",
+            "count": 1
+          },
+          "result": {
+            "item": "create:super_glue",
+            "count": 1
+          },
+          "uses": 4,
+          "xp": 3
+        },
+        {
+          "job": "gunsmith",
+          "level": 3,
+          "emeralds": 3,
+          "input": {
+            "item": "minecraft:iron_ingot",
+            "count": 2
+          },
+          "result": {
+            "item": "immersiveengineering:earmuffs",
+            "count": 1
+          },
+          "uses": 3,
+          "xp": 10
+        },
+        {
+          "job": "gunsmith",
+          "level": 5,
+          "emeralds": 7,
+          "input": {
+            "item": "minecraft:copper_block",
+            "count": 1
+          },
+          "result": {
+            "item": "create:copper_backtank",
+            "count": 1
+          },
+          "uses": 1,
+          "xp": 15
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "樱花门里的工坊\n\n启用远征交易组件后，职业房师傅在新手、老手和大师时各增加一项委托。带上绿宝石和指定的材料，声望折扣只影响宝石。\n\n输入 /mozu orders 可查报价。售罄后，师傅需要回到工作站补货。",
+    "工程和机械\n\n结构工程师能提供齿轮箱、物品保险库和动力合成器。带三只黄铜机壳去找大师，能换整套九台合成器。\n\n机械师能提供扳手、动力搅拌器和动力臂。最高级委托要自备精密构件。",
+    "电气和后勤\n\n电工能加工磨制玫瑰石英、电子元件和黄铜漏斗。皮肤商还备有护目镜、传送带与世界纤维靴。\n\n军火商的新业务是后勤装备，可换强力胶、隔音耳罩和铜制背罐。"
+  ]
+}

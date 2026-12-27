@@ -1,0 +1,65 @@
+{
+  "id": "woven_transport",
+  "title": "维度织造与工业织物",
+  "requires": [
+    "dimdoors",
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "woven_hemp": {
+      "type": "dimdoors:shaped_tesselating",
+      "pattern": [
+        "FFF",
+        "FSF",
+        "FFF"
+      ],
+      "key": {
+        "F": {
+          "item": "immersiveengineering:hemp_fiber"
+        },
+        "S": {
+          "item": "minecraft:stick"
+        }
+      },
+      "result": {
+        "item": "immersiveengineering:hemp_fabric"
+      },
+      "weavingtime": 160
+    },
+    "woven_belt": {
+      "type": "dimdoors:shaped_tesselating",
+      "pattern": [
+        "KFK",
+        "K K"
+      ],
+      "key": {
+        "K": {
+          "item": "minecraft:dried_kelp"
+        },
+        "F": {
+          "item": "immersiveengineering:hemp_fabric"
+        }
+      },
+      "result": {
+        "item": "create:belt_connector"
+      },
+      "weavingtime": 240
+    }
+  },
+  "tooltips": {
+    "create:belt_connector": [
+      "维度织造可用一份坚韧布料替代两片干海带。"
+    ]
+  },
+  "jeiInfo": {
+    "create:belt_connector": [
+      "四片干海带配一份坚韧布料，织成一条机械动力传送带。",
+      "原有六片干海带的配方仍可使用。"
+    ]
+  },
+  "guidePages": [
+    "维度织造\n\n用八份工业大麻纤维包围一根木棍，织成坚韧布料。再用一份布料和四片干海带织成一条机械动力传送带。\n\n这条路线少用两片干海带，换成消耗田里的大麻纤维。"
+  ]
+}

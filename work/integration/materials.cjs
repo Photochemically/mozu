@@ -11,7 +11,7 @@ const directory = '../l13/gradle-cache/caches/forge_gradle/maven_downloader/net/
 const origins = ['create-', 'ImmersiveEngineering-', 'silent-gear-', 'born_in_chaos_', 'Apotheosis-', 'dimdoors-', 'EnigmaticLegacy-'];
 const tagPaths = [
   ...'iron copper gold zinc silver nickel steel electrum constantan brass crimson_iron azure_silver crimson_steel azure_electrum'.split(' ').map(m=>'ingots/'+m),
-  'plates/copper','plates/gold','plates/iron','plates/steel','wires/steel','rods/blaze','ender_pearls'
+  'plates/copper','plates/gold','plates/iron','plates/steel','wires/steel','rods/blaze','ender_pearls','wires/electrum','treated_wood_slab','dusts/redstone','fiber_hemp'
 ].map(t=>'forge:'+t).concat('apotheosis:deepslate');
 function originals(mods=process.env.MOZU_MODS_DIR, universal=process.env.MOZU_FORGE_JAR||path.resolve(__dirname,directory,forge)) {
   assert(mods,'Set MOZU_MODS_DIR to the directory containing the pinned mods');

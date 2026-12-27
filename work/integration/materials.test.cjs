@@ -21,13 +21,15 @@ test('all ten new routes have live source contracts, no registrations, rewards o
     assert(now,row.path);
     if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
   }
-  const old=assemble({...config,modules:{...config.modules,...Object.fromEntries(optional.map(id=>[id,false]))}});
+  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining"].map(id=>[id,false]));
+  const old=assemble({...config,modules:{...config.modules,...legacy,...Object.fromEntries(optional.map(id=>[id,false]))}});
+  const previous=assemble({...config,modules:{...config.modules,...legacy}});
   assert.deepEqual(built.items,old.items);
   assert.equal(old.jeiInfo.size,14);
   assert.equal(old.book.pages.length,35);
   assert.equal(Object.keys(report.recipes).length,10);
-  assert.deepEqual(Object.keys(built.recipes).filter(k=>!old.recipes[k]).sort(),Object.keys(report.recipes).sort());
-  assert.deepEqual(Object.keys(built.materials).filter(k=>!old.materials[k]).sort(),['dark_plate','hemp_fabric']);
+  assert.deepEqual(Object.keys(previous.recipes).filter(k=>!old.recipes[k]).sort(),Object.keys(report.recipes).sort());
+  assert.deepEqual(Object.keys(previous.materials).filter(k=>!old.materials[k]).sort(),['dark_plate','hemp_fabric']);
   for(const [file,row] of old.files)if(file.startsWith('kubejs/data/'))assert.deepEqual(row,built.files.get(file));
 });
 test('all independent switches remove their own recipes, equipment, guide, tooltips and JEI notes',()=>{
@@ -148,8 +150,8 @@ function simulate(rows,inject){
   return lines.join('\n');
 }
 test('standalone probe checks primary materials, tags and actual output counts in a simulated server',()=>{
-  assert.equal(checks.filter(c=>c[0]==='recipe').length,20);
-  assert.equal(checks.filter(c=>c[0]==='material').length,12);
+  assert.equal(checks.filter(c=>c[0]==='recipe').length,26);
+  assert.equal(checks.filter(c=>c[0]==='material').length,14);
   assert(!checks.some(c=>c.includes('expedition:mutant_bone')));
   assert(![...built.files.values()].some(row=>row.content.includes('MOZU_MATERIAL_')));
   assert.equal(result(simulate(checks),checks).checked,checks.length);

@@ -112,11 +112,12 @@ test('build refuses broken dependencies, explicitly disabled dependents emit no 
   assert.throws(()=>off('astral_fiber'),/requires enabled module/);
   assert.throws(()=>off('steelwoven_fiber'),/requires enabled module/);
   assert.throws(()=>off('jei_information','steelwoven_fiber'),/wire_weaving requires enabled module steelwoven_fiber/);
-  const reduced=off('jei_information','steelwoven_fiber','wire_weaving');
+  assert.throws(()=>off('jei_information','steelwoven_fiber','wire_weaving'),/milestone_choices requires enabled module steelwoven_fiber/);
+  const reduced=off('jei_information','steelwoven_fiber','wire_weaving','milestone_choices');
   assert(!reduced.recipes.steelwoven_wire_weaving && !reduced.recipes.steelwoven_wire_mixing);
   const a=integration(reduced);
   assert(a.recipes.astral_fiber && a.progression && !a.recipes.steelwoven_fiber);
-  const b=integration(off('jei_information','steelwoven_fiber','wire_weaving','progression','astral_fiber'));
+  const b=integration(off('jei_information','steelwoven_fiber','wire_weaving','milestone_choices','progression','astral_fiber'));
   assert.deepEqual(b.recipes,{});
   assert.equal(b.progression,null);
   assert.deepEqual(b.jei,{});
@@ -127,7 +128,8 @@ test('progression points to two exact stacks, five cumulative criteria and one a
   const r=progression(assemble());
   assert.deepEqual(r.items,{[fiber]:2,'immersiveengineering:ingot_steel':2});
   assert.equal(Object.keys(r.criteria).length,5);
-  assert.equal(progression(off('progression')),null);
+  assert.throws(()=>off('progression'),/milestone_choices requires enabled module progression/);
+  assert.equal(progression(off('progression','milestone_choices')),null);
   for(const [file,edit] of [['advancements/progression',x=>x.rewards.loot.push(x.rewards.loot[0])],
     ['advancements/progression',x=>x.requirements=[Object.keys(x.criteria)]],
     ['advancements/progression',x=>x.criteria.ammo556.conditions.items[0].count.min--],
