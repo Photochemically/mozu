@@ -5,9 +5,10 @@ import java.util.function.Predicate;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-/** Two optional server data files. Never derive claim identity from names, positions or payouts. */
-record Catalog(List<Order> orders, List<Node> nodes) {
-    static final Catalog EMPTY = new Catalog(List.of(), List.of());
+/** Optional server data files. Never derive claim identity from names, positions or payouts. */
+record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
+    static final Catalog EMPTY = new Catalog(List.of(), List.of(), List.of());
+    static final String CURRENCY = "minecraft:emerald";
     static final Set<String> JOBS = Set.of("engineer","machinist","electrician","outfitter","gunsmith");
     static final Set<String> KEYS = Set.of("craft","field","works","master");
     enum Stage {
@@ -38,6 +39,20 @@ record Catalog(List<Order> orders, List<Node> nodes) {
             // Restocks, demand, discounts and later balance changes must not add a fresh stock.
             return first.equals("minecraft:emerald") && input.item().equals(second) && result.item().equals(output);
         }
+    }
+    record Demand(String job, int level, Bundle support, Bundle goods, int emeralds, int uses, int xp) {
+        boolean matches(String profession, int rank) {
+            return profession.equals("immersiveengineering:"+job) && level <= rank && rank <= 5;
+        }
+        boolean present(String first, String second, String output) {
+            // Swapped inputs are also usable by vanilla. Never duplicate a depleted offer.
+            return CURRENCY.equals(output) && ((support.item().equals(first) && goods.item().equals(second))
+                || (goods.item().equals(first) && support.item().equals(second)));
+        }
+    }
+    List<String> professions() {
+        return java.util.stream.Stream.concat(orders.stream().map(Order::job), demand.stream().map(Demand::job))
+            .distinct().toList();
     }
     record Node(String id, String title, List<List<String>> requirements, Bundle gear, Bundle materials) {
         boolean unlocked(Predicate<String> completed) {
@@ -113,6 +128,55 @@ record Catalog(List<Order> orders, List<Node> nodes) {
             require(!gear.item().equals(materials.item()) && gear.count() == 1, "Invalid choice pair");
             nodes.add(new Node(id, title, List.copyOf(criteria), gear, materials));
         }
-        return new Catalog(List.copyOf(orders), List.copyOf(nodes));
+        return new Catalog(List.copyOf(orders), List.copyOf(nodes), List.of());
+    }
+
+    // The JSON listener may omit a file after a syntax error. Distinguish that from a disabled module.
+    record Load(Catalog catalog, List<String> invalid) {}
+    static Load load(java.util.function.Function<String,JsonElement> files, Predicate<String> present,
+                     java.util.function.BiConsumer<String,RuntimeException> report) {
+        Catalog current=EMPTY;
+        List<String> bad=new ArrayList<>();
+        for (String name : List.of("careers","choices","demand")) {
+            try {
+                var data=files.apply(name);
+                if (data==null && !present.test(name)) continue;
+                require(data!=null,"Unreadable exchange resource");
+                if (name.equals("careers")) current=read(data,null);
+                else if (name.equals("choices")) current=new Catalog(current.orders,read(null,data).nodes,List.of());
+                else {
+                    require(!bad.contains("careers"),"Cannot check demand against invalid orders");
+                    current=current.withDemand(data);
+                }
+            } catch (RuntimeException invalid) {
+                bad.add(name);
+                report.accept(name,invalid);
+            }
+        }
+        return new Load(current,List.copyOf(bad));
+    }
+
+    Catalog withDemand(JsonElement data) {
+        List<Demand> rows = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        Set<Set<String>> pairs = new HashSet<>();
+        Set<String> excluded = new HashSet<>();
+        excluded.add(CURRENCY);
+        excluded.add("minecraft:emerald_block");
+        for (Order order : orders) excluded.add(order.result().item());
+        for (var element : entries(data,"demand")) {
+            var row=element.getAsJsonObject();
+            fields(row,"job","level","support","goods","emeralds","uses","xp");
+            var job=row.get("job").getAsString();
+            int rank=integer(row,"level",4);
+            require(JOBS.contains(job) && (rank==2 || rank==4) && seen.add(job+rank), "Invalid job or rank");
+            var a=Bundle.read(row.getAsJsonObject("support"));
+            var b=Bundle.read(row.getAsJsonObject("goods"));
+            require(!excluded.contains(a.item()) && !excluded.contains(b.item())
+                && !a.item().equals(b.item()) && pairs.add(Set.of(a.item(),b.item())), "Circular or ambiguous demand");
+            rows.add(new Demand(job,rank,a,b,integer(row,"emeralds",rank==2?1:3),
+                integer(row,"uses",rank==2?4:2),integer(row,"xp",10)));
+        }
+        return new Catalog(orders,nodes,List.copyOf(rows));
     }
 }

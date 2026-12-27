@@ -1,0 +1,66 @@
+{
+  "id": "sheet_finishing",
+  "title": "跨厂板材定型",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "finish_plate_copper": {
+      "type": "immersiveengineering:metal_press",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "energy": 2400,
+      "input": {
+        "item": "create:copper_sheet"
+      },
+      "mold": "immersiveengineering:mold_plate",
+      "result": {
+        "item": "immersiveengineering:plate_copper"
+      }
+    },
+    "finish_plate_iron": {
+      "type": "immersiveengineering:metal_press",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "energy": 2400,
+      "input": {
+        "item": "create:iron_sheet"
+      },
+      "mold": "immersiveengineering:mold_plate",
+      "result": {
+        "item": "immersiveengineering:plate_iron"
+      }
+    }
+  },
+  "tooltips": {
+    "create:copper_sheet": [
+      "金属冲压机配板模具可定型为沉浸工程铜板。"
+    ],
+    "create:iron_sheet": [
+      "金属冲压机配板模具可定型为沉浸工程铁板。"
+    ]
+  },
+  "jeiInfo": {
+    "create:copper_sheet": [
+      "金属冲压机配板模具可定型为沉浸工程铜板。",
+      "一块换一块。通用板材配方无需先定型。"
+    ],
+    "create:iron_sheet": [
+      "金属冲压机配板模具可定型为沉浸工程铁板。",
+      "一块换一块。通用板材配方无需先定型。"
+    ]
+  },
+  "guidePages": [
+    "相同的金属，不同的规格\n\n用料接受通用板材时，直接投入即可。需要沉浸工程规格时，给金属冲压机装板模具，把机械动力的铁板或铜板一比一定型。\n\n不会返还金属或额外产出板材。"
+  ]
+}

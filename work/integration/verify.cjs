@@ -51,7 +51,7 @@ const knownItems = new Set(indexes.flatMap(p=>{const m=p.match(/^assets\/([^/]+)
 for(const[p,v]of sourceData.filter(([p])=>/\/lang\/en_us\.json$/.test(p))) for(const key of Object.keys(v)) {
   const m=key.match(/^(?:item|block)\.([^.]+)\.(.+)$/);if(m)knownItems.add(m[1]+':'+m[2]);
 }
-for(const id of ['copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp'])knownItems.add('minecraft:'+id);
+for(const id of ['copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp','iron_nugget','dragon_breath','amethyst_shard'])knownItems.add('minecraft:'+id);
 for(const id of built.items.keys())knownItems.add('kubejs:'+id);
 function allItemRefs(value,result = new Set()) {
   if(!value || typeof value!=='object')return result;
@@ -151,7 +151,7 @@ test('新材料限定部件种类；特性与属性来自已有材料系统；�
   const traits=new Set(existing.flatMap(m=>Object.values(m.traits||{}).flat().map(t=>t.name)));
   const stats=new Set(existing.flatMap(m=>Object.values(m.stats||{}).flatMap(s=>Object.keys(s))));
   const textures=new Set(existing.flatMap(m=>Object.values(m.model||{}).flat().map(t=>t.texture)));
-  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber','hemp_fabric','dark_plate','rose_tip','sturdy_lining']){
+  for(const name of ['astral_fiber','mutant_bone','steelwoven_fiber','hemp_fabric','dark_plate','rose_tip','sturdy_lining','electrum_binding','enduring_lining','sigil_coating']){
     const m=built.materials[name];
     if(!m)continue;
     for(const key of Object.values(m.stats).flatMap(s=>Object.keys(s)))assert(stats.has(key),key);
@@ -196,7 +196,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1};
+  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -291,7 +291,7 @@ test('材料信息与织造顺序、数量、弹药型号及冒险模块条件�
 });
 test('交易引用和节点来源完整，组件数据没有缺失物品、悬空成就或空奖励',()=>{
   const file=name=>JSON.parse(built.files.get('kubejs/data/expedition/expedition_exchange/'+name+'.json').content);
-  const vanilla=new Set('iron_ingot gold_ingot copper_block quartz slime_ball shield'.split(' ').map(id=>'minecraft:'+id));
+  const vanilla=new Set('iron_ingot gold_ingot copper_block quartz slime_ball shield cobblestone oak_planks leather redstone coal glass string'.split(' ').map(id=>'minecraft:'+id));
   function valid(id){
     assert(knownItems.has(id)||vanilla.has(id),id);
   }
@@ -305,6 +305,14 @@ test('交易引用和节点来源完整，组件数据没有缺失物品、悬�
     for(const order of orders){
       check(order.input);check(order.result);
       assert(order.emeralds>0 && order.input.item!==order.result.item);
+    }
+  }
+  if(config.modules.workshop_demand){
+    const {demand}=file('demand');
+    assert.equal(demand.length,10);
+    for(const row of demand){
+      check(row.support);check(row.goods);
+      assert([2,4].includes(row.level)&&row.support.item!==row.goods.item);
     }
   }
   if(config.modules.milestone_choices){

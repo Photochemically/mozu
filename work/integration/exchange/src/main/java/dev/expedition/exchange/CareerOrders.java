@@ -29,7 +29,8 @@ public final class CareerOrders {
                     !villager.isBaby(),villager.isAlive() && !villager.isTrading() && !villager.isSleeping())) return;
         var data=villager.getVillagerData();
         String profession=BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession()).toString();
-        for (var order : Exchange.catalog.orders()) {
+        var catalog=Exchange.catalog();
+        for (var order : catalog.orders()) {
             if (!order.matches(profession,data.getLevel())) continue;
             ItemStack ingredient=Exchange.stack(order.input()), product=Exchange.stack(order.result());
             if (ingredient.isEmpty() || product.isEmpty()) continue;
@@ -39,6 +40,17 @@ public final class CareerOrders {
             // Only slot A receives vanilla discounts. The full material bill stays in B.
             offers.add(new MerchantOffer(new ItemStack(Items.EMERALD,order.emeralds()),ingredient,product,
                 order.uses(),order.xp(),0.05F));
+        }
+        for (var row : catalog.demand()) {
+            if (!row.matches(profession,data.getLevel())) continue;
+            ItemStack support=Exchange.stack(row.support()), goods=Exchange.stack(row.goods());
+            if (support.isEmpty() || goods.isEmpty()) continue;
+            var offers=villager.getOffers();
+            if (offers.size()>=100 || offers.stream().anyMatch(o -> row.present(
+                    id(o.getBaseCostA()),id(o.getCostB()),id(o.getResult())))) continue;
+            // Goods in B are never discounted, even with Hero of the Village.
+            offers.add(new MerchantOffer(support,goods,new ItemStack(Items.EMERALD,row.emeralds()),
+                row.uses(),row.xp(),0.05F));
         }
     }
 

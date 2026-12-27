@@ -1,0 +1,91 @@
+{
+  "id": "sigil_coating",
+  "title": "符石坯片涂层",
+  "requires": [
+    "silentgear",
+    "apotheosis"
+  ],
+  "dependsOn": [
+    "apotheosis_support"
+  ],
+  "materials": {
+    "sigil_coating": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:wood",
+      "availability": {
+        "tier": 2,
+        "categories": [
+          "gem"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": false
+      },
+      "crafting_items": {
+        "main": {
+          "item": "kubejs:expedition_sigil_blank"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.sigil_coating"
+      },
+      "stats": {
+        "coating": {
+          "enchantment_value": {
+            "add": 3
+          },
+          "durability": {
+            "mul2": -0.08
+          },
+          "armor_durability": {
+            "mul2": -0.08
+          }
+        }
+      },
+      "model": {
+        "coating/all": [
+          {
+            "texture": "silentgear:main_generic_hc",
+            "color": "#9A89E7"
+          },
+          {
+            "texture": "silentgear:_highlight"
+          }
+        ],
+        "coating/part": [
+          {
+            "texture": "silentgear:coating_material",
+            "color": "#9A89E7"
+          },
+          {
+            "texture": "silentgear:coating_jar"
+          }
+        ],
+        "main/fragment": [
+          {
+            "texture": "silentgear:dust",
+            "color": "#9A89E7"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.sigil_coating": "符石坯片"
+    },
+    "en_us": {
+      "material.expedition.sigil_coating": "Sigil Blank"
+    }
+  },
+  "tooltips": {
+    "kubejs:expedition_sigil_blank": [
+      "可作涂层，提高附魔值，降低耐久。不会赋予附魔、孔位或词缀。"
+    ]
+  },
+  "guidePages": [
+    "附魔前的取舍\n\n把符石坯片制成涂层，提高装备的附魔值，代价是耐久降低。\n\n附魔值只参与附魔计算。开孔和强化依旧需要神化接受目标并消耗原有符石。",
+    "换件对照\n\n有远征交易组件时，主手拿着寂静装备，执行 /mozu gear mark。换件后再拿同一件执行 /mozu gear compare。\n\n可比较最大耐久、附魔值和强化记录。退出后对照清除。"
+  ]
+}

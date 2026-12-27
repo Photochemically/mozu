@@ -1,0 +1,76 @@
+{
+  "id": "enduring_lining",
+  "title": "不朽纤维衬里",
+  "requires": [
+    "silentgear",
+    "dimdoors"
+  ],
+  "dependsOn": [],
+  "materials": {
+    "enduring_lining": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:wood",
+      "availability": {
+        "tier": 3,
+        "categories": [
+          "cloth",
+          "fiber"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": true
+      },
+      "crafting_items": {
+        "main": {
+          "item": "dimdoors:enduring_fibers"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.enduring_lining"
+      },
+      "stats": {
+        "lining": {
+          "magic_armor": {
+            "add": 2
+          }
+        }
+      },
+      "model": {
+        "main/fragment": [
+          {
+            "texture": "silentgear:cloth",
+            "color": "#937ACF"
+          }
+        ],
+        "lining/part": [
+          {
+            "texture": "silentgear:lining_cloth",
+            "color": "#937ACF"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.enduring_lining": "不朽纤维"
+    },
+    "en_us": {
+      "material.expedition.enduring_lining": "Enduring Fibers"
+    }
+  },
+  "tooltips": {
+    "dimdoors:enduring_fibers": [
+      "可制衬里，集中提高魔法防御，不附带韧性加成。"
+    ]
+  },
+  "jeiInfo": {
+    "dimdoors:enduring_fibers": [
+      "可制衬里，集中提高魔法防御，不附带韧性加成。"
+    ]
+  },
+  "guidePages": [
+    "三种衬里\n\n维度门的四份坚不可摧纤维织成一份不朽纤维，衬里偏重魔法防御。\n\n兼顾韧性可用坚固板。着重韧性和击退抗性可用黑暗金属护甲板。"
+  ]
+}

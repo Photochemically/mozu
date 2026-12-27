@@ -20,6 +20,7 @@ function plan(src=originals()){
   for(const [tag,items] of Object.entries(proof.tags))for(const item of items)cases.push(['tag',item,tag]);
   for(const [name,r] of Object.entries(a.recipes)){
     if(!['industrial_alloys','gear_alloys','wire_weaving','slate_processing','dark_lining','workshop_assembly','woven_transport',
+      'workshop_recovery','sigil_workshop','sheet_finishing',
       'astral_fiber','steelwoven_fiber','apotheosis_support','resource_processing'].some(id=>
         a.modules.find(m=>m.id===id)?.recipes?.[name]))continue;
     const out=(r.results??[r.result])[0];

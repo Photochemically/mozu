@@ -33,7 +33,10 @@ function inspect(config=cfg) {
     'PlayerInteractEvent$EntityInteract','m_6616_','m_45352_','m_45364_','m_45368_']);
   contains('Exchange',['mozu','orders','rewards','check','PlayerPersisted','m_136041_','m_135996_',
     'AdvancementEarnEvent','PlayerLoggedInEvent','RegisterCommandsEvent','AddReloadListenerEvent']);
-  contains('Exchange$1',['expedition:careers','expedition:choices']);
+  contains('Exchange$1',['expedition:expedition_exchange/','Catalog','m_213713_']);
+  contains('Catalog',['careers','choices','demand','Unreadable exchange resource']);
+  contains('GearCheck',['getEnchantmentValue','compare','PlayerLoggedOutEvent','ServerStoppedEvent']);
+  contains('GearCheck$Sample',['affix_data','Enchantments']);
   contains('Claims',['expedition_exchange:choices']);
   const built=assemble(config), records={};
   const manifest=JSON.parse(fs.readFileSync(path.join(base,'文件清单.json'),'utf8'));
@@ -48,6 +51,8 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   const jobs=payload('expedition_exchange/careers').orders;
+  const demand=payload('expedition_exchange/demand').demand;
+  contains('Catalog$Demand',['minecraft:emerald','present','matches']);
   const nodes=payload('expedition_exchange/choices').nodes;
   const criteria=[...new Set(nodes.flatMap(n=>n.requirements.flat()))].sort();
   for (const id of criteria){
@@ -55,8 +60,8 @@ function inspect(config=cfg) {
     const a=payload('advancements/'+id.slice(11));
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
-  assert.deepEqual([jobs.length,nodes.length,criteria.length],[15,4,6]);
-  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,
+  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[15,10,4,6]);
+  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length,
     choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }

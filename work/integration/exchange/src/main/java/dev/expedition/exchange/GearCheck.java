@@ -1,0 +1,80 @@
+package dev.expedition.exchange;
+
+import java.util.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+/** Read-only comparison. Per-session, no item restoration, no raw item data in messages or logs. */
+public final class GearCheck {
+    static final int MAX_BYTES=65536;
+    private static final Map<UUID,Sample> baseline=new HashMap<>();
+
+    record Sample(String item, int enchantability, int durability, Tag enchants, Tag affixes) {
+        static Sample read(String item, int value, int durability, CompoundTag root) {
+            if (!item.startsWith("silentgear:") || durability<=0) return null;
+            Tag enchants=root==null?null:root.get("Enchantments");
+            Tag affixes=root==null?null:root.get("affix_data");
+            if ((enchants!=null && enchants.getId()!=Tag.TAG_LIST)
+                    || (affixes!=null && affixes.getId()!=Tag.TAG_COMPOUND)) return null;
+            long bytes=(enchants==null?0L:enchants.sizeInBytes())+(affixes==null?0L:affixes.sizeInBytes());
+            if (bytes>MAX_BYTES) return null;
+            return new Sample(item,value,durability,enchants==null?null:enchants.copy(),affixes==null?null:affixes.copy());
+        }
+
+        String diff(Sample now) {
+            if (!item.equals(now.item)) throw new IllegalArgumentException("Different item type");
+            return "附魔值 "+enchantability+" → "+now.enchantability+"，最大耐久 "+durability+" → "+now.durability
+                +"。附魔"+change(enchants,now.enchants)+"，神化数据（含孔位与宝石）"+change(affixes,now.affixes)+"。";
+        }
+
+        private static String change(Tag before, Tag after) {
+            if (!Objects.equals(before,after)) return "有变化";
+            return before==null || (before instanceof ListTag l && l.isEmpty()) || (before instanceof CompoundTag t && t.isEmpty())
+                ?"两次均无记录":"记录相同";
+        }
+    }
+
+    static int inspect(ServerPlayer player, String action) {
+        var id=player.getUUID();
+        if (action.equals("clear")) {
+            baseline.remove(id);
+            return reply(player,"已清除本次对照。",1);
+        }
+        if (action.equals("mark")) baseline.remove(id);
+        var hand=player.getMainHandItem();
+        String key=BuiltInRegistries.ITEM.getKey(hand.getItem()).toString();
+        if (!key.startsWith("silentgear:")) return reply(player,"请主手持有寂静装备成品。",0);
+        // Some integrations create empty tags in their getters. Query only a copy.
+        var copy=hand.copy();
+        Sample now=Sample.read(key,copy.getEnchantmentValue(),copy.getMaxDamage(),hand.getTag());
+        if (now==null) return reply(player,"需要有耐久的寂静装备，且强化数据格式与大小正常。",0);
+        if (action.equals("mark")) {
+            baseline.put(id,now);
+            return reply(player,"已记录 "+key+"。完成换件后，拿同一件装备执行 /mozu gear compare。退出服务器后记录清除。",1);
+        }
+        if (action.equals("compare")) {
+            var old=baseline.get(id);
+            if (old==null) return reply(player,"请先执行 /mozu gear mark。",0);
+            if (!old.item().equals(key)) return reply(player,"装备种类与记录不符，已保留原对照。",0);
+            return reply(player,old.diff(now)+"请确认比较的是同一件装备。",1);
+        }
+        return reply(player,"附魔值 "+now.enchantability()+"，最大耐久 "+now.durability()
+            +"。用 /mozu gear mark 记录，换件后用 /mozu gear compare 核对。",1);
+    }
+
+    private static int reply(ServerPlayer player,String text,int status) {
+        player.sendSystemMessage(Component.literal(text));
+        return status;
+    }
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) baseline.remove(player.getUUID());
+    }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { baseline.clear(); }
+}

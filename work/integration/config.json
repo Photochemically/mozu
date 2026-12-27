@@ -1,6 +1,6 @@
 {
-  "version": "0.4.0",
-  "guideVersion": "0.4.0",
+  "version": "0.5.0",
+  "guideVersion": "0.5.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -27,6 +27,13 @@
     "workshop_assembly": true,
     "woven_transport": true,
     "rose_tip": true,
-    "sturdy_lining": true
+    "sturdy_lining": true,
+    "workshop_demand": true,
+    "workshop_recovery": true,
+    "sigil_workshop": true,
+    "electrum_binding": true,
+    "enduring_lining": true,
+    "sigil_coating": true,
+    "sheet_finishing": true
   }
 }

@@ -1,0 +1,121 @@
+{
+  "id": "sigil_workshop",
+  "title": "神化注魔与符石装配",
+  "requires": [
+    "create",
+    "apotheosis"
+  ],
+  "dependsOn": [
+    "apotheosis_support"
+  ],
+  "recipes": {
+    "sigil_blank_infusion": {
+      "type": "apotheosis:enchanting",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        },
+        {
+          "type": "apotheosis:module",
+          "module": "enchantment"
+        }
+      ],
+      "input": {
+        "item": "apotheosis:gem_fused_slate"
+      },
+      "requirements": {
+        "eterna": 22.5,
+        "quanta": 15,
+        "arcana": 10
+      },
+      "display_level": 5,
+      "result": {
+        "item": "kubejs:expedition_sigil_blank",
+        "count": 1
+      }
+    },
+    "mechanical_sigil_socketing": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        "GDG",
+        "SSS",
+        "GAG"
+      ],
+      "key": {
+        "G": {
+          "item": "apotheosis:gem_dust"
+        },
+        "S": {
+          "item": "kubejs:expedition_sigil_blank"
+        },
+        "D": {
+          "item": "minecraft:dragon_breath"
+        },
+        "A": {
+          "item": "minecraft:amethyst_shard"
+        }
+      },
+      "result": {
+        "item": "apotheosis:sigil_of_socketing",
+        "count": 3
+      }
+    },
+    "mechanical_sigil_enhancement": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        "GSG",
+        "SPS",
+        "GSG"
+      ],
+      "key": {
+        "G": {
+          "item": "apotheosis:gem_dust"
+        },
+        "S": {
+          "item": "kubejs:expedition_sigil_blank"
+        },
+        "P": {
+          "item": "apotheosis:mythic_material"
+        }
+      },
+      "result": {
+        "item": "apotheosis:sigil_of_enhancement",
+        "count": 4
+      }
+    }
+  },
+  "tooltips": {
+    "kubejs:expedition_sigil_blank": [
+      "也可通过神化附魔台注魔取得，或送至动力合成器装配高级符石。"
+    ]
+  },
+  "jeiInfo": {
+    "apotheosis:sigil_of_socketing": [
+      "需开启神化冒险模块。将原配方的板岩换成等量符石坯片，动力合成器每批制作 3 件。",
+      "保留龙息与紫水晶成本。目标装备能否开孔由神化判定。"
+    ],
+    "apotheosis:sigil_of_enhancement": [
+      "需开启神化冒险模块。将原配方的板岩换成等量符石坯片，动力合成器每批制作 4 件。",
+      "保留神铸珍珠成本。不会直接改写装备上的词缀。"
+    ]
+  },
+  "guidePages": [
+    "注魔与压坯\n\n冒险与附魔模块都开启时，可给宝石融合板岩注魔来制作符石坯片。也能沿用工厂压制。两种工艺都消耗一块板岩。\n\n坯片能替代镶孔和强化符石配方中的板岩。",
+    "符石流水线\n\n在九格动力合成器中装配。镶孔用三块坯片、龙息、紫水晶碎片与四份宝石粉。强化用四块坯片、一颗神铸珍珠与四份宝石粉。\n\n目标限制、孔位与强化规则沿用神化。"
+  ]
+}

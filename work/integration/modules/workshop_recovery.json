@@ -1,0 +1,158 @@
+{
+  "id": "workshop_recovery",
+  "title": "工业余件回收",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "recycle_component_iron": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "item": "immersiveengineering:component_iron"
+        }
+      ],
+      "processingTime": 220,
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 8
+        }
+      ]
+    },
+    "recycle_component_steel": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "item": "immersiveengineering:component_steel"
+        }
+      ],
+      "processingTime": 300,
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 4
+        }
+      ]
+    },
+    "recycle_brass_hand": {
+      "type": "create:crushing",
+      "ingredients": [
+        {
+          "item": "create:brass_hand"
+        }
+      ],
+      "processingTime": 250,
+      "results": [
+        {
+          "item": "create:brass_nugget",
+          "count": 16
+        }
+      ]
+    },
+    "recycle_whisk": {
+      "type": "create:crushing",
+      "ingredients": [
+        {
+          "item": "create:whisk"
+        }
+      ],
+      "processingTime": 250,
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 18
+        }
+      ]
+    },
+    "recycle_mechanical_crafter": {
+      "type": "create:crushing",
+      "ingredients": [
+        {
+          "item": "create:mechanical_crafter"
+        }
+      ],
+      "processingTime": 180,
+      "results": [
+        {
+          "item": "create:brass_nugget",
+          "count": 1
+        }
+      ]
+    },
+    "recycle_brass_funnel": {
+      "type": "create:crushing",
+      "ingredients": [
+        {
+          "item": "create:brass_funnel"
+        }
+      ],
+      "processingTime": 180,
+      "results": [
+        {
+          "item": "create:brass_nugget",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:component_iron": [
+      "粉碎轮拆解 1 个铁机械零件可取回 8 个铁粒。"
+    ],
+    "immersiveengineering:component_steel": [
+      "粉碎轮拆解 1 个钢机械零件可取回 4 个钢粒。"
+    ],
+    "create:brass_hand": [
+      "粉碎轮拆解 1 个黄铜手部零件可取回 16 个黄铜粒。"
+    ],
+    "create:whisk": [
+      "粉碎轮拆解 1 个搅拌器可取回 18 个铁粒。"
+    ],
+    "create:mechanical_crafter": [
+      "粉碎轮拆解 1 个动力合成器可取回 1 个黄铜粒。"
+    ],
+    "create:brass_funnel": [
+      "粉碎轮拆解 1 个黄铜漏斗可取回 2 个黄铜粒。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:component_steel": [
+      "粉碎轮拆解 1 个钢机械零件可取回 4 个钢粒。",
+      "仅回收部分主金属，其他用料损失。"
+    ],
+    "create:brass_hand": [
+      "粉碎轮拆解 1 个黄铜手部零件可取回 16 个黄铜粒。",
+      "仅回收部分主金属，其他用料损失。"
+    ],
+    "create:whisk": [
+      "粉碎轮拆解 1 个搅拌器可取回 18 个铁粒。",
+      "仅回收部分主金属，其他用料损失。"
+    ],
+    "create:mechanical_crafter": [
+      "粉碎轮拆解 1 个动力合成器可取回 1 个黄铜粒。",
+      "仅回收部分主金属，其他用料损失。"
+    ],
+    "create:brass_funnel": [
+      "粉碎轮拆解 1 个黄铜漏斗可取回 2 个黄铜粒。",
+      "仅回收部分主金属，其他用料损失。"
+    ]
+  },
+  "guidePages": [
+    "拆解余件\n\n粉碎轮可以拆铁机械零件、钢机械零件、黄铜手部零件和搅拌器。比较职业房报价，再决定交货还是回收。\n\n闲置的黄铜漏斗可取回两粒黄铜，动力合成器只能取回一粒。回收前先清空设备。"
+  ]
+}

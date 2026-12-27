@@ -151,7 +151,7 @@ test('mechanical crafter sits exactly between IE hand and blueprint costs',()=>{
     assert.deepEqual(bill(r),sorted([...bill(blue),plate]));
     assert.deepEqual(r.pattern,[' P ','PCP']);
   }
-  for(const [key,r] of Object.entries(build.recipes).filter(([id])=>id.startsWith('mechanical_'))){
+  for(const [key,r] of Object.entries(build.modules.find(m=>m.id==='workshop_assembly').recipes)){
     assert.equal(r.type,recipe('mechanical_crafting/crushing_wheel').type,key);
     assert.equal(r.acceptMirrored,false);
     assert.deepEqual(r.conditions,[{type:'forge:mod_loaded',modid:'immersiveengineering'}]);

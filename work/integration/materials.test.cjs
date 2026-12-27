@@ -21,7 +21,7 @@ test('all ten new routes have live source contracts, no registrations, rewards o
     assert(now,row.path);
     if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
   }
-  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining"].map(id=>[id,false]));
+  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing"].map(id=>[id,false]));
   const old=assemble({...config,modules:{...config.modules,...legacy,...Object.fromEntries(optional.map(id=>[id,false]))}});
   const previous=assemble({...config,modules:{...config.modules,...legacy}});
   assert.deepEqual(built.items,old.items);
@@ -150,8 +150,8 @@ function simulate(rows,inject){
   return lines.join('\n');
 }
 test('standalone probe checks primary materials, tags and actual output counts in a simulated server',()=>{
-  assert.equal(checks.filter(c=>c[0]==='recipe').length,26);
-  assert.equal(checks.filter(c=>c[0]==='material').length,14);
+  assert.equal(checks.filter(c=>c[0]==='recipe').length,37);
+  assert.equal(checks.filter(c=>c[0]==='material').length,17);
   assert(!checks.some(c=>c.includes('expedition:mutant_bone')));
   assert(![...built.files.values()].some(row=>row.content.includes('MOZU_MATERIAL_')));
   assert.equal(result(simulate(checks),checks).checked,checks.length);

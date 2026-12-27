@@ -1,0 +1,85 @@
+{
+  "id": "electrum_binding",
+  "title": "琥珀金线绑定结",
+  "requires": [
+    "silentgear",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "materials": {
+    "electrum_binding": {
+      "type": "silentgear:standard",
+      "simple": true,
+      "harvest_tier": "minecraft:wood",
+      "availability": {
+        "tier": 2,
+        "categories": [
+          "metal",
+          "fiber"
+        ],
+        "visible": true,
+        "gear_blacklist": [],
+        "can_salvage": true
+      },
+      "crafting_items": {
+        "main": {
+          "item": "immersiveengineering:wire_electrum"
+        }
+      },
+      "name": {
+        "translate": "material.expedition.electrum_binding"
+      },
+      "stats": {
+        "binding": {
+          "durability": {
+            "mul1": 0.08
+          },
+          "repair_efficiency": {
+            "mul1": 0.12
+          }
+        }
+      },
+      "model": {
+        "binding/all": [
+          {
+            "texture": "silentgear:binding_generic",
+            "color": "#FFC861"
+          }
+        ],
+        "binding/part": [
+          {
+            "texture": "silentgear:binding",
+            "color": "#FFC861"
+          }
+        ],
+        "main/fragment": [
+          {
+            "texture": "silentgear:metal",
+            "color": "#FFC861"
+          }
+        ]
+      }
+    }
+  },
+  "lang": {
+    "zh_cn": {
+      "material.expedition.electrum_binding": "琥珀金线"
+    },
+    "en_us": {
+      "material.expedition.electrum_binding": "Electrum Wire"
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:wire_electrum": [
+      "琥珀金线可制绑定结，提供少量耐久并提高修理效率。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:wire_electrum": [
+      "琥珀金线可制绑定结，提供少量耐久并提高修理效率。"
+    ]
+  },
+  "guidePages": [
+    "维修工位\n\n用琥珀金线作绑定结，适合经常修整的工具。钢织星线更偏重耐久与魔法防御。\n\n两者争用同一个部位，按补给条件选取。"
+  ]
+}

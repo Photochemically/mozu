@@ -1,0 +1,214 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const path=require('node:path'),vm=require('node:vm');
+const {execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
+const {assemble}=require('./build.cjs');
+const {sources,audit,contract,batch,circulation}=require('./economy.cjs');
+const probe=require('./arc-probe.cjs');
+const config=require('./config.json'),built=assemble(),src=sources(),proof=audit(src,built);
+const {orders}=contract(built,'careers'),{demand}=contract(built,'demand');
+const c='create:',ie='immersiveengineering:',v='minecraft:',ap='apotheosis:';
+const read=key=>src.read('data/'+key.replace(':','/recipes/')+'.json');
+const javap=(prefix,...types)=>{
+  const jar=path.join(process.env.MOZU_MODS_DIR,src.files.find(f=>f.startsWith(prefix)));
+  const exe=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javap.exe':'javap'):'javap';
+  return execFileSync(exe,['-p','-c','-classpath',jar,...types],{encoding:'utf8',maxBuffer:6000000});
+};
+
+test('all 0.4 data, images, choice identities and existing merchant prices survive',()=>{
+  const previous=require('../../outputs/联动试用版-v0.4.0/文件清单.json');
+  for(const file of previous.files) {
+    assert(built.files.has(file.path),file.path);
+    if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
+      assert.equal(createHash('sha256').update(built.files.get(file.path).content).digest('hex'),file.sha256,file.path);
+  }
+  assert.equal(built.items.size,5);
+});
+test('seven new switches remove their complete contributions and enforce blank registration',()=>{
+  for(const id of ['workshop_demand','workshop_recovery','sheet_finishing','sigil_workshop','electrum_binding','enduring_lining','sigil_coating']){
+    const a=assemble({...config,modules:{...config.modules,[id]:false}});
+    const m=built.modules.find(mod=>mod.id===id);
+    for(const name of Object.keys(m.resources||{}))assert(!a.files.has(name));
+    for(const name of Object.keys(m.recipes||{}))assert(!a.recipes[name]);
+    for(const name of Object.keys(m.materials||{}))assert(!a.materials[name]);
+    for(const key of Object.keys(m.jeiInfo||{}))assert(!a.jeiInfo.has(key));
+    for(const page of m.guidePages)assert(!a.book.pages.includes(JSON.stringify({text:page})));
+    for(const file of a.files.values())assert(!file.modules.includes(id));
+  }
+  assert.throws(()=>assemble({...config,modules:{...config.modules,apotheosis_support:false}}),/requires enabled/);
+});
+test('twenty-five offers cover every rank and simulated full restocks have finite bounds',()=>{
+  assert.equal(proof.archives,27);
+  assert.deepEqual(proof.shops.map(j=>[j.maximum,j.baseSpend,j.discountFloor]),[[8,30,10],[8,25,7],[8,32,10],[10,17,9],[8,24,8]]);
+  assert.deepEqual(demand.map(d=>[d.goods.item,d.goods.count,d.emeralds]),[
+    [c+'andesite_casing',3,1],[ie+'component_iron',2,2],
+    [c+'large_cogwheel',6,1],[c+'whisk',1,2],
+    [ie+'plate_copper',5,1],[c+'electron_tube',3,2],
+    [ie+'hemp_fiber',18,1],['dimdoors:stable_fabric',2,3],
+    [ie+'plate_iron',4,1],[c+'brass_hand',1,2]
+  ]);
+  assert.equal(proof.native.targets,19);
+  assert.equal(proof.native.checked,978);
+  assert.equal(proof.native.unknownTags,64);
+  assert(proof.paths.rules>4000);
+  assert(proof.paths.derived.includes(c+'brass_ingot'));
+  assert(!proof.paths.derived.includes(v+'emerald'));
+});
+test('a hidden two-hop route through a tag, a new producer or a free secondary fails the balance check',()=>{
+  const bad=assemble();
+  bad.recipes.leak={ingredients:[{tag:'forge:ingots/brass'}],results:[{item:c+'andesite_casing'}]};
+  assert.throws(()=>circulation(src,bad,orders,demand),/closed return/);
+  for(const mutate of [
+    b=>b.recipes.recycled_cheap={ingredients:[{item:v+'dirt'}],results:[{item:c+'whisk'}]},
+    b=>b.recipes.recycle_brass_funnel.results.push({item:v+'gold_ingot',chance:0.1}),
+    b=>b.recipes.recycle_component_steel.results[0].count=9,
+    b=>b.recipes.recycle_mechanical_crafter.results[0].count=2,
+    b=>b.recipes.mechanical_iron.result.count=4
+  ]) {
+    const b=assemble(); mutate(b);assert.throws(()=>audit(src,b),{name:'AssertionError'});
+  }
+});
+test('crusher returns are integer, priced against all twelve production paths and discounted lots',()=>{
+  const rows=proof.recovery;
+  assert.equal(rows.flatMap(row=>row.sources).length,12);
+  assert.deepEqual(rows.map(row=>row.count),[8,4,16,18,1,2]);
+  assert.deepEqual(rows.slice(-2).map(row=>row.returnedPerSale),[9,8]);
+  for(const r of rows){
+    for(const s of r.sources)assert(r.count*s.n*2<=s.units);
+    const recipe=built.recipes['recycle_'+r.input.split(':')[1]];
+    assert.deepEqual(recipe.conditions,r.input.startsWith(ie)?[{type:'forge:mod_loaded',modid:'immersiveengineering'}]:undefined);
+  }
+  const code=javap('ImmersiveEngineering-','blusunrize.immersiveengineering.common.world.Villages$Events');
+  const price=code.slice(code.indexOf('.COMPONENT_STEEL:')).split('PriceInterval."<init>"')[0];
+  assert.match(price,/iconst_1\s+\d+:\s+iconst_3/);
+});
+test('a controlled one-way press supplies exact copper and iron plates without widening accepted inputs',()=>{
+  for(const m of ['copper','iron']){
+    const from=c+m+'_sheet',to=ie+'plate_'+m;
+    const r=built.recipes['finish_plate_'+m];
+    assert(src.tags['forge:plates/'+m].includes(from)&&src.tags['forge:plates/'+m].includes(to));
+    assert.deepEqual(r,{...read(ie+'metalpress/plate_'+m),conditions:[{type:'forge:mod_loaded',modid:'create'}],
+      input:{item:from},result:{item:to}});
+    assert.deepEqual(read(c+'pressing/'+m+'_ingot').results,[{item:from}]);
+    assert.deepEqual(read(ie+'crafting/plate_'+m+'_hammering').result,{item:to});
+    assert(demand.some(d=>d.goods.item===to));
+    for(const [k,text] of src.data){
+      if(!k.includes('/recipes/')||!text.includes('metal_press'))continue;
+      const row=JSON.parse(text);
+      if(row.type!==r.type||row.mold!==r.mold)continue;
+      const input=row.input.base_ingredient??row.input;
+      assert(input.item!==from && !src.tags[input.tag]?.includes(from),k);
+    }
+  }
+});
+test('discounted polished quartz still needs one actual iron plate per new Create tube',()=>{
+  assert.deepEqual(batch(read(c+'crafting/materials/electron_tube')),{
+    components:[c+'polished_rose_quartz','#forge:plates/iron'],result:{item:c+'electron_tube'}});
+  const polished=orders.find(o=>o.result.item===c+'polished_rose_quartz');
+  const tubes=demand.find(o=>o.goods.item===c+'electron_tube');
+  assert.equal(polished.result.count,2);
+  assert.deepEqual(polished.input,{item:v+'quartz',count:2});
+  assert.equal(tubes.goods.count*tubes.uses,6);
+  assert.equal(tubes.emeralds*tubes.uses,4);
+});
+test('native sockets, enhancement and enchantment gates remain intact',()=>{
+  const blank='kubejs:expedition_sigil_blank';
+  const r=built.recipes.sigil_blank_infusion;
+  const native=read(ap+'enchanting/infused_seashelf');
+  const gates=read(ap+'sigil_of_enhancement').conditions;
+  assert.deepEqual(r,{...native,conditions:[...gates,...native.conditions],input:{item:ap+'gem_fused_slate'},result:{item:blank,count:1}});
+  for(const name of ['socketing','enhancement']){
+    const base=read(ap+'sigil_of_'+name);
+    const machine=built.recipes['mechanical_sigil_'+name];
+    assert.deepEqual(machine,{type:c+'mechanical_crafting',conditions:base.conditions,acceptMirrored:false,
+      pattern:base.pattern,key:{...base.key,S:{item:blank}},result:base.result});
+    assert.deepEqual(batch(machine).components.map(x=>x===blank?r.input.item:x),batch(base).components);
+  }
+  assert.equal(read(ap+'add_sockets').max_sockets,3);
+  assert(!Object.values(built.recipes).some(x=>x.type===ap+'add_sockets'));
+  const crafter=javap('create-','com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity');
+  assert(crafter.includes('hasCraftingRemainingItem') && crafter.includes('getCraftingRemainingItem'));
+  const apo=javap('Apotheosis-','dev.shadowsoffire.apotheosis.adventure.socket.AddSocketsRecipe',
+    'dev.shadowsoffire.apotheosis.ench.table.EnchantingRecipe','dev.shadowsoffire.apotheosis.adventure.socket.SocketHelper');
+  for(const token of ['LootCategory.isNone','getMaxSockets','SocketHelper.getSockets','getRequirements','getMaxRequirements',
+    'String affix_data','String sockets','String gems'])assert(apo.includes(token),token);
+});
+test('parts have complementary uses, reachable source ingredients and no free stat overlap',()=>{
+  for(const [id,part,item] of [['electrum_binding','binding',ie+'wire_electrum'],['enduring_lining','lining','dimdoors:enduring_fibers'],
+    ['sigil_coating','coating','kubejs:expedition_sigil_blank']]){
+    const mat=built.materials[id];
+    assert.deepEqual(Object.keys(mat.stats),[part]);
+    assert.deepEqual(mat.crafting_items,{main:{item}});
+    const recipe=read('silentgear:part/'+part);
+    assert(recipe.ingredients.some(i=>i.type==='silentgear:material'&&i.part_type==='silentgear:'+part));
+    assert.equal(recipe.result.item,'silentgear:'+part);
+    assert.equal(Object.values(built.materials).filter(m=>m.crafting_items.main?.item===item).length,1);
+    for(const [key] of src.data)if(key.includes('/silentgear_materials/')){
+      const main=src.read(key).crafting_items?.main;
+      if(main)assert(main.item!==item&&!src.tags[main.tag]?.includes(item),key);
+    }
+  }
+  const coating=built.materials.sigil_coating;
+  assert.deepEqual(coating.stats.coating,{enchantment_value:{add:3},durability:{mul2:-0.08},armor_durability:{mul2:-0.08}});
+  assert(!coating.availability.can_salvage);
+  assert.equal(built.materials.enduring_lining.stats.lining.magic_armor.add,2);
+  assert.equal(built.materials.electrum_binding.stats.binding.repair_efficiency.mul1,0.12);
+  assert.equal(batch(read('dimdoors:tesselating/enduring_fibers')).components.filter(x=>x==='dimdoors:infrangible_fiber').length,4);
+  const sg=javap('silent-gear-','net.silentchaos512.gear.crafting.recipe.smithing.CoatingSmithingRecipe',
+    'net.silentchaos512.gear.util.GearData');
+  for(const key of ['ItemStack.m_41777_', 'GearData.addOrReplacePart','GearData.recalculateStats','forceRemoveEnchantments'])
+    assert(sg.includes(key),key);
+});
+
+function runArc(mode){
+  const lines=[];
+  class Stack {
+    constructor(id,count=1){this.id=id;this.count=count;}
+    copy(){return new Stack(this.id,this.count);}
+    isEmpty(){return false;}
+    getCount(){return this.count;}
+    setCount(n){this.count=n;}
+  }
+  function iterator(list){
+    let i=0;
+    return {iterator:()=>({hasNext:()=>i<list.length,next:()=>list[i++]})};
+  }
+  class Recycling {
+    constructor(){this.input={getCount:()=>2,getBaseIngredient:()=>({test:s=>mode==='hit'&&s.id==='create:whisk'})};}
+    matches(sample){return sample.getCount()===2;}
+    getId(){return 'example:dynamic';}
+    generateActualOutput(){return iterator([new Stack(v+'iron_nugget',3)]);}
+  }
+  const types={
+    'blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe':{RECIPES:{getRecipes:()=>iterator(mode==='empty'?[]:[{},new Recycling()])}},
+    'blusunrize.immersiveengineering.common.crafting.ArcRecyclingRecipe':Recycling,
+    'net.minecraft.core.NonNullList':{create:()=>[]}
+  };
+  vm.runInNewContext(probe.script(),{
+    PlayerEvents:{loggedIn:f=>f({server:{overworld:()=>({})}})},
+    console:{info:x=>lines.push(x)},Java:{loadClass:k=>types[k]},Item:{of:id=>new Stack(id)}
+  });
+  return lines.join('\n');
+}
+test('dynamic IE cache adapter is evidence only and a simulated hit reports actual output',()=>{
+  const ids=probe.targets();
+  assert.equal(ids.length,19);
+  assert.equal(probe.result(runArc('clear')).needsReview,false);
+  const report=probe.result(runArc('hit'));
+  assert.equal(report.needsReview,true);
+  assert.deepEqual(report.hits,[{item:'create:whisk',required:2,recipe:'example:dynamic',returned:[[v+'iron_nugget',3]]}]);
+  const base='blusunrize.immersiveengineering.';
+  const code=javap('ImmersiveEngineering-',base+'api.crafting.ArcFurnaceRecipe',base+'common.crafting.ArcRecyclingRecipe',
+    base+'api.crafting.IngredientWithSize');
+  for(const id of ['CachedRecipeList.getRecipes','getBaseIngredient','generateActualOutput','getCount()','boolean matches('])
+    assert(code.includes(id),id);
+  assert(![...built.files.values()].some(row=>row.content.includes('MOZU_ARC_')));
+});
+test('an empty cache, an unfinished second run and a different plan cannot pass the arc probe',()=>{
+  const log=runArc('clear');
+  assert.throws(()=>probe.result(log+'\n'+runArc('empty')),/missing or not ready/);
+  assert.throws(()=>probe.result(log+'\n'+log.split('\n')[0]),/no completed/);
+  assert.throws(()=>probe.result(log,probe.targets().slice(1)),/no completed/);
+});

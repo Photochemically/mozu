@@ -1,0 +1,172 @@
+{
+  "id": "workshop_demand",
+  "title": "职业房工坊收购",
+  "requires": [
+    "expedition_exchange",
+    "immersiveengineering",
+    "create",
+    "dimdoors"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/demand.json": {
+      "schema": 1,
+      "demand": [
+        {
+          "job": "engineer",
+          "level": 2,
+          "support": {
+            "item": "minecraft:cobblestone",
+            "count": 16
+          },
+          "goods": {
+            "item": "create:andesite_casing",
+            "count": 3
+          },
+          "emeralds": 1,
+          "uses": 4,
+          "xp": 5
+        },
+        {
+          "job": "engineer",
+          "level": 4,
+          "support": {
+            "item": "minecraft:glass",
+            "count": 6
+          },
+          "goods": {
+            "item": "immersiveengineering:component_iron",
+            "count": 2
+          },
+          "emeralds": 2,
+          "uses": 2,
+          "xp": 10
+        },
+        {
+          "job": "machinist",
+          "level": 2,
+          "support": {
+            "item": "minecraft:oak_planks",
+            "count": 8
+          },
+          "goods": {
+            "item": "create:large_cogwheel",
+            "count": 6
+          },
+          "emeralds": 1,
+          "uses": 4,
+          "xp": 5
+        },
+        {
+          "job": "machinist",
+          "level": 4,
+          "support": {
+            "item": "minecraft:coal",
+            "count": 4
+          },
+          "goods": {
+            "item": "create:whisk",
+            "count": 1
+          },
+          "emeralds": 2,
+          "uses": 2,
+          "xp": 10
+        },
+        {
+          "job": "electrician",
+          "level": 2,
+          "support": {
+            "item": "minecraft:redstone",
+            "count": 4
+          },
+          "goods": {
+            "item": "immersiveengineering:plate_copper",
+            "count": 5
+          },
+          "emeralds": 1,
+          "uses": 4,
+          "xp": 5
+        },
+        {
+          "job": "electrician",
+          "level": 4,
+          "support": {
+            "item": "minecraft:glass",
+            "count": 6
+          },
+          "goods": {
+            "item": "create:electron_tube",
+            "count": 3
+          },
+          "emeralds": 2,
+          "uses": 2,
+          "xp": 10
+        },
+        {
+          "job": "outfitter",
+          "level": 2,
+          "support": {
+            "item": "minecraft:string",
+            "count": 4
+          },
+          "goods": {
+            "item": "immersiveengineering:hemp_fiber",
+            "count": 18
+          },
+          "emeralds": 1,
+          "uses": 4,
+          "xp": 5
+        },
+        {
+          "job": "outfitter",
+          "level": 4,
+          "support": {
+            "item": "minecraft:leather",
+            "count": 2
+          },
+          "goods": {
+            "item": "dimdoors:stable_fabric",
+            "count": 2
+          },
+          "emeralds": 3,
+          "uses": 2,
+          "xp": 10
+        },
+        {
+          "job": "gunsmith",
+          "level": 2,
+          "support": {
+            "item": "minecraft:coal",
+            "count": 4
+          },
+          "goods": {
+            "item": "immersiveengineering:plate_iron",
+            "count": 4
+          },
+          "emeralds": 1,
+          "uses": 4,
+          "xp": 5
+        },
+        {
+          "job": "gunsmith",
+          "level": 4,
+          "support": {
+            "item": "minecraft:redstone",
+            "count": 6
+          },
+          "goods": {
+            "item": "create:brass_hand",
+            "count": 1
+          },
+          "emeralds": 2,
+          "uses": 2,
+          "xp": 10
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "工坊收购\n\n樱花职业房里的商人升到二级和四级时开始收货。备齐辅料和整批成品，换回绿宝石。\n\n输入 /mozu orders 查询各职业报价。第一格随行情浮动，第二格按整批交货。库存由所有来客共享。",
+    "收什么货？\n\n工程师需要安山机壳和铁机械零件。机械师收大齿轮与搅拌器。电工要铜板和机械动力电子管。皮肤商收工业大麻纤维与稳定织物。军火商需要铁板和黄铜手部零件。\n\n板材需来自沉浸工程。"
+  ]
+}
