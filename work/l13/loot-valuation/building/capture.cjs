@@ -16,15 +16,21 @@ function readAt(fd,n,pos) {
   assert.equal(fs.readSync(fd,b,0,n,pos),n,'Truncated region');
   return b;
 }
-function chunk(dir,x,zPos) {
+function chunk(dir,x,zPos,entities=false) {
   const fd=fs.openSync(path.join(dir,'r.'+Math.floor(x/32)+'.'+Math.floor(zPos/32)+'.mca'),'r');
   try {
     const index=(x&31)+32*(zPos&31), loc=readAt(fd,4,index*4);
     const pos=loc.readUIntBE(0,3)*4096,capacity=loc[3]*4096;
+    if(entities&&pos===0&&capacity===0)return [];
     assert(pos>=8192 && capacity>0,'Missing chunk');
     const head=readAt(fd,5,pos), length=head.readUInt32BE(0)-1;
     assert(length>0 && length+5<=capacity && head[4]===2,'Unsupported region encoding or length');
     const data=readNbt(z.inflateSync(readAt(fd,length,pos+5),{maxOutputLength:16*1024*1024}));
+    if(entities){
+      assert.deepEqual(data.Position,[x,zPos],'Wrong entity chunk');
+      assert(Array.isArray(data.Entities),'Missing entity list');
+      return data.Entities;
+    }
     assert(data.xPos===x && data.zPos===zPos && data.Status==='minecraft:full','Wrong or incomplete chunk');
     return data.block_entities;
   } finally { fs.closeSync(fd); }

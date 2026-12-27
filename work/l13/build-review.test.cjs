@@ -203,3 +203,15 @@ test('limbo is an independent outcome, never assigned to reward rooms',()=>{
   op.Route='GOLD_ENTER';t.Portals[0].Kind='GOLD'
   assert.deepEqual(transit(t).issues,['invalid_diversion'])
 })
+
+test('saved links stay local and never compete for the same doorway',()=>{
+  for(const [change,issue] of [
+    [p=>p.Exits.push(p.Exits[0]),'duplicate_exit'],
+    [p=>p.Exits=[],'ready_without_exit'],
+    [p=>p.InternalLinks=[{Source:p.Exits[0],Target:p.Exits[0]}],'duplicate_endpoint'],
+    [p=>p.InternalLinks=[{Source:p.Exits[0],Target:p.Entrance}],'internal_link_outside_pocket'],
+    [p=>p.Participants[0].State='unknown','unknown_presence']
+  ]){
+    const data=party();change(data.Portals[0]);assert.ok(transit(data).issues.includes(issue),issue)
+  }
+})

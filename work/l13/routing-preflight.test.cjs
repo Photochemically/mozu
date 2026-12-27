@@ -169,3 +169,26 @@ test('an unresolved failed draw or duplicate space cannot silently pass the rele
   const risks=ledgerRisks(data,'').risks;
   assert.ok(risks.includes('ledger_conflict'));assert.ok(risks.includes('interrupted_generation'));
 });
+
+test('release checks reject stripped guards and helpers even if the catalog still matches',()=>{
+  const z=archive(candidate);
+  for(const k of ['PocketImpact','PursuitSample','ReturnWindow','EntryApproach','GarrisonRoute','AviarySlices'])
+    assert.throws(()=>inspectCandidate({...z,names:z.names.filter(n=>!n.endsWith('/'+k+'.class'))}),/bridge_class_missing/);
+  for(const k of ['ChillingImpactMixin','ManagedTransit','LivingReturnFallback','PocketCensus','GarrisonPursuit','SafeLanding'])
+    assert.throws(()=>inspectCandidate({...z,read:n=>n.endsWith('/'+k+'.class')?
+      Buffer.from('portal/LandingClaim available'):z.read(n)}),/missing_safety_path/);
+});
+
+test('a spent permit without a kill and a closed room with a live visitor need review',()=>{
+  const {ledgerRisks}=require('./routing-preflight.cjs');
+  const Player=[1,2,3,4],Site={Dimension:'minecraft:overworld',X:0,Y:1,Z:0};
+  const p={Id:[0,0,0,7],Kind:'UNSTABLE',Phase:'CLOSED',HasArrived:1,Entrance:Site,Exits:[],
+    ReturnAnchors:[{Player,Site,InLivingSpace:0}],Participants:[{Player,State:'EXITED'}],
+    BossDropPermit:'boss',DefeatedBosses:['boss']};
+  const risks=()=>ledgerRisks({Schema:7,Portals:[p],NaturalPolicies:[],Travel:[]},'').risks;
+  assert.deepEqual(risks(),[]);
+  p.DefeatedBosses=[];assert.deepEqual(risks(),['boss_settlement_review']);
+  p.ReturnAnchors[0].InLivingSpace=1;assert.ok(risks().includes('unsafe_closure'));
+  p.ReturnAnchors[0].InLivingSpace=0;p.Participants[0].State='DISCONNECTED';
+  assert.ok(risks().includes('unsafe_closure'));
+});

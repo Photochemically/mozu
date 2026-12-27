@@ -270,3 +270,24 @@ test('only credit a fresh intercepted player drop within the same ledger load an
   for(const after of [snap(200,'a',1,98),snap(200,'a',3,100),snap(200,'b',3,150),snap(200,'a',3,201)])
     assert.equal(transitions(before,after).impactWindow,undefined)
 })
+
+test('compare the last victim only and never infer safe footing from their teammate',()=>{
+  const {transitions,watches}=require('./field-check.cjs');
+  const row={entityId:8,x:214.5,y:72,z:229.5,body:'AIR',onGround:true,support:'minecraft:spruce_planks',
+    feet:'minecraft:air',head:'minecraft:air'};
+  const snap=(time,players,windowId='same')=>{
+    const pop={playerFooting:players,chillingImpact:{windowId,playerMoves:time,playerSyncs:time,entityMoves:time,
+      lastPlayer:{...row,minY:72,maxY:73.8,samePocket:true,attacker:'a',attackerType:'test:mob',tick:time-1,victimId:8}}};
+    watches(pop,{},{});
+    return {gameTime:time,ledgerLoadId:'load',pocketPopulation:pop,portals:[{destination:{nativePocketId:0}}]};
+  };
+  const before=snap(10,[row]),teammate={...row,entityId:5};
+  const compare=players=>transitions(before,snap(15,players)).impactWindow.lastVictim;
+  assert.deepEqual(compare([teammate]),{bothSamples:false,elapsedTicks:1});
+  assert.deepEqual(compare([teammate,{...row,body:'FULL',y:70}]),{bothSamples:true,elapsedTicks:1,body:'FULL',
+    deltaY:-2,sameColumn:true,sameSupport:true,grounded:true,startY:72});
+  assert.equal(compare([{...row,x:215}]).sameColumn,false);
+  assert.equal(transitions(before,snap(15,[row],'evicted')).impactWindow,undefined);
+  assert.throws(()=>snap(10,[row,row]),/footing/);
+  assert.throws(()=>snap(10,[{...row,body:'safe'}]),/footing/);
+});

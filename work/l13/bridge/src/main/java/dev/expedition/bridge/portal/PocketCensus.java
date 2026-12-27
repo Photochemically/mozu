@@ -86,7 +86,7 @@ public final class PocketCensus {
             surge.addProperty("leaderLoaded",false);
             result.add("caravanSurge",surge);
         }
-        PocketImpact.describe(level,portal.id(),result);
+        PocketImpact.describe(level,portal,result);
         var watch=new JsonArray();
         boolean field=portal.selection()!=null&&portal.selection().watchesGarrison();
         for(var uuid:pop.ids()) {

@@ -60,6 +60,11 @@ final class GarrisonRoute {
         if(t.at(low.below())==Cell.HALF&&t.at(high.below())!=Cell.HALF)return false;
         return t.at(low.above(2))==Cell.CLEAR;
     }
+    // Recheck the approach too. A new ceiling or a removed slab can invalidate a
+    // climb while leaving the destination node perfectly usable in isolation.
+    static boolean stillWalkable(Terrain terrain,BlockPos from,BlockPos next){
+        return stand(terrain,from)&&edge(terrain,from,next);
+    }
     private static int distance(BlockPos p,BlockPos target){
         return Math.abs(p.getX()-target.getX())+Math.abs(p.getZ()-target.getZ());
     }

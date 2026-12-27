@@ -26,7 +26,7 @@ final class GarrisonPursuit {
         Outcome outcome;
         void skip(Decision reason){decision=reason;sample.clear();}
         Path assisted;
-        BlockPos goal;
+        BlockPos start,goal;
         int index;
         long progress;
     }
@@ -48,7 +48,7 @@ final class GarrisonPursuit {
             else if(!(mob.getTarget() instanceof ServerPlayer p)||!p.getUUID().equals(m.target)
                     ||p.level()!=world||!p.isAlive()||p.isSpectator()||p.isCreative()
                     ||mob.isPassenger()||mob.isLeashed()||mob.isNoAi()||!same(world,mob,id,p)
-                    ||drifted(m.goal,p.blockPosition())||!nextSafe(world,mob,m.assisted)
+                    ||drifted(m.goal,p.blockPosition())||!nextSafe(world,mob,m)
                     ||m.index==m.assisted.getNextNodeIndex()&&world.getGameTime()-m.progress>=40){
                 nav.stop();
                 m.assisted=null;
@@ -117,9 +117,12 @@ final class GarrisonPursuit {
         }
         return traffic;
     }
-    private static boolean nextSafe(ServerLevel world,Mob mob,Path path){
+    private static boolean nextSafe(ServerLevel world,Mob mob,Motion m){
         var portal=InstanceSpawnGuard.ownerAt(world,mob.blockPosition());
-        return portal!=null&&stand(pos->survey(world,portal,pos),path.getNextNodePos());
+        var path=m.assisted;
+        int index=path.getNextNodeIndex();
+        var from=index==0?m.start:path.getNodePos(index-1);
+        return portal!=null&&stillWalkable(pos->survey(world,portal,pos),from,path.getNextNodePos());
     }
     private static boolean same(ServerLevel world,Mob mob,UUID id,ServerPlayer player){
         var owner=FieldWatch.owner(world,mob);
@@ -183,6 +186,7 @@ final class GarrisonPursuit {
         if(!nav.moveTo(path,1.0)||nav.getPath()!=path)return Outcome.REJECTED;
         m.starts++;
         m.startedAt=level.getGameTime();
+        m.start=start.immutable();
         m.assisted=path;
         m.index=path.getNextNodeIndex();
         m.progress=level.getGameTime();

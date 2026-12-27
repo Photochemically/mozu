@@ -202,7 +202,21 @@ function transit(data) {
     if(p.Destination&&!within(p.Destination,p.Destination.Arrival))issues.add('arrival_outside_pocket')
     for(const e of p.Exits){
       if(!within(p.Destination,e))issues.add('exit_outside_pocket')
-      else exits.add(JSON.stringify(position(e)))
+      else {
+        const key=JSON.stringify(position(e))
+        if(exits.has(key))issues.add('duplicate_exit')
+        exits.add(key)
+      }
+    }
+    if(p.Phase==='READY'&&(!p.Destination||!exits.size))issues.add('ready_without_exit')
+    const links=new Set()
+    for(const link of p.InternalLinks??[]){
+      if(!within(p.Destination,link.Source)||!within(p.Destination,link.Target)){
+        issues.add('internal_link_outside_pocket');continue
+      }
+      const from=JSON.stringify(position(link.Source))
+      if(links.has(from)||exits.has(from))issues.add('duplicate_endpoint')
+      links.add(from)
     }
     for(const a of p.ReturnAnchors){
       const who=uuid(a.Player)
@@ -212,6 +226,7 @@ function transit(data) {
     }
     for(const v of p.Participants){
       const who=uuid(v.Player)
+      if(!['ENTERING','ACTIVE','DISCONNECTED','AWAITING_RESPAWN','EXITED'].includes(v.State))issues.add('unknown_presence')
       if(visitors.has(who))issues.add('duplicate_participant')
       if(!anchors.has(who))issues.add('missing_personal_anchor')
       visitors.add(who)

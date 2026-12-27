@@ -139,11 +139,13 @@ function inspectCandidate(z){
   const mix=json(z.read('expedition_bridge.mixins.json'));
   ensure(mix.required===true&&mix.injectors.defaultRequire===1&&equal(mix,read(base,'expedition_bridge.mixins.json')),'weak_mixin_config');
   const names=new Set(z.names),prefix=mix.package.replaceAll('.','/')+'/';
-  for(const hook of ['NaturalStructure','CareerVillage','CareerPiece','FieldRestock','FarmWork','PumpkinBreak','PumpkinElixir','PumpkinPhases','PumpkinFinale','PumpkinFollowers'])
+  for(const hook of ['NaturalStructure','CareerVillage','CareerPiece','FieldRestock','FarmWork','PumpkinBreak','PumpkinElixir','PumpkinPhases','PumpkinFinale','PumpkinFollowers','ChillingImpact'])
     ensure(mix.mixins.includes(hook+'Mixin'),'required_mixin_missing');
   for(const hook of [...mix.mixins,...mix.client])ensure(names.has(prefix+hook+'.class'),'mixin_class_missing');
   const pkg='dev/expedition/bridge/';
   for(const name of ['domain/ReleaseSites','portal/FirstVisitWaiters','portal/ManagedTransit',
+      'portal/PocketImpact','portal/GarrisonPursuit','portal/GarrisonRoute','portal/PursuitSample',
+      'portal/ReturnWindow','portal/EntryApproach','content/wda/AviarySlices',
       'portal/LandingClaim','portal/LivingReturnFallback','portal/SafeLanding','domain/TravelOperation','domain/TravelLedger',
       'content/wda/TechSupplyPilot','content/wda/CrateAccess','content/wda/WdaBuildQueue','content/wda/TowerPreflight',
       'content/wda/KayraLayout','content/wda/SkyLayout','content/wda/AviaryLayout','content/wda/MiningLayout','content/wda/FoundryLayout',
@@ -164,6 +166,18 @@ function inspectCandidate(z){
   for(const owner of ['ManagedTransit','LivingReturnFallback']){
     const body=z.read(pkg+'portal/'+owner+'.class');
     ensure(body.includes('portal/LandingClaim')&&body.includes('available'),'missing_landing_guard');
+  }
+  for(const [owner,refs] of Object.entries({
+    'portal/ManagedTransit':['routeClear','portal/EntryApproach','stillClear','sourceTerrain'],
+    'portal/LivingReturnFallback':['connectionClear','returnTerrain','getPrivatePocketExit'],
+    'portal/SafeLanding':['portal/ReturnWindow','awayFromGateway'],
+    'portal/PocketCensus':['portal/PocketImpact'],
+    'portal/PocketImpact':['playerFooting','chillingImpact'],
+    'portal/GarrisonPursuit':['stillWalkable','portal/PursuitSample'],
+    'mixin/ChillingImpactMixin':['portal/PocketImpact','expedition$impactMove','expedition$impactSync']
+  })){
+    const body=z.read(pkg+owner+'.class');
+    ensure(refs.every(ref=>body.includes(ref)),'missing_safety_path');
   }
   return {defaults,reviewedResources:resources(z),baseMaps:data.length-2,mixins:mix.mixins.length+mix.client.length};
 }
@@ -230,6 +244,10 @@ function ledgerRisks(data,config){
   const trips=travel.transit(data);
   if(trips.issues.length||travel.collisions(data.Portals).length)hazards.add('ledger_conflict');
   if(trips.prepared||trips.landed)hazards.add('pending_travel_review');
+  if(data.Portals.some(p=>p.BossDropPermit&&(!Array.isArray(p.DefeatedBosses)
+      ||!p.DefeatedBosses.includes(p.BossDropPermit))))hazards.add('boss_settlement_review');
+  if(data.Portals.some(p=>p.Phase==='CLOSED'&&(p.Kind==='EXPLORATION'||!p.HasArrived||!p.Participants.length
+      ||p.Participants.some(v=>v.State!=='EXITED')||p.ReturnAnchors.some(a=>a.InLivingSpace))))hazards.add('unsafe_closure');
   if(data.Portals.some(p=>p.Phase==='FAILED'))hazards.add('isolated_failure');
   if(data.Portals.some(p=>['PREPARING','RESERVED','GENERATING'].includes(p.Phase)))hazards.add('interrupted_generation');
   if(data.Portals.some(p=>p.Phase==='CLOSING'))hazards.add('pending_closure');

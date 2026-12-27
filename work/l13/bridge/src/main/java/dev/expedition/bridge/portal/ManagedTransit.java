@@ -39,7 +39,7 @@ public final class ManagedTransit {
                 ||op.route()!=TravelRoute.of(portal.kind(),true))return false;
         if(op.state()==TravelOperation.State.LANDED)return true;
         if(ledger.hasLanded(player.getUUID()) || ledger.moving(player.getUUID()) || !FirstVisitService.nearEntrance(player,portal))return false;
-        if(op.outcome()==TravelOperation.Outcome.LIMBO)return divert(player,portal,op);
+        if(op.outcome()==TravelOperation.Outcome.LIMBO)return divert(player,portal,op,portal.entrance());
         if(portal.phase()!=PortalRecord.Phase.READY || !GoldPortalService.nativeIdentityMatches(player.server,portal))return false;
         var arrival=portal.destination().arrival();var world=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(arrival.dimension())));
         if(world==null)return false;
@@ -48,16 +48,15 @@ public final class ManagedTransit {
                 && content.environment().entryMode()==DungeonSpec.EntryMode.PERIMETER && portal.exits().contains(arrival);
         var landing=SafeLanding.explorationEntry(player,world,new BlockPos(arrival.x(),arrival.y(),arrival.z()),portal.destination().bounds(),eastRim);
         if(landing.isEmpty()){unavailable(player);return false;}
-        return perform(player,portal,op,SafeLanding.site(world,landing.get().feet()),landing.get().forward().toYRot(),0);
+        return perform(player,portal,op,SafeLanding.site(world,landing.get().feet()),landing.get().forward().toYRot(),0,portal.entrance());
     }
     public static boolean leave(ServerPlayer player,UUID portalId,Location source) {
         if(!live(player)||LandingClaim.moving(player.getUUID()))return false;
         var data=ExpeditionSavedData.get(player.server);var portal=data.get(portalId);
         if(portal==null || source==null || !portal.exits().contains(GoldPortalService.site(source))
                 || !GoldPortalService.inside(portal,player) || !GoldPortalService.nativeIdentityMatches(player.server,portal))return false;
-        var physical=player.blockPosition();
-        if(Math.abs((long)physical.getX()-source.pos.getX())>3 || Math.abs((long)physical.getY()-source.pos.getY())>3
-                || Math.abs((long)physical.getZ()-source.pos.getZ())>3)return false;
+        var departure=GoldPortalService.site(source);
+        if(!near(player,departure))return false;
         if(portal.phase()!=PortalRecord.Phase.READY && portal.phase()!=PortalRecord.Phase.CLOSING && portal.phase()!=PortalRecord.Phase.CLOSED)return false;
         try {
             // Existing-space transport may bring a visitor without using the overworld door. Its owning entrance is the fallback anchor.
@@ -68,10 +67,10 @@ public final class ManagedTransit {
             if(op.state()==TravelOperation.State.LANDED)return true;
             RiftFaceSync.departing(player);
             data.setDirty();PortalCheckpoint.write(player.server,data);
-            if(op.outcome()==TravelOperation.Outcome.LIMBO)return divert(player,portal,op);
+            if(op.outcome()==TravelOperation.Outcome.LIMBO)return divert(player,portal,op,departure);
             var landing=SafeLanding.source(player,op.anchor(),op.id().getMostSignificantBits()^op.id().getLeastSignificantBits());
             if(landing.isEmpty()){unavailable(player);return false;}
-            return perform(player,portal,op,landing.get());
+            return perform(player,portal,op,landing.get(),player.getYRot(),player.getXRot(),departure);
         } catch(TravelLedger.ArrivalNotClearedException waiting) {
             TransitNotice.waiting(player);return false;
         } catch(Exception failure) {
@@ -79,20 +78,29 @@ public final class ManagedTransit {
             unavailable(player);return false;
         }
     }
-    private static boolean divert(ServerPlayer player,PortalRecord portal,TravelOperation op) throws IOException {
+    private static boolean divert(ServerPlayer player,PortalRecord portal,TravelOperation op,PortalRecord.Site departure) throws IOException {
         var landing=SafeLanding.limbo(player,op.anchor(),op.id().getMostSignificantBits()^op.id().getLeastSignificantBits());
         if(landing.isEmpty()){unavailable(player);return false;}
-        var a=op.anchor();
-        // The Limbo escape pointer carries its own world; write it in the player's recorded source dimension.
-        var sourceWorld=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(a.dimension())));
-        if(sourceWorld==null){unavailable(player);return false;}
-        DimensionalRegistry.getRiftRegistry().setOverworldRift(player.getUUID(),new Location(sourceWorld,new BlockPos(a.x(),a.y(),a.z())));
-        return perform(player,portal,op,landing.get());
+        return perform(player,portal,op,landing.get(),player.getYRot(),player.getXRot(),departure);
     }
-    private static boolean perform(ServerPlayer player,PortalRecord portal,TravelOperation op,PortalRecord.Site landing) throws IOException {
-        return perform(player,portal,op,landing,player.getYRot(),player.getXRot());
+    private static boolean near(ServerPlayer player,PortalRecord.Site source) {
+        var pos=player.blockPosition();
+        return player.level().dimension().location().toString().equals(source.dimension())
+                && Math.abs((long)pos.getX()-source.x())<=3 && Math.abs((long)pos.getY()-source.y())<=3
+                && Math.abs((long)pos.getZ()-source.z())<=3;
     }
-    private static boolean perform(ServerPlayer player,PortalRecord portal,TravelOperation op,PortalRecord.Site landing,float yaw,float pitch) throws IOException {
+    private static boolean routeClear(ServerPlayer player,PortalRecord portal,TravelOperation op,
+                                      net.minecraft.server.level.ServerLevel world,BlockPos feet) {
+        if((!op.route().entering() || op.outcome()!=TravelOperation.Outcome.LIMBO)
+                && !GoldPortalService.nativeIdentityMatches(player.server,portal))return false;
+        if(op.outcome()==TravelOperation.Outcome.LIMBO)return true;
+        if(!op.route().entering())return SafeLanding.sourceTerrain(player,world,feet);
+        var d=portal.destination();var start=d.arrival();
+        return EntryApproach.stillClear(new BlockPos(start.x(),start.y(),start.z()),feet,
+                pos->SafeLanding.connectionClear(player,world,pos,d.bounds()) && SafeLanding.safe(player,world,pos));
+    }
+    private static boolean perform(ServerPlayer player,PortalRecord portal,TravelOperation op,PortalRecord.Site landing,
+                                   float yaw,float pitch,PortalRecord.Site departure) throws IOException {
         var world=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(landing.dimension())));
         if(world==null || !live(player) || !op.belongsTo(portal))return false;
         var data=ExpeditionSavedData.get(player.server);
@@ -107,13 +115,21 @@ public final class ManagedTransit {
             var marker=player.getPersistentData();
             try(var claim=SafeLanding.claim(player,world,feet)) {
                 if(claim==null)return false;
-                marker.putUUID(TravelEvents.PLAYER_MARKER,op.id());
-                RiftFaceSync.approaching(player,world,landing);
                 player.stopRiding();
                 // Dismount callbacks can change the destination or the connected player.
                 if(!live(player) || data.get(portal.id())!=portal || !op.canConfirm(portal)
-                        || !(op.route().entering()?FirstVisitService.nearEntrance(player,portal):GoldPortalService.inside(portal,player))
-                        || !SafeLanding.available(player,world,feet))return false;
+                        || player.isPassenger() || ledger.owned(player.getUUID(),op.id())!=op
+                        || !(op.route().entering()?FirstVisitService.nearEntrance(player,portal)
+                            :GoldPortalService.inside(portal,player) && portal.exits().contains(departure) && near(player,departure))
+                        || !SafeLanding.available(player,world,feet) || !routeClear(player,portal,op,world,feet))return false;
+                if(op.outcome()==TravelOperation.Outcome.LIMBO) {
+                    var a=op.anchor();
+                    var origin=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(a.dimension())));
+                    if(origin==null)return false;
+                    DimensionalRegistry.getRiftRegistry().setOverworldRift(player.getUUID(),new Location(origin,new BlockPos(a.x(),a.y(),a.z())));
+                }
+                RiftFaceSync.approaching(player,world,landing);
+                marker.putUUID(TravelEvents.PLAYER_MARKER,op.id());
                 player.teleportTo(world,landing.x()+0.5,landing.y(),landing.z()+0.5,yaw,pitch);
             } finally {
                 // A cancelled move must not later commit when the visitor walks into the intended block.

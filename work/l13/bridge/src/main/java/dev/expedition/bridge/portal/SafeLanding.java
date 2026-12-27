@@ -3,7 +3,6 @@ package dev.expedition.bridge.portal;
 import dev.expedition.bridge.domain.*;
 import dev.expedition.bridge.worldgen.NetherTerrain;
 import dev.expedition.bridge.worldgen.NaturalEntranceSite;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.core.*;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.BlockTags;
@@ -66,52 +65,38 @@ public final class SafeLanding {
         if(!world.getWorldBorder().isWithinBounds(new BlockPos(anchor.x(),anchor.y(),anchor.z())))return Optional.empty();
         world.getChunk(anchor.x()>>4,anchor.z()>>4);
         var primary=ReturnArea.around(anchor);
-        var outer=primary.expanded();
-        var missing=new LinkedHashSet<ChunkPos>();
-        int margin=Math.max(1,(int)Math.ceil(Math.max(player.getDimensions(Pose.STANDING).width,player.getBbWidth())/2.0));
+        int margin=clearance(player);
         if(!nether)margin=Math.max(margin,5);
-        final int clearance=margin;
-        java.util.function.BiFunction<Integer,Integer,Optional<PortalRecord.Site>> probe=(x,z)->{
-            var column=new BlockPos(x,anchor.y(),z);
-            if(!world.getWorldBorder().isWithinBounds(column))return Optional.empty();
+        if(margin>16)return Optional.empty();
+        var window=new ReturnWindow<PortalRecord.Site>(margin,
+                tile->world.getChunkSource().getChunkNow(tile.x(),tile.z())!=null,
+                (x,z)->world.getWorldBorder().isWithinBounds(new BlockPos(x,anchor.y(),z)),(x,z)->{
             var chunk=world.getChunkSource().getChunkNow(x>>4,z>>4);
-            if(chunk==null) {
-                missing.add(new ChunkPos(x>>4,z>>4));
-                return Optional.empty();
-            }
-            for(int cx=(x-clearance)>>4;cx<=(x+clearance)>>4;cx++)for(int cz=(z-clearance)>>4;cz<=(z+clearance)>>4;cz++)
-                if(world.getChunkSource().getChunkNow(cx,cz)==null)return Optional.empty();
-            if(!nether)return surface(player,world,x,z,p->solidEndFooting(world::getBlockState,
-                    q->solidGround(world,q),p) && NaturalEntranceSite.awayFromGateway(world,p));
+            if(chunk==null)return Optional.empty();
+            if(!nether)return surface(player,world,x,z,p->sourceTerrain(player,world,p));
             var y=NetherTerrain.floor(world.getMinBuildHeight(),NetherTerrain.ceiling(world),anchor.y(),2,feet->{
                 var p=new BlockPos(x,feet,z);
                 if(!chunk.getBlockState(p).isAir() || !chunk.getBlockState(p.above()).isAir()
                         || chunk.getBlockState(p.below()).isAir())return false;
-                return available(player,world,p) && clearOfLava(world::getBlockState,SafeLanding::isLava,p)
-                        && hasOpenStep(world,p)
-                        && solidEndFooting(world::getBlockState,q->solidGround(world,q),p);
+                return available(player,world,p) && sourceTerrain(player,world,p);
             });
             return y.isPresent()?Optional.of(new PortalRecord.Site(anchor.dimension(),x,y.getAsInt(),z)):Optional.empty();
-        };
-        var hit=primary.search(seed,null,probe);
-        if(hit.isPresent())return hit;
-        boolean restoredNeighbor=!missing.isEmpty();
-        if(restoredNeighbor) {
-            hit=probeOneChunk(world,seed,missing,probe);
-            if(hit.isPresent())return hit;
-        }
-        hit=outer.search(seed,primary,probe);
-        if(hit.isPresent() || restoredNeighbor || missing.isEmpty())return hit;
-        return probeOneChunk(world,seed,missing,probe);
+        });
+        return window.search(primary,seed,world.getGameTime(),tile->world.getChunk(tile.x(),tile.z()));
     }
 
-    private static Optional<PortalRecord.Site> probeOneChunk(ServerLevel world,long seed,Set<ChunkPos> missing,
-            java.util.function.BiFunction<Integer,Integer,Optional<PortalRecord.Site>> probe) {
-        // Rotate which missing chunk is inspected on a later retry without changing the travel outcome.
-        var cold=missing.stream().skip(Math.floorMod(world.getGameTime(),missing.size())).findFirst().orElseThrow();
-        world.getChunk(cold.x,cold.z);
-        return new ReturnArea(cold.getMinBlockX(),cold.getMinBlockZ(),cold.getMaxBlockX(),cold.getMaxBlockZ())
-                .search(seed,null,probe);
+    private static int clearance(ServerPlayer player) {
+        return Math.max(1,(int)Math.ceil(Math.max(player.getDimensions(Pose.STANDING).width,player.getBbWidth())/2.0));
+    }
+
+    static boolean sourceTerrain(ServerPlayer player,ServerLevel world,BlockPos feet) {
+        if(world.dimension()==net.minecraft.world.level.Level.OVERWORLD)return true;
+        if(!solidEndFooting(world::getBlockState,q->solidGround(world,q),feet))return false;
+        if(world.dimension()==net.minecraft.world.level.Level.END)return NaturalEntranceSite.awayFromGateway(world,feet);
+        return world.dimension()==net.minecraft.world.level.Level.NETHER
+                && standingBox(player,feet).maxY<=NetherTerrain.ceiling(world)
+                && world.getBlockState(feet).isAir() && world.getBlockState(feet.above()).isAir()
+                && clearOfLava(world::getBlockState,SafeLanding::isLava,feet) && hasOpenStep(world,feet);
     }
 
     private static boolean hasOpenStep(ServerLevel world,BlockPos feet) {
@@ -160,22 +145,40 @@ public final class SafeLanding {
         return area.search(seed,null,(x,z)->surface(player,world,x,z,extra));
     }
 
+    static boolean returnTerrain(ServerPlayer player,ServerLevel world,BlockPos feet) {
+        return world.dimension()!=net.minecraft.world.level.Level.NETHER
+                && world.dimension()!=net.minecraft.world.level.Level.END || sourceTerrain(player,world,feet);
+    }
     public static Optional<PortalRecord.Site> nearConnection(ServerPlayer player,ServerLevel world,BlockPos door,BlockBounds allowed) {
         for(int radius=0;radius<=3;radius++)for(int dy:new int[]{0,1,-1})
             for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++) {
                 if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
                 var p=door.offset(dx,dy,dz);
-                if((allowed==null || allowed.contains(p.getX(),p.getY(),p.getZ())) && available(player,world,p))return Optional.of(site(world,p));
+                if(connectionClear(player,world,p,allowed) && available(player,world,p)
+                        && returnTerrain(player,world,p))return Optional.of(site(world,p));
             }
         return Optional.empty();
     }
     public static Optional<EntryApproach.Choice> explorationEntry(ServerPlayer player,ServerLevel world,BlockPos door,BlockBounds allowed,boolean eastRim) {
         return EntryApproach.find(door,allowed,p->{
             world.getChunk(p.getX()>>4,p.getZ()>>4);
-            if(world.getBlockState(p).getBlock() instanceof DoorBlock || world.getBlockState(p.above()).getBlock() instanceof DoorBlock
-                    || world.getBlockEntity(p) instanceof org.dimdev.dimdoors.block.entity.RiftBlockEntity)return false;
-            return safe(player,world,p);
+            return connectionClear(player,world,p,allowed) && safe(player,world,p);
         },eastRim,p->vacant(player,world,standingBox(player,p)));
+    }
+    static boolean connectionClear(ServerPlayer player,ServerLevel world,BlockPos feet,BlockBounds allowed) {
+        var box=standingBox(player,feet);
+        if(!contained(box,allowed))return false;
+        for(var pos:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),
+                BlockPos.containing(Math.nextDown(box.maxX),Math.nextDown(box.maxY),Math.nextDown(box.maxZ)))){
+            var state=world.getBlockState(pos);
+            if(state.getBlock() instanceof DoorBlock || state.hasBlockEntity()
+                    && world.getBlockEntity(pos) instanceof org.dimdev.dimdoors.block.entity.RiftBlockEntity)return false;
+        }
+        return true;
+    }
+    static boolean contained(AABB box,BlockBounds bounds) {
+        return bounds==null || box.minX>=bounds.minX() && box.minY>=bounds.minY() && box.minZ>=bounds.minZ()
+                && box.maxX<=bounds.maxX()+1.0 && box.maxY<=bounds.maxY()+1.0 && box.maxZ<=bounds.maxZ()+1.0;
     }
     private static Optional<PortalRecord.Site> surface(ServerPlayer player,ServerLevel world,int x,int z,java.util.function.Predicate<BlockPos> extra) {
         var column=new BlockPos(x,world.getMinBuildHeight(),z);
@@ -213,15 +216,18 @@ public final class SafeLanding {
         var box=standingBox(player,feet);
         double height=box.getYsize();
         if(feet.getY()<=world.getMinBuildHeight() || box.maxY>=world.getMaxBuildHeight())return false;
-        if(!world.getWorldBorder().isWithinBounds(box) || !world.noCollision(player,box))return false;
-        for(int x=(int)Math.floor(box.minX);x<=(int)Math.floor(box.maxX-0.0001);x++)
-            for(int z=(int)Math.floor(box.minZ);z<=(int)Math.floor(box.maxZ-0.0001);z++) {
+        var border=world.getWorldBorder();
+        int radius=clearance(player);
+        if(radius>16 || box.minX<border.getMinX() || box.maxX>border.getMaxX()
+                || box.minZ<border.getMinZ() || box.maxZ>border.getMaxZ() || !world.noCollision(player,box))return false;
+        for(int x=(int)Math.floor(box.minX);x<=(int)Math.floor(Math.nextDown(box.maxX));x++)
+            for(int z=(int)Math.floor(box.minZ);z<=(int)Math.floor(Math.nextDown(box.maxZ));z++) {
                 var floor=new BlockPos(x,feet.getY()-1,z);var state=world.getBlockState(floor);
                 if(!state.isFaceSturdy(world,floor,Direction.UP) || !Block.isShapeFullBlock(state.getCollisionShape(world,floor))
                         || state.getBlock() instanceof FallingBlock || state.is(BlockTags.LEAVES) || hazardous(state)
                         || !world.getFluidState(floor).isEmpty())return false;
             }
-        for(var p:BlockPos.betweenClosed(feet.offset(-1,0,-1),feet.offset(1,(int)Math.ceil(height)-1,1)))
+        for(var p:BlockPos.betweenClosed(feet.offset(-radius,0,-radius),feet.offset(radius,(int)Math.ceil(height)-1,radius)))
             if(hazardous(world.getBlockState(p)) || !world.getFluidState(p).isEmpty())return false;
         return true;
     }

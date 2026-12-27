@@ -40,6 +40,23 @@ class GarrisonRouteTest {
         assertFalse(edge(hall(Set.of()),A,A.east().south()));
         assertFalse(edge(hall(Set.of()),A,B));
     }
+    @Test void liveStairsMustStillFitTheApproachAfterAPlayerEdit(){
+        var high=A.east().above();
+        var map=new HashMap<BlockPos,Cell>();
+        map.put(A.below(),Cell.FLOOR);map.put(high.below(),Cell.FLOOR);
+        Terrain terrain=p->map.getOrDefault(p,Cell.CLEAR);
+        assertTrue(stillWalkable(terrain,A,high));
+        assertTrue(stillWalkable(terrain,high,A));
+        map.put(A.above(2),Cell.BLOCKED);
+        assertTrue(stand(terrain,high));
+        assertFalse(stillWalkable(terrain,A,high));assertFalse(stillWalkable(terrain,high,A));
+        map.remove(A.above(2));map.remove(A.below());
+        assertFalse(stillWalkable(terrain,A,high));
+        map.put(A.below(),Cell.HALF);
+        assertFalse(stillWalkable(terrain,A,high));
+        map.put(high.below(),Cell.HALF);
+        assertTrue(stillWalkable(terrain,A,high));
+    }
     @Test void sealedFloorDoesNotReturnPartialPathOrScanForever(){
         var plan=search(p->p.getY()==3||p.getY()==-1?Cell.FLOOR:Cell.CLEAR,A,B);
         assertTrue(plan.limited());assertEquals(MAX_VISITS,plan.visited());assertTrue(plan.steps().isEmpty());

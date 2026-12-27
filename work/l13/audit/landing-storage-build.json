@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-27",
+  "base": "10fc7035543f5e971abec1128629a65715706790",
+  "scope": "Return clearance, departure identity, loaded stair edges, impact attribution, party evidence, persisted containers and release screening",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "productionSwitchesChanged": false,
+  "runtimeVerified": false,
+  "java": {
+    "jdk": 17,
+    "tasks": [
+      "test build verifyP3Mixins",
+      "verifyRiftFaces verifyTowerRouting verifyCageMixins verifyTechSupplies"
+    ],
+    "offline": true,
+    "classes": 316,
+    "tests": 1985,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": [
+      "BiC move and sync before stun in both mappings",
+      "DD client and server",
+      "routing named and SRG",
+      "cages named and SRG",
+      "tech and freight named and SRG"
+    ],
+    "limits": "Separate fixture classpaths emit missing-class warnings for unrelated hooks. No full game startup."
+  },
+  "node": {
+    "files": [
+      "routing-preflight.test.cjs",
+      "seven-save-check.test.cjs",
+      "loot-valuation/building/capture.test.cjs",
+      "routing-pair.test.cjs",
+      "sky-check.test.cjs",
+      "mining-check.test.cjs",
+      "foundry-check.test.cjs",
+      "tower-check.test.cjs",
+      "tower-stock.test.cjs",
+      "pumpkin-check.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "aviary-check.test.cjs",
+      "build-review.test.cjs",
+      "field-check.test.cjs",
+      "field-recovery.test.cjs",
+      "field-route.test.cjs",
+      "field-templates.test.cjs",
+      "journey-check.test.cjs",
+      "kayra-check.test.cjs",
+      "summarize-wda-builds.test.cjs"
+    ],
+    "tests": 174,
+    "failures": 0,
+    "skipped": 0
+  },
+  "candidate": {
+    "bytes": 3673456,
+    "sha256": "aea47e752955070a4f42fdce6f31013f89a0d81efc288608d29f60ccc4e9bfbb",
+    "pinnedMods": 25,
+    "jei": true,
+    "reviewedResources": 72,
+    "specialStructures": 213,
+    "fieldTemplates": 44,
+    "baseMaps": 31,
+    "mixins": 139
+  },
+  "savedWorlds": {
+    "seven": {
+      "storageExit": 2,
+      "ready": 6,
+      "signed": 192,
+      "settled": 34,
+      "deferred": 158,
+      "containersWithStone": 4,
+      "unresolvedContainers": 0,
+      "cart": {
+        "observedAtOrigin": true,
+        "atBerth": false,
+        "empty": true,
+        "matchesLast": true
+      },
+      "heldFailedEntries": 1,
+      "priorLoad": false,
+      "ledgerRisks": [
+        "pending_travel_review",
+        "boss_settlement_review",
+        "isolated_failure"
+      ]
+    },
+    "b3": {
+      "storageExit": 2,
+      "missingMaps": 6,
+      "aviary": {
+        "signed": 37,
+        "settled": 1,
+        "deferred": 36,
+        "containersWithStone": 1,
+        "unresolvedContainers": 0,
+        "matchingPriorLoad": true
+      },
+      "builds": 4,
+      "observedPairs": 4,
+      "allLoadsComplete": 2,
+      "concurrentPairs": 0,
+      "strictExit": 2,
+      "blockers": [
+        "candidate_not_installed",
+        "catalog_closed",
+        "comparison_marker",
+        "development_world",
+        "missing_grass",
+        "missing_v11",
+        "natural_closed"
+      ]
+    }
+  },
+  "limits": [
+    "Separate saves do not establish one seven-map reload.",
+    "An old item marker cannot prove player identity or delivery.",
+    "Pending live impact, walking, cold generation, independent multiplayer returns and unmarked v11 verification."
+  ]
+}

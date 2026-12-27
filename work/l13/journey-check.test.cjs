@@ -135,3 +135,45 @@ test('a legacy door without a type is inconclusive and cannot conceal later chan
   old.portals[0].entrance.x++
   assert.ok(codes(compare([first,old])).includes('entrance_changed'))
 })
+
+function duo(tick, count, load='A') {
+  const r = capture(tick, load), p = r.portals[0], v = p.participants[0]
+  const second = 'second-player', other = {...v.sourceAnchor,dimension:'minecraft:the_end'}
+  p.participants.push({...v,player:second,sourceAnchor:other})
+  p.returnAnchors[second]=other
+  r.travelOperations=[]
+  p.allParticipantsSafelyExited=count===0
+  r.onlinePlayers=p.participants.map((m,i)=>{
+    m.presence=i<count?'ACTIVE':'EXITED'
+    return {id:m.player,alive:true,position:i<count?{...p.destination.arrival,z:10+i}:m.sourceAnchor}
+  })
+  return r
+}
+test('same pair must share the instance, then split, then both reach their respective dimensions',()=>{
+  const a=duo(1,2),b=duo(2,1),c=duo(3,0)
+  const check=(...frames)=>compare(frames,null,false,true)
+  assert.deepEqual(check(a,b,c).party,{concurrent:true,split:true,bothReturned:true})
+  assert.deepEqual(check(a,b,c).missing,[])
+  assert.deepEqual(check(a,b,c).issues,[])
+  assert.deepEqual(check(b,c).missing,['party_together'])
+  assert.deepEqual(check(a,c).missing,['party_separate_exit'])
+  assert.deepEqual(check(a,b,duo(3,0,'B')).missing,['party_both_returned'])
+  c.onlinePlayers[1].position={...c.onlinePlayers[0].position}
+  assert.deepEqual(check(a,b,c).missing,['party_both_returned'])
+  for(const change of [r=>r.onlinePlayers.pop(),r=>r.onlinePlayers[0].alive=false,
+    r=>r.onlinePlayers[0].position.x=300,r=>r.portals[0].participants[0].presence='DISCONNECTED']){
+    const f=duo(1,2);change(f)
+    assert.ok(check(f,b,duo(3,0)).missing.includes('party_together'))
+  }
+})
+test('same dimension alone never proves ownership of either end of the trip',()=>{
+  const invalid=changed((p,r)=>{r.travelOperations[0].source={...p.internalLinks[0].source}})
+  assert.ok(codes(invalid).includes('unregistered_exit'))
+  const wrong=changed((p,r)=>{
+    const op=r.travelOperations[0]
+    op.route='EXPLORATION_ENTER'
+    op.landing={...p.destination.arrival,x:1000}
+  })
+  assert.ok(codes(wrong).includes('wrong_entry_source'))
+  assert.ok(codes(wrong).includes('arrival_outside_pocket'))
+})

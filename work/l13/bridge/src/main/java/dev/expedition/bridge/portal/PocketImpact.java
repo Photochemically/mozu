@@ -13,10 +13,11 @@ import org.dimdev.dimdoors.world.ModDimensions;
 /** Only called at the two forced movement sites of BiC's stun, never on ordinary teleports. */
 public final class PocketImpact {
     private PocketImpact() {}
-    private record Sample(long tick,String attacker,String attackerType,boolean samePocket,
+    private record Sample(long tick,int victimId,String attacker,String attackerType,boolean samePocket,
                           double x,double y,double z,double minY,double maxY,
                           String support,String feet,String head,boolean onGround) {}
     private static final class Counts {
+        final UUID windowId=UUID.randomUUID();
         long entityMoves,playerMoves,playerSyncs;
         Sample lastPlayer;
     }
@@ -36,7 +37,7 @@ public final class PocketImpact {
                 counts.playerMoves++;
                 var feet=player.blockPosition();
                 var box=player.getBoundingBox();
-                counts.lastPlayer=new Sample(world.getGameTime(),source.getStringUUID(),
+                counts.lastPlayer=new Sample(world.getGameTime(),player.getId(),source.getStringUUID(),
                         BuiltInRegistries.ENTITY_TYPE.getKey(source.getType()).toString(),
                         source.level()==world&&InstanceSpawnGuard.ownerAt(world,source.blockPosition())==portal,
                         player.getX(),player.getY(),player.getZ(),box.minY,box.maxY,
@@ -50,9 +51,44 @@ public final class PocketImpact {
         var chunk=world.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
         return chunk==null?"unloaded":BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(pos).getBlock()).toString();
     }
-    static void describe(ServerLevel world,UUID id,JsonObject out) {
+    // Diagnostic only. Inspect the actual body, not just the block under its centre.
+    // Do not treat stairs, plants or unloaded columns as evidence of free air.
+    private record Footing(int entityId,double x,double y,double z,boolean onGround,String support,String feet,
+                           String head,String body) {}
+    enum Body { AIR, MIXED, UNAVAILABLE, FULL }
+    static Body scan(net.minecraft.world.phys.AABB box,java.util.function.Function<BlockPos,Body> read) {
+        if(box.getXsize()>4 || box.getZsize()>4 || box.getYsize()>6)return Body.UNAVAILABLE;
+        var result=Body.AIR;
+        for(var p:BlockPos.betweenClosed(BlockPos.containing(box.minX+1e-6,box.minY+1e-6,box.minZ+1e-6),
+                BlockPos.containing(box.maxX-1e-6,box.maxY-1e-6,box.maxZ-1e-6))){
+            var part=read.apply(p);
+            if(part==Body.FULL)return part;
+            if(part.ordinal()>result.ordinal())result=part;
+        }
+        return result;
+    }
+    private static Body body(ServerLevel world,BlockPos pos) {
+        var chunk=world.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+        if(chunk==null)return Body.UNAVAILABLE;
+        var state=chunk.getBlockState(pos);
+        if(state.isAir())return Body.AIR;
+        if(state.getBlock().hasDynamicShape())return Body.MIXED;
+        return state.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,pos)?Body.FULL:Body.MIXED;
+    }
+    static void describe(ServerLevel world,PortalRecord portal,JsonObject out) {
+        var gson=new Gson();
         var map=history.get(world);
-        var counts=map==null?null:map.get(id);
-        if(counts!=null)out.add("chillingImpact",new Gson().toJsonTree(counts));
+        var counts=map==null?null:map.get(portal.id());
+        if(counts!=null)out.add("chillingImpact",gson.toJsonTree(counts));
+        var rows=new JsonArray();
+        var bounds=portal.destination().bounds();
+        for(var player:world.players()){
+            var p=player.blockPosition();
+            if(!ManagedTransit.live(player)||player.isSpectator()||!bounds.contains(p.getX(),p.getY(),p.getZ()))continue;
+            var state=scan(player.getBoundingBox(),pos->body(world,pos));
+            rows.add(gson.toJsonTree(new Footing(player.getId(),player.getX(),player.getY(),player.getZ(),player.onGround(),
+                    block(world,p.below()),block(world,p),block(world,BlockPos.containing(player.getEyePosition())),state.name())));
+        }
+        out.add("playerFooting",rows);
     }
 }

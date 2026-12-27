@@ -144,6 +144,18 @@ function coverage(b,summary){
   if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
 }
 function watches(pop,b,summary){
+  if(pop&&'playerFooting' in pop){
+    assert.ok(Array.isArray(pop.playerFooting),'missing player footing');
+    const players=new Set();
+    for(const row of pop.playerFooting){
+      assert.ok(Number.isSafeInteger(row.entityId)&&!players.has(row.entityId)&&typeof row.onGround==='boolean'
+        &&[row.x,row.y,row.z].every(Number.isFinite)
+        &&[row.support,row.feet,row.head].every(x=>typeof x==='string'&&x)
+        &&['UNAVAILABLE','FULL','MIXED','AIR'].includes(row.body),'invalid player footing');
+      players.add(row.entityId);
+    }
+    summary.playerFooting=pop.playerFooting;
+  }
   if(pop&&'chillingImpact' in pop){
     const hit=pop.chillingImpact;
     assert.ok(hit&&['entityMoves','playerMoves','playerSyncs'].every(k=>Number.isSafeInteger(hit[k])&&hit[k]>=0)
@@ -155,6 +167,9 @@ function watches(pop,b,summary){
         &&s.maxY>s.minY&&[s.support,s.feet,s.head,s.attacker,s.attackerType].every(x=>typeof x==='string'&&x)
         &&typeof s.samePocket==='boolean'&&typeof s.onGround==='boolean','invalid chilling impact sample');
     }
+    if('playerFooting' in pop || 'windowId' in hit)
+      assert.ok(typeof hit.windowId==='string'&&hit.windowId.length&&(!s||Number.isSafeInteger(s.victimId)),
+        'unidentified impact sample');
     summary.chillingImpact=hit;
   }
   if(pop&&'fieldPaths' in pop){
@@ -398,9 +413,25 @@ function transitions(before,after){
   if(sameLoad&&hit&&Number.isSafeInteger(before.gameTime)&&Number.isSafeInteger(after.gameTime)){
     const delta=hit.playerMoves-(previousHit?.playerMoves??0);
     const sample=hit.lastPlayer;
-    if(delta>0&&sample&&sample.tick>before.gameTime&&sample.tick<=after.gameTime){
+    const uninterrupted=!previousHit||previousHit.windowId===hit.windowId;
+    if(uninterrupted&&delta>0&&sample&&sample.tick>before.gameTime&&sample.tick<=after.gameTime){
       result.impactWindow={newPlayerStops:delta,samePocket:sample.samePocket,onGround:sample.onGround,
         support:sample.support,feet:sample.feet,head:sample.head,y:sample.y};
+      if(Number.isSafeInteger(sample.victimId)){
+        const find=r=>r.pocketPopulation?.playerFooting?.find(v=>v.entityId===sample.victimId);
+        const start=find(before),end=find(after);
+        // Only describe the most recent victim. The delta covers the entire instance.
+        const evidence={bothSamples:Boolean(start&&end),elapsedTicks:after.gameTime-sample.tick};
+        if(end){
+          evidence.body=end.body;
+          evidence.deltaY=end.y-sample.y;
+          evidence.sameColumn=Math.floor(end.x)===Math.floor(sample.x)&&Math.floor(end.z)===Math.floor(sample.z);
+          evidence.sameSupport=end.support===sample.support&&end.support!=='unloaded';
+          evidence.grounded=end.onGround;
+          if(start)evidence.startY=start.y;
+        }
+        result.impactWindow.lastVictim=evidence;
+      }
     }
   }
   return result;

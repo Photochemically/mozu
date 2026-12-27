@@ -41,7 +41,8 @@ class TransitHooksTest {
     }
     @Test void managedMovesRecheckOccupancyAfterDismountAndBeforeCommit() throws Exception {
         ordered(calls("portal/ManagedTransit","perform"),"live","belongsTo","acquire","available","bindLanding",
-                "canConfirm","write","claim","putUUID","stopRiding","live","canConfirm","nearEntrance","inside","available","teleportTo","atLanding",
+                "canConfirm","write","claim","stopRiding","live","canConfirm","isPassenger","owned","nearEntrance","inside","contains","near",
+                "available","routeClear","setOverworldRift","approaching","putUUID","teleportTo","atLanding",
                 "remove","saveAll","finish","release");
         ordered(calls("portal/ManagedTransit","finish"),"live","owned","canConfirm","atLanding","nativeIdentityMatches","landed");
         ordered(calls("portal/SafeLanding","available"),"safe","standingBox","vacant");
@@ -50,7 +51,11 @@ class TransitHooksTest {
     }
     @Test void brokenPrivateExitSharesTheClaimAndConfirmsActualFeet() throws Exception {
         ordered(calls("portal/LivingReturnFallback","returnWithoutLimbo"),"live","moving","nearConnection","claim",
-                "stopRiding","live","available","teleportTo","live","serverLevel","blockPosition","equals","setPortalCooldown","close");
+                "stopRiding","getPrivatePocketExit","live","isPassenger","origin","connectionClear","available","returnTerrain",
+                "teleportTo","live","serverLevel","blockPosition","equals","setPortalCooldown","close");
+        ordered(calls("portal/LivingReturnFallback","origin"),"getPocketAt","getBox","contains","hasAddon","nativeIdentityMatches","nativePocketId");
+        ordered(calls("portal/ManagedTransit","routeClear"),"nativeIdentityMatches","sourceTerrain","stillClear");
+        ordered(calls("portal/SafeLanding","sourceTerrain"),"solidEndFooting","awayFromGateway","ceiling","clearOfLava","hasOpenStep");
         for(var name:List.of("portal/FirstVisitService","portal/GoldPortalService"))
             ordered(calls(name,"enter"),"live","moving");
         ordered(calls("portal/ManagedTransit","leave"),"live","moving","begin");

@@ -12,6 +12,16 @@ public final class EntryApproach {
     // IslandPlan reserves its first perimeter exit east of the building. Prefer looking inward.
     private static final List<Direction> EAST_RIM=List.of(Direction.WEST,Direction.NORTH,Direction.SOUTH,Direction.EAST);
     private EntryApproach() {}
+
+    /** Revalidate the exact corridor selected before dismount, never a newly chosen alternative. */
+    static boolean stillClear(BlockPos door,BlockPos feet,Predicate<BlockPos> clear) {
+        for(var direction:DEFAULT)for(int distance=1;distance<=2;distance++) {
+            if(!door.relative(direction,distance).equals(feet))continue;
+            for(int step=1;step<=distance+1;step++)if(!clear.test(door.relative(direction,step)))return false;
+            return true;
+        }
+        return false;
+    }
     public static Optional<Choice> find(BlockPos door,BlockBounds bounds,Predicate<BlockPos> clear) {
         return find(door,bounds,clear,false);
     }

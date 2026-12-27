@@ -8,7 +8,38 @@ const site = v => {
   return JSON.stringify([v.dimension, v.x, v.y, v.z])
 }
 
-function compare(reports, requested, requireReload = false) {
+// Presence alone can span disconnects, separate visits or stale callbacks.
+// A party trace needs the same pair visibly inside, split, then both returned.
+function partyTrace(frames) {
+  let concurrent = false, split = false
+  const pairs = new Map()
+  let currentLoad
+  for (const {load, tick, present, returned} of frames) {
+    if (!load || !Number.isSafeInteger(tick)) { pairs.clear(); continue }
+    if (currentLoad !== load) { pairs.clear(); currentLoad = load }
+    for (const [key, pair] of pairs) {
+      const {a, b} = pair
+      if (tick <= pair.tick) continue
+      if (pair.first && returned.has(a) && returned.has(b)) return {concurrent, split, bothReturned:true}
+      if (pair.first && !returned.has(pair.first)) { pairs.delete(key); continue }
+      if (!pair.first && (returned.has(a) && present.has(b) || returned.has(b) && present.has(a))) {
+        pair.first = returned.has(a) ? a : b
+        pair.tick = tick
+        split = true
+      }
+    }
+    const players = [...present].sort()
+    for (const [i, a] of players.entries()) for (let j=i+1;j<players.length;j++) {
+      const b=players[j], key=JSON.stringify([a,b])
+      concurrent = true
+      if (!pairs.has(key)) pairs.set(key, {a,b,tick})
+    }
+  }
+  return {concurrent, split, bothReturned:false}
+}
+
+function compare(reports, requested, requireReload = false, requireParty = false) {
+  const frames = []
   ok(reports.length, '至少提供一份快照')
   const id = requested || reports.find(r => r.portals?.length === 1)?.portals[0].id
   ok(id, '全服快照有多个实例，请用 --portal 指定 UUID')
@@ -87,14 +118,31 @@ function compare(reports, requested, requireReload = false) {
     if (arrival && !p.hasConfirmedArrival) issue('arrival_lost')
     arrival ||= p.hasConfirmedArrival
     const living = new Set(p.livingVisitors)
+    if (living.size !== p.livingVisitors.length) issue('duplicate_living_visitor')
+    const online = new Map()
+    if (requireParty) for (const player of r.onlinePlayers || []) {
+      ok(typeof player.id === 'string' && player.id && typeof player.alive === 'boolean','无效在线玩家')
+      site(player.position)
+      if (online.has(player.id)) issue('duplicate_online_player')
+      online.set(player.id, player)
+    }
+    const present = new Set(), returned = new Set()
     const seen = new Set()
     for (const v of p.participants) {
       if (seen.has(v.player)) issue('duplicate_participant')
       seen.add(v.player)
+      if (!['ACTIVE','EXITED','ENTERING','DISCONNECTED','AWAITING_RESPAWN'].includes(v.presence)) issue('invalid_presence')
+      const live = online.get(v.player)
+      if (live?.alive && !living.has(v.player) && v.sourceAnchor) {
+        if (v.presence === 'ACTIVE' && p.phase === 'READY' && inside(live.position)) present.add(v.player)
+        if (v.presence === 'EXITED' && live.position.dimension === v.sourceAnchor.dimension &&
+          ['minecraft:overworld','minecraft:the_nether','minecraft:the_end'].includes(v.sourceAnchor.dimension)) returned.add(v.player)
+      }
       if (v.temporarilyInLivingSpace !== living.has(v.player)) issue('living_status_disagrees')
       if (!v.sourceAnchor || !p.returnAnchors[v.player]) issue('participant_missing_anchor')
       else if (site(v.sourceAnchor) !== site(p.returnAnchors[v.player])) issue('participant_anchor_disagrees')
     }
+    if (requireParty) frames.push({load:r.ledgerLoadId, tick:r.gameTime, present, returned})
     for (const player of participants) if (!seen.has(player)) issue('participant_lost')
     for (const player of seen) participants.add(player)
     const allOut = Boolean(p.hasConfirmedArrival && seen.size && p.participants.every(v => v.presence === 'EXITED'))
@@ -127,6 +175,10 @@ function compare(reports, requested, requireReload = false) {
           op.route.endsWith('_ENTER') ? 'dimdoors:dungeon_pockets' : op.anchor.dimension
         if (op.landing && op.landing.dimension !== world) issue('wrong_landing_dimension')
         if (anchors.get(op.player) !== site(op.anchor)) issue('transit_anchor_disagrees')
+        if (op.route.endsWith('_ENTER')) {
+          if (site(op.source) !== site(p.entrance) || site(op.anchor) !== site(p.entrance)) issue('wrong_entry_source')
+          if (op.outcome === 'DESTINATION' && op.landing && !inside(op.landing)) issue('arrival_outside_pocket')
+        } else if (bySource.get(site(op.source))?.kind !== 'EXIT') issue('unregistered_exit')
       }
       ops.set(op.id, { signature, landed: op.state === 'LANDED' ? op.landing : null })
     }
@@ -163,16 +215,25 @@ function compare(reports, requested, requireReload = false) {
   if (endpoints.some(s => !verified.has(s))) missing.add('route_targets')
   if (history.at(-1).phase === 'CLOSING') missing.add('closure')
   if (reports.length < 2) missing.add('comparison')
-  return { portal: id, ledgerLoads: loads.size, runtimeAcceptancePassed: false, history, issues, missing: [...missing], notes }
+  const party = requireParty && partyTrace(frames)
+  if (requireParty && !party.bothReturned) missing.add(!party.concurrent ? 'party_together' :
+    !party.split ? 'party_separate_exit' : 'party_both_returned')
+  return { portal: id, ledgerLoads: loads.size, runtimeAcceptancePassed: false, history, issues, missing: [...missing], notes,
+    ...(requireParty ? {party} : {}) }
 }
 module.exports = { compare }
 if (require.main === module) {
   try {
     const args = process.argv.slice(2)
-    const reload = args[0] === '--reload'
-    if (reload) args.shift()
-    const id = args[0] === '--portal' ? args.splice(0, 2)[1] : undefined
-    const result = compare(args.map(f => JSON.parse(fs.readFileSync(f, 'utf8'))), id, reload)
+    const options = new Set()
+    let id
+    while (args[0]?.startsWith('--')) {
+      const flag = args.shift()
+      ok(['--portal','--reload','--party'].includes(flag) && !options.has(flag), '无效或重复的选项')
+      options.add(flag)
+      if (flag === '--portal') { id = args.shift(); ok(id && !id.startsWith('--'), '缺少实例编号') }
+    }
+    const result = compare(args.map(f => JSON.parse(fs.readFileSync(f, 'utf8'))), id, options.has('--reload'), options.has('--party'))
     console.log(JSON.stringify(result, null, 2))
     process.exitCode = result.issues.length ? 1 : result.missing.length ? 2 : 0
   } catch (error) { console.error(error.message); process.exitCode = 1 }
