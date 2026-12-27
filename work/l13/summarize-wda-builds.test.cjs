@@ -124,7 +124,23 @@ test('v4 counts continuations separately from waits and never merges them with v
       dryPrefixes:3,dryBlocks:8192}
     return r
   }
-  const {summaries,excluded}=summarize([sample()])
+  const v5=sample()
+  v5.runId='later'
+  v5.queueWork.scheduler='windowed-v5'
+  for(const row of Object.values(v5.queueWork.phases))
+    Object.assign(row,{measuredStarts:row.ticks,beforeBatchMs:0,peakBeforeBatchMs:0,lateEnds:0,recoveredSteps:0})
+  Object.assign(v5.queueWork.phases.ISLAND,{beforeBatchMs:133,peakBeforeBatchMs:53,lateEnds:1,recoveredSteps:3})
+  const {summaries,excluded}=summarize([sample(),v5])
+  assert.equal(summaries.length,2)
+  const newer=summaries.find(t=>t.scheduling==='windowed-v5')
+  assert.equal(newer.lateEnds,1);assert.equal(newer.recoveredSteps,3);assert.equal(newer.islandBeforeMs,133)
+  for(const delta of [{measuredStarts:6},{beforeBatchMs:266},{peakBeforeBatchMs:134},{lateEnds:6},{recoveredSteps:12}]){
+    const bad=structuredClone(v5)
+    Object.assign(bad.queueWork.phases.ISLAND,delta)
+    assert.equal(summarize([bad]).excluded,1)
+  }
+  v5.queueWork.phases.INDEX.recoveredSteps=1
+  assert.equal(summarize([v5]).excluded,1)
   assert.equal(excluded,0);assert.equal(summaries[0].placementPauses,2)
   assert.equal(summaries[0].dryBlocks,8192);assert.equal(summaries[0].peakPlacementSliceMs,1)
   for(const change of [r=>delete r.placementPauses,r=>r.placementPauses=1,r=>r.peakPlacementSliceMs=0.5,

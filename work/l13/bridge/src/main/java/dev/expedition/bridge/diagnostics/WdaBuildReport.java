@@ -42,6 +42,7 @@ public final class WdaBuildReport {
     }
     private static final class Phase {
         long ticks,steps,nanos,max,over50;
+        long measured,before,peakBefore,lateEnds,recovered;
         final Map<String,Long> yields=new LinkedHashMap<>();
     }
     private final Map<String,Window> windows=new LinkedHashMap<>();
@@ -60,6 +61,18 @@ public final class WdaBuildReport {
         p.yields.merge(reason,1L,Long::sum);
     }
 
+    /** From Forge START to our END callback. Do not include a missing START as zero. */
+    public void serverWindow(String phase,long before,long work,int recovered){
+        var p=phases.get(phase);
+        if(finished!=null||p==null||p.measured>=p.ticks||work<0||recovered<0
+                ||recovered>p.steps-p.ticks-p.recovered||recovered>0&&(!"ISLAND".equals(phase)||before<0))
+            throw new IllegalArgumentException("Invalid server measurement");
+        if(before<0)return;
+        p.measured++;p.before+=before;p.peakBefore=Math.max(p.peakBefore,before);
+        if(before+work>50_000_000L)p.lateEnds++;
+        p.recovered+=recovered;
+    }
+
     private int waitTicks;
     private boolean synchronousFallback;
     public void terrainWindow(int waits, boolean fallback) {
@@ -69,10 +82,15 @@ public final class WdaBuildReport {
     private JsonObject queueSummary() {
         var q=new JsonObject();
         if(!phases.isEmpty()) {
-            q.addProperty("scheduler","windowed-v4");
+            q.addProperty("scheduler","windowed-v5");
             var detail=new JsonObject();
             phases.forEach((name,p)->{
                 var row=new JsonObject();
+                row.addProperty("measuredStarts",p.measured);
+                row.addProperty("beforeBatchMs",p.before/1e6);
+                row.addProperty("peakBeforeBatchMs",p.peakBefore/1e6);
+                row.addProperty("lateEnds",p.lateEnds);
+                row.addProperty("recoveredSteps",p.recovered);
                 row.addProperty("ticks",p.ticks);row.addProperty("steps",p.steps);
                 row.addProperty("workMilliseconds",p.nanos/1_000_000.0);
                 row.addProperty("maxMilliseconds",p.max/1_000_000.0);

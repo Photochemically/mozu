@@ -14,6 +14,50 @@ class ProtectedBlocksPersistenceTest {
         p.reserve("dimdoors:test",new PortalRecord.Destination(dimension,4,new BlockBounds(0,0,0,40,40,40),site(2,2,2)));
         p.generationStarted();return p;
     }
+    @Test void hotPathMatchesOriginalChecksBeforeAndAfterRegistrationAndReload(){
+        var p=portal();
+        assertFalse(p.protectsPocketCell(dimension,2,2,2));
+        p.registerExit(site(2,2,2));
+        p.registerInternalLink(site(5,5,5),site(9,5,9));
+        p.installProtectedBlocks(List.of(site(11,2,11)));
+        p.generationComplete();
+        var data=new ExpeditionSavedData();data.add(p);
+        var copy=ExpeditionSavedData.load(data.save(new CompoundTag()));
+        for(var record:List.of(p,copy.get(p.id()))){
+            for(int x=0;x<13;x++)for(int z=0;z<13;z++)for(int y=0;y<8;y++){
+                boolean expected=record.isProtectedBlock(site(x,y,z));
+                for(int dy=-1;dy<=1;dy++){
+                    var at=site(x,y+dy,z);
+                    expected|=record.exits().contains(at)||record.isInternalDevice(at);
+                }
+                assertEquals(expected,record.protectsPocketCell(dimension,x,y,z));
+                assertFalse(record.protectsPocketCell("minecraft:overworld",x,y,z));
+            }
+        }
+    }
+    @Test void emptyBucketDoesNotMaskFutureOrStackedEntrances(){
+        var data=new ExpeditionSavedData();
+        var dim="minecraft:overworld";
+        assertFalse(data.hasRecords());
+        for(int x:new int[]{-65,-64,-1,0,63,64}){
+            assertNull(data.protectedEntrance(dim,x,70,-1));
+            for(int y:new int[]{72,70})
+                data.add(new PortalRecord(UUID.randomUUID(),PortalKind.EXPLORATION,3,new PortalRecord.Site(dim,x,y,-1),19));
+        }
+        var copy=ExpeditionSavedData.load(data.save(new CompoundTag()));
+        for(var ledger:List.of(data,copy)){
+            assertTrue(ledger.hasRecords());
+            for(int x:new int[]{-65,-64,-1,0,63,64}){
+                for(int y=68;y<=74;y++){
+                    int match=y<69||y>73?-1:y<=71?70:72;
+                    var found=ledger.protectedEntrance(dim,x,y,-1);
+                    assertEquals(match,found==null?-1:found.entrance().y());
+                    assertNull(ledger.protectedEntrance(dim,x,y,0));
+                    assertNull(ledger.protectedEntrance(dimension,x,y,-1));
+                }
+            }
+        }
+    }
     @Test void exactPositionsPersistWithRoutesRewardsAndNoBlanketProtection() {
         var p=portal();var original=List.of(site(2,1,2),site(2,2,2),site(2,3,2),site(15,15,15));
         p.installProtectedBlocks(original);p.registerExit(site(2,2,2));p.registerInternalLink(site(5,5,5),site(9,5,9));

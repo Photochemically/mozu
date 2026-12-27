@@ -25,7 +25,9 @@ final class GarrisonPursuit {
         Decision decision;
         Outcome outcome;
         long outcomeTick;
-        int heightGap,horizontalSquared;
+        int heightGap,horizontalSquared,visited,steps;
+        long stalledTicks;
+        boolean detour;
         void skip(Decision reason){decision=reason;sample.clear();}
         Path assisted;
         BlockPos start,goal;
@@ -94,12 +96,17 @@ final class GarrisonPursuit {
         var trace=new JsonObject();
         trace.addProperty("sampleTick",m.observed);
         trace.addProperty("decision",m.decision.name());
+        trace.addProperty("stationaryTicks",m.sample.stationaryTicks());
         trace.addProperty("offers",m.offers);
         trace.addProperty("starts",m.starts);
         if(m.outcome!=null){
             trace.addProperty("lastResult",m.outcome.name());
             trace.addProperty("lastResultTick",m.outcomeTick);
             if(m.outcome!=Outcome.INVALID){
+                trace.addProperty("lastStationaryTicks",m.stalledTicks);
+                trace.addProperty("lastVisited",m.visited);
+                trace.addProperty("lastSteps",m.steps);
+                trace.addProperty("lastDetour",m.detour);
                 trace.addProperty("lastHeightGap",m.heightGap);
                 trace.addProperty("lastHorizontalSquared",m.horizontalSquared);
             }
@@ -171,6 +178,8 @@ final class GarrisonPursuit {
         var active=nav.isDone()?null:nav.getPath();
         if(!m.sample.current(t.target(),p.blockPosition(),mob.blockPosition(),mob.getX(),mob.getY(),mob.getZ(),
                 active,active==null?-1:active.getNextNodeIndex()))return Outcome.INVALID;
+        m.stalledTicks=m.sample.stationaryTicks();
+        m.visited=m.steps=0;m.detour=false;
         m.sample.clear();
         var portal=InstanceSpawnGuard.ownerAt(level,mob.blockPosition());
         var cells=new HashMap<BlockPos,Cell>();
@@ -184,8 +193,19 @@ final class GarrisonPursuit {
         if(!stand(terrain,start))return Outcome.START;
         if(!stand(terrain,goal))return Outcome.TARGET;
         var traffic=traffic(level,mob,portal,terrain);
+        BlockPos stalled=null;
+        if(active!=null && !active.isDone() && m.stalledTicks>=40){
+            var next=active.getNextNodePos();
+            if(!next.equals(start)){
+                stalled=next;
+                traffic.avoid(next);
+            }
+        }
         var plan=search(terrain,start,goal,traffic);
+        m.visited=plan.visited();
+        m.steps=plan.steps().size();
         if(plan.steps().isEmpty())return plan.limited()?Outcome.LIMITED:Outcome.BLOCKED;
+        m.detour=stalled!=null&&!plan.steps().get(0).equals(stalled);
         if(traffic.yieldFirst(plan.steps())){
             m.next=level.getGameTime()+delay(t.unit());
             return Outcome.CONGESTED;

@@ -11,6 +11,11 @@ public final class EntranceIndex {
         sites.computeIfAbsent(site.dimension(),d->new HashMap<>())
                 .computeIfAbsent(cell(site.x()>>6,site.z()>>6),k->new ArrayList<>()).add(site);
     }
+    /** Exact X/Z never crosses a bucket, including at negative boundaries. */
+    public boolean hasBucket(String dimension,int x,int z){
+        var cells=sites.get(dimension);
+        return cells!=null&&cells.containsKey(cell(x>>6,z>>6));
+    }
     public boolean nearby(String dimension,int x,int z,int distance) {
         return anyNearby(dimension,x,z,distance,site->true);
     }

@@ -16,9 +16,10 @@ const causes = new Set(['STEP_BOUNDARY','NO_START','COUNT','SLOW_STEP','SERVER_T
 const queued = new Set([...windows,'BOARDING','INTERIOR_SITES','DIVE_SITES','PERIMETER_ROUTE','PLAGUE_CONTENT','FLUID_RELEASE'])
 const sum = a => a.reduce((n,v) => n+v,0)
 const fallback = r => Object.values(r.queueWork.phases).some(p => p.synchronousFallback)
+const slicedQueue = s => s==='windowed-v4'||s==='windowed-v5'
 function consistent(q, timings, chunks, pauses) {
   if (!q?.scheduler) return !q?.phases
-  if (!['windowed-v1','windowed-v2','windowed-v3','windowed-v4'].includes(q.scheduler) || !q.phases || typeof q.phases !== 'object') return false
+  if (!['windowed-v1','windowed-v2','windowed-v3','windowed-v4','windowed-v5'].includes(q.scheduler) || !q.phases || typeof q.phases !== 'object') return false
   const rows = Object.entries(q.phases)
   if (!['ISLAND','STRUCTURE','INDEX','FLUID_RELEASE'].every(k=>Object.hasOwn(q.phases,k))) return false
   for(const [stage,p] of rows) {
@@ -28,6 +29,12 @@ function consistent(q, timings, chunks, pauses) {
         || p.workMilliseconds < p.maxMilliseconds || !p.yields || typeof p.yields !== 'object'
         || !Object.entries(p.yields).every(([why,n])=>causes.has(why) && natural(n))
         || sum(Object.values(p.yields)) !== p.ticks) return false
+    if(q.scheduler==='windowed-v5'){
+      const {measuredStarts:n,beforeBatchMs:before,peakBeforeBatchMs:peak,lateEnds,recoveredSteps:extra}=p
+      if(!natural(n)||n>p.ticks||!duration(before)||!duration(peak)||peak>before||before>peak*n+1e-6
+          ||!natural(lateEnds)||lateEnds>n||!natural(extra)||extra>p.steps-p.ticks||extra>7*n
+          ||(stage!=='ISLAND'&&extra!==0))return false
+    }
     const samples=timings.filter(t=>t?.stage===stage)
     if(samples.length!==1 || samples[0].samples!==p.steps) return false
     if(windows.includes(stage) && (!natural(p.waitTicks) || p.waitTicks>p.ticks || !natural(p.ticketRequests)
@@ -39,8 +46,8 @@ function consistent(q, timings, chunks, pauses) {
   }
   const total = key=>sum(rows.map(([,row])=>row[key]))
   const structure=q.phases.STRUCTURE
-  if(q.scheduler==='windowed-v4'&&!natural(pauses))return false
-  return structure.ticks===structure.steps && structure.steps-structure.waitTicks===chunks+(q.scheduler==='windowed-v4'?pauses:0)
+  if(slicedQueue(q.scheduler)&&!natural(pauses))return false
+  return structure.ticks===structure.steps && structure.steps-structure.waitTicks===chunks+(slicedQueue(q.scheduler)?pauses:0)
     && q.phases.INDEX.steps-q.phases.INDEX.waitTicks>=chunks
     && q.phases.ISLAND.waitTicks===q.terrainWaitTicks
     && q.phases.ISLAND.synchronousFallback===q.terrainSynchronousFallback
@@ -50,7 +57,7 @@ function consistent(q, timings, chunks, pauses) {
 }
 
 function profile(r,chunks){
-  const sliced=r.queueWork?.scheduler==='windowed-v4'
+  const sliced=slicedQueue(r.queueWork?.scheduler)
   if(!sliced&&r.queueWork?.scheduler!=='windowed-v3')return true
   const p=r.planningWork,c=r.placementWork
   const one=stage=>r.timings.filter(t=>t?.stage===stage)
@@ -113,7 +120,7 @@ function summarize(reports) {
     const [structure, seed, pieces, blocks, chunks, scheduling, points] = signature
     const metric = get => median(rows.map(get))
     const stage = name => metric(r => r.timings.find(t => t?.stage === name)?.measuredMilliseconds)
-    const profiled = scheduling === 'windowed-v3' || scheduling === 'windowed-v4'
+    const profiled = scheduling === 'windowed-v3' || slicedQueue(scheduling)
     const rolling = scheduling === 'windowed-v2' || profiled
     const detailed = rolling || scheduling === 'windowed-v1'
     const windowsMetric = get => detailed ? metric(r=>sum(Object.values(r.queueWork.phases).map(get))) : null
@@ -134,6 +141,11 @@ function summarize(reports) {
       },{}):null,
       nativeChunkWorkMs: metric(r=>r.placementWork?.totalMs),
       paletteMs: metric(r=>r.kayra?.indexMilliseconds), peakPaletteMs: metric(r=>r.kayra?.indexPeakMilliseconds),
+      islandTicks: metric(r=>r.queueWork?.phases?.ISLAND?.ticks),
+      islandBeforeMs: metric(r=>r.queueWork?.phases?.ISLAND?.beforeBatchMs),
+      islandMeasured: metric(r=>r.queueWork?.phases?.ISLAND?.measuredStarts),
+      recoveredSteps: metric(r=>r.queueWork?.phases?.ISLAND?.recoveredSteps),
+      lateEnds: scheduling==='windowed-v5'?windowsMetric(row=>row.lateEnds):null,
       islandServerStops: metric(r=>r.queueWork?.phases?.ISLAND?.yields?.SERVER_TIME??(detailed?0:null)),
       planningMs: stage('PLANNING'), islandMs: stage('ISLAND'), finalMs: stage('FINALIZATION'),
       waterMs: stage('WATER'), placementMs: stage('STRUCTURE'), indexMs: stage('INDEX'),

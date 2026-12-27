@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-27",
+  "base": "1aa53dd",
+  "scheduler": "windowed-v5",
+  "mode": "offline",
+  "installed": false,
+  "gameStarted": false,
+  "java": 17,
+  "gradle": {
+    "tasks": [
+      "verifyCageMixins",
+      "test",
+      "build"
+    ],
+    "result": "SUCCESS",
+    "classes": 318,
+    "tests": 2010,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "node": {
+    "files": [
+      "loot-budget/materials/materials.test.cjs",
+      "foundry-check.test.cjs",
+      "sky-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "build-review.test.cjs",
+      "seven-save-check.test.cjs",
+      "journey-check.test.cjs",
+      "field-check.test.cjs",
+      "kayra-check.test.cjs",
+      "summarize-wda-builds.test.cjs"
+    ],
+    "passed": 105,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "file": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 3698790,
+    "sha256": "1c81b29a31222fab490180149c74723b92c7985a606bbec5ea86336115587f7b"
+  },
+  "priorReports": {
+    "scheduler": "windowed-v4",
+    "keepExcluded": 0,
+    "asylumSnapshotPairsRead": 19
+  },
+  "syntheticReplay": {
+    "scope": "solid scheduler only, no world or real wall time",
+    "steps": 2179,
+    "stepMs": 4,
+    "jitter": {
+      "intervalMs": [
+        50,
+        50,
+        50,
+        55,
+        45
+      ],
+      "beforeMs": [
+        31,
+        33,
+        29,
+        32,
+        30
+      ],
+      "v4Ticks": 1558,
+      "v5Ticks": 909,
+      "v4PeakEndMs": 41,
+      "v5PeakEndMs": 43,
+      "v5RecoveredSteps": 1088
+    },
+    "steady": [
+      {
+        "beforeMs": 31,
+        "v4Ticks": 729,
+        "v5Ticks": 727
+      },
+      {
+        "beforeMs": 37,
+        "v4Ticks": 2179,
+        "v5Ticks": 2179
+      },
+      {
+        "beforeMs": 5,
+        "v4Ticks": 364,
+        "v5Ticks": 364
+      }
+    ],
+    "withoutForgeTime": {
+      "beforeMs": 31,
+      "v4Ticks": 2179,
+      "v5Ticks": 2179
+    }
+  },
+  "pending": [
+    "Fresh keep wall time and tick tails",
+    "Stalled pursuit takeover and movement",
+    "Concurrent player landing and release acceptance"
+  ]
+}

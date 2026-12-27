@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 final class PursuitSample {
     enum Decision { NO_TARGET, INELIGIBLE, RANGE, COOLDOWN, IDLE, VANILLA, IDLE_REQUEST, STUCK_REQUEST, FOLLOWING, RELEASED }
     private long sampled, since;
+    long stationaryTicks(){return feet==null?0:sampled-since;}
     private UUID target;
     private BlockPos feet, goal;
     private double x,y,z;
@@ -17,16 +18,22 @@ final class PursuitSample {
     Decision observe(long now,UUID player,BlockPos destination,BlockPos pos,double px,double py,double pz,
                      Object activePath,int node){
         boolean idle=activePath==null;
-        if(feet==null||now-sampled!=10||!feet.equals(pos)||!player.equals(target)
-                ||GarrisonPursuit.drifted(goal,destination)||idle!=(path==null)
-                ||!idle&&path==activePath&&node!=index||moved(px,py,pz)){
+        // A navigator may alternate between idle and a freshly created path
+        // every sample while pinned to one square. Only credit physical progress
+        // or advancing on the same path. Two idle samples still get fast help.
+        boolean wasIdle=feet!=null&&path==null;
+        boolean reset=feet==null||now-sampled!=10||!feet.equals(pos)||!player.equals(target)
+                ||GarrisonPursuit.drifted(goal,destination)
+                ||!idle&&path==activePath&&node>index||moved(px,py,pz);
+        if(reset){
             since=now;
             feet=pos;goal=destination;target=player;
             x=px;y=py;z=pz;
         }
         path=activePath;index=node;sampled=now;
-        if(idle)return now-since>=10?Decision.IDLE_REQUEST:Decision.IDLE;
-        return now-since>=40?Decision.STUCK_REQUEST:Decision.VANILLA;
+        if(idle&&!reset&&wasIdle)return Decision.IDLE_REQUEST;
+        if(now-since>=40)return Decision.STUCK_REQUEST;
+        return idle?Decision.IDLE:Decision.VANILLA;
     }
     private boolean moved(double px,double py,double pz){
         double dx=x-px,dy=y-py,dz=z-pz;

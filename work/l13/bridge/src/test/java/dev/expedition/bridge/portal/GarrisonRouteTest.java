@@ -194,6 +194,12 @@ class GarrisonRouteTest {
         var end=A.east(5).above(4);
         var leader=search(wide,A,end);
         assertTrue(leader.steps().size()>3);
+        var stalled=new Traffic();
+        stalled.avoid(leader.steps().get(0));
+        var other=search(wide,A,end,stalled);
+        assertNotEquals(leader.steps().get(0),other.steps().get(0));
+        assertFalse(stalled.yieldFirst(other.steps()));
+        assertTrue(other.visited()<=MAX_VISITS);
         var traffic=new Traffic();
         traffic.occupy(leader.steps().get(0));
         traffic.lead(leader.steps().get(1));traffic.lead(leader.steps().get(2));
@@ -203,6 +209,9 @@ class GarrisonRouteTest {
         var narrow=hall(Set.of());
         var only=search(narrow,A,B);
         var queue=new Traffic();
+        queue.avoid(only.steps().get(0));
+        assertEquals(only.steps(),search(narrow,A,B,queue).steps());
+        assertFalse(queue.yieldFirst(only.steps()));
         queue.lead(only.steps().get(0));
         assertTrue(queue.yieldFirst(search(narrow,A,B,queue).steps()));
         assertFalse(new Traffic().yieldFirst(only.steps()));

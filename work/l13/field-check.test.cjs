@@ -251,6 +251,16 @@ test('match walking trace by loaded instance, unit and live target; never infer 
   assert.equal(transitions(before,snap(upper)).walking.newStarts,0)
   const result={...unit.pursuit,lastResultTick:196,lastResult:'RANGE',offers:1,lastHeightGap:1,lastHorizontalSquared:4}
   snap({...unit,pursuit:result})
+  const detail={...result,lastResult:'STARTED',lastHeightGap:9,lastHorizontalSquared:441,starts:1,
+    stationaryTicks:0,lastVisited:32,lastSteps:21,lastStationaryTicks:40,lastDetour:true,lastStartTick:196}
+  const after={...snap({...unit,pursuit:detail}),gameTime:201}
+  const earlier={...before,gameTime:195}
+  assert.deepEqual(transitions(earlier,after).walking.latestSearches,{units:1,visits:32,detours:1,detoursStarted:1})
+  assert.equal(transitions({...earlier,gameTime:196},after).walking.latestSearches,undefined)
+  assert.equal(transitions({...earlier,ledgerLoadId:'b'},after).walking,undefined)
+  for(const change of [{stationaryTicks:9},{lastStationaryTicks:10},{lastSteps:0},{lastVisited:193},
+    {lastSteps:37},{lastVisited:20},{lastResult:'BLOCKED'},{lastDetour:1}])
+    assert.throws(()=>snap({...unit,pursuit:{...detail,...change}}),/pursuit/)
   for(const change of [{lastHeightGap:9},{lastHorizontalSquared:-1},{offers:0},{lastResult:'STARTED'}])
     assert.throws(()=>snap({...unit,pursuit:{...result,...change}}),/pursuit|distance/)
   const assisted={...upper,pursuit:{...unit.pursuit,decision:'FOLLOWING',offers:2,starts:1,

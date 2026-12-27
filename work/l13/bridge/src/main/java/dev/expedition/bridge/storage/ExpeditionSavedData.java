@@ -22,7 +22,7 @@ public final class ExpeditionSavedData extends SavedData {
     public UUID loadId(){return loadId;}
     public int saveSchema(){return typedDoors?SCHEMA:7;}
     private final Map<UUID,PortalRecord> records=new LinkedHashMap<>();
-    private final Map<String,UUID> entrances=new HashMap<>();
+    private final Map<PortalRecord.Site,UUID> entrances=new HashMap<>();
     private final EntranceIndex index=new EntranceIndex();
     public boolean nearby(String dimension,int x,int z,int distance){return index.nearby(dimension,x,z,distance);}
     private final TravelLedger travel=new TravelLedger();
@@ -189,12 +189,23 @@ public final class ExpeditionSavedData extends SavedData {
         return tag;
     }
     public void add(PortalRecord record) {
-        if(records.containsKey(record.id())||entrances.containsKey(record.entrance().key()))throw new IllegalArgumentException("Duplicate portal identity or entrance");
+        if(records.containsKey(record.id())||entrances.containsKey(record.entrance()))throw new IllegalArgumentException("Duplicate portal identity or entrance");
         if(record.door().exclusive())typedDoors=true;
-        records.put(record.id(),record);entrances.put(record.entrance().key(),record.id());
+        records.put(record.id(),record);entrances.put(record.entrance(),record.id());
         index.add(record.entrance());setDirty();
     }
     public PortalRecord get(UUID id) { return records.get(id); }
-    public PortalRecord at(PortalRecord.Site site) { return records.get(entrances.get(site.key())); }
+    public PortalRecord at(PortalRecord.Site site) { return records.get(entrances.get(site)); }
+    public boolean hasRecords(){return !records.isEmpty();}
+    // Use the same add/load index as natural entrance spacing. No negative
+    // cache: new devices and closing transitions take effect in this write.
+    public PortalRecord protectedEntrance(String dimension,int x,int y,int z){
+        if(!index.hasBucket(dimension,x,z))return null;
+        for(int dy=-1;dy<=1;dy++){
+            var record=at(new PortalRecord.Site(dimension,x,y+dy,z));
+            if(record!=null&&record.phase()!=PortalRecord.Phase.CLOSED)return record;
+        }
+        return null;
+    }
     public Collection<PortalRecord> records() { return Collections.unmodifiableCollection(records.values()); }
 }

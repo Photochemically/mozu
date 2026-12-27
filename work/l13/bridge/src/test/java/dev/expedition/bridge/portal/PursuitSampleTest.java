@@ -35,6 +35,28 @@ class PursuitSampleTest {
         assertEquals(VANILLA,step(50,path,1,193.5));
         assertEquals(IDLE,step(60,null,-1,193.5));
     }
+    @Test void intermittentIdleAndReplanningAtTheSameObstructionEventuallyRequestHelp(){
+        for(int t=0;t<=30;t+=10){
+            boolean idle=t%20==0;
+            assertEquals(idle?IDLE:VANILLA,step(t,idle?null:new Object(),idle?-1:0,193.5));
+        }
+        assertEquals(STUCK_REQUEST,step(40,null,-1,193.5));
+        assertEquals(40,sample.stationaryTicks());
+        assertFalse(sample.current(player,goal,feet,193.5,63,229.5,path,0));
+        assertEquals(VANILLA,step(50,path,0,193.8));
+        assertEquals(0,sample.stationaryTicks());
+        assertEquals(IDLE,step(60,null,-1,193.8));
+        assertEquals(IDLE_REQUEST,step(70,null,-1,193.8));
+        sample.clear();
+        assertEquals(0,sample.stationaryTicks());
+    }
+    @Test void alternatingPathsDoNotCarryEvidenceAcrossTargetChangesOrMissingSamples(){
+        for(int i=0;i<4;i++)step(i*10,new Object(),0,193.5);
+        assertEquals(IDLE,step(50,null,-1,193.5));
+        assertEquals(VANILLA,step(60,path,0,193.5));
+        assertEquals(IDLE,sample.observe(70,player,goal.above(2),feet,193.5,63,229.5,null,-1));
+        assertEquals(0,sample.stationaryTicks());
+    }
     @Test void advancingNodesSlowWalkingAndRetargetNeverCountAsStalls(){
         for(int j=0;j<8;j++)assertEquals(VANILLA,step(j*10,path,j,193.5));
         for(int j=0;j<7;j++)assertEquals(VANILLA,step(80+j*10,path,7,193.1+j*.1));

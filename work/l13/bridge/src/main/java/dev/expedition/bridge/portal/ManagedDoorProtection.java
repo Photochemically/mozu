@@ -109,24 +109,17 @@ public final class ManagedDoorProtection {
     /** Saved coordinates and the in-memory native directory only; no world or block-entity reads. */
     public static boolean recordedAt(ServerLevel level,BlockPos pos) {
         var data=ExpeditionSavedData.get(level.getServer());
-        if(data.records().isEmpty())return false;
-        PortalRecord owner=null;
+        if(!data.hasRecords())return false;
+        var dimension=level.dimension().location().toString();
         if(level.dimension().equals(ModDimensions.DUNGEON)) {
             var pocket=DimensionalRegistry.getPocketDirectory(ModDimensions.DUNGEON).getPocketAt(pos);
             if(pocket!=null && pocket.hasAddon(PocketIdentity.ID)) {
-                PocketIdentity identity=pocket.getAddon(PocketIdentity.ID);owner=data.get(identity.portalId());
-                if(owner!=null && (owner.isProtectedBlock(site(level,pos)) || owner.pumpkin()!=null
-                        && dev.expedition.bridge.domain.PumpkinSite.protectedCell(owner,site(level,pos))))return true;
+                PocketIdentity identity=pocket.getAddon(PocketIdentity.ID);
+                var owner=data.get(identity.portalId());
+                if(owner!=null && owner.protectsPocketCell(dimension,pos.getX(),pos.getY(),pos.getZ()))return true;
             }
         }
-        for(int dy=-1;dy<=1;dy++) {
-            var r=data.at(new PortalRecord.Site(level.dimension().location().toString(),pos.getX(),pos.getY()+dy,pos.getZ()));
-            // Placement events may be posted after the original block entity has been replaced.
-            if(r!=null && r.phase()!=PortalRecord.Phase.CLOSED)return true;
-            var candidate=new PortalRecord.Site(level.dimension().location().toString(),pos.getX(),pos.getY()+dy,pos.getZ());
-            if(owner!=null && (owner.isInternalDevice(candidate)||owner.exits().contains(candidate)))return true;
-        }
-        return false;
+        return data.protectedEntrance(dimension,pos.getX(),pos.getY(),pos.getZ())!=null;
     }
     /** Journaled record that protects this exact position, or null. Used to recognise owned devices. */
     public static PortalRecord ownerAt(ServerLevel level,BlockPos pos) {
@@ -140,11 +133,7 @@ public final class ManagedDoorProtection {
                 if(owner!=null && owner.isProtectedBlock(site(level,pos)))return owner;
             }
         }
-        for(int dy=-1;dy<=1;dy++) {
-            var r=data.at(new PortalRecord.Site(level.dimension().location().toString(),pos.getX(),pos.getY()+dy,pos.getZ()));
-            if(r!=null && r.phase()!=PortalRecord.Phase.CLOSED)return r;
-        }
-        return null;
+        return data.protectedEntrance(level.dimension().location().toString(),pos.getX(),pos.getY(),pos.getZ());
     }
     private static PortalRecord.Site site(ServerLevel level,BlockPos pos) {
         return new PortalRecord.Site(level.dimension().location().toString(),pos.getX(),pos.getY(),pos.getZ());

@@ -25,6 +25,10 @@ final class WdaTickPacer {
     private int extraSteps;
     int extraSteps() { return extraSteps; }
     private boolean started;
+    private int recovered;
+    private long beforeBatch=-1;
+    int recoveredSteps(){return recovered;}
+    long serverBeforeBatch(){return beforeBatch;}
 
     void start(long now) {
         long interval = now - tickStart;
@@ -45,9 +49,13 @@ final class WdaTickPacer {
         // The absolute server deadline and Forge backpressure always win.
         long elapsed = begin - tickStart;
         boolean spare = solid && stable > 0 && (elapsed <= 10_000_000L || stable == 3 && priorSolidBatch && elapsed <= 16_000_000L);
-        // A busy but steady integrated server used to yield after one stone step for
-        // most of the foundation. Borrow at most 6ms only after actual SERVER_TIME.
-        boolean steady=solid && stable==3 && priorServerLimit && elapsed>=21_000_000L && elapsed<=32_000_000L;
+        // On a busy server the foundation dominated wall time. The previous tick
+        // must have hit the time cap with Forge time left and then actually
+        // completed on cadence. Drop the extension immediately on a late tick.
+        boolean steady=solid && started && stable>0 && priorServerLimit
+                && elapsed>=21_000_000L && elapsed<36_000_000L;
+        beforeBatch=started ? elapsed : -1;
+        recovered=0;
         long serverLimit=steady?STEADY_LAST_START:SERVER_LAST_START;
         priorServerLimit=false;
         priorSolidBatch = false;
@@ -71,6 +79,7 @@ final class WdaTickPacer {
                 priorSolidBatch = solid && (stop == Stop.BATCH_TIME || stop == Stop.COUNT || stop == Stop.SERVER_TIME);
                 return new Batch(steps, now - begin);
             }
+            if(now - tickStart >= SERVER_LAST_START) recovered++;
             if (now - begin >= LAST_START) extraSteps++;
         }
     }

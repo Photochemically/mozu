@@ -115,15 +115,52 @@ class WdaTickPacerTest {
     }
 
     @Test void steadyBusyStoneUsesHeadroomOnlyAfterServerTimeAndHonorsPressure(){
-        for(int t=0;t<150;t+=50)assertEquals(1,budget(t,31,true));
+        assertEquals(1,budget(0,31,true));
+        for(int t=50;t<150;t+=50)assertEquals(3,budget(t,31,true));
         assertEquals(3,budget(150,31,true));
-        assertEquals(1,budget(200,33,true));
+        assertEquals(2,budget(200,33,true));
         pacer.start(250*MS);clock.set(281*MS);
         assertEquals(1,pacer.run(clock::get,()->false,true,work(4*MS)).steps());
         assertEquals(1,budget(300,31,true));
         assertEquals(1,budget(350,31,false));
         assertEquals(1,budget(400,31,true));
         assertEquals(1,budget(480,31,true));
+    }
+    @Test void recoveryDoesNotSurviveJitterPressureMissingStartOrOverspend(){
+        assertEquals(1,budget(0,31,true));
+        assertEquals(3,budget(50,31,true));
+        assertEquals(2,pacer.recoveredSteps());
+        assertEquals(31*MS,pacer.serverBeforeBatch());
+        assertEquals(1,budget(105,31,true));
+        assertEquals(0,pacer.recoveredSteps());
+        assertEquals(1,budget(155,36,true));
+        pacer.start(205*MS);clock.set(236*MS);
+        assertEquals(1,pacer.run(clock::get,()->false,true,work(4*MS)).steps());
+        assertEquals(0,pacer.recoveredSteps());
+        assertEquals(1,budget(255,31,true));
+        assertEquals(1,pacer.run(clock::get,()->true,true,work(4*MS)).steps());
+        assertEquals(-1,pacer.serverBeforeBatch());
+        assertEquals(0,pacer.recoveredSteps());
+    }
+    @Test void replayBusyFoundationWithJitterAndTheSameWorkCount(){
+        // Synthetic 4ms steps. Independent from the field report's wall clock.
+        int[] load={31,33,29,32,30};
+        int[] interval={50,50,50,55,45};
+        long time=0;
+        int steps=0,borrowed=0;
+        for(int tick=0;tick<100;tick++){
+            time+=interval[tick%5];
+            int before=load[tick%5];
+            int batch=budget(time,before,true);
+            assertTrue(before+4*batch<44);
+            if(tick%5==3)assertEquals(0,pacer.recoveredSteps());
+            steps+=batch;
+            borrowed+=pacer.recoveredSteps();
+        }
+        // v4 needed three consecutive regular intervals, so only the final
+        // eligible tick before each 55ms interval could use the extension.
+        assertTrue(steps>180);
+        assertEquals(120,steps-borrowed);
     }
     @Test void aColdTargetAndForgePressureAreDifferentFromAnOverrun() {
         pacer.start(0);

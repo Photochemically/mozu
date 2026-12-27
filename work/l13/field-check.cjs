@@ -226,6 +226,22 @@ function watches(pop,b,summary){
         &&(t.starts>0?Number.isSafeInteger(t.lastStartTick)&&t.lastStartTick>=0:!('lastStartTick' in t))
         &&(t.navigation==='IDLE'||Number.isSafeInteger(t.nodes)&&Number.isSafeInteger(t.index)&&t.index>=0&&t.index<t.nodes),
         'invalid pursuit observation');
+      const detailed='stationaryTicks' in t
+      if(detailed){
+        assert.ok(Number.isSafeInteger(t.stationaryTicks)&&t.stationaryTicks>=0&&t.stationaryTicks%10===0,'invalid pursuit stall')
+        const planned='lastResultTick' in t&&t.lastResult!=='INVALID'
+        for(const key of ['lastStationaryTicks','lastVisited','lastSteps','lastDetour'])
+          assert.equal(key in t,planned,'incomplete pursuit search')
+        if(planned){
+          const {lastStationaryTicks:stall,lastVisited:visits,lastSteps:steps,lastDetour:detour}=t
+          assert.ok([stall,visits,steps].every(n=>Number.isSafeInteger(n)&&n>=0)
+            &&stall>=10&&stall%10===0&&visits<=192&&steps<=36&&steps<=visits
+            &&typeof detour==='boolean'&&(!detour||stall>=40&&steps>0)
+            &&(steps>0)===['STARTED','REJECTED','CONGESTED'].includes(t.lastResult)
+            &&(visits>0)===['STARTED','REJECTED','CONGESTED','BLOCKED','LIMITED'].includes(t.lastResult),
+            'invalid pursuit search')
+        }
+      }
       if('lastResultTick' in t){
         assert.ok(t.offers>0&&Number.isSafeInteger(t.lastResultTick)&&t.lastResultTick>=0
           &&['INVALID','LIMITED','RANGE','START','TARGET','BLOCKED','STARTED','REJECTED','CONGESTED'].includes(t.lastResult),
@@ -411,6 +427,19 @@ function transitions(before,after){
       walking.comparable++;
       if(now.targetHere&&prior.targetHere&&Number.isInteger(now.targetId)&&now.targetId===prior.targetId)walking.samePlayer++;
       if(b.navigation==='ASSISTED')walking.activeAssists++;
+      // A still-visible decision is not proof of a new search. Pair the result
+      // with the same loaded unit, not with its possibly different current target.
+      if(Number.isSafeInteger(before.gameTime)&&Number.isSafeInteger(after.gameTime)
+          &&b.lastResultTick>before.gameTime&&b.lastResultTick<=after.gameTime
+          &&Number.isSafeInteger(b.lastVisited)&&b.lastVisited>0){
+        const observed=walking.latestSearches??={units:0,visits:0,detours:0,detoursStarted:0}
+        observed.units++
+        observed.visits+=b.lastVisited
+        if(b.lastDetour){
+          observed.detours++
+          if(b.lastResult==='STARTED'&&b.lastStartTick===b.lastResultTick&&b.starts>a.starts)observed.detoursStarted++
+        }
+      }
       walking.newStarts+=b.starts-a.starts;
     }
     const dy=now.currentY-prior.currentY;

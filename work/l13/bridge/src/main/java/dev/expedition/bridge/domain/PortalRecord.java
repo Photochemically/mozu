@@ -241,6 +241,20 @@ public final class PortalRecord {
         if(!returnAnchors.containsKey(player))throw new IllegalStateException("Living-space visit without exploration context");
         if(visiting)livingVisitors.add(player);else livingVisitors.remove(player);
     }
+    /** Same protection as the live pocket lookup, without copying device
+     * collections or constructing site keys during an empty foundation pass. */
+    public boolean protectsPocketCell(String dimension,int x,int y,int z) {
+        if(!protectedBlocks.isEmpty()||pumpkin!=null){
+            var here=new Site(dimension,x,y,z);
+            if(isProtectedBlock(here)||pumpkin!=null&&PumpkinSite.protectedCell(this,here))return true;
+        }
+        if(exits.isEmpty()&&internalLinks.isEmpty())return false;
+        for(int dy=-1;dy<=1;dy++){
+            var candidate=new Site(dimension,x,y+dy,z);
+            if(exits.contains(candidate)||isInternalDevice(candidate))return true;
+        }
+        return false;
+    }
     public Set<Site> exits(){return Set.copyOf(exits);}
     public Map<Site,Site> internalLinks(){return Map.copyOf(internalLinks);}
     public void registerInternalLink(Site source,Site target) {

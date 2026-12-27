@@ -214,6 +214,7 @@ public final class WdaBuildQueue {
                 return stage==item.job.stage() && item.job.canBatch();
             });
             item.report.queueTick(batch.steps(),batch.nanos(),item.pacer.extraSteps(),initial.name(),item.pacer.stop().name());
+            item.report.serverWindow(initial.name(),item.pacer.serverBeforeBatch(),batch.nanos(),item.pacer.recoveredSteps());
             if(item.job.stage()==WdaBuildJob.Stage.CONTENT_READY) {
                 pending.remove(server);
                 var job=item.job;

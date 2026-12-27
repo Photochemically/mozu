@@ -29,8 +29,8 @@ public final class ManagedBlockWrites {
     public static boolean protectedPosition(ServerLevel level,BlockPos pos) {
         // Background world-generation writes are not live device operations. Do not access SavedData off-thread.
         if(!level.getServer().isSameThread() || level.getServer().overworld()==null)return false;
-        if(!SourceDimensions.isManagedEntrance(level.dimension().location().toString())
-                && !level.dimension().equals(ModDimensions.DUNGEON))return false;
+        if(!level.dimension().equals(ModDimensions.DUNGEON)
+                && !SourceDimensions.isManagedEntrance(level.dimension().location().toString()))return false;
         return ManagedDoorProtection.recordedAt(level,pos);
     }
 

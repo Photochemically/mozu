@@ -6,6 +6,19 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WdaBuildReportTest {
+    @Test void measuredServerWorkIsNotChargedToStructureOrMissingStarts(){
+        var report=report();
+        report.queueTick(1,1,0,"ISLAND","NO_START");
+        report.serverWindow("ISLAND",-1,1,0);
+        report.queueTick(3,13_000_000,0,"ISLAND","SERVER_TIME");
+        report.serverWindow("ISLAND",38_000_000,13_000_000,2);
+        var phase=report.snapshot(60_000_000).getAsJsonObject("queueWork").getAsJsonObject("phases").getAsJsonObject("ISLAND");
+        assertEquals(1,phase.get("measuredStarts").getAsInt());
+        assertEquals(38,phase.get("beforeBatchMs").getAsInt());
+        assertEquals(38,phase.get("peakBeforeBatchMs").getAsInt());
+        assertEquals(1,phase.get("lateEnds").getAsInt());
+        assertEquals(2,phase.get("recoveredSteps").getAsInt());
+    }
     @Test void planningAndChunkBreakdownDoesNotDoubleCountPhases(){
         var r=report();
         r.begin("TEMPLATE_WAIT",0,0);r.end(30_000_000L);
@@ -118,7 +131,7 @@ class WdaBuildReportTest {
         report.chunkWindow("INDEX",4,0,0,0);
         report.queueTick(2,5_000_000,0,"INDEX","BACKPRESSURE");
         var after=report.snapshot(67_000_000).getAsJsonObject("queueWork");
-        assertEquals("windowed-v4",after.get("scheduler").getAsString());
+        assertEquals("windowed-v5",after.get("scheduler").getAsString());
         assertEquals(1,before.getAsJsonObject("phases").getAsJsonObject("STRUCTURE").get("waitTicks").getAsInt());
         var phases=after.getAsJsonObject("phases");
         var row=phases.getAsJsonObject("STRUCTURE");

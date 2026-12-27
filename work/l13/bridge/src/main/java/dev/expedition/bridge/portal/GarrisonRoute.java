@@ -37,6 +37,11 @@ final class GarrisonRoute {
      * pocket contribute. Busy squares are expensive but still traversable. */
     static final class Traffic {
         private final Set<BlockPos> bodies=new HashSet<>(),leading=new HashSet<>();
+        // A failed vanilla approach should lose a tie to a second stair.
+        // It is not a body reservation. Keep a sole usable corridor available.
+        private BlockPos stalled;
+        void avoid(BlockPos p){stalled=p.immutable();}
+        int penalty(BlockPos p){return cost(p)+(p.equals(stalled)?4:0);}
         void occupy(BlockPos p){bodies.add(p.immutable());}
         void lead(BlockPos p){leading.add(p.immutable());}
         int cost(BlockPos p){return (bodies.contains(p)?5:0)+(leading.contains(p)?3:0);}
@@ -104,7 +109,7 @@ final class GarrisonRoute {
                 for(int dy:HEIGHTS){
                     var at=next.above(dy);
                     int length=step.length+1;
-                    int cost=step.cost+1+traffic.cost(at);
+                    int cost=step.cost+1+traffic.penalty(at);
                     if(best.getOrDefault(at,Integer.MAX_VALUE)<=cost||!edge(terrain,pos,at))continue;
                     int horizontal=distance(at,target),vertical=Math.abs(at.getY()-target.getY());
                     if(length+Math.max(horizontal-1,vertical)>MAX_STEPS)continue;
