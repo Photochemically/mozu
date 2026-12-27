@@ -119,6 +119,7 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
             var explosion=provider.getClassNode("fuzs.mutantmonsters.world.level.MutatedExplosion");
             requireOrder(explosion,"m_46061_","m_46081_","onExplosionDetonate");
         }
+        verifyChillingImpact(provider,tx,env,bic,named);
         var isolation=verifyIsolation(provider,tx,env,bic,named);
         PumpkinPropertyWeave.verify(provider,tx,env,bic,named,isolation);
         PumpkinHazardWeave.verify(provider,tx,env,bic,named,isolation);
@@ -419,6 +420,31 @@ public class P3Weave extends MixinServiceAbstract implements IClassBytecodeProvi
         }
         System.out.println("Pumpkin followers "+(named?"named control":"SRG")+" verified "+sources.size()
                 +" targets, "+total+" calls, 2 controls");
+    }
+
+    private static void verifyChillingImpact(IClassBytecodeProvider provider,IMixinTransformer tx,
+            MixinEnvironment env,String bic,boolean named)throws Exception{
+        var name=bic+"procedures.ChillingHorrorMobAttacksProcedure";
+        var cls=provider.getClassNode(name,false);
+        var targets=Map.of("m_6021_","teleportTo","m_9774_","teleport");
+        int sites=0;
+        for(var m:cls.methods)if(m.name.equals("execute"))for(var i:m.instructions)
+            if(i instanceof MethodInsnNode call&&targets.containsKey(call.name)){
+                sites++;
+                if(named)call.name=targets.get(call.name);
+            }
+        if(sites!=2||!tx.transformClass(env,name,cls))throw new AssertionError("BiC impact sites "+sites);
+        String tag=named?"Dev":"";
+        requireOrder(cls,"execute","expedition$impactMove"+tag,"expedition$impactSync"+tag,"m_7292_");
+        requireOrder(cls,"expedition$impactMove"+tag,"prevent",named?"teleportTo":"m_6021_");
+        requireOrder(cls,"expedition$impactSync"+tag,"prevent",named?"teleport":"m_9774_");
+        for(var m:cls.methods)if(m.name.contains("expedition$")||m.name.equals("execute")){
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
+            if(m.name.equals("execute"))for(var i:m.instructions)
+                if(i instanceof MethodInsnNode c&&(targets.containsKey(c.name)||targets.containsValue(c.name)))
+                    throw new AssertionError("Unguarded impact "+c.name);
+        }
+        System.out.println("WOVEN BiC chilling impact move + sync then stun, named="+named);
     }
 
     static void requireOrder(ClassNode cls,String method,String... calls) {

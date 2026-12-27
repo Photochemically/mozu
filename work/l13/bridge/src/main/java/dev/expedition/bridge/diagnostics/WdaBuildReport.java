@@ -38,7 +38,7 @@ public final class WdaBuildReport {
     }
     private static final class Window {
         int requests,waits;
-        boolean fallback;
+        int sync,resumed;
     }
     private static final class Phase {
         long ticks,steps,nanos,max,over50;
@@ -46,9 +46,9 @@ public final class WdaBuildReport {
     }
     private final Map<String,Window> windows=new LinkedHashMap<>();
     private final Map<String,Phase> phases=new LinkedHashMap<>();
-    public void chunkWindow(String name,int requests,int waits,boolean fallback) {
+    public void chunkWindow(String name,int requests,int waits,int sync,int resumed) {
         var w=windows.computeIfAbsent(name,k->new Window());
-        w.requests=requests;w.waits=waits;w.fallback=fallback;
+        w.requests=requests;w.waits=waits;w.sync=sync;w.resumed=resumed;
     }
 
     // Every batch belongs to exactly one phase, including its last step and any readiness polls.
@@ -69,7 +69,7 @@ public final class WdaBuildReport {
     private JsonObject queueSummary() {
         var q=new JsonObject();
         if(!phases.isEmpty()) {
-            q.addProperty("scheduler","windowed-v1");
+            q.addProperty("scheduler","windowed-v2");
             var detail=new JsonObject();
             phases.forEach((name,p)->{
                 var row=new JsonObject();
@@ -83,7 +83,9 @@ public final class WdaBuildReport {
                 if(window!=null) {
                     row.addProperty("ticketRequests",window.requests);
                     row.addProperty("waitTicks",window.waits);
-                    row.addProperty("synchronousFallback",window.fallback);
+                    row.addProperty("synchronousFallback",window.sync>0);
+                    row.addProperty("syncSteps",window.sync);
+                    row.addProperty("resumedSteps",window.resumed);
                 }
                 detail.add(name,row);
             });

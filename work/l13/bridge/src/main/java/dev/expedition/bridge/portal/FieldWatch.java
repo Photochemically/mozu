@@ -59,6 +59,21 @@ public final class FieldWatch {
         row.addProperty("unit",mob.getUUID().toString());
         row.addProperty("startY",n.getInt("FloorY"));
         row.addProperty("currentY",mob.getBlockY());
+        row.addProperty("entityId",mob.getId());
+        row.addProperty("x",mob.getX());
+        row.addProperty("y",mob.getY());
+        row.addProperty("z",mob.getZ());
+        row.addProperty("onGround",mob.onGround());
+        if(mob.level() instanceof ServerLevel level){
+            if(mob.getTarget() instanceof net.minecraft.server.level.ServerPlayer player){
+                row.addProperty("targetId",player.getId());
+                row.addProperty("targetHere",player.level()==level&&InstanceSpawnGuard.ownerAt(level,player.blockPosition())==portal);
+                row.addProperty("targetY",player.getY());
+                row.addProperty("targetGround",player.onGround());
+            }
+            var pursuit=paths.get(level);
+            if(pursuit!=null)pursuit.describeUnit(mob,row);
+        }
         row.addProperty("signal",n.getString("Signal"));
         row.addProperty("waiting",mob.getTags().contains(WAITING));
         row.addProperty("noAI",mob.isNoAi());

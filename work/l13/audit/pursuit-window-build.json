@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-27",
+  "base": "1eb184ce4cf25dafdf218fe00f0010a3761e75db",
+  "scope": "B3 impact containment, cross-floor pursuit decisions, rolling chunk recovery and aviary palette slices",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "productionSwitchesChanged": false,
+  "runtimeVerified": false,
+  "java": {
+    "jdk": 17,
+    "tasks": "--offline --no-daemon --max-workers=3 test build verifyP3Mixins",
+    "classes": 314,
+    "tests": 1974,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "weave": {
+      "bic": "1.7.5",
+      "sha256": "9f242f4f3330f3d0d985f5f3ce9a92fe09016ff9c6162252f201d17009b28d7d",
+      "target": "ChillingHorrorMobAttacksProcedure",
+      "mappedControl": true,
+      "reobfuscated": true,
+      "redirectsPerMapping": 2,
+      "stunAfterRedirects": true
+    }
+  },
+  "node": {
+    "tests": 81,
+    "failures": 0,
+    "skipped": 0,
+    "files": [
+      "aviary-check.test.cjs",
+      "build-review.test.cjs",
+      "field-check.test.cjs",
+      "field-recovery.test.cjs",
+      "field-route.test.cjs",
+      "field-templates.test.cjs",
+      "journey-check.test.cjs",
+      "kayra-check.test.cjs",
+      "summarize-wda-builds.test.cjs"
+    ]
+  },
+  "jar": {
+    "bytes": 3662141,
+    "sha256": "48f7cf76d211bf61c577be6f09ac399cb4188f2a9a6fd5937259a16be9aee0c3"
+  },
+  "historicalReview": {
+    "world": "B3",
+    "snapshots": 12,
+    "matchedUnits": [
+      32,
+      32
+    ],
+    "oldBuildsRead": 4,
+    "excluded": 0,
+    "nativeAttackCausalityProven": false,
+    "assistObserved": false
+  },
+  "synthetic": {
+    "coldStart": {
+      "cells": 675332,
+      "waitTicks": 40,
+      "nanosPerCell": 5495,
+      "baselineTicks": 1034,
+      "recoveryTicks": 196
+    },
+    "aviary": {
+      "templates": 27,
+      "nonEmptyClipInputsBefore": [
+        8706395,
+        8694187,
+        8682040,
+        8694213
+      ],
+      "inputsAfterPerRotation": 687636,
+      "keptOriginalObjectOrder": true
+    }
+  },
+  "pending": [
+    "Observe paired stops and player height during actual hits",
+    "Distinguish vanilla ascent from accepted assist",
+    "Measure new first builds, long ticks, exits and inventory in isolation"
+  ]
+}

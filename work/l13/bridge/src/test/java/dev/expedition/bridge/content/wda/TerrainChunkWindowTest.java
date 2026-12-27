@@ -58,7 +58,7 @@ class TerrainChunkWindowTest {
         assertEquals(src.requested, src.removed);
     }
 
-    @Test void timeoutReturnsToOriginalPathForEntireJobWithoutReplayingCells() {
+    @Test void timeoutOnlySlowsColdChunksAndNeverReplaysCells() {
         var src = new Source();
         var cells = new IslandCursor(CAMP);
         try (var window = new TerrainChunkWindow(CAMP, src)) {
@@ -73,9 +73,24 @@ class TerrainChunkWindowTest {
             assertFalse(window.canBatch());
             assertEquals(next, cells.skipChunk());
             assertTrue(window.ready(cells.peekChunk(), 100));
-            assertTrue(src.held.isEmpty());
-            assertEquals(src.requested, src.removed);
+            assertEquals(2,window.syncSteps());
+            assertFalse(window.canBatch());
+            assertEquals(3,src.held.size());
+            src.cold=false;
+            assertTrue(window.ready(cells.peekChunk(), 101));
+            assertEquals(1,window.resumedSteps());
+            assertTrue(window.canBatch());
+            cells.skipChunk();
+            src.cold=true;
+            assertFalse(window.ready(cells.peekChunk(),101),"never synchronously fetch a speculative chunk");
+            assertFalse(window.canBatch());
+            assertEquals(2,window.syncSteps());
+            assertTrue(window.ready(cells.peekChunk(),102));
+            assertEquals(3,window.syncSteps());
+            assertEquals(3,src.held.size());
         }
+        assertTrue(src.held.isEmpty());
+        assertEquals(src.requested,src.removed);
     }
 
     @Test void emptyCornerChunksWaterBasinsAndVoidRespectTheActualWriteSet() {
@@ -116,6 +131,46 @@ class TerrainChunkWindowTest {
         int idle=replay(true);
         assertTrue(idle<baseline);
         System.out.println("Stable synthetic island ticks: "+baseline+" -> "+idle);
+    }
+
+    @Test void b3ColdStartReusesLoadedChunksWithEqualWorkAndPacing(){
+        int legacy=coldReplay(false),resumed=coldReplay(true);
+        System.out.println("Cold scheduling replay: "+legacy+" -> "+resumed+" ticks");
+        assertTrue(resumed*2<legacy);
+    }
+    private int coldReplay(boolean recover) {
+        var source=new Source();
+        var reference=IslandCursor.foundation(CAMP);
+        var cursor=IslandCursor.foundation(CAMP);
+        var clock=new AtomicLong();
+        var pacer=new WdaTickPacer();
+        int tick=0;
+        try(var window=new TerrainChunkWindow(CAMP,source)){
+            while(cursor.hasNext()){
+                int now=tick++;
+                source.cold=now<=40;
+                clock.set(now*50_000_000L);
+                pacer.start(clock.get());
+                clock.addAndGet(6_000_000);
+                var batch=pacer.run(clock::get,()->true,true,()->{
+                    var chunk=cursor.peekChunk();
+                    if(!window.ready(chunk,now))return false;
+                    for(int n=0;n<728&&cursor.hasNext()&&chunk.equals(cursor.peekChunk());n++){
+                        assertEquals(reference.next(),cursor.next());
+                        clock.addAndGet(5495);
+                    }
+                    return recover&&cursor.hasNext()&&window.canBatch();
+                });
+                if(source.cold)assertEquals(1,batch.steps());
+                assertTrue(batch.steps()<=8&&batch.nanos()<26_000_000);
+            }
+            assertFalse(reference.hasNext());
+            assertEquals(40,window.waitTicks());
+            assertEquals(1,window.syncSteps());
+            assertTrue(window.resumedSteps()>0);
+        }
+        assertEquals(source.requested,source.removed);
+        return tick;
     }
 
     private int replay(boolean idle) {

@@ -16,6 +16,60 @@ import static dev.expedition.bridge.content.wda.AviaryGallery.Part;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AviaryPocketTest {
+    @Test void rotatedPaletteVisitsPreserveEveryBlockAndItsNbtInNativeOrder()throws Exception{
+        var data=manifest().getAsJsonObject("origins");
+        var caches=new EnumMap<Rotation,AviarySlices>(Rotation.class);
+        for(var r:Rotation.values())caches.put(r,new AviarySlices());
+        try(var jar=new ZipFile("libs/DungeonsArise-1.20.x-2.1.58-release.jar")){
+            for(var entry:data.entrySet()){
+                var id=entry.getKey().split(":")[1];
+                var blocks=new ArrayList<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo>();
+                try(var in=jar.getInputStream(jar.getEntry("data/dungeons_arise/structures/"+id+".nbt"))){
+                    for(var tag:NbtIo.readCompressed(in).getList("blocks",10)){
+                        var row=(CompoundTag)tag;
+                        var pos=row.getList("pos",3);
+                        blocks.add(new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                                new BlockPos(pos.getInt(0),pos.getInt(1),pos.getInt(2)),null,
+                                row.contains("nbt")?row.getCompound("nbt"):null));
+                    }
+                }
+                for(var turn:Rotation.values()){
+                    var origin=point(entry.getValue()).rotate(turn).offset(-107,32,53);
+                    var expected=new HashMap<Long,List<Object>>();
+                    for(var block:blocks){
+                        var p=block.pos().rotate(turn).offset(origin);
+                        long key=net.minecraft.world.level.ChunkPos.asLong(Math.floorDiv(p.getX(),16),Math.floorDiv(p.getZ(),16));
+                        expected.computeIfAbsent(key,k->new ArrayList<>()).add(block);
+                    }
+                    for(var pair:expected.entrySet()){
+                        var got=caches.get(turn).select(origin,turn,blocks,pair.getKey());
+                        assertEquals(pair.getValue().size(),got.size());
+                        for(int n=0;n<got.size();n++)assertSame(pair.getValue().get(n),got.get(n));
+                    }
+                }
+            }
+        }
+        for(var cache:caches.values()){
+            cache.finish();
+            var view=new JsonObject();cache.describe(view);
+            var work=view.getAsJsonObject("paletteWork");
+            assertEquals(27,work.get("templates").getAsInt());
+            assertEquals(0,work.get("fullPasses").getAsInt());
+            assertEquals(687636,work.get("after").getAsInt());
+            assertTrue(work.get("before").getAsInt()>687636*6);
+            System.out.println("Aviary nonempty clip visits "+work);
+        }
+    }
+    @Test void changedPaletteOrRotationAtAnExistingOriginUsesOriginalInput(){
+        var cache=new AviarySlices();
+        var info=new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(BlockPos.ZERO,null,null);
+        var first=List.of(info);
+        var other=new ArrayList<>(first);
+        assertTrue(cache.select(BlockPos.ZERO,Rotation.NONE,first,1L).isEmpty());
+        assertSame(first,cache.select(BlockPos.ZERO,Rotation.CLOCKWISE_90,first,1L));
+        assertSame(other,cache.select(BlockPos.ZERO,Rotation.NONE,other,1L));
+        assertSame(info,cache.select(BlockPos.ZERO,Rotation.NONE,first,0L).get(0));
+    }
     private static final WdaStructurePlanner.Environment ENV=new WdaStructurePlanner.Environment(50,6,4,8,
             IslandPlan.Surface.VOID,0,false,DungeonSpec.EntryMode.START_DECK);
     private static JsonObject manifest() throws Exception{

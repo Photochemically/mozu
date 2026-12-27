@@ -221,3 +221,52 @@ test('walking requests preserve the queue balance without counting overflow as a
   for(const delta of [{offered:18},{pending:129,offered:144},{stale:-1},{started:0.1},{blocked:undefined}])
     assert.throws(()=>check(delta),/path/);
 });
+
+test('paired BiC moves keep one player sample and are not evidence of route handoff',()=>{
+  const {watches}=require('./field-check.cjs')
+  const lastPlayer={attacker:'s',attackerType:'minecraft:skeleton',tick:107650,samePocket:true,onGround:true,
+    x:214.5,y:72,z:229.5,minY:72,maxY:73.8,support:'minecraft:spruce_planks',feet:'minecraft:air',head:'minecraft:air'}
+  const verify=overrides=>{
+    const out={}
+    watches({chillingImpact:{entityMoves:3,playerMoves:2,playerSyncs:2,lastPlayer,...overrides}}, {}, out)
+    return out
+  }
+  assert.equal(verify({}).chillingImpact.lastPlayer.y,72)
+  assert.equal(verify({}).paths,undefined)
+  for(const d of [{playerSyncs:1},{entityMoves:1},{lastPlayer:null},{lastPlayer:{...lastPlayer,maxY:72}}])
+    assert.throws(()=>verify(d),/impact/)
+})
+
+test('match walking trace by loaded instance, unit and live target; never infer assist from Y alone',()=>{
+  const {watches,transitions}=require('./field-check.cjs')
+  const unit={unit:'a',entityId:3,startY:63,currentY:63,x:193.5,y:63,z:229.5,signal:'NEAR',
+    waiting:false,noAI:false,onGround:true,targetId:5,targetHere:true,
+    pursuit:{decision:'VANILLA',sampleTick:200,starts:0,offers:0,navigation:'VANILLA',nodes:4,index:1}}
+  function snap(row,ledgerLoadId='a'){
+    const pocketPopulation={available:true,loadedOnly:true,fieldWatch:[row]}
+    watches(pocketPopulation,{fieldWings:[{placed:[[193,63,229]]}],placedMembers:1},{})
+    return {ledgerLoadId,pocketPopulation,portals:[{destination:{nativePocketId:2}}]}
+  }
+  const before=snap(unit),upper={...unit,currentY:72,y:72}
+  assert.equal(transitions(before,snap(upper)).walking.newStarts,0)
+  const assisted={...upper,pursuit:{...unit.pursuit,decision:'FOLLOWING',offers:2,starts:1,
+    sampleTick:250,lastStartTick:242,navigation:'ASSISTED'}}
+  assert.deepEqual(transitions(before,snap(assisted)).walking,{comparable:1,samePlayer:1,newStarts:1,activeAssists:1})
+  assert.equal(transitions(before,snap({...assisted,targetId:6})).walking.samePlayer,0)
+  assert.equal(transitions(before,snap(assisted,'b')).walking,undefined)
+  assert.equal(transitions(before,snap({...assisted,entityId:7})).walking,undefined)
+  assert.throws(()=>transitions(snap(assisted),before),/reversed/)
+  for(const change of [{index:4},{navigation:'ASSISTED'},{starts:1},{sampleTick:-1}])
+    assert.throws(()=>snap({...unit,pursuit:{...unit.pursuit,...change}}),/pursuit/)
+})
+
+test('only credit a fresh intercepted player drop within the same ledger load and interval',()=>{
+  const {transitions}=require('./field-check.cjs')
+  const snap=(gameTime,ledgerLoadId,playerMoves,tick)=>({gameTime,ledgerLoadId,
+    portals:[{destination:{nativePocketId:2}}],pocketPopulation:{chillingImpact:{playerMoves,
+      lastPlayer:{tick,y:72,feet:'minecraft:air',head:'minecraft:air',onGround:true,samePocket:true}}}})
+  const before=snap(100,'a',1,98)
+  assert.equal(transitions(before,snap(200,'a',3,150)).impactWindow.newPlayerStops,2)
+  for(const after of [snap(200,'a',1,98),snap(200,'a',3,100),snap(200,'b',3,150),snap(200,'a',3,201)])
+    assert.equal(transitions(before,after).impactWindow,undefined)
+})

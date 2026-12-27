@@ -144,6 +144,19 @@ function coverage(b,summary){
   if(wings<b.fieldWings.length)summary.pending.push('部分驻军区没有实际落位');
 }
 function watches(pop,b,summary){
+  if(pop&&'chillingImpact' in pop){
+    const hit=pop.chillingImpact;
+    assert.ok(hit&&['entityMoves','playerMoves','playerSyncs'].every(k=>Number.isSafeInteger(hit[k])&&hit[k]>=0)
+      &&hit.playerMoves<=hit.entityMoves&&hit.playerMoves===hit.playerSyncs,'unpaired chilling impact stops');
+    const s=hit.lastPlayer;
+    assert.equal(Boolean(s),hit.playerMoves>0,'missing chilling impact sample');
+    if(s){
+      assert.ok(Number.isSafeInteger(s.tick)&&s.tick>=0&&[s.x,s.y,s.z,s.minY,s.maxY].every(Number.isFinite)
+        &&s.maxY>s.minY&&[s.support,s.feet,s.head,s.attacker,s.attackerType].every(x=>typeof x==='string'&&x)
+        &&typeof s.samePocket==='boolean'&&typeof s.onGround==='boolean','invalid chilling impact sample');
+    }
+    summary.chillingImpact=hit;
+  }
   if(pop&&'fieldPaths' in pop){
     const v=pop.fieldPaths;
     assert.ok(v&&Array.isArray(pop.fieldWatch),'missing path population');
@@ -187,6 +200,20 @@ function watches(pop,b,summary){
     assert.ok(Object.hasOwn(signals,row.signal));
     assert.equal(row.waiting,row.signal==='WAIT');
     assert.equal(row.noAI,row.waiting);
+    if('pursuit' in row){
+      const t=row.pursuit;
+      assert.ok(t&&!row.waiting&&Number.isSafeInteger(row.entityId)&&[row.x,row.y,row.z].every(Number.isFinite)
+        &&Math.floor(row.y)===row.currentY&&typeof row.onGround==='boolean'
+        &&['NO_TARGET','INELIGIBLE','RANGE','COOLDOWN','IDLE','VANILLA','IDLE_REQUEST','STUCK_REQUEST','FOLLOWING','RELEASED'].includes(t.decision)
+        &&['IDLE','VANILLA','ASSISTED'].includes(t.navigation)
+        &&[t.sampleTick,t.offers,t.starts].every(x=>Number.isSafeInteger(x)&&x>=0)
+        &&t.starts<=t.offers&&(t.navigation!=='ASSISTED'||t.starts>0)
+        &&(t.starts>0?Number.isSafeInteger(t.lastStartTick)&&t.lastStartTick>=0:!('lastStartTick' in t))
+        &&(t.navigation==='IDLE'||Number.isSafeInteger(t.nodes)&&Number.isSafeInteger(t.index)&&t.index>=0&&t.index<t.nodes),
+        'invalid pursuit observation');
+      const totals=summary.navigation??={IDLE:0,VANILLA:0,ASSISTED:0};
+      totals[t.navigation]++;
+    }
     signals[row.signal]++;
   }
   summary.signals=signals;
@@ -342,6 +369,8 @@ function transitions(before,after){
   const previous=new Map((before.pocketPopulation?.fieldWatch??[]).map(r=>[r.unit,r]));
   // Observed displacement can also come from ordinary AI, falls or knockback.
   const elevation={up:0,down:0,withinOne:0,waiting:0};
+  const walking={comparable:0,samePlayer:0,activeAssists:0,newStarts:0};
+  const sameLoad=Boolean(before.ledgerLoadId)&&before.ledgerLoadId===after.ledgerLoadId;
   let compared=0,awakened=0;
   for(const now of after.pocketPopulation?.fieldWatch??[]){
     const prior=previous.get(now.unit);
@@ -350,10 +379,31 @@ function transitions(before,after){
     if(!prior.waiting)assert.equal(now.signal,prior.signal);
     compared++;
     if(prior.waiting&&!now.waiting){awakened++;bySignal[now.signal]++;}
+    if(sameLoad&&prior.pursuit&&now.pursuit&&Number.isInteger(now.entityId)&&prior.entityId===now.entityId){
+      const a=prior.pursuit,b=now.pursuit;
+      assert.ok(a.sampleTick<=b.sampleTick&&a.starts<=b.starts&&a.offers<=b.offers,'pursuit counters reversed');
+      walking.comparable++;
+      if(now.targetHere&&prior.targetHere&&Number.isInteger(now.targetId)&&now.targetId===prior.targetId)walking.samePlayer++;
+      if(b.navigation==='ASSISTED')walking.activeAssists++;
+      walking.newStarts+=b.starts-a.starts;
+    }
     const dy=now.currentY-prior.currentY;
     elevation[now.waiting?'waiting':dy>=2?'up':dy<=-2?'down':'withinOne']++;
   }
-  return {compared,awakened,bySignal,elevation};
+  const result={compared,awakened,bySignal,elevation,...(walking.comparable?{walking}:{})};
+  // Counters can be lost on reload or eviction. A historical hit in the same
+  // pocket is not evidence of a new one in the requested observation window.
+  const previousHit=before.pocketPopulation?.chillingImpact;
+  const hit=after.pocketPopulation?.chillingImpact;
+  if(sameLoad&&hit&&Number.isSafeInteger(before.gameTime)&&Number.isSafeInteger(after.gameTime)){
+    const delta=hit.playerMoves-(previousHit?.playerMoves??0);
+    const sample=hit.lastPlayer;
+    if(delta>0&&sample&&sample.tick>before.gameTime&&sample.tick<=after.gameTime){
+      result.impactWindow={newPlayerStops:delta,samePocket:sample.samePocket,onGround:sample.onGround,
+        support:sample.support,feet:sample.feet,head:sample.head,y:sample.y};
+    }
+  }
+  return result;
 }
 function wake(build,before,after){
   const left=check(build,before),right=check(build,after);

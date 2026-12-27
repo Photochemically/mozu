@@ -88,8 +88,9 @@ class BuildWindowsTest {
             for(int t=1;t<=40;t++)assertFalse(place.ready(next,t));
             assertTrue(place.ready(next,41));
             assertTrue(place.fallback());
-            assertTrue(src.held.isEmpty());
+            assertEquals(3,src.held.size());
             assertFalse(place.canBatch());
+            place.close(); // release before switching to the index pass
             assertTrue(index.ready(first,42));
             assertFalse(index.fallback());
             assertEquals(3,src.held.size());

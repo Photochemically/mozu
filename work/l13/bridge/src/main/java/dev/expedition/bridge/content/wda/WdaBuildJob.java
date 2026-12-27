@@ -223,10 +223,10 @@ final class WdaBuildJob {
     long maxUnitNanos() { return maxUnitNanos; }
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
-        report.chunkWindow("ISLAND",terrain.requests(),terrain.waitTicks(),terrain.fallback());
-        report.chunkWindow("WATER",basin.requests(),basin.waitTicks(),basin.fallback());
-        report.chunkWindow("STRUCTURE",placement.requests(),placement.waitTicks(),placement.fallback());
-        report.chunkWindow("INDEX",references.requests(),references.waitTicks(),references.fallback());
+        report.chunkWindow("ISLAND",terrain.requests(),terrain.waitTicks(),terrain.syncSteps(),terrain.resumedSteps());
+        report.chunkWindow("WATER",basin.requests(),basin.waitTicks(),basin.syncSteps(),basin.resumedSteps());
+        report.chunkWindow("STRUCTURE",placement.requests(),placement.waitTicks(),placement.syncSteps(),placement.resumedSteps());
+        report.chunkWindow("INDEX",references.requests(),references.waitTicks(),references.syncSteps(),references.resumedSteps());
         if(kayra!=null&&stage==Stage.CONTENT_READY)kayra.report(report);
         if(sky!=null&&stage==Stage.CONTENT_READY)sky.report(report);
         if(aviary!=null&&stage==Stage.CONTENT_READY)aviary.report(report);
@@ -351,7 +351,7 @@ final class WdaBuildJob {
                 if(chunk!=null && !window.ready(chunk,world.getServer().getTickCount()))return;
                 // Only cache the read side for this one pinned chunk and step. All writes still go
                 // through ServerLevel, including light, block protection and client notifications.
-                var pinned=chunk!=null && !window.fallback()?world.getChunkSource().getChunkNow(chunk.x(),chunk.z()):null;
+                var pinned=chunk!=null?world.getChunkSource().getChunkNow(chunk.x(),chunk.z()):null;
                 int written=0;
                 while(written<maxBlocks && (written==0 || System.nanoTime()-started<budgetNanos) && cursor.hasNext()) {
                     // Stop before the next chunk. A cold target must never be synchronously loaded

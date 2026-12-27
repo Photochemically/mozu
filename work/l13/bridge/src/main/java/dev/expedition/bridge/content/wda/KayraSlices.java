@@ -43,7 +43,9 @@ public final class KayraSlices {
     }
     public static List<StructureBlockInfo> pick(ServerLevelAccessor region,BlockPos origin,
             StructurePlaceSettings settings,List<StructureBlockInfo> blocks){
-        if(!(region instanceof IslandPlacementRegion area)||area.kayraSlices==null||blocks.size()!=SIZE)return blocks;
+        if(!(region instanceof IslandPlacementRegion area))return blocks;
+        if(area.aviarySlices!=null)return area.aviarySlices.pick(origin,settings,blocks);
+        if(area.kayraSlices==null||blocks.size()!=SIZE)return blocks;
         var clip=settings.getBoundingBox();
         if(clip==null||clip.getXSpan()!=16||clip.getZSpan()!=16||(clip.minX()&15)!=0||(clip.minZ()&15)!=0
                 ||settings.getMirror()!=Mirror.NONE||!settings.getRotationPivot().equals(BlockPos.ZERO))

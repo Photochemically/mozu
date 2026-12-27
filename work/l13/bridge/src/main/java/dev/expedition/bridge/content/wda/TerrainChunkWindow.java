@@ -26,7 +26,9 @@ final class TerrainChunkWindow implements AutoCloseable {
     private int consecutiveWaits;
     private int waitTicks;
     private int requests;
-    private boolean fallback;
+    private int syncSteps, resumedSteps;
+    private boolean syncNow, polled;
+    private int lastPoll;
     private boolean waiting;
 
     TerrainChunkWindow(IslandPlan plan, Access source) {
@@ -59,7 +61,10 @@ final class TerrainChunkWindow implements AutoCloseable {
     boolean ready(Chunk required, int tick) { return ready(required, null, tick); }
 
     boolean ready(Chunk required, Chunk anchor, int tick) {
-        if (fallback) return true;
+        boolean extra = polled && lastPoll == tick;
+        lastPoll = tick;
+        polled = true;
+        syncNow = false;
         if (!order.isEmpty() && !order.getFirst().equals(required)) {
             order.removeFirst();
             consecutiveWaits = 0;
@@ -89,15 +94,19 @@ final class TerrainChunkWindow implements AutoCloseable {
         if (source.loaded(required) && (anchor == null || source.loaded(anchor))) {
             waiting = false;
             consecutiveWaits = 0;
+            if (fallback()) resumedSteps++;
             return true;
         }
-        if (++consecutiveWaits > WAIT_LIMIT) {
-            // Retain the original synchronous path for this pass only. No replay.
-            fallback = true;
+        // Only the baseline step may ever take a synchronous miss. After a
+        // timeout, continue rolling tickets and resume batching on every hit.
+        // Don't make every subsequent cold chunk wait a fresh 40 ticks.
+        if (!extra && (fallback() || consecutiveWaits >= WAIT_LIMIT)) {
+            syncSteps++;
+            syncNow = true;
             waiting = false;
-            close();
             return true;
         }
+        consecutiveWaits++;
         waiting = true;
         waitTicks++;
         return false;
@@ -110,10 +119,12 @@ final class TerrainChunkWindow implements AutoCloseable {
         }
     }
 
-    boolean canBatch() { return !waiting && !fallback; }
+    boolean canBatch() { return !waiting && !syncNow; }
     int waitTicks() { return waitTicks; }
     int requests() { return requests; }
-    boolean fallback() { return fallback; }
+    boolean fallback() { return syncSteps > 0; }
+    int syncSteps() { return syncSteps; }
+    int resumedSteps() { return resumedSteps; }
 
     static void drain(Collection<Chunk> tickets, Access source) {
         RuntimeException failure = null;

@@ -18,7 +18,7 @@ const sum = a => a.reduce((n,v) => n+v,0)
 const fallback = r => Object.values(r.queueWork.phases).some(p => p.synchronousFallback)
 function consistent(q, timings, chunks) {
   if (!q?.scheduler) return !q?.phases
-  if (q.scheduler !== 'windowed-v1' || !q.phases || typeof q.phases !== 'object') return false
+  if (!['windowed-v1','windowed-v2'].includes(q.scheduler) || !q.phases || typeof q.phases !== 'object') return false
   const rows = Object.entries(q.phases)
   if (!['ISLAND','STRUCTURE','INDEX','FLUID_RELEASE'].every(k=>Object.hasOwn(q.phases,k))) return false
   for(const [stage,p] of rows) {
@@ -32,6 +32,10 @@ function consistent(q, timings, chunks) {
     if(samples.length!==1 || samples[0].samples!==p.steps) return false
     if(windows.includes(stage) && (!natural(p.waitTicks) || p.waitTicks>p.ticks || !natural(p.ticketRequests)
         || typeof p.synchronousFallback!=='boolean')) return false
+    if(windows.includes(stage)&&q.scheduler==='windowed-v2'&&(
+      !natural(p.syncSteps)||!natural(p.resumedSteps)||p.synchronousFallback!==(p.syncSteps>0)
+      ||p.syncSteps+p.resumedSteps>p.steps-p.waitTicks||p.syncSteps>p.ticks-p.waitTicks
+      ||(p.syncSteps===0?p.resumedSteps!==0:p.waitTicks<40))) return false
   }
   const total = key=>sum(rows.map(([,row])=>row[key]))
   const structure=q.phases.STRUCTURE
@@ -75,7 +79,8 @@ function summarize(reports) {
     const [structure, seed, pieces, blocks, chunks, scheduling, points] = signature
     const metric = get => median(rows.map(get))
     const stage = name => metric(r => r.timings.find(t => t?.stage === name)?.measuredMilliseconds)
-    const detailed = scheduling === 'windowed-v1'
+    const rolling = scheduling === 'windowed-v2'
+    const detailed = rolling || scheduling === 'windowed-v1'
     const windowsMetric = get => detailed ? metric(r=>sum(Object.values(r.queueWork.phases).map(get))) : null
     return {structure, seed, pieces, blocks, chunks, scheduling, points, samples: rows.length,
       elapsedMs: metric(r => r.elapsedMilliseconds), ticks: metric(r => r.queueWork?.ticks),
@@ -85,6 +90,8 @@ function summarize(reports) {
       waterMs: stage('WATER'), placementMs: stage('STRUCTURE'), indexMs: stage('INDEX'),
       over50Ticks: metric(r=>r.queueWork?.over50Milliseconds),
       allWindowWaitTicks: windowsMetric(row=>row.waitTicks??0),
+      syncSteps: rolling ? windowsMetric(row=>row.syncSteps??0) : null,
+      resumedSteps: rolling ? windowsMetric(row=>row.resumedSteps??0) : null,
       forgeStops: windowsMetric(row=>row.yields.BACKPRESSURE??0),
       queueMs: windowsMetric(row=>row.workMilliseconds),
       anyFallbackRuns: detailed ? rows.filter(fallback).length : null,

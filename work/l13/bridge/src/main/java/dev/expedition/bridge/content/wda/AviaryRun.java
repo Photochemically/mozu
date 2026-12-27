@@ -17,6 +17,7 @@ import static dev.expedition.bridge.content.wda.AviaryGallery.Part;
 
 /** One construction transaction. No on-load hooks and no rewards or repair on revisits. */
 final class AviaryRun {
+    final AviarySlices slices=new AviarySlices();
     private final AviaryLayout layout;
     private final PortalRecord portal;
     private final ServerLevel world;
@@ -75,6 +76,7 @@ final class AviaryRun {
         else if(entity.getType()==EntityType.TURTLE)turtles++;
     }
     void originals(){
+        slices.finish();
         if(!crystals.equals(layout.crystals)||stands!=8||paintings.size()!=16||turtles!=(portal.effectiveTier()==1?1:0)
                 ||books.size()!=1572||stone.size()!=955||!books.containsAll(shelves)||!stone.containsAll(pedestals))
             throw new IllegalStateException("Incomplete aviary stock "+books.size()+"/"+stone.size()+
@@ -174,6 +176,7 @@ final class AviaryRun {
         if(phase!=3)throw new IllegalStateException("Unverified aviary");
         var view=new JsonObject();
         view.add("plannedExits",new Gson().toJsonTree(sites()));
+        slices.describe(view);
         view.addProperty("rotation",layout.rotation.name());
         view.addProperty("rise",AviaryGallery.PLAN.rise);
         view.addProperty("landings",AviaryGallery.LEVELS.size());

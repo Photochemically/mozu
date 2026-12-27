@@ -100,3 +100,16 @@ test('reject partial graphs, mismatched rotations, wrong thresholds and changes 
     a=>a[3].buildingLoot.used[0].fragmentQuota++,a=>a[3].buildingLoot.remaining36++,a=>a[3].portals[0].seedExact+='1'
   ]){const a=sample();alter(a);assert.throws(()=>check(...a),assert.AssertionError,String(alter));}
 });
+
+test('recognize complete slices, conservative bypass, missing clips and pre-slice reports',()=>{
+  const a=sample()
+  assert.equal(check(...a).paletteWork,null)
+  const work=a[0].aviary.paletteWork={templates:27,visits:243,fullPasses:0,before:6188724,after:687636}
+  assert.equal(check(...a).paletteWork.after,687636)
+  work.after--
+  assert.throws(()=>check(...a),/incomplete aviary palette/)
+  work.fullPasses++
+  assert.equal(check(...a).paletteWork.fullPasses,1)
+  work.before=50
+  assert.throws(()=>check(...a),/invalid aviary/)
+})

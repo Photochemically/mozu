@@ -76,3 +76,28 @@ test('reject impossible stage sums, repeated placement, truncated windows and un
     assert.equal(summarize([r]).excluded,1)
   }
 })
+
+test('rolling window recovery is separate from v1 and requires cold admission before resuming',()=>{
+  const updated=()=>{
+    const r=measured(),q=r.queueWork
+    r.runId='v2'
+    q.scheduler='windowed-v2'
+    for(const p of Object.values(q.phases))Object.assign(p,{syncSteps:0,resumedSteps:0})
+    Object.assign(q.phases.ISLAND,{ticks:46,steps:62,waitTicks:40,workMilliseconds:44,
+      synchronousFallback:true,syncSteps:1,resumedSteps:21,yields:{STEP_BOUNDARY:46}})
+    r.timings[0].samples=62
+    Object.assign(q,{ticks:155,steps:249,terrainWaitTicks:40,terrainSynchronousFallback:true})
+    return r
+  }
+  const {summaries,excluded}=summarize([measured(),updated()])
+  assert.equal(excluded,0)
+  assert.equal(summaries.length,2)
+  assert.equal(summaries[0].resumedSteps,null)
+  assert.equal(summaries[1].syncSteps,1)
+  assert.equal(summaries[1].resumedSteps,21)
+  for(const delta of [{resumedSteps:22},{syncSteps:0},{syncSteps:7,resumedSteps:0},{resumedSteps:-1}]){
+    const r=updated()
+    Object.assign(r.queueWork.phases.ISLAND,delta)
+    assert.equal(summarize([r]).excluded,1)
+  }
+})

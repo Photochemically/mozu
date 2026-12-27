@@ -16,6 +16,17 @@ function check(build,...audits){
     &&build.portalPhaseAtFinish==='READY'&&build.structure===target);
   const f=build.aviary,prog=build.progress;
   assert.equal(build.plannedPieceCount,63);
+  const work=f.paletteWork;
+  if(work!==undefined){
+    number(work.templates,0,27);
+    for(const n of [work.visits,work.fullPasses,work.before,work.after])number(n);
+    assert.ok(work.templates<=work.visits&&work.after<=work.before&&work.after<=687636
+      &&work.before<=work.visits*48*32*48&&work.before>=3*work.visits,'invalid aviary palette counters');
+    if(work.fullPasses===0){
+      assert.equal(work.templates,27,'missing aviary templates');
+      assert.equal(work.after,687636,'incomplete aviary palette');
+    }
+  }
   assert.equal(prog.terrainBlocksWritten,0);
   number(prog.structureChunksTotal,1);
   assert.equal(prog.structureChunksTotal,prog.structureChunksPlaced);
@@ -119,6 +130,7 @@ function check(build,...audits){
   const budget36={total:last.cap36,prepaid:f.stock36,openedGoods:last.goods36-f.stock36,
     gems:36*last.gemDebits,remaining:last.remaining36};
   return {status:pending.size?'INCOMPLETE':'CONSISTENT',pending:[...pending],tier:identity[1],exits,
+    paletteWork:work??null,
     comparison:audits.length===1?'INITIAL_ONLY':'INITIAL_OPENED_RELOADED',
     budget36,points:Object.fromEntries(Object.entries(budget36).map(([k,v])=>[k,v/36])),
     opened:opened?.length??0,boxes:37,rotation:f.rotation,rise:f.rise,contacts:f.contacts,

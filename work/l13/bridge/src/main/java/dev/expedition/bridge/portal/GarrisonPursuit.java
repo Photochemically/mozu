@@ -12,15 +12,19 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.pathfinder.*;
 import dev.expedition.bridge.domain.PortalRecord;
 import static dev.expedition.bridge.portal.GarrisonRoute.*;
+import dev.expedition.bridge.portal.PursuitSample.Decision;
 
-/** Aid only an awakened roster zombie whose own navigation has gone idle
+/** Aid only an awakened roster zombie whose navigation has stalled
  * in pursuit. No goal selection, teleport, new target or persistent AI state. */
 final class GarrisonPursuit {
     private final GarrisonRoute.Queue requests=new GarrisonRoute.Queue();
     private static final class Motion {
         UUID target;
-        BlockPos last;
-        long checked,next;
+        final PursuitSample sample=new PursuitSample();
+        long observed,next,offers,starts,startedAt;
+        Decision decision;
+        Outcome outcome;
+        void skip(Decision reason){decision=reason;sample.clear();}
         Path assisted;
         BlockPos goal;
         int index;
@@ -36,9 +40,10 @@ final class GarrisonPursuit {
             &&player.onGround()&&mob.getTarget()==player;
     }
     void observe(ServerLevel world,Mob mob,UUID id){
-        var m=motion.get(mob);
+        var m=motion.computeIfAbsent(mob,k->new Motion());
         var nav=mob.getNavigation();
-        if(m!=null&&m.assisted!=null){
+        long now=m.observed=world.getGameTime();
+        if(m.assisted!=null){
             if(nav.getPath()!=m.assisted||nav.isDone())m.assisted=null;
             else if(!(mob.getTarget() instanceof ServerPlayer p)||!p.getUUID().equals(m.target)
                     ||p.level()!=world||!p.isAlive()||p.isSpectator()||p.isCreative()
@@ -47,25 +52,48 @@ final class GarrisonPursuit {
                     ||m.index==m.assisted.getNextNodeIndex()&&world.getGameTime()-m.progress>=40){
                 nav.stop();
                 m.assisted=null;
-                m.last=null;
+                m.skip(Decision.RELEASED);
                 m.next=world.getGameTime()+delay(mob.getUUID());
                 return;
             }else{
+                m.skip(Decision.FOLLOWING);
                 if(m.index!=m.assisted.getNextNodeIndex()){
                     m.index=m.assisted.getNextNodeIndex();m.progress=world.getGameTime();
                 }
                 return;
             }
         }
-        if(!nav.isDone()||!(mob.getTarget() instanceof ServerPlayer target)||!eligible(world,mob,target))return;
-        long now=world.getGameTime();
-        if(m==null)motion.put(mob,m=new Motion());
-        if(now<m.next)return;
-        if(!candidate(mob.blockPosition(),target.blockPosition()))return;
-        var here=mob.blockPosition();
-        boolean stalled=here.equals(m.last)&&target.getUUID().equals(m.target)&&now-m.checked==10;
-        m.last=here;m.target=target.getUUID();m.checked=now;
-        if(stalled)requests.offer(new Ticket(id,mob.getUUID(),m.target,now));
+        if(!(mob.getTarget() instanceof ServerPlayer target)){m.skip(Decision.NO_TARGET);return;}
+        if(!eligible(world,mob,target)){m.skip(Decision.INELIGIBLE);return;}
+        if(now<m.next){m.skip(Decision.COOLDOWN);return;}
+        if(!candidate(mob.blockPosition(),target.blockPosition())){m.skip(Decision.RANGE);return;}
+        m.target=target.getUUID();
+        var active=nav.isDone()?null:nav.getPath();
+        m.decision=m.sample.observe(now,m.target,target.blockPosition(),mob.blockPosition(),
+                mob.getX(),mob.getY(),mob.getZ(),active,active==null?-1:active.getNextNodeIndex());
+        if(m.decision==Decision.IDLE_REQUEST||m.decision==Decision.STUCK_REQUEST){
+            m.offers++;
+            requests.offer(new Ticket(id,mob.getUUID(),m.target,now));
+        }
+    }
+    void describeUnit(Mob mob,JsonObject row){
+        var m=motion.get(mob);
+        if(m==null||m.decision==null)return;
+        var nav=mob.getNavigation();
+        var trace=new JsonObject();
+        trace.addProperty("sampleTick",m.observed);
+        trace.addProperty("decision",m.decision.name());
+        trace.addProperty("offers",m.offers);
+        trace.addProperty("starts",m.starts);
+        if(m.outcome!=null)trace.addProperty("lastResult",m.outcome.name());
+        if(m.starts>0)trace.addProperty("lastStartTick",m.startedAt);
+        var path=nav.getPath();
+        trace.addProperty("navigation",nav.isDone()?"IDLE":path==m.assisted?"ASSISTED":"VANILLA");
+        if(path!=null){
+            trace.addProperty("index",path.getNextNodeIndex());
+            trace.addProperty("nodes",path.getNodeCount());
+        }
+        row.add("pursuit",trace);
     }
     static boolean drifted(BlockPos goal,BlockPos now){
         return Math.abs(goal.getY()-now.getY())>=2||goal.distSqr(now)>16;
@@ -98,7 +126,12 @@ final class GarrisonPursuit {
         return owner!=null&&owner.id().equals(id)&&owner==InstanceSpawnGuard.ownerAt(world,player.blockPosition());
     }
     void end(ServerLevel level){
-        requests.run(level.getGameTime(),ticket->route(level,ticket));
+        requests.run(level.getGameTime(),ticket->{
+            if(!(level.getEntity(ticket.unit()) instanceof Mob mob))return Outcome.INVALID;
+            var m=motion.get(mob);
+            if(m==null)return Outcome.INVALID;
+            return m.outcome=route(level,ticket,mob,m);
+        });
     }
     void describe(UUID id,JsonObject out){
         var stats=requests.stats(id);
@@ -109,17 +142,19 @@ final class GarrisonPursuit {
             out.add("fieldPaths",paths);
         }
     }
-    private Outcome route(ServerLevel level,Ticket t){
-        if(!(level.getEntity(t.unit()) instanceof Mob mob)||!(mob.getTarget() instanceof ServerPlayer p)
-                ||!t.target().equals(p.getUUID())||!eligible(level,mob,p)||!mob.getNavigation().isDone()
+    private Outcome route(ServerLevel level,Ticket t,Mob mob,Motion m){
+        if(!(mob.getTarget() instanceof ServerPlayer p)||!t.target().equals(p.getUUID())||!eligible(level,mob,p)
                 ||!same(level,mob,t.pocket(),p))return Outcome.INVALID;
-        var m=motion.get(mob);
-        if(m==null||!mob.blockPosition().equals(m.last)||!t.target().equals(m.target))return Outcome.INVALID;
+        var nav=mob.getNavigation();
+        var active=nav.isDone()?null:nav.getPath();
+        if(!m.sample.current(t.target(),p.blockPosition(),mob.blockPosition(),mob.getX(),mob.getY(),mob.getZ(),
+                active,active==null?-1:active.getNextNodeIndex()))return Outcome.INVALID;
+        m.sample.clear();
         var portal=InstanceSpawnGuard.ownerAt(level,mob.blockPosition());
         m.next=level.getGameTime()+60;
         var cells=new HashMap<BlockPos,Cell>();
         Terrain terrain=pos->cells.computeIfAbsent(pos,key->survey(level,portal,key));
-        var start=node(terrain,m.last);
+        var start=node(terrain,mob.blockPosition());
         var goal=node(terrain,p.blockPosition());
         if(!inRange(start,goal))return Outcome.RANGE;
         if(!stand(terrain,start))return Outcome.START;
@@ -139,8 +174,15 @@ final class GarrisonPursuit {
             nodes.add(n);
         }
         var path=new Path(nodes,plan.steps().get(nodes.size()-1),true);
-        var nav=mob.getNavigation();
+        // Navigation reuses equal paths, including their old node index. Never
+        // claim a vanilla path as ours or restart a still-active identical route.
+        if(path.sameAs(nav.getPath())){
+            if(active!=null)return Outcome.REJECTED;
+            nav.stop();
+        }
         if(!nav.moveTo(path,1.0)||nav.getPath()!=path)return Outcome.REJECTED;
+        m.starts++;
+        m.startedAt=level.getGameTime();
         m.assisted=path;
         m.index=path.getNextNodeIndex();
         m.progress=level.getGameTime();
