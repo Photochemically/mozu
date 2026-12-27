@@ -1,10 +1,10 @@
 # 开发交接入口
 
-2026-12-26 [A3/B2 实测](PROGRESS.md#ab-field-20261226)已收尾。职业房、完整墓地与展示框已有重载样本。[二级驻军、入口与农田](PROGRESS.md#coverage-20261226)及[大型图驻军、村庄筛查与农夫追击](PROGRESS.md#density-20261226)已离线回放或回归。[跨层唤醒](PROGRESS.md#wake-20261226)及[跨层寻路、入口限额和农夫过夜](PROGRESS.md#stairs-20261226)后，已离线验证[楼梯避让、入口对账与次日工作](PROGRESS.md#crowd-20261226)。与返回门显示修复一并待实机，未安装。按[接力清单](NEXT_TASK.md)合并复查。正式目录与自然入口保持关闭。
+2026-12-27 [B3 单人复测](PROGRESS.md#b3-recheck-20261227)已收尾。隔离实例现装 151329b。原农夫复工、驻军跨层、裂隙抽样、新旧塔与鸟舍往返见实测记录。收容所疑似卡入地板、辅助寻路、完整过夜及真人并发见[接力清单](NEXT_TASK.md)。正式目录与自然入口保持关闭。
 
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。
 
-2026-12-23 [七图实机与集中修复](PROGRESS.md#seven-field-20261223)已收尾。六图能返回，鸟舍生成失败。修复版只做了离线回归。下轮按[复查清单](work/l13/SEVEN_FIELD.md#recheck)共用一次读档。开发接力见 [NEXT_TASK](NEXT_TASK.md)。
+2026-12-23 [七图首测](PROGRESS.md#seven-field-20261223)保留当时的鸟舍失败记录。新址复查已成功，余项见[七图清单](work/l13/SEVEN_FIELD.md#recheck)。
 
 2026-12-23 [黑暗塔、地狱南瓜](PROGRESS.md#dark-v5-20261223)与[瞭望塔和水面船队](PROGRESS.md#fleet-v4-20261223)仍待[隔离合测](work/l13/DARK_SETTLEMENT.md#下轮低频合测)。正式池与自然入口保持关闭。
 
