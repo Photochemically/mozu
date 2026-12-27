@@ -24,6 +24,8 @@ final class GarrisonPursuit {
         long observed,next,offers,starts,startedAt;
         Decision decision;
         Outcome outcome;
+        long outcomeTick;
+        int heightGap,horizontalSquared;
         void skip(Decision reason){decision=reason;sample.clear();}
         Path assisted;
         BlockPos start,goal;
@@ -66,7 +68,16 @@ final class GarrisonPursuit {
         if(!(mob.getTarget() instanceof ServerPlayer target)){m.skip(Decision.NO_TARGET);return;}
         if(!eligible(world,mob,target)){m.skip(Decision.INELIGIBLE);return;}
         if(now<m.next){m.skip(Decision.COOLDOWN);return;}
-        if(!candidate(mob.blockPosition(),target.blockPosition())){m.skip(Decision.RANGE);return;}
+        var origin=mob.blockPosition();var goal=target.blockPosition();
+        if(!candidate(origin,goal)){m.skip(Decision.RANGE);return;}
+        int gap=Math.abs(origin.getY()-goal.getY());
+        if(gap<3||gap>9){
+            var owner=InstanceSpawnGuard.ownerAt(world,origin);
+            if(owner==null||!owner.id().equals(id)||owner!=InstanceSpawnGuard.ownerAt(world,goal)
+                    ||!surveyedCandidate(origin,goal,pos->survey(world,owner,pos))){
+                m.skip(Decision.RANGE);return;
+            }
+        }
         m.target=target.getUUID();
         var active=nav.isDone()?null:nav.getPath();
         m.decision=m.sample.observe(now,m.target,target.blockPosition(),mob.blockPosition(),
@@ -85,7 +96,14 @@ final class GarrisonPursuit {
         trace.addProperty("decision",m.decision.name());
         trace.addProperty("offers",m.offers);
         trace.addProperty("starts",m.starts);
-        if(m.outcome!=null)trace.addProperty("lastResult",m.outcome.name());
+        if(m.outcome!=null){
+            trace.addProperty("lastResult",m.outcome.name());
+            trace.addProperty("lastResultTick",m.outcomeTick);
+            if(m.outcome!=Outcome.INVALID){
+                trace.addProperty("lastHeightGap",m.heightGap);
+                trace.addProperty("lastHorizontalSquared",m.horizontalSquared);
+            }
+        }
         if(m.starts>0)trace.addProperty("lastStartTick",m.startedAt);
         var path=nav.getPath();
         trace.addProperty("navigation",nav.isDone()?"IDLE":path==m.assisted?"ASSISTED":"VANILLA");
@@ -133,6 +151,7 @@ final class GarrisonPursuit {
             if(!(level.getEntity(ticket.unit()) instanceof Mob mob))return Outcome.INVALID;
             var m=motion.get(mob);
             if(m==null)return Outcome.INVALID;
+            m.outcomeTick=level.getGameTime();
             return m.outcome=route(level,ticket,mob,m);
         });
     }
@@ -154,12 +173,14 @@ final class GarrisonPursuit {
                 active,active==null?-1:active.getNextNodeIndex()))return Outcome.INVALID;
         m.sample.clear();
         var portal=InstanceSpawnGuard.ownerAt(level,mob.blockPosition());
-        m.next=level.getGameTime()+60;
         var cells=new HashMap<BlockPos,Cell>();
         Terrain terrain=pos->cells.computeIfAbsent(pos,key->survey(level,portal,key));
         var start=node(terrain,mob.blockPosition());
         var goal=node(terrain,p.blockPosition());
+        m.heightGap=Math.abs(start.getY()-goal.getY());
+        m.horizontalSquared=(int)Math.min(Integer.MAX_VALUE,start.distSqr(goal)-m.heightGap*m.heightGap);
         if(!inRange(start,goal))return Outcome.RANGE;
+        m.next=level.getGameTime()+60;
         if(!stand(terrain,start))return Outcome.START;
         if(!stand(terrain,goal))return Outcome.TARGET;
         var traffic=traffic(level,mob,portal,terrain);

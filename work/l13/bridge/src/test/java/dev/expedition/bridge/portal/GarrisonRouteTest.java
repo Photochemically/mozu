@@ -7,6 +7,17 @@ import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
 class GarrisonRouteTest {
+    @Test void normalizeTheLandingBeforeQueueAdmission(){
+        var low=new BlockPos(193,63,229);
+        var step=low.east(2).above();
+        assertFalse(surveyedCandidate(low,step,p->Cell.CLEAR));
+        assertTrue(surveyedCandidate(low,step,p->p.equals(step)?Cell.HALF:Cell.CLEAR));
+        assertFalse(surveyedCandidate(low,step.above(),p->p.equals(low)?Cell.HALF:Cell.CLEAR));
+        assertTrue(surveyedCandidate(low,low.east(21).above(9),p->fail("no block read")));
+        assertFalse(surveyedCandidate(low,low.east(29).above(),p->fail("outside radius")));
+        assertTrue(surveyedCandidate(low,low.above(11),p->p.equals(low)?Cell.HALF:Cell.CLEAR));
+        assertFalse(surveyedCandidate(low,low.above(10),p->p.equals(low.above(10))?Cell.HALF:Cell.CLEAR));
+    }
     static final BlockPos A=BlockPos.ZERO,B=A.above(4);
     // Both floors overlap. Reaching the upper ward requires leaving the
     // target column, walking along the ascending side and turning back.

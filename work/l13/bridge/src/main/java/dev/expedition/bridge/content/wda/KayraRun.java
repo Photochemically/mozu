@@ -40,6 +40,8 @@ final class KayraRun {
         this.layout=layout;this.world=world;this.portal=portal;
         tier=portal.effectiveTier();probe=new InteriorBlockProbe(world);
         slices=new KayraSlices(layout.fixtures,tier);
+        var template=world.getServer().getStructureManager().get(ResourceLocation.parse(KayraLayout.MAIN)).orElseThrow();
+        slices.bind(layout.base,layout.rotation,((KayraSlices.Source)template).expedition$keepPalette());
         for(var e:KayraLayout.DATA.getAsJsonObject("stock").entrySet()){
             var name=e.getKey();
             var raw=e.getValue().getAsJsonObject();
@@ -159,6 +161,7 @@ final class KayraRun {
         if(phase!=3)throw new IllegalStateException("Unverified keep");
         var view=new JsonObject();
         view.addProperty("rotation",layout.rotation.name());view.addProperty("height",world.getHeight());
+        slices.describe(view);
         view.addProperty("paletteBlocks",KayraSlices.SIZE);view.addProperty("slices",chunks);
         view.addProperty("cages",layout.cages.size());view.addProperty("paintings",art.size());
         view.addProperty("frogs",frogs);view.addProperty("checkedCells",layout.cells.size());

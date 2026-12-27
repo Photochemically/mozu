@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {survey,output}=require('./kayra-map.cjs'),{check}=require('./kayra-check.cjs');
-const {data:manifest,routes,fluids,component,nearby,unconfirmed}=survey(),res=path.dirname(output);
+const {data:manifest,routes,fluids,component,nearby,unconfirmed,scratch}=survey(),res=path.dirname(output);
 test('pinned native pools, compatible joints, double chests and occupied fixtures',()=>{
   assert.deepEqual(manifest,require(output));
   assert.equal(Object.keys(manifest.pins).length,19);
@@ -12,6 +12,13 @@ test('pinned native pools, compatible joints, double chests and occupied fixture
   assert.equal(manifest.fixtures.reduce((total,p)=>total+p[4].length,0),315);
   assert.equal(manifest.stock.bookshelf.count,9068);
   assert.deepEqual(fluids,{water:6740,lava:212,bubble_column:412,waterlogged:68});
+});
+test('real keep palette clips scratch capacity and pins the obsolete vibration',()=>{
+  assert.equal(scratch.visits,144);
+  assert.equal(scratch.before,1236233*144);
+  assert.equal(scratch.after,1236233);
+  assert.ok(scratch.max<=16*16*250&&scratch.max>=Math.ceil(scratch.after/144));
+  assert.equal(scratch.oldSensors,1);
 });
 test('four approaches, guarded ladders, different floors and all garrison origins',()=>{
   assert.deepEqual(routes,[4,4,4,4]);

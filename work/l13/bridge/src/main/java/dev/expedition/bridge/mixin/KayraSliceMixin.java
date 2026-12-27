@@ -13,19 +13,27 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 
 @Mixin(value=StructureTemplate.class,remap=false)
-public abstract class KayraSliceMixin {
+public abstract class KayraSliceMixin implements KayraSlices.Source {
+    @org.spongepowered.asm.mixin.Shadow(aliases={"f_74482_"},remap=false)
+    @org.spongepowered.asm.mixin.Final
+    private List<StructureTemplate.Palette> palettes;
+
+    @Override public List<StructureBlockInfo> expedition$keepPalette(){
+        if(palettes.size()!=1)throw new IllegalStateException("Expected a single keep palette");
+        return palettes.get(0).blocks();
+    }
+
     @Inject(method={"createEntityIgnoreException","m_74543_"},at=@At("HEAD"),require=1,allow=1,remap=false)
     private static void expedition$painting(ServerLevelAccessor region,CompoundTag copy,CallbackInfoReturnable<?> ci){
         TemplateDecor.beforeEntity(region,copy);
     }
-    // Forge passes the template to the six-argument overload in both namespaces.
-    @ModifyArg(method={"placeInWorld","m_230328_"}, index=4,require=1,allow=1,remap=false,
-            at=@At(value="INVOKE",target="Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;processBlockInfos("
-                    +"Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;"
-                    +"Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Ljava/util/List;"
-                    +"Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;)Ljava/util/List;"))
-    private List<StructureBlockInfo> expedition$kayraSlice(ServerLevelAccessor region,BlockPos origin,BlockPos pivot,
-            StructurePlaceSettings settings,List<StructureBlockInfo> blocks,StructureTemplate source){
+    // Keep the original empty-template test (a clipped chunk can contain only entities).
+    // Narrow the local BEFORE vanilla sizes its three scratch arrays, not just at processBlockInfos.
+    @ModifyVariable(method={"placeInWorld","m_230328_"},ordinal=0,require=1,allow=1,remap=false,
+            at=@At(value="INVOKE",target="Ljava/util/List;isEmpty()Z",ordinal=1,shift=At.Shift.AFTER))
+    private List<StructureBlockInfo> expedition$kayraSlice(List<StructureBlockInfo> blocks,
+            ServerLevelAccessor region,BlockPos origin,BlockPos pivot,StructurePlaceSettings settings,
+            net.minecraft.util.RandomSource random,int flags){
         return KayraSlices.pick(region,origin,settings,blocks);
     }
 }

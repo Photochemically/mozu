@@ -123,7 +123,7 @@ tasks.named('test', Test) {
             '../loot-budget/monastery/pilot-pack/data/expedition_bridge/expedition_tech/monastery.json',
             '../loot-budget/monastery/sample.json').withPathSensitivity(PathSensitivity.RELATIVE)
     // Changing or removing an optional original must invalidate an earlier green or skipped run.
-    ['MOZU_BIC_JAR', 'MOZU_APO_JAR', 'MOZU_LOSTCITIES_JAR'].each { key ->
+    ['MOZU_BIC_JAR', 'MOZU_APO_JAR', 'MOZU_LOSTCITIES_JAR', 'MOZU_IE_JAR'].each { key ->
         def original = System.getenv(key)
         inputs.property(key + '_provided', original != null && !original.isBlank())
         if (original != null && !original.isBlank()) {

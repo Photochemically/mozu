@@ -52,9 +52,24 @@ function survey(){
     'bookshelf','diamond_block','netherite_block','gold_block','raw_gold_block','raw_iron_block','emerald_block','lapis_block',
     'deepslate_diamond_ore','nether_gold_ore','coal_block','deepslate_coal_ore','bone_block','waxed_copper_block','magma_block'
   ]);
+  // Reproduce the 512-world V sample (rotation NONE, low corner 14,14 modulo 16).
+  // Count capacity hints, not heap bytes or gameplay duration.
+  const buckets=new Uint32Array(144);
+  let oldSensors=0;
   const fluids={water:0,lava:0,bubble_column:0,waterlogged:0};
   for(const b of m.blocks){
     const v=b.nbt,s=id(b);
+    const x=(14+b.pos[0])>>4,z=(14+b.pos[2])>>4;
+    assert.ok(x>=0&&x<12&&z>=0&&z<12);
+    buckets[z*12+x]++;
+    if(s==='sculk_sensor'&&v?.listener){
+      assert.deepEqual(b.pos,[94,40,93]);assert.equal(v.id,'minecraft:sculk_sensor');
+      const l=v.listener;
+      assert.equal(l.selector,undefined);assert.equal(l.event_delay,0);assert.equal(l.range,8);
+      assert.equal(l.source.type,'minecraft:block');assert.deepEqual(l.source.pos,[-242,-20,603]);
+      assert.equal(Math.fround(l.event_distance),Math.fround(4.976655));
+      oldSensors++;
+    }
     if(s==='water'||s==='lava'||s==='bubble_column')fluids[s]++;
     if(m.palette[b.state].Properties?.waterlogged==='true')fluids.waterlogged++;
     if(charged.has(s))(stock[s]??=[]).push(b.pos);
@@ -151,7 +166,9 @@ function survey(){
   const data={pins,variants,sockets,inert,boxes,fixtures,paintings,doors,shafts,cells,groups,items:[...items].sort(),
     stock:Object.fromEntries(Object.entries(stock).map(([k,v])=>[k,{count:v.length,first:v.slice(0,16)}]))};
   const unconfirmed=boxes.filter(b=>!near(b).has(main)).map(b=>b.slice(0,3));
-  return {data,routes,fluids,unconfirmed,component:comps.find(c=>c.k===main).q.length,nearby:boxes.filter(b=>near(b).has(main)).length};
+  const scratch={visits:buckets.length,before:m.blocks.length*buckets.length,
+    after:buckets.reduce((a,b)=>a+b,0),max:Math.max(...buckets),oldSensors};
+  return {data,routes,fluids,unconfirmed,scratch,component:comps.find(c=>c.k===main).q.length,nearby:boxes.filter(b=>near(b).has(main)).length};
 }
 if(require.main===module){
   const {data,...report}=survey();console.log(report,data.groups.map(g=>[g[0][1],g.length]),data.cells.length);

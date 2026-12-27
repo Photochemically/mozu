@@ -249,6 +249,10 @@ test('match walking trace by loaded instance, unit and live target; never infer 
   }
   const before=snap(unit),upper={...unit,currentY:72,y:72}
   assert.equal(transitions(before,snap(upper)).walking.newStarts,0)
+  const result={...unit.pursuit,lastResultTick:196,lastResult:'RANGE',offers:1,lastHeightGap:1,lastHorizontalSquared:4}
+  snap({...unit,pursuit:result})
+  for(const change of [{lastHeightGap:9},{lastHorizontalSquared:-1},{offers:0},{lastResult:'STARTED'}])
+    assert.throws(()=>snap({...unit,pursuit:{...result,...change}}),/pursuit|distance/)
   const assisted={...upper,pursuit:{...unit.pursuit,decision:'FOLLOWING',offers:2,starts:1,
     sampleTick:250,lastStartTick:242,navigation:'ASSISTED'}}
   assert.deepEqual(transitions(before,snap(assisted)).walking,{comparable:1,samePlayer:1,newStarts:1,activeAssists:1})

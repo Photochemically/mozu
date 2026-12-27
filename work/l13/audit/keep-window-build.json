@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-27",
+  "base": "1e71820bd9a4294db3e1f10c105d63205924cc15",
+  "scope": "windowed-v3, pre-allocation template cache, sliced keep, stale vibration, stair admission and held travel",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "productionSwitchesChanged": false,
+  "runtimeVerified": false,
+  "java": {
+    "jdk": 17,
+    "offline": true,
+    "tasks": [
+      "verifyCageMixins test build",
+      "test (two original-dependent cases) build"
+    ],
+    "fullRun": {
+      "classes": 317,
+      "tests": 1993,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "followup": {
+      "provided": "MOZU_IE_JAR",
+      "passed": [
+        "FieldMarkersTest.lockedOriginalsHaveBothStationHalvesAndExactMemorials",
+        "FormalTierBaselineTest.elevenCoversTheRealStartsAndRetainsOnlyTheIntendedFarm"
+      ],
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    },
+    "distinctPassed": 1993,
+    "weave": [
+      "named",
+      "SRG"
+    ],
+    "limits": "Isolated weave fixtures warn about unrelated absent mod classes. Neither server ticks nor gameplay tested."
+  },
+  "node": {
+    "files": [
+      "aviary-check.test.cjs",
+      "build-review.test.cjs",
+      "seven-save-check.test.cjs",
+      "journey-check.test.cjs",
+      "field-check.test.cjs",
+      "kayra-check.test.cjs",
+      "summarize-wda-builds.test.cjs"
+    ],
+    "passed": 78,
+    "failed": 0,
+    "skipped": 0
+  },
+  "offlineSurvey": {
+    "model": "capacity hints for one unconditional list, not bytes or runtime",
+    "visits": 144,
+    "before": 178017552,
+    "after": 1236233,
+    "max": 24367,
+    "oldSensors": 1
+  },
+  "closedWorldReview": {
+    "pendingTravel": 1,
+    "heldBeforeArrival": 1,
+    "otherPending": 0,
+    "landed": 0,
+    "conflicts": 0,
+    "expectedExit": 2
+  },
+  "jar": {
+    "file": "expedition-dimdoors-bridge-0.3.0-dev.jar",
+    "bytes": 3683399,
+    "sha256": "0d1cbe0b284d5f7086024d78b63d77e716f2089740d4246a7635811c85a134f5"
+  }
+}

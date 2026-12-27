@@ -226,6 +226,17 @@ function watches(pop,b,summary){
         &&(t.starts>0?Number.isSafeInteger(t.lastStartTick)&&t.lastStartTick>=0:!('lastStartTick' in t))
         &&(t.navigation==='IDLE'||Number.isSafeInteger(t.nodes)&&Number.isSafeInteger(t.index)&&t.index>=0&&t.index<t.nodes),
         'invalid pursuit observation');
+      if('lastResultTick' in t){
+        assert.ok(t.offers>0&&Number.isSafeInteger(t.lastResultTick)&&t.lastResultTick>=0
+          &&['INVALID','LIMITED','RANGE','START','TARGET','BLOCKED','STARTED','REJECTED','CONGESTED'].includes(t.lastResult),
+          'invalid pursuit result');
+        if(t.lastResult!=='INVALID'){
+          assert.ok([t.lastHeightGap,t.lastHorizontalSquared].every(n=>Number.isSafeInteger(n)&&n>=0),
+            'missing normalized distance');
+          const inRange=t.lastHeightGap>=2&&t.lastHeightGap<=10&&t.lastHorizontalSquared<=784;
+          assert.equal(inRange,t.lastResult!=='RANGE','inconsistent pursuit range');
+        }
+      }
       const totals=summary.navigation??={IDLE:0,VANILLA:0,ASSISTED:0};
       totals[t.navigation]++;
     }

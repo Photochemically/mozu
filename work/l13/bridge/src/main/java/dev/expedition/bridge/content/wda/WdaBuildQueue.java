@@ -35,14 +35,22 @@ public final class WdaBuildQueue {
     }
     private record Pending(WdaBuildJob job,CompletableFuture<ContentResult> result,WdaBuildReport report,WdaTickPacer pacer) {}
     private final Map<MinecraftServer,Pending> pending=new IdentityHashMap<>();
+    // Only the vanilla concurrent template cache is populated on a worker. No callbacks
+    // capture a server, world or reservation. END polls and owns every state transition.
+    private record Warming(PortalRecord portal, ResourceLocation structure, WdaStructurePlanner.Environment environment,
+                           WdaBuildReport report, CompletableFuture<ContentResult> result,
+                           net.minecraft.server.packs.resources.ResourceManager resources, CompletableFuture<Void> read) {}
+    private final Map<MinecraftServer,Warming> warming=new IdentityHashMap<>();
     private WdaBuildQueue() {}
-    public boolean busy(MinecraftServer server){return pending.containsKey(server);}
+    public boolean busy(MinecraftServer server){return pending.containsKey(server)||warming.containsKey(server);}
     public BuildProgress progress(MinecraftServer server,UUID portal) {
         var item=pending.get(server);
         return item!=null && item.job.portal.id().equals(portal) ? item.job.progress() : BuildProgress.START;
     }
     public JsonObject activeReport(MinecraftServer server,UUID portal) {
         if(!server.isSameThread())throw new IllegalStateException("Build observation off server thread");
+        var cold=warming.get(server);
+        if(cold!=null && (portal==null||cold.portal.id().equals(portal)))return cold.report.snapshot(System.nanoTime());
         var item=pending.get(server);
         return item==null || (portal!=null && !item.job.portal.id().equals(portal))?null:item.report.snapshot(System.nanoTime());
     }
@@ -90,12 +98,12 @@ public final class WdaBuildQueue {
     public CompletableFuture<ContentResult> enqueue(MinecraftServer server,PortalRecord portal,ResourceLocation structure,
                                                    WdaStructurePlanner.Environment environment) throws IOException {
         if(!server.isSameThread())throw new IllegalStateException("Generation enqueue off server thread");
-        if(pending.containsKey(server))throw new IllegalStateException("Another dungeon is generating; retry without changing this entrance");
+        if(busy(server))throw new IllegalStateException("Another dungeon is generating; retry without changing this entrance");
         var data=ExpeditionSavedData.get(server);
         if(data.get(portal.id())!=portal || portal.phase()!=PortalRecord.Phase.NEW || portal.kind()==PortalKind.GOLD)
             throw new IllegalArgumentException("Requires a registered, ungenerated exploration entrance");
         var report=new WdaBuildReport(portal.id(),structure.toString(),portal.seed(),System.nanoTime());
-        boolean allocationCommitted=false;
+        var result=new CompletableFuture<ContentResult>();
         try {
             report.begin("PREPARATION",System.nanoTime(),0);
             portal.pinMechanics(DungeonCatalogLoader.current().mechanics());
@@ -103,15 +111,46 @@ public final class WdaBuildQueue {
             if(ReleaseSites.requiresSettlement(portal.selection().content()))
                 TechSupplyPilot.requireTierStock(server,structure.toString());
             portal.preparationStarted(structure.toString());PortalCheckpoint.write(server,data);
-            report.end(System.nanoTime());report.begin("PLANNING",System.nanoTime(),0);
+            report.end(System.nanoTime());
+            var spec=portal.selection().content();
+            boolean keep=KayraSite.selected(spec);
+            if(keep||AviarySite.selected(spec)){
+                report.begin("TEMPLATE_WAIT",System.nanoTime(),0);
+                var resources=server.getResourceManager();
+                if(keep)KayraLayout.validate(resources);
+                else AviaryLayout.validate(resources);
+                var keys=keep?List.of(ResourceLocation.parse(KayraLayout.MAIN)):AviaryLayout.bodyTemplates();
+                var manager=server.getStructureManager();
+                var read=TemplateWarmup.submit(keys,key->manager.get(key).orElseThrow(
+                        ()->new IllegalStateException("Missing native template "+key)),net.minecraft.Util.backgroundExecutor());
+                warming.put(server,new Warming(portal,structure,environment,report,result,resources,read));
+                return result;
+            }
+        } catch(IOException|RuntimeException failure) {
+            report.end(System.nanoTime());fail(server,portal,failure,false);finishReport(server,portal,report);
+            throw failure;
+        }
+        return planAndReserve(server,portal,structure,environment,report,result);
+    }
+
+    private CompletableFuture<ContentResult> planAndReserve(MinecraftServer server,PortalRecord portal,ResourceLocation structure,
+            WdaStructurePlanner.Environment environment,WdaBuildReport report,CompletableFuture<ContentResult> result) throws IOException {
+        boolean allocationCommitted=false;
+        try {
+            var data=ExpeditionSavedData.get(server);
+            if(!server.isSameThread() || data.get(portal.id())!=portal || portal.phase()!=PortalRecord.Phase.PREPARING
+                    || portal.destination()!=null)throw new IllegalStateException("Lost preparation owner");
+            report.begin("PLANNING",System.nanoTime(),0);
             long planningStarted=System.nanoTime();
             if(portal.selection().hasHouse()){
                 var e=environment;
                 environment=new WdaStructurePlanner.Environment(e.firstFreeY(),Math.max(15,e.padding()),e.rim(),
                         e.foundationDepth(),e.surface(),e.waterDepth(),e.boarding(),e.entryMode());
             }
-            var plan=new WdaStructurePlanner().prepare(server,structure,portal.seed(),environment,
+            var planner=new WdaStructurePlanner();
+            var plan=planner.prepare(server,structure,portal.seed(),environment,
                     dev.expedition.bridge.domain.FleetSite.selected(portal.selection().content()));
+            planner.describe(report,planningStarted,System.nanoTime());
             report.end(System.nanoTime());report.begin("ALLOCATION",System.nanoTime(),0);
             ExpeditionBridge.LOGGER.info("WDA native planning for {}: {} pieces, {} ms, full bounds {}",
                     portal.id(),plan.start().getPieces().size(),(System.nanoTime()-planningStarted)/1_000_000.0,plan.island().completeBounds());
@@ -133,7 +172,6 @@ public final class WdaBuildQueue {
             portal.reserve(structure.toString(),destination);PortalCheckpoint.write(server,data);
             writeManifest(server,portal,plan);
             portal.generationStarted();PortalCheckpoint.write(server,data);
-            var result=new CompletableFuture<ContentResult>();
             var job=new WdaBuildJob(world,portal,plan,report.runId());
             report.planned(plan.start().getPieces().size(),plan.island().building(),reservation.allocation());
             report.end(System.nanoTime());job.describeProgress(report);
@@ -146,7 +184,22 @@ public final class WdaBuildQueue {
     }
 
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event) {
-        var server=event.getServer();var item=pending.get(server);if(item==null)return;
+        var server=event.getServer();
+        var cold=warming.get(server);
+        if(cold!=null){
+            if(event.phase!=TickEvent.Phase.END || !cold.read.isDone())return;
+            warming.remove(server);
+            cold.report.end(System.nanoTime());
+            try {
+                cold.read.join();
+                if(server.getResourceManager()!=cold.resources)throw new IllegalStateException("Resource reload during template preparation");
+                validateBeforeAllocation(cold.portal.selection(),cold.structure.toString());
+            } catch(RuntimeException failure){abortWarm(server,cold,failure);return;}
+            try {planAndReserve(server,cold.portal,cold.structure,cold.environment,cold.report,cold.result);}
+            catch(IOException|RuntimeException failure){cold.result.completeExceptionally(failure);}
+            return;
+        }
+        var item=pending.get(server);if(item==null)return;
         if(event.phase==TickEvent.Phase.START) {
             item.pacer.start(System.nanoTime());
             return;
@@ -182,7 +235,18 @@ public final class WdaBuildQueue {
             finishReport(server,item.job.portal,item.report);
         }
     }
+    private void abortWarm(MinecraftServer server,Warming cold,RuntimeException failure){
+        cold.report.end(System.nanoTime());
+        fail(server,cold.portal,failure,false);
+        cold.result.completeExceptionally(failure);
+        finishReport(server,cold.portal,cold.report);
+    }
     @SubscribeEvent public void stopping(ServerStoppingEvent event) {
+        var cold=warming.remove(event.getServer());
+        if(cold!=null){
+            cold.read.cancel(false);
+            abortWarm(event.getServer(),cold,new IllegalStateException("Stopped before template allocation"));
+        }
         var item=pending.remove(event.getServer());if(item==null)return;
         var failure=new IllegalStateException("Server stopped during generation; reserved content retained, automatic replay disabled");
         releaseAfterFailure(item,failure);

@@ -73,7 +73,11 @@ class PinnedBudgetCompatibilityTest {
         for(var insn:enqueue.instructions)if(insn instanceof MethodInsnNode call)calls.add(call.name);
         int validation=calls.indexOf("validateBeforeAllocation");
         assertTrue(validation>=0 && validation<calls.indexOf("preparationStarted"));
-        assertTrue(validation<calls.indexOf("prepare"));
-        assertTrue(validation<calls.indexOf("reserve"));
+        assertTrue(calls.indexOf("preparationStarted")<calls.indexOf("submit"));
+        assertTrue(validation<calls.indexOf("planAndReserve"));
+        calls.clear();
+        var plan=node.methods.stream().filter(m->m.name.equals("planAndReserve")).findFirst().orElseThrow();
+        for(var insn:plan.instructions)if(insn instanceof MethodInsnNode call)calls.add(call.name);
+        assertTrue(calls.indexOf("prepare")>=0&&calls.indexOf("prepare")<calls.indexOf("reserve"));
     }
 }

@@ -20,6 +20,17 @@ public final class AviaryLayout {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }catch(IOException e){throw new UncheckedIOException(e);}
     }
+    static List<ResourceLocation> bodyTemplates(){
+        var pins=DATA.getAsJsonObject("pins");
+        var keys=new ArrayList<ResourceLocation>(27);
+        for(int i=0;i<27;i++){
+            var path="aviary/aviary_part_"+i;
+            if(!pins.has("dungeons_arise:structures/"+path+".nbt"))
+                throw new IllegalArgumentException("Unpinned aviary part "+i);
+            keys.add(ResourceLocation.parse("dungeons_arise:"+path));
+        }
+        return List.copyOf(keys);
+    }
     public static void validate(ResourceManager manager){
         var pins=DATA.getAsJsonObject("pins");
         if(pins.size()!=39)throw new IllegalArgumentException("Invalid aviary survey");

@@ -9,6 +9,10 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
 /** Inspect actual injected bytecode, including the production-only Apotheosis implementation. */
 final class CageWeave {
+    private static AbstractInsnNode previousOp(AbstractInsnNode at){
+        do {at=at.getPrevious();} while(at!=null&&at.getOpcode()<0);
+        return Objects.requireNonNull(at);
+    }
     private static void verifySite(ClassNode node,String target,String hook,String owner,String method) throws Exception {
         var caller=node.methods.stream().filter(m->m.name.equals(target)).findFirst().orElseThrow();
         var handler=node.methods.stream().filter(m->m.name.contains("expedition$"+hook)).findFirst().orElseThrow();
@@ -28,7 +32,45 @@ final class CageWeave {
         var hook=target.methods.stream().filter(m->m.name.contains("expedition$kayraSlice")).findFirst().orElseThrow();
         if(calls(place,target.name,hook.name)!=1||calls(hook,"dev/expedition/bridge/content/wda/KayraSlices","pick")!=1)
             throw new AssertionError("Wrong keep slice injection");
-        // The in-memory node precedes the launcher's max stack recomputation for ModifyArg.
+        var palette=target.methods.stream().filter(m->m.name.equals("expedition$keepPalette")).findFirst().orElseThrow();
+        if(!target.interfaces.contains("dev/expedition/bridge/content/wda/KayraSlices$Source")
+                ||java.util.stream.StreamSupport.stream(palette.instructions.spliterator(),false)
+                    .noneMatch(i->i instanceof FieldInsnNode f && f.owner.equals(target.name)
+                        &&f.name.equals(named?"palettes":"f_74482_")))throw new AssertionError("Unbound keep palette");
+        new Analyzer<BasicValue>(new BasicVerifier()).analyzeAndComputeMaxs(target.name,palette);
+        int empties=0,arrays=0,processed=0;
+        boolean sliced=false;
+        for(var insn:place.instructions)if(insn instanceof MethodInsnNode call){
+            if(call.owner.equals("java/util/List")&&call.name.equals("isEmpty"))empties++;
+            if(call.name.equals(hook.name)){
+                if(empties!=2 || arrays!=0 || !(call.getNext() instanceof VarInsnNode local)
+                        ||local.getOpcode()!=org.objectweb.asm.Opcodes.ASTORE || local.var!=7)
+                    throw new AssertionError("Slice must replace the palette local after the original empty check");
+                sliced=true;
+            }
+            if(call.name.equals("newArrayListWithCapacity")){
+                // The liquid lists have keepLiquids ? clipped.size() : 0. The third is unconditional.
+                var capacity=previousOp(call);
+                if(arrays<2){
+                    if(capacity.getOpcode()!=org.objectweb.asm.Opcodes.ICONST_0
+                            ||previousOp(capacity).getOpcode()!=org.objectweb.asm.Opcodes.GOTO)
+                        throw new AssertionError("Expected conditional liquid buffer");
+                    capacity=previousOp(previousOp(capacity));
+                }
+                if(!sliced||!(capacity instanceof MethodInsnNode size)||!size.name.equals("size")
+                        ||!(previousOp(size) instanceof VarInsnNode src)
+                        ||src.getOpcode()!=org.objectweb.asm.Opcodes.ALOAD||src.var!=7)
+                    throw new AssertionError("Scratch allocation must size the clipped palette");
+                arrays++;
+            }
+            if(call.name.equals("processBlockInfos")){
+                if(!sliced||arrays!=3||!(previousOp(previousOp(call)) instanceof VarInsnNode src)
+                        ||src.getOpcode()!=org.objectweb.asm.Opcodes.ALOAD||src.var!=7)
+                    throw new AssertionError("Processor must receive the clipped palette");
+                processed++;
+            }
+        }
+        if(arrays!=3||processed!=1)throw new AssertionError("Unexpected scratch allocation or processor order");
         for(var m:List.of(place,hook))new Analyzer<BasicValue>(new BasicVerifier()).analyzeAndComputeMaxs(target.name,m);
         System.out.println("Keep template slice verified "+(named?"named":"SRG"));
         verifySite(target,named?"createEntityIgnoreException":"m_74543_","painting","TemplateDecor","beforeEntity");

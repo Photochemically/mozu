@@ -114,6 +114,17 @@ class WdaTickPacerTest {
         assertEquals(WdaTickPacer.Stop.BATCH_TIME,pacer.stop());
     }
 
+    @Test void steadyBusyStoneUsesHeadroomOnlyAfterServerTimeAndHonorsPressure(){
+        for(int t=0;t<150;t+=50)assertEquals(1,budget(t,31,true));
+        assertEquals(3,budget(150,31,true));
+        assertEquals(1,budget(200,33,true));
+        pacer.start(250*MS);clock.set(281*MS);
+        assertEquals(1,pacer.run(clock::get,()->false,true,work(4*MS)).steps());
+        assertEquals(1,budget(300,31,true));
+        assertEquals(1,budget(350,31,false));
+        assertEquals(1,budget(400,31,true));
+        assertEquals(1,budget(480,31,true));
+    }
     @Test void aColdTargetAndForgePressureAreDifferentFromAnOverrun() {
         pacer.start(0);
         pacer.run(clock::get,()->false,work(1));

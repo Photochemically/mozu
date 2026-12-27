@@ -30,7 +30,8 @@ public final class FirstVisitService {
         if(portal.phase()==PortalRecord.Phase.FAILED) {
             message(player,"这处空间生成失败，已停止等待并保留现场。请联系管理员；不会自动重建。");return false;
         }
-        if(portal.phase()!=PortalRecord.Phase.NEW && portal.phase()!=PortalRecord.Phase.GENERATING && portal.phase()!=PortalRecord.Phase.READY)return false;
+        boolean preparing=portal.phase()==PortalRecord.Phase.PREPARING;
+        if(!preparing && portal.phase()!=PortalRecord.Phase.NEW && portal.phase()!=PortalRecord.Phase.GENERATING && portal.phase()!=PortalRecord.Phase.READY)return false;
         var catalog=dev.expedition.bridge.worldgen.TowerRouting.catalog(server);
         if(portal.phase()==PortalRecord.Phase.NEW && (portal.selection()==null && !catalog.enabled()
                 || dev.expedition.bridge.worldgen.TowerRouting.blockedForBuild(server))) {
@@ -41,7 +42,7 @@ public final class FirstVisitService {
             message(player,"另一处空间正在形成，请稍后重试。");return false;
         }
         var build=active.get(server);
-        if(portal.phase()==PortalRecord.Phase.GENERATING && (build==null || build.portal()!=portal)) {
+        if((preparing||portal.phase()==PortalRecord.Phase.GENERATING) && (build==null || build.portal()!=portal)) {
             message(player,"未找到这扇门的生成任务，请联系管理员。");return false;
         }
         try {
@@ -173,6 +174,8 @@ public final class FirstVisitService {
     }
     @SubscribeEvent public void stopping(ServerStoppingEvent event) {
         var build=active.get(event.getServer());
+        // The queue owns PREPARING (including the bounded retry on stop).
+        if(build!=null && build.portal().phase()==PortalRecord.Phase.PREPARING && WdaBuildQueue.INSTANCE.busy(event.getServer()))return;
         if(build!=null)failed(event.getServer(),build.portal(),new IllegalStateException("Stopped during first-visit generation"));
     }
     public static boolean nearEntrance(ServerPlayer player,PortalRecord portal) {

@@ -39,6 +39,7 @@ final class WdaBuildJob {
     private static final TicketType<ChunkPos> TERRAIN_TICKET = TicketType.create(
             "expedition_bridge_terrain", Comparator.comparingLong((ChunkPos p)->p.toLong()), TerrainChunkWindow.TICKET_TIMEOUT);
     private final TerrainChunkWindow terrain,basin,placement,references;
+    private long firstPlacement,totalPlacement,peakPlacement,peakOrdinal;
     private final IslandCursor island;
     private final IslandCursor water;
     private final ConstructionFluidBuffer fluidTicks;
@@ -227,6 +228,8 @@ final class WdaBuildJob {
         report.chunkWindow("WATER",basin.requests(),basin.waitTicks(),basin.syncSteps(),basin.resumedSteps());
         report.chunkWindow("STRUCTURE",placement.requests(),placement.waitTicks(),placement.syncSteps(),placement.resumedSteps());
         report.chunkWindow("INDEX",references.requests(),references.waitTicks(),references.syncSteps(),references.resumedSteps());
+        if(chunkPlacements>0&&(stage==Stage.STRUCTURE||stage==Stage.CONTENT_READY))
+            report.placementProfile(chunkPlacements,firstPlacement,totalPlacement,peakPlacement,peakOrdinal);
         if(kayra!=null&&stage==Stage.CONTENT_READY)kayra.report(report);
         if(sky!=null&&stage==Stage.CONTENT_READY)sky.report(report);
         if(aviary!=null&&stage==Stage.CONTENT_READY)aviary.report(report);
@@ -345,6 +348,10 @@ final class WdaBuildJob {
         long started=System.nanoTime();
         try {
             if(stage==Stage.ISLAND || stage==Stage.WATER) {
+                if(kayra!=null&&!kayra.slices.ready()){
+                    kayra.slices.advance(4096,started+budgetNanos/4);
+                    if(!island.hasNext()&&!kayra.slices.ready())return;
+                }
                 var cursor=stage==Stage.ISLAND?island:water;
                 var window=stage==Stage.ISLAND?terrain:basin;
                 var chunk=cursor.hasNext()?cursor.peekChunk():null;
@@ -372,7 +379,7 @@ final class WdaBuildJob {
                         throw new IllegalStateException("Failed to place island terrain at "+pos);
                     written++;blocks++;
                 }
-                if(!cursor.hasNext()) {
+                if(!cursor.hasNext() && (kayra==null||kayra.slices.ready())) {
                     window.close();
                     stage=stage==Stage.ISLAND && plan.island().waterDepth()>0?Stage.WATER:Stage.STRUCTURE;
                     rewind();
@@ -403,6 +410,7 @@ final class WdaBuildJob {
                 if(sky!=null)region.sky(sky);
                 if(aviary!=null)region.aviary(aviary);
                 if(plan.mining()!=null)region.mineTracks();
+                long placementStart=System.nanoTime();
                 // Keep native block entities, entities, processors, jigsaw replacement and afterPlace behavior.
                 if(plan.perimeterLayout() instanceof ApoTowerLayout tower)
                     tower.place(region,clip,RandomSource.create(portal.seed() ^ chunk.toLong()));
@@ -411,6 +419,10 @@ final class WdaBuildJob {
                 if(plan.perimeterLayout() instanceof HoundLayout hounds)hounds.place(region,clip);
                 if(supplies!=null)supplies.observe(placementChunk);
                 chunkPlacements++;
+                long spent=System.nanoTime()-placementStart;
+                totalPlacement+=spent;
+                if(chunkPlacements==1)firstPlacement=spent;
+                if(peakOrdinal==0||spent>peakPlacement){peakPlacement=spent;peakOrdinal=chunkPlacements;}
                 if(!advance()) {
                     placement.close();
                     if(supplies!=null)supplies.plan();

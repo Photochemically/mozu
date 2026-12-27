@@ -17,6 +17,10 @@ import java.util.*;
 
 /** Calls the registered original generator, including WDA's custom keep/lighthouse implementations. */
 public final class WdaStructurePlanner {
+    private long graphStart,graphEnd;
+    void describe(dev.expedition.bridge.diagnostics.WdaBuildReport report,long start,long end){
+        report.nativePlanning(graphStart-start,graphEnd-graphStart,end-graphEnd);
+    }
     /** Environment inputs are explicit catalog choices, not inferred from tier or silently fixed balance defaults. */
     public record Environment(int firstFreeY,int padding,int rim,int foundationDepth,IslandPlan.Surface surface,int waterDepth,boolean boarding,DungeonSpec.EntryMode entryMode) {
         public Environment(int firstFreeY,int padding,int rim,int foundationDepth,IslandPlan.Surface surface) {
@@ -154,8 +158,10 @@ public final class WdaStructurePlanner {
         var source=world.getChunkSource();
         var terrain=new PlanningTerrain(source.getGenerator().getBiomeSource(),environment.firstFreeY(),
                 world.getMinBuildHeight(),world.getHeight(),environment.waterDepth(),aerial);
+        graphStart=System.nanoTime();
         var start=structure.generate(registries,terrain,terrain.getBiomeSource(),source.randomState(),
                 server.getStructureManager(),seed,new ChunkPos(0,0),0,world,biome->true);
+        graphEnd=System.nanoTime();
         if(!start.isValid())throw new IllegalStateException("Native generator returned no building for "+id);
         BlockBounds complete=WdaStructurePlan.bounds(start.getBoundingBox());
         boolean windmill = id.toString().equals(WindmillLayout.TARGET);
@@ -177,6 +183,7 @@ public final class WdaStructurePlanner {
         var pubPlanner = pub ? new PubPlanner(registries) : null;
         var expectedPerimeterElement = fishingHut ? LegacySinglePoolElement.class : SinglePoolElement.class;
         var perimeterPieces = new ArrayList<WdaTemplatePiece>();
+        var audited=new IdentityHashMap<StructurePoolElement,CompoundTag>();
         for(var piece:start.getPieces()) {
             if(!(piece instanceof PoolElementStructurePiece pool)
                     || (pool.getElement().getClass()!=SinglePoolElement.class && pool.getElement().getClass()!=LegacySinglePoolElement.class))
@@ -193,7 +200,10 @@ public final class WdaStructurePlanner {
                         WdaStructurePlan.bounds(pool.getBoundingBox()),false));
                 continue;
             }
-            var tag = validateElement(server,registries,pool.getElement());
+            // Repeated keep cage instances share the same immutable pool element.
+            // The location, rotation, frame and socket checks below still run for every piece.
+            var tag=keep?audited.computeIfAbsent(pool.getElement(),e->validateElement(server,registries,e))
+                    :validateElement(server,registries,pool.getElement());
             if (keep || sky!=null || aviary || mining || foundry || ship || windmill || merchantCamp || illagerCamp || groundHouse || fishingHut || wishingWell || giantMushroom || treeHouse || temple || pub || village || bandit || towers || coliseum || monastery || hind || infested || plague || shiraz || thornborn || fort || bath != null) {
                 if (bath != null) bath.read(server, pool, tag);
                 else if (pubPlanner != null) pubPlanner.read(server,pool,tag);

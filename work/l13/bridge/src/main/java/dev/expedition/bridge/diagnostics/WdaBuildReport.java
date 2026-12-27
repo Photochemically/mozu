@@ -69,7 +69,7 @@ public final class WdaBuildReport {
     private JsonObject queueSummary() {
         var q=new JsonObject();
         if(!phases.isEmpty()) {
-            q.addProperty("scheduler","windowed-v2");
+            q.addProperty("scheduler","windowed-v3");
             var detail=new JsonObject();
             phases.forEach((name,p)->{
                 var row=new JsonObject();
@@ -132,6 +132,23 @@ public final class WdaBuildReport {
         timing.samples++;timing.total+=duration;timing.max=Math.max(timing.max,duration);timing.budget=slice.budget();
         if(slice.budget()>0 && duration>slice.budget())timing.overBudget++;
         slice=null;
+    }
+    public void nativePlanning(long before,long graph,long after){
+        if(before<0||graph<0||after<0)throw new IllegalArgumentException("Invalid planning measurement");
+        var plan=new JsonObject();
+        plan.addProperty("preflightMs",before/1e6);
+        plan.addProperty("graphMs",graph/1e6);
+        plan.addProperty("inspectMs",after/1e6);
+        identity.add("planningWork",plan);
+    }
+    public void placementProfile(long count,long first,long total,long peak,long ordinal){
+        var row=new JsonObject();
+        row.addProperty("chunks",count);
+        row.addProperty("firstMs",first/1e6);
+        row.addProperty("totalMs",total/1e6);
+        row.addProperty("peakMs",peak/1e6);
+        row.addProperty("peakOrdinal",ordinal);
+        identity.add("placementWork",row);
     }
     public void planned(int pieces,BlockBounds building,BlockBounds reserved) {
         identity.addProperty("plannedPieceCount",pieces);identity.add("buildingBounds",new Gson().toJsonTree(building));

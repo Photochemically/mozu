@@ -77,6 +77,38 @@ test('reject impossible stage sums, repeated placement, truncated windows and un
   }
 })
 
+test('v3 separates worker wait, planning and scratch work without accepting contradictory totals',()=>{
+  const sample=()=>{
+    const r=measured()
+    r.queueWork.scheduler='windowed-v3'
+    for(const p of Object.values(r.queueWork.phases))Object.assign(p,{syncSteps:0,resumedSteps:0})
+    r.timings.push({stage:'PLANNING',samples:1,measuredMilliseconds:9},{stage:'TEMPLATE_WAIT',samples:1,measuredMilliseconds:16})
+    r.timings.find(t=>t.stage==='STRUCTURE').measuredMilliseconds=85
+    r.kayra={indexBatches:302,indexMilliseconds:4,indexPeakMilliseconds:1,legacyListenerRepairs:1}
+    r.planningWork={preflightMs:3,graphMs:4,inspectMs:2}
+    r.placementWork={chunks:90,firstMs:1,totalMs:80,peakMs:2,peakOrdinal:36}
+    return r
+  }
+  const r=sample()
+  const {summaries,excluded}=summarize([r,{...measured(),runId:'old'}])
+  assert.equal(excluded,0);assert.equal(summaries.length,2)
+  assert.equal(summaries[0].templateWaitMs,16);assert.equal(summaries[0].graphMs,4)
+  assert.equal(summaries[0].firstChunkMs,1);assert.equal(summaries[0].paletteMs,4)
+  assert.equal(summaries[1].templateWaitMs,null)
+  assert.deepEqual(summaries[0].peakOrdinals,{36:1})
+  const bird=sample()
+  delete bird.kayra
+  bird.aviary={}
+  assert.equal(summarize([bird]).excluded,0)
+  bird.timings.pop()
+  assert.equal(summarize([bird]).excluded,1)
+  for(const change of [r=>r.timings.pop(),r=>r.planningWork.graphMs=6,r=>r.placementWork.totalMs=86,
+    r=>r.placementWork.peakOrdinal=0,r=>r.placementWork.peakOrdinal=1,r=>r.placementWork.totalMs=2,r=>r.placementWork.firstMs=5,r=>r.kayra.indexBatches=301,
+    r=>r.kayra.legacyListenerRepairs=2,r=>delete r.placementWork]){
+    const bad=sample();change(bad);assert.equal(summarize([bad]).excluded,1)
+  }
+})
+
 test('rolling window recovery is separate from v1 and requires cold admission before resuming',()=>{
   const updated=()=>{
     const r=measured(),q=r.queueWork

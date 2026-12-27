@@ -19,7 +19,8 @@ final class WdaTickPacer {
     // Extra solid columns only after a normally paced tick with plenty of headroom.
     private static final long IDLE_LAST_START = 21_000_000L;
     private long tickStart;
-    private boolean priorStart,priorSolidBatch;
+    private boolean priorStart,priorSolidBatch,priorServerLimit;
+    private static final long STEADY_LAST_START=40_000_000L;
     private int stable;
     private int extraSteps;
     int extraSteps() { return extraSteps; }
@@ -44,6 +45,11 @@ final class WdaTickPacer {
         // The absolute server deadline and Forge backpressure always win.
         long elapsed = begin - tickStart;
         boolean spare = solid && stable > 0 && (elapsed <= 10_000_000L || stable == 3 && priorSolidBatch && elapsed <= 16_000_000L);
+        // A busy but steady integrated server used to yield after one stone step for
+        // most of the foundation. Borrow at most 6ms only after actual SERVER_TIME.
+        boolean steady=solid && stable==3 && priorServerLimit && elapsed>=21_000_000L && elapsed<=32_000_000L;
+        long serverLimit=steady?STEADY_LAST_START:SERVER_LAST_START;
+        priorServerLimit=false;
         priorSolidBatch = false;
         long deadline = spare ? IDLE_LAST_START : LAST_START;
         // An entrance can enqueue work after START. Do not guess the spare time of that tick.
@@ -57,10 +63,11 @@ final class WdaTickPacer {
                     : !measured ? Stop.NO_START
                     : steps >= MAX_STEPS ? Stop.COUNT
                     : now - before >= SLOW_STEP ? Stop.SLOW_STEP
-                    : now - tickStart >= SERVER_LAST_START ? Stop.SERVER_TIME
+                    : now - tickStart >= serverLimit ? Stop.SERVER_TIME
                     : now - begin >= deadline ? Stop.BATCH_TIME
                     : !haveTime.getAsBoolean() ? Stop.BACKPRESSURE : null;
             if (stop != null) {
+                priorServerLimit=solid && stop==Stop.SERVER_TIME && now-tickStart<45_000_000L && haveTime.getAsBoolean();
                 priorSolidBatch = solid && (stop == Stop.BATCH_TIME || stop == Stop.COUNT || stop == Stop.SERVER_TIME);
                 return new Batch(steps, now - begin);
             }

@@ -11,7 +11,68 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * No terrain-matching, mirrored, random processor or unrelated world placement is eligible. */
 public final class KayraSlices {
     static final int SIZE=1_236_233;
-    private final Map<Long,List<StructureBlockInfo>> buckets=new HashMap<>();
+    public interface Source { List<StructureBlockInfo> expedition$keepPalette(); }
+    private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<List<StructureBlockInfo>> buckets=
+            new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>(144);
+    private List<StructureBlockInfo> source;
+    private int indexed, batches, repaired;
+    private long nanos,peak;
+    private static final BlockPos SENSOR=new BlockPos(94,40,93);
+
+    static net.minecraft.nbt.CompoundTag sensor(net.minecraft.nbt.CompoundTag tag){
+        if(!"minecraft:sculk_sensor".equals(tag.getString("id"))||!tag.contains("listener",10))return tag;
+        var listener=tag.getCompound("listener");
+        // The pinned 1.19 template serialized a pending vibration in the author's world.
+        // Keep modern selectors and every other field; never touch the manager's NBT.
+        if(listener.contains("selector")||listener.getInt("range")!=8||listener.getInt("event_delay")!=0
+                ||!"minecraft:block".equals(listener.getCompound("source").getString("type"))
+                ||!Arrays.equals(listener.getCompound("source").getIntArray("pos"),new int[]{-242,-20,603}))return tag;
+        var copy=tag.copy();
+        copy.remove("listener");
+        return copy;
+    }
+    void bind(BlockPos origin,Rotation turn,List<StructureBlockInfo> blocks){
+        if(source!=null||blocks.size()!=SIZE)throw new IllegalStateException("Changed keep palette");
+        base=origin.immutable();rotation=turn;source=blocks;
+    }
+    boolean ready(){return source!=null&&indexed==source.size();}
+    void describe(com.google.gson.JsonObject view){
+        view.addProperty("indexBatches",batches);
+        view.addProperty("indexMilliseconds",nanos/1e6);
+        view.addProperty("indexPeakMilliseconds",peak/1e6);
+        view.addProperty("legacyListenerRepairs",repaired);
+    }
+    // One bounded prefix per solid step. Finish the tail before any native writes.
+    void advance(int count,long deadline){
+        if(count<1||source==null)throw new IllegalStateException("Invalid keep scan");
+        if(ready())return;
+        long start=System.nanoTime();
+        int end=indexed+Math.min(count,source.size()-indexed);
+        for(int i=0;indexed<end;i++){
+            if(i!=0&&(i&255)==0 && System.nanoTime()-deadline>=0)break;
+            var info=source.get(indexed++);
+            var pos=info.pos().rotate(rotation);
+            long key=ChunkPos.asLong((pos.getX()+base.getX())>>4,(pos.getZ()+base.getZ())>>4);
+            if(info.nbt()!=null){
+                var payload=payloads.get(info.pos());
+                if(payload!=null){
+                    if(!inspected.add(info.pos()))throw new IllegalStateException("Duplicate keep trap");
+                    info=new StructureBlockInfo(info.pos(),info.state(),limit(info.nbt(),payload,tier));
+                }else if(SENSOR.equals(info.pos())){
+                    var fixed=sensor(info.nbt());
+                    if(fixed!=info.nbt()){
+                        repaired++;
+                        info=new StructureBlockInfo(info.pos(),info.state(),fixed);
+                    }
+                }
+            }
+            var part=buckets.get(key);
+            if(part==null){part=new ArrayList<>(1024);buckets.put(key,part);}
+            part.add(info);
+        }
+        long duration=System.nanoTime()-start;
+        nanos+=duration;peak=Math.max(peak,duration);batches++;
+    }
     private final Set<Long> consumed=new HashSet<>();
     private BlockPos base;
     private Rotation rotation;
@@ -53,19 +114,7 @@ public final class KayraSlices {
         return area.kayraSlices.take(origin,settings.getRotation(),blocks,ChunkPos.asLong(clip.minX()>>4,clip.minZ()>>4));
     }
     List<StructureBlockInfo> take(BlockPos origin,Rotation turn,List<StructureBlockInfo> blocks,long chunk){
-        if(base==null){
-            base=origin.immutable();rotation=turn;
-            for(var info:blocks){
-                var pos=info.pos().rotate(turn);
-                long key=ChunkPos.asLong((pos.getX()+base.getX())>>4,(pos.getZ()+base.getZ())>>4);
-                var payload=info.nbt()==null?null:payloads.get(info.pos());
-                if(payload!=null){
-                    if(!inspected.add(info.pos()))throw new IllegalStateException("Duplicate keep trap");
-                    info=new StructureBlockInfo(info.pos(),info.state(),limit(info.nbt(),payload,tier));
-                }
-                buckets.computeIfAbsent(key,k->new ArrayList<>()).add(info);
-            }
-        }
+        if(!ready()||source!=blocks)throw new IllegalStateException("Unprepared or replaced keep palette");
         if(!origin.equals(base)||rotation!=turn||!consumed.add(chunk))
             throw new IllegalStateException("Unexpected repeat or relocated keep slice");
         var part=buckets.remove(chunk);

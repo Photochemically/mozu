@@ -69,6 +69,14 @@ class TransitHooksTest {
         ordered(calls("content/wda/CrateAccess","unpack"),"marker","pending","requireAccess","unpackLootTable");
         ordered(calls("content/wda/TechSupplyPilot","requireAccess"),"releaseSession","require");
     }
+    @Test void keepReadPrecedesReservationAndCannotAllocateOnWorkerOrStop() throws Exception {
+        String queue="content/wda/WdaBuildQueue";
+        ordered(calls(queue,"enqueue"),"validateBeforeAllocation","preparationStarted","write","validate","bodyTemplates","submit","put");
+        ordered(calls(queue,"tick"),"isDone","remove","join","getResourceManager","validateBeforeAllocation","planAndReserve");
+        ordered(calls(queue,"planAndReserve"),"isSameThread","phase","prepare","reserve","addAddon","relocateTo","reserve","write");
+        ordered(calls(queue,"stopping"),"remove","cancel","abortWarm");
+        ordered(calls(queue,"abortWarm"),"fail","completeExceptionally","finishReport");
+    }
     @Test void closureCheckpointsBeforeFirstEditAndVerifiesAfterEachWrite() throws Exception {
         ordered(calls("portal/PortalVisitEvents","removeLoadedEntrance"),
                 "inspect","retirement","write","setEntranceBlock","inspect","retirement","getDestination","portalId",

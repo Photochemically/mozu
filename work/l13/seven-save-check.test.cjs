@@ -1,5 +1,26 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{compare}=require('./seven-save-check.cjs');
+test('quarantined never-arrived visitor retains the draw without excusing other pending routes',()=>{
+  const {classifyTravel}=require('./seven-save-check.cjs');
+  const player=[0,0,0,1],door=[0,0,0,2],site={Dimension:'minecraft:overworld',X:1,Y:2,Z:3};
+  const p={Id:door,Phase:'FAILED',Kind:'EXPLORATION',HasArrived:0,Entrance:site,Exits:[],
+    Participants:[{Player:player,State:'DISCONNECTED'}],ReturnAnchors:[{Player:player,Site:site}],
+    Destination:{Dimension:'dimdoors:dungeon_pockets',Bounds:[0,0,0,16,16,16],Arrival:{...site,Dimension:'dimdoors:dungeon_pockets'}}};
+  const op={Id:[0,0,0,3],Portal:door,Player:player,State:'PREPARED',Outcome:'DESTINATION',
+    Route:'EXPLORATION_ENTER',Anchor:site,Source:site};
+  const data={Schema:7,Travel:[op],Portals:[p]};
+  const json=JSON.stringify(data);
+  assert.deepEqual(classifyTravel(data),{heldBeforeArrival:1,otherPending:0,landed:0});
+  assert.equal(JSON.stringify(data),json);
+  for(const change of [t=>t.Portals[0].HasArrived=1,t=>t.Portals[0].Participants[0].State='ACTIVE',
+      t=>t.Travel[0].Landing=p.Destination.Arrival,t=>t.Travel[0].Outcome='LIMBO',
+      t=>t.Portals[0].Phase='READY',t=>t.Travel[0].Source.X=0,t=>t.Portals[0].Participants=[]]){
+    const copy=JSON.parse(json);change(copy);
+    assert.equal(classifyTravel(copy).otherPending,1);
+  }
+  op.State='LANDED';op.Landing=p.Destination.Arrival;
+  assert.deepEqual(classifyTravel(data),{heldBeforeArrival:0,otherPending:1,landed:1});
+});
 function sample(){
   const id='00000000-0000-0000-0000-ffffffffffff',key=[0,0,65535,-1],name='dungeons_arise:keep_kayra';
   const dimension='dimdoors:dungeon_pockets',bounds=[-1,0,0,10,511,25],seed='8922345678910001111';

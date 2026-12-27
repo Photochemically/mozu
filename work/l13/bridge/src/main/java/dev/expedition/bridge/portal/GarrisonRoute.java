@@ -19,7 +19,15 @@ final class GarrisonRoute {
     static boolean candidate(BlockPos from,BlockPos to){
         // Allow for normalization of either endpoint on a bottom slab.
         int dy=Math.abs(from.getY()-to.getY());
-        return dy>=1&&dy<=11&&from.distSqr(to)<=MAX_HORIZONTAL*MAX_HORIZONTAL+121;
+        long dx=(long)from.getX()-to.getX(),dz=(long)from.getZ()-to.getZ();
+        return dy>=1&&dy<=11&&dx*dx+dz*dz<=MAX_HORIZONTAL*MAX_HORIZONTAL;
+    }
+    // A one-block difference on the landing may normalize back to the same floor.
+    // Only ambiguous heights need block probes. Never spend a shared ticket on those.
+    static boolean surveyedCandidate(BlockPos from,BlockPos to,Terrain terrain){
+        if(!candidate(from,to))return false;
+        int dy=Math.abs(from.getY()-to.getY());
+        return dy>=3&&dy<=9 || inRange(node(terrain,from),node(terrain,to));
     }
     enum Cell { CLEAR, FLOOR, HALF, BLOCKED }
     interface Terrain { Cell at(BlockPos p); }

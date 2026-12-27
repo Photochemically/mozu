@@ -124,6 +124,23 @@ function compare(p,accounts,reports,dir){
   }
   return {...detail,signed:account.Sites.length,final:used.length,stock36:stock,goods36:goods,gems,remaining36:loot.remaining36};
 }
+// A failed entrance can retain the destination draw for an administrator-approved
+// retry. Keep the receipt pending; even an exact match is not proof of safe release.
+function classifyTravel(ledger,trips=transit(ledger)){
+  const pending=trips.prepared+trips.landed;
+  const summary={heldBeforeArrival:0,otherPending:pending,landed:trips.landed};
+  if(trips.issues.length)return summary;
+  const owners=new Map(ledger.Portals.map(p=>[uuid(p.Id),p]));
+  for(const op of ledger.Travel){
+    if(op.Route!=='EXPLORATION_ENTER'||op.State!=='PREPARED'||op.Outcome!=='DESTINATION'||op.Landing)continue;
+    const p=owners.get(uuid(op.Portal));
+    if(p?.Phase!=='FAILED'||p.Kind!=='EXPLORATION'||p.HasArrived!==0||!p.Destination)continue;
+    const visitor=p.Participants.find(v=>uuid(v.Player)===uuid(op.Player));
+    if(visitor?.State!=='ENTERING'&&visitor?.State!=='DISCONNECTED')continue;
+    summary.heldBeforeArrival++;summary.otherPending--;
+  }
+  return summary;
+}
 function review(dir,storage=false){
   const data=name=>readNbt(fs.readFileSync(path.join(dir,name))).data;
   const ledger=data('data/expedition_bridge.dat'),{Portals}=ledger;
@@ -136,7 +153,7 @@ function review(dir,storage=false){
   const missing=[...targets].filter(t=>!rows.some(row=>row.target===t));
   const signed=new Set(Portals.map(p=>uuid(p.Id)));
   if(Accounts.some(a=>targets.has(a.Target)&&!signed.has(uuid(a.Portal))))issues.push('orphan_budget');
-  return {runtimeAcceptancePassed:false,missing,rows,issues,pendingTravel:trips.prepared+trips.landed};
+  return {runtimeAcceptancePassed:false,missing,rows,issues,pendingTravel:trips.prepared+trips.landed,travelBreakdown:classifyTravel(ledger,trips)};
 }
 if(require.main===module){
   const args=process.argv.slice(2),storage=args[0]==='--storage';
@@ -147,4 +164,4 @@ if(require.main===module){
   if(result.issues.length)process.exitCode=1;
   else if(result.pendingTravel||result.missing.length||result.rows.some(r=>r.pending.length))process.exitCode=2;
 }
-module.exports={compare,review};
+module.exports={compare,review,classifyTravel};

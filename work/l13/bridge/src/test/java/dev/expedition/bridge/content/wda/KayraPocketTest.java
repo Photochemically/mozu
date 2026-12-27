@@ -41,6 +41,19 @@ class KayraPocketTest {
         }
         return out;
     }
+    @Test void obsoleteVibrationIsRemovedOnlyFromTheCopy(){
+        var old=new CompoundTag();old.putString("id","minecraft:sculk_sensor");old.putInt("last_vibration_frequency",1);
+        var listener=new CompoundTag();var source=new CompoundTag();
+        source.putString("type","minecraft:block");source.putIntArray("pos",new int[]{-242,-20,603});
+        listener.put("source",source);listener.putInt("range",8);listener.putInt("event_delay",0);
+        old.put("listener",listener);
+        var copy=KayraSlices.sensor(old);
+        assertFalse(copy.contains("listener"));assertTrue(old.contains("listener"));
+        assertEquals(1,copy.getInt("last_vibration_frequency"));
+        listener.put("selector",new CompoundTag());assertSame(old,KayraSlices.sensor(old));
+        listener.remove("selector");source.putIntArray("pos",new int[]{-241,-20,603});
+        assertSame(old,KayraSlices.sensor(old));
+    }
     @Test void allFramesAndVariationsMoveWithTheNativeStart(){
         var covered=new HashSet<String>();
         for(var r:Rotation.values())for(int i=0;i<9;i++){
@@ -104,9 +117,24 @@ class KayraPocketTest {
                 long key=ChunkPos.asLong(Math.floorDiv(p.getX(),16),Math.floorDiv(p.getZ(),16));
                 expected.computeIfAbsent(key,k->new ArrayList<>()).add(info);
             }
-            expected.forEach((key,v)->assertEquals(v,slices.take(ORIGIN,turn,all,key)));
-            assertThrows(IllegalStateException.class,()->slices.take(ORIGIN,turn,all,expected.firstKey()));
-            assertThrows(IllegalStateException.class,slices::verify);
+            var source=Collections.nCopies(KayraSlices.SIZE,all.get(0));
+            assertThrows(IllegalStateException.class,()->slices.bind(ORIGIN,turn,all));
+            var padded=new AbstractList<StructureBlockInfo>(){
+                public int size(){return source.size();}
+                public StructureBlockInfo get(int index){return index<all.size()?all.get(index):source.get(index);}
+            };
+            slices.bind(ORIGIN,turn,padded);
+            slices.advance(4096,System.nanoTime()-1);
+            assertFalse(slices.ready());
+            long first=expected.firstKey();
+            assertThrows(IllegalStateException.class,()->slices.take(ORIGIN,turn,padded,first));
+            while(!slices.ready())slices.advance(4096,System.nanoTime()+1000000000L);
+            assertThrows(IllegalStateException.class,()->slices.take(ORIGIN,turn,source,first));
+            var rest=expected.get(ChunkPos.asLong(ORIGIN.getX()>>4,ORIGIN.getZ()>>4));
+            rest.addAll(Collections.nCopies(source.size()-all.size(),all.get(0)));
+            expected.forEach((key,v)->assertEquals(v,slices.take(ORIGIN,turn,padded,key)));
+            assertThrows(IllegalStateException.class,()->slices.take(ORIGIN,turn,padded,expected.firstKey()));
+            assertEquals(expected.size(),slices.verify());
         }
     }
     @Test void payloadCopiesNeverChangeTheSharedTemplate(){

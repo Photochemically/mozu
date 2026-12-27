@@ -53,6 +53,10 @@
 
 **关服检查仍为待补**。末份全量快照含 9 扇 READY 门，均已安全退出，另有 1 扇旧失败鸟舍。七图检查器不含荆棘塔，覆盖 8 个 READY 实例的实物，未解析箱位为 0，issues 与 missing 为空。工具返回 2。旧失败鸟舍 ec17510d 的同一笔 PREPARED 进入行程已见于本轮前的导出，未自动释放。旧凯拉缺最终击败、旧凯拉与三船缺配对读档，新凯拉和新鸟舍尚未首开。未用 B3 或新门的证据补旧门。
 
+### 旧鸟舍行程复核
+
+只读复核旧门，分配后第 60 个区块中断，已有目的地，无到达标记、无实际落点，来访者为 DISCONNECTED。进入行程 PREPARED 已锁定 DESTINATION，既未证实玩家落入该空间，也不能作为废弃预留释放。新检查器在行程账本一致时将这种失败门的进入记录计入 travelBreakdown.heldBeforeArrival。本档为 1，otherPending 为 0，landed 为 0（后者包含在 otherPending 中）。pendingTravel 仍为 1，仍返回 2。保留原门、预留和行程，禁止据此直接删档、清账或重抽。后续恢复只在独立副本按[失败门流程](FAILED_GATE_RECOVERY.md)核对。
+
 <a id="recheck"></a>
 ## 下轮低频复查
 
