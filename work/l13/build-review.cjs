@@ -184,10 +184,84 @@ function collisions(portals) {
   return [...problems]
 }
 
+// Cross-check the per-player journal against the save itself. Never infer a successful
+// journey from a prepared draw, or equate several historical visitors with concurrent use.
+function transit(data) {
+  requireFact(data.Schema===7 && Array.isArray(data.Travel) && Array.isArray(data.Portals),'unsupported_travel_ledger')
+  const portals=new Map(),issues=new Set(),ids=new Set(),routes=new Set(),landed=new Set()
+  const sources=new Set(['minecraft:overworld','minecraft:the_nether','minecraft:the_end'])
+  const coord=p=>p && typeof p.Dimension==='string' && [p.X,p.Y,p.Z].every(n=>(n|0)===n)
+  const same=(a,b)=>coord(a)&&coord(b)&&equal(position(a),position(b))
+  const within=(d,p)=>coord(p)&&d && d.Dimension==='dimdoors:dungeon_pockets' && d.Dimension===p.Dimension &&
+    box(d.Bounds) && inside(d.Bounds,[p.X,p.Y,p.Z])
+  const totals={participants:0,anchors:0,sharedRecords:0,prepared:0,heldFailedEntries:0,landed:0,foreignRoutes:0}
+  for(const p of data.Portals){
+    const id=uuid(p.Id),anchors=new Map(),visitors=new Set(),exits=new Set()
+    if(portals.has(id))issues.add('duplicate_record')
+    if(!coord(p.Entrance)||!sources.has(p.Entrance.Dimension))issues.add('entrance_dimension')
+    if(p.Destination&&!within(p.Destination,p.Destination.Arrival))issues.add('arrival_outside_pocket')
+    for(const e of p.Exits){
+      if(!within(p.Destination,e))issues.add('exit_outside_pocket')
+      else exits.add(JSON.stringify(position(e)))
+    }
+    for(const a of p.ReturnAnchors){
+      const who=uuid(a.Player)
+      if(anchors.has(who))issues.add('duplicate_anchor')
+      if(!coord(a.Site)||!sources.has(a.Site.Dimension))issues.add('anchor_dimension')
+      anchors.set(who,a.Site)
+    }
+    for(const v of p.Participants){
+      const who=uuid(v.Player)
+      if(visitors.has(who))issues.add('duplicate_participant')
+      if(!anchors.has(who))issues.add('missing_personal_anchor')
+      visitors.add(who)
+    }
+    totals.participants+=visitors.size
+    totals.anchors+=anchors.size
+    totals.sharedRecords+=Number(visitors.size>1)
+    portals.set(id,{p,anchors,exits})
+  }
+  for(const op of data.Travel){
+    const who=uuid(op.Player),portal=uuid(op.Portal),id=uuid(op.Id),key=[who,portal,op.Route].join('/')
+    if(ids.has(id))issues.add('duplicate_receipt')
+    if(routes.has(key))issues.add('duplicate_route')
+    ids.add(id);routes.add(key)
+    if(op.State==='LANDED'){
+      totals.landed++
+      if(landed.has(who))issues.add('multiple_arrivals')
+      landed.add(who)
+      if(!op.Landing)issues.add('missing_arrival')
+    }else if(op.State==='PREPARED')totals.prepared++
+    else issues.add('unknown_receipt_state')
+    const owner=portals.get(portal)
+    if(!owner){issues.add('orphan_receipt');continue}
+    if(['LIVING_ENTER','LIVING_EXIT'].includes(op.Route)){
+      totals.foreignRoutes++
+      if(op.Outcome!=='DESTINATION')issues.add('invalid_diversion')
+      continue
+    }
+    const {p,anchors,exits}=owner
+    const entering=op.Route===p.Kind+'_ENTER'
+    if(!['EXPLORATION','GOLD','UNSTABLE'].includes(p.Kind)||(!entering&&op.Route!==p.Kind+'_EXIT'))
+      issues.add('wrong_portal_route')
+    if(!same(anchors.get(who),op.Anchor))issues.add('wrong_personal_anchor')
+    if(entering){
+      if(!same(op.Source,p.Entrance)||!same(op.Anchor,p.Entrance))issues.add('wrong_door')
+      if(p.Phase==='FAILED'&&op.State==='PREPARED'&&!op.Landing)totals.heldFailedEntries++
+    }else if(!coord(op.Source)||!exits.has(JSON.stringify(position(op.Source))))issues.add('unregistered_exit')
+    const limbo=op.Outcome==='LIMBO'
+    if(limbo?p.Kind==='GOLD':op.Outcome!=='DESTINATION')issues.add('invalid_diversion')
+    if(op.Landing && (!coord(op.Landing) || !(limbo?op.Landing.Dimension==='dimdoors:limbo':
+        entering?within(p.Destination,op.Landing):op.Landing.Dimension===op.Anchor?.Dimension)))issues.add('wrong_arrival')
+  }
+  return {...totals,issues:[...issues].sort()}
+}
+
 function review(dir) {
   const data=path.join(dir,'data'), folder=path.join(dir,'expedition_reports')
-  const portals=readNbt(fs.readFileSync(path.join(data,'expedition_bridge.dat'))).data.Portals
-  const issues=collisions(portals), builds=[], snapshots=[]
+  const ledger=readNbt(fs.readFileSync(path.join(data,'expedition_bridge.dat'))).data
+  const portals=ledger.Portals, travel=transit(ledger)
+  const issues=[...new Set([...collisions(portals),...travel.issues])], builds=[], snapshots=[]
   let unreadable=0
   for(const file of fs.readdirSync(folder,{withFileTypes:true})){
     if(!file.isFile()||!/^(state|wda-build)-[0-9a-f-]+\.json$/i.test(file.name))continue
@@ -218,7 +292,7 @@ function review(dir) {
   const count=key=>rows.filter(r=>r[key]).length
   const summary={records:rows.length, matched:count('matched'), arrived:count('arrived'),
     departed:count('departed'), observedPair:count('observedPair'), reloadRoutes:count('reloadRoutes'), held:rows.filter(r=>r.phase==='FAILED').length}
-  return {runtimeAcceptancePassed:false,summary,issues,unreadable,unmatched,rows}
+  return {runtimeAcceptancePassed:false,summary,travel,issues,unreadable,unmatched,rows}
 }
 
 if(require.main===module) {
@@ -227,7 +301,7 @@ if(require.main===module) {
     const runs=process.argv.slice(2).map(review)
     console.log(JSON.stringify(runs,null,2))
     process.exitCode=runs.some(r=>r.issues.length||r.unreadable||r.rows.some(x=>x.issues.length)) ? 1 :
-      runs.some(r=>!r.rows.length||r.unmatched||r.rows.some(x=>x.pending.length)) ? 2 : 0
+      runs.some(r=>!r.rows.length||r.unmatched||r.travel.prepared||r.travel.landed||r.rows.some(x=>x.pending.length)) ? 2 : 0
   }catch{console.error('Cannot check selected world. Verify the ledger, manifests and report directory.');process.exitCode=1}
 }
-module.exports={dimensions,verifyBuild,inspect,collisions,review}
+module.exports={dimensions,verifyBuild,inspect,collisions,transit,review}

@@ -16,6 +16,10 @@ import java.util.UUID;
 /** Shared journaled travel. Content generation belongs to FirstVisitService, never to the landing routine. */
 public final class ManagedTransit {
     private ManagedTransit(){}
+    static boolean live(ServerPlayer player) {
+        return player.server.isSameThread() && player.isAlive() && !player.isRemoved() && !player.hasDisconnected()
+                && player.server.getPlayerList().getPlayer(player.getUUID())==player;
+    }
     public static boolean enterGold(ServerPlayer player,PortalRecord portal) throws IOException {
         return enterResolved(player,portal,beginEntry(player,portal));
     }
@@ -31,10 +35,10 @@ public final class ManagedTransit {
     }
     public static boolean enterResolved(ServerPlayer player,PortalRecord portal,TravelOperation op) throws IOException {
         var ledger=ExpeditionSavedData.get(player.server).travel();
-        if(ledger.owned(player.getUUID(),op.id())!=op||!portal.id().equals(op.portal())
+        if(!live(player)||ledger.owned(player.getUUID(),op.id())!=op||!op.belongsTo(portal)
                 ||op.route()!=TravelRoute.of(portal.kind(),true))return false;
         if(op.state()==TravelOperation.State.LANDED)return true;
-        if(ledger.hasLanded(player.getUUID()))return false;
+        if(ledger.hasLanded(player.getUUID()) || ledger.moving(player.getUUID()) || !FirstVisitService.nearEntrance(player,portal))return false;
         if(op.outcome()==TravelOperation.Outcome.LIMBO)return divert(player,portal,op);
         if(portal.phase()!=PortalRecord.Phase.READY || !GoldPortalService.nativeIdentityMatches(player.server,portal))return false;
         var arrival=portal.destination().arrival();var world=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(arrival.dimension())));
@@ -47,6 +51,7 @@ public final class ManagedTransit {
         return perform(player,portal,op,SafeLanding.site(world,landing.get().feet()),landing.get().forward().toYRot(),0);
     }
     public static boolean leave(ServerPlayer player,UUID portalId,Location source) {
+        if(!live(player)||LandingClaim.moving(player.getUUID()))return false;
         var data=ExpeditionSavedData.get(player.server);var portal=data.get(portalId);
         if(portal==null || source==null || !portal.exits().contains(GoldPortalService.site(source))
                 || !GoldPortalService.inside(portal,player) || !GoldPortalService.nativeIdentityMatches(player.server,portal))return false;
@@ -59,6 +64,7 @@ public final class ManagedTransit {
             var anchor=portal.returnAnchor(player.getUUID());if(anchor==null){anchor=portal.entrance();portal.bindReturnAnchor(player.getUUID(),anchor);}
             var op=data.travel().begin(player.getUUID(),portal.id(),TravelRoute.of(portal.kind(),false),GoldPortalService.site(source),anchor,
                     ()->player.server.overworld().getRandom().nextInt(10000));
+            if(!op.belongsTo(portal))return false;
             if(op.state()==TravelOperation.State.LANDED)return true;
             RiftFaceSync.departing(player);
             data.setDirty();PortalCheckpoint.write(player.server,data);
@@ -88,28 +94,53 @@ public final class ManagedTransit {
     }
     private static boolean perform(ServerPlayer player,PortalRecord portal,TravelOperation op,PortalRecord.Site landing,float yaw,float pitch) throws IOException {
         var world=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(landing.dimension())));
-        if(world==null || !SafeLanding.safe(player,world,new BlockPos(landing.x(),landing.y(),landing.z())))return false;
-        var data=ExpeditionSavedData.get(player.server);op.bindLanding(landing);data.setDirty();PortalCheckpoint.write(player.server,data);
-        player.getPersistentData().putUUID(TravelEvents.PLAYER_MARKER,op.id());
-        RiftFaceSync.approaching(player,world,landing);
-        player.stopRiding();player.teleportTo(world,landing.x()+0.5,landing.y(),landing.z()+0.5,yaw,pitch);
-        if(!atLanding(player,op))return false;
-        // Only managed arrivals use the one-tick guard. Native living-space travel keeps its own cooldown.
-        player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;player.setPortalCooldown(1);
-        // Persist actual player position before committing. A restart at the planned landing can reconcile an uncommitted operation.
-        player.server.getPlayerList().saveAll();
-        finish(player,portal,op);PortalCheckpoint.write(player.server,data);return true;
+        if(world==null || !live(player) || !op.belongsTo(portal))return false;
+        var data=ExpeditionSavedData.get(player.server);
+        var ledger=data.travel();
+        if(!ledger.acquire(player.getUUID(),op))return false;
+        try {
+            var feet=new BlockPos(landing.x(),landing.y(),landing.z());
+            if(!SafeLanding.available(player,world,feet)){unavailable(player);return false;}
+            op.bindLanding(landing);
+            if(!op.canConfirm(portal))throw new IllegalStateException("Landing is outside the owned trip");
+            data.setDirty();PortalCheckpoint.write(player.server,data);
+            var marker=player.getPersistentData();
+            try(var claim=SafeLanding.claim(player,world,feet)) {
+                if(claim==null)return false;
+                marker.putUUID(TravelEvents.PLAYER_MARKER,op.id());
+                RiftFaceSync.approaching(player,world,landing);
+                player.stopRiding();
+                // Dismount callbacks can change the destination or the connected player.
+                if(!live(player) || data.get(portal.id())!=portal || !op.canConfirm(portal)
+                        || !(op.route().entering()?FirstVisitService.nearEntrance(player,portal):GoldPortalService.inside(portal,player))
+                        || !SafeLanding.available(player,world,feet))return false;
+                player.teleportTo(world,landing.x()+0.5,landing.y(),landing.z()+0.5,yaw,pitch);
+            } finally {
+                // A cancelled move must not later commit when the visitor walks into the intended block.
+                if(!atLanding(player,op) && marker.hasUUID(TravelEvents.PLAYER_MARKER)
+                        && op.id().equals(marker.getUUID(TravelEvents.PLAYER_MARKER)))marker.remove(TravelEvents.PLAYER_MARKER);
+            }
+            if(!live(player)||!atLanding(player,op))return false;
+            player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;player.setPortalCooldown(1);
+            // Persist the player's actual position before committing the receipt.
+            player.server.getPlayerList().saveAll();
+            finish(player,portal,op);PortalCheckpoint.write(player.server,data);return true;
+        } finally {ledger.release(op);}
     }
     public static boolean atLanding(ServerPlayer player,TravelOperation op) {
         var p=op.landing();return p!=null && player.level().dimension().location().toString().equals(p.dimension())
-                && Math.abs(player.getX()-(p.x()+0.5))<1 && Math.abs(player.getY()-p.y())<1 && Math.abs(player.getZ()-(p.z()+0.5))<1;
+                && player.blockPosition().equals(new BlockPos(p.x(),p.y(),p.z()));
     }
     public static void finish(ServerPlayer player,PortalRecord portal,TravelOperation op) {
-        if(!player.getUUID().equals(op.player())||!portal.id().equals(op.portal())||op.route().living()
-                ||op.route()!=TravelRoute.of(portal.kind(),op.route().entering())||!atLanding(player,op))
+        var data=ExpeditionSavedData.get(player.server);
+        if(!live(player) || data.get(portal.id())!=portal || data.travel().owned(player.getUUID(),op.id())!=op
+                || !op.canConfirm(portal) || !atLanding(player,op)
+                || (op.outcome()!=TravelOperation.Outcome.LIMBO || !op.route().entering())
+                    && !GoldPortalService.nativeIdentityMatches(player.server,portal))
             throw new IllegalStateException("Cannot commit unrelated transit or unobserved arrival");
         if(op.state()==TravelOperation.State.LANDED)return;
-        portal.bindReturnAnchor(player.getUUID(),op.anchor());portal.livingVisit(player.getUUID(),false);
+        if(data.travel().hasLanded(player.getUUID()))throw new TravelLedger.ArrivalNotClearedException();
+        portal.livingVisit(player.getUUID(),false);
         if(op.outcome()==TravelOperation.Outcome.LIMBO)portal.visits().entered(player.getUUID());
         else if(op.route().entering()){
             portal.entered(player.getUUID());

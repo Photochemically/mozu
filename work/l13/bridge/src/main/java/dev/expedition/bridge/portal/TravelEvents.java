@@ -17,15 +17,17 @@ public final class TravelEvents {
         if(event.phase!=TickEvent.Phase.END)return;
         var server=event.getServer();var data=ExpeditionSavedData.get(server);
         for(var player:server.getPlayerList().getPlayers()) {
-            if(!player.isAlive())continue;
+            if(!ManagedTransit.live(player))continue;
             // Pending operations from other failed doors remain journaled; they never reroll or block unrelated doors.
             var marker=player.getPersistentData();
             if(marker.hasUUID(PLAYER_MARKER)){
                 var op=data.travel().owned(player.getUUID(),marker.getUUID(PLAYER_MARKER));
-                if(op==null)marker.remove(PLAYER_MARKER);
-                else if(op.state()==TravelOperation.State.PREPARED&&!op.route().living()&&ManagedTransit.atLanding(player,op)){
+                if(op==null || op.state()!=TravelOperation.State.PREPARED || op.route().living()
+                        || !ManagedTransit.atLanding(player,op))marker.remove(PLAYER_MARKER);
+                else {
                     var portal=data.get(op.portal());
-                    if(portal!=null)try { ManagedTransit.finish(player,portal,op);PortalCheckpoint.write(server,data); }
+                    if(!op.canConfirm(portal))marker.remove(PLAYER_MARKER);
+                    else try { ManagedTransit.finish(player,portal,op);PortalCheckpoint.write(server,data); }
                     catch(Exception failure){ExpeditionBridge.LOGGER.error("Cannot reconcile transit {}",op.id(),failure);}
                 }
             }

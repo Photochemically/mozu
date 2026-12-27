@@ -86,6 +86,65 @@ class FormalTierBaselineTest {
         return ids;
     }
 
+    private DungeonCatalog releaseCatalog() throws Exception {
+        var base=load();
+        try(var reader=new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream(
+                "/data/expedition_bridge/expedition_dungeons/settings.json")),StandardCharsets.UTF_8)){
+            return new DungeonCatalog(true,base.entries().values(),base.unstable(),InstanceRespawnRoster.defaults(),
+                    dev.expedition.bridge.content.ExclusivePools.read(JsonParser.parseReader(reader).getAsJsonObject()),
+                    FieldEditionTest.MECHANICS,ExternalSiteBatch.VERSION_11,FieldEdition.VERSION);
+        }
+    }
+
+    @Test void fullCatalogPersistsAllFiveTiersAndSpecialRoomBudgets() throws Exception {
+        var pool=releaseCatalog();
+        var stock=new HashSet<String>();
+        int choices=0;
+        for(var spec:pool.entries()){
+            int previous=0;
+            for(int tier=1;tier<=5;tier++){
+                var choice=DungeonCatalog.Choice.fresh(tier,spec,FieldEdition.supports(spec)?FieldEdition.VERSION:"",pool.mechanics());
+                var portal=new PortalRecord(UUID.randomUUID(),PortalKind.EXPLORATION,tier,
+                        new PortalRecord.Site(SourceDimensions.OVERWORLD,11,70,-45),Long.MAX_VALUE-choices);
+                portal.selectContent(choice);
+                var restored=dev.expedition.bridge.storage.PortalNbt.read(dev.expedition.bridge.storage.PortalNbt.write(portal));
+                assertEquals(choice.content(),restored.selection().content(),spec.target());
+                assertEquals(choice.tier(),restored.effectiveTier());
+                assertEquals(choice.encounter(),restored.selection().encounter(),spec.target());
+                assertEquals(choice.dense(),restored.selection().dense());
+                assertEquals(choice.field(),restored.selection().field());
+                if(ReleaseSites.needsStock(spec.target())){
+                    stock.add(spec.target());
+                    int units=TierCatalog.units(spec.target(),tier,1);
+                    assertTrue(units>previous,spec.target());
+                    previous=units;
+                }
+                choices++;
+            }
+        }
+        assertEquals(255,choices);assertEquals(7,stock.size());
+    }
+
+    @Test void everyOriginalAndEachSpecialAccountIsRequiredBeforeFullActivation() throws Exception {
+        var pool=releaseCatalog();
+        var starts=new HashSet<String>();
+        ReleaseSites.validate(pool,true,0,512,512,starts::add,TierCatalog::supports);
+        assertEquals(74,starts.size());
+        assertTrue(starts.contains("born_in_chaos_v1:farm"));
+        for(String missing:starts)
+            assertThrows(IllegalStateException.class,()->ReleaseSites.validate(pool,true,0,512,512,
+                    id->!missing.equals(id),TierCatalog::supports),missing);
+        for(var entry:pool.entries())if(ReleaseSites.needsStock(entry.target()))
+            assertThrows(IllegalStateException.class,()->ReleaseSites.validate(pool,true,0,512,512,
+                    starts::contains,id->!id.equals(entry.target())));
+        assertThrows(IllegalStateException.class,()->ReleaseSites.validate(pool,false,0,512,512,starts::contains,TierCatalog::supports));
+        for(int[] shape:List.of(new int[]{-64,512,512},new int[]{0,256,256},new int[]{0,512,256}))
+            assertThrows(IllegalStateException.class,()->ReleaseSites.validate(pool,true,shape[0],shape[1],shape[2],
+                    starts::contains,TierCatalog::supports));
+        assertThrows(IllegalStateException.class,()->ReleaseSites.validate(DungeonCatalog.disabled(),true,0,512,512,
+                starts::contains,TierCatalog::supports));
+    }
+
     @Test void elevenCoversTheRealStartsAndRetainsOnlyTheIntendedFarm() throws Exception {
         var bic=System.getenv("MOZU_BIC_JAR");
         var apo=System.getenv("MOZU_APO_JAR");
@@ -118,6 +177,15 @@ class FormalTierBaselineTest {
             assertNotNull(route,id);groups.add(route);
             assertEquals(1,pool.entries().stream().filter(s->s.target().equals(route.destination.target())).count());
         }
+        var registered=new HashSet<>(wda);registered.addAll(all);
+        assertEquals(72,registered.size());
+        try(var jar=new java.util.jar.JarFile("libs/DungeonsArise-1.20.x-2.1.58-release.jar")){
+            for(String name:List.of("small_prairie_house","giant_mushroom")){
+                assertNotNull(jar.getEntry("data/dungeons_arise/worldgen/structure/"+name+".json"));
+                assertTrue(registered.add("dungeons_arise:"+name));
+            }
+        }
+        ReleaseSites.validate(releaseCatalog(),true,0,512,512,registered::contains,TierCatalog::supports);
         assertEquals(19,graves);
         assertEquals(EnumSet.allOf(TowerRoutes.class),groups);
         try(var jar=new java.util.jar.JarFile(ie)){

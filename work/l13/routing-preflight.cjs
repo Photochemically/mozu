@@ -70,11 +70,70 @@ function sourceIndex(jars){
   ensure(wda?.size===37&&bic?.size===31&&apo?.size===4&&houses.size===25,'source_count');
   const graves=[...bic].filter(x=>x.startsWith('born_in_chaos_v1:grave')).length;
   ensure(graves===19&&bic.has('born_in_chaos_v1:farm')&&bic.has('born_in_chaos_v1:infernal_pumpkin'),'field_partition');
+  ensure(equal([...wda,...bic,...apo].sort(),require('./routing-sources.json')),'changed_start_roster');
+  ensure(extraWda.every(k=>!wda.has('dungeons_arise:'+k)&&owned.has('data/dungeons_arise/worldgen/structure/'+k+'.json')),
+    'missing_pocket_only_definition');
   return {wda,bic,apo,graves,houses};
 }
 function origins(jars){
   const {wda,bic,apo,graves,houses}=sourceIndex(jars);
   return {wda:wda.size,bic:bic.size,apotheosis:apo.size,graves,careerHouses:houses.size,farmRetained:true};
+}
+const extraWda=['giant_mushroom','small_prairie_house'];
+const manifests=['fleet-v4','foundry-v6','mining-v7','aviary-v8','sky-v9','kayra-v10'].map(x=>x+'.json');
+const reviewed=k=>k.startsWith('data/')||k.startsWith('b4/')||manifests.includes(k)||k==='field-v1.tsv'||k==='pack.mcmeta';
+function resources(build){
+  const actual=build.names.filter(k=>!k.endsWith('/')&&reviewed(k));
+  const expected=files(base).filter(([k])=>reviewed(k));
+  ensure(actual.length===expected.length&&new Set(actual).size===expected.length,'package_resource_set');
+  const included=new Set(actual);
+  for(const [key,file] of expected)
+    ensure(included.has(key)&&fs.readFileSync(file).equals(build.read(key)),'package_resource_drift');
+  return expected.length;
+}
+// Validate binding to the original archives, not just references in the candidate.
+function specialSites(build,jars){
+  const pins=new Map(),owners=new Map(),starts=new Set(require('./routing-sources.json'));
+  function expect(key,hash){
+    ensure(/^[a-f0-9]{64}$/.test(hash)&&(!pins.has(key)||pins.get(key)===hash),'ambiguous_site_pin');
+    pins.set(key,hash);
+  }
+  for(const name of manifests){
+    const data=json(build.read(name));
+    const groups=name==='sky-v9.json'?['rider','conqueror','challenger'].map(k=>data[k]):[data];
+    for(const group of groups)for(const [id,hash] of Object.entries(group.pins)){
+      ensure(id.startsWith('dungeons_arise:'),'bad_special_namespace');
+      expect('data/'+id.replace(':','/'),hash);
+    }
+  }
+  const structures=pins.size;
+  ensure(structures===213,'missing_site_pins');
+  const fields=new Set(),jobs=new Set(),graves=new Set();
+  for(const line of build.read('field-v1.tsv').toString('utf8').trim().split(/\r?\n/)){
+    const parts=line.split('\t'),[id,template,,,,,hash,tier]=parts;
+    ensure(parts.length===9&&!fields.has(id),'field_template');
+    fields.add(id);
+    const house=tier==='0';
+    if(house){
+      ensure(/^(desert|plains|savanna|snowy|taiga)_(electrician|engineer|gunsmith|machinist|outfitter)$/.test(id)
+        &&template==='village/houses/'+id,'invalid_house');
+      jobs.add(id);
+    }else{
+      ensure(id.startsWith('grave')&&starts.has('born_in_chaos_v1:'+id),'invalid_grave');
+      graves.add(id);
+    }
+    expect('data/'+(house?'immersiveengineering':'born_in_chaos_v1')+'/structures/'+template+'.nbt',hash);
+  }
+  ensure(jobs.size===25&&graves.size===19&&pins.size===257,'field_pin_count');
+  for(const jar of jars)for(const name of jar.names)if(pins.has(name)){
+    ensure(!owners.has(name),'duplicate_site_origin');
+    owners.set(name,jar);
+  }
+  for(const [name,hash] of pins){
+    ensure(owners.has(name),'missing_site_origin');
+    ensure(crypto.createHash('sha256').update(owners.get(name).read(name)).digest('hex')===hash,'changed_site_origin');
+  }
+  return {structures,fields:fields.size,checked:pins.size};
 }
 function inspectCandidate(z){
   const mix=json(z.read('expedition_bridge.mixins.json'));
@@ -84,7 +143,11 @@ function inspectCandidate(z){
     ensure(mix.mixins.includes(hook+'Mixin'),'required_mixin_missing');
   for(const hook of [...mix.mixins,...mix.client])ensure(names.has(prefix+hook+'.class'),'mixin_class_missing');
   const pkg='dev/expedition/bridge/';
-  for(const name of ['portal/PumpkinRecovery','portal/PumpkinSummons','portal/PumpkinFollowers','worldgen/TowerRouting',
+  for(const name of ['domain/ReleaseSites','portal/FirstVisitWaiters','portal/ManagedTransit',
+      'portal/LandingClaim','portal/LivingReturnFallback','portal/SafeLanding','domain/TravelOperation','domain/TravelLedger',
+      'content/wda/TechSupplyPilot','content/wda/CrateAccess','content/wda/WdaBuildQueue','content/wda/TowerPreflight',
+      'content/wda/KayraLayout','content/wda/SkyLayout','content/wda/AviaryLayout','content/wda/MiningLayout','content/wda/FoundryLayout',
+      'portal/PumpkinRecovery','portal/PumpkinSummons','portal/PumpkinFollowers','worldgen/TowerRouting',
       'domain/ExternalSiteBatch','diagnostics/StateAuditCommands','worldgen/RoutingPair','worldgen/RoutingAudit',
       'content/wda/FieldInspection','domain/FieldTrace','storage/FieldTraceNbt','worldgen/VillageHousing',
       'content/wda/ResidentInspection','content/wda/ResidentPlacement','domain/ResidentTrace','storage/ResidentTraceNbt',
@@ -96,15 +159,102 @@ function inspectCandidate(z){
   const defaults=json(z.read(settings));
   ensure(defaults.enabled===false&&defaults.external_site_batch===undefined&&!defaults.field_edition,'unsafe_defaults');
   ensure(![tiers,type,dimension].some(x=>names.has(x)),'test_data_bundled');
-  return {defaults,baseMaps:data.length-2,mixins:mix.mixins.length+mix.client.length};
+  ensure(z.read(pkg+'worldgen/TowerRouting.class').includes('domain/ReleaseSites')
+    &&z.read(pkg+'content/wda/TechSupplyPilot.class').includes('releaseSession'),'missing_release_path');
+  for(const owner of ['ManagedTransit','LivingReturnFallback']){
+    const body=z.read(pkg+'portal/'+owner+'.class');
+    ensure(body.includes('portal/LandingClaim')&&body.includes('available'),'missing_landing_guard');
+  }
+  return {defaults,reviewedResources:resources(z),baseMaps:data.length-2,mixins:mix.mixins.length+mix.client.length};
 }
 function folder(dir){
   const entries=new Map(files(dir));
   return {names:[...entries.keys()],read:k=>fs.readFileSync(entries.get(k))};
 }
+// Check the actual saved dimension, independently of the overlays currently on disk.
+// The 1.20.1 dimension codec drops unused seed=0 fields in both blank and fixed generators.
+function savedWorld(data){
+  const risks=[],gen=data.WorldGenSettings;
+  if(data.Version?.Id!==3465||data.Version?.Name!=='1.20.1'||data.Version?.Snapshot!==0)risks.push('world_version');
+  if(gen?.generate_features!==1)risks.push('structures_disabled');
+  const dims=gen?.dimensions;
+  if(!['overworld','the_nether','the_end'].every(x=>dims?.['minecraft:'+x]))risks.push('missing_source_dimension');
+  const saved=dims?.['dimdoors:dungeon_pockets'];
+  const ref=read(__dirname,'test-packs/tall-exploration',dimension);
+  const actual=saved&&JSON.parse(JSON.stringify(saved));
+  for(const node of [ref.generator,ref.generator.biome_source,actual?.generator,actual?.generator?.biome_source])
+    if(node?.seed===0||node?.seed==='0')delete node.seed;
+  const tall=equal(ref,actual);
+  if(!tall)risks.push('saved_pocket_mismatch');
+  return {savedTallType:tall,structuresEnabled:gen?.generate_features===1,risks};
+}
+function naturalLayout(text){
+  const rows=new Map(),risks=new Set();
+  let inSection=false,seen=false;
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.split('#')[0].trim();
+    if(!line)continue;
+    if(line.startsWith('[')){
+      inSection=line==='[natural_entrances]';
+      if(inSection&&seen)risks.add('duplicate_natural_section');
+      if(inSection)seen=true;
+      continue;
+    }
+    if(!inSection)continue;
+    const match=/^([a-z_]+)\s*=\s*(.+)$/.exec(line);
+    if(!match||rows.has(match[1])){risks.add('ambiguous_natural_config');continue;}
+    rows.set(match[1],match[2]);
+  }
+  function int(key,min,max){
+    const value=rows.get(key);
+    if(!/^\d+$/.test(value)||Number(value)<min||Number(value)>max)risks.add('natural_layout_invalid');
+    return Number(value);
+  }
+  const RegionChunks=int('region_chunks',4,64),MinDistance=int('minimum_distance_blocks',16,256);
+  const MinAttempts=int('min_attempts',1,4),MaxAttempts=int('max_attempts',MinAttempts,4);
+  let weights;
+  try{weights=JSON.parse(rows.get('door_weights'));}catch{}
+  if(!Array.isArray(weights)||weights.length!==7||!weights.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000)
+    ||!weights.some(n=>n>0))risks.add('natural_weights_invalid');
+  else if(weights.some(n=>!n))risks.add('door_type_disabled');
+  return {risks:[...risks],layout:{RegionChunks,MinDistance,MinAttempts,MaxAttempts,Weights:weights}};
+}
+function configRisks(text){return naturalLayout(text).risks;}
+// Placement uses persisted policy, even when the TOML has since changed.
+// Compare the saved cell size once, including the settlement-only one-third transform.
+function ledgerRisks(data,config){
+  const hazards=new Set(),seen=new Set();
+  if(data.Schema!==7||!Array.isArray(data.NaturalPolicies))
+    return {risks:['unsupported_ledger'],policies:null,receipts:null};
+  const travel=require('./build-review.cjs');
+  const trips=travel.transit(data);
+  if(trips.issues.length||travel.collisions(data.Portals).length)hazards.add('ledger_conflict');
+  if(trips.prepared||trips.landed)hazards.add('pending_travel_review');
+  if(data.Portals.some(p=>p.Phase==='FAILED'))hazards.add('isolated_failure');
+  if(data.Portals.some(p=>['PREPARING','RESERVED','GENERATING'].includes(p.Phase)))hazards.add('interrupted_generation');
+  if(data.Portals.some(p=>p.Phase==='CLOSING'))hazards.add('pending_closure');
+  if(data.Portals.some(p=>!['NEW','PREPARING','RESERVED','GENERATING','READY','FAILED','CLOSING','CLOSED'].includes(p.Phase)))
+    hazards.add('unknown_portal_phase');
+  const {layout,risks}=naturalLayout(config);
+  const weights=new Map([['minecraft:overworld',layout.Weights],
+    ['minecraft:the_nether',[150,150,300,250,100,25,25]],['minecraft:the_end',[150,50,250,350,150,25,25]]]);
+  for(const {Dimension:d,Policy:p} of data.NaturalPolicies){
+    if(!weights.has(d)||seen.has(d)||!p){hazards.add('invalid_pinned_dimension');continue;}
+    seen.add(d);
+    const settlement=Object.hasOwn(p,'SettlementLayout');
+    if(settlement&&(d!=='minecraft:overworld'||p.SettlementLayout!==2))hazards.add('invalid_pinned_layout');
+    const chunks=settlement?Math.max(4,Math.floor(layout.RegionChunks/3)):layout.RegionChunks;
+    if(risks.length||p.RegionChunks!==chunks||p.MinDistance!==layout.MinDistance||p.MinAttempts!==layout.MinAttempts
+      ||p.MaxAttempts!==layout.MaxAttempts||!equal(p.Weights,weights.get(d)))hazards.add('pinned_layout_drift');
+  }
+  return {risks:[...hazards],policies:seen.size,receipts:trips.prepared+trips.landed};
+}
 function worldLayers(dir){
   real(dir,true);
-  const list=readNbt(fs.readFileSync(real(path.join(dir,'level.dat')))).Data.DataPacks.Enabled;
+  const data=readNbt(fs.readFileSync(real(path.join(dir,'level.dat')))).Data;
+  const list=data.DataPacks.Enabled;
+  const saved=savedWorld(data);
+  if(data.DataPacks.Disabled?.some(id=>list.includes(id)))saved.risks.push('pack_list_conflict');
   ensure(Array.isArray(list)&&new Set(list).size===list.length,'pack_list');
   const layers=[];
   for(const id of list.filter(x=>x.startsWith('file/'))){
@@ -115,7 +265,7 @@ function worldLayers(dir){
     ensure(z.names.includes('pack.mcmeta'),'pack_metadata_missing');
     layers.push(z);
   }
-  return {layers,mods:list.filter(x=>x.startsWith('mod:')),builtin:list.filter(x=>!x.startsWith('file/')&&!x.startsWith('mod:'))};
+  return {layers,saved,mods:list.filter(x=>x.startsWith('mod:')),builtin:list.filter(x=>!x.startsWith('file/')&&!x.startsWith('mod:'))};
 }
 function natural(text){
   let section='',enabled;
@@ -129,6 +279,21 @@ function natural(text){
   ensure(enabled!==undefined,'missing_natural_config');
   return enabled;
 }
+// Account for the known city tables only at their KubeJS installation paths.
+// A file pack with the same names must still trip the overlay guard, even for identical JSON.
+function kubeLayer(data,hazards){
+  const module=read(__dirname,'../integration/modules/city_supplies.json');
+  const trusted=new Set();
+  for(const [key,value] of Object.entries(module.resources)){
+    ensure(/^kubejs\/data\/(?:expedition\/loot_tables\/.*|lostcities\/lostcities\/conditions\/chestloot)\.json$/.test(key),'city_source_layout');
+    const name=key.slice('kubejs/data/'.length);
+    if(!data.names.includes(name))hazards.add('missing_city_resource');
+    else if(!equal(json(data.read(name)),value))hazards.add('changed_city_resource');
+    else trusted.add(name);
+  }
+  ensure(Object.keys(module.resources).length===38,'city_source_count');
+  return {names:data.names.filter(n=>!trusted.has(n)).map(n=>'data/'+n),read:n=>data.read(n.slice(5))};
+}
 // Only allow the three reviewed overlays. Conflicting pack order is not a proof of compatibility.
 function overlays(layers,defaults){
   const resources=new Map(),risks=new Set();
@@ -136,6 +301,7 @@ function overlays(layers,defaults){
     if(z.names.includes('pack.mcmeta')){
       const meta=json(z.read('pack.mcmeta'));
       if(meta.filter||meta.overlays)risks.add('pack_filter_or_overlay');
+      if(meta.pack?.pack_format!==15)risks.add('unreviewed_pack_format');
     }
     for(const key of z.names){
       if(key.endsWith('/')||!key.startsWith('data/'))continue;
@@ -145,6 +311,9 @@ function overlays(layers,defaults){
       }else if(owns(key)||key.startsWith(catalog)||/^data\/[^/]+\/(?:worldgen\/|tags\/worldgen\/|forge\/(?:biome|structure)_modifier\/|dimension(?:_type)?\/|structures\/)/.test(key))
         risks.add('unreviewed_worldgen');
       else if(key.startsWith('data/expedition_bridge/'))risks.add('bridge_overlay');
+      else if(/^data\/[^/]+\/(?:expedition_tech|expedition_dungeons|loot_tables|loot_modifiers|pockets|tags\/items)\//.test(key))
+        risks.add('unreviewed_rewards_or_pockets');
+      if(key.startsWith('data/lostcities/lostcities/'))risks.add('unreviewed_city_overlay');
       if(/^data\/minecraft\/tags\/functions\/(?:load|tick)\.json$/.test(key))risks.add('automatic_functions');
     }
   }
@@ -175,8 +344,10 @@ function audit(instance,candidate,world){
   const source=origins(jars);
   const build=archive(real(candidate));
   const {defaults,...candidateInfo}=inspectCandidate(build);
-  const enabled=natural(fs.readFileSync(real(path.join(instance,'config','expedition-bridge-common.toml')),'utf8'));
-  const hazards=new Set();
+  const special=specialSites(build,jars);
+  const config=fs.readFileSync(real(path.join(instance,'config','expedition-bridge-common.toml')),'utf8');
+  const enabled=natural(config);
+  const hazards=new Set(configRisks(config));
   if(installed!==build.sha256)hazards.add('candidate_not_installed');
   if(!enabled)hazards.add('natural_closed');
   const layers=[];
@@ -184,7 +355,7 @@ function audit(instance,candidate,world){
   if(fs.existsSync(kube)){
     real(kube,true);
     const data=folder(path.join(kube,'data'));
-    layers.push({names:data.names.map(n=>'data/'+n),read:n=>data.read(n.slice(5))});
+    layers.push(kubeLayer(data,hazards));
     // Scripts can register resources dynamically. Pin reviewed server scripts rather than executing them.
     const reviewed=new Map([
       ['server_scripts/expedition_guide.js','0f3a293db5ba032bc1616638d6cf6a30510fbc1f414cf3e6158544fb3d958d6e'],
@@ -199,16 +370,28 @@ function audit(instance,candidate,world){
     }
     if(reviewed.size)hazards.add('missing_script');
   }else hazards.add('missing_kubejs');
-  let packs=0;
+  let packs=0,savedTallType=null,structuresEnabled=null,pinnedLayouts=null,travelReceipts=null;
   if(world){
     const active=worldLayers(world);
+    const folder=path.join(world,'data');
+    if(fs.existsSync(folder)){
+      const file=path.join(real(folder,true),'expedition_bridge.dat');
+      if(fs.existsSync(file)){
+        const history=ledgerRisks(readNbt(fs.readFileSync(real(file))).data,config);
+        pinnedLayouts=history.policies;travelReceipts=history.receipts;
+        history.risks.forEach(x=>hazards.add(x));
+      }
+    }
     packs=active.layers.length;
+    ({savedTallType,structuresEnabled}=active.saved);
+    active.saved.risks.forEach(x=>hazards.add(x));
     layers.push(...active.layers);
     const builtins=new Set(['vanilla','builtin/classic','builtin/default','create:dynamic_data',
       'expedition_wda_resource_aliases','mutantmonsters:biome_modifications','tacz_resources']);
     if(active.builtin.some(k=>!builtins.has(k)))hazards.add('unreviewed_builtin');
+    if(!active.builtin.includes('vanilla'))hazards.add('missing_vanilla');
     if(!active.builtin.includes('expedition_wda_resource_aliases'))hazards.add('missing_aliases');
-    for(const mod of ['expedition_bridge','dungeons_arise','born_in_chaos_v1','apotheosis','dimdoors','immersiveengineering'])
+    for(const mod of ['expedition_bridge','dungeons_arise','born_in_chaos_v1','apotheosis','dimdoors','immersiveengineering','kubejs','lostcities','create','forge'])
       if(!active.mods.includes('mod:'+mod))hazards.add('mod_data_missing');
     if(fs.existsSync(path.join(world,'expedition-development-world.json')))hazards.add('development_world');
     if(fs.existsSync(path.join(world,'expedition-tower-routing.json')))hazards.add('trial_marker');
@@ -216,11 +399,11 @@ function audit(instance,candidate,world){
   }else hazards.add('world_unchecked');
   const {risks,...overlay}=overlays(layers,defaults);
   risks.forEach(x=>hazards.add(x));
-  return {schema:1,...inventory,source,candidateSha256:build.sha256,...candidateInfo,installedMatches:installed===build.sha256,
+  return {schema:1,...inventory,source,special,pinnedLayouts,travelReceipts,savedTallType,structuresEnabled,candidateSha256:build.sha256,...candidateInfo,installedMatches:installed===build.sha256,
     naturalEnabled:enabled,worldChecked:!!world,activeFilePacks:packs,...overlay,blockers:[...hazards].sort(),
     offlinePrerequisitesMet:hazards.size===0,runtimeAcceptancePassed:false};
 }
-module.exports={audit,pinned,origins,sourceIndex,inspectCandidate,overlays,natural,worldLayers};
+module.exports={audit,ledgerRisks,kubeLayer,pinned,origins,sourceIndex,inspectCandidate,overlays,natural,worldLayers,specialSites,savedWorld,configRisks};
 if(require.main===module){
   const args=process.argv.slice(2);
   function get(key){const i=args.indexOf(key);if(i>=0){ensure(args[i+1]&&!args[i+1].startsWith('--'),'missing_argument');return args[i+1];}}

@@ -23,6 +23,7 @@ public final class FirstVisitService {
     private FirstVisitService(){}
 
     public boolean enter(ServerPlayer player,UUID id,Location source) {
+        if(!ManagedTransit.live(player)||LandingClaim.moving(player.getUUID()))return false;
         var server=player.server;var data=ExpeditionSavedData.get(server);var portal=data.get(id);
         if(portal==null || portal.kind()==PortalKind.GOLD || source==null || !portal.entrance().equals(GoldPortalService.site(source))
                 || !nearEntrance(player,portal))return false;
@@ -31,7 +32,8 @@ public final class FirstVisitService {
         }
         if(portal.phase()!=PortalRecord.Phase.NEW && portal.phase()!=PortalRecord.Phase.GENERATING && portal.phase()!=PortalRecord.Phase.READY)return false;
         var catalog=dev.expedition.bridge.worldgen.TowerRouting.catalog(server);
-        if(portal.phase()==PortalRecord.Phase.NEW && portal.selection()==null && !catalog.enabled()) {
+        if(portal.phase()==PortalRecord.Phase.NEW && (portal.selection()==null && !catalog.enabled()
+                || dev.expedition.bridge.worldgen.TowerRouting.blockedForBuild(server))) {
             message(player,"这扇探索门尚未开放。");return false;
         }
         // Declining a busy door must not register a visitor, roll a journey or pin an unrelated room.
@@ -108,7 +110,7 @@ public final class FirstVisitService {
         if(build==null)return;
         build.waiters().retain(id->{
             var player=server.getPlayerList().getPlayer(id);
-            return player!=null && player.isAlive() && !player.isRemoved()
+            return player!=null && ManagedTransit.live(player)
                     && build.portal().visits().presence(id)==VisitLedger.Presence.ENTERING
                     && nearEntrance(player,build.portal());
         });
@@ -129,7 +131,7 @@ public final class FirstVisitService {
         var data=ExpeditionSavedData.get(server);
         for(var player:List.copyOf(server.getPlayerList().getPlayers())) {
             try {
-                if(!player.isAlive()||player.isRemoved()||portal.visits().presence(player.getUUID())!=VisitLedger.Presence.ENTERING||!nearEntrance(player,portal))continue;
+                if(!ManagedTransit.live(player)||portal.visits().presence(player.getUUID())!=VisitLedger.Presence.ENTERING||!nearEntrance(player,portal))continue;
                 var op=data.travel().pending(player.getUUID(),portal.id(),TravelRoute.of(portal.kind(),true));
                 if(build.waiters().permits(player.getUUID(),op))ManagedTransit.enterResolved(player,portal,op);
             }

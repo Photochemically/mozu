@@ -12,6 +12,14 @@ import static dev.expedition.bridge.domain.SourceDimensions.OVERWORLD;
 import static dev.expedition.bridge.domain.TowerRoutes.*;
 
 class TowerTrialTest {
+    @Test void productionRejectsEveryTrialMarkerEvenWhenMalformed(@TempDir Path temp) throws Exception {
+        TowerRouting.requireReleaseRoot(temp);
+        for(var name:List.of(DevelopmentWorldGate.FILE,RoutingPair.FILE,TowerTrial.FILE)){
+            var dir=Files.createTempDirectory(temp,"marker");
+            Files.writeString(dir.resolve(name),"{");
+            assertThrows(IllegalStateException.class,()->TowerRouting.requireReleaseRoot(dir));
+        }
+    }
     private static final String FOREST="born_in_chaos_v1:dark_tower_forest";
     private static final String ON="{\"schema\":1,\"mode\":\"redirect\"}";
 

@@ -18,7 +18,7 @@ public final class TravelOperation {
     private boolean entryWritten;
     @FunctionalInterface public interface Checkpoint { void save() throws java.io.IOException; }
     public void checkpointEntry(PortalRecord record,Checkpoint checkpoint) throws java.io.IOException {
-        if(route!=TravelRoute.of(record.kind(),true)||state!=State.PREPARED||!portal.equals(record.id()))
+        if(!route.entering()||state!=State.PREPARED||!belongsTo(record))
             throw new IllegalStateException("Invalid exploration entry intent");
         if(entryWritten&&anchor.equals(record.returnAnchor(player))
                 &&record.visits().presence(player)==VisitLedger.Presence.ENTERING)return;
@@ -44,6 +44,22 @@ public final class TravelOperation {
     public boolean matches(UUID portal,TravelRoute route,PortalRecord.Site source) {
         return this.portal.equals(portal) && this.route==route && this.source.equals(source);
     }
+    /** Validate at use time. Older completed trips and receipts of detached pockets stay readable. */
+    public boolean belongsTo(PortalRecord record) {
+        if(record==null || !record.id().equals(portal) || route.living()
+                || route!=TravelRoute.of(record.kind(),route.entering()))return false;
+        if(route.entering())return record.entrance().equals(source) && source.equals(anchor);
+        return record.destination()!=null && record.exits().contains(source)
+                && anchor.equals(record.returnAnchor(player));
+    }
+    public boolean canConfirm(PortalRecord record) {
+        if(!belongsTo(record) || landing==null || !anchor.equals(record.returnAnchor(player)))return false;
+        if(outcome==Outcome.LIMBO)return true;
+        if(!route.entering())return landing.dimension().equals(anchor.dimension());
+        var d=record.destination();
+        return record.phase()==PortalRecord.Phase.READY && d!=null && NativeRiftPlan.inside(d,landing);
+    }
+
     public void bindLanding(PortalRecord.Site landing) {
         if(state!=State.PREPARED)throw new IllegalStateException("Completed transit cannot move again");
         validateLanding(Objects.requireNonNull(landing));this.landing=landing;

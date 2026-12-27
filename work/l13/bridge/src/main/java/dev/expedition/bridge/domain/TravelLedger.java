@@ -8,6 +8,15 @@ public final class TravelLedger {
         public ArrivalNotClearedException(){super("Previous transit must finish and clear the portal trigger before another transit");}
     }
     private final Map<UUID,TravelOperation> active=new LinkedHashMap<>();
+    // Server-thread only. Forge callbacks may synchronously attempt another trip during teleportTo.
+    // Never persist this guard: only a committed arrival or an outstanding draw survives restart.
+    private final Map<UUID,TravelOperation> moving=new HashMap<>();
+    public boolean moving(UUID player){return moving.containsKey(player);}
+    public boolean acquire(UUID player,TravelOperation op){
+        return op!=null && owned(player,op.id())==op && op.state()==TravelOperation.State.PREPARED
+                && !hasLanded(player) && moving.putIfAbsent(player,op)==null;
+    }
+    public void release(TravelOperation op){moving.remove(op.player(),op);}
     // One draw per player, instance and direction. Independent of the exit used to retry.
     private record RouteKey(UUID portal,TravelRoute route) {}
     private final Map<UUID,Map<RouteKey,TravelOperation>> byPlayer=new HashMap<>();
@@ -31,6 +40,7 @@ public final class TravelLedger {
     }
     public TravelOperation begin(UUID player,UUID portal,TravelRoute route,PortalRecord.Site source,
                                  PortalRecord.Site anchor,IntSupplier draw) {
+        if(moving(player))throw new ArrivalNotClearedException();
         var routes=byPlayer.get(player);
         if(routes!=null){
             var existing=routes.get(new RouteKey(portal,route));

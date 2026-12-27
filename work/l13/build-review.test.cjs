@@ -152,3 +152,54 @@ test('a completed journey must still match the saved player and door identity',(
   p.DoorType='EMBER'
   assert.throws(()=>verifyBuild(p,m,r),/reservation_identity/)
 })
+
+const {transit}=require('./build-review.cjs')
+function party(){
+  const p=setup().p
+  const [a,b]=[[0,2,0,2],[1,0,0,-1]]
+  const other={...p.Entrance,Dimension:'minecraft:the_end'}
+  p.Kind='EXPLORATION'
+  p.Participants.push({Player:b,State:'DISCONNECTED'})
+  p.ReturnAnchors=[{Player:a,Site:p.Entrance},{Player:b,Site:other}]
+  const receipt=(Id,Player,Source,Anchor,Landing,side)=>({Id,Player,Portal:p.Id,Source,Anchor,Landing,
+    Route:'EXPLORATION_'+side,State:'PREPARED',Outcome:'DESTINATION'})
+  return {Schema:7,Portals:[p],Travel:[
+    receipt([1,2,3,4],a,p.Entrance,p.Entrance,p.Destination.Arrival,'ENTER'),
+    receipt([1,2,3,5],b,p.Exits[0],other,other,'EXIT')]}
+}
+test('co-visitors can hold independent routes and dimensions, output contains no identities',()=>{
+  const t=party()
+  assert.deepEqual(transit(t),{anchors:2,participants:2,sharedRecords:1,prepared:2,landed:0,heldFailedEntries:0,foreignRoutes:0,issues:[]})
+  t.Travel[1].Anchor=t.Travel[0].Anchor
+  assert.deepEqual(transit(t).issues,['wrong_arrival','wrong_personal_anchor'])
+})
+test('a failed build keeps its draw without being counted as a landing or a conflicting return',()=>{
+  const t=party()
+  t.Travel.pop();delete t.Travel[0].Landing
+  const p=t.Portals[0];p.Phase='FAILED';p.Exits=[];delete p.Destination
+  assert.equal(transit(t).heldFailedEntries,1);assert.deepEqual(transit(t).issues,[])
+  t.Travel[0].State='LANDED'
+  assert.deepEqual(transit(t).issues,['missing_arrival'])
+})
+test('reconciliation detects stale releases, wrong exits, missing owners and cross-pocket arrivals',()=>{
+  for(const [change,issue] of [
+    [t=>t.Travel.push(t.Travel[0]),'duplicate_route'],
+    [t=>t.Travel[1].Id=t.Travel[0].Id,'duplicate_receipt'],
+    [t=>t.Travel[0].Portal=[-1,-1,-1,-1],'orphan_receipt'],
+    [t=>t.Travel[0].Route='UNSTABLE_ENTER','wrong_portal_route'],
+    [t=>t.Travel[1].Source=t.Travel[1].Anchor,'unregistered_exit'],
+    [t=>t.Travel[0].Landing={...t.Travel[0].Landing,X:t.Portals[0].Destination.Bounds[3]+1},'wrong_arrival'],
+    [t=>t.Portals[0].ReturnAnchors.pop(),'missing_personal_anchor'],
+    [t=>t.Portals[0].ReturnAnchors.push(t.Portals[0].ReturnAnchors[0]),'duplicate_anchor'],
+    [t=>{for(const o of t.Travel){o.State='LANDED';o.Player=t.Travel[0].Player}},'multiple_arrivals']
+  ]){
+    const t=party();change(t);assert.ok(transit(t).issues.includes(issue),issue)
+  }
+})
+test('limbo is an independent outcome, never assigned to reward rooms',()=>{
+  const t=party();t.Travel.pop()
+  const op=t.Travel[0];op.Outcome='LIMBO';op.Landing={...op.Landing,Dimension:'dimdoors:limbo'}
+  assert.deepEqual(transit(t).issues,[])
+  op.Route='GOLD_ENTER';t.Portals[0].Kind='GOLD'
+  assert.deepEqual(transit(t).issues,['invalid_diversion'])
+})

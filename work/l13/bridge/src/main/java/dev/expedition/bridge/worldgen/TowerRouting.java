@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import dev.expedition.bridge.ExpeditionBridge;
 import dev.expedition.bridge.content.wda.TowerPreflight;
+import dev.expedition.bridge.content.wda.TechSupplyPilot;
+import dev.expedition.bridge.diagnostics.DevelopmentWorldGate;
+import dev.expedition.bridge.domain.ReleaseSites;
 import dev.expedition.bridge.content.DungeonCatalogLoader;
 import dev.expedition.bridge.diagnostics.AcceptanceFixtures;
 import dev.expedition.bridge.domain.TowerRoutes;
@@ -61,6 +64,17 @@ public final class TowerRouting {
         if(mode==null)return;
         var ready=EnumSet.noneOf(TowerRoutes.class);
         var pocket=server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(ModDimensions.DUNGEON.location());
+        if(mode==TowerTrial.Mode.CATALOG_V11){
+            requireReleaseRoot(server.getWorldPath(LevelResource.ROOT));
+            if(pocket==null || pocket.type().unwrapKey().filter(key->key.location().toString()
+                    .equals("expedition_bridge:tall_exploration")).isEmpty())
+                throw new IllegalStateException("Full v11 needs the reviewed tall dungeon type");
+            var type=pocket.type().value();
+            var registered=server.registryAccess().registryOrThrow(Registries.STRUCTURE);
+            ReleaseSites.validate(DungeonCatalogLoader.current(),server.getWorldData().worldGenOptions().generateStructures(),
+                    type.minY(),type.height(),type.logicalHeight(),
+                    id->registered.containsKey(ResourceLocation.parse(id)),TechSupplyPilot::releaseStock);
+        }
         for(var route:TowerRoutes.values()) {
             if(!mode.includes(route))continue;
             try {
@@ -80,12 +94,31 @@ public final class TowerRouting {
         ExpeditionBridge.LOGGER.info("Overworld tower trial {}, verified pocket routes {}",mode,ready);
     }
 
+    static void requireReleaseRoot(java.nio.file.Path root){
+        for(var name:List.of(DevelopmentWorldGate.FILE,RoutingPair.FILE,TowerTrial.FILE))
+            if(!java.nio.file.Files.notExists(root.resolve(name),java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                throw new IllegalStateException("Full v11 cannot start with a development or comparison marker");
+    }
+    public static boolean releaseSession(MinecraftServer server){
+        var session=sessions.get(server);
+        if(session==null || session.audit()!=null || !session.trial().pumpkinCatalog())return false;
+        var active=trial(server);
+        return active==session.trial() && !active.expired();
+    }
+    private static boolean needsRelease(MinecraftServer server) {
+        var session=sessions.get(server);
+        return session!=null && session.trial().pumpkinCatalog() ||
+                NaturalEntryConfig.enabled() && DungeonCatalogLoader.current().routesPumpkin();
+    }
+
     static void stopped(MinecraftServer server){sessions.remove(server);}
 
     private static TowerTrial trial(MinecraftServer server) {
         var session=sessions.get(server);
         if(session==null)return null;
         if(session.resources()!=server.getResourceManager()
+                || session.trial().pumpkinCatalog() && (!NaturalEntryConfig.enabled()
+                    || session.baseline()!=DungeonCatalogLoader.current() || !TechSupplyPilot.releaseStock(dev.expedition.bridge.domain.KayraSite.TARGET))
                 || session.audit()!=null && (session.baseline()!=DungeonCatalogLoader.current() || NaturalEntryConfig.enabled())
                 || session.trial().catalog() && (!DungeonCatalogLoader.current().routesExternalSites()
                 || session.trial().trappedCatalog()!=DungeonCatalogLoader.current().routesTrappedTowers()
@@ -120,6 +153,7 @@ public final class TowerRouting {
         return s!=null && s.audit()!=null;
     }
     public static boolean placing(MinecraftServer server){
+        if(needsRelease(server))return releaseSession(server);
         if(!paired(server))return NaturalEntryConfig.enabled();
         var a=audit(server);
         return a!=null && a.routed();
@@ -142,7 +176,13 @@ public final class TowerRouting {
         var server=level.getServer();
         return (!paired(server)||level.dimension()==Level.OVERWORLD) && placing(server);
     }
+    // A saved NEW portal may already have a selection. Do not let that bypass session expiry.
+    public static boolean blockedForBuild(MinecraftServer server){
+        if(paired(server))return audit(server)==null;
+        return needsRelease(server) && !releaseSession(server);
+    }
     public static DungeonCatalog catalog(MinecraftServer server){
+        if(blockedForBuild(server))return DungeonCatalog.disabled();
         if(!paired(server))return DungeonCatalogLoader.current();
         var a=audit(server);
         return a!=null && a.routed()?a.catalog():DungeonCatalog.disabled();

@@ -87,7 +87,7 @@ public final class SafeLanding {
                 var p=new BlockPos(x,feet,z);
                 if(!chunk.getBlockState(p).isAir() || !chunk.getBlockState(p.above()).isAir()
                         || chunk.getBlockState(p.below()).isAir())return false;
-                return safe(player,world,p) && clearOfLava(world::getBlockState,SafeLanding::isLava,p)
+                return available(player,world,p) && clearOfLava(world::getBlockState,SafeLanding::isLava,p)
                         && hasOpenStep(world,p)
                         && solidEndFooting(world::getBlockState,q->solidGround(world,q),p);
             });
@@ -165,7 +165,7 @@ public final class SafeLanding {
             for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++) {
                 if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
                 var p=door.offset(dx,dy,dz);
-                if((allowed==null || allowed.contains(p.getX(),p.getY(),p.getZ())) && safe(player,world,p))return Optional.of(site(world,p));
+                if((allowed==null || allowed.contains(p.getX(),p.getY(),p.getZ())) && available(player,world,p))return Optional.of(site(world,p));
             }
         return Optional.empty();
     }
@@ -175,7 +175,7 @@ public final class SafeLanding {
             if(world.getBlockState(p).getBlock() instanceof DoorBlock || world.getBlockState(p.above()).getBlock() instanceof DoorBlock
                     || world.getBlockEntity(p) instanceof org.dimdev.dimdoors.block.entity.RiftBlockEntity)return false;
             return safe(player,world,p);
-        },eastRim);
+        },eastRim,p->vacant(player,world,standingBox(player,p)));
     }
     private static Optional<PortalRecord.Site> surface(ServerPlayer player,ServerLevel world,int x,int z,java.util.function.Predicate<BlockPos> extra) {
         var column=new BlockPos(x,world.getMinBuildHeight(),z);
@@ -183,17 +183,36 @@ public final class SafeLanding {
         world.getChunk(Math.floorDiv(x,16),Math.floorDiv(z,16));
         int top=world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z);
         for(int y=Math.min(top,world.getMaxBuildHeight()-2);y>=Math.max(world.getMinBuildHeight()+1,top-12);y--) {
-            var p=new BlockPos(x,y,z);if(safe(player,world,p) && extra.test(p))return Optional.of(site(world,p));
+            var p=new BlockPos(x,y,z);if(available(player,world,p) && extra.test(p))return Optional.of(site(world,p));
         }
         return Optional.empty();
     }
-    public static boolean safe(ServerPlayer player,ServerLevel world,BlockPos feet) {
+    /** Occupancy matters for placement, never for a visitor's already-confirmed safe exit. */
+    static boolean available(ServerPlayer player,ServerLevel world,BlockPos feet) {
+        return safe(player,world,feet) && vacant(player,world,standingBox(player,feet));
+    }
+    static LandingClaim claim(ServerPlayer player,ServerLevel world,BlockPos feet) {
+        return LandingClaim.take(player.getUUID(),world,standingBox(player,feet));
+    }
+    private static boolean vacant(ServerPlayer player,ServerLevel world,AABB box) {
+        if(!LandingClaim.permits(player.getUUID(),world,box))return false;
+        for(var other:world.players()) {
+            if(other==player || !other.isAlive() || other.isRemoved() || other.isSpectator())continue;
+            if(box.intersects(other.getBoundingBox()))return false;
+        }
+        return true;
+    }
+    private static AABB standingBox(ServerPlayer player,BlockPos feet) {
         var standing=player.getDimensions(Pose.STANDING);
         double height=Math.max(standing.height,player.getBbHeight());
-        if(feet.getY()<=world.getMinBuildHeight() || feet.getY()+height>=world.getMaxBuildHeight())return false;
         double half=Math.max(0.3,Math.max(standing.width,player.getBbWidth())/2.0);
-        var box=new AABB(feet.getX()+0.5-half,feet.getY(),feet.getZ()+0.5-half,
+        return new AABB(feet.getX()+0.5-half,feet.getY(),feet.getZ()+0.5-half,
                 feet.getX()+0.5+half,feet.getY()+height,feet.getZ()+0.5+half);
+    }
+    public static boolean safe(ServerPlayer player,ServerLevel world,BlockPos feet) {
+        var box=standingBox(player,feet);
+        double height=box.getYsize();
+        if(feet.getY()<=world.getMinBuildHeight() || box.maxY>=world.getMaxBuildHeight())return false;
         if(!world.getWorldBorder().isWithinBounds(box) || !world.noCollision(player,box))return false;
         for(int x=(int)Math.floor(box.minX);x<=(int)Math.floor(box.maxX-0.0001);x++)
             for(int z=(int)Math.floor(box.minZ);z<=(int)Math.floor(box.maxZ-0.0001);z++) {

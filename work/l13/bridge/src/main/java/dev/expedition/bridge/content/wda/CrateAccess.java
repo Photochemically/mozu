@@ -3,10 +3,8 @@ package dev.expedition.bridge.content.wda;
 import dev.expedition.bridge.domain.EngineerLoot;
 import dev.expedition.bridge.domain.TechSupplies;
 import dev.expedition.bridge.storage.ExpeditionSavedData;
-import dev.expedition.bridge.diagnostics.DevelopmentWorldGate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
-import net.minecraft.world.level.storage.LevelResource;
 
 /** IE exposes its backing list to handlers and packs that list on break, bypassing vanilla accessors. */
 public final class CrateAccess {
@@ -36,7 +34,7 @@ public final class CrateAccess {
             var ledger=level.getDataStorage().get(GemLedger::load,GemLedger.NAME);
             if(owner==null||ledger==null||!ledger.pending(portal,site,seed,owner))return;
         }else if(Cargo.resolve(level,box,EngineerLoot.ROOT,seed)==null)return;
-        try {DevelopmentWorldGate.require(level.getServer().getWorldPath(LevelResource.ROOT));}
+        try {TechSupplyPilot.requireAccess(level.getServer(),field);}
         catch(Exception noMarker){return;}
         // Forge can compute drops after detaching the block. Only this precise, signed call may use it.
         var prior=DROP.get();

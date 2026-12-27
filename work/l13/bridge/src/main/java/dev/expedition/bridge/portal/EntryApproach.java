@@ -16,13 +16,18 @@ public final class EntryApproach {
         return find(door,bounds,clear,false);
     }
     static Optional<Choice> find(BlockPos door,BlockBounds bounds,Predicate<BlockPos> clear,boolean eastRim) {
+        return find(door,bounds,clear,eastRim,p->true);
+    }
+    // A teammate passing through the corridor must not disqualify a different landing in it.
+    static Optional<Choice> find(BlockPos door,BlockBounds bounds,Predicate<BlockPos> clear,boolean eastRim,
+                                 Predicate<BlockPos> available) {
         for(int distance=2;distance>=1;distance--)for(var facing:eastRim?EAST_RIM:DEFAULT) {
             boolean usable=true;
             for(int step=1;step<=distance+1;step++) {
                 var p=door.relative(facing,step);
                 if(!bounds.contains(p.getX(),p.getY(),p.getZ()) || !clear.test(p)){usable=false;break;}
             }
-            if(usable)return Optional.of(new Choice(door.relative(facing,distance),facing));
+            if(usable && available.test(door.relative(facing,distance)))return Optional.of(new Choice(door.relative(facing,distance),facing));
         }
         return Optional.empty();
     }

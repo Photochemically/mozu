@@ -26,7 +26,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.io.IOException;
 import java.util.*;
 
-/** Optional, development-world-only B4 pilot. No loot table replacement, chunk scan or second native roll. */
+/** Only the reviewed 15% pocket profile can run in a full v11 session. Other pilots require a development world. */
 public final class TechSupplyPilot {
     record Profiles(TechSupplies.Rules legacy,MonasterySupplies monastery,GemBudget.Rules gems,boolean extended,
                     StructureMaterials.Rules materials,boolean growth) {
@@ -66,6 +66,23 @@ public final class TechSupplyPilot {
         return new GemBudget.Rules(shared.percent(),true);
     }
     private static volatile Profiles active;
+    private static volatile Profiles release;
+    static boolean tierOnly(Profiles rules,int resourceCount) {
+        return resourceCount==1 && rules!=null && rules.extended() && rules.gems().percent()==15
+                && rules.legacy()==null && rules.monastery()==null && rules.materials()==null && !rules.growth();
+    }
+    public static boolean releaseStock(String target) {
+        var rules=release;
+        return rules!=null && rules==active && rules.tracksGems(target);
+    }
+    static boolean releaseSession(net.minecraft.server.MinecraftServer server) {
+        return release!=null && release==active && dev.expedition.bridge.worldgen.TowerRouting.releaseSession(server);
+    }
+    // Only the signed field crate path shares this capability. Exterior automation stays development-only.
+    static void requireAccess(net.minecraft.server.MinecraftServer server,boolean pocket) throws IOException {
+        if(pocket && releaseSession(server))return;
+        DevelopmentWorldGate.require(server.getWorldPath(LevelResource.ROOT));
+    }
     public static final class Events {
         @SubscribeEvent public void reload(AddReloadListenerEvent event) {
             event.addListener(new SimpleJsonResourceReloadListener(new Gson(),"expedition_tech") {
@@ -84,10 +101,11 @@ public final class TechSupplyPilot {
                             config==null?null:TechSupplies.read(config.getAsJsonObject()),
                             monastery==null?null:MonasterySupplies.read(monastery.getAsJsonObject()),
                             budget(gems,settlement,tiers),tiers!=null,materials,growth);
+                    release=tierOnly(active,resources.size())?active:null;
                 }
             });
         }
-        @SubscribeEvent public void stop(ServerStoppedEvent event){active=null;}
+        @SubscribeEvent public void stop(ServerStoppedEvent event){release=null;active=null;}
     }
 
     static StructureMaterials.Rules materialPolicy(JsonElement survey,JsonElement settle,JsonElement harvest) {
@@ -134,7 +152,7 @@ public final class TechSupplyPilot {
         var profile=active;
         if(profile==null||!profile.extended()||!profile.tracksGems(target))
             throw new IllegalStateException("This structure requires the tier settlement pilot before reservation");
-        try{DevelopmentWorldGate.require(server.getWorldPath(LevelResource.ROOT));}
+        try{requireAccess(server,true);}
         catch(IOException ex){throw new java.io.UncheckedIOException(ex);}
     }
 
@@ -143,7 +161,7 @@ public final class TechSupplyPilot {
         if(rules==null || !TechClaim.matches(portal,target,PortalRecord.Phase.GENERATING)
                 || !rules.enabled(target,portal.effectiveTier())
                 || !TechSupplies.DIMENSION.equals(level.dimension().location().toString()))return null;
-        try {DevelopmentWorldGate.require(level.getServer().getWorldPath(LevelResource.ROOT));}
+        try {requireAccess(level.getServer(),true);}
         catch(IOException | RuntimeException invalid) {
             ExpeditionBridge.LOGGER.warn("Tech supply pilot ignored outside a marked development world");
             return null;

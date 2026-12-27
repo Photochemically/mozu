@@ -25,6 +25,7 @@ public final class GoldPortalService {
     private GoldPortalService() {}
 
     public static boolean enter(ServerPlayer player, UUID id, Location entrance, Vec3 relativePos, Rotations angle, Vec3 velocity, Location source) {
+        if(!ManagedTransit.live(player)||LandingClaim.moving(player.getUUID()))return false;
         var server=player.server;
         var data=ExpeditionSavedData.get(server);
         var portal=data.get(id);
@@ -35,7 +36,7 @@ public final class GoldPortalService {
         BuildCueSync cue=null;
         try {
             if(portal.phase()==PortalRecord.Phase.NEW) {
-                if(data.travel().hasLanded(player.getUUID()))throw new TravelLedger.ArrivalNotClearedException();
+                if(data.travel().hasLanded(player.getUUID())||data.travel().moving(player.getUUID()))throw new TravelLedger.ArrivalNotClearedException();
                 cue=new BuildCueSync(portal);
                 cue.publish(server,BuildProgress.START);
                 REWARD.validate(server,portal);

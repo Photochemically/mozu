@@ -19,6 +19,14 @@ class EntryApproachTest {
         }
         assertTrue(EntryApproach.find(door,bounds,p->p.equals(door.west(2)),true).isEmpty());
     }
+    @Test void teammatesCanShareAPassageButNotTheSameLanding(){
+        var corridor=Set.of(door.west(),door.west(2),door.west(3));
+        assertEquals(door.west(),EntryApproach.find(door,bounds,corridor::contains,true,
+                p->!p.equals(door.west(2))).orElseThrow().feet());
+        assertTrue(EntryApproach.find(door,bounds,corridor::contains,true,p->false).isEmpty());
+        assertEquals(door.north(2),EntryApproach.find(door,bounds,p->true,true,
+                p->!p.equals(door.west(2))).orElseThrow().feet());
+    }
     @Test void everyOrientationFacesAwayFromDoorWithSafeForwardSpace() {
         for(var direction:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)) {
             var cells=Set.of(door.relative(direction),door.relative(direction,2),door.relative(direction,3));

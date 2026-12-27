@@ -39,6 +39,31 @@ class TransitHooksTest {
         ordered(calls("portal/ManagedTransit","enterResolved"),"owned","route","hasLanded","divert");
         ordered(calls("portal/ManagedTransit","perform"),"bindLanding","write","putUUID","teleportTo","atLanding","saveAll","finish","write");
     }
+    @Test void managedMovesRecheckOccupancyAfterDismountAndBeforeCommit() throws Exception {
+        ordered(calls("portal/ManagedTransit","perform"),"live","belongsTo","acquire","available","bindLanding",
+                "canConfirm","write","claim","putUUID","stopRiding","live","canConfirm","nearEntrance","inside","available","teleportTo","atLanding",
+                "remove","saveAll","finish","release");
+        ordered(calls("portal/ManagedTransit","finish"),"live","owned","canConfirm","atLanding","nativeIdentityMatches","landed");
+        ordered(calls("portal/SafeLanding","available"),"safe","standingBox","vacant");
+        ordered(calls("portal/SafeLanding","vacant"),"permits","players","isAlive","isRemoved","isSpectator","getBoundingBox","intersects");
+        ordered(calls("portal/TravelEvents","tick"),"owned","atLanding","canConfirm","finish");
+    }
+    @Test void brokenPrivateExitSharesTheClaimAndConfirmsActualFeet() throws Exception {
+        ordered(calls("portal/LivingReturnFallback","returnWithoutLimbo"),"live","moving","nearConnection","claim",
+                "stopRiding","live","available","teleportTo","live","serverLevel","blockPosition","equals","setPortalCooldown","close");
+        for(var name:List.of("portal/FirstVisitService","portal/GoldPortalService"))
+            ordered(calls(name,"enter"),"live","moving");
+        ordered(calls("portal/ManagedTransit","leave"),"live","moving","begin");
+        ordered(calls("portal/ManagedTransit","perform"),"claim","teleportTo","close","finish");
+    }
+    @Test void fullSessionMustBeVerifiedBeforeDistributionOrFieldCrateUnpack() throws Exception {
+        ordered(calls("worldgen/TowerRouting","starting"),"requireReleaseRoot","unwrapKey","validate","verify","put");
+        ordered(calls("worldgen/TowerRouting","releaseSession"),"pumpkinCatalog","trial","expired");
+        ordered(calls("portal/FirstVisitService","enter"),"blockedForBuild","busy","beginEntry","start");
+        ordered(calls("content/wda/WdaBuildQueue","enqueue"),"validateBeforeAllocation","requiresSettlement","requireTierStock","preparationStarted");
+        ordered(calls("content/wda/CrateAccess","unpack"),"marker","pending","requireAccess","unpackLootTable");
+        ordered(calls("content/wda/TechSupplyPilot","requireAccess"),"releaseSession","require");
+    }
     @Test void closureCheckpointsBeforeFirstEditAndVerifiesAfterEachWrite() throws Exception {
         ordered(calls("portal/PortalVisitEvents","removeLoadedEntrance"),
                 "inspect","retirement","write","setEntranceBlock","inspect","retirement","getDestination","portalId",

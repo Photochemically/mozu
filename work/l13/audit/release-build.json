@@ -1,0 +1,279 @@
+{
+  "date": "2026-12-27",
+  "base": "daa71e9ae3927d712316b080ecff761b698f3224",
+  "scope": "Full v11 conditional stock, special building resources, managed party travel and release prerequisites",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "java": {
+    "full": {
+      "tasks": "--max-workers=2 verifyL12City build verifyCageMixins verifyP3Mixins verifyTechSupplies verifyCityProfile verifyTowerRouting verifyJei verifyRiftFaces",
+      "classes": 312,
+      "tests": 1965,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "finalTargeted": {
+      "tasks": "--max-workers=2 test --tests '*Transit*Test' --tests '*Travel*Test' --tests '*FirstVisit*Test' --tests '*VisitLedger*Test' --tests '*SafeLanding*Test' --tests '*EntryApproach*Test' --tests '*ManagedTrigger*Test' --tests '*Journal*Test' --tests '*Gold*Test' --tests 'dev.expedition.bridge.portal.*' --tests '*FormalTierBaselineTest' --tests '*ReleaseTest' --tests '*TowerTrialTest' --tests '*PortalPersistenceTest' reobfJar verifyRiftFaces",
+      "classes": 55,
+      "tests": 311,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "note": "Overlapping runs. Added temporary landing claims and private fallback checks after the full run."
+  },
+  "jar": {
+    "bytes": 3646456,
+    "sha256": "111f14ec144bfcd7540da00e53f91ee7aa42aa4a4960387d4044298decf0d14a"
+  },
+  "warnings": "53 distinct missing types in offline Mixin checks; no failed injection checks. Deprecated Gradle APIs remain.",
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs",
+      "settlement-replay.test.cjs",
+      "summarize-wda-builds.test.cjs",
+      "build-review.test.cjs"
+    ],
+    "tests": 411,
+    "pass": 411,
+    "failures": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "catalog": {
+    "destinations": 51,
+    "tiers": 5,
+    "roundTrips": 255,
+    "requiredDefinitions": 74,
+    "stockGatedDestinations": 7,
+    "actualGenerationTested": false
+  },
+  "routingPreflight": {
+    "world": "B3",
+    "requireReadyExit": 2,
+    "schema": 1,
+    "pinned": 25,
+    "jei": true,
+    "source": {
+      "wda": 37,
+      "bic": 31,
+      "apotheosis": 4,
+      "graves": 19,
+      "careerHouses": 25,
+      "farmRetained": true
+    },
+    "special": {
+      "structures": 213,
+      "fields": 44,
+      "checked": 257
+    },
+    "pinnedLayouts": 1,
+    "travelReceipts": 0,
+    "savedTallType": true,
+    "structuresEnabled": true,
+    "candidateSha256": "111f14ec144bfcd7540da00e53f91ee7aa42aa4a4960387d4044298decf0d14a",
+    "reviewedResources": 72,
+    "baseMaps": 31,
+    "mixins": 138,
+    "installedMatches": false,
+    "naturalEnabled": false,
+    "worldChecked": true,
+    "activeFilePacks": 1,
+    "height512": true,
+    "tiers15": true,
+    "catalogEnabled": false,
+    "v11": false,
+    "grass": false,
+    "blockers": [
+      "candidate_not_installed",
+      "catalog_closed",
+      "comparison_marker",
+      "development_world",
+      "missing_grass",
+      "missing_v11",
+      "natural_closed"
+    ],
+    "offlinePrerequisitesMet": false,
+    "runtimeAcceptancePassed": false
+  },
+  "closedWorlds": [
+    {
+      "sample": "B3",
+      "portals": 10,
+      "structures": 2,
+      "travel": {
+        "participants": 2,
+        "anchors": 2,
+        "sharedRecords": 0,
+        "prepared": 0,
+        "heldFailedEntries": 0,
+        "landed": 0,
+        "foreignRoutes": 0,
+        "issues": []
+      },
+      "screen": {
+        "risks": [],
+        "policies": 1,
+        "receipts": 0
+      }
+    },
+    {
+      "sample": "B2",
+      "portals": 10,
+      "structures": 5,
+      "travel": {
+        "participants": 5,
+        "anchors": 5,
+        "sharedRecords": 0,
+        "prepared": 0,
+        "heldFailedEntries": 0,
+        "landed": 0,
+        "foreignRoutes": 0,
+        "issues": []
+      },
+      "screen": {
+        "risks": [],
+        "policies": 1,
+        "receipts": 0
+      }
+    },
+    {
+      "sample": "B",
+      "portals": 7,
+      "structures": 4,
+      "travel": {
+        "participants": 4,
+        "anchors": 4,
+        "sharedRecords": 0,
+        "prepared": 2,
+        "heldFailedEntries": 2,
+        "landed": 0,
+        "foreignRoutes": 0,
+        "issues": []
+      },
+      "screen": {
+        "risks": [
+          "pending_travel_review",
+          "isolated_failure"
+        ],
+        "policies": 1,
+        "receipts": 2
+      }
+    },
+    {
+      "sample": "seven-sites",
+      "portals": 7,
+      "structures": 7,
+      "travel": {
+        "participants": 7,
+        "anchors": 7,
+        "sharedRecords": 0,
+        "prepared": 1,
+        "heldFailedEntries": 1,
+        "landed": 0,
+        "foreignRoutes": 0,
+        "issues": []
+      },
+      "screen": {
+        "risks": [
+          "pending_travel_review",
+          "isolated_failure"
+        ],
+        "policies": 0,
+        "receipts": 1
+      }
+    },
+    {
+      "sample": "city",
+      "portals": 1,
+      "structures": 1,
+      "travel": {
+        "participants": 1,
+        "anchors": 1,
+        "sharedRecords": 0,
+        "prepared": 0,
+        "heldFailedEntries": 0,
+        "landed": 0,
+        "foreignRoutes": 0,
+        "issues": []
+      },
+      "screen": {
+        "risks": [],
+        "policies": 0,
+        "receipts": 0
+      }
+    },
+    {
+      "sample": "older",
+      "portals": 21,
+      "structures": 17,
+      "travel": {
+        "participants": 21,
+        "anchors": 21,
+        "sharedRecords": 0,
+        "prepared": 3,
+        "heldFailedEntries": 3,
+        "landed": 0,
+        "foreignRoutes": 0,
+        "issues": []
+      },
+      "screen": {
+        "risks": [
+          "pending_travel_review",
+          "isolated_failure"
+        ],
+        "policies": 0,
+        "receipts": 3
+      }
+    }
+  ],
+  "unverified": [
+    "Live full routing and first-open settlement with production settings in a disposable copy",
+    "Two real clients entering, switching exits, disconnecting and retrying",
+    "Physical construction, boss recovery, loot and restart of the new build"
+  ]
+}

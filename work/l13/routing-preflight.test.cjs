@@ -69,3 +69,103 @@ test('pack order, hidden resources, replacement village pools and bridge overrid
       assert.ok(overlays(layers,defaults).risks.includes(expected),key);
   }
 });
+
+const {specialSites,savedWorld,configRisks,kubeLayer}=require('./routing-preflight.cjs');
+const candidate='bridge/build/libs/expedition-dimdoors-bridge-0.3.0-dev.jar';
+test('release candidate matches all audited resources and contains the transit and stock hooks',()=>{
+  const z=archive(candidate);
+  assert.equal(inspectCandidate(z).reviewedResources,72);
+  const drift=k=>({...z,read:n=>n===k?Buffer.from('{}'):z.read(n)});
+  assert.throws(()=>inspectCandidate(drift('kayra-v10.json')),/package_resource_drift/);
+  assert.throws(()=>inspectCandidate({...z,names:[...z.names,'b4/unexpected.json']}),/package_resource_set/);
+  const absent=k=>({...z,names:z.names.filter(n=>!n.endsWith('/'+k+'.class'))});
+  for(const k of ['ReleaseSites','ManagedTransit','LandingClaim','LivingReturnFallback','CrateAccess','SkyLayout','AviaryLayout','MiningLayout','FoundryLayout','KayraLayout'])
+    assert.throws(()=>inspectCandidate(absent(k)),/bridge_class_missing/,k);
+});
+test('257 special site pins require one unmodified owner each, including careers and graves',()=>{
+  const z=archive(candidate);
+  const jars=pins.filter(p=>/^(born_in_chaos_|DungeonsArise-|ImmersiveEngineering-)/.test(p.file))
+    .map(p=>archive(path.join(process.env.MOZU_MODS||'bridge/libs',p.file)));
+  assert.deepEqual(specialSites(z,jars),{structures:213,fields:44,checked:257});
+  for(const lost of jars)assert.throws(()=>specialSites(z,jars.filter(j=>j!==lost)),/missing_site_origin/);
+  const ie=jars.find(j=>j.names.some(n=>n.includes('immersiveengineering/structures/village/houses/')));
+  assert.throws(()=>specialSites(z,[...jars,ie]),/duplicate_site_origin/);
+  const bad={...ie,read:n=>n.endsWith('.nbt')?Buffer.from('changed'):ie.read(n)};
+  assert.throws(()=>specialSites(z,jars.map(j=>j===ie?bad:j)),/changed_site_origin/);
+});
+test('saved generator and source dimensions are required independently of current pack selection',()=>{
+  const pocket=structuredClone(planned[dim]);
+  delete pocket.generator.seed;pocket.generator.biome_source.seed='0';
+  const dimensions={'dimdoors:dungeon_pockets':pocket,'minecraft:overworld':{},'minecraft:the_nether':{},'minecraft:the_end':{}};
+  const data={Version:{Id:3465,Name:'1.20.1',Snapshot:0},WorldGenSettings:{generate_features:1,dimensions}};
+  assert.deepEqual(savedWorld(data),{savedTallType:true,structuresEnabled:true,risks:[]});
+  for(const edit of [p=>p.type='other:tall',p=>p.generator.type='other:blank',p=>p.generator.biome_source.biome='other:void']){
+    const changed=structuredClone(data);edit(changed.WorldGenSettings.dimensions['dimdoors:dungeon_pockets']);
+    assert.deepEqual(savedWorld(changed).risks,['saved_pocket_mismatch']);
+  }
+  delete dimensions['minecraft:the_nether'];delete dimensions['dimdoors:dungeon_pockets'];
+  data.WorldGenSettings.generate_features=0;data.Version.Snapshot=1;
+  assert.deepEqual(savedWorld(data).risks,['world_version','structures_disabled','missing_source_dimension','saved_pocket_mismatch']);
+});
+test('natural distribution rejects incomplete weights, unreachable doors and invalid spacing',()=>{
+  const config=['[natural_entrances]','enabled=true','door_weights=[1,2,3,4,5,6,7]','region_chunks=8',
+    'minimum_distance_blocks=48','min_attempts=2','max_attempts=4'].join('\n');
+  assert.deepEqual(configRisks(config),[]);
+  for(const [bad,code] of [['1,2','natural_weights_invalid'],['0,0,0,0,0,0,0','natural_weights_invalid'],['1,2,3,4,0,1,1','door_type_disabled']])
+    assert.ok(configRisks(config.replace('1,2,3,4,5,6,7',bad)).includes(code));
+  for(const bad of ['region_chunks=3','minimum_distance_blocks=257','max_attempts=1'])
+    assert.ok(configRisks(config.replace(new RegExp(bad.split('=')[0]+'=\\d+'),bad)).includes('natural_layout_invalid'));
+  assert.ok(configRisks(config+'\n'+config).includes('duplicate_natural_section'));
+});
+test('reviewed city rewards are path and content bound to KubeJS, never a blanket exemption',()=>{
+  const expected=Object.fromEntries(Object.entries(require('../integration/modules/city_supplies.json').resources)
+    .map(([k,v])=>[k.slice('kubejs/data/'.length),v]));
+  const risks=new Set();
+  assert.deepEqual(kubeLayer(pack(expected),risks).names,[]);assert.equal(risks.size,0);
+  const extra='expedition/loot_tables/test.json',city='lostcities/lostcities/conditions/chestloot.json';
+  const key='expedition/loot_tables/city_bonus.json';
+  const riskOf=data=>overlays([pack(planned),data],defaults).risks;
+  assert.ok(riskOf(pack({['data/'+city]:expected[city]})).includes('unreviewed_city_overlay'));
+  assert.ok(riskOf(pack({['data/'+key]:expected[key]})).includes('unreviewed_rewards_or_pockets'));
+  assert.ok(riskOf(kubeLayer(pack({...expected,[extra]:{}}),risks)).includes('unreviewed_rewards_or_pockets'));
+  delete expected[city];expected[key]={};
+  kubeLayer(pack(expected),risks);
+  assert.deepEqual([...risks].sort(),['changed_city_resource','missing_city_resource']);
+});
+
+test('world audit compares saved policy geometry, settlement size and both dimension profiles',()=>{
+  const {ledgerRisks}=require('./routing-preflight.cjs');
+  const config=['[natural_entrances]','enabled=true','door_weights=[1,2,3,4,5,6,7]','region_chunks=15',
+    'minimum_distance_blocks=48','min_attempts=2','max_attempts=4'].join('\n');
+  const rule={RegionChunks:15,MinAttempts:2,MaxAttempts:4,MinDistance:48};
+  const data={Schema:7,Portals:[],Travel:[],NaturalPolicies:[
+    {Dimension:'minecraft:overworld',Policy:{...rule,Weights:[1,2,3,4,5,6,7],SettlementLayout:2,RegionChunks:5}},
+    {Dimension:'minecraft:the_nether',Policy:{...rule,Weights:[150,150,300,250,100,25,25]}},
+    {Dimension:'minecraft:the_end',Policy:{...rule,Weights:[150,50,250,350,150,25,25]}}
+  ]};
+  assert.deepEqual(ledgerRisks(data,config),{risks:[],policies:3,receipts:0});
+  const runs=d=>ledgerRisks(d,config).risks;
+  assert.deepEqual(runs({...data,Schema:6}),['unsupported_ledger']);
+  for(const row of data.NaturalPolicies){
+    assert.deepEqual(runs({...data,NaturalPolicies:[row,row]}),['invalid_pinned_dimension']);
+    assert.ok(runs({...data,NaturalPolicies:[{...row,Policy:{...row.Policy,Weights:[1]}}]}).includes('pinned_layout_drift'));
+  }
+  data.NaturalPolicies[0].Policy.RegionChunks=15;
+  data.NaturalPolicies[1].Policy.SettlementLayout=2;
+  assert.deepEqual(runs(data),['pinned_layout_drift','invalid_pinned_layout']);
+});
+test('an unresolved failed draw or duplicate space cannot silently pass the release audit',()=>{
+  const {ledgerRisks}=require('./routing-preflight.cjs');
+  const Id=[1,1,1,1],Player=[1,1,1,2],Site={X:0,Y:80,Z:0,Dimension:'minecraft:overworld'};
+  const p={Id,Kind:'EXPLORATION',Phase:'FAILED',Entrance:Site,Exits:[],Participants:[],ReturnAnchors:[{Player,Site}]};
+  const data={Schema:7,Portals:[p],Travel:[{Player,Portal:Id,Id:[1,1,1,3],Anchor:Site,Source:Site,
+    Outcome:'DESTINATION',State:'PREPARED',Route:'EXPLORATION_ENTER'}],NaturalPolicies:[]};
+  assert.deepEqual(ledgerRisks(data,'').risks,['pending_travel_review','isolated_failure']);
+  for(const Phase of ['PREPARING','RESERVED','GENERATING','CLOSING','UNSUPPORTED']){
+    const result=ledgerRisks({...data,Travel:[],Portals:[{...p,Phase}]},'').risks;
+    assert.deepEqual(result,[Phase==='CLOSING'?'pending_closure':Phase==='UNSUPPORTED'?'unknown_portal_phase':'interrupted_generation']);
+  }
+  data.Portals.push({...p,Phase:'GENERATING'});
+  const risks=ledgerRisks(data,'').risks;
+  assert.ok(risks.includes('ledger_conflict'));assert.ok(risks.includes('interrupted_generation'));
+});

@@ -296,6 +296,8 @@ class AcceptanceFixturesTest {
 
     @Test void keepTestTerrainAlignsWithOriginalLowFloorWithoutCroppingTheTallTemplate() throws Exception {
         var fixture=AcceptanceFixtures.all().stream().filter(f->f.id().equals("crimson_keep")).findFirst().orElseThrow();
+        assertFalse(dev.expedition.bridge.domain.ReleaseSites.requiresSettlement(fixture.choice().content()));
+        assertTrue(dev.expedition.bridge.domain.ReleaseSites.requiresSettlement(dev.expedition.bridge.domain.KayraSite.spec()));
         var e=fixture.choice().content().environment();
         var evidence=JsonParser.parseString(Files.readString(Path.of("../audit/keep-kayra-ground-evidence.json"))).getAsJsonObject();
         int base=evidence.get("firstPieceMinY").getAsInt(),feet=evidence.get("localFeetY").getAsInt();

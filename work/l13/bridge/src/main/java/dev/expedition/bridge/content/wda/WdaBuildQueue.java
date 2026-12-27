@@ -100,7 +100,7 @@ public final class WdaBuildQueue {
             report.begin("PREPARATION",System.nanoTime(),0);
             portal.pinMechanics(DungeonCatalogLoader.current().mechanics());
             validateBeforeAllocation(portal.selection(),structure.toString());
-            if(KayraSite.selected(portal.selection().content())||SkySite.find(structure.toString())!=null||AviarySite.target(structure.toString())||FoundrySite.target(structure.toString())||MiningSite.target(structure.toString()))
+            if(ReleaseSites.requiresSettlement(portal.selection().content()))
                 TechSupplyPilot.requireTierStock(server,structure.toString());
             portal.preparationStarted(structure.toString());PortalCheckpoint.write(server,data);
             report.end(System.nanoTime());report.begin("PLANNING",System.nanoTime(),0);
