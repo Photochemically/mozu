@@ -10,19 +10,22 @@ class BuildProgressTest {
                     surface==IslandPlan.Surface.WATER?4:0);
             var base=new IslandCursor(plan);var fill=IslandCursor.foundation(plan);
             int heights=0,writes=0;
+            int maxY=Integer.MIN_VALUE,changes=0;
             while(base.hasNext()){
                 assertEquals(base.peekChunk(),fill.peekChunk());
                 var a=base.next();var b=fill.next();writes++;
                 var range=plan.solidColumn(a.x(),a.z());
-                if(surface==IslandPlan.Surface.ROCK){
-                    assertEquals(new IslandCursor.Cell(a.x(),range.top()-(a.y()-range.bottom()),a.z()),b);
-                    if(b.y()==range.top())heights++;
-                }else assertEquals(a,b);
+                int top=range.top()-(surface==IslandPlan.Surface.GRASS?3:0);
+                if(a.y()==range.bottom()){maxY=Integer.MIN_VALUE;heights++;}
+                if(b.y()>maxY){changes++;maxY=b.y();}
+                assertEquals(new IslandCursor.Cell(a.x(),a.y()<=top?top-(a.y()-range.bottom()):a.y(),a.z()),b);
+                assertEquals(plan.material(b.x(),b.y(),b.z()),fill.material(b));
                 assertEquals(base.material(a),fill.material(b));
                 assertEquals(base.completedColumns(),fill.completedColumns());
             }
             assertFalse(fill.hasNext());
-            if(surface==IslandPlan.Surface.ROCK)assertTrue(heights>0 && writes>50*heights);
+            if(surface!=IslandPlan.Surface.VOID)assertTrue(heights>0 && writes>50*heights);
+            assertTrue(changes<=heights*(surface==IslandPlan.Surface.GRASS?4:1));
         }
     }
 

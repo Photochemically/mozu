@@ -31,7 +31,9 @@ class TransitHooksTest {
     @Test void noUnownedCallbackAndNoGlobalOperationScanOnHotPaths() throws Exception {
         var tick=calls("portal/TravelEvents","tick");var ready=calls("portal/FirstVisitService","ready");
         ordered(tick,"owned","atLanding","finish","write","hasLanded","isClear","releaseIfClear");
-        ordered(ready,"presence","nearEntrance","pending","enterResolved");
+        ordered(ready,"presence","nearEntrance","pending","permits","enterResolved");
+        ordered(calls("portal/FirstVisitService","enter"),"busy","beginEntry","start","join");
+        ordered(calls("portal/FirstVisitService","tick"),"retain","sample");
         for(var path:List.of(tick,ready,calls("portal/PortalVisitEvents","tick")))
             assertTrue(Collections.disjoint(path,Set.of("operations","snapshot")));
         ordered(calls("portal/ManagedTransit","enterResolved"),"owned","route","hasLanded","divert");
@@ -48,5 +50,21 @@ class TransitHooksTest {
         for(var path:List.of(read,calls("content/NativeRiftInstaller","localTarget")))
             assertTrue(Collections.disjoint(path,Set.of("getChunk","getBlockEntity","setDestination","setBlock",
                     "setChanged","getOrCreate","receiveEntity","resolve","register")));
+    }
+
+    @Test void abortedGenerationStillFreesWindowsAndCompletesTheWaitingFuture() throws Exception {
+        for(String method:List.of("tick","stopping")) {
+            ordered(calls("content/wda/WdaBuildQueue",method),
+                    "releaseAfterFailure","fail","completeExceptionally","finishReport");
+        }
+        ordered(calls("content/wda/WdaBuildQueue","fail"),"quarantine","afterFailure");
+        ordered(calls("portal/FirstVisitService","failed"),"remove","afterFailure");
+        ordered(calls("storage/GenerationActivation","activate"),"write","saveEverything","generationComplete","write");
+    }
+
+    @Test void nativePlacementAndIndexWritesRemainBehindWindowChecks() throws Exception {
+        ordered(calls("content/wda/WdaBuildJob","step"),"ready","setBlock","close",
+                "ready","getChunk","placeInChunk","close","ready","setStartForStructure",
+                "addReferenceForStructure","close","beginRelease");
     }
 }

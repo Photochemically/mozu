@@ -59,8 +59,8 @@ public final class GoldPortalService {
         } catch(Exception failure) {
             if(cue!=null)cue.publish(server,BuildProgress.FAILED);
             if(allocating) {
-                portal.quarantine(failure.toString());data.setDirty();
-                try { PortalCheckpoint.write(server,data); } catch(java.io.IOException checkpoint){failure.addSuppressed(checkpoint);}
+                portal.quarantine(failure.toString());
+                PortalCheckpoint.afterFailure(server,data,failure);
             }
             ExpeditionBridge.LOGGER.error("Gold portal {} failed; no automatic regeneration or pocket deletion",id,failure);
             TransitNotice.show(player,"奖励房暂不可用，请查看服务器记录。已有空间不会被重置。");

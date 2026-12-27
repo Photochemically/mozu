@@ -18,7 +18,7 @@ import java.util.*;
 /** One active build per server; visitors keep their own persisted operation while sharing one pinned instance. */
 public final class FirstVisitService {
     public static final FirstVisitService INSTANCE=new FirstVisitService();
-    private record Build(PortalRecord portal,NativeRoomBuild nativeRoom,BuildCueSync cue){}
+    private record Build(PortalRecord portal,NativeRoomBuild nativeRoom,BuildCueSync cue,FirstVisitWaiters waiters){}
     private final Map<MinecraftServer,Build> active=new IdentityHashMap<>();
     private FirstVisitService(){}
 
@@ -34,6 +34,14 @@ public final class FirstVisitService {
         if(portal.phase()==PortalRecord.Phase.NEW && portal.selection()==null && !catalog.enabled()) {
             message(player,"这扇探索门尚未开放。");return false;
         }
+        // Declining a busy door must not register a visitor, roll a journey or pin an unrelated room.
+        if(portal.phase()==PortalRecord.Phase.NEW && (active.containsKey(server) || WdaBuildQueue.INSTANCE.busy(server))) {
+            message(player,"另一处空间正在形成，请稍后重试。");return false;
+        }
+        var build=active.get(server);
+        if(portal.phase()==PortalRecord.Phase.GENERATING && (build==null || build.portal()!=portal)) {
+            message(player,"未找到这扇门的生成任务，请联系管理员。");return false;
+        }
         try {
             var operation=ManagedTransit.beginEntry(player,portal);
             // A Limbo diversion never pins content, allocates a pocket, or starts a building job.
@@ -45,10 +53,9 @@ public final class FirstVisitService {
                     portal.selectContent(catalog.select(portal));
                     data.setDirty();PortalCheckpoint.write(server,data);
                 }
-                if(active.containsKey(server) || WdaBuildQueue.INSTANCE.busy(server)) {
-                    message(player,"另一处空间正在形成，请稍后重试。");return false;
-                }
-                start(server,portal);
+                start(server,portal,operation);
+            } else {
+                build.waiters().join(operation);
             }
             message(player,"空间正在形成，请在门旁稍候。");return false;
         } catch(TravelLedger.ArrivalNotClearedException waiting) {
@@ -58,16 +65,18 @@ public final class FirstVisitService {
             // A fresh pre-allocation failure is a bounded retry, not a quarantine.
             if(portal.phase()==PortalRecord.Phase.NEW && portal.destination()==null && portal.failure().isBlank()) {
                 classify(server,portal,failure);
-                try { PortalCheckpoint.write(server,data); } catch(java.io.IOException save) { failure.addSuppressed(save); }
+                PortalCheckpoint.afterFailure(server,data,failure);
             }
             message(player,"空间暂不可用。已有地牢不会被重置。");return false;
         }
     }
-    private void start(MinecraftServer server,PortalRecord portal) throws Exception {
+    private void start(MinecraftServer server,PortalRecord portal,TravelOperation first) throws Exception {
         var data=ExpeditionSavedData.get(server);var spec=portal.selection().content();
         portal.beginRetryAttempt();
         var cue=new BuildCueSync(portal);
-        active.put(server,new Build(portal,null,cue));
+        var waiters=new FirstVisitWaiters(portal.id(),portal.kind());
+        waiters.join(first);
+        active.put(server,new Build(portal,null,cue,waiters));
         cue.publish(server,BuildProgress.START);
         try {
             if(spec.provider()==DungeonSpec.Provider.NATIVE) {
@@ -76,7 +85,7 @@ public final class FirstVisitService {
                 portal.preparationStarted(spec.target());data.setDirty();PortalCheckpoint.write(server,data);
                 new NativeRoomProvider().generate(server,portal,spec);
                 portal.generationStarted();data.setDirty();PortalCheckpoint.write(server,data);
-                active.put(server,new Build(portal,new NativeRoomBuild(server,portal),cue));
+                active.put(server,new Build(portal,new NativeRoomBuild(server,portal),cue,waiters));
             } else {
                 var e=spec.environment();
                 WdaBuildQueue.INSTANCE.enqueue(server,portal,ResourceLocation.parse(spec.target()),
@@ -97,6 +106,12 @@ public final class FirstVisitService {
         if(event.phase!=TickEvent.Phase.END)return;
         var server=event.getServer();var build=active.get(server);
         if(build==null)return;
+        build.waiters().retain(id->{
+            var player=server.getPlayerList().getPlayer(id);
+            return player!=null && player.isAlive() && !player.isRemoved()
+                    && build.portal().visits().presence(id)==VisitLedger.Presence.ENTERING
+                    && nearEntrance(player,build.portal());
+        });
         build.cue().sample(server,()->build.nativeRoom()!=null ? build.nativeRoom().progress()
                 : WdaBuildQueue.INSTANCE.progress(server,build.portal().id()));
         if(build.nativeRoom()==null)return;
@@ -105,16 +120,19 @@ public final class FirstVisitService {
     }
     private void ready(MinecraftServer server,PortalRecord portal) throws Exception {
         var build=active.get(server);
-        if(build!=null && build.nativeRoom()!=null)build.cue().publish(server,BuildProgress.SAVING);
+        if(build==null || build.portal()!=portal)throw new IllegalStateException("Lost first visit owner");
+        if(build.nativeRoom()!=null)build.cue().publish(server,BuildProgress.SAVING);
         GenerationActivation.activate(server,portal);
-        active.remove(server);
-        if(build!=null && portal.phase()==PortalRecord.Phase.READY)build.cue().publish(server,BuildProgress.READY);
+        active.remove(server,build);
+        if(portal.phase()!=PortalRecord.Phase.READY)return;
+        build.cue().publish(server,BuildProgress.READY);
         var data=ExpeditionSavedData.get(server);
         for(var player:List.copyOf(server.getPlayerList().getPlayers())) {
-            if(!player.isAlive()||portal.visits().presence(player.getUUID())!=VisitLedger.Presence.ENTERING||!nearEntrance(player,portal))continue;
-            var op=data.travel().pending(player.getUUID(),portal.id(),TravelRoute.of(portal.kind(),true));
-            if(op==null||op.outcome()!=TravelOperation.Outcome.DESTINATION)continue;
-            try { ManagedTransit.enterResolved(player,portal,op); }
+            try {
+                if(!player.isAlive()||player.isRemoved()||portal.visits().presence(player.getUUID())!=VisitLedger.Presence.ENTERING||!nearEntrance(player,portal))continue;
+                var op=data.travel().pending(player.getUUID(),portal.id(),TravelRoute.of(portal.kind(),true));
+                if(build.waiters().permits(player.getUUID(),op))ManagedTransit.enterResolved(player,portal,op);
+            }
             catch(Exception failure){ExpeditionBridge.LOGGER.error("Prepared instance {} remains ready; player transit can retry",portal.id(),failure);}
         }
     }
@@ -130,8 +148,7 @@ public final class FirstVisitService {
             // Already classified by the enqueue path or a previous attempt; fresh failures classify once.
             classify(server,portal,failure);
         }
-        data.setDirty();
-        try{PortalCheckpoint.write(server,data);}catch(java.io.IOException save){failure.addSuppressed(save);}
+        PortalCheckpoint.afterFailure(server,data,failure);
         if(portal.phase()==PortalRecord.Phase.FAILED)
             ExpeditionBridge.LOGGER.error("Instance {} quarantined; no content replacement, regeneration or cleanup",portal.id(),failure);
         else

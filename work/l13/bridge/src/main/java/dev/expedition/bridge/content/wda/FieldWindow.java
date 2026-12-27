@@ -64,6 +64,6 @@ final class FieldWindow implements AutoCloseable {
 
     @Override public void close(){
         consecutive=0;
-        while(!held.isEmpty())source.release(held.remove(held.size()-1));
+        TerrainChunkWindow.drain(held,source);
     }
 }

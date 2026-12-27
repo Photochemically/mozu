@@ -8,9 +8,15 @@ import java.util.function.Predicate;
 /** Keep the original entrance behind the visitor and reserve a clear step forward. No terrain edits. */
 public final class EntryApproach {
     public record Choice(BlockPos feet,Direction forward) {}
+    private static final List<Direction> DEFAULT=List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST);
+    // IslandPlan reserves its first perimeter exit east of the building. Prefer looking inward.
+    private static final List<Direction> EAST_RIM=List.of(Direction.WEST,Direction.NORTH,Direction.SOUTH,Direction.EAST);
     private EntryApproach() {}
     public static Optional<Choice> find(BlockPos door,BlockBounds bounds,Predicate<BlockPos> clear) {
-        for(int distance:new int[]{2,1})for(var facing:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)) {
+        return find(door,bounds,clear,false);
+    }
+    static Optional<Choice> find(BlockPos door,BlockBounds bounds,Predicate<BlockPos> clear,boolean eastRim) {
+        for(int distance=2;distance>=1;distance--)for(var facing:eastRim?EAST_RIM:DEFAULT) {
             boolean usable=true;
             for(int step=1;step<=distance+1;step++) {
                 var p=door.relative(facing,step);

@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-27",
+  "base": "39bef7afc8784fff054ee4a15e21e0cc4c8f46f5",
+  "scope": "L13 staged chunk windows, entrance orientation, first visit ownership, failure checkpoints and closed-world checks",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "enabledByDefault": false,
+  "java": {
+    "full": {
+      "tasks": "--max-workers=2 verifyL12City build verifyCageMixins verifyP3Mixins verifyTechSupplies verifyCityProfile verifyTowerRouting verifyJei verifyRiftFaces",
+      "classes": 310,
+      "tests": 1949,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "finalTargeted": {
+      "tasks": "--max-workers=2 test --tests '*BuildWindowsTest' --tests '*FieldWindowTest' --tests '*TerrainChunkWindowTest' --tests '*BuildProgressTest' --tests '*WdaTickPacerTest' --tests '*WdaBuildReport*Test' --tests '*Island*Test' --tests '*ConstructionFluidBufferTest' --tests '*StructureIndexGridTest' --tests '*Boarding*Test' --tests '*Interior*Test' --tests '*GuardFollowContractTest' --tests '*Transit*Test' --tests '*Travel*Test' --tests '*FailedGate*Test' --tests '*Journal*Test' --tests '*Visit*Test' --tests '*CombatCueContractTest' --tests '*PortalPersistenceTest' --tests '*Gold*Test' --tests '*EntryApproachTest' --tests '*ManagedTriggerClearanceTest' --tests '*SafeLanding*Test' reobfJar verifyRiftFaces",
+      "classes": 33,
+      "tests": 192,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "note": "Full suite preceded the secondary-save handling and perimeter orientation changes. Final targeted run includes those changes and repeats reobfuscation and both rift checks. Counts overlap."
+  },
+  "jar": {
+    "bytes": 3637319,
+    "sha256": "262c83648ba835e9392b1ae4b67395b24a5fffe951d05d3b03945092c236268a"
+  },
+  "warnings": "53 previously observed missing types in offline Mixin checks; no failed injection checks. Deprecated Gradle APIs remain.",
+  "node": {
+    "files": [
+      "loot-budget/tiers/growth-check.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs",
+      "field-check.test.cjs",
+      "field-templates.test.cjs",
+      "farm-grave-review/audit-farm-grave.test.cjs",
+      "site-loot-check.test.cjs",
+      "apo-tower-review/audit-apo-tower.test.cjs",
+      "apo-tower-review/compare-tower.test.cjs",
+      "caravan-review/audit-caravan.test.cjs",
+      "structure-review/wda-functions.test.cjs",
+      "tower-check.test.cjs",
+      "audit-bic-structures.test.cjs",
+      "journey-check.test.cjs",
+      "mound-check.test.cjs",
+      "tower-stock.test.cjs",
+      "structure-review/reserve-loot.test.cjs",
+      "fleet-audit.test.cjs",
+      "fleet-cabin.test.cjs",
+      "dark-check.test.cjs",
+      "pumpkin-review/audit-pumpkin-review.test.cjs",
+      "pumpkin-lord-review/audit-pumpkin-lord.test.cjs",
+      "foundry-check.test.cjs",
+      "mining-check.test.cjs",
+      "aviary-check.test.cjs",
+      "sky-check.test.cjs",
+      "kayra-check.test.cjs",
+      "seven-save-check.test.cjs",
+      "pumpkin-check.test.cjs",
+      "routing-preflight.test.cjs",
+      "routing-pair.test.cjs",
+      "field-route.test.cjs",
+      "village-farm.test.cjs",
+      "resident-check.test.cjs",
+      "field-recovery.test.cjs",
+      "settlement.test.cjs",
+      "../l12/city.test.cjs",
+      "../l12/spawns.test.cjs",
+      "../l12/skyline.test.cjs",
+      "../l12/ecology.test.cjs",
+      "../l12/catalog.test.cjs",
+      "settlement-replay.test.cjs",
+      "summarize-wda-builds.test.cjs",
+      "build-review.test.cjs"
+    ],
+    "tests": 400,
+    "pass": 400,
+    "failures": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "routingPreflight": {
+    "pinned": 25,
+    "jei": true,
+    "source": {
+      "wda": 37,
+      "bic": 31,
+      "apotheosis": 4,
+      "graves": 19,
+      "careerHouses": 25,
+      "farmRetained": true
+    },
+    "baseMaps": 31,
+    "mixins": 138,
+    "installedMatches": false,
+    "world": "B3",
+    "height512": true,
+    "tiers15": true,
+    "naturalEnabled": false,
+    "catalogEnabled": false,
+    "blockers": [
+      "candidate_not_installed",
+      "catalog_closed",
+      "comparison_marker",
+      "development_world",
+      "missing_grass",
+      "missing_v11",
+      "natural_closed"
+    ],
+    "offlinePrerequisitesMet": false,
+    "runtimeAcceptancePassed": false
+  },
+  "historicalReadOnly": {
+    "worlds": 6,
+    "records": 36,
+    "matched": 31,
+    "distinctMatchedStructures": 11,
+    "placementChunks": 2414,
+    "terrainBlocksWritten": 29601010,
+    "held": 5,
+    "arrived": 24,
+    "departed": 24,
+    "observedPair": 2,
+    "reloadRoutes": 1,
+    "issues": 0,
+    "unreadable": 0,
+    "unmatched": 0,
+    "rows": [
+      {
+        "sample": "B3",
+        "records": 2,
+        "matched": 2,
+        "held": 0,
+        "arrived": 2,
+        "observedPair": 1,
+        "reloadRoutes": 0
+      },
+      {
+        "sample": "B2",
+        "records": 5,
+        "matched": 5,
+        "held": 0,
+        "arrived": 5,
+        "observedPair": 0,
+        "reloadRoutes": 0
+      },
+      {
+        "sample": "B",
+        "records": 4,
+        "matched": 2,
+        "held": 2,
+        "arrived": 2,
+        "observedPair": 0,
+        "reloadRoutes": 0
+      },
+      {
+        "sample": "seven-map",
+        "records": 7,
+        "matched": 6,
+        "held": 1,
+        "arrived": 6,
+        "observedPair": 0,
+        "reloadRoutes": 0
+      },
+      {
+        "sample": "city-profile",
+        "records": 1,
+        "matched": 1,
+        "held": 0,
+        "arrived": 1,
+        "observedPair": 1,
+        "reloadRoutes": 1
+      },
+      {
+        "sample": "legacy",
+        "records": 17,
+        "matched": 15,
+        "held": 2,
+        "arrived": 8,
+        "observedPair": 0,
+        "reloadRoutes": 0
+      }
+    ],
+    "scope": "Archived data only. Missing observations and historical failed builds remain pending. Does not measure the new binary."
+  },
+  "pending": [
+    "New large build under comparable load and water-phase timing",
+    "Voluntary two-player departure and rejoin",
+    "B3 tower interior after reload and view at arrival",
+    "Unverified runtime and formal rollout prerequisites"
+  ]
+}

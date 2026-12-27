@@ -39,7 +39,10 @@ public final class ManagedTransit {
         if(portal.phase()!=PortalRecord.Phase.READY || !GoldPortalService.nativeIdentityMatches(player.server,portal))return false;
         var arrival=portal.destination().arrival();var world=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(arrival.dimension())));
         if(world==null)return false;
-        var landing=SafeLanding.explorationEntry(player,world,new BlockPos(arrival.x(),arrival.y(),arrival.z()),portal.destination().bounds());
+        var content=portal.selection()==null?null:portal.selection().content();
+        boolean eastRim=content!=null && content.provider().usesStructurePipeline()
+                && content.environment().entryMode()==DungeonSpec.EntryMode.PERIMETER && portal.exits().contains(arrival);
+        var landing=SafeLanding.explorationEntry(player,world,new BlockPos(arrival.x(),arrival.y(),arrival.z()),portal.destination().bounds(),eastRim);
         if(landing.isEmpty()){unavailable(player);return false;}
         return perform(player,portal,op,SafeLanding.site(world,landing.get().feet()),landing.get().forward().toYRot(),0);
     }

@@ -122,3 +122,16 @@ test('unverified legacy reports and malformed or mixed input cannot pass', () =>
   assert.throws(() => compare([]))
   assert.throws(() => compare([{...old, runtimeAcceptancePassed:true}]))
 })
+
+test('a legacy door without a type is inconclusive and cannot conceal later changes',()=>{
+  const old=capture(2)
+  delete old.portals[0].doorType
+  const first=capture(1),last=capture(3)
+  const result=compare([first,old,last])
+  assert.deepEqual(result.issues,[])
+  assert.deepEqual(result.missing,['door_type'])
+  last.portals[0].doorType='ECHO'
+  assert.ok(codes(compare([first,old,last])).includes('entrance_changed'))
+  old.portals[0].entrance.x++
+  assert.ok(codes(compare([first,old])).includes('entrance_changed'))
+})

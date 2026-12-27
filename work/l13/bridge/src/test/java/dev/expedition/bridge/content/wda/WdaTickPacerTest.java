@@ -94,4 +94,37 @@ class WdaTickPacerTest {
         }));
         assertEquals(1, pacer.run(clock::get, () -> true, work(0)).steps());
     }
+
+    @Test void moderateLoadRequiresThreeSteadyIntervalsAndKeepsAnAbsoluteDeadline() {
+        assertEquals(4,budget(0,16,true));
+        assertEquals(4,budget(50,16,true));
+        assertEquals(4,budget(100,16,true));
+        assertEquals(5,budget(150,16,true));
+        assertEquals(WdaTickPacer.Stop.SERVER_TIME,pacer.stop());
+        assertEquals(1,pacer.extraSteps());
+        assertEquals(6,budget(200,12,true));
+        assertEquals(4,budget(250,17,true));
+        assertEquals(4,budget(300,14,false));
+        assertEquals(4,budget(350,12,true));
+        pacer.start(400*MS);
+        clock.set(412*MS);
+        assertEquals(1,pacer.run(clock::get,()->false,true,work(4*MS)).steps());
+        assertEquals(4,budget(450,12,true));
+        assertEquals(4,budget(525,12,true));
+        assertEquals(WdaTickPacer.Stop.BATCH_TIME,pacer.stop());
+    }
+
+    @Test void aColdTargetAndForgePressureAreDifferentFromAnOverrun() {
+        pacer.start(0);
+        pacer.run(clock::get,()->false,work(1));
+        assertEquals(WdaTickPacer.Stop.BACKPRESSURE,pacer.stop());
+        pacer.start(1);
+        pacer.run(clock::get,()->true,()->false);
+        assertEquals(WdaTickPacer.Stop.STEP_BOUNDARY,pacer.stop());
+        pacer.start(2);
+        pacer.run(clock::get,()->true,work(6*MS));
+        assertEquals(WdaTickPacer.Stop.SLOW_STEP,pacer.stop());
+        pacer.run(clock::get,()->true,work(1));
+        assertEquals(WdaTickPacer.Stop.NO_START,pacer.stop());
+    }
 }

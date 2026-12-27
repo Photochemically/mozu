@@ -13,17 +13,21 @@ final class WdaTickPacer {
     private static final long SLOW_STEP = 6_000_000L;
 
     record Batch(int steps, long nanos) {}
+    enum Stop { STEP_BOUNDARY, NO_START, COUNT, SLOW_STEP, SERVER_TIME, BATCH_TIME, BACKPRESSURE }
+    private Stop stop;
+    Stop stop() { return stop; }
     // Extra solid columns only after a normally paced tick with plenty of headroom.
     private static final long IDLE_LAST_START = 21_000_000L;
     private long tickStart;
-    private boolean priorStart, normalCadence;
+    private boolean priorStart,priorSolidBatch;
+    private int stable;
     private int extraSteps;
     int extraSteps() { return extraSteps; }
     private boolean started;
 
     void start(long now) {
         long interval = now - tickStart;
-        normalCadence = priorStart && interval >= 45_000_000L && interval <= 54_000_000L;
+        stable = priorStart && interval >= 45_000_000L && interval <= 54_000_000L ? Math.min(3, stable+1) : 0;
         priorStart = true;
         tickStart = now;
         started = true;
@@ -36,7 +40,11 @@ final class WdaTickPacer {
     Batch run(LongSupplier clock, BooleanSupplier haveTime, boolean solid, BooleanSupplier advance) {
         long begin = clock.getAsLong();
         extraSteps = 0;
-        boolean spare = solid && normalCadence && begin - tickStart <= 10_000_000L;
+        // A moderately busy but steady server may also spend its spare time on stone.
+        // The absolute server deadline and Forge backpressure always win.
+        long elapsed = begin - tickStart;
+        boolean spare = solid && stable > 0 && (elapsed <= 10_000_000L || stable == 3 && priorSolidBatch && elapsed <= 16_000_000L);
+        priorSolidBatch = false;
         long deadline = spare ? IDLE_LAST_START : LAST_START;
         // An entrance can enqueue work after START. Do not guess the spare time of that tick.
         boolean measured = started;
@@ -45,9 +53,15 @@ final class WdaTickPacer {
             long before = clock.getAsLong();
             boolean more = advance.getAsBoolean();
             long now = clock.getAsLong();
-            if (!more || !measured || steps >= MAX_STEPS || now - before >= SLOW_STEP
-                    || now - begin >= deadline || now - tickStart >= SERVER_LAST_START
-                    || !haveTime.getAsBoolean()) {
+            stop = !more ? Stop.STEP_BOUNDARY
+                    : !measured ? Stop.NO_START
+                    : steps >= MAX_STEPS ? Stop.COUNT
+                    : now - before >= SLOW_STEP ? Stop.SLOW_STEP
+                    : now - tickStart >= SERVER_LAST_START ? Stop.SERVER_TIME
+                    : now - begin >= deadline ? Stop.BATCH_TIME
+                    : !haveTime.getAsBoolean() ? Stop.BACKPRESSURE : null;
+            if (stop != null) {
+                priorSolidBatch = solid && (stop == Stop.BATCH_TIME || stop == Stop.COUNT || stop == Stop.SERVER_TIME);
                 return new Batch(steps, now - begin);
             }
             if (now - begin >= LAST_START) extraSteps++;

@@ -17,6 +17,21 @@ public final class PortalCheckpoint {
         store(data,server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(ExpeditionSavedData.NAME+".dat"),
                 SharedConstants.getCurrentVersion().getDataVersion().getVersion());
     }
+    /** A secondary save failure must not skip queue completion or hide the original generation failure.
+     * Normal commits, including the READY barrier, still propagate all errors. */
+    public static void afterFailure(MinecraftServer server,ExpeditionSavedData data,Throwable original) {
+        afterFailure(data,original,()->write(server,data));
+    }
+    @FunctionalInterface interface FailureSave { void write() throws IOException; }
+    static void afterFailure(ExpeditionSavedData data,Throwable original,FailureSave save) {
+        data.setDirty();
+        try { save.write(); }
+        catch(IOException|RuntimeException secondary) {
+            data.setDirty();
+            if(secondary!=original)original.addSuppressed(secondary);
+        }
+    }
+
     static void store(ExpeditionSavedData data,java.nio.file.Path target,int version) throws IOException {
         // A failed explicit checkpoint must be retried even when the caller just
         // committed a different snapshot. Clear dirty only after replacement.

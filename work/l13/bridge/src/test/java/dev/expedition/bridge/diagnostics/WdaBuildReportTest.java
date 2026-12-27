@@ -90,4 +90,27 @@ class WdaBuildReportTest {
         assertTrue(next.get("p95Above100Milliseconds").getAsBoolean());
         assertFalse(next.has("p95UpperMilliseconds"));
     }
+
+    @Test void queuesKeepIndependentWindowsAndDoNotChangeEarlierSnapshots(){
+        var report=report();
+        report.chunkWindow("STRUCTURE",3,1,false);
+        report.queueTick(1,1_000_000,0,"STRUCTURE","STEP_BOUNDARY");
+        var before=report.snapshot(1_000_000).getAsJsonObject("queueWork");
+        report.chunkWindow("STRUCTURE",7,2,true);
+        report.queueTick(1,61_000_000,0,"STRUCTURE","STEP_BOUNDARY");
+        report.chunkWindow("INDEX",4,0,false);
+        report.queueTick(2,5_000_000,0,"INDEX","BACKPRESSURE");
+        var after=report.snapshot(67_000_000).getAsJsonObject("queueWork");
+        assertEquals("windowed-v1",after.get("scheduler").getAsString());
+        assertEquals(1,before.getAsJsonObject("phases").getAsJsonObject("STRUCTURE").get("waitTicks").getAsInt());
+        var phases=after.getAsJsonObject("phases");
+        var row=phases.getAsJsonObject("STRUCTURE");
+        assertTrue(row.get("synchronousFallback").getAsBoolean());
+        assertEquals(7,row.get("ticketRequests").getAsInt());
+        assertEquals(2,row.getAsJsonObject("yields").get("STEP_BOUNDARY").getAsInt());
+        assertEquals(1,row.get("over50Milliseconds").getAsInt());
+        assertEquals(62,row.get("workMilliseconds").getAsDouble());
+        assertEquals(2,phases.getAsJsonObject("INDEX").get("steps").getAsInt());
+        assertFalse(phases.getAsJsonObject("INDEX").get("synchronousFallback").getAsBoolean());
+    }
 }

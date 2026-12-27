@@ -118,4 +118,26 @@ class JournalDurabilityTest {
         tag.getList("Travel",10).add(other);
         assertThrows(IllegalArgumentException.class,()->ExpeditionSavedData.load(tag));
     }
+
+    @Test void failedGenerationRetainsOriginalAndDirtyStateEvenOnSecondaryRuntimeFailure() throws Exception {
+        p.quarantine("original");
+        var original=new IllegalStateException("original");
+        for(Exception secondary:List.of(new IOException("locked"),new IllegalStateException("serialization"),original)){
+            data.setDirty(false);
+            PortalCheckpoint.afterFailure(data,original,()->{
+                assertTrue(data.isDirty());
+                if(secondary instanceof IOException io)throw io;
+                throw (RuntimeException)secondary;
+            });
+            assertTrue(data.isDirty());
+            assertEquals(PortalRecord.Phase.FAILED,p.phase());
+            assertEquals("original",p.failure());
+        }
+        assertEquals(2,original.getSuppressed().length);
+        PortalCheckpoint.afterFailure(data,original,()->PortalCheckpoint.store(data,target(),3465));
+        assertFalse(data.isDirty());
+        var restored=ExpeditionSavedData.load(NbtIo.readCompressed(target().toFile()).getCompound("data"));
+        assertEquals(PortalRecord.Phase.FAILED,restored.get(p.id()).phase());
+        assertEquals(op.id(),restored.travel().pending(player,p.id(),op.route()).id());
+    }
 }

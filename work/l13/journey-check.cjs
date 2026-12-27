@@ -15,7 +15,7 @@ function compare(reports, requested, requireReload = false) {
   const issues = [], notes = [], history = [], missing = new Set()
   const loads = new Set(), times = new Set(), participants = new Set()
   const ops = new Map(), defeated = new Set(), anchors = new Map(), verified = new Set()
-  let pinned, identity, selection, latestTime, lastLoad, arrival = false, closed = false, physical = false, endpoints = []
+  let pinned, identity, doorType, selection, latestTime, lastLoad, arrival = false, closed = false, physical = false, endpoints = []
   for (const [i, r] of reports.entries()) {
     const issue = code => issues.push({ sample: i + 1, code })
     const note = code => notes.push({ sample: i + 1, code })
@@ -55,7 +55,15 @@ function compare(reports, requested, requireReload = false) {
     latestTime = r.gameTime
     if (!p.seedExact) missing.add('exact_seed')
     if (p.seedExact != null) ok(/^-?\d+$/.test(p.seedExact) && typeof p.seedExact === 'string', '无效种子')
-    const key = [p.kind, p.doorType, p.configuredTier, site(p.entrance)]
+    // Older schema-2 exports predate the doorType field. Record the gap, but
+    // never forget the most recent observed type across an incomplete capture.
+    if (p.doorType === undefined) missing.add('door_type')
+    else {
+      ok(typeof p.doorType === 'string' && p.doorType.length > 0, '无效门型')
+      if (doorType && doorType !== p.doorType) issue('entrance_changed')
+      doorType = p.doorType
+    }
+    const key = [p.kind, p.configuredTier, site(p.entrance)]
     if (identity && !equal(key, identity)) issue('entrance_changed')
     identity = key
     if (selection && !equal(selection, p.selection)) issue('selection_changed')

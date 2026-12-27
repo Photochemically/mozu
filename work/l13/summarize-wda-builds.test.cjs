@@ -39,3 +39,40 @@ test('preserve adjacent long seeds, ignore unrelated reports and count incomplet
   assert.equal(summaries.length,2)
   assert.notEqual(summaries[0].seed,summaries[1].seed)
 })
+
+function measured() {
+  const phases={}
+  for(const [stage,ticks,steps,waitTicks] of [['ISLAND',5,16,2],['WATER',2,2,1],['STRUCTURE',93,93,3],['INDEX',13,91,1],['FLUID_RELEASE',1,1,0]])
+    phases[stage]={ticks,steps,waitTicks,ticketRequests:4,synchronousFallback:false,workMilliseconds:ticks,
+      over50Milliseconds:0,maxMilliseconds:1,yields:{STEP_BOUNDARY:ticks-1,BACKPRESSURE:1}}
+  return {...base,timings:Object.entries(phases).map(([stage,p])=>({stage,samples:p.steps})),
+    queueWork:{ticks:114,steps:203,over50Milliseconds:0,maxMilliseconds:1,
+      terrainSynchronousFallback:false,terrainWaitTicks:2,phases,scheduler:'windowed-v1'}}
+}
+test('separate old workloads and report all pass waits, backpressure and fallbacks',()=>{
+  const r=measured()
+  r.queueWork.phases.INDEX.synchronousFallback=true
+  const {summaries,excluded}=summarize([r,{...base,runId:'b',queueWork:{idleTerrainSteps:4}},
+    {...r,runId:'c',encounterBudget:{budget:60}}])
+  assert.equal(excluded,0)
+  assert.equal(summaries.length,3)
+  const [v,old]=summaries
+  assert.equal(v.allWindowWaitTicks,7)
+  assert.equal(v.forgeStops,5)
+  assert.equal(v.queueMs,114)
+  assert.equal(v.anyFallbackRuns,1)
+  assert.equal(v.fallbackRuns,0)
+  assert.equal(old.allWindowWaitTicks,null)
+})
+test('reject impossible stage sums, repeated placement, truncated windows and unknown schedulers',()=>{
+  for(const change of [
+    q=>q.steps++,q=>q.over50Milliseconds++,q=>q.phases.INDEX.waitTicks++,
+    q=>q.phases.STRUCTURE.waitTicks--,q=>q.phases.ISLAND.yields.BACKPRESSURE--,
+    q=>delete q.phases.WATER.ticketRequests,q=>q.phases.WATER=null,
+    q=>q.scheduler='unknown',q=>q.phases.STRUCTURE.maxMilliseconds=NaN
+  ]) {
+    const r=measured()
+    change(r.queueWork)
+    assert.equal(summarize([r]).excluded,1)
+  }
+})

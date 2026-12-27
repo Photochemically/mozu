@@ -36,6 +36,30 @@ public final class WdaBuildReport {
         int bucket=nanos>100_000_000L?101:(int)((nanos+999_999L)/1_000_000L);
         queueMillis[bucket]++;
     }
+    private static final class Window {
+        int requests,waits;
+        boolean fallback;
+    }
+    private static final class Phase {
+        long ticks,steps,nanos,max,over50;
+        final Map<String,Long> yields=new LinkedHashMap<>();
+    }
+    private final Map<String,Window> windows=new LinkedHashMap<>();
+    private final Map<String,Phase> phases=new LinkedHashMap<>();
+    public void chunkWindow(String name,int requests,int waits,boolean fallback) {
+        var w=windows.computeIfAbsent(name,k->new Window());
+        w.requests=requests;w.waits=waits;w.fallback=fallback;
+    }
+
+    // Every batch belongs to exactly one phase, including its last step and any readiness polls.
+    public void queueTick(int steps,long nanos,int extraSteps,String phase,String reason) {
+        queueTick(steps,nanos,extraSteps);
+        var p=phases.computeIfAbsent(phase,k->new Phase());
+        p.ticks++;p.steps+=steps;p.nanos+=nanos;p.max=Math.max(p.max,nanos);
+        if(nanos>50_000_000L)p.over50++;
+        p.yields.merge(reason,1L,Long::sum);
+    }
+
     private int waitTicks;
     private boolean synchronousFallback;
     public void terrainWindow(int waits, boolean fallback) {
@@ -44,6 +68,27 @@ public final class WdaBuildReport {
     }
     private JsonObject queueSummary() {
         var q=new JsonObject();
+        if(!phases.isEmpty()) {
+            q.addProperty("scheduler","windowed-v1");
+            var detail=new JsonObject();
+            phases.forEach((name,p)->{
+                var row=new JsonObject();
+                row.addProperty("ticks",p.ticks);row.addProperty("steps",p.steps);
+                row.addProperty("workMilliseconds",p.nanos/1_000_000.0);
+                row.addProperty("maxMilliseconds",p.max/1_000_000.0);
+                row.addProperty("over50Milliseconds",p.over50);
+                var reasons=new JsonObject();
+                p.yields.forEach(reasons::addProperty);row.add("yields",reasons);
+                var window=windows.get(name);
+                if(window!=null) {
+                    row.addProperty("ticketRequests",window.requests);
+                    row.addProperty("waitTicks",window.waits);
+                    row.addProperty("synchronousFallback",window.fallback);
+                }
+                detail.add(name,row);
+            });
+            q.add("phases",detail);
+        }
         q.addProperty("terrainWaitTicks",waitTicks);
         q.addProperty("terrainSynchronousFallback",synchronousFallback);
         q.addProperty("ticks",queueTicks);q.addProperty("steps",queueSteps);

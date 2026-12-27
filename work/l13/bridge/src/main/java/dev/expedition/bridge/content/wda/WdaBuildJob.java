@@ -38,7 +38,7 @@ final class WdaBuildJob {
     // Radius zero requests FULL without ticking the pocket. Separate type, explicit removal, finite TTL.
     private static final TicketType<ChunkPos> TERRAIN_TICKET = TicketType.create(
             "expedition_bridge_terrain", Comparator.comparingLong((ChunkPos p)->p.toLong()), TerrainChunkWindow.TICKET_TIMEOUT);
-    private final TerrainChunkWindow terrain;
+    private final TerrainChunkWindow terrain,basin,placement,references;
     private final IslandCursor island;
     private final IslandCursor water;
     private final ConstructionFluidBuffer fluidTicks;
@@ -183,6 +183,9 @@ final class WdaBuildJob {
         minChunkX=Math.floorDiv(b.minX(),16);maxChunkX=Math.floorDiv(b.maxX(),16);
         minChunkZ=Math.floorDiv(b.minZ(),16);maxChunkZ=Math.floorDiv(b.maxZ(),16);
         indexGrid=new StructureIndexGrid(minChunkX,minChunkZ,maxChunkX,maxChunkZ);
+        basin=new TerrainChunkWindow(plan.island(),chunkAccess,true);
+        placement=new TerrainChunkWindow(indexGrid,chunkAccess);
+        references=new TerrainChunkWindow(indexGrid,chunkAccess);
         rewind();
     }
     Stage stage() { return stage; }
@@ -203,19 +206,27 @@ final class WdaBuildJob {
     // Never batch native structure placement, fluid release or a transition between stages.
     boolean canBatch() {
         if(stage==Stage.ISLAND)return terrain.canBatch();
+        if(stage==Stage.WATER)return basin.canBatch();
         if(stage==Stage.PERIMETER_ROUTE||stage==Stage.INTERIOR_SITES&&(kayra!=null||sky!=null||aviary!=null||foundry!=null||mining!=null))return true;
-        if(stage!=Stage.INDEX || indexedChunks>=structureChunks())return false;
+        if(stage!=Stage.INDEX || !references.canBatch() || indexedChunks>=structureChunks())return false;
         var source=world.getChunkSource();
         var anchor=indexGrid.anchorFor(chunkX,chunkZ);
         return source.getChunkNow(chunkX,chunkZ)!=null
                 && (indexed.contains(anchor) || source.getChunkNow(anchor.x(),anchor.z())!=null);
     }
-    void releaseTerrain() { try { terrain.close(); } finally { if(annex!=null)annex.release(); } }
+    void releaseTerrain() {
+        // A broken release must not prevent cleanup of the other windows.
+        try(terrain;basin;placement;references) { if(annex!=null)annex.release(); }
+    }
     long blocks() { return blocks; }
     long chunkPlacements() { return chunkPlacements; }
     long maxUnitNanos() { return maxUnitNanos; }
     void describeProgress(dev.expedition.bridge.diagnostics.WdaBuildReport report) {
         report.terrainWindow(terrain.waitTicks(),terrain.fallback());
+        report.chunkWindow("ISLAND",terrain.requests(),terrain.waitTicks(),terrain.fallback());
+        report.chunkWindow("WATER",basin.requests(),basin.waitTicks(),basin.fallback());
+        report.chunkWindow("STRUCTURE",placement.requests(),placement.waitTicks(),placement.fallback());
+        report.chunkWindow("INDEX",references.requests(),references.waitTicks(),references.fallback());
         if(kayra!=null&&stage==Stage.CONTENT_READY)kayra.report(report);
         if(sky!=null&&stage==Stage.CONTENT_READY)sky.report(report);
         if(aviary!=null&&stage==Stage.CONTENT_READY)aviary.report(report);
@@ -335,16 +346,17 @@ final class WdaBuildJob {
         try {
             if(stage==Stage.ISLAND || stage==Stage.WATER) {
                 var cursor=stage==Stage.ISLAND?island:water;
-                var chunk=stage==Stage.ISLAND && cursor.hasNext()?cursor.peekChunk():null;
-                if(chunk!=null && !terrain.ready(chunk,world.getServer().getTickCount()))return;
+                var window=stage==Stage.ISLAND?terrain:basin;
+                var chunk=cursor.hasNext()?cursor.peekChunk():null;
+                if(chunk!=null && !window.ready(chunk,world.getServer().getTickCount()))return;
                 // Only cache the read side for this one pinned chunk and step. All writes still go
                 // through ServerLevel, including light, block protection and client notifications.
-                var pinned=chunk!=null && !terrain.fallback()?world.getChunkSource().getChunkNow(chunk.x(),chunk.z()):null;
+                var pinned=chunk!=null && !window.fallback()?world.getChunkSource().getChunkNow(chunk.x(),chunk.z()):null;
                 int written=0;
                 while(written<maxBlocks && (written==0 || System.nanoTime()-started<budgetNanos) && cursor.hasNext()) {
                     // Stop before the next chunk. A cold target must never be synchronously loaded
-                    // by a speculative extra step. On timeout use the original write loop.
-                    if(chunk!=null && !terrain.fallback() && !chunk.equals(cursor.peekChunk()))break;
+                    // by a speculative extra step. Even fallback visits at most one chunk per tick.
+                    if(!chunk.equals(cursor.peekChunk()))break;
                     var c=cursor.next();var pos=new BlockPos(c.x(),c.y(),c.z());
                     var state=material(cursor.material(c));
                     var existing=pinned==null?world.getBlockState(pos):pinned.getBlockState(pos);
@@ -361,13 +373,14 @@ final class WdaBuildJob {
                     written++;blocks++;
                 }
                 if(!cursor.hasNext()) {
-                    if(stage==Stage.ISLAND)releaseTerrain();
+                    window.close();
                     stage=stage==Stage.ISLAND && plan.island().waterDepth()>0?Stage.WATER:Stage.STRUCTURE;
                     rewind();
                 }
                 return;
             }
             if(stage==Stage.STRUCTURE) {
+                if(!placement.ready(new IslandCursor.Chunk(chunkX,chunkZ),world.getServer().getTickCount()))return;
                 var chunk=new ChunkPos(chunkX,chunkZ);
                 var clip=new BoundingBox(chunk.getMinBlockX(),world.getMinBuildHeight(),chunk.getMinBlockZ(),
                         chunk.getMaxBlockX(),world.getMaxBuildHeight()-1,chunk.getMaxBlockZ());
@@ -399,6 +412,7 @@ final class WdaBuildJob {
                 if(supplies!=null)supplies.observe(placementChunk);
                 chunkPlacements++;
                 if(!advance()) {
+                    placement.close();
                     if(supplies!=null)supplies.plan();
                     if(filteredEntities>0)dev.expedition.bridge.ExpeditionBridge.LOGGER.info(
                             "Instance {} tier {}: encounter roster removed {} friendly/neutral template entities",
@@ -523,7 +537,9 @@ final class WdaBuildJob {
             if(stage==Stage.INDEX && indexedChunks<structureChunks()) {
                 var start=plan.start();var structure=start.getStructure();
                 var index=indexGrid.anchorFor(chunkX,chunkZ);var anchorPos=new ChunkPos(index.x(),index.z());
-                if(!indexed.contains(index)) {
+                var needed=indexed.contains(index)?null:new IslandCursor.Chunk(index.x(),index.z());
+                if(!references.ready(new IslandCursor.Chunk(chunkX,chunkZ),needed,world.getServer().getTickCount()))return;
+                if(needed!=null) {
                     var anchor=world.getChunk(index.x(),index.z());
                     var existing=anchor.getStartForStructure(structure);
                     if(existing!=null && existing.isValid())throw new IllegalStateException("Structure start collision; refusing overwrite");
@@ -538,6 +554,7 @@ final class WdaBuildJob {
                 if(supplies!=null)supplies.index(chunk);
                 indexedChunks++;
                 if(!advance()) {
+                    references.close();
                     if(kayra!=null||sky!=null||aviary!=null||mining!=null||foundry!=null||interior!=null||dive!=null)portal.resolveWdaStartRoomArrival(interiorSites().get(0));
                     var a=portal.destination().arrival();var feet=new BlockPos(a.x(),a.y(),a.z());
                     if(!world.getBlockState(feet).isAir() || !world.getBlockState(feet.above()).isAir()

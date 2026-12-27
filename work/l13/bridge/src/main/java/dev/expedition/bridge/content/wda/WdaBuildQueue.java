@@ -152,6 +152,7 @@ public final class WdaBuildQueue {
             return;
         }
         try {
+            var initial=item.job.stage();
             var batch=item.pacer.run(System::nanoTime,event::haveTime,item.job.stage()==WdaBuildJob.Stage.ISLAND,()->{
                 var stage=item.job.stage();
                 item.report.begin(stage.name(),System.nanoTime(),WdaTickPacer.STEP_NANOS);
@@ -159,7 +160,7 @@ public final class WdaBuildQueue {
                 finally { item.report.end(System.nanoTime());item.job.describeProgress(item.report); }
                 return stage==item.job.stage() && item.job.canBatch();
             });
-            item.report.queueTick(batch.steps(),batch.nanos(),item.pacer.extraSteps());
+            item.report.queueTick(batch.steps(),batch.nanos(),item.pacer.extraSteps(),initial.name(),item.pacer.stop().name());
             if(item.job.stage()==WdaBuildJob.Stage.CONTENT_READY) {
                 pending.remove(server);
                 var job=item.job;
@@ -190,7 +191,7 @@ public final class WdaBuildQueue {
     }
     private static void releaseAfterFailure(Pending item,RuntimeException failure) {
         try { item.job.releaseTerrain(); }
-        catch(RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+        catch(RuntimeException cleanup) { if(cleanup!=failure)failure.addSuppressed(cleanup); }
     }
     private void finishReport(MinecraftServer server,PortalRecord portal,WdaBuildReport report) {
         try {
@@ -209,8 +210,7 @@ public final class WdaBuildQueue {
                 portal.retryableFailure(failure.toString());
             else portal.quarantine(failure.toString());
         }
-        var data=ExpeditionSavedData.get(server);data.setDirty();
-        try { PortalCheckpoint.write(server,data); } catch(IOException checkpoint) { failure.addSuppressed(checkpoint); }
+        PortalCheckpoint.afterFailure(server,ExpeditionSavedData.get(server),failure);
         if(portal.phase()==PortalRecord.Phase.FAILED)
             ExpeditionBridge.LOGGER.error("WDA generation quarantined for {}; no automatic regeneration",portal.id(),failure);
         else
