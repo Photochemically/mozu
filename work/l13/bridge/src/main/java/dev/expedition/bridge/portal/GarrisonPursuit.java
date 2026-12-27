@@ -61,8 +61,7 @@ final class GarrisonPursuit {
         long now=world.getGameTime();
         if(m==null)motion.put(mob,m=new Motion());
         if(now<m.next)return;
-        int dy=Math.abs(mob.getBlockY()-target.getBlockY());
-        if(dy<2||dy>10||mob.distanceToSqr(target)>400)return;
+        if(!candidate(mob.blockPosition(),target.blockPosition()))return;
         var here=mob.blockPosition();
         boolean stalled=here.equals(m.last)&&target.getUUID().equals(m.target)&&now-m.checked==10;
         m.last=here;m.target=target.getUUID();m.checked=now;
@@ -103,7 +102,12 @@ final class GarrisonPursuit {
     }
     void describe(UUID id,JsonObject out){
         var stats=requests.stats(id);
-        if(stats!=null)out.add("fieldPaths",new Gson().toJsonTree(stats));
+        if(stats!=null){
+            var gson=new Gson();
+            var paths=gson.toJsonTree(stats).getAsJsonObject();
+            paths.add("stops",gson.toJsonTree(requests.stops(id)));
+            out.add("fieldPaths",paths);
+        }
     }
     private Outcome route(ServerLevel level,Ticket t){
         if(!(level.getEntity(t.unit()) instanceof Mob mob)||!(mob.getTarget() instanceof ServerPlayer p)
@@ -115,8 +119,13 @@ final class GarrisonPursuit {
         m.next=level.getGameTime()+60;
         var cells=new HashMap<BlockPos,Cell>();
         Terrain terrain=pos->cells.computeIfAbsent(pos,key->survey(level,portal,key));
+        var start=node(terrain,m.last);
+        var goal=node(terrain,p.blockPosition());
+        if(!inRange(start,goal))return Outcome.RANGE;
+        if(!stand(terrain,start))return Outcome.START;
+        if(!stand(terrain,goal))return Outcome.TARGET;
         var traffic=traffic(level,mob,portal,terrain);
-        var plan=search(terrain,node(terrain,m.last),node(terrain,p.blockPosition()),traffic);
+        var plan=search(terrain,start,goal,traffic);
         if(plan.steps().isEmpty())return plan.limited()?Outcome.LIMITED:Outcome.BLOCKED;
         if(traffic.yieldFirst(plan.steps())){
             m.next=level.getGameTime()+delay(t.unit());

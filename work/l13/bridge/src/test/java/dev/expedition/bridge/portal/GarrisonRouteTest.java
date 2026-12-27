@@ -66,6 +66,7 @@ class GarrisonRouteTest {
             assertEquals(id(1),t.pocket());assertEquals(id(1),t.unit());
             assertEquals(id(9),t.target());return Outcome.BLOCKED;
         });
+        assertEquals(Map.of(Outcome.BLOCKED,2L),queue.stops(id(1)));
         assertEquals(1,queue.stats(id(2)).stale());
         assertEquals(new Stats(4,2,0,0,2,0,0,0,0),queue.stats(id(1)));
     }
@@ -79,6 +80,38 @@ class GarrisonRouteTest {
         assertFalse(edge(t,A.east().above(),A));
     }
 
+    @Test void b3CompleteNineBlockFlightAndBothLandings(){
+        // Z229 after the B3 fight. X194..210 alternate lower and double slabs.
+        for(var rotation:net.minecraft.world.level.block.Rotation.values()){
+            var cells=new HashMap<BlockPos,Cell>();
+            for(int x=193;x<=217;x++){
+                var p=new BlockPos(x,x==193?62:x>=211?71:63+(x-194)/2,229).rotate(rotation);
+                cells.put(p,x>=194&&x<=210&&x%2==0?Cell.HALF:Cell.FLOOR);
+            }
+            Terrain t=p->cells.getOrDefault(p,Cell.CLEAR);
+            var base=new BlockPos(193,63,229).rotate(rotation);
+            for(int x:new int[]{211,217}){
+                var platform=new BlockPos(x,72,229).rotate(rotation);
+                assertTrue(base.distSqr(platform)>400);
+                for(var from:List.of(base,platform)){
+                    var to=from==base?platform:base;
+                    assertTrue(candidate(from,to));assertTrue(inRange(from,to));
+                    var plan=search(t,from,to);
+                    // Downward, the last lower slab is a node above the destination.
+                    assertEquals(x-(from==base?194:193),plan.steps().size());
+                    assertTrue(plan.visited()<=MAX_VISITS);
+                }
+            }
+            var half=new BlockPos(194,63,229).rotate(rotation);
+            assertEquals(half.above(),node(t,half));
+            cells.remove(new BlockPos(204,68,229).rotate(rotation));
+            assertTrue(search(t,base,new BlockPos(211,72,229).rotate(rotation)).steps().isEmpty());
+        }
+        assertFalse(inRange(A,A.east(29).above(2)));
+        assertFalse(inRange(A,A.east(28).above(11)));
+        assertTrue(candidate(A,A.above(1)));
+        assertFalse(inRange(A,A.above(1)));
+    }
     @Test void actualAsylumStairwaySupportsBothDirectionsInAllRotations()throws Exception{
         var path=java.nio.file.Path.of("libs/DungeonsArise-1.20.x-2.1.58-release.jar");
         var hash=java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(path));

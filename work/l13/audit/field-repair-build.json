@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-27",
+  "base": "48a56c7a38fcd750189cc1998ecb76884e3d79b1",
+  "scope": "B3: C1 return and vacant job site, complete stair flight, near-camera rift handoff",
+  "installed": false,
+  "gameStarted": false,
+  "worldsModified": false,
+  "runtimeVerified": false,
+  "productionSwitchesChanged": false,
+  "full": {
+    "classes": 307,
+    "tests": 1935,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tasks": [
+      "verifyL12City",
+      "build",
+      "verifyCageMixins",
+      "verifyP3Mixins",
+      "verifyTechSupplies",
+      "verifyCityProfile",
+      "verifyTowerRouting",
+      "verifyJei",
+      "verifyRiftFaces"
+    ]
+  },
+  "scripts": {
+    "from": "crowd-build.json#node.files",
+    "files": 41,
+    "tests": 385,
+    "failures": 0,
+    "skipped": 0
+  },
+  "warnings": "Offline Mixin checks reported 53 distinct missing classes, as many as the previous run. Gradle deprecation notices remain. Two Node checks raced jar creation on the first run. All scripts rerun serially after reobfJar.",
+  "finalChecks": "After the full build inputs were compiled, capped POI retries, allowed one-block arrival tolerance and covered queued draws before client level replacement. Recompiled and retested affected suites, packaged and rechecked the final archive. Counts overlap.",
+  "finalTasks": "--max-workers=2 test --tests '*Farm*Test' --tests '*Garrison*Test' --tests '*Rift*Test' --tests '*Transit*Test' reobfJar verifyRiftFaces",
+  "replay": {
+    "source": "B3 historical snapshots only",
+    "farmSamples": 16,
+    "withRest": 12,
+    "lastTwoMatchedGuards": {
+      "asylum": 33,
+      "towers": 70
+    },
+    "provesNewBehavior": false
+  },
+  "followUp": [
+    "B3 worker return, new night and crop increments",
+    "Stair navigation accepted and physically completed with a stable target",
+    "Inspect actual final and first frames of tower exit, plus native DD control"
+  ],
+  "finalJava": {
+    "classes": 15,
+    "tests": 92,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "finalScripts": {
+    "files": [
+      "field-check.test.cjs",
+      "village-farm.test.cjs",
+      "routing-preflight.test.cjs",
+      "loot-budget/harvest/harvest.test.cjs"
+    ],
+    "tests": 48,
+    "failures": 0,
+    "skipped": 0
+  },
+  "jar": {
+    "bytes": 3626483,
+    "sha256": "0507ea5c3470d4c3a1069867b72b58860af131ebfa6390a9f197ce0f4f0432d6"
+  }
+}

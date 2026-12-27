@@ -214,6 +214,9 @@ test('walking requests preserve the queue balance without counting overflow as a
   assert.equal(report.paths.started,6);
   check({offered:21,congested:4});
   assert.equal(report.paths.congested,4);
+  check({stops:{START:1,TARGET:1,BLOCKED:1}});
+  assert.throws(()=>check({stops:{RANGE:1}}),/stop balance/);
+  assert.throws(()=>check({stops:{START:3,TARGET:-1}}),/invalid path stop/);
   for(const congested of [null,1,-1,1.1])assert.throws(()=>check({congested}),/path/);
   for(const delta of [{offered:18},{pending:129,offered:144},{stale:-1},{started:0.1},{blocked:undefined}])
     assert.throws(()=>check(delta),/path/);

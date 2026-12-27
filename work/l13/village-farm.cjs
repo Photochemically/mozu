@@ -107,6 +107,15 @@ function restState(row,f,time){
       &&r.stationHints<=2&&r.fieldHints<=2
       &&(r.lastHint==='STATION'&&r.stationHints>0||r.lastHint==='FIELD'&&r.fieldHints>0),'引导记录异常');
   }
+  if(['returns','returnAt','returnAction','reservedAt'].some(k=>k in r)){
+    nat(r.returns);nat(r.returnAt);
+    assert.ok(r.lodging==='CLAIMED'&&r.returns>0&&r.returnAt<=time
+      &&['REDIRECT','RETURN','CLAIM'].includes(r.returnAction),'返场记录异常');
+    if('reservedAt' in r){
+      nat(r.reservedAt);
+      assert.ok(r.reservedAt<=r.returnAt&&(r.reservedAt<r.returnAt||r.returnAction==='CLAIM'),'工位申请时间异常');
+    }
+  }
   const after=t=>morning&&r.sameDay!==false&&t>r.morningAt;
   return {...r,morning,workAfter:after(f.lastStationWorkAt??f.stationWorkAt),
     harvestAfter:after(f.harvestsAt),plantAfter:after(f.plantingsAt),refillAfter:after(f.lastRefill)};
@@ -120,6 +129,12 @@ function checkRest(f,g,lo){
     assert.ok(b[key]>=a[key],'过夜计数回退');
     if(b[key]===a[key])assert.equal(b[at],a[at],'未新增过夜却改变时间');
     else assert.ok(b[at]>=lo&&b[at]>(a[at]??-1),'新增过夜时间倒退');
+  }
+  if(a.returns!==undefined||b.returns!==undefined){
+    assert.ok(b.returns>=(a.returns??0)&&(b.reservedAt??-1)>=(a.reservedAt??-1),'返场计数回退');
+    if(a.returns===b.returns){
+      for(const k of ['returnAt','returnAction','reservedAt'])assert.equal(a[k],b[k],'返场记录变化');
+    }else assert.ok(b.returnAt>=lo&&b.returnAt>(a.returnAt??-1),'返场时间倒退');
   }
   if(a.hintAt!==undefined||b.hintAt!==undefined){
     if(a.hintAt===b.hintAt){
@@ -245,7 +260,11 @@ function site(row,side,time){
     assert.equal(insidePlot,f.position.every((n,i)=>n>=Math.min(lo[i],hi[i])&&n<=Math.max(lo[i],hi[i])),'农场边界不符');
     result.vitals={health,maxHealth,insidePlot};
     if(!health)pending.push('原农夫当前生命为零');
-    if(!insidePlot)hints.push('原农夫已离开工作范围');
+    if('onPlot' in f){
+      assert.ok(typeof f.onPlot==='boolean'&&(!insidePlot||f.onPlot),'农场脚下坐标异常');
+      result.vitals.onPlot=f.onPlot;
+    }
+    if(!(f.onPlot??insidePlot))hints.push('原农夫已离开工作范围');
   }
   if('firstAccess' in f){
     const allowed={CLEAR:['CLAIMED','UNAVAILABLE','SKIPPED'],UNLOADED:['UNLOADED'],WEB:['OBSTRUCTED'],BLOCKED:['OBSTRUCTED']};

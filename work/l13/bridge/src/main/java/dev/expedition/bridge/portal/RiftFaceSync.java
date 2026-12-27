@@ -88,6 +88,9 @@ public final class RiftFaceSync {
         for(var player:level.players())if(player.distanceToSqr(pos.getX()+.5,pos.getY()+1,pos.getZ()+.5)<=RANGE*RANGE)
             INSTANCE.refresh(player,level,player.blockPosition(),false);
     }
+    static void departing(ServerPlayer player){
+        INSTANCE.refresh(player,player.serverLevel(),player.blockPosition(),false);
+    }
     static void approaching(ServerPlayer player,ServerLevel world,PortalRecord.Site landing){
         INSTANCE.refresh(player,world,new BlockPos(landing.x(),landing.y(),landing.z()),true);
     }

@@ -90,7 +90,7 @@ final class FarmInspection {
         out.addProperty("lit",lit);out.addProperty("ripe",ripe);out.addProperty("growing",young);
         out.addProperty("empty",empty);out.addProperty("other",other);out.addProperty("wheat",wheat);
         var farmers=new JsonArray();var spirits=new JsonArray();
-        var area=new AABB(f.at(8,3,6)).inflate(32,16,32);
+        var area=new AABB(f.at(8,3,6)).inflate(40,30,40);
         for(var entity:world.getEntitiesOfClass(LivingEntity.class,area,e->e.isAlive()&&
                 (e instanceof Villager&&e.getTags().contains(FarmSite.FARMER)||e.getTags().contains(FarmSite.SPIRIT_TAG)
                         &&FarmSite.SPIRIT.equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString())))){
@@ -125,6 +125,8 @@ final class FarmInspection {
         r.addProperty("health",v.getHealth());r.addProperty("maxHealth",v.getMaxHealth());
         FarmNight.describe(r,world,v,f,mark);
         r.addProperty("insidePlot",f.workingArea(v.blockPosition()));
+        r.addProperty("onPlot",f.workingArea(FarmReturn.feet(world,v.blockPosition(),f)));
+        r.addProperty("potentialJob",claim(v.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).orElse(null),world,f.station()));
         r.addProperty("id",v.getUUID().toString());r.add("position",point(v.blockPosition()));
         r.addProperty("profession",BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).toString());
         r.addProperty("tagged",v.getTags().contains(FarmSite.FARMER));

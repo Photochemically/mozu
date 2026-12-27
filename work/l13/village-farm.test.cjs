@@ -310,6 +310,14 @@ test('morning hints are bounded per shift, persist and do not manufacture produc
   assert.equal(row.activity.rest.workAfter,false);
   assert.ok(row.activity.rest.harvestAfter);
   const old=farmer(z).rest;
+  const returning={...old,returns:1,returnAt:780,returnAction:'CLAIM',reservedAt:780};
+  for(const r of [w,z])farmer(r).rest={...returning};
+  assert.equal(verify(...group).farms[0].reload.rest.workAfter,false);
+  for(const bad of [{returns:0},{returnAt:781},{returnAction:'RETURN'},{reservedAt:782}]){
+    farmer(z).rest={...returning,...bad};
+    assert.throws(()=>verify(...group));
+  }
+  farmer(w).rest={...old};farmer(z).rest=old;
   for(const delta of [{stationHints:0},{stationHints:2},{hintAt:500},{hintAt:1700,stationHints:3},
     {hintAt:1700,fieldHints:1},{lastHint:'FIELD'},{sameDay:1},{hintAt:undefined}]){
     farmer(z).rest={...old,...delta};

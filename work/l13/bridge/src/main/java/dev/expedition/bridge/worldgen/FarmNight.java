@@ -66,7 +66,7 @@ final class FarmNight {
         if(!attempt&&(v.tickCount+v.getId())%20!=0)return;
         if(!mark.getBoolean("trackStation")||!v.isAlive()||v.isBaby()||v.isNoAi()||!TowerRouting.settlements(level))return;
         var site=FarmSite.read(data);
-        if(site==null||!site.workingArea(v.blockPosition()))return;
+        if(site==null||!site.workingArea(FarmReturn.feet(level,v.blockPosition(),site)))return;
         if(attempt)assign(level,v,site,mark);
         if(!v.getBrain().getMemory(MemoryModuleType.HOME).filter(GlobalPos.of(level.dimension(),site.home())::equals).isPresent())return;
         observe(mark,level.getDayTime(),level.getGameTime(),asleep(level,v,site),!v.isSleeping());
@@ -100,6 +100,12 @@ final class FarmNight {
         rest.addProperty("nights",m.getInt("nights"));rest.addProperty("mornings",m.getInt("mornings"));
         for(var key:new String[]{"nightAt","nightDay","morningAt"})if(m.contains(key))rest.addProperty(key,m.getLong(key));
         FarmShift.describe(rest,world,m);
+        if(m.contains("returnAt")){
+            rest.addProperty("returnAt",m.getLong("returnAt"));
+            rest.addProperty("returnAction",m.getString("returnAction"));
+            rest.addProperty("returns",m.getInt("returns"));
+            if(m.contains("reservedAt"))rest.addProperty("reservedAt",m.getLong("reservedAt"));
+        }
         row.add("rest",rest);
     }
 }

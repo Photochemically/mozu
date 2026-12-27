@@ -153,6 +153,15 @@ function watches(pop,b,summary){
     assert.ok(Number.isSafeInteger(congested)&&congested>=0,'invalid field paths congested');
     assert.ok(v.pending<=128&&v.offered===v.pending+v.stale+v.limited+v.blocked+v.started+v.rejected+congested,
       'field path balance');
+    if('stops' in v){
+      assert.ok(v.stops&&typeof v.stops==='object'&&!Array.isArray(v.stops),'invalid path stops');
+      let total=0;
+      for(const [reason,count] of Object.entries(v.stops)){
+        assert.ok(['RANGE','START','TARGET','BLOCKED'].includes(reason)&&Number.isSafeInteger(count)&&count>0,'invalid path stop');
+        total+=count;
+      }
+      assert.equal(total,v.blocked,'field path stop balance');
+    }
     summary.paths={...v};
   }
   if(pop&&'fieldSight' in pop){

@@ -98,7 +98,7 @@ final class FarmShift {
         var prior=idle.put(v,new Sample(now,v.blockPosition()));
         if(prior==null||now-prior.tick()!=20||!v.blockPosition().equals(prior.pos()))return;
         idle.remove(v);
-        if(!f.equals(FarmProtection.find(level,v.blockPosition(),false)))return;
+        if(!f.equals(FarmProtection.find(level,FarmReturn.feet(level,v.blockPosition(),f),false)))return;
         var access=FarmAccess.inspect(level,f);
         if(access.toJob()!=FarmAccess.State.CLEAR||task==Task.FIELD&&access.toField()!=FarmAccess.State.CLEAR)return;
         var destination=task==Task.STATION?f.at(9,1,5):field(level,v,f);

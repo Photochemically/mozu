@@ -8,7 +8,19 @@ import net.minecraft.core.Direction;
  * jumps in place. A partial search is never handed to navigation. */
 final class GarrisonRoute {
     static final int MAX_VISITS=192, MAX_STEPS=36;
-    static final int GLOBAL=2;
+    static final int GLOBAL=2, MAX_HORIZONTAL=28;
+    // A nine-block climb on alternating lower/double slabs needs 18 horizontal
+    // cells before either landing. Keep the frontier and total path caps fixed.
+    static boolean inRange(BlockPos from,BlockPos to){
+        int dy=Math.abs(from.getY()-to.getY());
+        long dx=(long)from.getX()-to.getX(), dz=(long)from.getZ()-to.getZ();
+        return dy>=2&&dy<=10&&dx*dx+dz*dz<=MAX_HORIZONTAL*MAX_HORIZONTAL;
+    }
+    static boolean candidate(BlockPos from,BlockPos to){
+        // Allow for normalization of either endpoint on a bottom slab.
+        int dy=Math.abs(from.getY()-to.getY());
+        return dy>=1&&dy<=11&&from.distSqr(to)<=MAX_HORIZONTAL*MAX_HORIZONTAL+121;
+    }
     enum Cell { CLEAR, FLOOR, HALF, BLOCKED }
     interface Terrain { Cell at(BlockPos p); }
     record Plan(List<BlockPos> steps,int visited,boolean limited){}
@@ -55,8 +67,7 @@ final class GarrisonRoute {
         return search(terrain,start,target,new Traffic());
     }
     static Plan search(Terrain terrain,BlockPos start,BlockPos target,Traffic traffic){
-        int rise=Math.abs(start.getY()-target.getY());
-        if(rise<2||rise>10||start.distSqr(target)>400||!stand(terrain,start)||!stand(terrain,target))
+        if(!inRange(start,target)||!stand(terrain,start)||!stand(terrain,target))
             return new Plan(List.of(),0,false);
         var frontier=new PriorityQueue<>(Comparator.comparingInt(Step::score)
                 .thenComparingInt(s->-s.length).thenComparing(Step::pos));
@@ -69,7 +80,7 @@ final class GarrisonRoute {
             var pos=step.pos;
             if(best.get(pos)<step.cost)continue;
             visits++;
-            if(pos.getY()==target.getY()&&distance(pos,target)<=1){
+            if(pos.equals(target)||pos.getY()==target.getY()&&edge(terrain,pos,target)){
                 var path=new ArrayDeque<BlockPos>();
                 for(var cursor=step;cursor.parent!=null;cursor=cursor.parent)path.addFirst(cursor.pos);
                 return new Plan(List.copyOf(path),visits,false);
@@ -93,12 +104,13 @@ final class GarrisonRoute {
     }
 
     record Ticket(UUID pocket,UUID unit,UUID target,long tick){}
-    enum Outcome { INVALID, LIMITED, BLOCKED, STARTED, REJECTED, CONGESTED }
+    enum Outcome { INVALID, LIMITED, RANGE, START, TARGET, BLOCKED, STARTED, REJECTED, CONGESTED }
     record Stats(long offered,int pending,long stale,long limited,long blocked,long started,long rejected,long overflow,long congested){}
     static final class Queue {
         private static final int PER_POCKET=128, POCKETS=128;
         private static final class Lane {
             final LinkedHashMap<UUID,Ticket> units=new LinkedHashMap<>();
+            final EnumMap<Outcome,Long> stops=new EnumMap<>(Outcome.class);
             long offered,stale,limited,blocked,started,rejected,overflow,congested;
             // Rotate by existing combat target without changing any AI targets.
             final LinkedHashMap<UUID,LinkedHashSet<UUID>> players=new LinkedHashMap<>();
@@ -124,6 +136,10 @@ final class GarrisonRoute {
         private final LinkedHashMap<UUID,Lane> lanes=new LinkedHashMap<>(16,0.75f,true);
         private final ArrayDeque<UUID> ready=new ArrayDeque<>();
         private long last=Long.MIN_VALUE;
+        Map<Outcome,Long> stops(UUID id){
+            var lane=lanes.get(id);
+            return lane==null?Map.of():Map.copyOf(lane.stops);
+        }
         Stats stats(UUID id){
             var l=lanes.get(id);
             return l==null?null:new Stats(l.offered,l.units.size(),l.stale,l.limited,l.blocked,l.started,l.rejected,l.overflow,l.congested);
@@ -157,7 +173,7 @@ final class GarrisonRoute {
                     case STARTED -> lane.started++;
                     case CONGESTED -> lane.congested++;
                     case REJECTED -> lane.rejected++;
-                    case BLOCKED -> lane.blocked++;
+                    case RANGE, START, TARGET, BLOCKED -> { lane.blocked++;lane.stops.merge(result,1L,Long::sum); }
                     case INVALID -> lane.stale++;
                     case LIMITED -> lane.limited++;
                 }

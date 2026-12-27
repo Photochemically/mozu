@@ -23,8 +23,10 @@ public final class ManagedTransit {
         var data=ExpeditionSavedData.get(player.server);
         var op=data.travel().begin(player.getUUID(),portal.id(),TravelRoute.of(portal.kind(),true),portal.entrance(),portal.entrance(),
                 ()->player.server.overworld().getRandom().nextInt(10000));
-        if(op.state()==TravelOperation.State.PREPARED)
+        if(op.state()==TravelOperation.State.PREPARED){
+            RiftFaceSync.departing(player);
             op.checkpointEntry(portal,()->PortalCheckpoint.write(player.server,data));
+        }
         return op;
     }
     public static boolean enterResolved(ServerPlayer player,PortalRecord portal,TravelOperation op) throws IOException {
@@ -55,6 +57,7 @@ public final class ManagedTransit {
             var op=data.travel().begin(player.getUUID(),portal.id(),TravelRoute.of(portal.kind(),false),GoldPortalService.site(source),anchor,
                     ()->player.server.overworld().getRandom().nextInt(10000));
             if(op.state()==TravelOperation.State.LANDED)return true;
+            RiftFaceSync.departing(player);
             data.setDirty();PortalCheckpoint.write(player.server,data);
             if(op.outcome()==TravelOperation.Outcome.LIMBO)return divert(player,portal,op);
             var landing=SafeLanding.source(player,op.anchor(),op.id().getMostSignificantBits()^op.id().getLeastSignificantBits());

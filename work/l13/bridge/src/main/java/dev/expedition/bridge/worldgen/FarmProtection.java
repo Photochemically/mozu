@@ -105,7 +105,8 @@ public final class FarmProtection {
         if(job!=null&&job.dimension()!=level.dimension())return null;
         var data=farmer.getPersistentData();
         var site=FarmSite.read(data);
-        var feet=farmer.blockPosition();
+        if(site==null)return null;
+        var feet=FarmReturn.feet(level,farmer.blockPosition(),site);
         if(!belongs(site,feet,data.getCompound(FarmSite.FARM),job==null?null:job.pos()))return null;
         return site.equals(find(level,feet,false))?site:null;
     }

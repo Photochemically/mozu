@@ -48,16 +48,20 @@ public final class RiftFaceRenderer {
         var pos=rift.getBlockPos();
         var mc=Minecraft.getInstance();
         var level=mc.level;
-        if(level==null||rift.isRemoved()||rift.getLevel()!=level)return false;
-        var entry=views.get(level.dimension().location(),pos);
-        if(entry==null)return false;
+        if(level==null||rift.isRemoved()||rift.getLevel()!=level)return views.stale(rift);
+        var dim=level.dimension().location();
+        double distance=mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(pos.getX()+.5,pos.getY()+1,pos.getZ()+.5);
+        var entry=views.get(dim,pos);
+        if(entry==null&&distance<=4)entry=views.crossing(dim,pos,rift);
+        // Unload can precede the actual client level swap.
+        if(entry==null)return views.departed(rift);
         var state=rift.getBlockState();
         var door=entry.face.door();
         if(!(state.getBlock() instanceof DoorBlock)||state.getValue(DoorBlock.HALF)!=DoubleBlockHalf.LOWER
                 ||!entry.face.matches(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(),
                         BuiltInRegistries.BLOCK.getId(state.getBlock())))return false;
-        double distance=mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(pos.getX()+.5,pos.getY()+1,pos.getZ()+.5);
         if(distance>RiftFaceSync.RANGE*RiftFaceSync.RANGE)return false;
+        if(distance<=4)views.remember(dim,pos,rift,entry);
 
         double now=level.getGameTime()+(double)partial;
         var progress=BuildCueRenderer.timeline(pos,door);
