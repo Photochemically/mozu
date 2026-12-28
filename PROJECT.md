@@ -1,6 +1,6 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前重点为[自动化产线与工具寿命](work/integration/LINE_COST.md)。联动包、指南与独立 Forge 交易组件 expedition_exchange 开发版本为 0.15.0。沿用[副产与循环供料](work/integration/BYPRODUCTS.md)的配方和收购规则。`/mozu yield` 仅在查询时读取当前工艺与普通物料副本，分开列出多原料、流体、电量、余料、工具和随机副产。交易组件单独修正电弧炉电极损耗及预留扣料，并在搅拌机原生存档中补记独立电量字段。未增加玩家门槛、物品或新的常驻扫描。数据与组件分别交付。
+当前开发版为 0.16.0 联动包、指南与独立 Forge 组件 expedition_exchange。[工业物流](work/integration/LINE_LOGISTICS.md)在沉浸工程电弧炉和搅拌机的原生出料点复核当前接收端，按物理部件管理外部接口寿命。保留[副产与循环供料](work/integration/BYPRODUCTS.md)的工艺、价格及[产线与工具寿命](work/integration/LINE_COST.md)的扣料、磨损、余电与查询规则。未引入新货币、区块强加载或待发货存档。数据和组件需同版使用。
 
 L13 暂时冻结新增功能，保留低频合测、多人和发布验收。隔离实例已装 0.15.0 联动与交易组件，保留已有汉化和 v4 桥接。[单人产线实测](PROGRESS.md#line-field-0150)已核对断电重载和完工存档。[只读存档工具](work/integration/LINE_COST.md#field-0150)支持两份停机对照、三份固定工况核验，不随包安装。实际跨区块物流与多人仍待测。
 

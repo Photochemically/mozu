@@ -1,6 +1,6 @@
 # 开发交接入口
 
-当前交接见[0.15.0 工坊合测](work/integration/LINE_COST.md#field-0150)、[实测记录](PROGRESS.md#line-field-0150)、[离线结果](PROGRESS.md#line-0150)与[下一任务](NEXT_TASK.md)。隔离实例已装 0.15.0 联动数据和交易组件，临时组件与脚本已移出。L13 暂时冻结新增功能，保留 [v4 桥接](PROGRESS.md#v4-field-20261227)，[v5 离线优化](PROGRESS.md#terrain-pursuit-20261227)未安装，正式目录和自然入口仍关闭。
+当前交接见[0.16.0 物流与复测方法](work/integration/LINE_LOGISTICS.md)、[离线结果](PROGRESS.md#line-0160)、[0.15.0 单人实测](PROGRESS.md#line-field-0150)与[下一任务](NEXT_TASK.md)。隔离实例已装 0.15.0 联动数据和交易组件，临时组件与脚本已移出。L13 暂时冻结新增功能，保留 [v4 桥接](PROGRESS.md#v4-field-20261227)，[v5 离线优化](PROGRESS.md#terrain-pursuit-20261227)未安装，正式目录和自然入口仍关闭。
 
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。
 

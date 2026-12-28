@@ -45,6 +45,9 @@ public final class ExchangeWeave extends P2Weave {
             new Target(ap+"reforging.ReforgingMenu","m_6199_","preview",1,"preview"),
             new Target(ap+"reforging.ReforgingMenu$ReforgingResultSlot","m_8010_","take",1,"preview"),
             new Target(salvage+"SalvagingMenu","findMatch","match",1,"protectedInput"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic","tickServer","dispatchArc",1,"pushArc"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.mixer.MixerLogic","tickServer","dispatchFluid",1,"pushMixer"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.blockimpl.MultiblockBEHelperCommon","getCapability","guardPorts",1,"wrap"),
             new Target(salvage+"SalvagingMenu","m_6366_","batch",1,"protectedInput"),
             new Target(salvage+"SalvagingTableTile$SalvagingItemHandler","insertItem","single",1,"remaining"),
             new Target(salvage+"SalvagingTableTile$SalvagingItemHandler","insertItem","roll",1,"outputs")
@@ -81,16 +84,43 @@ public final class ExchangeWeave extends P2Weave {
             if(hooks!=target.sites() || checks!=1) throw new AssertionError(target+" hooks="+hooks+" checks="+checks);
             System.out.println("WOVEN "+target.hook()+" sites="+hooks);
         }
+        String part="blusunrize.immersiveengineering.api.multiblocks.blocks.registry.MultiblockBlockEntityDummy";
+        var dummy=provider.getClassNode(part);
+        if(dummy.methods.stream().anyMatch(m->m.name.equals("invalidateCaps")) || !tx.transformClass(env,part,dummy))
+            throw new AssertionError("Check new IE part lifetime");
+        var cleanup=dummy.methods.stream().filter(m->m.name.equals("invalidateCaps")).findFirst().orElseThrow();
+        new Analyzer<BasicValue>(new BasicVerifier()).analyze(dummy.name,cleanup);
+        var calls=new java.util.ArrayList<String>();
+        for(var op:cleanup.instructions)if(op instanceof MethodInsnNode call)calls.add(call.owner+"."+call.name);
+        if(!calls.equals(java.util.List.of("net/minecraft/world/level/block/entity/BlockEntity.invalidateCaps",
+                "dev/expedition/exchange/LinePorts.detach")))throw new AssertionError(calls);
+        System.out.println("WOVEN dummy cleanup sites=1");
         verifyFeedback(provider);
     }
 
     // Compare bytecode only. Target jar lacks the game runtime and must never be initialized here.
+    void logistics() throws Exception {
+        String root="blusunrize.immersiveengineering.common.blocks.multiblocks.";
+        String be="net.minecraft.world.level.block.entity.BlockEntity";
+        sequence(be,"setRemoved","invalidateCaps");
+        sequence(be,"onChunkUnloaded","invalidateCaps");
+        sequence(root+"blockimpl.MultiblockLevel","getBlockEntity","toAbsolute","getSafeBE");
+        sequence(root+"blockimpl.MultiblockBEHelperDummy","getIMasterHelper","masterPosInMB","getBlockEntity","getMasterHelper");
+        sequence("blusunrize.immersiveengineering.api.multiblocks.blocks.util.CapabilityPosition","opposing","posInMultiblock","offsetRelative","getOpposite");
+        sequence("dev.expedition.exchange.LineTransfer","destination","opposing","getBlockEntity","getHelper","getState","getBlockEntity","toAbsolute","getCapability");
+        sequence("blusunrize.immersiveengineering.common.blocks.wooden.WoodenBarrelBlockEntity","writeCustomNBT","writeTank");
+        sequence(root+"blockimpl.MultiblockBEHelperCommon","getCapability","getMasterHelper","ComponentInstance.getCapability","IMultiblockLogic.getCapability");
+        sequence(root+"logic.arcfurnace.ArcFurnaceLogic","tickServer","shouldTickModulo","outputItems");
+        sequence(root+"logic.mixer.MixerLogic","tickServer","tickServer","enqueueNewRecipes","outputFluids","markMasterDirty");
+        sequence(root+"logic.mixer.MixerLogic$State","<init>","fillOnly","drainOnly");
+    }
+
     static void verifyFeedback(ExchangeWeave provider) throws Exception {
         var bindings=new java.util.HashSet<String>();
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -117,6 +147,7 @@ public final class ExchangeWeave extends P2Weave {
         System.out.println("CHECKED feedback native bindings="+bindings.size());
 
         provider.industrialTrades();
+        provider.logistics();
         String root="net.minecraft.world.";
         provider.sequence(root+"inventory.MerchantResultSlot","onTake","take","notifyTrade");
         provider.sequence(root+"item.trading.MerchantOffer","take","satisfiedBy","getCostA","shrink","getCostB","shrink");

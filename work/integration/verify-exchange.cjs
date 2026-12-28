@@ -82,7 +82,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','ArcReservationMixin','MixerPowerMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -110,7 +110,15 @@ function inspect(config=cfg) {
   contains('MixerPower',['expedition_exchange:mixer_energy','averageInsertion','averageExtraction']);
   contains('mixin/ArcReservationMixin',['processFinish','payable','clearProcess','cancel']);
   contains('ArcReservation',['getConsumedAdditives','getInputAmounts','getInputSlots','ArcDebit']);
-  contains('mixin/ArcWearMixin',['tickServer','onEarlyReturn']);
+  contains('mixin/ArcWearMixin',['tickServer','onEarlyReturn','pushArc']);
+  contains('mixin/MixerOutletMixin',['tickServer','pushMixer']);
+  contains('mixin/LinePortsMixin',['getCapability','getMasterHelper','wrap']);
+  contains('LinePorts$Lease',['getSafeBE','m_18695_','m_58901_','m_6596_']);
+  contains('LineLinks$Link',['invalidate','removeListener']);
+  contains('mixin/LinePartMixin',['invalidateCaps','detach']);
+  contains('LineItems',['finishBatch','insertItem','extractItem','topUp']);
+  contains('LineTank',['drain','allowDrain','allowFill','select']);
+  contains('LineTransfer',['pushArc','pushMixer','deliver','testIgnoringAmount','markMasterDirty']);
   contains('ArcWear',['isClientActive','missedWear','getEnergyStored','m_220157_','setStackInSlot']);
   contains('mixin/ArcRatesMixin',['makeRecipe','ArcRecyclingRecipe','balance']);
   contains('ServiceAnvil$Apoth',['getTotalExperienceForLevel']);

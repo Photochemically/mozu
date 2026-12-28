@@ -100,7 +100,7 @@ function read(world,x,y,z){
   assert(found.length===1,'master block not found');
   return found[0];
 }
-module.exports={compare,cycle,read};
+module.exports={compare,cycle,read,snapshot};
 if(require.main===module){
   try{
     const args=process.argv.slice(2),full=args[0]==='--cycle';
