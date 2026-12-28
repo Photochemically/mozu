@@ -53,6 +53,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(ArmorBench.class);
         MinecraftForge.EVENT_BUS.register(SuitEffects.class);
         MinecraftForge.EVENT_BUS.register(PartEffects.class);
+        MinecraftForge.EVENT_BUS.register(LimboTrial.class);
     }
 
     @SubscribeEvent public static void reload(AddReloadListenerEvent event) {
@@ -62,6 +63,7 @@ public final class Exchange {
                     name->files.get(ResourceLocation.parse("expedition:"+name)),
                     name->manager.getResource(ResourceLocation.parse("expedition:expedition_exchange/"+name+".json")).isPresent(),
                     (name,error)->LogUtils.getLogger().error("Expedition Exchange disabled "+name,error));
+                LimboTrial.configure(files.get(ResourceLocation.parse("expedition:limbo")));
                 var parsed=catalog();
                 LogUtils.getLogger().info("Expedition Exchange loaded {} orders, {} requests, {} reward nodes and {} service targets",
                     parsed.orders().size(),parsed.demand().size(),parsed.nodes().size(),loaded.service().targets().size());
@@ -70,6 +72,7 @@ public final class Exchange {
     }
 
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        LimboTrial.stop();
         loaded=new Catalog.Load(Catalog.EMPTY,java.util.List.of());
     }
 
@@ -102,6 +105,8 @@ public final class Exchange {
         event.getDispatcher().register(literal(ROOT)
             .executes(c->home(c.getSource().getPlayerOrException()))
             .then(gear)
+            .then(LimboTrial.commands())
+            .then(literal("forge").executes(c->ForgeGuide.show(c.getSource().getPlayerOrException())))
             .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
             .then(literal("service").executes(c->ServiceAnvil.preview(c.getSource().getPlayerOrException())))
             .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))
@@ -117,7 +122,7 @@ public final class Exchange {
         return advancement!=null && player.getAdvancements().getOrStartProgress(advancement).isDone();
     }
 
-    private static CompoundTag ledger(ServerPlayer player) {
+    static CompoundTag ledger(ServerPlayer player) {
         CompoundTag root=player.getPersistentData();
         if (root.contains(PERSISTED) && !root.contains(PERSISTED,Tag.TAG_COMPOUND)) return null;
         return root.getCompound(PERSISTED);
@@ -246,6 +251,7 @@ public final class Exchange {
         links.append(action("加工预估","yield")).append(action("装备","gear"));
         if(SilentParts.active())links.append(action("部件专长","gear parts"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
+        if(ForgeGuide.available(player))links.append(action("以太备料","forge"));
         player.sendSystemMessage(links);
         return 1;
     }
@@ -347,6 +353,10 @@ public final class Exchange {
             return fail(player,"请以本人身份关闭容器后重试。");
         var node=catalog().nodes().stream().filter(n->n.id().equals(id)).findFirst().orElse(null);
         if (node==null) return fail(player,"该节点未启用。");
+        return deliver(player,node,option,key->done(player,key));
+    }
+
+    static int deliver(ServerPlayer player,Catalog.Node node,String option,java.util.function.Predicate<String> completed) {
         ItemStack payout=stack(node.reward(option));
         if (payout.isEmpty()) return fail(player,"物品缺失或数量异常，未发放。");
         var inventory=player.getInventory();
@@ -365,7 +375,7 @@ public final class Exchange {
         };
         Claims.Status result;
         try {
-            result=Claims.deliverTo(player.getPersistentData(),PERSISTED,node,option,key->done(player,key),slots);
+            result=Claims.deliverTo(player.getPersistentData(),PERSISTED,node,option,completed,slots);
         } catch(RuntimeException failure) {
             LogUtils.getLogger().error("Expedition reward transaction failed for node {}",node.id(),failure);
             inventory.setChanged();

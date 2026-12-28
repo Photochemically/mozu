@@ -50,6 +50,7 @@ test('模块迁移保留第一阶段所有配方、材料和城市规则；覆�
         assert.deepEqual(owner,['industrial_returns']);
       else if(/^kubejs\/data\/enigmaticlegacy\/recipes\/(super_magnet_ring|ender_ring|mining_charm|extradimensional_eye)\.json$/.test(rel))
         assert.deepEqual(owner,['advanced_crafting']);
+      else if(require('./relic-forging.cjs').paths.includes(rel))assert.deepEqual(owner,['relic_forging']);
       else assert.equal(rel,'kubejs/data/lostcities/lostcities/conditions/chestloot.json');
     }
     assert(!rel.includes('runtime_probe'));
@@ -508,7 +509,19 @@ test('五档词缀拆解、分级标签与工业维护按模块隔离',()=>{
   assert.equal(serviceIds.length,(enabled.industrial_service?14:0)+(enabled.relic_workshop?12:0));
   assert.equal(new Set(serviceIds).size,serviceIds.length);
 });
-const advancedRecipeCount=[...built.files.keys()].filter(k=>k.startsWith('kubejs/data/enigmaticlegacy/recipes/')).length;
+const advancedRecipeCount=[...built.files.keys()].filter(k=>built.files.get(k).modules.includes('advanced_crafting') && k.startsWith('kubejs/data/enigmaticlegacy/recipes/')).length;
+const forging=require('./relic-forging.cjs');
+const etheriumCount=forging.paths.filter(path=>built.files.has(path)).length;
+test('以太四件保留基础成本，四类法石或工业件二选一，边狱只开独立事件',()=>{
+  assert.equal(etheriumCount,config.modules.relic_forging?4:0);
+  if(etheriumCount){
+    const data=new Map(Object.values(raw).flatMap(mod=>Object.entries(mod).filter(([key])=>key.includes('/recipes/'))));
+    const rows=forging.audit(built,{data,read:key=>JSON.parse(data.get(key))});
+    assert(forging.plans(rows).every(p=>p.ingots===24));
+  }
+  assert.equal(built.files.has(forging.limboPath),!!config.modules.limbo_trial);
+  if(config.modules.limbo_trial)assert.deepEqual(JSON.parse(built.files.get(forging.limboPath).content),forging.ticket);
+});
 const market=require('./master-materials.cjs');
 const gradedBuyers=config.modules.master_materials?market.stock(built).length:0;
 test('四项强力配方保留原生开关和核心，高阶回收按五职业三档拆分',()=>{
@@ -520,6 +533,6 @@ test('四项强力配方保留原生开关和核心，高阶回收按五职业�
     market.rules(built,{data,read:key=>JSON.parse(data.get(key))});
   }
 });
-const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,advancedRecipeCount,gradedOrders:gradedBuyers*3,salvageOverrides:overrides.length,sawOverrides:sawOverrides.length,catalystTags:catalysts.length,serviceTargets:serviceIds.length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
+const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,advancedRecipeCount,etheriumCount,gradedOrders:gradedBuyers*3,salvageOverrides:overrides.length,sawOverrides:sawOverrides.length,catalystTags:catalysts.length,serviceTargets:serviceIds.length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
 fs.writeFileSync(path.join(output,'静态检查结果.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

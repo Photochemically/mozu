@@ -21,7 +21,7 @@ test('all ten new routes have live source contracts, no registrations, rewards o
     assert(now,row.path);
     if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
   }
-  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","master_materials","advanced_crafting","precision_finishing"].map(id=>[id,false]));
+  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","limbo_trial","relic_forging","master_materials","advanced_crafting","precision_finishing"].map(id=>[id,false]));
   const old=assemble({...config,modules:{...config.modules,...legacy,...Object.fromEntries(optional.map(id=>[id,false]))}});
   const previous=assemble({...config,modules:{...config.modules,...legacy}});
   assert.deepEqual(built.items,old.items);
@@ -121,7 +121,7 @@ const checks=plan(src);
 function simulate(rows,inject){
   const lines=[];
   const materials=new Map(rows.filter(x=>x[0]==='material').map(x=>[x[1],x]));
-  const recipes=new Map(rows.filter(x=>x[0]==='recipe'||x[0]==='salvage'||x[0]==='upgrade').map(x=>[x[1],x]));
+  const recipes=new Map(rows.filter(x=>x[0]==='recipe'||x[0]==='salvage'||x[0]==='upgrade'||x[0]==='etherium').map(x=>[x[1],x]));
   const classes={
     'net.silentchaos512.gear.api.part.MaterialGrade':{fromStack:s=>({name:()=>inject==='gradeLost'?'NONE':s.grade})},
     'net.minecraftforge.registries.ForgeRegistries':{FLUIDS:{getKey:k=>k}},
@@ -149,7 +149,12 @@ function simulate(rows,inject){
         item.getItem()==='create:copper_nugget'&&inject!=='wrongCopper')})}));
     return {isPresent:()=>row&&!(inject==='missing'&&key.id.endsWith('wire_weaving')),
       get:()=>({getOutputs:()=>({size:()=>1,get:()=>({getStack:()=>out,getMin:()=>row[3],getMax:()=>inject==='salvage'?4:row[4]})}),
-        inputs:bills,input:bills[0],getIngredients:()=>row[0]==='upgrade'?{
+        inputs:bills,input:bills[0],getIngredients:()=>row[0]==='etherium'?{
+          size:()=>row[4].length,
+          get:i=>({isEmpty:()=>row[4][i]===null,test:stack=>Array.isArray(row[4][i])
+            ?(inject==='cheapArmor'||row[4][i].slice(0,inject==='noRelic'?1:2).includes(stack.raw))&&(!stack.nbt||inject==='burnGrade')
+            :stack.raw===row[4][i]})
+        }:row[0]==='upgrade'?{
           size:()=>inject==='shortGrid'?8:9,
           get:i=>({isEmpty:()=>row[4][i]===null,test:stack=>inject==='oldIngredient'||stack.getItem()===row[4][i]})
         }:{get:()=>({test:allowed})},
@@ -181,6 +186,7 @@ test('standalone probe checks primary materials, tags and actual output counts i
   assert.equal(checks.filter(c=>c[0]==='recipe').length,90);
   assert.equal(checks.filter(c=>c[0]==='material').length,22);
   assert.equal(checks.filter(c=>c[0]==='upgrade').length,4);
+  assert.deepEqual(checks.filter(c=>c[0]==='etherium').map(c=>c[4].length),[6,9,9,6]);
   assert.equal(checks.filter(c=>c[0]==='tradeGrade').length,15);
   assert.equal(checks.filter(c=>c[0]==='salvage').length,5);
   assert.equal(checks.filter(c=>c[0]==='grade').length,6);
@@ -190,7 +196,7 @@ test('standalone probe checks primary materials, tags and actual output counts i
 });
 test('probe result cannot reuse an earlier pass after missing recipe, drift, wrong slot or incomplete login',()=>{
   const ok=simulate(checks);
-  for(const fault of ['missing','tag','extra','wrongPart','grade','salvage','secondary','bonus','chance','wrongBill','wrongCopper','wrongAmount','wrongFluid','gradeLost','acceptGraded','wrongFinish','shortGrid','oldIngredient','badOrder']){
+  for(const fault of ['missing','tag','extra','wrongPart','grade','salvage','secondary','bonus','chance','wrongBill','wrongCopper','wrongAmount','wrongFluid','gradeLost','acceptGraded','wrongFinish','shortGrid','oldIngredient','badOrder','cheapArmor','noRelic','burnGrade']){
     const next=simulate(checks,fault);
     assert.throws(()=>result(ok+'\n'+next,checks),/unresolved checks/);
   }

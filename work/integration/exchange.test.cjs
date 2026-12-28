@@ -147,11 +147,11 @@ test('the optional routes extend only two named alternatives and keep the entire
   const prior=require('../../outputs/联动试用版-v0.16.0/文件清单.json').files;
   const paths=new Set(prior.map(row=>row.path));
   const extras=[tree+'arcana',tree+'mysticism','expedition_exchange/routes','expedition_exchange/tempering','expedition_exchange/outfits',
-    'expedition_exchange/relics','expedition_exchange/manuals','expedition_exchange/suits','expedition_exchange/weaves','expedition_exchange/materials',
+    'expedition_exchange/relics','expedition_exchange/manuals','expedition_exchange/suits','expedition_exchange/weaves','expedition_exchange/materials','expedition_exchange/limbo',
     ...['crimson_steel','azure_electrum','tyrian_steel','rose_quartz'].flatMap(k=>['recipes/finish_'+k+'_mixing','recipes/finish_'+k+'_blueprint'])];
   assert.deepEqual([...build.files.keys()].filter(k=>!paths.has(k)).sort(),
     extras.map(k=>'kubejs/data/expedition/'+k+'.json').concat(
-      ['super_magnet_ring','ender_ring','mining_charm','extradimensional_eye'].map(k=>'kubejs/data/enigmaticlegacy/recipes/'+k+'.json')).sort());
+      ['super_magnet_ring','ender_ring','mining_charm','extradimensional_eye','etherium_helmet','etherium_leggings','etherium_chestplate','etherium_boots'].map(k=>'kubejs/data/enigmaticlegacy/recipes/'+k+'.json')).sort());
   for(const row of prior){
     assert(build.files.has(row.path),row.path);
     if(row.path.includes('/data/') || row.path.endsWith('.png'))

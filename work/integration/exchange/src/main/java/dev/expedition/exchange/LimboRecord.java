@@ -1,0 +1,50 @@
+package dev.expedition.exchange;
+
+import com.google.gson.JsonElement;
+import java.util.List;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+
+/** Separate from the progression catalogue. The existing transactional payout handles both choices. */
+final class LimboRecord {
+    static final String TICKET="dimdoors:rift_pearl";
+    static final String KEY="expedition_exchange:limbo";
+    static final long REST=24000;
+    static final Catalog.Node PRIZE=new Catalog.Node("limbo_proofreader","边狱 · 校对者",
+        List.of(List.of("expedition:limbo_victory")),new Catalog.Bundle("create:precision_mechanism",3),
+        new Catalog.Bundle("silentgear:tyrian_steel_ingot",2));
+    enum State { OPEN, RESTING, WON, CLAIMED, INVALID }
+    static boolean enabled(JsonElement element){
+        if(element==null)return false;
+        var obj=element.getAsJsonObject();
+        Catalog.fields(obj,"schema","offering","mechanisms","steel");
+        Catalog.integer(obj,"schema",1);
+        Catalog.require(TICKET.equals(obj.get("offering").getAsString())
+            && PRIZE.gear().equals(Catalog.Bundle.read(obj.getAsJsonObject("mechanisms")))
+            && PRIZE.materials().equals(Catalog.Bundle.read(obj.getAsJsonObject("steel"))),"Invalid Limbo offering or prizes");
+        return true;
+    }
+    static State state(CompoundTag tag,long now){
+        if(tag==null || (tag.contains(KEY) && !tag.contains(KEY,Tag.TAG_LONG)))return State.INVALID;
+        long until=tag.getLong(KEY);
+        if(until< -1 || (tag.contains(KEY) && until==0))return State.INVALID;
+        return switch(Claims.status(tag,PRIZE,k->until==-1)){
+            case INVALID -> State.INVALID;
+            case CLAIMED -> until==-1?State.CLAIMED:State.INVALID;
+            case READY -> State.WON;
+            default -> until>now?State.RESTING:State.OPEN;
+        };
+    }
+    static long begin(CompoundTag tag,long now){
+        if(state(tag,now)!=State.OPEN)return 0;
+        long until=Math.addExact(now,REST);
+        tag.putLong(KEY,until);
+        return until;
+    }
+    static boolean win(CompoundTag tag,long receipt){
+        if(receipt<=0 || state(tag,0)!=State.RESTING || tag.getLong(KEY)!=receipt)return false;
+        tag.putLong(KEY,-1);
+        return true;
+    }
+    private LimboRecord(){}
+}

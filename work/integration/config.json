@@ -1,6 +1,6 @@
 {
-  "version": "0.23.0",
-  "guideVersion": "0.23.0",
+  "version": "0.24.0",
+  "guideVersion": "0.24.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -63,6 +63,8 @@
     "gear_specialties": true,
     "precision_finishing": true,
     "master_materials": true,
-    "advanced_crafting": true
+    "advanced_crafting": true,
+    "relic_forging": true,
+    "limbo_trial": true
   }
 }

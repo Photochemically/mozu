@@ -1,0 +1,166 @@
+{
+  "id": "relic_forging",
+  "title": "以太防具的工业与遗物选材",
+  "requires": [
+    "enigmaticlegacy",
+    "create",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/enigmaticlegacy/recipes/etherium_helmet.json": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:etherium_helmet"
+        }
+      ],
+      "pattern": [
+        "XXX",
+        "XYX",
+        "   "
+      ],
+      "key": {
+        "X": {
+          "item": "enigmaticlegacy:etherium_ingot"
+        },
+        "Y": [
+          {
+            "type": "forge:nbt",
+            "item": "create:precision_mechanism"
+          },
+          {
+            "type": "forge:nbt",
+            "item": "enigmaticlegacy:ocean_stone"
+          }
+        ]
+      },
+      "result": {
+        "item": "enigmaticlegacy:etherium_helmet"
+      }
+    },
+    "kubejs/data/enigmaticlegacy/recipes/etherium_chestplate.json": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:etherium_chestplate"
+        }
+      ],
+      "pattern": [
+        "XYX",
+        "XXX",
+        "XXX"
+      ],
+      "key": {
+        "X": {
+          "item": "enigmaticlegacy:etherium_ingot"
+        },
+        "Y": [
+          {
+            "type": "forge:nbt",
+            "item": "silentgear:tyrian_steel_ingot"
+          },
+          {
+            "type": "forge:nbt",
+            "item": "enigmaticlegacy:golem_heart"
+          }
+        ]
+      },
+      "result": {
+        "item": "enigmaticlegacy:etherium_chestplate"
+      }
+    },
+    "kubejs/data/enigmaticlegacy/recipes/etherium_leggings.json": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:etherium_leggings"
+        }
+      ],
+      "pattern": [
+        "XXX",
+        "XYX",
+        "X X"
+      ],
+      "key": {
+        "X": {
+          "item": "enigmaticlegacy:etherium_ingot"
+        },
+        "Y": [
+          {
+            "type": "forge:nbt",
+            "item": "silentgear:crimson_steel_ingot"
+          },
+          {
+            "type": "forge:nbt",
+            "item": "enigmaticlegacy:blazing_core"
+          }
+        ]
+      },
+      "result": {
+        "item": "enigmaticlegacy:etherium_leggings"
+      }
+    },
+    "kubejs/data/enigmaticlegacy/recipes/etherium_boots.json": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:etherium_boots"
+        }
+      ],
+      "pattern": [
+        "   ",
+        "X X",
+        "XYX"
+      ],
+      "key": {
+        "X": {
+          "item": "enigmaticlegacy:etherium_ingot"
+        },
+        "Y": [
+          {
+            "type": "forge:nbt",
+            "item": "create:sturdy_sheet"
+          },
+          {
+            "type": "forge:nbt",
+            "item": "enigmaticlegacy:void_pearl"
+          }
+        ]
+      },
+      "result": {
+        "item": "enigmaticlegacy:etherium_boots"
+      }
+    }
+  },
+  "tooltips": {
+    "enigmaticlegacy:etherium_helmet": [
+      "5 锭以太，另加精密构件或海洋意志。只收无附加数据的辅料。安装联动组件后可用 /mozu forge 查全套备料。"
+    ],
+    "enigmaticlegacy:ocean_stone": [
+      "制作以太头盔会消耗此物。可改用精密构件，建议保留首件。启用工业维修后，副手持此物可用 /mozu service 比较大修费用。"
+    ],
+    "enigmaticlegacy:etherium_chestplate": [
+      "8 锭以太，另加泰瑞恩钢锭或魔像之心。只收无附加数据的辅料。"
+    ],
+    "enigmaticlegacy:golem_heart": [
+      "制作以太胸甲会消耗此物。可改用泰瑞恩钢锭，建议保留首件。启用工业维修后，副手持此物可用 /mozu service 比较大修费用。"
+    ],
+    "enigmaticlegacy:etherium_leggings": [
+      "7 锭以太，另加深红钢锭或烈焰之核。只收无附加数据的辅料。"
+    ],
+    "enigmaticlegacy:blazing_core": [
+      "制作以太护腿会消耗此物。可改用深红钢锭，建议保留首件。启用工业维修后，副手持此物可用 /mozu service 比较大修费用。"
+    ],
+    "enigmaticlegacy:etherium_boots": [
+      "4 锭以太，另加坚固板或虚空珍珠。只收无附加数据的辅料。"
+    ],
+    "enigmaticlegacy:void_pearl": [
+      "制作以太靴子会消耗此物。可改用坚固板，建议保留首件。启用工业维修后，副手持此物可用 /mozu service 比较大修费用。"
+    ]
+  }
+}

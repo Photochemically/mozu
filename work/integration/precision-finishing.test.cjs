@@ -13,7 +13,7 @@ const routes={
 const recipe=k=>'kubejs/data/expedition/recipes/'+k+'.json';
 
 test('disabling only precision finishing restores all 0.21 paths, prior data and reviewed icons match',()=>{
-  const baseline={...config,modules:{...config.modules,master_materials:false,advanced_crafting:false}};
+  const baseline={...config,modules:{...config.modules,limbo_trial:false,relic_forging:false,master_materials:false,advanced_crafting:false}};
   const full=assemble(baseline),old=assemble({...baseline,modules:{...baseline.modules,precision_finishing:false}});
   const previous=require('../../outputs/联动试用版-v0.21.0/文件清单.json').files;
   assert.deepEqual([...old.files.keys()].sort(),previous.map(row=>row.path).sort());

@@ -49,7 +49,9 @@ public final class ServiceAnvil {
         if(event.getRight().isEmpty() || !Exchange.loaded.service().targets().containsKey(id(event.getLeft()))) return;
         var left=event.getLeft().copy();
         var right=event.getRight().copy();
-        var rule=GradedCare.match(Exchange.catalog(),match(left),id(left),id(right),GradedMarket.quality(right.getTag()));
+        var base=match(left);
+        var rule=GradedCare.match(Exchange.catalog(),base,id(left),id(right),GradedMarket.quality(right.getTag()));
+        if(rule==null && base!=null)rule=ForgeGuide.repair(player,left,right,base);
         if(rule==null || !left.isDamaged() || right.isEmpty() || right.getCount()>right.getMaxStackSize()
             || left.getItem().isValidRepairItem(left,right)
             || !unchangedName(event.getName(),left.getHoverName().getString(),left.hasCustomHoverName())) return;
@@ -127,6 +129,7 @@ public final class ServiceAnvil {
             player.sendSystemMessage(Component.literal("现在可先放 "+smaller.units()+" 份，恢复 "+smaller.restored()
                     +" 点耐久 · "+fee(player,smaller.cost())));
         GradedCare.preview(player,left,rule,paid.prior());
+        ForgeGuide.compare(player,left,rule,paid.prior());
         return 1;
     }
 

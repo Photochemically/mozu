@@ -178,7 +178,7 @@ function scan(src,built,orders,covered,producers) {
 
 // Union all static suppliers, including optional members. A replacement cannot be used to assume a risk away.
 // Runtime conditions, tag removals and injected recipes still need the server probe.
-function sources(){
+function sources({lootTables}={}){
   const path=require('node:path');
   const {archive}=require('../l13/audit-lib.cjs');
   const src=originals(), groups=new Map();
@@ -194,6 +194,8 @@ function sources(){
     const jar=archive(file);
     assert.equal(jar.sha256,hash,path.basename(file));
     for(const key of jar.names){
+      if(lootTables && /^data\/[^/]+\/loot_tables\/.*\.json$/.test(key))
+        lootTables.set(path.basename(file)+'/'+key,jar.read(key).toString('utf8'));
       if(/^data\/[^/]+\/recipes\/.*\.json$/.test(key)){
         const text=jar.read(key).toString('utf8');
         if(!src.data.has(key))src.data.set(key,text);

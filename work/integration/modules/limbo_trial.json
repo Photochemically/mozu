@@ -1,0 +1,30 @@
+{
+  "id": "limbo_trial",
+  "title": "边狱世界事件 · 校对者",
+  "requires": [
+    "expedition_exchange",
+    "dimdoors",
+    "silentgear",
+    "create"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/limbo.json": {
+      "schema": 1,
+      "offering": "dimdoors:rift_pearl",
+      "mechanisms": {
+        "item": "create:precision_mechanism",
+        "count": 3
+      },
+      "steel": {
+        "item": "silentgear:tyrian_steel_ingot",
+        "count": 2
+      }
+    }
+  },
+  "tooltips": {
+    "dimdoors:rift_pearl": [
+      "在边狱输入 /mozu limbo 查看自愿挑战。确认参加才消耗 1 颗。"
+    ]
+  }
+}

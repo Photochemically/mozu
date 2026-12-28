@@ -43,6 +43,14 @@ function plan(src=originals()){
     const recipe=JSON.parse(file.content);
     cases.push(['upgrade','enigmaticlegacy:'+id,recipe.result.item,1,market.grid(recipe),market.changes[id]]);
   }
+  for(const path of require('./relic-forging.cjs').paths){
+    if(!a.files.has(path))continue;
+    const recipe=JSON.parse(a.files.get(path).content);
+    // Vanilla trims the empty first or last row before constructing a ShapedRecipe.
+    const grid=recipe.pattern.filter(s=>s.trim()).join('').split('').map(c=>c===' '?null:
+      c==='Y'?recipe.key.Y.map(k=>k.item):recipe.key.X.item);
+    cases.push(['etherium',recipe.result.item,recipe.result.item,1,grid]);
+  }
   if(a.files.has(market.materialFile))for(const row of market.stock(a)){
     const owner=Object.keys(a.materials).find(k=>a.materials[k].crafting_items.main?.item===row.material);
     for(const grade of ['C','A','S'])cases.push(['tradeGrade',row.material,
@@ -100,7 +108,22 @@ function inspect(event, cases, stamp){
               !output.getStack().getItem().equals(Item.of(row[2]).getItem()))throw Error('unexpected salvage rule');
           return;
         }
-        if(row[0]==='upgrade'){
+        if(row[0]==='etherium'){
+          var inputs=recipe.getIngredients();
+          if(inputs.size()!==row[4].length)throw Error('wrong armor shape');
+          row[4].forEach((expected,index)=>{
+            var cell=inputs.get(index);
+            if(expected===null){
+              if(!cell.isEmpty())throw Error('blocked armor slot '+index);
+            }else if(Array.isArray(expected)){
+              if(cell.isEmpty()||cell.test(Item.of('enigmaticlegacy:etherium_ingot')))throw Error('missing armor gate');
+              expected.forEach(id=>{
+                if(Item.of(id).isEmpty()||!cell.test(Item.of(id))||cell.test(Item.of(id,'{SGear_Grade:"S"}')))
+                  throw Error('wrong gate or protected item accepted '+id);
+              });
+            }else if(!cell.test(Item.of(expected)))throw Error('wrong ingot '+index);
+          });
+        }else if(row[0]==='upgrade'){
           var grid=recipe.getIngredients();
           if(grid.size()!==9)throw Error('unexpected recipe shape');
           for(var cell=0;cell<9;cell++){

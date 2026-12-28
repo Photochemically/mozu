@@ -104,6 +104,15 @@ function inspect(config=cfg) {
   contains('TradeReceipt',['masterMark']);
   contains('CareerOrders',['product']);
   const books=payload('expedition_exchange/manuals').books;
+  contains('ForgeGuide',['enigmaticlegacy:etherium_ingot','SGear_Grade','suggest','ShapedRecipe']);
+  if(config.modules.limbo_trial){
+    assert.deepEqual(payload('expedition_exchange/limbo'),require('./relic-forging.cjs').ticket);
+    contains('Exchange',['LimboTrial','ForgeGuide']);
+    contains('Exchange$1',['LimboTrial','expedition:limbo']);
+    contains('LimboTrial',['dimdoors:limbo','PlayerChangedDimensionEvent','PlayerLoggedOutEvent','LivingDeathEvent','ServerTickEvent','ServerBossEvent','deliver']);
+    contains('LimboEncounter',['step','join','cue']);
+    contains('LimboRecord',['dimdoors:rift_pearl','create:precision_mechanism','silentgear:tyrian_steel_ingot','expedition_exchange:limbo']);
+  }
   const grades=config.modules.master_materials?payload('expedition_exchange/materials').materials:[];
   contains('GradedMarket',['SGear_Grade','materials','minecraft:paper',...grades.map(g=>g.material)]);
   contains('GradedCare',['GradedMarket','WorkshopCare','create:sturdy_sheet','points']);
@@ -111,7 +120,7 @@ function inspect(config=cfg) {
   contains('TradeDesk',['GradedMarket']);
   contains('TradeReceipt',['GradedMarket']);
   contains('YieldPreview',['GradedMarket']);
-  contains('ServiceAnvil',['GradedCare']);
+  contains('ServiceAnvil',['GradedCare','ForgeGuide']);
   contains('CareerOrders',['GradedMarket']);
   contains('Exchange',['materials','SGear_Grade']);
   const weaves=payload('expedition_exchange/weaves');
