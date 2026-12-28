@@ -140,6 +140,11 @@ test('optional isolated observer records only targeted transactions after discou
   assert.throws(()=>probe.read(text.replace('"paid":1','"paid":0')));
   assert.throws(()=>probe.read(text.replace('"paid":1','"paid":3')),/price differs/);
   assert.deepEqual(rows[0].ifRestocked,{demand:-10,quote:1});
+  assert.equal(rows[0].ordinaryWithoutSpecial,4);
+  assert.deepEqual(rows[0].ifCatchUp,[
+    {missed:1,demand:-16,quote:1,withoutSpecial:4},
+    {missed:2,demand:-32,quote:1,withoutSpecial:4}
+  ]);
   emit('minecraft:iron_ingot',2,em,1,'',0,false);
   emit(em,3,'minecraft:iron_helmet',1,'',0,true);
   assert.deepEqual(probe.read(lines.join('\n')).map(r=>r.channel),['unknown','unknown','unknown','unmarked','marked']);

@@ -47,10 +47,13 @@ function read(text){
       assert(Number.isSafeInteger(r[k])&&r[k]<=64&&r[k]>=(k==='extra'&&r.second===''?0:1),k);
     }
     assert(r.used<=r.max && Boolean(r.second)===(r.extra>0));
-    const {quote,restocked}=require('./workshop-cost.cjs');
+    const {quote,restocked,caughtUp}=require('./workshop-cost.cjs');
     assert.equal(quote(r.base,r.demand,r.special,r.multiplier),r.paid,'price differs from vanilla quote');
-    // A forecast for one ordinary restock only. Never infer a second player or a previous stock cycle.
-    rows.push({...r,firstSlotDelta:r.paid-r.base,remaining:r.max-r.used,ifRestocked:restocked(r)});
+    // Hypotheses only. This event cannot identify earlier restocks or the next player's discount.
+    const change=state=>({...state,withoutSpecial:quote(r.base,state.demand,0,r.multiplier)});
+    const ordinary=restocked(r);
+    rows.push({...r,firstSlotDelta:r.paid-r.base,remaining:r.max-r.used,ifRestocked:ordinary,
+      ordinaryWithoutSpecial:change(ordinary).withoutSpecial,ifCatchUp:[1,2].map(n=>change(caughtUp(r,n)))});
   }
   assert(rows.length,'No matching completed trades');
   return rows;

@@ -4,7 +4,7 @@ const {sources}=require('./economy.cjs');
 const {offers}=require('./circular.cjs');
 const {assemble}=require('./build.cjs');
 const {market,review}=require('./recovery.cjs');
-const {gearBills,production,quote,restocked,guard,protectedReturn}=require('./workshop-cost.cjs');
+const {gearBills,production,quote,restocked,caughtUp,guard,protectedReturn}=require('./workshop-cost.cjs');
 const ie='immersiveengineering:',src=sources(),stock=offers(src),built=assemble();
 const bills=gearBills(src),{rules,buyers}=market(src,stock,built);
 test('pinned native signatures for both iron listings, aluminum and four Faraday prices',()=>{
@@ -68,6 +68,16 @@ test('ordinary refill updates demand using sales before resetting uses; discount
   assert.equal(quote(6,-11,-100,0.05),1);
   assert.throws(()=>restocked({...r,used:17}));
   assert.throws(()=>quote(8,2**30,0,0.05));
+});
+test('first work after missed cycles resets uses before demand, ordinary stock counts sales',()=>{
+  for(const used of [6,12]){
+    const r={base:4,max:12,used,demand:0,special:-2,multiplier:0.05};
+    assert.deepEqual(restocked(r),used===6?{demand:0,quote:2}:{demand:12,quote:4});
+    assert.deepEqual(caughtUp(r,2),{missed:2,demand:-24,quote:2});
+    assert.deepEqual(caughtUp({...r,special:0},1),{missed:1,demand:-12,quote:4});
+    assert.deepEqual(caughtUp({...r,demand:24},1),{missed:1,demand:12,quote:4});
+    for(const n of [0,3,1.5])assert.throws(()=>caughtUp(r,n));
+  }
 });
 test('at full recovery, separate residents, partial refills and accumulated leftovers do not create emeralds',()=>{
   let checked=0;

@@ -69,6 +69,14 @@ function quote(base,demand,special,multiplier,limit=64){
   assert(value>=-2147483648&&value<=2147483647);
   return Math.min(limit,Math.max(1,value));
 }
+// A new workday may skip one or two restocks. Vanilla clears uses BEFORE
+// updating demand for those missed cycles. Zero misses does not clear uses.
+function caughtUp(row,missed){
+  assert(missed===1 || missed===2);
+  assert(Number.isInteger(row.max)&&row.max>=1&&row.max<=64&&Number.isSafeInteger(row.demand));
+  const demand=row.demand-missed*row.max;
+  return {missed,demand,quote:quote(row.base,demand,row.special,row.multiplier)};
+}
 function restocked(row){
   assert(Number.isInteger(row.max)&&row.max>=1&&row.max<=64&&Number.isInteger(row.used)&&row.used>=0&&row.used<=row.max);
   const demand=row.demand+row.used-(row.max-row.used);
@@ -90,7 +98,7 @@ function protectedReturn(rule,buyer,bill,grains,size){
   const returned=grains*buyer.ratio,covered=9*size*limits.ask*limits.price;
   return {...limits,state:returned>covered?'risk':returned===covered?'break-even':'below'};
 }
-module.exports={gearBills,production,quote,restocked,guard,protectedReturn};
+module.exports={gearBills,production,quote,restocked,caughtUp,guard,protectedReturn};
 if(require.main===module){
   const src=require('./economy.cjs').sources(),built=require('./build.cjs').assemble();
   const stock=require('./circular.cjs').offers(src),{rules,buyers}=require('./recovery.cjs').market(src,stock,built);

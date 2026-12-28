@@ -45,6 +45,12 @@ public final class ExchangeWeave extends P2Weave {
             if(cls==null) {
                 cls=provider.getClassNode(name);
                 if(!tx.transformClass(env,name,cls)) throw new AssertionError("Missing transformation "+name);
+                // BasicVerifier checks stack types but cannot guarantee Forge will resolve
+                // Mixin-generated argument holder classes in the transformed module.
+                for(var method:cls.methods) for(var instruction:method.instructions)
+                    if(instruction instanceof MethodInsnNode invoke &&
+                        invoke.owner.startsWith("org/spongepowered/asm/synthetic/args/"))
+                        throw new AssertionError("Synthetic Args dependency: "+name+"."+method.name+" -> "+invoke.owner);
                 classes.put(name,cls);
                 for(var m:cls.methods) if(m.name.contains("exchange$") || m.name.startsWith("lambda$exchange"))
                     new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -118,10 +124,13 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"item.trading.Merchant","openTradingScreen","openMenu","getOffers","sendMerchantOffers");
         provider.sequence("net.minecraft.server.level.ServerPlayer","openMenu","initMenu","PlayerContainerEvent$Open.<init>","post");
         provider.sequence(root+"entity.npc.Villager","stopTrading","resetSpecialPrices");
+        provider.sequence(root+"entity.npc.Villager","shouldRestock","resetNumberOfRestocks","allowedToRestock","needsToRestock");
+        provider.sequence(root+"entity.npc.Villager","resetNumberOfRestocks","catchUpDemand");
+        provider.sequence(root+"entity.npc.Villager","catchUpDemand","resetUses","updateDemand");
         provider.sequence(root+"entity.npc.Villager","restock","updateDemand","resetUses","resendOffersToTradingPlayer");
         provider.sequence(root+"item.trading.MerchantOffer","getCostA","floor","max","clamp","copyWithCount");
         provider.sequence(ie.replace("common.","api.")+"crafting.MetalPressRecipe","findRecipe","getRecipesByMold","matches","getActualRecipe");
-        System.out.println("CHECKED trade, anvil, arc, press and attribute call order=17");
+        System.out.println("CHECKED trade, anvil, arc, press and attribute call order=20");
         // Invoke only Placebo's pure cost helper from the locked jar, not a menu or a running world.
         var xp=Class.forName("dev.shadowsoffire.placebo.util.EnchantmentUtils")
                 .getMethod("getTotalExperienceForLevel",int.class);
