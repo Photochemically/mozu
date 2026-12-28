@@ -93,7 +93,17 @@ function inspect(config=cfg) {
   contains('Catalog',['refit','withRefit','Direct refit buyback']);
   const extra=payload('expedition_exchange/refit').orders;
   assert.equal(extra.length,5);
-  const jobs=payload('expedition_exchange/careers').orders.concat(extra);
+  const outfits=payload('expedition_exchange/outfits').orders;
+  const rules=payload('expedition_exchange/tempering').rules;
+  const paths=rules.flatMap(rule=>rule.targets);
+  assert.deepEqual([outfits.length,rules.length,new Set(paths).size,paths.length],[5,5,8,15]);
+  contains('ArmorBench',['AnvilUpdateEvent','setOutput','setMaterialCost','setCost','canApplyAtEnchantingTable',
+    'isBookEnchantable','getAllEnchantments','getEnchantmentLevel','masterMark','product']);
+  contains('ArmorTags',['Damage','RepairCost','Enchantments','affix_data']);
+  contains('WorkshopPrices',['masterMark','discount']);
+  contains('TradeReceipt',['masterMark']);
+  contains('CareerOrders',['product']);
+  const jobs=payload('expedition_exchange/careers').orders.concat(extra,outfits);
   const demand=payload('expedition_exchange/demand').demand;
   const barter=payload('expedition_exchange/barter');
   assert.deepEqual([barter.support.item,barter.support.count,barter.goods.item,barter.goods.count,barter.emeralds,barter.uses,barter.xp],
@@ -134,9 +144,9 @@ function inspect(config=cfg) {
     const a=payload('advancements/'+id.slice(11));
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
-  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[20,10,4,8]);
+  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[25,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length+new Set(jobs.map(row=>row.job)).size,
-    service:targets.size,choices:nodes.length,advancements:criteria.length,records,
+    service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }
 

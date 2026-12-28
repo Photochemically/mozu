@@ -63,7 +63,7 @@ public final class GearCheck {
         }
         var hand=player.getMainHandItem();
         String key=BuiltInRegistries.ITEM.getKey(hand.getItem()).toString();
-        if (!key.startsWith("silentgear:") && !Exchange.loaded.service().targets().containsKey(key)
+        if (!key.startsWith("silentgear:") && !Exchange.loaded.tempering().targets().containsKey(key) && !Exchange.loaded.service().targets().containsKey(key)
                 && (hand.getTag()==null || !hand.getTag().contains("affix_data",Tag.TAG_COMPOUND)))
             return reply(player,"请主手持有寂静装备、工业维护装备或有神化数据的耐久装备。",0);
         // Some integrations create empty tags in their getters. Query only a copy.
@@ -89,6 +89,7 @@ public final class GearCheck {
                 Math.max(0,now.durability()-now.damage())+"/"+now.durability()+" · 铁砧既有费用 "+now.prior());
         if(baseline.containsKey(id))header.append(Exchange.action("比较","gear compare")).append(Exchange.action("清除","gear clear"));
         else header.append(Exchange.action("记录","gear mark"));
+        if(Exchange.loaded.tempering().targets().containsKey(key))header.append(Exchange.action("铁砧强化","gear enhance"));
         player.sendSystemMessage(header);
         GearFeedback.report(player,null,null,now,GearFeedback.read(hand));
         return 1;

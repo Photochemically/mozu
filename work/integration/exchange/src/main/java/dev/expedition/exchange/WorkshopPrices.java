@@ -12,7 +12,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Clamp only the discount component of identifiable single-slot IE trades across workshops and regular villages.
+/** Clamp the discount component of identified single-slot trades and pocket-only master commissions.
  * Vanilla still owns base prices, demand, uses, restocks, serialization and reset on close. */
 public final class WorkshopPrices {
     private WorkshopPrices() {}
@@ -85,7 +85,14 @@ public final class WorkshopPrices {
     }
     private static boolean apply(MerchantOffer offer,String job,int level,Villager v) {
         int special=offer.getSpecialPriceDiff();
-        if(special>=0 || !offer.getCostB().isEmpty())return false;
+        if(special>=0)return false;
+        if(!offer.getCostB().isEmpty()){
+            if(!CareerOrders.resident(v) || ArmorBench.masterMark(Exchange.catalog(),offer,job,level)==null)return false;
+            int capped=Tempering.discount(offer.getBaseCostA().getCount(),special);
+            if(capped==special)return false;
+            offer.setSpecialPriceDiff(capped);
+            return true;
+        }
         var row=describe(offer,job,level);
         int adjusted=row.adjusted(special);
         String metal=MarketLimits.resaleMetal(row);

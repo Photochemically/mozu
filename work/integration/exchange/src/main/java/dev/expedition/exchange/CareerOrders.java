@@ -38,7 +38,7 @@ public final class CareerOrders {
         }
         for (var order : catalog.orders()) {
             if (!order.matches(profession,data.getLevel())) continue;
-            ItemStack ingredient=Exchange.stack(order.input()), product=Exchange.stack(order.result());
+            ItemStack ingredient=Exchange.stack(order.input()), product=ArmorBench.product(order);
             if (ingredient.isEmpty() || product.isEmpty()) continue;
             var offers=villager.getOffers();
             if (offers.size()>=100 || offers.stream().anyMatch(o -> order.present(

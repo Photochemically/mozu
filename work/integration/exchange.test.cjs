@@ -41,7 +41,7 @@ test('0.3.0 recipe, advancement, reward and world data are byte-identical',()=>{
 });
 test('every new contribution can be disabled without leaving exchange data, guide or JEI entries',()=>{
   for(const id of ['career_orders','milestone_choices','workshop_assembly','woven_transport','rose_tip','sturdy_lining']){
-    const reduced=assemble({...config,modules:{...config.modules,[id]:false}});
+    const reduced=assemble({...config,modules:{...config.modules,[id]:false,...(id==='career_orders'?{master_outfits:false}:{})}});
     const m=build.modules.find(m=>m.id===id);
     for(const key of Object.keys(m.resources||{}))assert(!reduced.files.has(key));
     for(const key of Object.keys(m.jeiInfo||{}))assert(!reduced.jeiInfo.has(key));
@@ -146,7 +146,7 @@ test('new inventory milestones retain cumulative criteria, both language keys an
 test('the optional routes extend only two named alternatives and keep the entire 0.16 data set',()=>{
   const prior=require('../../outputs/联动试用版-v0.16.0/文件清单.json').files;
   const paths=new Set(prior.map(row=>row.path));
-  const extras=[tree+'arcana',tree+'mysticism','expedition_exchange/routes'];
+  const extras=[tree+'arcana',tree+'mysticism','expedition_exchange/routes','expedition_exchange/tempering','expedition_exchange/outfits'];
   assert.deepEqual([...build.files.keys()].filter(k=>!paths.has(k)).sort(),
     extras.map(k=>'kubejs/data/expedition/'+k+'.json').sort());
   for(const row of prior){

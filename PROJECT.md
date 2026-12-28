@@ -1,6 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.17.0 联动包、指南与独立 Forge 组件 expedition_exchange。[个人成长](work/integration/EXCHANGE.md#arcane-0170)在旧领取键下增加神秘侧中期和高阶备选。独立配置按条件名称扩展，原有选择表不变。进度提示从服务端个人记录读取，发奖先确认容量再写入，回滚不确定时暂停对应节点。
+当前开发版为 0.18.0 联动包、指南与独立 Forge 组件 expedition_exchange。[防具强化与大师委托](work/integration/EXCHANGE.md#armor-0180)共用成品检查。铁砧按已有附魔与材料逐级报价，口袋内职业房可提供五级附魔成品。两份配置可分别关闭，沿用原生附魔、商人补货与同版组件的经验提示。
+
+[个人成长](work/integration/EXCHANGE.md#arcane-0170)在旧领取键下增加神秘侧中期和高阶备选。独立配置按条件名称扩展，原有选择表不变。进度提示从服务端个人记录读取，发奖先确认容量再写入，回滚不确定时暂停对应节点。
 
 [工业物流](work/integration/LINE_LOGISTICS.md)在沉浸工程电弧炉和搅拌机的原生出料点复核当前接收端，按物理部件管理外部接口寿命。保留[副产与循环供料](work/integration/BYPRODUCTS.md)的工艺、价格及[产线与工具寿命](work/integration/LINE_COST.md)的扣料、磨损、余电与查询规则。未引入新货币、区块强加载或待发货存档。数据和组件需同版使用。
 

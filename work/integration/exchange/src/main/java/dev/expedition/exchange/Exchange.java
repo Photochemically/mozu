@@ -50,6 +50,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(GearCheck.class);
         MinecraftForge.EVENT_BUS.register(EnhancementSafety.class);
         MinecraftForge.EVENT_BUS.register(ServiceAnvil.class);
+        MinecraftForge.EVENT_BUS.register(ArmorBench.class);
     }
 
     @SubscribeEvent public static void reload(AddReloadListenerEvent event) {
@@ -86,6 +87,7 @@ public final class Exchange {
                 claim(c.getSource(),StringArgumentType.getString(c,"node"),variant))));
         }
         var gear=literal("gear").executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),"show"));
+        gear.then(literal("enhance").executes(c->ArmorBench.preview(c.getSource().getPlayerOrException())));
         for (String action : new String[]{"mark","compare","clear"})
             gear.then(literal(action).executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),action)));
         event.getDispatcher().register(literal(ROOT)
@@ -142,7 +144,7 @@ public final class Exchange {
         int rows=0,valid=0;
         java.util.Set<String> criteria=new java.util.TreeSet<>();
         for(var row:active.orders()) {
-            if (!stack(row.input()).isEmpty() && !stack(row.result()).isEmpty()
+            if (!stack(row.input()).isEmpty() && !ArmorBench.product(row).isEmpty()
                     && BuiltInRegistries.VILLAGER_PROFESSION.containsKey(
                         ResourceLocation.parse("immersiveengineering:"+row.job()))) rows++;
         }
@@ -160,14 +162,17 @@ public final class Exchange {
                 .getAdvancement(ResourceLocation.parse(id))!=null).count();
         int expected=state.service().targets().size();
         long supported=ServiceAnvil.supported(state.service());
+        int paths=state.tempering().targets().values().stream().mapToInt(java.util.List::size).sum();
+        int available=ArmorBench.supported(state.tempering());
         String summary="委托 "+rows+"/"+active.orders().size()+" · 收购 "+requests+"/"+active.demand().size()+" · 选择 "+valid+"/"+active.nodes().size()
-            +" · 维护 "+supported+"/"+expected+" · 进度 "+present+"/"+criteria.size();
+            +" · 维护 "+supported+"/"+expected+" · 进度 "+present+"/"+criteria.size()+" · 强化 "+available+"/"+paths;
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=state.invalid().isEmpty() && supported==expected && (rows+valid+requests+expected)>0 && requests==active.demand().size()
+        boolean ok=state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths)>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
                 rows,active.orders().size(),requests,active.demand().size(),valid,active.nodes().size(),present,criteria.size(),supported,expected);
+        if(paths!=0)LogUtils.getLogger().info("Expedition Exchange armor paths={}/{}",available,paths);
         return ok?1:0;
     }
 

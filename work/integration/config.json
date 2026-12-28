@@ -1,6 +1,6 @@
 {
-  "version": "0.17.0",
-  "guideVersion": "0.17.0",
+  "version": "0.18.0",
+  "guideVersion": "0.18.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -54,6 +54,8 @@
     "wire_recovery": true,
     "scrap_parts": true,
     "woven_shortcut": true,
-    "industrial_returns": true
+    "industrial_returns": true,
+    "arcane_tempering": true,
+    "master_outfits": true
   }
 }

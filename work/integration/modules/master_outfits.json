@@ -1,0 +1,129 @@
+{
+  "id": "master_outfits",
+  "title": "职业房大师防具委托",
+  "requires": [
+    "expedition_exchange",
+    "immersiveengineering",
+    "create"
+  ],
+  "dependsOn": [
+    "career_orders"
+  ],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/outfits.json": {
+      "schema": 1,
+      "orders": [
+        {
+          "job": "engineer",
+          "level": 5,
+          "emeralds": 12,
+          "input": {
+            "item": "immersiveengineering:ingot_steel",
+            "count": 4
+          },
+          "result": {
+            "item": "immersiveengineering:armor_steel_boots",
+            "count": 1
+          },
+          "enchantment": "minecraft:feather_falling",
+          "rank": 3,
+          "uses": 1,
+          "xp": 10
+        },
+        {
+          "job": "machinist",
+          "level": 5,
+          "emeralds": 16,
+          "input": {
+            "item": "immersiveengineering:ingot_steel",
+            "count": 8
+          },
+          "result": {
+            "item": "immersiveengineering:armor_steel_chestplate",
+            "count": 1
+          },
+          "enchantment": "minecraft:protection",
+          "rank": 3,
+          "uses": 1,
+          "xp": 10
+        },
+        {
+          "job": "electrician",
+          "level": 5,
+          "emeralds": 12,
+          "input": {
+            "item": "minecraft:copper_ingot",
+            "count": 5
+          },
+          "result": {
+            "item": "create:copper_diving_helmet",
+            "count": 1
+          },
+          "enchantment": "minecraft:unbreaking",
+          "rank": 3,
+          "uses": 1,
+          "xp": 10
+        },
+        {
+          "job": "outfitter",
+          "level": 5,
+          "emeralds": 10,
+          "input": {
+            "item": "immersiveengineering:ingot_steel",
+            "count": 5
+          },
+          "result": {
+            "item": "immersiveengineering:armor_steel_helmet",
+            "count": 1
+          },
+          "enchantment": "minecraft:respiration",
+          "rank": 3,
+          "uses": 1,
+          "xp": 10
+        },
+        {
+          "job": "gunsmith",
+          "level": 5,
+          "emeralds": 12,
+          "input": {
+            "item": "immersiveengineering:ingot_steel",
+            "count": 7
+          },
+          "result": {
+            "item": "immersiveengineering:armor_steel_leggings",
+            "count": 1
+          },
+          "enchantment": "minecraft:projectile_protection",
+          "rank": 3,
+          "uses": 1,
+          "xp": 10
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "大师防具\n\n职业房居民达到五级后，带齐金属锭和绿宝石，可以委托制作一件附魔防具。\n\n各职业专长不同，用 /mozu orders 查报价。每次补货限一件。"
+  ],
+  "jeiInfo": {
+    "immersiveengineering:armor_steel_boots": [
+      "五级结构工程师可代工摔落保护 III 成品。每次补货限一件。",
+      "带 4 个沉浸工程钢锭和 12 颗绿宝石去樱花门职业房。绿宝石为基础报价，实际看窗口。"
+    ],
+    "immersiveengineering:armor_steel_chestplate": [
+      "五级机械师可代工保护 III 成品。每次补货限一件。",
+      "带 8 个沉浸工程钢锭和 16 颗绿宝石去樱花门职业房。绿宝石为基础报价，实际看窗口。"
+    ],
+    "create:copper_diving_helmet": [
+      "五级电工可代工耐久 III 成品。每次补货限一件。",
+      "带 5 个铜锭和 12 颗绿宝石去樱花门职业房。绿宝石为基础报价，实际看窗口。"
+    ],
+    "immersiveengineering:armor_steel_helmet": [
+      "五级皮肤商可代工水下呼吸 III 成品。每次补货限一件。",
+      "带 5 个沉浸工程钢锭和 10 颗绿宝石去樱花门职业房。绿宝石为基础报价，实际看窗口。"
+    ],
+    "immersiveengineering:armor_steel_leggings": [
+      "五级军火商可代工弹射物保护 III 成品。每次补货限一件。",
+      "带 7 个沉浸工程钢锭和 12 颗绿宝石去樱花门职业房。绿宝石为基础报价，实际看窗口。"
+    ]
+  }
+}

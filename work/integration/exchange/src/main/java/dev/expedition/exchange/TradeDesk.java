@@ -19,7 +19,10 @@ import static dev.expedition.exchange.Exchange.*;
 final class TradeDesk {
     private TradeDesk() {}
 
-    record Row(String job,int level,Bundle first,Bundle second,Bundle result,int limit) {
+    record Row(String job,int level,Bundle first,Bundle second,Bundle result,int limit,Tempering.Mark mark) {
+        Row(String job,int level,Bundle first,Bundle second,Bundle result,int limit){
+            this(job,level,first,second,result,limit,null);
+        }
         boolean buying(){ return CURRENCY.equals(result.item()); }
         boolean relates(String id){
             return !CURRENCY.equals(id) && (first.item().equals(id)||second.item().equals(id)||result.item().equals(id));
@@ -50,7 +53,7 @@ final class TradeDesk {
             rows.add(new Row(shared?"all":d.job(),d.level(),d.support(),d.goods(),new Bundle(CURRENCY,d.emeralds()),d.uses()));
         }
         for(var o:catalog.orders()) if(job==null || job.equals(o.job()))
-            rows.add(new Row(o.job(),o.level(),new Bundle(CURRENCY,o.emeralds()),o.input(),o.result(),o.uses()));
+            rows.add(new Row(o.job(),o.level(),new Bundle(CURRENCY,o.emeralds()),o.input(),o.result(),o.uses(),o.mark()));
         return List.copyOf(rows);
     }
     static List<Plan> select(List<Row> rows,String focus,ToIntFunction<Bundle> count) {
@@ -73,6 +76,7 @@ final class TradeDesk {
         if(includeJob) line.append(profession(row.job)).append(" ");
         line.append(row.level+"级 ").append(offerLabel(row.first)).append(" + ")
             .append(offerLabel(row.second)).append(" → ").append(offerLabel(row.result));
+        if(row.mark()!=null)line.append(" · ").append(ArmorBench.label(row.mark()));
         if(p.batches>0){
             var totals=Component.literal("按当前备料和满库存估算 · "+p.batches+" 单")
                 .append("\n需 ").append(total(row.first,p.batches)).append(" + ").append(total(row.second,p.batches))
@@ -108,7 +112,7 @@ final class TradeDesk {
         if(hand && (held.isEmpty()||CareerOrders.id(held).equals(CURRENCY)))
             return fail(player,"主手拿一种材料或成品再查。绿宝石请用背包查询。");
         var rows=rows(catalog,bag||hand?null:tab).stream()
-            .filter(r->!stack(r.first).isEmpty() && !stack(r.second).isEmpty() && !stack(r.result).isEmpty()).toList();
+            .filter(r->!stack(r.first).isEmpty() && !stack(r.second).isEmpty() && !ArmorBench.product(r.result,r.mark).isEmpty()).toList();
         if(hand)player.sendSystemMessage(action("也查粉碎和电弧回收","yield"));
         var plans=select(rows,hand?CareerOrders.id(held):null,b->count(player,stack(b)));
         if(plans.isEmpty())return fail(player,"这件物品没有职业房报价。可在 JEI 查看用途。");
@@ -126,7 +130,8 @@ final class TradeDesk {
 
     static boolean managed(Catalog catalog,MerchantOffer offer,String profession,int level) {
         String a=CareerOrders.id(offer.getBaseCostA()),b=CareerOrders.id(offer.getCostB()),out=CareerOrders.id(offer.getResult());
-        return catalog.orders().stream().anyMatch(o->o.matches(profession,level) && o.present(a,b,out))
+        return catalog.orders().stream().anyMatch(o->o.mark()==null && o.matches(profession,level) && o.present(a,b,out))
+            || ArmorBench.masterMark(catalog,offer,profession,level)!=null
             || catalog.demand().stream().anyMatch(d->d.matches(profession,level) && d.present(a,b,out));
     }
     static int availableTrades(int needA,int needB,int haveA,int haveB,int max,int used) {

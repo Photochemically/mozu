@@ -71,6 +71,14 @@ final class ProductionCost {
             info.append("\n另选工坊委托 · 原价 "+shop.emeralds()+" 绿宝石 + "+blocksIn+" 铜块")
                 .append("\n仅按委托用铜计，返还 "+GearBill.fraction(returned,blocksIn*81)+"，不返绿宝石");
         }
+        for(var order:Exchange.catalog().orders()) {
+            if(order.mark()==null || !CareerOrders.id(sample).equals(order.result().item())
+                    || !order.input().item().equals(bill.ingot()) || ArmorBench.product(order).isEmpty())continue;
+            int count=order.input().count();
+            info.append("\n大师委托 · ").append(ArmorBench.label(order.mark()))
+                .append(" · 原价 "+order.emeralds()+" 绿宝石 + "+count+" 锭")
+                .append("\n按委托主材计 "+GearBill.fraction(returned,count*9)+"，不返绿宝石");
+        }
         int whole=returned/9;
         if(whole>0 && !bill.metal().equals("steel")){
             var follow=press(level,bill.form(),bill.ingot(),bill.product(),2);

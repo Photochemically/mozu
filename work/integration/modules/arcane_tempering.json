@@ -1,0 +1,95 @@
+{
+  "id": "arcane_tempering",
+  "title": "工业防具秘艺强化",
+  "requires": [
+    "expedition_exchange",
+    "immersiveengineering",
+    "create",
+    "born_in_chaos_v1",
+    "dimdoors"
+  ],
+  "dependsOn": [
+    "steelwoven_fiber"
+  ],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/tempering.json": {
+      "schema": 1,
+      "rules": [
+        {
+          "material": "kubejs:expedition_steelwoven_fiber",
+          "enchantment": "minecraft:unbreaking",
+          "cap": 3,
+          "units": 1,
+          "levels": 3,
+          "targets": [
+            "immersiveengineering:armor_steel_helmet",
+            "immersiveengineering:armor_steel_chestplate",
+            "immersiveengineering:armor_steel_leggings",
+            "immersiveengineering:armor_steel_boots",
+            "create:copper_diving_helmet",
+            "create:copper_diving_boots",
+            "create:netherite_diving_helmet",
+            "create:netherite_diving_boots"
+          ]
+        },
+        {
+          "material": "dimdoors:rift_pearl",
+          "enchantment": "minecraft:feather_falling",
+          "cap": 4,
+          "units": 1,
+          "levels": 3,
+          "targets": [
+            "immersiveengineering:armor_steel_boots",
+            "create:copper_diving_boots",
+            "create:netherite_diving_boots"
+          ]
+        },
+        {
+          "material": "kubejs:expedition_astral_fiber",
+          "enchantment": "minecraft:aqua_affinity",
+          "cap": 1,
+          "units": 2,
+          "levels": 4,
+          "targets": [
+            "immersiveengineering:armor_steel_helmet"
+          ]
+        },
+        {
+          "material": "dimdoors:rift_pearl",
+          "enchantment": "minecraft:respiration",
+          "cap": 3,
+          "units": 1,
+          "levels": 3,
+          "targets": [
+            "immersiveengineering:armor_steel_helmet"
+          ]
+        },
+        {
+          "material": "born_in_chaos_v1:dark_metal_ingot",
+          "enchantment": "minecraft:protection",
+          "cap": 3,
+          "units": 1,
+          "levels": 4,
+          "targets": [
+            "immersiveengineering:armor_steel_chestplate",
+            "immersiveengineering:armor_steel_leggings"
+          ]
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "秘艺强化\n\n主手拿钢甲、潜水头盔或潜水靴，输入 /mozu gear enhance 查材料和费用。\n\n铁砧左边放防具，右边放普通材料。每次只升一级。与维修分开做。",
+    "防具用料\n\n钢织星线加耐久。裂隙珍珠给靴子加摔落保护，给钢盔加水下呼吸。钢盔配星纤维可获水下速掘。\n\n钢胸甲与钢护腿用暗金属锭加保护。已有冲突附魔时不能覆盖。"
+  ],
+  "jeiInfo": {
+    "create:copper_diving_boots": [
+      "铜与下界合金潜水靴都能在铁砧上使用裂隙珍珠提升摔落保护，也能用钢织星线提升耐久。",
+      "每次只升一级。手持装备输入 /mozu gear enhance 查看当前费用。"
+    ],
+    "create:netherite_diving_helmet": [
+      "机械动力的潜水头盔自带水下速掘。铜和下界合金两种版本均可用钢织星线强化耐久。",
+      "维修和强化分开结算。主手持有时用 /mozu gear 查看变化。"
+    ]
+  }
+}

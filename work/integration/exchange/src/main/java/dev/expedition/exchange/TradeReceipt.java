@@ -22,7 +22,8 @@ import static dev.expedition.exchange.Catalog.*;
 public final class TradeReceipt {
     private TradeReceipt() {}
 
-    record Line(Bundle first,Bundle second,Bundle result,int base) {
+    record Line(Bundle first,Bundle second,Bundle result,int base,Tempering.Mark mark) {
+        Line(Bundle first,Bundle second,Bundle result,int base){this(first,second,result,base,null);}
         // Native single-slot entries have no second ingredient. Require exactly one currency side.
         Line {
             if(second==null && first.item().equals(CURRENCY)==result.item().equals(CURRENCY))
@@ -57,6 +58,7 @@ public final class TradeReceipt {
                 hover.append(row.nativeTrade()?"\n原生 · ":"\n").append(TradeDesk.total(row.first,count));
                 if(!row.nativeTrade())hover.append(" + ").append(TradeDesk.total(row.second,count));
                 hover.append(" → ").append(TradeDesk.total(row.result,count));
+                if(row.mark()!=null)hover.append(" · ").append(ArmorBench.label(row.mark()));
                 if(row.first.count()!=row.base())
                     hover.append("（首格每单 "+row.base()+"→"+row.first.count()+"）");
                 var quote=stock.get(row);
@@ -114,7 +116,8 @@ public final class TradeReceipt {
         var b=offer.getCostB();
         var out=offer.getResult();
         if(a.isEmpty() || out.isEmpty())return;
-        var line=new Line(bundle(a),b.isEmpty()?null:bundle(b),bundle(out),offer.getBaseCostA().getCount());
+        var line=new Line(bundle(a),b.isEmpty()?null:bundle(b),bundle(out),offer.getBaseCostA().getCount(),
+            b.isEmpty()?null:ArmorBench.masterMark(catalog,offer,job,data.getLevel()));
         var totals=visits.trade(player.getUUID(),menu,line);
         var quote=StockQuote.after(line.base(),a.getMaxStackSize(),offer.getUses(),offer.getMaxUses(),
                 offer.getDemand(),offer.getSpecialPriceDiff(),offer.getPriceMultiplier());

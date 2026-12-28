@@ -88,17 +88,21 @@ public final class ServiceAnvil {
             player.sendSystemMessage(message.append(left.isDamaged()?" · 已超出费用范围":" · 耐久已满"));
             return 0;
         }
-        boolean apotheosis=net.minecraftforge.fml.ModList.get().isLoaded("apotheosis");
         var q=plan.full();
         message.append(" ×"+q.units()+" 可恢复 "+q.restored()+" 点耐久 · ")
-               .append(Maintenance.fee(q.cost(),level,creative,apotheosis,Apoth::points));
+               .append(fee(player,q.cost()));
         if(plan.missing()>0)message.append(" · 背包还缺 "+plan.missing()+" 份普通材料");
         player.sendSystemMessage(message.append("。实际费用以铁砧为准。"));
         var smaller=plan.affordable();
         if(smaller!=null && smaller.units()<q.units())
             player.sendSystemMessage(Component.literal("现在可先放 "+smaller.units()+" 份，恢复 "+smaller.restored()
-                    +" 点耐久 · "+Maintenance.fee(smaller.cost(),level,creative,apotheosis,Apoth::points)));
+                    +" 点耐久 · "+fee(player,smaller.cost())));
         return 1;
+    }
+
+    static String fee(ServerPlayer player,int cost) {
+        return Maintenance.fee(cost,player.experienceLevel,player.getAbilities().instabuild,
+            net.minecraftforge.fml.ModList.get().isLoaded("apotheosis"),Apoth::points);
     }
 
     private static final class Apoth {
