@@ -7,7 +7,12 @@
     "PartSwapMixin",
     "PartUpgradeMixin",
     "TraitRebuildMixin",
-    "ArcKitMixin"
+    "ArcKitMixin",
+    "GearSalvagerMixin",
+    "ReforgePreviewMixin",
+    "ReforgeTakeMixin",
+    "SalvageMenuMixin",
+    "SalvageAutomationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

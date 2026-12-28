@@ -1,0 +1,50 @@
+{
+  "id": "scrap_sheets",
+  "title": "金属粒一步压板",
+  "requires": [
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "press_scrap_iron": {
+      "type": "immersiveengineering:metal_press",
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "item": "minecraft:iron_nugget"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_plate",
+      "result": {
+        "item": "immersiveengineering:plate_iron"
+      }
+    },
+    "press_scrap_copper": {
+      "type": "immersiveengineering:metal_press",
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "tag": "forge:nuggets/copper"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_plate",
+      "result": {
+        "item": "immersiveengineering:plate_copper"
+      }
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:plate_iron": [
+      "给冲压机装板模具，一次送入一叠 9 铁粒，可直接出 1 铁板。"
+    ],
+    "immersiveengineering:plate_copper": [
+      "给冲压机装板模具，一次送入一叠 9 铜粒，可直接出 1 铜板。",
+      "沉浸工程和机械动力的铜粒均可使用，每叠用同一种。"
+    ]
+  },
+  "guidePages": [
+    "一叠九粒\n\n需要交铁板或铜板时，给金属冲压机装上板模具，每次送入同种金属粒 9 颗。分开送入的单粒不能合在一起压。"
+  ]
+}

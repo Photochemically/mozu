@@ -1,0 +1,100 @@
+{
+  "id": "thread_press",
+  "title": "世界纤维直接加工",
+  "requires": [
+    "create",
+    "dimdoors",
+    "enigmaticlegacy"
+  ],
+  "dependsOn": [
+    "astral_fiber"
+  ],
+  "recipes": {
+    "press_stable_fabric": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "dimdoors"
+        }
+      ],
+      "ingredients": [
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        }
+      ],
+      "results": [
+        {
+          "item": "dimdoors:stable_fabric"
+        }
+      ]
+    },
+    "direct_astral_fiber": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "dimdoors"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "dimdoors:world_thread"
+        },
+        {
+          "item": "enigmaticlegacy:astral_dust"
+        }
+      ],
+      "results": [
+        {
+          "item": "kubejs:expedition_astral_fiber",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "dimdoors:world_thread": [
+      "4 根世界纤维在工作盆中压成 1 块稳定构造。",
+      "8 根世界纤维加 1 份星尘，直接加热搅拌出 2 份星纤维。"
+    ]
+  },
+  "guidePages": [
+    "按用途加工纤维\n\n做稳定构造可以织，也可以压。要做星纤维，直接在工作盆里加热搅拌世界纤维与星尘即可。原来的两段工艺仍然可用。"
+  ]
+}

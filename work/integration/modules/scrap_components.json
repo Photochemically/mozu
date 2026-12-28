@@ -1,0 +1,104 @@
+{
+  "id": "scrap_components",
+  "title": "零料直接做零件",
+  "requires": [
+    "immersiveengineering",
+    "create"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "bill_whisk": {
+      "type": "immersiveengineering:blueprint",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "category": "components",
+      "inputs": [
+        {
+          "base_ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 45
+        },
+        {
+          "base_ingredient": {
+            "item": "create:andesite_alloy"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "item": "create:whisk",
+        "count": 1
+      }
+    },
+    "bill_brass_hand": {
+      "type": "immersiveengineering:blueprint",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "category": "components",
+      "inputs": [
+        {
+          "base_ingredient": {
+            "item": "create:brass_nugget"
+          },
+          "count": 36
+        },
+        {
+          "item": "create:andesite_alloy"
+        }
+      ],
+      "result": {
+        "item": "create:brass_hand",
+        "count": 1
+      }
+    },
+    "bill_electron_tubes": {
+      "type": "immersiveengineering:blueprint",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "category": "components",
+      "inputs": [
+        {
+          "base_ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 27
+        },
+        {
+          "base_ingredient": {
+            "item": "create:polished_rose_quartz"
+          },
+          "count": 3
+        }
+      ],
+      "result": {
+        "item": "create:electron_tube",
+        "count": 3
+      }
+    }
+  },
+  "jeiInfo": {
+    "minecraft:iron_nugget": [
+      "工程师装配台选制作组件蓝图。45 铁粒加 2 安山合金，做 1 个搅拌器。",
+      "27 铁粒加 3 磨制玫瑰石英，做 3 个电子管。"
+    ],
+    "create:brass_nugget": [
+      "制作组件蓝图可用 36 黄铜粒和 1 安山合金直接做 1 个黄铜手部零件。"
+    ]
+  },
+  "guidePages": [
+    "直接做零件\n\n回收的金属粒不必先合锭、压板。用沉浸工程的制作组件蓝图就能做搅拌器、黄铜手部零件和电子管。\n\n材料不够一批时，原先的工作台配方仍然能用。"
+  ]
+}

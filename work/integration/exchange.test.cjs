@@ -47,7 +47,7 @@ test('every new contribution can be disabled without leaving exchange data, guid
     for(const key of Object.keys(m.jeiInfo||{}))assert(!reduced.jeiInfo.has(key));
     for(const key of Object.keys(m.recipes||{}))assert(!reduced.recipes[key]);
     for(const key of Object.keys(m.materials||{}))assert(!reduced.materials[key]);
-    for(const page of m.guidePages)assert(!reduced.book.pages.includes(JSON.stringify({text:page})));
+    for(const page of m.guidePages)assert(!reduced.book.pages.map(require('./guide.cjs').plain).includes(page));
     for(const file of reduced.files.values())assert(!file.modules.includes(id));
   }
 });

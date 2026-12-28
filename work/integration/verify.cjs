@@ -199,14 +199,14 @@ test('逐个关闭模块后仍可组装且没有缺失自定义物品；指南�
 });
 test('指南页格式、长度与更新标记有效；发布包不含运行探针',()=>{
   assert(built.book.pages.length<100);
-  built.book.pages.forEach(p=>assert(JSON.parse(p).text.length<180));
+  built.book.pages.forEach(p=>assert(require('./guide.cjs').plain(p).length<180));
   assert(built.files.get('kubejs/server_scripts/expedition_guide.js').content.includes('expeditionGuideV'+(config.guideVersion||config.version).replaceAll('.','')));
   assert(!manifest.files.some(f=>f.path.includes('probe')));
   const probe=fs.readFileSync(path.resolve(__dirname,'../expedition_runtime_probe.js'),'utf8');
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3};
+  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -356,7 +356,7 @@ test('初期加工四选一，中期同时持有，后期五个条件可分次�
   assert.deepEqual(late.requirements.map(([id])=>late.criteria[id].conditions.items[0].count?.min??1),[30,18,7,7,1]);
 });
 test('玩家指南章节齐全且无内部编号/命令/权重/未开放内容', () => {
-  const text = built.book.pages.map(p => JSON.parse(p).text).join('\n');
+  const text = built.book.pages.map(require('./guide.cjs').plain).join('\n');
   for (const s of ['初次进入', 'JEI 配方查询', '科技侧', '神秘侧', '材料已经相通', '补给来源', '维度门基础', '特殊怪物'])
     assert(text.includes(s), `missing guide section ${s}`);
   const banned = [

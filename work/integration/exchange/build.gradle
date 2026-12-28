@@ -4,12 +4,27 @@ plugins {
 }
 
 group = 'dev.expedition'
-version = '0.7.0'
+version = '0.8.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }
 repositories { mavenCentral() }
 
+def pins=new groovy.json.JsonSlurper().parse(file('../../mod-audit/manifest.json'))
+def mods=System.getenv('MOZU_MODS_DIR')
+def nativeApis=pins.findAll { it.file.startsWith('Apotheosis-') || it.file.startsWith('Placebo-') }
+def original={ pin -> new File(mods ?: 'libs',pin.file) }
+def verifyInputs={ inputs,expected ->
+    if(inputs.size()!=expected) throw new GradleException('Missing pinned API or Mixin fixture')
+    inputs.each { pin ->
+        def fixture=original(pin)
+        if(!fixture.isFile() || !java.security.MessageDigest.getInstance('SHA-256').digest(fixture.bytes)
+            .encodeHex().toString().equalsIgnoreCase(pin.sha256))
+            throw new GradleException('Wrong or missing pinned input '+fixture.name)
+    }
+}
 dependencies {
+    // Calls the same output functions as the native menu. Never embed mod classes.
+    compileOnly files(nativeApis.collect(original))
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
     testImplementation platform('org.junit:junit-bom:5.10.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -20,6 +35,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 17
 }
+compileJava.doFirst { verifyInputs(nativeApis,2) }
 test {
     useJUnitPlatform()
     inputs.files(fileTree('../modules') { include '*.json' })
@@ -44,17 +60,8 @@ tasks.register('verifyPartSwaps', JavaExec) {
     dependsOn 'weaveClasses','reobfJar'
     mainClass='verify.ExchangeWeave'
     javaLauncher=javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-    def pins=new groovy.json.JsonSlurper().parse(file('../../mod-audit/manifest.json'))
-    def sources=pins.findAll { it.file.startsWith('silent-gear-') || it.file.startsWith('silent-lib-') || it.file.startsWith('ImmersiveEngineering-') }
-    def mods=System.getenv('MOZU_MODS_DIR')
-    def jars=sources.collect { new File(mods ?: 'libs',it.file) }
+    def sources=nativeApis + pins.findAll { it.file.startsWith('silent-gear-') || it.file.startsWith('silent-lib-') || it.file.startsWith('ImmersiveEngineering-') }
+    def jars=sources.collect(original)
     classpath=files(sourceSets.weave.output,tasks.named('jar').flatMap { it.archiveFile },jars,configurations.testRuntimeClasspath)
-    doFirst {
-        if(sources.size()!=3) throw new GradleException('Part or recycling fixtures missing')
-        jars.eachWithIndex { fixture,index ->
-            if(!fixture.isFile() || !java.security.MessageDigest.getInstance('SHA-256').digest(fixture.bytes)
-                .encodeHex().toString().equalsIgnoreCase(sources[index].sha256))
-                throw new GradleException('Wrong or missing pinned input '+fixture.name)
-        }
-    }
+    doFirst { verifyInputs(sources,5) }
 }

@@ -9,7 +9,7 @@ const {sources}=require('./economy.cjs');
 const {archive}=require('../l13/audit-lib.cjs');
 const config=require('./config.json'),built=assemble(),src=sources(),proof=audit(src,built);
 const ids=['advanced_metallurgy','industrial_kits','powder_finishing','affix_salvage','affix_grading','industrial_service'];
-const later=["reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts"];
+const later=["reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press"];
 const mod=prefix=>path.join(process.env.MOZU_MODS_DIR,src.files.find(f=>f.startsWith(prefix)));
 function bytecode(prefix,...names){
   const exe=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javap.exe':'javap'):'javap';
@@ -37,7 +37,7 @@ test('0.5 data and assets are intact and six switches remove only their own cont
     for(const key of Object.keys(module.recipes||{}))assert(!without.recipes[key]);
     for(const key of Object.keys(module.materials||{}))assert(!without.materials[key]);
     for(const key of Object.keys(module.jeiInfo||{}))assert(!without.jeiInfo.has(key));
-    for(const page of module.guidePages)assert(!without.book.pages.some(p=>JSON.parse(p).text===page));
+    for(const page of module.guidePages)assert(!without.book.pages.map(require('./guide.cjs').plain).includes(page));
     for(const keep of ids)if(keep!==id)assert(without.modules.some(m=>m.id===keep));
   }
 });

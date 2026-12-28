@@ -80,7 +80,8 @@ function recovery(src,built,orders) {
     const {components,result}=batch(recipe);
     const n=components.filter(x=>x==='#forge:plates/'+metal||x==='#forge:ingots/'+metal
       || (metal==='brass' && x===c+'brass_casing')).length;
-    add(result.item,route,metal,n*9,result.count??1);
+    const nuggets=components.filter(x=>x===metals[metal]).length;
+    add(result.item,route,metal,n*9+nuggets,result.count??1);
     producers.set(route,result.item);
   }
   for(const m of ['iron','steel']){
@@ -93,6 +94,10 @@ function recovery(src,built,orders) {
   for(const name of ['kinetics/whisk','kinetics/brass_hand','kinetics/mechanical_crafter','logistics/brass_funnel']){
     const key=c+'crafting/'+name;
     price(read(key),key,name.endsWith('whisk')?'iron':'brass');
+  }
+  if(built.modules.some(m=>m.id==='scrap_components')){
+    price(built.recipes.bill_whisk,'expedition:bill_whisk','iron');
+    price(built.recipes.bill_brass_hand,'expedition:bill_brass_hand','brass');
   }
   const conversions=[];
   for(const order of orders.filter(row=>output.has(row.result.item))){
@@ -213,10 +218,10 @@ function sources(){
 
 // Upper bound for the supported recipe subset. Ignore quantities, conditions and chance, so any reachable
 // second-slot item requires review, even if producing a full batch at a profit would be impractical.
-function circulation(src,built,orders,demand){
-  const seeds=orders.map(o=>o.result.item), reachable=new Set(seeds);
+function trace(src,built,seeds,expandTags=false){
+  const reachable=new Set(seeds), via=new Map();
   const edges=[];
-  function add(r){
+  function add(r,id){
     let ins;
     if(r.pattern && Array.isArray(r.pattern) && r.key)ins=Object.values(r.key);
     else ins=r.ingredients??r.inputs??(r.ingredient?[r.ingredient]:r.input?[r.input,...(r.additives||[])]:[]);
@@ -232,19 +237,29 @@ function circulation(src,built,orders,demand){
     if(requirements.some(opts=>!opts.length))return;
     const outputs=[r.result,...(Array.isArray(r.results)?r.results:[]),...(Array.isArray(r.secondaries)?r.secondaries:[])]
       .map(out=>typeof out==='string'?out:out?.item??out?.output?.item).filter(Boolean);
-    if(outputs.length)edges.push({requirements,outputs});
+    if(expandTags)for(const out of [r.result,...(Array.isArray(r.results)?r.results:[])])
+      if(out?.tag||out?.base_ingredient)outputs.push(...choices(out));
+    if(outputs.length)edges.push({id,requirements,outputs});
   }
-  for(const [key,text] of src.data)if(key.includes('/recipes/'))add(JSON.parse(text));
-  for(const recipe of Object.values(built.recipes))add(recipe);
+  for(const [key,text] of src.data)if(key.includes('/recipes/'))add(JSON.parse(text),key);
+  for(const [key,recipe] of Object.entries(built.recipes))add(recipe,'expedition:'+key);
   let bound=0;
   while(bound<reachable.size){
     bound=reachable.size;
     for(const edge of edges)if(edge.requirements.every(opts=>opts.some(x=>reachable.has(x))))
-      for(const item of edge.outputs)reachable.add(item);
+      for(const item of edge.outputs)if(!reachable.has(item)){
+        via.set(item,{recipe:edge.id,inputs:edge.requirements.map(opts=>opts.find(x=>reachable.has(x)))});
+        reachable.add(item);
+      }
   }
+  return {rules:edges.length,reachable,via};
+}
+function circulation(src,built,orders,demand){
+  const seeds=orders.map(o=>o.result.item);
+  const {reachable,rules}=trace(src,built,seeds);
   for(const id of [cash,v+'emerald_block',...demand.map(d=>d.goods.item)])
     assert(!reachable.has(id),'closed return from commissions to '+id);
-  return {rules:edges.length,derived:[...reachable].filter(id=>!seeds.includes(id)).sort()};
+  return {rules,derived:[...reachable].filter(id=>!seeds.includes(id)).sort()};
 }
 
 function audit(src=sources(),built=assemble()) {
@@ -253,5 +268,5 @@ function audit(src=sources(),built=assemble()) {
   const paths=circulation(src,built,orders,demand);
   return {archives:src.archives,paths,shops:all,recovery:routes,native,orders:orders.length,requests:demand.length};
 }
-module.exports={audit,batch,contract,sources,circulation};
+module.exports={audit,batch,contract,sources,circulation,trace};
 if(require.main===module) console.log(JSON.stringify(audit(),null,2));

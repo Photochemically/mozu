@@ -21,11 +21,15 @@ function plan(src=originals()){
   for(const [name,r] of Object.entries(a.recipes)){
     if(!['industrial_alloys','gear_alloys','wire_weaving','slate_processing','dark_lining','workshop_assembly','woven_transport',
       'workshop_recovery','sigil_workshop','sheet_finishing','advanced_metallurgy','industrial_kits','powder_finishing','affix_grading','site_recovery','rift_metallurgy','ether_industry',
+      "scrap_components","scrap_sheets","socket_workshop","thread_press",
       'astral_fiber','steelwoven_fiber','apotheosis_support','resource_processing'].some(id=>
         a.modules.find(m=>m.id===id)?.recipes?.[name]))continue;
     const out=(r.results??[r.result])[0];
     const row=['recipe','expedition:'+name,out.item,out.count??1,r.type];
     if(r.type==='create:crushing')row.push(r.results.map(entry=>[entry.item,entry.count??1,entry.chance??1]));
+    if(r.type==='immersiveengineering:blueprint')row[6]=r.inputs.map(i=>[i.base_ingredient?.item??i.item,i.count??1]);
+    if(name.startsWith('press_scrap_'))row[6]=[[r.input.base_ingredient.item??'immersiveengineering:nugget_copper',r.input.count]];
+    if(name==='basin_withdrawal')row[7]=[r.ingredients.at(-1).fluid,r.ingredients.at(-1).amount];
     cases.push(row);
   }
   const tiers=['common','uncommon','rare','epic','mythic'];
@@ -83,6 +87,23 @@ function inspect(event, cases, stamp){
                 ||item.getCount()!==expected[1]||Math.abs(entry.getChance()-expected[2])>0.000001)
               throw Error('wrong recovery output '+j);
           }
+        }
+        if(row[6]){
+          const inputs=row[4]==='immersiveengineering:blueprint'?recipe.inputs:[recipe.input];
+          if(inputs.length!==row[6].length)throw Error('wrong size of bill');
+          for(let j=0;j<inputs.length;j++){
+            const bill=row[6][j];
+            if(inputs[j].getCount()!==bill[1]||!inputs[j].getBaseIngredient().test(Item.of(bill[0])))
+              throw Error('wrong batch ingredient '+j);
+            if(row[1]==='expedition:press_scrap_copper'&&!inputs[j].getBaseIngredient().test(Item.of('create:copper_nugget')))
+              throw Error('other copper rejected');
+          }
+        }
+        if(row[7]){
+          const fluids=recipe.getFluidIngredients(), regs=Java.loadClass('net.minecraftforge.registries.ForgeRegistries');
+          if(fluids.size()!==1||fluids.get(0).getRequiredAmount()!==row[7][1])throw Error('wrong fluid amount');
+          const matches=fluids.get(0).getMatchingFluidStacks();
+          if(matches.size()!==1||String(regs.FLUIDS.getKey(matches.get(0).getFluid()))!==row[7][0])throw Error('wrong fluid');
         }
         const stack=row[4]==='immersiveengineering:arc_furnace'?recipe.getBaseOutputs().get(0):
           recipe.getResultItem(server.registryAccess());

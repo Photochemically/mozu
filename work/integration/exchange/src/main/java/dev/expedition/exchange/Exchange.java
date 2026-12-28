@@ -46,6 +46,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(Exchange.class);
         MinecraftForge.EVENT_BUS.register(CareerOrders.class);
         MinecraftForge.EVENT_BUS.register(GearCheck.class);
+        MinecraftForge.EVENT_BUS.register(EnhancementSafety.class);
         MinecraftForge.EVENT_BUS.register(ServiceAnvil.class);
     }
 

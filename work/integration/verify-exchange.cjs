@@ -51,8 +51,12 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
+  contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
+  for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
+    contains('mixin/'+id,['getSockets','preview']);
+  contains('mixin/SalvageAutomationMixin',['getBestPossibleSalvageResults','salvageItem','insertItem']);
   contains('KitStorage',['Storage','silentgear:azure_repair_kit']);
   contains('Catalog',['refit','withRefit','Direct refit buyback']);
   const extra=payload('expedition_exchange/refit').orders;

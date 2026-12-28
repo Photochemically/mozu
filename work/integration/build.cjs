@@ -86,8 +86,8 @@ function assemble(config = defaults) {
   const guideModule = modules.find(m => m.guide);
   let book = null;
   if (guideModule) {
-    const pages = [guideModule.guide.intro.replace('{version}',config.version),...modules.flatMap(m=>m.guidePages || []),guideModule.guide.closing];
-    book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages:pages.map(text=>JSON.stringify({text}))};
+    const pages = require('./guide.cjs').pages(guideModule.guide,modules,config.version);
+    book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages};
     const guideVersion = config.guideVersion || config.version;
     if (!/^\d+\.\d+\.\d+$/.test(guideVersion)) throw Error('Invalid guide version');
     const flag = 'expeditionGuideV'+guideVersion.replaceAll('.','');

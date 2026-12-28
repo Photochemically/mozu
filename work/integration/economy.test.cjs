@@ -34,7 +34,7 @@ test('seven new switches remove their complete contributions and enforce blank r
     for(const name of Object.keys(m.recipes||{}))assert(!a.recipes[name]);
     for(const name of Object.keys(m.materials||{}))assert(!a.materials[name]);
     for(const key of Object.keys(m.jeiInfo||{}))assert(!a.jeiInfo.has(key));
-    for(const page of m.guidePages)assert(!a.book.pages.includes(JSON.stringify({text:page})));
+    for(const page of m.guidePages)assert(!a.book.pages.map(require('./guide.cjs').plain).includes(page));
     for(const file of a.files.values())assert(!file.modules.includes(id));
   }
   assert.throws(()=>assemble({...config,modules:{...config.modules,apotheosis_support:false}}),/requires enabled/);
@@ -65,14 +65,16 @@ test('a hidden two-hop route through a tag, a new producer or a free secondary f
     b=>b.recipes.recycle_brass_funnel.results.push({item:v+'gold_ingot',chance:0.1}),
     b=>b.recipes.recycle_component_steel.results[0].count=9,
     b=>b.recipes.recycle_mechanical_crafter.results[0].count=2,
+    b=>b.recipes.bill_whisk.inputs[0].count=35,
+    b=>b.recipes.bill_brass_hand.result.count=2,
     b=>b.recipes.mechanical_iron.result.count=4
   ]) {
     const b=assemble(); mutate(b);assert.throws(()=>audit(src,b),{name:'AssertionError'});
   }
 });
-test('crusher returns are integer, priced against all twelve production paths and discounted lots',()=>{
+test('crusher returns are integer, priced against all fourteen production paths and discounted lots',()=>{
   const rows=proof.recovery;
-  assert.equal(rows.flatMap(row=>row.sources).length,12);
+  assert.equal(rows.flatMap(row=>row.sources).length,14);
   assert.deepEqual(rows.map(row=>row.count),[8,4,16,18,1,2]);
   assert.deepEqual(rows.slice(-2).map(row=>row.returnedPerSale),[9,8]);
   for(const r of rows){

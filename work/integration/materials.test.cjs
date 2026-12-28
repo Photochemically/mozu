@@ -21,7 +21,7 @@ test('all ten new routes have live source contracts, no registrations, rewards o
     assert(now,row.path);
     if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
   }
-  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts"].map(id=>[id,false]));
+  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press"].map(id=>[id,false]));
   const old=assemble({...config,modules:{...config.modules,...legacy,...Object.fromEntries(optional.map(id=>[id,false]))}});
   const previous=assemble({...config,modules:{...config.modules,...legacy}});
   assert.deepEqual(built.items,old.items);
@@ -39,7 +39,7 @@ test('all independent switches remove their own recipes, equipment, guide, toolt
     for(const key of Object.keys(m.recipes||{}))assert(!a.recipes[key]);
     for(const key of Object.keys(m.materials||{}))assert(!a.materials[key]);
     for(const key of Object.keys(m.jeiInfo))assert(!a.jeiInfo.has(key));
-    for(const page of m.guidePages)assert(!a.book.pages.includes(JSON.stringify({text:page})));
+    for(const page of m.guidePages)assert(!a.book.pages.map(require('./guide.cjs').plain).includes(page));
     for(const [item,rows] of Object.entries(m.tooltips))
       for(const line of rows)assert(!a.files.get('kubejs/client_scripts/expedition_tooltips.js').content.includes(line),item);
     for(const output of a.files.values())assert(!output.modules.includes(id));
@@ -123,6 +123,7 @@ function simulate(rows,inject){
   const materials=new Map(rows.filter(x=>x[0]==='material').map(x=>[x[1],x]));
   const recipes=new Map(rows.filter(x=>x[0]==='recipe'||x[0]==='salvage').map(x=>[x[1],x]));
   const classes={
+    'net.minecraftforge.registries.ForgeRegistries':{FLUIDS:{getKey:k=>k}},
     'net.silentchaos512.gear.block.grader.GraderTileEntity':{getCatalystTier:stack=>
       inject==='grade'?5:rows.find(x=>x[0]==='grade'&&x[1]===stack.getItem())[2]},
     'net.minecraft.resources.ResourceLocation':class {constructor(id){this.id=id;}},
@@ -140,8 +141,14 @@ function simulate(rows,inject){
     const row=recipes.get(key.id);
     const out={getItem:()=>({equals:id=>id===row[2]}),isEmpty:()=>false,
       getCount:()=>row[3]+Number(inject==='extra'&&row[1].endsWith('_arc'))};
+    const bills=(row[6]||[]).map(([id,n])=>({getCount:()=>inject==='wrongBill'?1:n,
+      getBaseIngredient:()=>({test:item=>item.getItem()===id||(id==='immersiveengineering:nugget_copper'&&
+        item.getItem()==='create:copper_nugget'&&inject!=='wrongCopper')})}));
     return {isPresent:()=>row&&!(inject==='missing'&&key.id.endsWith('wire_weaving')),
       get:()=>({getOutputs:()=>({size:()=>1,get:()=>({getStack:()=>out,getMin:()=>row[3],getMax:()=>inject==='salvage'?4:row[4]})}),
+        inputs:bills,input:bills[0],
+        getFluidIngredients:()=>({size:()=>1,get:()=>({getRequiredAmount:()=>inject==='wrongAmount'?250:1000,
+          getMatchingFluidStacks:()=>({size:()=>1,get:()=>({getFluid:()=>inject==='wrongFluid'?'minecraft:water':'minecraft:lava'})})})}),
         getRollableResults:()=>({size:()=>row[5].length+Number(inject==='bonus'),get:i=>({
           getChance:()=>inject==='chance'&&i===1?0.5:row[5][i][2],
           getStack:()=>({isEmpty:()=>false,getCount:()=>row[5][i][1]+Number(inject==='secondary'&&i===1),
@@ -158,7 +165,7 @@ function simulate(rows,inject){
   return lines.join('\n');
 }
 test('standalone probe checks primary materials, tags and actual output counts in a simulated server',()=>{
-  assert.equal(checks.filter(c=>c[0]==='recipe').length,66);
+  assert.equal(checks.filter(c=>c[0]==='recipe').length,74);
   assert.equal(checks.filter(c=>c[0]==='material').length,22);
   assert.equal(checks.filter(c=>c[0]==='salvage').length,5);
   assert.equal(checks.filter(c=>c[0]==='grade').length,6);
@@ -168,7 +175,7 @@ test('standalone probe checks primary materials, tags and actual output counts i
 });
 test('probe result cannot reuse an earlier pass after missing recipe, drift, wrong slot or incomplete login',()=>{
   const ok=simulate(checks);
-  for(const fault of ['missing','tag','extra','wrongPart','grade','salvage','secondary','bonus','chance']){
+  for(const fault of ['missing','tag','extra','wrongPart','grade','salvage','secondary','bonus','chance','wrongBill','wrongCopper','wrongAmount','wrongFluid']){
     const next=simulate(checks,fault);
     assert.throws(()=>result(ok+'\n'+next,checks),/unresolved checks/);
   }

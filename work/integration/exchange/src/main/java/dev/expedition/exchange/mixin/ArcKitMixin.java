@@ -1,6 +1,6 @@
 package dev.expedition.exchange.mixin;
 
-import dev.expedition.exchange.KitStorage;
+import dev.expedition.exchange.EnhancementSafety;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +16,6 @@ abstract class ArcKitMixin {
     @Inject(method="matches(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/NonNullList;)Z",
             at=@At("RETURN"),cancellable=true,require=1,remap=false)
     private void exchange$kit(ItemStack input,NonNullList<ItemStack> additives,CallbackInfoReturnable<Boolean> cir) {
-        if(cir.getReturnValue() && KitStorage.occupied(input)) cir.setReturnValue(false);
+        if(cir.getReturnValue() && EnhancementSafety.protectedInput(input)) cir.setReturnValue(false);
     }
 }

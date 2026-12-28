@@ -18,7 +18,8 @@ public final class GearCheck {
 
     record Sample(String item, int enchantability, int durability, int damage, int prior, Tag enchants, Tag affixes) {
         static Sample read(String item, int value, int durability, CompoundTag root) {
-            if ((!item.startsWith("silentgear:") && !Maintenance.accepts(item)) || durability<=0) return null;
+            if(durability<=0 || (!item.startsWith("silentgear:") && !Maintenance.accepts(item)
+                    && (root==null || !root.contains("affix_data",Tag.TAG_COMPOUND)))) return null;
             int damage=root==null?0:root.getInt("Damage");
             int prior=root==null?0:root.getInt("RepairCost");
             Tag enchants=root==null?null:root.get("Enchantments");
@@ -34,7 +35,16 @@ public final class GearCheck {
             if (!item.equals(now.item)) throw new IllegalArgumentException("Different item type");
             return "附魔值 "+enchantability+" → "+now.enchantability+"，最大耐久 "+durability+" → "+now.durability
                 +"，损耗 "+damage+" → "+now.damage+"，铁砧既有费用 "+prior+" → "+now.prior
-                +"。附魔"+change(enchants,now.enchants)+"，神化数据（含孔位与宝石）"+change(affixes,now.affixes)+"。";
+                +"。附魔"+change(enchants,now.enchants)+"，神化数据（含孔位与宝石）"+change(affixes,now.affixes)+"。"
+                +detail(affixes,now.affixes);
+        }
+
+        private static String detail(Tag before,Tag after) {
+            if(before==null && after==null) return "";
+            var a=before instanceof CompoundTag t?t:new CompoundTag();
+            var b=after instanceof CompoundTag t?t:new CompoundTag();
+            return "已写入的孔位 "+a.getInt("sockets")+" → "+b.getInt("sockets")
+                +"，宝石"+change(a.get("gems"),b.get("gems"))+"，词缀"+change(a.get("affixes"),b.get("affixes"))+"。";
         }
 
         private static String change(Tag before, Tag after) {
@@ -53,15 +63,16 @@ public final class GearCheck {
         if (action.equals("mark")) baseline.remove(id);
         var hand=player.getMainHandItem();
         String key=BuiltInRegistries.ITEM.getKey(hand.getItem()).toString();
-        if (!key.startsWith("silentgear:") && !Exchange.loaded.service().targets().containsKey(key))
-            return reply(player,"请主手持有寂静装备成品或已支持的工业装备。",0);
+        if (!key.startsWith("silentgear:") && !Exchange.loaded.service().targets().containsKey(key)
+                && (hand.getTag()==null || !hand.getTag().contains("affix_data",Tag.TAG_COMPOUND)))
+            return reply(player,"请主手持有寂静装备、工业维护装备或有神化数据的耐久装备。",0);
         // Some integrations create empty tags in their getters. Query only a copy.
         var copy=hand.copy();
         Sample now=Sample.read(key,copy.getEnchantmentValue(),copy.getMaxDamage(),hand.getTag());
         if (now==null) return reply(player,"需要有耐久的装备，且强化数据格式与大小正常。",0);
         if (action.equals("mark")) {
             baseline.put(id,now);
-            return reply(player,"已记录 "+key+"。换件或维护后，拿同一件装备执行 /mozu gear compare。退出服务器后记录清除。",1);
+            return reply(player,"已记录 "+key+"。换件、重铸或维护后，拿同一件装备执行 /mozu gear compare。退出服务器后记录清除。",1);
         }
         if (action.equals("compare")) {
             var old=baseline.get(id);

@@ -1,6 +1,6 @@
 {
-  "version": "0.7.0",
-  "guideVersion": "0.7.0",
+  "version": "0.8.0",
+  "guideVersion": "0.8.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -45,6 +45,10 @@
     "site_recovery": true,
     "rift_metallurgy": true,
     "ether_industry": true,
-    "otherworld_parts": true
+    "otherworld_parts": true,
+    "scrap_components": true,
+    "scrap_sheets": true,
+    "socket_workshop": true,
+    "thread_press": true
   }
 }

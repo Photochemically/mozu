@@ -1,0 +1,67 @@
+{
+  "id": "socket_workshop",
+  "title": "工作盆制摘除符石",
+  "requires": [
+    "apotheosis",
+    "create"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "basin_withdrawal": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "apotheosis:gem_fused_slate"
+        },
+        {
+          "item": "apotheosis:gem_fused_slate"
+        },
+        {
+          "item": "apotheosis:gem_fused_slate"
+        },
+        {
+          "item": "apotheosis:gem_fused_slate"
+        },
+        {
+          "tag": "forge:ender_pearls"
+        },
+        {
+          "tag": "forge:ender_pearls"
+        },
+        {
+          "item": "apotheosis:gem_dust"
+        },
+        {
+          "item": "minecraft:blaze_rod"
+        },
+        {
+          "amount": 1000,
+          "fluid": "minecraft:lava",
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "apotheosis:sigil_of_withdrawal",
+          "count": 4
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "apotheosis:sigil_of_withdrawal": [
+      "摘除符石能取下宝石。用工作盆时直接通入 1000 mB 熔岩，每批得 4 个。",
+      "保留原工作台配方。使用时留出背包空位。"
+    ]
+  },
+  "guidePages": [
+    "先取宝石再拆解\n\n重铸会重抽词缀，保留附魔与已镶宝石。\n\n拆解会消耗装备和附魔，先用摘除符石取回宝石。\n\n符石可用工作台制作，也能在加热的工作盆里用一桶熔岩配料加工。"
+  ]
+}

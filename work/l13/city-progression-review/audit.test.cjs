@@ -117,7 +117,11 @@ test('build refuses broken dependencies, explicitly disabled dependents emit no 
   assert(!reduced.recipes.steelwoven_wire_weaving && !reduced.recipes.steelwoven_wire_mixing);
   const a=integration(reduced);
   assert(a.recipes.astral_fiber && a.progression && !a.recipes.steelwoven_fiber);
-  const b=integration(off('jei_information','steelwoven_fiber','wire_weaving','milestone_choices','progression','astral_fiber'));
+  const cuts=['jei_information','steelwoven_fiber','wire_weaving','milestone_choices','progression','astral_fiber'];
+  assert.throws(()=>off(...cuts),/thread_press requires enabled module astral_fiber/);
+  const withoutFiber=off(...cuts,'thread_press');
+  assert(!withoutFiber.recipes.direct_astral_fiber && !withoutFiber.recipes.press_stable_fabric);
+  const b=integration(withoutFiber);
   assert.deepEqual(b.recipes,{});
   assert.equal(b.progression,null);
   assert.deepEqual(b.jei,{});
