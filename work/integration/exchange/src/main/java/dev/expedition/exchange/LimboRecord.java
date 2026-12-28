@@ -17,8 +17,10 @@ final class LimboRecord {
     static boolean enabled(JsonElement element){
         if(element==null)return false;
         var obj=element.getAsJsonObject();
-        Catalog.fields(obj,"schema","offering","mechanisms","steel");
-        Catalog.integer(obj,"schema",1);
+        if(Catalog.integer(obj,"schema",2)==2){
+            Catalog.fields(obj,"schema","offering","mechanisms","steel","ecology");
+            Catalog.require("folio".equals(obj.get("ecology").getAsString()),"Unknown Limbo survey");
+        } else Catalog.fields(obj,"schema","offering","mechanisms","steel");
         Catalog.require(TICKET.equals(obj.get("offering").getAsString())
             && PRIZE.gear().equals(Catalog.Bundle.read(obj.getAsJsonObject("mechanisms")))
             && PRIZE.materials().equals(Catalog.Bundle.read(obj.getAsJsonObject("steel"))),"Invalid Limbo offering or prizes");

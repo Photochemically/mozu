@@ -1,0 +1,19 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "expedition_exchange:font/limbo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue200\ue201\ue202\ue203",
+        "\ue204\ue205\ue206\ue207",
+        "\ue208\ue209\ue20a\ue20b",
+        "\ue20c\ue20d\ue20e\ue20f",
+        "\ue210\ue211\ue212\ue213",
+        "\ue214\ue215\ue216\ue217",
+        "\ue218\ue219\ue21a\ue21b"
+      ]
+    }
+  ]
+}

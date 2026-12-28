@@ -1,0 +1,244 @@
+package dev.expedition.exchange;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import static dev.expedition.exchange.Exchange.action;
+import static dev.expedition.exchange.Exchange.fail;
+import static dev.expedition.exchange.LimboSurvey.*;
+
+/** Sightings are harmless. Only a player asking to observe gets a timed task. */
+final class LimboField {
+    static final ResourceKey<Level> DIM=ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse("dimdoors:limbo"));
+    private static final Map<UUID,Visit> visits=new HashMap<>();
+    private static boolean enabled;
+    private static final class Visit {
+        final BlockPos entry;
+        final Reading reading=new Reading();
+        Cell seen;
+        long next;
+        int glimpse,approach;
+        float yaw;
+        Observation focus;
+        Visit(ServerPlayer p){entry=p.blockPosition();next=now(p)+60;}
+    }
+    static void configure(boolean on){
+        if(!on){
+            for(var id:visits.keySet())LimboImages.forget(id);
+            visits.clear();
+        }
+        enabled=on;
+    }
+    static boolean active(){return enabled;}
+    static int marks(ServerPlayer p){return enabled?read(Exchange.ledger(p)):0;}
+    static boolean occupied(ServerPlayer p){
+        var visit=visits.get(p.getUUID());
+        return visit!=null && visit.focus!=null;
+    }
+    static void entered(ServerPlayer p){
+        if(enabled && p.level().dimension().equals(DIM)){
+            visits.put(p.getUUID(),new Visit(p));
+            if(LimboTrial.eligible(p))p.sendSystemMessage(Component.literal("边狱有三种异象。副手持普通书潜行两秒即可观察。")
+                .append(action("翻阅失页录","limbo")));
+        }
+    }
+    static void remove(UUID id){
+        visits.remove(id);LimboImages.forget(id);
+    }
+    static void pause(ServerPlayer p){
+        var v=visits.get(p.getUUID());
+        if(v!=null){v.focus=null;v.glimpse=0;v.next=now(p)+400;}
+        LimboImages.hide(p.getUUID());
+    }
+    private static long now(ServerPlayer p){return p.server.overworld().getGameTime();}
+    private static Cell cell(ServerPlayer p){return Cell.at(p.getBlockX(),p.getBlockZ());}
+    private static Input sample(ServerPlayer p){
+        var s=p.getMainHandItem();
+        return new Input(p.getX(),p.getY(),p.getZ(),p.getYRot(),p.getXRot(),p.onGround()&&!p.isSleeping()&&p.containerMenu==p.inventoryMenu,
+            p.isShiftKeyDown(),s.is(Items.TORCH)||s.is(Items.SOUL_TORCH)||s.is(Items.LANTERN)||s.is(Items.SOUL_LANTERN),s.isEmpty());
+    }
+    private static void journal(ServerPlayer p,int value){
+        var tag=Exchange.ledger(p);
+        if(tag==null)return;
+        tag.putInt(KEY,value);
+        p.getPersistentData().put(Player.PERSISTED_NBT_TAG,tag);
+    }
+    static void seal(ServerPlayer p){
+        var tag=Exchange.ledger(p);
+        if(imprint(tag)){
+            journal(p,read(tag));
+            p.sendSystemMessage(Component.literal("失页录上多了一枚金印。逆读完成，原有领奖次数不变。").withStyle(ChatFormatting.GOLD));
+        }
+    }
+    static void info(ServerPlayer p){
+        if(!enabled)return;
+        int mask=marks(p);
+        if(mask<0){fail(p,"失页录异常，暂停观测和发放。");return;}
+        var line=Component.literal("失页录 "+Integer.bitCount(mask&ALL)+"/3"+((mask&SEAL)!=0?" · 逆读金印":""));
+        for(var k:Kind.values()){
+            line.append(Component.literal(" "+(k.found(mask)?k.relic:k.name))
+                .withStyle(k.found(mask)?ChatFormatting.AQUA:ChatFormatting.GRAY));
+        }
+        if(complete(mask)){
+            var state=Claims.status(Exchange.ledger(p),BOOK,id->true);
+            if(state==Claims.Status.READY)line.append(action("领取图鉴","limbo book"));
+            else if(state==Claims.Status.INVALID)line.append(" · 图鉴记录异常");
+        }
+        if((mask&SEAL)!=0)line.append(" ").append(LimboImages.icon(LimboImages.RELIC,3));
+        p.sendSystemMessage(line);
+        if(!p.level().dimension().equals(DIM))return;
+        var cell=cell(p);
+        long seed=p.serverLevel().getSeed();
+        Kind here=cell.kind(seed);
+        var local=Component.literal("此地 · "+here.name);
+        if(!here.found(mask))local.append(here==Kind.MOTH?"（备好火把）":"");
+        if(occupied(p))local.append(action("放弃观察","limbo leave"));
+        else if(!LimboTrial.member(p))local.append(action("开始观察","limbo survey"));
+        String directions=cell.bearings(seed,mask);
+        if(!directions.isEmpty())local.append("。沿当前 Z 寻找，"+directions+"，请自行绕开危险地形。");
+        p.sendSystemMessage(local);
+        if(Kind.GUEST.found(mask)){
+            Visit v=visits.get(p.getUUID());
+            if(v!=null)p.sendSystemMessage(Component.literal("归缝针 · 本次入境或重登点在"+
+                heading(v.entry.getX()-p.getBlockX(),v.entry.getZ()-p.getBlockZ())+"，高度 "+v.entry.getY()+"。仅作路标。"));
+        }
+    }
+    static int begin(ServerPlayer p){
+        if(!enabled || !p.level().dimension().equals(DIM) || !LimboTrial.eligible(p) || !sample(p).standing())
+            return fail(p,"请以生存模式在边狱站稳，关闭容器。");
+        if(LimboTrial.member(p)||occupied(p))return fail(p,"请先完成当前事件。");
+        if(marks(p)<0)return fail(p,"失页录异常。");
+        var kind=cell(p).kind(p.serverLevel().getSeed());
+        if(kind==Kind.MOTH && !sample(p).light())return fail(p,"先在主手举起火把或提灯，观察不会消耗它。");
+        Visit v=visits.computeIfAbsent(p.getUUID(),id->new Visit(p));
+        v.focus=new Observation(kind,sample(p));v.glimpse=0;v.seen=cell(p);
+        p.sendSystemMessage(Component.literal(kind.name+" · 15 秒内在原地应对，别离开起点 6 格。"+v.focus.prompt())
+            .append(action("取消","limbo leave")));
+        return 1;
+    }
+    static int cancel(ServerPlayer p){
+        if(!occupied(p))return 0;
+        pause(p);p.sendSystemMessage(Component.literal("已停止观察。"));return 1;
+    }
+    static void tick(MinecraftServer server){
+        if(!enabled)return;
+        var level=server.getLevel(DIM);
+        if(level==null)return;
+        for(var p:level.players()){
+            if(LimboTrial.member(p))continue;
+            if(!LimboTrial.eligible(p)){
+                if(visits.containsKey(p.getUUID()))remove(p.getUUID());
+                continue;
+            }
+            var v=visits.computeIfAbsent(p.getUUID(),id->new Visit(p));
+            boolean reading=p.getOffhandItem().is(Items.BOOK) && p.onGround() && p.isShiftKeyDown()
+                && p.containerMenu==p.inventoryMenu && !p.isSleeping();
+            if(v.reading.ready(reading) && v.focus==null && !cell(p).kind(level.getSeed()).found(marks(p))){
+                begin(p);continue;
+            }
+            if(v.focus!=null)observe(p,v);
+            else if(v.glimpse>0 || now(p)>=v.next)glimpse(p,v);
+        }
+    }
+    private static void glimpse(ServerPlayer p,Visit v){
+        if(v.glimpse==0){
+            v.next=now(p)+40;
+            Cell here=cell(p);
+            if(here.equals(v.seen)||!sample(p).standing())return;
+            v.seen=here;v.next=now(p)+400;
+            if(here.kind(p.serverLevel().getSeed()).found(marks(p)))return;
+            v.glimpse=16;v.approach=0;v.yaw=p.getYRot()+25;
+            String name=here.kind(p.serverLevel().getSeed()).name;
+            p.displayClientMessage(Component.literal("余光中出现了"+name+" · /mozu limbo"),true);
+        }
+        if(--v.glimpse==0 || !cell(p).equals(v.seen)){
+            v.glimpse=0;LimboImages.hide(p.getUUID());return;
+        }
+        var kind=v.seen.kind(p.serverLevel().getSeed());
+        boolean unseen=Math.cos(Math.toRadians(p.getYRot()-v.yaw))<0;
+        if(kind==Kind.GUEST && unseen && v.approach<8)v.approach++;
+        double distance=switch(kind){
+            case MOTH -> sample(p).light()?2.5:4.5;
+            case HART -> p.isShiftKeyDown()?3.5:4.0+(16-v.glimpse)*0.22;
+            case GUEST -> 4.8-v.approach*0.24;
+        };
+        LimboImages.show(p,kind.ordinal(),v.glimpse,v.yaw,distance,kind==Kind.MOTH?1.4:0.45);
+    }
+    private static void observe(ServerPlayer p,Visit visit){
+        var o=visit.focus;
+        int before=o.phase();
+        var outcome=o.step(sample(p));
+        if(outcome!=Outcome.ACTIVE){
+            pause(p);
+            var tag=Exchange.ledger(p);
+            if(outcome==Outcome.FOUND && record(tag,o.kind)){
+                journal(p,read(tag));
+                p.sendSystemMessage(Component.literal("收录 "+o.kind.name+" · "+o.kind.relic+"，"+o.kind.power+"。")
+                    .withStyle(ChatFormatting.GREEN));
+            }else p.sendSystemMessage(Component.literal(switch(outcome){
+                case FOUND -> "观察完毕，未重复发放。";
+                case CAUGHT -> "缝隙客追上了你的影子，又消失了。";
+                case EXPIRED -> "书页褪色了。可以再次观察。";
+                default -> "超出范围，观察已停止。";
+            }));
+            info(p);return;
+        }
+        if(o.kind==Kind.GUEST && o.phase()!=before)
+            p.playNotifySound(SoundEvents.BOOK_PAGE_TURN,SoundSource.AMBIENT,0.5f,0.75f);
+        if(o.kind==Kind.HART && (before!=o.phase() || o.age()==1))
+            p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.AMBIENT,0.5f,o.low()?0.7f:1.4f);
+        double distance=switch(o.kind){
+            case MOTH -> o.phase()==0?4.2:2.4;
+            case HART -> 3.6;
+            case GUEST -> o.phase()==0?5:3.4-o.closing()*0.1;
+        };
+        var yaw=o.origin.yaw();
+        if(o.kind==Kind.MOTH)yaw+=8*Math.sin(o.age()*0.25);
+        LimboImages.show(p,o.kind.ordinal(),o.age(),yaw,distance,o.kind==Kind.MOTH?1.1:0.35);
+        p.displayClientMessage(Component.literal(o.kind.name+" · "+o.prompt()+" · "+o.left()+" 秒")
+            .withStyle(o.left()<=4?ChatFormatting.GOLD:ChatFormatting.AQUA),true);
+    }
+    static int book(ServerPlayer p){
+        if(!enabled || !complete(marks(p)) || !LimboTrial.eligible(p) || p.containerMenu!=p.inventoryMenu)
+            return fail(p,"先集齐三件遗物，以生存模式关闭容器后再领。");
+        var volume=Exchange.stack(BOOK.gear());
+        var tag=volume.getOrCreateTag();
+        tag.putString("title","失页录 · 边狱三异");tag.putString("author","无名校书人");
+        tag.putInt("generation",2);tag.putBoolean("resolved",true);
+        var pages=new ListTag();
+        for(Kind k:Kind.values()){
+            String story=switch(k){
+                case MOTH -> "它把黑夜折成翅膀。\n\n举灯引来，收灯留住。";
+                case HART -> "鹿角上挂着一口听不见的钟。\n\n低铃伏身，高铃起身，再伏身。";
+                case GUEST -> "它住在两次回头之间。\n\n背对它，等脚步近了再回身凝视。";
+            };
+            var page=Component.literal(k.name+"  ").append(LimboImages.icon(k.ordinal(),0))
+                .append("\n\n"+story+"\n\n").append(LimboImages.icon(LimboImages.RELIC,k.ordinal()))
+                .append(" "+k.relic+"\n"+k.power+"。");
+            pages.add(StringTag.valueOf(Component.Serializer.toJson(page)));
+        }
+        var last=Component.literal("校对者  ").append(LimboImages.icon(LimboImages.READER,0))
+            .append("\n\n初读三页，原序复写。\n\n集齐遗物并获胜后，可再试逆读。带走书本的人带不走记忆。\n\n")
+            .append(Component.literal("查看我的记录").withStyle(s->s.withColor(ChatFormatting.DARK_AQUA)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu limbo"))));
+        pages.add(StringTag.valueOf(Component.Serializer.toJson(last)));tag.put("pages",pages);
+        return Exchange.deliver(p,BOOK,"gear",key->complete(marks(p)),volume);
+    }
+    private LimboField(){}
+}

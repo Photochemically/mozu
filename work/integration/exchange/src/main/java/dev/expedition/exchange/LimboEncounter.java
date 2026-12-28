@@ -34,7 +34,8 @@ final class LimboEncounter {
     private static final class Seat {
         final Pose origin;
         Pose anchor;
-        int correct, mistakes;
+        int correct, mistakes, helpedPage;
+        boolean lantern, grace;
         Seat(Pose origin){ this.origin=origin; }
     }
     private final Map<UUID,Seat> seats=new HashMap<>();
@@ -42,15 +43,36 @@ final class LimboEncounter {
     private int elapsed,broken;
     private final EnumSet<Rule> clues=EnumSet.noneOf(Rule.class);
     boolean helped(Cue cue){return cue.echo() && clues.contains(cue.rule());}
-    LimboEncounter(Random random) {
+    final boolean reverse;
+    LimboEncounter(Random random) { this(random,false); }
+    LimboEncounter(Random random,boolean reverse) {
+        this.reverse=reverse;
         var order=new ArrayList<>(List.of(Rule.values()));
         Collections.shuffle(order,random);
-        // In the second half each apparition is an echo of its counterpart three pages back.
+        // Keep one shuffled trio. Reverse runs also read the same trio backwards.
         rules=List.copyOf(order);
     }
     boolean join(UUID id,Pose origin){
         return elapsed<LOBBY && seats.size()<CAP && origin.grounded() && seats.putIfAbsent(id,new Seat(origin))==null;
     }
+    void attune(UUID id,int flags) {
+        var seat=seats.get(id);
+        if(seat==null || elapsed>=LOBBY)return;
+        seat.lantern=LimboSurvey.Kind.MOTH.found(flags);
+        seat.grace=LimboSurvey.Kind.HART.found(flags);
+    }
+    int source(Cue cue){
+        return !cue.echo()?cue.round():reverse?7-cue.round():cue.round()-3;
+    }
+    boolean annotated(UUID id,Cue cue){
+        if(!cue.echo())return false;
+        if(helped(cue))return true;
+        var seat=seats.get(id);
+        if(seat==null)return false;
+        if(seat.lantern && seat.helpedPage==0)seat.helpedPage=cue.round();
+        return seat.helpedPage==cue.round();
+    }
+    boolean grace(UUID id){return has(id) && seats.get(id).grace;}
     boolean has(UUID id){ return seats.containsKey(id); }
     boolean empty(){ return seats.isEmpty(); }
     Set<UUID> players(){ return Set.copyOf(seats.keySet()); }
@@ -61,7 +83,7 @@ final class LimboEncounter {
     Cue cue(){
         if (elapsed<LOBBY || elapsed>=LOBBY+ROUNDS*(TELL+HOLD))return null;
         int page=(elapsed-LOBBY)/(TELL+HOLD), step=(elapsed-LOBBY)%(TELL+HOLD);
-        return new Cue(page+1,rules.get(page%3),page>=3,(step<TELL?TELL:TELL+HOLD)-step,step>=TELL);
+        return new Cue(page+1,rules.get(reverse && page>=3?5-page:page%3),page>=3,(step<TELL?TELL:TELL+HOLD)-step,step>=TELL);
     }
     /** Iterate the enrolled seats only. Missing observations revoke the seat before resolution. */
     Map<UUID,Result> step(Map<UUID,Pose> samples){
@@ -83,10 +105,13 @@ final class LimboEncounter {
             if(cue.rule().accepts(p) && (cue.rule()!=Rule.STILL || p.close(seat.anchor,0.14))) seat.correct++;
             if(cue.remaining()!=1){ results.put(id,Result.HOLD); continue; }
             boolean pass=seat.correct>=REQUIRED;
+            if(!pass && seat.grace && seat.correct==REQUIRED-1){
+                pass=true;seat.grace=false;
+            }
             if(pass)passed++;
             if(!pass)seat.mistakes++;
             boolean end=cue.round()==ROUNDS;
-            Result result=seat.mistakes>=2 ? Result.LOST : end ? Result.WON : pass ? Result.PASSED : Result.MISSED;
+            Result result=seat.mistakes>=(reverse?1:2) ? Result.LOST : end ? Result.WON : pass ? Result.PASSED : Result.MISSED;
             results.put(id,result);
             if(end || result==Result.LOST)it.remove();
         }

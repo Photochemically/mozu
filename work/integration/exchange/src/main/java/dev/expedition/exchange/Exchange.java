@@ -357,7 +357,13 @@ public final class Exchange {
     }
 
     static int deliver(ServerPlayer player,Catalog.Node node,String option,java.util.function.Predicate<String> completed) {
-        ItemStack payout=stack(node.reward(option));
+        return deliver(player,node,option,completed,stack(node.reward(option)));
+    }
+
+    static int deliver(ServerPlayer player,Catalog.Node node,String option,java.util.function.Predicate<String> completed,ItemStack payout) {
+        var base=stack(node.reward(option));
+        if(base.isEmpty() || !payout.is(base.getItem()) || payout.getCount()!=base.getCount())
+            return fail(player,"物品或数量与奖励记录不符。");
         if (payout.isEmpty()) return fail(player,"物品缺失或数量异常，未发放。");
         var inventory=player.getInventory();
         var slots=new Claims.Inventory<ItemStack>() {

@@ -1,0 +1,759 @@
+{
+  "version": "0.25.0",
+  "switches": "build-time only; changing source config requires rebuilding and upgrading the complete package",
+  "modules": [
+    {
+      "id": "field_guide",
+      "title": "指南与已有金属联动提示",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "ammunition",
+      "title": "工业弹药",
+      "requires": [
+        "kubejs",
+        "create",
+        "tacz"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "monster_materials",
+      "title": "暗金属与怪物皮装备",
+      "requires": [
+        "kubejs",
+        "born_in_chaos_v1",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "dimension_materials",
+      "title": "稳定织物装备",
+      "requires": [
+        "kubejs",
+        "dimdoors",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "city_supplies",
+      "title": "城市与铁路补给",
+      "requires": [
+        "kubejs",
+        "lostcities",
+        "create",
+        "immersiveengineering",
+        "tacz"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "resource_processing",
+      "title": "暗金属工业加工",
+      "requires": [
+        "kubejs",
+        "born_in_chaos_v1",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "astral_fiber",
+      "title": "维度与星尘纤维",
+      "requires": [
+        "kubejs",
+        "dimdoors",
+        "enigmaticlegacy",
+        "silentgear",
+        "create"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "apotheosis_support",
+      "title": "神化辅助耗材",
+      "requires": [
+        "kubejs",
+        "apotheosis",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "mutant_parts",
+      "title": "突变肢骨杆件",
+      "requires": [
+        "kubejs",
+        "mutantmonsters",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "jei_information",
+      "title": "JEI 物品信息页",
+      "requires": [
+        "kubejs",
+        "jei",
+        "born_in_chaos_v1",
+        "dimdoors",
+        "mutantmonsters",
+        "apotheosis",
+        "enigmaticlegacy",
+        "immersiveengineering",
+        "create",
+        "silentgear",
+        "tacz"
+      ],
+      "dependsOn": [
+        "astral_fiber",
+        "steelwoven_fiber",
+        "apotheosis_support",
+        "ammunition",
+        "resource_processing",
+        "monster_materials",
+        "mutant_parts",
+        "dimension_materials"
+      ]
+    },
+    {
+      "id": "endgame_art",
+      "title": "终局目标贴图预留（无物品或配方）",
+      "requires": [
+        "kubejs"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "progression",
+      "title": "跨侧阶段成就",
+      "requires": [
+        "kubejs",
+        "create",
+        "apotheosis",
+        "tacz",
+        "dimdoors",
+        "born_in_chaos_v1",
+        "immersiveengineering"
+      ],
+      "dependsOn": [
+        "ammunition",
+        "apotheosis_support",
+        "resource_processing",
+        "astral_fiber"
+      ]
+    },
+    {
+      "id": "steelwoven_fiber",
+      "title": "钢织星线复合部件",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "dimdoors",
+        "silentgear"
+      ],
+      "dependsOn": [
+        "astral_fiber"
+      ]
+    },
+    {
+      "id": "localization_zh_cn",
+      "title": "简体中文补译（探索、装备、科技与界面）",
+      "requires": [
+        "kubejs",
+        "born_in_chaos_v1",
+        "dimdoors",
+        "dungeons_arise",
+        "silentgear",
+        "immersiveengineering",
+        "enigmaticlegacy",
+        "curios",
+        "apotheosis",
+        "attributeslib",
+        "create",
+        "patchouli",
+        "placebo",
+        "cloth_config",
+        "caelus"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "industrial_alloys",
+      "title": "工作盆合金",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "gear_alloys",
+      "title": "深红钢与蔚蓝琥珀金的工业冶炼",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "wire_weaving",
+      "title": "钢织星线单份工艺",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "dimdoors"
+      ],
+      "dependsOn": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "id": "slate_processing",
+      "title": "宝石融合板岩压制",
+      "requires": [
+        "kubejs",
+        "create",
+        "apotheosis"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "dark_lining",
+      "title": "暗金属护甲板与复合衬里",
+      "requires": [
+        "kubejs",
+        "create",
+        "born_in_chaos_v1",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "hemp_grip",
+      "title": "坚韧布料握把",
+      "requires": [
+        "kubejs",
+        "immersiveengineering",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "career_orders",
+      "title": "樱花职业房委托",
+      "requires": [
+        "kubejs",
+        "immersiveengineering",
+        "create",
+        "dimdoors",
+        "expedition_exchange"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "milestone_choices",
+      "title": "个人里程碑与可选补给",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "silentgear",
+        "expedition_exchange",
+        "dimdoors",
+        "apotheosis",
+        "enigmaticlegacy"
+      ],
+      "dependsOn": [
+        "progression",
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "id": "workshop_assembly",
+      "title": "跨厂零件与传输",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "woven_transport",
+      "title": "维度织造与工业织物",
+      "requires": [
+        "kubejs",
+        "dimdoors",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "rose_tip",
+      "title": "磨制玫瑰石英部件",
+      "requires": [
+        "kubejs",
+        "create",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "sturdy_lining",
+      "title": "坚固板部件",
+      "requires": [
+        "kubejs",
+        "create",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "workshop_demand",
+      "title": "职业房工坊收购",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "immersiveengineering",
+        "create",
+        "dimdoors"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "workshop_recovery",
+      "title": "工业余件回收",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "sigil_workshop",
+      "title": "神化注魔与符石装配",
+      "requires": [
+        "kubejs",
+        "create",
+        "apotheosis"
+      ],
+      "dependsOn": [
+        "apotheosis_support"
+      ]
+    },
+    {
+      "id": "electrum_binding",
+      "title": "琥珀金线绑定结",
+      "requires": [
+        "kubejs",
+        "silentgear",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "enduring_lining",
+      "title": "不朽纤维衬里",
+      "requires": [
+        "kubejs",
+        "silentgear",
+        "dimdoors"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "sigil_coating",
+      "title": "符石坯片涂层",
+      "requires": [
+        "kubejs",
+        "silentgear",
+        "apotheosis"
+      ],
+      "dependsOn": [
+        "apotheosis_support"
+      ]
+    },
+    {
+      "id": "sheet_finishing",
+      "title": "跨厂板材定型",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "advanced_metallurgy",
+      "title": "烈焰金到泰瑞恩钢",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "industrial_kits",
+      "title": "修理包批量装配",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "powder_finishing",
+      "title": "工业磨粉与高阶部件",
+      "requires": [
+        "kubejs",
+        "create",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "affix_salvage",
+      "title": "神化拆解回流控制",
+      "requires": [
+        "kubejs",
+        "apotheosis"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "affix_grading",
+      "title": "神化拆解材料与分级机",
+      "requires": [
+        "kubejs",
+        "silentgear",
+        "apotheosis",
+        "create"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "industrial_service",
+      "title": "工业装备铁砧维护",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "create",
+        "immersiveengineering",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "reclaimed_orders",
+      "title": "边角料加工委托",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "site_recovery",
+      "title": "工地余料与旧线圈",
+      "requires": [
+        "kubejs",
+        "immersiveengineering",
+        "create"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "rift_metallurgy",
+      "title": "裂隙冶金与编织",
+      "requires": [
+        "kubejs",
+        "dimdoors",
+        "silentgear",
+        "immersiveengineering",
+        "create",
+        "enigmaticlegacy"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "ether_industry",
+      "title": "以太冶炼与神秘工艺",
+      "requires": [
+        "kubejs",
+        "create",
+        "immersiveengineering",
+        "enigmaticlegacy",
+        "apotheosis",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "otherworld_parts",
+      "title": "裂隙尖端与以太涂层",
+      "requires": [
+        "kubejs",
+        "silentgear",
+        "dimdoors",
+        "enigmaticlegacy"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "scrap_components",
+      "title": "零料直接做零件",
+      "requires": [
+        "kubejs",
+        "immersiveengineering",
+        "create"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "scrap_sheets",
+      "title": "金属粒一步压板",
+      "requires": [
+        "kubejs",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "socket_workshop",
+      "title": "工作盆制摘除符石",
+      "requires": [
+        "kubejs",
+        "apotheosis",
+        "create"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "thread_press",
+      "title": "世界纤维直接加工",
+      "requires": [
+        "kubejs",
+        "create",
+        "dimdoors",
+        "enigmaticlegacy"
+      ],
+      "dependsOn": [
+        "astral_fiber"
+      ]
+    },
+    {
+      "id": "field_barter",
+      "title": "职业房入门收购",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "wire_recovery",
+      "title": "金属粒直接拉线",
+      "requires": [
+        "kubejs",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "scrap_parts",
+      "title": "零料直接装配机械零件",
+      "requires": [
+        "kubejs",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "woven_shortcut",
+      "title": "稳定织物直接织成钢织星线",
+      "requires": [
+        "kubejs",
+        "dimdoors",
+        "enigmaticlegacy",
+        "immersiveengineering"
+      ],
+      "dependsOn": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "id": "industrial_returns",
+      "title": "循环供料与副产物",
+      "requires": [
+        "kubejs",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "arcane_tempering",
+      "title": "工业防具秘艺强化",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "immersiveengineering",
+        "create",
+        "born_in_chaos_v1",
+        "dimdoors"
+      ],
+      "dependsOn": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "id": "master_outfits",
+      "title": "职业房大师防具委托",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "immersiveengineering",
+        "create"
+      ],
+      "dependsOn": [
+        "career_orders"
+      ]
+    },
+    {
+      "id": "relic_workshop",
+      "title": "神秘防具工业改造与维护",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "dimdoors",
+        "enigmaticlegacy",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "master_books",
+      "title": "大师专长附魔书",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "dimdoors",
+        "create",
+        "immersiveengineering"
+      ],
+      "dependsOn": [
+        "career_orders"
+      ]
+    },
+    {
+      "id": "armor_sets",
+      "title": "材质专长与防具混搭",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "immersiveengineering",
+        "create",
+        "dimdoors",
+        "enigmaticlegacy"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "gear_specialties",
+      "title": "寂静装备部件专长",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "precision_finishing",
+      "title": "精加工与维修选材",
+      "requires": [
+        "kubejs",
+        "silentgear",
+        "create",
+        "immersiveengineering",
+        "apotheosis"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "master_materials",
+      "title": "大师分级收购与工业维护",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "immersiveengineering",
+        "create",
+        "silentgear"
+      ],
+      "dependsOn": [
+        "sturdy_lining",
+        "powder_finishing"
+      ]
+    },
+    {
+      "id": "advanced_crafting",
+      "title": "高阶饰品工艺成本",
+      "requires": [
+        "kubejs",
+        "enigmaticlegacy",
+        "create",
+        "silentgear",
+        "immersiveengineering"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "relic_forging",
+      "title": "以太防具的工业与遗物选材",
+      "requires": [
+        "kubejs",
+        "enigmaticlegacy",
+        "create",
+        "silentgear"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "limbo_trial",
+      "title": "边狱三异、失页录与校对者",
+      "requires": [
+        "kubejs",
+        "expedition_exchange",
+        "dimdoors",
+        "silentgear",
+        "create"
+      ],
+      "dependsOn": []
+    }
+  ]
+}
