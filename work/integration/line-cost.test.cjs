@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {sources}=require('./economy.cjs');
 const {assemble}=require('./build.cjs');
 const {evidence,steelLine,sawLine,fluids,concrete,audit}=require('./line-cost.cjs');
-const {compare}=require('./line-snapshot.cjs');
+const {compare,cycle}=require('./line-snapshot.cjs');
 const src=sources(),built=assemble(),d=evidence(src,built);
 
 test('count archive definitions separately from runtime matches and JEI information',()=>{
@@ -142,4 +142,59 @@ test('per-slot reservations aggregate across concurrently queued processes witho
   const c=arc();
   c.processor[1].process_inputSlots[0]=0;
   assert.throws(()=>compare(a,c),/duplicate/);
+});
+
+test('IE mixer re-save materializes an empty amount array without hiding meaningful differences',()=>{
+  const a=mixer(),b=mixer(),job=b.processor[0];
+  job.process_inputAmounts=[];
+  for(const pair of [[a,b],[b,a]]){
+    const r=compare(...pair);
+    assert.equal(r.emptyMixerAmounts,true);
+    assert.deepEqual(r.changed,[]);
+  }
+  assert(!Object.hasOwn(a.processor[0],'process_inputAmounts'));
+  job.process_inputAmounts=[2,1,1];
+  assert.deepEqual(compare(a,b).changed,['queue']);
+  job.process_inputAmounts=[];
+  job.process_inputSlots.reverse();
+  assert.deepEqual(compare(a,b).changed,['queue']);
+  const other=arc();
+  other.processor[0].process_inputAmounts=[];
+  assert.throws(()=>compare(arc(),other),/reservations/);
+});
+
+test('paired steel must finish both jobs with exactly two slag and all three electrodes charged for active ticks',()=>{
+  const a=arc();
+  a.id+='_master';a.energy.energy=177;
+  a.processor.forEach(job=>job.process_processTick=40);
+  const tools=a.inventory.Items.slice(3);
+  tools.forEach(t=>t.tag.graphDmg=40);
+  const b=structuredClone(a),c=structuredClone(a);
+  c.processor=[];
+  c.inventory.Items.splice(0,3,stack(16,'immersiveengineering:ingot_steel',2),stack(22,'immersiveengineering:slag',2));
+  c.inventory.Items.slice(2).forEach(t=>t.tag.graphDmg=400);
+  assert.equal(cycle(a,b,c).completed,true);
+  c.inventory.Items[1].Count=1;
+  assert.throws(()=>cycle(a,b,c),/steel balance/);
+  c.inventory.Items[1].Count=2;
+  c.inventory.Items[2].tag.graphDmg=399;
+  assert.throws(()=>cycle(a,b,c),/electrode/);
+  b.processor[0].process_processTick++;
+  assert.throws(()=>cycle(a,b,c),/halted/);
+});
+
+test('concrete cycle checks solid consumption, final tank, nonzero power and actual pending work',()=>{
+  const a=mixer();
+  a.id+='_master';a['expedition_exchange:mixer_energy'].energy=3;
+  const b=structuredClone(a),c=structuredClone(a);
+  b.processor[0].process_inputAmounts=[];
+  c.processor=[];c.inventory.Items=[];c.tank.fluids.shift();c.tank.fluids[0].Amount=500;
+  assert.equal(cycle(a,b,c).completed,true);
+  assert.throws(()=>cycle(c,c,c));
+  c.inventory.Items.push(a.inventory.Items[0]);
+  assert.throws(()=>cycle(a,b,c),/concrete balance/);
+  c.inventory.Items=[];c.tank.fluids[0].Amount=499;
+  assert.throws(()=>cycle(a,b,c),/concrete balance/);
+  c.tank.fluids[0].Amount=500;c['expedition_exchange:mixer_energy'].energy=0;
+  assert.throws(()=>cycle(a,b,c),/completion/);
 });
