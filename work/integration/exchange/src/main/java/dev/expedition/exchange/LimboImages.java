@@ -20,9 +20,9 @@ import net.minecraft.world.entity.EntityType;
 
 /** A viewer-local vanilla display, never inserted in the level or its entity tracker. */
 final class LimboImages {
-    static final int MOTH=0,HART=1,GUEST=2,READER=3,ECHO=4,SEAL=5,RELIC=6;
+    static final int MOTH=0,HART=1,GUEST=2,READER=3,ECHO=4,SEAL=5,RELIC=6,KNOCK=7,MIRROR=8,PILLAR=9,STRIKE=10,SIGNS=11;
     static final int FIRST=0xe200;
-    private static final Map<UUID,Projection> live=new HashMap<>();
+    private static final Map<UUID,Projection[]> live=new HashMap<>();
     private static final Map<Integer,List<SynchedEntityData.DataValue<?>>> frames=new HashMap<>();
     private static final java.util.Set<UUID> failed=new java.util.HashSet<>();
     private static final class Projection extends Display.TextDisplay {
@@ -52,7 +52,7 @@ final class LimboImages {
         tag.putInt("line_width",100);
         var light=new CompoundTag();
         light.putInt("block",15);light.putInt("sky",15);tag.put("brightness",light);
-        float scale=key/4>=READER?12f:7f;
+        float scale=switch(key/4){case PILLAR -> 16f;case KNOCK,MIRROR -> 9f;case MOTH,HART,GUEST -> 7f;default -> 12f;};
         var matrix=new ListTag();
         for(int i=0;i<16;i++)matrix.add(FloatTag.valueOf(i==15?1f:i%5==0?scale:0f));
         tag.put("transformation",matrix);
@@ -64,7 +64,7 @@ final class LimboImages {
     }
     static void hide(UUID id){
         var existing=live.remove(id);
-        if(existing!=null)try { existing.remove(); }
+        if(existing!=null)for(var actor:existing)if(actor!=null)try { actor.remove(); }
         catch(RuntimeException ex){LogUtils.getLogger().warn("Unable to dismiss Limbo projection",ex);}
     }
     static void forget(UUID id){
@@ -75,20 +75,25 @@ final class LimboImages {
         frames.clear();failed.clear();
     }
     static void show(ServerPlayer p,int row,int tick,float yaw,double distance,double height){
+        double angle=Math.toRadians(yaw);
+        place(p,0,row,tick,p.getX()-distance*Math.sin(angle),p.getY()+height+0.09*Math.sin(tick*0.7),
+            p.getZ()+distance*Math.cos(angle));
+    }
+    static void place(ServerPlayer p,int layer,int row,int tick,double x,double y,double z){
         var id=p.getUUID();
         if(failed.contains(id))return;
         try {
-            var actor=live.get(id);
+            var actors=live.computeIfAbsent(id,k->new Projection[5]);
+            var actor=actors[layer];
             if(actor!=null && (actor.viewer!=p || actor.level()!=p.level())){
-                hide(id);actor=null;
+                hide(id);actors=new Projection[5];live.put(id,actors);actor=null;
             }
             boolean start=actor==null;
-            if(start){ actor=new Projection(p);live.put(id,actor); }
+            if(start){ actor=new Projection(p);actors[layer]=actor; }
             int key=4*row+(tick&3);
+            if(!start && actor.last==key && actor.getX()==x && actor.getY()==y && actor.getZ()==z)return;
             var values=frames.computeIfAbsent(key,actor::frame);
-            double angle=Math.toRadians(yaw);
-            actor.setPos(p.getX()-distance*Math.sin(angle),p.getY()+height+0.09*Math.sin(tick*0.7),
-                p.getZ()+distance*Math.cos(angle));
+            actor.setPos(x,y,z);
             if(start)p.connection.send(actor.getAddEntityPacket());
             else p.connection.send(new ClientboundTeleportEntityPacket(actor));
             if(key!=actor.last)p.connection.send(new ClientboundSetEntityDataPacket(actor.getId(),values));

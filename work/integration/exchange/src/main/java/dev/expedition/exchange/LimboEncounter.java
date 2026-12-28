@@ -79,6 +79,7 @@ final class LimboEncounter {
     boolean remove(UUID id){ return seats.remove(id)!=null; }
     int lobby(){ return Math.max(0,LOBBY-elapsed); }
     int broken(){ return broken; }
+    Pose origin(UUID id){return seats.get(id).origin;}
     int mistakes(UUID id){ return seats.get(id).mistakes; }
     Cue cue(){
         if (elapsed<LOBBY || elapsed>=LOBBY+ROUNDS*(TELL+HOLD))return null;

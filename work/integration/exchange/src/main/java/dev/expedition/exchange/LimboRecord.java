@@ -14,12 +14,20 @@ final class LimboRecord {
         List.of(List.of("expedition:limbo_victory")),new Catalog.Bundle("create:precision_mechanism",3),
         new Catalog.Bundle("silentgear:tyrian_steel_ingot",2));
     enum State { OPEN, RESTING, WON, CLAIMED, INVALID }
+    private static boolean exact(JsonElement e,String text){
+        return e!=null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() && text.equals(e.getAsString());
+    }
     static boolean enabled(JsonElement element){
         if(element==null)return false;
         var obj=element.getAsJsonObject();
-        if(Catalog.integer(obj,"schema",2)==2){
+        int schema=Catalog.integer(obj,"schema",3);
+        if(schema==3){
+            Catalog.fields(obj,"schema","offering","mechanisms","steel","ecology","hazards");
+            Catalog.require(exact(obj.get("hazards"),"tide")
+                && exact(obj.get("ecology"),"folio"),"Unknown Limbo tide");
+        }else if(schema==2){
             Catalog.fields(obj,"schema","offering","mechanisms","steel","ecology");
-            Catalog.require("folio".equals(obj.get("ecology").getAsString()),"Unknown Limbo survey");
+            Catalog.require(exact(obj.get("ecology"),"folio"),"Unknown Limbo survey");
         } else Catalog.fields(obj,"schema","offering","mechanisms","steel");
         Catalog.require(TICKET.equals(obj.get("offering").getAsString())
             && PRIZE.gear().equals(Catalog.Bundle.read(obj.getAsJsonObject("mechanisms")))

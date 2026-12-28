@@ -5,9 +5,9 @@ import argparse
 import json
 
 ROOT = Path(__file__).resolve().parents[1] / "exchange/src/main/resources/assets/expedition_exchange"
-ink, shade, plum, iris = "#140e22", "#24182f", "#49305c", "#856599"
-teal, cyan, ice, bone = "#2f8386", "#60e3d4", "#c6fff3", "#fff0ce"
-rust, gold, sky, pale = "#aa5346", "#f7ad4e", "#5599c1", "#c6cdf5"
+ink, shade, plum, iris = "#09090b", "#201d20", "#403a3d", "#8c8580"
+teal, cyan, ice, bone = "#772032", "#d01736", "#c6bca9", "#e5ddc3"
+rust, gold, sky, pale = "#6f1425", "#b99b70", "#665859", "#b3aeaa"
 
 def tile(row, f):
     pic = Image.new("RGBA", (32,32))
@@ -35,9 +35,9 @@ def tile(row, f):
         t=(7,4,2,4)[f]
         pair([(15,15),(6+a//2,15),(4+a//2,23),(9,22),(8,28),(13,22)],plum,ink)
         pair([(14,16),(8,18),(6+a//2,21),(10,20),(10,23)],rust)
-        line([(9,27),(12,21),(11,19)],gold)
+        line([(9,27),(12,21),(11,19)],iris)
         pair([(15,15),(10,8),(a,t),(a+1,t+7),(6+a//2,18),(12,19)],shade,ink)
-        pair([(14,16),(9,10),(a+1,t+2),(a+2,t+7),(9+a//3,17)],gold)
+        pair([(14,16),(9,10),(a+1,t+2),(a+2,t+7),(9+a//3,17)],pale)
         line([(a+1,t+1),(10,10),(13,14)],bone)
         line([(a+2,t+6),(11,14),(14,17)],rust)
         gem(8+a//2,13,cyan)
@@ -62,7 +62,8 @@ def tile(row, f):
         box(10,15,4,2,ink);box(11,16,2,1,cyan if f!=2 else gold)
         box(14,21,2,2,ink)
         box(15,12,1,6,ice);box(15,18,1,2,teal)
-        gem(15,26+t,gold,2)
+        gem(15,26+t,cyan,2)
+        box(11,17,1,1+f,rust)
     elif row==2:
         drift=(0,1,2,1)[f]
         sparks(pale)
@@ -81,7 +82,7 @@ def tile(row, f):
         d.rectangle((13,14,18,17),ink);d.rectangle((14,15,17,16),ice)
     elif row in (3,4,5):
         # The crown is an open codex. Broken rings surround its pupil.
-        h,b,c=(teal,cyan,ice) if row==3 else (plum,"#d89ff6","#ffe0fc") if row==4 else (rust,gold,bone)
+        h,b,c=(plum,pale,ice) if row==3 else (shade,iris,cyan) if row==4 else (rust,cyan,bone)
         u=(0,1,2,1)[f]
         sparks(b)
         pair([(15,2),(13,5),(8,2+u),(10,10),(15,13)],h,ink)
@@ -105,8 +106,98 @@ def tile(row, f):
             box(14,12,2,5,h)
             box(15,12,1,5,ink)
             d.point((15,13),bone)
-        gem(5,14,gold);gem(15,2,c)
+        box(15,3,1,3,cyan)
+        box(6,12+u,1,4,rust);box(6,13+u,1,1,cyan)
+        if row==3: box(14,14,1,1,cyan)
+        if row==4:
+            for j in range(4):box(3+j*3,20+(j+f)%5,1,6-(j+f)%3,ink)
         if row==5: line([(7,8),(6,4),(3,2)],bone)
+    elif row==7:  # knuckles rap on a dark, hollow lintel
+        j=(0,2,4,1)[f]
+        pair([(15,1),(9,3),(8,12),(4,16),(3,29),(7,24),(9,30),(15,25)],shade,ink)
+        line([(12,3),(10,4),(9,14),(5,18),(5,23)],iris)
+        box(11,4,5,21,ink)
+        box(12,6,4,15,plum)
+        box(13,7,3,15,ink)
+        box(14,9+j,2,1,cyan)
+        box(15,8+j,1,3,bone)
+        for x in (4,7,10,14):
+            box(x,24-x%4,1,5+(x+f)%4,ink)
+        # Two bony hands closing at different beats.
+        for s in range(4):
+            x=1+s*2+j
+            y=8+abs(s-2)+j
+            box(x,y,2,8-s%2,ink)
+            box(x,y,1,5,ice)
+            box(x,y+5,1,2,iris)
+            box(x,y+2,1,1,shade)
+        line([(2+j,16+j),(5+j,20+j),(10,19+j),(12,16+j)],pale)
+        box(6+j,16+j,3,2,rust)
+        box(15,24,1,2,cyan)
+    elif row==8:  # the face breaks in two, exposing the second gaze
+        j=(0,1,3,2)[f]
+        pair([(15,1),(9,3),(7,8),(9,14),(3,17),(1,26),(7,23),(8,31),(15,26)],ink,shade)
+        line([(7,24),(6,20),(11,16),(9,13)],iris)
+        box(12,7,4,9,rust);box(13,11,3,1,bone)
+        box(15,9,1,5,ink)
+        pair([(15-j,3),(10-j,5),(9-j,10),(11-j,16),(15-j,19)],bone,shade)
+        line([(10-j,10),(14-j,11),(13-j,12)],ink)
+        box(12-j,11,1,1,cyan)
+        line([(12-j,14),(14-j,15),(14-j,17)],iris)
+        line([(3,24),(5,19),(9-j,16),(8-j,11)],pale)
+        for t in range(4):
+            box(7-j+t,14+t,1,4-t//2,ice)
+        box(15,18+j,1,8,rust)
+        box(14,22+j,2,1,cyan)
+        for t in range(6):
+            box(2*(1+t),23+(3*t+f)%7,1,2,iris)
+    elif row==9:  # four distinct perimeter stones
+        box(12,3,4,27,ink)
+        box(12,3,1,23,iris)
+        box(13,4,1,19,shade)
+        box(11,24,5,5,shade)
+        box(10,28,6,3,ink)
+        box(12,24,4,1,rust)
+        line([(14,1),(15,0)],pale)
+        box(15,2,1,7,rust)
+        box(14,8,2,2,cyan)
+        box(15,8,1,2,bone)
+        for t in range(1+f):
+            box(14,13+t*2,2,1,pale)
+        for t in range(3):
+            box(6+t,5+(f+t*4)%12,1,3,plum)
+            box(8-t,20+(f+2*t)%6,1,1,rust)
+    elif row==10:  # the strike closes around a vertical pupil
+        pair([(15,0),(13,5),(9,2),(10,9),(2,7),(4,13),(0,16),(6,19),(3,25),(12,22),(15,31)],ink,plum)
+        for t in range(4):
+            y=3+t*7
+            line([(1,y),(4+f,y+2),(9,15)],rust)
+            line([(3,y+1),(8,14)],cyan if t==f else iris)
+        k=4+f
+        pair([(15,15-k),(3,15),(15,15+k)],cyan,rust)
+        line([(5,15),(12,16-k),(15,15-k)],bone)
+        box(13,15-k,3,k*2+1,ink)
+        box(15,13-f,1,5+2*f,bone)
+        box(15,1,1,6,cyan);box(15,23,1,7,cyan)
+        box(11,9-f,1,2,bone)
+    elif row==11:  # weather and rare relics
+        if f==0:
+            for x in (5,9,14):
+                line([(x+2,6+x//3),(x,16),(x+2,24-x//3)],pale if x!=14 else cyan)
+        elif f==1:
+            for x in (6,10,14):
+                box(x,4+(x*5)%7,1,9,pale)
+                box(x,17+x%4,1,3,cyan)
+        elif f==2:
+            pair([(15,3),(8,5),(7,9),(9,14),(6,23),(10,28),(15,29)],shade,ink)
+            for y in (7,12,21,25):
+                box(8,y,8,2,iris);box(9,y,6,1,bone)
+            box(13,4,3,24,ink);box(14,6,1,17,cyan)
+            box(15,11,1,7,pale)
+        else:
+            for k in range(4):
+                d.line([(4,19+k),(15,4+k),(23,7+k),(11,21+k),(23,25+k),(28,17+k)],(ink,pale,iris,ink)[k],2)
+            gem(15,14,cyan,4)
     else:  # relic miniatures sit on a 16 by 16 grid
         g=Image.new("RGBA",(16,16));p=ImageDraw.Draw(g)
         if f==0:
@@ -126,6 +217,10 @@ def tile(row, f):
             p.polygon([(1,7),(7,1),(14,7),(8,14)],gold,ink)
             p.line((3,7,12,7),rust,3);p.rectangle((7,4,8,10),ink);p.point((7,5),bone)
         pic=g.resize((32,32),Image.Resampling.NEAREST)
+    if row!=6 and row!=11:
+        for j in range(4):
+            x=(3+row*5+j*9)%31
+            d.point((x,24+(f+j*2)%8),iris if j%2 else rust)
     return pic
 
 def main():
@@ -133,13 +228,13 @@ def main():
     ap.add_argument("--check",action="store_true")
     ap.add_argument("--preview",type=Path)
     args=ap.parse_args()
-    sheet=Image.new("RGBA",(128,224))
-    for row in range(7):
+    sheet=Image.new("RGBA",(128,384))
+    for row in range(12):
         for f in range(4):
             icon=tile(row,f)
             assert icon.getbbox() and icon.getbbox()[2]>=16
             sheet.paste(icon,(f*32,row*32))
-    chars=["".join(chr(0xe200+4*j+i) for i in range(4)) for j in range(7)]
+    chars=["".join(chr(0xe200+4*j+i) for i in range(4)) for j in range(12)]
     font={"providers":[{"type":"bitmap","file":"expedition_exchange:font/limbo.png",
                         "ascent":7,"height":8,"chars":chars}]}
     atlas=ROOT/"textures/font/limbo.png"
@@ -154,15 +249,15 @@ def main():
         sheet.save(atlas)
         meta.write_text(json.dumps(font,indent=2)+"\n",encoding="utf-8")
     if args.preview:
-        view=Image.new("RGBA",(640,654),"#100e1a")
-        for row in range(7):
+        view=Image.new("RGBA",(640,1114),"#292729")
+        for row in range(12):
             for k in range(4):
                 image=tile(row,k).resize((88,88),Image.Resampling.NEAREST)
                 view.alpha_composite(image,(152+k*122,6+92*row))
         font=ImageFont.truetype("msyh.ttc",17)
-        for k,name in enumerate(("折灯蛾","藏铃鹿","缝隙客","校对者 · 初读","校对者 · 复写","校对者 · 逆读","遗物与金印")):
+        for k,name in enumerate(("折灯蛾","藏铃鹿","缝隙客","校对者 · 初读","校对者 · 复写","校对者 · 逆读","遗物与金印","叩门客","拾面人","界碑","校对者 · 落笔","潮汐与遗物")):
             ImageDraw.Draw(view).text((25,41+k*92),name,fill=bone,font=font)
         view.save(args.preview)
-    print("28 glyphs verified" if args.check else "28 glyphs written")
+    print("48 glyphs verified" if args.check else "48 glyphs written")
 if __name__=="__main__":
     main()

@@ -6,8 +6,8 @@ const {assemble}=require('./build.cjs'),cfg=require('./config.json');
 const {archive}=require('../l13/audit-lib.cjs');
 const {limboPath}=require('./relic-forging.cjs');
 const pack=assemble();
-test('0.25 extends exactly one profile and keeps all prior data, recipes and item assets',()=>{
-  const old=require('../../outputs/联动试用版-v0.24.0/文件清单.json').files;
+test('0.26 extends exactly one profile and keeps all prior data, recipes and item assets',()=>{
+  const old=require('../../outputs/联动试用版-v0.25.0/文件清单.json').files;
   assert.deepEqual(old.map(v=>v.path).sort(),[...pack.files.keys()].sort());
   const drift=old.filter(row=>!row.path.endsWith('.js')&&
     createHash('sha256').update(pack.files.get(row.path).content).digest('hex')!==row.sha256);
@@ -30,7 +30,7 @@ test('pinned Dimensional Doors still owns Limbo, the fixed clock and the native 
 });
 test('bound personal projections have no world spawn, block, chunk load or movement hook',()=>{
   const dir=path.resolve(__dirname,'exchange/src/main/java/dev/expedition/exchange');
-  for(const name of ['LimboTrial','LimboField','LimboSurvey','LimboImages']){
+  for(const name of ['LimboTrial','LimboField','LimboSurvey','LimboImages','LimboTide','LimboWeather','LimboDuel','LimboScene']){
     const code=fs.readFileSync(path.join(dir,name+'.java'),'utf8');
     assert(!/\b(addFreshEntity|addWithUUID|getChunk|getBlockState|setBlock|setBlockAndUpdate|changeDimension|teleportTo|setGameMode|setDeltaMovement|forceChunk|setForced|setHealth)\s*\(/.test(code),name);
   }
@@ -41,12 +41,12 @@ test('bound personal projections have no world spawn, block, chunk load or movem
   assert.match(field,/Exchange\.deliver\(p,BOOK/);
   assert.doesNotMatch(field,/\.shrink\(|\.drop\(/);
 });
-test('the illustrated folio contains all 28 private-use glyphs with no replacement of the vanilla font',()=>{
+test('the illustrated folio contains all 48 private-use glyphs with no replacement of the vanilla font',()=>{
   const root=path.resolve(__dirname,'exchange/src/main/resources/assets/expedition_exchange');
   const font=JSON.parse(fs.readFileSync(path.join(root,'font/limbo.json')));
   const png=fs.readFileSync(path.join(root,'textures/font/limbo.png'));
-  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[24],png[25]],[128,224,8,6]);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[24],png[25]],[128,384,8,6]);
   assert.equal(font.providers[0].file,'expedition_exchange:font/limbo.png');
-  assert.deepEqual([...font.providers[0].chars.join('')].map(c=>c.codePointAt(0)),Array.from({length:28},(_,i)=>0xe200+i));
+  assert.deepEqual([...font.providers[0].chars.join('')].map(c=>c.codePointAt(0)),Array.from({length:48},(_,i)=>0xe200+i));
   assert(!fs.existsSync(path.resolve(root,'../minecraft/font/default.json')));
 });

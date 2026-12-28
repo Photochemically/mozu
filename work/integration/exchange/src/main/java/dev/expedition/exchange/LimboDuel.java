@@ -1,0 +1,44 @@
+package dev.expedition.exchange;
+
+import static dev.expedition.exchange.LimboEncounter.*;
+
+/** The first three seconds of alternate page tells only. No attacks during a pose check. */
+final class LimboDuel {
+    enum Response { NONE, WARN, PARRY, BLOCK, DODGE, HIT }
+    static final int WINDOW=12;
+    private Pose anchor;
+    private int page;
+    private float yaw;
+    private boolean armed;
+    private boolean parried;
+    private int age;
+    static boolean attacks(Cue cue){
+        return cue!=null && !cue.holding() && cue.round()>=2 && cue.round()<=ROUNDS
+            && cue.round()%2==0 && cue.remaining()<=TELL && cue.remaining()>TELL-WINDOW;
+    }
+    float yaw(){return yaw;}
+    int age(){return age;}
+    Pose anchor(){return anchor;}
+    boolean live(){return anchor!=null && age<WINDOW;}
+    /** Latch a fresh main-hand swing, even if haste makes it shorter than one sample. */
+    void observeSwing(boolean mainHand,float currentYaw,float pitch,boolean grounded){
+        if(!live())return;
+        if(!mainHand){armed=true;return;}
+        if(armed && grounded && Math.abs(pitch)<=35 && Math.cos(Math.toRadians(currentYaw-yaw))>=0.7)
+            parried=true;
+        armed=false;
+    }
+    Response step(Cue cue,Pose p,float currentYaw,boolean swinging,boolean blocking){
+        if(!attacks(cue)){anchor=null;return Response.NONE;}
+        if(cue.remaining()==TELL){
+            anchor=p;page=cue.round();yaw=currentYaw;age=0;
+            armed=!swinging;parried=false;
+        }
+        if(!live() || page!=cue.round())return Response.NONE;
+        if(++age<WINDOW)return Response.WARN;
+        if(parried)return Response.PARRY;
+        if(blocking && Math.cos(Math.toRadians(currentYaw-yaw))>=0.5)return Response.BLOCK;
+        double dx=p.x()-anchor.x(),dz=p.z()-anchor.z();
+        return p.grounded() && dx*dx+dz*dz>=1.25*1.25?Response.DODGE:Response.HIT;
+    }
+}

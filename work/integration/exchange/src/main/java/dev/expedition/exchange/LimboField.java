@@ -27,39 +27,50 @@ import static dev.expedition.exchange.LimboSurvey.*;
 final class LimboField {
     static final ResourceKey<Level> DIM=ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse("dimdoors:limbo"));
     private static final Map<UUID,Visit> visits=new HashMap<>();
-    private static boolean enabled;
+    private static boolean enabled,hazards;
     private static final class Visit {
         final BlockPos entry;
+        final LimboWeather weather;
         final Reading reading=new Reading();
         Cell seen;
         long next;
         int glimpse,approach;
         float yaw;
         Observation focus;
-        Visit(ServerPlayer p){entry=p.blockPosition();next=now(p)+60;}
+        Visit(ServerPlayer p){entry=p.blockPosition();next=now(p)+60;weather=new LimboWeather(now(p));}
     }
-    static void configure(boolean on){
-        if(!on){
+    static void configure(int profile){
+        if(profile<2 || hazards!=(profile==3)){
             for(var id:visits.keySet())LimboImages.forget(id);
             visits.clear();
         }
-        enabled=on;
+        enabled=profile>=2;hazards=profile==3;
     }
+    static boolean hazards(){return hazards;}
     static boolean active(){return enabled;}
     static int marks(ServerPlayer p){return enabled?read(Exchange.ledger(p)):0;}
     static boolean occupied(ServerPlayer p){
         var visit=visits.get(p.getUUID());
-        return visit!=null && visit.focus!=null;
+        return visit!=null && (visit.focus!=null || visit.weather.busy());
     }
     static void entered(ServerPlayer p){
         if(enabled && p.level().dimension().equals(DIM)){
             visits.put(p.getUUID(),new Visit(p));
             if(LimboTrial.eligible(p))p.sendSystemMessage(Component.literal("边狱有三种异象。副手持普通书潜行两秒即可观察。")
                 .append(action("翻阅失页录","limbo")));
+            if(hazards && LimboTrial.eligible(p))p.sendSystemMessage(Component.literal("静潮与灰雨中会被追猎。前 30 秒免追猎，撤离险区可避开。"));
         }
     }
     static void remove(UUID id){
         visits.remove(id);LimboImages.forget(id);
+    }
+    static void afterFight(ServerPlayer p){
+        var v=visits.get(p.getUUID());
+        if(v!=null){
+            v.weather.rest(now(p));
+            v.next=now(p)+400;
+            v.reading.ready(false);
+        }
     }
     static void pause(ServerPlayer p){
         var v=visits.get(p.getUUID());
@@ -102,13 +113,18 @@ final class LimboField {
         }
         if((mask&SEAL)!=0)line.append(" ").append(LimboImages.icon(LimboImages.RELIC,3));
         p.sendSystemMessage(line);
+        if(hazards){
+            var v=visits.get(p.getUUID());
+            LimboWeather.info(p,p.level().dimension().equals(DIM),now(p),v==null?null:v.weather);
+        }
         if(!p.level().dimension().equals(DIM))return;
         var cell=cell(p);
         long seed=p.serverLevel().getSeed();
         Kind here=cell.kind(seed);
         var local=Component.literal("此地 · "+here.name);
         if(!here.found(mask))local.append(here==Kind.MOTH?"（备好火把）":"");
-        if(occupied(p))local.append(action("放弃观察","limbo leave"));
+        if(hunted(p))local.append(" · 离开险区即可脱身");
+        else if(occupied(p))local.append(action("放弃观察","limbo leave"));
         else if(!LimboTrial.member(p))local.append(action("开始观察","limbo survey"));
         String directions=cell.bearings(seed,mask);
         if(!directions.isEmpty())local.append("。沿当前 Z 寻找，"+directions+"，请自行绕开危险地形。");
@@ -123,6 +139,8 @@ final class LimboField {
         if(!enabled || !p.level().dimension().equals(DIM) || !LimboTrial.eligible(p) || !sample(p).standing())
             return fail(p,"请以生存模式在边狱站稳，关闭容器。");
         if(LimboTrial.member(p)||occupied(p))return fail(p,"请先完成当前事件。");
+        var existing=visits.get(p.getUUID());
+        if(hazards && existing!=null && existing.weather.due(p,now(p)))return fail(p,"异象即将出现，请先撤离或应对。");
         if(marks(p)<0)return fail(p,"失页录异常。");
         var kind=cell(p).kind(p.serverLevel().getSeed());
         if(kind==Kind.MOTH && !sample(p).light())return fail(p,"先在主手举起火把或提灯，观察不会消耗它。");
@@ -132,7 +150,11 @@ final class LimboField {
             .append(action("取消","limbo leave")));
         return 1;
     }
+    private static boolean hunted(ServerPlayer p){
+        var v=visits.get(p.getUUID());return v!=null && v.weather.busy();
+    }
     static int cancel(ServerPlayer p){
+        if(hunted(p))return fail(p,"异象正在追猎，离开险区即可脱身。");
         if(!occupied(p))return 0;
         pause(p);p.sendSystemMessage(Component.literal("已停止观察。"));return 1;
     }
@@ -147,6 +169,9 @@ final class LimboField {
                 continue;
             }
             var v=visits.computeIfAbsent(p.getUUID(),id->new Visit(p));
+            if(hazards && v.focus==null && v.weather.tick(p,now(p),sample(p))){
+                v.reading.ready(false);v.glimpse=0;v.next=now(p)+400;continue;
+            }
             boolean reading=p.getOffhandItem().is(Items.BOOK) && p.onGround() && p.isShiftKeyDown()
                 && p.containerMenu==p.inventoryMenu && !p.isSleeping();
             if(v.reading.ready(reading) && v.focus==null && !cell(p).kind(level.getSeed()).found(marks(p))){

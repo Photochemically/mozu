@@ -1,0 +1,120 @@
+package dev.expedition.exchange;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.player.Player;
+import static dev.expedition.exchange.LimboTide.*;
+
+/** One weather state per current visit. Attacks expire on evacuation, never chase into other dimensions. */
+final class LimboWeather {
+    private long ready;
+    private Region previous;
+    private Hunt hunt;
+    private boolean high;
+    LimboWeather(long now){ready=now+GRACE;}
+    boolean busy(){return hunt!=null;}
+    void rest(long now){hunt=null;ready=Math.max(ready,now+GRACE);}
+    static Zone at(ServerPlayer p,long now){
+        return zone(p.serverLevel().getSeed(),p.getBlockX(),p.getBlockZ(),now);
+    }
+    boolean due(ServerPlayer p,long now){
+        return now>=ready && p.level().getDifficulty()!=Difficulty.PEACEFUL && at(p,now).dangerous();
+    }
+    static int marks(ServerPlayer p){
+        return LimboField.hazards()?read(Exchange.ledger(p)):0;
+    }
+    static void info(ServerPlayer p,boolean inside,long now,LimboWeather visit){
+        var relics=Component.literal("潮汐遗物 · ");
+        int mask=marks(p);
+        if(mask<0)relics.append("记录异常，暂停加成。");
+        else for(Kind k:Kind.values()){
+            relics.append(Component.literal(" "+k.relic).withStyle(k.earned(mask)?ChatFormatting.GOLD:ChatFormatting.GRAY));
+            if(k.earned(mask))relics.append(LimboImages.icon(LimboImages.SIGNS,k.ordinal()+2));
+        }
+        p.sendSystemMessage(relics.append(" · 铁砧维护效率，主手持防具用 /mozu service 核对。"));
+        if(!inside)return;
+        var area=at(p,now);
+        var r=area.region();
+        String state=area.dangerous()?"危险 · "+r.kind().weather:"静区";
+        p.sendSystemMessage(Component.literal(state+" · "+((area.ticksToChange()+19)/20)
+            +(area.surge()?" 秒后退潮":" 秒后涨潮")+"。核心 "+r.location()+"，另一处 "
+            +other(r,p.getBlockX(),p.getBlockZ()).location()+"。仅供辨向，请绕开悬崖。"));
+        if(p.level().getDifficulty()==Difficulty.PEACEFUL)
+            p.sendSystemMessage(Component.literal("和平难度只显示潮汐，不触发猎杀。"));
+        else {
+            String wait=visit!=null && visit.ready>now?"约 "+((visit.ready-now+19)/20)+" 秒内不会被追猎。":"撤离可避开袭击。";
+            p.sendSystemMessage(Component.literal("核心 32×32 格常危，涨潮时沿四边各扩 32 格。"+wait));
+        }
+    }
+    static void wound(ServerPlayer p,boolean boss){
+        if(!p.level().dimension().equals(LimboField.DIM) || !LimboTrial.eligible(p) || p.level().getDifficulty()==Difficulty.PEACEFUL || p.isInvulnerable())return;
+        float amount=harm(p.getHealth(),boss);
+        if(amount>0)p.hurt(p.damageSources().generic(),amount);
+    }
+    boolean tick(ServerPlayer p,long now,LimboSurvey.Input s){
+        var area=at(p,now);
+        var site=area.region();
+        boolean hostile=p.level().getDifficulty()!=Difficulty.PEACEFUL;
+        if(area.dangerous()){
+            if(!site.equals(previous) || high!=area.surge()){
+                previous=site;high=area.surge();
+                p.displayClientMessage(Component.empty().append(LimboImages.icon(LimboImages.SIGNS,site.kind().ordinal())).append(" "+site.kind().weather+(high?" · 涨潮":" · 核心")+
+                    (hostile?"，可离开险区躲避":" · 和平")).withStyle(ChatFormatting.RED),true);
+            }
+            if(now%10<5)weather(p,site.kind(),area.surge(),now);
+        }else{
+            if(previous!=null)p.displayClientMessage(Component.literal("雾退了，已离开险区。"),true);
+            previous=null;
+        }
+        if(hunt==null){
+            if(!hostile || !area.dangerous() || now<ready || !s.standing())return false;
+            hunt=new Hunt(site,s.yaw(),1+p.getRandom().nextInt(3));
+            p.sendSystemMessage(Component.literal(site.kind().weather+" · "+site.kind().creature+
+                (site.kind()==Kind.KNOCK?"在叩门。等敲完再用潜行回应。":"在借你的脸。等它摘面再低头。")+
+                "离开险区可避开。").withStyle(ChatFormatting.RED));
+        }
+        var result=hostile?hunt.step(area,s):Result.ESCAPED;
+        var k=hunt.site.kind();
+        if(result!=Result.ACTIVE){
+            hunt=null;ready=now+(result==Result.ESCAPED?GRACE:REST);
+            LimboImages.hide(p.getUUID());
+            if(result==Result.CLEARED){
+                var tag=Exchange.ledger(p);
+                if(collect(tag,k)){
+                    p.getPersistentData().put(Player.PERSISTED_NBT_TAG,tag);
+                    p.sendSystemMessage(Component.literal("收容 "+k.creature+" · 获得 "+k.relic+"。"
+                        +k.use+"工业维护每份修复量提高约一成。").withStyle(ChatFormatting.GOLD));
+                }else p.sendSystemMessage(Component.literal(read(tag)<0?"遗物记录异常，未改写。":"异象消散，已有遗物不会叠加。"));
+            }else if(result==Result.HIT){
+                p.displayClientMessage(Component.literal(k.creature+"撕去了你的影子。").withStyle(ChatFormatting.RED),true);
+                wound(p,false);
+            }else p.displayClientMessage(Component.literal("异象失去了你的踪迹。"),true);
+            return true;
+        }
+        if(k==Kind.KNOCK && hunt.beat())
+            p.playNotifySound(SoundEvents.WOODEN_DOOR_CLOSE,SoundSource.AMBIENT,0.6f,0.52f);
+        if(hunt.age()==Hunt.WARNING+1)
+            p.playNotifySound(SoundEvents.BOOK_PAGE_TURN,SoundSource.AMBIENT,0.65f,0.6f);
+        double range=hunt.warning()?5.6-hunt.age()*0.055:4.28-(hunt.age()-Hunt.WARNING)*0.09;
+        LimboImages.show(p,k==Kind.KNOCK?LimboImages.KNOCK:LimboImages.MIRROR,hunt.age(),hunt.yaw,range,0.45);
+        p.displayClientMessage(Component.literal(k.creature+" · "+hunt.hint()+" · "+hunt.seconds()+" 秒")
+            .withStyle(hunt.warning()?ChatFormatting.YELLOW:ChatFormatting.RED),true);
+        return true;
+    }
+    private static void weather(ServerPlayer p,Kind kind,boolean high,long now){
+        var level=p.serverLevel();
+        if(kind==Kind.MIRROR){
+            level.sendParticles(p,ParticleTypes.WHITE_ASH,false,p.getX(),p.getY()+2.15,p.getZ(),high?12:6,2,0.8,2,0.015);
+        }else{
+            double a=(now%160)*Math.PI/80;
+            for(int side:new int[]{-1,1})
+                level.sendParticles(p,ParticleTypes.SMOKE,false,p.getX()+side*2*Math.cos(a),p.getY()+0.32,
+                    p.getZ()+side*2*Math.sin(a),high?5:2,0.12,0.14,0.12,0.003);
+        }
+    }
+}

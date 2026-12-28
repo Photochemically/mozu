@@ -115,7 +115,7 @@ function inspect(config=cfg) {
   }
   const glyphs='assets/expedition_exchange/';
   const font=JSON.parse(text(glyphs+'font/limbo.json'));
-  const chars=Array.from({length:7},(_,j)=>String.fromCharCode(...[0,1,2,3].map(i=>0xe200+4*j+i)));
+  const chars=Array.from({length:12},(_,j)=>String.fromCharCode(...[0,1,2,3].map(i=>0xe200+4*j+i)));
   assert.deepEqual(font,{providers:[{type:'bitmap',file:'expedition_exchange:font/limbo.png',ascent:7,height:8,chars}]});
   for(const name of ['font/limbo.json','textures/font/limbo.png'])
     assert.deepEqual(jar.read(glyphs+name),fs.readFileSync(path.join(__dirname,'exchange/src/main/resources',glyphs,name)),name);
@@ -124,7 +124,12 @@ function inspect(config=cfg) {
   contains('LimboImages$Projection',['ClientboundRemoveEntitiesPacket','m_7378_','m_252804_','m_6198_']);
   contains('LimboSurvey',['expedition_exchange:limbo_folio','minecraft:written_book']);
   contains('LimboEncounter',['reverse','attune','grace','annotated']);
-  contains('LimboTrial',['survey','book','reverse','LimboField','LimboImages']);
+  contains('LimboWeather',['LimboTide','LimboImages']);
+  contains('LimboTide',['expedition_exchange:limbo_tide','RelicWorkshop','GradedCare']);
+  contains('ServiceAnvil',['LimboWeather','LimboTide','mend']);
+  contains('LimboDuel',['observeSwing','LimboEncounter']);
+  contains('LimboScene',['LimboDuel','LimboImages','LimboWeather']);
+  contains('LimboTrial',['LimboScene','survey','book','reverse','LimboField','LimboImages']);
   const grades=config.modules.master_materials?payload('expedition_exchange/materials').materials:[];
   contains('GradedMarket',['SGear_Grade','materials','minecraft:paper',...grades.map(g=>g.material)]);
   contains('GradedCare',['GradedMarket','WorkshopCare','create:sturdy_sheet','points']);

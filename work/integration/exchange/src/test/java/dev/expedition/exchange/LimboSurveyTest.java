@@ -121,6 +121,13 @@ class LimboSurveyTest {
         assertTrue(LimboRecord.enabled(data));
         data.addProperty("ecology","new");
         assertThrows(IllegalArgumentException.class,()->LimboRecord.enabled(data));
+        data.addProperty("ecology","folio");data.addProperty("hazards","wrong");
+        assertThrows(IllegalArgumentException.class,()->LimboRecord.enabled(data));
+        data.add("hazards",com.google.gson.JsonParser.parseString("[\"tide\"]"));
+        assertThrows(IllegalArgumentException.class,()->LimboRecord.enabled(data));
+        data.remove("hazards");
+        assertThrows(IllegalArgumentException.class,()->LimboRecord.enabled(data));
+        data.addProperty("schema",2);assertTrue(LimboRecord.enabled(data));
         data.remove("ecology");
         assertThrows(IllegalArgumentException.class,()->LimboRecord.enabled(data));
         data.addProperty("schema",1);assertTrue(LimboRecord.enabled(data));

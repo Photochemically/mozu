@@ -1,6 +1,6 @@
 {
   "id": "limbo_trial",
-  "title": "边狱三异、失页录与校对者",
+  "title": "边狱潮汐、失页录与校对者",
   "requires": [
     "expedition_exchange",
     "dimdoors",
@@ -10,7 +10,8 @@
   "dependsOn": [],
   "resources": {
     "kubejs/data/expedition/expedition_exchange/limbo.json": {
-      "schema": 2,
+      "schema": 3,
+      "hazards": "tide",
       "ecology": "folio",
       "offering": "dimdoors:rift_pearl",
       "mechanisms": {

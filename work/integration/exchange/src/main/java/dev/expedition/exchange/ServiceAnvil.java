@@ -37,9 +37,10 @@ public final class ServiceAnvil {
         }).count();
     }
 
-    private static Maintenance.Rule match(ItemStack stack) {
+    private static Maintenance.Rule match(ServerPlayer player,ItemStack stack) {
         if(stack.getCount()!=1 || !stack.isDamageableItem()) return null;
-        return Exchange.loaded.service().targets().get(id(stack));
+        String target=id(stack);
+        return LimboTide.mend(LimboWeather.marks(player),target,Exchange.loaded.service().targets().get(target));
     }
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
@@ -49,7 +50,7 @@ public final class ServiceAnvil {
         if(event.getRight().isEmpty() || !Exchange.loaded.service().targets().containsKey(id(event.getLeft()))) return;
         var left=event.getLeft().copy();
         var right=event.getRight().copy();
-        var base=match(left);
+        var base=match(player,left);
         var rule=GradedCare.match(Exchange.catalog(),base,id(left),id(right),GradedMarket.quality(right.getTag()));
         if(rule==null && base!=null)rule=ForgeGuide.repair(player,left,right,base);
         if(rule==null || !left.isDamaged() || right.isEmpty() || right.getCount()>right.getMaxStackSize()
@@ -74,7 +75,7 @@ public final class ServiceAnvil {
     }
 
     static Component fullCharge(ServerPlayer player,ItemStack left) {
-        var rule=match(left);
+        var rule=match(player,left);
         if(rule==null)return null;
         var part=Exchange.stack(new Catalog.Bundle(rule.material(),1));
         if(part.isEmpty() || left.getItem().isValidRepairItem(left,part))return null;
@@ -92,7 +93,7 @@ public final class ServiceAnvil {
     static int preview(ServerPlayer player) {
         var left=player.getMainHandItem().copy();
         if(SilentParts.accepts(SilentParts.key(left)) && SilentParts.active())return GearRepair.preview(player,left);
-        var rule=match(left);
+        var rule=match(player,left);
         if(rule==null) {
             player.sendSystemMessage(Component.literal("主手物品没有工业维护方案。可用 /mozu check 核对载入状态。"));
             return 0;
@@ -114,6 +115,8 @@ public final class ServiceAnvil {
             player.sendSystemMessage(message.append(left.isDamaged()?" · 已超出费用范围":" · 耐久已满"));
             return 0;
         }
+        if(rule!=Exchange.loaded.service().targets().get(id(left)))
+            player.sendSystemMessage(Component.literal(LimboTide.affinity(id(left)).relic+" · 已计入维护加成，每份 "+rule.percent()+"%，最多 "+rule.cap()+" 点。"));
         if(paid.floor()>0)player.sendSystemMessage(Component.literal(paid.summary()));
         var q=plan.full();
         message.append(" ×"+q.units()+" 可恢复 "+q.restored()+" 点耐久 · ")

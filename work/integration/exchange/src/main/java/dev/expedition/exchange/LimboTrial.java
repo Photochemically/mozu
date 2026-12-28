@@ -35,6 +35,8 @@ public final class LimboTrial {
     private static LimboTrial active;
     private final LimboEncounter fight;
     private int frame;
+    private final LimboScene scene=new LimboScene();
+    private boolean pressure=LimboField.hazards();
     private LimboTrial(boolean reverse){fight=new LimboEncounter(new Random(),reverse);}
     private final Map<UUID,Long> receipts=new HashMap<>();
     private final ServerBossEvent bar=new ServerBossEvent(Component.literal("边狱 · 校对者"),
@@ -48,13 +50,18 @@ public final class LimboTrial {
             LogUtils.getLogger().error("Expedition Exchange disabled Limbo trial",ex);
         }
         enabled=ready;
-        LimboField.configure(ready && data.getAsJsonObject().get("schema").getAsInt()==2);
+        LimboField.configure(ready?data.getAsJsonObject().get("schema").getAsInt():0);
+        // A data reload cannot turn a pre-existing paid session into a damage trial.
+        if(active!=null && !LimboField.hazards()){
+            active.pressure=false;
+            for(var id:active.fight.players()){active.scene.remove(id);LimboImages.hide(id);}
+        }
         if(!ready || active!=null && active.fight.reverse && !LimboField.active()){
             if(active!=null)for(var p:active.bar.getPlayers())say(p,"边狱事件已停用，本场结束。");
             clear();
         }
     }
-    static void stop(){ enabled=false; clear();LimboField.configure(false);LimboImages.clear(); }
+    static void stop(){ enabled=false; clear();LimboField.configure(0);LimboImages.clear(); }
     private static void clear(){
         if(active!=null){
             for(var id:active.fight.players())LimboImages.hide(id);
@@ -97,6 +104,7 @@ public final class LimboTrial {
             return 1;
         }
         LimboField.info(p);
+        if(LimboField.hazards())say(p,"偶数页开始时红眼落笔，正对挥主手、举盾或移开两格。命中可能受伤，不算错页。");
         if((status(p)==State.WON || status(p)==State.CLAIMED) && LimboSurvey.complete(LimboField.marks(p))){
             var challenge=Component.literal("逆读 · 倒序复写，全对留金印。不收费，不重复发材料。");
             if(limbo(p))challenge.append(action("挑战逆读","limbo reverse"));
@@ -169,6 +177,8 @@ public final class LimboTrial {
     private static int leave(ServerPlayer p){
         if(active==null || !active.fight.remove(p.getUUID()))return LimboField.cancel(p);
         LimboImages.hide(p.getUUID());
+        LimboField.afterFight(p);
+        active.scene.remove(p.getUUID());
         active.receipts.remove(p.getUUID());
         active.bar.removePlayer(p);
         if(active.fight.empty())clear();
@@ -177,7 +187,7 @@ public final class LimboTrial {
     }
     @SubscribeEvent public static void change(PlayerEvent.PlayerChangedDimensionEvent e){
         if(e.getEntity() instanceof ServerPlayer p && enabled){
-            leave(p);
+            if(member(p))leave(p);
             LimboField.remove(p.getUUID());
             LimboField.entered(p);
             if(!LimboField.active() && limbo(p) && eligible(p) && status(p)==State.OPEN)
@@ -185,13 +195,15 @@ public final class LimboTrial {
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
-        if(e.getEntity() instanceof ServerPlayer p){ leave(p);LimboField.remove(p.getUUID()); }
+        if(e.getEntity() instanceof ServerPlayer p){ if(member(p))leave(p);LimboField.remove(p.getUUID()); }
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void death(LivingDeathEvent e){
-        if(e.getEntity() instanceof ServerPlayer p){ leave(p);LimboField.remove(p.getUUID()); }
+        if(e.getEntity() instanceof ServerPlayer p){ if(member(p))leave(p);LimboField.remove(p.getUUID()); }
     }
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e){
-        if(!enabled || e.phase!=TickEvent.Phase.END || e.getServer().getTickCount()%5!=0)return;
+        if(!enabled || e.phase!=TickEvent.Phase.END)return;
+        if(active!=null && active.pressure)active.scene.input(e.getServer().getPlayerList());
+        if(e.getServer().getTickCount()%5!=0)return;
         if(active!=null)active.advance(e.getServer().getPlayerList());
         LimboField.tick(e.getServer());
     }
@@ -213,13 +225,17 @@ public final class LimboTrial {
         for(var entry:results.entrySet()){
             UUID id=entry.getKey();
             ServerPlayer p=online.getPlayer(id);
-            if(!fight.has(id))LimboImages.hide(id);
+            if(!fight.has(id)){scene.remove(id);LimboImages.hide(id);}
             if(!fight.has(id))bar.getPlayers().stream().filter(v->v.getUUID().equals(id)).findFirst().ifPresent(bar::removePlayer);
             if(p==null)continue;
+            if(!fight.has(id))LimboField.afterFight(p);
             if(fight.has(id) && LimboField.active()){
                 int form=cue!=null && cue.echo()?LimboImages.ECHO:LimboImages.READER;
                 if(fight.reverse)form=LimboImages.SEAL;
-                LimboImages.show(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7);
+                if(pressure){
+                    if(scene.show(p,samples.get(id),fight.origin(id),cue,form,frame,
+                            cue==null?"":prompt(cue,fight.annotated(id,cue),fight.source(cue))))continue;
+                }else LimboImages.show(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7);
             }
             if(grace.contains(id) && fight.has(id) && !fight.grace(id))
                 say(p,"哑铃舌补上了一拍，本场不再生效。");
@@ -241,7 +257,7 @@ public final class LimboTrial {
         bar.setProgress(fight.empty()?0f:1f-fight.broken()/6f);
         if(fight.empty())clear();
     }
-    private static void signal(ServerPlayer p,Cue cue,int errors,boolean clue,int source){
+    private static String prompt(Cue cue,boolean clue,int source){
         String name=switch(cue.rule()){
             case WATCH -> "望眼 · 站直仰视天空";
             case HIDE -> "背影 · 潜行低头看脚";
@@ -249,16 +265,20 @@ public final class LimboTrial {
         };
         String prompt=cue.echo()?"复写第 "+source+" 页的动作":name;
         if(clue)prompt+=" · 注 "+name.substring(0,name.indexOf(' '));
+        return prompt;
+    }
+    private static void signal(ServerPlayer p,Cue cue,int errors,boolean clue,int source){
+        String prompt=prompt(cue,clue,source);
         if(!cue.echo() && !cue.holding() && cue.remaining()==TELL)
-            say(p,"第 "+cue.round()+" 页 · "+name);
+            say(p,"第 "+cue.round()+" 页 · "+prompt);
         String line=cue.round()+"/6 "+prompt+" ｜ "+(cue.holding()?"保持 ":"准备 ")+((cue.remaining()+3)/4)+" 秒"+(errors>0?" · 不可再错":"");
         p.displayClientMessage(Component.literal(line).withStyle(cue.holding()?ChatFormatting.GOLD:ChatFormatting.AQUA),true);
         if(cue.remaining()%2!=0)return;
         // Viewer-only projections. Text alone carries the entire rule, even on minimal particles.
-        var particle=cue.echo()?ParticleTypes.REVERSE_PORTAL:switch(cue.rule()){
-            case WATCH -> ParticleTypes.END_ROD;
-            case HIDE -> ParticleTypes.SOUL_FIRE_FLAME;
-            case STILL -> ParticleTypes.ENCHANT;
+        var particle=cue.echo()?ParticleTypes.ASH:switch(cue.rule()){
+            case WATCH -> ParticleTypes.WHITE_ASH;
+            case HIDE -> ParticleTypes.SMOKE;
+            case STILL -> ParticleTypes.CRIMSON_SPORE;
         };
         double height=cue.echo()?1.45:switch(cue.rule()){ case WATCH->3.0; case HIDE->0.3; case STILL->1.4; };
         double yaw=Math.toRadians(p.getYRot());
