@@ -208,7 +208,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
+  const notes={jei_information:14,milestone_choices:3, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -334,16 +334,18 @@ test('交易引用和节点来源完整，组件数据没有缺失物品、悬�
   }
   if(config.modules.milestone_choices){
     const {nodes}=file('choices');
+    const routes=file('routes');
+    assert.deepEqual(routes,{schema:1,works:'expedition:progression/arcana',master:'expedition:progression/mysticism'});
     assert.equal(nodes.length,4);
     for(const node of nodes){
       check(node.gear);check(node.materials);
       assert(node.requirements.length>0&&node.requirements.every(g=>g.length>0));
-      for(const id of node.requirements.flat()){
+      for(const id of node.requirements.flat().concat(routes[node.id]||[])){
         assert(/^expedition:progression\/[a-z_]+$/.test(id));
         const path='kubejs/data/expedition/advancements/'+id.slice(11)+'.json';
         assert(built.files.has(path),id);
         const advancement=JSON.parse(built.files.get(path).content);
-        if(id.endsWith('/assembly')||id.endsWith('/resonance')){
+        if(['assembly','resonance','arcana','mysticism'].some(key=>id.endsWith('/'+key))){
           for(const criterion of Object.values(advancement.criteria))
             for(const row of criterion.conditions.items)row.items.forEach(valid);
         }

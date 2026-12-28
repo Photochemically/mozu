@@ -29,8 +29,8 @@ test('0.5 data and assets are intact and six switches remove only their own cont
   const disable=names=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(id=>[id,false]))}});
   const before=disable([...ids,...later]);
   assert.deepEqual(built.items,before.items);
-  assert.deepEqual([before.modules.length,before.files.size,before.book.pages.length,before.jeiInfo.size],[33,136,62,42]);
-  assert.equal([...before.jeiInfo.values()].filter(v=>v.module!=='workshop_demand').length,39);
+  assert.deepEqual([before.modules.length,before.files.size,before.book.pages.length,before.jeiInfo.size],[33,139,62,45]);
+  assert.equal([...before.jeiInfo.values()].filter(v=>v.module!=='workshop_demand').length,42);
   for(const id of ids){
     const module=built.modules.find(m=>m.id===id), without=disable([id]);
     for(const entry of without.files.values())assert(!entry.modules.includes(id));

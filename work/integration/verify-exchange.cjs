@@ -34,7 +34,7 @@ function inspect(config=cfg) {
   contains('Exchange',['mozu','orders','rewards','check','PlayerPersisted','m_136041_','m_135996_',
     'AdvancementEarnEvent','PlayerLoggedInEvent','RegisterCommandsEvent','AddReloadListenerEvent']);
   contains('Exchange$1',['expedition:expedition_exchange/','Catalog','m_213713_']);
-  contains('Catalog',['careers','choices','demand','Unreadable exchange resource']);
+  contains('Catalog',['careers','choices','withRoutes','routes','demand','Unreadable exchange resource']);
   contains('GearCheck',['getEnchantmentValue','compare','PlayerLoggedOutEvent','ServerStoppedEvent']);
   contains('GearCheck$Sample',['affix_data','Enchantments','RepairCost','Damage']);
   contains('TradeReceipt',['TradeWithVillagerEvent','PlayerContainerEvent$Close','getMerchantOffer','getAbstractVillager','getContainer','m_45368_']);
@@ -68,7 +68,8 @@ function inspect(config=cfg) {
   contains('StockQuote',['after','hint']);
   contains('ProductionCost',['MetalPressRecipe','findRecipe','getTotalProcessTime','getTotalProcessEnergy','HoverEvent']);
   contains('TradeReceipt$Totals',['StockQuote','hint']);
-  contains('Claims',['expedition_exchange:choices']);
+  contains('Claims',['expedition_exchange:choices','deliverTo','pending_']);
+  contains('Exchange',['details','deliverTo','preferred','describe']);
   const built=assemble(config), records={};
   const manifest=JSON.parse(fs.readFileSync(path.join(base,'文件清单.json'),'utf8'));
   assert.equal(manifest.version,version);
@@ -125,13 +126,15 @@ function inspect(config=cfg) {
   contains('TradeDesk',['availableTrades','m_45373_','m_45371_']);
   contains('Maintenance',['service','material','targets']);
   const nodes=payload('expedition_exchange/choices').nodes;
-  const criteria=[...new Set(nodes.flatMap(n=>n.requirements.flat()))].sort();
+  const routes=payload('expedition_exchange/routes');
+  assert.deepEqual(routes,{schema:1,works:'expedition:progression/arcana',master:'expedition:progression/mysticism'});
+  const criteria=[...new Set([...nodes.flatMap(n=>n.requirements.flat()),routes.works,routes.master])].sort();
   for (const id of criteria){
     assert(/^expedition:progression\/[a-z_]+$/.test(id));
     const a=payload('advancements/'+id.slice(11));
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
-  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[20,10,4,6]);
+  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[20,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length+new Set(jobs.map(row=>row.job)).size,
     service:targets.size,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};

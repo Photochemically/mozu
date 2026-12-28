@@ -55,37 +55,75 @@ final class Trail {
     private static boolean extra(JsonObject obj,Set<String> accepted) {
         return obj.entrySet().stream().anyMatch(e->!accepted.contains(e.getKey()) && !e.getValue().isJsonNull());
     }
-    static MutableComponent next(ServerPlayer player,String id) {
+    record Route(String id,int total,List<List<String>> pending) {
+        int achieved() { return total-pending.size(); }
+        boolean finished() { return total>0 && pending.isEmpty(); }
+
+        // Compare fractions without rounding. Keep the author's order for unstarted routes.
+        boolean aheadOf(Route other) {
+            if(other==null)return true;
+            if(total==0 || other.total==0)return total>other.total;
+            long difference=(long)achieved()*other.total-(long)other.achieved()*total;
+            if(difference!=0)return difference>0;
+            return achieved()>0 && pending.size()<other.pending.size();
+        }
+    }
+    static Route route(ServerPlayer player,String id) {
         var adv=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(id));
-        if(adv==null || adv.getDisplay()==null)return Component.literal("进度未加载");
-        var line=Component.empty().append(adv.getDisplay().getTitle());
+        if(adv==null)return new Route(id,0,List.of());
         var progress=player.getAdvancements().getOrStartProgress(adv);
         var completed=new HashSet<String>();
         progress.getCompletedCriteria().forEach(completed::add);
-        var pending=remaining(adv.getRequirements(),completed);
-        int n=adv.getRequirements().length;
-        if(n>1)line.append(" "+(n-pending.size())+"/"+n);
-        if(pending.isEmpty())return line;
-        // One concrete next step. The order does not constrain advancement completion.
-        for(var group:pending) {
-            if(group.size()!=1)continue;
-            var criterion=adv.getCriteria().get(group.get(0));
-            if(criterion==null || criterion.getTrigger()==null)continue;
-            List<List<Catalog.Bundle>> needed;
-            try {needed=items(criterion.serializeToJson().getAsJsonObject());}
-            catch(RuntimeException custom){continue;}
-            if(needed.isEmpty())continue;
-            line.append(needed.size()>1?" · 同时持有 ":" · 取得 ");
+        return new Route(id,adv.getRequirements().length,remaining(adv.getRequirements(),completed));
+    }
+    static Route preferred(List<List<Route>> groups) {
+        Route best=null;
+        for(var group:groups){
+            if(group.stream().anyMatch(Route::finished))continue;
+            for(var route:group)if(route.aheadOf(best))best=route;
+        }
+        return best;
+    }
+    static List<List<Route>> routes(ServerPlayer player,Catalog.Node node) {
+        return node.requirements().stream().map(group->group.stream().map(id->route(player,id)).toList()).toList();
+    }
+    static MutableComponent describe(ServerPlayer player,Route route,boolean full) {
+        var adv=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(route.id()));
+        if(adv==null || route.total()==0)return Component.literal("进度未加载 · "+route.id());
+        if(adv.getDisplay()==null)return Component.literal(route.id());
+        var line=Component.empty().append(adv.getDisplay().getTitle());
+        if(route.finished())return line.append(" · 已达成");
+        if(route.total()>1)line.append(" "+route.achieved()+"/"+route.total());
+        // Each separate inventory trigger can be earned at a different time.
+        // Only predicates inside the same trigger require simultaneous possession.
+        int special=0;
+        for(var group:route.pending()) {
+            var criterion=group.size()==1?adv.getCriteria().get(group.get(0)):null;
+            List<List<Catalog.Bundle>> needed=List.of();
+            if(criterion!=null && criterion.getTrigger()!=null) {
+                try {needed=items(criterion.serializeToJson().getAsJsonObject());}
+                catch(RuntimeException custom){ /* show the author's text below */ }
+            }
+            if(needed.isEmpty()) { special++; continue; }
+            line.append(full?"\n    ":" · ").append(needed.size()>1?"同时持有 ":"取得 ");
             for(int i=0;i<needed.size();i++){
                 if(i>0)line.append(" 和 ");
                 var alternatives=needed.get(i);
+                boolean bracket=needed.size()>1 && alternatives.size()>1;
+                if(bracket)line.append("（");
                 for(int j=0;j<alternatives.size();j++){
                     if(j>0)line.append(" 或 ");
                     line.append(Exchange.offerLabel(alternatives.get(j)));
                 }
+                if(bracket)line.append("）");
             }
-            return line;
+            if(!full)return line;
         }
-        return line.append(" · ").append(adv.getDisplay().getDescription());
+        if(special>0) {
+            line.append(full?"\n    ":" · ");
+            if(route.total()>1)line.append("另有 "+special+" 项特殊条件，详见进度 · ");
+            line.append(adv.getDisplay().getDescription());
+        }
+        return line;
     }
 }

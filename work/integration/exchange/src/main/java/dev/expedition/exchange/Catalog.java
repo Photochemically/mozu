@@ -18,7 +18,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
     }
     static Stage stage(Predicate<String> completed) {
         String base="expedition:progression/";
-        if (completed.test(base+"late_tech") || completed.test(base+"resonance")) return Stage.LATE;
+        if (completed.test(base+"late_tech") || completed.test(base+"resonance") || completed.test(base+"mysticism")) return Stage.LATE;
         if (completed.test(base+"mid_processing")) return Stage.MID;
         if (completed.test(base+"early_crafting") || completed.test(base+"early_expedition")) return Stage.EARLY;
         return Stage.START;
@@ -141,12 +141,13 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         Catalog current=EMPTY;
         Maintenance service=Maintenance.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
                 require(data!=null,"Unreadable exchange resource");
                 if (name.equals("careers")) current=read(data,null);
+                else if (name.equals("routes")) current=current.withRoutes(data);
                 else if (name.equals("barter")) {
                     require(Collections.disjoint(bad,List.of("careers","demand","refit")),"Cannot verify barter");
                     current=current.withBarter(data);
@@ -167,6 +168,41 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
             }
         }
         return new Load(current,List.copyOf(bad),service);
+    }
+
+    // Expand only the named OR groups. An old pack has no routes file, so its choices stay
+    // exactly as supplied. Never fall back to a group index in a customized pack.
+    Catalog withRoutes(JsonElement data) {
+        var root=data.getAsJsonObject();
+        fields(root,"schema","works","master");
+        integer(root,"schema",1);
+        var anchors=Map.of("works","assembly","master","resonance");
+        var existing=new HashSet<String>();
+        for(var node:nodes)node.requirements.forEach(existing::addAll);
+        var expanded=new ArrayList<Node>();
+        int added=0;
+        for(var node:nodes) {
+            if(!anchors.containsKey(node.id)) { expanded.add(node); continue; }
+            String anchor="expedition:progression/"+anchors.get(node.id);
+            String route=root.getAsJsonPrimitive(node.id).getAsString();
+            require(route.equals("expedition:progression/"+(node.id.equals("works")?"arcana":"mysticism"))
+                    && existing.add(route),"Unexpected or duplicate progression route");
+            var groups=new ArrayList<List<String>>();
+            boolean found=false;
+            for(var group:node.requirements) {
+                if(!group.contains(anchor)) { groups.add(group); continue; }
+                require(!found,"Ambiguous route group");
+                var options=new ArrayList<>(group);
+                options.add(route);
+                groups.add(List.copyOf(options));
+                found=true;
+            }
+            require(found,"Missing route group");
+            added++;
+            expanded.add(new Node(node.id,node.title,List.copyOf(groups),node.gear,node.materials));
+        }
+        require(added==anchors.size(),"Missing reward node");
+        return new Catalog(orders,List.copyOf(expanded),demand);
     }
 
     // Check the optional extension after the original catalogs. Do not regenerate a resident's

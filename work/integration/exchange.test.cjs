@@ -106,7 +106,7 @@ test('orders spend two inputs and cannot feed a new order or mint any direct IE 
   assert.deepEqual(orders[14].input,{item:v+'copper_block',count:1});
   assert(!orders.some(x=>x.result.item.includes('precision_mechanism')));
 });
-test('all decision paths resolve with only the two alternative late paths sharing one reward item',()=>{
+test('all decision paths resolve with only resonance overlapping its own shared reward',()=>{
   const ids=new Set(), overlap=[];
   for(const n of nodes){
     assert(!ids.has(n.id)); ids.add(n.id);
@@ -128,6 +128,8 @@ test('all decision paths resolve with only the two alternative late paths sharin
 });
 test('new inventory milestones retain cumulative criteria, both language keys and no automatic payout',()=>{
   for(const [id,rows] of Object.entries({
+    arcana:[['dimdoors:rift_pearl'],['apotheosis:gem_cutting_table','apotheosis:salvaging_table']],
+    mysticism:[['apotheosis:sigil_of_socketing'],['apotheosis:sigil_of_enhancement','apotheosis:reforging_table'],['kubejs:expedition_astral_fiber','enigmaticlegacy:enchanter_pearl']],
     assembly:[[c+'electron_tube'],[ie+'component_iron',ie+'component_steel']],
     resonance:[['kubejs:expedition_steelwoven_fiber'],[c+'sturdy_sheet'],['silentgear:crimson_steel_ingot','silentgear:azure_electrum_ingot']]
   })){
@@ -140,6 +142,68 @@ test('new inventory milestones retain cumulative criteria, both language keys an
       for(const key of ['title','description'])assert(lang[a.display[key].translate]);
     }
   }
+});
+test('the optional routes extend only two named alternatives and keep the entire 0.16 data set',()=>{
+  const prior=require('../../outputs/联动试用版-v0.16.0/文件清单.json').files;
+  const paths=new Set(prior.map(row=>row.path));
+  const extras=[tree+'arcana',tree+'mysticism','expedition_exchange/routes'];
+  assert.deepEqual([...build.files.keys()].filter(k=>!paths.has(k)).sort(),
+    extras.map(k=>'kubejs/data/expedition/'+k+'.json').sort());
+  for(const row of prior){
+    assert(build.files.has(row.path),row.path);
+    if(row.path.includes('/data/') || row.path.endsWith('.png'))
+      assert.equal(createHash('sha256').update(build.files.get(row.path).content).digest('hex'),row.sha256,row.path);
+  }
+  const routes=get('expedition_exchange/routes');
+  assert.deepEqual(routes,{schema:1,works:'expedition:progression/arcana',master:'expedition:progression/mysticism'});
+  for(const [id,parent,node,anchor] of [['arcana','root','works','assembly'],['mysticism','arcana','master','resonance']]){
+    const a=get(tree+id);
+    assert.equal(a.parent,'expedition:progression/'+parent);
+    assert(get(tree+parent).display);
+    const n=nodes.find(n=>n.id===node);
+    assert.equal(n.requirements.filter(group=>group.includes('expedition:progression/'+anchor)).length,1);
+    const items=Object.values(a.criteria).flatMap(c=>c.conditions.items.flatMap(p=>p.items));
+    assert(items.includes(a.display.icon.item));
+    assert(!items.some(k=>[n.gear.item,n.materials.item].includes(k)));
+    assert(!items.some(k=>/^(create|immersiveengineering):/.test(k)));
+  }
+  for(const id of ['gem_cutting_table','salvaging_table','reforging_table']){
+    const note=build.jeiInfo.get('apotheosis:'+id);
+    assert.equal(note.module,'milestone_choices');
+    assert(note.lines.join(' ').includes('/mozu rewards '+(id==='reforging_table'?'master':'works')));
+  }
+});
+test('arcane paths have original acquisition routes with stated module conditions and endgame costs',()=>{
+  const originals=require('./economy.cjs').sources();
+  const read=(mod,name)=>originals.read('data/'+mod+'/recipes/'+name+'.json');
+  const pearl=read('dimdoors','tesselating/rift_pearl');
+  assert.equal(pearl.type,'dimdoors:shaped_tesselating');
+  assert.equal(pearl.result.item,'dimdoors:rift_pearl');
+  assert.deepEqual(pearl.key,{O:{item:'minecraft:ender_pearl'},X:{item:'dimdoors:stable_fabric'}});
+  const inputs={gem_cutting_table:{G:{item:'apotheosis:gem_dust'}},salvaging_table:{G:{item:'apotheosis:gem_dust'}},
+    sigil_of_socketing:{D:{item:'minecraft:dragon_breath'}},
+    sigil_of_enhancement:{P:{item:'apotheosis:mythic_material'}},
+    reforging_table:{N:{tag:'forge:ingots/netherite'},G:{item:'apotheosis:epic_material'},E:{item:'apotheosis:simple_reforging_table'}}};
+  for(const [name,keys] of Object.entries(inputs)){
+    const r=read('apotheosis',name);
+    assert.equal(r.type,'minecraft:crafting_shaped');
+    assert.deepEqual(r.conditions,[{type:'apotheosis:module',module:'adventure'}]);
+    assert.equal(r.result.item,'apotheosis:'+name);
+    for(const [letter,input] of Object.entries(keys)){
+      assert.deepEqual(r.key[letter],input);
+      assert(r.pattern.join('').includes(letter));
+    }
+  }
+  const relic=read('enigmaticlegacy','enchanter_pearl');
+  assert.equal(relic.type,'minecraft:crafting_shaped');
+  assert.deepEqual(relic.conditions,[{type:'enigmaticlegacy:is_enabled',item:'enigmaticlegacy:enchanter_pearl'}]);
+  assert.equal(relic.result.item,'enigmaticlegacy:enchanter_pearl');
+  assert.equal(relic.key.E.item,'enigmaticlegacy:evil_essence');
+  const fiber=build.recipes.astral_fiber_weaving;
+  assert.equal(fiber.type,'dimdoors:shaped_tesselating');
+  assert.deepEqual(fiber.pattern,['SAS']);
+  assert.deepEqual(fiber.key,{S:{item:'dimdoors:stable_fabric'},A:{item:'enigmaticlegacy:astral_dust'}});
+  assert.equal(fiber.result.item,'kubejs:expedition_astral_fiber');
 });
 test('mechanical crafter sits exactly between IE hand and blueprint costs',()=>{
   for(const name of ['iron','steel']){

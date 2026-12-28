@@ -14,7 +14,7 @@ class ClaimsTest {
     static final class Bag implements Claims.Inventory<Integer> {
         final Integer[] values;
         int writes;
-        int failOn;
+        int failOn, rejectOn;
         Bag(Integer... values){ this.values=values; }
         public int size(){ return values.length; }
         public Integer get(int i){ return values[i]; }
@@ -22,6 +22,7 @@ class ClaimsTest {
         public int capacity(Integer value){ return value<0?0:64-value; }
         public Integer fill(Integer before,int added){ return before+added; }
         public void set(int i,Integer value){
+            if(writes+1==rejectOn) { writes++; return; }
             values[i]=value;
             if (++writes==failOn) throw new IllegalStateException("simulated adapter interruption");
         }
@@ -30,6 +31,59 @@ class ClaimsTest {
         var bytes=new ByteArrayOutputStream();
         NbtIo.writeCompressed(data,bytes);
         return NbtIo.readCompressed(new ByteArrayInputStream(bytes.toByteArray()));
+    }
+    @Test void firstInterruptedPayoutPersistsUncertaintyAndDoesNotBlockOtherNodes() throws Exception {
+        var root=new CompoundTag();
+        var bag=new Bag(63,0);
+        bag.failOn=2;
+        bag.rejectOn=3; // Second write throws after mutation. Its undo silently fails.
+        var works=node("works");
+        var error=assertThrows(IllegalStateException.class,()->Claims.deliverTo(root,"player",works,"materials",k->true,bag));
+        assertEquals(1,error.getSuppressed().length);
+        assertEquals(4,bag.writes);
+        assertArrayEquals(new Integer[]{63,3},bag.values);
+        var saved=roundTrip(root);
+        assertEquals("pending_materials",saved.getCompound("player").getCompound(Claims.KEY).getString("works"));
+        assertEquals(INVALID,Claims.deliverTo(saved,"player",works,"gear",k->true,bag));
+        assertEquals(PAID,Claims.deliverTo(saved,"player",node("field"),"gear",k->true,new Bag(0)));
+        assertEquals(INVALID,Claims.status(saved.getCompound("player"),works,k->true));
+    }
+    @Test void fullLockedRejectedAndCleanlyRolledBackFirstWriteLeaveNoRecord() throws Exception {
+        var root=new CompoundTag();
+        var works=node("works");
+        root.putString("other","preserved");
+        assertEquals(LOCKED,Claims.deliverTo(root,"player",works,"materials",k->false,new Bag(0)));
+        assertEquals(FULL,Claims.deliverTo(root,"player",works,"materials",k->true,new Bag(62)));
+        var bag=new Bag(63,0);
+        bag.rejectOn=2;
+        assertThrows(IllegalStateException.class,()->Claims.deliverTo(root,"player",works,"materials",k->true,bag));
+        assertArrayEquals(new Integer[]{63,0},bag.values);
+        assertFalse(root.contains("player"));
+        root.putString("player","malformed");
+        assertEquals(INVALID,Claims.deliverTo(root,"player",works,"materials",k->true,bag));
+        assertEquals("malformed",root.getString("player"));
+        root.remove("player");
+        assertEquals(PAID,Claims.deliverTo(root,"player",works,"materials",k->true,bag));
+        assertEquals("preserved",root.getString("other"));
+    }
+    @Test void everyLateRouteSharesOneClaimPerPlayerAcrossSaveAndAlternativeRoutes() throws Exception {
+        var master=node("master");
+        var a=new CompoundTag();
+        var b=new CompoundTag();
+        var first=new Bag(0);
+        var second=new Bag(0);
+        assertEquals(PAID,Claims.deliverTo(a,"player",master,"materials",k->k.endsWith("/mysticism"),first));
+        assertEquals(PAID,Claims.deliverTo(b,"player",master,"gear",k->k.endsWith("/late_tech"),second));
+        a=roundTrip(a);
+        b=roundTrip(b);
+        for(String key:new String[]{"late_tech","resonance","mysticism"}) {
+            assertEquals(CLAIMED,Claims.deliverTo(a,"player",master,"gear",k->k.endsWith("/"+key),first));
+            assertEquals(CLAIMED,Claims.deliverTo(b,"player",master,"materials",k->k.endsWith("/"+key),second));
+        }
+        assertEquals(1,first.writes);
+        assertEquals(1,second.writes);
+        assertEquals("materials",a.getCompound("player").getCompound(Claims.KEY).getString("master"));
+        assertEquals("gear",b.getCompound("player").getCompound(Claims.KEY).getString("master"));
     }
     @Test void fullBagNeverDebitsOrPartiallySpillsThenCanChooseEither() throws Exception {
         var data=new CompoundTag();

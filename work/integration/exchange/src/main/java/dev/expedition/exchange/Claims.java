@@ -27,8 +27,27 @@ final class Claims {
         }
         return node.unlocked(completed) ? Status.READY : Status.LOCKED;
     }
+    // The first getCompound() on a new player returns a detached compound. Attach it before
+    // writing any stacks, so an interrupted rollback cannot leave a second payable reward.
+    static <T> Status deliverTo(CompoundTag root,String key,Catalog.Node node,String option,
+                                Predicate<String> completed,Inventory<T> slots) {
+        if (root.contains(key) && !root.contains(key,Tag.TAG_COMPOUND)) return Status.INVALID;
+        boolean fresh=!root.contains(key);
+        var persisted=root.getCompound(key);
+        try {
+            return deliver(persisted,node,option,completed,slots,()->{
+                if(fresh)root.put(key,persisted);
+            });
+        } finally {
+            if(fresh && persisted.isEmpty() && root.get(key)==persisted)root.remove(key);
+        }
+    }
     static <T> Status deliver(CompoundTag persisted, Catalog.Node node, String option,
                               Predicate<String> completed, Inventory<T> slots) {
+        return deliver(persisted,node,option,completed,slots,()->{});
+    }
+    private static <T> Status deliver(CompoundTag persisted, Catalog.Node node, String option,
+                                      Predicate<String> completed, Inventory<T> slots, Runnable attach) {
         var state = status(persisted,node,completed);
         if (state != Status.READY) return state;
         int remaining = node.reward(option).count();
@@ -47,22 +66,36 @@ final class Claims {
         if (remaining != 0) return Status.FULL;
         var records = persisted.getCompound(KEY);
         boolean hadLedger = persisted.contains(KEY);
-        records.putString(node.id(),option);
+        records.putString(node.id(),"pending_"+option);
         persisted.put(KEY,records);
+        attach.run();
         int writes = 0;
         try {
             for (var change : plan) {
                 writes++;
                 slots.set(change.slot(),change.after());
+                if(!Objects.equals(change.after(),slots.get(change.slot())))
+                    throw new IllegalStateException("Reward slot rejected the write");
             }
+            records.putString(node.id(),option);
         } catch (RuntimeException failure) {
-            // If restoration itself fails, retain the mark to prevent repeat grants.
+            // Attempt every touched slot, including one that threw after mutating.
+            boolean restored=true;
             while (writes>0) {
                 var change=plan.get(--writes);
-                slots.set(change.slot(),change.before());
+                try {
+                    slots.set(change.slot(),change.before());
+                    if(!Objects.equals(change.before(),slots.get(change.slot())))
+                        throw new IllegalStateException("Reward slot rejected rollback");
+                } catch(RuntimeException rollback) {
+                    restored=false;
+                    if(rollback!=failure) failure.addSuppressed(rollback);
+                }
             }
-            records.remove(node.id());
-            if (!hadLedger) persisted.remove(KEY);
+            if(restored) {
+                records.remove(node.id());
+                if(!hadLedger && records.isEmpty())persisted.remove(KEY);
+            }
             throw failure;
         }
         return Status.PAID;

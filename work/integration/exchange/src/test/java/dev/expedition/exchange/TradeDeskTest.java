@@ -111,17 +111,34 @@ class TradeDeskTest {
     }
 
     @Test void alternativesAndSimultaneousStagesKeepTheirActualGrouping() throws Exception {
-        var current=full();
+        var current=full().withRoutes(CatalogTest.routes());
         var node=current.nodes().stream().filter(n->n.id().equals("master")).findFirst().orElseThrow();
         assertTrue(Trail.missing(node.requirements(),id->id.endsWith("/resonance")).isEmpty());
         var work=current.nodes().stream().filter(n->n.id().equals("works")).findFirst().orElseThrow();
-        assertEquals(List.of(List.of("expedition:progression/assembly")),
+        assertEquals(List.of(List.of("expedition:progression/assembly","expedition:progression/arcana")),
                 Trail.missing(work.requirements(),id->id.endsWith("/mid_processing")));
         var required=new String[][]{{"a","b"},{"c"}};
         assertEquals(List.of(List.of("c")),Trail.remaining(required,Set.of("b")));
         assertTrue(Trail.remaining(required,Set.of("c","a")).isEmpty());
     }
 
+    private static Trail.Route path(String id,int total,int hits) {
+        return new Trail.Route(id,total,java.util.Collections.nCopies(total-hits,List.of("pending")));
+    }
+    @Test void suggestionsPreferPartialRoutesAndNeverAskForAnAlreadySatisfiedBranch() {
+        var base=path("base",1,0);
+        var industry=path("industry",5,3);
+        var mystic=path("mystic",3,2);
+        var missing=path("unavailable",0,0);
+        assertFalse(missing.finished());
+        assertEquals(mystic,Trail.preferred(List.of(List.of(missing,industry,mystic))));
+        assertEquals(base,Trail.preferred(List.of(List.of(base),List.of(mystic,path("other",1,1)))));
+        assertNull(Trail.preferred(List.of(List.of(missing,path("done",3,3)))));
+        assertEquals(base,Trail.preferred(List.of(List.of(missing,base))));
+        assertEquals(base,Trail.preferred(List.of(List.of(base,path("long",5,0)))));
+        assertEquals(mystic,Trail.preferred(List.of(List.of(path("long",6,4),mystic))));
+        assertEquals(missing,Trail.preferred(List.of(List.of(missing))));
+    }
     @Test void liveCriteriaUseActualCountsAndItemAlternatives() throws Exception {
         var resources=JsonParser.parseString(Files.readString(Path.of(System.getProperty("modulesDir"),"progression.json")))
                 .getAsJsonObject().getAsJsonObject("resources");

@@ -79,7 +79,8 @@ public final class Exchange {
 
     @SubscribeEvent public static void register(RegisterCommandsEvent event) {
         var node=argument("node",StringArgumentType.word())
-            .suggests((c,b)-> SharedSuggestionProvider.suggest(catalog().nodes().stream().map(Catalog.Node::id),b));
+            .suggests((c,b)-> SharedSuggestionProvider.suggest(catalog().nodes().stream().map(Catalog.Node::id),b))
+            .executes(c->details(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"node")));
         for (String variant : new String[]{"gear","materials"}) {
             node.then(literal(variant).then(literal("confirm").executes(c->
                 claim(c.getSource(),StringArgumentType.getString(c,"node"),variant))));
@@ -186,12 +187,16 @@ public final class Exchange {
         var header=Component.literal("远征 · "+Catalog.stage(key->done(player,key)).title).withStyle(ChatFormatting.GOLD);
         int ready=0,claimed=0,invalid=0;
         Catalog.Node next=null,choice=null;
+        Trail.Route suggestion=null;
         for(var n:active.nodes()){
             switch(status(player,n)){
                 case READY -> {ready++; if(choice==null)choice=n;}
                 case CLAIMED -> claimed++;
                 case INVALID -> invalid++;
-                case LOCKED -> { if(next==null)next=n; }
+                case LOCKED -> {
+                    var route=Trail.preferred(Trail.routes(player,n));
+                    if(route!=null && route.aheadOf(suggestion)) { next=n; suggestion=route; }
+                }
                 default -> { }
             }
         }
@@ -205,20 +210,8 @@ public final class Exchange {
             player.sendSystemMessage(Component.literal(choice.title()+" · 点击后回车确认 ")
                 .append(button(choice,"gear",true)).append(" ").append(button(choice,"materials",true)));
         } else if(next!=null) {
-            var outstanding=Trail.missing(next.requirements(),key->done(player,key));
-            if(!outstanding.isEmpty()) {
-                var choices=outstanding.get(0);
-                if(choices.size()==1) player.sendSystemMessage(Component.literal("可先试试  ").append(Trail.next(player,choices.get(0))));
-                else {
-                    var either=Component.literal("任选一条  ");
-                    for(int i=0;i<choices.size();i++){
-                        if(i>0)either.append(" 或 ");
-                        var adv=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(choices.get(i)));
-                        either.append(adv==null||adv.getDisplay()==null?Component.literal("进度未加载"):adv.getDisplay().getTitle());
-                    }
-                    player.sendSystemMessage(either);
-                }
-            }
+            player.sendSystemMessage(Component.literal("可先试试  ").append(Trail.describe(player,suggestion,false))
+                .append(action("条件","rewards "+next.id())));
         }
         var links=Component.empty();
         if(!active.professions().isEmpty())links.append(action("查背包","orders bag")).append(action("查主手","orders hand"));
@@ -249,6 +242,36 @@ public final class Exchange {
         return text.withStyle(s->s.withColor(ChatFormatting.AQUA).withClickEvent(
             new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,PATH+node.id()+" "+option+" confirm")));
     }
+    private static int details(ServerPlayer player,String id) {
+        var node=catalog().nodes().stream().filter(n->n.id().equals(id)).findFirst().orElse(null);
+        if(node==null)return fail(player,"该节点未启用。");
+        var state=status(player,node);
+        var groups=Trail.routes(player,node);
+        var header=Component.literal(node.title()+" · "+switch(state) {
+            case INVALID -> "记录异常，已暂停";
+            case CLAIMED -> "已经领取";
+            case READY -> "可以领取";
+            default -> groups.size()>1?"每组都要完成，顺序不限":"尚未完成";
+        }).withStyle(ChatFormatting.GOLD);
+        player.sendSystemMessage(header.append(action("全部奖励","rewards")));
+        for(int i=0;i<groups.size();i++){
+            var group=groups.get(i);
+            if(group.size()>1 || groups.size()>1) {
+                String prefix=groups.size()>1?"第 "+(i+1)+" 组 · ":"";
+                player.sendSystemMessage(Component.literal(prefix+(group.size()>1?"任选一条":"必需"))
+                    .withStyle(ChatFormatting.GRAY));
+            }
+            for(var route:group) {
+                var line=Trail.describe(player,route,true);
+                if(route.finished())line.withStyle(ChatFormatting.GREEN);
+                player.sendSystemMessage(line);
+            }
+        }
+        if(state==Claims.Status.READY)
+            player.sendSystemMessage(button(node,"gear",true).append(" ").append(button(node,"materials",true)));
+        return 1;
+    }
+
     private static int list(ServerPlayer player) {
         if (catalog().nodes().isEmpty()) return fail(player,"当前没有启用节点奖励。");
         player.sendSystemMessage(Component.literal("远征 · "+Catalog.stage(key->done(player,key)).title+" · 每行限领一次。点击选项后按回车确认。")
@@ -273,10 +296,12 @@ public final class Exchange {
                 boolean ready=status==Claims.Status.READY;
                 line.append(ready?"可选 ":"未达成 ").append(button(node,"gear",ready)).append(" ")
                     .append(button(node,"materials",ready));
-                if (!ready) for (var group : Trail.missing(node.requirements(),key->done(player,key))) {
-                    for(int i=0;i<group.size();i++)line.append(i==0?"\n  还需 ":"\n  或 ").append(Trail.next(player,group.get(i)));
+                if (!ready) {
+                    var prompt=Trail.preferred(Trail.routes(player,node));
+                    if(prompt!=null)line.append("\n  建议 ").append(Trail.describe(player,prompt,false));
                 }
             }
+            line.append(action("条件","rewards "+node.id()));
             player.sendSystemMessage(line);
         }
         return 1;
@@ -293,12 +318,10 @@ public final class Exchange {
             return fail(player,"请以本人身份关闭容器后重试。");
         var node=catalog().nodes().stream().filter(n->n.id().equals(id)).findFirst().orElse(null);
         if (node==null) return fail(player,"该节点未启用。");
-        var ledger=ledger(player);
-        if (ledger==null) return fail(player,"个人记录异常，未发放。");
         ItemStack payout=stack(node.reward(option));
         if (payout.isEmpty()) return fail(player,"物品缺失或数量异常，未发放。");
         var inventory=player.getInventory();
-        var result=Claims.deliver(ledger,node,option,key->done(player,key),new Claims.Inventory<ItemStack>() {
+        var slots=new Claims.Inventory<ItemStack>() {
             public int size() { return Math.min(36,inventory.items.size()); }
             public ItemStack get(int i) { return inventory.items.get(i); }
             public boolean empty(ItemStack slot) { return slot.isEmpty(); }
@@ -310,15 +333,23 @@ public final class Exchange {
                 return (before.isEmpty()?payout:before).copyWithCount(before.getCount()+n);
             }
             public void set(int i,ItemStack stack) { inventory.items.set(i,stack); }
-        });
+        };
+        Claims.Status result;
+        try {
+            result=Claims.deliverTo(player.getPersistentData(),PERSISTED,node,option,key->done(player,key),slots);
+        } catch(RuntimeException failure) {
+            LogUtils.getLogger().error("Expedition reward transaction failed for node {}",node.id(),failure);
+            inventory.setChanged();
+            player.inventoryMenu.broadcastChanges();
+            return fail(player,status(player,node)==Claims.Status.INVALID
+                ?"背包恢复异常，该节点已暂停，请联系管理员核对。":"写入背包失败，已取消发放。");
+        }
         if (result!=Claims.Status.PAID) return fail(player,switch (result) {
             case CLAIMED -> "这个节点已经领取过了。";
             case FULL -> "背包空间不足。没有扣除奖励，整理后可重试。";
             case LOCKED -> "个人进度尚未满足。";
             default -> "领奖记录异常，未发放。";
         });
-        // The inventory and the persisted mark are serialized in the same player file.
-        player.getPersistentData().put(PERSISTED,ledger);
         inventory.setChanged();
         player.inventoryMenu.broadcastChanges();
         player.sendSystemMessage(Component.literal("已领取 "+node.title()+" · ").append(payout.getHoverName())

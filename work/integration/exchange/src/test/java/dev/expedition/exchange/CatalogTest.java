@@ -15,8 +15,9 @@ class CatalogTest {
     }
     static JsonObject trades() throws IOException { return read("career_orders","careers"); }
     static JsonObject choices() throws IOException { return read("milestone_choices","choices"); }
+    static JsonObject routes() throws IOException { return read("milestone_choices","routes"); }
     static Catalog.Node node(String name) throws IOException {
-        return Catalog.read(null,choices()).nodes().stream().filter(n->n.id().equals(name)).findFirst().orElseThrow();
+        return Catalog.read(null,choices()).withRoutes(routes()).nodes().stream().filter(n->n.id().equals(name)).findFirst().orElseThrow();
     }
 
     @Test void absentModulesDoNotLeakAcrossWorlds() throws Exception {
@@ -98,27 +99,65 @@ class CatalogTest {
 
     @Test void stageUsesAchievementsEvenWithoutEarlierClaims() {
         assertEquals(Catalog.Stage.START,Catalog.stage(id->false));
+        assertEquals(Catalog.Stage.START,Catalog.stage(id->id.endsWith("arcana")));
         assertEquals(Catalog.Stage.START,Catalog.stage(id->id.endsWith("assembly")));
         assertEquals(Catalog.Stage.EARLY,Catalog.stage(id->id.endsWith("early_expedition")));
         assertEquals(Catalog.Stage.EARLY,Catalog.stage(id->id.endsWith("early_crafting")));
         assertEquals(Catalog.Stage.MID,Catalog.stage(id->id.endsWith("mid_processing")));
         assertEquals(Catalog.Stage.LATE,Catalog.stage(id->id.endsWith("resonance")));
+        assertEquals(Catalog.Stage.LATE,Catalog.stage(id->id.endsWith("mysticism")));
         assertEquals(Catalog.Stage.LATE,Catalog.stage(id->id.endsWith("late_tech")));
         assertEquals(Catalog.Stage.LATE,Catalog.stage(id->true));
     }
 
+    @Test void routeExtensionIsAtomicAndRetainsLegacyConditionsAndPayouts() throws Exception {
+        var docs=new HashMap<String,JsonElement>();
+        docs.put("choices",choices());
+        var old=Catalog.load(docs::get,docs::containsKey,(n,e)->fail(e)).catalog();
+        assertFalse(old.nodes().get(3).unlocked(id->id.endsWith("/mysticism")));
+        docs.put("routes",routes());
+        var expanded=Catalog.load(docs::get,docs::containsKey,(n,e)->fail(e)).catalog();
+        assertTrue(expanded.nodes().get(3).unlocked(id->id.endsWith("/mysticism")));
+        for(var previous:old.nodes()) {
+            var next=expanded.nodes().stream().filter(n->n.id().equals(previous.id())).findFirst().orElseThrow();
+            assertEquals(previous.gear(),next.gear());
+            assertEquals(previous.materials(),next.materials());
+            assertEquals(previous.requirements().size(),next.requirements().size());
+        }
+        for(String invalid:List.of("root","early_crafting","arcana","resonance","unknown")) {
+            var bad=routes();
+            bad.addProperty("master","expedition:progression/"+invalid);
+            docs.put("routes",bad);
+            var result=Catalog.load(docs::get,docs::containsKey,(n,e)->{});
+            assertEquals(List.of("routes"),result.invalid());
+            assertEquals(old,result.catalog());
+        }
+        assertThrows(IllegalArgumentException.class,()->Catalog.EMPTY.withRoutes(routes()));
+        assertThrows(IllegalArgumentException.class,()->expanded.withRoutes(routes()));
+    }
+    @Test void routeExtensionUsesNamedGroupsEvenWhenPlayersReorderTheirData() throws Exception {
+        var original=choices();
+        var groups=original.getAsJsonArray("nodes").get(2).getAsJsonObject().getAsJsonArray("requirements");
+        groups.add(groups.remove(0));
+        var updated=Catalog.read(null,original).withRoutes(routes()).nodes().get(2);
+        assertFalse(updated.unlocked(id->id.endsWith("/assembly") || id.endsWith("/arcana")));
+        assertTrue(updated.unlocked(id->id.endsWith("/mid_processing") || id.endsWith("/arcana")));
+        groups.add(groups.get(0).deepCopy());
+        assertThrows(IllegalArgumentException.class,()->Catalog.read(null,original).withRoutes(routes()));
+    }
+
     @Test void everyCombinationMatchesTheIndependentNodeSpecification() throws Exception {
-        var keys=List.of("early_crafting","early_expedition","mid_processing","assembly","late_tech","resonance");
-        var all=Catalog.read(null,choices()).nodes();
-        for (int mask=0;mask<64;mask++) {
+        var keys=List.of("early_crafting","early_expedition","mid_processing","assembly","late_tech","resonance","arcana","mysticism");
+        var all=Catalog.read(null,choices()).withRoutes(routes()).nodes();
+        for (int mask=0;mask<(1<<keys.size());mask++) {
             var completed=new HashSet<String>();
             for (int i=0;i<keys.size();i++) if ((mask&(1<<i))!=0) completed.add("expedition:progression/"+keys.get(i));
             var result=new HashSet<String>();
             for(var node:all)if(node.unlocked(completed::contains))result.add(node.id());
             assertEquals((mask&1)!=0,result.contains("craft"));
             assertEquals((mask&2)!=0,result.contains("field"));
-            assertEquals((mask&12)==12,result.contains("works"));
-            assertEquals((mask&48)!=0,result.contains("master"));
+            assertEquals((mask&4)!=0 && (mask&72)!=0,result.contains("works"));
+            assertEquals((mask&176)!=0,result.contains("master"));
         }
     }
 }

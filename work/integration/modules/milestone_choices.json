@@ -5,7 +5,10 @@
     "create",
     "immersiveengineering",
     "silentgear",
-    "expedition_exchange"
+    "expedition_exchange",
+    "dimdoors",
+    "apotheosis",
+    "enigmaticlegacy"
   ],
   "dependsOn": [
     "progression",
@@ -207,6 +210,131 @@
           }
         }
       ]
+    },
+    "kubejs/data/expedition/advancements/progression/arcana.json": {
+      "parent": "expedition:progression/root",
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.arcana.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.arcana.desc"
+        },
+        "icon": {
+          "item": "dimdoors:rift_pearl"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "pearl": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "dimdoors:rift_pearl"
+                ]
+              }
+            ]
+          }
+        },
+        "table": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "apotheosis:gem_cutting_table",
+                  "apotheosis:salvaging_table"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "requirements": [
+        [
+          "pearl"
+        ],
+        [
+          "table"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/progression/mysticism.json": {
+      "parent": "expedition:progression/arcana",
+      "display": {
+        "title": {
+          "translate": "advancement.expedition.progression.mysticism.title"
+        },
+        "description": {
+          "translate": "advancement.expedition.progression.mysticism.desc"
+        },
+        "icon": {
+          "item": "apotheosis:sigil_of_socketing"
+        },
+        "frame": "challenge",
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "socket": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "apotheosis:sigil_of_socketing"
+                ]
+              }
+            ]
+          }
+        },
+        "refine": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "apotheosis:sigil_of_enhancement",
+                  "apotheosis:reforging_table"
+                ]
+              }
+            ]
+          }
+        },
+        "focus": {
+          "trigger": "minecraft:inventory_changed",
+          "conditions": {
+            "items": [
+              {
+                "items": [
+                  "kubejs:expedition_astral_fiber",
+                  "enigmaticlegacy:enchanter_pearl"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "requirements": [
+        [
+          "socket"
+        ],
+        [
+          "refine"
+        ],
+        [
+          "focus"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/expedition_exchange/routes.json": {
+      "schema": 1,
+      "works": "expedition:progression/arcana",
+      "master": "expedition:progression/mysticism"
     }
   },
   "lang": {
@@ -214,18 +342,40 @@
       "advancement.expedition.progression.assembly.title": "机电合流",
       "advancement.expedition.progression.assembly.desc": "分别取得机械动力电子管及沉浸工程铁或钢制机械零件",
       "advancement.expedition.progression.resonance.title": "星线与合金",
-      "advancement.expedition.progression.resonance.desc": "分别取得钢织星线、坚固板和深红钢锭或蔚蓝琥珀金锭"
+      "advancement.expedition.progression.resonance.desc": "分别取得钢织星线、坚固板和深红钢锭或蔚蓝琥珀金锭",
+      "advancement.expedition.progression.arcana.title": "秘艺入门",
+      "advancement.expedition.progression.arcana.desc": "取得裂隙珍珠，再任选宝石切割台或回收台，顺序不限",
+      "advancement.expedition.progression.mysticism.title": "符石与秘宝",
+      "advancement.expedition.progression.mysticism.desc": "取得镶孔符石、强化符石或重铸台二选一、星纤维或附魔师的珍珠二选一"
     },
     "en_us": {
       "advancement.expedition.progression.assembly.title": "Workshop junction",
       "advancement.expedition.progression.assembly.desc": "Obtain a Create electron tube and an iron or steel IE mechanical component",
       "advancement.expedition.progression.resonance.title": "Stellar workshop",
-      "advancement.expedition.progression.resonance.desc": "Obtain steelwoven fiber, a sturdy sheet and either a crimson steel or azure electrum ingot"
+      "advancement.expedition.progression.resonance.desc": "Obtain steelwoven fiber, a sturdy sheet and either a crimson steel or azure electrum ingot",
+      "advancement.expedition.progression.arcana.title": "Arcane workshop",
+      "advancement.expedition.progression.arcana.desc": "Obtain a rift pearl and either a gem cutting table or a salvaging table in any order",
+      "advancement.expedition.progression.mysticism.title": "Sigils and relics",
+      "advancement.expedition.progression.mysticism.desc": "Obtain a sigil of socketing, either a sigil of enhancement or a reforging table, and either astral fiber or an enchanter pearl"
     }
   },
   "guidePages": [
-    "挑选补给\n\n启用远征交易组件后，输入 /mozu。点装备或材料，回车确认。点待选数量看全部。\n\n每人每行只领一次。背包满了可稍后再领。固定奖励照常发放。",
-    "机电合流\n\n机械动力电子管和沉浸工程机械零件各取得过一次，就能记录机电合流。铁制和钢制零件任选。\n\n初次加工和初次远征各有一份选择。成熟产线和机电合流都达成后，可以再选一份。",
-    "两条高阶路线\n\n工业巅峰或星线与合金，任一达成就可领取同一份高阶补给。\n\n后者要取得钢织星线、坚固板，再任选深红钢锭或蔚蓝琥珀金锭。顺序不限，交易所得也算。制作始终只看材料和工序。"
-  ]
+    "挑选补给\n\n输入 /mozu，点「奖励与进度」或待选数量。点「条件」看各路线还缺什么。\n\n装备和材料二选一，按回车确认。每人每行限领一次。背包满了可重试。固定奖励照常发放。",
+    "成熟工坊\n\n需要成熟产线，另选下面一条。各项顺序不限。\n\n机电合流 · 电子管和铁制或钢制机械零件。\n\n秘艺入门 · 裂隙珍珠和宝石切割台或回收台。",
+    "三条高阶路线\n\n工业巅峰、星线与合金、符石与秘宝任选一条，即可进入后期。三条共用一份高阶补给。\n\n点「条件」查看清单。各项可分次取得，交易也算。制作只看材料和工序。"
+  ],
+  "jeiInfo": {
+    "apotheosis:gem_cutting_table": [
+      "与裂隙珍珠一起计入「秘艺入门」。先后取得即可，回收台也能满足这一项。",
+      "成熟产线和秘艺入门都达成后，输入 /mozu rewards works 查看补给。"
+    ],
+    "apotheosis:salvaging_table": [
+      "「秘艺入门」需要取得裂隙珍珠，另选回收台或宝石切割台。只记录持有，无需消耗。",
+      "与机电合流共用成熟工坊的领取次数。输入 /mozu rewards works 查看详情。"
+    ],
+    "apotheosis:reforging_table": [
+      "「符石与秘宝」需要镶孔符石、重铸台或强化符石二选一、星纤维或附魔师的珍珠二选一。",
+      "可以分次取得。三条高阶路线共用一份补给。输入 /mozu rewards master 查看缺项。"
+    ]
+  }
 }
