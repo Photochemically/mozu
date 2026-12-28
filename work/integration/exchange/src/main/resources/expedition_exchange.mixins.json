@@ -8,6 +8,7 @@
     "PartUpgradeMixin",
     "TraitRebuildMixin",
     "ArcKitMixin",
+    "ArcRatesMixin",
     "GearSalvagerMixin",
     "ReforgePreviewMixin",
     "ReforgeTakeMixin",

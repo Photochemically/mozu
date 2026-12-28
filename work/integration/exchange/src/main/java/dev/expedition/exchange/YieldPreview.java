@@ -50,6 +50,8 @@ final class YieldPreview {
             .withStyle(ChatFormatting.GOLD));
         if(sample.isEnchanted() || (sample.getTag()!=null && sample.getTag().contains("affix_data")))
             show(player,Component.literal("回收可能损失附魔或词缀，请先核对装备。").withStyle(ChatFormatting.RED));
+        if(sample.isDamaged() && Exchange.loaded.service().targets().containsKey(CareerOrders.id(sample)))
+            show(player,Exchange.action("想保留装备？先对比维修费用","service"));
         if(ModList.get().isLoaded("create")) {
             try { show(player,Wheel.estimate(player,sample.copy())); }
             catch(RuntimeException | LinkageError ex){ show(player,Component.literal("粉碎配方无法估算，请查看 JEI。")); }
@@ -120,9 +122,14 @@ final class YieldPreview {
                 n++;
             }
             if(n==0)return text.append("无可回收产物，建议保留。").withStyle(ChatFormatting.RED);
-            text.append(" · 每批 "+recipe.input.getCount()+" 件，"+recipe.getTotalProcessEnergy()+" FE");
-            if(batch.runs()>1 || batch.spare()>0)
-                text.append("，同配方够 "+batch.runs()+" 批，余 "+batch.spare()+" 件");
+            int energy=recipe.getTotalProcessEnergy();
+            text.append(" · 每批 "+recipe.input.getCount()+" 件，"+energy+" FE");
+            if(batch.runs()>1 || batch.spare()>0){
+                text.append(" · 同配方 "+batch.runs()+" 批共");
+                for(var output:outputs)if(!output.isEmpty())
+                    add(text,output,quantity(output.getCount(),batch.runs(),1));
+                text.append("，共 "+((long)energy*batch.runs())+" FE，余 "+batch.spare()+" 件");
+            }
             return text;
         }
     }

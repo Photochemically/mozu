@@ -29,6 +29,7 @@ public final class ExchangeWeave extends P2Weave {
             new Target(craft+"smithing.UpgradeSmithingRecipe","applyUpgrade","upgrade",2,"check"),
             new Target(sg+"gear.trait.EnchantmentTrait","setEnchantmentsOnGear","rebuild",1,"rebuild"),
             new Target("blusunrize.immersiveengineering.common.crafting.ArcRecyclingRecipe","matches","kit",1,"protectedInput"),
+            new Target("blusunrize.immersiveengineering.common.crafting.ArcRecyclingCalculator","makeRecipe","rates",1,"balance"),
             new Target(sg+"block.salvager.SalvagerTileEntity","getRecipe","gearSalvage",1,"protectedInput"),
             new Target(ap+"reforging.ReforgingMenu","m_6199_","preview",1,"preview"),
             new Target(ap+"reforging.ReforgingMenu$ReforgingResultSlot","m_8010_","take",1,"preview"),
@@ -71,7 +72,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc")){
+        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -103,7 +104,25 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"entity.npc.AbstractVillager","notifyTrade","increaseUses","TradeWithVillagerEvent.<init>","post");
         provider.sequence("net.minecraft.server.level.ServerPlayer","doCloseContainer","removed","PlayerContainerEvent$Close.<init>","post");
         provider.sequence(root+"item.ItemStack","getAttributeModifiers","ForgeHooks.getAttributeModifiers");
-        System.out.println("CHECKED trade and attribute call order=5");
+        provider.sequence("dev.shadowsoffire.apotheosis.mixin.AnvilMenuMixin","apoth_chargeOptimalLevels",
+                "getTotalExperienceForLevel","chargeExperience");
+        String ie="blusunrize.immersiveengineering.common.";
+        provider.sequence(ie+"crafting.ArcRecyclingRecipe","matches","test");
+        provider.sequence(ie+"blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic","enqueueProcesses",
+                "addProcessToQueue","getConsumedAdditives","getCount");
+        String serializer=ie+"crafting.serializers.ArcFurnaceRecipeSerializer";
+        provider.sequence(serializer,"toNetwork","IngredientWithSize.write","getOutputs","writeDouble");
+        provider.sequence(serializer,"fromNetwork","IngredientWithSize.read","readDouble","ArcRecyclingRecipe.<init>");
+        System.out.println("CHECKED trade, anvil, arc and attribute call order=10");
+        // Invoke only Placebo's pure cost helper from the locked jar, not a menu or a running world.
+        var xp=Class.forName("dev.shadowsoffire.placebo.util.EnchantmentUtils")
+                .getMethod("getTotalExperienceForLevel",int.class);
+        int total=0;
+        for(int n=1;n<=39;n++){
+            total+=n<=15?7+2*(n-1):n<=30?37+5*(n-16):112+9*(n-31);
+            if(!Integer.valueOf(total).equals(xp.invoke(null,n)))throw new AssertionError("Unexpected XP at "+n);
+        }
+        System.out.println("CHECKED native experience costs=39");
     }
 
     private boolean resolves(String owner,String name,String desc,boolean field,boolean stat) throws Exception {

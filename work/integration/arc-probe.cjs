@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const {assemble}=require('./build.cjs');
 const {contract}=require('./economy.cjs');
 
-function targets(built=assemble()){
+function targets(built=assemble(),includeShapes=true){
   const rows=contract(built,'careers').orders.map(row=>row.result.item);
   const parts=Object.values(built.modules.find(m=>m.id==='workshop_recovery').recipes);
   const kits=Object.values(built.modules.find(m=>m.id==='industrial_kits')?.recipes||{}).map(r=>r.result.item);
@@ -14,7 +14,13 @@ function targets(built=assemble()){
   const sites=Object.values(built.modules.find(m=>m.id==='site_recovery')?.recipes||{}).map(r=>r.ingredients[0].item);
   const refit=built.modules.some(m=>m.id==='reclaimed_orders')?contract(built,'refit').orders.map(row=>row.result.item):[];
   if(kits.length)kits.push(...['very_crude','crude','sturdy'].map(t=>'silentgear:'+t+'_repair_kit'));
-  return [...new Set([...sites,...refit,...rows,...parts.map(r=>r.ingredients[0].item),...kits,...service])].sort();
+  const shapes=[];
+  if(includeShapes)for(const metal of ['steel','alu']){
+    shapes.push('immersiveengineering:'+metal+'_slope');
+    for(const shape of ['stairs','slab'])for(const style of ['standard','wooden_top','grate_top'])
+      shapes.push('immersiveengineering:'+shape+'_'+metal+'_scaffolding_'+style);
+  }
+  return [...new Set([...shapes,...sites,...refit,...rows,...parts.map(r=>r.ingredients[0].item),...kits,...service])].sort();
 }
 
 // Serialized for the pinned Rhino. Read the IE cache, not just the recipe manager's
@@ -131,10 +137,12 @@ if(require.main===module){
     fs.writeFileSync(file,script(),{flag:'wx'});
   }else{
     const report=result(fs.readFileSync(file,'utf8'));
-    if(report.needsReview){
-      const {offers,prices}=require('./circular.cjs'),src=require('./economy.cjs').sources();
-      report.assessment=reconcile(report,prices(src,offers(src)));
-    }
+    const {offers,prices}=require('./circular.cjs'),src=require('./economy.cjs').sources();
+    const stock=offers(src);
+    report.assessment=reconcile(report,prices(src,stock));
+    report.recovery=require('./recovery.cjs').review(report,src,stock,assemble());
+    // The pinned pack previously returned six scaffolds and a tank. A silent cache is not proof.
+    if(report.recovery.missing.length || report.recovery.violations.length)report.needsReview=true;
     console.log(JSON.stringify(report,null,2));
     if(report.needsReview)process.exitCode=2;
   }

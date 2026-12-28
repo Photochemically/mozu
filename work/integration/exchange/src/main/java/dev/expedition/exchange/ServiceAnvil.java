@@ -78,14 +78,32 @@ public final class ServiceAnvil {
             player.sendSystemMessage(Component.literal("材料缺失或该组合已有原生修理方式。"));
             return 0;
         }
-        var q=rule.quote(left.getMaxDamage(),left.getDamageValue(),rule.limit(),left.getBaseRepairCost());
+        int level=player.experienceLevel;
+        boolean creative=player.getAbilities().instabuild;
+        int available=TradeDesk.count(player,part);
+        var plan=Maintenance.plan(rule,left.getMaxDamage(),left.getDamageValue(),left.getBaseRepairCost(),
+                available,level,creative);
         var message=Component.literal("铁砧维护 · ").append(part.getHoverName());
-        if(q==null) {
+        if(plan==null) {
             player.sendSystemMessage(message.append(left.isDamaged()?" · 已超出费用范围":" · 耐久已满"));
             return 0;
         }
-        player.sendSystemMessage(message.append(" ×"+q.units()+" 可恢复 "+q.restored()+" 点耐久，预计消耗 "+q.cost()
-            +" 级。请用普通材料，实际费用以铁砧为准。"));
+        boolean apotheosis=net.minecraftforge.fml.ModList.get().isLoaded("apotheosis");
+        var q=plan.full();
+        message.append(" ×"+q.units()+" 可恢复 "+q.restored()+" 点耐久 · ")
+               .append(Maintenance.fee(q.cost(),level,creative,apotheosis,Apoth::points));
+        if(plan.missing()>0)message.append(" · 背包还缺 "+plan.missing()+" 份普通材料");
+        player.sendSystemMessage(message.append("。实际费用以铁砧为准。"));
+        var smaller=plan.affordable();
+        if(smaller!=null && smaller.units()<q.units())
+            player.sendSystemMessage(Component.literal("现在可先放 "+smaller.units()+" 份，恢复 "+smaller.restored()
+                    +" 点耐久 · "+Maintenance.fee(smaller.cost(),level,creative,apotheosis,Apoth::points)));
         return 1;
+    }
+
+    private static final class Apoth {
+        static int points(int levels) {
+            return dev.shadowsoffire.placebo.util.EnchantmentUtils.getTotalExperienceForLevel(levels);
+        }
     }
 }

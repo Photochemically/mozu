@@ -16,8 +16,9 @@ function offers(src) {
   const code=execFileSync(javap,['-p','-c','-classpath',jar,'blusunrize.immersiveengineering.common.world.Villages$Events'],{encoding:'utf8'});
   return code.split('Villages.').filter(b=>/^(ITEMS_FOR_ONE_EMERALD|ONE_ITEM_FOR_EMERALDS|EMERALD_FOR_ITEM):/.test(b)).map(b=>{
     const block=b.split('InterfaceMethod java/util/List.add')[0];
+    const counts=[...block.matchAll(/\b(?:iconst_|bipush\s+)(\d+)/g)].map(m=>Number(m[1]));
     return {mode:b.split(':')[0],key:[...block.matchAll(/Field [\w/$]+\.(\w+):/g)].map(m=>m[1]).join('.'),
-      range:[...block.matchAll(/\b(?:iconst_|bipush\s+)(\d+)/g)].map(m=>Number(m[1])).slice(0,2)};
+      range:counts.slice(0,2),uses:counts[2]};
   });
 }
 

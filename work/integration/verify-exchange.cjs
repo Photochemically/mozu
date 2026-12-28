@@ -62,7 +62,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -85,6 +85,10 @@ function inspect(config=cfg) {
   const targets=new Set(service.flatMap(s=>s.targets));
   assert.deepEqual([service.length,targets.size],[5,14]);
   contains('ServiceAnvil',['AnvilUpdateEvent','setMaterialCost','setCost','setOutput','preview']);
+  contains('ArcBalance',['withSize','getMatchingStacks','ArcRates']);
+  contains('mixin/ArcRatesMixin',['makeRecipe','ArcRecyclingRecipe','balance']);
+  contains('ServiceAnvil$Apoth',['getTotalExperienceForLevel']);
+  contains('TradeDesk',['availableTrades','m_45373_','m_45371_']);
   contains('Maintenance',['service','material','targets']);
   const nodes=payload('expedition_exchange/choices').nodes;
   const criteria=[...new Set(nodes.flatMap(n=>n.requirements.flat()))].sort();

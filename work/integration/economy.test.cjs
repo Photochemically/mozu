@@ -174,6 +174,22 @@ test('the in-game arc observer avoids Rhino loop const and the KubeJS hasTag ove
   assert.doesNotMatch(source,/\.hasTag\s*\(\s*\)/);
   assert.match(source,/\.getNbtString\(\)/);
 });
+test('pinned arc generator sets the power basis and stock observer binds to the real KubeJS startup event',()=>{
+  const code=javap('ImmersiveEngineering-','blusunrize.immersiveengineering.common.crafting.ArcRecyclingCalculator',
+    'blusunrize.immersiveengineering.common.world.Villages$PriceInterval');
+  assert.match(code,/IngredientWithSize\.of:[^\n]+\s+\d+: bipush\s+100\s+\d+: ldc(?:_w)?[^\n]+int 51200\s+\d+: invokespecial[^\n]+ArcRecyclingRecipe/);
+  assert.match(code,/isub\s+\d+: iconst_1\s+\d+: iadd\s+\d+: invokeinterface[^\n]+RandomSource/);
+  const pins=require('../mod-audit/manifest.json').filter(p=>p.file.startsWith('kubejs-'));
+  assert.equal(pins.length,1);
+  const jar=path.join(process.env.MOZU_MODS_DIR,pins[0].file);
+  assert.equal(createHash('sha256').update(require('node:fs').readFileSync(jar)).digest('hex'),pins[0].sha256.toLowerCase());
+  const exe=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javap.exe':'javap'):'javap';
+  const forge=execFileSync(exe,['-p','-c','-classpath',jar,'dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgePlugin',
+    'dev.latvian.mods.kubejs.forge.ForgeEventWrapper'],{encoding:'utf8'});
+  for(const word of ['String ForgeEvents','onEvent(java.lang.Object','getStartupScriptManager','class java/lang/CharSequence'])
+    assert(forge.includes(word),word);
+});
+
 function runArc(mode){
   const lines=[];
   class Stack {
@@ -212,7 +228,10 @@ function runArc(mode){
 }
 test('dynamic IE cache adapter is evidence only and a simulated hit reports actual output',()=>{
   const ids=probe.targets();
-  assert.equal(ids.length,51);
+  assert.equal(ids.length,65);
+  assert.equal(probe.targets(built,false).length,51);
+  for(const key of ['steel_slope','alu_slope','stairs_steel_scaffolding_grate_top','slab_alu_scaffolding_wooden_top'])
+    assert(ids.includes('immersiveengineering:'+key));
   for(const item of ['immersiveengineering:wirecoil_steel','immersiveengineering:alu_scaffolding_grate_top',
       'create:brass_sheet','silentgear:very_crude_repair_kit'])assert(ids.includes(item));
   assert(ids.includes("silentgear:azure_repair_kit")&&ids.includes("create:copper_diving_helmet"));

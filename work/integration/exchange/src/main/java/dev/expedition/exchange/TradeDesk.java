@@ -59,7 +59,7 @@ final class TradeDesk {
                 .thenComparing(p->!p.row.buying()).thenComparing(p->p.row.job)).toList();
     }
 
-    private static int count(ServerPlayer player,ItemStack wanted) {
+    static int count(ServerPlayer player,ItemStack wanted) {
         if(wanted.isEmpty()) return 0;
         int total=0;
         // Same identity test and 36 slots as MerchantMenu.moveFromInventoryToPaymentSlot.
@@ -129,11 +129,16 @@ final class TradeDesk {
         return catalog.orders().stream().anyMatch(o->o.matches(profession,level) && o.present(a,b,out))
             || catalog.demand().stream().anyMatch(d->d.matches(profession,level) && d.present(a,b,out));
     }
+    static int availableTrades(int needA,int needB,int haveA,int haveB,int max,int used) {
+        if(needA<=0 || needB<=0 || haveA<0 || haveB<0 || max<=0 || used<0 || used>=max)return 0;
+        return Math.min(max-used,Math.min(haveA/needA,haveB/needB));
+    }
     static void opened(ServerPlayer player,Villager villager,Catalog catalog,String profession) {
         if(catalog!=Exchange.catalog() || player.isRemoved() || villager.getTradingPlayer()!=player
                 || player.level()!=villager.level() || !villager.isAlive()
                 || !(player.containerMenu instanceof MerchantMenu menu) || menu.getOffers()!=villager.getOffers()) return;
         int ready=0,sold=0,rows=0;
+        long best=0;
         int level=villager.getVillagerData().getLevel();
         for(var offer:menu.getOffers()){
             if(!managed(catalog,offer,profession,level)) continue;
@@ -141,9 +146,18 @@ final class TradeDesk {
             if(offer.isOutOfStock()){sold++; continue;}
             var a=offer.getCostA();
             var b=offer.getCostB();
-            if(!a.isEmpty() && !b.isEmpty() && count(player,a)>=a.getCount() && count(player,b)>=b.getCount())ready++;
+            if(a.isEmpty() || b.isEmpty() || a.is(b.getItem()))continue;
+            int batches=availableTrades(a.getCount(),b.getCount(),count(player,a),count(player,b),
+                    offer.getMaxUses(),offer.getUses());
+            if(batches>0) {
+                ready++;
+                // Alternatives can consume the same inventory. Report just the best single buyback.
+                var out=offer.getResult();
+                if(CURRENCY.equals(CareerOrders.id(out)))best=Math.max(best,(long)batches*out.getCount());
+            }
         }
         if(rows>0)player.displayClientMessage(Component.literal("工坊 · 按当前价备齐 "+ready+" 种"
+            +(best>0?" · 单种交货最多换 "+best+" 颗绿宝石":"")
             +(sold==0?"":" · "+sold+" 种待补货")),true);
     }
 }
