@@ -9,7 +9,7 @@ const {sources}=require('./economy.cjs');
 const {archive}=require('../l13/audit-lib.cjs');
 const config=require('./config.json'),built=assemble(),src=sources(),proof=audit(src,built);
 const ids=['advanced_metallurgy','industrial_kits','powder_finishing','affix_salvage','affix_grading','industrial_service'];
-const later=["reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","precision_finishing"];
+const later=["reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","master_materials","advanced_crafting","precision_finishing"];
 const mod=prefix=>path.join(process.env.MOZU_MODS_DIR,src.files.find(f=>f.startsWith(prefix)));
 function bytecode(prefix,...names){
   const exe=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javap.exe':'javap'):'javap';
@@ -24,7 +24,7 @@ test('0.5 data and assets are intact and six switches remove only their own cont
   for(const row of require('../../outputs/联动试用版-v0.5.0/文件清单.json').files){
     assert(built.files.has(row.path));
     if(row.path.startsWith('kubejs/data/')||row.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(row.path).content).digest('hex'),row.sha256,row.path);
+      assert.equal(createHash('sha256').update(built.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
   const disable=names=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(id=>[id,false]))}});
   const before=disable([...ids,...later]);
@@ -32,7 +32,7 @@ test('0.5 data and assets are intact and six switches remove only their own cont
   assert.deepEqual([before.modules.length,before.files.size,before.book.pages.length,before.jeiInfo.size],[33,139,62,45]);
   assert.equal([...before.jeiInfo.values()].filter(v=>v.module!=='workshop_demand').length,42);
   for(const id of ids){
-    const module=built.modules.find(m=>m.id===id), without=disable([id]);
+    const module=built.modules.find(m=>m.id===id), without=disable(id==='powder_finishing'?[id,'master_materials']:[id]);
     for(const entry of without.files.values())assert(!entry.modules.includes(id));
     for(const target of Object.keys(module.resources||{}))assert(!without.files.has(target));
     for(const key of Object.keys(module.recipes||{}))assert(!without.recipes[key]);

@@ -14,8 +14,8 @@ const drift=(tail,change)=>({...src,read:key=>{
 test('three same-ID sawmill edits only, with a reversible switch and no new item or station',()=>{
   const off=assemble({...config,modules:{...config.modules,industrial_returns:false}});
   const old=require('../../outputs/联动试用版-v0.13.0/文件清单.json').files;
-  assert.equal(off.files.size,old.length+17);
-  assert.equal(built.files.size,old.length+20);
+  assert.equal(off.files.size,old.length+22);
+  assert.equal(built.files.size,old.length+25);
   assert.deepEqual(off.items,built.items);
   const mod=built.modules.find(m=>m.id==='industrial_returns');
   for(const key of Object.keys(mod.resources))assert(!off.files.has(key));
@@ -23,7 +23,7 @@ test('three same-ID sawmill edits only, with a reversible switch and no new item
   for(const f of old){
     assert(off.files.has(f.path));
     if(f.path.includes('/data/')||f.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(f.path).content).digest('hex'),f.sha256,f.path);
+      assert.equal(createHash('sha256').update(built.files.get(f.path).content).digest('hex'),require('./asset-history.cjs').expected(f),f.path);
   }
 });
 

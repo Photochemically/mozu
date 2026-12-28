@@ -36,6 +36,18 @@ function plan(src=originals()){
     }
     cases.push(row);
   }
+  const market=require('./master-materials.cjs');
+  for(const id of Object.keys(market.changes)){
+    const file=a.files.get('kubejs/'+market.pathFor(id));
+    if(!file)continue;
+    const recipe=JSON.parse(file.content);
+    cases.push(['upgrade','enigmaticlegacy:'+id,recipe.result.item,1,market.grid(recipe),market.changes[id]]);
+  }
+  if(a.files.has(market.materialFile))for(const row of market.stock(a)){
+    const owner=Object.keys(a.materials).find(k=>a.materials[k].crafting_items.main?.item===row.material);
+    for(const grade of ['C','A','S'])cases.push(['tradeGrade',row.material,
+      owner?'expedition:'+owner:'silentgear:blaze_gold',grade]);
+  }
   const tiers=['common','uncommon','rare','epic','mythic'];
   if(a.modules.some(m=>m.id==='affix_salvage'))for(const tier of tiers)
     cases.push(['salvage','apotheosis:salvaging/'+tier+'_material','apotheosis:'+tier+'_material',1,tier==='common'?1:2]);
@@ -61,6 +73,11 @@ function inspect(event, cases, stamp){
         var sample=Item.of(row[1]);
         if(sample.isEmpty()||!Ingredient.of('#silentgear:grader_catalysts').test(sample)
             ||Grader.getCatalystTier(sample)!==row[2])throw Error('wrong catalyst tier');
+      }else if(row[0]==='tradeGrade'){
+        var goods=Item.of(row[1],'{SGear_Grade:"'+row[3]+'"}');
+        var resolved=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialInstance').from(goods);
+        if(!resolved||String(resolved.getMaterialId())!==row[2]||String(resolved.getGrade().name())!==row[3])
+          throw Error('unknown graded order '+row[3]);
       }else if(row[0]==='material'){
         var Manager=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialManager');
         var Instance=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialInstance');
@@ -83,7 +100,16 @@ function inspect(event, cases, stamp){
               !output.getStack().getItem().equals(Item.of(row[2]).getItem()))throw Error('unexpected salvage rule');
           return;
         }
-        if(row[5]){
+        if(row[0]==='upgrade'){
+          var grid=recipe.getIngredients();
+          if(grid.size()!==9)throw Error('unexpected recipe shape');
+          for(var cell=0;cell<9;cell++){
+            var part=grid.get(cell), id=row[4][cell], change=row[5][cell];
+            if(id===null?!part.isEmpty():part.isEmpty()||Item.of(id).isEmpty()||!part.test(Item.of(id)))
+              throw Error('wrong upgrade ingredient '+cell);
+            if(change && change[0] && part.test(Item.of(change[0])))throw Error('cheap material still allowed '+cell);
+          }
+        }else if(row[5]){
           var drops=recipe.getRollableResults();
           if(drops.size()!==row[5].length)throw Error('wrong recovery output count');
           for(let j=0;j<drops.size();j++){

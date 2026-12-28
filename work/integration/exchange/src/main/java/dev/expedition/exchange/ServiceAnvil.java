@@ -49,8 +49,8 @@ public final class ServiceAnvil {
         if(event.getRight().isEmpty() || !Exchange.loaded.service().targets().containsKey(id(event.getLeft()))) return;
         var left=event.getLeft().copy();
         var right=event.getRight().copy();
-        var rule=match(left);
-        if(rule==null || !left.isDamaged() || right.isEmpty() || right.hasTag() || !rule.material().equals(id(right))
+        var rule=GradedCare.match(Exchange.catalog(),match(left),id(left),id(right),GradedMarket.quality(right.getTag()));
+        if(rule==null || !left.isDamaged() || right.isEmpty() || right.getCount()>right.getMaxStackSize()
             || left.getItem().isValidRepairItem(left,right)
             || !unchangedName(event.getName(),left.getHoverName().getString(),left.hasCustomHoverName())) return;
         var fee=care(left,event.getCost());
@@ -126,13 +126,16 @@ public final class ServiceAnvil {
         if(smaller!=null && smaller.units()<q.units())
             player.sendSystemMessage(Component.literal("现在可先放 "+smaller.units()+" 份，恢复 "+smaller.restored()
                     +" 点耐久 · "+fee(player,smaller.cost())));
+        GradedCare.preview(player,left,rule,paid.prior());
         return 1;
     }
 
     static String fee(ServerPlayer player,int cost) {
         return Maintenance.fee(cost,player.experienceLevel,player.getAbilities().instabuild,
-            net.minecraftforge.fml.ModList.get().isLoaded("apotheosis"),Apoth::points);
+            net.minecraftforge.fml.ModList.get().isLoaded("apotheosis"),ServiceAnvil::points);
     }
+
+    static int points(int levels) { return Apoth.points(levels); }
 
     private static final class Apoth {
         static int points(int levels) {

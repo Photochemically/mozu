@@ -1,0 +1,79 @@
+{
+  "id": "master_materials",
+  "title": "大师分级收购与工业维护",
+  "requires": [
+    "expedition_exchange",
+    "immersiveengineering",
+    "create",
+    "silentgear"
+  ],
+  "dependsOn": ["sturdy_lining", "powder_finishing"],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/materials.json": {
+      "schema": 1,
+      "materials": [
+        {
+          "job": "engineer",
+          "material": "silentgear:crimson_steel_dust",
+          "quantity": 1,
+          "C": 3,
+          "A": 6,
+          "S": 9
+        },
+        {
+          "job": "machinist",
+          "material": "silentgear:tyrian_steel_dust",
+          "quantity": 1,
+          "C": 5,
+          "A": 9,
+          "S": 13
+        },
+        {
+          "job": "electrician",
+          "material": "silentgear:azure_electrum_dust",
+          "quantity": 1,
+          "C": 4,
+          "A": 7,
+          "S": 10
+        },
+        {
+          "job": "outfitter",
+          "material": "create:sturdy_sheet",
+          "quantity": 2,
+          "C": 2,
+          "A": 5,
+          "S": 8
+        },
+        {
+          "job": "gunsmith",
+          "material": "silentgear:blaze_gold_ingot",
+          "quantity": 2,
+          "C": 3,
+          "A": 5,
+          "S": 8
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "silentgear:crimson_steel_dust": [
+      "五级结构工程师分收 C、A、S 级，每单 1 份。主手查 /mozu yield。",
+      "分级品可维护钢甲，副手拿材料，主手拿装备查 /mozu service。"
+    ],
+    "silentgear:tyrian_steel_dust": [
+      "五级机械师分收 C、A、S 级，每单 1 份。主手查 /mozu yield。",
+      "分级品可维护下界合金潜水头盔与靴，副手拿材料，主手拿装备查 /mozu service。"
+    ],
+    "silentgear:azure_electrum_dust": [
+      "五级电工分收 C、A、S 级，每单 1 份。主手查 /mozu yield。",
+      "分级品可维护法拉第服，副手拿材料，主手拿装备查 /mozu service。"
+    ],
+    "create:sturdy_sheet": [
+      "五级皮肤商分收 C、A、S 级，每单 2 份。主手查 /mozu yield。",
+      "分级品可维护铜潜水头盔与靴，副手拿材料，主手拿装备查 /mozu service。"
+    ],
+    "silentgear:blaze_gold_ingot": [
+      "五级军火商分收 C、A、S 级，每单 2 份。主手查 /mozu yield。"
+    ]
+  }
+}

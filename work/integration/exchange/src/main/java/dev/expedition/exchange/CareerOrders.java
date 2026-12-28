@@ -52,8 +52,7 @@ public final class CareerOrders {
             ItemStack support=Exchange.stack(row.support()), goods=Exchange.stack(row.goods());
             if (support.isEmpty() || goods.isEmpty()) continue;
             var offers=villager.getOffers();
-            if (offers.size()>=100 || offers.stream().anyMatch(o -> row.present(
-                    id(o.getBaseCostA()),id(o.getCostB()),id(o.getResult())))) continue;
+            if (offers.size()>=100 || offers.stream().anyMatch(o -> GradedMarket.present(row,o))) continue;
             // Goods in B are never discounted, even with Hero of the Village.
             offers.add(new MerchantOffer(support,goods,new ItemStack(Items.EMERALD,row.emeralds()),
                 row.uses(),row.xp(),0.05F));

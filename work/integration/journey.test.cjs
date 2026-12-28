@@ -8,14 +8,14 @@ const src=sources(),built=assemble(),stock=shop(src,built);
 const ie='immersiveengineering:', c='create:', v='minecraft:';
 const original=id=>src.read('data/'+id.replace(':','/recipes/')+'.json');
 const off=(...names)=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(k=>[k,false]))}});
-test('0.8 data and artwork stay byte-identical, disabling the four additions preserves earlier gameplay',()=>{
-  const old=off('arcane_tempering','master_outfits','relic_workshop','master_books','armor_sets','gear_specialties','precision_finishing','industrial_returns','field_barter','wire_recovery','scrap_parts','woven_shortcut');
+test('0.8 data and reviewed icons match, disabling the four additions preserves earlier gameplay',()=>{
+  const old=off('arcane_tempering','master_outfits','relic_workshop','master_books','armor_sets','gear_specialties','master_materials','advanced_crafting','precision_finishing','industrial_returns','field_barter','wire_recovery','scrap_parts','woven_shortcut');
   assert.equal(old.modules.length,48);
   assert.deepEqual(old.items,built.items);
   const files=require('../../outputs/联动试用版-v0.8.0/文件清单.json').files;
   for(const file of files)if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
     for(const x of [old,built])
-      assert.equal(createHash('sha256').update(x.files.get(file.path).content).digest('hex'),file.sha256,file.path);
+      assert.equal(createHash('sha256').update(x.files.get(file.path).content).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
   assert(!old.files.has('kubejs/data/expedition/expedition_exchange/barter.json'));
   assert.equal(shop(src,old).demand.length,10);
   assert.equal(Object.keys(built.recipes).length-Object.keys(old.recipes).length,16);

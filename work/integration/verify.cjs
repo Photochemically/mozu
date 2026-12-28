@@ -48,6 +48,8 @@ test('模块迁移保留第一阶段所有配方、材料和城市规则；覆�
         assert.deepEqual(owner,['affix_grading']);
       else if(/^kubejs\/data\/immersiveengineering\/recipes\/sawmill\/treated_wood_(horizontal|vertical|packaged)_slab\.json$/.test(rel))
         assert.deepEqual(owner,['industrial_returns']);
+      else if(/^kubejs\/data\/enigmaticlegacy\/recipes\/(super_magnet_ring|ender_ring|mining_charm|extradimensional_eye)\.json$/.test(rel))
+        assert.deepEqual(owner,['advanced_crafting']);
       else assert.equal(rel,'kubejs/data/lostcities/lostcities/conditions/chestloot.json');
     }
     assert(!rel.includes('runtime_probe'));
@@ -506,6 +508,18 @@ test('五档词缀拆解、分级标签与工业维护按模块隔离',()=>{
   assert.equal(serviceIds.length,(enabled.industrial_service?14:0)+(enabled.relic_workshop?12:0));
   assert.equal(new Set(serviceIds).size,serviceIds.length);
 });
-const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,salvageOverrides:overrides.length,sawOverrides:sawOverrides.length,catalystTags:catalysts.length,serviceTargets:serviceIds.length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
+const advancedRecipeCount=[...built.files.keys()].filter(k=>k.startsWith('kubejs/data/enigmaticlegacy/recipes/')).length;
+const market=require('./master-materials.cjs');
+const gradedBuyers=config.modules.master_materials?market.stock(built).length:0;
+test('四项强力配方保留原生开关和核心，高阶回收按五职业三档拆分',()=>{
+  assert.equal(gradedBuyers,config.modules.master_materials?5:0);
+  assert.equal(advancedRecipeCount,config.modules.advanced_crafting?4:0);
+  if(advancedRecipeCount){
+    // Preserve verify.cjs's existing offline contract. Tests additionally read every pinned archive.
+    const data=new Map(Object.values(raw).flatMap(mod=>Object.entries(mod).filter(([key])=>key.includes('/recipes/'))));
+    market.rules(built,{data,read:key=>JSON.parse(data.get(key))});
+  }
+});
+const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,advancedRecipeCount,gradedOrders:gradedBuyers*3,salvageOverrides:overrides.length,sawOverrides:sawOverrides.length,catalystTags:catalysts.length,serviceTargets:serviceIds.length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
 fs.writeFileSync(path.join(output,'静态检查结果.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

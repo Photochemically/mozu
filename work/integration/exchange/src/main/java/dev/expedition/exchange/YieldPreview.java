@@ -48,6 +48,17 @@ final class YieldPreview {
             return Exchange.fail(player,"请先检查镶嵌和修理包材料，暂不估算拆解。");
         show(player,Component.literal("主手 ×"+sample.getCount()+" · 各途径独立估算，产物按种类计。")
             .withStyle(ChatFormatting.GOLD));
+        var grade=GradedMarket.quality(sample.getTag());
+        if(grade!=null && grade!=Weaves.Quality.NONE) {
+            var quote=GradedMarket.buyer(Exchange.catalog(),CareerOrders.id(sample),grade);
+            if(quote.isPresent()) {
+                var d=quote.get();
+                show(player,Component.literal("五级").append(Exchange.profession(d.job())).append(" · ")
+                    .append(Exchange.offerLabel(d.support())).append(" + ").append(Exchange.offerLabel(d.goods()))
+                    .append(" → 绿宝石 ×"+d.emeralds()+"，每轮一单。").append(Exchange.action("查备料","orders hand")));
+            } else show(player,Component.literal("本品质没有大师回收报价。"));
+            show(player,Component.literal("精加工等级可能在重熔或拆解时丢失。先比较装配和维修。"));
+        }
         if(sample.isEnchanted() || (sample.getTag()!=null && sample.getTag().contains("affix_data")))
             show(player,Component.literal("回收可能损失附魔或词缀，请先核对装备。").withStyle(ChatFormatting.RED));
         if(sample.isDamaged() && Exchange.loaded.service().targets().containsKey(CareerOrders.id(sample)))

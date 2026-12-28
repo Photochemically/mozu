@@ -14,9 +14,9 @@ test('no replacement of 0.6 resources, professions or material identities and no
   for(const row of require('../../outputs/联动试用版-v0.6.0/文件清单.json').files){
     assert(built.files.has(row.path),row.path);
     if(row.path.startsWith('kubejs/data/')||row.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(row.path).content).digest('hex'),row.sha256,row.path);
+      assert.equal(createHash('sha256').update(built.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
-  const old=disable([...ids,"scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","precision_finishing"]);
+  const old=disable([...ids,"scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","master_materials","advanced_crafting","precision_finishing"]);
   assert.deepEqual(old.items,built.items);
   assert.equal(old.modules.length,39);
   for(const id of ids){

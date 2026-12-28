@@ -1,6 +1,6 @@
 {
-  "version": "0.22.0",
-  "guideVersion": "0.22.0",
+  "version": "0.23.0",
+  "guideVersion": "0.23.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -61,6 +61,8 @@
     "master_books": true,
     "armor_sets": true,
     "gear_specialties": true,
-    "precision_finishing": true
+    "precision_finishing": true,
+    "master_materials": true,
+    "advanced_crafting": true
   }
 }

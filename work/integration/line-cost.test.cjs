@@ -12,9 +12,9 @@ test('count archive definitions separately from runtime matches and JEI informat
   for(const id of ['graphite_electrode','sawblade','fiberboard'])
     assert(built.jeiInfo.has('immersiveengineering:'+id));
   const original=require('../../outputs/联动试用版-v0.14.0/文件清单.json').files;
-  assert.equal(original.length+17,built.files.size);
+  assert.equal(original.length+22,built.files.size);
   for(const f of original)if(f.path.includes('/data/')||f.path.endsWith('.png'))
-    assert.equal(require('node:crypto').createHash('sha256').update(built.files.get(f.path).content).digest('hex'),f.sha256,f.path);
+    assert.equal(require('node:crypto').createHash('sha256').update(built.files.get(f.path).content).digest('hex'),require('./asset-history.cjs').expected(f),f.path);
 });
 
 test('catch missing catalysts, changed graph wear, fixed furnace yields and missing multi-input costs',()=>{

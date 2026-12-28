@@ -104,6 +104,16 @@ function inspect(config=cfg) {
   contains('TradeReceipt',['masterMark']);
   contains('CareerOrders',['product']);
   const books=payload('expedition_exchange/manuals').books;
+  const grades=config.modules.master_materials?payload('expedition_exchange/materials').materials:[];
+  contains('GradedMarket',['SGear_Grade','materials','minecraft:paper',...grades.map(g=>g.material)]);
+  contains('GradedCare',['GradedMarket','WorkshopCare','create:sturdy_sheet','points']);
+  contains('GradedMarket$Native',['MaterialInstance','getGrade']);
+  contains('TradeDesk',['GradedMarket']);
+  contains('TradeReceipt',['GradedMarket']);
+  contains('YieldPreview',['GradedMarket']);
+  contains('ServiceAnvil',['GradedCare']);
+  contains('CareerOrders',['GradedMarket']);
+  contains('Exchange',['materials','SGear_Grade']);
   const weaves=payload('expedition_exchange/weaves');
   assert.equal(weaves.rules.length,30);
   contains('Weaves$Effect',weaves.rules.map(r=>r.effect));
@@ -187,7 +197,7 @@ function inspect(config=cfg) {
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30,10,4,8]);
-  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length+new Set(jobs.map(row=>row.job)).size,
+  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
     specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }

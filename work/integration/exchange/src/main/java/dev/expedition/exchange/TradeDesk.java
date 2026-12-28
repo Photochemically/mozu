@@ -87,10 +87,10 @@ final class TradeDesk {
         }
         else {
             var missing=Component.literal("  缺 ");
-            if(p.left>0) missing.append(offerLabel(new Bundle(row.first.item(),p.left)));
+            if(p.left>0) missing.append(offerLabel(row.first.withCount(p.left)));
             if(p.right>0) {
                 if(p.left>0)missing.append("、");
-                missing.append(offerLabel(new Bundle(row.second.item(),p.right)));
+                missing.append(offerLabel(row.second.withCount(p.right)));
             }
             line.append(missing.withStyle(ChatFormatting.YELLOW));
         }
@@ -98,13 +98,13 @@ final class TradeDesk {
     }
 
     static Component total(Bundle bundle,int times){
-        return Component.empty().append(stack(bundle).getItem().getDescription()).append(" ×"+times*bundle.count());
+        return Component.empty().append(stack(bundle).getItem().getDescription()).append(bundle.grade().suffix()+" ×"+times*bundle.count());
     }
     static int show(ServerPlayer player,String tab) {
         var catalog=catalog();
         if(catalog.professions().isEmpty())return fail(player,"当前未启用职业房交易。");
         var links=Component.literal("职业房 ").append(action("背包","orders bag")).append(action("主手","orders hand"));
-        if(catalog.orders().stream().anyMatch(o->o.mark()!=null))links.append(action("大师","orders master"));
+        if(catalog.orders().stream().anyMatch(o->o.mark()!=null) || catalog.demand().stream().anyMatch(d->d.goods().grade()!=Weaves.Quality.NONE))links.append(action("大师","orders master"));
         for(String job:catalog.professions())links.append(action(profession(job).getString(),"orders "+job));
         player.sendSystemMessage(links);
         boolean bag=tab==null || tab.equals("bag"),hand="hand".equals(tab);
@@ -114,7 +114,7 @@ final class TradeDesk {
         if(hand && (held.isEmpty()||CareerOrders.id(held).equals(CURRENCY)))
             return fail(player,"主手拿一种材料或成品再查。绿宝石请用背包查询。");
         var rows=rows(catalog,bag||hand||master?null:tab).stream()
-            .filter(r->!master || r.mark()!=null)
+            .filter(r->!master || r.mark()!=null || r.second.grade()!=Weaves.Quality.NONE)
             .filter(r->!stack(r.first).isEmpty() && !stack(r.second).isEmpty() && !ArmorBench.product(r.result,r.mark).isEmpty()).toList();
         if(hand){
             player.sendSystemMessage(action("也查粉碎和电弧回收","yield"));
@@ -133,7 +133,7 @@ final class TradeDesk {
         }
         var plans=select(rows,null,b->count(player,stack(b)));
         if(plans.isEmpty())return fail(player,master?"当前没有可用的大师委托。":"这件物品没有职业房报价。可在 JEI 查看用途。");
-        var header=master?Component.literal("大师 · 防具可直接穿，附魔书另上铁砧"):bag?Component.literal("按背包备料"):hand?Component.literal("主手相关"):profession(tab);
+        var header=master?Component.literal("大师 · 材料按指定品质分收，附魔书另上铁砧"):bag?Component.literal("按背包备料"):hand?Component.literal("主手相关"):profession(tab);
         player.sendSystemMessage(header.append(" · 各单独算，按原价与满库存估算。实际看窗口。").withStyle(ChatFormatting.GOLD));
         if(bag) {
             int ready=(int)plans.stream().filter(p->p.batches>0).count();
@@ -149,7 +149,7 @@ final class TradeDesk {
         String a=CareerOrders.id(offer.getBaseCostA()),b=CareerOrders.id(offer.getCostB()),out=CareerOrders.id(offer.getResult());
         return catalog.orders().stream().anyMatch(o->o.mark()==null && o.matches(profession,level) && o.present(a,b,out))
             || ArmorBench.masterMark(catalog,offer,profession,level)!=null
-            || catalog.demand().stream().anyMatch(d->d.matches(profession,level) && d.present(a,b,out));
+            || catalog.demand().stream().anyMatch(d->d.matches(profession,level) && GradedMarket.present(d,offer));
     }
     static int availableTrades(int needA,int needB,int haveA,int haveB,int max,int used) {
         if(needA<=0 || needB<=0 || haveA<0 || haveB<0 || max<=0 || used<0 || used>=max)return 0;

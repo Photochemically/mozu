@@ -35,13 +35,13 @@ test('0.3.0 recipe, advancement, reward and world data are byte-identical',()=>{
   for(const row of prev.files){
     assert(build.files.has(row.path));
     if(row.path.startsWith('kubejs/data/')||row.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(build.files.get(row.path).content).digest('hex'),row.sha256,row.path);
+      assert.equal(createHash('sha256').update(build.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
   assert.equal(build.items.size,5);
 });
 test('every new contribution can be disabled without leaving exchange data, guide or JEI entries',()=>{
   for(const id of ['career_orders','milestone_choices','workshop_assembly','woven_transport','rose_tip','sturdy_lining']){
-    const reduced=assemble({...config,modules:{...config.modules,[id]:false,...(id==='career_orders'?{master_outfits:false,master_books:false}:{})}});
+    const reduced=assemble({...config,modules:{...config.modules,[id]:false,...(id==='sturdy_lining'?{master_materials:false}:{}),...(id==='career_orders'?{master_outfits:false,master_books:false}:{})}});
     const m=build.modules.find(m=>m.id===id);
     for(const key of Object.keys(m.resources||{}))assert(!reduced.files.has(key));
     for(const key of Object.keys(m.jeiInfo||{}))assert(!reduced.jeiInfo.has(key));
@@ -147,14 +147,15 @@ test('the optional routes extend only two named alternatives and keep the entire
   const prior=require('../../outputs/联动试用版-v0.16.0/文件清单.json').files;
   const paths=new Set(prior.map(row=>row.path));
   const extras=[tree+'arcana',tree+'mysticism','expedition_exchange/routes','expedition_exchange/tempering','expedition_exchange/outfits',
-    'expedition_exchange/relics','expedition_exchange/manuals','expedition_exchange/suits','expedition_exchange/weaves',
+    'expedition_exchange/relics','expedition_exchange/manuals','expedition_exchange/suits','expedition_exchange/weaves','expedition_exchange/materials',
     ...['crimson_steel','azure_electrum','tyrian_steel','rose_quartz'].flatMap(k=>['recipes/finish_'+k+'_mixing','recipes/finish_'+k+'_blueprint'])];
   assert.deepEqual([...build.files.keys()].filter(k=>!paths.has(k)).sort(),
-    extras.map(k=>'kubejs/data/expedition/'+k+'.json').sort());
+    extras.map(k=>'kubejs/data/expedition/'+k+'.json').concat(
+      ['super_magnet_ring','ender_ring','mining_charm','extradimensional_eye'].map(k=>'kubejs/data/enigmaticlegacy/recipes/'+k+'.json')).sort());
   for(const row of prior){
     assert(build.files.has(row.path),row.path);
     if(row.path.includes('/data/') || row.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(build.files.get(row.path).content).digest('hex'),row.sha256,row.path);
+      assert.equal(createHash('sha256').update(build.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
   const routes=get('expedition_exchange/routes');
   assert.deepEqual(routes,{schema:1,works:'expedition:progression/arcana',master:'expedition:progression/mysticism'});

@@ -6,7 +6,7 @@ const {parity,margins,audit,scan,shop}=require('./flow.cjs');
 const {plain,content}=require('./guide.cjs');
 const src=sources(),built=assemble(),stock=shop(src,built);
 const config=require('./config.json');
-const additions=['scrap_components','scrap_sheets','socket_workshop','thread_press',"field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","precision_finishing"];
+const additions=['scrap_components','scrap_sheets','socket_workshop','thread_press',"field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","master_materials","advanced_crafting","precision_finishing"];
 const variant=(off)=>assemble({...config,modules:{...config.modules,...Object.fromEntries(off.map(k=>[k,false]))}});
 test('0.7 data and images unchanged, shortcuts require no new item or workstation',()=>{
   const old=variant(additions);
@@ -15,7 +15,7 @@ test('0.7 data and images unchanged, shortcuts require no new item or workstatio
   for(const file of require('../../outputs/联动试用版-v0.7.0/文件清单.json').files) {
     assert(built.files.has(file.path),file.path);
     if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(file.path).content).digest('hex'),file.sha256,file.path);
+      assert.equal(createHash('sha256').update(built.files.get(file.path).content).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
   }
   for(const id of additions){
     const reduced=variant([id]),m=built.modules.find(x=>x.id===id);

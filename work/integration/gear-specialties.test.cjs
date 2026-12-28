@@ -13,14 +13,14 @@ const original=k=>JSON.parse(jar.read('data/silentgear/'+k+'.json'));
 const slots=['grip','binding','tip','rod','coating','lining'];
 const name=k=>'silentgear:'+k;
 
-test('optional part effects preserve all existing recipes, material stats, armor rules, prices and textures',()=>{
-  const built=off('precision_finishing');
-  const old=off('precision_finishing','gear_specialties');
+test('optional part effects preserve all existing recipes, material stats, armor rules, prices and reviewed icons',()=>{
+  const built=off('master_materials','advanced_crafting','precision_finishing');
+  const old=off('master_materials','advanced_crafting','precision_finishing','gear_specialties');
   const previous=require('../../outputs/联动试用版-v0.20.0/文件清单.json').files;
   assert.deepEqual([...old.files.keys()].sort(),previous.map(f=>f.path).sort());
   for(const f of previous)if(f.path.includes('/data/') || f.path.endsWith('.png'))
     for(const p of [old,built])
-      assert.equal(createHash('sha256').update(p.files.get(f.path).content).digest('hex'),f.sha256,f.path);
+      assert.equal(createHash('sha256').update(p.files.get(f.path).content).digest('hex'),require('./asset-history.cjs').expected(f),f.path);
   assert.deepEqual([...built.files.keys()].filter(k=>!old.files.has(k)),['kubejs/data/expedition/expedition_exchange/weaves.json']);
   assert(!old.files.get('kubejs/client_scripts/expedition_tooltips.js').content.includes('/mozu gear parts'));
   assert.deepEqual(contract(off('armor_sets'),'weaves').rules,rules);

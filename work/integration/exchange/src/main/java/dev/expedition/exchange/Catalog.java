@@ -23,7 +23,9 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         if (completed.test(base+"early_crafting") || completed.test(base+"early_expedition")) return Stage.EARLY;
         return Stage.START;
     }
-    record Bundle(String item, int count) {
+    record Bundle(String item, int count,Weaves.Quality grade) {
+        Bundle(String item,int count){this(item,count,Weaves.Quality.NONE);}
+        Bundle withCount(int n){return new Bundle(item,n,grade);}
         static Bundle read(JsonObject data) {
             fields(data,"item","count");
             String item = data.get("item").getAsString();
@@ -147,7 +149,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         ArmorSets sets=ArmorSets.EMPTY;
         Weaves weaves=Weaves.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
@@ -170,6 +172,11 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                     require(Collections.disjoint(bad,List.of("careers","refit","demand","barter","outfits")),
                             "Cannot verify specialty offers");
                     current=MasterBooks.extend(current,data);
+                }
+                else if (name.equals("materials")) {
+                    require(Collections.disjoint(bad,List.of("careers","demand","refit","barter","outfits","manuals")),
+                        "Cannot verify graded requests");
+                    current=GradedMarket.extend(current,data);
                 }
                 else if (name.equals("routes")) current=current.withRoutes(data);
                 else if (name.equals("barter")) {

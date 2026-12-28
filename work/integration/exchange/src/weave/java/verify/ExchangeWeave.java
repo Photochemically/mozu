@@ -220,6 +220,11 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"entity.npc.Villager","catchUpDemand","resetUses","updateDemand");
         provider.sequence(root+"entity.npc.Villager","restock","updateDemand","resetUses","resendOffersToTradingPlayer");
         provider.sequence(root+"item.trading.MerchantOffer","getCostA","floor","max","clamp","copyWithCount");
+        String merchant="net.minecraft.world.item.trading.MerchantOffer";
+        provider.sequence(merchant,"satisfiedBy","isRequiredItem","ItemStack.getCount","isRequiredItem","ItemStack.getCount");
+        provider.sequence(merchant,"isRequiredItem","ItemStack.isSameItem","ItemStack.hasTag","NbtUtils.compareNbt");
+        provider.sequence(merchant,"take","satisfiedBy","ItemStack.shrink","getCostB","ItemStack.shrink");
+        provider.sequence(merchant,"createTag","ItemStack.save","ItemStack.save","ItemStack.save");
         String silent="net.silentchaos512.gear.";
         for(var type:java.util.List.of("Pickaxe","Hoe","Shovel"))
             provider.sequence(silent+"item.gear.Gear"+type+"Item","m_6813_","GearHelper.onBlockDestroyed");

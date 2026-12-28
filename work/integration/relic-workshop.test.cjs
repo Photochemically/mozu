@@ -10,14 +10,14 @@ const root='kubejs/data/expedition/expedition_exchange/';
 const slots={helmet:5,chestplate:8,leggings:7,boots:4};
 const recipe=id=>src.read('data/'+id.replace(':','/recipes/')+'.json');
 
-test('0.18 gameplay data and textures stay byte-identical with two separate extensions',()=>{
+test('0.18 gameplay data and reviewed icons match with two separate extensions',()=>{
   const prior=require('../../outputs/联动试用版-v0.18.0/文件清单.json').files;
-  const built=off('precision_finishing');
-  const old=off('precision_finishing','relic_workshop','master_books','armor_sets','gear_specialties');
+  const built=off('master_materials','advanced_crafting','precision_finishing');
+  const old=off('master_materials','advanced_crafting','precision_finishing','relic_workshop','master_books','armor_sets','gear_specialties');
   assert.deepEqual([...old.files.keys()].sort(),prior.map(f=>f.path).sort());
   for(const f of prior)if(f.path.startsWith('kubejs/data/')||f.path.endsWith('.png'))
     for(const pack of [old,built])
-      assert.equal(createHash('sha256').update(pack.files.get(f.path).content).digest('hex'),f.sha256,f.path);
+      assert.equal(createHash('sha256').update(pack.files.get(f.path).content).digest('hex'),require('./asset-history.cjs').expected(f),f.path);
   assert.deepEqual([...built.files.keys()].filter(k=>!old.files.has(k)).sort(),[root+'manuals.json',root+'relics.json',root+'suits.json',root+'weaves.json']);
   for(const [id,file,other] of [['relic_workshop','relics','manuals'],['master_books','manuals','relics']]){
     const reduced=off(id);

@@ -90,7 +90,7 @@ public final class TradeReceipt {
         void clear(){active.clear();}
     }
     private static final Visits<MerchantMenu> visits=new Visits<>();
-    private static Bundle bundle(ItemStack stack) {return new Bundle(CareerOrders.id(stack),stack.getCount());}
+    private static Bundle bundle(ItemStack stack) {return GradedMarket.receipt(stack);}
 
     // Forge posts after MerchantOffer.take and increaseUses, before closing clears special prices.
     @SubscribeEvent(priority=EventPriority.LOWEST)

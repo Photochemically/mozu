@@ -7,16 +7,16 @@ const src=sources(),built=assemble(),{rows,clock}=audit(src,built);
 const line=(name,times=1,discount=false)=>rows.find(r=>r.name===name&&r.times===times&&r.discount===discount);
 const ie='immersiveengineering:',c='create:',v='minecraft:';
 
-test('all existing data and artwork remain byte-identical to 0.9 including prices, offers and player choices',()=>{
+test('0.9 data and approved icon revisions retain pinned fingerprints including prices, offers and player choices',()=>{
   const prior=require('../../outputs/联动试用版-v0.9.0/文件清单.json').files;
   const old=assemble({...require('./config.json'),modules:{...require('./config.json').modules,industrial_returns:false}});
-  assert.equal(old.files.size,prior.length+17);
+  assert.equal(old.files.size,prior.length+22);
   assert.deepEqual([...built.files.keys()].filter(f=>!old.files.has(f)).sort(),
     Object.keys(require('./modules/industrial_returns.json').resources).sort());
   for(const f of prior){
     assert(built.files.has(f.path),f.path);
     if(f.path.includes('/data/')||f.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(f.path).content).digest('hex'),f.sha256,f.path);
+      assert.equal(createHash('sha256').update(built.files.get(f.path).content).digest('hex'),require('./asset-history.cjs').expected(f),f.path);
   }
   const links=built.book.pages.flatMap(p=>JSON.parse(p).extra||[]).filter(l=>l.text.startsWith('\n› '));
   assert.equal(links.length,31);

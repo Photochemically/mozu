@@ -77,6 +77,7 @@ public final class Exchange {
         var item=BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(spec.item()));
         if (item.isEmpty()) return ItemStack.EMPTY;
         var result=new ItemStack(item.get(),spec.count());
+        if(spec.grade()!=Weaves.Quality.NONE)result.getOrCreateTag().putString(GradedMarket.KEY,spec.grade().name());
         return spec.count()<=result.getMaxStackSize()?result:ItemStack.EMPTY;
     }
 
@@ -158,7 +159,7 @@ public final class Exchange {
         }
         int requests=0;
         for(var row:active.demand()) {
-            if (!stack(row.support()).isEmpty() && !stack(row.goods()).isEmpty()
+            if (!stack(row.support()).isEmpty() && !stack(row.goods()).isEmpty() && GradedMarket.recognized(row.goods())
                     && BuiltInRegistries.VILLAGER_PROFESSION.containsKey(
                         ResourceLocation.parse("immersiveengineering:"+row.job()))) requests++;
         }
@@ -174,6 +175,8 @@ public final class Exchange {
         int available=ArmorBench.supported(state.tempering());
         String summary="委托 "+rows+"/"+active.orders().size()+" · 收购 "+requests+"/"+active.demand().size()+" · 选择 "+valid+"/"+active.nodes().size()
             +" · 维护 "+supported+"/"+expected+" · 进度 "+present+"/"+criteria.size()+" · 强化 "+available+"/"+paths;
+        var graded=GradedCare.coverage(active,state.service());
+        if(graded.expected()>0)summary+=" · 分级维护 "+graded.valid()+"/"+graded.expected();
         int pieces=state.sets().parts().size();
         long armor=SuitEffects.supported(state.sets());
         boolean consistent=SuitEffects.consistent(player,state.sets());
@@ -183,11 +186,12 @@ public final class Exchange {
         if(specialties>0)summary+=" · 部件专长 "+ready+"/"+specialties;
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties)>0 && requests==active.demand().size()
+        boolean ok=graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties)>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
                 rows,active.orders().size(),requests,active.demand().size(),valid,active.nodes().size(),present,criteria.size(),supported,expected);
+        if(graded.expected()>0)LogUtils.getLogger().info("Expedition Exchange graded maintenance={}/{}",graded.valid(),graded.expected());
         if(specialties>0)LogUtils.getLogger().info("Expedition Exchange specialties={}/{}",ready,specialties);
         if(pieces>0 || !consistent)LogUtils.getLogger().info("Expedition Exchange suits={}/{} attributesMatch={}",armor,pieces,consistent);
         if(paths!=0)LogUtils.getLogger().info("Expedition Exchange armor paths={}/{}",available,paths);
@@ -197,7 +201,7 @@ public final class Exchange {
     static MutableComponent offerLabel(Catalog.Bundle bundle) {
         var stack=stack(bundle);
         return stack.isEmpty()? Component.literal("物品未加载").withStyle(ChatFormatting.RED)
-                : Component.empty().append(stack.getHoverName()).append(" ×"+stack.getCount());
+                : Component.empty().append(stack.getHoverName()).append(bundle.grade().suffix()+" ×"+stack.getCount());
     }
 
     static MutableComponent action(String label,String command) {

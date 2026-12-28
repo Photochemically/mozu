@@ -1,0 +1,12 @@
+'use strict';
+// Only the four known pre-0.23 icons may transition to the reviewed replacements.
+const prior=require('../../outputs/联动试用版-v0.22.0/文件清单.json').files;
+const changed={
+  pistol_casing_batch:'1f9af5c42a8c86923b950e6ad5244b12bd5fe0201bc85f1b78328dc278688321',
+  rifle_casing_batch:'e054a873d3ae8d468c15fb634a21498e0dcf6f92f7c9c833c1904f9ebfe28875',
+  astral_fiber:'6d103cbee7c2d8e7be889406670bea28c9b9c209f5e1d0d49c2a7ff6a7b7f719',
+  sigil_blank:'1353add2a6dec4be9b26c639250d1be6009d62273d06a8cfa649e8e024a06d75'
+};
+const icons=new Map(Object.entries(changed).map(([key,hash])=>['kubejs/assets/expedition/textures/item/'+key+'.png',hash]));
+exports.expected=row=>icons.has(row.path)&&prior.some(old=>old.path===row.path&&old.sha256===row.sha256)
+  ?icons.get(row.path):row.sha256;

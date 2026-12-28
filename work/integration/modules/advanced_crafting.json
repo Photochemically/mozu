@@ -1,0 +1,169 @@
+{
+  "id": "advanced_crafting",
+  "title": "高阶饰品工艺成本",
+  "requires": [
+    "enigmaticlegacy",
+    "create",
+    "silentgear",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/enigmaticlegacy/recipes/super_magnet_ring.json": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:super_magnet_ring"
+        }
+      ],
+      "pattern": [
+        "LEL",
+        "GXG",
+        "MGM"
+      ],
+      "key": {
+        "X": {
+          "item": "enigmaticlegacy:magnet_ring"
+        },
+        "G": {
+          "item": "minecraft:gold_ingot"
+        },
+        "E": {
+          "item": "minecraft:ender_eye"
+        },
+        "L": {
+          "item": "minecraft:lapis_lazuli"
+        },
+        "M": {
+          "item": "silentgear:azure_electrum_ingot"
+        }
+      },
+      "result": {
+        "item": "enigmaticlegacy:super_magnet_ring"
+      }
+    },
+    "kubejs/data/enigmaticlegacy/recipes/mining_charm.json": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:mining_charm"
+        }
+      ],
+      "pattern": [
+        "NDN",
+        "IXI",
+        "GTG"
+      ],
+      "key": {
+        "N": {
+          "item": "immersiveengineering:component_steel"
+        },
+        "D": {
+          "item": "minecraft:diamond"
+        },
+        "I": {
+          "item": "minecraft:gold_ingot"
+        },
+        "G": {
+          "item": "minecraft:glowstone_dust"
+        },
+        "T": {
+          "item": "minecraft:ghast_tear"
+        },
+        "X": {
+          "item": "enigmaticlegacy:earth_heart"
+        }
+      },
+      "result": {
+        "item": "enigmaticlegacy:mining_charm"
+      }
+    },
+    "kubejs/data/enigmaticlegacy/recipes/ender_ring.json": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:ender_ring"
+        }
+      ],
+      "pattern": [
+        "MCM",
+        "IXI",
+        "NPN"
+      ],
+      "key": {
+        "X": {
+          "item": "enigmaticlegacy:iron_ring"
+        },
+        "C": {
+          "item": "minecraft:ender_chest"
+        },
+        "I": {
+          "item": "minecraft:gold_ingot"
+        },
+        "N": {
+          "item": "minecraft:gold_nugget"
+        },
+        "P": {
+          "item": "minecraft:ender_pearl"
+        },
+        "M": {
+          "item": "silentgear:blaze_gold_ingot"
+        }
+      },
+      "result": {
+        "item": "enigmaticlegacy:ender_ring"
+      }
+    },
+    "kubejs/data/enigmaticlegacy/recipes/extradimensional_eye.json": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:extradimensional_eye"
+        }
+      ],
+      "pattern": [
+        " M ",
+        "IXI",
+        "NBN"
+      ],
+      "key": {
+        "X": {
+          "item": "minecraft:ender_eye"
+        },
+        "I": {
+          "item": "silentgear:crimson_steel_ingot"
+        },
+        "N": {
+          "item": "minecraft:gold_nugget"
+        },
+        "B": {
+          "item": "create:precision_mechanism"
+        },
+        "M": {
+          "item": "minecraft:phantom_membrane"
+        }
+      },
+      "result": {
+        "item": "enigmaticlegacy:extradimensional_eye"
+      }
+    }
+  },
+  "tooltips": {
+    "enigmaticlegacy:super_magnet_ring": [
+      "用磁力之戒升级，另备两锭蔚蓝琥珀金。"
+    ],
+    "enigmaticlegacy:mining_charm": [
+      "需两个钢机械零件。用组件蓝图比手工共省 4 块钢板。"
+    ],
+    "enigmaticlegacy:ender_ring": [
+      "末影箱两侧各放一锭烈焰金。复合加工两锭共用 4 份烈焰粉。"
+    ],
+    "enigmaticlegacy:extradimensional_eye": [
+      "需两锭深红钢和精密构件。深红钢复合加工一批可留一锭。"
+    ]
+  }
+}

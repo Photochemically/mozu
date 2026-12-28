@@ -12,13 +12,14 @@ const routes={
 };
 const recipe=k=>'kubejs/data/expedition/recipes/'+k+'.json';
 
-test('disabling only precision finishing restores all 0.21 paths, prior data and textures stay byte-identical',()=>{
-  const old=off('precision_finishing');
+test('disabling only precision finishing restores all 0.21 paths, prior data and reviewed icons match',()=>{
+  const baseline={...config,modules:{...config.modules,master_materials:false,advanced_crafting:false}};
+  const full=assemble(baseline),old=assemble({...baseline,modules:{...baseline.modules,precision_finishing:false}});
   const previous=require('../../outputs/联动试用版-v0.21.0/文件清单.json').files;
   assert.deepEqual([...old.files.keys()].sort(),previous.map(row=>row.path).sort());
   for(const row of previous)if(row.path.includes('/data/')||row.path.endsWith('.png'))
     for(const bundle of [old,full])
-      assert.equal(createHash('sha256').update(bundle.files.get(row.path).content).digest('hex'),row.sha256,row.path);
+      assert.equal(createHash('sha256').update(bundle.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   assert.deepEqual([...full.files.keys()].filter(k=>!old.files.has(k)).sort(),Object.keys(moduleData.recipes).map(recipe).sort());
   assert.deepEqual(full.materials,old.materials);
   assert.deepEqual(full.items,old.items);
