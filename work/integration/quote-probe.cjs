@@ -2,11 +2,12 @@
 // Isolated test startup script only. No identities, coordinates, NBT or persistent state.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const eventName='net.minecraftforge.event.entity.player.TradeWithVillagerEvent';
-const token='[MOZU_QUOTE_012] ';
+const token='[MOZU_QUOTE_013] ';
 const ie='immersiveengineering:',em='minecraft:emerald';
 const sale=['steel_scaffolding_standard','alu_scaffolding_standard','hammer','wirecutter',
-  'armor_faraday_helmet','armor_faraday_chestplate','armor_faraday_leggings','armor_faraday_boots'].map(k=>ie+k);
-const purchase=[ie+'ingot_steel',ie+'wire_aluminum',ie+'stick_iron','silentgear:iron_rod',ie+'wire_copper',ie+'wire_electrum'];
+  'drillhead_iron','drillhead_steel','sawblade','armor_faraday_helmet','armor_faraday_chestplate','armor_faraday_leggings','armor_faraday_boots'].map(k=>ie+k);
+sale.push(...['iron_helmet','iron_chestplate','iron_leggings','iron_boots','iron_axe','iron_pickaxe','cod_bucket'].map(x=>'minecraft:'+x));
+const purchase=['minecraft:iron_ingot',ie+'ingot_steel',ie+'wire_aluminum',ie+'stick_iron','silentgear:iron_rod',ie+'wire_copper',ie+'wire_electrum'];
 const bills={'create:copper_backtank':'minecraft:copper_block','create:brass_sheet':'create:brass_nugget',
   [ie+'wire_electrum']:ie+'nugget_electrum'};
 
@@ -17,7 +18,13 @@ function watch(event,marker,selling,buying,orders,currency){
   var first=String(a.id),second=b.isEmpty()?'':String(b.id),result=String(out.id);
   if(!((first===currency && (second===''?selling.indexOf(result)>=0:orders[result]===second))||
         (result===currency && second==='' && buying.indexOf(first)>=0)))return;
-  console.info(marker+JSON.stringify({first:first,base:o.getBaseCostA().getCount(),paid:a.getCount(),
+  // Only the presence of the opt-in marker is relevant. Never log the tag set or identities.
+  var markerState='unknown';
+  try {
+    var trader=event.getAbstractVillager();
+    markerState=trader.getTags().contains('expedition_bridge.field_resident')?'marked':'unmarked';
+  }catch(ignored){}
+  console.info(marker+JSON.stringify({channel:markerState,first:first,base:o.getBaseCostA().getCount(),paid:a.getCount(),
     second:second,extra:b.getCount(),result:result,count:out.getCount(),used:o.getUses(),max:o.getMaxUses(),
     demand:o.getDemand(),special:o.getSpecialPriceDiff(),multiplier:o.getPriceMultiplier()}));
 }
@@ -31,7 +38,8 @@ function read(text){
   for(const line of text.split(/\r?\n/)){
     if(!line.includes(token))continue;
     const r=JSON.parse(line.slice(line.indexOf(token)+token.length));
-    assert.deepEqual(Object.keys(r).sort(),['base','count','demand','extra','first','max','multiplier','paid','result','second','special','used']);
+    assert.deepEqual(Object.keys(r).sort(),['base','channel','count','demand','extra','first','max','multiplier','paid','result','second','special','used']);
+    assert(['marked','unmarked','unknown'].includes(r.channel));
     const isSale=r.first===em;
     assert(isSale?(!r.second?sale.includes(r.result):Object.hasOwn(bills,r.result)&&bills[r.result]===r.second):
       r.result===em&&purchase.includes(r.first)&&!r.second);

@@ -25,12 +25,17 @@ public final class CareerOrders {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer
                 || player.isSpectator() || player.isSecondaryUseActive()
                 || !(event.getTarget() instanceof Villager villager)
-                || !eligible(villager.level().dimension().location().toString(),villager.getTags().contains(RESIDENT),
-                    !villager.isBaby(),villager.isAlive() && !villager.isTrading() && !villager.isSleeping())) return;
+                || villager.isBaby() || !villager.isAlive() || villager.isTrading() || villager.isSleeping())return;
         var data=villager.getVillagerData();
         String profession=BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession()).toString();
         var catalog=Exchange.catalog();
-        if(catalog.professions().stream().noneMatch(k->profession.equals("immersiveengineering:"+k))) return;
+        boolean pocket=resident(villager);
+        if(!WorkshopPrices.enabled(catalog,profession,pocket))return;
+        if(!pocket){
+            // No offer creation or inventory inspection outside the designated pocket residents.
+            if(villager.getClass()==Villager.class)WorkshopPrices.expect(player,villager);
+            return;
+        }
         for (var order : catalog.orders()) {
             if (!order.matches(profession,data.getLevel())) continue;
             ItemStack ingredient=Exchange.stack(order.input()), product=Exchange.stack(order.result());
@@ -54,6 +59,10 @@ public final class CareerOrders {
                 row.uses(),row.xp(),0.05F));
         }
         WorkshopPrices.expect(player,villager);
+    }
+
+    static boolean resident(Villager v){
+        return eligible(v.level().dimension().location().toString(),v.getTags().contains(RESIDENT),!v.isBaby(),v.isAlive());
     }
 
     static String id(ItemStack stack) {

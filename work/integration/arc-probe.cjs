@@ -15,6 +15,7 @@ function targets(built=assemble(),includeShapes=true){
   const refit=built.modules.some(m=>m.id==='reclaimed_orders')?contract(built,'refit').orders.map(row=>row.result.item):[];
   if(kits.length)kits.push(...['very_crude','crude','sturdy'].map(t=>'silentgear:'+t+'_repair_kit'));
   const shapes=[];
+  if(includeShapes)shapes.push(...require('./cross-market.cjs').additional);
   if(includeShapes)for(const metal of ['steel','alu']){
     shapes.push('immersiveengineering:'+metal+'_slope');
     for(const shape of ['stairs','slab'])for(const style of ['standard','wooden_top','grate_top'])
@@ -139,6 +140,8 @@ if(require.main===module){
     const report=result(fs.readFileSync(file,'utf8'));
     const {offers,prices}=require('./circular.cjs'),src=require('./economy.cjs').sources();
     const stock=offers(src);
+    report.channels=require('./cross-market.cjs').scan(report);
+    if(report.channels.alerts.length)report.needsReview=true;
     report.assessment=reconcile(report,prices(src,stock));
     report.recovery=require('./recovery.cjs').review(report,src,stock,assemble());
     // The pinned pack previously returned six scaffolds and a tank. A silent cache is not proof.

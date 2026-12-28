@@ -12,7 +12,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Clamp only the discount component of identifiable single-slot IE trades in staffed pockets.
+/** Clamp only the discount component of identifiable single-slot IE trades across workshops and regular villages.
  * Vanilla still owns base prices, demand, uses, restocks, serialization and reset on close. */
 public final class WorkshopPrices {
     private WorkshopPrices() {}
@@ -22,6 +22,8 @@ public final class WorkshopPrices {
     record Offer(String job,int level,String first,int base,String result,int count,
                  boolean single,boolean plain,int max,int xp,float multiplier) {
         int floor() {
+            int ingot=MarketLimits.ingotFloor(this);
+            if(ingot!=0)return ingot;
             if(!single || !plain || count!=1 || level<2 || level>5)return 0;
             if(EM.equals(result) && base>=4 && base<=8 && max==16 && xp==10 && multiplier==0.05f){
                 if(job.equals(IE+"engineer") && (first.equals(IE+"stick_iron") || first.equals("silentgear:iron_rod")))
@@ -39,7 +41,7 @@ public final class WorkshopPrices {
             };
         }
         boolean tracked(){
-            if(floor()>0)return true;
+            if(floor()>0 || MarketLimits.resaleMetal(this)!=null)return true;
             if(!single || !plain || level<1 || level>5 || !first.equals(EM) || base<1 || base>3
                     || count!=1 || max!=12 || xp!=1 || multiplier!=0.2f)return false;
             return (job.equals(IE+"machinist") && result.equals(IE+"hammer"))
@@ -58,16 +60,42 @@ public final class WorkshopPrices {
             (stack.isDamageableItem() && tag.size()==1 && tag.contains("Damage",3) && tag.getInt("Damage")==0));
     }
 
+    private static boolean standard(String job,ItemStack stack){
+        if(plain(stack))return true;
+        if(!job.equals("minecraft:toolsmith") || !stack.isEnchanted() || stack.isDamaged())return false;
+        if(!stack.is(net.minecraft.world.item.Items.IRON_AXE) && !stack.is(net.minecraft.world.item.Items.IRON_PICKAXE))return false;
+        var tag=stack.getTag();
+        return tag!=null && tag.contains("Enchantments",9)
+                && tag.getAllKeys().stream().allMatch(k->k.equals("Damage")||k.equals("Enchantments"));
+    }
     static Offer describe(MerchantOffer offer,String job,int level) {
         var a=offer.getBaseCostA();
         var out=offer.getResult();
         return new Offer(job,level,CareerOrders.id(a),a.getCount(),CareerOrders.id(out),out.getCount(),
-                offer.getCostB().isEmpty(),plain(a)&&plain(out),offer.getMaxUses(),offer.getXp(),offer.getPriceMultiplier());
+                offer.getCostB().isEmpty(),plain(a)&&standard(job,out),offer.getMaxUses(),offer.getXp(),offer.getPriceMultiplier());
     }
-    private static boolean apply(MerchantOffer offer,String job,int level) {
+    static boolean enabled(Catalog catalog,String job,boolean pocket){
+        if(!MarketLimits.eligible(job,!catalog.orders().isEmpty() || (pocket && !catalog.demand().isEmpty()),pocket))return false;
+        if(MarketLimits.vanilla(job))
+            return net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering")
+                && catalog.orders().stream().anyMatch(o->o.job().equals("machinist"));
+        return catalog.professions().stream().anyMatch(k->job.equals(IE+k));
+    }
+    private static boolean apply(MerchantOffer offer,String job,int level,Villager v) {
         int special=offer.getSpecialPriceDiff();
         if(special>=0 || !offer.getCostB().isEmpty())return false;
-        int adjusted=describe(offer,job,level).adjusted(special);
+        var row=describe(offer,job,level);
+        int adjusted=row.adjusted(special);
+        String metal=MarketLimits.resaleMetal(row);
+        // The largest audited listing uses thirteen ingots.
+        if(metal!=null && (long)row.base()+special<7 && net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering")){
+            try{
+                int minimum=ArcResale.minimum(v.level(),offer.getResult(),metal,row.base());
+                if(minimum>0)adjusted=Math.max(adjusted,minimum-row.base());
+            }catch(RuntimeException | LinkageError ignored){
+                // An unavailable optional recipe must not keep a player out of the trade screen.
+            }
+        }
         if(adjusted==special)return false;
         offer.setSpecialPriceDiff(adjusted);
         return true;
@@ -103,15 +131,17 @@ public final class WorkshopPrices {
         var v=pending.take(player,player.server.getTickCount());
         if(v==null || !(event.getContainer() instanceof MerchantMenu menu) || player.containerMenu!=menu
                 || v.getTradingPlayer()!=player || v.level()!=player.level() || !v.isAlive() || v.isBaby()
-                || !v.getTags().contains(CareerOrders.RESIDENT)
-                || !v.level().dimension().location().toString().equals(CareerOrders.POCKET)
+                || !CareerOrders.resident(v) && v.getClass()!=Villager.class
                 || menu.getOffers()!=v.getOffers())return;
         var data=v.getVillagerData();
         String job=BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession()).toString();
         var catalog=Exchange.catalog();
-        if(catalog.professions().stream().noneMatch(k->job.equals(IE+k)))return;
+        boolean pocket=CareerOrders.resident(v);
+        if(!enabled(catalog,job,pocket))return;
         boolean limited=false;
-        for(var offer:menu.getOffers())limited|=apply(offer,job,data.getLevel());
-        TradeDesk.opened(player,v,catalog,job,limited);
+        for(var offer:menu.getOffers())limited|=apply(offer,job,data.getLevel(),v);
+        if(pocket && !MarketLimits.vanilla(job))TradeDesk.opened(player,v,catalog,job,limited);
+        else if(limited)player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+            "工贸 · 部分工业品折扣已到下限"),true);
     }
 }

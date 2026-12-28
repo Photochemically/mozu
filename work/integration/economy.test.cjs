@@ -228,7 +228,8 @@ function runArc(mode){
 }
 test('dynamic IE cache adapter is evidence only and a simulated hit reports actual output',()=>{
   const ids=probe.targets();
-  assert.equal(ids.length,65);
+  assert.equal(ids.length,82);
+  for(const id of ['minecraft:bucket','minecraft:iron_helmet','silentgear:iron_rod','immersiveengineering:wire_aluminum'])assert(ids.includes(id));
   assert.equal(probe.targets(built,false).length,51);
   for(const key of ['steel_slope','alu_slope','stairs_steel_scaffolding_grate_top','slab_alu_scaffolding_wooden_top'])
     assert(ids.includes('immersiveengineering:'+key));

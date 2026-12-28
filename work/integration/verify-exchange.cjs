@@ -49,6 +49,10 @@ function inspect(config=cfg) {
     assert(!pattern.test(jar.read(prefix+cls+'.class').toString('latin1')),cls);
   }
   contains('WorkshopPrices',['PlayerContainerEvent$Open','getContainer','apply','WorkshopPrices$Pending']);
+  contains('MarketLimits',['ingotFloor','resaleFloor','resaleMetal','minecraft:armorer']);
+  contains('ArcResale',['ArcRecyclingRecipe','generateActualOutput','resaleFloor']);
+  contains('MetalRoutes',['MetalPressRecipe','BlastFurnaceRecipe','ArcFurnaceRecipe','KineticRoute']);
+  contains('KineticRoute',['CuttingRecipe','PressingRecipe','getRollableResults']);
   contains('StockQuote',['after','hint']);
   contains('ProductionCost',['MetalPressRecipe','findRecipe','getTotalProcessTime','getTotalProcessEnergy','HoverEvent']);
   contains('TradeReceipt$Totals',['StockQuote','hint']);

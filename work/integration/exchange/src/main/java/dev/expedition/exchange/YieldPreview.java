@@ -36,7 +36,7 @@ final class YieldPreview {
     private static MutableComponent add(MutableComponent text,ItemStack result,String quantity) {
         return text.append("  ").append(result.getItem().getDescription()).append(quantity);
     }
-    private static void show(ServerPlayer player,MutableComponent text) {
+    private static void show(ServerPlayer player,Component text) {
         player.sendSystemMessage(text);
     }
     static int inspect(ServerPlayer player) {
@@ -46,7 +46,7 @@ final class YieldPreview {
         var sample=hand.copy();
         if(EnhancementSafety.protectedInput(sample))
             return Exchange.fail(player,"请先检查镶嵌和修理包材料，暂不估算拆解。");
-        show(player,Component.literal("主手 ×"+sample.getCount()+" · 两条途径分别估算，产物按种类计。")
+        show(player,Component.literal("主手 ×"+sample.getCount()+" · 各途径独立估算，产物按种类计。")
             .withStyle(ChatFormatting.GOLD));
         if(sample.isEnchanted() || (sample.getTag()!=null && sample.getTag().contains("affix_data")))
             show(player,Component.literal("回收可能损失附魔或词缀，请先核对装备。").withStyle(ChatFormatting.RED));
@@ -57,6 +57,12 @@ final class YieldPreview {
             catch(RuntimeException | LinkageError ex){ show(player,Component.literal("粉碎配方无法估算，请查看 JEI。")); }
         }
         if(ModList.get().isLoaded("immersiveengineering")) {
+            try {
+                var routes=MetalRoutes.compare(player.level(),sample.copy());
+                if(routes!=null)show(player,routes);
+            }catch(RuntimeException | LinkageError ignored){
+                show(player,Component.literal("金属工艺暂不可比较，请核对当前配方。"));
+            }
             try { show(player,Arc.estimate(player,sample.copy())); }
             catch(RuntimeException | LinkageError ex){ show(player,Component.literal("电弧配方无法估算，请查看 JEI。")); }
         }

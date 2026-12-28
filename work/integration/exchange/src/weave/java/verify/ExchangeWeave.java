@@ -72,7 +72,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost")){
+        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -98,6 +98,7 @@ public final class ExchangeWeave extends P2Weave {
         if(!used.containsAll(namespaces))throw new AssertionError("Missing expected providers "+used);
         System.out.println("CHECKED feedback native bindings="+bindings.size());
 
+        provider.industrialTrades();
         String root="net.minecraft.world.";
         provider.sequence(root+"inventory.MerchantResultSlot","onTake","take","notifyTrade");
         provider.sequence(root+"item.trading.MerchantOffer","take","satisfiedBy","getCostA","shrink","getCostB","shrink");
@@ -130,6 +131,50 @@ public final class ExchangeWeave extends P2Weave {
             if(!Integer.valueOf(total).equals(xp.invoke(null,n)))throw new AssertionError("Unexpected XP at "+n);
         }
         System.out.println("CHECKED native experience costs=39");
+    }
+
+    // Check the game's own trade table without instantiating villagers or booting registries.
+    private void industrialTrades() throws Exception {
+        String root="net.minecraft.world.entity.npc.VillagerTrades";
+        var expected=new java.util.HashMap<>(java.util.Map.ofEntries(
+            java.util.Map.entry("ARMORER/IRON_INGOT","4,12,10"),
+            java.util.Map.entry("TOOLSMITH/IRON_INGOT","4,12,10"),
+            java.util.Map.entry("WEAPONSMITH/IRON_INGOT","4,12,10"),
+            java.util.Map.entry("ARMORER/IRON_LEGGINGS","7,1,12,1,0.2"),
+            java.util.Map.entry("ARMORER/IRON_HELMET","5,1,12,1,0.2"),
+            java.util.Map.entry("ARMORER/IRON_CHESTPLATE","9,1,12,1,0.2"),
+            java.util.Map.entry("ARMORER/IRON_BOOTS","4,1,12,1,0.2"),
+            java.util.Map.entry("WEAPONSMITH/IRON_AXE","3,1,12,1,0.2"),
+            java.util.Map.entry("TOOLSMITH/IRON_AXE","1,3,10,0.2"),
+            java.util.Map.entry("TOOLSMITH/IRON_PICKAXE","3,3,10,0.2"),
+            java.util.Map.entry("FISHERMAN/COD_BUCKET","3,1,16,1")));
+        int checked=expected.size();
+        for(var m:getClassNode(root).methods)if(m.name.equals("lambda$static$0") && m.desc.equals("(Ljava/util/HashMap;)V")){
+            String profession="";
+            for(var insn:m.instructions)if(insn instanceof org.objectweb.asm.tree.FieldInsnNode f){
+                if(f.owner.endsWith("/VillagerProfession"))profession=f.name;
+                if(!f.owner.endsWith("/Items"))continue;
+                String key=profession+"/"+f.name;
+                if(!expected.containsKey(key))continue;
+                var constants=new java.util.ArrayList<String>();
+                for(var v=f.getNext();v!=null;v=v.getNext()){
+                    if(v instanceof MethodInsnNode call && call.owner.contains("VillagerTrades$"))break;
+                    if(v instanceof org.objectweb.asm.tree.LdcInsnNode c)constants.add(c.cst.toString());
+                    if(v instanceof org.objectweb.asm.tree.IntInsnNode n)constants.add(""+n.operand);
+                    if(v.getOpcode()>=3 && v.getOpcode()<=8)constants.add(""+(v.getOpcode()-3));
+                }
+                if(!String.join(",",constants).equals(expected.remove(key)))throw new AssertionError(key+" "+constants);
+            }
+        }
+        if(!expected.isEmpty())throw new AssertionError("Unknown vanilla trade table "+expected);
+        for(String type:new String[]{"EmeraldForItems","ItemsForEmeralds"}){
+            boolean verified=false;
+            for(var m:getClassNode(root+"$"+type).methods)if(m.name.equals("<init>"))
+                for(var i:m.instructions)if(i instanceof org.objectweb.asm.tree.LdcInsnNode c
+                        && Float.valueOf(.05f).equals(c.cst))verified=true;
+            if(!verified)throw new AssertionError("Missing price multiplier for "+type);
+        }
+        System.out.println("CHECKED vanilla industrial trades="+checked);
     }
 
     private boolean resolves(String owner,String name,String desc,boolean field,boolean stat) throws Exception {

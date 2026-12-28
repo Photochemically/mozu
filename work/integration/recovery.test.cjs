@@ -119,8 +119,11 @@ test('optional isolated observer records only targeted transactions after discou
     trade=f;
   }},console:{info:l=>lines.push(l)}});
   const stack=(id,count)=>({id,getCount:()=>count,isEmpty:()=>!count});
-  function emit(a,n,out,m,b='',k=0){
-    trade({getMerchantOffer:()=>({getBaseCostA:()=>stack(a,4),getCostA:()=>stack(a,n),
+  function emit(a,n,out,m,b='',k=0,marked=null){
+    trade({getAbstractVillager:()=>({getTags:()=>({contains:key=>{
+      assert.equal(key,'expedition_bridge.field_resident');if(marked===null)throw Error('unknown');
+      return marked;
+    }})}),getMerchantOffer:()=>({getBaseCostA:()=>stack(a,4),getCostA:()=>stack(a,n),
       getCostB:()=>stack(b,k),getResult:()=>stack(out,m),getUses:()=>3,getMaxUses:()=>16,
       getDemand:()=>0,getSpecialPriceDiff:()=>n-4,getPriceMultiplier:()=>0.05})});
   }
@@ -137,5 +140,9 @@ test('optional isolated observer records only targeted transactions after discou
   assert.throws(()=>probe.read(text.replace('"paid":1','"paid":0')));
   assert.throws(()=>probe.read(text.replace('"paid":1','"paid":3')),/price differs/);
   assert.deepEqual(rows[0].ifRestocked,{demand:-10,quote:1});
+  emit('minecraft:iron_ingot',2,em,1,'',0,false);
+  emit(em,3,'minecraft:iron_helmet',1,'',0,true);
+  assert.deepEqual(probe.read(lines.join('\n')).map(r=>r.channel),['unknown','unknown','unknown','unmarked','marked']);
+  assert.throws(()=>probe.read(text.replace('"unknown"','"injected"')));
   for(const row of built.files.values())assert(!row.content.includes('MOZU_QUOTE_'));
 });

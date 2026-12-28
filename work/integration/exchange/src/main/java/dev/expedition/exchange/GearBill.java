@@ -23,8 +23,10 @@ record GearBill(String metal,String recipe,boolean plates) {
         return plates?IE+"ingot_"+metal:"minecraft:"+metal+"_ingot";
     }
     String primary(){return plates?IE+"plate_"+metal:ingot();}
-    int units(String id) {
-        if(id.equals(ingot()))return 9;
+    int units(String id) { return units(metal,id); }
+    static int units(String metal,String id) {
+        String main=metal.equals("iron")||metal.equals("copper")?"minecraft:"+metal+"_ingot":IE+"ingot_"+metal;
+        if(id.equals(main))return 9;
         return switch(metal){
             case "iron" -> id.equals("minecraft:iron_nugget")?1:0;
             case "copper" -> id.equals(IE+"nugget_copper") || id.equals("create:copper_nugget")?1:0;

@@ -70,7 +70,7 @@
   "jeiInfo": {
     "immersiveengineering:mold_wire": [
       "一叠 9 粒同种金属直接压成 2 根线。适用铜、铝、钢和琥珀金。",
-      "两家的铜粒都能用，同一叠用同一家。"
+      "两家的铜粒都能用，同一叠用同一家。手持金属用 /mozu yield 比较工艺。"
     ]
   },
   "guidePages": [

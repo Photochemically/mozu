@@ -96,8 +96,9 @@ public final class TradeReceipt {
         if(!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer
                 || !(event.getAbstractVillager() instanceof Villager v) || v.getTradingPlayer()!=player
                 || !(player.containerMenu instanceof MerchantMenu menu) || menu.getOffers()!=v.getOffers()
-                || !v.getTags().contains(CareerOrders.RESIDENT)
-                || !v.level().dimension().location().toString().equals(CareerOrders.POCKET))return;
+                || player.level()!=v.level())return;
+        boolean resident=CareerOrders.resident(v);
+        if(!resident && v.getClass()!=Villager.class)return;
         var offer=event.getMerchantOffer();
         if(offer==null || !menu.getOffers().contains(offer))return;
         var data=v.getVillagerData();
@@ -106,9 +107,9 @@ public final class TradeReceipt {
         var catalog=Exchange.catalog();
         String job=profession.toString();
         if(offer.getCostB().isEmpty()){
-            if(catalog.professions().stream().noneMatch(k->job.equals(WorkshopPrices.IE+k))
+            if(!WorkshopPrices.enabled(catalog,job,resident)
                     || !WorkshopPrices.describe(offer,job,data.getLevel()).tracked())return;
-        }else if(!TradeDesk.managed(catalog,offer,job,data.getLevel()))return;
+        }else if(!resident || !TradeDesk.managed(catalog,offer,job,data.getLevel()))return;
         var a=offer.getCostA();
         var b=offer.getCostB();
         var out=offer.getResult();

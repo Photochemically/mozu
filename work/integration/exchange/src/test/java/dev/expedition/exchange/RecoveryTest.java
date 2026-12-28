@@ -33,7 +33,7 @@ class RecoveryTest {
 
     @Test void unrelatedRecipesAndUnknownAlloysAreUntouched() {
         for(String name:new String[]{"steel_scaffolding","slab_steel_slope","treated_scaffolding",
-                "alu_scaffolding_standard_extra","armor_steel_helmet","hammer","wire_aluminum","component_steel",
+                "alu_scaffolding_standard_extra","armor_steel_helmet","hammer","wire_aluminum_extra","component_steel",
                 "slab_stairs_alu_scaffolding_standard"})assertNull(lookup(PREFIX+name));
         assertNull(lookup("another:recycling/steel_scaffolding_standard"));
         assertNull(lookup(IE+"arc_furnace/steel_scaffolding_standard"));
