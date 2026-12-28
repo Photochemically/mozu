@@ -8,6 +8,17 @@ const sale=['steel_scaffolding_standard','alu_scaffolding_standard','hammer','wi
   'drillhead_iron','drillhead_steel','sawblade','armor_faraday_helmet','armor_faraday_chestplate','armor_faraday_leggings','armor_faraday_boots'].map(k=>ie+k);
 sale.push(...['iron_helmet','iron_chestplate','iron_leggings','iron_boots','iron_axe','iron_pickaxe','cod_bucket'].map(x=>'minecraft:'+x));
 const purchase=['minecraft:iron_ingot',ie+'ingot_steel',ie+'wire_aluminum',ie+'stick_iron','silentgear:iron_rod',ie+'wire_copper',ie+'wire_electrum'];
+const supplies=['coal_coke','treated_wood_horizontal','treated_wood_vertical','treated_wood_packaged'].map(k=>ie+k);
+purchase.push(...supplies);
+// No profession, XP or NBT in this log. A price below the floor calls for inspection, not a verdict.
+function supplyCheck(row){
+  if(!supplies.includes(row.first))return {};
+  const [lo,hi]=row.first===ie+'coal_coke'?[8,16]:[4,6];
+  if(row.base<lo || row.base>hi || row.count!==1 || row.max!==16 || Math.fround(row.multiplier)!==Math.fround(.05))
+    return {supply:'other-listing'};
+  const minimum=Math.ceil(row.base/2);
+  return {minimum,supply:row.paid<minimum || row.base+row.special<minimum?'review':'within-bound'};
+}
 const bills={'create:copper_backtank':'minecraft:copper_block','create:brass_sheet':'create:brass_nugget',
   [ie+'wire_electrum']:ie+'nugget_electrum'};
 
@@ -52,7 +63,7 @@ function read(text){
     // Hypotheses only. This event cannot identify earlier restocks or the next player's discount.
     const change=state=>({...state,withoutSpecial:quote(r.base,state.demand,0,r.multiplier)});
     const ordinary=restocked(r);
-    rows.push({...r,firstSlotDelta:r.paid-r.base,remaining:r.max-r.used,ifRestocked:ordinary,
+    rows.push({...r,...supplyCheck(r),firstSlotDelta:r.paid-r.base,remaining:r.max-r.used,ifRestocked:ordinary,
       ordinaryWithoutSpecial:change(ordinary).withoutSpecial,ifCatchUp:[1,2].map(n=>change(caughtUp(r,n)))});
   }
   assert(rows.length,'No matching completed trades');

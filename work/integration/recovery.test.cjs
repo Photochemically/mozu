@@ -119,13 +119,13 @@ test('optional isolated observer records only targeted transactions after discou
     trade=f;
   }},console:{info:l=>lines.push(l)}});
   const stack=(id,count)=>({id,getCount:()=>count,isEmpty:()=>!count});
-  function emit(a,n,out,m,b='',k=0,marked=null){
+  function emit(a,n,out,m,b='',k=0,marked=null,base=4){
     trade({getAbstractVillager:()=>({getTags:()=>({contains:key=>{
       assert.equal(key,'expedition_bridge.field_resident');if(marked===null)throw Error('unknown');
       return marked;
-    }})}),getMerchantOffer:()=>({getBaseCostA:()=>stack(a,4),getCostA:()=>stack(a,n),
+    }})}),getMerchantOffer:()=>({getBaseCostA:()=>stack(a,base),getCostA:()=>stack(a,n),
       getCostB:()=>stack(b,k),getResult:()=>stack(out,m),getUses:()=>3,getMaxUses:()=>16,
-      getDemand:()=>0,getSpecialPriceDiff:()=>n-4,getPriceMultiplier:()=>0.05})});
+      getDemand:()=>0,getSpecialPriceDiff:()=>n-base,getPriceMultiplier:()=>0.05})});
   }
   const em='minecraft:emerald';
   emit(em,1,ie+'alu_scaffolding_standard',4);
@@ -149,5 +149,15 @@ test('optional isolated observer records only targeted transactions after discou
   emit(em,3,'minecraft:iron_helmet',1,'',0,true);
   assert.deepEqual(probe.read(lines.join('\n')).map(r=>r.channel),['unknown','unknown','unknown','unmarked','marked']);
   assert.throws(()=>probe.read(text.replace('"unknown"','"injected"')));
+  for(const form of ['horizontal','packaged','vertical'])emit(ie+'treated_wood_'+form,2,em,1);
+  emit(ie+'treated_wood_horizontal',1,em,1);
+  emit(ie+'coal_coke',4,em,1,'',0,false,8);
+  emit(ie+'coal_coke',4,em,1,'',0,false,9);
+  emit(ie+'coal_coke',1,em,1,'',0,false,2);
+  emit(ie+'coke',1,em,1);
+  emit(ie+'slab_treated_wood_horizontal',1,em,1);
+  const supply=probe.read(lines.join('\n')).slice(5);
+  assert.deepEqual(supply.map(r=>r.supply),['within-bound','within-bound','within-bound','review','within-bound','review','other-listing']);
+  assert.deepEqual(supply.map(r=>r.minimum),[2,2,2,2,4,5,undefined]);
   for(const row of built.files.values())assert(!row.content.includes('MOZU_QUOTE_'));
 });

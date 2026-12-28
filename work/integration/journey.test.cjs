@@ -9,7 +9,7 @@ const ie='immersiveengineering:', c='create:', v='minecraft:';
 const original=id=>src.read('data/'+id.replace(':','/recipes/')+'.json');
 const off=(...names)=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(k=>[k,false]))}});
 test('0.8 data and artwork stay byte-identical, disabling the four additions preserves earlier gameplay',()=>{
-  const old=off('field_barter','wire_recovery','scrap_parts','woven_shortcut');
+  const old=off('industrial_returns','field_barter','wire_recovery','scrap_parts','woven_shortcut');
   assert.equal(old.modules.length,48);
   assert.deepEqual(old.items,built.items);
   const files=require('../../outputs/联动试用版-v0.8.0/文件清单.json').files;

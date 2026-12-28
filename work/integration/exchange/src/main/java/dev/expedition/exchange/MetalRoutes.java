@@ -89,7 +89,8 @@ final class MetalRoutes {
         var blast=BlastFurnaceRecipe.findRecipe(level,sample.copy(),null);
         if(blast!=null && blast.getClass()==BlastFurnaceRecipe.class && blast.input.getCount()==1
                 && product(blast.output.get(),IE+"ingot_steel",1) && product(blast.slag.get(),IE+"slag",1))
-            line("高炉炼钢",run(count,1,1,0,blast.time)," · 需燃料 / "+(long)count*blast.time+" 配方刻，矿渣 ×"+count);
+            line("高炉炼钢",run(count,1,1,0,blast.time)," · 需燃料 / "+(long)count*blast.time+" 配方刻，矿渣 ×"+count
+                +IndustrialRoutes.fuels(level,(long)count*blast.time));
         var additives=NonNullList.withSize(4,ItemStack.EMPTY);
         additives.set(0,stack(IE+"dust_coke",1));
         var arc=ArcFurnaceRecipe.findRecipe(level,sample.copy(),additives);
@@ -98,7 +99,7 @@ final class MetalRoutes {
                 || arc.getBaseOutputs().size()!=1 || !product(arc.getBaseOutputs().get(0),IE+"ingot_steel",1)
                 || !product(arc.slag.get(),IE+"slag",1))return;
         var r=run(count,1,1,arc.getTotalProcessEnergy(),arc.getTotalProcessTime());
-        line("电弧炼钢",r,r.electric()+"，需焦炭粉 ×"+count+"，矿渣 ×"+count);
+        line("电弧炼钢",r,r.electric()+"，需焦煤粉 ×"+count+"，矿渣 ×"+count);
     }
     private void kinetic(){
         String compat="compat/immersiveengineering/";

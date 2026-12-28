@@ -5,6 +5,45 @@ import static dev.expedition.exchange.WorkshopPrices.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PriceWindowTest {
+    @Test void cokeAndAllThreeBoardsKeepAtLeastHalfOfEachNativeLot(){
+        for(int level=1;level<=5;level++)for(String id:new String[]{"coal_coke","treated_wood_horizontal",
+                "treated_wood_vertical","treated_wood_packaged"}){
+            boolean coke=id.equals("coal_coke");
+            for(int b=coke?8:4;b<=(coke?16:6);b++){
+                var row=new Offer(IE+(coke?"machinist":"engineer"),level,IE+id,b,EM,1,true,true,16,2,.05f);
+                assertTrue(row.tracked());
+                for(int delta=-64;delta<=16;delta++){
+                    int limited=row.adjusted(delta);
+                    assertEquals(Math.max((b+1)/2,b+delta),b+limited);
+                    assertEquals(limited,row.adjusted(limited));
+                    assertEquals((b+1)/2,b+row.adjusted(-64));
+                    if(delta>=-1)assertEquals(delta,limited);
+                }
+            }
+        }
+    }
+
+    @Test void secondSlotSpecialItemsAndCustomListingsRemainUntouched(){
+        String job=IE+"machinist",id=IE+"coal_coke";
+        for(var o:java.util.List.of(
+                new Offer(IE+"engineer",1,id,8,EM,1,true,true,16,2,.05f),
+                new Offer(job,1,IE+"coke",8,EM,1,true,true,16,2,.05f),
+                new Offer(job,1,id,7,EM,1,true,true,16,2,.05f),
+                new Offer(job,1,id,17,EM,1,true,true,16,2,.05f),
+                new Offer(job,1,id,8,EM,1,false,true,16,2,.05f),
+                new Offer(job,1,id,8,EM,1,true,false,16,2,.05f),
+                new Offer(job,1,id,8,EM,2,true,true,16,2,.05f),
+                new Offer(job,1,id,8,EM,1,true,true,15,2,.05f),
+                new Offer(job,1,id,8,EM,1,true,true,16,1,.05f),
+                new Offer(job,1,id,8,EM,1,true,true,16,2,.2f),
+                new Offer(job,1,id,8,"minecraft:diamond",1,true,true,16,2,.05f),
+                new Offer(IE+"engineer",1,IE+"slab_treated_wood_horizontal",4,EM,1,true,true,16,2,.05f))){
+            assertEquals(0,o.floor());
+            assertEquals(-64,o.adjusted(-64));
+            assertFalse(o.tracked());
+        }
+    }
+
     private Offer sell(String part,int base,int xp){
         return new Offer(IE+"electrician",3,EM,base,IE+"armor_faraday_"+part,1,true,true,3,xp,0.2f);
     }

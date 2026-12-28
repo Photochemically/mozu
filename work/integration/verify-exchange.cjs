@@ -49,6 +49,14 @@ function inspect(config=cfg) {
     assert(!pattern.test(jar.read(prefix+cls+'.class').toString('latin1')),cls);
   }
   contains('WorkshopPrices',['PlayerContainerEvent$Open','getContainer','apply','WorkshopPrices$Pending']);
+  contains('IndustrialRoutes',['SawmillRecipe','CrusherRecipe','BlastFurnaceFuel','CokeOvenRecipe',
+    'getTotalProcessEnergy','sawmill_bladeDamage','secondaryStripping','secondaryOutputs','coalBlocks','sawEnergy']);
+  contains('ScrapFeed',['brass_ingot_from_compacting','SupplyPlan','HoverEvent']);
+  contains('ScrapFeed$Stamp',['MetalPressRecipe','findRecipe','getTotalProcessEnergy']);
+  contains('WorkshopPrices$Offer',['supplyFloor']);
+  contains('MarketLimits',['supplyFloor','coal_coke','treated_wood_horizontal','treated_wood_vertical','treated_wood_packaged']);
+  for(const cls of ['YieldPreview$Wheel','YieldPreview$Arc'])contains(cls,['ScrapFeed','attach']);
+  assert(!/getActualItemOutputs|nextFloat|nextDouble|RandomSource/.test(jar.read(prefix+'IndustrialRoutes.class').toString('latin1')));
   contains('MarketLimits',['ingotFloor','resaleFloor','resaleMetal','minecraft:armorer']);
   contains('ArcResale',['ArcRecyclingRecipe','generateActualOutput','resaleFloor']);
   contains('MetalRoutes',['MetalPressRecipe','BlastFurnaceRecipe','ArcFurnaceRecipe','KineticRoute']);

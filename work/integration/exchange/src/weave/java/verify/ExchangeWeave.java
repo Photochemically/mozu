@@ -78,7 +78,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute")){
+        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -114,6 +114,16 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence("dev.shadowsoffire.apotheosis.mixin.AnvilMenuMixin","apoth_chargeOptimalLevels",
                 "getTotalExperienceForLevel","chargeExperience");
         String ie="blusunrize.immersiveengineering.common.";
+        provider.sequence(ie+"blocks.multiblocks.logic.FurnaceHandler","tickServer",
+                "getProcessSpeed","doRecipeIO","getRecipe","getBurnTimeOf");
+        provider.sequence(ie+"blocks.multiblocks.logic.sawmill.SawmillProcess","getRecipeDependentData",
+                "getTotalProcessTime","getTotalProcessEnergy","getTotalProcessTime");
+        provider.sequence(ie+"blocks.multiblocks.logic.sawmill.SawmillProcess","processStep",
+                "extractEnergy","extractEnergy","getRelativeProcessStep");
+        provider.sequence(ie+"crafting.serializers.SawmillRecipeSerializer","readFromJson",
+                "getAsJsonArray","addToSecondaryStripping","addToSecondaryOutput");
+        provider.sequence("blusunrize.immersiveengineering.api.crafting.CrusherRecipe","getActualItemOutputs",
+                "StackWithChance.stack","nextFloat","StackWithChance.chance","add");
         provider.sequence(ie+"crafting.ArcRecyclingRecipe","matches","test");
         provider.sequence(ie+"blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic","enqueueProcesses",
                 "addProcessToQueue","getConsumedAdditives","getCount");
@@ -130,7 +140,7 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"entity.npc.Villager","restock","updateDemand","resetUses","resendOffersToTradingPlayer");
         provider.sequence(root+"item.trading.MerchantOffer","getCostA","floor","max","clamp","copyWithCount");
         provider.sequence(ie.replace("common.","api.")+"crafting.MetalPressRecipe","findRecipe","getRecipesByMold","matches","getActualRecipe");
-        System.out.println("CHECKED trade, anvil, arc, press and attribute call order=20");
+        System.out.println("CHECKED trade, anvil, industrial and attribute call order="+provider.sequences);
         // Invoke only Placebo's pure cost helper from the locked jar, not a menu or a running world.
         var xp=Class.forName("dev.shadowsoffire.placebo.util.EnchantmentUtils")
                 .getMethod("getTotalExperienceForLevel",int.class);
@@ -201,13 +211,14 @@ public final class ExchangeWeave extends P2Weave {
     private static boolean visible(int flags,boolean stat){
         return java.lang.reflect.Modifier.isPublic(flags) && java.lang.reflect.Modifier.isStatic(flags)==stat;
     }
+    private int sequences;
     private void sequence(String owner,String name,String... calls) throws Exception {
         var cls=getClassNode(owner);
         for(var m:cls.methods)if(m.name.equals(name)){
             int index=0;
             for(var insn:m.instructions)if(insn instanceof MethodInsnNode call){
                 String signature=call.owner+"."+call.name;
-                if((call.name.equals(calls[index]) || signature.endsWith("/"+calls[index])) && ++index==calls.length)return;
+                if((call.name.equals(calls[index]) || signature.endsWith("/"+calls[index])) && ++index==calls.length){ sequences++; return; }
             }
         }
         throw new AssertionError(owner+"."+name+" missing "+String.join(", ",calls));

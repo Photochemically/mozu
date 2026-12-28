@@ -58,6 +58,12 @@ final class YieldPreview {
         }
         if(ModList.get().isLoaded("immersiveengineering")) {
             try {
+                var industrial=IndustrialRoutes.compare(player.level(),sample.copy());
+                if(industrial!=null)show(player,industrial);
+            }catch(RuntimeException | LinkageError ignored){
+                show(player,Component.literal("工业副产暂不可估算，请核对当前配方。"));
+            }
+            try {
                 var routes=MetalRoutes.compare(player.level(),sample.copy());
                 if(routes!=null)show(player,routes);
             }catch(RuntimeException | LinkageError ignored){
@@ -86,11 +92,14 @@ final class YieldPreview {
             var text=Component.literal(milling?"粉碎轮 · 采用研磨配方":"粉碎轮 · 常规产出");
             var results=recipe.getRollableResults();
             if(results.isEmpty() || results.size()>16)throw new IllegalArgumentException("Unsupported crushing results");
+            var feed=new ScrapFeed();
             for(var output:results){
                 var stack=output.getStack();
                 if(stack.isEmpty())throw new IllegalArgumentException("Empty result");
                 add(text,stack,quantity(stack.getCount(),sample.getCount(),output.getChance()));
+                if(output.getChance()==1)feed.add(stack,sample.getCount());
             }
+            feed.attach(player.level(),text);
             // applyRecipe adds the crafting remainder once after the per-item loop.
             if(sample.hasCraftingRemainingItem()){
                 var left=sample.getCraftingRemainingItem();
@@ -122,11 +131,14 @@ final class YieldPreview {
             // The pinned recycling class ignores the seed. Use its own damage and nugget rounding.
             var outputs=recipe.generateActualOutput(sample,empty,0L);
             var text=Component.literal("电弧回收 · 空辅料槽首批");
+            var feed=new ScrapFeed();
             int n=0;
             for(var output:outputs)if(!output.isEmpty()){
                 add(text,output,quantity(output.getCount(),1,1));
+                feed.add(output,batch.runs());
                 n++;
             }
+            feed.attach(player.level(),text);
             int energy=recipe.getTotalProcessEnergy();
             if(recipe.input.getCount()==1 && sample.getCount()==1){
                 try {

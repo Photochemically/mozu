@@ -22,6 +22,8 @@ public final class WorkshopPrices {
     record Offer(String job,int level,String first,int base,String result,int count,
                  boolean single,boolean plain,int max,int xp,float multiplier) {
         int floor() {
+            int supply=MarketLimits.supplyFloor(this);
+            if(supply!=0)return supply;
             int ingot=MarketLimits.ingotFloor(this);
             if(ingot!=0)return ingot;
             if(!single || !plain || count!=1 || level<2 || level>5)return 0;

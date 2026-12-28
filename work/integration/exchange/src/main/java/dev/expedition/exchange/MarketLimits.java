@@ -20,6 +20,18 @@ final class MarketLimits {
     static boolean eligible(String job,boolean enabled,boolean pocket){
         return enabled && (industrial(job) || vanilla(job) || pocket && job.startsWith(IE));
     }
+    // A shared coke oven makes both items. Limit deep discounts independently without changing base or stock.
+    static int supplyFloor(Offer o){
+        if(!o.single() || !o.plain() || o.level()<1 || o.level()>5 || !o.result().equals(EM)
+                || o.count()!=1 || o.xp()!=2 || o.max()!=16 || o.multiplier()!=0.05f)return 0;
+        boolean wood=o.job().equals(IE+"engineer") && o.base()>=4 && o.base()<=6 && switch(o.first()){
+            case IE+"treated_wood_horizontal", IE+"treated_wood_vertical", IE+"treated_wood_packaged" -> true;
+            default -> false;
+        };
+        boolean coke=o.job().equals(IE+"machinist") && o.first().equals(IE+"coal_coke")
+                && o.base()>=8 && o.base()<=16;
+        return wood || coke ? (o.base()+1)/2 : 0;
+    }
     static int ingotFloor(Offer o){
         if(!o.single() || !o.plain() || o.level()<2 || o.level()>5 || !o.result().equals(EM) ||
                 o.count()!=1 || o.xp()!=10 || o.max()!=12 || o.multiplier()!=0.05f)return 0;

@@ -46,6 +46,8 @@ test('模块迁移保留第一阶段所有配方、材料和城市规则；覆�
         assert.deepEqual(owner,['affix_salvage']);
       else if(/^kubejs\/data\/silentgear\/tags\/items\/grader_catalysts\/tier[234]\.json$/.test(rel))
         assert.deepEqual(owner,['affix_grading']);
+      else if(/^kubejs\/data\/immersiveengineering\/recipes\/sawmill\/treated_wood_(horizontal|vertical|packaged)_slab\.json$/.test(rel))
+        assert.deepEqual(owner,['industrial_returns']);
       else assert.equal(rel,'kubejs/data/lostcities/lostcities/conditions/chestloot.json');
     }
     assert(!rel.includes('runtime_probe'));
@@ -206,7 +208,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1};
+  const notes={jei_information:14, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:5};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -373,6 +375,16 @@ test('玩家指南章节齐全且无内部编号/命令/权重/未开放内容',
   ];
   for (const re of banned) assert(!re.test(text), `forbidden content in guide: ${re}`);
 });
+const sawOverrides=[...built.files.keys()].filter(key=>key.startsWith('kubejs/data/immersiveengineering/recipes/'));
+test('防腐木仅覆盖可复原的三条锯台阶配方，主产和用电保留',()=>{
+  assert.equal(sawOverrides.length,config.modules.industrial_returns?3:0);
+  for(const file of sawOverrides){
+    const wood=path.basename(file,'_slab.json');
+    assert.deepEqual(JSON.parse(built.files.get(file).content),{
+      type:'immersiveengineering:sawmill',energy:800,input:{item:'immersiveengineering:'+wood},
+      result:{item:'immersiveengineering:slab_'+wood,count:2},secondaries:[]});
+  }
+});
 const overrides=[...built.files.keys()].filter(key=>key.startsWith('kubejs/data/apotheosis/recipes/salvaging/'));
 const catalysts=[...built.files.keys()].filter(key=>key.startsWith('kubejs/data/silentgear/tags/items/grader_catalysts/'));
 const serviceFile=built.files.get('kubejs/data/expedition/expedition_exchange/service.json');
@@ -395,6 +407,6 @@ test('五档词缀拆解、分级标签与工业维护按模块隔离',()=>{
   assert.equal(serviceIds.length,enabled.industrial_service?14:0);
   assert.equal(new Set(serviceIds).size,serviceIds.length);
 });
-const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,salvageOverrides:overrides.length,catalystTags:catalysts.length,serviceTargets:serviceIds.length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
+const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,salvageOverrides:overrides.length,sawOverrides:sawOverrides.length,catalystTags:catalysts.length,serviceTargets:serviceIds.length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};
 fs.writeFileSync(path.join(output,'静态检查结果.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

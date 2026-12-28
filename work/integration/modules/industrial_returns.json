@@ -1,0 +1,71 @@
+{
+  "id": "industrial_returns",
+  "title": "循环供料与副产物",
+  "requires": [
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/immersiveengineering/recipes/sawmill/treated_wood_horizontal_slab.json": {
+      "type": "immersiveengineering:sawmill",
+      "energy": 800,
+      "input": {
+        "item": "immersiveengineering:treated_wood_horizontal"
+      },
+      "result": {
+        "count": 2,
+        "item": "immersiveengineering:slab_treated_wood_horizontal"
+      },
+      "secondaries": []
+    },
+    "kubejs/data/immersiveengineering/recipes/sawmill/treated_wood_vertical_slab.json": {
+      "type": "immersiveengineering:sawmill",
+      "energy": 800,
+      "input": {
+        "item": "immersiveengineering:treated_wood_vertical"
+      },
+      "result": {
+        "count": 2,
+        "item": "immersiveengineering:slab_treated_wood_vertical"
+      },
+      "secondaries": []
+    },
+    "kubejs/data/immersiveengineering/recipes/sawmill/treated_wood_packaged_slab.json": {
+      "type": "immersiveengineering:sawmill",
+      "energy": 800,
+      "input": {
+        "item": "immersiveengineering:treated_wood_packaged"
+      },
+      "result": {
+        "count": 2,
+        "item": "immersiveengineering:slab_treated_wood_packaged"
+      },
+      "secondaries": []
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:coal_coke": [
+      "高炉连续炼钢时，1 份焦煤供 1 锭。凑成块再烧更省燃料，停炉空烧会损失余热。",
+      "要走电弧炉再磨粉。粉碎与燃烧只能选一条。",
+      "机械师收焦煤、结构工程师收防腐木板，深折扣时仍需原单至少一半的货，零头向上取整。"
+    ],
+    "immersiveengineering:coke": [
+      "9 份煤先压块再炼焦，多取 500 mB 杂酚油。焦煤块连续供热可炼 10 锭钢，磨粉只得 9 份。",
+      "先备好铁、输出空间和排油管。手持物料用 /mozu yield 查用量。"
+    ],
+    "immersiveengineering:slag": [
+      "留作温室肥料，或粉碎成矿渣沙砾再送工业粉碎机取沙。两条路分开备料。"
+    ],
+    "immersiveengineering:dust_wood": [
+      "4 份锯末和 1 桶水做 2 张纸。锯原木或回收旧楼梯可收集锯末。",
+      "防腐木台阶可拼回整块，锯这种台阶不再出锯末。"
+    ],
+    "immersiveengineering:slag_gravel": [
+      "沉浸工程粉碎机可处理矿渣沙砾，沙子可稳定供料，燧石按额外产出处理。"
+    ]
+  },
+  "guidePages": [
+    "循环供料\n\n手持煤、焦煤或废料输入 /mozu yield。炼焦先留油罐空间，高炉先备齐铁。凑够九份煤再压块，多取杂酚油。\n\n同一份焦煤，烧掉就不能再磨粉。",
+    "边角料去向\n\n工业粉碎机能把矿渣磨成沙砾，再磨成沙。额外的燧石别算进保底。\n\n锯原木留锯末做纸。防腐木锯出台阶还能拼回，来回切不产锯末。"
+  ]
+}
