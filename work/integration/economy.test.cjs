@@ -166,6 +166,14 @@ test('parts have complementary uses, reachable source ingredients and no free st
     assert(sg.includes(key),key);
 });
 
+test('the in-game arc observer avoids Rhino loop const and the KubeJS hasTag overload',()=>{
+  const source=probe.script();
+  const start=source.indexOf('while(recipes.hasNext())');
+  assert(start>0);
+  assert.doesNotMatch(source.slice(start),/\bconst\s+\w+/);
+  assert.doesNotMatch(source,/\.hasTag\s*\(\s*\)/);
+  assert.match(source,/\.getNbtString\(\)/);
+});
 function runArc(mode){
   const lines=[];
   class Stack {
@@ -175,7 +183,7 @@ function runArc(mode){
     getMaxDamage(){return 100;}
     setDamageValue(n){this.damage=n;}
     getDamageValue(){return this.damage||0;}
-    hasTag(){return mode==='tagged';}
+    getNbtString(){return mode==='tagged'?'{probe:1b}':'null';}
     isEmpty(){return false;}
     getCount(){return this.count;}
     setCount(n){this.count=n;}

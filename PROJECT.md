@@ -2,7 +2,7 @@
 
 当前重点为[加工预估、装备对照与交易收支](work/integration/RETURNS.md)。联动包、指南与独立 Forge 组件 expedition_exchange 版本为 0.10.0。[上版的一步指引](work/integration/JOURNEY.md)和奖励、交易、配方保留。/mozu 通过独立组件按主手物品预估粉碎和电弧回收，比较常用槽位的装备修正。职业房按玩家和菜单记录本次成交，关闭窗口汇总，不写存档。JEI 增加整单备料提示。KubeJS 升级脚本不包含 JAR。
 
-L13 暂时冻结新增功能，保留低频合测、多人和发布验收。[离线结果](PROGRESS.md#returns-0100)与实机分开。隔离实例仍是联动 0.2.1、单独汉化与 v4 桥接。
+L13 暂时冻结新增功能，保留低频合测、多人和发布验收。隔离实例已装 0.10.0 联动数据与交易组件，保留已有汉化和 v4 桥接。[离线结果](PROGRESS.md#returns-0100)与[单人实测](PROGRESS.md#workshop-field-0100)分开记录。
 
 L13 [特殊建筑与完整分流条件](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)将发布前的原件、候选包、有效配置和存档核对与启动时的注册表校验分开。仅在完整 v11 会话中允许无开发标记的分级口袋结算，外部试点沿用隔离限制。[多人传送](work/l13/WDA_RUNTIME_BATCH1.md#landing-claims)分开保存每位玩家的行程。回程检查落点依赖的相邻区块，临时占位后复查离开位置与目的地，取消或异常会释放。关服后可按[七图实物核对](work/l13/SEVEN_FIELD.md#recheck)读取登记容器和运输矿车。正式开关保持关闭。[当前离线结果](PROGRESS.md#landing-storage-20261227)不替代真人并发和无标记发布世界验收。
 

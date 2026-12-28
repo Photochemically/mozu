@@ -164,6 +164,12 @@ function simulate(rows,inject){
   });
   return lines.join('\n');
 }
+test('the pinned Rhino can revisit material callbacks without a const redeclaration',()=>{
+  const source=script(checks);
+  const start=source.indexOf('cases.forEach(');
+  assert(start>0);
+  assert.doesNotMatch(source.slice(start),/\bconst\s+\w+/);
+});
 test('standalone probe checks primary materials, tags and actual output counts in a simulated server',()=>{
   assert.equal(checks.filter(c=>c[0]==='recipe').length,82);
   assert.equal(checks.filter(c=>c[0]==='material').length,22);

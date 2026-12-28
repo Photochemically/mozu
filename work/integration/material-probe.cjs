@@ -47,52 +47,53 @@ function inspect(event, cases, stamp){
   console.info('[MOZU_MATERIAL_BEGIN] '+stamp);
   const server=event.server;
   const failures=[];
+  // The pinned Rhino re-declares loop-local const bindings on the next iteration.
   cases.forEach(row=>{
     try {
       if(row[0]==='tag'){
         if(!Ingredient.of('#'+row[2]).test(Item.of(row[1])))throw Error('tag '+row[2]);
       }else if(row[0]==='grade'){
-        const Grader=Java.loadClass('net.silentchaos512.gear.block.grader.GraderTileEntity');
-        const sample=Item.of(row[1]);
+        var Grader=Java.loadClass('net.silentchaos512.gear.block.grader.GraderTileEntity');
+        var sample=Item.of(row[1]);
         if(sample.isEmpty()||!Ingredient.of('#silentgear:grader_catalysts').test(sample)
             ||Grader.getCatalystTier(sample)!==row[2])throw Error('wrong catalyst tier');
       }else if(row[0]==='material'){
-        const Manager=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialManager');
-        const Instance=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialInstance');
-        const mat=Manager.from(Item.of(row[1]));
+        var Manager=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialManager');
+        var Instance=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialInstance');
+        var mat=Manager.from(Item.of(row[1]));
         if(!mat||String(mat.getId())!==row[2])throw Error('material '+(mat?mat.getId():'missing'));
-        const it=mat.getPartTypes(Instance.of(mat)).iterator();
-        const parts=[];
+        var it=mat.getPartTypes(Instance.of(mat)).iterator();
+        var parts=[];
         while(it.hasNext())parts.push(String(it.next().getName()));
         if(parts.sort().join(',')!==row[3].map(p=>'silentgear:'+p).join(','))throw Error('parts '+parts);
       }else{
-        const RL=Java.loadClass('net.minecraft.resources.ResourceLocation');
-        const lookup=server.getRecipeManager().byKey(new RL(row[1]));
+        var RL=Java.loadClass('net.minecraft.resources.ResourceLocation');
+        var lookup=server.getRecipeManager().byKey(new RL(row[1]));
         if(!lookup.isPresent())throw Error('missing');
-        const recipe=lookup.get();
+        var recipe=lookup.get();
         if(row[0]==='salvage'){
-          const outputs=recipe.getOutputs();
+          var outputs=recipe.getOutputs();
           if(outputs.size()!==1)throw Error('duplicate salvage output');
-          const output=outputs.get(0);
+          var output=outputs.get(0);
           if(output.getMin()!==row[3]||output.getMax()!==row[4]||output.getStack().getCount()!==1||
               !output.getStack().getItem().equals(Item.of(row[2]).getItem()))throw Error('unexpected salvage rule');
           return;
         }
         if(row[5]){
-          const drops=recipe.getRollableResults();
+          var drops=recipe.getRollableResults();
           if(drops.size()!==row[5].length)throw Error('wrong recovery output count');
           for(let j=0;j<drops.size();j++){
-            const entry=drops.get(j), item=entry.getStack(), expected=row[5][j];
+            var entry=drops.get(j), item=entry.getStack(), expected=row[5][j];
             if(item.isEmpty()||!item.getItem().equals(Item.of(expected[0]).getItem())
                 ||item.getCount()!==expected[1]||Math.abs(entry.getChance()-expected[2])>0.000001)
               throw Error('wrong recovery output '+j);
           }
         }
         if(row[6]){
-          const inputs=row[4]==='immersiveengineering:blueprint'?recipe.inputs:[recipe.input];
+          var inputs=row[4]==='immersiveengineering:blueprint'?recipe.inputs:[recipe.input];
           if(inputs.length!==row[6].length)throw Error('wrong size of bill');
           for(let j=0;j<inputs.length;j++){
-            const bill=row[6][j];
+            var bill=row[6][j];
             if(inputs[j].getCount()!==bill[1]||!inputs[j].getBaseIngredient().test(Item.of(bill[0])))
               throw Error('wrong batch ingredient '+j);
             if((row[1]==='expedition:press_scrap_copper'||row[1]==='expedition:press_wire_copper')&&!inputs[j].getBaseIngredient().test(Item.of('create:copper_nugget')))
@@ -100,12 +101,12 @@ function inspect(event, cases, stamp){
           }
         }
         if(row[7]){
-          const fluids=recipe.getFluidIngredients(), regs=Java.loadClass('net.minecraftforge.registries.ForgeRegistries');
+          var fluids=recipe.getFluidIngredients(), regs=Java.loadClass('net.minecraftforge.registries.ForgeRegistries');
           if(fluids.size()!==1||fluids.get(0).getRequiredAmount()!==row[7][1])throw Error('wrong fluid amount');
-          const matches=fluids.get(0).getMatchingFluidStacks();
+          var matches=fluids.get(0).getMatchingFluidStacks();
           if(matches.size()!==1||String(regs.FLUIDS.getKey(matches.get(0).getFluid()))!==row[7][0])throw Error('wrong fluid');
         }
-        const stack=row[4]==='immersiveengineering:arc_furnace'?recipe.getBaseOutputs().get(0):
+        var stack=row[4]==='immersiveengineering:arc_furnace'?recipe.getBaseOutputs().get(0):
           recipe.getResultItem(server.registryAccess());
         if(!stack||stack.isEmpty()||!stack.getItem().equals(Item.of(row[2]).getItem())||stack.getCount()!==row[3])
           throw Error('unexpected output '+stack);

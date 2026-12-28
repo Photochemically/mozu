@@ -32,37 +32,40 @@ function observe(event,ids,stamp){
   const recipes=Arc.RECIPES.getRecipes(event.server.overworld()).iterator();
   const hits=[];
   let dynamic=0;
+  // The pinned Rhino re-declares loop-local const bindings on the next iteration.
   while(recipes.hasNext()){
-    const r=recipes.next();
+    var r=recipes.next();
     if(!(r instanceof Recycling))continue;
     dynamic++;
-    const qty=r.input.getCount();
-    const ingredient=r.input.getBaseIngredient();
+    var qty=r.input.getCount();
+    var ingredient=r.input.getBaseIngredient();
     for(let i=0;i<samples.length;i++){
       if(!ingredient.test(samples[i]))continue;
-      const sample=samples[i].copy();
+      var sample=samples[i].copy();
       sample.setCount(qty);
-      const recipe=String(r.getId());
-      const max=sample.isDamageableItem()?sample.getMaxDamage():0;
-      const wear=[0];
+      var recipe=String(r.getId());
+      var max=sample.isDamageableItem()?sample.getMaxDamage():0;
+      var wear=[0];
       if(max>1)wear.push(Math.floor(max/2));
       if(max>2)wear.push(max-1);
-      const trials=[];
+      var trials=[];
       for(let j=0;j<wear.length;j++){
-        const input=sample.copy();
+        var input=sample.copy();
         if(max>0)input.setDamageValue(wear[j]);
-        const empty=Empty.withSize(4,Item.of('minecraft:air'));
-        const chosen=Arc.findRecipe(event.server.overworld(),input,empty);
-        const selected=chosen==null?null:String(chosen.getId());
-        const matches=r.matches(input,empty);
-        const returned=[];
+        var empty=Empty.withSize(4,Item.of('minecraft:air'));
+        var chosen=Arc.findRecipe(event.server.overworld(),input,empty);
+        var selected=chosen==null?null:String(chosen.getId());
+        var matches=r.matches(input,empty);
+        var returned=[];
         let tagged=false;
         if(matches){
-          const stacks=r.generateActualOutput(input,empty,0).iterator();
+          var stacks=r.generateActualOutput(input,empty,0).iterator();
           while(stacks.hasNext()){
-            const stack=stacks.next();
+            var stack=stacks.next();
             if(stack.isEmpty())continue;
-            if(stack.hasTag())tagged=true;
+            // KubeJS masks hasTag() with its item-tag membership overload.
+            var nbt=String(stack.getNbtString());
+            if(nbt!=='null'&&nbt!=='{}')tagged=true;
             returned.push([String(stack.id),stack.getCount()]);
           }
         }
