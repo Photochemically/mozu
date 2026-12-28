@@ -1,0 +1,79 @@
+{
+  "id": "master_books",
+  "title": "大师专长附魔书",
+  "requires": [
+    "expedition_exchange",
+    "dimdoors",
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [
+    "career_orders"
+  ],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/manuals.json": {
+      "schema": 1,
+      "books": [
+        {
+          "job": "engineer",
+          "emeralds": 18,
+          "input": {
+            "item": "create:brass_hand",
+            "count": 1
+          },
+          "enchantment": "minecraft:silk_touch",
+          "rank": 1
+        },
+        {
+          "job": "machinist",
+          "emeralds": 16,
+          "input": {
+            "item": "immersiveengineering:component_steel",
+            "count": 2
+          },
+          "enchantment": "minecraft:efficiency",
+          "rank": 4
+        },
+        {
+          "job": "electrician",
+          "emeralds": 14,
+          "input": {
+            "item": "immersiveengineering:component_electronic",
+            "count": 2
+          },
+          "enchantment": "minecraft:respiration",
+          "rank": 3
+        },
+        {
+          "job": "outfitter",
+          "emeralds": 16,
+          "input": {
+            "item": "dimdoors:stable_fabric",
+            "count": 3
+          },
+          "enchantment": "minecraft:feather_falling",
+          "rank": 4
+        },
+        {
+          "job": "gunsmith",
+          "emeralds": 16,
+          "input": {
+            "item": "create:sturdy_sheet",
+            "count": 2
+          },
+          "enchantment": "minecraft:blast_protection",
+          "rank": 4
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "大师的专长\n\n想留下原装备，就向五级职业居民买附魔书，再用铁砧合上。工程师擅长精准采集，机械师擅长效率，电工提供水下呼吸，皮肤商提供摔落保护，军火商提供爆炸保护。\n\n拿起旧装备查 /mozu orders hand，或用 /mozu orders master 看全部。"
+  ],
+  "jeiInfo": {
+    "immersiveengineering:component_electronic": [
+      "五级电工接受 2 个电子元件和 14 颗绿宝石，提供水下呼吸 III 附魔书。",
+      "其余职业也有专长。用 /mozu orders master 查原价，库存和实价以窗口为准。"
+    ]
+  }
+}

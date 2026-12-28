@@ -19,7 +19,7 @@ public final class GearCheck {
 
     record Sample(String item, int enchantability, int durability, int damage, int prior, Tag enchants, Tag affixes) {
         static Sample read(String item, int value, int durability, CompoundTag root) {
-            if(durability<=0 || (!item.startsWith("silentgear:") && !Maintenance.accepts(item)
+            if(durability<=0 || (!item.startsWith("silentgear:") && !Maintenance.accepts(item) && !RelicWorkshop.accepts(item)
                     && (root==null || !root.contains("affix_data",Tag.TAG_COMPOUND)))) return null;
             int damage=root==null?0:root.getInt("Damage");
             int prior=root==null?0:root.getInt("RepairCost");
@@ -90,6 +90,11 @@ public final class GearCheck {
         if(baseline.containsKey(id))header.append(Exchange.action("比较","gear compare")).append(Exchange.action("清除","gear clear"));
         else header.append(Exchange.action("记录","gear mark"));
         if(Exchange.loaded.tempering().targets().containsKey(key))header.append(Exchange.action("铁砧强化","gear enhance"));
+        if(Exchange.loaded.service().targets().containsKey(key) && copy.isDamaged())
+            header.append(Exchange.action("维修","service"));
+        if(Exchange.catalog().orders().stream().anyMatch(o->MasterBooks.BOOK.equals(o.result().item())))
+            header.append(Exchange.action("查适配","orders hand"));
+        if(copy.isEnchanted() || now.affixes()!=null)header.append(Exchange.action("拆解估算","yield"));
         player.sendSystemMessage(header);
         GearFeedback.report(player,null,null,now,GearFeedback.read(hand));
         return 1;

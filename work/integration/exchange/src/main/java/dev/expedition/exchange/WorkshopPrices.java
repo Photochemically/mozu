@@ -88,7 +88,9 @@ public final class WorkshopPrices {
         if(special>=0)return false;
         if(!offer.getCostB().isEmpty()){
             if(!CareerOrders.resident(v) || ArmorBench.masterMark(Exchange.catalog(),offer,job,level)==null)return false;
-            int capped=Tempering.discount(offer.getBaseCostA().getCount(),special);
+            int base=offer.getBaseCostA().getCount();
+            int capped=MasterBooks.BOOK.equals(CareerOrders.id(offer.getResult()))
+                    ?MasterBooks.discount(base,special):Tempering.discount(base,special);
             if(capped==special)return false;
             offer.setSpecialPriceDiff(capped);
             return true;

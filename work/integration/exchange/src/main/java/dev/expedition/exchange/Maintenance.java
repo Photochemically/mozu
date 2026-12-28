@@ -6,7 +6,8 @@ import java.util.Map;
 import static dev.expedition.exchange.Catalog.*;
 
 /** Pure price calculation. No per-player state, reservations or inventory writes. */
-record Maintenance(Map<String,Rule> targets) {
+record Maintenance(Map<String,Rule> targets,boolean preservation) {
+    Maintenance(Map<String,Rule> targets){this(targets,false);}
     static final Maintenance EMPTY=new Maintenance(Map.of());
     Maintenance { targets=Map.copyOf(targets); }
 

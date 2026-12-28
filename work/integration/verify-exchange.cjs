@@ -103,18 +103,33 @@ function inspect(config=cfg) {
   contains('WorkshopPrices',['masterMark','discount']);
   contains('TradeReceipt',['masterMark']);
   contains('CareerOrders',['product']);
-  const jobs=payload('expedition_exchange/careers').orders.concat(extra,outfits);
+  const books=payload('expedition_exchange/manuals').books;
+  const relics=payload('expedition_exchange/relics');
+  const jobs=payload('expedition_exchange/careers').orders.concat(extra,outfits,books);
+  contains('ArmorBench',['isAllowedOnBooks','minecraft:enchanted_book','bookCandidate','improves']);
+  contains('MasterBooks',['silk_touch','efficiency','respiration','feather_falling','blast_protection']);
+  contains('RelicWorkshop',['dimdoors:world_thread','enigmaticlegacy:etherium','depth_strider']);
+  contains('WorkshopCare',['assess','restore','affixes','gems']);
+  contains('SalvageEstimate',['getSalvageCounts','findMatch','fullCharge']);
+  const quote=jar.read(prefix+'SalvageEstimate.class').toString('latin1');
+  for(const op of ['salvageItem','RandomSource','getBestPossibleSalvageResults'])assert(!quote.includes(op),op);
   const demand=payload('expedition_exchange/demand').demand;
   const barter=payload('expedition_exchange/barter');
   assert.deepEqual([barter.support.item,barter.support.count,barter.goods.item,barter.goods.count,barter.emeralds,barter.uses,barter.xp],
     ['minecraft:bone',8,'minecraft:rotten_flesh',24,1,3,4]);
   contains('Catalog',['withBarter','barter','minecraft:rotten_flesh']);
-  contains('TradeDesk',['opened','orders hand','orders bag','select','MerchantMenu']);
+  contains('TradeDesk',['opened','orders hand','orders bag','orders master','bookCandidate','select','MerchantMenu']);
   contains('Trail',['minecraft:inventory_changed','items','remaining']);
   contains('Catalog$Demand',['minecraft:emerald','present','matches']);
   const service=payload('expedition_exchange/service').service;
   const targets=new Set(service.flatMap(s=>s.targets));
   assert.deepEqual([service.length,targets.size],[5,14]);
+  for(const set of relics.sets)for(const rule of relics.upgrades)for(const slot of rule.slots){
+    const item=set.family+'_'+slot;
+    targets.add(item);
+    paths.push(item);
+  }
+  assert.deepEqual([targets.size,paths.length,new Set(paths).size,books.length],[26,39,20,5]);
   contains('ServiceAnvil',['AnvilUpdateEvent','setMaterialCost','setCost','setOutput','preview']);
   contains('ArcBalance',['withSize','getMatchingStacks','ArcRates']);
   contains('mixin/MixerPowerMixin',['writeSaveNBT','readSaveNBT','getMaxEnergyStored','serializeNBT','deserializeNBT']);
@@ -144,7 +159,7 @@ function inspect(config=cfg) {
     const a=payload('advancements/'+id.slice(11));
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
-  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[25,10,4,8]);
+  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length+new Set(jobs.map(row=>row.job)).size,
     service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};

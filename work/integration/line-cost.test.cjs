@@ -8,11 +8,11 @@ const src=sources(),built=assemble(),d=evidence(src,built);
 
 test('count archive definitions separately from runtime matches and JEI information',()=>{
   assert.deepEqual([d.arcs,d.random,d.mixed],[86,30,15]);
-  assert.equal(built.jeiInfo.size,95);
+  assert.equal(built.jeiInfo.size,100);
   for(const id of ['graphite_electrode','sawblade','fiberboard'])
     assert(built.jeiInfo.has('immersiveengineering:'+id));
   const original=require('../../outputs/联动试用版-v0.14.0/文件清单.json').files;
-  assert.equal(original.length+5,built.files.size);
+  assert.equal(original.length+7,built.files.size);
   for(const f of original)if(f.path.includes('/data/')||f.path.endsWith('.png'))
     assert.equal(require('node:crypto').createHash('sha256').update(built.files.get(f.path).content).digest('hex'),f.sha256,f.path);
 });

@@ -145,7 +145,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         Maintenance service=Maintenance.EMPTY;
         Tempering tempering=Tempering.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
@@ -155,6 +155,17 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                 else if (name.equals("outfits")) {
                     require(Collections.disjoint(bad,List.of("careers","refit","demand","barter")),"Cannot verify master stock");
                     current=Tempering.outfits(current,data);
+                }
+                else if (name.equals("relics")) {
+                    require(Collections.disjoint(bad,List.of("service","tempering")),"Cannot verify workshop routes");
+                    var relics=RelicWorkshop.extend(service,tempering,data);
+                    service=relics.service();
+                    tempering=relics.tempering();
+                }
+                else if (name.equals("manuals")) {
+                    require(Collections.disjoint(bad,List.of("careers","refit","demand","barter","outfits")),
+                            "Cannot verify specialty offers");
+                    current=MasterBooks.extend(current,data);
                 }
                 else if (name.equals("routes")) current=current.withRoutes(data);
                 else if (name.equals("barter")) {

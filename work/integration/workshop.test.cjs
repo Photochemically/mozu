@@ -9,7 +9,7 @@ const {sources}=require('./economy.cjs');
 const {archive}=require('../l13/audit-lib.cjs');
 const config=require('./config.json'),built=assemble(),src=sources(),proof=audit(src,built);
 const ids=['advanced_metallurgy','industrial_kits','powder_finishing','affix_salvage','affix_grading','industrial_service'];
-const later=["reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits"];
+const later=["reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop"];
 const mod=prefix=>path.join(process.env.MOZU_MODS_DIR,src.files.find(f=>f.startsWith(prefix)));
 function bytecode(prefix,...names){
   const exe=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javap.exe':'javap'):'javap';

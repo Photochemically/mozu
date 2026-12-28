@@ -57,10 +57,30 @@ public final class ArmorBench {
         return out;
     }
 
+    // A conservative shortlist, not a substitute for the actual anvil result or its price.
+    static boolean bookCandidate(ItemStack hand,Mark mark) {
+        if(mark==null || hand.getCount()!=1)return false;
+        var sample=hand.copy();
+        if(!sample.isDamageableItem() || sample.getDamageValue()>=sample.getMaxDamage())return false;
+        var stored=ArmorTags.read(sample.getTag());
+        var effect=find(mark.enchantment());
+        if(stored==null || !allowed(sample,effect,mark.rank(),stored))return false;
+        int active=sample.getEnchantmentLevel(effect);
+        return sample.getAllEnchantments().getOrDefault(effect,0)==active
+            && MasterBooks.improves(stored.getOrDefault(mark.enchantment(),0),active,mark.rank(),effect.getMaxLevel());
+    }
+
     static ItemStack product(Order order) {
         return product(order.result(),order.mark());
     }
     static ItemStack product(Bundle result,Mark mark) {
+        if(MasterBooks.BOOK.equals(result.item()) && mark!=null) {
+            var effect=find(mark.enchantment());
+            if(effect==null || result.count()!=1 || mark.rank()<1 || mark.rank()>effect.getMaxLevel()
+                    || !effect.isTradeable() || !effect.isAllowedOnBooks() || effect.isTreasureOnly() || effect.isCurse())
+                return ItemStack.EMPTY;
+            return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(effect,mark.rank()));
+        }
         var product=Exchange.stack(result);
         return mark==null?product:make(product,mark,null);
     }
@@ -127,7 +147,7 @@ public final class ArmorBench {
     static int preview(ServerPlayer player) {
         var left=player.getMainHandItem().copy();
         var rules=Exchange.loaded.tempering().targets().get(CareerOrders.id(left));
-        if(rules==null || left.getCount()!=1)return Exchange.fail(player,"主手请拿一件钢甲、潜水头盔或潜水靴。");
+        if(rules==null || left.getCount()!=1)return Exchange.fail(player,"主手请拿一件可强化的工业防具、维度门织甲或以太防具。");
         player.sendSystemMessage(Component.literal("铁砧 · 左放防具，右放材料，不同时改名。每次提升一级。")
                 .append(Exchange.action("记录","gear mark")));
         for(var rule:rules) {

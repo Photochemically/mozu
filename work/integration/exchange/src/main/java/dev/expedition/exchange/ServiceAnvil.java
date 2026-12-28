@@ -44,7 +44,8 @@ public final class ServiceAnvil {
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void update(AnvilUpdateEvent event) {
-        if(!(event.getPlayer() instanceof ServerPlayer) || !event.getOutput().isEmpty()) return;
+        if(!(event.getPlayer() instanceof ServerPlayer player) || player.isSpectator()
+                || player instanceof net.minecraftforge.common.util.FakePlayer || !event.getOutput().isEmpty())return;
         if(event.getRight().isEmpty() || !Exchange.loaded.service().targets().containsKey(id(event.getLeft()))) return;
         var left=event.getLeft().copy();
         var right=event.getRight().copy();
@@ -52,9 +53,9 @@ public final class ServiceAnvil {
         if(rule==null || !left.isDamaged() || right.isEmpty() || right.hasTag() || !rule.material().equals(id(right))
             || left.getItem().isValidRepairItem(left,right)
             || !unchangedName(event.getName(),left.getHoverName().getString(),left.hasCustomHoverName())) return;
-        int prior=left.getBaseRepairCost();
-        if(prior<0 || event.getCost()<0) return;
-        var price=rule.quote(left.getMaxDamage(),left.getDamageValue(),right.getCount(),Math.max(prior,event.getCost()));
+        var fee=care(left,event.getCost());
+        if(fee==null)return;
+        var price=rule.quote(left.getMaxDamage(),left.getDamageValue(),right.getCount(),fee.prior());
         if(price==null) return;
         var output=left.copy();
         int remaining=left.getDamageValue()-price.restored();
@@ -64,6 +65,26 @@ public final class ServiceAnvil {
         event.setCost(price.cost());
         event.setMaterialCost(price.units());
         event.setOutput(output);
+    }
+
+    private static WorkshopCare.Fee care(ItemStack item,int initial) {
+        return WorkshopCare.assess(item.getTag(),item.getBaseRepairCost(),initial,Exchange.loaded.service().preservation());
+    }
+
+    static Component fullCharge(ServerPlayer player,ItemStack left) {
+        var rule=match(left);
+        if(rule==null)return null;
+        var part=Exchange.stack(new Catalog.Bundle(rule.material(),1));
+        if(part.isEmpty() || left.getItem().isValidRepairItem(left,part))return null;
+        var paid=care(left,0);
+        if(paid==null)return null;
+        var bill=WorkshopCare.restore(rule,left.getMaxDamage(),left.getDamageValue(),paid.prior());
+        if(bill==null)return null;
+        var result=Component.literal("修满共需 ").append(part.getHoverName()).append(" ×"+bill.units()+" · ");
+        if(bill.visits()==1)return result.append(fee(player,bill.lastCost()));
+        if(bill.firstCost()==bill.lastCost())return result.append(bill.visits()+" 次，每次"+fee(player,bill.firstCost()));
+        return result.append("前 "+(bill.visits()-1)+" 次每次"+fee(player,bill.firstCost())
+            +"，最后一次"+fee(player,bill.lastCost()));
     }
 
     static int preview(ServerPlayer player) {
@@ -81,18 +102,25 @@ public final class ServiceAnvil {
         int level=player.experienceLevel;
         boolean creative=player.getAbilities().instabuild;
         int available=TradeDesk.count(player,part);
-        var plan=Maintenance.plan(rule,left.getMaxDamage(),left.getDamageValue(),left.getBaseRepairCost(),
+        var paid=care(left,0);
+        if(paid==null)return Exchange.fail(player,"装备强化数据异常，暂不提供工业维护。");
+        var plan=Maintenance.plan(rule,left.getMaxDamage(),left.getDamageValue(),paid.prior(),
                 available,level,creative);
         var message=Component.literal("铁砧维护 · ").append(part.getHoverName());
         if(plan==null) {
             player.sendSystemMessage(message.append(left.isDamaged()?" · 已超出费用范围":" · 耐久已满"));
             return 0;
         }
+        if(paid.floor()>0)player.sendSystemMessage(Component.literal(paid.summary()));
         var q=plan.full();
         message.append(" ×"+q.units()+" 可恢复 "+q.restored()+" 点耐久 · ")
                .append(fee(player,q.cost()));
         if(plan.missing()>0)message.append(" · 背包还缺 "+plan.missing()+" 份普通材料");
         player.sendSystemMessage(message.append("。实际费用以铁砧为准。"));
+        if(q.restored()<left.getDamageValue()) {
+            var total=fullCharge(player,left);
+            if(total!=null)player.sendSystemMessage(total);
+        }
         var smaller=plan.affordable();
         if(smaller!=null && smaller.units()<q.units())
             player.sendSystemMessage(Component.literal("现在可先放 "+smaller.units()+" 份，恢复 "+smaller.restored()

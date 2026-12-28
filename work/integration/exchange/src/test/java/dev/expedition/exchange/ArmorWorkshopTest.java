@@ -15,7 +15,7 @@ class ArmorWorkshopTest {
     private static JsonObject outfitsData() throws IOException {
         return CatalogTest.read("master_outfits","outfits");
     }
-    private static Map<String,JsonElement> files() throws Exception {
+    static Map<String,JsonElement> files() throws Exception {
         var map=new HashMap<String,JsonElement>();
         map.put("tempering",armor());
         map.put("outfits",outfitsData());

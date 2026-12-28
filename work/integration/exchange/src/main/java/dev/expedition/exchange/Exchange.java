@@ -98,7 +98,7 @@ public final class Exchange {
             .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))
             .then(literal("orders").executes(c->TradeDesk.show(c.getSource().getPlayerOrException(),null))
                 .then(argument("job",StringArgumentType.word())
-                    .suggests((c,b)->SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(catalog().professions().stream(),java.util.stream.Stream.of("bag","hand")),b))
+                    .suggests((c,b)->SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(catalog().professions().stream(),java.util.stream.Stream.of("bag","hand","master")),b))
                     .executes(c->TradeDesk.show(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"job")))))
             .then(literal("rewards").executes(c->list(c.getSource().getPlayerOrException())).then(node)));
     }

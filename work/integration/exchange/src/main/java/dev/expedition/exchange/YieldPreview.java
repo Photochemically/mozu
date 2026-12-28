@@ -52,6 +52,14 @@ final class YieldPreview {
             show(player,Component.literal("回收可能损失附魔或词缀，请先核对装备。").withStyle(ChatFormatting.RED));
         if(sample.isDamaged() && Exchange.loaded.service().targets().containsKey(CareerOrders.id(sample)))
             show(player,Exchange.action("想保留装备？先对比维修费用","service"));
+        if(ModList.get().isLoaded("apotheosis") && sample.isDamageableItem()){
+            try {
+                var quote=SalvageEstimate.show(player,sample.copy());
+                if(quote!=null)show(player,quote);
+            }catch(RuntimeException | LinkageError unavailable){
+                show(player,Component.literal("神化拆解暂不可估算，请核对拆解台。"));
+            }
+        }
         if(ModList.get().isLoaded("create")) {
             try { show(player,Wheel.estimate(player,sample.copy())); }
             catch(RuntimeException | LinkageError ex){ show(player,Component.literal("粉碎配方无法估算，请查看 JEI。")); }

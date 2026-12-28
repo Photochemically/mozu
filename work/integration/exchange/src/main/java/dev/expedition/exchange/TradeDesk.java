@@ -104,19 +104,36 @@ final class TradeDesk {
         var catalog=catalog();
         if(catalog.professions().isEmpty())return fail(player,"当前未启用职业房交易。");
         var links=Component.literal("职业房 ").append(action("背包","orders bag")).append(action("主手","orders hand"));
+        if(catalog.orders().stream().anyMatch(o->o.mark()!=null))links.append(action("大师","orders master"));
         for(String job:catalog.professions())links.append(action(profession(job).getString(),"orders "+job));
         player.sendSystemMessage(links);
         boolean bag=tab==null || tab.equals("bag"),hand="hand".equals(tab);
-        if(!bag && !hand && !catalog.professions().contains(tab))return fail(player,"没有找到这个职业的交易。");
+        boolean master="master".equals(tab);
+        if(!bag && !hand && !master && !catalog.professions().contains(tab))return fail(player,"没有找到这个职业的交易。");
         var held=player.getMainHandItem();
         if(hand && (held.isEmpty()||CareerOrders.id(held).equals(CURRENCY)))
             return fail(player,"主手拿一种材料或成品再查。绿宝石请用背包查询。");
-        var rows=rows(catalog,bag||hand?null:tab).stream()
+        var rows=rows(catalog,bag||hand||master?null:tab).stream()
+            .filter(r->!master || r.mark()!=null)
             .filter(r->!stack(r.first).isEmpty() && !stack(r.second).isEmpty() && !ArmorBench.product(r.result,r.mark).isEmpty()).toList();
-        if(hand)player.sendSystemMessage(action("也查粉碎和电弧回收","yield"));
-        var plans=select(rows,hand?CareerOrders.id(held):null,b->count(player,stack(b)));
-        if(plans.isEmpty())return fail(player,"这件物品没有职业房报价。可在 JEI 查看用途。");
-        var header=bag?Component.literal("按背包备料"):hand?Component.literal("主手相关"):profession(tab);
+        if(hand){
+            player.sendSystemMessage(action("也查粉碎和电弧回收","yield"));
+            String focus=CareerOrders.id(held);
+            var relevant=new ArrayList<Row>();
+            boolean suggested=false;
+            for(var row:rows){
+                if(row.relates(focus))relevant.add(row);
+                else if(MasterBooks.BOOK.equals(row.result.item()) && ArmorBench.bookCandidate(held,row.mark)){
+                    relevant.add(row);
+                    suggested=true;
+                }
+            }
+            rows=relevant;
+            if(suggested)player.sendSystemMessage(Component.literal("已列出主手可考虑的专长书。适配和费用以铁砧为准。"));
+        }
+        var plans=select(rows,null,b->count(player,stack(b)));
+        if(plans.isEmpty())return fail(player,master?"当前没有可用的大师委托。":"这件物品没有职业房报价。可在 JEI 查看用途。");
+        var header=master?Component.literal("大师 · 防具可直接穿，附魔书另上铁砧"):bag?Component.literal("按背包备料"):hand?Component.literal("主手相关"):profession(tab);
         player.sendSystemMessage(header.append(" · 各单独算，按原价与满库存估算。实际看窗口。").withStyle(ChatFormatting.GOLD));
         if(bag) {
             int ready=(int)plans.stream().filter(p->p.batches>0).count();
@@ -124,7 +141,7 @@ final class TradeDesk {
                 "备齐 "+ready+" 种"+(ready>5?"，先列五种，点职业看全部。":"。")));
             plans=plans.subList(0,Math.min(plans.size(),ready==0?3:Math.min(5,ready)));
         }
-        for(var p:plans)player.sendSystemMessage(line(p,bag||hand));
+        for(var p:plans)player.sendSystemMessage(line(p,bag||hand||master));
         return 1;
     }
 

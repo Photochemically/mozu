@@ -208,7 +208,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
+  const notes={relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -319,6 +319,31 @@ test('交易引用和节点来源完整，组件数据没有缺失物品、悬�
       assert(order.emeralds>0 && order.input.item!==order.result.item);
     }
   }
+  if(config.modules.master_books){
+    const {books}=file('manuals');
+    assert.equal(books.length,5);
+    assert.equal(new Set(books.map(o=>o.job)).size,5);
+    assert.equal(new Set(books.map(o=>o.enchantment)).size,5);
+    for(const o of books){
+      check(o.input);
+      assert(o.rank>=1 && o.rank<=4 && o.emeralds>=12 && o.emeralds<=32);
+    }
+  }
+  if(config.modules.relic_workshop){
+    const {sets,upgrades}=file('relics');
+    const slots=['helmet','chestplate','leggings','boots'];
+    assert.deepEqual([sets.length,new Set(sets.map(s=>s.family)).size,upgrades.length],[3,3,4]);
+    for(const group of sets){
+      valid(group.material);
+      for(const slot of slots){
+        valid(group.family+'_'+slot);
+        const parts=upgrades.filter(r=>r.slots.includes(slot)).map(r=>r.material);
+        assert.equal(parts.length,2);
+        assert.equal(new Set([group.material,...parts]).size,3);
+        parts.forEach(valid);
+      }
+    }
+  }
   if(config.modules.master_outfits){
     const {orders}=file('outfits');
     assert.equal(new Set(orders.map(o=>o.job)).size,5);
@@ -411,6 +436,10 @@ const overrides=[...built.files.keys()].filter(key=>key.startsWith('kubejs/data/
 const catalysts=[...built.files.keys()].filter(key=>key.startsWith('kubejs/data/silentgear/tags/items/grader_catalysts/'));
 const serviceFile=built.files.get('kubejs/data/expedition/expedition_exchange/service.json');
 const serviceIds=serviceFile?JSON.parse(serviceFile.content).service.flatMap(group=>group.targets):[];
+if(config.modules.relic_workshop){
+  const doc=JSON.parse(built.files.get('kubejs/data/expedition/expedition_exchange/relics.json').content);
+  for(const group of doc.sets)for(const slot of ['helmet','chestplate','leggings','boots'])serviceIds.push(group.family+'_'+slot);
+}
 test('五档词缀拆解、分级标签与工业维护按模块隔离',()=>{
   const enabled=config.modules;
   assert.equal(overrides.length,enabled.affix_salvage?5:0);
@@ -426,7 +455,7 @@ test('五档词缀拆解、分级标签与工业维护按模块隔离',()=>{
     const tier={tier2:'rare',tier3:'epic',tier4:'mythic'}[path.basename(file,'.json')];
     assert.deepEqual(JSON.parse(built.files.get(file).content),{replace:false,values:[{id:'apotheosis:'+tier+'_material',required:false}]});
   }
-  assert.equal(serviceIds.length,enabled.industrial_service?14:0);
+  assert.equal(serviceIds.length,(enabled.industrial_service?14:0)+(enabled.relic_workshop?12:0));
   assert.equal(new Set(serviceIds).size,serviceIds.length);
 });
 const result={version:config.version,status:'static_checks_passed',checks,counts:{files:manifest.files.length,modules:built.modules.length,recipeJsons:Object.keys(built.recipes).length,salvageOverrides:overrides.length,sawOverrides:sawOverrides.length,catalystTags:catalysts.length,serviceTargets:serviceIds.length,materials:Object.keys(built.materials).length,guidePages:built.book.pages.length,jeiInfoEntries:built.jeiInfo.size},limitation:`Only static checks. No Minecraft launch/reload, machine processing, combat, world generation or save roundtrip performed for v${config.version}.`};

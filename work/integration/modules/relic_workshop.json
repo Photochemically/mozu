@@ -1,0 +1,110 @@
+{
+  "id": "relic_workshop",
+  "title": "神秘防具工业改造与维护",
+  "requires": [
+    "expedition_exchange",
+    "dimdoors",
+    "enigmaticlegacy",
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/relics.json": {
+      "schema": 1,
+      "sets": [
+        {
+          "family": "dimdoors:world_thread",
+          "material": "create:brass_sheet",
+          "percent": 25,
+          "cap": 64,
+          "levels": 2,
+          "limit": 2
+        },
+        {
+          "family": "dimdoors:garment_of_reality",
+          "material": "immersiveengineering:component_iron",
+          "percent": 25,
+          "cap": 56,
+          "levels": 3,
+          "limit": 2
+        },
+        {
+          "family": "enigmaticlegacy:etherium",
+          "material": "create:precision_mechanism",
+          "percent": 10,
+          "cap": 192,
+          "levels": 4,
+          "limit": 2
+        }
+      ],
+      "upgrades": [
+        {
+          "material": "immersiveengineering:component_steel",
+          "enchantment": "minecraft:unbreaking",
+          "cap": 3,
+          "units": 1,
+          "levels": 3,
+          "slots": [
+            "helmet",
+            "chestplate",
+            "leggings",
+            "boots"
+          ]
+        },
+        {
+          "material": "create:fluid_pipe",
+          "enchantment": "minecraft:respiration",
+          "cap": 3,
+          "units": 2,
+          "levels": 3,
+          "slots": [
+            "helmet"
+          ]
+        },
+        {
+          "material": "create:sturdy_sheet",
+          "enchantment": "minecraft:blast_protection",
+          "cap": 3,
+          "units": 1,
+          "levels": 4,
+          "slots": [
+            "chestplate",
+            "leggings"
+          ]
+        },
+        {
+          "material": "create:propeller",
+          "enchantment": "minecraft:depth_strider",
+          "cap": 3,
+          "units": 1,
+          "levels": 4,
+          "slots": [
+            "boots"
+          ]
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "改造神秘防具\n\n世界纤维、现实之衣、以太三套防具都能上铁砧。钢机械零件加耐久，头盔用流体管道加水下呼吸，靴子用扇叶加深海探索者，胸甲和护腿用坚固板加爆炸保护。\n\n主手拿好，查 /mozu gear enhance。",
+    "修还是拆\n\n世界纤维用黄铜板修，现实之衣用铁机械零件，以太用精密构件。每次维修按附魔、词缀和宝石各计一级，已有铁砧费用可抵扣。\n\n/mozu yield 可查拆解范围。拆前先取下宝石，修满也未必多得材料。"
+  ],
+  "jeiInfo": {
+    "dimdoors:world_thread_helmet": [
+      "世界纤维防具用黄铜板维修，每份修 25%，最多 64 点。",
+      "头盔配机械动力流体管道可获得水下呼吸，主手拿装备查 /mozu gear enhance。"
+    ],
+    "dimdoors:garment_of_reality_chestplate": [
+      "现实之衣用铁机械零件维修，每份修 25%，最多 56 点。",
+      "胸甲和护腿配坚固板可获得爆炸保护，无法覆盖冲突附魔。"
+    ],
+    "enigmaticlegacy:etherium_boots": [
+      "以太防具用精密构件维修，每份修 10%，最多 192 点。",
+      "靴子配扇叶可获得深海探索者。三套神秘防具均可用钢机械零件提升耐久。"
+    ],
+    "create:precision_mechanism": [
+      "铁砧右槽可放精密构件修理以太防具。用 /mozu service 查单次和修满费用。"
+    ]
+  }
+}

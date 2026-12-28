@@ -120,7 +120,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -158,6 +158,9 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"entity.npc.AbstractVillager","notifyTrade","increaseUses","TradeWithVillagerEvent.<init>","post");
         provider.sequence("net.minecraft.server.level.ServerPlayer","doCloseContainer","removed","PlayerContainerEvent$Close.<init>","post");
         provider.sequence(root+"item.ItemStack","getAttributeModifiers","ForgeHooks.getAttributeModifiers");
+        String salvage="dev.shadowsoffire.apotheosis.adventure.affix.salvaging.SalvagingMenu";
+        provider.sequence(salvage,"getSalvageCount","getSalvageCounts","m_216339_");
+        provider.sequence(salvage,"salvageItem","findMatch","getOutputs","getSalvageCount");
         provider.sequence("dev.shadowsoffire.apotheosis.mixin.AnvilMenuMixin","apoth_chargeOptimalLevels",
                 "getTotalExperienceForLevel","chargeExperience");
         String ie="blusunrize.immersiveengineering.common.";
