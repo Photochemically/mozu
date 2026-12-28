@@ -1,6 +1,6 @@
 # 路线图入口
 
-当前推进[跨模组材料与工艺](work/integration/MATERIALS.md)、[职业房交易和个人成长](work/integration/EXCHANGE.md)、[工坊收购与强化兼容](work/integration/ECONOMY.md)、[高阶材料、维护与分级](work/integration/WORKSHOP.md)、[工地回收、换件与异界工艺](work/integration/CIRCULAR.md)、[工坊捷径与强化保护](work/integration/FLOW.md)、[一步指引、职业房与工艺捷径](work/integration/JOURNEY.md)。[下一步](NEXT_TASK.md)核对新手交货、实际强化效果和动态回收，合并验收。L13 暂时冻结新增功能。
+当前推进[跨模组材料与工艺](work/integration/MATERIALS.md)、[职业房交易和个人成长](work/integration/EXCHANGE.md)、[工坊收购与强化兼容](work/integration/ECONOMY.md)、[高阶材料、维护与分级](work/integration/WORKSHOP.md)、[工地回收、换件与异界工艺](work/integration/CIRCULAR.md)、[工坊捷径与强化保护](work/integration/FLOW.md)、[一步指引、职业房与工艺捷径](work/integration/JOURNEY.md)、[加工预估、装备对照与交易收支](work/integration/RETURNS.md)。[下一步](NEXT_TASK.md)核对实际加工、成交明细和穿戴效果，合并验收。L13 暂时冻结新增功能。
 
 ## 主世界城市、村庄与自然门选址
 

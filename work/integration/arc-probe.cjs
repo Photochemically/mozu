@@ -42,15 +42,34 @@ function observe(event,ids,stamp){
       if(!ingredient.test(samples[i]))continue;
       const sample=samples[i].copy();
       sample.setCount(qty);
-      const empty=Empty.create();
-      if(!r.matches(sample,empty))throw Error('unexpected arc predicate '+ids[i]);
-      const stacks=r.generateActualOutput(sample,empty,0).iterator();
-      const returned=[];
-      while(stacks.hasNext()){
-        const stack=stacks.next();
-        if(!stack.isEmpty())returned.push([String(stack.id),stack.getCount()]);
+      const recipe=String(r.getId());
+      const max=sample.isDamageableItem()?sample.getMaxDamage():0;
+      const wear=[0];
+      if(max>1)wear.push(Math.floor(max/2));
+      if(max>2)wear.push(max-1);
+      const trials=[];
+      for(let j=0;j<wear.length;j++){
+        const input=sample.copy();
+        if(max>0)input.setDamageValue(wear[j]);
+        const empty=Empty.withSize(4,Item.of('minecraft:air'));
+        const chosen=Arc.findRecipe(event.server.overworld(),input,empty);
+        const selected=chosen==null?null:String(chosen.getId());
+        const matches=r.matches(input,empty);
+        const returned=[];
+        let tagged=false;
+        if(matches){
+          const stacks=r.generateActualOutput(input,empty,0).iterator();
+          while(stacks.hasNext()){
+            const stack=stacks.next();
+            if(stack.isEmpty())continue;
+            if(stack.hasTag())tagged=true;
+            returned.push([String(stack.id),stack.getCount()]);
+          }
+        }
+        // Keep an overridden or rejected candidate for diagnosis, never credit its hypothetical return.
+        trials.push({damage:input.getDamageValue(),matches:matches,selected:selected,tagged:tagged,returned:returned});
       }
-      hits.push({item:ids[i],required:qty,recipe:String(r.getId()),returned:returned});
+      hits.push({item:ids[i],required:qty,recipe:recipe,max:max,trials:trials});
     }
   }
   console.info('[MOZU_ARC_RESULT] '+JSON.stringify({stamp:stamp,checked:ids.length,dynamic:dynamic,hits:hits}));
@@ -69,14 +88,38 @@ function result(log,ids=targets()){
   assert.equal(report.checked,ids.length);
   assert(Number.isSafeInteger(report.dynamic)&&report.dynamic>0,'dynamic IE recipes missing or not ready');
   assert(Array.isArray(report.hits));
+  const seen=new Set(),idPattern=/^[a-z0-9_.-]+:[a-z0-9_./-]+$/;
   for(const hit of report.hits){
-    assert(ids.includes(hit.item)&&Number.isSafeInteger(hit.required)&&hit.required>0);
-    assert(Array.isArray(hit.returned)&&hit.recipe.includes(':'));
-    for(const [id,n] of hit.returned)assert(id.includes(':')&&Number.isSafeInteger(n)&&n>0);
+    assert(ids.includes(hit.item)&&Number.isSafeInteger(hit.required)&&hit.required>0&&hit.required<=64);
+    assert(idPattern.test(hit.recipe)&&Number.isSafeInteger(hit.max)&&hit.max>=0);
+    const key=hit.item+'|'+hit.recipe;
+    assert(!seen.has(key),'duplicate arc hit');
+    seen.add(key);
+    const wear=[0];
+    if(hit.max>1)wear.push(Math.floor(hit.max/2));
+    if(hit.max>2)wear.push(hit.max-1);
+    assert.deepEqual(hit.trials.map(t=>t.damage),wear,'incomplete wear samples');
+    for(const t of hit.trials){
+      assert(t.selected===null||idPattern.test(t.selected));
+      assert(typeof t.matches==='boolean'&&typeof t.tagged==='boolean'&&Array.isArray(t.returned));
+      assert(t.matches ? t.selected!==null : t.returned.length===0 && t.selected!==hit.recipe,'arc predicate mismatch');
+      for(const row of t.returned)assert(Array.isArray(row)&&row.length===2&&idPattern.test(row[0])&&Number.isSafeInteger(row[1])&&row[1]>0);
+    }
   }
   return {...report,needsReview:report.hits.length>0};
 }
-module.exports={targets,script,result};
+function reconcile(report,book){
+  const {exposure}=require('./circular.cjs');
+  return report.hits.flatMap(({item,required,recipe,trials})=>trials.map(t=>{
+    const base={item,recipe,damage:t.damage};
+    if(!t.matches)return {...base,state:'rejected'};
+    if(t.selected!==recipe)return {...base,state:'shadowed'};
+    if(!t.returned.length)return {...base,state:'no-output'};
+    if(t.tagged)return {...base,state:'tagged'};
+    return {...base,...exposure(book,{item,required,returned:t.returned})};
+  }));
+}
+module.exports={targets,script,result,reconcile};
 if(require.main===module){
   const [mode,file,...extra]=process.argv.slice(2);
   assert(file&&!extra.length&&['--emit','--read'].includes(mode),'--emit NEW_FILE.js | --read latest.log');
@@ -85,6 +128,10 @@ if(require.main===module){
     fs.writeFileSync(file,script(),{flag:'wx'});
   }else{
     const report=result(fs.readFileSync(file,'utf8'));
+    if(report.needsReview){
+      const {offers,prices}=require('./circular.cjs'),src=require('./economy.cjs').sources();
+      report.assessment=reconcile(report,prices(src,offers(src)));
+    }
     console.log(JSON.stringify(report,null,2));
     if(report.needsReview)process.exitCode=2;
   }

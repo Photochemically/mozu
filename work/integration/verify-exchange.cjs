@@ -37,6 +37,17 @@ function inspect(config=cfg) {
   contains('Catalog',['careers','choices','demand','Unreadable exchange resource']);
   contains('GearCheck',['getEnchantmentValue','compare','PlayerLoggedOutEvent','ServerStoppedEvent']);
   contains('GearCheck$Sample',['affix_data','Enchantments','RepairCost','Damage']);
+  contains('TradeReceipt',['TradeWithVillagerEvent','PlayerContainerEvent$Close','getMerchantOffer','getAbstractVillager','getContainer','m_45368_']);
+  contains('TradeReceipt$Totals',['paidDifference','total','HoverEvent']);
+  contains('GearFeedback',['m_41638_','m_147233_','filled','levels','HoverEvent']);
+  contains('GearFeedback$Apoth',['enableAdventure','getSockets','getRarity','isBound','toComponent']);
+  contains('YieldPreview',['immersiveengineering','create','protectedInput']);
+  contains('YieldPreview$Wheel',['CRUSHING','MILLING','find','getChance','getRollableResults','getCraftingRemainingItem']);
+  contains('YieldPreview$Arc',['ArcRecyclingRecipe','findRecipe','generateActualOutput','getTotalProcessEnergy','getCount']);
+  for(const [cls,pattern] of [['YieldPreview$Wheel',/rollResults|rollOutput|enforceNextResult/],
+      ['YieldPreview',/com\/simibubi|blusunrize/],['GearFeedback',/dev\/shadowsoffire/]]){
+    assert(!pattern.test(jar.read(prefix+cls+'.class').toString('latin1')),cls);
+  }
   contains('Claims',['expedition_exchange:choices']);
   const built=assemble(config), records={};
   const manifest=JSON.parse(fs.readFileSync(path.join(base,'文件清单.json'),'utf8'));

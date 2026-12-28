@@ -1,0 +1,129 @@
+package dev.expedition.exchange;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.wrapper.RecipeWrapper;
+
+/** Player-requested estimate, using detached stacks. Never run the machines or advance the loot RNG. */
+final class YieldPreview {
+    private YieldPreview() {}
+
+    record Batch(int runs,int spare,int needed) {}
+    static Batch divide(int available,int required) {
+        if(available<0 || required<1 || required>64)throw new IllegalArgumentException("Invalid input count");
+        return new Batch(available/required,available%required,Math.max(0,required-available));
+    }
+    static String decimal(double amount) {
+        var rounded=BigDecimal.valueOf(amount).setScale(3,RoundingMode.HALF_UP);
+        return rounded.signum()==0 && amount>0?"<0.001":rounded.stripTrailingZeros().toPlainString();
+    }
+    static String quantity(int amount,int runs,float chance) {
+        if(amount<1 || runs<1 || !Float.isFinite(chance) || chance<=0 || chance>1)
+            throw new IllegalArgumentException("Unsupported output");
+        long total=(long)amount*runs;
+        if(chance==1)return " ×"+total;
+        // Create tests chance per output unit. No sample rolls in the preview.
+        return " 每件 "+decimal(100d*chance)+"%，平均 "+decimal(total*(double)chance)+"，最多 "+total;
+    }
+    private static MutableComponent add(MutableComponent text,ItemStack result,String quantity) {
+        return text.append("  ").append(result.getItem().getDescription()).append(quantity);
+    }
+    private static void show(ServerPlayer player,MutableComponent text) {
+        player.sendSystemMessage(text);
+    }
+    static int inspect(ServerPlayer player) {
+        var hand=player.getMainHandItem();
+        if(hand.isEmpty())return Exchange.fail(player,"请先在主手拿一叠想加工的物品。");
+        if(hand.getCount()>hand.getMaxStackSize())return Exchange.fail(player,"请先分成正常大小的物品堆。");
+        var sample=hand.copy();
+        if(EnhancementSafety.protectedInput(sample))
+            return Exchange.fail(player,"请先检查镶嵌和修理包材料，暂不估算拆解。");
+        show(player,Component.literal("主手 ×"+sample.getCount()+" · 两条途径分别估算，产物按种类计。")
+            .withStyle(ChatFormatting.GOLD));
+        if(sample.isEnchanted() || (sample.getTag()!=null && sample.getTag().contains("affix_data")))
+            show(player,Component.literal("回收可能损失附魔或词缀，请先核对装备。").withStyle(ChatFormatting.RED));
+        if(ModList.get().isLoaded("create")) {
+            try { show(player,Wheel.estimate(player,sample.copy())); }
+            catch(RuntimeException | LinkageError ex){ show(player,Component.literal("粉碎配方无法估算，请查看 JEI。")); }
+        }
+        if(ModList.get().isLoaded("immersiveengineering")) {
+            try { show(player,Arc.estimate(player,sample.copy())); }
+            catch(RuntimeException | LinkageError ex){ show(player,Component.literal("电弧配方无法估算，请查看 JEI。")); }
+        }
+        return 1;
+    }
+
+    // Optional mod references stay out of the command and subscriber classes.
+    private static final class Wheel {
+        static MutableComponent estimate(ServerPlayer player,ItemStack sample) {
+            var container=new ItemStackHandler(1);
+            container.setStackInSlot(0,sample);
+            var wrapper=new RecipeWrapper(container);
+            Object found=com.simibubi.create.AllRecipeTypes.CRUSHING.find(wrapper,player.level()).orElse(null);
+            boolean milling=found==null;
+            if(milling)found=com.simibubi.create.AllRecipeTypes.MILLING.find(wrapper,player.level()).orElse(null);
+            if(found==null)return Component.literal("粉碎轮 · 没有匹配的粉碎或研磨配方。");
+            if(found.getClass()!=(milling?com.simibubi.create.content.kinetics.millstone.MillingRecipe.class
+                    :com.simibubi.create.content.kinetics.crusher.CrushingRecipe.class))
+                return Component.literal("粉碎轮 · 特殊加工请看机器实际输出。");
+            var recipe=(com.simibubi.create.content.kinetics.crusher.AbstractCrushingRecipe)found;
+            var text=Component.literal(milling?"粉碎轮 · 采用研磨配方":"粉碎轮 · 常规产出");
+            var results=recipe.getRollableResults();
+            if(results.isEmpty() || results.size()>16)throw new IllegalArgumentException("Unsupported crushing results");
+            for(var output:results){
+                var stack=output.getStack();
+                if(stack.isEmpty())throw new IllegalArgumentException("Empty result");
+                add(text,stack,quantity(stack.getCount(),sample.getCount(),output.getChance()));
+            }
+            // applyRecipe adds the crafting remainder once after the per-item loop.
+            if(sample.hasCraftingRemainingItem()){
+                var left=sample.getCraftingRemainingItem();
+                if(!left.isEmpty())add(text.append(" · 返还"),left," ×"+left.getCount());
+            }
+            return text;
+        }
+    }
+
+    private static final class Arc {
+        static MutableComponent estimate(ServerPlayer player,ItemStack sample) {
+            var empty=NonNullList.withSize(4,ItemStack.EMPTY);
+            var recipe=blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe.findRecipe(player.level(),sample,empty);
+            if(recipe==null) {
+                // If no recipe won, check whether a larger stack of this exact item would suffice.
+                var full=sample.copy();
+                full.setCount(sample.getMaxStackSize());
+                var next=blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe.findRecipe(player.level(),full,empty);
+                if(next instanceof blusunrize.immersiveengineering.common.crafting.ArcRecyclingRecipe) {
+                    int needed=divide(sample.getCount(),next.input.getCount()).needed();
+                    if(needed>0)return Component.literal("电弧回收 · 还差 "+needed+" 件才够一批。");
+                }
+                return Component.literal("电弧回收 · 空辅料槽下没有匹配配方。");
+            }
+            if(recipe.getClass()!=blusunrize.immersiveengineering.common.crafting.ArcRecyclingRecipe.class)
+                return Component.literal("电弧炉 · 优先匹配其他工艺，请按机器配方判断。");
+            var batch=divide(sample.getCount(),recipe.input.getCount());
+            if(batch.runs()==0)throw new IllegalArgumentException("Insufficient input");
+            // The pinned recycling class ignores the seed. Use its own damage and nugget rounding.
+            var outputs=recipe.generateActualOutput(sample,empty,0L);
+            var text=Component.literal("电弧回收 · 空辅料槽首批");
+            int n=0;
+            for(var output:outputs)if(!output.isEmpty()){
+                add(text,output,quantity(output.getCount(),1,1));
+                n++;
+            }
+            if(n==0)return text.append("无可回收产物，建议保留。").withStyle(ChatFormatting.RED);
+            text.append(" · 每批 "+recipe.input.getCount()+" 件，"+recipe.getTotalProcessEnergy()+" FE");
+            if(batch.runs()>1 || batch.spare()>0)
+                text.append("，同配方够 "+batch.runs()+" 批，余 "+batch.spare()+" 件");
+            return text;
+        }
+    }
+}

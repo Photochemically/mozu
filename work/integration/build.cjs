@@ -69,6 +69,22 @@ function assemble(config = defaults) {
   if(includeJei && shop) {
     const names={engineer:'结构工程师',machinist:'机械师',electrician:'电工',outfitter:'皮肤商',gunsmith:'军火商'};
     const supports={cobblestone:'圆石',glass:'玻璃',oak_planks:'橡木木板',coal:'煤炭',redstone:'红石粉',string:'线',leather:'皮革'};
+    // Show one self-supplied route per lot. Keep all price/count data in the catalogue.
+    function preparation(goods,support){
+      const n=goods.count;
+      switch(goods.item) {
+      case 'create:andesite_casing': return '一单可用 '+n+' 根去皮原木和 '+n+' 份安山合金制作。';
+      case 'create:large_cogwheel': return '做一单用 '+n+' 根传动杆和 '+2*n+' 块木板，另留交货用橡木板。';
+      case 'immersiveengineering:hemp_fiber': return '线也用纤维搓时，基础价一单共备 '+(n+support.count*3)+' 根纤维。';
+      case 'immersiveengineering:component_iron': return '工程蓝图做一单需 '+2*n+' 张铁板和 '+n+' 枚铜锭。用自己的板更省。';
+      case 'create:electron_tube': return '自备 '+n+' 张铁板和 '+n+' 份磨制玫瑰石英即可做一单。两样都按原价代工，费用超过回款。';
+      case 'create:whisk': return '用现成铁板更省。每单用 '+5*n+' 张铁板和 '+2*n+' 份安山合金。';
+      case 'create:brass_hand': return '每单用 '+4*n+' 张黄铜板和 '+n+' 份安山合金。优先用自己的黄铜。';
+      case 'immersiveengineering:plate_copper': return recipes.press_scrap_copper?'现成铜粒直接压板。每单用 '+9*n+' 粒，不建议买线圈拆料。':null;
+      case 'immersiveengineering:plate_iron': return recipes.press_scrap_iron?'直接压板每单用 '+9*n+' 颗铁粒，省去代工费。':null;
+      default:return null;
+      }
+    }
     const demand=shop.resources['kubejs/data/expedition/expedition_exchange/demand.json'].demand;
     for(const {job,level,goods,support,emeralds} of demand) {
       const note=jeiInfo.get(goods.item);
@@ -76,6 +92,8 @@ function assemble(config = defaults) {
       const other=supports[support.item.replace(/^minecraft:/,'')];
       if(!names[job] || !other || !support.item.startsWith('minecraft:'))throw Error('Unknown buyer or supply '+job);
       note.lines=[...note.lines,`职业房 · ${level}级${names[job]}收购。按基础价，${support.count} 份${other} + 本品 ×${goods.count} 换 ${emeralds} 颗绿宝石。`];
+      const tip=preparation(goods,support);
+      if(tip)note.lines.push(tip);
     }
   }
   function checkCustomReferences(value) {

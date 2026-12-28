@@ -30,6 +30,7 @@ final class TradeDesk {
     }
     record Plan(Row row,int left,int right,int batches) {
         int deficit(){return left+right;}
+        int emeralds(){return batches*(row.buying()?row.result.count():-row.first.count());}
     }
     static Plan calculate(Row row,int haveA,int haveB,int stock) {
         int a=row.first.count(),b=row.second.count();
@@ -72,7 +73,14 @@ final class TradeDesk {
         if(includeJob) line.append(profession(row.job)).append(" ");
         line.append(row.level+"级 ").append(offerLabel(row.first)).append(" + ")
             .append(offerLabel(row.second)).append(" → ").append(offerLabel(row.result));
-        if(p.batches>0)line.append(Component.literal("  够 "+p.batches+" 单").withStyle(ChatFormatting.GREEN));
+        if(p.batches>0){
+            var totals=Component.literal("按当前备料和满库存估算 · "+p.batches+" 单")
+                .append("\n需 ").append(total(row.first,p.batches)).append(" + ").append(total(row.second,p.batches))
+                .append("\n得 ").append(total(row.result,p.batches));
+            line.append(Component.literal("  够 "+p.batches+" 单"+(p.batches>1?"，绿宝石 "+(p.emeralds()>0?"+":"")+p.emeralds():""))
+                .withStyle(s->s.withColor(ChatFormatting.GREEN).withHoverEvent(
+                    new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,totals))));
+        }
         else {
             var missing=Component.literal("  缺 ");
             if(p.left>0) missing.append(offerLabel(new Bundle(row.first.item(),p.left)));
@@ -85,6 +93,9 @@ final class TradeDesk {
         return line;
     }
 
+    static Component total(Bundle bundle,int times){
+        return Component.empty().append(stack(bundle).getItem().getDescription()).append(" ×"+times*bundle.count());
+    }
     static int show(ServerPlayer player,String tab) {
         var catalog=catalog();
         if(catalog.professions().isEmpty())return fail(player,"当前未启用职业房交易。");
@@ -98,6 +109,7 @@ final class TradeDesk {
             return fail(player,"主手拿一种材料或成品再查。绿宝石请用背包查询。");
         var rows=rows(catalog,bag||hand?null:tab).stream()
             .filter(r->!stack(r.first).isEmpty() && !stack(r.second).isEmpty() && !stack(r.result).isEmpty()).toList();
+        if(hand)player.sendSystemMessage(action("也查粉碎和电弧回收","yield"));
         var plans=select(rows,hand?CareerOrders.id(held):null,b->count(player,stack(b)));
         if(plans.isEmpty())return fail(player,"这件物品没有职业房报价。可在 JEI 查看用途。");
         var header=bag?Component.literal("按背包备料"):hand?Component.literal("主手相关"):profession(tab);
@@ -112,7 +124,7 @@ final class TradeDesk {
         return 1;
     }
 
-    private static boolean managed(Catalog catalog,MerchantOffer offer,String profession,int level) {
+    static boolean managed(Catalog catalog,MerchantOffer offer,String profession,int level) {
         String a=CareerOrders.id(offer.getBaseCostA()),b=CareerOrders.id(offer.getCostB()),out=CareerOrders.id(offer.getResult());
         return catalog.orders().stream().anyMatch(o->o.matches(profession,level) && o.present(a,b,out))
             || catalog.demand().stream().anyMatch(d->d.matches(profession,level) && d.present(a,b,out));

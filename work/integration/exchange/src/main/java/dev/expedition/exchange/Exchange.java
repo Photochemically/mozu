@@ -45,6 +45,7 @@ public final class Exchange {
     public Exchange() {
         MinecraftForge.EVENT_BUS.register(Exchange.class);
         MinecraftForge.EVENT_BUS.register(CareerOrders.class);
+        MinecraftForge.EVENT_BUS.register(TradeReceipt.class);
         MinecraftForge.EVENT_BUS.register(GearCheck.class);
         MinecraftForge.EVENT_BUS.register(EnhancementSafety.class);
         MinecraftForge.EVENT_BUS.register(ServiceAnvil.class);
@@ -88,6 +89,7 @@ public final class Exchange {
         event.getDispatcher().register(literal(ROOT)
             .executes(c->home(c.getSource().getPlayerOrException()))
             .then(gear)
+            .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
             .then(literal("service").executes(c->ServiceAnvil.preview(c.getSource().getPlayerOrException())))
             .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))
             .then(literal("orders").executes(c->TradeDesk.show(c.getSource().getPlayerOrException(),null))
@@ -220,7 +222,7 @@ public final class Exchange {
         var links=Component.empty();
         if(!active.professions().isEmpty())links.append(action("查背包","orders bag")).append(action("查主手","orders hand"));
         if(!loaded.service().targets().isEmpty())links.append(action("维修估价","service"));
-        links.append(action("装备","gear"));
+        links.append(action("加工预估","yield")).append(action("装备","gear"));
         player.sendSystemMessage(links);
         return 1;
     }

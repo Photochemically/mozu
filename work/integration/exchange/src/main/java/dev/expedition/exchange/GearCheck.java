@@ -14,7 +14,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /** Read-only comparison. Per-session, no item restoration, no raw item data in messages or logs. */
 public final class GearCheck {
     static final int MAX_BYTES=65536;
-    private static final Map<UUID,Sample> baseline=new HashMap<>();
+    private record Mark(Sample sample,GearFeedback.View view) {}
+    private static final Map<UUID,Mark> baseline=new HashMap<>();
 
     record Sample(String item, int enchantability, int durability, int damage, int prior, Tag enchants, Tag affixes) {
         static Sample read(String item, int value, int durability, CompoundTag root) {
@@ -60,7 +61,6 @@ public final class GearCheck {
             baseline.remove(id);
             return reply(player,"已清除本次对照。",1);
         }
-        if (action.equals("mark")) baseline.remove(id);
         var hand=player.getMainHandItem();
         String key=BuiltInRegistries.ITEM.getKey(hand.getItem()).toString();
         if (!key.startsWith("silentgear:") && !Exchange.loaded.service().targets().containsKey(key)
@@ -71,18 +71,27 @@ public final class GearCheck {
         Sample now=Sample.read(key,copy.getEnchantmentValue(),copy.getMaxDamage(),hand.getTag());
         if (now==null) return reply(player,"需要有耐久的装备，且强化数据格式与大小正常。",0);
         if (action.equals("mark")) {
-            baseline.put(id,now);
-            return reply(player,"已记录 "+key+"。换件、重铸或维护后，拿同一件装备执行 /mozu gear compare。退出服务器后记录清除。",1);
+            baseline.put(id,new Mark(now,GearFeedback.read(hand)));
+            player.sendSystemMessage(Component.literal("已记录 ").append(hand.getItem().getDescription())
+                .append("，退出服务器后清除。改动后拿同一件装备").append(Exchange.action("比较","gear compare")));
+            return 1;
         }
         if (action.equals("compare")) {
-            var old=baseline.get(id);
-            if (old==null) return reply(player,"请先执行 /mozu gear mark。",0);
+            var mark=baseline.get(id);
+            if (mark==null) return reply(player,"请先执行 /mozu gear mark。",0);
+            var old=mark.sample();
             if (!old.item().equals(key)) return reply(player,"装备种类与记录不符，已保留原对照。",0);
-            return reply(player,old.diff(now)+"请确认比较的是同一件装备。",1);
+            reply(player,old.diff(now)+"请确认是同一件装备。",1);
+            GearFeedback.report(player,old,mark.view(),now,GearFeedback.read(hand));
+            return 1;
         }
-        return reply(player,"附魔值 "+now.enchantability()+"，最大耐久 "+now.durability()
-            +"，损耗 "+now.damage()+"，铁砧既有费用 "+now.prior()
-            +"。用 /mozu gear mark 记录，换件或维护后用 /mozu gear compare 核对。",1);
+        var header=Component.literal("附魔值 "+now.enchantability()+" · 耐久 "+
+                Math.max(0,now.durability()-now.damage())+"/"+now.durability()+" · 铁砧既有费用 "+now.prior());
+        if(baseline.containsKey(id))header.append(Exchange.action("比较","gear compare")).append(Exchange.action("清除","gear clear"));
+        else header.append(Exchange.action("记录","gear mark"));
+        player.sendSystemMessage(header);
+        GearFeedback.report(player,null,null,now,GearFeedback.read(hand));
+        return 1;
     }
 
     private static int reply(ServerPlayer player,String text,int status) {

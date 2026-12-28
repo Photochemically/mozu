@@ -170,7 +170,12 @@ function runArc(mode){
   const lines=[];
   class Stack {
     constructor(id,count=1){this.id=id;this.count=count;}
-    copy(){return new Stack(this.id,this.count);}
+    copy(){return Object.assign(new Stack(this.id),this);}
+    isDamageableItem(){return mode==='worn';}
+    getMaxDamage(){return 100;}
+    setDamageValue(n){this.damage=n;}
+    getDamageValue(){return this.damage||0;}
+    hasTag(){return mode==='tagged';}
     isEmpty(){return false;}
     getCount(){return this.count;}
     setCount(n){this.count=n;}
@@ -180,15 +185,16 @@ function runArc(mode){
     return {iterator:()=>({hasNext:()=>i<list.length,next:()=>list[i++]})};
   }
   class Recycling {
-    constructor(){this.input={getCount:()=>2,getBaseIngredient:()=>({test:s=>mode==='hit'&&s.id==='create:whisk'})};}
-    matches(sample){return sample.getCount()===2;}
+    constructor(){this.input={getCount:()=>2,getBaseIngredient:()=>({test:s=>!['empty','clear'].includes(mode)&&s.id==='create:whisk'})};}
+    matches(sample){return mode!=='rejected'&&sample.getCount()===2;}
     getId(){return 'example:dynamic';}
-    generateActualOutput(){return iterator([new Stack(v+'iron_nugget',3)]);}
+    generateActualOutput(s){return iterator(s.damage===99?[]:[new Stack(v+'iron_nugget',s.damage?1:3)]);}
   }
   const types={
-    'blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe':{RECIPES:{getRecipes:()=>iterator(mode==='empty'?[]:[{},new Recycling()])}},
+    'blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe':{RECIPES:{getRecipes:()=>iterator(mode==='empty'?[]:[{},new Recycling()])},
+      findRecipe:(world,s,slots)=>{assert.equal(slots.length,4);return mode==='rejected'?null:mode==='shadowed'?{getId:()=> 'example:other'}:new Recycling();}},
     'blusunrize.immersiveengineering.common.crafting.ArcRecyclingRecipe':Recycling,
-    'net.minecraft.core.NonNullList':{create:()=>[]}
+    'net.minecraft.core.NonNullList':{withSize:(n,empty)=>Array(n).fill(empty)}
   };
   vm.runInNewContext(probe.script(),{
     PlayerEvents:{loggedIn:f=>f({server:{overworld:()=>({})}})},
@@ -205,13 +211,25 @@ test('dynamic IE cache adapter is evidence only and a simulated hit reports actu
   assert.equal(probe.result(runArc('clear')).needsReview,false);
   const report=probe.result(runArc('hit'));
   assert.equal(report.needsReview,true);
-  assert.deepEqual(report.hits,[{item:'create:whisk',required:2,recipe:'example:dynamic',returned:[[v+'iron_nugget',3]]}]);
+  assert.deepEqual(report.hits,[{item:'create:whisk',required:2,recipe:'example:dynamic',max:0,trials:[{damage:0,matches:true,selected:'example:dynamic',tagged:false,returned:[[v+'iron_nugget',3]]}]}]);
   const base='blusunrize.immersiveengineering.';
   const code=javap('ImmersiveEngineering-',base+'api.crafting.ArcFurnaceRecipe',base+'common.crafting.ArcRecyclingRecipe',
     base+'api.crafting.IngredientWithSize');
-  for(const id of ['CachedRecipeList.getRecipes','getBaseIngredient','generateActualOutput','getCount()','boolean matches('])
+  for(const id of ['findRecipe(','CachedRecipeList.getRecipes','getBaseIngredient','generateActualOutput','getCount()','boolean matches('])
     assert(code.includes(id),id);
   assert(![...built.files.values()].some(row=>row.content.includes('MOZU_ARC_')));
+});
+test('dynamic recycling uses selected recipe and real damage, skipping shadow outputs and tagged prices',()=>{
+  const book={lots:new Map([['create:whisk',3]]),value:new Map([[v+'iron_nugget',2]])};
+  for(const mode of ['shadowed','rejected','tagged']){
+    const [row]=probe.reconcile(probe.result(runArc(mode)),book);
+    assert.equal(row.state,mode);assert(!('units' in row));
+  }
+  const sample=runArc('worn');
+  assert.deepEqual(probe.reconcile(probe.result(sample),book).map(r=>[r.damage,r.state,r.units]),
+    [[0,'review',18],[50,'below',6],[99,'no-output',undefined]]);
+  assert.throws(()=>probe.result(sample.replace('"damage":50','"damage":0')),/wear samples/);
+  assert.throws(()=>probe.result(sample.replace('"matches":true','"matches":false')),/predicate mismatch/);
 });
 test('an empty cache, an unfinished second run and a different plan cannot pass the arc probe',()=>{
   const log=runArc('clear');

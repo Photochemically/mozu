@@ -4,14 +4,15 @@ plugins {
 }
 
 group = 'dev.expedition'
-version = '0.9.0'
+version = '0.10.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }
 repositories { mavenCentral() }
 
 def pins=new groovy.json.JsonSlurper().parse(file('../../mod-audit/manifest.json'))
 def mods=System.getenv('MOZU_MODS_DIR')
-def nativeApis=pins.findAll { it.file.startsWith('Apotheosis-') || it.file.startsWith('Placebo-') }
+def nativeApis=pins.findAll { it.file.startsWith('Apotheosis-') || it.file.startsWith('Placebo-') ||
+        it.file.startsWith('ImmersiveEngineering-') || it.file.startsWith('create-1.20.1-') }
 def original={ pin -> new File(mods ?: 'libs',pin.file) }
 def verifyInputs={ inputs,expected ->
     if(inputs.size()!=expected) throw new GradleException('Missing pinned API or Mixin fixture')
@@ -35,7 +36,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 17
 }
-compileJava.doFirst { verifyInputs(nativeApis,2) }
+compileJava.doFirst { verifyInputs(nativeApis,4) }
 test {
     useJUnitPlatform()
     inputs.files(fileTree('../modules') { include '*.json' })
@@ -60,8 +61,8 @@ tasks.register('verifyPartSwaps', JavaExec) {
     dependsOn 'weaveClasses','reobfJar'
     mainClass='verify.ExchangeWeave'
     javaLauncher=javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-    def sources=nativeApis + pins.findAll { it.file.startsWith('silent-gear-') || it.file.startsWith('silent-lib-') || it.file.startsWith('ImmersiveEngineering-') }
+    def sources=nativeApis + pins.findAll { it.file.startsWith('silent-gear-') || it.file.startsWith('silent-lib-') }
     def jars=sources.collect(original)
     classpath=files(sourceSets.weave.output,tasks.named('jar').flatMap { it.archiveFile },jars,configurations.testRuntimeClasspath)
-    doFirst { verifyInputs(sources,5) }
+    doFirst { verifyInputs(sources,6) }
 }

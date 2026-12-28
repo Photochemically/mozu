@@ -62,5 +62,74 @@ public final class ExchangeWeave extends P2Weave {
             if(hooks!=target.sites() || checks!=1) throw new AssertionError(target+" hooks="+hooks+" checks="+checks);
             System.out.println("WOVEN "+target.hook()+" sites="+hooks);
         }
+        verifyFeedback(provider);
+    }
+
+    // Compare bytecode only. Target jar lacks the game runtime and must never be initialized here.
+    static void verifyFeedback(ExchangeWeave provider) throws Exception {
+        var bindings=new java.util.HashSet<String>();
+        var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
+                "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
+        var used=new java.util.HashSet<String>();
+        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc")){
+            var cls=provider.getClassNode("dev.expedition.exchange."+helper);
+            for(var m:cls.methods){
+                new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
+                for(var insn:m.instructions){
+                    String owner,name,desc;
+                    boolean field,stat;
+                    if(insn instanceof MethodInsnNode call){
+                        owner=call.owner;name=call.name;desc=call.desc;field=false;
+                        stat=call.getOpcode()==org.objectweb.asm.Opcodes.INVOKESTATIC;
+                    }else if(insn instanceof org.objectweb.asm.tree.FieldInsnNode f){
+                        owner=f.owner;name=f.name;desc=f.desc;field=true;
+                        stat=f.getOpcode()==org.objectweb.asm.Opcodes.GETSTATIC;
+                    }else continue;
+                    for(var ns:namespaces)if(owner.startsWith(ns)){
+                        used.add(ns);
+                        var signature=owner+"."+name+desc;
+                        if(bindings.add(signature) && !provider.resolves(owner,name,desc,field,stat))
+                            throw new AssertionError("Missing or incompatible mod API: "+signature);
+                    }
+                }
+            }
+        }
+        if(!used.containsAll(namespaces))throw new AssertionError("Missing expected providers "+used);
+        System.out.println("CHECKED feedback native bindings="+bindings.size());
+
+        String root="net.minecraft.world.";
+        provider.sequence(root+"inventory.MerchantResultSlot","onTake","take","notifyTrade");
+        provider.sequence(root+"item.trading.MerchantOffer","take","satisfiedBy","getCostA","shrink","getCostB","shrink");
+        provider.sequence(root+"entity.npc.AbstractVillager","notifyTrade","increaseUses","TradeWithVillagerEvent.<init>","post");
+        provider.sequence("net.minecraft.server.level.ServerPlayer","doCloseContainer","removed","PlayerContainerEvent$Close.<init>","post");
+        provider.sequence(root+"item.ItemStack","getAttributeModifiers","ForgeHooks.getAttributeModifiers");
+        System.out.println("CHECKED trade and attribute call order=5");
+    }
+
+    private boolean resolves(String owner,String name,String desc,boolean field,boolean stat) throws Exception {
+        if(owner==null || owner.startsWith("java/"))return false;
+        var cls=getClassNode(owner);
+        for(var member:field?cls.fields:cls.methods){
+            if(member instanceof org.objectweb.asm.tree.FieldNode f && f.name.equals(name) && f.desc.equals(desc))
+                return visible(f.access,stat);
+            if(member instanceof org.objectweb.asm.tree.MethodNode m && m.name.equals(name) && m.desc.equals(desc))
+                return visible(m.access,stat);
+        }
+        for(String parent:cls.interfaces)if(resolves(parent,name,desc,field,stat))return true;
+        return resolves(cls.superName,name,desc,field,stat);
+    }
+    private static boolean visible(int flags,boolean stat){
+        return java.lang.reflect.Modifier.isPublic(flags) && java.lang.reflect.Modifier.isStatic(flags)==stat;
+    }
+    private void sequence(String owner,String name,String... calls) throws Exception {
+        var cls=getClassNode(owner);
+        for(var m:cls.methods)if(m.name.equals(name)){
+            int index=0;
+            for(var insn:m.instructions)if(insn instanceof MethodInsnNode call){
+                String signature=call.owner+"."+call.name;
+                if((call.name.equals(calls[index]) || signature.endsWith("/"+calls[index])) && ++index==calls.length)return;
+            }
+        }
+        throw new AssertionError(owner+"."+name+" missing "+String.join(", ",calls));
     }
 }
