@@ -31,6 +31,7 @@ public final class ExchangeWeave extends P2Weave {
                         throw new AssertionError("Recheck native mixer power persistence");
         Target[] targets={
             new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceProcess","processFinish","settleInputs",1,"payable"),
+            new Target(sg+"util.GearHelper","onBlockDestroyed","workWear",1,"wear"),
             new Target(mixer,"writeSaveNBT","savePower",1,"write"),
             new Target(mixer,"readSaveNBT","loadPower",1,"read"),
             new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic","tickServer","emptyBuffer",1,"onEarlyReturn"),
@@ -118,9 +119,9 @@ public final class ExchangeWeave extends P2Weave {
     static void verifyFeedback(ExchangeWeave provider) throws Exception {
         var bindings=new java.util.HashSet<String>();
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
-                "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
+                "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/","net/silentchaos512/gear/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("SilentParts$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -219,6 +220,16 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"entity.npc.Villager","catchUpDemand","resetUses","updateDemand");
         provider.sequence(root+"entity.npc.Villager","restock","updateDemand","resetUses","resendOffersToTradingPlayer");
         provider.sequence(root+"item.trading.MerchantOffer","getCostA","floor","max","clamp","copyWithCount");
+        String silent="net.silentchaos512.gear.";
+        for(var type:java.util.List.of("Pickaxe","Hoe","Shovel"))
+            provider.sequence(silent+"item.gear.Gear"+type+"Item","m_6813_","GearHelper.onBlockDestroyed");
+        provider.sequence(silent+"util.GearHelper","onBlockDestroyed","isBroken","getDamageOnBlockBreak","attemptDamage");
+        provider.sequence(silent+"util.GearData","getConstructionParts","getData","PartData.read","PartDataList.add");
+        provider.sequence(silent+"gear.part.PartData","read","getIdWithDefaultNamespace","PartManager.get","ItemStack.m_41712_","of");
+        provider.sequence(silent+"gear.part.PartData","fromMaterialSubstitute","getPartSubstitute","getCompoundPartItem","CompoundPartItem.create","from");
+        provider.sequence(silent+"gear.part.CompoundPart","getMaterials","getItem","CompoundPartItem.getMaterials");
+        provider.sequence(silent+"item.CompoundPartItem","getMaterials","MaterialList.deserializeNbt");
+        provider.sequence(silent+"api.material.MaterialList","deserializeNbt","MaterialInstance.read","List.add");
         provider.sequence(ie.replace("common.","api.")+"crafting.MetalPressRecipe","findRecipe","getRecipesByMold","matches","getActualRecipe");
         System.out.println("CHECKED trade, anvil, industrial and attribute call order="+provider.sequences);
         // Invoke only Placebo's pure cost helper from the locked jar, not a menu or a running world.

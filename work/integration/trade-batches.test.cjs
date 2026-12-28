@@ -10,7 +10,7 @@ const ie='immersiveengineering:',c='create:',v='minecraft:';
 test('all existing data and artwork remain byte-identical to 0.9 including prices, offers and player choices',()=>{
   const prior=require('../../outputs/联动试用版-v0.9.0/文件清单.json').files;
   const old=assemble({...require('./config.json'),modules:{...require('./config.json').modules,industrial_returns:false}});
-  assert.equal(old.files.size,prior.length+8);
+  assert.equal(old.files.size,prior.length+9);
   assert.deepEqual([...built.files.keys()].filter(f=>!old.files.has(f)).sort(),
     Object.keys(require('./modules/industrial_returns.json').resources).sort());
   for(const f of prior){

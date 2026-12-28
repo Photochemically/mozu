@@ -14,7 +14,23 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /** Read-only comparison. Per-session, no item restoration, no raw item data in messages or logs. */
 public final class GearCheck {
     static final int MAX_BYTES=65536;
-    private record Mark(Sample sample,GearFeedback.View view) {}
+    private record Mark(Sample sample,GearFeedback.View view,SilentParts.View parts,WorkLog work) {}
+    // Identity only. Moving, re-crafting or swapping the stack can terminate a sampling window.
+    static final class WorkLog {
+        private final java.lang.ref.WeakReference<Object> target;
+        private long attempts,saved;
+        WorkLog(Object item){target=new java.lang.ref.WeakReference<>(item);}
+        void record(Object item,boolean reduced) {
+            if(item!=null && target.get()==item){attempts++;if(reduced)saved++;}
+        }
+        String message() {
+            return attempts==0?"":"记录时原物件共判定 "+attempts+" 次，基础损耗少计 "+saved+" 点。仅统计同一物件，换件或移槽后请重新记录。";
+        }
+    }
+    static void worked(ServerPlayer p,Object item,boolean reduced) {
+        var mark=baseline.get(p.getUUID());
+        if(mark!=null && mark.work()!=null)mark.work().record(item,reduced);
+    }
     private static final Map<UUID,Mark> baseline=new HashMap<>();
 
     record Sample(String item, int enchantability, int durability, int damage, int prior, Tag enchants, Tag affixes) {
@@ -71,7 +87,9 @@ public final class GearCheck {
         Sample now=Sample.read(key,copy.getEnchantmentValue(),copy.getMaxDamage(),hand.getTag());
         if (now==null) return reply(player,"需要有耐久的装备，且强化数据格式与大小正常。",0);
         if (action.equals("mark")) {
-            baseline.put(id,new Mark(now,GearFeedback.read(hand)));
+            var parts=SilentParts.inspect(hand,true);
+            var work=parts!=null && parts.layout().tool()?new WorkLog(hand):null;
+            baseline.put(id,new Mark(now,GearFeedback.read(hand),parts,work));
             player.sendSystemMessage(Component.literal("已记录 ").append(hand.getItem().getDescription())
                 .append("，退出服务器后清除。改动后拿同一件装备").append(Exchange.action("比较","gear compare")));
             return 1;
@@ -83,10 +101,13 @@ public final class GearCheck {
             if (!old.item().equals(key)) return reply(player,"装备种类与记录不符，已保留原对照。",0);
             reply(player,old.diff(now)+"请确认是同一件装备。",1);
             GearFeedback.report(player,old,mark.view(),now,GearFeedback.read(hand));
+            PartGuide.compare(player,mark.parts(),SilentParts.inspect(hand,true));
+            if(mark.work()!=null && !mark.work().message().isEmpty())reply(player,mark.work().message(),1);
             return 1;
         }
         var header=Component.literal("附魔值 "+now.enchantability()+" · 耐久 "+
                 Math.max(0,now.durability()-now.damage())+"/"+now.durability()+" · 铁砧既有费用 "+now.prior());
+        if(SilentParts.accepts(key) && SilentParts.active())header.append(Exchange.action("部件专长","gear parts"));
         if(Exchange.loaded.sets().parts().containsKey(key))header.append(Exchange.action("试搭","gear set"));
         if(baseline.containsKey(id))header.append(Exchange.action("比较","gear compare")).append(Exchange.action("清除","gear clear"));
         else header.append(Exchange.action("记录","gear mark"));

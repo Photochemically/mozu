@@ -83,7 +83,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -104,6 +104,16 @@ function inspect(config=cfg) {
   contains('TradeReceipt',['masterMark']);
   contains('CareerOrders',['product']);
   const books=payload('expedition_exchange/manuals').books;
+  const weaves=payload('expedition_exchange/weaves');
+  assert.equal(weaves.rules.length,30);
+  contains('Weaves$Effect',weaves.rules.map(r=>r.effect));
+  contains('Weaves$Material',weaves.rules.flatMap(r=>r.parts.map(p=>p.split('/')[1])));
+  contains('Exchange',['PartEffects','PartGuide','weaves']);
+  contains('SilentParts$Native',['MaterialManager','isUnbreakable','isExampleGear','isValidGear','hasLockedStats','isBroken','getConstructionParts',
+    'getMaterials','getMaterialId','allowedInPart','HARVEST_SPEED','MAGIC_ARMOR','REPAIR_EFFICIENCY']);
+  contains('PartEffects',['LivingHurtEvent','FakePlayer','wear','resist','chance','protection']);
+  contains('mixin/PartWearMixin',['onBlockDestroyed','attemptDamage','workWear']);
+  contains('PartGuide',['bag','compare','loose']);
   const suits=payload('expedition_exchange/suits');
   assert.equal(suits.sets.length,7);
   contains('ArmorSets$Family',suits.sets.map(s=>s.family));
@@ -172,7 +182,7 @@ function inspect(config=cfg) {
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length+new Set(jobs.map(row=>row.job)).size,
-    suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
+    specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }
 

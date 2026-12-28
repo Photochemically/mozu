@@ -1,6 +1,6 @@
 {
-  "version": "0.20.0",
-  "guideVersion": "0.20.0",
+  "version": "0.21.0",
+  "guideVersion": "0.21.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -59,6 +59,7 @@
     "master_outfits": true,
     "relic_workshop": true,
     "master_books": true,
-    "armor_sets": true
+    "armor_sets": true,
+    "gear_specialties": true
   }
 }

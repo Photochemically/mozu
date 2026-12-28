@@ -1,0 +1,107 @@
+{
+  "id": "gear_specialties",
+  "title": "寂静装备部件专长",
+  "requires": [
+    "expedition_exchange",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/weaves.json": {
+      "schema": 1,
+      "rules": [
+        {"effect": "WORK", "parts": ["grip/hemp_fabric"], "rate": 5},
+        {"effect": "WORK", "parts": ["binding/electrum_binding"], "rate": 7},
+        {"effect": "WORK", "parts": ["tip/rose_tip"], "rate": 8},
+        {"effect": "WORK", "parts": ["grip/hemp_fabric", "binding/electrum_binding"], "rate": 12},
+        {"effect": "WORK", "parts": ["tip/rose_tip", "coating/azure_electrum_finish"], "rate": 14},
+        {"effect": "WET", "parts": ["grip/monster_hide"], "rate": 12},
+        {"effect": "WET", "parts": ["grip/monster_hide", "binding/stable_fabric"], "rate": 20},
+        {"effect": "DEEP", "parts": ["main/dark_metal"], "rate": 11},
+        {"effect": "DEEP", "parts": ["binding/steelwoven_fiber"], "rate": 12},
+        {"effect": "DEEP", "parts": ["binding/steelwoven_fiber", "tip/rose_tip"], "rate": 20},
+        {"effect": "DEEP", "parts": ["rod/dark_metal", "coating/tyrian_steel_finish"], "rate": 18},
+        {"effect": "HIGH", "parts": ["binding/astral_fiber"], "rate": 12},
+        {"effect": "HIGH", "parts": ["binding/astral_fiber", "coating/azure_electrum_finish"], "rate": 20},
+        {"effect": "AWAY", "parts": ["binding/stable_fabric"], "rate": 10},
+        {"effect": "AWAY", "parts": ["tip/rift_tip"], "rate": 12},
+        {"effect": "AWAY", "parts": ["tip/rift_tip", "coating/sigil_coating"], "rate": 20},
+        {"effect": "LOW", "parts": ["rod/mutant_bone"], "rate": 12},
+        {"effect": "LOW", "parts": ["rod/mutant_bone", "coating/etherium_finish"], "rate": 20},
+        {"effect": "BRUSH", "parts": ["lining/monster_hide"], "rate": 15},
+        {"effect": "BRUSH", "parts": ["lining/monster_hide", "coating/sigil_coating"], "rate": 25},
+        {"effect": "DEBRIS", "parts": ["lining/dark_plate"], "rate": 12},
+        {"effect": "DEBRIS", "parts": ["lining/dark_plate", "coating/tyrian_steel_finish"], "rate": 22},
+        {"effect": "COLD", "parts": ["main/dark_metal"], "rate": 10},
+        {"effect": "COLD", "parts": ["main/dark_metal", "lining/enduring_lining"], "rate": 20},
+        {"effect": "DROWN", "parts": ["lining/sturdy_lining"], "rate": 12},
+        {"effect": "DROWN", "parts": ["lining/sturdy_lining", "coating/azure_electrum_finish"], "rate": 22},
+        {"effect": "ARCANE", "parts": ["lining/enduring_lining"], "rate": 8},
+        {"effect": "ARCANE", "parts": ["lining/enduring_lining", "coating/etherium_finish"], "rate": 16},
+        {"effect": "HEAT", "parts": ["lining/crimson_steel_finish"], "rate": 10},
+        {"effect": "HEAT", "parts": ["lining/crimson_steel_finish", "coating/tyrian_steel_finish"], "rate": 18}
+      ]
+    }
+  },
+  "tooltips": {
+    "silentgear:pickaxe": [
+      "部件专长 · 主手拿成品，副手试配  /mozu gear parts"
+    ],
+    "silentgear:shovel": [
+      "部件专长 · 主手拿成品，副手试配  /mozu gear parts"
+    ],
+    "silentgear:hoe": [
+      "部件专长 · 主手拿成品，副手试配  /mozu gear parts"
+    ],
+    "silentgear:helmet": [
+      "部件专长 · 主手拿成品，副手试配  /mozu gear parts"
+    ],
+    "silentgear:chestplate": [
+      "部件专长 · 主手拿成品，副手试配  /mozu gear parts"
+    ],
+    "silentgear:leggings": [
+      "部件专长 · 主手拿成品，副手试配  /mozu gear parts"
+    ],
+    "silentgear:boots": [
+      "部件专长 · 主手拿成品，副手试配  /mozu gear parts"
+    ]
+  },
+  "jeiInfo": {
+    "silentgear:grip": [
+      "坚韧布料握把配琥珀金线绑带，日常省耗 12%。",
+      "怪物皮握把配稳定织物绑带，水中省耗 20%。",
+      "仅镐、锹、锄破坏方块时判定。省耗 20% 表示每次有两成机会少计 1 点基础损耗，只取最高。",
+      "整件放主手，备选部件放副手，输入 /mozu gear parts。仅统计纯料部件，按已启用的组合判定。"
+    ],
+    "silentgear:binding": [
+      "钢织星线绑带配玫瑰石英尖端，Y < 0 时省耗 20%。",
+      "星纤维绑带配蔚蓝琥珀金粉涂层，Y ≥ 96 时省耗 20%。",
+      "仅镐、锹、锄破坏方块时判定。省耗 20% 表示每次有两成机会少计 1 点基础损耗，只取最高。",
+      "整件放主手，备选部件放副手，输入 /mozu gear parts。仅统计纯料部件，按已启用的组合判定。"
+    ],
+    "silentgear:tip": [
+      "磨制玫瑰石英尖端配蔚蓝琥珀金粉涂层，常规作业省耗 14%。",
+      "裂隙珍珠尖端配符石坯片涂层，主世界以外省耗 20%。",
+      "仅镐、锹、锄破坏方块时判定。省耗 20% 表示每次有两成机会少计 1 点基础损耗，只取最高。",
+      "整件放主手，备选部件放副手，输入 /mozu gear parts。仅统计纯料部件，按已启用的组合判定。"
+    ],
+    "silentgear:rod": [
+      "突变肢骨杆配以太涂层，耐久剩四分之一及以下时省耗 20%。",
+      "暗金属杆配泰瑞恩钢粉涂层，Y < 0 时省耗 18%。",
+      "仅镐、锹、锄破坏方块时判定。省耗 20% 表示每次有两成机会少计 1 点基础损耗，只取最高。",
+      "整件放主手，备选部件放副手，输入 /mozu gear parts。仅统计纯料部件，按已启用的组合判定。"
+    ],
+    "silentgear:lining": [
+      "坚固板防溺水，暗金属护甲板防落块，怪物皮防仙人掌与甜浆果丛。",
+      "不朽纤维防魔法，深红钢粉防环境火伤。暗金属主体配不朽纤维可减轻冰冻。",
+      "护甲同件配对，同种减伤只取最高。涂层也可搭配采掘工具。",
+      "整件放主手，备选部件放副手，输入 /mozu gear parts。仅统计纯料部件，按已启用的组合判定。"
+    ],
+    "silentgear:coating": [
+      "蔚蓝琥珀金粉配坚固板，溺水伤害减 22%。以太配不朽纤维，魔法伤害减 16%。",
+      "泰瑞恩钢粉配深红钢粉衬里，环境火伤减 18%。符石坯片配怪物皮衬里，荆棘植物伤害减 25%。",
+      "护甲同件配对，同种减伤只取最高。涂层也可搭配采掘工具。",
+      "整件放主手，备选部件放副手，输入 /mozu gear parts。仅统计纯料部件，按已启用的组合判定。"
+    ]
+  }
+}

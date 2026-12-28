@@ -16,6 +16,16 @@ function assemble(config = defaults) {
   for (const mod of modules) for (const dep of mod.dependsOn) {
     if (!modules.some(m => m.id === dep)) throw Error(`${mod.id} requires enabled module ${dep}`);
   }
+  // Recipes and material modules can be turned off independently of the specialty component.
+  const specialties=modules.find(m=>m.id==='gear_specialties');
+  if(specialties) {
+    const materials=Object.assign({},...modules.map(m=>m.materials));
+    const table=specialties.resources['kubejs/data/expedition/expedition_exchange/weaves.json'];
+    table.rules=table.rules.filter(row=>row.parts.every(token=>{
+      const [slot,id]=token.split('/');
+      return materials[id]?.stats?.[slot];
+    }));
+  }
   const files = new Map();
   function write(rel, content, owners) {
     if (!rel.startsWith('kubejs/') || rel.includes('..') || rel.includes('\\')) throw Error(`Unsafe output path: ${rel}`);

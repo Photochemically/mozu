@@ -12,12 +12,12 @@ const recipe=id=>src.read('data/'+id.replace(':','/recipes/')+'.json');
 
 test('0.18 gameplay data and textures stay byte-identical with two separate extensions',()=>{
   const prior=require('../../outputs/联动试用版-v0.18.0/文件清单.json').files;
-  const old=off('relic_workshop','master_books','armor_sets');
+  const old=off('relic_workshop','master_books','armor_sets','gear_specialties');
   assert.deepEqual([...old.files.keys()].sort(),prior.map(f=>f.path).sort());
   for(const f of prior)if(f.path.startsWith('kubejs/data/')||f.path.endsWith('.png'))
     for(const pack of [old,built])
       assert.equal(createHash('sha256').update(pack.files.get(f.path).content).digest('hex'),f.sha256,f.path);
-  assert.deepEqual([...built.files.keys()].filter(k=>!old.files.has(k)).sort(),[root+'manuals.json',root+'relics.json',root+'suits.json']);
+  assert.deepEqual([...built.files.keys()].filter(k=>!old.files.has(k)).sort(),[root+'manuals.json',root+'relics.json',root+'suits.json',root+'weaves.json']);
   for(const [id,file,other] of [['relic_workshop','relics','manuals'],['master_books','manuals','relics']]){
     const reduced=off(id);
     assert(!reduced.files.has(root+file+'.json'));

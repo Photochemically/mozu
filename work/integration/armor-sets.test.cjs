@@ -17,12 +17,12 @@ function code(prefix,name){
 
 test('optional suits leave 0.19 recipes, materials, prices, payouts and art untouched',()=>{
   const prior=require('../../outputs/联动试用版-v0.19.0/文件清单.json').files;
-  const old=off('armor_sets');
+  const old=off('armor_sets','gear_specialties');
   assert.deepEqual([...old.files.keys()].sort(),prior.map(f=>f.path).sort());
   for(const f of prior)if(f.path.includes('/data/') || f.path.endsWith('.png'))
     for(const p of [old,built])
       assert.equal(createHash('sha256').update(p.files.get(f.path).content).digest('hex'),f.sha256,f.path);
-  assert.deepEqual([...built.files.keys()].filter(k=>!old.files.has(k)),['kubejs/data/expedition/expedition_exchange/suits.json']);
+  assert.deepEqual([...built.files.keys()].filter(k=>!old.files.has(k)),['kubejs/data/expedition/expedition_exchange/suits.json','kubejs/data/expedition/expedition_exchange/weaves.json']);
   for(const f of ['recipes','items','materials'])assert.deepEqual(old[f],built[f]);
   for(const id of Object.keys(mod.jeiInfo))assert(!old.jeiInfo.has(id));
   assert(!old.files.get('kubejs/client_scripts/expedition_tooltips.js').content.includes('/mozu gear set'));
