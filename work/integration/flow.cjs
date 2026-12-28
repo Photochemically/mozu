@@ -53,14 +53,17 @@ function parity(src,built) {
 function shop(src,built){
   const orders=['careers','refit'].flatMap(k=>contract(built,k).orders);
   const demand=contract(built,'demand').demand;
+  // The common buyback has a single bill regardless of which of five residents offers it.
+  if(built.modules.some(m=>m.id==='field_barter'))
+    demand.push({...contract(built,'barter'),job:'all',level:1});
   const {lots}=prices(src,offers(src));
   return {orders,demand,lots,seeds:[...orders.map(o=>o.result.item),...lots.keys()]};
 }
 
 // Deliberately optimistic: ignore quantities, chances, conditions and intermediate sequenced steps.
 // This scans known item edges, not scripted trades, NBT, machine fuel or the entire game economy.
-function scan(src,built,{seeds,demand},extra=[],closed=true) {
-  const {rules,reachable,via}=trace(src,built,[...seeds,...extra],true);
+function scan(src,built,{seeds,demand},extra=[],closed=true,followSequence=false) {
+  const {rules,reachable,via}=trace(src,built,[...seeds,...extra],true,followSequence);
   const goods=[],pairs=[];
   for(const id of [v+'emerald',v+'emerald_block'])assert(!reachable.has(id),'direct currency route via '+via.get(id)?.recipe);
   for(const d of demand){
@@ -128,7 +131,8 @@ function audit(src=sources(),built=assemble()){
   const stock=shop(src,built);
   return {fees:margins(src,built,stock),store:scan(src,built,stock),
     workshop:scan(src,built,stock,[v+'iron_nugget',c+'brass_nugget',ie+'nugget_copper',dd+'world_thread',c+'andesite_alloy']),
-    supplied:scan(src,built,stock,stock.orders.map(o=>o.input.item),false)};
+    supplied:scan(src,built,stock,stock.orders.map(o=>o.input.item),false),
+    assembled:scan(src,built,stock,stock.orders.map(o=>o.input.item),false,true)};
 }
 module.exports={audit,shop,scan,parity,margins};
 if(require.main===module)console.log(JSON.stringify(audit(),null,2));

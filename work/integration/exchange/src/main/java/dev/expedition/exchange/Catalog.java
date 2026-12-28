@@ -37,7 +37,8 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         }
         boolean present(String first, String second, String output) {
             // Restocks, demand, discounts and later balance changes must not add a fresh stock.
-            return first.equals("minecraft:emerald") && input.item().equals(second) && result.item().equals(output);
+            return result.item().equals(output) && ((CURRENCY.equals(first) && input.item().equals(second))
+                    || (CURRENCY.equals(second) && input.item().equals(first)));
         }
     }
     record Demand(String job, int level, Bundle support, Bundle goods, int emeralds, int uses, int xp) {
@@ -140,12 +141,16 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         Catalog current=EMPTY;
         Maintenance service=Maintenance.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
                 require(data!=null,"Unreadable exchange resource");
                 if (name.equals("careers")) current=read(data,null);
+                else if (name.equals("barter")) {
+                    require(Collections.disjoint(bad,List.of("careers","demand","refit")),"Cannot verify barter");
+                    current=current.withBarter(data);
+                }
                 else if (name.equals("refit")) {
                     require(!bad.contains("careers") && !bad.contains("demand"),"Cannot verify refit offers");
                     current=current.withRefit(data);
@@ -188,6 +193,27 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         }
         all.sort(Comparator.comparingInt(Order::level));
         return new Catalog(List.copyOf(all),nodes,demand);
+    }
+
+    // One shared price, a separate native stock per marked resident, no new profession.
+    Catalog withBarter(JsonElement data) {
+        var root=data.getAsJsonObject();
+        fields(root,"schema","support","goods","emeralds","uses","xp");
+        integer(root,"schema",1);
+        var support=Bundle.read(root.getAsJsonObject("support"));
+        var goods=Bundle.read(root.getAsJsonObject("goods"));
+        require(support.item().equals("minecraft:bone") && support.count()>=8
+            && goods.item().equals("minecraft:rotten_flesh") && goods.count()>=24,"Invalid field supplies");
+        int pay=integer(root,"emeralds",1),uses=integer(root,"uses",3),xp=integer(root,"xp",4);
+        require(orders.stream().noneMatch(o->o.result().item().equals(goods.item()) ||
+                o.result().item().equals(support.item())),"Direct barter buyback");
+        var all=new ArrayList<>(demand);
+        for(String job:JOBS.stream().sorted().toList()) {
+            require(demand.stream().noneMatch(d->d.job().equals(job) &&
+                    (d.level()==1 || d.present(support.item(),goods.item(),CURRENCY))),"Duplicate barter");
+            all.add(new Demand(job,1,support,goods,pay,uses,xp));
+        }
+        return new Catalog(orders,nodes,List.copyOf(all));
     }
 
     Catalog withDemand(JsonElement data) {

@@ -1,0 +1,79 @@
+{
+  "id": "wire_recovery",
+  "title": "金属粒直接拉线",
+  "requires": [
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "press_wire_copper": {
+      "type": "immersiveengineering:metal_press",
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "tag": "forge:nuggets/copper"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_wire",
+      "result": {
+        "item": "immersiveengineering:wire_copper",
+        "count": 2
+      }
+    },
+    "press_wire_aluminum": {
+      "type": "immersiveengineering:metal_press",
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "item": "immersiveengineering:nugget_aluminum"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_wire",
+      "result": {
+        "item": "immersiveengineering:wire_aluminum",
+        "count": 2
+      }
+    },
+    "press_wire_steel": {
+      "type": "immersiveengineering:metal_press",
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "item": "immersiveengineering:nugget_steel"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_wire",
+      "result": {
+        "item": "immersiveengineering:wire_steel",
+        "count": 2
+      }
+    },
+    "press_wire_electrum": {
+      "type": "immersiveengineering:metal_press",
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "item": "immersiveengineering:nugget_electrum"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_wire",
+      "result": {
+        "item": "immersiveengineering:wire_electrum",
+        "count": 2
+      }
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:mold_wire": [
+      "一叠 9 粒同种金属直接压成 2 根线。适用铜、铝、钢和琥珀金。",
+      "两家的铜粒都能用，同一叠用同一家。"
+    ]
+  },
+  "guidePages": [
+    "九粒拉两根线\n\n金属冲压机装线缆模具。一次送入一叠 9 粒铜、铝、钢或琥珀金，得到 2 根对应的线。\n\n铝线可修法拉第套装，钢线可织钢织星线，琥珀金线可做绑定结。"
+  ]
+}

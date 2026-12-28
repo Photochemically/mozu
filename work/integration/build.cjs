@@ -64,6 +64,20 @@ function assemble(config = defaults) {
       languageOwners[locale].push(mod.id);
     }
   }
+  // Keep the bill tied to the same data that the server loads. Never register an item twice.
+  const shop=modules.find(m=>m.id==='workshop_demand');
+  if(includeJei && shop) {
+    const names={engineer:'结构工程师',machinist:'机械师',electrician:'电工',outfitter:'皮肤商',gunsmith:'军火商'};
+    const supports={cobblestone:'圆石',glass:'玻璃',oak_planks:'橡木木板',coal:'煤炭',redstone:'红石粉',string:'线',leather:'皮革'};
+    const demand=shop.resources['kubejs/data/expedition/expedition_exchange/demand.json'].demand;
+    for(const {job,level,goods,support,emeralds} of demand) {
+      const note=jeiInfo.get(goods.item);
+      if(!note)continue; // an optional manufacturing note was switched off
+      const other=supports[support.item.replace(/^minecraft:/,'')];
+      if(!names[job] || !other || !support.item.startsWith('minecraft:'))throw Error('Unknown buyer or supply '+job);
+      note.lines=[...note.lines,`职业房 · ${level}级${names[job]}收购。按基础价，${support.count} 份${other} + 本品 ×${goods.count} 换 ${emeralds} 颗绿宝石。`];
+    }
+  }
   function checkCustomReferences(value) {
     if (typeof value === 'string' && /^kubejs:[a-z0-9_]+$/.test(value) && !items.has(value.slice(7))) throw Error(`Missing custom item definition: ${value}`);
     if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) { checkCustomReferences(key); checkCustomReferences(child); }

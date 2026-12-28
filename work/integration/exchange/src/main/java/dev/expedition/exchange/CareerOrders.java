@@ -30,6 +30,7 @@ public final class CareerOrders {
         var data=villager.getVillagerData();
         String profession=BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession()).toString();
         var catalog=Exchange.catalog();
+        if(catalog.professions().stream().noneMatch(k->profession.equals("immersiveengineering:"+k))) return;
         for (var order : catalog.orders()) {
             if (!order.matches(profession,data.getLevel())) continue;
             ItemStack ingredient=Exchange.stack(order.input()), product=Exchange.stack(order.result());
@@ -52,9 +53,14 @@ public final class CareerOrders {
             offers.add(new MerchantOffer(support,goods,new ItemStack(Items.EMERALD,row.emeralds()),
                 row.uses(),row.xp(),0.05F));
         }
+        // Vanilla applies the player's special price after this event, inside startTrading.
+        // Read only a successfully opened menu belonging to this same resident.
+        if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND)
+            player.server.tell(new net.minecraft.server.TickTask(player.server.getTickCount(),
+                    ()->TradeDesk.opened(player,villager,catalog,profession)));
     }
 
-    private static String id(ItemStack stack) {
+    static String id(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 }

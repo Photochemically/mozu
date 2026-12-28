@@ -21,7 +21,7 @@ test('all ten new routes have live source contracts, no registrations, rewards o
     assert(now,row.path);
     if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
   }
-  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press"].map(id=>[id,false]));
+  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut"].map(id=>[id,false]));
   const old=assemble({...config,modules:{...config.modules,...legacy,...Object.fromEntries(optional.map(id=>[id,false]))}});
   const previous=assemble({...config,modules:{...config.modules,...legacy}});
   assert.deepEqual(built.items,old.items);
@@ -39,7 +39,7 @@ test('all independent switches remove their own recipes, equipment, guide, toolt
     for(const key of Object.keys(m.recipes||{}))assert(!a.recipes[key]);
     for(const key of Object.keys(m.materials||{}))assert(!a.materials[key]);
     for(const key of Object.keys(m.jeiInfo))assert(!a.jeiInfo.has(key));
-    for(const page of m.guidePages)assert(!a.book.pages.map(require('./guide.cjs').plain).includes(page));
+    for(const page of m.guidePages)assert(!a.book.pages.map(require('./guide.cjs').content).includes(page));
     for(const [item,rows] of Object.entries(m.tooltips))
       for(const line of rows)assert(!a.files.get('kubejs/client_scripts/expedition_tooltips.js').content.includes(line),item);
     for(const output of a.files.values())assert(!output.modules.includes(id));
@@ -165,7 +165,7 @@ function simulate(rows,inject){
   return lines.join('\n');
 }
 test('standalone probe checks primary materials, tags and actual output counts in a simulated server',()=>{
-  assert.equal(checks.filter(c=>c[0]==='recipe').length,74);
+  assert.equal(checks.filter(c=>c[0]==='recipe').length,82);
   assert.equal(checks.filter(c=>c[0]==='material').length,22);
   assert.equal(checks.filter(c=>c[0]==='salvage').length,5);
   assert.equal(checks.filter(c=>c[0]==='grade').length,6);

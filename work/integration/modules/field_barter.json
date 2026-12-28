@@ -1,0 +1,34 @@
+{
+  "id": "field_barter",
+  "title": "职业房入门收购",
+  "requires": [
+    "expedition_exchange",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/barter.json": {
+      "schema": 1,
+      "support": {
+        "item": "minecraft:bone",
+        "count": 8
+      },
+      "goods": {
+        "item": "minecraft:rotten_flesh",
+        "count": 24
+      },
+      "emeralds": 1,
+      "uses": 3,
+      "xp": 4
+    }
+  },
+  "jeiInfo": {
+    "minecraft:rotten_flesh": [
+      "地牢职业房的五种师傅从一级起就收。8 根骨头加 24 份腐肉，换 1 颗绿宝石。",
+      "每位师傅每轮限收 3 次，骨头数量看当时报价。"
+    ]
+  },
+  "guidePages": [
+    "第一颗绿宝石\n\n找到樱花门里的职业房。用 8 根骨头和 24 份腐肉换 1 颗绿宝石。五种师傅都收，一级就能卖。\n\n每位师傅每轮收三次，大家共享次数。卖完要等他到工作站补货。"
+  ]
+}

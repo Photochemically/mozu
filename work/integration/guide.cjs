@@ -13,6 +13,13 @@ function pages(guide,modules,version) {
     headings.set(title,i+2);
     return {text:'',extra:[link(title,1),{text:page.slice(title.length)}]};
   });
+  for(const page of body) {
+    const title=page.extra[0].text;
+    for(const destination of guide.related?.[title]||[]) {
+      if(destination!==title && headings.has(destination))
+        page.extra.push(link('\n› '+destination,headings.get(destination)));
+    }
+  }
   const extra=guide.shortcuts.filter(([,title])=>headings.has(title))
     .map(([label,title])=>link('\n'+label,headings.get(title)));
   const front={text:guide.intro.replace('{version}',version)};
@@ -23,4 +30,9 @@ function plain(json) {
   const {text,extra=[]}=JSON.parse(json);
   return text+extra.map(row=>row.text).join('');
 }
-module.exports={pages,plain};
+function content(json) {
+  const page=JSON.parse(json);
+  if(page.extra?.[0]?.clickEvent?.value==='1')page.extra=page.extra.slice(0,2);
+  return plain(JSON.stringify(page));
+}
+module.exports={pages,plain,content};

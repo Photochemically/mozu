@@ -3,10 +3,10 @@ const assert=require('node:assert/strict'), test=require('node:test');
 const {createHash}=require('node:crypto'),{execFileSync}=require('node:child_process'),path=require('node:path');
 const {assemble}=require('./build.cjs'),{sources}=require('./economy.cjs');
 const {parity,margins,audit,scan,shop}=require('./flow.cjs');
-const {plain}=require('./guide.cjs');
+const {plain,content}=require('./guide.cjs');
 const src=sources(),built=assemble(),stock=shop(src,built);
 const config=require('./config.json');
-const additions=['scrap_components','scrap_sheets','socket_workshop','thread_press'];
+const additions=['scrap_components','scrap_sheets','socket_workshop','thread_press',"field_barter","wire_recovery","scrap_parts","woven_shortcut"];
 const variant=(off)=>assemble({...config,modules:{...config.modules,...Object.fromEntries(off.map(k=>[k,false]))}});
 test('0.7 data and images unchanged, shortcuts require no new item or workstation',()=>{
   const old=variant(additions);
@@ -19,8 +19,8 @@ test('0.7 data and images unchanged, shortcuts require no new item or workstatio
   }
   for(const id of additions){
     const reduced=variant([id]),m=built.modules.find(x=>x.id===id);
-    for(const key of Object.keys(m.recipes))assert(!reduced.recipes[key]);
-    for(const page of m.guidePages)assert(!reduced.book.pages.map(plain).includes(page));
+    for(const key of Object.keys(m.recipes||{}))assert(!reduced.recipes[key]);
+    for(const page of m.guidePages)assert(!reduced.book.pages.map(content).includes(page));
   }
 });
 test('clickable one-based contents and heading return, including every module cut and its dependants',()=>{
@@ -36,13 +36,25 @@ test('clickable one-based contents and heading return, including every module cu
     const [first,...body]=book.pages;
     const front=JSON.parse(first),links=front.extra||[];
     assert(plain(first).split('\n').length<=13);
-    assert.deepEqual(body.map(plain),[...modules.flatMap(m=>m.guidePages||[]),guide.closing]);
+    assert.deepEqual(body.map(content),[...modules.flatMap(m=>m.guidePages||[]),guide.closing]);
     const titles=body.map(p=>JSON.parse(p).extra[0].text);
     assert.deepEqual(links.map(l=>[l.text.trim(),titles[Number(l.clickEvent.value)-2]]),
       guide.shortcuts.filter(([,heading])=>titles.includes(heading)));
     if(!id)assert.equal(links.length,10);
     for(const l of links)assert.equal(l.clickEvent.action,'change_page');
-    for(const p of body)assert.deepEqual(JSON.parse(p).extra[0].clickEvent,{action:'change_page',value:'1'});
+    for(const p of body){
+      const [title,,...links]=JSON.parse(p).extra;
+      assert.deepEqual(title.clickEvent,{action:'change_page',value:'1'});
+      assert.deepEqual(links.map(l=>l.text.slice(3)),(guide.related[title.text]||[]).filter(t=>titles.includes(t)));
+      for(const link of links) {
+        assert.equal(link.clickEvent.action,'change_page');
+        assert.equal(titles[Number(link.clickEvent.value)-2],link.text.slice(3));
+      }
+      if(links.length) {
+        const lines=plain(p).split('\n').reduce((n,row)=>n+Math.max(1,Math.ceil([...row].reduce((sum,k)=>sum+(k.charCodeAt(0)<128?6:10),0)/110)),0);
+        assert(lines<=14,title.text+' lines '+lines);
+      }
+    }
   }
 });
 test('shortcuts retain the full native solid, heat and fluid bills',()=>parity(src,built));
@@ -58,10 +70,12 @@ test('less metal, extra tubes, cheaper sigils and thread duplication are rejecte
   }
 });
 test('optimistic item graph separates stock, workshop inputs and all externally supplied materials',()=>{
-  const {store,workshop,supplied,fees}=audit(src,built);
-  assert.deepEqual([stock.orders.length,stock.lots.size,stock.demand.length],[20,10,10]);
+  const {store,workshop,supplied,assembled,fees}=audit(src,built);
+  assert.deepEqual([stock.orders.length,stock.lots.size,stock.demand.filter(r=>r.job!=='all').length],[20,10,10]);
   assert.deepEqual(store.goods,['engineer4','electrician2','electrician4','gunsmith2']);
   assert.equal(workshop.goods.length,7);
+  assert.equal(stock.demand.filter(r=>r.job==='all').length,1);
+  assert.deepEqual(assembled.pairs,['outfitter2']);
   assert.deepEqual(supplied.pairs,['electrician2','outfitter2','gunsmith4']);
   assert.deepEqual(Object.values(fees).map(row=>[row.floor,row.fresh,row.payout]),
     [[11.25,12,1],[2,2,1],[2,2,2],[3,6,2],[2.5,3,2],[4.5,25,2],[1,2,2]]);

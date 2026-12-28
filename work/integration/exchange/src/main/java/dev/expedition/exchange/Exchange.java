@@ -86,18 +86,14 @@ public final class Exchange {
         for (String action : new String[]{"mark","compare","clear"})
             gear.then(literal(action).executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),action)));
         event.getDispatcher().register(literal(ROOT)
-            .executes(c->{
-                var player=c.getSource().getPlayerOrException();
-                if (!catalog().professions().isEmpty()) orders(player,null);
-                return catalog().nodes().isEmpty() && !catalog().professions().isEmpty()?1:list(player);
-            })
+            .executes(c->home(c.getSource().getPlayerOrException()))
             .then(gear)
             .then(literal("service").executes(c->ServiceAnvil.preview(c.getSource().getPlayerOrException())))
             .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))
-            .then(literal("orders").executes(c->orders(c.getSource().getPlayerOrException(),null))
+            .then(literal("orders").executes(c->TradeDesk.show(c.getSource().getPlayerOrException(),null))
                 .then(argument("job",StringArgumentType.word())
-                    .suggests((c,b)->SharedSuggestionProvider.suggest(catalog().professions(),b))
-                    .executes(c->orders(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"job")))))
+                    .suggests((c,b)->SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(catalog().professions().stream(),java.util.stream.Stream.of("bag","hand")),b))
+                    .executes(c->TradeDesk.show(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"job")))))
             .then(literal("rewards").executes(c->list(c.getSource().getPlayerOrException())).then(node)));
     }
 
@@ -131,9 +127,9 @@ public final class Exchange {
                 && catalog().nodes().stream().anyMatch(n->status(player,n)==Claims.Status.READY)) remind(player);
     }
     private static void remind(ServerPlayer player) {
-        player.sendSystemMessage(Component.literal("远征奖励待选择  [查看 /mozu]")
+        player.sendSystemMessage(Component.literal("有补给可以领取  [查看奖励]")
             .withStyle(s->s.withColor(ChatFormatting.GOLD).withClickEvent(
-                new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu"))));
+                new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu rewards"))));
     }
 
     private static int check(ServerPlayer player) {
@@ -171,45 +167,67 @@ public final class Exchange {
         return ok?1:0;
     }
 
-    private static MutableComponent offerLabel(Catalog.Bundle bundle) {
+    static MutableComponent offerLabel(Catalog.Bundle bundle) {
         var stack=stack(bundle);
         return stack.isEmpty()? Component.literal("物品未加载").withStyle(ChatFormatting.RED)
                 : Component.empty().append(stack.getHoverName()).append(" ×"+stack.getCount());
     }
 
-    private static int orders(ServerPlayer player, String job) {
-        if (catalog().professions().isEmpty()) return fail(player,"当前未启用职业房交易。");
-        if (job==null) {
-            var line=Component.literal("职业房交易 · 选择职业 ");
-            for (String name : catalog().professions()) {
-                line.append(Component.literal(" [").append(profession(name)).append("]").withStyle(s->
-                    s.withColor(ChatFormatting.AQUA).withClickEvent(
-                        new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu orders "+name))));
+    static MutableComponent action(String label,String command) {
+        return Component.literal(" ["+label+"]").withStyle(s->s.withColor(ChatFormatting.AQUA)
+            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu "+command)));
+    }
+
+    private static int home(ServerPlayer player) {
+        var active=catalog();
+        var header=Component.literal("远征 · "+Catalog.stage(key->done(player,key)).title).withStyle(ChatFormatting.GOLD);
+        int ready=0,claimed=0,invalid=0;
+        Catalog.Node next=null,choice=null;
+        for(var n:active.nodes()){
+            switch(status(player,n)){
+                case READY -> {ready++; if(choice==null)choice=n;}
+                case CLAIMED -> claimed++;
+                case INVALID -> invalid++;
+                case LOCKED -> { if(next==null)next=n; }
+                default -> { }
             }
-            player.sendSystemMessage(line);
-            return 1;
         }
-        var rows=catalog().orders().stream().filter(o->o.job().equals(job)).toList();
-        var requests=catalog().demand().stream().filter(o->o.job().equals(job)).toList();
-        if (rows.isEmpty() && requests.isEmpty()) return fail(player,"没有找到这个职业的交易。");
-        player.sendSystemMessage(profession(job).append(" · 基础报价，实际价格与库存以交易窗口为准")
-            .withStyle(ChatFormatting.GOLD));
-        for (var row : rows) {
-            player.sendSystemMessage(Component.literal(row.level()+" 级 · "+row.emeralds()+" 绿宝石 + ")
-                .append(offerLabel(row.input())).append(" → ").append(offerLabel(row.result()))
-                .append("  每批 "+row.uses()+" 次"));
+        if(!active.nodes().isEmpty()) {
+            header.append(" · 已领 "+claimed+"/"+active.nodes().size());
+            header.append(action(ready>0?ready+" 份待选":"奖励与进度","rewards"));
+            if(invalid>0)header.append(Component.literal(" · 有异常记录").withStyle(ChatFormatting.RED));
         }
-        if (!requests.isEmpty()) player.sendSystemMessage(Component.literal("工坊收购 · 第二格须整批交货")
-            .withStyle(ChatFormatting.GREEN));
-        for (var row : requests) {
-            player.sendSystemMessage(Component.literal(row.level()+" 级 · ").append(offerLabel(row.support()))
-                .append(" + ").append(offerLabel(row.goods())).append(" → "+row.emeralds()+" 绿宝石")
-                .append("  每批 "+row.uses()+" 次"));
+        player.sendSystemMessage(header);
+        if(choice!=null) {
+            player.sendSystemMessage(Component.literal(choice.title()+" · 点击后回车确认 ")
+                .append(button(choice,"gear",true)).append(" ").append(button(choice,"materials",true)));
+        } else if(next!=null) {
+            var outstanding=Trail.missing(next.requirements(),key->done(player,key));
+            if(!outstanding.isEmpty()) {
+                var choices=outstanding.get(0);
+                if(choices.size()==1) player.sendSystemMessage(Component.literal("可先试试  ").append(Trail.next(player,choices.get(0))));
+                else {
+                    var either=Component.literal("任选一条  ");
+                    for(int i=0;i<choices.size();i++){
+                        if(i>0)either.append(" 或 ");
+                        var adv=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(choices.get(i)));
+                        either.append(adv==null||adv.getDisplay()==null?Component.literal("进度未加载"):adv.getDisplay().getTitle());
+                    }
+                    player.sendSystemMessage(either);
+                }
+            }
         }
+        var links=Component.empty();
+        if(!active.professions().isEmpty())links.append(action("查背包","orders bag")).append(action("查主手","orders hand"));
+        if(!loaded.service().targets().isEmpty())links.append(action("维修估价","service"));
+        links.append(action("装备","gear"));
+        player.sendSystemMessage(links);
         return 1;
     }
-    private static MutableComponent profession(String name) {
+
+    static MutableComponent profession(String name) {
         return Component.literal(switch(name) {
+            case "all" -> "任一职业房";
             case "engineer" -> "结构工程师";
             case "machinist" -> "机械师";
             case "electrician" -> "电工";
@@ -232,8 +250,17 @@ public final class Exchange {
         if (catalog().nodes().isEmpty()) return fail(player,"当前没有启用节点奖励。");
         player.sendSystemMessage(Component.literal("远征 · "+Catalog.stage(key->done(player,key)).title+" · 每行限领一次。点击选项后按回车确认。")
                 .withStyle(ChatFormatting.GOLD));
-        for (var node : catalog().nodes()) {
-            var status=status(player,node);
+        var nodes=new java.util.ArrayList<>(catalog().nodes());
+        var states=new java.util.HashMap<Catalog.Node,Claims.Status>();
+        for(var n:nodes)states.put(n,status(player,n));
+        nodes.sort(java.util.Comparator.comparingInt(n->switch(states.get(n)) {
+            case READY -> 0;
+            case INVALID -> 1;
+            case LOCKED -> 2;
+            default -> 3;
+        }));
+        for (var node : nodes) {
+            var status=states.get(node);
             var line=Component.literal(node.title()+" ");
             if (status==Claims.Status.CLAIMED) {
                 var option=ledger(player).getCompound(Claims.KEY).getString(node.id());
@@ -243,24 +270,15 @@ public final class Exchange {
                 boolean ready=status==Claims.Status.READY;
                 line.append(ready?"可选 ":"未达成 ").append(button(node,"gear",ready)).append(" ")
                     .append(button(node,"materials",ready));
-                if (!ready) for (var group : node.requirements()) {
-                    if (group.stream().anyMatch(id->done(player,id))) continue;
-                    line.append("\n  还需 ");
-                    boolean first=true;
-                    for (String key : group) {
-                        if (!first) line.append(" 或 ");
-                        first=false;
-                        var advancement=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(key));
-                        if (advancement==null || advancement.getDisplay()==null) line.append("未加载的进度");
-                        else line.append(advancement.getDisplay().getTitle());
-                    }
+                if (!ready) for (var group : Trail.missing(node.requirements(),key->done(player,key))) {
+                    for(int i=0;i<group.size();i++)line.append(i==0?"\n  还需 ":"\n  或 ").append(Trail.next(player,group.get(i)));
                 }
             }
             player.sendSystemMessage(line);
         }
         return 1;
     }
-    private static int fail(ServerPlayer player,String message) {
+    static int fail(ServerPlayer player,String message) {
         player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.RED));
         return 0;
     }

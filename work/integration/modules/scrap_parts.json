@@ -1,0 +1,55 @@
+{
+  "id": "scrap_parts",
+  "title": "零料直接装配机械零件",
+  "requires": [
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "bill_component_iron": {
+      "type": "immersiveengineering:blueprint",
+      "category": "components",
+      "inputs": [
+        {
+          "base_ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 18
+        },
+        {
+          "tag": "forge:ingots/copper"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_iron"
+      }
+    },
+    "bill_component_steel": {
+      "type": "immersiveengineering:blueprint",
+      "category": "components",
+      "inputs": [
+        {
+          "base_ingredient": {
+            "item": "immersiveengineering:nugget_steel"
+          },
+          "count": 18
+        },
+        {
+          "tag": "forge:ingots/copper"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_steel"
+      }
+    }
+  },
+  "jeiInfo": {
+    "minecraft:copper_ingot": [
+      "使用制作组件蓝图，1 个铜锭加 18 颗铁粒或钢粒，得到 1 个相应的机械零件。",
+      "铁制和钢制任选其一，都能记录机电合流的机械零件部分。"
+    ]
+  },
+  "guidePages": [
+    "机电合流的零件\n\n制作组件蓝图加一枚铜锭，再选 18 铁粒或 18 钢粒，直接装配对应的机械零件。\n\n再取得机械动力的电子管，就能记录机电合流。两样东西可以分开取得。"
+  ]
+}

@@ -113,11 +113,13 @@ test('build refuses broken dependencies, explicitly disabled dependents emit no 
   assert.throws(()=>off('steelwoven_fiber'),/requires enabled module/);
   assert.throws(()=>off('jei_information','steelwoven_fiber'),/wire_weaving requires enabled module steelwoven_fiber/);
   assert.throws(()=>off('jei_information','steelwoven_fiber','wire_weaving'),/milestone_choices requires enabled module steelwoven_fiber/);
-  const reduced=off('jei_information','steelwoven_fiber','wire_weaving','milestone_choices');
+  assert.throws(()=>off('jei_information','steelwoven_fiber','wire_weaving','milestone_choices'),/woven_shortcut requires enabled module steelwoven_fiber/);
+  const reduced=off('jei_information','steelwoven_fiber','wire_weaving','milestone_choices','woven_shortcut');
+  assert(!reduced.recipes.weave_stable_plate && !reduced.recipes.weave_stable_wire);
   assert(!reduced.recipes.steelwoven_wire_weaving && !reduced.recipes.steelwoven_wire_mixing);
   const a=integration(reduced);
   assert(a.recipes.astral_fiber && a.progression && !a.recipes.steelwoven_fiber);
-  const cuts=['jei_information','steelwoven_fiber','wire_weaving','milestone_choices','progression','astral_fiber'];
+  const cuts=['jei_information','steelwoven_fiber','wire_weaving','milestone_choices','progression','astral_fiber','woven_shortcut'];
   assert.throws(()=>off(...cuts),/thread_press requires enabled module astral_fiber/);
   const withoutFiber=off(...cuts,'thread_press');
   assert(!withoutFiber.recipes.direct_astral_fiber && !withoutFiber.recipes.press_stable_fabric);

@@ -99,6 +99,12 @@ function recovery(src,built,orders) {
     price(built.recipes.bill_whisk,'expedition:bill_whisk','iron');
     price(built.recipes.bill_brass_hand,'expedition:bill_brass_hand','brass');
   }
+  if(built.modules.some(m=>m.id==='scrap_parts')){
+    for(const metal of ['iron','steel']){
+      const id='bill_component_'+metal;
+      price(built.recipes[id],'expedition:'+id,metal);
+    }
+  }
   const conversions=[];
   for(const order of orders.filter(row=>output.has(row.result.item))){
     assert([c+'brass_casing',c+'brass_ingot'].includes(order.input.item));
@@ -218,13 +224,36 @@ function sources(){
 
 // Upper bound for the supported recipe subset. Ignore quantities, conditions and chance, so any reachable
 // second-slot item requires review, even if producing a full batch at a profit would be impractical.
-function trace(src,built,seeds,expandTags=false){
+// Keep a permissive pass and a second pass that requires each real assembly step.
+// Only the external inputs are charged; repeated incomplete workpieces are not free outputs.
+function assemblyBill(recipe) {
+  const {loops,sequence,transitionalItem:partial,ingredient}=recipe;
+  assert(Number.isSafeInteger(loops)&&loops>0&&loops<=64 && Array.isArray(sequence)
+      && sequence.length>0&&sequence.length<=32&&partial?.item&&ingredient,'unreadable sequence');
+  const bill=[ingredient];
+  for(let repeat=0;repeat<loops;repeat++) for(const step of sequence){
+    assert(['create:deploying','create:filling','create:pressing'].includes(step.type),'new step needs review');
+    const [work,...supplies]=step.ingredients;
+    assert.deepEqual(work,partial);
+    assert.deepEqual(step.results,[partial]);
+    assert.equal(supplies.length,step.type==='create:pressing'?0:1);
+    for(const x of supplies){
+      if(x.fluid){
+        assert(Number.isSafeInteger(x.amount)&&x.amount>0);
+        bill.push({item:'@fluid/'+x.fluid,amount:x.amount});
+      }else bill.push(x);
+    }
+  }
+  return bill;
+}
+function trace(src,built,seeds,expandTags=false,followSequence=false){
   const reachable=new Set(seeds), via=new Map();
   const edges=[];
   function add(r,id){
     let ins;
     if(r.pattern && Array.isArray(r.pattern) && r.key)ins=Object.values(r.key);
     else ins=r.ingredients??r.inputs??(r.ingredient?[r.ingredient]:r.input?[r.input,...(r.additives||[])]:[]);
+    if(followSequence && r.type==='create:sequenced_assembly') ins=assemblyBill(r);
     if(!Array.isArray(ins)||!ins.length)return;
     function choices(input){
       if(!input)return [];
@@ -268,5 +297,5 @@ function audit(src=sources(),built=assemble()) {
   const paths=circulation(src,built,orders,demand);
   return {archives:src.archives,paths,shops:all,recovery:routes,native,orders:orders.length,requests:demand.length};
 }
-module.exports={audit,batch,contract,sources,circulation,trace};
+module.exports={audit,batch,contract,sources,circulation,trace,assemblyBill};
 if(require.main===module) console.log(JSON.stringify(audit(),null,2));

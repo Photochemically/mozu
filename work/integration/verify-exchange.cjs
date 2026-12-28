@@ -63,6 +63,12 @@ function inspect(config=cfg) {
   assert.equal(extra.length,5);
   const jobs=payload('expedition_exchange/careers').orders.concat(extra);
   const demand=payload('expedition_exchange/demand').demand;
+  const barter=payload('expedition_exchange/barter');
+  assert.deepEqual([barter.support.item,barter.support.count,barter.goods.item,barter.goods.count,barter.emeralds,barter.uses,barter.xp],
+    ['minecraft:bone',8,'minecraft:rotten_flesh',24,1,3,4]);
+  contains('Catalog',['withBarter','barter','minecraft:rotten_flesh']);
+  contains('TradeDesk',['opened','orders hand','orders bag','select','MerchantMenu']);
+  contains('Trail',['minecraft:inventory_changed','items','remaining']);
   contains('Catalog$Demand',['minecraft:emerald','present','matches']);
   const service=payload('expedition_exchange/service').service;
   const targets=new Set(service.flatMap(s=>s.targets));
@@ -77,7 +83,7 @@ function inspect(config=cfg) {
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[20,10,4,6]);
-  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length,
+  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length+new Set(jobs.map(row=>row.job)).size,
     service:targets.size,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }

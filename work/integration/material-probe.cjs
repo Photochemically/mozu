@@ -21,14 +21,14 @@ function plan(src=originals()){
   for(const [name,r] of Object.entries(a.recipes)){
     if(!['industrial_alloys','gear_alloys','wire_weaving','slate_processing','dark_lining','workshop_assembly','woven_transport',
       'workshop_recovery','sigil_workshop','sheet_finishing','advanced_metallurgy','industrial_kits','powder_finishing','affix_grading','site_recovery','rift_metallurgy','ether_industry',
-      "scrap_components","scrap_sheets","socket_workshop","thread_press",
+      "scrap_components","scrap_sheets","socket_workshop","thread_press","wire_recovery","scrap_parts","woven_shortcut",
       'astral_fiber','steelwoven_fiber','apotheosis_support','resource_processing'].some(id=>
         a.modules.find(m=>m.id===id)?.recipes?.[name]))continue;
     const out=(r.results??[r.result])[0];
     const row=['recipe','expedition:'+name,out.item,out.count??1,r.type];
     if(r.type==='create:crushing')row.push(r.results.map(entry=>[entry.item,entry.count??1,entry.chance??1]));
-    if(r.type==='immersiveengineering:blueprint')row[6]=r.inputs.map(i=>[i.base_ingredient?.item??i.item,i.count??1]);
-    if(name.startsWith('press_scrap_'))row[6]=[[r.input.base_ingredient.item??'immersiveengineering:nugget_copper',r.input.count]];
+    if(r.type==='immersiveengineering:blueprint')row[6]=r.inputs.map(i=>[i.base_ingredient?.item??i.item??(i.tag==='forge:ingots/copper'?'minecraft:copper_ingot':null),i.count??1]);
+    if(name.startsWith('press_scrap_')||name.startsWith('press_wire_'))row[6]=[[r.input.base_ingredient.item??'immersiveengineering:nugget_copper',r.input.count]];
     if(name==='basin_withdrawal')row[7]=[r.ingredients.at(-1).fluid,r.ingredients.at(-1).amount];
     cases.push(row);
   }
@@ -95,7 +95,7 @@ function inspect(event, cases, stamp){
             const bill=row[6][j];
             if(inputs[j].getCount()!==bill[1]||!inputs[j].getBaseIngredient().test(Item.of(bill[0])))
               throw Error('wrong batch ingredient '+j);
-            if(row[1]==='expedition:press_scrap_copper'&&!inputs[j].getBaseIngredient().test(Item.of('create:copper_nugget')))
+            if((row[1]==='expedition:press_scrap_copper'||row[1]==='expedition:press_wire_copper')&&!inputs[j].getBaseIngredient().test(Item.of('create:copper_nugget')))
               throw Error('other copper rejected');
           }
         }

@@ -1,6 +1,6 @@
 # 开发交接入口
 
-当前交接见[工坊捷径与强化保护](work/integration/FLOW.md)、[离线结果](PROGRESS.md#flow-080)与[下一任务](NEXT_TASK.md)。0.8.0 的 KubeJS 数据及独立 Forge 组件均未安装。L13 暂时冻结新增功能。隔离实例保留 [v4 副本实测](PROGRESS.md#v4-field-20261227)版本，[v5 离线优化](PROGRESS.md#terrain-pursuit-20261227)未安装，正式目录和自然入口仍关闭。
+当前交接见[一步指引、职业房与工艺捷径](work/integration/JOURNEY.md)、[离线结果](PROGRESS.md#journey-090)与[下一任务](NEXT_TASK.md)。0.9.0 的 KubeJS 数据及独立 Forge 组件均未安装。L13 暂时冻结新增功能。隔离实例保留 [v4 副本实测](PROGRESS.md#v4-field-20261227)版本，[v5 离线优化](PROGRESS.md#terrain-pursuit-20261227)未安装，正式目录和自然入口仍关闭。
 
 2026-12-24 [多人祭坛与整包检查](PROGRESS.md#pumpkin-recovery-20261224)及[地狱南瓜分级](PROGRESS.md#pumpkin-v11-20261224)已做离线验证。按[三扇门对照](work/l13/PUMPKIN_SITE.md#acceptance)与七图复测合并，条件允许时加[队友重进](work/l13/PUMPKIN_RECOVERY.md#低频双人对照)。未安装，未启用正式生成。
 

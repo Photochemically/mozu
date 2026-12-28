@@ -1,0 +1,137 @@
+package dev.expedition.exchange;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.ToIntFunction;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.MerchantOffer;
+import static dev.expedition.exchange.Catalog.*;
+import static dev.expedition.exchange.Exchange.*;
+
+/** Read-only. No remote transactions, inventory writes, stock reservation or player cache. */
+final class TradeDesk {
+    private TradeDesk() {}
+
+    record Row(String job,int level,Bundle first,Bundle second,Bundle result,int limit) {
+        boolean buying(){ return CURRENCY.equals(result.item()); }
+        boolean relates(String id){
+            return !CURRENCY.equals(id) && (first.item().equals(id)||second.item().equals(id)||result.item().equals(id));
+        }
+        Plan plan(ToIntFunction<Bundle> count) {
+            return calculate(this,count.applyAsInt(first),count.applyAsInt(second),limit);
+        }
+    }
+    record Plan(Row row,int left,int right,int batches) {
+        int deficit(){return left+right;}
+    }
+    static Plan calculate(Row row,int haveA,int haveB,int stock) {
+        int a=row.first.count(),b=row.second.count();
+        if(a<=0 || b<=0 || haveA<0 || haveB<0 || row.first.item().equals(row.second.item()))
+            throw new IllegalArgumentException("Invalid bill");
+        return new Plan(row,Math.max(0,a-haveA),Math.max(0,b-haveB),
+                Math.max(0,Math.min(stock,Math.min(haveA/a,haveB/b))));
+    }
+    static List<Row> rows(Catalog catalog,String job) {
+        var rows=new ArrayList<Row>();
+        boolean common=false;
+        for(var d:catalog.demand()) {
+            if(job!=null && !job.equals(d.job())) continue;
+            boolean shared=job==null && d.level()==1;
+            if(shared && common) continue;
+            common|=shared;
+            rows.add(new Row(shared?"all":d.job(),d.level(),d.support(),d.goods(),new Bundle(CURRENCY,d.emeralds()),d.uses()));
+        }
+        for(var o:catalog.orders()) if(job==null || job.equals(o.job()))
+            rows.add(new Row(o.job(),o.level(),new Bundle(CURRENCY,o.emeralds()),o.input(),o.result(),o.uses()));
+        return List.copyOf(rows);
+    }
+    static List<Plan> select(List<Row> rows,String focus,ToIntFunction<Bundle> count) {
+        return rows.stream().filter(r->focus==null || r.relates(focus)).map(row->row.plan(count))
+            .sorted(Comparator.comparingInt(Plan::deficit).thenComparingInt(p->p.row.level)
+                .thenComparing(p->!p.row.buying()).thenComparing(p->p.row.job)).toList();
+    }
+
+    private static int count(ServerPlayer player,ItemStack wanted) {
+        if(wanted.isEmpty()) return 0;
+        int total=0;
+        // Same identity test and 36 slots as MerchantMenu.moveFromInventoryToPaymentSlot.
+        for(var stack:player.getInventory().items)
+            if(!stack.isEmpty() && ItemStack.isSameItemSameTags(wanted,stack)) total+=stack.getCount();
+        return total;
+    }
+    private static MutableComponent line(Plan p,boolean includeJob) {
+        Row row=p.row;
+        var line=Component.empty();
+        if(includeJob) line.append(profession(row.job)).append(" ");
+        line.append(row.level+"级 ").append(offerLabel(row.first)).append(" + ")
+            .append(offerLabel(row.second)).append(" → ").append(offerLabel(row.result));
+        if(p.batches>0)line.append(Component.literal("  够 "+p.batches+" 单").withStyle(ChatFormatting.GREEN));
+        else {
+            var missing=Component.literal("  缺 ");
+            if(p.left>0) missing.append(offerLabel(new Bundle(row.first.item(),p.left)));
+            if(p.right>0) {
+                if(p.left>0)missing.append("、");
+                missing.append(offerLabel(new Bundle(row.second.item(),p.right)));
+            }
+            line.append(missing.withStyle(ChatFormatting.YELLOW));
+        }
+        return line;
+    }
+
+    static int show(ServerPlayer player,String tab) {
+        var catalog=catalog();
+        if(catalog.professions().isEmpty())return fail(player,"当前未启用职业房交易。");
+        var links=Component.literal("职业房 ").append(action("背包","orders bag")).append(action("主手","orders hand"));
+        for(String job:catalog.professions())links.append(action(profession(job).getString(),"orders "+job));
+        player.sendSystemMessage(links);
+        boolean bag=tab==null || tab.equals("bag"),hand="hand".equals(tab);
+        if(!bag && !hand && !catalog.professions().contains(tab))return fail(player,"没有找到这个职业的交易。");
+        var held=player.getMainHandItem();
+        if(hand && (held.isEmpty()||CareerOrders.id(held).equals(CURRENCY)))
+            return fail(player,"主手拿一种材料或成品再查。绿宝石请用背包查询。");
+        var rows=rows(catalog,bag||hand?null:tab).stream()
+            .filter(r->!stack(r.first).isEmpty() && !stack(r.second).isEmpty() && !stack(r.result).isEmpty()).toList();
+        var plans=select(rows,hand?CareerOrders.id(held):null,b->count(player,stack(b)));
+        if(plans.isEmpty())return fail(player,"这件物品没有职业房报价。可在 JEI 查看用途。");
+        var header=bag?Component.literal("按背包备料"):hand?Component.literal("主手相关"):profession(tab);
+        player.sendSystemMessage(header.append(" · 各单独算，按原价与满库存估算。实际看窗口。").withStyle(ChatFormatting.GOLD));
+        if(bag) {
+            int ready=(int)plans.stream().filter(p->p.batches>0).count();
+            player.sendSystemMessage(Component.literal(ready==0?"先看三笔缺料数量较少的交易。":
+                "备齐 "+ready+" 种"+(ready>5?"，先列五种，点职业看全部。":"。")));
+            plans=plans.subList(0,Math.min(plans.size(),ready==0?3:Math.min(5,ready)));
+        }
+        for(var p:plans)player.sendSystemMessage(line(p,bag||hand));
+        return 1;
+    }
+
+    private static boolean managed(Catalog catalog,MerchantOffer offer,String profession,int level) {
+        String a=CareerOrders.id(offer.getBaseCostA()),b=CareerOrders.id(offer.getCostB()),out=CareerOrders.id(offer.getResult());
+        return catalog.orders().stream().anyMatch(o->o.matches(profession,level) && o.present(a,b,out))
+            || catalog.demand().stream().anyMatch(d->d.matches(profession,level) && d.present(a,b,out));
+    }
+    static void opened(ServerPlayer player,Villager villager,Catalog catalog,String profession) {
+        if(catalog!=Exchange.catalog() || player.isRemoved() || villager.getTradingPlayer()!=player
+                || player.level()!=villager.level() || !villager.isAlive()
+                || !(player.containerMenu instanceof MerchantMenu menu) || menu.getOffers()!=villager.getOffers()) return;
+        int ready=0,sold=0,rows=0;
+        int level=villager.getVillagerData().getLevel();
+        for(var offer:menu.getOffers()){
+            if(!managed(catalog,offer,profession,level)) continue;
+            rows++;
+            if(offer.isOutOfStock()){sold++; continue;}
+            var a=offer.getCostA();
+            var b=offer.getCostB();
+            if(!a.isEmpty() && !b.isEmpty() && count(player,a)>=a.getCount() && count(player,b)>=b.getCount())ready++;
+        }
+        if(rows>0)player.displayClientMessage(Component.literal("工坊 · 按当前价备齐 "+ready+" 种"
+            +(sold==0?"":" · "+sold+" 种待补货")),true);
+    }
+}

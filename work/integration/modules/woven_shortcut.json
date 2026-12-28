@@ -1,0 +1,63 @@
+{
+  "id": "woven_shortcut",
+  "title": "稳定织物直接织成钢织星线",
+  "requires": [
+    "dimdoors",
+    "enigmaticlegacy",
+    "immersiveengineering"
+  ],
+  "dependsOn": [
+    "steelwoven_fiber"
+  ],
+  "recipes": {
+    "weave_stable_plate": {
+      "type": "dimdoors:shaped_tesselating",
+      "pattern": [
+        "SPS",
+        " A "
+      ],
+      "key": {
+        "S": {
+          "item": "dimdoors:stable_fabric"
+        },
+        "P": {
+          "tag": "forge:plates/steel"
+        },
+        "A": {
+          "item": "enigmaticlegacy:astral_dust"
+        }
+      },
+      "result": {
+        "item": "kubejs:expedition_steelwoven_fiber",
+        "count": 2
+      },
+      "weavingtime": 1000
+    },
+    "weave_stable_wire": {
+      "type": "dimdoors:shaped_tesselating",
+      "pattern": [
+        "PAP",
+        "S S"
+      ],
+      "key": {
+        "S": {
+          "item": "dimdoors:stable_fabric"
+        },
+        "P": {
+          "tag": "forge:wires/steel"
+        },
+        "A": {
+          "item": "enigmaticlegacy:astral_dust"
+        }
+      },
+      "result": {
+        "item": "kubejs:expedition_steelwoven_fiber",
+        "count": 2
+      },
+      "weavingtime": 1000
+    }
+  },
+  "guidePages": [
+    "一趟织好钢织星线\n\n准备 2 份稳定织物和 1 份星尘，再选 1 块钢板或 2 根钢线。\n\n在维度织造设备按 JEI 摆放，一趟织出 2 份钢织星线。想留星纤维时，仍可分两步。"
+  ]
+}
