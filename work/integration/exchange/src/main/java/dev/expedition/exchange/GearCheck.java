@@ -112,7 +112,7 @@ public final class GearCheck {
         if(baseline.containsKey(id))header.append(Exchange.action("比较","gear compare")).append(Exchange.action("清除","gear clear"));
         else header.append(Exchange.action("记录","gear mark"));
         if(Exchange.loaded.tempering().targets().containsKey(key))header.append(Exchange.action("铁砧强化","gear enhance"));
-        if(Exchange.loaded.service().targets().containsKey(key) && copy.isDamaged())
+        if((Exchange.loaded.service().targets().containsKey(key) || SilentParts.accepts(key) && SilentParts.active()) && copy.isDamaged())
             header.append(Exchange.action("维修","service"));
         if(Exchange.catalog().orders().stream().anyMatch(o->MasterBooks.BOOK.equals(o.result().item())))
             header.append(Exchange.action("查适配","orders hand"));

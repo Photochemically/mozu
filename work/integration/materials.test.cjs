@@ -21,7 +21,7 @@ test('all ten new routes have live source contracts, no registrations, rewards o
     assert(now,row.path);
     if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
   }
-  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties"].map(id=>[id,false]));
+  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","precision_finishing"].map(id=>[id,false]));
   const old=assemble({...config,modules:{...config.modules,...legacy,...Object.fromEntries(optional.map(id=>[id,false]))}});
   const previous=assemble({...config,modules:{...config.modules,...legacy}});
   assert.deepEqual(built.items,old.items);
@@ -123,11 +123,13 @@ function simulate(rows,inject){
   const materials=new Map(rows.filter(x=>x[0]==='material').map(x=>[x[1],x]));
   const recipes=new Map(rows.filter(x=>x[0]==='recipe'||x[0]==='salvage').map(x=>[x[1],x]));
   const classes={
+    'net.silentchaos512.gear.api.part.MaterialGrade':{fromStack:s=>({name:()=>inject==='gradeLost'?'NONE':s.grade})},
     'net.minecraftforge.registries.ForgeRegistries':{FLUIDS:{getKey:k=>k}},
     'net.silentchaos512.gear.block.grader.GraderTileEntity':{getCatalystTier:stack=>
       inject==='grade'?5:rows.find(x=>x[0]==='grade'&&x[1]===stack.getItem())[2]},
     'net.minecraft.resources.ResourceLocation':class {constructor(id){this.id=id;}},
-    'net.silentchaos512.gear.gear.material.MaterialInstance':{of:mat=>mat},
+    'net.silentchaos512.gear.gear.material.MaterialInstance':{of:mat=>mat,from:s=>({
+      getMaterialId:()=>inject==='wrongFinish'?'unknown':materials.get(s.raw)[2],getGrade:()=>({name:()=>s.grade})})},
     'net.silentchaos512.gear.gear.material.MaterialManager':{from:item=>{
       const row=materials.get(item.getItem());
       return {getId:()=>row[2],getPartTypes:()=>({iterator:()=>{
@@ -139,14 +141,15 @@ function simulate(rows,inject){
   };
   const server={registryAccess(){},getRecipeManager:()=>({byKey:key=>{
     const row=recipes.get(key.id);
-    const out={getItem:()=>({equals:id=>id===row[2]}),isEmpty:()=>false,
+    const allowed=item=>!row[8] || !item.nbt || inject==='acceptGraded';
+    const out={grade:row[8]?.[0],raw:row[2],copy:()=>({...out}),getItem:()=>({equals:id=>id===row[2]}),isEmpty:()=>false,
       getCount:()=>row[3]+Number(inject==='extra'&&row[1].endsWith('_arc'))};
     const bills=(row[6]||[]).map(([id,n])=>({getCount:()=>inject==='wrongBill'?1:n,
-      getBaseIngredient:()=>({test:item=>item.getItem()===id||(id==='immersiveengineering:nugget_copper'&&
+      getBaseIngredient:()=>({test:item=>allowed(item)&&item.getItem()===id||(id==='immersiveengineering:nugget_copper'&&
         item.getItem()==='create:copper_nugget'&&inject!=='wrongCopper')})}));
     return {isPresent:()=>row&&!(inject==='missing'&&key.id.endsWith('wire_weaving')),
       get:()=>({getOutputs:()=>({size:()=>1,get:()=>({getStack:()=>out,getMin:()=>row[3],getMax:()=>inject==='salvage'?4:row[4]})}),
-        inputs:bills,input:bills[0],
+        inputs:bills,input:bills[0],getIngredients:()=>({get:()=>({test:allowed})}),
         getFluidIngredients:()=>({size:()=>1,get:()=>({getRequiredAmount:()=>inject==='wrongAmount'?250:1000,
           getMatchingFluidStacks:()=>({size:()=>1,get:()=>({getFluid:()=>inject==='wrongFluid'?'minecraft:water':'minecraft:lava'})})})}),
         getRollableResults:()=>({size:()=>row[5].length+Number(inject==='bonus'),get:i=>({
@@ -159,7 +162,7 @@ function simulate(rows,inject){
   const log=s=>lines.push(s);
   require('node:vm').runInNewContext(script(rows),{
     console:{info:log,error:log},Java:{loadClass:id=>classes[id]},PlayerEvents:{loggedIn:f=>f({server})},
-    Item:{of:id=>({getItem:()=>id,isEmpty:()=>false})},
+    Item:{of:(id,nbt)=>({getItem:()=>id,nbt,isEmpty:()=>false})},
     Ingredient:{of:tag=>({test:item=>!(inject==='tag'&&tag==='#forge:wires/steel')})}
   });
   return lines.join('\n');
@@ -171,7 +174,7 @@ test('the pinned Rhino can revisit material callbacks without a const redeclarat
   assert.doesNotMatch(source.slice(start),/\bconst\s+\w+/);
 });
 test('standalone probe checks primary materials, tags and actual output counts in a simulated server',()=>{
-  assert.equal(checks.filter(c=>c[0]==='recipe').length,82);
+  assert.equal(checks.filter(c=>c[0]==='recipe').length,90);
   assert.equal(checks.filter(c=>c[0]==='material').length,22);
   assert.equal(checks.filter(c=>c[0]==='salvage').length,5);
   assert.equal(checks.filter(c=>c[0]==='grade').length,6);
@@ -181,7 +184,7 @@ test('standalone probe checks primary materials, tags and actual output counts i
 });
 test('probe result cannot reuse an earlier pass after missing recipe, drift, wrong slot or incomplete login',()=>{
   const ok=simulate(checks);
-  for(const fault of ['missing','tag','extra','wrongPart','grade','salvage','secondary','bonus','chance','wrongBill','wrongCopper','wrongAmount','wrongFluid']){
+  for(const fault of ['missing','tag','extra','wrongPart','grade','salvage','secondary','bonus','chance','wrongBill','wrongCopper','wrongAmount','wrongFluid','gradeLost','acceptGraded','wrongFinish']){
     const next=simulate(checks,fault);
     assert.throws(()=>result(ok+'\n'+next,checks),/unresolved checks/);
   }

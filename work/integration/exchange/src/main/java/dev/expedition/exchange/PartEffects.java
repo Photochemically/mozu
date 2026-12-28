@@ -25,7 +25,7 @@ public final class PartEffects {
                 || !SilentParts.active())return amount;
         int roll=ThreadLocalRandom.current().nextInt(100);
         int result=amount;
-        if(roll<20) {
+        if(roll<MAX_WORK) {
             var view=SilentParts.inspect(stack,false);
             if(view!=null)result=Weaves.wear(amount,Exchange.loaded.weaves().chance(view.layout(),job(p,stack)),roll);
         }

@@ -81,9 +81,12 @@ final class SilentParts {
             if(mat==null || !key(stack).equals(part.getId().toString()) || stack.isEmpty())return null;
             var materials=part.getMaterials();
             if(materials.size()!=mat.count)return null;
-            for(var instance:materials)
+            var grade=Quality.MAX;
+            for(var instance:materials) {
                 if(!instance.getMaterialId().toString().equals(mat.material.id()) || !instance.allowedInPart(part.getType()))return null;
-            return new Part(slot,mat.material);
+                grade=Quality.lower(grade,Quality.valueOf(instance.getGrade().name()));
+            }
+            return new Part(slot,mat.material,grade);
         }
         static Part loose(ItemStack item,Slot slot,boolean substitute) {
             var part=PartData.from(item,substitute);
@@ -97,15 +100,19 @@ final class SilentParts {
             if(parts.size()!=expected)return null;
             var used=EnumSet.noneOf(Slot.class);
             var selected=new EnumMap<Slot,Material>(Slot.class);
+            var grades=new EnumMap<Slot,Quality>(Slot.class);
             for(var part:parts) {
                 var slot=Slot.from(part.getType().getName().toString());
                 if(slot==null)continue;
                 if(!used.add(slot) || !slot.accepts(tool))return null;
                 var value=resolve(part,slot);
-                if(value!=null)selected.put(slot,value.mat());
+                if(value!=null) {
+                    selected.put(slot,value.mat());
+                    if(value.grade()!=Quality.NONE)grades.put(slot,value.grade());
+                }
             }
             if(!used.contains(Slot.main) || tool && !used.contains(Slot.rod))return null;
-            return new View(new Layout(tool,selected),
+            return new View(new Layout(tool,selected,grades),
                 !details?0:GearData.getStat(copy,tool?ItemStats.HARVEST_SPEED:ItemStats.MAGIC_ARMOR),
                 !details?0:GearData.getStat(copy,ItemStats.REPAIR_EFFICIENCY));
         }

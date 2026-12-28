@@ -114,6 +114,12 @@ function inspect(config=cfg) {
   contains('PartEffects',['LivingHurtEvent','FakePlayer','wear','resist','chance','protection']);
   contains('mixin/PartWearMixin',['onBlockDestroyed','attemptDamage','workWear']);
   contains('PartGuide',['bag','compare','loose']);
+  contains('SilentParts$Native',['getGrade','lower']);
+  contains('Weaves$Quality',['NONE','SS','SSS','MAX']);
+  contains('GearRepair$Native',['getRepairValue','canRepair','getRepairMaterials','getDamageToRepair','getRepairEfficiency',
+    'repairFactorAnvil','missingRepairKitEfficiency','REPAIR_EFFICIENCY','getTier','RepairPlan']);
+  contains('ServiceAnvil',['GearRepair']);
+  contains('RepairPlan',['round','estimate']);
   const suits=payload('expedition_exchange/suits');
   assert.equal(suits.sets.length,7);
   contains('ArmorSets$Family',suits.sets.map(s=>s.family));

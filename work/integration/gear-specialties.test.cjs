@@ -14,7 +14,8 @@ const slots=['grip','binding','tip','rod','coating','lining'];
 const name=k=>'silentgear:'+k;
 
 test('optional part effects preserve all existing recipes, material stats, armor rules, prices and textures',()=>{
-  const old=off('gear_specialties');
+  const built=off('precision_finishing');
+  const old=off('precision_finishing','gear_specialties');
   const previous=require('../../outputs/联动试用版-v0.20.0/文件清单.json').files;
   assert.deepEqual([...old.files.keys()].sort(),previous.map(f=>f.path).sort());
   for(const f of previous)if(f.path.includes('/data/') || f.path.endsWith('.png'))

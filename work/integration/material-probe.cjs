@@ -19,7 +19,7 @@ function plan(src=originals()){
   }
   for(const [tag,items] of Object.entries(proof.tags))for(const item of items)cases.push(['tag',item,tag]);
   for(const [name,r] of Object.entries(a.recipes)){
-    if(!['industrial_alloys','gear_alloys','wire_weaving','slate_processing','dark_lining','workshop_assembly','woven_transport',
+    if(!['precision_finishing','industrial_alloys','gear_alloys','wire_weaving','slate_processing','dark_lining','workshop_assembly','woven_transport',
       'workshop_recovery','sigil_workshop','sheet_finishing','advanced_metallurgy','industrial_kits','powder_finishing','affix_grading','site_recovery','rift_metallurgy','ether_industry',
       "scrap_components","scrap_sheets","socket_workshop","thread_press","wire_recovery","scrap_parts","woven_shortcut",
       'astral_fiber','steelwoven_fiber','apotheosis_support','resource_processing'].some(id=>
@@ -30,6 +30,10 @@ function plan(src=originals()){
     if(r.type==='immersiveengineering:blueprint')row[6]=r.inputs.map(i=>[i.base_ingredient?.item??i.item??(i.tag==='forge:ingots/copper'?'minecraft:copper_ingot':null),i.count??1]);
     if(name.startsWith('press_scrap_')||name.startsWith('press_wire_'))row[6]=[[r.input.base_ingredient.item??'immersiveengineering:nugget_copper',r.input.count]];
     if(name==='basin_withdrawal')row[7]=[r.ingredients.at(-1).fluid,r.ingredients.at(-1).amount];
+    if(out.nbt?.SGear_Grade){
+      const owner=Object.keys(a.materials).find(k=>a.materials[k].crafting_items.main?.item===out.item);
+      row[8]=[out.nbt.SGear_Grade,(r.inputs??r.ingredients)[0].item,owner?'expedition:'+owner:null];
+    }
     cases.push(row);
   }
   const tiers=['common','uncommon','rare','epic','mythic'];
@@ -110,6 +114,18 @@ function inspect(event, cases, stamp){
           recipe.getResultItem(server.registryAccess());
         if(!stack||stack.isEmpty()||!stack.getItem().equals(Item.of(row[2]).getItem())||stack.getCount()!==row[3])
           throw Error('unexpected output '+stack);
+        if(row[8]){
+          var grade=Java.loadClass('net.silentchaos512.gear.api.part.MaterialGrade');
+          if(String(grade.fromStack(stack).name())!==row[8][0])throw Error('missing finished grade');
+          if(row[8][2]){
+            var finish=Java.loadClass('net.silentchaos512.gear.gear.material.MaterialInstance').from(stack.copy());
+            if(!finish||String(finish.getMaterialId())!==row[8][2]||String(finish.getGrade().name())!==row[8][0])
+              throw Error('graded material not recognized');
+          }
+          var base=row[4]==='immersiveengineering:blueprint'?recipe.inputs[0].getBaseIngredient():recipe.getIngredients().get(0);
+          if(!base.test(Item.of(row[8][1])) || base.test(Item.of(row[8][1],'{SGear_Grade:"S"}')))
+            throw Error('finished input NBT policy');
+        }
       }
     }catch(err){
       failures.push(row[0]+' '+row[1]+' '+row[2]);

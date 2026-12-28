@@ -62,14 +62,24 @@ record Weaves(List<Rule> rules) {
         }
     }
 
-    record Part(Slot slot,Material mat) {
-        Part {require(mat.slots.contains(slot),"Incompatible specialty material");}
+    // Native grades are not tiers. Only the weakest unit of a pure part contributes.
+    enum Quality {
+        NONE(0), E(1), D(1), C(1), B(2), A(2), S(3), SS(3), SSS(4), MAX(4);
+        final int points;
+        Quality(int points){this.points=points;}
+        static Quality lower(Quality a,Quality b){return a.ordinal()<b.ordinal()?a:b;}
+        String suffix(){return this==NONE?"":"〔"+name()+"〕";}
+    }
+    static final int MAX_WORK=24, MAX_GUARD=29;
+    record Part(Slot slot,Material mat,Quality grade) {
+        Part(Slot slot,Material mat){this(slot,mat,Quality.NONE);}
+        Part {require(mat.slots.contains(slot) && grade!=null,"Incompatible specialty material");}
         static Part read(String s) {
             var fields=s.split("/",-1);
             require(fields.length==2,"Missing specialty slot");
             return new Part(Slot.valueOf(fields[0]),Material.valueOf(fields[1]));
         }
-        String label(){return mat.label+slot.label;}
+        String label(){return mat.label+slot.label+grade.suffix();}
     }
 
     record Rule(Effect effect,List<Part> parts,int rate) {
@@ -105,16 +115,30 @@ record Weaves(List<Rule> rules) {
         return new Weaves(List.copyOf(next));
     }
 
-    record Layout(boolean tool,Map<Slot,Material> slots) {
+    record Layout(boolean tool,Map<Slot,Material> slots,Map<Slot,Quality> grades) {
+        Layout(boolean tool,Map<Slot,Material> slots){this(tool,slots,Map.of());}
         Layout {
             slots=Map.copyOf(slots);
+            grades=Map.copyOf(grades);
+            require(slots.keySet().containsAll(grades.keySet()),"Grade without part");
             slots.forEach((s,m)->require(s.accepts(tool) && m.slots.contains(s),"Wrong part"));
         }
         Layout swap(Part p) {
             var next=new EnumMap<Slot,Material>(Slot.class);
             next.putAll(slots);
             next.put(p.slot,p.mat);
-            return new Layout(tool,next);
+            var quality=new EnumMap<Slot,Quality>(Slot.class);
+            quality.putAll(grades);
+            if(p.grade==Quality.NONE)quality.remove(p.slot);
+            else quality.put(p.slot,p.grade);
+            return new Layout(tool,next,quality);
+        }
+        Quality grade(Slot slot){return grades.getOrDefault(slot,Quality.NONE);}
+        int rate(Rule rule) {
+            if(!matches(rule))return 0;
+            int points=0;
+            for(var part:rule.parts)points+=grade(part.slot).points;
+            return rule.rate+Math.min(4,points);
         }
         boolean has(Part p){return slots.get(p.slot)==p.mat;}
         boolean matches(Rule r) {
@@ -132,12 +156,12 @@ record Weaves(List<Rule> rules) {
     }
     int chance(Layout layout,Job job) {
         int best=0;
-        for(var r:rules)if(r.rate>best && job.meets(r.effect) && layout.matches(r))best=r.rate;
+        for(var r:rules)if(job.meets(r.effect))best=Math.max(best,layout.rate(r));
         return best;
     }
     int reduction(Layout layout,Effect source) {
         int best=0;
-        for(var r:rules)if(r.effect==source && !source.tool && layout.matches(r))best=Math.max(best,r.rate);
+        for(var r:rules)if(r.effect==source && !source.tool)best=Math.max(best,layout.rate(r));
         return best;
     }
     record Worn(Map<Integer,Layout> armor) {
@@ -175,9 +199,9 @@ record Weaves(List<Rule> rules) {
     }
 
     static int wear(int amount,int chance,int roll) {
-        return amount>0 && chance>0 && chance<=20 && roll>=0 && roll<chance ? amount-1 : amount;
+        return amount>0 && chance>0 && chance<=MAX_WORK && roll>=0 && roll<chance ? amount-1 : amount;
     }
     static float damage(float amount,int reduction) {
-        return amount>0 && Float.isFinite(amount) && reduction>0 && reduction<=25 ? amount*((100-reduction)/100f) : amount;
+        return amount>0 && Float.isFinite(amount) && reduction>0 && reduction<=MAX_GUARD ? amount*((100-reduction)/100f) : amount;
     }
 }

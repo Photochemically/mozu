@@ -89,6 +89,7 @@ public final class ServiceAnvil {
 
     static int preview(ServerPlayer player) {
         var left=player.getMainHandItem().copy();
+        if(SilentParts.accepts(SilentParts.key(left)) && SilentParts.active())return GearRepair.preview(player,left);
         var rule=match(left);
         if(rule==null) {
             player.sendSystemMessage(Component.literal("主手物品没有工业维护方案。可用 /mozu check 核对载入状态。"));

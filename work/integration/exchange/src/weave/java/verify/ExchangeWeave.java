@@ -121,7 +121,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/","net/silentchaos512/gear/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("SilentParts$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -230,6 +230,31 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(silent+"gear.part.CompoundPart","getMaterials","getItem","CompoundPartItem.getMaterials");
         provider.sequence(silent+"item.CompoundPartItem","getMaterials","MaterialList.deserializeNbt");
         provider.sequence(silent+"api.material.MaterialList","deserializeNbt","MaterialInstance.read","List.add");
+        provider.sequence(silent+"crafting.recipe.ShapelessCompoundPartRecipe","getMaterials","MaterialInstance.from","MaterialList.add");
+        provider.sequence(silent+"gear.material.MaterialInstance","of","MaterialGrade.fromStack");
+        provider.sequence(silent+"api.part.MaterialGrade","fromStack","fromNbt");
+        provider.sequence(silent+"item.CompoundPartItem","create","MaterialList.serializeNbt");
+        provider.sequence(silent+"crafting.recipe.GearPartSwapRecipe","assemble","PartData.from","PartDataList.remove","PartDataList.add","GearData.writeConstructionParts","GearData.recalculateStats");
+        provider.sequence(silent+"gear.material.MaterialInstance","canRepair","IMaterial.allowedInPart","GearData.getTier","getTier");
+        provider.sequence(silent+"gear.material.MaterialInstance","getRepairValue","canRepair","GearHelper.getDurabilityStat","getStat","getStat","GearHelper.getRepairModifier","getBonusEfficiency","Math.round");
+        provider.sequence(silent+"crafting.recipe.QuickRepairRecipe","assemble","repairWithLooseMaterials","RepairKitItem.getDamageToRepair","GearData.incrementRepairCount","GearData.recalculateStats");
+        provider.sequence("blusunrize.immersiveengineering.common.crafting.serializers.BlueprintCraftingRecipeSerializer","readFromJson","readOutput","IngredientWithSize.deserialize");
+        provider.sequence("blusunrize.immersiveengineering.common.crafting.IngredientWithSizeSerializer","parse","Ingredient.m_43917_");
+        provider.sequence(silent+"event.RepairHandler","handleGearRepair","MaterialInstance.getRepairValue","GearData.getStat","Math.round","AnvilUpdateEvent.setCost","AnvilUpdateEvent.setMaterialCost");
+        provider.sequence(silent+"crafting.recipe.QuickRepairRecipe","repairWithLooseMaterials","getRepairValueFromMaterials","getKitEfficiency","GearData.getStat","Math.round");
+        provider.sequence(silent+"crafting.recipe.QuickRepairRecipe","getRepairValueFromMaterials","MaterialInstance.from","MaterialInstance.getRepairValue","GearData.getStat");
+        provider.sequence(silent+"item.RepairKitItem","getMaterialsToRepair","getStoredMaterials","GearData.getStat","getRepairEfficiency","MaterialInstance.getRepairValue","Math.round","Math.min");
+        provider.sequence("com.simibubi.create.content.processing.recipe.ProcessingOutput","deserialize","TagParser.m_129359_","ItemStack.m_41751_");
+        provider.sequence("blusunrize.immersiveengineering.api.crafting.IERecipeSerializer","lambda$readOutput$0","ShapedRecipe.m_151274_");
+        provider.sequence("net.minecraftforge.common.crafting.StrictNBTIngredient","test","ItemStack.areShareTagsEqual");
+        provider.sequence("com.simibubi.create.content.processing.recipe.ProcessingRecipeSerializer","readFromJson","Ingredient.m_43917_","ProcessingOutput.deserialize");
+        provider.sequence("com.simibubi.create.content.processing.basin.BasinRecipe","apply","Ingredient.test","rollResults");
+        for(String action:java.util.List.of("getMaxCrafted","consumeInputs"))
+            provider.sequence("blusunrize.immersiveengineering.api.crafting.BlueprintCraftingRecipe",action,"IngredientWithSize.testIgnoringSize");
+        provider.sequence("blusunrize.immersiveengineering.api.crafting.IngredientWithSize","testIgnoringSize","Ingredient.test");
+        provider.sequence(silent+"gear.material.MaterialInstance","read","MaterialManager.get","readOrGetDefaultItem","of");
+        provider.sequence(silent+"gear.material.MaterialInstance","write","ItemStack.m_41739_");
+        provider.sequence("net.minecraft.world.item.crafting.ShapedRecipe","itemStackFromJson","CraftingHelper.getItemStack");
         provider.sequence(ie.replace("common.","api.")+"crafting.MetalPressRecipe","findRecipe","getRecipesByMold","matches","getActualRecipe");
         System.out.println("CHECKED trade, anvil, industrial and attribute call order="+provider.sequences);
         // Invoke only Placebo's pure cost helper from the locked jar, not a menu or a running world.
@@ -288,6 +313,9 @@ public final class ExchangeWeave extends P2Weave {
     }
 
     private boolean resolves(String owner,String name,String desc,boolean field,boolean stat) throws Exception {
+        if("java/lang/Enum".equals(owner) && !field)
+            return java.util.Arrays.stream(Enum.class.getDeclaredMethods()).anyMatch(m->m.getName().equals(name)
+                && org.objectweb.asm.Type.getMethodDescriptor(m).equals(desc) && visible(m.getModifiers(),stat));
         if(owner==null || owner.startsWith("java/"))return false;
         var cls=getClassNode(owner);
         for(var member:field?cls.fields:cls.methods){

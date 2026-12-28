@@ -238,7 +238,7 @@ public final class Exchange {
         }
         var links=Component.empty();
         if(!active.professions().isEmpty())links.append(action("查背包","orders bag")).append(action("查主手","orders hand"));
-        if(!loaded.service().targets().isEmpty())links.append(action("维修估价","service"));
+        if(!loaded.service().targets().isEmpty() || SilentParts.active())links.append(action("维修估价","service"));
         links.append(action("加工预估","yield")).append(action("装备","gear"));
         if(SilentParts.active())links.append(action("部件专长","gear parts"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));

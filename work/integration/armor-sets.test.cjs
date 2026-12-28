@@ -17,7 +17,8 @@ function code(prefix,name){
 
 test('optional suits leave 0.19 recipes, materials, prices, payouts and art untouched',()=>{
   const prior=require('../../outputs/联动试用版-v0.19.0/文件清单.json').files;
-  const old=off('armor_sets','gear_specialties');
+  const built=off('precision_finishing');
+  const old=off('precision_finishing','armor_sets','gear_specialties');
   assert.deepEqual([...old.files.keys()].sort(),prior.map(f=>f.path).sort());
   for(const f of prior)if(f.path.includes('/data/') || f.path.endsWith('.png'))
     for(const p of [old,built])

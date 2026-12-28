@@ -1,0 +1,320 @@
+{
+  "id": "precision_finishing",
+  "title": "精加工与维修选材",
+  "requires": [
+    "silentgear",
+    "create",
+    "immersiveengineering",
+    "apotheosis"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "finish_crimson_steel_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "silentgear:crimson_steel_ingot"
+        },
+        {
+          "item": "create:powdered_obsidian"
+        },
+        {
+          "item": "minecraft:amethyst_shard"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:crimson_steel_dust",
+          "nbt": {
+            "SGear_Grade": "C"
+          }
+        }
+      ]
+    },
+    "finish_crimson_steel_blueprint": {
+      "type": "immersiveengineering:blueprint",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "category": "components",
+      "inputs": [
+        {
+          "type": "forge:nbt",
+          "item": "silentgear:crimson_steel_ingot"
+        },
+        {
+          "item": "immersiveengineering:dust_hop_graphite"
+        },
+        {
+          "item": "apotheosis:rare_material"
+        }
+      ],
+      "result": {
+        "item": "silentgear:crimson_steel_dust",
+        "nbt": {
+          "SGear_Grade": "A"
+        }
+      }
+    },
+    "finish_azure_electrum_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "silentgear:azure_electrum_ingot"
+        },
+        {
+          "item": "create:powdered_obsidian"
+        },
+        {
+          "item": "minecraft:amethyst_shard"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:azure_electrum_dust",
+          "nbt": {
+            "SGear_Grade": "C"
+          }
+        }
+      ]
+    },
+    "finish_azure_electrum_blueprint": {
+      "type": "immersiveengineering:blueprint",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "category": "components",
+      "inputs": [
+        {
+          "type": "forge:nbt",
+          "item": "silentgear:azure_electrum_ingot"
+        },
+        {
+          "item": "immersiveengineering:dust_hop_graphite"
+        },
+        {
+          "item": "apotheosis:rare_material"
+        }
+      ],
+      "result": {
+        "item": "silentgear:azure_electrum_dust",
+        "nbt": {
+          "SGear_Grade": "A"
+        }
+      }
+    },
+    "finish_tyrian_steel_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "silentgear:tyrian_steel_ingot"
+        },
+        {
+          "item": "create:powdered_obsidian"
+        },
+        {
+          "item": "minecraft:amethyst_shard"
+        }
+      ],
+      "results": [
+        {
+          "item": "silentgear:tyrian_steel_dust",
+          "nbt": {
+            "SGear_Grade": "C"
+          }
+        }
+      ]
+    },
+    "finish_tyrian_steel_blueprint": {
+      "type": "immersiveengineering:blueprint",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "category": "components",
+      "inputs": [
+        {
+          "type": "forge:nbt",
+          "item": "silentgear:tyrian_steel_ingot"
+        },
+        {
+          "item": "immersiveengineering:dust_hop_graphite"
+        },
+        {
+          "item": "apotheosis:rare_material"
+        }
+      ],
+      "result": {
+        "item": "silentgear:tyrian_steel_dust",
+        "nbt": {
+          "SGear_Grade": "A"
+        }
+      }
+    },
+    "finish_rose_quartz_mixing": {
+      "type": "create:mixing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:rose_quartz"
+        },
+        {
+          "item": "create:powdered_obsidian"
+        },
+        {
+          "item": "minecraft:amethyst_shard"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:polished_rose_quartz",
+          "nbt": {
+            "SGear_Grade": "C"
+          }
+        }
+      ]
+    },
+    "finish_rose_quartz_blueprint": {
+      "type": "immersiveengineering:blueprint",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "apotheosis:module",
+          "module": "adventure"
+        }
+      ],
+      "category": "components",
+      "inputs": [
+        {
+          "type": "forge:nbt",
+          "item": "create:rose_quartz"
+        },
+        {
+          "item": "immersiveengineering:dust_hop_graphite"
+        },
+        {
+          "item": "apotheosis:rare_material"
+        }
+      ],
+      "result": {
+        "item": "create:polished_rose_quartz",
+        "nbt": {
+          "SGear_Grade": "A"
+        }
+      }
+    }
+  },
+  "tooltips": {
+    "silentgear:crimson_steel_ingot": [
+      "普通原料可选精加工 · 加热混合 C 级，制作组件蓝图 A 级"
+    ],
+    "silentgear:azure_electrum_ingot": [
+      "普通原料可选精加工 · 加热混合 C 级，制作组件蓝图 A 级"
+    ],
+    "silentgear:tyrian_steel_ingot": [
+      "普通原料可选精加工 · 加热混合 C 级，制作组件蓝图 A 级"
+    ],
+    "create:rose_quartz": [
+      "普通原料可选精加工 · 加热混合 C 级，制作组件蓝图 A 级"
+    ]
+  },
+  "jeiInfo": {
+    "silentgear:material_grader": [
+      "普通研磨保留。三种合金锭和玫瑰石英可选定级精加工。",
+      "加热混合消耗黑曜石粉末和紫水晶碎片，产出 C 级。制作组件蓝图消耗高定向热解石墨粉和发光水晶碎片，产出 A 级。",
+      "新工艺只用无标记原料。原有研磨仍可能消耗已分级锭，请分开供料。",
+      "启用部件专长后按参与部件品质提高，合计最多加 4 个百分点。更高品质仍可使用分级机。"
+    ],
+    "silentgear:sturdy_repair_kit": [
+      "启用部件专长后，主手拿寂静镐、锹、锄或护甲，副手放修理包或材料，输入 /mozu service。",
+      "修理包估价仅计算包内存料。铁砧和快捷维修分别估算，不扣物品。",
+      "优先用能修足的普通材料，保留高品质材料制作部件。"
+    ]
+  }
+}

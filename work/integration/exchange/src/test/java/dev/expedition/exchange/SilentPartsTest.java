@@ -93,7 +93,7 @@ class SilentPartsTest {
     }
 
     @Test void exhaustEveryRollAndPositiveWearBoundary() {
-        for(int rate=0;rate<=20;rate++)for(int amount:new int[]{-1,0,1,2,7,Integer.MAX_VALUE}) {
+        for(int rate=0;rate<=MAX_WORK;rate++)for(int amount:new int[]{-1,0,1,2,7,Integer.MAX_VALUE}) {
             int saved=0;
             for(int roll=0;roll<100;roll++) {
                 int diff=amount-Weaves.wear(amount,rate,roll);
@@ -102,7 +102,7 @@ class SilentPartsTest {
             }
             assertEquals(amount>0?rate:0,saved);
         }
-        assertEquals(1,Weaves.wear(1,21,0));
+        assertEquals(1,Weaves.wear(1,MAX_WORK+1,0));
         assertEquals(1,Weaves.wear(1,20,-1));
     }
 
@@ -116,7 +116,7 @@ class SilentPartsTest {
         assertEquals(0,w.reduction(fused,DEBRIS));
         assertEquals(0,w.reduction(fused,WORK));
         assertEquals(8.2f,Weaves.damage(10,18),0.0001f);
-        assertEquals(10,Weaves.damage(10,26));
+        assertEquals(10,Weaves.damage(10,MAX_GUARD+1));
         assertEquals(0,Weaves.damage(0,18));
         assertEquals(15,Weaves.damage(20,25));
         assertTrue(Float.isFinite(Weaves.damage(Float.MAX_VALUE,25)));
