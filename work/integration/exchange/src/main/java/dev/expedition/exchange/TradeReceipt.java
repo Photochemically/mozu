@@ -23,31 +23,44 @@ public final class TradeReceipt {
     private TradeReceipt() {}
 
     record Line(Bundle first,Bundle second,Bundle result,int base) {
+        // Native single-slot entries have no second ingredient. Require exactly one currency side.
+        Line {
+            if(second==null && first.item().equals(CURRENCY)==result.item().equals(CURRENCY))
+                throw new IllegalArgumentException("Missing or ambiguous currency");
+        }
+        boolean nativeTrade(){return second==null;}
         boolean buying(){return result.item().equals(CURRENCY);}
         int delta(){return buying()?result.count():-(first.item().equals(CURRENCY)?first:second).count();}
         int paidDifference(){return first.item().equals(CURRENCY)?first.count()-base:0;}
     }
     static final class Totals {
         final Map<Line,Integer> lines=new LinkedHashMap<>();
-        int sold,ordered,net,difference;
+        final Map<Line,StockQuote> stock=new HashMap<>();
+        int sold,ordered,nativeCount,net,difference;
         void record(Line line) {
-            if(line.buying())sold++; else ordered++;
+            if(line.nativeTrade())nativeCount++; else if(line.buying())sold++; else ordered++;
             net+=line.delta();
             difference+=line.paidDifference();
             lines.merge(line,1,Integer::sum);
         }
         Component message() {
-            var header=Component.literal("职业房 · 交货 "+sold+" 单，委托 "+ordered+" 单 · 绿宝石 "+
+            var header=Component.literal("工坊 · 交货 "+sold+" 单，委托 "+ordered+" 单"
+                +(nativeCount==0?"":"，原生工贸 "+nativeCount+" 单")+" · 绿宝石 "+
                 (net>0?"+":"")+net).withStyle(ChatFormatting.GOLD);
-            if(difference!=0)header.append("（委托比原价"+(difference>0?"多付 ":"少付 ")+Math.abs(difference)+"）");
-            var hover=Component.literal("仅本次工坊交易，未折算材料价值");
+            if(difference!=0)header.append("（购买比原价"+(difference>0?"多付 ":"少付 ")+Math.abs(difference)+"）");
+            var hover=Component.literal("仅工坊订单及指定工业交易，未折算材料价值");
             int shown=0;
             for(var pair:lines.entrySet()){
                 if(++shown>10){hover.append("\n其余 "+(lines.size()-10)+" 种已计入合计");break;}
                 Line row=pair.getKey();
                 int count=pair.getValue();
-                hover.append("\n").append(TradeDesk.total(row.first,count)).append(" + ").append(TradeDesk.total(row.second,count))
-                    .append(" → ").append(TradeDesk.total(row.result,count));
+                hover.append(row.nativeTrade()?"\n原生 · ":"\n").append(TradeDesk.total(row.first,count));
+                if(!row.nativeTrade())hover.append(" + ").append(TradeDesk.total(row.second,count));
+                hover.append(" → ").append(TradeDesk.total(row.result,count));
+                if(row.first.count()!=row.base())
+                    hover.append("（首格每单 "+row.base()+"→"+row.first.count()+"）");
+                var quote=stock.get(row);
+                if(quote!=null)hover.append(quote.hint(row.first.count()));
             }
             return header.append(Component.literal(" [明细]").withStyle(s->s.withColor(ChatFormatting.AQUA)
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,hover))));
@@ -56,13 +69,14 @@ public final class TradeReceipt {
     static final class Visits<T> {
         private record Session<T>(WeakReference<T> menu,Totals totals) {}
         private final Map<UUID,Session<T>> active=new HashMap<>();
-        void trade(UUID id,T menu,Line line) {
+        Totals trade(UUID id,T menu,Line line) {
             var current=active.get(id);
             if(current==null || current.menu.get()!=menu){
                 current=new Session<>(new WeakReference<>(menu),new Totals());
                 active.put(id,current);
             }
             current.totals.record(line);
+            return current.totals;
         }
         Totals take(UUID id,T menu) {
             var current=active.get(id);
@@ -88,12 +102,23 @@ public final class TradeReceipt {
         if(offer==null || !menu.getOffers().contains(offer))return;
         var data=v.getVillagerData();
         var profession=net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession());
-        if(profession==null || !TradeDesk.managed(Exchange.catalog(),offer,profession.toString(),data.getLevel()))return;
+        if(profession==null)return;
+        var catalog=Exchange.catalog();
+        String job=profession.toString();
+        if(offer.getCostB().isEmpty()){
+            if(catalog.professions().stream().noneMatch(k->job.equals(WorkshopPrices.IE+k))
+                    || !WorkshopPrices.describe(offer,job,data.getLevel()).tracked())return;
+        }else if(!TradeDesk.managed(catalog,offer,job,data.getLevel()))return;
         var a=offer.getCostA();
         var b=offer.getCostB();
         var out=offer.getResult();
-        if(a.isEmpty() || b.isEmpty() || out.isEmpty())return;
-        visits.trade(player.getUUID(),menu,new Line(bundle(a),bundle(b),bundle(out),offer.getBaseCostA().getCount()));
+        if(a.isEmpty() || out.isEmpty())return;
+        var line=new Line(bundle(a),b.isEmpty()?null:bundle(b),bundle(out),offer.getBaseCostA().getCount());
+        var totals=visits.trade(player.getUUID(),menu,line);
+        var quote=StockQuote.after(line.base(),a.getMaxStackSize(),offer.getUses(),offer.getMaxUses(),
+                offer.getDemand(),offer.getSpecialPriceDiff(),offer.getPriceMultiplier());
+        if(quote!=null)totals.stock.put(line,quote);
+        else totals.stock.remove(line);
     }
     @SubscribeEvent public static void close(PlayerContainerEvent.Close event) {
         if(event.getEntity() instanceof ServerPlayer player && event.getContainer() instanceof MerchantMenu menu){

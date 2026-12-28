@@ -121,8 +121,17 @@ final class YieldPreview {
                 add(text,output,quantity(output.getCount(),1,1));
                 n++;
             }
-            if(n==0)return text.append("无可回收产物，建议保留。").withStyle(ChatFormatting.RED);
             int energy=recipe.getTotalProcessEnergy();
+            if(recipe.input.getCount()==1 && sample.getCount()==1){
+                try {
+                    var detail=ProductionCost.estimate(player,sample,outputs,energy,recipe.getTotalProcessTime());
+                    if(detail!=null)text.append(detail);
+                }catch(RuntimeException | LinkageError ignored){
+                    // Missing or incompatible sources do not invalidate the native output estimate.
+                    text.append(" · 成本暂不可估");
+                }
+            }
+            if(n==0)return text.append(" · 无可回收产物，建议保留。").withStyle(ChatFormatting.RED);
             text.append(" · 每批 "+recipe.input.getCount()+" 件，"+energy+" FE");
             if(batch.runs()>1 || batch.spare()>0){
                 text.append(" · 同配方 "+batch.runs()+" 批共");

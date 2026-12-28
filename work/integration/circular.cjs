@@ -13,12 +13,16 @@ const metals=['steel','aluminum','copper','electrum'];
 function offers(src) {
   const jar=path.join(process.env.MOZU_MODS_DIR,src.files.find(f=>f.startsWith('ImmersiveEngineering-')));
   const javap=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'javap.exe':'javap'):'javap';
-  const code=execFileSync(javap,['-p','-c','-classpath',jar,'blusunrize.immersiveengineering.common.world.Villages$Events'],{encoding:'utf8'});
+  const code=execFileSync(javap,['-p','-c','-classpath',jar,'blusunrize.immersiveengineering.common.world.Villages$Events',
+    'blusunrize.immersiveengineering.common.world.Villages$TradeListing'],{encoding:'utf8'});
+  const listing=code.split('class blusunrize.immersiveengineering.common.world.Villages$TradeListing ').at(-1);
+  assert.match(listing,/float 0\.05f\s+\d+: putfield[^\n]+priceMultiplier/);
   return code.split('Villages.').filter(b=>/^(ITEMS_FOR_ONE_EMERALD|ONE_ITEM_FOR_EMERALDS|EMERALD_FOR_ITEM):/.test(b)).map(b=>{
     const block=b.split('InterfaceMethod java/util/List.add')[0];
     const counts=[...block.matchAll(/\b(?:iconst_|bipush\s+)(\d+)/g)].map(m=>Number(m[1]));
     return {mode:b.split(':')[0],key:[...block.matchAll(/Field [\w/$]+\.(\w+):/g)].map(m=>m[1]).join('.'),
-      range:counts.slice(0,2),uses:counts[2]};
+      range:counts.slice(0,2),uses:counts[2],xp:counts[3],
+      multiplier:block.includes('TradeListing.setMultiplier')?Number(block.match(/float (\d+\.\d+)f/)?.[1]):0.05};
   });
 }
 

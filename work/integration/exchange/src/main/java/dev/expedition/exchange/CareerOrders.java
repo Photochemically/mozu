@@ -53,11 +53,7 @@ public final class CareerOrders {
             offers.add(new MerchantOffer(support,goods,new ItemStack(Items.EMERALD,row.emeralds()),
                 row.uses(),row.xp(),0.05F));
         }
-        // Vanilla applies the player's special price after this event, inside startTrading.
-        // Read only a successfully opened menu belonging to this same resident.
-        if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND)
-            player.server.tell(new net.minecraft.server.TickTask(player.server.getTickCount(),
-                    ()->TradeDesk.opened(player,villager,catalog,profession)));
+        WorkshopPrices.expect(player,villager);
     }
 
     static String id(ItemStack stack) {

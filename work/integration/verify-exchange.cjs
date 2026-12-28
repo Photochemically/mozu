@@ -48,6 +48,10 @@ function inspect(config=cfg) {
       ['YieldPreview',/com\/simibubi|blusunrize/],['GearFeedback',/dev\/shadowsoffire/]]){
     assert(!pattern.test(jar.read(prefix+cls+'.class').toString('latin1')),cls);
   }
+  contains('WorkshopPrices',['PlayerContainerEvent$Open','getContainer','apply','WorkshopPrices$Pending']);
+  contains('StockQuote',['after','hint']);
+  contains('ProductionCost',['MetalPressRecipe','findRecipe','getTotalProcessTime','getTotalProcessEnergy','HoverEvent']);
+  contains('TradeReceipt$Totals',['StockQuote','hint']);
   contains('Claims',['expedition_exchange:choices']);
   const built=assemble(config), records={};
   const manifest=JSON.parse(fs.readFileSync(path.join(base,'文件清单.json'),'utf8'));

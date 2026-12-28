@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const {batch,contract,sources}=require('./economy.cjs');
 const {assemble}=require('./build.cjs');
+const {gearBills,production,protectedReturn}=require('./workshop-cost.cjs');
 const {offers,prices}=require('./circular.cjs');
 const ie='immersiveengineering:',mc='minecraft:',cr='create:';
 const metalId=(m,form)=>['iron','copper'].includes(m)&&form==='ingot'?mc+m+'_ingot':
@@ -116,6 +117,7 @@ function compare(rule,buyer,grains,size){
 
 function review(report,src,stock,built) {
   const {rules,buyers}=market(src,stock,built);
+  const bills=gearBills(src);
   const rows=[];
   for(const {item,required,recipe,trials} of report.hits)for(const t of trials){
     const rule=rules.get(item);
@@ -124,7 +126,13 @@ function review(report,src,stock,built) {
     if(!t.matches){row.state='rejected';continue;}
     if(t.selected!==recipe){row.state='shadowed';continue;}
     if(t.tagged){row.state='tagged';continue;}
-    if(!t.returned.length){row.state='no-output';continue;}
+    const bill=bills.get(item);
+    if(!t.returned.length){
+      row.state='no-output';
+      if(bill && recipe===ie+'recycling/'+item.split(':')[1])
+        row.production=production(bill,buyers[bill.metal],0,required);
+      continue;
+    }
     if(!rule||recipe!==ie+'recycling/'+item.split(':')[1]){row.state='unknown-source';continue;}
     const {metal}=rule;
     let grains=0;
@@ -135,6 +143,11 @@ function review(report,src,stock,built) {
     }
     if(grains===null){row.state='unknown-metal';continue;}
     Object.assign(row,{metal,grains},compare(rule,buyers[metal],grains,required));
+    if(bill){
+      assert.equal(bill.metal,metal);
+      row.production=production(bill,buyers[metal],grains,required);
+      row.protectedPocket=protectedReturn(rule,buyers[metal],bill,grains,required);
+    }
     if(rule.cap && t.damage===0){
       row.withinLimit=required===rule.size && grains<=rule.cap && t.returned.length===1;
     }

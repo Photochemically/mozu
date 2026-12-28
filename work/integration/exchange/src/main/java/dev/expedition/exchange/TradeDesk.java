@@ -133,7 +133,11 @@ final class TradeDesk {
         if(needA<=0 || needB<=0 || haveA<0 || haveB<0 || max<=0 || used<0 || used>=max)return 0;
         return Math.min(max-used,Math.min(haveA/needA,haveB/needB));
     }
-    static void opened(ServerPlayer player,Villager villager,Catalog catalog,String profession) {
+    static int singleTrades(int need,int have,int max,int used) {
+        if(need<=0 || have<0 || max<=0 || used<0 || used>=max)return 0;
+        return Math.min(max-used,have/need);
+    }
+    static void opened(ServerPlayer player,Villager villager,Catalog catalog,String profession,boolean limited) {
         if(catalog!=Exchange.catalog() || player.isRemoved() || villager.getTradingPlayer()!=player
                 || player.level()!=villager.level() || !villager.isAlive()
                 || !(player.containerMenu instanceof MerchantMenu menu) || menu.getOffers()!=villager.getOffers()) return;
@@ -141,13 +145,16 @@ final class TradeDesk {
         long best=0;
         int level=villager.getVillagerData().getLevel();
         for(var offer:menu.getOffers()){
-            if(!managed(catalog,offer,profession,level)) continue;
+            boolean single=offer.getCostB().isEmpty();
+            if(single ? !WorkshopPrices.describe(offer,profession,level).tracked()
+                      : !managed(catalog,offer,profession,level))continue;
             rows++;
             if(offer.isOutOfStock()){sold++; continue;}
             var a=offer.getCostA();
             var b=offer.getCostB();
-            if(a.isEmpty() || b.isEmpty() || a.is(b.getItem()))continue;
-            int batches=availableTrades(a.getCount(),b.getCount(),count(player,a),count(player,b),
+            if(a.isEmpty() || (!single && a.is(b.getItem())))continue;
+            int batches=single ? singleTrades(a.getCount(),count(player,a),offer.getMaxUses(),offer.getUses())
+                : availableTrades(a.getCount(),b.getCount(),count(player,a),count(player,b),
                     offer.getMaxUses(),offer.getUses());
             if(batches>0) {
                 ready++;
@@ -158,6 +165,13 @@ final class TradeDesk {
         }
         if(rows>0)player.displayClientMessage(Component.literal("工坊 · 按当前价备齐 "+ready+" 种"
             +(best>0?" · 单种交货最多换 "+best+" 颗绿宝石":"")
-            +(sold==0?"":" · "+sold+" 种待补货")),true);
+            +(sold==0?"":" · "+sold+" 种待补货"+station(villager))
+            +(limited?" · 部分折扣已到下限":"")),true);
+    }
+
+    private static String station(Villager villager) {
+        var site=villager.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE);
+        if(site.isEmpty())return "，未认领工作站";
+        return site.get().dimension().equals(villager.level().dimension())?"，需回站工作":"，工作站不在本维度";
     }
 }

@@ -72,7 +72,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth")){
+        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -113,7 +113,14 @@ public final class ExchangeWeave extends P2Weave {
         String serializer=ie+"crafting.serializers.ArcFurnaceRecipeSerializer";
         provider.sequence(serializer,"toNetwork","IngredientWithSize.write","getOutputs","writeDouble");
         provider.sequence(serializer,"fromNetwork","IngredientWithSize.read","readDouble","ArcRecyclingRecipe.<init>");
-        System.out.println("CHECKED trade, anvil, arc and attribute call order=10");
+        provider.sequence(root+"entity.npc.Villager","startTrading","updateSpecialPrices","setTradingPlayer","openTradingScreen");
+        provider.sequence(root+"item.trading.Merchant","openTradingScreen","openMenu","getOffers","sendMerchantOffers");
+        provider.sequence("net.minecraft.server.level.ServerPlayer","openMenu","initMenu","PlayerContainerEvent$Open.<init>","post");
+        provider.sequence(root+"entity.npc.Villager","stopTrading","resetSpecialPrices");
+        provider.sequence(root+"entity.npc.Villager","restock","updateDemand","resetUses","resendOffersToTradingPlayer");
+        provider.sequence(root+"item.trading.MerchantOffer","getCostA","floor","max","clamp","copyWithCount");
+        provider.sequence(ie.replace("common.","api.")+"crafting.MetalPressRecipe","findRecipe","getRecipesByMold","matches","getActualRecipe");
+        System.out.println("CHECKED trade, anvil, arc, press and attribute call order=17");
         // Invoke only Placebo's pure cost helper from the locked jar, not a menu or a running world.
         var xp=Class.forName("dev.shadowsoffire.placebo.util.EnchantmentUtils")
                 .getMethod("getTotalExperienceForLevel",int.class);

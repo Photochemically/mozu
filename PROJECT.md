@@ -1,8 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前重点为[工业回收与维修报价](work/integration/RECOVERY.md)。联动包、指南与独立 Forge 组件 expedition_exchange 的开发版本为 0.11.0。组件在沉浸工程动态配方生成时为特定建材和背罐设定回收上限，复用原模组的输入检测、扣料和出料。/mozu service 区分铁砧等级门槛与实际经验点估算，/mozu yield 支持整批电弧预估。职业房按当前价格和库存估算单种交货收益，沿用[上版成交汇总](work/integration/RETURNS.md)。不改成长、奖励、已存交易或存档结构。KubeJS 升级脚本不包含 JAR。
+当前重点为[职业房折扣、补货与装备成本](work/integration/MARKET.md)。联动包、指南与独立 Forge 组件 expedition_exchange 的开发版本为 0.12.0。职业房开窗时对指定工业报价限制临时折扣，保留原生需求和补货，关窗核对实际收支与余量。/mozu yield 按当前配方和磨损对照 13 件装备的主材与用电。延续[回收上限和维修报价](work/integration/RECOVERY.md)。没有新增存档字段，成长与奖励保持原规则。KubeJS 升级脚本不包含 JAR。
 
-L13 暂时冻结新增功能，保留低频合测、多人和发布验收。隔离实例已装 0.10.0 联动数据与交易组件，保留已有汉化和 v4 桥接。[离线结果](PROGRESS.md#recovery-0110)与[单人实测](PROGRESS.md#workshop-field-0100)分开记录。
+L13 暂时冻结新增功能，保留低频合测、多人和发布验收。隔离实例已装 0.10.0 联动数据与交易组件，保留已有汉化和 v4 桥接。[离线结果](PROGRESS.md#market-0120)与[单人实测](PROGRESS.md#workshop-field-0100)分开记录。
 
 L13 [特殊建筑与完整分流条件](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)将发布前的原件、候选包、有效配置和存档核对与启动时的注册表校验分开。仅在完整 v11 会话中允许无开发标记的分级口袋结算，外部试点沿用隔离限制。[多人传送](work/l13/WDA_RUNTIME_BATCH1.md#landing-claims)分开保存每位玩家的行程。回程检查落点依赖的相邻区块，临时占位后复查离开位置与目的地，取消或异常会释放。关服后可按[七图实物核对](work/l13/SEVEN_FIELD.md#recheck)读取登记容器和运输矿车。正式开关保持关闭。[当前离线结果](PROGRESS.md#landing-storage-20261227)不替代真人并发和无标记发布世界验收。
 
