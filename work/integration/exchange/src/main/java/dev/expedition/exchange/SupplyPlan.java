@@ -28,7 +28,7 @@ final class SupplyPlan {
 
     static long sawEnergy(int runs,int recipeEnergy,int ticks){
         if(runs<1 || recipeEnergy<0 || ticks<1)throw new IllegalArgumentException("Invalid sawmill load");
-        return (long)runs*(recipeEnergy/ticks)*ticks;
+        return LineCost.draw(runs,recipeEnergy,ticks);
     }
 
     // IE rolls once per secondary stack, unlike Create's independent per-unit tests.

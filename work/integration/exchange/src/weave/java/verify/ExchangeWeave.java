@@ -22,7 +22,18 @@ public final class ExchangeWeave extends P2Weave {
         String sg="net.silentchaos512.gear.",craft=sg+"crafting.recipe.";
         String ap="dev.shadowsoffire.apotheosis.adventure.affix.",salvage=ap+"salvaging.";
         record Target(String owner,String method,String hook,int sites,String check) {}
+        String mixer="blusunrize.immersiveengineering.common.blocks.multiblocks.logic.mixer.MixerLogic$State";
+        for(var method:provider.getClassNode(mixer).methods)
+            if(method.name.equals("readSaveNBT") || method.name.equals("writeSaveNBT"))
+                for(var op:method.instructions)
+                    if(op instanceof org.objectweb.asm.tree.FieldInsnNode f && f.name.equals("energy")
+                            || op instanceof MethodInsnNode c && c.name.equals("getEnergy"))
+                        throw new AssertionError("Recheck native mixer power persistence");
         Target[] targets={
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceProcess","processFinish","settleInputs",1,"payable"),
+            new Target(mixer,"writeSaveNBT","savePower",1,"write"),
+            new Target(mixer,"readSaveNBT","loadPower",1,"read"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic","tickServer","emptyBuffer",1,"onEarlyReturn"),
             new Target(craft+"GearPartSwapRecipe","assemble","swap",4,"fromGrid"),
             new Target(craft+"ModKitRemovePartRecipe","assemble","swap",2,"fromGrid"),
             new Target(craft+"smithing.CoatingSmithingRecipe","applyUpgrade","upgrade",2,"check"),
@@ -51,6 +62,7 @@ public final class ExchangeWeave extends P2Weave {
                     if(instruction instanceof MethodInsnNode invoke &&
                         invoke.owner.startsWith("org/spongepowered/asm/synthetic/args/"))
                         throw new AssertionError("Synthetic Args dependency: "+name+"."+method.name+" -> "+invoke.owner);
+                if(target.hook().equals("emptyBuffer"))wearBranch(cls);
                 classes.put(name,cls);
                 for(var m:cls.methods) if(m.name.contains("exchange$") || m.name.startsWith("lambda$exchange"))
                     new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -78,7 +90,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("GearFeedback$Apoth","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -114,6 +126,28 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence("dev.shadowsoffire.apotheosis.mixin.AnvilMenuMixin","apoth_chargeOptimalLevels",
                 "getTotalExperienceForLevel","chargeExperience");
         String ie="blusunrize.immersiveengineering.common.";
+        String logic=ie+"blocks.multiblocks.logic.";
+        String process=ie+"blocks.multiblocks.process.";
+        provider.sequence(process+"MultiblockProcessInMachine","processFinish","MultiblockProcess.processFinish","getInventory","getRecipeItemInputs","m_41774_");
+        provider.sequence(process+"MultiblockProcess","processFinish","getRecipeItemOutputs","outputItem","onProcessFinish");
+        provider.sequence(process+"MultiblockProcessor","tickServer","canProcess","doProcessTick","remove");
+        provider.sequence(process+"MultiblockProcessor","toNBT","getRecipeId","writeExtraDataToNBT");
+        provider.sequence(logic+"arcfurnace.ArcFurnaceProcess","writeExtraDataToNBT","MultiblockProcessInMachine.writeExtraDataToNBT","m_128356_");
+        provider.constant(logic+"mixer.MixerLogic$State","<init>",16000,1);
+        provider.constant(logic+"mixer.MixerLogic$State","<init>",8000,1);
+        provider.sequence(logic+"mixer.MixerLogic","enqueueNewRecipes","findRecipe","getUsedSlots","MixingProcess.<init>");
+        provider.sequence(logic+"mixer.MixingProcess","doProcessTick","doProcessTick","drain","getFluidOutput","fill");
+        provider.sequence(logic+"mixer.MixerLogic$State","writeSaveNBT","writeToNBT","serializeNBT","toNBT");
+        provider.sequence(logic+"mixer.MixerLogic$State","readSaveNBT","readFromNBT","deserializeNBT","fromNBT");
+        provider.sequence(logic+"arcfurnace.ArcFurnaceLogic$State","writeSaveNBT","serializeNBT","serializeNBT","toNBT");
+        provider.sequence(logic+"arcfurnace.ArcFurnaceLogic$State","readSaveNBT","deserializeNBT","deserializeNBT","fromNBT");
+        provider.constant(logic+"SqueezerLogic$State","<init>",24000,1);
+        provider.constant(logic+"FermenterLogic$State","<init>",24000,1);
+        provider.constant(logic+"CokeOvenLogic$State","<init>",12000,1);
+        provider.constant(logic+"arcfurnace.ArcFurnaceLogic$State","<init>",12,3);
+        provider.sequence(logic+"sawmill.SawmillLogic","tickServer","isProcessFinished","insertOrDrop","m_220157_");
+        provider.sequence(logic+"arcfurnace.ArcFurnaceLogic","enqueueProcesses","findRecipe","addProcessToQueue","getConsumedAdditives","setInputAmounts");
+        provider.sequence(logic+"RefineryLogic","tryEnqueueProcess","findRecipe","MultiblockProcessInMachine.<init>","setInputTanks","addProcessToQueue");
         provider.sequence(ie+"blocks.multiblocks.logic.FurnaceHandler","tickServer",
                 "getProcessSpeed","doRecipeIO","getRecipe","getBurnTimeOf");
         provider.sequence(ie+"blocks.multiblocks.logic.sawmill.SawmillProcess","getRecipeDependentData",
@@ -211,6 +245,34 @@ public final class ExchangeWeave extends P2Weave {
     private static boolean visible(int flags,boolean stat){
         return java.lang.reflect.Modifier.isPublic(flags) && java.lang.reflect.Modifier.isStatic(flags)==stat;
     }
+    // Check the exact skipped branch, not just whether the injector linked.
+    private static void wearBranch(org.objectweb.asm.tree.ClassNode target) {
+        var tick=target.methods.stream().filter(m->m.name.equals("tickServer")).findFirst().orElseThrow();
+        var events=new java.util.ArrayList<String>();
+        var slots=new java.util.ArrayList<Integer>();
+        for(var insn:tick.instructions) {
+            if(insn instanceof MethodInsnNode c) {
+                if(c.name.contains("exchange$emptyBuffer"))events.add("correct");
+                else if(java.util.Set.of("tickServer","getEnergyStored","setStackInSlot","m_220157_").contains(c.name))
+                    events.add(c.name);
+            }
+            if(insn instanceof org.objectweb.asm.tree.FieldInsnNode f && f.name.equals("active")
+                    && f.getOpcode()==org.objectweb.asm.Opcodes.PUTFIELD)events.add("sync");
+            if(insn instanceof org.objectweb.asm.tree.IntInsnNode n && (n.operand==23||n.operand==26))slots.add(n.operand);
+            if(insn.getOpcode()==org.objectweb.asm.Opcodes.RETURN)events.add("exit");
+        }
+        if(!events.equals(java.util.List.of("tickServer","sync","getEnergyStored","correct","exit",
+                "m_220157_","setStackInSlot","exit")) || !slots.equals(java.util.List.of(23,26)))
+            throw new AssertionError("Changed arc wear or return path "+events+" "+slots);
+    }
+
+    private void constant(String owner, String method, int value, int expected) throws Exception {
+        int count=0;
+        for(var m:getClassNode(owner).methods)if(m.name.equals(method))
+            for(var insn:m.instructions)if(insn instanceof org.objectweb.asm.tree.IntInsnNode c && c.operand==value)count++;
+        if(count!=expected)throw new AssertionError("Changed capacity "+owner+" "+value+" x "+count);
+    }
+
     private int sequences;
     private void sequence(String owner,String name,String... calls) throws Exception {
         var cls=getClassNode(owner);

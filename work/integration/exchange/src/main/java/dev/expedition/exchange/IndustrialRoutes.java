@@ -23,13 +23,35 @@ final class IndustrialRoutes {
     private int count;
     private IndustrialRoutes(Level level){this.level=level;}
 
-    static Component compare(Level level,ItemStack sample){
+    static Component tool(ItemStack held) {
+        String id = CareerOrders.id(held);
+        boolean electrode = id.equals(IE+"graphite_electrode");
+        if (!electrode && !id.equals(IE+"sawblade")) return null;
+        int max = held.getMaxDamage(), used = held.getDamageValue();
+        if (max <= 0 || used < 0 || used >= max) return Component.literal("工具耐久异常，请先更换。");
+        if (held.isEnchanted() || (held.getTag()!=null && held.getTag().getBoolean("Unbreakable")))
+            return Component.literal("特殊工具 · 耐久受强化影响，请按实际磨损判断。");
+        int remaining = max - used;
+        var text = Component.literal("剩余耐久 "+remaining+" / "+max+" · ");
+        if (electrode)
+            return text.append("本根可工作 "+remaining+" 刻。三根同时磨损，以最短的一根为准。");
+        int wear = IEServerConfig.MACHINES.sawmill_bladeDamage.get();
+        return text.append("按每次 "+wear+" 点，可再完成 "+LineCost.cuts(remaining,wear)+" 次锯切。");
+    }
+
+    private void oil(LineCost.Oven batch) {
+        lines.append("，杂酚油 "+batch.oil()+" mB");
+        if (batch.minimumDrain()>0)
+            lines.append("，空罐连续 "+batch.beforeDrain()+" 批后需排油，全程至少排出 "+batch.minimumDrain()+" mB");
+    }
+
+    static Component compare(Level level,ItemStack sample,ItemStack offhand){
         if(!WorkshopPrices.plain(sample))return null;
         var routes=new IndustrialRoutes(level);
         routes.coke(sample.copy());
         routes.fuel(sample.copy(),sample.getCount(),"高炉燃料");
         routes.crush(sample.copy());
-        routes.saw(sample.copy());
+        routes.saw(sample.copy(),offhand);
         if(routes.count==0)return null;
         return Component.literal("工业供料 · ").append(Component.literal("[查看副产与用量]")
                 .withStyle(s->s.withColor(ChatFormatting.AQUA)
@@ -89,7 +111,8 @@ final class IndustrialRoutes {
         long produced=(long)out.getCount()*runs;
         line("焦炉");
         item(out,produced);
-        lines.append("，杂酚油 "+(long)runs*r.creosoteOutput+" mB，"+(long)runs*r.time+" 配方刻。请留排油空间。");
+        oil(LineCost.oven(LineCost.TANK,0,0,runs,r.creosoteOutput));
+        lines.append("，"+(long)runs*r.time+" 配方刻。");
         fuel(out.copy(),produced,"若全部烧掉");
         coalBlocks(sample,r);
     }
@@ -105,17 +128,18 @@ final class IndustrialRoutes {
         if(block==null || block.getClass()!=CokeOvenRecipe.class || block.input.getCount()!=1
                 || block.time<=0 || block.creosoteOutput<0 || !exact(block.output.get(),IE+"coke"))return;
         int blocks=sample.getCount()/9,rest=sample.getCount()%9;
-        long oil=(long)blocks*block.creosoteOutput+(long)rest*loose.creosoteOutput;
+        var batch=LineCost.oven(LineCost.TANK,blocks,block.creosoteOutput,rest,loose.creosoteOutput);
         line("改为先压块，余煤散炼");
-        lines.append("焦煤块 ×"+blocks+(rest==0?"":"、焦煤 ×"+rest)+"，杂酚油 "+oil+" mB，"
-                +((long)blocks*block.time+(long)rest*loose.time)+" 配方刻");
+        lines.append("焦煤块 ×"+blocks+(rest==0?"":"、焦煤 ×"+rest));
+        oil(batch);
+        lines.append("，"+((long)blocks*block.time+(long)rest*loose.time)+" 配方刻");
     }
 
     private void crusherBatch(CrusherRecipe r,int runs,String title){
         line(title);
         var product=r.output.get();
         item(product,(long)product.getCount()*runs);
-        lines.append("，"+(long)r.getTotalProcessEnergy()*runs+" FE");
+        lines.append("，"+LineCost.draw(runs,r.getTotalProcessEnergy(),r.getTotalProcessTime())+" FE");
         for(var secondary:r.secondaryOutputs){
             var out=secondary.stack().get();
             if(out.isEmpty() || secondary.chance()<=0)continue;
@@ -135,7 +159,7 @@ final class IndustrialRoutes {
         var next=CrusherRecipe.findRecipe(level,first.output.get().copy());
         if(ordinary(next))crusherBatch(next,sample.getCount(),"将以上沙砾全部再磨，另计");
     }
-    private void saw(ItemStack sample){
+    private void saw(ItemStack sample,ItemStack offhand){
         var r=SawmillRecipe.findRecipe(level,sample);
         if(r==null || r.getClass()!=SawmillRecipe.class || !WorkshopPrices.plain(r.output.get())
                 || r.secondaryOutputs.size()+r.secondaryStripping.size()>8)return;
@@ -143,8 +167,17 @@ final class IndustrialRoutes {
         line("锯木机全程装锯片");
         item(r.output.get(),(long)runs*r.output.get().getCount());
         long energy=SupplyPlan.sawEnergy(runs,r.getTotalProcessEnergy(),r.getTotalProcessTime());
-        long wear=(long)runs*IEServerConfig.MACHINES.sawmill_bladeDamage.get();
-        lines.append("，"+energy+" FE，锯片基础损耗 "+wear);
+        int wear=IEServerConfig.MACHINES.sawmill_bladeDamage.get();
+        lines.append("，"+energy+" FE，锯片基础损耗 "+(long)runs*wear);
+        if(!offhand.isEmpty() && CareerOrders.id(offhand).equals(IE+"sawblade")
+                && !offhand.isEnchanted() && (offhand.getTag()==null || !offhand.getTag().getBoolean("Unbreakable"))){
+            int full=offhand.getMaxDamage(), left=full-offhand.getDamageValue();
+            if(full>0 && left>=0 && left<=full){
+                long needed=LineCost.replacements(runs,left,full,wear);
+                lines.append("，副手锯片可切 "+LineCost.cuts(left,wear)+" 次");
+                if(needed>0)lines.append("，另备满耐久锯片 ×"+needed);
+            }
+        }
         for(var stage:java.util.List.of(r.secondaryStripping,r.secondaryOutputs)){
             for(var entry:stage){
                 var out=entry.get();

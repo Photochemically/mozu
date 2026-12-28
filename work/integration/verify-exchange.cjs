@@ -51,6 +51,10 @@ function inspect(config=cfg) {
   contains('WorkshopPrices',['PlayerContainerEvent$Open','getContainer','apply','WorkshopPrices$Pending']);
   contains('IndustrialRoutes',['SawmillRecipe','CrusherRecipe','BlastFurnaceFuel','CokeOvenRecipe',
     'getTotalProcessEnergy','sawmill_bladeDamage','secondaryStripping','secondaryOutputs','coalBlocks','sawEnergy']);
+  contains('FeedPlan',['getMatchingStacks','getBaseIngredient','inputs']);
+  contains('FluidLines',['getUsedSlots','findRecipe','MixerRecipe','FermenterRecipe','SqueezerRecipe','draw']);
+  contains('ArcLine',['getBaseOutputs','secondaryOutputs','getConsumedAdditives','findRecipe','LineCost','getRecipes','HoverEvent']);
+  assert(!/generateActualOutput|nextFloat|nextDouble|RandomSource|setStackInSlot/.test(jar.read(prefix+'ArcLine.class').toString('latin1')));
   contains('ScrapFeed',['brass_ingot_from_compacting','SupplyPlan','HoverEvent']);
   contains('ScrapFeed$Stamp',['MetalPressRecipe','findRecipe','getTotalProcessEnergy']);
   contains('WorkshopPrices$Offer',['supplyFloor']);
@@ -78,7 +82,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','ArcReservationMixin','MixerPowerMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -102,6 +106,12 @@ function inspect(config=cfg) {
   assert.deepEqual([service.length,targets.size],[5,14]);
   contains('ServiceAnvil',['AnvilUpdateEvent','setMaterialCost','setCost','setOutput','preview']);
   contains('ArcBalance',['withSize','getMatchingStacks','ArcRates']);
+  contains('mixin/MixerPowerMixin',['writeSaveNBT','readSaveNBT','getMaxEnergyStored','serializeNBT','deserializeNBT']);
+  contains('MixerPower',['expedition_exchange:mixer_energy','averageInsertion','averageExtraction']);
+  contains('mixin/ArcReservationMixin',['processFinish','payable','clearProcess','cancel']);
+  contains('ArcReservation',['getConsumedAdditives','getInputAmounts','getInputSlots','ArcDebit']);
+  contains('mixin/ArcWearMixin',['tickServer','onEarlyReturn']);
+  contains('ArcWear',['isClientActive','missedWear','getEnergyStored','m_220157_','setStackInSlot']);
   contains('mixin/ArcRatesMixin',['makeRecipe','ArcRecyclingRecipe','balance']);
   contains('ServiceAnvil$Apoth',['getTotalExperienceForLevel']);
   contains('TradeDesk',['availableTrades','m_45373_','m_45371_']);

@@ -58,7 +58,9 @@ final class YieldPreview {
         }
         if(ModList.get().isLoaded("immersiveengineering")) {
             try {
-                var industrial=IndustrialRoutes.compare(player.level(),sample.copy());
+                var tool=IndustrialRoutes.tool(sample.copy());
+                if(tool!=null)show(player,tool);
+                var industrial=IndustrialRoutes.compare(player.level(),sample.copy(),player.getOffhandItem().copy());
                 if(industrial!=null)show(player,industrial);
             }catch(RuntimeException | LinkageError ignored){
                 show(player,Component.literal("工业副产暂不可估算，请核对当前配方。"));
@@ -69,7 +71,23 @@ final class YieldPreview {
             }catch(RuntimeException | LinkageError ignored){
                 show(player,Component.literal("金属工艺暂不可比较，请核对当前配方。"));
             }
-            try { show(player,Arc.estimate(player,sample.copy())); }
+            try {
+                var fluids=FluidLines.compare(player,sample.copy());
+                if(fluids!=null)show(player,fluids);
+            }catch(RuntimeException | LinkageError ignored){
+                show(player,Component.literal("流体工艺暂不可估算，请核对当前配方。"));
+            }
+            boolean listed=false;
+            try {
+                var lines=ArcLine.compare(player,sample.copy());
+                if(lines!=null){ show(player,lines); listed=true; }
+            }catch(RuntimeException | LinkageError ignored){
+                show(player,Component.literal("电弧供料暂不可估算，请核对当前配方。"));
+            }
+            try {
+                var recovery=Arc.estimate(player,sample.copy(),listed);
+                if(recovery!=null)show(player,recovery);
+            }
             catch(RuntimeException | LinkageError ex){ show(player,Component.literal("电弧配方无法估算，请查看 JEI。")); }
         }
         return 1;
@@ -110,7 +128,7 @@ final class YieldPreview {
     }
 
     private static final class Arc {
-        static MutableComponent estimate(ServerPlayer player,ItemStack sample) {
+        static MutableComponent estimate(ServerPlayer player,ItemStack sample,boolean listed) {
             var empty=NonNullList.withSize(4,ItemStack.EMPTY);
             var recipe=blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe.findRecipe(player.level(),sample,empty);
             if(recipe==null) {
@@ -122,10 +140,10 @@ final class YieldPreview {
                     int needed=divide(sample.getCount(),next.input.getCount()).needed();
                     if(needed>0)return Component.literal("电弧回收 · 还差 "+needed+" 件才够一批。");
                 }
-                return Component.literal("电弧回收 · 空辅料槽下没有匹配配方。");
+                return listed?null:Component.literal("电弧回收 · 空辅料槽下没有匹配配方。");
             }
             if(recipe.getClass()!=blusunrize.immersiveengineering.common.crafting.ArcRecyclingRecipe.class)
-                return Component.literal("电弧炉 · 优先匹配其他工艺，请按机器配方判断。");
+                return listed?null:Component.literal("电弧炉 · 优先匹配其他工艺，请按机器配方判断。");
             var batch=divide(sample.getCount(),recipe.input.getCount());
             if(batch.runs()==0)throw new IllegalArgumentException("Insufficient input");
             // The pinned recycling class ignores the seed. Use its own damage and nugget rounding.
@@ -139,7 +157,8 @@ final class YieldPreview {
                 n++;
             }
             feed.attach(player.level(),text);
-            int energy=recipe.getTotalProcessEnergy();
+            var cost=LineCost.arc(sample.getCount(),recipe.input.getCount(),recipe.getTotalProcessEnergy(),recipe.getTotalProcessTime());
+            int energy=cost.perTick()*recipe.getTotalProcessTime();
             if(recipe.input.getCount()==1 && sample.getCount()==1){
                 try {
                     var detail=ProductionCost.estimate(player,sample,outputs,energy,recipe.getTotalProcessTime());
@@ -157,6 +176,7 @@ final class YieldPreview {
                     add(text,output,quantity(output.getCount(),batch.runs(),1));
                 text.append("，共 "+((long)energy*batch.runs())+" FE，余 "+batch.spare()+" 件");
             }
+            ArcLine.appendWear(text,cost);
             return text;
         }
     }

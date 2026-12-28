@@ -1,8 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前重点为[工业副产、余料与循环供料](work/integration/BYPRODUCTS.md)。联动包、指南与独立 Forge 交易组件 expedition_exchange 开发版本为 0.14.0。数据模块只覆盖三条防腐木锯切配方，保留可逆主材和其他副产。组件在[原交易与工艺规则](work/integration/CROSS_MARKET.md)上补充焦煤与防腐木收购保护。`/mozu yield` 按当前配方比较连续供热、排油、锯片、确定回收量与概率副产。未增加存档字段、成长门槛或物品。数据与组件分别交付。
+当前重点为[自动化产线与工具寿命](work/integration/LINE_COST.md)。联动包、指南与独立 Forge 交易组件 expedition_exchange 开发版本为 0.15.0。沿用[副产与循环供料](work/integration/BYPRODUCTS.md)的配方和收购规则。`/mozu yield` 仅在查询时读取当前工艺与普通物料副本，分开列出多原料、流体、电量、余料、工具和随机副产。交易组件单独修正电弧炉电极损耗及预留扣料，并在搅拌机原生存档中补记独立电量字段。未增加玩家门槛、物品或新的常驻扫描。数据与组件分别交付。
 
-L13 暂时冻结新增功能，保留低频合测、多人和发布验收。隔离实例已装 0.13.0 联动数据与修复版交易组件，保留已有汉化和 v4 桥接。[0.14.0 离线结果](PROGRESS.md#industrial-0140)与[0.13.0 单人实测](PROGRESS.md#workshop-field-0130)分开记录。
+L13 暂时冻结新增功能，保留低频合测、多人和发布验收。隔离实例已装 0.13.0 联动数据与修复版交易组件，保留已有汉化和 v4 桥接。[0.15.0 离线结果](PROGRESS.md#line-0150)与[0.13.0 单人实测](PROGRESS.md#workshop-field-0130)分开记录。
 
 L13 [特殊建筑与完整分流条件](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)将发布前的原件、候选包、有效配置和存档核对与启动时的注册表校验分开。仅在完整 v11 会话中允许无开发标记的分级口袋结算，外部试点沿用隔离限制。[多人传送](work/l13/WDA_RUNTIME_BATCH1.md#landing-claims)分开保存每位玩家的行程。回程检查落点依赖的相邻区块，临时占位后复查离开位置与目的地，取消或异常会释放。关服后可按[七图实物核对](work/l13/SEVEN_FIELD.md#recheck)读取登记容器和运输矿车。正式开关保持关闭。[当前离线结果](PROGRESS.md#landing-storage-20261227)不替代真人并发和无标记发布世界验收。
 
