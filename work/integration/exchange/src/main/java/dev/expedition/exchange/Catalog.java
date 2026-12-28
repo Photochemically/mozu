@@ -136,21 +136,23 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
     }
 
     // The JSON listener may omit a file after a syntax error. Distinguish that from a disabled module.
-    record Load(Catalog catalog, List<String> invalid, Maintenance service, Tempering tempering) {
-        Load(Catalog catalog, List<String> invalid) { this(catalog,invalid,Maintenance.EMPTY,Tempering.EMPTY); }
+    record Load(Catalog catalog, List<String> invalid, Maintenance service, Tempering tempering, ArmorSets sets) {
+        Load(Catalog catalog, List<String> invalid) { this(catalog,invalid,Maintenance.EMPTY,Tempering.EMPTY,ArmorSets.EMPTY); }
     }
     static Load load(java.util.function.Function<String,JsonElement> files, Predicate<String> present,
                      java.util.function.BiConsumer<String,RuntimeException> report) {
         Catalog current=EMPTY;
         Maintenance service=Maintenance.EMPTY;
         Tempering tempering=Tempering.EMPTY;
+        ArmorSets sets=ArmorSets.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
                 require(data!=null,"Unreadable exchange resource");
                 if (name.equals("careers")) current=read(data,null);
+                else if (name.equals("suits")) sets=ArmorSets.read(data);
                 else if (name.equals("tempering")) tempering=Tempering.read(data);
                 else if (name.equals("outfits")) {
                     require(Collections.disjoint(bad,List.of("careers","refit","demand","barter")),"Cannot verify master stock");
@@ -187,7 +189,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                 report.accept(name,invalid);
             }
         }
-        return new Load(current,List.copyOf(bad),service,tempering);
+        return new Load(current,List.copyOf(bad),service,tempering,sets);
     }
 
     // Expand only the named OR groups. An old pack has no routes file, so its choices stay

@@ -146,6 +146,14 @@ public final class ExchangeWeave extends P2Weave {
         if(!used.containsAll(namespaces))throw new AssertionError("Missing expected providers "+used);
         System.out.println("CHECKED feedback native bindings="+bindings.size());
 
+        // Mapped 47.4.10 runtime: damage and enchant tags trigger a slot update.
+        String living="net.minecraft.world.entity.LivingEntity";
+        provider.sequence(living,"equipmentHasChanged","ItemStack.matches");
+        provider.sequence(living,"collectEquipmentChanges","getItemBySlot","equipmentHasChanged","LivingEquipmentChangeEvent.<init>","post");
+        provider.sequence("net.minecraft.server.players.PlayerList","reloadResources","OnDatapackSyncEvent.<init>","post");
+        provider.sequence(living,"causeFallDamage","ForgeHooks.onLivingFall","calculateFallDamage");
+        provider.sequence("net.minecraft.world.entity.player.Player","actuallyHurt","ForgeHooks.onLivingHurt","getDamageAfterArmorAbsorb");
+        provider.sequence("net.minecraft.world.entity.ai.attributes.AttributeInstance","addTransientModifier","addModifier");
         provider.industrialTrades();
         provider.logistics();
         String root="net.minecraft.world.";

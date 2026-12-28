@@ -199,6 +199,18 @@ test('逐个关闭模块后仍可组装且没有缺失自定义物品；指南�
     else assert.equal(variant.book.pages.length,2+variant.modules.reduce((n,m)=>n+(m.guidePages||[]).length,0));
   }
 });
+test('七套防具只接受原物品，双件数值与套装提示一致',()=>{
+  if(!config.modules.armor_sets)return;
+  const mod=built.modules.find(m=>m.id==='armor_sets');
+  const table=JSON.parse(built.files.get('kubejs/data/expedition/expedition_exchange/suits.json').content);
+  assert.equal(table.schema,1);
+  assert.deepEqual(table.sets.map(row=>row.pair),[10,50,16,16,4,2,1]);
+  const ids=table.sets.flatMap(({family})=>(family.endsWith('_diving')?['helmet','boots']:
+    ['helmet','chestplate','leggings','boots']).map(slot=>family+'_'+slot));
+  assert.equal(new Set(ids).size,24);
+  assert.deepEqual(ids.sort(),Object.keys(mod.tooltips).sort());
+  for(const id of ids)assert(knownItems.has(id) && mod.tooltips[id][0].includes('/mozu gear set'),id);
+});
 test('指南页格式、长度与更新标记有效；发布包不含运行探针',()=>{
   assert(built.book.pages.length<100);
   built.book.pages.forEach(p=>assert(require('./guide.cjs').plain(p).length<180));
@@ -208,7 +220,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
+  const notes={armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.

@@ -104,6 +104,17 @@ function inspect(config=cfg) {
   contains('TradeReceipt',['masterMark']);
   contains('CareerOrders',['product']);
   const books=payload('expedition_exchange/manuals').books;
+  const suits=payload('expedition_exchange/suits');
+  assert.equal(suits.sets.length,7);
+  contains('ArmorSets$Family',suits.sets.map(s=>s.family));
+  contains('ArmorSets',['minecraft:unbreaking','ArmorTags']);
+  contains('Exchange',['SuitEffects','SuitGuide','attributesMatch']);
+  contains('SuitBag',['suggest','canEquip','bound','SuitGuide','details']);
+  contains('SuitEffects',['OnDatapackSyncEvent','PlayerLoggedInEvent','LivingEquipmentChangeEvent',
+    'PlayerRespawnEvent','PlayerChangedDimensionEvent','LivingFallEvent','LivingHurtEvent','setDistance',
+    'setAmount','BLOCK_REACH','SWIM_SPEED','reconcile','consistent','FakePlayer']);
+  assert(!/TickEvent|setBaseValue|setItemSlot|setHealth|setTag|setDamageValue|setCanceled/.test(
+    jar.read(prefix+'SuitEffects.class').toString('latin1')));
   const relics=payload('expedition_exchange/relics');
   const jobs=payload('expedition_exchange/careers').orders.concat(extra,outfits,books);
   contains('ArmorBench',['isAllowedOnBooks','minecraft:enchanted_book','bookCandidate','improves']);
@@ -161,7 +172,7 @@ function inspect(config=cfg) {
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:demand.length+new Set(jobs.map(row=>row.job)).size,
-    service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
+    suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }
 

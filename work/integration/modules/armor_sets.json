@@ -1,0 +1,158 @@
+{
+  "id": "armor_sets",
+  "title": "材质专长与防具混搭",
+  "requires": [
+    "expedition_exchange",
+    "immersiveengineering",
+    "create",
+    "dimdoors",
+    "enigmaticlegacy"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/suits.json": {
+      "schema": 1,
+      "sets": [
+        {
+          "family": "immersiveengineering:armor_steel",
+          "pair": 10
+        },
+        {
+          "family": "immersiveengineering:armor_faraday",
+          "pair": 50
+        },
+        {
+          "family": "create:copper_diving",
+          "pair": 16
+        },
+        {
+          "family": "create:netherite_diving",
+          "pair": 16
+        },
+        {
+          "family": "dimdoors:world_thread",
+          "pair": 4
+        },
+        {
+          "family": "dimdoors:garment_of_reality",
+          "pair": 2
+        },
+        {
+          "family": "enigmaticlegacy:etherium",
+          "pair": 1
+        }
+      ]
+    }
+  },
+  "guidePages": [
+    "防具混搭\n\n同材质穿两件就有专长。穿四件效果翻倍，穿三件仍算一对。潜水装备只认同材质的头盔和靴子。\n\n手持防具输入 /mozu gear set 看得失。点「背包试搭」看现有防具能凑哪套。",
+    "两套一起穿\n\n科技与神秘各穿一对，各一件附耐久，科技两件的额外加成提高一半。法拉第服改为两件都剩至少半耐久。\n\n例：钢盔和钢靴配世界纤维胸甲和护腿。移动 +4%，联动后击退抗性从 +10% 升至 +15%。",
+    "别急着拆整套\n\n以太护盾与法拉第低压防护仍要穿齐全套。潜水仍看供气，耐热不等于免疫。\n\n查七种专长：\n/mozu gear set list"
+  ],
+  "tooltips": {
+    "immersiveengineering:armor_steel_helmet": [
+      "工程钢两件 · 击退抗性 +10%  /mozu gear set"
+    ],
+    "immersiveengineering:armor_steel_chestplate": [
+      "工程钢两件 · 击退抗性 +10%  /mozu gear set"
+    ],
+    "immersiveengineering:armor_steel_leggings": [
+      "工程钢两件 · 击退抗性 +10%  /mozu gear set"
+    ],
+    "immersiveengineering:armor_steel_boots": [
+      "工程钢两件 · 击退抗性 +10%  /mozu gear set"
+    ],
+    "immersiveengineering:armor_faraday_helmet": [
+      "法拉第两件 · 方块交互距离 +0.5 格  /mozu gear set"
+    ],
+    "immersiveengineering:armor_faraday_chestplate": [
+      "法拉第两件 · 方块交互距离 +0.5 格  /mozu gear set"
+    ],
+    "immersiveengineering:armor_faraday_leggings": [
+      "法拉第两件 · 方块交互距离 +0.5 格  /mozu gear set"
+    ],
+    "immersiveengineering:armor_faraday_boots": [
+      "法拉第两件 · 方块交互距离 +0.5 格  /mozu gear set"
+    ],
+    "create:copper_diving_helmet": [
+      "铜潜水两件 · 游泳速度属性 +16%  /mozu gear set"
+    ],
+    "create:copper_diving_boots": [
+      "铜潜水两件 · 游泳速度属性 +16%  /mozu gear set"
+    ],
+    "create:netherite_diving_helmet": [
+      "下界合金潜水两件 · 环境火焰与熔岩伤害 −16%  /mozu gear set"
+    ],
+    "create:netherite_diving_boots": [
+      "下界合金潜水两件 · 环境火焰与熔岩伤害 −16%  /mozu gear set"
+    ],
+    "dimdoors:world_thread_helmet": [
+      "世界纤维两件 · 移动速度属性 +4%  /mozu gear set"
+    ],
+    "dimdoors:world_thread_chestplate": [
+      "世界纤维两件 · 移动速度属性 +4%  /mozu gear set"
+    ],
+    "dimdoors:world_thread_leggings": [
+      "世界纤维两件 · 移动速度属性 +4%  /mozu gear set"
+    ],
+    "dimdoors:world_thread_boots": [
+      "世界纤维两件 · 移动速度属性 +4%  /mozu gear set"
+    ],
+    "dimdoors:garment_of_reality_helmet": [
+      "现实之衣两件 · 摔落结算距离 −2 格  /mozu gear set"
+    ],
+    "dimdoors:garment_of_reality_chestplate": [
+      "现实之衣两件 · 摔落结算距离 −2 格  /mozu gear set"
+    ],
+    "dimdoors:garment_of_reality_leggings": [
+      "现实之衣两件 · 摔落结算距离 −2 格  /mozu gear set"
+    ],
+    "dimdoors:garment_of_reality_boots": [
+      "现实之衣两件 · 摔落结算距离 −2 格  /mozu gear set"
+    ],
+    "enigmaticlegacy:etherium_helmet": [
+      "以太两件 · 护甲韧性 +1  /mozu gear set"
+    ],
+    "enigmaticlegacy:etherium_chestplate": [
+      "以太两件 · 护甲韧性 +1  /mozu gear set"
+    ],
+    "enigmaticlegacy:etherium_leggings": [
+      "以太两件 · 护甲韧性 +1  /mozu gear set"
+    ],
+    "enigmaticlegacy:etherium_boots": [
+      "以太两件 · 护甲韧性 +1  /mozu gear set"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:armor_faraday_helmet": [
+      "法拉第两件 · 方块交互距离 +0.5 格。",
+      "四件 +1 格。跨侧联动后两件 +0.75 格，实体交互距离不变。",
+      "不接受附魔书。原生低压防护仍需全套。",
+      "科技、神秘各一对，各一件附耐久可联动。法拉第改为两件均剩至少半耐久。查 /mozu gear set。"
+    ],
+    "create:netherite_diving_boots": [
+      "下界合金潜水两件 · 环境火焰与熔岩伤害 −16%。",
+      "头盔与靴子成对，跨侧联动后减免 24%。只减火中、着火、熔岩和岩浆块伤害。",
+      "不提供免疫，原生防火仍看背罐、余气和其余装备。",
+      "科技、神秘各一对，各一件附耐久可联动。法拉第改为两件均剩至少半耐久。查 /mozu gear set。"
+    ],
+    "dimdoors:world_thread_boots": [
+      "世界纤维两件 · 移动速度属性 +4%。",
+      "四件 +8%。配钢甲两件可兼得机动与抗击退。",
+      "钢甲与世界纤维各至少一件有耐久附魔时，钢甲两件的击退抗性升至 +15%。",
+      "科技、神秘各一对，各一件附耐久可联动。法拉第改为两件均剩至少半耐久。查 /mozu gear set。"
+    ],
+    "dimdoors:garment_of_reality_leggings": [
+      "现实之衣两件 · 摔落结算距离 −2 格。",
+      "四件减 4 格。保留原生摔落保护和缓降处理。",
+      "可选胸甲、护腿搭配同材质潜水头盔和靴子。",
+      "科技、神秘各一对，各一件附耐久可联动。法拉第改为两件均剩至少半耐久。查 /mozu gear set。"
+    ],
+    "enigmaticlegacy:etherium_chestplate": [
+      "以太两件 · 护甲韧性 +1。",
+      "四件 +2。混搭时仍保留两件的韧性加成。",
+      "以太护盾仍需四件齐全并满足原模组生命条件。",
+      "科技、神秘各一对，各一件附耐久可联动。法拉第改为两件均剩至少半耐久。查 /mozu gear set。"
+    ]
+  }
+}

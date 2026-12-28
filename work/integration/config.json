@@ -1,6 +1,6 @@
 {
-  "version": "0.19.0",
-  "guideVersion": "0.19.0",
+  "version": "0.20.0",
+  "guideVersion": "0.20.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,
@@ -58,6 +58,7 @@
     "arcane_tempering": true,
     "master_outfits": true,
     "relic_workshop": true,
-    "master_books": true
+    "master_books": true,
+    "armor_sets": true
   }
 }

@@ -12,12 +12,12 @@ const moduleOf=id=>built.modules.find(m=>m.id===id);
 
 test('0.17 gameplay and art stay intact, both additions work independently',()=>{
   const prev=require('../../outputs/联动试用版-v0.17.0/文件清单.json').files;
-  const old=off('master_outfits','arcane_tempering','relic_workshop','master_books');
+  const old=off('master_outfits','arcane_tempering','relic_workshop','master_books','armor_sets');
   assert.deepEqual([...old.files.keys()].sort(),prev.map(f=>f.path).sort());
   for(const file of prev)if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
     for(const x of [old,built])
       assert.equal(createHash('sha256').update(x.files.get(file.path).content).digest('hex'),file.sha256,file.path);
-  assert.deepEqual([...built.files.keys()].filter(p=>!old.files.has(p)).sort(),[root+'manuals.json',root+'outfits.json',root+'relics.json',root+'tempering.json']);
+  assert.deepEqual([...built.files.keys()].filter(p=>!old.files.has(p)).sort(),[root+'manuals.json',root+'outfits.json',root+'relics.json',root+'suits.json',root+'tempering.json']);
   for(const [id,removed,kept] of [['master_outfits','outfits','tempering'],['arcane_tempering','tempering','outfits']]){
     const one=off(id);
     assert(!one.files.has(root+removed+'.json'));

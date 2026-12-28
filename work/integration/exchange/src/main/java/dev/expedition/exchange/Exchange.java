@@ -51,6 +51,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(EnhancementSafety.class);
         MinecraftForge.EVENT_BUS.register(ServiceAnvil.class);
         MinecraftForge.EVENT_BUS.register(ArmorBench.class);
+        MinecraftForge.EVENT_BUS.register(SuitEffects.class);
     }
 
     @SubscribeEvent public static void reload(AddReloadListenerEvent event) {
@@ -87,6 +88,9 @@ public final class Exchange {
                 claim(c.getSource(),StringArgumentType.getString(c,"node"),variant))));
         }
         var gear=literal("gear").executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),"show"));
+        gear.then(literal("set").executes(c->SuitGuide.show(c.getSource().getPlayerOrException(),false))
+            .then(literal("bag").executes(c->SuitBag.show(c.getSource().getPlayerOrException())))
+            .then(literal("list").executes(c->SuitGuide.show(c.getSource().getPlayerOrException(),true))));
         gear.then(literal("enhance").executes(c->ArmorBench.preview(c.getSource().getPlayerOrException())));
         for (String action : new String[]{"mark","compare","clear"})
             gear.then(literal(action).executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),action)));
@@ -166,12 +170,18 @@ public final class Exchange {
         int available=ArmorBench.supported(state.tempering());
         String summary="委托 "+rows+"/"+active.orders().size()+" · 收购 "+requests+"/"+active.demand().size()+" · 选择 "+valid+"/"+active.nodes().size()
             +" · 维护 "+supported+"/"+expected+" · 进度 "+present+"/"+criteria.size()+" · 强化 "+available+"/"+paths;
+        int pieces=state.sets().parts().size();
+        long armor=SuitEffects.supported(state.sets());
+        boolean consistent=SuitEffects.consistent(player,state.sets());
+        if(pieces>0)summary+=" · 混搭 "+armor+"/"+pieces;
+        if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths)>0 && requests==active.demand().size()
+        boolean ok=consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces)>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
                 rows,active.orders().size(),requests,active.demand().size(),valid,active.nodes().size(),present,criteria.size(),supported,expected);
+        if(pieces>0 || !consistent)LogUtils.getLogger().info("Expedition Exchange suits={}/{} attributesMatch={}",armor,pieces,consistent);
         if(paths!=0)LogUtils.getLogger().info("Expedition Exchange armor paths={}/{}",available,paths);
         return ok?1:0;
     }
@@ -222,6 +232,7 @@ public final class Exchange {
         if(!active.professions().isEmpty())links.append(action("查背包","orders bag")).append(action("查主手","orders hand"));
         if(!loaded.service().targets().isEmpty())links.append(action("维修估价","service"));
         links.append(action("加工预估","yield")).append(action("装备","gear"));
+        if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
         player.sendSystemMessage(links);
         return 1;
     }
