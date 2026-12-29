@@ -232,6 +232,26 @@ function inspect(config=cfg) {
   contains('TradeReceipt',['OrderBench','lookup']);
   contains('TradeReceipt$Totals',['OrderBench$Snapshot','inputs']);
   contains('OrderBench',['BenchPlan','project','batches','ShelfGuide','hasCraftingRemainingItem']);
+  contains('PrecisionDesk',['FactoryDesk','commands','metal','precision parts']);
+  contains('ArmDesk',['FactoryDesk','FactorySupply','combinedFee']);
+  contains('TradeDesk',['FactoryDesk','link']);
+  contains('ShelfGuide',['precision parts ']);
+  contains('FactoryDesk',['FactoryRecipes','FactorySupply','FactoryPlan','BenchPlan','project','lookup','parts','order','vacuum','tube','advanced']);
+  contains('FactoryPlan',['alternate','take','expand','plate','brass_ingot','component_electronic_adv','create:electron_tube','immersiveengineering:electron_tube']);
+  contains('FactoryPlan$Method',['LineCost','draw']);
+  contains('FactorySupply',['active','electrician','gunsmith','engineer','create:polished_rose_quartz']);
+  contains('FactoryRecipes',['materials/electron_tube','materials/rose_quartz','expedition:bill_electron_tubes',
+    'blueprint/electron_tube','blueprint/component_electronic_adv','KineticRoute','hammering','forge:stripped_logs']);
+  contains('FactoryRecipes$Engineer',['MetalPressRecipe','findRecipe','getTotalProcessEnergy','getTotalProcessTime',
+    'BlueprintCraftingRecipe','getBaseIngredient','blueprintCategory']);
+  contains('FactoryRecipes$Kinetic',['ManualApplicationRecipe','getProcessedItem','getRequiredHeldItem',
+    'shouldKeepHeldItem','SandPaperPolishingRecipe','MixingRecipe','getRequiredHeat','getChance','getFluidResults']);
+  for(const cls of ['FactoryPlan','FactoryDesk','FactorySupply','FactoryRecipes','FactoryRecipes$Engineer','FactoryRecipes$Kinetic']){
+    const bytes=jar.read(prefix+cls+'.class').toString('latin1');
+    for(const name of ['consumeInputs','rollResults','awardRecipes','setItem','setChanged','m_41774_','m_41776_',
+        'manualApplicationRecipesApplyInWorld','net/minecraft/world/entity/npc/Villager'])
+      assert(!bytes.includes(name),cls+' must stay read-only: '+name);
+  }
   const precision=jar.read(prefix+'PrecisionRecipes$Create.class').toString('latin1');
   for(const word of ['rollResult','nextFloat','RandomSource','advance'])assert(!precision.includes(word),word);
   const jobs=payload('expedition_exchange/careers').orders.concat(extra,outfits,books,wheels);

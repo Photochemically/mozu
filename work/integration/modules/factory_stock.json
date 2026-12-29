@@ -1,0 +1,104 @@
+{
+  "id": "factory_stock",
+  "title": "工坊板材与机壳备料",
+  "requires": [
+    "immersiveengineering",
+    "create",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "press_scrap_gold": {
+      "type": "immersiveengineering:metal_press",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "item": "minecraft:gold_nugget"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_plate",
+      "result": {
+        "item": "create:golden_sheet"
+      }
+    },
+    "press_scrap_brass": {
+      "type": "immersiveengineering:metal_press",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "item": "create:brass_nugget"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_plate",
+      "result": {
+        "item": "create:brass_sheet"
+      }
+    },
+    "press_scrap_nickel": {
+      "type": "immersiveengineering:metal_press",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "item": "immersiveengineering:nugget_nickel"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_plate",
+      "result": {
+        "item": "immersiveengineering:plate_nickel"
+      }
+    }
+  },
+  "tooltips": {
+    "create:brass_casing": [
+      "机壳包黄铜锭，动力臂另用三块板。用 /mozu precision arm 合算。"
+    ],
+    "immersiveengineering:electron_tube": [
+      "真空管用于沉浸工程高级电子元件，不能替代机械动力电子管。"
+    ]
+  },
+  "jeiInfo": {
+    "create:golden_sheet": [
+      "精密构件、扳手和护目镜可用任一通用金板。",
+      "九颗金粒叠好送入装板模具的金属冲压机，也能得到一块机械动力金板。"
+    ],
+    "create:brass_sheet": [
+      "九颗黄铜粒直接冲成一块板。装配动力臂还要一份黄铜机壳。",
+      "背包有现成机壳就留着，不必再给它备锭。"
+    ],
+    "immersiveengineering:plate_nickel": [
+      "每九颗镍粒用板模具冲一块镍板。每块配玻璃、铜线、红石粉各一份，制作组件蓝图一次做三支真空管。"
+    ],
+    "create:brass_casing": [
+      "去皮原木或去皮木上使用黄铜锭。机壳要用整锭，黄铜板不能代替。",
+      "用 /mozu precision parts 查原料。三只机壳可用于制作九台动力合成器，也可以交给职业房大师代工。"
+    ],
+    "create:copper_casing": [
+      "手持铜锭对去皮原木或去皮木使用。铜板适合锯线，机壳要用铜锭。"
+    ],
+    "immersiveengineering:electron_tube": [
+      "每批三支。制作两个高级电子元件要四支，空包起做会剩两支。",
+      "用 /mozu precision parts 比较两种管。机械动力电子管另用铁板和磨制玫瑰石英。"
+    ]
+  }
+}

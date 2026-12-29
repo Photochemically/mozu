@@ -61,7 +61,7 @@ final class MetalRoutes {
         if(recipe==null || recipe.getClass()!=MetalPressRecipe.class || recipe.mold!=die.getItem()
                 || recipe.input.getCount()!=unit)return;
         var out=recipe.output.get();
-        boolean alt=mold.equals("plate") && product(out,plan.sheet(),output)
+        boolean alt=mold.equals("plate") && plan.form()!=Form.SHEET && product(out,plan.sheet(),output)
                 || mold.equals("rod") && plan.metal().equals("iron") && product(out,"silentgear:iron_rod",output);
         if(!alt && !product(out,result,output))return;
         if(count<unit){

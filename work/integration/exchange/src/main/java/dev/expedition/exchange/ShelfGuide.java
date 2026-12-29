@@ -163,6 +163,8 @@ final class ShelfGuide {
             .append(Exchange.action("返回","shelves")));
         p.sendSystemMessage(details("原方",price(p,pair.original())));
         p.sendSystemMessage(details("工业",price(p,pair.industrial())));
+        if(f.path().equals("rectifier") || f.path().equals("library"))
+            p.sendSystemMessage(Exchange.action("展开工业用料","precision parts "+f.path()));
         if(f.path().equals("library"))p.sendSystemMessage(Component.literal("四格可混放灌注下界、灌注海洋和已激活的深暗书架。"));
         if(f.prior()!=null && contents(p).stream().noneMatch(pair.original().get(4)::test)){
             for(var prev:FAMILIES)if(prev.path().equals(f.prior())){

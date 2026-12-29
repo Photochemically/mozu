@@ -23,6 +23,7 @@ final class PrecisionDesk {
             .executes(c->standalone(c.getSource().getPlayerOrException(),1))
             .then(argument("count",IntegerArgumentType.integer(1,MAX_TARGET))
                 .executes(c->standalone(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"count"))))
+            .then(FactoryDesk.commands())
             .then(literal("arm").executes(c->ForgeDesk.arm(c.getSource().getPlayerOrException())));
     }
     private static int standalone(ServerPlayer player,int count){
@@ -91,6 +92,7 @@ final class PrecisionDesk {
             "。每次五轮，共 "+run.deployments()+" 次部署。"));
         player.sendSystemMessage(Component.literal("金板 "+stock.plates()+"/"+run.blanks()+"，铁粒 "+stock.nuggets()+"/"+run.wheels()+
             "，小齿轮 "+stock.small()+"/"+run.wheels()+"，大齿轮 "+stock.large()+"/"+run.wheels()+"（有/需）"));
+        if(stock.plates()<run.blanks())FactoryDesk.metal(player,bag,"补金板",Map.of(FactoryPlan.plate("gold"),run.blanks()));
         if(line.boards()==null){
             player.sendSystemMessage(Component.literal("传动杆或齿轮配方已变动，仅列装配需求。"));
             return 1;
@@ -106,7 +108,7 @@ final class PrecisionDesk {
                 .append(action("机械师","orders machinist")));
         var note=Component.literal("按普通主背包余料估计，最多算到本次目标批数。未计在制品及失败返料。");
         if(!fromForge)note.append(action("另做 2 件","precision 2")).append(action("另做 5 件","precision 5"));
-        player.sendSystemMessage(note);
+        player.sendSystemMessage(note.append(action("零件备料","precision parts")));
         return 1;
     }
 }

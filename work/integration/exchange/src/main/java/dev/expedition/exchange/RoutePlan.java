@@ -6,20 +6,19 @@ import static dev.expedition.exchange.WorkshopPrices.IE;
 record RoutePlan(String metal,Form form) {
     enum Form { INGOT, NUGGET, SHEET, PLATE }
     static RoutePlan of(String id){
-        for(String metal:java.util.List.of("iron","copper","aluminum","steel","electrum")){
-            boolean vanilla=metal.equals("iron") || metal.equals("copper");
-            if(id.equals(vanilla?"minecraft:"+metal+"_ingot":IE+"ingot_"+metal))return new RoutePlan(metal,Form.INGOT);
-            if(id.equals(IE+"plate_"+metal))return new RoutePlan(metal,Form.PLATE);
-            if(vanilla && id.equals("create:"+metal+"_sheet"))return new RoutePlan(metal,Form.SHEET);
-            if(id.equals(metal.equals("iron")?"minecraft:iron_nugget":IE+"nugget_"+metal)
-                    || metal.equals("copper") && id.equals("create:copper_nugget"))return new RoutePlan(metal,Form.NUGGET);
+        for(String metal:java.util.List.of("iron","copper","aluminum","steel","electrum","gold","brass","nickel")){
+            boolean nativeMetal=metal.equals("iron") || metal.equals("copper") || metal.equals("gold");
+            if(id.equals(FactoryPlan.ingot(metal)))return new RoutePlan(metal,Form.INGOT);
+            if(!metal.equals("brass") && id.equals(IE+"plate_"+metal))return new RoutePlan(metal,Form.PLATE);
+            if((nativeMetal || metal.equals("brass")) && id.equals(FactoryPlan.sheet(metal)))return new RoutePlan(metal,Form.SHEET);
+            if(FactoryPlan.scrap(metal).contains(id))return new RoutePlan(metal,Form.NUGGET);
         }
         return null;
     }
     boolean rods(){return metal.equals("iron") || metal.equals("steel") || metal.equals("aluminum");}
-    boolean wire(){return !metal.equals("iron");}
+    boolean wire(){return java.util.List.of("copper","aluminum","steel","electrum").contains(metal);}
     String plate(){return IE+"plate_"+metal;}
-    String sheet(){return metal.equals("iron") || metal.equals("copper")?"create:"+metal+"_sheet":plate();}
+    String sheet(){return FactoryPlan.sheet(metal);}
     String wires(){return IE+"wire_"+metal;}
     String sticks(){return IE+"stick_"+metal;}
     record Run(int batches,int product,int left,long fe,long ticks){

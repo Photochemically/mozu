@@ -144,6 +144,7 @@ final class TradeDesk {
         for(var p:plans){
             var text=line(p,bag||hand||master);
             if(!p.row.buying() && p.row.mark()==null)text.append(OrderBench.preview(player,p.row.result()));
+            text.append(FactoryDesk.link(p.row));
             player.sendSystemMessage(text);
         }
         if(plans.stream().anyMatch(item->item.row.result.item().equals(PrecisionRecipes.ARM)

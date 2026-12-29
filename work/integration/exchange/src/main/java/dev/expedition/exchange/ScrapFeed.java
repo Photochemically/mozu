@@ -22,7 +22,7 @@ final class ScrapFeed {
         if(runs<=0 || !WorkshopPrices.plain(out))return;
         String id=CareerOrders.id(out);
         var plan=RoutePlan.of(id);
-        if((plan!=null && plan.form()==RoutePlan.Form.NUGGET) || id.equals("create:brass_nugget"))
+        if(plan!=null && plan.form()==RoutePlan.Form.NUGGET)
             grains.merge(id,(long)out.getCount()*runs,Math::addExact);
     }
 
@@ -53,7 +53,8 @@ final class ScrapFeed {
                     || recipe.mold!=mold.getItem())return false;
             var product=recipe.output.get();
             if(!WorkshopPrices.plain(product) || product.getCount()!=(wire?2:1)
-                    || !CareerOrders.id(product).equals(wire?plan.wires():plan.plate()))return false;
+                    || !(wire?CareerOrders.id(product).equals(plan.wires()):
+                        CareerOrders.id(product).equals(plan.plate()) || CareerOrders.id(product).equals(plan.sheet())))return false;
             option(choices,wire?"拉线":"压板",qty,product.getCount(),recipe.getTotalProcessEnergy());
             return true;
         }
@@ -70,18 +71,21 @@ final class ScrapFeed {
                 var stack=Exchange.stack(new Catalog.Bundle(id,1));
                 if(stack.isEmpty())continue;
                 var choices=Component.empty();
-                if(id.equals("create:brass_nugget")){
-                    if(!brass(level,stack))continue;
-                    option(choices,"合锭",qty,1,0);
-                }else{
-                    if(!ModList.get().isLoaded("immersiveengineering"))continue;
-                    boolean plate=Stamp.add(level,stack,choices,qty,false);
+                boolean ingot=id.equals("create:brass_nugget") && brass(level,stack);
+                if(ingot)option(choices,"合锭",qty,1,0);
+                if(ModList.get().isLoaded("immersiveengineering")){
+                    var plate=Component.empty();
+                    if(Stamp.add(level,stack,plate,qty,false)){
+                        if(ingot)choices.append(" 或 ");
+                        choices.append(plate);
+                    }
                     var wire=Component.empty();
-                    boolean drawn=Stamp.add(level,stack,wire,qty,true);
-                    if(!drawn && !plate)continue;
-                    if(plate && drawn)choices.append(" 或 ");
-                    if(drawn)choices.append(wire);
+                    if(Stamp.add(level,stack,wire,qty,true)){
+                        if(!choices.getSiblings().isEmpty())choices.append(" 或 ");
+                        choices.append(wire);
+                    }
                 }
+                if(choices.getSiblings().isEmpty())continue;
                 var r=SupplyPlan.press(qty,1,0);
                 info.append("\n").append(stack.getItem().getDescription()).append(" ×"+qty+" · ");
                 info.append(choices);

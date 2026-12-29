@@ -15,7 +15,16 @@ class RoutePlanTest {
             assertEquals(!m.equals("copper")&&!m.equals("electrum"),p.rods());
             assertEquals(p.metal(),of(p.sheet()).metal());
         }
-        assertNull(of("minecraft:gold_ingot"));
+        assertEquals(Form.INGOT,of("minecraft:gold_ingot").form());
+        for(String metal:java.util.List.of("gold","brass","nickel")){
+            var raw=of(FactoryPlan.ingot(metal));
+            assertFalse(raw.rods());
+            assertFalse(raw.wire());
+            assertEquals(metal,of(raw.sheet()).metal());
+            assertEquals(metal,of(FactoryPlan.scrap(metal).get(0)).metal());
+        }
+        assertNull(of(ie+"plate_brass"));
+        assertNull(of("create:gold_sheet"));
         assertNull(of("other:iron_sheet"));
         assertEquals(Form.NUGGET,of("create:copper_nugget").form());
         assertEquals(of("create:copper_nugget"),of(ie+"nugget_copper"));

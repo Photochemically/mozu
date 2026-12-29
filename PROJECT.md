@@ -1,6 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.36.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[精密装配与代工](work/integration/EXCHANGE.md#precision-0360)读取服务器装配顺序和结果权重，区分平均投入、九成把握的备料量和连续回流。机械师限量代工小齿轮，沿用职业房报价、折扣和补货。交易查询与回执对照同量工作台配方。查询不扣料，不改变概率和奖励。[本版](PROGRESS.md#precision-0360)已离线验证。
+当前开发版为 0.37.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[板材、机壳与电子管](work/integration/EXCHANGE.md#factory-0370)在精密装配、职业房报价和附魔工坊按需读取当前配方，分开核算通用材料、指定成品、机加工与整单代工。可选模块 `factory_stock` 增加三种金属粒直接压板。不改职业、奖励和存档。[本版](PROGRESS.md#factory-0370)已离线验证。
+
+[精密装配与代工](work/integration/EXCHANGE.md#precision-0360)读取服务器装配顺序和结果权重，区分平均投入、九成把握的备料量和连续回流。机械师限量代工小齿轮，沿用职业房报价、折扣和补货。交易查询与回执对照同量工作台配方。查询不扣料，不改变概率和奖励。[0.36.0](PROGRESS.md#precision-0360)已离线验证。
 
 [以太组合备料](work/integration/EXCHANGE.md#forge-0350)按一次查询的库存合算防具、超维之眼、两级视界书架和穿戴维修，比较法石与工件的用途。按缺口反推可核验的加工批次，待领首胜奖励仅作独立试算。无需后台扫描，不锁库存，不新增存档字段。[0.35.0](PROGRESS.md#forge-0350)已离线验证。
 

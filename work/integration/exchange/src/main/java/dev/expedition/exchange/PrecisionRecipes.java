@@ -74,23 +74,7 @@ final class PrecisionRecipes {
         catch(LinkageError | RuntimeException unsupported){return null;}
     }
     private static final class Create {
-        static final String CASING="create:brass_casing";
-    static Ingredient arm(Level level){
-        var r=recipe(level,"crafting/kinetics/mechanical_arm");
-        if(!(r instanceof ShapedRecipe s) || s.getClass()!=ShapedRecipe.class || s.getWidth()!=3 || s.getHeight()!=3
-            || !output(s.getResultItem(level.registryAccess()),ARM,1))return null;
-        var cells=s.getIngredients();
-        if(cells.size()!=9 || !exact(cells.get(2),ALLOY) || !exact(cells.get(6),ForgePlan.MECHANISM)
-            || !exact(cells.get(7),CASING))return null;
-        for(int i:new int[]{4,5,8})if(!cells.get(i).isEmpty())return null;
-        for(int i:new int[]{0,1,3})if(!tag(cells.get(i),"forge:plates/brass"))return null;
-        for(var stack:cells.get(0).getItems()){
-            // Do not quote changed tags that share a resource with the commissioning or assembly bill.
-            if(!Set.of("create:brass_sheet","immersiveengineering:plate_brass").contains(CareerOrders.id(stack)))return null;
-        }
-        return cells.get(0);
-    }
-    static Line read(Level level){
+        static Line read(Level level){
             var raw=recipe(level,"sequenced_assembly/precision_mechanism");
             if(!(raw instanceof com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe r)
                 || r.getClass()!=com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.class

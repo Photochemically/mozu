@@ -1,5 +1,5 @@
 {
-  "version": "0.36.0",
+  "version": "0.37.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -67,6 +67,7 @@
     "relic_forging": true,
     "limbo_trial": true,
     "shelf_workshop": true,
-    "precision_supply": true
+    "precision_supply": true,
+    "factory_stock": true
   }
 }
