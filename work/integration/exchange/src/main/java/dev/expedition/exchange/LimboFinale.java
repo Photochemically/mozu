@@ -28,9 +28,12 @@ final class LimboFinale {
         int marks=(c.remaining()*4+total-1)/total;
         return " "+"◆".repeat(marks)+"◇".repeat(4-marks);
     }
+    // Keep the action bar clear when a receipt and an expired click arrive on the same page.
+    static String preview(boolean reverse,boolean unlocked){
+        return "下页红眼在"+(reverse?"左":"右")+" · "+(unlocked?"原地潜行两秒守印":"反击、举盾或闪避")+"。末秒反击可截墨";
+    }
     static void open(ServerPlayer p,Cue c,boolean stars){
         if(c==null || c.round()!=5 || c.holding() || c.remaining()!=TELL)return;
-        p.sendSystemMessage(Component.literal("终审 · 最后一秒反击可见截墨。提前反击同样有效。").withStyle(ChatFormatting.AQUA));
         for(int i=0;i<12;i++){
             double a=i*Math.PI/6;
             p.serverLevel().sendParticles(p,stars?GOLD:INK,false,p.getX()+2.4*Math.cos(a),p.getY()+1.2,

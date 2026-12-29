@@ -132,7 +132,7 @@ public final class LimboTrial {
             return fail(p,"请先加入启用潮眼的校对。");
         var note=active.ink.get(p.getUUID());
         if(request && !LimboReserve.canSpend(Exchange.ledger(p),clock(p)))return fail(p,"没有可用潮晶。");
-        if(note==null || !note.request(token,active.fight.cue(),request))return fail(p,"补注按钮过期或终审已开始，未修改预约。");
+        if(note==null || !note.request(token,active.fight.cue(),request))return fail(p,"按钮过期或已终审，预约未变。");
         if(request)p.sendSystemMessage(Component.literal("终审首张缺注时才用 1 晶。第五页开始前可以取消。")
             .append(action("取消补注","limbo ink cancel "+note.ticket)));
         else say(p,"已取消补注，没有消耗潮晶。");
@@ -154,7 +154,7 @@ public final class LimboTrial {
         boolean wasQueued=note.queued();
         var use=note.resolve(cue,free,()->LimboCurrent.pay(p,clock(p)));
         if(use==LimboInk.Use.BOUGHT)
-            say(p,"补注第 "+cue.round()+" 页 · "+shortName(cue.rule())+"。已用 1 晶，"+LimboCurrent.balance(p)+"。");
+            say(p,"补注第 "+cue.round()+" 页 · "+shortName(cue.rule())+" · "+LimboCurrent.balance(p)+"（−1）");
         if(use==LimboInk.Use.UNAVAILABLE)say(p,"潮晶不可用，本场继续，不扣费。");
         if(use==LimboInk.Use.FREE && wasQueued && !note.queued())say(p,"终审已有免费提示，未消耗潮晶。");
         return free || use==LimboInk.Use.BOUGHT || use==LimboInk.Use.VISIBLE;

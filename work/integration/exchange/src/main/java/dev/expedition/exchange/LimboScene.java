@@ -61,7 +61,8 @@ final class LimboScene {
         var act=acts.get(p.getUUID());
         if(finale && act!=null)LimboFinale.open(p,cue,act.stars);
         if(act!=null && cue!=null && !cue.holding() && cue.remaining()==TELL && (cue.round()==3 || cue.round()==5)){
-            p.sendSystemMessage(Component.literal(act.prompt(cue.round(),reverse)).withStyle(ChatFormatting.GOLD));
+            String preview=finale && cue.round()==5?LimboFinale.preview(reverse,act.unlocked()):act.prompt(cue.round(),reverse);
+            p.sendSystemMessage(Component.literal(preview).withStyle(ChatFormatting.GOLD));
             p.playNotifySound(SoundEvents.BOOK_PAGE_TURN,SoundSource.HOSTILE,0.7f,cue.round()==3?0.75f:1.25f);
         }
         var edge=edges.computeIfAbsent(p.getUUID(),id->new LimboDuel());
@@ -96,7 +97,7 @@ final class LimboScene {
                     a.y()+0.18,a.z()+Math.cos(j*Math.PI/4)*LimboDuel.DODGE_DISTANCE,2,0.02,0.03,0.02,0);
             String hint=edge.ready()?"已反击 · 准备作答":edge.bearing(p.getYRot())+" · 平视挥手 / 持盾 / 移两格";
             if(act!=null && !edge.ready()){
-                if(act.sealed())hint="已守印 · 准备作答";
+                if(act.sealed())hint="已守印 · 起身准备作答";
                 else hint=act.meter(cue.round())+hint;
             }
             if(last && !edge.ready() && (act==null || !act.sealed()) && LimboFinale.accent(edge.age()))hint="落笔！"+hint;

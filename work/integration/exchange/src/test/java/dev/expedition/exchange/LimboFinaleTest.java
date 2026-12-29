@@ -17,6 +17,16 @@ class LimboFinaleTest {
     private static Pose pose(Rule rule){
         return new Pose(0,0,0,rule==Rule.WATCH?-60:rule==Rule.HIDE?60:0,rule==Rule.HIDE,true,false);
     }
+    @Test void oneShortPreviewCoversBothReadingsAndOnlyOffersEarnedDefences(){
+        for(boolean reverse:new boolean[]{false,true})for(boolean unlocked:new boolean[]{false,true}){
+            String text=LimboFinale.preview(reverse,unlocked);
+            assertTrue(text.length()<=25 && !text.contains("\n"));
+            assertTrue(text.contains(reverse?"红眼在左":"红眼在右"));
+            assertEquals(unlocked,text.contains("原地潜行两秒守印"));
+            assertEquals(!unlocked,text.contains("举盾或闪避"));
+            assertTrue(text.contains("末秒反击可截墨"));
+        }
+    }
     @Test void inkIsPerSeatCancellableAndScopedToOneLiveEnrollment()throws Exception{
         var a=new LimboInk();var b=new LimboInk();
         assertEquals(a.ticket,StringArgumentType.word().parse(new StringReader(a.ticket)));
