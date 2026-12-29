@@ -134,6 +134,14 @@ function inspect(config=cfg) {
   contains('LimboField',['LimboTrail','LimboShore','echo','route']);
   contains('LimboTrail',['LimboImages','LimboGuard','LimboShore','observe']);
   contains('LimboScene',['LimboCover','finish','bearing']);
+  contains('LimboArchive',['expedition_exchange:limbo_archive','guide','schedule','record']);
+  contains('LimboExcursion',['LimboImages','LimboRiddle','LimboArchive','render','play']);
+  contains('LimboImages',['stage','LimboBackdrop']);
+  contains('LimboBackdrop$Piece',['block_state','transformation','worldX','worldZ']);
+  contains('LimboRiddle',['facing','sample','listening']);
+  contains('LimboActs',['sample','mirror','LimboArchive','SEAL']);
+  contains('LimboScene',['LimboActs','arena','enroll']);
+  contains('LimboTrial',['explore','journal','LimboActs','LimboArchive']);
   contains('LimboGuard',['LimboTide','LimboSurvey','ArmorSets','protection']);
   contains('PartEffects',['LimboGuard','strongest','SuitEffects']);
   contains('SuitGuide',['LimboGuard','limbo relics']);

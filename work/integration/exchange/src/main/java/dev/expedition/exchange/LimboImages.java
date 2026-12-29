@@ -22,6 +22,8 @@ import net.minecraft.world.entity.EntityType;
 final class LimboImages {
     static final int MOTH=0,HART=1,GUEST=2,READER=3,ECHO=4,SEAL=5,RELIC=6,KNOCK=7,MIRROR=8,PILLAR=9,STRIKE=10,SIGNS=11;
     static final int FIRST=0xe200;
+    private record SetIds(ServerPlayer viewer,int[] ids){}
+    private static final Map<UUID,SetIds> sets=new HashMap<>();
     private static final Map<UUID,Projection[]> live=new HashMap<>();
     private static final Map<Integer,List<SynchedEntityData.DataValue<?>>> frames=new HashMap<>();
     private static final java.util.Set<UUID> failed=new java.util.HashSet<>();
@@ -64,8 +66,44 @@ final class LimboImages {
         return Component.literal(String.valueOf((char)(FIRST+4*row+frame)))
             .withStyle(s->s.withFont(ResourceLocation.parse("expedition_exchange:limbo")).withColor(0xffffff));
     }
+    private static final class Scenery extends Display.BlockDisplay {
+        Scenery(ServerPlayer p,LimboBackdrop.Piece part,LimboSurvey.Input anchor){
+            super(EntityType.BLOCK_DISPLAY,p.serverLevel());
+            readAdditionalSaveData(part.metadata(anchor.yaw()));
+            setPos(anchor.x()+part.worldX(anchor.yaw()),anchor.y()+part.y(),anchor.z()+part.worldZ(anchor.yaw()));
+        }
+    }
+    /** Send once on entry, discard the temporary entities and only retain their IDs. */
+    static void stage(ServerPlayer p,LimboRiddle show){
+        var id=p.getUUID();
+        if(failed.contains(id) || sets.containsKey(id))return;
+        var parts=LimboBackdrop.build(show.stop.site());
+        int[] ids=new int[parts.size()];
+        int sent=0;
+        try{
+            for(var part:parts){
+                var actor=new Scenery(p,part,show.origin);
+                var values=actor.getEntityData().getNonDefaultValues();
+                if(values==null || values.isEmpty())throw new IllegalStateException("missing backdrop metadata");
+                ids[sent++]=actor.getId();
+                p.connection.send(actor.getAddEntityPacket());
+                p.connection.send(new ClientboundSetEntityDataPacket(actor.getId(),values));
+            }
+            sets.put(id,new SetIds(p,ids));
+        }catch(RuntimeException failure){
+            if(sent>0)sets.put(id,new SetIds(p,java.util.Arrays.copyOf(ids,sent)));
+            hide(id);
+            failed.add(id);
+            LogUtils.getLogger().warn("Limbo scenery disabled for this viewer, keeping text cues",failure);
+        }
+    }
     static void hide(UUID id){
+        var stage=sets.remove(id);
         var existing=live.remove(id);
+        if(stage!=null)try{
+            var connection=stage.viewer().connection;
+            if(connection!=null && connection.isAcceptingMessages())connection.send(new ClientboundRemoveEntitiesPacket(stage.ids()));
+        }catch(RuntimeException ex){LogUtils.getLogger().warn("Unable to dismiss Limbo set",ex);}
         if(existing!=null)for(var actor:existing)if(actor!=null)try { actor.remove(); }
         catch(RuntimeException ex){LogUtils.getLogger().warn("Unable to dismiss Limbo projection",ex);}
     }
@@ -74,6 +112,7 @@ final class LimboImages {
     }
     static void clear(){
         for(var id:List.copyOf(live.keySet()))hide(id);
+        for(var id:List.copyOf(sets.keySet()))hide(id);
         frames.clear();failed.clear();
     }
     static void show(ServerPlayer p,int row,int tick,float yaw,double distance,double height){

@@ -8,7 +8,7 @@ const gates=[
   ['boots',4,7,'create:sturdy_sheet','void_pearl','ender',288]
 ];
 const limboPath='kubejs/data/expedition/expedition_exchange/limbo.json';
-const ticket={schema:4,shore:'echoes',hazards:'tide',ecology:'folio',offering:'dimdoors:rift_pearl',mechanisms:{item:'create:precision_mechanism',count:3},
+const ticket={schema:5,sites:'archive',shore:'echoes',hazards:'tide',ecology:'folio',offering:'dimdoors:rift_pearl',mechanisms:{item:'create:precision_mechanism',count:3},
   steel:{item:'silentgear:tyrian_steel_ingot',count:2}};
 const read=(built,path)=>JSON.parse(built.files.get(path).content);
 const paths=gates.map(([part])=>'kubejs/'+stem+part+'.json');

@@ -36,7 +36,7 @@ public final class LimboTrial {
     private final LimboEncounter fight;
     private int frame;
     private final LimboScene scene=new LimboScene();
-    private boolean pressure=LimboField.hazards(),linked=LimboField.shore();
+    private boolean pressure=LimboField.hazards(),linked=LimboField.shore(),phased=LimboField.archive();
     private LimboTrial(boolean reverse){fight=new LimboEncounter(new Random(),reverse);}
     private final Map<UUID,Long> receipts=new HashMap<>();
     private final ServerBossEvent bar=new ServerBossEvent(Component.literal("边狱 · 校对者"),
@@ -52,6 +52,10 @@ public final class LimboTrial {
         enabled=ready;
         LimboField.configure(ready?data.getAsJsonObject().get("schema").getAsInt():0);
         // A data reload cannot turn a pre-existing paid session into a damage trial.
+        if(active!=null && active.phased && !LimboField.archive()){
+            active.phased=false;active.scene.classic();
+            active.bar.setColor(BossEvent.BossBarColor.PURPLE);
+        }
         if(active!=null && !LimboField.shore())active.linked=false;
         if(active!=null && !LimboField.hazards()){
             active.pressure=false;
@@ -75,6 +79,9 @@ public final class LimboTrial {
             .then(literal("join").then(literal("confirm").executes(c->join(c.getSource().getPlayerOrException()))))
             .then(literal("assist").executes(c->assist(c.getSource().getPlayerOrException())))
             .then(literal("rules").executes(c->info(c.getSource().getPlayerOrException(),true)))
+            .then(literal("map").executes(c->LimboField.map(c.getSource().getPlayerOrException())))
+            .then(literal("journal").executes(c->LimboExcursion.journal(c.getSource().getPlayerOrException())))
+            .then(literal("explore").executes(c->LimboField.explore(c.getSource().getPlayerOrException())))
             .then(literal("shore").executes(c->LimboField.route(c.getSource().getPlayerOrException())))
             .then(literal("echo").executes(c->LimboField.echo(c.getSource().getPlayerOrException())))
             .then(literal("relics").executes(c->LimboField.relics(c.getSource().getPlayerOrException())))
@@ -125,6 +132,7 @@ public final class LimboTrial {
         if(limbo(p) && active!=null && active.linked && active.fight.acceptingHelp()
                 && (status(p)==State.WON || status(p)==State.CLAIMED))
             p.sendSystemMessage(Component.literal("初读招募中 · 免费助阵，不另发奖。").append(action("陪读","limbo assist")));
+        if(!compact && LimboField.archive())say(p,"初校、折页、终审各两页。第四页读镜影或事先收齐三处遗址，第六页可原地潜行守印。守印不替代答题。");
         if(!compact && LimboField.shore())say(p,"第 2 页正面，第 4 页左侧，第 6 页右侧，逆读左右对换。反击可替一人挡下本次落笔。");
         if(!compact && LimboField.hazards())say(p,"偶数页开始时红眼落笔，正对挥主手、举盾或移开两格。命中可能受伤，不算错页。");
         if((status(p)==State.WON || status(p)==State.CLAIMED) && LimboSurvey.complete(LimboField.marks(p))){
@@ -172,6 +180,7 @@ public final class LimboTrial {
     }
     private static void register(ServerPlayer p,LimboTrial current){
         LimboField.pause(p);
+        if(current.phased)current.scene.enroll(p.getUUID(),LimboArchive.read(Exchange.ledger(p)));
         current.fight.attune(p.getUUID(),LimboField.marks(p));
         active=current;
         current.bar.addPlayer(p);
@@ -260,7 +269,17 @@ public final class LimboTrial {
         if(cue!=null && !cue.holding() && cue.remaining()==TELL){
             String phase=cue.echo()?"复写第 "+fight.source(cue)+" 页":"初读";
             if(linked && !cue.echo())phase=shortName(cue.rule());
-            bar.setName(Component.literal((fight.reverse?"逆读":"校对者")+" · 第 "+cue.round()+" 页 · "
+            String title=fight.reverse?"逆读":"校对者";
+            if(phased){
+                var act=LimboActs.phase(cue.round());
+                title+=" · "+act.title;
+                bar.setColor(switch(act){
+                    case FIRST -> BossEvent.BossBarColor.BLUE;
+                    case FOLD -> BossEvent.BossBarColor.PURPLE;
+                    case SEAL -> BossEvent.BossBarColor.RED;
+                });
+            }
+            bar.setName(Component.literal(title+" · 第 "+cue.round()+" 页 · "
                 +phase+(linked && fight.players().size()>1?" · "+fight.players().size()+" 人":"")));
         }
         for(var entry:results.entrySet()){

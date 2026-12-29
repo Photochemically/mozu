@@ -4,7 +4,7 @@ import static dev.expedition.exchange.LimboEncounter.*;
 
 /** The first three seconds of alternate page tells only. No attacks during a pose check. */
 final class LimboDuel {
-    enum Response { NONE, WARN, PARRY, BLOCK, DODGE, HIT }
+    enum Response { NONE, WARN, PARRY, BLOCK, DODGE, SEAL, HIT }
     static final int WINDOW=12;
     private Pose anchor;
     private int page;

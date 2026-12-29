@@ -20,9 +20,12 @@ final class LimboRecord {
     static boolean enabled(JsonElement element){
         if(element==null)return false;
         var obj=element.getAsJsonObject();
-        int schema=Catalog.integer(obj,"schema",4);
-        if(schema==4){
-            Catalog.fields(obj,"schema","offering","mechanisms","steel","ecology","hazards","shore");
+        int schema=Catalog.integer(obj,"schema",5);
+        if(schema>=4){
+            if(schema==5){
+                Catalog.fields(obj,"schema","offering","mechanisms","steel","ecology","hazards","shore","sites");
+                Catalog.require(exact(obj.get("sites"),"archive"),"Unknown Limbo archive");
+            }else Catalog.fields(obj,"schema","offering","mechanisms","steel","ecology","hazards","shore");
             Catalog.require(exact(obj.get("shore"),"echoes") && exact(obj.get("hazards"),"tide")
                 && exact(obj.get("ecology"),"folio"),"Unknown Limbo shore");
         }else if(schema==3){

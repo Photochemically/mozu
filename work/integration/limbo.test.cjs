@@ -6,14 +6,14 @@ const {assemble}=require('./build.cjs'),cfg=require('./config.json');
 const {archive}=require('../l13/audit-lib.cjs');
 const {limboPath}=require('./relic-forging.cjs');
 const pack=assemble();
-test('0.27 extends exactly one profile and keeps all prior data, recipes and item assets',()=>{
-  const old=require('../../outputs/联动试用版-v0.26.0/文件清单.json').files;
+test('0.28 extends exactly one profile and keeps all prior data, recipes and item assets',()=>{
+  const old=require('../../outputs/联动试用版-v0.27.0/文件清单.json').files;
   assert.deepEqual(old.map(v=>v.path).sort(),[...pack.files.keys()].sort());
   const drift=old.filter(row=>!row.path.endsWith('.js')&&
     createHash('sha256').update(pack.files.get(row.path).content).digest('hex')!==row.sha256);
   assert.deepEqual(drift.map(r=>r.path),[limboPath]);
   const updated=JSON.parse(pack.files.get(limboPath).content);
-  assert.deepEqual([updated.schema,updated.shore,updated.ecology,updated.hazards],[4,'echoes','folio','tide']);
+  assert.deepEqual([updated.schema,updated.sites,updated.shore,updated.ecology,updated.hazards],[5,'archive','echoes','folio','tide']);
   for(const suit of [false,true]) for(const gear of [false,true]){
     const sample=assemble({...cfg,modules:{...cfg.modules,armor_sets:suit,gear_specialties:gear}});
     assert.deepEqual(JSON.parse(sample.files.get(limboPath).content),updated);
@@ -36,7 +36,7 @@ test('pinned Dimensional Doors still owns Limbo, the fixed clock and the native 
 });
 test('bound personal projections have no world spawn, block, chunk load or movement hook',()=>{
   const dir=path.resolve(__dirname,'exchange/src/main/java/dev/expedition/exchange');
-  for(const name of ['LimboTrial','LimboField','LimboSurvey','LimboImages','LimboTide','LimboWeather','LimboDuel','LimboScene','LimboShore','LimboTrail','LimboGuard','LimboCover']){
+  for(const name of ['LimboTrial','LimboField','LimboSurvey','LimboImages','LimboTide','LimboWeather','LimboDuel','LimboScene','LimboShore','LimboTrail','LimboGuard','LimboCover','LimboArchive','LimboRiddle','LimboBackdrop','LimboExcursion','LimboActs']){
     const code=fs.readFileSync(path.join(dir,name+'.java'),'utf8');
     assert(!/\b(addFreshEntity|addWithUUID|getChunk|getBlockState|setBlock|setBlockAndUpdate|changeDimension|teleportTo|setGameMode|setDeltaMovement|forceChunk|setForced|setHealth)\s*\(/.test(code),name);
   }
@@ -46,6 +46,21 @@ test('bound personal projections have no world spawn, block, chunk load or movem
   assert.match(field,/putInt\("generation",2\)/);
   assert.match(field,/Exchange\.deliver\(p,BOOK/);
   assert.doesNotMatch(field,/\.shrink\(|\.drop\(/);
+});
+test('all eight types of scenery resolve against the locked client block states and models',()=>{
+  const client=archive(process.env.MOZU_MC_JAR||path.resolve(__dirname,'../l13/gradle-cache/caches/forge_gradle/minecraft_repo/versions/1.20.1/client.jar'));
+  assert.equal(client.sha256,'56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f');
+  const file=path.resolve(__dirname,'exchange/src/main/java/dev/expedition/exchange/LimboBackdrop.java');
+  const names=new Set([...fs.readFileSync(file,'utf8').matchAll(/(?:\b[A-Z]+=|new Piece\()"([a-z_]+)"/g)]
+    .map(m=>m[1]));
+  assert.equal(names.size,8);
+  for(const name of names){
+    const data=JSON.parse(client.read('assets/minecraft/blockstates/'+name+'.json'));
+    const models=new Set();
+    JSON.stringify(data,(key,value)=>{if(key==='model')models.add(value);return value;});
+    assert(models.size,name);
+    for(const model of models)assert(client.read('assets/minecraft/models/'+model.replace(/^minecraft:/,'')+'.json').length);
+  }
 });
 test('the illustrated folio contains all 48 private-use glyphs with no replacement of the vanilla font',()=>{
   const root=path.resolve(__dirname,'exchange/src/main/resources/assets/expedition_exchange');

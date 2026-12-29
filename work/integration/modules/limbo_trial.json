@@ -1,6 +1,6 @@
 {
   "id": "limbo_trial",
-  "title": "退潮合影、边狱遗物与校对者",
+  "title": "潮外遗址、边狱遗物与校对者",
   "requires": [
     "expedition_exchange",
     "dimdoors",
@@ -10,7 +10,8 @@
   "dependsOn": [],
   "resources": {
     "kubejs/data/expedition/expedition_exchange/limbo.json": {
-      "schema": 4,
+      "schema": 5,
+      "sites": "archive",
       "shore": "echoes",
       "hazards": "tide",
       "ecology": "folio",
@@ -27,7 +28,7 @@
   },
   "tooltips": {
     "dimdoors:rift_pearl": [
-      "输入 /mozu limbo 查潮汐与遗物。观察免费，确认参加初读才消耗 1 颗。"
+      "输入 /mozu limbo 查遗址与潮汐。观察免费，确认参加初读才消耗 1 颗。"
     ]
   }
 }
