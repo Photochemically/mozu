@@ -20,7 +20,9 @@ import net.minecraft.world.entity.EntityType;
 
 /** A viewer-local vanilla display, never inserted in the level or its entity tracker. */
 final class LimboImages {
-    static final int MOTH=0,HART=1,GUEST=2,READER=3,ECHO=4,SEAL=5,RELIC=6,KNOCK=7,MIRROR=8,PILLAR=9,STRIKE=10,SIGNS=11;
+    // The first 12 role IDs also index the printed atlas. Further roles reuse book glyphs.
+    static final int MOTH=0,HART=1,GUEST=2,READER=3,ECHO=4,SEAL=5,RELIC=6,KNOCK=7,MIRROR=8,PILLAR=9,STRIKE=10,SIGNS=11,
+        BORROWER=12,TRAIN=13,STAR=14,SHADOW=15,REFLECTION=16,LANE=17;
     static final int FIRST=0xe200;
     private record SetIds(ServerPlayer viewer,int[] ids){}
     private static final Map<UUID,SetIds> sets=new HashMap<>();
@@ -48,15 +50,15 @@ final class LimboImages {
     }
     static CompoundTag metadata(int key){
         var tag=new CompoundTag();
-        tag.putString("text",Component.Serializer.toJson(icon(key/4,key%4)));
-        tag.putString("billboard","center");
-        // TextDisplay decodes alignment independently of the billboard orientation.
+        var form=LimboRole.of(key/4);
+        tag.putString("text",Component.Serializer.toJson(form.projection(key%4)));
+        tag.putString("billboard","fixed");
         tag.putString("alignment",Display.TextDisplay.Align.CENTER.getSerializedName());
         tag.putInt("background",0);
         tag.putInt("line_width",100);
         var light=new CompoundTag();
         light.putInt("block",15);light.putInt("sky",15);tag.put("brightness",light);
-        float scale=switch(key/4){case PILLAR -> 16f;case KNOCK,MIRROR -> 9f;case MOTH,HART,GUEST -> 7f;default -> 12f;};
+        float scale=form.scale;
         var matrix=new ListTag();
         for(int i=0;i<16;i++)matrix.add(FloatTag.valueOf(i==15?1f:i%5==0?scale:0f));
         tag.put("transformation",matrix);
@@ -116,11 +118,14 @@ final class LimboImages {
         frames.clear();failed.clear();
     }
     static void show(ServerPlayer p,int row,int tick,float yaw,double distance,double height){
+        showCue(p,row,tick,yaw,distance,height,0);
+    }
+    static void showCue(ServerPlayer p,int row,int tick,float yaw,double distance,double height,int cue){
         double angle=Math.toRadians(yaw);
-        place(p,0,row,tick,p.getX()-distance*Math.sin(angle),p.getY()+height+0.09*Math.sin(tick*0.7),
+        place(p,0,row,cue,p.getX()-distance*Math.sin(angle),p.getY()+height+0.09*Math.sin(tick*0.7),
             p.getZ()+distance*Math.cos(angle));
     }
-    static void place(ServerPlayer p,int layer,int row,int tick,double x,double y,double z){
+    static void place(ServerPlayer p,int layer,int row,int cue,double x,double y,double z){
         var id=p.getUUID();
         if(failed.contains(id))return;
         try {
@@ -131,9 +136,13 @@ final class LimboImages {
             }
             boolean start=actor==null;
             if(start){ actor=new Projection(p);actors[layer]=actor; }
-            int key=4*row+(tick&3);
+            int key=4*row+(cue&3);
             if(!start && actor.last==key && actor.getX()==x && actor.getY()==y && actor.getZ()==z)return;
             var values=frames.computeIfAbsent(key,actor::frame);
+            // Face the observer on placement, independent of camera pitch and free look.
+            // Reorient only on a new form or when the anchor itself moves.
+            if(start || key/4!=actor.last/4 || actor.getX()!=x || actor.getZ()!=z)
+                actor.setYRot(LimboRole.facing(p.getX()-x,p.getZ()-z));
             actor.setPos(x,y,z);
             if(start)p.connection.send(actor.getAddEntityPacket());
             else p.connection.send(new ClientboundTeleportEntityPacket(actor));

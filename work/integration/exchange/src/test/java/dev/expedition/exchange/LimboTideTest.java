@@ -24,6 +24,18 @@ class LimboTideTest {
         assertEquals(beats,heard);assertEquals(0,hunt.answers());
         return hunt;
     }
+    @Test void movementMatchesEveryKnockAndUnmaskingOnlyStartsAfterTheWarning(){
+        for(int n=1;n<=3;n++){
+            var door=new Hunt(CORE.region(),359,n);
+            var face=new Hunt(RAIN.region(),359,n);
+            for(int t=1;t<=Hunt.WARNING+4;t++){
+                assertEquals(ACTIVE,door.step(CORE,UP));
+                assertEquals(ACTIVE,face.step(RAIN,UP));
+                assertEquals(t>=5 && t<=5+4*(n-1) && (t-5)%4==0?1:0,door.visualCue());
+                assertEquals(Math.max(0,Math.min(3,t-Hunt.WARNING)),face.visualCue());
+            }
+        }
+    }
     @Test void everyCompleteDistrictHasOneCoreAndFourTemporaryArms(){
         for(long seed:new long[]{Long.MIN_VALUE,0,-1,1,Long.MAX_VALUE}){
             for(int t:new int[]{0,HIGH-1,HIGH,PERIOD-1,PERIOD}){

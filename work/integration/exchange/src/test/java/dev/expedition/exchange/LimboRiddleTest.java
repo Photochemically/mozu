@@ -21,6 +21,20 @@ class LimboRiddleTest {
         for(int i=0;i<DWELL;i++)result=r.sample(look(lane,crouch));
         return result;
     }
+    @Test void trainDoesNotIndicateAnAnswerLaneAndTheBorrowerOnlyShowsTheQuestion(){
+        for(int seed=0;seed<6;seed++){
+            var train=start(Site.TRAIN,seed);
+            while(train.listening()){
+                for(int i=0;i<3;i++)assertEquals(i==train.lit()?LimboImages.TRAIN:LimboImages.LANE,
+                    LimboExcursion.laneRole(train,i));
+                train.sample(look(1,false));
+            }
+            for(int i=0;i<3;i++)assertEquals(LimboImages.LANE,LimboExcursion.laneRole(train,i));
+            var borrower=start(Site.BORROWER,seed);
+            for(int i=0;i<3;i++)assertEquals(i==2-borrower.target()?LimboImages.BORROWER:LimboImages.MIRROR,
+                LimboExcursion.laneRole(borrower,i));
+        }
+    }
     @Test void everyPerformanceCanBeSolvedFromDisplayedCluesAcrossAllPermutations(){
         for(var site:Site.values())for(int seed=0;seed<6;seed++){
             var r=start(site,seed);

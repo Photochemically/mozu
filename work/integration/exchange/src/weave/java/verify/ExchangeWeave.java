@@ -16,9 +16,36 @@ public final class ExchangeWeave extends P2Weave {
         transition.setAccessible(true);
         transition.invoke(null,MixinEnvironment.Phase.DEFAULT);
         var env=MixinEnvironment.getCurrentEnvironment();
-        env.setSide(MixinEnvironment.Side.SERVER);
+        boolean client=args.length==1;
+        env.setSide(client?MixinEnvironment.Side.CLIENT:MixinEnvironment.Side.SERVER);
         var tx=provider.getInternal(IMixinTransformerFactory.class).createTransformer();
         Mixins.addConfiguration("expedition_exchange.mixins.json");
+        String targetName="net.minecraft.client.renderer.entity.DisplayRenderer$TextDisplayRenderer";
+        var display=provider.getClassNode(targetName);
+        boolean changed=tx.transformClass(env,targetName,display);
+        if(client){
+            String expected=args[0].equals("Srg")?"m_276924_":"renderInner";
+            int calls=0,renders=0,cancels=0;
+            for(var method:display.methods){
+                if(!method.name.equals(expected) && !method.name.contains("exchange$figure"))continue;
+                new Analyzer<BasicValue>(new BasicVerifier()).analyze(display.name,method);
+                for(var op:method.instructions)if(op instanceof MethodInsnNode invoke){
+                    if(invoke.name.contains("exchange$figure")){
+                        if(!method.desc.startsWith("(Lnet/minecraft/world/entity/Display$TextDisplay;"))
+                            throw new AssertionError("Erased bridge intercepted");
+                        calls++;
+                    }
+                    if(invoke.owner.equals("dev/expedition/exchange/client/LimboRenderer") && invoke.name.equals("draw"))renders++;
+                    if(invoke.name.equals("cancel"))cancels++;
+                }
+            }
+            if(!changed || calls!=1 || renders!=1 || cancels!=1)
+                throw new AssertionError(expected+" hooks="+calls+" renderers="+renders+" cancels="+cancels);
+            System.out.println("WOVEN client "+expected+" concrete=1 erased=0");
+            return;
+        }
+        if(changed)throw new AssertionError("Client hook loaded for server");
+        System.out.println("WOVEN server: no client display hook");
         String sg="net.silentchaos512.gear.",craft=sg+"crafting.recipe.";
         String ap="dev.shadowsoffire.apotheosis.adventure.affix.",salvage=ap+"salvaging.";
         record Target(String owner,String method,String hook,int sites,String check) {}

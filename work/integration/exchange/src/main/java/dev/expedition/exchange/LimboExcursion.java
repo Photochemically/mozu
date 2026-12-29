@@ -145,6 +145,16 @@ final class LimboExcursion {
         }else p.sendSystemMessage(Component.literal(result==LimboRiddle.Result.LEFT?"离开了遗址。":"投影消退了。").append(action("查图","limbo map")));
         return false;
     }
+    static int laneRole(LimboRiddle r,int i){
+        boolean lit=i==r.lit();
+        return switch(r.stop.site()){
+            case PLATFORM -> lit?MOTH:LANE;
+            case TRAIN -> lit?TRAIN:LANE;
+            case BELFRY -> lit?HART:RELIC;
+            case STACKS -> r.deer(i)?HART:MOTH;
+            case BORROWER -> lit?BORROWER:MIRROR;
+        };
+    }
     private void render(ServerPlayer p,Input input){
         var r=show;
         var site=r.stop.site();
@@ -157,21 +167,16 @@ final class LimboExcursion {
         boolean rail=site==Site.TRAIN || site==Site.PLATFORM;
         double base=r.origin.y();
         for(int i=0;i<3;i++){
-            int glyph=switch(site){
-                case PLATFORM,TRAIN -> i==lit?MOTH:PILLAR;
-                case BELFRY -> i==lit?HART:RELIC;
-                case STACKS -> r.deer(i)?HART:MOTH;
-                case BORROWER -> i==lit?GUEST:MIRROR;
-            };
+            int glyph=laneRole(r,i);
             double lift=high?0.9:rail && i!=lit?-0.35:0.45;
-            place(p,i,glyph,glyph==RELIC?1:glyph==PILLAR?i:tick,r.x(i),base+lift,r.z(i));
+            place(p,i,glyph,glyph==BORROWER?i:0,r.x(i),base+lift,r.z(i));
         }
         // Frames hang above the lanes, leaving all three answers visible at eye height.
         for(int j=0;j<2;j++){
             double angle=r.angle(j*2)+(j==0?1:-1)*Math.toRadians(21);
             double height=high?3.8+0.25*Math.cos(tick*0.4):shelves?2.4:shadow?2.8:2.1;
-            int row=high?RELIC:shadow?ECHO:shelves?SEAL:SIGNS;
-            place(p,j+3,row,high?1:shadow?tick:j,r.origin.x()-6.5*Math.sin(angle),base+height,r.origin.z()+6.5*Math.cos(angle));
+            int row=high?RELIC:shadow?SHADOW:shelves?STAR:SIGNS;
+            place(p,j+3,row,0,r.origin.x()-6.5*Math.sin(angle),base+height,r.origin.z()+6.5*Math.cos(angle));
         }
         if(tick%2==0){
             for(int k=-2;k<=2;k++){

@@ -147,7 +147,7 @@ final class LimboWeather {
         if(hunt.age()==Hunt.WARNING+1)
             p.playNotifySound(SoundEvents.BOOK_PAGE_TURN,SoundSource.AMBIENT,0.65f,0.6f);
         double range=hunt.warning()?5.6-hunt.age()*0.055:4.28-(hunt.age()-Hunt.WARNING)*0.09;
-        LimboImages.show(p,k==Kind.KNOCK?LimboImages.KNOCK:LimboImages.MIRROR,hunt.age(),hunt.yaw,range,0.45);
+        LimboImages.showCue(p,k==Kind.KNOCK?LimboImages.KNOCK:LimboImages.MIRROR,hunt.age(),hunt.yaw,range,0.45,hunt.visualCue());
         p.displayClientMessage(Component.literal(k.creature+" · "+hunt.hint()+" · "+hunt.seconds()+" 秒")
             .withStyle(hunt.warning()?ChatFormatting.YELLOW:ChatFormatting.RED),true);
         return true;

@@ -347,7 +347,7 @@ final class LimboField {
         };
         var yaw=o.origin.yaw();
         if(o.kind==Kind.MOTH)yaw+=8*Math.sin(o.age()*0.25);
-        LimboImages.show(p,o.kind.ordinal(),o.age(),yaw,distance,o.kind==Kind.MOTH?1.1:0.35);
+        LimboImages.showCue(p,o.kind.ordinal(),o.age(),yaw,distance,o.kind==Kind.MOTH?1.1:0.35,0);
         p.displayClientMessage(Component.literal(o.kind.name+" · "+o.prompt()+" · "+o.left()+" 秒")
             .withStyle(o.left()<=4?ChatFormatting.GOLD:ChatFormatting.AQUA),true);
     }

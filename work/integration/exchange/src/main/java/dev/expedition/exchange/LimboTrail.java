@@ -137,7 +137,7 @@ final class LimboTrail {
             };
             double h=k==LimboSurvey.Kind.MOTH?1.35+.12*Math.sin(frame*.52):.38;
             if(k==LimboSurvey.Kind.HART && input.crouch())h-=.2;
-            LimboImages.place(p,i,k.ordinal(),frame+2*i,input.x()-Math.sin(angle)*d,input.y()+h,input.z()+Math.cos(angle)*d);
+            LimboImages.place(p,i,k.ordinal(),0,input.x()-Math.sin(angle)*d,input.y()+h,input.z()+Math.cos(angle)*d);
         }
     }
 }

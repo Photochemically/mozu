@@ -52,7 +52,7 @@ final class LimboScene {
                 double radius=7-t/16.0,angle=i*Math.PI/2+t*Math.PI/48;
                 dx=Math.cos(angle)*radius;dz=Math.sin(angle)*radius;
                 height=1.6+t/32.0;
-                if(seat.stars && i%2==0)glyph=LimboImages.SEAL;
+                if(seat.stars && i%2==0)glyph=LimboImages.STAR;
             }
             LimboImages.place(p,i+1,glyph,i,o.x()+dx,o.y()+height,o.z()+dz);
         }
@@ -72,7 +72,8 @@ final class LimboScene {
         boolean mirror=act!=null && result!=LimboDuel.Response.NONE && cue.round()==4 && !act.unlocked();
         arena(p,origin,cue,act,mirror);
         if(result==LimboDuel.Response.NONE){
-            LimboImages.show(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7);
+            int phase=cue==null?0:LimboActs.phase(cue.round()).ordinal();
+            LimboImages.showCue(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7,phase);
             return false;
         }
         var a=edge.anchor();
@@ -83,7 +84,7 @@ final class LimboScene {
             a.x()-Math.sin(angle)*range,a.y()+0.35,a.z()+Math.cos(angle)*range);
         if(mirror){
             double shadow=Math.toRadians(act.mirror(edge.yaw(),reverse));
-            LimboImages.place(p,4,LimboImages.MIRROR,frame,a.x()-3.7*Math.sin(shadow),a.y()+0.6,a.z()+3.7*Math.cos(shadow));
+            LimboImages.place(p,4,LimboImages.REFLECTION,0,a.x()-3.7*Math.sin(shadow),a.y()+0.6,a.z()+3.7*Math.cos(shadow));
         }
         if(edge.age()==1){
             p.playNotifySound(SoundEvents.IRON_DOOR_CLOSE,SoundSource.HOSTILE,0.65f,0.55f);

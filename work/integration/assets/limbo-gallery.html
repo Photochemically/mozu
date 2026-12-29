@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>边狱 · 模型与命名</title>
+<style>
+:root{color-scheme:dark;--ink:#e9e2d5;--gold:#dfbb85;--dim:#aea99e;--rule:#393834;--jade:#a1cfc3}
+*{box-sizing:border-box}body{margin:0;background:#141516;color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:26px 34px 65px}
+header,.line,footer,.tabs,.actions,.controls{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+a{color:var(--jade);text-decoration:none}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,"Songti SC","SimSun",serif;letter-spacing:.08em;font-weight:500}
+h1{font-size:28px}h2{font-size:26px}h3{font-size:15px;letter-spacing:.08em;color:var(--gold);margin-top:22px;padding-bottom:10px}
+small,p{color:var(--dim)}small{font-size:13px}.index{font:13px/1.5 Georgia,serif;letter-spacing:.16em;color:var(--gold)}
+button,input,select{font:inherit;color:inherit;border:1px solid #514e48;border-radius:4px;background:#242424;padding:6px 13px;min-height:36px}
+button{cursor:pointer}button:hover,button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#312b24}button:focus-visible,input:focus-visible{outline:2px solid var(--jade)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 327px;margin:24px 0 8px;border:1px solid var(--rule);background:#19191a}
+.stage{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:438px;background:radial-gradient(ellipse at 50% 48%,#374448 0,#22262a 45%,#101114 87%)}
+canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.stage:before,.stage:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.stage:before{height:70%;aspect-ratio:1;border:1px solid #dfbb8536;border-radius:50%;outline:1px dashed #dfbb852d;outline-offset:10px}
+.stage:after{bottom:4%;background:radial-gradient(ellipse,#0009,transparent 70%);width:57%;height:12%}
+#mark{position:absolute;top:15px;left:18px;pointer-events:none}
+aside{padding:27px 24px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:14px}
+aside p{min-height:76px}#roles{display:grid;grid-template-columns:1fr 1fr;gap:6px}#roles button{padding:6px 0;font-size:14px}
+.tabs{justify-content:flex-start;align-content:start;gap:5px}.tabs button,.controls button{font-size:13px;padding:3px 11px;min-height:30px}
+.controls{margin-bottom:32px}.controls input{padding:0;border:none;min-height:20px;accent-color:var(--gold);width:clamp(80px,15vw,220px)}
+.rule{border-top:1px solid var(--rule);padding:24px 0 6px}.caption{margin:8px 0}
+.row{border-top:1px solid #333;display:grid;grid-template-columns:42px 175px minmax(240px,1fr) 220px;align-items:center;gap:12px;padding:10px 4px}
+input[type=text]{width:100%;padding:7px 10px;background:#18191a}input.filled{border-color:var(--jade);color:var(--jade)}
+#activeName{margin-top:auto}#activeName input{margin-top:6px}#save{background:var(--gold);color:#221a15}#save:disabled{opacity:.5;cursor:auto}
+footer{position:sticky;bottom:0;background:#17191aeF;border-top:1px solid var(--rule);padding:12px 4px}#status{color:var(--jade)}
+@media(max-width:850px){main{padding:16px}.layout{grid-template-columns:1fr}.stage{min-height:340px}aside{padding:16px;border:none}aside p{min-height:0}#roles{grid-template-columns:repeat(4,1fr)}.row{grid-template-columns:35px 1fr minmax(100px,38%);gap:6px}.row p{grid-row:2;grid-column:2/-1}.row input{grid-column:3;grid-row:1}.controls{justify-content:flex-start}h1{font-size:23px}}
+</style>
+<main>
+<header><h1>边狱 · 模型与命名</h1><a href="#list">全部暂名 ↓</a></header>
+<div class="layout">
+<div class="stage"><canvas aria-label="拖动旋转模型"></canvas><span id="mark" class="index"></span></div>
+<aside>
+<nav id="roles" aria-label="选角色"></nav>
+<h2 id="current"></h2><p id="intro"></p>
+<div class="tabs" id="variants"></div>
+<label id="activeName">新名字<input type="text" autocomplete="off" placeholder="留空保留暂名"></label>
+</aside></div>
+<div class="controls"><div class="actions"><button id="pause">暂停动作</button><button id="reset">正面</button><input type="range" aria-label="水平转角" min="-180" max="180" value="-20"></div><small>拖动旋转 · 直接读取模型几何，光照与游戏内有差异</small></div>
+<div id="list" class="line rule"><h2>命名清单</h2><small id="count"></small></div>
+<p class="caption">填写想改的条目，导出后把文字发回来即可。内容只在当前页，关闭前请先保存。</p>
+<section id="rows"></section>
+<footer><span id="status" role="status"></span><div class="actions"><button id="save">导出已填名称</button><a href="#">回到模型 ↑</a></div></footer>
+</main>
+<script id="payload" type="application/json">/* DATA */</script>
+<script>
+'use strict';
+/* GEOMETRY */
+const {names,views,poses}=JSON.parse(document.querySelector('#payload').textContent);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),slider=$('[type=range]'),active=$('#activeName input');
+let id,view,frame=0,last=0,drag=null,yaw=-20,pitch=.12,depth,image,dirty=true;
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function make(tag,parent,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+function button(parent,name,key,run){const el=make('button',parent,name);el.dataset.key=key;el.onclick=run}
+const inputs=new Map();
+const changes=()=>names.filter(n=>inputs.get(n.id).value.trim()).map(n=>n.id+' '+n.name+' → '+inputs.get(n.id).value.trim());
+function refresh(){
+  const n=changes().length;
+  $('#status').textContent='已填写 '+n+' / '+names.length+' 项';$('#save').disabled=!n;
+  for(const el of inputs.values())el.classList.toggle('filled',!!el.value.trim());
+  active.value=inputs.get(id).value;
+}
+let section='';
+for(const n of names){
+  if(section!==n.section){section=n.section;make('h3',$('#rows'),section)}
+  const row=make('div',$('#rows'),'');row.className='row';
+  make('span',row,n.id).className='index';const label=make('label',row,n.name);label.htmlFor=n.id;
+  make('p',row,n.note);const el=make('input',row,'');el.type='text';el.id=n.id;el.placeholder='新名字';el.autocomplete='off';
+  inputs.set(n.id,el);el.oninput=refresh;
+  if(views[n.id])button($('#roles'),n.name,n.id,()=>select(n.id));
+}
+active.oninput=()=>{inputs.get(id).value=active.value;refresh()};
+function pose(key){
+  view=key;frame=0;dirty=true;
+  for(const b of $$('#variants button'))b.setAttribute('aria-pressed',String(b.dataset.key===view));
+}
+function select(code){
+  id=code;const n=names.find(n=>n.id===id);
+  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.30   /   '+id;
+  for(const b of $$('#roles button'))b.setAttribute('aria-pressed',String(b.dataset.key===code));
+  $('#variants').replaceChildren();
+  for(const [label,key] of Object.entries(views[id]))button($('#variants'),label,key,()=>pose(key));
+  pose(Object.values(views[id])[0]);refresh();
+}
+$('#count').textContent=names.length+' 项 · 只改希望替换的名字';
+$('#save').onclick=()=>{
+  const text=changes().join('\r\n');if(!text)return;
+  const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='边狱命名.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+function updatePlay(){$('#pause').textContent=running?'暂停动作':'播放动作'}
+$('#pause').onclick=()=>{running=!running;updatePlay()};
+slider.oninput=()=>{yaw=Number(slider.value);dirty=true};
+$('#reset').onclick=()=>{slider.value=yaw=0;pitch=0;dirty=true};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  yaw=drag[2]+(e.clientX-drag[0])*.55;pitch=Math.max(-1.3,Math.min(1.3,drag[3]+(e.clientY-drag[1])*.008));
+  slider.value=((yaw+180)%360+360)%360-180;dirty=true;
+};
+canvas.onlostpointercapture=()=>{drag=null};
+function resize(){
+  const scale=Math.min(1.5,devicePixelRatio,980/Math.max(1,canvas.clientWidth));
+  canvas.width=Math.max(1,Math.round(canvas.clientWidth*scale));canvas.height=Math.max(1,Math.round(canvas.clientHeight*scale));
+  image=ctx.createImageData(canvas.width,canvas.height);depth=new Float32Array(canvas.width*canvas.height);dirty=true;
+}
+function loop(now){
+  const length=view.startsWith('MOTH')?25:1000/15;
+  if(running&&now-last>=length){frame=(frame+1)%32;last=now-(now-last)%length;dirty=true}
+  if(dirty){
+    const h=id==='A1'?5:id==='A2'?18:15;
+    const zoom=id==='A7'?54:id==='A1'||id==='A2'?46:41;
+    paint(image.data,depth,canvas.width,canvas.height,poses[view][frame],yaw*Math.PI/180,pitch,h,zoom);
+    ctx.putImageData(image,0,0);dirty=false;
+  }
+  requestAnimationFrame(loop);
+}
+select('A1');resize();updatePlay();window.addEventListener('resize',resize);requestAnimationFrame(loop);
+</script>
+</html>

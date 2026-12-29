@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dev.expedition'
-version = '0.29.0'
+version = '0.30.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }
 repositories { mavenCentral() }
@@ -67,3 +67,27 @@ tasks.register('verifyPartSwaps', JavaExec) {
     classpath=files(sourceSets.weave.output,tasks.named('jar').flatMap { it.archiveFile },jars,configurations.testRuntimeClasspath)
     doFirst { verifyInputs(sources,6) }
 }
+
+// Use fresh Mixin environments. The development jar and the shipped SRG jar have different method names.
+['Dev','Srg'].each { flavor ->
+    tasks.register('verifyLimbo'+flavor, JavaExec) {
+        dependsOn 'weaveClasses','reobfJar'
+        mainClass='verify.ExchangeWeave'
+        javaLauncher=javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+        args flavor
+        def production=new File(gradle.gradleUserHomeDir,
+            'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar')
+        def renderer=flavor=='Srg'?files(production):files()
+        classpath=files(sourceSets.weave.output,tasks.named('jar').flatMap { it.archiveFile },renderer,
+            (nativeApis+gearApis).collect(original),configurations.testRuntimeClasspath)
+        doFirst { if(flavor=='Srg' && !production.isFile())throw new GradleException('Missing production Forge renderer') }
+    }
+}
+tasks.register('exportLimbo', JavaExec) {
+    dependsOn 'testClasses'
+    mainClass='dev.expedition.exchange.client.LimboGallery'
+    javaLauncher=javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    classpath=sourceSets.test.runtimeClasspath
+    args layout.buildDirectory.file('limbo-poses.json').get().asFile.absolutePath
+}
+tasks.register('verifyLimbo') { dependsOn 'verifyLimboDev','verifyLimboSrg','verifyPartSwaps' }

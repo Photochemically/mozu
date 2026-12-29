@@ -90,6 +90,11 @@ final class LimboTide {
         int answers(){return answers;}
         boolean beat(){return age>=5 && age<=5+4*(knocks-1) && (age-5)%4==0;}
         boolean warning(){return age<=WARNING;}
+        // A single visible strike per audible knock. Never reveal the count in advance.
+        int visualCue(){
+            if(site.kind==Kind.KNOCK)return beat()?1:0;
+            return warning()?0:Math.min(3,age-WARNING);
+        }
         String hint(){
             if(warning())return site.kind==Kind.KNOCK?"听敲门 "+Math.min(knocks,Math.max(0,(age-1)/4))+" 次，稍后按次数潜行":"等它摘面，再低头避开";
             if(site.kind==Kind.KNOCK)return "按下再松开潜行 "+answers+"/"+knocks+" · 不要多按";
