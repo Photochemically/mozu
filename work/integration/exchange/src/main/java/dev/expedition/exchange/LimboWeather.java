@@ -16,6 +16,8 @@ final class LimboWeather {
     private Region previous;
     private Hunt hunt;
     private boolean high;
+    private long warnedCycle=Long.MIN_VALUE;
+    private Region warnedRegion;
     LimboWeather(long now){ready=now+GRACE;}
     boolean busy(){return hunt!=null;}
     void rest(long now){hunt=null;ready=Math.max(ready,now+GRACE);}
@@ -29,6 +31,10 @@ final class LimboWeather {
         return LimboField.hazards()?read(Exchange.ledger(p)):0;
     }
     static void info(ServerPlayer p,boolean inside,long now,LimboWeather visit){
+        relics(p);
+        if(inside)forecast(p,now,visit);
+    }
+    static void relics(ServerPlayer p){
         var relics=Component.literal("潮汐遗物 · ");
         int mask=marks(p);
         if(mask<0)relics.append("记录异常，暂停加成。");
@@ -37,13 +43,18 @@ final class LimboWeather {
             if(k.earned(mask))relics.append(LimboImages.icon(LimboImages.SIGNS,k.ordinal()+2));
         }
         p.sendSystemMessage(relics.append(" · 铁砧维护效率，主手持防具用 /mozu service 核对。"));
-        if(!inside)return;
+    }
+    static void forecast(ServerPlayer p,long now,LimboWeather visit){
         var area=at(p,now);
         var r=area.region();
         String state=area.dangerous()?"危险 · "+r.kind().weather:"静区";
         p.sendSystemMessage(Component.literal(state+" · "+((area.ticksToChange()+19)/20)
             +(area.surge()?" 秒后退潮":" 秒后涨潮")+"。核心 "+r.location()+"，另一处 "
             +other(r,p.getBlockX(),p.getBlockZ()).location()+"。仅供辨向，请绕开悬崖。"));
+        if(LimboField.shore()){
+            var exit=LimboShore.exit(area,p.getBlockX(),p.getBlockZ());
+            if(exit!=null)p.sendSystemMessage(Component.literal("潮界 · "+exit.hint()+"。只测平面距离，先看脚下。"));
+        }
         if(p.level().getDifficulty()==Difficulty.PEACEFUL)
             p.sendSystemMessage(Component.literal("和平难度只显示潮汐，不触发猎杀。"));
         else {
@@ -71,12 +82,28 @@ final class LimboWeather {
             if(previous!=null)p.displayClientMessage(Component.literal("雾退了，已离开险区。"),true);
             previous=null;
         }
+        if(hunt==null && LimboField.shore() && LimboShore.warning(area)){
+            long cycle=Math.floorDiv(now,PERIOD);
+            int seconds=(area.ticksToChange()+19)/20;
+            if(cycle!=warnedCycle || !site.equals(warnedRegion) || seconds<=3){
+                warnedCycle=cycle;warnedRegion=site;
+                var exit=LimboShore.exit(area,p.getBlockX(),p.getBlockZ());
+                var animal=site.kind()==Kind.KNOCK?LimboSurvey.Kind.HART:LimboSurvey.Kind.MOTH;
+                String signal=animal==LimboSurvey.Kind.HART?"藏铃鹿避潮":"灯蛾避雨";
+                p.displayClientMessage(Component.empty().append(LimboImages.icon(animal.ordinal(),0))
+                    .append(" "+signal+" · "+seconds+" 秒后涨潮 · 潮界在"+exit.hint()+"，当心脚下")
+                    .withStyle(ChatFormatting.YELLOW),true);
+            }
+        }
         if(hunt==null){
             if(!hostile || !area.dangerous() || now<ready || !s.standing())return false;
+            // Clear both actors if a retreating player stepped straight into the core.
+            LimboImages.hide(p.getUUID());
             hunt=new Hunt(site,s.yaw(),1+p.getRandom().nextInt(3));
+            var exit=LimboField.shore()?LimboShore.exit(area,p.getBlockX(),p.getBlockZ()):null;
             p.sendSystemMessage(Component.literal(site.kind().weather+" · "+site.kind().creature+
                 (site.kind()==Kind.KNOCK?"在叩门。等敲完再用潜行回应。":"在借你的脸。等它摘面再低头。")+
-                "离开险区可避开。").withStyle(ChatFormatting.RED));
+                (exit==null?"离开险区可避开。":"潮界在"+exit.hint()+"，留意地形。")).withStyle(ChatFormatting.RED));
         }
         var result=hostile?hunt.step(area,s):Result.ESCAPED;
         var k=hunt.site.kind();

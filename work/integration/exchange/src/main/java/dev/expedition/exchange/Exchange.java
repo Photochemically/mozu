@@ -252,6 +252,7 @@ public final class Exchange {
         if(SilentParts.active())links.append(action("部件专长","gear parts"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
         if(ForgeGuide.available(player))links.append(action("以太备料","forge"));
+        if(LimboField.shore())links.append(action("边狱","limbo"));
         player.sendSystemMessage(links);
         return 1;
     }

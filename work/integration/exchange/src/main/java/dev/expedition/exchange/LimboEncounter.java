@@ -29,14 +29,15 @@ final class LimboEncounter {
             return dx*dx+dy*dy+dz*dz<=radius*radius;
         }
     }
-    enum Result { WAIT, TELL, HOLD, PASSED, MISSED, LOST, WON, OUT }
+    enum Result { WAIT, TELL, HOLD, PASSED, MISSED, LOST, WON, OUT, ASSISTED, DISMISSED }
     record Cue(int round, Rule rule, boolean echo, int remaining, boolean holding) {}
     private static final class Seat {
         final Pose origin;
+        final boolean helper;
         Pose anchor;
         int correct, mistakes, helpedPage;
         boolean lantern, grace;
-        Seat(Pose origin){ this.origin=origin; }
+        Seat(Pose origin,boolean helper){ this.origin=origin;this.helper=helper; }
     }
     private final Map<UUID,Seat> seats=new HashMap<>();
     private final List<Rule> rules;
@@ -53,7 +54,23 @@ final class LimboEncounter {
         rules=List.copyOf(order);
     }
     boolean join(UUID id,Pose origin){
-        return elapsed<LOBBY && seats.size()<CAP && origin.grounded() && seats.putIfAbsent(id,new Seat(origin))==null;
+        return elapsed<LOBBY && seats.size()<CAP && origin.grounded() && seats.putIfAbsent(id,new Seat(origin,false))==null;
+    }
+    boolean helper(UUID id){var s=seats.get(id);return s!=null && s.helper;}
+    boolean acceptingHelp(){
+        if(reverse || elapsed>=LOBBY || seats.isEmpty() || seats.size()>=CAP)return false;
+        int helpers=0;
+        for(var seat:seats.values())if(seat.helper)helpers++;
+        return helpers<3 && helpers<seats.size();
+    }
+    boolean assist(UUID id,Pose origin,LimboRecord.State state){
+        if(state!=LimboRecord.State.WON && state!=LimboRecord.State.CLAIMED)return false;
+        return acceptingHelp() && origin.grounded() && seats.putIfAbsent(id,new Seat(origin,true))==null;
+    }
+    boolean onlyHelpers(){
+        if(seats.isEmpty())return false;
+        for(var seat:seats.values())if(!seat.helper)return false;
+        return true;
     }
     void attune(UUID id,int flags) {
         var seat=seats.get(id);
@@ -113,8 +130,12 @@ final class LimboEncounter {
             if(!pass)seat.mistakes++;
             boolean end=cue.round()==ROUNDS;
             Result result=seat.mistakes>=(reverse?1:2) ? Result.LOST : end ? Result.WON : pass ? Result.PASSED : Result.MISSED;
-            results.put(id,result);
+            results.put(id,seat.helper && result==Result.WON?Result.ASSISTED:result);
             if(end || result==Result.LOST)it.remove();
+        }
+        if(onlyHelpers()){
+            for(var id:seats.keySet())results.put(id,Result.DISMISSED);
+            seats.clear();
         }
         if(passed>0)broken++;
         if(passed>=2 && !cue.echo())clues.add(cue.rule());

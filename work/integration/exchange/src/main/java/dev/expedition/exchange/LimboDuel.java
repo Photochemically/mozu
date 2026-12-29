@@ -28,10 +28,24 @@ final class LimboDuel {
             parried=true;
         armed=false;
     }
+    static float turn(int page,boolean reverse){
+        if(page!=4 && page!=6)return 0f;
+        float angle=page==4?-65f:65f;
+        return reverse?-angle:angle;
+    }
+    String bearing(float facing){
+        double delta=Math.toRadians(yaw-facing);
+        if(Math.cos(delta)>=0.7)return "正前";
+        return Math.sin(delta)>0?"向右转":"向左转";
+    }
+    boolean ready(){return parried;}
     Response step(Cue cue,Pose p,float currentYaw,boolean swinging,boolean blocking){
+        return step(cue,p,currentYaw,swinging,blocking,0);
+    }
+    Response step(Cue cue,Pose p,float currentYaw,boolean swinging,boolean blocking,float offset){
         if(!attacks(cue)){anchor=null;return Response.NONE;}
         if(cue.remaining()==TELL){
-            anchor=p;page=cue.round();yaw=currentYaw;age=0;
+            anchor=p;page=cue.round();yaw=currentYaw+offset;age=0;
             armed=!swinging;parried=false;
         }
         if(!live() || page!=cue.round())return Response.NONE;

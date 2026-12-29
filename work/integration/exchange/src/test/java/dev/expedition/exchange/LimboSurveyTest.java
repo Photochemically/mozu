@@ -119,6 +119,10 @@ class LimboSurveyTest {
     @Test void oldDataKeepsOldEventButUnknownProfilesAndFreePrizesAreRejected()throws Exception{
         var data=CatalogTest.read("limbo_trial","limbo");
         assertTrue(LimboRecord.enabled(data));
+        data.addProperty("shore","unknown");
+        assertThrows(IllegalArgumentException.class,()->LimboRecord.enabled(data));
+        data.remove("shore");assertThrows(IllegalArgumentException.class,()->LimboRecord.enabled(data));
+        data.addProperty("schema",3);assertTrue(LimboRecord.enabled(data));
         data.addProperty("ecology","new");
         assertThrows(IllegalArgumentException.class,()->LimboRecord.enabled(data));
         data.addProperty("ecology","folio");data.addProperty("hazards","wrong");

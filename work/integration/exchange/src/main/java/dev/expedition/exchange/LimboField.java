@@ -27,11 +27,12 @@ import static dev.expedition.exchange.LimboSurvey.*;
 final class LimboField {
     static final ResourceKey<Level> DIM=ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse("dimdoors:limbo"));
     private static final Map<UUID,Visit> visits=new HashMap<>();
-    private static boolean enabled,hazards;
+    private static boolean enabled,hazards,shore;
     private static final class Visit {
         final BlockPos entry;
         final LimboWeather weather;
         final Reading reading=new Reading();
+        final LimboTrail trail=new LimboTrail();
         Cell seen;
         long next;
         int glimpse,approach;
@@ -40,23 +41,24 @@ final class LimboField {
         Visit(ServerPlayer p){entry=p.blockPosition();next=now(p)+60;weather=new LimboWeather(now(p));}
     }
     static void configure(int profile){
-        if(profile<2 || hazards!=(profile==3)){
+        if(profile<2 || hazards!=(profile>=3) || shore!=(profile==4)){
             for(var id:visits.keySet())LimboImages.forget(id);
             visits.clear();
         }
-        enabled=profile>=2;hazards=profile==3;
+        enabled=profile>=2;hazards=profile>=3;shore=profile==4;
     }
+    static boolean shore(){return shore;}
     static boolean hazards(){return hazards;}
     static boolean active(){return enabled;}
     static int marks(ServerPlayer p){return enabled?read(Exchange.ledger(p)):0;}
     static boolean occupied(ServerPlayer p){
         var visit=visits.get(p.getUUID());
-        return visit!=null && (visit.focus!=null || visit.weather.busy());
+        return visit!=null && (visit.focus!=null || visit.trail.busy() || visit.weather.busy());
     }
     static void entered(ServerPlayer p){
         if(enabled && p.level().dimension().equals(DIM)){
             visits.put(p.getUUID(),new Visit(p));
-            if(LimboTrial.eligible(p))p.sendSystemMessage(Component.literal("边狱有三种异象。副手持普通书潜行两秒即可观察。")
+            if(LimboTrial.eligible(p))p.sendSystemMessage(Component.literal("边狱三异 · 副手持普通书，潜行两秒观察。")
                 .append(action("翻阅失页录","limbo")));
             if(hazards && LimboTrial.eligible(p))p.sendSystemMessage(Component.literal("静潮与灰雨中会被追猎。前 30 秒免追猎，撤离险区可避开。"));
         }
@@ -74,7 +76,7 @@ final class LimboField {
     }
     static void pause(ServerPlayer p){
         var v=visits.get(p.getUUID());
-        if(v!=null){v.focus=null;v.glimpse=0;v.next=now(p)+400;}
+        if(v!=null){v.focus=null;v.trail.stop();v.glimpse=0;v.next=now(p)+400;}
         LimboImages.hide(p.getUUID());
     }
     private static long now(ServerPlayer p){return p.server.overworld().getGameTime();}
@@ -97,6 +99,28 @@ final class LimboField {
             p.sendSystemMessage(Component.literal("失页录上多了一枚金印。逆读完成，原有领奖次数不变。").withStyle(ChatFormatting.GOLD));
         }
     }
+    static int echo(ServerPlayer p){
+        if(!shore || !p.level().dimension().equals(DIM) || !LimboTrial.eligible(p) || !sample(p).standing())
+            return fail(p,"请在启用退潮合影的边狱以生存模式站稳。");
+        if(LimboTrial.member(p) || occupied(p))return fail(p,"请先完成当前事件。");
+        var v=visits.computeIfAbsent(p.getUUID(),id->new Visit(p));
+        int result=v.trail.begin(p,now(p),sample(p));
+        if(result==1){v.glimpse=0;v.next=now(p)+400;}
+        return result;
+    }
+    static int route(ServerPlayer p){
+        if(!shore || !p.level().dimension().equals(DIM))return fail(p,"请到边狱查看潮痕。");
+        var visit=visits.get(p.getUUID());
+        LimboWeather.forecast(p,now(p),visit==null?null:visit.weather);
+        LimboTrail.guide(p,now(p));
+        return 1;
+    }
+    static int relics(ServerPlayer p){
+        if(!shore)return fail(p,"合影未启用。");
+        LimboWeather.relics(p);
+        LimboTrail.relics(p);
+        return 1;
+    }
     static void info(ServerPlayer p){
         if(!enabled)return;
         int mask=marks(p);
@@ -113,7 +137,16 @@ final class LimboField {
         }
         if((mask&SEAL)!=0)line.append(" ").append(LimboImages.icon(LimboImages.RELIC,3));
         p.sendSystemMessage(line);
-        if(hazards){
+        if(shore){
+            int echoes=LimboShore.read(Exchange.ledger(p));
+            var shortcuts=Component.literal(echoes<0?"合影记录异常":"合影 "+Integer.bitCount(echoes)+"/3").append(action("遗物","limbo relics")).append(action("校对者","limbo rules"));
+            if(p.level().dimension().equals(DIM)){
+                shortcuts.append(action("潮汐","limbo shore"));
+                if(!occupied(p) && LimboShore.available(LimboWeather.at(p,now(p)),p.getBlockX(),p.getBlockZ())!=null)
+                    shortcuts.append(action("合影","limbo echo"));
+            }
+            p.sendSystemMessage(shortcuts);
+        }else if(hazards){
             var v=visits.get(p.getUUID());
             LimboWeather.info(p,p.level().dimension().equals(DIM),now(p),v==null?null:v.weather);
         }
@@ -145,6 +178,7 @@ final class LimboField {
         var kind=cell(p).kind(p.serverLevel().getSeed());
         if(kind==Kind.MOTH && !sample(p).light())return fail(p,"先在主手举起火把或提灯，观察不会消耗它。");
         Visit v=visits.computeIfAbsent(p.getUUID(),id->new Visit(p));
+        v.trail.stop();LimboImages.hide(p.getUUID());
         v.focus=new Observation(kind,sample(p));v.glimpse=0;v.seen=cell(p);
         p.sendSystemMessage(Component.literal(kind.name+" · 15 秒内在原地应对，别离开起点 6 格。"+v.focus.prompt())
             .append(action("取消","limbo leave")));
@@ -169,16 +203,34 @@ final class LimboField {
                 continue;
             }
             var v=visits.computeIfAbsent(p.getUUID(),id->new Visit(p));
-            if(hazards && v.focus==null && v.weather.tick(p,now(p),sample(p))){
-                v.reading.ready(false);v.glimpse=0;v.next=now(p)+400;continue;
+            long time=now(p);
+            var input=sample(p);
+            boolean reading=p.getOffhandItem().is(Items.BOOK) && input.standing() && input.crouch();
+            boolean started=v.reading.ready(reading);
+            if(v.trail.busy()){
+                if(reading)v.reading.consume();
+                if(v.trail.observe(p,time,input))continue;
+                v.next=time+400;
+                // Leaving for the core never suppresses a due hunt.
+                if(hazards)v.weather.tick(p,time,input);
+                continue;
             }
-            boolean reading=p.getOffhandItem().is(Items.BOOK) && p.onGround() && p.isShiftKeyDown()
-                && p.containerMenu==p.inventoryMenu && !p.isSleeping();
-            if(v.reading.ready(reading) && v.focus==null && !cell(p).kind(level.getSeed()).found(marks(p))){
-                begin(p);continue;
+            if(hazards && v.focus==null && v.weather.tick(p,time,input)){
+                v.reading.ready(false);v.glimpse=0;v.trail.stop();v.next=time+400;continue;
             }
-            if(v.focus!=null)observe(p,v);
-            else if(v.glimpse>0 || now(p)>=v.next)glimpse(p,v);
+            if(started && v.focus==null){
+                if(!cell(p).kind(level.getSeed()).found(marks(p))){begin(p);continue;}
+                if(shore && LimboShore.available(LimboWeather.at(p,time),p.getBlockX(),p.getBlockZ())!=null){
+                    echo(p);continue;
+                }
+            }
+            if(v.focus!=null){observe(p,v);continue;}
+            if(shore){
+                var zone=LimboWeather.at(p,time);
+                if(LimboShore.warning(zone))v.glimpse=0;
+                if(v.glimpse==0 && v.trail.glimpse(p,time,input,zone))continue;
+            }
+            if(v.glimpse>0 || time>=v.next)glimpse(p,v);
         }
     }
     private static void glimpse(ServerPlayer p,Visit v){
@@ -262,7 +314,16 @@ final class LimboField {
             .append("\n\n初读三页，原序复写。\n\n集齐遗物并获胜后，可再试逆读。带走书本的人带不走记忆。\n\n")
             .append(Component.literal("查看我的记录").withStyle(s->s.withColor(ChatFormatting.DARK_AQUA)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu limbo"))));
-        pages.add(StringTag.valueOf(Component.Serializer.toJson(last)));tag.put("pages",pages);
+        pages.add(StringTag.valueOf(Component.Serializer.toJson(last)));
+        if(shore){
+            var water=Component.literal("潮水退去以后\n\n核心仍危险。退潮首分钟，沿核心外的十字浅滩找两道身影。副手持普通书，站稳观察。\n\n")
+                .append(action("查潮汐","limbo shore")).append("\n").append(action("观察合影","limbo echo"));
+            var gifts=Component.literal("潮痕三则\n\n北 · 灯下铃，记得带灯。\n东 · 鹿后客，别走动。\n西 · 客还灯，回头时举灯。\n\n合影可与遗物、防具配合。\n")
+                .append(action("我的遗物","limbo relics"));
+            pages.add(StringTag.valueOf(Component.Serializer.toJson(water)));
+            pages.add(StringTag.valueOf(Component.Serializer.toJson(gifts)));
+        }
+        tag.put("pages",pages);
         return Exchange.deliver(p,BOOK,"gear",key->complete(marks(p)),volume);
     }
     private LimboField(){}

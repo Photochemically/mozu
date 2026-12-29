@@ -36,7 +36,7 @@ public final class LimboTrial {
     private final LimboEncounter fight;
     private int frame;
     private final LimboScene scene=new LimboScene();
-    private boolean pressure=LimboField.hazards();
+    private boolean pressure=LimboField.hazards(),linked=LimboField.shore();
     private LimboTrial(boolean reverse){fight=new LimboEncounter(new Random(),reverse);}
     private final Map<UUID,Long> receipts=new HashMap<>();
     private final ServerBossEvent bar=new ServerBossEvent(Component.literal("边狱 · 校对者"),
@@ -52,6 +52,7 @@ public final class LimboTrial {
         enabled=ready;
         LimboField.configure(ready?data.getAsJsonObject().get("schema").getAsInt():0);
         // A data reload cannot turn a pre-existing paid session into a damage trial.
+        if(active!=null && !LimboField.shore())active.linked=false;
         if(active!=null && !LimboField.hazards()){
             active.pressure=false;
             for(var id:active.fight.players()){active.scene.remove(id);LimboImages.hide(id);}
@@ -72,6 +73,11 @@ public final class LimboTrial {
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         return literal("limbo").executes(c->info(c.getSource().getPlayerOrException()))
             .then(literal("join").then(literal("confirm").executes(c->join(c.getSource().getPlayerOrException()))))
+            .then(literal("assist").executes(c->assist(c.getSource().getPlayerOrException())))
+            .then(literal("rules").executes(c->info(c.getSource().getPlayerOrException(),true)))
+            .then(literal("shore").executes(c->LimboField.route(c.getSource().getPlayerOrException())))
+            .then(literal("echo").executes(c->LimboField.echo(c.getSource().getPlayerOrException())))
+            .then(literal("relics").executes(c->LimboField.relics(c.getSource().getPlayerOrException())))
             .then(literal("survey").executes(c->LimboField.begin(c.getSource().getPlayerOrException())))
             .then(literal("book").executes(c->LimboField.book(c.getSource().getPlayerOrException())))
             .then(literal("reverse").executes(c->reverse(c.getSource().getPlayerOrException())))
@@ -96,18 +102,34 @@ public final class LimboTrial {
             p.getDeltaMovement().horizontalDistanceSqr()>0.0025);
     }
     private static void say(ServerPlayer p,String s){ p.sendSystemMessage(Component.literal(s)); }
-    private static int info(ServerPlayer p){
+    private static int info(ServerPlayer p){return info(p,false);}
+    private static int info(ServerPlayer p,boolean rules){
         if(!enabled)return fail(p,"边狱挑战未启用。");
         if(member(p)){
+            if(active.fight.helper(p.getUUID())){
+                p.sendSystemMessage(Component.literal("陪读 · 可合注和反击，留在原地 8 格内。本次无另奖。")
+                    .append(action("结束陪读","limbo leave")));
+                return 1;
+            }
             p.sendSystemMessage(Component.literal(active.fight.reverse?"逆读 · 站稳，按 3、2、1 复写，不可失误。":"留在起点 8 格内，脚不离地。后半场按前三页顺序重演。")
                 .append(action(active.fight.reverse?"结束逆读":"放弃，不退还","limbo leave")));
             return 1;
         }
-        LimboField.info(p);
-        if(LimboField.hazards())say(p,"偶数页开始时红眼落笔，正对挥主手、举盾或移开两格。命中可能受伤，不算错页。");
+        if(!rules)LimboField.info(p);
+        boolean compact=LimboField.shore() && !rules;
+        if(compact && status(p)==State.OPEN){
+            if(active!=null && !active.fight.reverse && active.fight.lobby()>0 && limbo(p))
+                p.sendSystemMessage(Component.literal("初读招募还剩 "+((active.fight.lobby()+3)/4)+" 秒").append(action("查看报名费用","limbo rules")));
+            return 1;
+        }
+        if(limbo(p) && active!=null && active.linked && active.fight.acceptingHelp()
+                && (status(p)==State.WON || status(p)==State.CLAIMED))
+            p.sendSystemMessage(Component.literal("初读招募中 · 免费助阵，不另发奖。").append(action("陪读","limbo assist")));
+        if(!compact && LimboField.shore())say(p,"第 2 页正面，第 4 页左侧，第 6 页右侧，逆读左右对换。反击可替一人挡下本次落笔。");
+        if(!compact && LimboField.hazards())say(p,"偶数页开始时红眼落笔，正对挥主手、举盾或移开两格。命中可能受伤，不算错页。");
         if((status(p)==State.WON || status(p)==State.CLAIMED) && LimboSurvey.complete(LimboField.marks(p))){
             var challenge=Component.literal("逆读 · 倒序复写，全对留金印。不收费，不重复发材料。");
-            if(limbo(p))challenge.append(action("挑战逆读","limbo reverse"));
+            if(limbo(p) && (active==null || active.fight.reverse && active.fight.lobby()>0))challenge.append(action("挑战逆读","limbo reverse"));
             p.sendSystemMessage(challenge);
         }
         switch(status(p)){
@@ -128,8 +150,16 @@ public final class LimboTrial {
         return 1;
     }
     private static ItemStack ticket(){ return Exchange.stack(new Catalog.Bundle(TICKET,1)); }
+    private static int assist(ServerPlayer p){
+        if(!enabled || !LimboField.shore() || active==null || !active.linked || !limbo(p) || !eligible(p)
+                || p.isSleeping() || p.containerMenu!=p.inventoryMenu || LimboField.occupied(p) || member(p)
+                || !active.fight.assist(p.getUUID(),pose(p),status(p)))
+            return fail(p,"陪读需已完成初读。请在有人报名后的 12 秒内站稳加入，最多 3 名陪读。");
+        register(p,active);
+        return info(p);
+    }
     private static int reverse(ServerPlayer p){
-        if(!enabled || !limbo(p) || !eligible(p) || !p.onGround() || p.containerMenu!=p.inventoryMenu
+        if(!enabled || !limbo(p) || !eligible(p) || p.isSleeping() || !p.onGround() || p.containerMenu!=p.inventoryMenu
                 || !(status(p)==State.WON || status(p)==State.CLAIMED)
                 || !LimboSurvey.complete(LimboField.marks(p)))
             return fail(p,"请先收录三异并赢得初读，再以生存模式在边狱站稳。");
@@ -147,7 +177,7 @@ public final class LimboTrial {
         current.bar.addPlayer(p);
     }
     private static int join(ServerPlayer p){
-        if(!enabled || !limbo(p) || !eligible(p) || !p.onGround() || p.containerMenu!=p.inventoryMenu)
+        if(!enabled || !limbo(p) || !eligible(p) || p.isSleeping() || !p.onGround() || p.containerMenu!=p.inventoryMenu)
             return fail(p,"请在边狱以生存模式站稳并关闭容器。");
         if(status(p)!=State.OPEN || member(p))return info(p);
         if(LimboField.occupied(p) || active!=null && active.fight.reverse)
@@ -182,7 +212,13 @@ public final class LimboTrial {
         active.scene.remove(p.getUUID());
         active.receipts.remove(p.getUUID());
         active.bar.removePlayer(p);
-        if(active.fight.empty())clear();
+        if(active.fight.onlyHelpers()){
+            for(var other:java.util.List.copyOf(active.bar.getPlayers())){
+                LimboField.afterFight(other);
+                say(other,"挑战者已离场，陪读结束。");
+            }
+            clear();
+        }else if(active.fight.empty())clear();
         say(p,"已退出校对，本次挑战结束。");
         return 1;
     }
@@ -212,7 +248,7 @@ public final class LimboTrial {
         var samples=new HashMap<UUID,Pose>();
         for(var id:fight.players()){
             ServerPlayer p=online.getPlayer(id);
-            if(p!=null && eligible(p) && limbo(p))samples.put(id,pose(p));
+            if(p!=null && eligible(p) && limbo(p) && !p.isSleeping())samples.put(id,pose(p));
         }
         var cue=fight.cue();
         int lobby=fight.lobby();
@@ -221,8 +257,12 @@ public final class LimboTrial {
             for(var id:samples.keySet())if(fight.grace(id))grace.add(id);
         var results=fight.step(samples);
         frame++;
-        if(cue!=null && !cue.holding() && cue.remaining()==TELL)
-            bar.setName(Component.literal((fight.reverse?"逆读":"校对者")+" · 第 "+cue.round()+" 页 · "+(cue.echo()?"复写":"初读")));
+        if(cue!=null && !cue.holding() && cue.remaining()==TELL){
+            String phase=cue.echo()?"复写第 "+fight.source(cue)+" 页":"初读";
+            if(linked && !cue.echo())phase=shortName(cue.rule());
+            bar.setName(Component.literal((fight.reverse?"逆读":"校对者")+" · 第 "+cue.round()+" 页 · "
+                +phase+(linked && fight.players().size()>1?" · "+fight.players().size()+" 人":"")));
+        }
         for(var entry:results.entrySet()){
             UUID id=entry.getKey();
             ServerPlayer p=online.getPlayer(id);
@@ -235,7 +275,7 @@ public final class LimboTrial {
                 if(fight.reverse)form=LimboImages.SEAL;
                 if(pressure){
                     if(scene.show(p,samples.get(id),fight.origin(id),cue,form,frame,
-                            cue==null?"":prompt(cue,fight.annotated(id,cue),fight.source(cue))))continue;
+                            cue==null?"":prompt(cue,fight.annotated(id,cue),fight.source(cue)),linked,fight.reverse))continue;
                 }else LimboImages.show(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7);
             }
             if(grace.contains(id) && fight.has(id) && !fight.grace(id))
@@ -243,34 +283,43 @@ public final class LimboTrial {
             switch(entry.getValue()){
                 case WAIT -> p.displayClientMessage(Component.literal("封册倒计时 "+((lobby+3)/4)+" 秒 · 已登记 "+samples.size()+" 人"),true);
                 case TELL, HOLD -> signal(p,cue,fight.mistakes(id),fight.annotated(id,cue),fight.source(cue));
-                case PASSED -> say(p,"第 "+cue.round()+" 页吻合。");
+                case PASSED -> {
+                    if(linked)p.displayClientMessage(Component.literal("第 "+cue.round()+" 页吻合。").withStyle(ChatFormatting.GREEN),true);
+                    else say(p,"第 "+cue.round()+" 页吻合。");
+                }
                 case MISSED -> say(p,"有一处错字。再错一次便出局。");
                 case WON -> {
                     if(fight.reverse){LimboField.seal(p);say(p,"逆读完成。六页一字不差。");break;}
                     if(win(Exchange.ledger(p),receipts.getOrDefault(id,0L)))info(p);
                     else fail(p,"校对记录异常，暂停发奖。");
                 }
+                case ASSISTED -> say(p,"陪读完毕。原有奖励和首胜记录未变。");
+                case DISMISSED -> say(p,"挑战者已离场，陪读结束。");
                 case LOST -> say(p,fight.reverse?"逆读中断，金印隐去。":"第二处错字。你被从书页上抹去了。");
                 case OUT -> say(p,"离开校对范围，本次挑战结束。");
             }
         }
+        scene.finish(online,cue,linked,fight);
         // A page breaks once even when multiple readers pass. One bad page is forgivable.
         bar.setProgress(fight.empty()?0f:1f-fight.broken()/6f);
         if(fight.empty())clear();
     }
-    private static String prompt(Cue cue,boolean clue,int source){
-        String name=switch(cue.rule()){
-            case WATCH -> "望眼 · 站直仰视天空";
-            case HIDE -> "背影 · 潜行低头看脚";
+    private static String shortName(Rule rule){
+        return switch(rule){
+            case WATCH -> "望眼 · 站直仰视";
+            case HIDE -> "背影 · 潜行低头";
             case STILL -> "无足客 · 站直平视不动";
         };
+    }
+    private static String prompt(Cue cue,boolean clue,int source){
+        String name=shortName(cue.rule());
         String prompt=cue.echo()?"复写第 "+source+" 页的动作":name;
         if(clue)prompt+=" · 注 "+name.substring(0,name.indexOf(' '));
         return prompt;
     }
     private static void signal(ServerPlayer p,Cue cue,int errors,boolean clue,int source){
         String prompt=prompt(cue,clue,source);
-        if(!cue.echo() && !cue.holding() && cue.remaining()==TELL)
+        if(!LimboField.shore() && !cue.echo() && !cue.holding() && cue.remaining()==TELL)
             say(p,"第 "+cue.round()+" 页 · "+prompt);
         String line=cue.round()+"/6 "+prompt+" ｜ "+(cue.holding()?"保持 ":"准备 ")+((cue.remaining()+3)/4)+" 秒"+(errors>0?" · 不可再错":"");
         p.displayClientMessage(Component.literal(line).withStyle(cue.holding()?ChatFormatting.GOLD:ChatFormatting.AQUA),true);

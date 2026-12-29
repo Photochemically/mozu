@@ -45,10 +45,14 @@ public final class PartEffects {
     }
     @SubscribeEvent public static void resist(LivingHurtEvent event) {
         if(!(event.getEntity() instanceof ServerPlayer p) || p instanceof FakePlayer
-                || event.getAmount()<=0 || !SilentParts.active())return;
+                || event.getAmount()<=0)return;
         var effect=hazard(event.getSource());
         if(effect==null)return;
-        int best=worn(p).protection(Exchange.loaded.weaves(),effect);
+        int best=SilentParts.active()?worn(p).protection(Exchange.loaded.weaves(),effect):0;
+        if(LimboField.shore() && LimboGuard.relevant(effect) && !Exchange.loaded.sets().parts().isEmpty()){
+            var guard=LimboGuard.read(Exchange.ledger(p));
+            if(guard.earned(effect))best=guard.strongest(best,SuitEffects.worn(p,Exchange.loaded.sets()).resolve(),effect);
+        }
         if(best>0)event.setAmount(Weaves.damage(event.getAmount(),best));
     }
     static Worn worn(ServerPlayer p) {

@@ -76,6 +76,7 @@ final class LimboSurvey {
     /** One activation per continuous hold. A menu, jump or loss of the book interrupts it. */
     static final class Reading {
         private int held;
+        void consume(){held=8;}
         boolean ready(boolean reading){
             if(!reading){held=0;return false;}
             if(held>=8)return false;

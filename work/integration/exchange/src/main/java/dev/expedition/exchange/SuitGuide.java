@@ -76,6 +76,9 @@ final class SuitGuide {
         player.sendSystemMessage(Component.literal("身上 · "+summary(current)).withStyle(ChatFormatting.GOLD)
                 .append(Exchange.action("专长表","gear set list")).append(Exchange.action("背包试搭","gear set bag")));
         send(player,advice(current),ChatFormatting.GRAY);
+        var guard=LimboField.shore()?LimboGuard.read(Exchange.ledger(player)):LimboGuard.NONE;
+        if(guard.echoes()>0)player.sendSystemMessage(Component.literal("合影 · "+guard.summary(current)+"，同类专长取高。")
+            .append(Exchange.action("条件","limbo relics")));
         var hand=player.getMainHandItem();
         var armor=Equipable.get(hand);
         if(armor==null || !armor.getEquipmentSlot().isArmor()) {
@@ -90,6 +93,8 @@ final class SuitGuide {
         var after=now.replace(slot,part).resolve();
         player.sendSystemMessage(Component.literal("试换"+slot.label+" · ").append(hand.getItem().getDescription())
                 .append(" → "+summary(after)).withStyle(ChatFormatting.AQUA));
+        if(!guard.summary(after).equals(guard.summary(current)))
+            send(player,"试换后合影 · "+guard.summary(after),ChatFormatting.AQUA);
         var lost=loss(current,after);
         if(!lost.isEmpty())send(player,lost,ChatFormatting.RED);
         if(part==null)send(player,"主手物品不计入专长。预览只比较套装。",ChatFormatting.GRAY);

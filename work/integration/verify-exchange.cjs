@@ -110,7 +110,7 @@ function inspect(config=cfg) {
     contains('Exchange',['LimboTrial','ForgeGuide']);
     contains('Exchange$1',['LimboTrial','expedition:limbo']);
     contains('LimboTrial',['dimdoors:limbo','PlayerChangedDimensionEvent','PlayerLoggedOutEvent','LivingDeathEvent','ServerTickEvent','ServerBossEvent','deliver']);
-    contains('LimboEncounter',['step','join','cue']);
+    contains('LimboEncounter',['step','join','cue','acceptingHelp','assist','onlyHelpers']);
     contains('LimboRecord',['dimdoors:rift_pearl','create:precision_mechanism','silentgear:tyrian_steel_ingot','expedition_exchange:limbo']);
   }
   const glyphs='assets/expedition_exchange/';
@@ -129,7 +129,14 @@ function inspect(config=cfg) {
   contains('ServiceAnvil',['LimboWeather','LimboTide','mend']);
   contains('LimboDuel',['observeSwing','LimboEncounter']);
   contains('LimboScene',['LimboDuel','LimboImages','LimboWeather']);
-  contains('LimboTrial',['LimboScene','survey','book','reverse','LimboField','LimboImages']);
+  contains('LimboTrial',['LimboScene','survey','book','reverse','LimboField','LimboImages','echo','shore','rules','relics']);
+  contains('LimboShore',['expedition_exchange:limbo_echoes','available','waitTicks','collect']);
+  contains('LimboField',['LimboTrail','LimboShore','echo','route']);
+  contains('LimboTrail',['LimboImages','LimboGuard','LimboShore','observe']);
+  contains('LimboScene',['LimboCover','finish','bearing']);
+  contains('LimboGuard',['LimboTide','LimboSurvey','ArmorSets','protection']);
+  contains('PartEffects',['LimboGuard','strongest','SuitEffects']);
+  contains('SuitGuide',['LimboGuard','limbo relics']);
   const grades=config.modules.master_materials?payload('expedition_exchange/materials').materials:[];
   contains('GradedMarket',['SGear_Grade','materials','minecraft:paper',...grades.map(g=>g.material)]);
   contains('GradedCare',['GradedMarket','WorkshopCare','create:sturdy_sheet','points']);
