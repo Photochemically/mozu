@@ -30,14 +30,14 @@ class LimboMotionTest {
             assertSame(LimboRenderer.figure(role,cue,end),LimboRenderer.figure(role,cue,end+128));
         }
     }
-    @Test void everyBurstEndsAndOnlyWaterLoops(){
+    @Test void burstsEndAndOnlyLeasedEffectsLoop(){
         for(var fx:LimboEffect.values())for(int cue=0;cue<4;cue++){
             for(int age=0;age<fx.ticks;age++){
                 var parts=LimboRenderer.overlay(fx,cue,age);
                 frame(parts);
                 assertSame(parts,LimboRenderer.overlay(fx,cue,age));
             }
-            if(fx==LimboEffect.TIDE){
+            if(fx.looping){
                 assertSame(LimboRenderer.overlay(fx,cue,0),LimboRenderer.overlay(fx,cue,fx.ticks));
             }else{
                 assertEquals(0,LimboRenderer.overlay(fx,cue,fx.ticks).length);
@@ -63,6 +63,37 @@ class LimboMotionTest {
                     assertTrue(p.y()<18 && p.y()>0);
                     assertTrue(Math.hypot(p.x(),p.z())>=24);
                 }
+            }
+        }
+    }
+    @Test void weatherClearsThePlayersBodyAndBordersDoNotProjectPastTheSegment(){
+        for(int age=0;age<40;age++)for(int cue=0;cue<4;cue++){
+            for(var fx:new LimboEffect[]{LimboEffect.HUSH,LimboEffect.CINDER,LimboEffect.LANDMARK,
+                    LimboEffect.PORTENT,LimboEffect.SHORE}){
+                var parts=LimboRenderer.overlay(fx,cue,age);
+                assertTrue(parts.length<=80);
+                for(var p:parts){
+                    double margin=Math.hypot(p.ax(),p.az())+Math.hypot(p.bx(),p.bz())+Math.hypot(p.cx(),p.cz());
+                    assertTrue(Math.hypot(p.x(),p.z())-margin>24);
+                }
+            }
+            for(var p:LimboRenderer.overlay(LimboEffect.RIM,cue,age)){
+                assertTrue(Math.abs(p.x())+Math.abs(p.ax())+Math.abs(p.bx())+Math.abs(p.cx())<30);
+                assertTrue(p.z()>=0 && p.y()>0 && p.y()<12);
+            }
+        }
+    }
+    @Test void eachRuinKeepsItsSignsOverheadAndOnlyAddsCompletedSteps(){
+        for(var fx:new LimboEffect[]{LimboEffect.CANOPY,LimboEffect.CARILLON,
+                LimboEffect.LEAVES,LimboEffect.SIGNAL,LimboEffect.THREAD}){
+            for(int age=0;age<40;age++){
+                var start=LimboRenderer.overlay(fx,0,age);
+                var after=LimboRenderer.overlay(fx,1,age);
+                for(var p:start)assertTrue(p.y()-Math.abs(p.ay())-Math.abs(p.by())-Math.abs(p.cy())>-9);
+                int n=fx==LimboEffect.SIGNAL?2:3;
+                assertEquals(start.length+1,after.length);
+                assertArrayEquals(java.util.Arrays.copyOfRange(start,n,start.length),
+                    java.util.Arrays.copyOfRange(after,n+1,after.length));
             }
         }
     }

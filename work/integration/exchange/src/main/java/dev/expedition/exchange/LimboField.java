@@ -248,7 +248,7 @@ final class LimboField {
             boolean reading=p.getOffhandItem().is(Items.BOOK) && input.standing() && input.crouch();
             boolean started=v.reading.ready(reading);
             if(currents && !v.excursion.busy() && !v.trail.busy() && v.focus==null)
-                LimboCurrent.ambient(p,time);
+                v.weather.landscape(p,time);
             if(v.current.busy()){
                 if(reading)v.reading.consume();
                 if(v.current.sample(p,time,input))continue;

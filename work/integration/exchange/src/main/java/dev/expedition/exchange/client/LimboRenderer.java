@@ -38,7 +38,7 @@ public final class LimboRenderer {
         return CACHE[key];
     }
     static Part[] overlay(LimboEffect effect,int cue,int age){
-        if(effect==LimboEffect.TIDE)age%=effect.ticks;
+        if(effect.looping)age%=effect.ticks;
         if(age>=effect.ticks)return EMPTY;
         int key=(effect.ordinal()*4+cue)*40+age;
         if(FX[key]==null)FX[key]=LimboMotion.effect(effect,cue,age).toArray(Part[]::new);

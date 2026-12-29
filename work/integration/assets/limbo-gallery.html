@@ -30,22 +30,34 @@ input[type=text]{width:100%;padding:7px 10px;background:#18191a}input.filled{bor
 #activeName{margin-top:auto}#activeName input{margin-top:6px}#save{background:var(--gold);color:#221a15}#save:disabled{opacity:.5;cursor:auto}
 footer{position:sticky;bottom:0;background:#17191aeF;border-top:1px solid var(--rule);padding:12px 4px}#status{color:var(--jade)}
 @media(max-width:850px){main{padding:16px}.layout{grid-template-columns:1fr}.stage{min-height:340px}aside{padding:16px;border:none}aside p{min-height:0}#roles{grid-template-columns:repeat(4,1fr)}.row{grid-template-columns:35px 1fr minmax(100px,38%);gap:6px}.row p{grid-row:2;grid-column:2/-1}.row input{grid-column:3;grid-row:1}.controls{justify-content:flex-start}h1{font-size:23px}}
+#roles{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#roles button{font-size:13px;overflow-wrap:anywhere}
+#roles button[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold)}
+#filter{min-width:0;width:min(100%,390px);margin:8px 0 12px}
+#detail,.row summary{color:var(--jade);cursor:pointer}
+.row details{min-width:0}.row details input{margin:6px 0}
+#rows .row details input{display:block;width:100%;grid-row:auto;grid-column:auto}
+.stage #single{position:absolute;top:12px;right:14px;padding:3px 12px;font-size:13px}.row summary{color:var(--ink);padding:5px 0}
+.row summary::marker{color:var(--gold)}.row details p{padding:5px 0}
+.row[hidden],h3[hidden]{display:none}.row:target{outline:1px solid var(--gold)}
+#rows .row{scroll-margin-top:15px;align-items:start}#rows .row>.index,#rows .row>label{margin-top:9px}
+@media(max-width:850px){.row details{grid-row:2;grid-column:2/-1}.row details p{padding:2px 0}}
 </style>
 <main>
 <header><h1>边狱 · 演出与命名</h1><a href="#list">全部暂名 ↓</a></header>
 <div class="layout">
-<div class="stage"><canvas aria-label="拖动旋转模型"></canvas><span id="mark" class="index"></span></div>
+<div class="stage"><canvas aria-label="拖动旋转模型"></canvas><span id="mark" class="index"></span><button id="single" hidden>近看纹样</button></div>
 <aside>
-<nav id="roles" aria-label="选角色"></nav>
-<h2 id="current"></h2><p id="intro"></p>
+<nav id="roles" aria-label="选择演出"></nav>
+<h2 id="current"></h2><p id="intro"></p><a href="#list" id="detail">读这项的来历和玩法 ↓</a>
 <div class="tabs" id="variants"></div>
 <label id="activeName">新名字<input type="text" autocomplete="off" placeholder="留空保留暂名"></label>
 </aside></div>
 <div class="controls"><div class="actions"><button id="pause">暂停动作</button><button id="restart">重播</button><button id="slow">慢放</button><button id="reset">正面</button><input type="range" aria-label="水平转角" min="-180" max="180" value="-20"></div><small>拖动旋转 · 单段循环预览，光照与游戏内有差异</small></div>
 <div id="list" class="line rule"><h2>命名清单</h2><small id="count"></small></div>
-<p class="caption">填写想改的条目，导出后把文字发回来即可。内容只在当前页，关闭前请先保存。</p>
+<p class="caption">展开各项可查看外观、应对方法与关联内容，包含谜题答案。可以只提意见，名字留空。内容只在本页，关闭前请导出。</p>
+<div class="line"><input type="search" id="filter" placeholder="按编号、暂名或描述筛选" aria-label="筛选命名清单"><span id="matches" role="status"></span></div>
 <section id="rows"></section>
-<footer><span id="status" role="status"></span><div class="actions"><button id="save">导出已填名称</button><a href="#">回到模型 ↑</a></div></footer>
+<footer><span id="status" role="status"></span><div class="actions"><button id="save">导出名字与意见</button><a href="#">回到模型 ↑</a></div></footer>
 </main>
 <script id="payload" type="application/json">/* DATA */</script>
 <script>
@@ -59,32 +71,76 @@ let slow=false;
 let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function make(tag,parent,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 function button(parent,name,key,run){const el=make('button',parent,name);el.dataset.key=key;el.onclick=run}
-const inputs=new Map();
-const changes=()=>names.filter(n=>inputs.get(n.id).value.trim()).map(n=>n.id+' '+n.name+' → '+inputs.get(n.id).value.trim());
+const inputs=new Map(),ideas=new Map();
+function changes(){
+  const out=[];
+  for(const n of names){
+    const name=inputs.get(n.id).value.trim(),idea=ideas.get(n.id).value.trim();
+    if(name||idea)out.push(n.id+' '+n.name+(name?' → '+name:'')+(idea?'　意见「'+idea+'」':''));
+  }
+  return out;
+}
 function refresh(){
   const n=changes().length;
   $('#status').textContent='已填写 '+n+' / '+names.length+' 项';$('#save').disabled=!n;
   for(const el of inputs.values())el.classList.toggle('filled',!!el.value.trim());
   active.value=inputs.get(id).value;
 }
-let section='';
+const entries=new Map();
+let section='',heading;
 for(const n of names){
-  if(section!==n.section){section=n.section;make('h3',$('#rows'),section)}
+  if(section!==n.section){section=n.section;heading=make('h3',$('#rows'),section)}
   const row=make('div',$('#rows'),'');row.className='row';
   make('span',row,n.id).className='index';const label=make('label',row,n.name);label.htmlFor=n.id;
-  make('p',row,n.note);const el=make('input',row,'');el.type='text';el.id=n.id;el.placeholder='新名字';el.autocomplete='off';
+  row.id='row-'+n.id;
+  const desc=make('details',row,'');make('summary',desc,n.note);
+  for(const part of n.story)make('p',desc,part);
+  const idea=make('input',desc,'');idea.type='text';idea.autocomplete='off';idea.placeholder='意见、意象或希望保留的特点';
+  idea.setAttribute('aria-label',n.name+'的意见');ideas.set(n.id,idea);idea.oninput=refresh;
+  entries.set(n.id,{desc,row,heading,search:[n.section,n.id,n.name,n.note,...n.story].join(' ').toLowerCase()});
+  const el=make('input',row,'');el.type='text';el.id=n.id;el.placeholder='新名字';el.autocomplete='off';
   inputs.set(n.id,el);el.oninput=refresh;
   if(views[n.id])button($('#roles'),n.name,n.id,()=>select(n.id));
 }
+const filter=$('#filter');
+filter.oninput=()=>{
+  const term=filter.value.trim().toLowerCase(),shown=new Set();
+  let count=0;
+  for(const entry of entries.values()){
+    entry.row.hidden=!entry.search.includes(term);
+    if(!entry.row.hidden){count++;shown.add(entry.heading)}
+  }
+  for(const {heading} of entries.values())heading.hidden=!shown.has(heading);
+  $('#matches').textContent=term?'找到 '+count+' 项':'';
+};
+$('#detail').onclick=()=>{
+  filter.value='';filter.oninput();
+  entries.get(id).desc.open=true;
+};
 active.oninput=()=>{inputs.get(id).value=active.value;refresh()};
+function isRing(key){return /^FX_(HUSH|CINDER|SHORE|LANDMARK|PORTENT)/.test(key)}
+const single=$('#single');
+let closeup=false;
+function motif(key){return /^FX_(SHORE|LANDMARK|PORTENT)/.test(key)}
+function showDetail(on){
+  closeup=on;pitch=on?.08:.48;
+  single.textContent=on?'看全景':'近看纹样';
+  single.setAttribute('aria-pressed',String(on));dirty=true;
+}
+single.onclick=()=>showDetail(!closeup);
 function pose(key){
+  single.hidden=!motif(key);
+  if(view!==key && (motif(key)||closeup))showDetail(motif(key));
+  if(!motif(key) && isRing(key)!==isRing(view))pitch=isRing(key)?.48:.12;
+  if(id==='D3'&&!view?.startsWith('FX_TIDE'))pitch=.77;
   view=key;frame=0;dirty=true;last=null;
   for(const b of $$('#variants button'))b.setAttribute('aria-pressed',String(b.dataset.key===view));
 }
 function select(code){
   if(code==='D3')pitch=.77;else if(id==='D3')pitch=.12;
   id=code;const n=names.find(n=>n.id===id);
-  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.31   /   '+id;
+  $('#detail').href='#row-'+id;
+  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.32   /   '+id;
   for(const b of $$('#roles button'))b.setAttribute('aria-pressed',String(b.dataset.key===code));
   $('#variants').replaceChildren();
   for(const [label,key] of Object.entries(views[id]))button($('#variants'),label,key,()=>pose(key));
@@ -115,16 +171,27 @@ function resize(){
   image=ctx.createImageData(canvas.width,canvas.height);depth=new Float32Array(canvas.width*canvas.height);dirty=true;
 }
 function loop(now){
+  if(!visible){requestAnimationFrame(loop);return}
   const length=(slow?2.5:1)*(view.startsWith('MOTH')?25:view.includes('_')?50:1000/15);
   if(last===null)last=now;
   if(running&&now-last>=length){frame=(frame+1)%poses[view].length;last=now-(now-last)%length;dirty=true}
   if(dirty){
-    const h=id==='D3'?4:id==='A1'||id==='C6'||view.startsWith('FX_OMEN')?6:id==='A2'?18:15;
-    const zoom=id==='D3'?112:id==='C6'?25:view.startsWith('FX_OMEN')?67:id==='A7'||view.includes('_OUT')?54:id==='A1'||id==='A2'?46:41;
-    paint(image.data,depth,canvas.width,canvas.height,poses[view][frame],yaw*Math.PI/180,pitch,h,zoom);
+    const sky=isRing(view),arch=/^FX_(CANOPY|CARILLON|LEAVES|THREAD|SIGNAL)/.test(view);
+    const rim=view.startsWith('FX_RIM'),folio=view.startsWith('FX_FOLIO');
+    const h=sky?(/HUSH|CINDER/.test(view)?21:31):arch?3:rim?6:folio?19:
+      id==='D3'?4:id==='A1'||id==='C6'||view.startsWith('FX_OMEN')?6:id==='A2'?18:15;
+    const zoom=sky?(/HUSH|CINDER/.test(view)?128:105):arch?72:rim?58:folio?42:
+      id==='D3'?112:id==='C6'?25:view.startsWith('FX_OMEN')?67:id==='A7'||view.includes('_OUT')?54:id==='A1'||id==='A2'?46:41;
+    let parts=poses[view][frame];
+    if(closeup)parts=parts.filter(p=>p[3]<-30).map(p=>[p[0],p[1],p[2],p[3]+43,...p.slice(4)]);
+    paint(image.data,depth,canvas.width,canvas.height,parts,yaw*Math.PI/180,pitch,h,closeup?27:zoom);
     ctx.putImageData(image,0,0);dirty=false;
   }
   requestAnimationFrame(loop);
+}
+let visible=true;
+if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;last=null}).observe(canvas);
 }
 select('A1');resize();updatePlay();window.addEventListener('resize',resize);requestAnimationFrame(loop);
 </script>

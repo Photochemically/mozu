@@ -73,14 +73,14 @@ class LimboEffectTest {
         lights.light(a,WATER,1,TIDE,0);
         for(int i=0;i<500;i++){
             lights.sample();
-            assertNull(lights.renew(b,0));
-            assertEquals(1,lights.renew(a,0));
+            assertNull(lights.renew(b,WATER,TIDE,0));
+            assertEquals(1,lights.renew(a,WATER,TIDE,0));
         }
-        assertNull(lights.renew(a,1));
+        assertNull(lights.renew(a,WATER,TIDE,1));
         lights.light(a,WATER,2,TIDE,1);
         assertEquals(List.of(1),removed);
         lights.sample();lights.sample();
-        assertNull(lights.renew(a,1));
+        assertNull(lights.renew(a,WATER,TIDE,1));
         lights.light(b,WATER,3,TIDE,0);
         lights.clear();lights.clear();
         assertEquals(List.of(1,2,3),removed);

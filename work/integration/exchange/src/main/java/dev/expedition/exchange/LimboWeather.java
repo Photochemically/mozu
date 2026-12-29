@@ -20,6 +20,20 @@ final class LimboWeather {
     private Region warnedRegion;
     LimboWeather(long now){ready=now+GRACE;}
     boolean busy(){return hunt!=null;}
+    private final LimboHorizon.Accent accent=new LimboHorizon.Accent();
+    void landscape(ServerPlayer p,long now){
+        var v=LimboHorizon.read(p.serverLevel().getSeed(),p.getX(),p.getZ(),now);
+        LimboImages.landscape(p,v);
+        if(!accent.changed(v,now) || busy())return;
+        // Local textures of sand, turning paper and crystal. No simulated door knock or bell count.
+        var sound=switch(v.air()){
+            case HUSH -> SoundEvents.SOUL_SAND_STEP;
+            case CINDER -> SoundEvents.SAND_FALL;
+            case SHORE -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            default -> SoundEvents.BOOK_PAGE_TURN;
+        };
+        p.playNotifySound(sound,SoundSource.AMBIENT,.26f,v.cue()==3?.76f:.92f);
+    }
     void rest(long now){hunt=null;ready=Math.max(ready,now+GRACE);}
     static Zone at(ServerPlayer p,long now){
         long seed=p.serverLevel().getSeed();
@@ -47,7 +61,11 @@ final class LimboWeather {
         p.sendSystemMessage(relics.append(" · 铁砧维护效率，主手持防具用 /mozu service 核对。"));
     }
     static void forecast(ServerPlayer p,long now,LimboWeather visit){
-        if(LimboField.currents())LimboCurrent.forecast(p,now);
+        if(LimboField.currents()){
+            var view=LimboHorizon.read(p.serverLevel().getSeed(),p.getX(),p.getZ(),now);
+            p.sendSystemMessage(Component.literal("此地 · "+LimboHorizon.legend(view)).withStyle(ChatFormatting.GRAY));
+            LimboCurrent.forecast(p,now);
+        }
         var area=at(p,now);
         var r=area.region();
         String state=area.eye()?"潮眼 · "+r.kind().weather:area.dangerous()?"危险 · "+r.kind().weather:"静区";

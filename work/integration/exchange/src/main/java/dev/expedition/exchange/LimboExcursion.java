@@ -138,9 +138,12 @@ final class LimboExcursion {
         if(result==LimboRiddle.Result.COMPLETE){
             var tag=Exchange.ledger(p);
             if(!valid(read(tag))){fail(p,"遗址记录异常，未收录。");return false;}
+            int before=read(tag);
             if(record(tag,site)){
                 p.getPersistentData().put(Player.PERSISTED_NBT_TAG,tag);
                 int n=read(tag);
+                int receipt=LimboHorizon.receipt(before,n);
+                if(receipt>=0)front(p,LimboEffect.FOLIO,receipt,3.4,.52);
                 if(!site.rare() && bound(n))p.sendSystemMessage(Component.literal("三处遗址已装订。第六页可直接潜行守印。").withStyle(ChatFormatting.GOLD));
                 if(site.rare() && (n&RARE)==RARE)p.sendSystemMessage(Component.literal("两篇奇遇已集齐，终审将显示星印。"));
             }
@@ -162,6 +165,7 @@ final class LimboExcursion {
     private void render(ServerPlayer p,Input input){
         var r=show;
         var site=r.stop.site();
+        lintel(p,r);
         int tick=r.age(),lit=r.lit();
         if(r.chime() || tick==0)
             p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.AMBIENT,0.6f,0.75f+lit*0.25f);

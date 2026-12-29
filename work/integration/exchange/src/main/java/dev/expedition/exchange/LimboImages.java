@@ -109,9 +109,20 @@ final class LimboImages {
         catch(RuntimeException ex){LogUtils.getLogger().warn("Unable to dismiss Limbo effect",ex);}
     }
     static void sample(){lights.sample();}
-    static void tide(ServerPlayer p,int cue){
-        if(cue<0){lights.drop(p.getUUID(),Slot.WATER);return;}
-        emit(p,Slot.WATER,LimboEffect.TIDE,cue,p.getX(),p.getY(),p.getZ(),0);
+    static void landscape(ServerPlayer p,LimboHorizon.View view){
+        double x=p.getX(),y=p.getY(),z=p.getZ();
+        emit(p,Slot.AIR,view.air(),view.cue(),x,y,z,0);
+        if(view.water()<0)lights.drop(p.getUUID(),Slot.WATER);
+        else emit(p,Slot.WATER,LimboEffect.TIDE,view.water(),x,y,z,0);
+        var edge=view.edge();
+        if(edge==null)lights.drop(p.getUUID(),Slot.EDGE);
+        else emit(p,Slot.EDGE,LimboEffect.RIM,edge.cue(),edge.x(),y,edge.z(),edge.yaw());
+    }
+    static void lintel(ServerPlayer p,LimboRiddle show){
+        var fx=LimboHorizon.arch(show.stop.site());
+        double x=show.x(1),z=show.z(1);
+        emit(p,Slot.AIR,fx,show.progress(),x,show.origin.y()+3.45,z,
+            LimboRole.facing(show.origin.x()-x,show.origin.z()-z));
     }
     static void front(ServerPlayer p,LimboEffect effect,int cue,double distance,double height){
         double a=Math.toRadians(p.getYRot());
@@ -139,11 +150,12 @@ final class LimboImages {
         var id=p.getUUID();
         if(failed.contains(id) || muted.contains(id) || !p.level().dimension().equals(LimboField.DIM) || !p.isAlive())return;
         try{
-            if(slot==Slot.WATER){
-                var old=lights.renew(id,cue);
+            if(effect.looping){
+                var old=lights.renew(id,slot,effect,cue);
                 if(old!=null && old.viewer==p && old.level()==p.level()){
-                    if(old.distanceToSqr(x,y,z)>.25){
-                        old.setPos(x,y,z);
+                    // A perpendicular turn or crossing the whole corner must not leave a mark on the wrong axis.
+                    if(old.getYRot()!=yaw || old.distanceToSqr(x,y,z)>.25){
+                        old.setYRot(yaw);old.setPos(x,y,z);
                         p.connection.send(new ClientboundTeleportEntityPacket(old));
                     }
                     return;

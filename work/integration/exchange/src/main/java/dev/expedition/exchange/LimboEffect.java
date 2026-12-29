@@ -9,13 +9,20 @@ public enum LimboEffect {
     KNOCK_OUT(KNOCK,15), MIRROR_OUT(MIRROR,15),
     PARRY(STRIKE,10), CUT(STRIKE,10), BLOCK(STRIKE,10), EVADE(STRIKE,10),
     STAMP(STRIKE,10), HIT(STRIKE,10), COVER(REFLECTION,10),
-    CLOSE(READER,20), OMEN(SIGNS,20), CRYSTAL(RELIC,15), TIDE(SIGNS,40);
+    CLOSE(READER,20), OMEN(SIGNS,20), CRYSTAL(RELIC,15), TIDE(SIGNS,40,true),
+    HUSH(PILLAR,40,true), CINDER(PILLAR,40,true), SHORE(PILLAR,40,true),
+    RIM(PILLAR,40,true), LANDMARK(PILLAR,40,true), PORTENT(PILLAR,40,true),
+    CANOPY(PILLAR,40,true), CARILLON(PILLAR,40,true), LEAVES(PILLAR,40,true),
+    SIGNAL(PILLAR,40,true), THREAD(PILLAR,40,true), FOLIO(RELIC,25);
 
     private static final LimboEffect[] ALL=values();
     final LimboRole source;
     public final int ticks;
     private final String marker;
-    LimboEffect(LimboRole source,int ticks){
+    public final boolean looping;
+    LimboEffect(LimboRole source,int ticks){this(source,ticks,false);}
+    LimboEffect(LimboRole source,int ticks,boolean looping){
+        this.looping=looping;
         this.source=source;this.ticks=ticks;marker="expedition_exchange:effect/"+name();
     }
     public LimboRole source(){return source;}

@@ -279,13 +279,15 @@ final class LimboMotion {
     }
     static List<Part> effect(LimboEffect fx,int cue,int age){
         if(age<0 || cue<0 || cue>3)throw new IllegalArgumentException("invalid frame");
-        if(fx==LimboEffect.TIDE)age%=fx.ticks;
+        if(fx.looping)age%=fx.ticks;
         if(age>=fx.ticks)return List.of();
         var b=new Shape();
         double f=age/(double)fx.ticks;
         switch(fx){
             case MOTH_OUT,HART_OUT,GUEST_OUT,KNOCK_OUT,MIRROR_OUT -> exit(b,fx,cue,age,ease(f));
             case TIDE -> tide(b,cue,2*PI*f);
+            case HUSH,CINDER,SHORE,RIM,LANDMARK,PORTENT,CANOPY,CARILLON,LEAVES,SIGNAL,THREAD,FOLIO ->
+                LimboScenery.draw(b,fx,cue,f);
             case OMEN -> omen(b,cue,f);
             case CRYSTAL -> {
                 for(int i=0;i<Math.min(2,Math.max(1,cue));i++){

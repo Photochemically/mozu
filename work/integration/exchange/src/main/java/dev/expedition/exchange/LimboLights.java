@@ -5,9 +5,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/** Only these four short-lived slots exist per viewer. A new show can discard all of them immediately. */
+/** Only these six short-lived slots exist per viewer. A new show can discard all of them immediately. */
 final class LimboLights<T> {
-    enum Slot { FIRST, SECOND, REPLY, WATER }
+    enum Slot { FIRST, SECOND, REPLY, WATER, AIR, EDGE }
     private record Key(UUID id,Slot slot){}
     private static final class Light<T> {
         final T actor;
@@ -19,14 +19,15 @@ final class LimboLights<T> {
     private final Consumer<T> dismiss;
     LimboLights(Consumer<T> dismiss){this.dismiss=dismiss;}
     void light(UUID id,Slot slot,T actor,LimboEffect effect,int cue){
-        var next=new Light<>(actor,effect.key(cue),effect==LimboEffect.TIDE?10:effect.ticks+5);
+        var next=new Light<>(actor,effect.key(cue),effect.looping?10:effect.ticks+5);
         var old=live.put(new Key(id,slot),next);
         if(old!=null)dismiss.accept(old.actor);
     }
-    /** The tide is leased for two samples. It cannot survive a missed refresh for more than one sample. */
-    T renew(UUID id,int cue){
-        var light=live.get(new Key(id,Slot.WATER));
-        if(light==null || light.key!=LimboEffect.TIDE.key(cue))return null;
+    /** Ambient scenes are leased for two samples. They cannot survive a missed refresh for more than one sample. */
+    T renew(UUID id,Slot slot,LimboEffect effect,int cue){
+        if(!effect.looping)return null;
+        var light=live.get(new Key(id,slot));
+        if(light==null || light.key!=effect.key(cue))return null;
         light.left=10;
         return light.actor;
     }

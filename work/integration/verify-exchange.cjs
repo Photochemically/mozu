@@ -26,7 +26,7 @@ function inspect(config=cfg) {
     const pool=bytes.toString('latin1');
     assert(!pool.includes('dev/expedition/bridge/'),name);
     const render=name===prefix+'client/LimboRenderer.class'||name===prefix+'mixin/client/LimboDisplayMixin.class';
-    const mesh=/^client\/Limbo(?:Shapes|Motion)(?:\$\w+)?\.class$/.test(name.slice(prefix.length));
+    const mesh=/^client\/Limbo(?:Shapes|Motion|Scenery)(?:\$\w+)?\.class$/.test(name.slice(prefix.length));
     if(name.includes('/client/'))assert(render||mesh,name);
     if(!render)assert(!/net\/minecraft\/client\/|com\/mojang\/blaze3d\//.test(pool),name);
     if(!render&&!mesh)assert(!/dev\/expedition\/exchange\/(?:mixin\/)?client\//.test(pool),name);
@@ -132,6 +132,10 @@ function inspect(config=cfg) {
   contains('client/LimboRenderer',['textures/block/white_concrete.png','dimdoors:limbo','LimboShapes','LimboRole']);
   contains('LimboEffect',['expedition_exchange:effect/','CLOSE','TIDE','CRYSTAL','COVER']);
   contains('client/LimboMotion',['LimboEffect','LimboShapes','tide','battle','rails']);
+  contains('LimboHorizon',['LimboDrift','LimboShore','LimboArchive','boundary','receipt']);
+  contains('LimboWeather',['landscape','LimboHorizon','LimboImages']);
+  contains('LimboImages',['landscape','lintel','AIR','EDGE','RIM']);
+  contains('client/LimboScenery',['air','rim','landmark','lintel','folio']);
   contains('LimboRole',['expedition_exchange:figure/','TRAIN','BORROWER','REFLECTION']);
   contains('LimboImages$Projection',['ClientboundRemoveEntitiesPacket','m_7378_','m_252804_','m_6198_']);
   contains('LimboSurvey',['expedition_exchange:limbo_folio','minecraft:written_book']);

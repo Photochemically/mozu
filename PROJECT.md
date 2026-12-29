@@ -1,6 +1,6 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.31.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[边狱演出](work/integration/EXCHANGE.md#limbo-0310)沿用[立体角色](work/integration/EXCHANGE.md#limbo-0300)。服务端分别同步个人题面、危险区域与已结算结果，客户端按帧绘制入退场、校对者转场、落笔回应与奇遇前兆。主投影与限时特效分开回收。已[离线验证](PROGRESS.md#limbo-0310)，未安装。边狱新增内容由玩家[定名](work/integration/LIMBO_NAMES.md)。
+当前开发版为 0.32.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[边狱环境与探索](work/integration/EXCHANGE.md#limbo-0320)沿用[个人演出](work/integration/EXCHANGE.md#limbo-0310)与[立体角色](work/integration/EXCHANGE.md#limbo-0300)。服务端依据原有分区和时钟同步可见的天气、潮界、遗址与已完成步骤，客户端绘制动态轮廓。战斗和收录反馈读取个人结算结果。临时投影按人限量与回收，无新增存档字段。已[离线验证](PROGRESS.md#limbo-0320)，未安装。[边狱命名手册](work/integration/LIMBO_NAMES.md)供玩家定名。
 
 [潮眼、潮晶和终审](work/integration/EXCHANGE.md#limbo-0290)复用分区时钟轮换斜角追猎区。永久遗物与可消耗的个人潮晶分开保存。采集、追猎和校对按本人处理，止潮与缺注分别在事件有效和实际提供提示时扣费。终审按原有落笔判定播放反馈，第五页合并预告以减少小窗口遮挡。隔离实例已升级至 0.29.0，[两份单人副本实测](PROGRESS.md#limbo-field-0290)覆盖跨潮收支、首胜、逆读、最少粒子下的守印与截墨，以及两份副本的重载防重领。多人协作待验。
 

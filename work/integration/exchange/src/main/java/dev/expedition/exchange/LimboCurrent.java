@@ -112,11 +112,6 @@ final class LimboCurrent {
         else p.sendSystemMessage(Component.literal(result==Result.TIMEOUT?"采晶超时。":"已离开采集点。"));
         return false;
     }
-    // Independent of action-bar priorities. A live hunt also sees the low tide marks.
-    static void ambient(ServerPlayer p,long now){
-        var e=local(p,now);
-        LimboImages.tide(p,LimboEffect.water(e,p.getBlockX(),p.getBlockZ()));
-    }
     boolean signal(ServerPlayer p,long now,LimboTide.Zone z){
         if(z.distance()!=2)return false;
         var e=eye(p.serverLevel().getSeed(),z.region(),now);

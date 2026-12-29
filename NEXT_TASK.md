@@ -1,12 +1,12 @@
 # 下一任务 · 跨模组模块化统合
 
-[0.31.0 边狱演出](PROGRESS.md#limbo-0310)、[0.30.0 边狱立体角色](PROGRESS.md#limbo-0300)、[0.29.0 潮眼与终审](PROGRESS.md#limbo-0290)、[0.28.0 潮外遗址与三幕](PROGRESS.md#limbo-0280)、[0.27.0 合影与陪读](PROGRESS.md#limbo-0270)、[0.26.0 边狱潮汐与落笔](PROGRESS.md#limbo-0260)、[0.25.0 边狱三异与逆读](PROGRESS.md#limbo-0250)、[0.24.0 以太锻造与边狱事件](PROGRESS.md#limbo-0240)、[0.23.0 高级工艺与分级经济](PROGRESS.md#master-0230)、[0.22.0 工艺品质与维修选材](PROGRESS.md#quality-0220)、[0.21.0 寂静装备部件专长](PROGRESS.md#parts-0210)、[0.20.0 防具混搭](PROGRESS.md#sets-0200)、[0.19.0 神秘防具与专长书](PROGRESS.md#relic-0190)、[0.18.0 防具与大师委托](PROGRESS.md#armor-0180)、[0.17.0 神秘侧成长和个人补给](PROGRESS.md#arcane-0170)、[0.16.0 工业物流](PROGRESS.md#line-0160)已离线验证。隔离实例已从 0.26.0 升级至 0.29.0，有回退备份。保留[产线](PROGRESS.md#line-field-0150)、[工坊](PROGRESS.md#workshop-field-0260)、[边狱前测](PROGRESS.md#limbo-field-0260)和[潮眼及终审合测](PROGRESS.md#limbo-field-0290)的单人结果，下列保留未覆盖和后续回归项目。
+[0.32.0 边狱环境与探索](PROGRESS.md#limbo-0320)、[0.31.0 边狱演出](PROGRESS.md#limbo-0310)、[0.30.0 边狱立体角色](PROGRESS.md#limbo-0300)、[0.29.0 潮眼与终审](PROGRESS.md#limbo-0290)、[0.28.0 潮外遗址与三幕](PROGRESS.md#limbo-0280)、[0.27.0 合影与陪读](PROGRESS.md#limbo-0270)、[0.26.0 边狱潮汐与落笔](PROGRESS.md#limbo-0260)、[0.25.0 边狱三异与逆读](PROGRESS.md#limbo-0250)、[0.24.0 以太锻造与边狱事件](PROGRESS.md#limbo-0240)、[0.23.0 高级工艺与分级经济](PROGRESS.md#master-0230)、[0.22.0 工艺品质与维修选材](PROGRESS.md#quality-0220)、[0.21.0 寂静装备部件专长](PROGRESS.md#parts-0210)、[0.20.0 防具混搭](PROGRESS.md#sets-0200)、[0.19.0 神秘防具与专长书](PROGRESS.md#relic-0190)、[0.18.0 防具与大师委托](PROGRESS.md#armor-0180)、[0.17.0 神秘侧成长和个人补给](PROGRESS.md#arcane-0170)、[0.16.0 工业物流](PROGRESS.md#line-0160)已离线验证。隔离实例已从 0.26.0 升级至 0.29.0，有回退备份。保留[产线](PROGRESS.md#line-field-0150)、[工坊](PROGRESS.md#workshop-field-0260)、[边狱前测](PROGRESS.md#limbo-field-0260)和[潮眼及终审合测](PROGRESS.md#limbo-field-0290)的单人结果，下列保留未覆盖和后续回归项目。
 
-**当前开发**　0.31.0 [异常生物出退场、校对者转场与战斗、稀有奇遇和潮眼环境](work/integration/EXCHANGE.md#limbo-0310)已离线验证，未安装。保留[43 项暂名](work/integration/LIMBO_NAMES.md)，等待玩家逐步定名。收到名字再统一新书、消息、引导、测试和文档，不改旧书和存档身份。下轮可用离线预览先比对形态，实机问题合并测试。
+**当前开发**　0.32.0 [边狱天气、危险边界与探索反馈](work/integration/EXCHANGE.md#limbo-0320)已离线验证，未安装。[命名手册](work/integration/LIMBO_NAMES.md)按原编号详述 43 项，离线预览可搜索说明、导出意见和暂定名字。等待玩家逐步定名，收到名字再统一新书、消息、引导、测试和文档，不改旧书和存档身份。
 
 **上次实测**　两份副本均已重载、核账并保存在主世界。最少粒子下守印与截墨通过，原粒子设置已恢复。游戏已关闭，临时组件已撤下。详见[边狱单人实测](PROGRESS.md#limbo-field-0290)。
 
-**下次合测**　隔离实例使用 0.29.0 数据和交易组件（终审短提示版，指纹 6dbfc891 开头），边狱配置第 6 版。保留两份副本，旧书按实领版本核对。用户安排后先把隔离实例的联动数据和交易组件同步到届时同一版本。按[合测步骤](work/integration/EXCHANGE.md#limbo-0310)核对三异和追猎的出退场、第三与第五页折转、受援与合卷、列车熄灯、手影、坡地潮眼与采晶到账。检查最少粒子、静音、小窗口、多人互不串题与跨维清场。下次用户安排时再合并未覆盖项，优先真实双人，不单为举盾或提示重启。
+**下次合测**　隔离实例使用 0.29.0 数据和交易组件（终审短提示版，指纹 6dbfc891 开头），边狱配置第 6 版。保留两份副本，旧书按实领版本核对。用户安排后先把隔离实例的联动数据和交易组件同步到届时同一版本。按[合测步骤](work/integration/EXCHANGE.md#limbo-0320)先核对潮界方向、天气和浅滩标志、遗址探索进度与首次收录，再验[上一版演出](work/integration/EXCHANGE.md#limbo-0310)中的三异和追猎的出退场、第三与第五页折转、受援与合卷、列车熄灯、手影、坡地潮眼与采晶到账。检查最少粒子、静音、小窗口、多人互不串题与跨维清场。下次用户安排时再合并未覆盖项，优先真实双人，不单为举盾或提示重启。
 
 1. 下次按[有限供料四时点](work/integration/LINE_LOGISTICS.md)在新副本合测电弧炉和搅拌机，实证跨区块卸载、满箱续送、混装抽取、清水先到及断电重载。保留[原停机对照](work/integration/LINE_COST.md#field-0150)。不为单项反复启动。
 2. 同场按正常间隔组装电弧炉，复核炼药锅工作站登记。合并自然工程师与机械师的原价、折扣、换人及补货，抽查工具提示、自动回收和换件。六笔指定报价不代表自然分布。非标准回执、移动库存与硬断电写盘差异留作维护观察。
