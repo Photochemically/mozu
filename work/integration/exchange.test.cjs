@@ -41,7 +41,7 @@ test('0.3.0 recipe, advancement, reward and world data are byte-identical',()=>{
 });
 test('every new contribution can be disabled without leaving exchange data, guide or JEI entries',()=>{
   for(const id of ['career_orders','milestone_choices','workshop_assembly','woven_transport','rose_tip','sturdy_lining']){
-    const reduced=assemble({...config,modules:{...config.modules,[id]:false,...(id==='sturdy_lining'?{master_materials:false}:{}),...(id==='career_orders'?{master_outfits:false,master_books:false}:{})}});
+    const reduced=assemble({...config,modules:{...config.modules,[id]:false,...(id==='sturdy_lining'?{master_materials:false}:{}),...(id==='career_orders'?{master_outfits:false,master_books:false,precision_supply:false}:{})}});
     const m=build.modules.find(m=>m.id===id);
     for(const key of Object.keys(m.resources||{}))assert(!reduced.files.has(key));
     for(const key of Object.keys(m.jeiInfo||{}))assert(!reduced.jeiInfo.has(key));

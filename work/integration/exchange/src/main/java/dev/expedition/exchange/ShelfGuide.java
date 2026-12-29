@@ -88,7 +88,7 @@ final class ShelfGuide {
     private static BenchPlan.Bill<Ingredient> price(ServerPlayer p,List<Ingredient> grid){
         return BenchPlan.price(grid,contents(p),ItemStack::getCount,Ingredient::test);
     }
-    private static MutableComponent label(Ingredient ingredient){
+    static MutableComponent label(Ingredient ingredient){
         var choices=ingredient.getItems();
         if(choices.length==1){
             var stack=choices[0];

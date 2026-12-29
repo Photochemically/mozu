@@ -43,6 +43,11 @@ final class ForgePlan {
     // Non-shared slots are matched once by BenchPlan, including tags and potion data.
     record Route(Map<String,Integer> shared,int otherMissing){
         Route{shared=Map.copyOf(shared);}
+        Route arm(){
+            var charge=new HashMap<>(shared);
+            charge.merge(MECHANISM,1,Integer::sum);
+            return new Route(charge,otherMissing);
+        }
     }
     record Use(int forging,int extra,int care,int buffer,int stock){
         int required(){return forging+extra+care+buffer;}
@@ -50,6 +55,7 @@ final class ForgePlan {
         int spare(){return Math.max(0,stock-required());}
     }
     record Plan(int route,int majorMask,Map<Part,String> choices,Map<String,Use> use,int missing,int stones){
+        int mechanisms(){return use.containsKey(MECHANISM)?use.get(MECHANISM).shortfall():0;}
         boolean major(int position){return (majorMask&(1<<position))!=0;}
         // Rank by missing units, then preserve scarce relics. Route order breaks ties.
         boolean better(Plan other){

@@ -266,7 +266,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
+  const notes={precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -368,6 +368,11 @@ test('交易引用和节点来源完整，组件数据没有缺失物品、悬�
   function check(row){
     valid(row.item);
     assert(Number.isInteger(row.count)&&row.count>=1&&row.count<=64);
+  }
+  if(config.modules.precision_supply){
+    const wheel=file('wheels');
+    assert.deepEqual(wheel,{schema:1,orders:[{"job":"machinist","level":3,"emeralds":3,"input":{"item":"create:andesite_alloy","count":3},"result":{"item":"create:cogwheel","count":10},"uses":2,"xp":5}]});
+    check(wheel.orders[0].input);check(wheel.orders[0].result);
   }
   if(config.modules.career_orders){
     const {orders}=file('careers');

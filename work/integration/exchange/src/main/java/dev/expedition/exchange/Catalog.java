@@ -149,12 +149,17 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         ArmorSets sets=ArmorSets.EMPTY;
         Weaves weaves=Weaves.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
                 require(data!=null,"Unreadable exchange resource");
                 if (name.equals("careers")) current=read(data,null);
+                else if (name.equals("wheels")) {
+                    require(Collections.disjoint(bad,List.of("careers","refit","demand","barter","outfits","manuals","materials")),
+                        "Cannot verify wheel supply");
+                    current=WheelOrder.extend(current,data);
+                }
                 else if (name.equals("suits")) sets=ArmorSets.read(data);
                 else if (name.equals("weaves")) weaves=Weaves.read(data);
                 else if (name.equals("tempering")) tempering=Tempering.read(data);

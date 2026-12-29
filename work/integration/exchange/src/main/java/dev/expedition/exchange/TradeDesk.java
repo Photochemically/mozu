@@ -141,7 +141,14 @@ final class TradeDesk {
                 "备齐 "+ready+" 种"+(ready>5?"，先列五种，点职业看全部。":"。")));
             plans=plans.subList(0,Math.min(plans.size(),ready==0?3:Math.min(5,ready)));
         }
-        for(var p:plans)player.sendSystemMessage(line(p,bag||hand||master));
+        for(var p:plans){
+            var text=line(p,bag||hand||master);
+            if(!p.row.buying() && p.row.mark()==null)text.append(OrderBench.preview(player,p.row.result()));
+            player.sendSystemMessage(text);
+        }
+        if(plans.stream().anyMatch(item->item.row.result.item().equals(PrecisionRecipes.ARM)
+                || item.row.result.item().equals(WheelOrder.SMALL)))
+            player.sendSystemMessage(action("齿轮自产与代工","precision").append(action("动力臂备料","precision arm")));
         return 1;
     }
 
@@ -165,12 +172,18 @@ final class TradeDesk {
                 || !(player.containerMenu instanceof MerchantMenu menu) || menu.getOffers()!=villager.getOffers()) return;
         int ready=0,sold=0,rows=0;
         long best=0;
+        String wheels="";
         int level=villager.getVillagerData().getLevel();
         for(var offer:menu.getOffers()){
             boolean single=offer.getCostB().isEmpty();
             if(single ? !WorkshopPrices.describe(offer,profession,level).tracked()
                       : !managed(catalog,offer,profession,level))continue;
             rows++;
+            if(WorkshopPrices.wheelOffer(offer,profession,level)){
+                int remaining=offer.isOutOfStock()?0:offer.getMaxUses()-offer.getUses();
+                if(remaining>0)wheels=" · 齿轮每单 "+offer.getCostA().getCount()+" 绿宝石＋"
+                    +offer.getCostB().getCount()+" 合金，余 "+remaining+" 单";
+            }
             if(offer.isOutOfStock()){sold++; continue;}
             var a=offer.getCostA();
             var b=offer.getCostB();
@@ -188,7 +201,7 @@ final class TradeDesk {
         if(rows>0)player.displayClientMessage(Component.literal("工坊 · 按当前价备齐 "+ready+" 种"
             +(best>0?" · 单种交货最多换 "+best+" 颗绿宝石":"")
             +(sold==0?"":" · "+sold+" 种待补货"+station(villager))
-            +(limited?" · 部分折扣已到下限":"")),true);
+            +wheels+(limited?" · 部分折扣已到下限":"")),true);
     }
 
     private static String station(Villager villager) {

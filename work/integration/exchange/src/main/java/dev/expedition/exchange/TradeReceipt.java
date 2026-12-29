@@ -37,6 +37,7 @@ public final class TradeReceipt {
     static final class Totals {
         final Map<Line,Integer> lines=new LinkedHashMap<>();
         final Map<Line,StockQuote> stock=new HashMap<>();
+        final Map<Line,OrderBench.Snapshot> craft=new HashMap<>();
         int sold,ordered,nativeCount,net,difference;
         void record(Line line) {
             if(line.nativeTrade())nativeCount++; else if(line.buying())sold++; else ordered++;
@@ -63,6 +64,8 @@ public final class TradeReceipt {
                     hover.append("（首格每单 "+row.base()+"→"+row.first.count()+"）");
                 var quote=stock.get(row);
                 if(quote!=null)hover.append(quote.hint(row.first.count()));
+                var cost=craft.get(row);
+                if(cost!=null)hover.append("\n  ").append(cost.inputs(count));
             }
             return header.append(Component.literal(" [明细]").withStyle(s->s.withColor(ChatFormatting.AQUA)
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,hover))));
@@ -119,6 +122,14 @@ public final class TradeReceipt {
         var line=new Line(bundle(a),b.isEmpty()?null:bundle(b),bundle(out),offer.getBaseCostA().getCount(),
             b.isEmpty()?null:ArmorBench.masterMark(catalog,offer,job,data.getLevel()));
         var totals=visits.trade(player.getUUID(),menu,line);
+        // Snapshot the recipe at trade time, never reprice after the merchant screen closes.
+        if(!line.nativeTrade() && !line.buying() && line.mark()==null && totals.lines.size()<=10){
+            if(!WorkshopPrices.plain(out))totals.craft.remove(line);
+            else if(totals.lines.get(line)==1){
+                var cost=OrderBench.lookup(player,line.result());
+                if(cost!=null)totals.craft.put(line,cost.snapshot());
+            }
+        }
         var quote=StockQuote.after(line.base(),a.getMaxStackSize(),offer.getUses(),offer.getMaxUses(),
                 offer.getDemand(),offer.getSpecialPriceDiff(),offer.getPriceMultiplier());
         if(quote!=null)totals.stock.put(line,quote);

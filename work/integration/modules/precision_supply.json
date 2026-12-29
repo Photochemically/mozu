@@ -1,0 +1,50 @@
+{
+  "id": "precision_supply",
+  "title": "机械师齿轮补货",
+  "requires": [
+    "immersiveengineering",
+    "create",
+    "dimdoors",
+    "expedition_exchange"
+  ],
+  "dependsOn": [
+    "career_orders"
+  ],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/wheels.json": {
+      "schema": 1,
+      "orders": [
+        {
+          "job": "machinist",
+          "level": 3,
+          "emeralds": 3,
+          "input": {
+            "item": "create:andesite_alloy",
+            "count": 3
+          },
+          "result": {
+            "item": "create:cogwheel",
+            "count": 10
+          },
+          "uses": 2,
+          "xp": 5
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "create:precision_mechanism": [
+      "用 /mozu precision 查看装配备料、成功机会和机械师供货。"
+    ],
+    "create:cogwheel": [
+      "小齿轮加一块木板可制成大齿轮。职业房机械师三级起可代工小齿轮。"
+    ]
+  },
+  "jeiInfo": {
+    "create:cogwheel": [
+      "一块金板要依次装小齿轮、大齿轮和铁粒，重复五轮。",
+      "职业房三级机械师收三份安山合金和绿宝石，可代工十个小齿轮。留五个，另五个各加一块木板就够一次装配。",
+      "每批限两单，成品仍要在装配线上完成。用 /mozu precision 对比自产和委托。"
+    ]
+  }
+}

@@ -218,7 +218,23 @@ function inspect(config=cfg) {
   assert(!/TickEvent|setBaseValue|setItemSlot|setHealth|setTag|setDamageValue|setCanceled/.test(
     jar.read(prefix+'SuitEffects.class').toString('latin1')));
   const relics=payload('expedition_exchange/relics');
-  const jobs=payload('expedition_exchange/careers').orders.concat(extra,outfits,books);
+  const wheels=config.modules.precision_supply?payload('expedition_exchange/wheels').orders:[];
+  if(config.modules.precision_supply)assert.deepEqual(wheels,[{"job":"machinist","level":3,"emeralds":3,"input":{"item":"create:andesite_alloy","count":3},"result":{"item":"create:cogwheel","count":10},"uses":2,"xp":5}]);
+  contains('Catalog',['wheels','WheelOrder']);
+  contains('WorkshopPrices',['wheelOffer','WheelOrder']);
+  contains('Exchange',['PrecisionDesk']);
+  contains('PrecisionDesk',['precision','PrecisionRecipes','PrecisionPlan','WheelOrder','outcomes','continuous','arm']);
+  contains('PrecisionRecipes$Create',['resultPool','getChance','getStack','getSequence','getProcessedItem','getRequiredHeldItem','shouldKeepHeldItem','getTransitionalItem','getLoops']);
+  contains('PrecisionRecipes',['crafting/kinetics/mechanical_arm','forge:plates/brass','large_cogwheel_from_little','crafting/kinetics/shaft']);
+  contains('ArmDesk',['finish','budget','mechanical_arm']);
+  contains('ForgeDesk',['assembly','remaining','ArmDesk','PrecisionDesk','mechanisms']);
+  contains('TradeDesk',['wheelOffer','precision arm','OrderBench']);
+  contains('TradeReceipt',['OrderBench','lookup']);
+  contains('TradeReceipt$Totals',['OrderBench$Snapshot','inputs']);
+  contains('OrderBench',['BenchPlan','project','batches','ShelfGuide','hasCraftingRemainingItem']);
+  const precision=jar.read(prefix+'PrecisionRecipes$Create.class').toString('latin1');
+  for(const word of ['rollResult','nextFloat','RandomSource','advance'])assert(!precision.includes(word),word);
+  const jobs=payload('expedition_exchange/careers').orders.concat(extra,outfits,books,wheels);
   contains('ArmorBench',['isAllowedOnBooks','minecraft:enchanted_book','bookCandidate','improves']);
   contains('MasterBooks',['silk_touch','efficiency','respiration','feather_falling','blast_protection']);
   contains('RelicWorkshop',['dimdoors:world_thread','enigmaticlegacy:etherium','depth_strider']);
@@ -272,7 +288,7 @@ function inspect(config=cfg) {
     const a=payload('advancements/'+id.slice(11));
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
-  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30,10,4,8]);
+  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30+wheels.length,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
     specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};

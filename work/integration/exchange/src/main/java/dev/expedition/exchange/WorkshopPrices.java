@@ -83,11 +83,27 @@ public final class WorkshopPrices {
                 && catalog.orders().stream().anyMatch(o->o.job().equals("machinist"));
         return catalog.professions().stream().anyMatch(k->job.equals(IE+k));
     }
+    static boolean wheelOffer(MerchantOffer offer,String job,int level){
+        var a=offer.getBaseCostA();
+        var b=offer.getCostB();
+        var out=offer.getResult();
+        return WheelOrder.matches(job,level,CareerOrders.id(a),a.getCount(),CareerOrders.id(b),b.getCount(),
+            CareerOrders.id(out),out.getCount(),offer.getMaxUses(),offer.getXp(),offer.getPriceMultiplier(),
+            plain(a) && plain(b) && plain(out));
+    }
+
     private static boolean apply(MerchantOffer offer,String job,int level,Villager v) {
         int special=offer.getSpecialPriceDiff();
         if(special>=0)return false;
         if(!offer.getCostB().isEmpty()){
-            if(!CareerOrders.resident(v) || ArmorBench.masterMark(Exchange.catalog(),offer,job,level)==null)return false;
+            if(!CareerOrders.resident(v))return false;
+            if(wheelOffer(offer,job,level)){
+                int price=WheelOrder.discount(special);
+                if(price==special)return false;
+                offer.setSpecialPriceDiff(price);
+                return true;
+            }
+            if(ArmorBench.masterMark(Exchange.catalog(),offer,job,level)==null)return false;
             int base=offer.getBaseCostA().getCount();
             int capped=MasterBooks.BOOK.equals(CareerOrders.id(offer.getResult()))
                     ?MasterBooks.discount(base,special):Tempering.discount(base,special);

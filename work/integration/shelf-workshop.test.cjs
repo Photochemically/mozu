@@ -1,20 +1,18 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {assemble}=require('./build.cjs');
 const {release}=require('./asset-history.cjs');
-const cfg=require('./config.json');
 const {swaps,original,path:recipePath,grid,audit}=require('./shelf-workshop.cjs');
 const lootTables=new Map();
 const src=require('./economy.cjs').sources({lootTables});
-const pack=assemble(),ids=Object.keys(swaps);
+const pack=release(34),ids=Object.keys(swaps);
 const rows=audit(pack,src.read);
 const parts=k=>src.read('data/'+k+'.json');
 const at=id=>rows.find(row=>row.id===id);
 
 test('one optional module, seven new files, all earlier non-script hashes unchanged',()=>{
   const old=release(33);
-  const off=assemble({...cfg,modules:{...cfg.modules,shelf_workshop:false}});
+  const off=release(34,{shelf_workshop:false});
   assert.deepEqual(audit(off,src.read),[]);
   assert.deepEqual(off.files,old.files);
   assert.deepEqual([...pack.files.keys()].filter(k=>!old.files.has(k)).sort(),ids.map(recipePath).sort());
