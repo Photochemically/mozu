@@ -55,6 +55,11 @@ final class LimboRecord {
             default -> until>now?State.RESTING:State.OPEN;
         };
     }
+    static String departure(int baseline,int current){
+        return baseline>=0 && current>baseline
+            ?"已离场。本场有巨碑怪传送记录，建议在有遮挡的地方重试。"
+            :"离开校对范围，本次挑战结束。";
+    }
     static String claimProblem(State state,boolean eligible,boolean ownMenu){
         return switch(state){
             case INVALID -> "记录异常，已暂停挑战和领奖。";

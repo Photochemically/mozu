@@ -10,6 +10,9 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.stats.Stats;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +47,13 @@ public final class LimboTrial {
     private final Map<UUID,LimboInk> ink=new HashMap<>();
     private boolean verdict=LimboField.currents();
     private final Map<UUID,Long> receipts=new HashMap<>();
+    private final Map<UUID,Integer> teleportsAtJoin=new HashMap<>();
+    private static final ResourceLocation MONOLITH=ResourceLocation.parse("dimdoors:times_teleported_by_monolith");
+    // Read only at entry and on OUT. Never register a missing custom stat or change DD behaviour.
+    private static int teleports(ServerPlayer p){
+        var stat=BuiltInRegistries.CUSTOM_STAT.getOptional(MONOLITH);
+        return stat.isPresent()?p.getStats().getValue(Stats.CUSTOM,stat.get()):-1;
+    }
     private final ServerBossEvent bar=new ServerBossEvent(Component.literal("边狱 · 校对者"),
         BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.NOTCHED_6);
 
@@ -159,6 +169,12 @@ public final class LimboTrial {
         if(use==LimboInk.Use.FREE && wasQueued && !note.queued())say(p,"终审已有免费提示，未消耗潮晶。");
         return free || use==LimboInk.Use.BOUGHT || use==LimboInk.Use.VISIBLE;
     }
+    private static void offerPrize(ServerPlayer p,boolean details){
+        var line=Component.literal("首胜任选一份")
+            .append(action("精密构件 ×3","limbo claim mechanisms")).append(action("泰瑞恩钢锭 ×2","limbo claim steel"));
+        if(details)line.append(action("详情","limbo"));
+        p.sendSystemMessage(line);
+    }
     private static int info(ServerPlayer p){return info(p,false);}
     private static int info(ServerPlayer p,boolean rules){
         if(!enabled)return fail(p,"边狱挑战未启用。");
@@ -185,20 +201,19 @@ public final class LimboTrial {
             p.sendSystemMessage(Component.literal("初读招募中 · 免费助阵，不另发奖。").append(action("陪读","limbo assist")));
         if(!compact && LimboField.archive())say(p,"初校、折页、终审各两页。第四页读镜影或事先收齐三处遗址，第六页可原地潜行守印。守印不替代答题。");
         if(!compact && LimboField.shore())say(p,"第 2 页正面，第 4 页左侧，第 6 页右侧，逆读左右对换。反击可替一人挡下本次落笔。");
-        if(!compact && LimboField.hazards())say(p,"偶数页开始时红眼落笔，正对挥主手、举盾或移开两格。命中可能受伤，不算错页。");
+        if(!compact && LimboField.hazards())say(p,"偶数页开始时红眼落笔，正对挥主手、持续举盾或移开两格。命中可能受伤，不算错页。");
         if((status(p)==State.WON || status(p)==State.CLAIMED) && LimboSurvey.complete(LimboField.marks(p))){
-            var challenge=Component.literal("逆读 · 倒序复写，全对留金印。不收费，不重复发材料。");
+            var challenge=Component.literal("逆读 · 先避开巨碑怪，再倒序复写。全对留金印，免费，无重复奖励。");
             if(limbo(p) && (active==null || active.fight.reverse && active.fight.lobby()>0))challenge.append(action("挑战逆读","limbo reverse"));
             p.sendSystemMessage(challenge);
         }
         switch(status(p)){
             case INVALID -> { return fail(p,"记录异常，已暂停挑战和领奖。"); }
             case CLAIMED -> say(p,"初读已完成。你已领取过这份奖励。");
-            case WON -> p.sendSystemMessage(Component.literal("校对完成。任选一份，每人限领一次。")
-                .append(action("精密构件 ×3","limbo claim mechanisms")).append(action("泰瑞恩钢锭 ×2","limbo claim steel")));
+            case WON -> offerPrize(p,false);
             case RESTING -> say(p,"下一次挑战还需 "+((Exchange.ledger(p).getLong(KEY)-clock(p)+19)/20)+" 秒游戏时间。");
             case OPEN -> {
-                say(p,"边狱 · 校对者｜全服同场，各自在脚下安全地面应对，不传送。前 3 页记住动作，后 3 页依次重演。");
+                say(p,"边狱 · 校对者｜全服同场，在安全地面避开巨碑怪，校对本身不传送。前 3 页记住动作，后 3 页依次重演。");
                 say(p,"每页准备 4 秒，判定 2 秒。站稳，做对至少 5 页。前半同页两人答对可留下提示。胜者任选精密构件 ×3 或泰瑞恩钢锭 ×2，仅一次。");
                 say(p,"确认立即消耗主手 1 颗 "+ticket().getHoverName().getString()+"，限 8 格内。失败、离开、掉线或停服不退，冷却一个游戏日。");
                 if(active!=null && (active.fight.reverse || active.fight.lobby()==0))say(p,"本场已封册，请稍后再试。");
@@ -231,6 +246,7 @@ public final class LimboTrial {
     }
     private static void register(ServerPlayer p,LimboTrial current){
         LimboField.pause(p);
+        current.teleportsAtJoin.put(p.getUUID(),teleports(p));
         if(current.verdict)current.ink.put(p.getUUID(),new LimboInk());
         if(current.phased)current.scene.enroll(p.getUUID(),LimboArchive.read(Exchange.ledger(p)));
         current.fight.attune(p.getUUID(),LimboField.marks(p));
@@ -273,6 +289,7 @@ public final class LimboTrial {
         active.scene.remove(p.getUUID());
         active.ink.remove(p.getUUID());
         active.receipts.remove(p.getUUID());
+        active.teleportsAtJoin.remove(p.getUUID());
         active.bar.removePlayer(p);
         if(active.fight.onlyHelpers()){
             for(var other:java.util.List.copyOf(active.bar.getPlayers())){
@@ -339,6 +356,7 @@ public final class LimboTrial {
         for(var entry:results.entrySet()){
             UUID id=entry.getKey();
             ServerPlayer p=online.getPlayer(id);
+            Integer baseline=fight.has(id)?null:teleportsAtJoin.remove(id);
             if(!fight.has(id)){scene.remove(id);ink.remove(id);LimboImages.hide(id);}
             if(!fight.has(id))bar.getPlayers().stream().filter(v->v.getUUID().equals(id)).findFirst().ifPresent(bar::removePlayer);
             if(p==null)continue;
@@ -365,13 +383,13 @@ public final class LimboTrial {
                 case MISSED -> say(p,"有一处错字。再错一次便出局。");
                 case WON -> {
                     if(fight.reverse){LimboField.seal(p);say(p,"逆读完成。六页一字不差。");break;}
-                    if(win(Exchange.ledger(p),receipts.getOrDefault(id,0L)))info(p);
+                    if(win(Exchange.ledger(p),receipts.getOrDefault(id,0L)))offerPrize(p,true);
                     else fail(p,"校对记录异常，暂停发奖。");
                 }
                 case ASSISTED -> say(p,"陪读完毕。原有奖励和首胜记录未变。");
                 case DISMISSED -> say(p,"挑战者已离场，陪读结束。");
                 case LOST -> say(p,fight.reverse?"逆读中断，金印隐去。":"第二处错字。你被从书页上抹去了。");
-                case OUT -> say(p,"离开校对范围，本次挑战结束。");
+                case OUT -> say(p,departure(baseline==null?-1:baseline,teleports(p)));
             }
         }
         scene.finish(online,cue,linked,fight);

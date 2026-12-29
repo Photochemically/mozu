@@ -29,6 +29,15 @@ class LimboDuelTest {
             assertEquals(HIT,end(d,0,1,false));
         }
     }
+    @Test void guardPromptUsesActualFacingAndCannotLatchADroppedShield(){
+        for(float yaw:new float[]{359,0,58,60,180,298,300})for(boolean blocking:new boolean[]{true,false}){
+            var d=begin(false);
+            assertTrue(d.guarded(0,true));
+            boolean ready=d.guarded(yaw,blocking);
+            assertEquals(blocking && (yaw==359 || yaw==0 || yaw==58 || yaw==300),ready);
+            assertEquals(ready?BLOCK:HIT,end(d,0,yaw,blocking));
+        }
+    }
     @Test void blockingOrDodgingProtectsOnlyTheRespondingPlayer(){
         var a=begin(false);var b=begin(false);
         assertEquals(BLOCK,end(a,0,1,true));

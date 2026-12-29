@@ -41,6 +41,9 @@ final class LimboDuel {
         if(Math.cos(delta)>=0.7)return "正前";
         return Math.sin(delta)>0?"向右转":"向左转";
     }
+    boolean guarded(float currentYaw,boolean blocking){
+        return blocking && Math.cos(Math.toRadians(currentYaw-yaw))>=0.5;
+    }
     boolean perfect(){return perfect;}
     boolean ready(){return parried;}
     Response step(Cue cue,Pose p,float currentYaw,boolean swinging,boolean blocking){
@@ -55,7 +58,7 @@ final class LimboDuel {
         if(!live() || page!=cue.round())return Response.NONE;
         if(++age<WINDOW)return Response.WARN;
         if(parried)return Response.PARRY;
-        if(blocking && Math.cos(Math.toRadians(currentYaw-yaw))>=0.5)return Response.BLOCK;
+        if(guarded(currentYaw,blocking))return Response.BLOCK;
         double dx=p.x()-anchor.x(),dz=p.z()-anchor.z();
         return p.grounded() && dx*dx+dz*dz>=DODGE_DISTANCE*DODGE_DISTANCE?Response.DODGE:Response.HIT;
     }

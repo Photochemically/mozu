@@ -15,6 +15,13 @@ import static dev.expedition.exchange.LimboRecord.*;
 import static dev.expedition.exchange.ForgeGuide.Pick.*;
 
 class LimboEncounterTest {
+    @Test void departureMentionsOnlyNewMonolithTeleports(){
+        assertEquals("离开校对范围，本次挑战结束。",departure(3,3));
+        for(int[] counts:new int[][]{{-1,-1},{-1,1},{1,-1},{2,1},{0,0}})
+            assertFalse(departure(counts[0],counts[1]).contains("巨碑怪"));
+        assertTrue(departure(0,1).contains("巨碑怪"));
+        assertTrue(departure(7,9).contains("本场"));
+    }
     @Test void claimFeedbackDistinguishesAlreadyPaidFromIneligibleOrUnfinished(){
         for(State record:State.values())for(boolean eligible:new boolean[]{true,false})
             for(boolean ready:new boolean[]{true,false}){

@@ -67,7 +67,8 @@ final class LimboScene {
         }
         var edge=edges.computeIfAbsent(p.getUUID(),id->new LimboDuel());
         float offset=linked && cue!=null?LimboDuel.turn(cue.round(),reverse):0;
-        var result=edge.step(cue,pose,p.getYRot(),swing(p),p.isBlocking(),offset);
+        boolean blocking=p.isBlocking();
+        var result=edge.step(cue,pose,p.getYRot(),swing(p),blocking,offset);
         if(act!=null)result=act.sample(cue,pose,p.getYRot(),reverse,edge,result);
         boolean mirror=act!=null && result!=LimboDuel.Response.NONE && cue.round()==4 && !act.unlocked();
         arena(p,origin,cue,act,mirror);
@@ -96,7 +97,9 @@ final class LimboScene {
             else if(edge.age()%2==1)for(int j=0;j<8;j++)
                 p.serverLevel().sendParticles(p,ParticleTypes.ASH,false,a.x()+Math.sin(j*Math.PI/4)*LimboDuel.DODGE_DISTANCE,
                     a.y()+0.18,a.z()+Math.cos(j*Math.PI/4)*LimboDuel.DODGE_DISTANCE,2,0.02,0.03,0.02,0);
-            String hint=edge.ready()?"已反击 · 准备作答":edge.bearing(p.getYRot())+" · 平视挥手 / 持盾 / 移两格";
+            String hint=edge.ready()?"已反击 · 准备作答"
+                :edge.guarded(p.getYRot(),blocking)?"正面举盾 · 保持至落笔"
+                :edge.bearing(p.getYRot())+" · 平视挥手 / 持续举盾 / 移两格";
             if(act!=null && !edge.ready()){
                 if(act.sealed())hint="已守印 · 起身准备作答";
                 else hint=act.meter(cue.round())+hint;

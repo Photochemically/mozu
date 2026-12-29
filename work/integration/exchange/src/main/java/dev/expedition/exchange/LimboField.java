@@ -10,6 +10,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -156,6 +158,12 @@ final class LimboField {
         if(currents)LimboCurrent.info(p,now(p));
         return 1;
     }
+    private static void bookOffer(ServerPlayer p,int mask,MutableComponent line){
+        if(!complete(mask))return;
+        var state=Claims.status(Exchange.ledger(p),BOOK,id->true);
+        if(state==Claims.Status.READY)line.append(action("领取图鉴","limbo book"));
+        else if(state==Claims.Status.INVALID)line.append(" · 图鉴记录异常");
+    }
     static void info(ServerPlayer p){
         if(!enabled)return;
         int mask=marks(p);
@@ -165,11 +173,7 @@ final class LimboField {
             line.append(Component.literal(" "+(k.found(mask)?k.relic:k.name))
                 .withStyle(k.found(mask)?ChatFormatting.AQUA:ChatFormatting.GRAY));
         }
-        if(complete(mask)){
-            var state=Claims.status(Exchange.ledger(p),BOOK,id->true);
-            if(state==Claims.Status.READY)line.append(action("领取图鉴","limbo book"));
-            else if(state==Claims.Status.INVALID)line.append(" · 图鉴记录异常");
-        }
+        bookOffer(p,mask,line);
         if((mask&SEAL)!=0)line.append(" ").append(LimboImages.icon(LimboImages.RELIC,3));
         p.sendSystemMessage(line);
         if(shore){
@@ -204,7 +208,7 @@ final class LimboField {
         p.sendSystemMessage(local);
         if(Kind.GUEST.found(mask)){
             Visit v=visits.get(p.getUUID());
-            if(v!=null)p.sendSystemMessage(Component.literal("归缝针 · 本次入境或重登点在"+
+            if(v!=null)p.sendSystemMessage(Component.literal("归缝针 · 入境或重登点 · "+
                 heading(v.entry.getX()-p.getBlockX(),v.entry.getZ()-p.getBlockZ())+"，高度 "+v.entry.getY()+"。仅作路标。"));
         }
     }
@@ -328,17 +332,23 @@ final class LimboField {
             if(outcome==Outcome.OUTSIDE)LimboImages.hide(p.getUUID());
             else LimboImages.depart(p,outcome==Outcome.FOUND);
             var tag=Exchange.ledger(p);
-            if(outcome==Outcome.FOUND && record(tag,o.kind)){
-                journal(p,read(tag));
-                p.sendSystemMessage(Component.literal("收录 "+o.kind.name+" · "+o.kind.relic+"，"+o.kind.power+"。")
-                    .withStyle(ChatFormatting.GREEN));
-            }else p.sendSystemMessage(Component.literal(switch(outcome){
-                case FOUND -> "观察完毕，未重复发放。";
-                case CAUGHT -> "缝隙客追上了你的影子，又消失了。";
-                case EXPIRED -> "书页褪色了。可以再次观察。";
-                default -> "超出范围，观察已停止。";
-            }));
-            info(p);return;
+            boolean added=outcome==Outcome.FOUND && record(tag,o.kind);
+            int mask=read(tag);
+            if(mask<0){fail(p,"失页录异常，暂停观测和发放。");return;}
+            if(added)journal(p,mask);
+            // Keep the departing figure visible. The full journal stays one click away.
+            var result=Component.literal(added?"收录 "+o.kind.name+" · "+o.kind.relic:switch(outcome){
+                case FOUND -> "观察完毕，未重复发放";
+                case CAUGHT -> "缝隙客追上了你的影子，又消失了";
+                case EXPIRED -> "书页褪色了，可以再次观察";
+                default -> "超出范围，观察已停止";
+            });
+            if(added)result.withStyle(s->s.withColor(ChatFormatting.GREEN)
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,Component.literal(o.kind.power+"。"))));
+            result.append(" · "+Integer.bitCount(mask&ALL)+"/3");
+            bookOffer(p,mask,result);
+            p.sendSystemMessage(result.append(action("详情","limbo")));
+            return;
         }
         if(o.kind==Kind.GUEST && o.phase()!=before)
             p.playNotifySound(SoundEvents.BOOK_PAGE_TURN,SoundSource.AMBIENT,0.5f,0.75f);

@@ -48,6 +48,22 @@ test('bound personal projections have no world spawn, block, chunk load or movem
   assert.match(field,/Exchange\.deliver\(p,BOOK/);
   assert.doesNotMatch(field,/\.shrink\(|\.drop\(/);
 });
+test('automatic departures and victories leave the scene visible and retain all reward actions',()=>{
+  const read=name=>fs.readFileSync(path.join(__dirname,'exchange/src/main/java/dev/expedition/exchange',name+'.java'),'utf8');
+  const field=read('LimboField'),trial=read('LimboTrial');
+  const observe=field.slice(field.indexOf('private static void observe('),field.indexOf('if(o.kind==Kind.GUEST && o.phase()!=before)'));
+  assert.doesNotMatch(observe,/\binfo\(p\)/);
+  assert.match(observe,/LimboImages\.depart[\s\S]+bookOffer\(p,mask,result\)[\s\S]+action\("详情","limbo"\)/);
+  assert.match(field,/if\(!complete\(mask\)\)return;[\s\S]*?Claims\.Status\.READY\)line\.append\(action\("领取图鉴","limbo book"\)\)/);
+  assert.match(field,/bookOffer\(p,mask,line\)/);
+  assert.match(trial,/if\(!rules\)LimboField.info\(p\)/);
+  assert.match(trial,/if\(win\(.*\)\)offerPrize\(p,true\)/);
+  assert.match(trial,/case WON -> offerPrize\(p,false\)/);
+  for(const cmd of ['limbo claim mechanisms','limbo claim steel'])assert.equal(trial.split('"'+cmd+'"').length,2);
+  assert.match(trial,/current\.teleportsAtJoin\.put\(p\.getUUID\(\),teleports\(p\)\)/);
+  assert.match(trial,/case OUT -> say\(p,departure\(/);
+  assert.doesNotMatch(trial,/awardStat|resetStat/);
+});
 test('every named figure has a local turntable, with no reliance on the display font',()=>{
   const {catalog,views}=require('./assets/limbo-gallery.cjs');
   const names=catalog(fs.readFileSync(path.join(__dirname,'LIMBO_NAMES.md'),'utf8'));
