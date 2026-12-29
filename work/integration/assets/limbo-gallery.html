@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-<title>边狱 · 模型与命名</title>
+<title>边狱 · 演出与命名</title>
 <style>
 :root{color-scheme:dark;--ink:#e9e2d5;--gold:#dfbb85;--dim:#aea99e;--rule:#393834;--jade:#a1cfc3}
 *{box-sizing:border-box}body{margin:0;background:#141516;color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:26px 34px 65px}
@@ -32,7 +32,7 @@ footer{position:sticky;bottom:0;background:#17191aeF;border-top:1px solid var(--
 @media(max-width:850px){main{padding:16px}.layout{grid-template-columns:1fr}.stage{min-height:340px}aside{padding:16px;border:none}aside p{min-height:0}#roles{grid-template-columns:repeat(4,1fr)}.row{grid-template-columns:35px 1fr minmax(100px,38%);gap:6px}.row p{grid-row:2;grid-column:2/-1}.row input{grid-column:3;grid-row:1}.controls{justify-content:flex-start}h1{font-size:23px}}
 </style>
 <main>
-<header><h1>边狱 · 模型与命名</h1><a href="#list">全部暂名 ↓</a></header>
+<header><h1>边狱 · 演出与命名</h1><a href="#list">全部暂名 ↓</a></header>
 <div class="layout">
 <div class="stage"><canvas aria-label="拖动旋转模型"></canvas><span id="mark" class="index"></span></div>
 <aside>
@@ -41,7 +41,7 @@ footer{position:sticky;bottom:0;background:#17191aeF;border-top:1px solid var(--
 <div class="tabs" id="variants"></div>
 <label id="activeName">新名字<input type="text" autocomplete="off" placeholder="留空保留暂名"></label>
 </aside></div>
-<div class="controls"><div class="actions"><button id="pause">暂停动作</button><button id="reset">正面</button><input type="range" aria-label="水平转角" min="-180" max="180" value="-20"></div><small>拖动旋转 · 直接读取模型几何，光照与游戏内有差异</small></div>
+<div class="controls"><div class="actions"><button id="pause">暂停动作</button><button id="restart">重播</button><button id="slow">慢放</button><button id="reset">正面</button><input type="range" aria-label="水平转角" min="-180" max="180" value="-20"></div><small>拖动旋转 · 单段循环预览，光照与游戏内有差异</small></div>
 <div id="list" class="line rule"><h2>命名清单</h2><small id="count"></small></div>
 <p class="caption">填写想改的条目，导出后把文字发回来即可。内容只在当前页，关闭前请先保存。</p>
 <section id="rows"></section>
@@ -55,6 +55,7 @@ const {names,views,poses}=JSON.parse(document.querySelector('#payload').textCont
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),slider=$('[type=range]'),active=$('#activeName input');
 let id,view,frame=0,last=0,drag=null,yaw=-20,pitch=.12,depth,image,dirty=true;
+let slow=false;
 let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function make(tag,parent,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 function button(parent,name,key,run){const el=make('button',parent,name);el.dataset.key=key;el.onclick=run}
@@ -77,12 +78,13 @@ for(const n of names){
 }
 active.oninput=()=>{inputs.get(id).value=active.value;refresh()};
 function pose(key){
-  view=key;frame=0;dirty=true;
+  view=key;frame=0;dirty=true;last=null;
   for(const b of $$('#variants button'))b.setAttribute('aria-pressed',String(b.dataset.key===view));
 }
 function select(code){
+  if(code==='D3')pitch=.77;else if(id==='D3')pitch=.12;
   id=code;const n=names.find(n=>n.id===id);
-  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.30   /   '+id;
+  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.31   /   '+id;
   for(const b of $$('#roles button'))b.setAttribute('aria-pressed',String(b.dataset.key===code));
   $('#variants').replaceChildren();
   for(const [label,key] of Object.entries(views[id]))button($('#variants'),label,key,()=>pose(key));
@@ -96,6 +98,8 @@ $('#save').onclick=()=>{
 };
 function updatePlay(){$('#pause').textContent=running?'暂停动作':'播放动作'}
 $('#pause').onclick=()=>{running=!running;updatePlay()};
+$('#restart').onclick=()=>{pose(view);running=true;updatePlay()};
+$('#slow').onclick=()=>{slow=!slow;$('#slow').setAttribute('aria-pressed',String(slow))};
 slider.oninput=()=>{yaw=Number(slider.value);dirty=true};
 $('#reset').onclick=()=>{slider.value=yaw=0;pitch=0;dirty=true};
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
@@ -111,11 +115,12 @@ function resize(){
   image=ctx.createImageData(canvas.width,canvas.height);depth=new Float32Array(canvas.width*canvas.height);dirty=true;
 }
 function loop(now){
-  const length=view.startsWith('MOTH')?25:1000/15;
-  if(running&&now-last>=length){frame=(frame+1)%32;last=now-(now-last)%length;dirty=true}
+  const length=(slow?2.5:1)*(view.startsWith('MOTH')?25:view.includes('_')?50:1000/15);
+  if(last===null)last=now;
+  if(running&&now-last>=length){frame=(frame+1)%poses[view].length;last=now-(now-last)%length;dirty=true}
   if(dirty){
-    const h=id==='A1'?5:id==='A2'?18:15;
-    const zoom=id==='A7'?54:id==='A1'||id==='A2'?46:41;
+    const h=id==='D3'?4:id==='A1'||id==='C6'||view.startsWith('FX_OMEN')?6:id==='A2'?18:15;
+    const zoom=id==='D3'?112:id==='C6'?25:view.startsWith('FX_OMEN')?67:id==='A7'||view.includes('_OUT')?54:id==='A1'||id==='A2'?46:41;
     paint(image.data,depth,canvas.width,canvas.height,poses[view][frame],yaw*Math.PI/180,pitch,h,zoom);
     ctx.putImageData(image,0,0);dirty=false;
   }

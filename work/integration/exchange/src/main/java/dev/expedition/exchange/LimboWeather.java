@@ -75,7 +75,7 @@ final class LimboWeather {
             return Exchange.fail(p,"追猎已结束或已离开险区，不扣潮晶。");
         if(!LimboCurrent.pay(p,now))return Exchange.fail(p,"可用潮晶不足，离开险区也可脱身。");
         rest(now);
-        LimboImages.hide(p.getUUID());
+        LimboImages.depart(p,false);
         p.sendSystemMessage(Component.literal("止潮 · 本次追猎结束，30 秒内免追猎。"+LimboCurrent.balance(p)));
         return 1;
     }
@@ -127,7 +127,7 @@ final class LimboWeather {
         boolean fromEye=hunt.eye;
         if(result!=Result.ACTIVE){
             hunt=null;ready=now+(result==Result.ESCAPED?GRACE:REST);
-            LimboImages.hide(p.getUUID());
+            LimboImages.depart(p,result==Result.CLEARED);
             if(result==Result.CLEARED){
                 var tag=Exchange.ledger(p);
                 if(collect(tag,k)){

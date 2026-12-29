@@ -303,6 +303,7 @@ public final class LimboTrial {
         if(!enabled || e.phase!=TickEvent.Phase.END)return;
         if(active!=null && active.pressure)active.scene.input(e.getServer().getPlayerList());
         if(e.getServer().getTickCount()%5!=0)return;
+        LimboImages.sample();
         if(active!=null)active.advance(e.getServer().getPlayerList());
         LimboField.tick(e.getServer());
     }

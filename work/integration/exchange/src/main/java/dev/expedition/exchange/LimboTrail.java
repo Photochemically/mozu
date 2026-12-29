@@ -81,7 +81,9 @@ final class LimboTrail {
             p.displayClientMessage(Component.literal(pair.title+" · "+watch.hint()).withStyle(ChatFormatting.AQUA),true);
             return true;
         }
-        clear(p);
+        stop();
+        if(result==Result.CANCELLED)LimboImages.hide(p.getUUID());
+        else LimboImages.depart(p,result==Result.FINISHED);
         if(result==Result.FINISHED){
             var tag=Exchange.ledger(p);
             boolean fresh=collect(tag,pair);
@@ -102,10 +104,10 @@ final class LimboTrail {
             flight++;
             return true;
         }
-        if(flight!=0){clear(p);return true;}
+        if(flight!=0){stop();LimboImages.depart(p,false);return true;}
         var pair=available(z,p.getBlockX(),p.getBlockZ());
         if(glimpse!=null && (glimpse!=pair || !z.region().equals(seen) || frames>=16)){
-            clear(p);return true;
+            stop();LimboImages.depart(p,false);return true;
         }
         if(pair==null || !input.standing() && glimpse==null)return false;
         if(glimpse==null){

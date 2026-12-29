@@ -84,6 +84,9 @@ final class LimboExcursion {
         boolean train=s.site()==Site.TRAIN;
         var pt=s.point();
         double dx=pt.x()-p.getX(),dz=pt.z()-p.getZ(),length=Math.hypot(dx,dz);
+        if(length<1.e-6)return;
+        LimboImages.flash(p,LimboEffect.OMEN,train?0:1,
+            p.getX()+4*dx/length,p.getY()+.15,p.getZ()+4*dz/length);
         // One short directional trail. The actual task is never armed by proximity.
         for(int i=0;i<7;i++){
             double d=(1.5+0.45*i)/length;
@@ -105,6 +108,7 @@ final class LimboExcursion {
         int n=read(Exchange.ledger(p));
         noticed=s;cycle=tide;next=now+400;
         if(n<0 || s.site().found(n))return;
+        if(s.site().rare())LimboImages.front(p,LimboEffect.OMEN,s.site()==Site.TRAIN?0:1,4,.15);
         String time=s.site().rare()?" · "+((s.remaining()+19)/20)+" 秒后隐去":"";
         p.sendSystemMessage(Component.literal("发现"+s.site().title+time+" · 面向开阔处，原地即可探索。")
             .withStyle(s.site().rare()?ChatFormatting.LIGHT_PURPLE:ChatFormatting.AQUA)

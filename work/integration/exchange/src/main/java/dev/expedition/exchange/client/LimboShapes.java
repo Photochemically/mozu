@@ -9,14 +9,14 @@ import static java.lang.Math.*;
 public final class LimboShapes {
     private LimboShapes(){}
     public static final int STEPS=32;
-    private static final int INK=0x1c1922, PITCH=0x110f16, SLATE=0x413847, ASH=0x76636a,
+    static final int INK=0x1c1922, PITCH=0x110f16, SLATE=0x413847, ASH=0x76636a,
         POOL=0x244654, FOG=0x529897, LIGHT=0xaaf2df, WHITE=0xfff6da,
         BONE=0xdfceb4, WAX=0xa48978, BRASS=0xb76a3f, GOLD=0xffc466,
         VEIN=0x5c1d33, RED=0xbb2e45, EYE=0xff6262;
     // Centre and half-axes. Each part is a closed, oriented prism, including the thin wing ribs.
     public record Part(int color,double x,double y,double z,double ax,double ay,double az,
                        double bx,double by,double bz,double cx,double cy,double cz) {}
-    private static final class Shape {
+    static final class Shape {
         final List<Part> pieces=new ArrayList<>(80);
         void box(int c,double x,double y,double z,double w,double h,double d){
             pieces.add(new Part(c,x,y,z,w/2,0,0,0,h/2,0,0,0,d/2));
@@ -194,7 +194,7 @@ public final class LimboShapes {
             }
         }
         // The unbroken spine is fixed. Loose leaves fan out in the second act, then form a crown.
-        void reader(double t,int act,LimboRole role){
+        void reader(double t,int act,LimboRole role,double f){
             int edge=role==LimboRole.SEAL?GOLD:role==LimboRole.ECHO?LIGHT:BONE;
             int pen=role==LimboRole.ECHO?FOG:RED;
             double wave=sin(t);
@@ -208,8 +208,9 @@ public final class LimboShapes {
                 rod(SLATE,2*s,6,0,9*s,19,-2,3.4,5);
                 for(int j=0;j<4;j++){
                     double bend=wave*.8+sin(j+t)*.5;
-                    double x=s*(13+j*1.3+act*1.7+bend),y=9+j*4.35+act*1.3+bend;
-                    double z=-5+2*j+.6*cos(t+j);
+                    double fold=(1-f)*(1-.12*j);
+                    double x=s*(13+j*1.3+act*1.7+bend)*(1-.73*fold),y=9+j*4.35+act*1.3+bend+6*fold;
+                    double z=-5+2*j+.6*cos(t+j)+10*fold;
                     rod(j%2==0?INK:SLATE,s*3,5+j*3,-2,x,y,z,3.35,2);
                     rod(j==1?pen:edge,s*3,6+j*3,-.8,x,y+1.4,z+1,1,1);
                     rod(j%2==0?VEIN:BRASS,x,y,z,x-s*1.4,y-3,z,1.6,1.6);
@@ -217,10 +218,11 @@ public final class LimboShapes {
                 }
                 if(act>=2){
                     // Opposite leaves swap places at the loop seam, never snapping back.
-                    arc(BRASS,0,17,-5,15,t*.5+(s<0?PI:0)-.15,2.32,13,.82);
+                    double radius=5+10*f;
+                    arc(BRASS,0,17,-5,radius,t*.5+(s<0?PI:0)-.15,.4+1.92*f,13,.82);
                     for(int j=0;j<3;j++){
                         double a=t*.5+.95*j;
-                        drop(j==0?WHITE:GOLD,s*15*cos(a),17+s*15*sin(a),-4,1.3);
+                        drop(j==0?WHITE:GOLD,s*radius*cos(a),17+s*radius*sin(a),-4,1.3);
                     }
                 }
             }
@@ -327,9 +329,9 @@ public final class LimboShapes {
             case GUEST -> b.guest(t);
             case KNOCK -> b.knock(t,v);
             case MIRROR -> b.mirror(t,v);
-            case BORROWER -> b.borrower(t,v);
-            case TRAIN -> b.train(t);
-            case READER,ECHO,SEAL -> b.reader(t,v,role);
+            case BORROWER -> {b.borrower(t,v);LimboMotion.shadow(b,t,v);}
+            case TRAIN -> {b.train(t);LimboMotion.rails(b,t);}
+            case READER,ECHO,SEAL -> b.reader(t,v,role,1);
             case STRIKE,REFLECTION -> b.strike(t,v,role==LimboRole.REFLECTION);
             case PILLAR,LANE,RELIC,STAR,SHADOW,SIGNS -> b.emblem(t,role,v);
         }

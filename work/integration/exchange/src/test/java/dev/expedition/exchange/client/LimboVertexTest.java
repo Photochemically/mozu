@@ -3,6 +3,7 @@ package dev.expedition.exchange.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.expedition.exchange.LimboRole;
+import dev.expedition.exchange.LimboEffect;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,6 +36,18 @@ class LimboVertexTest {
                 assertEquals(1,a.cross(b).normalize().dot(normal),1e-4);
             }
         }
+    }
+    @Test void burstFacesAlsoKeepTheirNormalsThroughTheirFullLifetime(){
+        var pose=new PoseStack();
+        pose.mulPose(new org.joml.Quaternionf().rotationY(-.79f));
+        pose.scale(9,9,9);
+        var out=new Capture();
+        for(var fx:LimboEffect.values())for(int cue=0;cue<4;cue++)for(int t=0;t<fx.ticks;t++)
+            for(var part:LimboRenderer.overlay(fx,cue,t)){
+                out.count=0;out.rgb=part.color();
+                LimboRenderer.drawPart(pose.last(),out,0xf000f0,part);
+                assertEquals(24,out.count);
+            }
     }
     @Test void allSixFacesWindOutwardAfterClientRotationAndScale(){
         var pose=new PoseStack();

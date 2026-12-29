@@ -6,9 +6,9 @@ const {assemble}=require('./build.cjs'),cfg=require('./config.json');
 const {archive}=require('../l13/audit-lib.cjs');
 const {limboPath}=require('./relic-forging.cjs');
 const pack=assemble();
-test('0.30 keeps the 0.29 data and guide entitlement unchanged',()=>{
+test('0.31 keeps the 0.30 data and guide entitlement unchanged',()=>{
   assert.equal(cfg.guideVersion,'0.29.0');
-  const old=require('../../outputs/联动试用版-v0.29.0/文件清单.json').files;
+  const old=require('../../outputs/联动试用版-v0.30.0/文件清单.json').files;
   assert.deepEqual(old.map(v=>v.path).sort(),[...pack.files.keys()].sort());
   const drift=old.filter(row=>!row.path.endsWith('.js')&&
     createHash('sha256').update(pack.files.get(row.path).content).digest('hex')!==row.sha256);
@@ -37,7 +37,7 @@ test('pinned Dimensional Doors still owns Limbo, the fixed clock and the native 
 });
 test('bound personal projections have no world spawn, block, chunk load or movement hook',()=>{
   const dir=path.resolve(__dirname,'exchange/src/main/java/dev/expedition/exchange');
-  for(const name of ['LimboTrial','LimboField','LimboSurvey','LimboImages','LimboTide','LimboWeather','LimboDuel','LimboScene','LimboShore','LimboTrail','LimboGuard','LimboCover','LimboArchive','LimboRiddle','LimboBackdrop','LimboExcursion','LimboActs','LimboReserve','LimboCurrent','LimboDrift','LimboFinale','LimboInk','LimboRole','client/LimboRenderer','client/LimboShapes']){
+  for(const name of ['LimboTrial','LimboField','LimboSurvey','LimboImages','LimboTide','LimboWeather','LimboDuel','LimboScene','LimboShore','LimboTrail','LimboGuard','LimboCover','LimboArchive','LimboRiddle','LimboBackdrop','LimboExcursion','LimboActs','LimboReserve','LimboCurrent','LimboDrift','LimboFinale','LimboInk','LimboRole','LimboLights','LimboEffect','client/LimboMotion','client/LimboRenderer','client/LimboShapes']){
     const code=fs.readFileSync(path.join(dir,name+'.java'),'utf8');
     assert(!/\b(addFreshEntity|addWithUUID|getChunk|getBlockState|setBlock|setBlockAndUpdate|changeDimension|teleportTo|setGameMode|setDeltaMovement|forceChunk|setForced|setHealth)\s*\(/.test(code),name);
   }
@@ -51,9 +51,9 @@ test('bound personal projections have no world spawn, block, chunk load or movem
 test('every named figure has a local turntable, with no reliance on the display font',()=>{
   const {catalog,views}=require('./assets/limbo-gallery.cjs');
   const names=catalog(fs.readFileSync(path.join(__dirname,'LIMBO_NAMES.md'),'utf8'));
-  const ids=names.filter(n=>n.id.startsWith('A')||n.id==='B1').map(n=>n.id);
+  const ids=names.filter(n=>n.id.startsWith('A')||['B1','C6','D3'].includes(n.id)).map(n=>n.id);
   assert.deepEqual(ids,Object.keys(views));
-  for(const key of Object.values(views).flatMap(x=>Object.values(x)))assert.match(key,/^[A-Z]+[0-3]$/);
+  for(const key of Object.values(views).flatMap(x=>Object.values(x)))assert.match(key,/^[A-Z_]+[0-3]$/);
   assert.deepEqual(names.map(n=>n.section[0]).filter((x,i,a)=>a.indexOf(x)===i),[...'ABCDEF']);
   const page=fs.readFileSync(path.join(__dirname,'assets/limbo-gallery.html'),'utf8');
   assert(!/<script[^>]+src=|https?:|innerHTML|localStorage|fetch\(/i.test(page));

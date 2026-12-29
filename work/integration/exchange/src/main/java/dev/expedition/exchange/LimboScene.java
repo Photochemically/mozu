@@ -134,6 +134,8 @@ final class LimboScene {
                 case SEAL -> "印记挡下落笔";
                 default -> hit?"落笔命中":"队友替你挡下落笔";
             };
+            var fx=LimboEffect.impact(result,edges.get(id)!=null && edges.get(id).perfect(),aid.containsKey(id));
+            if(fx!=null)LimboImages.front(p,fx,aid.containsValue(id)?1:0,2.65,.35);
             if(finale && cue.round()==6){
                 var edge=edges.get(id);
                 LimboFinale.impact(p,edge,result,hit);

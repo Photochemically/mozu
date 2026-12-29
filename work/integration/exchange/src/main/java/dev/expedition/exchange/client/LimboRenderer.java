@@ -3,6 +3,7 @@ package dev.expedition.exchange.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.expedition.exchange.LimboRole;
+import dev.expedition.exchange.LimboEffect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -18,19 +19,42 @@ public final class LimboRenderer {
     private static final ResourceLocation STONE=ResourceLocation.parse("minecraft:textures/block/white_concrete.png");
     private static final ResourceLocation LIMBO=ResourceLocation.parse("dimdoors:limbo");
     private static final int[][] QUADS={{1,3,7,5},{4,6,2,0},{2,6,7,3},{0,1,5,4},{4,5,7,6},{0,2,3,1}};
-    private static final Part[][] CACHE=new Part[LimboRole.values().length*4*STEPS][];
+    private static final Part[][] CACHE=new Part[LimboRole.COUNT*4*STEPS][];
 
+    // Only small immutable geometry is cached. No entities, viewer identities or world references.
+    private static final Part[][] ENTRY=new Part[LimboRole.COUNT*4*20][];
+    private static final Part[][] FX=new Part[LimboEffect.values().length*4*40][];
+    private static final Part[] EMPTY={};
+    static Part[] figure(LimboRole role,int cue,float age){
+        int signal=variant(role,cue);
+        if(age<LimboMotion.arrival(role)){
+            int key=(role.ordinal()*4+signal)*20+(int)age;
+            if(ENTRY[key]==null)ENTRY[key]=LimboMotion.enter(role,signal,(int)age).toArray(Part[]::new);
+            return ENTRY[key];
+        }
+        int step=(int)(age*(role==LimboRole.MOTH?2f:.75f))&(STEPS-1);
+        int key=(role.ordinal()*4+signal)*STEPS+step;
+        if(CACHE[key]==null)CACHE[key]=model(role,signal,step).toArray(Part[]::new);
+        return CACHE[key];
+    }
+    static Part[] overlay(LimboEffect effect,int cue,int age){
+        if(effect==LimboEffect.TIDE)age%=effect.ticks;
+        if(age>=effect.ticks)return EMPTY;
+        int key=(effect.ordinal()*4+cue)*40+age;
+        if(FX[key]==null)FX[key]=LimboMotion.effect(effect,cue,age).toArray(Part[]::new);
+        return FX[key];
+    }
     public static boolean draw(Display.TextDisplay actor,TextRenderState state,PoseStack poses,
                                MultiBufferSource buffers,int light){
         if(!LIMBO.equals(actor.level().dimension().location()))return false;
-        var role=LimboRole.identify(state.text());
-        if(role==null)return false;
-        int signal=variant(role,state.text().getString().charAt(0)&3);
-        float age=actor.tickCount+Minecraft.getInstance().getFrameTime();
-        int step=(int)(age*(role==LimboRole.MOTH?2f:.75f))&(STEPS-1);
-        int key=(role.ordinal()*4+signal)*STEPS+step;
-        Part[] parts=CACHE[key];
-        if(parts==null)CACHE[key]=parts=model(role,signal,step).toArray(Part[]::new);
+        var text=state.text();
+        var role=LimboRole.identify(text);
+        var fx=role==null?LimboEffect.identify(text):null;
+        if(role==null && fx==null)return false;
+        int cue=text.getString().charAt(0)&3;
+        int tick=Math.max(0,actor.tickCount);
+        Part[] parts=fx!=null?overlay(fx,cue,tick):figure(role,cue,tick+Minecraft.getInstance().getFrameTime());
+        if(parts.length==0)return true;
         var out=buffers.getBuffer(RenderType.entitySolid(STONE));
         var pose=poses.last();
         for(var part:parts)drawPart(pose,out,light,part);

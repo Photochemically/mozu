@@ -1,6 +1,7 @@
 package dev.expedition.exchange;
 
 import com.mojang.logging.LogUtils;
+import dev.expedition.exchange.LimboLights.Slot;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,9 +26,11 @@ final class LimboImages {
         BORROWER=12,TRAIN=13,STAR=14,SHADOW=15,REFLECTION=16,LANE=17;
     static final int FIRST=0xe200;
     private record SetIds(ServerPlayer viewer,int[] ids){}
+    private static final LimboLights<Projection> lights=new LimboLights<>(LimboImages::dismiss);
     private static final Map<UUID,SetIds> sets=new HashMap<>();
     private static final Map<UUID,Projection[]> live=new HashMap<>();
     private static final Map<Integer,List<SynchedEntityData.DataValue<?>>> frames=new HashMap<>();
+    private static final java.util.Set<UUID> muted=new java.util.HashSet<>();
     private static final java.util.Set<UUID> failed=new java.util.HashSet<>();
     private static final class Projection extends Display.TextDisplay {
         final ServerPlayer viewer;
@@ -50,8 +53,10 @@ final class LimboImages {
     }
     static CompoundTag metadata(int key){
         var tag=new CompoundTag();
-        var form=LimboRole.of(key/4);
-        tag.putString("text",Component.Serializer.toJson(form.projection(key%4)));
+        int row=key/4;
+        var effect=row>=LimboRole.COUNT?LimboEffect.fromRow(row):null;
+        var form=effect==null?LimboRole.of(row):effect.source();
+        tag.putString("text",Component.Serializer.toJson(effect==null?form.projection(key%4):effect.projection(key%4)));
         tag.putString("billboard","fixed");
         tag.putString("alignment",Display.TextDisplay.Align.CENTER.getSerializedName());
         tag.putInt("background",0);
@@ -99,7 +104,65 @@ final class LimboImages {
             LogUtils.getLogger().warn("Limbo scenery disabled for this viewer, keeping text cues",failure);
         }
     }
+    private static void dismiss(Projection actor){
+        try{actor.remove();}
+        catch(RuntimeException ex){LogUtils.getLogger().warn("Unable to dismiss Limbo effect",ex);}
+    }
+    static void sample(){lights.sample();}
+    static void tide(ServerPlayer p,int cue){
+        if(cue<0){lights.drop(p.getUUID(),Slot.WATER);return;}
+        emit(p,Slot.WATER,LimboEffect.TIDE,cue,p.getX(),p.getY(),p.getZ(),0);
+    }
+    static void front(ServerPlayer p,LimboEffect effect,int cue,double distance,double height){
+        double a=Math.toRadians(p.getYRot());
+        flash(p,effect,cue,p.getX()-distance*Math.sin(a),p.getY()+height,p.getZ()+distance*Math.cos(a));
+    }
+    static void flash(ServerPlayer p,LimboEffect effect,int cue,double x,double y,double z){
+        emit(p,Slot.REPLY,effect,cue,x,y,z,LimboRole.facing(p.getX()-x,p.getZ()-z));
+    }
+    static void depart(ServerPlayer p,boolean collected){
+        var id=p.getUUID();
+        var actors=live.get(id);
+        hide(id);
+        if(actors==null)return;
+        for(int i=0;i<2;i++){
+            var old=actors[i];
+            if(old==null || old.last<0 || old.viewer!=p || old.level()!=p.level())continue;
+            var effect=LimboEffect.exit(LimboRole.of(old.last/4));
+            if(effect==null)continue;
+            // Keep the last hand/mask pose. The high bit distinguishes collection from expiry.
+            int cue=(collected?2:0)|((old.last&3)>0?1:0);
+            emit(p,i==0?Slot.FIRST:Slot.SECOND,effect,cue,old.getX(),old.getY(),old.getZ(),old.getYRot());
+        }
+    }
+    private static void emit(ServerPlayer p,Slot slot,LimboEffect effect,int cue,double x,double y,double z,float yaw){
+        var id=p.getUUID();
+        if(failed.contains(id) || muted.contains(id) || !p.level().dimension().equals(LimboField.DIM) || !p.isAlive())return;
+        try{
+            if(slot==Slot.WATER){
+                var old=lights.renew(id,cue);
+                if(old!=null && old.viewer==p && old.level()==p.level()){
+                    if(old.distanceToSqr(x,y,z)>.25){
+                        old.setPos(x,y,z);
+                        p.connection.send(new ClientboundTeleportEntityPacket(old));
+                    }
+                    return;
+                }
+            }
+            var actor=new Projection(p);
+            int key=effect.key(cue);
+            var values=frames.computeIfAbsent(key,actor::frame);
+            actor.setYRot(yaw);actor.setPos(x,y,z);
+            lights.light(id,slot,actor,effect,cue);
+            p.connection.send(actor.getAddEntityPacket());
+            p.connection.send(new ClientboundSetEntityDataPacket(actor.getId(),values));
+        }catch(RuntimeException ex){
+            lights.hide(id);muted.add(id);
+            LogUtils.getLogger().warn("Unable to play Limbo effect, retaining the original cue",ex);
+        }
+    }
     static void hide(UUID id){
+        lights.hide(id);
         var stage=sets.remove(id);
         var existing=live.remove(id);
         if(stage!=null)try{
@@ -110,12 +173,12 @@ final class LimboImages {
         catch(RuntimeException ex){LogUtils.getLogger().warn("Unable to dismiss Limbo projection",ex);}
     }
     static void forget(UUID id){
-        hide(id);failed.remove(id);
+        hide(id);failed.remove(id);muted.remove(id);
     }
     static void clear(){
         for(var id:List.copyOf(live.keySet()))hide(id);
         for(var id:List.copyOf(sets.keySet()))hide(id);
-        frames.clear();failed.clear();
+        lights.clear();frames.clear();failed.clear();muted.clear();
     }
     static void show(ServerPlayer p,int row,int tick,float yaw,double distance,double height){
         showCue(p,row,tick,yaw,distance,height,0);
@@ -134,9 +197,13 @@ final class LimboImages {
             if(actor!=null && (actor.viewer!=p || actor.level()!=p.level())){
                 hide(id);actors=new Projection[5];live.put(id,actors);actor=null;
             }
+            int key=4*row+(cue&3);
+            // Restart the local transition clock only on page 3 or 5, never on a strike or a pose check.
+            if(actor!=null && LimboRole.newAct(actor.last,key)){
+                actor.remove();actors[layer]=null;actor=null;
+            }
             boolean start=actor==null;
             if(start){ actor=new Projection(p);actors[layer]=actor; }
-            int key=4*row+(cue&3);
             if(!start && actor.last==key && actor.getX()==x && actor.getY()==y && actor.getZ()==z)return;
             var values=frames.computeIfAbsent(key,actor::frame);
             // Face the observer on placement, independent of camera pitch and free look.

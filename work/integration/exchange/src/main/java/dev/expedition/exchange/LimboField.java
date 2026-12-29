@@ -78,10 +78,10 @@ final class LimboField {
             v.reading.ready(false);
         }
     }
-    static void pause(ServerPlayer p){
+    static void pause(ServerPlayer p){reset(p);LimboImages.hide(p.getUUID());}
+    private static void reset(ServerPlayer p){
         var v=visits.get(p.getUUID());
         if(v!=null){v.focus=null;v.trail.stop();v.excursion.stop();v.current.cancel();v.glimpse=0;v.next=now(p)+400;}
-        LimboImages.hide(p.getUUID());
     }
     private static long now(ServerPlayer p){return p.server.overworld().getGameTime();}
     private static Cell cell(ServerPlayer p){return Cell.at(p.getBlockX(),p.getBlockZ());}
@@ -247,6 +247,8 @@ final class LimboField {
             var input=sample(p);
             boolean reading=p.getOffhandItem().is(Items.BOOK) && input.standing() && input.crouch();
             boolean started=v.reading.ready(reading);
+            if(currents && !v.excursion.busy() && !v.trail.busy() && v.focus==null)
+                LimboCurrent.ambient(p,time);
             if(v.current.busy()){
                 if(reading)v.reading.consume();
                 if(v.current.sample(p,time,input))continue;
@@ -305,7 +307,7 @@ final class LimboField {
             p.displayClientMessage(Component.literal("余光中出现了"+name+" · /mozu limbo"),true);
         }
         if(--v.glimpse==0 || !cell(p).equals(v.seen)){
-            v.glimpse=0;LimboImages.hide(p.getUUID());return;
+            v.glimpse=0;LimboImages.depart(p,false);return;
         }
         var kind=v.seen.kind(p.serverLevel().getSeed());
         boolean unseen=Math.cos(Math.toRadians(p.getYRot()-v.yaw))<0;
@@ -322,7 +324,9 @@ final class LimboField {
         int before=o.phase();
         var outcome=o.step(sample(p));
         if(outcome!=Outcome.ACTIVE){
-            pause(p);
+            reset(p);
+            if(outcome==Outcome.OUTSIDE)LimboImages.hide(p.getUUID());
+            else LimboImages.depart(p,outcome==Outcome.FOUND);
             var tag=Exchange.ledger(p);
             if(outcome==Outcome.FOUND && record(tag,o.kind)){
                 journal(p,read(tag));

@@ -2,6 +2,7 @@ package dev.expedition.exchange.client;
 
 import com.google.gson.Gson;
 import dev.expedition.exchange.LimboRole;
+import dev.expedition.exchange.LimboEffect;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,7 +24,19 @@ public final class LimboGallery {
                 for(int i=0;i<LimboShapes.STEPS;i++)
                     frames.add(LimboShapes.model(role,cue,i).stream().map(LimboGallery::part).toList());
                 gallery.put(role.name()+cue,frames);
+                if(LimboMotion.arrival(role)>0){
+                    var enter=new java.util.ArrayList<Object>();
+                    for(int i=0;i<32;i++)
+                        enter.add(LimboMotion.enter(role,cue,i).stream().map(LimboGallery::part).toList());
+                    gallery.put("IN_"+role.name()+cue,enter);
+                }
             }
+        }
+        for(var fx:LimboEffect.values())for(int cue=0;cue<4;cue++){
+            var seq=new java.util.ArrayList<Object>();
+            for(int tick=0;tick<fx.ticks;tick++)
+                seq.add(LimboMotion.effect(fx,cue,tick).stream().map(LimboGallery::part).toList());
+            gallery.put("FX_"+fx.name()+cue,seq);
         }
         Files.writeString(Path.of(args[0]),new Gson().toJson(gallery));
     }

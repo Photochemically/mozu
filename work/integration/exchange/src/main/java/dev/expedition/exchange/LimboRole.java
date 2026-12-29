@@ -9,6 +9,7 @@ public enum LimboRole {
     RELIC(6,8), KNOCK(7,9), MIRROR(8,9), PILLAR(9,16), STRIKE(10,12), SIGNS(11,9),
     BORROWER(2,7), TRAIN(0,8), STAR(5,8), SHADOW(4,8), REFLECTION(8,9), LANE(9,8);
     private static final LimboRole[] ALL=values();
+    public static final int COUNT=ALL.length;
     private static final ResourceLocation FONT=ResourceLocation.parse("expedition_exchange:limbo");
     final int glyph,scale;
     private final String marker;
@@ -23,13 +24,18 @@ public enum LimboRole {
     public static LimboRole identify(Component text){
         var style=text.getStyle();
         String marker=style.getInsertion();
-        if(marker==null || !FONT.equals(style.getFont()) || !text.getSiblings().isEmpty())return null;
-        for(var form:ALL)if(form.marker.equals(marker)){
-            String s=text.getString();
-            if(s.length()==1 && ((s.charAt(0)-LimboImages.FIRST)>>2)==form.glyph)return form;
-            return null;
-        }
+        if(marker!=null)for(var form:ALL)if(form.marker.equals(marker))
+            return matches(text,form.glyph)?form:null;
         return null;
+    }
+    static boolean matches(Component text,int glyph){
+        if(!FONT.equals(text.getStyle().getFont()) || !text.getSiblings().isEmpty())return false;
+        String s=text.getString();
+        return s.length()==1 && ((s.charAt(0)-LimboImages.FIRST)>>2)==glyph;
+    }
+    public boolean reader(){return this==READER || this==ECHO || this==SEAL;}
+    static boolean newAct(int old,int key){
+        return old>=0 && (key&3)>(old&3) && of(old/4).reader() && of(key/4).reader();
     }
     // Model front is local +Z. Display uses a negative Y rotation, measured from world +Z.
     static float facing(double dx,double dz){return (float)Math.toDegrees(Math.atan2(-dx,dz));}

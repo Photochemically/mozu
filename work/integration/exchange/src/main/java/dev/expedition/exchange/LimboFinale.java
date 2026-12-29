@@ -78,7 +78,11 @@ final class LimboFinale {
     }
     static void close(ServerPlayer p,Result result,boolean reverse){
         boolean win=result==Result.WON || result==Result.ASSISTED;
-        if(!win && result!=Result.LOST)return;
+        int closing=LimboEffect.closing(result,reverse);
+        if(closing<0)return;
+        // The final pose can leave the reader looking up or down. Offset the book towards that gaze.
+        double pitch=Math.toRadians(Math.max(-65,Math.min(65,p.getXRot())));
+        LimboImages.front(p,LimboEffect.CLOSE,closing,4*Math.cos(pitch),Math.max(.12,.65-4*Math.sin(pitch)));
         for(int i=0;i<12;i++){
             double angle=i*Math.PI/6;
             double radius=win?2.5:1.4;
