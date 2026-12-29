@@ -38,7 +38,15 @@ public final class TradeReceipt {
         final Map<Line,Integer> lines=new LinkedHashMap<>();
         final Map<Line,StockQuote> stock=new HashMap<>();
         final Map<Line,OrderBench.Snapshot> craft=new HashMap<>();
+        final Map<Line,WireMarket.Comparison> production=new LinkedHashMap<>();
         int sold,ordered,nativeCount,net,difference;
+        void compare(Line line,FactoryPlan.Routes recipes){
+            int lots=lines.get(line);
+            var old=production.remove(line);
+            if(old==null && (lots>1 || production.size()>=10))return;
+            var now=WireMarket.compare(line,lots,recipes);
+            if(now!=null && now.consistent(old))production.put(line,now);
+        }
         void record(Line line) {
             if(line.nativeTrade())nativeCount++; else if(line.buying())sold++; else ordered++;
             net+=line.delta();
@@ -67,8 +75,10 @@ public final class TradeReceipt {
                 var cost=craft.get(row);
                 if(cost!=null)hover.append("\n  ").append(cost.inputs(count));
             }
-            return header.append(Component.literal(" [明细]").withStyle(s->s.withColor(ChatFormatting.AQUA)
+            header.append(Component.literal(" [明细]").withStyle(s->s.withColor(ChatFormatting.AQUA)
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,hover))));
+            production.forEach((row,comparison)->header.append(FactoryDesk.comparison(row.buying(),comparison)));
+            return header;
         }
     }
     static final class Visits<T> {
@@ -122,6 +132,16 @@ public final class TradeReceipt {
         var line=new Line(bundle(a),b.isEmpty()?null:bundle(b),bundle(out),offer.getBaseCostA().getCount(),
             b.isEmpty()?null:ArmorBench.masterMark(catalog,offer,job,data.getLevel()));
         var totals=visits.trade(player.getUUID(),menu,line);
+        if((!line.nativeTrade() || job.equals(WorkshopPrices.IE+"electrician")) && line.mark()==null){
+            try{
+                if(WorkshopPrices.plain(a) && (b.isEmpty() || WorkshopPrices.plain(b)) && WorkshopPrices.plain(out)
+                        && WireMarket.listed(catalog,WorkshopPrices.describe(offer,job,data.getLevel()),line.second()))
+                    totals.compare(line,new FactoryRecipes(player.level()));
+                else totals.production.remove(line);
+            }catch(LinkageError|RuntimeException incompatible){
+                totals.production.remove(line); // Keep the real transaction even when a mod recipe is unavailable.
+            }
+        }
         // Snapshot the recipe at trade time, never reprice after the merchant screen closes.
         if(!line.nativeTrade() && !line.buying() && line.mark()==null && totals.lines.size()<=10){
             if(!WorkshopPrices.plain(out))totals.craft.remove(line);

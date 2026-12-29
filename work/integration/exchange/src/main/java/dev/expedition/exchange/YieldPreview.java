@@ -72,7 +72,18 @@ final class YieldPreview {
             }
         }
         if(ModList.get().isLoaded("create")) {
-            try { show(player,Wheel.estimate(player,sample.copy())); }
+            try {
+                if(WorkshopPrices.plain(sample) && WirePlan.stripped(CareerOrders.id(sample))!=null){
+                    String id=new FactoryRecipes(player.level()).strip(CareerOrders.id(sample));
+                    if(id!=null){
+                        var bare=ForgeGuide.sample(id).copyWithCount(sample.getCount());
+                        show(player,Component.literal("剪线钳剥皮 · 基础磨损 "+sample.getCount()+" 点，取回 ")
+                            .append(bare.getHoverName()).append(" ×"+sample.getCount()+"，麻布不返还。保留裸线圈或继续粉碎，二选一。"));
+                        show(player,Component.literal("剥皮后再加工 · ").append(Wheel.estimate(player,bare)));
+                    }
+                }
+                show(player,Wheel.estimate(player,sample.copy()));
+            }
             catch(RuntimeException | LinkageError ex){ show(player,Component.literal("粉碎配方无法估算，请查看 JEI。")); }
         }
         if(ModList.get().isLoaded("immersiveengineering")) {

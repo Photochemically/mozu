@@ -11,7 +11,7 @@ final class FactoryPlan {
     static final String BRASS=C+"brass_ingot", WIRE=IE+"wire_copper", ALLOY=C+"andesite_alloy";
     static final String IRON_BITS=V+"iron_nugget", TIMBER="#stripped", GLASS="#forge:glass";
     static final List<String> CASINGS=List.of(C+"andesite_casing",C+"brass_casing",C+"copper_casing");
-    static final List<String> METALS=List.of("gold","iron","brass","copper","nickel","steel");
+    static final List<String> METALS=List.of("gold","iron","brass","copper","nickel","steel","aluminum","electrum","lead");
     static String plate(String metal){return "#forge:plates/"+metal;}
     static String ingot(String metal){
         return switch(metal){
@@ -36,7 +36,7 @@ final class FactoryPlan {
         };
     }
     static boolean component(String id){
-        return CASINGS.contains(id) || List.of(TUBE,VACUUM,ADV,WHISK,POLISHED,ROSE,WIRE,BRASS).contains(id)
+        return WirePlan.ASSEMBLIES.contains(id) || WirePlan.metal(id)!=null || CASINGS.contains(id) || List.of(TUBE,VACUUM,ADV,WHISK,POLISHED,ROSE,WIRE,BRASS).contains(id)
             || METALS.stream().anyMatch(m->plate(m).equals(id) || sheet(m).equals(id) || (IE+"plate_"+m).equals(id));
     }
     record Input(String item,int amount){
@@ -46,6 +46,7 @@ final class FactoryPlan {
         Method(String label){this(label,0,0);}
         Method{if(label.isBlank() || energy<0 || ticks<0 || energy>0 && ticks==0)throw new IllegalArgumentException("machine");}
         String cost(int runs){
+            if(label.equals(WirePlan.HAND))return "剪线钳 · 基础磨损 "+runs+" 点";
             return label+(ticks==0?"":" "+LineCost.draw(runs,energy,ticks)+" FE / "+(long)ticks*runs+" 配方刻");
         }
     }
@@ -67,12 +68,15 @@ final class FactoryPlan {
     record Supply(Rule offer,int limit){
         Supply{if(limit<1 || limit>64)throw new IllegalArgumentException("stock limit");}
     }
+    enum Variant { NORMAL, HAND, MECHANICAL }
+    private final Variant variant;
     private final Routes routes;
     private final Map<String,Supply> supplies;
     private final Map<String,Integer> left=new TreeMap<>(),demand=new LinkedHashMap<>(),used=new LinkedHashMap<>();
     private final Map<String,Stock> raw=new LinkedHashMap<>();
     private final List<Batch> jobs=new ArrayList<>();
-    private FactoryPlan(Routes routes,Map<String,Supply> supplies){
+    private FactoryPlan(Routes routes,Map<String,Supply> supplies,Variant variant){
+        this.variant=variant;
         this.routes=routes;
         this.supplies=supplies;
     }
@@ -125,15 +129,34 @@ final class FactoryPlan {
             remaining-=batches;
             if(remaining==0)return;
         }
-        if(key.equals(WIRE)){
-            String copper=plate("copper");
-            var saw=routes.alternate(WIRE,copper);
-            if(saw!=null && saw.output()==2 && saw.inputs().equals(List.of(new Input(copper,1)))){
-                int free=left.entrySet().stream().filter(e->routes.accepts(copper,e.getKey()))
-                    .mapToInt(e->Math.max(0,e.getValue()-demand.getOrDefault(e.getKey(),0))).sum()-demand.getOrDefault(copper,0);
-                int sawn=Math.min(remaining,2*Math.max(0,free));
+        if(key.equals(WirePlan.BASIC) && variant==Variant.MECHANICAL){
+            var recipe=routes.alternate(key,TUBE);
+            if(recipe!=null){make(key,remaining,recipe);return;}
+        }
+        String wire=WirePlan.metal(key);
+        if(wire!=null){
+            if(variant==Variant.HAND){
+                var scissors=routes.alternate(key,WirePlan.CUTTER);
+                if(scissors!=null){make(key,remaining,scissors);return;}
+            }
+            String sheet=plate(wire);
+            var saw=routes.alternate(key,sheet);
+            if(saw!=null && saw.output()==2 && saw.inputs().equals(List.of(new Input(sheet,1)))){
+                int free=left.entrySet().stream().filter(e->routes.accepts(sheet,e.getKey()))
+                    .mapToInt(e->Math.max(0,e.getValue()-demand.getOrDefault(e.getKey(),0))).sum()-demand.getOrDefault(sheet,0);
+                int sawn=(int)Math.min(remaining,2L*Math.max(0,free));
                 if(sawn>0)make(key,sawn,saw);
                 remaining-=sawn;
+                if(remaining==0)return;
+            }
+            for(String grain:scrap(wire)){
+                int free=left.getOrDefault(grain,0)-demand.getOrDefault(grain,0);
+                int drawn=Math.min(remaining,2*(Math.max(0,free)/9));
+                if(drawn==0)continue;
+                var die=routes.alternate(key,grain);
+                if(die==null || die.output()!=2 || !die.inputs().equals(List.of(new Input(grain,9))))continue;
+                make(key,drawn,die);
+                remaining-=drawn;
                 if(remaining==0)return;
             }
         }
@@ -147,7 +170,11 @@ final class FactoryPlan {
     }
     static Bill plan(Map<String,Integer> requested,Map<String,Integer> stock,Routes routes,boolean bulk,
                      Map<String,Supply> supplies){
-        var p=new FactoryPlan(routes,supplies);
+        return plan(requested,stock,routes,bulk,supplies,Variant.NORMAL);
+    }
+    static Bill plan(Map<String,Integer> requested,Map<String,Integer> stock,Routes routes,boolean bulk,
+                     Map<String,Supply> supplies,Variant variant){
+        var p=new FactoryPlan(routes,supplies,variant);
         requested.forEach((id,n)->{
             if(n<1 || n>16384 || id.isBlank())throw new IllegalArgumentException("demand");
             p.demand.put(id,n);
@@ -156,9 +183,11 @@ final class FactoryPlan {
             if(n<0 || id.startsWith("#"))throw new IllegalArgumentException("stock");
             if(n>0)p.left.put(id,n);
         });
+        for(String id:WirePlan.ASSEMBLIES)p.expand(id,false,null);
         p.expand(ADV,false,null);
         for(String id:CASINGS)p.expand(id,false,null);
-        for(String id:List.of(TUBE,WHISK,VACUUM,POLISHED,ROSE,WIRE))p.expand(id,bulk,null);
+        for(String id:List.of(TUBE,WHISK,VACUUM,POLISHED,ROSE))p.expand(id,bulk,null);
+        for(String m:WirePlan.METALS)p.expand(WirePlan.wire(m),false,null);
         for(String m:METALS){
             p.expand(sheet(m),false,m);
             if(!sheet(m).equals(IE+"plate_"+m))p.expand(IE+"plate_"+m,false,m);

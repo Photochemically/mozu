@@ -1,6 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.37.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[板材、机壳与电子管](work/integration/EXCHANGE.md#factory-0370)在精密装配、职业房报价和附魔工坊按需读取当前配方，分开核算通用材料、指定成品、机加工与整单代工。可选模块 `factory_stock` 增加三种金属粒直接压板。不改职业、奖励和存档。[本版](PROGRESS.md#factory-0370)已离线验证。
+当前开发版为 0.38.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[0.38.0 电工备料与成交回执](work/integration/EXCHANGE.md#wire-0380)复用工坊整批备料计算，成交后按实付与实收重新核对同量自产。可选模块 `wire_workshop` 负责铅粒拉线和旧电气件粉碎。成本提示不修改成交、库存、折扣或存档。[本版](PROGRESS.md#wire-0380)已离线验证。
+
+0.37.0 [板材、机壳与电子管](work/integration/EXCHANGE.md#factory-0370)在精密装配、职业房报价和附魔工坊按需读取当前配方，分开核算通用材料、指定成品、机加工与整单代工。可选模块 `factory_stock` 增加三种金属粒直接压板。不改职业、奖励和存档。[0.37.0](PROGRESS.md#factory-0370)已离线验证。
 
 [精密装配与代工](work/integration/EXCHANGE.md#precision-0360)读取服务器装配顺序和结果权重，区分平均投入、九成把握的备料量和连续回流。机械师限量代工小齿轮，沿用职业房报价、折扣和补货。交易查询与回执对照同量工作台配方。查询不扣料，不改变概率和奖励。[0.36.0](PROGRESS.md#precision-0360)已离线验证。
 

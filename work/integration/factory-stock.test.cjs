@@ -2,10 +2,9 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
-const {assemble}=require('./build.cjs');
 const {release}=require('./asset-history.cjs');
 const {sources,batch}=require('./economy.cjs');
-const s=sources(),built=assemble(), C='create:', IE='immersiveengineering:', V='minecraft:';
+const s=sources(),built=release(37), C='create:', IE='immersiveengineering:', V='minecraft:';
 const original=id=>s.read('data/'+id.replace(':','/recipes/')+'.json');
 const payload=key=>JSON.parse(built.files.get('kubejs/data/expedition/expedition_exchange/'+key+'.json').content);
 function cost(recipe,inputs,item,n=1){

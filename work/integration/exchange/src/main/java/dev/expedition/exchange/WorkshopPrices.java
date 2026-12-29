@@ -43,7 +43,7 @@ public final class WorkshopPrices {
             };
         }
         boolean tracked(){
-            if(floor()>0 || MarketLimits.resaleMetal(this)!=null)return true;
+            if(WireMarket.nativeOffer(this) || floor()>0 || MarketLimits.resaleMetal(this)!=null)return true;
             if(!single || !plain || level<1 || level>5 || !first.equals(EM) || base<1 || base>3
                     || count!=1 || max!=12 || xp!=1 || multiplier!=0.2f)return false;
             return (job.equals(IE+"machinist") && result.equals(IE+"hammer"))

@@ -246,7 +246,18 @@ function inspect(config=cfg) {
     'BlueprintCraftingRecipe','getBaseIngredient','blueprintCategory']);
   contains('FactoryRecipes$Kinetic',['ManualApplicationRecipe','getProcessedItem','getRequiredHeldItem',
     'shouldKeepHeldItem','SandPaperPolishingRecipe','MixingRecipe','getRequiredHeat','getChance','getFluidResults']);
-  for(const cls of ['FactoryPlan','FactoryDesk','FactorySupply','FactoryRecipes','FactoryRecipes$Engineer','FactoryRecipes$Kinetic']){
+  contains('FactoryDesk',['wires','WirePlan','comparison','MECHANICAL','HAND']);
+  contains('FactoryRecipes',['WirePlan','blueprint/component_electronic','strip','grid']);
+  contains('FactoryRecipes$Engineer',['TurnAndCopyRecipe','isQuarterTurn','getCopyTargets']);
+  contains('FactoryRecipes$Kinetic',['MechanicalCraftingRecipe','CuttingRecipe']);
+  contains('WirePlan',['expedition:mechanical_electronic','crafting/strip_','wirecoil_steel','wirecoil_redstone','forge:fiber_hemp']);
+  contains('ArcRates',['wire_lead','ingot_lead']);
+  contains('YieldPreview',['strip','WirePlan']);
+  contains('TradeReceipt',['WireMarket','listed','FactoryRecipes']);
+  contains('TradeReceipt$Totals',['WireMarket','consistent','comparison']);
+  contains('WorkshopPrices$Offer',['nativeOffer']);
+  contains('WireMarket',['nativeOffer','FactoryPlan','produce']);
+  for(const cls of ['WireMarket','WirePlan','WirePlan$Grid','FactoryPlan','FactoryDesk','FactorySupply','FactoryRecipes','FactoryRecipes$Engineer','FactoryRecipes$Kinetic']){
     const bytes=jar.read(prefix+cls+'.class').toString('latin1');
     for(const name of ['consumeInputs','rollResults','awardRecipes','setItem','setChanged','m_41774_','m_41776_',
         'manualApplicationRecipesApplyInWorld','net/minecraft/world/entity/npc/Villager'])

@@ -57,7 +57,15 @@ final class FactoryRecipes implements Routes {
     }
     @Override public Rule alternate(String id,String feed){
         return cached(id+"/"+feed,()->{
-            if(id.equals(WIRE) && feed.equals(plate("copper")))return optional("create",()->Kinetic.saw(level));
+            if(id.equals(WirePlan.BASIC) && feed.equals(TUBE))return grid(WirePlan.mechanical());
+            var metal=WirePlan.metal(id);
+            if(metal!=null){
+                if(feed.equals(plate(metal)))return optional("create",()->Kinetic.saw(level,metal));
+                if(feed.equals(WirePlan.CUTTER))return grid(WirePlan.cut(id));
+                if(!scrap(metal).contains(feed))return null;
+                var die=press(feed,9,id,2,"wire");
+                return die==null?null:new Rule(2,List.of(new Input(feed,9)),List.of(die));
+            }
             if(feed.equals(IRON_BITS)){
                 if(id.equals(TUBE))return blueprint("expedition:bill_electron_tubes",TUBE,3,
                     new Input(IRON_BITS,27),new Input(POLISHED,3));
@@ -76,18 +84,61 @@ final class FactoryRecipes implements Routes {
             new Input("#forge:gems/quartz",1),new Input("#forge:dusts/redstone",8));
         if(id.equals(POLISHED))return optional("create",()->Kinetic.polish(this));
         if(id.equals(BRASS))return optional("create",()->Kinetic.mix(this));
+        if(id.equals(WirePlan.BASIC)){
+            var standard=blueprint(IE+"blueprint/component_electronic",id,1,
+                new Input(WirePlan.SLAB,1),new Input("#forge:gems/quartz",1),new Input(WirePlan.RED,1),
+                new Input(WirePlan.wire("electrum"),1));
+            return standard!=null?standard:grid(WirePlan.mechanical());
+        }
+        if(WirePlan.ASSEMBLIES.contains(id))return grid(WirePlan.assembly(id));
         if(id.equals(ADV))return blueprint(IE+"blueprint/component_electronic_adv",id,1,
-            new Input("#forge:plates/plastic",1),new Input(VACUUM,2),new Input("#forge:wires/aluminum",1));
+            new Input("#forge:plates/plastic",1),new Input(VACUUM,2),new Input(WirePlan.wire("aluminum"),1));
         if(id.equals(VACUUM))return blueprint(IE+"blueprint/electron_tube",id,3,new Input(GLASS,1),
             new Input(plate("nickel"),1),new Input(WIRE,1),new Input("#forge:dusts/redstone",1));
-        if(id.equals(WIRE)){
-            var die=press(ingot("copper"),1,WIRE,2,"wire");
-            if(die!=null)return new Rule(2,List.of(new Input(ingot("copper"),1)),List.of(die));
-            return optional("create",()->Kinetic.saw(level));
+        String wire=WirePlan.metal(id);
+        if(wire!=null){
+            var die=press(ingot(wire),1,id,2,"wire");
+            if(die!=null)return new Rule(2,List.of(new Input(ingot(wire),1)),List.of(die));
+            var saw=optional("create",()->Kinetic.saw(level,wire));
+            return saw!=null?saw:grid(WirePlan.cut(id));
         }
         for(String m:METALS)if(id.equals(plate(m)) || id.equals(sheet(m)) || id.equals(IE+"plate_"+m))
             return rolled(m,id);
         return null;
+    }
+    String strip(String id){
+        var g=WirePlan.cut(id);
+        return WirePlan.stripped(id)!=null && grid(g)!=null?g.product():null;
+    }
+    private static boolean cell(Ingredient actual,String key){
+        if(key.isEmpty())return actual.isEmpty();
+        if(key.startsWith("#"))return matches(actual,key);
+        var sample=sample(key);
+        if(key.equals(WirePlan.CUTTER)){
+            var json=actual.toJson();
+            return json.isJsonObject() && json.getAsJsonObject().size()==1 && json.getAsJsonObject().has("item")
+                && key.equals(json.getAsJsonObject().get("item").getAsString()) && !sample.isEmpty()
+                && actual.test(sample) && sample.isDamageableItem() && sample.hasCraftingRemainingItem();
+        }
+        var name=WirePlan.asTag(key);
+        return name==null?matches(actual,key):tag(actual,name) && actual.test(sample);
+    }
+    private Rule grid(WirePlan.Grid g){
+        var r=get(g.recipe());
+        if(r==null || !result(r.getResultItem(level.registryAccess()),g.product(),g.count()))return null;
+        boolean compatible=switch(g.kind()){
+            case TURN -> Boolean.TRUE.equals(optional("immersiveengineering",()->Engineer.turn(r)));
+            case CRAFTER -> Boolean.TRUE.equals(optional("create",()->Kinetic.mechanical(r)));
+            case BENCH -> r.getClass()==ShapedRecipe.class && r instanceof ShapedRecipe shape
+                && shape.getWidth()==3 && shape.getHeight()==3;
+            case CUT -> r.getClass()==ShapelessRecipe.class;
+        };
+        if(!compatible)return null;
+        var cells=r.getIngredients();
+        if(cells.size()!=g.cells().size())return null;
+        boolean reverse=g.kind()==WirePlan.Kind.CUT && cell(cells.get(0),WirePlan.CUTTER);
+        for(int i=0;i<cells.size();i++)if(!cell(cells.get(i),g.cells().get(reverse?1-i:i)))return null;
+        return g.rule();
     }
     private Rule bench(String path,String id,int width,int height,Input... feeds){
         var r=get(C+"crafting/"+path);
@@ -131,6 +182,12 @@ final class FactoryRecipes implements Routes {
     }
 
     private static final class Engineer {
+        static boolean turn(Recipe<?> raw){
+            return raw instanceof blusunrize.immersiveengineering.common.crafting.fluidaware.TurnAndCopyRecipe r
+                && raw.getClass()==blusunrize.immersiveengineering.common.crafting.fluidaware.TurnAndCopyRecipe.class
+                && r.getRecipeWidth()==3 && r.getRecipeHeight()==3 && r.isQuarterTurn() && !r.isEightTurn()
+                && (r.getCopyTargets()==null || r.getCopyTargets().length==0) && !r.hasCopyPredicate();
+        }
         static Rule blueprint(Recipe<?> raw,String id,int count,Input[] inputs){
             if(!(raw instanceof blusunrize.immersiveengineering.api.crafting.BlueprintCraftingRecipe b)
                 || raw.getClass()!=blusunrize.immersiveengineering.api.crafting.BlueprintCraftingRecipe.class
@@ -138,7 +195,7 @@ final class FactoryRecipes implements Routes {
                 || b.inputs.length!=inputs.length)return null;
             for(int i=0;i<inputs.length;i++){
                 var item=inputs[i].item();
-                String requiredTag=item.equals(WIRE)?"forge:wires/copper":null;
+                String requiredTag=WirePlan.asTag(item);
                 var base=b.inputs[i].getBaseIngredient();
                 if(b.inputs[i].getCount()!=inputs[i].amount() || (requiredTag!=null?
                     !tag(base,requiredTag) || !base.test(sample(item)):!matches(base,item)))return null;
@@ -165,12 +222,18 @@ final class FactoryRecipes implements Routes {
             var out=r.getRollableResults().get(0);
             return out.getChance()==1 && result(out.getStack(),id,n);
         }
-        static Rule saw(Level level){
-            var raw=level.getRecipeManager().byKey(ResourceLocation.parse(C+"cutting/compat/immersiveengineering/wire_copper")).orElse(null);
+        static boolean mechanical(Recipe<?> raw){
+            return raw instanceof com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe r
+                && raw.getClass()==com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe.class
+                && r.getWidth()==2 && r.getHeight()==2;
+        }
+        static Rule saw(Level level,String metal){
+            String wire=WirePlan.wire(metal);
+            var raw=level.getRecipeManager().byKey(ResourceLocation.parse(C+"cutting/compat/immersiveengineering/wire_"+metal)).orElse(null);
             if(!(raw instanceof com.simibubi.create.content.kinetics.saw.CuttingRecipe r)
-                || r.getClass()!=com.simibubi.create.content.kinetics.saw.CuttingRecipe.class || !fixed(r,WIRE,2)
-                || r.getIngredients().size()!=1 || !matches(r.getIngredients().get(0),plate("copper")))return null;
-            return new Rule(2,List.of(new Input(plate("copper"),1)),List.of(new Method("动力锯选铜线")));
+                || r.getClass()!=com.simibubi.create.content.kinetics.saw.CuttingRecipe.class || !fixed(r,wire,2)
+                || r.getIngredients().size()!=1 || !matches(r.getIngredients().get(0),plate(metal)))return null;
+            return new Rule(2,List.of(new Input(plate(metal),1)),List.of(new Method("动力锯选线材")));
         }
         static Rule polish(FactoryRecipes f){
             var raw=f.get(C+"sandpaper_polishing/rose_quartz");

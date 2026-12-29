@@ -6,7 +6,7 @@ import static dev.expedition.exchange.WorkshopPrices.IE;
 record RoutePlan(String metal,Form form) {
     enum Form { INGOT, NUGGET, SHEET, PLATE }
     static RoutePlan of(String id){
-        for(String metal:java.util.List.of("iron","copper","aluminum","steel","electrum","gold","brass","nickel")){
+        for(String metal:java.util.List.of("iron","copper","aluminum","steel","electrum","gold","brass","nickel","lead")){
             boolean nativeMetal=metal.equals("iron") || metal.equals("copper") || metal.equals("gold");
             if(id.equals(FactoryPlan.ingot(metal)))return new RoutePlan(metal,Form.INGOT);
             if(!metal.equals("brass") && id.equals(IE+"plate_"+metal))return new RoutePlan(metal,Form.PLATE);
@@ -16,7 +16,7 @@ record RoutePlan(String metal,Form form) {
         return null;
     }
     boolean rods(){return metal.equals("iron") || metal.equals("steel") || metal.equals("aluminum");}
-    boolean wire(){return java.util.List.of("copper","aluminum","steel","electrum").contains(metal);}
+    boolean wire(){return WirePlan.METALS.contains(metal);}
     String plate(){return IE+"plate_"+metal;}
     String sheet(){return FactoryPlan.sheet(metal);}
     String wires(){return IE+"wire_"+metal;}

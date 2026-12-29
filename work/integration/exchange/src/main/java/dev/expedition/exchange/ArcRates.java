@@ -14,6 +14,7 @@ record ArcRates(String input,String ingot,int batch,double amount) {
         // sheet and must not set the recovery rate for both machine-cut wires.
         var stock=switch(name){
             case "wire_aluminum","stick_aluminum" -> IE+"ingot_aluminum";
+            case "wire_lead" -> IE+"ingot_lead";
             case "wire_electrum" -> IE+"ingot_electrum";
             case "wire_steel","stick_steel" -> IE+"ingot_steel";
             case "wire_copper" -> "minecraft:copper_ingot";

@@ -1,5 +1,5 @@
 {
-  "version": "0.37.0",
+  "version": "0.38.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -68,6 +68,7 @@
     "limbo_trial": true,
     "shelf_workshop": true,
     "precision_supply": true,
-    "factory_stock": true
+    "factory_stock": true,
+    "wire_workshop": true
   }
 }

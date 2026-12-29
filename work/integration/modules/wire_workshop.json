@@ -1,0 +1,319 @@
+{
+  "id": "wire_workshop",
+  "title": "线材加工与旧电气件回收",
+  "requires": [
+    "immersiveengineering",
+    "create",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "press_wire_lead": {
+      "type": "immersiveengineering:metal_press",
+      "energy": 2400,
+      "input": {
+        "base_ingredient": {
+          "item": "immersiveengineering:nugget_lead"
+        },
+        "count": 9
+      },
+      "mold": "immersiveengineering:mold_wire",
+      "result": {
+        "item": "immersiveengineering:wire_lead",
+        "count": 2
+      }
+    },
+    "recover_wire_copper": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wire_copper"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 2
+        }
+      ]
+    },
+    "recover_wire_aluminum": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wire_aluminum"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 2
+        }
+      ]
+    },
+    "recover_wire_electrum": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wire_electrum"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_electrum",
+          "count": 2
+        }
+      ]
+    },
+    "recover_wire_steel": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wire_steel"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 2
+        }
+      ]
+    },
+    "recover_wire_lead": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wire_lead"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_lead",
+          "count": 2
+        }
+      ]
+    },
+    "recover_wirecoil_redstone": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:wirecoil_redstone"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 1
+        }
+      ]
+    },
+    "recover_component_electronic": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 220,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:component_electronic"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_electrum",
+          "count": 1
+        }
+      ]
+    },
+    "recover_component_electronic_adv": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 220,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:component_electronic_adv"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_nickel",
+          "count": 1
+        },
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 1
+        },
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 1
+        }
+      ]
+    },
+    "recover_coil_lv": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:coil_lv"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 8
+        },
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 3
+        }
+      ]
+    },
+    "recover_coil_mv": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:coil_mv"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_electrum",
+          "count": 8
+        },
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 3
+        }
+      ]
+    },
+    "recover_coil_hv": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "item": "immersiveengineering:coil_hv"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 4
+        },
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 4
+        },
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:wire_copper": [
+      "整板动力锯切得两根，手剪得一根。用 /mozu precision parts wires 查整批。"
+    ],
+    "immersiveengineering:wirecoil_copper_ins": [
+      "剪掉绝缘层可取回裸线圈，麻布不返还。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:wire_lead": [
+      "九颗铅粒可用线模具直接冲成两根铅线。旧铅线用粉碎轮每根回收两颗铅粒。"
+    ],
+    "immersiveengineering:wire_copper": [
+      "按同种金属计算，九粒或一锭冲两根线，动力锯切一块板也得两根。五种金属线均可各自粉碎，每根回收两粒。",
+      "铜线还可用于真空管。手持旧料输入 /mozu yield 核对实际配方。"
+    ],
+    "immersiveengineering:wirecutter": [
+      "手剪一块板得一根线。剥一卷绝缘线也用一次剪线钳。备料按未附魔工具计算磨损。"
+    ],
+    "immersiveengineering:wirecoil_copper_ins": [
+      "四卷低压线圈配五份麻布，包成四卷绝缘线。可逐卷剥皮再使用，或把剥下的裸线圈粉碎。"
+    ],
+    "immersiveengineering:wirecoil_electrum_ins": [
+      "四卷中压线圈配五份麻布可一起绝缘。剪去绝缘层后只取回裸线圈。"
+    ],
+    "immersiveengineering:wirecoil_redstone": [
+      "两根铝线、两份红石粉和一根木棒可绕四卷。粉碎每卷只收回一颗铝粒。"
+    ],
+    "immersiveengineering:coil_hv": [
+      "一块高压线圈方块用八卷高压线圈和一锭铁。自行绕制需要钢线和铝线各四根、木棒两根。",
+      "粉碎按钢、铝和铁分别回收。低压和中压方块分别收回铜和琥珀金，另有少量铁粒。"
+    ],
+    "immersiveengineering:component_electronic_adv": [
+      "用制作组件蓝图，备好两支沉浸工程真空管、一块塑料板和一根铝线。普通电子元件的动力合成路线才用机械动力电子管。",
+      "高级元件粉碎可收回镍、铜、铝各一粒。普通元件只收回一颗琥珀金粒。"
+    ]
+  }
+}
