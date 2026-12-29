@@ -1,0 +1,40 @@
+{
+  "id": "plant_meter",
+  "title": "机组实测与余料循环",
+  "requires": [
+    "immersiveengineering",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "recipes": {},
+  "tooltips": {
+    "immersiveengineering:voltmeter": [
+      "对准机组用 /mozu plants watch 选点，可连续选八台。"
+    ],
+    "immersiveengineering:biodiesel_bucket": [
+      "用 /mozu plants loop 比较直供、蓄电和中途停机。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:voltmeter": [
+      "对准已组装的设备，用 /mozu plants watch 选点。选完用 /mozu plants start 测 30 秒。",
+      "同一台设备只计一次。卸载、离场或拆机时读数作废。无需手持仪表。"
+    ],
+    "immersiveengineering:biodiesel_bucket": [
+      "柴油机按整份油结算。下游只收少量电也占一个工作刻。用电少时可接蓄电器缓冲。",
+      "用 /mozu plants loop 估算自供电。未满一份的油先留在罐里，补足再用。"
+    ],
+    "immersiveengineering:plantoil_bucket": [
+      "用 /mozu plants run diesel 2 查看连续两桶的备料量。",
+      "余油留给下一批，别把每桶的种子数向上取整后再相乘。"
+    ],
+    "immersiveengineering:ethanol_bucket": [
+      "精炼时配对供应植物油和乙醇，另放硝石粉。蜂蜜发酵要给空瓶留位置。",
+      "用 /mozu plants loop 60 512 16000 hemp honey_bottle 查看蜂蜜路线。"
+    ],
+    "immersiveengineering:capacitor_mv": [
+      "不要只看每刻峰值。测量前后请记下各台机器和蓄电器的存电。",
+      "发电端送出减工序消耗还包括线损及储电变化。断开外网后再判断能否自供。"
+    ]
+  }
+}

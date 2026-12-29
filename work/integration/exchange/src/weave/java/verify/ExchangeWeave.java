@@ -76,6 +76,13 @@ public final class ExchangeWeave extends P2Weave {
             new Target(ap+"reforging.ReforgingMenu","m_6199_","preview",1,"preview"),
             new Target(ap+"reforging.ReforgingMenu$ReforgingResultSlot","m_8010_","take",1,"preview"),
             new Target(salvage+"SalvagingMenu","findMatch","match",1,"protectedInput"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.DieselGeneratorLogic","tickServer","checkFuel",1,"empty"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.DieselGeneratorLogic","tickServer","meterPower",1,"supply"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.DieselGeneratorLogic","tickServer","meterFuel",1,"debit"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcess","doProcessTick","meterDraw",2,"draw"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcess","processFinish","meterFinish",1,"finish"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcessInMachine","processFinish","meterIngredient",1,"drain"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcessInMachine","outputFluid","meterFluid",2,"fill"),
             new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic","tickServer","dispatchArc",1,"pushArc"),
             new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.mixer.MixerLogic","tickServer","dispatchFluid",1,"pushMixer"),
             new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.blockimpl.MultiblockBEHelperCommon","getCapability","guardPorts",1,"wrap"),
@@ -116,6 +123,15 @@ public final class ExchangeWeave extends P2Weave {
             System.out.println("WOVEN "+target.hook()+" sites="+hooks);
         }
         String part="blusunrize.immersiveengineering.api.multiblocks.blocks.registry.MultiblockBlockEntityDummy";
+        String clock="blusunrize.immersiveengineering.common.blocks.multiblocks.logic.DieselGeneratorLogic$State";
+        var clockNode=provider.getClassNode(clock);
+        if(!tx.transformClass(env,clock,clockNode)||!clockNode.interfaces.contains("dev/expedition/exchange/DieselClock"))
+            throw new AssertionError("Missing IE fuel clock");
+        for(String method:java.util.List.of("exchange$countdown","exchange$burnTime")){
+            var impl=clockNode.methods.stream().filter(m->m.name.equals(method)).findFirst().orElseThrow();
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(clockNode.name,impl);
+        }
+        System.out.println("WOVEN diesel clock");
         var dummy=provider.getClassNode(part);
         if(dummy.methods.stream().anyMatch(m->m.name.equals("invalidateCaps")) || !tx.transformClass(env,part,dummy))
             throw new AssertionError("Check new IE part lifetime");
@@ -135,6 +151,14 @@ public final class ExchangeWeave extends P2Weave {
         String be="net.minecraft.world.level.block.entity.BlockEntity";
         sequence(be,"setRemoved","invalidateCaps");
         sequence(be,"onChunkUnloaded","invalidateCaps");
+        sequence(root+"logic.DieselGeneratorLogic","tickServer","isEnabled","isEmpty","apply","distributeFlux","getBurnTime","getFluidAmount","drain");
+        sequence(root+"process.MultiblockProcessor","tickServer","canProcess","doProcessTick");
+        sequence(root+"process.MultiblockProcess","doProcessTick","extractEnergy","extractEnergy","processFinish");
+        sequence(root+"process.MultiblockProcess","processFinish","outputFluid","onProcessFinish");
+        sequence(root+"process.MultiblockProcessInMachine","outputFluid","getInternalTanks","fill","fill");
+        sequence(root+"process.MultiblockProcessInMachine","processFinish","processFinish","drain");
+        sequence(root+"blockimpl.MultiblockBEHelperDummy","getState","getOnMaster");
+        sequence(root+"blockimpl.MultiblockBEHelperDummy","getOnMaster","getIMasterHelper");
         sequence(root+"blockimpl.MultiblockLevel","getBlockEntity","toAbsolute","getSafeBE");
         sequence(root+"blockimpl.MultiblockBEHelperDummy","getIMasterHelper","masterPosInMB","getBlockEntity","getMasterHelper");
         sequence("blusunrize.immersiveengineering.api.multiblocks.blocks.util.CapabilityPosition","opposing","posInMultiblock","offsetRelative","getOpposite");
@@ -151,7 +175,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/","net/silentchaos512/gear/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","PlantLive","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);

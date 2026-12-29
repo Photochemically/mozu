@@ -32,6 +32,20 @@ final class PlantCost {
         return new Fuel(a,b,cycles,cycles*16,dose,ticks,cycles*16-consumed,fee,
             fee+a.energy+b.energy,(long)ticks*output);
     }
+    record Refill(int cycles,Feed oil,Feed sugar,int extra,long fee){}
+    // Price a withdrawal, not a cleanup. Excess stock stays in the same three tanks.
+    static Refill refill(PowerCycle.Line line,int buckets,int oil,int alcohol,int diesel){
+        var stock=new PowerCycle.Stock(oil,alcohol,diesel,0);
+        if(buckets<1 || buckets>64)throw new IllegalArgumentException("order");
+        int target=buckets*1000;
+        int runs=(Math.max(0,target-stock.diesel())+15)/16;
+        var a=topUp(line.oil(),runs*8-stock.oil());
+        var b=topUp(line.alcohol(),runs*8-stock.alcohol());
+        return new Refill(runs,a,b,stock.diesel()+runs*16-target,a.energy+b.energy+line.refining().draw(runs));
+    }
+    private static Feed topUp(Crop crop,int need){
+        return need<=0?new Feed(0,-need,0):crop.supply(need);
+    }
     record Steel(int coal,LineCost.Oven oil,long cooking,long heat,long excess,long press,long pressing){}
     static Steel steel(int plates,int cokeTime,int oil,int burn,int smelting,Step press){
         if(plates<1 || plates>1024 || cokeTime<1 || smelting<1)throw new IllegalArgumentException("steel order");

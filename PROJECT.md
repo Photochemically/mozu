@@ -1,6 +1,6 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.40.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[0.40.0 多方块设施与点名人体型](work/integration/EXCHANGE.md#plants-0400)将原生结构清单接到工坊合批备料。生产报价独立核对工艺、供燃、电量和工具寿命，换建不重复抵扣背包。可选模块 `plant_workshop` 增加锤拆和粉碎配方。点名人本体与近景共用标记，分别控制尺寸。[本版](PROGRESS.md#plants-0400)通过离线验证。
+当前开发版为 0.41.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[0.41.0 工业吞吐与自供电](work/integration/EXCHANGE.md#line-0410)在厂房清单旁提供按配方试算与按玩家选点计量。柴油机读取原机已存的扣油时钟，在分电前校验燃料。计量按结构主控状态区分设备，结束即释放，未新增存档字段。可选模块 `plant_meter` 仅提供 JEI 与物品提示。工序计量、报价和扣油保护由组件负责。[本版](PROGRESS.md#line-0410)通过离线验证。
 
 [0.39.0 整机工坊与同行簿](work/integration/EXCHANGE.md#machines-0390)在现有工坊备料与成交成本上扩展动力、输送和配电设备。组件逐项核实原生配方、合批与可复用零件，`machine_workshop` 管理拆件和粉碎。边狱图鉴与残章使用新显示名，沿用既有存档与奖励键。[0.39.0](PROGRESS.md#machines-0390)通过离线验证。
 

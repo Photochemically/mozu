@@ -89,7 +89,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','MonolithTrialMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','DieselStateMixin','DieselPowerMixin','PlantWorkMixin','PlantFluidMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','MonolithTrialMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -309,6 +309,11 @@ function inspect(config=cfg) {
   contains('MixerPower',['expedition_exchange:mixer_energy','averageInsertion','averageExtraction']);
   contains('mixin/ArcReservationMixin',['processFinish','payable','clearProcess','cancel']);
   contains('ArcReservation',['getConsumedAdditives','getInputAmounts','getInputSlots','ArcDebit']);
+  contains('mixin/DieselStateMixin',['consumeTick','recipeGetter','exchange$countdown','exchange$burnTime']);
+  contains('mixin/DieselPowerMixin',['tickServer','empty','supply','debit']);
+  contains('mixin/PlantWorkMixin',['doProcessTick','processFinish','draw','finish']);
+  contains('mixin/PlantFluidMixin',['outputFluid','fill','processFinish','drain']);
+  contains('PlantMeter',['getSafeBE','getState','extractEnergy','fill','start','watch','clear']);
   contains('mixin/ArcWearMixin',['tickServer','onEarlyReturn','pushArc']);
   contains('mixin/MixerOutletMixin',['tickServer','pushMixer']);
   contains('mixin/LinePortsMixin',['getCapability','getMasterHelper','wrap']);

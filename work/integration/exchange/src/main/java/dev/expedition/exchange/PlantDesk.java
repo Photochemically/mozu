@@ -45,7 +45,48 @@ final class PlantDesk {
             .then(argument("count",IntegerArgumentType.integer(1,1024)).executes(c->run(c,"arc",count(c),null,null))));
         run.then(literal("mine").executes(c->run(c,"excavator_full",1,null,null))
             .then(argument("count",IntegerArgumentType.integer(1,60)).executes(c->run(c,"excavator_full",count(c),null,null))));
+        var loop=literal("loop").executes(c->loop(c,60,512,16000,"hemp","sugar_cane"));
+        var secs=argument("seconds",IntegerArgumentType.integer(5,300)).executes(c->
+            loop(c,num(c,"seconds"),512,16000,"hemp","sugar_cane"));
+        var load=argument("load",IntegerArgumentType.integer(0,100000)).executes(c->
+            loop(c,num(c,"seconds"),num(c,"load"),16000,"hemp","sugar_cane"));
+        var seed=argument("seedFE",IntegerArgumentType.integer(0,PowerCycle.ACCUMULATOR)).executes(c->
+            loop(c,num(c,"seconds"),num(c,"load"),num(c,"seedFE"),"hemp","sugar_cane"));
+        seed.then(argument("oil",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(OILS,b))
+            .then(argument("sugar",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(SUGARS,b))
+            .executes(c->loop(c,num(c,"seconds"),num(c,"load"),num(c,"seedFE"),word(c,"oil"),word(c,"sugar")))));
+        root.then(loop.then(secs.then(load.then(seed))));
+        var stock=argument("dieselMb",IntegerArgumentType.integer(0,24000))
+            .executes(c->refill(c,"hemp","sugar_cane"));
+        stock.then(argument("oil",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(OILS,b))
+            .then(argument("sugar",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(SUGARS,b))
+                .executes(c->refill(c,word(c,"oil"),word(c,"sugar")))));
+        root.then(literal("refill").then(argument("count",IntegerArgumentType.integer(1,64))
+            .then(argument("oilMb",IntegerArgumentType.integer(0,16000))
+            .then(argument("alcoholMb",IntegerArgumentType.integer(0,16000)).then(stock)))));
+        if(ModList.get().isLoaded("immersiveengineering"))PlantMeter.commands(root);
         return root.then(run);
+    }
+    private static int num(CommandContext<CommandSourceStack> c,String key){return IntegerArgumentType.getInteger(c,key);}
+    private static int refill(CommandContext<CommandSourceStack> c,String oil,String crop)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p=c.getSource().getPlayerOrException();
+        if(!OILS.contains(oil) || !SUGARS.contains(crop))return Exchange.fail(p,"请按补全选择原料。");
+        try{
+            if(!ready(p,"fuel"))return unsupported(p);
+            PlantLive.refill(p,count(c),num(c,"oilMb"),num(c,"alcoholMb"),num(c,"dieselMb"),oil,crop);
+            return 1;
+        }catch(LinkageError|RuntimeException changed){return unsupported(p);}
+    }
+    private static int loop(CommandContext<CommandSourceStack> c,int seconds,int load,int seed,String oil,String crop)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p=c.getSource().getPlayerOrException();
+        if(!OILS.contains(oil) || !SUGARS.contains(crop))return Exchange.fail(p,"请按补全选择原料。");
+        try{
+            if(!ready(p,"fuel"))return unsupported(p);
+            PlantLive.loop(p,seconds,load,seed,oil,crop);
+            return 1;
+        }catch(LinkageError|RuntimeException changed){return unsupported(p);}
     }
     private static int menu(ServerPlayer p){
         p.sendSystemMessage(Component.literal("厂房 · 点设施查备料与拆机，名称后可加套数（1～64）。"));
@@ -69,6 +110,9 @@ final class PlantDesk {
         p.sendSystemMessage(Component.literal("生产消耗").append(action("一桶生物柴油","plants run diesel"))
             .append(action("高炉 32 板","plants run steel")).append(action("电弧 32 板","plants run arc")).append(action("挖矿一分钟","plants run mine"))
             .append(action("主手原料","yield")));
+        if(ModList.get().isLoaded("immersiveengineering"))
+            p.sendSystemMessage(Component.literal("连续运行").append(action("自供电试算","plants loop")).append(action("两桶回用","plants run diesel 2")).append(action("选设备","plants watch"))
+                .append(action("测 30 秒","plants start")).append(action("取消","plants clear")));
     }
     private static boolean ready(ServerPlayer p,String key){
         if(!ModList.get().isLoaded("immersiveengineering"))return false;

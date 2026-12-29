@@ -71,7 +71,13 @@ public final class Exchange {
         });
     }
 
+    @SubscribeEvent public static void monitor(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+        if(event.phase==net.minecraftforge.event.TickEvent.Phase.END &&
+                net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering"))PlantMeter.tick(event.getServer());
+    }
+
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        if(net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering"))PlantMeter.stop();
         LimboTrial.stop();
         loaded=new Catalog.Load(Catalog.EMPTY,java.util.List.of());
     }

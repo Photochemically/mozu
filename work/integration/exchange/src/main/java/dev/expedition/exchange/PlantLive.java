@@ -64,7 +64,8 @@ final class PlantLive {
         var line=Component.literal("整批原料").append(FactoryDesk.items(demand));
         p.sendSystemMessage(missing.isEmpty()?line.append(" · 背包齐备"):line.append(" · 还缺").append(FactoryDesk.items(missing)));
     }
-    static void diesel(ServerPlayer p,int buckets,String oil,String crop){
+    private record Ingredients(String grain,String fruit,PowerCycle.Line line){}
+    private static Ingredients ingredients(ServerPlayer p,String oil,String crop){
         var level=p.level();
         String grain=oil.equals("hemp")?IE+"seed":V+oil+"_seeds";
         String fruit=V+crop;
@@ -86,7 +87,14 @@ final class PlantLive {
         var gen=Objects.requireNonNull(GeneratorFuel.getRecipeFor(level,r.output.getFluid(),null));
         require(gen.getClass()==GeneratorFuel.class && gen.matches(r.output.getFluid()));
         int power=IEServerConfig.MACHINES.dieselGen_output.get();
-        var cost=fuel(buckets,first,second,step(r),gen.getBurnTime(),power);
+        return new Ingredients(grain,fruit,new PowerCycle.Line(first,second,step(r),gen.getBurnTime(),power));
+    }
+    static void diesel(ServerPlayer p,int buckets,String oil,String crop){
+        var inputs=ingredients(p,oil,crop);
+        String grain=inputs.grain(),fruit=inputs.fruit();
+        var line=inputs.line();
+        int power=line.power();
+        var cost=fuel(buckets,line.oil(),line.alcohol(),line.refining(),line.burnTime(),power);
         supply(p,Map.of(grain,cost.oil().items(),fruit,cost.alcohol().items()));
         p.sendSystemMessage(Component.literal("催化槽另放硝石粉 ×1（不逐批扣）"+
             (crop.equals("honey_bottle")?"，另收玻璃瓶 ×"+cost.alcohol().items():"")));
@@ -96,7 +104,79 @@ final class PlantLive {
             +" ＋ 精炼 "+cost.refining()+" ＝ "+cost.cost()+" FE，启动需外供电。"));
         p.sendSystemMessage(Component.literal("限用 "+buckets+" 桶，每 10 刻扣 "+cost.dose()+" mB，余 "+cost.left()
             +" mB。满载 "+power+" FE/刻 × "+cost.ticks()+" 刻，理论 "+cost.gross()+" FE，净额 "+cost.balance()+" FE。"));
-        p.sendSystemMessage(Component.literal("按空罐起步、连续供料和足额用电估算。需分批排液，未计种植、输送、启停与弃电。"));
+        if(buckets>1){
+            var one=fuel(1,line.oil(),line.alcohol(),line.refining(),line.burnTime(),power);
+            int seeds=buckets*one.oil().items()-cost.oil().items();
+            int fruitSaved=buckets*one.alcohol().items()-cost.alcohol().items();
+            p.sendSystemMessage(Component.literal("三罐余料连续回用，比每桶清空少用种子 "+seeds+"、发酵原料 "+fruitSaved+
+                "、精炼 "+(buckets*one.cycles()-cost.cycles())+" 批，省 "+(buckets*one.cost()-cost.cost())+" FE。"));
+        }
+        p.sendSystemMessage(Component.literal("如提走整桶，按实际剩余毫桶数可用 /mozu plants refill 桶数 植物油 乙醇 柴油")
+            .append(Exchange.action("续做一桶","plants refill 1 "+cost.oil().extra()+" "+cost.alcohol().extra()+" "+(cost.made()-1000*buckets)+" "+oil+" "+crop)));
+        p.sendSystemMessage(Component.literal("满载理论值。若正好抽空，已付的后九刻需续油后兑现。未计输送与弃电。")
+            .append(Exchange.action("试算连续供电","plants loop 60 512 16000 "+oil+" "+crop)));
+    }
+    static void refill(ServerPlayer p,int count,int oil,int alcohol,int diesel,String seed,String sugar){
+        var inputs=ingredients(p,seed,sugar);
+        var r=PlantCost.refill(inputs.line,count,oil,alcohol,diesel);
+        p.sendSystemMessage(Component.literal("提取 "+count+" 桶 · 用现有三罐库存补做 "+r.cycles()+" 批，共 "+r.fee()
+            +" FE。余植物油、乙醇、柴油 "+r.oil().extra()+" / "+r.sugar().extra()+" / "+r.extra()+" mB。"));
+        Map<String,Integer> demand=new TreeMap<>();
+        if(r.oil().items()>0)demand.put(inputs.grain,r.oil().items());
+        if(r.sugar().items()>0)demand.put(inputs.fruit,r.sugar().items());
+        if(!demand.isEmpty())supply(p,demand);
+        else p.sendSystemMessage(Component.literal("无需追加两种原料。"));
+        if(r.cycles()>0)p.sendSystemMessage(Component.literal("精炼槽保留硝石粉 ×1，需及时分批出油。"
+            +(sugar.equals("honey_bottle")?"另收空瓶 ×"+r.sugar().items()+"。":"")));
+        p.sendSystemMessage(Component.literal("按未占用的余液估算，不含在制品。")
+            .append(Exchange.action("按本次余量再订一批","plants refill "+count+" "+r.oil().extra()+" "+r.sugar().extra()+" "+r.extra()+" "+seed+" "+sugar)));
+    }
+    static void loop(ServerPlayer p,int seconds,int load,int seed,String oil,String crop){
+        var inputs=ingredients(p,oil,crop);
+        var line=inputs.line();
+        int ticks=seconds*20;
+        var direct=new PowerCycle(line,false,seed,PowerCycle.EMPTY);
+        var buffered=new PowerCycle(line,true,seed,PowerCycle.EMPTY);
+        var paused=new PowerCycle(line,true,seed,PowerCycle.EMPTY);
+        var protectedLine=new PowerCycle(line,true,seed,PowerCycle.EMPTY,true);
+        protectedLine.run(ticks,load,false);
+        direct.run(ticks,load,false);
+        buffered.run(ticks,load,false);
+        int breakTime=ticks/5;
+        paused.run(2*breakTime,load,false);
+        paused.run(breakTime,load,true);
+        paused.run(2*breakTime,load,false);
+        p.sendSystemMessage(Component.literal("单槽试算 "+seconds+" 秒 · 启动 "+seed+" FE，首份油需 "+line.startCost()
+            +" FE。之后优先自用，外接 "+load+" FE/刻，储能上限 "+PowerCycle.ACCUMULATOR+" FE。"));
+        p.sendSystemMessage(Component.literal(String.format(Locale.ROOT,
+            "稳态制油上限 %.2f mB/刻，满载需 %.2f mB/刻，理想净供上限 %d FE/刻。另备硝石粉，假定自动进出料、无输电损失。",
+            line.ceiling(),line.dose()/10.0,line.exportLimit())));
+        if(buffered.firstSupply==0){
+            p.sendSystemMessage(Component.literal("窗口内未起机。"+(seed<line.startCost()?"增加启动储电。":"延长计量时间。")
+                +"已用 "+buffered.work+" FE，余植物油、乙醇、柴油 "+residue(buffered)+"。"));
+            return;
+        }
+        row(p,"直供",direct);
+        row(p,"蓄电",buffered);
+        row(p,"蓄电中停 "+breakTime+" 刻",paused);
+        if(buffered.shortage>0 || buffered.unmet>0){
+            row(p,"蓄电保产",protectedLine);
+            p.sendSystemMessage(Component.literal("保产组优先留 "+protectedLine.reserve+
+                " FE 续油，外载只取超出部分。需自行配置限流，不会改动电网。"));
+        }
+        p.sendSystemMessage(Component.literal("蓄电组第 "+buffered.firstSupply+" 刻首次发电，工序耗 "+buffered.work+" FE，余电 "+
+            buffered.stored+" FE。余植物油、乙醇、柴油 "+residue(buffered)+"，另有已付 "+Math.max(0,buffered.clock-1)+" 刻。"));
+        p.sendSystemMessage(Component.literal("同一时段中途全停，少产 "+16*(buffered.batches-paused.batches)+" mB，少供 "+
+            (buffered.delivered-paused.delivered)+" FE。余料与进度留存，启机前和停机时不接外载。"));
+        supply(p,Map.of(inputs.grain,buffered.feedItems(true),inputs.fruit,buffered.feedItems(false)));
+        if(crop.equals("honey_bottle"))p.sendSystemMessage(Component.literal("蓄电组已返玻璃瓶 ×"+buffered.sugarBatches+"，在制品不提前返瓶。"));
+        p.sendSystemMessage(Component.literal("按蓄电组备料，含在制品。单槽按配方时长估算，未计排队与加速。")
+            .append(Exchange.action("测实际机组","plants watch")));
+    }
+    private static String residue(PowerCycle r){return r.oil+" / "+r.alcohol+" / "+r.diesel+" mB";}
+    private static void row(ServerPlayer p,String label,PowerCycle r){
+        p.sendSystemMessage(Component.literal(label+" · 产油 "+16*r.batches+"，耗油 "+r.burned+" mB，外供 "+r.delivered+
+            "，缺口 "+r.unmet+"，弃电 "+r.spill+" FE，工序缺电 "+r.shortage+" 刻。"));
     }
     static void steel(ServerPlayer p,int plates){
         var level=p.level();
