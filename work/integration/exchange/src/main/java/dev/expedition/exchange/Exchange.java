@@ -110,6 +110,7 @@ public final class Exchange {
             .then(ForgeDesk.commands())
             .then(PrecisionDesk.commands())
             .then(MachineDesk.commands())
+            .then(PlantDesk.commands())
             .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
             .then(literal("service").executes(c->ServiceAnvil.preview(c.getSource().getPlayerOrException())))
             .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))
@@ -258,7 +259,7 @@ public final class Exchange {
         if(SilentParts.active())links.append(action("部件专长","gear parts"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
         if(ShelfGuide.available(player))links.append(action("附魔备料","shelves"));
-        if(net.minecraftforge.fml.ModList.get().isLoaded("create"))links.append(action("精密装配","precision")).append(action("整机","machines"));
+        if(net.minecraftforge.fml.ModList.get().isLoaded("create"))links.append(action("精密装配","precision")).append(action("整机","machines")).append(action("厂房","plants"));
         if(ForgeGuide.available(player))links.append(action("以太备料","forge"));
         if(LimboField.shore())links.append(action("边狱","limbo"));
         player.sendSystemMessage(links);

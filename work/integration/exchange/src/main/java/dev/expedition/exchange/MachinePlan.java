@@ -28,7 +28,7 @@ final class MachinePlan {
         String recovery(){return "expedition:strip_machine_"+key();}
         boolean mechanical(){return id.equals(IRON) || id.equals(STEEL);}
         Rule bench(){
-            return new Rule(output,inputs.entrySet().stream().map(e->new Input(bind(e.getKey()),e.getValue())).toList(),
+            return new Rule(output,inputs.entrySet().stream().map(e->new Input(id.equals(IE+"wooden_barrel") && e.getKey().equals(WirePlan.SLAB)?IE+"slab_treated_wood_horizontal":bind(e.getKey()),e.getValue())).toList(),
                 List.of(new Method(inputs.containsKey("@acid")?"工作台，每台一桶红石酸":"工作台")));
         }
     }
@@ -41,14 +41,15 @@ final class MachinePlan {
             case "#forge:fabric_hemp" -> WirePlan.FABRIC;
             case "#forge:ingots/brass" -> BRASS;
             case "@acid" -> ACID;
+            case "@water" -> V+"water_bucket";
             default -> key;
         };
     }
-    static final Map<String,Machine> ALL=load();
+    static final Map<String,Machine> ALL=load("/machine-costs.json");
     static final List<String> ORDER=ordered(ALL);
-    private static Map<String,Machine> load(){
+    static Map<String,Machine> load(String resource){
         var rows=new LinkedHashMap<String,Machine>();
-        try(var in=new InputStreamReader(Objects.requireNonNull(MachinePlan.class.getResourceAsStream("/machine-costs.json")),
+        try(var in=new InputStreamReader(Objects.requireNonNull(MachinePlan.class.getResourceAsStream(resource)),
                     StandardCharsets.UTF_8)){
             for(var element:JsonParser.parseReader(in).getAsJsonArray()){
                 var obj=element.getAsJsonObject();
@@ -68,7 +69,7 @@ final class MachinePlan {
         var order=new ArrayList<String>();
         while(!left.isEmpty()){
             Set<String> feeds=new HashSet<>();
-            for(String id:left)for(String key:machines.get(id).inputs().keySet())feeds.add(bind(key));
+            for(String id:left)for(var need:machines.get(id).bench().inputs())feeds.add(need.item());
             var ready=left.stream().filter(id->!feeds.contains(id)).toList();
             if(ready.isEmpty())throw new IllegalArgumentException("Cyclic equipment costs");
             order.addAll(ready);

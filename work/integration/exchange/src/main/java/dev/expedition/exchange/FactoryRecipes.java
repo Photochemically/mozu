@@ -87,6 +87,7 @@ final class FactoryRecipes implements Routes {
         });
     }
     private Rule normal(String id){
+        if(PlantPlan.PARTS.containsKey(id))return machine(PlantPlan.PARTS.get(id));
         var device=MachinePlan.ALL.get(id);
         if(device!=null){
             if(device.mechanical()){
@@ -130,7 +131,8 @@ final class FactoryRecipes implements Routes {
             grain?new Input(scrap(metal).get(0),18):new Input(plate(metal),2),new Input("#forge:ingots/copper",1));
     }
     private boolean equipmentCell(Ingredient in,String id){
-        if(id.equals("@acid"))return Boolean.TRUE.equals(optional("immersiveengineering",()->Engineer.acid(in)));
+        if(id.equals("@acid") || id.equals("@water"))
+            return Boolean.TRUE.equals(optional("immersiveengineering",()->Engineer.bucket(in,MachinePlan.bind(id))));
         if(id.startsWith("#")){
             var bound=MachinePlan.bind(id);
             return matches(in,id) && (id.equals(bound) || in.test(sample(bound)));
@@ -142,7 +144,9 @@ final class FactoryRecipes implements Routes {
     private Rule machine(MachinePlan.Machine m){
         var r=get(m.recipe());
         if(r==null || !result(r.getResultItem(level.registryAccess()),m.id(),m.output()))return null;
-        if(m.width()==0){
+        if(m.id().equals(IE+"radiator") || m.id().equals(IE+"rs_engineering")){
+            if(!Boolean.TRUE.equals(optional("immersiveengineering",()->Engineer.turn(r))))return null;
+        }else if(m.width()==0){
             if(r.getClass()!=ShapelessRecipe.class)return null;
         }else if(!(r instanceof ShapedRecipe s) || r.getClass()!=ShapedRecipe.class
             || s.getWidth()!=m.width() || s.getHeight()!=m.height())return null;
@@ -150,6 +154,8 @@ final class FactoryRecipes implements Routes {
         for(var part:m.inputs().entrySet())for(int i=0;i<part.getValue();i++){
             var found=left.stream().filter(cell->equipmentCell(cell,part.getKey())).findFirst().orElse(null);
             if(found==null)return null;
+            if(m.id().equals(IE+"wooden_barrel") && part.getKey().equals(WirePlan.SLAB)
+                    && !found.test(sample(IE+"slab_treated_wood_horizontal")))return null;
             left.remove(found);
         }
         return left.isEmpty()?m.bench():null;
@@ -223,7 +229,7 @@ final class FactoryRecipes implements Routes {
     private Rule blueprint(String path,String id,int count,Input... inputs){
         return optional("immersiveengineering",()->Engineer.blueprint(get(path),id,count,inputs));
     }
-    private Method press(String input,int n,String out,int count,String mold){
+    Method press(String input,int n,String out,int count,String mold){
         return optional("immersiveengineering",()->Engineer.press(this,input,n,out,count,mold));
     }
     private Rule rolled(String metal,String id){
@@ -247,10 +253,10 @@ final class FactoryRecipes implements Routes {
     }
 
     private static final class Engineer {
-        static boolean acid(Ingredient in){
+        static boolean bucket(Ingredient in,String id){
             if(!(in instanceof blusunrize.immersiveengineering.common.crafting.fluidaware.IngredientFluidStack fluid)
                     || fluid.getFluidTagInput().getAmount()!=1000)return false;
-            var bucket=sample(MachinePlan.ACID);
+            var bucket=sample(id);
             return !bucket.isEmpty() && fluid.test(bucket.copy());
         }
         static boolean turn(Recipe<?> raw){

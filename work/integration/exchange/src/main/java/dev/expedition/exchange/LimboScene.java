@@ -86,7 +86,7 @@ final class LimboScene {
         arena(p,origin,cue,act,mirror);
         if(result==LimboDuel.Response.NONE){
             int phase=cue==null?0:LimboActs.phase(cue.round()).ordinal();
-            LimboImages.showCue(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7,phase);
+            LimboImages.showCue(p,form,frame,p.getYRot(),LimboRole.range(cue!=null && cue.holding()),LimboRole.FOOT,phase);
             return false;
         }
         boolean using=blocking || usingShield(p);

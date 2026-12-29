@@ -6,6 +6,24 @@ const {assemble}=require('./build.cjs'),cfg=require('./config.json');
 const {archive}=require('../l13/audit-lib.cjs');
 const {limboPath}=require('./relic-forging.cjs');
 const pack=assemble();
+test('folio scale comparison keeps both actors on the same floor and on their own side at all headings',()=>{
+  const page=fs.readFileSync(path.join(__dirname,'assets/limbo-gallery.html'),'utf8');
+  const body=page.match(/function twins\(parts,angle\)\{[\s\S]*?\n\}/)[0];
+  const pair=require('node:vm').runInNewContext('('+body+')');
+  const part=Object.freeze([0xffabcd,2,10,-4,4,1,2,3,0,4,6,3,2]);
+  for(let i=0;i<360;i++){
+    const theta=i*Math.PI/180,s=Math.sin(theta),c=Math.cos(theta);
+    const [old,current]=pair([part],theta);
+    assert.equal(old[0],current[0]);
+    for(let j=2;j<13;j++)if(j!==3)assert.equal(2*old[j],current[j]);
+    for(const [p,scale,side]of [[old,.5,-26],[current,1,13]]){
+      const x=p[1]-scale*part[1],z=p[3]-scale*part[3];
+      assert(Math.abs(x*c+z*s-side)<1e-8);
+      assert(Math.abs(-x*s+z*c)<1e-8);
+    }
+  }
+});
+
 test('0.33 keeps the 0.32 data and guide entitlement unchanged',()=>{
   assert.equal(cfg.guideVersion,'0.29.0');
   const historical=require('./asset-history.cjs').release(33);

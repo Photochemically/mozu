@@ -1,0 +1,156 @@
+{
+  "id": "plant_workshop",
+  "title": "多方块设施备料与拆机",
+  "requires": [
+    "immersiveengineering",
+    "create",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "strip_machine_blastbrick_reinforced": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:blastbrick_reinforced"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:blastbrick",
+        "count": 1
+      }
+    },
+    "scrap_plant_rs_engineering": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:rs_engineering"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_plant_radiator": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:radiator"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_constantan",
+          "count": 3
+        }
+      ]
+    },
+    "scrap_plant_steel_fence": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:steel_fence"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 4
+        }
+      ]
+    },
+    "scrap_plant_blastbrick_reinforced": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:blastbrick_reinforced"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:blastbrick_reinforced": [
+      "旧砖用工程师锤取回高炉砖，或粉碎回收部分钢粒。"
+    ],
+    "immersiveengineering:radiator": [
+      "用 /mozu plants 查整座设施的备料和拆机方案。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:blastbrick_reinforced": [
+      "改良高炉和电弧炉都用 27 块强化高炉砖。换炉时优先整块搬用。",
+      "旧砖加工程师锤取回高炉砖，钢板损失。送入粉碎轮则只取回三粒钢。"
+    ],
+    "immersiveengineering:cokebrick": [
+      "一座焦炉需要 27 块焦炉砖。",
+      "用 /mozu plants run steel 查看从煤和铁锭到钢板的消耗与副产。"
+    ],
+    "immersiveengineering:rs_engineering": [
+      "每批四块。合建时先合计各座用量，再补整批。",
+      "已经拆下的普通方块可粉碎回收两粒铁。"
+    ],
+    "immersiveengineering:radiator": [
+      "一座柴油发电机要九块散热器。每批四块，需一桶水，空桶可再用。",
+      "用 /mozu plants run diesel 查看制油、发电和余液。"
+    ],
+    "immersiveengineering:steel_fence": [
+      "粉碎机用八段，挤压机用三段。每批制成三段。",
+      "每段旧钢栅栏可粉碎回收四粒钢。"
+    ],
+    "immersiveengineering:wooden_barrel": [
+      "挤压机要四只防腐木桶。请先取走库存和流体，再搬运设施。",
+      "用 /mozu plants fuel 合并计算榨油、发酵、精炼和发电的备料。"
+    ]
+  }
+}

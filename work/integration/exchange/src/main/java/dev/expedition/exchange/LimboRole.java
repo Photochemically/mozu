@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** A closed, finite vocabulary. The printed book and HUD never carry the stage marker. */
 public enum LimboRole {
-    MOTH(0,7), HART(1,7), GUEST(2,7), READER(3,12), ECHO(4,12), SEAL(5,12),
+    MOTH(0,7), HART(1,7), GUEST(2,7), READER(3,24), ECHO(4,24), SEAL(5,24),
     RELIC(6,8), KNOCK(7,9), MIRROR(8,9), PILLAR(9,16), STRIKE(10,12), SIGNS(11,9),
     BORROWER(2,7), TRAIN(0,8), STAR(5,8), SHADOW(4,8), REFLECTION(8,9), LANE(9,8);
     private static final LimboRole[] ALL=values();
@@ -34,6 +34,10 @@ public enum LimboRole {
         return s.length()==1 && ((s.charAt(0)-LimboImages.FIRST)>>2)==glyph;
     }
     public boolean reader(){return this==READER || this==ECHO || this==SEAL;}
+    // Only the full actor moves back. Close-up effects borrow its glyph, not its world size.
+    public int displayScale(boolean effect){return reader() && effect?12:scale;}
+    public static final double FOOT=.14;
+    public static double range(boolean holding){return holding?6.6:7.5;}
     static boolean newAct(int old,int key){
         return old>=0 && (key&3)>(old&3) && of(old/4).reader() && of(key/4).reader();
     }

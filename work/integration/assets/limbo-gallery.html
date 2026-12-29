@@ -36,7 +36,7 @@ footer{position:sticky;bottom:0;background:#17191aeF;border-top:1px solid var(--
 #detail,.row summary{color:var(--jade);cursor:pointer}
 .row details{min-width:0}.row details input{margin:6px 0}
 #rows .row details input{display:block;width:100%;grid-row:auto;grid-column:auto}
-.stage #single{position:absolute;top:12px;right:14px;padding:3px 12px;font-size:13px}.row summary{color:var(--ink);padding:5px 0}
+.stage #compare,.stage #single{position:absolute;top:12px;right:14px;padding:3px 12px;font-size:13px}.row summary{color:var(--ink);padding:5px 0}
 .row summary::marker{color:var(--gold)}.row details p{padding:5px 0}
 .row[hidden],h3[hidden]{display:none}.row:target{outline:1px solid var(--gold)}
 #rows .row{scroll-margin-top:15px;align-items:start}#rows .row>.index,#rows .row>label{margin-top:9px}
@@ -48,7 +48,7 @@ blockquote{font:17px/1.85 "Songti SC","SimSun",serif;color:#eedcc3;margin:12px 0
 <main>
 <header><h1>边狱 · 同行簿</h1><a href="#list">全册索引 ↓</a></header>
 <div class="layout">
-<div class="stage"><canvas aria-label="拖动旋转模型"></canvas><span id="mark" class="index"></span><button id="single" hidden>近看纹样</button></div>
+<div class="stage"><canvas aria-label="拖动旋转模型"></canvas><span id="mark" class="index"></span><button id="single" hidden>近看纹样</button><button id="compare" hidden>对照旧体型</button><small id="sizes" hidden style="position:absolute;bottom:4%;color:#f2dfbe;background:#101114db;padding:5px 12px"></small></div>
 <aside>
 <nav id="roles" aria-label="选择演出"></nav>
 <h2 id="current"></h2><blockquote id="excerpt"></blockquote><p id="intro"></p><a href="#list" id="detail">读这项的来历和玩法 ↓</a>
@@ -127,7 +127,29 @@ $('#detail').onclick=()=>{
 active.oninput=()=>{inputs.get(id).value=active.value;refresh()};
 function isRing(key){return /^FX_(HUSH|CINDER|SHORE|LANDMARK|PORTENT)/.test(key)}
 const single=$('#single');
-let closeup=false;
+let closeup=false,paired=false;
+const compare=$('#compare'),sizes=$('#sizes');
+function compareBoss(on){
+  paired=on && !compare.hidden;
+  sizes.hidden=!paired;
+  compare.textContent=paired?'单独查看':'对照旧体型';
+  compare.setAttribute('aria-pressed',String(paired));
+  if(paired){
+    const height=view.endsWith('2')?'约 2.4 格　　右 · 新 约 4.8 格':'约 2.1 格　　右 · 新 约 4.3 格';
+    sizes.textContent='左 · 旧 '+height;
+  }
+  dirty=true;
+}
+compare.onclick=()=>compareBoss(!paired);
+// Rotate both actors around their own feet. Shift along camera-right after scaling, not world X.
+function twins(parts,angle){
+  const side=(size,offset)=>parts.map(p=>{
+    const copy=p.map((v,i)=>i?v*size:v);
+    copy[1]+=offset*Math.cos(angle);copy[3]+=offset*Math.sin(angle);
+    return copy;
+  });
+  return [...side(.5,-26),...side(1,13)];
+}
 function motif(key){return /^FX_(SHORE|LANDMARK|PORTENT)/.test(key)}
 function showDetail(on){
   closeup=on;pitch=on?.08:.48;
@@ -141,6 +163,8 @@ function pose(key){
   if(!motif(key) && isRing(key)!==isRing(view))pitch=isRing(key)?.48:.12;
   if(id==='D3'&&!view?.startsWith('FX_TIDE'))pitch=.77;
   view=key;frame=0;dirty=true;last=null;
+  compare.hidden=id!=='A7'||!/^IN_(READER|ECHO|SEAL)/.test(view);
+  compareBoss(paired);
   for(const b of $$('#variants button'))b.setAttribute('aria-pressed',String(b.dataset.key===view));
 }
 function select(code){
@@ -148,7 +172,7 @@ function select(code){
   id=code;const n=names.find(n=>n.id===id);
   $('#detail').href='#row-'+id;
   $('#excerpt').textContent=extracts[id]||'';$('#excerpt').hidden=!extracts[id];
-  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.39   /   '+id;
+  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.40   /   '+id;
   for(const b of $$('#roles button'))b.setAttribute('aria-pressed',String(b.dataset.key===code));
   $('#variants').replaceChildren();
   for(const [label,key] of Object.entries(views[id]))button($('#variants'),label,key,()=>pose(key));
@@ -192,7 +216,9 @@ function loop(now){
       id==='D3'?112:id==='C6'?25:view.startsWith('FX_OMEN')?67:id==='A7'||view.includes('_OUT')?54:id==='A1'||id==='A2'?46:41;
     let parts=poses[view][frame];
     if(closeup)parts=parts.filter(p=>p[3]<-30).map(p=>[p[0],p[1],p[2],p[3]+43,...p.slice(4)]);
-    paint(image.data,depth,canvas.width,canvas.height,parts,yaw*Math.PI/180,pitch,h,closeup?27:zoom);
+    const angle=yaw*Math.PI/180;
+    if(paired)parts=twins(parts,angle);
+    paint(image.data,depth,canvas.width,canvas.height,parts,angle,pitch,h,paired?Math.max(51,82*canvas.height/canvas.width):closeup?27:zoom);
     ctx.putImageData(image,0,0);dirty=false;
   }
   requestAnimationFrame(loop);
@@ -201,6 +227,6 @@ let visible=true;
 if('IntersectionObserver' in window){
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;last=null}).observe(canvas);
 }
-select('A1');resize();updatePlay();window.addEventListener('resize',resize);requestAnimationFrame(loop);
+select(window.location?.hash==='#A7'?'A7':'A1');if(id==='A7')compareBoss(true);resize();updatePlay();window.addEventListener('resize',resize);requestAnimationFrame(loop);
 </script>
 </html>

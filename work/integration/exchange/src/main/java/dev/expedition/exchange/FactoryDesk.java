@@ -97,6 +97,13 @@ final class FactoryDesk {
             case "#forge:plates/electrum"->"琥珀金板";
             case "#forge:plates/constantan"->"康铜板";
             case MachinePlan.ACID->"红石酸（每桶 1000 mB）";
+            case "#forge:rods/steel"->"钢棒";
+            case "#forge:chests/wooden"->"木箱";
+            case "#forge:cobblestone/normal"->"圆石";
+            case "#forge:ingots/brick"->"红砖";
+            case "#forge:ingots/nether_brick"->"下界砖";
+            case "#forge:clay"->"黏土";
+            case "#forge:sandstone"->"砂岩";
             case "#forge:ingots/steel"->"钢锭";
             case "#forge:ingots/electrum"->"琥珀金锭";
             case "#forge:ingots/aluminum"->"铝锭";

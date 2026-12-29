@@ -63,7 +63,7 @@ final class LimboImages {
         tag.putInt("line_width",100);
         var light=new CompoundTag();
         light.putInt("block",15);light.putInt("sky",15);tag.put("brightness",light);
-        float scale=form.scale;
+        float scale=form.displayScale(effect!=null);
         var matrix=new ListTag();
         for(int i=0;i<16;i++)matrix.add(FloatTag.valueOf(i==15?1f:i%5==0?scale:0f));
         tag.put("transformation",matrix);

@@ -201,6 +201,7 @@ final class FactoryPlan {
             if(n<0 || id.startsWith("#"))throw new IllegalArgumentException("stock");
             if(n>0)p.left.put(id,n);
         });
+        for(String id:PlantPlan.ORDER)if(p.demand.containsKey(id))p.expand(id,false,null);
         for(String id:MachinePlan.ORDER)if(p.demand.containsKey(id))p.expand(id,false,null);
         for(String id:WirePlan.ASSEMBLIES)p.expand(id,false,null);
         p.expand(ADV,false,null);

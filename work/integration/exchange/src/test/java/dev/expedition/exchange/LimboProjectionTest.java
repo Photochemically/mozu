@@ -28,6 +28,14 @@ class LimboProjectionTest {
             assertEquals(z,Math.cos(yaw),1e-6);
         }
     }
+    @Test void finalCloseUpKeepsItsOwnScaleDespiteBorrowingTheReader(){
+        var key=(LimboRole.COUNT+LimboEffect.CLOSE.ordinal())*4;
+        var tag=LimboImages.metadata(key);
+        var xform=Transformation.EXTENDED_CODEC.parse(NbtOps.INSTANCE,tag.get("transformation")).result().orElseThrow();
+        assertEquals(12,xform.getScale().x(),0.001);
+        assertEquals(12,xform.getScale().y(),0.001);
+        assertEquals(12,xform.getScale().z(),0.001);
+    }
     @Test void everyProjectionDecodesWithTheNativeTransformationAndTextCodecs(){
         for(int i=0;i<LimboRole.values().length*4;i++){
             var form=LimboRole.of(i/4);
@@ -35,7 +43,9 @@ class LimboProjectionTest {
             var xform=Transformation.EXTENDED_CODEC.parse(NbtOps.INSTANCE,tag.get("transformation")).result().orElseThrow();
             var light=Brightness.CODEC.parse(NbtOps.INSTANCE,tag.get("brightness")).result().orElseThrow();
             assertEquals(15,light.sky());assertEquals(15,light.block());
-            int expected=form.scale;
+            int expected=form.reader()?24:form.scale;
+            assertEquals(expected,xform.getScale().y(),0.001);
+            assertEquals(expected,xform.getScale().z(),0.001);
             assertEquals(expected,xform.getScale().x(),0.001);
             assertEquals("fixed",tag.getString("billboard"));
             assertEquals(Align.CENTER,Align.CODEC.parse(NbtOps.INSTANCE,tag.get("alignment")).result().orElseThrow());

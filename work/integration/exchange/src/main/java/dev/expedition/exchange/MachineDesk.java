@@ -32,7 +32,7 @@ final class MachineDesk {
         return root.then(reuse);
     }
     private static int menu(ServerPlayer p){
-        var groups=Component.literal("整机备料");
+        var groups=Component.literal("整机备料").append(action("多方块","plants"));
         for(int i=0;i<KEYS.size();i++)groups.append(action(GROUPS.get(i),"machines "+KEYS.get(i)));
         p.sendSystemMessage(groups);
         var line=Component.literal("合并备料");
@@ -83,11 +83,15 @@ final class MachineDesk {
         var other=plan(goal,stock,live,false,Map.of(),choice);
         if(!ordinary.equals(other))p.sendSystemMessage(FactoryDesk.summary(label,other));
     }
-    static boolean held(ItemStack stack){return !stack.isEmpty() && ALL.containsKey(CareerOrders.id(stack));}
+    private static Machine device(ItemStack stack){
+        String id=CareerOrders.id(stack);
+        return id.equals(IE+"blastbrick_reinforced")?PlantPlan.PARTS.get(id):ALL.get(id);
+    }
+    static boolean held(ItemStack stack){return !stack.isEmpty() && device(stack)!=null;}
     static int service(ServerPlayer p,Machine requested){
         var stack=p.getMainHandItem().copy();
         if(!held(stack))return Exchange.fail(p,"请在主手拿要更换的旧机。");
-        var old=ALL.get(CareerOrders.id(stack));
+        var old=device(stack);
         var target=requested==null?old:requested;
         if(!FactoryRecipes.plainDevice(stack,old.id()))
             return Exchange.fail(p,"设备带有附加数据或数量异常。请保留原件，先核对库存、电量和附装件。");

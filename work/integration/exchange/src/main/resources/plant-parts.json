@@ -1,0 +1,19 @@
+[
+  {"group":"工地","id":"immersiveengineering:alloybrick","recipe":"immersiveengineering:crafting/alloybrick","width":2,"height":2,"output":2,"inputs":{"#forge:sandstone":2,"#forge:ingots/brick":2}},
+  {"group":"工地","id":"immersiveengineering:storage_steel","recipe":"immersiveengineering:crafting/ingot_steel_to_storage_steel","width":3,"height":3,"output":1,"inputs":{"#forge:ingots/steel":8,"immersiveengineering:ingot_steel":1}},
+  {"group":"工地","id":"immersiveengineering:rs_engineering","recipe":"immersiveengineering:crafting/rs_engineering","width":3,"height":3,"output":4,"inputs":{"#forge:sheetmetals/iron":4,"#forge:dusts/redstone":4,"#forge:ingots/copper":1}},
+  {"group":"工地","id":"immersiveengineering:blastbrick_reinforced","recipe":"immersiveengineering:crafting/blastbrick_reinforced","width":0,"height":0,"output":1,"inputs":{"immersiveengineering:blastbrick":1,"#forge:plates/steel":1},"part":"immersiveengineering:blastbrick","returned":1},
+  {"group":"工地","id":"immersiveengineering:slab_sheetmetal_steel","recipe":"immersiveengineering:crafting/sheetmetal_steel_to_slab","width":3,"height":1,"output":6,"inputs":{"immersiveengineering:sheetmetal_steel":3}},
+  {"group":"工地","id":"immersiveengineering:steel_scaffolding_standard","recipe":"immersiveengineering:crafting/steel_scaffolding_standard","width":3,"height":3,"output":6,"inputs":{"#forge:ingots/steel":3,"#forge:rods/steel":3}},
+  {"group":"工地","id":"immersiveengineering:slab_sheetmetal_iron","recipe":"immersiveengineering:crafting/sheetmetal_iron_to_slab","width":3,"height":1,"output":6,"inputs":{"immersiveengineering:sheetmetal_iron":3}},
+  {"group":"工地","id":"immersiveengineering:slab_treated_wood_horizontal","recipe":"immersiveengineering:crafting/treated_wood_horizontal_to_slab","width":3,"height":1,"output":6,"inputs":{"immersiveengineering:treated_wood_horizontal":3}},
+  {"group":"工地","id":"immersiveengineering:blastbrick","recipe":"immersiveengineering:crafting/blastbrick","width":3,"height":3,"output":3,"inputs":{"#forge:ingots/nether_brick":4,"#forge:ingots/brick":4,"minecraft:magma_block":1}},
+  {"group":"工地","id":"immersiveengineering:cokebrick","recipe":"immersiveengineering:crafting/cokebrick","width":3,"height":3,"output":3,"inputs":{"#forge:clay":4,"#forge:ingots/brick":4,"#forge:sandstone":1}},
+  {"group":"工地","id":"immersiveengineering:steel_fence","recipe":"immersiveengineering:crafting/steel_fence","width":3,"height":2,"output":3,"inputs":{"#forge:ingots/steel":4,"#forge:rods/steel":2}},
+  {"group":"工地","id":"immersiveengineering:radiator","recipe":"immersiveengineering:crafting/radiator","width":3,"height":3,"output":4,"inputs":{"#forge:sheetmetals/steel":4,"#forge:plates/constantan":4,"@water":1}},
+  {"group":"工地","id":"immersiveengineering:treated_fence","recipe":"immersiveengineering:crafting/treated_fence","width":3,"height":2,"output":3,"inputs":{"#forge:treated_wood":4,"#forge:rods/treated_wood":2}},
+  {"group":"工地","id":"immersiveengineering:wooden_barrel","recipe":"immersiveengineering:crafting/wooden_barrel","width":3,"height":3,"output":1,"inputs":{"#forge:treated_wood_slab":3,"#forge:treated_wood":5}},
+  {"group":"工地","id":"minecraft:cauldron","recipe":"minecraft:cauldron","width":3,"height":3,"output":1,"inputs":{"#forge:ingots/iron":7}},
+  {"group":"工地","id":"minecraft:hopper","recipe":"minecraft:hopper","width":3,"height":3,"output":1,"inputs":{"#forge:ingots/iron":5,"#forge:chests/wooden":1}},
+  {"group":"工地","id":"minecraft:piston","recipe":"minecraft:piston","width":3,"height":3,"output":1,"inputs":{"#minecraft:planks":3,"#forge:cobblestone/normal":4,"#forge:ingots/iron":1,"minecraft:redstone":1}}
+]

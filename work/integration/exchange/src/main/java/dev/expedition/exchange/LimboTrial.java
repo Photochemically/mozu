@@ -388,7 +388,7 @@ public final class LimboTrial {
                 if(pressure){
                     if(scene.show(p,samples.get(id),fight.origin(id),cue,form,frame,
                             cue==null?"":prompt(cue,clue,fight.source(cue)),linked,fight.reverse))continue;
-                }else LimboImages.showCue(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7,0);
+                }else LimboImages.showCue(p,form,frame,p.getYRot(),LimboRole.range(cue!=null && cue.holding()),LimboRole.FOOT,0);
             }
             if(grace.contains(id) && fight.has(id) && !fight.grace(id))
                 say(p,"铜铃舌补上了一拍，本场不再生效。");
