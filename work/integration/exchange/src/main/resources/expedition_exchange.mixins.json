@@ -20,7 +20,8 @@
     "ReforgePreviewMixin",
     "ReforgeTakeMixin",
     "SalvageMenuMixin",
-    "SalvageAutomationMixin"
+    "SalvageAutomationMixin",
+    "MonolithTrialMixin"
   ],
   "client": ["client.LimboDisplayMixin"],
   "injectors": {

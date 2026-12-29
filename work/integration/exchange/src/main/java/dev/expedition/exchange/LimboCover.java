@@ -7,6 +7,14 @@ import static dev.expedition.exchange.LimboDuel.Response;
 final class LimboCover {
     private final Map<UUID,Integer> received=new HashMap<>();
     private int resolved;
+    static String report(Map<UUID,UUID> aid,UUID id,LimboEncounter fight,boolean perfect){
+        UUID ally=aid.get(id);
+        if(ally!=null)return fight.number(ally)+" 号替你挡下落笔";
+        for(var e:aid.entrySet())if(e.getValue().equals(id)){
+            return (perfect?"截墨":"反击")+" · 已掩护 "+fight.number(e.getKey())+" 号";
+        }
+        return perfect?"截墨成功":"反击成功";
+    }
     Map<UUID,UUID> pair(int page,Map<UUID,Response> impacts){
         if(page<=resolved || page>LimboEncounter.ROUNDS || page%2!=0)return Map.of();
         resolved=page;

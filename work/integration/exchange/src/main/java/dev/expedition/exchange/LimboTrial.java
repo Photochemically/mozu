@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.Predicate;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,7 +51,7 @@ public final class LimboTrial {
     private final Map<UUID,Long> receipts=new HashMap<>();
     private final Map<UUID,Integer> teleportsAtJoin=new HashMap<>();
     private static final ResourceLocation MONOLITH=ResourceLocation.parse("dimdoors:times_teleported_by_monolith");
-    // Read only at entry and on OUT. Never register a missing custom stat or change DD behaviour.
+    // Read only at entry and on OUT. Never register a missing custom stat or rewrite its value.
     private static int teleports(ServerPlayer p){
         var stat=BuiltInRegistries.CUSTOM_STAT.getOptional(MONOLITH);
         return stat.isPresent()?p.getStats().getValue(Stats.CUSTOM,stat.get()):-1;
@@ -127,6 +129,15 @@ public final class LimboTrial {
     private static long clock(ServerPlayer p){ return p.server.overworld().getGameTime(); }
     private static State status(ServerPlayer p){ return state(Exchange.ledger(p),clock(p)); }
     static boolean member(ServerPlayer p){ return active!=null && active.fight.has(p.getUUID()); }
+    /** Used by the optional DD goal, server-side only. Keep its existing selection predicate. */
+    public static Predicate<LivingEntity> gazeTargets(Predicate<LivingEntity> original){
+        return original.and(entity->!guardedFromGaze(entity));
+    }
+    public static boolean guardedFromGaze(LivingEntity entity){
+        if(!(entity instanceof ServerPlayer p) || !enabled || active==null || !active.verdict)return false;
+        return active.fight.sheltered(p.getUUID(),p.getX(),p.getY(),p.getZ())
+            && p.level().dimension().equals(LimboField.DIM) && !p.isSleeping() && eligible(p);
+    }
     static boolean eligible(ServerPlayer p){
         return !(p instanceof FakePlayer) && p.isAlive() && !p.isRemoved() && !p.isPassenger()
             && p.gameMode.getGameModeForPlayer()==GameType.SURVIVAL
@@ -179,7 +190,10 @@ public final class LimboTrial {
     private static int info(ServerPlayer p,boolean rules){
         if(!enabled)return fail(p,"边狱挑战未启用。");
         if(member(p)){
+            if(active.fight.size()>1)say(p,active.fight.roster(p.getUUID()));
             active.offerInk(p);
+            if(active.verdict && active.fight.lobby()>0)
+                say(p,active.fight.reverse?"逆读倒计时仍有巨碑怪，封册后起点八格内受保护。":"起点八格内暂避巨碑怪，离场后恢复。");
             if(active.fight.helper(p.getUUID())){
                 p.sendSystemMessage(Component.literal("陪读 · 可合注和反击，留在原地 8 格内。本次无另奖。")
                     .append(action("结束陪读","limbo leave")));
@@ -203,7 +217,7 @@ public final class LimboTrial {
         if(!compact && LimboField.shore())say(p,"第 2 页正面，第 4 页左侧，第 6 页右侧，逆读左右对换。反击可替一人挡下本次落笔。");
         if(!compact && LimboField.hazards())say(p,"偶数页开始时红眼落笔，正对挥主手、持续举盾或移开两格。命中可能受伤，不算错页。");
         if((status(p)==State.WON || status(p)==State.CLAIMED) && LimboSurvey.complete(LimboField.marks(p))){
-            var challenge=Component.literal("逆读 · 先避开巨碑怪，再倒序复写。全对留金印，免费，无重复奖励。");
+            var challenge=Component.literal("逆读 · 倒计时先避开巨碑怪，倒序全对留金印。免费，无重复奖励。");
             if(limbo(p) && (active==null || active.fight.reverse && active.fight.lobby()>0))challenge.append(action("挑战逆读","limbo reverse"));
             p.sendSystemMessage(challenge);
         }
@@ -213,7 +227,7 @@ public final class LimboTrial {
             case WON -> offerPrize(p,false);
             case RESTING -> say(p,"下一次挑战还需 "+((Exchange.ledger(p).getLong(KEY)-clock(p)+19)/20)+" 秒游戏时间。");
             case OPEN -> {
-                say(p,"边狱 · 校对者｜全服同场，在安全地面避开巨碑怪，校对本身不传送。前 3 页记住动作，后 3 页依次重演。");
+                say(p,"边狱 · 校对者｜全服同场，请选择安全地面，校对本身不传送。前 3 页记住动作，后 3 页依次重演。");
                 say(p,"每页准备 4 秒，判定 2 秒。站稳，做对至少 5 页。前半同页两人答对可留下提示。胜者任选精密构件 ×3 或泰瑞恩钢锭 ×2，仅一次。");
                 say(p,"确认立即消耗主手 1 颗 "+ticket().getHoverName().getString()+"，限 8 格内。失败、离开、掉线或停服不退，冷却一个游戏日。");
                 if(active!=null && (active.fight.reverse || active.fight.lobby()==0))say(p,"本场已封册，请稍后再试。");
@@ -285,7 +299,7 @@ public final class LimboTrial {
     private static int leave(ServerPlayer p){
         if(active==null || !active.fight.remove(p.getUUID()))return LimboField.cancel(p);
         LimboImages.hide(p.getUUID());
-        LimboField.afterFight(p);
+        if(active.fight.lobby()==0)LimboField.afterFight(p);
         active.scene.remove(p.getUUID());
         active.ink.remove(p.getUUID());
         active.receipts.remove(p.getUUID());
@@ -293,7 +307,7 @@ public final class LimboTrial {
         active.bar.removePlayer(p);
         if(active.fight.onlyHelpers()){
             for(var other:java.util.List.copyOf(active.bar.getPlayers())){
-                LimboField.afterFight(other);
+                if(active.fight.lobby()==0)LimboField.afterFight(other);
                 say(other,"挑战者已离场，陪读结束。");
             }
             clear();
@@ -351,7 +365,7 @@ public final class LimboTrial {
                 });
             }
             bar.setName(Component.literal(title+" · 第 "+cue.round()+" 页 · "
-                +phase+(linked && fight.players().size()>1?" · "+fight.players().size()+" 人":"")));
+                +phase+(linked && fight.size()>1?" · "+fight.size()+" 人":"")));
         }
         for(var entry:results.entrySet()){
             UUID id=entry.getKey();
@@ -359,8 +373,9 @@ public final class LimboTrial {
             Integer baseline=fight.has(id)?null:teleportsAtJoin.remove(id);
             if(!fight.has(id)){scene.remove(id);ink.remove(id);LimboImages.hide(id);}
             if(!fight.has(id))bar.getPlayers().stream().filter(v->v.getUUID().equals(id)).findFirst().ifPresent(bar::removePlayer);
+            if(!fight.has(id) && entry.getValue()!=Result.WON)receipts.remove(id);
             if(p==null)continue;
-            if(!fight.has(id))LimboField.afterFight(p);
+            if(!fight.has(id) && cue!=null)LimboField.afterFight(p);
             boolean clue=fight.has(id) && annotation(p,cue);
             if(verdict && !fight.has(id))LimboFinale.close(p,entry.getValue(),fight.reverse);
             if(fight.has(id) && LimboField.active()){
@@ -374,10 +389,10 @@ public final class LimboTrial {
             if(grace.contains(id) && fight.has(id) && !fight.grace(id))
                 say(p,"哑铃舌补上了一拍，本场不再生效。");
             switch(entry.getValue()){
-                case WAIT -> p.displayClientMessage(Component.literal("封册倒计时 "+((lobby+3)/4)+" 秒 · 已登记 "+samples.size()+" 人"),true);
+                case WAIT -> p.displayClientMessage(Component.literal("封册 "+((lobby+3)/4)+" 秒 · "+fight.roster(id)),true);
                 case TELL, HOLD -> signal(p,cue,fight.mistakes(id),clue,fight.source(cue));
                 case PASSED -> {
-                    if(linked)p.displayClientMessage(Component.literal("第 "+cue.round()+" 页吻合。").withStyle(ChatFormatting.GREEN),true);
+                    if(linked)p.displayClientMessage(Component.literal("第 "+cue.round()+" 页吻合"+(fight.sharedNote(cue)?" · 已合注":"")).withStyle(ChatFormatting.GREEN),true);
                     else say(p,"第 "+cue.round()+" 页吻合。");
                 }
                 case MISSED -> say(p,"有一处错字。再错一次便出局。");
@@ -414,7 +429,7 @@ public final class LimboTrial {
         String prompt=prompt(cue,clue,source);
         if(!LimboField.shore() && !cue.echo() && !cue.holding() && cue.remaining()==TELL)
             say(p,"第 "+cue.round()+" 页 · "+prompt);
-        String line=cue.round()+"/6 "+prompt+" ｜ "+(cue.holding()?"保持 ":"准备 ")+((cue.remaining()+3)/4)+" 秒"+(errors>0?" · 不可再错":"");
+        String line=scene.feedback(p.getUUID(),cue)+cue.round()+"/6 "+prompt+" ｜ "+(cue.holding()?"保持 ":"准备 ")+((cue.remaining()+3)/4)+" 秒"+(errors>0?" · 不可再错":"");
         if(verdict)line+=LimboFinale.clock(cue);
         p.displayClientMessage(Component.literal(line).withStyle(cue.holding()?ChatFormatting.GOLD:ChatFormatting.AQUA),true);
         if(cue.remaining()%2!=0)return;

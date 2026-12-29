@@ -20,6 +20,9 @@ public final class ExchangeWeave extends P2Weave {
         env.setSide(client?MixinEnvironment.Side.CLIENT:MixinEnvironment.Side.SERVER);
         var tx=provider.getInternal(IMixinTransformerFactory.class).createTransformer();
         Mixins.addConfiguration("expedition_exchange.mixins.json");
+        boolean dev=client && args[0].equals("Dev");
+        LimboWeave.monolith(provider,tx,env,dev);
+        if(client)LimboWeave.shield(provider,dev);
         String targetName="net.minecraft.client.renderer.entity.DisplayRenderer$TextDisplayRenderer";
         var display=provider.getClassNode(targetName);
         boolean changed=tx.transformClass(env,targetName,display);

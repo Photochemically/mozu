@@ -6,9 +6,9 @@ const {assemble}=require('./build.cjs'),cfg=require('./config.json');
 const {archive}=require('../l13/audit-lib.cjs');
 const {limboPath}=require('./relic-forging.cjs');
 const pack=assemble();
-test('0.32 keeps the 0.31 data and guide entitlement unchanged',()=>{
+test('0.33 keeps the 0.32 data and guide entitlement unchanged',()=>{
   assert.equal(cfg.guideVersion,'0.29.0');
-  const old=require('../../outputs/联动试用版-v0.31.0/文件清单.json').files;
+  const old=require('../../outputs/联动试用版-v0.32.0/文件清单.json').files;
   assert.deepEqual(old.map(v=>v.path).sort(),[...pack.files.keys()].sort());
   const drift=old.filter(row=>!row.path.endsWith('.js')&&
     createHash('sha256').update(pack.files.get(row.path).content).digest('hex')!==row.sha256);
@@ -47,6 +47,27 @@ test('bound personal projections have no world spawn, block, chunk load or movem
   assert.match(field,/putInt\("generation",2\)/);
   assert.match(field,/Exchange\.deliver\(p,BOOK/);
   assert.doesNotMatch(field,/\.shrink\(|\.drop\(/);
+});
+test('DD targeting preserves the original predicate and checks only the current valid seat',()=>{
+  const read=name=>fs.readFileSync(path.join(__dirname,'exchange/src/main/java/dev/expedition/exchange',name+'.java'),'utf8');
+  const mix=read('mixin/MonolithTrialMixin'),trial=read('LimboTrial');
+  assert.match(mix,/@Pseudo\s+@Mixin\(targets="org\.dimdev\.dimdoors\.entity\.ai\.MonolithAggroGoal"/);
+  assert.equal((mix.match(/LimboTrial\.gazeTargets\(original\)/g)||[]).length,2);
+  assert.match(trial,/original\.and\(entity->!guardedFromGaze\(entity\)\)/);
+  const guard=trial.slice(trial.indexOf('public static boolean guardedFromGaze'),trial.indexOf('private static Pose pose'));
+  for(const expr of ['instanceof ServerPlayer','!enabled','active==null','!active.verdict',
+    'active.fight.sheltered(p.getUUID(),p.getX(),p.getY(),p.getZ())','dimension().equals(LimboField.DIM)',
+    '!p.isSleeping() && eligible(p)','instanceof FakePlayer','GameType.SURVIVAL','getPlayer(p.getUUID())==p'])
+    assert.ok(guard.includes(expr),expr);
+  assert.doesNotMatch(guard+mix,/setAggro|awardStat|teleportTo|discard\(|getEntities\(|getChunk\(/);
+  assert.match(trial,/active\.verdict=false;/);
+});
+test('shield receipts use live Forge blocking, finish both sides of cover before damage and clear on exit',()=>{
+  const scene=fs.readFileSync(path.join(__dirname,'exchange/src/main/java/dev/expedition/exchange/LimboScene.java'),'utf8');
+  assert.match(scene,/boolean blocking=LimboDuel\.attacks\(cue\) && p\.isBlocking\(\);\s*var result=edge\.step\(cue,pose,p\.getYRot\(\),swing\(p\),blocking,offset\)/);
+  assert.match(scene,/getUseItem\(\)\.canPerformAction\(ToolActions\.SHIELD_BLOCK\)/);
+  assert.match(scene,/cover\.pair\(cue\.round\(\),live\)[\s\S]*LimboCover\.report[\s\S]*feedback\.put[\s\S]*for\(var p:wounds\)if\(fight\.has\(p\.getUUID\(\)\)\)LimboWeather\.wound/);
+  assert.match(scene,/void remove\(UUID id\).*feedback\.remove\(id\)/);
 });
 test('automatic departures and victories leave the scene visible and retain all reward actions',()=>{
   const read=name=>fs.readFileSync(path.join(__dirname,'exchange/src/main/java/dev/expedition/exchange',name+'.java'),'utf8');

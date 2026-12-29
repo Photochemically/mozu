@@ -89,7 +89,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','MonolithTrialMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -139,17 +139,19 @@ function inspect(config=cfg) {
   contains('LimboRole',['expedition_exchange:figure/','TRAIN','BORROWER','REFLECTION']);
   contains('LimboImages$Projection',['ClientboundRemoveEntitiesPacket','m_7378_','m_252804_','m_6198_']);
   contains('LimboSurvey',['expedition_exchange:limbo_folio','minecraft:written_book']);
-  contains('LimboEncounter',['reverse','attune','grace','annotated']);
+  contains('LimboEncounter',['reverse','attune','grace','annotated','roster','sharedNote','sheltered','dismissOrphans']);
   contains('LimboWeather',['LimboTide','LimboImages']);
   contains('LimboTide',['expedition_exchange:limbo_tide','RelicWorkshop','GradedCare']);
   contains('ServiceAnvil',['LimboWeather','LimboTide','mend']);
-  contains('LimboDuel',['observeSwing','LimboEncounter']);
+  contains('LimboDuel',['observeSwing','LimboEncounter','bearing','guarded','advice','trackShield','recovering','miss']);
+  contains('mixin/MonolithTrialMixin',['MonolithAggroGoal','m_26888_','selector','guardedFromGaze','gazeTargets']);
+  contains('LimboTrial',['guardedFromGaze','gazeTargets','sheltered']);
   contains('LimboScene',['LimboDuel','LimboImages','LimboWeather']);
   contains('LimboTrial',['LimboScene','survey','book','reverse','LimboField','LimboImages','echo','shore','rules','relics']);
   contains('LimboShore',['expedition_exchange:limbo_echoes','available','waitTicks','collect']);
   contains('LimboField',['LimboTrail','LimboShore','echo','route']);
   contains('LimboTrail',['LimboImages','LimboGuard','LimboShore','observe']);
-  contains('LimboScene',['LimboCover','finish','bearing']);
+  contains('LimboScene',['LimboCover','finish','advice','feedback','m_21254_','SHIELD_BLOCK']);
   contains('LimboTrial',['LimboInk','LimboFinale','offerInk','annotation','sift','still','confirm','cancel']);
   contains('LimboScene',['LimboFinale','impact','stroke','perfect']);
   contains('LimboDrift',['eye','exit','LimboTide']);

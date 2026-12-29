@@ -38,6 +38,31 @@ class LimboDuelTest {
             assertEquals(ready?BLOCK:HIT,end(d,0,yaw,blocking));
         }
     }
+    @Test void aShieldMustBeActiveAtImpactAndTheHintExplainsWhatWasMissing(){
+        for(int n=0;n<4;n++){
+            var d=begin(false);
+            var face=n==2?95f:0f;
+            boolean blocking=n>=2,using=n!=0;
+            d.trackShield(true);
+            var status=d.guard(face,using,blocking);
+            assertEquals(switch(n){
+                case 0 -> LimboDuel.Guard.INTERRUPTED;
+                case 1 -> LimboDuel.Guard.RAISING;
+                case 2 -> LimboDuel.Guard.TURN;
+                default -> LimboDuel.Guard.READY;
+            },status);
+            assertEquals(n==3?BLOCK:HIT,end(d,0,face,blocking));
+            if(n!=3)assertNotEquals("落笔命中",LimboDuel.miss(status));
+            d.step(new Cue(4,Rule.STILL,true,TELL,false),START,0,false,false);
+            assertEquals(LimboDuel.Guard.NONE,d.guard(0,false,false));
+        }
+    }
+    @Test void wrappedAnglesAreInclusiveAtSixtyDegrees(){
+        var d=begin(false);
+        for(float yaw:new float[]{-61,59,299,419,659})assertTrue(d.guarded(yaw,true));
+        for(float yaw:new float[]{-61.1f,59.1f,298.9f,419.1f,Float.NaN})assertFalse(d.guarded(yaw,true));
+        assertFalse(d.guarded(359,false));
+    }
     @Test void blockingOrDodgingProtectsOnlyTheRespondingPlayer(){
         var a=begin(false);var b=begin(false);
         assertEquals(BLOCK,end(a,0,1,true));

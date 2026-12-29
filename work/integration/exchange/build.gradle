@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dev.expedition'
-version = '0.32.0'
+version = '0.33.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }
 repositories { mavenCentral() }
@@ -14,6 +14,7 @@ def mods=System.getenv('MOZU_MODS_DIR')
 def nativeApis=pins.findAll { it.file.startsWith('Apotheosis-') || it.file.startsWith('Placebo-') ||
         it.file.startsWith('ImmersiveEngineering-') || it.file.startsWith('create-1.20.1-') }
 def gearApis=pins.findAll { it.file.startsWith('silent-gear-') || it.file.startsWith('silent-lib-') }
+def doorsApi=pins.findAll { it.file.startsWith('dimdoors-') }
 def original={ pin -> new File(mods ?: 'libs',pin.file) }
 def verifyInputs={ inputs,expected ->
     if(inputs.size()!=expected) throw new GradleException('Missing pinned API or Mixin fixture')
@@ -54,7 +55,7 @@ jar {
 sourceSets {
     weave {
         java.srcDir '../../l13/bridge/src/weave/java'
-        java.include 'verify/P2Weave.java','verify/ExchangeWeave.java'
+        java.include 'verify/P2Weave.java','verify/ExchangeWeave.java','verify/LimboWeave.java'
         compileClasspath = configurations.testRuntimeClasspath
     }
 }
@@ -62,10 +63,10 @@ tasks.register('verifyPartSwaps', JavaExec) {
     dependsOn 'weaveClasses','reobfJar'
     mainClass='verify.ExchangeWeave'
     javaLauncher=javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-    def sources=nativeApis + gearApis
+    def sources=nativeApis + gearApis + doorsApi
     def jars=sources.collect(original)
     classpath=files(sourceSets.weave.output,tasks.named('jar').flatMap { it.archiveFile },jars,configurations.testRuntimeClasspath)
-    doFirst { verifyInputs(sources,6) }
+    doFirst { verifyInputs(sources,7) }
 }
 
 // Use fresh Mixin environments. The development jar and the shipped SRG jar have different method names.
@@ -79,7 +80,8 @@ tasks.register('verifyPartSwaps', JavaExec) {
             'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar')
         def renderer=flavor=='Srg'?files(production):files()
         classpath=files(sourceSets.weave.output,tasks.named('jar').flatMap { it.archiveFile },renderer,
-            (nativeApis+gearApis).collect(original),configurations.testRuntimeClasspath)
+            (nativeApis+gearApis+doorsApi).collect(original),configurations.testRuntimeClasspath)
+        doFirst { verifyInputs(doorsApi,1) }
         doFirst { if(flavor=='Srg' && !production.isFile())throw new GradleException('Missing production Forge renderer') }
     }
 }

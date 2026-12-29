@@ -11,6 +11,7 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraftforge.common.ToolActions;
 import static dev.expedition.exchange.LimboEncounter.*;
 
 /** Viewer-local marker columns. A tell locks to the player's stance, then strikes once. */
@@ -21,19 +22,29 @@ final class LimboScene {
     private final Map<UUID,LimboActs> acts=new HashMap<>();
     void enroll(UUID id,int flags){acts.putIfAbsent(id,new LimboActs(flags));}
     void classic(){acts.clear();}
-    private record Impact(LimboDuel.Response response,String prompt){}
+    private record Impact(LimboDuel.Response response,String prompt,LimboDuel.Guard guard){}
     private final Map<UUID,Impact> pending=new HashMap<>();
     private final LimboCover cover=new LimboCover();
-    void remove(UUID id){edges.remove(id);pending.remove(id);acts.remove(id);}
+    // Keep the receipt readable through the last second of the tell, never over an answer.
+    private final Map<UUID,String> feedback=new HashMap<>();
+    String feedback(UUID id,Cue cue){
+        return LimboDuel.recovering(cue)?feedback.getOrDefault(id,""):"";
+    }
+    void remove(UUID id){edges.remove(id);pending.remove(id);acts.remove(id);feedback.remove(id);}
     private static boolean swing(ServerPlayer p){
         return p.swinging && p.swingingArm==InteractionHand.MAIN_HAND;
+    }
+    private static boolean usingShield(ServerPlayer p){
+        return p.isUsingItem() && p.getUseItem().canPerformAction(ToolActions.SHIELD_BLOCK);
     }
     void input(PlayerList players){
         edges.forEach((id,edge)->{
             if(!edge.live())return;
             var p=players.getPlayer(id);
-            if(p!=null && p.containerMenu==p.inventoryMenu && !p.isSleeping())
+            if(p!=null && p.containerMenu==p.inventoryMenu && !p.isSleeping()){
                 edge.observeSwing(swing(p),p.getYRot(),p.getXRot(),p.onGround());
+                edge.trackShield(usingShield(p));
+            }
         });
     }
     private static void arena(ServerPlayer p,Pose o,Cue cue,LimboActs seat,boolean mirror){
@@ -58,6 +69,7 @@ final class LimboScene {
         }
     }
     boolean show(ServerPlayer p,Pose pose,Pose origin,Cue cue,int form,int frame,String prompt,boolean linked,boolean reverse){
+        if(!LimboDuel.recovering(cue))feedback.remove(p.getUUID());
         var act=acts.get(p.getUUID());
         if(finale && act!=null)LimboFinale.open(p,cue,act.stars);
         if(act!=null && cue!=null && !cue.holding() && cue.remaining()==TELL && (cue.round()==3 || cue.round()==5)){
@@ -67,7 +79,7 @@ final class LimboScene {
         }
         var edge=edges.computeIfAbsent(p.getUUID(),id->new LimboDuel());
         float offset=linked && cue!=null?LimboDuel.turn(cue.round(),reverse):0;
-        boolean blocking=p.isBlocking();
+        boolean blocking=LimboDuel.attacks(cue) && p.isBlocking();
         var result=edge.step(cue,pose,p.getYRot(),swing(p),blocking,offset);
         if(act!=null)result=act.sample(cue,pose,p.getYRot(),reverse,edge,result);
         boolean mirror=act!=null && result!=LimboDuel.Response.NONE && cue.round()==4 && !act.unlocked();
@@ -77,6 +89,9 @@ final class LimboScene {
             LimboImages.showCue(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7,phase);
             return false;
         }
+        boolean using=blocking || usingShield(p);
+        edge.trackShield(using);
+        var guard=edge.guard(p.getYRot(),using,blocking);
         var a=edge.anchor();
         double angle=Math.toRadians(edge.yaw());
         boolean last=finale && cue.round()==6;
@@ -98,8 +113,7 @@ final class LimboScene {
                 p.serverLevel().sendParticles(p,ParticleTypes.ASH,false,a.x()+Math.sin(j*Math.PI/4)*LimboDuel.DODGE_DISTANCE,
                     a.y()+0.18,a.z()+Math.cos(j*Math.PI/4)*LimboDuel.DODGE_DISTANCE,2,0.02,0.03,0.02,0);
             String hint=edge.ready()?"已反击 · 准备作答"
-                :edge.guarded(p.getYRot(),blocking)?"正面举盾 · 保持至落笔"
-                :edge.bearing(p.getYRot())+" · 平视挥手 / 持续举盾 / 移两格";
+                :edge.advice(guard,p.getYRot());
             if(act!=null && !edge.ready()){
                 if(act.sealed())hint="已守印 · 起身准备作答";
                 else hint=act.meter(cue.round())+hint;
@@ -108,7 +122,7 @@ final class LimboScene {
             if(last && edge.perfect())hint="截墨 · 准备作答";
             p.displayClientMessage(Component.literal(hint+" · "+LimboFinale.remaining(edge.age())+" 秒")
                 .withStyle(edge.ready() || act!=null && act.sealed()?ChatFormatting.GREEN:ChatFormatting.RED),true);
-        }else pending.put(p.getUUID(),new Impact(result,prompt));
+        }else pending.put(p.getUUID(),new Impact(result,prompt,guard));
         return true;
     }
 
@@ -124,30 +138,34 @@ final class LimboScene {
                 live.put(id,impact.response());
         });
         Map<UUID,UUID> aid=linked?cover.pair(cue.round(),live):Map.of();
+        var wounds=new java.util.ArrayList<ServerPlayer>();
         for(var id:live.keySet()){
             var p=players.getPlayer(id);
             if(p==null || !fight.has(id))continue;
             var result=live.get(id);
             String prompt=batch.get(id).prompt();
             boolean hit=result==LimboDuel.Response.HIT && !aid.containsKey(id);
+            var edge=edges.get(id);
+            boolean perfect=edge!=null && edge.perfect();
             String label=switch(result){
-                case PARRY -> aid.containsValue(id)?"反击成功 · 已掩护一人":"反击成功";
+                case PARRY -> LimboCover.report(aid,id,fight,perfect);
                 case BLOCK -> "挡住了落笔";
                 case DODGE -> "已闪开";
                 case SEAL -> "印记挡下落笔";
-                default -> hit?"落笔命中":"队友替你挡下落笔";
+                default -> hit?LimboDuel.miss(batch.get(id).guard()):LimboCover.report(aid,id,fight,false);
             };
-            var fx=LimboEffect.impact(result,edges.get(id)!=null && edges.get(id).perfect(),aid.containsKey(id));
+            var fx=LimboEffect.impact(result,perfect,aid.containsKey(id));
             if(fx!=null)LimboImages.front(p,fx,aid.containsValue(id)?1:0,2.65,.35);
             if(finale && cue.round()==6){
-                var edge=edges.get(id);
                 LimboFinale.impact(p,edge,result,hit);
-                if(edge!=null && edge.perfect())label=aid.containsValue(id)?"截墨 · 已掩护一人":"截墨成功";
             }
             p.playNotifySound(hit?SoundEvents.FIRE_EXTINGUISH:SoundEvents.BOOK_PAGE_TURN,
                 SoundSource.HOSTILE,0.6f,1f);
             p.displayClientMessage(Component.literal(label+" · "+prompt).withStyle(ChatFormatting.GOLD),true);
-            if(hit)LimboWeather.wound(p,true);
+            feedback.put(id,label+" · ");
+            if(hit)wounds.add(p);
         }
+        // Damage callbacks can revoke a seat. Finish both sides of each report first.
+        for(var p:wounds)if(fight.has(p.getUUID()))LimboWeather.wound(p,true);
     }
 }
