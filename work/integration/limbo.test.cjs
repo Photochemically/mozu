@@ -79,7 +79,12 @@ test('automatic departures and victories leave the scene visible and retain all 
   assert.match(field,/if\(!complete\(mask\)\)return;[\s\S]*?Claims\.Status\.READY\)line\.append\(action\("领取图鉴","limbo book"\)\)/);
   assert.match(field,/bookOffer\(p,mask,line\)/);
   assert.match(trial,/if\(!rules\)LimboField.info\(p\)/);
-  assert.match(trial,/if\(win\(.*\)\)offerPrize\(p,true\)/);
+  assert.match(trial,/if\(win\(.*\)\)\{\s*say\(p,"[^"]+"\);\s*offerPrize\(p,true\);\s*\}\s*else fail/);
+  const reader=field.slice(field.indexOf('static int readPage('),field.indexOf('private static java.util.List<Component> chapters('));
+  assert.ok(reader.includes('!complete(marks(p))') && reader.includes('number>pages.size()'));
+  assert.doesNotMatch(reader,/deliver\(|claim\(|ledger\(|\.put\(|\.setItem\(/);
+  assert.match(field,/for\(var page:chapters\(\)\)pages.add/);
+  assert.match(trial,/literal\("read"\).*LimboField\.readPage/);
   assert.match(trial,/case WON -> offerPrize\(p,false\)/);
   for(const cmd of ['limbo claim mechanisms','limbo claim steel'])assert.equal(trial.split('"'+cmd+'"').length,2);
   assert.match(trial,/current\.teleportsAtJoin\.put\(p\.getUUID\(\),teleports\(p\)\)/);
@@ -100,8 +105,21 @@ test('every naming row links to its own story and descriptions agree with the pr
   const {catalog}=require('./assets/limbo-gallery.cjs');
   const source=fs.readFileSync(path.join(__dirname,'LIMBO_NAMES.md'),'utf8');
   const names=catalog(source);
+  const notes=require('./assets/limbo-gallery.cjs').folio(names);
+  assert.equal(Object.keys(notes).length,12);
+  assert.match(notes.E4,/^末页\n\n/);
+  assert.match(notes.A3,/我只下去一只脚/);
   const ids=[7,4,6,7,9,10].flatMap((n,g)=>Array.from({length:n},(_,i)=>'ABCDEF'[g]+(i+1)));
   assert.deepEqual(names.map(n=>n.id),ids);
+  const files=path.join(__dirname,'exchange/src/main/java/dev/expedition/exchange');
+  const text=fs.readdirSync(files).filter(f=>/^Limbo.*\.java$/.test(f)).map(f=>fs.readFileSync(path.join(files,f),'utf8')).join('\n');
+  const changes=[...source.split('<a id="names-old"></a>')[1].matchAll(/^\|([A-F]\d+)\|([^|]+)\|([^|]+)\|$/gm)];
+  assert.equal(new Set(changes.map(r=>r[1])).size,27);
+  for(const [,id,before,after]of changes){
+    const label=after.replace('（简称）','');
+    assert.ok(names.find(n=>n.id===id).name.startsWith(label),id);
+    assert.ok(text.includes(label) && !text.includes(before),id+' old or missing display text');
+  }
   for(const n of names){
     assert(n.story.length>=2 && n.story.join('').length>=75,n.id);
     assert(!n.story.some(s=>s.startsWith('|')||s.includes('<')),n.id);

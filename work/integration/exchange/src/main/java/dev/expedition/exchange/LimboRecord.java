@@ -10,7 +10,7 @@ final class LimboRecord {
     static final String TICKET="dimdoors:rift_pearl";
     static final String KEY="expedition_exchange:limbo";
     static final long REST=24000;
-    static final Catalog.Node PRIZE=new Catalog.Node("limbo_proofreader","边狱 · 校对者",
+    static final Catalog.Node PRIZE=new Catalog.Node("limbo_proofreader","边狱 · 点名人",
         List.of(List.of("expedition:limbo_victory")),new Catalog.Bundle("create:precision_mechanism",3),
         new Catalog.Bundle("silentgear:tyrian_steel_ingot",2));
     enum State { OPEN, RESTING, WON, CLAIMED, INVALID }

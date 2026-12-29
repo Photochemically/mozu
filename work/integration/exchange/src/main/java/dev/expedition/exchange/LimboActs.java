@@ -6,7 +6,7 @@ import static dev.expedition.exchange.LimboDuel.Response;
 /** Per seat. No progression check is needed to keep using parry, shield or dodge. */
 final class LimboActs {
     enum Act {
-        FIRST("初校"), FOLD("折页"), SEAL("终审");
+        FIRST("点名"), FOLD("折页"), SEAL("终审");
         final String title;
         Act(String title){this.title=title;}
     }

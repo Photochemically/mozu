@@ -44,7 +44,7 @@ final class LimboCurrent {
     }
     static String balance(ServerPlayer p){
         var b=LimboReserve.read(Exchange.ledger(p));
-        return b==null?"潮晶记录异常":"潮晶 "+b.stock()+"/"+LimboReserve.CAP;
+        return b==null?"泪晶记录异常":"泪晶 "+b.stock()+"/"+LimboReserve.CAP;
     }
     static void info(ServerPlayer p,long now){
         var line=Component.literal(balance(p)+" · 可中止追猎或给终审补注。");
@@ -61,7 +61,7 @@ final class LimboCurrent {
         return switch(LimboReserve.status(Exchange.ledger(p),k,now)){
             case INVALID -> "记录异常，暂停采晶。";
             case CLOCK -> "采集记录领先于世界时钟，暂停收支。";
-            case FULL -> "潮晶已满。";
+            case FULL -> "泪晶已满。";
             case COLLECTED -> "本潮已收，下一潮再来。";
             case NEED_RELIC -> "先收容"+k.creature+"获得"+k.relic+"。";
             case READY -> "";
@@ -75,7 +75,7 @@ final class LimboCurrent {
         }
         p.getPersistentData().put(Player.PERSISTED_NBT_TAG,tag);
         LimboImages.front(p,LimboEffect.CRYSTAL,amount,2.25,.42);
-        p.sendSystemMessage(Component.literal("潮晶 +"+amount+" · "+balance(p)).withStyle(ChatFormatting.AQUA));
+        p.sendSystemMessage(Component.literal("泪晶 +"+amount+" · "+balance(p)).withStyle(ChatFormatting.AQUA));
         p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.AMBIENT,0.6f,1.1f);
     }
     static boolean pay(ServerPlayer p,long now){

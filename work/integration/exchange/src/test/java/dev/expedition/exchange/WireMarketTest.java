@@ -137,8 +137,8 @@ class WireMarketTest {
             assertEquals(2*(1-d.support().count()),c.supportDifference());
             deliveries++;
         }
-        assertEquals(6,orders);
-        assertEquals(5,deliveries);
+        assertEquals(9,orders);
+        assertEquals(7,deliveries);
     }
     @Test void sharedFibreAndQuartzTagsDeductOnlyOnce(){
         var routes=new WirePlanTest.Electrical(){

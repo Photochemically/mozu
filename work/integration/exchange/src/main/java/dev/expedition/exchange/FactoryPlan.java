@@ -11,7 +11,7 @@ final class FactoryPlan {
     static final String BRASS=C+"brass_ingot", WIRE=IE+"wire_copper", ALLOY=C+"andesite_alloy";
     static final String IRON_BITS=V+"iron_nugget", TIMBER="#stripped", GLASS="#forge:glass";
     static final List<String> CASINGS=List.of(C+"andesite_casing",C+"brass_casing",C+"copper_casing");
-    static final List<String> METALS=List.of("gold","iron","brass","copper","nickel","steel","aluminum","electrum","lead");
+    static final List<String> METALS=List.of("gold","iron","brass","copper","nickel","steel","aluminum","electrum","lead","constantan");
     static String plate(String metal){return "#forge:plates/"+metal;}
     static String ingot(String metal){
         return switch(metal){
@@ -36,7 +36,7 @@ final class FactoryPlan {
         };
     }
     static boolean component(String id){
-        return WirePlan.ASSEMBLIES.contains(id) || WirePlan.metal(id)!=null || CASINGS.contains(id) || List.of(TUBE,VACUUM,ADV,WHISK,POLISHED,ROSE,WIRE,BRASS).contains(id)
+        return MachinePlan.ALL.containsKey(id) || WirePlan.ASSEMBLIES.contains(id) || WirePlan.metal(id)!=null || CASINGS.contains(id) || List.of(TUBE,VACUUM,ADV,WHISK,POLISHED,ROSE,WIRE,BRASS).contains(id)
             || METALS.stream().anyMatch(m->plate(m).equals(id) || sheet(m).equals(id) || (IE+"plate_"+m).equals(id));
     }
     record Input(String item,int amount){
@@ -59,7 +59,14 @@ final class FactoryPlan {
     }
     record Batch(String product,Rule rule,int runs,int spare){}
     record Stock(int need,int used){int missing(){return need-used;}}
-    record Bill(List<Batch> jobs,Map<String,Stock> raw,Map<String,Integer> consumed){}
+    record Bill(List<Batch> jobs,Map<String,Stock> raw,Map<String,Integer> consumed){
+        // Split an already settled plan. Quoting the sections independently would lose shared batches.
+        List<List<Batch>> sections(){
+            var pages=new ArrayList<List<Batch>>();
+            for(int i=0;i<jobs.size();i+=3)pages.add(List.copyOf(jobs.subList(i,Math.min(i+3,jobs.size()))));
+            return List.copyOf(pages);
+        }
+    }
     interface Routes {
         Rule standard(String id);
         Rule alternate(String id,String feed);
@@ -68,7 +75,7 @@ final class FactoryPlan {
     record Supply(Rule offer,int limit){
         Supply{if(limit<1 || limit>64)throw new IllegalArgumentException("stock limit");}
     }
-    enum Variant { NORMAL, HAND, MECHANICAL }
+    enum Variant { NORMAL, HAND, MECHANICAL, BELTS, CRAFTER, WORKBENCH, GRAINS }
     private final Variant variant;
     private final Routes routes;
     private final Map<String,Supply> supplies;
@@ -112,6 +119,17 @@ final class FactoryPlan {
             make(key,ordered,partner.offer());
             remaining-=ordered;
             if(remaining==0)return;
+        }
+        var device=MachinePlan.ALL.get(key);
+        if(device!=null){
+            String choice=variant==Variant.WORKBENCH && device.mechanical()?MachinePlan.TABLE:
+                variant==Variant.CRAFTER && device.mechanical()?MachinePlan.CRAFTER:
+                variant==Variant.GRAINS && device.mechanical()?MachinePlan.GRAIN:
+                variant==Variant.BELTS && key.equals(MachinePlan.BELT)?WirePlan.FABRIC:null;
+            if(choice!=null){
+                var option=routes.alternate(key,choice);
+                if(option!=null){make(key,remaining,option);return;}
+            }
         }
         // A blueprint order is a separate comparison. No hypothetical leftover tubes in stock.
         if(bulk && (key.equals(TUBE) || key.equals(WHISK))){
@@ -183,6 +201,7 @@ final class FactoryPlan {
             if(n<0 || id.startsWith("#"))throw new IllegalArgumentException("stock");
             if(n>0)p.left.put(id,n);
         });
+        for(String id:MachinePlan.ORDER)if(p.demand.containsKey(id))p.expand(id,false,null);
         for(String id:WirePlan.ASSEMBLIES)p.expand(id,false,null);
         p.expand(ADV,false,null);
         for(String id:CASINGS)p.expand(id,false,null);
@@ -194,7 +213,8 @@ final class FactoryPlan {
             p.expand(plate(m),false,m);
         }
         p.expand(BRASS,false,null);
-        for(var e:p.demand.entrySet()){
+        // Pay exact raw materials before spending the same stack on a more permissive tag.
+        for(var e:p.demand.entrySet().stream().sorted(Comparator.comparing(x->x.getKey().startsWith("#"))).toList()){
             int n=e.getValue();
             p.raw.put(e.getKey(),new Stock(n,n-p.take(e.getKey(),n)));
         }

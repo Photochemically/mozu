@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-<title>边狱 · 演出与命名</title>
+<title>边狱 · 同行簿</title>
 <style>
 :root{color-scheme:dark;--ink:#e9e2d5;--gold:#dfbb85;--dim:#aea99e;--rule:#393834;--jade:#a1cfc3}
 *{box-sizing:border-box}body{margin:0;background:#141516;color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:26px 34px 65px}
@@ -41,21 +41,25 @@ footer{position:sticky;bottom:0;background:#17191aeF;border-top:1px solid var(--
 .row[hidden],h3[hidden]{display:none}.row:target{outline:1px solid var(--gold)}
 #rows .row{scroll-margin-top:15px;align-items:start}#rows .row>.index,#rows .row>label{margin-top:9px}
 @media(max-width:850px){.row details{grid-row:2;grid-column:2/-1}.row details p{padding:2px 0}}
+blockquote{font:17px/1.85 "Songti SC","SimSun",serif;color:#eedcc3;margin:12px 0 14px;padding:0 0 0 14px;border-left:2px solid #915344;white-space:pre-line}
+#endnote{margin:26px auto;max-width:33em;padding:22px 28px;background:#201b1a;border-top:1px solid #533732}
+#endnote summary{cursor:pointer;color:#dfbb85}#endnote small{display:block;text-align:right}
 </style>
 <main>
-<header><h1>边狱 · 演出与命名</h1><a href="#list">全部暂名 ↓</a></header>
+<header><h1>边狱 · 同行簿</h1><a href="#list">全册索引 ↓</a></header>
 <div class="layout">
 <div class="stage"><canvas aria-label="拖动旋转模型"></canvas><span id="mark" class="index"></span><button id="single" hidden>近看纹样</button></div>
 <aside>
 <nav id="roles" aria-label="选择演出"></nav>
-<h2 id="current"></h2><p id="intro"></p><a href="#list" id="detail">读这项的来历和玩法 ↓</a>
+<h2 id="current"></h2><blockquote id="excerpt"></blockquote><p id="intro"></p><a href="#list" id="detail">读这项的来历和玩法 ↓</a>
 <div class="tabs" id="variants"></div>
-<label id="activeName">新名字<input type="text" autocomplete="off" placeholder="留空保留暂名"></label>
+<label id="activeName">新名字<input type="text" autocomplete="off" placeholder="留空沿用书中名字"></label>
 </aside></div>
 <div class="controls"><div class="actions"><button id="pause">暂停动作</button><button id="restart">重播</button><button id="slow">慢放</button><button id="reset">正面</button><input type="range" aria-label="水平转角" min="-180" max="180" value="-20"></div><small>拖动旋转 · 单段循环预览，光照与游戏内有差异</small></div>
-<div id="list" class="line rule"><h2>命名清单</h2><small id="count"></small></div>
-<p class="caption">展开各项可查看外观、应对方法与关联内容，包含谜题答案。可以只提意见，名字留空。内容只在本页，关闭前请导出。</p>
-<div class="line"><input type="search" id="filter" placeholder="按编号、暂名或描述筛选" aria-label="筛选命名清单"><span id="matches" role="status"></span></div>
+<details id="endnote"><summary>末页</summary><blockquote></blockquote><small></small></details>
+<div id="list" class="line rule"><h2>全册索引</h2><small id="count"></small></div>
+<p class="caption">展开各项可查看外观、应对方法与关联内容，包含谜题答案。如需改名或批注，请在关闭前导出。</p>
+<div class="line"><input type="search" id="filter" placeholder="按编号、名字或原文查找" aria-label="筛选命名清单"><span id="matches" role="status"></span></div>
 <section id="rows"></section>
 <footer><span id="status" role="status"></span><div class="actions"><button id="save">导出名字与意见</button><a href="#">回到模型 ↑</a></div></footer>
 </main>
@@ -63,7 +67,7 @@ footer{position:sticky;bottom:0;background:#17191aeF;border-top:1px solid var(--
 <script>
 'use strict';
 /* GEOMETRY */
-const {names,views,poses}=JSON.parse(document.querySelector('#payload').textContent);
+const {names,views,poses,extracts}=JSON.parse(document.querySelector('#payload').textContent);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),slider=$('[type=range]'),active=$('#activeName input');
 let id,view,frame=0,last=0,drag=null,yaw=-20,pitch=.12,depth,image,dirty=true;
@@ -71,6 +75,8 @@ let slow=false;
 let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function make(tag,parent,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 function button(parent,name,key,run){const el=make('button',parent,name);el.dataset.key=key;el.onclick=run}
+$('#endnote blockquote').textContent=extracts.E4.split('\n\n').slice(1).join('\n\n');
+$('#endnote small').textContent='——'+names.find(n=>n.id==='E5').name;
 const inputs=new Map(),ideas=new Map();
 function changes(){
   const out=[];
@@ -94,10 +100,11 @@ for(const n of names){
   make('span',row,n.id).className='index';const label=make('label',row,n.name);label.htmlFor=n.id;
   row.id='row-'+n.id;
   const desc=make('details',row,'');make('summary',desc,n.note);
+  if(extracts[n.id])make('blockquote',desc,extracts[n.id]);
   for(const part of n.story)make('p',desc,part);
   const idea=make('input',desc,'');idea.type='text';idea.autocomplete='off';idea.placeholder='意见、意象或希望保留的特点';
   idea.setAttribute('aria-label',n.name+'的意见');ideas.set(n.id,idea);idea.oninput=refresh;
-  entries.set(n.id,{desc,row,heading,search:[n.section,n.id,n.name,n.note,...n.story].join(' ').toLowerCase()});
+  entries.set(n.id,{desc,row,heading,search:[n.section,n.id,n.name,n.note,extracts[n.id],...n.story].join(' ').toLowerCase()});
   const el=make('input',row,'');el.type='text';el.id=n.id;el.placeholder='新名字';el.autocomplete='off';
   inputs.set(n.id,el);el.oninput=refresh;
   if(views[n.id])button($('#roles'),n.name,n.id,()=>select(n.id));
@@ -140,13 +147,14 @@ function select(code){
   if(code==='D3')pitch=.77;else if(id==='D3')pitch=.12;
   id=code;const n=names.find(n=>n.id===id);
   $('#detail').href='#row-'+id;
-  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.32   /   '+id;
+  $('#excerpt').textContent=extracts[id]||'';$('#excerpt').hidden=!extracts[id];
+  $('#current').textContent=n.name;$('#intro').textContent=n.note;$('#mark').textContent='0.39   /   '+id;
   for(const b of $$('#roles button'))b.setAttribute('aria-pressed',String(b.dataset.key===code));
   $('#variants').replaceChildren();
   for(const [label,key] of Object.entries(views[id]))button($('#variants'),label,key,()=>pose(key));
   pose(Object.values(views[id])[0]);refresh();
 }
-$('#count').textContent=names.length+' 项 · 只改希望替换的名字';
+$('#count').textContent=names.length+' 项 · 故事与玩法';
 $('#save').onclick=()=>{
   const text=changes().join('\r\n');if(!text)return;
   const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));

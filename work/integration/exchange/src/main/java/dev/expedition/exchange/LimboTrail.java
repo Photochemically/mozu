@@ -30,8 +30,8 @@ final class LimboTrail {
         var heading=Component.literal(wait>0?"还有 "+((wait+19)/20)+" 秒退潮可观测":"退潮 · 还能开始 "+((opening(zone)+19)/20)+" 秒");
         if(pair!=null)heading.append(" · "+pair.title).append(action("观察合影","limbo echo"));
         p.sendSystemMessage(heading);
-        p.sendSystemMessage(Component.literal("核心 X "+r.x()+" Z "+r.z()+" · 北 32 灯下铃，东 32 鹿后客，西 32 客还灯。绕过核心，勿直穿。"));
-        p.sendSystemMessage(Component.literal("副手放普通书，面朝空处。灯下铃和客还灯另备火把。")
+        p.sendSystemMessage(Component.literal("核心 X "+r.x()+" Z "+r.z()+" · 北 32 灯下听铃，东 32 鹿后有人，西 32 回头照客。绕过核心，勿直穿。"));
+        p.sendSystemMessage(Component.literal("副手放普通书，面朝空处。灯下听铃和回头照客另备火把。")
             .append(action("遗物用途","limbo relics")));
     }
     static void relics(ServerPlayer p){
@@ -39,9 +39,9 @@ final class LimboTrail {
         if(guard.echoes()<0)fail(p,"合影记录异常，暂停收录及对应加成。");
         for(var pair:Pair.values()){
             String note=switch(pair){
-                case BELL -> "无声轴和同系科技两件，落块、铁砧与滴水石 −12%";
-                case SHADOW -> "镜背线和同系神秘两件，直接或间接魔法 −8%";
-                case RETURN -> "归缝针和同系潜水头靴，溺水 −12%";
+                case BELL -> "哑门轴和同系科技两件，落块、铁砧与滴水石 −12%";
+                case SHADOW -> "缝脸线和同系神秘两件，直接或间接魔法 −8%";
+                case RETURN -> "回头针和同系潜水头靴，溺水 −12%";
             };
             var type=switch(pair){
                 case BELL -> Weaves.Effect.DEBRIS;

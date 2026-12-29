@@ -1,0 +1,1110 @@
+{
+  "id": "machine_workshop",
+  "title": "整机备料与拆件复用",
+  "requires": [
+    "immersiveengineering",
+    "create",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "strip_machine_dynamo": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:dynamo"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:coil_lv",
+        "count": 1
+      }
+    },
+    "strip_machine_thermoelectric_generator": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:thermoelectric_generator"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:coil_lv",
+        "count": 1
+      }
+    },
+    "strip_machine_generator": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:generator"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:coil_mv",
+        "count": 1
+      }
+    },
+    "strip_machine_windmill": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:windmill"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:windmill_blade",
+        "count": 6
+      }
+    },
+    "strip_machine_watermill": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:watermill"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:waterwheel_segment",
+        "count": 3
+      }
+    },
+    "strip_machine_clutch": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:clutch"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "create:andesite_casing",
+        "count": 1
+      }
+    },
+    "strip_machine_gearshift": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:gearshift"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "create:andesite_casing",
+        "count": 1
+      }
+    },
+    "strip_machine_conveyor_vertical": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:conveyor_vertical"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:conveyor_basic",
+        "count": 1
+      }
+    },
+    "strip_machine_conveyor_splitter": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:conveyor_splitter"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:conveyor_basic",
+        "count": 1
+      }
+    },
+    "strip_machine_conveyor_extract": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:conveyor_extract"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_iron",
+        "count": 1
+      }
+    },
+    "strip_machine_conveyor_dropper": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:conveyor_dropper"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:conveyor_basic",
+        "count": 1
+      }
+    },
+    "strip_machine_conveyor_redstone": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:conveyor_redstone"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:conveyor_basic",
+        "count": 1
+      }
+    },
+    "strip_machine_sorter": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:sorter"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_iron",
+        "count": 1
+      }
+    },
+    "strip_machine_chain_conveyor": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:chain_conveyor"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "create:andesite_casing",
+        "count": 1
+      }
+    },
+    "strip_machine_depot": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:depot"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "create:andesite_casing",
+        "count": 1
+      }
+    },
+    "strip_machine_smart_chute": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:smart_chute"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "create:electron_tube",
+        "count": 1
+      }
+    },
+    "strip_machine_fluid_pump": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:fluid_pump"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_iron",
+        "count": 1
+      }
+    },
+    "strip_machine_mechanical_pump": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:mechanical_pump"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "create:cogwheel",
+        "count": 1
+      }
+    },
+    "strip_machine_transformer": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:transformer"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:coil_mv",
+        "count": 1
+      }
+    },
+    "strip_machine_transformer_hv": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:transformer_hv"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:coil_hv",
+        "count": 1
+      }
+    },
+    "strip_machine_current_transformer": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:current_transformer"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_electronic",
+        "count": 1
+      }
+    },
+    "strip_machine_electric_lantern": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:electric_lantern"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:light_bulb",
+        "count": 1
+      }
+    },
+    "strip_machine_connector_probe": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:connector_probe"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_electronic",
+        "count": 1
+      }
+    },
+    "strip_machine_light_engineering": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:light_engineering"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_iron",
+        "count": 1
+      }
+    },
+    "strip_machine_heavy_engineering": {
+      "type": "minecraft:crafting_shapeless",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:heavy_engineering"
+        },
+        {
+          "item": "immersiveengineering:hammer"
+        }
+      ],
+      "result": {
+        "item": "immersiveengineering:component_steel",
+        "count": 1
+      }
+    },
+    "scrap_machine_create_steam_engine": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:steam_engine"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 30
+        },
+        {
+          "item": "minecraft:gold_nugget",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_machine_create_chute": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:chute"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 3
+        }
+      ]
+    },
+    "scrap_machine_create_smart_chute": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:smart_chute"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:brass_nugget",
+          "count": 2
+        },
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 3
+        }
+      ]
+    },
+    "scrap_machine_create_fluid_pipe": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:fluid_pipe"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 3
+        }
+      ]
+    },
+    "scrap_machine_fluid_pipe": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:fluid_pipe"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_machine_dynamo": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:dynamo"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 8
+        },
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 9
+        }
+      ]
+    },
+    "scrap_machine_generator": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:generator"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 3
+        },
+        {
+          "item": "immersiveengineering:nugget_electrum",
+          "count": 5
+        },
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 3
+        }
+      ]
+    },
+    "scrap_machine_thermoelectric_generator": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:thermoelectric_generator"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 9
+        },
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 8
+        },
+        {
+          "item": "immersiveengineering:nugget_constantan",
+          "count": 12
+        }
+      ]
+    },
+    "scrap_machine_conveyor_basic": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:conveyor_basic"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 1
+        }
+      ]
+    },
+    "scrap_machine_conveyor_vertical": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:conveyor_vertical"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 3
+        }
+      ]
+    },
+    "scrap_machine_conveyor_splitter": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:conveyor_splitter"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_machine_sorter": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:sorter"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 10
+        },
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_machine_fluid_pump": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:fluid_pump"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 14
+        },
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_machine_transformer": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:transformer"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 8
+        },
+        {
+          "item": "immersiveengineering:nugget_electrum",
+          "count": 6
+        }
+      ]
+    },
+    "scrap_machine_transformer_hv": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 300,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:transformer_hv"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_nugget",
+          "count": 8
+        },
+        {
+          "item": "immersiveengineering:nugget_steel",
+          "count": 3
+        },
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 3
+        }
+      ]
+    },
+    "scrap_machine_connector_lv": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:connector_lv"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_machine_connector_mv": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:connector_mv"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_electrum",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_machine_connector_hv": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:connector_hv"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_aluminum",
+          "count": 2
+        }
+      ]
+    },
+    "scrap_machine_breaker_switch": {
+      "type": "create:crushing",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "processingTime": 180,
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:breaker_switch"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:nugget_copper",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "immersiveengineering:dynamo": [
+      "主手拿旧机，用 /mozu service 对照拆件、换型和重造。"
+    ],
+    "create:steam_engine": [
+      "用 /mozu machines 查整机成本。粉碎只收回部分金属。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:dynamo": [
+      "动能发电机接风车或水车。制作组件蓝图可以少用两块铁板。",
+      "旧机与工程师锤同放工作台，可拆下一块低压线圈方块。可用它改做热传导发电机。"
+    ],
+    "immersiveengineering:thermoelectric_generator": [
+      "三锭钢、五块康铜板和一块低压线圈方块。需要温差才能发电。",
+      "旧机可拆回低压线圈方块，也可粉碎回收部分金属，二者选一。"
+    ],
+    "immersiveengineering:generator": [
+      "这是多方块结构使用的发电机模块，每批四块。四块共用一个铁机械零件。",
+      "每块可用工程师锤拆回一块中压线圈方块。"
+    ],
+    "immersiveengineering:windmill": [
+      "一台风车需要八片叶片和一锭铁，帆另计。拆回六片叶片后再造仍需两片新叶片。"
+    ],
+    "immersiveengineering:conveyor_vertical": [
+      "三段基础传送带和两锭铁合成三段垂直传送带。单段用工程师锤拆回一段基础传送带，铁不返还。"
+    ],
+    "immersiveengineering:conveyor_splitter": [
+      "三段基础传送带和一锭铁合成三段分流传送带。拆下的基础传送带可以再组装。"
+    ],
+    "immersiveengineering:conveyor_extract": [
+      "一段基础传送带配铁机械零件、防腐木和帘布。旧机可以拆回铁机械零件。"
+    ],
+    "immersiveengineering:transformer": [
+      "变压器使用中压线圈方块及低、中压接线器。拆件只保留中压线圈方块，接线器按整批补足。"
+    ],
+    "immersiveengineering:transformer_hv": [
+      "高压变压器使用高压线圈方块及中、高压接线器。普通变压器的中压线圈方块不能代替高压核心。"
+    ],
+    "immersiveengineering:capacitor_lv": [
+      "蓄电池按每台一桶红石酸核算。请先检查电量和容器，工坊不提供蓄电池拆解。"
+    ],
+    "create:steam_engine": [
+      "一台蒸汽引擎用一块金板、一份安山合金和一块铜块。可选择损耗回收。"
+    ],
+    "create:chain_conveyor": [
+      "每批两台共用一个大齿轮和四个安山机壳。旧机可拆回一个安山机壳。"
+    ],
+    "create:smart_chute": [
+      "黄铜板、溜槽和机械动力电子管各一份。需要电子管时可拆件，需要散料时可粉碎。"
+    ],
+    "create:mechanical_pump": [
+      "动力泵配小齿轮和机械动力流体管道。工程流体管道不能代替。"
+    ],
+    "immersiveengineering:fluid_pump": [
+      "工程泵需要三块铁板、三个工程流体管道和一个铁机械零件。可与物品分拣机互用拆下的铁机械零件。"
+    ]
+  }
+}

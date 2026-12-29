@@ -160,6 +160,8 @@ function inspect(config=cfg) {
   contains('LimboScene',['LimboDuel','LimboImages','LimboWeather']);
   contains('LimboTrial',['LimboScene','survey','book','reverse','LimboField','LimboImages','echo','shore','rules','relics']);
   contains('LimboShore',['expedition_exchange:limbo_echoes','available','waitTicks','collect']);
+  contains('LimboField',['LimboNotes','chapters','readPage']);
+  contains('LimboNotes',['LimboSurvey','entry']);
   contains('LimboField',['LimboTrail','LimboShore','echo','route']);
   contains('LimboTrail',['LimboImages','LimboGuard','LimboShore','observe']);
   contains('LimboScene',['LimboCover','finish','advice','feedback','m_21254_','SHIELD_BLOCK']);
@@ -257,7 +259,12 @@ function inspect(config=cfg) {
   contains('TradeReceipt$Totals',['WireMarket','consistent','comparison']);
   contains('WorkshopPrices$Offer',['nativeOffer']);
   contains('WireMarket',['nativeOffer','FactoryPlan','produce']);
-  for(const cls of ['WireMarket','WirePlan','WirePlan$Grid','FactoryPlan','FactoryDesk','FactorySupply','FactoryRecipes','FactoryRecipes$Engineer','FactoryRecipes$Kinetic']){
+  assert.deepEqual(JSON.parse(text('machine-costs.json')),require('./exchange/src/main/resources/machine-costs.json'));
+  contains('MachineDesk',['machines','MachinePlan','canStrip','service','reuse']);
+  contains('MachinePlan',['machine-costs.json','ordered','replace']);
+  contains('FactoryRecipes',['StrictNBTIngredient','canStrip','machine']);
+  contains('FactoryRecipes$Engineer',['IngredientFluidStack','getAmount']);
+  for(const cls of ['MachinePlan','MachineDesk','WireMarket','WirePlan','WirePlan$Grid','FactoryPlan','FactoryDesk','FactorySupply','FactoryRecipes','FactoryRecipes$Engineer','FactoryRecipes$Kinetic']){
     const bytes=jar.read(prefix+cls+'.class').toString('latin1');
     for(const name of ['consumeInputs','rollResults','awardRecipes','setItem','setChanged','m_41774_','m_41776_',
         'manualApplicationRecipesApplyInWorld','net/minecraft/world/entity/npc/Villager'])

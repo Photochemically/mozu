@@ -30,7 +30,7 @@ const views={
   A4:{'抬手':'KNOCK0','敲门':'KNOCK1'},
   A5:{'覆面':'MIRROR0','分开':'MIRROR1','摘面':'MIRROR2','露眼':'MIRROR3'},
   A6:{'前兆':'FX_OMEN1','左':'BORROWER0','中':'BORROWER1','右':'BORROWER2','奇遇':'FX_PORTENT1','将隐':'FX_PORTENT3','垂线':'FX_THREAD1'},
-  A7:{'初校':'IN_READER0','折页':'IN_READER1','终审':'IN_ECHO2','逆读':'IN_SEAL2','落笔':'STRIKE3','镜影':'REFLECTION0',
+  A7:{'点名':'IN_READER0','折页':'IN_READER1','终审':'IN_ECHO2','逆读':'IN_SEAL2','落笔':'STRIKE3','镜影':'REFLECTION0',
     '反击':'FX_PARRY0','截墨':'FX_CUT0','掩护队友':'FX_PARRY1','受援':'FX_COVER0',
     '举盾':'FX_BLOCK0','闪避':'FX_EVADE0','守印':'FX_STAMP0','受击':'FX_HIT0',
     '合卷':'FX_CLOSE0','金印':'FX_CLOSE1','陪读':'FX_CLOSE2','失败':'FX_CLOSE3'},
@@ -50,6 +50,30 @@ for(const [id,subject] of Object.entries({A1:'MOTH',A2:'HART',A3:'GUEST',A4:'KNO
   views[id]={'出场':'IN_'+subject+'0',...views[id],'消散':'FX_'+subject+'_OUT'+last,
     [id<'A4'?'收录':'收容']:'FX_'+subject+'_OUT'+(last+2)};
 }
+// The preview uses the shipped Chinese text. Fail on a renamed or moved entry rather than showing a stale copy.
+function folio(names){
+  const read=key=>fs.readFileSync(path.join(__dirname,'../exchange/src/main/java/dev/expedition/exchange/'+key+'.java'),'utf8');
+  const extracts={};
+  function set(id,text){
+    assert(names.some(row=>row.id===id) && !extracts[id] && text.length>8,id);
+    extracts[id]=text;
+  }
+  const entries=read('LimboNotes');
+  for(const [key,id]of Object.entries({MOTH:'A1',HART:'A2',GUEST:'A3',KNOCK:'A4',FACE:'A5',LAST:'E4'})){
+    const value=JSON.parse(entries.match(new RegExp('\\b'+key+'(?: -> |=)("[^"]+")'))[1]);
+    const parts=value.split('\n\n');
+    set(id,key==='LAST'?value:parts[id<'A4'?0:1]);
+  }
+  const archive=read('LimboArchive');
+  for(const [key,id]of Object.entries({PLATFORM:'B2',BELFRY:'B3',STACKS:'B4',TRAIN:'B1',BORROWER:'A6'})){
+    const entry=archive.match(new RegExp('\\b'+key+'\\(\\d+,"([^"]+)","[^"]+",\\s*("[^"]+")'));
+    assert.equal(entry[1],names.find(row=>row.id===id).name);
+    set(id,JSON.parse(entry[2]));
+  }
+  const boss=read('LimboField').match(/LimboImages\.READER,0\)\)\s*\.append\("\\n\\n([^"\\]+)\\n\\n/);
+  set('A7',boss[1]);
+  return extracts;
+}
 function build(out){
   const names=catalog(fs.readFileSync(path.join(__dirname,'../LIMBO_NAMES.md'),'utf8'));
   const raw=JSON.parse(fs.readFileSync(path.join(__dirname,'../exchange/build/limbo-poses.json'),'utf8'));
@@ -65,7 +89,7 @@ function build(out){
   }
   const page=fs.readFileSync(path.join(__dirname,'limbo-gallery.html'),'utf8')
     .replace('/* GEOMETRY */',()=>paint.toString())
-    .replace('/* DATA */',()=>JSON.stringify({names,poses,views}).replaceAll('<','\\u003c'));
+    .replace('/* DATA */',()=>JSON.stringify({names,poses,views,extracts:folio(names)}).replaceAll('<','\\u003c'));
   fs.writeFileSync(out,page,{encoding:'utf8',flag:'wx'});
   console.log('Models',Object.keys(views).length,'views',Object.keys(poses).length,'names',names.length);
 }
@@ -73,4 +97,4 @@ if(require.main===module){
   assert(process.argv[2]?.endsWith('.html'),'Pass a fresh output HTML path for the local preview');
   build(process.argv[2]);
 }
-module.exports={views,catalog};
+module.exports={views,catalog,folio};

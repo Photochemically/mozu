@@ -57,6 +57,16 @@ final class FactoryRecipes implements Routes {
     }
     @Override public Rule alternate(String id,String feed){
         return cached(id+"/"+feed,()->{
+            var device=MachinePlan.ALL.get(id);
+            if(device!=null){
+                if(device.mechanical()){
+                    if(feed.equals(MachinePlan.TABLE))return machine(device);
+                    if(feed.equals(MachinePlan.CRAFTER))return optional("create",()->Kinetic.parts(this,device));
+                    if(feed.equals(MachinePlan.GRAIN))return part(device,true);
+                }
+                if(id.equals(MachinePlan.BELT) && feed.equals(WirePlan.FABRIC))return optional("create",()->Kinetic.belts(this));
+                return null;
+            }
             if(id.equals(WirePlan.BASIC) && feed.equals(TUBE))return grid(WirePlan.mechanical());
             var metal=WirePlan.metal(id);
             if(metal!=null){
@@ -77,6 +87,14 @@ final class FactoryRecipes implements Routes {
         });
     }
     private Rule normal(String id){
+        var device=MachinePlan.ALL.get(id);
+        if(device!=null){
+            if(device.mechanical()){
+                var blueprint=part(device,false);
+                if(blueprint!=null)return blueprint;
+            }
+            return machine(device);
+        }
         if(CASINGS.contains(id))return optional("create",()->Kinetic.wrap(this,id));
         if(id.equals(TUBE))return bench("materials/electron_tube",id,1,2,new Input(POLISHED,1),new Input(plate("iron"),1));
         if(id.equals(WHISK))return bench("kinetics/whisk",id,3,3,new Input(ALLOY,2),new Input(plate("iron"),5));
@@ -105,6 +123,53 @@ final class FactoryRecipes implements Routes {
         for(String m:METALS)if(id.equals(plate(m)) || id.equals(sheet(m)) || id.equals(IE+"plate_"+m))
             return rolled(m,id);
         return null;
+    }
+    private Rule part(MachinePlan.Machine m,boolean grain){
+        String metal=m.id().equals(MachinePlan.IRON)?"iron":"steel";
+        return blueprint((grain?"expedition:bill_":IE+"blueprint/")+m.key(),m.id(),1,
+            grain?new Input(scrap(metal).get(0),18):new Input(plate(metal),2),new Input("#forge:ingots/copper",1));
+    }
+    private boolean equipmentCell(Ingredient in,String id){
+        if(id.equals("@acid"))return Boolean.TRUE.equals(optional("immersiveengineering",()->Engineer.acid(in)));
+        if(id.startsWith("#")){
+            var bound=MachinePlan.bind(id);
+            return matches(in,id) && (id.equals(bound) || in.test(sample(bound)));
+        }
+        var json=in.toJson();
+        return json.isJsonObject() && json.getAsJsonObject().size()==1 && json.getAsJsonObject().has("item")
+            && id.equals(json.getAsJsonObject().get("item").getAsString()) && matches(in,id);
+    }
+    private Rule machine(MachinePlan.Machine m){
+        var r=get(m.recipe());
+        if(r==null || !result(r.getResultItem(level.registryAccess()),m.id(),m.output()))return null;
+        if(m.width()==0){
+            if(r.getClass()!=ShapelessRecipe.class)return null;
+        }else if(!(r instanceof ShapedRecipe s) || r.getClass()!=ShapedRecipe.class
+            || s.getWidth()!=m.width() || s.getHeight()!=m.height())return null;
+        var left=new ArrayList<>(r.getIngredients().stream().filter(x->!x.isEmpty()).toList());
+        for(var part:m.inputs().entrySet())for(int i=0;i<part.getValue();i++){
+            var found=left.stream().filter(cell->equipmentCell(cell,part.getKey())).findFirst().orElse(null);
+            if(found==null)return null;
+            left.remove(found);
+        }
+        return left.isEmpty()?m.bench():null;
+    }
+    boolean canStrip(MachinePlan.Machine m,ItemStack old){
+        if(m.part()==null || !plainDevice(old,m.id()) || standard(m.id())==null)return false;
+        var r=get(m.recovery());
+        if(r==null || r.getClass()!=ShapelessRecipe.class || r.getIngredients().size()!=2
+                || !result(r.getResultItem(level.registryAccess()),m.part(),m.returned()))return false;
+        var target=r.getIngredients().get(0);
+        var tool=r.getIngredients().get(1);
+        var hammer=sample(MachinePlan.HAMMER);
+        return target.getClass()==net.minecraftforge.common.crafting.StrictNBTIngredient.class
+            && target.test(old) && target.test(sample(m.id())) && !old.hasCraftingRemainingItem()
+            && tool.getClass()==Ingredient.class && tool.getItems().length==1 && !hammer.isEmpty()
+            && tool.test(hammer) && hammer.hasCraftingRemainingItem() && hammer.isDamageableItem();
+    }
+    static boolean plainDevice(ItemStack item,String expected){
+        return !item.isEmpty() && !item.hasTag() && item.getCount()<=item.getMaxStackSize()
+            && ItemStack.isSameItemSameTags(item,sample(expected));
     }
     String strip(String id){
         var g=WirePlan.cut(id);
@@ -182,6 +247,12 @@ final class FactoryRecipes implements Routes {
     }
 
     private static final class Engineer {
+        static boolean acid(Ingredient in){
+            if(!(in instanceof blusunrize.immersiveengineering.common.crafting.fluidaware.IngredientFluidStack fluid)
+                    || fluid.getFluidTagInput().getAmount()!=1000)return false;
+            var bucket=sample(MachinePlan.ACID);
+            return !bucket.isEmpty() && fluid.test(bucket.copy());
+        }
         static boolean turn(Recipe<?> raw){
             return raw instanceof blusunrize.immersiveengineering.common.crafting.fluidaware.TurnAndCopyRecipe r
                 && raw.getClass()==blusunrize.immersiveengineering.common.crafting.fluidaware.TurnAndCopyRecipe.class
@@ -221,6 +292,31 @@ final class FactoryRecipes implements Routes {
             if(!r.getFluidIngredients().isEmpty() || !r.getFluidResults().isEmpty() || r.getRollableResults().size()!=1)return false;
             var out=r.getRollableResults().get(0);
             return out.getChance()==1 && result(out.getStack(),id,n);
+        }
+        static Rule parts(FactoryRecipes f,MachinePlan.Machine device){
+            String metal=device.id().equals(MachinePlan.IRON)?"iron":"steel";
+            var r=f.get("expedition:mechanical_"+metal);
+            if(!(r instanceof com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe s)
+                || s.getClass()!=com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe.class
+                || s.getWidth()!=3 || s.getHeight()!=2 || s.getIngredients().size()!=6
+                || !result(s.getResultItem(f.level.registryAccess()),device.id(),1))return null;
+            String sheet=plate(metal), copper="#forge:ingots/copper";
+            var cells=s.getIngredients();
+            if(!cells.get(0).isEmpty() || !cells.get(2).isEmpty() || !f.equipmentCell(cells.get(4),copper))return null;
+            for(int i:new int[]{1,3,5})if(!f.equipmentCell(cells.get(i),sheet))return null;
+            return new Rule(1,List.of(new Input(sheet,3),new Input(copper,1)),List.of(new Method("动力合成器")));
+        }
+        static Rule belts(FactoryRecipes f){
+            var r=f.get("expedition:mechanical_conveyor");
+            if(!(r instanceof com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe s)
+                || r.getClass()!=com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe.class
+                || s.getWidth()!=3 || s.getHeight()!=2 || r.getIngredients().size()!=6
+                || !result(r.getResultItem(f.level.registryAccess()),MachinePlan.BELT,8))return null;
+            String iron="#forge:ingots/iron", cloth=WirePlan.FABRIC;
+            var keys=List.of(cloth,cloth,cloth,iron,WirePlan.RED,iron);
+            for(int i=0;i<6;i++)if(!f.equipmentCell(r.getIngredients().get(i),keys.get(i)))return null;
+            return new Rule(8,List.of(new Input(cloth,3),new Input(iron,2),new Input(WirePlan.RED,1)),
+                List.of(new Method("动力合成器")));
         }
         static boolean mechanical(Recipe<?> raw){
             return raw instanceof com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe r

@@ -65,7 +65,7 @@ final class LimboField {
         if(enabled && p.level().dimension().equals(DIM)){
             visits.put(p.getUUID(),new Visit(p));
             if(LimboTrial.eligible(p))p.sendSystemMessage(Component.literal("边狱三异 · 副手持普通书，潜行两秒观察。")
-                .append(action("翻阅失页录","limbo")));
+                .append(action("翻阅同行簿","limbo")));
             if(hazards && LimboTrial.eligible(p))p.sendSystemMessage(Component.literal("静潮与灰雨中会被追猎。前 30 秒免追猎，撤离险区可避开。"));
         }
     }
@@ -102,7 +102,7 @@ final class LimboField {
         var tag=Exchange.ledger(p);
         if(imprint(tag)){
             journal(p,read(tag));
-            p.sendSystemMessage(Component.literal("失页录上多了一枚金印。逆读完成，原有领奖次数不变。").withStyle(ChatFormatting.GOLD));
+            p.sendSystemMessage(Component.literal("同行簿上多了一枚金印。逆读完成，原有领奖次数不变。").withStyle(ChatFormatting.GOLD));
         }
     }
     static int sift(ServerPlayer p){
@@ -160,6 +160,7 @@ final class LimboField {
     }
     private static void bookOffer(ServerPlayer p,int mask,MutableComponent line){
         if(!complete(mask))return;
+        line.append(action("翻阅","limbo read"));
         var state=Claims.status(Exchange.ledger(p),BOOK,id->true);
         if(state==Claims.Status.READY)line.append(action("领取图鉴","limbo book"));
         else if(state==Claims.Status.INVALID)line.append(" · 图鉴记录异常");
@@ -167,8 +168,8 @@ final class LimboField {
     static void info(ServerPlayer p){
         if(!enabled)return;
         int mask=marks(p);
-        if(mask<0){fail(p,"失页录异常，暂停观测和发放。");return;}
-        var line=Component.literal("失页录 "+Integer.bitCount(mask&ALL)+"/3"+((mask&SEAL)!=0?" · 逆读金印":""));
+        if(mask<0){fail(p,"同行簿异常，暂停观测和发放。");return;}
+        var line=Component.literal("同行簿 "+Integer.bitCount(mask&ALL)+"/3"+((mask&SEAL)!=0?" · 逆读金印":""));
         for(var k:Kind.values()){
             line.append(Component.literal(" "+(k.found(mask)?k.relic:k.name))
                 .withStyle(k.found(mask)?ChatFormatting.AQUA:ChatFormatting.GRAY));
@@ -178,7 +179,7 @@ final class LimboField {
         p.sendSystemMessage(line);
         if(shore){
             int echoes=LimboShore.read(Exchange.ledger(p));
-            var shortcuts=Component.literal(echoes<0?"合影记录异常":"合影 "+Integer.bitCount(echoes)+"/3").append(action("遗物","limbo relics")).append(action("校对者","limbo rules"));
+            var shortcuts=Component.literal(echoes<0?"合影记录异常":"合影 "+Integer.bitCount(echoes)+"/3").append(action("遗物","limbo relics")).append(action("点名人","limbo rules"));
             if(p.level().dimension().equals(DIM)){
                 shortcuts.append(action("潮汐","limbo shore"));
                 if(!occupied(p) && LimboShore.available(LimboWeather.at(p,now(p)),p.getBlockX(),p.getBlockZ())!=null)
@@ -208,7 +209,7 @@ final class LimboField {
         p.sendSystemMessage(local);
         if(Kind.GUEST.found(mask)){
             Visit v=visits.get(p.getUUID());
-            if(v!=null)p.sendSystemMessage(Component.literal("归缝针 · 入境或重登点 · "+
+            if(v!=null)p.sendSystemMessage(Component.literal("回头针 · 入境或重登点 · "+
                 heading(v.entry.getX()-p.getBlockX(),v.entry.getZ()-p.getBlockZ())+"，高度 "+v.entry.getY()+"。仅作路标。"));
         }
     }
@@ -218,7 +219,7 @@ final class LimboField {
         if(LimboTrial.member(p)||occupied(p))return fail(p,"请先完成当前事件。");
         var existing=visits.get(p.getUUID());
         if(hazards && existing!=null && existing.weather.due(p,now(p)))return fail(p,"异象即将出现，请先撤离或应对。");
-        if(marks(p)<0)return fail(p,"失页录异常。");
+        if(marks(p)<0)return fail(p,"同行簿异常。");
         var kind=cell(p).kind(p.serverLevel().getSeed());
         if(kind==Kind.MOTH && !sample(p).light())return fail(p,"先在主手举起火把或提灯，观察不会消耗它。");
         Visit v=visits.computeIfAbsent(p.getUUID(),id->new Visit(p));
@@ -334,12 +335,12 @@ final class LimboField {
             var tag=Exchange.ledger(p);
             boolean added=outcome==Outcome.FOUND && record(tag,o.kind);
             int mask=read(tag);
-            if(mask<0){fail(p,"失页录异常，暂停观测和发放。");return;}
+            if(mask<0){fail(p,"同行簿异常，暂停观测和发放。");return;}
             if(added)journal(p,mask);
             // Keep the departing figure visible. The full journal stays one click away.
             var result=Component.literal(added?"收录 "+o.kind.name+" · "+o.kind.relic:switch(outcome){
                 case FOUND -> "观察完毕，未重复发放";
-                case CAUGHT -> "缝隙客追上了你的影子，又消失了";
+                case CAUGHT -> "跟脚客追上了你的影子，又消失了";
                 case EXPIRED -> "书页褪色了，可以再次观察";
                 default -> "超出范围，观察已停止";
             });
@@ -370,45 +371,63 @@ final class LimboField {
             return fail(p,"先集齐三件遗物，以生存模式关闭容器后再领。");
         var volume=Exchange.stack(BOOK.gear());
         var tag=volume.getOrCreateTag();
-        tag.putString("title","失页录 · 边狱三异");tag.putString("author","无名校书人");
+        tag.putString("title",LimboNotes.TITLE);tag.putString("author",LimboNotes.AUTHOR);
         tag.putInt("generation",2);tag.putBoolean("resolved",true);
         var pages=new ListTag();
+        for(var page:chapters())pages.add(StringTag.valueOf(Component.Serializer.toJson(page)));
+        tag.put("pages",pages);
+        return Exchange.deliver(p,BOOK,"gear",key->complete(marks(p)),volume);
+    }
+    // Old books keep their original text. Reading the current edition never reissues an item.
+    static int readPage(ServerPlayer p,int number){
+        if(!enabled || !complete(marks(p)))return fail(p,"先记下三种异象，才能翻阅《同行簿》。");
+        var pages=chapters();
+        if(number<1 || number>pages.size())return fail(p,"这本书里没有这一页。");
+        var nav=Component.literal("《同行簿》 "+number+"/"+pages.size());
+        if(number>1)nav.append(action("上一页","limbo read "+(number-1)));
+        if(number<pages.size())nav.append(action("下一页","limbo read "+(number+1)));
+        p.sendSystemMessage(pages.get(number-1));
+        p.sendSystemMessage(nav.append(action("合上","limbo")));
+        return 1;
+    }
+    private static java.util.List<Component> chapters(){
+        var pages=new java.util.ArrayList<Component>();
         for(Kind k:Kind.values()){
-            String story=switch(k){
-                case MOTH -> "它把黑夜折成翅膀。\n\n举灯引来，收灯留住。";
-                case HART -> "鹿角上挂着一口听不见的钟。\n\n低铃伏身，高铃起身，再伏身。";
-                case GUEST -> "它住在两次回头之间。\n\n背对它，等脚步近了再回身凝视。";
-            };
+            String story=LimboNotes.entry(k);
             var page=Component.literal(k.name+"  ").append(LimboImages.icon(k.ordinal(),0))
                 .append("\n\n"+story+"\n\n").append(LimboImages.icon(LimboImages.RELIC,k.ordinal()))
                 .append(" "+k.relic+"\n"+k.power+"。");
-            pages.add(StringTag.valueOf(Component.Serializer.toJson(page)));
+            pages.add(page);
         }
-        var last=Component.literal("校对者  ").append(LimboImages.icon(LimboImages.READER,0))
-            .append("\n\n初读三页，原序复写。\n\n集齐遗物并获胜后，可再试逆读。带走书本的人带不走记忆。\n\n")
+        var last=Component.literal("点名人  ").append(LimboImages.icon(LimboImages.READER,0))
+            .append("\n\n念到我，答了两声。第二声离我很近。\n\n记住前三页，照原序复写。集齐遗物并获胜后可试逆读。\n\n")
             .append(Component.literal("查看我的记录").withStyle(s->s.withColor(ChatFormatting.DARK_AQUA)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu limbo"))));
-        pages.add(StringTag.valueOf(Component.Serializer.toJson(last)));
+        pages.add(last);
+        if(hazards){
+            pages.add(Component.literal(LimboNotes.KNOCK));
+            pages.add(Component.literal(LimboNotes.FACE));
+        }
         if(shore){
             var water=Component.literal("潮水退去以后\n\n核心仍危险。退潮首分钟，沿核心外的十字浅滩找两道身影。副手持普通书，站稳观察。\n\n")
                 .append(action("查潮汐","limbo shore")).append("\n").append(action("观察合影","limbo echo"));
-            var gifts=Component.literal("潮痕三则\n\n北 · 灯下铃，记得带灯。\n东 · 鹿后客，别走动。\n西 · 客还灯，回头时举灯。\n\n合影可与遗物、防具配合。\n")
+            var gifts=Component.literal("退潮时的合影\n\n北 · 灯下听铃，记得带灯。\n东 · 鹿后有人，伏、背、回身。\n西 · 回头照客，回头时举灯。\n\n合影可与遗物、防具配合。\n")
                 .append(action("我的遗物","limbo relics"));
-            pages.add(StringTag.valueOf(Component.Serializer.toJson(water)));
-            pages.add(StringTag.valueOf(Component.Serializer.toJson(gifts)));
+            pages.add(water);
+            pages.add(gifts);
         }
         if(archive){
             var page=Component.literal("潮外遗址\n\n站台跟灯，钟廊听序，书库寻孤本。原地转身即可，无需跳跃。\n\n退潮另有两种奇遇。开放时抵达，进入后可从容作答。\n\n")
                 .append(action("遗址图","limbo map")).append("\n").append(action("回看残章","limbo journal"));
-            pages.add(StringTag.valueOf(Component.Serializer.toJson(page)));
+            pages.add(page);
         }
         if(currents){
-            var page=Component.literal("潮眼与潮晶\n\n外围潮眼逐潮移位。追猎时收容可得两晶，已有对应遗物也可等余潮采一晶。每潮仅收一次。\n\n止潮或终审补注各用一晶。原遗物不会消失。\n")
+            var page=Component.literal("潮眼与泪晶\n\n外围潮眼逐潮移位。追猎时收容可得两晶，已有对应遗物也可等余潮采一晶。每潮仅收一次。\n\n止潮或终审补注各用一晶。原遗物不会消失。\n")
                 .append(action("查潮眼","limbo shore"));
-            pages.add(StringTag.valueOf(Component.Serializer.toJson(page)));
+            pages.add(page);
         }
-        tag.put("pages",pages);
-        return Exchange.deliver(p,BOOK,"gear",key->complete(marks(p)),volume);
+        pages.add(Component.literal(LimboNotes.LAST));
+        return java.util.List.copyOf(pages);
     }
     private LimboField(){}
 }

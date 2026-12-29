@@ -1,6 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.38.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[0.38.0 电工备料与成交回执](work/integration/EXCHANGE.md#wire-0380)复用工坊整批备料计算，成交后按实付与实收重新核对同量自产。可选模块 `wire_workshop` 负责铅粒拉线和旧电气件粉碎。成本提示不修改成交、库存、折扣或存档。[本版](PROGRESS.md#wire-0380)已离线验证。
+当前开发版为 0.39.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[0.39.0 整机工坊与同行簿](work/integration/EXCHANGE.md#machines-0390)在现有工坊备料与成交成本上扩展动力、输送和配电设备。组件逐项核实原生配方、合批与可复用零件，`machine_workshop` 管理拆件和粉碎。边狱图鉴与残章使用新显示名，沿用既有存档与奖励键。[本版](PROGRESS.md#machines-0390)通过离线验证。
+
+0.38.0 [0.38.0 电工备料与成交回执](work/integration/EXCHANGE.md#wire-0380)复用工坊整批备料计算，成交后按实付与实收重新核对同量自产。可选模块 `wire_workshop` 负责铅粒拉线和旧电气件粉碎。成本提示不修改成交、库存、折扣或存档。[0.38.0](PROGRESS.md#wire-0380)已离线验证。
 
 0.37.0 [板材、机壳与电子管](work/integration/EXCHANGE.md#factory-0370)在精密装配、职业房报价和附魔工坊按需读取当前配方，分开核算通用材料、指定成品、机加工与整单代工。可选模块 `factory_stock` 增加三种金属粒直接压板。不改职业、奖励和存档。[0.37.0](PROGRESS.md#factory-0370)已离线验证。
 
@@ -12,7 +14,7 @@
 
 [校对者现场规则](work/integration/EXCHANGE.md#limbo-0330)按个人席位限制巨碑怪选人，格挡读取落笔时的真实防御状态，掩护和合注按整组采样结算。使用原有第 6 版配置，不新增存档字段。[0.33.0](PROGRESS.md#limbo-0330)仅离线验证。隔离实例保留 0.32.0 [单人实测版](PROGRESS.md#limbo-field-0320)。
 
-[边狱环境与探索](work/integration/EXCHANGE.md#limbo-0320)沿用[个人演出](work/integration/EXCHANGE.md#limbo-0310)与[立体角色](work/integration/EXCHANGE.md#limbo-0300)。服务端依据原有分区和时钟同步可见的天气、潮界、遗址与已完成步骤，客户端绘制动态轮廓。临时投影按人限量与回收。[边狱命名手册](work/integration/LIMBO_NAMES.md)供玩家定名。
+[边狱环境与探索](work/integration/EXCHANGE.md#limbo-0320)沿用[个人演出](work/integration/EXCHANGE.md#limbo-0310)与[立体角色](work/integration/EXCHANGE.md#limbo-0300)。服务端依据原有分区和时钟同步可见的天气、潮界、遗址与已完成步骤，客户端绘制动态轮廓。临时投影按人限量与回收。[边狱命名手册](work/integration/LIMBO_NAMES.md)保留原编号、新旧名称和机制说明。
 
 [潮眼、潮晶和终审](work/integration/EXCHANGE.md#limbo-0290)复用分区时钟轮换斜角追猎区。永久遗物与可消耗的个人潮晶分开保存。采集、追猎和校对按本人处理，止潮与缺注分别在事件有效和实际提供提示时扣费。终审按原有落笔判定播放反馈，第五页合并预告以减少小窗口遮挡。0.29.0 [两份单人副本实测](PROGRESS.md#limbo-field-0290)覆盖跨潮收支、首胜、逆读、最少粒子下的守印与截墨，以及两份副本的重载防重领。多人协作待验。
 

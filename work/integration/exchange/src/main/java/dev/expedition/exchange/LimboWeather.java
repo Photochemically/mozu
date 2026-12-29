@@ -90,8 +90,8 @@ final class LimboWeather {
     }
     int still(ServerPlayer p,long now,String token){
         if(hunt==null || !hunt.accepts(token,at(p,now)) || p.level().getDifficulty()==Difficulty.PEACEFUL)
-            return Exchange.fail(p,"追猎已结束或已离开险区，不扣潮晶。");
-        if(!LimboCurrent.pay(p,now))return Exchange.fail(p,"可用潮晶不足，离开险区也可脱身。");
+            return Exchange.fail(p,"追猎已结束或已离开险区，不扣泪晶。");
+        if(!LimboCurrent.pay(p,now))return Exchange.fail(p,"可用泪晶不足，离开险区也可脱身。");
         rest(now);
         LimboImages.depart(p,false);
         p.sendSystemMessage(Component.literal("止潮 · 本次追猎结束，30 秒内免追猎。"+LimboCurrent.balance(p)));
@@ -123,7 +123,7 @@ final class LimboWeather {
                 warnedCycle=cycle;warnedRegion=site;
                 var exit=LimboShore.exit(area,p.getBlockX(),p.getBlockZ());
                 var animal=site.kind()==Kind.KNOCK?LimboSurvey.Kind.HART:LimboSurvey.Kind.MOTH;
-                String signal=animal==LimboSurvey.Kind.HART?"藏铃鹿避潮":"灯蛾避雨";
+                String signal=animal==LimboSurvey.Kind.HART?"丧铃鹿避潮":"灯腹蛾避雨";
                 p.displayClientMessage(Component.empty().append(LimboImages.icon(animal.ordinal(),0))
                     .append(" "+signal+" · "+seconds+" 秒后涨潮 · 潮界在"+exit.hint()+"，当心脚下")
                     .withStyle(ChatFormatting.YELLOW),true);

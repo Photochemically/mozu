@@ -44,6 +44,11 @@ final class YieldPreview {
         if(hand.isEmpty())return Exchange.fail(player,"请先在主手拿一叠想加工的物品。");
         if(hand.getCount()>hand.getMaxStackSize())return Exchange.fail(player,"请先分成正常大小的物品堆。");
         var sample=hand.copy();
+        if(MachineDesk.held(sample)){
+            if(!FactoryRecipes.plainDevice(sample,CareerOrders.id(sample)))
+                return Exchange.fail(player,"这件设备的附加数据可能记录库存、电量或附装件，暂不计回收。");
+            show(player,Component.literal("粉碎与拆件互斥。").append(Exchange.action("看单件换型","service")));
+        }
         if(EnhancementSafety.protectedInput(sample))
             return Exchange.fail(player,"请先检查镶嵌和修理包材料，暂不估算拆解。");
         show(player,Component.literal("主手 ×"+sample.getCount()+" · 各途径独立估算，产物按种类计。")

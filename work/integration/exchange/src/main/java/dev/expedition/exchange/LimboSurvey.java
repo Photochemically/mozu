@@ -9,14 +9,14 @@ final class LimboSurvey {
     private LimboSurvey(){}
     static final String KEY="expedition_exchange:limbo_folio";
     static final int SIZE=32, ALL=7, SEAL=8, DEADLINE=60;
-    static final Catalog.Node BOOK=new Catalog.Node("limbo_folio","边狱 · 失页录",
+    static final Catalog.Node BOOK=new Catalog.Node("limbo_folio","边狱 · 同行簿",
         List.of(List.of("expedition:limbo_folio")),new Catalog.Bundle("minecraft:written_book",1),
         new Catalog.Bundle("minecraft:written_book",1));
 
     enum Kind {
-        MOTH(1,"折灯蛾","灯鳞","复写时为第一张缺注的书页补上异象名"),
-        HART(2,"藏铃鹿","哑铃舌","校对中有一次五拍吻合也算通过"),
-        GUEST(4,"缝隙客","归缝针","查看本次抵达边狱的方位与距离");
+        MOTH(1,"灯腹蛾","灯芯灰","复写时为第一张缺注的书页补上异象名"),
+        HART(2,"丧铃鹿","铜铃舌","校对中有一次五拍吻合也算通过"),
+        GUEST(4,"跟脚客","回头针","查看本次抵达边狱的方位与距离");
         final int bit;
         final String name,relic,power;
         Kind(int bit,String name,String relic,String power){

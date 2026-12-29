@@ -11,9 +11,9 @@ final class LimboShore {
     static final int OPEN=1200, LIMIT=48, HOLD=4;
     static final String KEY="expedition_exchange:limbo_echoes";
     enum Pair {
-        BELL(1,"灯下铃",MOTH,HART,"潜行举灯","起身，主手留空"),
-        SHADOW(2,"鹿后客",HART,GUEST,"面向鹿角潜行","背对鹿角","转回平视"),
-        RETURN(4,"客还灯",GUEST,MOTH,"背对来客","转回平视，举灯");
+        BELL(1,"灯下听铃",MOTH,HART,"潜行举灯","起身，主手留空"),
+        SHADOW(2,"鹿后有人",HART,GUEST,"面向鹿角潜行","背对鹿角","转回平视"),
+        RETURN(4,"回头照客",GUEST,MOTH,"背对来客","转回平视，举灯");
         final int bit;
         final String title;
         final LimboSurvey.Kind first,second;

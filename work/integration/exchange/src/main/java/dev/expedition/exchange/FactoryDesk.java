@@ -71,7 +71,7 @@ final class FactoryDesk {
         p.sendSystemMessage(Component.literal("工坊备料 · 点击查一件，可在指令末尾加数量（1～256）。"));
         var links=Component.empty();
         for(var part:PARTS)links.append(action(part.label(),ROOT+" "+part.key()));
-        p.sendSystemMessage(links.append(action("线圈与电气件",ROOT+" wires")));
+        p.sendSystemMessage(links.append(action("线圈与电气件",ROOT+" wires")).append(action("整机","machines")));
         var metals=Component.literal("通用板材");
         for(var m:METALS)metals.append(action(name(plate(m)),ROOT+" "+m+"_plate"));
         p.sendSystemMessage(metals);
@@ -79,7 +79,7 @@ final class FactoryDesk {
             .append(action("电工","orders electrician")).append(action("工程师","orders engineer")));
         return 1;
     }
-    private static Component name(String id){
+    static Component name(String id){
         String text=switch(id){
             case TUBE->"机械动力电子管";
             case VACUUM->"沉浸工程真空管";
@@ -95,6 +95,24 @@ final class FactoryDesk {
             case "#forge:wires/aluminum"->"铝线";
             case "#forge:plates/aluminum"->"铝板";
             case "#forge:plates/electrum"->"琥珀金板";
+            case "#forge:plates/constantan"->"康铜板";
+            case MachinePlan.ACID->"红石酸（每桶 1000 mB）";
+            case "#forge:ingots/steel"->"钢锭";
+            case "#forge:ingots/electrum"->"琥珀金锭";
+            case "#forge:ingots/aluminum"->"铝锭";
+            case "#forge:ingots/hop_graphite"->"高定向热解石墨锭";
+            case "#forge:ingots/copper"->"铜锭";
+            case "#forge:storage_blocks/copper"->"铜块";
+            case "#forge:nuggets/electrum"->"琥珀金粒";
+            case "#forge:treated_wood"->"防腐木板";
+            case "#forge:rods/treated_wood"->"防腐木棒";
+            case "#forge:rods/all_metal"->"金属棒";
+            case "#immersiveengineering:connector_insulator"->"接线器绝缘材料";
+            case "#forge:glass_panes"->"玻璃板";
+            case "#minecraft:planks"->"木板";
+            case "#minecraft:wooden_slabs"->"木台阶";
+            case "#forge:stone"->"石头";
+            case "#forge:leather"->"皮革";
             case "#forge:plates/lead"->"铅板";
             case "#forge:ingots/iron"->"铁锭";
             case "#forge:fiber_hemp"->"工业大麻纤维";
@@ -110,7 +128,7 @@ final class FactoryDesk {
         var item=ForgeGuide.sample(id);
         return item.isEmpty()?Component.literal(id):item.getHoverName();
     }
-    private static Map<String,Integer> contents(List<ItemStack> bag,List<Integer> used){
+    static Map<String,Integer> contents(List<ItemStack> bag,List<Integer> used){
         var inventory=new TreeMap<String,Integer>();
         for(int i=0;i<bag.size();i++){
             var s=bag.get(i);
@@ -121,7 +139,7 @@ final class FactoryDesk {
         }
         return inventory;
     }
-    private static MutableComponent items(Map<String,Integer> counts){
+    static MutableComponent items(Map<String,Integer> counts){
         var line=Component.empty();
         counts.forEach((key,count)->line.append("  ").append(name(key)).append(" ×"+count));
         return line;
@@ -144,13 +162,13 @@ final class FactoryDesk {
         if(!sell && !c.saved().isEmpty())info.append("\n扣除自带材料后省下").append(items(new TreeMap<>(c.saved())));
         if(!sell && !c.production().consumed().isEmpty())info.append("\n两条路线都用").append(items(c.production().consumed()));
         if(!sell && c.saved().isEmpty() && c.extra().isEmpty())info.append("\n两条路线用料相同，委托省下加工。");
-        info.append("\n").append(steps(c.production(),false));
+        info.append("\n").append(steps(c.production().jobs(),null,Map.of()));
         return Component.literal(" [").append(name(c.product())).append(" ×"+c.units()+" 成本]")
             .withStyle(s->s.withColor(ChatFormatting.GREEN).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,info)));
     }
-    private static MutableComponent steps(Bill bill,boolean fromBag){
+    private static MutableComponent steps(List<Batch> jobs,String stock,Map<String,Integer> used){
         var more=Component.literal("按以下顺序补制，每行工艺任选一种。");
-        for(var step:bill.jobs()){
+        for(var step:jobs){
             var methods=new StringJoiner(" 或 ");
             for(var way:step.rule().ways())methods.add(way.cost(step.runs()));
             more.append("\n").append(name(step.product())).append(" ×"+step.runs()*step.rule().output()+
@@ -158,12 +176,14 @@ final class FactoryDesk {
             more.append("\n  用");
             for(var feed:step.rule().inputs())more.append(" ").append(name(feed.item())).append(" ×"+feed.amount()*step.runs());
         }
-        if(fromBag && !bill.consumed().isEmpty())more.append("\n用到背包").append(items(new TreeMap<>(bill.consumed())));
+        if(stock!=null && !used.isEmpty())more.append("\n"+stock).append(items(new TreeMap<>(used)));
         more.append("\n仅按原料试算，未查机器、模具、工具耐久和加热条件。");
         return more;
     }
-    private static Component summary(String title,Bill bill){
-        var more=steps(bill,true);
+    static Component summary(String title,Bill bill){
+        return summary(title,bill,"用到背包");
+    }
+    static Component summary(String title,Bill bill,String stock){
         var miss=new LinkedHashMap<String,Integer>();
         bill.raw().forEach((k,v)->{if(v.missing()>0)miss.put(k,v.missing());});
         var line=Component.literal(title+" · ");
@@ -171,8 +191,21 @@ final class FactoryDesk {
             if(miss.isEmpty())return line.append("背包已有");
             return line.append("还需").append(items(miss));
         }
-        line.append(Component.literal("["+bill.jobs().size()+" 道工序]").withStyle(s->s.withColor(ChatFormatting.AQUA)
-            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,more))));
+        int first=1;
+        boolean shortBill=bill.jobs().size()<=3;
+        for(var group:bill.sections()){
+            int last=first+group.size()-1;
+            String range=shortBill?last+" 道工序":first==last?""+first:first+"～"+last;
+            var detail=steps(group,shortBill?stock:null,bill.consumed());
+            line.append(Component.literal("["+range+"]").withStyle(s->s.withColor(ChatFormatting.AQUA)
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,detail))));
+            first=last+1;
+        }
+        if(!shortBill && stock!=null && !bill.consumed().isEmpty()){
+            var used=Component.literal(stock).append(items(new TreeMap<>(bill.consumed())));
+            line.append(Component.literal("[抵扣]").withStyle(s->s.withColor(ChatFormatting.GRAY)
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,used))));
+        }
         if(miss.isEmpty())line.append(Component.literal(" 原料齐备").withStyle(ChatFormatting.GREEN));
         else line.append(" 还需").append(items(miss));
         return line;

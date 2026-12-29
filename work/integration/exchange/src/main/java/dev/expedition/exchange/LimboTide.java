@@ -9,8 +9,8 @@ final class LimboTide {
     static final String KEY="expedition_exchange:limbo_tide";
     static final int PERIOD=2400,HIGH=600,GRACE=600,REST=1800;
     enum Kind {
-        KNOCK(1,"静潮","叩门客","无声轴","工程防具和潜水装"),
-        MIRROR(2,"灰雨","拾面人","镜背线","维度门和以太防具");
+        KNOCK(1,"静潮","叫门的","哑门轴","工程防具和潜水装"),
+        MIRROR(2,"灰雨","捧脸的","缝脸线","维度门和以太防具");
         final int bit;
         final String weather, creature, relic, use;
         Kind(int bit,String weather,String creature,String relic,String use){

@@ -105,6 +105,28 @@ function recovery(src,built,orders) {
       price(built.recipes[id],'expedition:'+id,metal);
     }
   }
+  // A dismantled part has already cost at least the cheapest batch of that part.
+  // Count only embedded units, never credit surrounding casing or charge the hammer twice.
+  if(built.modules.some(m=>m.id==='machine_workshop')){
+    const machines=require('./exchange/src/main/resources/machine-costs.json');
+    for(const row of machines.filter(e=>[ie+'component_iron',ie+'component_steel'].includes(e.part))){
+      const key='strip_machine_'+row.id.split(':')[1],r=built.recipes[key];
+      assert.equal(r.type,v+'crafting_shapeless');
+      assert.deepEqual(r.ingredients,[{type:'forge:nbt',item:row.id},{item:ie+'hammer'}]);
+      assert.deepEqual(r.result,{item:row.part,count:1});
+      const origin=batch(read(row.recipe));
+      assert.equal(origin.result.item,row.id);
+      const original=origin.components.filter(id=>id===row.part).length;
+      const returned=(origin.result.count??1)*r.result.count;
+      assert(original>=returned && returned>0);
+      const sources=output.get(row.part).filter(s=>!s.route.startsWith('expedition:strip_machine_'));
+      const floor=Math.min(...sources.map(s=>s.units/s.n));
+      assert.equal(floor,18);
+      const route='expedition:'+key;
+      add(row.part,route,sources[0].metal,original*floor,returned);
+      producers.set(route,row.part);
+    }
+  }
   const conversions=[];
   for(const order of orders.filter(row=>output.has(row.result.item))){
     assert([c+'brass_casing',c+'brass_ingot'].includes(order.input.item));

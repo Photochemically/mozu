@@ -11,6 +11,7 @@ import static dev.expedition.exchange.WirePlan.*;
 class WirePlanTest {
     static class Electrical extends FactoryPlanTest.Book {
         @Override public Rule standard(String id){
+            if(MachinePlan.ALL.containsKey(id))return MachinePlan.ALL.get(id).bench();
             var grid=assembly(id);
             if(grid!=null)return grid.rule();
             var m=metal(id);

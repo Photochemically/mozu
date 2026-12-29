@@ -95,6 +95,7 @@ public final class ServiceAnvil {
     }
 
     static int preview(ServerPlayer player) {
+        if(MachineDesk.held(player.getMainHandItem()))return MachineDesk.service(player,null);
         var left=player.getMainHandItem().copy();
         if(SilentParts.accepts(SilentParts.key(left)) && SilentParts.active())return GearRepair.preview(player,left);
         var rule=match(player,left);

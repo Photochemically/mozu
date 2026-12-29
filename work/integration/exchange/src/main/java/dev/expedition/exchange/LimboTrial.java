@@ -56,7 +56,7 @@ public final class LimboTrial {
         var stat=BuiltInRegistries.CUSTOM_STAT.getOptional(MONOLITH);
         return stat.isPresent()?p.getStats().getValue(Stats.CUSTOM,stat.get()):-1;
     }
-    private final ServerBossEvent bar=new ServerBossEvent(Component.literal("边狱 · 校对者"),
+    private final ServerBossEvent bar=new ServerBossEvent(Component.literal("边狱 · 点名人"),
         BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.NOTCHED_6);
 
     static void configure(JsonElement data) {
@@ -116,6 +116,9 @@ public final class LimboTrial {
             .then(literal("echo").executes(c->LimboField.echo(c.getSource().getPlayerOrException())))
             .then(literal("relics").executes(c->LimboField.relics(c.getSource().getPlayerOrException())))
             .then(literal("survey").executes(c->LimboField.begin(c.getSource().getPlayerOrException())))
+            .then(literal("read").executes(c->LimboField.readPage(c.getSource().getPlayerOrException(),1))
+                .then(argument("page",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,32)).executes(c->
+                    LimboField.readPage(c.getSource().getPlayerOrException(),com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"page")))))
             .then(literal("book").executes(c->LimboField.book(c.getSource().getPlayerOrException())))
             .then(literal("reverse").executes(c->reverse(c.getSource().getPlayerOrException())))
             .then(literal("leave").executes(c->leave(c.getSource().getPlayerOrException())))
@@ -153,11 +156,11 @@ public final class LimboTrial {
         if(!member(p) || !active.verdict || !limbo(p) || !eligible(p) || p.containerMenu!=p.inventoryMenu)
             return fail(p,"请先加入启用潮眼的校对。");
         var note=active.ink.get(p.getUUID());
-        if(request && !LimboReserve.canSpend(Exchange.ledger(p),clock(p)))return fail(p,"没有可用潮晶。");
+        if(request && !LimboReserve.canSpend(Exchange.ledger(p),clock(p)))return fail(p,"没有可用泪晶。");
         if(note==null || !note.request(token,active.fight.cue(),request))return fail(p,"按钮过期或已终审，预约未变。");
         if(request)p.sendSystemMessage(Component.literal("终审首张缺注时才用 1 晶。第五页开始前可以取消。")
             .append(action("取消补注","limbo ink cancel "+note.ticket)));
-        else say(p,"已取消补注，没有消耗潮晶。");
+        else say(p,"已取消补注，没有消耗泪晶。");
         return 1;
     }
     private void offerInk(ServerPlayer p){
@@ -177,8 +180,8 @@ public final class LimboTrial {
         var use=note.resolve(cue,free,()->LimboCurrent.pay(p,clock(p)));
         if(use==LimboInk.Use.BOUGHT)
             say(p,"补注第 "+cue.round()+" 页 · "+shortName(cue.rule())+" · "+LimboCurrent.balance(p)+"（−1）");
-        if(use==LimboInk.Use.UNAVAILABLE)say(p,"潮晶不可用，本场继续，不扣费。");
-        if(use==LimboInk.Use.FREE && wasQueued && !note.queued())say(p,"终审已有免费提示，未消耗潮晶。");
+        if(use==LimboInk.Use.UNAVAILABLE)say(p,"泪晶不可用，本场继续，不扣费。");
+        if(use==LimboInk.Use.FREE && wasQueued && !note.queued())say(p,"终审已有免费提示，未消耗泪晶。");
         return free || use==LimboInk.Use.BOUGHT || use==LimboInk.Use.VISIBLE;
     }
     private static void offerPrize(ServerPlayer p,boolean details){
@@ -214,7 +217,7 @@ public final class LimboTrial {
         if(limbo(p) && active!=null && active.linked && active.fight.acceptingHelp()
                 && (status(p)==State.WON || status(p)==State.CLAIMED))
             p.sendSystemMessage(Component.literal("初读招募中 · 免费助阵，不另发奖。").append(action("陪读","limbo assist")));
-        if(!compact && LimboField.archive())say(p,"初校、折页、终审各两页。第四页读镜影或事先收齐三处遗址，第六页可原地潜行守印。守印不替代答题。");
+        if(!compact && LimboField.archive())say(p,"点名、折页、终审各两页。第四页读镜影或事先收齐三处遗址，第六页可原地潜行守印。守印不替代答题。");
         if(!compact && LimboField.shore())say(p,"第 2 页正面，第 4 页左侧，第 6 页右侧，逆读左右对换。反击可替一人挡下本次落笔。");
         if(!compact && LimboField.hazards())say(p,"偶数页开始时红眼落笔，正对挥主手、持续举盾或移开两格。命中可能受伤，不算错页。");
         if((status(p)==State.WON || status(p)==State.CLAIMED) && LimboSurvey.complete(LimboField.marks(p))){
@@ -228,7 +231,7 @@ public final class LimboTrial {
             case WON -> offerPrize(p,false);
             case RESTING -> say(p,"下一次挑战还需 "+((Exchange.ledger(p).getLong(KEY)-clock(p)+19)/20)+" 秒游戏时间。");
             case OPEN -> {
-                say(p,"边狱 · 校对者｜全服同场，请选择安全地面，校对本身不传送。前 3 页记住动作，后 3 页依次重演。");
+                say(p,"边狱 · 点名人｜全服同场，请选择安全地面，校对本身不传送。前 3 页记住动作，后 3 页依次重演。");
                 say(p,"每页准备 4 秒，判定 2 秒。站稳，做对至少 5 页。前半同页两人答对可留下提示。胜者任选精密构件 ×3 或泰瑞恩钢锭 ×2，仅一次。");
                 say(p,"确认立即消耗主手 1 颗 "+ticket().getHoverName().getString()+"，限 8 格内。失败、离开、掉线或停服不退，冷却一个游戏日。");
                 if(active!=null && (active.fight.reverse || active.fight.lobby()==0))say(p,"本场已封册，请稍后再试。");
@@ -355,7 +358,7 @@ public final class LimboTrial {
         if(cue!=null && !cue.holding() && cue.remaining()==TELL){
             String phase=cue.echo()?"复写第 "+fight.source(cue)+" 页":"初读";
             if(linked && !cue.echo())phase=shortName(cue.rule());
-            String title=fight.reverse?"逆读":"校对者";
+            String title=fight.reverse?"逆读":"点名人";
             if(phased){
                 var act=LimboActs.phase(cue.round());
                 title+=" · "+act.title;
@@ -388,7 +391,7 @@ public final class LimboTrial {
                 }else LimboImages.showCue(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7,0);
             }
             if(grace.contains(id) && fight.has(id) && !fight.grace(id))
-                say(p,"哑铃舌补上了一拍，本场不再生效。");
+                say(p,"铜铃舌补上了一拍，本场不再生效。");
             switch(entry.getValue()){
                 case WAIT -> p.displayClientMessage(Component.literal("封册 "+((lobby+3)/4)+" 秒 · "+fight.roster(id)),true);
                 case TELL, HOLD -> signal(p,cue,fight.mistakes(id),clue,fight.source(cue));
@@ -396,15 +399,18 @@ public final class LimboTrial {
                     if(linked)p.displayClientMessage(Component.literal("第 "+cue.round()+" 页吻合"+(fight.sharedNote(cue)?" · 已合注":"")).withStyle(ChatFormatting.GREEN),true);
                     else say(p,"第 "+cue.round()+" 页吻合。");
                 }
-                case MISSED -> say(p,"有一处错字。再错一次便出局。");
+                case MISSED -> say(p,"你的名字淡了一笔。再错一次便出局。");
                 case WON -> {
-                    if(fight.reverse){LimboField.seal(p);say(p,"逆读完成。六页一字不差。");break;}
-                    if(win(Exchange.ledger(p),receipts.getOrDefault(id,0L)))offerPrize(p,true);
+                    if(fight.reverse){LimboField.seal(p);say(p,"逆读完成。合上书，才听见里面有人翻到第七页。");break;}
+                    if(win(Exchange.ledger(p),receipts.getOrDefault(id,0L))){
+                        say(p,"点名完毕。散了好一会儿，还有人替你答到。");
+                        offerPrize(p,true);
+                    }
                     else fail(p,"校对记录异常，暂停发奖。");
                 }
                 case ASSISTED -> say(p,"陪读完毕。原有奖励和首胜记录未变。");
                 case DISMISSED -> say(p,"挑战者已离场，陪读结束。");
-                case LOST -> say(p,fight.reverse?"逆读中断，金印隐去。":"第二处错字。你被从书页上抹去了。");
+                case LOST -> say(p,fight.reverse?"逆读中断，金印隐去。":"第二处错字。点到你时，纸上只剩一道白印。");
                 case OUT -> say(p,departure(baseline==null?-1:baseline,teleports(p)));
             }
         }
@@ -415,9 +421,9 @@ public final class LimboTrial {
     }
     private static String shortName(Rule rule){
         return switch(rule){
-            case WATCH -> "望眼 · 站直仰视";
-            case HIDE -> "背影 · 潜行低头";
-            case STILL -> "无足客 · 站直平视不动";
+            case WATCH -> "仰面 · 站直仰视";
+            case HIDE -> "藏脸 · 潜行低头";
+            case STILL -> "立定 · 站直平视不动";
         };
     }
     private static String prompt(Cue cue,boolean clue,int source){
