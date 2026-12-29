@@ -16,6 +16,8 @@ import static dev.expedition.exchange.LimboEncounter.*;
 /** Viewer-local marker columns. A tell locks to the player's stance, then strikes once. */
 final class LimboScene {
     private final Map<UUID,LimboDuel> edges=new HashMap<>();
+    private boolean finale=LimboField.currents();
+    void legacy(){finale=false;}
     private final Map<UUID,LimboActs> acts=new HashMap<>();
     void enroll(UUID id,int flags){acts.putIfAbsent(id,new LimboActs(flags));}
     void classic(){acts.clear();}
@@ -57,6 +59,7 @@ final class LimboScene {
     }
     boolean show(ServerPlayer p,Pose pose,Pose origin,Cue cue,int form,int frame,String prompt,boolean linked,boolean reverse){
         var act=acts.get(p.getUUID());
+        if(finale && act!=null)LimboFinale.open(p,cue,act.stars);
         if(act!=null && cue!=null && !cue.holding() && cue.remaining()==TELL && (cue.round()==3 || cue.round()==5)){
             p.sendSystemMessage(Component.literal(act.prompt(cue.round(),reverse)).withStyle(ChatFormatting.GOLD));
             p.playNotifySound(SoundEvents.BOOK_PAGE_TURN,SoundSource.HOSTILE,0.7f,cue.round()==3?0.75f:1.25f);
@@ -73,7 +76,8 @@ final class LimboScene {
         }
         var a=edge.anchor();
         double angle=Math.toRadians(edge.yaw());
-        double range=4.35-edge.age()*0.16;
+        boolean last=finale && cue.round()==6;
+        double range=last?LimboFinale.reach(edge.age()):4.35-edge.age()*0.16;
         LimboImages.place(p,0,LimboImages.STRIKE,Math.min(3,edge.age()/3),
             a.x()-Math.sin(angle)*range,a.y()+0.35,a.z()+Math.cos(angle)*range);
         if(mirror){
@@ -86,15 +90,18 @@ final class LimboScene {
                 .withStyle(ChatFormatting.RED));
         }
         if(result==LimboDuel.Response.WARN){
-            if(edge.age()%2==1)for(int j=0;j<8;j++)
-                p.serverLevel().sendParticles(p,ParticleTypes.ASH,false,a.x()+Math.sin(j*Math.PI/4)*1.25,
-                    a.y()+0.18,a.z()+Math.cos(j*Math.PI/4)*1.25,2,0.02,0.03,0.02,0);
+            if(last)LimboFinale.stroke(p,edge,act!=null && act.sealed());
+            else if(edge.age()%2==1)for(int j=0;j<8;j++)
+                p.serverLevel().sendParticles(p,ParticleTypes.ASH,false,a.x()+Math.sin(j*Math.PI/4)*LimboDuel.DODGE_DISTANCE,
+                    a.y()+0.18,a.z()+Math.cos(j*Math.PI/4)*LimboDuel.DODGE_DISTANCE,2,0.02,0.03,0.02,0);
             String hint=edge.ready()?"已反击 · 准备作答":edge.bearing(p.getYRot())+" · 平视挥手 / 持盾 / 移两格";
             if(act!=null && !edge.ready()){
                 if(act.sealed())hint="已守印 · 准备作答";
                 else hint=act.meter(cue.round())+hint;
             }
-            p.displayClientMessage(Component.literal(hint+" · "+((LimboDuel.WINDOW-edge.age()+3)/4)+" 秒")
+            if(last && !edge.ready() && (act==null || !act.sealed()) && LimboFinale.accent(edge.age()))hint="落笔！"+hint;
+            if(last && edge.perfect())hint="截墨 · 准备作答";
+            p.displayClientMessage(Component.literal(hint+" · "+LimboFinale.remaining(edge.age())+" 秒")
                 .withStyle(edge.ready() || act!=null && act.sealed()?ChatFormatting.GREEN:ChatFormatting.RED),true);
         }else pending.put(p.getUUID(),new Impact(result,prompt));
         return true;
@@ -125,6 +132,11 @@ final class LimboScene {
                 case SEAL -> "印记挡下落笔";
                 default -> hit?"落笔命中":"队友替你挡下落笔";
             };
+            if(finale && cue.round()==6){
+                var edge=edges.get(id);
+                LimboFinale.impact(p,edge,result,hit);
+                if(edge!=null && edge.perfect())label=aid.containsValue(id)?"截墨 · 已掩护一人":"截墨成功";
+            }
             p.playNotifySound(hit?SoundEvents.FIRE_EXTINGUISH:SoundEvents.BOOK_PAGE_TURN,
                 SoundSource.HOSTILE,0.6f,1f);
             p.displayClientMessage(Component.literal(label+" · "+prompt).withStyle(ChatFormatting.GOLD),true);

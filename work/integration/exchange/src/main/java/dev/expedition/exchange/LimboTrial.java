@@ -24,6 +24,9 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import static net.minecraft.commands.Commands.literal;
+import static net.minecraft.commands.Commands.argument;
+import static com.mojang.brigadier.arguments.StringArgumentType.word;
+import static com.mojang.brigadier.arguments.StringArgumentType.getString;
 import static dev.expedition.exchange.Exchange.action;
 import static dev.expedition.exchange.Exchange.fail;
 import static dev.expedition.exchange.LimboRecord.*;
@@ -38,6 +41,8 @@ public final class LimboTrial {
     private final LimboScene scene=new LimboScene();
     private boolean pressure=LimboField.hazards(),linked=LimboField.shore(),phased=LimboField.archive();
     private LimboTrial(boolean reverse){fight=new LimboEncounter(new Random(),reverse);}
+    private final Map<UUID,LimboInk> ink=new HashMap<>();
+    private boolean verdict=LimboField.currents();
     private final Map<UUID,Long> receipts=new HashMap<>();
     private final ServerBossEvent bar=new ServerBossEvent(Component.literal("边狱 · 校对者"),
         BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.NOTCHED_6);
@@ -52,6 +57,11 @@ public final class LimboTrial {
         enabled=ready;
         LimboField.configure(ready?data.getAsJsonObject().get("schema").getAsInt():0);
         // A data reload cannot turn a pre-existing paid session into a damage trial.
+        if(active!=null && active.verdict && !LimboField.currents()){
+            active.verdict=false;
+            active.ink.clear();
+            active.scene.legacy();
+        }
         if(active!=null && active.phased && !LimboField.archive()){
             active.phased=false;active.scene.classic();
             active.bar.setColor(BossEvent.BossBarColor.PURPLE);
@@ -82,6 +92,14 @@ public final class LimboTrial {
             .then(literal("map").executes(c->LimboField.map(c.getSource().getPlayerOrException())))
             .then(literal("journal").executes(c->LimboExcursion.journal(c.getSource().getPlayerOrException())))
             .then(literal("explore").executes(c->LimboField.explore(c.getSource().getPlayerOrException())))
+            .then(literal("ink")
+                .then(literal("confirm").then(argument("ticket",word()).executes(c->
+                    ink(c.getSource().getPlayerOrException(),getString(c,"ticket"),true))))
+                .then(literal("cancel").then(argument("ticket",word()).executes(c->
+                    ink(c.getSource().getPlayerOrException(),getString(c,"ticket"),false)))))
+            .then(literal("sift").executes(c->LimboField.sift(c.getSource().getPlayerOrException())))
+            .then(literal("still").then(literal("confirm").then(argument("ticket",word()).executes(c->
+                LimboField.still(c.getSource().getPlayerOrException(),getString(c,"ticket"))))))
             .then(literal("shore").executes(c->LimboField.route(c.getSource().getPlayerOrException())))
             .then(literal("echo").executes(c->LimboField.echo(c.getSource().getPlayerOrException())))
             .then(literal("relics").executes(c->LimboField.relics(c.getSource().getPlayerOrException())))
@@ -109,10 +127,43 @@ public final class LimboTrial {
             p.getDeltaMovement().horizontalDistanceSqr()>0.0025);
     }
     private static void say(ServerPlayer p,String s){ p.sendSystemMessage(Component.literal(s)); }
+    private static int ink(ServerPlayer p,String token,boolean request){
+        if(!member(p) || !active.verdict || !limbo(p) || !eligible(p) || p.containerMenu!=p.inventoryMenu)
+            return fail(p,"请先加入启用潮眼的校对。");
+        var note=active.ink.get(p.getUUID());
+        if(request && !LimboReserve.canSpend(Exchange.ledger(p),clock(p)))return fail(p,"没有可用潮晶。");
+        if(note==null || !note.request(token,active.fight.cue(),request))return fail(p,"补注按钮过期或终审已开始，未修改预约。");
+        if(request)p.sendSystemMessage(Component.literal("终审首张缺注时才用 1 晶。第五页开始前可以取消。")
+            .append(action("取消补注","limbo ink cancel "+note.ticket)));
+        else say(p,"已取消补注，没有消耗潮晶。");
+        return 1;
+    }
+    private void offerInk(ServerPlayer p){
+        var note=ink.get(p.getUUID());
+        if(!verdict || note==null || fight.cue()!=null && fight.cue().round()>=5)return;
+        if(note.queued())p.sendSystemMessage(Component.literal("已预约终审补注。").append(action("取消补注","limbo ink cancel "+note.ticket)));
+        else if(LimboReserve.canSpend(Exchange.ledger(p),clock(p)))
+            p.sendSystemMessage(Component.literal(LimboCurrent.balance(p)+" · 只补终审首张缺注，有免费提示不扣。")
+                .append(action("预约补注 1 晶","limbo ink confirm "+note.ticket)));
+    }
+    private boolean annotation(ServerPlayer p,Cue cue){
+        if(cue==null || !cue.echo())return false;
+        boolean free=fight.annotated(p.getUUID(),cue);
+        var note=ink.get(p.getUUID());
+        if(!verdict || note==null || cue.round()<5)return free;
+        boolean wasQueued=note.queued();
+        var use=note.resolve(cue,free,()->LimboCurrent.pay(p,clock(p)));
+        if(use==LimboInk.Use.BOUGHT)
+            say(p,"补注第 "+cue.round()+" 页 · "+shortName(cue.rule())+"。已用 1 晶，"+LimboCurrent.balance(p)+"。");
+        if(use==LimboInk.Use.UNAVAILABLE)say(p,"潮晶不可用，本场继续，不扣费。");
+        if(use==LimboInk.Use.FREE && wasQueued && !note.queued())say(p,"终审已有免费提示，未消耗潮晶。");
+        return free || use==LimboInk.Use.BOUGHT || use==LimboInk.Use.VISIBLE;
+    }
     private static int info(ServerPlayer p){return info(p,false);}
     private static int info(ServerPlayer p,boolean rules){
         if(!enabled)return fail(p,"边狱挑战未启用。");
         if(member(p)){
+            active.offerInk(p);
             if(active.fight.helper(p.getUUID())){
                 p.sendSystemMessage(Component.literal("陪读 · 可合注和反击，留在原地 8 格内。本次无另奖。")
                     .append(action("结束陪读","limbo leave")));
@@ -180,6 +231,7 @@ public final class LimboTrial {
     }
     private static void register(ServerPlayer p,LimboTrial current){
         LimboField.pause(p);
+        if(current.verdict)current.ink.put(p.getUUID(),new LimboInk());
         if(current.phased)current.scene.enroll(p.getUUID(),LimboArchive.read(Exchange.ledger(p)));
         current.fight.attune(p.getUUID(),LimboField.marks(p));
         active=current;
@@ -219,6 +271,7 @@ public final class LimboTrial {
         LimboImages.hide(p.getUUID());
         LimboField.afterFight(p);
         active.scene.remove(p.getUUID());
+        active.ink.remove(p.getUUID());
         active.receipts.remove(p.getUUID());
         active.bar.removePlayer(p);
         if(active.fight.onlyHelpers()){
@@ -285,23 +338,25 @@ public final class LimboTrial {
         for(var entry:results.entrySet()){
             UUID id=entry.getKey();
             ServerPlayer p=online.getPlayer(id);
-            if(!fight.has(id)){scene.remove(id);LimboImages.hide(id);}
+            if(!fight.has(id)){scene.remove(id);ink.remove(id);LimboImages.hide(id);}
             if(!fight.has(id))bar.getPlayers().stream().filter(v->v.getUUID().equals(id)).findFirst().ifPresent(bar::removePlayer);
             if(p==null)continue;
             if(!fight.has(id))LimboField.afterFight(p);
+            boolean clue=fight.has(id) && annotation(p,cue);
+            if(verdict && !fight.has(id))LimboFinale.close(p,entry.getValue(),fight.reverse);
             if(fight.has(id) && LimboField.active()){
                 int form=cue!=null && cue.echo()?LimboImages.ECHO:LimboImages.READER;
                 if(fight.reverse)form=LimboImages.SEAL;
                 if(pressure){
                     if(scene.show(p,samples.get(id),fight.origin(id),cue,form,frame,
-                            cue==null?"":prompt(cue,fight.annotated(id,cue),fight.source(cue)),linked,fight.reverse))continue;
+                            cue==null?"":prompt(cue,clue,fight.source(cue)),linked,fight.reverse))continue;
                 }else LimboImages.show(p,form,frame,p.getYRot(),cue!=null && cue.holding()?4.8:6.0,0.7);
             }
             if(grace.contains(id) && fight.has(id) && !fight.grace(id))
                 say(p,"哑铃舌补上了一拍，本场不再生效。");
             switch(entry.getValue()){
                 case WAIT -> p.displayClientMessage(Component.literal("封册倒计时 "+((lobby+3)/4)+" 秒 · 已登记 "+samples.size()+" 人"),true);
-                case TELL, HOLD -> signal(p,cue,fight.mistakes(id),fight.annotated(id,cue),fight.source(cue));
+                case TELL, HOLD -> signal(p,cue,fight.mistakes(id),clue,fight.source(cue));
                 case PASSED -> {
                     if(linked)p.displayClientMessage(Component.literal("第 "+cue.round()+" 页吻合。").withStyle(ChatFormatting.GREEN),true);
                     else say(p,"第 "+cue.round()+" 页吻合。");
@@ -336,11 +391,12 @@ public final class LimboTrial {
         if(clue)prompt+=" · 注 "+name.substring(0,name.indexOf(' '));
         return prompt;
     }
-    private static void signal(ServerPlayer p,Cue cue,int errors,boolean clue,int source){
+    private void signal(ServerPlayer p,Cue cue,int errors,boolean clue,int source){
         String prompt=prompt(cue,clue,source);
         if(!LimboField.shore() && !cue.echo() && !cue.holding() && cue.remaining()==TELL)
             say(p,"第 "+cue.round()+" 页 · "+prompt);
         String line=cue.round()+"/6 "+prompt+" ｜ "+(cue.holding()?"保持 ":"准备 ")+((cue.remaining()+3)/4)+" 秒"+(errors>0?" · 不可再错":"");
+        if(verdict)line+=LimboFinale.clock(cue);
         p.displayClientMessage(Component.literal(line).withStyle(cue.holding()?ChatFormatting.GOLD:ChatFormatting.AQUA),true);
         if(cue.remaining()%2!=0)return;
         // Viewer-only projections. Text alone carries the entire rule, even on minimal particles.

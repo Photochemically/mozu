@@ -83,6 +83,12 @@ final class LimboShore {
     /** Horizontal distance to the edge of the cross, never a claim that the path is walkable. */
     static Exit exit(Zone z,int x,int blockZ){
         if(!z.dangerous() && !warning(z))return null;
+        if(z.eye()){
+            int dx=16-Math.floorMod(x,32),dz=16-Math.floorMod(blockZ,32);
+            dx+=dx>0?-17:16;
+            dz+=dz>0?-17:16;
+            return Math.abs(dx)<=Math.abs(dz)?new Exit(dx,0):new Exit(0,dz);
+        }
         Region r=z.region();
         int radius=z.surge() || warning(z)?1:0;
         int halfX=16+32*(radius-Math.abs(Math.floorDiv(blockZ,32)-Math.floorDiv(r.z(),32)));

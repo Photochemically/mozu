@@ -6,11 +6,12 @@ import static dev.expedition.exchange.LimboEncounter.*;
 final class LimboDuel {
     enum Response { NONE, WARN, PARRY, BLOCK, DODGE, SEAL, HIT }
     static final int WINDOW=12;
+    static final double DODGE_DISTANCE=1.25;
     private Pose anchor;
     private int page;
     private float yaw;
     private boolean armed;
-    private boolean parried;
+    private boolean parried,perfect;
     private int age;
     static boolean attacks(Cue cue){
         return cue!=null && !cue.holding() && cue.round()>=2 && cue.round()<=ROUNDS
@@ -24,8 +25,10 @@ final class LimboDuel {
     void observeSwing(boolean mainHand,float currentYaw,float pitch,boolean grounded){
         if(!live())return;
         if(!mainHand){armed=true;return;}
-        if(armed && grounded && Math.abs(pitch)<=35 && Math.cos(Math.toRadians(currentYaw-yaw))>=0.7)
+        if(!parried && armed && grounded && Math.abs(pitch)<=35 && Math.cos(Math.toRadians(currentYaw-yaw))>=0.7){
             parried=true;
+            perfect=page==6 && LimboFinale.accent(age);
+        }
         armed=false;
     }
     static float turn(int page,boolean reverse){
@@ -38,6 +41,7 @@ final class LimboDuel {
         if(Math.cos(delta)>=0.7)return "正前";
         return Math.sin(delta)>0?"向右转":"向左转";
     }
+    boolean perfect(){return perfect;}
     boolean ready(){return parried;}
     Response step(Cue cue,Pose p,float currentYaw,boolean swinging,boolean blocking){
         return step(cue,p,currentYaw,swinging,blocking,0);
@@ -46,13 +50,13 @@ final class LimboDuel {
         if(!attacks(cue)){anchor=null;return Response.NONE;}
         if(cue.remaining()==TELL){
             anchor=p;page=cue.round();yaw=currentYaw+offset;age=0;
-            armed=!swinging;parried=false;
+            armed=!swinging;parried=false;perfect=false;
         }
         if(!live() || page!=cue.round())return Response.NONE;
         if(++age<WINDOW)return Response.WARN;
         if(parried)return Response.PARRY;
         if(blocking && Math.cos(Math.toRadians(currentYaw-yaw))>=0.5)return Response.BLOCK;
         double dx=p.x()-anchor.x(),dz=p.z()-anchor.z();
-        return p.grounded() && dx*dx+dz*dz>=1.25*1.25?Response.DODGE:Response.HIT;
+        return p.grounded() && dx*dx+dz*dz>=DODGE_DISTANCE*DODGE_DISTANCE?Response.DODGE:Response.HIT;
     }
 }

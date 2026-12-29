@@ -1,6 +1,6 @@
 {
   "id": "limbo_trial",
-  "title": "潮外遗址、边狱遗物与校对者",
+  "title": "潮眼、遗址与校对者终审",
   "requires": [
     "expedition_exchange",
     "dimdoors",
@@ -10,7 +10,8 @@
   "dependsOn": [],
   "resources": {
     "kubejs/data/expedition/expedition_exchange/limbo.json": {
-      "schema": 5,
+      "schema": 6,
+      "drift": "crystals",
       "sites": "archive",
       "shore": "echoes",
       "hazards": "tide",
@@ -28,7 +29,7 @@
   },
   "tooltips": {
     "dimdoors:rift_pearl": [
-      "输入 /mozu limbo 查遗址与潮汐。观察免费，确认参加初读才消耗 1 颗。"
+      "输入 /mozu limbo 查潮眼和遗址。观察免费，确认参加初读才消耗 1 颗。"
     ]
   }
 }

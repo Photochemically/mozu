@@ -1,6 +1,6 @@
 {
-  "version": "0.28.0",
-  "guideVersion": "0.28.0",
+  "version": "0.29.0",
+  "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
     "ammunition": true,

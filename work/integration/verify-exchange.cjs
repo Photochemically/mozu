@@ -134,6 +134,12 @@ function inspect(config=cfg) {
   contains('LimboField',['LimboTrail','LimboShore','echo','route']);
   contains('LimboTrail',['LimboImages','LimboGuard','LimboShore','observe']);
   contains('LimboScene',['LimboCover','finish','bearing']);
+  contains('LimboTrial',['LimboInk','LimboFinale','offerInk','annotation','sift','still','confirm','cancel']);
+  contains('LimboScene',['LimboFinale','impact','stroke','perfect']);
+  contains('LimboDrift',['eye','exit','LimboTide']);
+  contains('LimboCurrent',['LimboReserve','LimboDrift','sample','grant','pay']);
+  contains('LimboWeather',['LimboCurrent','LimboDrift','still','escapeOption']);
+  contains('LimboReserve',['expedition_exchange:limbo_crystals','gain','spend','canSpend']);
   contains('LimboArchive',['expedition_exchange:limbo_archive','guide','schedule','record']);
   contains('LimboExcursion',['LimboImages','LimboRiddle','LimboArchive','render','play']);
   contains('LimboImages',['stage','LimboBackdrop']);

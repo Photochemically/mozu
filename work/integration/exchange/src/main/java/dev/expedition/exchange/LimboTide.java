@@ -21,8 +21,9 @@ final class LimboTide {
     record Region(int x,int z,Kind kind){
         String location(){return kind.weather+" X "+x+" Z "+z;}
     }
-    record Zone(Region region,int distance,boolean surge,int ticksToChange){
-        boolean dangerous(){return distance==0 || surge && distance==1;}
+    record Zone(Region region,int distance,boolean surge,int ticksToChange,boolean eye){
+        Zone(Region region,int distance,boolean surge,int ticksToChange){this(region,distance,surge,ticksToChange,false);}
+        boolean dangerous(){return eye || distance==0 || surge && distance==1;}
     }
     static Zone zone(long seed,int x,int z,long tick){
         int a=Math.floorMod(seed,5),b=Math.floorMod(seed>>>8,5);
@@ -72,13 +73,19 @@ final class LimboTide {
         final Region site;
         final float yaw;
         final int knocks;
+        final boolean eye;
+        final String request=java.util.UUID.randomUUID().toString();
         private int age,turned,steady,answers;
         private boolean crouched;
         private Result result=Result.ACTIVE;
-        Hunt(Region site,float yaw,int knocks){
+        Hunt(Region site,float yaw,int knocks){this(site,yaw,knocks,false);}
+        Hunt(Region site,float yaw,int knocks,boolean eye){
+            this.eye=eye;
             if(knocks<1 || knocks>3)throw new IllegalArgumentException("invalid rhythm");
             this.site=site;this.yaw=yaw;this.knocks=knocks;
         }
+        boolean accepts(String token,Zone here){return result==Result.ACTIVE && request.equals(token) && matches(here);}
+        boolean matches(Zone here){return here.dangerous() && site.equals(here.region) && eye==here.eye;}
         int age(){return age;}
         int answers(){return answers;}
         boolean beat(){return age>=5 && age<=5+4*(knocks-1) && (age-5)%4==0;}
@@ -91,7 +98,7 @@ final class LimboTide {
         int seconds(){return ((warning()?WARNING:WARNING+REPLY)-age+3)/4;}
         Result step(Zone here,LimboSurvey.Input s){
             if(result!=Result.ACTIVE)return result;
-            if(!here.dangerous() || !site.equals(here.region))return result=Result.ESCAPED;
+            if(!matches(here))return result=Result.ESCAPED;
             age++;
             if(warning()){crouched=s.crouch();return result;}
             if(site.kind==Kind.KNOCK){

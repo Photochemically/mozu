@@ -6,14 +6,14 @@ const {assemble}=require('./build.cjs'),cfg=require('./config.json');
 const {archive}=require('../l13/audit-lib.cjs');
 const {limboPath}=require('./relic-forging.cjs');
 const pack=assemble();
-test('0.28 extends exactly one profile and keeps all prior data, recipes and item assets',()=>{
-  const old=require('../../outputs/联动试用版-v0.27.0/文件清单.json').files;
+test('0.29 extends exactly one profile and keeps all prior data, recipes and item assets',()=>{
+  const old=require('../../outputs/联动试用版-v0.28.0/文件清单.json').files;
   assert.deepEqual(old.map(v=>v.path).sort(),[...pack.files.keys()].sort());
   const drift=old.filter(row=>!row.path.endsWith('.js')&&
     createHash('sha256').update(pack.files.get(row.path).content).digest('hex')!==row.sha256);
   assert.deepEqual(drift.map(r=>r.path),[limboPath]);
   const updated=JSON.parse(pack.files.get(limboPath).content);
-  assert.deepEqual([updated.schema,updated.sites,updated.shore,updated.ecology,updated.hazards],[5,'archive','echoes','folio','tide']);
+  assert.deepEqual([updated.schema,updated.drift,updated.sites,updated.shore,updated.ecology,updated.hazards],[6,'crystals','archive','echoes','folio','tide']);
   for(const suit of [false,true]) for(const gear of [false,true]){
     const sample=assemble({...cfg,modules:{...cfg.modules,armor_sets:suit,gear_specialties:gear}});
     assert.deepEqual(JSON.parse(sample.files.get(limboPath).content),updated);
@@ -36,7 +36,7 @@ test('pinned Dimensional Doors still owns Limbo, the fixed clock and the native 
 });
 test('bound personal projections have no world spawn, block, chunk load or movement hook',()=>{
   const dir=path.resolve(__dirname,'exchange/src/main/java/dev/expedition/exchange');
-  for(const name of ['LimboTrial','LimboField','LimboSurvey','LimboImages','LimboTide','LimboWeather','LimboDuel','LimboScene','LimboShore','LimboTrail','LimboGuard','LimboCover','LimboArchive','LimboRiddle','LimboBackdrop','LimboExcursion','LimboActs']){
+  for(const name of ['LimboTrial','LimboField','LimboSurvey','LimboImages','LimboTide','LimboWeather','LimboDuel','LimboScene','LimboShore','LimboTrail','LimboGuard','LimboCover','LimboArchive','LimboRiddle','LimboBackdrop','LimboExcursion','LimboActs','LimboReserve','LimboCurrent','LimboDrift','LimboFinale','LimboInk']){
     const code=fs.readFileSync(path.join(dir,name+'.java'),'utf8');
     assert(!/\b(addFreshEntity|addWithUUID|getChunk|getBlockState|setBlock|setBlockAndUpdate|changeDimension|teleportTo|setGameMode|setDeltaMovement|forceChunk|setForced|setHealth)\s*\(/.test(code),name);
   }
