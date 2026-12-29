@@ -4,6 +4,7 @@ import com.mojang.math.Transformation;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Brightness;
+import net.minecraft.world.entity.Display.TextDisplay.Align;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,6 +19,7 @@ class LimboProjectionTest {
             int expected=switch(i/4){case 0,1,2 -> 7;case 7,8 -> 9;case 9 -> 16;default -> 12;};
             assertEquals(expected,xform.getScale().x(),0.001);
             assertEquals("center",tag.getString("billboard"));
+            assertEquals(Align.CENTER,Align.CODEC.parse(NbtOps.INSTANCE,tag.get("alignment")).result().orElseThrow());
             assertEquals(0,tag.getInt("background"));
             var decoded=Component.Serializer.fromJson(tag.getString("text"));
             assertNotNull(decoded);

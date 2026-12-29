@@ -45,6 +45,15 @@ final class LimboRecord {
             default -> until>now?State.RESTING:State.OPEN;
         };
     }
+    static String claimProblem(State state,boolean eligible,boolean ownMenu){
+        return switch(state){
+            case INVALID -> "记录异常，已暂停挑战和领奖。";
+            case CLAIMED -> "初读已完成。你已领取过这份奖励。";
+            case OPEN, RESTING -> "请先完成初读挑战。";
+            case WON -> !eligible ? "请在生存模式下离开载具后领取。"
+                : !ownMenu ? "请先关闭容器后领取。" : null;
+        };
+    }
     static long begin(CompoundTag tag,long now){
         if(state(tag,now)!=State.OPEN)return 0;
         long until=Math.addExact(now,REST);

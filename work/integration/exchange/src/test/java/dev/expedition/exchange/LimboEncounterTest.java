@@ -15,6 +15,18 @@ import static dev.expedition.exchange.LimboRecord.*;
 import static dev.expedition.exchange.ForgeGuide.Pick.*;
 
 class LimboEncounterTest {
+    @Test void claimFeedbackDistinguishesAlreadyPaidFromIneligibleOrUnfinished(){
+        for(State record:State.values())for(boolean eligible:new boolean[]{true,false})
+            for(boolean ready:new boolean[]{true,false}){
+                var error=claimProblem(record,eligible,ready);
+                assertEquals(record==State.WON && eligible && ready,error==null);
+                if(record==State.CLAIMED)assertTrue(error.contains("已领取"));
+                if(record==State.INVALID)assertTrue(error.contains("异常"));
+            }
+        assertTrue(claimProblem(State.WON,true,false).contains("关闭容器"));
+        assertTrue(claimProblem(State.WON,false,true).contains("生存"));
+        assertTrue(claimProblem(State.OPEN,true,true).contains("先完成"));
+    }
     static final UUID A=new UUID(0,1), B=new UUID(0,2);
     static Pose pose(double x,float pitch,boolean sneak){
         return new Pose(x,64,0,pitch,sneak,true,false);

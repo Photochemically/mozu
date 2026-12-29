@@ -170,8 +170,9 @@ public final class LimboTrial {
         return info(p);
     }
     private static int claim(ServerPlayer p,String choice){
-        if(!enabled || !eligible(p) || status(p)!=State.WON || p.containerMenu!=p.inventoryMenu)
-            return fail(p,"请先完成挑战，以生存模式关闭容器后领取。");
+        if(!enabled)return fail(p,"边狱挑战未启用。");
+        String problem=claimProblem(status(p),eligible(p),p.containerMenu==p.inventoryMenu);
+        if(problem!=null)return fail(p,problem);
         return Exchange.deliver(p,PRIZE,choice,key->status(p)==State.WON);
     }
     private static int leave(ServerPlayer p){

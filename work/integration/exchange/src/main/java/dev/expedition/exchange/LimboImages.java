@@ -48,6 +48,8 @@ final class LimboImages {
         var tag=new CompoundTag();
         tag.putString("text",Component.Serializer.toJson(icon(key/4,key%4)));
         tag.putString("billboard","center");
+        // TextDisplay decodes alignment independently of the billboard orientation.
+        tag.putString("alignment",Display.TextDisplay.Align.CENTER.getSerializedName());
         tag.putInt("background",0);
         tag.putInt("line_width",100);
         var light=new CompoundTag();
