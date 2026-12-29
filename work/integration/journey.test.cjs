@@ -9,7 +9,7 @@ const ie='immersiveengineering:', c='create:', v='minecraft:';
 const original=id=>src.read('data/'+id.replace(':','/recipes/')+'.json');
 const off=(...names)=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(k=>[k,false]))}});
 test('0.8 data and reviewed icons match, disabling the four additions preserves earlier gameplay',()=>{
-  const old=off('arcane_tempering','master_outfits','relic_workshop','master_books','armor_sets','gear_specialties','limbo_trial','relic_forging','master_materials','advanced_crafting','precision_finishing','industrial_returns','field_barter','wire_recovery','scrap_parts','woven_shortcut');
+  const old=require('./asset-history.cjs').release(8);
   assert.equal(old.modules.length,48);
   assert.deepEqual(old.items,built.items);
   const files=require('../../outputs/联动试用版-v0.8.0/文件清单.json').files;
@@ -18,7 +18,7 @@ test('0.8 data and reviewed icons match, disabling the four additions preserves 
       assert.equal(createHash('sha256').update(x.files.get(file.path).content).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
   assert(!old.files.has('kubejs/data/expedition/expedition_exchange/barter.json'));
   assert.equal(shop(src,old).demand.length,10);
-  assert.equal(Object.keys(built.recipes).length-Object.keys(old.recipes).length,16);
+  assert.equal(Object.keys(require('./asset-history.cjs').release(33).recipes).length-Object.keys(old.recipes).length,16);
 });
 test('the ten JEI quotes follow live order definitions and disappear with the buyer',()=>{
   const demand=contract(built,'demand').demand;

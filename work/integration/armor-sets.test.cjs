@@ -17,8 +17,7 @@ function code(prefix,name){
 
 test('optional suits leave 0.19 recipes, materials, prices, payouts and art untouched',()=>{
   const prior=require('../../outputs/联动试用版-v0.19.0/文件清单.json').files;
-  const built=off('limbo_trial','relic_forging','master_materials','advanced_crafting','precision_finishing');
-  const old=off('limbo_trial','relic_forging','master_materials','advanced_crafting','precision_finishing','armor_sets','gear_specialties');
+  const built=require('./asset-history.cjs').release(21),old=require('./asset-history.cjs').release(19);
   assert.deepEqual([...old.files.keys()].sort(),prior.map(f=>f.path).sort());
   for(const f of prior)if(f.path.includes('/data/') || f.path.endsWith('.png'))
     for(const p of [old,built])

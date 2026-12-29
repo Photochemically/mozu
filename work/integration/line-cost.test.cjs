@@ -8,6 +8,7 @@ const src=sources(),built=assemble(),d=evidence(src,built);
 
 test('count archive definitions separately from runtime matches and JEI information',()=>{
   assert.deepEqual([d.arcs,d.random,d.mixed],[86,30,15]);
+  const built=require('./asset-history.cjs').release(33);
   assert.equal(built.jeiInfo.size,113);
   for(const id of ['graphite_electrode','sawblade','fiberboard'])
     assert(built.jeiInfo.has('immersiveengineering:'+id));

@@ -8,10 +8,11 @@ const {limboPath}=require('./relic-forging.cjs');
 const pack=assemble();
 test('0.33 keeps the 0.32 data and guide entitlement unchanged',()=>{
   assert.equal(cfg.guideVersion,'0.29.0');
+  const historical=require('./asset-history.cjs').release(33);
   const old=require('../../outputs/联动试用版-v0.32.0/文件清单.json').files;
-  assert.deepEqual(old.map(v=>v.path).sort(),[...pack.files.keys()].sort());
+  assert.deepEqual(old.map(v=>v.path).sort(),[...historical.files.keys()].sort());
   const drift=old.filter(row=>!row.path.endsWith('.js')&&
-    createHash('sha256').update(pack.files.get(row.path).content).digest('hex')!==row.sha256);
+    createHash('sha256').update(historical.files.get(row.path).content).digest('hex')!==row.sha256);
   assert.deepEqual(drift.map(r=>r.path),[]);
   const updated=JSON.parse(pack.files.get(limboPath).content);
   assert.deepEqual([updated.schema,updated.drift,updated.sites,updated.shore,updated.ecology,updated.hazards],[6,'crystals','archive','echoes','folio','tide']);

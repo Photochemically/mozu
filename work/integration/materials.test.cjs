@@ -21,9 +21,8 @@ test('all ten new routes have live source contracts, no registrations, rewards o
     assert(now,row.path);
     if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
   }
-  const legacy=Object.fromEntries(["career_orders","milestone_choices","workshop_assembly","woven_transport","rose_tip","sturdy_lining","workshop_demand","workshop_recovery","sigil_workshop","electrum_binding","enduring_lining","sigil_coating","sheet_finishing","advanced_metallurgy","industrial_kits","powder_finishing","affix_salvage","affix_grading","industrial_service","reclaimed_orders","site_recovery","rift_metallurgy","ether_industry","otherworld_parts","scrap_components","scrap_sheets","socket_workshop","thread_press","field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","limbo_trial","relic_forging","master_materials","advanced_crafting","precision_finishing"].map(id=>[id,false]));
-  const old=assemble({...config,modules:{...config.modules,...legacy,...Object.fromEntries(optional.map(id=>[id,false]))}});
-  const previous=assemble({...config,modules:{...config.modules,...legacy}});
+  const old=require('./asset-history.cjs').release(3,Object.fromEntries(optional.map(id=>[id,false])));
+  const previous=require('./asset-history.cjs').release(3);
   assert.deepEqual(built.items,old.items);
   assert.equal(old.jeiInfo.size,14);
   assert.equal(old.book.pages.length,35);

@@ -6,10 +6,10 @@ const {parity,margins,audit,scan,shop}=require('./flow.cjs');
 const {plain,content}=require('./guide.cjs');
 const src=sources(),built=assemble(),stock=shop(src,built);
 const config=require('./config.json');
-const additions=['scrap_components','scrap_sheets','socket_workshop','thread_press',"field_barter","wire_recovery","scrap_parts","woven_shortcut","industrial_returns","arcane_tempering","master_outfits","master_books","relic_workshop","armor_sets","gear_specialties","limbo_trial","relic_forging","master_materials","advanced_crafting","precision_finishing"];
+const old=require('./asset-history.cjs').release(7);
+const additions=built.modules.map(m=>m.id).filter(id=>!old.modules.some(m=>m.id===id));
 const variant=(off)=>assemble({...config,modules:{...config.modules,...Object.fromEntries(off.map(k=>[k,false]))}});
 test('0.7 data and images unchanged, shortcuts require no new item or workstation',()=>{
-  const old=variant(additions);
   assert.deepEqual(old.items,built.items);
   assert.equal(old.modules.length,44);
   for(const file of require('../../outputs/联动试用版-v0.7.0/文件清单.json').files) {

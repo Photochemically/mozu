@@ -110,6 +110,10 @@ function inspect(config=cfg) {
   contains('TradeReceipt',['masterMark']);
   contains('CareerOrders',['product']);
   const books=payload('expedition_exchange/manuals').books;
+  contains('Exchange',['ShelfGuide']);
+  contains('ShelfGuide',['BenchPlan','Ingredient','ShapedRecipe','sightshelf_t2','library','SGear_Grade','shelves','together']);
+  contains('ShelfGuide$Family',['expedition:workshop_','apotheosis:']);
+  contains('BenchPlan',['price','assign','expand','together']);
   contains('ForgeGuide',['enigmaticlegacy:etherium_ingot','SGear_Grade','suggest','ShapedRecipe']);
   if(config.modules.limbo_trial){
     assert.deepEqual(payload('expedition_exchange/limbo'),require('./relic-forging.cjs').ticket);

@@ -1,0 +1,304 @@
+{
+  "id": "shelf_workshop",
+  "title": "附魔工坊的工业替料",
+  "requires": [
+    "apotheosis",
+    "create",
+    "immersiveengineering",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "workshop_rectifier": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "enchantment"
+        }
+      ],
+      "pattern": [
+        "AHA",
+        "ESE",
+        "AHA"
+      ],
+      "key": {
+        "A": {
+          "item": "minecraft:amethyst_block"
+        },
+        "H": {
+          "item": "minecraft:honeycomb_block"
+        },
+        "S": {
+          "item": "apotheosis:infused_seashelf"
+        },
+        "E": {
+          "type": "forge:nbt",
+          "item": "create:electron_tube"
+        }
+      },
+      "result": {
+        "item": "apotheosis:rectifier",
+        "count": 1
+      }
+    },
+    "workshop_rectifier_t2": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "enchantment"
+        }
+      ],
+      "pattern": [
+        "AHA",
+        "ESE",
+        "AHA"
+      ],
+      "key": {
+        "A": {
+          "item": "minecraft:amethyst_block"
+        },
+        "H": {
+          "item": "minecraft:gilded_blackstone"
+        },
+        "S": {
+          "item": "apotheosis:rectifier"
+        },
+        "E": {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:component_steel"
+        }
+      },
+      "result": {
+        "item": "apotheosis:rectifier_t2",
+        "count": 1
+      }
+    },
+    "workshop_filtering_shelf": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "enchantment"
+        }
+      ],
+      "pattern": [
+        "PSP",
+        "LLL",
+        "ESE"
+      ],
+      "key": {
+        "P": {
+          "item": "minecraft:prismarine_bricks"
+        },
+        "S": {
+          "item": "apotheosis:infused_seashelf"
+        },
+        "L": {
+          "item": "minecraft:prismarine_brick_slab"
+        },
+        "E": {
+          "type": "forge:nbt",
+          "item": "create:filter"
+        }
+      },
+      "result": {
+        "item": "apotheosis:filtering_shelf",
+        "count": 1
+      }
+    },
+    "workshop_sightshelf": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "enchantment"
+        }
+      ],
+      "pattern": [
+        "GHG",
+        "PES",
+        "XHX"
+      ],
+      "key": {
+        "G": {
+          "item": "minecraft:gold_block"
+        },
+        "H": {
+          "item": "apotheosis:infused_hellshelf"
+        },
+        "P": {
+          "type": "forge:nbt",
+          "item": "minecraft:potion",
+          "nbt": "{\"Potion\": \"minecraft:night_vision\"}"
+        },
+        "E": {
+          "item": "minecraft:ender_eye"
+        },
+        "S": {
+          "item": "minecraft:spyglass"
+        },
+        "X": {
+          "type": "forge:nbt",
+          "item": "create:precision_mechanism"
+        }
+      },
+      "result": {
+        "item": "apotheosis:sightshelf",
+        "count": 1
+      }
+    },
+    "workshop_sightshelf_t2": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "enchantment"
+        }
+      ],
+      "pattern": [
+        "GHG",
+        "PEP",
+        "XHX"
+      ],
+      "key": {
+        "G": {
+          "item": "minecraft:emerald_block"
+        },
+        "H": {
+          "tag": "forge:ingots/netherite"
+        },
+        "P": {
+          "type": "forge:nbt",
+          "item": "minecraft:potion",
+          "nbt": "{\"Potion\": \"minecraft:long_night_vision\"}"
+        },
+        "E": {
+          "item": "apotheosis:sightshelf"
+        },
+        "X": {
+          "type": "forge:nbt",
+          "item": "silentgear:tyrian_steel_ingot"
+        }
+      },
+      "result": {
+        "item": "apotheosis:sightshelf_t2",
+        "count": 1
+      }
+    },
+    "workshop_treasure_shelf": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "enchantment"
+        }
+      ],
+      "pattern": [
+        "GSG",
+        "DED",
+        "XSX"
+      ],
+      "key": {
+        "G": {
+          "tag": "forge:storage_blocks/gold"
+        },
+        "S": {
+          "item": "apotheosis:deepshelf"
+        },
+        "D": {
+          "tag": "forge:gems/diamond"
+        },
+        "E": {
+          "tag": "forge:storage_blocks/emerald"
+        },
+        "X": {
+          "type": "forge:nbt",
+          "item": "silentgear:blaze_gold_ingot"
+        }
+      },
+      "result": {
+        "item": "apotheosis:treasure_shelf",
+        "count": 1
+      }
+    },
+    "workshop_library": {
+      "type": "minecraft:crafting_shaped",
+      "conditions": [
+        {
+          "type": "apotheosis:module",
+          "module": "enchantment"
+        }
+      ],
+      "pattern": [
+        "CSC",
+        "STS",
+        "ESE"
+      ],
+      "key": {
+        "C": {
+          "item": "minecraft:ender_chest"
+        },
+        "S": {
+          "tag": "apotheosis:infused_shelves"
+        },
+        "T": {
+          "item": "minecraft:enchanting_table"
+        },
+        "E": {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:component_electronic_adv"
+        }
+      },
+      "result": {
+        "item": "apotheosis:library",
+        "count": 1
+      }
+    }
+  },
+  "jeiInfo": {
+    "apotheosis:rectifier": [
+      "左右各放一只机械动力的电子管。仍需灌注海洋书架和两块蜜脾块。",
+      "做两只电子管共需两块磨制玫瑰石英和两张铁板。",
+      "原配方仍可用。替代工件请用无附加数据的成品。",
+      "/mozu shelves 可按主背包比较两种配方。"
+    ],
+    "apotheosis:rectifier_t2": [
+      "左右放钢机械零件，镶金黑石由四块减至两块。仍需海洋束缚校准书架。",
+      "做两个钢机械零件，用蓝图要四张钢板，直接合成要八张，两种做法都要两锭铜。",
+      "原配方仍可用。替代工件请用无附加数据的成品。",
+      "/mozu shelves 可按主背包比较两种配方。"
+    ],
+    "apotheosis:filtering_shelf": [
+      "底部两角用全新的列表过滤器代替海晶石砖。两件灌注海洋书架和三块海晶石砖台阶照旧。",
+      "两个列表过滤器共需四个铁粒和两块羊毛。已经设好筛选条件的请另存。",
+      "原配方仍可用。替代工件请用无附加数据的成品。",
+      "/mozu shelves 可按主背包比较两种配方。"
+    ],
+    "apotheosis:sightshelf": [
+      "底部两角用精密构件代替金块。保留两件灌注下界书架，左侧用普通夜视药水。",
+      "精密构件需要五轮装配，还有可能出副产物。缺构件时可按原方用四块金块。",
+      "原配方仍可用。替代工件请用无附加数据的成品。",
+      "/mozu shelves 可按主背包比较两种配方。"
+    ],
+    "apotheosis:sightshelf_t2": [
+      "底部两角用普通泰瑞恩钢锭代替绿宝石块。仍需视界下界书架、两锭下界合金和两瓶延长版夜视药水。",
+      "金属复合一次产出四锭泰瑞恩钢，做完这件还剩两锭，可留给以太胸甲。",
+      "原配方仍可用。替代工件请用无附加数据的成品。",
+      "/mozu shelves 可按主背包比较两种配方。"
+    ],
+    "apotheosis:treasure_shelf": [
+      "底部两角用普通烈焰金锭代替金块。保留两件已激活的深暗书架、两颗钻石和一块绿宝石块。",
+      "做两锭烈焰金共需两锭金。金属复合共用四份烈焰粉，直接合成共用八份。",
+      "原配方仍可用。替代工件请用无附加数据的成品。",
+      "/mozu shelves 可按主背包比较两种配方。"
+    ],
+    "apotheosis:library": [
+      "底部两角用高级电子元件代替末影箱。四格可混用灌注下界书架、灌注海洋书架与已激活的深暗书架。",
+      "按蓝图做两个元件需四只真空管，机械动力的电子管不能替用。真空管做两批会余两只。",
+      "原配方仍可用。替代工件请用无附加数据的成品。",
+      "/mozu shelves 可按主背包比较两种配方。"
+    ]
+  }
+}

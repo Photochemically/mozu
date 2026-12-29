@@ -106,6 +106,7 @@ public final class Exchange {
             .executes(c->home(c.getSource().getPlayerOrException()))
             .then(gear)
             .then(LimboTrial.commands())
+            .then(ShelfGuide.commands())
             .then(literal("forge").executes(c->ForgeGuide.show(c.getSource().getPlayerOrException())))
             .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
             .then(literal("service").executes(c->ServiceAnvil.preview(c.getSource().getPlayerOrException())))
@@ -210,7 +211,10 @@ public final class Exchange {
     }
 
     static MutableComponent action(String label,String command) {
-        return Component.literal(" ["+label+"]").withStyle(s->s.withColor(ChatFormatting.AQUA)
+        return action(Component.literal(label),command);
+    }
+    static MutableComponent action(Component label,String command) {
+        return Component.literal(" [").append(label).append("]").withStyle(s->s.withColor(ChatFormatting.AQUA)
             .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu "+command)));
     }
 
@@ -251,6 +255,7 @@ public final class Exchange {
         links.append(action("加工预估","yield")).append(action("装备","gear"));
         if(SilentParts.active())links.append(action("部件专长","gear parts"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
+        if(ShelfGuide.available(player))links.append(action("附魔备料","shelves"));
         if(ForgeGuide.available(player))links.append(action("以太备料","forge"));
         if(LimboField.shore())links.append(action("边狱","limbo"));
         player.sendSystemMessage(links);

@@ -145,6 +145,7 @@ test('new inventory milestones retain cumulative criteria, both language keys an
 });
 test('the optional routes extend only two named alternatives and keep the entire 0.16 data set',()=>{
   const prior=require('../../outputs/联动试用版-v0.16.0/文件清单.json').files;
+  const build=require('./asset-history.cjs').release(33);
   const paths=new Set(prior.map(row=>row.path));
   const extras=[tree+'arcana',tree+'mysticism','expedition_exchange/routes','expedition_exchange/tempering','expedition_exchange/outfits',
     'expedition_exchange/relics','expedition_exchange/manuals','expedition_exchange/suits','expedition_exchange/weaves','expedition_exchange/materials','expedition_exchange/limbo',

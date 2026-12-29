@@ -12,8 +12,7 @@ const moduleOf=id=>built.modules.find(m=>m.id===id);
 
 test('0.17 gameplay and art stay intact, both additions work independently',()=>{
   const prev=require('../../outputs/联动试用版-v0.17.0/文件清单.json').files;
-  const built=off('limbo_trial','relic_forging','master_materials','advanced_crafting','precision_finishing');
-  const old=off('limbo_trial','relic_forging','master_materials','advanced_crafting','precision_finishing','master_outfits','arcane_tempering','relic_workshop','master_books','armor_sets','gear_specialties');
+  const built=require('./asset-history.cjs').release(21),old=require('./asset-history.cjs').release(17);
   assert.deepEqual([...old.files.keys()].sort(),prev.map(f=>f.path).sort());
   for(const file of prev)if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
     for(const x of [old,built])

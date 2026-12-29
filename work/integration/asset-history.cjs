@@ -1,4 +1,16 @@
 'use strict';
+// Rebuild the exact historical switch set from current sources. Preserve the
+// original file, cost and hash assertions without a growing list of later modules.
+exports.release=(minor,overrides={})=>{
+  const {modules}=require('../../outputs/联动试用版-v0.'+minor+'.0/模块清单.json');
+  const flags=Object.fromEntries(modules.map(({id})=>[id,true]));
+  for(const [id,value] of Object.entries(overrides)){
+    if(!Object.hasOwn(flags,id))throw Error('Not in release '+minor+': '+id);
+    flags[id]=value;
+  }
+  return require('./build.cjs').assemble({...require('./config.json'),modules:flags});
+};
+
 // Only the four known pre-0.23 icons may transition to the reviewed replacements.
 const prior=require('../../outputs/联动试用版-v0.22.0/文件清单.json').files;
 const changed={

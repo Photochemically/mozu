@@ -12,7 +12,7 @@ const drift=(tail,change)=>({...src,read:key=>{
 }});
 
 test('three same-ID sawmill edits only, with a reversible switch and no new item or station',()=>{
-  const off=assemble({...config,modules:{...config.modules,industrial_returns:false}});
+  const built=require('./asset-history.cjs').release(33),off=require('./asset-history.cjs').release(33,{industrial_returns:false});
   const old=require('../../outputs/联动试用版-v0.13.0/文件清单.json').files;
   assert.equal(off.files.size,old.length+27);
   assert.equal(built.files.size,old.length+30);

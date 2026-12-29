@@ -1,6 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.33.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[校对者现场规则](work/integration/EXCHANGE.md#limbo-0330)按个人席位限制巨碑怪选人，格挡读取落笔时的真实防御状态，掩护和合注按整组采样结算。使用原有第 6 版配置，不新增存档字段。[本版](PROGRESS.md#limbo-0330)仅离线验证。隔离实例保留 0.32.0 [单人实测版](PROGRESS.md#limbo-field-0320)。
+当前开发版为 0.34.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[附魔工坊](work/integration/EXCHANGE.md#shelves-0340)让机械动力、沉浸工程和寂静装备的工件参与神化附魔设施制作。七条工业配方与原方并存，保留灌注和专用材料。服务端按已加载配方和玩家主背包核算单件、两步升级与两件合做的缺料。无新增货币、解锁条件或存档字段。[本版](PROGRESS.md#shelves-0340)已离线验证。
+
+[校对者现场规则](work/integration/EXCHANGE.md#limbo-0330)按个人席位限制巨碑怪选人，格挡读取落笔时的真实防御状态，掩护和合注按整组采样结算。使用原有第 6 版配置，不新增存档字段。[0.33.0](PROGRESS.md#limbo-0330)仅离线验证。隔离实例保留 0.32.0 [单人实测版](PROGRESS.md#limbo-field-0320)。
 
 [边狱环境与探索](work/integration/EXCHANGE.md#limbo-0320)沿用[个人演出](work/integration/EXCHANGE.md#limbo-0310)与[立体角色](work/integration/EXCHANGE.md#limbo-0300)。服务端依据原有分区和时钟同步可见的天气、潮界、遗址与已完成步骤，客户端绘制动态轮廓。临时投影按人限量与回收。[边狱命名手册](work/integration/LIMBO_NAMES.md)供玩家定名。
 

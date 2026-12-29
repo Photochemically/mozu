@@ -8,7 +8,7 @@ const read=p=>JSON.parse(built.files.get(p).content);
 test('both features are independently removable and retain existing data, textures and every prior route',()=>{
   const old=require('../../outputs/联动试用版-v0.23.0/文件清单.json').files;
   for(const relic_forging of [true,false])for(const limbo_trial of [true,false]){
-    const now=assemble({...config,modules:{...config.modules,relic_forging,limbo_trial}});
+    const now=require('./asset-history.cjs').release(24,{relic_forging,limbo_trial});
     const wanted=old.map(r=>r.path).concat(relic_forging?paths:[],limbo_trial?[limboPath]:[]);
     assert.deepEqual([...now.files.keys()].sort(),wanted.sort());
     for(const row of old)if(row.path.includes('/data/')||row.path.endsWith('.png'))

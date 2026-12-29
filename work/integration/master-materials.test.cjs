@@ -10,7 +10,7 @@ const paths=Object.keys(changes).map(id=>'kubejs/'+pathFor(id));
 test('two independent switches, four same-ID replacements, one stock file, no changes to older recipes',()=>{
   const previous=require('../../outputs/联动试用版-v0.22.0/文件清单.json').files;
   for(const master_materials of [false,true])for(const advanced_crafting of [false,true]){
-    const now=assemble({...config,modules:{...config.modules,limbo_trial:false,relic_forging:false,master_materials,advanced_crafting}});
+    const now=require('./asset-history.cjs').release(23,{master_materials,advanced_crafting});
     const wanted=previous.map(r=>r.path).concat(master_materials?[materialFile]:[],advanced_crafting?paths:[]);
     assert.deepEqual([...now.files.keys()].sort(),wanted.sort());
     for(const row of previous)if(row.path.includes('/data/')||row.path.endsWith('.png'))
