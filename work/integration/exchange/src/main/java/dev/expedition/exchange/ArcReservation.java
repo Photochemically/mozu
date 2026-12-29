@@ -15,7 +15,10 @@ public final class ArcReservation {
             ProcessContext.ProcessContextInMachine<ArcFurnaceRecipe> context, IMultiblockLevel level) {
         var recipe = job.getRecipe(level.getRawLevel());
         if (recipe == null) return false;
-        // Preserve custom recipes and empty-additive recycling, which have separate rules.
+        if(recipe.getClass()==blusunrize.immersiveengineering.common.crafting.ArcRecyclingRecipe.class &&
+                context instanceof blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic.State state)
+            return ArcReceipt.payable(job,state,(blusunrize.immersiveengineering.common.crafting.ArcRecyclingRecipe)recipe);
+        // Preserve custom recipes and ordinary recipes without additives.
         if (recipe.getClass() != ArcFurnaceRecipe.class || recipe.additives.length == 0) return true;
         int[] slots = job.getInputSlots(), reserved = job.getInputAmounts();
         if (!ArcDebit.layout(slots, reserved, recipe.input.getCount())) return false;

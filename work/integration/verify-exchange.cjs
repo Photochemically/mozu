@@ -89,7 +89,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','DieselStateMixin','DieselPowerMixin','PlantWorkMixin','PlantFluidMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','MonolithTrialMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','DieselStateMixin','DieselPowerMixin','PlantWorkMixin','PlantFluidMixin','ProcessFlowMixin','ProcessStepsMixin','OutletFlowMixin','WireFlowMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','MonolithTrialMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -262,7 +262,7 @@ function inspect(config=cfg) {
   assert.deepEqual(JSON.parse(text('machine-costs.json')),require('./exchange/src/main/resources/machine-costs.json'));
   for(const file of ['plant-costs.json','plant-parts.json'])
     assert.deepEqual(JSON.parse(text(file)),require('./exchange/src/main/resources/'+file));
-  contains('PlantDesk',['plants','move','diesel','steel','arc','mine','PlantLive','canStrip']);
+  contains('PlantDesk',['plants','move','diesel','steel','arc','mine','PlantLive','canStrip','flow','recycle','ArcOrders']);
   contains('PlantLive',['getByUniqueName','getStructure','findRecipe','dieselGen_output','excavator_consumption','getBurnTime']);
   contains('PlantWheel',['CRUSHING','getRollableResults','getChance']);
   contains('LimboImages',['displayScale']);
@@ -314,7 +314,16 @@ function inspect(config=cfg) {
   contains('mixin/PlantWorkMixin',['doProcessTick','processFinish','draw','finish']);
   contains('mixin/PlantFluidMixin',['outputFluid','fill','processFinish','drain']);
   contains('PlantMeter',['getSafeBE','getState','extractEnergy','fill','start','watch','clear']);
-  contains('mixin/ArcWearMixin',['tickServer','onEarlyReturn','pushArc']);
+  contains('mixin/ProcessFlowMixin',['canProcess','fits','item','fluid','power']);
+  contains('mixin/ProcessStepsMixin',['tickServer','work']);
+  contains('mixin/OutletFlowMixin',['multiblockFluidOutput','startPush','push','afterPush']);
+  contains('mixin/WireFlowMixin',['transferPower','transfer']);
+  contains('ArcOrders',['ArcRecyclingRecipe','generateActualOutput','ArcSchedule','protectedInput']);
+  contains('FlowPlan',['GridPath','allowed','window','generate','feed']);
+  contains('GridPath',['send','capacity','loss','segments']);
+  contains('ArcReceipt',['generateActualOutput','ArcSpace','getOutputSlots','matches']);
+  contains('FlowHooks',['getRequestedEnergy','getAvailableEnergy','insertEnergy','extractEnergy','doProcessTick']);
+  contains('mixin/ArcWearMixin',['tickServer','onEarlyReturn','pushArc','queued','enqueueProcesses']);
   contains('mixin/MixerOutletMixin',['tickServer','pushMixer']);
   contains('mixin/LinePortsMixin',['getCapability','getMasterHelper','wrap']);
   contains('LinePorts$Lease',['getSafeBE','m_18695_','m_58901_','m_6596_']);

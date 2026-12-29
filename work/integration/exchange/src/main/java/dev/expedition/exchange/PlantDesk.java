@@ -64,10 +64,44 @@ final class PlantDesk {
         root.then(literal("refill").then(argument("count",IntegerArgumentType.integer(1,64))
             .then(argument("oilMb",IntegerArgumentType.integer(0,16000))
             .then(argument("alcoholMb",IntegerArgumentType.integer(0,16000)).then(stock)))));
+        var flow=literal("flow").executes(c->flow(c,2,1024,16,10,"hemp","sugar_cane"));
+        var lanes=argument("lanes",IntegerArgumentType.integer(1,8)).executes(c->
+            flow(c,num(c,"lanes"),1024,16,10,"hemp","sugar_cane"));
+        var demand=argument("load",IntegerArgumentType.integer(0,100000)).executes(c->
+            flow(c,num(c,"lanes"),num(c,"load"),16,10,"hemp","sugar_cane"));
+        var length=argument("length",IntegerArgumentType.integer(1,256)).executes(c->
+            flow(c,num(c,"lanes"),num(c,"load"),num(c,"length"),10,"hemp","sugar_cane"));
+        var closed=argument("closed",IntegerArgumentType.integer(0,120)).executes(c->
+            flow(c,num(c,"lanes"),num(c,"load"),num(c,"length"),num(c,"closed"),"hemp","sugar_cane"));
+        closed.then(argument("oil",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(OILS,b))
+            .then(argument("sugar",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(SUGARS,b))
+            .executes(c->flow(c,num(c,"lanes"),num(c,"load"),num(c,"length"),num(c,"closed"),word(c,"oil"),word(c,"sugar")))));
+        root.then(flow.then(lanes.then(demand.then(length.then(closed)))));
+        root.then(literal("recycle").executes(c->recycle(c,12,4096))
+            .then(argument("lanes",IntegerArgumentType.integer(1,12)).executes(c->recycle(c,num(c,"lanes"),4096))
+            .then(argument("limit",IntegerArgumentType.integer(1,100000)).executes(c->recycle(c,num(c,"lanes"),num(c,"limit"))))));
         if(ModList.get().isLoaded("immersiveengineering"))PlantMeter.commands(root);
         return root.then(run);
     }
     private static int num(CommandContext<CommandSourceStack> c,String key){return IntegerArgumentType.getInteger(c,key);}
+    private static int recycle(CommandContext<CommandSourceStack> c,int lanes,int budget)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p=c.getSource().getPlayerOrException();
+        try{
+            if(!ready(p,"arcfurnace"))return unsupported(p);
+            return ArcOrders.quote(p,lanes,budget);
+        }catch(LinkageError|RuntimeException changed){return unsupported(p);}
+    }
+    private static int flow(CommandContext<CommandSourceStack> c,int lanes,int load,int length,int closed,String oil,String crop)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p=c.getSource().getPlayerOrException();
+        if(!OILS.contains(oil) || !SUGARS.contains(crop))return Exchange.fail(p,"请按补全选择原料。");
+        try{
+            if(!ready(p,"fuel"))return unsupported(p);
+            PlantLive.flow(p,lanes,load,length,closed,oil,crop);
+            return 1;
+        }catch(LinkageError|RuntimeException changed){return unsupported(p);}
+    }
     private static int refill(CommandContext<CommandSourceStack> c,String oil,String crop)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         var p=c.getSource().getPlayerOrException();
@@ -107,6 +141,9 @@ final class PlantDesk {
         p.sendSystemMessage(line);
     }
     private static void operations(ServerPlayer p){
+        if(ModList.get().isLoaded("immersiveengineering"))
+            p.sendSystemMessage(Component.literal("瓶颈排查").append(action("快捷栏回收","plants recycle"))
+                .append(action("产线与输电","plants flow")).append(action("长时间堵管","plants flow 8 2048 32 90")));
         p.sendSystemMessage(Component.literal("生产消耗").append(action("一桶生物柴油","plants run diesel"))
             .append(action("高炉 32 板","plants run steel")).append(action("电弧 32 板","plants run arc")).append(action("挖矿一分钟","plants run mine"))
             .append(action("主手原料","yield")));

@@ -3,6 +3,10 @@ package dev.expedition.exchange;
 import blusunrize.immersiveengineering.api.energy.AveragingEnergyStorage;
 import blusunrize.immersiveengineering.api.multiblocks.blocks.logic.IMultiblockBE;
 import blusunrize.immersiveengineering.api.utils.SafeChunkUtils;
+import blusunrize.immersiveengineering.api.wires.GlobalWireNetwork;
+import blusunrize.immersiveengineering.api.wires.LocalWireNetwork;
+import blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler;
+import blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.process.ProcessContext;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.logic.*;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic;
@@ -29,6 +33,9 @@ public final class PlantMeter {
     private static final PlantSample.Index index=new PlantSample.Index();
     private static volatile Thread measuring;
 
+    static List<PlantSample> observers(Object state){
+        return measuring==Thread.currentThread()?index.lookup(state):List.of();
+    }
     static void starved(Object state){
         if(measuring==Thread.currentThread())for(var m:index.lookup(state))m.dry++;
     }
@@ -72,6 +79,7 @@ public final class PlantMeter {
     }
     private record Start(int volume,int fe,int paid){}
     private static String name(Object s){
+        if(s instanceof EnergyTransferHandler)return "本地电网";
         if(s instanceof SqueezerLogic.State)return "榨油机";
         if(s instanceof FermenterLogic.State)return "发酵机";
         if(s instanceof RefineryLogic.State)return "精炼厂";
@@ -88,11 +96,20 @@ public final class PlantMeter {
         if(s instanceof DieselGeneratorLogic.State a)return a.tank.getFluidAmount();
         return -1;
     }
-    private record Point(BlockEntity part,Object state,PlantSample sample){
+    private static IFluidTank outlet(Object s){
+        if(s instanceof SqueezerLogic.State a)return a.getTank();
+        if(s instanceof FermenterLogic.State a)return a.getTank();
+        if(s instanceof RefineryLogic.State a)return a.getInternalTanks()[2];
+        return null;
+    }
+    private record Point(BlockEntity part,Object state,PlantSample sample,IFluidTank outlet,LocalWireNetwork network,int version){
         boolean valid(ServerPlayer p){
             return part.getLevel()==p.level() && !part.isRemoved() && part.getBlockPos().closerToCenterThan(p.position(),96)
                 && SafeChunkUtils.getSafeBE(p.level(),part.getBlockPos())==part
-                && ((IMultiblockBE<?>)part).getHelper().getState()==state;
+                && (network==null?
+                    ((IMultiblockBE<?>)part).getHelper().getState()==state && outlet==PlantMeter.outlet(state):
+                    network.isValid() && network.getVersion()==version && network.getConnector(part.getBlockPos())==part
+                    && network.getHandler(EnergyTransferHandler.ID,EnergyTransferHandler.class)==state);
         }
     }
     private static final class Window {
@@ -100,7 +117,12 @@ public final class PlantMeter {
         final Map<Point,Start> initial=new IdentityHashMap<>();
         int limit,elapsed,waiting;
         long startTime;
-        void detach(){for(var a:points)index.remove(a.state,a.sample);}
+        void detach(){
+            for(var a:points){
+                index.remove(a.state,a.sample);
+                if(a.outlet!=null)index.remove(a.outlet,a.sample);
+            }
+        }
         boolean step(ServerPlayer p){
             for(var a:points)if(!a.valid(p))return false;
             if(limit==0)return ++waiting<=2400;
@@ -109,6 +131,7 @@ public final class PlantMeter {
                 for(var a:points){
                     initial.put(a,new Start(output(a.state),stored(a.state),paid(a.state)));
                     index.add(a.state,a.sample);
+                    if(a.outlet!=null)index.add(a.outlet,a.sample);
                 }
                 startTime=System.nanoTime();
                 measuring=Thread.currentThread();
@@ -125,7 +148,15 @@ public final class PlantMeter {
                 nanos/1e9,PlantSample.rate(elapsed,nanos)));
             for(var a:points){
                 var m=a.sample;
-                String label=name(a.state)+" @"+a.part.getBlockPos().toShortString()+" · 有功 "+m.busy+" 刻";
+                var f=m.flow;
+                String id=name(a.state)+" @"+a.part.getBlockPos().toShortString();
+                if(a.network!=null){
+                    say(p,id+(f.reliable()?" · 源端扣 "+f.wireTaken+"，末端实收 "+f.wireReceived+
+                        "，传输及取整损失 "+f.loss()+"，末端拒收 "+f.rejected()+" FE。":
+                        " · 非标准接头、源端短扣或流量不一致，无法可靠拆分线损。"));
+                    continue;
+                }
+                String label=id+" · 有功 "+m.busy+" 刻";
                 label+="，最长空闲 "+m.longestGap+" 刻，恢复 "+m.restarts+" 次";
                 var start=initial.get(a);
                 int before=start.volume;
@@ -143,11 +174,38 @@ public final class PlantMeter {
                         String.format(Locale.ROOT,"%.2f",PlantSample.rate(m.batches,nanos))+" 批/秒），耗 "+m.used+" FE，机内存电变化 "+change+" FE"+inputs
                         +(before<0?"":"，入罐 "+m.filledMb+" mB（"+String.format(Locale.ROOT,"%.2f",PlantSample.rate(m.filledMb,nanos))+" mB/秒）")+tank);
                 }
+                if(a.state instanceof ProcessContext<?>){
+                    say(p,"工序推进 "+f.jobs+" 次，共 "+f.advanced+" 步，单刻最多 "+f.peak+" 道工序，重叠 "+f.parallelTicks+
+                        " 刻，加速 "+f.accelerated+" 次。缺电 / 物品满 / 液体满 "+f.starvedTicks+" / "+f.itemTicks+" / "+f.tankTicks+" 刻。");
+                    if(a.outlet!=null){
+                        long other=f.otherFluid(before,m.filledMb,output(a.state));
+                        say(p,"装入容器 "+f.bottled+" mB，管口累计尝试 "+f.offered+"，回执 "+f.accepted+"，源罐实扣 "+f.removed+
+                            " mB。无接口 "+f.noOutlet+"，全拒 "+f.refused+"，部分接收 "+f.partial+
+                            " 次，最长连续受阻 "+f.peakBlock+" 次，恢复 "+f.pipeRecoveries+" 次。");
+                        if(f.invalid!=0 || f.outletMismatch!=0 || other!=0)
+                            say(p,"异常回执 "+f.invalid+" 次，管口扣量不符 "+f.outletMismatch+" 次，口外净取 "+other+
+                                " mB。另查主动抽取、外部注液与容器，差额不直接算损耗。");
+                    }
+                    if(f.noYieldTicks>0)say(p,"有 "+f.noYieldTicks+" 刻因回收无产物或空炉六槽也放不下而未排入，原料保留。");
+                    if(f.mainSent+f.slagSent+f.itemRejected>0)
+                        say(p,"全炉主动送出成品 "+f.mainSent+"，矿渣 "+f.slagSent+" 件，未送出 "+f.itemRejected+" 次。含原库存，外部抽取另计。");
+                    if(f.recycled>0 || f.changedInput>0){
+                        say(p,"动态回收 "+f.recycled+" 批，实扣 "+f.input+" 件，收支不符 "+f.discrepancies+
+                            " 批。全炉原料或产出失效取消 "+f.changedInput+" 批。");
+                        var text=Component.literal("实入炉内输出槽");
+                        f.recovered.forEach((key,count)->{
+                            var keyId=net.minecraft.resources.ResourceLocation.tryParse(key);
+                            var item=keyId==null?null:net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(keyId);
+                            text.append(" ").append(item==null?Component.literal(key):item.getDescription()).append(" ×"+count);
+                        });
+                        if(!f.recovered.isEmpty())p.sendSystemMessage(text);
+                    }
+                }
                 consumed+=m.used;
                 delivered+=m.sent;
             }
-            say(p,"所选机组送出 "+delivered+"，工序耗电 "+consumed+"，机内存电变化 "+delta+
-                "，扣除两项后差额 "+(delivered-consumed-delta)+" FE。外网、蓄电器和线损另核，罐量含管道进出。");
+            if(points.stream().anyMatch(a->a.network==null))say(p,"所选机组送出 "+delivered+"，工序耗电 "+consumed+"，机内存电变化 "+delta+
+                "，扣除两项后差额 "+(delivered-consumed-delta)+" FE。电网含其他支路，不自动冲抵。另核外网和蓄电器。");
         }
     }
     static void tick(MinecraftServer server){
@@ -178,13 +236,21 @@ public final class PlantMeter {
             return Exchange.fail(p,"请对准五格内已组装的设备。");
         var part=SafeChunkUtils.getSafeBE(p.level(),b.getBlockPos());
         Object state;
-        try{state=part instanceof IMultiblockBE<?> member?member.getHelper().getState():null;}
+        LocalWireNetwork network=null;
+        try{
+            if(part instanceof EnergyConnectorBlockEntity){
+                network=GlobalWireNetwork.getNetwork(p.level()).getNullableLocalNet(part.getBlockPos());
+                if(network==null || !network.isValid() || network.getConnector(part.getBlockPos())!=part)
+                    return Exchange.fail(p,"请选已接入导线的电网接头。");
+                state=network.getHandler(EnergyTransferHandler.ID,EnergyTransferHandler.class);
+            }else state=part instanceof IMultiblockBE<?> member?member.getHelper().getState():null;
+        }
         catch(RuntimeException stale){return Exchange.fail(p,"机组尚未加载，请稍后重试。");}
-        if(name(state)==null)return Exchange.fail(p,"可选榨油、发酵、精炼、柴油发电、冲压、电弧炉或粉碎机。");
+        if(name(state)==null)return Exchange.fail(p,"可选榨油、发酵、精炼、柴油发电、冲压、电弧炉、粉碎机或已接线的接头。");
         var w=windows.computeIfAbsent(p.getUUID(),id->new Window());
         if(w.limit!=0 || w.points.size()>=8)return Exchange.fail(p,"正在计量或已选满八台。可先清除选点。");
-        for(var a:w.points)if(a.state==state)return Exchange.fail(p,"这台设备已选。");
-        w.points.add(new Point(part,state,new PlantSample()));
+        for(var a:w.points)if(a.state==state)return Exchange.fail(p,"这台设备或该电网已选。");
+        w.points.add(new Point(part,state,new PlantSample(),outlet(state),network,network==null?0:network.getVersion()));
         w.waiting=0;
         p.sendSystemMessage(Component.literal("已选 "+name(state)+"，共 "+w.points.size()+" 台。两分钟内可继续选点。")
             .append(action("继续选","plants watch")).append(action("测 30 秒","plants start")).append(action("清除","plants clear")));

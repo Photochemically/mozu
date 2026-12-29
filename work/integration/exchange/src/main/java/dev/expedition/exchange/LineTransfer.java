@@ -39,7 +39,7 @@ public final class LineTransfer {
                                  MultiblockFace face, int slot, int limit) {
         var stack = state.inventory.getStackInSlot(slot);
         if (stack.isEmpty()) return;
-        LineFlow.deliver(state, stack.getCount(), limit, offer -> {
+        int moved=LineFlow.deliver(state, stack.getCount(), limit, offer -> {
             var output = destination(context.getLevel(), state, face, ForgeCapabilities.ITEM_HANDLER);
             if (output == null) return 0;
             var left = ItemHandlerHelper.insertItem(output, stack.copyWithCount(offer), false);
@@ -48,6 +48,7 @@ public final class LineTransfer {
             stack.shrink(count);
             context.markMasterDirty();
         });
+        for(var meter:PlantMeter.observers(state))meter.flow.dispatch(slot==22,moved);
     }
 
     // A mixing job converts the tank incrementally. Zero FE and redstone pauses do not

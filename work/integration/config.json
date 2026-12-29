@@ -1,5 +1,5 @@
 {
-  "version": "0.41.0",
+  "version": "0.42.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -72,6 +72,7 @@
     "wire_workshop": true,
     "machine_workshop": true,
     "plant_workshop": true,
-    "plant_meter": true
+    "plant_meter": true,
+    "plant_flow": true
   }
 }

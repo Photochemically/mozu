@@ -61,6 +61,18 @@ public final class ExchangeWeave extends P2Weave {
                         throw new AssertionError("Recheck native mixer power persistence");
         Target[] targets={
             new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceProcess","processFinish","settleInputs",1,"payable"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic","enqueueProcesses","arcQueue",1,"queued"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceProcess","processFinish","arcComplete",1,"afterArc"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcess","canProcess","itemWait",1,"item"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcess","canProcess","tankWait",1,"fluid"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcess","canProcess","energyWait",1,"power"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcess","canProcess","batchSpace",1,"fits"),
+            new Target("blusunrize.immersiveengineering.common.blocks.multiblocks.process.MultiblockProcessor","tickServer","jobSteps",1,"work"),
+            new Target("blusunrize.immersiveengineering.api.fluid.FluidUtils","multiblockFluidOutput","startOutlet",1,"startPush"),
+            new Target("blusunrize.immersiveengineering.api.fluid.FluidUtils","multiblockFluidOutput","outlet",1,"push"),
+            new Target("blusunrize.immersiveengineering.api.fluid.FluidUtils","multiblockFluidOutput","connection",2,"afterPush"),
+            new Target("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","wireIn",1,"transfer"),
+            new Target("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","wireOut",2,"transfer"),
             new Target(sg+"util.GearHelper","onBlockDestroyed","workWear",1,"wear"),
             new Target(mixer,"writeSaveNBT","savePower",1,"write"),
             new Target(mixer,"readSaveNBT","loadPower",1,"read"),
@@ -151,6 +163,23 @@ public final class ExchangeWeave extends P2Weave {
         String be="net.minecraft.world.level.block.entity.BlockEntity";
         sequence(be,"setRemoved","invalidateCaps");
         sequence(be,"onChunkUnloaded","invalidateCaps");
+        var process=getClassNode(root+"process.MultiblockProcess");
+        var exits=new java.util.ArrayList<String>();
+        for(var m:process.methods)if(m.name.equals("canProcess")){
+            String call="";
+            for(var op:m.instructions){
+                if(op instanceof MethodInsnNode c)call=c.name;
+                if(op.getOpcode()==org.objectweb.asm.Opcodes.IRETURN)exits.add(call);
+            }
+        }
+        if(!exits.equals(java.util.List.of("getLevelData","canOutputItem","canOutputFluid","additionalCanProcessCheck",
+                "additionalCanProcessCheck")))throw new AssertionError("IE process exit order "+exits);
+        sequence(root+"process.MultiblockProcess","canProcess","extractEnergy","canOutputItem","canOutputFluid","additionalCanProcessCheck");
+        sequence(root+"logic.arcfurnace.ArcFurnaceProcess","getRecipeItemOutputs","getInventory","getStackInSlot","generateActualOutput");
+        sequence(root+"logic.arcfurnace.ArcFurnaceLogic","enqueueProcesses","findRecipe","addProcessToQueue","getConsumedAdditives","setInputAmounts");
+        sequence("blusunrize.immersiveengineering.api.fluid.FluidUtils","multiblockFluidOutput","fillFluidContainer","getNullable","fill","drain");
+        sequence("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","getAvailableEnergy","getRequestedEnergy","getBasicLoss","ceilIfClose","insertEnergy","extractEnergy","extractEnergy");
+        sequence("blusunrize.immersiveengineering.common.wires.IEWireTypes$EnergyWire","getBasicLossRate","getLossRatio","getLength","getMaxLength");
         sequence(root+"logic.DieselGeneratorLogic","tickServer","isEnabled","isEmpty","apply","distributeFlux","getBurnTime","getFluidAmount","drain");
         sequence(root+"process.MultiblockProcessor","tickServer","canProcess","doProcessTick");
         sequence(root+"process.MultiblockProcess","doProcessTick","extractEnergy","extractEnergy","processFinish");
@@ -175,7 +204,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/","net/silentchaos512/gear/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","PlantLive","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","FlowHooks","ArcReceipt","ArcOrders","PlantLive","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);

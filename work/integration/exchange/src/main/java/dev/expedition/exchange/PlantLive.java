@@ -4,6 +4,8 @@ import blusunrize.immersiveengineering.api.crafting.*;
 import blusunrize.immersiveengineering.api.energy.GeneratorFuel;
 import blusunrize.immersiveengineering.api.multiblocks.MultiblockHandler;
 import blusunrize.immersiveengineering.common.config.IEServerConfig;
+import blusunrize.immersiveengineering.common.wires.IEWireTypes.IEWireType;
+import blusunrize.immersiveengineering.api.fluid.IFluidPipe;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -177,6 +179,49 @@ final class PlantLive {
     private static void row(ServerPlayer p,String label,PowerCycle r){
         p.sendSystemMessage(Component.literal(label+" · 产油 "+16*r.batches+"，耗油 "+r.burned+" mB，外供 "+r.delivered+
             "，缺口 "+r.unmet+"，弃电 "+r.spill+" FE，工序缺电 "+r.shortage+" 刻。"));
+    }
+    private static GridPath wire(int length,IEWireType type){
+        var config=IEServerConfig.WIRES.energyWireConfigs.get(type);
+        return new GridPath(length,config.maxLength.get(),config.transferRate.get(),config.connectorRate.get(),config.lossRatio.get());
+    }
+    static void flow(ServerPlayer p,int lanes,int load,int length,int closed,String oil,String crop){
+        var inputs=ingredients(p,oil,crop);
+        var line=inputs.line();
+        int normal=IFluidPipe.getTransferableAmount(false),fast=IFluidPipe.getTransferableAmount(true);
+        var lv=wire(length,IEWireType.COPPER);
+        var mv=wire(length,IEWireType.ELECTRUM);
+        var hv=wire(length,IEWireType.STEEL);
+        var single=FlowPlan.window(line,1,normal,mv,load,0);
+        var open=FlowPlan.window(line,lanes,normal,mv,load,0);
+        var sample=FlowPlan.window(line,lanes,normal,mv,load,closed);
+        var pressure=FlowPlan.window(line,lanes,fast,mv,load,closed);
+        p.sendSystemMessage(Component.literal("三分钟试算 · 压榨和发酵各 "+lanes+" 槽，单路精炼。启动 "+open.initial+" FE，留 "+
+            line.startCost()+" FE 保产。起机后外载 "+load+" FE/刻，线路总长 "+length+" 格。"));
+        if(open.first!=0 && open.initial>FlowPlan.INITIAL)
+            p.sendSystemMessage(Component.literal("这组原料的首份燃料需要额外备电 "+(open.initial-FlowPlan.INITIAL)+" FE，已计入启动电量。"));
+        if(open.first==0){
+            p.sendSystemMessage(Component.literal("未起机。首份燃料需 "+line.startCost()+" FE，试算储电上限 "+FlowPlan.BATTERY+" FE，请核对配方和时长。"));
+            return;
+        }
+        p.sendSystemMessage(Component.literal("中压常通，单槽产 "+single.batches*16+"，选定槽数产 "+open.batches*16+
+            " mB。第 30 秒后关闭柴油出口 "+closed+" 秒，常压产 "+sample.batches*16+"，加压产 "+pressure.batches*16+" mB。"));
+        p.sendSystemMessage(Component.literal("中压常压管 · 压榨、发酵峰值 "+sample.oil.peak+"、"+sample.alcohol.peak+
+            " 槽。柴油滞留 "+sample.blocked+" 刻，满罐阻断精炼 "+sample.waiting+" 刻，工序缺电 "+sample.unpowered+" 刻。"));
+        p.sendSystemMessage(Component.literal("工序用 "+sample.draw+" FE，耗油 "+sample.burned+" mB。余植物油、乙醇、柴油各 "+
+            (sample.oil.in+sample.oil.out)+" / "+(sample.alcohol.in+sample.alcohol.out)+" / "+(sample.diesel+sample.fuel)+" mB。"));
+        transport(p,"低压",FlowPlan.window(line,lanes,normal,lv,load,closed));
+        transport(p,"中压",sample);
+        transport(p,"高压",FlowPlan.window(line,lanes,normal,hv,load,closed));
+        int seeds=sample.oil.items+sample.oil.pending(),sugar=sample.alcohol.items+sample.alcohol.pending();
+        if(seeds>0 && sugar>0)supply(p,Map.of(inputs.grain,seeds,inputs.fruit,sugar));
+        if(crop.equals("honey_bottle"))
+            p.sendSystemMessage(Component.literal("中压常压管已返玻璃瓶 ×"+sample.alcohol.items+"，请及时取走，另备催化槽硝石粉。"));
+        p.sendSystemMessage(Component.literal("按中压常压管备料，含在制品。各管独立，单线单接头对，厂内无损。未计泵费、排队和加速。")
+            .append(Exchange.action("测设备或接头","plants watch")));
+    }
+    private static void transport(ServerPlayer p,String label,FlowPlan r){
+        p.sendSystemMessage(Component.literal(label+"至少 "+r.path.segments()+" 段，限 "+r.path.capacity()+" FE/刻 · 送达 "+
+            r.delivered+"，线损 "+r.lost+"，缺口 "+r.unmet+" FE。线路限供 "+r.limited+" 刻。"));
     }
     static void steel(ServerPlayer p,int plates){
         var level=p.level();

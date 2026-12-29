@@ -1,0 +1,39 @@
+{
+  "id": "plant_flow",
+  "title": "电弧回收与产线瓶颈",
+  "requires": [
+    "immersiveengineering",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "recipes": {},
+  "tooltips": {
+    "immersiveengineering:fluid_pipe": [
+      "选中上游机器计量，区分出口拒收与罐满停工。"
+    ],
+    "immersiveengineering:connector_mv": [
+      "对准接头用 /mozu plants watch，可测整个本地电网。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:fluid_pipe": [
+      "上游机组用 /mozu plants watch 选中，再用 /mozu plants start。",
+      "先装瓶，余液才走出口。累计尝试可能包含多次重送，按实收量核对。",
+      "关闭下游后再疏通，检查拒收、部分接收、恢复和罐满等待。无接收端时先核对管口与区块。"
+    ],
+    "immersiveengineering:connector_mv": [
+      "/mozu plants flow 2 1024 16 10 比较各两槽、外载 1024 FE/刻、16 格线路和中途关阀 10 秒的产量。",
+      "末尾可加 hemp sugar_cane 等原料。",
+      "接头也有限流。试算按同种线材和一对接头，实际分支与蓄电请另测。"
+    ],
+    "immersiveengineering:capacitor_hv": [
+      "试算预留首份燃料的启动电量，余电才外送。用 /mozu plants flow 8 2048 32 90 比较堵管与缺电，泵费另计。",
+      "在本地电网任选一处接头计量。先核对源端实扣和线路送出，再看终端实收。未识别的接头不报确定损耗。"
+    ],
+    "immersiveengineering:current_transformer": [
+      "电弧炉用 /mozu plants recycle 4 2048 估算快捷栏各格的动态回收，按四个输入槽、总供电 2048 FE/刻分投。",
+      "余数留原格，受保护装备不计。",
+      "试算从空炉开始，满槽时整批取出。实测请选电弧炉计量，可核对主料实扣、产物新增、并行和等待。"
+    ]
+  }
+}
