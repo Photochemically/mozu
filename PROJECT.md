@@ -1,6 +1,6 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.42.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[0.42.0 电弧回收与产线瓶颈](work/integration/EXCHANGE.md#flow-0420)沿用厂房入口。原生动态回收在排单、整批放料和完工扣料时核对条件。计量按玩家临时绑定机组、出口罐和本地电网，窗口结束即释放，不写存档。可选模块 `plant_flow` 和 `plant_meter` 提供 JEI 与物品提示。组件负责回收保护、计量、试算和原有柴油扣费。[本版](PROGRESS.md#flow-0420)通过离线验证。
+当前开发版为 0.42.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[0.42.0 电弧回收与产线瓶颈](work/integration/EXCHANGE.md#flow-0420)沿用厂房入口。原生动态回收在排单、整批放料和完工扣料时核对条件。计量按玩家临时绑定机组、出口罐和本地电网，窗口结束即释放，不写存档。可选模块 `plant_flow` 和 `plant_meter` 提供 JEI 与物品提示。组件负责回收保护、计量、试算和原有柴油扣费。[本版](PROGRESS.md#flow-0420)完成离线验证。[工坊副本](PROGRESS.md#flow-field-0420)已核对原生动态回收、八槽并行、堵管恢复、两条低压铜线及重载。接头既能输出又能接收，现场读数包含供电侧接头自身收到的电量。
 
 [0.39.0 整机工坊与同行簿](work/integration/EXCHANGE.md#machines-0390)在现有工坊备料与成交成本上扩展动力、输送和配电设备。组件逐项核实原生配方、合批与可复用零件，`machine_workshop` 管理拆件和粉碎。边狱图鉴与残章使用新显示名，沿用既有存档与奖励键。[0.39.0](PROGRESS.md#machines-0390)通过离线验证。
 
@@ -14,7 +14,7 @@
 
 [附魔工坊](work/integration/EXCHANGE.md#shelves-0340)让机械动力、沉浸工程和寂静装备的工件参与神化附魔设施制作。七条工业配方与原方并存，保留灌注和专用材料。服务端按已加载配方和玩家主背包核算单件、两步升级与两件合做的缺料。无新增货币、解锁条件或存档字段。[0.34.0](PROGRESS.md#shelves-0340)已离线验证。
 
-[校对者现场规则](work/integration/EXCHANGE.md#limbo-0330)按个人席位限制巨碑怪选人，格挡读取落笔时的真实防御状态，掩护和合注按整组采样结算。使用原有第 6 版配置，不新增存档字段。[0.33.0](PROGRESS.md#limbo-0330)仅离线验证。隔离实例保留 0.32.0 [单人实测版](PROGRESS.md#limbo-field-0320)。
+[校对者现场规则](work/integration/EXCHANGE.md#limbo-0330)按个人席位限制巨碑怪选人，格挡读取落笔时的真实防御状态，掩护和合注按整组采样结算。使用原有第 6 版配置，不新增存档字段。[0.33.0](PROGRESS.md#limbo-0330)仅离线验证。[边狱单人实测](PROGRESS.md#limbo-field-0320)基于 0.32.0，工坊升级后未复测边狱。
 
 [边狱环境与探索](work/integration/EXCHANGE.md#limbo-0320)沿用[个人演出](work/integration/EXCHANGE.md#limbo-0310)与[立体角色](work/integration/EXCHANGE.md#limbo-0300)。服务端依据原有分区和时钟同步可见的天气、潮界、遗址与已完成步骤，客户端绘制动态轮廓。临时投影按人限量与回收。[边狱命名手册](work/integration/LIMBO_NAMES.md)保留原编号、新旧名称和机制说明。
 
@@ -44,7 +44,7 @@
 
 [工业物流](work/integration/LINE_LOGISTICS.md)在沉浸工程电弧炉和搅拌机的原生出料点复核当前接收端，按物理部件管理外部接口寿命。保留[副产与循环供料](work/integration/BYPRODUCTS.md)的工艺、价格及[产线与工具寿命](work/integration/LINE_COST.md)的扣料、磨损、余电与查询规则。未引入新货币、区块强加载或待发货存档。数据和组件需同版使用。
 
-L13 暂时冻结新增功能，保留低频合测、多人和发布验收。隔离实例保留 0.29.0 联动与交易组件，保留已有汉化和 v4 桥接。[工坊单人实测](PROGRESS.md#workshop-field-0260)已核对指定交易、铁砧、重铸拆解和同会话续产。[边狱与工坊续测](PROGRESS.md#limbo-field-0260)已覆盖三异、追猎与维修、初读和逆读、重载以及完工库存。0.27～0.29 的单人范围见[合测记录](PROGRESS.md#limbo-field-0290)，真实双人陪读与掩护待验。0.15.0 [单人产线实测](PROGRESS.md#line-field-0150)已核对断电重载和完工存档。[只读存档工具](work/integration/LINE_COST.md#field-0150)支持两份停机对照、三份固定工况核验，不随包安装。实际跨区块物流与多人仍待测。
+L13 暂时冻结新增功能，保留低频合测、多人和发布验收。隔离实例保留 0.42.0 联动与交易组件，保留已有汉化和 v4 桥接。[工坊单人实测](PROGRESS.md#workshop-field-0260)已核对指定交易、铁砧、重铸拆解和同会话续产。[边狱与工坊续测](PROGRESS.md#limbo-field-0260)已覆盖三异、追猎与维修、初读和逆读、重载以及完工库存。0.27～0.29 的单人范围见[合测记录](PROGRESS.md#limbo-field-0290)，真实双人陪读与掩护待验。0.15.0 [单人产线实测](PROGRESS.md#line-field-0150)已核对断电重载和完工存档。[只读存档工具](work/integration/LINE_COST.md#field-0150)支持两份停机对照、三份固定工况核验，不随包安装。实际跨区块物流与多人仍待测。
 
 L13 [特殊建筑与完整分流条件](work/l13/PUMPKIN_RECOVERY.md#正式建筑分流前检查)将发布前的原件、候选包、有效配置和存档核对与启动时的注册表校验分开。仅在完整 v11 会话中允许无开发标记的分级口袋结算，外部试点沿用隔离限制。[多人传送](work/l13/WDA_RUNTIME_BATCH1.md#landing-claims)分开保存每位玩家的行程。回程检查落点依赖的相邻区块，临时占位后复查离开位置与目的地，取消或异常会释放。关服后可按[七图实物核对](work/l13/SEVEN_FIELD.md#recheck)读取登记容器和运输矿车。正式开关保持关闭。[当前离线结果](PROGRESS.md#landing-storage-20261227)不替代真人并发和无标记发布世界验收。
 

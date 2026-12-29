@@ -4,6 +4,62 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FlowCountsTest {
+    @Test void lvSourceConnectorCanAlsoReceiveOnTheSameGrid(){
+        // Two bare LV connectors. In this fixture half the offered FE stayed at the source.
+        for(int length:new int[]{4,16}){
+            var grid=new GridPath(length,16,2048,256,.05);
+            int injected=256,local=128,remote=length==4?126:121;
+            var across=grid.send(injected-local,256);
+            assertEquals(remote,across.received());
+            var m=new FlowCounts();
+            m.wire(false,local,local);
+            m.wire(true,local,local);
+            m.wire(false,across.taken(),across.taken());
+            m.wire(true,remote,remote);
+            assertTrue(m.reliable());
+            assertEquals(injected,m.wireTaken);
+            assertEquals(local+remote,m.wireReceived);
+            assertEquals(length==4?2:7,m.loss());
+            assertEquals(0,m.rejected());
+        }
+    }
+    @Test void eightSlotsAdvancingForEightyTicksMeasureConcurrencyPerTick(){
+        var m=new FlowCounts();
+        for(int tick=0;tick<80;tick++){
+            for(int slot=0;slot<8;slot++)m.advance(1);
+            m.closeTick();
+        }
+        assertEquals(8,m.peak);
+        assertEquals(80,m.parallelTicks);
+        assertEquals(640,m.advanced);
+        assertEquals(0,m.accelerated);
+    }
+    @Test void partialBarrelThenRefillAndBottleConserveOil(){
+        var m=new FlowCounts();
+        int left=960;
+        // Full barrel, then release 117 mB, block again, empty the barrel.
+        for(int room:new int[]{0,117,0,12000}){
+            do{
+                int accepted=Math.min(50,Math.min(left,room));
+                m.openOutlet(left);
+                m.outlet(left,accepted,left);
+                left-=accepted;
+                room-=accepted;
+                m.afterOutlet(left);
+            }while(left>0&&room>0);
+            if(room==0&&left<960)assertEquals(843,left);
+        }
+        assertEquals(0,left);
+        m.openOutlet(1100);m.outlet(100,50,100);m.afterOutlet(50);
+        m.openOutlet(50);m.outlet(50,50,50);m.afterOutlet(0);
+        assertEquals(2,m.pipeRecoveries);
+        assertEquals(20,m.partial);
+        assertEquals(1000,m.bottled);
+        assertEquals(1060,m.removed);
+        assertEquals(m.removed,m.accepted);
+        assertEquals(0,m.outletMismatch);
+        assertEquals(-1100,m.otherFluid(0,960,0));
+    }
     @Test void sameTickEventsAreNotDoubleCounted(){
         var m=new FlowCounts();
         m.advance(3);m.advance(1);m.advance(0);
