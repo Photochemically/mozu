@@ -1,6 +1,8 @@
 # mozu：Minecraft 1.20.1 Forge 模组联动开发
 
-当前开发版为 0.34.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[附魔工坊](work/integration/EXCHANGE.md#shelves-0340)让机械动力、沉浸工程和寂静装备的工件参与神化附魔设施制作。七条工业配方与原方并存，保留灌注和专用材料。服务端按已加载配方和玩家主背包核算单件、两步升级与两件合做的缺料。无新增货币、解锁条件或存档字段。[本版](PROGRESS.md#shelves-0340)已离线验证。
+当前开发版为 0.35.0 联动包与独立 Forge 组件 expedition_exchange，指南保留 0.29.0。[以太组合备料](work/integration/EXCHANGE.md#forge-0350)按一次查询的库存合算防具、超维之眼、两级视界书架和穿戴维修，比较法石与工件的用途。按缺口反推可核验的加工批次，待领首胜奖励仅作独立试算。无需后台扫描，不锁库存，不新增存档字段。[本版](PROGRESS.md#forge-0350)已离线验证。
+
+[附魔工坊](work/integration/EXCHANGE.md#shelves-0340)让机械动力、沉浸工程和寂静装备的工件参与神化附魔设施制作。七条工业配方与原方并存，保留灌注和专用材料。服务端按已加载配方和玩家主背包核算单件、两步升级与两件合做的缺料。无新增货币、解锁条件或存档字段。[0.34.0](PROGRESS.md#shelves-0340)已离线验证。
 
 [校对者现场规则](work/integration/EXCHANGE.md#limbo-0330)按个人席位限制巨碑怪选人，格挡读取落笔时的真实防御状态，掩护和合注按整组采样结算。使用原有第 6 版配置，不新增存档字段。[0.33.0](PROGRESS.md#limbo-0330)仅离线验证。隔离实例保留 0.32.0 [单人实测版](PROGRESS.md#limbo-field-0320)。
 

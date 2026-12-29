@@ -107,7 +107,7 @@ public final class Exchange {
             .then(gear)
             .then(LimboTrial.commands())
             .then(ShelfGuide.commands())
-            .then(literal("forge").executes(c->ForgeGuide.show(c.getSource().getPlayerOrException())))
+            .then(ForgeDesk.commands())
             .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
             .then(literal("service").executes(c->ServiceAnvil.preview(c.getSource().getPlayerOrException())))
             .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))

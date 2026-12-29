@@ -27,74 +27,38 @@ final class ForgeGuide {
         if(supply+spare>0)return Pick.KEEP_ONLY;
         return Pick.MISSING;
     }
-    private static ItemStack sample(String id){return Exchange.stack(new Catalog.Bundle(id,1));}
-    private static int count(ServerPlayer p,Ingredient ingredient,ItemStack type){
-        int count=0;
-        for(var stack:p.getInventory().items)
-            if(!stack.isEmpty() && stack.is(type.getItem()) && ingredient.test(stack))count+=stack.getCount();
-        return count;
-    }
-    private record Bill(Part part,ItemStack product,ItemStack supply,ItemStack spare,int ingots,int stock,int relics){}
-    private static Bill check(ServerPlayer p,Part part){
+    static ItemStack sample(String id){return Exchange.stack(new Catalog.Bundle(id,1));}
+    static boolean matches(ServerPlayer p,Part part){
         var entry=p.server.getRecipeManager().byKey(ResourceLocation.parse(part.item())).orElse(null);
-        if(!(entry instanceof ShapedRecipe shaped) || shaped.getWidth()!=3)return null;
+        if(!(entry instanceof ShapedRecipe shaped) || shaped.getWidth()!=3 ||
+                shaped.getHeight()*3!=part.cells().length())return false;
         var grid=shaped.getIngredients();
-        if(grid.size()!=part.cells().length())return null;
+        if(grid.size()!=part.cells().length())return false;
         var product=shaped.getResultItem(p.server.registryAccess());
         var supply=sample(part.supply());
         var spare=sample(part.spare());
         var metal=sample(INGOT);
         if(product.isEmpty() || product.getCount()!=1 || !product.is(sample(part.item()).getItem())
-            || metal.isEmpty() || supply.isEmpty() || spare.isEmpty())return null;
+            || metal.isEmpty() || supply.isEmpty() || spare.isEmpty())return false;
         for(int i=0;i<grid.size();i++){
             var cell=grid.get(i);
             switch(part.cells().charAt(i)){
-                case 'X' -> { if(!cell.test(metal) || cell.getItems().length!=1)return null; }
+                case 'X' -> { if(!cell.test(metal) || cell.getItems().length!=1)return false; }
                 case 'Y' -> {
-                    if(!cell.test(supply) || !cell.test(spare) || cell.test(metal) || cell.getItems().length!=2)return null;
+                    if(!cell.test(supply) || !cell.test(spare) || cell.test(metal) || cell.getItems().length!=2)return false;
                     for(var example:List.of(supply.copy(),spare.copy())){
                         example.getOrCreateTag().putString("SGear_Grade","S");
-                        if(cell.test(example))return null;
+                        if(cell.test(example))return false;
                     }
                 }
-                default -> { if(!cell.isEmpty())return null; }
+                default -> { if(!cell.isEmpty())return false; }
             }
         }
-        var gate=grid.get(part.cells().indexOf('Y'));
-        return new Bill(part,product,supply,spare,count(p,grid.get(part.cells().indexOf('X')),metal),
-            count(p,gate,supply),count(p,gate,spare));
+        return true;
     }
     static boolean available(ServerPlayer player){
-        return PARTS.stream().anyMatch(part->check(player,part)!=null);
+        return PARTS.stream().anyMatch(part->matches(player,part));
     }
-    static int show(ServerPlayer p){
-        int need=0,available=Integer.MAX_VALUE,known=0,blocked=0,reserved=0;
-        for(var part:PARTS){
-            var bill=check(p,part);
-            if(bill==null)continue; // disabled or replaced by another pack
-            need+=part.cost(); known++;
-            available=Math.min(available,bill.ingots());
-            boolean repair=Exchange.loaded.service().targets().containsKey(part.item()) && part.slot().equals("helmet");
-            var pick=suggest(bill.stock(),bill.relics(),repair);
-            if(pick==Pick.MISSING)blocked++;
-            if(pick==Pick.KEEP_ONLY)reserved++;
-            p.sendSystemMessage(Component.empty().append(bill.product().getHoverName()).append(" · "+part.cost()+" 锭 + ")
-                .append(bill.supply().getHoverName()).append(" ×"+bill.stock()+" 或 ")
-                .append(bill.spare().getHoverName()).append(" ×"+bill.relics()+" · ").append(switch(pick){
-                    case INDUSTRY -> "建议用工业件";
-                    case SPARE -> "可用多余法石";
-                    case KEEP_ONLY -> repair && bill.stock()==1?"会动用维修储备":"会用掉唯一法石";
-                    case MISSING -> "缺辅料";
-                }));
-        }
-        if(known==0)return Exchange.fail(p,"当前没有可核对的以太双选配方。");
-        String scope=known==PARTS.size()?"新制整套":"仅核对到 "+known+" 件";
-        p.sendSystemMessage(Component.literal(scope+" · 共需 "+need+" 锭，主背包有 "+available+"，还缺 "+Math.max(0,need-available)
-            +"。缺辅料 "+blocked+" 件，需动用保留材料 "+reserved+" 件。"));
-        p.sendSystemMessage(Component.literal("数量为主背包可用库存，每件辅料只用 1 个。建议留首枚法石，启用维修时留 1 个精密构件。"));
-        return 1;
-    }
-
     static Part partFor(String target){
         for(var part:PARTS)if(part.item().equals(target))return part;
         return null;
@@ -113,7 +77,7 @@ final class ForgeGuide {
         var rule=restoration(id,CareerOrders.id(material),base,gear.getMaxDamage(),gear.getDamageValue());
         if(rule==null || !ItemStack.isSameItemSameTags(material,sample(rule.material()))
             || gear.getItem().isValidRepairItem(gear,material))return null;
-        return check(p,partFor(id))!=null?rule:null;
+        return matches(p,partFor(id))?rule:null;
     }
     static void compare(ServerPlayer p,ItemStack gear,Maintenance.Rule base,int prior){
         var part=partFor(CareerOrders.id(gear));
@@ -121,7 +85,7 @@ final class ForgeGuide {
         var stone=p.getOffhandItem();
         if(stone.isEmpty() || !part.spare().equals(CareerOrders.id(stone))){
             var sample=sample(part.spare());
-            if(!sample.isEmpty() && check(p,part)!=null)
+            if(!sample.isEmpty() && matches(p,part))
                 p.sendSystemMessage(Component.literal("大修可在副手放").append(sample.getHoverName()).append("比较。仅估价，建议保留首件。"));
             return;
         }
@@ -132,11 +96,19 @@ final class ForgeGuide {
             p.sendSystemMessage(Component.literal("法石暂不可用于大修。请检查配方、附加数据和费用。损耗需达 30% 或 576 点。"));
             return;
         }
-        var alternative=WorkshopCare.restore(base,max,quote.restored(),prior);
+        var full=WorkshopCare.restore(base,max,damage,prior);
+        var rest=WorkshopCare.restore(base,max,damage-quote.restored(),prior);
         var message=Component.literal("消耗 ").append(stone.getHoverName()).append(" ×1 恢复 "+quote.restored()+" 点 · ")
             .append(ServiceAnvil.fee(p,quote.cost()));
-        if(alternative!=null)message.append("。普通方案补足这段耐久需 "+alternative.units()+" 个精密构件。");
+        if(full!=null){
+            int needed=rest==null?0:rest.units();
+            message.append("。大修后"+(needed==0?"已修满":"再用 "+needed+" 个精密构件修满")
+                +"，共省 "+(full.units()-needed)+" 个精密构件。");
+        }
         p.sendSystemMessage(message);
+        if(rest!=null)p.sendSystemMessage(Component.literal("后续常规维修 · ").append(ServiceAnvil.visits(p,rest)));
+        if(stone.getCount()==1 && TradeDesk.count(p,stone)==0)
+            p.sendSystemMessage(Component.literal("主背包没有另一枚同类普通法石。若要保留首枚，请用常规维修。"));
     }
     private ForgeGuide(){}
 }

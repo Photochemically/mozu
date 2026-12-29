@@ -49,7 +49,7 @@ final class ShelfGuide {
         return FAMILIES.stream().anyMatch(f->manager.byKey(f.recipe(true)).isPresent()
             && manager.byKey(f.recipe(false)).isPresent());
     }
-    private record Pair(ItemStack output,List<Ingredient> original,List<Ingredient> industrial){}
+    record Pair(ItemStack output,List<Ingredient> original,List<Ingredient> industrial){}
     private static ShapedRecipe recipe(ServerPlayer p,Family f,boolean industrial){
         var current=p.server.getRecipeManager().byKey(f.recipe(industrial)).orElse(null);
         if(!(current instanceof ShapedRecipe r) || r.getClass()!=ShapedRecipe.class || r.getWidth()!=3 || r.getHeight()!=3)return null;
@@ -58,6 +58,7 @@ final class ShelfGuide {
         return r;
     }
     private static ItemStack example(String item){return Exchange.stack(new Catalog.Bundle(item,1));}
+    static Pair lookup(ServerPlayer p,String path){return lookup(p,find(path));}
     private static Pair lookup(ServerPlayer p,Family f){
         var plain=recipe(p,f,false);
         var machine=recipe(p,f,true);
@@ -130,7 +131,7 @@ final class ShelfGuide {
         }
         return displayed==0?Exchange.fail(p,"当前没有可核对的附魔工坊配方。"):1;
     }
-    private static MutableComponent details(String title,BenchPlan.Bill<Ingredient> bill){
+    static MutableComponent details(String title,BenchPlan.Bill<Ingredient> bill){
         var line=Component.literal(title+" · ").append(summary(bill));
         var groups=new LinkedHashMap<com.google.gson.JsonElement,List<Ingredient>>();
         for(var cell:bill.deficits())groups.computeIfAbsent(cell.toJson(),k->new ArrayList<>()).add(cell);
@@ -170,6 +171,9 @@ final class ShelfGuide {
                 break;
             }
         }
+        if(f.path().equals("sightshelf_t2") && ForgeGuide.available(p))
+            p.sendSystemMessage(Component.literal("工业路线会占用以太装备的辅料。")
+                .append(Exchange.action("和缺件合算","forge fill sight")));
         p.sendSystemMessage(Component.literal("不扣材料。替代件需无附加数据。"));
         return 1;
     }

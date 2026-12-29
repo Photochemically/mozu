@@ -10,12 +10,17 @@ import java.util.function.ToIntFunction;
 /** One stock pool for the whole job, even when tags overlap or a subassembly is missing. */
 final class BenchPlan {
     private BenchPlan(){}
-    record Bill<T>(List<T> inputs,List<Integer> missing){
+    record Bill<T>(List<T> inputs,List<Integer> missing,List<Integer> used){
         boolean ready(){return missing.isEmpty();}
         List<T> deficits(){return missing.stream().map(inputs::get).toList();}
     }
     static <T,S> Bill<T> price(List<T> inputs,List<S> bag,ToIntFunction<S> count,BiPredicate<T,S> accepts){
-        if(inputs.size()>18 || bag.size()>36)throw new IllegalArgumentException("Outside two workbench grids or main inventory");
+        if(inputs.size()>18)throw new IllegalArgumentException("Outside two workbench grids");
+        return project(inputs,bag,count,accepts);
+    }
+    // Two linked shelves (17 cells) and the eye (7 cells) may use the same ingredients.
+    static <T,S> Bill<T> project(List<T> inputs,List<S> bag,ToIntFunction<S> count,BiPredicate<T,S> accepts){
+        if(inputs.size()>24 || bag.size()>36)throw new IllegalArgumentException("Outside project or main inventory");
         int[][] owners=new int[bag.size()][];
         for(int i=0;i<bag.size();i++){
             int n=count.applyAsInt(bag.get(i));
@@ -35,7 +40,13 @@ final class BenchPlan {
         var missing=new ArrayList<Integer>();
         for(int i:order)if(!assign(i,candidates,owners,new boolean[bag.size()]))missing.add(i);
         missing.sort(Integer::compare);
-        return new Bill<>(List.copyOf(inputs),List.copyOf(missing));
+        var used=new ArrayList<Integer>(bag.size());
+        for(var slot:owners){
+            int units=0;
+            for(int cell:slot)if(cell>=0)units++;
+            used.add(units);
+        }
+        return new Bill<>(List.copyOf(inputs),List.copyOf(missing),List.copyOf(used));
     }
     private static boolean assign(int cell,int[][] candidates,int[][] owners,boolean[] seen){
         for(int slot:candidates[cell]){

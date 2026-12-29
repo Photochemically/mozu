@@ -1,0 +1,258 @@
+package dev.expedition.exchange;
+
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.*;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import static dev.expedition.exchange.ForgeGuide.*;
+import static dev.expedition.exchange.ForgePlan.*;
+import static dev.expedition.exchange.Exchange.action;
+import static net.minecraft.commands.Commands.literal;
+
+/** Inventory reads are on demand. This calculator neither equips gear nor changes the anvil. */
+final class ForgeDesk {
+    private ForgeDesk(){}
+    static LiteralArgumentBuilder<CommandSourceStack> commands(){
+        var root=literal("forge").executes(c->show(c.getSource().getPlayerOrException(),"all","",""));
+        var scopes=new ArrayList<>(List.of("all","fill","care"));
+        for(var part:PARTS)scopes.add(part.slot());
+        for(String scope:scopes){
+            var group=target(scope,scope,"");
+            for(String extra:List.of("eye","sight","both"))
+                group.then(target(extra,scope,extra));
+            root.then(group);
+        }
+        return root;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> target(String word,String scope,String extra){
+        var root=literal(word).executes(c->show(c.getSource().getPlayerOrException(),scope,extra,""));
+        for(String view:List.of("supply","repairs","craft","stock"))
+            root.then(literal(view).executes(c->show(c.getSource().getPlayerOrException(),scope,extra,view)));
+        return root;
+    }
+    private static Component name(String id){return sample(id).getHoverName();}
+    private record Bag(Map<String,Integer> stock,Map<String,ItemStack> types,Set<String> owned,List<ItemStack> other){}
+    private static Bag read(ServerPlayer p){
+        var types=new TreeMap<String,ItemStack>();
+        types.put(INGOT,sample(INGOT));
+        for(var part:PARTS){
+            types.put(part.supply(),sample(part.supply()));
+            types.put(part.spare(),sample(part.spare()));
+        }
+        var stock=new HashMap<String,Integer>();
+        var other=new ArrayList<ItemStack>();
+        var owned=new HashSet<String>();
+        for(var stack:p.getArmorSlots())if(!stack.isEmpty())owned.add(CareerOrders.id(stack));
+        for(var stack:p.getInventory().items){
+            if(stack.isEmpty())continue;
+            String id=CareerOrders.id(stack);
+            owned.add(id);
+            if(types.containsKey(id)){
+                if(stack.getCount()<=stack.getMaxStackSize() && ItemStack.isSameItemSameTags(stack,types.get(id)))
+                    stock.merge(id,stack.getCount(),Integer::sum);
+            }else if(!id.equals("apotheosis:sightshelf") || ItemStack.isSameItemSameTags(stack,sample(id)))other.add(stack);
+        }
+        return new Bag(Map.copyOf(stock),types,owned,other);
+    }
+
+    private record Worn(String place,Repair repair){}
+    private record Care(List<Worn> items,List<String> rejected,boolean minimum){}
+    private static Care care(ServerPlayer p,Set<Part> active){
+        var rules=Exchange.loaded.service().targets();
+        boolean minimum=PARTS.stream().anyMatch(part->rules.containsKey(part.item()) &&
+            rules.get(part.item()).material().equals(MECHANISM));
+        var out=new ArrayList<Worn>();
+        var rejected=new ArrayList<String>();
+        var slots=new ArrayList<ItemStack>();
+        p.getArmorSlots().forEach(slots::add);
+        slots.add(p.getMainHandItem());
+        for(int i=0;i<slots.size();i++){
+            var stack=slots.get(i);
+            if(stack.isEmpty() || !stack.isDamaged())continue;
+            var id=CareerOrders.id(stack);
+            var service=rules.get(id);
+            if(service==null || !(MECHANISM.equals(service.material()) || TYRIAN.equals(service.material())))continue;
+            var item=stack.copy();
+            var part=partFor(id);
+            var rule=ServiceAnvil.match(p,item);
+            var material=sample(service.material());
+            var fee=ServiceAnvil.care(item,0);
+            boolean supported=rule!=null && fee!=null && !material.isEmpty()
+                && !item.getItem().isValidRepairItem(item,material);
+            boolean large=part!=null && active.contains(part)
+                && !item.getItem().isValidRepairItem(item,sample(part.spare()));
+            var estimate=supported?ForgePlan.repair(id,rule,item.getMaxDamage(),item.getDamageValue(),fee.prior(),large):null;
+            if(estimate==null)rejected.add(id);
+            else out.add(new Worn(i==slots.size()-1?"主手":"已穿",estimate));
+        }
+        return new Care(List.copyOf(out),List.copyOf(rejected),minimum);
+    }
+
+    private static int show(ServerPlayer p,String scope,String extra,String view){
+        var bag=read(p);
+        var active=new LinkedHashSet<Part>();
+        for(var part:PARTS)if(matches(p,part))active.add(part);
+        var expected=select(scope,bag.owned());
+        var jobs=expected.stream().filter(active::contains).toList();
+        if(active.isEmpty() || (!expected.isEmpty() && jobs.isEmpty()))
+            return Exchange.fail(p,"当前没有可核对的对应以太双选配方。");
+        boolean withEye=extra.equals("eye") || extra.equals("both");
+        boolean withSight=extra.equals("sight") || extra.equals("both");
+        var options=ForgeProjects.options(p,withEye,withSight,bag.other(),bag.types());
+        if(options==null)return Exchange.fail(p,"组合配方已关闭或原料有变动，请重新查看 /mozu forge。");
+        var sides=options.routes();
+        var routes=sides.stream().map(ForgeProjects.Side::route).toList();
+        var care=care(p,active);
+        var repairs=care.items().stream().map(Worn::repair).toList();
+        var raw=plan(jobs,bag.stock(),routes,repairs,false,false);
+        var safe=plan(jobs,bag.stock(),routes,repairs,care.minimum(),true);
+        boolean partial=jobs.size()!=expected.size() || !care.rejected().isEmpty();
+        String title=switch(scope){
+            case "fill" -> "补缺 · 跳过已穿或主背包已有的部位";
+            case "all" -> jobs.size()==4?"新制全套":"只核对可用配方";
+            case "care" -> "仅算维修和附加目标";
+            default -> "单件备料";
+        };
+        p.sendSystemMessage(Component.literal(title+" · "+jobs.size()+" 件"+(partial?"（部分结果）":""))
+            .append(action("全套","forge")).append(action("补缺","forge fill")).append(action("维修","forge care")));
+        for(var job:expected)if(!active.contains(job))
+            p.sendSystemMessage(Component.literal("配方不可核对，已排除 ").append(name(job.item())));
+        for(String id:care.rejected())p.sendSystemMessage(Component.literal("未能核价，未预留 ").append(name(id)));
+        String path="forge "+scope+(extra.isEmpty()?"":" "+extra);
+        if(!view.isEmpty()){
+            if(view.equals("repairs"))detail(p,care,safe);
+            else if(view.equals("stock"))usage(p,safe);
+            else if(view.equals("supply"))supply(p,bag,safe,sides.get(safe.route()));
+            else{
+                p.sendSystemMessage(Component.literal("仅制作 · "+shortage(raw)+" · 可能动用维修储备或最后一枚法石"));
+                usage(p,raw);
+                var only=sides.get(raw.route());
+                if(!extra.isEmpty())p.sendSystemMessage(ShelfGuide.details(only.name()+" · 其余材料",only.bill()));
+            }
+            p.sendSystemMessage(action("返回本组合",path));
+            return 1;
+        }
+        if(!jobs.isEmpty() || !extra.isEmpty()){
+            var result=Component.literal("只算制作 "+shortage(raw)+" · 计入维修并保留首枚法石 "+shortage(safe));
+            p.sendSystemMessage(result.withStyle(safe.missing()==0 && !partial?ChatFormatting.GREEN:ChatFormatting.YELLOW));
+        }
+        for(var job:jobs){
+            String chosen=safe.choices().get(job);
+            var line=Component.empty().append(action(name(job.item()),"forge "+job.slot()+(extra.isEmpty()?"":" "+extra)))
+                .append(" "+job.cost()+" 锭 ＋ ").append(name(chosen));
+            if(chosen.equals(job.spare()))line.append("（用多余法石）");
+            else if(bag.stock().getOrDefault(job.spare(),0)==1)line.append("（保留唯一法石）");
+            if(!chosen.equals(raw.choices().get(job)))line.append(" · 只制作可用 ").append(name(raw.choices().get(job)));
+            p.sendSystemMessage(line);
+        }
+        if(!extra.isEmpty()){
+            var side=sides.get(safe.route());
+            p.sendSystemMessage(ShelfGuide.details(side.name()+" · 其余材料",side.bill()));
+            if(raw.route()!=safe.route())p.sendSystemMessage(Component.literal("只算制作时选 "+sides.get(raw.route()).name()));
+        }
+        if(scope.equals("care"))usage(p,safe);
+        else{
+            var shared=Component.literal("还缺");
+            for(String id:new TreeSet<>(safe.use().keySet())){
+                int n=safe.use().get(id).shortfall();
+                if(n>0)shared.append("  ").append(name(id)).append(" ×"+n);
+            }
+            if(!shared.getSiblings().isEmpty())p.sendSystemMessage(shared.withStyle(ChatFormatting.YELLOW));
+        }
+        if(scope.equals("care"))detail(p,care,safe);
+        else if(!care.items().isEmpty())
+            p.sendSystemMessage(Component.literal("已计入穿戴和主手 "+care.items().size()+" 件修满用量。"
+                +(safe.majorMask()!=0?"本方案含法石大修。":"")).append(action("本组维修",path+" repairs")));
+        if(!partial && (safe.missing()>0 || safe.stones()>0) && LimboTrial.prizePending(p)){
+            var offers=prizes(safe,jobs,bag.stock(),routes,repairs,care.minimum());
+            if(!offers.isEmpty()){
+                p.sendSystemMessage(Component.literal("首胜待选 · 分别试算，未计入库存。当前需用法石 "+safe.stones()+" 枚。")
+                    .append(action("查看奖励","limbo")));
+                for(var result:offers)p.sendSystemMessage(Component.empty().append(name(result.reward().item()))
+                    .append(" ×"+result.reward().count()+" → 缺 "+result.missing()+" 份，用法石 "+result.stones()+" 枚"));
+            }
+        }
+        var links=Component.literal("一起备料");
+        if(options.eye())links.append(action("超维之眼","forge "+scope+" eye"));
+        if(options.sight())links.append(action("精湛视界","forge "+scope+" sight"));
+        if(options.eye() && options.sight())links.append(action("两者","forge "+scope+" both"));
+        if(!extra.isEmpty())links.append(action("去掉目标","forge "+scope));
+        if(!links.getSiblings().isEmpty())p.sendSystemMessage(links);
+        var more=Component.literal("仅主背包普通材料，不锁料。").append(action("分配明细",path+" stock"));
+        if(!jobs.isEmpty() || !extra.isEmpty())more.append(action("只算制作",path+" craft"));
+        more.append(action("加工补料",path+" supply"));
+        p.sendSystemMessage(more);
+        return 1;
+    }
+
+    private static void usage(ServerPlayer p,Plan safe){
+        for(String id:new TreeSet<>(safe.use().keySet())){
+            var use=safe.use().get(id);
+            var line=Component.empty().append(name(id)).append(" 有 "+use.stock()+" · ");
+            var counts=new StringJoiner(" ＋ ");
+            if(use.forging()>0)counts.add("新制 "+use.forging());
+            if(use.extra()>0)counts.add("组合 "+use.extra());
+            if(use.care()>0)counts.add("维修 "+use.care());
+            if(use.buffer()>0)counts.add("备用 1");
+            line.append(counts.toString()).append(Component.literal(use.shortfall()>0?" · 缺 "+use.shortfall():" · 余 "+use.spare())
+                .withStyle(use.shortfall()>0?ChatFormatting.YELLOW:ChatFormatting.GREEN));
+            p.sendSystemMessage(line);
+        }
+    }
+    private static void supply(ServerPlayer p,Bag bag,Plan plan,ForgeProjects.Side side){
+        var stock=new HashMap<>(bag.stock());
+        for(int i=0;i<bag.other().size();i++){
+            var stack=bag.other().get(i);
+            int count=stack.getCount()-side.bill().used().get(i);
+            if(count>0 && WorkshopPrices.plain(stack))stock.merge(CareerOrders.id(stack),count,Integer::sum);
+        }
+        var prep=ForgeSupply.expand(plan,stock,step->ForgeMachines.options(p.level(),step));
+        p.sendSystemMessage(Component.literal("按预留方案补加工 · 每步所列机器任选一种，不重复计产。"));
+        if(!side.name().isEmpty())p.sendSystemMessage(ShelfGuide.details(side.name()+" · 另备",side.bill()));
+        for(var batch:prep.batches()){
+            var line=Component.empty().append(name(batch.step().product())).append(" ×"+batch.runs()*batch.step().yield()
+                +"（"+batch.runs()+" 批，余 "+batch.surplus()+"）");
+            var cost=new StringJoiner(" 或 ");
+            for(var machine:batch.machines())cost.add(machine.describe(batch.runs()));
+            p.sendSystemMessage(line.append(" · "+cost));
+        }
+        var shortfall=Component.literal("还需补齐");
+        for(var row:prep.raw().entrySet()){
+            var item=row.getValue();
+            if(item.missing()>0)shortfall.append("  ").append(name(row.getKey())).append(" ×"+item.missing());
+        }
+        p.sendSystemMessage(shortfall.getSiblings().isEmpty()?Component.literal(prep.batches().isEmpty()?
+            "共享材料已够，无需再加工。":"共享工件与加工原料已够，仍需完成所列工序。"):shortfall);
+        for(var batch:prep.batches()){
+            var feeds=Component.empty().append(name(batch.step().product())).append(" 用");
+            for(var feed:batch.step().feeds())feeds.append("  ").append(name(feed.id())).append(" ×"+feed.count()*batch.runs());
+            p.sendSystemMessage(feeds);
+        }
+        p.sendSystemMessage(Component.literal("按普通原料和串行配方刻估算，未计设备、燃料、电极与停机。"));
+    }
+
+    private static String shortage(Plan plan){return plan.missing()==0?"备齐":"缺 "+plan.missing()+" 份";}
+    private static void detail(ServerPlayer p,Care care,Plan plan){
+        if(care.items().isEmpty())p.sendSystemMessage(Component.literal("已穿装备与主手没有可核价的相关损耗。"));
+        for(int i=0;i<care.items().size();i++){
+            var row=care.items().get(i);
+            var r=row.repair();
+            var text=Component.literal(row.place()+" · ").append(name(r.target())).append(" · ");
+            if(plan.major(i)){
+                text.append(name(r.stone())).append(" ×1 先修 "+r.major().restored()+" 点 · ")
+                    .append(ServiceAnvil.fee(p,r.major().cost()));
+                if(r.rest()!=null)text.append("，再用 ").append(name(r.material())).append(" ×"+r.rest().units());
+                text.append("（省 "+r.saved()+" 份工件）");
+            }else text.append(name(r.material())).append(" ×"+r.normal().units());
+            p.sendSystemMessage(text);
+            var bill=plan.major(i)?r.rest():r.normal();
+            if(bill!=null)p.sendSystemMessage(ServiceAnvil.visits(p,bill));
+        }
+        p.sendSystemMessage(Component.literal("按每件最多一次法石大修估算，余下损耗按常规修满。"
+            +(care.minimum()?"至少留一个精密构件。":"")));
+    }
+}

@@ -37,7 +37,7 @@ public final class ServiceAnvil {
         }).count();
     }
 
-    private static Maintenance.Rule match(ServerPlayer player,ItemStack stack) {
+    static Maintenance.Rule match(ServerPlayer player,ItemStack stack) {
         if(stack.getCount()!=1 || !stack.isDamageableItem()) return null;
         String target=id(stack);
         return LimboTide.mend(LimboWeather.marks(player),target,Exchange.loaded.service().targets().get(target));
@@ -70,7 +70,7 @@ public final class ServiceAnvil {
         event.setOutput(output);
     }
 
-    private static WorkshopCare.Fee care(ItemStack item,int initial) {
+    static WorkshopCare.Fee care(ItemStack item,int initial) {
         return WorkshopCare.assess(item.getTag(),item.getBaseRepairCost(),initial,Exchange.loaded.service().preservation());
     }
 
@@ -83,9 +83,13 @@ public final class ServiceAnvil {
         if(paid==null)return null;
         var bill=WorkshopCare.restore(rule,left.getMaxDamage(),left.getDamageValue(),paid.prior());
         if(bill==null)return null;
-        var result=Component.literal("修满共需 ").append(part.getHoverName()).append(" ×"+bill.units()+" · ");
+        return Component.literal("修满共需 ").append(part.getHoverName()).append(" ×"+bill.units()+" · ").append(visits(player,bill));
+    }
+
+    static Component visits(ServerPlayer player,WorkshopCare.Total bill) {
+        var result=Component.literal("上砧 "+bill.visits()+" 次 · ");
         if(bill.visits()==1)return result.append(fee(player,bill.lastCost()));
-        if(bill.firstCost()==bill.lastCost())return result.append(bill.visits()+" 次，每次"+fee(player,bill.firstCost()));
+        if(bill.firstCost()==bill.lastCost())return result.append("每次"+fee(player,bill.firstCost()));
         return result.append("前 "+(bill.visits()-1)+" 次每次"+fee(player,bill.firstCost())
             +"，最后一次"+fee(player,bill.lastCost()));
     }
@@ -133,6 +137,8 @@ public final class ServiceAnvil {
                     +" 点耐久 · "+fee(player,smaller.cost())));
         GradedCare.preview(player,left,rule,paid.prior());
         ForgeGuide.compare(player,left,rule,paid.prior());
+        if((ForgePlan.MECHANISM.equals(rule.material()) || ForgePlan.TYRIAN.equals(rule.material())) && ForgeGuide.available(player))
+            player.sendSystemMessage(Component.literal("与穿戴装备合计修满用料").append(Exchange.action("维修预留","forge care")));
         return 1;
     }
 

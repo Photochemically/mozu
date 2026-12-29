@@ -110,7 +110,14 @@ function inspect(config=cfg) {
   contains('TradeReceipt',['masterMark']);
   contains('CareerOrders',['product']);
   const books=payload('expedition_exchange/manuals').books;
-  contains('Exchange',['ShelfGuide']);
+  contains('Exchange',['ShelfGuide','ForgeDesk']);
+  contains('ForgeDesk',['ForgeProjects','ForgePlan','ForgeSupply','ForgeMachines','ServiceAnvil','prizePending','prizes','supply','repairs','craft','stock']);
+  contains('ForgePlan',['shortfall','WorkshopCare','suggest','restoration']);
+  contains('ForgeProjects',['enigmaticlegacy:extradimensional_eye','sightshelf_t2','BenchPlan','project']);
+  contains('ForgeSupply',['tyrian_arc','tyrian_superheated','etherium_arc','shell_compacting','crimson_steel_arc','azure_electrum_mixing']);
+  contains('ForgeMachines$Basin',['MixingRecipe','CompactingRecipe','getRequiredHeat','getRollableResults']);
+  contains('ForgeMachines$Arc',['ArcFurnaceRecipe','findRecipe','getConsumedAdditives','getTotalProcessEnergy']);
+  contains('ServiceAnvil',['visits','forge care']);
   contains('ShelfGuide',['BenchPlan','Ingredient','ShapedRecipe','sightshelf_t2','library','SGear_Grade','shelves','together']);
   contains('ShelfGuide$Family',['expedition:workshop_','apotheosis:']);
   contains('BenchPlan',['price','assign','expand','together']);

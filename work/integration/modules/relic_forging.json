@@ -139,25 +139,25 @@
   },
   "tooltips": {
     "enigmaticlegacy:etherium_helmet": [
-      "5 锭以太，另加精密构件或海洋意志。只收无附加数据的辅料。安装联动组件后可用 /mozu forge 查全套备料。"
+      "5 锭以太，另加精密构件或海洋意志。只收无附加数据的辅料。安装联动组件后用 /mozu forge 查全套，点补缺可跳过已有部位。"
     ],
     "enigmaticlegacy:ocean_stone": [
       "制作以太头盔会消耗此物。可改用精密构件，建议保留首件。启用工业维修后，副手持此物可用 /mozu service 比较大修费用。"
     ],
     "enigmaticlegacy:etherium_chestplate": [
-      "8 锭以太，另加泰瑞恩钢锭或魔像之心。只收无附加数据的辅料。"
+      "8 锭以太，另加泰瑞恩钢锭或魔像之心。只收普通辅料。附魔工坊的精湛视界书架也可用两锭泰瑞恩钢。"
     ],
     "enigmaticlegacy:golem_heart": [
       "制作以太胸甲会消耗此物。可改用泰瑞恩钢锭，建议保留首件。启用工业维修后，副手持此物可用 /mozu service 比较大修费用。"
     ],
     "enigmaticlegacy:etherium_leggings": [
-      "7 锭以太，另加深红钢锭或烈焰之核。只收无附加数据的辅料。"
+      "7 锭以太，另加深红钢锭或烈焰之核。只收普通辅料。补炼泰瑞恩钢也会用到深红钢。"
     ],
     "enigmaticlegacy:blazing_core": [
       "制作以太护腿会消耗此物。可改用深红钢锭，建议保留首件。启用工业维修后，副手持此物可用 /mozu service 比较大修费用。"
     ],
     "enigmaticlegacy:etherium_boots": [
-      "4 锭以太，另加坚固板或虚空珍珠。只收无附加数据的辅料。"
+      "4 锭以太，另加坚固板或虚空珍珠。只收普通辅料。/mozu forge care 查维修预留。"
     ],
     "enigmaticlegacy:void_pearl": [
       "制作以太靴子会消耗此物。可改用坚固板，建议保留首件。启用工业维修后，副手持此物可用 /mozu service 比较大修费用。"

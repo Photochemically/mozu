@@ -128,6 +128,7 @@ public final class LimboTrial {
     }
     private static long clock(ServerPlayer p){ return p.server.overworld().getGameTime(); }
     private static State status(ServerPlayer p){ return state(Exchange.ledger(p),clock(p)); }
+    static boolean prizePending(ServerPlayer p){return enabled && status(p)==State.WON;}
     static boolean member(ServerPlayer p){ return active!=null && active.fight.has(p.getUUID()); }
     /** Used by the optional DD goal, server-side only. Keep its existing selection predicate. */
     public static Predicate<LivingEntity> gazeTargets(Predicate<LivingEntity> original){
