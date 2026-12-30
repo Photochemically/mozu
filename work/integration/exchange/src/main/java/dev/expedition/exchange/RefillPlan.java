@@ -23,17 +23,38 @@ final class RefillPlan {
         void write(int slot,Cell cell);
     }
     enum Outcome { APPLIED, STALE, REVERTED, REVIEW }
-    final Stock moved;
+    final Stock moved,unavailable,noSpace;
     final List<Edit> changes;
-    private RefillPlan(Stock moved,List<Edit> changes){
+    private RefillPlan(Stock moved,Stock left,Stock unavailable,List<Edit> changes){
+        this.unavailable=unavailable;
+        this.noSpace=left.missing(unavailable);
         this.moved=moved;
         this.changes=List.copyOf(changes);
+    }
+
+    // Count split stacks together. With one free slot, prefer a type that can fill the
+    // request over a small stack encountered first. Preserve slot order for ties.
+    private static List<Integer> sources(List<Cell> slots,int split,Kind kind,int need,boolean empty){
+        var picks=new ArrayList<Integer>();
+        var totals=new HashMap<Cell,Integer>();
+        for(int i=0;i<split;i++){
+            var cell=slots.get(i);
+            if(cell.kind!=kind)continue;
+            picks.add(i);
+            if(empty)totals.merge(cell.size(1),cell.count,Integer::sum);
+        }
+        if(totals.size()>1)picks.sort(Comparator.comparingInt(i->{
+            var cell=slots.get(i);
+            return -Math.min(need,Math.min(cell.limit,totals.get(cell.size(1))));
+        }));
+        return picks;
     }
 
     static RefillPlan build(List<Cell> slots,int split,Stock need,boolean dive){
         if(split<1 || split>27 || slots.size()<=split || slots.size()-split>36)throw new IllegalArgumentException();
         var after=new ArrayList<>(slots);
         int[] left={need.lights(),need.meals(),need.powders()};
+        int[] offered=new int[3];
         // Fill existing stacks first, then empty slots. Prefer land lights over diving supplies.
         for(boolean empty:new boolean[]{false,true})for(var kind:Kind.values()){
             if(dive && kind==Kind.DRY)continue;
@@ -42,9 +63,12 @@ final class RefillPlan {
                 case MEAL -> 1;
                 case POWDER -> 2;
             };
-            for(int s=0;s<split && left[group]>0;s++){
+            if(left[group]==0)continue;
+            var picks=sources(after,split,kind,left[group],empty);
+            if(!empty)for(int s:picks)offered[group]+=after.get(s).count;
+            for(int s:picks){
+                if(left[group]==0)break;
                 var source=after.get(s);
-                if(source.kind!=kind)continue;
                 int remaining=source.count;
                 for(int t=split;t<after.size() && remaining>0 && left[group]>0;t++){
                     var target=after.get(t);
@@ -61,7 +85,9 @@ final class RefillPlan {
         var moves=new ArrayList<Edit>();
         for(int i=0;i<slots.size();i++)if(!slots.get(i).equals(after.get(i)))
             moves.add(new Edit(i,slots.get(i),after.get(i)));
-        return new RefillPlan(new Stock(need.lights()-left[0],need.meals()-left[1],need.powders()-left[2]),moves);
+        var rest=new Stock(left[0],left[1],left[2]);
+        var available=new Stock(offered[0],offered[1],offered[2]);
+        return new RefillPlan(need.missing(rest),rest,need.missing(available),moves);
     }
 
     Map<String,Integer> withdrawals(){

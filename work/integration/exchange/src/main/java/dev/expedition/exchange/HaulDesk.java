@@ -45,6 +45,7 @@ final class HaulDesk {
             case CRAFT -> "工具用料";
             case LIGHT -> "照明";
             case MEAL -> "行粮";
+            case FLUID -> "待供液";
             case POWDER -> "显迹粉";
         };
     }

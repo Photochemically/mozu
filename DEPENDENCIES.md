@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.64.0 按目标生产与补货](work/integration/EXCHANGE.md#resupply-0640)使用同版联动包与 `expedition-exchange-0.64.0.jar`。在 0.63 目标备料前置上启用 `field_logistics`，沿用 `field_journey` 的开箱有效期与本人容器规则。无需组队。关闭物流时保留原备料预览和通用行程补货，不启用按重点补货。无新增依赖或世界数据。
+
 [0.63.0 按目标备料与分料](work/integration/EXCHANGE.md#packing-0630)使用同版联动包与 `expedition-exchange-0.63.0.jar`。复用 `field_notes`、`field_goals` 及其行程与个人来源前置，分料另需 `field_haul`。推荐入口随 `field_outlook`，行粮和显迹粉沿用原开关。未增加依赖或独立数据表。刷子、望远镜、书只按已核实的原版配方与 Forge 替代标签试算，按普通原料的准确物品计数。
 
 [0.62.0 下一趟远征](work/integration/EXCHANGE.md#outlook-0620)使用同版联动包与 `expedition-exchange-0.62.0.jar`，无新增模组依赖。`field_outlook` 需要 `field_departure`、`field_goals` 以及至少一个个人来源（`field_discoveries`、`field_bestiary`、`limbo_trial`）。`pageSize` 取 1 至 6，默认 5。行程、见闻、回程整理、显迹粉、小队与 JEI 分别可选。关闭建议模块后沿用原行前拾遗。

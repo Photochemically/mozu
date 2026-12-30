@@ -33,7 +33,9 @@ public final class JourneyLog {
             bag.powders(FieldFind.valueOf(mode.name())));
     }
     static Snapshot snapshot(ServerPlayer p,Mode mode){
-        var bag=new DepartureBag(p,mode==Mode.DIVE);
+        return snapshot(p,mode,new DepartureBag(p,mode==Mode.DIVE));
+    }
+    static Snapshot snapshot(ServerPlayer p,Mode mode,DepartureBag bag){
         long air=-1,capacity=0;
         if(bag.air!=null && bag.air.supported() && bag.air.worn().uncertain()==0){
             air=bag.air.worn().stored();

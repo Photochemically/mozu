@@ -26,6 +26,8 @@ import static net.minecraft.commands.Commands.literal;
 import static dev.expedition.exchange.Exchange.*;
 import static dev.expedition.exchange.FieldKits.Mode;
 import static dev.expedition.exchange.RefillPlan.*;
+import static dev.expedition.exchange.TravelRecord.Focus;
+import static dev.expedition.exchange.JourneyBook.Stock;
 
 /** Refill the actual opener only. No link to a team, remote block lookup or capability transfer. */
 public final class SupplyRefill {
@@ -45,7 +47,11 @@ public final class SupplyRefill {
         if(e.getEntity() instanceof ServerPlayer p)disarm(p);
     }
     static LiteralArgumentBuilder<CommandSourceStack> route(Mode mode,boolean extended){
-        return literal("refill").executes(c->arm(c.getSource().getPlayerOrException(),mode,extended));
+        var root=literal("refill").executes(c->arm(c.getSource().getPlayerOrException(),mode,extended));
+        for(var f:Focus.values())if(f.available(mode,true,true,true))
+            root.then(literal(f.key()).executes(c->goal(c.getSource().getPlayerOrException(),mode,extended,f,false))
+                .then(literal("full").executes(c->goal(c.getSource().getPlayerOrException(),mode,extended,f,true))));
+        return root;
     }
     static int cancel(ServerPlayer p){
         disarm(p);
@@ -61,6 +67,48 @@ public final class SupplyRefill {
             +" · "+seconds+" 秒内亲手打开本人的末影箱或命名「"+BARREL+"」的木桶，按开箱时的缺口补一次。")
             .append(action("取消补货","trip unarm")));
         return 1;
+    }
+    private static Stock demand(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full,DepartureBag bag){
+        if(!PackingDesk.enabled() || !TripCrew.enabled() || !TravelDesk.accepts(mode,focus))
+            throw new IllegalArgumentException("Unavailable goal");
+        var plan=PackingPlan.inspect(p,mode,extended,focus);
+        return HaulBag.supplies(p,plan,bag).gaps(full);
+    }
+    private static int goal(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full){
+        disarm(p);
+        if(!JourneyLog.eligible(p) || p.getAbilities().instabuild || !JourneyDesk.clearHands(p))
+            return fail(p,"请在生存或冒险模式下关闭菜单、收好物品再开启补货");
+        try{
+            var id=p.getUUID();
+            var trip=ResupplyIntent.active(ledger(p),id,mode,extended,focus);
+            var need=demand(p,mode,extended,focus,full,DepartureBag.supplies(p));
+            if(need.empty()){
+                p.sendSystemMessage(Component.literal(full?"成品已齐，无需补货。":"现货和随身可制量已够，无需从箱内补货。")
+                    .append(action("查生产",TripCrew.key(mode,extended)+" line "+focus.key())));
+                return 1;
+            }
+            int seconds=loaded.refillSeconds();
+            var intent=new ResupplyIntent(id,trip,mode,extended,focus,full,need);
+            requests.arm(id,mode,extended,now(),seconds,intent);
+            p.sendSystemMessage(Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")+" · "+focus.title+
+                (full?" · 直接补成品":" · 扣除可制量")+"，最多取 "+ResupplyPlan.list(need)+"。")
+                .append(action("取消补货","trip unarm")));
+            p.sendSystemMessage(Component.literal(seconds+" 秒内亲手打开自己的末影箱或「"+BARREL+"」木桶。按开箱时缺口只补一次，供液待定的行粮仍按缺少计算。"));
+            return 1;
+        }catch(RuntimeException | LinkageError invalid){
+            LogUtils.getLogger().debug("Cannot verify personal resupply",invalid);
+            return fail(p,"请核对当前行程重点、记录和背包。未开启补货。");
+        }
+    }
+    private static void report(ServerPlayer p,RefillRequests.Request request,RefillPlan plan,Stock over){
+        var intent=request.intent();
+        var text=Component.literal(plan.moved.empty()?"本次未取物品":"已补入 "+ResupplyPlan.list(plan.moved));
+        if(!plan.unavailable.empty())text.append(" · 箱内合用成品不足 "+ResupplyPlan.list(plan.unavailable));
+        if(!plan.noSpace.empty())text.append(" · 无可用背包位 "+ResupplyPlan.list(plan.noSpace));
+        if(!over.empty())text.append(" · 超出原定数量未取 "+ResupplyPlan.list(over));
+        var key=TripCrew.key(request.mode(),request.extended());
+        if(TripCrew.enabled())text.append(action("关箱查生产",key+" line"+(intent==null?"":" "+intent.focus().key())));
+        p.sendSystemMessage(text.append(action("核对",intent==null?key:key+" pack "+intent.focus().key())));
     }
     private static String dimension(ServerPlayer p){return p.level().dimension().location().toString();}
     private static boolean named(BarrelBlockEntity barrel){
@@ -114,17 +162,28 @@ public final class SupplyRefill {
         try{
             if(!valid(p,menu,pos)){fail(p,"容器或菜单已变化，未补货");return;}
             var mode=request.mode();
-            var bag=new DepartureBag(p,false);
+            var bag=request.intent()==null?new DepartureBag(p,false):DepartureBag.supplies(p);
             if(bag.skipped!=0){fail(p,"背包存在未能核实的物品，已停用本次补货");return;}
-            var need=JourneyLog.target(mode,request.extended()).missing(JourneyLog.stock(bag,mode));
-            if(need.empty()){p.sendSystemMessage(Component.literal("该路线消耗品已备齐，无需补货。"));return;}
+            var intent=request.intent();
+            Stock current;
+            if(intent==null)current=JourneyLog.target(mode,request.extended()).missing(JourneyLog.stock(bag,mode));
+            else{
+                intent.check(ledger(p),p.getUUID());
+                current=demand(p,mode,request.extended(),intent.focus(),intent.full(),bag);
+            }
+            var need=intent==null?current:intent.limit(current);
+            if(need.empty()){
+                p.sendSystemMessage(Component.literal(current.empty()?"按当前方案已无需从箱内补货。":"缺口种类已变化，请关箱重新确认。"));
+                return;
+            }
             var access=new Access(p,menu,mode);
             var cells=new ArrayList<Cell>();
             for(int i=0;i<menu.slots.size();i++)cells.add(access.read(i));
             var plan=RefillPlan.build(cells,SOURCE,need,mode==Mode.DIVE);
-            if(plan.moved.empty()){fail(p,"容器缺少适用的普通成品或背包没有空间");return;}
+            if(plan.moved.empty()){report(p,request,plan,current.missing(need));return;}
             if(!valid(p,menu,pos)){fail(p,"容器已变化，未补货");return;}
             var data=ledger(p);
+            if(intent!=null)intent.check(data,p.getUUID());
             JourneyBook live;
             try{live=JourneyBook.get(data,p.getUUID(),false);}
             catch(RuntimeException invalid){fail(p,"行程记录异常，已取消本次补货");return;}
@@ -134,18 +193,14 @@ public final class SupplyRefill {
             if(result==Outcome.APPLIED && receipt!=null)data.put(JourneyBook.LIVE,receipt);
             menu.broadcastChanges();
             if(result==Outcome.APPLIED){
-                var rest=need.missing(plan.moved);
-                var msg=Component.literal("已从箱内补入 "+JourneyDesk.stock(plan.moved));
-                if(!rest.empty()){
-                    msg.append(" · 仍缺 "+JourneyDesk.stock(rest));
-                    if(TripCrew.enabled())msg.append(action("查生产",TripCrew.key(mode,request.extended())+" line"));
-                }
-                p.sendSystemMessage(msg.append(action("核对","trip "+mode.key()+(request.extended()?" long":""))));
+                report(p,request,plan,current.missing(need));
             }else if(result==Outcome.REVIEW){
                 LogUtils.getLogger().error("Expedition supply transfer needs manual inventory review");
                 fail(p,"补货中断，无法确认回滚。请先核对容器和背包。");
             }else fail(p,"库存已变动或未接受交接，本次补货已取消");
-        }catch(RuntimeException incompatible){
+        }catch(IllegalArgumentException changed){
+            fail(p,"行程或物资记录已变化，已结束本次补货，请关箱核对。");
+        }catch(RuntimeException | LinkageError incompatible){
             LogUtils.getLogger().warn("Expedition supply check interrupted",incompatible);
             fail(p,"补货检查中断，请核对容器和背包。");
         }

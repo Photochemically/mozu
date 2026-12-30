@@ -18,12 +18,15 @@ import static dev.expedition.exchange.Exchange.*;
 final class SupplyDesk {
     private SupplyDesk(){}
     static LiteralArgumentBuilder<CommandSourceStack> route(Mode mode,boolean extended){
-        return literal("line").executes(c->{
+        var line=literal("line").executes(c->{
             var p=c.getSource().getPlayerOrException();
             return report(p,mode,extended,List.of(p));
         });
+        for(var f:TravelRecord.Focus.values())if(f.available(mode,true,true,true))
+            line.then(literal(f.key()).executes(c->PackingDesk.production(c.getSource().getPlayerOrException(),mode,extended,f)));
+        return line;
     }
-    private static Routes routes(ServerPlayer p,Mode mode){
+    static Routes routes(ServerPlayer p,Mode mode){
         var r=FieldRation.valueOf(mode.name());
         boolean food=loaded.rations() && RationRecipes.food(p,r);
         var f=FieldFind.valueOf(mode.name());
@@ -46,8 +49,7 @@ final class SupplyDesk {
         int self=members.indexOf(p);
         var own=bags.get(self);
         var r=FieldRation.valueOf(mode.name());
-        var f=FieldFind.valueOf(mode.name());
-        var title=Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")+" · "+members.size()+" 人用量")
+        var title=Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")+" · 通用 "+members.size()+" 人用量")
             .withStyle(ChatFormatting.GOLD).append(action("个人清单",TripCrew.key(mode,extended)));
         if(members.size()==1)title.append(action("组队",TripCrew.key(mode,extended)+" crew"));
         p.sendSystemMessage(title);
@@ -61,25 +63,40 @@ final class SupplyDesk {
         split(issue," "+r.label,order.meals,self);
         if(loaded.finds())split(issue," 显迹粉",order.powders,self);
         p.sendSystemMessage(issue);
+        process(p,mode,order,routes,self,members.size());
+        if(own.skipped>0)send(p,"你有 "+own.skipped+" 堆异常物品未统计");
+        p.sendSystemMessage(Component.literal("按当前随身物品估算，设备、热源与罐中液体另备。不会自动取放，交接后重新核对。")
+            .withStyle(ChatFormatting.GRAY));
+        return 1;
+    }
+    static void personal(ServerPlayer p,ResupplyPlan plan){
+        var order=plan.order();
+        var line=Component.literal("现货 ");
+        split(line,plan.mode()==Mode.DIVE?"水下灯":"照明",order.lights,0);
+        split(line," 行粮或药水",order.meals,0);
+        if(order.powders.target()>0)split(line," 显迹粉",order.powders,0);
+        p.sendSystemMessage(line);
+        process(p,plan.mode(),order,plan.routes(),0,1);
+        send(p,"留样不投料。设备、热源和供液另备。开箱只补普通成品，工具与供气自备。");
+    }
+    private static void process(ServerPlayer p,Mode mode,ProvisionOrder order,Routes routes,int self,int count){
+        var r=FieldRation.valueOf(mode.name());
+        boolean dive=mode==Mode.DIVE;
         lighting(p,order,routes,dive);
         kitchen(p,order,r,routes);
-        if(loaded.finds())powder(p,order,f,routes);
+        if(order.powders.target()>0)powder(p,order,FieldFind.valueOf(mode.name()),routes);
 
         var mine=order.assigned.get(self);
         if(!mine.isEmpty()){
-            var line=Component.literal(members.size()==1?"投料合计":"你负责备料").withStyle(ChatFormatting.AQUA);
+            var line=Component.literal(count==1?"投料合计":"你负责备料").withStyle(ChatFormatting.AQUA);
             mine.forEach((id,n)->add(line,id,n));
             p.sendSystemMessage(line);
-        }else if(members.size()>1 && order.afterFluid.get(self).isEmpty())send(p,"你无需提供加工原料。请按上方提示调剂成品。");
+        }else if(count>1 && order.afterFluid.get(self).isEmpty())send(p,"你无需提供加工原料。请按上方提示调剂成品。");
         if(!order.afterFluid.get(self).isEmpty()){
             var reserve=Component.literal("若能供液，你另备").withStyle(ChatFormatting.YELLOW);
             order.afterFluid.get(self).forEach((id,n)->add(reserve,id,n));
             p.sendSystemMessage(reserve);
         }
-        if(own.skipped>0)send(p,"你有 "+own.skipped+" 堆异常物品未统计");
-        p.sendSystemMessage(Component.literal("按当前随身物品估算，设备、热源与罐中液体另备。不会自动取放，交接后重新核对。")
-            .withStyle(ChatFormatting.GRAY));
-        return 1;
     }
     private static void split(MutableComponent text,String title,Split s,int self){
         text.append(title+" "+s.packed()+"/"+s.target());

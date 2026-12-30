@@ -16,7 +16,13 @@ record PackingPlan(Mode mode,boolean extended,Focus focus,int field,int atHome,i
     }
     boolean observe(){return observations>0;}
     // Mineral powder reveals ore, and path powder marks doors/rails, not old site chests.
-    boolean powder(){return focus==Focus.ALL || field>0 && (mode==Mode.RUIN || mode==Mode.DIVE);}
+    boolean powder(){
+        return switch(focus){
+            case ALL -> true;
+            case WILD,LIMBO -> false;
+            case SITES,POTTERY,RELICS -> field>0 && (mode==Mode.RUIN || mode==Mode.DIVE);
+        };
+    }
     boolean glass(boolean finds){return observe() || (finds && powder());}
     JourneyBook.Stock target(JourneyBook.Stock standard){
         return new JourneyBook.Stock(standard.lights(),standard.meals(),powder()?standard.powders():0);

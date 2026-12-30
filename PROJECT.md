@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.63.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.64.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[按目标生产与补货](work/integration/EXCHANGE.md#resupply-0640)复用个人 PackingPlan 和扣除收藏、随身用品后的 HaulPlan 余量。ResupplyPlan 以单人 ProvisionOrder 统一备料、加工、待供液留料及两类补货上限。ResupplyIntent 只随本人一次开箱许可驻留内存，按行程与重点重查，RefillPlan 区分缺货与背包空间，实收后才更新原行程。未新增存档字段或物品转移入口。
 
 [按目标备料与分料](work/integration/EXCHANGE.md#packing-0630)复用探索目标、行程见闻和回程整理。PackingPlan 将本人的有效图鉴化为工具与目标需求，SampleCover 合并可共用的普通样品。HaulPlan 分开上一趟净增和下一趟目的地，PackingTool 核对实际工具配方，PackingSplit 以同一份余量依次估计收购、额外加工和未分配物资。全部按请求重算，不新增存档字段、自动操作或跨玩家共享。
 

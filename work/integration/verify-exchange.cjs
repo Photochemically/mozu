@@ -398,6 +398,13 @@ function inspect(config=cfg) {
   contains('PackingDesk',['TravelRecord','PackingPlan','HaulBag','JourneyBook','GoalDesk','JourneyDesk',
     'PackingSplit','HaulDeals','RationRecipes','CrewPersonal$Kit','trip pack','split']);
   contains('HaulBag',['SampleCover','remainingTarget','sampleCost','PackingPlan']);
+  contains('ResupplyPlan',['ProvisionOrder','HaulPlan$Planner','FLUID','POWDER','afterFluid','gaps']);
+  contains('ResupplyIntent',['JourneyBook','TravelRecord','limit','ceiling','active']);
+  contains('RefillRequests$Request',['ResupplyIntent']);
+  contains('SupplyRefill',['ResupplyIntent','PackingPlan','HaulBag','limit','unavailable','noSpace','full']);
+  contains('PackingDesk',['ResupplyPlan','SupplyDesk','trip pack','line']);
+  contains('SupplyDesk',['PackingDesk','ResupplyPlan']);
+  contains('JourneyDesk',['trip pack line','HaulBag','ResupplyPlan']);
   contains('PackingPlan',['GoalSurvey','GoalBook','GoalLimbo','TravelRecord$Focus']);
   contains('PackingTool',['ShapedRecipe','ShapelessRecipe','RationRecipes','forge:ingots/copper','forge:gems/amethyst','forge:rods/wooden']);
   contains('PackingSplit',['HaulMarket','FieldRation','Departure','FieldFind']);

@@ -11,7 +11,7 @@ import static dev.expedition.exchange.FieldKits.Mode;
 /** Built for a single request. No menu cursor, equipment, nearby storage or companion inventory. */
 record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind.Supply> grinding,
                Bestiary.Journal journal,boolean badNotes,Production made) {
-    record Production(Departure.LightPlan lights,FieldRation.Batch meals,int powders,List<PackingTool.Bill> tools){}
+    record Production(Departure.LightPlan lights,FieldRation.Batch meals,int powders,List<PackingTool.Bill> tools,ResupplyPlan supply){}
     static Bundle key(ItemStack s){
         if(s.isEmpty() || !RepairWatch.safe(s) || s.getCount()>64 || s.getCount()>s.getMaxStackSize()
                 || s.getMaxStackSize()<=1 || s.isDamageableItem())return null;
@@ -63,6 +63,24 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
         }
         return new Base(planner,samples,bad,other);
     }
+    private static JourneyBook.Stock protect(Base base,DepartureBag bag,FieldKits.Mode mode,
+                                             JourneyBook.Stock target,PackingPlan next){
+        var planner=base.planner();
+        var carried=JourneyLog.stock(bag,mode);
+        planner.packed(planner.remainingTarget(target,carried),loaded.rations(),loaded.finds(),
+            next!=null && next.handLight() && !PackingPlan.HAND_LIGHTS.contains(base.other()));
+        return carried;
+    }
+    // A refill needs no previous receipt, resale bid or tool recipe. Always protect the same
+    // specimens and hand light before estimating how many finished items can be made.
+    static ResupplyPlan supplies(ServerPlayer p,PackingPlan next,DepartureBag bag){
+        var base=collect(p,null,next,bag);
+        require(!base.bad() && !next.uncertain() && bag.skipped==0,"Unverified supply inventory");
+        var mode=next.mode();
+        var target=next.target(JourneyLog.target(mode,next.extended()));
+        var ready=protect(base,bag,mode,target,next);
+        return ResupplyPlan.reserve(mode,target,ready,base.planner(),SupplyDesk.routes(p,mode));
+    }
     static HaulBag inspect(ServerPlayer p,JourneyBook trip,PackingPlan next,DepartureBag bag){
         var base=collect(p,trip,next,bag);
         boolean bad=base.bad();
@@ -70,17 +88,17 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
         var mode=next==null?trip.mode():next.mode();
         var target=JourneyLog.target(mode,next==null?trip.extended():next.extended());
         if(next!=null)target=next.target(target);
-        var carried=JourneyLog.stock(bag,mode);
-        planner.packed(planner.remainingTarget(target,carried),loaded.rations(),loaded.finds(),
-            next!=null && next.handLight() && !PackingPlan.HAND_LIGHTS.contains(base.other()));
+        var carried=protect(base,bag,mode,target,next);
+        var supply=next!=null && TripCrew.enabled()
+            ?ResupplyPlan.reserve(mode,target,carried,planner,SupplyDesk.routes(p,mode)):null;
         int packed=bag.light.packed(mode==Mode.DIVE);
-        var lamps=packed<target.lights()?planner.lamps(packed,target.lights(),DepartureLights.routes(p)):
+        var lamps=supply!=null?supply.order().lamps:packed<target.lights()?planner.lamps(packed,target.lights(),DepartureLights.routes(p)):
             new Departure.LightPlan(0,0,0,0,0);
         List<PackingTool.Bill> tools=next==null?List.of():PackingTool.prepare(p,next,CrewPersonal.Kit.read(bag),planner);
-        var meals=new FieldRation.Batch(0,0);
-        int powders=0;
+        var meals=supply!=null?supply.order().food:new FieldRation.Batch(0,0);
+        int powders=supply!=null?supply.order().powderOutput():0;
         var recipes=EnumSet.noneOf(FieldRation.Route.class);
-        if(loaded.rations()){
+        if(supply==null && loaded.rations()){
             var r=FieldRation.valueOf(mode.name());
             if(RationRecipes.food(p,r)){
                 for(var route:FieldRation.Route.values())if(RationRecipes.valid(p,r,route))recipes.add(route);
@@ -95,11 +113,15 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
                 for(var s:f.sources){
                     int n=planner.free(s.id());
                     if(n<=0 || f.mode!=mode && (trip==null || trip.available(s.id(),n,0)==0))continue;
-                    var route=FindShelf.supply(p,f,s,n);
+                    FieldFind.Supply route;
+                    if(supply!=null && f.mode==mode){
+                        var mill=supply.routes().mills().stream().filter(row->row.source().equals(s)).findFirst().orElseThrow();
+                        route=new FieldFind.Supply(s,n,mill.mill(),mill.energy());
+                    }else route=FindShelf.supply(p,f,s,n);
                     grinds.put(s.id(),route);
                     applicable.add(route);
                 }
-                if(f.mode==mode)powders=planner.powders(Math.max(0,target.powders()-bag.powders(f)),applicable);
+                if(supply==null && f.mode==mode)powders=planner.powders(Math.max(0,target.powders()-bag.powders(f)),applicable);
             }
         }
         Bestiary.Journal journal=null;
@@ -107,7 +129,7 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
             try{journal=Bestiary.Journal.load(ledger(p),p.getUUID());}
             catch(IllegalArgumentException invalid){bad=true;}
         }
-        return new HaulBag(planner.finish(),base.samples(),grinds,journal,bad,new Production(lamps,meals,powders,tools));
+        return new HaulBag(planner.finish(),base.samples(),grinds,journal,bad,new Production(lamps,meals,powders,tools,supply));
     }
     List<String> sources(String id){
         if(journal==null)return List.of();

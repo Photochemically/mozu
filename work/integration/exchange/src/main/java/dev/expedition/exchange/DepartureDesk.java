@@ -73,7 +73,7 @@ final class DepartureDesk {
                 .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip")));
             if(TripCrew.enabled()){
                 String path=TripCrew.key(selected,extended);
-                p.sendSystemMessage(Component.empty().append(action("补给生产",path+" line"))
+                p.sendSystemMessage(Component.empty().append(action("通用生产",path+" line"))
                     .append(action("临时组队",path+" crew")).append(action("队伍分料","trip crew")).append(CrewDesk.link()));
             }
             var notes=new ArrayList<Note>();

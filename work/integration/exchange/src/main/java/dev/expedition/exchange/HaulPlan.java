@@ -7,7 +7,7 @@ import static dev.expedition.exchange.FieldKits.Mode;
 /** A projection of one closed trip onto today's bag. No stack identities in the receipt. */
 record HaulPlan(Map<String,Integer> gains, Map<Bundle,Integer> stock, Map<Bundle,Integer> surplus,
                 Map<Bundle,Integer> returned, List<Hold> holds, Map<String,Integer> carried) {
-    enum Reason { SAMPLE, TOOL, CRAFT, LIGHT, MEAL, POWDER }
+    enum Reason { SAMPLE, TOOL, CRAFT, LIGHT, MEAL, POWDER, FLUID }
     record Hold(String id,int count,Reason reason) {}
     static Bundle unit(String id){return new Bundle(id,1);}
     HaulPlan {

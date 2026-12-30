@@ -5,14 +5,19 @@ import static dev.expedition.exchange.FieldKits.Mode;
 
 /** Single-use permission. An unrelated chest cannot satisfy the pending physical click. */
 final class RefillRequests {
-    record Request(Mode mode,boolean extended,long expires){}
+    record Request(Mode mode,boolean extended,long expires,ResupplyIntent intent){}
     record Click(String dimension,long position,int tick){}
     private final Map<UUID,Request> armed=new HashMap<>();
     private final Map<UUID,Click> clicks=new HashMap<>();
     void arm(UUID owner,Mode mode,boolean extended,long now,int seconds){
+        arm(owner,mode,extended,now,seconds,null);
+    }
+    void arm(UUID owner,Mode mode,boolean extended,long now,int seconds,ResupplyIntent intent){
+        if(intent!=null && (!owner.equals(intent.owner()) || mode!=intent.mode() || extended!=intent.extended()))
+            throw new IllegalArgumentException("Mismatched request");
         if(seconds<1 || seconds>120)throw new IllegalArgumentException();
         clicks.remove(owner);
-        armed.put(owner,new Request(mode,extended,now+seconds*1000L));
+        armed.put(owner,new Request(mode,extended,now+seconds*1000L,intent));
     }
     boolean pending(UUID owner,long now){
         var request=armed.get(owner);
