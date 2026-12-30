@@ -49,6 +49,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(TradeReceipt.class);
         MinecraftForge.EVENT_BUS.register(GearCheck.class);
         MinecraftForge.EVENT_BUS.register(FitReceipt.class);
+        MinecraftForge.EVENT_BUS.register(GearReceipt.class);
         MinecraftForge.EVENT_BUS.register(EnhancementSafety.class);
         MinecraftForge.EVENT_BUS.register(ServiceAnvil.class);
         MinecraftForge.EVENT_BUS.register(ArmorBench.class);
@@ -63,6 +64,7 @@ public final class Exchange {
         event.addListener(new SimpleJsonResourceReloadListener(new Gson(),"expedition_exchange") {
             @Override protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
                 FitReceipt.clear();
+                GearReceipt.clear();
                 loaded=Catalog.load(
                     name->files.get(ResourceLocation.parse("expedition:"+name)),
                     name->manager.getResource(ResourceLocation.parse("expedition:expedition_exchange/"+name+".json")).isPresent(),
@@ -222,6 +224,7 @@ public final class Exchange {
         boolean recipeReady=!state.fitting() || !PartFit.enabled() || PartRecipe.ready(player);
         if(state.fitting())summary+=!PartFit.enabled()?" · 部件试装缺少换装或专长模块":recipeReady?
             " · 寂静换件配方已登记":" · 寂静换件配方缺失或被替换";
+        if(state.receipts())summary+=GearReceipt.enabled()?" · 维修与整件替换核对":" · 核对需启用装备三案对照";
         if(state.decisions())summary+=GearPlanMenu.enabled()?
             (PartFit.enabled()?" · 装备三案对照":" · 维修与整件替换对照"):" · 装备方案缺少整套维修或换装模块";
         if(state.roster())summary+=" · 整套备料已启用";

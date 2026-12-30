@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.50.0 维修与整件替换结果核对](work/integration/EXCHANGE.md#result-0500)配套 `expedition-exchange-0.50.0.jar`。沿用 0.49.0 依赖，增加可选 `gear_receipts`，需要 `gear_decisions`、`loadout_review`、`set_service`。离线验证包括 `gear-receipts.test.cjs`、交易组件测试、`verifyLimbo` 内的 Forge 铁砧参数与经验读取检查、`verify-exchange.cjs`。运行 Node 测试时指定源文件模式 `node --test --test-concurrency=2 "**/*.test.cjs"`，避免把 Gradle 的网页报告当测试。临时目录须可创建目录链接才能验证汉化交付保护。
+
 [0.49.0 维修、换件与整件替换](work/integration/EXCHANGE.md#plan-0490)配套 `expedition-exchange-0.49.0.jar`。沿用 0.48.0 原件，无新增下载。入口需 `gear_decisions`、`loadout_review`、`set_service`。换件另需原试装条件。运行 `gear-decisions.test.cjs`、交易组件回归与 `verifyLimbo`，再用 `verify-exchange.cjs` 核对重映射成品。
 
 [0.48.0 工作台换件与整套试装](work/integration/EXCHANGE.md#fit-0480)配套 `expedition-exchange-0.48.0.jar`。沿用 Silent Gear 1.20.1-3.6.7 原件及现有依赖，无新增下载。联用 `part_fitting`、`gear_specialties`、`loadout_review`，整套维修与远征观测可选。校验原配方标识、实现、余件与工作台事件顺序。组件指纹见[离线记录](PROGRESS.md#fit-0480)。

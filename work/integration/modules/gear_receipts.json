@@ -1,0 +1,29 @@
+{
+  "id": "gear_receipts",
+  "title": "维修与整件替换结果核对",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/receipts.json": {
+      "schema": 1,
+      "minutes": 10,
+      "slots": 6
+    }
+  },
+  "recipes": {},
+  "tooltips": {
+    "minecraft:iron_helmet": [
+      "/mozu gear plan 记下维修或换装方案，操作后点「核对结果」。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:iron_helmet": [
+      "输入 /mozu gear plan 选装备，记下维修或整件替换方案。也能直接在整套备料或两件试换时记下。",
+      "按提示手动处理，旧件放回备品原格。收好物品、关闭容器，再用 /mozu gear plan check 看六槽结果。",
+      "对照耐久、附魔、套装、预计用料和经验。铁砧取件单列，库存和经验净变化可能包含其他活动。",
+      "每人保留一份，约十分钟有效。离线、跨维度、重生或重载后清除。换部件仍用 /mozu gear fit check。"
+    ]
+  }
+}

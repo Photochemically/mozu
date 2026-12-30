@@ -61,13 +61,17 @@ final class GearPlanMenu {
         configure(item,1);
         configure(first,2);
         configure(second,3);
-        return literal("plan").executes(c->index(c.getSource().getPlayerOrException())).then(slot.then(item.then(first.then(second))));
+        return literal("plan").executes(c->index(c.getSource().getPlayerOrException()))
+            .then(literal("check").executes(c->GearReceipt.check(c.getSource().getPlayerOrException(),false))
+                .then(literal("details").executes(c->GearReceipt.check(c.getSource().getPlayerOrException(),true))))
+            .then(literal("clear").executes(c->GearReceipt.remove(c.getSource().getPlayerOrException())))
+            .then(slot.then(item.then(first.then(second))));
     }
     private static void configure(ArgumentBuilder<CommandSourceStack,?> node,int count){
         for(boolean mix:new boolean[]{false,true}){
             var branch=mix?literal("mix"):node;
             branch.executes(c->open(c,count,mix,"show"));
-            for(var command:List.of("details","mark"))
+            for(var command:List.of("details","mark","repair","replace"))
                 branch.then(literal(command).executes(c->open(c,count,mix,command)));
             for(var menu:List.of("spare","part","plus")){
                 if(menu.equals("plus") && count!=2)continue;
@@ -84,6 +88,7 @@ final class GearPlanMenu {
     private static int index(ServerPlayer p){
         if(!allowed(p))return 0;
         var scan=new LoadoutScan(p);
+        GearReceipt.link(p);
         int count=0;
         p.sendSystemMessage(Component.literal("维修、换件还是换整件？先选要处理的装备。"));
         for(var slot:RepairWatch.SLOTS){
@@ -112,6 +117,7 @@ final class GearPlanMenu {
             int pos=TARGETS.indexOf(request.target());
             var scan=new GearPlanScan(new LoadoutScan(p),pos==6?null:RepairWatch.SLOTS.get(pos),mix);
             return switch(mode){
+                case "repair","replace" ->GearReceipt.fromPlan(scan,request,mode.equals("replace"));
                 case "spare","part","plus" ->browse(scan,request,mode,getInteger(c,"page"));
                 default->GearPlanReport.show(scan,request,mode.equals("details"),mode.equals("mark"));
             };

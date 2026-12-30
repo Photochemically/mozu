@@ -11,6 +11,7 @@ import static dev.expedition.exchange.RepairRoster.*;
 final class RepairShelf {
     final Map<Supply,Integer> counts=new LinkedHashMap<>();
     final Map<Supply,ItemStack> samples=new LinkedHashMap<>();
+    final Map<String,GearOutcome.Tariff> tariffs=new HashMap<>();
     final List<Job> jobs=new ArrayList<>();
     final List<String> notes=new ArrayList<>();
     final Map<String,String> details=new LinkedHashMap<>();
@@ -56,7 +57,7 @@ final class RepairShelf {
                     }else details.put(place,"未接入寂静维修");
                 }else{
                     var base=ServiceAnvil.match(player,item);
-                    if(base!=null)industrial(item,wear,base,routes);
+                    if(base!=null)industrial(place,item,wear,base,routes);
                     // Standard armour and tool ingredients only. Never guess other mod repair recipes.
                     if(base==null || mix)nativeRoutes(item,wear,routes,base!=null);
                 }
@@ -66,30 +67,33 @@ final class RepairShelf {
         if(skipped>0)notes.add("跳过 "+skipped+" 个异常材料或数据过大的物品");
     }
     private void supply(ItemStack stack,int slot){
-        var id=SilentParts.key(stack);
-        if(stack.getCount()<1 || stack.getCount()>Math.min(64,stack.getMaxStackSize()))return;
-        boolean kit=KitStorage.occupied(stack);
-        if(kit && (!mix || stack.getCount()!=1))return;
-        var grade=kit?Quality.NONE:GradedMarket.quality(stack.getTag());
-        if(grade==null || !mix && grade!=Quality.NONE)return;
-        if(!kit && (stack.isDamageableItem() || stack.hasCraftingRemainingItem()))return;
-        var key=new Supply(id,grade,kit?slot:-1);
-        if(!kit){
-            var canonical=ForgeGuide.sample(id);
-            if(canonical.isEmpty())return;
-            if(grade!=Quality.NONE)canonical.getOrCreateTag().putString(GradedMarket.KEY,grade.name());
-            if(!ItemStack.isSameItemSameTags(canonical,stack))return;
-        }
+        var key=eligible(stack,slot,mix);
+        if(key==null)return;
         samples.putIfAbsent(key,stack);
         counts.merge(key,stack.getCount(),Integer::sum);
     }
-    private void industrial(ItemStack item,RepairWatch.Wear wear,Maintenance.Rule base,List<Route> routes){
+    // One classification for forecast, later inventory reading and anvil input.
+    // Slot -1 is the right slot of an anvil, never a repair kit.
+    static Supply eligible(ItemStack stack,int slot,boolean mix){
+        if(stack.isEmpty() || stack.getCount()>Math.min(64,stack.getMaxStackSize()))return null;
+        var id=SilentParts.key(stack);
+        boolean kit=KitStorage.occupied(stack);
+        if(kit)return slot>=0 && mix && stack.getCount()==1?new Supply(id,Quality.NONE,slot):null;
+        var grade=GradedMarket.quality(stack.getTag());
+        if(grade==null || !mix && grade!=Quality.NONE || stack.isDamageableItem() || stack.hasCraftingRemainingItem())return null;
+        var canonical=ForgeGuide.sample(id);
+        if(canonical.isEmpty())return null;
+        if(grade!=Quality.NONE)canonical.getOrCreateTag().putString(GradedMarket.KEY,grade.name());
+        return ItemStack.isSameItemSameTags(canonical,stack)?new Supply(id,grade,-1):null;
+    }
+    private void industrial(String place,ItemStack item,RepairWatch.Wear wear,Maintenance.Rule base,List<Route> routes){
         var normal=ForgeGuide.sample(base.material());
         var fee=ServiceAnvil.care(item,0);
         if(normal.isEmpty() || fee==null || item.getItem().isValidRepairItem(item,normal))return;
         int prior=fee.prior(),max=wear.max(),damage=wear.damage();
         var standard=ordinary(base,max,damage,prior);
         if(standard==null)return;
+        tariffs.put(place,new GearOutcome.Tariff(base,prior));
         routes.add(new Route(standard));
         if(!mix)return;
         var part=ForgeGuide.partFor(wear.id());

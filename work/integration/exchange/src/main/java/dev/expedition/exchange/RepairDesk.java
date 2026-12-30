@@ -22,8 +22,10 @@ final class RepairDesk {
             return ServiceAnvil.preview(player);
         });
         var set=literal("set").executes(c->show(c.getSource().getPlayerOrException(),false,false))
+            .then(literal("mark").executes(c->GearReceipt.fromService(c.getSource().getPlayerOrException(),false)))
             .then(literal("details").executes(c->show(c.getSource().getPlayerOrException(),false,true)))
             .then(literal("mix").executes(c->show(c.getSource().getPlayerOrException(),true,false))
+                .then(literal("mark").executes(c->GearReceipt.fromService(c.getSource().getPlayerOrException(),true)))
                 .then(literal("details").executes(c->show(c.getSource().getPlayerOrException(),true,true))));
         return root.then(set).then(literal("watch")
             .then(literal("on").executes(c->RepairWatch.set(c.getSource().getPlayerOrException(),true)))
@@ -82,6 +84,7 @@ final class RepairDesk {
         var plan=comparison.chosen();
         String command=mix?"service set mix":"service set";
         if(GearPlanMenu.enabled())p.sendSystemMessage(action("维修、换件与整件替换",GearPlanMenu.ROOT));
+        GearReceipt.link(p);
         p.sendSystemMessage(Component.literal((mix?"比较替代":"普通备料")+" · 受损 "+plan.rows().size()
                 +" 件，材料可修满 "+plan.ready()+" 件")
             .append(action(mix?"只用普通料":"比较替代",mix?"service set":"service set mix"))
@@ -107,6 +110,7 @@ final class RepairDesk {
         if(plan.unresolved()>0)p.sendSystemMessage(Component.literal("有 "+plan.unresolved()+" 件缺少完整估算，请核对对应槽位。"));
         if(shelf.silent)p.sendSystemMessage(Component.literal("寂静装备只计一次操作，请按所列数量分料，修后重查。"));
         cost(p,plan);
+        if(GearReceipt.enabled() && !plan.rows().isEmpty())p.sendSystemMessage(action("记下整套维修",command+" mark"));
         if(mix)p.sendSystemMessage(Component.literal("额外考虑现有原生材料、分级料、备用法石与维修包。保留最后一枚适配法石。修理不转移品质。"));
         if(plan.limited())p.sendSystemMessage(Component.literal("组合较多，已限制比较范围，可能还有更省的搭配。"));
         if(Exchange.loaded.loadout())p.sendSystemMessage(action("换装后还缺什么","gear swap"));

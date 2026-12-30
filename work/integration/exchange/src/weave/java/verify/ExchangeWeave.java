@@ -296,6 +296,7 @@ public final class ExchangeWeave extends P2Weave {
                 "AnvilUpdateEvent.getOutput","setItem","AnvilUpdateEvent.getCost","setMaximumCost","AnvilUpdateEvent.getMaterialCost");
         provider.sequence(root+"inventory.AnvilMenu","createResult","ForgeHooks.onAnvilChange","isValidRepairItem",
                 "getDamageValue","getMaxDamage","setDamageValue","calculateIncreasedRepairCost");
+        provider.verifyAnvilReceipt();
         provider.sequence(root+"inventory.AnvilMenu","onTake","giveExperienceLevels","ForgeHooks.onAnvilRepair","setItem","shrink");
         provider.sequence(root+"inventory.ResultSlot","checkTakeAchievements","ForgeEventFactory.firePlayerCraftingEvent");
         provider.sequence(root+"inventory.ResultSlot","onTake","checkTakeAchievements","getRemainingItemsFor","removeItem");
@@ -501,6 +502,53 @@ public final class ExchangeWeave extends P2Weave {
         for(var m:getClassNode(owner).methods)if(m.name.equals(method))
             for(var insn:m.instructions)if(insn instanceof org.objectweb.asm.tree.IntInsnNode c && c.operand==value)count++;
         if(count!=expected)throw new AssertionError("Changed capacity "+owner+" "+value+" x "+count);
+    }
+
+
+    // This evidence is only valid for a take with the original left and right
+    // slots and the result in this order. Guard the Forge argument reordering.
+    private void verifyAnvilReceipt() throws Exception {
+        var event="net.minecraftforge.event.entity.player.AnvilRepairEvent";
+        var owner=event.replace('.','/');
+        var hooks=getClassNode("net.minecraftforge.common.ForgeHooks");
+        int verified=0;
+        for(var method:hooks.methods)if(method.name.equals("onAnvilRepair")){
+            for(var insn:method.instructions)if(insn instanceof MethodInsnNode call &&
+                    call.owner.equals(owner) && call.name.equals("<init>")){
+                var cursor=insn.getPrevious();
+                // Walk backwards: result, right, left, player.
+                for(int expected:new int[]{1,3,2,0}){
+                    while(cursor!=null && cursor.getOpcode()<0)cursor=cursor.getPrevious();
+                    if(!(cursor instanceof org.objectweb.asm.tree.VarInsnNode arg) ||
+                            cursor.getOpcode()!=org.objectweb.asm.Opcodes.ALOAD || arg.var!=expected)
+                        throw new AssertionError("Forge changed its anvil event argument order");
+                    cursor=cursor.getPrevious();
+                }
+                verified++;
+            }
+        }
+        if(verified!=1)throw new AssertionError("Expected one Forge anvil event");
+        var type=getClassNode(event);
+        for(var key:java.util.List.of("left","right","output")){
+            int slot=switch(key){case "left"->2;case "right"->3;default->4;};
+            int fields=0;
+            for(var method:type.methods)for(var insn:method.instructions)
+                if(insn instanceof org.objectweb.asm.tree.FieldInsnNode field &&
+                    field.owner.equals(owner) && field.name.equals(key)){
+                    if(method.name.equals("<init>") && field.getOpcode()==org.objectweb.asm.Opcodes.PUTFIELD &&
+                        insn.getPrevious() instanceof org.objectweb.asm.tree.VarInsnNode input && input.var==slot)fields|=1;
+                    if(method.name.equalsIgnoreCase("get"+key) && field.getOpcode()==org.objectweb.asm.Opcodes.GETFIELD)fields|=2;
+                }
+            if(fields!=3)throw new AssertionError("Unexpected anvil event "+key);
+        }
+        sequence("net.minecraftforge.common.ForgeHooks","onAnvilRepair","AnvilRepairEvent.<init>","post","getBreakChance");
+        // Placebo 8.6.3 uses a cumulative cost twice for its affordability
+        // test. Debiting instead calls Player.giveExperiencePoints (m_6756_).
+        String utility="dev.shadowsoffire.placebo.util.EnchantmentUtils";
+        sequence(utility,"getExperience","getTotalExperienceForLevel","getTotalExperienceForLevel");
+        sequence(utility,"chargeExperience","getExperience","m_6756_","getExperience");
+        sequence("net.minecraft.world.entity.player.Player","giveExperiencePoints","getAmount","getXpNeededForNextLevel");
+        System.out.println("CHECKED anvil receipt inputs, output and experience source");
     }
 
     private int sequences;

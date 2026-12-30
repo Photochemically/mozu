@@ -160,6 +160,12 @@ final class GearPlanReport {
         choose.append(action(scan.mix?"普通料":"比较替代",explicit.mode(!scan.mix)+(details?" details":"")));
         choose.append(action(details?"简表":"明细",cmd+(details?"":" details")));
         p.sendSystemMessage(choose);
+        if(GearReceipt.enabled()){
+            var links=action("记下维修",new Query(request.target(),0,0,0).mode(scan.mix)+" repair");
+            if(spare>=0)links.append(action("记下整件替换",new Query(request.target(),spare+1,0,0).mode(scan.mix)+" replace"));
+            p.sendSystemMessage(links);
+            GearReceipt.link(p);
+        }
         if(mark && fitted==null){
             caution(p,"本次未记录。原有试装记录不变。");
             return 0;

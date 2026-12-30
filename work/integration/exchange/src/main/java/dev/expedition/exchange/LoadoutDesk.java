@@ -35,6 +35,8 @@ final class LoadoutDesk {
                         if(mix)alt.then(detail);else node.then(detail);
                     }else if(mix)alt.executes(run);else node.executes(run);
                 }
+                (mix?alt:node).then(literal("mark").executes(c->open(c.getSource().getPlayerOrException(),
+                    getInteger(c,"slot"),pair?getInteger(c,"other"):0,0,mix,false,true)));
                 if(mix)node.then(alt);
             }
         }
@@ -47,6 +49,9 @@ final class LoadoutDesk {
     }
 
     private static int open(ServerPlayer p,int first,int second,int page,boolean mix,boolean details){
+        return open(p,first,second,page,mix,details,false);
+    }
+    private static int open(ServerPlayer p,int first,int second,int page,boolean mix,boolean details,boolean mark){
         if(!Exchange.loaded.loadout())return Exchange.fail(p,"换装对照未启用。");
         if(p instanceof FakePlayer || p.isSpectator())return Exchange.fail(p,"请由玩家在非旁观模式查看。");
         if(mix && !Exchange.loaded.roster())return Exchange.fail(p,"整套维修未启用。");
@@ -61,6 +66,7 @@ final class LoadoutDesk {
             if(page>0)return page(scan,picks.isEmpty()?null:picks.get(0),page);
             if(picks.size()==2 && !LoadoutFrame.compatible(picks.get(0),picks.get(1)))
                 return Exchange.fail(p,"一起试换时，请选两个不同部位的防具。");
+            if(mark)return GearReceipt.fromSwap(scan,picks,mix);
             return show(scan,picks,mix,details);
         }catch(RuntimeException invalid){
             return Exchange.fail(p,"未能完整读取装备。请核对物品数据和模组配置。");
@@ -159,6 +165,7 @@ final class LoadoutDesk {
         String cmd=ROOT;
         for(var pick:picks)cmd+=" "+pick.number();
         var links=action("重选",ROOT);
+        if(GearReceipt.enabled())links.append(action("记下整件替换",cmd+(mix?" mix":"")+" mark"));
         if(picks.size()==1 && picks.get(0).target().isArmor())links.append(action("再试一件",cmd+" with 1"));
         if(picks.size()==1 && GearPlanMenu.enabled()){
             var pick=picks.get(0);
