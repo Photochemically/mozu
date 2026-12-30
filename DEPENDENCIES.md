@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.62.0 下一趟远征](work/integration/EXCHANGE.md#outlook-0620)使用同版联动包与 `expedition-exchange-0.62.0.jar`，无新增模组依赖。`field_outlook` 需要 `field_departure`、`field_goals` 以及至少一个个人来源（`field_discoveries`、`field_bestiary`、`limbo_trial`）。`pageSize` 取 1 至 6，默认 5。行程、见闻、回程整理、显迹粉、小队与 JEI 分别可选。关闭建议模块后沿用原行前拾遗。
+
 [0.61.0 远征见闻](work/integration/EXCHANGE.md#notes-0610)使用同版联动包与 `expedition-exchange-0.61.0.jar`，无新增模组依赖。`field_notes` 需要 `field_departure`、`field_journey` 和至少一项个人来源（`field_discoveries`、`field_bestiary`、`limbo_trial`）。行前目标、小队、回程整理和 JEI 分别可选。关闭见闻不影响物资记录。
 
 [0.60.0 小队约定](work/integration/EXCHANGE.md#crew-0600)使用同版联动包与 `expedition-exchange-0.60.0.jar`，没有新增模组依赖。`field_coordination` 需要 `field_departure` 和 `field_logistics` 已启用才可使用。`directions`、`tools`、`supplies` 分别控制提议、工具和成品认领。`field_goals` 可选，仅用于关联个人缺页。停用约定不影响原小队分料。

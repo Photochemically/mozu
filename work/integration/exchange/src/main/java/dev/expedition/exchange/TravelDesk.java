@@ -31,11 +31,7 @@ final class TravelDesk {
         if(DiscoveryDesk.enabled()){
             try{
                 var valid=EnumSet.noneOf(Discovery.Site.class);
-                var leads=EnumSet.noneOf(Discovery.Site.class);
-                for(var site:Discovery.Site.values())if(DiscoveryDesk.valid(p,site)){
-                    valid.add(site);
-                    if(done(p,site.trigger()))leads.add(site);
-                }
+                var leads=GoalSurvey.leads(p,valid);
                 r.traces(loaded.discovery(),tag,p.getUUID(),valid,leads);
             }catch(RuntimeException bad){r.unavailable(TravelFrame.PRINTS);}
         }
@@ -171,7 +167,7 @@ final class TravelDesk {
         if(view==TravelView.LATER)nav.append(action("回到收队时",TravelView.LAST.link(trip,1)));
         if(view==TravelView.NOW)nav.append(action("途中余量","trip status"));
         else nav.append(action("回程清点","trip log"));
-        nav.append(GoalDesk.link(trip.mode(),trip.extended()));
+        nav.append(GoalDesk.link(trip.mode(),trip.extended())).append(OutlookDesk.link(trip.extended()));
         p.sendSystemMessage(nav);
     }
     private static Component detail(Gain g){

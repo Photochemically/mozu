@@ -22,7 +22,7 @@ final class GoalDesk {
         return loaded.goalPage()>0 && loaded.departure().enabled()
             && (DiscoveryDesk.enabled() || BestiaryDesk.enabled() || LimboField.active());
     }
-    private static boolean eligible(ServerPlayer p){
+    static boolean eligible(ServerPlayer p){
         return !(p instanceof FakePlayer) && !p.isSpectator() && p.isAlive() && !p.isRemoved()
             && p.containerMenu==p.inventoryMenu && p.server.getPlayerList().getPlayer(p.getUUID())==p;
     }
@@ -50,7 +50,7 @@ final class GoalDesk {
     }
     static void shortcut(ServerPlayer p,Mode m,boolean extended){
         if(!enabled() || !eligible(p))return;
-        var line=Component.empty().append(link(m,extended));
+        var line=Component.empty().append(link(m,extended)).append(OutlookDesk.link(extended));
         if(m!=null && (DiscoveryDesk.enabled() || BestiaryDesk.enabled())){
             var snapshot=GoalSurvey.inspect(p);
             line.append(" "+snapshot.summary(m));
@@ -80,7 +80,7 @@ final class GoalDesk {
         int total=Math.max(1,(lines.size()+size-1)/size);
         page=Math.min(total,page);
         var top=heading(title+" · "+page+"/"+total).append(action("换目的地",ROOT));
-        if(mode!=null)top.append(action("查备料",TripCrew.key(mode,extended))).append(CrewDesk.link()).append(TravelDesk.aimLink(mode,extended));
+        if(mode!=null)top.append(action("查备料",TripCrew.key(mode,extended))).append(CrewDesk.link()).append(TravelDesk.aimLink(mode,extended)).append(OutlookDesk.link(extended));
         p.sendSystemMessage(top);
         if(mode!=null)p.sendSystemMessage(faint(s.summary(mode)));
         if(lines.isEmpty())p.sendSystemMessage(faint("这条路线暂无可补的记录。"));
@@ -96,7 +96,8 @@ final class GoalDesk {
     }
     private static int index(ServerPlayer p,GoalSurvey s){
         p.sendSystemMessage(heading("行前拾遗 · 个人缺页").append(action("备料","trip")).append(CrewDesk.link()));
-        if(s.book()!=null)s.book().suggest().ifPresent(a->{
+        if(OutlookDesk.enabled())p.sendSystemMessage(Component.empty().append(OutlookDesk.link(false)).append(" 先看随身研究和再访建议。"));
+        else if(s.book()!=null)s.book().suggest().ifPresent(a->{
             String tip=switch(a.priority()){
                 case 0 -> "包里已有样品，先核对";
                 case 1 -> "有一件旧物等你领取";

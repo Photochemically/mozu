@@ -1,0 +1,30 @@
+{
+  "id": "field_outlook",
+  "title": "下一趟远征 · 归来研究与再访",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/outlook.json": {
+      "schema": 1,
+      "outlook": [
+        {
+          "pageSize": 5
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:paper": [
+      "用 /mozu trip next 看随身可拓的样品和下一趟建议，无须携带纸。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:paper": [
+      "回家后打开 /mozu trip next。先看看随身物件能补上哪些研究。",
+      "先拓印，再领已达条件的旧物和补给。收队时有、现在没带的样品可先翻翻存货。",
+      "点「再访」看老线索，点「探新」听传闻。只有你能看到自己的进展。"
+    ]
+  }
+}

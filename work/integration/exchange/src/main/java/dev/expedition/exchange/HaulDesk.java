@@ -73,6 +73,7 @@ final class HaulDesk {
                 .withStyle(ChatFormatting.GOLD).append(action("全部 "+all.size(),"trip sort"))
                 .append(action("先留 "+keep.size(),"trip sort keep")).append(action("加工 "+work.size(),"trip sort work"))
                 .append(action("交易 "+bids.size(),"trip sort trade")).append(action("主手","trip sort hand"));
+            header.append(OutlookDesk.link(trip.extended()));
             if(TravelDesk.enabled())header.append(action("本趟见闻","trip notes last 1 "+trip.key()));
             p.sendSystemMessage(header);
             if(bag.badNotes())p.sendSystemMessage(Component.literal("有收藏记录异常，已保留原记录。请先核对收藏再处理材料。")

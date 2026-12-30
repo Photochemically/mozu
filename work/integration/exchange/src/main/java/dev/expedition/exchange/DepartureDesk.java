@@ -28,6 +28,7 @@ final class DepartureDesk {
                     .then(SupplyDesk.route(m,true)).then(TripCrew.route(m,true))));
         }
         root.then(GoalDesk.commands());
+        root.then(OutlookDesk.commands());
         TripCrew.register(root);
         JourneyDesk.register(root);
         return root;

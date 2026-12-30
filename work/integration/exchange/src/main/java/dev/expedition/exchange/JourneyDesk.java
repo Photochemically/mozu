@@ -112,7 +112,7 @@ final class JourneyDesk {
         var after=j.end();
         var need=JourneyLog.target(j.mode(),j.extended()).missing(after.carried());
         p.sendSystemMessage(Component.literal(title(j)+(closed?" · 回程记录":" · 途中余量")).withStyle(ChatFormatting.GOLD)
-            .append(action("当前清单",key)).append(GoalDesk.link(j.mode(),j.extended())));
+            .append(action("当前清单",key)).append(GoalDesk.link(j.mode(),j.extended())).append(OutlookDesk.link(j.extended())));
         if(page==1){
             p.sendSystemMessage(Component.literal("出发 "+stock(before.carried())+"\n"+(closed?"回程 ":"当前 ")+stock(after.carried())));
             p.sendSystemMessage(Component.literal("本路线用掉行粮 "+j.mealsUsed()+"、药水 "+j.potionsUsed()+"、粉 "+j.powdersUsed()

@@ -69,7 +69,9 @@ record GoalBook(List<Stop> stops,List<Legacy> relics) {
     int ready(Mode mode){return (int)at(mode).stream().filter(Stop::canCopy).count();}
     int missing(Mode mode){return (int)at(mode).stream().filter(s->!s.stamped).count();}
     static GoalBook read(Discovery data,CompoundTag ledger,UUID owner,Set<Site> valid,Set<Site> leads,Set<String> bag){
-        var j=data.load(ledger,owner);
+        return plan(data,ledger,data.load(ledger,owner),valid,leads,bag);
+    }
+    static GoalBook plan(Discovery data,CompoundTag ledger,Journal j,Set<Site> valid,Set<Site> leads,Set<String> bag){
         var stops=new EnumMap<Site,Stop>(Site.class);
         var deposits=new HashMap<String,Site>();
         for(var site:Site.values()){

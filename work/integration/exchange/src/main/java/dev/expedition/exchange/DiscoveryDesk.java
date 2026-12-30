@@ -140,7 +140,7 @@ final class DiscoveryDesk {
             return 1;
         }
         var header=Component.literal("拾遗录 · "+j.sites().size()+"/"+Site.values().length+" 处 · 陶纹 "+j.patterns().size()+"/20")
-            .withStyle(ChatFormatting.GOLD).append(action("拓印","traces copy")).append(action("查主手","traces hand"));
+            .withStyle(ChatFormatting.GOLD).append(action("拓印","traces copy")).append(action("查主手","traces hand")).append(OutlookDesk.link(false));
         if(v!=null)header.append(action("目录","traces"));
         p.sendSystemMessage(header);
         if(v==null){
@@ -216,7 +216,7 @@ final class DiscoveryDesk {
         if(n%3!=0)p.sendSystemMessage(line);
         return 1;
     }
-    private static Component button(Volume v,Catalog.Node node,String option,boolean ready){
+    static Component button(Volume v,Catalog.Node node,String option,boolean ready){
         var prize=stack(node.reward(option));
         if(prize.isEmpty())return Component.literal(" [缺物品]").withStyle(ChatFormatting.RED);
         var line=Component.literal(" [").append(prize.getHoverName()).append(" ×"+prize.getCount()+"]");

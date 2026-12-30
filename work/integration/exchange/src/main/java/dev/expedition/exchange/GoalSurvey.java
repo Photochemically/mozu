@@ -33,21 +33,26 @@ record GoalSurvey(GoalBook book,Bestiary.Journal journal,Set<String> present,Set
             return JsonParser.parseString(new String(bytes,StandardCharsets.UTF_8)).getAsJsonObject();
         }catch(java.io.IOException unavailable){return null;}
     }
-    static GoalSurvey inspect(ServerPlayer p){
+    static Set<Site> leads(ServerPlayer p,Set<Site> valid){
+        var leads=EnumSet.noneOf(Site.class);
+        for(var site:Site.values())if(DiscoveryDesk.valid(p,site)){
+            valid.add(site);
+            if(done(p,site.trigger()))leads.add(site);
+        }
+        return leads;
+    }
+    static GoalSurvey inspect(ServerPlayer p){return inspect(p,true);}
+    static GoalSurvey inspect(ServerPlayer p,boolean includeSites){
         var tag=ledger(p);
         var owner=p.getUUID();
         var bag=DiscoveryDesk.carried(p);
         GoalBook book=null;
         Bestiary.Journal journal=null;
         var present=new HashSet<String>();
-        if(DiscoveryDesk.enabled()){
+        if(includeSites && DiscoveryDesk.enabled()){
             try{
-                var leads=EnumSet.noneOf(Site.class);
                 var valid=EnumSet.noneOf(Site.class);
-                for(var site:Site.values())if(DiscoveryDesk.valid(p,site)){
-                    valid.add(site);
-                    if(done(p,site.trigger()))leads.add(site);
-                }
+                var leads=leads(p,valid);
                 book=GoalBook.read(loaded.discovery(),tag,owner,valid,leads,bag);
             }catch(RuntimeException bad){ /* One bad book must not erase or unlock another. */ }
         }

@@ -1,5 +1,5 @@
 {
-  "version": "0.61.0",
+  "version": "0.62.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -92,6 +92,7 @@
     "field_haul": true,
     "field_goals": true,
     "field_coordination": true,
-    "field_notes": true
+    "field_notes": true,
+    "field_outlook": true
   }
 }

@@ -373,7 +373,7 @@ function inspect(config=cfg) {
   contains('RepairShelf',['GradedMarket','GradedCare','ServiceAnvil','ForgeGuide','GearRepair','m_6832_']);
   contains('RepairRoster',['ordinary','vanilla','mixed','bounded','solve','WorkshopCare']);
   contains('GearRepair$Native',['roster','looseRoutes','canRepair','getGrade','getRepairMaterials']);
-  for(const cls of ['TravelDesk','TravelFrame','TravelFrame$Reader','TravelRecord','TravelView','TravelReport$Builder',
+  for(const cls of ['OutlookDesk','OutlookHistory','OutlookPlan','OutlookResearch','TravelDesk','TravelFrame','TravelFrame$Reader','TravelRecord','TravelView','TravelReport$Builder',
       'CrewDesk','CrewPersonal','CrewPersonal$Kit','CrewRules','CrewPlan','CrewBill','SupplyTeams','GoalSurvey','GoalRoster','GoalDesk','GoalLimbo','GoalBook','RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame','PartFit','PartRecipe','PartFitPlan','FitReceipt','FitReceipt$Sample','FitReceipt$Order',
       'GearDecision','GearDecision$Reserve','GearDecision$Facts','GearPlanMenu','GearPlanScan','GearPlanReport',
       'CampMeal','RationShelf','RationRecipes','RationRecipes$Create','FieldRation',
@@ -393,6 +393,21 @@ function inspect(config=cfg) {
     else denied.push('net/minecraft/server/players/PlayerList','CrewPlan$Edit');
     if(!/^Crew(?:Desk|Personal)/.test(name))denied.push('net/minecraft/server/level/ServerPlayer','net/minecraft/world/item/ItemStack');
     for(const type of denied)assert(!pool.includes(type),name+' unexpected access to '+type);
+  }
+  contains('Catalog',['outlook','outlookPage']);
+  contains('DepartureDesk',['OutlookDesk','commands']);
+  for(const cls of ['GoalDesk','HaulDesk','JourneyDesk','TravelDesk','DiscoveryDesk'])contains(cls,['OutlookDesk','link']);
+  contains('OutlookDesk',['OutlookResearch','OutlookPlan','OutlookHistory','GoalSurvey','SUGGEST_COMMAND','traces copy']);
+  contains('OutlookResearch',['Discovery','copy','GoalBook','plan','qualifies','Claims']);
+  contains('OutlookHistory',['JourneyBook','TravelRecord','TravelView','available']);
+  contains('OutlookPlan',['GoalRoster','GoalLimbo','TravelRecord$Focus']);
+  assert.deepEqual(payload('expedition_exchange/outlook'),{schema:1,outlook:[{pageSize:5}]});
+  for(const entry of classes.filter(name=>name.startsWith(prefix+'Outlook'))){
+    const pool=jar.read(entry).toString('latin1');
+    for(const method of ['CrewPlan','SupplyTeams','SupplyRefill','PlayerTickEvent','ServerTickEvent','getPersistentData',
+        'net/minecraft/commands/arguments/EntityArgument','broadcastSystemMessage','setItem','giveExperienceLevels',
+        'RUN_COMMAND','deliver','closeContainer','teleportTo','getChunk','getBlockEntity','setStackInSlot'])
+      assert(!pool.includes(method),entry+' should only offer personal advice: '+method);
   }
   contains('Catalog',['notes','notePage']);
   contains('JourneyDesk',['TravelDesk','summary','begin','finish']);
