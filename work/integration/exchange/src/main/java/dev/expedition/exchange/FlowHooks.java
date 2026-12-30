@@ -14,6 +14,8 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.IFluidTank;
+import blusunrize.immersiveengineering.api.energy.MutableEnergyStorage;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 
@@ -63,12 +65,51 @@ public final class FlowHooks {
         var observers=PlantMeter.observers(source);
         if(observers.isEmpty() || !action.execute())return port.fill(stack,action);
         int offered=stack.getAmount(),available=source.getFluidAmount();
+        for(var m:observers)m.flow.beginPipe();
         int accepted=port.fill(stack,action);
         for(var m:observers)m.flow.outlet(offered,accepted,available);
         return accepted;
     }
     public static void afterPush(FluidTank source){
         for(var m:PlantMeter.observers(source))m.flow.afterOutlet(source.getFluidAmount());
+    }
+    public static FluidStack pull(IFluidTank tank,int amount,IFluidHandler.FluidAction action){
+        var watchers=PlantMeter.observers(tank);
+        if(watchers.isEmpty() || !action.execute() || amount<=0)return tank.drain(amount,action);
+        int before=tank.getFluidAmount();
+        var result=tank.drain(amount,action);
+        int after=tank.getFluidAmount();
+        for(var m:watchers)m.flow.port(true,amount,result.getAmount(),before,after);
+        return result;
+    }
+    public static FluidStack pull(IFluidTank tank,FluidStack request,IFluidHandler.FluidAction action){
+        var watchers=PlantMeter.observers(tank);
+        if(watchers.isEmpty() || !action.execute() || request.isEmpty())return tank.drain(request,action);
+        int before=tank.getFluidAmount(),amount=request.getAmount();
+        var result=tank.drain(request,action);
+        int after=tank.getFluidAmount();
+        for(var m:watchers)m.flow.port(true,amount,result.getAmount(),before,after);
+        return result;
+    }
+    public static int supply(IFluidTank tank,FluidStack request,IFluidHandler.FluidAction action){
+        var watchers=PlantMeter.observers(tank);
+        if(watchers.isEmpty() || !action.execute() || request.isEmpty())return tank.fill(request,action);
+        int before=tank.getFluidAmount(),amount=request.getAmount();
+        int result=tank.fill(request,action);
+        int after=tank.getFluidAmount();
+        for(var m:watchers)m.flow.port(false,amount,result,before,after);
+        return result;
+    }
+    public static int available(Object network,EnergyConnector port){
+        int value=port.getAvailableEnergy();
+        for(var m:PlantMeter.observers(network))m.grid.begin(port);
+        return value;
+    }
+    public static int load(Object port,MutableEnergyStorage storage,int amount,boolean simulate,boolean pull){
+        int paid=storage.extractEnergy(amount,simulate);
+        if(!simulate && amount>0)
+            for(var m:PlantMeter.observers(port))m.grid.load(port,pull,amount,paid);
+        return paid;
     }
     // A connector's API returns void. Check real buffer movement for the pinned concrete class only.
     public static void transfer(Object network,EnergyConnector connector,int order,boolean sink){
@@ -79,7 +120,10 @@ public final class FlowHooks {
         else connector.extractEnergy(order);
         if(observers.isEmpty())return;
         int changed=measure?before-remaining(connector,sink):-1;
-        for(var m:observers)m.flow.wire(sink,order,changed);
+        for(var m:observers){
+            m.flow.wire(sink,order,changed);
+            m.grid.wire(connector,sink,changed);
+        }
     }
     private static int remaining(EnergyConnector c,boolean sink){
         return sink?c.getRequestedEnergy():c.getAvailableEnergy();

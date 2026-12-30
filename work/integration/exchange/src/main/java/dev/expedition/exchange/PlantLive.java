@@ -184,6 +184,36 @@ final class PlantLive {
         var config=IEServerConfig.WIRES.energyWireConfigs.get(type);
         return new GridPath(length,config.maxLength.get(),config.transferRate.get(),config.connectorRate.get(),config.lossRatio.get());
     }
+    static void grid(ServerPlayer p,int supply,int a,int b,int distanceA,int distanceB,int pause){
+        p.sendSystemMessage(Component.literal("双支路试算 · 60 秒，源端 "+supply+" FE/刻，甲 "+distanceA+
+            " 格需 "+a+"，乙 "+distanceB+" 格需 "+b+"。第 15 秒起乙停取 "+pause+" 秒。"));
+        for(var material:List.of(IEWireType.COPPER,IEWireType.ELECTRUM,IEWireType.STEEL)){
+            var near=wire(distanceA,material);
+            var far=wire(distanceB,material);
+            var load=BranchPlan.run(near,far,supply,a,b,pause*20);
+            String label=material==IEWireType.COPPER?"低压":material==IEWireType.ELECTRUM?"中压":"高压";
+            String recovery=pause==0 || b==0?"":load.recovery()<0?"，恢复后未达乙需求":"，重启后 "+load.recovery()+" 刻乙首次足额";
+            p.sendSystemMessage(Component.literal(label+" · 甲取 "+load.first()+"，缺 "+load.missedA()+
+                "。乙取 "+load.second()+"，缺 "+load.missedB()+" FE。供不应求 "+load.shortTicks()+" 刻"+recovery+"。"));
+            p.sendSystemMessage(Component.literal("源端接纳 "+load.supplied()+"，未接纳 "+load.refused()+"，传输取整差 "+
+                load.loss()+"，缓冲留存 "+load.stored()+" FE（含自收 "+load.returned()+"）。"));
+        }
+        try{
+            var line=ingredients(p,"hemp","sugar_cane").line();
+            var near=wire(distanceA,IEWireType.ELECTRUM);
+            var factory=new FlowPlan(line,2,IFluidPipe.getTransferableAmount(false),near,0);
+            var r=BranchPlan.run(near,wire(distanceB,IEWireType.ELECTRUM),supply,a,b,pause*20,factory);
+            p.sendSystemMessage(Component.literal("换为中压自供电 · 麻籽和甘蔗各两槽，含冷启动。工序耗 "+
+                factory.draw+"，保产后供网 "+r.supplied()+"，甲乙共取 "+r.delivered()+"，共缺 "+
+                (r.missedA()+r.missedB())+" FE，耗油 "+factory.burned+" mB。"));
+            p.sendSystemMessage(Component.literal("距设定供电上限还差 "+r.unavailable()+
+                "，有余电但接头未接纳 "+r.refused()+"，接头留存 "+r.stored()+"，传输取整差 "+r.loss()+" FE。"));
+        }catch(IllegalArgumentException|NullPointerException changed){
+            p.sendSystemMessage(Component.literal("自供电配方或管道参数不匹配，仅显示恒定电源试算。"));
+        }
+        p.sendSystemMessage(Component.literal("空接头起步，先取后送。每条支路独立，停取仍可存电。不含共线过载或多源争用。")
+            .append(Exchange.action("选接头实测","plants watch")));
+    }
     static void flow(ServerPlayer p,int lanes,int load,int length,int closed,String oil,String crop){
         var inputs=ingredients(p,oil,crop);
         var line=inputs.line();

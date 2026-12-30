@@ -5,6 +5,7 @@ import java.util.*;
 /** One real machine, one observer. Multiple slots and acceleration still share one busy tick. */
 final class PlantSample {
     final FlowCounts flow=new FlowCounts();
+    GridLoad grid;
     ArcReceipt.Snapshot arc;
     long used,sent,spill,filledMb,burned,inputA,inputB;
     int busy,batches,dry,blocked,debits;
@@ -32,6 +33,7 @@ final class PlantSample {
     }
     void closeTick(){
         flow.closeTick();
+        if(grid!=null)grid.closeTick();
         if(active){
             if(gap>0 && busy>0)restarts++;
             gap=0;

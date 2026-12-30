@@ -11,6 +11,7 @@ import blusunrize.immersiveengineering.common.blocks.multiblocks.process.Process
 import blusunrize.immersiveengineering.common.blocks.multiblocks.logic.*;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.*;
 import net.minecraft.commands.CommandSourceStack;
@@ -103,6 +104,7 @@ public final class PlantMeter {
         return null;
     }
     private record Point(BlockEntity part,Object state,PlantSample sample,IFluidTank outlet,LocalWireNetwork network,int version){
+        Point copy(){return new Point(part,state,new PlantSample(),outlet,network,version);}
         boolean valid(ServerPlayer p){
             return part.getLevel()==p.level() && !part.isRemoved() && part.getBlockPos().closerToCenterThan(p.position(),96)
                 && SafeChunkUtils.getSafeBE(p.level(),part.getBlockPos())==part
@@ -115,23 +117,32 @@ public final class PlantMeter {
     private static final class Window {
         final List<Point> points=new ArrayList<>();
         final Map<Point,Start> initial=new IdentityHashMap<>();
+        final WorkshopPair pair=new WorkshopPair();
         int limit,elapsed,waiting;
+        Window(){}
+        Window(List<Point> shared){
+            for(var a:shared)points.add(a.copy());
+            limit=600;
+        }
         long startTime;
         void detach(){
             for(var a:points){
                 index.remove(a.state,a.sample);
                 if(a.outlet!=null)index.remove(a.outlet,a.sample);
+                if(a.sample.grid!=null)
+                    for(var port:a.sample.grid.ports.keySet())index.remove(port,a.sample);
             }
         }
         boolean step(ServerPlayer p){
             for(var a:points)if(!a.valid(p))return false;
-            if(limit==0)return ++waiting<=2400;
+            if(limit==0){pair.step();return ++waiting<=2400;}
             // Attach only at END. Never count a partial first or last tick.
             if(initial.isEmpty()){
                 for(var a:points){
                     initial.put(a,new Start(output(a.state),stored(a.state),paid(a.state)));
                     index.add(a.state,a.sample);
                     if(a.outlet!=null)index.add(a.outlet,a.sample);
+                    if(a.network!=null)GridLinks.bind(a.sample,a.network,index,p);
                 }
                 startTime=System.nanoTime();
                 measuring=Thread.currentThread();
@@ -151,9 +162,10 @@ public final class PlantMeter {
                 var f=m.flow;
                 String id=name(a.state)+" @"+a.part.getBlockPos().toShortString();
                 if(a.network!=null){
-                    say(p,id+(f.reliable()?" · 源端扣 "+f.wireTaken+"，末端实收 "+f.wireReceived+
-                        "，传输及取整损失 "+f.loss()+"，末端拒收 "+f.rejected()+" FE。":
+                    say(p,id+(f.reliable()?" · 源端扣 "+f.wireTaken+"，全网接头实收 "+f.wireReceived+
+                        "，传输及取整损失 "+f.loss()+"，接头拒收 "+f.rejected()+" FE。":
                         " · 非标准接头、源端短扣或流量不一致，无法可靠拆分线损。"));
+                    if(f.reliable())GridLinks.report(p,a.network,a.part,m,elapsed,line->say(p,line));
                     continue;
                 }
                 String label=id+" · 有功 "+m.busy+" 刻";
@@ -182,9 +194,12 @@ public final class PlantMeter {
                         say(p,"装入容器 "+f.bottled+" mB，管口累计尝试 "+f.offered+"，回执 "+f.accepted+"，源罐实扣 "+f.removed+
                             " mB。无接口 "+f.noOutlet+"，全拒 "+f.refused+"，部分接收 "+f.partial+
                             " 次，最长连续受阻 "+f.peakBlock+" 次，恢复 "+f.pipeRecoveries+" 次。");
-                        if(f.invalid!=0 || f.outletMismatch!=0 || other!=0)
-                            say(p,"异常回执 "+f.invalid+" 次，管口扣量不符 "+f.outletMismatch+" 次，口外净取 "+other+
-                                " mB。另查主动抽取、外部注液与容器，差额不直接算损耗。");
+                        if(f.pulls!=0 || f.emptyPulls!=0 || f.injected!=0)
+                            say(p,"下游主动抽走 "+f.pulled+" mB，成功 "+f.pulls+" 次（部分 "+f.partialPulls+"），空取 "+
+                                f.emptyPulls+" 次。接口外注 "+f.injected+" mB。");
+                        if(f.invalid!=0 || f.outletMismatch!=0 || f.invalidPorts!=0 || other!=0)
+                            say(p,"异常回执 "+f.invalid+" 次，管口扣量不符 "+f.outletMismatch+" 次，接口异常 "+f.invalidPorts+
+                                " 次。未归属净取 "+other+" mB，负值为净注入，不直接算损耗。");
                     }
                     if(f.noYieldTicks>0)say(p,"有 "+f.noYieldTicks+" 刻因回收无产物或空炉六槽也放不下而未排入，原料保留。");
                     if(f.mainSent+f.slagSent+f.itemRejected>0)
@@ -228,6 +243,12 @@ public final class PlantMeter {
         }
         if(windows.isEmpty())measuring=null;
     }
+    static void logout(ServerPlayer p){
+        var w=windows.remove(p.getUUID());
+        if(w!=null)w.detach();
+        for(var other:windows.values())if(other.pair.accepts(p))other.pair.reset();
+        if(windows.isEmpty())measuring=null;
+    }
     static void stop(){measuring=null;index.clear();windows.clear();}
     private static void say(ServerPlayer p,String text){p.sendSystemMessage(Component.literal(text));}
     private static int watch(ServerPlayer p){
@@ -248,10 +269,11 @@ public final class PlantMeter {
         catch(RuntimeException stale){return Exchange.fail(p,"机组尚未加载，请稍后重试。");}
         if(name(state)==null)return Exchange.fail(p,"可选榨油、发酵、精炼、柴油发电、冲压、电弧炉、粉碎机或已接线的接头。");
         var w=windows.computeIfAbsent(p.getUUID(),id->new Window());
-        if(w.limit!=0 || w.points.size()>=8)return Exchange.fail(p,"正在计量或已选满八台。可先清除选点。");
+        if(w.limit!=0 || w.points.size()>=WorkshopPair.MAX)return Exchange.fail(p,"正在计量或已选满八台。可先清除选点。");
         for(var a:w.points)if(a.state==state)return Exchange.fail(p,"这台设备或该电网已选。");
         w.points.add(new Point(part,state,new PlantSample(),outlet(state),network,network==null?0:network.getVersion()));
         w.waiting=0;
+        w.pair.reset();
         p.sendSystemMessage(Component.literal("已选 "+name(state)+"，共 "+w.points.size()+" 台。两分钟内可继续选点。")
             .append(action("继续选","plants watch")).append(action("测 30 秒","plants start")).append(action("清除","plants clear")));
         return w.points.size();
@@ -260,6 +282,7 @@ public final class PlantMeter {
         var w=windows.get(p.getUUID());
         if(w==null || w.points.isEmpty())return Exchange.fail(p,"请先对准设备，用 /mozu plants watch 选点。");
         if(w.limit!=0)return Exchange.fail(p,"已有计量进行中，剩 "+(w.limit-w.elapsed)+" 刻。");
+        w.pair.reset();
         w.limit=20*seconds;
         say(p,"下一完整刻起测，"+w.limit+" 刻后自动报告。请留在机组 96 格内。");
         return 1;
@@ -271,7 +294,49 @@ public final class PlantMeter {
         say(p,"已取消本人的计量与选点。");
         return 1;
     }
+    private static int status(ServerPlayer p){
+        var w=windows.get(p.getUUID());
+        if(w==null)return Exchange.fail(p,"尚未选点。用 /mozu plants watch 选设备。");
+        say(p,"已选 "+w.points.size()+" 处，"+(w.limit>0?
+            "已测 "+w.elapsed+" / "+w.limit+" 刻。":w.pair.left()>0?
+            "等队友确认，剩 "+((w.pair.left()+19)/20)+" 秒。":"待测。用 /mozu plants pair 队友名 双方确认合测。"));
+        return w.points.size();
+    }
+    private static int pair(ServerPlayer p,String name){
+        var other=p.server.getPlayerList().getPlayerByName(name);
+        if(other==null || other==p || other.level()!=p.level() || p.distanceToSqr(other)>32*32
+                || other instanceof net.minecraftforge.common.util.FakePlayer || p instanceof net.minecraftforge.common.util.FakePlayer)
+            return Exchange.fail(p,"请指定同一维度 32 格内的一位队友。");
+        var mine=windows.get(p.getUUID());
+        var theirs=windows.get(other.getUUID());
+        if(mine!=null && mine.limit!=0)return Exchange.fail(p,"本人正在计量，无法加入。");
+        if(theirs==null || theirs.limit!=0 || !theirs.pair.accepts(p)){
+            if(mine==null)return Exchange.fail(p,"先选设备，或请队友先指定你合测。");
+            mine.pair.invite(other);
+            mine.waiting=0;
+            say(p,"已保留 60 秒。请让队友输入 /mozu plants pair "+p.getGameProfile().getName()+
+                "。确认后合并选点，同测 30 秒。加选、单独开测或清除将取消邀请。");
+            return 1;
+        }
+        List<Point> own=mine==null?List.of():mine.points;
+        var merged=WorkshopPair.combine(theirs.points,own,Point::state);
+        if(merged.isEmpty())return Exchange.fail(p,"合并后超过八处，请先减少选点。");
+        try{
+            for(var list:List.of(theirs.points,own))for(var point:list)
+                if(!point.valid(p) || !point.valid(other))
+                    return Exchange.fail(p,"请确认全部选点仍有效，且两人都在各选点 96 格内。");
+        }catch(RuntimeException stale){return Exchange.fail(p,"合测设备已变更，请重新选点。");}
+        // Only unstarted windows are replaced. Each peer receives entirely separate counters.
+        windows.put(other.getUUID(),new Window(merged));
+        windows.put(p.getUUID(),new Window(merged));
+        for(var player:List.of(other,p))
+            say(player,"合测 "+merged.size()+" 处，下一完整刻起同步测 30 秒。取消或离场只影响本人。");
+        return 1;
+    }
     static void commands(LiteralArgumentBuilder<CommandSourceStack> root){
+        root.then(literal("status").executes(c->status(c.getSource().getPlayerOrException())));
+        root.then(literal("pair").then(argument("peer",StringArgumentType.word()).executes(c->
+            pair(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"peer")))));
         root.then(literal("watch").executes(c->watch(c.getSource().getPlayerOrException())));
         root.then(literal("clear").executes(c->clear(c.getSource().getPlayerOrException())));
         root.then(literal("start").executes(c->start(c.getSource().getPlayerOrException(),30))

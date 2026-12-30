@@ -4,6 +4,41 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FlowCountsTest {
+    @Test void directPullAndInputCanNetToZeroWithoutHidingActivity(){
+        var f=new FlowCounts();
+        f.port(false,1000,900,100,1000);
+        f.port(true,1000,900,1000,100);
+        f.port(true,1000,0,100,100);
+        assertEquals(1,f.partialPulls);assertEquals(1,f.pulls);assertEquals(1,f.emptyPulls);
+        assertEquals(900,f.pulled);assertEquals(900,f.injected);
+        assertEquals(0,f.otherFluid(100,0,100));
+    }
+    @Test void downstreamReentryDuringFillIsNotAlsoCountedAsBottlingOrPipeDrain(){
+        var f=new FlowCounts();
+        f.openOutlet(1300);
+        f.port(true,50,50,1300,1250);
+        f.beginPipe();
+        f.port(true,100,100,250,150);
+        f.outlet(250,50,250);
+        f.afterOutlet(100);
+        assertEquals(0,f.outletMismatch);assertEquals(1000,f.bottled);
+        assertEquals(150,f.pulled);assertEquals(50,f.removed);
+        assertEquals(0,f.otherFluid(1300,0,100));
+    }
+    @Test void externalFillDuringPushIsNotAReceiptDiscrepancy(){
+        var f=new FlowCounts();
+        f.openOutlet(100);f.beginPipe();f.port(false,150,150,100,250);
+        f.outlet(100,20,100);f.afterOutlet(230);
+        assertEquals(20,f.removed);
+        assertEquals(0,f.outletMismatch);assertEquals(0,f.otherFluid(100,0,230));
+    }
+    @Test void inconsistentInterfaceRemainsUnattributed(){
+        var f=new FlowCounts();
+        f.port(true,40,40,100,62);
+        f.port(false,30,35,62,97);
+        assertEquals(2,f.invalidPorts);assertEquals(0,f.pulled);assertEquals(0,f.injected);
+        assertEquals(3,f.otherFluid(100,0,97));
+    }
     @Test void lvSourceConnectorCanAlsoReceiveOnTheSameGrid(){
         // Two bare LV connectors. In this fixture half the offered FE stayed at the source.
         for(int length:new int[]{4,16}){

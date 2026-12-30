@@ -1,0 +1,33 @@
+{
+  "id": "plant_load",
+  "title": "带载输电与工坊合测",
+  "requires": [
+    "immersiveengineering",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "recipes": {},
+  "tooltips": {
+    "immersiveengineering:connector_lv": [
+      "接头能收回部分供电。选点实测可区分自收、远端接收和下游取电。"
+    ],
+    "immersiveengineering:fluid_sorter": [
+      "对准上游机组计量，可核对装桶、主动送液与下游抽液。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:connector_lv": [
+      "/mozu plants grid 对照两条支路连续运行一分钟的缺口。",
+      "想换负载，可用 /mozu plants grid 512 192 320 指定供电、甲和乙的每刻用电量。",
+      "接头收到的电可以留在缓冲里。实测时先看下游取电和缓冲变化，再看供电接头自收和传输损失。"
+    ],
+    "immersiveengineering:fluid_sorter": [
+      "对准榨油机、发酵机或精炼厂，先用 /mozu plants watch，再用 /mozu plants start。",
+      "装入容器、管口送液和下游主动抽液分开计。试抽不计，未归属的余量需单独排查。"
+    ],
+    "immersiveengineering:fluid_placer": [
+      "排查供液时，两人可分头选点。靠近到 32 格内，双方输入 /mozu plants pair 队友名。合并去重后最多八处，同测 30 秒。",
+      "用 /mozu plants status 看进度。用 /mozu plants clear 只取消本人。两份报告观察的是同一批生产，请勿相加。"
+    ]
+  }
+}

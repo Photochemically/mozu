@@ -9,6 +9,31 @@ final class FlowCounts {
     int noOutlet,refused,partial,invalid,peakBlock,pipeRecoveries;
     long advanced,offered,accepted,bottled,removed;
     int outletMismatch;
+    long pulled,injected;
+    int pulls,emptyPulls,partialPulls,invalidPorts;
+    private long portDelta,beforePipe;
+    private boolean sending;
+    // Count only executed ArrayFluidHandler calls. A downstream fill may synchronously pull again.
+    void port(boolean drain,int request,int receipt,int before,int after){
+        long moved=drain?(long)before-after:(long)after-before;
+        if(request<=0 || moved<0 || moved>request || moved!=receipt){
+            invalidPorts++;
+            return;
+        }
+        if(drain){
+            if(moved==0)emptyPulls++;
+            else{
+                pulled+=moved;
+                pulls++;
+                if(moved<request)partialPulls++;
+            }
+        }else injected+=moved;
+        if(start>=0)portDelta+=(long)after-before;
+    }
+    void beginPipe(){
+        beforePipe=portDelta;
+        sending=true;
+    }
     private int start=-1,afterBottles=-1,receipt;
     int recycled,input,discrepancies,changedInput;
     final Map<String,Long> recovered=new LinkedHashMap<>();
@@ -36,6 +61,8 @@ final class FlowCounts {
     void openOutlet(int amount){
         if(start!=-1)outletMismatch++;
         start=amount;
+        portDelta=beforePipe=0;
+        sending=false;
         attempted=false;
         afterBottles=-1;
         receipt=0;
@@ -59,16 +86,17 @@ final class FlowCounts {
         if(!attempted && remaining>0){noOutlet++;blocked();}
         if(!attempted && remaining<=0)block=0;
         if(start>=0){
-            int left=afterBottles<0?remaining:afterBottles;
+            long left=afterBottles<0?remaining-portDelta:afterBottles-(sending?beforePipe:portDelta);
+            long end=remaining-portDelta;
             if(left<=start)bottled+=start-left;
-            if(remaining<=left)removed+=left-remaining;
-            if(left>start || left-remaining!=receipt)outletMismatch++;
+            if(end<=left)removed+=left-end;
+            if(left>start || left-end!=receipt)outletMismatch++;
         }
         start=-1;
         attempted=false;
     }
     long otherFluid(int before,long production,int now){
-        return before+production-now-bottled-removed;
+        return before+production-now-bottled-removed-pulled+injected;
     }
     void closeTick(){
         if(current>1)parallelTicks++;

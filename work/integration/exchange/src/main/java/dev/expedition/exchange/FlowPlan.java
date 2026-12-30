@@ -143,6 +143,15 @@ final class FlowPlan {
             }
         }
     }
+    // Split-line planning runs with zero single-line demand. The receiving network
+    // debits only accepted energy and tracks losses, buffer changes and deliveries itself.
+    long gridInput;
+    int surplus(){return first==0?0:(int)Math.max(0,stored-startup);}
+    void exportToGrid(int accepted){
+        if(load!=0 || accepted<0 || accepted>surplus())throw new IllegalArgumentException("grid input");
+        stored-=accepted;
+        gridInput+=accepted;
+    }
     static FlowPlan window(PowerCycle.Line line,int lanes,int pipe,GridPath path,int load,int closedSeconds){
         if(closedSeconds<0 || closedSeconds>120)throw new IllegalArgumentException("valve interval");
         var r=new FlowPlan(line,lanes,pipe,path,load);

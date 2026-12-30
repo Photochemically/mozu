@@ -11,6 +11,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets="blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler",remap=false)
 abstract class WireFlowMixin {
     @Redirect(method="transferPower",at=@At(value="INVOKE",
+        target="Lblusunrize/immersiveengineering/api/wires/localhandlers/EnergyTransferHandler$EnergyConnector;getAvailableEnergy()I"),
+        remap=false,require=1,allow=1)
+    private int exchange$feedPoint(EnergyConnector port){return FlowHooks.available(this,port);}
+    @Redirect(method="transferPower",at=@At(value="INVOKE",
         target="Lblusunrize/immersiveengineering/api/wires/localhandlers/EnergyTransferHandler$EnergyConnector;insertEnergy(I)V"),
         remap=false,require=1,allow=1)
     private void exchange$wireIn(EnergyConnector port,int amount){FlowHooks.transfer(this,port,amount,true);}

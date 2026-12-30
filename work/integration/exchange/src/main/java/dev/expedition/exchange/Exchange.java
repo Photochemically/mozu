@@ -152,6 +152,10 @@ public final class Exchange {
                     && status(player,node)==Claims.Status.READY) { remind(player); return; }
         }
     }
+    @SubscribeEvent public static void leaveWorkshop(PlayerEvent.PlayerLoggedOutEvent event) {
+        if(event.getEntity() instanceof ServerPlayer p && net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering"))
+            PlantMeter.logout(p);
+    }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && !(player instanceof FakePlayer)
                 && catalog().nodes().stream().anyMatch(n->status(player,n)==Claims.Status.READY)) remind(player);
