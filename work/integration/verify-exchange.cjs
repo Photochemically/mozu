@@ -373,7 +373,7 @@ function inspect(config=cfg) {
   contains('RepairShelf',['GradedMarket','GradedCare','ServiceAnvil','ForgeGuide','GearRepair','m_6832_']);
   contains('RepairRoster',['ordinary','vanilla','mixed','bounded','solve','WorkshopCare']);
   contains('GearRepair$Native',['roster','looseRoutes','canRepair','getGrade','getRepairMaterials']);
-  for(const cls of ['RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame','PartFit','PartRecipe','PartFitPlan','FitReceipt','FitReceipt$Sample','FitReceipt$Order',
+  for(const cls of ['GoalSurvey','GoalRoster','GoalDesk','GoalLimbo','GoalBook','RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame','PartFit','PartRecipe','PartFitPlan','FitReceipt','FitReceipt$Sample','FitReceipt$Order',
       'GearDecision','GearDecision$Reserve','GearDecision$Facts','GearPlanMenu','GearPlanScan','GearPlanReport',
       'CampMeal','RationShelf','RationRecipes','RationRecipes$Create','FieldRation',
       'GearReceipt','GearReceiptView','GearOutcome','GearOutcome$Budget','GearOutcome$Piece','GearOutcome$Takes','GearOutcome$Experience']){
@@ -382,6 +382,16 @@ function inspect(config=cfg) {
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
   contains('Exchange',['TripCrew','FieldMachines','logistics','field bottlers=','SupplyRefill','JourneyLog']);
+  contains('Catalog',['goals','goalPage']);
+  contains('DepartureDesk',['GoalDesk','shortcut']);
+  contains('JourneyDesk',['GoalDesk','link']);
+  contains('Exchange',['GoalSurvey','GoalDesk']);
+  contains('GoalDesk',['GoalSurvey','GoalBook','GoalLimbo','trip goals','BestiaryDesk','DiscoveryDesk']);
+  contains('GoalSurvey',['expedition_bridge','expedition_dungeons','GoalRoster','GoalBook','DiscoveryDesk','BestiaryDesk']);
+  contains('GoalRoster',['encounter_budget','battle_points','tier_weights','roles','entities']);
+  contains('GoalBook',['Claims','Discovery$Site','Discovery$Relic','Discovery$Journal','GoalBook$Legacy']);
+  contains('GoalLimbo',['LimboSurvey','LimboTide','LimboArchive','LimboShore']);
+  assert.deepEqual(payload('expedition_exchange/goals'),{schema:1,goals:[{pageSize:5}]});
   contains('Catalog',['haul','pageSize','haulPage']);
   contains('JourneyDesk',['HaulDesk','trip sort']);
   contains('HaulDesk',['HaulBag','HaulDeals','BestiaryDesk','DiscoveryDesk','YieldPreview','trip sort trade']);

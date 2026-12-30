@@ -43,7 +43,7 @@ final class DiscoveryDesk {
         }
         return root;
     }
-    private static boolean valid(ServerPlayer p,Site site){
+    static boolean valid(ServerPlayer p,Site site){
         var a=p.server.getAdvancements().getAdvancement(ResourceLocation.parse(site.trigger()));
         if(a==null || a.getCriteria().size()!=site.tables.size() || a.getRequirements().length!=1
             || !new HashSet<>(Arrays.asList(a.getRequirements()[0])).equals(a.getCriteria().keySet()))return false;
@@ -89,7 +89,7 @@ final class DiscoveryDesk {
         var journal=read(p);
         return journal!=null && journal.trained(mode);
     }
-    private static Set<String> carried(ServerPlayer p){
+    static Set<String> carried(ServerPlayer p){
         var ids=new HashSet<String>();
         for(var stack:p.getInventory().items)if(!stack.isEmpty())ids.add(SilentParts.key(stack));
         if(!p.getOffhandItem().isEmpty())ids.add(SilentParts.key(p.getOffhandItem()));
@@ -240,9 +240,7 @@ final class DiscoveryDesk {
         for(var r:Relic.values()){
             var status=Claims.status(ledger(p),r.node,j::qualifies);
             var line=Component.literal(r.name+" · ").append(stack(r.node.gear()).getHoverName()).append(" · "+r.effect);
-            if(status==Claims.Status.READY)line.append(Component.literal(" [领取，回车确认]").withStyle(s->
-                s.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,
-                    "/mozu traces relics "+r.key()+" confirm"))));
+            if(status==Claims.Status.READY)line.append(offer(r));
             else if(status==Claims.Status.CLAIMED)line.append(" · 已领");
             else if(status==Claims.Status.INVALID)line.append(" · 领取记录异常");
             p.sendSystemMessage(line);
@@ -264,6 +262,11 @@ final class DiscoveryDesk {
             p.sendSystemMessage(missing);
         }
         return 1;
+    }
+    static Component offer(Relic r){
+        return Component.literal(" [领取，回车确认]").withStyle(s->
+            s.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,
+                "/mozu traces relics "+r.key()+" confirm")));
     }
     private static int collect(ServerPlayer p,Relic r){
         if(!enabled())return fail(p,"拾遗录未启用");

@@ -1,0 +1,31 @@
+{
+  "id": "field_goals",
+  "title": "行前拾遗 · 探索目标",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/goals.json": {
+      "schema": 1,
+      "goals": [
+        {
+          "pageSize": 5
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:map": [
+      "在 /mozu trip 里点「探索目标」，出发前看看这趟能补哪些缺页。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:map": [
+      "/mozu trip goals 按目的地整理个人缺页，不用先记行程。",
+      "未访之处只留传闻。亲自找到线索后，可以比对随身样品，查看缺少的陶纹。",
+      "异闻初见后才写上名字。边狱另记，遗物与旧物按个人记录核对。",
+      "只作探索建议，不标坐标，不保证遇见。可用内容随已启用的图鉴变化。"
+    ]
+  }
+}

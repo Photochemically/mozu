@@ -77,6 +77,7 @@ public final class Exchange {
                 FieldSurvey.stop();
                 TripCrew.reset();
                 SupplyRefill.reset();
+                GoalSurvey.reload(manager);
                 LimboTrial.configure(files.get(ResourceLocation.parse("expedition:limbo")));
                 var parsed=catalog();
                 LogUtils.getLogger().info("Expedition Exchange loaded {} orders, {} requests, {} reward nodes and {} service targets",
@@ -93,6 +94,7 @@ public final class Exchange {
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
         if(net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering"))PlantMeter.stop();
         LimboTrial.stop();
+        GoalSurvey.reset();
         FieldSurvey.stop();
         TripCrew.reset();
         SupplyRefill.reset();
@@ -238,6 +240,7 @@ public final class Exchange {
         int sites=DiscoveryDesk.enabled()?DiscoveryDesk.count(player):0;
         if(DiscoveryDesk.enabled())summary+=sites<0?" · 拾遗补给物品缺失":" · 拾遗录 "+sites+"/"+Discovery.Site.values().length;
         if(BestiaryDesk.enabled())summary+=" · 异闻录 "+BestiaryDesk.count()+"/"+Bestiary.IDS.size();
+        if(GoalDesk.enabled())summary+=" · 探索目标 "+state.goalPage()+" 行";
         if(HaulDesk.enabled())summary+=" · 回程整理 "+state.haulPage()+" 行";
         if(JourneyLog.enabled())summary+=" · 行程与开箱补货 "+state.refillSeconds()+" 秒";
         var machines=state.logistics().enabled()?FieldMachines.check(player):null;

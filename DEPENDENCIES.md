@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.59.0 行前拾遗](work/integration/EXCHANGE.md#goals-0590)使用同版联动包与 `expedition-exchange-0.59.0.jar`。沿用原依赖。`field_goals` 配合 `field_departure` 使用，拾遗录、异闻录和边狱可分别启停，至少启用其中一项。不依赖行程和回程整理。无须安装桥接即可查个人图鉴。八张地图的离线回归读取仓库内 `work/l13/bridge/src/main/resources/data/expedition_bridge/expedition_dungeons/`，不修改这些文件。
+
 [0.58.0 回程整理](work/integration/EXCHANGE.md#haul-0580)使用同版联动包与 `expedition-exchange-0.58.0.jar`。沿用原有依赖。`field_haul` 配合 `field_departure` 和 `field_journey` 启用，每页默认 5 行，可选 1 至 6 行。两本图鉴、行粮、显迹粉和 JEI 各自可选，不新增存档。`field-haul.test.cjs` 用 JDK 17 的 `javap` 核对 Forge 47.4.10 官方映射缓存中的商人报价与库存逻辑。
 
 [0.57.0 拾遗录](work/integration/EXCHANGE.md#discoveries-0570)使用同版联动包与 `expedition-exchange-0.57.0.jar`。沿用 Minecraft 1.20.1、Forge 47.4.10 和原有 KubeJS，未增加模组。通过本机固定原件核对原版战利品表、刷扫与开箱触发顺序。个人线索需要正常保存原版进度。显迹粉加成另需 `field_finds`。关闭拾遗录不删除已拓印的数据，但移除数据包后未拓印的原版隐藏进度可能丢失。
