@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.62.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.63.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[按目标备料与分料](work/integration/EXCHANGE.md#packing-0630)复用探索目标、行程见闻和回程整理。PackingPlan 将本人的有效图鉴化为工具与目标需求，SampleCover 合并可共用的普通样品。HaulPlan 分开上一趟净增和下一趟目的地，PackingTool 核对实际工具配方，PackingSplit 以同一份余量依次估计收购、额外加工和未分配物资。全部按请求重算，不新增存档字段、自动操作或跨玩家共享。
 
 [下一趟远征](work/integration/EXCHANGE.md#outlook-0620)由可选模块 `field_outlook` 接入行前目标、拾遗录、远征见闻与回程整理。按本人有效线索和随身样品调用已有拓印规则试算，再从剩余缺项推导再访与探新建议。上次行程和见闻只提供查存货、净增和探索重点的参考。卷内收益按实际地点所属路线分别提示，不增加存档、轮询、自动领奖或队友数据共享。
 

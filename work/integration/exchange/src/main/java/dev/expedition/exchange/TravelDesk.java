@@ -46,7 +46,7 @@ final class TravelDesk {
         if(!enabled())return;
         try{
             if(TravelRecord.begin(tag,trip,f,capture(p,tag,trip.mode()))){
-                p.sendSystemMessage(Component.literal("已记下行前图鉴 · "+f.title).append(action("对照","trip notes now 1 "+trip.key())));
+                p.sendSystemMessage(Component.literal("已记下行前图鉴 · "+f.title).append(action("对照","trip notes now 1 "+trip.key())).append(PackingDesk.current()));
                 return;
             }
         }catch(RuntimeException bad){ /* Leave unreadable notes in place. */ }
@@ -93,15 +93,15 @@ final class TravelDesk {
         var index=paper();
         var base=compare(mode,Focus.ALL,index,from,from);
         var key=TripCrew.key(mode,extended);
-        p.sendSystemMessage(Component.literal(title(mode,extended)+" · 选一项即记下行程").withStyle(ChatFormatting.GOLD)
+        p.sendSystemMessage(Component.literal(title(mode,extended)+" · 点重点名称记行程，点备料先预览").withStyle(ChatFormatting.GOLD)
             .append(GoalDesk.link(mode,extended)).append(action("返回清单",key)));
-        p.sendSystemMessage(Component.empty().append(action("记下行程",key+" start")).append(" 对照本路线全部缺页。"));
+        p.sendSystemMessage(Component.empty().append(action("记下行程",key+" start")).append(PackingDesk.link(mode,extended,Focus.ALL)).append(" 对照本路线全部缺页。"));
         for(var f:Focus.values())if(f!=Focus.ALL && accepts(mode,f)){
             var report=f==Focus.WILD || f==Focus.LIMBO?compare(mode,f,index,from,from):base;
             var labels=new StringJoiner(" · ");
             for(var g:report.goals())if(g.metric().focus==f)labels.add(g.metric().label+"缺 "+g.needed());
             if(labels.length()>0)p.sendSystemMessage(Component.empty().append(action(f.title,key+" start "+f.key()))
-                .append(" "+labels));
+                .append(PackingDesk.link(mode,extended,f)).append(" "+labels));
         }
         if(!base.warnings().isEmpty())warn(p,String.join("，",base.warnings()));
         p.sendSystemMessage(Component.literal("重点优先列出。全册和边狱不限路线，其他新发现也会记录。").withStyle(ChatFormatting.GRAY));
@@ -165,8 +165,9 @@ final class TravelDesk {
         if(view!=TravelView.LAST)nav.append(action("重查",view.link(trip,page)));
         if(view==TravelView.LAST && !active)nav.append(action("收队后补记",TravelView.LATER.link(trip,1)));
         if(view==TravelView.LATER)nav.append(action("回到收队时",TravelView.LAST.link(trip,1)));
-        if(view==TravelView.NOW)nav.append(action("途中余量","trip status"));
+        if(view==TravelView.NOW)nav.append(action("途中余量","trip status")).append(PackingDesk.current());
         else nav.append(action("回程清点","trip log"));
+        if(!active)nav.append(PackingDesk.link(trip.mode(),trip.extended(),focus));
         nav.append(GoalDesk.link(trip.mode(),trip.extended())).append(OutlookDesk.link(trip.extended()));
         p.sendSystemMessage(nav);
     }

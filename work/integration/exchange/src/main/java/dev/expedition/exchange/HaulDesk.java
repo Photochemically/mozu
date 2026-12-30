@@ -41,6 +41,8 @@ final class HaulDesk {
     private static String reason(Reason reason){
         return switch(reason){
             case SAMPLE -> "拓印";
+            case TOOL -> "工具";
+            case CRAFT -> "工具用料";
             case LIGHT -> "照明";
             case MEAL -> "行粮";
             case POWDER -> "显迹粉";
@@ -73,7 +75,7 @@ final class HaulDesk {
                 .withStyle(ChatFormatting.GOLD).append(action("全部 "+all.size(),"trip sort"))
                 .append(action("先留 "+keep.size(),"trip sort keep")).append(action("加工 "+work.size(),"trip sort work"))
                 .append(action("交易 "+bids.size(),"trip sort trade")).append(action("主手","trip sort hand"));
-            header.append(OutlookDesk.link(trip.extended()));
+            header.append(OutlookDesk.link(trip.extended())).append(PackingDesk.current());
             if(TravelDesk.enabled())header.append(action("本趟见闻","trip notes last 1 "+trip.key()));
             p.sendSystemMessage(header);
             if(bag.badNotes())p.sendSystemMessage(Component.literal("有收藏记录异常，已保留原记录。请先核对收藏再处理材料。")
@@ -123,7 +125,7 @@ final class HaulDesk {
         var haul=bag.plan();
         var text=action(label(id),"trip sort item "+id).append(" +"+haul.gains().get(id));
         if(HaulPlan.treasure(id))text.append(" · 收藏");
-        if(bag.samples().containsKey(id))text.append(" · 可拓印");
+        if(bag.samples().containsKey(id))text.append(haul.held(id,Reason.SAMPLE)==0 && !HaulPlan.treasure(id)?" · 可用其他留样拓印":" · 可拓印");
         for(var reason:Reason.values()){
             int n=haul.held(id,reason);
             if(n>0)text.append(" · "+reason(reason)+"留 "+n);

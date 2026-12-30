@@ -173,7 +173,7 @@ final class OutlookDesk {
     private static Component row(Route r,boolean longer,Page page){
         var label=page==Page.NEW?"探新":page==Page.REVISIT?"再访":r.why().label;
         var line=Component.literal(label+" · ").append(action(DepartureDesk.title(r.mode()),TripCrew.key(r.mode(),longer)))
-            .append(GoalDesk.link(r.mode(),longer));
+            .append(GoalDesk.link(r.mode(),longer)).append(PackingDesk.link(r.mode(),longer,r.packingFocus()));
         var detail=new StringJoiner(" · ");
         if(page!=Page.REVISIT){
             if(r.missing()>0)detail.add("未访 "+r.missing()+" 处");

@@ -394,6 +394,20 @@ function inspect(config=cfg) {
     if(!/^Crew(?:Desk|Personal)/.test(name))denied.push('net/minecraft/server/level/ServerPlayer','net/minecraft/world/item/ItemStack');
     for(const type of denied)assert(!pool.includes(type),name+' unexpected access to '+type);
   }
+  contains('DepartureDesk',['PackingDesk','currentCommand','route']);
+  contains('PackingDesk',['TravelRecord','PackingPlan','HaulBag','JourneyBook','GoalDesk','JourneyDesk',
+    'PackingSplit','HaulDeals','RationRecipes','CrewPersonal$Kit','trip pack','split']);
+  contains('HaulBag',['SampleCover','remainingTarget','sampleCost','PackingPlan']);
+  contains('PackingPlan',['GoalSurvey','GoalBook','GoalLimbo','TravelRecord$Focus']);
+  contains('PackingTool',['ShapedRecipe','ShapelessRecipe','RationRecipes','forge:ingots/copper','forge:gems/amethyst','forge:rods/wooden']);
+  contains('PackingSplit',['HaulMarket','FieldRation','Departure','FieldFind']);
+  for(const entry of classes.filter(name=>name.startsWith(prefix+'Packing') || name.startsWith(prefix+'SampleCover'))){
+    const pool=jar.read(entry).toString('latin1');
+    for(const method of ['SupplyTeams','SupplyRefill','PlayerTickEvent','ServerTickEvent','getPersistentData',
+        'broadcastSystemMessage','setItem','giveExperienceLevels','deliver','setStackInSlot','teleportTo','getChunk',
+        'getBlockEntity','setSpecialPriceDiff','increaseUses','putUUID','putString','putBoolean','getOrCreateTag'])
+      assert(!pool.includes(method),entry+' unexpected write or outside lookup '+method);
+  }
   contains('Catalog',['outlook','outlookPage']);
   contains('DepartureDesk',['OutlookDesk','commands']);
   for(const cls of ['GoalDesk','HaulDesk','JourneyDesk','TravelDesk','DiscoveryDesk'])contains(cls,['OutlookDesk','link']);

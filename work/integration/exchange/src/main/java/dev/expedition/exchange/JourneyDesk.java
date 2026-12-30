@@ -47,7 +47,7 @@ final class JourneyDesk {
             actions.append(action("记下行程",key+" start")).append(TravelDesk.aimLink(m,extended)).append(action("下次开箱补齐",key+" refill"));
         }
         var data=ledger(p);
-        if(data!=null && data.contains(LIVE))actions.append(action("途中余量","trip status")).append(action("回程清点","trip return"));
+        if(data!=null && data.contains(LIVE))actions.append(action("途中余量","trip status")).append(PackingDesk.current()).append(action("回程清点","trip return"));
         if(data!=null && data.contains(LAST))actions.append(action("上次收获","trip log"));
         if(HaulDesk.enabled() && data!=null && !data.contains(LIVE) && data.contains(LAST))
             actions.append(action("整理收获","trip sort"));
@@ -144,21 +144,33 @@ final class JourneyDesk {
     private static int reuse(ServerPlayer p){
         if(!JourneyLog.eligible(p) || !loaded.finds())return fail(p,"行程或显迹粉未启用");
         JourneyBook j;
-        try{j=get(ledger(p),p.getUUID(),true);}
+        if(!clearHands(p))return fail(p,"请先关闭菜单并收起合成栏和鼠标上的物品。");
+        try{
+            var root=ledger(p);
+            if(get(root,p.getUUID(),false)!=null)return fail(p,"还有行程未收队，请先清点。");
+            j=get(root,p.getUUID(),true);
+        }
         catch(RuntimeException invalid){return fail(p,INVALID);}
         if(j==null)return fail(p,"请先完成一次回程清点");
         if(!hasMaterials(j))return fail(p,"上次没有净增可制粉的材料");
         var bag=new DepartureBag(p,false);
-        p.sendSystemMessage(Component.literal("按上次净增量和当前普通原料取较少值。各路线分别估算，机器二选一。")
+        HaulPlan.Planner preview;
+        try{preview=HaulBag.collect(p,j,null,bag).planner();}
+        catch(RuntimeException | LinkageError unavailable){return fail(p,"留样无法核实，请先检查随身物资。");}
+        var materials=preview.finish();
+        p.sendSystemMessage(Component.literal("先留样，再按主背包净增试算。各路线分别估算，与分料单不能叠加。")
             .withStyle(ChatFormatting.GOLD));
         for(var f:FieldFind.values()){
             if(f.sources.stream().noneMatch(s->j.available(s.id(),LIMIT,0)>0))continue;
             var target=loaded.departure().target(f.mode,j.extended());
             int reserve=f.mode==Mode.DIVE && bag.light.packed(true)<target.lights()
-                ?bag.light.plan(true,target.lights(),DepartureLights.routes(p)).reserved():0;
+                ?preview.estimateLights(f.mode,bag.light.packed(true),target.lights(),DepartureLights.routes(p)).reserved():0;
             var sources=new ArrayList<FieldFind.Supply>();
             for(var s:f.sources){
                 int n=j.available(s.id(),bag.raw(s.id()),s.id().equals("minecraft:prismarine_shard")?reserve:0);
+                int left=Math.max(0,materials.surplus().getOrDefault(HaulPlan.unit(s.id()),0)-
+                    (s.id().equals("minecraft:prismarine_shard")?reserve:0));
+                n=Math.min(n,Math.min(left,materials.raw(s.id())));
                 if(n>0)sources.add(FindShelf.supply(p,f,s,n));
             }
             var grind=Departure.grind(sources,0);

@@ -10,7 +10,8 @@ import static dev.expedition.exchange.FieldKits.Mode;
 
 /** Built for a single request. No menu cursor, equipment, nearby storage or companion inventory. */
 record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind.Supply> grinding,
-               Bestiary.Journal journal,boolean badNotes) {
+               Bestiary.Journal journal,boolean badNotes,Production made) {
+    record Production(Departure.LightPlan lights,FieldRation.Batch meals,int powders,List<PackingTool.Bill> tools){}
     static Bundle key(ItemStack s){
         if(s.isEmpty() || !RepairWatch.safe(s) || s.getCount()>64 || s.getCount()>s.getMaxStackSize()
                 || s.getMaxStackSize()<=1 || s.isDamageableItem())return null;
@@ -22,7 +23,12 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
         return !canonical.isEmpty() && ItemStack.isSameItemSameTags(canonical,s)?unit:null;
     }
     static HaulBag inspect(ServerPlayer p,JourneyBook trip){
-        require(p.getUUID().equals(trip.owner()),"Not the owner");
+        return inspect(p,trip,null,new DepartureBag(p,false));
+    }
+    record Base(HaulPlan.Planner planner,Map<String,List<Site>> samples,boolean bad,String other){}
+    static Base collect(ServerPlayer p,JourneyBook trip,PackingPlan next,DepartureBag bag){
+        require(trip==null?next!=null:p.getUUID().equals(trip.owner()),"Not the owner");
+        var mode=next==null?trip.mode():next.mode();
         var stock=new HashMap<Bundle,Integer>();
         var carried=new HashMap<String,Integer>();
         for(var s:p.getInventory().items){
@@ -32,7 +38,9 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
             var key=key(s);
             if(key!=null)stock.merge(key,s.getCount(),Integer::sum);
         }
-        var planner=new HaulPlan.Planner(trip,stock,carried);
+        var planner=new HaulPlan.Planner(trip,mode,stock,carried);
+        String other=p.getOffhandItem().isEmpty()?"":SilentParts.key(p.getOffhandItem());
+        if(next!=null)next.tools(planner,bag.ready("minecraft:writable_book")>0,other);
         var samples=new HashMap<String,List<Site>>();
         boolean bad=false;
         if(DiscoveryDesk.enabled()){
@@ -47,24 +55,36 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
                 if(!DiscoveryDesk.seen(p,site))continue;
                 for(String id:page.items()){
                     if(record.sites().contains(site) && (!Discovery.sherd(id) || record.patterns().contains(id)))continue;
-                    if(!carried.containsKey(id) && !SilentParts.key(p.getOffhandItem()).equals(id))continue;
+                    if(!carried.containsKey(id) && !other.equals(id))continue;
                     samples.computeIfAbsent(id,k->new ArrayList<>()).add(site);
-                    planner.sample(id);
                 }
             }
+            for(String id:SampleCover.select(samples,k->planner.sampleCost(k,other)))planner.sample(id);
         }
-        var bag=new DepartureBag(p,false);
-        var mode=trip.mode();
-        var target=JourneyLog.target(mode,trip.extended());
-        planner.packed(target,loaded.rations(),loaded.finds());
+        return new Base(planner,samples,bad,other);
+    }
+    static HaulBag inspect(ServerPlayer p,JourneyBook trip,PackingPlan next,DepartureBag bag){
+        var base=collect(p,trip,next,bag);
+        boolean bad=base.bad();
+        var planner=base.planner();
+        var mode=next==null?trip.mode():next.mode();
+        var target=JourneyLog.target(mode,next==null?trip.extended():next.extended());
+        if(next!=null)target=next.target(target);
+        var carried=JourneyLog.stock(bag,mode);
+        planner.packed(planner.remainingTarget(target,carried),loaded.rations(),loaded.finds(),
+            next!=null && next.handLight() && !PackingPlan.HAND_LIGHTS.contains(base.other()));
         int packed=bag.light.packed(mode==Mode.DIVE);
-        if(packed<target.lights())planner.lamps(packed,target.lights(),DepartureLights.routes(p));
+        var lamps=packed<target.lights()?planner.lamps(packed,target.lights(),DepartureLights.routes(p)):
+            new Departure.LightPlan(0,0,0,0,0);
+        List<PackingTool.Bill> tools=next==null?List.of():PackingTool.prepare(p,next,CrewPersonal.Kit.read(bag),planner);
+        var meals=new FieldRation.Batch(0,0);
+        int powders=0;
         var recipes=EnumSet.noneOf(FieldRation.Route.class);
         if(loaded.rations()){
             var r=FieldRation.valueOf(mode.name());
             if(RationRecipes.food(p,r)){
                 for(var route:FieldRation.Route.values())if(RationRecipes.valid(p,r,route))recipes.add(route);
-                planner.meals(r,Math.max(0,target.meals()-bag.food(r)-bag.bottles(r)),
+                meals=planner.meals(r,Math.max(0,target.meals()-bag.food(r)-bag.bottles(r)),
                     recipes.contains(FieldRation.Route.HAND),recipes.contains(FieldRation.Route.MIX));
             }
         }
@@ -74,12 +94,12 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
                 var applicable=new ArrayList<FieldFind.Supply>();
                 for(var s:f.sources){
                     int n=planner.free(s.id());
-                    if(n<=0 || f.mode!=mode && trip.available(s.id(),n,0)==0)continue;
+                    if(n<=0 || f.mode!=mode && (trip==null || trip.available(s.id(),n,0)==0))continue;
                     var route=FindShelf.supply(p,f,s,n);
                     grinds.put(s.id(),route);
                     applicable.add(route);
                 }
-                if(f.mode==mode)planner.powders(Math.max(0,target.powders()-bag.powders(f)),applicable);
+                if(f.mode==mode)powders=planner.powders(Math.max(0,target.powders()-bag.powders(f)),applicable);
             }
         }
         Bestiary.Journal journal=null;
@@ -87,14 +107,14 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
             try{journal=Bestiary.Journal.load(ledger(p),p.getUUID());}
             catch(IllegalArgumentException invalid){bad=true;}
         }
-        return new HaulBag(planner.finish(),samples,grinds,journal,bad);
+        return new HaulBag(planner.finish(),base.samples(),grinds,journal,bad,new Production(lamps,meals,powders,tools));
     }
     List<String> sources(String id){
         if(journal==null)return List.of();
         return BestiaryDesk.matching(journal,id).stream().filter(BestiaryDesk::present).toList();
     }
     boolean keep(String id){
-        return HaulPlan.treasure(id) || samples.containsKey(id) || plan.unsorted(id)>0 ||
+        return HaulPlan.treasure(id) || plan.unsorted(id)>0 ||
             plan.holds().stream().anyMatch(h->h.id().equals(id));
     }
     static FieldRation food(String id){

@@ -15,17 +15,25 @@ record OutlookPlan(List<Route> routes,int unplaced,int anomalies,int stories,boo
         Why(String label){this.label=label;}
     }
     record Route(Mode mode,int missing,int revisit,int patterns,int relicSteps,int finalSteps,
-                 int seen,int unseen,int recent,boolean focus,boolean check,String rumor,List<String> steps){
+                 int seen,int unseen,int recent,Focus preferred,boolean check,String rumor,List<String> steps){
         Route {steps=List.copyOf(steps);}
         int known(){return revisit+seen;}
         int novel(){return missing+unseen;}
         boolean revisitPossible(){return known()>0;}
         boolean newPossible(){return novel()>0;}
+        Focus packingFocus(){
+            if(finalSteps>0)return Focus.RELICS;
+            if(preferred!=Focus.ALL)return preferred;
+            if(relicSteps>0 && mode!=Mode.PATH)return Focus.RELICS;
+            if(patterns>0 && (mode==Mode.RUIN || mode==Mode.DIVE))return Focus.POTTERY;
+            if(missing+revisit>0)return Focus.SITES;
+            return seen+unseen>0?Focus.WILD:Focus.ALL;
+        }
         Why why(){
             if(check)return Why.CHECK;
             if(finalSteps>0)return Why.FINISH;
             if(recent>0)return Why.RECENT;
-            if(focus)return Why.CONTINUE;
+            if(preferred!=Focus.ALL)return Why.CONTINUE;
             if(!steps.isEmpty())return Why.CLOSE;
             if(revisitPossible())return Why.REVISIT;
             return missing>0?Why.DISCOVER:Why.OBSERVE;
@@ -104,7 +112,7 @@ record OutlookPlan(List<Route> routes,int unplaced,int anomalies,int stories,boo
             default -> false;
         };
         return new Route(mode,missing,revisit,patterns,steps,ends,animals.revisit().size(),animals.unknown(),
-            recent,focus,home.checkFirst().contains(mode),rumor,home.steps().stream()
+            recent,focus?last.focus():Focus.ALL,home.checkFirst().contains(mode),rumor,home.steps().stream()
                 .filter(s->s.routes().contains(mode) && (!s.powder() || powders)).map(OutlookResearch.Step::label).toList());
     }
 }
