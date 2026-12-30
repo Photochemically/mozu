@@ -184,6 +184,30 @@ final class PlantLive {
         var config=IEServerConfig.WIRES.energyWireConfigs.get(type);
         return new GridPath(length,config.maxLength.get(),config.transferRate.get(),config.connectorRate.get(),config.lossRatio.get());
     }
+    static void trunk(ServerPlayer p,int a,int b,int x,int y,int distance){
+        p.sendSystemMessage(Component.literal("双源共线 · 60 秒，电源 "+a+" / "+b+" FE/刻，负载 "+x+" / "+y+
+            " FE/刻。两端支线均为 4、12 格，中间干线 "+distance+" 格。"));
+        for(var type:List.of(IEWireType.COPPER,IEWireType.ELECTRUM,IEWireType.STEEL)){
+            var line=wire(distance,type);
+            String label=type==IEWireType.COPPER?"低压":type==IEWireType.ELECTRUM?"中压":"高压";
+            for(boolean reverse:new boolean[]{false,true}){
+                var r=TrunkPlan.run(line,a,b,x,y,reverse);
+                String row=label+(reverse?" 乙先":" 甲先");
+                if(r.overloaded()){
+                    p.sendSystemMessage(Component.literal(row+" · 第 "+r.ticks()+" 刻干线过载，停止推算。"));
+                    continue;
+                }
+                p.sendSystemMessage(Component.literal(row+" · 两源接纳 "+r.paidA()+" / "+r.paidB()+
+                    "，负载缺 "+r.missedA()+" / "+r.missedB()+"，留存 "+r.buffered()+"，传输取整差 "+r.loss()+
+                    " FE。干线峰值 "+Math.round(r.peak())+" / "+line.wire()+" FE/刻。"));
+                if(type==IEWireType.ELECTRUM)p.sendSystemMessage(Component.literal("中压两源同供 "+r.parallel()+
+                    " 刻，共用干线 "+r.contested()+" 刻。待发未扣 "+r.heldA()+" / "+r.heldB()+
+                    " 刻。供电未接纳 "+r.refused()+" FE。"));
+            }
+        }
+        p.sendSystemMessage(Component.literal("仅调换两源的处理顺序，接头从空起步。实际用接头选点，线段流量勿累加。"));
+    }
+
     static void grid(ServerPlayer p,int supply,int a,int b,int distanceA,int distanceB,int pause){
         p.sendSystemMessage(Component.literal("双支路试算 · 60 秒，源端 "+supply+" FE/刻，甲 "+distanceA+
             " 格需 "+a+"，乙 "+distanceB+" 格需 "+b+"。第 15 秒起乙停取 "+pause+" 秒。"));

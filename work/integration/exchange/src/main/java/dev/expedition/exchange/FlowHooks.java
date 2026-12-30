@@ -100,10 +100,24 @@ public final class FlowHooks {
         for(var m:watchers)m.flow.port(false,amount,result,before,after);
         return result;
     }
+    public static double segment(Object network,it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap<Object> amounts,
+                                 Object key,double amount){
+        double previous=amounts.addTo(key,amount);
+        var observers=PlantMeter.observers(network);
+        if(observers.isEmpty())return previous;
+        if(key instanceof blusunrize.immersiveengineering.api.wires.Connection cable && !cable.isInternal()
+                && cable.type instanceof blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler.IEnergyWire wire){
+            for(var s:observers)s.grid.route(cable,wire.getTransferRate(),amount);
+        }
+        return previous;
+    }
     public static int available(Object network,EnergyConnector port){
         int value=port.getAvailableEnergy();
-        for(var m:PlantMeter.observers(network))m.grid.begin(port);
+        for(var m:PlantMeter.observers(network))m.grid.begin(port,value);
         return value;
+    }
+    public static void deposit(Object port,int offered,int moved){
+        for(var s:PlantMeter.observers(port))s.grid.deposit(port,offered,moved);
     }
     public static int load(Object port,MutableEnergyStorage storage,int amount,boolean simulate,boolean pull){
         int paid=storage.extractEnergy(amount,simulate);

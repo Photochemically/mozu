@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.44.0 共用干线与停机盘点](work/integration/EXCHANGE.md#trunk-0440)沿用沉浸工程 10.2.0-183。用 `node --test work/integration/plant-trunk.test.cjs` 核对说明与可选开关，环境变量同下。组件离线验证包括真实泵与侧面接口、接头输入、干线流量和三台机组的队列访问。停机盘点只在玩家主动保存时使用 Forge 玩家数据键 `expedition_exchange_workshop_stock_v1`，不需要第三方存储依赖。
+
 [0.43.0 持续带载与双人合测](work/integration/EXCHANGE.md#load-0430)沿用沉浸工程 10.2.0-183，无新依赖。设置 `MOZU_MODS_DIR` 指向锁定原件目录后运行 `node --test work/integration/plant-load.test.cjs`。组件的 `test` 覆盖双支路、供电与主动抽液收支、两人确认和独立计量，`verifyLimbo` 含 `verifyPartSwaps`，用真实模组类核对供电端、接头输出与流体接口注入。重映射后用 `node work/integration/verify-exchange.cjs` 检查交付物。
 
 [0.42.0 电弧回收与产线瓶颈](work/integration/EXCHANGE.md#flow-0420)沿用沉浸工程 10.2.0-183 与现有 Forge 工具链，无新增依赖。用 `node --test work/integration/plant-flow.test.cjs` 检查说明、原料产量和首份启动成本。交易组件的 `verifyPartSwaps` 核验电弧排单与结算、多槽推进、流体出口和输电的原件注入及返回路径。

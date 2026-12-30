@@ -8,19 +8,29 @@ final class GridLoad {
     static final int MAX_PORTS=64;
     final Map<Object,Port> ports=new IdentityHashMap<>();
     private Object source;
+    final GridTraffic traffic=new GridTraffic();
     boolean incomplete;
-    long local,remote,pushed,pulled;
+    long local,remote,pushed,pulled,deposited;
+    int partialInputs,blockedInputs;
     int loaded,interruptions,longest,current;
     long peak;
     private long tick;
     private int elapsed;
 
     static final class Port {
-        final int initialFree;
+        final int initialFree,initialPending;
+        long deposited;
         long sent,local,remote,pushed,pulled;
         private int last=-1,streak,gaps;
         private long thisTick;
         int loaded,longest;
+        int ready,first,feeding,multiReceipt;
+        private int offeredAt=-1,paidAt=-1,receivedAt=-1;
+        private Object sender;
+        void receive(int now,Object source){
+            if(receivedAt!=now){receivedAt=now;sender=source;}
+            else if(sender!=null && sender!=source){multiReceipt++;sender=null;}
+        }
         long peak;
         // Stamp only positive transfers. Repeated pushes and pulls in a tick share one peak.
         void record(int now,int amount){
@@ -36,22 +46,36 @@ final class GridLoad {
             peak=Math.max(peak,thisTick);
         }
         int interruptions(int ticks){return gaps+(last>=0 && last<ticks-1?1:0);}
-        Port(int free){initialFree=free;}
+        Port(int free,int pending){initialFree=free;initialPending=pending;}
+        boolean pendingMatches(int now){return now>=0 && deposited-sent==(long)now-initialPending;}
         long received(){return local+remote;}
         long output(){return pushed+pulled;}
         long change(){return received()-output();}
         boolean balanced(int free){return free>=0 && change()==(long)initialFree-free;}
     }
-    boolean attach(Object key,int free){
-        if(key==null || free<0 || ports.size()>=MAX_PORTS || ports.containsKey(key)){
+    boolean attach(Object key,int free){return attach(key,free,0);}
+    boolean attach(Object key,int free,int pending){
+        if(key==null || pending<0 || free<0 || ports.size()>=MAX_PORTS || ports.containsKey(key)){
             incomplete=true;
             return false;
         }
-        ports.put(key,new Port(free));
+        ports.put(key,new Port(free,pending));
         return true;
     }
     // IE visits the available supply once per source, before listing all of its sinks.
     void begin(Object key){source=key;}
+    void begin(Object key,int available){
+        source=key;
+        if(incomplete || available==0)return;
+        var port=ports.get(key);
+        if(port==null || available<0 || port.offeredAt==elapsed){incomplete=true;return;}
+        port.offeredAt=elapsed;
+        port.ready++;
+        if(traffic.offer())port.first++;
+    }
+    void route(Object cable,int limit,double amount){
+        if(!incomplete)traffic.route(elapsed,source,cable,limit,amount);
+    }
     void wire(Object key,boolean sink,int moved){
         if(incomplete)return;
         var port=ports.get(key);
@@ -59,8 +83,14 @@ final class GridLoad {
             incomplete=true;
             return;
         }
+        if(sink && moved>0)port.receive(elapsed,source);
         if(!sink){
             if(source!=key)incomplete=true;
+            if(moved>0 && port.paidAt!=elapsed){
+                port.paidAt=elapsed;
+                port.feeding++;
+                traffic.feed();
+            }
             port.sent+=moved;
             source=null;
         }else if(source==key){
@@ -70,6 +100,14 @@ final class GridLoad {
             port.remote+=moved;
             remote+=moved;
         }
+    }
+    void deposit(Object key,int offered,int moved){
+        var port=ports.get(key);
+        if(port==null || offered<=0 || moved<0 || moved>offered){incomplete=true;return;}
+        if(moved==0)blockedInputs++;
+        else if(moved<offered)partialInputs++;
+        port.deposited+=moved;
+        deposited+=moved;
     }
     void load(Object key,boolean pull,int offer,int moved){
         var port=ports.get(key);
@@ -86,6 +124,7 @@ final class GridLoad {
     }
     void closeTick(){
         elapsed++;
+        traffic.closeTick();
         source=null;
         if(tick>0){
             loaded++;

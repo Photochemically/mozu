@@ -82,6 +82,14 @@ final class PlantDesk {
             .then(argument("limit",IntegerArgumentType.integer(1,100000)).executes(c->recycle(c,num(c,"lanes"),num(c,"limit"))))));
         if(ModList.get().isLoaded("immersiveengineering")){
             PlantMeter.commands(root);
+            var trunk=literal("trunk").executes(c->trunk(c,768,512,256,640,16));
+            var arm=argument("loadB",IntegerArgumentType.integer(0,100000)).executes(c->
+                trunk(c,num(c,"genA"),num(c,"genB"),num(c,"loadA"),num(c,"loadB"),16));
+            arm.then(argument("length",IntegerArgumentType.integer(1,256)).executes(c->
+                trunk(c,num(c,"genA"),num(c,"genB"),num(c,"loadA"),num(c,"loadB"),num(c,"length"))));
+            root.then(trunk.then(argument("genA",IntegerArgumentType.integer(0,100000))
+                .then(argument("genB",IntegerArgumentType.integer(0,100000))
+                .then(argument("loadA",IntegerArgumentType.integer(0,100000)).then(arm)))));
             var grid=literal("grid").executes(c->grid(c,512,192,320,4,16,10));
             var demandB=argument("loadB",IntegerArgumentType.integer(0,100000)).executes(c->
                 grid(c,num(c,"source"),num(c,"loadA"),num(c,"loadB"),4,16,10));
@@ -96,6 +104,14 @@ final class PlantDesk {
         return root.then(run);
     }
     private static int num(CommandContext<CommandSourceStack> c,String key){return IntegerArgumentType.getInteger(c,key);}
+    private static int trunk(CommandContext<CommandSourceStack> c,int a,int b,int x,int y,int distance)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p=c.getSource().getPlayerOrException();
+        try{
+            PlantLive.trunk(p,a,b,x,y,distance);
+            return 1;
+        }catch(LinkageError|RuntimeException changed){return unsupported(p);}
+    }
     private static int grid(CommandContext<CommandSourceStack> c,int source,int a,int b,int lenA,int lenB,int pause)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         var p=c.getSource().getPlayerOrException();
@@ -171,7 +187,10 @@ final class PlantDesk {
             p.sendSystemMessage(Component.literal("连续运行").append(action("自供电试算","plants loop")).append(action("两桶回用","plants run diesel 2")).append(action("选设备","plants watch"))
                 .append(action("测 30 秒","plants start")).append(action("取消","plants clear")));
         if(ModList.get().isLoaded("immersiveengineering"))
-            p.sendSystemMessage(Component.literal("分支与合测").append(action("双线试算","plants grid"))
+            p.sendSystemMessage(Component.literal("停机盘点 · 选机组后输入 /mozu plants stock save 保存或替换个人记录。")
+                .append(action("核对库存","plants stock compare")));
+        if(ModList.get().isLoaded("immersiveengineering"))
+            p.sendSystemMessage(Component.literal("分支与合测").append(action("双线试算","plants grid")).append(action("共用干线","plants trunk"))
                 .append(action("进度","plants status")).append(Component.literal("  双方输入 /mozu plants pair 队友名")));
     }
     private static boolean ready(ServerPlayer p,String key){

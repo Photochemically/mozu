@@ -1,0 +1,33 @@
+{
+  "id": "plant_trunk",
+  "title": "共用干线、泵费与停机盘点",
+  "requires": [
+    "immersiveengineering",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "recipes": {},
+  "tooltips": {
+    "immersiveengineering:fluid_pump": [
+      "对准下半部选点，查看泵的实际电费和直送量。"
+    ],
+    "immersiveengineering:connector_mv_relay": [
+      "共线时先查峰值。同一份电经过多段导线，请勿累加。"
+    ]
+  },
+  "jeiInfo": {
+    "immersiveengineering:connector_mv_relay": [
+      "/mozu plants trunk 试算双电源与共用干线，调换供电顺序，比较两路负载与积压。",
+      "现场请选已接线的接头。多源同时有电时，后到电源可能要等接头腾出空间。沿线流量请勿相加。"
+    ],
+    "immersiveengineering:metal_barrel": [
+      "对准流体泵下半部，用 /mozu plants watch 选点，再用 /mozu plants start 开测。",
+      "泵可直接转送相邻容器里的液体。核对取液、出口加压和外部加压实扣。只扣电没有主动出液时不折算每桶成本。"
+    ],
+    "immersiveengineering:breaker_switch": [
+      "停机前选好机组，用 /mozu plants stock save 保存个人盘点。",
+      "复工前重新选同一位置，用 /mozu plants stock compare 对比。",
+      "再保存会替换旧盘点。用 /mozu plants stock clear 删除个人记录。记录仅供核对，不会恢复物品或补发电量。"
+    ]
+  }
+}

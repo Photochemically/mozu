@@ -7,6 +7,7 @@ import blusunrize.immersiveengineering.api.wires.GlobalWireNetwork;
 import blusunrize.immersiveengineering.api.wires.LocalWireNetwork;
 import blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler;
 import blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity;
+import blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.process.ProcessContext;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.logic.*;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.logic.arcfurnace.ArcFurnaceLogic;
@@ -73,6 +74,7 @@ public final class PlantMeter {
         return taken;
     }
     private static int stored(Object s){
+        if(s instanceof PumpGauge pump)return pump.exchange$pumpFE();
         return s instanceof ProcessContext<?> ctx?ctx.getEnergy().getEnergyStored():0;
     }
     private static int paid(Object s){
@@ -80,6 +82,7 @@ public final class PlantMeter {
     }
     private record Start(int volume,int fe,int paid){}
     private static String name(Object s){
+        if(s instanceof PumpGauge)return "流体泵";
         if(s instanceof EnergyTransferHandler)return "本地电网";
         if(s instanceof SqueezerLogic.State)return "榨油机";
         if(s instanceof FermenterLogic.State)return "发酵机";
@@ -91,6 +94,7 @@ public final class PlantMeter {
         return null;
     }
     private static int output(Object s){
+        if(s instanceof PumpGauge pump)return pump.exchange$pumpTank().getFluidAmount();
         if(s instanceof SqueezerLogic.State a)return a.getTank().getFluidAmount();
         if(s instanceof FermenterLogic.State a)return a.getTank().getFluidAmount();
         if(s instanceof RefineryLogic.State a)return a.getInternalTanks()[2].getFluidAmount();
@@ -108,7 +112,7 @@ public final class PlantMeter {
         boolean valid(ServerPlayer p){
             return part.getLevel()==p.level() && !part.isRemoved() && part.getBlockPos().closerToCenterThan(p.position(),96)
                 && SafeChunkUtils.getSafeBE(p.level(),part.getBlockPos())==part
-                && (network==null?
+                && (state instanceof PumpGauge?part==state && !((FluidPumpBlockEntity)part).isDummy():network==null?
                     ((IMultiblockBE<?>)part).getHelper().getState()==state && outlet==PlantMeter.outlet(state):
                     network.isValid() && network.getVersion()==version && network.getConnector(part.getBlockPos())==part
                     && network.getHandler(EnergyTransferHandler.ID,EnergyTransferHandler.class)==state);
@@ -140,6 +144,7 @@ public final class PlantMeter {
             if(initial.isEmpty()){
                 for(var a:points){
                     initial.put(a,new Start(output(a.state),stored(a.state),paid(a.state)));
+                    if(a.state instanceof PumpGauge)a.sample.pump=new PumpLedger();
                     index.add(a.state,a.sample);
                     if(a.outlet!=null)index.add(a.outlet,a.sample);
                     if(a.network!=null)GridLinks.bind(a.sample,a.network,index,p);
@@ -173,6 +178,28 @@ public final class PlantMeter {
                 var start=initial.get(a);
                 int before=start.volume;
                 String tank=before<0?"":"，罐 "+before+" → "+output(a.state)+" mB";
+                if(a.state instanceof PumpGauge){
+                    var pump=m.pump;
+                    int now=output(a.state),change=stored(a.state)-start.fe;
+                    delta+=change;
+                    consumed+=m.used;
+                    boolean ok=pump.balanced(before,now) && pump.spent()==m.used;
+                    say(p,id+tank+"。抽取环境 "+pump.world+"，罐内送出 "+pump.fromTank+
+                        "，接口进 / 出 "+pump.entered+" / "+pump.extracted+" mB。");
+                    say(p,"相邻容器实抽 "+pump.taken+"，直送回执 "+pump.forwarded+" mB。主动出液 "+
+                        pump.flowTicks+" 刻，停送 "+pump.fullStops+" 次，最长 "+pump.peakPause+
+                        " 刻。拒收 / 部分接收 "+pump.refused+" / "+pump.partial+" 次。");
+                    say(p,"取液 / 出口加压 / 外部加压实扣 "+pump.worldCost+" / "+pump.pressureCost+
+                        " / "+pump.serviceCost+" FE，机内存电变化 "+change+" FE。扣电但未主动送出 "+pump.paidIdle+
+                        " 刻，短扣 "+pump.shortPower+" 次。");
+                    if(!ok)say(p,"库存净差 "+pump.residual(before,now)+" mB，直送差 "+(pump.taken-pump.forwarded)+
+                        " mB，异常回执 "+pump.mismatch+" 次，省略单位成本。");
+                    else if(pump.sent()>0)say(p,String.format(Locale.ROOT,
+                        "本段总扣 %d FE，主动送出 %d mB，折合 %.2f FE/桶。含库存变化及外部加压。",pump.spent(),pump.sent(),
+                        1000.0*pump.spent()/pump.sent()));
+                    else say(p,"本段实扣 "+pump.spent()+" FE，未主动送出，无法折算。");
+                    continue;
+                }
                 if(a.state instanceof DieselGeneratorLogic.State){
                     int gap=m.clockDifference(start.paid,paid(a.state));
                     say(p,label+"，耗油 "+m.burned+" mB，送出 "+m.sent+" FE，弃电 "+m.spill
@@ -219,7 +246,7 @@ public final class PlantMeter {
                 consumed+=m.used;
                 delivered+=m.sent;
             }
-            if(points.stream().anyMatch(a->a.network==null))say(p,"所选机组送出 "+delivered+"，工序耗电 "+consumed+"，机内存电变化 "+delta+
+            if(points.stream().anyMatch(a->a.network==null))say(p,"所选机组送出 "+delivered+"，机组与泵耗电 "+consumed+"，机内存电变化 "+delta+
                 "，扣除两项后差额 "+(delivered-consumed-delta)+" FE。电网含其他支路，不自动冲抵。另核外网和蓄电器。");
         }
     }
@@ -259,7 +286,11 @@ public final class PlantMeter {
         Object state;
         LocalWireNetwork network=null;
         try{
-            if(part instanceof EnergyConnectorBlockEntity){
+            if(part instanceof FluidPumpBlockEntity pump){
+                if(pump.isDummy())return Exchange.fail(p,"请对准流体泵的下半部选点。");
+                if(!(part instanceof PumpGauge))return Exchange.fail(p,"此泵缺少计量接口。");
+                state=part;
+            }else if(part instanceof EnergyConnectorBlockEntity){
                 network=GlobalWireNetwork.getNetwork(p.level()).getNullableLocalNet(part.getBlockPos());
                 if(network==null || !network.isValid() || network.getConnector(part.getBlockPos())!=part)
                     return Exchange.fail(p,"请选已接入导线的电网接头。");
@@ -267,7 +298,7 @@ public final class PlantMeter {
             }else state=part instanceof IMultiblockBE<?> member?member.getHelper().getState():null;
         }
         catch(RuntimeException stale){return Exchange.fail(p,"机组尚未加载，请稍后重试。");}
-        if(name(state)==null)return Exchange.fail(p,"可选榨油、发酵、精炼、柴油发电、冲压、电弧炉、粉碎机或已接线的接头。");
+        if(name(state)==null)return Exchange.fail(p,"可选榨油、发酵、精炼、柴油发电、冲压、电弧炉、粉碎机、流体泵下半部或已接线的接头。");
         var w=windows.computeIfAbsent(p.getUUID(),id->new Window());
         if(w.limit!=0 || w.points.size()>=WorkshopPair.MAX)return Exchange.fail(p,"正在计量或已选满八台。可先清除选点。");
         for(var a:w.points)if(a.state==state)return Exchange.fail(p,"这台设备或该电网已选。");
@@ -333,7 +364,50 @@ public final class PlantMeter {
             say(player,"合测 "+merged.size()+" 处，下一完整刻起同步测 30 秒。取消或离场只影响本人。");
         return 1;
     }
+    private static int stock(ServerPlayer p,String mode,int page){
+        var data=p.getPersistentData();
+        if(mode.equals("clear")){
+            data.remove(StockBook.KEY);
+            say(p,"已删除本人的停机盘点，选点与机组不变。");
+            return 1;
+        }
+        var w=windows.get(p.getUUID());
+        if(w==null || w.points.isEmpty())return Exchange.fail(p,"请先用 /mozu plants watch 选点，复核时对准原方块。");
+        if(w.limit!=0)return Exchange.fail(p,"请等当前计量结束后重新选点，避免把运行中的变化当成停机差额。");
+        try{
+            var now=new StockBook();
+            for(var a:w.points){
+                if(!a.valid(p))return Exchange.fail(p,"设备已变更或离场，保留原盘点。");
+                String site=p.level().dimension().location()+" "+name(a.state)+" @"+a.part.getBlockPos().toShortString();
+                now.capture(site,PlantStock.capture(a.part,a.state,stored(a.state),paid(a.state)));
+            }
+            if(mode.equals("save")){
+                data.put(StockBook.KEY,now.write());
+                say(p,"已保存本人 "+now.size()+" 处盘点，替换旧记录。复工前选回原方块，用 /mozu plants stock compare 核对。");
+                return 1;
+            }
+            if(!data.contains(StockBook.KEY))return Exchange.fail(p,"尚未保存盘点。用 /mozu plants stock save 保存个人基准。");
+            var before=StockBook.read(data.getCompound(StockBook.KEY));
+            if(!before.matches(now))return Exchange.fail(p,"维度、设备类型、点位或数量不同。选回原方块再比较，原记录保留。");
+            var diff=before.compare(now);
+            int pages=Math.max(1,(diff.size()+5)/6);
+            if(page>pages)return Exchange.fail(p,"共 "+pages+" 页，请重新指定页码。");
+            say(p,"个人盘点 "+now.size()+" 处，"+diff.size()+" 项变化，第 "+page+" / "+pages+" 页。仅比较数量、磨损、液位、储电和工序。");
+            for(int i=(page-1)*6;i<Math.min(page*6,diff.size());i++)say(p,diff.get(i).describe());
+            if(page<pages)p.sendSystemMessage(action("下一页","plants stock compare "+(page+1)));
+            say(p,"仅为两次读数之差，含装卸和外部存取。接头只查选中端，未核对自定义数据或设备是否被原位替换。");
+            return 1;
+        }catch(LinkageError|RuntimeException changed){
+            return Exchange.fail(p,"设备或盘点数据无法核对，已保留原记录。");
+        }
+    }
     static void commands(LiteralArgumentBuilder<CommandSourceStack> root){
+        root.then(literal("stock")
+            .then(literal("save").executes(c->stock(c.getSource().getPlayerOrException(),"save",1)))
+            .then(literal("clear").executes(c->stock(c.getSource().getPlayerOrException(),"clear",1)))
+            .then(literal("compare").executes(c->stock(c.getSource().getPlayerOrException(),"compare",1))
+                .then(argument("page",IntegerArgumentType.integer(1,512)).executes(c->
+                    stock(c.getSource().getPlayerOrException(),"compare",IntegerArgumentType.getInteger(c,"page"))))));
         root.then(literal("status").executes(c->status(c.getSource().getPlayerOrException())));
         root.then(literal("pair").then(argument("peer",StringArgumentType.word()).executes(c->
             pair(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"peer")))));

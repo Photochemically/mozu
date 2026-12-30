@@ -75,7 +75,20 @@ public final class ExchangeWeave extends P2Weave {
             new Target("blusunrize.immersiveengineering.common.fluids.ArrayFluidHandler","drain","typedPort",1,"pull"),
             new Target("blusunrize.immersiveengineering.common.fluids.ArrayFluidHandler","fill","fillPort",2,"supply"),
             new Target("blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity","tickServer","bufferOutput",1,"load"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity$ConnectorEnergyStorage","receiveEnergy","bufferInput",4,"deposit"),
             new Target("blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity$ConnectorEnergyStorage","extractEnergy","bufferPull",1,"load"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","tickServer","waterPower",2,"debit"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","gatherInfiniteFluidFromWorld","infinitePower",2,"debit"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","outputFluid","pipePower",3,"debit"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","canOutputPressurized","servicePower",2,"debit"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","tickServer","reservoir",1,"send"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","tickServer","forward",1,"send"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","tickServer","intake",2,"intake"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","tickServer","worldFill",2,"fill"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity","gatherInfiniteFluidFromWorld","infiniteFill",2,"fill"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity$SidedFluidHandler","fill","pumpIn",1,"fill"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity$SidedFluidHandler","drain","pumpOut",1,"drain"),
+            new Target("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","pathLoad",1,"segment"),
             new Target("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","feedPoint",1,"available"),
             new Target("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","wireIn",1,"transfer"),
             new Target("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","wireOut",2,"transfer"),
@@ -160,6 +173,22 @@ public final class ExchangeWeave extends P2Weave {
         if(!calls.equals(java.util.List.of("net/minecraft/world/level/block/entity/BlockEntity.invalidateCaps",
                 "dev/expedition/exchange/LinePorts.detach")))throw new AssertionError(calls);
         System.out.println("WOVEN dummy cleanup sites=1");
+        for(String machine:java.util.List.of("Squeezer","Fermenter","Refinery")){
+            String name="blusunrize.immersiveengineering.common.blocks.multiblocks.logic."+machine+"Logic$State";
+            var state=classes.get(name);
+            if(state==null){
+                state=provider.getClassNode(name);
+                if(!tx.transformClass(env,name,state))throw new AssertionError("No queue hook "+name);
+            }
+            var access=state.methods.stream().filter(m->m.name.equals("exchange$processor")).findFirst().orElseThrow();
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(state.name,access);
+            if(!state.interfaces.contains("dev/expedition/exchange/QueueGauge"))throw new AssertionError(name);
+            System.out.println("WOVEN read-only queue "+machine);
+        }
+        var pump=classes.get("blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity");
+        if(!pump.interfaces.contains("dev/expedition/exchange/PumpGauge") ||
+            pump.methods.stream().filter(m->m.name.equals("exchange$pumpTank")||m.name.equals("exchange$pumpFE")).count()!=2)
+            throw new AssertionError("Pump gauges");
         verifyFeedback(provider);
     }
 
@@ -187,7 +216,18 @@ public final class ExchangeWeave extends P2Weave {
         String connector="blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity";
         sequence(connector,"tickServer","getEnergyStored","getMaxOutput","receiveEnergy","extractEnergy");
         sequence(connector+"$ConnectorEnergyStorage","extractEnergy","extractEnergy");
-        sequence("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","getAvailableEnergy","getRequestedEnergy","getBasicLoss","ceilIfClose","insertEnergy","extractEnergy","extractEnergy");
+        sequence("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","transferPower","getAvailableEnergy","getRequestedEnergy","getBasicLoss","addTo","ceilIfClose","insertEnergy","extractEnergy","extractEnergy");
+        String pumpOwner="blusunrize.immersiveengineering.common.blocks.metal.FluidPumpBlockEntity";
+        sequence(pumpOwner,"tickServer","outputFluid","FluidTank.drain","canOutputPressurized","IFluidHandler.drain",
+                "outputFluid","IFluidHandler.drain","gatherInfiniteFluidFromWorld","drainFluidBlock","FluidTank.fill",
+                "extractEnergy","extractEnergy","drainFluidBlock","FluidTank.fill");
+        sequence(pumpOwner,"gatherInfiniteFluidFromWorld","extractEnergy","FluidTank.fill","extractEnergy","FluidTank.fill");
+        sequence(pumpOwner,"outputFluid","extractEnergy","IFluidHandler.fill","extractEnergy","extractEnergy","IFluidHandler.fill");
+        sequence(pumpOwner,"canOutputPressurized","extractEnergy","extractEnergy");
+        sequence(pumpOwner+"$SidedFluidHandler","drain","getAmount","drain");
+        sequence("blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity$ConnectorEnergyStorage",
+                "receiveEnergy","getMaxInput","getEnergyStored","modifyEnergyStored");
+        sequence("blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler","update","transferPower","burnOverloaded");
         sequence("blusunrize.immersiveengineering.common.wires.IEWireTypes$EnergyWire","getBasicLossRate","getLossRatio","getLength","getMaxLength");
         sequence(root+"logic.DieselGeneratorLogic","tickServer","isEnabled","isEmpty","apply","distributeFlux","getBurnTime","getFluidAmount","drain");
         sequence(root+"process.MultiblockProcessor","tickServer","canProcess","doProcessTick");
@@ -213,7 +253,7 @@ public final class ExchangeWeave extends P2Weave {
         var namespaces=java.util.List.of("blusunrize/immersiveengineering/","com/simibubi/create/",
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/","net/silentchaos512/gear/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","GridLinks","FlowHooks","ArcReceipt","ArcOrders","PlantLive","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","GridLinks","PlantStock","PumpHooks","FlowHooks","ArcReceipt","ArcOrders","PlantLive","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);

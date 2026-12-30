@@ -6,6 +6,7 @@ import java.util.*;
 final class PlantSample {
     final FlowCounts flow=new FlowCounts();
     GridLoad grid;
+    PumpLedger pump;
     ArcReceipt.Snapshot arc;
     long used,sent,spill,filledMb,burned,inputA,inputB;
     int busy,batches,dry,blocked,debits;
@@ -33,6 +34,7 @@ final class PlantSample {
     }
     void closeTick(){
         flow.closeTick();
+        if(pump!=null)pump.tick();
         if(grid!=null)grid.closeTick();
         if(active){
             if(gap>0 && busy>0)restarts++;
