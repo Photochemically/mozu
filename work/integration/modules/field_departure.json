@@ -1,0 +1,75 @@
+{
+  "id": "field_departure",
+  "title": "远征出发清单",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/departures.json": {
+      "schema": 1,
+      "departures": [
+        {
+          "mode": "mine",
+          "lights": 16,
+          "meals": 1,
+          "powders": 2
+        },
+        {
+          "mode": "dive",
+          "lights": 4,
+          "meals": 2,
+          "powders": 2
+        },
+        {
+          "mode": "ruin",
+          "lights": 12,
+          "meals": 1,
+          "powders": 2
+        },
+        {
+          "mode": "path",
+          "lights": 8,
+          "meals": 1,
+          "powders": 2
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:spyglass": [
+      "/mozu trip · 按目的地检查行装"
+    ],
+    "minecraft:torch": [
+      "/mozu trip mine · 水下改带灯笼或发光方块"
+    ],
+    "minecraft:sea_lantern": [
+      "/mozu trip dive · 检查水下照明与供气"
+    ],
+    "minecraft:compass": [
+      "/mozu trip path · 出发前查回程用具"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:spyglass": [
+      "用 /mozu trip 选择矿洞、水下、遗迹或高处。",
+      "点目的地看缺口和备选物资，长途按两倍建议量备料。",
+      "清单不移动物品，不代为制作，也不限制出发。"
+    ],
+    "minecraft:torch": [
+      "/mozu trip mine 按背包和副手统计可放置的光源。",
+      "可用煤炭或木炭配木棍补做火把。",
+      "夜视方便看路，不能照亮方块。手持光源效果另看客户端设置。"
+    ],
+    "minecraft:sea_lantern": [
+      "/mozu trip dive 会分开列出能在水下放置的光源和供气情况。",
+      "普通火把不能当水下光源，灯笼需要支撑。",
+      "有其他材料时优先留出海晶碎片。备用气罐须先装上，储气量不等于水下时间。"
+    ],
+    "minecraft:compass": [
+      "/mozu trip path 可检查高处探索与回程准备。",
+      "普通指南针和磁石指针用途不同。清单只认未绑定的普通指南针。",
+      "清单不记录坐标，离开前另行记下出口位置。"
+    ]
+  }
+}

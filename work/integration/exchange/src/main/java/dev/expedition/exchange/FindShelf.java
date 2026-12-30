@@ -56,7 +56,7 @@ final class FindShelf {
         var stock=inventory(p);
         var kits=CampMeal.equipped(p);
         p.sendSystemMessage(Component.literal("副手拿粉，蹲下用主手举望远镜。只看露出的目标，命中才耗 1 份。")
-            .withStyle(ChatFormatting.GOLD));
+            .withStyle(ChatFormatting.GOLD).append(DepartureDesk.link(only==null?null:only.mode)));
         if(!stock.containsKey("minecraft:spyglass"))
             p.sendSystemMessage(Component.literal("缺望远镜 · 备紫水晶碎片 1、铜锭 2").withStyle(ChatFormatting.GRAY));
         for(var f:values()){
@@ -85,7 +85,7 @@ final class FindShelf {
             .withStyle(ChatFormatting.GRAY));
         return 1;
     }
-    private static Supply supply(ServerPlayer p,FieldFind f,Source s,int n){
+    static Supply supply(ServerPlayer p,FieldFind f,Source s,int n){
         boolean mill=false;
         int energy=0;
         try{if(ModList.get().isLoaded("create"))mill=Mill.matches(p,f,s);}

@@ -176,7 +176,7 @@ public final class FieldSurvey {
         var equipped=field.equipped(worn);
         var pack=new FieldPack(p,field);
         p.sendSystemMessage(Component.literal("佩戴一组装备，举起望远镜片刻。只看 32 格内露出的目标。"));
-        p.sendSystemMessage(Component.literal(pack.tools()).withStyle(ChatFormatting.AQUA));
+        p.sendSystemMessage(Component.literal(pack.tools()).withStyle(ChatFormatting.AQUA).append(DepartureDesk.link(null)));
         FieldSupplies.show(p,field);
         if(Exchange.loaded.finds())p.sendSystemMessage(Exchange.action("显迹粉与采集","finds"));
         if(Exchange.loaded.rations())p.sendSystemMessage(Exchange.action("行粮与营火加成","food"));

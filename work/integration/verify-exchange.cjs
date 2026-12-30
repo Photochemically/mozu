@@ -381,6 +381,18 @@ function inspect(config=cfg) {
     for(const method of ['setMaterialCost','giveExperienceLevels','setStackInSlot','m_41774_','m_41721_','m_6749_'])
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
+  contains('Exchange',['DepartureDesk','departure','trip']);
+  contains('Catalog',['Departure','departures']);
+  contains('DepartureDesk',['trip','long','food ','finds ','gear field','FieldLens','CampMeal','lightingBill']);
+  contains('DepartureBag',['PotionUtils','FieldSupplies','CampMeal','FieldWear','RationRecipes','FindShelf','CustomPotionEffects']);
+  contains('DepartureLights',['ShapedRecipe','iron_nugget','glowstone_dust','prismarine_crystals','prismarine_shard']);
+  const departures=payload('expedition_exchange/departures').departures;
+  assert.deepEqual(departures.map(r=>r.mode),['mine','dive','ruin','path']);
+  for(const type of ['DepartureBag','DepartureDesk','DepartureLights','Departure']){
+    const bytes=jar.read(prefix+type+'.class').toString('latin1');
+    for(const op of ['consumeAir','getAllWithAir','m_41774_','m_41784_','getCosmeticStacks','PlayerTickEvent'])
+      assert(!bytes.includes(op),type+' unexpected operation '+op);
+  }
   contains('Exchange',['FindShelf','finds','field powders=']);
   contains('Catalog',['FieldFind','finds']);
   contains('FieldSurvey',['FieldFind','sweep','spend','bearing','FakePlayer']);
@@ -451,7 +463,7 @@ function inspect(config=cfg) {
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30+wheels.length,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
-    finds:finds.length,rations:rations.length,surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
+    departures:departures.length,finds:finds.length,rations:rations.length,surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }
 

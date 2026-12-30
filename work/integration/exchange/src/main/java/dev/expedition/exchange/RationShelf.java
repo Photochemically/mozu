@@ -62,7 +62,7 @@ final class RationShelf {
         boolean warm=CampMeal.warm(p);
         int wraps=count(p,WRAP,true);
         p.sendSystemMessage(Component.literal("行粮 · "+(warm?"营火旁":"远离营火")+" · 工业大麻纤维 "+wraps+" 份")
-            .withStyle(ChatFormatting.GOLD));
+            .withStyle(ChatFormatting.GOLD).append(DepartureDesk.link(only==null?null:only.mode)));
         if(only!=null)return detail(p,only,read(p,only),wraps,warm,worn.contains(only.mode));
         var stock=new EnumMap<FieldRation,Stock>(FieldRation.class);
         for(var r:values())stock.put(r,read(p,r));

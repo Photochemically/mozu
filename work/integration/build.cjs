@@ -134,6 +134,10 @@ function assemble(config = defaults) {
       guideModule.guidePages=guideModule.guidePages.map(page=>page.startsWith('初次进入\n')
         ?page.replace('带上食物与光源，记好基地坐标。','带上光源，记好坐标。/mozu food 查行粮和备料。'):page);
     }
+    if(modules.some(m=>m.id==='field_departure')){
+      guideModule.guidePages=guideModule.guidePages.map(page=>page.startsWith('初次进入\n')
+        ?page.replace('有远征交易组件时，输入 /mozu，看下一步、领奖励或按背包查报价。','/mozu 看任务与报价。\n/mozu trip 按目的地查缺什么。'):page);
+    }
     const pages = require('./guide.cjs').pages(guideModule.guide,modules,config.version);
     book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages};
     const guideVersion = config.guideVersion || config.version;

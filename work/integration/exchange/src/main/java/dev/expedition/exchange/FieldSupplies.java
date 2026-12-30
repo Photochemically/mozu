@@ -69,6 +69,17 @@ final class FieldSupplies {
     static Gauge preview(ServerPlayer p,LoadoutFrame<ItemStack> frame){
         return ModList.get().isLoaded("create") && ModList.get().isLoaded("curios")?Pressure.read(p,frame):Gauge.EMPTY;
     }
+    static Departure.Breathing breathing(ServerPlayer p,boolean spareHelmet,boolean oceanStone){
+        if(ModList.get().isLoaded("create")){
+            try{
+                var head=p.getItemBySlot(EquipmentSlot.HEAD);
+                boolean helmet=Mode.DIVE.heads.contains(SilentParts.key(head)) && RepairWatch.safe(head)
+                        && FieldWear.usable(head.copy());
+                return new Departure.Breathing(true,helmet,spareHelmet,Pressure.read(p,null),Pressure.packed(p),oceanStone);
+            }catch(RuntimeException|LinkageError unavailable){ /* Do not imply there's air. */ }
+        }
+        return new Departure.Breathing(false,false,spareHelmet,Gauge.EMPTY,Gauge.EMPTY,oceanStone);
+    }
     private static final class Pressure {
         private final Set<ItemStack> seen=Collections.newSetFromMap(new IdentityHashMap<>());
         private Gauge total=Gauge.EMPTY;
@@ -85,11 +96,17 @@ final class FieldSupplies {
                 total=total.add(air,max);
             }catch(RuntimeException broken){total=total.unknown();}
         }
+        static Gauge packed(ServerPlayer p){
+            var gauge=new Pressure();
+            for(var slots:List.of(p.getInventory().items,p.getInventory().offhand))
+                for(var stack:slots)gauge.inspect(stack);
+            return gauge.total;
+        }
         static Gauge read(ServerPlayer p,LoadoutFrame<ItemStack> frame){
             var gauge=new Pressure();
             if(frame==null)for(var stack:p.getArmorSlots())gauge.inspect(stack);
             else for(var slot:RepairWatch.SLOTS)if(slot.isArmor())gauge.inspect(frame.at(slot));
-            top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(inv->{
+            if(ModList.get().isLoaded("curios"))top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(inv->{
                 int budget=128;
                 for(var entry:inv.getCurios().values()){
                     var stacks=entry.getStacks();
