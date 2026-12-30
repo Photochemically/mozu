@@ -50,7 +50,11 @@ final class FieldLens {
     static int range(boolean kit){return kit?RANGE:18;}
     static int limit(boolean kit){return kit?5:3;}
     static Sweep sweep(Vec3 eye,Vec3 look,Lookup world,boolean kit){
-        return trace(eye,look,world,WIDE,.055,range(kit),limit(kit));
+        return sweep(eye,look,world,kit,false);
+    }
+    static int limit(boolean kit,boolean trained){return limit(kit)+(trained?1:0);}
+    static Sweep sweep(Vec3 eye,Vec3 look,Lookup world,boolean kit,boolean trained){
+        return trace(eye,look,world,WIDE,.055,range(kit),limit(kit,trained));
     }
     private static Sweep trace(Vec3 eye,Vec3 look,Lookup world,int[][] offsets,double step,int range,int limit){
         if(!finite(eye)||!finite(look)||look.lengthSqr()<1e-8)return new Sweep(List.of(),true,0);

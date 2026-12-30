@@ -137,6 +137,7 @@ public final class Exchange {
             .then(RationShelf.commands())
             .then(FindShelf.commands())
             .then(BestiaryDesk.commands())
+            .then(DiscoveryDesk.commands())
             .then(DepartureDesk.commands())
             .then(LimboTrial.commands())
             .then(ShelfGuide.commands())
@@ -154,7 +155,7 @@ public final class Exchange {
             .then(literal("rewards").executes(c->list(c.getSource().getPlayerOrException())).then(node)));
     }
 
-    private static boolean done(ServerPlayer player, String id) {
+    static boolean done(ServerPlayer player, String id) {
         var advancement=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(id));
         return advancement!=null && player.getAdvancements().getOrStartProgress(advancement).isDone();
     }
@@ -173,6 +174,7 @@ public final class Exchange {
     @SubscribeEvent public static void earned(AdvancementEvent.AdvancementEarnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         String key=event.getAdvancement().getId().toString();
+        if (key.startsWith(Discovery.PREFIX)) { DiscoveryDesk.found(player,key); return; }
         if (!key.startsWith("expedition:progression/")) return;
         for (var node : catalog().nodes()) {
             if (node.requirements().stream().anyMatch(group->group.contains(key))
@@ -233,6 +235,8 @@ public final class Exchange {
         int surveys=state.field().modes().size(),matched=FieldWear.supported(state.field());
         if(surveys>0)summary+=" · 观测 "+matched+"/"+surveys;
         if(state.departure().enabled())summary+=" · 出发清单 "+state.departure().profiles().size()+"/4";
+        int sites=DiscoveryDesk.enabled()?DiscoveryDesk.count(player):0;
+        if(DiscoveryDesk.enabled())summary+=sites<0?" · 拾遗补给物品缺失":" · 拾遗录 "+sites+"/"+Discovery.Site.values().length;
         if(BestiaryDesk.enabled())summary+=" · 异闻录 "+BestiaryDesk.count()+"/"+Bestiary.IDS.size();
         if(JourneyLog.enabled())summary+=" · 行程与开箱补货 "+state.refillSeconds()+" 秒";
         var machines=state.logistics().enabled()?FieldMachines.check(player):null;
@@ -251,7 +255,7 @@ public final class Exchange {
         if(state.roster())summary+=" · 整套备料已启用";
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=(machines==null || machines.ok()) && (finds==null || finds.ok()) && (rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+state.departure().profiles().size()+(machines==null?0:machines.bottles()+machines.hands())+(finds==null?0:finds.items())+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
+        boolean ok=(!DiscoveryDesk.enabled() || sites==Discovery.Site.values().length) && (machines==null || machines.ok()) && (finds==null || finds.ok()) && (rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (sites+rows+valid+requests+expected+paths+pieces+specialties+surveys+state.departure().profiles().size()+(machines==null?0:machines.bottles()+machines.hands())+(finds==null?0:finds.items())+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
@@ -322,6 +326,7 @@ public final class Exchange {
         if(loaded.roster())links.append(action("整套备料","service set"));
         if(loaded.departure().enabled())links.append(action("出发清单","trip"));
         if(BestiaryDesk.enabled())links.append(action("异闻录","notes"));
+        if(DiscoveryDesk.enabled())links.append(action("拾遗录","traces"));
         if(FieldWear.available())links.append(action("远征观测","gear field"));
         if(loaded.finds())links.append(action("显迹粉","finds"));
         if(loaded.rations())links.append(action("行粮","food"));

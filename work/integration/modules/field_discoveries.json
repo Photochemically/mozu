@@ -1,0 +1,531 @@
+{
+  "id": "field_discoveries",
+  "title": "拾遗录 · 沙下、沉潮与旧址",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/discoveries.json": {
+      "schema": 1,
+      "discoveries": [
+        {
+          "id": "well",
+          "title": "旱井",
+          "place": "沙漠水井",
+          "hint": "沿井水摸到井底，刷开发灰的沙子。",
+          "note": "两只手举过井沿。井底的泥上还印着一双。",
+          "items": [
+            "minecraft:brick",
+            "minecraft:brewer_pottery_sherd",
+            "minecraft:arms_up_pottery_sherd"
+          ]
+        },
+        {
+          "id": "crypt",
+          "title": "流沙室",
+          "place": "沙漠神殿考古",
+          "hint": "找侧边被沙掩住的小室，别从正中挖下去。",
+          "note": "陶土上刻着头骨。刷到眼窝时，有沙从里面流出来。",
+          "items": [
+            "minecraft:archer_pottery_sherd",
+            "minecraft:miner_pottery_sherd",
+            "minecraft:prize_pottery_sherd",
+            "minecraft:skull_pottery_sherd",
+            "minecraft:emerald"
+          ]
+        },
+        {
+          "id": "lane",
+          "title": "灯市",
+          "place": "古迹废墟杂物",
+          "hint": "沿露出地面的陶瓦向下找可疑沙砾。",
+          "note": "沿街的灯都熄了。最深那盏的灯芯还烫手。",
+          "items": [
+            "minecraft:brick",
+            "minecraft:flower_pot",
+            "minecraft:red_candle",
+            "minecraft:blue_dye"
+          ]
+        },
+        {
+          "id": "hearth",
+          "title": "客席",
+          "place": "古迹废墟珍藏",
+          "hint": "换一处沙砾继续刷，稀有发现另记一页。",
+          "note": "靠墙摆着七副碗筷。缺了一只碗的那席，正对着我。",
+          "items": [
+            "minecraft:burn_pottery_sherd",
+            "minecraft:danger_pottery_sherd",
+            "minecraft:friend_pottery_sherd",
+            "minecraft:heart_pottery_sherd",
+            "minecraft:heartbreak_pottery_sherd",
+            "minecraft:howl_pottery_sherd",
+            "minecraft:sheaf_pottery_sherd",
+            "minecraft:music_disc_relic",
+            "minecraft:host_armor_trim_smithing_template",
+            "minecraft:raiser_armor_trim_smithing_template",
+            "minecraft:shaper_armor_trim_smithing_template",
+            "minecraft:wayfinder_armor_trim_smithing_template"
+          ]
+        },
+        {
+          "id": "cold",
+          "title": "溺歌",
+          "place": "冷水海底废墟考古",
+          "hint": "石砖附近的可疑沙砾要用刷子。",
+          "note": "陶片贴耳，能听见有人在水下换气。",
+          "items": [
+            "minecraft:blade_pottery_sherd",
+            "minecraft:explorer_pottery_sherd",
+            "minecraft:mourner_pottery_sherd",
+            "minecraft:plenty_pottery_sherd",
+            "minecraft:gold_nugget"
+          ]
+        },
+        {
+          "id": "warm",
+          "title": "薄壳",
+          "place": "暖水海底废墟考古",
+          "hint": "找砂岩间的可疑沙子，留意藏在沙里的卵。",
+          "note": "潮水每退一次，壳上就多一道指甲印。印子在里面。",
+          "items": [
+            "minecraft:angler_pottery_sherd",
+            "minecraft:shelter_pottery_sherd",
+            "minecraft:snort_pottery_sherd",
+            "minecraft:sniffer_egg",
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "id": "wreck",
+          "title": "空舱",
+          "place": "沉船",
+          "hint": "留意残存的船艏和船尾，三种舱箱合记一页。",
+          "note": "最后一行航海日志记着今天的风向。",
+          "items": [
+            "minecraft:paper",
+            "minecraft:compass",
+            "minecraft:coast_armor_trim_smithing_template",
+            "minecraft:iron_nugget"
+          ]
+        },
+        {
+          "id": "quay",
+          "title": "海下客栈",
+          "place": "海底废墟箱",
+          "hint": "沿海底废墟内墙找箱子，先留好回水面的路。",
+          "note": "木箱内侧写着退房的时辰。这里离海面有十丈。",
+          "items": [
+            "minecraft:coal",
+            "minecraft:wheat",
+            "minecraft:fishing_rod"
+          ]
+        },
+        {
+          "id": "heart",
+          "title": "潮心",
+          "place": "埋藏的宝藏",
+          "hint": "沉船或海底废墟的藏宝图会领你去岸边。",
+          "note": "捧起那颗心之后，船底的敲击声就停了。",
+          "items": [
+            "minecraft:heart_of_the_sea",
+            "minecraft:prismarine_crystals"
+          ]
+        },
+        {
+          "id": "vault",
+          "title": "秤盘",
+          "place": "沙漠神殿地宫",
+          "hint": "避开蓝色陶瓦正下方的踏板，再查看地宫箱。",
+          "note": "四只箱子围着一块空地。空地上有五个人的影子。",
+          "items": [
+            "minecraft:bone",
+            "minecraft:dune_armor_trim_smithing_template",
+            "minecraft:string"
+          ]
+        },
+        {
+          "id": "vine",
+          "title": "石喉",
+          "place": "丛林神庙",
+          "hint": "绕开绊线，看看拉杆背后的石墙。",
+          "note": "石墙另一头的机关总比我快一拍。",
+          "items": [
+            "minecraft:bamboo",
+            "minecraft:wild_armor_trim_smithing_template",
+            "minecraft:bone"
+          ]
+        },
+        {
+          "id": "gate",
+          "title": "未熄",
+          "place": "废弃传送门",
+          "hint": "留意黑曜石附近的箱子，脚下可能有岩浆。",
+          "note": "石框缺了一角。风仍从另一边往这里吹。",
+          "items": [
+            "minecraft:flint",
+            "minecraft:obsidian",
+            "minecraft:fire_charge"
+          ]
+        },
+        {
+          "id": "library",
+          "title": "借阅室",
+          "place": "要塞图书馆",
+          "hint": "在书架尽头抬头找，阁楼也可能藏着书箱。",
+          "note": "借阅卡上墨迹未干。借书人签的是我的名字。",
+          "items": [
+            "minecraft:book",
+            "minecraft:paper",
+            "minecraft:eye_armor_trim_smithing_template"
+          ]
+        },
+        {
+          "id": "echo",
+          "title": "余音",
+          "place": "远古城市",
+          "hint": "绕开尖啸体，搜寻遗城的宝箱。冰窖另算，不在此列。",
+          "note": "那声咳嗽是我昨天留下的。今天它学会了叫人。",
+          "items": [
+            "minecraft:echo_shard",
+            "minecraft:disc_fragment_5",
+            "minecraft:soul_torch",
+            "minecraft:amethyst_shard",
+            "minecraft:silence_armor_trim_smithing_template",
+            "minecraft:ward_armor_trim_smithing_template"
+          ]
+        }
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/well.json": {
+      "criteria": {
+        "desert_well": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:archaeology/desert_well"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "desert_well"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/crypt.json": {
+      "criteria": {
+        "desert_pyramid": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:archaeology/desert_pyramid"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "desert_pyramid"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/lane.json": {
+      "criteria": {
+        "trail_ruins_common": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:archaeology/trail_ruins_common"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "trail_ruins_common"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/hearth.json": {
+      "criteria": {
+        "trail_ruins_rare": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:archaeology/trail_ruins_rare"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "trail_ruins_rare"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/cold.json": {
+      "criteria": {
+        "ocean_ruin_cold": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:archaeology/ocean_ruin_cold"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "ocean_ruin_cold"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/warm.json": {
+      "criteria": {
+        "ocean_ruin_warm": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:archaeology/ocean_ruin_warm"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "ocean_ruin_warm"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/wreck.json": {
+      "criteria": {
+        "shipwreck_map": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/shipwreck_map"
+          }
+        },
+        "shipwreck_supply": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/shipwreck_supply"
+          }
+        },
+        "shipwreck_treasure": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/shipwreck_treasure"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "shipwreck_map",
+          "shipwreck_supply",
+          "shipwreck_treasure"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/quay.json": {
+      "criteria": {
+        "underwater_ruin_big": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/underwater_ruin_big"
+          }
+        },
+        "underwater_ruin_small": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/underwater_ruin_small"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "underwater_ruin_big",
+          "underwater_ruin_small"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/heart.json": {
+      "criteria": {
+        "buried_treasure": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/buried_treasure"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "buried_treasure"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/vault.json": {
+      "criteria": {
+        "desert_pyramid": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/desert_pyramid"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "desert_pyramid"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/vine.json": {
+      "criteria": {
+        "jungle_temple": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/jungle_temple"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "jungle_temple"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/gate.json": {
+      "criteria": {
+        "ruined_portal": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/ruined_portal"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "ruined_portal"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/library.json": {
+      "criteria": {
+        "stronghold_library": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/stronghold_library"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "stronghold_library"
+        ]
+      ]
+    },
+    "kubejs/data/expedition/advancements/traces/echo.json": {
+      "criteria": {
+        "ancient_city": {
+          "trigger": "minecraft:player_generates_container_loot",
+          "conditions": {
+            "player": {
+              "location": {
+                "dimension": "minecraft:overworld"
+              }
+            },
+            "loot_table": "minecraft:chests/ancient_city"
+          }
+        }
+      },
+      "requirements": [
+        [
+          "ancient_city"
+        ]
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:brush": [
+      "主世界亲自刷出线索或开遗迹箱。/mozu traces 可拓印随身物件。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:brush": [
+      "主世界亲自刷可疑沙石，或开启沉船、海底废墟、古迹等原有宝箱。首次触发对应战利品表时记下线索。",
+      "副手拿刷子，蹲下用主手举望远镜，或从 /mozu traces 选择拓印。背包和副手有对应物件即可，实物保留。",
+      "每卷拓印一处、三处各选一次补给。两处起，对应显迹粉一次可多辨一处。",
+      "陶片共二十种。合拓可获得三件有来历的工具。单有物件不会解锁地点。"
+    ]
+  }
+}

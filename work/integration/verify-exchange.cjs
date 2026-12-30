@@ -382,6 +382,16 @@ function inspect(config=cfg) {
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
   contains('Exchange',['TripCrew','FieldMachines','logistics','field bottlers=','SupplyRefill','JourneyLog']);
+  contains('Catalog',['discoveries','Discovery']);
+  contains('Exchange',['DiscoveryDesk','traces/']);
+  contains('DiscoveryDesk',['LootTableTrigger$TriggerInstance','m_54620_','m_138325_','m_138329_',
+    'f_44953_','f_44984_','f_44986_','Discovery$Journal','FakePlayer','deliver','SUGGEST_COMMAND']);
+  contains('Discovery$Relic',['WELL_BRUSH','TIDE_ROD','HUSH','traces_relic_']);
+  contains('Discovery$Journal',['Sites','Owner','Patterns']);
+  for(const name of ['FieldSurvey','FindShelf','DepartureDesk'])contains(name,['DiscoveryDesk','trained']);
+  const notes=payload('expedition_exchange/discoveries').discoveries;
+  assert.equal(notes.length,14);
+  for(const site of notes)assert(payload('advancements/traces/'+site.id).criteria);
   contains('Catalog',['journey','refillSeconds','bestiary','Bestiary']);
   contains('Exchange',['BestiaryDesk']);
   contains('FieldSurvey',['BestiaryWatch']);

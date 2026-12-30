@@ -65,7 +65,7 @@ final class FindShelf {
             boolean kit=kits.contains(f.mode);
             int possible=sources.stream().mapToInt(Supply::possible).sum();
             var line=Component.empty().append(name(f.item)).append(" ×"+stock.getOrDefault(f.item,0))
-                .append(" · 可制 "+possible+" · "+FieldLens.range(kit)+" 格 "+FieldLens.limit(kit)+" 处");
+                .append(" · 可制 "+possible+" · "+FieldLens.range(kit)+" 格 "+FieldLens.limit(kit,DiscoveryDesk.trained(p,f.mode))+" 处");
             if(only==null)line.append(Exchange.action(f.mode.title+"用料","finds "+f.mode.key()));
             if(sources.stream().anyMatch(s->!s.mill() || s.energy()==0))
                 line.append(Component.literal(" · 路线缺失或变更").withStyle(ChatFormatting.YELLOW));

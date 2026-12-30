@@ -112,6 +112,12 @@ function assemble(config = defaults) {
       if(tip)note.lines.push(tip);
     }
   }
+  if (modules.some(m=>m.id==='field_discoveries')) {
+    for(const [mode,volume] of Object.entries({mine:'拓齐二十陶纹',dive:'沉潮卷拓印两处',ruin:'沙下卷拓印两处',path:'旧址卷拓印两处'})){
+      const note=jeiInfo.get('kubejs:expedition_powder_'+mode);
+      if(note)note.lines=[...note.lines,'拾遗录 · '+volume+'后上限再加一处。/mozu traces'];
+    }
+  }
   function checkCustomReferences(value) {
     if (typeof value === 'string' && /^kubejs:[a-z0-9_]+$/.test(value) && !items.has(value.slice(7))) throw Error(`Missing custom item definition: ${value}`);
     if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) { checkCustomReferences(key); checkCustomReferences(child); }

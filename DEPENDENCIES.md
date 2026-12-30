@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.57.0 拾遗录](work/integration/EXCHANGE.md#discoveries-0570)使用同版联动包与 `expedition-exchange-0.57.0.jar`。沿用 Minecraft 1.20.1、Forge 47.4.10 和原有 KubeJS，未增加模组。通过本机固定原件核对原版战利品表、刷扫与开箱触发顺序。个人线索需要正常保存原版进度。显迹粉加成另需 `field_finds`。关闭拾遗录不删除已拓印的数据，但移除数据包后未拓印的原版隐藏进度可能丢失。
+
 [0.56.0 异闻录](work/integration/EXCHANGE.md#bestiary-0560)使用同版联动包与 `expedition-exchange-0.56.0.jar`，沿用 Forge 47.4.10。离线从固定的 Born in Chaos 1.7.5、Mutant Monsters 8.0.8 和原版 1.20.1 原件核对收录种类和材料线索。没有新增运行依赖。地牢机制只读已有标记，不要求加载桥接类。
 
 [0.55.0 行程与补货](work/integration/EXCHANGE.md#journey-0550)使用同版联动包和 `expedition-exchange-0.55.0.jar`，沿用 Forge 47.4.10、JDK 17 及原生产配方。离线核对需要 JDK 的 javap 和本项目 ForgeGradle 缓存中的官方映射类。未引入新的运行依赖。自动补货只接受原版命名木桶及本人末影箱。

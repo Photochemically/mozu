@@ -69,6 +69,11 @@ public final class FieldSurvey {
                 || !event.getItem().is(Items.SPYGLASS) || event.getItem().getUseDuration()-event.getDuration()!=FieldLens.DELAY
                 || !p.isUsingItem())return;
         if(BestiaryWatch.observe(p,event))return;
+        if(DiscoveryDesk.enabled() && p.isShiftKeyDown() && p.getUsedItemHand()==InteractionHand.MAIN_HAND
+                && p.getOffhandItem().is(Items.BRUSH)){
+            DiscoveryDesk.copy(p);
+            return;
+        }
         if(Exchange.loaded.finds() && p.isShiftKeyDown() && p.getUsedItemHand()==InteractionHand.MAIN_HAND){
             var stack=p.getOffhandItem();
             var powder=stack.isEmpty()?null:FieldFind.of(SilentParts.key(stack));
@@ -111,7 +116,8 @@ public final class FieldSurvey {
         boolean wet=p.isUnderWater();
         if(powder==FieldFind.DIVE && !wet){hint(p,"沉潮粉 · 潜入水中再举镜，未消耗");return;}
         boolean kit=CampMeal.equipped(p).contains(powder.mode);
-        var result=FieldLens.sweep(p.getEyePosition(),p.getLookAngle(),view(p.serverLevel(),Set.of(),wet,powder),kit);
+        var result=FieldLens.sweep(p.getEyePosition(),p.getLookAngle(),view(p.serverLevel(),Set.of(),wet,powder),kit,
+            DiscoveryDesk.trained(p,powder.mode));
         if(result.hits().isEmpty()){
             hint(p,(result.incomplete()?"视野未完整加载":FieldLens.range(kit)+" 格内未辨认到目标")+" · 未消耗");
             return;

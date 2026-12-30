@@ -79,7 +79,7 @@ final class DepartureDesk {
             food(p,bag,selected,target,notes);
             int reserve=selected==Mode.DIVE?light.reserved():0;
             if(Exchange.loaded.finds())powder(p,bag,selected,target,reserve,notes);
-            tools(bag,selected,notes);
+            tools(p,bag,selected,notes);
             notes.sort(Comparator.comparing(Note::rank));
             for(var n:notes)p.sendSystemMessage(n.line);
             p.sendSystemMessage(Component.literal("按背包与副手估算。加工只查普通材料与配方，设备和热源另备。")
@@ -190,12 +190,12 @@ final class DepartureDesk {
         var stack=ForgeGuide.sample(id);
         return stack.isEmpty()?Component.literal(id).withStyle(ChatFormatting.RED):stack.getHoverName();
     }
-    private static void tools(DepartureBag bag,Mode m,List<Note> notes){
+    private static void tools(ServerPlayer p,DepartureBag bag,Mode m,List<Note> notes){
         boolean survey=FieldWear.available();
         if(!Exchange.loaded.finds() && !survey)return;
         boolean kit=bag.kits.contains(m);
         String status=bag.lens?"已带望远镜":"缺望远镜 · 备紫水晶碎片 1、铜锭 2";
-        if(Exchange.loaded.finds())status+=" · 持粉 "+FieldLens.range(kit)+" 格内至多 "+FieldLens.limit(kit)+" 处";
+        if(Exchange.loaded.finds())status+=" · 持粉 "+FieldLens.range(kit)+" 格内至多 "+FieldLens.limit(kit,DiscoveryDesk.trained(p,m))+" 处";
         if(kit)status+=" · 可免费单点观测";
         else if(!Exchange.loaded.finds())status+=" · 尚未配齐观测装备";
         var row=note(notes,!bag.lens?0:!Exchange.loaded.finds() && !kit?1:3,status);
