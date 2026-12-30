@@ -55,6 +55,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(ArmorBench.class);
         MinecraftForge.EVENT_BUS.register(SuitEffects.class);
         MinecraftForge.EVENT_BUS.register(FieldSurvey.class);
+        MinecraftForge.EVENT_BUS.register(TripCrew.class);
         MinecraftForge.EVENT_BUS.register(CampMeal.class);
         MinecraftForge.EVENT_BUS.register(RepairWatch.class);
         MinecraftForge.EVENT_BUS.register(PartEffects.class);
@@ -72,6 +73,7 @@ public final class Exchange {
                     (name,error)->LogUtils.getLogger().error("Expedition Exchange disabled "+name,error));
                 RepairWatch.stop();
                 FieldSurvey.stop();
+                TripCrew.reset();
                 LimboTrial.configure(files.get(ResourceLocation.parse("expedition:limbo")));
                 var parsed=catalog();
                 LogUtils.getLogger().info("Expedition Exchange loaded {} orders, {} requests, {} reward nodes and {} service targets",
@@ -89,6 +91,7 @@ public final class Exchange {
         if(net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering"))PlantMeter.stop();
         LimboTrial.stop();
         FieldSurvey.stop();
+        TripCrew.reset();
         RepairWatch.stop();
         loaded=new Catalog.Load(Catalog.EMPTY,java.util.List.of());
     }
@@ -225,6 +228,8 @@ public final class Exchange {
         int surveys=state.field().modes().size(),matched=FieldWear.supported(state.field());
         if(surveys>0)summary+=" · 观测 "+matched+"/"+surveys;
         if(state.departure().enabled())summary+=" · 出发清单 "+state.departure().profiles().size()+"/4";
+        var machines=state.logistics().enabled()?FieldMachines.check(player):null;
+        if(machines!=null)summary+=machines.summary();
         var finds=state.finds()?FindShelf.check(player):null;
         if(finds!=null)summary+=finds.summary();
         var rations=state.rations()?RationShelf.check(player):null;
@@ -239,12 +244,13 @@ public final class Exchange {
         if(state.roster())summary+=" · 整套备料已启用";
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=(finds==null || finds.ok()) && (rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+state.departure().profiles().size()+(finds==null?0:finds.items())+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
+        boolean ok=(machines==null || machines.ok()) && (finds==null || finds.ok()) && (rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+state.departure().profiles().size()+(machines==null?0:machines.bottles()+machines.hands())+(finds==null?0:finds.items())+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
                 rows,active.orders().size(),requests,active.demand().size(),valid,active.nodes().size(),present,criteria.size(),supported,expected);
         if(graded.expected()>0)LogUtils.getLogger().info("Expedition Exchange graded maintenance={}/{}",graded.valid(),graded.expected());
+        if(machines!=null)LogUtils.getLogger().info("Expedition Exchange field bottlers={}/3 deployers={}/2",machines.bottles(),machines.hands());
         if(finds!=null)LogUtils.getLogger().info("Expedition Exchange field powders={}/4 mills={}/12 crushers={}/12",finds.items(),finds.mills(),finds.crushers());
         if(rations!=null)LogUtils.getLogger().info("Expedition Exchange field food={}/4 recipes={}/8",rations.foods(),rations.routes());
         if(surveys>0)LogUtils.getLogger().info("Expedition Exchange field kits={}/{}",matched,surveys);

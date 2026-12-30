@@ -1,0 +1,129 @@
+{
+  "id": "field_logistics",
+  "title": "远征补给生产与临时小队",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/logistics.json": {
+      "schema": 1,
+      "logistics": [
+        {
+          "members": 4,
+          "range": 16,
+          "minutes": 5
+        }
+      ]
+    },
+    "kubejs/data/expedition/tags/fluids/ration_chocolate.json": {
+      "replace": false,
+      "values": [
+        "create:chocolate"
+      ]
+    }
+  },
+  "recipes": {
+    "field_bottle_mine": {
+      "type": "immersiveengineering:bottling_machine",
+      "fluid": {
+        "amount": 250,
+        "tag": "forge:milk"
+      },
+      "input": {
+        "item": "minecraft:bread"
+      },
+      "results": [
+        {
+          "item": "create:sweet_roll"
+        }
+      ]
+    },
+    "field_bottle_dive": {
+      "type": "immersiveengineering:bottling_machine",
+      "fluid": {
+        "amount": 250,
+        "tag": "expedition:ration_chocolate"
+      },
+      "input": {
+        "item": "minecraft:sweet_berries"
+      },
+      "results": [
+        {
+          "item": "create:chocolate_glazed_berries"
+        }
+      ]
+    },
+    "field_bottle_ruin": {
+      "type": "immersiveengineering:bottling_machine",
+      "fluid": {
+        "amount": 250,
+        "tag": "forge:honey"
+      },
+      "input": {
+        "item": "minecraft:apple"
+      },
+      "results": [
+        {
+          "item": "create:honeyed_apple"
+        }
+      ]
+    },
+    "field_torch_coal": {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "minecraft:stick"
+        },
+        {
+          "item": "minecraft:coal"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:torch",
+          "count": 4
+        }
+      ]
+    },
+    "field_torch_charcoal": {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "minecraft:stick"
+        },
+        {
+          "item": "minecraft:charcoal"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:torch",
+          "count": 4
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:stick": [
+      "机械手持煤或木炭，传送带放木棍，每次产出 4 支火把。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:stick": [
+      "机械手持煤或木炭，传送带放普通木棍，每次产出 4 支火把。",
+      "水下照明可再用每支火把配 8 颗铁粒制作灯笼。"
+    ],
+    "minecraft:bread": [
+      "面包配 250 mB 牛奶，沉浸工程灌装机或机械动力注液器任选其一，做成甜卷。"
+    ],
+    "minecraft:sweet_berries": [
+      "甜浆果配 250 mB 机械动力液态巧克力，灌装机或注液器均可加工。"
+    ],
+    "minecraft:apple": [
+      "苹果配 250 mB 蜂蜜，灌装机或注液器均可加工。"
+    ]
+  }
+}

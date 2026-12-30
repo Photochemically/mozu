@@ -65,6 +65,11 @@ final class DepartureBag {
         return effect.equals(r.effect) && ticks>=20*r.seconds
             && (id.equals(r.effect) || id.equals("minecraft:long_"+r.effect.substring(10)));
     }
+    ProvisionOrder.Pack pack(Mode mode){
+        var r=FieldRation.valueOf(mode.name());
+        return new ProvisionOrder.Pack(light.packed(mode==Mode.DIVE),food(r)+bottles(r),
+            powders(FieldFind.valueOf(mode.name())),raw);
+    }
     int ready(String id){return bag.getOrDefault(id,0);}
     int raw(String id){return raw.getOrDefault(id,0);}
     int food(FieldRation r){return ready(r.item);}

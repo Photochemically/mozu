@@ -21,8 +21,11 @@ final class DepartureDesk {
         var root=literal("trip").executes(c->show(c.getSource().getPlayerOrException(),null,false));
         for(var m:Mode.values()){
             root.then(literal(m.key()).executes(c->show(c.getSource().getPlayerOrException(),m,false))
-                .then(literal("long").executes(c->show(c.getSource().getPlayerOrException(),m,true))));
+                .then(SupplyDesk.route(m,false)).then(TripCrew.route(m,false))
+                .then(literal("long").executes(c->show(c.getSource().getPlayerOrException(),m,true))
+                    .then(SupplyDesk.route(m,true)).then(TripCrew.route(m,true))));
         }
+        TripCrew.register(root);
         return root;
     }
     static String title(Mode m){
@@ -62,6 +65,11 @@ final class DepartureDesk {
             var key="trip "+selected.key();
             p.sendSystemMessage(Component.literal(title(selected)+(extended?" · 长途":" · 短途")).withStyle(ChatFormatting.GOLD)
                 .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip")));
+            if(TripCrew.enabled()){
+                String path=TripCrew.key(selected,extended);
+                p.sendSystemMessage(Component.empty().append(action("补给生产",path+" line"))
+                    .append(action("临时组队",path+" crew")).append(action("队伍分料","trip crew")));
+            }
             var notes=new ArrayList<Note>();
             if(selected==Mode.DIVE)breathing(bag.air,notes);
             var light=lighting(p,bag,selected,target,notes);

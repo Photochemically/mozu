@@ -381,6 +381,21 @@ function inspect(config=cfg) {
     for(const method of ['setMaterialCost','giveExperienceLevels','setStackInSlot','m_41774_','m_41721_','m_6749_'])
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
+  contains('Exchange',['TripCrew','FieldMachines','logistics','field bottlers=']);
+  contains('Catalog',['FieldLogistics','logistics']);
+  contains('TripCrew',['SupplyTeams','SupplyDesk','PlayerChangedDimensionEvent','PlayerLoggedOutEvent','PlayerRespawnEvent','LivingDeathEvent','FakePlayer','confirm']);
+  contains('SupplyDesk',['DepartureBag','ProvisionOrder','FieldMachines','FindShelf','RationRecipes','line']);
+  contains('FieldMachines$Bottler',['BottlingMachineRecipe','getMatchingFluidStacks','getBaseIngredient','findRecipe','expedition:ration_chocolate']);
+  contains('FieldMachines$Arm',['DEPLOYING','getRequiredHeldItem','getProcessedItem','shouldKeepHeldItem','minecraft:torch']);
+  assert.deepEqual(payload('expedition_exchange/logistics'),{schema:1,logistics:[{members:4,range:16,minutes:5}]});
+  assert.deepEqual(payload('tags/fluids/ration_chocolate'),{replace:false,values:['create:chocolate']});
+  for(const name of ['mine','dive','ruin']){
+    const bottle=payload('recipes/field_bottle_'+name);
+    assert.equal(bottle.type,'immersiveengineering:bottling_machine');
+    assert.equal(bottle.fluid.amount,250);
+  }
+  for(const fuel of ['coal','charcoal'])assert.deepEqual(payload('recipes/field_torch_'+fuel),{
+    type:'create:deploying',ingredients:[{item:'minecraft:stick'},{item:'minecraft:'+fuel}],results:[{item:'minecraft:torch',count:4}]});
   contains('Exchange',['DepartureDesk','departure','trip']);
   contains('Catalog',['Departure','departures']);
   contains('DepartureDesk',['trip','long','food ','finds ','gear field','FieldLens','CampMeal','lightingBill']);
@@ -388,7 +403,7 @@ function inspect(config=cfg) {
   contains('DepartureLights',['ShapedRecipe','iron_nugget','glowstone_dust','prismarine_crystals','prismarine_shard']);
   const departures=payload('expedition_exchange/departures').departures;
   assert.deepEqual(departures.map(r=>r.mode),['mine','dive','ruin','path']);
-  for(const type of ['DepartureBag','DepartureDesk','DepartureLights','Departure']){
+  for(const type of ['DepartureBag','DepartureDesk','DepartureLights','Departure','TripCrew','SupplyDesk','SupplyTeams','ProvisionOrder','FieldMachines']){
     const bytes=jar.read(prefix+type+'.class').toString('latin1');
     for(const op of ['consumeAir','getAllWithAir','m_41774_','m_41784_','getCosmeticStacks','PlayerTickEvent'])
       assert(!bytes.includes(op),type+' unexpected operation '+op);
