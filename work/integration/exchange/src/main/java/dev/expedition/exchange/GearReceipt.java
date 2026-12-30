@@ -168,6 +168,38 @@ public final class GearReceipt {
     private static EquipmentSlot slot(String place){
         return RepairWatch.SLOTS.stream().filter(s->RepairWatch.place(s).equals(place)).findFirst().orElseThrow();
     }
+    // The menu owns this short-lived reference only during quickMoveStack.
+    // Never change the empty result or reconstruct an item from the proposed plan.
+    public interface ShiftMenu { Shift exchange$currentShift(); }
+    public static final class Shift{
+        private final ItemStack source;
+        private final Takes owner;
+        private final QuickTake pair;
+        private Shift(ItemStack stack,Note note){
+            source=stack;
+            owner=note.takes;
+            pair=new QuickTake(read(stack));
+        }
+        public void finish(ServerPlayer p,AnvilMenu menu,ItemStack moved){
+            var note=lookup(p);
+            if(note==null || note.takes!=owner)return;
+            Piece result=null;
+            try{
+                if(p.containerMenu==menu && source.isEmpty() && moved!=null && moved.getCount()==1)
+                    result=read(moved);
+            }catch(RuntimeException | LinkageError unavailable){/* leave unverified */}
+            pair.finish(owner,result,note.experience.points()?ServiceAnvil::points:n->n);
+        }
+    }
+    public static Shift beginShift(ServerPlayer p,AnvilMenu menu){
+        if(p.containerMenu!=menu || menu.getClass()!=AnvilMenu.class)return null;
+        var note=lookup(p);
+        if(note==null || p.getAbilities().instabuild!=note.experience.creative())return null;
+        try{
+            var source=menu.getSlot(2).getItem();
+            return source.getCount()==1?new Shift(source,note):null;
+        }catch(RuntimeException | LinkageError unavailable){return null;}
+    }
     // Forge posts this in onTake before the right input is decremented. Read
     // the displayed cost and result only. A missing output is not payment proof.
     @SubscribeEvent(priority=EventPriority.LOWEST)
@@ -177,11 +209,17 @@ public final class GearReceipt {
         if(note==null)return;
         try{
             if(!(p.containerMenu instanceof AnvilMenu menu) || event.getRight().isEmpty()
-                    || event.getOutput().isEmpty() || p.getAbilities().instabuild!=note.experience.creative()){
+                    || p.getAbilities().instabuild!=note.experience.creative()){
                 note.takes.uncertain();return;
             }
             if(!RepairWatch.safe(event.getRight())){note.takes.uncertain();return;}
             var ingredient=RepairShelf.eligible(event.getRight().copy(),-1,note.mix);
+            if(event.getOutput().isEmpty()){
+                var shift=menu instanceof ShiftMenu access?access.exchange$currentShift():null;
+                if(shift==null || shift.owner!=note.takes || shift.source!=event.getOutput()
+                        || !shift.pair.stage(read(event.getLeft()),ingredient,menu.getCost()))note.takes.uncertain();
+                return;
+            }
             note.takes.accept(read(event.getLeft()),ingredient,read(event.getOutput()),menu.getCost(),
                 note.experience.points()?ServiceAnvil::points:n->n);
         }catch(RuntimeException | LinkageError invalid){note.takes.uncertain();}

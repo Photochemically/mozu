@@ -89,7 +89,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','DieselStateMixin','DieselPowerMixin','PlantWorkMixin','PlantFluidMixin','ProcessFlowMixin','ProcessStepsMixin','OutletFlowMixin','WireFlowMixin','PortFlowMixin','ConnectorLoadMixin','ConnectorDrawMixin','PumpFlowMixin','PumpPortMixin','TankQueueMixin','FermenterQueueMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','MonolithTrialMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','DieselStateMixin','DieselPowerMixin','PlantWorkMixin','PlantFluidMixin','ProcessFlowMixin','ProcessStepsMixin','OutletFlowMixin','WireFlowMixin','PortFlowMixin','ConnectorLoadMixin','ConnectorDrawMixin','PumpFlowMixin','PumpPortMixin','TankQueueMixin','FermenterQueueMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','AnvilShiftMixin','MonolithTrialMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -335,6 +335,8 @@ function inspect(config=cfg) {
   assert.deepEqual(payload('expedition_exchange/decisions'),{schema:1,page:6,parts:2,spares:1});
   contains('Exchange',['LoadoutDesk','gear swap','PartFit','FitReceipt','PartRecipe','GearPlanMenu','gear plan']);
   contains('Exchange',['GearReceipt','clear']);
+  contains('mixin/AnvilShiftMixin',['exchange$currentShift','quickMoveStack','m_7648_','beginShift','finish']);
+  contains('GearReceipt$Shift',['GearOutcome$QuickTake','finish','m_41613_','m_41619_']);
   contains('GearReceipt',['GearReceiptView','AnvilRepairEvent','getLeft','getRight','getOutput','GearOutcome$Takes',
     'PlayerLoggedOutEvent','PlayerChangedDimensionEvent','PlayerRespawnEvent','ServerStoppedEvent','fromPlan','fromService','fromSwap']);
   contains('GearOutcome$Budget',['restore','waitForFullStack','allocated','fees']);

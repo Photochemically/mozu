@@ -29,6 +29,40 @@ class GearOutcomeTest {
     static Budget budget(Plan plan){
         return Budget.quote(plan,Map.of(HEAD_SLOT,new Tariff(RULE,3)),x->x*x);
     }
+    @Test void quickReturnMustConfirmTheSameEventExactlyOnce(){
+        var first=item(100,3);
+        var repaired=item(500,3);
+        var takes=new Takes(Map.of(HEAD,new Goal(first,1000)),anvilPlan());
+        var shift=new QuickTake(repaired);
+        assertTrue(shift.stage(first,METAL,7));
+        assertFalse(shift.stage(first,METAL,7));
+        assertEquals(0,takes.visits());
+        shift.finish(takes,repaired,n->n*n);
+        shift.finish(takes,repaired,n->n*n);
+        assertFalse(shift.stage(first,METAL,7));
+        takes.accept(repaired,METAL,item(900,3),4,n->n*n);
+        assertEquals(2,takes.visits());
+        assertEquals(65,takes.points());
+        assertEquals(0,takes.unknown());
+    }
+    @Test void noCreditForBlockedOrDifferentQuickOutput(){
+        var first=item(100,3);
+        var repaired=item(500,3);
+        var takes=new Takes(Map.of(HEAD,new Goal(first,1000)),anvilPlan());
+        var blocked=new QuickTake(repaired);
+        blocked.finish(takes,null,n->n);
+        assertFalse(blocked.stage(first,METAL,7));
+        assertEquals(0,takes.unknown());
+        for(var result:new Piece[]{null,item(501,3),item(500,4),Piece.EMPTY}){
+            var shift=new QuickTake(repaired);
+            assertTrue(shift.stage(first,METAL,7));
+            shift.finish(takes,result,n->n);
+        }
+        assertEquals(4,takes.unknown());
+        assertEquals(0,takes.visits());
+        takes.accept(first,METAL,repaired,7,n->n);
+        assertEquals(1,takes.visits());
+    }
     @Test void strictResourceIsOptionalAndCannotForceOtherModules()throws Exception{
         var file=Path.of(System.getProperty("modulesDir"),"gear_receipts.json");
         var data=JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("resources")

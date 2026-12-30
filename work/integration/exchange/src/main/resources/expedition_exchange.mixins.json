@@ -36,6 +36,7 @@
     "ReforgeTakeMixin",
     "SalvageMenuMixin",
     "SalvageAutomationMixin",
+    "AnvilShiftMixin",
     "MonolithTrialMixin"
   ],
   "client": ["client.LimboDisplayMixin"],

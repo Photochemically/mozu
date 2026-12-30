@@ -145,6 +145,30 @@ final class GearOutcome {
         }
         return List.copyOf(batches);
     }
+    // A shift-click empties the original result stack before Forge fires the
+    // anvil event. Only finish that event on a matching successful return.
+    static final class QuickTake{
+        private final Piece preview;
+        private Piece before;
+        private Supply material;
+        private int cost;
+        private boolean closed;
+        QuickTake(Piece preview){this.preview=preview;}
+        boolean stage(Piece input,Supply ingredient,int levels){
+            if(closed || before!=null || input==null)return false;
+            before=input;
+            material=ingredient;
+            cost=levels;
+            return true;
+        }
+        void finish(Takes takes,Piece result,IntUnaryOperator convert){
+            if(closed)return;
+            closed=true;
+            if(before==null)return; // no event, e.g. a full backpack
+            if(!preview.equals(result)){takes.uncertain();return;}
+            takes.accept(before,material,result,cost,convert);
+        }
+    }
     static final class Takes {
         private final Map<EquipmentSlot,Piece> last=new EnumMap<>(EquipmentSlot.class);
         private final Map<EquipmentSlot,List<Batch>> routes=new EnumMap<>(EquipmentSlot.class);

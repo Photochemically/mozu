@@ -21,6 +21,7 @@ public final class ExchangeWeave extends P2Weave {
         var tx=provider.getInternal(IMixinTransformerFactory.class).createTransformer();
         Mixins.addConfiguration("expedition_exchange.mixins.json");
         boolean dev=client && args[0].equals("Dev");
+        verifyShift(provider,tx,client && !dev);
         LimboWeave.monolith(provider,tx,env,dev);
         if(client)LimboWeave.shield(provider,dev);
         String targetName="net.minecraft.client.renderer.entity.DisplayRenderer$TextDisplayRenderer";
@@ -507,6 +508,29 @@ public final class ExchangeWeave extends P2Weave {
 
     // This evidence is only valid for a take with the original left and right
     // slots and the result in this order. Guard the Forge argument reordering.
+    private static void verifyShift(ExchangeWeave provider,org.spongepowered.asm.mixin.transformer.IMixinTransformer tx,
+                                    boolean srg)throws Exception{
+        String name="net.minecraft.world.inventory.ItemCombinerMenu";
+        String method=srg?"m_7648_":"quickMoveStack";
+        var cls=provider.getClassNode(name);
+        if(!tx.transformClass(MixinEnvironment.getCurrentEnvironment(),name,cls))
+            throw new AssertionError("No shift-click observer");
+        int starts=0,ends=0,returns=0;
+        for(var m:cls.methods)if(m.name.equals(method)){
+            new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
+            for(var op:m.instructions){
+                if(op instanceof MethodInsnNode call && call.owner.equals(cls.name)){
+                    if(call.name.contains("exchange$startShift"))starts++;
+                    if(call.name.contains("exchange$finishShift"))ends++;
+                }
+                if(op.getOpcode()==org.objectweb.asm.Opcodes.ARETURN)returns++;
+            }
+        }
+        if(starts!=1 || returns<2 || ends!=returns)throw new AssertionError(method+" shift hooks "+starts+"/"+ends+"/"+returns);
+        if(!srg)provider.sequence(name,method,"Slot.getItem","ItemStack.copy","moveItemStackTo","Slot.onQuickCraft","Slot.onTake");
+        System.out.println("CHECKED anvil shift "+method+" returns="+returns);
+    }
+
     private void verifyAnvilReceipt() throws Exception {
         var event="net.minecraftforge.event.entity.player.AnvilRepairEvent";
         var owner=event.replace('.','/');
