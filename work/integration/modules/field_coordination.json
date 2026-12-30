@@ -1,0 +1,33 @@
+{
+  "id": "field_coordination",
+  "title": "小队约定 · 同行方向与分工",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/coordination.json": {
+      "schema": 1,
+      "coordination": [
+        {
+          "directions": true,
+          "tools": true,
+          "supplies": true
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:white_banner": [
+      "临时小队可用 /mozu trip plan 协商方向和分工。无须携带旗帜。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:white_banner": [
+      "从 /mozu trip 选好目的地，临时组队后打开「小队约定」。不用带旗。",
+      "可选一个探索方向，或只认领工具与成品。不公开个人图鉴。",
+      "用 /mozu trip plan me 看个人清单。照明、行粮与显迹粉只分摊调剂后的缺口。",
+      "交接后重查。加入新人会清空约定，离队可撤回自己的选择。"
+    ]
+  }
+}

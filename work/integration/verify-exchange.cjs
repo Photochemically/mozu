@@ -373,7 +373,7 @@ function inspect(config=cfg) {
   contains('RepairShelf',['GradedMarket','GradedCare','ServiceAnvil','ForgeGuide','GearRepair','m_6832_']);
   contains('RepairRoster',['ordinary','vanilla','mixed','bounded','solve','WorkshopCare']);
   contains('GearRepair$Native',['roster','looseRoutes','canRepair','getGrade','getRepairMaterials']);
-  for(const cls of ['GoalSurvey','GoalRoster','GoalDesk','GoalLimbo','GoalBook','RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame','PartFit','PartRecipe','PartFitPlan','FitReceipt','FitReceipt$Sample','FitReceipt$Order',
+  for(const cls of ['CrewDesk','CrewPersonal','CrewPersonal$Kit','CrewRules','CrewPlan','CrewBill','SupplyTeams','GoalSurvey','GoalRoster','GoalDesk','GoalLimbo','GoalBook','RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame','PartFit','PartRecipe','PartFitPlan','FitReceipt','FitReceipt$Sample','FitReceipt$Order',
       'GearDecision','GearDecision$Reserve','GearDecision$Facts','GearPlanMenu','GearPlanScan','GearPlanReport',
       'CampMeal','RationShelf','RationRecipes','RationRecipes$Create','FieldRation',
       'GearReceipt','GearReceiptView','GearOutcome','GearOutcome$Budget','GearOutcome$Piece','GearOutcome$Takes','GearOutcome$Experience']){
@@ -382,6 +382,26 @@ function inspect(config=cfg) {
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
   contains('Exchange',['TripCrew','FieldMachines','logistics','field bottlers=','SupplyRefill','JourneyLog']);
+  // Follow nested types and lambdas in the packaged artifact as well as the source checks.
+  for(const entry of classes.filter(name=>name.startsWith(prefix))){
+    const name=entry.slice(prefix.length);
+    if(!/^(Crew(?:Bill|Desk|Personal|Plan|Rules)|SupplyTeams)(?:\$\w+)?\.class$/.test(name))continue;
+    const pool=jar.read(entry).toString('latin1');
+    const denied=['getPersistentData','net/minecraft/nbt/CompoundTag','ServerTickEvent','PlayerTickEvent','net/minecraft/commands/arguments/EntityArgument'];
+    if(!name.startsWith('CrewPersonal'))denied.push('GoalBook','GoalRoster','GoalSurvey','Bestiary$Journal','Discovery$Journal','LimboSurvey','LimboArchive');
+    else denied.push('net/minecraft/server/players/PlayerList','CrewPlan$Edit');
+    if(!/^Crew(?:Desk|Personal)/.test(name))denied.push('net/minecraft/server/level/ServerPlayer','net/minecraft/world/item/ItemStack');
+    for(const type of denied)assert(!pool.includes(type),name+' unexpected access to '+type);
+  }
+  contains('Catalog',['coordination','CrewRules']);
+  contains('TripCrew',['CrewDesk','commands']);
+  contains('GoalDesk',['CrewDesk','link']);
+  contains('CrewDesk',['trip plan','CrewPlan','CrewPersonal','revision','refresh','change','CrewBill','supplies']);
+  contains('CrewPersonal',['GoalSurvey','CrewPlan','DepartureBag','CrewBill','personalTransfer']);
+  contains('CrewPersonal$Kit',['minecraft:writable_book','minecraft:brush','minecraft:book','compass']);
+  contains('CrewBill',['ProvisionOrder$Split','volunteers','transfer']);
+  contains('SupplyTeams',['CrewPlan','revision','allowed','edit','fresh']);
+  assert.deepEqual(payload('expedition_exchange/coordination'),{schema:1,coordination:[{directions:true,tools:true,supplies:true}]});
   contains('Catalog',['goals','goalPage']);
   contains('DepartureDesk',['GoalDesk','shortcut']);
   contains('JourneyDesk',['GoalDesk','link']);

@@ -240,6 +240,7 @@ public final class Exchange {
         int sites=DiscoveryDesk.enabled()?DiscoveryDesk.count(player):0;
         if(DiscoveryDesk.enabled())summary+=sites<0?" · 拾遗补给物品缺失":" · 拾遗录 "+sites+"/"+Discovery.Site.values().length;
         if(BestiaryDesk.enabled())summary+=" · 异闻录 "+BestiaryDesk.count()+"/"+Bestiary.IDS.size();
+        if(CrewDesk.enabled())summary+=" · 小队约定";
         if(GoalDesk.enabled())summary+=" · 探索目标 "+state.goalPage()+" 行";
         if(HaulDesk.enabled())summary+=" · 回程整理 "+state.haulPage()+" 行";
         if(JourneyLog.enabled())summary+=" · 行程与开箱补货 "+state.refillSeconds()+" 秒";

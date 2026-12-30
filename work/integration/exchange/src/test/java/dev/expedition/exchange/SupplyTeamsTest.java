@@ -39,7 +39,8 @@ class SupplyTeamsTest {
     }
     @Test void previewCannotEnrollOrRefreshAndJoinRechecksDistance(){
         assertTrue(code.matches("[0-9a-f]{12}"));
-        assertEquals(created,teams.preview(b,code,1,policy,near));
+        assertEquals(new SupplyTeams.Invite(a,Mode.DIVE,true),teams.preview(b,code,1,policy,near));
+        assertEquals(created,teams.current(a,1));
         assertNull(teams.current(b,2));
         assertNull(teams.refresh(b,2,near));
         assertNull(teams.join(b,code,3,policy,(owner,id)->false));

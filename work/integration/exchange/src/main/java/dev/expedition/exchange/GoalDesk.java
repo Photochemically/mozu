@@ -80,7 +80,7 @@ final class GoalDesk {
         int total=Math.max(1,(lines.size()+size-1)/size);
         page=Math.min(total,page);
         var top=heading(title+" · "+page+"/"+total).append(action("换目的地",ROOT));
-        if(mode!=null)top.append(action("查备料",TripCrew.key(mode,extended)));
+        if(mode!=null)top.append(action("查备料",TripCrew.key(mode,extended))).append(CrewDesk.link());
         p.sendSystemMessage(top);
         if(mode!=null)p.sendSystemMessage(faint(s.summary(mode)));
         if(lines.isEmpty())p.sendSystemMessage(faint("这条路线暂无可补的记录。"));
@@ -95,7 +95,7 @@ final class GoalDesk {
         return 1;
     }
     private static int index(ServerPlayer p,GoalSurvey s){
-        p.sendSystemMessage(heading("行前拾遗 · 个人缺页").append(action("备料","trip")));
+        p.sendSystemMessage(heading("行前拾遗 · 个人缺页").append(action("备料","trip")).append(CrewDesk.link()));
         if(s.book()!=null)s.book().suggest().ifPresent(a->{
             String tip=switch(a.priority()){
                 case 0 -> "包里已有样品，先核对";
@@ -198,7 +198,7 @@ final class GoalDesk {
         }
         var gear=new StringJoiner(" · ");
         if(!s.bag().contains("minecraft:spyglass"))gear.add("缺望远镜");
-        if(!s.bag().contains("minecraft:book"))gear.add("缺普通书");
+        if(!s.bag().contains("minecraft:book") && !s.bag().contains("minecraft:writable_book"))gear.add("缺普通书或书与笔");
         if(gear.length()==0)gear.add("观测用具已齐");
         lines.add(faint(gear+"。副手持书，主手举镜。只列可能遇见的对象。"));
         for(var animal:study.revisit()){

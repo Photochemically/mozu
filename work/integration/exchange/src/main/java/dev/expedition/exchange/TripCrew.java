@@ -22,7 +22,7 @@ public final class TripCrew {
     private static final SupplyTeams teams=new SupplyTeams();
     private static final String JOIN="trip join ";
     static void reset(){teams.clear();}
-    private static long now(){return System.nanoTime()/1_000_000L;}
+    static long now(){return System.nanoTime()/1_000_000L;}
     private static void remove(PlayerEvent e){if(e.getEntity() instanceof ServerPlayer p)teams.leave(p.getUUID());}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){remove(e);}
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){remove(e);}
@@ -32,11 +32,11 @@ public final class TripCrew {
     }
 
     static boolean enabled(){return loaded.departure().enabled() && loaded.logistics().enabled();}
-    private static boolean eligible(ServerPlayer p){
+    static boolean eligible(ServerPlayer p){
         return p!=null && !(p instanceof FakePlayer) && !p.isSpectator() && p.isAlive() && !p.isRemoved()
             && p.server.getPlayerList().getPlayer(p.getUUID())==p;
     }
-    private static boolean near(ServerPlayer viewer,UUID leader,UUID id){
+    static boolean near(ServerPlayer viewer,UUID leader,UUID id){
         var players=viewer.server.getPlayerList();
         var a=players.getPlayer(leader);
         var b=players.getPlayer(id);
@@ -45,6 +45,7 @@ public final class TripCrew {
     }
     static void register(LiteralArgumentBuilder<CommandSourceStack> root){
         root.then(literal("crew").executes(c->report(c.getSource().getPlayerOrException())));
+        root.then(CrewDesk.commands(teams));
         root.then(literal("leave").executes(c->leave(c.getSource().getPlayerOrException())));
         root.then(literal("join").then(argument("code",StringArgumentType.word())
             .executes(c->join(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"code"),false))
@@ -62,6 +63,7 @@ public final class TripCrew {
             +" · 最多 "+rules.members()+" 人，队长周围 "+rules.range()+" 格，建队后 "+rules.minutes()+" 分钟内有效。"));
         p.sendSystemMessage(Component.literal("仅在队员查单时合计随身补给、相关材料与待查供气人数。队员能推算余缺，请只与信任的人组队。")
             .withStyle(ChatFormatting.YELLOW));
+        if(CrewDesk.enabled())p.sendSystemMessage(Component.literal("小队约定仅限本队查阅。方向与分工自愿公开，新人加入会清空约定。"));
         p.sendSystemMessage(Component.literal("不自动取放。退出用 /mozu trip leave。")
             .append(action("同意并"+(cmd.startsWith(JOIN)?"加入":"建队"),cmd+" confirm")));
     }
@@ -77,15 +79,15 @@ public final class TripCrew {
     }
     private static int join(ServerPlayer p,String code,boolean confirm){
         if(!enabled() || !eligible(p) || !code.matches("[0-9a-f]{12}"))return fail(p,"当前无法加入");
-        var group=confirm
-            ?teams.join(p.getUUID(),code,now(),loaded.logistics(),(a,b)->near(p,a,b))
-            :teams.preview(p.getUUID(),code,now(),loaded.logistics(),(a,b)->near(p,a,b));
-        if(group==null)return fail(p,"邀请码失效、距离过远、队伍已满或你已在队中");
+        String denied="邀请码失效、距离过远、队伍已满或你已在队中";
         if(!confirm){
+            var group=teams.preview(p.getUUID(),code,now(),loaded.logistics(),(a,b)->near(p,a,b));
+            if(group==null)return fail(p,denied);
             var owner=p.server.getPlayerList().getPlayer(group.leader());
             explain(p,group.mode(),group.extended(),"队长 "+owner.getGameProfile().getName(),JOIN+code);
             return 1;
         }
+        if(teams.join(p.getUUID(),code,now(),loaded.logistics(),(a,b)->near(p,a,b))==null)return fail(p,denied);
         return report(p);
     }
     private static int leave(ServerPlayer p){
@@ -102,6 +104,7 @@ public final class TripCrew {
         for(var member:members)names.add(member.getGameProfile().getName());
         var header=Component.literal("共同备料 · "+names+" · 剩余 "+Math.max(0,(g.until()-now())/1000)+" 秒")
             .append(action("重算","trip crew")).append(action("退出","trip leave"));
+        if(CrewDesk.enabled())header.append(CrewDesk.link());
         p.sendSystemMessage(header);
         if(g.leader().equals(p.getUUID())){
             p.sendSystemMessage(Component.literal("私发给同伴 · "+g.code()).append(Component.literal(" [复制加入指令]")

@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.60.0 小队约定](work/integration/EXCHANGE.md#crew-0600)使用同版联动包与 `expedition-exchange-0.60.0.jar`，没有新增模组依赖。`field_coordination` 需要 `field_departure` 和 `field_logistics` 已启用才可使用。`directions`、`tools`、`supplies` 分别控制提议、工具和成品认领。`field_goals` 可选，仅用于关联个人缺页。停用约定不影响原小队分料。
+
 [0.59.0 行前拾遗](work/integration/EXCHANGE.md#goals-0590)使用同版联动包与 `expedition-exchange-0.59.0.jar`。沿用原依赖。`field_goals` 配合 `field_departure` 使用，拾遗录、异闻录和边狱可分别启停，至少启用其中一项。不依赖行程和回程整理。无须安装桥接即可查个人图鉴。八张地图的离线回归读取仓库内 `work/l13/bridge/src/main/resources/data/expedition_bridge/expedition_dungeons/`，不修改这些文件。
 
 [0.58.0 回程整理](work/integration/EXCHANGE.md#haul-0580)使用同版联动包与 `expedition-exchange-0.58.0.jar`。沿用原有依赖。`field_haul` 配合 `field_departure` 和 `field_journey` 启用，每页默认 5 行，可选 1 至 6 行。两本图鉴、行粮、显迹粉和 JEI 各自可选，不新增存档。`field-haul.test.cjs` 用 JDK 17 的 `javap` 核对 Forge 47.4.10 官方映射缓存中的商人报价与库存逻辑。

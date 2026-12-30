@@ -6,10 +6,13 @@ import static dev.expedition.exchange.FieldKits.Mode;
 
 /** Server-thread only. No player objects, item snapshots, positions or cross-session identifiers on disk. */
 final class SupplyTeams {
-    record Group(String code,Mode mode,boolean extended,long until,List<UUID> members){
-        Group {members=List.copyOf(members);}
+    record Group(String code,Mode mode,boolean extended,long until,List<UUID> members,CrewPlan plan){
+        Group {
+            members=List.copyOf(members);
+            if(!plan.fits(members))throw new IllegalArgumentException("Stale crew");
+        }
         UUID leader(){return members.get(0);}
-        Group with(List<UUID> list){return new Group(code,mode,extended,until,list);}
+        Group with(List<UUID> list,CrewPlan note){return new Group(code,mode,extended,until,list,note);}
     }
     private final Map<String,Group> groups=new HashMap<>();
     private final Map<UUID,String> index=new HashMap<>();
@@ -31,7 +34,7 @@ final class SupplyTeams {
         String code;
         do{code=UUID.randomUUID().toString().replace("-","").substring(0,12);}
         while(groups.containsKey(code));
-        var group=new Group(code,mode,extended,now+policy.minutes()*60_000L,List.of(player));
+        var group=new Group(code,mode,extended,now+policy.minutes()*60_000L,List.of(player),CrewPlan.fresh());
         groups.put(code,group);
         index.put(player,code);
         return group;
@@ -42,26 +45,40 @@ final class SupplyTeams {
         if(g.leader().equals(player))close(g);
         else{
             index.remove(player);
-            groups.put(g.code,g.with(g.members.stream().filter(id->!id.equals(player)).toList()));
+            groups.put(g.code,g.with(g.members.stream().filter(id->!id.equals(player)).toList(),g.plan.depart(player)));
         }
         return true;
     }
     // A reference to a group never grants access: resolve its current membership on each command.
-    Group preview(UUID player,String code,long now,FieldLogistics policy,BiPredicate<UUID,UUID> nearby){
+    record Invite(UUID leader,Mode mode,boolean extended){}
+    Invite preview(UUID player,String code,long now,FieldLogistics policy,BiPredicate<UUID,UUID> nearby){
+        var g=candidate(player,code,now,policy,nearby);
+        return g==null?null:new Invite(g.leader(),g.mode,g.extended);
+    }
+    private Group candidate(UUID player,String code,long now,FieldLogistics policy,BiPredicate<UUID,UUID> nearby){
         if(!policy.enabled() || current(player,now)!=null)return null;
         var g=groups.get(code);
         if(g==null || g.members.size()>=policy.members() || !nearby.test(g.leader(),player))return null;
         return g;
     }
     Group join(UUID player,String code,long now,FieldLogistics policy,BiPredicate<UUID,UUID> nearby){
-        var g=preview(player,code,now,policy,nearby);
+        var g=candidate(player,code,now,policy,nearby);
         if(g==null)return null;
         var list=new ArrayList<>(g.members);
         list.add(player);
-        var joined=g.with(list);
+        // Never extend the old audience without a new opt-in, even if the same player rejoins.
+        var joined=g.with(list,CrewPlan.fresh());
         groups.put(code,joined);
         index.put(player,code);
         return joined;
+    }
+    Group change(UUID player,UUID revision,CrewPlan.Edit edit,CrewRules.Options options,long now,
+                 BiPredicate<UUID,UUID> nearby){
+        var g=refresh(player,now,nearby);
+        if(g==null || !g.plan.revision().equals(revision) || !edit.allowed(options))return null;
+        var updated=g.with(g.members,g.plan.edit(player,edit));
+        groups.put(g.code,updated);
+        return updated;
     }
     Group refresh(UUID player,long now,BiPredicate<UUID,UUID> nearby){
         var g=current(player,now);

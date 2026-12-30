@@ -21,13 +21,15 @@ final class DepartureBag {
     final Departure.Lighting light;
     final Departure.Breathing air;
 
-    DepartureBag(ServerPlayer p,boolean dive){
+    DepartureBag(ServerPlayer p,boolean dive){this(p,dive,true);}
+    static DepartureBag supplies(ServerPlayer p){return new DepartureBag(p,false,false);}
+    private DepartureBag(ServerPlayer p,boolean dive,boolean personal){
         for(var group:List.of(p.getInventory().items,p.getInventory().offhand))for(var s:group){
             if(s.isEmpty())continue;
             if(!RepairWatch.safe(s) || s.getCount()>64 || s.getCount()>s.getMaxStackSize()){skipped++;continue;}
             var id=SilentParts.key(s);
-            if(s.is(Items.SPYGLASS))lens=true;
-            if(FieldSurvey.compass(s))compass=true;
+            if(personal && s.is(Items.SPYGLASS))lens=true;
+            if(personal && FieldSurvey.compass(s))compass=true;
             if(s.is(Items.POTION))potion(s);
             if(dive && Mode.DIVE.heads.contains(id)){
                 var copy=s.copy();
@@ -41,6 +43,7 @@ final class DepartureBag {
             if(!s.hasTag())raw.merge(id,s.getCount(),Integer::sum);
         }
         light=DepartureLights.count(bag,raw);
+        if(!personal){kits=Set.of();air=null;return;}
         var worn=worn(p);
         kits=Exchange.loaded.field().equipped(worn);
         air=dive?FieldSupplies.breathing(p,spareHelmet,worn.item(Mode.DIVE)):null;
