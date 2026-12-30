@@ -329,6 +329,19 @@ function inspect(config=cfg) {
   contains('PumpHooks',['extractEnergy','drain','fill','outputFluid']);
   contains('GridTraffic',['route','feed','offer']);
   contains('PlantMeter',['stock','compare','PumpGauge']);
+  contains('Exchange',['FieldSurvey','gear field','FieldWear']);
+  contains('FieldSurvey',['LivingEntityUseItemEvent$Tick','m_41779_','getDuration','m_7131_','PlayerChangedDimensionEvent','PlayerLoggedOutEvent',
+    'PlayerRespawnEvent','LivingDeathEvent','FieldLens','FieldMarks','FieldPack','LodestoneDimension','LodestonePos','LodestoneTracked']);
+  contains('FieldWear$Curios',['getCuriosInventory','getCurios','getStacks','isItemEnabled']);
+  contains('FieldSupplies$Pressure',['PRESSURIZED_AIR_SOURCES','maxAir','getAir','getCuriosInventory','getStacks','m_41777_']);
+  contains('FieldSupplies',['ServiceAnvil','TradeDesk','visits']);
+  const pressure=jar.read(prefix+'FieldSupplies$Pressure.class').toString('latin1');
+  for(const forbidden of ['consumeAir','getAllWithAir','getCosmeticStacks'])assert(!pressure.includes(forbidden),forbidden);
+  contains('FieldPack',['SuitGuide','loss','bound','canEquip']);
+  contains('FieldKits$Mode',['expedition_bridge:ember_door','expedition_bridge:echo_door','immersiveengineering:crate']);
+  const surveys=payload('expedition_exchange/surveys').surveys;
+  assert.deepEqual(surveys.map(s=>s.id),['mine','dive','ruin','path']);
+  for(const rule of surveys)contains('FieldKits$Mode',[rule.item.split(':')[1],rule.slot,...rule.heads]);
   contains('StockBook',['capture','compare']);
   contains('WorkshopPair',['combine','accepts']);
   contains('GridLoad',['begin','attach','load','consistent']);
@@ -362,7 +375,7 @@ function inspect(config=cfg) {
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30+wheels.length,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
-    specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
+    surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }
 

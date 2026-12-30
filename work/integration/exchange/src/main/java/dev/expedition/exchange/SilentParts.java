@@ -51,6 +51,14 @@ final class SilentParts {
         return count<=24?count:0;
     }
     record View(Layout layout,float work,float repair) {}
+    // A field kit needs a working helmet, even when the optional specialty rules are disabled.
+    static boolean soundHelmet(ItemStack item) {
+        if(!ModList.get().isLoaded("silentgear") || !key(item).equals("silentgear:helmet") || item.getCount()!=1)return false;
+        int count=size(item.getTag());
+        if(count==0)return false;
+        try {return Native.sound(item.copy(),count);}
+        catch(RuntimeException malformed){return false;}
+    }
     static View inspect(ItemStack item,boolean details) {
         var id=key(item);
         if(!accepts(id) || item.getCount()!=1 || !active())return null;
@@ -70,6 +78,10 @@ final class SilentParts {
     }
 
     private static final class Native {
+        static boolean sound(ItemStack copy,int count) {
+            return !GearData.isExampleGear(copy) && !GearData.hasLockedStats(copy) && !GearHelper.isBroken(copy)
+                && GearHelper.isValidGear(copy) && GearData.getConstructionParts(copy).size()==count;
+        }
         static boolean loaded(Material material) {
             var key=net.minecraft.resources.ResourceLocation.parse(material.id());
             var found=net.silentchaos512.gear.gear.material.MaterialManager.get(key);

@@ -1,0 +1,105 @@
+{
+  "id": "field_survey",
+  "title": "远征观测与回程指引",
+  "requires": [
+    "expedition_exchange",
+    "curios",
+    "enigmaticlegacy",
+    "create",
+    "immersiveengineering",
+    "silentgear",
+    "dimdoors"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/surveys.json": {
+      "schema": 1,
+      "surveys": [
+        {
+          "id": "mine",
+          "slot": "charm",
+          "item": "enigmaticlegacy:mining_charm",
+          "heads": [
+            "create:goggles"
+          ]
+        },
+        {
+          "id": "dive",
+          "slot": "spellstone",
+          "item": "enigmaticlegacy:ocean_stone",
+          "heads": [
+            "create:copper_diving_helmet",
+            "create:netherite_diving_helmet"
+          ]
+        },
+        {
+          "id": "ruin",
+          "slot": "charm",
+          "item": "enigmaticlegacy:monster_charm",
+          "heads": [
+            "immersiveengineering:armor_steel_helmet",
+            "silentgear:helmet"
+          ]
+        },
+        {
+          "id": "path",
+          "slot": "ring",
+          "item": "enigmaticlegacy:ender_ring",
+          "heads": [
+            "dimdoors:world_thread_helmet",
+            "immersiveengineering:armor_faraday_helmet"
+          ]
+        }
+      ]
+    }
+  },
+  "recipes": {},
+  "tooltips": {
+    "minecraft:spyglass": [
+      "有配套饰品时可观测。用 /mozu gear field 查看搭配、头具耐久和回程用法。"
+    ],
+    "enigmaticlegacy:mining_charm": [
+      "矿脉 · 配工程师护目镜，用望远镜辨认裸露的矿石。"
+    ],
+    "enigmaticlegacy:ocean_stone": [
+      "打捞 · 配铜或下界合金潜水头盔，用望远镜在水下寻找箱桶和可疑沙砾、沙子。"
+    ],
+    "enigmaticlegacy:monster_charm": [
+      "遗迹 · 配钢头盔或完整的寂静装备头盔，用望远镜辨认刷怪笼、绊线和部分机关。"
+    ],
+    "enigmaticlegacy:ender_ring": [
+      "归途 · 配世界纤维织盔或法拉第头盔，用望远镜辨认维度门、梯子和脚手架。"
+    ]
+  },
+  "jeiInfo": {
+    "enigmaticlegacy:mining_charm": [
+      "佩入饰品栏，配工程师护目镜，举起望远镜辨认裸露的矿石。",
+      "只看视线前方 32 格。不会穿墙、开箱或生成掉落。",
+      "主手举镜时，蹲下并在副手拿普通指南针，记下脚下位置。",
+      "改用主手拿普通指南针查看回程方向。仅本人有效，十分钟后或离场时清除。",
+      "/mozu gear field 查看搭配，/mozu gear field clear 清除标记。"
+    ],
+    "enigmaticlegacy:ocean_stone": [
+      "佩入饰品栏，配铜或下界合金潜水头盔，举起望远镜在水下寻找箱桶和可疑沙砾、沙子。",
+      "戴着潜水头盔查看搭配可查已装备的储气量。海洋意志另有呼吸效果。",
+      "只看视线前方 32 格。不会穿墙、开箱或生成掉落。",
+      "主手举镜时，蹲下并在副手拿普通指南针，记下脚下位置。",
+      "改用主手拿普通指南针查看回程方向。仅本人有效，十分钟后或离场时清除。",
+      "/mozu gear field 查看搭配，/mozu gear field clear 清除标记。"
+    ],
+    "enigmaticlegacy:monster_charm": [
+      "佩入饰品栏，配钢头盔或完整的寂静装备头盔，举起望远镜辨认刷怪笼、绊线和部分机关。",
+      "只看视线前方 32 格。不会穿墙、开箱或生成掉落。",
+      "主手举镜时，蹲下并在副手拿普通指南针，记下脚下位置。",
+      "改用主手拿普通指南针查看回程方向。仅本人有效，十分钟后或离场时清除。",
+      "/mozu gear field 查看搭配，/mozu gear field clear 清除标记。"
+    ],
+    "enigmaticlegacy:ender_ring": [
+      "佩入饰品栏，配世界纤维织盔或法拉第头盔，举起望远镜辨认维度门、梯子和脚手架。",
+      "只看视线前方 32 格。不会穿墙、开箱或生成掉落。",
+      "主手举镜时，蹲下并在副手拿普通指南针，记下脚下位置。",
+      "改用主手拿普通指南针查看回程方向。仅本人有效，十分钟后或离场时清除。",
+      "/mozu gear field 查看搭配，/mozu gear field clear 清除标记。"
+    ]
+  }
+}

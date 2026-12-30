@@ -138,8 +138,8 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
     }
 
     // The JSON listener may omit a file after a syntax error. Distinguish that from a disabled module.
-    record Load(Catalog catalog, List<String> invalid, Maintenance service, Tempering tempering, ArmorSets sets, Weaves weaves) {
-        Load(Catalog catalog, List<String> invalid) { this(catalog,invalid,Maintenance.EMPTY,Tempering.EMPTY,ArmorSets.EMPTY,Weaves.EMPTY); }
+    record Load(Catalog catalog, List<String> invalid, Maintenance service, Tempering tempering, ArmorSets sets, Weaves weaves, FieldKits field) {
+        Load(Catalog catalog, List<String> invalid) { this(catalog,invalid,Maintenance.EMPTY,Tempering.EMPTY,ArmorSets.EMPTY,Weaves.EMPTY,FieldKits.EMPTY); }
     }
     static Load load(java.util.function.Function<String,JsonElement> files, Predicate<String> present,
                      java.util.function.BiConsumer<String,RuntimeException> report) {
@@ -148,8 +148,9 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         Tempering tempering=Tempering.EMPTY;
         ArmorSets sets=ArmorSets.EMPTY;
         Weaves weaves=Weaves.EMPTY;
+        FieldKits field=FieldKits.EMPTY;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","surveys")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
@@ -160,6 +161,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                         "Cannot verify wheel supply");
                     current=WheelOrder.extend(current,data);
                 }
+                else if (name.equals("surveys")) field=FieldKits.read(data);
                 else if (name.equals("suits")) sets=ArmorSets.read(data);
                 else if (name.equals("weaves")) weaves=Weaves.read(data);
                 else if (name.equals("tempering")) tempering=Tempering.read(data);
@@ -203,7 +205,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                 report.accept(name,invalid);
             }
         }
-        return new Load(current,List.copyOf(bad),service,tempering,sets,weaves);
+        return new Load(current,List.copyOf(bad),service,tempering,sets,weaves,field);
     }
 
     // Expand only the named OR groups. An old pack has no routes file, so its choices stay
