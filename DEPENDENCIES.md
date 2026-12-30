@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.56.0 异闻录](work/integration/EXCHANGE.md#bestiary-0560)使用同版联动包与 `expedition-exchange-0.56.0.jar`，沿用 Forge 47.4.10。离线从固定的 Born in Chaos 1.7.5、Mutant Monsters 8.0.8 和原版 1.20.1 原件核对收录种类和材料线索。没有新增运行依赖。地牢机制只读已有标记，不要求加载桥接类。
+
 [0.55.0 行程与补货](work/integration/EXCHANGE.md#journey-0550)使用同版联动包和 `expedition-exchange-0.55.0.jar`，沿用 Forge 47.4.10、JDK 17 及原生产配方。离线核对需要 JDK 的 javap 和本项目 ForgeGradle 缓存中的官方映射类。未引入新的运行依赖。自动补货只接受原版命名木桶及本人末影箱。
 
 [0.54.0 远征生产与临时小队](work/integration/EXCHANGE.md#supply-0540)使用同版联动包和 `expedition-exchange-0.54.0.jar`。沿用机械动力 6.0.8、沉浸工程 10.2.0-183 和 Forge 47.4.10，不新增模组。离线核查 `work/integration/field-logistics.test.cjs` 需要锁定的两份模组原件以及 Forge 映射缓存。`field_logistics` 关闭可还原上一版的配方和提示。未来实测时备份后完整替换两端并重启，旧隔离实例仍为 0.53.0。

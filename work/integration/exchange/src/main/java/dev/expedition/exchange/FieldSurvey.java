@@ -68,6 +68,7 @@ public final class FieldSurvey {
         if(!(event.getEntity() instanceof ServerPlayer p) || p instanceof FakePlayer || p.isSpectator() || !p.isAlive()
                 || !event.getItem().is(Items.SPYGLASS) || event.getItem().getUseDuration()-event.getDuration()!=FieldLens.DELAY
                 || !p.isUsingItem())return;
+        if(BestiaryWatch.observe(p,event))return;
         if(Exchange.loaded.finds() && p.isShiftKeyDown() && p.getUsedItemHand()==InteractionHand.MAIN_HAND){
             var stack=p.getOffhandItem();
             var powder=stack.isEmpty()?null:FieldFind.of(SilentParts.key(stack));

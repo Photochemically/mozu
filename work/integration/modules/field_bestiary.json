@@ -1,0 +1,152 @@
+{
+  "id": "field_bestiary",
+  "title": "异闻录 · 怪物观察与辨认",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/bestiary.json": {
+      "schema": 1,
+      "bestiary": [
+        {
+          "entity": "minecraft:zombie",
+          "note": "门外有人叩了三次。门里也有人叩了三次。",
+          "detail": "白天，屋檐底下的脚印还很新。",
+          "warning": "先看阴影和门后。幼体也记在此页。"
+        },
+        {
+          "entity": "minecraft:skeleton",
+          "note": "松林里，第三声弦响总比回声早一点。",
+          "detail": "那具骨架走进了树荫。日头在它的脚边停下。",
+          "warning": "有掩体时再举镜，观察它是否已经盯上你。"
+        },
+        {
+          "entity": "minecraft:creeper",
+          "note": "我听见草里漏气，便屏住了呼吸。声音还在。",
+          "detail": "草叶向两边分开，一路通到床头。",
+          "warning": "保持距离。在它追来时辨认，别为补页贴近。"
+        },
+        {
+          "entity": "minecraft:spider",
+          "note": "窗外有八点红光。数到第九点，我才想起那是自己的眼睛。",
+          "detail": "油灯照不着的檐底，落了一层薄薄的白灰。",
+          "warning": "墙顶也要看。它能爬上垂直的墙面。"
+        },
+        {
+          "entity": "minecraft:enderman",
+          "note": "有一行脚印在雨里断了。屋内的地毯湿了一块。",
+          "detail": "我一直看着它的脚。它却知道我什么时候抬了头。",
+          "warning": "注视有风险。瞄向躯干，别一直仰望。"
+        },
+        {
+          "entity": "born_in_chaos_v1:zombie_bruiser",
+          "note": "它过桥以后，每块桥板都向下弯了一寸。",
+          "detail": "旧伤里塞着木屑。它大概又走过那扇关着的门。",
+          "warning": "在开阔处观察，别让它堵住退路。"
+        },
+        {
+          "entity": "born_in_chaos_v1:skeleton_thrasher",
+          "note": "我认得那面盾。内侧还写着我的名字。",
+          "detail": "它举起盾，盾后传来指节一下下刮擦铁皮的声音。",
+          "warning": "留意它的朝向，绕开狭窄通道。"
+        },
+        {
+          "entity": "born_in_chaos_v1:door_knight",
+          "note": "它从废墟里带走了一扇门。每晚有人从另一边敲。",
+          "detail": "有人往门缝里塞了一张请柬。抬头是我的住址。",
+          "warning": "别把它携带的门当作建筑入口。"
+        },
+        {
+          "entity": "born_in_chaos_v1:fallen_chaos_knight",
+          "note": "盔甲里都是黑土。土里长出了几根白发。",
+          "detail": "我从锈迹上刮下一层字。下面又是一层相同的字。",
+          "warning": "先看护甲和附加机制，再选交战位置。"
+        },
+        {
+          "entity": "born_in_chaos_v1:supreme_bonescaller",
+          "note": "每当它少一根手指，土里便多一只手。",
+          "detail": "我点过地上的遗骨了。还差一副，正站在我身后。",
+          "warning": "分清本体和随从。先前看见的形态未必是最后一个。"
+        },
+        {
+          "entity": "born_in_chaos_v1:firelight",
+          "note": "飞虫绕着灯芯。灯芯也在绕着我。",
+          "detail": "袖口没有破洞。火星是从袖子里面落出来的。",
+          "warning": "近身可能被点燃。抗火行粮适合提前备好。"
+        },
+        {
+          "entity": "born_in_chaos_v1:restless_spirit",
+          "note": "风吹动了锁链，井里有人翻身。",
+          "detail": "井绳拉上来的时候，绳结还是热的。",
+          "warning": "别把天亮当作撤离信号，门内的天光未必管用。"
+        },
+        {
+          "entity": "born_in_chaos_v1:nightmare_stalker",
+          "note": "从枕套里倒出一小撮泥。和昨夜梦里的路一个颜色。",
+          "detail": "我试着在梦中回头。醒来时，床也调了个方向。",
+          "warning": "观察前留出退路，门内不能指望日出解围。"
+        },
+        {
+          "entity": "born_in_chaos_v1:siamese_skeletons",
+          "note": "相簿里那对兄弟，始终只占一个人的位置。",
+          "detail": "合影的中缝裂开了。两人各自退到了纸边。",
+          "warning": "濒危时可能分开。留意两侧，分开的个体不另记新页。"
+        },
+        {
+          "entity": "born_in_chaos_v1:phantom_creeper",
+          "note": "墙上的影子比它多出两个。",
+          "detail": "我往后挪了一步。三道影子朝不同的方向倾斜。",
+          "warning": "受击可能分出两个幻影，先给自己留出空地。"
+        },
+        {
+          "entity": "born_in_chaos_v1:skeleton_demoman",
+          "note": "它肋骨下的钟停了。我们都听见它又走了一格。",
+          "detail": "表盘上没有数字。指针每转一圈，骨缝就亮一点。",
+          "warning": "负伤后可能引爆。不要等它倒下才后退。"
+        },
+        {
+          "entity": "mutantmonsters:mutant_zombie",
+          "note": "同一口坟，送葬的人走了好几趟。",
+          "detail": "最后一次合上棺盖时，我把手放在上面。下面也有一只。",
+          "warning": "倒地后仍可能再起，注意地面的震波与随从。"
+        },
+        {
+          "entity": "mutantmonsters:mutant_skeleton",
+          "note": "拆下来的骨头在桌上排成一座小小的牢笼。",
+          "detail": "清晨，笼子空了。窗纸上多出一排细孔。",
+          "warning": "连射后仍要留出距离。死亡时飞散的骨块也有危险。"
+        },
+        {
+          "entity": "mutantmonsters:mutant_creeper",
+          "note": "晴天的雷落在同一个地方。草窝里的小东西一齐抬头。",
+          "detail": "雨水沿坑壁淌下去，底下又传来一阵沸腾声。",
+          "warning": "留意跃起和仆从。死亡时仍会爆炸，别急着接近。"
+        },
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "note": "四只手分别指着四个方向。后来我发现，它们都指着我。",
+          "detail": "镜面裂成许多片。每一片里都少了同一个人。",
+          "warning": "本体会位移和变化。别把每个分身都当成新目标。"
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:book": [
+      "副手持书，主手举望远镜观察怪物。/mozu notes 翻阅异闻录。"
+    ],
+    "minecraft:spyglass": [
+      "副手拿书或书与笔时，改为记录视野中的怪物。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:book": [
+      "副手持普通书或书与笔，主手举望远镜，瞄准怪物片刻。",
+      "初见记下外貌。再次观察时，它若已盯上你、只剩半血或进入八格内，就能补全这一页。",
+      "辨明后再举镜可读生命和护甲。配齐一套远征观测装备可提前辨读，距离延长至 32 格。",
+      "蹲下朝空处举镜或用 /mozu notes 翻阅。书不消耗，记录随本人保存。",
+      "主手拿材料，用 /mozu notes hand 反查已辨明的来源。"
+    ]
+  }
+}

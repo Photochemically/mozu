@@ -23,8 +23,9 @@ class DemandTest {
         assertTrue(disabled.invalid().isEmpty());
         assertEquals(15,disabled.catalog().orders().size());
         var unreadable=Catalog.load(docs::get,key->true,(name,error)->errors.add(name));
-        assertEquals(List.of("demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey"),unreadable.invalid());
+        assertEquals(List.of("demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary"),unreadable.invalid());
         assertEquals(0,unreadable.refillSeconds());
+        assertTrue(unreadable.bestiary().pages().isEmpty());
         assertFalse(unreadable.logistics().enabled());
         assertEquals(disabled.catalog(),unreadable.catalog());
         docs.put("demand",input());

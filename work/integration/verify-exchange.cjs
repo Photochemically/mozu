@@ -382,7 +382,14 @@ function inspect(config=cfg) {
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
   contains('Exchange',['TripCrew','FieldMachines','logistics','field bottlers=','SupplyRefill','JourneyLog']);
-  contains('Catalog',['journey','refillSeconds']);
+  contains('Catalog',['journey','refillSeconds','bestiary','Bestiary']);
+  contains('Exchange',['BestiaryDesk']);
+  contains('FieldSurvey',['BestiaryWatch']);
+  contains('BestiaryWatch',['BestiarySight','BestiaryDesk','BestiaryTraits','CampMeal','Bestiary$Journal','observe']);
+  contains('BestiaryDesk',['notes','FindShelf','RationRecipes','dark_metal_pile_compacting','dark_metal_arc_smelting']);
+  contains('Bestiary$Journal',['Pages','Owner','SEEN','STUDIED']);
+  contains('BestiaryTraits',['Portal','Unit','ArmorPool','FrenzyTriggered']);
+  assert.equal(payload('expedition_exchange/bestiary').bestiary.length,20);
   contains('DepartureDesk',['JourneyDesk','SupplyRefill']);
   contains('JourneyDesk',['JourneyBook','JourneyLog','SupplyRefill','FindShelf','trip return ','trip reuse','trip log ']);
   contains('JourneyBook',['ExpeditionJourney1','ExpeditionReturn1','Owner','Refilled','MealsUsed','PowdersUsed','PotionsUsed','Start']);

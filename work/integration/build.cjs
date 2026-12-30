@@ -148,6 +148,10 @@ function assemble(config = defaults) {
     if(modules.some(m=>m.id==='field_journey') && modules.some(m=>m.id==='field_departure')){
       guideModule.guidePages=guideModule.guidePages.map(page=>page.replace(/\/mozu trip [^。]+。/,'/mozu trip 备料、记行程和补货。'));
     }
+    if(modules.some(m=>m.id==='field_bestiary')){
+      guideModule.guidePages=guideModule.guidePages.map(page=>page.startsWith('初次进入\n')
+        ?page.replace('配方只看材料和工艺。','/mozu notes 异闻录'):page);
+    }
     const pages = require('./guide.cjs').pages(guideModule.guide,modules,config.version);
     book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages};
     const guideVersion = config.guideVersion || config.version;

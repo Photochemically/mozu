@@ -136,6 +136,7 @@ public final class Exchange {
             .then(gear)
             .then(RationShelf.commands())
             .then(FindShelf.commands())
+            .then(BestiaryDesk.commands())
             .then(DepartureDesk.commands())
             .then(LimboTrial.commands())
             .then(ShelfGuide.commands())
@@ -232,6 +233,7 @@ public final class Exchange {
         int surveys=state.field().modes().size(),matched=FieldWear.supported(state.field());
         if(surveys>0)summary+=" · 观测 "+matched+"/"+surveys;
         if(state.departure().enabled())summary+=" · 出发清单 "+state.departure().profiles().size()+"/4";
+        if(BestiaryDesk.enabled())summary+=" · 异闻录 "+BestiaryDesk.count()+"/"+Bestiary.IDS.size();
         if(JourneyLog.enabled())summary+=" · 行程与开箱补货 "+state.refillSeconds()+" 秒";
         var machines=state.logistics().enabled()?FieldMachines.check(player):null;
         if(machines!=null)summary+=machines.summary();
@@ -319,6 +321,7 @@ public final class Exchange {
         if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
         if(loaded.roster())links.append(action("整套备料","service set"));
         if(loaded.departure().enabled())links.append(action("出发清单","trip"));
+        if(BestiaryDesk.enabled())links.append(action("异闻录","notes"));
         if(FieldWear.available())links.append(action("远征观测","gear field"));
         if(loaded.finds())links.append(action("显迹粉","finds"));
         if(loaded.rations())links.append(action("行粮","food"));
