@@ -45,7 +45,7 @@ function inspect(config=cfg) {
   contains('GearCheck$Sample',['affix_data','Enchantments','RepairCost','Damage']);
   contains('TradeReceipt',['TradeWithVillagerEvent','PlayerContainerEvent$Close','getMerchantOffer','getAbstractVillager','getContainer','m_45368_']);
   contains('TradeReceipt$Totals',['paidDifference','total','HoverEvent']);
-  contains('GearFeedback',['m_41638_','m_147233_','filled','levels','HoverEvent']);
+  contains('GearFeedback',['m_41638_','m_147233_','filled','levels','HoverEvent','previewSlot']);
   contains('GearFeedback$Apoth',['enableAdventure','getSockets','getRarity','isBound','toComponent']);
   contains('YieldPreview',['immersiveengineering','create','protectedInput']);
   contains('YieldPreview$Wheel',['CRUSHING','MILLING','find','getChance','getRollableResults','getCraftingRemainingItem']);
@@ -329,6 +329,17 @@ function inspect(config=cfg) {
   contains('PumpHooks',['extractEnergy','drain','fill','outputFluid']);
   contains('GridTraffic',['route','feed','offer']);
   contains('PlantMeter',['stock','compare','PumpGauge']);
+  assert.deepEqual(payload('expedition_exchange/loadout'),{schema:1,page:6,slots:2});
+  contains('Exchange',['LoadoutDesk','gear swap']);
+  contains('LoadoutDesk',['LoadoutScan','LoadoutReview','LoadoutCost','commands','with','details','mix','GearRepair','PartGuide','GearFeedback']);
+  contains('LoadoutScan',['canEquip','eligible','SilentParts','SuitEffects','FieldWear','FieldSupplies','PartEffects','LimboGuard','m_41777_']);
+  contains('LoadoutReview',['power','maintenance','materials','protection','chance']);
+  contains('LoadoutReview$Effects',['strongest','protection','chance']);
+  contains('LoadoutFrame',['preview','compatible','at','source']);
+  contains('LoadoutCost$Bill',['RepairShelf','RepairRoster','compare']);
+  contains('LoadoutCost',['ServiceAnvil','fees','materials','RepairDesk']);
+  contains('SuitBag',['gear swap']);
+  contains('FieldPack',['gear swap']);
   assert.deepEqual(payload('expedition_exchange/roster'),{schema:1,low:20,critical:5});
   contains('Exchange',['RepairDesk','RepairWatch','service set']);
   contains('RepairWatch',['PlayerTickEvent','PlayerLoggedOutEvent','inspect','stop','m_41777_']);
@@ -336,7 +347,7 @@ function inspect(config=cfg) {
   contains('RepairShelf',['GradedMarket','GradedCare','ServiceAnvil','ForgeGuide','GearRepair','m_6832_']);
   contains('RepairRoster',['ordinary','vanilla','mixed','bounded','solve','WorkshopCare']);
   contains('GearRepair$Native',['roster','looseRoutes','canRepair','getGrade','getRepairMaterials']);
-  for(const cls of ['RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path']){
+  for(const cls of ['RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame']){
     const pool=jar.read(prefix+cls+'.class').toString('latin1');
     for(const method of ['setMaterialCost','giveExperienceLevels','setStackInSlot','m_41774_','m_41721_','m_6749_'])
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);

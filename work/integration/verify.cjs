@@ -63,7 +63,7 @@ const knownItems = new Set(indexes.flatMap(p=>{const m=p.match(/^assets\/([^/]+)
 for(const[p,v]of sourceData.filter(([p])=>/\/lang\/en_us\.json$/.test(p))) for(const key of Object.keys(v)) {
   const m=key.match(/^(?:item|block)\.([^.]+)\.(.+)$/);if(m)knownItems.add(m[1]+':'+m[2]);
 }
-for(const id of ['anvil','spyglass','copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp','iron_nugget','gold_nugget','dragon_breath','amethyst_shard','obsidian','shulker_shell','netherite_scrap','end_rod','blaze_powder','blaze_rod','ender_pearl','ghast_tear','netherite_ingot','crying_obsidian','emerald','bone','rotten_flesh'])knownItems.add('minecraft:'+id);
+for(const id of ['armor_stand','anvil','spyglass','copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp','iron_nugget','gold_nugget','dragon_breath','amethyst_shard','obsidian','shulker_shell','netherite_scrap','end_rod','blaze_powder','blaze_rod','ender_pearl','ghast_tear','netherite_ingot','crying_obsidian','emerald','bone','rotten_flesh'])knownItems.add('minecraft:'+id);
 const shelfRules=require('./shelf-workshop.cjs');
 const nativeShelves=new Map(sourceData.filter(([p])=>p.startsWith('data/apotheosis/recipes/')));
 test('附魔工坊保留神化原方、灌注和每条配方七格原料，另两格限无附加数据的工件',()=>{
@@ -273,7 +273,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={set_service:1,field_survey:4,plant_trunk:3,plant_load:3,plant_flow:4,plant_meter:5,plant_workshop:6,machine_workshop:15,wire_workshop:8,factory_stock:6,precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
+  const notes={loadout_review:1,set_service:1,field_survey:4,plant_trunk:3,plant_load:3,plant_flow:4,plant_meter:5,plant_workshop:6,machine_workshop:15,wire_workshop:8,factory_stock:6,precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
   for(const [id,count] of Object.entries(notes))if(config.modules[id])
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
@@ -527,6 +527,17 @@ test('五档词缀拆解、分级标签与工业维护按模块隔离',()=>{
   }
   assert.equal(serviceIds.length,(enabled.industrial_service?14:0)+(enabled.relic_workshop?12:0));
   assert.equal(new Set(serviceIds).size,serviceIds.length);
+});
+test('换装对照可独立开关，只引入查询配置和客户端提示',()=>{
+  const data=built.files.get('kubejs/data/expedition/expedition_exchange/loadout.json');
+  assert.equal(!!data,!!config.modules.loadout_review);
+  if(data){
+    assert.deepEqual(JSON.parse(data.content),{schema:1,page:6,slots:2});
+    const mod=built.modules.find(m=>m.id==='loadout_review');
+    assert.deepEqual(mod.recipes,{});
+    assert.deepEqual(mod.dependsOn,[]);
+    assert.deepEqual(mod.requires,['expedition_exchange']);
+  }
 });
 test('整套维护开关与阈值独立，未引入额外配方',()=>{
   const slot=built.files.get('kubejs/data/expedition/expedition_exchange/roster.json');

@@ -33,9 +33,11 @@ final class FieldWear {
         return SilentParts.key(stack).equals("silentgear:helmet")?SilentParts.soundHelmet(stack):intact(stack);
     }
     static Worn read(ServerPlayer p){
+        return read(p,p.getItemBySlot(EquipmentSlot.HEAD));
+    }
+    static Worn read(ServerPlayer p,ItemStack head){
         Worn worn=new Worn();
         if(!available())return worn;
-        ItemStack head=p.getItemBySlot(EquipmentSlot.HEAD);
         if(!head.isEmpty()){
             var id=SilentParts.key(head);
             if(Exchange.loaded.field().modes().stream().anyMatch(m->m.heads.contains(id)))worn.equip("helmet",id,usable(head));
@@ -56,7 +58,9 @@ final class FieldWear {
                     if(entry==null)continue;
                     var equipment=entry.getStacks();
                     for(int i=0;i<Math.min(64,equipment.getSlots());i++){
-                        ItemStack stack=equipment.getStackInSlot(i);
+                        ItemStack live=equipment.getStackInSlot(i);
+                        if(live.isEmpty() || !RepairWatch.safe(live))continue;
+                        var stack=live.copy();
                         if(!intact(stack))continue;
                         String id=SilentParts.key(stack);
                         if(key.equals("head")){

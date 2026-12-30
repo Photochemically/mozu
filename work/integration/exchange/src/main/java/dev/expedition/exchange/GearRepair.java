@@ -57,7 +57,17 @@ final class GearRepair {
         if(n==0)return "部件数据异常";
         return Native.roster(gear,shelf,mix,routes,n);
     }
+    static String quality(ItemStack gear){return Native.quality(gear.copy());}
     private static final class Native {
+        static String quality(ItemStack gear){
+            var grades=new TreeSet<Weaves.Quality>();
+            for(var part:GearData.getConstructionParts(gear))if(part.getType()==PartType.MAIN)
+                for(var mat:part.getMaterials())grades.add(Weaves.Quality.valueOf(mat.getGrade().name()));
+            String info="主体 "+GearData.getTier(gear)+" 阶";
+            if(!grades.isEmpty())info+=" · "+(grades.first()==Weaves.Quality.NONE?"普通":grades.first().name())
+                +(grades.first()==grades.last()?"":"～"+grades.last().name());
+            return info;
+        }
         static String roster(ItemStack gear,RepairShelf shelf,boolean mix,List<RepairRoster.Route> routes,int n){
             if(GearData.isExampleGear(gear) || GearData.hasLockedStats(gear) || GearHelper.isUnbreakable(gear)
                     || !GearHelper.isValidGear(gear) || GearData.getConstructionParts(gear).size()!=n)return "部件不可估价";
@@ -65,12 +75,7 @@ final class GearRepair {
             if(!(efficiency>0) || !Float.isFinite(efficiency))return "维修效率异常";
             float smith=Config.Common.repairFactorAnvil.get().floatValue();
             float grid=Config.Common.missingRepairKitEfficiency.get().floatValue();
-            var grades=new TreeSet<Weaves.Quality>();
-            for(var part:GearData.getConstructionParts(gear))if(part.getType()==PartType.MAIN)
-                for(var mat:part.getMaterials())grades.add(Weaves.Quality.valueOf(mat.getGrade().name()));
-            String info="主体 "+GearData.getTier(gear)+" 阶";
-            if(!grades.isEmpty())info+=" · "+(grades.first()==Weaves.Quality.NONE?"普通":grades.first().name())
-                +(grades.first()==grades.last()?"":"～"+grades.last().name());
+            String info=quality(gear);
             for(var entry:shelf.samples.entrySet()){
                 var key=entry.getKey();
                 if(!mix && (key.kit() || key.grade()!=Weaves.Quality.NONE))continue;

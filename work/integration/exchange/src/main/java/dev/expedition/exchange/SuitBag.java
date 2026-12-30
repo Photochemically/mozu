@@ -98,7 +98,10 @@ final class SuitBag {
                 .withStyle(ChatFormatting.GRAY).append(Exchange.action("看当前","gear set")));
         if(plans.isEmpty())player.sendSystemMessage(Component.literal("背包里没有只换一两件就能新增或提升专长的组合。"));
         for(var plan:plans) {
-            player.sendSystemMessage(Component.literal(plan.details()).withStyle(ChatFormatting.AQUA));
+            var line=Component.literal(plan.details()).withStyle(ChatFormatting.AQUA);
+            if(Exchange.loaded.loadout())line.append(Exchange.action("完整对照","gear swap "+plan.swaps().stream()
+                .map(p->Integer.toString(p.index()+1)).collect(Collectors.joining(" "))));
+            player.sendSystemMessage(line);
             if(!plan.loss().isEmpty())player.sendSystemMessage(Component.literal(plan.loss()).withStyle(ChatFormatting.RED));
         }
         return 1;

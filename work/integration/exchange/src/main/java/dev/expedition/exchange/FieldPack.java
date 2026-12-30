@@ -56,6 +56,8 @@ final class FieldPack {
             var swap=prefer(m,outfit,spares,bound);
             if(swap!=null){
                 line.append(" 头具在"+swap.spare.place());
+                if(Exchange.loaded.loadout() && m!=Mode.MINE)line.append(Exchange.action("完整对照",
+                    "gear swap "+(swap.spare.index==40?37:swap.spare.index+1)));
                 if(m==Mode.MINE)line.append("（先看头部饰品槽，可保留头盔）");
                 if(!swap.loss.isEmpty())line.append(Component.literal(" · 换后"+swap.loss).withStyle(ChatFormatting.GOLD));
             }else if(bound)line.append(" 头盔已绑定");

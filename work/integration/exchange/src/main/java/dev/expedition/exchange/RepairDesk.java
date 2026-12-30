@@ -30,7 +30,7 @@ final class RepairDesk {
             .then(literal("off").executes(c->RepairWatch.set(c.getSource().getPlayerOrException(),false))));
     }
 
-    private static MutableComponent name(Supply key){
+    static MutableComponent name(Supply key){
         var text=Component.empty();
         if(key.kit()){
             int i=key.kitSlot();
@@ -108,6 +108,7 @@ final class RepairDesk {
         cost(p,plan);
         if(mix)p.sendSystemMessage(Component.literal("额外考虑现有原生材料、分级料、备用法石与维修包。保留最后一枚适配法石。修理不转移品质。"));
         if(plan.limited())p.sendSystemMessage(Component.literal("组合较多，已限制比较范围，可能还有更省的搭配。"));
+        if(Exchange.loaded.loadout())p.sendSystemMessage(action("换装后还缺什么","gear swap"));
         boolean active=RepairWatch.active(p);
         p.sendSystemMessage(Component.literal("箭头按 36 格现有材料分配，不扣物品。总费用按备齐估算，以实际界面为准。")
             .withStyle(ChatFormatting.GRAY).append(action(active?"关耐久提醒":"开耐久提醒","service watch "+(active?"off":"on"))));

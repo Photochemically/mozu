@@ -35,7 +35,7 @@ final class FieldSupplies {
         if(head.isEmpty())return;
         var id=SilentParts.key(head);
         if(field.modes().contains(Mode.DIVE) && Mode.DIVE.heads.contains(id) && ModList.get().isLoaded("create")){
-            var gauge=Pressure.read(p);
+            var gauge=Pressure.read(p,null);
             p.sendSystemMessage(Component.literal(gauge.text()+" · 只计装备中的储气，海洋意志等另算，不折算呼吸时间。")
                     .withStyle(ChatFormatting.AQUA));
         }
@@ -66,6 +66,9 @@ final class FieldSupplies {
     }
 
     // Create's getAir calls getOrCreateTag. Never pass an equipped stack to it, even when empty.
+    static Gauge preview(ServerPlayer p,LoadoutFrame<ItemStack> frame){
+        return ModList.get().isLoaded("create") && ModList.get().isLoaded("curios")?Pressure.read(p,frame):Gauge.EMPTY;
+    }
     private static final class Pressure {
         private final Set<ItemStack> seen=Collections.newSetFromMap(new IdentityHashMap<>());
         private Gauge total=Gauge.EMPTY;
@@ -82,9 +85,10 @@ final class FieldSupplies {
                 total=total.add(air,max);
             }catch(RuntimeException broken){total=total.unknown();}
         }
-        static Gauge read(ServerPlayer p){
+        static Gauge read(ServerPlayer p,LoadoutFrame<ItemStack> frame){
             var gauge=new Pressure();
-            for(var stack:p.getArmorSlots())gauge.inspect(stack);
+            if(frame==null)for(var stack:p.getArmorSlots())gauge.inspect(stack);
+            else for(var slot:RepairWatch.SLOTS)if(slot.isArmor())gauge.inspect(frame.at(slot));
             top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(inv->{
                 int budget=128;
                 for(var entry:inv.getCurios().values()){

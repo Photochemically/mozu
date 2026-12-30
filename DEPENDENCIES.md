@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.47.0 换装对照](work/integration/EXCHANGE.md#swap-0470)沿用原有模组与离线编译依赖，无新增外部下载。使用同版联动包与 `expedition-exchange-0.47.0.jar`。模块 `loadout_review` 独立，按已加载的远征、专长和整套维修配置提供对照。组件指纹与验证范围见[本轮记录](PROGRESS.md#swap-0470)。
+
 [0.46.0 整套维修备料](work/integration/EXCHANGE.md#care-0460)沿用既有原版、Forge、寂静装备、神化及工坊依赖，无新增外部模组。使用同版联动包与 `expedition-exchange-0.46.0.jar`。模块 `set_service` 可独立关闭。离线检查增加原版铁砧调用顺序和成品维修校验，版本与指纹见[本轮记录](PROGRESS.md#care-0460)。
 
 [0.45.0 远征观测](work/integration/EXCHANGE.md#field-0450)增加两份现有原件 `curios-forge-5.14.1+1.20.1.jar` 与 `EnigmaticLegacy-2.30.1.jar` 的只编译依赖，沿用 `MOZU_MODS_DIR` 和原件清单指纹。组件不内嵌第三方代码。停用对应模块时不需要读取这两套接口。用 `node --test work/integration/field-survey.test.cjs` 对照真实槽位标签、气源、头具资源与可选开关，`verifyPartSwaps` 复核打包后引用的接口。运行时物品是否注册及饰品配置是否启用还需进服检查。

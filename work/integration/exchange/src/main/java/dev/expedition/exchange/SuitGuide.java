@@ -75,6 +75,7 @@ final class SuitGuide {
         var current=now.resolve();
         player.sendSystemMessage(Component.literal("身上 · "+summary(current)).withStyle(ChatFormatting.GOLD)
                 .append(Exchange.action("专长表","gear set list")).append(Exchange.action("背包试搭","gear set bag")));
+        if(Exchange.loaded.loadout())player.sendSystemMessage(Exchange.action("换装对照","gear swap"));
         send(player,advice(current),ChatFormatting.GRAY);
         var guard=LimboField.shore()?LimboGuard.read(Exchange.ledger(player)):LimboGuard.NONE;
         if(guard.echoes()>0)player.sendSystemMessage(Component.literal("合影 · "+guard.summary(current)+"，同类专长取高。")

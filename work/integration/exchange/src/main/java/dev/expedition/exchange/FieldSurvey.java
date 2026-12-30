@@ -126,6 +126,7 @@ public final class FieldSurvey {
         p.sendSystemMessage(Component.literal("佩戴一组装备，举起望远镜片刻。只看 32 格内露出的目标。"));
         p.sendSystemMessage(Component.literal(pack.tools()).withStyle(ChatFormatting.AQUA));
         FieldSupplies.show(p,field);
+        if(Exchange.loaded.loadout())p.sendSystemMessage(Exchange.action("换装对照","gear swap"));
         if(Exchange.loaded.roster())p.sendSystemMessage(Exchange.action("核对整套耐久与维修缺口","service set"));
         for(var m:Mode.values()){
             if(!field.modes().contains(m))continue;

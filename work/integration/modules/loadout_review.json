@@ -1,0 +1,30 @@
+{
+  "id": "loadout_review",
+  "title": "换装前后与整套备料对照",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/loadout.json": {
+      "schema": 1,
+      "page": 6,
+      "slots": 2
+    }
+  },
+  "recipes": {},
+  "tooltips": {
+    "minecraft:armor_stand": [
+      "/mozu gear swap 从背包选装备，先看换装会失去哪些能力。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:armor_stand": [
+      "使用 /mozu gear swap 选一件防具、采掘工具或盾牌。预览只读，换装仍由你操作。",
+      "试换防具后还可以再选一件不同部位的防具。点击时会重新核对所在格。",
+      "先看失去的效果，再比较套装加成、材料专长、品质与耐久。合影和同类材料减伤只取高值。",
+      "远征观测与整套维修启用后可联查储气、观测能力、维修缺口与经验费用。",
+      "启用整套维修时点比较替代可考虑分级料。默认保留好料。附魔、词缀和原生效果另查。"
+    ]
+  }
+}

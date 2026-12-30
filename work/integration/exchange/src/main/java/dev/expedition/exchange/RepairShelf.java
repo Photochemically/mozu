@@ -21,9 +21,12 @@ final class RepairShelf {
     private int skipped;
 
     RepairShelf(ServerPlayer p,boolean mix){
+        this(p,mix,null);
+    }
+    RepairShelf(ServerPlayer p,boolean mix,LoadoutFrame<ItemStack> frame){
         this.mix=mix;
         player=p;
-        var items=p.getInventory().items;
+        List<ItemStack> items=frame==null?p.getInventory().items:frame.bag();
         var seen=Collections.newSetFromMap(new IdentityHashMap<ItemStack,Boolean>());
         for(int i=0;i<Math.min(36,items.size());i++){
             var stack=items.get(i);
@@ -32,7 +35,7 @@ final class RepairShelf {
             catch(RuntimeException bad){skipped++;}
         }
         for(var slot:RepairWatch.SLOTS){
-            var stack=p.getItemBySlot(slot);
+            var stack=frame==null?p.getItemBySlot(slot):frame.at(slot);
             if(stack.isEmpty())continue;
             String place=RepairWatch.place(slot);
             try {
