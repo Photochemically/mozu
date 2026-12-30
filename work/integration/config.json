@@ -1,5 +1,5 @@
 {
-  "version": "0.47.0",
+  "version": "0.48.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -78,6 +78,7 @@
     "plant_trunk": true,
     "field_survey": true,
     "set_service": true,
-    "loadout_review": true
+    "loadout_review": true,
+    "part_fitting": true
   }
 }

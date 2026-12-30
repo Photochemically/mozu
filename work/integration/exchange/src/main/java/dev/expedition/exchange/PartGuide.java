@@ -123,13 +123,8 @@ final class PartGuide {
         var view=SilentParts.inspect(p.getMainHandItem(),false);
         if(view==null)return invalid(p);
         var current=view.layout();
-        var stock=new HashSet<Part>();
-        for(var item:p.getInventory().items) {
-            var part=SilentParts.loose(item);
-            if(part!=null)stock.add(part);
-        }
-        var extra=SilentParts.loose(p.getOffhandItem());
-        if(extra!=null)stock.add(extra);
+        var positions=PartFit.stock(LoadoutFrame.capture(p));
+        var stock=new HashSet<>(positions.values());
         var table=Exchange.loaded.weaves();
         var job=PartEffects.job(p,p.getMainHandItem());
         var results=options(table,current,job,stock);
@@ -142,7 +137,10 @@ final class PartGuide {
             say(p,"最多列四种搭配。仅试算专长，换下旧件会失去相应收益，装配以原配方为准。");
             for(var pick:results.stream().limit(4).toList()) {
                 String items=String.join("＋",pick.needed.stream().map(Part::label).toList());
-                say(p,(pick.here?"可配 · ":"换环境 · ")+items+" → "+outcome(table,pick.result,job));
+                var row=Component.literal((pick.here?"可配 · ":"换环境 · ")+items+" → "+outcome(table,pick.result,job));
+                var selected=PartFitPlan.locate(pick.needed,positions);
+                if(PartFit.enabled() && !selected.isEmpty())row.append(Exchange.action("试装整套",PartFitPlan.command(selected)));
+                p.sendSystemMessage(row);
             }
         }
         return 1;
@@ -186,6 +184,7 @@ final class PartGuide {
         if(!layout.tool())armor(p,layout,trial);
         if(trial!=null) {
             say(p,"试配 "+part.label()+" → "+outcome(table,trial,job)+"。仅试算专长，装配以原配方为准。");
+            if(PartFit.enabled())p.sendSystemMessage(Exchange.action("用副手试装整套","gear fit 37"));
         } else if(!off.isEmpty())say(p,"副手未识别到适配的纯料部件。请放制好的部件，主体需看成品。");
         p.sendSystemMessage(Component.literal("副手可试配").append(Exchange.action("背包搭配","gear parts bag"))
             .append(Exchange.action("专长表","gear parts list")).append(Exchange.action("记录","gear mark")));

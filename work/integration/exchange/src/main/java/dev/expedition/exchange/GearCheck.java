@@ -108,6 +108,7 @@ public final class GearCheck {
         var header=Component.literal("附魔值 "+now.enchantability()+" · 耐久 "+
                 Math.max(0,now.durability()-now.damage())+"/"+now.durability()+" · 铁砧既有费用 "+now.prior());
         if(Exchange.loaded.loadout())header.append(Exchange.action("换装对照","gear swap"));
+        if(PartFit.enabled() && SilentParts.accepts(key))header.append(Exchange.action("部件试装","gear fit"));
         if(SilentParts.accepts(key) && SilentParts.active())header.append(Exchange.action("部件专长","gear parts"));
         if(Exchange.loaded.sets().parts().containsKey(key))header.append(Exchange.action("试搭","gear set"));
         if(baseline.containsKey(id))header.append(Exchange.action("比较","gear compare")).append(Exchange.action("清除","gear clear"));
@@ -128,7 +129,10 @@ public final class GearCheck {
         return status;
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) baseline.remove(player.getUUID());
+        if (event.getEntity() instanceof ServerPlayer player) {
+            baseline.remove(player.getUUID());
+            FitReceipt.forget(player.getUUID());
+        }
     }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { baseline.clear(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { baseline.clear();FitReceipt.clear(); }
 }

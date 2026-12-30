@@ -55,7 +55,36 @@ final class LoadoutCost {
         }
         return LoadoutReview.maintenance(effects,scan.rules,affected,plan);
     }
-    static void show(LoadoutScan scan,LoadoutFrame<ItemStack> after,LoadoutReview.Effects now,
+    // Store only totals and material requirements for the optional receipt. Never retain the inventory or a live repair shelf.
+    record Summary(String stock,String price,boolean partial,Map<Supply,Need> supplies){
+        Summary {supplies=Collections.unmodifiableMap(new LinkedHashMap<>(supplies));}
+        static Summary of(Plan plan,boolean points,boolean creative,boolean notes){
+            var fees=plan.fees(points?ServiceAnvil::points:n->n);
+            return new Summary(status(plan),LoadoutCost.price(fees,points,creative),notes || plan.limited() || plan.unresolved()>0,plan.needs());
+        }
+        String text(){return stock+" · "+price+(partial?"（仅可核算部分）":"");}
+    }
+    static void actual(LoadoutScan scan,boolean mix,Summary predicted){
+        var p=scan.player;
+        var bill=Bill.read(p,scan.before,mix);
+        var plan=bill.plan();
+        var actual=Summary.of(plan,ModList.get().isLoaded("apotheosis"),p.getAbilities().instabuild,!bill.shelf().notes.isEmpty());
+        if(predicted!=null && !predicted.equals(actual))p.sendSystemMessage(Component.literal("试装预计 · "+predicted.text()));
+        var line=Component.literal((actual.equals(predicted)?"维修合计与试装一致 · ":"现有库存 · ")+actual.text());
+        line.append(Exchange.action("整套备料","service set"+(mix?" mix":"")));
+        p.sendSystemMessage(line);
+        if(predicted!=null)materials(p,LoadoutReview.materials(predicted.supplies(),actual.supplies()));
+        for(var note:bill.shelf().notes)p.sendSystemMessage(Component.literal(note).withStyle(ChatFormatting.GOLD));
+    }
+    private static void materials(ServerPlayer p,List<LoadoutReview.StockChange> changes){
+        for(var diff:changes){
+            var material=Component.empty().append(RepairDesk.name(diff.key()));
+            if(diff.key().kit())material.append(diff.before().units()==0?" · 改为使用":" · 不再占用");
+            else material.append(" · 需 "+need(diff.before())+" → "+need(diff.after()));
+            p.sendSystemMessage(material.withStyle(diff.worse()?ChatFormatting.GOLD:ChatFormatting.GRAY));
+        }
+    }
+    static Summary show(LoadoutScan scan,LoadoutFrame<ItemStack> after,LoadoutReview.Effects now,
                      LoadoutReview.Effects next,boolean mix,boolean details){
         var p=scan.player;
         var before=scan.before;
@@ -76,12 +105,7 @@ final class LoadoutCost {
         for(var info:planned)if(!current.contains(info))
             p.sendSystemMessage(Component.literal("试换按现有料 · "+info).withStyle(ChatFormatting.GOLD));
         var changes=LoadoutReview.materials(a,b);
-        for(var diff:changes){
-            var material=Component.empty().append(RepairDesk.name(diff.key()));
-            if(diff.key().kit())material.append(diff.before().units()==0?" · 改为使用":" · 不再占用");
-            else material.append(" · 需 "+need(diff.before())+" → "+need(diff.after()));
-            p.sendSystemMessage(material.withStyle(diff.worse()?ChatFormatting.GOLD:ChatFormatting.GRAY));
-        }
+        materials(p,changes);
         if(changes.isEmpty() && !a.needs().isEmpty())p.sendSystemMessage(Component.literal("材料总需求与缺口不变。"));
         if(details){routes(p,"当前",a);routes(p,"试换",b);}
         if(left.shelf.silent || right.shelf.silent)p.sendSystemMessage(Component.literal("寂静每件只计一次，包内余料修后再查。"));
@@ -90,5 +114,6 @@ final class LoadoutCost {
         if(a.unresolved()+b.unresolved()>0 || !notes.isEmpty())notes.add("只合计可核验的费用和用料，未算全的部分仍需另查。");
         if(a.limited() || b.limited())notes.add("组合较多，只比较了部分分法。");
         for(String note:notes)p.sendSystemMessage(Component.literal(note).withStyle(ChatFormatting.GOLD));
+        return Summary.of(b,points,free,!right.shelf.notes.isEmpty());
     }
 }

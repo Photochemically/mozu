@@ -66,7 +66,7 @@ final class LoadoutDesk {
             return Exchange.fail(p,"未能完整读取装备。请核对物品数据和模组配置。");
         }
     }
-    private static MutableComponent item(ItemStack raw){
+    static MutableComponent item(ItemStack raw){
         if(raw.isEmpty())return Component.literal("空位");
         if(!RepairWatch.safe(raw))return Component.literal("数据过大");
         var copy=raw.copy();
@@ -96,6 +96,7 @@ final class LoadoutDesk {
         if(current>1)line.append(action("上一页",nav+(current-1)));
         if(current<pages)line.append(action("下一页",nav+(current+1)));
         if(anchor!=null)line.append(action("重选",ROOT));
+        if(PartFit.enabled())line.append(action("部件试装","gear fit"));
         p.sendSystemMessage(line);
         if(options.isEmpty())p.sendSystemMessage(Component.literal("没有符合条件的备选。已跳过绑定、损坏和不兼容的物品。"));
         for(var pick:options.stream().skip((long)(current-1)*LoadoutReview.PAGE).limit(LoadoutReview.PAGE).toList()){
@@ -116,16 +117,14 @@ final class LoadoutDesk {
         p.sendSystemMessage(Component.literal(label+" · "+GearRepair.quality(stack)+" · "+
             PartGuide.label(view.layout())+" · "+PartGuide.stats(view)).withStyle(ChatFormatting.GRAY));
     }
-    private static int show(LoadoutScan scan,List<Pick> picks,boolean mix,boolean details){
+    record Estimate(LoadoutReview.Effects effects,LimboGuard guard,LoadoutCost.Summary service){}
+    static Estimate compare(LoadoutScan scan,LoadoutFrame<ItemStack> after,List<Pick> picks,boolean mix,boolean details){
         var p=scan.player;
         var before=scan.before;
-        var after=before.preview(picks);
         var a=scan.inspect(before);
         var b=scan.inspect(after);
         var changes=LoadoutReview.diff(a,b,scan.rules,scan.guard);
-        String cmd=ROOT;
         for(var pick:picks){
-            cmd+=" "+pick.number();
             p.sendSystemMessage(Component.literal("试换"+RepairWatch.place(pick.target())+"（"+pick.position()+"） ")
                 .append(item(before.at(pick.target()))).append(" → ").append(item(after.at(pick.target()))));
         }
@@ -150,8 +149,15 @@ final class LoadoutDesk {
             if(!b.surveys().isEmpty())p.sendSystemMessage(Component.literal("可观测 · "+String.join("、",
                 Arrays.stream(FieldKits.Mode.values()).filter(b.surveys()::contains).map(m->m.title).toList())));
         }
-        if(Exchange.loaded.roster())LoadoutCost.show(scan,after,a,b,mix,details);
-        else p.sendSystemMessage(Component.literal("整套维修未启用，费用未比较。"));
+        if(Exchange.loaded.roster())return new Estimate(b,scan.guard,LoadoutCost.show(scan,after,a,b,mix,details));
+        p.sendSystemMessage(Component.literal("整套维修未启用，费用未比较。"));
+        return new Estimate(b,scan.guard,null);
+    }
+    private static int show(LoadoutScan scan,List<Pick> picks,boolean mix,boolean details){
+        var p=scan.player;
+        compare(scan,scan.before.preview(picks),picks,mix,details);
+        String cmd=ROOT;
+        for(var pick:picks)cmd+=" "+pick.number();
         var links=action("重选",ROOT);
         if(picks.size()==1 && picks.get(0).target().isArmor())links.append(action("再试一件",cmd+" with 1"));
         if(Exchange.loaded.roster())links.append(action(mix?"只用普通料":"比较替代",cmd+(mix?"":" mix")+(details?" details":"")));

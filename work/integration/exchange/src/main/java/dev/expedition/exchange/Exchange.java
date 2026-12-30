@@ -48,6 +48,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(WorkshopPrices.class);
         MinecraftForge.EVENT_BUS.register(TradeReceipt.class);
         MinecraftForge.EVENT_BUS.register(GearCheck.class);
+        MinecraftForge.EVENT_BUS.register(FitReceipt.class);
         MinecraftForge.EVENT_BUS.register(EnhancementSafety.class);
         MinecraftForge.EVENT_BUS.register(ServiceAnvil.class);
         MinecraftForge.EVENT_BUS.register(ArmorBench.class);
@@ -61,6 +62,7 @@ public final class Exchange {
     @SubscribeEvent public static void reload(AddReloadListenerEvent event) {
         event.addListener(new SimpleJsonResourceReloadListener(new Gson(),"expedition_exchange") {
             @Override protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+                FitReceipt.clear();
                 loaded=Catalog.load(
                     name->files.get(ResourceLocation.parse("expedition:"+name)),
                     name->manager.getResource(ResourceLocation.parse("expedition:expedition_exchange/"+name+".json")).isPresent(),
@@ -106,6 +108,7 @@ public final class Exchange {
         }
         var gear=literal("gear").executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),"show"));
         gear.then(LoadoutDesk.commands());
+        gear.then(PartFit.commands());
         gear.then(literal("parts").executes(c->PartGuide.show(c.getSource().getPlayerOrException(),false))
             .then(literal("bag").executes(c->PartGuide.bag(c.getSource().getPlayerOrException())))
             .then(literal("list").executes(c->PartGuide.show(c.getSource().getPlayerOrException(),true))));
@@ -215,10 +218,13 @@ public final class Exchange {
         int surveys=state.field().modes().size(),matched=FieldWear.supported(state.field());
         if(surveys>0)summary+=" · 观测 "+matched+"/"+surveys;
         if(state.loadout())summary+=" · 换装对照已启用";
+        boolean recipeReady=!state.fitting() || !PartFit.enabled() || PartRecipe.ready(player);
+        if(state.fitting())summary+=!PartFit.enabled()?" · 部件试装缺少换装或专长模块":recipeReady?
+            " · 寂静换件配方已登记":" · 寂静换件配方缺失或被替换";
         if(state.roster())summary+=" · 整套备料已启用";
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
+        boolean ok=recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",

@@ -297,6 +297,9 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"inventory.AnvilMenu","createResult","ForgeHooks.onAnvilChange","isValidRepairItem",
                 "getDamageValue","getMaxDamage","setDamageValue","calculateIncreasedRepairCost");
         provider.sequence(root+"inventory.AnvilMenu","onTake","giveExperienceLevels","ForgeHooks.onAnvilRepair","setItem","shrink");
+        provider.sequence(root+"inventory.ResultSlot","checkTakeAchievements","ForgeEventFactory.firePlayerCraftingEvent");
+        provider.sequence(root+"inventory.ResultSlot","onTake","checkTakeAchievements","getRemainingItemsFor","removeItem");
+        provider.sequence(root+"inventory.ResultSlot","onQuickCraft","checkTakeAchievements");
         provider.sequence(root+"inventory.MerchantResultSlot","onTake","take","notifyTrade");
         provider.sequence(root+"item.trading.MerchantOffer","take","satisfiedBy","getCostA","shrink","getCostB","shrink");
         provider.sequence(root+"entity.npc.AbstractVillager","notifyTrade","increaseUses","TradeWithVillagerEvent.<init>","post");
@@ -374,6 +377,8 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(silent+"gear.material.MaterialInstance","of","MaterialGrade.fromStack");
         provider.sequence(silent+"api.part.MaterialGrade","fromStack","fromNbt");
         provider.sequence(silent+"item.CompoundPartItem","create","MaterialList.serializeNbt");
+        provider.sequence(silent+"crafting.recipe.GearPartSwapRecipe","matches","uniqueOfType","PartData.from","supportsPart","getMaxPerItem");
+        provider.sequence(silent+"crafting.recipe.GearPartSwapRecipe","getRemainingItems","uniqueMatch","GearData.getConstructionParts","PartData.from","getPartsOfType","getMaxPerItem","onRemoveFromGear","PartData.getItem");
         provider.sequence(silent+"crafting.recipe.GearPartSwapRecipe","assemble","PartData.from","PartDataList.remove","PartDataList.add","GearData.writeConstructionParts","GearData.recalculateStats");
         provider.sequence(silent+"gear.material.MaterialInstance","canRepair","IMaterial.allowedInPart","GearData.getTier","getTier");
         provider.sequence(silent+"gear.material.MaterialInstance","getRepairValue","canRepair","GearHelper.getDurabilityStat","getStat","getStat","GearHelper.getRepairModifier","getBonusEfficiency","Math.round");

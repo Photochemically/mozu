@@ -1,0 +1,31 @@
+{
+  "id": "part_fitting",
+  "title": "工作台换件与整套试装",
+  "requires": [
+    "expedition_exchange",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/fitting.json": {
+      "schema": 1,
+      "parts": 2,
+      "recipe": "silentgear:swap_gear_part"
+    }
+  },
+  "recipes": {},
+  "tooltips": {
+    "minecraft:crafting_table": [
+      "/mozu gear fit 用现有部件试装寂静装备，再决定是否换件。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:crafting_table": [
+      "开启换装对照与部件专长后，主手拿寂静头盔、胸甲、护腿、靴子、镐、锹或锄，输入 /mozu gear fit。",
+      "选一件或两件不同部位的专长部件。副手也能选。试装按当前格重算，不会消耗材料。",
+      "先对照原件和成品，再看穿上后的整套变化。工作台余件另列，维修备料只算试装后包内余量。",
+      "点记下方案，再按提示的顺序在工作台换件。取出后拿在主手或穿上，用 /mozu gear fit check 核对。",
+      "记录只给自己看，约十分钟有效。重生、换维度、数据重载或离线后清除。"
+    ]
+  }
+}

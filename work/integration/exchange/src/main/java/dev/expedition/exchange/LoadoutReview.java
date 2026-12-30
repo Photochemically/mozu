@@ -35,6 +35,9 @@ final class LoadoutReview {
         return best;
     }
     static List<Change> diff(Effects a,Effects b,Weaves table,LimboGuard notes){
+        return diff(a,b,table,notes,notes);
+    }
+    static List<Change> diff(Effects a,Effects b,Weaves table,LimboGuard notes,LimboGuard current){
         var out=new ArrayList<Change>();
         for(var family:ArmorSets.Family.values()){
             int from=a.suit.power(family),to=b.suit.power(family);
@@ -45,9 +48,9 @@ final class LoadoutReview {
         for(var e:Effect.values()){
             if(e.tool)rate(out,"省耗条件 · "+e.label,potential(table,a.tool,e),potential(table,b.tool,e));
             else {
-                int from=a.guard(table,notes,e),to=b.guard(table,notes,e);
+                int from=a.guard(table,notes,e),to=b.guard(table,current,e);
                 int left=a.armor.protection(table,e),right=b.armor.protection(table,e);
-                int oldGuard=notes.protection(a.suit,e),newGuard=notes.protection(b.suit,e);
+                int oldGuard=notes.protection(a.suit,e),newGuard=current.protection(b.suit,e);
                 if(left!=right || oldGuard!=newGuard)out.add(new Change(e.label+"减伤 "+from+"% → "+to+
                     "%（材料 "+left+" → "+right+"，合影 "+oldGuard+" → "+newGuard+"，取高）",from>to));
             }
@@ -100,13 +103,16 @@ final class LoadoutReview {
         boolean worse(){return after.missing()>before.missing();}
     }
     static List<StockChange> materials(RepairRoster.Plan left,RepairRoster.Plan right){
-        var keys=new LinkedHashSet<>(left.needs().keySet());
-        keys.addAll(right.needs().keySet());
+        return materials(left.needs(),right.needs());
+    }
+    static List<StockChange> materials(Map<RepairRoster.Supply,RepairRoster.Need> left,Map<RepairRoster.Supply,RepairRoster.Need> right){
+        var keys=new LinkedHashSet<>(left.keySet());
+        keys.addAll(right.keySet());
         var none=new RepairRoster.Need(0,0);
         var result=new ArrayList<StockChange>();
         for(var key:keys){
-            var a=left.needs().getOrDefault(key,none);
-            var b=right.needs().getOrDefault(key,none);
+            var a=left.getOrDefault(key,none);
+            var b=right.getOrDefault(key,none);
             if(!a.equals(b))result.add(new StockChange(key,a,b));
         }
         result.sort(Comparator.comparing(StockChange::worse).reversed());
