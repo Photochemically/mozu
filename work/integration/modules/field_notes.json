@@ -1,0 +1,31 @@
+{
+  "id": "field_notes",
+  "title": "远征见闻 · 行前约定与归途对照",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/notes.json": {
+      "schema": 1,
+      "notes": [
+        {
+          "pageSize": 5
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:feather": [
+      "从 /mozu trip 记下行程，用 /mozu trip notes 回看个人见闻。不必带羽毛。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:feather": [
+      "在远征清单里直接记下行程，或先选一个探索重点。不消耗羽毛。",
+      "途中与归来都可以用 /mozu trip notes 查看新拓印、陶纹、辨明和边狱发现。",
+      "确认收队时封存这趟见闻。之后补拓的记录另列，下一次出发会重新核对。",
+      "只比较自己记下的内容。未发现的条目仍然留白。"
+    ]
+  }
+}

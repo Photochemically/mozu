@@ -80,7 +80,7 @@ final class GoalDesk {
         int total=Math.max(1,(lines.size()+size-1)/size);
         page=Math.min(total,page);
         var top=heading(title+" · "+page+"/"+total).append(action("换目的地",ROOT));
-        if(mode!=null)top.append(action("查备料",TripCrew.key(mode,extended))).append(CrewDesk.link());
+        if(mode!=null)top.append(action("查备料",TripCrew.key(mode,extended))).append(CrewDesk.link()).append(TravelDesk.aimLink(mode,extended));
         p.sendSystemMessage(top);
         if(mode!=null)p.sendSystemMessage(faint(s.summary(mode)));
         if(lines.isEmpty())p.sendSystemMessage(faint("这条路线暂无可补的记录。"));

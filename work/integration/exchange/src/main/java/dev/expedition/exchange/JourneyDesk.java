@@ -14,16 +14,21 @@ import static net.minecraft.commands.Commands.*;
 import static dev.expedition.exchange.Exchange.*;
 import static dev.expedition.exchange.FieldKits.Mode;
 import static dev.expedition.exchange.JourneyBook.*;
+import dev.expedition.exchange.TravelRecord.Focus;
 
 final class JourneyDesk {
     private JourneyDesk(){}
     private static final int PAGE=6;
     private static final String INVALID="行程记录无法读取，已保留原记录。请核对存档和组件版本。";
     static LiteralArgumentBuilder<CommandSourceStack> start(Mode m,boolean extended){
-        return literal("start").executes(c->begin(c.getSource().getPlayerOrException(),m,extended));
+        var cmd=literal("start").executes(c->begin(c.getSource().getPlayerOrException(),m,extended,Focus.ALL));
+        for(var f:Focus.values())if(f!=Focus.ALL && f.available(m,true,true,true))
+            cmd.then(literal(f.key()).executes(c->begin(c.getSource().getPlayerOrException(),m,extended,f)));
+        return cmd;
     }
     static void register(LiteralArgumentBuilder<CommandSourceStack> root){
         root.then(HaulDesk.commands());
+        root.then(TravelDesk.commands());
         root.then(literal("status").executes(c->view(c.getSource().getPlayerOrException(),false,1)));
         root.then(literal("log").executes(c->view(c.getSource().getPlayerOrException(),true,1))
             .then(argument("page",IntegerArgumentType.integer(1,17))
@@ -39,13 +44,15 @@ final class JourneyDesk {
         var actions=Component.empty();
         if(m!=null){
             var key=TripCrew.key(m,extended);
-            actions.append(action("记下行程",key+" start")).append(action("下次开箱补齐",key+" refill"));
+            actions.append(action("记下行程",key+" start")).append(TravelDesk.aimLink(m,extended)).append(action("下次开箱补齐",key+" refill"));
         }
         var data=ledger(p);
         if(data!=null && data.contains(LIVE))actions.append(action("途中余量","trip status")).append(action("回程清点","trip return"));
         if(data!=null && data.contains(LAST))actions.append(action("上次收获","trip log"));
         if(HaulDesk.enabled() && data!=null && !data.contains(LIVE) && data.contains(LAST))
             actions.append(action("整理收获","trip sort"));
+        if(TravelDesk.enabled() && data!=null && (data.contains(LIVE) || data.contains(LAST)))
+            actions.append(action("远征见闻","trip notes"));
         if(SupplyRefill.pending(p))actions.append(action("取消补货","trip unarm"));
         if(!actions.getSiblings().isEmpty())p.sendSystemMessage(actions);
     }
@@ -53,7 +60,8 @@ final class JourneyDesk {
         return p.containerMenu==p.inventoryMenu && p.inventoryMenu.getCarried().isEmpty()
             && p.inventoryMenu.getCraftSlots().isEmpty() && !p.isUsingItem();
     }
-    private static int begin(ServerPlayer p,Mode m,boolean extended){
+    private static int begin(ServerPlayer p,Mode m,boolean extended,Focus focus){
+        if(focus!=Focus.ALL && !TravelDesk.accepts(m,focus))return fail(p,"这个探索重点当前不可选。");
         if(!JourneyLog.eligible(p))return fail(p,"当前不能记录行程");
         if(!clearHands(p))return fail(p,"请先收好合成栏与手中物品，关闭菜单后再出发");
         var data=ledger(p);
@@ -67,6 +75,7 @@ final class JourneyDesk {
         var entry=JourneyBook.start(p.getUUID(),m,extended,JourneyLog.snapshot(p,m));
         data.put(LIVE,entry.write());
         JourneyLog.attach(p,data);
+        TravelDesk.begin(p,data,entry,focus);
         SupplyRefill.disarm(p);
         p.sendSystemMessage(Component.literal("已记下 "+title(entry)+" · "+stock(entry.start().carried()))
             .withStyle(ChatFormatting.GOLD).append(action("途中余量","trip status")));
@@ -81,6 +90,7 @@ final class JourneyDesk {
             var live=get(data,p.getUUID(),false);
             if(live==null || !live.key().toString().equals(key))return fail(p,"这条行程已过期，请重新查单");
             if(!close(data,p.getUUID(),live.key(),JourneyLog.snapshot(p,live.mode())))return fail(p,"行程已变化");
+            TravelDesk.finish(p,data,live);
             SupplyRefill.disarm(p);
         }catch(RuntimeException invalid){return fail(p,INVALID);}
         return view(p,true,1);
@@ -115,6 +125,7 @@ final class JourneyDesk {
             p.sendSystemMessage(Component.literal((closed?"回程时按当前标准":"按当前标准")+(need.empty()?"三类消耗品已齐":"仍缺 "+stock(need)))
                 .append(action("下次开箱补齐",key+" refill")));
         }
+        if(page==1)TravelDesk.summary(p,j,closed);
         if(closed && page==1 && HaulDesk.enabled() && j.changes().stream().anyMatch(row->row.delta()>0))
             p.sendSystemMessage(Component.literal("卸货前可查看留样、加工和收购。").append(action("整理收获","trip sort")));
         if(closed && page==1 && loaded.finds() && hasMaterials(j))

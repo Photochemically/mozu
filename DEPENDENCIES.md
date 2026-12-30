@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.61.0 远征见闻](work/integration/EXCHANGE.md#notes-0610)使用同版联动包与 `expedition-exchange-0.61.0.jar`，无新增模组依赖。`field_notes` 需要 `field_departure`、`field_journey` 和至少一项个人来源（`field_discoveries`、`field_bestiary`、`limbo_trial`）。行前目标、小队、回程整理和 JEI 分别可选。关闭见闻不影响物资记录。
+
 [0.60.0 小队约定](work/integration/EXCHANGE.md#crew-0600)使用同版联动包与 `expedition-exchange-0.60.0.jar`，没有新增模组依赖。`field_coordination` 需要 `field_departure` 和 `field_logistics` 已启用才可使用。`directions`、`tools`、`supplies` 分别控制提议、工具和成品认领。`field_goals` 可选，仅用于关联个人缺页。停用约定不影响原小队分料。
 
 [0.59.0 行前拾遗](work/integration/EXCHANGE.md#goals-0590)使用同版联动包与 `expedition-exchange-0.59.0.jar`。沿用原依赖。`field_goals` 配合 `field_departure` 使用，拾遗录、异闻录和边狱可分别启停，至少启用其中一项。不依赖行程和回程整理。无须安装桥接即可查个人图鉴。八张地图的离线回归读取仓库内 `work/l13/bridge/src/main/resources/data/expedition_bridge/expedition_dungeons/`，不修改这些文件。

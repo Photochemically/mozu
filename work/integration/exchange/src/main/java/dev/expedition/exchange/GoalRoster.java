@@ -85,13 +85,17 @@ record GoalRoster(Map<Mode,Map<String,Set<Integer>>> candidates) {
         subset.retainAll(section.ids);
         return study(null,j,subset);
     }
+    boolean local(Mode mode,String id){
+        return mode==Mode.MINE && Section.NIGHT.ids.contains(id)
+            || !candidates.getOrDefault(mode,Map.of()).getOrDefault(id,Set.of()).isEmpty();
+    }
     Study study(Mode mode,Journal j,Set<String> present){
         var known=new ArrayList<Seen>();
         int done=0,unknown=0;
         for(var id:IDS){
             if(!present.contains(id))continue;
             Set<Integer> tiers=mode==null?Set.of():candidates.getOrDefault(mode,Map.of()).getOrDefault(id,Set.of());
-            if(mode!=null && tiers.isEmpty() && !(mode==Mode.MINE && Section.NIGHT.ids.contains(id)))continue;
+            if(mode!=null && !local(mode,id))continue;
             switch(j.rank(id)){
                 case UNKNOWN -> unknown++;
                 case SEEN -> known.add(new Seen(id,tiers));

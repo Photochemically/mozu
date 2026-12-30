@@ -15,10 +15,11 @@ import static dev.expedition.exchange.Exchange.*;
 /** Only the immutable budget index survives a request. Never retain player objects or their notes. */
 record GoalSurvey(GoalBook book,Bestiary.Journal journal,Set<String> present,Set<String> bag,GoalRoster roster) {
     private static volatile GoalRoster index=GoalRoster.EMPTY;
+    static GoalRoster candidates(){return index;}
     static void reset(){index=GoalRoster.EMPTY;}
     static void reload(ResourceManager manager){
         reset();
-        if(loaded.goalPage()>0 && loaded.departure().enabled() && BestiaryDesk.enabled()
+        if((loaded.goalPage()>0 || loaded.notePage()>0 && JourneyLog.enabled()) && loaded.departure().enabled() && BestiaryDesk.enabled()
             && ModList.get().isLoaded("expedition_bridge"))
             index=GoalRoster.load(name->resource(manager,name));
     }
