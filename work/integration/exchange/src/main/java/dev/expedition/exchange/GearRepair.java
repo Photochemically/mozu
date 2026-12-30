@@ -29,7 +29,71 @@ final class GearRepair {
     }
     private static void say(ServerPlayer p,String s){p.sendSystemMessage(Component.literal(s));}
 
+    static void looseRoutes(List<RepairRoster.Route> routes,RepairRoster.Supply key,int damage,int stock,int limit,
+                            int base,int loose,float efficiency,float smith,float grid){
+        // Whole stacks are never treated as one unit. Keep smaller splits for another slot too.
+        int lastAnvil=0,lastGrid=0;
+        for(int n=1;n<=Math.min(39,stock);n++){
+            var plan=RepairPlan.estimate(damage,n,base,loose,efficiency,smith,grid);
+            var a=plan.anvil();
+            if(a!=null && a.units()==n && n<=limit && a.restored()>lastAnvil){
+                lastAnvil=a.restored();
+                routes.add(new RepairRoster.Route(new RepairRoster.Step(RepairRoster.Method.SMITH,key,n,lastAnvil,0,
+                        new WorkshopCare.Total(1,n,n,n))));
+            }
+            var q=plan.quick();
+            if(q!=null && q.units()==n && q.restored()>lastGrid){
+                lastGrid=q.restored();
+                routes.add(new RepairRoster.Route(new RepairRoster.Step(RepairRoster.Method.GRID,key,n,lastGrid,0,null)));
+            }
+            if((lastAnvil==damage || n>=limit || base<=0) && (lastGrid==damage || n>=8 || loose<=0))break;
+        }
+    }
+
+    // A roster uses one anvil offering or one grid per Silent Gear item. Never project a
+    // second craft from a guessed post-repair material tier, trait state or kit remainder.
+    static String roster(ItemStack gear,RepairShelf shelf,boolean mix,List<RepairRoster.Route> routes){
+        int n=SilentParts.size(gear.getTag());
+        if(n==0)return "部件数据异常";
+        return Native.roster(gear,shelf,mix,routes,n);
+    }
     private static final class Native {
+        static String roster(ItemStack gear,RepairShelf shelf,boolean mix,List<RepairRoster.Route> routes,int n){
+            if(GearData.isExampleGear(gear) || GearData.hasLockedStats(gear) || GearHelper.isUnbreakable(gear)
+                    || !GearHelper.isValidGear(gear) || GearData.getConstructionParts(gear).size()!=n)return "部件不可估价";
+            float efficiency=GearData.getStat(gear,ItemStats.REPAIR_EFFICIENCY);
+            if(!(efficiency>0) || !Float.isFinite(efficiency))return "维修效率异常";
+            float smith=Config.Common.repairFactorAnvil.get().floatValue();
+            float grid=Config.Common.missingRepairKitEfficiency.get().floatValue();
+            var grades=new TreeSet<Weaves.Quality>();
+            for(var part:GearData.getConstructionParts(gear))if(part.getType()==PartType.MAIN)
+                for(var mat:part.getMaterials())grades.add(Weaves.Quality.valueOf(mat.getGrade().name()));
+            String info="主体 "+GearData.getTier(gear)+" 阶";
+            if(!grades.isEmpty())info+=" · "+(grades.first()==Weaves.Quality.NONE?"普通":grades.first().name())
+                +(grades.first()==grades.last()?"":"～"+grades.last().name());
+            for(var entry:shelf.samples.entrySet()){
+                var key=entry.getKey();
+                if(!mix && (key.kit() || key.grade()!=Weaves.Quality.NONE))continue;
+                try {
+                    var supply=entry.getValue().copy();
+                    if(key.kit()){
+                        if(!(supply.getItem() instanceof RepairKitItem repairKit))continue;
+                        var offer=kit(gear.copy(),supply,repairKit);
+                        if(offer!=null)routes.add(new RepairRoster.Route(new RepairRoster.Step(RepairRoster.Method.KIT,
+                                key,1,offer.rank.ready().restored(),0,null)));
+                        continue;
+                    }
+                    supply.setCount(1);
+                    var mat=MaterialInstance.from(supply);
+                    if(mat==null || !key.grade().name().equals(mat.getGrade().name()) || !mat.canRepair(gear))continue;
+                    int anvil=mat.getRepairValue(gear,RepairContext.Type.ANVIL);
+                    int quick=mat.getRepairValue(gear);
+                    looseRoutes(routes,key,gear.getDamageValue(),shelf.counts.get(key),supply.getMaxStackSize(),
+                        anvil,quick,efficiency,smith,grid);
+                }catch(RuntimeException bad){/* Ignore an unreadable candidate, keep other known options. */}
+            }
+            return info;
+        }
         private static Offer kit(ItemStack gear,ItemStack stack,RepairKitItem kit) {
             var mode=RepairContext.Type.QUICK;
             float factor=kit.getRepairEfficiency(mode);

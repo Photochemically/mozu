@@ -1,0 +1,30 @@
+{
+  "id": "set_service",
+  "title": "整套维修备料与耐久提醒",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/roster.json": {
+      "schema": 1,
+      "low": 20,
+      "critical": 5
+    }
+  },
+  "recipes": {},
+  "tooltips": {
+    "minecraft:anvil": [
+      "/mozu service set 核对四件护甲和双手的维修用料，材料只分一次。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:anvil": [
+      "手持单件用 /mozu service。查整套用 /mozu service set。",
+      "先按普通料核算，只查背包与快捷栏。副手只查装备。",
+      "/mozu service set mix 可比较分级料、备用法石、原生维修和维修包。最后一枚适配法石留用。",
+      "修理不会把材料品质转给部件。所列仅供备料，以实际界面为准。",
+      "/mozu service watch on 开启本次在线提醒，20%、5% 和耗尽时提示。用 /mozu service watch off 关闭。"
+    ]
+  }
+}

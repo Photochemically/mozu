@@ -329,6 +329,18 @@ function inspect(config=cfg) {
   contains('PumpHooks',['extractEnergy','drain','fill','outputFluid']);
   contains('GridTraffic',['route','feed','offer']);
   contains('PlantMeter',['stock','compare','PumpGauge']);
+  assert.deepEqual(payload('expedition_exchange/roster'),{schema:1,low:20,critical:5});
+  contains('Exchange',['RepairDesk','RepairWatch','service set']);
+  contains('RepairWatch',['PlayerTickEvent','PlayerLoggedOutEvent','inspect','stop','m_41777_']);
+  contains('RepairDesk',['ServiceAnvil','RepairRoster','RepairShelf','service watch','service set mix','details']);
+  contains('RepairShelf',['GradedMarket','GradedCare','ServiceAnvil','ForgeGuide','GearRepair','m_6832_']);
+  contains('RepairRoster',['ordinary','vanilla','mixed','bounded','solve','WorkshopCare']);
+  contains('GearRepair$Native',['roster','looseRoutes','canRepair','getGrade','getRepairMaterials']);
+  for(const cls of ['RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path']){
+    const pool=jar.read(prefix+cls+'.class').toString('latin1');
+    for(const method of ['setMaterialCost','giveExperienceLevels','setStackInSlot','m_41774_','m_41721_','m_6749_'])
+      assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
+  }
   contains('Exchange',['FieldSurvey','gear field','FieldWear']);
   contains('FieldSurvey',['LivingEntityUseItemEvent$Tick','m_41779_','getDuration','m_7131_','PlayerChangedDimensionEvent','PlayerLoggedOutEvent',
     'PlayerRespawnEvent','LivingDeathEvent','FieldLens','FieldMarks','FieldPack','LodestoneDimension','LodestonePos','LodestoneTracked']);

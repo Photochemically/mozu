@@ -45,7 +45,7 @@ final class FieldSupplies {
         int max=copy.getMaxDamage(),damage=copy.getDamageValue();
         if(max<=0 || damage<0 || damage>=max)return;
         var message=Component.literal("头具耐久 "+(max-damage)+"/"+max);
-        if(damage>0){
+        if(damage>0 && !Exchange.loaded.roster()){
             var rule=ServiceAnvil.match(p,copy);
             if(rule!=null){
                 var part=Exchange.stack(new Catalog.Bundle(rule.material(),1));

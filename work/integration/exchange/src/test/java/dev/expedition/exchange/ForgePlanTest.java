@@ -173,6 +173,7 @@ class ForgePlanTest {
     @Test void invalidPlansCannotOverflowTheBoundedSearch(){
         assertThrows(IllegalArgumentException.class,()->protectedPlan(List.of(HELM,HELM),Map.of()));
         assertThrows(IllegalArgumentException.class,()->plan(PARTS,Map.of(),List.of(),List.of(),true,true));
-        assertThrows(IllegalArgumentException.class,()->protectedPlan(PARTS,Map.of(),Collections.nCopies(6,worn(HELM,500)).toArray(Repair[]::new)));
+        assertNotNull(protectedPlan(PARTS,Map.of(),Collections.nCopies(6,worn(HELM,500)).toArray(Repair[]::new)));
+        assertThrows(IllegalArgumentException.class,()->protectedPlan(PARTS,Map.of(),Collections.nCopies(7,worn(HELM,500)).toArray(Repair[]::new)));
     }
 }

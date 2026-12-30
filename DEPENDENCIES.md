@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.46.0 整套维修备料](work/integration/EXCHANGE.md#care-0460)沿用既有原版、Forge、寂静装备、神化及工坊依赖，无新增外部模组。使用同版联动包与 `expedition-exchange-0.46.0.jar`。模块 `set_service` 可独立关闭。离线检查增加原版铁砧调用顺序和成品维修校验，版本与指纹见[本轮记录](PROGRESS.md#care-0460)。
+
 [0.45.0 远征观测](work/integration/EXCHANGE.md#field-0450)增加两份现有原件 `curios-forge-5.14.1+1.20.1.jar` 与 `EnigmaticLegacy-2.30.1.jar` 的只编译依赖，沿用 `MOZU_MODS_DIR` 和原件清单指纹。组件不内嵌第三方代码。停用对应模块时不需要读取这两套接口。用 `node --test work/integration/field-survey.test.cjs` 对照真实槽位标签、气源、头具资源与可选开关，`verifyPartSwaps` 复核打包后引用的接口。运行时物品是否注册及饰品配置是否启用还需进服检查。
 
 [0.44.0 共用干线与停机盘点](work/integration/EXCHANGE.md#trunk-0440)沿用沉浸工程 10.2.0-183。用 `node --test work/integration/plant-trunk.test.cjs` 核对说明与可选开关，环境变量同下。组件离线验证包括真实泵与侧面接口、接头输入、干线流量和三台机组的队列访问。停机盘点只在玩家主动保存时使用 Forge 玩家数据键 `expedition_exchange_workshop_stock_v1`，不需要第三方存储依赖。

@@ -254,7 +254,7 @@ public final class ExchangeWeave extends P2Weave {
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/","net/silentchaos512/gear/",
                 "top/theillusivec4/curios/","com/aizistral/enigmaticlegacy/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("FieldWear$Curios","FieldSurvey","FieldPack","FieldSupplies$Pressure","SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","GridLinks","PlantStock","PumpHooks","FlowHooks","ArcReceipt","ArcOrders","PlantLive","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("RepairDesk","RepairShelf","RepairRoster","RepairWatch","FieldWear$Curios","FieldSurvey","FieldPack","FieldSupplies$Pressure","SilentParts$Native","GearRepair$Native","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","GridLinks","PlantStock","PumpHooks","FlowHooks","ArcReceipt","ArcOrders","PlantLive","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -294,6 +294,8 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"inventory.AnvilMenu","createResult","getBaseRepairCost","getBaseRepairCost","ForgeHooks.onAnvilChange");
         provider.sequence("net.minecraftforge.common.ForgeHooks","onAnvilChange","AnvilUpdateEvent.getOutput",
                 "AnvilUpdateEvent.getOutput","setItem","AnvilUpdateEvent.getCost","setMaximumCost","AnvilUpdateEvent.getMaterialCost");
+        provider.sequence(root+"inventory.AnvilMenu","createResult","ForgeHooks.onAnvilChange","isValidRepairItem",
+                "getDamageValue","getMaxDamage","setDamageValue","calculateIncreasedRepairCost");
         provider.sequence(root+"inventory.AnvilMenu","onTake","giveExperienceLevels","ForgeHooks.onAnvilRepair","setItem","shrink");
         provider.sequence(root+"inventory.MerchantResultSlot","onTake","take","notifyTrade");
         provider.sequence(root+"item.trading.MerchantOffer","take","satisfiedBy","getCostA","shrink","getCostB","shrink");

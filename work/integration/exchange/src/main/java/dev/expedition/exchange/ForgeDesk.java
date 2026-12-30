@@ -46,6 +46,7 @@ final class ForgeDesk {
         var stock=new HashMap<String,Integer>();
         var other=new ArrayList<ItemStack>();
         var owned=new HashSet<String>();
+        if(Exchange.loaded.roster() && !p.getOffhandItem().isEmpty())owned.add(CareerOrders.id(p.getOffhandItem()));
         for(var stack:p.getArmorSlots())if(!stack.isEmpty())owned.add(CareerOrders.id(stack));
         for(var stack:p.getInventory().items){
             if(stack.isEmpty())continue;
@@ -67,16 +68,16 @@ final class ForgeDesk {
             rules.get(part.item()).material().equals(MECHANISM));
         var out=new ArrayList<Worn>();
         var rejected=new ArrayList<String>();
-        var slots=new ArrayList<ItemStack>();
-        p.getArmorSlots().forEach(slots::add);
-        slots.add(p.getMainHandItem());
-        for(int i=0;i<slots.size();i++){
-            var stack=slots.get(i);
-            if(stack.isEmpty() || !stack.isDamaged())continue;
+        for(var slot:RepairWatch.SLOTS){
+            if(slot==net.minecraft.world.entity.EquipmentSlot.OFFHAND && !Exchange.loaded.roster())continue;
+            var stack=p.getItemBySlot(slot);
+            if(stack.isEmpty())continue;
             var id=CareerOrders.id(stack);
             var service=rules.get(id);
             if(service==null || !(MECHANISM.equals(service.material()) || TYRIAN.equals(service.material())))continue;
+            if(!RepairWatch.safe(stack)){rejected.add(id);continue;}
             var item=stack.copy();
+            if(!item.isDamaged())continue;
             var part=partFor(id);
             var rule=ServiceAnvil.match(p,item);
             var material=sample(service.material());
@@ -87,7 +88,7 @@ final class ForgeDesk {
                 && !item.getItem().isValidRepairItem(item,sample(part.spare()));
             var estimate=supported?ForgePlan.repair(id,rule,item.getMaxDamage(),item.getDamageValue(),fee.prior(),large):null;
             if(estimate==null)rejected.add(id);
-            else out.add(new Worn(i==slots.size()-1?"主手":"已穿",estimate));
+            else out.add(new Worn(RepairWatch.place(slot),estimate));
         }
         return new Care(List.copyOf(out),List.copyOf(rejected),minimum);
     }
@@ -180,7 +181,7 @@ final class ForgeDesk {
         }
         if(scope.equals("care"))detail(p,care,safe);
         else if(!care.items().isEmpty())
-            p.sendSystemMessage(Component.literal("已计入穿戴和主手 "+care.items().size()+" 件修满用量。"
+            p.sendSystemMessage(Component.literal("已计入装备 "+care.items().size()+" 件修满用量。"
                 +(safe.majorMask()!=0?"本方案含法石大修。":"")).append(action("本组维修",path+" repairs")));
         if(!partial && (safe.missing()>0 || safe.stones()>0) && LimboTrial.prizePending(p)){
             var offers=prizes(safe,jobs,bag.stock(),routes,repairs,care.minimum());
@@ -260,7 +261,7 @@ final class ForgeDesk {
 
     private static String shortage(Plan plan){return plan.missing()==0?"备齐":"缺 "+plan.missing()+" 份";}
     private static void detail(ServerPlayer p,Care care,Plan plan){
-        if(care.items().isEmpty())p.sendSystemMessage(Component.literal("已穿装备与主手没有可核价的相关损耗。"));
+        if(care.items().isEmpty())p.sendSystemMessage(Component.literal("当前装备没有可核价的相关损耗。"));
         for(int i=0;i<care.items().size();i++){
             var row=care.items().get(i);
             var r=row.repair();

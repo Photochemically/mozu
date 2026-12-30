@@ -53,6 +53,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(ArmorBench.class);
         MinecraftForge.EVENT_BUS.register(SuitEffects.class);
         MinecraftForge.EVENT_BUS.register(FieldSurvey.class);
+        MinecraftForge.EVENT_BUS.register(RepairWatch.class);
         MinecraftForge.EVENT_BUS.register(PartEffects.class);
         MinecraftForge.EVENT_BUS.register(LimboTrial.class);
     }
@@ -64,6 +65,7 @@ public final class Exchange {
                     name->files.get(ResourceLocation.parse("expedition:"+name)),
                     name->manager.getResource(ResourceLocation.parse("expedition:expedition_exchange/"+name+".json")).isPresent(),
                     (name,error)->LogUtils.getLogger().error("Expedition Exchange disabled "+name,error));
+                RepairWatch.stop();
                 FieldSurvey.stop();
                 LimboTrial.configure(files.get(ResourceLocation.parse("expedition:limbo")));
                 var parsed=catalog();
@@ -82,6 +84,7 @@ public final class Exchange {
         if(net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering"))PlantMeter.stop();
         LimboTrial.stop();
         FieldSurvey.stop();
+        RepairWatch.stop();
         loaded=new Catalog.Load(Catalog.EMPTY,java.util.List.of());
     }
 
@@ -123,7 +126,7 @@ public final class Exchange {
             .then(MachineDesk.commands())
             .then(PlantDesk.commands())
             .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
-            .then(literal("service").executes(c->ServiceAnvil.preview(c.getSource().getPlayerOrException())))
+            .then(RepairDesk.commands())
             .then(literal("check").executes(c->check(c.getSource().getPlayerOrException())))
             .then(literal("orders").executes(c->TradeDesk.show(c.getSource().getPlayerOrException(),null))
                 .then(argument("job",StringArgumentType.word())
@@ -210,9 +213,10 @@ public final class Exchange {
         if(specialties>0)summary+=" · 部件专长 "+ready+"/"+specialties;
         int surveys=state.field().modes().size(),matched=FieldWear.supported(state.field());
         if(surveys>0)summary+=" · 观测 "+matched+"/"+surveys;
+        if(state.roster())summary+=" · 整套备料已启用";
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys)>0 && requests==active.demand().size()
+        boolean ok=matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+(state.roster()?1:0))>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
@@ -275,6 +279,7 @@ public final class Exchange {
         if(!loaded.service().targets().isEmpty() || SilentParts.active())links.append(action("维修估价","service"));
         links.append(action("加工预估","yield")).append(action("装备","gear"));
         if(SilentParts.active())links.append(action("部件专长","gear parts"));
+        if(loaded.roster())links.append(action("整套备料","service set"));
         if(FieldWear.available())links.append(action("远征观测","gear field"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
         if(ShelfGuide.available(player))links.append(action("附魔备料","shelves"));

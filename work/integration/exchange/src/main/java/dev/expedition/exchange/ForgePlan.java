@@ -82,7 +82,7 @@ final class ForgePlan {
 
     static Plan plan(List<Part> jobs,Map<String,Integer> stock,List<Route> routes,
                      List<Repair> repairs,boolean reserveMechanism,boolean protect){
-        if(routes.isEmpty() || routes.size()>4 || repairs.size()>5 || !PARTS.containsAll(jobs)
+        if(routes.isEmpty() || routes.size()>4 || repairs.size()>6 || !PARTS.containsAll(jobs)
                 || jobs.size()!=new HashSet<>(jobs).size())throw new IllegalArgumentException("Invalid forge request");
         Plan best=null;
         int modes=1<<(protect?repairs.size():0);
