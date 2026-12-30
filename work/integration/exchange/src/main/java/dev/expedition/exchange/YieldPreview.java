@@ -129,6 +129,19 @@ final class YieldPreview {
     }
 
     // Optional mod references stay out of the command and subscriber classes.
+    // Only a player-selected, ordinary surplus lot. One detached stack, no random output.
+    static Component haul(ServerPlayer player,String id,int available){
+        if(available<=0 || !ModList.get().isLoaded("create"))return null;
+        try{
+            var sample=Exchange.stack(new Catalog.Bundle(id,1));
+            if(sample.isEmpty() || sample.hasTag() || sample.isDamageableItem() || sample.getMaxStackSize()<=1)return null;
+            int n=Math.min(sample.getMaxStackSize(),available);
+            return Component.literal("按余料中 "+n+" 件单独试算 · ").append(Wheel.estimate(player,sample.copyWithCount(n)));
+        }catch(RuntimeException | LinkageError incompatible){
+            return Component.literal("此物品的粉碎工艺暂不能核实。");
+        }
+    }
+
     private static final class Wheel {
         static MutableComponent estimate(ServerPlayer player,ItemStack sample) {
             var container=new ItemStackHandler(1);

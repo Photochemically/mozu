@@ -23,6 +23,7 @@ final class JourneyDesk {
         return literal("start").executes(c->begin(c.getSource().getPlayerOrException(),m,extended));
     }
     static void register(LiteralArgumentBuilder<CommandSourceStack> root){
+        root.then(HaulDesk.commands());
         root.then(literal("status").executes(c->view(c.getSource().getPlayerOrException(),false,1)));
         root.then(literal("log").executes(c->view(c.getSource().getPlayerOrException(),true,1))
             .then(argument("page",IntegerArgumentType.integer(1,17))
@@ -43,6 +44,8 @@ final class JourneyDesk {
         var data=ledger(p);
         if(data!=null && data.contains(LIVE))actions.append(action("途中余量","trip status")).append(action("回程清点","trip return"));
         if(data!=null && data.contains(LAST))actions.append(action("上次收获","trip log"));
+        if(HaulDesk.enabled() && data!=null && !data.contains(LIVE) && data.contains(LAST))
+            actions.append(action("整理收获","trip sort"));
         if(SupplyRefill.pending(p))actions.append(action("取消补货","trip unarm"));
         if(!actions.getSiblings().isEmpty())p.sendSystemMessage(actions);
     }
@@ -112,6 +115,8 @@ final class JourneyDesk {
             p.sendSystemMessage(Component.literal((closed?"回程时按当前标准":"按当前标准")+(need.empty()?"三类消耗品已齐":"仍缺 "+stock(need)))
                 .append(action("下次开箱补齐",key+" refill")));
         }
+        if(closed && page==1 && HaulDesk.enabled() && j.changes().stream().anyMatch(row->row.delta()>0))
+            p.sendSystemMessage(Component.literal("卸货前可查看留样、加工和收购。").append(action("整理收获","trip sort")));
         if(closed && page==1 && loaded.finds() && hasMaterials(j))
             p.sendSystemMessage(Component.literal("带回的材料还可制粉。").append(action("查再加工","trip reuse")));
         if(!closed){

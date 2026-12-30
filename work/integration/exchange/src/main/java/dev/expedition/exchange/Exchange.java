@@ -238,6 +238,7 @@ public final class Exchange {
         int sites=DiscoveryDesk.enabled()?DiscoveryDesk.count(player):0;
         if(DiscoveryDesk.enabled())summary+=sites<0?" · 拾遗补给物品缺失":" · 拾遗录 "+sites+"/"+Discovery.Site.values().length;
         if(BestiaryDesk.enabled())summary+=" · 异闻录 "+BestiaryDesk.count()+"/"+Bestiary.IDS.size();
+        if(HaulDesk.enabled())summary+=" · 回程整理 "+state.haulPage()+" 行";
         if(JourneyLog.enabled())summary+=" · 行程与开箱补货 "+state.refillSeconds()+" 秒";
         var machines=state.logistics().enabled()?FieldMachines.check(player):null;
         if(machines!=null)summary+=machines.summary();

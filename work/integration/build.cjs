@@ -13,6 +13,10 @@ function assemble(config = defaults) {
     if (mod.id !== id) throw Error(`Module name mismatch: ${id}`);
     if(id==='field_rations')require('./field-rations.cjs').expand(mod);
     if(id==='field_finds')require('./field-finds.cjs').expand(mod);
+    if(id==='field_haul' && (!config.modules.field_journey || !config.modules.field_departure)){
+      delete mod.jeiInfo;
+      delete mod.tooltips;
+    }
     if(id==='field_journey' && !config.modules.field_departure){
       delete mod.jeiInfo;
       delete mod.tooltips;

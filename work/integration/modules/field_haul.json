@@ -1,0 +1,31 @@
+{
+  "id": "field_haul",
+  "title": "回程整理 · 收藏、加工与收购",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/haul.json": {
+      "schema": 1,
+      "haul": [
+        {
+          "pageSize": 5
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:chest": [
+      "远征收队后点「整理收获」或用 /mozu trip sort。先看留样和备料，再决定是否存放。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:chest": [
+      "出发前在 /mozu trip 记下行程。回家先收队，再卸货。",
+      "用 /mozu trip sort 查看个人回程清单，点物品看拓印、工艺和职业房报价。",
+      "先留样品和同路线备料，再估算能一起交付的订单。报价不代表实际收入。",
+      "清单只提供建议，不会取放、加工或出售物品。"
+    ]
+  }
+}

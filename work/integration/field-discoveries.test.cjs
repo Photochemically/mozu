@@ -118,7 +118,9 @@ test('only explicit personal impressions and confirmed choices can write; no chu
   assert.equal(desk.match(/literal\("confirm"\)/g).length,2);
   assert.equal(desk.match(/ClickEvent.Action.SUGGEST_COMMAND/g).length,2);
   assert.doesNotMatch(desk,/getChunk|getBlockEntity|getLevel\(|shrink\(|\.give\(|\.drop\(|\.award\(|TickEvent|\.setItem\(/);
-  assert.doesNotMatch(desk.slice(desk.indexOf('static void found'),desk.indexOf('private static Journal read')),/deliver|put\(|\.copy\(/);
+  const found=desk.indexOf('static void found('),read=desk.indexOf('static Journal read(');
+  assert(found>=0 && read>found,'missing discovery notice or journal reader');
+  assert.doesNotMatch(desk.slice(found,read),/deliver|put\(|\.copy\(/);
   assert.match(exchange,/Claims\.deliverTo/);
   assert.match(desk,/private static int collect[\s\S]*setHoverName[\s\S]*enchant\([\s\S]*return deliver\(p,r.node,"gear",j::qualifies,item\)/);
   for(const name of ['brush','fishing_rod','shears'])assert(vanilla.read('assets/minecraft/models/item/'+name+'.json').length>0);

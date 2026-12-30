@@ -170,5 +170,6 @@ public final class WorkshopPrices {
         if(pocket && !MarketLimits.vanilla(job))TradeDesk.opened(player,v,catalog,job,limited);
         else if(limited)player.displayClientMessage(net.minecraft.network.chat.Component.literal(
             "工贸 · 部分工业品折扣已到下限"),true);
+        HaulDeals.opened(player,menu,job,data.getLevel(),pocket);
     }
 }

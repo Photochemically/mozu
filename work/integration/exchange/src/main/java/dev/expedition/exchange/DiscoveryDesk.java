@@ -65,7 +65,7 @@ final class DiscoveryDesk {
         return count;
     }
     private static ItemStack sample(String id){return stack(new Catalog.Bundle(id,1));}
-    private static boolean seen(ServerPlayer p,Site site){return valid(p,site) && done(p,site.trigger());}
+    static boolean seen(ServerPlayer p,Site site){return valid(p,site) && done(p,site.trigger());}
     private static boolean eligible(ServerPlayer p){
         return !(p instanceof FakePlayer) && !p.isSpectator() && p.isAlive() && !p.isRemoved()
             && p.containerMenu==p.inventoryMenu && p.server.getPlayerList().getPlayer(p.getUUID())==p;
@@ -79,7 +79,7 @@ final class DiscoveryDesk {
             return;
         }
     }
-    private static Journal read(ServerPlayer p){
+    static Journal read(ServerPlayer p){
         try{return loaded.discovery().load(ledger(p),p.getUUID());}
         catch(IllegalArgumentException invalid){return null;}
     }
@@ -95,7 +95,7 @@ final class DiscoveryDesk {
         if(!p.getOffhandItem().isEmpty())ids.add(SilentParts.key(p.getOffhandItem()));
         return ids;
     }
-    private static String link(Site site){return "traces "+site.volume.key()+" "+site.key();}
+    static String link(Site site){return "traces "+site.volume.key()+" "+site.key();}
     static int copy(ServerPlayer p){
         if(!enabled())return fail(p,"拾遗录未启用");
         if(!eligible(p))return fail(p,"请本人关闭容器后再拓印。");

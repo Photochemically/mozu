@@ -17,7 +17,7 @@ import static net.minecraft.commands.Commands.*;
 final class BestiaryDesk {
     private BestiaryDesk(){}
     static boolean enabled(){return !loaded.bestiary().pages().isEmpty();}
-    private static boolean present(String id){
+    static boolean present(String id){
         return loaded.bestiary().pages().containsKey(id)
             && BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id));
     }
@@ -32,11 +32,11 @@ final class BestiaryDesk {
         return root;
     }
     static int index(ServerPlayer p){return show(p,null,0);}
-    private static Component name(String id){
+    static Component name(String id){
         return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)).getDescription();
     }
     private static String folder(Section s){return "notes "+s.key();}
-    private static String link(Section s,String id){return folder(s)+" "+(s.ids.indexOf(id)+1);}
+    static String link(Section s,String id){return folder(s)+" "+(s.ids.indexOf(id)+1);}
     static void discovered(ServerPlayer p,Journal journal,String id){
         var s=Section.of(id);
         var page=loaded.bestiary().pages().get(id);

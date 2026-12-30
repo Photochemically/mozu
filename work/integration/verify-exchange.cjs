@@ -382,6 +382,14 @@ function inspect(config=cfg) {
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
   contains('Exchange',['TripCrew','FieldMachines','logistics','field bottlers=','SupplyRefill','JourneyLog']);
+  contains('Catalog',['haul','pageSize','haulPage']);
+  contains('JourneyDesk',['HaulDesk','trip sort']);
+  contains('HaulDesk',['HaulBag','HaulDeals','BestiaryDesk','DiscoveryDesk','YieldPreview','trip sort trade']);
+  contains('HaulBag',['GradedMarket','RepairWatch','DiscoveryDesk','Bestiary','RationRecipes','DepartureLights','FindShelf']);
+  contains('HaulMarket',['HaulMarket$Search','HaulMarket$Basket']);
+  contains('HaulDeals',['TradeDesk','WorkshopPrices','HaulMarket','MerchantMenu','HaulBag']);
+  contains('WorkshopPrices',['HaulDeals']);
+  assert.deepEqual(payload('expedition_exchange/haul'),{schema:1,haul:[{pageSize:5}]});
   contains('Catalog',['discoveries','Discovery']);
   contains('Exchange',['DiscoveryDesk','traces/']);
   contains('DiscoveryDesk',['LootTableTrigger$TriggerInstance','m_54620_','m_138325_','m_138329_',
